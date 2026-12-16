@@ -1,0 +1,110 @@
+[
+  {
+    "after": "EXPECTED_SHA='06226bc127ec96b5a2a64c0e74b4e58bc4a730dd7b7a566bdcd5c939a5423b72'",
+    "before": "EXPECTED_SHA=None"
+  },
+  {
+    "after": "EXPECTED_BYTES=30009026",
+    "before": "EXPECTED_BYTES=None"
+  },
+  {
+    "after": "RUN_ID=49834292719",
+    "before": "RUN_ID=None"
+  },
+  {
+    "after": "JOB_ID=153550373436",
+    "before": "JOB_ID=None"
+  },
+  {
+    "after": "ARTIFACT_ID=17016978788",
+    "before": "ARTIFACT_ID=None"
+  },
+  {
+    "after": "MEMBER_COUNT=108",
+    "before": "MEMBER_COUNT=None"
+  },
+  {
+    "after": "SOURCE_COUNT=11463",
+    "before": "SOURCE_COUNT=11446"
+  },
+  {
+    "after": "SOURCE_BYTES=714015403",
+    "before": "SOURCE_BYTES=713341935"
+  },
+  {
+    "after": "RUNNER='88d1e651610b23f2f21c95c7f5935b196dfe6a42'",
+    "before": "RUNNER='df0da66e248f67657b8705c67a671485c21e90ef'"
+  },
+  {
+    "after": "RUNNER_TREE='ceadeaebc0c23cf8ceb0ce7eec270742fd922f93'",
+    "before": "RUNNER_TREE='6cb8ad55c71350f8b9e20a7e0a77bca2971b92f4'"
+  },
+  {
+    "after": "OBSERVER_BLOB='f7c4f03ba5056505bbec27d8136223263d42031d'",
+    "before": "OBSERVER_BLOB='ba758bc64d0de8e0d0423a830050ddee9f013548'"
+  },
+  {
+    "after": "SOURCE='188b63b545d58d63db9e32061e982fd922ded3ed'",
+    "before": "SOURCE='fe62f0480cb718afe8a41a6400768f5be3fb4a87'"
+  },
+  {
+    "after": "TREE='74bf6f836d1ea6b94f4cef349d5264c8f8bd14ac'",
+    "before": "TREE='4525c16bb627bfea843a6d1e444ca7d2c5d17585'"
+  },
+  {
+    "after": "'schema':'hepta.private-header-core-pipeline-normal-prepare-original-data.v1'",
+    "before": "'schema':'hepta.current-core-pipeline-normal-prepare-original-data.v1'"
+  },
+  {
+    "after": "assert r['core_pipeline_profile']==prep['core_pipeline_profile']=='current-core-native-pipeline-v1'\n assert r['private_header_profile']==prep['private_header_profile']=='private-header-core-native-pipeline-v1'",
+    "before": "assert r['core_pipeline_profile']==prep['core_pipeline_profile']=='current-core-native-pipeline-v1'"
+  },
+  {
+    "after": "len(r['captured_inputs_before'])==372",
+    "before": "len(r['captured_inputs_before'])==369"
+  },
+  {
+    "after": "'967fa323064cd5083bb52a54d4d283ba70302d7a'",
+    "before": "'6d2b0fca9cc676cdd205ec86749a730dfc120e6c'"
+  },
+  {
+    "after": "assert len(native)==1919 and sorted(native)==authority['paths']",
+    "before": "assert len(native)==1918 and sorted(native)==authority['paths']"
+  },
+  {
+    "after": "assert len(rows)==1921",
+    "before": "assert len(rows)==1920"
+  },
+  {
+    "after": "assert len(support['source_identity']['files'])==1918",
+    "before": "assert len(support['source_identity']['files'])==1917"
+  },
+  {
+    "after": "struct.unpack_from('<Q',inventory,8)[0]==1919",
+    "before": "struct.unpack_from('<Q',inventory,8)[0]==1918"
+  },
+  {
+    "after": "for unused in range(1919):",
+    "before": "for unused in range(1918):"
+  },
+  {
+    "after": "support_nonself_count=1918",
+    "before": "support_nonself_count=1917"
+  },
+  {
+    "after": "inventory_all1919_inputs_checked=True",
+    "before": "inventory_all1918_inputs_checked=True"
+  },
+  {
+    "after": "original_372_captured_file_observations_exact=True",
+    "before": "original_369_captured_file_observations_exact=True"
+  },
+  {
+    "after": " same_bytes_paths={'docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json',\n  'examples/hia_bootstrap/cold_plans/base.json',\n  'examples/hia_bootstrap/cold_plans/reference-names.json'}\n same_bytes_authors={\n  'tools/generate_hia_artifact_page_manifest.py':{'bytes':11241,'sha256':'befc2e35842d9dde75b47b19889674902714422345fe855f887a17b8d33a2617'},\n  'tools/generate_hia_cold_source_phase_plans.py':{'bytes':24643,'sha256':'3ae19f0411932047956eb5b1e6948a0917e8f96fe389353de0c407535fd11ba6'},\n  'tools/generate_hia_private_header_core_worker_sources.py':{'bytes':3524,'sha256':'dcec3be3b24c7461332ffc6c53b5fa566ff53f6fccbd5f20f42215a4aa599c47'}}\n assert r['same_bytes_writer_domain']==dict(paths=sorted(same_bytes_paths),authors=same_bytes_authors,\n  allowed_changed_stat_fields=['mtime_ns','ctime_ns'],whole_current_bytes_required_unchanged=True,\n  previous_1918_outer_failure_reclassified=False)\n assert not same_bytes_paths&allowed\n for name in same_bytes_paths:\n  assert before[name]==after[name]\n  assert all(physical_before[name][i]==physical_after[name][i] for i in (0,1,2,5,6))\n for name,value in same_bytes_authors.items():\n  assert value=={k:before[name][k] for k in ('bytes','sha256')}=={k:after[name][k] for k in ('bytes','sha256')}\n  assert physical_before[name]==physical_after[name]\n  absolute=r['source']+'/'+name\n  assert r['captured_inputs_before'][absolute]['pin']==value\n  assert r['captured_inputs_before'][absolute]==r['captured_inputs_after'][absolute]\n physical_changes=[]\n for name in sorted(physical_before):\n  if physical_before[name]==physical_after[name]:continue\n  admitted=name in same_bytes_paths and before[name]==after[name] and all(\n   physical_before[name][i]==physical_after[name][i] for i in (0,1,2,5,6))\n  physical_changes.append(dict(path=name,before=physical_before[name],after=physical_after[name],\n   declared_output_domain=name in allowed,declared_same_bytes_write_domain=name in same_bytes_paths,\n   same_bytes_metadata_change_admitted=admitted))\n assert physical_changes==r['source_after']['physical_source']['changes']\n assert all(row['declared_output_domain'] or row['same_bytes_metadata_change_admitted'] for row in physical_changes)\n assert all(name in allowed for name in changed)\n assert {x['path'] for x in physical_changes if x['same_bytes_metadata_change_admitted']}==same_bytes_paths\n report['original_full_source_physical_observations']=dict(files=SOURCE_COUNT,\n  fields=['dev','ino','bytes','mtime_ns','ctime_ns','mode','nlink'],\n  both_complete_maps_checked=True,changes=physical_changes,\n  all_outside_declared_content_and_exact_same_bytes_write_domains_unchanged=True,\n  exact_same_bytes_writes=sorted(same_bytes_paths),same_bytes_writer_sources=same_bytes_authors,\n  previous_1918_outer_failure_reclassified=False,old1917_physical_map_backfilled=False,\n  new_local_source_observation=False)\n",
+    "before": " physical_changes=[dict(path=name,before=physical_before[name],after=physical_after[name],\n  declared_output_domain=name in allowed) for name in sorted(physical_before)\n  if physical_before[name]!=physical_after[name]]\n assert physical_changes==r['source_after']['physical_source']['changes']\n assert all(row['declared_output_domain'] for row in physical_changes)\n assert all(name in allowed for name in changed)\n report['original_full_source_physical_observations']=dict(files=SOURCE_COUNT,\n  fields=['dev','ino','bytes','mtime_ns','ctime_ns','mode','nlink'],\n  both_complete_maps_checked=True,changes=physical_changes,\n  all_outside_original_normal_output_domain_unchanged=True,\n  old1917_physical_map_backfilled=False,new_local_source_observation=False)\n"
+  },
+  {
+    "after": " assert len(native)==1919 and sorted(native)==authority['paths']\n header='examples/hia_bootstrap/selfhost_private_header_word.hepta'\n assert before[header]==after[header] and header in native\n assert before[header]['bytes']==477549 and before[header]['git_blob']=='4bba48ea35f011df44377232ba46595290298138'",
+    "before": " assert len(native)==1919 and sorted(native)==authority['paths']"
+  }
+]

@@ -1,0 +1,170 @@
+--- normal1918/read_original_unbound_v2.py
++++ normal1919/read_original.py
+@@ -3,19 +3,19 @@
+ import ast, gzip, hashlib, io, json, stat, struct, traceback, zipfile
+ ROOT=Path(__file__).resolve().parent
+ ARCHIVE=ROOT/'original.zip'
+-EXPECTED_SHA=None
+-EXPECTED_BYTES=None
+-RUN_ID=None
+-JOB_ID=None
+-ARTIFACT_ID=None
+-MEMBER_COUNT=None
+-SOURCE_COUNT=11446
+-SOURCE_BYTES=713341935
+-RUNNER='df0da66e248f67657b8705c67a671485c21e90ef'
+-RUNNER_TREE='6cb8ad55c71350f8b9e20a7e0a77bca2971b92f4'
+-OBSERVER_BLOB='ba758bc64d0de8e0d0423a830050ddee9f013548'
+-SOURCE='fe62f0480cb718afe8a41a6400768f5be3fb4a87'
+-TREE='4525c16bb627bfea843a6d1e444ca7d2c5d17585'
++EXPECTED_SHA='06226bc127ec96b5a2a64c0e74b4e58bc4a730dd7b7a566bdcd5c939a5423b72'
++EXPECTED_BYTES=30009026
++RUN_ID=49834292719
++JOB_ID=153550373436
++ARTIFACT_ID=17016978788
++MEMBER_COUNT=108
++SOURCE_COUNT=11463
++SOURCE_BYTES=714015403
++RUNNER='88d1e651610b23f2f21c95c7f5935b196dfe6a42'
++RUNNER_TREE='ceadeaebc0c23cf8ceb0ce7eec270742fd922f93'
++OBSERVER_BLOB='f7c4f03ba5056505bbec27d8136223263d42031d'
++SOURCE='188b63b545d58d63db9e32061e982fd922ded3ed'
++TREE='74bf6f836d1ea6b94f4cef349d5264c8f8bd14ac'
+ OWNER='36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2'
+ CONTRACT='docs/HIA_SELFHOST_CORE_SUPPORT.json'
+ LABELS=['release-source-dependencies','release-stage-recipes','worker-native-authority',
+@@ -82,7 +82,7 @@
+  assert cur==len(raw)-20
+  return rows,extensions
+ 
+-report={'schema':'hepta.current-core-pipeline-normal-prepare-original-data.v1','status':'RUNNING',
++report={'schema':'hepta.private-header-core-pipeline-normal-prepare-original-data.v1','status':'RUNNING',
+  'source':SOURCE,'run':RUN_ID,'job':JOB_ID,'artifact':ARTIFACT_ID,
+  'new_product_execution':False,'project_imports':False,'whole_cold_qualified':False,
+  'installation_qualified':False,'source_control_qualification_transferred':False,
+@@ -106,6 +106,7 @@
+  assert r['status']=='PASS' and r['source_head']==SOURCE and r['before_source_tree']==TREE
+  assert r['core_component_profile']==prep['core_component_profile']=='current-budgeted-core-components-v1'
+  assert r['core_pipeline_profile']==prep['core_pipeline_profile']=='current-core-native-pipeline-v1'
++ assert r['private_header_profile']==prep['private_header_profile']=='private-header-core-native-pipeline-v1'
+  assert r['limits']['outer_preparation_seconds']==600 and r['limits']['term_wait_seconds']==r['limits']['kill_wait_seconds']==3
+  assert len(r['calls'])==1
+  outer=r['calls'][0]
+@@ -181,9 +182,9 @@
+   assert all(pin(z.read('runner/'+name))[k]==row[k] for k in ('bytes','sha256','git_blob'))
+  assert z.read('DRIVER.py')==z.read('runner/observe_native_prepare.py')
+  assert pin(z.read('DRIVER.py'))['git_blob']==OBSERVER_BLOB
+- assert r['captured_inputs_before']==r['captured_inputs_after'] and len(r['captured_inputs_before'])==369
++ assert r['captured_inputs_before']==r['captured_inputs_after'] and len(r['captured_inputs_before'])==372
+  authority_raw=(ROOT/'AUTHORITY.json').read_bytes();authority=decode(authority_raw)
+- assert pin(authority_raw)['git_blob']=='6d2b0fca9cc676cdd205ec86749a730dfc120e6c'
++ assert pin(authority_raw)['git_blob']=='967fa323064cd5083bb52a54d4d283ba70302d7a'
+  assert all(pin(authority_raw)[k]==after['docs/HIA_NATIVE_SOURCE_AUTHORITY.json'][k] for k in ('bytes','sha256','git_blob'))
+  allowed=set(authority['paths'])|{'examples/hia_bootstrap/cold_build_plans/build-plan.json',
+   'examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json',
+@@ -209,19 +210,50 @@
+   physical_maps.append(physical)
+  physical_before,physical_after=physical_maps
+  assert r['source_before']['physical_source']['changes']==[]
+- physical_changes=[dict(path=name,before=physical_before[name],after=physical_after[name],
+-  declared_output_domain=name in allowed) for name in sorted(physical_before)
+-  if physical_before[name]!=physical_after[name]]
++ same_bytes_paths={'docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json',
++  'examples/hia_bootstrap/cold_plans/base.json',
++  'examples/hia_bootstrap/cold_plans/reference-names.json'}
++ same_bytes_authors={
++  'tools/generate_hia_artifact_page_manifest.py':{'bytes':11241,'sha256':'befc2e35842d9dde75b47b19889674902714422345fe855f887a17b8d33a2617'},
++  'tools/generate_hia_cold_source_phase_plans.py':{'bytes':24643,'sha256':'3ae19f0411932047956eb5b1e6948a0917e8f96fe389353de0c407535fd11ba6'},
++  'tools/generate_hia_private_header_core_worker_sources.py':{'bytes':3524,'sha256':'dcec3be3b24c7461332ffc6c53b5fa566ff53f6fccbd5f20f42215a4aa599c47'}}
++ assert r['same_bytes_writer_domain']==dict(paths=sorted(same_bytes_paths),authors=same_bytes_authors,
++  allowed_changed_stat_fields=['mtime_ns','ctime_ns'],whole_current_bytes_required_unchanged=True,
++  previous_1918_outer_failure_reclassified=False)
++ assert not same_bytes_paths&allowed
++ for name in same_bytes_paths:
++  assert before[name]==after[name]
++  assert all(physical_before[name][i]==physical_after[name][i] for i in (0,1,2,5,6))
++ for name,value in same_bytes_authors.items():
++  assert value=={k:before[name][k] for k in ('bytes','sha256')}=={k:after[name][k] for k in ('bytes','sha256')}
++  assert physical_before[name]==physical_after[name]
++  absolute=r['source']+'/'+name
++  assert r['captured_inputs_before'][absolute]['pin']==value
++  assert r['captured_inputs_before'][absolute]==r['captured_inputs_after'][absolute]
++ physical_changes=[]
++ for name in sorted(physical_before):
++  if physical_before[name]==physical_after[name]:continue
++  admitted=name in same_bytes_paths and before[name]==after[name] and all(
++   physical_before[name][i]==physical_after[name][i] for i in (0,1,2,5,6))
++  physical_changes.append(dict(path=name,before=physical_before[name],after=physical_after[name],
++   declared_output_domain=name in allowed,declared_same_bytes_write_domain=name in same_bytes_paths,
++   same_bytes_metadata_change_admitted=admitted))
+  assert physical_changes==r['source_after']['physical_source']['changes']
+- assert all(row['declared_output_domain'] for row in physical_changes)
++ assert all(row['declared_output_domain'] or row['same_bytes_metadata_change_admitted'] for row in physical_changes)
+  assert all(name in allowed for name in changed)
++ assert {x['path'] for x in physical_changes if x['same_bytes_metadata_change_admitted']}==same_bytes_paths
+  report['original_full_source_physical_observations']=dict(files=SOURCE_COUNT,
+   fields=['dev','ino','bytes','mtime_ns','ctime_ns','mode','nlink'],
+   both_complete_maps_checked=True,changes=physical_changes,
+-  all_outside_original_normal_output_domain_unchanged=True,
+-  old1917_physical_map_backfilled=False,new_local_source_observation=False)
++  all_outside_declared_content_and_exact_same_bytes_write_domains_unchanged=True,
++  exact_same_bytes_writes=sorted(same_bytes_paths),same_bytes_writer_sources=same_bytes_authors,
++  previous_1918_outer_failure_reclassified=False,old1917_physical_map_backfilled=False,
++  new_local_source_observation=False)
+  native=source_manifest(z.read('preparation/source-manifest.hiasxm'))
+- assert len(native)==1918 and sorted(native)==authority['paths']
++ assert len(native)==1919 and sorted(native)==authority['paths']
++ header='examples/hia_bootstrap/selfhost_private_header_word.hepta'
++ assert before[header]==after[header] and header in native
++ assert before[header]['bytes']==477549 and before[header]['git_blob']=='4bba48ea35f011df44377232ba46595290298138'
+  assert decode(z.read('preparation/source-manifest.json'))=={k:v['sha256'] for k,v in native.items()}
+  assert all(v=={field:after[name][field] for field in ('bytes','sha256')} for name,v in native.items())
+  assert sum(v['bytes'] for v in native.values())==prep['source_bytes']
+@@ -229,14 +261,14 @@
+  for name in ('before','after'):
+   rows=decode(z.read('preparation/'+name+'-source-pins.json'))
+   assert set(rows)==set(native)|{'examples/hia_bootstrap/cold_build_plans/build-plan.json','examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json'}
+-  assert len(rows)==1920
++  assert len(rows)==1921
+   whole=before if name=='before' else after
+   assert all(v=={field:whole[path][field] for field in ('bytes','sha256')} for path,v in rows.items())
+  support_raw=z.read('generated/'+CONTRACT);support=decode(support_raw)
+  assert support_raw==z.read('preparation/native-contract-producer.stdout')
+  assert content_pin(support_raw)==prep['native_contract']==r['native_contract']
+  assert support['source_identity']['files']=={name:row['sha256'] for name,row in native.items() if name!=CONTRACT}
+- assert len(support['source_identity']['files'])==1917
++ assert len(support['source_identity']['files'])==1918
+  wire=z.read('preparation/native-contract-producer.input')
+  assert wire==z.read('preparation/contract-producer-input.hiascg')
+  assert content_pin(wire)==prep['calls'][4]['input'] and wire[:8]==b'HIASCG01'
+@@ -245,17 +277,17 @@
+  assert content_pin(metadata_raw)==prep['metadata']
+  assert all(pin(metadata_raw)[k]==after['docs/HIA_NATIVE_SELFHOST_METADATA.json'][k] for k in ('bytes','sha256','git_blob'))
+  assert all(support[k]==v for k,v in metadata.items() if k!='source_identity')
+- assert inventory[:8]==b'HIASPI01' and struct.unpack_from('<Q',inventory,8)[0]==1918
++ assert inventory[:8]==b'HIASPI01' and struct.unpack_from('<Q',inventory,8)[0]==1919
+  cur=16;input_rows={};previous=''
+- for unused in range(1918):
++ for unused in range(1919):
+   size=struct.unpack_from('<Q',inventory,cur)[0];digest=inventory[cur+8:cur+40].hex();cur+=40
+   name=inventory[cur:cur+size].decode('ascii');cur+=size
+   assert name>previous and name not in input_rows
+   input_rows[name]=digest;previous=name
+  assert cur==len(inventory) and set(input_rows)==set(native)
+  assert all(digest==(before[name] if name==CONTRACT else after[name])['sha256'] for name,digest in input_rows.items())
+- report['prepared_source']=dict(tree=after_tree,files=len(after),bytes=sum(x['bytes'] for x in after.values()),changed=changed,native_count=len(native),support_nonself_count=1917)
+- report['contract_producer']=dict(input=pin(wire),metadata=pin(metadata_raw),support=pin(support_raw),output_equals_written_support=True,inventory_all1918_inputs_checked=True)
++ report['prepared_source']=dict(tree=after_tree,files=len(after),bytes=sum(x['bytes'] for x in after.values()),changed=changed,native_count=len(native),support_nonself_count=1918)
++ report['contract_producer']=dict(input=pin(wire),metadata=pin(metadata_raw),support=pin(support_raw),output_equals_written_support=True,inventory_all1919_inputs_checked=True)
+  old_raw=z.read('originals/ORIGINAL.zip')
+  assert pin(old_raw)==dict(bytes=13274599,sha256='b2f368df10bb10366df6d4527f8451d80623bd35f60b98e203444c2f85665927',git_blob='35e98653186e8b064545f461d1e73041ef0ce402')
+  assert old_raw==b''.join(z.read('originals/ORIGINAL.zip.part'+str(n).zfill(2)) for n in range(5))
+@@ -320,7 +352,7 @@
+  catalog=support['native_cold_qualification']['phase_plan_catalog']
+  assert len(catalog)==60 and sum(x['node_count'] for x in catalog)==479890
+  report['normal_plan']=dict(stages=7,nodes=5049,publications=77,new_raw_flat_publications=new_publications,cold_phases=60,cold_nodes=479890,plan_regeneration_twice_exact_original_receipt=True)
+- report.update(original_normal_prepare_status='PASS',outer_seconds=outer['wall_seconds'],observer_seconds=r['wall_seconds'],original_369_captured_file_observations_exact=True,source_control_tests_reexecuted=False,source_commit_unchanged=True,status='DATA_READBACK_PASS')
++ report.update(original_normal_prepare_status='PASS',outer_seconds=outer['wall_seconds'],observer_seconds=r['wall_seconds'],original_372_captured_file_observations_exact=True,source_control_tests_reexecuted=False,source_commit_unchanged=True,status='DATA_READBACK_PASS')
+  after_stat=ARCHIVE.stat()
+  fields=('st_dev','st_ino','st_size','st_mode','st_uid','st_gid','st_nlink','st_mtime_ns','st_ctime_ns')
+  assert all(getattr(original_stat,k)==getattr(after_stat,k) for k in fields)
