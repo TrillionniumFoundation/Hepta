@@ -45,6 +45,10 @@ SELFHOST_BORROWED_RESOURCES = (
     'hepta/hia_selfhost_borrowed_native.py',
 )
 
+# Explicit raw-source resources for the current budgeted Core component.
+# This copies source data only and does not select or execute native code.
+CURRENT_BUDGETED_CORE_RESOURCES = ('examples/hia_bootstrap/current_budgeted_core_frontend.hepta', 'examples/hia_bootstrap/current_budgeted_core_object.hepta', 'examples/hia_bootstrap/current_budgeted_core_linker.hepta')
+
 def agent_resources():
     tree=ast.parse((ROOT/'hepta/hia_agent_contract.py').read_text())
     values={}
@@ -138,6 +142,7 @@ class AgentResourceBuild(build_py):
                  + VM_INTEGER_SCALAR_RESOURCES + NOMINAL_BYTE_BOUNDARY_RESOURCES)
         names = names + typed_program_resources(names)
         names = names + public_selfhost_resources(names)
+        names = names + tuple(name for name in CURRENT_BUDGETED_CORE_RESOURCES if name not in names)
         for name in names + tuple(name for name in SELFHOST_BORROWED_RESOURCES if name not in names):
             source=ROOT/name
             if not source.is_file():raise ValueError('missing Agent package resource: '+name)
