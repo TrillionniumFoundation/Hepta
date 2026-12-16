@@ -1,0 +1,33 @@
+def main():
+ OUT.mkdir(exist_ok=False)
+ report={'schema':'hepta.current-base-prepare-caller-source-controls.v1','source_head':'ae7d172e194509b1a5e2dfe5dc20de14db4c236d','source_tree':'360c2b139b4aee811c7c70a15998734065d72410','status':'RUNNING','native_executed':False,'normal_preparation_executed':False,'old_methods':6,'new_methods':2,'python':sys.version,'python_executable':sys.executable}
+ started=time.monotonic_ns()
+ try:
+  expected=json.loads((TASK_ROOT/'EXPECTED_FILES.json').read_text())
+  before=capture('SOURCE_BEFORE.json')
+  assert set(before)==set(expected) and len(before)==11353
+  assert sum(row['bytes'] for row in before.values())==722507316
+  for name,row in expected.items():assert {key:before[name][key] for key in ('bytes','git_blob','mode')}==row,name
+  row=run('controls',[sys.executable,'-B','tools/run_hia_unittest_gate.py','tests.test_hia_reference_word_current_cold_profile.CurrentReferenceWordProfileTests'],180)
+  report['call']=row
+  after=capture('SOURCE_AFTER.json')
+  report['changed_sources']=changed(before,after)
+  assert not report['changed_sources']
+  report['source_files']=len(after)
+  report['source_bytes']=sum(row['bytes'] for row in after.values())
+  stderr=(OUT/'controls/stderr').read_bytes()
+  counts=re.findall(rb'^Ran ([0-9]+) tests? in ',stderr,re.M)
+  assert row['successful'] and counts==[b'8'],(row,counts)
+  assert re.search(rb'\nOK\r?\n?\Z',stderr)
+  report['tests']={'run':8,'skip':0,'old':6,'new':2,'stderr':pin(stderr)}
+  report['status']='PASS'
+ except BaseException:
+  report['status']='FAIL';report['exception']=traceback.format_exc()
+ finally:
+  report['wall_ns']=time.monotonic_ns()-started
+  save(OUT/'RESULT.json',report)
+  print(json.dumps(report,sort_keys=True))
+ return 0 if report['status']=='PASS' else 1
+
+
+if __name__=='__main__':raise SystemExit(main())

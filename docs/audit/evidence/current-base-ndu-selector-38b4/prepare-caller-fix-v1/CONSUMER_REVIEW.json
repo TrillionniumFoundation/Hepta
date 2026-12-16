@@ -1,0 +1,132 @@
+{
+  "schema": "hepta.current-base-prepare-caller-consumer-review.v1",
+  "source_head": "ae7d172e194509b1a5e2dfe5dc20de14db4c236d",
+  "scope": "Read-only source comparison; no additional project execution.",
+  "files": {
+    "tools/hia_native_cold_prepare.py": {
+      "bytes": 15975,
+      "sha256": "723961d22a42128f3c796f273ef00fd128f47162bf030a291c98fd50412a8871",
+      "git_blob": "8df445662fb6d9a54282542be5d178b3e234ca57"
+    },
+    "tools/hia_reference_word_current_cold_profile.py": {
+      "bytes": 15763,
+      "sha256": "3ad5f4e459a1e33449f9c24167980adfffca4ce976990c41ffba20595124aa75",
+      "git_blob": "84291033a22ec120008457818256d3bb13b6e76e"
+    },
+    "tools/generate_hia_cold_source_phase_plans.py": {
+      "bytes": 24643,
+      "sha256": "3ae19f0411932047956eb5b1e6948a0917e8f96fe389353de0c407535fd11ba6",
+      "git_blob": "470542459105883d292d6e1b968bc91a1f229e3b"
+    },
+    "tools/generate_hia_cold_toolchain_build.py": {
+      "bytes": 44025,
+      "sha256": "e209a937885727880e6925d6e6b20b520f6acd58377188d26be58e1b70b79a75",
+      "git_blob": "2c29008fb121f0a14b464f48dd4804b10199117b"
+    },
+    "tools/export_hia_native_cold_bootstrap.py": {
+      "bytes": 48009,
+      "sha256": "5774c1bd2549576790fe04a1b979dc1a57f87d2a3d8e4d2c927c2088ac7feb5d",
+      "git_blob": "939b372fb9b390467940e8960c4a8bae0a2832ef"
+    },
+    "tools/hia_reference_word_cold_profile.py": {
+      "bytes": 10806,
+      "sha256": "a6684a4d168b18ae3a6cbc0db8ed9105b27bbc21ff867e852a03d8dac067cb16",
+      "git_blob": "f6bac8d29d17090c3125e72ddd02e9a36c6cded3"
+    },
+    "tools/hia_c2_source_history.py": {
+      "bytes": 17422,
+      "sha256": "f6bd20bbe7d1799dc927338d044976857cf9204f19d5ef5def0319c703b3b130",
+      "git_blob": "0eec05464da3cc8d34428fac02fce2f64fdeea12"
+    },
+    "tools/hia_current_composition_canonical_profile.py": {
+      "bytes": 38856,
+      "sha256": "07a9e7c4568e1862cbd24232e31321fe7280f13bddbf66b34e3d21b2f7d1616f",
+      "git_blob": "b19ad688eeccc7ed6c6f45455abe5ebb66bbe1b4"
+    },
+    "tools/hia_borrowed_u64_prepare.py": {
+      "bytes": 6571,
+      "sha256": "7c85c82b006b9ecbb98bada0899852a57aefdb1c6af1e78cf412bd02572de812",
+      "git_blob": "79fa57603a58a4037cbbcc39b829bc998331e63a"
+    },
+    "tools/hia_scalar_workspace_native_prepare.py": {
+      "bytes": 24754,
+      "sha256": "afc04798cfa1c94619f77b4c7b55e5f459e843bbf1cb494bfbac351aee98abc0",
+      "git_blob": "097d81bd11cf4c7274cedcb268ff33b3c7560f56"
+    },
+    "tools/hia_native_front_inline_c2_prepare.py": {
+      "bytes": 4961,
+      "sha256": "ecd038751043880ef148982faa52897cfb7888c1df4649bb5895438ea5652aba",
+      "git_blob": "a6c2f6d052edd63fbf30559a0fbaffcc17d5a0a6"
+    },
+    "tools/hia_borrowed_u64_preparation_receipt.py": {
+      "bytes": 5404,
+      "sha256": "5306dbdad0c28c1bf8a64fbf75d10f9929e8a2c93a93b0dbf8ed19d1892f7775",
+      "git_blob": "f8d0bab5e4b44e44e652226d341e8a699f007576"
+    }
+  },
+  "active_chain": [
+    {
+      "path": "tools/hia_native_cold_prepare.py",
+      "finding": "The unchanged actual 15975-byte caller explicitly selects current-base-ndu-v1, current-source-length-frame-v1, current-word-factory-v1 and current-guarded-word-v1."
+    },
+    {
+      "path": "tools/hia_reference_word_current_cold_profile.py",
+      "finding": "Both generate and main check the actual caller through inverse_prepare. The only admitted new caller is the complete 15975-byte pin; reversing its unique 22-byte choices addition must yield the complete 15953-byte pin and forward-reproduce the input, then the unchanged existing inverse must yield the complete original 15137-byte PREPARE_PIN. Historical bytes are comparison data, not executed caller substitution."
+    },
+    {
+      "path": "tools/generate_hia_cold_source_phase_plans.py",
+      "finding": "source_frame_recipe checks captured bundle/catalog/metadata and all 60 plans; it does not pin the preparation caller."
+    },
+    {
+      "path": "tools/generate_hia_cold_toolchain_build.py",
+      "finding": "qualification_factory_predecessor/recipe and normalize_bundle_recipe check complete recipe, original 55 roots and 907 bindings; they do not read the preparation caller pin."
+    },
+    {
+      "path": "tools/export_hia_native_cold_bootstrap.py",
+      "finding": "check_preparation reads the actual preparation driver and requires complete equality to base_commit:tools/hia_native_cold_prepare.py. This is actual provenance comparison, not a stale hard-coded caller version."
+    }
+  ],
+  "separate_strict_domains": [
+    {
+      "paths": [
+        "tools/hia_current_composition_canonical_profile.py"
+      ],
+      "finding": "Its explicit canonical export/bind profile retains the 15137-byte prepare pin, old NDU choices and 1913 source domain. It is not entered by this ordinary normal11. No claim of compatibility with the new base/1914 domain is made."
+    },
+    {
+      "paths": [
+        "tools/hia_reference_word_cold_profile.py",
+        "tools/hia_c2_source_history.py",
+        "tools/hia_native_front_inline_c2_prepare.py"
+      ],
+      "finding": "Historical word/C2 profiles retain their complete caller/fixture/AST guards. They remain unselected; no replacement pin or historical caller execution was added."
+    },
+    {
+      "paths": [
+        "tools/hia_borrowed_u64_prepare.py",
+        "tools/hia_scalar_workspace_native_prepare.py",
+        "tools/hia_borrowed_u64_preparation_receipt.py"
+      ],
+      "finding": "Other explicit wrappers select complete preparation ASTs and actual captured source. They were identified read-only and were not selected, patched or qualified by this source gate."
+    }
+  ],
+  "source_controls": {
+    "original_methods": 6,
+    "new_methods": 2,
+    "run": 8,
+    "skip": 0,
+    "timeout_seconds": 180,
+    "cleanup_grace_seconds": [
+      3,
+      3
+    ],
+    "historical_descendant_inventory_complete": false,
+    "native_executed": false,
+    "normal_preparation_executed": false
+  },
+  "earlier_materialization": {
+    "status": "FAILED_BEFORE_TESTS",
+    "cause_recorded": "A verifier compared complete stat_result, including access time. The exact changed field was not recorded.",
+    "followup": "Read-only complete-byte reconciliation used device/inode/mode/size/mtime/ctime/nlink; no payload was recopied and no product was executed in that failed preflight."
+  }
+}
