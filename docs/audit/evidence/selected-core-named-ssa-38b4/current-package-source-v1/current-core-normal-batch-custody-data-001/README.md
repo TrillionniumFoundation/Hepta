@@ -1,0 +1,9 @@
+# Actual local Core batch custody data controls
+
+The one local attempt001 consumed source f0f63a1bb273117ae9d2c46911c7e3e4341ad665 / tree b1498199f568bd6fb5d866e62c9466f6dc804704. It completed seven methods with zero skips, return code zero, no timeout, an absent child group and ECHILD. The unchanged original test owner retained 180 seconds plus 3 seconds TERM and 3 seconds KILL cleanup. Child observation was 0.476704640 seconds; the launcher was 9.242187631 seconds.
+
+The complete 11,419-file / 725,618,367-byte source was read before and after. Its raw maps, including all recorded physical fields, are byte equal. The frozen local observer was also unchanged. This is a distinct Linux CPython 3.12.16 local observation, not a GitHub runner claim. Every native builder or process call in the suite is an explicit test double. No HIA component, produced image, VM, linked target or installed-entry fixture was executed. No native authority, full cold, construction, delivery or compiler correctness qualification is granted.
+
+All 30 original paths are inventoried by PUBLIC_FILES.json. Identical before and after gzip files remain two original paths to the same content-addressed blob. The source checker failure and first fetch failure remain present: the old CA bundle was empty after the environment reset; the same public commit was then fetched with the current runtime's actual trusted CA and TLS verification enabled. The pure static checker used a conflicting local marker name, then the corrected static readback completed before the only test run. Neither preparation failure is a product execution.
+
+The original f0 source snapshot remains the subject. A later common source, including Runtime changes, must use its own appropriate source and product gates. These records do not relabel prior checkpoints, do not replay successful native work, and do not activate a new workflow.

@@ -1,0 +1,254 @@
+--- a/observe_local.py
++++ b/observe_local.py
+@@ -1,7 +1,8 @@
+-"""Observe the complete narrow-journal source gate on an independent fixed GitHub checkout.
++"""Observe seven data-only Core batch custody controls on a fixed local checkout.
+ 
+-The audit branch is only a runner. Product bytes always belong to the fixed authority-and-entry composition source commit.
+-This does not execute or qualify a native constructor, cold build or delivery.
++The full product tree is captured before and after. The original 180+3+3 test
++owner is retained. All builder/process calls inside this seven-method suite
++are explicit data-only test doubles; no HIA/native component is executed.
+ """
+ from __future__ import annotations
+ 
+@@ -23,53 +24,44 @@
+ import traceback
+ 
+ INPUT = {
+-    "head": '1c4823c96d1223ced35020124fc4467e92bdf9c5',
+-    "tree": 'd62ba5cbf0c34b6c2cd15e7ce6b7713ca0d4b2df',
+-    "source_count": 11344,
+-    "source_bytes": 722051881,
+-    "expected_tests": 53,
++    "head": "f0f63a1bb273117ae9d2c46911c7e3e4341ad665",
++    "tree": "b1498199f568bd6fb5d866e62c9466f6dc804704",
++    "source_count": 11419,
++    "source_bytes": 725618367,
++    "expected_tests": 7,
+     "inner_seconds": 180,
+     "cleanup_seconds": 3,
+     "test_selectors": [
+-        "tests.test_hia_cold_small_records",
+-        "tests.test_hia_cold_lz_dictionary",
+-        "tests.test_hia_cold_journal_raw_bypass",
+-        "tests.test_hia_cold_codec_word_reductions",
+-        "tests.test_hia_cold_driver_frame",
+-        "tests.test_hia_cold_codec_loops",
+-        "tests.test_hia_cold_bulk_word.ColdBulkWordScopeTests.test_driver_only_put_changes_and_original_partial_trap_order_remains",
+-        "tests.test_hia_current_composition_ndu_profile",
+-        "tests.test_hia_release_build_entry_parent"
+-    ],
+-    "native_authority_sha256": "08f2fa3ea89c9e0cc62570c21c9a216d2a170a4f6493a380a1d26a55d7c16e2c"
++        "tests.test_hia_current_core_component_custody"
++    ]
+ }
+-# Complete actual contract bytes and its exact changed native inputs are bound at freeze.
+-PENDING_NATIVE_CONTRACT_PIN = {'bytes': 376045, 'sha256': '817a18508f4e43eac908430f6693c68067a06b1f53060e595850eb01ff2b53e5'}
+-EXPECTED_CHANGED_NATIVE_INPUTS = ['docs/HIA_AGENT_MACRO_POLICY.md', 'examples/hia_bootstrap/cli_discovery_json.hepta', 'examples/hia_bootstrap/cold_master_archive.hepta', 'examples/hia_bootstrap/core_cli/capabilities.hepta']
+-RUNNER_BRANCH = "audit/hia-final-common-source53-actions-38b4-v1"
+-RUNNER_FILES = (".github/workflows/hia-current1913-source.yml", "observe_current1913.py")
++RUNNER_BRANCH = "audit/hia-current-core-batch-custody-data-38b4-v1"
++RUNNER_FILES = ("observe_local.py",)
+ TEST_OWNER_PIN = {"bytes":2144,"sha256":"676e0ff104eb97552f33198c9104b476e90ff521576f469bf13093f1fa57881e"}
+-EXPECTED_CLASSES = ["ColdSmallRecordAuthorTests"]
++EXPECTED_CLASSES = ["CurrentCoreComponentCustodyDataTests"]
+ EXPECTED_METHODS = [
+-    "test_default_author_selects_exact_reviewed_hia_and_complete_inverse",
+-    "test_earlier_author_profiles_are_retained_without_coalescing",
+-    "test_new_option_is_boolean_and_explicit_true_matches_default",
+-    "test_short_argument_records_keep_complete_bytes_and_next_state",
+-    "test_payload_word_and_empty_records_retain_original_codec_boundaries"
++    "test_complete_request_reply_and_source_image_pairs_are_retained",
++    "test_changed_source_in_complete_reply_is_preserved_and_rejected",
++    "test_nonzero_exit_keeps_both_complete_original_streams",
++    "test_timeout_partial_streams_do_not_become_a_terminal_success",
++    "test_builder_compiler_mismatch_refuses_before_the_sources_operation",
++    "test_one_retention_failure_does_not_discard_later_originals",
++    "test_complete_cold_rejection_precedes_any_output_creation"
+ ]
+ 
+ parser = argparse.ArgumentParser(description=__doc__)
+ parser.add_argument("--source", required=True, type=Path)
+ parser.add_argument("--audit-root", required=True, type=Path)
+ parser.add_argument("--evidence", required=True, type=Path)
++parser.add_argument("--observer-sha256", required=True)
+ args = parser.parse_args()
+ SOURCE = args.source.absolute()
+ AUDIT = args.audit_root.absolute()
+ EVIDENCE = args.evidence.absolute()
+ TMP = EVIDENCE.parent / "tmp"
+ if any(value is None for value in (INPUT["head"], INPUT["tree"], INPUT["source_count"],
+-        INPUT["source_bytes"], PENDING_NATIVE_CONTRACT_PIN, EXPECTED_CHANGED_NATIVE_INPUTS)):
+-    raise ValueError("final source53 input identity and exact pending contract relation are unbound")
++        INPUT["source_bytes"])):
++    raise ValueError("current Core data-control source identity is unbound")
+ if EVIDENCE.exists() or TMP.exists():
+     raise ValueError("the unique evidence and temporary directories must not exist")
+ EVIDENCE.mkdir(mode=0o700, parents=True)
+@@ -85,13 +77,13 @@
+        "GIT_CONFIG_GLOBAL": "/dev/null"}
+ started = time.monotonic()
+ report = {
+-    "schema": "hepta.audit.current1913-authority-entry-actions-source-controls.v1",
++    "schema": "hepta.audit.current-core-component-custody-local-data-controls.v1",
+     "passed": False,
+     "source_head": INPUT["head"],
+     "source_tree": INPUT["tree"],
+     "source_count": INPUT["source_count"],
+     "source_bytes": INPUT["source_bytes"],
+-    "expected_tests": 53,
++    "expected_tests": 7,
+     "test_seconds": 180,
+     "cleanup_seconds": 3,
+     "cleanup_escalation_seconds": 3,
+@@ -185,52 +177,42 @@
+ 
+ 
+ def runner_snapshot(label):
+-    head = git(AUDIT, "rev-parse", "HEAD").decode().strip()
+-    require(re.fullmatch(r"[0-9a-f]{40}", head) is not None
+-            and head == os.environ.get("GITHUB_SHA"), "runner HEAD differs from the triggering commit")
+-    commit = git(AUDIT, "cat-file", "commit", head)
+-    require(blob(commit, "commit") == head, "runner commit bytes differ")
++    require(re.fullmatch(r"[0-9a-f]{64}", args.observer_sha256) is not None,
++            "a complete external observer SHA256 is required")
+     rows = {}
+-    for entry in git(AUDIT, "ls-tree", "-r", "-z", "--full-tree", "HEAD").split(b"\0"):
+-        if not entry:
+-            continue
+-        metadata, path = entry.split(b"\t", 1)
+-        mode, kind, expected = metadata.decode().split()
+-        name = path.decode()
+-        require(name in RUNNER_FILES and mode == "100644" and kind == "blob",
+-                "runner tree has an extra workflow or source file")
++    for name in RUNNER_FILES:
+         raw, info = ordinary(AUDIT / name)
+-        require(stat.S_IMODE(info.st_mode) == 0o644 and blob(raw) == expected,
+-                "runner file mode or complete Git bytes differ")
+-        rows[name] = {**pin(raw), "git_blob": expected, "git_mode": mode}
++        require(hashlib.sha256(raw).hexdigest() == args.observer_sha256,
++                "local observer differs from the externally frozen source")
++        rows[name] = {**pin(raw), "git_blob": blob(raw),
++                      "mode": stat.S_IMODE(info.st_mode),
++                      "physical": [getattr(info, key) for key in ("st_dev", "st_ino", "st_mode",
++                          "st_uid", "st_gid", "st_nlink", "st_size", "st_mtime_ns", "st_ctime_ns")]}
+         if label == "RUNNER_BEFORE":
+             target = EVIDENCE / "runner" / name
+             target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+             target.write_bytes(raw)
+-    require(set(rows) == set(RUNNER_FILES), "runner tree is not the exact two-file runner")
+-    require(git(AUDIT, "status", "--porcelain=v1") == b""
+-            and git(AUDIT, "ls-files", "--others", "-z") == b"", "runner checkout is dirty")
+-    value = {"head": head, "tree": git(AUDIT, "rev-parse", "HEAD^{tree}").decode().strip(),
+-             "commit": pin(commit), "files": rows,
+-             "index": pin(git(AUDIT, "ls-files", "--stage", "-z"))}
++    value = {"profile": "local-data-only", "files": rows,
++             "expected_observer_sha256": args.observer_sha256,
++             "executed_python_code_attested": False}
+     (EVIDENCE / (label + ".json")).write_bytes(canonical(value))
+     return value
+ 
+ 
+ try:
+     require(sys.platform == "linux" and sys.version_info[:2] == (3, 12),
+-            "this source observation requires the declared Linux CPython 3.12 runner")
+-    require(os.environ.get("GITHUB_ACTIONS") == "true"
+-            and os.environ.get("GITHUB_EVENT_NAME") == "push"
+-            and os.environ.get("GITHUB_REF") == "refs/heads/" + RUNNER_BRANCH
+-            and os.environ.get("GITHUB_RUN_ATTEMPT") == "1",
+-            "not the first push attempt on the dedicated runner branch")
++            "this source observation requires the declared Linux CPython 3.12 local interpreter")
++    require(os.environ.get("GITHUB_ACTIONS") != "true", "this is the distinct local data profile")
++    require(not any(key.startswith("HEPTA_HIA_") for key in os.environ),
++            "ambient HIA/native selections must be absent")
++    os.environ.pop("PYTHONPATH", None)
++    os.environ.pop("PYTHONHOME", None)
+     require(not SOURCE.is_relative_to(AUDIT) and not AUDIT.is_relative_to(SOURCE)
+             and not EVIDENCE.is_relative_to(SOURCE) and not TMP.is_relative_to(SOURCE)
+             and not EVIDENCE.is_relative_to(AUDIT) and not TMP.is_relative_to(AUDIT),
+             "runner, product and writable evidence must be separate")
+-    require(Path(__file__).absolute() == AUDIT / "observe_current1913.py",
+-            "observer was not loaded from the runner checkout")
++    require(Path(__file__).absolute() == AUDIT / "observe_local.py",
++            "observer was not loaded from its private frozen directory")
+     available = sorted(os.sched_getaffinity(0))
+     require(bool(available), "runner has no allowed CPU")
+     selected_cpu = available[0]
+@@ -240,7 +222,9 @@
+     if original_nice < 10:
+         os.nice(10 - original_nice)
+     report["environment"] = {
+-        "provider": "GitHub Actions",
++        "provider": "local executor",
++        "profile": "distinct local source/data control observation",
++        "source_transport": "normal shared clone and TLS-verified fixed-commit fetch",
+         "runner_os": os.environ.get("RUNNER_OS"),
+         "runner_arch": os.environ.get("RUNNER_ARCH"),
+         "image_os": os.environ.get("ImageOS"),
+@@ -265,12 +249,10 @@
+              for item in importlib.metadata.distributions()),
+             key=lambda item: (item["name"].lower(), item["version"])),
+     }
+-    for name, version in (("jsonschema", "4.26.0"), ("setuptools", "78.1.1"),
+-                          ("z3-solver", "4.15.4.0")):
+-        require(importlib.metadata.version(name) == version, "declared dependency version differs: " + name)
++    # Actual host distribution versions are retained above; no CI environment is claimed.
+     runner_before = runner_snapshot("RUNNER_BEFORE")
+     report["runner_before"] = runner_before
+-    own_raw = ordinary(AUDIT / "observe_current1913.py")[0]
++    own_raw = ordinary(AUDIT / "observe_local.py")[0]
+     start = own_raw.index(b'\n    argv = [sys.executable, "-B", "tools/run_hia_unittest_gate.py", *INPUT["test_selectors"]]') + 1
+     end_marker = b'    report["passed"] = True\n'
+     end = own_raw.index(end_marker, start) + len(end_marker)
+@@ -278,44 +260,19 @@
+     report["original_test_owner"] = TEST_OWNER_PIN
+     before = snapshot("SOURCE_BEFORE")
+     report["source_before"] = before
+-    authority = ordinary(SOURCE / "docs/HIA_NATIVE_SOURCE_AUTHORITY.json")[0]
+-    authority_value = json.loads(authority)
+-    require(hashlib.sha256(authority).hexdigest() == INPUT["native_authority_sha256"]
+-            and len(authority_value["paths"]) == 1913, "actual native authority differs")
+-    report["native_authority"] = {**pin(authority), "files": 1913, "changed": False}
+-    (EVIDENCE / "HIA_NATIVE_SOURCE_AUTHORITY.json").write_bytes(authority)
+-    test_source = ordinary(SOURCE / "tests/test_hia_cold_small_records.py")[0]
++    test_source = ordinary(SOURCE / "tests/test_hia_current_core_component_custody.py")[0]
+     module = ast.parse(test_source)
+     classes = [node for node in module.body if isinstance(node, ast.ClassDef)]
+     require([node.name for node in classes] == EXPECTED_CLASSES,
+-            "the complete original and new test classes differ")
++            "the complete data-control class inventory differs")
+     names = [node.name for item in classes for node in item.body
+              if isinstance(node, ast.FunctionDef) and node.name.startswith("test_")]
+-    require(names == EXPECTED_METHODS and len(set(names)) == 5,
+-            "current1913 complete method inventory differs")
++    require(names == EXPECTED_METHODS and len(set(names)) == 7,
++            "the complete seven data-control methods differ")
+     report["test_methods"] = names
+     report["all_test_selectors"] = INPUT["test_selectors"]
+-    # The current native contract producer has not executed for these new inputs.
+-    contract_path = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+-    contract_raw = ordinary(SOURCE / contract_path)[0]
+-    require(pin(contract_raw) == PENDING_NATIVE_CONTRACT_PIN,
+-            "the retained pending native contract was replaced")
+-    contract = json.loads(contract_raw)
+-    native_files = contract["source_identity"]["files"]
+-    require(type(native_files) is dict and len(native_files) == 1912
+-            and set(native_files) == set(authority_value["paths"]) - {contract_path},
+-            "the fixed current native contract input domain differs")
+-    captured = json.loads(gzip.decompress((EVIDENCE / "SOURCE_BEFORE.json.gz").read_bytes()))
+-    changed_inputs = sorted(name for name, digest in native_files.items()
+-                            if captured[name]["sha256"] != digest)
+-    require(changed_inputs == EXPECTED_CHANGED_NATIVE_INPUTS,
+-            "unexpected unproduced native contract input")
+-    report["pending_native_contract"] = {
+-        "old_contract": pin(contract_raw), "source_inputs": 1912,
+-        "changed_actual_inputs": changed_inputs, "actual_native_producer_executed": False,
+-        "new_preseed_required": True, "normal_native_prepare_required": True,
+-        "source_gate_grants_native_construction": False,
+-    }
++    report["qualification_scope"] = "seven custody data controls with explicit builder/process doubles"
++    report["native_authority_or_cold_qualification_granted"] = False
+     save()
+     argv = [sys.executable, "-B", "tools/run_hia_unittest_gate.py", *INPUT["test_selectors"]]
+     report["command"] = argv
