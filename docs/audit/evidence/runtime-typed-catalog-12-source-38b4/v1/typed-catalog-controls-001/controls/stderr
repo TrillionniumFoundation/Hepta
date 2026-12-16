@@ -1,0 +1,23 @@
+test_context_refusals_precede_immutable_build_readback_with_original_budget (__main__.TypedWorkspaceMcpSourceControls.test_context_refusals_precede_immutable_build_readback_with_original_budget) ... ok
+test_context_budget_or_result_cannot_substitute_for_exact_profile_refusal (__main__.TypedWorkspaceMcpSourceControls.test_context_budget_or_result_cannot_substitute_for_exact_profile_refusal) ... ok
+test_both_frozen_catalog_domains_preserve_the_original_typed_schedule (__main__.TypedWorkspaceMcpSourceControls.test_both_frozen_catalog_domains_preserve_the_original_typed_schedule) ... ok
+test_catalog_shape_cannot_pass_by_matching_only_count_and_rebound_digest (__main__.TypedWorkspaceMcpSourceControls.test_catalog_shape_cannot_pass_by_matching_only_count_and_rebound_digest) ... ok
+test_correct_tool_domain_does_not_replace_the_original_catalog_digest (__main__.TypedWorkspaceMcpSourceControls.test_correct_tool_domain_does_not_replace_the_original_catalog_digest) ... FAIL
+
+======================================================================
+FAIL: test_correct_tool_domain_does_not_replace_the_original_catalog_digest (__main__.TypedWorkspaceMcpSourceControls.test_correct_tool_domain_does_not_replace_the_original_catalog_digest)
+----------------------------------------------------------------------
+RuntimeError: Typed actual MCP discovery changed its installation
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/tmp/runtime-installed12-source-audit-001/typed-catalog-candidate/tests/test_hia_native_helper_mcp_integration.py", line 3612, in test_correct_tool_domain_does_not_replace_the_original_catalog_digest
+    with self.assertRaisesRegex(RuntimeError, "installed tool catalog digest"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "installed tool catalog digest" does not match "Typed actual MCP discovery changed its installation"
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.170s
+
+FAILED (failures=1)

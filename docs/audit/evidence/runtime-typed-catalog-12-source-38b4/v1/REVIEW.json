@@ -1,0 +1,101 @@
+{
+  "schema": "hepta.audit.runtime-typed-catalog-source-review.v1",
+  "status": "TARGETED_SOURCE_CONTROLS_PASS_WHOLE_INTEGRATION_PENDING",
+  "source": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "commit": "0668fe23408fe7aa1d9260e00337893fa2511906",
+    "tree": "c0dcce32b2bf0dfde774108ffa6d7c57d4ca16b6",
+    "parent": "618f73e079ac0e3bb44f7c2ab399ad6949688cdc",
+    "files": 9753,
+    "bytes": 407158576,
+    "changed_paths": [
+      "tests/hia_native_helper_mcp_integration.py",
+      "tests/test_hia_native_helper_mcp_integration.py"
+    ],
+    "unchanged_paths": 9751,
+    "public_full_source_and_merkle_readback": true,
+    "branch": "audit/runtime-typed-catalog-source-38b4-v1"
+  },
+  "problem": "The normal integration qualifier's Typed workspace scene required exactly eleven tools after checking the actual installed catalogue digest, so a genuine current twelve-tool catalogue was rejected before the existing Typed protocol sequence.",
+  "fix": "Retain the full installed catalogue SHA-256 comparison. Accept only either complete ordered reviewed eleven-tool list or that list followed by hia_slot_status. Reject malformed rows, duplicate, unknown, missing, extra, or reordered names. No schema, profile, endpoint, request key, execution budget, refusal sequence, candidate/readback, adoption, or restoration logic is changed.",
+  "exact_inverse": {
+    "production_file": true,
+    "test_file": true,
+    "nine_existing_typed_methods_full_text_unchanged": true,
+    "other_existing_functions_and_classes_unchanged": true
+  },
+  "validation": {
+    "first": {
+      "status": "FAIL",
+      "methods": 5,
+      "passed": 4,
+      "failed": 1,
+      "skipped": 0,
+      "returncode": 1,
+      "wall_ns": 882988193,
+      "source_test_git_blob": "8f75344aa979dba1eefa8957bb38a6234a3a143f",
+      "cause": "Digest-negative test fixture changed its expected installation pin after serializing the manifest. The existing installation guard correctly rejected that inconsistency before the target catalogue guard. Original result and all six small originals retained."
+    },
+    "successor": {
+      "status": "PASS",
+      "methods": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "returncode": 0,
+      "wall_ns": 573796344,
+      "source_test_git_blob": "10a9eba6691f1e630e9ef1eb396357f4a152999d",
+      "change": "Move only the optional incorrect expected catalogue pin into fixture construction before serializing the manifest; qualifier source bytes unchanged from the first attempt.",
+      "methods_selected": [
+        "test_context_refusals_precede_immutable_build_readback_with_original_budget",
+        "test_context_budget_or_result_cannot_substitute_for_exact_profile_refusal",
+        "test_both_frozen_catalog_domains_preserve_the_original_typed_schedule",
+        "test_catalog_shape_cannot_pass_by_matching_only_count_and_rebound_digest",
+        "test_correct_tool_domain_does_not_replace_the_original_catalog_digest"
+      ]
+    },
+    "owner": {
+      "timeout_seconds": 180,
+      "cleanup_grace_seconds": [
+        3,
+        3
+      ],
+      "root_reaped": true,
+      "residual_process_group": false,
+      "historical_descendant_inventory_complete": false
+    },
+    "source_scope": "Four source/data files only: the two Python files and actual retained/current default catalogue bytes; before/after byte and physical maps equal. This is not a full Runtime checkout execution.",
+    "actual_catalogues": {
+      "retained_ecba": {
+        "bytes": 330970,
+        "sha256": "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29",
+        "git_blob": "3a3d4f3100a3a4d1091f7af806da1049e5ccb18a"
+      },
+      "current_default": {
+        "bytes": 349720,
+        "sha256": "4347678d9b2987a0f78556fa63d9a9f4a6a4440cbb3e73fb5305a29636bd93c9",
+        "git_blob": "76282e95b80f694d7392c959afd9f687c21f2310"
+      }
+    },
+    "no_product_or_native_execution": true,
+    "no_installed_fixture": true,
+    "no_rust_execution": true
+  },
+  "eligibility": {
+    "whole_runtime": false,
+    "whole_worker_native": false,
+    "current_cold": false,
+    "installed_worker": false,
+    "mcp_live_deployment": false
+  },
+  "normal_path_boundary": "The existing normal Runtime workflow remains pinned to its own historical Hepta source and uses the hosted Python Worker plus a native identity helper. This patch does not repin that workflow, select a C703 native installation, or confer current twelve-tool whole-Worker qualification. The exact Runtime/C703 catalogue bytes agree with the fixed Hepta b032 source, but that agreement is source identity, not installation evidence.",
+  "workflow_activation": {
+    "new_ci_dispatched": false,
+    "pull_request_opened": false,
+    "safe_review_branch": true,
+    "reviewed_source_workflows": 15,
+    "branch_excluded_from_applicable_push_patterns": true,
+    "cloud_compute_paths_unchanged": true
+  },
+  "peer_or_root_review": "Pending; the source candidate is available for independent review."
+}
