@@ -4,6 +4,7 @@ Atomic packets and slot generations preserve independent request cancellation.
 The daemon retains shared layout capabilities and each live ticket descriptor.
 """
 from tools.generate_hia_mcp_service_owner_common import authored
+from tools.generate_hia_mcp_request import service_tool_roles
 from tools.generate_hia_mcp_metadata_channel import C as METADATA_C, SOURCE as METADATA_SOURCE
 
 SOURCE = r'''
@@ -390,7 +391,7 @@ def begin_frame(w:mutbuf) -> bool:
         if size < 3 or size > 66 or get(w, S_AUDIT_OWNER + 8) != 64:
             return False
         copy_state(w, get(w, S_AUDIT_OWNER), AUDIT_WIRE + 128, 64)
-        if get(w, 264) == 12:
+        if get(w, 264) == RESOURCE_TOOL:
             end = text_read(w, AUDIT_WIRE + 192)
             put(w, AUDIT_WIRE + 88, end - AUDIT_WIRE - 192)
         else:
@@ -487,7 +488,7 @@ def audit_return(w:mutbuf) -> u32:
 def source():
     return authored(SOURCE+'\n'+METADATA_SOURCE, text={'helper': 'hia-mcp-request-audit', 'read': 'hia_read',
         'archive_timeout': 'archive metadata query total deadline exceeded; repeat only the metadata query'}, extra={
-        **METADATA_C,
+        **METADATA_C, **service_tool_roles(),
         'AUDIT_BEGIN_MAGIC': int.from_bytes(b'HIAAUD01', 'little'),
         'AUDIT_FINISH_MAGIC': int.from_bytes(b'HIAAUF01', 'little'),
         'AUDIT_RESPONSE_MAGIC': int.from_bytes(b'HIAAUO01', 'little'),

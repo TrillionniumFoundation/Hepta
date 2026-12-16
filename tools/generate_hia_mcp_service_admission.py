@@ -12,6 +12,7 @@ from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_worker_config_json import document
 from tools.generate_hia_mcp_service_config import KEYS as CONFIG_KEYS, source_program as config_source
 from tools.generate_hia_json_decode import source_program as decoder
+from tools.generate_hia_mcp_request import service_tool_roles
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'examples/hia_bootstrap/mcp_service_admission.hepta'
@@ -38,7 +39,7 @@ def admission(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         return REFUSAL
     context = lookup(w, 64, K_CONTEXT)
     args = lookup(w, 64, K_ARGUMENTS)
-    role = unsigned_default(s, w, lookup(w, 64, K_TOOL), 0, 1, 12)
+    role = unsigned_default(s, w, lookup(w, 64, K_TOOL), 0, 1, RESOURCE_TOOL)
     if object(w, context) == False or object(w, args) == False or role == 0 or role == NONE:
         return REFUSAL
     if get(w, args + 64) > OUTPUT_CAP:
@@ -47,14 +48,14 @@ def admission(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     host = lookup(w, context, K_HOST)
     if object(w, profile) == False or object(w, host) == False:
         return REFUSAL
-    if role != 1 and role != 12:
+    if role != 1 and role != RESOURCE_TOOL:
         required = lookup(w, profile, K_CATALOG_SHA256)
         observed = lookup(w, args, K_CATALOG_SHA256)
         if string(w, required) == False or string(w, observed) == False:
             return CATALOG_REFUSAL
         if get(w, required + 32) != 64 or get(w, observed + 32) != 64 or same(w, get(w, required + 24), get(w, observed + 24), 64) == False:
             return CATALOG_REFUSAL
-    if role == 12:
+    if role == RESOURCE_TOOL:
         if resource(s, w, args) == False:
             return RESOURCE_REFUSAL
     if role != 2:
@@ -289,7 +290,7 @@ def source_program():
                      for at in range(0, len(raw), 8)]
             source += '        if (' + ' | '.join(words) + f') == 0:\n            return {index}\n'
     source += '    return 0\n'
-    values = {'INPUT_CAP': LIMIT, 'OUTPUT_CAP': OUTPUT_BYTES, 'WORKSPACE_CAP': WORKSPACE_BYTES,
+    values = {**service_tool_roles(), 'INPUT_CAP': LIMIT, 'OUTPUT_CAP': OUTPUT_BYTES, 'WORKSPACE_CAP': WORKSPACE_BYTES,
               'NONE': (1 << 64) - 1, 'REFUSAL': REFUSED, 'CATALOG_REFUSAL': CATALOG_CHANGED,
               'CAPTURE_REFUSAL': CAPTURE_REFUSED, 'RESOURCE_REFUSAL': RESOURCE_REFUSED,
               'SSH_SCHEME': int.from_bytes(b'ssh://', 'little'),

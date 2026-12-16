@@ -1,5 +1,6 @@
 """Exact provider preparation, including legacy durable identity bytes."""
 from tools.generate_hia_mcp_job_bridge_common import authored, SLOT
+from tools.generate_hia_mcp_request import tool_names, service_tool_roles
 
 TOOLS=('hia_describe','hia_artifact','hia_read','hia_context','hia_inspect',
        'hia_candidate','hia_verify','hia_emit','hia_evaluate','hia_adopt',
@@ -49,7 +50,7 @@ def advance(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         if result >= 4294967292 or get(w, ARENA + 64) != 4:
             return 0
         tool = 0
-        while tool < 12:
+        while tool < TOOL_COUNT:
             if str_is(w, ARENA + 64, tool):
                 put(w, 888, tool + 1)
             tool = tool + 1
@@ -124,7 +125,7 @@ def profile(w:mutbuf) -> u64:
         record = ARENA + 64 + row * 72
         if key_id(w, ARENA + get(w, record + 40), get(w, record + 48)) == F_HIA_ENVIRONMENT_PROFILE:
             seen = seen + 1
-            if seen != 1 or str_is(w, record, 19) == False or freeze_string(w, record, S_HIA_ENVIRONMENT_PROFILE) == False:
+            if seen != 1 or str_is(w, record, CHECK_ENVIRONMENT) == False or freeze_string(w, record, S_HIA_ENVIRONMENT_PROFILE) == False:
                 return 0
         row = get(w, record + 16)
     if freeze_string(w, field(w, F_HOST), S_HOST) == False or name_ok(w, get(w, S_HOST), get(w, S_HOST + 8)) == False:
@@ -189,8 +190,8 @@ def profile(w:mutbuf) -> u64:
     return 1
 
 def host(w:mutbuf) -> u64:
-    isolated = str_is(w, field(w, F_EXECUTION_MODE), 18)
-    if str_is(w, field(w, F_PLATFORM), 12) == False or (str_is(w, field(w, F_EXECUTION_MODE), 13) == False and isolated == False) or boolean(w, field(w, F_ALLOW_EXECUTE), 1) == False or boolean(w, field(w, F_ALLOW_WRITE), 1) == False:
+    isolated = str_is(w, field(w, F_EXECUTION_MODE), CHECK_ISOLATED)
+    if str_is(w, field(w, F_PLATFORM), CHECK_LINUX) == False or (str_is(w, field(w, F_EXECUTION_MODE), CHECK_OPERATOR) == False and isolated == False) or boolean(w, field(w, F_ALLOW_EXECUTE), 1) == False or boolean(w, field(w, F_ALLOW_WRITE), 1) == False:
         return 0
     if isolated and get(w, S_HIA_ENVIRONMENT_PROFILE + 8) != 0:
         return 0
@@ -350,10 +351,95 @@ def expected(w:mutbuf) -> u64:
     return bind(w, S_EXPECTED, start, at - start)
 '''
 
+
+SLOT_OBSERVATION_HELPERS = r"""
+def slot_tool(w:mutbuf) -> bool:
+    at = get(w, S_TOOL)
+    return get(w, S_TOOL + 8) == 17 and getn(w, at, 8) == SLOT_NAME_FIRST and getn(w, at + 8, 8) == SLOT_NAME_SECOND and byte(w, at + 16) == 34
+
+def slot_observation_field(w:mutbuf) -> u64:
+    row = get(w, ARENA + 88)
+    found = NONE
+    while row != NONE:
+        record = ARENA + 64 + row * 72
+        at = ARENA + get(w, record + 40)
+        if get(w, record + 48) == 14 and getn(w, at, 8) == OBSERVATION_FIRST and getn(w, at + 8, 6) == OBSERVATION_SECOND:
+            if found != NONE:
+                return NONE
+            found = record
+        row = get(w, record + 16)
+    return found
+"""
+
+
+def slot_observation_source(source):
+    """The new catalogue alone uses the original observation's durable owner."""
+    def replace(before, after):
+        nonlocal source
+        if source.count(before) != 1:
+            raise ValueError('native observation owner source site changed')
+        source = source.replace(before, after, 1)
+    replace('        return decode(o, w, 4, get(w, S_TOOL), get(w, S_TOOL + 8))',
+            '        if slot_tool(w):\n'
+            '            key = slot_observation_field(w)\n'
+            '            if key == NONE or get(w, key) != 4 or get(w, key + 32) == 0 or get(w, key + 32) > 192:\n'
+            '                return 0\n'
+            '            raw_bind(w, key, S_REQUEST_KEY)\n'
+            '        return decode(o, w, 4, get(w, S_TOOL), get(w, S_TOOL + 8))')
+    replace('        expected(w)\n        return enter(w, 2, 0)\n    return 0',
+            '        expected(w)\n'
+            '        if get(w, 888) == 12:\n'
+            '            return sha(o, w, 15, 0, 1)\n'
+            '        return enter(w, 2, 0)\n'
+            '    if phase == 15:\n'
+            '        if result != 0:\n'
+            '            return 0\n'
+            '        at = text_observation_open(w, SHA_INPUT + 1)\n'
+            '        at = cp(w, S_REQUEST_KEY, at)\n'
+            '        at = text_observation_tool(w, at)\n'
+            '        at = cp(w, S_TOOL, at)\n'
+            '        at = text_close(w, at)\n'
+            '        return sha(o, w, 16, 1, at - SHA_INPUT)\n'
+            '    if phase == 16:\n'
+            '        if result != 0:\n'
+            '            return 0\n'
+            '        return sha(o, w, 17, 2, 1)\n'
+            '    if phase == 17:\n'
+            '        if result != 32:\n'
+            '            return 0\n'
+            '        start = get(w, 64)\n'
+            '        at = text_job_key(w, start)\n'
+            '        index = 0\n'
+            '        while index < 32:\n'
+            '            value = byte(w, SHA_OUTPUT + index)\n'
+            '            store(w, at, hex_digit(value >> 4))\n'
+            '            store(w, at + 1, hex_digit(value & 15))\n'
+            '            at = at + 2\n'
+            '            index = index + 1\n'
+            '        bind(w, S_JOB_KEY, start, at - start)\n'
+            '        put(w, 64, at)\n'
+            '        return enter(w, 2, 0)\n'
+            '    return 0')
+    return source + SLOT_OBSERVATION_HELPERS
+
 def source():
-    return authored(SOURCE,text=TEXT,extra={
+    roles = service_tool_roles()
+    tools = (*tool_names(), 'hia_resource_read')
+    if len(tools) != roles['RESOURCE_TOOL'] or (roles['PUBLIC_TOOL_MAX'] == 11 and tools != TOOLS):
+        raise ValueError('native provider tool domain changed during authoring')
+    source, text = SOURCE, TEXT
+    if roles['PUBLIC_TOOL_MAX'] == 12:
+        source = slot_observation_source(source)
+        text = {**TEXT, 'observation_open': '{"observation_id":', 'observation_tool': ',"tool":'}
+    return authored(source,text=text,extra={
+      'TOOL_COUNT': len(tools), 'CHECK_LINUX': len(tools), 'CHECK_OPERATOR': len(tools) + 1,
+      'CHECK_ISOLATED': len(tools) + 6, 'CHECK_ENVIRONMENT': len(tools) + 7,
+      'SLOT_NAME_FIRST': int.from_bytes(b'"hia_slo', 'little'),
+      'SLOT_NAME_SECOND': int.from_bytes(b't_status', 'little'),
+      'OBSERVATION_FIRST': int.from_bytes(b'observat', 'little'),
+      'OBSERVATION_SECOND': int.from_bytes(b'ion_id', 'little'),
       'REQUEST_MAGIC':int.from_bytes(b'HIAWPR01','little'),
       'WORKER_MAGIC':int.from_bytes(b'HIAWPO01','little'),
       'IDENTITY_MAGIC':int.from_bytes(b'HIAJID01','little'),
       'BINDING_MAGIC':int.from_bytes(b'HIAJDO01','little'),
-      '_checks':TOOLS+('linux','operator','submit','observation','cancel','launcher','isolated','explicit-request-v1')})
+      '_checks':tools+('linux','operator','submit','observation','cancel','launcher','isolated','explicit-request-v1')})

@@ -5,6 +5,7 @@ The connection can still answer discovery and ping while a durable call waits.
 Capacity applies backpressure; it never retries or invents a new request key.
 """
 from tools.generate_hia_mcp_service_owner_common import authored
+from tools.generate_hia_mcp_request import service_tool_roles
 
 SOURCE = r'''
 def advance(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
@@ -82,7 +83,7 @@ def advance(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         put(w, row + 24, 0)
         put(w, row + 32, 0)
         tool = get(w,SCHEDULE_DESCRIPTOR+32)
-        metadata = get(w,SCHEDULE_DESCRIPTOR+8) == 2 and tool >= 13 and tool <= 15
+        metadata = get(w,SCHEDULE_DESCRIPTOR+8) == 2 and tool >= HISTORY_TOOL and tool <= USAGE_TOOL
         put(w,row+40,choose(metadata,1,0))
         put(w, row + 64, get(w, 1672))
         put(w, row + 80, 0)
@@ -365,5 +366,5 @@ def source():
         'error_prefix': '{"jsonrpc":"2.0","id":',
         'error_suffix': ',"error":{"code":-32603,"message":"Native HIA request observation unavailable; repeat only the original request"}}\n',
         'cancel_suffix': ',"error":{"code":-32800,"message":"Request cancelled"}}\n'}, extra={
-        'METADATA_REPLY_MAX': (72 << 20)+512,
+        **service_tool_roles(), 'METADATA_REPLY_MAX': (72 << 20)+512,
         'PUBLISH_CHUNK': (128 << 20)+66000})

@@ -10,6 +10,7 @@ from tools.generate_hia_mcp_service import document
 from tools.generate_hia_mcp_http_common import authored
 from tools.generate_hia_mcp_service_stream import SOURCE as STREAM
 from tools.generate_hia_mcp_service_scheduler import SOURCE as SCHEDULER
+from tools.generate_hia_mcp_request import service_tool_roles
 
 FRAME = int.from_bytes(b'HIAHCI01','little')
 
@@ -178,7 +179,7 @@ def large_begin(o:mutbuf,w:mutbuf) -> u32:
       'error_suffix':',"error":{"code":-32603,"message":"Native HIA request observation unavailable; repeat only the original request"}}\n',
       'cancel_suffix':',"error":{"code":-32800,"message":"Request cancelled"}}\n'},
       # Only held metadata requests can use the larger complete-file frame.
-      extra={'OUTPUT_MAGIC':int.from_bytes(b'HIAHCO01','little'),
+      extra={**service_tool_roles(), 'OUTPUT_MAGIC':int.from_bytes(b'HIAHCO01','little'),
              'METADATA_REPLY_MAX':(72 << 20)+512,'PUBLISH_CHUNK':(128 << 20)+66000})
 
 def render():
