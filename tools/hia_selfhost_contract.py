@@ -1014,6 +1014,14 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    # Explicit current Core component CLI; no installed/default selection.
+    'docs/HIA_CURRENT_CORE_COMPONENT_PIPELINE.md',
+    'examples/hia_bootstrap/current_core_pipeline_packer.hepta',
+    'hepta/hia_current_core_pipeline_protocol.py',
+    'tests/test_hia_current_core_pipeline.py',
+    'tools/generate_hia_current_core_pipeline.py',
+    'tools/hia_current_core_pipeline.py',
+    'tools/hia_current_core_publication_inputs.py',
     # Explicit current budgeted Core components and ordinary producer entry.
     'docs/HIA_ADMITTED_CORE_PROJECTION.md',
     'docs/HIA_CURRENT_BUDGETED_CFG_PROFILE.md',
