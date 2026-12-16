@@ -1,0 +1,85 @@
+name: Native-budgeted Core 1920 normal package generation and eight source controls
+on:
+  push:
+    branches:
+      - audit/hia-native-budgeted-core-package1920-38b4-v1
+permissions:
+  contents: read
+concurrency:
+  group: hia-native-budgeted-core-package1920-38b4-v1
+  cancel-in-progress: false
+jobs:
+  original-normal-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Check out the fixed four-file observation runner
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Check out the exact ungenerated input after actual normal1920
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: 8c4f0effd15ee02a3a351c11e744e8bdc742f444
+          path: product
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+      - name: Select fixed CPython 3.12.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.12'
+          check-latest: false
+      - name: Prepare observation paths and hosted prerequisites outside the source
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "HIA_CORE_PACKAGE_NORMAL_OBSERVATION_ROOT=$RUNNER_TEMP/hia-native-budgeted-package1920-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
+          echo "HIA_CORE_PACKAGE_NORMAL_SOURCE=$GITHUB_WORKSPACE/product" >> "$GITHUB_ENV"
+          echo "HIA_CORE_PACKAGE_NORMAL_OBSERVER_SHA256=f2127ed0ba49d5180e56989c397c43715c0017daee8351bb56987b81afc57bbe" >> "$GITHUB_ENV"
+          mkdir -m 700 "$RUNNER_TEMP/hia-package1920-dependency-tmp"
+          export TMPDIR="$RUNNER_TEMP/hia-package1920-dependency-tmp"
+          python -m venv "$RUNNER_TEMP/hia-package1920-venv"
+          "$RUNNER_TEMP/hia-package1920-venv/bin/python" -m pip install --no-cache-dir \
+            jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0
+      - name: Fetch the original immutable Git data endpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C "$GITHUB_WORKSPACE/product" fetch --no-tags --depth=1 origin d869ec9e0b24d858e50cf1d133604bcb1210e50b
+      - name: Materialize and verify the complete fixed input index
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/hia-package1920-venv/bin/python" -I -B "$GITHUB_WORKSPACE/audit/prepare_inputs.py"
+      - name: Run original generate check and eight whole-source controls
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/hia-package1920-venv/bin/python" -I -B "$GITHUB_WORKSPACE/audit/observe_normal.py"
+      - name: Record complete runner and input-index preservation
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/hia-package1920-venv/bin/python" -I -B "$GITHUB_WORKSPACE/audit/prepare_inputs.py" --check
+      - name: Preserve every original stream complete source map and output
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-native-budgeted-package1920-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.HIA_CORE_PACKAGE_NORMAL_OBSERVATION_ROOT }}/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 30
+          compression-level: 6
