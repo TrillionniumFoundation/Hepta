@@ -19,6 +19,7 @@ from tools import generate_hia_mcp_service as service
 from tools import generate_hia_native_filter as filters
 from tools import generate_hia_mcp_stdio_packer as stdio
 from tools import generate_hia_mcp_job_control_v1 as controls
+from tools.generate_hia_job_control_v1_release import public_tool_counts
 from tools.generate_hia_worker_config_json import CONTROLLER_FILES
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -186,7 +187,7 @@ def build(bootstrap, audit, output):
                  'contract':controls.CONTRACT,'base_source':controls.BASE_SOURCE,
                  'catalog_extension':report['catalog_extension'],
                  'service':pin(service_raw),'bridge':pin(bridge_raw),'controller_manifest':pin(raw),
-                 'original_catalog_replaced':False,'public_tool_count':16,
+                 'original_catalog_replaced':False,'public_tool_count':public_tool_counts()[1],
                  'whole_cold_qualified':False,'installed_worker_claimed':False}
         (bundle/'job-control-v1-profile.json').write_text(json.dumps(profile,indent=2,sort_keys=True)+'\n')
         (bundle/'HIA_JOB_CONTROL_V1_CATALOG_EXTENSION.json').write_bytes(

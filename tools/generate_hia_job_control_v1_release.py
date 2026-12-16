@@ -46,6 +46,21 @@ REPLACEMENTS = {
 }
 
 
+def public_tool_counts():
+    """Count the two complete admitted HIA catalogs and fixed public additions.
+
+    The resource-read service alias is private and does not add a public tool.
+    The unchanged SDK exposes history/archive/usage; jobs-v1 adds its two
+    independently named controls. service_tool_roles rejects every other HIA
+    name, order, missing entry and duplicate before either profile is written.
+    """
+    hia_count = controls.service_tool_roles()["PUBLIC_TOOL_MAX"]
+    if controls.NAMES != ("hia_job_status_v1", "hia_job_cancel_v1"):
+        raise ValueError("versioned public job-control tool names differ")
+    original_count = hia_count + 3
+    return original_count, original_count + len(controls.NAMES)
+
+
 def selected_specifications():
     rows = []
     replaced = set()
@@ -109,13 +124,14 @@ class JobControlRecipe(ControllerRecipe):
         # The profile is independent of an eventual installation path. Each
         # actual installed Worker still supplies its own original config and
         # v26 manifest hashes to the selected service's unchanged native ABI.
+        original_count, selected_count = public_tool_counts()
         fields = {
             "schema": "hepta.hia.job-control-release-profile.v1",
             "contract": controls.CONTRACT,
             "selected_executable": PRODUCTS["hia-mcp-service"],
-            "public_tool_count": 16,
+            "public_tool_count": selected_count,
             "original_selected_executable": "hia-mcp-service",
-            "original_public_tool_count": 14,
+            "original_public_tool_count": original_count,
             "controller_schema": "hepta.hia.mcp.controller.v26",
             "controller_role_names": sorted(CONTROLLER_FILES),
             "catalog_extension": EXTENSION,
