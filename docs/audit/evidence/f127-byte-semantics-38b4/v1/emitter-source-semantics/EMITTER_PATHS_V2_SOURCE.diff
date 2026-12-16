@@ -1,0 +1,40 @@
+--- check_emitter_paths_v1.py
++++ check_emitter_paths.py
+@@ -121,8 +121,8 @@
+ def main():
+     start=time.monotonic_ns();before=physical(SOURCE);raw=SOURCE.read_bytes()
+     assert pin(raw)['git_blob']=='0c6bcb83bd05cb1aceb4ac8f896ca919627108c3'
+-    f70,b70=function(raw.decode(),'f70');f71,b71=function(raw.decode(),'f71')
+-    assert set(b70)=={'b0'} and set(b71)=={'b0','b1','b2','b3','b4','b5','b6','b7','b9','b10','b11','b13','b14','b16'}
++    f20,b20=function(raw.decode(),'f20');f70,b70=function(raw.decode(),'f70');f71,b71=function(raw.decode(),'f71')
++    assert set(b20)=={'b0'} and set(b70)=={'b0'} and set(b71)=={'b0','b1','b2','b3','b4','b5','b6','b7','b9','b10','b11','b13','b14','b16'}
+     o,w,value,count,cursor,index='output','workspace','word','count','cursor','index'
+     mode=expr('byte',w,48);current=expr('get32',w,56);length=expr('length',o)
+     call70=substitute(b70,['b0'],[o,w,value])
+@@ -152,16 +152,22 @@
+     end=substitute(b71,['b16'],[o,w,count,cursor])
+     assert end['calls']==[('b16','f52',(w,56,expr('add64',cursor,count)))]
+     assert end['stores']==[] and end['terminator']=={'kind':'return','value':0}
+-    result={'schema':'hepta.emitter.selected-source-paths.v1','passed':True,'elapsed_ns':time.monotonic_ns()-start,
++    name,section,hidden='name','section','hidden'
++    symbol=substitute(b20,['b0'],[o,w,name,section,'value','size',hidden])
++    header=expr('or',expr('or',expr('or',name,expr('shl64',18,32)),expr('shl64',hidden,40)),expr('shl64',section,48))
++    assert symbol['calls']==[('b0','f70',(o,w,header)),('b0','f70',(o,w,'value')),('b0','f70',(o,w,'size'))]
++    assert symbol['terminator']=={'kind':'return','value':0} and not symbol['loads'] and not symbol['stores']
++    result={'schema':'hepta.emitter.selected-source-paths.v2','passed':True,'elapsed_ns':time.monotonic_ns()-start,
+       'source_commit':'e3b71fa442da4b67fffe3ef33875f86c86098b13','producer_source':pin(raw),
+       'physical_before':before,'physical_after':physical(SOURCE),
+-      'functions':[{'name':'f70','source':f70,**pin(f70.encode())},{'name':'f71','source':f71,**pin(f71.encode())}],
+-      'source_paths':{'f70':call70,'mode0':mode0,'mode1':mode1,'mode2_entry':mode2,'loop_guard':loop,'loop_body':body,'loop_finish':end},
++      'reader_source':pin(Path(__file__).read_bytes()),
++      'functions':[{'name':'f20','source':f20,**pin(f20.encode())},{'name':'f70','source':f70,**pin(f70.encode())},{'name':'f71','source':f71,**pin(f71.encode())}],
++      'source_paths':{'f20':symbol,'f70':call70,'mode0':mode0,'mode1':mode1,'mode2_entry':mode2,'loop_guard':loop,'loop_body':body,'loop_finish':end},
+       'selected_count':8,'required_32_bit_cursor_bound':'cursor + 8 < 2^32',
+       'failure_recursion_b10_not_modeled':True,'unknown_modes_not_modeled':True,
+       'new_hia_or_native_calls':0,'source_parser_formally_proved':False,'compiler_refinement_proved':False}
+     assert result['physical_before']==result['physical_after']
+-    (ROOT/'EMITTER_PATHS.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n')
++    (ROOT/'EMITTER_PATHS_V2.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n')
+     print(json.dumps({k:v for k,v in result.items() if k not in ('functions','source_paths','physical_before','physical_after')},indent=2))
+ 
+ if __name__=='__main__':main()

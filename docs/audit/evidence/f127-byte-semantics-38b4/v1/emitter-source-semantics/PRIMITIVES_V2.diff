@@ -1,0 +1,40 @@
+--- primitives001
++++ primitives002
+@@ -11,6 +11,11 @@
+   simp only [BitVec.toNat_ofNat]
+   change (word &&& (2^8-1)) % 2^8 = word % 2^8
+   rw [Nat.and_two_pow_sub_one_eq_mod, Nat.mod_mod]
++
++theorem byte_all_ones (value : Byte) : value &&& (255 : Byte) = value := by
++  apply BitVec.eq_of_toNat_eq
++  change value.toNat &&& (2^8-1) = value.toNat
++  rw [Nat.and_two_pow_sub_one_eq_mod, Nat.mod_eq_of_lt value.isLt]
+ 
+ theorem address_in_range (address count length offset : Nat)
+     (fits : address + count ≤ length) (small : offset < count) :
+@@ -42,7 +47,7 @@
+     nowrap 7 fits lengthBound (by decide),
+     within 1 fits (by decide), within 2 fits (by decide), within 3 fits (by decide),
+     within 4 fits (by decide), within 5 fits (by decide), within 6 fits (by decide),
+-    within 7 fits (by decide), byte_mask, store8, writes, byteOf]
++    within 7 fits (by decide), byte_mask, byte_all_ones, store8, writes, byteOf]
+ 
+ theorem actualPut32_exact (memory : Memory) (length address word : Nat)
+     (fits : address + 4 ≤ length) (lengthBound : length ≤ modulus) :
+@@ -55,7 +60,7 @@
+     nowrap 1 fits lengthBound (by decide), nowrap 2 fits lengthBound (by decide),
+     nowrap 3 fits lengthBound (by decide),
+     within 1 fits (by decide), within 2 fits (by decide), within 3 fits (by decide),
+-    byte_mask, store4, writes, byteOf]
++    byte_mask, byte_all_ones, store4, writes, byteOf]
+ 
+ theorem actualPut64_roundtrip (memory : Memory) (length address word : Nat)
+     (fits : address + 8 ≤ length) (lengthBound : length ≤ modulus) :
+@@ -85,6 +90,7 @@
+   simp [store4, writes, HiaInitializationPrefix.write, head, apart]
+ 
+ #print axioms byte_mask
++#print axioms byte_all_ones
+ #print axioms address_in_range
+ #print axioms address_nowrap
+ #print axioms actualPut64_exact

@@ -1,0 +1,24 @@
+--- freeze_emitter_proofs.py
++++ freeze_emitter_proofs_v2.py
+@@ -17,7 +17,7 @@
+ PRIOR=Path('/workspace/scratch/38b49c2e4241/platform-f127-formal-001')
+ OFFSET=Path('/workspace/scratch/38b49c2e4241/platform-private-offset-001')
+ TOOL=Path('/tmp/hia-emitter-lean419-001/lean-4.19.0-linux')
+-OUT=ROOT/'checkpoint001'
++OUT=ROOT/'checkpoint002'
+ SELECTED={'HiaEmitterPrimitivesSource':'source001','HiaEmitterPrimitives':'primitives004',
+           'HiaEmitterReads':'reads001','HiaEmitterLoop':'loop002','HiaEmitterState':'state001',
+           'HiaEmitterSymbols':'symbols002'}
+@@ -60,7 +60,11 @@
+     attempts=[];successes=[];dependency_records=[]
+     for folder in sorted((ROOT/'attempts').iterdir()):
+         result=json.loads((folder/'RESULT.json').read_text());owner=json.loads((folder/'OWNER.json').read_text())
+-        assert owner==result['owner']
++        decorated=result['owner']
++        assert set(decorated)==set(owner)|{'receipt_sha256','supervisor_returncode'}
++        assert {k:decorated[k] for k in owner}==owner
++        assert decorated['receipt_sha256']==hashlib.sha256((folder/'OWNER.json').read_bytes()).hexdigest()
++        assert decorated['supervisor_returncode']==owner['returncode']
+         assert result['budget_seconds']==owner['qualification_seconds']==60
+         assert result['cleanup_seconds']==owner['cleanup_seconds']==3
+         assert owner['cleanup']['complete'] and owner['cleanup']['observed_echild'] and not owner['timed_out']

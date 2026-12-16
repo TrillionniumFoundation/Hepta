@@ -1,0 +1,391 @@
+/workspace/scratch/38b49c2e4241/platform-emitter-semantics-001/attempts/loop001/work/HiaEmitterLoop.lean:38:4: error: unknown constant 'Nat.div_div'
+/workspace/scratch/38b49c2e4241/platform-emitter-semantics-001/attempts/loop001/work/HiaEmitterLoop.lean:40:2: error: tactic 'rfl' failed, the left-hand side
+  do
+    let memory' ← some (HiaInitializationPrefix.write memory cursor (BitVec.ofNat 8 word))
+    if 1 % modulus < 8 then do
+        let memory' ←
+          if (cursor + 1 % modulus) % modulus < length then
+              some
+                (HiaInitializationPrefix.write memory' ((cursor + 1 % modulus) % modulus) (BitVec.ofNat 8 (word / 256)))
+            else none
+        if (1 % modulus + 1) % modulus < 8 then do
+            let memory' ←
+              if (cursor + (1 % modulus + 1) % modulus) % modulus < length then
+                  some
+                    (HiaInitializationPrefix.write memory' ((cursor + (1 % modulus + 1) % modulus) % modulus)
+                      (BitVec.ofNat 8 (word / 256 / 256)))
+                else none
+            if ((1 % modulus + 1) % modulus + 1) % modulus < 8 then do
+                let memory' ←
+                  if (cursor + ((1 % modulus + 1) % modulus + 1) % modulus) % modulus < length then
+                      some
+                        (HiaInitializationPrefix.write memory'
+                          ((cursor + ((1 % modulus + 1) % modulus + 1) % modulus) % modulus)
+                          (BitVec.ofNat 8 (word / 256 / 256 / 256)))
+                    else none
+                if (((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus < 8 then do
+                    let memory' ←
+                      if (cursor + (((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus) % modulus < length then
+                          some
+                            (HiaInitializationPrefix.write memory'
+                              ((cursor + (((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus) % modulus)
+                              (BitVec.ofNat 8 (word / 256 / 256 / 256 / 256)))
+                        else none
+                    if ((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) % modulus < 8 then do
+                        let memory' ←
+                          if
+                                (cursor + ((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) % modulus) %
+                                    modulus <
+                                  length then
+                              some
+                                (HiaInitializationPrefix.write memory'
+                                  ((cursor +
+                                      ((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) % modulus) %
+                                    modulus)
+                                  (BitVec.ofNat 8 (word / 256 / 256 / 256 / 256 / 256)))
+                            else none
+                        if
+                              (((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) %
+                                  modulus <
+                                8 then
+                            do
+                            let memory' ←
+                              if
+                                    (cursor +
+                                          (((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) % modulus +
+                                              1) %
+                                            modulus) %
+                                        modulus <
+                                      length then
+                                  some
+                                    (HiaInitializationPrefix.write memory'
+                                      ((cursor +
+                                          (((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) % modulus +
+                                              1) %
+                                            modulus) %
+                                        modulus)
+                                      (BitVec.ofNat 8 (word / 256 / 256 / 256 / 256 / 256 / 256)))
+                                else none
+                            if
+                                  ((((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) %
+                                          modulus +
+                                        1) %
+                                      modulus <
+                                    8 then
+                                do
+                                let memory' ←
+                                  if
+                                        (cursor +
+                                              ((((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) %
+                                                        modulus +
+                                                      1) %
+                                                    modulus +
+                                                  1) %
+                                                modulus) %
+                                            modulus <
+                                          length then
+                                      some
+                                        (HiaInitializationPrefix.write memory'
+                                          ((cursor +
+                                              ((((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) %
+                                                        modulus +
+                                                      1) %
+                                                    modulus +
+                                                  1) %
+                                                modulus) %
+                                            modulus)
+                                          (BitVec.ofNat 8 (word / 256 / 256 / 256 / 256 / 256 / 256 / 256)))
+                                    else none
+                                if
+                                      (((((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) % modulus +
+                                                    1) %
+                                                  modulus +
+                                                1) %
+                                              modulus +
+                                            1) %
+                                          modulus <
+                                        8 then
+                                    do
+                                    let _ ←
+                                      if
+                                            (cursor +
+                                                  (((((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) %
+                                                                modulus +
+                                                              1) %
+                                                            modulus +
+                                                          1) %
+                                                        modulus +
+                                                      1) %
+                                                    modulus) %
+                                                modulus <
+                                              length then
+                                          some
+                                            (HiaInitializationPrefix.write memory'
+                                              ((cursor +
+                                                  (((((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) %
+                                                                modulus +
+                                                              1) %
+                                                            modulus +
+                                                          1) %
+                                                        modulus +
+                                                      1) %
+                                                    modulus) %
+                                                modulus)
+                                              (BitVec.ofNat 8 (word / 256 / 256 / 256 / 256 / 256 / 256 / 256 / 256)))
+                                        else none
+                                    none
+                                  else
+                                    some
+                                      (memory', word / 256 / 256 / 256 / 256 / 256 / 256 / 256 / 256,
+                                        (((((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) % modulus +
+                                                    1) %
+                                                  modulus +
+                                                1) %
+                                              modulus +
+                                            1) %
+                                          modulus)
+                              else
+                                some
+                                  (memory', word / 256 / 256 / 256 / 256 / 256 / 256 / 256,
+                                    ((((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) %
+                                          modulus +
+                                        1) %
+                                      modulus)
+                          else
+                            some
+                              (memory', word / 256 / 256 / 256 / 256 / 256 / 256,
+                                (((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) %
+                                  modulus)
+                      else
+                        some
+                          (memory', word / 256 / 256 / 256 / 256 / 256,
+                            ((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) % modulus)
+                  else
+                    some
+                      (memory', word / 256 / 256 / 256 / 256,
+                        (((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus)
+              else some (memory', word / 256 / 256 / 256, ((1 % modulus + 1) % modulus + 1) % modulus)
+          else some (memory', word / 256 / 256, (1 % modulus + 1) % modulus)
+      else some (memory', word / 256, 1 % modulus)
+is not definitionally equal to the right-hand side
+  some
+    (HiaInitializationPrefix.write
+        (HiaInitializationPrefix.write
+          (HiaInitializationPrefix.write
+            (HiaInitializationPrefix.write
+              (HiaInitializationPrefix.write
+                (HiaInitializationPrefix.write
+                  (HiaInitializationPrefix.write (HiaInitializationPrefix.write memory cursor (BitVec.ofNat 8 word))
+                    (cursor + 1) (BitVec.ofNat 8 (word / 2 ^ (8 * 1))))
+                  (cursor + 2) (BitVec.ofNat 8 (word / 2 ^ (8 * 2))))
+                (cursor + 3) (BitVec.ofNat 8 (word / 2 ^ (8 * 3))))
+              (cursor + 4) (BitVec.ofNat 8 (word / 2 ^ (8 * 4))))
+            (cursor + 5) (BitVec.ofNat 8 (word / 2 ^ (8 * 5))))
+          (cursor + 6) (BitVec.ofNat 8 (word / 2 ^ (8 * 6))))
+        (cursor + 7) (BitVec.ofNat 8 (word / 2 ^ (8 * 7))),
+      word / modulus, 8)
+memory : Memory
+length cursor word : Nat
+fits : cursor + 8 ≤ length
+lengthBound : length ≤ modulus
+within : ∀ (offset : Nat), cursor + 8 ≤ length → offset < 8 → cursor + offset < length
+nowrap :
+  ∀ (offset : Nat), cursor + 8 ≤ length → length ≤ modulus → offset < 8 → (cursor + offset) % modulus = cursor + offset
+first : cursor % modulus = cursor
+inside : cursor < length
+⊢ (do
+      let memory' ← some (HiaInitializationPrefix.write memory cursor (BitVec.ofNat 8 word))
+      if 1 % modulus < 8 then do
+          let memory' ←
+            if (cursor + 1 % modulus) % modulus < length then
+                some
+                  (HiaInitializationPrefix.write memory' ((cursor + 1 % modulus) % modulus)
+                    (BitVec.ofNat 8 (word / 256)))
+              else none
+          if (1 % modulus + 1) % modulus < 8 then do
+              let memory' ←
+                if (cursor + (1 % modulus + 1) % modulus) % modulus < length then
+                    some
+                      (HiaInitializationPrefix.write memory' ((cursor + (1 % modulus + 1) % modulus) % modulus)
+                        (BitVec.ofNat 8 (word / 256 / 256)))
+                  else none
+              if ((1 % modulus + 1) % modulus + 1) % modulus < 8 then do
+                  let memory' ←
+                    if (cursor + ((1 % modulus + 1) % modulus + 1) % modulus) % modulus < length then
+                        some
+                          (HiaInitializationPrefix.write memory'
+                            ((cursor + ((1 % modulus + 1) % modulus + 1) % modulus) % modulus)
+                            (BitVec.ofNat 8 (word / 256 / 256 / 256)))
+                      else none
+                  if (((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus < 8 then do
+                      let memory' ←
+                        if
+                              (cursor + (((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus) % modulus <
+                                length then
+                            some
+                              (HiaInitializationPrefix.write memory'
+                                ((cursor + (((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus) % modulus)
+                                (BitVec.ofNat 8 (word / 256 / 256 / 256 / 256)))
+                          else none
+                      if ((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) % modulus < 8 then do
+                          let memory' ←
+                            if
+                                  (cursor +
+                                        ((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) % modulus) %
+                                      modulus <
+                                    length then
+                                some
+                                  (HiaInitializationPrefix.write memory'
+                                    ((cursor +
+                                        ((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) % modulus) %
+                                      modulus)
+                                    (BitVec.ofNat 8 (word / 256 / 256 / 256 / 256 / 256)))
+                              else none
+                          if
+                                (((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) %
+                                    modulus <
+                                  8 then
+                              do
+                              let memory' ←
+                                if
+                                      (cursor +
+                                            (((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) %
+                                                  modulus +
+                                                1) %
+                                              modulus) %
+                                          modulus <
+                                        length then
+                                    some
+                                      (HiaInitializationPrefix.write memory'
+                                        ((cursor +
+                                            (((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) %
+                                                  modulus +
+                                                1) %
+                                              modulus) %
+                                          modulus)
+                                        (BitVec.ofNat 8 (word / 256 / 256 / 256 / 256 / 256 / 256)))
+                                  else none
+                              if
+                                    ((((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) %
+                                            modulus +
+                                          1) %
+                                        modulus <
+                                      8 then
+                                  do
+                                  let memory' ←
+                                    if
+                                          (cursor +
+                                                ((((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) %
+                                                          modulus +
+                                                        1) %
+                                                      modulus +
+                                                    1) %
+                                                  modulus) %
+                                              modulus <
+                                            length then
+                                        some
+                                          (HiaInitializationPrefix.write memory'
+                                            ((cursor +
+                                                ((((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) %
+                                                          modulus +
+                                                        1) %
+                                                      modulus +
+                                                    1) %
+                                                  modulus) %
+                                              modulus)
+                                            (BitVec.ofNat 8 (word / 256 / 256 / 256 / 256 / 256 / 256 / 256)))
+                                      else none
+                                  if
+                                        (((((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) % modulus +
+                                                      1) %
+                                                    modulus +
+                                                  1) %
+                                                modulus +
+                                              1) %
+                                            modulus <
+                                          8 then
+                                      do
+                                      let _ ←
+                                        if
+                                              (cursor +
+                                                    (((((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus +
+                                                                    1) %
+                                                                  modulus +
+                                                                1) %
+                                                              modulus +
+                                                            1) %
+                                                          modulus +
+                                                        1) %
+                                                      modulus) %
+                                                  modulus <
+                                                length then
+                                            some
+                                              (HiaInitializationPrefix.write memory'
+                                                ((cursor +
+                                                    (((((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus +
+                                                                    1) %
+                                                                  modulus +
+                                                                1) %
+                                                              modulus +
+                                                            1) %
+                                                          modulus +
+                                                        1) %
+                                                      modulus) %
+                                                  modulus)
+                                                (BitVec.ofNat 8 (word / 256 / 256 / 256 / 256 / 256 / 256 / 256 / 256)))
+                                          else none
+                                      none
+                                    else
+                                      some
+                                        (memory', word / 256 / 256 / 256 / 256 / 256 / 256 / 256 / 256,
+                                          (((((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) %
+                                                        modulus +
+                                                      1) %
+                                                    modulus +
+                                                  1) %
+                                                modulus +
+                                              1) %
+                                            modulus)
+                                else
+                                  some
+                                    (memory', word / 256 / 256 / 256 / 256 / 256 / 256 / 256,
+                                      ((((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) % modulus +
+                                              1) %
+                                            modulus +
+                                          1) %
+                                        modulus)
+                            else
+                              some
+                                (memory', word / 256 / 256 / 256 / 256 / 256 / 256,
+                                  (((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) %
+                                    modulus)
+                        else
+                          some
+                            (memory', word / 256 / 256 / 256 / 256 / 256,
+                              ((((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus + 1) % modulus)
+                    else
+                      some
+                        (memory', word / 256 / 256 / 256 / 256,
+                          (((1 % modulus + 1) % modulus + 1) % modulus + 1) % modulus)
+                else some (memory', word / 256 / 256 / 256, ((1 % modulus + 1) % modulus + 1) % modulus)
+            else some (memory', word / 256 / 256, (1 % modulus + 1) % modulus)
+        else some (memory', word / 256, 1 % modulus)) =
+    some
+      (HiaInitializationPrefix.write
+          (HiaInitializationPrefix.write
+            (HiaInitializationPrefix.write
+              (HiaInitializationPrefix.write
+                (HiaInitializationPrefix.write
+                  (HiaInitializationPrefix.write
+                    (HiaInitializationPrefix.write (HiaInitializationPrefix.write memory cursor (BitVec.ofNat 8 word))
+                      (cursor + 1) (BitVec.ofNat 8 (word / 2 ^ (8 * 1))))
+                    (cursor + 2) (BitVec.ofNat 8 (word / 2 ^ (8 * 2))))
+                  (cursor + 3) (BitVec.ofNat 8 (word / 2 ^ (8 * 3))))
+                (cursor + 4) (BitVec.ofNat 8 (word / 2 ^ (8 * 4))))
+              (cursor + 5) (BitVec.ofNat 8 (word / 2 ^ (8 * 5))))
+            (cursor + 6) (BitVec.ofNat 8 (word / 2 ^ (8 * 6))))
+          (cursor + 7) (BitVec.ofNat 8 (word / 2 ^ (8 * 7))),
+        word / modulus, 8)
+'HiaEmitterPrimitives.actual_emit_eight_loop' depends on axioms: [propext, sorryAx, Quot.sound]
+'HiaEmitterPrimitives.actual_emit_eight_reads_back' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'HiaEmitterPrimitives.actual_emit_eight_frame' depends on axioms: [propext, sorryAx, Quot.sound]

@@ -1,0 +1,37 @@
+--- primitives003
++++ primitives004
+@@ -40,15 +40,15 @@
+   have nowrap := address_nowrap address 8 length
+   have first : address % modulus = address := by simpa using nowrap 0 fits lengthBound (by decide)
+   have inside : address < length := by simpa using within 0 fits (by decide)
+-  simp [actualPut64, checkedStore, Nat.mod_mod, first, inside,
++  simp only [actualPut64, checkedStore, Nat.mod_mod, first, inside,
+     nowrap 1 fits lengthBound (by decide), nowrap 2 fits lengthBound (by decide),
+     nowrap 3 fits lengthBound (by decide), nowrap 4 fits lengthBound (by decide),
+     nowrap 5 fits lengthBound (by decide), nowrap 6 fits lengthBound (by decide),
+     nowrap 7 fits lengthBound (by decide),
+     within 1 fits (by decide), within 2 fits (by decide), within 3 fits (by decide),
+     within 4 fits (by decide), within 5 fits (by decide), within 6 fits (by decide),
+-    within 7 fits (by decide), byte_mask, byte_all_ones, store8, writes, byteOf]
+-  simp only [byte_all_ones]
++    within 7 fits (by decide), byte_mask, store8, writes, byteOf, ite_true, Option.bind, Nat.add_zero, Nat.mul_zero, Nat.pow_zero, Nat.div_one]
++  rfl
+ 
+ theorem actualPut32_exact (memory : Memory) (length address word : Nat)
+     (fits : address + 4 ≤ length) (lengthBound : length ≤ modulus) :
+@@ -57,12 +57,12 @@
+   have nowrap := address_nowrap address 4 length
+   have first : address % modulus = address := by simpa using nowrap 0 fits lengthBound (by decide)
+   have inside : address < length := by simpa using within 0 fits (by decide)
+-  simp [actualPut32, checkedStore, Nat.mod_mod, first, inside,
++  simp only [actualPut32, checkedStore, Nat.mod_mod, first, inside,
+     nowrap 1 fits lengthBound (by decide), nowrap 2 fits lengthBound (by decide),
+     nowrap 3 fits lengthBound (by decide),
+     within 1 fits (by decide), within 2 fits (by decide), within 3 fits (by decide),
+-    byte_mask, byte_all_ones, store4, writes, byteOf]
+-  simp only [byte_all_ones]
++    byte_mask, store4, writes, byteOf, ite_true, Option.bind, Nat.add_zero, Nat.mul_zero, Nat.pow_zero, Nat.div_one]
++  rfl
+ 
+ theorem actualPut64_roundtrip (memory : Memory) (length address word : Nat)
+     (fits : address + 8 ≤ length) (lengthBound : length ≤ modulus) :

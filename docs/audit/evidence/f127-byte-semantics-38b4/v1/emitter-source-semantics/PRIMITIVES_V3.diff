@@ -1,0 +1,18 @@
+--- primitives002
++++ primitives003
+@@ -48,6 +48,7 @@
+     within 1 fits (by decide), within 2 fits (by decide), within 3 fits (by decide),
+     within 4 fits (by decide), within 5 fits (by decide), within 6 fits (by decide),
+     within 7 fits (by decide), byte_mask, byte_all_ones, store8, writes, byteOf]
++  simp only [byte_all_ones]
+ 
+ theorem actualPut32_exact (memory : Memory) (length address word : Nat)
+     (fits : address + 4 ≤ length) (lengthBound : length ≤ modulus) :
+@@ -61,6 +62,7 @@
+     nowrap 3 fits lengthBound (by decide),
+     within 1 fits (by decide), within 2 fits (by decide), within 3 fits (by decide),
+     byte_mask, byte_all_ones, store4, writes, byteOf]
++  simp only [byte_all_ones]
+ 
+ theorem actualPut64_roundtrip (memory : Memory) (length address word : Nat)
+     (fits : address + 8 ≤ length) (lengthBound : length ≤ modulus) :

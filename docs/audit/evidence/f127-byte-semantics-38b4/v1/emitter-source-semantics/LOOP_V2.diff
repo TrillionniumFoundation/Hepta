@@ -1,0 +1,26 @@
+--- loop001
++++ loop002
+@@ -23,6 +23,11 @@
+     (fits : cursor + 8 ≤ length) (lengthBound : length ≤ modulus) :
+     runEmitLoop length cursor 8 9 memory word 0 =
+       some (store8 memory cursor word, word / modulus, 8) := by
++  have smallIndex : ∀ i, i ≤ 8 → i % modulus = i := by
++    intro i small
++    apply Nat.mod_eq_of_lt
++    simp only [modulus]
++    omega
+   have within := address_in_range cursor 8 length
+   have nowrap := address_nowrap cursor 8 length
+   have first : cursor % modulus = cursor := by simpa using nowrap 0 fits lengthBound (by decide)
+@@ -35,7 +40,10 @@
+     within 1 fits (by decide), within 2 fits (by decide), within 3 fits (by decide),
+     within 4 fits (by decide), within 5 fits (by decide), within 6 fits (by decide),
+     within 7 fits (by decide), byte_mask, store8, writes, byteOf,
+-    Nat.div_div, Nat.add_zero, Nat.mul_zero, Nat.pow_zero, Nat.div_one,
++    smallIndex 1 (by decide), smallIndex 2 (by decide), smallIndex 3 (by decide),
++    smallIndex 4 (by decide), smallIndex 5 (by decide), smallIndex 6 (by decide),
++    smallIndex 7 (by decide), smallIndex 8 (by decide),
++    Nat.div_div_eq_div_mul, Nat.add_zero, Nat.mul_zero, Nat.pow_zero, Nat.div_one,
+     Nat.reduceLT, Nat.reduceAdd, Nat.reduceMod, ite_true, ite_false, Option.bind]
+   rfl
+ 

@@ -1,0 +1,29 @@
+--- symbols001
++++ symbols002
+@@ -5,9 +5,9 @@
+ set_option maxRecDepth 8192
+ set_option maxHeartbeats 200000
+ 
+-def symbolHeader (name section hidden : Nat) : Nat :=
++def symbolHeader (name sectionIndex hidden : Nat) : Nat :=
+   ((name ||| ((18 * 2^32) % modulus)) ||| ((hidden * 2^40) % modulus)) |||
+-    ((section * 2^48) % modulus)
++    ((sectionIndex * 2^48) % modulus)
+ 
+ /- f20 emits the computed header, value and size in that order. This definition
+ uses the already stated valid selected paths for its three f70 calls. -/
+@@ -23,11 +23,11 @@
+ def symbolWorkspace (workspace : Memory) (cursor : Nat) : Memory :=
+   store4 (store4 (store4 workspace 56 (cursor+8)) 56 (cursor+16)) 56 (cursor+24)
+ 
+-theorem symbol_header_bounded (name section hidden : Nat) (nameBound : name < modulus) :
+-    symbolHeader name section hidden < modulus := by
++theorem symbol_header_bounded (name sectionIndex hidden : Nat) (nameBound : name < modulus) :
++    symbolHeader name sectionIndex hidden < modulus := by
+   have h18 : (18 * 2^32) % modulus < modulus := Nat.mod_lt _ (by decide)
+   have hh : (hidden * 2^40) % modulus < modulus := Nat.mod_lt _ (by decide)
+-  have hs : (section * 2^48) % modulus < modulus := Nat.mod_lt _ (by decide)
++  have hs : (sectionIndex * 2^48) % modulus < modulus := Nat.mod_lt _ (by decide)
+   exact Nat.or_lt_two_pow (Nat.or_lt_two_pow (Nat.or_lt_two_pow nameBound h18) hh) hs
+ 
+ theorem symbol_write_three_words (output workspace : Memory)

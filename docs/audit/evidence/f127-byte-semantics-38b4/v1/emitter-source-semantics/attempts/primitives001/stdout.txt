@@ -1,0 +1,71 @@
+/workspace/scratch/38b49c2e4241/platform-emitter-semantics-001/attempts/primitives001/work/HiaEmitterPrimitives.lean:33:85: error: unsolved goals
+memory : Memory
+length address word : Nat
+fits : address + 8 ≤ length
+lengthBound : length ≤ modulus
+within : ∀ (offset : Nat), address + 8 ≤ length → offset < 8 → address + offset < length
+nowrap :
+  ∀ (offset : Nat),
+    address + 8 ≤ length → length ≤ modulus → offset < 8 → (address + offset) % modulus = address + offset
+first : address % modulus = address
+inside : address < length
+⊢ HiaInitializationPrefix.write
+      (HiaInitializationPrefix.write
+        (HiaInitializationPrefix.write
+          (HiaInitializationPrefix.write
+            (HiaInitializationPrefix.write
+              (HiaInitializationPrefix.write
+                (HiaInitializationPrefix.write
+                  (HiaInitializationPrefix.write memory address (BitVec.ofNat 8 word &&& 255#8)) (address + 1)
+                  (BitVec.ofNat 8 (word / 256) &&& 255#8))
+                (address + 2) (BitVec.ofNat 8 (word / 65536) &&& 255#8))
+              (address + 3) (BitVec.ofNat 8 (word / 16777216) &&& 255#8))
+            (address + 4) (BitVec.ofNat 8 (word / 4294967296) &&& 255#8))
+          (address + 5) (BitVec.ofNat 8 (word / 1099511627776) &&& 255#8))
+        (address + 6) (BitVec.ofNat 8 (word / 281474976710656) &&& 255#8))
+      (address + 7) (BitVec.ofNat 8 (word / 72057594037927936) &&& 255#8) =
+    HiaInitializationPrefix.write
+      (HiaInitializationPrefix.write
+        (HiaInitializationPrefix.write
+          (HiaInitializationPrefix.write
+            (HiaInitializationPrefix.write
+              (HiaInitializationPrefix.write
+                (HiaInitializationPrefix.write (HiaInitializationPrefix.write memory address (BitVec.ofNat 8 word))
+                  (address + 1) (BitVec.ofNat 8 (word / 256)))
+                (address + 2) (BitVec.ofNat 8 (word / 65536)))
+              (address + 3) (BitVec.ofNat 8 (word / 16777216)))
+            (address + 4) (BitVec.ofNat 8 (word / 4294967296)))
+          (address + 5) (BitVec.ofNat 8 (word / 1099511627776)))
+        (address + 6) (BitVec.ofNat 8 (word / 281474976710656)))
+      (address + 7) (BitVec.ofNat 8 (word / 72057594037927936))
+/workspace/scratch/38b49c2e4241/platform-emitter-semantics-001/attempts/primitives001/work/HiaEmitterPrimitives.lean:49:85: error: unsolved goals
+memory : Memory
+length address word : Nat
+fits : address + 4 ≤ length
+lengthBound : length ≤ modulus
+within : ∀ (offset : Nat), address + 4 ≤ length → offset < 4 → address + offset < length
+nowrap :
+  ∀ (offset : Nat),
+    address + 4 ≤ length → length ≤ modulus → offset < 4 → (address + offset) % modulus = address + offset
+first : address % modulus = address
+inside : address < length
+⊢ HiaInitializationPrefix.write
+      (HiaInitializationPrefix.write
+        (HiaInitializationPrefix.write (HiaInitializationPrefix.write memory address (BitVec.ofNat 8 word &&& 255#8))
+          (address + 1) (BitVec.ofNat 8 (word / 256) &&& 255#8))
+        (address + 2) (BitVec.ofNat 8 (word / 65536) &&& 255#8))
+      (address + 3) (BitVec.ofNat 8 (word / 16777216) &&& 255#8) =
+    HiaInitializationPrefix.write
+      (HiaInitializationPrefix.write
+        (HiaInitializationPrefix.write (HiaInitializationPrefix.write memory address (BitVec.ofNat 8 word))
+          (address + 1) (BitVec.ofNat 8 (word / 256)))
+        (address + 2) (BitVec.ofNat 8 (word / 65536)))
+      (address + 3) (BitVec.ofNat 8 (word / 16777216))
+'HiaEmitterPrimitives.byte_mask' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiaEmitterPrimitives.address_in_range' depends on axioms: [propext, Quot.sound]
+'HiaEmitterPrimitives.address_nowrap' depends on axioms: [propext, Quot.sound]
+'HiaEmitterPrimitives.actualPut64_exact' depends on axioms: [propext, sorryAx, Quot.sound]
+'HiaEmitterPrimitives.actualPut32_exact' depends on axioms: [propext, sorryAx, Quot.sound]
+'HiaEmitterPrimitives.actualPut64_roundtrip' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'HiaEmitterPrimitives.actualPut64_frame' depends on axioms: [propext, sorryAx, Quot.sound]
+'HiaEmitterPrimitives.actualPut32_frame' depends on axioms: [propext, sorryAx, Quot.sound]

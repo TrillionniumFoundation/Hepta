@@ -1,0 +1,35 @@
+{
+  "schema": "hepta.emitter.pinned-runtime-semantics.v1",
+  "source_commit": "e3b71fa442da4b67fffe3ef33875f86c86098b13",
+  "full_source_files": [
+    {
+      "path": "hepta/hia_program_runtime.py",
+      "bytes": 52550,
+      "sha256": "639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca",
+      "git_blob": "54a54bc2268877202063c9a063c7ede7f116dba7",
+      "all_bytes_same_as_recovered_packet_sources": true
+    },
+    {
+      "path": "hepta/hia_program.py",
+      "bytes": 51946,
+      "sha256": "cde910805097c0d12bd198be5c69d8bbb453185b25f4f476fe063cfd94f8f096",
+      "git_blob": "c7b5301482c32c922b874d3484a61dc218398067",
+      "all_bytes_same_as_recovered_packet_sources": true
+    },
+    {
+      "path": "hepta/hia_opcodes.py",
+      "bytes": 23584,
+      "sha256": "b9ea614bfce6b66a9d108550114bc8845b4260490ddb756d3d419463075e44eb",
+      "git_blob": "d707bf40cd234920954d5adf9fa1ec8069e8c731",
+      "all_bytes_same_as_recovered_packet_sources": true
+    }
+  ],
+  "wrap": "def _wrap(value, typ):\n    width = WIDTHS[typ]\n    value &= (1 << width) - 1\n    if typ.startswith(\"i\") and value >= (1 << (width - 1)):\n        value -= 1 << width\n    return value",
+  "widths": "WIDTHS = MappingProxyType({**{f\"{s}{n}\": n for s in (\"i\", \"u\") for n in (8, 16, 32, 64)},\n                          \"isize\": 64, \"usize\": 64})",
+  "branches": {
+    "checked_shift": "op in {\"int.shl.checked\", \"int.shr.checked\"}\na, b = args\nif not 0 <= b < WIDTHS[typ]:\n                raise HIAProgramTrap(\"overflow\", \"shift count is outside the word width\")\nresult = [_wrap(a << b, typ) if op == \"int.shl.checked\" else a >> b]"
+  },
+  "model_domain": "canonical unsigned u64 values; usize=64; successful initialized byte buffers; distinct logical output and workspace",
+  "new_project_calls": 0,
+  "formal_runtime_or_compiler_refinement_proved": false
+}

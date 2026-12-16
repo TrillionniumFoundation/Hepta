@@ -1,0 +1,24 @@
+--- /workspace/scratch/38b49c2e4241/platform-f127-formal-001/restore_fixed_checker_v2.py
++++ /workspace/scratch/38b49c2e4241/platform-emitter-semantics-001/restore_fixed_checker.py
+@@ -10,9 +10,9 @@
+ import urllib.parse
+ 
+ ROOT = Path(__file__).resolve().parent
+-SOURCE = ROOT / 'pinned-source'
+-OUT = ROOT / 'checker-restoration-002'
+-DESTINATION = Path('/tmp/hia-f127-lean419-002')
++SOURCE = Path('/workspace/scratch/38b49c2e4241/platform-f127-formal-001/pinned-source')
++OUT = ROOT / 'checker-restoration-001'
++DESTINATION = Path('/tmp/hia-emitter-lean419-001')
+ 
+ 
+ def pin(path):
+@@ -54,7 +54,7 @@
+               'exclusive_destination': str(DESTINATION), 'free_before': free,
+               'minimum_space': required, 'started_ns': time.time_ns(),
+               'existing_system_proxy_ca': {'path': str(certificate), **certificate_pin},
+-              'prior_failure': 'checker-restoration-001 preserved: the minimal environment omitted the already configured proxy CA; TLS verification remains enabled'}
++              'restoration_reason': 'The former temporary Lean directory disappeared during environment replacement. Fresh files and physical identities will be checked; no historical identity is inherited.'}
+     try:
+         result['owner'] = module.run_owned(command, cwd=SOURCE, env=env,
+             stdout_path=OUT / 'stdout.txt', stderr_path=OUT / 'stderr.txt',

@@ -1,0 +1,529 @@
+{
+  "compiler_refinement_proved": false,
+  "elapsed_ns": 14565341,
+  "failure_recursion_b10_not_modeled": true,
+  "functions": [
+    {
+      "bytes": 676,
+      "git_blob": "f1c68847385a29135a98ca655a463f1bc727f799",
+      "name": "f20",
+      "sha256": "cfb222b61bedda5d9e8e5e081b1630c2af2389702fad1e0bb71bbef033099164",
+      "source": "fn f20(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64,v4:u64,v5:u64,v6:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64,v4:u64,v5:u64,v6:u64)\n  v7:u64 = const() {\"value\":18}\n  v8:u64 = const() {\"value\":32}\n  v9:u64 = int.shl.checked(v7,v8)\n  v10:u64 = bit.or(v2,v9)\n  v11:u64 = const() {\"value\":40}\n  v12:u64 = int.shl.checked(v6,v11)\n  v13:u64 = bit.or(v10,v12)\n  v14:u64 = const() {\"value\":48}\n  v15:u64 = int.shl.checked(v3,v14)\n  v16:u64 = bit.or(v13,v15)\n  v17:u64 = call(v0,v1,v16) {\"function\":\"f70\"}\n  v18:u64 = call(v0,v1,v4) {\"function\":\"f70\"}\n  v19:u64 = call(v0,v1,v5) {\"function\":\"f70\"}\n  v20:u64 = const() {\"value\":0}\n  ret(v20)\nend\n"
+    },
+    {
+      "bytes": 209,
+      "git_blob": "6e3f951e9fa6e7e0a8fc55cc398041a56eaac38b",
+      "name": "f70",
+      "sha256": "00f297d2f41c11a1d0b74ea52f7057ddb97451ec7f8e54ab9a6cdd65e87f917b",
+      "source": "fn f70(v0:mutbuf,v1:mutbuf,v2:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:mutbuf,v2:u64)\n  v3:u64 = const() {\"value\":8}\n  v4:u64 = call(v0,v1,v2,v3) {\"function\":\"f71\"}\n  ret(v4)\nend\n"
+    },
+    {
+      "bytes": 3160,
+      "git_blob": "66350e37cf45f246242d77ffd00f6e9bfd5b641b",
+      "name": "f71",
+      "sha256": "17c21c76b282980946922c67eab6e9b4d542de6f6304a066e4429057d0887205",
+      "source": "fn f71(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64)\n  v4:u64 = const() {\"value\":0}\n  v5:bool = compare.eq(v3,v4)\n  branch v5 b1(v0,v1) b2(v0,v1,v2,v3)\nblock b1(v6:mutbuf,v7:mutbuf)\n  v14:u64 = const() {\"value\":0}\n  ret(v14)\nblock b2(v10:mutbuf,v11:mutbuf,v12:u64,v13:u64)\n  v15:u64 = const() {\"value\":48}\n  v16:usize = int.cast(v15) {\"mode\":\"wrap\"}\n  v17:u8 = buffer.load(v11,v16)\n  v18:u64 = int.cast(v17) {\"mode\":\"wrap\"}\n  v19:u64 = const() {\"value\":0}\n  v20:bool = compare.eq(v18,v19)\n  branch v20 b3(v10,v11) b4(v10,v11,v12,v13,v18)\nblock b3(v21:mutbuf,v22:mutbuf)\n  v31:u64 = const() {\"value\":0}\n  ret(v31)\nblock b4(v26:mutbuf,v27:mutbuf,v28:u64,v29:u64,v30:u64)\n  v32:u64 = const() {\"value\":56}\n  v33:u64 = call(v27,v32) {\"function\":\"f53\"}\n  v34:u64 = const() {\"value\":1}\n  v35:bool = compare.eq(v30,v34)\n  branch v35 b6(v26,v27,v28,v29,v30,v33,v35) b5(v26,v27,v28,v29,v30,v33)\nblock b5(v36:mutbuf,v37:mutbuf,v38:u64,v39:u64,v40:u64,v41:u64)\n  v50:usize = buffer.len(v36)\n  v51:u64 = int.cast(v50) {\"mode\":\"wrap\"}\n  v52:bool = compare.le(v41,v51)\n  branch v52 b7(v36,v37,v38,v39,v40,v41) b6(v36,v37,v38,v39,v40,v41,v52)\nblock b6(v43:mutbuf,v44:mutbuf,v45:u64,v46:u64,v47:u64,v48:u64,v49:bool)\n  branch v49 b9(v43,v44,v45,v46,v47,v48) b10(v43,v44,v45,v46)\nblock b7(v53:mutbuf,v54:mutbuf,v55:u64,v56:u64,v57:u64,v58:u64)\n  v69:usize = buffer.len(v53)\n  v70:u64 = int.cast(v69) {\"mode\":\"wrap\"}\n  v71:u64 = int.sub.wrap(v70,v58)\n  v72:bool = compare.le(v56,v71)\n  jump b6(v53,v54,v55,v56,v57,v58,v72)\nblock b9(v73:mutbuf,v74:mutbuf,v75:u64,v76:u64,v77:u64,v78:u64)\n  v85:u64 = const() {\"value\":2}\n  v86:bool = compare.eq(v77,v85)\n  branch v86 b11(v73,v74,v75,v76,v78) b16(v73,v74,v76,v78)\nblock b10(v79:mutbuf,v80:mutbuf,v81:u64,v82:u64)\n  v141:u64 = const() {\"value\":255}\n  v142:u64 = bit.and(v81,v141)\n  v143:u64 = call(v79,v80,v142) {\"function\":\"f68\"}\n  v144:u64 = const() {\"value\":8}\n  v145:u64 = int.shr.checked(v81,v144)\n  v146:u64 = const() {\"value\":1}\n  v147:u64 = int.sub.wrap(v82,v146)\n  v148:u64 = call(v79,v80,v145,v147) {\"function\":\"f71\"}\n  ret(v148)\nblock b11(v87:mutbuf,v88:mutbuf,v89:u64,v90:u64,v92:u64)\n  v99:u64 = const() {\"value\":0}\n  jump b13(v87,v88,v89,v90,v92,v99)\nblock b13(v100:mutbuf,v101:mutbuf,v102:u64,v103:u64,v105:u64,v106:u64)\n  v107:bool = compare.lt(v106,v103)\n  branch v107 b14(v100,v101,v102,v103,v105,v106) b16(v100,v101,v103,v105)\nblock b14(v108:mutbuf,v109:mutbuf,v110:u64,v111:u64,v113:u64,v114:u64)\n  v122:u64 = int.add.wrap(v113,v114)\n  v123:u64 = const() {\"value\":255}\n  v124:u64 = bit.and(v110,v123)\n  v125:usize = int.cast(v122) {\"mode\":\"wrap\"}\n  v126:u8 = int.cast(v124) {\"mode\":\"wrap\"}\n  _ = buffer.store(v108,v125,v126)\n  v127:u64 = const() {\"value\":8}\n  v128:u64 = int.shr.checked(v110,v127)\n  v129:u64 = const() {\"value\":1}\n  v130:u64 = int.add.wrap(v114,v129)\n  jump b13(v108,v109,v128,v111,v113,v130)\nblock b16(v131:mutbuf,v132:mutbuf,v134:u64,v136:u64)\n  v137:u64 = const() {\"value\":56}\n  v138:u64 = int.add.wrap(v136,v134)\n  v139:u64 = call(v132,v137,v138) {\"function\":\"f52\"}\n  v140:u64 = const() {\"value\":0}\n  ret(v140)\nend\n"
+    }
+  ],
+  "new_hia_or_native_calls": 0,
+  "passed": true,
+  "physical_after": [
+    65040,
+    932347,
+    33188,
+    1,
+    1000,
+    1000,
+    346599,
+    1797446776164970773,
+    1797446776164970773
+  ],
+  "physical_before": [
+    65040,
+    932347,
+    33188,
+    1,
+    1000,
+    1000,
+    346599,
+    1797446776164970773,
+    1797446776164970773
+  ],
+  "producer_source": {
+    "bytes": 346599,
+    "git_blob": "0c6bcb83bd05cb1aceb4ac8f896ca919627108c3",
+    "sha256": "1b17c214eebc55f9e67485a872c6c5e44087ca797f73021c1f7a0afffbc26e58"
+  },
+  "reader_source": {
+    "bytes": 10542,
+    "git_blob": "ddd6346777f11af1c0e4290388ac0a555f76fe92",
+    "sha256": "0818619bcc0e650dc85f8acfff9d7c85cb03fc84e4882a6b1a4cfded0ac674e5"
+  },
+  "required_32_bit_cursor_bound": "cursor + 8 < 2^32",
+  "schema": "hepta.emitter.selected-source-paths.v2",
+  "selected_count": 8,
+  "source_commit": "e3b71fa442da4b67fffe3ef33875f86c86098b13",
+  "source_parser_formally_proved": false,
+  "source_paths": {
+    "f20": {
+      "calls": [
+        [
+          "b0",
+          "f70",
+          [
+            "output",
+            "workspace",
+            [
+              "or",
+              [
+                "or",
+                [
+                  "or",
+                  "name",
+                  [
+                    "shl64",
+                    18,
+                    32
+                  ]
+                ],
+                [
+                  "shl64",
+                  "hidden",
+                  40
+                ]
+              ],
+              [
+                "shl64",
+                "section",
+                48
+              ]
+            ]
+          ]
+        ],
+        [
+          "b0",
+          "f70",
+          [
+            "output",
+            "workspace",
+            "value"
+          ]
+        ],
+        [
+          "b0",
+          "f70",
+          [
+            "output",
+            "workspace",
+            "size"
+          ]
+        ]
+      ],
+      "guards": [],
+      "loads": [],
+      "stores": [],
+      "terminator": {
+        "kind": "return",
+        "value": 0
+      }
+    },
+    "f70": {
+      "calls": [
+        [
+          "b0",
+          "f71",
+          [
+            "output",
+            "workspace",
+            "word",
+            8
+          ]
+        ]
+      ],
+      "guards": [],
+      "loads": [],
+      "stores": [],
+      "terminator": {
+        "kind": "return",
+        "value": [
+          "f71",
+          "output",
+          "workspace",
+          "word",
+          8
+        ]
+      }
+    },
+    "loop_body": {
+      "calls": [],
+      "guards": [],
+      "loads": [],
+      "stores": [
+        [
+          "b14",
+          "output",
+          [
+            "cast64",
+            [
+              "add64",
+              "cursor",
+              "index"
+            ]
+          ],
+          [
+            "cast8",
+            [
+              "and",
+              "word",
+              255
+            ]
+          ]
+        ]
+      ],
+      "terminator": {
+        "kind": "jump",
+        "target": "b13",
+        "values": [
+          "output",
+          "workspace",
+          [
+            "shr64",
+            "word",
+            8
+          ],
+          "count",
+          "cursor",
+          [
+            "add64",
+            "index",
+            1
+          ]
+        ]
+      }
+    },
+    "loop_finish": {
+      "calls": [
+        [
+          "b16",
+          "f52",
+          [
+            "workspace",
+            56,
+            [
+              "add64",
+              "cursor",
+              "count"
+            ]
+          ]
+        ]
+      ],
+      "guards": [],
+      "loads": [],
+      "stores": [],
+      "terminator": {
+        "kind": "return",
+        "value": 0
+      }
+    },
+    "loop_guard": {
+      "calls": [],
+      "guards": [],
+      "loads": [],
+      "stores": [],
+      "terminator": {
+        "condition": [
+          "lt",
+          "index",
+          "count"
+        ],
+        "kind": "branch",
+        "no": [
+          "b16",
+          [
+            "output",
+            "workspace",
+            "count",
+            "cursor"
+          ]
+        ],
+        "yes": [
+          "b14",
+          [
+            "output",
+            "workspace",
+            "word",
+            "count",
+            "cursor",
+            "index"
+          ]
+        ]
+      }
+    },
+    "mode0": {
+      "calls": [],
+      "guards": [
+        [
+          "b0",
+          [
+            "eq",
+            "count",
+            0
+          ],
+          false
+        ],
+        [
+          "b2",
+          [
+            "eq",
+            [
+              "byte",
+              "workspace",
+              48
+            ],
+            0
+          ],
+          true
+        ]
+      ],
+      "loads": [
+        [
+          "b2",
+          "workspace",
+          48
+        ]
+      ],
+      "stores": [],
+      "terminator": {
+        "kind": "return",
+        "value": 0
+      }
+    },
+    "mode1": {
+      "calls": [
+        [
+          "b4",
+          "f53",
+          [
+            "workspace",
+            56
+          ]
+        ],
+        [
+          "b16",
+          "f52",
+          [
+            "workspace",
+            56,
+            [
+              "add64",
+              [
+                "get32",
+                "workspace",
+                56
+              ],
+              "count"
+            ]
+          ]
+        ]
+      ],
+      "guards": [
+        [
+          "b0",
+          [
+            "eq",
+            "count",
+            0
+          ],
+          false
+        ],
+        [
+          "b2",
+          [
+            "eq",
+            [
+              "byte",
+              "workspace",
+              48
+            ],
+            0
+          ],
+          false
+        ],
+        [
+          "b4",
+          [
+            "eq",
+            [
+              "byte",
+              "workspace",
+              48
+            ],
+            1
+          ],
+          true
+        ],
+        [
+          "b6",
+          [
+            "eq",
+            [
+              "byte",
+              "workspace",
+              48
+            ],
+            1
+          ],
+          true
+        ],
+        [
+          "b9",
+          [
+            "eq",
+            [
+              "byte",
+              "workspace",
+              48
+            ],
+            2
+          ],
+          false
+        ]
+      ],
+      "loads": [
+        [
+          "b2",
+          "workspace",
+          48
+        ]
+      ],
+      "stores": [],
+      "terminator": {
+        "kind": "return",
+        "value": 0
+      }
+    },
+    "mode2_entry": {
+      "calls": [
+        [
+          "b4",
+          "f53",
+          [
+            "workspace",
+            56
+          ]
+        ]
+      ],
+      "guards": [
+        [
+          "b0",
+          [
+            "eq",
+            "count",
+            0
+          ],
+          false
+        ],
+        [
+          "b2",
+          [
+            "eq",
+            [
+              "byte",
+              "workspace",
+              48
+            ],
+            0
+          ],
+          false
+        ],
+        [
+          "b4",
+          [
+            "eq",
+            [
+              "byte",
+              "workspace",
+              48
+            ],
+            1
+          ],
+          false
+        ],
+        [
+          "b5",
+          [
+            "le",
+            [
+              "get32",
+              "workspace",
+              56
+            ],
+            [
+              "length",
+              "output"
+            ]
+          ],
+          true
+        ],
+        [
+          "b6",
+          [
+            "le",
+            "count",
+            [
+              "sub64",
+              [
+                "length",
+                "output"
+              ],
+              [
+                "get32",
+                "workspace",
+                56
+              ]
+            ]
+          ],
+          true
+        ],
+        [
+          "b9",
+          [
+            "eq",
+            [
+              "byte",
+              "workspace",
+              48
+            ],
+            2
+          ],
+          true
+        ]
+      ],
+      "loads": [
+        [
+          "b2",
+          "workspace",
+          48
+        ]
+      ],
+      "stores": [],
+      "terminator": {
+        "kind": "jump",
+        "target": "b13",
+        "values": [
+          "output",
+          "workspace",
+          "word",
+          "count",
+          [
+            "get32",
+            "workspace",
+            56
+          ],
+          0
+        ]
+      }
+    }
+  },
+  "unknown_modes_not_modeled": true
+}

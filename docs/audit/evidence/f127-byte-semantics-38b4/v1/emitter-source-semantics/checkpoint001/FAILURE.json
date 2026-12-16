@@ -1,0 +1,15 @@
+{
+  "schema": "hepta.emitter.custody-reader-failure.v1",
+  "command": [
+    "python3",
+    "-B",
+    "/workspace/scratch/38b49c2e4241/platform-emitter-semantics-001/freeze_emitter_proofs.py"
+  ],
+  "exit_code": 1,
+  "failure": "AssertionError at line 63: assert owner == result[\"owner\"]",
+  "reason": "run_owned returns two additional fields that cannot appear in the raw receipt: receipt_sha256 and supervisor_returncode. All raw receipt fields equal the decorated record in all 11 attempts. The new reader checks the raw SHA and the supervisor return code separately and permits exactly these two fields.",
+  "reader_git_blob": "da8f14e4fdb90f7ef2ad4ecfaef75a5d1ba1eba3",
+  "new_math_or_project_calls": 0,
+  "old_lean_runs_repeated": false,
+  "recorded_at_ns": 1797450813978652598
+}
