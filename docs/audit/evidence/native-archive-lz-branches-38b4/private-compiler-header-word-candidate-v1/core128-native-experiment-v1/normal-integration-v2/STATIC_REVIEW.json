@@ -1,0 +1,105 @@
+{
+  "all_files": {
+    "examples/hia_bootstrap/selfhost_private_header_word.hepta": {
+      "bytes": 477549,
+      "git_blob": "4bba48ea35f011df44377232ba46595290298138",
+      "sha256": "04cdb3aa1baf9cb0da7f14a58b47e30d74207cc637e62c38500d664578e0e2a7"
+    },
+    "hepta/hia_private_header_core_compiler.py": {
+      "bytes": 21002,
+      "git_blob": "1816e7c659a61687af132dd45af53c45765a5ca2",
+      "sha256": "698ad9e22b963ecdde0e70ab4f9df61dffb5277b4d9277c783b8fa566f4518c3"
+    },
+    "hepta/hia_private_header_core_contract.py": {
+      "bytes": 23008,
+      "git_blob": "15f509f9292c5e6f29ccc23a50f698fa1116d2ad",
+      "sha256": "6316a9224151324f8da2f83f991019a3479485f77793dfebf8ec963fbe3df299"
+    },
+    "tools/build_hia_private_header_core_compiler.py": {
+      "bytes": 27470,
+      "git_blob": "08f87a576d9c93128d1d6a0ec2a257bb089fb49b",
+      "sha256": "649996d33896715a089b1c86f1700f50ebf22ec1a7946eca2426f32385a632a4"
+    },
+    "tools/generate_hia_private_header_compiler.py": {
+      "bytes": 2998,
+      "git_blob": "aec66169100576f7939c026cf70529592bed4fab",
+      "sha256": "b1354920a11f3c97a15905ead6c3422b932d4f42301d475247aa0825024b8db8"
+    },
+    "tools/hia_private_header_core_build_phase.py": {
+      "bytes": 21091,
+      "git_blob": "903182abf35f1abfab942cbe9d77d905339325ff",
+      "sha256": "3538c09d576f6dbe5572bbe792b34c599974cdf595903649733f4210bb9a3e38"
+    },
+    "tools/hia_selfhost_private_header_words.py": {
+      "bytes": 2752,
+      "git_blob": "d3e54f0270fc7cc6c53ad94ff1749ffcde6b1581",
+      "sha256": "6cd0821c9b5b92c16eaf07ee8b5dfcb1a41136fb14f906a9b4ee2a95983e0f11"
+    },
+    "tools/prepare_hia_private_header_core_requests.py": {
+      "bytes": 2101,
+      "git_blob": "2b9e138486407af0a45066cae45d64c650ae0b6a",
+      "sha256": "67b4bc49bdae39bc1e2dd9159ccd64ff41e689e070378d69b5c1f3951f7fc26e"
+    }
+  },
+  "changes": {
+    "hepta/hia_private_header_core_compiler.py": {
+      "after": {
+        "bytes": 21002,
+        "git_blob": "1816e7c659a61687af132dd45af53c45765a5ca2",
+        "sha256": "698ad9e22b963ecdde0e70ab4f9df61dffb5277b4d9277c783b8fa566f4518c3"
+      },
+      "before": {
+        "bytes": 20696,
+        "git_blob": "7edb15aba84d85a2c1a91ff74d9107484767fb47",
+        "sha256": "56e5ceb8fe687fab3f18dc2940dbc799be734442ece63abb47cc5dcbfdf3f2ff"
+      },
+      "inverse_exact": true,
+      "replacements": [
+        [
+          "def _validate_original_build(raws):",
+          "def _validate_original_build(raws, predecessor_source_pin):"
+        ],
+        [
+          "        children[phase] = child\n    for index in (0, 1):",
+          "        children[phase] = child\n    prepared = children['prepare']\n    _require(prepared.get('source_profile') == CURRENT_PROFILE\n             and prepared.get('predecessor_source_pin') == predecessor_source_pin,\n             'original preparation source profile or predecessor differs')\n    for index in (0, 1):"
+        ],
+        [
+          "    _validate_original_build(raws)\n",
+          "    _validate_original_build(raws, _pin(predecessor_source))\n"
+        ]
+      ]
+    },
+    "tools/hia_private_header_core_build_phase.py": {
+      "after": {
+        "bytes": 21091,
+        "git_blob": "903182abf35f1abfab942cbe9d77d905339325ff",
+        "sha256": "3538c09d576f6dbe5572bbe792b34c599974cdf595903649733f4210bb9a3e38"
+      },
+      "before": {
+        "bytes": 20933,
+        "git_blob": "46c7bdeb24102d65011abb960f3ab4fadc8df1fd",
+        "sha256": "f0143b97fb9d1b8c6364b1b5c7879ee7de8dda7d0cb44effd074521cde75fb87"
+      },
+      "inverse_exact": true,
+      "replacements": [
+        [
+          "            projection = project_private_header_compiler_core(source_raw, predecessor_raw)\n",
+          "            if config[\"source_profile\"] != CURRENT_PROFILE:\n                raise ValueError(\"explicit source profile differs from the parent configuration\")\n            projection = project_private_header_compiler_core(source_raw, predecessor_raw)\n"
+        ]
+      ]
+    }
+  },
+  "native_calls": 0,
+  "native_classes_exact": true,
+  "normal_builder_unchanged": true,
+  "old127_modified": false,
+  "phase_except_finally_exact": {
+    "bytes": 3100,
+    "git_blob": "1b04305f6f4f232cd1fd93181a5775e702ac9bad",
+    "sha256": "c987cacdcdc737159b7e700afe0b5fcb1a9d0bb9f0bba6e6dd5f4b6dd5a68e7c"
+  },
+  "project_imports": 0,
+  "schema": "hepta.audit.private-header-core128-normal-route-v2-static.v1",
+  "status": "STATIC_SOURCE_RELATION_PASS",
+  "v1_preserved": true
+}

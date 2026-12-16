@@ -1,0 +1,31 @@
+--- v1/hepta/hia_private_header_core_compiler.py
++++ v2/hepta/hia_private_header_core_compiler.py
+@@ -95,7 +95,7 @@
+     return signature
+ 
+ 
+-def _validate_original_build(raws):
++def _validate_original_build(raws, predecessor_source_pin):
+     """Check the retained normal producer record relationships as data only."""
+     report = _decode(raws['build_result'])
+     inventory = _decode(raws['output_inventory'])
+@@ -136,6 +136,10 @@
+                  and child.get('phase') == phase and child.get('success') is True
+                  and child.get('finally_errors') == {}, 'original child phase failed')
+         children[phase] = child
++    prepared = children['prepare']
++    _require(prepared.get('source_profile') == CURRENT_PROFILE
++             and prepared.get('predecessor_source_pin') == predecessor_source_pin,
++             'original preparation source profile or predecessor differs')
+     for index in (0, 1):
+         child = children['object' + str(index)]
+         _require(child.get('output_pin') == _pin(raws['object' + str(index)])
+@@ -162,7 +166,7 @@
+              and [m['public_roots'] for m in requests['module_requests']] == [['f0'], []],
+              'selected compiler must retain all current functions and the sole f0 root')
+     signature = _full_signature(requests)
+-    _validate_original_build(raws)
++    _validate_original_build(raws, _pin(predecessor_source))
+     image, descriptor, entry = unpack_linked(raws['payload'], (raws['object0'], raws['object1']),
+                                             public_entry_symbol('f0', 3), 3)
+     _require(0 < len(image) <= MAX_COMPILER_IMAGE_BYTES,

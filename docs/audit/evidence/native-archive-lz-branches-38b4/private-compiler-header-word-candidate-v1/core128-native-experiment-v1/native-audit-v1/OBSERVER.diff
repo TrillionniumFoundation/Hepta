@@ -1,0 +1,114 @@
+--- retained/OBSERVER
++++ explicit128/OBSERVER
+@@ -1,4 +1,4 @@
+-"""Observe one fixed normal two-module complete Core build; never call the produced entry."""
++"""Observe one isolated128 module experiment using retained actual components; never call the produced entry."""
+ from pathlib import Path
+ import hashlib
+ import json
+@@ -18,7 +18,7 @@
+     save_json, save_raw, snapshot_paths, snapshot_tree, parent_identity, stamp,
+ )
+ 
+-INPUTS_PIN = {'bytes': 101071, 'sha256': '02a9ff77692ecdc63ca2ab963fe6269d8ffbb01780937f9f33d7c793216b499a', 'git_blob': '55b5a7cf64ba61f046b01d42e3a8f7a82d51a8cf'}
++INPUTS_PIN = {'bytes': 111996, 'sha256': 'aad67640c3ff216e1e8a588b34c7a8a1e165f1a5e3853c6333d875b67132dc66', 'git_blob': 'ea559d0d6fe5887825a00250a7b54fceb8eaedcf'}
+ PHASES = ('prepare', 'frontend0', 'frontend1', 'object0', 'object1', 'link', 'inspect')
+ OBSERVER_FILES = {"INPUTS.json", "prepare_observer_inputs.py", "observation_io.py",
+                   "component_phase.py", "observe_module_build.py", "HOST_INTERPRETER.json"}
+@@ -29,7 +29,7 @@
+     return {"path": str(path), **pin(raw)}, observed
+ 
+ 
+-HOST_INTERPRETER_PIN = {'bytes': 940, 'sha256': '19cbcd4d5b26fe70ba128221d66c4722689fa62d30809a4d44046c86a6c88603', 'git_blob': 'c908538ce5d5788c5775fa563ae48a4015ac5777'}
++HOST_INTERPRETER_PIN = {'bytes': 966, 'sha256': 'c61a85ef2348ae84e031298a26165bf77d3d402a8522e48665386ebf690f8231', 'git_blob': '00e6bc8435cd1b21694556b1738a1787dd8d5c19'}
+ HOST_INTERPRETER_PATH = Path("/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12")
+ 
+ 
+@@ -372,8 +372,8 @@
+     raw = files[str(root / "RESULT.json")]
+     report = parse_json(raw)
+     if (report["status"] != "NATIVE_CORE_OWNER_EMISSION_PASS"
+-            or report["source_candidate"] != config["source_candidate"]
+-            or report["source_tree"] != config["source_tree"]
++            or report["source_candidate"] != config["component_producer_source_candidate"]
++            or report["source_tree"] != config["component_producer_source_tree"]
+             or report["source_unchanged"] is not True or report["frozen_unchanged"] is not True
+             or report["images_unchanged"] is not True or report["finally_errors"]
+             or report["generated_target_executed"] is not False):
+@@ -458,11 +458,54 @@
+             "complete_failed_observations_promoted_to_pass": False}
+ 
+ 
++def verify_private_header_author(config):
++    """Bind actual ordinary source-author outputs, without importing or executing the author."""
++    if config["schema"] != "hepta.audit.private-header-core128-module-inputs.v1":
++        raise ValueError("explicit isolated experiment configuration differs")
++    if config["source_profile"] != "hepta.hia.private-header-compiler-complete-modules.v1":
++        raise ValueError("explicit128 source profile differs")
++    files = {}
++    for name, row in config["private_header_author"].items():
++        raw, observed = capture(Path(row["path"]))
++        require_pin(raw, row)
++        if observed["mode"] != row["mode"]:
++            raise ValueError("retained source-author mode differs")
++        files[name] = raw
++    report, readback = parse_json(files["result"]), parse_json(files["readback"])
++    if (report["passed"] is not True or report["before"] != report["after"]
++            or len(report["before"]) != 88 or report["forbidden_events"]
++            or report["unexpected_project_files"]
++            or report["native_product_calls"] != 0 or report["vm_calls"] != 0
++            or report["external_assembler_calls"] != 0
++            or readback["status"] != "NORMAL_AUTHOR_FULL_READBACK_PASS"
++            or readback["result"] != pin(files["result"])
++            or [row["name"] for row in report["calls"]] != ["generate", "check"]
++            or any(row["returncode"] != 0 for row in report["calls"])):
++        raise ValueError("actual normal source-author receipts differ")
++    source, _ = capture(Path(config["source_root"]) / config["actual_compiler_source"])
++    predecessor, _ = capture(Path(config["source_root"]) / config["predecessor_compiler_source"])
++    require_pin(source, config["actual_compiler_source_pin"])
++    require_pin(predecessor, config["predecessor_compiler_source_pin"])
++    if (source != files["hia"] or pin(source) != report["output"]["pin"]
++            or pin(source) != report["products"]["generated.hepta"]
++            or pin(files["core"]) != report["products"]["generated.canonical.core.json"]):
++        raise ValueError("actual generated HIA or canonical Core differs")
++    custody = parse_json(files["capsule_readback"])
++    if (custody["status"] != "COMPLETE_NORMAL_AUTHOR_CAPSULE_READBACK_PASS"
++            or custody["zip"] != pin(files["capsule"])
++            or custody["manifest"] != pin(files["capsule_manifest"])):
++        raise ValueError("complete retained author custody differs")
++    return {"actual_author_result": pin(files["result"]), "author_readback": pin(files["readback"]),
++            "source": pin(source), "predecessor_source": pin(predecessor),
++            "source_profile": config["source_profile"], "new_author_calls": 0,
++            "normal_component_production_claimed": False}
++
++
+ def main():
+     out = HERE / "attempt001"
+     out.mkdir(mode=0o700)
+     os.umask(0o077)
+-    result = {"schema": "hepta.current-budgeted-module-build-observation.v1",
++    result = {"schema": "hepta.audit.private-header-module-build-observation.v1",
+               "status": "FAIL", "success": False, "phases": [],
+               "native_calls_requested": 5, "target_execution_requested": False,
+               "target_executed": False, "installed_entry_executed": False,
+@@ -470,7 +513,10 @@
+               "general_recursive_modules_qualified": False,
+               "component_manifests_prove_compiler_correctness": False,
+               "executed_python_code_attested": False,
+-              "physical_source_is_complete_repository": False}
++              "physical_source_is_complete_repository": False,
++              "observation_domain": "isolated-private-header-128-module-experiment",
++              "normal_component_production_created": False,
++              "normal_128_compiler_publication_created": False}
+     started = time.monotonic_ns()
+     source = None
+     baseline_source = None
+@@ -505,6 +551,8 @@
+         baseline_source = snapshot_tree(source)
+         save_json(out / "SOURCE_INITIAL.json", baseline_source)
+         require_source(baseline_source, config["source_files"])
++        author_verification = verify_private_header_author(config)
++        save_json(out / "PRIVATE_HEADER_AUTHOR.json", author_verification)
+         producer_verification = verify_current_producers(config)
+         save_json(out / "PRODUCER_DATA.json", producer_verification)
+         selected_dir = out / "selected-components"
