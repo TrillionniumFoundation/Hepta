@@ -1,0 +1,37 @@
+--- tick001
++++ tick002
+@@ -98,22 +98,26 @@
+     (sourceFits : 16 ≤ source.length) (workspaceFits : 8 ≤ workspace.length) :
+     candidateTickFast source workspace = tickSpecification source workspace := by
+   funext memory
++  change (actionBind (loadWord workspace 0) (fun counter =>
++    actionBind (storeWord workspace 0 (nextCounter counter)) (fun _ =>
++    actionBind (loadWord source (8 % modulus)) (fun limit =>
++    actionPure (if (decide (nextCounter counter > limit) : Bool) then 0 else 1))))) memory =
++      tickSpecification source workspace memory
++  rw [eight_modulus]
+   have sourceInside : 8 ≤ source.length := by omega
+   have sourceEnough : 8 ≤ source.length - 8 := by omega
+   cases counterRead : read64 memory workspace.base with
+   | none =>
+-      simp [candidateTickFast, tickSpecification, loadWord, storeWord, actionBind, actionPure,
+-        workspaceFits, sourceInside, sourceEnough, eight_modulus, counterRead]
++      simp [tickSpecification, loadWord, storeWord, actionBind, actionPure,
++        workspaceFits, sourceInside, sourceEnough, counterRead]
+   | some counter =>
+       cases limitRead : read64 (store8 memory workspace.base (nextCounter counter)) (source.base + 8) with
+       | none =>
+-          simp [candidateTickFast, tickSpecification, loadWord, storeWord, actionBind, actionPure,
+-            workspaceFits, sourceInside, sourceEnough, eight_modulus, counterRead,
+-            nextCounter, comparisonResult, limitRead]
++          simp [tickSpecification, loadWord, storeWord, actionBind, actionPure,
++            workspaceFits, sourceInside, sourceEnough, counterRead, comparisonResult, limitRead]
+       | some limit =>
+-          simp [candidateTickFast, tickSpecification, loadWord, storeWord, actionBind, actionPure,
+-            workspaceFits, sourceInside, sourceEnough, eight_modulus, counterRead,
+-            nextCounter, comparisonResult, limitRead]
++          simp [tickSpecification, loadWord, storeWord, actionBind, actionPure,
++            workspaceFits, sourceInside, sourceEnough, counterRead, comparisonResult, limitRead]
+ 
+ theorem original_tick_shared_memory_specification (slow : SlowHelpers) (source workspace : View)
+     (sourceBound : source.length < modulus) (workspaceBound : workspace.length < modulus)

@@ -1,0 +1,74 @@
+/tmp/hia-reference-tick-proof-001/tick001/HiaReferenceTick.lean:104:9: error: unsolved goals
+case h.none
+source workspace : View
+sourceFits : 16 ≤ source.length
+workspaceFits : 8 ≤ workspace.length
+memory : Memory
+sourceInside : 8 ≤ source.length
+sourceEnough : 8 ≤ source.length - 8
+counterRead : read64 memory workspace.base = none
+⊢ (loadWord workspace 0 >>= fun v21 => do
+        storeWord workspace 0 ((v21 + 1) % modulus)
+        let v26 ← loadWord source 8
+        pure (if v26 < (v21 + 1) % modulus then 0 else 1))
+      memory =
+    Outcome.failed memory Fault.unavailablePremise
+/tmp/hia-reference-tick-proof-001/tick001/HiaReferenceTick.lean:109:13: error: unsolved goals
+case h.some.none
+source workspace : View
+sourceFits : 16 ≤ source.length
+workspaceFits : 8 ≤ workspace.length
+memory : Memory
+sourceInside : 8 ≤ source.length
+sourceEnough : 8 ≤ source.length - 8
+counter : Nat
+counterRead : read64 memory workspace.base = some counter
+limitRead : read64 (store8 memory workspace.base (nextCounter counter)) (source.base + 8) = none
+⊢ (loadWord workspace 0 >>= fun v21 => do
+        storeWord workspace 0 ((v21 + 1) % modulus)
+        let v26 ← loadWord source 8
+        pure (if v26 < (v21 + 1) % modulus then 0 else 1))
+      memory =
+    match read64 (store8 memory workspace.base ((counter + 1) % modulus)) (source.base + 8) with
+    | none => Outcome.failed (store8 memory workspace.base ((counter + 1) % modulus)) Fault.unavailablePremise
+    | some limit =>
+      Outcome.ok (store8 memory workspace.base ((counter + 1) % modulus))
+        (if limit < (counter + 1) % modulus then 0 else 1)
+/tmp/hia-reference-tick-proof-001/tick001/HiaReferenceTick.lean:113:19: error: unsolved goals
+case h.some.some
+source workspace : View
+sourceFits : 16 ≤ source.length
+workspaceFits : 8 ≤ workspace.length
+memory : Memory
+sourceInside : 8 ≤ source.length
+sourceEnough : 8 ≤ source.length - 8
+counter : Nat
+counterRead : read64 memory workspace.base = some counter
+limit : Nat
+limitRead : read64 (store8 memory workspace.base (nextCounter counter)) (source.base + 8) = some limit
+⊢ (loadWord workspace 0 >>= fun v21 => do
+        storeWord workspace 0 ((v21 + 1) % modulus)
+        let v26 ← loadWord source 8
+        pure (if v26 < (v21 + 1) % modulus then 0 else 1))
+      memory =
+    match read64 (store8 memory workspace.base ((counter + 1) % modulus)) (source.base + 8) with
+    | none => Outcome.failed (store8 memory workspace.base ((counter + 1) % modulus)) Fault.unavailablePremise
+    | some limit =>
+      Outcome.ok (store8 memory workspace.base ((counter + 1) % modulus))
+        (if limit < (counter + 1) % modulus then 0 else 1)
+'HiaReferenceTick.action_bind_pure' depends on axioms: [propext, Quot.sound]
+'HiaReferenceTick.action_pure_bind' does not depend on any axioms
+'HiaReferenceTick.action_bind_assoc' depends on axioms: [propext, Quot.sound]
+'HiaReferenceTick.candidate_fallback_matches' depends on axioms: [propext]
+'HiaReferenceTick.candidate_guard_exact' depends on axioms: [propext]
+'HiaReferenceTick.actual_get_guard_zero' depends on axioms: [propext]
+'HiaReferenceTick.actual_uint_guard_eight' depends on axioms: [propext, Quot.sound]
+'HiaReferenceTick.actual_write_guard_zero' depends on axioms: [propext]
+'HiaReferenceTick.eight_modulus' does not depend on any axioms
+'HiaReferenceTick.actual_get_zero' depends on axioms: [propext, Quot.sound]
+'HiaReferenceTick.actual_uint_eight' depends on axioms: [propext, Quot.sound]
+'HiaReferenceTick.actual_put_zero' depends on axioms: [propext, Quot.sound]
+'HiaReferenceTick.original_tick_matches_fast' depends on axioms: [propext, Quot.sound]
+'HiaReferenceTick.fast_tick_shared_memory_specification' depends on axioms: [propext, sorryAx, Quot.sound]
+'HiaReferenceTick.original_tick_shared_memory_specification' depends on axioms: [propext, sorryAx, Quot.sound]
+'HiaReferenceTick.complete_tick_local_equivalence' depends on axioms: [propext, Quot.sound]

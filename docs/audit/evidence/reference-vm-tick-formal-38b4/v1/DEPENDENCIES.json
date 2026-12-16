@@ -1,0 +1,229 @@
+{
+  "existing_modules": 14,
+  "lean_version": "4.19.0",
+  "new_checker_executions_in_this_readback": 0,
+  "new_modules": 4,
+  "new_theorems": 39,
+  "rechecking_instruction": "copy each fixed source to Module.lean in a fresh directory; set LEAN_PATH to that directory; check lean -o Module.olean Module.lean in this order",
+  "schema": "hepta.reference-tick-lean-source-closure.v1",
+  "source_order": "topological",
+  "sources": [
+    {
+      "bytes": 7183,
+      "git_blob": "cc8b98cef0b90485cd2bda30f75896574b08cf43",
+      "imports": [],
+      "module": "HiaInitializationPrefix",
+      "new_source": false,
+      "sha256": "167316fc09da9a871b2fbcb3667966fcc6f9288b7ac1ede2f0aac501c8636278",
+      "source_commit": "556a7927c6f7b395c4f6e6751ec08ae24e3e3277",
+      "source_path": "docs/audit/evidence/f127-byte-semantics-38b4/v1/execution-checkpoint/source/formal/HiaInitializationPrefix.lean"
+    },
+    {
+      "bytes": 7798,
+      "git_blob": "a085a33e4e8e3e5ed3ef94d7277fb4c55738da25",
+      "imports": [
+        "HiaInitializationPrefix"
+      ],
+      "module": "HiaPrivateHeaderWord32",
+      "new_source": false,
+      "sha256": "355789ae3d6a643bdc7a8e9ff34d422356a19b4536857b9cd57b07c3d67eb215",
+      "source_commit": "556a7927c6f7b395c4f6e6751ec08ae24e3e3277",
+      "source_path": "docs/audit/evidence/f127-byte-semantics-38b4/v1/execution-checkpoint/source/formal/HiaPrivateHeaderWord32.lean"
+    },
+    {
+      "bytes": 9840,
+      "git_blob": "4224de8059cce9ca4566b32f2de165b2ca75821c",
+      "imports": [
+        "HiaPrivateHeaderWord32"
+      ],
+      "module": "HiaF127Decoder",
+      "new_source": false,
+      "sha256": "f02d0bea6f633ccd0afabf88099846e1cefc621e3c5fe8be8986effd3916bd34",
+      "source_commit": "556a7927c6f7b395c4f6e6751ec08ae24e3e3277",
+      "source_path": "docs/audit/evidence/f127-byte-semantics-38b4/v1/decoder-checkpoint/source/formal/HiaF127Decoder.lean"
+    },
+    {
+      "bytes": 7748,
+      "git_blob": "d2e5c133fde22ee871c164170fb010cb1e404894",
+      "imports": [
+        "HiaF127Decoder"
+      ],
+      "module": "HiaF127Machine",
+      "new_source": false,
+      "sha256": "08bbb2c78d954ea814d3880d0d9fc2f78af3b74180455bd5015f959cd882e0dd",
+      "source_commit": "556a7927c6f7b395c4f6e6751ec08ae24e3e3277",
+      "source_path": "docs/audit/evidence/f127-byte-semantics-38b4/v1/execution-checkpoint/source/formal/HiaF127Machine.lean"
+    },
+    {
+      "bytes": 7192,
+      "git_blob": "002f7f02edebeef3a0de00bb02a25e6ab7e74692",
+      "imports": [
+        "HiaF127Machine"
+      ],
+      "module": "HiaF127Lookup",
+      "new_source": false,
+      "sha256": "96ea01c9d0d81844b21a74efdec641064e1f2910aae6183406f94f580639421c",
+      "source_commit": "556a7927c6f7b395c4f6e6751ec08ae24e3e3277",
+      "source_path": "docs/audit/evidence/f127-byte-semantics-38b4/v1/execution-checkpoint/source/formal/HiaF127Lookup.lean"
+    },
+    {
+      "bytes": 4862,
+      "git_blob": "6bf6b2ceb0cc48d4e5bd7e746f8a63afb5e3176c",
+      "imports": [
+        "HiaF127Lookup"
+      ],
+      "module": "HiaF127CallBase",
+      "new_source": false,
+      "sha256": "7d62c6fbae9c21cf1d76c56a737c382ca0fb8627051201a7e3faf1021e9466d3",
+      "source_commit": "556a7927c6f7b395c4f6e6751ec08ae24e3e3277",
+      "source_path": "docs/audit/evidence/f127-byte-semantics-38b4/v1/execution-checkpoint/source/formal/HiaF127CallBase.lean"
+    },
+    {
+      "bytes": 2990,
+      "git_blob": "7563f0b07c0b0d1b94e84cb6c5779cd8fbab443d",
+      "imports": [
+        "HiaF127Lookup"
+      ],
+      "module": "HiaF127Registers",
+      "new_source": false,
+      "sha256": "4518c2118b8db6a65981f4afc01ecaf43ab1ef7753e11c46baa05e1c0d45552c",
+      "source_commit": "556a7927c6f7b395c4f6e6751ec08ae24e3e3277",
+      "source_path": "docs/audit/evidence/f127-byte-semantics-38b4/v1/execution-checkpoint/source/formal/HiaF127Registers.lean"
+    },
+    {
+      "bytes": 1370,
+      "git_blob": "723455b85fa0282270a90be8f8753116e8554e7c",
+      "imports": [
+        "HiaF127CallBase",
+        "HiaF127Registers"
+      ],
+      "module": "HiaF127BudgetStore",
+      "new_source": false,
+      "sha256": "7db47f1f0655bdf8cdef2ff73eae5dfe6534f1e7b03ffc5da012dbcdc40b8e56",
+      "source_commit": "556a7927c6f7b395c4f6e6751ec08ae24e3e3277",
+      "source_path": "docs/audit/evidence/f127-byte-semantics-38b4/v1/execution-checkpoint/source/formal/HiaF127BudgetStore.lean"
+    },
+    {
+      "bytes": 39312,
+      "git_blob": "307df37d5024ba62a4f55ac90ed3c7601a303d33",
+      "imports": [
+        "HiaF127CallBase",
+        "HiaF127Registers",
+        "HiaF127BudgetStore"
+      ],
+      "module": "HiaF127Prefix",
+      "new_source": false,
+      "sha256": "9f223e199e2e6bef5f1259b71c870113833b64c179f04ddcea2f72f5bdb4fb74",
+      "source_commit": "556a7927c6f7b395c4f6e6751ec08ae24e3e3277",
+      "source_path": "docs/audit/evidence/f127-byte-semantics-38b4/v1/execution-checkpoint/source/formal/HiaF127Prefix.lean"
+    },
+    {
+      "bytes": 66204,
+      "git_blob": "39d4230ab759365b069f67a8df84b2f6936f04fc",
+      "imports": [
+        "HiaF127Prefix"
+      ],
+      "module": "HiaF127Return",
+      "new_source": false,
+      "sha256": "7216d5b37781ef1e77edd71d0754a57ac9a152204aebe83523a5e80ef787ea41",
+      "source_commit": "556a7927c6f7b395c4f6e6751ec08ae24e3e3277",
+      "source_path": "docs/audit/evidence/f127-byte-semantics-38b4/v1/execution-checkpoint/source/formal/HiaF127Return.lean"
+    },
+    {
+      "bytes": 11327,
+      "git_blob": "fcb52a77e88ba2013528605d86ce3f1b08d7c001",
+      "imports": [
+        "HiaF127Return"
+      ],
+      "module": "HiaF127Contract",
+      "new_source": false,
+      "sha256": "d2231857b0988839777af3e99efc9511e30d7dbc3006c6ec9cc76aa6120083b8",
+      "source_commit": "556a7927c6f7b395c4f6e6751ec08ae24e3e3277",
+      "source_path": "docs/audit/evidence/f127-byte-semantics-38b4/v1/execution-checkpoint/source/formal/HiaF127Contract.lean"
+    },
+    {
+      "bytes": 5894,
+      "git_blob": "c77c2b126c40b5e0968fdf4a36afad378b0abea9",
+      "imports": [
+        "HiaF127Contract"
+      ],
+      "module": "HiaF127Rejection",
+      "new_source": false,
+      "sha256": "af0e17494a17ef111ab6ffe0e9f8109ca62ca36f1693ce8b9c104ae2050162ba",
+      "source_commit": "556a7927c6f7b395c4f6e6751ec08ae24e3e3277",
+      "source_path": "docs/audit/evidence/f127-byte-semantics-38b4/v1/execution-checkpoint/source/formal/HiaF127Rejection.lean"
+    },
+    {
+      "bytes": 8098,
+      "git_blob": "f8624e8dd2dd7ae3a01c4c1268f0082537f366ba",
+      "imports": [
+        "HiaF127Rejection"
+      ],
+      "module": "HiaF127Examples",
+      "new_source": false,
+      "sha256": "1a62ac236264799b22fe7431eab2f47a36f3104c1f63cb520b91c3ce84f495ac",
+      "source_commit": "556a7927c6f7b395c4f6e6751ec08ae24e3e3277",
+      "source_path": "docs/audit/evidence/f127-byte-semantics-38b4/v1/execution-checkpoint/source/formal/HiaF127Examples.lean"
+    },
+    {
+      "bytes": 4453,
+      "git_blob": "dd937476e5665df8fed56227668fa2c32deb37e7",
+      "imports": [
+        "HiaF127Examples"
+      ],
+      "module": "HiaF127LittleEndian",
+      "new_source": false,
+      "sha256": "f91df21fbc0ea8feec9ab1a9c82636e27eabe2d14a026c69a3eb86b1ab36dc32",
+      "source_commit": "556a7927c6f7b395c4f6e6751ec08ae24e3e3277",
+      "source_path": "docs/audit/evidence/f127-byte-semantics-38b4/v1/bytebridge-checkpoint/source/formal/HiaF127LittleEndian.lean"
+    },
+    {
+      "bytes": 3232,
+      "git_blob": "841ebcde1910431f16bf1275752b9211f191b3f3",
+      "imports": [
+        "HiaF127LittleEndian"
+      ],
+      "module": "HiaReferenceTickContract",
+      "new_source": true,
+      "sha256": "09b5d64b7a9bda730e939eb129b65fbf728d54b06e9caf738f6a003b12f402d6",
+      "source_commit": "this evidence commit",
+      "source_path": "docs/audit/evidence/reference-vm-tick-formal-38b4/v1/formal/HiaReferenceTickContract.lean"
+    },
+    {
+      "bytes": 3533,
+      "git_blob": "b6ccff620b1d7f8e8588ab0a7ba88f2fd21a4078",
+      "imports": [
+        "HiaReferenceTickContract"
+      ],
+      "module": "HiaReferenceTickSource",
+      "new_source": true,
+      "sha256": "f5c61e298bcd99b3e5f1096127f963df9d0d7ed43eb2e14aded85f2da1b57513",
+      "source_commit": "this evidence commit",
+      "source_path": "docs/audit/evidence/reference-vm-tick-formal-38b4/v1/formal/HiaReferenceTickSource.lean"
+    },
+    {
+      "bytes": 8611,
+      "git_blob": "e929018ba391af8129794d7b3b8136633b3763ee",
+      "imports": [
+        "HiaReferenceTickSource"
+      ],
+      "module": "HiaReferenceTick",
+      "new_source": true,
+      "sha256": "3a87ed4a2041bdca03a3fe6c158b96949f9c84b122812b886902540bfe5fafc8",
+      "source_commit": "this evidence commit",
+      "source_path": "docs/audit/evidence/reference-vm-tick-formal-38b4/v1/formal/HiaReferenceTick.lean"
+    },
+    {
+      "bytes": 12923,
+      "git_blob": "f76ceb9dcb45733779058d3a7b51eedcb0312c33",
+      "imports": [
+        "HiaReferenceTick"
+      ],
+      "module": "HiaReferenceTickMemory",
+      "new_source": true,
+      "sha256": "dcdd6333f8f6370d4821051247384a112060846f70bfb1c4ade3c04564a3f26c",
+      "source_commit": "this evidence commit",
+      "source_path": "docs/audit/evidence/reference-vm-tick-formal-38b4/v1/formal/HiaReferenceTickMemory.lean"
+    }
+  ]
+}
