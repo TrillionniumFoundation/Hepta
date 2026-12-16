@@ -1,0 +1,500 @@
+--- a/MANIFEST.in
++++ b/MANIFEST.in
+@@ -4575,6 +4575,9 @@
+ include tools/generate_hia_current_core_native_worker_sources.py
+ include tools/hia_current_core_native_prepare.py
+ include tools/hia_current_core_native_profile.py
++include tools/hia_current_core_package_domain.py
++include tests/test_hia_current_core_package_domain.py
++include docs/HIA_CURRENT_CORE_PACKAGE_DOMAIN.md
+ include tools/prepare_hia_current_budgeted_cfg_requests.py
+ include tools/prepare_hia_current_budgeted_core_compiler.py
+ include tools/prepare_hia_current_budgeted_core_requests.py
+--- /dev/null
++++ b/docs/HIA_CURRENT_CORE_PACKAGE_DOMAIN.md
+@@ -0,0 +1,78 @@
++# Explicit current Core package source domain
++
++The existing `CurrentCompositionSelection` still checks its original 1,913 native
++and 1,912 cold-source domain when no new selection is supplied. The original
++package reader, complete Git history, physical `Capture`, profile binding,
++manifest/resource partition, five fixed sidecar comparisons and terminal
++observations remain required. An old profile or old passing test receipt does
++not qualify the new source tree.
++
++The new named selection is `current-budgeted-core-components-v1`. It accepts the
++complete 1,917/1,916 catalogs produced by the normal catalog writer. It verifies
++the exact three current Core HIA bodies and the complete current and predecessor
++guarded-VM bundle bytes. Removing only the three new source rows must reproduce
++the fixed 1,914/1,913 predecessor catalogs. The existing guarded-VM source
++relation then recovers the fixed 1,913-source authority and the matching named
++1,912-row cold comparison. Every forward serialization must recover its complete
++actual input. Historical buffers are comparisons and never replace a physical
++source callback.
++
++## Explicit interfaces
++
++After the normal package author has generated the bound reader plus the complete
++profile and history for the actual final input source, the source-only check is:
++
++```sh
++python -m tools.hia_current_core_package_domain --check
++```
++
++The underlying source API is:
++
++```python
++selection.checked_current_sources(
++    source_profile="current-budgeted-core-components-v1")
++```
++
++`tools.hia_current_core_package_domain.current_profile()` is the explicit
++counterpart of the original caller's `profile(current_package=True)`. It calls
++the original fixture admission and then the complete existing caller extension
++with the new source-profile argument. Its `additional_sdist_support()` and
++`current_sdist_support()` preserve the actual initial declaration and the exact
++union of support and resource files in the physical manifest. The old caller
++entry and its default selection are unchanged; importing this new module is an
++explicit source-domain choice, not a global cache or default replacement.
++
++The normal package author still has exactly three outputs: the literal-bound
++reader, its profile, and its compressed complete source history. This change
++does not synthesize any of them. Before generating them, the final input must
++contain the `PROFILE_PIN = None` template and exclude the two generated data
++files, as required by the original author. All current Git paths, changed and
++removed historical endpoints, modes and original 64 MiB file/history bounds
++remain checked. A stale generated package profile is rejected.
++
++## Separate controls
++
++The five methods in `CurrentCorePackageDomainDataTests` read actual source bytes
++and catalogs. They check both exact predecessor relationships, reject mixed
++generations and undeclared catalog changes, require all five complete native
++inputs, and reject unknown profile names or replacement physical owners.
++They do not instantiate a new native compiler or execute a generated program.
++
++The eight methods in `CurrentCorePackageSourceTests` require the newly generated
++whole-source package profile. Seven are the original inherited methods. The
++one new domain method calls the complete new selected source admission, checks
++its five fixed sidecar comparisons, and confirms that the old default still
++rejects the 1,917/1,916 catalog. The original eight-method class and its exact
++1,913/1,912 assertion are unchanged. These are different explicitly selected
++source domains; their test receipts are not interchangeable.
++
++## Product boundary
++
++This package/caller path supplies source custody, not a completed cold producer.
++The default wheel and native distribution still use their independent release
++contract and cold admission. The ordinary Core batch must still obtain a newly
++completed matching native cold report, its actual B3 compiler, the complete
++HIANAM request and reply, and actual component producer records. A package
++profile, a raw-flat plan publication or this source check cannot stand in for
++those inputs. No native, VM, Worker, final ELF or installed entry is executed by
++the new package interfaces. Executed Python code attestation is not claimed.
+--- /dev/null
++++ b/tests/test_hia_current_core_package_domain.py
+@@ -0,0 +1,106 @@
++"""Separate controls for source-domain data and a freshly bound whole package.
++
++CurrentCorePackageDomainDataTests reads actual catalogs and source bytes only.
++CurrentCorePackageSourceTests requires the normal package author's three fresh
++outputs. It retains seven original methods and independently selects the new
++native-domain assertion; it does not relabel the old 1913-domain test run.
++"""
++from copy import deepcopy
++import json
++from pathlib import Path
++import unittest
++
++from tools import hia_current_core_package_domain as selected
++from tests import test_hia_build_profile_current_package as original
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++class CurrentCorePackageDomainDataTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.authority = (ROOT / selected.core.AUTHORITY).read_bytes()
++        cls.cold = (ROOT / selected.core.COLD_FILES).read_bytes()
++        cls.sources = {name: (ROOT / name).read_bytes() for name in selected.CATALOG_INPUTS}
++
++    def test_actual_complete_catalogs_and_bundles_have_both_exact_predecessors(self):
++        value = selected.catalog_relation(self.authority, self.cold, self.sources)
++        self.assertEqual((value['native_source_count'], value['cold_source_count']), (1917, 1916))
++        self.assertEqual((value['named_vm_predecessor']['native_source_count'],
++                          value['named_vm_predecessor']['cold_source_count']), (1914, 1913))
++        self.assertEqual((value['named_original']['native_source_count'],
++                          value['named_original']['cold_source_count']), (1913, 1912))
++        self.assertEqual(value['actual_authority'], selected.pin(self.authority))
++        self.assertEqual(value['actual_cold_files'], selected.pin(self.cold))
++        self.assertTrue(value['complete_inverse_and_forward_checked'])
++        for field in ('historical_bytes_supplied_as_physical_reads',
++                      'historical_qualification_transferred', 'executed_python_code_attested',
++                      'native_or_installed_qualification'):
++            self.assertIs(value[field], False)
++
++    def test_old_complete_catalogs_cannot_satisfy_the_explicit_new_selection(self):
++        before = selected.core.predecessor_catalog(self.authority)
++        old_cold = selected.core.predecessor_catalog(self.cold, cold=True)
++        with self.assertRaisesRegex(ValueError, 'selected catalogs'):
++            selected.catalog_relation(before, old_cold, self.sources)
++        with self.assertRaises(ValueError):
++            selected.catalog_relation(self.authority, old_cold, self.sources)
++        with self.assertRaises(ValueError):
++            selected.catalog_relation(before, self.cold, self.sources)
++
++    def test_other_rows_reordering_and_duplicate_fields_remain_rejected(self):
++        value = json.loads(self.authority)
++        changed = deepcopy(value)
++        changed['paths'][changed['paths'].index(selected.core.EXTRA_SOURCES[0])] = 'examples/unrelated.hepta'
++        changed['paths'].sort()
++        reordered = deepcopy(value)
++        reordered['paths'][0], reordered['paths'][1] = reordered['paths'][1], reordered['paths'][0]
++        for raw in (selected.core.document(changed), selected.core.document(reordered),
++                    self.authority.replace(b'{\n', b'{\n  "schema": "duplicate",\n', 1)):
++            with self.subTest(bytes=len(raw)), self.assertRaises(ValueError):
++                selected.catalog_relation(raw, self.cold, self.sources)
++
++    def test_every_new_source_and_both_bundles_are_complete_byte_inputs(self):
++        for name in selected.CATALOG_INPUTS:
++            missing = dict(self.sources)
++            missing.pop(name)
++            with self.subTest(path=name, case='missing'), self.assertRaises(ValueError):
++                selected.catalog_relation(self.authority, self.cold, missing)
++            changed = dict(self.sources)
++            changed[name] = changed[name][:-1] + bytes((changed[name][-1] ^ 1,))
++            with self.subTest(path=name, case='complete-byte-change'), self.assertRaises(ValueError):
++                selected.catalog_relation(self.authority, self.cold, changed)
++
++    def test_new_selection_never_accepts_an_unknown_profile_or_replacement_owner(self):
++        with self.assertRaisesRegex(ValueError, 'unknown explicit'):
++            selected.checked_catalogs(None, self.authority, self.cold, source_profile='other')
++        with self.assertRaisesRegex(ValueError, 'complete original physical selection owner'):
++            selected.checked_catalogs(None, self.authority, self.cold, source_profile=selected.PROFILE)
++
++
++class CurrentCorePackageSourceTests(original.CurrentPackageSourceTests):
++    """Eight whole-package controls after the normal three-output generation.
++
++    All seven other test methods are the original inherited callables. The
++    original class and its 1913/1912 assertion remain present and unchanged.
++    """
++    def test_native_membership_is_independent_of_python_package_support(self):
++        result = self.selected.checked_current_sources(source_profile=selected.PROFILE)
++        self.assertEqual((result['native_source_count'], result['cold_source_count']), (1917, 1916))
++        relation = result['explicit_native_source_profile']
++        self.assertEqual(relation['profile'], selected.PROFILE)
++        self.assertTrue(relation['complete_inverse_and_forward_checked'])
++        self.assertEqual(relation['actual_authority'], selected.pin(
++            self.selected.base_read(selected.core.AUTHORITY)))
++        self.assertEqual(relation['actual_cold_files'], selected.pin(
++            self.selected.base_read(selected.core.COLD_FILES)))
++        self.assertEqual(result['five_sidecar_comparison_scope'],
++                         'FIXED_ORIGINAL_SOURCE_HISTORY_BYTES_ONLY')
++        self.assertEqual(len(result['five_sidecar_predecessors']), 5)
++        self.assertTrue(all(value is False for value in result['qualification'].values()))
++        with self.assertRaisesRegex(ValueError, 'explicit 1913 native authority domain'):
++            self.selected.checked_current_sources()
++
++
++if __name__ == '__main__':
++    unittest.main()
+--- a/tools/hia_build_profile_current_package.py
++++ b/tools/hia_build_profile_current_package.py
+@@ -211,7 +211,7 @@
+                 'historical package complete Git endpoint differs')
+         return raw
+ 
+-    def checked_current_sources(self):
++    def checked_current_sources(self, *, source_profile=None):
+         for name in self.base:
+             self.base_read(name)
+         names = retained.manifest_names(self.take(retained.MANIFEST))
+@@ -229,11 +229,16 @@
+                 and pin(cold) == self.profile['cold_source_files'],
+                 'current native authority/cold membership input differs')
+         paths, cold_paths = json.loads(authority)['paths'], json.loads(cold)['files']
+-        require(len(paths) == len(set(paths)) == 1913
+-                and len(cold_paths) == len(set(cold_paths)) == 1912
+-                and set(paths) == set(cold_paths) | {native.CONTRACT}
+-                and not set(SUPPORT).intersection(paths),
+-                'current package changed the explicit 1913 native authority domain')
++        domain_review = None
++        if source_profile is None:
++            require(len(paths) == len(set(paths)) == 1913
++                    and len(cold_paths) == len(set(cold_paths)) == 1912
++                    and set(paths) == set(cold_paths) | {native.CONTRACT}
++                    and not set(SUPPORT).intersection(paths),
++                    'current package changed the explicit 1913 native authority domain')
++        else:
++            from tools.hia_current_core_package_domain import checked_catalogs
++            domain_review = checked_catalogs(self, authority, cold, source_profile=source_profile)
+         native_pins = {name: pin(self.base_read(name)) for name in paths}
+         # These are the original complete fixed source-history endpoints.  No
+         # current compiler, sidecar author replay or native product is inferred.
+@@ -247,7 +252,7 @@
+             for name in sorted(set(row['relations']) | set(row['absent'])):
+                 self.retained_read(label, name)
+         self.verify()
+-        return {'native_source_count': len(paths), 'cold_source_count': len(cold_paths),
++        result = {'native_source_count': len(paths), 'cold_source_count': len(cold_paths),
+                 'native_sources_sha256': pin(canonical(native_pins))['sha256'],
+                 'manifest_source_count': len(names), 'construction_source_memberships': len(inventory),
+                 'current_input_source': self.profile['source_input'],
+@@ -255,6 +260,9 @@
+                 'five_sidecar_comparison_scope': 'FIXED_ORIGINAL_SOURCE_HISTORY_BYTES_ONLY',
+                 'five_sidecar_predecessors': sidecar,
+                 'qualification': dict(QUALIFICATION)}
++        if domain_review is not None:
++            result['explicit_native_source_profile'] = domain_review
++        return result
+ 
+     def verify(self):
+         for module, expected in self._new_namespaces:
+@@ -293,14 +301,14 @@
+         selected.verify()
+ 
+ 
+-def extend_caller_profile(base, read, extend_previous):
++def extend_caller_profile(base, read, extend_previous, *, source_profile=None):
+     selected = Selection(ROOT, read)
+     try:
+         from tests import hia_current_caller_input_profile as caller
+         raw = selected.take(caller.PROFILE)
+         require(pin(raw) == caller.PROFILE_PIN and type(base) is dict and base == json.loads(raw)
+                 and callable(extend_previous), 'complete original caller fixture differs')
+-        current = selected.checked_current_sources()
++        current = selected.checked_current_sources(source_profile=source_profile)
+         before = retained.manifest_names(selected.retained_read('public', retained.MANIFEST))
+         after = retained.manifest_names(selected.take(retained.MANIFEST))
+         require(set(before) - set(after) == set(native.RETIRED),
+--- /dev/null
++++ b/tools/hia_current_core_package_domain.py
+@@ -0,0 +1,214 @@
++"""Explicit current-Core source domain for the complete package/caller reader.
++
++The original package's default 1913/1912 domain remains unchanged.  This entry
++selects the independently named 1917/1916 catalog relation, after the normal
++package author has bound the complete current Git input and source history.
++It never replaces the physical Capture callback with historical source data.
++Source custody is not completed-cold admission, native execution, code
++attestation, an installed package, or permission to use an old cold report.
++"""
++from __future__ import annotations
++
++import argparse
++import json
++from pathlib import Path, PurePosixPath
++import sys
++
++from tools import hia_build_profile_current_package as package
++from tools import hia_current_core_native_profile as core
++
++ROOT = Path(__file__).resolve().parents[1]
++SELF = 'tools/hia_current_core_package_domain.py'
++TEST = 'tests/test_hia_current_core_package_domain.py'
++DOCUMENT = 'docs/HIA_CURRENT_CORE_PACKAGE_DOMAIN.md'
++SUPPORT = (SELF, TEST, DOCUMENT)
++PROFILE = 'current-budgeted-core-components-v1'
++EXECUTED_SOURCE = Path(__file__).read_bytes()
++CATALOG_INPUTS = (*core.EXTRA_SOURCES, core.reference.CURRENT_BUNDLE,
++                  core.original.BUNDLE_RECIPE)
++require, pin = package.require, package.pin
++
++
++def catalog_relation(authority, cold, sources):
++    """Check all catalog bytes and every newly selected native source buffer.
++
++    The returned old buffers are named comparisons only.  Neither them nor
++    their source counts are supplied to a physical read callback.
++    """
++    require(type(sources) is dict and set(sources) == set(CATALOG_INPUTS),
++            'current Core package requires all three HIA and both complete bundle inputs')
++    require(type(authority) is bytes and type(cold) is bytes,
++            'current Core package requires complete immutable catalog bytes')
++    old_authority = core.predecessor_catalog(authority)
++    old_cold = core.predecessor_catalog(cold, cold=True)
++    require(authority == core.compose_catalog(old_authority)
++            and cold == core.compose_catalog(old_cold, cold=True),
++            'current Core package requires the selected catalogs, not their predecessor')
++    current_paths = json.loads(authority, object_pairs_hook=core.ndu._object)['paths']
++    current_cold = json.loads(cold, object_pairs_hook=core.ndu._object)['files']
++    require(len(current_paths) == len(set(current_paths)) == 1917
++            and len(current_cold) == len(set(current_cold)) == 1916
++            and set(current_paths) == set(current_cold) | {package.native.CONTRACT}
++            and not set((*package.SUPPORT, *SUPPORT)).intersection(current_paths),
++            'current Core package changed its complete native/cold/support partition')
++    for _, role, size, digest, _ in core.COMPONENTS:
++        path = core.original.BOOT + role + '.hepta'
++        require(core.pin(sources[path]) == (size, digest),
++                'current Core package component source differs: ' + path)
++    require(core.pin(sources[core.reference.CURRENT_BUNDLE]) == core.ndu.CURRENT_VM_BUNDLE_PIN
++            and core.pin(sources[core.original.BUNDLE_RECIPE]) == core.ndu.PARENT_BUNDLE_PIN
++            and core.reference.inverse_recipe(sources[core.reference.CURRENT_BUNDLE])
++                == sources[core.original.BUNDLE_RECIPE]
++            and core.reference.compose_recipe(sources[core.original.BUNDLE_RECIPE])
++                == sources[core.reference.CURRENT_BUNDLE],
++            'current Core package complete guarded-VM bundle relation differs')
++    # The predecessor VM selection itself has an exact 1913-source endpoint.
++    # Its cold predecessor is derived only by removing that one declared row;
++    # canonical forward replay must reproduce the complete bound 1913-row cold.
++    original_authority = core.reference.inverse_authority(old_authority)
++    old_cold_value = json.loads(old_cold, object_pairs_hook=core.ndu._object)
++    require(old_cold_value['files'].count(core.reference.CURRENT_BUNDLE) == 1,
++            'current Core package guarded-VM cold row is absent or repeated')
++    original_cold_value = dict(old_cold_value, files=[
++        name for name in old_cold_value['files'] if name != core.reference.CURRENT_BUNDLE])
++    original_cold = core.document(original_cold_value)
++    require(core.document(dict(original_cold_value, files=sorted([
++        *original_cold_value['files'], core.reference.CURRENT_BUNDLE]))) == old_cold,
++            'current Core package complete guarded-VM cold forward replay differs')
++    original_paths = json.loads(original_authority, object_pairs_hook=core.ndu._object)['paths']
++    require(len(original_paths) == len(set(original_paths)) == 1913
++            and len(original_cold_value['files']) == len(set(original_cold_value['files'])) == 1912
++            and set(original_paths) == set(original_cold_value['files']) | {package.native.CONTRACT},
++            'current Core package named original partition differs')
++    return {
++        'schema': 'hepta.hia.current-core-package-native-domain.v1',
++        'profile': PROFILE,
++        'actual_authority': pin(authority), 'actual_cold_files': pin(cold),
++        'actual_native_sources': {name: pin(sources[name]) for name in CATALOG_INPUTS},
++        'native_source_count': 1917, 'cold_source_count': 1916,
++        'named_vm_predecessor': {'authority': pin(old_authority), 'cold_files': pin(old_cold),
++                                 'native_source_count': 1914, 'cold_source_count': 1913},
++        'named_original': {'authority': pin(original_authority), 'cold_files': pin(original_cold),
++                           'native_source_count': 1913, 'cold_source_count': 1912},
++        'complete_inverse_and_forward_checked': True,
++        'historical_bytes_supplied_as_physical_reads': False,
++        'historical_qualification_transferred': False,
++        'executed_python_code_attested': False,
++        'native_or_installed_qualification': False,
++    }
++
++
++def checked_catalogs(selected, authority, cold, *, source_profile):
++    """Keep the original whole-source owner and its actual base_read method."""
++    require(source_profile == PROFILE and core.PROFILE == PROFILE,
++            'unknown explicit current Core package source profile')
++    require(type(selected) is package.CurrentCompositionSelection
++            and type(selected.physical) is package.retained.Capture,
++            'current Core package requires the complete original physical selection owner')
++    modules = (sys.modules[__name__], core, core.ndu, core.reference)
++    namespaces = tuple((module, package.custody._namespace(module)) for module in modules)
++    primary = None
++    try:
++        require(selected.base_read(SELF) == EXECUTED_SOURCE
++                and selected.base_read(core.SELF) == core.EXECUTED_SOURCE,
++                'current Core package executing helper differs from its bound physical source')
++        require(selected.base_read(package.native.AUTHORITY) == authority
++                and selected.base_read(package.native.COLD_FILES) == cold,
++                'current Core package catalogs are not the actual selected physical bytes')
++        for name, expected in core.PARENT_INPUTS.items():
++            require(core.pin(selected.base_read(name)) == expected,
++                    'current Core package complete source-domain helper differs: ' + name)
++        names = package.retained.manifest_names(selected.take(package.retained.MANIFEST))
++        inventory = package.lineage.literal_inventory(
++            selected.take(package.retained.INVENTORY), 'SOURCE_FILES')
++        for name in SUPPORT:
++            require(names.count(name) == inventory.count(name) == 1,
++                    'current Core package domain support is absent or duplicated: ' + name)
++            selected.base_read(name)
++        return catalog_relation(authority, cold,
++                                {name: selected.base_read(name) for name in CATALOG_INPUTS})
++    except BaseException as error:
++        primary = error
++        raise
++    finally:
++        errors = []
++        for module, expected in namespaces:
++            try:
++                require(sys.modules.get(module.__name__) is module,
++                        'current Core package source-domain module changed')
++                package.custody._verify_namespace(module, expected)
++            except BaseException as error:
++                errors.append(repr(error))
++        if errors:
++            if primary is not None:
++                primary.add_note('current Core package namespace postflight also failed: ' + repr(errors))
++            else:
++                raise ValueError('current Core package namespace postflight failed: ' + repr(errors))
++
++
++def extend_caller_profile(base, read, extend_previous):
++    """Select the new domain while retaining the complete existing caller body."""
++    return package.extend_caller_profile(base, read, extend_previous, source_profile=PROFILE)
++
++
++def current_profile(capture=None):
++    """Explicit counterpart of caller.profile(current_package=True)."""
++    from tests import hia_current_caller_input_profile as caller
++    from tools import hia_borrowed_u64_ndu as previous
++    capture = caller.Capture(ROOT) if capture is None else capture
++    primary = None
++    try:
++        base = caller.profile(capture)
++        return extend_caller_profile(base, capture.read, previous.extend_caller_profile)
++    except BaseException as error:
++        primary = error
++        raise
++    finally:
++        try:
++            capture.verify()
++        except BaseException as error:
++            if primary is None:
++                raise
++            primary.add_note('current Core caller capture postflight also failed: ' + repr(error))
++
++
++def additional_sdist_support():
++    value = current_profile()
++    names = value['additional_sdist_support']
++    require(type(names) is list and len(names) == len(set(names))
++            and all(type(name) is str and str(PurePosixPath(name)) == name
++                    and not PurePosixPath(name).is_absolute() and '..' not in PurePosixPath(name).parts
++                    for name in names),
++            'current Core additional sdist support is noncanonical')
++    return tuple(names)
++
++
++def current_sdist_support(original, additional):
++    """Reuse the original full physical declaration/resource/manifest check."""
++    return package.current_sdist_support(original, additional)
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--check', action='store_true', required=True)
++    args = parser.parse_args()
++    require(args.check, 'the package domain entry only checks source data')
++    selected = package.CurrentCompositionSelection(ROOT)
++    primary = None
++    try:
++        result = selected.checked_current_sources(source_profile=PROFILE)
++        print(package.canonical(result).decode('ascii'), end='')
++    except BaseException as error:
++        primary = error
++        raise
++    finally:
++        try:
++            selected.verify()
++        except BaseException as error:
++            if primary is None:
++                raise
++            primary.add_note('current Core package terminal capture also failed: ' + repr(error))
++
++
++if __name__ == '__main__':
++    main()
+--- a/tools/hia_selfhost_contract.py
++++ b/tools/hia_selfhost_contract.py
+@@ -1079,6 +1079,9 @@
+     'tools/generate_hia_current_core_native_worker_sources.py',
+     'tools/hia_current_core_native_prepare.py',
+     'tools/hia_current_core_native_profile.py',
++    'tools/hia_current_core_package_domain.py',
++    'tests/test_hia_current_core_package_domain.py',
++    'docs/HIA_CURRENT_CORE_PACKAGE_DOMAIN.md',
+     'tools/prepare_hia_current_budgeted_cfg_requests.py',
+     'tools/prepare_hia_current_budgeted_core_compiler.py',
+     'tools/prepare_hia_current_budgeted_core_requests.py',
