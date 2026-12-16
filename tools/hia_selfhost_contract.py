@@ -1014,6 +1014,10 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    # Complete-data inventory for installation-owned native inputs.
+    'docs/HIA_OWNED_NATIVE_INPUT_INVENTORY.md',
+    'tests/test_hia_owned_native_input_inventory.py',
+    'tools/hia_owned_native_input_inventory.py',
     # Explicit current budgeted Core components and ordinary producer entry.
     'docs/HIA_ADMITTED_CORE_PROJECTION.md',
     'docs/HIA_CURRENT_BUDGETED_CFG_PROFILE.md',
