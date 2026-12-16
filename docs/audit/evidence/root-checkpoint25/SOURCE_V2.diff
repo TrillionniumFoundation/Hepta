@@ -1,0 +1,54 @@
+--- read_originals.py
++++ read_originals_v2.py
+@@ -208,14 +208,34 @@
+         stdout = body(prefix + "stdout.txt")
+         check(stdout, entry["stdout"], "complete stdout")
+         parsed = []
+-        for line in stdout.decode().splitlines():
+-            match = re.fullmatch(r"'([^']+)' depends on axioms: \[(.*)\]", line)
+-            independent = re.fullmatch(r"'([^']+)' does not depend on any axioms", line)
+-            require(match is not None or independent is not None, "unexpected theorem output")
+-            if match:
+-                parsed.append({"theorem": match[1], "axioms": match[2].split(", ") if match[2] else []})
+-            else:
+-                parsed.append({"theorem": independent[1], "axioms": []})
++        stdout_text = stdout.decode()
++        print_pattern = re.compile(
++            r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",
++            re.DOTALL)
++        remainder = []
++        end = 0
++        for match in print_pattern.finditer(stdout_text):
++            remainder.append(stdout_text[end:match.start()])
++            axioms = [] if match[2] is None else [a.strip() for a in match[2].split(",") if a.strip()]
++            parsed.append({"theorem": match[1], "axioms": axioms})
++            end = match.end()
++        remainder.append(stdout_text[end:])
++        annotations = [line for line in "".join(remainder).splitlines() if line.strip()]
++        expected_annotations = []
++        locations = []
++        if name == "HiaF127Prefix":
++            locations = [(322, 52, "ready")]
++        elif name == "HiaF127Return":
++            locations = [(line, 5, "wordRead") for line in
++                         (121, 165, 209, 253, 297, 341, 385, 473, 517, 561,
++                          605, 649, 693, 737, 781, 825, 869, 913, 957)]
++        for line, column, variable in locations:
++            expected_annotations.extend([
++                "/workspace/scratch/38b49c2e4241/platform-f127-formal-001/attempts/"
++                + entry["attempt"] + "/work/" + name + ".lean:" + str(line) + ":" + str(column)
++                + ": warning: unused variable \x60" + variable + "\x60",
++                "note: this linter can be disabled with \x60set_option linter.unusedVariables false\x60"])
++        require(annotations == expected_annotations, "unexpected non-theorem stdout")
+         require(parsed == entry["printed_axioms"], "printed dependencies exact")
+         for theorem in parsed:
+             require(set(theorem["axioms"]) <= {"propext", "Classical.choice", "Quot.sound"}, "extra axiom")
+@@ -255,7 +275,7 @@
+               "current_inputs_before": before, "current_inputs_after": after,
+               "old_tmp_physical_identity_inherited": False, "new_native_or_lean_execution": False,
+               "precheck_note": "An exploratory listing assumed ZIP for both bundles; formal is gzip TAR. Its BadZipFile was a data-format error, not a product or proof result. Originals were not changed or executed."}
+-    output = HERE / "READBACK.json"
++    output = HERE / "READBACK_V2.json"
+     require(not output.exists(), "do not overwrite readback")
+     output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+     print(json.dumps({"passed": True, "elapsed_ns": result["elapsed_ns"], "native_members": 491,
