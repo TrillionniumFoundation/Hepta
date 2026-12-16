@@ -1,0 +1,26 @@
+--- retained8262/component_phase.py
++++ actual8724/component_phase.py
+@@ -1,4 +1,4 @@
+-"""Explicit whole-program capacity phase; never execute the produced ELF."""
++"""Explicit whole-program inline-compiler phase; never execute the produced ELF."""
+ from pathlib import Path
+ import argparse
+ import hashlib
+@@ -13,7 +13,7 @@
+ sys.path.insert(0, str(HERE))
+ from observation_io import capture, error_record, json_bytes, parse_json, pin, require_pin, save_json, save_raw
+ 
+-INPUTS_PIN = {'bytes': 117208, 'sha256': 'ab45dcda0e46be593e3a6463add9213dd4cce240710b9fbc9e23393401fcf919', 'git_blob': '8a5b1b147a185152301d99a98ee19a7da3a43a89'}
++INPUTS_PIN = {'bytes': 131020, 'sha256': '92c024396f13d40f7156b158215a9f89605d13e863b8cdb79ea4155843f117fa', 'git_blob': '0e0b83b7403f1ea263d578900db45a488aa6ba92'}
+ PHASES = ('prepare', 'frontend0', 'frontend1', 'object0', 'object1', 'link', 'inspect')
+ 
+ 
+@@ -244,7 +244,7 @@
+                 objects = tuple(read_bound("actual_object_" + str(i), row)
+                                 for i, row in enumerate(spec["objects"]))
+                 if len(objects) != 2:
+-                    raise ValueError("the complete 8262-operation witness requires exactly two produced objects")
++                    raise ValueError("the complete 8724-operation compiler requires exactly two produced objects")
+                 if args.phase == "link":
+                     # This is a retained reconstruction of the unchanged normal method's
+                     # framing, not an interception of ctypes or an alternative entry call.
