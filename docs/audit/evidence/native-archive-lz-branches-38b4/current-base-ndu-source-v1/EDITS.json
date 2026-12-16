@@ -1,0 +1,46 @@
+[
+  {
+    "after": "\"\"\"Construct the synchronized-base NDU source successor without cold qualification.",
+    "before": "\"\"\"Construct a declared current NDU source successor without cold qualification."
+  },
+  {
+    "after": "SOURCE_BASE = \"1c220c2be4a640d2861fea48610cb55d8998d1d3\"",
+    "before": "SOURCE_BASE = \"3e8a19ac0a74378d7cff1a4e708b4fc54f16dd45\""
+  },
+  {
+    "after": "OWNED_PATHS = frozenset((\"tools/build_hia_current_base_ndu.py\",))",
+    "before": "OWNED_PATHS = frozenset((\n    \"tools/build_hia_current_composition_ndu.py\",\n    \"tests/test_hia_current_composition_ndu.py\",\n    \"tools/hia_selfhost_contract.py\",\n    \"MANIFEST.in\",\n))"
+  },
+  {
+    "after": "RANK = \"docs/HIA_NATIVE_NDU_RANK_BUILD.json\"\nPREDECESSOR = \"docs/hia_current_composition_ndu_evidence/predecessor-contract.json\"\n",
+    "before": "RANK = \"docs/HIA_NATIVE_NDU_RANK_BUILD.json\"\n"
+  },
+  {
+    "after": "{\"bytes\": 449947, \"sha256\": \"43bc2e8bb490f50327427b760d0ffd5d4367cbc286bd1080e1f266ef8be5d8e3\"}",
+    "before": "{\"bytes\": 451157, \"sha256\": \"f04bd06d91ec335044393f9ca0e15ca4a22d3034ebaa21dde4fcc087d71cfecc\"}"
+  },
+  {
+    "after": "ROOT_RECEIPT = {\"bytes\": 2241, \"sha256\": \"7a114ff03f1538c330a919a9be0287e28e70f882e2891d7d90635d4b7c6c78e0\"}",
+    "before": "ROOT_RECEIPT = {\"bytes\": 2059, \"sha256\": \"be2029ae3dc8301a852db910ba4ef02b0424951941fc6f2a8464c4ecb321258e\"}"
+  },
+  {
+    "after": "AUTHORITY = {\"bytes\": 115076, \"sha256\": \"e7f397672b56dd9a0cd5db61bad16b79954520a19ea658db20f4fdf3e77c4a38\"}",
+    "before": "AUTHORITY = {\"bytes\": 114992, \"sha256\": \"0e59205db3c29c552a864f2bc171876eb2fe572facb01a803c74d2f594732924\"}"
+  },
+  {
+    "after": "\"source successor changes paths outside its one owned constructor\"",
+    "before": "\"source successor changes paths outside its four owned files\""
+  },
+  {
+    "after": "len(json.loads(authority_raw)[\"paths\"]) == 1914,\n                \"complete current 1914-source authority differs\"",
+    "before": "len(json.loads(authority_raw)[\"paths\"]) == 1913,\n                \"complete current 1913-source authority differs\""
+  },
+  {
+    "after": "        previous_raw = source(PREDECESSOR)\n",
+    "before": "        previous_raw = source(RANK)\n"
+  },
+  {
+    "after": "        builds = new_builds(root / PREDECESSOR)\n",
+    "before": "        builds = new_builds()\n"
+  }
+]
