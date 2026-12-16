@@ -1,0 +1,58 @@
+[
+  {
+    "old": "B=Path('/workspace/scratch/38b49c2e4241/integrated-source-input-v1')",
+    "new": "B=Path('/tmp/hia-current-core-pipeline-package-normal-001')"
+  },
+  {
+    "old": "HEAD='478453fa9bd2cffbabc4f70bdbeeae7bbb1d4fb7'; TREE='5d25905ac6ed3e9746467c1825e96c7630eaf987'",
+    "new": "HEAD='5851ea5204d12190c0ca5df701148313b8c89951'; TREE='d49631cbd321252e44278184564a51c81e5e48e6'"
+  },
+  {
+    "old": "str(B/'objects.git')",
+    "new": "str(S)"
+  },
+  {
+    "old": "inputs[str(path)]={**pin(raw),'physical':physical(a)}; return raw",
+    "new": "row={**pin(raw),'physical':physical(a)}\n assert str(path) not in inputs or inputs[str(path)]==row,str(path)\n inputs[str(path)]=row; return raw"
+  },
+  {
+    "old": "  outer=jr(O/'RESULT.json')",
+    "new": "  original_inventory={str(p.relative_to(O)):pin(read(p)) for p in sorted(O.rglob('*')) if p.is_file()}\n  expected={'BEFORE.json','AFTER_GENERATE.json','AFTER_CHECK.json','AFTER_CONTROLS.json','INPUT_TREE.json','RESULT.json','TESTS.json','observer.py'}\n  expected|={stage+'/'+name for stage in ('generate','check','controls') for name in ('RESULT.json','stdout','stderr')}\n  expected|={'outputs/'+name for name in OUTPUTS}\n  assert len(expected)==20 and set(original_inventory)==expected\n  outer=jr(O/'RESULT.json')\n  assert read(O/'INPUT_TREE.json')==read(B/'input-recovery-001'/'INPUT_TREE.json')\n  assert read(O/'observer.py')==read(B/'observer'/'observe_normal.py')\n  assert pin(read(O/'observer.py'))=={k:outer['observer_before'][k] for k in ('bytes','sha256','git_blob')}\n  assert outer['observer_before']==outer['observer_after'] and outer['index_before']==outer['index_after']"
+  },
+  {
+    "old": "[11342,11344,11344,11344]",
+    "new": "[11446,11448,11448,11448]"
+  },
+  {
+    "old": "idx=jr(B/'INPUT_TREE.json')",
+    "new": "idx=jr(B/'input-recovery-001'/'INPUT_TREE.json')"
+  },
+  {
+    "old": "  found=re.findall(r'^([a-z_]+) \\(tests\\.test_hia_build_profile_current_package\\.CurrentPackageSourceTests\\.\\1\\) \\.\\.\\. ok$',read(O/'controls/stderr').decode(),re.M)",
+    "new": "  selected=next(n for n in ast.parse(read(S/'tests/test_hia_current_core_pipeline_package_domain.py')).body if isinstance(n,ast.ClassDef) and n.name=='CurrentCorePipelinePackageSourceTests')\n  assert len(selected.bases)==1 and ast.unparse(selected.bases[0])=='original.CurrentPackageSourceTests'\n  overrides=[n.name for n in selected.body if isinstance(n,ast.FunctionDef)]\n  assert overrides==['test_native_membership_is_independent_of_python_package_support']\n  assert outer['method_selector']=='tests.test_hia_current_core_pipeline_package_domain.CurrentCorePipelinePackageSourceTests'\n  found=re.findall(r'^([a-z_]+) \\(tests\\.test_hia_current_core_pipeline_package_domain\\.CurrentCorePipelinePackageSourceTests\\.\\1\\) \\.\\.\\. ok$',read(O/'controls/stderr').decode(),re.M)"
+  },
+  {
+    "old": "len(payload)==55516546",
+    "new": "len(payload)==59549950"
+  },
+  {
+    "old": "len(commit)==734",
+    "new": "len(commit)==679"
+  },
+  {
+    "old": "len(delta)==339 and not removed and len(added)==850",
+    "new": "len(delta)==379 and not removed and len(added)==954"
+  },
+  {
+    "old": "   total+=len(raw)",
+    "new": "   assert raw==git('cat-file','blob',old[name]['blob']),name\n   total+=len(raw)"
+  },
+  {
+    "old": "assert total==40021074",
+    "new": "assert total==43024824"
+  },
+  {
+    "old": "  r.update(status='ORIGINAL_DATA_READBACK_PASS'",
+    "new": "  for name,row in final.items():\n   raw=read(S/name); observed=pin(raw); actual=(S/name).stat(); observed.update(device=actual.st_dev,inode=actual.st_ino,mode=stat.S_IMODE(actual.st_mode),nlink=actual.st_nlink,mtime_ns=actual.st_mtime_ns,ctime_ns=actual.st_ctime_ns)\n   assert all(row[k]==v for k,v in observed.items()),name\n  for name,row in inputs.items(): assert physical(Path(name).lstat())==row['physical'],name\n  r.update(original_files=original_inventory,all_actual_source_bytes_and_physical_records_read=True,old_buffers_equal_actual_git_objects=True,retained_reader={'bytes':9507,'git_blob':'e07929632c66df5b175864ed13a6ed3b19b90e70'})\n  r.update(status='ORIGINAL_DATA_READBACK_PASS'"
+  }
+]

@@ -1,0 +1,21 @@
+--- retained/observe_normal.py
++++ bound5851/observe_normal.py
+@@ -5,13 +5,13 @@
+ ROOT = Path(os.environ['HIA_CORE_PACKAGE_NORMAL_OBSERVATION_ROOT']).absolute()
+ SOURCE = Path(os.environ['HIA_CORE_PACKAGE_NORMAL_SOURCE']).absolute()
+ REPO = SOURCE
+-HEAD = None  # Actual completed normal1918 source only.
+-TREE = None
+-SOURCE_COUNT = None
+-SOURCE_BYTES = None
++HEAD = '5851ea5204d12190c0ca5df701148313b8c89951'
++TREE = 'd49631cbd321252e44278184564a51c81e5e48e6'
++SOURCE_COUNT = 11446
++SOURCE_BYTES = 713342496
+ OUT = ROOT / 'normal-author-001'
+ INDEX = ROOT / 'input-recovery-001' / 'INPUT_TREE.json'
+-INDEX_PIN = None  # Freeze the full actual source index before execution.
++INDEX_PIN = {"bytes":2358370,"sha256":"e399d3939f24882fd4b6227090a0100181587f10678f4a07b5cb303616faea93","git_blob":"3d7e1260053a03fae67d3bc21f821a36e453861a"}
+ GENERATED = {
+  'tools/hia_build_profile_current_package.py',
+  'tests/fixtures/hia_build_profile_current_package_v1.json',
