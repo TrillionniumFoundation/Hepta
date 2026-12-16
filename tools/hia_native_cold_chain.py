@@ -374,7 +374,11 @@ def main():
                         help="Qualify the full native cold compiler only; do not claim release, install or rebuild qualification.")
     parser.add_argument("--cold-storage", type=Path,
                         help="New private directory for native cold data and its external evidence; executables remain in --output.")
+    parser.add_argument("--installed-input-profile", choices=("external", "owned-native-inputs-v1"),
+                        default="external", help="Append the explicit normal owned-input stage after preserving the original complete chain receipt.")
     args = parser.parse_args()
+    if args.stop_after_cold and args.installed_input_profile != "external":
+        parser.error("owned inputs require the complete original chain, including its external-input installed rebuild")
     source = args.source.resolve(strict=True)
     head = subprocess.check_output(["/usr/bin/git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
     assert head == args.head
@@ -402,6 +406,8 @@ def main():
     post_plan_raw = regular(source / post_plan_name)
     post_plan, release_format = admit_release_plan(post_plan_raw, source_pins[post_plan_name], args.release_format)
     collection_mode = release_format == "collection"
+    if args.installed_input_profile != "external" and not collection_mode:
+        parser.error("owned-native-inputs-v1 preserves the complete ordinary collection domain")
     package_limit = COLLECTION_LIMIT if collection_mode else 268435456
     installer_name = "hia-release-set" if collection_mode else "hia-release"
     assert len(post_plan["stages"]) == 1 and post_plan["maximum_stage_imports"] <= 64
@@ -673,6 +679,21 @@ def main():
         report["error"] = traceback.format_exc()
         save()
         raise
+
+    if args.installed_input_profile == "owned-native-inputs-v1":
+        from tools.hia_owned_native_input_stage import run_owned_stage
+        original_chain_path = output / "qualification.json"
+        original_chain_raw = regular(original_chain_path, 1048576)
+        original_construction_path = args.build / "qualification.json"
+        original_construction_raw = regular(original_construction_path, 1048576)
+        owned_report = run_owned_stage(
+            chain_path=original_chain_path, chain_sha256=sha256(original_chain_raw).hexdigest(),
+            construction_path=original_construction_path,
+            construction_sha256=sha256(original_construction_raw).hexdigest(),
+            preparation=args.preparation, output=output / "owned-input-stage")
+        assert regular(original_chain_path, 1048576) == original_chain_raw
+        assert owned_report["passed"] and owned_report["native_input_rebuild_passed"]
+        print("CURRENT_NATIVE_OWNED_INPUT_NORMAL_STAGE_PASS", head, flush=True)
 
 
 if __name__ == "__main__":

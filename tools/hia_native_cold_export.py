@@ -10,6 +10,8 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     for name in ("source","build","preparation","output"):
         p.add_argument("--"+name,type=Path,required=True)
+    p.add_argument("--owned-exporter",type=Path,
+        help="Use this installation-owned copy only when its complete bytes equal the constructed exporter.")
     a=p.parse_args()
     source=a.source.resolve(strict=True)
     build=json.loads((a.build/"qualification.json").read_bytes())
@@ -17,6 +19,14 @@ def main():
     assert build["passed"] and prep["passed"]
     assert build["preparation"]["sha256"]==sha256((a.preparation/"report.json").read_bytes()).hexdigest()
     tc=a.build/"toolchain";exporter=tc/"hia-cold-source-export"
+    owned_exporter_before=None
+    if a.owned_exporter is not None:
+        from tools.hia_native_cold_chain import regular
+        exporter=a.owned_exporter.absolute()
+        owned_raw=regular(exporter,67108864,mode=0o500)
+        owned_stat=exporter.lstat()
+        owned_exporter_before=(owned_raw,owned_stat.st_dev,owned_stat.st_ino,owned_stat.st_mode,
+            owned_stat.st_uid,owned_stat.st_nlink,owned_stat.st_mtime_ns,owned_stat.st_ctime_ns)
     assert pin(exporter.read_bytes())==build["installed"]["hia-cold-source-export"]
     packet=(tc/"source.manifest.hiasxm").read_bytes()
     assert pin(packet)==build["source_manifest"]
@@ -33,6 +43,8 @@ def main():
         "build":{"path":str(a.build/"qualification.json"),**pin((a.build/"qualification.json").read_bytes())},
         "driver":{"path":__file__,**pin(Path(__file__).read_bytes())}}
     def save():(d/"qualification.json").write_text(json.dumps(report,indent=2,sort_keys=True)+"\n")
+    if a.owned_exporter is not None:
+        report["owned_exporter_path"]=str(exporter)
     def mem(raw):
         fd=os.memfd_create("hia-native-source-export-input",os.MFD_ALLOW_SEALING)
         os.fchmod(fd,0o600);view=memoryview(raw)
@@ -77,6 +89,11 @@ def main():
         assert actual==set(files)
         for name,digest in files.items():
             assert sha256((source/name).read_bytes()).hexdigest()==digest,name
+        if owned_exporter_before is not None:
+            owned_raw=regular(exporter,67108864,mode=0o500)
+            owned_stat=exporter.lstat()
+            assert owned_exporter_before==(owned_raw,owned_stat.st_dev,owned_stat.st_ino,owned_stat.st_mode,
+                owned_stat.st_uid,owned_stat.st_nlink,owned_stat.st_mtime_ns,owned_stat.st_ctime_ns)
         report.update(passed=True,all_exported_files_exact=True,no_legacy_language_files=True,
             no_compiled_images=True,manifest=pin(packet),exporter=pin(exporter.read_bytes()),
             source_bytes=sum((run/"source"/n).stat().st_size for n in files),

@@ -1018,6 +1018,10 @@ SOURCE_FILES = (
     'docs/HIA_OWNED_NATIVE_INPUT_INVENTORY.md',
     'tests/test_hia_owned_native_input_inventory.py',
     'tools/hia_owned_native_input_inventory.py',
+    # Optional normal installed-input consumer; prior receipts remain immutable.
+    'docs/HIA_OWNED_NATIVE_INPUT_NORMAL_STAGE.md',
+    'tests/test_hia_owned_native_input_stage.py',
+    'tools/hia_owned_native_input_stage.py',
     # Explicit current budgeted Core components and ordinary producer entry.
     'docs/HIA_ADMITTED_CORE_PROJECTION.md',
     'docs/HIA_CURRENT_BUDGETED_CFG_PROFILE.md',
