@@ -1,0 +1,14 @@
+--- actual-observer-preserved.py
++++ unexecuted-capture-policy-fix.py
+@@ -345,9 +345,9 @@
+         require(set(document) == {'schema', 'paths'} and document['paths'] == sorted(set(document['paths']))
+                 and len(document['paths']) == cfg['authority']['paths'], 'actual authority inventory differs')
+         for name, expected in EXPECTED_SEED_SOURCES.items():
+-            retain(SOURCE / name, expected)
++            retain(SOURCE / name, expected, identity=False)
+         for name, expected in cfg['source_authors'].items():
+-            retain(SOURCE / name, expected)
++            retain(SOURCE / name, expected, identity=False)
+         receipt_raw = retain(Path(cfg['root_receipt']['path']), cfg['root_receipt'])
+         receipt = json.loads(receipt_raw)
+         require([{k: r[k] for k in ('name', 'bytes', 'sha256')} for r in receipt['bootstrap']] == ROOT_ROWS,
