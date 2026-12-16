@@ -1,0 +1,38 @@
+--- unbound/observe_current1913.py
++++ bound/observe_current1913.py
+@@ -23,11 +23,11 @@
+ import traceback
+ 
+ INPUT = {
+-    "head": None,
+-    "tree": None,
+-    "source_count": None,
+-    "source_bytes": None,
+-    "expected_tests": None,
++    "head": "1900c0382b5bd5a4fd4dc6d39f94f0c3a46b17b0",
++    "tree": "d505ded60ec6f80c10c2bd14a02e9a897db3c640",
++    "source_count": 11353,
++    "source_bytes": 722521819,
++    "expected_tests": 72,
+     "inner_seconds": 180,
+     "cleanup_seconds": 3,
+     "test_selectors": [
+@@ -43,13 +43,13 @@
+         "tests.test_hia_current_base_ndu_profile",
+         "tests.test_hia_reference_word_current_cold_profile"
+     ],
+-    "native_authority_sha256": None
++    "native_authority_sha256": "e7f397672b56dd9a0cd5db61bad16b79954520a19ea658db20f4fdf3e77c4a38"
+ }
+-NATIVE_AUTHORITY_COUNT = None
+-NATIVE_INPUT_COUNT = None
++NATIVE_AUTHORITY_COUNT = 1914
++NATIVE_INPUT_COUNT = 1913
+ # Complete actual contract bytes and its exact changed native inputs are bound at freeze.
+-PENDING_NATIVE_CONTRACT_PIN = None
+-EXPECTED_CHANGED_NATIVE_INPUTS = None
++PENDING_NATIVE_CONTRACT_PIN = {'bytes': 376191, 'sha256': 'db5346b93d0488e4ea61c91067e2eaa262573b65688cc9331a815586bfa11f92'}
++EXPECTED_CHANGED_NATIVE_INPUTS = []
+ RUNNER_BRANCH = "audit/hia-current-base-final-source-controls-38b4-v1"
+ RUNNER_FILES = (".github/workflows/hia-current1913-source.yml", "observe_current1913.py")
+ TEST_OWNER_PIN = {"bytes":2144,"sha256":"676e0ff104eb97552f33198c9104b476e90ff521576f469bf13093f1fa57881e"}
