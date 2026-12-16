@@ -1,0 +1,72 @@
+{
+  "schema": "hepta.audit.current-handset-read-only-platform.v1",
+  "status": "HANDSET_PLATFORM_OBSERVED",
+  "host": "ai395",
+  "model_from_device_enumeration": "XT2551_3",
+  "observations": [
+    {
+      "kind": "canonical_adb_path",
+      "job_id": "1a27e573968-10ced-20ba1",
+      "stdout": "/usr/lib/android-sdk/platform-tools/adb\n",
+      "stdout_bytes": 40,
+      "stdout_eof": true,
+      "stderr": "",
+      "stderr_eof": true
+    },
+    {
+      "kind": "connected_device_enumeration",
+      "job_id": "1a27e580231-10ced-20baf",
+      "status": "succeeded",
+      "exit_code": 0,
+      "connected_authorized_devices": 1,
+      "stdout_redacted": "List of devices attached\n[device-id-redacted]             device usb:3-1 product:leap_cn model:XT2551_3 device:leap transport_id:1\n\n",
+      "stdout_complete_observed": true,
+      "stderr": "",
+      "stderr_eof": true
+    },
+    {
+      "kind": "android_properties",
+      "job_id": "1a27e5a0f97-10ced-20bd4",
+      "status": "succeeded",
+      "exit_code": 0,
+      "property_names": [
+        "ro.build.version.release",
+        "ro.build.version.sdk",
+        "ro.product.cpu.abilist",
+        "ro.soc.model"
+      ],
+      "stdout": "ro.build.version.release=16\nro.build.version.sdk=36\nro.product.cpu.abilist=arm64-v8a\nro.soc.model=SM8750\nkernel_arch=aarch64\n",
+      "stdout_bytes": 125,
+      "stdout_eof": true,
+      "stderr": "",
+      "stderr_eof": true
+    }
+  ],
+  "device": {
+    "android_release": "16",
+    "api": "36",
+    "abi_list": "arm64-v8a",
+    "soc_model": "SM8750",
+    "kernel_arch": "aarch64"
+  },
+  "original_bounded_job_timeout_seconds": 10,
+  "all_three_commands_read_only": true,
+  "retries_and_refusals": [
+    {
+      "operation": "file_info(/usr/bin/adb)",
+      "outcome": "symlink refused by immutable regular-file capture",
+      "next_action": "fixed readlink command observed canonical target"
+    },
+    {
+      "operation": "read original device enumeration job",
+      "outcome": "first SSH transport read failed; same job and offsets read successfully",
+      "new_execution_created": false
+    }
+  ],
+  "privacy": "Device serial, SSH destination, login name and original serial-bearing argv are omitted from public evidence. Original Runtime jobs retain their own actual logs.",
+  "new_hia_target_executed": false,
+  "apk_installed": false,
+  "phone_runtime_deployed": false,
+  "whole_core_android_qualified": false,
+  "interpretation": "This establishes current device OS/ABI availability only. A Linux x86_64 selfhost result is not an AArch64/Android runtime qualification."
+}
