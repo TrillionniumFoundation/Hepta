@@ -1,0 +1,612 @@
+--- a/tools/bind_hia_installed_worker_provider.py
++++ b/tools/bind_hia_installed_worker_provider.py
+@@ -90,9 +90,165 @@
+ 
+ 
+ 
++
++LEDGER_INPUTS_SCHEMA = "hepta.hia.worker-release-ledger-inputs.v1"
++
++
++def _release_ledger_authority(config):
++    """Use the six explicit fields serialized by Runtime Authority::capture."""
++    from tools import hia_installed_release_ledger_helper as ledger
++    worker = config["hia_worker"]
++    host = config["hosts"][worker["host"]]
++    fields = {
++        "host": worker["host"],
++        "ssh_target": host.get("ssh_target"),
++        "remote_state_dir": host.get("remote_state_dir"),
++        "execution_mode": host.get("execution_mode"),
++        "controller_state_dir": config.get("state_dir"),
++        "worker_state_root": worker.get("state_root"),
++    }
++    if (any(type(value) is not str or not value for value in fields.values())
++            or fields["execution_mode"] != "operator"
++            or host.get("platform") != "linux"):
++        raise ValueError("explicit Linux operator authority fields are required")
++    for key in ("remote_state_dir", "controller_state_dir", "worker_state_root"):
++        ledger._path(fields[key])
++    return sha256(ledger._wire(fields)[:-1]).hexdigest()
++
++
++class _ReleaseLedgerInputs:
++    """Capture data for the existing helper; never initialize or invoke it."""
++
++    def __init__(self, path, expected, original_path, original, config,
++                 installation, subject_output, ledger_output, config_output,
++                 deadline):
++        from contextlib import ExitStack
++        from tools import hia_installed_release_ledger_helper as ledger
++        self.ledger = ledger
++        self.stack = ExitStack()
++        self.captures = []
++        self.deadline = deadline
++        self.subject_path = ledger._path(str(subject_output))
++        self.output_path = ledger._path(str(ledger_output))
++        self.config_output = ledger._path(str(config_output))
++        self.authority_sha256 = _release_ledger_authority(config)
++        self.config = config
++        self.host = config["hosts"][config["hia_worker"]["host"]]
++        try:
++            explicit = config["hia_worker"]
++            if any(value is not None for name, value in explicit.items()
++                   if name.startswith(("selfhost_", "hosted_scalar_", "typed_scalar_workspace_"))):
++                raise ValueError("selected native release does not admit another producer")
++            ledger._pin(expected)
++            item = self._capture({"path": ledger._path(str(path)), "sha256": expected}, 65536)
++            self.inputs_sha256 = expected
++            value = ledger._json(item.raw)
++            keys = {"schema", "policy_image", "policy_source", "helper", "modules", "journal_root"}
++            if (type(value) is not dict or set(value) != keys
++                    or value["schema"] != LEDGER_INPUTS_SCHEMA
++                    or ledger._wire(value) != item.raw
++                    or type(value["modules"]) is not dict
++                    or set(value["modules"]) != set(ledger.MODULES)):
++                raise ValueError("complete canonical ledger inputs and seven-module closure required")
++            self.value = value
++            self.journal_root = ledger._path(value["journal_root"])
++            self._capture({"path": ledger._path(str(original_path)),
++                           "sha256": sha256(original).hexdigest()}, 1 << 20)
++            rows = [value["policy_image"], value["policy_source"], value["helper"],
++                    *value["modules"].values()]
++            for row in rows:
++                self._capture(row, 1 << 20)
++            immutable = [capture.path for capture in self.captures]
++            runtime_sources = [self.subject_path] + [
++                row["path"] for row in rows]
++            if len(set(immutable)) != len(immutable):
++                raise ValueError("ledger input paths overlap")
++            identities = [(capture.stat.st_dev, capture.stat.st_ino) for capture in self.captures]
++            if len(set(identities)) != len(identities):
++                raise ValueError("ledger immutable inputs alias the same physical file")
++            outputs = [self.subject_path, self.output_path, self.config_output]
++            if len(set(outputs)) != 3 or set(outputs) & set(immutable):
++                raise ValueError("release outputs overlap each other or captured inputs")
++            root = ledger._path(str(installation))
++            state = config["hia_worker"]["state_root"]
++            if self._overlap(root, self.journal_root) or self._overlap(state, self.journal_root):
++                raise ValueError("private release journal overlaps installation or Worker state")
++            for output in outputs:
++                if (self._inside(output, root) or self._inside(output, self.journal_root)
++                        or self._inside(output, state)):
++                    raise ValueError("release outputs must be outside installation and mutable state")
++                if os.path.lexists(output):
++                    raise ValueError("release outputs must not already exist")
++            for path_value in [*immutable, self.subject_path, self.output_path]:
++                if self._inside(path_value, self.journal_root):
++                    raise ValueError("immutable input or output is inside the private journal")
++            for path_value in [*runtime_sources, self.output_path]:
++                self._permitted(path_value, "allowed_read_path_prefixes")
++                if self._inside(path_value, state):
++                    raise ValueError("release helper immutable source is inside Worker state")
++            self._permitted(self.journal_root, "allowed_write_path_prefixes")
++            self.check()
++        except BaseException:
++            self.stack.close()
++            raise
++
++    def _capture(self, row, maximum):
++        item = self.stack.enter_context(self.ledger.Capture(row, maximum, self.deadline))
++        self.captures.append(item)
++        return item
++
++    @staticmethod
++    def _inside(path, root):
++        return Path(path).is_relative_to(Path(root))
++
++    @classmethod
++    def _overlap(cls, first, second):
++        return cls._inside(first, second) or cls._inside(second, first)
++
++    def _permitted(self, path, field):
++        roots = self.host.get(field)
++        protected = self.host.get("protected_path_prefixes")
++        if (type(roots) is not list or type(protected) is not list
++                or any(type(root) is not str for root in [*roots, *protected])):
++            raise ValueError("explicit Runtime read/write and protected path policies required")
++        for root in [*roots, *protected]:
++            # Runtime prefix policy permits the filesystem root.
++            if root != "/":
++                self.ledger._path(root)
++        if (not any(self._inside(path, root) for root in roots)
++                or any(self._inside(path, root) for root in protected)):
++            raise ValueError("release helper path is outside the original Runtime policy")
++
++    def bind(self, subject_raw, updated):
++        if _release_ledger_authority(updated) != self.authority_sha256:
++            raise ValueError("release preparation changed original Runtime authority")
++        value = {
++            "schema": self.ledger.CONFIG_SCHEMA,
++            "subject": {"path": self.subject_path, "sha256": sha256(subject_raw).hexdigest()},
++            "policy_image": self.value["policy_image"],
++            "policy_source": self.value["policy_source"],
++            "helper": self.value["helper"],
++            "authority_sha256": self.authority_sha256,
++            "journal_root": self.journal_root,
++            "modules": self.value["modules"],
++        }
++        raw = self.ledger._wire(value)
++        if len(raw) > 65536:
++            raise ValueError("complete helper configuration exceeds its original bound")
++        self.check()
++        return raw
++
++    def check(self):
++        for item in self.captures:
++            item.check()
++
++    def close(self):
++        self.stack.close()
++
+ def bind_release_subject(installation, source, destination, subject_output,
+                          package, installation_receipt, installation_receipt_sha256,
+-                         preparation_deadline_seconds=120):
++                         preparation_deadline_seconds=120, *, ledger_inputs=None,
++                         ledger_inputs_sha256=None, ledger_output=None):
+     """Prepare an operator-pinned release; do not switch a running Runtime."""
+     from tools import hia_worker_release_subject as release
+     import time
+@@ -121,44 +277,75 @@
+             or type(worker.get("host")) is not str
+             or type(hosts.get(worker["host"])) is not dict):
+         raise ValueError("runtime requires a configured HIA Worker and host")
+-    raw, updated = release.prepare(
+-        installation, original, package, installation_receipt,
+-        install_receipt_sha256=installation_receipt_sha256,
+-        deadline_seconds=release._remaining(deadline))
+-    pin = sha256(raw).hexdigest()
+-    selected = updated["hia_worker"]
+-    selected.update(worker_release_manifest=str(subject_output),
+-                    worker_release_sha256=pin)
+-    data = (json.dumps(updated, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
+-
+-    def publish(path, contents, mode):
+-        # Both products are reviewable files. The configuration is published
+-        # last, so a failure can leave only an unused pinned manifest, never a
+-        # configuration pointing at an unpublished subject. No file is replaced.
+-        with release.directory(str(path.parent)) as directory_fd:
+-            with NamedTemporaryFile(dir=path.parent, prefix=".hia-worker-release-") as tmp:
+-                tmp.write(contents)
+-                tmp.flush()
+-                os.fchmod(tmp.fileno(), mode)
+-                os.fsync(tmp.fileno())
+-                name = Path(tmp.name).name
+-                opened = os.fstat(tmp.fileno())
+-                named = os.stat(name, dir_fd=directory_fd, follow_symlinks=False)
+-                if release._stamp(opened) != release._stamp(named):
+-                    raise ValueError("release publication parent or temporary input changed")
+-                os.link(name, path.name, src_dir_fd=directory_fd,
+-                        dst_dir_fd=directory_fd, follow_symlinks=False)
+-                os.fsync(directory_fd)
+-    publish(subject_output, raw, 0o400)
+-    publish(destination, data, 0o600)
+-    return {"schema": "hepta.hia.worker-release-binding.v1",
+-            "worker_release_manifest": str(subject_output),
+-            "worker_release_sha256": pin,
+-            "runtime_config": str(destination),
+-            "runtime_config_sha256": sha256(data).hexdigest(),
+-            "production_activated": False,
+-            "business_request_executed": False,
+-            "retirement_authorized": False}
++    explicit = (ledger_inputs, ledger_inputs_sha256, ledger_output)
++    if any(value is not None for value in explicit) and not all(
++            value is not None for value in explicit):
++        raise ValueError("ledger inputs, exact input pin and new output are required together")
++    ledger = None
++    if all(value is not None for value in explicit):
++        ledger = _ReleaseLedgerInputs(
++            ledger_inputs, ledger_inputs_sha256, source, original, config,
++            installation, subject_output, ledger_output, destination, deadline)
++    try:
++        raw, updated = release.prepare(
++            installation, original, package, installation_receipt,
++            install_receipt_sha256=installation_receipt_sha256,
++            deadline_seconds=release._remaining(deadline))
++        pin = sha256(raw).hexdigest()
++        selected = updated["hia_worker"]
++        selected.update(worker_release_manifest=str(subject_output),
++                        worker_release_sha256=pin)
++        ledger_raw = None
++        if ledger is not None:
++            ledger_raw = ledger.bind(raw, updated)
++            selected.update(worker_release_ledger_config=ledger.output_path,
++                            worker_release_ledger_sha256=sha256(ledger_raw).hexdigest())
++        data = (json.dumps(updated, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
++
++        def publish(path, contents, mode):
++            # Both products are reviewable files. The configuration is published
++            # last, so a failure can leave only an unused pinned manifest, never a
++            # configuration pointing at an unpublished subject. No file is replaced.
++            with release.directory(str(path.parent)) as directory_fd:
++                with NamedTemporaryFile(dir=path.parent, prefix=".hia-worker-release-") as tmp:
++                    tmp.write(contents)
++                    tmp.flush()
++                    os.fchmod(tmp.fileno(), mode)
++                    os.fsync(tmp.fileno())
++                    name = Path(tmp.name).name
++                    opened = os.fstat(tmp.fileno())
++                    named = os.stat(name, dir_fd=directory_fd, follow_symlinks=False)
++                    if release._stamp(opened) != release._stamp(named):
++                        raise ValueError("release publication parent or temporary input changed")
++                    os.link(name, path.name, src_dir_fd=directory_fd,
++                            dst_dir_fd=directory_fd, follow_symlinks=False)
++                    os.fsync(directory_fd)
++        if ledger is not None:
++            ledger.check()
++        publish(subject_output, raw, 0o400)
++        if ledger is not None:
++            ledger.check()
++            publish(Path(ledger.output_path), ledger_raw, 0o400)
++            ledger.check()
++        publish(destination, data, 0o600)
++        result = {"schema": "hepta.hia.worker-release-binding.v1",
++                "worker_release_manifest": str(subject_output),
++                "worker_release_sha256": pin,
++                "runtime_config": str(destination),
++                "runtime_config_sha256": sha256(data).hexdigest(),
++                "production_activated": False,
++                "business_request_executed": False,
++                "retirement_authorized": False}
++        if ledger is not None:
++            result.update(worker_release_ledger_config=ledger.output_path,
++                          worker_release_ledger_sha256=sha256(ledger_raw).hexdigest(),
++                          ledger_inputs_sha256=ledger.inputs_sha256,
++                          journal_initialization_performed=False,
++                          journal_state_observed=False)
++        return result
++    finally:
++        if ledger is not None:
++            ledger.close()
+ 
+ 
+ def main():
+@@ -171,6 +358,9 @@
+     parser.add_argument('--installation-receipt',type=Path)
+     parser.add_argument('--installation-receipt-sha256')
+     parser.add_argument('--preparation-deadline-seconds',type=float,default=120)
++    parser.add_argument('--worker-release-ledger-inputs', type=Path)
++    parser.add_argument('--worker-release-ledger-inputs-sha256')
++    parser.add_argument('--worker-release-ledger-output', type=Path)
+     args=parser.parse_args()
+     explicit=(args.worker_release_output,args.package,args.installation_receipt,
+               args.installation_receipt_sha256)
+@@ -180,8 +370,16 @@
+         print(json.dumps(bind_release_subject(
+             args.installation,args.runtime_config,args.output,args.worker_release_output,
+             args.package,args.installation_receipt,args.installation_receipt_sha256,
+-            args.preparation_deadline_seconds),sort_keys=True))
++            args.preparation_deadline_seconds,
++            ledger_inputs=args.worker_release_ledger_inputs,
++            ledger_inputs_sha256=args.worker_release_ledger_inputs_sha256,
++            ledger_output=args.worker_release_ledger_output),sort_keys=True))
+     else:
++        if any(value is not None for value in (
++                args.worker_release_ledger_inputs,
++                args.worker_release_ledger_inputs_sha256,
++                args.worker_release_ledger_output)):
++            parser.error('ledger preparation requires explicit Worker release preparation')
+         if args.preparation_deadline_seconds != 120:
+             parser.error('preparation deadline requires explicit Worker release preparation')
+         print(bind(args.installation,args.runtime_config,args.output))
+--- a/tests/test_hia_worker_release_subject.py
++++ b/tests/test_hia_worker_release_subject.py
+@@ -225,5 +225,231 @@
+             self.assertEqual(sha256(inspect.getsource(getattr(binding, name)).encode()).hexdigest(), value)
+ 
+ 
++
++class WorkerReleaseLedgerBindingDataTests(unittest.TestCase):
++    """Only temporary data and mocked subject observations; no installed fixture."""
++
++    def setUp(self):
++        self.temporary = tempfile.TemporaryDirectory(prefix="hia-ledger-binding-data-")
++        self.addCleanup(self.temporary.cleanup)
++        self.root = Path(self.temporary.name)
++        self.source = self.root / "original-config.json"
++        self.subject_output = self.root / "subject.json"
++        self.ledger_output = self.root / "ledger-config.json"
++        self.output = self.root / "runtime-config.json"
++        self.inputs_path = self.root / "ledger-inputs.json"
++        self.config = {
++            "state_dir": str(self.root / "controller-state"),
++            "hosts": {"worker": {
++                "platform": "linux", "execution_mode": "operator",
++                "ssh_target": "operator@example",
++                "remote_state_dir": str(self.root / "remote-state"),
++                "allowed_read_path_prefixes": [str(self.root)],
++                "allowed_write_path_prefixes": [str(self.root)],
++                "protected_path_prefixes": [],
++            }},
++            "hia_worker": {"host": "worker", "state_root": str(self.root / "worker-state"),
++                           "artifact_roots": [], "catalog_sha256": "1" * 64},
++        }
++        from tools import hia_installed_release_ledger_helper as ledger
++        self.ledger = ledger
++        self.inputs = {
++            "schema": binding.LEDGER_INPUTS_SCHEMA,
++            "journal_root": str(self.root / "journal"),
++            "modules": {},
++        }
++        for name in ("policy_image", "policy_source", "helper", *ledger.MODULES):
++            path = self.root / ("data-" + name.replace(".", "-"))
++            path.write_bytes(("data-only, never executed: " + name).encode())
++            row = {"path": str(path), "sha256": sha256(path.read_bytes()).hexdigest()}
++            if name in ledger.MODULES:
++                self.inputs["modules"][name] = row
++            else:
++                self.inputs[name] = row
++        self.write_inputs()
++        self.native = patch.object(subject, "_read_only_call",
++                                   side_effect=AssertionError("native observation forbidden in data control"))
++        self.native.start()
++        self.addCleanup(self.native.stop)
++        self.process = patch("subprocess.Popen",
++                             side_effect=AssertionError("subprocess forbidden in data control"))
++        self.process.start()
++        self.addCleanup(self.process.stop)
++
++    def write_inputs(self):
++        self.source.write_bytes(subject.encoded(self.config))
++        raw = self.ledger._wire(self.inputs)
++        self.inputs_path.write_bytes(raw)
++        self.input_pin = sha256(raw).hexdigest()
++
++    def prepared(self, *args, **kwargs):
++        # Explicit stub: this is not an installation or a native receipt.
++        updated = subject._json(args[1])
++        raw = subject.encoded({"schema": subject.SCHEMA,
++                               "scope": "data-control-only"})
++        return raw, updated
++
++    def invoke(self, **changes):
++        values = dict(
++            ledger_inputs=self.inputs_path,
++            ledger_inputs_sha256=self.input_pin,
++            ledger_output=self.ledger_output)
++        values.update(changes)
++        return binding.bind_release_subject(
++            self.root / "installation", self.source, self.output, self.subject_output,
++            self.root / "package", self.root / "receipt", "2" * 64, **values)
++
++    def test_complete_ledger_config_pins_actual_subject_and_all_seven_modules(self):
++        with patch.object(subject, "prepare", side_effect=self.prepared) as prepare:
++            result = self.invoke()
++        self.assertEqual(prepare.call_count, 1)
++        raw = self.ledger_output.read_bytes()
++        value = self.ledger._json(raw)
++        self.assertEqual(raw, self.ledger._wire(value))
++        self.assertEqual(value["schema"], self.ledger.CONFIG_SCHEMA)
++        self.assertEqual(value["subject"], {
++            "path": str(self.subject_output),
++            "sha256": sha256(self.subject_output.read_bytes()).hexdigest()})
++        self.assertEqual(value["modules"], self.inputs["modules"])
++        self.assertEqual(set(value["modules"]), set(self.ledger.MODULES))
++        config = subject._json(self.output.read_bytes())
++        self.assertEqual(config["hia_worker"]["worker_release_manifest"], str(self.subject_output))
++        self.assertEqual(config["hia_worker"]["worker_release_sha256"], value["subject"]["sha256"])
++        self.assertEqual(config["hia_worker"]["worker_release_ledger_config"], str(self.ledger_output))
++        self.assertEqual(config["hia_worker"]["worker_release_ledger_sha256"], sha256(raw).hexdigest())
++        self.assertEqual(result["ledger_inputs_sha256"], self.input_pin)
++        self.assertFalse(result["journal_initialization_performed"])
++        self.assertFalse(result["journal_state_observed"])
++        self.assertFalse(result["production_activated"])
++        self.assertFalse(Path(self.inputs["journal_root"]).exists())
++        self.assertEqual(self.subject_output.stat().st_mode & 0o777, 0o400)
++        self.assertEqual(self.ledger_output.stat().st_mode & 0o777, 0o400)
++        self.assertEqual(self.output.stat().st_mode & 0o777, 0o600)
++
++    def test_authority_matches_the_runtime_canonical_six_field_vector(self):
++        config = {
++            "state_dir": "/controller",
++            "hosts": {"worker": {"platform": "linux", "execution_mode": "operator",
++                                "ssh_target": "operator@example", "remote_state_dir": "/remote"}},
++            "hia_worker": {"host": "worker", "state_root": "/state/é"},
++        }
++        self.assertEqual(binding._release_ledger_authority(config),
++                         "9d3f0e80611c4157384e42ab9ac553c60005b7d2c5f294a03994dc6543c5eb9e")
++        for owner, key in ((config, "state_dir"), (config["hosts"]["worker"], "remote_state_dir"),
++                           (config["hia_worker"], "state_root")):
++            previous = owner.pop(key)
++            try:
++                with self.subTest(key=key), self.assertRaises(ValueError):
++                    binding._release_ledger_authority(config)
++            finally:
++                owner[key] = previous
++
++    def test_every_module_pin_and_exact_closure_reject_before_subject_preparation(self):
++        original = {name: dict(row) for name, row in self.inputs["modules"].items()}
++        for name in self.ledger.MODULES:
++            self.inputs["modules"] = {key: dict(row) for key, row in original.items()}
++            self.inputs["modules"][name]["sha256"] = "0" * 64
++            self.write_inputs()
++            with self.subTest(name=name), patch.object(subject, "prepare") as prepare:
++                with self.assertRaises(ValueError):
++                    self.invoke()
++                prepare.assert_not_called()
++        for changed in ({key: value for key, value in original.items() if key != self.ledger.MODULES[0]},
++                        {**original, "hepta.extra": next(iter(original.values()))}):
++            self.inputs["modules"] = changed
++            self.write_inputs()
++            with patch.object(subject, "prepare") as prepare, self.assertRaises(ValueError):
++                self.invoke()
++            prepare.assert_not_called()
++        self.assertFalse(self.output.exists())
++        self.assertFalse(self.subject_output.exists())
++
++    def test_aliases_overlap_and_original_policy_reject_before_native_preparation(self):
++        original = self.ledger._wire(self.inputs)
++        cases = ("alias", "journal-overlap", "protected-source", "read-denied", "write-denied",
++                 "typed", "partial-ledger")
++        for case in cases:
++            self.inputs = self.ledger._json(original)
++            self.config["hosts"]["worker"]["protected_path_prefixes"] = []
++            self.config["hosts"]["worker"]["allowed_read_path_prefixes"] = [str(self.root)]
++            self.config["hosts"]["worker"]["allowed_write_path_prefixes"] = [str(self.root)]
++            self.config["hia_worker"].pop("typed_scalar_workspace_profile", None)
++            kwargs = {}
++            if case == "alias":
++                self.inputs["modules"][self.ledger.MODULES[1]] = self.inputs["modules"][self.ledger.MODULES[0]]
++            elif case == "journal-overlap":
++                self.inputs["journal_root"] = str(self.root)
++            elif case == "protected-source":
++                self.config["hosts"]["worker"]["protected_path_prefixes"] = [self.inputs["helper"]["path"]]
++            elif case == "read-denied":
++                self.config["hosts"]["worker"]["allowed_read_path_prefixes"] = [str(self.root / "other")]
++            elif case == "write-denied":
++                self.config["hosts"]["worker"]["allowed_write_path_prefixes"] = [str(self.root / "other")]
++            elif case == "typed":
++                self.config["hia_worker"]["typed_scalar_workspace_profile"] = "another-producer"
++            else:
++                kwargs["ledger_inputs_sha256"] = None
++            self.write_inputs()
++            with self.subTest(case=case), patch.object(subject, "prepare") as prepare:
++                with self.assertRaises(ValueError):
++                    self.invoke(**kwargs)
++                prepare.assert_not_called()
++        self.assertFalse(self.output.exists())
++
++    def test_actual_input_change_during_subject_preparation_prevents_publication(self):
++        path = Path(self.inputs["modules"][self.ledger.MODULES[3]]["path"])
++        def changed(*args, **kwargs):
++            value = self.prepared(*args, **kwargs)
++            raw = path.read_bytes()
++            path.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
++            return value
++        with patch.object(subject, "prepare", side_effect=changed), self.assertRaises(ValueError):
++            self.invoke()
++        self.assertFalse(self.subject_output.exists())
++        self.assertFalse(self.ledger_output.exists())
++        self.assertFalse(self.output.exists())
++
++    def test_publication_failure_retains_unused_originals_without_ready_config(self):
++        real_link = os.link
++        def refuse_config(source, destination, *args, **kwargs):
++            if destination == self.output.name:
++                raise OSError("data-control final publication failure")
++            return real_link(source, destination, *args, **kwargs)
++        with patch.object(subject, "prepare", side_effect=self.prepared):
++            with patch.object(binding.os, "link", side_effect=refuse_config):
++                with self.assertRaisesRegex(OSError, "final publication"):
++                    self.invoke()
++        self.assertTrue(self.subject_output.exists())
++        self.assertTrue(self.ledger_output.exists())
++        self.assertFalse(self.output.exists())
++        self.assertFalse(Path(self.inputs["journal_root"]).exists())
++        self.assertEqual(self.ledger._json(self.ledger_output.read_bytes())["subject"]["sha256"],
++                         sha256(self.subject_output.read_bytes()).hexdigest())
++
++    def test_existing_outputs_are_never_overwritten(self):
++        self.output.write_bytes(b"retained original config")
++        with patch.object(subject, "prepare") as prepare, self.assertRaises(ValueError):
++            self.invoke()
++        prepare.assert_not_called()
++        self.assertEqual(self.output.read_bytes(), b"retained original config")
++        self.assertFalse(self.subject_output.exists())
++        self.assertFalse(self.ledger_output.exists())
++
++    def test_old_release_only_branch_keeps_original_result_and_no_ledger_output(self):
++        with patch.object(subject, "prepare", side_effect=self.prepared):
++            result = binding.bind_release_subject(
++                self.root / "installation", self.source, self.output, self.subject_output,
++                self.root / "package", self.root / "receipt", "2" * 64)
++        config = subject._json(self.output.read_bytes())
++        self.assertNotIn("worker_release_ledger_config", config["hia_worker"])
++        self.assertNotIn("worker_release_ledger_sha256", config["hia_worker"])
++        self.assertEqual(set(result), {
++            "schema", "worker_release_manifest", "worker_release_sha256", "runtime_config",
++            "runtime_config_sha256", "production_activated", "business_request_executed",
++            "retirement_authorized"})
++        self.assertFalse(self.ledger_output.exists())
++
++
+ if __name__ == "__main__":
+     unittest.main()
++
+--- a/docs/HIA_WORKER_RELEASE_SUBJECT_V1.md
++++ b/docs/HIA_WORKER_RELEASE_SUBJECT_V1.md
+@@ -143,3 +143,64 @@
+ retirement require their own actual integrated evidence. Collection identity,
+ installed Worker/capsule identity and a process lease are separate subjects.
+ No removal or garbage collection is implemented by this author.
++
++## Complete private-ledger preparation
++
++The older release-only argument set remains a subject/configuration preparation
++interface. Starting from a configuration without a selected release, its output
++does not yet contain the private ledger selection required by Runtime.
++Do not interpret that intermediate output as a ready or activated Worker.
++
++For a complete reviewable configuration, the same entrypoint additionally
++accepts all three arguments together:
++
++```text
++--worker-release-ledger-inputs /absolute/operator/ledger-inputs.json
++--worker-release-ledger-inputs-sha256 COMPLETE_RAW_INPUTS_SHA256
++--worker-release-ledger-output /absolute/operator/new-ledger-config.json
++```
++
++The input document is canonical UTF-8 JSON using the existing fixed helper's
++encoding: recursively sorted keys, compact separators, literal UTF-8, and a
++single final LF. Its exact fields are `schema`, `policy_image`,
++`policy_source`, `helper`, `modules`, and `journal_root`; schema is
++`hepta.hia.worker-release-ledger-inputs.v1`. Each of the three file rows and
++the seven module rows is exactly `{"path": ABSOLUTE_PATH, "sha256": SHA256}`.
++The seven module names and actual helper configuration format are unchanged
++from [the fixed helper contract](HIA_INSTALLED_RELEASE_LEDGER_HELPER_V1.md).
++The policy image is a real operator-pinned input; preparing this configuration
++does not grant that image native semantic qualification.
++
++The author captures the complete input document, original Runtime configuration
++and all ten implementation/policy inputs with the existing helper's bounded
++ordinary-file capture. It checks every SHA and physical identity, exact module
++closure, path/inode aliases, path policy and overlap. It retains these captures
++through subject preparation and rechecks them before publication. No helper
++module from those input rows is imported or executed during preparation.
++
++The Runtime configuration must explicitly contain the six fields used by
++`Authority::capture`: Worker host, that host's SSH target, remote state directory
++and `execution_mode: "operator"`, controller `state_dir`, and Worker
++`state_root`. The host platform is explicitly Linux. Defaults or an independently
++chosen authority digest are not inferred. The author hashes the same sorted
++six-field UTF-8 JSON without a final LF. It also requires explicit read/write
++prefixes and protected-prefix lists. Actual source and output paths remain
++within the original configured policy.
++
++After the existing native subject preparation succeeds, the author uses its
++actual complete bytes to fill the helper configuration's subject path/hash,
++fills the derived authority, and preserves all actual policy/helper/module pins.
++It publishes the subject (0400), complete helper configuration (0400), then
++Runtime configuration (0600), each without replacement. The last configuration
++contains both subject fields and both
++`worker_release_ledger_config/worker_release_ledger_sha256` fields. A failure
++before final publication may leave unused immutable prepared files; it does not
++publish a configuration referring to an unpublished helper configuration.
++
++This path does not inspect, create, initialize, recover or release a journal.
++Its receipt explicitly reports `journal_initialization_performed:false` and
++`journal_state_observed:false`. Presence of a journal directory is not an
++initialization receipt. The existing explicit `--initialize-offline` helper
++mode remains separate and still requires its own actual native policy result.
++Preparation does not activate Runtime, run Worker business, alter original
++owner keys, authorize retirement, or loosen cold/package/entry admission.

@@ -1,0 +1,203 @@
+{
+  "schema": "hepta.worker-release-ledger-binding-source-review.v1",
+  "status": "SOURCE_AND_DATA_CONTROLS_PASS",
+  "candidate": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "commit": "6285ee91b93b9a3db8541ba2e6caa5d8c1fc0c19",
+    "tree": "2c0f9a16fb8e6a3aa1c4fd4ffbc0afa7c47fdd1b",
+    "parent": "a8c6883f7411e1854890e3dea0d6655c03b67a22",
+    "files": 11430,
+    "bytes": 725849973,
+    "changes": {
+      "docs/HIA_WORKER_RELEASE_SUBJECT_V1.md": {
+        "after": {
+          "bytes": 11644,
+          "git_blob": "d123a6827d8bc8387b2bad30b7de40588b8660a5",
+          "sha256": "5f96723ad53a817dedda8bd4db86af6587e7de9ac1873c42bac9478c40be03ce"
+        },
+        "before": {
+          "bytes": 8004,
+          "git_blob": "f5cdacc839ea512669f6913741b6e8bebcb4788c",
+          "sha256": "cf2229a4dbb3dbfd61b2cf04d30c405cffe9bec368e2c1c5d98eac075a82caf1"
+        }
+      },
+      "tests/test_hia_worker_release_subject.py": {
+        "after": {
+          "bytes": 24480,
+          "git_blob": "1c561b424dc7009718b33e2d1835d3e8c2e0dc54",
+          "sha256": "b1889fbfdfc2c4722d11c5379e252ad47be72747d725979f6ab6061cfe44a8e1"
+        },
+        "before": {
+          "bytes": 12073,
+          "git_blob": "d0e7e854053ed5db523d93b8dce26b167e1693ca",
+          "sha256": "5d7fa8c64d8df7ec0a92f055a13491986a50f3d072cfc9ffb6ed1a47e258ad77"
+        }
+      },
+      "tools/bind_hia_installed_worker_provider.py": {
+        "after": {
+          "bytes": 20419,
+          "git_blob": "e27e2b705bacede13458731a30fb4468e84d4cef",
+          "sha256": "31bc943c314b1243642a08e7f5f47fb6e5462acaf803e96702ad9d41d3ef86e4"
+        },
+        "before": {
+          "bytes": 10099,
+          "git_blob": "035f7ea0a8ac9afd42bb2048a939c0eb99ae3541",
+          "sha256": "cb0b3f436ff662ac57b6092cb8d61bfbd2a409f6daca0b9ece8c089750e4f679"
+        }
+      }
+    }
+  },
+  "runtime": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "commit": "0668fe23408fe7aa1d9260e00337893fa2511906",
+    "parent": "618f73e079ac0e3bb44f7c2ab399ad6949688cdc",
+    "scope": "fixed source candidate; not a claim about main f9dfe4 or the live deployed controller",
+    "files": [
+      {
+        "path": "src/mcp/runtime/hia_release_owner.rs",
+        "git_blob": "409f6762b54c5e15f2cc277df9c79a619dcda269",
+        "bytes": 18473,
+        "role": "Authority::capture serializes the six exact Runtime/host/Worker authority fields"
+      },
+      {
+        "path": "src/mcp/runtime/hia_release_ledger.rs",
+        "git_blob": "14404d82e177a83fc2ddefa1c1843f71b1c4fe5f",
+        "bytes": 20199,
+        "role": "configuration/capture/validate_binding/validate_admission_policy"
+      },
+      {
+        "path": "src/mcp/hia_provider.rs",
+        "git_blob": "b84f473d383918e29444bcd1f768944b8d9a2036",
+        "bytes": 76064,
+        "role": "HiaWorkerProfile paired subject/ledger fields and validate_profile"
+      },
+      {
+        "path": "src/mcp/runtime/config.rs",
+        "git_blob": "5a56b470e567436de5dc0df00606465e28ca4646",
+        "bytes": 29342,
+        "role": "RuntimeConfig owns the selected HiaWorkerProfile and controller state directory"
+      },
+      {
+        "path": "src/mcp/hia_worker_release.rs",
+        "git_blob": "b6ac7bbd506400f0ea721742cb93f3fd3155210c",
+        "bytes": 16839,
+        "role": "complete Worker release subject and select/validate"
+      }
+    ]
+  },
+  "problem": "The existing release-only binder published the selected subject pair but no paired private ledger configuration. The fixed Runtime selected-release path requires both pairs and checks subject, authority, collection and inventory.",
+  "change": "Only an explicit three-option ledger mode prepares the existing helper's complete canonical configuration from captured actual source files and the actual release subject, then publishes subject, ledger and Runtime config in that order.",
+  "unchanged": {
+    "WorkerReleaseSubjectSourceTests": {
+      "bytes": 10446,
+      "git_blob": "a58b77b146cce165275ecc5d82e8344419e22b5e",
+      "sha256": "035c2e84f0b3300deaf27864a497c5828c490818578e0467facecba424f88f57"
+    },
+    "artifact_roots": {
+      "bytes": 336,
+      "git_blob": "10087cafaf498d10b93548b731ec410f69c53b62",
+      "sha256": "727799a61995827da25b1fbb94158eaaa5c9f78e58af5f3756e445c5ba39c731"
+    },
+    "bind": {
+      "bytes": 3400,
+      "git_blob": "972fb62a3b0246192ce97dff3889b745e961d8d8",
+      "sha256": "97ef67f1af7cc806564fe65efa972b91d8738f580169eed26d4f453ec5ff9604"
+    },
+    "capsule": {
+      "bytes": 326,
+      "git_blob": "163ef340f01a684378192ce16ec155710e1a02b6",
+      "sha256": "3e46e429c39930bd5d0adfa0d17fa90379a4952201e82c8ccf66f6729039da3c"
+    },
+    "deadline": {
+      "bytes": 48,
+      "git_blob": "93966224d556f864730055255b3d252bbc91e14c",
+      "sha256": "d1c1666f395c473b11a3c4f8030dd24bf5370afdfa09473425c8eb53a85fd31c"
+    },
+    "elf_config": {
+      "bytes": 823,
+      "git_blob": "9f5bf912cfce0aaea688147208131013811a9cb5",
+      "sha256": "b9afdbcca515a1c9f561ad0ef3fce4339404131a997ee366a00664f70dd3d2d6"
+    },
+    "read_runtime": {
+      "bytes": 580,
+      "git_blob": "a643f156fdf73fe59307fcdc056f4662f353f431",
+      "sha256": "f5c556b48f84ca96790f9213a8729a85feac9cb0576b7ff3e332cd010aed08d3"
+    }
+  },
+  "pins": {
+    "helper": {
+      "path": "tools/hia_installed_release_ledger_helper.py",
+      "git_blob": "c440ff32a2e40cd71feedbc1fea17b3f221c2152",
+      "bytes": 13274
+    },
+    "subject_producer": {
+      "path": "tools/hia_worker_release_subject.py",
+      "git_blob": "f61d660dcfd4fd6599660bbdfbc7dbb04c361188",
+      "bytes": 23811
+    }
+  },
+  "binding": {
+    "helper_module_count": 7,
+    "helper_row_count_including_policy_and_helper": 10,
+    "canonical_authority_lf": false,
+    "canonical_helper_config_lf": true,
+    "authority_fields": [
+      "host",
+      "ssh_target",
+      "remote_state_dir",
+      "execution_mode",
+      "controller_state_dir",
+      "worker_state_root"
+    ],
+    "configuration_pairs": [
+      "worker_release_manifest/worker_release_sha256",
+      "worker_release_ledger_config/worker_release_ledger_sha256"
+    ],
+    "new_publication_modes": {
+      "subject": "0400",
+      "ledger_config": "0400",
+      "runtime_config": "0600"
+    },
+    "offline_initialize_separate": true,
+    "mutable_journal_not_created": true
+  },
+  "controls": {
+    "methods": 21,
+    "old_methods": 13,
+    "new_methods": 8,
+    "skip": 0,
+    "wall_ns": 366726703,
+    "unittest_reported_seconds": 0.144,
+    "source_map_files": 4,
+    "source_byte_and_physical_map_unchanged": true,
+    "timeout_seconds": 180,
+    "cleanup_grace_seconds": [
+      3,
+      3
+    ],
+    "root_reaped": true,
+    "process_group_absent": true,
+    "historical_descendant_inventory_complete": false,
+    "selected_subject_preparation_mocked": true,
+    "subprocess_Popen_forbidden": true,
+    "source_before": "controls-001/SOURCE_BEFORE.json",
+    "source_after": "controls-001/SOURCE_AFTER.json",
+    "result": "controls-001/RESULT.json",
+    "stderr": "controls-001/controls/stderr"
+  },
+  "limits": {
+    "full_hepta_checkout_qualified": false,
+    "native_policy_executed": false,
+    "installed_worker_fixture_executed": false,
+    "whole_worker_or_mcp_qualified": false,
+    "runtime_rust_executed_for_this_patch": false,
+    "production_activated": false,
+    "retirement_authorized": false
+  },
+  "remaining": [
+    "The complete actual native cold/release/install chain must produce a matching installation receipt and inventory before this mode can prepare a real subject.",
+    "Offline initialization is a separate explicit existing helper operation; a generated config does not prove ledger state exists or is admitted.",
+    "The ordinary default Runtime integration still exercises a hosted Worker source; the explicit selected-native integration route is a separate follow-on source task.",
+    "The three current Core raw-flat toolchain publications have no automatic HIASET01 Worker release/consumer linkage. No support claim follows from adding files alone."
+  ]
+}
