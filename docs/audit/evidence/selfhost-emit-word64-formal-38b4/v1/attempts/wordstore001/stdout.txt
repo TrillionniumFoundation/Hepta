@@ -1,0 +1,82 @@
+/tmp/hia-emitter-wordstore-proof-001/wordstore001/HiaEmitterWordStore.lean:68:79: error: unsolved goals
+output workspace : Memory
+outputLength workspaceLength cursor word : Nat
+outputBound : outputLength ≤ modulus
+workspaceBound : workspaceLength ≤ modulus
+workspaceFits : 60 ≤ workspaceLength
+fits : cursor + 8 ≤ outputLength
+cursorFits : cursor + 8 < 2 ^ 32
+⊢ (do
+      let written ← some (store8 output cursor word, word / modulus, 8)
+      let updated ← some (store4 workspace 56 (cursor + 8), 0)
+      pure (written.fst, updated.fst, 0)) =
+    some (store8 output cursor word, store4 workspace 56 (cursor + 8), 0)
+/tmp/hia-emitter-wordstore-proof-001/wordstore001/HiaEmitterWordStore.lean:81:79: error: unsolved goals
+output workspace : Memory
+outputLength workspaceLength cursor word : Nat
+outputBound : outputLength ≤ modulus
+workspaceBound : workspaceLength ≤ modulus
+workspaceFits : 60 ≤ workspaceLength
+fits : cursor + 8 ≤ outputLength
+cursorFits : cursor + 8 < 2 ^ 32
+⊢ (do
+      let written ← some (store8 output cursor word)
+      let updated ← some (store4 workspace 56 (cursor + 8), 0)
+      pure (written, updated.fst, 0)) =
+    some (store8 output cursor word, store4 workspace 56 (cursor + 8), 0)
+/tmp/hia-emitter-wordstore-proof-001/wordstore001/HiaEmitterWordStore.lean:129:3: error: unknown tactic
+/tmp/hia-emitter-wordstore-proof-001/wordstore001/HiaEmitterWordStore.lean:127:91: error: unsolved goals
+α : Type
+output workspace : Memory
+outputLength workspaceLength cursor word phase remaining : Nat
+zero modeZero sizeOnly four loop short : α
+finish : Option (Memory × Memory × Nat) → α
+outputBound : outputLength ≤ modulus
+workspaceBound : workspaceLength ≤ modulus
+workspaceFits : 60 ≤ workspaceLength
+cursorFits : cursor + 8 < 2 ^ 32
+⊢ (if remaining = 0 then zero
+    else
+      if phase = 0 then modeZero
+      else
+        if phase = 1 then sizeOnly
+        else
+          if capacityGuard outputLength cursor remaining then
+            if phase = 2 then
+              if remaining = 4 then four
+              else
+                if remaining = 8 then
+                  finish (candidateEightPath output workspace outputLength workspaceLength cursor word)
+                else loop
+            else sizeOnly
+          else short) =
+    if remaining = 0 then zero
+    else
+      if phase = 0 then modeZero
+      else
+        if phase = 1 then sizeOnly
+        else
+          if capacityGuard outputLength cursor remaining then
+            if phase = 2 then
+              if remaining = 4 then four
+              else
+                if remaining = 8 then finish (parentEightPath output workspace outputLength workspaceLength cursor word)
+                else loop
+            else sizeOnly
+          else short
+/tmp/hia-emitter-wordstore-proof-001/wordstore001/HiaEmitterWordStore.lean:172:5: warning: unused variable `byteFits`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+'HiaEmitterPrimitives.candidate_cursor_put_matches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiaEmitterPrimitives.candidate_cursor_get_matches' depends on axioms: [propext]
+'HiaEmitterPrimitives.candidate_loop_matches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiaEmitterPrimitives.capacity_guard_exact' depends on axioms: [propext, Quot.sound]
+'HiaEmitterPrimitives.candidate_word_store_exact' depends on axioms: [propext, Quot.sound]
+'HiaEmitterPrimitives.parent_eight_path_exact' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'HiaEmitterPrimitives.candidate_eight_path_exact' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'HiaEmitterPrimitives.eight_paths_equivalent' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'HiaEmitterPrimitives.eight_context_equivalent' depends on axioms: [propext, sorryAx]
+'HiaEmitterPrimitives.eight_result_readback' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'HiaEmitterPrimitives.cursor_store_frame' depends on axioms: [propext, Quot.sound]
+'HiaEmitterPrimitives.eight_output_workspace_frame' depends on axioms: [propext, Quot.sound]
+'HiaEmitterPrimitives.short_capacity_stays_short' depends on axioms: [propext, Quot.sound]
+'HiaEmitterPrimitives.short_eight_recursive_count' depends on axioms: [propext, Quot.sound]

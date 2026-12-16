@@ -1,0 +1,1198 @@
+{
+  "after": {
+    "/workspace/scratch/38b49c2e4241/platform-emitter-semantics-001/extract_byte_primitives.py": {
+      "bytes": 7139,
+      "git_blob": "7dc3880cb196002cbd97d6778b235457369fb255",
+      "physical": [
+        65040,
+        922425,
+        33188,
+        1,
+        1000,
+        1000,
+        7139,
+        1797449248253504443,
+        1797449248253504443
+      ],
+      "sha256": "cd7a51a3692874c1538589c4fe75fc7b4f381bb4e7fe5e6440fa54823a9591ef"
+    },
+    "/workspace/scratch/38b49c2e4241/platform-emitter-semantics-001/source/formal/HiaEmitterPrimitivesSource.lean": {
+      "bytes": 7134,
+      "git_blob": "1f4be0226ef21b210adfb77289b9963cc67addad",
+      "physical": [
+        65040,
+        922428,
+        33188,
+        1,
+        1000,
+        1000,
+        7134,
+        1797449248466191231,
+        1797449248466191231
+      ],
+      "sha256": "13e11c801a5ed7715e8927a3dc2681762b50e4a5cde0d3c424d5f0f2c0ae197b"
+    },
+    "/workspace/scratch/38b49c2e4241/platform-emitter-wordstore-001/PUBLIC_CANDIDATE_COMMIT.json": {
+      "bytes": 29704,
+      "git_blob": "402027b564d7f5a5b7e21665271a3d3bdea0c46e",
+      "physical": [
+        65040,
+        922962,
+        33188,
+        1,
+        1000,
+        1000,
+        29704,
+        1797451746702331021,
+        1797451746702331021
+      ],
+      "sha256": "464e4a0c25195e72d1d6fe5f65d67bc40a5c535026413e045f4974c88da105fc"
+    },
+    "/workspace/scratch/38b49c2e4241/platform-emitter-wordstore-001/PUBLIC_RUNTIME_ORIGINALS.json": {
+      "bytes": 80267,
+      "git_blob": "162006e14c552ae3b6422f524b052933504d4c60",
+      "physical": [
+        65040,
+        922964,
+        33188,
+        1,
+        1000,
+        1000,
+        80267,
+        1797451855676974534,
+        1797451855676974534
+      ],
+      "sha256": "c9a46dd8fe2bfa47b75e34b866aa688df625917ff8c57bcf23d063939ddad71f"
+    },
+    "/workspace/scratch/38b49c2e4241/platform-emitter-wordstore-001/PUBLIC_SOURCE_ORIGINALS.json": {
+      "bytes": 1208699,
+      "git_blob": "e82d99cc305cbcfae10837c966ed0466825ecaa3",
+      "physical": [
+        65040,
+        922961,
+        33188,
+        1,
+        1000,
+        1000,
+        1208699,
+        1797451746550332576,
+        1797451746550332576
+      ],
+      "sha256": "46d79214018632dd6b597fb0ed05bdd34abc73b2d37b26e7e3525393c546c958"
+    },
+    "/workspace/scratch/38b49c2e4241/platform-emitter-wordstore-001/bind_candidate_sources.py": {
+      "bytes": 14098,
+      "git_blob": "64c5e4a987cae9b6d7d1b890e315210f3e242aaa",
+      "physical": [
+        65040,
+        922965,
+        33188,
+        1,
+        1000,
+        1000,
+        14098,
+        1797452058414483522,
+        1797452058414483522
+      ],
+      "sha256": "4602009839705902acb5ed2ab837a74c8dba54a195c5d421d4ed8c81298ffe30"
+    }
+  },
+  "all_other_hia_functions_and_metadata_byte_identical": true,
+  "alpha_identical_blocks": [
+    {
+      "candidate_block": "b0",
+      "normalized": {
+        "instructions": [
+          "r0:u64 = const() {\"value\":0}",
+          "r1:bool = compare.eq(p3,r0)",
+          "branch r1 b1(p0,p1) b2(p0,p1,p2,p3)"
+        ],
+        "parameters": [
+          "mutbuf",
+          "mutbuf",
+          "u64",
+          "u64"
+        ]
+      },
+      "parent_block": "b0"
+    },
+    {
+      "candidate_block": "b1",
+      "normalized": {
+        "instructions": [
+          "r0:u64 = const() {\"value\":0}",
+          "ret(r0)"
+        ],
+        "parameters": [
+          "mutbuf",
+          "mutbuf"
+        ]
+      },
+      "parent_block": "b1"
+    },
+    {
+      "candidate_block": "b2",
+      "normalized": {
+        "instructions": [
+          "r0:usize = const() {\"value\":48}",
+          "r1:u8 = buffer.load(p1,r0)",
+          "r2:u64 = int.cast(r1) {\"mode\":\"wrap\"}",
+          "r3:u64 = const() {\"value\":0}",
+          "r4:bool = compare.eq(r2,r3)",
+          "branch r4 b3(p0,p1) b4(p0,p1,p2,p3,r2)"
+        ],
+        "parameters": [
+          "mutbuf",
+          "mutbuf",
+          "u64",
+          "u64"
+        ]
+      },
+      "parent_block": "b2"
+    },
+    {
+      "candidate_block": "b3",
+      "normalized": {
+        "instructions": [
+          "r0:u64 = const() {\"value\":0}",
+          "ret(r0)"
+        ],
+        "parameters": [
+          "mutbuf",
+          "mutbuf"
+        ]
+      },
+      "parent_block": "b3"
+    },
+    {
+      "candidate_block": "b4",
+      "normalized": {
+        "instructions": [
+          "r0:u64 = const() {\"value\":56}",
+          "r1:u64 = call(p1,r0) {\"function\":\"f39\"}",
+          "r2:u64 = const() {\"value\":1}",
+          "r3:bool = compare.eq(p4,r2)",
+          "branch r3 b6(p0,p1,p2,p3,p4,r1,r3) b5(p0,p1,p2,p3,p4,r1)"
+        ],
+        "parameters": [
+          "mutbuf",
+          "mutbuf",
+          "u64",
+          "u64",
+          "u64"
+        ]
+      },
+      "parent_block": "b4"
+    },
+    {
+      "candidate_block": "b5",
+      "normalized": {
+        "instructions": [
+          "r0:usize = buffer.len(p0)",
+          "r1:u64 = int.cast(r0) {\"mode\":\"wrap\"}",
+          "r2:bool = compare.le(p5,r1)",
+          "branch r2 b7(p0,p1,p2,p3,p4,p5) b6(p0,p1,p2,p3,p4,p5,r2)"
+        ],
+        "parameters": [
+          "mutbuf",
+          "mutbuf",
+          "u64",
+          "u64",
+          "u64",
+          "u64"
+        ]
+      },
+      "parent_block": "b5"
+    },
+    {
+      "candidate_block": "b6",
+      "normalized": {
+        "instructions": [
+          "branch p6 b9(p0,p1,p2,p3,p4,p5) b10(p0,p1,p2,p3)"
+        ],
+        "parameters": [
+          "mutbuf",
+          "mutbuf",
+          "u64",
+          "u64",
+          "u64",
+          "u64",
+          "bool"
+        ]
+      },
+      "parent_block": "b6"
+    },
+    {
+      "candidate_block": "b7",
+      "normalized": {
+        "instructions": [
+          "r0:usize = buffer.len(p0)",
+          "r1:u64 = int.cast(r0) {\"mode\":\"wrap\"}",
+          "r2:u64 = int.sub.wrap(r1,p5)",
+          "r3:bool = compare.le(p3,r2)",
+          "jump b6(p0,p1,p2,p3,p4,p5,r3)"
+        ],
+        "parameters": [
+          "mutbuf",
+          "mutbuf",
+          "u64",
+          "u64",
+          "u64",
+          "u64"
+        ]
+      },
+      "parent_block": "b7"
+    },
+    {
+      "candidate_block": "b9",
+      "normalized": {
+        "instructions": [
+          "r0:u64 = const() {\"value\":2}",
+          "r1:bool = compare.eq(p4,r0)",
+          "branch r1 b11(p0,p1,p2,p3,p5) finish(p0,p1,p3,p5)"
+        ],
+        "parameters": [
+          "mutbuf",
+          "mutbuf",
+          "u64",
+          "u64",
+          "u64",
+          "u64"
+        ]
+      },
+      "parent_block": "b9"
+    },
+    {
+      "candidate_block": "b10",
+      "normalized": {
+        "instructions": [
+          "r0:u64 = call(p0,p1,p2) {\"function\":\"f25\"}",
+          "r1:u64 = const() {\"value\":8}",
+          "r2:u64 = int.shr.checked(p2,r1)",
+          "r3:u64 = const() {\"value\":1}",
+          "r4:u64 = int.sub.wrap(p3,r3)",
+          "r5:u64 = call(p0,p1,r2,r4) {\"function\":\"f45\"}",
+          "ret(r5)"
+        ],
+        "parameters": [
+          "mutbuf",
+          "mutbuf",
+          "u64",
+          "u64"
+        ]
+      },
+      "parent_block": "b10"
+    },
+    {
+      "candidate_block": "b13",
+      "normalized": {
+        "instructions": [
+          "r0:usize = int.cast(p4) {\"mode\":\"wrap\"}",
+          "r1:u8 = int.cast(p2) {\"mode\":\"wrap\"}",
+          "_ = buffer.store(p0,r0,r1)",
+          "r2:u64 = const() {\"value\":1}",
+          "r3:u64 = int.add.wrap(p4,r2)",
+          "r4:u64 = const() {\"value\":8}",
+          "r5:u64 = int.shr.checked(p2,r4)",
+          "r6:usize = int.cast(r3) {\"mode\":\"wrap\"}",
+          "r7:u8 = int.cast(r5) {\"mode\":\"wrap\"}",
+          "_ = buffer.store(p0,r6,r7)",
+          "r8:u64 = const() {\"value\":2}",
+          "r9:u64 = int.add.wrap(p4,r8)",
+          "r10:u64 = const() {\"value\":16}",
+          "r11:u64 = int.shr.checked(p2,r10)",
+          "r12:usize = int.cast(r9) {\"mode\":\"wrap\"}",
+          "r13:u8 = int.cast(r11) {\"mode\":\"wrap\"}",
+          "_ = buffer.store(p0,r12,r13)",
+          "r14:u64 = const() {\"value\":3}",
+          "r15:u64 = int.add.wrap(p4,r14)",
+          "r16:u64 = const() {\"value\":24}",
+          "r17:u64 = int.shr.checked(p2,r16)",
+          "r18:usize = int.cast(r15) {\"mode\":\"wrap\"}",
+          "r19:u8 = int.cast(r17) {\"mode\":\"wrap\"}",
+          "_ = buffer.store(p0,r18,r19)",
+          "jump finish(p0,p1,p3,p4)"
+        ],
+        "parameters": [
+          "mutbuf",
+          "mutbuf",
+          "u64",
+          "u64",
+          "u64"
+        ]
+      },
+      "parent_block": "b13"
+    },
+    {
+      "candidate_block": "b16",
+      "normalized": {
+        "instructions": [
+          "r0:u64 = const() {\"value\":0}",
+          "jump loop_head(p0,p1,p2,p3,p4,r0)"
+        ],
+        "parameters": [
+          "mutbuf",
+          "mutbuf",
+          "u64",
+          "u64",
+          "u64"
+        ]
+      },
+      "parent_block": "b14"
+    },
+    {
+      "candidate_block": "b17",
+      "normalized": {
+        "instructions": [
+          "r0:bool = compare.lt(p5,p3)",
+          "branch r0 loop_body(p0,p1,p2,p3,p4,p5) finish(p0,p1,p3,p4)"
+        ],
+        "parameters": [
+          "mutbuf",
+          "mutbuf",
+          "u64",
+          "u64",
+          "u64",
+          "u64"
+        ]
+      },
+      "parent_block": "b15"
+    },
+    {
+      "candidate_block": "b18",
+      "normalized": {
+        "instructions": [
+          "r0:u64 = int.add.wrap(p4,p5)",
+          "r1:usize = int.cast(r0) {\"mode\":\"wrap\"}",
+          "r2:u8 = int.cast(p2) {\"mode\":\"wrap\"}",
+          "_ = buffer.store(p0,r1,r2)",
+          "r3:u64 = const() {\"value\":8}",
+          "r4:u64 = int.shr.checked(p2,r3)",
+          "r5:u64 = const() {\"value\":1}",
+          "r6:u64 = int.add.wrap(p5,r5)",
+          "jump loop_head(p0,p1,r4,p3,p4,r6)"
+        ],
+        "parameters": [
+          "mutbuf",
+          "mutbuf",
+          "u64",
+          "u64",
+          "u64",
+          "u64"
+        ]
+      },
+      "parent_block": "b16"
+    },
+    {
+      "candidate_block": "b22",
+      "normalized": {
+        "instructions": [
+          "r0:u64 = const() {\"value\":56}",
+          "r1:u64 = int.add.wrap(p3,p2)",
+          "r2:u64 = call(p1,r0,r1) {\"function\":\"f38\"}",
+          "r3:u64 = const() {\"value\":0}",
+          "ret(r3)"
+        ],
+        "parameters": [
+          "mutbuf",
+          "mutbuf",
+          "u64",
+          "u64"
+        ]
+      },
+      "parent_block": "b19"
+    }
+  ],
+  "before": {
+    "/workspace/scratch/38b49c2e4241/platform-emitter-semantics-001/extract_byte_primitives.py": {
+      "bytes": 7139,
+      "git_blob": "7dc3880cb196002cbd97d6778b235457369fb255",
+      "physical": [
+        65040,
+        922425,
+        33188,
+        1,
+        1000,
+        1000,
+        7139,
+        1797449248253504443,
+        1797449248253504443
+      ],
+      "sha256": "cd7a51a3692874c1538589c4fe75fc7b4f381bb4e7fe5e6440fa54823a9591ef"
+    },
+    "/workspace/scratch/38b49c2e4241/platform-emitter-semantics-001/source/formal/HiaEmitterPrimitivesSource.lean": {
+      "bytes": 7134,
+      "git_blob": "1f4be0226ef21b210adfb77289b9963cc67addad",
+      "physical": [
+        65040,
+        922428,
+        33188,
+        1,
+        1000,
+        1000,
+        7134,
+        1797449248466191231,
+        1797449248466191231
+      ],
+      "sha256": "13e11c801a5ed7715e8927a3dc2681762b50e4a5cde0d3c424d5f0f2c0ae197b"
+    },
+    "/workspace/scratch/38b49c2e4241/platform-emitter-wordstore-001/PUBLIC_CANDIDATE_COMMIT.json": {
+      "bytes": 29704,
+      "git_blob": "402027b564d7f5a5b7e21665271a3d3bdea0c46e",
+      "physical": [
+        65040,
+        922962,
+        33188,
+        1,
+        1000,
+        1000,
+        29704,
+        1797451746702331021,
+        1797451746702331021
+      ],
+      "sha256": "464e4a0c25195e72d1d6fe5f65d67bc40a5c535026413e045f4974c88da105fc"
+    },
+    "/workspace/scratch/38b49c2e4241/platform-emitter-wordstore-001/PUBLIC_RUNTIME_ORIGINALS.json": {
+      "bytes": 80267,
+      "git_blob": "162006e14c552ae3b6422f524b052933504d4c60",
+      "physical": [
+        65040,
+        922964,
+        33188,
+        1,
+        1000,
+        1000,
+        80267,
+        1797451855676974534,
+        1797451855676974534
+      ],
+      "sha256": "c9a46dd8fe2bfa47b75e34b866aa688df625917ff8c57bcf23d063939ddad71f"
+    },
+    "/workspace/scratch/38b49c2e4241/platform-emitter-wordstore-001/PUBLIC_SOURCE_ORIGINALS.json": {
+      "bytes": 1208699,
+      "git_blob": "e82d99cc305cbcfae10837c966ed0466825ecaa3",
+      "physical": [
+        65040,
+        922961,
+        33188,
+        1,
+        1000,
+        1000,
+        1208699,
+        1797451746550332576,
+        1797451746550332576
+      ],
+      "sha256": "46d79214018632dd6b597fb0ed05bdd34abc73b2d37b26e7e3525393c546c958"
+    },
+    "/workspace/scratch/38b49c2e4241/platform-emitter-wordstore-001/bind_candidate_sources.py": {
+      "bytes": 14098,
+      "git_blob": "64c5e4a987cae9b6d7d1b890e315210f3e242aaa",
+      "physical": [
+        65040,
+        922965,
+        33188,
+        1,
+        1000,
+        1000,
+        14098,
+        1797452058414483522,
+        1797452058414483522
+      ],
+      "sha256": "4602009839705902acb5ed2ab837a74c8dba54a195c5d421d4ed8c81298ffe30"
+    }
+  },
+  "candidate_blocks": 18,
+  "candidate_commit": "24fecafeee44f6ab6af1826b016d9765e94792fc",
+  "candidate_generator_only_two_line_insertion": true,
+  "changed_dispatch_candidate": {
+    "instructions": [
+      "r0:u64 = const() {\"value\":4}",
+      "r1:bool = compare.eq(p3,r0)",
+      "branch r1 b13(p0,p1,p2,p3,p4) eight_test(p0,p1,p2,p3,p4)"
+    ],
+    "parameters": [
+      "mutbuf",
+      "mutbuf",
+      "u64",
+      "u64",
+      "u64"
+    ]
+  },
+  "changed_dispatch_parent": {
+    "instructions": [
+      "r0:u64 = const() {\"value\":4}",
+      "r1:bool = compare.eq(p3,r0)",
+      "branch r1 b13(p0,p1,p2,p3,p4) loop_init(p0,p1,p2,p3,p4)"
+    ],
+    "parameters": [
+      "mutbuf",
+      "mutbuf",
+      "u64",
+      "u64",
+      "u64"
+    ]
+  },
+  "elapsed_ns": 147182065,
+  "extracted_helpers": [
+    {
+      "instructions": [
+        {
+          "arguments": [
+            "v1"
+          ],
+          "attributes": {
+            "mode": "wrap"
+          },
+          "destination": "v3",
+          "operation": "int.cast",
+          "type": "usize"
+        },
+        {
+          "arguments": [
+            "v2"
+          ],
+          "attributes": {
+            "mode": "wrap"
+          },
+          "destination": "v4",
+          "operation": "int.cast",
+          "type": "u8"
+        },
+        {
+          "arguments": [
+            "v0",
+            "v3",
+            "v4"
+          ],
+          "attributes": {},
+          "destination": "_",
+          "operation": "buffer.store",
+          "type": "unit"
+        },
+        {
+          "arguments": [],
+          "attributes": {
+            "value": 1
+          },
+          "destination": "v5",
+          "operation": "const",
+          "type": "u64"
+        },
+        {
+          "arguments": [
+            "v1",
+            "v5"
+          ],
+          "attributes": {},
+          "destination": "v6",
+          "operation": "int.add.wrap",
+          "type": "u64"
+        },
+        {
+          "arguments": [],
+          "attributes": {
+            "value": 8
+          },
+          "destination": "v7",
+          "operation": "const",
+          "type": "u64"
+        },
+        {
+          "arguments": [
+            "v2",
+            "v7"
+          ],
+          "attributes": {},
+          "checked_shift_bound": 8,
+          "destination": "v8",
+          "operation": "int.shr.checked",
+          "type": "u64"
+        },
+        {
+          "arguments": [
+            "v6"
+          ],
+          "attributes": {
+            "mode": "wrap"
+          },
+          "destination": "v9",
+          "operation": "int.cast",
+          "type": "usize"
+        },
+        {
+          "arguments": [
+            "v8"
+          ],
+          "attributes": {
+            "mode": "wrap"
+          },
+          "destination": "v10",
+          "operation": "int.cast",
+          "type": "u8"
+        },
+        {
+          "arguments": [
+            "v0",
+            "v9",
+            "v10"
+          ],
+          "attributes": {},
+          "destination": "_",
+          "operation": "buffer.store",
+          "type": "unit"
+        },
+        {
+          "arguments": [],
+          "attributes": {
+            "value": 2
+          },
+          "destination": "v11",
+          "operation": "const",
+          "type": "u64"
+        },
+        {
+          "arguments": [
+            "v1",
+            "v11"
+          ],
+          "attributes": {},
+          "destination": "v12",
+          "operation": "int.add.wrap",
+          "type": "u64"
+        },
+        {
+          "arguments": [],
+          "attributes": {
+            "value": 16
+          },
+          "destination": "v13",
+          "operation": "const",
+          "type": "u64"
+        },
+        {
+          "arguments": [
+            "v2",
+            "v13"
+          ],
+          "attributes": {},
+          "checked_shift_bound": 16,
+          "destination": "v14",
+          "operation": "int.shr.checked",
+          "type": "u64"
+        },
+        {
+          "arguments": [
+            "v12"
+          ],
+          "attributes": {
+            "mode": "wrap"
+          },
+          "destination": "v15",
+          "operation": "int.cast",
+          "type": "usize"
+        },
+        {
+          "arguments": [
+            "v14"
+          ],
+          "attributes": {
+            "mode": "wrap"
+          },
+          "destination": "v16",
+          "operation": "int.cast",
+          "type": "u8"
+        },
+        {
+          "arguments": [
+            "v0",
+            "v15",
+            "v16"
+          ],
+          "attributes": {},
+          "destination": "_",
+          "operation": "buffer.store",
+          "type": "unit"
+        },
+        {
+          "arguments": [],
+          "attributes": {
+            "value": 3
+          },
+          "destination": "v17",
+          "operation": "const",
+          "type": "u64"
+        },
+        {
+          "arguments": [
+            "v1",
+            "v17"
+          ],
+          "attributes": {},
+          "destination": "v18",
+          "operation": "int.add.wrap",
+          "type": "u64"
+        },
+        {
+          "arguments": [],
+          "attributes": {
+            "value": 24
+          },
+          "destination": "v19",
+          "operation": "const",
+          "type": "u64"
+        },
+        {
+          "arguments": [
+            "v2",
+            "v19"
+          ],
+          "attributes": {},
+          "checked_shift_bound": 24,
+          "destination": "v20",
+          "operation": "int.shr.checked",
+          "type": "u64"
+        },
+        {
+          "arguments": [
+            "v18"
+          ],
+          "attributes": {
+            "mode": "wrap"
+          },
+          "destination": "v21",
+          "operation": "int.cast",
+          "type": "usize"
+        },
+        {
+          "arguments": [
+            "v20"
+          ],
+          "attributes": {
+            "mode": "wrap"
+          },
+          "destination": "v22",
+          "operation": "int.cast",
+          "type": "u8"
+        },
+        {
+          "arguments": [
+            "v0",
+            "v21",
+            "v22"
+          ],
+          "attributes": {},
+          "destination": "_",
+          "operation": "buffer.store",
+          "type": "unit"
+        },
+        {
+          "arguments": [],
+          "attributes": {
+            "value": 0
+          },
+          "destination": "v23",
+          "operation": "const",
+          "type": "u64"
+        },
+        {
+          "return": "v23"
+        }
+      ],
+      "lean_definition": "def candidateCursorPut32 (memory : Memory) (length v1 v2 : Nat) : Option (Memory \u00d7 Nat) := do\n  let v3 : Nat := v1 % modulus\n  let v4 : Byte := BitVec.ofNat 8 v2\n  let memory \u2190 checkedStore memory length v3 v4\n  let v5 : Nat := 1\n  let v6 : Nat := (v1 + v5) % modulus\n  let v7 : Nat := 8\n  let v8 : Nat := v2 / 2^v7\n  let v9 : Nat := v6 % modulus\n  let v10 : Byte := BitVec.ofNat 8 v8\n  let memory \u2190 checkedStore memory length v9 v10\n  let v11 : Nat := 2\n  let v12 : Nat := (v1 + v11) % modulus\n  let v13 : Nat := 16\n  let v14 : Nat := v2 / 2^v13\n  let v15 : Nat := v12 % modulus\n  let v16 : Byte := BitVec.ofNat 8 v14\n  let memory \u2190 checkedStore memory length v15 v16\n  let v17 : Nat := 3\n  let v18 : Nat := (v1 + v17) % modulus\n  let v19 : Nat := 24\n  let v20 : Nat := v2 / 2^v19\n  let v21 : Nat := v18 % modulus\n  let v22 : Byte := BitVec.ofNat 8 v20\n  let memory \u2190 checkedStore memory length v21 v22\n  let v23 : Nat := 0\n  pure (memory, v23)\n",
+      "lean_name": "candidateCursorPut32",
+      "name": "f38",
+      "sequential_loads": 0,
+      "sequential_stores": 4,
+      "source": "fn f38(v0:mutbuf,v1:u64,v2:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:u64,v2:u64)\n  v3:usize = int.cast(v1) {\"mode\":\"wrap\"}\n  v4:u8 = int.cast(v2) {\"mode\":\"wrap\"}\n  _ = buffer.store(v0,v3,v4)\n  v5:u64 = const() {\"value\":1}\n  v6:u64 = int.add.wrap(v1,v5)\n  v7:u64 = const() {\"value\":8}\n  v8:u64 = int.shr.checked(v2,v7)\n  v9:usize = int.cast(v6) {\"mode\":\"wrap\"}\n  v10:u8 = int.cast(v8) {\"mode\":\"wrap\"}\n  _ = buffer.store(v0,v9,v10)\n  v11:u64 = const() {\"value\":2}\n  v12:u64 = int.add.wrap(v1,v11)\n  v13:u64 = const() {\"value\":16}\n  v14:u64 = int.shr.checked(v2,v13)\n  v15:usize = int.cast(v12) {\"mode\":\"wrap\"}\n  v16:u8 = int.cast(v14) {\"mode\":\"wrap\"}\n  _ = buffer.store(v0,v15,v16)\n  v17:u64 = const() {\"value\":3}\n  v18:u64 = int.add.wrap(v1,v17)\n  v19:u64 = const() {\"value\":24}\n  v20:u64 = int.shr.checked(v2,v19)\n  v21:usize = int.cast(v18) {\"mode\":\"wrap\"}\n  v22:u8 = int.cast(v20) {\"mode\":\"wrap\"}\n  _ = buffer.store(v0,v21,v22)\n  v23:u64 = const() {\"value\":0}\n  ret(v23)\nend\n",
+      "source_pin": {
+        "bytes": 1006,
+        "git_blob": "63a7b80b5da5524e165924d9f34b85e2222e26ee",
+        "sha256": "6121a7c3cddcd5d68cb255a7acd9b6130d7ce050818a907eab1e620dcd5aa91a"
+      }
+    },
+    {
+      "instructions": [
+        {
+          "arguments": [
+            "v1"
+          ],
+          "attributes": {
+            "mode": "wrap"
+          },
+          "destination": "v2",
+          "operation": "int.cast",
+          "type": "usize"
+        },
+        {
+          "arguments": [
+            "v0",
+            "v2"
+          ],
+          "attributes": {},
+          "destination": "v3",
+          "operation": "buffer.load",
+          "type": "u8"
+        },
+        {
+          "arguments": [
+            "v3"
+          ],
+          "attributes": {
+            "mode": "wrap"
+          },
+          "destination": "v4",
+          "operation": "int.cast",
+          "type": "u64"
+        },
+        {
+          "arguments": [],
+          "attributes": {
+            "value": 1
+          },
+          "destination": "v5",
+          "operation": "const",
+          "type": "u64"
+        },
+        {
+          "arguments": [
+            "v1",
+            "v5"
+          ],
+          "attributes": {},
+          "destination": "v6",
+          "operation": "int.add.wrap",
+          "type": "u64"
+        },
+        {
+          "arguments": [
+            "v6"
+          ],
+          "attributes": {
+            "mode": "wrap"
+          },
+          "destination": "v7",
+          "operation": "int.cast",
+          "type": "usize"
+        },
+        {
+          "arguments": [
+            "v0",
+            "v7"
+          ],
+          "attributes": {},
+          "destination": "v8",
+          "operation": "buffer.load",
+          "type": "u8"
+        },
+        {
+          "arguments": [
+            "v8"
+          ],
+          "attributes": {
+            "mode": "wrap"
+          },
+          "destination": "v9",
+          "operation": "int.cast",
+          "type": "u64"
+        },
+        {
+          "arguments": [],
+          "attributes": {
+            "value": 8
+          },
+          "destination": "v10",
+          "operation": "const",
+          "type": "u64"
+        },
+        {
+          "arguments": [
+            "v9",
+            "v10"
+          ],
+          "attributes": {},
+          "checked_shift_bound": 8,
+          "destination": "v11",
+          "operation": "int.shl.checked",
+          "type": "u64"
+        },
+        {
+          "arguments": [
+            "v4",
+            "v11"
+          ],
+          "attributes": {},
+          "destination": "v12",
+          "operation": "bit.or",
+          "type": "u64"
+        },
+        {
+          "arguments": [],
+          "attributes": {
+            "value": 2
+          },
+          "destination": "v13",
+          "operation": "const",
+          "type": "u64"
+        },
+        {
+          "arguments": [
+            "v1",
+            "v13"
+          ],
+          "attributes": {},
+          "destination": "v14",
+          "operation": "int.add.wrap",
+          "type": "u64"
+        },
+        {
+          "arguments": [
+            "v14"
+          ],
+          "attributes": {
+            "mode": "wrap"
+          },
+          "destination": "v15",
+          "operation": "int.cast",
+          "type": "usize"
+        },
+        {
+          "arguments": [
+            "v0",
+            "v15"
+          ],
+          "attributes": {},
+          "destination": "v16",
+          "operation": "buffer.load",
+          "type": "u8"
+        },
+        {
+          "arguments": [
+            "v16"
+          ],
+          "attributes": {
+            "mode": "wrap"
+          },
+          "destination": "v17",
+          "operation": "int.cast",
+          "type": "u64"
+        },
+        {
+          "arguments": [],
+          "attributes": {
+            "value": 16
+          },
+          "destination": "v18",
+          "operation": "const",
+          "type": "u64"
+        },
+        {
+          "arguments": [
+            "v17",
+            "v18"
+          ],
+          "attributes": {},
+          "checked_shift_bound": 16,
+          "destination": "v19",
+          "operation": "int.shl.checked",
+          "type": "u64"
+        },
+        {
+          "arguments": [
+            "v12",
+            "v19"
+          ],
+          "attributes": {},
+          "destination": "v20",
+          "operation": "bit.or",
+          "type": "u64"
+        },
+        {
+          "arguments": [],
+          "attributes": {
+            "value": 3
+          },
+          "destination": "v21",
+          "operation": "const",
+          "type": "u64"
+        },
+        {
+          "arguments": [
+            "v1",
+            "v21"
+          ],
+          "attributes": {},
+          "destination": "v22",
+          "operation": "int.add.wrap",
+          "type": "u64"
+        },
+        {
+          "arguments": [
+            "v22"
+          ],
+          "attributes": {
+            "mode": "wrap"
+          },
+          "destination": "v23",
+          "operation": "int.cast",
+          "type": "usize"
+        },
+        {
+          "arguments": [
+            "v0",
+            "v23"
+          ],
+          "attributes": {},
+          "destination": "v24",
+          "operation": "buffer.load",
+          "type": "u8"
+        },
+        {
+          "arguments": [
+            "v24"
+          ],
+          "attributes": {
+            "mode": "wrap"
+          },
+          "destination": "v25",
+          "operation": "int.cast",
+          "type": "u64"
+        },
+        {
+          "arguments": [],
+          "attributes": {
+            "value": 24
+          },
+          "destination": "v26",
+          "operation": "const",
+          "type": "u64"
+        },
+        {
+          "arguments": [
+            "v25",
+            "v26"
+          ],
+          "attributes": {},
+          "checked_shift_bound": 24,
+          "destination": "v27",
+          "operation": "int.shl.checked",
+          "type": "u64"
+        },
+        {
+          "arguments": [
+            "v20",
+            "v27"
+          ],
+          "attributes": {},
+          "destination": "v28",
+          "operation": "bit.or",
+          "type": "u64"
+        },
+        {
+          "return": "v28"
+        }
+      ],
+      "lean_definition": "def candidateCursorGet32 (memory : Memory) (length v1 : Nat) : Option (Memory \u00d7 Nat) := do\n  let v2 : Nat := v1 % modulus\n  let v3 \u2190 checkedLoad memory length v2\n  let v4 : Nat := v3.toNat\n  let v5 : Nat := 1\n  let v6 : Nat := (v1 + v5) % modulus\n  let v7 : Nat := v6 % modulus\n  let v8 \u2190 checkedLoad memory length v7\n  let v9 : Nat := v8.toNat\n  let v10 : Nat := 8\n  let v11 : Nat := (v9 * 2^v10) % modulus\n  let v12 : Nat := v4 ||| v11\n  let v13 : Nat := 2\n  let v14 : Nat := (v1 + v13) % modulus\n  let v15 : Nat := v14 % modulus\n  let v16 \u2190 checkedLoad memory length v15\n  let v17 : Nat := v16.toNat\n  let v18 : Nat := 16\n  let v19 : Nat := (v17 * 2^v18) % modulus\n  let v20 : Nat := v12 ||| v19\n  let v21 : Nat := 3\n  let v22 : Nat := (v1 + v21) % modulus\n  let v23 : Nat := v22 % modulus\n  let v24 \u2190 checkedLoad memory length v23\n  let v25 : Nat := v24.toNat\n  let v26 : Nat := 24\n  let v27 : Nat := (v25 * 2^v26) % modulus\n  let v28 : Nat := v20 ||| v27\n  pure (memory, v28)\n",
+      "lean_name": "candidateCursorGet32",
+      "name": "f39",
+      "sequential_loads": 4,
+      "sequential_stores": 0,
+      "source": "fn f39(v0:mutbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:u64)\n  v2:usize = int.cast(v1) {\"mode\":\"wrap\"}\n  v3:u8 = buffer.load(v0,v2)\n  v4:u64 = int.cast(v3) {\"mode\":\"wrap\"}\n  v5:u64 = const() {\"value\":1}\n  v6:u64 = int.add.wrap(v1,v5)\n  v7:usize = int.cast(v6) {\"mode\":\"wrap\"}\n  v8:u8 = buffer.load(v0,v7)\n  v9:u64 = int.cast(v8) {\"mode\":\"wrap\"}\n  v10:u64 = const() {\"value\":8}\n  v11:u64 = int.shl.checked(v9,v10)\n  v12:u64 = bit.or(v4,v11)\n  v13:u64 = const() {\"value\":2}\n  v14:u64 = int.add.wrap(v1,v13)\n  v15:usize = int.cast(v14) {\"mode\":\"wrap\"}\n  v16:u8 = buffer.load(v0,v15)\n  v17:u64 = int.cast(v16) {\"mode\":\"wrap\"}\n  v18:u64 = const() {\"value\":16}\n  v19:u64 = int.shl.checked(v17,v18)\n  v20:u64 = bit.or(v12,v19)\n  v21:u64 = const() {\"value\":3}\n  v22:u64 = int.add.wrap(v1,v21)\n  v23:usize = int.cast(v22) {\"mode\":\"wrap\"}\n  v24:u8 = buffer.load(v0,v23)\n  v25:u64 = int.cast(v24) {\"mode\":\"wrap\"}\n  v26:u64 = const() {\"value\":24}\n  v27:u64 = int.shl.checked(v25,v26)\n  v28:u64 = bit.or(v20,v27)\n  ret(v28)\nend\n",
+      "source_pin": {
+        "bytes": 1050,
+        "git_blob": "27dd0b7cc716229c1cecc617f0bee158bf34e7a4",
+        "sha256": "1efb217133ad6e76722809d839ffbf3983265de11d4c0261410ab48876f59237"
+      }
+    }
+  ],
+  "full_compiler_refinement_proved": false,
+  "generated_lean": {
+    "bytes": 3212,
+    "git_blob": "a5e9b79bb4489be60c35c0ad3fa1a9ae0766880a",
+    "sha256": "362768178de64e696efbf0186190a5b11990048429fc7380514f8495e1884bac"
+  },
+  "loop_lean_definition": "def candidateByteLoop (length cursor count : Nat) :\n    Nat \u2192 Memory \u2192 Nat \u2192 Nat \u2192 Option (Memory \u00d7 Nat \u00d7 Nat)\n  | 0, _, _, _ => none\n  | fuel + 1, memory, word, index =>\n    if index < count then do\n      let memory' \u2190 checkedStore memory length (((cursor + index) % modulus) % modulus)\n        (BitVec.ofNat 8 word)\n      candidateByteLoop length cursor count fuel memory' (word / 256) ((index + 1) % modulus)\n    else some (memory, word, index)\n\ndef candidateWordStore (memory : Memory) (length cursor word : Nat) : Option Memory :=\n  let address := cursor % modulus\n  if address \u2264 length \u2227 8 \u2264 length - address then some (store8 memory address word) else none\n",
+  "new_eight_guard": {
+    "instructions": [
+      "r0:u64 = const() {\"value\":8}",
+      "r1:bool = compare.eq(p3,r0)",
+      "branch r1 word_store(p0,p1,p2,p3,p4) loop_init(p0,p1,p2,p3,p4)"
+    ],
+    "parameters": [
+      "mutbuf",
+      "mutbuf",
+      "u64",
+      "u64",
+      "u64"
+    ]
+  },
+  "new_hia_or_native_calls": 0,
+  "new_word_store": {
+    "instructions": [
+      "r0:usize = int.cast(p4) {\"mode\":\"wrap\"}",
+      "_ = buffer.store.u64.le(p0,r0,p2)",
+      "jump finish(p0,p1,p3,p4)"
+    ],
+    "parameters": [
+      "mutbuf",
+      "mutbuf",
+      "u64",
+      "u64",
+      "u64"
+    ]
+  },
+  "opcode_sources": [
+    {
+      "bytes": 52550,
+      "git_blob": "54a54bc2268877202063c9a063c7ede7f116dba7",
+      "path": "hepta/hia_program_runtime.py",
+      "sha256": "639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca"
+    },
+    {
+      "bytes": 23584,
+      "git_blob": "d707bf40cd234920954d5adf9fa1ec8069e8c731",
+      "path": "hepta/hia_opcodes.py",
+      "sha256": "b9ea614bfce6b66a9d108550114bc8845b4260490ddb756d3d419463075e44eb"
+    }
+  ],
+  "parent_blocks": 16,
+  "parent_commit": "352d4edc034859c31fc18eb33c47b36e7d79ee65",
+  "passed": true,
+  "schema": "hepta.emit-word-store.source-binding.v1",
+  "source_files": [
+    {
+      "bytes": 96354,
+      "git_blob": "a24fa26fdef602a293a85f5363aaddb4a43e4425",
+      "path": "tools/generate_hia_selfhost.py",
+      "revision": "candidate",
+      "sha256": "d38a731dde52007d9b02bb6cfc26af8d3f48e1d5aee20cb4f44a0391f3374b97"
+    },
+    {
+      "bytes": 477501,
+      "git_blob": "bae085c6a1f26db6e32bb976cc314f2bc0339629",
+      "path": "examples/hia_bootstrap/selfhost.hepta",
+      "revision": "candidate",
+      "sha256": "18382c05e9ec42e0fdad06f03be6c4aacfd164dbd190b0a6b8a35a11df93dd23"
+    },
+    {
+      "bytes": 96283,
+      "git_blob": "a44802ed7a96e21f4efa031980aaf12bec6ffdee",
+      "path": "tools/generate_hia_selfhost.py",
+      "revision": "parent",
+      "sha256": "c92ce5fbb986997aca4fb69cf7e45e97ee8e829b4cccfb976db251c9ad9f060a"
+    },
+    {
+      "bytes": 477114,
+      "git_blob": "939ff2b759465793faab3d48725ef51a84fb9028",
+      "path": "examples/hia_bootstrap/selfhost.hepta",
+      "revision": "parent",
+      "sha256": "07ee6df7b1ff1ede23ba23434d1324f0de29dec461b6a24ec7bafc530decf37f"
+    }
+  ],
+  "source_functions": {
+    "candidate_f25": "fn f25(v0:mutbuf,v1:mutbuf,v2:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:mutbuf,v2:u64)\n  v4:usize = const() {\"value\":48}\n  v5:u8 = buffer.load(v1,v4)\n  v6:u64 = int.cast(v5) {\"mode\":\"wrap\"}\n  v7:u64 = const() {\"value\":0}\n  v8:bool = compare.gt(v6,v7)\n  branch v8 b1(v0,v1,v2,v6) b6(v0,v1)\nblock b1(v9:mutbuf,v10:mutbuf,v11:u64,v12:u64)\n  v17:u64 = const() {\"value\":56}\n  v18:u64 = call(v10,v17) {\"function\":\"f39\"}\n  v19:u64 = const() {\"value\":2}\n  v20:bool = compare.eq(v12,v19)\n  branch v20 b3(v9,v10,v11,v18) b5(v9,v10,v18)\nblock b3(v21:mutbuf,v22:mutbuf,v23:u64,v25:u64)\n  v31:usize = int.cast(v25) {\"mode\":\"wrap\"}\n  v32:u8 = int.cast(v23) {\"mode\":\"wrap\"}\n  _ = buffer.store(v21,v31,v32)\n  jump b5(v21,v22,v25)\nblock b5(v33:mutbuf,v34:mutbuf,v37:u64)\n  v38:u64 = const() {\"value\":56}\n  v39:u64 = const() {\"value\":1}\n  v40:u64 = int.add.wrap(v37,v39)\n  v41:u64 = call(v34,v38,v40) {\"function\":\"f38\"}\n  jump b6(v33,v34)\nblock b6(v42:mutbuf,v43:mutbuf)\n  v46:u64 = const() {\"value\":0}\n  ret(v46)\nend\n",
+    "candidate_f45": "fn f45(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64)\n  v4:u64 = const() {\"value\":0}\n  v5:bool = compare.eq(v3,v4)\n  branch v5 b1(v0,v1) b2(v0,v1,v2,v3)\nblock b1(v6:mutbuf,v7:mutbuf)\n  v14:u64 = const() {\"value\":0}\n  ret(v14)\nblock b2(v10:mutbuf,v11:mutbuf,v12:u64,v13:u64)\n  v16:usize = const() {\"value\":48}\n  v17:u8 = buffer.load(v11,v16)\n  v18:u64 = int.cast(v17) {\"mode\":\"wrap\"}\n  v19:u64 = const() {\"value\":0}\n  v20:bool = compare.eq(v18,v19)\n  branch v20 b3(v10,v11) b4(v10,v11,v12,v13,v18)\nblock b3(v21:mutbuf,v22:mutbuf)\n  v31:u64 = const() {\"value\":0}\n  ret(v31)\nblock b4(v26:mutbuf,v27:mutbuf,v28:u64,v29:u64,v30:u64)\n  v32:u64 = const() {\"value\":56}\n  v33:u64 = call(v27,v32) {\"function\":\"f39\"}\n  v34:u64 = const() {\"value\":1}\n  v35:bool = compare.eq(v30,v34)\n  branch v35 b6(v26,v27,v28,v29,v30,v33,v35) b5(v26,v27,v28,v29,v30,v33)\nblock b5(v36:mutbuf,v37:mutbuf,v38:u64,v39:u64,v40:u64,v41:u64)\n  v50:usize = buffer.len(v36)\n  v51:u64 = int.cast(v50) {\"mode\":\"wrap\"}\n  v52:bool = compare.le(v41,v51)\n  branch v52 b7(v36,v37,v38,v39,v40,v41) b6(v36,v37,v38,v39,v40,v41,v52)\nblock b6(v43:mutbuf,v44:mutbuf,v45:u64,v46:u64,v47:u64,v48:u64,v49:bool)\n  branch v49 b9(v43,v44,v45,v46,v47,v48) b10(v43,v44,v45,v46)\nblock b7(v53:mutbuf,v54:mutbuf,v55:u64,v56:u64,v57:u64,v58:u64)\n  v69:usize = buffer.len(v53)\n  v70:u64 = int.cast(v69) {\"mode\":\"wrap\"}\n  v71:u64 = int.sub.wrap(v70,v58)\n  v72:bool = compare.le(v56,v71)\n  jump b6(v53,v54,v55,v56,v57,v58,v72)\nblock b9(v73:mutbuf,v74:mutbuf,v75:u64,v76:u64,v77:u64,v78:u64)\n  v85:u64 = const() {\"value\":2}\n  v86:bool = compare.eq(v77,v85)\n  branch v86 b11(v73,v74,v75,v76,v78) b22(v73,v74,v76,v78)\nblock b10(v79:mutbuf,v80:mutbuf,v81:u64,v82:u64)\n  v200:u64 = call(v79,v80,v81) {\"function\":\"f25\"}\n  v201:u64 = const() {\"value\":8}\n  v202:u64 = int.shr.checked(v81,v201)\n  v203:u64 = const() {\"value\":1}\n  v204:u64 = int.sub.wrap(v82,v203)\n  v205:u64 = call(v79,v80,v202,v204) {\"function\":\"f45\"}\n  ret(v205)\nblock b11(v87:mutbuf,v88:mutbuf,v89:u64,v90:u64,v92:u64)\n  v99:u64 = const() {\"value\":4}\n  v100:bool = compare.eq(v90,v99)\n  branch v100 b13(v87,v88,v89,v90,v92) b14(v87,v88,v89,v90,v92)\nblock b13(v101:mutbuf,v102:mutbuf,v103:u64,v104:u64,v106:u64)\n  v113:usize = int.cast(v106) {\"mode\":\"wrap\"}\n  v114:u8 = int.cast(v103) {\"mode\":\"wrap\"}\n  _ = buffer.store(v101,v113,v114)\n  v115:u64 = const() {\"value\":1}\n  v116:u64 = int.add.wrap(v106,v115)\n  v117:u64 = const() {\"value\":8}\n  v118:u64 = int.shr.checked(v103,v117)\n  v119:usize = int.cast(v116) {\"mode\":\"wrap\"}\n  v120:u8 = int.cast(v118) {\"mode\":\"wrap\"}\n  _ = buffer.store(v101,v119,v120)\n  v121:u64 = const() {\"value\":2}\n  v122:u64 = int.add.wrap(v106,v121)\n  v123:u64 = const() {\"value\":16}\n  v124:u64 = int.shr.checked(v103,v123)\n  v125:usize = int.cast(v122) {\"mode\":\"wrap\"}\n  v126:u8 = int.cast(v124) {\"mode\":\"wrap\"}\n  _ = buffer.store(v101,v125,v126)\n  v127:u64 = const() {\"value\":3}\n  v128:u64 = int.add.wrap(v106,v127)\n  v129:u64 = const() {\"value\":24}\n  v130:u64 = int.shr.checked(v103,v129)\n  v131:usize = int.cast(v128) {\"mode\":\"wrap\"}\n  v132:u8 = int.cast(v130) {\"mode\":\"wrap\"}\n  _ = buffer.store(v101,v131,v132)\n  jump b22(v101,v102,v104,v106)\nblock b14(v107:mutbuf,v108:mutbuf,v109:u64,v110:u64,v112:u64)\n  v133:u64 = const() {\"value\":8}\n  v134:bool = compare.eq(v110,v133)\n  branch v134 b15(v107,v108,v109,v110,v112) b16(v107,v108,v109,v110,v112)\nblock b15(v135:mutbuf,v136:mutbuf,v137:u64,v138:u64,v140:u64)\n  v147:usize = int.cast(v140) {\"mode\":\"wrap\"}\n  _ = buffer.store.u64.le(v135,v147,v137)\n  jump b22(v135,v136,v138,v140)\nblock b16(v141:mutbuf,v142:mutbuf,v143:u64,v144:u64,v146:u64)\n  v148:u64 = const() {\"value\":0}\n  jump b17(v141,v142,v143,v144,v146,v148)\nblock b17(v149:mutbuf,v150:mutbuf,v151:u64,v152:u64,v154:u64,v155:u64)\n  v156:bool = compare.lt(v155,v152)\n  branch v156 b18(v149,v150,v151,v152,v154,v155) b22(v149,v150,v152,v154)\nblock b18(v157:mutbuf,v158:mutbuf,v159:u64,v160:u64,v162:u64,v163:u64)\n  v171:u64 = int.add.wrap(v162,v163)\n  v172:usize = int.cast(v171) {\"mode\":\"wrap\"}\n  v173:u8 = int.cast(v159) {\"mode\":\"wrap\"}\n  _ = buffer.store(v157,v172,v173)\n  v174:u64 = const() {\"value\":8}\n  v175:u64 = int.shr.checked(v159,v174)\n  v176:u64 = const() {\"value\":1}\n  v177:u64 = int.add.wrap(v163,v176)\n  jump b17(v157,v158,v175,v160,v162,v177)\nblock b22(v190:mutbuf,v191:mutbuf,v193:u64,v195:u64)\n  v196:u64 = const() {\"value\":56}\n  v197:u64 = int.add.wrap(v195,v193)\n  v198:u64 = call(v191,v196,v197) {\"function\":\"f38\"}\n  v199:u64 = const() {\"value\":0}\n  ret(v199)\nend\n",
+    "candidate_generator_emit_bytes": "def emit_bytes(o:mutbuf, w:mutbuf, x:u64, remaining:u64) -> u64:\n    if remaining == 0:\n        return 0\n    phase = get(w, 48)\n    if phase == 0:\n        return 0\n    pos = get(w, 56)\n    if phase == 1 or (pos <= length(o) and remaining <= length(o) - pos):\n        if phase == 2:\n            # Output bytes retain their order without scanner-private helpers.\n            # The existing emitter dependency closure remains unchanged.\n            if remaining == 4:\n                store(o, pos, x & 255)\n                store(o, pos + 1, (x >> 8) & 255)\n                store(o, pos + 2, (x >> 16) & 255)\n                store(o, pos + 3, (x >> 24) & 255)\n            elif remaining == 8:\n                word_store(o, pos, x)\n            else:\n                i = 0\n                while i < remaining:\n                    store(o, pos + i, x & 255)\n                    x = x >> 8\n                    i = i + 1\n        put(w, 56, pos + remaining)\n        return 0\n    # Real short-capacity calls retain the exact per-byte prefix writes and\n    # counter updates before the original buffer.store trap. No trap is hidden.\n    emit(o, w, x)\n    return emit_bytes(o, w, x >> 8, remaining - 1)\n",
+    "parent_f45": "fn f45(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64)\n  v4:u64 = const() {\"value\":0}\n  v5:bool = compare.eq(v3,v4)\n  branch v5 b1(v0,v1) b2(v0,v1,v2,v3)\nblock b1(v6:mutbuf,v7:mutbuf)\n  v14:u64 = const() {\"value\":0}\n  ret(v14)\nblock b2(v10:mutbuf,v11:mutbuf,v12:u64,v13:u64)\n  v16:usize = const() {\"value\":48}\n  v17:u8 = buffer.load(v11,v16)\n  v18:u64 = int.cast(v17) {\"mode\":\"wrap\"}\n  v19:u64 = const() {\"value\":0}\n  v20:bool = compare.eq(v18,v19)\n  branch v20 b3(v10,v11) b4(v10,v11,v12,v13,v18)\nblock b3(v21:mutbuf,v22:mutbuf)\n  v31:u64 = const() {\"value\":0}\n  ret(v31)\nblock b4(v26:mutbuf,v27:mutbuf,v28:u64,v29:u64,v30:u64)\n  v32:u64 = const() {\"value\":56}\n  v33:u64 = call(v27,v32) {\"function\":\"f39\"}\n  v34:u64 = const() {\"value\":1}\n  v35:bool = compare.eq(v30,v34)\n  branch v35 b6(v26,v27,v28,v29,v30,v33,v35) b5(v26,v27,v28,v29,v30,v33)\nblock b5(v36:mutbuf,v37:mutbuf,v38:u64,v39:u64,v40:u64,v41:u64)\n  v50:usize = buffer.len(v36)\n  v51:u64 = int.cast(v50) {\"mode\":\"wrap\"}\n  v52:bool = compare.le(v41,v51)\n  branch v52 b7(v36,v37,v38,v39,v40,v41) b6(v36,v37,v38,v39,v40,v41,v52)\nblock b6(v43:mutbuf,v44:mutbuf,v45:u64,v46:u64,v47:u64,v48:u64,v49:bool)\n  branch v49 b9(v43,v44,v45,v46,v47,v48) b10(v43,v44,v45,v46)\nblock b7(v53:mutbuf,v54:mutbuf,v55:u64,v56:u64,v57:u64,v58:u64)\n  v69:usize = buffer.len(v53)\n  v70:u64 = int.cast(v69) {\"mode\":\"wrap\"}\n  v71:u64 = int.sub.wrap(v70,v58)\n  v72:bool = compare.le(v56,v71)\n  jump b6(v53,v54,v55,v56,v57,v58,v72)\nblock b9(v73:mutbuf,v74:mutbuf,v75:u64,v76:u64,v77:u64,v78:u64)\n  v85:u64 = const() {\"value\":2}\n  v86:bool = compare.eq(v77,v85)\n  branch v86 b11(v73,v74,v75,v76,v78) b19(v73,v74,v76,v78)\nblock b10(v79:mutbuf,v80:mutbuf,v81:u64,v82:u64)\n  v179:u64 = call(v79,v80,v81) {\"function\":\"f25\"}\n  v180:u64 = const() {\"value\":8}\n  v181:u64 = int.shr.checked(v81,v180)\n  v182:u64 = const() {\"value\":1}\n  v183:u64 = int.sub.wrap(v82,v182)\n  v184:u64 = call(v79,v80,v181,v183) {\"function\":\"f45\"}\n  ret(v184)\nblock b11(v87:mutbuf,v88:mutbuf,v89:u64,v90:u64,v92:u64)\n  v99:u64 = const() {\"value\":4}\n  v100:bool = compare.eq(v90,v99)\n  branch v100 b13(v87,v88,v89,v90,v92) b14(v87,v88,v89,v90,v92)\nblock b13(v101:mutbuf,v102:mutbuf,v103:u64,v104:u64,v106:u64)\n  v113:usize = int.cast(v106) {\"mode\":\"wrap\"}\n  v114:u8 = int.cast(v103) {\"mode\":\"wrap\"}\n  _ = buffer.store(v101,v113,v114)\n  v115:u64 = const() {\"value\":1}\n  v116:u64 = int.add.wrap(v106,v115)\n  v117:u64 = const() {\"value\":8}\n  v118:u64 = int.shr.checked(v103,v117)\n  v119:usize = int.cast(v116) {\"mode\":\"wrap\"}\n  v120:u8 = int.cast(v118) {\"mode\":\"wrap\"}\n  _ = buffer.store(v101,v119,v120)\n  v121:u64 = const() {\"value\":2}\n  v122:u64 = int.add.wrap(v106,v121)\n  v123:u64 = const() {\"value\":16}\n  v124:u64 = int.shr.checked(v103,v123)\n  v125:usize = int.cast(v122) {\"mode\":\"wrap\"}\n  v126:u8 = int.cast(v124) {\"mode\":\"wrap\"}\n  _ = buffer.store(v101,v125,v126)\n  v127:u64 = const() {\"value\":3}\n  v128:u64 = int.add.wrap(v106,v127)\n  v129:u64 = const() {\"value\":24}\n  v130:u64 = int.shr.checked(v103,v129)\n  v131:usize = int.cast(v128) {\"mode\":\"wrap\"}\n  v132:u8 = int.cast(v130) {\"mode\":\"wrap\"}\n  _ = buffer.store(v101,v131,v132)\n  jump b19(v101,v102,v104,v106)\nblock b14(v107:mutbuf,v108:mutbuf,v109:u64,v110:u64,v112:u64)\n  v133:u64 = const() {\"value\":0}\n  jump b15(v107,v108,v109,v110,v112,v133)\nblock b15(v134:mutbuf,v135:mutbuf,v136:u64,v137:u64,v139:u64,v140:u64)\n  v141:bool = compare.lt(v140,v137)\n  branch v141 b16(v134,v135,v136,v137,v139,v140) b19(v134,v135,v137,v139)\nblock b16(v142:mutbuf,v143:mutbuf,v144:u64,v145:u64,v147:u64,v148:u64)\n  v156:u64 = int.add.wrap(v147,v148)\n  v157:usize = int.cast(v156) {\"mode\":\"wrap\"}\n  v158:u8 = int.cast(v144) {\"mode\":\"wrap\"}\n  _ = buffer.store(v142,v157,v158)\n  v159:u64 = const() {\"value\":8}\n  v160:u64 = int.shr.checked(v144,v159)\n  v161:u64 = const() {\"value\":1}\n  v162:u64 = int.add.wrap(v148,v161)\n  jump b15(v142,v143,v160,v145,v147,v162)\nblock b19(v169:mutbuf,v170:mutbuf,v172:u64,v174:u64)\n  v175:u64 = const() {\"value\":56}\n  v176:u64 = int.add.wrap(v174,v172)\n  v177:u64 = call(v170,v175,v176) {\"function\":\"f38\"}\n  v178:u64 = const() {\"value\":0}\n  ret(v178)\nend\n"
+  },
+  "source_reader_formally_verified": false
+}

@@ -1,0 +1,11 @@
+--- 352d4edc034859c31fc18eb33c47b36e7d79ee65/tools/generate_hia_selfhost.py
++++ 24fecafeee44f6ab6af1826b016d9765e94792fc/tools/generate_hia_selfhost.py
+@@ -1281,6 +1281,8 @@
+                 store(o, pos + 1, (x >> 8) & 255)
+                 store(o, pos + 2, (x >> 16) & 255)
+                 store(o, pos + 3, (x >> 24) & 255)
++            elif remaining == 8:
++                word_store(o, pos, x)
+             else:
+                 i = 0
+                 while i < remaining:

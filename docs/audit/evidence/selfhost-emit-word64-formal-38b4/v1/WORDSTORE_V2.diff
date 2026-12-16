@@ -1,0 +1,61 @@
+--- wordstore001/HiaEmitterWordStore.lean
++++ wordstore002/HiaEmitterWordStore.lean
+@@ -4,6 +4,11 @@
+ open HiaInitializationPrefix HiaPrivateHeaderWord32 HiaF127Machine HiaF127LittleEndian HiaF127ByteResult
+ set_option maxRecDepth 8192
+ set_option maxHeartbeats 200000
++
++/- Scope: final byte-memory observations of exclusively borrowed mutable
++buffers with no concurrent or intermediate observation. This does not prove
++equal intermediate write traces, atomicity, concurrent visibility, physical
++alias separation, instruction-budget equality, or full compiler refinement. -/
+ 
+ theorem candidate_cursor_put_matches (memory : Memory) (length address word : Nat) :
+     candidateCursorPut32 memory length address word = actualPut32 memory length address word := by
+@@ -71,6 +76,7 @@
+     cursor_increment64_nowrap cursor cursorFits,
+     actualPut32_exact workspace workspaceLength 56 (cursor+8) workspaceFits workspaceBound,
+     Option.bind]
++  rfl
+ 
+ theorem candidate_eight_path_exact (output workspace : Memory)
+     (outputLength workspaceLength cursor word : Nat)
+@@ -83,6 +89,7 @@
+     candidate_cursor_put_matches, cursor_increment64_nowrap cursor cursorFits,
+     actualPut32_exact workspace workspaceLength 56 (cursor+8) workspaceFits workspaceBound,
+     Option.bind]
++  rfl
+ 
+ theorem eight_paths_equivalent (output workspace : Memory)
+     (outputLength workspaceLength cursor word : Nat)
+@@ -125,12 +132,14 @@
+       outputLength cursor phase remaining zero modeZero sizeOnly four loop short finish =
+     sourceBranchContext (parentEightPath output workspace outputLength workspaceLength cursor word)
+       outputLength cursor phase remaining zero modeZero sizeOnly four loop short finish := by
+-  unfold sourceBranchContext
+-  split_ifs with h0 hMode0 hMode1 hCapacity hMode2 h4 h8 <;> try rfl
+-  subst remaining
+-  have fits := (capacity_guard_exact outputLength cursor 8).mp hCapacity
+-  rw [eight_paths_equivalent output workspace outputLength workspaceLength cursor word
+-    outputBound workspaceBound workspaceFits fits cursorFits]
++  by_cases h8 : remaining = 8
++  · subst remaining
++    by_cases hCapacity : capacityGuard outputLength cursor 8
++    · have fits := (capacity_guard_exact outputLength cursor 8).mp hCapacity
++      rw [eight_paths_equivalent output workspace outputLength workspaceLength cursor word
++        outputBound workspaceBound workspaceFits fits cursorFits]
++    · simp only [sourceBranchContext, hCapacity, ite_false]
++  · simp only [sourceBranchContext, h8, ite_false]
+ 
+ theorem eight_result_readback (output workspace : Memory)
+     (outputLength workspaceLength cursor word : Nat)
+@@ -168,8 +177,7 @@
+   exact ⟨store8_byte_away output cursor word, cursor_store_frame workspace (cursor+8)⟩
+ 
+ theorem short_capacity_stays_short (length cursor remaining : Nat)
+-    (nonzero : 0 < remaining) (short : ¬ capacityGuard length cursor remaining)
+-    (byteFits : cursor < length) :
++    (nonzero : 0 < remaining) (short : ¬ capacityGuard length cursor remaining) :
+     ¬ capacityGuard length (cursor+1) (remaining-1) := by
+   rw [capacity_guard_exact] at short ⊢
+   omega
