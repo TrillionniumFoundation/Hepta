@@ -192,24 +192,45 @@ class Tables:
             code+=f'    table_{bank}(w, base)\n'
             helpers+=f'\ndef table_{bank}(w:mutbuf, base:u64) -> u64:\n'
             rows=stores[start:start+256]
+            # Only the new twelve-tool domain pairs adjacent nonzero words.
+            # The clear loop, sparse-store order, widths, and bank bounds stay
+            # unchanged; the eleven-tool source retains its literal emission.
+            groups=[]
+            position=0
+            while position<len(rows):
+                count=2 if (self.tool_count==12 and position+1<len(rows)
+                            and rows[position+1][0]==rows[position][0]+8) else 1
+                groups.append(rows[position:position+count])
+                position+=count
             # Reuse literal values and strides in each bounded bank. These are
             # ordinary HIA locals, keeping constant-table emission within the
             # existing 8192-operation compiler budget.
             values=[]
-            for position,(at,value) in enumerate(rows):
-                values.append(value)
-                if position:values.append(at-rows[position-1][0])
+            for position,group in enumerate(groups):
+                values.extend(value for _,value in group)
+                if position:values.append(group[0][0]-groups[position-1][0][0])
             counts={value:values.count(value) for value in set(values)}
             common={value:'c'+str(index) for index,value in enumerate(sorted(
                 value for value,count in counts.items() if count>1))}
             for value,name in common.items():helpers+=f'    {name} = {value}\n'
             helpers+=f'    cursor = base + {rows[0][0]}\n'
-            for position,(at,value) in enumerate(rows):
+            for position,group in enumerate(groups):
                 if position:
-                    delta=at-rows[position-1][0]
+                    delta=group[0][0]-groups[position-1][0][0]
                     helpers+=f'    cursor = cursor + {common.get(delta,str(delta))}\n'
-                helpers+=f'    word_store(w, cursor, {common.get(value,str(value))})\n'
+                literals=[common.get(value,str(value)) for _,value in group]
+                if len(group)==2:
+                    helpers+=f'    table_pair(w, cursor, {literals[0]}, {literals[1]})\n'
+                else:
+                    helpers+=f'    word_store(w, cursor, {literals[0]})\n'
             helpers+='    return 0\n'
+        if self.tool_count==12:
+            helpers+='''
+def table_pair(w:mutbuf, at:u64, first:u64, second:u64) -> u64:
+    word_store(w, at, first)
+    word_store(w, at + 8, second)
+    return 0
+'''
         return code+'    return 0\n'+helpers
 
 
