@@ -1,0 +1,20 @@
+--- prepare-v1
++++ prepare-v2
+@@ -1,7 +1,7 @@
+ """Bind one explicit whole-program capacity observation to retained real components."""
+ from pathlib import Path
+ import ast,copy,difflib,hashlib,json,os,stat,sys
+-P=Path(__file__).resolve().parent;H=P/'native-witness-v1';S=P/'source'
++P=Path(__file__).resolve().parent;H=P/'native-witness-v2';S=P/'source'
+ OLD=Path('/tmp/hia-private-header-core128-001/native-audit-v1')
+ def pin(raw):return {'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'git_blob':hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()}
+ def wire(x):return (json.dumps(x,sort_keys=True,indent=2)+'\n').encode()
+@@ -126,7 +126,7 @@
+ replace('phase','"hepta.private-header-module-phase.v1"','"hepta.audit.generic-budgeted-module-phase.v1"')
+ replace('phase','"hia_private_header_core_contract.project_private_header_compiler_core",\n                                                    "prepare_hia_private_header_core_requests.main"',
+     '"hia_generic_budgeted_core_contract.project_generic_budgeted_core",\n                                                    "prepare_hia_generic_budgeted_core_requests.main"')
+-replace('phase','"hepta.hia.private-header-core-requests.v1"','"hepta.hia.generic-budgeted-core-requests.v1"')
++replace('phase','if requests["schema"] != "hepta.hia.private-header-core-requests.v1":','if requests["schema"] != "hepta.hia.generic-budgeted-core-requests.v1":')
+ replace('phase','the complete 128-function private-header compiler requires exactly two produced objects',
+     'the complete 8262-operation witness requires exactly two produced objects')
+ 
