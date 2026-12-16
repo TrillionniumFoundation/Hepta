@@ -1,0 +1,215 @@
+{
+  "candidate_source_files": {
+    "examples/hia_bootstrap/cold_reference_tick/cold_export_reference_vm.hepta": {
+      "bytes": 289064,
+      "candidate": true,
+      "git_blob": "6d3ba22988718ad4383ce4640e62516bf7be0ffd",
+      "sha256": "9064155ba978c349062d5756ea4f367d2eb600b60e8f9d4ac3a891aaed6d96db"
+    },
+    "examples/hia_bootstrap/cold_reference_tick/owned_reference.hepta": {
+      "bytes": 289055,
+      "candidate": true,
+      "git_blob": "6c440061b602bfa681bd5ee347b418f328cdceaf",
+      "sha256": "b59b216a2ab7c8aaa13804b8cdb06e08d4f442a1f2c8d4c5068fed4f4f89603f"
+    },
+    "tests/test_hia_reference_tick_access.py": {
+      "bytes": 4565,
+      "candidate": true,
+      "git_blob": "fa446609c6e22e45a7013c7741adb892bd13d564",
+      "sha256": "39d18efab4baa221f9e67839157ec1a1245fcf0e0eab50309ae950a5fbdbc215"
+    },
+    "tools/hia_reference_tick_access.py": {
+      "bytes": 7718,
+      "candidate": true,
+      "git_blob": "c98217b279f632c1abe23793aeb7d1bf7ee8a0b4",
+      "sha256": "c459ff699c10d9c3d1f9b533428fdf79b08689921b131d170a1342dce226b550"
+    },
+    "tools/observe_hia_reference_tick_native.py": {
+      "bytes": 14136,
+      "candidate": true,
+      "git_blob": "ca449165ce27eb5ff15a0672e14edf7ba9fefd13",
+      "sha256": "f38e9db9830ff637e46ba7d7e1071aa6a67a89ab66e5a3af3a98745761dd1e28"
+    }
+  },
+  "change": {
+    "authority_or_driver_changed": false,
+    "changed_function": "f37 / tick",
+    "counter_write_precedes_limit_read": true,
+    "functions_per_profile": 86,
+    "parent": "existing guarded-word reference VM",
+    "profiles": [
+      "owned",
+      "export-30m"
+    ],
+    "resource_budgets_changed": false,
+    "short_buffer_fallback": "complete original function retained",
+    "unchanged_functions_per_profile": 85
+  },
+  "hosted_controls": {
+    "command": "python -m unittest discover -s tests -p test_hia_reference_tick_access.py -v -f",
+    "complete_parent_inverse_profiles": 2,
+    "counter_limit_pairs": 35,
+    "exit_code": 0,
+    "finite_boundary_cases": 215,
+    "native_boundary_coverage_claimed": false,
+    "short_buffer_cases": 180,
+    "tests": 3
+  },
+  "limitations": [
+    "Finite hosted primitive models do not prove all inputs or native traps.",
+    "The two slow chain/allocator observations that share identical input bytes are one workload, not independent samples.",
+    "Five alternating pairs on one host per owned workload are a local measurement; no confidence bound or broad performance claim is made.",
+    "No native function-level CPU attribution was collected.",
+    "The original cold run remains failed at its unchanged deadline.",
+    "No complete normal-source chain, installed-entry, complete-cold or delivery qualification is claimed.",
+    "The export-30m image was rebuilt and compared on the same original ten-million-budget packets; no thirty-million-step workload was measured.",
+    "Python authored and observed the candidate; every target source-to-Core, projection, machine emission, link and pack in this experiment used native tools.",
+    "Only the initial complete staged-source inventory was captured; no end-of-run complete source snapshot exists. Later readback does not prove physical source immutability across the original run.",
+    "The independent 180/20/3-second observer is not the original cold owner and does not provide complete descendant/ECHILD cleanup evidence."
+  ],
+  "native_component": {
+    "calls": 72,
+    "cleanup_seconds": 3,
+    "complete_capture_files_read_back": 216,
+    "complete_descendant_cleanup_echild_proved": false,
+    "complete_source_end_snapshot_taken": false,
+    "construction_calls": 48,
+    "elapsed_ns": 51709356457,
+    "export_30m_pairs_per_workload": 1,
+    "full_original_stdout_comparisons": 24,
+    "original_cold_owner_reused": false,
+    "original_complete_elf_reproduced": 2,
+    "original_input_step_budget": 10000000,
+    "original_packets_published": false,
+    "original_stdout_bytes_per_execution": 160,
+    "owned_pairs_per_workload": 5,
+    "passed": true,
+    "per_call_seconds": 20,
+    "physical_source_immutability_across_original_run_proved": false,
+    "products": {
+      "candidate-export-30m": {
+        "bytes": 723558,
+        "sha256": "6311066dba282769a7b287a612c7d59d954efc3d897fceb3e356500db2f53de4"
+      },
+      "candidate-owned": {
+        "bytes": 723558,
+        "sha256": "341b0a0d5a406f33a1a37bfd2f6b5b9b84dd04577d72e76f2e19df8cee8f4f61"
+      },
+      "original-export-30m": {
+        "bytes": 721640,
+        "sha256": "2e3e2e2c525ec3a4f01cb357403be46917476d86ee7cb8d327ecd6fee45ac24e"
+      },
+      "original-owned": {
+        "bytes": 721640,
+        "sha256": "28462635b84b92bcb18a20e801c0f867603bb0c26a44841b1aff7358f5841a03"
+      }
+    },
+    "recorded_steps": [
+      130013,
+      70019
+    ],
+    "retries": 0,
+    "returncodes_zero": 72,
+    "root_pins": {
+      "hia-seed-assembly": "671a968198e651e79e87a17a1ca3cf2fddcfaaf37572666479b9057ff670968c",
+      "hia-seed-backend": "d7d02d3dcd889c18e95645857df2b36871319ed11734df2ab4d9a8f42a1b66fb",
+      "hia-seed-filter-pack": "bd9f7c5d09a044737c549f860a581bb44e9d5e007fd9dd1ce15524cafff918f0",
+      "hia-seed-projector": "bded06c364aa15811da6f3d005b31e06342df6261705db636692d73f41e37369"
+    },
+    "stderr_empty": 72,
+    "timed_out": 0,
+    "unique_original_input_workloads": 2,
+    "vm_execution_calls": 24,
+    "work_budget_seconds": 180
+  },
+  "observed_local_timing": {
+    "allocator-70019": {
+      "candidate": {
+        "child_cpu_ns": [
+          1148039000,
+          1039953000,
+          1243327000,
+          1326979000,
+          1259312000
+        ],
+        "elapsed_ns": [
+          1156466981,
+          1044930019,
+          1250145769,
+          1338646661,
+          1273964051
+        ]
+      },
+      "median_child_cpu_ratio": 0.9642394593613652,
+      "median_elapsed_ratio": 0.9646464822458002,
+      "original": {
+        "child_cpu_ns": [
+          1055825000,
+          1289438000,
+          1126455000,
+          1379837000,
+          1398272000
+        ],
+        "elapsed_ns": [
+          1057513788,
+          1295962606,
+          1127557017,
+          1381705078,
+          1408068973
+        ]
+      }
+    },
+    "chain-130013": {
+      "candidate": {
+        "child_cpu_ns": [
+          1318313000,
+          1282918000,
+          1278497000,
+          1580727000,
+          1293281000
+        ],
+        "elapsed_ns": [
+          1323549460,
+          1293871740,
+          1286959223,
+          1588390862,
+          1303938505
+        ]
+      },
+      "median_child_cpu_ratio": 0.9558172827133696,
+      "median_elapsed_ratio": 0.9536456311361301,
+      "original": {
+        "child_cpu_ns": [
+          1595221000,
+          1342844000,
+          1422133000,
+          1350257000,
+          1353063000
+        ],
+        "elapsed_ns": [
+          1608769621,
+          1344241578,
+          1428489926,
+          1352253822,
+          1367319749
+        ]
+      }
+    }
+  },
+  "original_evidence": {
+    "artifact_id": 17034424864,
+    "complete_cold_passed": false,
+    "deadline_hit": true,
+    "inner_status": 2,
+    "leader_exit": 124,
+    "raw_inputs_and_outputs_included": false,
+    "run_id": 49869637611,
+    "source_head": "352d4edc034859c31fc18eb33c47b36e7d79ee65"
+  },
+  "schema": "hepta.hia.reference-tick-word-public-summary.v1",
+  "source": {
+    "head": "352d4edc034859c31fc18eb33c47b36e7d79ee65",
+    "tree": "6af70ab8737fd0326fb34ca4b0a5728c84902939",
+    "verified_original_source_files": 284
+  }
+}
