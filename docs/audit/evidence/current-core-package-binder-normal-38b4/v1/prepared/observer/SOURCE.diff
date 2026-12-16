@@ -1,0 +1,27 @@
+--- original/e9-observer.py
++++ current/d241-observer.py
+@@ -5,11 +5,11 @@
+ ROOT = Path(os.environ['HIA_CORE_PACKAGE_NORMAL_OBSERVATION_ROOT']).absolute()
+ SOURCE = Path(os.environ['HIA_CORE_PACKAGE_NORMAL_SOURCE']).absolute()
+ REPO = SOURCE
+-HEAD = 'e9ea19974eaf98f2837f21970270e56ac69a416f'
+-TREE = '87910f863a5daa4c9a066bf3b336a677a5be098f'
++HEAD = 'd241027c698f06225dbbc3f788a2546f2bdd2073'
++TREE = 'c2f78bac9cb02d62d2d21af184a29df1968a8c4e'
+ OUT = ROOT / 'normal-author-001'
+-INDEX = ROOT / 'input-recovery-002' / 'INPUT_TREE.json'
+-INDEX_PIN = {"bytes":2355180,"git_blob":"2950d7a79aa067ee6ef71363a5d15eb899d46679","sha256":"c0a978119cf55a6f5acfa2234c46c8f615c9030765fb2f3e847eb2719da9e502"}
++INDEX = ROOT / 'input-recovery-001' / 'INPUT_TREE.json'
++INDEX_PIN = {"bytes":2355181,"git_blob":"24c95c91636b31182cf50080135ddf5bde32dcaf","sha256":"e2c15d2a47c586da0f964f75499cee3e2820e85ef287ccfe7b64a17a4de4a3b1"}
+ GENERATED = {
+  'tools/hia_build_profile_current_package.py',
+  'tests/fixtures/hia_build_profile_current_package_v1.json',
+@@ -136,7 +136,7 @@
+   for row in expected:
+    real=before[row['path']]
+    assert (real['git_blob'],real['bytes'],real['mode'])==(row['sha'],row['size'],int(row['mode'][-3:],8)),row['path']
+-  assert len(before)==11431 and sum(row['bytes'] for row in before.values())==713041032
++  assert len(before)==11431 and sum(row['bytes'] for row in before.values())==713067399
+   report['source_input_files']=len(before)
+   module='tools.generate_hia_build_profile_current_package'
+   args=[module,'--root',str(SOURCE),'--object-repository',str(REPO),'--input-commit',HEAD]

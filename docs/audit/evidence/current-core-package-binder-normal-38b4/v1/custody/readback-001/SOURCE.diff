@@ -1,0 +1,39 @@
+--- old/e9-readback.py
++++ current/d241-readback.py
+@@ -1,9 +1,9 @@
+ """Read original completed package data author; never import or run its code."""
+ import ast, base64, hashlib, json, re, stat, subprocess, time, traceback, zlib
+ from pathlib import Path
+-B=Path('/workspace/scratch/38b49c2e4241/platform-38b4/current-core-package-normal-001')
++B=Path('/tmp/hia-current-core-package-binder-normal-001')
+ O=B/'normal-author-001'; S=Path('/tmp/hia-current-core-package-domain-001/checkout'); HERE=Path(__file__).resolve().parent
+-HEAD='e9ea19974eaf98f2837f21970270e56ac69a416f'; TREE='87910f863a5daa4c9a066bf3b336a677a5be098f'
++HEAD='d241027c698f06225dbbc3f788a2546f2bdd2073'; TREE='c2f78bac9cb02d62d2d21af184a29df1968a8c4e'
+ OLD='d869ec9e0b24d858e50cf1d133604bcb1210e50b'; OLD_TREE='5cfd3f02d3c156686bb3c5ccee9283a1eaa1cefc'
+ SELF='tools/hia_build_profile_current_package.py'
+ PROFILE='tests/fixtures/hia_build_profile_current_package_v1.json'
+@@ -45,7 +45,7 @@
+    v=jr(O/name); assert v['errors']=={}; maps.append(v['files'])
+   before,generated,checked,final=maps
+   assert [len(x) for x in maps]==[11431,11433,11433,11433]
+-  idx=jr(B/'input-recovery-002/INPUT_TREE.json'); index={x['path']:x for x in idx['entries']}
++  idx=jr(B/'input-recovery-001/INPUT_TREE.json'); index={x['path']:x for x in idx['entries']}
+   assert len(index)==len(idx['entries']) and set(index)==set(before)
+   for name,x in index.items():
+    p=before[name]; assert (p['git_blob'],p['bytes'],p['mode'],p['nlink'])==(x['sha'],x['size'],int(x['mode'][-3:],8),1),name
+@@ -87,13 +87,13 @@
+   assert pair(products[HISTORY])==profile['history']['compressed']
+   decoder=zlib.decompressobj(31); payload=decoder.decompress(products[HISTORY],CAP+1)
+   assert len(payload)<=CAP and decoder.eof and not decoder.unused_data and not decoder.unconsumed_tail
+-  assert len(payload)==59546832 and pair(payload)==profile['history']['raw']
++  assert len(payload)==59546908 and pair(payload)==profile['history']['raw']
+   history=json.loads(payload); assert canonical(history)==payload
+   assert set(history)=={'schema','current_git','prior_buffers'} and history['schema']=='hepta.hia.build-profile-current-package.v1.history'
+   current=history['current_git']; entries={n:{'mode':x['mode'],'kind':x['type'],'blob':x['sha']} for n,x in index.items()}
+   assert current['head']==HEAD and current['tree']==TREE and current['entries']==entries and merkle(entries)==TREE
+   commit=base64.b64decode(current['commit_base64'],validate=True)
+-  assert len(commit)==337 and gh('commit',commit)==HEAD and commit==git('cat-file','commit',HEAD)
++  assert len(commit)==396 and gh('commit',commit)==HEAD and commit==git('cat-file','commit',HEAD)
+   assert commit.splitlines()[0]==('tree '+TREE).encode()
+   old={}
+   for item in git('ls-tree','-lrz','--full-tree',OLD).split(b'\0'):

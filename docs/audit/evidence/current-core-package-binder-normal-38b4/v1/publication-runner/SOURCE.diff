@@ -1,0 +1,17 @@
+--- old/publish_hia_package_data.py
++++ new/publish_hia_package_data.py
+@@ -3,10 +3,10 @@
+ import base64, hashlib, json, os, stat, urllib.request
+ 
+ REPOSITORY = "TrillionniumFoundation/Hepta"
+-EXPECTED_GIT = "d2eadc1e5007f3b3929e5e555892c97b48c480f2"
+-EXPECTED_SHA256 = "d61d0c90abfb30dcfabd651b5724cde5dff245a645d257ebd4c13c064f521fbd"
+-EXPECTED_BYTES = 13538265
+-INPUT_COMMIT = "e9ea19974eaf98f2837f21970270e56ac69a416f"
++EXPECTED_GIT = "13eb3818a5a89d537403db2b39cdc4c032af850f"
++EXPECTED_SHA256 = "af48929a5a8a52826a255805844fae171095f820313f56c89244786dc713e983"
++EXPECTED_BYTES = 13538321
++INPUT_COMMIT = "d241027c698f06225dbbc3f788a2546f2bdd2073"
+ PARTS = ("fragment-000.b64", "fragment-001.b64", "fragment-002.b64", "fragment-003.b64", "fragment-004.b64", "fragment-005.b64", "fragment-006.b64", "fragment-007.b64", "fragment-008.b64", "fragment-009.b64", "fragment-010.b64", "fragment-011.b64", "fragment-012.b64", "fragment-013.b64", "fragment-014.b64", "fragment-015.b64", "fragment-016.b64", "fragment-017.b64")
+ 
+ def pin(raw):

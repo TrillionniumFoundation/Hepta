@@ -1,0 +1,29 @@
+--- original/preserve_originals.py
++++ tmp-custody/preserve_originals.py
+@@ -4,7 +4,7 @@
+ 
+ SOURCE = Path('/tmp/hia-current-core-package-binder-normal-001')
+ ORIGINAL = SOURCE / 'normal-author-001'
+-DEST = Path('/workspace/scratch/38b49c2e4241/platform-38b4/current-core-package-binder-normal-001')
++DEST = SOURCE / 'publication-custody-002'
+ OLD = Path('/workspace/scratch/38b49c2e4241/platform-38b4/current-core-package-normal-001/publication-runner')
+ HEAD = 'd241027c698f06225dbbc3f788a2546f2bdd2073'
+ HISTORY = 'outputs/tests/fixtures/hia_build_profile_current_package_history_v1.json.gz'
+@@ -32,7 +32,7 @@
+ def save(path, value):
+     write(path, (json.dumps(value, indent=2, sort_keys=True) + '\n').encode())
+ 
+-assert os.statvfs('/workspace').f_bavail * os.statvfs('/workspace').f_frsize > (256 << 20) + (48 << 20)
++assert os.statvfs('/tmp').f_bavail * os.statvfs('/tmp').f_frsize > (256 << 20) + (48 << 20)
+ DEST.mkdir(exist_ok=False)
+ names = sorted(p.relative_to(ORIGINAL).as_posix() for p in ORIGINAL.rglob('*') if p.is_file())
+ assert len(names) == 20 and HISTORY in names
+@@ -42,7 +42,7 @@
+     raws[name] = raw; states[name] = physical
+     members.append({'path': name, **pin(raw), 'mode': stat.S_IMODE((ORIGINAL / name).lstat().st_mode), 'physical': physical})
+ assert pin(raws[HISTORY]) == EXPECTED
+-write(DEST / 'history-original.json.gz', raws[HISTORY])
++# Complete original history is retained at ORIGINAL / HISTORY; avoid a redundant tmp copy.
+ manifest = {'schema': 'hepta.current-core-package-original-files.v1', 'source_input': HEAD, 'files': 20, 'bytes': sum(row['bytes'] for row in members), 'members': members, 'history_separately_retained': HISTORY}
+ save(DEST / 'ORIGINAL_FILES.json', manifest)
+ unique = {pin(raw)['git_blob']: raw for name, raw in raws.items() if name != HISTORY}
