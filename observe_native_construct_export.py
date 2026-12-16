@@ -1,8 +1,8 @@
-"""Observe public construction/export on the exact prepared source.
+"""Observe ordinary construction/export on the exact fresh-prepared 1919 source.
 
-Native commands, capture_chain_command ownership and budgets remain unchanged.
-Two authority-count postconditions follow the actual current source inventory.
-Preparation and preseed are retained inputs, not re-executed qualifications.
+The prior same-HEAD fresh61 and normal11 originals must be completely read.
+Native commands, process ownership and stage budgets remain unchanged.
+This draft rejects unbound observations and grants no cold/installed status.
 """
 from pathlib import Path, PurePosixPath
 import argparse
@@ -21,17 +21,21 @@ import traceback
 import urllib.request
 import zipfile
 
-PREPARED_FROM_TREE = 'd505ded60ec6f80c10c2bd14a02e9a897db3c640'
-PREPARED_FROM_BYTES = 722521819
-ORIGINAL_NORMAL_RUN = 49740569038
-ORIGINAL_NORMAL_JOB = 153227994283
-ORIGINAL_NORMAL_RUNNER = 'bca4851badb42e9ffcb0e08a17de459850e257eb'
-ORIGINAL_NORMAL_RUNNER_TREE = '288e0ec780d10e13b55726fa2ba2f047d8e6e438'
-ORIGINAL_NORMAL_OBSERVER_PIN = {'bytes': 53338, 'sha256': 'cc12261c53353a4b5799c412d60a52ad9a31517c92d619758e0b5c554be00ce6', 'git_blob': '59a684fa86d4f326e3806629464c4270a5bca14c'}
-NORMAL_ARCHIVE_MEMBER_COUNT = 343
-NORMAL_ARCHIVE_PART_COUNT = 5
-NORMAL_ARCHIVE_EXPANDED_BYTES = 51550571
-NORMAL_OUTER_PIN = {'bytes': 271733, 'git_blob': 'eb62a96e6280283e84d7fa12b2ca0bdd311cba8d', 'sha256': 'a3efa2ce599b32844aadd0a5fe033bed7f27a918455e20a899fb225b2a481136'}
+PREPARED_FROM_TREE = '6af70ab8737fd0326fb34ca4b0a5728c84902939'
+PREPARED_FROM_BYTES = 727659582
+ORIGINAL_NORMAL_RUN = 49846639333
+ORIGINAL_NORMAL_JOB = 153594356112
+ORIGINAL_NORMAL_RUNNER = 'e0897541ffd0c249ca58eb639d6e10d36ef39561'
+ORIGINAL_NORMAL_RUNNER_TREE = 'fa1a008f465120a1b871d481bf300be0a048f2dd'
+ORIGINAL_NORMAL_OBSERVER_PIN = {'bytes': 51144,
+ 'git_blob': 'e670e0f2f7d34719db5ad1fc9edd408c4ba354eb',
+ 'sha256': 'b1c94da1f7d1214756969234c25c7207c8f23430716b65eb7448713144735ef0'}
+NORMAL_ARCHIVE_MEMBER_COUNT = 333
+NORMAL_ARCHIVE_PART_COUNT = 4
+NORMAL_ARCHIVE_EXPANDED_BYTES = 47911927
+NORMAL_OUTER_PIN = {'bytes': 317902,
+ 'git_blob': '5af6f6c15aa644ffcb1ae7a5401305e2f447de78',
+ 'sha256': 'c7359149f364c4544e92339ef7603410f7d8fb8da4655f2628c0765b631e1169'}
 NORMAL_CHANGED_COUNT = 0
 NORMAL_CHANGED_PATHS = ()
 EXPECTED_SEED_SOURCES = {'examples/hia_bootstrap/cold_build_entry.hepta': {'bytes': 427812, 'sha256': '8384e2d9a88958b33b4e30be36de58d81562a4843023d26a62ae65a790f3c71d'}, 'examples/hia_bootstrap/cold_build_entry_packer.hepta': {'bytes': 26815, 'sha256': '13fbecda8df44d6baa0524e7cf200ad9d3da9c481f48cbc86c6e26834d428326'}, 'examples/hia_bootstrap/cold_qualification_driver.hepta': {'bytes': 376461, 'sha256': 'cf190d253431fac254f92354d4f3389edd0a93bab93b2bf7d6105c86b7f9b40c'}, 'examples/hia_bootstrap/cold_qualification_driver_packer.hepta': {'bytes': 21675, 'sha256': 'ef03ea3c8ba5d4f2beb9140f5363b8d2f2afe94f0d943ba4eab527c4a33e741a'}, 'examples/hia_bootstrap/cold_replay_owner.hepta': {'bytes': 142391, 'sha256': '20f77455c9890c377da01ab215b11b8bfaf9e11c5f5cbacb42184f70d62ea3c4'}, 'examples/hia_bootstrap/cold_replay_owner_packer.hepta': {'bytes': 18767, 'sha256': '38042b0e5789148bd36155d59e986d6a09c5a0821b80755639b968fcb84ab4fc'}, 'examples/hia_bootstrap/cold_sha256_alias_packer.hepta': {'bytes': 9032, 'sha256': '71e4d062e30c03d436ed1b7651652331b3dc5030929d02c69caeb485623274f7'}, 'examples/hia_bootstrap/cold_sha256_nonalias_rolling.hepta': {'bytes': 57761, 'sha256': '4f357a9d36c14aad381b9b35440fae48f7f656251954d576ad4487660f0fa6a0'}, 'examples/hia_bootstrap/cold_sha256_stream.hepta': {'bytes': 73499, 'sha256': 'd2edf6e888abc06ae9dae60ee36f84772d5f9b49b52a40d0dc510265acbf955f'}, 'examples/hia_bootstrap/cold_source_bootstrap_entry.hepta': {'bytes': 433463, 'sha256': '93f60d8015e92b3b7ace51c0d3a7354b236daa77af4c54ccc8d75a0d71e00fb7'}, 'examples/hia_bootstrap/cold_source_bootstrap_entry_packer.hepta': {'bytes': 26826, 'sha256': '9f81a2b07e0aa89c9725e70eb967c7171ab26ea6e9e4d64a7882b321ec77b2a1'}, 'examples/hia_bootstrap/seed_backend_filter_packer.hepta': {'bytes': 14278, 'sha256': 'f41a8c261e8e0fee158b7c932745249f64a9190cba8f00eb2266ace0259c2633'}, 'examples/hia_bootstrap/seed_cold_bulk_word_backend.hepta': {'bytes': 177218, 'sha256': '33732eea6047b6a6289dc9d9f8cd4844036fc18206c9ae85967b50eab6e6b4f5'}, 'examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta': {'bytes': 178161, 'sha256': '3779169e35d69f5a4bb081fd95b0fa9a7b539ed4e2fd850f644940cbdd46b166'}, 'examples/hia_bootstrap/seed_word_backend.hepta': {'bytes': 122554, 'sha256': 'dd4f080c48475fa10ac069b94991bf43b265a658a335039240db692c51d85329'}, 'examples/hia_bootstrap/source_contract_generate.hepta': {'bytes': 107617, 'sha256': '3e5d2eac075e0ab85ac22fa8cd1bde0c34ca9635d0cc520affe8db81504561ff'}}
@@ -39,18 +43,22 @@ EXPECTED_SEED_CALLS = ('source_contract_generate-core', 'source_contract_generat
 EXPECTED_PRODUCTS = ('hia-source-contract', 'tmp-build-entry-packer', 'tmp-build-entry-policy', 'tmp-cold-sha256-flat', 'tmp-source-bootstrap-entry-packer', 'tmp-source-bootstrap-entry-policy')
 ORIGINAL_ROOT_ROWS = [{'bytes': 2253647, 'name': 'hia-seed-assembly', 'sha256': '671a968198e651e79e87a17a1ca3cf2fddcfaaf37572666479b9057ff670968c'}, {'bytes': 418284, 'name': 'hia-seed-projector', 'sha256': 'bded06c364aa15811da6f3d005b31e06342df6261705db636692d73f41e37369'}, {'bytes': 150975, 'name': 'hia-seed-backend', 'sha256': 'd7d02d3dcd889c18e95645857df2b36871319ed11734df2ab4d9a8f42a1b66fb'}, {'bytes': 14373, 'name': 'hia-seed-filter-pack', 'sha256': 'bd9f7c5d09a044737c549f860a581bb44e9d5e007fd9dd1ce15524cafff918f0'}, {'bytes': 515477, 'name': 'hia-cold-qualification-driver', 'sha256': 'a741e4a0bc27f7f5bd4820080913f80a999957e4fa51b49df1655c26977693de'}, {'bytes': 155730, 'name': 'hia-independent-subprocess', 'sha256': '85d1e1a6b05351a4bc35ec210b69fa86d32ea7f63dfb629c477d93af606ee99b'}, {'bytes': 169691, 'name': 'hia-cold-process-owner', 'sha256': 'c1afe45376530e8a59b40164b85ee54a129d158fccf33fc45d0f7f91818d49c6'}]
 
-HEAD = '1900c0382b5bd5a4fd4dc6d39f94f0c3a46b17b0'
-TREE = 'd505ded60ec6f80c10c2bd14a02e9a897db3c640'
-PREPARED_FROM = '1900c0382b5bd5a4fd4dc6d39f94f0c3a46b17b0'
-COUNT = 11353
-SOURCE_BYTES = 722521819
-AUTHORITY_SHA256 = 'e7f397672b56dd9a0cd5db61bad16b79954520a19ea658db20f4fdf3e77c4a38'
-PREPARATION_PIN = {'bytes': 39914, 'git_blob': '0409c378ecba4a84a3e287e5cebee9cf92dd7f26', 'sha256': '77549561bbdd88ee80ec7c35871eeacde16ee6fda8e6a12c8fcad6cb1370fbf8'}
-PRESEED_PIN = {'bytes': 66951, 'git_blob': '2c39219402dd8e81b9e2c65916e6b3ee90bf1d01', 'sha256': '24ca072ae67bab69709d23ae21467131225df11eeb7d7118820f2904f95f0179'}
-ORIGINAL_EXECUTION_PIN = dict(bytes=2353, sha256='6275d5fdf86459d264e846be2afa284f1ac91e82406f804a4a47826258a8e35d')
-CURRENT_EXECUTION_PIN = {'bytes': 2353, 'sha256': 'f4a0b8e5ee43ce2d26d9840405aa981893d82ad0744aca46ed4cdbe20544480d'}
-RUNNER_BRANCH = 'audit/hia-current-base-final-construct-export-38b4-v1'
-RUNNER_FILES = ('.github/workflows/hia-construct-export-authority-entry.yml', 'observe_native_construct_export.py')
+HEAD = '352d4edc034859c31fc18eb33c47b36e7d79ee65'
+TREE = '6af70ab8737fd0326fb34ca4b0a5728c84902939'
+PREPARED_FROM = '352d4edc034859c31fc18eb33c47b36e7d79ee65'
+COUNT = 11465
+SOURCE_BYTES = 727659582
+AUTHORITY_SHA256 = '8f6c00e4c2db454dce8c5a1ecc8a1d536cdfa6689e589b97c09e53f511dd9c35'
+PREPARATION_PIN = {'bytes': 40204,
+ 'git_blob': '87913e3a4474650b22a2265d3e31fb4b7648d025',
+ 'sha256': 'b910668455c7b2ec802364e9abfcdf83b816cb28dd2800bdcfaf81b5d597cea5'}
+PRESEED_PIN = {'bytes': 67557,
+ 'git_blob': 'ce8e81a07a9d1f0406f0addc3f20b584cb965e48',
+ 'sha256': '4a275ac6fdcacaf82e516741b897c329871b276eeecf02d4869688662647794a'}
+ORIGINAL_EXECUTION_PIN = {'bytes': 2353, 'sha256': 'f4a0b8e5ee43ce2d26d9840405aa981893d82ad0744aca46ed4cdbe20544480d'}
+CURRENT_EXECUTION_PIN = {'bytes': 2353, 'sha256': '32c1c8bc02a00e21dc60ad89aee1107d7c97fe052cb1a3bbcd97ac9d421f3610'}
+RUNNER_BRANCH = 'audit/hia-private-header-core-pipeline-construct-export-38b4-v1'
+RUNNER_FILES = ('.github/workflows/hia-private-header-core-pipeline-construct-export.yml', 'observe_native_construct_export.py')
 DRIVERS = {
     'tools/hia_native_cold_construct.py': '2410a14a72c62671b70ace62845b23f541eb616b',
     'tools/hia_native_cold_export.py': '416f9d96ce0ee587a76d6f78605c4a115bb04919',
@@ -63,8 +71,69 @@ EXPECTED_CALL_LABELS = (
     'source-qualification-phases-check', 'release-contract-check',
 )
 
-PUBLIC_INPUTS = {'normal/actions-original.zip': {'bytes': 13274599, 'git_blob': '35e98653186e8b064545f461d1e73041ef0ce402', 'sha256': 'b2f368df10bb10366df6d4527f8451d80623bd35f60b98e203444c2f85665927', 'parts': ({'commit': '284e7fe694ab726f3d870d1039a41c21c2003d2b', 'path': 'docs/audit/evidence/native-archive-lz-branches-38b4/final-current-normal61-original-v1/transport/ORIGINAL.zip.part00', 'bytes': 3145728, 'sha256': '080fe1d00cfa5061d31b7829f81c59059634c70964c417d2badfb1681cac440c', 'git_blob': '0ce1d70f3b207516757f8cd176302a8f6cc5f0d6'}, {'commit': '284e7fe694ab726f3d870d1039a41c21c2003d2b', 'path': 'docs/audit/evidence/native-archive-lz-branches-38b4/final-current-normal61-original-v1/transport/ORIGINAL.zip.part01', 'bytes': 3145728, 'sha256': 'c0c9cad220d7882267bd0ee105e07ac97e53e8a44f06c15a171f218944da6cdd', 'git_blob': '36964b37a92be7ec58ca6b266300c29e6dc2c523'}, {'commit': '284e7fe694ab726f3d870d1039a41c21c2003d2b', 'path': 'docs/audit/evidence/native-archive-lz-branches-38b4/final-current-normal61-original-v1/transport/ORIGINAL.zip.part02', 'bytes': 3145728, 'sha256': 'c0f26dc914e2cee337f73f7ad9119d43a832d5d9fcee3502e86145b74d3574da', 'git_blob': '7efe78212389c45b2ec6d6e981e95d5273386604'}, {'commit': '284e7fe694ab726f3d870d1039a41c21c2003d2b', 'path': 'docs/audit/evidence/native-archive-lz-branches-38b4/final-current-normal61-original-v1/transport/ORIGINAL.zip.part03', 'bytes': 3145728, 'sha256': 'f84284044321c26a81f3195726fcff36e8653c4ec853d134a0af9c3a518dd110', 'git_blob': 'a0c631bd9735bc572e97be76e8cf27e1ee2cd332'}, {'commit': '284e7fe694ab726f3d870d1039a41c21c2003d2b', 'path': 'docs/audit/evidence/native-archive-lz-branches-38b4/final-current-normal61-original-v1/transport/ORIGINAL.zip.part04', 'bytes': 691687, 'sha256': '7fd207ae5e2cca81ca042a104dd415502b30271faa74b291c66336ebb1f1522b', 'git_blob': '7ba861a961972837511f5d1c47a9d0eee29981de'})}, 'normal/ARTIFACT_MANIFEST.json': {'commit': '284e7fe694ab726f3d870d1039a41c21c2003d2b', 'path': 'docs/audit/evidence/native-archive-lz-branches-38b4/final-current-normal61-original-v1/ARTIFACT_MANIFEST.json', 'bytes': 103576, 'git_blob': 'b38c0687dfaae0c3793c12ccf6b2f00071169c58', 'sha256': '3b26ebd081e9f16f690dac137c200f65cd7ed8f903d0266c1f4b6fade681b1e6'}}
-ROOTS = [{'bytes': 2253647, 'git_blob': 'd158dc426261df61635677f0a862cd93c7cf0fc6', 'name': 'hia-seed-assembly', 'original_path': '/home/runner/work/_temp/hia-authority-entry-fresh-preseed-normal-49740569038-1/evidence/fresh-preseed/current-bootstrap/hia-seed-assembly', 'sha256': '671a968198e651e79e87a17a1ca3cf2fddcfaaf37572666479b9057ff670968c'}, {'bytes': 418284, 'git_blob': 'bb7477ab9733433b89bcb825346544abdb82e0a0', 'name': 'hia-seed-projector', 'original_path': '/home/runner/work/_temp/hia-authority-entry-fresh-preseed-normal-49740569038-1/evidence/fresh-preseed/current-bootstrap/hia-seed-projector', 'sha256': 'bded06c364aa15811da6f3d005b31e06342df6261705db636692d73f41e37369'}, {'bytes': 150975, 'git_blob': 'c48a3608c635c4e4054f6495df3e954cc4024844', 'name': 'hia-seed-backend', 'original_path': '/home/runner/work/_temp/hia-authority-entry-fresh-preseed-normal-49740569038-1/evidence/fresh-preseed/current-bootstrap/hia-seed-backend', 'sha256': 'd7d02d3dcd889c18e95645857df2b36871319ed11734df2ab4d9a8f42a1b66fb'}, {'bytes': 14373, 'git_blob': 'f6a53305dc9ff5e92cd183f23d06155104973ee8', 'name': 'hia-seed-filter-pack', 'original_path': '/home/runner/work/_temp/hia-authority-entry-fresh-preseed-normal-49740569038-1/evidence/fresh-preseed/current-bootstrap/hia-seed-filter-pack', 'sha256': 'bd9f7c5d09a044737c549f860a581bb44e9d5e007fd9dd1ce15524cafff918f0'}, {'bytes': 335609, 'git_blob': '096c3647e91980d787e8aff77befc85dc16a23f8', 'name': 'hia-cold-qualification-driver', 'original_path': '/home/runner/work/_temp/hia-authority-entry-fresh-preseed-normal-49740569038-1/evidence/fresh-preseed/current-bootstrap/hia-cold-qualification-driver', 'sha256': '69662d68e429818455075be4daa8034c1e8565a0dbb60a08f2fc9628f9390dcf'}, {'bytes': 155730, 'git_blob': 'c6628c3cb45c245c02cfe3d529142cfed7f2c71b', 'name': 'hia-independent-subprocess', 'original_path': '/home/runner/work/_temp/hia-authority-entry-fresh-preseed-normal-49740569038-1/evidence/fresh-preseed/current-bootstrap/hia-independent-subprocess', 'sha256': '85d1e1a6b05351a4bc35ec210b69fa86d32ea7f63dfb629c477d93af606ee99b'}, {'bytes': 171178, 'git_blob': '07d5c2961e0a632056555a67c871adb161a9bb9f', 'name': 'hia-cold-process-owner', 'original_path': '/home/runner/work/_temp/hia-authority-entry-fresh-preseed-normal-49740569038-1/evidence/fresh-preseed/current-bootstrap/hia-cold-process-owner', 'sha256': '73760d10a5084b3cf4b87385ef3f9432c9f15fa96caab699134b484ca710bcb3'}]
+PUBLIC_INPUTS = {'normal/ARTIFACT_MANIFEST.json': {'bytes': 111359,
+                                   'commit': '08f6038fe8eaa8d82a40bf4eba553b0edd02f6b4',
+                                   'git_blob': '33f77532d3f37f1a2efcef8aea7ff0176056c92e',
+                                   'path': 'docs/audit/evidence/current-core-native-pipeline-38b4/private-header1919-v1/fresh-same-head-originals-v1/ARTIFACT_MANIFEST.json',
+                                   'sha256': '50efd19779963a76c56ddf6adb386989bcf793fe75ec23b3708388f4ab1e5f4e'},
+ 'normal/actions-original.zip': {'bytes': 9719587,
+                                 'git_blob': 'd07e538e7b7241fce2a5911678af10631e4f760f',
+                                 'parts': ({'bytes': 3145728,
+                                            'commit': '08f6038fe8eaa8d82a40bf4eba553b0edd02f6b4',
+                                            'git_blob': '34c33bfd5daaf14c200aa7cd079e20c4cf7d4152',
+                                            'path': 'docs/audit/evidence/current-core-native-pipeline-38b4/private-header1919-v1/fresh-same-head-originals-v1/artifact/part-000.bin',
+                                            'sha256': 'd4325e2d02bc0b6dd5e95ffa4868942317a7a2475b79654f52c4d651a792a8e8'},
+                                           {'bytes': 3145728,
+                                            'commit': '08f6038fe8eaa8d82a40bf4eba553b0edd02f6b4',
+                                            'git_blob': '69028e54a86185c1186146f4a16c1445f7ff312b',
+                                            'path': 'docs/audit/evidence/current-core-native-pipeline-38b4/private-header1919-v1/fresh-same-head-originals-v1/artifact/part-001.bin',
+                                            'sha256': 'ad90f9402c685a285046bb7ce4f8bc943f270e77b5a889217f3d43c478ce2617'},
+                                           {'bytes': 3145728,
+                                            'commit': '08f6038fe8eaa8d82a40bf4eba553b0edd02f6b4',
+                                            'git_blob': '09328d5007c67d51e4ed4863809d2a055fbd19fd',
+                                            'path': 'docs/audit/evidence/current-core-native-pipeline-38b4/private-header1919-v1/fresh-same-head-originals-v1/artifact/part-002.bin',
+                                            'sha256': 'f11466473fc4e8b203a828e50b5520874f3b4a2aad6ac22d4c0b2fdf46f36ee8'},
+                                           {'bytes': 282403,
+                                            'commit': '08f6038fe8eaa8d82a40bf4eba553b0edd02f6b4',
+                                            'git_blob': '30b51c4bb9fba8efd89e4a9317644328047b2fe9',
+                                            'path': 'docs/audit/evidence/current-core-native-pipeline-38b4/private-header1919-v1/fresh-same-head-originals-v1/artifact/part-003.bin',
+                                            'sha256': '602b6d87a283500df7ffa23a5ad02a5ffce30065610ea2cb6877f5b309c52784'}),
+                                 'sha256': 'deda38b41346a0eb7c5e73d3ac8a0954dbba267612a8aa3f46139cffb02e5dbb'}}
+ROOTS = [{'bytes': 2253647,
+  'git_blob': 'd158dc426261df61635677f0a862cd93c7cf0fc6',
+  'name': 'hia-seed-assembly',
+  'original_path': '/home/runner/work/_temp/hia-private-header-core-pipeline-fresh61-normal-49846639333-1/evidence/fresh-preseed/current-bootstrap/hia-seed-assembly',
+  'sha256': '671a968198e651e79e87a17a1ca3cf2fddcfaaf37572666479b9057ff670968c'},
+ {'bytes': 418284,
+  'git_blob': 'bb7477ab9733433b89bcb825346544abdb82e0a0',
+  'name': 'hia-seed-projector',
+  'original_path': '/home/runner/work/_temp/hia-private-header-core-pipeline-fresh61-normal-49846639333-1/evidence/fresh-preseed/current-bootstrap/hia-seed-projector',
+  'sha256': 'bded06c364aa15811da6f3d005b31e06342df6261705db636692d73f41e37369'},
+ {'bytes': 150975,
+  'git_blob': 'c48a3608c635c4e4054f6495df3e954cc4024844',
+  'name': 'hia-seed-backend',
+  'original_path': '/home/runner/work/_temp/hia-private-header-core-pipeline-fresh61-normal-49846639333-1/evidence/fresh-preseed/current-bootstrap/hia-seed-backend',
+  'sha256': 'd7d02d3dcd889c18e95645857df2b36871319ed11734df2ab4d9a8f42a1b66fb'},
+ {'bytes': 14373,
+  'git_blob': 'f6a53305dc9ff5e92cd183f23d06155104973ee8',
+  'name': 'hia-seed-filter-pack',
+  'original_path': '/home/runner/work/_temp/hia-private-header-core-pipeline-fresh61-normal-49846639333-1/evidence/fresh-preseed/current-bootstrap/hia-seed-filter-pack',
+  'sha256': 'bd9f7c5d09a044737c549f860a581bb44e9d5e007fd9dd1ce15524cafff918f0'},
+ {'bytes': 335609,
+  'git_blob': '096c3647e91980d787e8aff77befc85dc16a23f8',
+  'name': 'hia-cold-qualification-driver',
+  'original_path': '/home/runner/work/_temp/hia-private-header-core-pipeline-fresh61-normal-49846639333-1/evidence/fresh-preseed/current-bootstrap/hia-cold-qualification-driver',
+  'sha256': '69662d68e429818455075be4daa8034c1e8565a0dbb60a08f2fc9628f9390dcf'},
+ {'bytes': 155730,
+  'git_blob': 'c6628c3cb45c245c02cfe3d529142cfed7f2c71b',
+  'name': 'hia-independent-subprocess',
+  'original_path': '/home/runner/work/_temp/hia-private-header-core-pipeline-fresh61-normal-49846639333-1/evidence/fresh-preseed/current-bootstrap/hia-independent-subprocess',
+  'sha256': '85d1e1a6b05351a4bc35ec210b69fa86d32ea7f63dfb629c477d93af606ee99b'},
+ {'bytes': 171178,
+  'git_blob': '07d5c2961e0a632056555a67c871adb161a9bb9f',
+  'name': 'hia-cold-process-owner',
+  'original_path': '/home/runner/work/_temp/hia-private-header-core-pipeline-fresh61-normal-49846639333-1/evidence/fresh-preseed/current-bootstrap/hia-cold-process-owner',
+  'sha256': '73760d10a5084b3cf4b87385ef3f9432c9f15fa96caab699134b484ca710bcb3'}]
 
 # This draft cannot create evidence or invoke the product before exact actual input binding.
 assert all(value is not None for value in (
@@ -75,6 +144,9 @@ assert all(value is not None for value in (
     SOURCE_BYTES, PREPARATION_PIN, PRESEED_PIN, PUBLIC_INPUTS,
     ROOTS,
 )), 'final same-head construction inputs are UNBOUND'
+
+assert HEAD == PREPARED_FROM and TREE == PREPARED_FROM_TREE and SOURCE_BYTES == PREPARED_FROM_BYTES
+assert NORMAL_CHANGED_COUNT == 0 and NORMAL_CHANGED_PATHS == ()
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--source', type=Path, required=True)
@@ -169,8 +241,11 @@ def state():
         status=git('status', '--porcelain=v1', '--untracked-files=all').decode())
 
 
+source_physical_before = {}
+
+
 def capture(label):
-    rows, errors = [], []
+    rows, errors, physical = [], [], {}
     for entry in git('ls-tree', '-r', '-z', '--full-tree', HEAD).split(b'\0'):
         if not entry:
             continue
@@ -185,6 +260,7 @@ def capture(label):
             _, actual = ordinary(SOURCE / relative, False)
             row.update({key: actual[key] for key in ('bytes', 'sha256', 'git_blob')})
             row['actual_mode'] = actual['mode']
+            physical[name] = actual['physical_stamp']
             row['matches_git'] = (actual['git_blob'] == expected and
                 actual['mode'] == (0o755 if mode == '100755' else 0o644))
         except BaseException:
@@ -196,8 +272,24 @@ def capture(label):
     unknown = [p.decode() for p in git('ls-files', '--others', '-z').split(b'\0') if p]
     raw = encoded(rows)
     (OUT / (label + '.json.gz')).write_bytes(gzip.compress(raw, mtime=0))
+    physical_raw = encoded(physical)
+    physical_packed = gzip.compress(physical_raw, mtime=0)
+    physical_name = label + '_PHYSICAL.json.gz'
+    with (OUT / physical_name).open('xb') as stream:
+        stream.write(physical_packed)
+    if label == 'SOURCE_BEFORE':
+        assert not source_physical_before
+        source_physical_before.update(physical)
+    else:
+        if physical != source_physical_before:
+            errors.append(dict(phase='whole-source-physical',
+                changed=sorted(name for name in set(physical) | set(source_physical_before)
+                    if physical.get(name) != source_physical_before.get(name))))
     summary = dict(path=label + '.json.gz', files=len(rows), errors=errors, unknown=unknown,
-        source_bytes=sum(row.get('bytes', 0) for row in rows), **pin(raw))
+        source_bytes=sum(row.get('bytes', 0) for row in rows), **pin(raw),
+        physical_source=dict(path=physical_name, files=len(physical), **pin(physical_raw),
+            compressed=pin(physical_packed),
+            fields=['dev', 'ino', 'bytes', 'mtime_ns', 'ctime_ns', 'mode', 'uid', 'nlink']))
     return rows, summary
 
 
@@ -366,6 +458,76 @@ def source_tree_identity(rows):
         return hashlib.sha1(b'tree ' + str(len(body)).encode() + b'\0' + body).hexdigest()
     return encode(root)
 
+def check_original_normal_physical(members, original, before_rows, after_rows, authority):
+    """Check recorded original maps, never treat them as current-host identity."""
+    before = {row['path']: row for row in before_rows}
+    after = {row['path']: row for row in after_rows}
+    assert len(before) == len(after) == COUNT and set(before) == set(after)
+    allowed = set(authority['paths']) | {
+        'examples/hia_bootstrap/cold_build_plans/build-plan.json',
+        'examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json',
+        'examples/hia_bootstrap/cold_plans/reference-core.json',
+        'examples/hia_bootstrap/cold_plans/reference-exports.json',
+        'examples/hia_bootstrap/cold_plans/original-exports.json',
+        'examples/hia_bootstrap/cold_plans/modified-exports.json',
+        'examples/hia_bootstrap/cold_report_admit.hepta'}
+    maps = []
+    for label, whole in (('before', before), ('after', after)):
+        declaration = original['source_' + label]['physical_source']
+        assert declaration['path'] == 'SOURCE_' + label.upper() + '_PHYSICAL.json.gz'
+        compressed = members[declaration['path']]
+        data = gzip.decompress(compressed)
+        assert pin(compressed) == declaration['compressed']
+        assert pin(data) == {key: declaration[key] for key in ('bytes', 'sha256')}
+        assert declaration['fields'] == ['dev', 'ino', 'bytes', 'mtime_ns', 'ctime_ns', 'mode', 'nlink']
+        physical = json.loads(data)
+        assert encoded(physical) == data
+        assert len(physical) == declaration['files'] == COUNT and set(physical) == set(whole)
+        for path, row in physical.items():
+            assert type(row) is list and len(row) == 7 and all(type(value) is int for value in row)
+            assert row[2] == whole[path]['bytes'] and row[6] == 1 and stat.S_ISREG(row[5])
+            assert stat.S_IMODE(row[5]) == (0o755 if whole[path]['mode'] == '100755' else 0o644)
+        maps.append(physical)
+    first, last = maps
+    assert original['source_before']['physical_source']['changes'] == []
+    same_bytes_paths = {'docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json',
+        'examples/hia_bootstrap/cold_plans/base.json',
+        'examples/hia_bootstrap/cold_plans/reference-names.json'}
+    authors = {
+        'tools/generate_hia_artifact_page_manifest.py': {'bytes': 11241, 'sha256': 'befc2e35842d9dde75b47b19889674902714422345fe855f887a17b8d33a2617'},
+        'tools/generate_hia_cold_source_phase_plans.py': {'bytes': 24643, 'sha256': '3ae19f0411932047956eb5b1e6948a0917e8f96fe389353de0c407535fd11ba6'},
+        'tools/generate_hia_private_header_core_worker_sources.py': {'bytes': 3524, 'sha256': 'dcec3be3b24c7461332ffc6c53b5fa566ff53f6fccbd5f20f42215a4aa599c47'}}
+    assert original['same_bytes_writer_domain'] == dict(paths=sorted(same_bytes_paths), authors=authors,
+        allowed_changed_stat_fields=['mtime_ns', 'ctime_ns'], whole_current_bytes_required_unchanged=True,
+        previous_1918_outer_failure_reclassified=False)
+    assert not same_bytes_paths.intersection(allowed)
+    for name in same_bytes_paths:
+        assert before[name] == after[name]
+        assert all(first[name][index] == last[name][index] for index in (0, 1, 2, 5, 6))
+    for name, expected in authors.items():
+        assert expected == {key: before[name][key] for key in ('bytes', 'sha256')}
+        assert expected == {key: after[name][key] for key in ('bytes', 'sha256')}
+        assert first[name] == last[name]
+        absolute = original['source'] + '/' + name
+        assert original['captured_inputs_before'][absolute]['pin'] == expected
+        assert original['captured_inputs_before'][absolute] == original['captured_inputs_after'][absolute]
+    changes = []
+    for name in sorted(first):
+        if first[name] == last[name]:
+            continue
+        admitted = (name in same_bytes_paths and before[name] == after[name]
+            and all(first[name][index] == last[name][index] for index in (0, 1, 2, 5, 6)))
+        changes.append(dict(path=name, before=first[name], after=last[name],
+            declared_output_domain=name in allowed,
+            declared_same_bytes_write_domain=name in same_bytes_paths,
+            same_bytes_metadata_change_admitted=admitted))
+    assert changes == original['source_after']['physical_source']['changes']
+    assert all(row['declared_output_domain'] or row['same_bytes_metadata_change_admitted'] for row in changes)
+    return dict(files=COUNT, both_complete_maps_checked=True, changes=len(changes),
+        recorded_source_identity_checked=True, current_host_physical_identity_inferred=False,
+        old_failure_reclassified=False)
+
+
 def read_original_archives():
     raw = retain(SUPPLIER / 'normal/actions-original.zip', PUBLIC_INPUTS['normal/actions-original.zip'])
     inventory = json.loads(retain(SUPPLIER / 'normal/ARTIFACT_MANIFEST.json'))
@@ -398,17 +560,22 @@ def read_original_archives():
     check_bytes(members['DRIVER.py'], ORIGINAL_NORMAL_OBSERVER_PIN)
     assert members['DRIVER.py'] == members['runner/observe_native_prepare.py']
     original = json.loads(members['RESULT.json'])
-    assert original['schema'] == 'hepta.audit.fresh-preseed-normal-preparation-actions.v1'
+    assert original['schema'] == 'hepta.audit.private-header-core-pipeline-fresh-preseed-normal.v1'
     assert original['status'] == 'PASS' and original['source_head'] == PREPARED_FROM
     assert original['before_source_tree'] == PREPARED_FROM_TREE and original['prepared_tree'] == TREE
     assert original['ndu_construction_profile'] == 'current-base-ndu-v1'
     assert original['source_phase_recipe_profile'] == 'current-source-length-frame-v1'
     assert original['qualification_factory_profile'] == 'current-word-factory-v1'
     assert original['reference_vm_profile'] == 'current-guarded-word-v1'
-    assert original['native_source_count'] == 1914 and original['normal_preparation_calls'] == 11
+    assert original['native_source_count'] == 1919 and original['normal_preparation_calls'] == 11
+    assert original['core_component_profile'] == 'current-budgeted-core-components-v1'
+    assert original['core_pipeline_profile'] == 'current-core-native-pipeline-v1'
+    assert original['private_header_profile'] == 'private-header-core-native-pipeline-v1'
+    assert original['same_head_preseed_and_preparation'] is True
+    assert original['source_modified'] is False and original['changed_sources'] == []
     assert all(original[key] is True for key in ('fresh_preseed_attempted', 'fresh_preseed_passed',
         'native_preparation_attempted', 'native_contract_generated', 'preseed_source_unchanged',
-        'source_control_actual_map_matches', 'head_index_unchanged', 'authority_unchanged',
+        'same_head_preseed_and_preparation', 'head_index_unchanged', 'authority_unchanged',
         'runner_unchanged', 'preseed_unchanged', 'all_captured_inputs_attempted',
         'all_changes_within_original_native_prepare_outputs', 'inner_preparation_passed'))
     assert not original['postflight_errors']
@@ -440,12 +607,15 @@ def read_original_archives():
     assert original['calls'][0]['argv'][2:] == ['-m', 'tools.hia_native_cold_preseed',
         '--source', str(old_source), '--output', str(old_preseed), '--root-receipt',
         str(old_preseed.parent / 'inputs/root-transport-locators.json')]
-    assert original['calls'][1]['argv'][2:] == ['-m', 'tools.hia_native_cold_prepare',
+    assert original['calls'][1]['argv'][2:] == ['-m', 'tools.hia_private_header_core_pipeline_native_prepare',
         '--source', str(old_source), '--base', PREPARED_FROM, '--preseed', str(old_preseed),
         '--output', str(old_preseed.parent / 'preparation'), '--ndu-profile', 'current-base-ndu-v1',
         '--source-phase-profile', 'current-source-length-frame-v1',
         '--qualification-factory-profile', 'current-word-factory-v1',
-        '--reference-vm-profile', 'current-guarded-word-v1']
+        '--reference-vm-profile', 'current-guarded-word-v1',
+        '--core-components-profile', 'current-budgeted-core-components-v1',
+        '--core-pipeline-profile', 'current-core-native-pipeline-v1',
+        '--private-header-profile', 'private-header-core-native-pipeline-v1']
     before_raw = gzip.decompress(members['SOURCE_BEFORE.json.gz'])
     seed_after_raw = gzip.decompress(members['PRESEED_SOURCE_AFTER.json.gz'])
     after_raw = gzip.decompress(members['SOURCE_AFTER.json.gz'])
@@ -465,6 +635,8 @@ def read_original_archives():
     check_bytes(first_physical, original['preseed_source_physical_before'])
     check_bytes(last_physical, original['preseed_source_physical_after'])
     assert first_physical == last_physical and set(json.loads(first_physical)) == set(row['path'] for row in before_rows)
+    report['original_normal_physical_readback'] = check_original_normal_physical(
+        members, original, before_rows, after_rows, authority)
     captured_before = original['captured_inputs_before']
     captured_after = original['captured_inputs_after']
     assert type(captured_before) is dict and type(captured_after) is dict
@@ -630,10 +802,10 @@ try:
     assert report['source_before']['source_bytes'] == SOURCE_BYTES and all(r['matches_git'] for r in before)
     report['fresh_checkout_all_blobs_modes_and_bytes_match'] = True
     authority_raw = retain(SOURCE / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json')
-    assert len(authority_raw) == 115076 and hashlib.sha256(authority_raw).hexdigest() == AUTHORITY_SHA256
+    assert len(authority_raw) == 115403 and hashlib.sha256(authority_raw).hexdigest() == AUTHORITY_SHA256
     authority = json.loads(authority_raw)
     assert set(authority) == {'paths', 'schema'}
-    assert len(authority['paths']) == 1914 and authority['paths'] == sorted(set(authority['paths']))
+    assert len(authority['paths']) == 1919 and authority['paths'] == sorted(set(authority['paths']))
     download_inputs()
     read_original_archives()
     preparation_raw = retain(PREPARATION / 'report.json', PREPARATION_PIN)
@@ -643,7 +815,11 @@ try:
     assert prep['source_phase_recipe_profile'] == 'current-source-length-frame-v1'
     assert prep['qualification_factory_profile'] == 'current-word-factory-v1'
     assert prep['reference_vm_profile'] == 'current-guarded-word-v1'
-    assert prep['source_count'] == 1914 and prep['phase_count'] == 60
+    assert prep['source_count'] == 1919 and prep['phase_count'] == 60
+    assert prep['core_component_profile'] == 'current-budgeted-core-components-v1'
+    assert prep['core_pipeline_profile'] == 'current-core-native-pipeline-v1'
+    assert prep['private_header_profile'] == 'private-header-core-native-pipeline-v1'
+    assert prep['changed_sources'] == [] and prep['changed_development_artifacts'] == []
     assert tuple(row['label'] for row in prep['calls']) == EXPECTED_CALL_LABELS
     assert all(row['returncode'] == 0 and row['process_ownership']['preparation_completed']
         and not row['process_ownership']['timed_out']
@@ -656,13 +832,13 @@ try:
     retain(SOURCE / 'docs/HIA_SELFHOST_CORE_SUPPORT.json', prep['native_contract'])
     sources_raw = retain(PREPARATION / 'source-manifest.json')
     sources = json.loads(sources_raw)
-    assert len(sources) == 1914 and set(sources) == set(authority['paths'])
+    assert len(sources) == 1919 and set(sources) == set(authority['paths'])
     retain(PREPARATION / 'source-manifest.hiasxm', prep['source_manifest'])
     source_pins = json.loads(retain(PREPARATION / 'after-source-pins.json'))
     development_plans = {'examples/hia_bootstrap/cold_build_plans/build-plan.json',
         'examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json'}
     assert not set(authority['paths']).intersection(development_plans)
-    assert len(source_pins) == 1916 and set(source_pins) == set(authority['paths']) | development_plans
+    assert len(source_pins) == 1921 and set(source_pins) == set(authority['paths']) | development_plans
     for name, expected in source_pins.items():
         retain(SOURCE / name, expected)
     original_seed_raw = retain(SUPPLIER / 'preseed-original-report.json', PRESEED_PIN)
@@ -723,12 +899,12 @@ try:
         assert inner['passed'] and inner['source_head'] == HEAD and inner['source'] == str(SOURCE)
         assert not inner['whole_cold_qualified'] and not inner['whole_native_delivery_qualified']
         if label == 'construct':
-            assert inner['source_count'] == 1914 and len(inner['stages']) == 7
+            assert inner['source_count'] == 1919 and len(inner['stages']) == 7
             assert inner['native_qualification_limit_seconds'] == 180
             assert inner['native_cleanup_limit_seconds'] == 3 and inner['outer_observer_limit_seconds'] == 360
             assert inner['terminal'] and inner['current_source_hashes_preserved']
         else:
-            assert inner['current_source_count'] == 1914 and len(inner['cases']) == 2
+            assert inner['current_source_count'] == 1919 and len(inner['cases']) == 2
             assert [r['mode'] for r in inner['cases']] == [0, 1]
             assert all(r['passed'] and r['returncode'] == 0 for r in inner['cases'])
             assert inner['all_exported_files_exact'] and inner['no_legacy_language_files']
