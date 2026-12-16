@@ -18,9 +18,9 @@
 
 本稿核对完整受跟踪目录和真实来源关系，对关键实现作完整文件审查及定向实际验证。本次冻结的实际产品候选 **Hepta 4a53fcfe** 为 **11,433 文件／726,710,458 字节**，**Runtime fe1e1d50** 为 **9,753 文件／407,277,585 字节**，完整 Git Merkle 均已独立重算。同期观察的 Hepta main 已进到 **0ca4420d**，为 **3,441 文件／93,714,057 字节**；Runtime main 仍为 **f9dfe4f4**。库存包括测试、文档和原件，不代表语言覆盖率。全目录审计也不等于每行均经形式化证明。[112] [146]
 
-## 最新实施与原始结果（修订 21）
+## 最新实施与原始结果（修订 22）
 
-**4a53 的正常准备已实际通过 11 个调用，完整原件已独立回读；原生 CLI 的加载依赖捕获缺口已修复，1,918 项源码后继的正常目录生成及八项数据控制通过。固定字段候选的四次真实编译均成功，并逐字恢复原／新各自机器码；独立 128 函数模块的七阶段／五次原生调用也已通过，完整重定位后的机器码关系已独立核对。1,918 来源的正常发行包三步和八项全源测试已返回成功，完整原件复核继续进行。正常模块生产链、最终共同来源的冷资格、安装及平台仍须实际完成，九项整体出口均保持开放。**
+**4a53 的正常准备已实际通过 11 个调用，完整原件已独立回读；原生 CLI 的加载依赖捕获缺口已修复，1,918 项源码后继的正常目录生成及八项数据控制通过。固定字段候选的四次真实编译均成功，并逐字恢复原／新各自机器码；独立 128 函数模块的七阶段／五次原生调用也已通过，完整重定位后的机器码关系已独立核对。1,918 来源的正常发行包三步和八项全源测试已成功并完成独立原件复核；新 128 函数原生编译器也已实际编译原／新两套完整自身源码。十四条局部数学与部分内存读取命题通过 Lean。正常模块生产链、最终共同来源的冷资格、安装及平台仍须实际完成，九项整体出口均保持开放。**
 
 | 工作项 | 已取得的实际结果 | 尚缺的真实验收 |
 | --- | --- | --- |
@@ -34,7 +34,7 @@
 | 三函数工作区候选 | 8 次正常原生构建、6 次有限 driver 调用均 rc0；三个完整 journal 与回执逐字节相同 | 三组对照一组变慢，性能 HOLD；预算和全链尚未验收 |
 | 四项已有性能候选 | 泛型大分块、窄 stdout 分块、SHA 八轮和三函数工作区均有完整原件 | 结果混合，全部性能 HOLD |
 | 当前 Core 原生 CLI | HIA packer 八项控制、01f87 加载依赖两项控制、bbe46 的 1,918 目录生成／校验／八项数据控制通过 | 最终共同来源正常准备、同源冷资格与真实五次组件调用 |
-| 编译器固定字段 | 四次真实编译 rc0；原／新各自机器码完全一致；128 模块源关系八项控制通过 | 新模块的真实生成／链接、正常生产链及完整冷资格 |
+| 编译器固定字段 | 四次原生对照、128 模块七阶段／五调用、链接产物两次完整源码编译均成功；十四条局部 Lean 命题通过 | 显式 1,919 来源正常生产接线及完整冷资格 |
 | LAN 与手机 | 7 个配置别名 uname 和 Android16／API36／arm64 身份已核实 | 每个目标的实际加载、执行和持久应用 |
 
 ### 实际产品源码与完整三输出
@@ -71,7 +71,7 @@ CLI 仍要求完整同源冷报告、三代实际编译器、construction、七�
 
 该 package 域的五项数据控制已实际通过，零跳过；Root 重新读取全部 225 个来源文件、5,801,016 字节及物理记录，精确匹配 fe62 的公开 Git 树，前后图及三份固定输入完全一致。进程 0.918130378 秒、外层 1.252373247 秒，原 180 秒和 3+3 清理保留，根进程已回收且无残组；没有宣称 ECHILD。首次恢复目录缺少导入文件导致的 loader 失败完整保留，产品源码未为此改动。正常 11 调用的唯一 run49810302076 / job153465277146 已实际返回 FAIL。原件显示内部十一条命令 rc0，后置物理检查拒绝了三项内容及模式不变、仅 mtime/ctime 改变的幂等重写；Root 已独立全读 107 成员、34,335,000 展开字节，逐项核对十一组 owner/request/streams 和两对完整 11,446 文件源码／物理图，并重建前后 Git 树。三项写入均有固定正常作者来源，只有 mtime/ctime 不同。14 个实际内容变化形成 **5851ea5204d12190c0ca5df701148313b8c89951**，tree **d49631cbd321252e44278184564a51c81e5e48e6**，11,446 文件／713,342,496 字节；没有创建或补造 prepared.index。原 FAIL 保留，十一条产品命令没有重跑。[162] [163] [164]
 
-在这份 5851 实际源树上，正常发行包 generate／check／八项全源 controls 已分别返回 rc0：25.419894617、15.507688484、53.684643093 秒，外层 107.869484955 秒，八项零失败／错误／跳过。Root 已完整复核其固定观察器、五处来源绑定和整个源目录 INDEX；执行结果与三输出的独立全量复核仍在进行。这一后继成功不覆盖前序观察器 FAIL，也不授予冷链或安装资格。[165]
+在这份 5851 实际源树上，正常发行包 generate／check／八项全源 controls 已分别返回 rc0：25.419894617、15.507688484、53.684643093 秒，外层 107.869484955 秒，八项零失败／错误／跳过。Root 已独立全读 20 份原件、四份完整源码图、当前 11,448 个文件的全文及物理记录，并将 379 个历史端点／43,024,824 字节逐项对上真实 d869 Git 对象。原压缩 history 为 13,538,800 字节／033e8e02，解压 59,549,950 字节，小于原 64 MiB 上限。只有原定三输出变化，最终实际树为 **8dad5fcd2ca818a61c3791c72d680bbb1aabe93e**，11,448 文件／726,986,034 字节。原 observer 的正常准备 FAIL 独立保留，不授予冷链或安装资格。[165] [168]
 
 ### 安装后包内输入归属：源码和五项数据控制
 
@@ -145,13 +145,15 @@ Root 完整读回 phase／outer／独立数据 reader，并核读本地原 ZIP �
 
 独立 **128 函数 Core 源契约** 对候选与 predecessor 两份 HIA 均完整准入，179 调用逆转并删去完整 f127 后必须逐字恢复旧 canonical Core。六个原类型／资源检查函数全文不变，分区算法只将总数 127 改为 128。实际前端 64 定义＋53 imports、925 块／4,620 操作，helpers 64 定义、602 块／3,567 操作；仍只有前端到 helpers 的导入。8 项源数据控制通过，15.872498733 秒；Root 全读 159 成员、23,601,164 字节原件，对 95 个固定输入、9 个实际产品和四个完整 BP 请求独立核对，另将 81 份既存输入绑定到各自原 Git 来源。随后七个实际阶段／五次原生组件调用全部成功，外层 14.251263511 秒；两个 frontend、两个 object 和 linker 均使用原 30 秒预算，prepare／inspect 使用原 60 秒，3+3 清理后 ECHILD。两个模块形成 **720,896 字节 ELF／1b3af582ff3ebbfb83db968aae596f0cf7d540e1**。Root 全读 443 成员、58,954,519 展开字节，核对 155 个源码与 119 个已归档固定输入，逐项重算全部 **1,116 处实际 rel32**，两对象全文仅施加实际重定位后与最终 ELF 对应区域逐字相等。[160] [166]
 
-f127 的完整 227 字节对象正文与最终 ELF 对应正文相同，函数内部没有重定位，存在 99 个实际跨模块调用点。这里只核对产生机器码的关系，最终 720,896 字节编译器在该观察中尚未执行；后继正在用两套完整自身源码分别作正向编译。该 helper 的 internal slots／budget ABI 返回 u64，不能直接套用现有要求 packed-u32 结果的 public SafeCore profile。已保管的 120 个固定输入包含一份配置解释器声明，解释器本体未塞入 ZIP；没有把声明当成执行代码证明。[166]
+f127 的完整 227 字节对象正文与最终 ELF 对应正文相同，函数内部没有重定位，存在 99 个实际跨模块调用点。该七阶段观察本身只生成机器码。后继已实际用这份 720,896 字节编译器完成两次完整自身源码编译：477,114 字节原源得到 650,214 字节／0dcf581f；477,549 字节候选源得到 650,370 字节／684cc0ed。两次各 3 阶段／1 原生调用，外层分别 11.078382962、11.104972918 秒，原 60／30／60 与 3+3 清理不变，均 ECHILD。Root 全读 346 成员、39,387,276 展开字节，两份完整输出缓冲（含 A5 尾）、各 1 MiB workspace、输入与 16 字节结果槽均匹配绑定原件。新编译结果在这两次观察中未再执行，也未登记正常 COMPONENT_PRODUCTION 或冷资格。[169] 该 helper 的 internal slots／budget ABI 返回 u64，不能直接套用现有要求 packed-u32 结果的 public SafeCore profile。已保管的 120 个固定输入包含一份配置解释器声明，解释器本体未塞入 ZIP；没有把声明当成执行代码证明。[166]
 
 ### 私有读取的初始化前提与实际 Lean 检查
 
 八字节读取扩大了原四字节读取的访问范围，低位 mask 本身不能证明新增字节可读。实际 Core 的入口数据分析确认：三个早返分支之外，f0 必须先完成 b8 / operation 5 的 `fill_range(w,0,256,0)`，随后才有相关读取；此前唯一 f36 是无 buffer load 的 `put(w,432,1)`。f127 的逆向调用闭包为 106 个 workspace 函数、1,320 条原 w 传递边，179 处最大 offset=248，因此每次八字节仍在局部已初始化头部内。此计数针对 f127 闭包，与先前包含原 names-table 域的 107 函数集合不同。[160]
 
-**11 条局部数学命题已由固定 Lean 4.19.0 实际检查通过。** 证明覆盖任意八个 byte 的小端打包与低 32 位提取、字宽界、256 字节前缀初始化、普通写入及写入序列保持初始化，以及八字节字段处于已声明 workspace 内。source **3d99b2dab43b3021a1587c4a9d7a985521b929de**、run49809615029 / job153462864403，实际 4.070009655 秒；两模块 rc0，7 个来源与 809 个 checker 文件前后完整记录相同，清理 ECHILD。Root 全读 25 成员、1,037,185 展开字节；所有十一条 axioms 输出齐全，仅使用 Lean 的 propext／Classical.choice／Quot.sound，没有 sorryAx、native reduction 或 trustCompiler。[161]
+**14 条局部数学与部分内存读取命题已由固定 Lean 4.19.0 实际检查通过。** 前十一条覆盖任意八个 byte 的小端打包、低 32 位提取、字宽界、256 字节前缀初始化、写入保持初始化和 workspace 范围；新增三条把这些结论连接到 Option 表示的真实可失败读取：在八字节已初始化的前提下，32／64 位读取均成功，mask 后相同，并可由 fill＋任意有限普通 writes 推出。[161] [170]
+
+最终 source **8aaf8b2b98717a2eab067198eb6645ab342c35fe**，run **49821445064 / job153504639819**，实际 **5.448513337 秒**，两模块 rc0。Root 全读 25 成员、1,293,632 展开字节，七份提交来源与 809 份 checker 完整前后记录相同，原 180+3 owner 清理均 ECHILD；十四条 axiom 输出完整，只用 propext／Classical.choice／Quot.sound，无 sorryAx、native reduction 或 trustCompiler。新增连接命题首轮 run49819213506 有两个未解目标，原因是局部等式中的 index+0 未与目标同步归一化；唯一修复为证明体添加一行 Nat.add_zero 重写，完整逆去恢复原文件，命题、定义、假设及 checker 均未改变，失败原件保留。[170]
 
 首轮 run49805697358 因误将保留字 `at` 用作变量名而失败，全部诊断、24 成员原 ZIP 与未完成状态保留。修复只有 26 处绑定变量 alpha 改名，完整逆变换可恢复原源，命题与假设未改变。该 Lean 模型尚未机器检查实际 f0 CFG 的支配关系、物理借用生命周期、目标 ISA／ABI、全编译器或耗尽预算语义；这些仍是后继证明义务。AI MAX 的一次 checker 环境准备在首个文件写入时遇到磁盘配额错误，未启动 Lean，未混入成功结果。[161]
 
@@ -173,7 +175,7 @@ main 的 process-owner 增加内核 children 快读及 pidfd wait；源码和新
 
 现场 manifest 原请求保留历史启动 rc127／认证输出 UNKNOWN；路径后来存在不改变历史失败，未换 key 重放。当前手机只读身份为 XT2551_3、Android16、API36、arm64-v8a、SM8750，没有安装新 APK 或执行本次 HIA 原生产物。旧完整结果及失败保留在[修订19](https://github.com/TrillionniumFoundation/Hepta/blob/b0ab236186c4d541777ddfd240a4e1f299dfc3df/docs/audit/HEPTA_ARCHITECTURE_AUDIT_38B4_ZH.md)及固定原件。[119] [136]
 
-新增三个部分内存读取连接命题已形成源提交 **89a6261aee9aea82799d99f16fcd4049a7f1e526**：以 Option 显式表示未初始化读取失败，证明八字节可读时两种实际读取均成功且 mask 后相等，并把它接到 fill＋普通 writes 的初始化结论。原十一命题逐字保留，新增总数十四条的 Lean 运行 **49819213506** 尚待结果；本稿只把先前十一条记为已通过。[167]
+后续正常接线正在增加显式 1,919 项来源版本，将新的私有头部 HIA 纳入真正冷启动来源；旧 127／1,918 路径保持独立。通用模块容量工作将保持每模块原 8,192 操作界，验证总程序超过该数的多模块路径，不以修改旧上限代替实际验证。
 
 ## 二、独立语言与直接机器码究竟意味着什么
 
@@ -414,7 +416,7 @@ leaf 比较保留了完整输入正确性和 ABI 约束，但计时没有包括 
 [68]: evidence/archive-get-component-38b4/v1/README.md
 [69]: https://github.com/TrillionniumFoundation/Hepta/commit/573ee13e6b0a2034bbca493950f392168d099e7a
 [110]: https://github.com/TrillionniumFoundation/Hepta/blob/7e9b27d170fb0c8e653e0c9fa73d4b0b5994bdc5/hepta/hia_verified_simd_check.py
-[112]: evidence/current-progress-38b4/v21/COMPLETE_REPOSITORY_INVENTORY.json
+[112]: evidence/current-progress-38b4/v22/COMPLETE_REPOSITORY_INVENTORY.json
 [113]: https://github.com/TrillionniumFoundation/Hepta/tree/36b5569a6e2cd7245ed06a5b3cdc7793dbbb8c20/docs/audit/evidence/native-archive-lz-branches-38b4/final-current-construct-original-v1
 [114]: https://github.com/TrillionniumFoundation/Hepta/actions/runs/49752910836
 [115]: https://github.com/TrillionniumFoundation/Hepta/actions/runs/49751622283
@@ -453,7 +455,7 @@ leaf 比较保留了完整输入正确性和 ABI 约束，但计时没有包括 
 [143]: https://github.com/TrillionniumFoundation/Hepta/blob/0ca4420df08f2223a8b8a8bcf83363d0ab7729d1/docs/HIA_WORD_MEMORY_V9.md
 [144]: https://github.com/TrillionniumFoundation/Hepta/actions/runs/49760122505
 [145]: https://github.com/TrillionniumFoundation/Hepta/actions/runs/49760122169
-[146]: evidence/current-progress-38b4/v21/PROGRESS_SUMMARY.json
+[146]: evidence/current-progress-38b4/v22/PROGRESS_SUMMARY.json
 [147]: https://github.com/TrillionniumFoundation/Hepta/tree/cf6a85e222108a23ca61f8effc203eda21c9191c/docs/audit/evidence/native-archive-lz-branches-38b4/frame-workspace-candidate-v1/normal-source
 
 [148]: evidence/current-progress-38b4/v21/CURRENT_PREPARE_SOURCE_ROOT_PEER.json
@@ -476,4 +478,8 @@ leaf 比较保留了完整输入正确性和 ABI 约束，但计时没有包括 
 [164]: evidence/current-progress-38b4/v21/CORE_PIPELINE_1918_NORMAL_ROOT_READBACK.json
 [165]: evidence/current-progress-38b4/v21/CORE_PIPELINE_1918_PACKAGE_BOUND_ROOT_PEER.json
 [166]: evidence/current-progress-38b4/v21/PRIVATE_CORE128_NATIVE_ROOT_READBACK.json
-[167]: https://github.com/TrillionniumFoundation/Hepta/commit/89a6261aee9aea82799d99f16fcd4049a7f1e526
+[167]: https://github.com/TrillionniumFoundation/Hepta/commit/8aaf8b2b98717a2eab067198eb6645ab342c35fe
+
+[168]: evidence/current-progress-38b4/v22/CORE_PIPELINE_1918_PACKAGE_ROOT_READBACK.json
+[169]: evidence/current-progress-38b4/v22/PRIVATE_CORE128_ORDINARY_ROOT_READBACK.json
+[170]: evidence/current-progress-38b4/v22/private-header-lean/README.md

@@ -1,0 +1,64 @@
+/home/runner/work/_temp/hia-private-header-proof/work/HiaPrivateHeaderWord32.lean:148:2: error: unsolved goals
+case intro.intro.intro.intro.intro.intro.intro.intro.refine_1
+memory : Memory
+index : Nat
+initialized : WordInitialized memory index
+a : Byte
+ha : memory (index + 0) = some a
+b : Byte
+hb : memory (index + 1) = some b
+c : Byte
+hc : memory (index + 2) = some c
+d : Byte
+hd : memory (index + 3) = some d
+e : Byte
+he : memory (index + 4) = some e
+f : Byte
+hf : memory (index + 5) = some f
+g : Byte
+hg : memory (index + 6) = some g
+h : Byte
+hh : memory (index + 7) = some h
+⊢ ((memory index).bind fun a => some (pack32 a b c d)) = some (pack32 a b c d)
+/home/runner/work/_temp/hia-private-header-proof/work/HiaPrivateHeaderWord32.lean:149:2: error: unsolved goals
+case intro.intro.intro.intro.intro.intro.intro.intro.refine_2
+memory : Memory
+index : Nat
+initialized : WordInitialized memory index
+a : Byte
+ha : memory (index + 0) = some a
+b : Byte
+hb : memory (index + 1) = some b
+c : Byte
+hc : memory (index + 2) = some c
+d : Byte
+hd : memory (index + 3) = some d
+e : Byte
+he : memory (index + 4) = some e
+f : Byte
+hf : memory (index + 5) = some f
+g : Byte
+hg : memory (index + 6) = some g
+h : Byte
+hh : memory (index + 7) = some h
+⊢ ((memory index).bind fun a => some (pack64 a b c d e f g h)) = some (pack64 a b c d e f g h)
+'HiaPrivateHeaderWord32.pack32_bounded' depends on axioms: [propext, Quot.sound]
+'HiaPrivateHeaderWord32.masked_low32' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiaPrivateHeaderWord32.masked_little_endian_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiaPrivateHeaderWord32.packed_word64_bounded' depends on axioms: [propext, Quot.sound]
+'HiaPrivateHeaderWord32.field_eight_within_prefix' depends on axioms: [propext, Quot.sound]
+'HiaPrivateHeaderWord32.initialized_header_word_readable' depends on axioms: [propext, Quot.sound]
+'HiaPrivateHeaderWord32.filled_header_word_initialized' depends on axioms: [propext, Quot.sound]
+'HiaPrivateHeaderWord32.write_preserves_initialization' depends on axioms: [propext]
+'HiaPrivateHeaderWord32.writes_preserve_initialization' depends on axioms: [propext]
+'HiaPrivateHeaderWord32.filled_then_written_header_readable' depends on axioms: [propext, Quot.sound]
+'HiaPrivateHeaderWord32.header_word_inside_workspace' depends on axioms: [propext, Quot.sound]
+'HiaPrivateHeaderWord32.initialized_reads_match' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'HiaPrivateHeaderWord32.initialized_read64_mask_eq_read32' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'HiaPrivateHeaderWord32.filled_then_written_read64_mask_eq_read32' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
