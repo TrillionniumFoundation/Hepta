@@ -1,0 +1,66 @@
+name: Fixed slot status normal generation
+
+on:
+  push:
+    branches: ['audit/hia-slot-status-normal-generation-38b4-v4']
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    name: Normal authors / ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [native-c703-v1, agent-extended-v1]
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTHONHASHSEED: '0'
+      GIT_OPTIONAL_LOCKS: '0'
+    steps:
+      - name: Checkout fixed observation runner
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: runner
+          ref: ${{ github.sha }}
+      - name: Checkout exact Hepta input
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: 573ee13e6b0a2034bbca493950f392168d099e7a
+          persist-credentials: false
+          path: source
+      - name: Select original normal-author Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.12'
+          check-latest: false
+      - name: Prepare pinned hosted dependencies
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/slot-generation-venv"
+          "$RUNNER_TEMP/slot-generation-venv/bin/python" -m pip install --no-cache-dir jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0
+      - name: Run normal authors and original strict source gate once
+        env:
+          SLOT_HEPTA_SOURCE: ${{ github.workspace }}/source
+          SLOT_GENERATION_OUT: ${{ runner.temp }}/slot-generation/original
+          SLOT_CONTRACT_PROFILE: ${{ matrix.profile }}
+          PYTHONPATH: ${{ github.workspace }}/runner
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/slot-generation-venv/bin/python" -B "$GITHUB_WORKSPACE/runner/observe_generation.py"
+      - name: Preserve full originals, partial outputs and maps
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: slot-generation-${{ matrix.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/slot-generation/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 14
