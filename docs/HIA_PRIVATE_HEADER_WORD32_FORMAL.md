@@ -18,10 +18,28 @@ bytes. Filling the first 256 bytes makes every eight-byte read at an offset
 at most 248 initialized. Ordinary byte writes preserve this property. A live
 workspace of at least 1,048,576 bytes contains every such read.
 
-Eleven named theorems are printed with their axiom dependencies. The checker
+Fourteen named theorems are printed with their axiom dependencies. The checker
 rejects an unsuccessful Lean invocation, a missing theorem report, changed
 source or checker files, and any reported sorryAx, native-reduction or
 trust-compiler admission.
+
+## Partial-memory read refinement
+
+The model defines read32 and read64 as Option-valued reads from the same
+partial memory. Under eight initialized bytes, both reads return a value and
+masking the 64-bit result returns the 32-bit result. A third composition
+theorem derives that equality after the 256-byte fill and any finite sequence
+of ordinary byte writes. This joins the existing arithmetic and initialization
+lemmas without assuming that absent upper bytes can be ignored. The original
+eleven theorems and all their hypotheses remain unchanged.
+
+The module experiment's canonical HIA is 477549 bytes, Git
+4bba48ea35f011df44377232ba46595290298138; its complete Core JSON is 1190239
+bytes, Git 4411ae7de7fb94ac192cdb5e07f388fd7016caa5. The new f127 helper uses
+the internal slot and budget ABI and returns u64. The existing public borrowed
+SafeCore u32-result profile does not admit that ABI. Relating this memory model
+to the helper's exact 227 native bytes, its budget debit and caller invariants
+remains a separate refinement obligation.
 
 ## Connection to the actual candidate
 

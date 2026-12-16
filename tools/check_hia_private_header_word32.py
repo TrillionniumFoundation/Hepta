@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.hia_selfhost_process_owner import run_owned
 
-THEOREMS = ["pack32_bounded","masked_low32","masked_little_endian_word","packed_word64_bounded","field_eight_within_prefix","initialized_header_word_readable","filled_header_word_initialized","write_preserves_initialization","writes_preserve_initialization","filled_then_written_header_readable","header_word_inside_workspace"]
+THEOREMS = ["pack32_bounded","masked_low32","masked_little_endian_word","packed_word64_bounded","field_eight_within_prefix","initialized_header_word_readable","filled_header_word_initialized","write_preserves_initialization","writes_preserve_initialization","filled_then_written_header_readable","header_word_inside_workspace","initialized_reads_match","initialized_read64_mask_eq_read32","filled_then_written_read64_mask_eq_read32"]
 SOURCE_PATHS = (
     "formal/HiaInitializationPrefix.lean",
     "formal/HiaPrivateHeaderWord32.lean",
