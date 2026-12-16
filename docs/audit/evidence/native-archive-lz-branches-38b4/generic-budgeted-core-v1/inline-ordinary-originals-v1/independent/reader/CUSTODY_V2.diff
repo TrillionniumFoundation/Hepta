@@ -1,0 +1,13 @@
+--- unexecuted_v1
++++ sealer_v2
+@@ -60,6 +60,10 @@
+ for rel in ('SOURCE_COMMIT.json','SOURCE_FILES.json','SOURCE_ADDITIONS.json','SOURCE_STATIC.json','SELECTOR.diff','SELECTOR_REPLACEMENTS.json','CLI.diff','PUBLIC_SOURCE_READBACK.json','OBSERVATIONS_FROZEN.json'):
+  add(ROOT/rel,'source-binding/'+rel)
+ add(P/'inline-ordinary-readback-v1/READBACK.json','readers-and-binding/READBACK.json')
++for rel in ('INLINE_ORDINARY_EXECUTION_TOOL_RECORDS.json','INLINE_ORDINARY_READBACK_TOOL.json','INLINE_FULL_PUBLISHED.json'):
++ add(P/rel,'readers-and-binding/'+rel)
++for p in sorted((P/'inline-ordinary-peer-receipts').iterdir()):
++ if p.is_file():add(p,'peers/'+p.name)
+ add(Path(__file__),'readers-and-binding/seal_originals.py')
+ items['FROZEN_INPUTS.json']=(wire(restoration),stat.S_IFREG|0o600)
+ items['CONFIGURED_RUNTIME_EXCLUSION.json']=(wire({'runtime':host,'complete_runtime_bytes_checked':True,'runtime_copied':False,'executed_python_code_attested':False}),stat.S_IFREG|0o600)
