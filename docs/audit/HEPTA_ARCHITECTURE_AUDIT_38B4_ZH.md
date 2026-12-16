@@ -4,9 +4,36 @@
 
 **Hepta 已有独立的 Core 表示、语义检查和多条直接机器码生成路径，也有真实原生组件、有限自举、MCP 集成与形式化证据；当前还不能称为“全 Core 自举、完整原生产品交付、所有设备可用或全语言编译正确性已经证明”。** 这些是不同的工程命题，必须由各自的实际调用链和原件支持。
 
-本次冻结的原生候选目录与不断更新的主分支分别记账；前者有 11,344 项文件，最新主分支的实际证明原件对应 3,428 项 Git 条目。目录大小包含实现、工具、测试、文档与原件，不能解释为语言覆盖率，也不能直接换算成完成百分比。本次审计包括精确来源核对、针对性源码审查、正常作者、有限执行及原件复核，不等于对整仓每一行作了形式化证明。
+下文保留的旧正常基线与不断更新的主分支分别记账；旧基线有 11,344 项文件，已核读的主分支证明原件对应 3,428 项 Git 条目。目录大小包含实现、工具、测试、文档与原件，不能解释为语言覆盖率，也不能直接换算成完成百分比。本次审计包括精确来源核对、针对性源码审查、正常作者、有限执行及原件复核，不等于对整仓每一行作了形式化证明。
 
-## 最新实施增量与剩余验收（修订 12）
+## 最新实施增量与剩余验收（修订 13）
+
+当前正常组合来源 **1c220c2b** 已合入 33 项真实差量，共 11,347 文件、722,368,835 字节；新 NDU 构造来源 **47e6609d** 在此基础上仅新增独立构造入口。新来源的资格必须来自其自身运行。[79][86]
+
+| 实施项 | 实际结果 | 待完成 |
+| --- | --- | --- |
+| 第 12 个工具 | 34 个正常作者覆盖 94 个输出；最后 23 次调用成功，三项一致性方法零跳过通过；31 项差量已合入 | 安装后 Worker、MCP 与持久恢复 |
+| 汇编作者同步 | 两个作者通过；基础 Core 从 451,157 减到 449,947 字节，bulk Core 464,026 字节保持原样 | 新来源完整构建与冷启动 |
+| 目录验收器 | 原三项控制两项通过、一项夹具错误；仅修正并重跑该项后通过 | 实际新 Agent 与安装后 MCP 验收 |
+| fresh61 | 61 次 producer 调用全返回 0，完整六产品／16 来源／七根核同 | 外层 adapter 保留 FAIL；身份记录策略修正尚未执行 |
+| normal11 | 两个生成器通过，第三项因新 Core 的 NDU 来源摘要不符而拒绝；未超时、源字节未变 | 新 NDU 的原五阶段构造 |
+| 完整编译器 | 127 函数、1,526 块、8,183 操作完成两对象链；5 次原生组件调用通过 | 最终程序实际编译、固定点与语义变异 |
+
+Runtime 最后一段生成耗时 166.767 秒，816 份完整原件已公开；新服务尚未部署。汇编正常作者耗时 29.208 秒，仅基础 Core 和 source map 两项字节改变，未采用收益不稳定的 scalar 快路。[79][80][81]
+
+fresh61 的 producer owner 耗时 13.677 秒。外层 adapter 将同一来源的 identity=True 与 identity=False 记录直接比较而失败。独立完整读回 240 原件、183 调用流及全部源清单，确认实际字节和物理记录未变；原 FAIL 保留，修正未执行。[82]
+
+normal11 观察耗时 12.236 秒，清理完整。NDU 的 89 项来源中仅基础 Core 改变，其余 88 项相同。47e6609d 保留原 205 次调用、双重完整构建、八个发布成员及 180／120／20／30 秒内层限制；新 CI 观察器全文审查完成，构造完成前仍记未通过。[83][86]
+
+完整编译器生成 720,896 字节 ELF 与 256 字节描述。全部 127 个函数体、54 个导入接口、1,117 处重定位及最终完整 text 已独立核对；原 128 函数／1,536 块／8,192 操作上限保持不变。目标程序尚未执行。[84]
+
+26 文件独立审查发现宿主 frame 模型把最大零基槽索引与槽数混用，多算 16 字节；未确认原生误编译。新 ABI 的 u32 结果物理写入 8 字节，调用方配置 16 字节结果槽。四份普通调用入口源码已固定到6bd09728，主模块全文审查完成；八项数据控制与目标调用均未执行。[85][87]
+
+接下来依次完成新 NDU、显式 profile 与正常生成、同源 fresh61／normal11、construct/export、原完整 cold／post-bootstrap／release／install／verify／installed-source-rebuild；编译器正向调用与语义闭环并行推进。九项整体出口仍开放。
+
+工作区离线前已完整检查的 Root 归档为 106 成员、21,347,140 展开字节，10,347,940 字节 ZIP 尚未上传。本修订区分已有公开完整原件、Root 观察摘要与待恢复归档；远端源码、Runtime、fresh61 和完整 Core 构建原件均已固定。[88]
+
+## 上一检查点实施记录（修订 12，保留历史来源）
 
 当前实际开发已超过下面记录的 `27cf7220` 旧基线。原验收结果仍只属于其自身源码；新增源码必须经过自己的正常生成、构建、冷启动、安装及重建。当前正在推进两条直接解决旧冷启动超时的实现：参考 VM 的受检查字宽访问，以及汇编准入中纯标量边的资源检查快路。完整冷链的 180 秒上限、两个 worker 和清理要求保持原样。
 
@@ -363,3 +390,14 @@ leaf 比较保留了完整输入正确性和 ABI 约束，但计时没有包括 
 [76]: evidence/current-progress-38b4/v12/CFG_BUILD_RESULT.json
 [77]: evidence/current-progress-38b4/v12/LOOP_BUILD_RESULT.json
 [78]: evidence/current-progress-38b4/v12/ORIGINALS_PARTS.json
+
+[79]: evidence/current-progress-38b4/v13/COMBINED_SOURCE.json
+[80]: https://github.com/TrillionniumFoundation/Hepta/commit/c840adaea83be06bb173d68d4375537665373b1f
+[81]: evidence/current-progress-38b4/v13/PROGRESS_SUMMARY.json
+[82]: evidence/current-progress-38b4/v13/FRESH61_ACTUAL_READBACK.json
+[83]: evidence/current-progress-38b4/v13/PROGRESS_SUMMARY.json
+[84]: evidence/current-progress-38b4/v13/CORE_BUILD_READBACK.json
+[85]: https://github.com/TrillionniumFoundation/Hepta/commit/4fdd38ace8118b3042f70d48111c4281d2306d37
+[86]: https://github.com/TrillionniumFoundation/Hepta/commit/47e6609d0df60ba7862f833e6908a290274ee57e
+[87]: https://github.com/TrillionniumFoundation/Hepta/commit/6bd097287051236c7b55ef8d677e8c12521e14f5
+[88]: evidence/current-progress-38b4/v13/PROGRESS_SUMMARY.json
