@@ -1,0 +1,35 @@
+--- retained/prepare_hia_current_budgeted_core_requests.py
++++ candidate/prepare_hia_private_header_core_requests.py
+@@ -1,4 +1,4 @@
+-"""Prepare the explicit source-bound complete 127-function compiler object requests.
++"""Prepare the explicit source-bound complete 128-function private-header compiler object requests.
+ 
+ This is a data interface. It does not invoke a compiler, object, linker,
+ machine-code adapter, or installed entry. Existing profiles are unchanged.
+@@ -13,8 +13,8 @@
+ if __package__ in (None, ""):
+     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+ 
+-from hepta.hia_current_budgeted_core_contract import (
+-    MAX_BYTES, prepare_current_core_object_requests,
++from hepta.hia_private_header_core_contract import (
++    MAX_BYTES, prepare_private_header_core_object_requests,
+ )
+ 
+ 
+@@ -29,12 +29,13 @@
+ def main(argv=None):
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--source", required=True, type=Path)
++    parser.add_argument("--predecessor-source", required=True, type=Path)
+     parser.add_argument("--projection", required=True, type=Path)
+     parser.add_argument("--output", required=True, type=Path)
+     parser.add_argument("--check", action="store_true")
+     args = parser.parse_args(argv)
+-    raw = prepare_current_core_object_requests(
+-        bounded_file(args.source), bounded_file(args.projection))
++    raw = prepare_private_header_core_object_requests(
++        bounded_file(args.source), bounded_file(args.predecessor_source), bounded_file(args.projection))
+     if args.check:
+         if bounded_file(args.output) != raw:
+             raise ValueError("output differs from the complete source-bound requests")

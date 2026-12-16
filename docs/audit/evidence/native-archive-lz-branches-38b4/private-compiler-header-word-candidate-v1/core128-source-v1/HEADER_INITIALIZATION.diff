@@ -1,0 +1,33 @@
+--- check_header_initialization.py
++++ check_header_initialization_v2.py
+@@ -14,7 +14,15 @@
+ pyraw=(S/'CANDIDATE_SOURCE.py.txt').read_bytes();assert pin(pyraw)['git_blob']=='864dbd9a7c2a477b1e577af9ff16e6fa8f3a0c67'
+ pt=ast.parse(pyraw);pfs={f.name:f for f in pt.body};names=json.loads((R/'candidate.names.json').read_bytes());assert names['private_header_word32']=='f127'
+ # Symbolic workspace transmission does not establish physical disjointness.
+-wfunctions={n:i for n,p in pfs.items() for i,a in enumerate(p.args.args) if a.arg=='w'}
++all_wfunctions={n:i for n,p in pfs.items() for i,a in enumerate(p.args.args) if a.arg=='w'}
++graph={n:{c.func.id for c in ast.walk(p) if isinstance(c,ast.Call) and isinstance(c.func,ast.Name) and c.func.id in pfs} for n,p in pfs.items()}
++relevant={'private_header_word32'}
++while True:
++ expanded=relevant | {n for n,targets in graph.items() if targets & relevant}
++ if expanded==relevant:break
++ relevant=expanded
++wfunctions={n:i for n,i in all_wfunctions.items() if n in relevant}
++assert relevant <= set(wfunctions)
+ w_edges=[];private=[]
+ for n,p in pfs.items():
+  for node in ast.walk(p):
+@@ -58,9 +66,10 @@
+   elif op=='call':
+    target=o['attrs']['function'];assert target=='f36' and a==[('resource',2),432,1]
+    helper=fs[target];ops=[x for bb in helper['blocks'] for x in bb['ops']]
+-   assert len(helper['blocks'])==1 and not calls(helper)
+-   assert [x['op'] for x in ops]==['int.cast','buffer.store.u64.le','const']
+-   assert helper['blocks'][0]['term']['op']=='ret'
++   assert len(helper['blocks'])==6 and not calls(helper)
++   assert {x['op'] for x in ops}=={'buffer.len','int.cast','compare.le','const','int.sub.wrap','bool.and','buffer.store.u64.le','compare.lt','int.add.wrap','buffer.store','int.shr.checked'}
++   # The generic writer has a short-range fallback, but no byte/word loads.
++   assert not any(x['op'].startswith('buffer.load') for x in ops)
+    prefixcalls.append({'block':bid,'operation':oi,'target':target,'arguments':a,'closed_helper_core':pin(wire(helper))})
+    val=0
+   else:raise AssertionError(('unexpected preinitialization operation',bid,oi,op))

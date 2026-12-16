@@ -1,0 +1,4345 @@
+{
+  "all_four_bp_requests_equal_independent_graph_data": true,
+  "all_inputs_physical_and_bytes_unchanged": true,
+  "candidate_modules": [
+    {
+      "bp_json_pin": {
+        "bytes": 714479,
+        "git_blob": "36430b2e9acb052a050c5ad36e90a6a4d82d9ef5",
+        "sha256": "15d944c4a7f8565b8fbc82c03069df4cf81429c64487cf675217a544e7db02aa"
+      },
+      "definitions": 64,
+      "imports": 53,
+      "module": "compiler_core_frontend"
+    },
+    {
+      "bp_json_pin": {
+        "bytes": 485488,
+        "git_blob": "ea0c4e08b1388bec07c6d9b140168ac4db2507c8",
+        "sha256": "32b17bc3170e7be099e52042f59d598caace4a2346bc8f6861c48e420730dffd"
+      },
+      "definitions": 64,
+      "imports": 0,
+      "module": "compiler_core_helpers"
+    }
+  ],
+  "complete_inverse_core_relation": {
+    "budget_equivalence_proved": false,
+    "candidate_core": {
+      "bytes": 1190239,
+      "git_blob": "4411ae7de7fb94ac192cdb5e07f388fd7016caa5",
+      "sha256": "a9920787af573ecae4ae11030d4a1c3f4de08c641cf738e1447dfdfda6b79ff6"
+    },
+    "complete_canonical_inverse_equal": true,
+    "full_compiler_equivalence_proved": false,
+    "generic_f39_and_eight_names_table_calls_unchanged": true,
+    "predecessor_core": {
+      "bytes": 1189419,
+      "git_blob": "aa9e47ca8e17fa67f7c6d16584a9ccc260e7e1ad",
+      "sha256": "93397443abc75f0719edd595753ee79022a5f7e48e9c930f9b99b40706293b61"
+    },
+    "predecessor_source": {
+      "bytes": 477114,
+      "git_blob": "939ff2b759465793faab3d48725ef51a84fb9028",
+      "path": "examples/hia_bootstrap/selfhost.hepta",
+      "sha256": "07ee6df7b1ff1ede23ba23434d1324f0de29dec461b6a24ec7bafc530decf37f"
+    },
+    "read_precondition": {
+      "arbitrary_external_private_helper_calls_qualified": false,
+      "caller_zero_fill_required_for_this_rewrite": false,
+      "live_readable_writable_extent_and_no_external_invalidation_required": true,
+      "local_initialization": "f0 b8 operation 5 fills workspace [0,256) before any reachable private read",
+      "public_entry": "f0",
+      "retained_initialization_source": "complete inverse preserves the f0 prefix and all resource forwarding",
+      "uninitialized_high_bytes_justified_by_mask": false,
+      "workspace_minimum_bytes": 1048576
+    },
+    "removed_helper": {
+      "bytes": 640,
+      "git_blob": "2dc8f8a348cfd5ec1569e8aa113124458ae68df2",
+      "sha256": "bf0f9b117be142e1a71d5176152fb46e70bcae9df6fd01f5bd0db4ba5c645a59"
+    },
+    "retargeted_call_sites": [
+      {
+        "block": "b8",
+        "function": "f0",
+        "offset": 8,
+        "operation": 26
+      },
+      {
+        "block": "b9",
+        "function": "f0",
+        "offset": 40,
+        "operation": 2
+      },
+      {
+        "block": "b13",
+        "function": "f0",
+        "offset": 8,
+        "operation": 12
+      },
+      {
+        "block": "b15",
+        "function": "f0",
+        "offset": 8,
+        "operation": 1
+      },
+      {
+        "block": "b17",
+        "function": "f0",
+        "offset": 8,
+        "operation": 1
+      },
+      {
+        "block": "b31",
+        "function": "f0",
+        "offset": 56,
+        "operation": 2
+      },
+      {
+        "block": "b32",
+        "function": "f0",
+        "offset": 8,
+        "operation": 1
+      },
+      {
+        "block": "b33",
+        "function": "f0",
+        "offset": 40,
+        "operation": 1
+      },
+      {
+        "block": "b36",
+        "function": "f0",
+        "offset": 40,
+        "operation": 9
+      },
+      {
+        "block": "b41",
+        "function": "f0",
+        "offset": 40,
+        "operation": 2
+      },
+      {
+        "block": "b53",
+        "function": "f0",
+        "offset": 56,
+        "operation": 1
+      },
+      {
+        "block": "b64",
+        "function": "f0",
+        "offset": 56,
+        "operation": 1
+      },
+      {
+        "block": "b5",
+        "function": "f1",
+        "offset": 80,
+        "operation": 3
+      },
+      {
+        "block": "b7",
+        "function": "f1",
+        "offset": 40,
+        "operation": 22
+      },
+      {
+        "block": "b32",
+        "function": "f1",
+        "offset": 8,
+        "operation": 1
+      },
+      {
+        "block": "b33",
+        "function": "f1",
+        "offset": 40,
+        "operation": 1
+      },
+      {
+        "block": "b36",
+        "function": "f1",
+        "offset": 96,
+        "operation": 5
+      },
+      {
+        "block": "b37",
+        "function": "f1",
+        "offset": 96,
+        "operation": 3
+      },
+      {
+        "block": "b37",
+        "function": "f1",
+        "offset": 40,
+        "operation": 6
+      },
+      {
+        "block": "b1",
+        "function": "f2",
+        "offset": 8,
+        "operation": 1
+      },
+      {
+        "block": "b2",
+        "function": "f2",
+        "offset": 40,
+        "operation": 1
+      },
+      {
+        "block": "b9",
+        "function": "f2",
+        "offset": 40,
+        "operation": 2
+      },
+      {
+        "block": "b15",
+        "function": "f2",
+        "offset": 88,
+        "operation": 2
+      },
+      {
+        "block": "b15",
+        "function": "f2",
+        "offset": 88,
+        "operation": 12
+      },
+      {
+        "block": "b17",
+        "function": "f2",
+        "offset": 96,
+        "operation": 1
+      },
+      {
+        "block": "b23",
+        "function": "f2",
+        "offset": 8,
+        "operation": 3
+      },
+      {
+        "block": "b24",
+        "function": "f2",
+        "offset": 8,
+        "operation": 3
+      },
+      {
+        "block": "b0",
+        "function": "f3",
+        "offset": 24,
+        "operation": 4
+      },
+      {
+        "block": "b0",
+        "function": "f3",
+        "offset": 96,
+        "operation": 12
+      },
+      {
+        "block": "b3",
+        "function": "f3",
+        "offset": 80,
+        "operation": 1
+      },
+      {
+        "block": "b6",
+        "function": "f3",
+        "offset": 80,
+        "operation": 2
+      },
+      {
+        "block": "b6",
+        "function": "f3",
+        "offset": 80,
+        "operation": 4
+      },
+      {
+        "block": "b6",
+        "function": "f3",
+        "offset": 88,
+        "operation": 9
+      },
+      {
+        "block": "b10",
+        "function": "f3",
+        "offset": 56,
+        "operation": 1
+      },
+      {
+        "block": "b18",
+        "function": "f3",
+        "offset": 40,
+        "operation": 1
+      },
+      {
+        "block": "b21",
+        "function": "f3",
+        "offset": 40,
+        "operation": 1
+      },
+      {
+        "block": "b25",
+        "function": "f3",
+        "offset": 8,
+        "operation": 1
+      },
+      {
+        "block": "b27",
+        "function": "f3",
+        "offset": 8,
+        "operation": 1
+      },
+      {
+        "block": "b29",
+        "function": "f3",
+        "offset": 8,
+        "operation": 1
+      },
+      {
+        "block": "b31",
+        "function": "f3",
+        "offset": 56,
+        "operation": 17
+      },
+      {
+        "block": "b32",
+        "function": "f3",
+        "offset": 56,
+        "operation": 1
+      },
+      {
+        "block": "b1",
+        "function": "f4",
+        "offset": 8,
+        "operation": 1
+      },
+      {
+        "block": "b2",
+        "function": "f4",
+        "offset": 40,
+        "operation": 1
+      },
+      {
+        "block": "b10",
+        "function": "f4",
+        "offset": 8,
+        "operation": 7
+      },
+      {
+        "block": "b13",
+        "function": "f4",
+        "offset": 8,
+        "operation": 3
+      },
+      {
+        "block": "b7",
+        "function": "f5",
+        "offset": 88,
+        "operation": 2
+      },
+      {
+        "block": "b0",
+        "function": "f6",
+        "offset": 112,
+        "operation": 1
+      },
+      {
+        "block": "b2",
+        "function": "f6",
+        "offset": 112,
+        "operation": 1
+      },
+      {
+        "block": "b2",
+        "function": "f6",
+        "offset": 8,
+        "operation": 13
+      },
+      {
+        "block": "b11",
+        "function": "f6",
+        "offset": 40,
+        "operation": 3
+      },
+      {
+        "block": "b52",
+        "function": "f6",
+        "offset": 8,
+        "operation": 10
+      },
+      {
+        "block": "b65",
+        "function": "f6",
+        "offset": 40,
+        "operation": 2
+      },
+      {
+        "block": "b4",
+        "function": "f8",
+        "offset": 88,
+        "operation": 14
+      },
+      {
+        "block": "b2",
+        "function": "f9",
+        "offset": 88,
+        "operation": 8
+      },
+      {
+        "block": "b0",
+        "function": "f10",
+        "offset": 8,
+        "operation": 1
+      },
+      {
+        "block": "b0",
+        "function": "f11",
+        "offset": 96,
+        "operation": 11
+      },
+      {
+        "block": "b0",
+        "function": "f11",
+        "offset": 24,
+        "operation": 13
+      },
+      {
+        "block": "b0",
+        "function": "f11",
+        "offset": 80,
+        "operation": 15
+      },
+      {
+        "block": "b0",
+        "function": "f11",
+        "offset": 112,
+        "operation": 17
+      },
+      {
+        "block": "b0",
+        "function": "f11",
+        "offset": 248,
+        "operation": 19
+      },
+      {
+        "block": "b0",
+        "function": "f11",
+        "offset": 224,
+        "operation": 21
+      },
+      {
+        "block": "b2",
+        "function": "f11",
+        "offset": 40,
+        "operation": 1
+      },
+      {
+        "block": "b0",
+        "function": "f12",
+        "offset": 0,
+        "operation": 1
+      },
+      {
+        "block": "b0",
+        "function": "f12",
+        "offset": 8,
+        "operation": 3
+      },
+      {
+        "block": "b0",
+        "function": "f12",
+        "offset": 24,
+        "operation": 7
+      },
+      {
+        "block": "b0",
+        "function": "f12",
+        "offset": 120,
+        "operation": 12
+      },
+      {
+        "block": "b0",
+        "function": "f12",
+        "offset": 40,
+        "operation": 14
+      },
+      {
+        "block": "b1",
+        "function": "f12",
+        "offset": 8,
+        "operation": 2
+      },
+      {
+        "block": "b10",
+        "function": "f12",
+        "offset": 40,
+        "operation": 1
+      },
+      {
+        "block": "b19",
+        "function": "f12",
+        "offset": 8,
+        "operation": 1
+      },
+      {
+        "block": "b21",
+        "function": "f12",
+        "offset": 40,
+        "operation": 1
+      },
+      {
+        "block": "b2",
+        "function": "f14",
+        "offset": 56,
+        "operation": 9
+      },
+      {
+        "block": "b0",
+        "function": "f21",
+        "offset": 224,
+        "operation": 1
+      },
+      {
+        "block": "b3",
+        "function": "f21",
+        "offset": 56,
+        "operation": 5
+      },
+      {
+        "block": "b1",
+        "function": "f22",
+        "offset": 224,
+        "operation": 1
+      },
+      {
+        "block": "b1",
+        "function": "f25",
+        "offset": 56,
+        "operation": 1
+      },
+      {
+        "block": "b4",
+        "function": "f27",
+        "offset": 8,
+        "operation": 3
+      },
+      {
+        "block": "b4",
+        "function": "f27",
+        "offset": 40,
+        "operation": 8
+      },
+      {
+        "block": "b0",
+        "function": "f28",
+        "offset": 24,
+        "operation": 1
+      },
+      {
+        "block": "b0",
+        "function": "f28",
+        "offset": 120,
+        "operation": 3
+      },
+      {
+        "block": "b0",
+        "function": "f29",
+        "offset": 24,
+        "operation": 1
+      },
+      {
+        "block": "b0",
+        "function": "f29",
+        "offset": 120,
+        "operation": 3
+      },
+      {
+        "block": "b0",
+        "function": "f30",
+        "offset": 0,
+        "operation": 1
+      },
+      {
+        "block": "b0",
+        "function": "f35",
+        "offset": 40,
+        "operation": 1
+      },
+      {
+        "block": "b1",
+        "function": "f35",
+        "offset": 24,
+        "operation": 4
+      },
+      {
+        "block": "b4",
+        "function": "f41",
+        "offset": 56,
+        "operation": 1
+      },
+      {
+        "block": "b4",
+        "function": "f41",
+        "offset": 56,
+        "operation": 5
+      },
+      {
+        "block": "b4",
+        "function": "f41",
+        "offset": 240,
+        "operation": 18
+      },
+      {
+        "block": "b4",
+        "function": "f41",
+        "offset": 56,
+        "operation": 21
+      },
+      {
+        "block": "b4",
+        "function": "f41",
+        "offset": 56,
+        "operation": 24
+      },
+      {
+        "block": "b4",
+        "function": "f41",
+        "offset": 56,
+        "operation": 39
+      },
+      {
+        "block": "b1",
+        "function": "f42",
+        "offset": 56,
+        "operation": 1
+      },
+      {
+        "block": "b0",
+        "function": "f44",
+        "offset": 248,
+        "operation": 1
+      },
+      {
+        "block": "b4",
+        "function": "f45",
+        "offset": 56,
+        "operation": 1
+      },
+      {
+        "block": "b51",
+        "function": "f49",
+        "offset": 56,
+        "operation": 4
+      },
+      {
+        "block": "b61",
+        "function": "f49",
+        "offset": 56,
+        "operation": 1
+      },
+      {
+        "block": "b0",
+        "function": "f51",
+        "offset": 88,
+        "operation": 8
+      },
+      {
+        "block": "b7",
+        "function": "f59",
+        "offset": 88,
+        "operation": 2
+      },
+      {
+        "block": "b14",
+        "function": "f59",
+        "offset": 88,
+        "operation": 5
+      },
+      {
+        "block": "b17",
+        "function": "f59",
+        "offset": 88,
+        "operation": 3
+      },
+      {
+        "block": "b23",
+        "function": "f59",
+        "offset": 88,
+        "operation": 10
+      },
+      {
+        "block": "b0",
+        "function": "f68",
+        "offset": 8,
+        "operation": 9
+      },
+      {
+        "block": "b5",
+        "function": "f68",
+        "offset": 8,
+        "operation": 1
+      },
+      {
+        "block": "b6",
+        "function": "f68",
+        "offset": 40,
+        "operation": 1
+      },
+      {
+        "block": "b11",
+        "function": "f68",
+        "offset": 8,
+        "operation": 25
+      },
+      {
+        "block": "b12",
+        "function": "f68",
+        "offset": 8,
+        "operation": 3
+      },
+      {
+        "block": "b0",
+        "function": "f69",
+        "offset": 40,
+        "operation": 2
+      },
+      {
+        "block": "b4",
+        "function": "f69",
+        "offset": 40,
+        "operation": 10
+      },
+      {
+        "block": "b3",
+        "function": "f70",
+        "offset": 56,
+        "operation": 1
+      },
+      {
+        "block": "b1",
+        "function": "f71",
+        "offset": 56,
+        "operation": 1
+      },
+      {
+        "block": "b10",
+        "function": "f77",
+        "offset": 40,
+        "operation": 2
+      },
+      {
+        "block": "b9",
+        "function": "f78",
+        "offset": 224,
+        "operation": 1
+      },
+      {
+        "block": "b0",
+        "function": "f79",
+        "offset": 56,
+        "operation": 1
+      },
+      {
+        "block": "b0",
+        "function": "f79",
+        "offset": 56,
+        "operation": 5
+      },
+      {
+        "block": "b0",
+        "function": "f79",
+        "offset": 240,
+        "operation": 18
+      },
+      {
+        "block": "b0",
+        "function": "f79",
+        "offset": 56,
+        "operation": 29
+      },
+      {
+        "block": "b0",
+        "function": "f79",
+        "offset": 56,
+        "operation": 35
+      },
+      {
+        "block": "b0",
+        "function": "f79",
+        "offset": 56,
+        "operation": 54
+      },
+      {
+        "block": "b0",
+        "function": "f79",
+        "offset": 56,
+        "operation": 56
+      },
+      {
+        "block": "b2",
+        "function": "f81",
+        "offset": 56,
+        "operation": 2
+      },
+      {
+        "block": "b22",
+        "function": "f83",
+        "offset": 40,
+        "operation": 4
+      },
+      {
+        "block": "b30",
+        "function": "f83",
+        "offset": 40,
+        "operation": 2
+      },
+      {
+        "block": "b0",
+        "function": "f90",
+        "offset": 8,
+        "operation": 2
+      },
+      {
+        "block": "b0",
+        "function": "f90",
+        "offset": 40,
+        "operation": 4
+      },
+      {
+        "block": "b10",
+        "function": "f90",
+        "offset": 8,
+        "operation": 5
+      },
+      {
+        "block": "b11",
+        "function": "f90",
+        "offset": 8,
+        "operation": 3
+      },
+      {
+        "block": "b15",
+        "function": "f90",
+        "offset": 8,
+        "operation": 1
+      },
+      {
+        "block": "b15",
+        "function": "f90",
+        "offset": 40,
+        "operation": 3
+      },
+      {
+        "block": "b1",
+        "function": "f93",
+        "offset": 8,
+        "operation": 1
+      },
+      {
+        "block": "b2",
+        "function": "f93",
+        "offset": 40,
+        "operation": 1
+      },
+      {
+        "block": "b12",
+        "function": "f93",
+        "offset": 8,
+        "operation": 3
+      },
+      {
+        "block": "b13",
+        "function": "f93",
+        "offset": 8,
+        "operation": 3
+      },
+      {
+        "block": "b1",
+        "function": "f94",
+        "offset": 8,
+        "operation": 1
+      },
+      {
+        "block": "b2",
+        "function": "f94",
+        "offset": 40,
+        "operation": 1
+      },
+      {
+        "block": "b21",
+        "function": "f94",
+        "offset": 8,
+        "operation": 3
+      },
+      {
+        "block": "b22",
+        "function": "f94",
+        "offset": 8,
+        "operation": 3
+      },
+      {
+        "block": "b0",
+        "function": "f95",
+        "offset": 40,
+        "operation": 1
+      },
+      {
+        "block": "b17",
+        "function": "f95",
+        "offset": 40,
+        "operation": 2
+      },
+      {
+        "block": "b1",
+        "function": "f100",
+        "offset": 8,
+        "operation": 1
+      },
+      {
+        "block": "b8",
+        "function": "f100",
+        "offset": 8,
+        "operation": 3
+      },
+      {
+        "block": "b0",
+        "function": "f102",
+        "offset": 8,
+        "operation": 4
+      },
+      {
+        "block": "b0",
+        "function": "f103",
+        "offset": 8,
+        "operation": 12
+      },
+      {
+        "block": "b7",
+        "function": "f103",
+        "offset": 40,
+        "operation": 1
+      },
+      {
+        "block": "b11",
+        "function": "f103",
+        "offset": 8,
+        "operation": 1
+      },
+      {
+        "block": "b0",
+        "function": "f107",
+        "offset": 56,
+        "operation": 63
+      },
+      {
+        "block": "b0",
+        "function": "f107",
+        "offset": 56,
+        "operation": 103
+      },
+      {
+        "block": "b0",
+        "function": "f107",
+        "offset": 56,
+        "operation": 124
+      },
+      {
+        "block": "b0",
+        "function": "f107",
+        "offset": 56,
+        "operation": 197
+      },
+      {
+        "block": "b1",
+        "function": "f109",
+        "offset": 56,
+        "operation": 10
+      },
+      {
+        "block": "b1",
+        "function": "f109",
+        "offset": 56,
+        "operation": 13
+      },
+      {
+        "block": "b0",
+        "function": "f111",
+        "offset": 24,
+        "operation": 4
+      },
+      {
+        "block": "b0",
+        "function": "f111",
+        "offset": 0,
+        "operation": 7
+      },
+      {
+        "block": "b2",
+        "function": "f114",
+        "offset": 40,
+        "operation": 2
+      },
+      {
+        "block": "b2",
+        "function": "f116",
+        "offset": 40,
+        "operation": 2
+      },
+      {
+        "block": "b0",
+        "function": "f117",
+        "offset": 0,
+        "operation": 1
+      },
+      {
+        "block": "b9",
+        "function": "f117",
+        "offset": 8,
+        "operation": 1
+      },
+      {
+        "block": "b2",
+        "function": "f118",
+        "offset": 40,
+        "operation": 2
+      },
+      {
+        "block": "b0",
+        "function": "f119",
+        "offset": 0,
+        "operation": 1
+      },
+      {
+        "block": "b0",
+        "function": "f119",
+        "offset": 8,
+        "operation": 3
+      },
+      {
+        "block": "b0",
+        "function": "f119",
+        "offset": 24,
+        "operation": 7
+      },
+      {
+        "block": "b0",
+        "function": "f119",
+        "offset": 120,
+        "operation": 12
+      },
+      {
+        "block": "b2",
+        "function": "f119",
+        "offset": 8,
+        "operation": 1
+      },
+      {
+        "block": "b6",
+        "function": "f119",
+        "offset": 40,
+        "operation": 1
+      },
+      {
+        "block": "b10",
+        "function": "f119",
+        "offset": 8,
+        "operation": 1
+      },
+      {
+        "block": "b16",
+        "function": "f119",
+        "offset": 0,
+        "operation": 1
+      },
+      {
+        "block": "b0",
+        "function": "f120",
+        "offset": 8,
+        "operation": 6
+      },
+      {
+        "block": "b3",
+        "function": "f120",
+        "offset": 8,
+        "operation": 1
+      },
+      {
+        "block": "b4",
+        "function": "f120",
+        "offset": 40,
+        "operation": 1
+      },
+      {
+        "block": "b11",
+        "function": "f120",
+        "offset": 40,
+        "operation": 2
+      },
+      {
+        "block": "b17",
+        "function": "f120",
+        "offset": 8,
+        "operation": 20
+      },
+      {
+        "block": "b18",
+        "function": "f120",
+        "offset": 8,
+        "operation": 3
+      },
+      {
+        "block": "b0",
+        "function": "f122",
+        "offset": 56,
+        "operation": 16
+      },
+      {
+        "block": "b27",
+        "function": "f122",
+        "offset": 56,
+        "operation": 6
+      },
+      {
+        "block": "b5",
+        "function": "f123",
+        "offset": 56,
+        "operation": 1
+      },
+      {
+        "block": "b5",
+        "function": "f123",
+        "offset": 56,
+        "operation": 5
+      },
+      {
+        "block": "b11",
+        "function": "f123",
+        "offset": 56,
+        "operation": 1
+      },
+      {
+        "block": "b20",
+        "function": "f123",
+        "offset": 56,
+        "operation": 1
+      },
+      {
+        "block": "b20",
+        "function": "f123",
+        "offset": 56,
+        "operation": 21
+      },
+      {
+        "block": "b20",
+        "function": "f123",
+        "offset": 56,
+        "operation": 23
+      }
+    ]
+  },
+  "complete_new_source_admitted": true,
+  "complete_original_projection_and_request_retained": true,
+  "controls": [
+    {
+      "name": "original-complete-source-and-typed-requests",
+      "passed": true
+    },
+    {
+      "name": "candidate-complete-source-and-typed-requests",
+      "passed": true
+    },
+    {
+      "message": "current source differs from the fixed complete-compiler profile",
+      "name": "old-127-does-not-admit-private-128",
+      "passed": true,
+      "rejected_as": "CurrentBudgetedCoreRejected"
+    },
+    {
+      "message": "source differs from the explicit private-header compiler profile",
+      "name": "private-128-does-not-admit-old-127",
+      "passed": true,
+      "rejected_as": "CurrentBudgetedCoreRejected"
+    },
+    {
+      "message": "source differs from the explicit private-header compiler profile",
+      "name": "private-source-byte-change-rejected",
+      "passed": true,
+      "rejected_as": "CurrentBudgetedCoreRejected"
+    },
+    {
+      "message": "current source differs from the fixed complete-compiler profile",
+      "name": "retained-source-byte-change-rejected",
+      "passed": true,
+      "rejected_as": "CurrentBudgetedCoreRejected"
+    },
+    {
+      "message": "projection differs from the complete actual source relation",
+      "name": "retained-projection-not-private-projection",
+      "passed": true,
+      "rejected_as": "CurrentBudgetedCoreRejected"
+    },
+    {
+      "message": "requests differ from complete current source and actual imports",
+      "name": "typed-import-request-mutation-rejected",
+      "passed": true,
+      "rejected_as": "CurrentBudgetedCoreRejected"
+    }
+  ],
+  "default_127_profile_changed": false,
+  "elapsed_ns": 15872498733,
+  "external_assembler_calls": 0,
+  "forbidden_events": [],
+  "native_product_calls": 0,
+  "new_128_native_qualification": false,
+  "observed_project_python": [
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/__init__.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/artifact_publication.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_admitted_core_projection.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_agent_assembly.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_agent_contract_profile.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_capability_flow.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_capability_renaming_native.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_core_admission_native.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_core_diagnostic_protocol.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_current_budgeted_core_contract.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_current_budgeted_word_contract.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_default_native.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_default_native_pin.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_function_shape_native.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_instruction_policy_native.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_json_canonical_native.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_json_decode.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_json_decode_native.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_json_preflight.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_json_preflight_native.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_loaded_source.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_native_admission_io.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_native_helpers.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_opcodes.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_private_header_core_contract.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_program.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_program_shape_native.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_program_tools.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_schema.py",
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_sha256_native.py"
+  ],
+  "old_and_new_call_contract_identical_except_formula_label": true,
+  "passed": true,
+  "products": {
+    "candidate.compiler_core_frontend.bp.json": {
+      "bytes": 714479,
+      "git_blob": "36430b2e9acb052a050c5ad36e90a6a4d82d9ef5",
+      "sha256": "15d944c4a7f8565b8fbc82c03069df4cf81429c64487cf675217a544e7db02aa"
+    },
+    "candidate.compiler_core_helpers.bp.json": {
+      "bytes": 485488,
+      "git_blob": "ea0c4e08b1388bec07c6d9b140168ac4db2507c8",
+      "sha256": "32b17bc3170e7be099e52042f59d598caace4a2346bc8f6861c48e420730dffd"
+    },
+    "candidate.projection.json": {
+      "bytes": 1423310,
+      "git_blob": "0938765b670a1fdec3e7a0e4cb1784adee77bec3",
+      "sha256": "0c87f72aa14cd0b9d1f828055755d67914b24a075556969e1eb218f98d1414bb"
+    },
+    "candidate.requests.json": {
+      "bytes": 1849047,
+      "git_blob": "e5718ad070cd5edabc23ec2574fc1b5899e0cc59",
+      "sha256": "fee6c626815c9ff0857d4b869aae64d43db9401c1d25fe2ef4a1ef294adea9af"
+    },
+    "changed-import-request.data.json": {
+      "bytes": 1849043,
+      "git_blob": "c9c0732554cc715fef77f91f70b1b31dc2afcbae",
+      "sha256": "7817423bd42c2f1e3bd851acdc63f470d23042b87267a4e0e2e1055504a2d56f"
+    },
+    "original.compiler_core_frontend.bp.json": {
+      "bytes": 710335,
+      "git_blob": "6cd6a9bbf5626a28e38932615a8fa0d9e936bad9",
+      "sha256": "10f9301648956bfec6a49b4ee7da29baec918633af6ad9e410a78ffcd5092fb5"
+    },
+    "original.compiler_core_helpers.bp.json": {
+      "bytes": 488981,
+      "git_blob": "39480a8f533169c3db00668085a1479aaf334634",
+      "sha256": "e063ade24a2970f20636565d514eb506d140f8178caff5859537dc993ea3befc"
+    },
+    "original.projection.json": {
+      "bytes": 1410380,
+      "git_blob": "6ddf104178f93ab7b56abde6f2a89d007b4b782e",
+      "sha256": "37486c25caf2e8b8979202e0547a2f046003207d561afaea6cce4574cbe91600"
+    },
+    "original.requests.json": {
+      "bytes": 1835975,
+      "git_blob": "a7c02bad73de7caa9d909ba59b0d60c805b985ee",
+      "sha256": "d73f52e81ff63c508c90c6615b8098e6b4ecfa4a6d617fb9fc5043364d2386e8"
+    }
+  },
+  "python_version": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+  "schema": "hepta.audit.private-header-core128-source-observation.v1",
+  "scope": "portable complete source admission, typed two-module request generation and six data rejection controls",
+  "source_after": {
+    "/tmp/hia-native-frame-opt-001/private-state/render-observation-001/candidate.canonical.core.json": {
+      "physical": {
+        "st_ctime_ns": 1797424023693628734,
+        "st_dev": 39,
+        "st_ino": 2553,
+        "st_mode": 33152,
+        "st_mtime_ns": 1797424023693628734,
+        "st_nlink": 1,
+        "st_size": 1190239
+      },
+      "pin": {
+        "bytes": 1190239,
+        "git_blob": "4411ae7de7fb94ac192cdb5e07f388fd7016caa5",
+        "sha256": "a9920787af573ecae4ae11030d4a1c3f4de08c641cf738e1447dfdfda6b79ff6"
+      }
+    },
+    "/tmp/hia-native-frame-opt-001/private-state/render-observation-001/original.canonical.core.json": {
+      "physical": {
+        "st_ctime_ns": 1797424015697892696,
+        "st_dev": 39,
+        "st_ino": 2549,
+        "st_mode": 33152,
+        "st_mtime_ns": 1797424015697892696,
+        "st_nlink": 1,
+        "st_size": 1189419
+      },
+      "pin": {
+        "bytes": 1189419,
+        "git_blob": "aa9e47ca8e17fa67f7c6d16584a9ccc260e7e1ad",
+        "sha256": "93397443abc75f0719edd595753ee79022a5f7e48e9c930f9b99b40706293b61"
+      }
+    },
+    "/tmp/hia-native-frame-opt-001/private-state/render-observation-001/original.hepta": {
+      "physical": {
+        "st_ctime_ns": 1797424015693643369,
+        "st_dev": 39,
+        "st_ino": 2547,
+        "st_mode": 33152,
+        "st_mtime_ns": 1797424015693643369,
+        "st_nlink": 1,
+        "st_size": 477114
+      },
+      "pin": {
+        "bytes": 477114,
+        "git_blob": "939ff2b759465793faab3d48725ef51a84fb9028",
+        "sha256": "07ee6df7b1ff1ede23ba23434d1324f0de29dec461b6a24ec7bafc530decf37f"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/ADMISSION_INPUTS.json": {
+      "physical": {
+        "st_ctime_ns": 1797426784370124373,
+        "st_dev": 39,
+        "st_ino": 7580,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784370124373,
+        "st_nlink": 1,
+        "st_size": 39670
+      },
+      "pin": {
+        "bytes": 39670,
+        "git_blob": "68a80b57c23baf725e61e9563b2ed3a3f7f41c8f",
+        "sha256": "3ca101f469b6379315ae37f4e55d46f68821ef5a7120f3b0b0dc2c85b2ff9a1d"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/HEADER_INITIALIZATION.json": {
+      "physical": {
+        "st_ctime_ns": 1797426454026578162,
+        "st_dev": 39,
+        "st_ino": 7056,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426454026578162,
+        "st_nlink": 1,
+        "st_size": 191672
+      },
+      "pin": {
+        "bytes": 191672,
+        "git_blob": "29b68eddff199ed1010135827275e3b6d2cf8532",
+        "sha256": "b6aa8415eb87f880232967c5845999e63a8e1bcc8021890c2273d5516333c526"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/PARTITION_ANALYSIS.json": {
+      "physical": {
+        "st_ctime_ns": 1797426027085754827,
+        "st_dev": 39,
+        "st_ino": 6312,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426027085754827,
+        "st_nlink": 1,
+        "st_size": 471719
+      },
+      "pin": {
+        "bytes": 471719,
+        "git_blob": "189981d7b4068178f2511a4a5725816b16e8d253",
+        "sha256": "a43e64758f9ab5ce132ed55c74b4fc94954970a41791e8e36e684a57ba83cf7c"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/__init__.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784326555481,
+        "st_dev": 39,
+        "st_ino": 7496,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784326555481,
+        "st_nlink": 1,
+        "st_size": 93
+      },
+      "pin": {
+        "bytes": 93,
+        "git_blob": "e6552fb9c70e53bf50f4887bfc1cbaa1ee0c7d5e",
+        "sha256": "43cd8172431b605cf0dde08fded7f88fce808aab7018b2b0158334c114ff7fec"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/artifact_publication.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784326698067,
+        "st_dev": 39,
+        "st_ino": 7497,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784326698067,
+        "st_nlink": 1,
+        "st_size": 6749
+      },
+      "pin": {
+        "bytes": 6749,
+        "git_blob": "3464a0ff4cb02794045d04e12cac6ba8534fff7a",
+        "sha256": "8ea8207f42ff0958bc04df990ad84b4dcd1b1c566a1c8ab83b1fe3f47396a1ae"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/elf_shared_abi.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784326847231,
+        "st_dev": 39,
+        "st_ino": 7498,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784326847231,
+        "st_nlink": 1,
+        "st_size": 12544
+      },
+      "pin": {
+        "bytes": 12544,
+        "git_blob": "deb5ea62065b59d7b6b78364205381703453575d",
+        "sha256": "7c63baabf65df97717fe85ac64d12e572001b05f199ed7625d84dba2a56dc749"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_admitted_core_projection.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784346343581,
+        "st_dev": 39,
+        "st_ino": 7575,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784346343581,
+        "st_nlink": 1,
+        "st_size": 14666
+      },
+      "pin": {
+        "bytes": 14666,
+        "git_blob": "5969432f86e1ac6146412b718932d26cf88d58af",
+        "sha256": "27ace7df054070b51f1859ed7d0a23f1620871abbe020ca50402950486a5c1e5"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_agent_assembly.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784326969068,
+        "st_dev": 39,
+        "st_ino": 7499,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784326969068,
+        "st_nlink": 1,
+        "st_size": 20612
+      },
+      "pin": {
+        "bytes": 20612,
+        "git_blob": "2abf20d39bad748500a1a0fab462761c9cd099c1",
+        "sha256": "507f6f2e8f79167bf2cf38254d75753d2e700db34519623620f830afe58ea2ab"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_agent_contract_profile.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784327125039,
+        "st_dev": 39,
+        "st_ino": 7500,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784327125039,
+        "st_nlink": 1,
+        "st_size": 4694
+      },
+      "pin": {
+        "bytes": 4694,
+        "git_blob": "4382716affc14677cbaade9f40c1e743b30d4bd9",
+        "sha256": "60feba0af97f784f63b6f3d30863596df71c0196adf8872302cb12edeea86747"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_capability_flow.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784327204048,
+        "st_dev": 39,
+        "st_ino": 7501,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784327204048,
+        "st_nlink": 1,
+        "st_size": 3359
+      },
+      "pin": {
+        "bytes": 3359,
+        "git_blob": "c03e433da702e75cf18bdc6c3d42b2567209f390",
+        "sha256": "5c6d46a9a0134208de153ea769b64f126ea734d5ebb0f59becdbf6925fcf3c00"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_capability_renaming_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784327682646,
+        "st_dev": 39,
+        "st_ino": 7502,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784327682646,
+        "st_nlink": 1,
+        "st_size": 6037
+      },
+      "pin": {
+        "bytes": 6037,
+        "git_blob": "148deb6714c73e12c5929924d996674f43556651",
+        "sha256": "402fa5e46097e5853750b3f0ff1c044dbbe1d9c1d04ac37fce9c66cb2d809fc8"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_core_admission_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784327826877,
+        "st_dev": 39,
+        "st_ino": 7503,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784327826877,
+        "st_nlink": 1,
+        "st_size": 8779
+      },
+      "pin": {
+        "bytes": 8779,
+        "git_blob": "d5349a1b4aacd1a085f6c15e81331ed8813e6e6c",
+        "sha256": "b9ca09089e51fa6e6af1b3d427beeba842e78e71bb093904e725990dbf80bdac"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_core_diagnostic_protocol.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784328161714,
+        "st_dev": 39,
+        "st_ino": 7504,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784328161714,
+        "st_nlink": 1,
+        "st_size": 1046
+      },
+      "pin": {
+        "bytes": 1046,
+        "git_blob": "718d533d52f3bdafe13143c8727010bead3984c5",
+        "sha256": "fb264a9b4ecf41061615269bfdcc89a7f5000cb5da8cd7fde581b1e00286a66f"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_current_budgeted_core_contract.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784346431604,
+        "st_dev": 39,
+        "st_ino": 7576,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784346431604,
+        "st_nlink": 1,
+        "st_size": 18132
+      },
+      "pin": {
+        "bytes": 18132,
+        "git_blob": "c0a2ecb0c6b7470450d4aa48a85234cec03bfbe5",
+        "sha256": "faf3eca3926ce1ab0a12a48a2fb542bf2e3983221b28f4a91ca34d6c8ee77a4f"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_current_budgeted_word_contract.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784346514104,
+        "st_dev": 39,
+        "st_ino": 7577,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784346514104,
+        "st_nlink": 1,
+        "st_size": 11586
+      },
+      "pin": {
+        "bytes": 11586,
+        "git_blob": "13e592d2570872e8b2e5ea667612348cc4c0654d",
+        "sha256": "23d5b152161e6c0bdd9e2783db2367204ce6d2d914c90920e80563c28b0982ad"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_default_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784328837841,
+        "st_dev": 39,
+        "st_ino": 7505,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784328837841,
+        "st_nlink": 1,
+        "st_size": 24442
+      },
+      "pin": {
+        "bytes": 24442,
+        "git_blob": "38cea7977c8963fbad782324b1b4e88a3ad4187b",
+        "sha256": "1fcff8c78eb757c19c7c10d55a903954787cb281d1609533b2f0c41a0694ac4a"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_default_native_pin.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784328953480,
+        "st_dev": 39,
+        "st_ino": 7506,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784328953480,
+        "st_nlink": 1,
+        "st_size": 97
+      },
+      "pin": {
+        "bytes": 97,
+        "git_blob": "965d4de2d7d90d2cf2cf5fd2cae0bb1afae5d792",
+        "sha256": "5cc6c54f6f380372159bc19c605c86313ac308a3bb0929dd77484c4f1e6c2448"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_elf_shared_linker_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784329020160,
+        "st_dev": 39,
+        "st_ino": 7507,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784329020160,
+        "st_nlink": 1,
+        "st_size": 2822
+      },
+      "pin": {
+        "bytes": 2822,
+        "git_blob": "463be43e95883178c5ca27c3e339ddd439a314c7",
+        "sha256": "d73a267836f377b5060a0a4e55654a1885233fb254209be66723bd8fa66783c2"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_evaluate_reference_wire_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784329132216,
+        "st_dev": 39,
+        "st_ino": 7508,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784329132216,
+        "st_nlink": 1,
+        "st_size": 3721
+      },
+      "pin": {
+        "bytes": 3721,
+        "git_blob": "9013574e0df1fa39d9ecce0ae2046429ce09d886",
+        "sha256": "8d6d37564dc51f79b48eb7888bb9e2fda31d6d0c82d73ad7cfad12bd31b7d9b9"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_function_shape_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784329235356,
+        "st_dev": 39,
+        "st_ino": 7509,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784329235356,
+        "st_nlink": 1,
+        "st_size": 4167
+      },
+      "pin": {
+        "bytes": 4167,
+        "git_blob": "590202a9318e2d0345bd7bc26110ae072ee2d764",
+        "sha256": "f018f8f832bc186f7e6dc1732497ee8833a4c631a6e2cdef2fe7361e949a2348"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_instruction_policy_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784329314186,
+        "st_dev": 39,
+        "st_ino": 7510,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784329314186,
+        "st_nlink": 1,
+        "st_size": 3450
+      },
+      "pin": {
+        "bytes": 3450,
+        "git_blob": "dbfa0c3d4ca64374352f3689f72993d07af8cd71",
+        "sha256": "93ab8b0dc9531d3079ad270ad1f0a53acfdee1f2cdc4d451bf42a4ba59567139"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_json_canonical_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784329382917,
+        "st_dev": 39,
+        "st_ino": 7511,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784329382917,
+        "st_nlink": 1,
+        "st_size": 3973
+      },
+      "pin": {
+        "bytes": 3973,
+        "git_blob": "90c677dc701551f660ceed4d7e64113209a4441c",
+        "sha256": "5c7b2a2a39ae38a0074b72e72cd1d6ea4b61b59472a025a5d5191b4aea8b0de6"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_json_decode.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784329449007,
+        "st_dev": 39,
+        "st_ino": 7512,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784329449007,
+        "st_nlink": 1,
+        "st_size": 3217
+      },
+      "pin": {
+        "bytes": 3217,
+        "git_blob": "40569bac9a9847baaa0dd17c03498873020eb53b",
+        "sha256": "c58116710d40463e64939897a06d4dcfb3e3c17cca48f7a8300798f219117bac"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_json_decode_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784329562541,
+        "st_dev": 39,
+        "st_ino": 7513,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784329562541,
+        "st_nlink": 1,
+        "st_size": 6957
+      },
+      "pin": {
+        "bytes": 6957,
+        "git_blob": "41c1b90c5ad549b2ae15c462ebc80f63cccb08bf",
+        "sha256": "10ee2b3dea27020aac4b97d3569bd74992486bd73ef43138fd82487d5062ae94"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_json_preflight.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784329673358,
+        "st_dev": 39,
+        "st_ino": 7514,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784329673358,
+        "st_nlink": 1,
+        "st_size": 10722
+      },
+      "pin": {
+        "bytes": 10722,
+        "git_blob": "a5919ea230e10d0df5e30ef818da93eb0679c2b4",
+        "sha256": "44f40592d633707fa217089978e21dde6d3c535bda44982c432d1439a656db2a"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_json_preflight_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784329820602,
+        "st_dev": 39,
+        "st_ino": 7515,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784329820602,
+        "st_nlink": 1,
+        "st_size": 15874
+      },
+      "pin": {
+        "bytes": 15874,
+        "git_blob": "7d2fbc1e45f27a7aa21ed2dd827ff0a26e14ee00",
+        "sha256": "36a65b0515b4ecd887c1887ac3e1cd8a70978ad2f30b289e10d1eaba36480f9a"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_loaded_source.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784329966532,
+        "st_dev": 39,
+        "st_ino": 7516,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784329966532,
+        "st_nlink": 1,
+        "st_size": 10098
+      },
+      "pin": {
+        "bytes": 10098,
+        "git_blob": "d58b73d0101ed1e9f944be131c52ecb6dab37174",
+        "sha256": "5a87d223045d7d1f0042b0ccccbd1e38bb5f5619c5fa15115246a01406cc6781"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_machine_x64.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784330271726,
+        "st_dev": 39,
+        "st_ino": 7517,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784330271726,
+        "st_nlink": 1,
+        "st_size": 21514
+      },
+      "pin": {
+        "bytes": 21514,
+        "git_blob": "be01b190b4333fd2fc280fb9f00891f68a67e7a8",
+        "sha256": "5e6a53a9e4d7abe04e5e81a6160930f8cfed56261fbdd1172d2cb120228d56f6"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_native_admission_io.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784330449175,
+        "st_dev": 39,
+        "st_ino": 7518,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784330449175,
+        "st_nlink": 1,
+        "st_size": 14792
+      },
+      "pin": {
+        "bytes": 14792,
+        "git_blob": "c7c36032b2f116a3f7d602a252551bad3c7f5f48",
+        "sha256": "0fd10458b236c0732a5ff797bf1d1696b81ff5e45900c7006a38c244192d7f67"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_native_helpers.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784330964297,
+        "st_dev": 39,
+        "st_ino": 7519,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784330964297,
+        "st_nlink": 1,
+        "st_size": 74673
+      },
+      "pin": {
+        "bytes": 74673,
+        "git_blob": "05bc05c64ecca5d987fe7256d14c342ec119d132",
+        "sha256": "76a7e0c6bb802458b3783a0ece2d6e40c352402cb4a662b3180111ef3906fdf8"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_opcodes.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784331321770,
+        "st_dev": 39,
+        "st_ino": 7520,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784331321770,
+        "st_nlink": 1,
+        "st_size": 23584
+      },
+      "pin": {
+        "bytes": 23584,
+        "git_blob": "d707bf40cd234920954d5adf9fa1ec8069e8c731",
+        "sha256": "b9ea614bfce6b66a9d108550114bc8845b4260490ddb756d3d419463075e44eb"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_private_header_core_contract.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784346995916,
+        "st_dev": 39,
+        "st_ino": 7578,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784346995916,
+        "st_nlink": 1,
+        "st_size": 23008
+      },
+      "pin": {
+        "bytes": 23008,
+        "git_blob": "15f509f9292c5e6f29ccc23a50f698fa1116d2ad",
+        "sha256": "6316a9224151324f8da2f83f991019a3479485f77793dfebf8ec963fbe3df299"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_program.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784331520298,
+        "st_dev": 39,
+        "st_ino": 7521,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784331520298,
+        "st_nlink": 1,
+        "st_size": 51946
+      },
+      "pin": {
+        "bytes": 51946,
+        "git_blob": "c7b5301482c32c922b874d3484a61dc218398067",
+        "sha256": "cde910805097c0d12bd198be5c69d8bbb453185b25f4f476fe063cfd94f8f096"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_program_shape_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784331684125,
+        "st_dev": 39,
+        "st_ino": 7522,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784331684125,
+        "st_nlink": 1,
+        "st_size": 2897
+      },
+      "pin": {
+        "bytes": 2897,
+        "git_blob": "5b777ac1e23d90c808d2d22c7d413b3b64bf0c0f",
+        "sha256": "ff7cfd459bf122ea0a41e87139a8aa8d66631bf6d080196522b12cb34d8681f7"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_program_tools.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784331768463,
+        "st_dev": 39,
+        "st_ino": 7523,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784331768463,
+        "st_nlink": 1,
+        "st_size": 24984
+      },
+      "pin": {
+        "bytes": 24984,
+        "git_blob": "78b76bc4f09f4e6f76c5f139a3dcb8d505350b01",
+        "sha256": "4cf2406988acbce9588a13c06f988a89f0c7140a0885c24f9882b5a5c4701436"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_safe_core_elf.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784332160176,
+        "st_dev": 39,
+        "st_ino": 7524,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784332160176,
+        "st_nlink": 1,
+        "st_size": 29742
+      },
+      "pin": {
+        "bytes": 29742,
+        "git_blob": "94bd1925842aa4501c8ee1c3f5f444fdba320c6a",
+        "sha256": "0152d38cdda722dac9adcdec0663a13b541e966fd836e3e72faf0cc8ed0b75a1"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_safe_core_elf_inventory_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784332503003,
+        "st_dev": 39,
+        "st_ino": 7525,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784332503003,
+        "st_nlink": 1,
+        "st_size": 36080
+      },
+      "pin": {
+        "bytes": 36080,
+        "git_blob": "90d439acdf829d2d9f073a68d0a9a3e7afe57efb",
+        "sha256": "97f3234134459bd92165ad43ca181d3328e469c85cbfd3fc19a358142cdd239a"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_scalar_reference_wire.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784332708807,
+        "st_dev": 39,
+        "st_ino": 7526,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784332708807,
+        "st_nlink": 1,
+        "st_size": 13978
+      },
+      "pin": {
+        "bytes": 13978,
+        "git_blob": "94422971a3025ef26a410d1ac58fae1ba574fc83",
+        "sha256": "43a801a0ff8bd55eb0a67403149fdf4ea01e1f1121877dd5287798de18f91775"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_schema.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784332828974,
+        "st_dev": 39,
+        "st_ino": 7527,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784332828974,
+        "st_nlink": 1,
+        "st_size": 6731
+      },
+      "pin": {
+        "bytes": 6731,
+        "git_blob": "a8e23949c5db502fd77564915b95d19d0714bc8c",
+        "sha256": "ffdc1cdaf89b9e14c7a4f82450f761e59b61b66cd0506f3d21f605b98a5e5d4f"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_sha256_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784332904824,
+        "st_dev": 39,
+        "st_ino": 7528,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784332904824,
+        "st_nlink": 1,
+        "st_size": 2689
+      },
+      "pin": {
+        "bytes": 2689,
+        "git_blob": "c5d1d90d156903e85c2a321d21a77728dec03c62",
+        "sha256": "bf3d473c834e4e464006f0f9be0024e60f80b4785b52f130e70acaa256096132"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/build_hia_agent_batch_commit.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784333017733,
+        "st_dev": 39,
+        "st_ino": 7530,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784333017733,
+        "st_nlink": 1,
+        "st_size": 8492
+      },
+      "pin": {
+        "bytes": 8492,
+        "git_blob": "f839f72172604a1206954063fb4dde7761ae4062",
+        "sha256": "7f1672b7bf694bb2c495ed1eb04a30fd80432a389ac00e59a0df5c0e0157520b"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/build_hia_direct_call.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784333131932,
+        "st_dev": 39,
+        "st_ino": 7531,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784333131932,
+        "st_nlink": 1,
+        "st_size": 4791
+      },
+      "pin": {
+        "bytes": 4791,
+        "git_blob": "c8a14b3e7cc3d666c321d62daa2638cf0067c50c",
+        "sha256": "69532107f3a8d763de72cad4f17a8d494914ed13a9a8bf98505db1e6db99c69a"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/build_hia_json_preflight.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784333374116,
+        "st_dev": 39,
+        "st_ino": 7532,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784333374116,
+        "st_nlink": 1,
+        "st_size": 31972
+      },
+      "pin": {
+        "bytes": 31972,
+        "git_blob": "5596ce5c77fd6ece9846beb6f0e67a4ebca63c88",
+        "sha256": "558bdcecda7069005c99a96a1d001ca59b669a8415ac0cedb1a9e1356fe01253"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/build_hia_sqlite_pager.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784333609455,
+        "st_dev": 39,
+        "st_ino": 7533,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784333609455,
+        "st_nlink": 1,
+        "st_size": 10864
+      },
+      "pin": {
+        "bytes": 10864,
+        "git_blob": "ff109ed516cb2c07d144b09c716b4585ca8b22b9",
+        "sha256": "a84834fdc9848904f2ab34a12ae2e8b732080a94acdb02180e2c0320cb48edbe"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_artifact_publication.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784333802883,
+        "st_dev": 39,
+        "st_ino": 7534,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784333802883,
+        "st_nlink": 1,
+        "st_size": 21833
+      },
+      "pin": {
+        "bytes": 21833,
+        "git_blob": "31d568170d05191c30cde16ad27bb4bc7f740587",
+        "sha256": "da4db3faecb7bb5e27c84bc41132ff98f82af3d739cd49c48a42a10af2ff0dae"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_cold_document.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784333899766,
+        "st_dev": 39,
+        "st_ino": 7535,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784333899766,
+        "st_nlink": 1,
+        "st_size": 2511
+      },
+      "pin": {
+        "bytes": 2511,
+        "git_blob": "3ee08cf9d19269d0b00f673e1bb90dc074d0c871",
+        "sha256": "0d71402410aa43d67de14f1267799f278f7513a12d75b6695dc77b3291d5bca6"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_cold_qualification_codec.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784333984597,
+        "st_dev": 39,
+        "st_ino": 7536,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784333984597,
+        "st_nlink": 1,
+        "st_size": 5172
+      },
+      "pin": {
+        "bytes": 5172,
+        "git_blob": "7160a3a076d4d16352aea086f15346c3328e04c4",
+        "sha256": "c5933a92857ec08e2f169174bb067d4fb96150d4fc72a8da71ccfed1a71a15e5"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_cold_qualification_codec_lz.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784334126926,
+        "st_dev": 39,
+        "st_ino": 7537,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784334126926,
+        "st_nlink": 1,
+        "st_size": 9513
+      },
+      "pin": {
+        "bytes": 9513,
+        "git_blob": "cb12eac35c137047f254419185e68fab7c3a0444",
+        "sha256": "6f35cbe1123c9a853dcd4f741b05f6e959fe2e881af80a2c3c8f15e43101d2d0"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_cold_qualification_driver.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784334437982,
+        "st_dev": 39,
+        "st_ino": 7538,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784334437982,
+        "st_nlink": 1,
+        "st_size": 51486
+      },
+      "pin": {
+        "bytes": 51486,
+        "git_blob": "92718f688abe6fe4fe60a1abc96d9afe8cdf61ae",
+        "sha256": "e788f038c9914a2ead98ea077cea60382d9e3e42e2a06b9dde066c9a298d7329"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_direct_load_plan.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784334721175,
+        "st_dev": 39,
+        "st_ino": 7539,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784334721175,
+        "st_nlink": 1,
+        "st_size": 22023
+      },
+      "pin": {
+        "bytes": 22023,
+        "git_blob": "34a4989f91ea6d33d2f8e7c131bacbf34682636e",
+        "sha256": "6f387773fc16e0e01633210abf6416c6eb2c2bf3c22118b515de2377497347d4"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_elf_embed.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784334833171,
+        "st_dev": 39,
+        "st_ino": 7540,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784334833171,
+        "st_nlink": 1,
+        "st_size": 4929
+      },
+      "pin": {
+        "bytes": 4929,
+        "git_blob": "4146a136d44d4d78351a5382075edd1c04032a4c",
+        "sha256": "3cc1cf8122cf2cc05b89acafc2cf5b5ff67cb5b61492596fc9bd0ff4587c3937"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_elf_linker.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784334989808,
+        "st_dev": 39,
+        "st_ino": 7541,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784334989808,
+        "st_nlink": 1,
+        "st_size": 19530
+      },
+      "pin": {
+        "bytes": 19530,
+        "git_blob": "5eb5f5e4a1c796fbae32361832f7d4f50025c72d",
+        "sha256": "9dbac1bbfa819a716d3a41e127f23c42e4db4ff41d06003e86365f033ec96b66"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_job_receipt.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784335210226,
+        "st_dev": 39,
+        "st_ino": 7542,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784335210226,
+        "st_nlink": 1,
+        "st_size": 23827
+      },
+      "pin": {
+        "bytes": 23827,
+        "git_blob": "18f1007b6b6e18a6a7d67a2e4c23439fc4ac7cbc",
+        "sha256": "776f1bd190fb365a37461efd5f9d015640a8a3c4e39eac8187d31a3f50ce2ac0"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_native_filter.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784335416558,
+        "st_dev": 39,
+        "st_ino": 7543,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784335416558,
+        "st_nlink": 1,
+        "st_size": 25090
+      },
+      "pin": {
+        "bytes": 25090,
+        "git_blob": "fec1c22a070cba92a940544da90beb20261c283b",
+        "sha256": "27f3987cf94d33fca43dbfd23948d78cf9f9448dc565bf487e30891672dbcb80"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_release_owner.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784336236509,
+        "st_dev": 39,
+        "st_ino": 7544,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784336236509,
+        "st_nlink": 1,
+        "st_size": 112321
+      },
+      "pin": {
+        "bytes": 112321,
+        "git_blob": "4bc18f0fe9fbd8aca898068a8e66711575018d1d",
+        "sha256": "5002ba5fe7e02108ebf3b910ea8244c88a7ca9b9e9657a882c6b645241c671df"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_selfhost.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784337057877,
+        "st_dev": 39,
+        "st_ino": 7545,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784337057877,
+        "st_nlink": 1,
+        "st_size": 96283
+      },
+      "pin": {
+        "bytes": 96283,
+        "git_blob": "a44802ed7a96e21f4efa031980aaf12bec6ffdee",
+        "sha256": "c92ce5fbb986997aca4fb69cf7e45e97ee8e829b4cccfb976db251c9ad9f060a"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_subprocess.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784337565248,
+        "st_dev": 39,
+        "st_ino": 7546,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784337565248,
+        "st_nlink": 1,
+        "st_size": 24405
+      },
+      "pin": {
+        "bytes": 24405,
+        "git_blob": "0a62c83f75cd09333f9bb6ff453811253786df85",
+        "sha256": "759771fe3446a36a51cac901aa1c3240031864c38b4d49e38d6527236db3002e"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_cold_byte_loops.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784337753448,
+        "st_dev": 39,
+        "st_ino": 7547,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784337753448,
+        "st_nlink": 1,
+        "st_size": 3626
+      },
+      "pin": {
+        "bytes": 3626,
+        "git_blob": "b6c5c59c996a47ba19e0318a8ea18993096cb57f",
+        "sha256": "232d2549ca9f907b38ab48d55963ea9fe26b7fd3263dd34fb94628dbd6334700"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_cold_chunk_digest_memo.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784337854809,
+        "st_dev": 39,
+        "st_ino": 7548,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784337854809,
+        "st_nlink": 1,
+        "st_size": 5139
+      },
+      "pin": {
+        "bytes": 5139,
+        "git_blob": "abb20aa08eda30deda64eca7bb820c905a888c08",
+        "sha256": "c56d7d13f780dc9a0386f7947b17ce70c579c6382ff426c284b3f6916883854f"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_cold_codec_loops.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784337979450,
+        "st_dev": 39,
+        "st_ino": 7549,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784337979450,
+        "st_nlink": 1,
+        "st_size": 10843
+      },
+      "pin": {
+        "bytes": 10843,
+        "git_blob": "97d5b567d78a8e3d3e6ec1994f8f5dd195378e32",
+        "sha256": "e93ade66b49555b8c4652f8eb202e0aaa7c473d39ecfbeff3ffae07a543c642b"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_cold_compiler.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784338126070,
+        "st_dev": 39,
+        "st_ino": 7550,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784338126070,
+        "st_nlink": 1,
+        "st_size": 10874
+      },
+      "pin": {
+        "bytes": 10874,
+        "git_blob": "582990f28fd8d4b305fa76a8b72cea167eef6764",
+        "sha256": "d5b1a0c3a7bf212afafae976705d1abf60679437d0febcefe93ad1dcb86aa38a"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_cold_driver_frame.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784338206637,
+        "st_dev": 39,
+        "st_ino": 7551,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784338206637,
+        "st_nlink": 1,
+        "st_size": 1832
+      },
+      "pin": {
+        "bytes": 1832,
+        "git_blob": "fa469401e94dc3ffc6798b90b0c6735adf6b1cdd",
+        "sha256": "4d3eb6354c0a0d0c6302cfa84d7e44b5b33b7e6914a49f049c9cf6a685c4ca12"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_cold_journal_backrefs.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784338270999,
+        "st_dev": 39,
+        "st_ino": 7552,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784338270999,
+        "st_nlink": 1,
+        "st_size": 1854
+      },
+      "pin": {
+        "bytes": 1854,
+        "git_blob": "761ff13fb2517dc0598c4a43c9a81ba6780b91d2",
+        "sha256": "53bdc1d73c9c79a6045e9eea072cdf7de7e42406bc724829ee5b5f703c68fffe"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_cold_small_record_coalescing.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784338342522,
+        "st_dev": 39,
+        "st_ino": 7553,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784338342522,
+        "st_nlink": 1,
+        "st_size": 3693
+      },
+      "pin": {
+        "bytes": 3693,
+        "git_blob": "94f5ccedb3f2280e727a699fbb5a3696cc33d5e2",
+        "sha256": "074050c1a85a7546d1c969d0034a75369880f12f670146eb1dc0c24442e05789"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_component_input_custody.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784338448658,
+        "st_dev": 39,
+        "st_ino": 7554,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784338448658,
+        "st_nlink": 1,
+        "st_size": 12165
+      },
+      "pin": {
+        "bytes": 12165,
+        "git_blob": "d93859e593990bf2d990996e6383b98739d64142",
+        "sha256": "8722c25773cf8aaff85743b4dd88e8b155cf24e272846fd1d99566df5e03c43e"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_native_cold_admission.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784338549756,
+        "st_dev": 39,
+        "st_ino": 7555,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784338549756,
+        "st_nlink": 1,
+        "st_size": 8026
+      },
+      "pin": {
+        "bytes": 8026,
+        "git_blob": "6fe69fd3b4e030c5bcf67eb77fb1f27d6de1a4f3",
+        "sha256": "4e9107350c283f566e7e9f15f747444b2194d001389b005e19d90739839c2994"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_native_worker_source_authority.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784338645705,
+        "st_dev": 39,
+        "st_ino": 7556,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784338645705,
+        "st_nlink": 1,
+        "st_size": 7697
+      },
+      "pin": {
+        "bytes": 7697,
+        "git_blob": "28d9cfc456b0e869a7f69781a13d983a2ba85b4f",
+        "sha256": "d56f76367d941171bd18ba893dbeb888e2dd46aa793e4e427746fd3782f3868b"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_cases.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784338735511,
+        "st_dev": 39,
+        "st_ino": 7557,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784338735511,
+        "st_nlink": 1,
+        "st_size": 2782
+      },
+      "pin": {
+        "bytes": 2782,
+        "git_blob": "4f068cecf47f60f1c2be16c486b53022c0489c35",
+        "sha256": "abaef65d2d979ff8f8f67b0a233c6e63db995026ca6130178ded66e7f6d141be"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_chain_elf.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784338828499,
+        "st_dev": 39,
+        "st_ino": 7558,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784338828499,
+        "st_nlink": 1,
+        "st_size": 6811
+      },
+      "pin": {
+        "bytes": 6811,
+        "git_blob": "d8636daff98610043d4b64ccad5f2cd360c59f39",
+        "sha256": "e160e809606bfd14719ee2f5d1af1528ad79213a5e6a9385d7052e9afa76fd12"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_cli.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784338919157,
+        "st_dev": 39,
+        "st_ino": 7559,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784338919157,
+        "st_nlink": 1,
+        "st_size": 4124
+      },
+      "pin": {
+        "bytes": 4124,
+        "git_blob": "3c395f9a44754c4bf4709e91e9efabb3c0fb082c",
+        "sha256": "bad278f878746841f284a290bcaef473b309b4eb13ef126f81e7de0c88c6d02f"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_contract.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784342258186,
+        "st_dev": 39,
+        "st_ino": 7560,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784342258186,
+        "st_nlink": 1,
+        "st_size": 445445
+      },
+      "pin": {
+        "bytes": 445445,
+        "git_blob": "b86c04e0de14589302256d7aeacab49e124e02b1",
+        "sha256": "2a50cd9e5f96e8746fa99de0dd54b54a9eab19772fda5c297b541d45c2b5be96"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_effects.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784343326537,
+        "st_dev": 39,
+        "st_ino": 7561,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784343326537,
+        "st_nlink": 1,
+        "st_size": 14117
+      },
+      "pin": {
+        "bytes": 14117,
+        "git_blob": "3108af649b9528713a23a550f0e8773450da73e8",
+        "sha256": "f4b0724bc8aa756e5a2e640bc25e7fd25bd8541512835cef6e161df519bf0a6d"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_exports.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784343449663,
+        "st_dev": 39,
+        "st_ino": 7562,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784343449663,
+        "st_nlink": 1,
+        "st_size": 6990
+      },
+      "pin": {
+        "bytes": 6990,
+        "git_blob": "4d31d077ab092d5a00f3ce3e2e8e4a2b8e726b1e",
+        "sha256": "df7d1f1842de3fd0858e3215fdb10b4acc96649fd941b5eeb92bbb816fc7009f"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_keywords.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784343670801,
+        "st_dev": 39,
+        "st_ino": 7563,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784343670801,
+        "st_nlink": 1,
+        "st_size": 14062
+      },
+      "pin": {
+        "bytes": 14062,
+        "git_blob": "4387f62dfba97afdab0405f4e19d7ff8d98fac40",
+        "sha256": "bdf6d9f8747ff0ae037e6b28b59dee38dbab91fedf30c443e2d09ea88f468bd7"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_limits.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784343776482,
+        "st_dev": 39,
+        "st_ino": 7564,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784343776482,
+        "st_nlink": 1,
+        "st_size": 1931
+      },
+      "pin": {
+        "bytes": 1931,
+        "git_blob": "fcc7d849a8442ae46ae414609d0e8ee519c1420b",
+        "sha256": "d747df8aaf56ddcea8d51521022d3000762ffc1a6a23f82cd98f67de90bdeea5"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_multi_results.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784343978271,
+        "st_dev": 39,
+        "st_ino": 7565,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784343978271,
+        "st_nlink": 1,
+        "st_size": 29274
+      },
+      "pin": {
+        "bytes": 29274,
+        "git_blob": "3372ec1015deb2f7dc72cf69f1e6c83372779e20",
+        "sha256": "ef27e87349fe6ddbabf01d145b8b531835f60a460c6b8c830d64c41597005a58"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_names.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784344657024,
+        "st_dev": 39,
+        "st_ino": 7566,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784344657024,
+        "st_nlink": 1,
+        "st_size": 47397
+      },
+      "pin": {
+        "bytes": 47397,
+        "git_blob": "a1d9b1d73279e4481856fffe7871304bb917ea99",
+        "sha256": "e0c67ae0d54a49743199a39802213174d8c940adfbb49317aa615802d0a9b8dc"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_owned_elf.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784344864801,
+        "st_dev": 39,
+        "st_ino": 7567,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784344864801,
+        "st_nlink": 1,
+        "st_size": 9045
+      },
+      "pin": {
+        "bytes": 9045,
+        "git_blob": "93418bcba797c167e5c740be6901fc80cd19203d",
+        "sha256": "12210b696bb6575a3d1583cc3c2b3b70e191f0434ee898289cac7da96725285b"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_returned_loans.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784345003346,
+        "st_dev": 39,
+        "st_ino": 7568,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784345003346,
+        "st_nlink": 1,
+        "st_size": 11523
+      },
+      "pin": {
+        "bytes": 11523,
+        "git_blob": "4ce9dc328fe26a0ba38348a0a44621d17f55c50a",
+        "sha256": "c32f52286aa1c30baee9904afd7e7bff885363f64259fbe4dbd87d32928c5acf"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_signed.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784345189232,
+        "st_dev": 39,
+        "st_ino": 7569,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784345189232,
+        "st_nlink": 1,
+        "st_size": 3642
+      },
+      "pin": {
+        "bytes": 3642,
+        "git_blob": "d831a704c6e21eb9d2bcf145d18a229c53916b5d",
+        "sha256": "eb3140aed200e975f613b68b9e4d386dd3a8343596439dfa747646e93c40b555"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_traps.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784345305666,
+        "st_dev": 39,
+        "st_ino": 7570,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784345305666,
+        "st_nlink": 1,
+        "st_size": 10231
+      },
+      "pin": {
+        "bytes": 10231,
+        "git_blob": "a81df7502219caa20923b8a04cf304f4add479a9",
+        "sha256": "9f13ce716c8a7018f53e0586a568b322384be83c8199175af597692723ee67c0"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_word_memory.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784345383786,
+        "st_dev": 39,
+        "st_ino": 7571,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784345383786,
+        "st_nlink": 1,
+        "st_size": 1992
+      },
+      "pin": {
+        "bytes": 1992,
+        "git_blob": "e011abf973a365bc247bb4ba78103db5bab6ea41",
+        "sha256": "7c4b94f8716ccd3767add0a3061aa044219db5ff5b4843bc061defd5d839a2ac"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_sqlite_build_inputs.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784345475648,
+        "st_dev": 39,
+        "st_ino": 7572,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784345475648,
+        "st_nlink": 1,
+        "st_size": 4706
+      },
+      "pin": {
+        "bytes": 4706,
+        "git_blob": "dfb743df547efff2d710f028a7c0fda48907dfeb",
+        "sha256": "742ebc096f171d107c02f8708d4d8fd0a1166537a229f05739ebe8c4830a2d4d"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/prepare_hia_private_header_core_requests.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784347063728,
+        "st_dev": 39,
+        "st_ino": 7579,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784347063728,
+        "st_nlink": 1,
+        "st_size": 2101
+      },
+      "pin": {
+        "bytes": 2101,
+        "git_blob": "2b9e138486407af0a45066cae45d64c650ae0b6a",
+        "sha256": "67b4bc49bdae39bc1e2dd9159ccd64ff41e689e070378d69b5c1f3951f7fc26e"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/qualify_hia_selfhost.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784345914695,
+        "st_dev": 39,
+        "st_ino": 7573,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784345914695,
+        "st_nlink": 1,
+        "st_size": 78866
+      },
+      "pin": {
+        "bytes": 78866,
+        "git_blob": "e9ea15318e3df509bfee428c89c3a53ae5d330f6",
+        "sha256": "8c9e40d2e7b4471a6e5aa621a3fdc00ff8d4d3a6936b5e300f23d8d12b3d6efb"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/qualify_hia_selfhost_cli.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784346198637,
+        "st_dev": 39,
+        "st_ino": 7574,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784346198637,
+        "st_nlink": 1,
+        "st_size": 15045
+      },
+      "pin": {
+        "bytes": 15045,
+        "git_blob": "5989a2c47f3f4bcfbd9db25a252166a35cc3a05b",
+        "sha256": "69a652e30da5ca1f510a9aee6f193e8aa1b5b23b46ec25794da92964b616f6e5"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/candidate-v2/examples/hia_bootstrap/selfhost_private_header_word.hepta": {
+      "physical": {
+        "st_ctime_ns": 1797426606724238755,
+        "st_dev": 39,
+        "st_ino": 7343,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426606724238755,
+        "st_nlink": 1,
+        "st_size": 477549
+      },
+      "pin": {
+        "bytes": 477549,
+        "git_blob": "4bba48ea35f011df44377232ba46595290298138",
+        "sha256": "04cdb3aa1baf9cb0da7f14a58b47e30d74207cc637e62c38500d664578e0e2a7"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/candidate.compiler_core_frontend.request-data.json": {
+      "physical": {
+        "st_ctime_ns": 1797426026752221471,
+        "st_dev": 39,
+        "st_ino": 6310,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426026752221471,
+        "st_nlink": 1,
+        "st_size": 714479
+      },
+      "pin": {
+        "bytes": 714479,
+        "git_blob": "36430b2e9acb052a050c5ad36e90a6a4d82d9ef5",
+        "sha256": "15d944c4a7f8565b8fbc82c03069df4cf81429c64487cf675217a544e7db02aa"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/candidate.compiler_core_helpers.request-data.json": {
+      "physical": {
+        "st_ctime_ns": 1797426026847798285,
+        "st_dev": 39,
+        "st_ino": 6311,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426026847798285,
+        "st_nlink": 1,
+        "st_size": 485488
+      },
+      "pin": {
+        "bytes": 485488,
+        "git_blob": "ea0c4e08b1388bec07c6d9b140168ac4db2507c8",
+        "sha256": "32b17bc3170e7be099e52042f59d598caace4a2346bc8f6861c48e420730dffd"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/observe_source_admission.py": {
+      "physical": {
+        "st_ctime_ns": 1797426837061156581,
+        "st_dev": 39,
+        "st_ino": 7630,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426837061156581,
+        "st_nlink": 1,
+        "st_size": 9332
+      },
+      "pin": {
+        "bytes": 9332,
+        "git_blob": "59d95a11eabc3f4b02c623062c58c9898f7c8098",
+        "sha256": "be0ae7a181601a7ae5caadba9397d79371cebf228b631fa057c6c9b616a0f038"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/original.compiler_core_frontend.request-data.json": {
+      "physical": {
+        "st_ctime_ns": 1797426026365308185,
+        "st_dev": 39,
+        "st_ino": 6308,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426026365308185,
+        "st_nlink": 1,
+        "st_size": 710335
+      },
+      "pin": {
+        "bytes": 710335,
+        "git_blob": "6cd6a9bbf5626a28e38932615a8fa0d9e936bad9",
+        "sha256": "10f9301648956bfec6a49b4ee7da29baec918633af6ad9e410a78ffcd5092fb5"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/original.compiler_core_helpers.request-data.json": {
+      "physical": {
+        "st_ctime_ns": 1797426026482650270,
+        "st_dev": 39,
+        "st_ino": 6309,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426026482650270,
+        "st_nlink": 1,
+        "st_size": 488981
+      },
+      "pin": {
+        "bytes": 488981,
+        "git_blob": "39480a8f533169c3db00668085a1479aaf334634",
+        "sha256": "e063ade24a2970f20636565d514eb506d140f8178caff5859537dc993ea3befc"
+      }
+    }
+  },
+  "source_before": {
+    "/tmp/hia-native-frame-opt-001/private-state/render-observation-001/candidate.canonical.core.json": {
+      "physical": {
+        "st_ctime_ns": 1797424023693628734,
+        "st_dev": 39,
+        "st_ino": 2553,
+        "st_mode": 33152,
+        "st_mtime_ns": 1797424023693628734,
+        "st_nlink": 1,
+        "st_size": 1190239
+      },
+      "pin": {
+        "bytes": 1190239,
+        "git_blob": "4411ae7de7fb94ac192cdb5e07f388fd7016caa5",
+        "sha256": "a9920787af573ecae4ae11030d4a1c3f4de08c641cf738e1447dfdfda6b79ff6"
+      }
+    },
+    "/tmp/hia-native-frame-opt-001/private-state/render-observation-001/original.canonical.core.json": {
+      "physical": {
+        "st_ctime_ns": 1797424015697892696,
+        "st_dev": 39,
+        "st_ino": 2549,
+        "st_mode": 33152,
+        "st_mtime_ns": 1797424015697892696,
+        "st_nlink": 1,
+        "st_size": 1189419
+      },
+      "pin": {
+        "bytes": 1189419,
+        "git_blob": "aa9e47ca8e17fa67f7c6d16584a9ccc260e7e1ad",
+        "sha256": "93397443abc75f0719edd595753ee79022a5f7e48e9c930f9b99b40706293b61"
+      }
+    },
+    "/tmp/hia-native-frame-opt-001/private-state/render-observation-001/original.hepta": {
+      "physical": {
+        "st_ctime_ns": 1797424015693643369,
+        "st_dev": 39,
+        "st_ino": 2547,
+        "st_mode": 33152,
+        "st_mtime_ns": 1797424015693643369,
+        "st_nlink": 1,
+        "st_size": 477114
+      },
+      "pin": {
+        "bytes": 477114,
+        "git_blob": "939ff2b759465793faab3d48725ef51a84fb9028",
+        "sha256": "07ee6df7b1ff1ede23ba23434d1324f0de29dec461b6a24ec7bafc530decf37f"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/ADMISSION_INPUTS.json": {
+      "physical": {
+        "st_ctime_ns": 1797426784370124373,
+        "st_dev": 39,
+        "st_ino": 7580,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784370124373,
+        "st_nlink": 1,
+        "st_size": 39670
+      },
+      "pin": {
+        "bytes": 39670,
+        "git_blob": "68a80b57c23baf725e61e9563b2ed3a3f7f41c8f",
+        "sha256": "3ca101f469b6379315ae37f4e55d46f68821ef5a7120f3b0b0dc2c85b2ff9a1d"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/HEADER_INITIALIZATION.json": {
+      "physical": {
+        "st_ctime_ns": 1797426454026578162,
+        "st_dev": 39,
+        "st_ino": 7056,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426454026578162,
+        "st_nlink": 1,
+        "st_size": 191672
+      },
+      "pin": {
+        "bytes": 191672,
+        "git_blob": "29b68eddff199ed1010135827275e3b6d2cf8532",
+        "sha256": "b6aa8415eb87f880232967c5845999e63a8e1bcc8021890c2273d5516333c526"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/PARTITION_ANALYSIS.json": {
+      "physical": {
+        "st_ctime_ns": 1797426027085754827,
+        "st_dev": 39,
+        "st_ino": 6312,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426027085754827,
+        "st_nlink": 1,
+        "st_size": 471719
+      },
+      "pin": {
+        "bytes": 471719,
+        "git_blob": "189981d7b4068178f2511a4a5725816b16e8d253",
+        "sha256": "a43e64758f9ab5ce132ed55c74b4fc94954970a41791e8e36e684a57ba83cf7c"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/__init__.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784326555481,
+        "st_dev": 39,
+        "st_ino": 7496,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784326555481,
+        "st_nlink": 1,
+        "st_size": 93
+      },
+      "pin": {
+        "bytes": 93,
+        "git_blob": "e6552fb9c70e53bf50f4887bfc1cbaa1ee0c7d5e",
+        "sha256": "43cd8172431b605cf0dde08fded7f88fce808aab7018b2b0158334c114ff7fec"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/artifact_publication.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784326698067,
+        "st_dev": 39,
+        "st_ino": 7497,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784326698067,
+        "st_nlink": 1,
+        "st_size": 6749
+      },
+      "pin": {
+        "bytes": 6749,
+        "git_blob": "3464a0ff4cb02794045d04e12cac6ba8534fff7a",
+        "sha256": "8ea8207f42ff0958bc04df990ad84b4dcd1b1c566a1c8ab83b1fe3f47396a1ae"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/elf_shared_abi.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784326847231,
+        "st_dev": 39,
+        "st_ino": 7498,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784326847231,
+        "st_nlink": 1,
+        "st_size": 12544
+      },
+      "pin": {
+        "bytes": 12544,
+        "git_blob": "deb5ea62065b59d7b6b78364205381703453575d",
+        "sha256": "7c63baabf65df97717fe85ac64d12e572001b05f199ed7625d84dba2a56dc749"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_admitted_core_projection.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784346343581,
+        "st_dev": 39,
+        "st_ino": 7575,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784346343581,
+        "st_nlink": 1,
+        "st_size": 14666
+      },
+      "pin": {
+        "bytes": 14666,
+        "git_blob": "5969432f86e1ac6146412b718932d26cf88d58af",
+        "sha256": "27ace7df054070b51f1859ed7d0a23f1620871abbe020ca50402950486a5c1e5"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_agent_assembly.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784326969068,
+        "st_dev": 39,
+        "st_ino": 7499,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784326969068,
+        "st_nlink": 1,
+        "st_size": 20612
+      },
+      "pin": {
+        "bytes": 20612,
+        "git_blob": "2abf20d39bad748500a1a0fab462761c9cd099c1",
+        "sha256": "507f6f2e8f79167bf2cf38254d75753d2e700db34519623620f830afe58ea2ab"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_agent_contract_profile.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784327125039,
+        "st_dev": 39,
+        "st_ino": 7500,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784327125039,
+        "st_nlink": 1,
+        "st_size": 4694
+      },
+      "pin": {
+        "bytes": 4694,
+        "git_blob": "4382716affc14677cbaade9f40c1e743b30d4bd9",
+        "sha256": "60feba0af97f784f63b6f3d30863596df71c0196adf8872302cb12edeea86747"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_capability_flow.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784327204048,
+        "st_dev": 39,
+        "st_ino": 7501,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784327204048,
+        "st_nlink": 1,
+        "st_size": 3359
+      },
+      "pin": {
+        "bytes": 3359,
+        "git_blob": "c03e433da702e75cf18bdc6c3d42b2567209f390",
+        "sha256": "5c6d46a9a0134208de153ea769b64f126ea734d5ebb0f59becdbf6925fcf3c00"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_capability_renaming_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784327682646,
+        "st_dev": 39,
+        "st_ino": 7502,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784327682646,
+        "st_nlink": 1,
+        "st_size": 6037
+      },
+      "pin": {
+        "bytes": 6037,
+        "git_blob": "148deb6714c73e12c5929924d996674f43556651",
+        "sha256": "402fa5e46097e5853750b3f0ff1c044dbbe1d9c1d04ac37fce9c66cb2d809fc8"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_core_admission_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784327826877,
+        "st_dev": 39,
+        "st_ino": 7503,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784327826877,
+        "st_nlink": 1,
+        "st_size": 8779
+      },
+      "pin": {
+        "bytes": 8779,
+        "git_blob": "d5349a1b4aacd1a085f6c15e81331ed8813e6e6c",
+        "sha256": "b9ca09089e51fa6e6af1b3d427beeba842e78e71bb093904e725990dbf80bdac"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_core_diagnostic_protocol.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784328161714,
+        "st_dev": 39,
+        "st_ino": 7504,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784328161714,
+        "st_nlink": 1,
+        "st_size": 1046
+      },
+      "pin": {
+        "bytes": 1046,
+        "git_blob": "718d533d52f3bdafe13143c8727010bead3984c5",
+        "sha256": "fb264a9b4ecf41061615269bfdcc89a7f5000cb5da8cd7fde581b1e00286a66f"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_current_budgeted_core_contract.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784346431604,
+        "st_dev": 39,
+        "st_ino": 7576,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784346431604,
+        "st_nlink": 1,
+        "st_size": 18132
+      },
+      "pin": {
+        "bytes": 18132,
+        "git_blob": "c0a2ecb0c6b7470450d4aa48a85234cec03bfbe5",
+        "sha256": "faf3eca3926ce1ab0a12a48a2fb542bf2e3983221b28f4a91ca34d6c8ee77a4f"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_current_budgeted_word_contract.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784346514104,
+        "st_dev": 39,
+        "st_ino": 7577,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784346514104,
+        "st_nlink": 1,
+        "st_size": 11586
+      },
+      "pin": {
+        "bytes": 11586,
+        "git_blob": "13e592d2570872e8b2e5ea667612348cc4c0654d",
+        "sha256": "23d5b152161e6c0bdd9e2783db2367204ce6d2d914c90920e80563c28b0982ad"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_default_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784328837841,
+        "st_dev": 39,
+        "st_ino": 7505,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784328837841,
+        "st_nlink": 1,
+        "st_size": 24442
+      },
+      "pin": {
+        "bytes": 24442,
+        "git_blob": "38cea7977c8963fbad782324b1b4e88a3ad4187b",
+        "sha256": "1fcff8c78eb757c19c7c10d55a903954787cb281d1609533b2f0c41a0694ac4a"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_default_native_pin.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784328953480,
+        "st_dev": 39,
+        "st_ino": 7506,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784328953480,
+        "st_nlink": 1,
+        "st_size": 97
+      },
+      "pin": {
+        "bytes": 97,
+        "git_blob": "965d4de2d7d90d2cf2cf5fd2cae0bb1afae5d792",
+        "sha256": "5cc6c54f6f380372159bc19c605c86313ac308a3bb0929dd77484c4f1e6c2448"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_elf_shared_linker_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784329020160,
+        "st_dev": 39,
+        "st_ino": 7507,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784329020160,
+        "st_nlink": 1,
+        "st_size": 2822
+      },
+      "pin": {
+        "bytes": 2822,
+        "git_blob": "463be43e95883178c5ca27c3e339ddd439a314c7",
+        "sha256": "d73a267836f377b5060a0a4e55654a1885233fb254209be66723bd8fa66783c2"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_evaluate_reference_wire_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784329132216,
+        "st_dev": 39,
+        "st_ino": 7508,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784329132216,
+        "st_nlink": 1,
+        "st_size": 3721
+      },
+      "pin": {
+        "bytes": 3721,
+        "git_blob": "9013574e0df1fa39d9ecce0ae2046429ce09d886",
+        "sha256": "8d6d37564dc51f79b48eb7888bb9e2fda31d6d0c82d73ad7cfad12bd31b7d9b9"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_function_shape_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784329235356,
+        "st_dev": 39,
+        "st_ino": 7509,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784329235356,
+        "st_nlink": 1,
+        "st_size": 4167
+      },
+      "pin": {
+        "bytes": 4167,
+        "git_blob": "590202a9318e2d0345bd7bc26110ae072ee2d764",
+        "sha256": "f018f8f832bc186f7e6dc1732497ee8833a4c631a6e2cdef2fe7361e949a2348"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_instruction_policy_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784329314186,
+        "st_dev": 39,
+        "st_ino": 7510,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784329314186,
+        "st_nlink": 1,
+        "st_size": 3450
+      },
+      "pin": {
+        "bytes": 3450,
+        "git_blob": "dbfa0c3d4ca64374352f3689f72993d07af8cd71",
+        "sha256": "93ab8b0dc9531d3079ad270ad1f0a53acfdee1f2cdc4d451bf42a4ba59567139"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_json_canonical_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784329382917,
+        "st_dev": 39,
+        "st_ino": 7511,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784329382917,
+        "st_nlink": 1,
+        "st_size": 3973
+      },
+      "pin": {
+        "bytes": 3973,
+        "git_blob": "90c677dc701551f660ceed4d7e64113209a4441c",
+        "sha256": "5c7b2a2a39ae38a0074b72e72cd1d6ea4b61b59472a025a5d5191b4aea8b0de6"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_json_decode.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784329449007,
+        "st_dev": 39,
+        "st_ino": 7512,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784329449007,
+        "st_nlink": 1,
+        "st_size": 3217
+      },
+      "pin": {
+        "bytes": 3217,
+        "git_blob": "40569bac9a9847baaa0dd17c03498873020eb53b",
+        "sha256": "c58116710d40463e64939897a06d4dcfb3e3c17cca48f7a8300798f219117bac"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_json_decode_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784329562541,
+        "st_dev": 39,
+        "st_ino": 7513,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784329562541,
+        "st_nlink": 1,
+        "st_size": 6957
+      },
+      "pin": {
+        "bytes": 6957,
+        "git_blob": "41c1b90c5ad549b2ae15c462ebc80f63cccb08bf",
+        "sha256": "10ee2b3dea27020aac4b97d3569bd74992486bd73ef43138fd82487d5062ae94"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_json_preflight.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784329673358,
+        "st_dev": 39,
+        "st_ino": 7514,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784329673358,
+        "st_nlink": 1,
+        "st_size": 10722
+      },
+      "pin": {
+        "bytes": 10722,
+        "git_blob": "a5919ea230e10d0df5e30ef818da93eb0679c2b4",
+        "sha256": "44f40592d633707fa217089978e21dde6d3c535bda44982c432d1439a656db2a"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_json_preflight_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784329820602,
+        "st_dev": 39,
+        "st_ino": 7515,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784329820602,
+        "st_nlink": 1,
+        "st_size": 15874
+      },
+      "pin": {
+        "bytes": 15874,
+        "git_blob": "7d2fbc1e45f27a7aa21ed2dd827ff0a26e14ee00",
+        "sha256": "36a65b0515b4ecd887c1887ac3e1cd8a70978ad2f30b289e10d1eaba36480f9a"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_loaded_source.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784329966532,
+        "st_dev": 39,
+        "st_ino": 7516,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784329966532,
+        "st_nlink": 1,
+        "st_size": 10098
+      },
+      "pin": {
+        "bytes": 10098,
+        "git_blob": "d58b73d0101ed1e9f944be131c52ecb6dab37174",
+        "sha256": "5a87d223045d7d1f0042b0ccccbd1e38bb5f5619c5fa15115246a01406cc6781"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_machine_x64.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784330271726,
+        "st_dev": 39,
+        "st_ino": 7517,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784330271726,
+        "st_nlink": 1,
+        "st_size": 21514
+      },
+      "pin": {
+        "bytes": 21514,
+        "git_blob": "be01b190b4333fd2fc280fb9f00891f68a67e7a8",
+        "sha256": "5e6a53a9e4d7abe04e5e81a6160930f8cfed56261fbdd1172d2cb120228d56f6"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_native_admission_io.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784330449175,
+        "st_dev": 39,
+        "st_ino": 7518,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784330449175,
+        "st_nlink": 1,
+        "st_size": 14792
+      },
+      "pin": {
+        "bytes": 14792,
+        "git_blob": "c7c36032b2f116a3f7d602a252551bad3c7f5f48",
+        "sha256": "0fd10458b236c0732a5ff797bf1d1696b81ff5e45900c7006a38c244192d7f67"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_native_helpers.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784330964297,
+        "st_dev": 39,
+        "st_ino": 7519,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784330964297,
+        "st_nlink": 1,
+        "st_size": 74673
+      },
+      "pin": {
+        "bytes": 74673,
+        "git_blob": "05bc05c64ecca5d987fe7256d14c342ec119d132",
+        "sha256": "76a7e0c6bb802458b3783a0ece2d6e40c352402cb4a662b3180111ef3906fdf8"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_opcodes.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784331321770,
+        "st_dev": 39,
+        "st_ino": 7520,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784331321770,
+        "st_nlink": 1,
+        "st_size": 23584
+      },
+      "pin": {
+        "bytes": 23584,
+        "git_blob": "d707bf40cd234920954d5adf9fa1ec8069e8c731",
+        "sha256": "b9ea614bfce6b66a9d108550114bc8845b4260490ddb756d3d419463075e44eb"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_private_header_core_contract.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784346995916,
+        "st_dev": 39,
+        "st_ino": 7578,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784346995916,
+        "st_nlink": 1,
+        "st_size": 23008
+      },
+      "pin": {
+        "bytes": 23008,
+        "git_blob": "15f509f9292c5e6f29ccc23a50f698fa1116d2ad",
+        "sha256": "6316a9224151324f8da2f83f991019a3479485f77793dfebf8ec963fbe3df299"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_program.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784331520298,
+        "st_dev": 39,
+        "st_ino": 7521,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784331520298,
+        "st_nlink": 1,
+        "st_size": 51946
+      },
+      "pin": {
+        "bytes": 51946,
+        "git_blob": "c7b5301482c32c922b874d3484a61dc218398067",
+        "sha256": "cde910805097c0d12bd198be5c69d8bbb453185b25f4f476fe063cfd94f8f096"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_program_shape_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784331684125,
+        "st_dev": 39,
+        "st_ino": 7522,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784331684125,
+        "st_nlink": 1,
+        "st_size": 2897
+      },
+      "pin": {
+        "bytes": 2897,
+        "git_blob": "5b777ac1e23d90c808d2d22c7d413b3b64bf0c0f",
+        "sha256": "ff7cfd459bf122ea0a41e87139a8aa8d66631bf6d080196522b12cb34d8681f7"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_program_tools.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784331768463,
+        "st_dev": 39,
+        "st_ino": 7523,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784331768463,
+        "st_nlink": 1,
+        "st_size": 24984
+      },
+      "pin": {
+        "bytes": 24984,
+        "git_blob": "78b76bc4f09f4e6f76c5f139a3dcb8d505350b01",
+        "sha256": "4cf2406988acbce9588a13c06f988a89f0c7140a0885c24f9882b5a5c4701436"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_safe_core_elf.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784332160176,
+        "st_dev": 39,
+        "st_ino": 7524,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784332160176,
+        "st_nlink": 1,
+        "st_size": 29742
+      },
+      "pin": {
+        "bytes": 29742,
+        "git_blob": "94bd1925842aa4501c8ee1c3f5f444fdba320c6a",
+        "sha256": "0152d38cdda722dac9adcdec0663a13b541e966fd836e3e72faf0cc8ed0b75a1"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_safe_core_elf_inventory_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784332503003,
+        "st_dev": 39,
+        "st_ino": 7525,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784332503003,
+        "st_nlink": 1,
+        "st_size": 36080
+      },
+      "pin": {
+        "bytes": 36080,
+        "git_blob": "90d439acdf829d2d9f073a68d0a9a3e7afe57efb",
+        "sha256": "97f3234134459bd92165ad43ca181d3328e469c85cbfd3fc19a358142cdd239a"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_scalar_reference_wire.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784332708807,
+        "st_dev": 39,
+        "st_ino": 7526,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784332708807,
+        "st_nlink": 1,
+        "st_size": 13978
+      },
+      "pin": {
+        "bytes": 13978,
+        "git_blob": "94422971a3025ef26a410d1ac58fae1ba574fc83",
+        "sha256": "43a801a0ff8bd55eb0a67403149fdf4ea01e1f1121877dd5287798de18f91775"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_schema.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784332828974,
+        "st_dev": 39,
+        "st_ino": 7527,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784332828974,
+        "st_nlink": 1,
+        "st_size": 6731
+      },
+      "pin": {
+        "bytes": 6731,
+        "git_blob": "a8e23949c5db502fd77564915b95d19d0714bc8c",
+        "sha256": "ffdc1cdaf89b9e14c7a4f82450f761e59b61b66cd0506f3d21f605b98a5e5d4f"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/hepta/hia_sha256_native.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784332904824,
+        "st_dev": 39,
+        "st_ino": 7528,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784332904824,
+        "st_nlink": 1,
+        "st_size": 2689
+      },
+      "pin": {
+        "bytes": 2689,
+        "git_blob": "c5d1d90d156903e85c2a321d21a77728dec03c62",
+        "sha256": "bf3d473c834e4e464006f0f9be0024e60f80b4785b52f130e70acaa256096132"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/build_hia_agent_batch_commit.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784333017733,
+        "st_dev": 39,
+        "st_ino": 7530,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784333017733,
+        "st_nlink": 1,
+        "st_size": 8492
+      },
+      "pin": {
+        "bytes": 8492,
+        "git_blob": "f839f72172604a1206954063fb4dde7761ae4062",
+        "sha256": "7f1672b7bf694bb2c495ed1eb04a30fd80432a389ac00e59a0df5c0e0157520b"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/build_hia_direct_call.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784333131932,
+        "st_dev": 39,
+        "st_ino": 7531,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784333131932,
+        "st_nlink": 1,
+        "st_size": 4791
+      },
+      "pin": {
+        "bytes": 4791,
+        "git_blob": "c8a14b3e7cc3d666c321d62daa2638cf0067c50c",
+        "sha256": "69532107f3a8d763de72cad4f17a8d494914ed13a9a8bf98505db1e6db99c69a"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/build_hia_json_preflight.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784333374116,
+        "st_dev": 39,
+        "st_ino": 7532,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784333374116,
+        "st_nlink": 1,
+        "st_size": 31972
+      },
+      "pin": {
+        "bytes": 31972,
+        "git_blob": "5596ce5c77fd6ece9846beb6f0e67a4ebca63c88",
+        "sha256": "558bdcecda7069005c99a96a1d001ca59b669a8415ac0cedb1a9e1356fe01253"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/build_hia_sqlite_pager.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784333609455,
+        "st_dev": 39,
+        "st_ino": 7533,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784333609455,
+        "st_nlink": 1,
+        "st_size": 10864
+      },
+      "pin": {
+        "bytes": 10864,
+        "git_blob": "ff109ed516cb2c07d144b09c716b4585ca8b22b9",
+        "sha256": "a84834fdc9848904f2ab34a12ae2e8b732080a94acdb02180e2c0320cb48edbe"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_artifact_publication.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784333802883,
+        "st_dev": 39,
+        "st_ino": 7534,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784333802883,
+        "st_nlink": 1,
+        "st_size": 21833
+      },
+      "pin": {
+        "bytes": 21833,
+        "git_blob": "31d568170d05191c30cde16ad27bb4bc7f740587",
+        "sha256": "da4db3faecb7bb5e27c84bc41132ff98f82af3d739cd49c48a42a10af2ff0dae"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_cold_document.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784333899766,
+        "st_dev": 39,
+        "st_ino": 7535,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784333899766,
+        "st_nlink": 1,
+        "st_size": 2511
+      },
+      "pin": {
+        "bytes": 2511,
+        "git_blob": "3ee08cf9d19269d0b00f673e1bb90dc074d0c871",
+        "sha256": "0d71402410aa43d67de14f1267799f278f7513a12d75b6695dc77b3291d5bca6"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_cold_qualification_codec.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784333984597,
+        "st_dev": 39,
+        "st_ino": 7536,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784333984597,
+        "st_nlink": 1,
+        "st_size": 5172
+      },
+      "pin": {
+        "bytes": 5172,
+        "git_blob": "7160a3a076d4d16352aea086f15346c3328e04c4",
+        "sha256": "c5933a92857ec08e2f169174bb067d4fb96150d4fc72a8da71ccfed1a71a15e5"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_cold_qualification_codec_lz.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784334126926,
+        "st_dev": 39,
+        "st_ino": 7537,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784334126926,
+        "st_nlink": 1,
+        "st_size": 9513
+      },
+      "pin": {
+        "bytes": 9513,
+        "git_blob": "cb12eac35c137047f254419185e68fab7c3a0444",
+        "sha256": "6f35cbe1123c9a853dcd4f741b05f6e959fe2e881af80a2c3c8f15e43101d2d0"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_cold_qualification_driver.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784334437982,
+        "st_dev": 39,
+        "st_ino": 7538,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784334437982,
+        "st_nlink": 1,
+        "st_size": 51486
+      },
+      "pin": {
+        "bytes": 51486,
+        "git_blob": "92718f688abe6fe4fe60a1abc96d9afe8cdf61ae",
+        "sha256": "e788f038c9914a2ead98ea077cea60382d9e3e42e2a06b9dde066c9a298d7329"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_direct_load_plan.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784334721175,
+        "st_dev": 39,
+        "st_ino": 7539,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784334721175,
+        "st_nlink": 1,
+        "st_size": 22023
+      },
+      "pin": {
+        "bytes": 22023,
+        "git_blob": "34a4989f91ea6d33d2f8e7c131bacbf34682636e",
+        "sha256": "6f387773fc16e0e01633210abf6416c6eb2c2bf3c22118b515de2377497347d4"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_elf_embed.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784334833171,
+        "st_dev": 39,
+        "st_ino": 7540,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784334833171,
+        "st_nlink": 1,
+        "st_size": 4929
+      },
+      "pin": {
+        "bytes": 4929,
+        "git_blob": "4146a136d44d4d78351a5382075edd1c04032a4c",
+        "sha256": "3cc1cf8122cf2cc05b89acafc2cf5b5ff67cb5b61492596fc9bd0ff4587c3937"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_elf_linker.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784334989808,
+        "st_dev": 39,
+        "st_ino": 7541,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784334989808,
+        "st_nlink": 1,
+        "st_size": 19530
+      },
+      "pin": {
+        "bytes": 19530,
+        "git_blob": "5eb5f5e4a1c796fbae32361832f7d4f50025c72d",
+        "sha256": "9dbac1bbfa819a716d3a41e127f23c42e4db4ff41d06003e86365f033ec96b66"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_job_receipt.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784335210226,
+        "st_dev": 39,
+        "st_ino": 7542,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784335210226,
+        "st_nlink": 1,
+        "st_size": 23827
+      },
+      "pin": {
+        "bytes": 23827,
+        "git_blob": "18f1007b6b6e18a6a7d67a2e4c23439fc4ac7cbc",
+        "sha256": "776f1bd190fb365a37461efd5f9d015640a8a3c4e39eac8187d31a3f50ce2ac0"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_native_filter.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784335416558,
+        "st_dev": 39,
+        "st_ino": 7543,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784335416558,
+        "st_nlink": 1,
+        "st_size": 25090
+      },
+      "pin": {
+        "bytes": 25090,
+        "git_blob": "fec1c22a070cba92a940544da90beb20261c283b",
+        "sha256": "27f3987cf94d33fca43dbfd23948d78cf9f9448dc565bf487e30891672dbcb80"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_release_owner.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784336236509,
+        "st_dev": 39,
+        "st_ino": 7544,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784336236509,
+        "st_nlink": 1,
+        "st_size": 112321
+      },
+      "pin": {
+        "bytes": 112321,
+        "git_blob": "4bc18f0fe9fbd8aca898068a8e66711575018d1d",
+        "sha256": "5002ba5fe7e02108ebf3b910ea8244c88a7ca9b9e9657a882c6b645241c671df"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_selfhost.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784337057877,
+        "st_dev": 39,
+        "st_ino": 7545,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784337057877,
+        "st_nlink": 1,
+        "st_size": 96283
+      },
+      "pin": {
+        "bytes": 96283,
+        "git_blob": "a44802ed7a96e21f4efa031980aaf12bec6ffdee",
+        "sha256": "c92ce5fbb986997aca4fb69cf7e45e97ee8e829b4cccfb976db251c9ad9f060a"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/generate_hia_subprocess.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784337565248,
+        "st_dev": 39,
+        "st_ino": 7546,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784337565248,
+        "st_nlink": 1,
+        "st_size": 24405
+      },
+      "pin": {
+        "bytes": 24405,
+        "git_blob": "0a62c83f75cd09333f9bb6ff453811253786df85",
+        "sha256": "759771fe3446a36a51cac901aa1c3240031864c38b4d49e38d6527236db3002e"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_cold_byte_loops.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784337753448,
+        "st_dev": 39,
+        "st_ino": 7547,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784337753448,
+        "st_nlink": 1,
+        "st_size": 3626
+      },
+      "pin": {
+        "bytes": 3626,
+        "git_blob": "b6c5c59c996a47ba19e0318a8ea18993096cb57f",
+        "sha256": "232d2549ca9f907b38ab48d55963ea9fe26b7fd3263dd34fb94628dbd6334700"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_cold_chunk_digest_memo.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784337854809,
+        "st_dev": 39,
+        "st_ino": 7548,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784337854809,
+        "st_nlink": 1,
+        "st_size": 5139
+      },
+      "pin": {
+        "bytes": 5139,
+        "git_blob": "abb20aa08eda30deda64eca7bb820c905a888c08",
+        "sha256": "c56d7d13f780dc9a0386f7947b17ce70c579c6382ff426c284b3f6916883854f"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_cold_codec_loops.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784337979450,
+        "st_dev": 39,
+        "st_ino": 7549,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784337979450,
+        "st_nlink": 1,
+        "st_size": 10843
+      },
+      "pin": {
+        "bytes": 10843,
+        "git_blob": "97d5b567d78a8e3d3e6ec1994f8f5dd195378e32",
+        "sha256": "e93ade66b49555b8c4652f8eb202e0aaa7c473d39ecfbeff3ffae07a543c642b"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_cold_compiler.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784338126070,
+        "st_dev": 39,
+        "st_ino": 7550,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784338126070,
+        "st_nlink": 1,
+        "st_size": 10874
+      },
+      "pin": {
+        "bytes": 10874,
+        "git_blob": "582990f28fd8d4b305fa76a8b72cea167eef6764",
+        "sha256": "d5b1a0c3a7bf212afafae976705d1abf60679437d0febcefe93ad1dcb86aa38a"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_cold_driver_frame.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784338206637,
+        "st_dev": 39,
+        "st_ino": 7551,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784338206637,
+        "st_nlink": 1,
+        "st_size": 1832
+      },
+      "pin": {
+        "bytes": 1832,
+        "git_blob": "fa469401e94dc3ffc6798b90b0c6735adf6b1cdd",
+        "sha256": "4d3eb6354c0a0d0c6302cfa84d7e44b5b33b7e6914a49f049c9cf6a685c4ca12"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_cold_journal_backrefs.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784338270999,
+        "st_dev": 39,
+        "st_ino": 7552,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784338270999,
+        "st_nlink": 1,
+        "st_size": 1854
+      },
+      "pin": {
+        "bytes": 1854,
+        "git_blob": "761ff13fb2517dc0598c4a43c9a81ba6780b91d2",
+        "sha256": "53bdc1d73c9c79a6045e9eea072cdf7de7e42406bc724829ee5b5f703c68fffe"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_cold_small_record_coalescing.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784338342522,
+        "st_dev": 39,
+        "st_ino": 7553,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784338342522,
+        "st_nlink": 1,
+        "st_size": 3693
+      },
+      "pin": {
+        "bytes": 3693,
+        "git_blob": "94f5ccedb3f2280e727a699fbb5a3696cc33d5e2",
+        "sha256": "074050c1a85a7546d1c969d0034a75369880f12f670146eb1dc0c24442e05789"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_component_input_custody.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784338448658,
+        "st_dev": 39,
+        "st_ino": 7554,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784338448658,
+        "st_nlink": 1,
+        "st_size": 12165
+      },
+      "pin": {
+        "bytes": 12165,
+        "git_blob": "d93859e593990bf2d990996e6383b98739d64142",
+        "sha256": "8722c25773cf8aaff85743b4dd88e8b155cf24e272846fd1d99566df5e03c43e"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_native_cold_admission.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784338549756,
+        "st_dev": 39,
+        "st_ino": 7555,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784338549756,
+        "st_nlink": 1,
+        "st_size": 8026
+      },
+      "pin": {
+        "bytes": 8026,
+        "git_blob": "6fe69fd3b4e030c5bcf67eb77fb1f27d6de1a4f3",
+        "sha256": "4e9107350c283f566e7e9f15f747444b2194d001389b005e19d90739839c2994"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_native_worker_source_authority.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784338645705,
+        "st_dev": 39,
+        "st_ino": 7556,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784338645705,
+        "st_nlink": 1,
+        "st_size": 7697
+      },
+      "pin": {
+        "bytes": 7697,
+        "git_blob": "28d9cfc456b0e869a7f69781a13d983a2ba85b4f",
+        "sha256": "d56f76367d941171bd18ba893dbeb888e2dd46aa793e4e427746fd3782f3868b"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_cases.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784338735511,
+        "st_dev": 39,
+        "st_ino": 7557,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784338735511,
+        "st_nlink": 1,
+        "st_size": 2782
+      },
+      "pin": {
+        "bytes": 2782,
+        "git_blob": "4f068cecf47f60f1c2be16c486b53022c0489c35",
+        "sha256": "abaef65d2d979ff8f8f67b0a233c6e63db995026ca6130178ded66e7f6d141be"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_chain_elf.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784338828499,
+        "st_dev": 39,
+        "st_ino": 7558,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784338828499,
+        "st_nlink": 1,
+        "st_size": 6811
+      },
+      "pin": {
+        "bytes": 6811,
+        "git_blob": "d8636daff98610043d4b64ccad5f2cd360c59f39",
+        "sha256": "e160e809606bfd14719ee2f5d1af1528ad79213a5e6a9385d7052e9afa76fd12"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_cli.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784338919157,
+        "st_dev": 39,
+        "st_ino": 7559,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784338919157,
+        "st_nlink": 1,
+        "st_size": 4124
+      },
+      "pin": {
+        "bytes": 4124,
+        "git_blob": "3c395f9a44754c4bf4709e91e9efabb3c0fb082c",
+        "sha256": "bad278f878746841f284a290bcaef473b309b4eb13ef126f81e7de0c88c6d02f"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_contract.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784342258186,
+        "st_dev": 39,
+        "st_ino": 7560,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784342258186,
+        "st_nlink": 1,
+        "st_size": 445445
+      },
+      "pin": {
+        "bytes": 445445,
+        "git_blob": "b86c04e0de14589302256d7aeacab49e124e02b1",
+        "sha256": "2a50cd9e5f96e8746fa99de0dd54b54a9eab19772fda5c297b541d45c2b5be96"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_effects.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784343326537,
+        "st_dev": 39,
+        "st_ino": 7561,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784343326537,
+        "st_nlink": 1,
+        "st_size": 14117
+      },
+      "pin": {
+        "bytes": 14117,
+        "git_blob": "3108af649b9528713a23a550f0e8773450da73e8",
+        "sha256": "f4b0724bc8aa756e5a2e640bc25e7fd25bd8541512835cef6e161df519bf0a6d"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_exports.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784343449663,
+        "st_dev": 39,
+        "st_ino": 7562,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784343449663,
+        "st_nlink": 1,
+        "st_size": 6990
+      },
+      "pin": {
+        "bytes": 6990,
+        "git_blob": "4d31d077ab092d5a00f3ce3e2e8e4a2b8e726b1e",
+        "sha256": "df7d1f1842de3fd0858e3215fdb10b4acc96649fd941b5eeb92bbb816fc7009f"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_keywords.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784343670801,
+        "st_dev": 39,
+        "st_ino": 7563,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784343670801,
+        "st_nlink": 1,
+        "st_size": 14062
+      },
+      "pin": {
+        "bytes": 14062,
+        "git_blob": "4387f62dfba97afdab0405f4e19d7ff8d98fac40",
+        "sha256": "bdf6d9f8747ff0ae037e6b28b59dee38dbab91fedf30c443e2d09ea88f468bd7"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_limits.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784343776482,
+        "st_dev": 39,
+        "st_ino": 7564,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784343776482,
+        "st_nlink": 1,
+        "st_size": 1931
+      },
+      "pin": {
+        "bytes": 1931,
+        "git_blob": "fcc7d849a8442ae46ae414609d0e8ee519c1420b",
+        "sha256": "d747df8aaf56ddcea8d51521022d3000762ffc1a6a23f82cd98f67de90bdeea5"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_multi_results.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784343978271,
+        "st_dev": 39,
+        "st_ino": 7565,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784343978271,
+        "st_nlink": 1,
+        "st_size": 29274
+      },
+      "pin": {
+        "bytes": 29274,
+        "git_blob": "3372ec1015deb2f7dc72cf69f1e6c83372779e20",
+        "sha256": "ef27e87349fe6ddbabf01d145b8b531835f60a460c6b8c830d64c41597005a58"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_names.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784344657024,
+        "st_dev": 39,
+        "st_ino": 7566,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784344657024,
+        "st_nlink": 1,
+        "st_size": 47397
+      },
+      "pin": {
+        "bytes": 47397,
+        "git_blob": "a1d9b1d73279e4481856fffe7871304bb917ea99",
+        "sha256": "e0c67ae0d54a49743199a39802213174d8c940adfbb49317aa615802d0a9b8dc"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_owned_elf.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784344864801,
+        "st_dev": 39,
+        "st_ino": 7567,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784344864801,
+        "st_nlink": 1,
+        "st_size": 9045
+      },
+      "pin": {
+        "bytes": 9045,
+        "git_blob": "93418bcba797c167e5c740be6901fc80cd19203d",
+        "sha256": "12210b696bb6575a3d1583cc3c2b3b70e191f0434ee898289cac7da96725285b"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_returned_loans.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784345003346,
+        "st_dev": 39,
+        "st_ino": 7568,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784345003346,
+        "st_nlink": 1,
+        "st_size": 11523
+      },
+      "pin": {
+        "bytes": 11523,
+        "git_blob": "4ce9dc328fe26a0ba38348a0a44621d17f55c50a",
+        "sha256": "c32f52286aa1c30baee9904afd7e7bff885363f64259fbe4dbd87d32928c5acf"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_signed.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784345189232,
+        "st_dev": 39,
+        "st_ino": 7569,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784345189232,
+        "st_nlink": 1,
+        "st_size": 3642
+      },
+      "pin": {
+        "bytes": 3642,
+        "git_blob": "d831a704c6e21eb9d2bcf145d18a229c53916b5d",
+        "sha256": "eb3140aed200e975f613b68b9e4d386dd3a8343596439dfa747646e93c40b555"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_traps.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784345305666,
+        "st_dev": 39,
+        "st_ino": 7570,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784345305666,
+        "st_nlink": 1,
+        "st_size": 10231
+      },
+      "pin": {
+        "bytes": 10231,
+        "git_blob": "a81df7502219caa20923b8a04cf304f4add479a9",
+        "sha256": "9f13ce716c8a7018f53e0586a568b322384be83c8199175af597692723ee67c0"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_selfhost_word_memory.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784345383786,
+        "st_dev": 39,
+        "st_ino": 7571,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784345383786,
+        "st_nlink": 1,
+        "st_size": 1992
+      },
+      "pin": {
+        "bytes": 1992,
+        "git_blob": "e011abf973a365bc247bb4ba78103db5bab6ea41",
+        "sha256": "7c4b94f8716ccd3767add0a3061aa044219db5ff5b4843bc061defd5d839a2ac"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/hia_sqlite_build_inputs.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784345475648,
+        "st_dev": 39,
+        "st_ino": 7572,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784345475648,
+        "st_nlink": 1,
+        "st_size": 4706
+      },
+      "pin": {
+        "bytes": 4706,
+        "git_blob": "dfb743df547efff2d710f028a7c0fda48907dfeb",
+        "sha256": "742ebc096f171d107c02f8708d4d8fd0a1166537a229f05739ebe8c4830a2d4d"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/prepare_hia_private_header_core_requests.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784347063728,
+        "st_dev": 39,
+        "st_ino": 7579,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784347063728,
+        "st_nlink": 1,
+        "st_size": 2101
+      },
+      "pin": {
+        "bytes": 2101,
+        "git_blob": "2b9e138486407af0a45066cae45d64c650ae0b6a",
+        "sha256": "67b4bc49bdae39bc1e2dd9159ccd64ff41e689e070378d69b5c1f3951f7fc26e"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/qualify_hia_selfhost.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784345914695,
+        "st_dev": 39,
+        "st_ino": 7573,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784345914695,
+        "st_nlink": 1,
+        "st_size": 78866
+      },
+      "pin": {
+        "bytes": 78866,
+        "git_blob": "e9ea15318e3df509bfee428c89c3a53ae5d330f6",
+        "sha256": "8c9e40d2e7b4471a6e5aa621a3fdc00ff8d4d3a6936b5e300f23d8d12b3d6efb"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/admission-source/tools/qualify_hia_selfhost_cli.py": {
+      "physical": {
+        "st_ctime_ns": 1797426784346198637,
+        "st_dev": 39,
+        "st_ino": 7574,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426784346198637,
+        "st_nlink": 1,
+        "st_size": 15045
+      },
+      "pin": {
+        "bytes": 15045,
+        "git_blob": "5989a2c47f3f4bcfbd9db25a252166a35cc3a05b",
+        "sha256": "69a652e30da5ca1f510a9aee6f193e8aa1b5b23b46ec25794da92964b616f6e5"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/candidate-v2/examples/hia_bootstrap/selfhost_private_header_word.hepta": {
+      "physical": {
+        "st_ctime_ns": 1797426606724238755,
+        "st_dev": 39,
+        "st_ino": 7343,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426606724238755,
+        "st_nlink": 1,
+        "st_size": 477549
+      },
+      "pin": {
+        "bytes": 477549,
+        "git_blob": "4bba48ea35f011df44377232ba46595290298138",
+        "sha256": "04cdb3aa1baf9cb0da7f14a58b47e30d74207cc637e62c38500d664578e0e2a7"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/candidate.compiler_core_frontend.request-data.json": {
+      "physical": {
+        "st_ctime_ns": 1797426026752221471,
+        "st_dev": 39,
+        "st_ino": 6310,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426026752221471,
+        "st_nlink": 1,
+        "st_size": 714479
+      },
+      "pin": {
+        "bytes": 714479,
+        "git_blob": "36430b2e9acb052a050c5ad36e90a6a4d82d9ef5",
+        "sha256": "15d944c4a7f8565b8fbc82c03069df4cf81429c64487cf675217a544e7db02aa"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/candidate.compiler_core_helpers.request-data.json": {
+      "physical": {
+        "st_ctime_ns": 1797426026847798285,
+        "st_dev": 39,
+        "st_ino": 6311,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426026847798285,
+        "st_nlink": 1,
+        "st_size": 485488
+      },
+      "pin": {
+        "bytes": 485488,
+        "git_blob": "ea0c4e08b1388bec07c6d9b140168ac4db2507c8",
+        "sha256": "32b17bc3170e7be099e52042f59d598caace4a2346bc8f6861c48e420730dffd"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/observe_source_admission.py": {
+      "physical": {
+        "st_ctime_ns": 1797426837061156581,
+        "st_dev": 39,
+        "st_ino": 7630,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426837061156581,
+        "st_nlink": 1,
+        "st_size": 9332
+      },
+      "pin": {
+        "bytes": 9332,
+        "git_blob": "59d95a11eabc3f4b02c623062c58c9898f7c8098",
+        "sha256": "be0ae7a181601a7ae5caadba9397d79371cebf228b631fa057c6c9b616a0f038"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/original.compiler_core_frontend.request-data.json": {
+      "physical": {
+        "st_ctime_ns": 1797426026365308185,
+        "st_dev": 39,
+        "st_ino": 6308,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426026365308185,
+        "st_nlink": 1,
+        "st_size": 710335
+      },
+      "pin": {
+        "bytes": 710335,
+        "git_blob": "6cd6a9bbf5626a28e38932615a8fa0d9e936bad9",
+        "sha256": "10f9301648956bfec6a49b4ee7da29baec918633af6ad9e410a78ffcd5092fb5"
+      }
+    },
+    "/tmp/hia-private-header-core128-001/original.compiler_core_helpers.request-data.json": {
+      "physical": {
+        "st_ctime_ns": 1797426026482650270,
+        "st_dev": 39,
+        "st_ino": 6309,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797426026482650270,
+        "st_nlink": 1,
+        "st_size": 488981
+      },
+      "pin": {
+        "bytes": 488981,
+        "git_blob": "39480a8f533169c3db00668085a1479aaf334634",
+        "sha256": "e063ade24a2970f20636565d514eb506d140f8178caff5859537dc993ea3befc"
+      }
+    }
+  },
+  "source_inventory": [
+    {
+      "bytes": 477114,
+      "git_blob": "939ff2b759465793faab3d48725ef51a84fb9028",
+      "path": "examples/hia_bootstrap/selfhost.hepta",
+      "sha256": "07ee6df7b1ff1ede23ba23434d1324f0de29dec461b6a24ec7bafc530decf37f"
+    },
+    {
+      "bytes": 477549,
+      "git_blob": "4bba48ea35f011df44377232ba46595290298138",
+      "path": "examples/hia_bootstrap/selfhost_private_header_word.hepta",
+      "sha256": "04cdb3aa1baf9cb0da7f14a58b47e30d74207cc637e62c38500d664578e0e2a7"
+    }
+  ],
+  "target_mapped_or_executed": false,
+  "unexpected_project_python": [],
+  "unresolved": [
+    "actual frontend packets and object sizes",
+    "actual external ELF relocations and complete linker output",
+    "separate explicit 128 normal builder and final selection receipt",
+    "machine-code behavior and budget equivalence outside the already observed finite calls",
+    "full cold chain"
+  ],
+  "vm_calls": 0
+}
