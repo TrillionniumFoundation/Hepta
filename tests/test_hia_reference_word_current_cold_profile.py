@@ -113,6 +113,54 @@ class CurrentReferenceWordProfileTests(unittest.TestCase):
         prepare = (ROOT / "tools/hia_native_cold_prepare.py").read_bytes()
         self.assertEqual(profile.pin(profile.inverse_prepare(prepare)), profile.PREPARE_PIN)
 
+    def test_current_base_caller_retains_both_complete_prior_versions(self):
+        current = (ROOT / "tools/hia_native_cold_prepare.py").read_bytes()
+        self.assertEqual(profile.pin(current), profile.PREPARE_CURRENT_BASE_PIN)
+        before, after = profile.NDU_PREPARE_CHOICES
+        self.assertEqual(current.count(after), 1)
+        previous = current.replace(after, before, 1)
+        self.assertEqual(profile.pin(previous), profile.PREPARE_REFERENCE_PIN)
+        self.assertEqual(previous.count(before), 1)
+        self.assertEqual(previous.replace(before, after, 1), current)
+        retained = profile.inverse_prepare(previous)
+        self.assertEqual(profile.pin(retained), profile.PREPARE_PIN)
+        self.assertEqual(profile.inverse_prepare(retained), retained)
+        self.assertEqual(profile.inverse_prepare(current), retained)
+
+    def test_current_base_caller_rejects_unreviewed_selection_and_body_changes(self):
+        current = (ROOT / "tools/hia_native_cold_prepare.py").read_bytes()
+        before, after = profile.NDU_PREPARE_CHOICES
+        previous = current.replace(after, before, 1)
+        retained = profile.inverse_prepare(previous)
+        mutations = (
+            (b'timeout=120, child_env=None', b'timeout=121, child_env=None'),
+            (b'timeout=30, child_env={"PATH": ""}', b'timeout=31, child_env={"PATH": ""}'),
+            (b'assert head == args.base', b'assert head != args.base'),
+            (b'[*ndu_arguments, "--check"]', b'[*ndu_arguments, "--check", "--other"]'),
+        )
+        for label, raw in (("retained", retained), ("reference", previous), ("current-base", current)):
+            with self.subTest(version=label, mutation="trailing-byte"):
+                with self.assertRaises(ValueError):
+                    profile.inverse_prepare(raw + b"\n")
+            for old, new in mutations:
+                with self.subTest(version=label, mutation=old):
+                    self.assertEqual(raw.count(old), 1)
+                    with self.assertRaises(ValueError):
+                        profile.inverse_prepare(raw.replace(old, new, 1))
+        variants = (
+            b'choices=("current-base-ndu-v1", "current-composition-ndu-v1")',
+            b'choices=("current-composition-ndu-v1", "current-base-ndu-v1", "extra")',
+            b'choices=("current-composition-ndu-v1", "current-base-ndu-v1", "current-base-ndu-v1")',
+        )
+        for variant in variants:
+            with self.subTest(selection=variant), self.assertRaises(ValueError):
+                profile.inverse_prepare(current.replace(after, variant, 1))
+        addition = profile.PREPARE_ADDITIONS[0].encode()
+        self.assertEqual(current.count(addition), 1)
+        moved = current.replace(addition, b"", 1) + addition
+        with self.assertRaises(ValueError):
+            profile.inverse_prepare(moved)
+
     def test_cli_requires_current_frame_and_factory_profiles(self):
         base = [sys.executable, "-B", str(ROOT / "tools/hia_native_cold_prepare.py"),
                 "--source", str(ROOT), "--base", "unused", "--preseed", "unused",

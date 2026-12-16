@@ -24,6 +24,14 @@ AUTHOR_PIN = (44025, "e209a937885727880e6925d6e6b20b520f6acd58377188d26be58e1b70
 BUNDLE_PIN = (306016, "e7f244f3cd9800190d1e21f9dd48217b713547f169ce8c6ccf154d49b60eb085")
 AUTHORITY_PIN = (114992, "08f2fa3ea89c9e0cc62570c21c9a216d2a170a4f6493a380a1d26a55d7c16e2c")
 PREPARE_PIN = (15137, "f70c4401661494cf2e65906b80ede2ea8bfe393f1d37e683f44b6a2ffe77bf89")
+# Only the complete current-base caller has this additional comparison relation.
+# The actual caller still executes its own new selection; these bytes are never run.
+PREPARE_REFERENCE_PIN = (15953, "0f786522de7622dfaa5c09a99635e431c8e1c8058275b53205aef09339cf73eb")
+PREPARE_CURRENT_BASE_PIN = (15975, "723961d22a42128f3c796f273ef00fd128f47162bf030a291c98fd50412a8871")
+NDU_PREPARE_CHOICES = (
+    b'choices=("current-composition-ndu-v1",)',
+    b'choices=("current-composition-ndu-v1", "current-base-ndu-v1")',
+)
 CURRENT_BUNDLE = original.BOOT + "cold_reference_word_current/cold_bundle_recipe.hiadat"
 SOURCE_PINS = {
     "owned": (287942, "1c02032030248239a41eda6ab26c4afcbaf6c9946829b430990d1a788dc4b1e9"),
@@ -68,6 +76,15 @@ def inverse_prepare(raw):
     if pin(raw) == PREPARE_PIN:
         return raw
     restored = bytes(raw)
+    if pin(restored) == PREPARE_CURRENT_BASE_PIN:
+        before, after = NDU_PREPARE_CHOICES
+        current = restored
+        require(current.count(after) == 1, "current-base preparation selection differs")
+        restored = current.replace(after, before, 1)
+        require(pin(restored) == PREPARE_REFERENCE_PIN
+                and restored.count(before) == 1
+                and restored.replace(before, after, 1) == current,
+                "complete current-base preparation inverse/forward differs")
     for addition in PREPARE_ADDITIONS:
         data = addition.encode()
         require(restored.count(data) == 1, "current reference profile caller addition differs")
