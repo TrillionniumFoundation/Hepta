@@ -1,0 +1,111 @@
+--- hepta/hia_current_budgeted_core_compiler.py
++++ hepta/hia_private_header_core_compiler.py
+@@ -1,4 +1,4 @@
+-"""Explicit ordinary compiler component for the current two-object Core build.
++"""Explicit ordinary compiler component for the private-header two-object build.
+ 
+ This selects trusted native compiler code, not a sandbox for arbitrary images.
+ Selection captures the real source, two objects, linked payload and original
+@@ -19,17 +19,18 @@
+ import struct
+ import threading
+ 
+-from .hia_current_budgeted_core_contract import (
+-    CURRENT_SOURCE, MAX_BYTES, CALL_BUDGET, PROFILE as OBJECT_PROFILE,
+-    check_current_core_object_requests, project_current_compiler_core,
++from .hia_private_header_core_contract import (
++    CURRENT_SOURCE, PREDECESSOR_SOURCE, CURRENT_PROFILE, MAX_BYTES, CALL_BUDGET, PROFILE as OBJECT_PROFILE,
++    check_private_header_core_object_requests, project_private_header_compiler_core,
+ )
+ from .hia_current_budgeted_core_native import public_entry_symbol, unpack_linked
+ from .hia_json_preflight_native import _mapping_mprotect, _source_resource_path
+ from .hia_native_helpers import _decode, _path, _read
+ 
+-PROFILE = 'hia.current-budgeted-core-compiler.v1-linux-x86_64'
+-SCHEMA = 'hepta.hia.current-budgeted-core-compiler-selection.v1'
++PROFILE = 'hia.private-header-core-compiler.v1-linux-x86_64'
++SCHEMA = 'hepta.hia.private-header-core-compiler-selection.v1'
+ SOURCE = _source_resource_path(CURRENT_SOURCE['path'])
++PREDECESSOR = _source_resource_path(PREDECESSOR_SOURCE['path'])
+ MAX_MANIFEST_BYTES = 16384
+ INPUT_LIMIT = OUTPUT_LIMIT = WORKSPACE_BYTES = MAX_COMPILER_IMAGE_BYTES = 1 << 20
+ SLOT_BYTES = RESULT_SLOT_BYTES = 16
+@@ -98,7 +99,7 @@
+     """Check the retained normal producer record relationships as data only."""
+     report = _decode(raws['build_result'])
+     inventory = _decode(raws['output_inventory'])
+-    _require(report.get('schema') == 'hepta.current-budgeted-module-build-observation.v1'
++    _require(report.get('schema') == 'hepta.private-header-module-build-observation.v1'
+              and report.get('success') is True
+              and report.get('completed_native_component_calls') == 5
+              and report.get('source_unchanged') is True
+@@ -131,7 +132,7 @@
+                  and row.get('finally_errors') == {} and row.get('output_read_errors') == {},
+                  'original phase owner did not complete its retained boundary')
+         child = _decode(child_raw)
+-        _require(child.get('schema') == 'hepta.current-budgeted-module-phase.v1'
++        _require(child.get('schema') == 'hepta.private-header-module-phase.v1'
+                  and child.get('phase') == phase and child.get('success') is True
+                  and child.get('finally_errors') == {}, 'original child phase failed')
+         children[phase] = child
+@@ -151,12 +152,12 @@
+              'original data inspector did not consume this payload')
+ 
+ 
+-def _admit(source, raws):
+-    projection = project_current_compiler_core(source)
++def _admit(source, predecessor_source, raws):
++    projection = project_private_header_compiler_core(source, predecessor_source)
+     _require(projection.projection_bytes == raws['projection'],
+              'selected projection is not the complete current source projection')
+-    requests = check_current_core_object_requests(source, raws['projection'], raws['requests'])
+-    _require(requests['all_127_current_functions_projected_once'] is True
++    requests = check_private_header_core_object_requests(source, predecessor_source, raws['projection'], raws['requests'])
++    _require(requests['all_128_private_header_functions_projected_once'] is True
+              and len(requests['module_requests']) == 2
+              and [m['public_roots'] for m in requests['module_requests']] == [['f0'], []],
+              'selected compiler must retain all current functions and the sole f0 root')
+@@ -180,17 +181,19 @@
+     """Capture an existing successful normal build; never compile or map code."""
+     root = _path(str(build_root))
+     source = _read(SOURCE, INPUT_LIMIT)
+-    snapshots = {'source': (source, INPUT_LIMIT)}
++    predecessor_source = _read(PREDECESSOR, INPUT_LIMIT)
++    snapshots = {'source': (source, INPUT_LIMIT), 'predecessor_source': (predecessor_source, INPUT_LIMIT)}
+     raws = {}
+     for label, (relative, maximum) in FILES.items():
+         snapshot = _read(root / relative, maximum)
+         snapshots[label] = (snapshot, maximum)
+         raws[label] = snapshot.raw
+-    image, descriptor, entry, signature = _admit(source.raw, raws)
++    image, descriptor, entry, signature = _admit(source.raw, predecessor_source.raw, raws)
+     for snapshot, maximum in snapshots.values():
+         _require(_read(snapshot.path, maximum) == snapshot, 'normal manifest input changed')
+     value = {'schema': SCHEMA, 'profile': PROFILE, 'object_profile': OBJECT_PROFILE,
+              'build_root': str(root), 'source': _pin(source.raw),
++             'predecessor_source': _pin(predecessor_source.raw), 'source_profile': CURRENT_PROFILE,
+              'files': {label: _pin(raws[label]) for label in FILES},
+              'image': _pin(image), 'descriptor': _pin(descriptor),
+              'entry': 'f0', 'signature': signature,
+@@ -217,7 +220,10 @@
+         _require(manifest.raw == expected, 'compiler manifest differs from complete actual source and build')
+         selected_source = _read(SOURCE, INPUT_LIMIT)
+         _require(_pin(selected_source.raw) == value['source'], 'selected compiler source changed')
+-        self._snapshots = [(manifest, MAX_MANIFEST_BYTES), (selected_source, INPUT_LIMIT)]
++        selected_predecessor = _read(PREDECESSOR, INPUT_LIMIT)
++        _require(_pin(selected_predecessor.raw) == value['predecessor_source'], 'selected predecessor source changed')
++        self._snapshots = [(manifest, MAX_MANIFEST_BYTES), (selected_source, INPUT_LIMIT),
++                           (selected_predecessor, INPUT_LIMIT)]
+         raws = {}
+         root = _path(value['build_root'])
+         for label, (relative, maximum) in FILES.items():
+@@ -230,7 +236,8 @@
+         _require(_pin(self._image) == value['image'] and _pin(self._descriptor) == value['descriptor'],
+                  'compiler selected image or descriptor changed')
+         self.identity = {'schema': SCHEMA, 'profile': PROFILE, 'manifest_sha256': expected_sha256,
+-                         'source': value['source'], 'image': value['image'], 'descriptor': value['descriptor'],
++                         'source': value['source'], 'predecessor_source': value['predecessor_source'],
++                         'source_profile': CURRENT_PROFILE, 'image': value['image'], 'descriptor': value['descriptor'],
+                          'signature': value['signature'], 'entry': self._binding,
+                          'executed_python_code_attested': False,
+                          'manifest_establishes_compiler_correctness': False}
