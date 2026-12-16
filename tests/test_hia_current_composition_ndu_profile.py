@@ -22,6 +22,13 @@ class CurrentCompositionNduProfileSourceTests(unittest.TestCase):
     def read(self, name):
         return (ROOT / name).read_bytes()
 
+    def predecessor_authority_fixture(self):
+        raw = self.read(current.AUTHORITY)
+        if current.pin(raw) == current.CURRENT_VM_AUTHORITY_PIN:
+            from tools.hia_reference_word_current_cold_profile import inverse_authority
+            return inverse_authority(raw)
+        return raw
+
     def test_actual_declaration_replays_all_sources_and_observation(self):
         captured = current.Capture(ROOT)
         report, rank = current.checked_observation(captured)
@@ -246,7 +253,8 @@ class CurrentCompositionNduProfileSourceTests(unittest.TestCase):
         import json
         from tools import hia_native_release_dependencies as dependencies
         from tools.hia_native_worker_source_authority import parse_native_source_authority
-        actual = self.read(current.AUTHORITY)
+        # Retain the 1913-source writer controls in physical temporary files.
+        actual = self.predecessor_authority_fixture()
         self.assertEqual(current.pin(actual), current.CURRENT_AUTHORITY_WRITER_PIN)
         value = json.loads(actual)
         previous = (json.dumps(value, indent=2, sort_keys=True) + "\n").encode("ascii")
@@ -284,7 +292,7 @@ class CurrentCompositionNduProfileSourceTests(unittest.TestCase):
         self.assertEqual(current.package_policy(profile=current.PROFILE),
                          self.read("examples/hia_bootstrap/ndu_package_members.hepta"))
 
-    def test_authority_only_accepts_the_two_complete_fixed_byte_versions(self):
+    def test_authority_rejects_changes_to_complete_fixed_byte_versions(self):
         import json
         actual = self.read(current.AUTHORITY)
         value = json.loads(actual)
@@ -308,7 +316,7 @@ class CurrentCompositionNduProfileSourceTests(unittest.TestCase):
                 captured.verify()
 
     def test_new_authority_capture_keeps_callback_and_final_physical_checks(self):
-        actual = self.read(current.AUTHORITY)
+        actual = self.predecessor_authority_fixture()
         with TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "docs").mkdir()
@@ -321,6 +329,52 @@ class CurrentCompositionNduProfileSourceTests(unittest.TestCase):
             captured = current.Capture(root, lambda name: actual)
             self.assertEqual(current._actual_authority(captured), actual)
             path.write_bytes(actual + b"\n")
+            with self.assertRaisesRegex(ValueError, "postflight differs"):
+                captured.verify()
+
+    def test_current_vm_authority_retains_actual_bytes_and_both_bundle_inputs(self):
+        actual = self.read(current.AUTHORITY)
+        self.assertEqual(current.pin(actual), current.CURRENT_VM_AUTHORITY_PIN)
+        captured = current.Capture(ROOT)
+        selected = current._actual_authority(captured)
+        self.assertEqual(selected, actual)
+        self.assertIs(selected, captured.files[current.AUTHORITY])
+        self.assertEqual(set(captured.files),
+                         {current.AUTHORITY, current.CURRENT_VM_BUNDLE, current.PARENT_BUNDLE})
+        self.assertEqual(current.pin(self.predecessor_authority_fixture()),
+                         current.CURRENT_AUTHORITY_WRITER_PIN)
+        captured.verify()
+
+    def test_current_vm_authority_rejects_changed_or_missing_bundle_bytes(self):
+        for target in (current.CURRENT_VM_BUNDLE, current.PARENT_BUNDLE):
+            for missing in (False, True):
+                with self.subTest(target=target, missing=missing), TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    for name in (current.AUTHORITY, current.CURRENT_VM_BUNDLE, current.PARENT_BUNDLE):
+                        if missing and name == target:
+                            continue
+                        path = root / name
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        raw = self.read(name)
+                        if name == target:
+                            raw = raw[:-1] + bytes([raw[-1] ^ 1])
+                        path.write_bytes(raw)
+                    captured = current.Capture(root)
+                    with self.assertRaises((ValueError, FileNotFoundError)):
+                        current._actual_authority(captured)
+                    captured.verify()
+
+    def test_current_vm_bundle_participates_in_final_physical_checks(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in (current.AUTHORITY, current.CURRENT_VM_BUNDLE, current.PARENT_BUNDLE):
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(self.read(name))
+            captured = current.Capture(root)
+            current._actual_authority(captured)
+            path = root / current.CURRENT_VM_BUNDLE
+            path.write_bytes(path.read_bytes() + b"\0")
             with self.assertRaisesRegex(ValueError, "postflight differs"):
                 captured.verify()
 

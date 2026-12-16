@@ -42,6 +42,17 @@ PINS = {
 # Exact schema-first bytes emitted by synchronize_authorities for this 1913 set.
 CURRENT_AUTHORITY_WRITER_PIN = (
     114992, "08f2fa3ea89c9e0cc62570c21c9a216d2a170a4f6493a380a1d26a55d7c16e2c")
+# The explicitly selected current VM caller appends one unrelated bundle source.
+# Its actual authority and both complete bundle byte strings are captured below;
+# the predecessor projection is only a comparison buffer, never a physical read.
+CURRENT_VM_AUTHORITY_PIN = (
+    115076, "e7f397672b56dd9a0cd5db61bad16b79954520a19ea658db20f4fdf3e77c4a38")
+CURRENT_VM_BUNDLE = "examples/hia_bootstrap/cold_reference_word_current/cold_bundle_recipe.hiadat"
+CURRENT_VM_BUNDLE_PIN = (
+    306784, "8257c65385c2ee2dea01ef96a87cb17ee7a843dd98c4b9efba0c7f0fc62da379")
+PARENT_BUNDLE = "examples/hia_bootstrap/cold_bundle_recipe.hiadat"
+PARENT_BUNDLE_PIN = (
+    306016, "e7f244f3cd9800190d1e21f9dd48217b713547f169ce8c6ccf154d49b60eb085")
 REPORT_EXPANDED = (263201, "21480e49f4c012a24dec3b7cc1053263993cea2c1b745af20c0802d02078ea8d")
 CALLS_EXPANDED = (141810, "ae318ad9c287e43bb25d708ad06d97154be690be5e82f0c0208a1eb8e8e4d810")
 OBSERVED_HEAD = "2e364aa1602cbdf56e81c85b3a2b6debf8715466"
@@ -165,10 +176,25 @@ def _captured_namespace(raw, path, name):
 
 
 def _actual_authority(captured):
-    """Keep either fixed serialization as the actual physically captured input."""
+    """Return the complete physically captured authority for a fixed source set."""
     raw = captured.read(AUTHORITY)
-    require(pin(raw) in (PINS[AUTHORITY], CURRENT_AUTHORITY_WRITER_PIN),
+    if pin(raw) in (PINS[AUTHORITY], CURRENT_AUTHORITY_WRITER_PIN):
+        return raw
+    require(pin(raw) == CURRENT_VM_AUTHORITY_PIN,
             "complete declared authority serialization differs")
+    value = json.loads(raw, object_pairs_hook=_object)
+    require(set(value) == {"schema", "paths"}
+            and value["schema"] == "hepta.hia.native-source-authority.v1"
+            and len(value["paths"]) == 1914 and value["paths"] == sorted(set(value["paths"]))
+            and value["paths"].count(CURRENT_VM_BUNDLE) == 1,
+            "current VM authority extension differs")
+    predecessor = (json.dumps(dict(value, paths=[name for name in value["paths"]
+                                                if name != CURRENT_VM_BUNDLE]), indent=2) + "\n").encode()
+    require(pin(predecessor) == CURRENT_AUTHORITY_WRITER_PIN,
+            "complete current VM authority predecessor differs")
+    require(pin(captured.read(CURRENT_VM_BUNDLE)) == CURRENT_VM_BUNDLE_PIN
+            and pin(captured.read(PARENT_BUNDLE)) == PARENT_BUNDLE_PIN,
+            "complete current VM bundle inputs differ")
     return raw
 
 
@@ -249,8 +275,10 @@ def checked_observation(captured):
             and set(report["changed_complete_products"]) == {"normalizer", "proof", "context"},
             "complete retained-to-current declaration replay differs")
     from tools.hia_native_worker_source_authority import parse_native_source_authority
-    paths = parse_native_source_authority(_actual_authority(captured))
-    require(len(paths) == 1913 and RANK in paths and set(sources) <= set(paths)
+    authority_raw = _actual_authority(captured)
+    paths = parse_native_source_authority(authority_raw)
+    expected_paths = 1914 if pin(authority_raw) == CURRENT_VM_AUTHORITY_PIN else 1913
+    require(len(paths) == expected_paths and RANK in paths and set(sources) <= set(paths)
             and all(not name.endswith(".py") for name in paths),
             "fixed current native source authority differs")
     return report, rank
@@ -358,7 +386,12 @@ def main():
     parser.add_argument("--profile", required=True, choices=(PROFILE,))
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    raw = package_policy(profile=args.profile)
+    authority_capture = Capture(ROOT)
+    actual_authority = _actual_authority(authority_capture)
+    try:
+        raw = package_policy(profile=args.profile)
+    finally:
+        authority_capture.verify()
     path = ROOT / "examples/hia_bootstrap/ndu_package_members.hepta"
     if args.check:
         require(path.read_bytes() == raw, "generated current package policy differs")
@@ -366,7 +399,8 @@ def main():
         path.write_bytes(raw)
     print(json.dumps({"profile": PROFILE, "path": str(path.relative_to(ROOT)),
         "bytes": len(raw), "sha256": sha256(raw).hexdigest(), "source_count": 89,
-        "native_authority_paths": 1913, "package_inputs": 99, "package_members": 8,
+        "native_authority_paths": len(json.loads(actual_authority)["paths"]),
+        "package_inputs": 99, "package_members": 8,
         "whole_cold_qualified": False, "whole_native_delivery_qualified": False,
         "installed_release_qualified": False, "worker_qualified": False}, sort_keys=True))
 
