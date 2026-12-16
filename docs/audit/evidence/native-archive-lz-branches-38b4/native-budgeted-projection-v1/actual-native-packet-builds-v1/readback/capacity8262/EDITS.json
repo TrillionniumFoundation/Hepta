@@ -1,0 +1,67 @@
+[
+  {
+    "after": "BUILD = Path('/tmp/hia-native-budgeted-projection-001/native-packet-module-v2/capacity8262')",
+    "before": "BUILD = BASE / \"native-witness-v2\"",
+    "count": 1
+  },
+  {
+    "after": "OUT/'00-prepare/complete.core.json'",
+    "before": "OUT/'00-prepare/projection/complete.core.json'",
+    "count": 1
+  },
+  {
+    "after": "assert result[\"schema\"] == \"hepta.audit.native-packet-module-build.v1\"",
+    "before": "assert result[\"schema\"] == \"hepta.audit.generic-budgeted-capacity-build.v1\"",
+    "count": 1
+  },
+  {
+    "after": "assert result[\"observation_domain\"] == \"actual-native-packet-capacity8262-hosted-whole-core-admission\"",
+    "before": "assert result[\"observation_domain\"] == \"explicit-whole-program-8262-operation-witness\"",
+    "count": 1
+  },
+  {
+    "after": "assert prepared[\"complete_input_pin\"] == CONFIG[\"actual_core_source_pin\"]",
+    "before": "assert prepared[\"complete_input_pin\"] == CONFIG[\"actual_program_source_pin\"]",
+    "count": 1
+  },
+  {
+    "after": "OUT / \"00-prepare/projection.json\"",
+    "before": "OUT / \"00-prepare/projection/projection.json\"",
+    "count": 1
+  },
+  {
+    "after": "CONFIG[\"core_reference\"][\"projection\"]",
+    "before": "CONFIG[\"source_data\"][\"projection\"]",
+    "count": 2
+  },
+  {
+    "after": "CONFIG[\"core_reference\"][\"requests\"]",
+    "before": "CONFIG[\"source_data\"][\"requests\"]",
+    "count": 2
+  },
+  {
+    "after": "    assert pin(raw(BUILD / \"INPUTS.json\"))[\"git_blob\"] == \"40a0100455b2cb37c0bf39db9f80990d78287c6c\"\n    emission = doc(EMISSION / \"RESULT.json\")",
+    "before": "    emission = doc(EMISSION / \"RESULT.json\")",
+    "count": 1
+  },
+  {
+    "after": "    lineage_result = check_actual_native_packet_lineage(source, prepared)\n    reference_result = complete_reference_data_comparison(result)\n    all_files = read_all_original_files()\n    (HERE/\"ACTUAL_FILES.json\").write_text(json.dumps(all_files,sort_keys=True,indent=2)+\"\\n\")\n    (HERE/\"SOURCE_RELATION.json\").write_text(",
+    "before": "    (HERE/\"SOURCE_RELATION.json\").write_text(",
+    "count": 1
+  },
+  {
+    "after": "    summary.update(actual_native_lineage=lineage_result, complete_reference_files=reference_result,\n                   actual_all_original_files=len(all_files), actual_all_original_bytes=sum(r[\"bytes\"] for r in all_files.values()),\n                   hosted_whole_core_body_ssa_resource_admission=True, actual_packet_slices_to_frontends=True)\n    (HERE / \"READBACK.json\").write_text(",
+    "before": "    (HERE / \"READBACK.json\").write_text(",
+    "count": 1
+  },
+  {
+    "after": "\n\ndef check_actual_native_packet_lineage(source, prepared):\n    helper = raw(BUILD / 'native_packet_lineage.py')\n    assert pin(helper)['git_blob'] == '882dcec09453af9f9f3a7720beeb52e4fd969a23'\n    namespace = {'__name__': '__retained_pure_data_lineage__'}\n    # This reuses the original audited pure-data predicate. It does not claim\n    # an independent implementation of the lineage validator or semantic proof.\n    exec(compile(helper, str(BUILD / 'native_packet_lineage.py'), 'exec'), namespace)\n    originals = {label: fixed(Path(row['path']), row)\n                 for label, row in CONFIG['native_lineage']['files'].items()}\n    for label, row in CONFIG['native_lineage']['files'].items():\n        assert stat.S_IMODE(Path(row['path']).lstat().st_mode) == row['mode']\n    lineage, modules = namespace['validate_native_lineage'](\n        CONFIG, originals, raw(source / CONFIG['actual_program_source']),\n        raw(source / CONFIG['actual_partition']), raw(source / CONFIG['actual_core_source']))\n    assert lineage == prepared['native_lineage'] == doc(OUT / '00-prepare/NATIVE_LINEAGE.json')\n    assert prepared['hosted_whole_core_body_ssa_resource_admission'] is True\n    assert prepared['host_reference_used_as_frontend_input'] is False\n    assert prepared['input_kind'] == CONFIG['input_kind'] == 'linked-core'\n    assert prepared['complete_hia_pin'] == CONFIG['actual_program_source_pin']\n    assert raw(OUT / '00-prepare/complete.core.json') == originals['syntax.stdout']\n    assert raw(OUT / '00-prepare/native.packet.bin') == originals['projection.packet']\n    for i, module in enumerate(modules):\n        path = OUT / '00-prepare' / ('module' + str(i) + '.json')\n        assert raw(path) == module\n        front = OUT / (str(i+1).zfill(2) + '-frontend' + str(i))\n        specification, child = doc(front / 'SPEC.json'), doc(front / 'CHILD_RESULT.json')\n        assert specification['input']['path'] == str(path)\n        assert fixed(Path(specification['input']['path']), specification['input']) == module\n        assert child['input_pin'] == pin(module)\n        assert prepared['modules'][i]['input_pin'] == pin(module)\n        assert prepared['modules'][i]['input_is_actual_native_packet_slice'] is True\n    return {'original_lineage_predicate_reused': True,\n            'additional_project_imports': 0, 'additional_native_calls': 0,\n            'complete_original_files': len(originals), 'lineage': lineage}\n\n\ndef read_all_original_files():\n    files = {}\n    for path in sorted(OUT.rglob('*')):\n        before = path.lstat()\n        assert not stat.S_ISLNK(before.st_mode), str(path)\n        if stat.S_ISDIR(before.st_mode):\n            continue\n        assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1, str(path)\n        stamp = physical(path)\n        data = raw(path)\n        assert physical(path) == stamp, str(path)\n        files[path.relative_to(OUT).as_posix()] = {\n            **pin(data), 'mode': stat.S_IMODE(before.st_mode), 'physical': stamp}\n    declared = doc(OUT / 'OUTPUT_MANIFEST.json')['files']\n    assert set(files) == set(declared) | {'OUTPUT_MANIFEST.json', 'RESULT.json'}\n    for name, row in declared.items():\n        assert {k: files[name][k] for k in ('bytes','sha256','git_blob','mode','physical')} == {\n            k: row[k] for k in ('bytes','sha256','git_blob','mode','physical')}\n    return files\n\n\ndef complete_reference_data_comparison(result):\n    rows = {}\n    for phase, expected in CONFIG['reference_build']['phases'].items():\n        for name, binding in expected.items():\n            # The old product metadata remain fixed data; their prior physical\n            # identities are not assigned to this newly executed ordinary build.\n            phase_index = ['prepare','frontend0','frontend1','object0','object1','link','inspect'].index(phase)\n            actual_path = OUT / (str(phase_index).zfill(2) + '-' + phase) / name\n            reference = fixed(Path(binding['path']), binding)\n            actual = raw(actual_path)\n            assert actual == reference\n            assert stat.S_IMODE(actual_path.lstat().st_mode) == binding['mode']\n            reported = result['complete_reference_output_comparisons'][phase][name]\n            assert reported['complete_bytes_equal'] is True\n            assert reported['actual'] == reported['reference'] == pin(actual)\n            rows[phase + '/' + name] = pin(actual)\n    assert len(rows) == 12\n    return rows\n\n\ndef main():",
+    "before": "\ndef main():",
+    "count": 1
+  },
+  {
+    "after": "for name, binding in expected[\"products\"].items():",
+    "before": "for name, binding in expected.items():",
+    "count": 1
+  }
+]
