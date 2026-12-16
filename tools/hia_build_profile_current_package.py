@@ -211,7 +211,7 @@ class CurrentCompositionSelection(retained.Selection):
                 'historical package complete Git endpoint differs')
         return raw
 
-    def checked_current_sources(self):
+    def checked_current_sources(self, *, source_profile=None):
         for name in self.base:
             self.base_read(name)
         names = retained.manifest_names(self.take(retained.MANIFEST))
@@ -229,11 +229,16 @@ class CurrentCompositionSelection(retained.Selection):
                 and pin(cold) == self.profile['cold_source_files'],
                 'current native authority/cold membership input differs')
         paths, cold_paths = json.loads(authority)['paths'], json.loads(cold)['files']
-        require(len(paths) == len(set(paths)) == 1913
-                and len(cold_paths) == len(set(cold_paths)) == 1912
-                and set(paths) == set(cold_paths) | {native.CONTRACT}
-                and not set(SUPPORT).intersection(paths),
-                'current package changed the explicit 1913 native authority domain')
+        domain_review = None
+        if source_profile is None:
+            require(len(paths) == len(set(paths)) == 1913
+                    and len(cold_paths) == len(set(cold_paths)) == 1912
+                    and set(paths) == set(cold_paths) | {native.CONTRACT}
+                    and not set(SUPPORT).intersection(paths),
+                    'current package changed the explicit 1913 native authority domain')
+        else:
+            from tools.hia_current_core_package_domain import checked_catalogs
+            domain_review = checked_catalogs(self, authority, cold, source_profile=source_profile)
         native_pins = {name: pin(self.base_read(name)) for name in paths}
         # These are the original complete fixed source-history endpoints.  No
         # current compiler, sidecar author replay or native product is inferred.
@@ -247,7 +252,7 @@ class CurrentCompositionSelection(retained.Selection):
             for name in sorted(set(row['relations']) | set(row['absent'])):
                 self.retained_read(label, name)
         self.verify()
-        return {'native_source_count': len(paths), 'cold_source_count': len(cold_paths),
+        result = {'native_source_count': len(paths), 'cold_source_count': len(cold_paths),
                 'native_sources_sha256': pin(canonical(native_pins))['sha256'],
                 'manifest_source_count': len(names), 'construction_source_memberships': len(inventory),
                 'current_input_source': self.profile['source_input'],
@@ -255,6 +260,9 @@ class CurrentCompositionSelection(retained.Selection):
                 'five_sidecar_comparison_scope': 'FIXED_ORIGINAL_SOURCE_HISTORY_BYTES_ONLY',
                 'five_sidecar_predecessors': sidecar,
                 'qualification': dict(QUALIFICATION)}
+        if domain_review is not None:
+            result['explicit_native_source_profile'] = domain_review
+        return result
 
     def verify(self):
         for module, expected in self._new_namespaces:
@@ -293,14 +301,14 @@ def current_sdist_support(original, additional):
         selected.verify()
 
 
-def extend_caller_profile(base, read, extend_previous):
+def extend_caller_profile(base, read, extend_previous, *, source_profile=None):
     selected = Selection(ROOT, read)
     try:
         from tests import hia_current_caller_input_profile as caller
         raw = selected.take(caller.PROFILE)
         require(pin(raw) == caller.PROFILE_PIN and type(base) is dict and base == json.loads(raw)
                 and callable(extend_previous), 'complete original caller fixture differs')
-        current = selected.checked_current_sources()
+        current = selected.checked_current_sources(source_profile=source_profile)
         before = retained.manifest_names(selected.retained_read('public', retained.MANIFEST))
         after = retained.manifest_names(selected.take(retained.MANIFEST))
         require(set(before) - set(after) == set(native.RETIRED),
