@@ -1,12 +1,12 @@
-name: Native-budgeted Core 1920 normal package generation and eight source controls
+name: Current emit64 raw32 normal package generation and eight source controls
 on:
   push:
     branches:
-      - audit/hia-native-budgeted-core-package1920-38b4-v1
+      - audit/hia-current-emit64-package-38b4-v1
 permissions:
   contents: read
 concurrency:
-  group: hia-native-budgeted-core-package1920-38b4-v1
+  group: hia-current-emit64-package-38b4-v1
   cancel-in-progress: false
 jobs:
   original-normal-package:
@@ -24,11 +24,11 @@ jobs:
           path: audit
           persist-credentials: false
           fetch-depth: 1
-      - name: Check out the exact ungenerated input after actual normal1920
+      - name: Check out the exact ungenerated input after actual fresh61 and normal11
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: TrillionniumFoundation/Hepta
-          ref: 8c4f0effd15ee02a3a351c11e744e8bdc742f444
+          ref: 8c1110bf213b781b6104ce942bcfaf3d8981448a
           path: product
           persist-credentials: false
           fetch-depth: 1
@@ -43,9 +43,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo "HIA_CORE_PACKAGE_NORMAL_OBSERVATION_ROOT=$RUNNER_TEMP/hia-native-budgeted-package1920-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
+          echo "HIA_CORE_PACKAGE_NORMAL_OBSERVATION_ROOT=$RUNNER_TEMP/hia-current-emit64-package-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
           echo "HIA_CORE_PACKAGE_NORMAL_SOURCE=$GITHUB_WORKSPACE/product" >> "$GITHUB_ENV"
-          echo "HIA_CORE_PACKAGE_NORMAL_OBSERVER_SHA256=f2127ed0ba49d5180e56989c397c43715c0017daee8351bb56987b81afc57bbe" >> "$GITHUB_ENV"
+          echo "HIA_CORE_PACKAGE_NORMAL_OBSERVER_SHA256=ebfb0def3fc2a542674c3045197076d37a0684c60cbb063ae1ca650346640e96" >> "$GITHUB_ENV"
           mkdir -m 700 "$RUNNER_TEMP/hia-package1920-dependency-tmp"
           export TMPDIR="$RUNNER_TEMP/hia-package1920-dependency-tmp"
           python -m venv "$RUNNER_TEMP/hia-package1920-venv"
@@ -77,7 +77,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: hia-native-budgeted-package1920-${{ github.run_id }}-${{ github.run_attempt }}
+          name: hia-current-emit64-package-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ env.HIA_CORE_PACKAGE_NORMAL_OBSERVATION_ROOT }}/
           if-no-files-found: error
           include-hidden-files: true

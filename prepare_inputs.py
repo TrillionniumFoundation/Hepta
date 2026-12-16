@@ -2,15 +2,19 @@
 from pathlib import Path, PurePosixPath
 import argparse,gzip,hashlib,json,os,stat,subprocess,traceback
 
-HEAD='8c4f0effd15ee02a3a351c11e744e8bdc742f444'
-TREE='7bfac5fcf7081a3601786081c87142201dd0f39c'
-FILES=11479
-SOURCE_BYTES=714431543
-INDEX_PIN={'bytes':1630340,'sha256':'0646677ac46b304c7a039d07fce79d37f5c273ccca6ada8624afba6e5d7f8ec7','git_blob':'d8a24578ab0bdb971700a637094b7853285108dd'}
-PACKED_PIN={'bytes':435702,'sha256':'a396fea33bb96f1e920765f1f6236c618ece102267c42e270bc9b3b8e56ea2ff','git_blob':'a835beb21de89f56d139464e7e4f584f5bc83bec'}
+HEAD = '8c1110bf213b781b6104ce942bcfaf3d8981448a'
+TREE = 'd84dc364740f51810fcff02592fd512474bb36d1'
+FILES = 11493
+SOURCE_BYTES = 714664222
+INDEX_PIN = {'bytes': 2114974,
+ 'git_blob': '8326cbfe266bad9f388185f183b0bab6dc1440d0',
+ 'sha256': 'ccce2c93fa087d1d41b9b9228f712b5c37fa7a1b90d1d9755a1322fa30a54479'}
+PACKED_PIN = {'bytes': 442208,
+ 'git_blob': '1637cf9c1ee0043ea4ae2b363753679b07e104b8',
+ 'sha256': '767acccd17668715f4d0918fbb979d628b1cbcb4da388e3aadf312a91483eb08'}
 RETAINED_HEAD='d869ec9e0b24d858e50cf1d133604bcb1210e50b'
 RETAINED_TREE='5cfd3f02d3c156686bb3c5ccee9283a1eaa1cefc'
-WORKFLOW='.github/workflows/hia-native-budgeted-core-package1920.yml'
+WORKFLOW='.github/workflows/hia-current-emit64-package.yml'
 RUNNER_NAMES=(WORKFLOW,'observe_normal.py','prepare_inputs.py','INPUT_TREE.json.gz')
 
 def require(value,message):
@@ -73,7 +77,7 @@ def main():
  root=Path(os.environ['HIA_CORE_PACKAGE_NORMAL_OBSERVATION_ROOT']).absolute();source=Path(os.environ['HIA_CORE_PACKAGE_NORMAL_SOURCE']).absolute();audit=Path(__file__).resolve().parent
  require(not any(p.is_symlink() for p in (root,root.parent,*root.parent.parents)),'nonordinary result path')
  if not args.check:root.mkdir(mode=0o700,exist_ok=False)
- report={'status':'FAIL','schema':'hepta.audit.normal1920-package-index-transport.v1','check':args.check,'project_imports':0,'native_calls':0,'historical_code_executed':False}
+ report={'status':'FAIL','schema':'hepta.audit.emit64-package-index-transport.v1','check':args.check,'project_imports':0,'native_calls':0,'historical_code_executed':False}
  try:
   current=snapshot(audit)
   packed,packed_record=ordinary(audit/'INPUT_TREE.json.gz');require(packed_record['pin']==PACKED_PIN,'whole compressed index differs')

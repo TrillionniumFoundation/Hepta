@@ -5,13 +5,15 @@ import hashlib, json, os, signal, stat, subprocess, sys, time, traceback
 ROOT = Path(os.environ['HIA_CORE_PACKAGE_NORMAL_OBSERVATION_ROOT']).absolute()
 SOURCE = Path(os.environ['HIA_CORE_PACKAGE_NORMAL_SOURCE']).absolute()
 REPO = SOURCE
-HEAD = '8c4f0effd15ee02a3a351c11e744e8bdc742f444'
-TREE = '7bfac5fcf7081a3601786081c87142201dd0f39c'
-SOURCE_COUNT = 11479
-SOURCE_BYTES = 714431543
+HEAD = '8c1110bf213b781b6104ce942bcfaf3d8981448a'
+TREE = 'd84dc364740f51810fcff02592fd512474bb36d1'
+SOURCE_COUNT = 11493
+SOURCE_BYTES = 714664222
 OUT = ROOT / 'normal-author-001'
 INDEX = ROOT / 'input-recovery-001' / 'INPUT_TREE.json'
-INDEX_PIN = {'bytes': 1630340, 'sha256': '0646677ac46b304c7a039d07fce79d37f5c273ccca6ada8624afba6e5d7f8ec7', 'git_blob': 'd8a24578ab0bdb971700a637094b7853285108dd'}
+INDEX_PIN = {'bytes': 2114974,
+ 'git_blob': '8326cbfe266bad9f388185f183b0bab6dc1440d0',
+ 'sha256': 'ccce2c93fa087d1d41b9b9228f712b5c37fa7a1b90d1d9755a1322fa30a54479'}
 GENERATED = {
  'tools/hia_build_profile_current_package.py',
  'tests/fixtures/hia_build_profile_current_package_v1.json',
@@ -110,11 +112,11 @@ def run(label,argv,timeout):
 
 def main():
  OUT.mkdir(exist_ok=False)
- report={'schema':'hepta.native-budgeted-core-pipeline-package-normal-author.v1',
+ report={'schema':'hepta.emit64-raw32-package-normal-author.v1',
   'source_input':HEAD,'source_tree':TREE,'native_vm_install_or_worker_executed':False,
   'python':sys.version,'stages':{},'status':'RUNNING',
   'qualification_inherited':False,'executed_python_code_attested':False,
-  'method_selector':'tests.test_hia_native_budgeted_core_pipeline_package_domain.NativeBudgetedCorePipelinePackageSourceTests'}
+  'method_selector':'tests.test_hia_native_budgeted_core_optimized_profile.OptimizedCorePipelinePackageSourceTests'}
  started=time.monotonic_ns();observer_before=None;index_before=None
  try:
   script=Path(__file__).resolve(strict=True);own_stat=script.lstat();own_raw=script.read_bytes()
@@ -174,7 +176,7 @@ def main():
   test_code="""import json,sys,unittest
 from pathlib import Path
 sys.path.insert(0,sys.argv[2])
-suite=unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_native_budgeted_core_pipeline_package_domain.NativeBudgetedCorePipelinePackageSourceTests')
+suite=unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_native_budgeted_core_optimized_profile.OptimizedCorePipelinePackageSourceTests')
 result=unittest.TextTestRunner(verbosity=2).run(suite)
 value={'tests_run':result.testsRun,'failures':len(result.failures),'errors':len(result.errors),'skipped':len(result.skipped),'successful':result.wasSuccessful()}
 Path(sys.argv[1]).write_text(json.dumps(value,indent=2)+'\\n')
