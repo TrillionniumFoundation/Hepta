@@ -1,0 +1,167 @@
+--- retained128-experiment
++++ capacity-experiment
+@@ -1,14 +1,10 @@
+-"""Isolated experimental compiler component for the actual private-header two-object build.
+-
+-This named selector accepts only the finite audit construction schema.
+-It neither registers normal COMPONENT_PRODUCTION nor changes the normal
+-private-header selector. No cold or release qualification is inherited.
+-
+-This selects trusted native compiler code, not a sandbox for arbitrary images.
+-Selection captures the real source, two objects, linked payload and original
+-construction records. Those hashes establish custody, not compiler correctness.
+-Mapping and calls belong in the existing bounded component child. The OS entry
+-remains a trap; only the independently described f0 slot wrapper is callable.
++"""Explicit finite capacity-witness slot component using the retained native carrier.
++
++Only the actual whole-program 8262-operation construction schema is accepted.
++This selector grants neither normal component production nor cold qualification.
++The retained carrier allocates three disjoint buffers and retains all bytes.
++The OS entry remains a trap; the described f0 slot wrapper is the sole API.
++The input of this witness is one complete eight-byte u64 seed, not HIA text.
+ """
+ from __future__ import annotations
+ 
+@@ -23,18 +19,19 @@
+ import struct
+ import threading
+ 
+-from .hia_private_header_core_contract import (
+-    CURRENT_SOURCE, PREDECESSOR_SOURCE, CURRENT_PROFILE, MAX_BYTES, CALL_BUDGET, PROFILE as OBJECT_PROFILE,
+-    check_private_header_core_object_requests, project_private_header_compiler_core,
++from .hia_generic_budgeted_core_contract import (
++    PROFILE as CURRENT_PROFILE, MAX_BYTES,
++    check_generic_budgeted_core_requests, project_generic_budgeted_core,
+ )
++from .hia_current_budgeted_core_contract import CALL_BUDGET, PROFILE as OBJECT_PROFILE
+ from .hia_current_budgeted_core_native import public_entry_symbol, unpack_linked
+ from .hia_json_preflight_native import _mapping_mprotect, _source_resource_path
+ from .hia_native_helpers import _decode, _path, _read
+ 
+-PROFILE = 'hia.audit-private-header-core-compiler.v1-linux-x86_64'
+-SCHEMA = 'hepta.hia.audit-private-header-core-compiler-selection.v1'
+-SOURCE = _source_resource_path(CURRENT_SOURCE['path'])
+-PREDECESSOR = _source_resource_path(PREDECESSOR_SOURCE['path'])
++PROFILE = 'hia.audit-generic-budgeted-capacity.v1-linux-x86_64'
++SCHEMA = 'hepta.hia.audit-generic-budgeted-capacity-selection.v1'
++SOURCE = _source_resource_path('examples/hia_capacity/generic_budgeted_8262.hepta')
++PARTITION = _source_resource_path('examples/hia_capacity/generic_budgeted_8262.partition.json')
+ MAX_MANIFEST_BYTES = 16384
+ INPUT_LIMIT = OUTPUT_LIMIT = WORKSPACE_BYTES = MAX_COMPILER_IMAGE_BYTES = 1 << 20
+ SLOT_BYTES = RESULT_SLOT_BYTES = 16
+@@ -95,18 +92,18 @@
+              and signature['returns'] == ['u32']
+              and signature['effects'] == ['read', 'write', 'trap']
+              and signature['param_names'] == ['v0', 'v1', 'v2'],
+-             'current compiler f0 full interface differs')
++             'capacity witness f0 full interface differs')
+     return signature
+ 
+ 
+-def _validate_original_build(raws, predecessor_source_pin):
++def _validate_original_build(raws, partition_source_pin, actual_source_pin):
+     """Check the retained normal producer record relationships as data only."""
+     report = _decode(raws['build_result'])
+     inventory = _decode(raws['output_inventory'])
+-    _require(report.get('schema') == 'hepta.audit.private-header-module-build-observation.v1'
+-             and report.get('observation_domain') == 'isolated-private-header-128-module-experiment'
++    _require(report.get('schema') == 'hepta.audit.generic-budgeted-capacity-build.v1'
++             and report.get('observation_domain') == 'explicit-whole-program-8262-operation-witness'
+              and report.get('normal_component_production_created') is False
+-             and report.get('normal_128_compiler_publication_created') is False
++             and report.get('normal_generic_program_publication_created') is False
+              and report.get('cold_qualification_inherited') is False
+              and report.get('target_executed') is False
+              and report.get('success') is True
+@@ -141,14 +138,16 @@
+                  and row.get('finally_errors') == {} and row.get('output_read_errors') == {},
+                  'original phase owner did not complete its retained boundary')
+         child = _decode(child_raw)
+-        _require(child.get('schema') == 'hepta.private-header-module-phase.v1'
++        _require(child.get('schema') == 'hepta.audit.generic-budgeted-module-phase.v1'
+                  and child.get('phase') == phase and child.get('success') is True
+                  and child.get('finally_errors') == {}, 'original child phase failed')
+         children[phase] = child
+     prepared = children['prepare']
+     _require(prepared.get('source_profile') == CURRENT_PROFILE
+-             and prepared.get('predecessor_source_pin') == predecessor_source_pin,
+-             'original preparation source profile or predecessor differs')
++             and prepared.get('partition_pin') == partition_source_pin
++             and prepared.get('complete_input_pin') == actual_source_pin
++             and prepared.get('public_entry') == 'f0',
++             'original preparation source profile, full input, or partition differs')
+     for index in (0, 1):
+         child = children['object' + str(index)]
+         _require(child.get('output_pin') == _pin(raws['object' + str(index)])
+@@ -165,17 +164,18 @@
+              'original data inspector did not consume this payload')
+ 
+ 
+-def _admit(source, predecessor_source, raws):
+-    projection = project_private_header_compiler_core(source, predecessor_source)
++def _admit(source, partition_source, raws):
++    projection = project_generic_budgeted_core(source, partition_source, 'f0', input_kind='hia-source')
+     _require(projection.projection_bytes == raws['projection'],
+              'selected projection is not the complete current source projection')
+-    requests = check_private_header_core_object_requests(source, predecessor_source, raws['projection'], raws['requests'])
+-    _require(requests['all_128_private_header_functions_projected_once'] is True
++    requests = check_generic_budgeted_core_requests(source, partition_source, 'f0', raws['projection'], raws['requests'], input_kind='hia-source')
++    _require(requests['all_source_functions_projected_once'] is True
++             and len(requests['actual_signatures']) == 65
+              and len(requests['module_requests']) == 2
+              and [m['public_roots'] for m in requests['module_requests']] == [['f0'], []],
+-             'selected compiler must retain all current functions and the sole f0 root')
++             'selected witness must retain all 65 functions and the sole f0 root')
+     signature = _full_signature(requests)
+-    _validate_original_build(raws, _pin(predecessor_source))
++    _validate_original_build(raws, _pin(partition_source), _pin(source))
+     image, descriptor, entry = unpack_linked(raws['payload'], (raws['object0'], raws['object1']),
+                                             public_entry_symbol('f0', 3), 3)
+     _require(0 < len(image) <= MAX_COMPILER_IMAGE_BYTES,
+@@ -194,19 +194,19 @@
+     """Capture an existing successful normal build; never compile or map code."""
+     root = _path(str(build_root))
+     source = _read(SOURCE, INPUT_LIMIT)
+-    predecessor_source = _read(PREDECESSOR, INPUT_LIMIT)
+-    snapshots = {'source': (source, INPUT_LIMIT), 'predecessor_source': (predecessor_source, INPUT_LIMIT)}
++    partition_source = _read(PARTITION, INPUT_LIMIT)
++    snapshots = {'source': (source, INPUT_LIMIT), 'partition_source': (partition_source, INPUT_LIMIT)}
+     raws = {}
+     for label, (relative, maximum) in FILES.items():
+         snapshot = _read(root / relative, maximum)
+         snapshots[label] = (snapshot, maximum)
+         raws[label] = snapshot.raw
+-    image, descriptor, entry, signature = _admit(source.raw, predecessor_source.raw, raws)
++    image, descriptor, entry, signature = _admit(source.raw, partition_source.raw, raws)
+     for snapshot, maximum in snapshots.values():
+         _require(_read(snapshot.path, maximum) == snapshot, 'normal manifest input changed')
+     value = {'schema': SCHEMA, 'profile': PROFILE, 'object_profile': OBJECT_PROFILE,
+              'build_root': str(root), 'source': _pin(source.raw),
+-             'predecessor_source': _pin(predecessor_source.raw), 'source_profile': CURRENT_PROFILE,
++             'partition_source': _pin(partition_source.raw), 'source_profile': CURRENT_PROFILE, 'input_kind': 'hia-source',
+              'files': {label: _pin(raws[label]) for label in FILES},
+              'image': _pin(image), 'descriptor': _pin(descriptor),
+              'entry': 'f0', 'signature': signature,
+@@ -235,10 +235,10 @@
+         _require(manifest.raw == expected, 'compiler manifest differs from complete actual source and build')
+         selected_source = _read(SOURCE, INPUT_LIMIT)
+         _require(_pin(selected_source.raw) == value['source'], 'selected compiler source changed')
+-        selected_predecessor = _read(PREDECESSOR, INPUT_LIMIT)
+-        _require(_pin(selected_predecessor.raw) == value['predecessor_source'], 'selected predecessor source changed')
++        selected_partition_data = _read(PARTITION, INPUT_LIMIT)
++        _require(_pin(selected_partition_data.raw) == value['partition_source'], 'selected partition changed')
+         self._snapshots = [(manifest, MAX_MANIFEST_BYTES), (selected_source, INPUT_LIMIT),
+-                           (selected_predecessor, INPUT_LIMIT)]
++                           (selected_partition_data, INPUT_LIMIT)]
+         raws = {}
+         root = _path(value['build_root'])
+         for label, (relative, maximum) in FILES.items():
+@@ -251,7 +251,7 @@
+         _require(_pin(self._image) == value['image'] and _pin(self._descriptor) == value['descriptor'],
+                  'compiler selected image or descriptor changed')
+         self.identity = {'schema': SCHEMA, 'profile': PROFILE, 'manifest_sha256': expected_sha256,
+-                         'source': value['source'], 'predecessor_source': value['predecessor_source'],
++                         'source': value['source'], 'partition_source': value['partition_source'],
+                          'source_profile': CURRENT_PROFILE, 'image': value['image'], 'descriptor': value['descriptor'],
+                          'signature': value['signature'], 'entry': self._binding,
+                          'executed_python_code_attested': False,
