@@ -1014,6 +1014,20 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'docs/HIA_PRIVATE_HEADER_CORE_PIPELINE.md',
+    'examples/hia_bootstrap/selfhost_private_header_word.hepta',
+    'hepta/hia_private_header_core_compiler.py',
+    'hepta/hia_private_header_core_contract.py',
+    'tests/test_hia_private_header_core_pipeline.py',
+    'tools/build_hia_private_header_core_compiler.py',
+    'tools/generate_hia_private_header_compiler.py',
+    'tools/generate_hia_private_header_core_worker_sources.py',
+    'tools/hia_private_header_core_build_phase.py',
+    'tools/hia_private_header_core_pipeline.py',
+    'tools/hia_private_header_core_pipeline_native_prepare.py',
+    'tools/hia_private_header_core_pipeline_native_profile.py',
+    'tools/hia_selfhost_private_header_words.py',
+    'tools/prepare_hia_private_header_core_requests.py',
     # Explicit current Core pipeline native-source selection.
     "docs/HIA_CURRENT_CORE_PIPELINE_SOURCE_PROFILE.md",
     "tests/test_hia_current_core_pipeline_native_profile.py",
