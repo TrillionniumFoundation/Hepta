@@ -1,0 +1,24 @@
+name: HIA exact package data publication
+on:
+  push:
+    branches: [audit/hia-current-core-package-binder-data-publish-38b4-v1]
+permissions:
+  contents: write
+jobs:
+  publish-data:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          submodules: false
+          lfs: false
+      - name: Publish the exact normal data blob
+        timeout-minutes: 2
+        env:
+          HIA_ARTIFACT_PUBLISH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONNOUSERSITE: '1'
+        run: python3 -B tools/publish_hia_package_data.py
