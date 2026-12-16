@@ -79,9 +79,14 @@ class Tables:
     def __init__(self, raw):
         self.rules=[]; self.ids={}
         self.add(False);self.add(True)
-        self.roots=[self.add(tool['inputSchema']) for tool in json.loads(raw)['tools']]
-        if len(self.roots)!=11:
-            raise ValueError('the original input diagnostic catalog requires eleven tools')
+        tools=json.loads(raw)['tools']
+        legacy=('hia_describe','hia_artifact','hia_read','hia_context','hia_inspect',
+                'hia_candidate','hia_verify','hia_emit','hia_evaluate','hia_adopt','hia_rollback')
+        names=tuple(tool['name'] for tool in tools)
+        if names not in (legacy, (*legacy, 'hia_slot_status')):
+            raise ValueError('input diagnostics require the reviewed eleven or slot catalogue')
+        self.tool_count=len(names)
+        self.roots=[self.add(tool['inputSchema']) for tool in tools]
         self.data=bytearray(512+128*len(self.rules))
         self.strings={};self.vectors={}
         for index,root in enumerate(self.roots):
@@ -751,7 +756,13 @@ def source_program(raw=None):
     if old not in helpers:raise ValueError('reviewed pattern helper changed')
     helpers=helpers.replace(old,'',1)
     integer=PAYLOAD_HELPERS[PAYLOAD_HELPERS.index('\ndef unrestricted_integer('):PAYLOAD_HELPERS.index('\ndef unit_number(')]
-    return '\n'.join((POLICY,tables.source(),
+    policy=POLICY
+    needle='or role > 11:'
+    if policy.count(needle)!=1:
+        raise ValueError('input diagnostic complete role admission changed')
+    if tables.tool_count==12:
+        policy=policy.replace(needle,'or role > 12:',1)
+    return '\n'.join((policy,tables.source(),
         table('pinned_catalog',[(1,sha256(raw).hexdigest())]),helpers,integer,
         mcp_argument_decoder(),decimal_program()))
 

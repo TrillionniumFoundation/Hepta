@@ -81,7 +81,7 @@ def qualify(flat_path,oracle_path,output,*,stress=True,raw_input=False):
         controls.append({'case':label,'returncode':code,'refused':admitted})
         if not admitted:raise AssertionError(('native ABI refusal failed',label,code))
     control('catalog-pin',minimal,selected_pin=b'0'*64)
-    for role in (0,12,(1<<64)-1,(2<<32)|1):control('role-'+str(role),minimal,role=role)
+    for role in (0,len(roles)+1,(1<<64)-1,(2<<32)|1):control('role-'+str(role),minimal,role=role)
     control('workspace-bound',minimal,work_length=len(work)-1)
     control('output-bound',minimal,output_length=len(result)-1)
     control('input-bound',b' '*(8<<20)+b'0')
