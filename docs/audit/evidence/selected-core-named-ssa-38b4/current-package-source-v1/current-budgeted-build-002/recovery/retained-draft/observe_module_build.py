@@ -1,0 +1,428 @@
+"""Observe one fixed normal two-module build; never call the produced entry."""
+from pathlib import Path
+import hashlib
+import json
+import os
+import signal
+import stat
+import struct
+import subprocess
+import sys
+import time
+import traceback
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from observation_io import (
+    capture, error_record, json_bytes, parse_json, pin, require_pin, require_source,
+    save_json, save_raw, snapshot_paths, snapshot_tree,
+)
+
+INPUTS_PIN = {"bytes": 53461, "sha256": "90532e8405dc0c71ce117b21c91cfffa78e35fc7de38461e21c9537b941bbba5",
+              "git_blob": "0b0ab70502afda5ab9a3de26401f2b15581bf9a5"}
+PHASES = ("prepare", "frontend0", "frontend1", "object0", "object1", "link", "inspect")
+OBSERVER_FILES = {"INPUTS.json", "prepare_observer_inputs.py", "observation_io.py",
+                  "component_phase.py", "observe_module_build.py"}
+
+
+def bound(path):
+    raw, observed = capture(path)
+    return {"path": str(path), **pin(raw)}, observed
+
+
+def group_exists(pid):
+    try:
+        os.killpg(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+def wait_group(process, seconds):
+    deadline = time.monotonic() + seconds
+    while group_exists(process.pid):
+        process.poll()
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return False
+        time.sleep(min(0.01, remaining))
+    process.poll()
+    return True
+
+
+def run_stage(phase, out, spec, cap, source, frozen_paths, baseline_source, baseline_frozen):
+    row = {"schema": "hepta.current-budgeted-module-process.v1", "phase": phase,
+           "budget_seconds": cap, "term_seconds": 3, "kill_seconds": 3,
+           "success": False, "target_execution_requested": False,
+           "installed_entry_requested": False, "historical_descendant_inventory_complete": False}
+    process = None
+    started = time.monotonic_ns()
+    dynamic_paths = [out / "SPEC.json"]
+    for key in ("source_requests", "manifest", "component_image", "input", "payload"):
+        if key in spec:
+            dynamic_paths.append(Path(spec[key]["path"]))
+    dynamic_paths.extend(Path(item["path"]) for item in spec.get("objects", []))
+    before = None
+    try:
+        before = snapshot_paths(dynamic_paths)
+        save_json(out / "INPUTS_BEFORE.json", before)
+        if before["errors"]:
+            raise ValueError("phase input capture failed")
+        source_before = snapshot_tree(source)
+        frozen_before = snapshot_paths(frozen_paths)
+        save_json(out / "SOURCE_BEFORE.json", source_before)
+        save_json(out / "FROZEN_BEFORE.json", frozen_before)
+        if source_before != baseline_source or frozen_before != baseline_frozen:
+            raise ValueError("fixed source or producer bytes/physical identity changed before phase")
+        spec_raw, _ = capture(out / "SPEC.json")
+        argv = [sys.executable, "-I", "-S", "-B", str(HERE / "component_phase.py"),
+                phase, str(out), hashlib.sha256(spec_raw).hexdigest()]
+        row["argv"] = argv
+        env = {"PATH": os.defpath, "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8",
+               "TZ": "UTC", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONNOUSERSITE": "1"}
+        row["child_environment_keys"] = sorted(env)
+        with (out / "stdout").open("xb") as stdout, (out / "stderr").open("xb") as stderr:
+            process = subprocess.Popen(
+                argv, cwd=str(source), env=env, stdin=subprocess.DEVNULL,
+                stdout=stdout, stderr=stderr, start_new_session=True)
+            row["pid"] = process.pid
+            try:
+                row["returncode"] = process.wait(timeout=cap)
+                row["timed_out"] = False
+            except subprocess.TimeoutExpired:
+                row["timed_out"] = True
+            row["group_present_after_wait"] = group_exists(process.pid)
+    except BaseException as error:
+        row["first_exception"] = {**error_record(error), "traceback": traceback.format_exc()}
+    finally:
+        if process is not None:
+            try:
+                if group_exists(process.pid):
+                    row["term_sent"] = True
+                    try:
+                        os.killpg(process.pid, signal.SIGTERM)
+                    except ProcessLookupError:
+                        pass
+                    if not wait_group(process, 3):
+                        row["kill_sent"] = True
+                        try:
+                            os.killpg(process.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                        if not wait_group(process, 3):
+                            row["cleanup_timeout"] = True
+                row["returncode"] = process.poll()
+                row["root_reaped"] = process.returncode is not None
+                row["group_absent_after_cleanup"] = not group_exists(process.pid)
+                try:
+                    row["wait_after_reap"] = list(os.waitpid(-process.pid, os.WNOHANG))
+                    row["echild_after_reap"] = False
+                except ChildProcessError:
+                    row["echild_after_reap"] = True
+            except BaseException as error:
+                row["cleanup_exception"] = error_record(error)
+        errors = {}
+        # Each independent observation is attempted even if earlier reads fail.
+        for label, getter in (
+                ("INPUTS_AFTER.json", lambda: snapshot_paths(dynamic_paths)),
+                ("SOURCE_AFTER.json", lambda: snapshot_tree(source)),
+                ("FROZEN_AFTER.json", lambda: snapshot_paths(frozen_paths))):
+            try:
+                value = getter()
+                row[label] = pin(json_bytes(value))
+                if label == "INPUTS_AFTER.json":
+                    row["phase_inputs_unchanged"] = before is not None and before == value and not value["errors"]
+                elif label == "SOURCE_AFTER.json":
+                    row["source_unchanged"] = value == baseline_source and not value["errors"]
+                else:
+                    row["frozen_inputs_unchanged"] = value == baseline_frozen and not value["errors"]
+                save_json(out / label, value)
+            except BaseException as error:
+                errors[label] = error_record(error)
+        for name in ("stdout", "stderr", "SPEC.json", "CHILD_RESULT.json"):
+            try:
+                raw, observed = capture(out / name)
+                row[name] = observed
+                if name == "CHILD_RESULT.json":
+                    child = parse_json(raw)
+                    expected_calls = 0 if phase in ("prepare", "inspect") else 1
+                    row["child_success"] = (child["success"] is True and child["phase"] == phase
+                        and child["native_component_calls"] == expected_calls
+                        and child["target_executed"] is False
+                        and child["installed_entry_executed"] is False)
+                    row["completed_native_component_calls"] = child["native_component_calls"]
+            except BaseException as error:
+                errors[name] = error_record(error)
+        try:
+            outputs = snapshot_tree(out)
+            row["output_read_errors"] = outputs["errors"]
+            save_json(out / "OUTPUTS.json", outputs)
+        except BaseException as error:
+            errors["OUTPUTS.json"] = error_record(error)
+        row["finally_errors"] = errors
+        row["elapsed_ns"] = time.monotonic_ns() - started
+        row["success"] = bool(
+            row.get("returncode") == 0 and row.get("timed_out") is False
+            and "first_exception" not in row and "cleanup_exception" not in row
+            and not row.get("cleanup_timeout") and not errors and not row.get("output_read_errors")
+            and row.get("root_reaped") is True and row.get("group_present_after_wait") is False
+            and row.get("group_absent_after_cleanup") is True and row.get("echild_after_reap") is True
+            and row.get("child_success") is True and row.get("phase_inputs_unchanged") is True
+            and row.get("source_unchanged") is True and row.get("frozen_inputs_unchanged") is True)
+        try:
+            save_json(out / "PROCESS.json", row)
+        except BaseException as error:
+            row["success"] = False
+            row["process_write_error"] = error_record(error)
+            print(json.dumps({"unwritten_process": row}, sort_keys=True))
+    return row
+
+
+def verify_producers(config):
+    """Read existing receipts and actual raw dataflow; do not rerun any emitter."""
+    files = {}
+    for row in config["producer_files"]:
+        raw, observed = capture(Path(row["path"]))
+        require_pin(raw, row)
+        if observed["mode"] != row["mode"]:
+            raise ValueError("producer original mode changed")
+        files[row["path"]] = raw
+    groups = {}
+    for row in config["producer_files"]:
+        if Path(row["path"]).name == "RESULT.json":
+            report = parse_json(files[row["path"]])
+            group = row["group"]
+            if report["status"] != config["original_report_status"][group]:
+                raise ValueError("original emission terminal changed")
+            root = Path(row["path"]).parent
+            by_label = {}
+            for call in report["calls"]:
+                label = call["label"]
+                if label in by_label:
+                    raise ValueError("duplicate original call label")
+                by_label[label] = call
+                for suffix, field in (("stdin", "input"), ("stdout", "stdout"), ("stderr", "stderr")):
+                    path = str(root / "calls" / (label + "." + suffix + ".bin"))
+                    require_pin(files[path], call[field])
+            for image_name, image in report["images"].items():
+                require_pin(files[str(root / "images" / image_name)], image["pin"])
+            groups[group] = (root, report, by_label)
+    if set(groups) != {"initial", "div_assembly", "div_continuation"}:
+        raise ValueError("the three real emission observations are required")
+    initial, initial_report, initial_calls = groups["initial"]
+    div_assembly, div_assembly_report, div_assembly_calls = groups["div_assembly"]
+    continuation, continuation_report, continuation_calls = groups["div_continuation"]
+
+    def stream(root, label, suffix):
+        return files[str(root / "calls" / (label + "." + suffix + ".bin"))]
+
+    for role in ("frontend", "object", "linker"):
+        core = stream(initial, role + "-core", "stdout")
+        if stream(initial, role + "-project", "stdin") != b"[" + core + b',"f0",1]':
+            raise ValueError("original Core/projector full dataflow differs")
+        if stream(initial, role + "-flat", "stdin") != stream(initial, role + "-project", "stdout"):
+            raise ValueError("original projector/compiler full dataflow differs")
+        source_raw, _ = capture(Path(config["source_root"]) /
+                                ("examples/hia_bootstrap/current_budgeted_word_" + role + ".hepta"))
+        if stream(initial, role + "-core", "stdin") != source_raw:
+            raise ValueError("actual component source differs from its producer input")
+    seed_core = stream(div_assembly, "seed-div-core", "stdout")
+    if stream(continuation, "seed-div-project", "stdin") != b"[" + seed_core + b',"f0",1]':
+        raise ValueError("retained successful seed assembly was not the next input")
+    seed_flat = stream(continuation, "seed-div-flat-v1", "stdout")
+    if stream(continuation, "seed-div-flat-v1", "stdin") != stream(continuation, "seed-div-project", "stdout"):
+        raise ValueError("normal div projector/backend dataflow differs")
+    if stream(continuation, "seed-div-transport", "stdin") != b"HIAFLT01" + struct.pack("<Q", len(seed_flat)) + seed_flat:
+        raise ValueError("normal product packer framing differs")
+    if stream(continuation, "seed-div-transport", "stdout") != files[str(continuation / "images" / "div")]:
+        raise ValueError("derived compiler bytes differ from the real packed output")
+    if stream(continuation, "linker-flat-div", "stdin") != stream(initial, "linker-project", "stdout"):
+        raise ValueError("linker continuation did not use the same original wire")
+    selected = {}
+    for role, value in config["roles"].items():
+        report_raw = files[value["producer_report"]]
+        require_pin(report_raw, value["producer_report_pin"])
+        report = parse_json(report_raw)
+        call = [row for row in report["calls"] if row["label"] == value["producer_label"]]
+        if (len(call) != 1 or call[0]["returncode"] != 0 or call[0]["timed_out"] is not False
+                or call[0]["root_reaped"] is not True or call[0]["group_present_after_cleanup"] is not False):
+            raise ValueError("selected component did not have a successful owned producer call")
+        require_pin(files[value["image_original"]], value["image_pin"])
+        require_pin(files[value["compiler_original"]], value["compiler_pin"])
+        if call[0]["stdout"] != value["image_pin"]:
+            raise ValueError("selected image is not that actual producer output")
+        selected[role] = {"producer_report": value["producer_report_pin"],
+                          "producer_label": value["producer_label"],
+                          "component_image": value["image_pin"], "compiler": value["compiler_pin"]}
+    return {"original_report_status_preserved": config["original_report_status"],
+            "all_original_streams_match_receipts": True,
+            "exact_original_dataflow_checked": True, "selected": selected,
+            "original_emission_repeated": False,
+            "complete_failed_observations_promoted_to_pass": False}
+
+
+def main():
+    out = HERE / "attempt001"
+    out.mkdir(mode=0o700)
+    os.umask(0o077)
+    result = {"schema": "hepta.current-budgeted-module-build-observation.v1",
+              "status": "FAIL", "success": False, "phases": [],
+              "native_calls_requested": 5, "target_execution_requested": False,
+              "target_executed": False, "installed_entry_executed": False,
+              "whole_compiler_qualified": False, "cold_qualification_inherited": False,
+              "general_recursive_modules_qualified": False,
+              "component_manifests_prove_compiler_correctness": False,
+              "executed_python_code_attested": False,
+              "physical_source_is_complete_repository": False}
+    started = time.monotonic_ns()
+    source = None
+    baseline_source = None
+    baseline_frozen = None
+    frozen_paths = [HERE / "OBSERVER_FILES.json", Path(sys.executable).resolve()]
+    try:
+        config_raw, _ = capture(HERE / "INPUTS.json")
+        require_pin(config_raw, INPUTS_PIN)
+        config = parse_json(config_raw)
+        observer_raw, _ = capture(HERE / "OBSERVER_FILES.json")
+        observer_manifest = parse_json(observer_raw)
+        if observer_manifest["schema"] != "hepta.current-budgeted-observer-files.v1" or set(observer_manifest["files"]) != OBSERVER_FILES:
+            raise ValueError("observer file manifest differs")
+        for path, expected in observer_manifest["files"].items():
+            full = HERE / path
+            raw, _ = capture(full)
+            require_pin(raw, expected)
+            frozen_paths.append(full)
+        result["observer_manifest"] = pin(observer_raw)
+        result["inputs_pin"] = INPUTS_PIN
+        result["limits"] = config["limits"]
+        if config["limits"] != {
+                "prepare_seconds": 60, "native_call_seconds": 30, "inspect_seconds": 60,
+                "term_seconds": 3, "kill_seconds": 3, "native_calls": 5, "module_count": 2,
+                "json_bytes": 8 << 20, "json_nodes": 1 << 20, "json_depth": 128,
+                "object_bytes": 1 << 20, "link_bytes": 8 << 20, "link_workspace_bytes": 16 << 20}:
+            raise ValueError("fixed process and representation bounds differ")
+        frozen_paths.extend(Path(row["path"]) for row in config["producer_files"])
+        source = Path(config["source_root"])
+        baseline_source = snapshot_tree(source)
+        save_json(out / "SOURCE_INITIAL.json", baseline_source)
+        require_source(baseline_source, config["source_files"])
+        producer_verification = verify_producers(config)
+        save_json(out / "PRODUCER_DATA.json", producer_verification)
+        selected_dir = out / "selected-components"
+        selected_dir.mkdir(mode=0o700)
+        selections = {}
+        for role, value in config["roles"].items():
+            raw, _ = capture(Path(value["image_original"]))
+            require_pin(raw, value["image_pin"])
+            image_path = selected_dir / (role + ".flat")
+            save_raw(image_path, raw)
+            manifest_path = selected_dir / (role + ".manifest.json")
+            manifest_raw = json_bytes(value["manifest"])
+            require_pin(manifest_raw, value["manifest_pin"])
+            save_raw(manifest_path, manifest_raw)
+            frozen_paths.extend((image_path, manifest_path))
+            selections[role] = {"manifest": bound(manifest_path)[0], "component_image": bound(image_path)[0]}
+        baseline_frozen = snapshot_paths(frozen_paths)
+        save_json(out / "FROZEN_INITIAL.json", baseline_frozen)
+        if baseline_frozen["errors"]:
+            raise ValueError("fixed observer/producer input capture failed")
+        stage_paths = {}
+        for index, phase in enumerate(PHASES):
+            stage = out / (str(index).zfill(2) + "-" + phase)
+            stage.mkdir(mode=0o700)
+            spec = {"schema": "hepta.current-budgeted-module-phase-inputs.v1",
+                    "phase": phase, "inputs_pin": INPUTS_PIN}
+            if phase != "prepare":
+                spec["source_requests"] = bound(stage_paths["prepare"] / "requests.json")[0]
+            if phase.startswith("frontend"):
+                module_index = int(phase[-1])
+                spec.update(selections["frontend"])
+                spec["input"] = bound(stage_paths["prepare"] / ("module" + str(module_index) + ".json"))[0]
+            elif phase.startswith("object"):
+                module_index = int(phase[-1])
+                spec.update(selections["object"])
+                previous = stage_paths["frontend" + str(module_index)]
+                spec["input"] = bound(previous / "output.bin")[0]
+                spec["input_producer"] = {"phase": "frontend" + str(module_index),
+                                           "process": bound(previous / "PROCESS.json")[0],
+                                           "child_result": bound(previous / "CHILD_RESULT.json")[0]}
+            elif phase in ("link", "inspect"):
+                spec["objects"] = [bound(stage_paths["object" + str(i)] / "output.bin")[0] for i in range(2)]
+                spec["object_producers"] = [
+                    {"phase": "object" + str(i),
+                     "process": bound(stage_paths["object" + str(i)] / "PROCESS.json")[0],
+                     "child_result": bound(stage_paths["object" + str(i)] / "CHILD_RESULT.json")[0]}
+                    for i in range(2)]
+                if phase == "link":
+                    spec.update(selections["linker"])
+                else:
+                    spec["payload"] = bound(stage_paths["link"] / "output.bin")[0]
+                    spec["payload_producer"] = {
+                        "process": bound(stage_paths["link"] / "PROCESS.json")[0],
+                        "child_result": bound(stage_paths["link"] / "CHILD_RESULT.json")[0]}
+            save_json(stage / "SPEC.json", spec)
+            cap = 60 if phase in ("prepare", "inspect") else 30
+            row = run_stage(phase, stage, spec, cap, source, frozen_paths, baseline_source, baseline_frozen)
+            result["phases"].append(row)
+            stage_paths[phase] = stage
+            if not row["success"]:
+                raise ValueError("first failed phase: " + phase)
+        count = sum(row["completed_native_component_calls"] for row in result["phases"])
+        if count != 5:
+            raise ValueError("actual completed component call count differs")
+        result["completed_native_component_calls"] = count
+        result["dataflow"] = {
+            "actual_source_to_two_frontend_inputs": True,
+            "complete_frontend_packets_to_two_object_inputs": True,
+            "two_actual_objects_to_normal_linker_tuple": True,
+            "actual_linker_output_to_data_only_descriptor_check": True,
+            "native_frame_intercepted": False,
+            "final_elf_mapped_or_executed": False,
+        }
+        result["success"] = True
+        result["status"] = "FINITE_COMPONENT_BUILD_OBSERVED"
+    except BaseException as error:
+        result["first_exception"] = {**error_record(error), "traceback": traceback.format_exc()}
+    finally:
+        errors = {}
+        if source is not None:
+            try:
+                after = snapshot_tree(source)
+                result["source_unchanged"] = baseline_source is not None and after == baseline_source and not after["errors"]
+                save_json(out / "SOURCE_FINAL.json", after)
+            except BaseException as error:
+                errors["SOURCE_FINAL.json"] = error_record(error)
+        try:
+            after = snapshot_paths(frozen_paths)
+            result["frozen_inputs_unchanged"] = baseline_frozen is not None and after == baseline_frozen and not after["errors"]
+            save_json(out / "FROZEN_FINAL.json", after)
+        except BaseException as error:
+            errors["FROZEN_FINAL.json"] = error_record(error)
+        try:
+            actual_outputs = snapshot_tree(out)
+            result["complete_output_read_errors"] = actual_outputs["errors"]
+            save_json(out / "OUTPUT_MANIFEST.json", actual_outputs)
+        except BaseException as error:
+            errors["OUTPUT_MANIFEST.json"] = error_record(error)
+        result["finally_errors"] = errors
+        result["wall_ns"] = time.monotonic_ns() - started
+        result["success"] = bool(result["success"] and not errors
+                                 and not result.get("complete_output_read_errors")
+                                 and result.get("source_unchanged") is True
+                                 and result.get("frozen_inputs_unchanged") is True)
+        if not result["success"]:
+            result["status"] = "FAIL"
+        try:
+            save_json(out / "RESULT.json", result)
+        except BaseException as error:
+            result["success"] = False
+            result["status"] = "FAIL"
+            print(json.dumps({"unwritten_result": result, "write_error": error_record(error)}, sort_keys=True))
+    print(json.dumps({key: result.get(key) for key in
+                      ("status", "success", "completed_native_component_calls",
+                       "source_unchanged", "frozen_inputs_unchanged", "first_exception")}, sort_keys=True))
+    return 0 if result["success"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

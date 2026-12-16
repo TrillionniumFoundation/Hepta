@@ -1,0 +1,259 @@
+[
+  {
+    "before": "\"\"\"Explicit borrowed module owners and their retained entry descriptor.\n\nThese trusted HIA images are not executable sandboxes. No raw pointer is\naccepted by this build interface and no produced ELF is executed here.\nThe 256-byte descriptor records the native linker result, not storage rights.\n\"\"\"",
+    "after": "\"\"\"Explicit current budgeted-word compiler component interface.\n\nThis separately named profile preserves the retained component loading, complete\ninput custody, packet bounds, object checks and link representation checks. It\ndoes not accept retained two-pointer objects or their manifests. The public\n18-byte wrapper initializes one fixed budget; internal symbols carry the parent\nremainder. This module never calls a produced module entry or installed tool.\n\nComponent manifests bind source and image bytes only. They do not establish\ncompiler correctness, cold qualification, pointer ownership or whole-repository\nqualification. The normal observation separately retains each actual compiler\nimage and source-to-output receipt. Retained profiles are unchanged.\n\"\"\"",
+    "count": 1,
+    "positions": [
+      0
+    ]
+  },
+  {
+    "before": "from .hia_json_decode_native import arena_sizes",
+    "after": "from .hia_json_decode_native import arena_sizes\nfrom .hia_current_budgeted_word_contract import (\n    PROFILE, INPUT_SCHEMA, MAGIC, LINK_MAGIC, ABI_MAGIC, ELF_FLAGS, PUBLIC_PREFIX,\n    CALL_BUDGET, MAX_CALL_DEPTH, MAX_CALL_STACK_BYTES,\n)",
+    "count": 1,
+    "positions": [
+      867
+    ]
+  },
+  {
+    "before": "borrowed_module_object.hepta",
+    "after": "current_budgeted_word_object.hepta",
+    "count": 1,
+    "positions": [
+      1408
+    ]
+  },
+  {
+    "before": "borrowed_module_frontend.hepta",
+    "after": "current_budgeted_word_frontend.hepta",
+    "count": 1,
+    "positions": [
+      1524
+    ]
+  },
+  {
+    "before": "borrowed_module_linker.hepta",
+    "after": "current_budgeted_word_linker.hepta",
+    "count": 1,
+    "positions": [
+      1633
+    ]
+  },
+  {
+    "before": "hepta.hia.borrowed-module-object-native.v1",
+    "after": "hepta.hia.current-budgeted-word-object-native.v1",
+    "count": 1,
+    "positions": [
+      1814
+    ]
+  },
+  {
+    "before": "hepta.hia.borrowed-module-frontend-native.v1",
+    "after": "hepta.hia.current-budgeted-word-frontend-native.v1",
+    "count": 1,
+    "positions": [
+      1883
+    ]
+  },
+  {
+    "before": "hepta.hia.borrowed-module-linker-native.v1",
+    "after": "hepta.hia.current-budgeted-word-linker-native.v1",
+    "count": 1,
+    "positions": [
+      1950
+    ]
+  },
+  {
+    "before": "BUILD_PROFILE = 'hia.borrowed-module-native.v1-linux-x86_64'",
+    "after": "BUILD_PROFILE = 'hia.current-budgeted-word-module-native.v1-linux-x86_64'",
+    "count": 1,
+    "positions": [
+      2051
+    ]
+  },
+  {
+    "before": "PROFILE = 'hia.borrowed-u64-slots.v1-linux-x86_64'\n",
+    "after": "",
+    "count": 1,
+    "positions": [
+      2000
+    ]
+  },
+  {
+    "before": "INPUT_SCHEMA = 'hepta.hia.borrow-json.v1'\n",
+    "after": "",
+    "count": 1,
+    "positions": [
+      2074
+    ]
+  },
+  {
+    "before": "MAGIC = int.from_bytes(b'HIABORR1', 'little')\n",
+    "after": "",
+    "count": 1,
+    "positions": [
+      2074
+    ]
+  },
+  {
+    "before": "LINK_MAGIC = int.from_bytes(b'HIABRL01', 'little')\n",
+    "after": "",
+    "count": 1,
+    "positions": [
+      2074
+    ]
+  },
+  {
+    "before": "ABI_MAGIC = int.from_bytes(b'HIABABI1', 'little')\n",
+    "after": "",
+    "count": 1,
+    "positions": [
+      2074
+    ]
+  },
+  {
+    "before": "ELF_FLAGS = int.from_bytes(b'HBR1', 'little')\n",
+    "after": "",
+    "count": 1,
+    "positions": [
+      2074
+    ]
+  },
+  {
+    "before": "PUBLIC_PREFIX = b'.hia_borrowed_v1_m7_r1_e0e_p'\n",
+    "after": "",
+    "count": 1,
+    "positions": [
+      2074
+    ]
+  },
+  {
+    "before": "or size != 13",
+    "after": "or size != 18",
+    "count": 1,
+    "positions": [
+      8502
+    ]
+  },
+  {
+    "before": "or entry_size != 13",
+    "after": "or entry_size != 18",
+    "count": 1,
+    "positions": [
+      10611
+    ]
+  },
+  {
+    "before": "wrapper[:5] != b'\\x55\\x48\\x89\\xe5\\xe8' or wrapper[9:] != b'\\x31\\xc0\\xc9\\xc3'",
+    "after": "(wrapper[:5] != b'\\x55\\x48\\x89\\xe5\\xba'\n            or struct.unpack_from('<I', wrapper, 5)[0] != CALL_BUDGET\n            or wrapper[9] != 0xe8 or wrapper[14:] != b'\\x31\\xc0\\xc9\\xc3')",
+    "count": 1,
+    "positions": [
+      9017
+    ]
+  },
+  {
+    "before": "target = value + 9 + struct.unpack_from('<i', wrapper, 5)[0]",
+    "after": "target = value + 14 + struct.unpack_from('<i', wrapper, 10)[0]",
+    "count": 1,
+    "positions": [
+      9289
+    ]
+  },
+  {
+    "before": "target = entry_at + 9 + struct.unpack_from('<i', wrapper, 5)[0]",
+    "after": "target = entry_at + 14 + struct.unpack_from('<i', wrapper, 10)[0]",
+    "count": 1,
+    "positions": [
+      12307
+    ]
+  },
+  {
+    "before": "'schema': 'hepta.hia.borrowed-slot-entry.v1'",
+    "after": "'schema': 'hepta.hia.current-budgeted-word-slot-entry.v1'",
+    "count": 1,
+    "positions": [
+      12538
+    ]
+  },
+  {
+    "before": "'pointer_ownership_established': False, **symbol,",
+    "after": "'pointer_ownership_established': False,\n        'root_initial_budget': CALL_BUDGET, 'max_call_depth': MAX_CALL_DEPTH,\n        'max_call_stack_bytes': MAX_CALL_STACK_BYTES,\n        'internal_argument_registers': ['rdi', 'rsi', 'rdx'],\n        'internal_budget_source': 'caller saved remainder at rbp-16',\n        'internal_calls_reinitialize_budget': False, **symbol,",
+    "count": 1,
+    "positions": [
+      13221
+    ]
+  },
+  {
+    "before": "raise ValueError('borrowed entry is not the declared two-pointer wrapper')",
+    "after": "raise ValueError('entry is not the declared fixed-budget public wrapper')",
+    "count": 1,
+    "positions": [
+      9210
+    ]
+  },
+  {
+    "before": "NativeBorrowedModuleFrontend",
+    "after": "NativeCurrentBudgetedWordFrontend",
+    "count": 2,
+    "positions": [
+      4481,
+      17620
+    ]
+  },
+  {
+    "before": "NativeBorrowedModuleObject",
+    "after": "NativeCurrentBudgetedWordObject",
+    "count": 2,
+    "positions": [
+      13643,
+      17521
+    ]
+  },
+  {
+    "before": "NativeBorrowedModuleLinker",
+    "after": "NativeCurrentBudgetedWordLinker",
+    "count": 2,
+    "positions": [
+      15203,
+      17729
+    ]
+  },
+  {
+    "before": "BorrowedImageSelection",
+    "after": "CurrentBudgetedWordImageSelection",
+    "count": 1,
+    "positions": [
+      17295
+    ]
+  },
+  {
+    "before": "'borrowed-object'",
+    "after": "'current-budgeted-word-object'",
+    "count": 3,
+    "positions": [
+      1343,
+      1690,
+      17506
+    ]
+  },
+  {
+    "before": "'borrowed-module-frontend'",
+    "after": "'current-budgeted-word-frontend'",
+    "count": 3,
+    "positions": [
+      1463,
+      1761,
+      17627
+    ]
+  },
+  {
+    "before": "'borrowed-linker'",
+    "after": "'current-budgeted-word-linker'",
+    "count": 3,
+    "positions": [
+      1587,
+      1823,
+      17756
+    ]
+  }
+]

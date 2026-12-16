@@ -1,0 +1,73 @@
+--- retained-draft/component_phase.py
++++ recovered/component_phase.py
+@@ -13,8 +13,8 @@
+ sys.path.insert(0, str(HERE))
+ from observation_io import capture, error_record, json_bytes, parse_json, pin, require_pin, save_json, save_raw
+ 
+-INPUTS_PIN = {"bytes": 53461, "sha256": "90532e8405dc0c71ce117b21c91cfffa78e35fc7de38461e21c9537b941bbba5",
+-              "git_blob": "0b0ab70502afda5ab9a3de26401f2b15581bf9a5"}
++INPUTS_PIN = {"bytes": 69689, "sha256": "bc7d1db3fcf5581d915d29f6f36ef584739b4a3720d4970b9c0ec71e8c1f2377",
++              "git_blob": "5f1f6a826dedd990c929bcd54dc089014feecf3b"}
+ PHASES = ("prepare", "frontend0", "frontend1", "object0", "object1", "link", "inspect")
+ 
+ 
+--- retained-draft/observe_module_build.py
++++ recovered/observe_module_build.py
+@@ -18,8 +18,8 @@
+     save_json, save_raw, snapshot_paths, snapshot_tree,
+ )
+ 
+-INPUTS_PIN = {"bytes": 53461, "sha256": "90532e8405dc0c71ce117b21c91cfffa78e35fc7de38461e21c9537b941bbba5",
+-              "git_blob": "0b0ab70502afda5ab9a3de26401f2b15581bf9a5"}
++INPUTS_PIN = {"bytes": 69689, "sha256": "bc7d1db3fcf5581d915d29f6f36ef584739b4a3720d4970b9c0ec71e8c1f2377",
++              "git_blob": "5f1f6a826dedd990c929bcd54dc089014feecf3b"}
+ PHASES = ("prepare", "frontend0", "frontend1", "object0", "object1", "link", "inspect")
+ OBSERVER_FILES = {"INPUTS.json", "prepare_observer_inputs.py", "observation_io.py",
+                   "component_phase.py", "observe_module_build.py"}
+@@ -251,9 +251,37 @@
+         require_pin(files[value["compiler_original"]], value["compiler_pin"])
+         if call[0]["stdout"] != value["image_pin"]:
+             raise ValueError("selected image is not that actual producer output")
++        if role in ("frontend", "object"):
++            expected_root, expected_label, image_key = initial, role + "-flat", "backend"
++            expected_origin = {"kind": "declared_report_image", "image_key": image_key}
++            if report["images"][image_key]["pin"] != value["compiler_pin"]:
++                raise ValueError("actual producer report compiler image differs")
++        elif role == "linker":
++            expected_root, expected_label, image_key = continuation, "linker-flat-div", "div"
++            expected_origin = {"kind": "constructed_div_image", "image_key": image_key,
++                               "construction_label": "seed-div-transport"}
++            transport = continuation_calls["seed-div-transport"]
++            if (report["constructed_div_image"] != value["compiler_pin"]
++                    or transport["stdout"] != value["compiler_pin"]
++                    or transport["returncode"] != 0 or transport["timed_out"] is not False
++                    or transport["root_reaped"] is not True
++                    or transport["group_present_after_cleanup"] is not False):
++                raise ValueError("linker compiler is not the actual normally constructed div image")
++        else:
++            raise ValueError("component producer role is outside the fixed three roles")
++        if (value["producer_report"] != str(expected_root / "RESULT.json")
++                or value["producer_label"] != expected_label
++                or call[0]["image"] != image_key
++                or value["compiler_origin"] != expected_origin
++                or value["compiler_original"] != str(expected_root / "images" / image_key)
++                or value["image_original"] != str(expected_root / "calls" / (expected_label + ".stdout.bin"))
++                or value["manifest"]["compiler_sha256"] != value["compiler_pin"]["sha256"]):
++            raise ValueError("selected role/call/compiler provenance does not form the fixed relation")
+         selected[role] = {"producer_report": value["producer_report_pin"],
+                           "producer_label": value["producer_label"],
+-                          "component_image": value["image_pin"], "compiler": value["compiler_pin"]}
++                          "component_image": value["image_pin"], "compiler": value["compiler_pin"],
++                          "actual_call_image": image_key, "compiler_origin": expected_origin,
++                          "producer_compiler_relation_checked": True}
+     return {"original_report_status_preserved": config["original_report_status"],
+             "all_original_streams_match_receipts": True,
+             "exact_original_dataflow_checked": True, "selected": selected,
+@@ -295,6 +323,7 @@
+         result["observer_manifest"] = pin(observer_raw)
+         result["inputs_pin"] = INPUTS_PIN
+         result["limits"] = config["limits"]
++        result["environment_recovery"] = config["recovery"]
+         if config["limits"] != {
+                 "prepare_seconds": 60, "native_call_seconds": 30, "inspect_seconds": 60,
+                 "term_seconds": 3, "kill_seconds": 3, "native_calls": 5, "module_count": 2,

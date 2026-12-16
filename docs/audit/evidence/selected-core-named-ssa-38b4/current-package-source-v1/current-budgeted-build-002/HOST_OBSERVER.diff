@@ -1,0 +1,149 @@
+--- attempt001/observe_module_build.py
++++ attempt002/observe_module_build_v2.py
+@@ -15,19 +15,83 @@
+ sys.path.insert(0, str(HERE))
+ from observation_io import (
+     capture, error_record, json_bytes, parse_json, pin, require_pin, require_source,
+-    save_json, save_raw, snapshot_paths, snapshot_tree,
++    save_json, save_raw, snapshot_paths, snapshot_tree, parent_identity, stamp,
+ )
+ 
+ INPUTS_PIN = {"bytes": 69689, "sha256": "bc7d1db3fcf5581d915d29f6f36ef584739b4a3720d4970b9c0ec71e8c1f2377",
+               "git_blob": "5f1f6a826dedd990c929bcd54dc089014feecf3b"}
+ PHASES = ("prepare", "frontend0", "frontend1", "object0", "object1", "link", "inspect")
+ OBSERVER_FILES = {"INPUTS.json", "prepare_observer_inputs.py", "observation_io.py",
+-                  "component_phase.py", "observe_module_build.py"}
++                  "component_phase.py", "observe_module_build_v2.py", "HOST_INTERPRETER.json"}
+ 
+ 
+ def bound(path):
+     raw, observed = capture(path)
+     return {"path": str(path), **pin(raw)}, observed
++
++
++HOST_INTERPRETER_PIN = {'bytes': 940, 'sha256': '19cbcd4d5b26fe70ba128221d66c4722689fa62d30809a4d44046c86a6c88603', 'git_blob': 'c908538ce5d5788c5775fa563ae48a4015ac5777'}
++HOST_INTERPRETER_PATH = Path("/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12")
++
++
++def capture_host_interpreter():
++    """Read only the one configured runtime; ordinary project capture is unchanged."""
++    declaration_raw, _ = capture(HERE / "HOST_INTERPRETER.json")
++    require_pin(declaration_raw, HOST_INTERPRETER_PIN)
++    declaration = parse_json(declaration_raw)
++    path = Path(sys.executable).resolve(strict=True)
++    if path != HOST_INTERPRETER_PATH or str(path) != declaration["path"]:
++        raise ValueError("configured interpreter realpath differs")
++    parents = parent_identity(path)
++    before = path.lstat()
++    if (not stat.S_ISREG(before.st_mode)
++            or before.st_uid != declaration["expected_uid"]
++            or before.st_gid != declaration["expected_gid"]
++            or before.st_nlink != declaration["expected_nlink"]
++            or stat.S_IMODE(before.st_mode) != declaration["expected_mode"]
++            or before.st_mode & 0o022
++            or before.st_size != declaration["pin"]["bytes"]
++            or not 0 < before.st_size <= 64 << 20
++            or stamp(before) != declaration["physical"]):
++        raise ValueError("fixed host interpreter physical declaration differs")
++    fd = os.open(path, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK)
++    try:
++        if stamp(os.fstat(fd)) != stamp(before):
++            raise ValueError("host interpreter changed before open")
++        chunks, total = [], 0
++        while total <= before.st_size:
++            chunk = os.read(fd, min(1 << 16, before.st_size + 1 - total))
++            if not chunk:
++                break
++            chunks.append(chunk)
++            total += len(chunk)
++        after = os.fstat(fd)
++    finally:
++        os.close(fd)
++    raw = b"".join(chunks)
++    require_pin(raw, declaration["pin"])
++    if (stamp(before) != stamp(after) or stamp(after) != stamp(path.lstat())
++            or parents != parent_identity(path)):
++        raise ValueError("host interpreter changed during complete observation")
++    return {**pin(raw), "mode": stat.S_IMODE(after.st_mode), "physical": stamp(after),
++            "parents": parents, "observation_kind": "fixed-configured-host-interpreter",
++            "project_input_ownership_exception": False,
++            "executed_python_code_attested": False}
++
++
++def snapshot_frozen(paths):
++    # This closed tool lane does not change capture(), snapshot_paths(), or any
++    # source/manifest/image input rule. No other nobody-owned path is selected.
++    target = str(HOST_INTERPRETER_PATH)
++    if sum(str(Path(path)) == target for path in paths) != 1:
++        raise ValueError("frozen inventory must contain its one configured interpreter")
++    result = snapshot_paths([path for path in paths if str(Path(path)) != target])
++    try:
++        result["files"][target] = capture_host_interpreter()
++    except BaseException as error:
++        result["errors"][target] = error_record(error)
++    result["files"] = dict(sorted(result["files"].items()))
++    return result
+ 
+ 
+ def group_exists(pid):
+@@ -69,7 +133,7 @@
+         if before["errors"]:
+             raise ValueError("phase input capture failed")
+         source_before = snapshot_tree(source)
+-        frozen_before = snapshot_paths(frozen_paths)
++        frozen_before = snapshot_frozen(frozen_paths)
+         save_json(out / "SOURCE_BEFORE.json", source_before)
+         save_json(out / "FROZEN_BEFORE.json", frozen_before)
+         if source_before != baseline_source or frozen_before != baseline_frozen:
+@@ -126,7 +190,7 @@
+         for label, getter in (
+                 ("INPUTS_AFTER.json", lambda: snapshot_paths(dynamic_paths)),
+                 ("SOURCE_AFTER.json", lambda: snapshot_tree(source)),
+-                ("FROZEN_AFTER.json", lambda: snapshot_paths(frozen_paths))):
++                ("FROZEN_AFTER.json", lambda: snapshot_frozen(frozen_paths))):
+             try:
+                 value = getter()
+                 row[label] = pin(json_bytes(value))
+@@ -290,7 +354,7 @@
+ 
+ 
+ def main():
+-    out = HERE / "attempt001"
++    out = HERE / "attempt002"
+     out.mkdir(mode=0o700)
+     os.umask(0o077)
+     result = {"schema": "hepta.current-budgeted-module-build-observation.v1",
+@@ -306,12 +370,13 @@
+     source = None
+     baseline_source = None
+     baseline_frozen = None
+-    frozen_paths = [HERE / "OBSERVER_FILES.json", Path(sys.executable).resolve()]
++    frozen_paths = [HERE / "OBSERVER_FILES_V2.json", HERE / "HOST_INTERPRETER.json",
++                    Path(sys.executable).resolve()]
+     try:
+         config_raw, _ = capture(HERE / "INPUTS.json")
+         require_pin(config_raw, INPUTS_PIN)
+         config = parse_json(config_raw)
+-        observer_raw, _ = capture(HERE / "OBSERVER_FILES.json")
++        observer_raw, _ = capture(HERE / "OBSERVER_FILES_V2.json")
+         observer_manifest = parse_json(observer_raw)
+         if observer_manifest["schema"] != "hepta.current-budgeted-observer-files.v1" or set(observer_manifest["files"]) != OBSERVER_FILES:
+             raise ValueError("observer file manifest differs")
+@@ -351,7 +416,7 @@
+             save_raw(manifest_path, manifest_raw)
+             frozen_paths.extend((image_path, manifest_path))
+             selections[role] = {"manifest": bound(manifest_path)[0], "component_image": bound(image_path)[0]}
+-        baseline_frozen = snapshot_paths(frozen_paths)
++        baseline_frozen = snapshot_frozen(frozen_paths)
+         save_json(out / "FROZEN_INITIAL.json", baseline_frozen)
+         if baseline_frozen["errors"]:
+             raise ValueError("fixed observer/producer input capture failed")
+@@ -422,7 +487,7 @@
+             except BaseException as error:
+                 errors["SOURCE_FINAL.json"] = error_record(error)
+         try:
+-            after = snapshot_paths(frozen_paths)
++            after = snapshot_frozen(frozen_paths)
+             result["frozen_inputs_unchanged"] = baseline_frozen is not None and after == baseline_frozen and not after["errors"]
+             save_json(out / "FROZEN_FINAL.json", after)
+         except BaseException as error:

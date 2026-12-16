@@ -1,0 +1,56 @@
+{
+  "additional_source_files": [
+    "hepta/hia_current_budgeted_word_native.py"
+  ],
+  "base_source_commit": "3dafdf1b1fbe8839121d961bf23e2c81563598a1",
+  "boundaries_unchanged": [
+    "whole original input size checks",
+    "original immutable source/image selection and complete file rechecks",
+    "original frontend arena/depth/node bounds",
+    "1 MiB object input/output",
+    "8 MiB link input/output",
+    "16 MiB link workspace",
+    "256-byte descriptor",
+    "existing W^X image mapping through original normal class",
+    "actual output sentinel check and input immutability checks"
+  ],
+  "changed_functions": [
+    "_object_entry",
+    "unpack_linked",
+    "CurrentBudgetedWordImageSelection.__init__"
+  ],
+  "complete_function_bytes_unchanged": [
+    "public_entry_symbol",
+    "packet_assembly",
+    "NativeCurrentBudgetedWordFrontend.pack_module",
+    "NativeCurrentBudgetedWordObject.emit_module",
+    "NativeCurrentBudgetedWordLinker.link",
+    "CurrentBudgetedWordImageSelection.check"
+  ],
+  "complete_inverse_equals_retained_source": true,
+  "explicit_transform_count": 31,
+  "gate_executed": false,
+  "installed_fixture": false,
+  "native_mapping_or_execution": false,
+  "new_profile_changes": [
+    "source paths, role names, manifest schemas and magic constants are independent",
+    "wrapper must be 18 bytes with exact original CALL_BUDGET immediate",
+    "relative call at byte9 / displacement10 / nextPC14",
+    "descriptor and data-only metadata record the retained internal RDX budget contract"
+  ],
+  "new_source": {
+    "bytes": 20364,
+    "git_blob": "c5a6c8309d4365f0189d53b56b5cd557dc2d2520",
+    "sha256": "cfc402343328fd92794320859bc02b9a7a5e3a7e56a28a6922f00f609cfaba77"
+  },
+  "old_110_physical_source_contents_unchanged": true,
+  "production_qualified": false,
+  "project_imported": false,
+  "retained_source": {
+    "bytes": 19414,
+    "git_blob": "ba6d38438d0b6031e5864ac2d3c22b2e950cb221",
+    "sha256": "0507f217156ab46749f53a034a13d5c9315c194cf995a01b4702571313c35788"
+  },
+  "schema": "hepta.current-budgeted-native-interface-source-static.v1",
+  "status": "SOURCE_STATIC_PASS"
+}

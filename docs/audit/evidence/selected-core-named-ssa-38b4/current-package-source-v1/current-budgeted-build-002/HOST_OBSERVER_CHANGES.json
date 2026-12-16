@@ -1,0 +1,37 @@
+[
+  {
+    "after": "    save_json, save_raw, snapshot_paths, snapshot_tree, parent_identity, stamp,\n",
+    "before": "    save_json, save_raw, snapshot_paths, snapshot_tree,\n",
+    "count": 1
+  },
+  {
+    "after": "                  \"component_phase.py\", \"observe_module_build_v2.py\", \"HOST_INTERPRETER.json\"}\n",
+    "before": "                  \"component_phase.py\", \"observe_module_build.py\"}\n",
+    "count": 1
+  },
+  {
+    "after": "HOST_INTERPRETER_PIN = {'bytes': 940, 'sha256': '19cbcd4d5b26fe70ba128221d66c4722689fa62d30809a4d44046c86a6c88603', 'git_blob': 'c908538ce5d5788c5775fa563ae48a4015ac5777'}\nHOST_INTERPRETER_PATH = Path(\"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12\")\n\n\ndef capture_host_interpreter():\n    \"\"\"Read only the one configured runtime; ordinary project capture is unchanged.\"\"\"\n    declaration_raw, _ = capture(HERE / \"HOST_INTERPRETER.json\")\n    require_pin(declaration_raw, HOST_INTERPRETER_PIN)\n    declaration = parse_json(declaration_raw)\n    path = Path(sys.executable).resolve(strict=True)\n    if path != HOST_INTERPRETER_PATH or str(path) != declaration[\"path\"]:\n        raise ValueError(\"configured interpreter realpath differs\")\n    parents = parent_identity(path)\n    before = path.lstat()\n    if (not stat.S_ISREG(before.st_mode)\n            or before.st_uid != declaration[\"expected_uid\"]\n            or before.st_gid != declaration[\"expected_gid\"]\n            or before.st_nlink != declaration[\"expected_nlink\"]\n            or stat.S_IMODE(before.st_mode) != declaration[\"expected_mode\"]\n            or before.st_mode & 0o022\n            or before.st_size != declaration[\"pin\"][\"bytes\"]\n            or not 0 < before.st_size <= 64 << 20\n            or stamp(before) != declaration[\"physical\"]):\n        raise ValueError(\"fixed host interpreter physical declaration differs\")\n    fd = os.open(path, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK)\n    try:\n        if stamp(os.fstat(fd)) != stamp(before):\n            raise ValueError(\"host interpreter changed before open\")\n        chunks, total = [], 0\n        while total <= before.st_size:\n            chunk = os.read(fd, min(1 << 16, before.st_size + 1 - total))\n            if not chunk:\n                break\n            chunks.append(chunk)\n            total += len(chunk)\n        after = os.fstat(fd)\n    finally:\n        os.close(fd)\n    raw = b\"\".join(chunks)\n    require_pin(raw, declaration[\"pin\"])\n    if (stamp(before) != stamp(after) or stamp(after) != stamp(path.lstat())\n            or parents != parent_identity(path)):\n        raise ValueError(\"host interpreter changed during complete observation\")\n    return {**pin(raw), \"mode\": stat.S_IMODE(after.st_mode), \"physical\": stamp(after),\n            \"parents\": parents, \"observation_kind\": \"fixed-configured-host-interpreter\",\n            \"project_input_ownership_exception\": False,\n            \"executed_python_code_attested\": False}\n\n\ndef snapshot_frozen(paths):\n    # This closed tool lane does not change capture(), snapshot_paths(), or any\n    # source/manifest/image input rule. No other nobody-owned path is selected.\n    target = str(HOST_INTERPRETER_PATH)\n    if sum(str(Path(path)) == target for path in paths) != 1:\n        raise ValueError(\"frozen inventory must contain its one configured interpreter\")\n    result = snapshot_paths([path for path in paths if str(Path(path)) != target])\n    try:\n        result[\"files\"][target] = capture_host_interpreter()\n    except BaseException as error:\n        result[\"errors\"][target] = error_record(error)\n    result[\"files\"] = dict(sorted(result[\"files\"].items()))\n    return result\n\n\ndef group_exists(pid):\n",
+    "before": "def group_exists(pid):\n",
+    "count": 1
+  },
+  {
+    "after": "snapshot_frozen(frozen_paths)",
+    "before": "snapshot_paths(frozen_paths)",
+    "count": 4
+  },
+  {
+    "after": "    out = HERE / \"attempt002\"",
+    "before": "    out = HERE / \"attempt001\"",
+    "count": 1
+  },
+  {
+    "after": "    frozen_paths = [HERE / \"OBSERVER_FILES_V2.json\", HERE / \"HOST_INTERPRETER.json\",\n                    Path(sys.executable).resolve()]",
+    "before": "    frozen_paths = [HERE / \"OBSERVER_FILES.json\", Path(sys.executable).resolve()]",
+    "count": 1
+  },
+  {
+    "after": "capture(HERE / \"OBSERVER_FILES_V2.json\")",
+    "before": "capture(HERE / \"OBSERVER_FILES.json\")",
+    "count": 1
+  }
+]

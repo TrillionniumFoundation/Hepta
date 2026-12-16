@@ -1,0 +1,2728 @@
+{
+  "descriptor_pin": {
+    "bytes": 256,
+    "git_blob": "47f266e570adc80ab538b39da9f6ae524e6eaaac",
+    "sha256": "a9463d903a358746726e38c893a6fb5c05a62feed17bb8da503a5fe71af65299"
+  },
+  "elapsed_ns": 96956357,
+  "entry": {
+    "c_adapter": "u32 status(void *slots, void *result)",
+    "callable_bytes": 18,
+    "callable_offset": 764,
+    "descriptor_bytes": 256,
+    "descriptor_sha256": "a9463d903a358746726e38c893a6fb5c05a62feed17bb8da503a5fe71af65299",
+    "effects": [
+      "read",
+      "write",
+      "trap"
+    ],
+    "entry_symbol": ".hia_budget_v1_m7_r1_e0e_p01.f15",
+    "image_bytes": 4096,
+    "image_sha256": "fa41681a1a8140eaf1acb65f268b24a18c6762d8b48d18fa0a47c127d5a07d2f",
+    "internal_argument_registers": [
+      "rdi",
+      "rsi",
+      "rdx"
+    ],
+    "internal_budget_source": "caller saved remainder at rbp-16",
+    "internal_calls_reinitialize_budget": false,
+    "logical_slot_bytes": 16,
+    "max_call_depth": 256,
+    "max_call_stack_bytes": 6291456,
+    "object_index": 0,
+    "object_sha256": "dce173027cac462ad2043e4c2f32531ccee8ffc76ff8d6cdef1a9761d09e3c1f",
+    "object_symbol_size": 18,
+    "object_symbol_value": 508,
+    "os_entry_action": "trap",
+    "os_entry_offset": 232,
+    "parameters": [
+      "mutbuf"
+    ],
+    "payload_sha256": "55efa26059f1b38b7cc4cd8fe7caae5c1171deb4b8460f2011b505c1c1cb7083",
+    "pointer_ownership_established": false,
+    "profile": "hia.current-budgeted-word-slots.v1-linux-x86_64",
+    "returns": [
+      "u64"
+    ],
+    "root_initial_budget": 3221225728,
+    "rx_begin": 256,
+    "rx_end": 970,
+    "schema": "hepta.hia.current-budgeted-word-slot-entry.v1",
+    "symbol_index": 3
+  },
+  "executed_python_code_attested": false,
+  "finally_errors": {},
+  "general_recursive_module_abi_established": false,
+  "image_pin": {
+    "bytes": 4096,
+    "git_blob": "e281318e39eced35e032e147e9f5a4d1fe5ddab1",
+    "sha256": "fa41681a1a8140eaf1acb65f268b24a18c6762d8b48d18fa0a47c127d5a07d2f"
+  },
+  "installed_entry_executed": false,
+  "loaded_source_file_observations": [
+    {
+      "file": {
+        "bytes": 93,
+        "git_blob": "e6552fb9c70e53bf50f4887bfc1cbaa1ee0c7d5e",
+        "mode": 420,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source": [
+            65040,
+            394244,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source/hepta": [
+            65040,
+            394254,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          394255,
+          33188,
+          1,
+          1000,
+          1000,
+          93,
+          1797386594938319658,
+          1797386595061236347
+        ],
+        "sha256": "43cd8172431b605cf0dde08fded7f88fce808aab7018b2b0158334c114ff7fec"
+      },
+      "module": "hepta",
+      "path": "hepta/__init__.py"
+    },
+    {
+      "file": {
+        "bytes": 6749,
+        "git_blob": "3464a0ff4cb02794045d04e12cac6ba8534fff7a",
+        "mode": 420,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source": [
+            65040,
+            394244,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source/hepta": [
+            65040,
+            394254,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          394256,
+          33188,
+          1,
+          1000,
+          1000,
+          6749,
+          1797386595207918528,
+          1797386595337232908
+        ],
+        "sha256": "8ea8207f42ff0958bc04df990ad84b4dcd1b1c566a1c8ab83b1fe3f47396a1ae"
+      },
+      "module": "hepta.artifact_publication",
+      "path": "hepta/artifact_publication.py"
+    },
+    {
+      "file": {
+        "bytes": 14666,
+        "git_blob": "5969432f86e1ac6146412b718932d26cf88d58af",
+        "mode": 420,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source": [
+            65040,
+            394244,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source/hepta": [
+            65040,
+            394254,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          394257,
+          33188,
+          1,
+          1000,
+          1000,
+          14666,
+          1797386595465120043,
+          1797386595609229517
+        ],
+        "sha256": "27ace7df054070b51f1859ed7d0a23f1620871abbe020ca50402950486a5c1e5"
+      },
+      "module": "hepta.hia_admitted_core_projection",
+      "path": "hepta/hia_admitted_core_projection.py"
+    },
+    {
+      "file": {
+        "bytes": 20612,
+        "git_blob": "2abf20d39bad748500a1a0fab462761c9cd099c1",
+        "mode": 420,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source": [
+            65040,
+            394244,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source/hepta": [
+            65040,
+            394254,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          394258,
+          33188,
+          1,
+          1000,
+          1000,
+          20612,
+          1797386595743968012,
+          1797386595869226277
+        ],
+        "sha256": "507f6f2e8f79167bf2cf38254d75753d2e700db34519623620f830afe58ea2ab"
+      },
+      "module": "hepta.hia_agent_assembly",
+      "path": "hepta/hia_agent_assembly.py"
+    },
+    {
+      "file": {
+        "bytes": 4694,
+        "git_blob": "c778b9bc17563200ffe46f90d8d78f21da59601d",
+        "mode": 420,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source": [
+            65040,
+            394244,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source/hepta": [
+            65040,
+            394254,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          394259,
+          33188,
+          1,
+          1000,
+          1000,
+          4694,
+          1797386596007243761,
+          1797386596157222689
+        ],
+        "sha256": "1bd88bc4fca5c1b601f869aae4d846c7ac38c66f72ad6deba33c32cd111f998a"
+      },
+      "module": "hepta.hia_agent_contract_profile",
+      "path": "hepta/hia_agent_contract_profile.py"
+    },
+    {
+      "file": {
+        "bytes": 3359,
+        "git_blob": "c03e433da702e75cf18bdc6c3d42b2567209f390",
+        "mode": 420,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source": [
+            65040,
+            394244,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source/hepta": [
+            65040,
+            394254,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          394269,
+          33188,
+          1,
+          1000,
+          1000,
+          3359,
+          1797386607988628957,
+          1797386608105075253
+        ],
+        "sha256": "5c6d46a9a0134208de153ea769b64f126ea734d5ebb0f59becdbf6925fcf3c00"
+      },
+      "module": "hepta.hia_capability_flow",
+      "path": "hepta/hia_capability_flow.py"
+    },
+    {
+      "file": {
+        "bytes": 11586,
+        "git_blob": "13e592d2570872e8b2e5ea667612348cc4c0654d",
+        "mode": 420,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source": [
+            65040,
+            394244,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source/hepta": [
+            65040,
+            394254,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          394284,
+          33188,
+          1,
+          1000,
+          1000,
+          11586,
+          1797386610272899033,
+          1797386610481045387
+        ],
+        "sha256": "23d5b152161e6c0bdd9e2783db2367204ce6d2d914c90920e80563c28b0982ad"
+      },
+      "module": "hepta.hia_current_budgeted_word_contract",
+      "path": "hepta/hia_current_budgeted_word_contract.py"
+    },
+    {
+      "file": {
+        "bytes": 20364,
+        "git_blob": "c5a6c8309d4365f0189d53b56b5cd557dc2d2520",
+        "mode": 420,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source": [
+            65040,
+            394244,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source/hepta": [
+            65040,
+            394254,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          394873,
+          33188,
+          1,
+          1000,
+          1000,
+          20364,
+          1797386857506899308,
+          1797386857665952362
+        ],
+        "sha256": "cfc402343328fd92794320859bc02b9a7a5e3a7e56a28a6922f00f609cfaba77"
+      },
+      "module": "hepta.hia_current_budgeted_word_native",
+      "path": "hepta/hia_current_budgeted_word_native.py"
+    },
+    {
+      "file": {
+        "bytes": 97,
+        "git_blob": "965d4de2d7d90d2cf2cf5fd2cae0bb1afae5d792",
+        "mode": 420,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source": [
+            65040,
+            394244,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source/hepta": [
+            65040,
+            394254,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          394286,
+          33188,
+          1,
+          1000,
+          1000,
+          97,
+          1797386610902328548,
+          1797386611021038600
+        ],
+        "sha256": "5cc6c54f6f380372159bc19c605c86313ac308a3bb0929dd77484c4f1e6c2448"
+      },
+      "module": "hepta.hia_default_native_pin",
+      "path": "hepta/hia_default_native_pin.py"
+    },
+    {
+      "file": {
+        "bytes": 3973,
+        "git_blob": "90c677dc701551f660ceed4d7e64113209a4441c",
+        "mode": 420,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source": [
+            65040,
+            394244,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source/hepta": [
+            65040,
+            394254,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          394290,
+          33188,
+          1,
+          1000,
+          1000,
+          3973,
+          1797386611989782098,
+          1797386612105024977
+        ],
+        "sha256": "5c7b2a2a39ae38a0074b72e72cd1d6ea4b61b59472a025a5d5191b4aea8b0de6"
+      },
+      "module": "hepta.hia_json_canonical_native",
+      "path": "hepta/hia_json_canonical_native.py"
+    },
+    {
+      "file": {
+        "bytes": 3217,
+        "git_blob": "40569bac9a9847baaa0dd17c03498873020eb53b",
+        "mode": 420,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source": [
+            65040,
+            394244,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source/hepta": [
+            65040,
+            394254,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          394295,
+          33188,
+          1,
+          1000,
+          1000,
+          3217,
+          1797386648373215909,
+          1797386648508569519
+        ],
+        "sha256": "c58116710d40463e64939897a06d4dcfb3e3c17cca48f7a8300798f219117bac"
+      },
+      "module": "hepta.hia_json_decode",
+      "path": "hepta/hia_json_decode.py"
+    },
+    {
+      "file": {
+        "bytes": 6957,
+        "git_blob": "41c1b90c5ad549b2ae15c462ebc80f63cccb08bf",
+        "mode": 420,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source": [
+            65040,
+            394244,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source/hepta": [
+            65040,
+            394254,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          394296,
+          33188,
+          1,
+          1000,
+          1000,
+          6957,
+          1797386648685588475,
+          1797386648820565601
+        ],
+        "sha256": "10ee2b3dea27020aac4b97d3569bd74992486bd73ef43138fd82487d5062ae94"
+      },
+      "module": "hepta.hia_json_decode_native",
+      "path": "hepta/hia_json_decode_native.py"
+    },
+    {
+      "file": {
+        "bytes": 10722,
+        "git_blob": "a5919ea230e10d0df5e30ef818da93eb0679c2b4",
+        "mode": 420,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source": [
+            65040,
+            394244,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source/hepta": [
+            65040,
+            394254,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          394297,
+          33188,
+          1,
+          1000,
+          1000,
+          10722,
+          1797386648977438669,
+          1797386649128561727
+        ],
+        "sha256": "44f40592d633707fa217089978e21dde6d3c535bda44982c432d1439a656db2a"
+      },
+      "module": "hepta.hia_json_preflight",
+      "path": "hepta/hia_json_preflight.py"
+    },
+    {
+      "file": {
+        "bytes": 15874,
+        "git_blob": "7d2fbc1e45f27a7aa21ed2dd827ff0a26e14ee00",
+        "mode": 420,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source": [
+            65040,
+            394244,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source/hepta": [
+            65040,
+            394254,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          394298,
+          33188,
+          1,
+          1000,
+          1000,
+          15874,
+          1797386649286181890,
+          1797386649480557300
+        ],
+        "sha256": "36a65b0515b4ecd887c1887ac3e1cd8a70978ad2f30b289e10d1eaba36480f9a"
+      },
+      "module": "hepta.hia_json_preflight_native",
+      "path": "hepta/hia_json_preflight_native.py"
+    },
+    {
+      "file": {
+        "bytes": 10098,
+        "git_blob": "d58b73d0101ed1e9f944be131c52ecb6dab37174",
+        "mode": 420,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source": [
+            65040,
+            394244,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source/hepta": [
+            65040,
+            394254,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          394300,
+          33188,
+          1,
+          1000,
+          1000,
+          10098,
+          1797386649939631650,
+          1797386650068549906
+        ],
+        "sha256": "5a87d223045d7d1f0042b0ccccbd1e38bb5f5619c5fa15115246a01406cc6781"
+      },
+      "module": "hepta.hia_loaded_source",
+      "path": "hepta/hia_loaded_source.py"
+    },
+    {
+      "file": {
+        "bytes": 14792,
+        "git_blob": "c7c36032b2f116a3f7d602a252551bad3c7f5f48",
+        "mode": 420,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source": [
+            65040,
+            394244,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source/hepta": [
+            65040,
+            394254,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          394302,
+          33188,
+          1,
+          1000,
+          1000,
+          14792,
+          1797386650479506607,
+          1797386650604543164
+        ],
+        "sha256": "0fd10458b236c0732a5ff797bf1d1696b81ff5e45900c7006a38c244192d7f67"
+      },
+      "module": "hepta.hia_native_admission_io",
+      "path": "hepta/hia_native_admission_io.py"
+    },
+    {
+      "file": {
+        "bytes": 74673,
+        "git_blob": "05bc05c64ecca5d987fe7256d14c342ec119d132",
+        "mode": 420,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source": [
+            65040,
+            394244,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source/hepta": [
+            65040,
+            394254,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          394304,
+          33188,
+          1,
+          1000,
+          1000,
+          74673,
+          1797386651272534762,
+          1797386651400533152
+        ],
+        "sha256": "76a7e0c6bb802458b3783a0ece2d6e40c352402cb4a662b3180111ef3906fdf8"
+      },
+      "module": "hepta.hia_native_helpers",
+      "path": "hepta/hia_native_helpers.py"
+    },
+    {
+      "file": {
+        "bytes": 23584,
+        "git_blob": "d707bf40cd234920954d5adf9fa1ec8069e8c731",
+        "mode": 420,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source": [
+            65040,
+            394244,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source/hepta": [
+            65040,
+            394254,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          394307,
+          33188,
+          1,
+          1000,
+          1000,
+          23584,
+          1797386652071993326,
+          1797386652200523091
+        ],
+        "sha256": "b9ea614bfce6b66a9d108550114bc8845b4260490ddb756d3d419463075e44eb"
+      },
+      "module": "hepta.hia_opcodes",
+      "path": "hepta/hia_opcodes.py"
+    },
+    {
+      "file": {
+        "bytes": 51946,
+        "git_blob": "c7b5301482c32c922b874d3484a61dc218398067",
+        "mode": 420,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source": [
+            65040,
+            394244,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source/hepta": [
+            65040,
+            394254,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          394308,
+          33188,
+          1,
+          1000,
+          1000,
+          51946,
+          1797386652456519871,
+          1797386652584518261
+        ],
+        "sha256": "cde910805097c0d12bd198be5c69d8bbb453185b25f4f476fe063cfd94f8f096"
+      },
+      "module": "hepta.hia_program",
+      "path": "hepta/hia_program.py"
+    },
+    {
+      "file": {
+        "bytes": 24984,
+        "git_blob": "78b76bc4f09f4e6f76c5f139a3dcb8d505350b01",
+        "mode": 420,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source": [
+            65040,
+            394244,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source/hepta": [
+            65040,
+            394254,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          394312,
+          33188,
+          1,
+          1000,
+          1000,
+          24984,
+          1797386653844920616,
+          1797386653964500905
+        ],
+        "sha256": "4cf2406988acbce9588a13c06f988a89f0c7140a0885c24f9882b5a5c4701436"
+      },
+      "module": "hepta.hia_program_tools",
+      "path": "hepta/hia_program_tools.py"
+    },
+    {
+      "file": {
+        "bytes": 6731,
+        "git_blob": "a8e23949c5db502fd77564915b95d19d0714bc8c",
+        "mode": 420,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source": [
+            65040,
+            394244,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source/hepta": [
+            65040,
+            394254,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          394567,
+          33188,
+          1,
+          1000,
+          1000,
+          6731,
+          1797386691442672471,
+          1797386691636019690
+        ],
+        "sha256": "ffdc1cdaf89b9e14c7a4f82450f761e59b61b66cd0506f3d21f605b98a5e5d4f"
+      },
+      "module": "hepta.hia_schema",
+      "path": "hepta/hia_schema.py"
+    },
+    {
+      "file": {
+        "bytes": 2689,
+        "git_blob": "c5d1d90d156903e85c2a321d21a77728dec03c62",
+        "mode": 420,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source": [
+            65040,
+            394244,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/source/hepta": [
+            65040,
+            394254,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          394573,
+          33188,
+          1,
+          1000,
+          1000,
+          2689,
+          1797386691800640776,
+          1797386691956015660
+        ],
+        "sha256": "bf3d473c834e4e464006f0f9be0024e60f80b4785b52f130e70acaa256096132"
+      },
+      "module": "hepta.hia_sha256_native",
+      "path": "hepta/hia_sha256_native.py"
+    }
+  ],
+  "native_component_calls": 0,
+  "no_ambient_selection_after": true,
+  "no_ambient_selection_before": true,
+  "normal_method": "unpack_linked",
+  "objects": [
+    {
+      "bytes": 1408,
+      "git_blob": "227311d7735f3fd5d44e4b98ba574cd0d34d223a",
+      "sha256": "dce173027cac462ad2043e4c2f32531ccee8ffc76ff8d6cdef1a9761d09e3c1f"
+    },
+    {
+      "bytes": 904,
+      "git_blob": "71185d13d5faf418d089a21a4c9394afbfc69eb3",
+      "sha256": "43bf2e419c0620ba1bd29e2352ded5e2a6746ce5b9bd70423bcf8e46eee44a81"
+    }
+  ],
+  "payload_pin": {
+    "bytes": 4352,
+    "git_blob": "8483dcfba1d863a6d630f4076d6f5598fc46a375",
+    "sha256": "55efa26059f1b38b7cc4cd8fe7caae5c1171deb4b8460f2011b505c1c1cb7083"
+  },
+  "phase": "inspect",
+  "pointer_ownership_established": false,
+  "retained_input_readback": {
+    "actual_link_output": {
+      "after": {
+        "bytes": 4352,
+        "git_blob": "8483dcfba1d863a6d630f4076d6f5598fc46a375",
+        "mode": 384,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002": [
+            65040,
+            658428,
+            16832,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002/05-link": [
+            65040,
+            658516,
+            16832,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          658525,
+          33152,
+          1,
+          1000,
+          1000,
+          4352,
+          1797388211880796933,
+          1797388211880796933
+        ],
+        "sha256": "55efa26059f1b38b7cc4cd8fe7caae5c1171deb4b8460f2011b505c1c1cb7083"
+      },
+      "before": {
+        "bytes": 4352,
+        "git_blob": "8483dcfba1d863a6d630f4076d6f5598fc46a375",
+        "mode": 384,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002": [
+            65040,
+            658428,
+            16832,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002/05-link": [
+            65040,
+            658516,
+            16832,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          658525,
+          33152,
+          1,
+          1000,
+          1000,
+          4352,
+          1797388211880796933,
+          1797388211880796933
+        ],
+        "sha256": "55efa26059f1b38b7cc4cd8fe7caae5c1171deb4b8460f2011b505c1c1cb7083"
+      },
+      "path": "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002/05-link/output.bin",
+      "unchanged": true
+    },
+    "actual_object_0": {
+      "after": {
+        "bytes": 1408,
+        "git_blob": "227311d7735f3fd5d44e4b98ba574cd0d34d223a",
+        "mode": 384,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002": [
+            65040,
+            658428,
+            16832,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002/03-object0": [
+            65040,
+            658488,
+            16832,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          658495,
+          33152,
+          1,
+          1000,
+          1000,
+          1408,
+          1797388210756413235,
+          1797388210756413235
+        ],
+        "sha256": "dce173027cac462ad2043e4c2f32531ccee8ffc76ff8d6cdef1a9761d09e3c1f"
+      },
+      "before": {
+        "bytes": 1408,
+        "git_blob": "227311d7735f3fd5d44e4b98ba574cd0d34d223a",
+        "mode": 384,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002": [
+            65040,
+            658428,
+            16832,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002/03-object0": [
+            65040,
+            658488,
+            16832,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          658495,
+          33152,
+          1,
+          1000,
+          1000,
+          1408,
+          1797388210756413235,
+          1797388210756413235
+        ],
+        "sha256": "dce173027cac462ad2043e4c2f32531ccee8ffc76ff8d6cdef1a9761d09e3c1f"
+      },
+      "path": "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002/03-object0/output.bin",
+      "unchanged": true
+    },
+    "actual_object_1": {
+      "after": {
+        "bytes": 904,
+        "git_blob": "71185d13d5faf418d089a21a4c9394afbfc69eb3",
+        "mode": 384,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002": [
+            65040,
+            658428,
+            16832,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002/04-object1": [
+            65040,
+            658502,
+            16832,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          658509,
+          33152,
+          1,
+          1000,
+          1000,
+          904,
+          1797388211271101669,
+          1797388211271101669
+        ],
+        "sha256": "43bf2e419c0620ba1bd29e2352ded5e2a6746ce5b9bd70423bcf8e46eee44a81"
+      },
+      "before": {
+        "bytes": 904,
+        "git_blob": "71185d13d5faf418d089a21a4c9394afbfc69eb3",
+        "mode": 384,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002": [
+            65040,
+            658428,
+            16832,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002/04-object1": [
+            65040,
+            658502,
+            16832,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          658509,
+          33152,
+          1,
+          1000,
+          1000,
+          904,
+          1797388211271101669,
+          1797388211271101669
+        ],
+        "sha256": "43bf2e419c0620ba1bd29e2352ded5e2a6746ce5b9bd70423bcf8e46eee44a81"
+      },
+      "path": "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002/04-object1/output.bin",
+      "unchanged": true
+    },
+    "frozen_config": {
+      "after": {
+        "bytes": 69689,
+        "git_blob": "5f1f6a826dedd990c929bcd54dc089014feecf3b",
+        "mode": 384,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          395010,
+          33152,
+          1,
+          1000,
+          1000,
+          69689,
+          1797387000192492197,
+          1797387000192492197
+        ],
+        "sha256": "bc7d1db3fcf5581d915d29f6f36ef584739b4a3720d4970b9c0ec71e8c1f2377"
+      },
+      "before": {
+        "bytes": 69689,
+        "git_blob": "5f1f6a826dedd990c929bcd54dc089014feecf3b",
+        "mode": 384,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          395010,
+          33152,
+          1,
+          1000,
+          1000,
+          69689,
+          1797387000192492197,
+          1797387000192492197
+        ],
+        "sha256": "bc7d1db3fcf5581d915d29f6f36ef584739b4a3720d4970b9c0ec71e8c1f2377"
+      },
+      "path": "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/INPUTS.json",
+      "unchanged": true
+    },
+    "phase_specification": {
+      "after": {
+        "bytes": 3599,
+        "git_blob": "b2c5e7aeed76b65a424ed8c8a12240993496f2aa",
+        "mode": 384,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002": [
+            65040,
+            658428,
+            16832,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002/06-inspect": [
+            65040,
+            658533,
+            16832,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          658534,
+          33152,
+          1,
+          1000,
+          1000,
+          3599,
+          1797388212119506035,
+          1797388212119506035
+        ],
+        "sha256": "4b385102fde4dbd4e57c4470422d2c6857024104da9c7fc4fb9b9b43f633ed32"
+      },
+      "before": {
+        "bytes": 3599,
+        "git_blob": "b2c5e7aeed76b65a424ed8c8a12240993496f2aa",
+        "mode": 384,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002": [
+            65040,
+            658428,
+            16832,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002/06-inspect": [
+            65040,
+            658533,
+            16832,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          658534,
+          33152,
+          1,
+          1000,
+          1000,
+          3599,
+          1797388212119506035,
+          1797388212119506035
+        ],
+        "sha256": "4b385102fde4dbd4e57c4470422d2c6857024104da9c7fc4fb9b9b43f633ed32"
+      },
+      "path": "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002/06-inspect/SPEC.json",
+      "unchanged": true
+    },
+    "source_requests": {
+      "after": {
+        "bytes": 5267,
+        "git_blob": "1fc1e122701f304c69a75ee6e708a16fd95649a5",
+        "mode": 384,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002": [
+            65040,
+            658428,
+            16832,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002/00-prepare": [
+            65040,
+            658439,
+            16832,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          658449,
+          33152,
+          1,
+          1000,
+          1000,
+          5267,
+          1797388209153196565,
+          1797388209153196565
+        ],
+        "sha256": "65d369d2ff304e692d3f25fd00c795e0779970b7b451acd68ae7ab8637709e54"
+      },
+      "before": {
+        "bytes": 5267,
+        "git_blob": "1fc1e122701f304c69a75ee6e708a16fd95649a5",
+        "mode": 384,
+        "parents": {
+          "/": [
+            34,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace": [
+            65040,
+            2,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch": [
+            65040,
+            393217,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241": [
+            65040,
+            393225,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4": [
+            65040,
+            393267,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002": [
+            65040,
+            393268,
+            16877,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002": [
+            65040,
+            658428,
+            16832,
+            1000,
+            1000
+          ],
+          "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002/00-prepare": [
+            65040,
+            658439,
+            16832,
+            1000,
+            1000
+          ]
+        },
+        "physical": [
+          65040,
+          658449,
+          33152,
+          1,
+          1000,
+          1000,
+          5267,
+          1797388209153196565,
+          1797388209153196565
+        ],
+        "sha256": "65d369d2ff304e692d3f25fd00c795e0779970b7b451acd68ae7ab8637709e54"
+      },
+      "path": "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-build-002/attempt002/00-prepare/requests.json",
+      "unchanged": true
+    }
+  },
+  "schema": "hepta.current-budgeted-module-phase.v1",
+  "success": true,
+  "target_executed": false,
+  "target_image_mapped": false,
+  "whole_compiler_qualified": false
+}

@@ -1,0 +1,172 @@
+--- retained/hepta/hia_borrowed_module_native.py
++++ candidate/hepta/hia_current_budgeted_word_native.py
+@@ -1,8 +1,15 @@
+-"""Explicit borrowed module owners and their retained entry descriptor.
+-
+-These trusted HIA images are not executable sandboxes. No raw pointer is
+-accepted by this build interface and no produced ELF is executed here.
+-The 256-byte descriptor records the native linker result, not storage rights.
++"""Explicit current budgeted-word compiler component interface.
++
++This separately named profile preserves the retained component loading, complete
++input custody, packet bounds, object checks and link representation checks. It
++does not accept retained two-pointer objects or their manifests. The public
++18-byte wrapper initializes one fixed budget; internal symbols carry the parent
++remainder. This module never calls a produced module entry or installed tool.
++
++Component manifests bind source and image bytes only. They do not establish
++compiler correctness, cold qualification, pointer ownership or whole-repository
++qualification. The normal observation separately retains each actual compiler
++image and source-to-output receipt. Retained profiles are unchanged.
+ """
+ from __future__ import annotations
+ import ctypes
+@@ -10,6 +17,10 @@
+ import re
+ import struct
+ from .hia_json_decode_native import arena_sizes
++from .hia_current_budgeted_word_contract import (
++    PROFILE, INPUT_SCHEMA, MAGIC, LINK_MAGIC, ABI_MAGIC, ELF_FLAGS, PUBLIC_PREFIX,
++    CALL_BUDGET, MAX_CALL_DEPTH, MAX_CALL_STACK_BYTES,
++)
+ from .hia_json_preflight_native import (
+     MAX_BYTES, MAX_DEPTH, MAX_NODES, MAX_IMAGE_BYTES,
+     NativeHiaJsonImage, _installed_json_image, _source_resource_path,
+@@ -17,24 +28,17 @@
+ from .hia_native_helpers import _decode, _path, _read
+ 
+ SOURCES = {
+-    'borrowed-object': _source_resource_path('examples/hia_bootstrap/borrowed_module_object.hepta'),
+-    'borrowed-module-frontend': _source_resource_path('examples/hia_bootstrap/borrowed_module_frontend.hepta'),
+-    'borrowed-linker': _source_resource_path('examples/hia_bootstrap/borrowed_module_linker.hepta'),
++    'current-budgeted-word-object': _source_resource_path('examples/hia_bootstrap/current_budgeted_word_object.hepta'),
++    'current-budgeted-word-frontend': _source_resource_path('examples/hia_bootstrap/current_budgeted_word_frontend.hepta'),
++    'current-budgeted-word-linker': _source_resource_path('examples/hia_bootstrap/current_budgeted_word_linker.hepta'),
+ }
+-SOURCE = SOURCES['borrowed-object']
+-FRONTEND_SOURCE = SOURCES['borrowed-module-frontend']
+-LINK_SOURCE = SOURCES['borrowed-linker']
+-SCHEMA = 'hepta.hia.borrowed-module-object-native.v1'
+-FRONTEND_SCHEMA = 'hepta.hia.borrowed-module-frontend-native.v1'
+-LINK_SCHEMA = 'hepta.hia.borrowed-module-linker-native.v1'
+-PROFILE = 'hia.borrowed-u64-slots.v1-linux-x86_64'
+-BUILD_PROFILE = 'hia.borrowed-module-native.v1-linux-x86_64'
+-INPUT_SCHEMA = 'hepta.hia.borrow-json.v1'
+-MAGIC = int.from_bytes(b'HIABORR1', 'little')
+-LINK_MAGIC = int.from_bytes(b'HIABRL01', 'little')
+-ABI_MAGIC = int.from_bytes(b'HIABABI1', 'little')
+-ELF_FLAGS = int.from_bytes(b'HBR1', 'little')
+-PUBLIC_PREFIX = b'.hia_borrowed_v1_m7_r1_e0e_p'
++SOURCE = SOURCES['current-budgeted-word-object']
++FRONTEND_SOURCE = SOURCES['current-budgeted-word-frontend']
++LINK_SOURCE = SOURCES['current-budgeted-word-linker']
++SCHEMA = 'hepta.hia.current-budgeted-word-object-native.v1'
++FRONTEND_SCHEMA = 'hepta.hia.current-budgeted-word-frontend-native.v1'
++LINK_SCHEMA = 'hepta.hia.current-budgeted-word-linker-native.v1'
++BUILD_PROFILE = 'hia.current-budgeted-word-module-native.v1-linux-x86_64'
+ LIMIT = OUTPUT_LIMIT = 1 << 20
+ LINK_LIMIT = 8 << 20
+ LINK_WORKSPACE = 16 << 20
+@@ -85,7 +89,7 @@
+     return packet[offset:]
+ 
+ 
+-class NativeBorrowedModuleFrontend(NativeHiaJsonImage):
++class NativeCurrentBudgetedWordFrontend(NativeHiaJsonImage):
+     """Same borrowed three-buffer ABI; a distinct source/image/schema."""
+ 
+     def pack_module(self, wire: bytes, *, max_nodes: int = MAX_NODES,
+@@ -150,7 +154,7 @@
+         raise ValueError('borrowed object entry tables differ')
+     name, info, other, section_index, value, size = struct.unpack_from(
+         '<IBBHQQ', obj, symbols[4] + symbol_index * 24)
+-    if (info != 0x12 or other != 0 or section_index != 1 or size != 13
++    if (info != 0x12 or other != 0 or section_index != 1 or size != 18
+             or value > text[5] or size > text[5] - value
+             or name >= strings[5]):
+         raise ValueError('borrowed descriptor does not select its public function')
+@@ -159,9 +163,11 @@
+     if name_end < 0 or obj[name_at:name_end] != entry_symbol:
+         raise ValueError('borrowed entry symbol and retained signature differ')
+     wrapper = obj[text[4] + value:text[4] + value + size]
+-    if wrapper[:5] != b'\x55\x48\x89\xe5\xe8' or wrapper[9:] != b'\x31\xc0\xc9\xc3':
+-        raise ValueError('borrowed entry is not the declared two-pointer wrapper')
+-    target = value + 9 + struct.unpack_from('<i', wrapper, 5)[0]
++    if (wrapper[:5] != b'\x55\x48\x89\xe5\xba'
++            or struct.unpack_from('<I', wrapper, 5)[0] != CALL_BUDGET
++            or wrapper[9] != 0xe8 or wrapper[14:] != b'\x31\xc0\xc9\xc3'):
++        raise ValueError('entry is not the declared fixed-budget public wrapper')
++    target = value + 14 + struct.unpack_from('<i', wrapper, 10)[0]
+     if not 0 <= target < value:
+         raise ValueError('borrowed wrapper does not call its preceding real body')
+     return wrapper, {'object_index': object_index, 'symbol_index': symbol_index,
+@@ -184,7 +190,7 @@
+     image_size, entry_at, entry_size, begin, end, argc = words[2], words[4], words[5], words[6], words[7], words[8]
+     codes = (7,) + (1,) * (argument_count - 1) + (0,) * (16 - argument_count)
+     if (words[:2] != (ABI_MAGIC, 1) or image_size != len(payload) - ABI_BYTES
+-            or words[3] != 232 or begin != 256 or entry_size != 13
++            or words[3] != 232 or begin != 256 or entry_size != 18
+             or not begin <= entry_at < end <= image_size or entry_size > end - entry_at
+             or argc != argument_count or words[9:12] != (16, 1, 14)
+             or words[12:28] != codes or words[28] != ELF_FLAGS or words[30] != ABI_BYTES):
+@@ -207,12 +213,12 @@
+         raise ValueError('linked borrowed entry differs from the actual object wrapper')
+     # The relative local call survives the native linker's byte-preserving text
+     # placement. It must remain in this RX interval, before the wrapper.
+-    target = entry_at + 9 + struct.unpack_from('<i', wrapper, 5)[0]
++    target = entry_at + 14 + struct.unpack_from('<i', wrapper, 10)[0]
+     if not begin <= target < entry_at:
+         raise ValueError('linked borrowed body target differs')
+     descriptor = payload[-ABI_BYTES:]
+     binding = {
+-        'schema': 'hepta.hia.borrowed-slot-entry.v1', 'profile': PROFILE,
++        'schema': 'hepta.hia.current-budgeted-word-slot-entry.v1', 'profile': PROFILE,
+         'image_sha256': sha256(image).hexdigest(), 'image_bytes': len(image),
+         'descriptor_sha256': sha256(descriptor).hexdigest(),
+         'descriptor_bytes': ABI_BYTES, 'payload_sha256': sha256(payload).hexdigest(),
+@@ -221,11 +227,16 @@
+         'rx_begin': begin, 'rx_end': end, 'logical_slot_bytes': 16,
+         'parameters': ['mutbuf'] + ['u64'] * (argc - 1), 'returns': ['u64'],
+         'effects': ['read', 'write', 'trap'], 'c_adapter': 'u32 status(void *slots, void *result)',
+-        'pointer_ownership_established': False, **symbol,
++        'pointer_ownership_established': False,
++        'root_initial_budget': CALL_BUDGET, 'max_call_depth': MAX_CALL_DEPTH,
++        'max_call_stack_bytes': MAX_CALL_STACK_BYTES,
++        'internal_argument_registers': ['rdi', 'rsi', 'rdx'],
++        'internal_budget_source': 'caller saved remainder at rbp-16',
++        'internal_calls_reinitialize_budget': False, **symbol,
+     }
+     return image, descriptor, binding
+ 
+-class NativeBorrowedModuleObject(NativeHiaJsonImage):
++class NativeCurrentBudgetedWordObject(NativeHiaJsonImage):
+     def emit_module(self, packet: bytes) -> bytes:
+         if type(packet) is not bytes or not 64 <= len(packet) <= LIMIT:
+             raise ValueError('borrowed module packet exceeds unchanged 1 MiB input')
+@@ -252,7 +263,7 @@
+         return obj
+ 
+ 
+-class NativeBorrowedModuleLinker(NativeHiaJsonImage):
++class NativeCurrentBudgetedWordLinker(NativeHiaJsonImage):
+     def link(self, objects: tuple[bytes, ...], entry: bytes, *, argument_count: int) -> bytes:
+         if (type(objects) is not tuple or not 1 <= len(objects) <= 64
+                 or any(type(obj) is not bytes or not 64 <= len(obj) <= LIMIT for obj in objects)
+@@ -284,13 +295,13 @@
+         return payload
+ 
+ 
+-class BorrowedImageSelection:
++class CurrentBudgetedWordImageSelection:
+     """Closed image roles with complete manifest/source/image custody."""
+     def __init__(self, role: str, manifest_path, expected_sha256: str):
+         roles = {
+-            'borrowed-object': (SOURCE, SCHEMA, NativeBorrowedModuleObject),
+-            'borrowed-module-frontend': (FRONTEND_SOURCE, FRONTEND_SCHEMA, NativeBorrowedModuleFrontend),
+-            'borrowed-linker': (LINK_SOURCE, LINK_SCHEMA, NativeBorrowedModuleLinker),
++            'current-budgeted-word-object': (SOURCE, SCHEMA, NativeCurrentBudgetedWordObject),
++            'current-budgeted-word-frontend': (FRONTEND_SOURCE, FRONTEND_SCHEMA, NativeCurrentBudgetedWordFrontend),
++            'current-budgeted-word-linker': (LINK_SOURCE, LINK_SCHEMA, NativeCurrentBudgetedWordLinker),
+         }
+         if type(role) is not str or role not in roles:
+             raise ValueError('unknown borrowed borrowed image role')
