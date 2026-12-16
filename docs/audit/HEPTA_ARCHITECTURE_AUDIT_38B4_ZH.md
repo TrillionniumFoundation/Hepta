@@ -21,7 +21,7 @@
 
 最新正常包已冻结为 **27cf72205df9af0c740f13c1f54acc078ee2b0df**，树 **21d6514982d9a055a45e321b7de81a98d41835b2**，共 **11,344 文件、722,051,693 字节**。真实正常 package run **49653875265** 的生成、原检查、8 项控制全部通过；三阶段约 14.803、12.246、17.758 秒，外层 52.746 秒。完整原 ZIP 30 个成员、32,548,549 展开字节、340 份旧端点和两个 Git Merkle 树均已核对；原生合同的 1,912 项输入摘要全部与这份来源一致。[50]
 
-这份来源自己的 source53 原 run **49661615011**、job **152961452148**、attempt 1 已得到 **53 通过、零跳过、rc 0、未超时**，owner 68.411 秒、外层 73.978 秒。随后同源 run **49664052864**、job **152970173406** 已完成 **61 次 fresh 调用和 11 项 normal 调用全部 rc 0**；各 owner 16.706、78.916 秒，外层 108.872 秒。完整 343 个原成员、51,544,387 展开字节已独立核读。实际前后 Git 根均为 21d65149，`changed_sources=[]`，不需要再造一份新产品源。原合同 1,912 摘要、60 阶段与 1,913 来源域一致。同源 construct/export 的唯一 run **49670329044** 已启动入队，待原件；cold/install 仍需继续。[51] [54]
+这份来源自己的 source53 原 run **49661615011**、job **152961452148**、attempt 1 已得到 **53 通过、零跳过、rc 0、未超时**，owner 68.411 秒、外层 73.978 秒。随后同源 run **49664052864**、job **152970173406** 已完成 **61 次 fresh 调用和 11 项 normal 调用全部 rc 0**；各 owner 16.706、78.916 秒，外层 108.872 秒。完整 343 个原成员、51,544,387 展开字节已独立核读。实际前后 Git 根均为 21d65149，`changed_sources=[]`，不需要再造一份新产品源。原合同 1,912 摘要、60 阶段与 1,913 来源域一致。同源 construct/export 的原 run **49670329044**、job **152992413594** 已实际通过：构建 57.933 秒、导出 18.685 秒，外层 83.947 秒；实际产生 48 个产品，导出 1,913 份源码、350,760,204 字节。原包 2,039 个成员、465,140,358 展开字节已完整核读，全部源码字节／模式／Git 根及 1,951 个显式物理输入前后相同。构建的 4,751 个计划节点与完整冷链的 479,890 个节点不能混算。原完整冷链唯一 run **49697254040** 已启动，继续保留内部 180+3 秒、两 worker 和六个原阶段，结果仍待原件。[51] [54] [60] [61]
 
 源码投影的跨模块签名补全为 **fd716859**：仅在真实参数类型之前加入原序的参数名序列，修复两个同类型借用参数的 returned-loan 归属表达。新增真实控制实际通过，原 10 项方法保持不变且未重复运行；源码和独立同行审查均已公开。[52]
 
@@ -92,7 +92,7 @@ Mac/Android 的小域还限制类型与操作集合，不能把“64 操作”�
 
 现有有限闭环是重要积累，不能据此删除 stage0、宿主、内核、ABI 和加载器等信任边界。扩展到全 Core 时，还需逐项覆盖模块、内存、借用、控制流、外部调用和目标后端；不能靠提高函数数、基本块数或操作数上限，把没有实现的语义变成“支持”。
 
-当前最终来源已通过正常包、source53、fresh61 与 normal11，construct/export 的唯一原后继正在推进；完整 cold/install 原门仍待验收。旧 da664 的 `full-cold` 子阶段观测耗时约 **196.766 秒**、入口返回 1；更内层的原生 owner 触发 **180 秒内部期限**、返回 124。这里是不同层级的返回值，后续五个阶段均未执行。[4] 另一个独立安装重建链停在 **rc65**。当前组合已纳入 `getppid` 接受合法 namespace PID 1 的最窄修正，仍保留父进程死亡设置和第二次父身份检查；原始安装失败的 stdout/stderr 均为空，不能据此断言已经证明该修正就是根因并解决 rc65。这些实际失败不能被新源码单测或局部优化覆盖。额外安装入口夹具曾在新执行前被平台自动安全审查拒绝，给出的原因为“possible cybersecurity risk”。没有换机器、ref 或 workflow 重试该夹具；原正常构建链和只读审计继续进行，安装门仍开放。[17]
+当前最终来源已通过正常包、source53、fresh61、normal11 和同源 construct/export；完整 cold/post/install 原门正在实际执行，仍待其自身原件验收。旧 da664 的 `full-cold` 子阶段观测耗时约 **196.766 秒**、入口返回 1；更内层的原生 owner 触发 **180 秒内部期限**、返回 124。这里是不同层级的返回值，后续五个阶段均未执行。[4] 另一个独立安装重建链停在 **rc65**。当前组合已纳入 `getppid` 接受合法 namespace PID 1 的最窄修正，仍保留父进程死亡设置和第二次父身份检查；原始安装失败的 stdout/stderr 均为空，不能据此断言已经证明该修正就是根因并解决 rc65。这些实际失败不能被新源码单测或局部优化覆盖。额外安装入口夹具曾在新执行前被平台自动安全审查拒绝，给出的原因为“possible cybersecurity risk”。没有换机器、ref 或 workflow 重试该夹具；原正常构建链和只读审计继续进行，安装门仍开放。[17]
 
 ## 四、MCP 与 contextual AI 优化应该如何协作
 
@@ -117,7 +117,9 @@ MCP 已有的 11 个工具和有限 fresh-agent 任务，说明 Agent 可以通�
 
 第十二项只读 `hia_slot_status` 已实现两端候选：Hepta **a0bc057e**、Runtime **3e412289**。新 schema 仅接受 catalog 身份、observation_id 和 target_slot，真实路由为 `inspect_slot→NativeSlotLedgerStore.snapshot→HIA opcode 2`。observation_id 同时绑定 Runtime 持久 owner 与 HIA journal：同 ID 恢复原观察，新 ID 才请求新观察；不能靠换 ID 重放终态未知的请求。新交付必须具备真实 job/host/key/digest 和 worker 未复用标记，缺失时保留 UNKNOWN；journal 重取只调整交付副本的 replay 标记。snapshot 不授予采用权限，原 adopt/rollback 与 CAS 保持原字节。[57]
 
-Extended 278 项目录检查、C703 138 项检查和 Runtime 原 15 项目录测试已通过。两个新目录删除末尾工具后均逐字节恢复旧 11 工具目录；旧域按旧规则解析。Root 已读完整源码差异并核对 26 个公开源文件身份。标准格式化、正常 HIA schema/journal 作者和原四模式 Rust CI 正在接续；尚未登记新工具正式构建或线上部署成功。[57]
+Extended 278 项目录检查、C703 138 项检查和 Runtime 原 15 项目录测试已通过。两个新目录删除末尾工具后均逐字节恢复旧 11 工具目录；旧域按旧规则解析。Root 已读完整源码差异并核对 26 个公开源文件身份。Rust 1.95 的标准格式化与原检查实际通过，形成 **e74de871**；原四模式 CI **49681523487** 已完成，四组均有两项旧 server 测试仍期望 11 个工具而实际为 12，新增七项 slot 测试通过。Default 两组各为 170 通过／2 失败，C703 两组各为 160 通过／2 失败；all 与 no-default 的原选择器分别跳过 2,733／2,676 项。正在仅修复这两处过期计数，不能把此轮登记成整体通过。[57] [63]
+
+正常 HIA 作者的两个 profile **49673185326** 均在 response schema 的完整 u64 上界处实际拒绝：合同作者成功、输入 schema 已写出，journal 与八项控制未执行。最窄修复 **4bc6051d** 只增加 `[0, 2^64−1]` 分支，逐位乘十前检查商和余数，旧小整数分支字节不变；小数／指数形式沿用既有 binary64 转换语义。Root 已独立完整逆回 33,206 字节旧作者，复核最大值、越界、符号、Boolean 与浮点边界控制。该源码审查已经放行正常作者和八项原控制，尚未给新产物或全 Worker 配对资格；其余 53 项目录派生产物仍需正常生成。[62] [64]
 
 候选必须说明改了什么、语义为何应保持、预计收益来自哪里。验证失败、预算耗尽或收益不足时，保留旧产物是有效结果。已知失败与 UNKNOWN 都进入账本，缺失成本不能补零。若开发作者内部仍有明确的局部压缩或共享变换，也应登记为工具实现，不能宣传成所有优化都由 Agent 独立完成。
 
@@ -216,7 +218,7 @@ leaf 比较保留了完整输入正确性和 ABI 约束，但计时没有包括 
 
 安全结论同样需要单独验证。当前 security_sandboxed 仍为 false；进程隔离、资源上限、摘要和完整清理是具体机制，不能相加后直接称为对恶意程序的完整安全沙箱。系统应保持当前拒绝路径；本阶段优先完成同源实际链，再按明确威胁模型扩展覆盖，而不是先扩大能力宣告。
 
-当前实际完成的是前置子门：正常包、同源 source53/fresh61/normal11、完整 Core 投影、三个预算模块及新归档候选的实际机器码生成、第十二项工具的两端源码与目录控制，以及最新主分支有限证明原件复核。下一步继续同源 construct/export→完整 cold/post/install 原链，并完成第十二项工具正式构建与新预算模块的实际对象／链接验证。原整链 180 秒超时与已安装 rebuild rc65 仍待各自原件闭合；九项总出口保持原标准，不把局部通过相加为全闭环。
+当前实际完成的是前置子门：正常包、同源 source53/fresh61/normal11/construct/export、完整 Core 投影、三个预算模块及新归档候选的实际机器码生成、第十二项工具的两端源码与目录控制、标准格式化，以及最新主分支有限证明原件复核。下一步继续正在执行的同源完整 cold/post/install 原链，接续第十二项工具的 u64 作者修复与原四模式 Rust 门，并完成新预算模块的两对象／链接实际验证。原整链 180 秒超时与已安装 rebuild rc65 仍待各自原件闭合；九项总出口保持原标准，不把局部通过相加为全闭环。
 
 ---
 
@@ -313,3 +315,9 @@ leaf 比较保留了完整输入正确性和 ABI 约束，但计时没有包括 
 [57]: https://github.com/TrillionniumFoundation/Hepta/tree/6dea33ca316ead54d798c7f5e439bb59724ee1df/docs/audit/evidence/slot-status-catalog-successor-38b4/v1
 [58]: https://github.com/TrillionniumFoundation/Hepta/blob/768fa462622ff255c081c6b78eaade478b3fe3e6/docs/audit/evidence/live-runtime-readback-38b4/v1/README.md
 [59]: evidence/latest-main-selected-proof-38b4/v1/README.md
+
+[60]: evidence/same-source-construct-export-38b4/v1/READBACK.json
+[61]: https://github.com/TrillionniumFoundation/Hepta/actions/runs/49697254040
+[62]: evidence/slot-status-u64-38b4/v1/ROOT_SOURCE_PEER.json
+[63]: https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49681523487
+[64]: https://github.com/TrillionniumFoundation/Hepta/actions/runs/49673185326
