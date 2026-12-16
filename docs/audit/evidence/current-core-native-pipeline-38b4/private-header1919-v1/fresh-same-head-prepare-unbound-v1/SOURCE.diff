@@ -1,0 +1,454 @@
+--- f7c4f03/observe_native_prepare.py
++++ fresh-same-head/observe_native_prepare.py
+@@ -1,9 +1,9 @@
+-"""Observe explicit 1919 private-header preparation using the original same-input preseed.
+-
+-Only the normal prepare entry executes. Historical 61 calls are never repeated.
+-The complete original artifact is restored with original receipt bytes and paths,
+-then given new physical observations. Prior physical identity and cold/release/
+-installation qualification are not transferred.
++"""Observe fresh native preseed and exact same-HEAD 1919 normal preparation.
++
++The fixed package output source is a new physical checkout. The original
++61 native preseed calls and 11 normal preparation calls retain their owners
++and limits. All source bytes must remain unchanged. This does not grant
++cold, publication, installation or prior-execution qualification.
+ """
+ from pathlib import Path
+ from copy import deepcopy
+@@ -19,55 +19,19 @@
+ AUDIT = args.audit_root.absolute()
+ OUT = args.evidence.absolute()
+ TMP = OUT.parent / 'tmp'
+-RESTORED = Path('/home/runner/work/_temp/hia-authority-entry-fresh-preseed-normal-49740569038-1/evidence')
+-SUPPLIER = RESTORED / 'inputs'
+-PRESEED = RESTORED / 'fresh-preseed'
+-PRESEED_HEAD = '1900c0382b5bd5a4fd4dc6d39f94f0c3a46b17b0'
++SUPPLIER = OUT / 'inputs'
++PRESEED = OUT / 'fresh-preseed'
+ CORE_COMPONENT_PROFILE = 'current-budgeted-core-components-v1'
+ CORE_PIPELINE_PROFILE = 'current-core-native-pipeline-v1'
+ PRIVATE_HEADER_PROFILE = 'private-header-core-native-pipeline-v1'
+-RETAINED_ARTIFACT = {'commit': 'b881c506761e2c81521f3b79e676244605ed43d6',
+- 'artifact': {'bytes': 13274599,
+-              'git_blob': '35e98653186e8b064545f461d1e73041ef0ce402',
+-              'sha256': 'b2f368df10bb10366df6d4527f8451d80623bd35f60b98e203444c2f85665927'},
+- 'manifest': {'path': 'docs/audit/evidence/native-archive-lz-branches-38b4/final-current-normal61-original-v1/ARTIFACT_MANIFEST.json',
+-              'bytes': 103576,
+-              'sha256': '3b26ebd081e9f16f690dac137c200f65cd7ed8f903d0266c1f4b6fade681b1e6',
+-              'git_blob': 'b38c0687dfaae0c3793c12ccf6b2f00071169c58'},
+- 'parts': [{'path': 'docs/audit/evidence/native-archive-lz-branches-38b4/final-current-normal61-original-v1/transport/ORIGINAL.zip.part00',
+-            'bytes': 3145728,
+-            'git_blob': '0ce1d70f3b207516757f8cd176302a8f6cc5f0d6',
+-            'sha256': '080fe1d00cfa5061d31b7829f81c59059634c70964c417d2badfb1681cac440c'},
+-           {'path': 'docs/audit/evidence/native-archive-lz-branches-38b4/final-current-normal61-original-v1/transport/ORIGINAL.zip.part01',
+-            'bytes': 3145728,
+-            'git_blob': '36964b37a92be7ec58ca6b266300c29e6dc2c523',
+-            'sha256': 'c0c9cad220d7882267bd0ee105e07ac97e53e8a44f06c15a171f218944da6cdd'},
+-           {'path': 'docs/audit/evidence/native-archive-lz-branches-38b4/final-current-normal61-original-v1/transport/ORIGINAL.zip.part02',
+-            'bytes': 3145728,
+-            'git_blob': '7efe78212389c45b2ec6d6e981e95d5273386604',
+-            'sha256': 'c0f26dc914e2cee337f73f7ad9119d43a832d5d9fcee3502e86145b74d3574da'},
+-           {'path': 'docs/audit/evidence/native-archive-lz-branches-38b4/final-current-normal61-original-v1/transport/ORIGINAL.zip.part03',
+-            'bytes': 3145728,
+-            'git_blob': 'a0c631bd9735bc572e97be76e8cf27e1ee2cd332',
+-            'sha256': 'f84284044321c26a81f3195726fcff36e8653c4ec853d134a0af9c3a518dd110'},
+-           {'path': 'docs/audit/evidence/native-archive-lz-branches-38b4/final-current-normal61-original-v1/transport/ORIGINAL.zip.part04',
+-            'bytes': 691687,
+-            'git_blob': '7ba861a961972837511f5d1c47a9d0eee29981de',
+-            'sha256': '7fd207ae5e2cca81ca042a104dd415502b30271faa74b291c66336ebb1f1522b'}],
+- 'member_count': 343,
+- 'member_bytes': 51550571,
+- 'preseed_report': {'bytes': 66951,
+-                    'crc32': 1110560076,
+-                    'git_blob': '2c39219402dd8e81b9e2c65916e6b3ee90bf1d01',
+-                    'mode': 33188,
+-                    'path': 'fresh-preseed/report.json',
+-                    'sha256': '24ca072ae67bab69709d23ae21467131225df11eeb7d7118820f2904f95f0179'}}
++BOUND_INPUTS = {'root_transport': {'commit': 'a9796f70e97bf96363186886ad62233e89bb18bf', 'path': 'docs/audit/evidence/current1913-short-arguments-preseed-inputs-38b4/v1/preseed-inputs-v1/original-seven-roots-transport.zip', 'bytes': 325975, 'sha256': '4404c61a68198f65cfa3dbb43ac2fe9803a6ae912f8da635275b473e7ca4f37f', 'git_blob': '6ccdbcba26b6527c4e5d707437167e86371ee3dd'}}
++ROOT_RECEIPT_PIN = {'bytes': 2059, 'sha256': 'be2029ae3dc8301a852db910ba4ef02b0424951941fc6f2a8464c4ecb321258e', 'git_blob': '2254b7c3c626ee9773fbf4d17011c5b9e41787d5'}
+ PREPARATION = OUT / 'preparation'
+-# Bind these literals only to the final source and its actual source53 original.
+-HEAD = '188b63b545d58d63db9e32061e982fd922ded3ed'
+-SOURCE_COUNT = 11463
+-SOURCE_BYTES = 714015403
+-TREE = '74bf6f836d1ea6b94f4cef349d5264c8f8bd14ac'
++# Bind these four literals only to the final actual three-output package child.
++HEAD = None
++SOURCE_COUNT = None
++SOURCE_BYTES = None
++TREE = None
+ PROFILE = 'current-base-ndu-v1'
+ SOURCE_PHASE_PROFILE = 'current-source-length-frame-v1'
+ FACTORY_PROFILE = 'current-word-factory-v1'
+@@ -87,8 +51,8 @@
+     "tools/generate_hia_artifact_page_manifest.py": {"bytes": 11241, "sha256": "befc2e35842d9dde75b47b19889674902714422345fe855f887a17b8d33a2617"},
+     "tools/generate_hia_cold_source_phase_plans.py": {"bytes": 24643, "sha256": "3ae19f0411932047956eb5b1e6948a0917e8f96fe389353de0c407535fd11ba6"},
+ }
+-RUNNER_BRANCH = 'audit/hia-private-header-core-pipeline-native-prepare-retained-38b4-v1'
+-RUNNER_FILES = ('.github/workflows/hia-private-header-core-pipeline-native-prepare.yml', 'observe_native_prepare.py')
++RUNNER_BRANCH = 'audit/hia-private-header-core-pipeline-fresh61-normal-38b4-v1'
++RUNNER_FILES = ('.github/workflows/hia-private-header-core-pipeline-fresh61-normal.yml', 'observe_native_prepare.py')
+ PREPARATION_OWNER_PIN = {'bytes': 1347, 'sha256': '70e628ef528db97d34ef7b41c9d2a94870e9ac14a1b4fc31f129e6481e01a259'}
+ 
+ 
+@@ -112,11 +76,12 @@
+         and type(SOURCE_COUNT) is int and SOURCE_COUNT > 0
+         and type(SOURCE_BYTES) is int and SOURCE_BYTES > 0):
+     raise ValueError('final exact joint 1919 source is unbound; no product may run')
+-if OUT.exists() or TMP.exists() or RESTORED.exists():
++if OUT.exists() or TMP.exists():
+     raise ValueError('unique preparation evidence and temporary directories must be absent')
+ os.umask(0o022)
+ OUT.mkdir(mode=0o700, parents=True)
+ TMP.mkdir(mode=0o700)
++SUPPLIER.mkdir(mode=0o700)
+ os.environ['TMPDIR'] = str(TMP)
+ os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
+ os.environ['PYTHONNOUSERSITE'] = '1'
+@@ -135,7 +100,7 @@
+            TMPDIR=str(TMP))
+ 
+ 
+-report = {'schema': 'hepta.audit.private-header-core-pipeline-retained-preseed-normal.v1',
++report = {'schema': 'hepta.audit.private-header-core-pipeline-fresh-preseed-normal.v1',
+     'status': 'RUNNING', 'source': str(SOURCE), 'source_head': HEAD, 'before_source_tree': TREE,
+     'ndu_construction_profile': PROFILE, 'source_phase_recipe_profile': SOURCE_PHASE_PROFILE,
+     'qualification_factory_profile': FACTORY_PROFILE, 'reference_vm_profile': REFERENCE_VM_PROFILE,
+@@ -394,7 +359,94 @@
+     return {'path': str(target), 'files': len(physical), **pin(data),
+             'compressed': pin(packed)}
+ 
+-def validate_retained_preseed():
++def download_bound_zip(label, declaration, names):
++    require(type(declaration) is dict and set(declaration) == {
++        'commit', 'path', 'bytes', 'sha256', 'git_blob'}, label + ' transport is UNBOUND')
++    require(re.fullmatch(r'[0-9a-f]{40}', declaration['commit']) is not None,
++            label + ' transport commit is not fixed')
++    path = declaration['path']
++    require(type(path) is str and not Path(path).is_absolute()
++            and all(part not in ('', '.', '..') for part in path.split('/')),
++            label + ' public path is unsafe')
++    require(type(declaration['bytes']) is int and 0 < declaration['bytes'] <= 16 * 1024 * 1024,
++            label + ' ZIP is outside its bound')
++    url = ('https://raw.githubusercontent.com/TrillionniumFoundation/Hepta/' +
++           declaration['commit'] + '/' + path)
++    with urllib.request.urlopen(urllib.request.Request(url, headers={
++            'User-Agent': 'Hepta-fixed-preseed-input-reader'}), timeout=30) as response:
++        raw = response.read(declaration['bytes'] + 1)
++    require(pin(raw) == {key: declaration[key] for key in ('bytes', 'sha256')}
++            and blob(raw) == declaration['git_blob'], label + ' transport bytes differ')
++    archive_path = SUPPLIER / (label + '.zip')
++    with archive_path.open('xb') as stream:
++        stream.write(raw)
++    retain(archive_path, declaration)
++    root = SUPPLIER / label
++    root.mkdir(mode=0o700)
++    members = {}
++    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
++        infos = archive.infolist()
++        require(len(infos) == len(names) and {item.filename for item in infos} == set(names),
++                label + ' transport member inventory differs')
++        require(sum(item.file_size for item in infos) <= 32 * 1024 * 1024,
++                label + ' expanded transport exceeds its bound')
++        for item in infos:
++            name = item.filename
++            require(not item.is_dir() and not item.flag_bits & 1
++                    and ((item.external_attr >> 16) & 0o170000) in (0, stat.S_IFREG),
++                    label + ' transport contains a nonregular member')
++            value = archive.read(item)
++            require(len(value) == item.file_size
++                    and binascii.crc32(value) & 0xffffffff == item.CRC,
++                    label + ' member CRC or length differs')
++            target = root / name
++            target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
++            with target.open('xb') as stream:
++                stream.write(value)
++            os.chmod(target, 0o500 if label == 'original-roots' and name != 'original-roots.json' else 0o400)
++            retain(target, pin(value))
++            members[name] = {**pin(value), 'git_blob': blob(value)}
++    report.setdefault('transport_inputs', {})[label] = {
++        'archive': dict(declaration), 'members': members,
++        'old_execution_reused': False, 'new_physical_custody': True}
++    return root
++
++def project_original_roots():
++    names = tuple(row['name'] for row in ROOT_ROWS) + ('original-roots.json',)
++    root = download_bound_zip('original-roots', BOUND_INPUTS['root_transport'], names)
++    raw = ordinary(root / 'original-roots.json')[0]
++    require(pin(raw) == {key: ROOT_RECEIPT_PIN[key] for key in ('bytes', 'sha256')}
++            and blob(raw) == ROOT_RECEIPT_PIN['git_blob'], 'complete original root receipt differs')
++    original = json.loads(raw)
++    require(original['schema'] == 'hepta.hia.native-cold-bootstrap-inputs.v1'
++            and original['historical_qualification_reused'] is False
++            and [{key: row[key] for key in ('name', 'bytes', 'sha256')}
++                 for row in original['bootstrap']] == ROOT_ROWS,
++            'fixed original seven root declarations differ')
++    require(canonical(original) == raw, 'original root receipt serialization differs')
++    selected = deepcopy(original)
++    for actual, wanted in zip(selected['bootstrap'], ROOT_ROWS):
++        target = root / wanted['name']
++        retain(target, wanted)
++        actual['path'] = str(target)
++    inverse = deepcopy(selected)
++    for actual, prior in zip(inverse['bootstrap'], original['bootstrap']):
++        actual['path'] = prior['path']
++    require(canonical(inverse) == raw, 'seven root locator projection is not completely reversible')
++    projected_raw = canonical(selected)
++    target = SUPPLIER / 'root-transport-locators.json'
++    with target.open('xb') as stream:
++        stream.write(projected_raw)
++    os.chmod(target, 0o400)
++    retain(target, pin(projected_raw))
++    report['initial_root_transport'] = {
++        'original': {'path': str(root / 'original-roots.json'), **ROOT_RECEIPT_PIN},
++        'projected': {'path': str(target), **pin(projected_raw), 'git_blob': blob(projected_raw)},
++        'path_fields_changed': 7, 'all_non_path_fields_unchanged': True,
++        'complete_inverse_matches_original': True, 'old_qualification_reused': False}
++    return target
++
++def validate_fresh_preseed():
+     raw = ordinary(PRESEED / 'report.json')[0]
+     value = json.loads(raw)
+     require(value['schema'] == 'hepta.hia.current-independent-entry-tools.v1'
+@@ -461,7 +513,7 @@
+             'fresh driver comparison used a different current author')
+     owner_derivation = value['current_root_derivations']['hia-cold-process-owner']
+     require(owner_derivation['schema'] == 'hepta.hia.current-owner-root-derivation.v1'
+-            and owner_derivation['helper_source_head'] == PRESEED_HEAD
++            and owner_derivation['helper_source_head'] == HEAD
+             and owner_derivation['native_profile'] == 'v1'
+             and owner_derivation['whole_cold_qualification_claimed'] is False
+             and all(owner_derivation[name] is True for name in (
+@@ -473,100 +525,51 @@
+     for name, expected in owner_derivation['authoring_inputs'].items():
+         retain(SOURCE / name, expected, identity=False)
+     retain(PRESEED / 'report.json', pin(raw))
+-    report['retained_preseed'] = {'path': str(PRESEED / 'report.json'), **pin(raw),
++    report['fresh_preseed'] = {'path': str(PRESEED / 'report.json'), **pin(raw),
+         'invocations': 61, 'sources': 16, 'inventory_products': 6,
+         'initial_roots': 7, 'current_root_derivations': value['current_root_derivations'],
+-        'whole_cold_qualified': False, 'prior_execution_reused': True, 'original_source_head': PRESEED_HEAD}
+-    report['retained_preseed_original_pass_verified'] = True
++        'whole_cold_qualified': False, 'prior_execution_reused': False}
++    report['fresh_preseed_passed'] = True
+     return value
+ 
+-
+-
+-
+-
+-def download_original(path, expected):
+-    url='https://raw.githubusercontent.com/TrillionniumFoundation/Hepta/'+RETAINED_ARTIFACT['commit']+'/'+path
+-    with urllib.request.urlopen(url,timeout=60) as response:
+-        require(response.status==200 and urllib.parse.urlsplit(response.url).netloc=='raw.githubusercontent.com',
+-                'original public data response differs')
+-        raw=response.read(expected['bytes']+1)
+-    require(pin(raw)=={key:expected[key] for key in ('bytes','sha256')}
+-            and blob(raw)==expected['git_blob'],'complete original public data pin differs')
+-    return raw
+-
+-
+-def restore_preseed():
+-    declaration=RETAINED_ARTIFACT
+-    require(RESTORED.parent.parent==Path(os.environ['RUNNER_TEMP'])
+-            and not RESTORED.exists(),'original restoration location differs or exists')
+-    free=os.statvfs(OUT)
+-    required=declaration['member_bytes']+2*declaration['artifact']['bytes']+268435456
+-    require(free.f_bavail*free.f_frsize>=required,'retained data exceeds original 256 MiB reserve')
+-    manifest_raw=download_original(declaration['manifest']['path'],declaration['manifest'])
+-    original_manifest=json.loads(manifest_raw)
+-    require(original_manifest['run_id']==49740569038
+-            and original_manifest['run_attempt']==1
+-            and original_manifest['source_head']==PRESEED_HEAD
+-            and original_manifest['runner_head']=='bca4851badb42e9ffcb0e08a17de459850e257eb'
+-            and original_manifest['artifact']==declaration['artifact'],
+-            'original preseed artifact provenance differs')
+-    rows=original_manifest['members']
+-    require(len(rows)==declaration['member_count']==343
+-            and sum(row['bytes'] for row in rows)==declaration['member_bytes']==51550571,
+-            'complete original member inventory differs')
+-    expected={row['path']:row for row in rows}
+-    require(len(expected)==len(rows),'duplicate original member')
+-    originals=OUT/'originals';originals.mkdir(mode=0o700)
+-    (originals/'ARTIFACT_MANIFEST.json').write_bytes(manifest_raw)
+-    retain(originals/'ARTIFACT_MANIFEST.json',declaration['manifest'])
+-    chunks=[]
+-    for number,part in enumerate(declaration['parts']):
+-        raw=download_original(part['path'],part)
+-        (originals/('ORIGINAL.zip.part%02d'%number)).write_bytes(raw)
+-        retain(originals/('ORIGINAL.zip.part%02d'%number),part)
+-        chunks.append(raw)
+-    archive=b''.join(chunks)
+-    require(pin(archive)=={key:declaration['artifact'][key] for key in ('bytes','sha256')}
+-            and blob(archive)==declaration['artifact']['git_blob'],'original ZIP identity differs')
+-    (originals/'ORIGINAL.zip').write_bytes(archive)
+-    retain(originals/'ORIGINAL.zip',declaration['artifact'])
+-    RESTORED.mkdir(mode=0o700,parents=True,exist_ok=False)
+-    physical={}
+-    with zipfile.ZipFile(io.BytesIO(archive)) as zipped:
+-        entries=zipped.infolist()
+-        require(len(entries)==len(expected) and {row.filename for row in entries}==set(expected),
+-                'complete original ZIP member set differs')
+-        for info in entries:
+-            row=expected[info.filename];relative=Path(info.filename)
+-            require(not info.is_dir() and not relative.is_absolute()
+-                    and all(part not in ('','.','..') for part in info.filename.split('/')),
+-                    'invalid original ZIP member path')
+-            mode=info.external_attr>>16
+-            require(mode==row['mode'] and stat.S_ISREG(mode)
+-                    and stat.S_IMODE(mode) in (0o400,0o500,0o600,0o644)
+-                    and info.file_size==row['bytes'] and info.CRC==row['crc32'],
+-                    'original ZIP extent/mode/CRC declaration differs')
+-            raw=zipped.read(info)
+-            require(pin(raw)=={key:row[key] for key in ('bytes','sha256')}
+-                    and blob(raw)==row['git_blob']
+-                    and (binascii.crc32(raw)&0xffffffff)==row['crc32'],
+-                    'complete original member data differs')
+-            target=RESTORED/relative;target.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
+-            with target.open('xb') as stream:stream.write(raw)
+-            target.chmod(stat.S_IMODE(mode))
+-            retain(target,row)
+-            physical[info.filename]=captured[str(target)]
+-    require(pin(ordinary(PRESEED/'report.json')[0])=={key:declaration['preseed_report'][key] for key in ('bytes','sha256')},
+-            'actual retained preseed original report differs')
+-    (OUT/'RETAINED_RESTORED_BEFORE.json').write_bytes(canonical(physical))
+-    report['retained_artifact']={
+-        'original_run':49740569038,'original_job':153227994283,
+-        'original_source_head':PRESEED_HEAD,'original_runner_head':'bca4851badb42e9ffcb0e08a17de459850e257eb',
+-        'archive':declaration['artifact'],'members':len(rows),'member_bytes':declaration['member_bytes'],
+-        'restored_root':str(RESTORED),'new_physical_observation':True,'historical_physical_identity_reused':False,
+-        'original_receipt_bytes_changed':False,'preseed_executed_now':False}
++def run_fresh_preseed(root_receipt):
++    OUT = globals()['OUT'] / 'preseed-owner'
++    OUT.mkdir(mode=0o700)
++    report['fresh_preseed_attempted'] = True
+     save()
+-
++    argv = [sys.executable, '-B', '-m', 'tools.hia_native_cold_preseed',
++            '--source', str(SOURCE), '--output', str(PRESEED),
++            '--root-receipt', str(root_receipt)]
++    begin, timed = time.monotonic(), False
++    with (OUT / 'stdout').open('xb') as stdout, (OUT / 'stderr').open('xb') as stderr:
++        child = subprocess.Popen(argv, cwd=SOURCE, env=env, stdin=subprocess.DEVNULL,
++            stdout=stdout, stderr=stderr, start_new_session=True)
++        try:
++            code = child.wait(timeout=600)
++        except subprocess.TimeoutExpired:
++            timed = True
++            os.killpg(child.pid, signal.SIGTERM)
++            try:
++                code = child.wait(timeout=3)
++            except subprocess.TimeoutExpired:
++                os.killpg(child.pid, signal.SIGKILL)
++                code = child.wait(timeout=3)
++    try:
++        os.killpg(child.pid, 0)
++        absent = False
++    except ProcessLookupError:
++        absent = True
++    try:
++        waitpid = os.waitpid(-1, os.WNOHANG)
++        echild = False
++    except ChildProcessError:
++        waitpid, echild = None, True
++    report['calls'].append({'argv': argv, 'returncode': code, 'timed_out': timed,
++        'wall_seconds': time.monotonic() - begin, 'leader_reaped': child.returncode is not None,
++        'process_group_absent': absent, 'echild': echild, 'waitpid': waitpid,
++        'stdout': pin((OUT / 'stdout').read_bytes()), 'stderr': pin((OUT / 'stderr').read_bytes())})
++    save()
++    assert code == 0 and not timed and absent and echild
+ 
+ 
+ try:
+@@ -576,10 +579,10 @@
+     own_raw = ordinary(AUDIT / 'observe_native_prepare.py')[0]
+     marker = b'    begin, timed = time.monotonic(), False\n'
+     starts = [match.start() for match in re.finditer(re.escape(marker), own_raw)]
+-    require(len(starts) == 1 and all(pin(own_raw[at:at + 1347]) == {
++    require(len(starts) == 2 and all(pin(own_raw[at:at + 1347]) == {
+         key: PREPARATION_OWNER_PIN[key] for key in ('bytes', 'sha256')} for at in starts),
+-        'the original 600+3+3 preparation owner differs')
+-    report['original_preparation_owner'] = PREPARATION_OWNER_PIN
++        'the original two 600+3+3 process owner blocks differ')
++    report['original_preseed_and_preparation_owner'] = PREPARATION_OWNER_PIN
+     report['state_before'] = state(SOURCE)
+     require(report['state_before']['head'] == HEAD and report['state_before']['head_tree'] == TREE
+             and report['state_before']['status'] == '', 'actual source Git state differs')
+@@ -609,10 +612,45 @@
+         'previous_1918_outer_failure_reclassified': False}
+     report['authority_before'] = {'path': 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json',
+                                   'paths': NATIVE_AUTHORITY_COUNT, **pin(authority_raw)}
+-    restore_preseed()
+-    fresh_seed = validate_retained_preseed()
+-    report['prior_preseed_execution_reused'] = True
+-    report['preseed_readback_not_a_new_qualification'] = True
++    root_receipt = project_original_roots()
++    report['preseed_source_physical_before'] = physical_source_snapshot('PRESEED_PHYSICAL_BEFORE', before)
++    first_error = None
++    preseed_after_error = None
++    try:
++        run_fresh_preseed(root_receipt)
++        fresh_seed = validate_fresh_preseed()
++    except BaseException:
++        first_error = sys.exc_info()
++    finally:
++        try:
++            if (PRESEED / 'report.json').is_file():
++                partial_raw = ordinary(PRESEED / 'report.json')[0]
++                report['original_preseed_terminal_report'] = {
++                    'path': str(PRESEED / 'report.json'), **pin(partial_raw)}
++        except BaseException:
++            preseed_after_error = sys.exc_info()
++            report['preseed_report_read_error'] = traceback.format_exc()
++        try:
++            preseed_after, report['preseed_source_after'] = capture('PRESEED_SOURCE_AFTER', False)
++            require(preseed_after == before and state(SOURCE) == report['state_before'],
++                    'preseed changed current source bytes or Git state')
++            report['preseed_source_physical_after'] = physical_source_snapshot(
++                'PRESEED_PHYSICAL_AFTER', preseed_after)
++            first_physical = report['preseed_source_physical_before']
++            final_physical = report['preseed_source_physical_after']
++            require({k: v for k, v in first_physical.items() if k != 'path'} ==
++                    {k: v for k, v in final_physical.items() if k != 'path'},
++                    'preseed changed actual source physical identity')
++            report['preseed_source_unchanged'] = True
++        except BaseException:
++            if preseed_after_error is None:
++                preseed_after_error = sys.exc_info()
++            report['preseed_source_after_error'] = traceback.format_exc()
++            report['preseed_source_unchanged'] = False
++    if first_error is not None:
++        raise first_error[1].with_traceback(first_error[2])
++    if preseed_after_error is not None:
++        raise preseed_after_error[1].with_traceback(preseed_after_error[2])
+     report['native_preparation_attempted'] = True
+     save()
+     argv = [sys.executable, '-B', '-m', 'tools.hia_private_header_core_pipeline_native_prepare',
+@@ -667,6 +705,8 @@
+     assert tuple(row['label'] for row in body['calls']) == EXPECTED_CALL_LABELS
+     assert body['native_producer'] == fresh_seed['products']['hia-source-contract']
+     assert body['source_count'] == NATIVE_AUTHORITY_COUNT and body['phase_count'] == 60 and body['plan_regeneration_twice_exact']
++    require(body['changed_sources'] == [] and body['changed_development_artifacts'] == [],
++            'same-HEAD construction preparation changed a native or development input')
+     assert not body['whole_cold_qualified'] and not body['whole_native_delivery_qualified']
+     assert not body['target_or_successor_compiler_used']
+     assert all(row['returncode'] == 0 and row['process_ownership']['preparation_completed']
+@@ -772,4 +812,17 @@
+     print(json.dumps({key: report.get(key) for key in (
+         'status', 'source_head', 'before_source_tree', 'prepared_tree', 'native_source_count',
+         'normal_preparation_calls', 'wall_seconds', 'whole_cold_qualified')}, sort_keys=True), flush=True)
++if report['status'] == 'PASS':
++    try:
++        require(report['source_modified'] is False and report['changed_sources'] == []
++                and report['prepared_tree'] == TREE and report['state_after'] == report['state_before']
++                and report['fresh_preseed_passed'] is True and report['preseed_source_unchanged'] is True
++                and report['prior_preseed_execution_reused'] is False,
++                'final same-HEAD complete source, Git or fresh-input postcondition differs')
++        report['same_head_preseed_and_preparation'] = True
++    except BaseException:
++        report['status'] = 'FAIL'
++        report['postflight_errors'].append({'phase': 'same-head-complete-source', 'error': traceback.format_exc()})
++    save()
++    print('FRESH_SAME_HEAD_FINAL', report['status'], flush=True)
+ raise SystemExit(0 if report['status'] == 'PASS' else 1)
