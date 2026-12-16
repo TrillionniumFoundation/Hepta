@@ -1,0 +1,208 @@
+{
+  "cleanup_grace_seconds": [
+    3,
+    3
+  ],
+  "executed_python_code_attested": false,
+  "fixed_after": {
+    "INPUTS": {
+      "bytes": 54832,
+      "bytes_stat": 54832,
+      "ctime_ns": 1797428178020328794,
+      "device": 39,
+      "gid": 1000,
+      "git_blob": "92e811834077bfdded7824a27bbe240c8a4ca62a",
+      "inode": 9423,
+      "mode": 420,
+      "mtime_ns": 1797428178020328794,
+      "nlink": 1,
+      "path": "/tmp/hia-current-core-pipeline-package-domain-002/INPUTS.json",
+      "sha256": "e0e3463f1a5276ddc2dfa7872f8494e6f91a096e00e300c14297061a24979e6e",
+      "uid": 1000
+    },
+    "interpreter": {
+      "bytes": 13363368,
+      "bytes_stat": 13363368,
+      "ctime_ns": 1797335243000000000,
+      "device": 27,
+      "gid": 65534,
+      "git_blob": "fc1b02c448b9d7b4e425bb1b33437054a674e437",
+      "inode": 9223372036854867618,
+      "mode": 493,
+      "mtime_ns": 1797335243000000000,
+      "nlink": 1,
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "sha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796",
+      "uid": 65534
+    },
+    "observer": {
+      "bytes": 10544,
+      "bytes_stat": 10544,
+      "ctime_ns": 1797428178153027050,
+      "device": 39,
+      "gid": 1000,
+      "git_blob": "cdd30a718531d9143b54caa2cbffe5a6fb77239b",
+      "inode": 9424,
+      "mode": 420,
+      "mtime_ns": 1797428178153027050,
+      "nlink": 1,
+      "path": "/tmp/hia-current-core-pipeline-package-domain-002/observe_data_controls.py",
+      "sha256": "118af76a97bbc73a51cdae0ed797a303a8595f1756a55aa3af72bd70185abcbb",
+      "uid": 1000
+    }
+  },
+  "fixed_before": {
+    "INPUTS": {
+      "bytes": 54832,
+      "bytes_stat": 54832,
+      "ctime_ns": 1797428178020328794,
+      "device": 39,
+      "gid": 1000,
+      "git_blob": "92e811834077bfdded7824a27bbe240c8a4ca62a",
+      "inode": 9423,
+      "mode": 420,
+      "mtime_ns": 1797428178020328794,
+      "nlink": 1,
+      "path": "/tmp/hia-current-core-pipeline-package-domain-002/INPUTS.json",
+      "sha256": "e0e3463f1a5276ddc2dfa7872f8494e6f91a096e00e300c14297061a24979e6e",
+      "uid": 1000
+    },
+    "interpreter": {
+      "bytes": 13363368,
+      "bytes_stat": 13363368,
+      "ctime_ns": 1797335243000000000,
+      "device": 27,
+      "gid": 65534,
+      "git_blob": "fc1b02c448b9d7b4e425bb1b33437054a674e437",
+      "inode": 9223372036854867618,
+      "mode": 493,
+      "mtime_ns": 1797335243000000000,
+      "nlink": 1,
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "sha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796",
+      "uid": 65534
+    },
+    "observer": {
+      "bytes": 10544,
+      "bytes_stat": 10544,
+      "ctime_ns": 1797428178153027050,
+      "device": 39,
+      "gid": 1000,
+      "git_blob": "cdd30a718531d9143b54caa2cbffe5a6fb77239b",
+      "inode": 9424,
+      "mode": 420,
+      "mtime_ns": 1797428178153027050,
+      "nlink": 1,
+      "path": "/tmp/hia-current-core-pipeline-package-domain-002/observe_data_controls.py",
+      "sha256": "118af76a97bbc73a51cdae0ed797a303a8595f1756a55aa3af72bd70185abcbb",
+      "uid": 1000
+    }
+  },
+  "fixed_errors": {},
+  "full_repository_checked": false,
+  "native_vm_worker_or_installer_executed": false,
+  "process": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-I",
+      "-B",
+      "-c",
+      "import hashlib,json,sys,unittest\nfrom pathlib import Path\nsys.path.insert(0,sys.argv[2])\nselector='tests.test_hia_current_core_pipeline_package_domain.CurrentCorePipelinePackageDomainDataTests'\nsuite=unittest.defaultTestLoader.loadTestsFromName(selector)\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nvalue={'tests_run':result.testsRun,'failures':len(result.failures),'errors':len(result.errors),'skipped':len(result.skipped),'successful':result.wasSuccessful(),'selector':selector,'project_modules':{}}\nfor name in (\"tests.test_hia_current_core_pipeline_package_domain\",\"tests.test_hia_build_profile_current_package\",\"tools.hia_current_core_pipeline_package_domain\",\"tools.hia_current_core_package_domain\",\"tools.hia_current_core_pipeline_native_profile\",\"tools.hia_current_core_native_profile\",\"tools.hia_build_profile_current_package\",\"tools.hia_native_final_component_package\",\"tools.hia_build_profile_package_relation\"):\n module=sys.modules.get(name)\n if module is not None:\n  path=Path(module.__file__).resolve();raw=path.read_bytes()\n  value['project_modules'][name]={'path':str(path),'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}\nPath(sys.argv[1]).write_text(json.dumps(value,indent=2,sort_keys=True)+'\\n')\nraise SystemExit(0 if result.wasSuccessful() and result.testsRun==5 and not result.skipped else 1)\n",
+      "/tmp/hia-current-core-pipeline-package-domain-002/controls-attempt-002/TESTS.json",
+      "/tmp/hia-current-core-pipeline-package-domain-002/source"
+    ],
+    "cleanup": [],
+    "cleanup_errors": [],
+    "cleanup_grace_seconds": [
+      3,
+      3
+    ],
+    "cwd": "/tmp/hia-current-core-pipeline-package-domain-002/source",
+    "exception": null,
+    "historical_descendant_inventory_complete": false,
+    "process_group_present_after_cleanup": false,
+    "residual_process_group_after_root_wait": false,
+    "returncode": 0,
+    "root_process_reaped": true,
+    "stderr": {
+      "bytes": 1271,
+      "git_blob": "7ed0dd6074fd30d068fa7166556ff381e10fc7f7",
+      "sha256": "1bc374445a23e5d6412d9d613f4686c8d29e8a3e081f98ea0e38e97fd5ed4a00"
+    },
+    "stdout": {
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "successful": true,
+    "timed_out": false,
+    "timeout_seconds": 180,
+    "wall_ns": 918130378
+  },
+  "process_limit_seconds": 180,
+  "product_qualification_inherited": false,
+  "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+  "schema": "hepta.current-core-pipeline-package-data-controls.result.v1",
+  "source_base": "b8540852a833cd58e93c5fd4db3c728eccc49931",
+  "source_candidate": "fe62f0480cb718afe8a41a6400768f5be3fb4a87",
+  "source_scope": "Expanded exact import/resource recovery from fe62 for five pure-data controls; not a full checkout or eight whole-source controls",
+  "source_tree": "4525c16bb627bfea843a6d1e444ca7d2c5d17585",
+  "source_unchanged": true,
+  "status": "PASS",
+  "tests": {
+    "errors": 0,
+    "failures": 0,
+    "project_modules": {
+      "tests.test_hia_build_profile_current_package": {
+        "bytes": 5416,
+        "path": "/tmp/hia-current-core-pipeline-package-domain-002/source/tests/test_hia_build_profile_current_package.py",
+        "sha256": "8cd2eab7318bc0a36bc5e9bbbc7d96444d655d833b67dd8687bbd8f6dfc8a983"
+      },
+      "tests.test_hia_current_core_pipeline_package_domain": {
+        "bytes": 7425,
+        "path": "/tmp/hia-current-core-pipeline-package-domain-002/source/tests/test_hia_current_core_pipeline_package_domain.py",
+        "sha256": "29aa85161832752d70415f2e6a5d837a4c6351678ea1b6e3b3d68bdc244038a7"
+      },
+      "tools.hia_build_profile_current_package": {
+        "bytes": 20050,
+        "path": "/tmp/hia-current-core-pipeline-package-domain-002/source/tools/hia_build_profile_current_package.py",
+        "sha256": "0a95acaa65fa1e03d3637c8be726e7dbefe0e2c7515b705e2164a14001689d24"
+      },
+      "tools.hia_build_profile_package_relation": {
+        "bytes": 18545,
+        "path": "/tmp/hia-current-core-pipeline-package-domain-002/source/tools/hia_build_profile_package_relation.py",
+        "sha256": "319e7c90ccb6c91e80b5167108bbbc8db7f02d3dfeebf23b4558e76a55808003"
+      },
+      "tools.hia_current_core_native_profile": {
+        "bytes": 24136,
+        "path": "/tmp/hia-current-core-pipeline-package-domain-002/source/tools/hia_current_core_native_profile.py",
+        "sha256": "4b6e42500d1adfc1fcf0e74a77421a9772aae051931957365ae227855de7dc6e"
+      },
+      "tools.hia_current_core_package_domain": {
+        "bytes": 11176,
+        "path": "/tmp/hia-current-core-pipeline-package-domain-002/source/tools/hia_current_core_package_domain.py",
+        "sha256": "42e636c55c790bbdd5079c551005f1115e4a02f2c9c5984e7fbabc1d91ffe575"
+      },
+      "tools.hia_current_core_pipeline_native_profile": {
+        "bytes": 16280,
+        "path": "/tmp/hia-current-core-pipeline-package-domain-002/source/tools/hia_current_core_pipeline_native_profile.py",
+        "sha256": "8df91eaf3251d35c5da3cd79dee41df5480ea12538d867d99b7350f189400ecc"
+      },
+      "tools.hia_current_core_pipeline_package_domain": {
+        "bytes": 9446,
+        "path": "/tmp/hia-current-core-pipeline-package-domain-002/source/tools/hia_current_core_pipeline_package_domain.py",
+        "sha256": "81d9371a24b9c8ddbc845fbc138757466f8bc903b5a386f20eb38d21e443fa08"
+      },
+      "tools.hia_native_final_component_package": {
+        "bytes": 35033,
+        "path": "/tmp/hia-current-core-pipeline-package-domain-002/source/tools/hia_native_final_component_package.py",
+        "sha256": "4133a96638301c6c69f1d8968529eeb1f558b34a03013f072f6c6105f48f981e"
+      }
+    },
+    "selector": "tests.test_hia_current_core_pipeline_package_domain.CurrentCorePipelinePackageDomainDataTests",
+    "skipped": 0,
+    "successful": true,
+    "tests_run": 5
+  },
+  "wall_ns": 1252373247
+}

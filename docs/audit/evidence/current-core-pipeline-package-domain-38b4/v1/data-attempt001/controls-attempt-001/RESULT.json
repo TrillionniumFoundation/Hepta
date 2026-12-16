@@ -1,0 +1,169 @@
+{
+  "cleanup_grace_seconds": [
+    3,
+    3
+  ],
+  "exception": "Traceback (most recent call last):\n  File \"/tmp/hia-current-core-pipeline-package-domain-001/observe_data_controls.py\", line 143, in main\n    assert process['successful'],'original data-control process failed; streams retained'\n           ~~~~~~~^^^^^^^^^^^^^^\nAssertionError: original data-control process failed; streams retained\n",
+  "executed_python_code_attested": false,
+  "fixed_after": {
+    "INPUTS": {
+      "bytes": 33573,
+      "bytes_stat": 33573,
+      "ctime_ns": 1797427742880167466,
+      "device": 39,
+      "gid": 1000,
+      "git_blob": "63e7ddc4e396ccbb9a62c5b457284a21f4785000",
+      "inode": 8310,
+      "mode": 420,
+      "mtime_ns": 1797427742880167466,
+      "nlink": 1,
+      "path": "/tmp/hia-current-core-pipeline-package-domain-001/INPUTS.json",
+      "sha256": "eb1549b5e794662d7b0ca33d25dbfc9c53f9490d92ad99856719f920d8434f71",
+      "uid": 1000
+    },
+    "interpreter": {
+      "bytes": 13363368,
+      "bytes_stat": 13363368,
+      "ctime_ns": 1797335243000000000,
+      "device": 27,
+      "gid": 65534,
+      "git_blob": "fc1b02c448b9d7b4e425bb1b33437054a674e437",
+      "inode": 9223372036854867618,
+      "mode": 493,
+      "mtime_ns": 1797335243000000000,
+      "nlink": 1,
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "sha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796",
+      "uid": 65534
+    },
+    "observer": {
+      "bytes": 10544,
+      "bytes_stat": 10544,
+      "ctime_ns": 1797427743234503492,
+      "device": 39,
+      "gid": 1000,
+      "git_blob": "e977e6e9b7ffe99fca06e579f319efb4ddcc2d5f",
+      "inode": 8311,
+      "mode": 420,
+      "mtime_ns": 1797427743234503492,
+      "nlink": 1,
+      "path": "/tmp/hia-current-core-pipeline-package-domain-001/observe_data_controls.py",
+      "sha256": "784bdab029bfeda4b1c996967d5979a48193854f12ea786f223f286cbf6e1bc7",
+      "uid": 1000
+    }
+  },
+  "fixed_before": {
+    "INPUTS": {
+      "bytes": 33573,
+      "bytes_stat": 33573,
+      "ctime_ns": 1797427742880167466,
+      "device": 39,
+      "gid": 1000,
+      "git_blob": "63e7ddc4e396ccbb9a62c5b457284a21f4785000",
+      "inode": 8310,
+      "mode": 420,
+      "mtime_ns": 1797427742880167466,
+      "nlink": 1,
+      "path": "/tmp/hia-current-core-pipeline-package-domain-001/INPUTS.json",
+      "sha256": "eb1549b5e794662d7b0ca33d25dbfc9c53f9490d92ad99856719f920d8434f71",
+      "uid": 1000
+    },
+    "interpreter": {
+      "bytes": 13363368,
+      "bytes_stat": 13363368,
+      "ctime_ns": 1797335243000000000,
+      "device": 27,
+      "gid": 65534,
+      "git_blob": "fc1b02c448b9d7b4e425bb1b33437054a674e437",
+      "inode": 9223372036854867618,
+      "mode": 493,
+      "mtime_ns": 1797335243000000000,
+      "nlink": 1,
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "sha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796",
+      "uid": 65534
+    },
+    "observer": {
+      "bytes": 10544,
+      "bytes_stat": 10544,
+      "ctime_ns": 1797427743234503492,
+      "device": 39,
+      "gid": 1000,
+      "git_blob": "e977e6e9b7ffe99fca06e579f319efb4ddcc2d5f",
+      "inode": 8311,
+      "mode": 420,
+      "mtime_ns": 1797427743234503492,
+      "nlink": 1,
+      "path": "/tmp/hia-current-core-pipeline-package-domain-001/observe_data_controls.py",
+      "sha256": "784bdab029bfeda4b1c996967d5979a48193854f12ea786f223f286cbf6e1bc7",
+      "uid": 1000
+    }
+  },
+  "fixed_errors": {},
+  "full_repository_checked": false,
+  "native_vm_worker_or_installer_executed": false,
+  "process": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-I",
+      "-B",
+      "-c",
+      "import hashlib,json,sys,unittest\nfrom pathlib import Path\nsys.path.insert(0,sys.argv[2])\nselector='tests.test_hia_current_core_pipeline_package_domain.CurrentCorePipelinePackageDomainDataTests'\nsuite=unittest.defaultTestLoader.loadTestsFromName(selector)\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nvalue={'tests_run':result.testsRun,'failures':len(result.failures),'errors':len(result.errors),'skipped':len(result.skipped),'successful':result.wasSuccessful(),'selector':selector,'project_modules':{}}\nfor name in (\"tests.test_hia_current_core_pipeline_package_domain\",\"tests.test_hia_build_profile_current_package\",\"tools.hia_current_core_pipeline_package_domain\",\"tools.hia_current_core_package_domain\",\"tools.hia_current_core_pipeline_native_profile\",\"tools.hia_current_core_native_profile\",\"tools.hia_build_profile_current_package\",\"tools.hia_native_final_component_package\",\"tools.hia_build_profile_package_relation\"):\n module=sys.modules.get(name)\n if module is not None:\n  path=Path(module.__file__).resolve();raw=path.read_bytes()\n  value['project_modules'][name]={'path':str(path),'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}\nPath(sys.argv[1]).write_text(json.dumps(value,indent=2,sort_keys=True)+'\\n')\nraise SystemExit(0 if result.wasSuccessful() and result.testsRun==5 and not result.skipped else 1)\n",
+      "/tmp/hia-current-core-pipeline-package-domain-001/controls-attempt-001/TESTS.json",
+      "/tmp/hia-current-core-pipeline-package-domain-001/source"
+    ],
+    "cleanup": [],
+    "cleanup_errors": [],
+    "cleanup_grace_seconds": [
+      3,
+      3
+    ],
+    "cwd": "/tmp/hia-current-core-pipeline-package-domain-001/source",
+    "exception": null,
+    "historical_descendant_inventory_complete": false,
+    "process_group_present_after_cleanup": false,
+    "residual_process_group_after_root_wait": false,
+    "returncode": 1,
+    "root_process_reaped": true,
+    "stderr": {
+      "bytes": 5349,
+      "git_blob": "b1d2b8dab0ebf028a3d4383c0dccd6151f2620c0",
+      "sha256": "c7969027374a630e31eb990824f662838841677cbc9fe8c0c4c7400dfc8da92e"
+    },
+    "stdout": {
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "successful": false,
+    "timed_out": false,
+    "timeout_seconds": 180,
+    "wall_ns": 381336107
+  },
+  "process_limit_seconds": 180,
+  "product_qualification_inherited": false,
+  "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+  "schema": "hepta.current-core-pipeline-package-data-controls.result.v1",
+  "source_base": "b8540852a833cd58e93c5fd4db3c728eccc49931",
+  "source_candidate": "fe62f0480cb718afe8a41a6400768f5be3fb4a87",
+  "source_scope": "Complete actual import closure and six native input buffers plus two catalogs for five pure-data controls; not the full repository or eight whole-source controls",
+  "source_tree": "4525c16bb627bfea843a6d1e444ca7d2c5d17585",
+  "source_unchanged": true,
+  "status": "FAIL",
+  "tests": {
+    "errors": 1,
+    "failures": 0,
+    "project_modules": {
+      "tools.hia_build_profile_package_relation": {
+        "bytes": 18545,
+        "path": "/tmp/hia-current-core-pipeline-package-domain-001/source/tools/hia_build_profile_package_relation.py",
+        "sha256": "319e7c90ccb6c91e80b5167108bbbc8db7f02d3dfeebf23b4558e76a55808003"
+      }
+    },
+    "selector": "tests.test_hia_current_core_pipeline_package_domain.CurrentCorePipelinePackageDomainDataTests",
+    "skipped": 0,
+    "successful": false,
+    "tests_run": 1
+  },
+  "wall_ns": 628467172
+}
