@@ -15,11 +15,11 @@
 | 能否全局优化并超过 Rust/C++ | 尚无通用全局盈利性搜索或普遍领先的证据；已有局部收益、相近结果和退化 |
 | 一份代码覆盖 LAN 和所有手机 | 共同子集可针对不同 ISA/OS/ABI 生成各自产物；完整产品与所有手机能力仍未覆盖 |
 
-本稿核对完整受跟踪目录、真实来源关系，对关键实现作完整文件审查和定向实际验证。当前共同源码 a8c6883f 的独立 Git Merkle 库存为 11,430 文件、725,823,606 字节；hepta-runtime 主分支 f9dfe4f4 为 9,751 文件、406,492,854 字节。目录包括测试、文档和原件，不代表语言覆盖率；全目录审计不等于逐行形式化证明。[112]
+本稿核对完整受跟踪目录、真实来源关系，对关键实现作完整文件审查和定向实际验证。当前组合正常输入 d241027c 的独立 Git Merkle 库存为 11,431 文件、713,067,399 字节；hepta-runtime 主分支 f9dfe4f4 为 9,751 文件、406,492,854 字节。目录包括测试、文档和原件，不代表语言覆盖率；全目录审计不等于逐行形式化证明。[112]
 
-## 最新实施与原始结果（修订 18）
+## 最新实施与原始结果（修订 19）
 
-**共同源码基线仍为 a8c6883f；当前 Core 的显式 package/caller 来源域已完成正常三输出生成、校验和八项控制，Runtime 的 subject/ledger 配对源码也已实现。泛型大分块出现文本退化；SHA 八轮语义通过但收益不足，两者均未替换默认。完整冷链仍是原 180 秒超时，九项整体出口仍开放。**
+**Core package 与 Worker ledger 绑定已合成 d241027c，其完整输入的正常生成、校验和8项控制均已通过。真实 op5 已完成 6 次入口／192 次正常编译和约 4.16 亿逻辑字节检查；三组耗时两快一慢，窄分块候选也保持性能 HOLD。Runtime 原生安装联调的输入准入已实现并通过 8 项纯数据控制，实际 Session 接线仍在推进。完整冷链仍是原 180 秒超时，九项整体出口仍开放。**
 
 | 工作项 | 已取得的实际结果 | 当前边界或阻断 |
 | --- | --- | --- |
@@ -34,7 +34,7 @@
 | Core package/caller 新域 | e9ea1997 上正常作者45.136秒、check31.400秒、8项控制53.356秒，全部通过 | 三输出绑定完整输入；后续源码合并须正常重生 |
 | Runtime ledger 绑定 | 6285ee91 显式生成subject、ledger config、Runtime config；原13项加新8项数据控制全通过 | 未初始化或运行真实ledger／Worker |
 | Runtime安装场景目录 | 0668fe23 修复硬编码11工具，接纳保留实际SHA绑定的精确有序11／12工具集合；5项定向数据控制通过 | 原生安装Worker链未通过；不能把hosted Worker联调当作新原生Worker |
-| LAN平台身份 | 7配置别名健康响应，7个有界uname任务均rc0且完整输出读回 | 不是7个独立物理设备，也不是手机本地HIA交付验收 |
+| LAN平台身份 | 7配置别名的有界uname成功；另实际读取XT2551_3手机为Android16／API36／arm64-v8a | 不是7台独立设备，也未因此取得手机本地HIA交付资格 |
 
 ### 共同源码与实际生成物
 
@@ -89,6 +89,26 @@ Hepta候选6285ee91b93b9a3db8541ba2e6caa5d8c1fc0c19已在原binder上增加三�
 现场manifest原请求仍对应历史启动失败／UNKNOWN；后来读到原程序路径存在，并不改变历史失败。完全相同请求尚未得到其要求的完整认证输出。Runtime只读身份已绑定profile和catalog，没有把它误判为漏绑定版本的源码bug。新目录、Worker及首次发现须作为匹配的一套实际验收。[119]
 
 九项完整出口仍开放。源码、组件、数据控制及最终交付按真实来源分别记账；未将候选提升到main。此前详细实施与失败见不可变的[修订17](https://github.com/TrillionniumFoundation/Hepta/blob/677672d7783c6fa7a4090f00b3196b152f5f8d11/docs/audit/HEPTA_ARCHITECTURE_AUDIT_38B4_ZH.md)。
+
+### 本次新增：合并源、实际 op5 与安装输入归属
+
+当前组合输入为 **d241027c698f06225dbbc3f788a2546f2bdd2073**，完整树 **c2f78bac9cb02d62d2d21af184a29df1968a8c4e**。它保留15cb的Core包域修复，合入6285的三个ledger绑定文件，再按正常作者输入协议撤下旧两份生成数据并将reader绑定复位；相对15cb恰有六路径变化。性能候选全部保留在隔离证据中，默认实现未更换。合并源的正常三阶段已经单独完成：generate19.998967168秒、check19.150731409秒、8项控制54.415963662秒，外层107.097619634秒；全部rc0，无超时、异常或残组，8项零失败／错误／跳过。只有预定三输出改变，check和controls的完整来源图不变，旧e9资格没有转授。实际新reader为4d713eb7、profile为88423c34／104,647字节、history为13eb3818／13,538,321字节；完整原件和输出源码正在公有封存。[132][137]
+
+窄分块真实观测使用原冷链节点28、78、299的完整正常编译请求与原输出；6次driver各执行32次普通编译，共192次。原180秒共享owner、3秒清理和20秒单目标上限保持；外层23.388172794秒，phase22.880816409秒，清理0.002637363秒并取得ECHILD。全部416,362,182逻辑字节按固定关系核对：所有静态字节完整相同，PID、fd、deadline和elapsed按各自实际调用及协议检查。三个候选journal共2,496个宽块，每块严格为65,504字节／8,188个相同u64，完整位于op5 stdout。[133]
+
+| 原始输入节点 | 原入口秒数 | 窄分块秒数 | 原物理journal字节 | 窄分块物理字节 |
+| --- | ---: | ---: | ---: | ---: |
+| 28 | 2.532810054 | 2.371225846 | 948,270 | 830,102 |
+| 78 | 2.532933012 | 2.270815299 | 948,507 | 830,379 |
+| 299 | 2.479886187 | 3.077535604 | 948,233 | 830,456 |
+
+这些是固定顺序的组件配对，不是统计提速结论。第三组编译器与子进程elapsed也上升，但这不足以确定归因。**正确性组件通过；性能HOLD，默认不采纳，不追加采样刷结果。** 后续纯数据读回完整重放既有比较器，并核对110个原件／19,198,132展开字节；它不是另一个独立算法证明。整个3,223,658字节ZIP及关键原始JSON已由Root从公开commit完整读回并重算Git身份。读取器自己的中断与JSON整数键／字符串键差异均保留，只修正精确0..3键表示，没有重跑产品。[133]
+
+Runtime **8899afe14031749ccfcfae9b99b9e028cf5276b2** 新增显式已安装原生Worker联调准入：绑定实际native-v2完整冷报告、正常安装回执、完整安装库存、subject／ledger／authority、HIASET01包、policy编译来源及精确12工具目录。8项纯数据控制通过／零跳过；实际文件捕获与安装执行没有借此宣告通过。Root已核两份完整源码、完整9,753项树，并通过完整逆补丁恢复上一版两文件；此提交仍保持原main和69个既有函数全文，Session和命令入口在后继接线。[134]
+
+原安装自重建rc65仍保留。旧源码拒绝合法可见父PID1的确定缺陷已修正，并存在于当前完整作者和HIA中；原失败没有记录唯一分支，不能把共享退出码解释成唯一已观测原因。更直接的未完成接点是：当前正常installed-source-rebuild虽运行安装内入口，compiler、cold report和native source仍来自原工作目录。它不能证明原工作目录不可用后仍可重建。旧独立owned-input模块不在当前产品树；下一步须将真实同源输入归属接入正常交付，再取得实际产品资格。[135]
+
+现场手机通过三个有界只读任务确认：XT2551_3、Android16、API36、arm64-v8a、SM8750、AArch64内核。没有安装APK或执行新HIA目标；这说明当前手机的实际OS／ABI，不等于Linux x86-64自举链可在手机直接运行。公共记录省略设备序列号和SSH身份，原任务保留其真实输出。[136]
 
 ## 二、独立语言与直接机器码究竟意味着什么
 
@@ -329,7 +349,7 @@ leaf 比较保留了完整输入正确性和 ABI 约束，但计时没有包括 
 [68]: evidence/archive-get-component-38b4/v1/README.md
 [69]: https://github.com/TrillionniumFoundation/Hepta/commit/573ee13e6b0a2034bbca493950f392168d099e7a
 [110]: https://github.com/TrillionniumFoundation/Hepta/blob/7e9b27d170fb0c8e653e0c9fa73d4b0b5994bdc5/hepta/hia_verified_simd_check.py
-[112]: evidence/current-progress-38b4/v18/COMPLETE_REPOSITORY_INVENTORY.json
+[112]: evidence/current-progress-38b4/v19/COMPLETE_REPOSITORY_INVENTORY.json
 [113]: https://github.com/TrillionniumFoundation/Hepta/tree/36b5569a6e2cd7245ed06a5b3cdc7793dbbb8c20/docs/audit/evidence/native-archive-lz-branches-38b4/final-current-construct-original-v1
 [114]: https://github.com/TrillionniumFoundation/Hepta/actions/runs/49752910836
 [115]: https://github.com/TrillionniumFoundation/Hepta/actions/runs/49751622283
@@ -351,3 +371,11 @@ leaf 比较保留了完整输入正确性和 ABI 约束，但计时没有包括 
 [129]: https://github.com/TrillionniumFoundation/Hepta/commit/35a4c65b8c289c7aa2c401bc9ea324f8aabc035e
 [130]: evidence/current-progress-38b4/v18/CURRENT_PACKAGE_NORMAL_RESULT.json
 [131]: https://github.com/TrillionniumFoundation/Hepta/tree/4deabfe9d827404c5f5c6a65513d139fa1ab9cbe/docs/audit/evidence/native-worker-release-ledger-binding-38b4/v1
+
+[132]: https://github.com/TrillionniumFoundation/Hepta/blob/0878c95a88b0390a905b24ab8a112265fe9ed143/docs/audit/evidence/current-progress-38b4/v19/COMBINED_NORMAL_INPUT.json
+[133]: https://github.com/TrillionniumFoundation/Hepta/tree/d21f28de6d7e3be0d4d5d1efd1419619748c90e1/docs/audit/evidence/native-archive-lz-branches-38b4/uniform-stdout-ordinary-op5-v1/originals
+[134]: https://github.com/TrillionniumFoundation/hepta-runtime/tree/d5cd9a5fe2fb1251fee4c6e49152887312d1fdcb/docs/audit/evidence/installed-native-scene-admission-38b4/v1
+[135]: https://github.com/TrillionniumFoundation/Hepta/blob/bedd8006fccf1c39649c04b0e2c2399a6f7c7417/docs/audit/evidence/gate03-current-source-readonly-38b4/v1/README.md
+[136]: evidence/current-progress-38b4/v19/PHONE_PLATFORM_READONLY.json
+
+[137]: evidence/current-progress-38b4/v19/COMBINED_PACKAGE_NORMAL_RESULT.json
