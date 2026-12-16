@@ -1,0 +1,13 @@
+# Native MCP public tool counts — exact source controls
+
+The fixed C703 catalog contains twelve HIA tools. The ordinary SDK adds request history, archive and usage (fifteen); the versioned service adds two job controls (seventeen). The prior complete eleven-tool catalog still yields fourteen/sixteen. Resource-read remains a private service alias.
+
+Source `d5cfa9e88633d873da4fa63eb27c1dfd73e03eea` has exactly five changes relative to `1900c0382b5bd5a4fd4dc6d39f94f0c3a46b17b0`. Existing executable aliases, wire ABI, source capture, installed reader comparison, Worker authority and adoption CAS remain unchanged. Twenty-three existing test methods remain; twenty-one bodies are unchanged and two only update the four count expectations. Eight new data/source controls passed with zero skips.
+
+The original 180-second call plus 3/3-second cleanup limits remain. The process returned 0 in 1.269985173 seconds, and all eight methods completed in 0.662 seconds; outer observation took 2.158643573 seconds. All 3,638 files (46,948,283 bytes) of the independent partial source view were equal before/after, as asserted by the successful observer. This is not a full product checkout or installed/native qualification. Fixed-template GNU binutils are used by the original specifications reader, but no resulting native executable was launched.
+
+The executor went offline after terminal success and full console/stdout/stderr retrieval. The public small originals are complete and hash-checked. `RESULT_FROM_ORIGINAL_STDOUT.json` is a deterministic rendering of the original full stdout object, not an independent read of the saved file. The two complete physical snapshot files remain pending retrieval; no rerun was made. Historical descendant inventory completeness is false, so no ECHILD or complete historical process-tree claim is made.
+
+The current normal protocol-03 entry comparison uses the actual 20,753-byte 1900c0 source (including its scalar-workspace tail), not the older workspace-only golden. Its generated data differs only at the two count literals. The complete original profile and selection byte oracles are retained inside the new tests. The separate existing workspace-only legacy controls are unchanged and were not requalified.
+
+A common-source normal writer must regenerate the job-control release DAG and the protocol-03 entry recipe, then their complete normal consumer gates must run. Runtime's tested twelve-tool source and this Hepta count repair do not certify a newly installed release, do not update the live old catalog, and do not transfer any prior Worker/cold qualification.
