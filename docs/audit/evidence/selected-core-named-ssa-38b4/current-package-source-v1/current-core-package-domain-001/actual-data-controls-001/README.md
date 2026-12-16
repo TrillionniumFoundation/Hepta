@@ -1,0 +1,7 @@
+# Actual five current Core package source-domain data controls
+
+The fixed source `35a4c65b8c289c7aa2c401bc9ea324f8aabc035e` passed exactly five data controls with no skips. The original 180-second child budget and 3/3-second cleanup were retained. Both complete 11,433-file physical maps are byte-identical. The original eight whole-package controls have not run; they require fresh normal reader/profile/history outputs for a separately fixed final input.
+
+All nine original regular output files, including both complete maps and the complete Git input index, are retained in `DATA_ORIGINALS.tar.gz`; each member is listed and fully read back. The original public Git fetch timeout is preserved separately from product status. Ten missing blobs, six full trees and the exact 313-byte public commit were reconstructed as source data with matching Git object hashes, independently read back using git cat-file, then checked out cleanly before the test process. No old physical identity was reused. The uncaught original fetch wrapper did not preserve its partial Git stdout/stderr; this limitation is recorded explicitly.
+
+No project native image, VM, Worker, installation or final target was executed. A source-domain data result is not a cold report, an installed product, or executed-Python-code attestation. The default 1,913/1,912 domain and all original eight test-method source bytes remain unchanged. The explicit caller/package selection is separate from the default native distribution's release-contract/cold admission.
