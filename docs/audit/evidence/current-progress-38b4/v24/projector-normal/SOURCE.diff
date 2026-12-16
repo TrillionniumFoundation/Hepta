@@ -1,0 +1,11 @@
+--- /tmp/hia-native-budgeted-projection-001/read_normal_build_originals.py
++++ read_original.py
+@@ -1,7 +1,7 @@
+ """Independent standard-library full readback of the one actual three-call build."""
+ from pathlib import Path
+ import hashlib,json,os,stat,struct,time
+-HERE=Path(__file__).resolve().parent;BUILD=HERE/'normal-build-v1';ACTUAL=BUILD/'attempt001';OUT=HERE/'normal-build-readback-v2'
++HERE=Path('/tmp/hia-native-budgeted-projection-001');BUILD=HERE/'normal-build-v1';ACTUAL=BUILD/'attempt001';OUT=Path('/tmp/hia-root-active-38b4/projector-normal-peer-v1/results')
+ def pin(b):return {'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest(),'git_blob':hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()}
+ def stamp(x):return [x.st_dev,x.st_ino,x.st_mode,x.st_nlink,x.st_uid,x.st_gid,x.st_size,x.st_mtime_ns,x.st_ctime_ns]
+ def read(p):
