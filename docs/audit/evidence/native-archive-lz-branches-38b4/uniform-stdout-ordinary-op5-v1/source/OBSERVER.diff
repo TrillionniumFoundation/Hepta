@@ -1,0 +1,37 @@
+--- retained-generic-observer.py
++++ ordinary-positive-op5-observer.py
+@@ -3,12 +3,12 @@
+ import hashlib,json,os,platform,sys,time
+ from observation_io import capture,error_record,pin,require_pin,save_json,snapshot_paths
+ HERE=Path(__file__).resolve().parent
+-INPUT_PIN={'bytes': 6329, 'sha256': 'b32b367aa6d0b20db21451938268f083752427b4c560e97cd3db8a5a279346e1', 'git_blob': '81e1e8a0a292d4d582e964ddfcdd90387c8d56d4'}
++INPUT_PIN={'bytes': 8008, 'sha256': '2e1899b3fff07587a801f330fb97e160d701a65ab4f7f187b6a8a84ec246e159', 'git_blob': '651fe66ac10de6edd9f9eb2c07460b6b6891bc8d'}
+ 
+ def main():
+     os.umask(0o077);out=HERE/'attempt001';out.mkdir(mode=0o700)
+     started=time.monotonic_ns();before=None;error=None
+-    result=dict(schema='hepta.private-wide-chunks.positive-journal-observation.v1',status='STARTED',whole_cold_qualified=False,installed_entry_executed=False,target_programs_executed=False,statistical_speedup_claimed=False,executed_python_code_attested=False)
++    result=dict(schema='hepta.private-uniform-stdout.ordinary-op5-observation.v1',status='STARTED',whole_cold_qualified=False,installed_entry_executed=False,normal_target_calls_planned=192,statistical_speedup_claimed=False,executed_python_code_attested=False)
+     paths=[HERE/'INPUTS.json',HERE/'observe.py']
+     try:
+         raw,_=capture(HERE/'INPUTS.json');require_pin(raw,INPUT_PIN);config=json.loads(raw)
+@@ -29,9 +29,9 @@
+         phase_raw,_=capture(out/'phase/RESULT.json');phase=json.loads(phase_raw);result['phase_result']=pin(phase_raw)
+         if receipt.get('status')!='OWNED_PROCESS_COMPLETED' or receipt.get('returncode')!=0 or receipt.get('timed_out') or not receipt.get('cleanup',{}).get('complete') or not receipt.get('cleanup',{}).get('observed_echild'):
+             raise RuntimeError('original owned component did not complete')
+-        if phase['status']!='FINITE_JOURNAL_PAIR_PASS' or len(phase['calls'])!=6 or len(phase['pairs'])!=3 or not phase['complete_frozen_input_bytes_and_physical_identity_unchanged']:
++        if phase['status']!='ORDINARY_OP5_JOURNAL_PAIR_PASS' or len(phase['calls'])!=6 or len(phase['pairs'])!=3 or not phase['complete_frozen_input_bytes_and_physical_identity_unchanged']:
+             raise RuntimeError('finite journal component did not pass')
+-        result['status']='FINITE_JOURNAL_PAIR_PASS'
++        result['status']='ORDINARY_OP5_JOURNAL_PAIR_PASS'
+     except BaseException as exc:
+         error=exc;result['error']=error_record(exc);result['status']='FAIL'
+     finally:
+@@ -41,6 +41,6 @@
+         result['wall_ns']=time.monotonic_ns()-started;save_json(out/'RESULT.json',result)
+     print(json.dumps({k:result.get(k) for k in ('status','wall_ns','error')}))
+     if error is not None:raise error
+-    if result['status']!='FINITE_JOURNAL_PAIR_PASS':raise RuntimeError('finite journal observation failed')
++    if result['status']!='ORDINARY_OP5_JOURNAL_PAIR_PASS':raise RuntimeError('finite journal observation failed')
+ 
+ if __name__=='__main__':main()
