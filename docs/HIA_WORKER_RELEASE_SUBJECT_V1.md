@@ -143,3 +143,64 @@ replay through a release change, lease lifetime, restart recovery and
 retirement require their own actual integrated evidence. Collection identity,
 installed Worker/capsule identity and a process lease are separate subjects.
 No removal or garbage collection is implemented by this author.
+
+## Complete private-ledger preparation
+
+The older release-only argument set remains a subject/configuration preparation
+interface. Starting from a configuration without a selected release, its output
+does not yet contain the private ledger selection required by Runtime.
+Do not interpret that intermediate output as a ready or activated Worker.
+
+For a complete reviewable configuration, the same entrypoint additionally
+accepts all three arguments together:
+
+```text
+--worker-release-ledger-inputs /absolute/operator/ledger-inputs.json
+--worker-release-ledger-inputs-sha256 COMPLETE_RAW_INPUTS_SHA256
+--worker-release-ledger-output /absolute/operator/new-ledger-config.json
+```
+
+The input document is canonical UTF-8 JSON using the existing fixed helper's
+encoding: recursively sorted keys, compact separators, literal UTF-8, and a
+single final LF. Its exact fields are `schema`, `policy_image`,
+`policy_source`, `helper`, `modules`, and `journal_root`; schema is
+`hepta.hia.worker-release-ledger-inputs.v1`. Each of the three file rows and
+the seven module rows is exactly `{"path": ABSOLUTE_PATH, "sha256": SHA256}`.
+The seven module names and actual helper configuration format are unchanged
+from [the fixed helper contract](HIA_INSTALLED_RELEASE_LEDGER_HELPER_V1.md).
+The policy image is a real operator-pinned input; preparing this configuration
+does not grant that image native semantic qualification.
+
+The author captures the complete input document, original Runtime configuration
+and all ten implementation/policy inputs with the existing helper's bounded
+ordinary-file capture. It checks every SHA and physical identity, exact module
+closure, path/inode aliases, path policy and overlap. It retains these captures
+through subject preparation and rechecks them before publication. No helper
+module from those input rows is imported or executed during preparation.
+
+The Runtime configuration must explicitly contain the six fields used by
+`Authority::capture`: Worker host, that host's SSH target, remote state directory
+and `execution_mode: "operator"`, controller `state_dir`, and Worker
+`state_root`. The host platform is explicitly Linux. Defaults or an independently
+chosen authority digest are not inferred. The author hashes the same sorted
+six-field UTF-8 JSON without a final LF. It also requires explicit read/write
+prefixes and protected-prefix lists. Actual source and output paths remain
+within the original configured policy.
+
+After the existing native subject preparation succeeds, the author uses its
+actual complete bytes to fill the helper configuration's subject path/hash,
+fills the derived authority, and preserves all actual policy/helper/module pins.
+It publishes the subject (0400), complete helper configuration (0400), then
+Runtime configuration (0600), each without replacement. The last configuration
+contains both subject fields and both
+`worker_release_ledger_config/worker_release_ledger_sha256` fields. A failure
+before final publication may leave unused immutable prepared files; it does not
+publish a configuration referring to an unpublished helper configuration.
+
+This path does not inspect, create, initialize, recover or release a journal.
+Its receipt explicitly reports `journal_initialization_performed:false` and
+`journal_state_observed:false`. Presence of a journal directory is not an
+initialization receipt. The existing explicit `--initialize-offline` helper
+mode remains separate and still requires its own actual native policy result.
+Preparation does not activate Runtime, run Worker business, alter original
+owner keys, authorize retirement, or loosen cold/package/entry admission.
