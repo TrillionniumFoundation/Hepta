@@ -1,0 +1,18 @@
+{
+  "actual_first_reader_failure": "Pure data assertion wrongly required every target process to exit 0. Original full process evidence already records 1076 exit-0 and 100 SIGILL targets for each signed phase. Journal record status 0 is a different field.",
+  "correction": "Require the receipt exit/wait status to exactly agree with the original target trace: exit 0, or original SIGILL with signed-u64 -4 and Linux wait status 4/132. Preserve all complete/flush/reaped fields, no-timeout predicate and all raw times. Require exact 1076/100 aggregate for each original phase.",
+  "native_executions": 0,
+  "new_fault_runs": 0,
+  "original_failure_retained": true,
+  "retained": {
+    "bytes": 17816,
+    "git_blob": "dddf094f0c215dbdbf03d191a5686e1740aaaecf",
+    "sha256": "26b2901355789d2b9fe705b068c2f88b33f34df7b4dcbc331ba9671050bdbb56"
+  },
+  "schema": "hepta.original-cold-timing-reader-terminal-status-correction.v1",
+  "successor": {
+    "bytes": 18167,
+    "git_blob": "a7a4e4ca1b84b335406010d48c046a0235b33f3d",
+    "sha256": "162398a8241c9deb69b399389153e05f521d3fb15d69c59fb3f0e7dbae4d1b8b"
+  }
+}
