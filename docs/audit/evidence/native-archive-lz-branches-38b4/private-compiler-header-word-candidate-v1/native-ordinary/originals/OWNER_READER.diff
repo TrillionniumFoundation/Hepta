@@ -1,0 +1,12 @@
+--- read_compiler_owner.py
++++ read_compiler_owner_v2.py
+@@ -18,7 +18,8 @@
+ assert (request["qualification_seconds"],request["cleanup_seconds"])==(180,3)
+ assert request["deadline_ns"]-request["started_ns"]==180000000000
+ assert request["env"]=={"LANG":"C","LC_ALL":"C","PATH":"/usr/bin:/bin","PYTHONDONTWRITEBYTECODE":"1"}
+-assert owner["parent_pid"]==request["parent_pid"] and request["started_ns"]<=owner["qualification_started_ns"]<request["deadline_ns"]
++assert owner["events"][0]["kind"]=="qualification_started" and owner["events"][0]["pid"]==owner["qualification_pid"]
++assert owner["parent_pid"]==request["parent_pid"] and request["started_ns"]<=owner["events"][0]["monotonic_ns"]<request["deadline_ns"]
+ assert owner["exit_observed_before_deadline"] and not owner["event_overflow"] and not owner["interrupted_signals"]
+ assert outer["owner"]==dict(owner,receipt_sha256=pin(ownerraw)["sha256"],supervisor_returncode=0)
+ stdout=(A/"phase.stdout").read_bytes()
