@@ -61,6 +61,106 @@ def retained_compilation_bytes(compilation):
 
 
 class SelfhostSourceTests(unittest.TestCase):
+    def test_authoring_constant_wraps_match_independent_Core_integer_semantics(self):
+        from hepta.hia_program import execute_program
+        from tools.generate_hia_selfhost import fold_authoring_constants
+        widths = {'u8': 8, 'u16': 16, 'u32': 32, 'u64': 64, 'usize': 64,
+                  'i8': 8, 'i16': 16, 'i32': 32, 'i64': 64, 'isize': 64}
+        for source_type, width in widths.items():
+            signed = source_type.startswith('i')
+            low = -(1 << (width - 1)) if signed else 0
+            high = (1 << (width - 1)) - 1 if signed else (1 << width) - 1
+            for value in sorted({low, high, 0, 1, -1 if signed else high - 1}):
+                for target_type in widths:
+                    with self.subTest(source=source_type, target=target_type, value=value):
+                        source = ('hia-asm.v1 hepta.hia.program.v8 literal_cast\n'
+                            f'fn f0() -> ({target_type}) effects() entry(b0)\nblock b0()\n'
+                            f'  x:{source_type} = const() {{"value":{value}}}\n'
+                            f'  y:{target_type} = int.cast(x) {{"mode":"wrap"}}\n'
+                            '  ret(y)\nend\n')
+                        original = assemble_program(source).as_dict()
+                        saved = deepcopy(original)
+                        candidate = fold_authoring_constants(original)
+                        self.assertEqual(original, saved)
+                        self.assertEqual(execute_program(candidate, 'f0', [])['values'],
+                                         execute_program(original, 'f0', [])['values'])
+                        self.assertEqual(len(candidate['functions'][0]['blocks'][0]['ops']), 1)
+            for operation in ('int.add.wrap', 'int.sub.wrap', 'int.mul.wrap'):
+                for left, right in ((high, 1), (low, 1), (high, high), (low, low)):
+                    with self.subTest(typ=source_type, op=operation, left=left, right=right):
+                        source = ('hia-asm.v1 hepta.hia.program.v8 literal_arithmetic\n'
+                            f'fn f0() -> ({source_type}) effects() entry(b0)\nblock b0()\n'
+                            f'  a:{source_type} = const() {{"value":{left}}}\n'
+                            f'  b:{source_type} = const() {{"value":{right}}}\n'
+                            f'  answer:{source_type} = {operation}(a,b)\n'
+                            '  ret(answer)\nend\n')
+                        original = assemble_program(source).as_dict()
+                        candidate = fold_authoring_constants(original)
+                        self.assertEqual(execute_program(candidate, 'f0', [])['values'],
+                                         execute_program(original, 'f0', [])['values'])
+
+    def test_authoring_constants_preserve_parallel_edges_and_checked_effect_order(self):
+        from hepta.hia_program import execute_program
+        from hepta.hia_program_runtime import HIAProgramTrap, _Machine, _Owner, _View
+        from tools.generate_hia_selfhost import fold_authoring_constants
+        source = '''hia-asm.v1 hepta.hia.program.v8 literal_edges
+fn f0(which:bool) -> (u64,u64) effects() entry(start)
+block start(which:bool)
+  one:u64 = const() {"value":1}
+  two:u64 = int.add.wrap(one,one)
+  also_two:u64 = const() {"value":2}
+  branch which left(two,one) right(one,also_two)
+block left(a:u64,b:u64)
+  ret(a,b)
+block right(c:u64,d:u64)
+  ret(c,d)
+end
+'''
+        original = assemble_program(source).as_dict()
+        candidate = fold_authoring_constants(original)
+        for which, expected in ((True, [2, 1]), (False, [1, 2])):
+            for document in (original, candidate):
+                self.assertEqual(execute_program(document, 'f0', [which])['values'], expected)
+        source = '''hia-asm.v1 hepta.hia.program.v8 literal_effects
+fn f0(o:mutbuf) -> (u64) effects(read,write,trap) entry(start)
+block start(o:mutbuf)
+  at:usize = const() {"value":0}
+  byte:u8 = const() {"value":7}
+  _ = buffer.store(o,at,byte)
+  zero:u64 = const() {"value":0}
+  ignored:u64 = int.div.checked(zero,zero)
+  answer:u64 = const() {"value":42}
+  ret(answer)
+end
+'''
+        original = assemble_program(source).as_dict()
+        candidate = fold_authoring_constants(original)
+        self.assertTrue(any(op['op'] == 'int.div.checked'
+                            for op in candidate['functions'][0]['blocks'][0]['ops']))
+        for document in (original, candidate):
+            checked = assemble_program(render_assembly(document))
+            for capacity, error, expected in ((0, 'bounds', b''), (1, 'division_by_zero', b'\x07')):
+                owner = _Owner(-1, bytearray(b'\xa5' * capacity))
+                machine = _Machine(checked, 10000, 1 << 20, None, 128)
+                with self.assertRaises(HIAProgramTrap) as trapped:
+                    machine.invoke(checked.as_dict()['functions'][0], [_View(owner, True)])
+                self.assertEqual(trapped.exception.code, error)
+                self.assertEqual(bytes(owner.data), expected)
+
+    def test_authoring_constant_pass_rejects_invalid_literals_before_elimination(self):
+        from tools.generate_hia_selfhost import fold_authoring_constants
+        document = assemble_program('''hia-asm.v1 hepta.hia.program.v8 invalid_discarded_literal
+fn f0() -> (u8) effects() entry(b0)
+block b0()
+  discarded:u8 = const() {"value":0}
+  answer:u8 = const() {"value":1}
+  ret(answer)
+end
+''').as_dict()
+        document['functions'][0]['blocks'][0]['ops'][0]['attrs']['value'] = 256
+        with self.assertRaises(HIAProgramRejected):
+            fold_authoring_constants(document)
+
     def test_private_scanner_words_preserve_full_value_and_zero_high_bytes_in_Core_VM(self):
         import ast
         from tools.generate_hia_selfhost import Builder, source_program

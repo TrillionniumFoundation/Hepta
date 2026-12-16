@@ -94,6 +94,7 @@ jobs:
               'tests.test_hia_program_selfhost.SelfhostBuildSourceTests',
               'tests.test_hia_selfhost_word_io.WordIOSourceTests',
               'tests.test_hia_selfhost_emitter_words.EmitterSourceTests',
+              'tests.test_hia_selfhost_literal_codegen.LiteralCodegenSourceTests',
               'tests.test_hia_word_memory',
               'tests.test_hia_sha256_stream_native.Sha256StreamSourceTests',
               'tests.test_hia_sha256_native.Sha256HiaSourceTests',
@@ -319,6 +320,8 @@ jobs:
           tests.test_hia_scalar_leaf_frame_native
           tests.test_hia_agent_native_scalar_leaf
       - name: Native applications and actual Core memory controls
+        env:
+          HEPTA_HIA_LITERAL_CODEGEN_EVIDENCE: ${{ runner.temp }}/hia-literal-codegen
         run: |
           python -B - <<'PYTEST'
           import unittest
@@ -343,6 +346,7 @@ jobs:
               'tests.test_hia_native_startup_isolation',
               'tests.test_hia_json_preflight_native',
               'tests.test_hia_selfhost_emitter_words',
+              'tests.test_hia_selfhost_literal_codegen',
               'tests.test_hia_host_region',
               'tests.test_hia_host_region_admission_transaction',
               'tests.test_hia_host_region_borrow_admission',
