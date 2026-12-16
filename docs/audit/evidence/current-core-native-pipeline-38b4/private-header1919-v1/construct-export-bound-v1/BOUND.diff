@@ -1,0 +1,133 @@
+--- unbound-observer
++++ actual-fresh-originals-bound-observer
+@@ -21,17 +21,21 @@
+ import urllib.request
+ import zipfile
+ 
+-PREPARED_FROM_TREE = None
+-PREPARED_FROM_BYTES = None
+-ORIGINAL_NORMAL_RUN = None
+-ORIGINAL_NORMAL_JOB = None
+-ORIGINAL_NORMAL_RUNNER = None
+-ORIGINAL_NORMAL_RUNNER_TREE = None
+-ORIGINAL_NORMAL_OBSERVER_PIN = None
+-NORMAL_ARCHIVE_MEMBER_COUNT = None
+-NORMAL_ARCHIVE_PART_COUNT = None
+-NORMAL_ARCHIVE_EXPANDED_BYTES = None
+-NORMAL_OUTER_PIN = None
++PREPARED_FROM_TREE = '6af70ab8737fd0326fb34ca4b0a5728c84902939'
++PREPARED_FROM_BYTES = 727659582
++ORIGINAL_NORMAL_RUN = 49846639333
++ORIGINAL_NORMAL_JOB = 153594356112
++ORIGINAL_NORMAL_RUNNER = 'e0897541ffd0c249ca58eb639d6e10d36ef39561'
++ORIGINAL_NORMAL_RUNNER_TREE = 'fa1a008f465120a1b871d481bf300be0a048f2dd'
++ORIGINAL_NORMAL_OBSERVER_PIN = {'bytes': 51144,
++ 'git_blob': 'e670e0f2f7d34719db5ad1fc9edd408c4ba354eb',
++ 'sha256': 'b1c94da1f7d1214756969234c25c7207c8f23430716b65eb7448713144735ef0'}
++NORMAL_ARCHIVE_MEMBER_COUNT = 333
++NORMAL_ARCHIVE_PART_COUNT = 4
++NORMAL_ARCHIVE_EXPANDED_BYTES = 47911927
++NORMAL_OUTER_PIN = {'bytes': 317902,
++ 'git_blob': '5af6f6c15aa644ffcb1ae7a5401305e2f447de78',
++ 'sha256': 'c7359149f364c4544e92339ef7603410f7d8fb8da4655f2628c0765b631e1169'}
+ NORMAL_CHANGED_COUNT = 0
+ NORMAL_CHANGED_PATHS = ()
+ EXPECTED_SEED_SOURCES = {'examples/hia_bootstrap/cold_build_entry.hepta': {'bytes': 427812, 'sha256': '8384e2d9a88958b33b4e30be36de58d81562a4843023d26a62ae65a790f3c71d'}, 'examples/hia_bootstrap/cold_build_entry_packer.hepta': {'bytes': 26815, 'sha256': '13fbecda8df44d6baa0524e7cf200ad9d3da9c481f48cbc86c6e26834d428326'}, 'examples/hia_bootstrap/cold_qualification_driver.hepta': {'bytes': 376461, 'sha256': 'cf190d253431fac254f92354d4f3389edd0a93bab93b2bf7d6105c86b7f9b40c'}, 'examples/hia_bootstrap/cold_qualification_driver_packer.hepta': {'bytes': 21675, 'sha256': 'ef03ea3c8ba5d4f2beb9140f5363b8d2f2afe94f0d943ba4eab527c4a33e741a'}, 'examples/hia_bootstrap/cold_replay_owner.hepta': {'bytes': 142391, 'sha256': '20f77455c9890c377da01ab215b11b8bfaf9e11c5f5cbacb42184f70d62ea3c4'}, 'examples/hia_bootstrap/cold_replay_owner_packer.hepta': {'bytes': 18767, 'sha256': '38042b0e5789148bd36155d59e986d6a09c5a0821b80755639b968fcb84ab4fc'}, 'examples/hia_bootstrap/cold_sha256_alias_packer.hepta': {'bytes': 9032, 'sha256': '71e4d062e30c03d436ed1b7651652331b3dc5030929d02c69caeb485623274f7'}, 'examples/hia_bootstrap/cold_sha256_nonalias_rolling.hepta': {'bytes': 57761, 'sha256': '4f357a9d36c14aad381b9b35440fae48f7f656251954d576ad4487660f0fa6a0'}, 'examples/hia_bootstrap/cold_sha256_stream.hepta': {'bytes': 73499, 'sha256': 'd2edf6e888abc06ae9dae60ee36f84772d5f9b49b52a40d0dc510265acbf955f'}, 'examples/hia_bootstrap/cold_source_bootstrap_entry.hepta': {'bytes': 433463, 'sha256': '93f60d8015e92b3b7ace51c0d3a7354b236daa77af4c54ccc8d75a0d71e00fb7'}, 'examples/hia_bootstrap/cold_source_bootstrap_entry_packer.hepta': {'bytes': 26826, 'sha256': '9f81a2b07e0aa89c9725e70eb967c7171ab26ea6e9e4d64a7882b321ec77b2a1'}, 'examples/hia_bootstrap/seed_backend_filter_packer.hepta': {'bytes': 14278, 'sha256': 'f41a8c261e8e0fee158b7c932745249f64a9190cba8f00eb2266ace0259c2633'}, 'examples/hia_bootstrap/seed_cold_bulk_word_backend.hepta': {'bytes': 177218, 'sha256': '33732eea6047b6a6289dc9d9f8cd4844036fc18206c9ae85967b50eab6e6b4f5'}, 'examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta': {'bytes': 178161, 'sha256': '3779169e35d69f5a4bb081fd95b0fa9a7b539ed4e2fd850f644940cbdd46b166'}, 'examples/hia_bootstrap/seed_word_backend.hepta': {'bytes': 122554, 'sha256': 'dd4f080c48475fa10ac069b94991bf43b265a658a335039240db692c51d85329'}, 'examples/hia_bootstrap/source_contract_generate.hepta': {'bytes': 107617, 'sha256': '3e5d2eac075e0ab85ac22fa8cd1bde0c34ca9635d0cc520affe8db81504561ff'}}
+@@ -39,14 +43,18 @@
+ EXPECTED_PRODUCTS = ('hia-source-contract', 'tmp-build-entry-packer', 'tmp-build-entry-policy', 'tmp-cold-sha256-flat', 'tmp-source-bootstrap-entry-packer', 'tmp-source-bootstrap-entry-policy')
+ ORIGINAL_ROOT_ROWS = [{'bytes': 2253647, 'name': 'hia-seed-assembly', 'sha256': '671a968198e651e79e87a17a1ca3cf2fddcfaaf37572666479b9057ff670968c'}, {'bytes': 418284, 'name': 'hia-seed-projector', 'sha256': 'bded06c364aa15811da6f3d005b31e06342df6261705db636692d73f41e37369'}, {'bytes': 150975, 'name': 'hia-seed-backend', 'sha256': 'd7d02d3dcd889c18e95645857df2b36871319ed11734df2ab4d9a8f42a1b66fb'}, {'bytes': 14373, 'name': 'hia-seed-filter-pack', 'sha256': 'bd9f7c5d09a044737c549f860a581bb44e9d5e007fd9dd1ce15524cafff918f0'}, {'bytes': 515477, 'name': 'hia-cold-qualification-driver', 'sha256': 'a741e4a0bc27f7f5bd4820080913f80a999957e4fa51b49df1655c26977693de'}, {'bytes': 155730, 'name': 'hia-independent-subprocess', 'sha256': '85d1e1a6b05351a4bc35ec210b69fa86d32ea7f63dfb629c477d93af606ee99b'}, {'bytes': 169691, 'name': 'hia-cold-process-owner', 'sha256': 'c1afe45376530e8a59b40164b85ee54a129d158fccf33fc45d0f7f91818d49c6'}]
+ 
+-HEAD = None
+-TREE = None
+-PREPARED_FROM = None
+-COUNT = None
+-SOURCE_BYTES = None
++HEAD = '352d4edc034859c31fc18eb33c47b36e7d79ee65'
++TREE = '6af70ab8737fd0326fb34ca4b0a5728c84902939'
++PREPARED_FROM = '352d4edc034859c31fc18eb33c47b36e7d79ee65'
++COUNT = 11465
++SOURCE_BYTES = 727659582
+ AUTHORITY_SHA256 = '8f6c00e4c2db454dce8c5a1ecc8a1d536cdfa6689e589b97c09e53f511dd9c35'
+-PREPARATION_PIN = None
+-PRESEED_PIN = None
++PREPARATION_PIN = {'bytes': 40204,
++ 'git_blob': '87913e3a4474650b22a2265d3e31fb4b7648d025',
++ 'sha256': 'b910668455c7b2ec802364e9abfcdf83b816cb28dd2800bdcfaf81b5d597cea5'}
++PRESEED_PIN = {'bytes': 67557,
++ 'git_blob': 'ce8e81a07a9d1f0406f0addc3f20b584cb965e48',
++ 'sha256': '4a275ac6fdcacaf82e516741b897c329871b276eeecf02d4869688662647794a'}
+ ORIGINAL_EXECUTION_PIN = {'bytes': 2353, 'sha256': 'f4a0b8e5ee43ce2d26d9840405aa981893d82ad0744aca46ed4cdbe20544480d'}
+ CURRENT_EXECUTION_PIN = {'bytes': 2353, 'sha256': '32c1c8bc02a00e21dc60ad89aee1107d7c97fe052cb1a3bbcd97ac9d421f3610'}
+ RUNNER_BRANCH = 'audit/hia-private-header-core-pipeline-construct-export-38b4-v1'
+@@ -63,8 +71,69 @@
+     'source-qualification-phases-check', 'release-contract-check',
+ )
+ 
+-PUBLIC_INPUTS = None
+-ROOTS = None
++PUBLIC_INPUTS = {'normal/ARTIFACT_MANIFEST.json': {'bytes': 111359,
++                                   'commit': '08f6038fe8eaa8d82a40bf4eba553b0edd02f6b4',
++                                   'git_blob': '33f77532d3f37f1a2efcef8aea7ff0176056c92e',
++                                   'path': 'docs/audit/evidence/current-core-native-pipeline-38b4/private-header1919-v1/fresh-same-head-originals-v1/ARTIFACT_MANIFEST.json',
++                                   'sha256': '50efd19779963a76c56ddf6adb386989bcf793fe75ec23b3708388f4ab1e5f4e'},
++ 'normal/actions-original.zip': {'bytes': 9719587,
++                                 'git_blob': 'd07e538e7b7241fce2a5911678af10631e4f760f',
++                                 'parts': ({'bytes': 3145728,
++                                            'commit': '08f6038fe8eaa8d82a40bf4eba553b0edd02f6b4',
++                                            'git_blob': '34c33bfd5daaf14c200aa7cd079e20c4cf7d4152',
++                                            'path': 'docs/audit/evidence/current-core-native-pipeline-38b4/private-header1919-v1/fresh-same-head-originals-v1/artifact/part-000.bin',
++                                            'sha256': 'd4325e2d02bc0b6dd5e95ffa4868942317a7a2475b79654f52c4d651a792a8e8'},
++                                           {'bytes': 3145728,
++                                            'commit': '08f6038fe8eaa8d82a40bf4eba553b0edd02f6b4',
++                                            'git_blob': '69028e54a86185c1186146f4a16c1445f7ff312b',
++                                            'path': 'docs/audit/evidence/current-core-native-pipeline-38b4/private-header1919-v1/fresh-same-head-originals-v1/artifact/part-001.bin',
++                                            'sha256': 'ad90f9402c685a285046bb7ce4f8bc943f270e77b5a889217f3d43c478ce2617'},
++                                           {'bytes': 3145728,
++                                            'commit': '08f6038fe8eaa8d82a40bf4eba553b0edd02f6b4',
++                                            'git_blob': '09328d5007c67d51e4ed4863809d2a055fbd19fd',
++                                            'path': 'docs/audit/evidence/current-core-native-pipeline-38b4/private-header1919-v1/fresh-same-head-originals-v1/artifact/part-002.bin',
++                                            'sha256': 'f11466473fc4e8b203a828e50b5520874f3b4a2aad6ac22d4c0b2fdf46f36ee8'},
++                                           {'bytes': 282403,
++                                            'commit': '08f6038fe8eaa8d82a40bf4eba553b0edd02f6b4',
++                                            'git_blob': '30b51c4bb9fba8efd89e4a9317644328047b2fe9',
++                                            'path': 'docs/audit/evidence/current-core-native-pipeline-38b4/private-header1919-v1/fresh-same-head-originals-v1/artifact/part-003.bin',
++                                            'sha256': '602b6d87a283500df7ffa23a5ad02a5ffce30065610ea2cb6877f5b309c52784'}),
++                                 'sha256': 'deda38b41346a0eb7c5e73d3ac8a0954dbba267612a8aa3f46139cffb02e5dbb'}}
++ROOTS = [{'bytes': 2253647,
++  'git_blob': 'd158dc426261df61635677f0a862cd93c7cf0fc6',
++  'name': 'hia-seed-assembly',
++  'original_path': '/home/runner/work/_temp/hia-private-header-core-pipeline-fresh61-normal-49846639333-1/evidence/fresh-preseed/current-bootstrap/hia-seed-assembly',
++  'sha256': '671a968198e651e79e87a17a1ca3cf2fddcfaaf37572666479b9057ff670968c'},
++ {'bytes': 418284,
++  'git_blob': 'bb7477ab9733433b89bcb825346544abdb82e0a0',
++  'name': 'hia-seed-projector',
++  'original_path': '/home/runner/work/_temp/hia-private-header-core-pipeline-fresh61-normal-49846639333-1/evidence/fresh-preseed/current-bootstrap/hia-seed-projector',
++  'sha256': 'bded06c364aa15811da6f3d005b31e06342df6261705db636692d73f41e37369'},
++ {'bytes': 150975,
++  'git_blob': 'c48a3608c635c4e4054f6495df3e954cc4024844',
++  'name': 'hia-seed-backend',
++  'original_path': '/home/runner/work/_temp/hia-private-header-core-pipeline-fresh61-normal-49846639333-1/evidence/fresh-preseed/current-bootstrap/hia-seed-backend',
++  'sha256': 'd7d02d3dcd889c18e95645857df2b36871319ed11734df2ab4d9a8f42a1b66fb'},
++ {'bytes': 14373,
++  'git_blob': 'f6a53305dc9ff5e92cd183f23d06155104973ee8',
++  'name': 'hia-seed-filter-pack',
++  'original_path': '/home/runner/work/_temp/hia-private-header-core-pipeline-fresh61-normal-49846639333-1/evidence/fresh-preseed/current-bootstrap/hia-seed-filter-pack',
++  'sha256': 'bd9f7c5d09a044737c549f860a581bb44e9d5e007fd9dd1ce15524cafff918f0'},
++ {'bytes': 335609,
++  'git_blob': '096c3647e91980d787e8aff77befc85dc16a23f8',
++  'name': 'hia-cold-qualification-driver',
++  'original_path': '/home/runner/work/_temp/hia-private-header-core-pipeline-fresh61-normal-49846639333-1/evidence/fresh-preseed/current-bootstrap/hia-cold-qualification-driver',
++  'sha256': '69662d68e429818455075be4daa8034c1e8565a0dbb60a08f2fc9628f9390dcf'},
++ {'bytes': 155730,
++  'git_blob': 'c6628c3cb45c245c02cfe3d529142cfed7f2c71b',
++  'name': 'hia-independent-subprocess',
++  'original_path': '/home/runner/work/_temp/hia-private-header-core-pipeline-fresh61-normal-49846639333-1/evidence/fresh-preseed/current-bootstrap/hia-independent-subprocess',
++  'sha256': '85d1e1a6b05351a4bc35ec210b69fa86d32ea7f63dfb629c477d93af606ee99b'},
++ {'bytes': 171178,
++  'git_blob': '07d5c2961e0a632056555a67c871adb161a9bb9f',
++  'name': 'hia-cold-process-owner',
++  'original_path': '/home/runner/work/_temp/hia-private-header-core-pipeline-fresh61-normal-49846639333-1/evidence/fresh-preseed/current-bootstrap/hia-cold-process-owner',
++  'sha256': '73760d10a5084b3cf4b87385ef3f9432c9f15fa96caab699134b484ca710bcb3'}]
+ 
+ # This draft cannot create evidence or invoke the product before exact actual input binding.
+ assert all(value is not None for value in (
