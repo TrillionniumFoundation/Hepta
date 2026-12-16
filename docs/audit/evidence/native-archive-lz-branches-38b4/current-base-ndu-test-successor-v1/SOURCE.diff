@@ -1,0 +1,143 @@
+--- before/tests/test_hia_current_composition_ndu_profile.py
++++ after/tests/test_hia_current_composition_ndu_profile.py
+@@ -13,6 +13,9 @@
+ from unittest.mock import patch
+ 
+ from tools import hia_current_composition_ndu_profile as current
++# Current positive checks explicitly select the newly observed base profile.
++# Retained authority controls continue to exercise the original selector.
++from tools import hia_current_base_ndu_profile as current_base
+ from tools import generate_hia_ndu_package_members as original
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+@@ -30,6 +33,7 @@
+         return raw
+ 
+     def test_actual_declaration_replays_all_sources_and_observation(self):
++        current = current_base
+         captured = current.Capture(ROOT)
+         report, rank = current.checked_observation(captured)
+         self.assertEqual(report["source_head"], current.OBSERVED_HEAD)
+@@ -48,6 +52,7 @@
+         captured.verify()
+ 
+     def test_private_author_keeps_original_bodies_defaults_and_domain(self):
++        current = current_base
+         from hepta import hia_loaded_source as loaded
+         captured = current.Capture(ROOT)
+         private, verify = current._author_view(captured)
+@@ -71,6 +76,7 @@
+         captured.verify()
+ 
+     def test_selected_policy_is_accepted_by_general_core(self):
++        current = current_base
+         from hepta.hia_agent_assembly import assemble_program
+         raw = current.package_policy(profile=current.PROFILE)
+         document = assemble_program(raw).as_dict()
+@@ -91,8 +97,18 @@
+                 original.inventory(ROOT, profile=profile)
+         with self.assertRaisesRegex(ValueError, "unknown exact"):
+             original.inventory(ROOT, profile=current.PROFILE)
++        for value in (None, current.PROFILE, "constructor-dispatch-v99",
++                      "constructor-identity-v98", "unknown", 1):
++            with self.subTest(selector=current_base.PROFILE, value=value), self.assertRaisesRegex(ValueError, "unknown exact"):
++                current_base.package_policy(profile=value, read=forbidden_read)
++        with self.assertRaisesRegex(ValueError, "unknown exact"):
++            original.inventory(ROOT, profile=current_base.PROFILE)
++        # A retained observation must refuse the newly generated rank contract.
++        with self.assertRaisesRegex(ValueError, "complete declared input differs"):
++            current.package_policy(profile=current.PROFILE)
+ 
+     def test_changed_evidence_and_sources_refuse_before_author_selection(self):
++        current = current_base
+         names = (current.REPORT, current.CALLS, current.PREVIOUS, current.RANK,
+                  current.OBSERVER, current.AUTHORITY,
+                  "examples/hia_bootstrap/core_admission.hepta",
+@@ -109,6 +125,7 @@
+                 choose.assert_not_called()
+ 
+     def test_callback_postflight_checks_every_captured_input_after_change(self):
++        current = current_base
+         values = {"one": b"first", "two": b"second", "three": b"third"}
+         for change in ("callback-only", "physical-masked", "late-physical"):
+             with self.subTest(change=change), TemporaryDirectory() as directory:
+@@ -136,6 +153,7 @@
+                 self.assertEqual(seen, list(values))
+ 
+     def test_final_callback_cannot_change_loaded_author_after_its_last_read(self):
++        current = current_base
+         verify_capture = current.Capture.verify
+         old_code = original.inventory.__code__
+         in_postflight = False
+@@ -163,6 +181,7 @@
+             original.inventory.__code__ = old_code
+ 
+     def test_loaded_original_body_defaults_and_constants_cannot_be_reselected(self):
++        current = current_base
+         captured = current.Capture(ROOT)
+         private, verify = current._author_view(captured)
+         old_code = original.inventory.__code__
+@@ -192,7 +211,7 @@
+     def test_worker_subprocesses_select_only_ndu_and_preserve_all_other_commands(self):
+         from tools import generate_hia_native_worker_sources as worker
+         authority = ROOT / worker.AUTHORITY
+-        for selected in (None, current.PROFILE):
++        for selected in (None, current.PROFILE, current_base.PROFILE):
+             for check in (False, True):
+                 argv = [worker.__file__, "--native-source-authority", str(authority)]
+                 if selected is not None:
+@@ -210,8 +229,10 @@
+                         expected.append(legacy + (["--check"] if check else []))
+                     command = [sys.executable, "-m", module]
+                     if module == "tools.generate_hia_ndu_package_members" and selected is not None:
+-                        command = [sys.executable, "-m", "tools.hia_current_composition_ndu_profile",
+-                                   "--profile", selected]
++                        selector = ("tools.hia_current_base_ndu_profile"
++                                    if selected == current_base.PROFILE
++                                    else "tools.hia_current_composition_ndu_profile")
++                        command = [sys.executable, "-m", selector, "--profile", selected]
+                     if module == "tools.generate_hia_artifact_page_manifest":
+                         command += ["--profile", "native-source-authority-v1"]
+                     if module in worker.AUTHORITY_MODULES:
+@@ -237,7 +258,7 @@
+                  and node.args and isinstance(node.args[0], ast.Constant)
+                  and node.args[0].value in ("worker-native-authority", "worker-native-authority-check")]
+         self.assertEqual(len(calls), 2)
+-        for selected in (None, current.PROFILE):
++        for selected in (None, current.PROFILE, current_base.PROFILE):
+             environment = {"authority_path": ROOT / current.AUTHORITY,
+                            "args": SimpleNamespace(ndu_profile=selected)}
+             exec(compile(initial, "<actual-native-prepare-selection>", "exec"), environment)
+@@ -289,7 +310,7 @@
+                         captured.exact(current.AUTHORITY)
+                 captured.verify()
+         # The actual current package policy remains the normal generated bytes.
+-        self.assertEqual(current.package_policy(profile=current.PROFILE),
++        self.assertEqual(current_base.package_policy(profile=current_base.PROFILE),
+                          self.read("examples/hia_bootstrap/ndu_package_members.hepta"))
+ 
+     def test_authority_rejects_changes_to_complete_fixed_byte_versions(self):
+@@ -333,6 +354,7 @@
+                 captured.verify()
+ 
+     def test_current_vm_authority_retains_actual_bytes_and_both_bundle_inputs(self):
++        current = current_base
+         actual = self.read(current.AUTHORITY)
+         self.assertEqual(current.pin(actual), current.CURRENT_VM_AUTHORITY_PIN)
+         captured = current.Capture(ROOT)
+@@ -346,6 +368,7 @@
+         captured.verify()
+ 
+     def test_current_vm_authority_rejects_changed_or_missing_bundle_bytes(self):
++        current = current_base
+         for target in (current.CURRENT_VM_BUNDLE, current.PARENT_BUNDLE):
+             for missing in (False, True):
+                 with self.subTest(target=target, missing=missing), TemporaryDirectory() as directory:
+@@ -365,6 +388,7 @@
+                     captured.verify()
+ 
+     def test_current_vm_bundle_participates_in_final_physical_checks(self):
++        current = current_base
+         with TemporaryDirectory() as directory:
+             root = Path(directory)
+             for name in (current.AUTHORITY, current.CURRENT_VM_BUNDLE, current.PARENT_BUNDLE):

@@ -1,0 +1,77 @@
+[
+  {
+    "old": "from tools import hia_current_composition_ndu_profile as current\n",
+    "new": "from tools import hia_current_composition_ndu_profile as current\n# Current positive checks explicitly select the newly observed base profile.\n# Retained authority controls continue to exercise the original selector.\nfrom tools import hia_current_base_ndu_profile as current_base\n",
+    "count": 1
+  },
+  {
+    "old": "    def test_actual_declaration_replays_all_sources_and_observation(self):\n",
+    "new": "    def test_actual_declaration_replays_all_sources_and_observation(self):\n        current = current_base\n",
+    "count": 1
+  },
+  {
+    "old": "    def test_private_author_keeps_original_bodies_defaults_and_domain(self):\n",
+    "new": "    def test_private_author_keeps_original_bodies_defaults_and_domain(self):\n        current = current_base\n",
+    "count": 1
+  },
+  {
+    "old": "    def test_selected_policy_is_accepted_by_general_core(self):\n",
+    "new": "    def test_selected_policy_is_accepted_by_general_core(self):\n        current = current_base\n",
+    "count": 1
+  },
+  {
+    "old": "    def test_changed_evidence_and_sources_refuse_before_author_selection(self):\n",
+    "new": "    def test_changed_evidence_and_sources_refuse_before_author_selection(self):\n        current = current_base\n",
+    "count": 1
+  },
+  {
+    "old": "    def test_callback_postflight_checks_every_captured_input_after_change(self):\n",
+    "new": "    def test_callback_postflight_checks_every_captured_input_after_change(self):\n        current = current_base\n",
+    "count": 1
+  },
+  {
+    "old": "    def test_final_callback_cannot_change_loaded_author_after_its_last_read(self):\n",
+    "new": "    def test_final_callback_cannot_change_loaded_author_after_its_last_read(self):\n        current = current_base\n",
+    "count": 1
+  },
+  {
+    "old": "    def test_loaded_original_body_defaults_and_constants_cannot_be_reselected(self):\n",
+    "new": "    def test_loaded_original_body_defaults_and_constants_cannot_be_reselected(self):\n        current = current_base\n",
+    "count": 1
+  },
+  {
+    "old": "    def test_current_vm_authority_retains_actual_bytes_and_both_bundle_inputs(self):\n",
+    "new": "    def test_current_vm_authority_retains_actual_bytes_and_both_bundle_inputs(self):\n        current = current_base\n",
+    "count": 1
+  },
+  {
+    "old": "    def test_current_vm_authority_rejects_changed_or_missing_bundle_bytes(self):\n",
+    "new": "    def test_current_vm_authority_rejects_changed_or_missing_bundle_bytes(self):\n        current = current_base\n",
+    "count": 1
+  },
+  {
+    "old": "    def test_current_vm_bundle_participates_in_final_physical_checks(self):\n",
+    "new": "    def test_current_vm_bundle_participates_in_final_physical_checks(self):\n        current = current_base\n",
+    "count": 1
+  },
+  {
+    "old": "        with self.assertRaisesRegex(ValueError, \"unknown exact\"):\n            original.inventory(ROOT, profile=current.PROFILE)\n",
+    "new": "        with self.assertRaisesRegex(ValueError, \"unknown exact\"):\n            original.inventory(ROOT, profile=current.PROFILE)\n        for value in (None, current.PROFILE, \"constructor-dispatch-v99\",\n                      \"constructor-identity-v98\", \"unknown\", 1):\n            with self.subTest(selector=current_base.PROFILE, value=value), self.assertRaisesRegex(ValueError, \"unknown exact\"):\n                current_base.package_policy(profile=value, read=forbidden_read)\n        with self.assertRaisesRegex(ValueError, \"unknown exact\"):\n            original.inventory(ROOT, profile=current_base.PROFILE)\n        # A retained observation must refuse the newly generated rank contract.\n        with self.assertRaisesRegex(ValueError, \"complete declared input differs\"):\n            current.package_policy(profile=current.PROFILE)\n",
+    "count": 1
+  },
+  {
+    "old": "for selected in (None, current.PROFILE):",
+    "new": "for selected in (None, current.PROFILE, current_base.PROFILE):",
+    "count": 2
+  },
+  {
+    "old": "                        command = [sys.executable, \"-m\", \"tools.hia_current_composition_ndu_profile\",\n                                   \"--profile\", selected]",
+    "new": "                        selector = (\"tools.hia_current_base_ndu_profile\"\n                                    if selected == current_base.PROFILE\n                                    else \"tools.hia_current_composition_ndu_profile\")\n                        command = [sys.executable, \"-m\", selector, \"--profile\", selected]",
+    "count": 1
+  },
+  {
+    "old": "        self.assertEqual(current.package_policy(profile=current.PROFILE),\n                         self.read(\"examples/hia_bootstrap/ndu_package_members.hepta\"))",
+    "new": "        self.assertEqual(current_base.package_policy(profile=current_base.PROFILE),\n                         self.read(\"examples/hia_bootstrap/ndu_package_members.hepta\"))",
+    "count": 1
+  }
+]
