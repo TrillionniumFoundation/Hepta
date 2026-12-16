@@ -1,0 +1,143 @@
+--- a/draft/hia_current_budgeted_core_compiler.py
++++ b/candidate/hia_current_budgeted_core_compiler.py
+@@ -17,6 +17,7 @@
+ import platform
+ import re
+ import struct
++import threading
+ 
+ from .hia_current_budgeted_core_contract import (
+     CURRENT_SOURCE, MAX_BYTES, CALL_BUDGET, PROFILE as OBJECT_PROFILE,
+@@ -102,8 +103,8 @@
+              and report.get('completed_native_component_calls') == 5
+              and report.get('source_unchanged') is True
+              and report.get('frozen_inputs_unchanged') is True
+-             and report.get('finally_errors') == []
+-             and report.get('complete_output_read_errors') == [],
++             and report.get('finally_errors') == {}
++             and report.get('complete_output_read_errors') == {},
+              'normal component construction was not completely observed')
+     phases = report.get('phases')
+     _require(type(phases) is list and [p.get('phase') for p in phases] == list(PHASES),
+@@ -127,11 +128,12 @@
+                  and row.get('root_reaped') is True and row.get('echild_after_reap') is True
+                  and row.get('group_present_after_wait') is False
+                  and row.get('group_absent_after_cleanup') is True
+-                 and row.get('finally_errors') == [] and row.get('output_read_errors') == [],
++                 and row.get('finally_errors') == {} and row.get('output_read_errors') == {},
+                  'original phase owner did not complete its retained boundary')
+         child = _decode(child_raw)
+-        _require(child.get('phase') == phase and child.get('success') is True
+-                 and child.get('finally_errors') == [], 'original child phase failed')
++        _require(child.get('schema') == 'hepta.current-budgeted-module-phase.v1'
++                 and child.get('phase') == phase and child.get('success') is True
++                 and child.get('finally_errors') == {}, 'original child phase failed')
+         children[phase] = child
+     for index in (0, 1):
+         child = children['object' + str(index)]
+@@ -167,6 +169,10 @@
+     _require(entry['parameters'] == list(PARAMETERS) and entry['returns'] == ['u32']
+              and entry['effects'] == signature['effects'] and entry['root_initial_budget'] == CALL_BUDGET,
+              'actual descriptor does not carry the admitted compiler interface')
++    inspected = _decode(raws['phase_inspect'])
++    _require(inspected.get('image_pin') == _pin(image)
++             and inspected.get('descriptor_pin') == _pin(descriptor),
++             'actual image or descriptor differs from the original complete inspector')
+     return image, descriptor, entry, signature
+ 
+ 
+@@ -209,7 +215,9 @@
+                  'compiler manifest must name its original normal build')
+         expected = prepare_compiler_manifest(value['build_root'])
+         _require(manifest.raw == expected, 'compiler manifest differs from complete actual source and build')
+-        self._snapshots = [(manifest, MAX_MANIFEST_BYTES), (_read(SOURCE, INPUT_LIMIT), INPUT_LIMIT)]
++        selected_source = _read(SOURCE, INPUT_LIMIT)
++        _require(_pin(selected_source.raw) == value['source'], 'selected compiler source changed')
++        self._snapshots = [(manifest, MAX_MANIFEST_BYTES), (selected_source, INPUT_LIMIT)]
+         raws = {}
+         root = _path(value['build_root'])
+         for label, (relative, maximum) in FILES.items():
+@@ -307,39 +315,64 @@
+             self._entry = ctypes.CFUNCTYPE(ctypes.c_uint64, ctypes.c_void_p, ctypes.c_void_p)(
+                 address + selection._binding['callable_offset'])
+             self._mapping, self._selection, self._active = mapped, selection, False
++            self._call_lock = threading.Lock()
++            self.last_observation = None
++            self.last_after_error = None
+             selection.check()
+-        except BaseException:
++        except BaseException as error:
+             self._entry = None
+-            mapped.close()
++            try:
++                mapped.close()
++            except BaseException as cleanup_error:
++                error.add_note('compiler mapping cleanup also failed: ' + repr(cleanup_error))
+             raise
+ 
+     def observe_compile(self, source):
+         _require(type(source) is bytes and 0 < len(source) <= INPUT_LIMIT,
+                  'compiler input must be bounded HIA source bytes')
+-        _require(self._mapping is not None and not self._active, 'compiler is closed or already active')
+-        self._selection.check()
+-        source_copy = ctypes.create_string_buffer(source, len(source))
+-        output = ctypes.create_string_buffer(bytes([OUTPUT_FILL]) * OUTPUT_LIMIT, OUTPUT_LIMIT)
+-        workspace = ctypes.create_string_buffer(WORKSPACE_BYTES)
+-        slots = ctypes.create_string_buffer(SLOT_BYTES * 3)
+-        for index, (buffer, size) in enumerate(((source_copy, len(source)), (output, OUTPUT_LIMIT), (workspace, WORKSPACE_BYTES))):
+-            struct.pack_into('<QQ', slots, index * SLOT_BYTES, ctypes.addressof(buffer), size)
+-        original_slots = slots.raw
+-        result = ctypes.create_string_buffer(bytes([RESULT_FILL]) * RESULT_SLOT_BYTES, RESULT_SLOT_BYTES)
+-        self._active = True
++        _require(self._call_lock.acquire(blocking=False), 'compiler is already active')
++        primary = None
++        self.last_observation = None
++        self.last_after_error = None
+         try:
++            _require(self._mapping is not None and not self._active, 'compiler is closed or already active')
++            self._selection.check()
++            source_copy = ctypes.create_string_buffer(source, len(source))
++            output = ctypes.create_string_buffer(bytes([OUTPUT_FILL]) * OUTPUT_LIMIT, OUTPUT_LIMIT)
++            workspace = ctypes.create_string_buffer(WORKSPACE_BYTES)
++            slots = ctypes.create_string_buffer(SLOT_BYTES * 3)
++            for index, (buffer, size) in enumerate(((source_copy, len(source)), (output, OUTPUT_LIMIT), (workspace, WORKSPACE_BYTES))):
++                struct.pack_into('<QQ', slots, index * SLOT_BYTES, ctypes.addressof(buffer), size)
++            original_slots = slots.raw
++            result = ctypes.create_string_buffer(bytes([RESULT_FILL]) * RESULT_SLOT_BYTES, RESULT_SLOT_BYTES)
++            self._active = True
+             status = self._entry(slots, result)
+             observed = CurrentCoreCompilation(status, result.raw, source, source_copy.raw, output.raw, workspace.raw,
+                                               original_slots, slots.raw)
++            self.last_observation = observed
++        except BaseException as error:
++            primary = error
++            raise
+         finally:
+             self._active = False
+-            self._selection.check()
++            try:
++                self._selection.check()
++            except BaseException as error:
++                self.last_after_error = repr(error)
++                if primary is None:
++                    raise
++                primary.add_note('compiler after-observation also failed: ' + repr(error))
++            finally:
++                self._call_lock.release()
+         return observed
+ 
+     def close(self):
+-        _require(not self._active, 'cannot close an active compiler component')
+-        if self._mapping is not None:
+-            self._entry = None
+-            self._mapping.close()
+-            self._mapping = None
++        _require(self._call_lock.acquire(blocking=False), 'cannot close an active compiler component')
++        try:
++            if self._mapping is not None:
++                self._entry = None
++                self._mapping.close()
++                self._mapping = None
++        finally:
++            self._call_lock.release()
+ 
