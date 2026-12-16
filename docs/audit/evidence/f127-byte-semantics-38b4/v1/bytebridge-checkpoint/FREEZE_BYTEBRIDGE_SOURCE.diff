@@ -1,0 +1,94 @@
+--- freeze_execution_proofs.py
++++ freeze_bytebridge_proofs.py
+@@ -16,7 +16,7 @@
+ import time
+ 
+ ROOT = Path(__file__).resolve().parent
+-OUT = ROOT / 'execution-checkpoint-001'
++OUT = ROOT / 'bytebridge-checkpoint-001'
+ TOOLS = Path('/tmp/hia-f127-lean419-002/lean-4.19.0-linux')
+ SELECTED = {
+     'HiaF127Decoder': 'decoder002',
+@@ -30,6 +30,11 @@
+     'HiaF127Contract': 'contract002',
+     'HiaF127Rejection': 'rejection001',
+     'HiaF127Examples': 'examples002',
++    'HiaF127LittleEndian': 'littleendian002',
++    'HiaF127ByteTrace': 'bytetrace001',
++    'HiaF127ByteEffect': 'byteeffect001',
++    'HiaF127ByteLoads': 'byteloads002',
++    'HiaF127ByteExamples': 'byteexamples002',
+ }
+ ALLOWED_AXIOMS = {'propext', 'Classical.choice', 'Quot.sound'}
+ 
+@@ -74,7 +79,7 @@
+ 
+ def main():
+     OUT.mkdir(mode=0o700, exist_ok=False)
+-    result = {'schema': 'hepta.audit.f127.execution-proof-readback.v1', 'started_ns': time.time_ns(),
++    result = {'schema': 'hepta.audit.f127.byte-trace-proof-readback.v1', 'started_ns': time.time_ns(),
+               'pure_data_reader': True, 'new_lean_invocations': 0, 'new_native_invocations': 0,
+               'passed': False}
+     try:
+@@ -149,7 +154,12 @@
+             if role == 'linked': assert raw[718856:719083] == decoded_bytes
+             if role == 'object1': assert raw[261208:261435] == decoded_bytes
+ 
+-        checker_before = json.loads((ROOT / 'CHECKER_RECOVERED_BEFORE.json').read_bytes())
++        checker_before = json.loads((ROOT / 'CHECKER_BYTEBRIDGE_BEFORE.json').read_bytes())
++        previous = json.loads((ROOT / 'execution-checkpoint-001/READBACK.json').read_bytes())
++        assert previous['passed']
++        for name, old in previous['source_before_after'].items():
++            assert content_only(source_pins[name]) == content_only(old), name
++        assert checker_before == json.loads((ROOT / 'execution-checkpoint-001/CHECKER_AFTER.json').read_bytes())
+         checker_after = {name: read_pin(TOOLS / name)[1] for name in sorted(checker_before)}
+         save(OUT / 'CHECKER_AFTER.json', checker_after)
+         assert checker_before == checker_after
+@@ -174,14 +184,24 @@
+             'checker_content_and_physical_unchanged': True, 'all_attempts': all_attempts,
+             'retained_failure_count': sum(not x['passed'] for x in all_attempts),
+             'old_model_sources_unchanged': True,
++            'previous_execution_sources_unchanged': True,
++            'prior_execution_commit': '79db4a013f4b26d15c4ac2f8011054b3b64bdd5f',
++            'new_byte_modules': {k: v for k, v in module_results.items() if k in {
++                'HiaF127LittleEndian', 'HiaF127ByteTrace', 'HiaF127ByteEffect',
++                'HiaF127ByteLoads', 'HiaF127ByteExamples'}},
+             'scope': {
+                 'decoder': 'closed 227-byte/44-instruction subset, six kernel properties',
+                 'execution': 'explicit integer/eight-byte-window semantics, 41-step success, four UD2 conditions',
+                 'success_premises': 'EntryReady, nonwrapping separated ranges, eight readable source bytes, argument/probe/return values',
+                 'memory': 'ten separated stack-word writes and one first-result-word write; second result word preserved',
+                 'source_bridge': 'actual workspace word view equals existing partial-byte read64; initialization gives masked read32 equality',
++                'byte_trace': 'actual little-endian eight-byte stores refine word stores at equal or separated windows; all eleven actual stores and every prefix are covered',
++                'actual_loads': 'each memory read at every one of the forty-one successful decoded steps equals read64 of the byte-array prefix replay',
++                'byte_preservation': 'all argument bytes, all workspace bytes, and result bytes eight through fifteen are unchanged',
++                'concrete_instance': 'byte-initialized nonzero 64-bit input gives low32 result, four zero result bytes, and eight retained A5 bytes',
++                'overlap_control': 'a mathematical partial-overlap counterexample rejects general overlapping-window equivalence',
+                 'abi': 'saved RDX debit; final RDX is length-index; final RSP/RBP/return target are exact',
+-                'not_proved': ['general x86 decoder', 'byte-array simulation for arbitrary overlapping stores',
++                'not_proved': ['general x86 decoder', 'equivalence at arbitrary partially overlapping observation windows',
+                     'hardware page permissions/physical aliasing', 'OS exception delivery',
+                     'all compiler/emitter/loader correctness', 'cold/installed/full-language qualification']}})
+     except BaseException:
+@@ -199,8 +219,8 @@
+     for directory in ('attempts', 'source/formal', 'retained-checked-modules', 'drafts', 'pinned-source'):
+         paths += [p for p in (ROOT / directory).rglob('*') if p.is_file()]
+     paths += [p for p in ROOT.iterdir() if p.is_file() and
+-              (p.suffix == '.py' or p.name in ('CHECKER_RECOVERED_BEFORE.json', 'SOURCE_RECOVERY.json',
+-                'CHECKED_IMPORTS_RECOVERY.json'))]
++              (p.suffix in ('.py', '.diff') or p.name in ('CHECKER_RECOVERED_BEFORE.json', 'SOURCE_RECOVERY.json',
++                'CHECKED_IMPORTS_RECOVERY.json', 'CHECKER_BYTEBRIDGE_BEFORE.json', 'BYTEBRIDGE_SCOPE.md'))]
+     paths += [OUT / 'READBACK.json', OUT / 'CHECKER_AFTER.json']
+     paths = sorted(set(paths))
+     manifest = {'schema': 'hepta.audit.content-addressed-originals.v1', 'files': []}
+@@ -247,7 +267,9 @@
+         'full_archive_reconstruction_verified': True})
+     publication = []
+     publish_paths = [OUT / 'READBACK.json', OUT / 'CHECKER_AFTER.json', OUT / 'MANIFEST.json', OUT / 'PARTS.json',
+-                     Path(__file__), ROOT / 'check_module.py']
++                     Path(__file__), ROOT / 'check_module.py', ROOT / 'BYTEBRIDGE_SCOPE.md',
++                     ROOT / 'CHECKER_BYTEBRIDGE_BEFORE.json', ROOT / 'BYTELOADS_V2_SOURCE.diff',
++                     ROOT / 'BYTEEXAMPLES_V2_SOURCE.diff']
+     publish_paths += sorted((ROOT / 'source/formal').glob('*.lean'))
+     publish_paths += sorted(OUT.glob('ORIGINALS.part*.b64'))
+     for attempt in SELECTED.values():
