@@ -1,10 +1,9 @@
-"""Observe current emit64/raw32 fresh native entry tools and normal source authoring.
+"""Observe final common-source fresh native entry tools and exact normal regeneration.
 
-The original 61 preseed calls and complete 11-call preparation use their
-unchanged owners and limits. Normal declared source outputs may change,
-as in the reviewed normal1920 author. Fresh preseed leaves all source
-bytes and physical identities unchanged. Final same-HEAD zero-delta,
-complete cold, installed and Worker qualification remain separate.
+Only the final actual package source may bind this gate. The original
+61 native preseed calls and 11 normal calls use unchanged owners and
+limits. Every source byte and the complete Git state must remain
+unchanged. Cold, export, installation and Worker remain separate.
 """
 from pathlib import Path
 from copy import deepcopy
@@ -30,11 +29,11 @@ OPTIMIZED_SOURCE_PROFILE = 'native-budgeted-core-emit64-raw32-v1'
 BOUND_INPUTS = {'root_transport': {'commit': 'a9796f70e97bf96363186886ad62233e89bb18bf', 'path': 'docs/audit/evidence/current1913-short-arguments-preseed-inputs-38b4/v1/preseed-inputs-v1/original-seven-roots-transport.zip', 'bytes': 325975, 'sha256': '4404c61a68198f65cfa3dbb43ac2fe9803a6ae912f8da635275b473e7ca4f37f', 'git_blob': '6ccdbcba26b6527c4e5d707437167e86371ee3dd'}}
 ROOT_RECEIPT_PIN = {'bytes': 2059, 'sha256': 'be2029ae3dc8301a852db910ba4ef02b0424951941fc6f2a8464c4ecb321258e', 'git_blob': '2254b7c3c626ee9773fbf4d17011c5b9e41787d5'}
 PREPARATION = OUT / 'preparation'
-# Bind HEAD only after the actual four-leaf NDU source child is publicly read back.
-HEAD = 'def3e7db4b552addb68a70e62a5739d7f3e7df83'
+# Bind all four source literals only after the actual normal package outputs are publicly read back.
+HEAD = '0e39dbabec4b511d4a8a13148b266f203929b949'
 SOURCE_COUNT = 11495
-SOURCE_BYTES = 728307826
-TREE = '856e71472fa8fa2ae51c8e3cee8fbcb0abba81d0'
+SOURCE_BYTES = 728308734
+TREE = '7cd49d61b219eb1deb62cf366d4f8b1026594dfb'
 PROFILE = 'current-emit64-ndu-v1'
 SOURCE_PHASE_PROFILE = 'current-source-length-frame-v1'
 FACTORY_PROFILE = 'current-word-factory-v1'
@@ -55,8 +54,8 @@ SAME_BYTES_WRITE_AUTHOR_PINS = {'tools/generate_hia_native_budgeted_optimized_wo
                                                   'sha256': 'befc2e35842d9dde75b47b19889674902714422345fe855f887a17b8d33a2617'},
  'tools/generate_hia_cold_source_phase_plans.py': {'bytes': 24643,
                                                    'sha256': '3ae19f0411932047956eb5b1e6948a0917e8f96fe389353de0c407535fd11ba6'}}
-RUNNER_BRANCH = 'audit/hia-current-emit64-fresh61-normal-38b4-v1'
-RUNNER_FILES = ('.github/workflows/hia-current-emit64-fresh61-normal.yml', 'observe_native_prepare.py')
+RUNNER_BRANCH = 'audit/hia-current-emit64-final-same-head-38b4-v1'
+RUNNER_FILES = ('.github/workflows/hia-current-emit64-final-same-head.yml', 'observe_native_prepare.py')
 PREPARATION_OWNER_PIN = {'bytes': 1347, 'sha256': '70e628ef528db97d34ef7b41c9d2a94870e9ac14a1b4fc31f129e6481e01a259'}
 
 
@@ -358,7 +357,7 @@ env.update(PYTHONDONTWRITEBYTECODE='1', GIT_OPTIONAL_LOCKS='0', GIT_NO_LAZY_FETC
            TMPDIR=str(TMP))
 
 
-report = {'schema': 'hepta.audit.emit64-raw32-fresh-preseed-normal-authoring.v1',
+report = {'schema': 'hepta.audit.emit64-raw32-final-same-head-normal.v1',
     'status': 'RUNNING', 'source': str(SOURCE), 'source_head': HEAD, 'before_source_tree': TREE,
     'ndu_construction_profile': PROFILE, 'source_phase_recipe_profile': SOURCE_PHASE_PROFILE,
     'qualification_factory_profile': FACTORY_PROFILE, 'reference_vm_profile': REFERENCE_VM_PROFILE,
@@ -980,6 +979,8 @@ try:
     assert tuple(row['label'] for row in body['calls']) == EXPECTED_CALL_LABELS
     assert body['native_producer'] == fresh_seed['products']['hia-source-contract']
     assert body['source_count'] == NATIVE_AUTHORITY_COUNT and body['phase_count'] == 60 and body['plan_regeneration_twice_exact']
+    require(body['changed_sources'] == [] and body['changed_development_artifacts'] == [],
+            'same-HEAD construction preparation changed a native or development input')
     assert not body['whole_cold_qualified'] and not body['whole_native_delivery_qualified']
     assert not body['target_or_successor_compiler_used']
     assert all(row['returncode'] == 0 and row['process_ownership']['preparation_completed']
@@ -1087,15 +1088,16 @@ finally:
         'normal_preparation_calls', 'wall_seconds', 'whole_cold_qualified')}, sort_keys=True), flush=True)
 if report['status'] == 'PASS':
     try:
-        require(report['fresh_preseed_passed'] is True
-                and report['preseed_source_unchanged'] is True
-                and report['prior_preseed_execution_reused'] is False
-                and report['all_changes_within_original_native_prepare_outputs'] is True,
-                'original fresh-preseed or normal-author terminal condition differs')
-        report['fresh_preseed_and_normal_authoring_completed'] = True
+        require(report['source_modified'] is False and report['changed_sources'] == []
+                and report['prepared_tree'] == TREE and report['state_after'] == report['state_before']
+                and report['fresh_preseed_passed'] is True and report['preseed_source_unchanged'] is True
+                and report['prior_preseed_execution_reused'] is False,
+                'final same-HEAD complete source, Git or fresh-input postcondition differs')
+        report['same_head_preseed_and_preparation'] = True
+        report['final_same_head_zero_delta_qualified'] = True
     except BaseException:
         report['status'] = 'FAIL'
-        report['postflight_errors'].append({'phase': 'fresh-preseed-normal-authoring', 'error': traceback.format_exc()})
+        report['postflight_errors'].append({'phase': 'same-head-complete-source', 'error': traceback.format_exc()})
     save()
-    print('FRESH_NORMAL_AUTHORING_FINAL', report['status'], flush=True)
+    print('FRESH_SAME_HEAD_FINAL', report['status'], flush=True)
 raise SystemExit(0 if report['status'] == 'PASS' else 1)
