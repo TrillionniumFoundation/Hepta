@@ -16,6 +16,13 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v94-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'examples/hia_bootstrap/fd_transfer_policy.hepta',
+    'tools/generate_hia_fd_transfer.py',
+    'tools/hia_fd_transfer_syscalls.S',
+    'tools/hia_fd_transfer.h',
+    'tools/build_hia_fd_transfer.py',
+    'tests/test_hia_fd_transfer.py',
+    'docs/HIA_FD_TRANSFER_V1.md',
     'tests/test_hia_returned_loan_budgets.py',
     'tests/test_hia_incremental_v8.py',
     'tests/test_hia_rust_bulk_vm.py',
@@ -976,6 +983,28 @@ def file_digests(root=ROOT):
 
 def support_contract(root=ROOT):
     return {
+        'native_inherited_fd_transfer': {
+            'profile': 'hia.inherited-fd-transfer.v1-linux-x86_64',
+            'source': 'examples/hia_bootstrap/fd_transfer_policy.hepta',
+            'platform_adapter': 'tools/hia_fd_transfer_syscalls.S',
+            'interface_header': 'tools/hia_fd_transfer.h',
+            'entry': 'hia_fd_transfer_v1', 'state_bytes': 80,
+            'operations': ['read-exact', 'write-all'],
+            'policy_owner': 'HIA',
+            'platform_owner': 'fixed Linux x86-64 read/write syscall adapter',
+            'maximum_syscalls_per_step': 1,
+            'maximum_bytes_per_syscall': 65536,
+            'progress_counter_bits': 64,
+            'EAGAIN_and_cancellation_resume_preserve_completed_bytes': True,
+            'completed_states_never_repeat_io': True,
+            'descriptor_buffer_and_offset_custody_retained_by_caller': True,
+            'compiler_limits_changed': False, 'default_or_MCP_changed': False,
+            'open_close_seek_fsync_provided': False,
+            'crash_recovery_provided': False,
+            'general_native_file_runtime_complete': False,
+            'required_test_modules': ['tests.test_hia_fd_transfer'],
+            'support_declaration_is_execution_evidence': False,
+        },
         'native_typed_scalar_module_objects': {
             'profile': 'hia.scalar-module-slots.v1-linux-x86_64',
             'source': 'examples/hia_bootstrap/scalar_module_object.hepta',
