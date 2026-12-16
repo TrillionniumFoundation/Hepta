@@ -941,19 +941,25 @@ SOURCE_FILES = (
 )
 
 
+def bootstrap_source_files(root=ROOT):
+    """One non-package closure for both support identity and release freezing."""
+    root = Path(root)
+    # The v9 shadow/resource implementation is separately executed by Cargo;
+    # retain its complete Rust source and dependency locks, not just new tests.
+    shadow = root / "rust/hia-core-shadow"
+    return tuple(sorted(set(SOURCE_FILES) | {
+        p.relative_to(root).as_posix() for p in shadow.rglob("*.rs")
+    } | {
+        (shadow / name).relative_to(root).as_posix() for name in ("Cargo.toml", "Cargo.lock")
+    }))
+
+
 def file_digests(root=ROOT):
     root = Path(root)
     # Include the complete Python seed package, not a hand-maintained subset
     # that can omit a transitively imported checker or native ABI dependency.
-    # The v9 shadow/resource implementation is separately executed by Cargo;
-    # retain its complete Rust source and dependency locks, not just new tests.
-    shadow = root / "rust/hia-core-shadow"
-    paths = sorted(set(SOURCE_FILES) | {
+    paths = sorted(set(bootstrap_source_files(root)) | {
         p.relative_to(root).as_posix() for p in (root / "hepta").rglob("*.py")
-    } | {
-        p.relative_to(root).as_posix() for p in shadow.rglob("*.rs")
-    } | {
-        (shadow / name).relative_to(root).as_posix() for name in ("Cargo.toml", "Cargo.lock")
     })
     return {path: sha256((root / path).read_bytes()).hexdigest() for path in paths}
 
