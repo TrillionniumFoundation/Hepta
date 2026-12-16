@@ -1,7 +1,7 @@
 # Private header model checker runner
 
-Source commit: 12d0a09fc4d318ae99494067d3ae6057fdc7d637
-Source tree: f7e4e1ae37462d8c08f9d94c0dc129c337cc75e2
+Source commit: 3d99b2dab43b3021a1587c4a9d7a985521b929de
+Source tree: d953ed2ba2baf9f85bfdcb41345f967a32f36c4f
 
 This is a two-file CI runner tree, not a product checkout or merge candidate.
 It checks eleven local arithmetic and initialized-byte-memory theorems using
