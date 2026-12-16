@@ -1,0 +1,221 @@
+--- retained/component_phase.py
++++ loop/component_phase.py
+@@ -13,8 +13,8 @@
+ sys.path.insert(0, str(HERE))
+ from observation_io import capture, error_record, json_bytes, parse_json, pin, require_pin, save_json, save_raw
+ 
+-INPUTS_PIN = {'bytes': 94921, 'sha256': '2f506eb26e26b3d5e8108e9272b3e5e29c225e57e55199d05c69ace68ecc6b49', 'git_blob': '62130cf24ab7d26d01a31fa1bb61161480e90590'}
+-PHASES = ('prepare', 'frontend0', 'frontend1', 'frontend2', 'object0', 'object1', 'object2', 'link', 'inspect')
++INPUTS_PIN = {'bytes': 98050, 'sha256': '4b3cdd23b86029ff4c50391bb813f3f9ac319f8ea639eb216a217af92aae76dc', 'git_blob': '1e9e7a4725484c442d78d9ead67f3f4ef8819f6a'}
++PHASES = ('prepare', 'frontend0', 'frontend1', 'object0', 'object1', 'link', 'inspect')
+ 
+ 
+ def no_ambient_selection():
+@@ -116,14 +116,14 @@
+             raise ValueError("ambient native selection is not empty")
+         record["no_ambient_selection_before"] = True
+         if args.phase == "prepare":
+-            from hepta.hia_current_budgeted_cfg_contract import project_current_compiler_cfg_slice
+-            from tools.prepare_hia_current_budgeted_cfg_requests import main as requests_main
++            from hepta.hia_current_budgeted_loop_contract import project_current_compiler_loop_slice
++            from tools.prepare_hia_current_budgeted_loop_requests import main as requests_main
+             source_path = source / config["actual_compiler_source"]
+             source_raw = read_bound("whole_compiler_source",
+                                     {"path": str(source_path), **config["actual_compiler_source_pin"]})
+             if len(source_raw) != config["actual_compiler_source_pin"]["bytes"]:
+                 raise ValueError("whole original compiler source was not retained")
+-            projection = project_current_compiler_cfg_slice(source_raw)
++            projection = project_current_compiler_loop_slice(source_raw)
+             (out / "projection").mkdir(mode=0o700)
+             save_raw(out / "projection" / "projection.json", projection.projection_bytes)
+             save_raw(out / "projection" / "complete-original.core.json", projection.canonical_core)
+@@ -133,12 +133,12 @@
+                 raise ValueError("ordinary source-bound request preparation failed")
+             requests_raw, _ = capture(out / "requests.json")
+             requests = parse_json(requests_raw)
+-            if (requests["schema"] != "hepta.hia.current-budgeted-cfg-requests.v1"
++            if (requests["schema"] != "hepta.hia.current-budgeted-loop-requests.v1"
+                     or requests["whole_core_admitted"] is not True
+-                    or len(requests["module_requests"]) != 3
+-                    or [row["module_index"] for row in requests["module_requests"]] != [0, 1, 2]
+-                    or [row["public_roots"] for row in requests["module_requests"]] != [["f25"], [], []]
+-                    or [row["output_profile"] for row in requests["module_requests"]] != ["elf", "flat", "flat"]):
++                    or len(requests["module_requests"]) != 2
++                    or [row["module_index"] for row in requests["module_requests"]] != [0, 1]
++                    or [row["public_roots"] for row in requests["module_requests"]] != [["f112"], []]
++                    or [row["output_profile"] for row in requests["module_requests"]] != ["elf", "flat"]):
+                 raise ValueError("actual prepared source closure differs")
+             rows = []
+             for index, row in enumerate(requests["module_requests"]):
+@@ -150,23 +150,23 @@
+                              "output_profile": row["output_profile"],
+                              "actual_import_interfaces": row["actual_import_interfaces"],
+                              "saved": saved})
+-            record.update({"normal_entry_points": ["hia_current_budgeted_cfg_contract.project_current_compiler_cfg_slice",
+-                                                    "prepare_hia_current_budgeted_cfg_requests.main"],
++            record.update({"normal_entry_points": ["hia_current_budgeted_loop_contract.project_current_compiler_loop_slice",
++                                                    "prepare_hia_current_budgeted_loop_requests.main"],
+                            "requests_pin": pin(requests_raw), "modules": rows,
+                            "call_contract": requests["call_contract"],
+                            "actual_signatures": requests["actual_signatures"]})
+         else:
+             requests_raw = read_bound("source_requests", spec["source_requests"])
+             requests = parse_json(requests_raw)
+-            if requests["schema"] != "hepta.hia.current-budgeted-cfg-requests.v1":
++            if requests["schema"] != "hepta.hia.current-budgeted-loop-requests.v1":
+                 raise ValueError("unexpected current request schema")
+-            from hepta.hia_current_budgeted_cfg_native import (
+-                CurrentBudgetedCfgImageSelection, packet_assembly,
++            from hepta.hia_current_budgeted_loop_native import (
++                CurrentBudgetedLoopImageSelection, packet_assembly,
+                 public_entry_symbol, unpack_linked, LINK_MAGIC,
+             )
+-            entry = public_entry_symbol("f25", 3)
+-            if (requests["module_requests"][0]["public_roots"] != ["f25"]
+-                    or requests["actual_signatures"]["f25"]["params"] != ["mutbuf", "mutbuf", "u64"]):
++            entry = public_entry_symbol("f112", 3)
++            if (requests["module_requests"][0]["public_roots"] != ["f112"]
++                    or requests["actual_signatures"]["f112"]["params"] != ["readbuf", "mutbuf", "u64"]):
+                 raise ValueError("public root differs from the actual source-bound request")
+             if args.phase.startswith("frontend"):
+                 role, index = "frontend", int(args.phase[-1])
+@@ -184,7 +184,7 @@
+                     raise ValueError("actual five-field component manifest differs")
+                 image_raw = read_bound("selected_component_image", spec["component_image"])
+                 require_pin(image_raw, selected["image_pin"])
+-                selection = CurrentBudgetedCfgImageSelection(
++                selection = CurrentBudgetedLoopImageSelection(
+                     selected["role"], spec["manifest"]["path"], selected["manifest_pin"]["sha256"])
+                 selection.check()
+                 record["selected_identity"] = dict(selection.identity)
+@@ -197,7 +197,7 @@
+                 request = requests["module_requests"][index]
+                 if wire(request["json_input"]) != raw:
+                     raise ValueError("frontend input is not the full actual source-bound request")
+-                record["normal_method"] = "NativeCurrentBudgetedCfgFrontend.pack_module"
++                record["normal_method"] = "NativeCurrentBudgetedLoopFrontend.pack_module"
+                 record["native_call_started"] = True
+                 output = selection.native.pack_module(
+                     raw, max_nodes=1 << 20, max_depth=128, output_profile=request["output_profile"])
+@@ -211,7 +211,7 @@
+                                "output_profile": request["output_profile"]})
+             elif args.phase.startswith("object"):
+                 packet = read_bound("actual_full_frontend_packet", spec["input"])
+-                record["normal_method"] = "NativeCurrentBudgetedCfgObject.emit_module"
++                record["normal_method"] = "NativeCurrentBudgetedLoopObject.emit_module"
+                 record["input_producer"] = spec["input_producer"]
+                 record["native_call_started"] = True
+                 output = selection.native.emit_module(packet)
+@@ -223,15 +223,15 @@
+             elif args.phase in ("link", "inspect"):
+                 objects = tuple(read_bound("actual_object_" + str(i), row)
+                                 for i, row in enumerate(spec["objects"]))
+-                if len(objects) != 3:
+-                    raise ValueError("the actual f25/f38/f39 closure requires exactly three produced objects")
++                if len(objects) != 2:
++                    raise ValueError("the actual f112/f39 closure requires exactly two produced objects")
+                 if args.phase == "link":
+                     # This is a retained reconstruction of the unchanged normal method's
+                     # framing, not an interception of ctypes or an alternative entry call.
+                     frame = (struct.pack("<4Q", LINK_MAGIC, len(objects), len(entry), 3)
+                              + entry + b"".join(struct.pack("<Q", len(obj)) + obj for obj in objects))
+                     save_raw(out / "normal-link-frame.bin", frame)
+-                    record.update({"normal_method": "NativeCurrentBudgetedCfgLinker.link",
++                    record.update({"normal_method": "NativeCurrentBudgetedLoopLinker.link",
+                                    "normal_frame_reconstructed_from_exact_arguments": True,
+                                    "native_input_intercepted": False, "frame_pin": pin(frame),
+                                    "entry": entry.decode("ascii"), "argument_count": 3,
+--- retained/observe_module_build.py
++++ loop/observe_module_build.py
+@@ -1,4 +1,4 @@
+-"""Observe one fixed normal three-module CFG build; never call the produced entry."""
++"""Observe one fixed normal two-module loop build; never call the produced entry."""
+ from pathlib import Path
+ import hashlib
+ import json
+@@ -18,8 +18,8 @@
+     save_json, save_raw, snapshot_paths, snapshot_tree, parent_identity, stamp,
+ )
+ 
+-INPUTS_PIN = {'bytes': 94921, 'sha256': '2f506eb26e26b3d5e8108e9272b3e5e29c225e57e55199d05c69ace68ecc6b49', 'git_blob': '62130cf24ab7d26d01a31fa1bb61161480e90590'}
+-PHASES = ('prepare', 'frontend0', 'frontend1', 'frontend2', 'object0', 'object1', 'object2', 'link', 'inspect')
++INPUTS_PIN = {'bytes': 98050, 'sha256': '4b3cdd23b86029ff4c50391bb813f3f9ac319f8ea639eb216a217af92aae76dc', 'git_blob': '1e9e7a4725484c442d78d9ead67f3f4ef8819f6a'}
++PHASES = ('prepare', 'frontend0', 'frontend1', 'object0', 'object1', 'link', 'inspect')
+ OBSERVER_FILES = {"INPUTS.json", "prepare_observer_inputs.py", "observation_io.py",
+                   "component_phase.py", "observe_module_build.py", "HOST_INTERPRETER.json"}
+ 
+@@ -371,7 +371,7 @@
+     root = Path(config["roles"]["frontend"]["producer_report"]).parent
+     raw = files[str(root / "RESULT.json")]
+     report = parse_json(raw)
+-    if (report["status"] != "NATIVE_CFG_OWNER_EMISSION_PASS"
++    if (report["status"] != "NATIVE_LOOP_OWNER_EMISSION_PASS"
+             or report["source_candidate"] != config["source_candidate"]
+             or report["source_tree"] != config["source_tree"]
+             or report["source_unchanged"] is not True or report["frozen_unchanged"] is not True
+@@ -389,7 +389,7 @@
+         if (call["returncode"] != 0 or call["timed_out"] is not False
+                 or call["root_reaped"] is not True or call["group_present_after_cleanup"] is not False
+                 or call["stderr"]["bytes"] != 0):
+-            raise ValueError("actual CFG owner producer call did not complete cleanly")
++            raise ValueError("actual loop owner producer call did not complete cleanly")
+         for suffix, field in (("stdin", "input"), ("stdout", "stdout"), ("stderr", "stderr")):
+             require_pin(stream(call["label"], suffix), call[field])
+     if set(report["images"]) != {"assembly", "projector", "v1", "div"}:
+@@ -459,12 +459,12 @@
+ 
+ 
+ def main():
+-    out = HERE / "attempt002"
++    out = HERE / "attempt001"
+     out.mkdir(mode=0o700)
+     os.umask(0o077)
+     result = {"schema": "hepta.current-budgeted-module-build-observation.v1",
+               "status": "FAIL", "success": False, "phases": [],
+-              "native_calls_requested": 7, "target_execution_requested": False,
++              "native_calls_requested": 5, "target_execution_requested": False,
+               "target_executed": False, "installed_entry_executed": False,
+               "whole_compiler_qualified": False, "cold_qualification_inherited": False,
+               "general_recursive_modules_qualified": False,
+@@ -496,7 +496,7 @@
+         result["environment_recovery"] = config["recovery"]
+         if config["limits"] != {
+                 "prepare_seconds": 60, "native_call_seconds": 30, "inspect_seconds": 60,
+-                "term_seconds": 3, "kill_seconds": 3, "native_calls": 7, "module_count": 3,
++                "term_seconds": 3, "kill_seconds": 3, "native_calls": 5, "module_count": 2,
+                 "json_bytes": 8 << 20, "json_nodes": 1 << 20, "json_depth": 128,
+                 "object_bytes": 1 << 20, "link_bytes": 8 << 20, "link_workspace_bytes": 16 << 20}:
+             raise ValueError("fixed process and representation bounds differ")
+@@ -546,12 +546,12 @@
+                                            "process": bound(previous / "PROCESS.json")[0],
+                                            "child_result": bound(previous / "CHILD_RESULT.json")[0]}
+             elif phase in ("link", "inspect"):
+-                spec["objects"] = [bound(stage_paths["object" + str(i)] / "output.bin")[0] for i in range(3)]
++                spec["objects"] = [bound(stage_paths["object" + str(i)] / "output.bin")[0] for i in range(2)]
+                 spec["object_producers"] = [
+                     {"phase": "object" + str(i),
+                      "process": bound(stage_paths["object" + str(i)] / "PROCESS.json")[0],
+                      "child_result": bound(stage_paths["object" + str(i)] / "CHILD_RESULT.json")[0]}
+-                    for i in range(3)]
++                    for i in range(2)]
+                 if phase == "link":
+                     spec.update(selections["linker"])
+                 else:
+@@ -567,13 +567,13 @@
+             if not row["success"]:
+                 raise ValueError("first failed phase: " + phase)
+         count = sum(row["completed_native_component_calls"] for row in result["phases"])
+-        if count != 7:
++        if count != 5:
+             raise ValueError("actual completed component call count differs")
+         result["completed_native_component_calls"] = count
+         result["dataflow"] = {
+-            "actual_source_to_three_frontend_inputs": True,
+-            "complete_frontend_packets_to_three_object_inputs": True,
+-            "three_actual_objects_to_normal_linker_tuple": True,
++            "actual_source_to_two_frontend_inputs": True,
++            "complete_frontend_packets_to_two_object_inputs": True,
++            "two_actual_objects_to_normal_linker_tuple": True,
+             "actual_linker_output_to_data_only_descriptor_check": True,
+             "native_frame_intercepted": False,
+             "final_elf_mapped_or_executed": False,
