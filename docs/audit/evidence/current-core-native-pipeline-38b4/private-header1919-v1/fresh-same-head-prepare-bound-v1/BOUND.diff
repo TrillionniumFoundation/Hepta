@@ -1,0 +1,28 @@
+--- unbound/observer
++++ bound/observer
+@@ -28,10 +28,10 @@
+ ROOT_RECEIPT_PIN = {'bytes': 2059, 'sha256': 'be2029ae3dc8301a852db910ba4ef02b0424951941fc6f2a8464c4ecb321258e', 'git_blob': '2254b7c3c626ee9773fbf4d17011c5b9e41787d5'}
+ PREPARATION = OUT / 'preparation'
+ # Bind these four literals only to the final actual three-output package child.
+-HEAD = None
+-SOURCE_COUNT = None
+-SOURCE_BYTES = None
+-TREE = None
++HEAD = '352d4edc034859c31fc18eb33c47b36e7d79ee65'
++SOURCE_COUNT = 11465
++SOURCE_BYTES = 727659582
++TREE = '6af70ab8737fd0326fb34ca4b0a5728c84902939'
+ PROFILE = 'current-base-ndu-v1'
+ SOURCE_PHASE_PROFILE = 'current-source-length-frame-v1'
+ FACTORY_PROFILE = 'current-word-factory-v1'
+--- unbound/workflow
++++ bound/workflow
+@@ -28,7 +28,7 @@
+         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+         with:
+           repository: TrillionniumFoundation/Hepta
+-          ref: UNBOUND_PACKAGE_OUTPUT_HEAD
++          ref: 352d4edc034859c31fc18eb33c47b36e7d79ee65
+           path: product
+           persist-credentials: false
+           fetch-depth: 1

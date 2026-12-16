@@ -1,0 +1,66 @@
+--- 1badba59/workflow
++++ fresh1919/workflow
+@@ -1,12 +1,12 @@
+-name: Exact authority-entry native construct and export
++name: Same-HEAD private-header 1919 native construct and export
+ on:
+   push:
+     branches:
+-      - audit/hia-current-base-final-construct-export-38b4-v1
++      - audit/hia-private-header-core-pipeline-construct-export-38b4-v1
+ permissions:
+   contents: read
+ concurrency:
+-  group: hia-current-base-final-construct-export-38b4-v1
++  group: hia-private-header-core-pipeline-construct-export-38b4-v1
+   cancel-in-progress: false
+ jobs:
+   native-construction-and-export:
+@@ -28,7 +28,7 @@
+         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+         with:
+           repository: TrillionniumFoundation/Hepta
+-          ref: 1900c0382b5bd5a4fd4dc6d39f94f0c3a46b17b0
++          ref: UNBOUND_FRESH_PREPARED_HEAD
+           path: product
+           persist-credentials: false
+           fetch-depth: 1
+@@ -43,10 +43,10 @@
+         shell: bash
+         run: |
+           set -euo pipefail
+-          mkdir -m 700 "$RUNNER_TEMP/hia-authority-entry-construct-dependency-tmp"
+-          export TMPDIR="$RUNNER_TEMP/hia-authority-entry-construct-dependency-tmp"
+-          python -m venv "$RUNNER_TEMP/hia-authority-entry-construct-venv"
+-          "$RUNNER_TEMP/hia-authority-entry-construct-venv/bin/python" -m pip install --no-cache-dir \
++          mkdir -m 700 "$RUNNER_TEMP/hia-private-header1919-construct-dependency-tmp"
++          export TMPDIR="$RUNNER_TEMP/hia-private-header1919-construct-dependency-tmp"
++          python -m venv "$RUNNER_TEMP/hia-private-header1919-construct-venv"
++          "$RUNNER_TEMP/hia-private-header1919-construct-venv/bin/python" -m pip install --no-cache-dir \
+             jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0
+           if [ ! -x /usr/bin/strace ]; then
+             sudo -n apt-get update
+@@ -58,18 +58,18 @@
+         shell: bash
+         run: |
+           set -euo pipefail
+-          mkdir -m 700 "$RUNNER_TEMP/hia-authority-entry-construct-export-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+-          "$RUNNER_TEMP/hia-authority-entry-construct-venv/bin/python" -I -B \
++          mkdir -m 700 "$RUNNER_TEMP/hia-private-header1919-construct-export-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
++          "$RUNNER_TEMP/hia-private-header1919-construct-venv/bin/python" -I -B \
+             "$GITHUB_WORKSPACE/audit/observe_native_construct_export.py" \
+             --audit-root "$GITHUB_WORKSPACE/audit" \
+             --source "$GITHUB_WORKSPACE/product" \
+-            --evidence "$RUNNER_TEMP/hia-authority-entry-construct-export-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/evidence"
++            --evidence "$RUNNER_TEMP/hia-private-header1919-construct-export-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/evidence"
+       - name: Retain all original reports, inputs, native products, exported source and process traces
+         if: ${{ always() }}
+         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+         with:
+-          name: hia-authority-entry-construct-export-${{ github.run_id }}-${{ github.run_attempt }}
+-          path: ${{ runner.temp }}/hia-authority-entry-construct-export-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
++          name: hia-private-header1919-construct-export-${{ github.run_id }}-${{ github.run_attempt }}
++          path: ${{ runner.temp }}/hia-private-header1919-construct-export-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
+           if-no-files-found: error
+           include-hidden-files: true
+           retention-days: 30
