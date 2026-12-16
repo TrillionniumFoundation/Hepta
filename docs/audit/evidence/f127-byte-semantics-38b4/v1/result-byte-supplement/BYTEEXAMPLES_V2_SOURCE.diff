@@ -1,0 +1,10 @@
+--- byteexamples001/HiaF127ByteExamples.lean
++++ byteexamples002/HiaF127ByteExamples.lean
+@@ -62,6 +62,7 @@
+ 
+ theorem concrete_result_tail_is_a5 (offset : Nat) (lower : 8 ≤ offset) (upper : offset < 16) :
+     finalBytes call initialBytes (12288 + offset) = some 0xa5 := by
++  change finalBytes call initialBytes (call.result + offset) = some 0xa5
+   rw [upper_result_bytes_unchanged call initialBytes byte_caller_ready offset lower upper]
+   have choices : offset = 8 ∨ offset = 9 ∨ offset = 10 ∨ offset = 11 ∨
+       offset = 12 ∨ offset = 13 ∨ offset = 14 ∨ offset = 15 := by omega

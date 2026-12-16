@@ -1,0 +1,255 @@
+--- v1/HiaF127ByteLoads.lean
++++ v2/HiaF127ByteLoads.lean
+@@ -166,129 +166,170 @@
+     omega
+   have choices : index = 0 ∨ index = 1 ∨ index = 2 ∨ index = 3 ∨ index = 4 ∨ index = 5 ∨ index = 6 ∨ index = 7 ∨ index = 8 ∨ index = 9 ∨ index = 10 ∨ index = 11 ∨ index = 12 ∨ index = 13 ∨ index = 14 ∨ index = 15 ∨ index = 16 ∨ index = 17 ∨ index = 18 ∨ index = 19 ∨ index = 20 ∨ index = 21 ∨ index = 22 ∨ index = 23 ∨ index = 24 ∨ index = 25 ∨ index = 26 ∨ index = 27 ∨ index = 28 ∨ index = 29 ∨ index = 30 ∨ index = 31 ∨ index = 32 ∨ index = 33 ∨ index = 34 ∨ index = 35 ∨ index = 36 ∨ index = 37 ∨ index = 38 ∨ index = 39 ∨ index = 40 := by omega
+   rcases choices with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Prefix.state0, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Prefix.state1, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Prefix.state2, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Prefix.state3, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Prefix.state4, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Prefix.state5, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Prefix.state6, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Prefix.state7, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Prefix.state8, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Prefix.state9, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Prefix.state10, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Prefix.state11, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Prefix.state12, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Prefix.state13, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Prefix.state14, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Prefix.state15, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Prefix.state16, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Prefix.state17, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Prefix.state18, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Prefix.state19, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Prefix.state20, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Prefix.state21, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Return.state22, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Return.state23, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Return.state24, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Return.state25, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Return.state26, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Return.state27, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Return.state28, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Return.state29, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Return.state30, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Return.state31, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Return.state32, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Return.state33, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Return.state34, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Return.state35, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Return.state36, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Return.state37, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Return.state38, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Return.state39, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
+-  · simpa [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
++  · simp [traceState, decodedReadHeads, instructionReadHeads, operandReadHeads,
+       HiaF127Return.state40, HiaF127Registers.registerFile, address, add64, sub_offset,
+-      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] using member
++      sm, sm0, am, am0, workspaceMod, observationWindows, writeAddresses] at member
++    all_goals simp [observationWindows, writeAddresses, member]
+ 
+ theorem every_actual_load_matches_byte_memory (call : Call) (bytes : Memory)
+     (ready : EntryReady call (wordView bytes)) (readable : call.index + 8 ≤ call.length)

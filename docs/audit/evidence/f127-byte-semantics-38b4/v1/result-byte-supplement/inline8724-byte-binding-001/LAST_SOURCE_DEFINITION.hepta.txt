@@ -1,0 +1,8 @@
+fn f127(v0:mutbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(v0:mutbuf,v1:u64)
+  v2:usize = int.cast(v1) {"mode":"wrap"}
+  v3:u64 = buffer.load.u64.le(v0,v2)
+  v4:u64 = const() {"value":4294967295}
+  v5:u64 = bit.and(v3,v4)
+  ret(v5)
+end
