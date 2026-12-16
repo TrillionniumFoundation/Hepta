@@ -1,0 +1,94 @@
+--- 127/compile_current
++++ 128/compile_current
+@@ -1,37 +1,29 @@
+ def compile_current(manifest, expected_sha, output):
+-    """Call the actual five-component ELF once; retain its target without exec."""
++    """Call the real carrier once for this 128-function target; never execute it."""
+     from tools.hia_native_prepare_process import capture as run_owned
+-    from hepta.hia_current_budgeted_core_contract import (
+-        CURRENT_SOURCE, project_current_compiler_core, prepare_current_core_object_requests)
+     files, selected = Files(), None
+     source_inputs = None
++    target_sources = None
+     out = checked_path(output)
+     require(not out.is_relative_to(ROOT), "pipeline results must be outside the source tree")
+     out.mkdir(mode=0o700, parents=True, exist_ok=False)
+     report = {"schema": SCHEMA, "action": "compile-current", "success": False,
+               "native_pipeline_started": False, "native_pipeline_terminal": False,
+               "produced_target_executed": False, "installed_worker_qualified": False,
+-              "whole_compiler_qualified": False, "executed_python_code_attested": False}
++              "whole_compiler_qualified": False, "executed_python_code_attested": False,
++              "source_profile": contract.CURRENT_PROFILE, "native_source_profile": profile.PROFILE,
++              "normal_component_production_claimed": False,
++              "component_source_domain": "same-source native-v2 cold raw-flat publications"}
+     try:
+         no_ambient_selection()
+         files.read(Path(sys.executable).resolve(strict=True), 64 << 20)
+         selected, executable, carrier = select_carrier(manifest, expected_sha, files)
+-        source = files.read(ROOT / CURRENT_SOURCE["path"], 1 << 20)
+-        require_pin(source, CURRENT_SOURCE)
+-        projection = project_current_compiler_core(source)
+-        requests_raw = prepare_current_core_object_requests(source, projection.projection_bytes)
+-        requests = parse_json(requests_raw)
+-        modules = requests["module_requests"]
+-        require(requests["all_127_current_functions_projected_once"] is True
+-                and len(requests["core_relations"]) == 127 and len(modules) == 2
+-                and [row["module_index"] for row in modules] == [0, 1]
+-                and [row["public_roots"] for row in modules] == [["f0"], []]
+-                and [row["output_profile"] for row in modules] == ["elf", "flat"],
+-                "complete current two-module request/profile order differs")
+-        raws = tuple(canonical_wire(row["json_input"]) for row in modules)
+-        for row, raw in zip(modules, raws, strict=True):
+-            require_pin(raw, row["json_input_pin"])
+-        packet = wire.request_frame(*raws)
++        target_sources = selected_target_sources(files, selected)
++        source = target_sources[contract.CURRENT_SOURCE["path"]]
++        previous = target_sources[contract.PREDECESSOR_SOURCE["path"]]
++        projection, requests_raw, requests, raws, packet, shape = target_request_data(source, previous)
++        save_raw(out / "whole-predecessor.hepta", previous)
++        save_json(out / "TARGET_SHAPE.json", shape)
+         save_raw(out / "whole-source.hepta", source)
+         save_raw(out / "projection.json", projection.projection_bytes)
+         save_raw(out / "complete.core.json", projection.canonical_core)
+@@ -39,7 +31,8 @@
+         for index, raw in enumerate(raws):
+             save_raw(out / ("module" + str(index) + ".json"), raw)
+         source_inputs = result_reader_sources(files)
+-        report["source_custody"] = selected._cold.capture_custody(source_inputs, root=ROOT)
++        report["source_custody"] = selected._cold.capture_custody(
++            {**source_inputs, **target_sources}, root=ROOT)
+         selected.check(); files.check()
+         report["native_pipeline_started"] = True
+         save_json(out / "CALL_STARTED.json", {"carrier_pin": pin(carrier), "input_pin": pin(packet),
+@@ -58,6 +51,8 @@
+         successful_owner(files, out, "pipeline", [str(executable)], input_raw=packet)
+         decoded = wire.result_data(process.stdout, expected_request=packet)
+         require(decoded["exit_status"] == 0, "native five-call carrier reported refusal")
++        tables = target_object_tables(decoded, shape)
++        save_json(out / "OBJECT_TABLES.json", tables)
+         for name, raw in decoded["segments"].items():
+             save_raw(out / (name + ".bin"), raw)
+         save_raw(out / "linked-image.elf", decoded["image"])
+@@ -65,7 +60,9 @@
+         report.update(success=True, calls=decoded["calls"], segment_pins=decoded["segment_pins"],
+                       image_pin=pin(decoded["image"]), descriptor_pin=pin(decoded["descriptor"]),
+                       binding=decoded["binding"], publication_identity=selected.identity,
+-                      actual_component_call_count=5, target_os_entry="trap; not called")
++                      actual_component_call_count=5, target_os_entry="trap; not called",
++                      target_shape=shape, actual_relocation_counts=tables["relocation_counts"],
++                      old_127_qualification_inherited=False)
+     except BaseException as error:
+         report["error"] = {"type": type(error).__name__, "message": str(error), "traceback": traceback.format_exc()}
+     finally:
+@@ -80,7 +77,10 @@
+         if selected is not None and source_inputs is not None:
+             try:
+                 final_sources = checked_loaded_sources(files, source_inputs)
+-                report["source_custody_after"] = selected._cold.capture_custody(final_sources, root=ROOT)
++                final_targets = selected_target_sources(files, selected)
++                require(final_targets == target_sources, "complete target source capture changed")
++                report["source_custody_after"] = selected._cold.capture_custody(
++                    {**final_sources, **final_targets}, root=ROOT)
+                 files.check()
+             except BaseException as error:
+                 errors.append({"scope": "source-custody", "type": type(error).__name__, "message": str(error)})
