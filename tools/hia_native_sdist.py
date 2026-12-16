@@ -293,6 +293,7 @@ FRONTEND_MODULES = (
     "tools/hia_native_cold_admission.py",
     "tools/hia_native_cold_chain.py",
     "tools/hia_native_cold_preseed.py",
+    "tools/hia_native_owned_inputs.py",
     "tools/hia_native_sdist.py",
     "tools/hia_native_worker_source_authority.py",
     "tools/hia_release_contract.py",

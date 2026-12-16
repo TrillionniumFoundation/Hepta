@@ -375,11 +375,15 @@ def main():
     parser.add_argument("--cold-storage", type=Path,
                         help="New private directory for native cold data and its external evidence; executables remain in --output.")
     args = parser.parse_args()
+    from tools import hia_native_owned_inputs as owned_inputs
+    assert Path(owned_inputs.__file__).resolve(strict=True) == Path(__file__).with_name("hia_native_owned_inputs.py").resolve(strict=True)
     source = args.source.resolve(strict=True)
     head = subprocess.check_output(["/usr/bin/git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
     assert head == args.head
     preparation = read_json((args.preparation / "report.json").read_bytes())
-    build = read_json((args.build / "qualification.json").read_bytes())
+    construction_path = args.build / "qualification.json"
+    construction_raw, construction_identity = owned_inputs.capture(construction_path, 1048576)
+    build = read_json(construction_raw)
     exported = read_json((args.export / "qualification.json").read_bytes())
     assert preparation["passed"] and build["passed"] and exported["passed"]
     assert build["source_head"] == exported["source_head"] == head
@@ -663,13 +667,45 @@ def main():
         assert regular(cold / "final-cold.json") == cold_raw
         for name, expected in tool_rows.items():
             assert pin(regular(post / name)) == expected, name
-        report.update(passed=True, installed_whole_source_rebuild_passed=True,
+        report.update(installed_whole_source_rebuild_passed=True,
                       installed_rebuild=dict(path=str(rebuilt / "store.hiapack"), **package_pin, receipt=pin(rebuilt_raw)),
                       source_pins_preserved=True, native_product_construction_installation_and_rebuild=True,
                       remaining_scope="Whole Worker, MCP/public facade and final legacy retirement remain separate gates.")
+
+        # Freeze the completed ordinary result before adding owned-input state.
+        # Its bytes cannot depend on the installation manifest that names it.
+        ordinary_path = output / "ordinary-chain.receipt.json"
+        ordinary_result = dict(report, passed=True)
+        ordinary_raw = owned_inputs.json_bytes(ordinary_result)
+        report.update(passed=False, ordinary_chain_passed=True,
+                      ordinary_chain_receipt=None,
+                      owned_inputs_prepared=False, owned_rebuild_qualified=False)
         save()
-        print("CURRENT_NATIVE_COLD_INSTALL_REBUILD_CHAIN_PASS", head, len(sources), package_pin["sha256"], flush=True)
+        owned_inputs.create(ordinary_path, ordinary_raw)
+        assert owned_inputs.capture(construction_path, 1048576) == (construction_raw, construction_identity)
+        report["ordinary_chain_receipt"] = dict(path=str(ordinary_path), **pin(ordinary_raw))
+        save()
+        print("CURRENT_NATIVE_ORDINARY_CHAIN_PASS", head, len(sources), pin(ordinary_raw)["sha256"], flush=True)
+        owned_root, owned_evidence = output / "owned-installation", output / "owned-installation-evidence"
+        owned = owned_inputs.prepare(ordinary_path, pin(ordinary_raw)["sha256"],
+            construction_path, pin(construction_raw)["sha256"], expected_head=head,
+            output=owned_root, evidence=owned_evidence)
+        assert owned["passed"] is True and owned["installed"]["full_owned_tree_verified"] is True
+        assert owned["owned_rebuild_qualified"] is False
+        check_sources()
+        assert owned_inputs.capture(ordinary_path, 1048576, mode=0o400)[0] == ordinary_raw
+        assert owned_inputs.capture(construction_path, 1048576) == (construction_raw, construction_identity)
+        report.update(passed=True, owned_inputs_prepared=True,
+                      owned_inputs=dict(profile=owned["profile"], root=str(owned_root),
+                          manifest=dict(path=str(owned_root / owned_inputs.MANIFEST_NAME), **owned["manifest"]),
+                          verification=owned["installed"],
+                          preparation=dict(path=str(owned_evidence / "RESULT.json"),
+                                           **pin(regular(owned_evidence / "RESULT.json", 1048576)))),
+                      remaining_scope="Owned-input isolated rebuild, whole Worker, MCP/public facade and final legacy retirement remain separate gates.")
+        save()
+        print("CURRENT_NATIVE_OWNED_INPUT_TRANSPORT_PASS", head, owned["manifest"]["sha256"], flush=True)
     except BaseException:
+        report["passed"] = False
         report["error"] = traceback.format_exc()
         save()
         raise
