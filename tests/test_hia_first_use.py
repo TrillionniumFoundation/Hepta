@@ -117,18 +117,21 @@ class FirstUseTests(unittest.TestCase):
             self.assertEqual(judged["p1_acceptance"], "HOLD")
             self.assertIn("catalog observation", judged["failure"]["message"])
 
-    def test_actual_catalog_profiles_and_complete_legacy_domain(self):
-        from hepta.hia_agent_contract_profile import _CATALOGS
+    def test_current_catalog_bytes_and_complete_legacy_domain(self):
+        from hashlib import sha256
+        from hepta.hia_agent_contract_profile import _CATALOGS, CATALOG_RESOURCE, PROFILE_RESOURCE
         from tools.qualify_hia_mcp_whole_wire_admission import LEGACY_TOOLS, catalog_roles
         legacy = {"tools": [{"name": name} for name in LEGACY_TOOLS]}
         self.assertEqual(trial.catalog_tools(legacy), trial.EXPECTED_TOOLS)
         self.assertEqual(catalog_roles(list(LEGACY_TOOLS)),
                          {"resource": 12, "history": 13, "job_status": 16, "job_cancel": 17})
-        for _digest, raw in _CATALOGS.values():
-            catalog = json.loads(raw)
-            self.assertEqual(trial.catalog_tools(catalog), trial.SLOT_TOOLS)
-            self.assertEqual(catalog_roles([row["name"] for row in catalog["tools"]]),
-                             {"resource": 13, "history": 14, "job_status": 17, "job_cancel": 18})
+        profile = json.loads((trial.ROOT / PROFILE_RESOURCE).read_bytes())
+        raw = (trial.ROOT / CATALOG_RESOURCE).read_bytes()
+        self.assertEqual((sha256(raw).hexdigest(), len(raw)), _CATALOGS[profile["profile"]])
+        catalog = json.loads(raw)
+        self.assertEqual(trial.catalog_tools(catalog), trial.SLOT_TOOLS)
+        self.assertEqual(catalog_roles([row["name"] for row in catalog["tools"]]),
+                         {"resource": 13, "history": 14, "job_status": 17, "job_cancel": 18})
 
     def test_unknown_duplicate_missing_and_reordered_wire_domains_refused(self):
         from tools.qualify_hia_mcp_whole_wire_admission import LEGACY_TOOLS, catalog_roles
