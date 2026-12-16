@@ -1,0 +1,44 @@
+--- retained1918/observe_normal.py
++++ bound1919/observe_normal.py
+@@ -5,13 +5,13 @@
+ ROOT = Path(os.environ['HIA_CORE_PACKAGE_NORMAL_OBSERVATION_ROOT']).absolute()
+ SOURCE = Path(os.environ['HIA_CORE_PACKAGE_NORMAL_SOURCE']).absolute()
+ REPO = SOURCE
+-HEAD = '5851ea5204d12190c0ca5df701148313b8c89951'
+-TREE = 'd49631cbd321252e44278184564a51c81e5e48e6'
+-SOURCE_COUNT = 11446
+-SOURCE_BYTES = 713342496
++HEAD = '33ef0d377ebc55139013836de906d718ae2c94f9'
++TREE = '2f6bc4dfebfdb50f9b3bc49fe64f85a000786f9a'
++SOURCE_COUNT = 11463
++SOURCE_BYTES = 714015979
+ OUT = ROOT / 'normal-author-001'
+ INDEX = ROOT / 'input-recovery-001' / 'INPUT_TREE.json'
+-INDEX_PIN = {"bytes":2358370,"sha256":"e399d3939f24882fd4b6227090a0100181587f10678f4a07b5cb303616faea93","git_blob":"3d7e1260053a03fae67d3bc21f821a36e453861a"}
++INDEX_PIN = {"bytes":2361829,"sha256":"dec7af4c84183023fccf408c79588c29953168824b29b5195f55492682bb6543","git_blob":"3231f0df10015142261a62ce76b6a8ffb9fb032d"}
+ GENERATED = {
+  'tools/hia_build_profile_current_package.py',
+  'tests/fixtures/hia_build_profile_current_package_v1.json',
+@@ -110,11 +110,11 @@
+ 
+ def main():
+  OUT.mkdir(exist_ok=False)
+- report={'schema':'hepta.current-core-pipeline-package-normal-author.v1',
++ report={'schema':'hepta.private-header-core-pipeline-package-normal-author.v1',
+   'source_input':HEAD,'source_tree':TREE,'native_vm_install_or_worker_executed':False,
+   'python':sys.version,'stages':{},'status':'RUNNING',
+   'qualification_inherited':False,'executed_python_code_attested':False,
+-  'method_selector':'tests.test_hia_current_core_pipeline_package_domain.CurrentCorePipelinePackageSourceTests'}
++  'method_selector':'tests.test_hia_private_header_core_pipeline_package_domain.PrivateHeaderCorePipelinePackageSourceTests'}
+  started=time.monotonic_ns();observer_before=None;index_before=None
+  try:
+   script=Path(__file__).resolve(strict=True);own_stat=script.lstat();own_raw=script.read_bytes()
+@@ -174,7 +174,7 @@
+   test_code="""import json,sys,unittest
+ from pathlib import Path
+ sys.path.insert(0,sys.argv[2])
+-suite=unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_current_core_pipeline_package_domain.CurrentCorePipelinePackageSourceTests')
++suite=unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_private_header_core_pipeline_package_domain.PrivateHeaderCorePipelinePackageSourceTests')
+ result=unittest.TextTestRunner(verbosity=2).run(suite)
+ value={'tests_run':result.testsRun,'failures':len(result.failures),'errors':len(result.errors),'skipped':len(result.skipped),'successful':result.wasSuccessful()}
+ Path(sys.argv[1]).write_text(json.dumps(value,indent=2)+'\\n')

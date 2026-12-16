@@ -1,0 +1,20 @@
+--- bind_observer.py
++++ bind_observer_v2.py
+@@ -3,7 +3,7 @@
+ import ast,difflib,hashlib,json,subprocess
+ ROOT=Path(__file__).resolve().parent
+ OLD=Path('/tmp/hia-current-core-pipeline-package-normal-001/observer/observe_normal.py')
+-OUT=ROOT/'observer'
++OUT=ROOT/'observer-v2'
+ def pin(b):return dict(bytes=len(b),sha256=hashlib.sha256(b).hexdigest(),git_blob=hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest())
+ def save(p,v):p.write_text(json.dumps(v,sort_keys=True,indent=2)+'\n')
+ def functions(b):
+@@ -22,7 +22,7 @@
+        (old_pin,json.dumps(pin(index),separators=(',',':')),1),
+        ('hepta.current-core-pipeline-package-normal-author.v1','hepta.private-header-core-pipeline-package-normal-author.v1',1),
+        ('tests.test_hia_current_core_pipeline_package_domain.CurrentCorePipelinePackageSourceTests',
+-        'tests.test_hia_private_header_core_pipeline_package_domain.PrivateHeaderCorePipelinePackageSourceTests',3)]
++        'tests.test_hia_private_header_core_pipeline_package_domain.PrivateHeaderCorePipelinePackageSourceTests',2)]
+ text=old.decode()
+ for before,after,count in edits:
+  assert text.count(before)==count,(before,text.count(before));text=text.replace(before,after)
