@@ -1,0 +1,29 @@
+name: Publish the fixed current emit64 package source blob
+on:
+  push:
+    branches: [audit/hia-current-emit64-source-blob-publish-38b4-v1]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish-data:
+    if: >-
+      github.repository == 'TrillionniumFoundation/Hepta' &&
+      github.event.created == true && github.event.deleted == false &&
+      github.event.forced == false && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          submodules: false
+          lfs: false
+      - name: Verify the original artifact and publish its exact large source blob
+        timeout-minutes: 2
+        env:
+          HIA_ARTIFACT_PUBLISH_TOKEN: ${{ github.token }}
+          HIA_EXPECTED_PUBLISHER_SHA256: 'bccec28af82eac54b47ecd5243b26a47690f30a8f9fe7731298df72429f8b8c5'
+        run: python3 -I -B -S tools/publish_normal1920_source_blob.py
