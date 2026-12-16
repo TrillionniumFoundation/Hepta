@@ -1,0 +1,19 @@
+--- reviewed-runtime-reader
++++ root-reader
+@@ -1,7 +1,7 @@
+ """Read fixed original prepare data; no project imports or subprocesses."""
+ from pathlib import Path
+ import ast, gzip, hashlib, io, json, stat, struct, traceback, zipfile
+-ROOT=Path(__file__).resolve().parent
++ROOT=Path('/tmp/runtime-private-header-normal1919-result-49834292719')
+ ARCHIVE=ROOT/'original.zip'
+ EXPECTED_SHA='06226bc127ec96b5a2a64c0e74b4e58bc4a730dd7b7a566bdcd5c939a5423b72'
+ EXPECTED_BYTES=30009026
+@@ -361,6 +361,6 @@
+ except BaseException:
+  report.update(status='DATA_READBACK_FAIL',error=traceback.format_exc())
+ finally:
+- (ROOT/'READBACK.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
++ (Path('/tmp/hia-root-active-38b4/normal1919-peer-v1')/'READBACK.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
+  print(json.dumps({k:v for k,v in report.items() if k not in ('members','calls')},sort_keys=True))
+ if report['status']!='DATA_READBACK_PASS':raise SystemExit(1)
