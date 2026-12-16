@@ -1,0 +1,13 @@
+--- a/tools/hia_build_profile_current_package.py
++++ b/tools/hia_build_profile_current_package.py
+@@ -237,7 +237,9 @@
+                     and not set(SUPPORT).intersection(paths),
+                     'current package changed the explicit 1913 native authority domain')
+         else:
+-            if source_profile == 'current-core-native-pipeline-v1':
++            if source_profile == 'private-header-core-native-pipeline-v1':
++                from tools.hia_private_header_core_pipeline_package_domain import checked_catalogs
++            elif source_profile == 'current-core-native-pipeline-v1':
+                 from tools.hia_current_core_pipeline_package_domain import checked_catalogs
+             else:
+                 from tools.hia_current_core_package_domain import checked_catalogs

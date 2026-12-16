@@ -1,0 +1,177 @@
+[
+  {
+    "before": "Explicit 1918-source package/caller domain for the current Core pipeline.",
+    "after": "Explicit 1919-source package/caller domain for the private-header pipeline.",
+    "count": 1
+  },
+  {
+    "before": "The default 1913/1912 reader and separate 1917/1916 component domain retain their\nbehavior. Complete catalog relations and actual packer bytes grant source",
+    "after": "The default 1913/1912 reader and separate 1917/1916 and 1918/1917 domains retain\ntheir behavior. Complete catalog relations and actual compiler bytes grant source",
+    "count": 1
+  },
+  {
+    "before": "from tools import hia_current_core_package_domain as previous\nfrom tools import hia_current_core_pipeline_native_profile as pipeline",
+    "after": "from tools import hia_current_core_pipeline_package_domain as previous\nfrom tools import hia_private_header_core_pipeline_native_profile as native",
+    "count": 1
+  },
+  {
+    "before": "package, core = previous.package, previous.core",
+    "after": "package, core, pipeline = previous.package, previous.core, previous.pipeline",
+    "count": 1
+  },
+  {
+    "before": "SELF = 'tools/hia_current_core_pipeline_package_domain.py'",
+    "after": "SELF = 'tools/hia_private_header_core_pipeline_package_domain.py'",
+    "count": 1
+  },
+  {
+    "before": "TEST = 'tests/test_hia_current_core_pipeline_package_domain.py'",
+    "after": "TEST = 'tests/test_hia_private_header_core_pipeline_package_domain.py'",
+    "count": 1
+  },
+  {
+    "before": "DOCUMENT = 'docs/HIA_CURRENT_CORE_PIPELINE_PACKAGE_DOMAIN.md'",
+    "after": "DOCUMENT = 'docs/HIA_PRIVATE_HEADER_CORE_PIPELINE_PACKAGE_DOMAIN.md'",
+    "count": 1
+  },
+  {
+    "before": "PROFILE = 'current-core-native-pipeline-v1'",
+    "after": "PROFILE = 'private-header-core-native-pipeline-v1'",
+    "count": 1
+  },
+  {
+    "before": "CATALOG_INPUTS = (*previous.CATALOG_INPUTS, pipeline.PACKER)",
+    "after": "CATALOG_INPUTS = (*previous.CATALOG_INPUTS, native.HEADER)",
+    "count": 1
+  },
+  {
+    "before": "all six complete native inputs",
+    "after": "all seven complete native inputs",
+    "count": 1
+  },
+  {
+    "before": "all six complete immutable source buffers",
+    "after": "all seven complete immutable source buffers",
+    "count": 1
+  },
+  {
+    "before": "component_authority",
+    "after": "pipeline_authority",
+    "count": 4
+  },
+  {
+    "before": "component_cold",
+    "after": "pipeline_cold",
+    "count": 4
+  },
+  {
+    "before": "pipeline.predecessor_catalog",
+    "after": "native.predecessor_catalog",
+    "count": 2
+  },
+  {
+    "before": "pipeline.compose_catalog",
+    "after": "native.compose_catalog",
+    "count": 2
+  },
+  {
+    "before": "len(paths) == len(set(paths)) == 1918\n            and len(cold_paths) == len(set(cold_paths)) == 1917",
+    "after": "len(paths) == len(set(paths)) == 1919\n            and len(cold_paths) == len(set(cold_paths)) == 1918",
+    "count": 1
+  },
+  {
+    "before": "not set((*package.SUPPORT, *previous.SUPPORT, *SUPPORT)).intersection(paths)",
+    "after": "not set((*package.SUPPORT, *previous.previous.SUPPORT, *previous.SUPPORT, *SUPPORT)).intersection(paths)",
+    "count": 1
+  },
+  {
+    "before": "pipeline.pin(sources[pipeline.PACKER]) == pipeline.INPUT_PINS[pipeline.PACKER]",
+    "after": "native.pin(sources[native.HEADER]) == native.INPUT_PINS[native.HEADER]",
+    "count": 1
+  },
+  {
+    "before": "actual complete packer source differs",
+    "after": "actual complete compiler source differs",
+    "count": 1
+  },
+  {
+    "before": "(component['native_source_count'], component['cold_source_count']) == (1917, 1916)",
+    "after": "(component['native_source_count'], component['cold_source_count']) == (1918, 1917)",
+    "count": 1
+  },
+  {
+    "before": "retained component relation differs",
+    "after": "retained pipeline relation differs",
+    "count": 1
+  },
+  {
+    "before": "'schema': 'hepta.hia.current-core-pipeline-package-native-domain.v1'",
+    "after": "'schema': 'hepta.hia.private-header-core-pipeline-package-native-domain.v1'",
+    "count": 1
+  },
+  {
+    "before": "'native_source_count': 1918, 'cold_source_count': 1917,",
+    "after": "'native_source_count': 1919, 'cold_source_count': 1918,",
+    "count": 1
+  },
+  {
+    "before": "'named_component_predecessor': {",
+    "after": "'named_pipeline_predecessor': {",
+    "count": 1
+  },
+  {
+    "before": "'native_source_count': 1917, 'cold_source_count': 1916,",
+    "after": "'native_source_count': 1918, 'cold_source_count': 1917,",
+    "count": 1
+  },
+  {
+    "before": "'component_relation': component,",
+    "after": "'pipeline_relation': component,\n        'named_component_predecessor': component['named_component_predecessor'],",
+    "count": 1
+  },
+  {
+    "before": "source_profile == PROFILE == pipeline.PROFILE",
+    "after": "source_profile == PROFILE == native.PROFILE",
+    "count": 1
+  },
+  {
+    "before": "pipeline.parent is core and previous.package is package",
+    "after": "native.parent is pipeline and native.component is core\n            and previous.package is package and previous.previous.core is core",
+    "count": 1
+  },
+  {
+    "before": "modules = (sys.modules[__name__], previous, pipeline, core, core.ndu, core.reference)",
+    "after": "modules = (sys.modules[__name__], previous, native, pipeline,\n               previous.previous, core, core.ndu, core.reference)",
+    "count": 1
+  },
+  {
+    "before": "for module in (sys.modules[__name__], previous, pipeline, core):",
+    "after": "for module in (sys.modules[__name__], previous, native, pipeline, previous.previous, core):",
+    "count": 1
+  },
+  {
+    "before": "        for name, expected in pipeline.INPUT_PINS.items():\n            require(pipeline.pin(selected.base_read(name)) == expected,\n                    'pipeline package complete pipeline source differs: ' + name)",
+    "after": "        for module in (pipeline, native):\n            for name, expected in module.INPUT_PINS.items():\n                require(module.pin(selected.base_read(name)) == expected,\n                        'pipeline package complete selected source differs: ' + name)",
+    "count": 1
+  },
+  {
+    "before": "for name in (*previous.SUPPORT, *SUPPORT):",
+    "after": "for name in (*previous.previous.SUPPORT, *previous.SUPPORT, *SUPPORT):",
+    "count": 1
+  },
+  {
+    "before": "pipeline package",
+    "after": "private-header package",
+    "count": 19
+  },
+  {
+    "before": "pipeline caller",
+    "after": "private-header caller",
+    "count": 1
+  },
+  {
+    "before": "pipeline additional",
+    "after": "private-header additional",
+    "count": 1
+  }
+]

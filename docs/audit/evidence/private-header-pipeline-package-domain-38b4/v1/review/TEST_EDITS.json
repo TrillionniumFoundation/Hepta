@@ -1,0 +1,92 @@
+[
+  {
+    "before": "for the 1918 domain",
+    "after": "for the 1919 domain",
+    "count": 1
+  },
+  {
+    "before": "Neither older test class is modified or relabelled.",
+    "after": "None of the older test classes is modified or relabelled.",
+    "count": 1
+  },
+  {
+    "before": "from tools import hia_current_core_pipeline_package_domain as selected",
+    "after": "from tools import hia_private_header_core_pipeline_package_domain as selected",
+    "count": 1
+  },
+  {
+    "before": "CurrentCorePipelinePackageDomainDataTests",
+    "after": "PrivateHeaderCorePipelinePackageDomainDataTests",
+    "count": 1
+  },
+  {
+    "before": "CurrentCorePipelinePackageSourceTests",
+    "after": "PrivateHeaderCorePipelinePackageSourceTests",
+    "count": 1
+  },
+  {
+    "before": "selected.pipeline.",
+    "after": "selected.native.",
+    "count": 17
+  },
+  {
+    "before": "selected.native.PACKER",
+    "after": "selected.native.HEADER",
+    "count": 7
+  },
+  {
+    "before": "test_actual_catalogs_and_packer_extend_the_complete_component_relation",
+    "after": "test_actual_catalogs_and_header_extend_the_complete_pipeline_relation",
+    "count": 1
+  },
+  {
+    "before": "(1918, 1917)",
+    "after": "(1919, 1918)",
+    "count": 2
+  },
+  {
+    "before": "value['component_relation']",
+    "after": "value['pipeline_relation']",
+    "count": 1
+  },
+  {
+    "before": "value['named_component_predecessor']",
+    "after": "value['named_pipeline_predecessor']",
+    "count": 1
+  },
+  {
+    "before": "'native_source_count': 1917, 'cold_source_count': 1916",
+    "after": "'native_source_count': 1918, 'cold_source_count': 1917",
+    "count": 1
+  },
+  {
+    "before": "test_complete_predecessor_or_mixed_catalogs_do_not_select_the_pipeline",
+    "after": "test_complete_predecessor_or_mixed_catalogs_do_not_select_the_private_header",
+    "count": 1
+  },
+  {
+    "before": "test_all_six_buffers_are_required_complete_and_immutable",
+    "after": "test_all_seven_buffers_are_required_complete_and_immutable",
+    "count": 1
+  },
+  {
+    "before": "len(selected.CATALOG_INPUTS), 6",
+    "after": "len(selected.CATALOG_INPUTS), 7",
+    "count": 1
+  },
+  {
+    "before": "relation['component_relation']",
+    "after": "relation['pipeline_relation']",
+    "count": 2
+  },
+  {
+    "before": "(1917, 1916)",
+    "after": "(1918, 1917)",
+    "count": 1
+  },
+  {
+    "before": "        with self.assertRaises(ValueError):\n            self.selected.checked_current_sources(source_profile=selected.previous.PROFILE)",
+    "after": "        for profile in (selected.previous.PROFILE, selected.previous.previous.PROFILE):\n            with self.subTest(profile=profile), self.assertRaises(ValueError):\n                self.selected.checked_current_sources(source_profile=profile)",
+    "count": 1
+  }
+]

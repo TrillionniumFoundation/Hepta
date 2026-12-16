@@ -1,0 +1,58 @@
+--- retained/observe_data_controls.py
++++ 1919/observe_data_controls.py
+@@ -1,11 +1,11 @@
+-"""Pipeline package pure-data controls; no installer, image, VM or Worker is invoked."""
++"""Private-header pipeline package pure-data controls; no installer, image, VM or Worker is invoked."""
+ from pathlib import Path
+ import hashlib, json, os, signal, stat, subprocess, sys, time, traceback
+ ROOT = Path(__file__).resolve().parent
+ SOURCE = ROOT / 'source'
+-OUT = ROOT / 'controls-attempt-002'
++OUT = ROOT / 'controls-attempt-001'
+ INPUTS = ROOT / 'INPUTS.json'
+-INPUTS_PIN = {"bytes":54832,"sha256":"e0e3463f1a5276ddc2dfa7872f8494e6f91a096e00e300c14297061a24979e6e","git_blob":"92e811834077bfdded7824a27bbe240c8a4ca62a"}
++INPUTS_PIN = {"bytes":73067,"sha256":"25912ebcccc5746d9a8abe6f5070857e0545e0fce1a4dec2ecd6834ca77c199e","git_blob":"bc929ff9b44159b63527e8383fe6fe8010fe2b66"}
+ def pin(raw):
+  return {'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),
+   'git_blob':hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()}
+@@ -103,7 +103,7 @@
+ 
+ def main():
+  OUT.mkdir(exist_ok=False)
+- result={'schema':'hepta.current-core-pipeline-package-data-controls.result.v1','status':'RUNNING',
++ result={'schema':'hepta.private-header-core-pipeline-package-data-controls.result.v1','status':'RUNNING',
+   'executed_python_code_attested':False,'full_repository_checked':False,
+   'product_qualification_inherited':False,'native_vm_worker_or_installer_executed':False,
+   'python':sys.version,'process_limit_seconds':180,'cleanup_grace_seconds':[3,3]}
+@@ -115,7 +115,7 @@
+   assert config['expected_tests']==5 and config['process_timeout_seconds']==180
+   result['source_base']=config['source_base'];result['source_scope']=config['source_scope'];result['source_candidate']=config['source_candidate'];result['source_tree']=config['source_tree']
+   script=Path(__file__).resolve(strict=True);script_raw,script_row=read_regular(script)
+-  assert pin(script_raw)['sha256']==os.environ['HIA_PIPELINE_PACKAGE_DATA_OBSERVER_SHA256']
++  assert pin(script_raw)['sha256']==os.environ['HIA_PRIVATE_HEADER_PIPELINE_PACKAGE_DATA_OBSERVER_SHA256']
+   tool=Path(sys.executable).resolve(strict=True);_,tool_row=read_regular(tool)
+   fixed={'INPUTS':(INPUTS,config_row),'observer':(script,script_row),'interpreter':(tool,tool_row)}
+   result['fixed_before']={key:{'path':str(path),**row} for key,(path,row) in fixed.items()}
+@@ -125,11 +125,11 @@
+   test_code="""import hashlib,json,sys,unittest
+ from pathlib import Path
+ sys.path.insert(0,sys.argv[2])
+-selector='tests.test_hia_current_core_pipeline_package_domain.CurrentCorePipelinePackageDomainDataTests'
++selector='tests.test_hia_private_header_core_pipeline_package_domain.PrivateHeaderCorePipelinePackageDomainDataTests'
+ suite=unittest.defaultTestLoader.loadTestsFromName(selector)
+ result=unittest.TextTestRunner(verbosity=2).run(suite)
+ value={'tests_run':result.testsRun,'failures':len(result.failures),'errors':len(result.errors),'skipped':len(result.skipped),'successful':result.wasSuccessful(),'selector':selector,'project_modules':{}}
+-for name in ("tests.test_hia_current_core_pipeline_package_domain","tests.test_hia_build_profile_current_package","tools.hia_current_core_pipeline_package_domain","tools.hia_current_core_package_domain","tools.hia_current_core_pipeline_native_profile","tools.hia_current_core_native_profile","tools.hia_build_profile_current_package","tools.hia_native_final_component_package","tools.hia_build_profile_package_relation"):
++for name in ("tests.test_hia_private_header_core_pipeline_package_domain","tests.test_hia_build_profile_current_package","tools.hia_current_core_pipeline_package_domain","tools.hia_current_core_package_domain","tools.hia_current_core_pipeline_native_profile","tools.hia_current_core_native_profile","tools.hia_build_profile_current_package","tools.hia_native_final_component_package","tools.hia_build_profile_package_relation","tools.hia_private_header_core_pipeline_package_domain","tools.hia_private_header_core_pipeline_native_profile"):
+  module=sys.modules.get(name)
+  if module is not None:
+   path=Path(module.__file__).resolve();raw=path.read_bytes()
+@@ -142,7 +142,7 @@
+   tests=json.loads((OUT/'TESTS.json').read_bytes());result['tests']=tests
+   assert process['successful'],'original data-control process failed; streams retained'
+   assert all(tests[k]==v for k,v in {'tests_run':5,'failures':0,'errors':0,'skipped':0,'successful':True}.items())
+-  expected_modules={"tests.test_hia_current_core_pipeline_package_domain":"tests/test_hia_current_core_pipeline_package_domain.py","tests.test_hia_build_profile_current_package":"tests/test_hia_build_profile_current_package.py","tools.hia_current_core_pipeline_package_domain":"tools/hia_current_core_pipeline_package_domain.py","tools.hia_current_core_package_domain":"tools/hia_current_core_package_domain.py","tools.hia_current_core_pipeline_native_profile":"tools/hia_current_core_pipeline_native_profile.py","tools.hia_current_core_native_profile":"tools/hia_current_core_native_profile.py","tools.hia_build_profile_current_package":"tools/hia_build_profile_current_package.py","tools.hia_native_final_component_package":"tools/hia_native_final_component_package.py","tools.hia_build_profile_package_relation":"tools/hia_build_profile_package_relation.py"}
++  expected_modules={"tests.test_hia_private_header_core_pipeline_package_domain":"tests/test_hia_private_header_core_pipeline_package_domain.py","tests.test_hia_build_profile_current_package":"tests/test_hia_build_profile_current_package.py","tools.hia_current_core_pipeline_package_domain":"tools/hia_current_core_pipeline_package_domain.py","tools.hia_current_core_package_domain":"tools/hia_current_core_package_domain.py","tools.hia_current_core_pipeline_native_profile":"tools/hia_current_core_pipeline_native_profile.py","tools.hia_current_core_native_profile":"tools/hia_current_core_native_profile.py","tools.hia_build_profile_current_package":"tools/hia_build_profile_current_package.py","tools.hia_native_final_component_package":"tools/hia_native_final_component_package.py","tools.hia_build_profile_package_relation":"tools/hia_build_profile_package_relation.py","tools.hia_private_header_core_pipeline_package_domain":"tools/hia_private_header_core_pipeline_package_domain.py","tools.hia_private_header_core_pipeline_native_profile":"tools/hia_private_header_core_pipeline_native_profile.py"}
+   assert set(tests['project_modules'])==set(expected_modules)
+   for name,relative in expected_modules.items():
+    row=tests['project_modules'][name]

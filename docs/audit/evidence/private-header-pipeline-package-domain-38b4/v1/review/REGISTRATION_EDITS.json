@@ -1,0 +1,47 @@
+[
+  {
+    "path": "MANIFEST.in",
+    "before": {
+      "bytes": 255286,
+      "git_blob": "ad47870795b764f6c2c274a36765efd169e654b3"
+    },
+    "edits": [
+      {
+        "before": "include docs/HIA_CURRENT_CORE_PIPELINE_PACKAGE_DOMAIN.md\n",
+        "after": "include docs/HIA_CURRENT_CORE_PIPELINE_PACKAGE_DOMAIN.md\ninclude tools/hia_private_header_core_pipeline_package_domain.py\ninclude tests/test_hia_private_header_core_pipeline_package_domain.py\ninclude docs/HIA_PRIVATE_HEADER_CORE_PIPELINE_PACKAGE_DOMAIN.md\n",
+        "count": 1
+      }
+    ],
+    "complete_inverse": true
+  },
+  {
+    "path": "tools/hia_selfhost_contract.py",
+    "before": {
+      "bytes": 451270,
+      "git_blob": "aeb81ea7a12fd85c24f8df45e5835f6b2aecbf14"
+    },
+    "edits": [
+      {
+        "before": "    'docs/HIA_CURRENT_CORE_PIPELINE_PACKAGE_DOMAIN.md',\n",
+        "after": "    'docs/HIA_CURRENT_CORE_PIPELINE_PACKAGE_DOMAIN.md',\n    'tools/hia_private_header_core_pipeline_package_domain.py',\n    'tests/test_hia_private_header_core_pipeline_package_domain.py',\n    'docs/HIA_PRIVATE_HEADER_CORE_PIPELINE_PACKAGE_DOMAIN.md',\n",
+        "count": 1
+      }
+    ],
+    "complete_inverse": true
+  },
+  {
+    "path": "tools/hia_build_profile_current_package.py",
+    "before": {
+      "bytes": 20050,
+      "git_blob": "2c78aecc06f76e7fa89206d2610c1d7f60bb3bea"
+    },
+    "edits": [
+      {
+        "before": "            if source_profile == 'current-core-native-pipeline-v1':\n",
+        "after": "            if source_profile == 'private-header-core-native-pipeline-v1':\n                from tools.hia_private_header_core_pipeline_package_domain import checked_catalogs\n            elif source_profile == 'current-core-native-pipeline-v1':\n",
+        "count": 1
+      }
+    ],
+    "complete_inverse": true
+  }
+]
