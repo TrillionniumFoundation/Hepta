@@ -144,6 +144,7 @@ theorem initialized_reads_match (memory : Memory) (index : Nat)
   obtain ⟨f, hf⟩ := initialized 5 (by decide)
   obtain ⟨g, hg⟩ := initialized 6 (by decide)
   obtain ⟨h, hh⟩ := initialized 7 (by decide)
+  simp only [Nat.add_zero] at ha
   refine ⟨pack32 a b c d, pack64 a b c d e f g h, ?_, ?_, ?_⟩
   · simp [read32, ha, hb, hc, hd]
   · simp [read64, ha, hb, hc, hd, he, hf, hg, hh]
