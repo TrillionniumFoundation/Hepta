@@ -1,0 +1,31 @@
+--- before
++++ after
+@@ -715,6 +715,13 @@
+                         ctx=ast.Load()), call)
+                 return self.generic_visit(call)
+         node = Cursor().visit(node)
++        # The checked-in selected cold profile already walks until the
++        # original array cursor ends. Preserve that exact current loop form.
++        assert rewritten and ast.unparse(rewritten[-1]) == 'i = 0'
++        rewritten.pop()
++        assert ast.unparse(node.body[-1]) == 'i = i + 1'
++        node.body.pop()
++        node.test = ast.parse('edge_argument != 18446744073709551615', mode='eval').body
+         assert used and not any(isinstance(part, (ast.Break, ast.Continue))
+                                 for part in ast.walk(node))
+         for which, variable in (('args', 'edge_argument'), ('params', 'edge_parameter')):
+@@ -725,6 +732,14 @@
+         walks += 1
+     assert walks == 4 and replacements == {'args': 4, 'params': 2}, (walks, replacements)
+     transfer.body = rewritten
++    # The current selected HIA reuses the completed availability cursor.
++    # Its former value is dead after that complete first pass.
++    class ReuseArgumentCursor(ast.NodeTransformer):
++        def visit_Name(self, node):
++            if node.id == 'edge_argument':
++                return ast.copy_location(ast.Name(id='arg', ctx=node.ctx), node)
++            return node
++    ReuseArgumentCursor().visit(transfer)
+     return body
+ 
+ 
