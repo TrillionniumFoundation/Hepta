@@ -16,7 +16,8 @@ import re
 import subprocess
 
 from tools.generate_hia_job_control_v1_release import (
-    EXTENSION, ORIGINAL_CATALOG, PRODUCTS, PROFILE, selected_specifications, source_paths,
+    EXTENSION, ORIGINAL_CATALOG, PRODUCTS, PROFILE, public_tool_counts,
+    selected_specifications, source_paths,
 )
 from tools.generate_hia_mcp_job_control_v1 import CONTRACT, NAMES
 from tools.generate_hia_worker_config_json import CONTROLLER_FILES
@@ -117,10 +118,11 @@ def validate_worker_install_record(value, *, installation, controller_manifest, 
 def admit_profile(raw):
     require(type(raw) is bytes and 0 < len(raw) <= 1 << 20, "invalid release profile extent")
     value = strict_json(raw)
+    original_count, selected_count = public_tool_counts()
     fixed = {
         "schema": SCHEMA, "contract": CONTRACT,
-        "selected_executable": PRODUCTS["hia-mcp-service"], "public_tool_count": 16,
-        "original_selected_executable": "hia-mcp-service", "original_public_tool_count": 14,
+        "selected_executable": PRODUCTS["hia-mcp-service"], "public_tool_count": selected_count,
+        "original_selected_executable": "hia-mcp-service", "original_public_tool_count": original_count,
         "controller_schema": "hepta.hia.mcp.controller.v26",
         "controller_role_names": sorted(CONTROLLER_FILES), "catalog_extension": EXTENSION,
         "original_catalog_replaced": False, "runtime_arguments": ARGUMENTS,
