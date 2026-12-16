@@ -320,8 +320,6 @@ jobs:
           tests.test_hia_scalar_leaf_frame_native
           tests.test_hia_agent_native_scalar_leaf
       - name: Native applications and actual Core memory controls
-        env:
-          HEPTA_HIA_LITERAL_CODEGEN_EVIDENCE: ${{ runner.temp }}/hia-literal-codegen
         run: |
           python -B - <<'PYTEST'
           import unittest
@@ -387,6 +385,7 @@ jobs:
           HEPTA_HIA_AGENT_STDIO_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_SOURCE_BUILD_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_NOMINAL_JSON_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_LITERAL_CODEGEN_EVIDENCE: ${{ runner.temp }}/hia-literal-codegen
       - name: Native HIA multi-image scheduling and source-bound installed entry
         env:
           HEPTA_HIA_NATIVE_CONTINUATION_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
