@@ -79,9 +79,14 @@ class Tables:
     def __init__(self, raw):
         self.rules=[]; self.ids={}
         self.add(False);self.add(True)
-        self.roots=[self.add(tool['inputSchema']) for tool in json.loads(raw)['tools']]
-        if len(self.roots)!=11:
-            raise ValueError('the original input diagnostic catalog requires eleven tools')
+        tools=json.loads(raw)['tools']
+        legacy=('hia_describe','hia_artifact','hia_read','hia_context','hia_inspect',
+                'hia_candidate','hia_verify','hia_emit','hia_evaluate','hia_adopt','hia_rollback')
+        names=tuple(tool['name'] for tool in tools)
+        if names not in (legacy, (*legacy, 'hia_slot_status')):
+            raise ValueError('input diagnostics require the reviewed eleven or slot catalogue')
+        self.tool_count=len(names)
+        self.roots=[self.add(tool['inputSchema']) for tool in tools]
         self.data=bytearray(512+128*len(self.rules))
         self.strings={};self.vectors={}
         for index,root in enumerate(self.roots):
@@ -187,24 +192,45 @@ class Tables:
             code+=f'    table_{bank}(w, base)\n'
             helpers+=f'\ndef table_{bank}(w:mutbuf, base:u64) -> u64:\n'
             rows=stores[start:start+256]
+            # Only the new twelve-tool domain pairs adjacent nonzero words.
+            # The clear loop, sparse-store order, widths, and bank bounds stay
+            # unchanged; the eleven-tool source retains its literal emission.
+            groups=[]
+            position=0
+            while position<len(rows):
+                count=2 if (self.tool_count==12 and position+1<len(rows)
+                            and rows[position+1][0]==rows[position][0]+8) else 1
+                groups.append(rows[position:position+count])
+                position+=count
             # Reuse literal values and strides in each bounded bank. These are
             # ordinary HIA locals, keeping constant-table emission within the
             # existing 8192-operation compiler budget.
             values=[]
-            for position,(at,value) in enumerate(rows):
-                values.append(value)
-                if position:values.append(at-rows[position-1][0])
+            for position,group in enumerate(groups):
+                values.extend(value for _,value in group)
+                if position:values.append(group[0][0]-groups[position-1][0][0])
             counts={value:values.count(value) for value in set(values)}
             common={value:'c'+str(index) for index,value in enumerate(sorted(
                 value for value,count in counts.items() if count>1))}
             for value,name in common.items():helpers+=f'    {name} = {value}\n'
             helpers+=f'    cursor = base + {rows[0][0]}\n'
-            for position,(at,value) in enumerate(rows):
+            for position,group in enumerate(groups):
                 if position:
-                    delta=at-rows[position-1][0]
+                    delta=group[0][0]-groups[position-1][0][0]
                     helpers+=f'    cursor = cursor + {common.get(delta,str(delta))}\n'
-                helpers+=f'    word_store(w, cursor, {common.get(value,str(value))})\n'
+                literals=[common.get(value,str(value)) for _,value in group]
+                if len(group)==2:
+                    helpers+=f'    table_pair(w, cursor, {literals[0]}, {literals[1]})\n'
+                else:
+                    helpers+=f'    word_store(w, cursor, {literals[0]})\n'
             helpers+='    return 0\n'
+        if self.tool_count==12:
+            helpers+='''
+def table_pair(w:mutbuf, at:u64, first:u64, second:u64) -> u64:
+    word_store(w, at, first)
+    word_store(w, at + 8, second)
+    return 0
+'''
         return code+'    return 0\n'+helpers
 
 
@@ -751,7 +777,13 @@ def source_program(raw=None):
     if old not in helpers:raise ValueError('reviewed pattern helper changed')
     helpers=helpers.replace(old,'',1)
     integer=PAYLOAD_HELPERS[PAYLOAD_HELPERS.index('\ndef unrestricted_integer('):PAYLOAD_HELPERS.index('\ndef unit_number(')]
-    return '\n'.join((POLICY,tables.source(),
+    policy=POLICY
+    needle='or role > 11:'
+    if policy.count(needle)!=1:
+        raise ValueError('input diagnostic complete role admission changed')
+    if tables.tool_count==12:
+        policy=policy.replace(needle,'or role > 12:',1)
+    return '\n'.join((policy,tables.source(),
         table('pinned_catalog',[(1,sha256(raw).hexdigest())]),helpers,integer,
         mcp_argument_decoder(),decimal_program()))
 

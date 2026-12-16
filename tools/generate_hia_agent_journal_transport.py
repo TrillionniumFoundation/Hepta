@@ -13,7 +13,17 @@ from tools.generate_hia_agent_stdio import ROOT, document
 
 SOURCE = 'examples/hia_bootstrap/agent_journal_transport.hepta'
 
-def transport_program():
+def transport_program(*, journal_tools=None):
+    from tools.generate_hia_agent_journal import TOOLS
+    if journal_tools is None:
+        journal_tools = TOOLS
+    legacy = ('hia_describe', 'hia_artifact', 'hia_read', 'hia_context',
+              'hia_inspect', 'hia_candidate', 'hia_verify', 'hia_emit',
+              'hia_evaluate', 'hia_adopt', 'hia_rollback', 'hia_resource_read')
+    current = (*legacy[:-1], 'hia_slot_status', legacy[-1])
+    if type(journal_tools) is not tuple or journal_tools not in (legacy, current):
+        raise ValueError('Journal transport requires the reviewed legacy or slot tool domain')
+    resource_tool = len(journal_tools)
     source = '''
 def transfer(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if length(w) == 24 and get(w, 0) == 17:
@@ -104,7 +114,7 @@ def read_workflow_reply(s:readbuf, o:mutbuf) -> u64:
                 return 0
             if stage != 0:
                 prior_tool = input_word(s, 56)
-                changed = stage == 4 and prior_tool == 12 and tool == 3
+                changed = stage == 4 and prior_tool == RESOURCE_TOOL_ID and tool == 3
                 if (prior_tool != tool and changed == False) or same_fields(s, 40 + 64, state + 64, 194) == False:
                     return 0
         if stage == 8:
@@ -131,7 +141,7 @@ def read_workflow_reply(s:readbuf, o:mutbuf) -> u64:
 def read_follow_journal(s:readbuf, stage:u64, state:u64, action:u64) -> u64:
     if stage == 9:
         return 0
-    if stage == 0 and action == 7 and input_word(s, state + 8) == 7 and input_word(s, state + 16) == 12:
+    if stage == 0 and action == 7 and input_word(s, state + 8) == 7 and input_word(s, state + 16) == RESOURCE_TOOL_ID:
         if input_word(s, state + 24) == 0 and input_word(s, state + 32) == 0 and input_word(s, state + 40) == 0:
             return 19
         return 255
@@ -213,7 +223,7 @@ def read_closeout_cost(s:readbuf, o:mutbuf) -> u64:
         return 0
     tool = input_word(s, state + 16)
     width = choose(tool == 1, 12, 8)
-    if tool == 12:
+    if tool == RESOURCE_TOOL_ID:
         width = 17
     if length(o) < 122 + width + cost:
         return 0
@@ -227,7 +237,7 @@ def read_closeout_cost(s:readbuf, o:mutbuf) -> u64:
     if tool == 1:
         put(o, 56, DESCRIBE_TOOL_FIRST)
         put(o, 64, DESCRIBE_TOOL_REST)
-    elif tool == 12:
+    elif tool == RESOURCE_TOOL_ID:
         put(o, 56, RESOURCE_TOOL_FIRST)
         put(o, 64, RESOURCE_TOOL_SECOND)
         store(o, 72, 100)
@@ -288,7 +298,7 @@ def read_workflow_request(s:readbuf, o:mutbuf) -> u64:
 # Describe and retained-read have no request key or Context. A projection that
 # enters either lane cannot be used for these private read-only continuations.
 def readonly_tool(tool:u64) -> bool:
-    return tool == 1 or tool == 3 or tool == 12
+    return tool == 1 or tool == 3 or tool == RESOURCE_TOOL_ID
 
 def read_workflow_transition(s:readbuf, stage:u64, observed:u64) -> bool:
     if input_word(s, 40) != STATE_MAGIC:
@@ -306,7 +316,7 @@ def read_workflow_transition(s:readbuf, stage:u64, observed:u64) -> bool:
     if admitted_read_identity(s, 40) == False:
         return False
     if stage == 4:
-        return phase == 7 and tool == 12 and prior == 7 and reason == 0 and observed == 0
+        return phase == 7 and tool == RESOURCE_TOOL_ID and prior == 7 and reason == 0 and observed == 0
     if stage == 11 or stage == 12:
         if phase != 4 or prior != 1 or reason != 0 or observed < 26:
             return False
@@ -318,10 +328,10 @@ def read_workflow_transition(s:readbuf, stage:u64, observed:u64) -> bool:
     if stage == 13:
         return phase == 10 and prior == 1 and reason == 0 and input_word(s, 368) == tool and observed == 0
     if stage == 14:
-        resource = phase == 7 and tool == 12 and prior == 7
+        resource = phase == 7 and tool == RESOURCE_TOOL_ID and prior == 7
         return (((phase == 10 or phase == 4) and (prior == 1 or prior == 11)) or resource) and observed == 0
     if stage == 8:
-        resource = phase == 7 and tool == 12 and prior == 7
+        resource = phase == 7 and tool == RESOURCE_TOOL_ID and prior == 7
         return (((phase == 10 or phase == 4) and (prior == 1 or prior == 11)) or resource) and observed != 0
     return False
 
@@ -581,6 +591,7 @@ def put(o:mutbuf, at:u64, value:u64) -> u64:
     }
     source = re.sub(r'\b(' + '|'.join(literals) + r')\b',
                     lambda match: str(int.from_bytes(literals[match[0]], 'little')), source)
+    source = source.replace('RESOURCE_TOOL_ID', str(resource_tool))
     source = source.replace('DETAILS_SUFFIX_SIZE', str(len(suffix)))
     source = source.replace('MIN_DETAILS', str(9 + 4 + len(suffix)))
     from tools.generate_hia_agent_journal import response_recipe
