@@ -1,0 +1,11 @@
+--- reviewed-tmp-observer.py
++++ workspace-output-observer.py
+@@ -6,7 +6,7 @@
+ INPUT_PIN={'bytes': 8008, 'sha256': '2e1899b3fff07587a801f330fb97e160d701a65ab4f7f187b6a8a84ec246e159', 'git_blob': '651fe66ac10de6edd9f9eb2c07460b6b6891bc8d'}
+ 
+ def main():
+-    os.umask(0o077);out=HERE/'attempt001';out.mkdir(mode=0o700)
++    os.umask(0o077);out=Path('/workspace/scratch/38b49c2e4241/native-uniform-op5-pair-001/attempt001');out.mkdir(mode=0o700)
+     started=time.monotonic_ns();before=None;error=None
+     result=dict(schema='hepta.private-uniform-stdout.ordinary-op5-observation.v1',status='STARTED',whole_cold_qualified=False,installed_entry_executed=False,normal_target_calls_planned=192,statistical_speedup_claimed=False,executed_python_code_attested=False)
+     paths=[HERE/'INPUTS.json',HERE/'observe.py']
