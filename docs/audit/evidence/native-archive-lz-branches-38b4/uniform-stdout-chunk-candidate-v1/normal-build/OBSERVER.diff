@@ -1,0 +1,15 @@
+--- retained-normal-observer.py
++++ uniform-stdout-normal-observer.py
+@@ -3,10 +3,10 @@
+ import hashlib,json,os,platform,sys,time
+ from observation_io import capture,error_record,pin,require_pin,save_json,snapshot_paths
+ HERE=Path(__file__).resolve().parent
+-INPUT_PIN={'bytes': 6438, 'git_blob': '96c24c9631cea9ddaf0be439a04be2be3074b409', 'sha256': '8bd875a75d17fed681ae7236d7a6e4b1d58dbb22184a7f625802f30ebe5a402e'}
++INPUT_PIN={'bytes': 9117, 'sha256': 'bbf0a6be0191093e4f5d84bb522405f082849af98dbfd80fd355604690417533', 'git_blob': 'bcad574a565ce1e5656bb2cb0a2edf355aa1b294'}
+ def main():
+     os.umask(0o077);out=HERE/"attempt001";out.mkdir(mode=0o700)
+-    started=time.monotonic_ns();result={"schema":"hepta.private-wide-chunks.normal-build-observation.v1","status":"STARTED","native_driver_execution":False,"whole_cold_qualified":False,"performance_claimed":False,"executed_python_code_attested":False}
++    started=time.monotonic_ns();result={"schema":"hepta.private-uniform-stdout.normal-build-observation.v1","status":"STARTED","native_driver_execution":False,"whole_cold_qualified":False,"performance_claimed":False,"executed_python_code_attested":False}
+     before=None;paths=[HERE/"INPUTS.json",HERE/"observe.py",HERE/"phase.py",HERE/"phase_entry.py",HERE/"process_owner.py",HERE/"observation_io.py"];error=None
+     try:
+         raw,_=capture(HERE/"INPUTS.json");require_pin(raw,INPUT_PIN);config=json.loads(raw)
