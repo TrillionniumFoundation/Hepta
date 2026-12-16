@@ -1,0 +1,184 @@
+{
+  "controls": [
+    {
+      "case": "unchanged",
+      "errors": [],
+      "expected_postflight_rejection": false,
+      "passed": true,
+      "physical_changes": []
+    },
+    {
+      "case": "allowed-rewrite",
+      "errors": [],
+      "expected_postflight_rejection": false,
+      "passed": true,
+      "physical_changes": [
+        {
+          "after": [
+            39,
+            6900,
+            6,
+            1797426382873614446,
+            1797426381875425962,
+            33188,
+            1
+          ],
+          "before": [
+            39,
+            6900,
+            6,
+            1797426381873614446,
+            1797426381873614446,
+            33188,
+            1
+          ],
+          "declared_output_domain": true,
+          "path": "a.txt"
+        }
+      ]
+    },
+    {
+      "case": "outside-rewrite",
+      "errors": [
+        {
+          "error": "source physical identity changed outside normal output domain",
+          "path": "b.txt"
+        }
+      ],
+      "expected_postflight_rejection": true,
+      "passed": true,
+      "physical_changes": [
+        {
+          "after": [
+            39,
+            6911,
+            5,
+            1797426382876559195,
+            1797426381879425897,
+            33188,
+            1
+          ],
+          "before": [
+            39,
+            6911,
+            5,
+            1797426381876559195,
+            1797426381876559195,
+            33188,
+            1
+          ],
+          "declared_output_domain": false,
+          "path": "b.txt"
+        }
+      ]
+    },
+    {
+      "case": "allowed-content-change",
+      "errors": [],
+      "expected_postflight_rejection": false,
+      "passed": true,
+      "physical_changes": [
+        {
+          "after": [
+            39,
+            6920,
+            11,
+            1797426381882995341,
+            1797426381882995341,
+            33188,
+            1
+          ],
+          "before": [
+            39,
+            6920,
+            6,
+            1797426381880453264,
+            1797426381880453264,
+            33188,
+            1
+          ],
+          "declared_output_domain": true,
+          "path": "a.txt"
+        }
+      ]
+    },
+    {
+      "case": "outside-replacement",
+      "errors": [
+        {
+          "error": "source physical identity changed outside normal output domain",
+          "path": "b.txt"
+        }
+      ],
+      "expected_postflight_rejection": true,
+      "passed": true,
+      "physical_changes": [
+        {
+          "after": [
+            39,
+            6935,
+            5,
+            1797426381886496807,
+            1797426381886496807,
+            33188,
+            1
+          ],
+          "before": [
+            39,
+            6931,
+            5,
+            1797426381884002235,
+            1797426381884002235,
+            33188,
+            1
+          ],
+          "declared_output_domain": false,
+          "path": "b.txt"
+        }
+      ]
+    },
+    {
+      "case": "missing-input",
+      "errors": [
+        {
+          "error": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pipeline-physical-data-6pevw9kj/5/source/b.txt'",
+          "path": "b.txt"
+        },
+        {
+          "error": "complete physical source inventory differs",
+          "path": null
+        }
+      ],
+      "expected_postflight_rejection": true,
+      "passed": true,
+      "physical_changes": []
+    },
+    {
+      "case": "wrong-initial-pin",
+      "expected_initial_rejection": true,
+      "passed": true
+    }
+  ],
+  "elapsed_ns": 44989631,
+  "extracted_functions": [
+    "blob",
+    "canonical",
+    "capture",
+    "ordinary",
+    "pin",
+    "stamp"
+  ],
+  "git_inventory": "three owned ordinary files; fake Git listing only",
+  "native_executed": false,
+  "normal11_executed": false,
+  "observer_bytes": 46407,
+  "observer_git": "69d86504294d839008e4d0a4ee44da22bc98399c",
+  "observer_module_body_executed": false,
+  "original_owner_executed": false,
+  "project_imports": false,
+  "qualification_transferred": false,
+  "schema": "hepta.audit.pipeline1918-physical-data-controls.v1",
+  "skips": 0,
+  "status": "PASS",
+  "tests": 7
+}
