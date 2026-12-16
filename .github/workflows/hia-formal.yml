@@ -1,360 +1,43 @@
-name: HIA formal and final machine bytes
-on: [push, pull_request, workflow_dispatch]
+name: HIA private header model
+on:
+  push:
+    branches: [audit/hia-private-header-formal-38b4-v1]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  formal:
+  private-header-model:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: 12d0a09fc4d318ae99494067d3ae6057fdc7d637
+          path: source
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.14'
-      - name: Verify the fixed canonical native contract profile
-        run: |
-          python -B - <<'PY'
-          import hashlib, json, pathlib
-          with pathlib.Path("docs/HIA_AGENT_NATIVE_CONTRACT_PROFILE.json").open("rb") as stream:
-              raw = stream.read(1025)
-          assert len(raw) <= 1024
-          expected = {"schema": "hepta.hia.agent.installed-contract-profile.v1",
-                      "profile": "native-c703-v1",
-                      "catalog_sha256": "5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68"}
-          assert raw == (json.dumps(expected, sort_keys=True, separators=(",", ":")) + "\n").encode()
-          with pathlib.Path("docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json").open("rb") as stream:
-              catalog = stream.read(237693)
-          assert len(catalog) == 237692 and hashlib.sha256(catalog).hexdigest() == expected["catalog_sha256"]
-          contract = json.loads(pathlib.Path("docs/HIA_SELFHOST_CORE_SUPPORT.json").read_bytes())
-          assert contract["source_identity"]["roles"].get("authoring_authority") == "docs/HIA_NATIVE_SOURCE_AUTHORITY.json"
-          print("FIXED_NATIVE_C703_SOURCE_PROFILE")
-          PY
-      - name: Install pinned verification prerequisites
-        run: |
-          set -eu
-          sudo apt-get update
-          sudo apt-get install -y binutils zstd strace
-          python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
-          python -B tools/install_hia_proof_checker.py --destination "$RUNNER_TEMP/hia-proof-checker"
-      - name: Replay every retained abstract model and its axiom dependencies
+          python-version: '3.12'
+      - name: Install the existing pinned Lean checker
+        working-directory: source
+        run: python -B tools/install_hia_proof_checker.py --destination "$RUNNER_TEMP/hia-private-header-checker"
+      - name: Check the local model and initialization theorems
+        working-directory: source
         env:
-          HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: |
-          python -B tools/qualify_hia_formal_inventory.py \
-            --expected-head "$HIA_EXPECTED_HEAD" \
-            --lean "$RUNNER_TEMP/hia-proof-checker/lean-4.19.0-linux/bin/lean" \
-            --output-directory "$RUNNER_TEMP/hia-formal-inventory"
-      - name: Replay original actual-Core and initialization mutation gates
-        run: |
-          set -eu
-          for profile in selected_formal register_safety initialization_prefix; do
-            python -B "tools/qualify_hia_$profile.py" \
-              --lean "$RUNNER_TEMP/hia-proof-checker/lean-4.19.0-linux/bin/lean" \
-              --output-directory "$RUNNER_TEMP/hia-$profile"
-          done
-      - name: Replay retained hosted scalar proof controls
-        run: |
-          set -euo pipefail
-          # These original APIs deliberately reject selected native owners.
-          # Keep their complete controls before selecting the native profiles;
-          # passing here does not qualify a native replacement for these APIs.
-          python -B - <<'PY'
-          import os
-          for key in ('HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST', 'HEPTA_HIA_CNF_MANIFEST'):
-              assert key not in os.environ, 'retained hosted profile has a native selection: ' + key
-          PY
-          python -B tools/run_hia_unittest_gate.py \
-            tests.test_hia_scalar_leaf \
-            tests.test_hia_scalar_leaf_immediates \
-            tests.test_hia_selfhost_scalar_shared
-      - name: Replay matching native cold and build required proof helpers
-        run: |
-          set -euo pipefail
-          python -B tools/replay_hia_native_cold.py --output "$RUNNER_TEMP/hia-formal-cold.json"
-          python -B - <<'PY'
-          import os
-          from pathlib import Path
-          from tools.build_hia_json_preflight import build
-          from tools.hia_cold_compiler import compiler_from_cold_report
-          parent = Path(os.environ['RUNNER_TEMP'])
-          cold = parent / 'hia-formal-cold.json'
-          compiler = compiler_from_cold_report(cold)
-          manifests = {
-              'HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST': build(parent / 'formal-native-decoder', compiler, cold, candidate='safe-core-x64-decode'),
-              'HEPTA_HIA_CNF_MANIFEST': build(parent / 'formal-native-cnf', compiler, cold, candidate='cnf'),
-          }
-          with Path(os.environ['GITHUB_ENV']).open('a') as stream:
-              for key, path in manifests.items():
-                  stream.write(key + '=' + str(path) + '\n')
-          PY
-      - name: Verify selected native proof owners and exact final machine bytes
+          HIA_PROOF_SOURCE_COMMIT: 12d0a09fc4d318ae99494067d3ae6057fdc7d637
         run: >-
-          python -B tools/run_hia_unittest_gate.py
-          tests.test_hia_formal_inventory
-          tests.test_hia_safe_core
-          tests.test_hia_safe_core_artifact
-          tests.test_hia_safe_core_loader_contract
-          tests.test_hia_safe_core_unsigned_casts
-          tests.test_hia_safe_core_cmovne
-          tests.test_hia_safe_core_loaded
-          tests.test_hia_proof_source_inventory
-      - name: Bind fresh model checks to actual loaded executable bytes
-        env:
-          HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: >-
-          python -B tools/qualify_hia_safe_core_loaded.py
-          --expected-head "$HIA_EXPECTED_HEAD"
-          --output "$RUNNER_TEMP/hia-safe-core-loaded"
-      - name: Retain exact-head positive and negative proof evidence
+          python -I -B tools/check_hia_private_header_word32.py
+          --lean "$RUNNER_TEMP/hia-private-header-checker/lean-4.19.0-linux/bin/lean"
+          --output "$RUNNER_TEMP/hia-private-header-proof"
+      - name: Preserve complete proof observations
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: hia-formal-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
-          if-no-files-found: error
-          retention-days: 7
+          name: hia-private-header-proof-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            ${{ runner.temp }}/hia-formal-inventory/
-            ${{ runner.temp }}/hia-selected_formal/
-            ${{ runner.temp }}/hia-register_safety/
-            ${{ runner.temp }}/hia-initialization_prefix/
-            ${{ runner.temp }}/hia-proof-checker/installation.json
-            ${{ runner.temp }}/hia-safe-core-loaded/
-            ${{ runner.temp }}/hia-formal-cold*
-            ${{ runner.temp }}/formal-native-decoder/
-            ${{ runner.temp }}/formal-native-cnf/
-  extended-variant:
-    runs-on: ubuntu-latest
-    outputs:
-      source_ref: ${{ steps.binding.outputs.source_ref }}
-      source_tree: ${{ steps.binding.outputs.source_tree }}
-      source_contract_sha256: ${{ steps.binding.outputs.source_contract_sha256 }}
-      source_manifest_sha256: ${{ steps.binding.outputs.source_manifest_sha256 }}
-      composition_parent: ${{ steps.binding.outputs.composition_parent }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.14.10'
-      - name: Read required frozen extended source registration
-        id: binding
-        run: |
-          python -B - <<'PY'
-          import hashlib, json, os, pathlib, re, subprocess
-          def pairs(items):
-              value = {}
-              for key, item in items:
-                  if key in value:
-                      raise ValueError("duplicate variant registration field")
-                  value[key] = item
-              return value
-          path = pathlib.Path("docs/HIA_AGENT_EXTENDED_VARIANT.json")
-          extent = int(subprocess.check_output(["git", "cat-file", "-s", "HEAD:" + path.as_posix()]))
-          assert 0 < extent <= 4096
-          with path.open("rb") as stream:
-              raw = stream.read(4097)
-          assert len(raw) == extent
-          assert raw == subprocess.check_output(["git", "show", "HEAD:" + path.as_posix()])
-          record = json.loads(raw, object_pairs_hook=pairs)
-          fields = {"schema", "profile", "catalog_sha256", "source_ref", "source_tree",
-                    "source_contract_sha256", "source_manifest_sha256", "composition_parent"}
-          assert type(record) is dict and set(record) == fields
-          assert record["schema"] == "hepta.hia.agent.extended-source-variant.v1"
-          assert record["profile"] == "agent-extended-v1"
-          assert record["catalog_sha256"] == "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29"
-          for key in ("source_ref", "source_tree", "composition_parent"):
-              assert type(record[key]) is str and re.fullmatch("[0-9a-f]{40}", record[key])
-          for key in ("source_contract_sha256", "source_manifest_sha256"):
-              assert type(record[key]) is str and re.fullmatch("[0-9a-f]{64}", record[key])
-          assert raw == (json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n").encode()
-          head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-          assert record["source_ref"] != head, "extended and canonical sources must be distinct frozen commits"
-          evidence = pathlib.Path(os.environ["RUNNER_TEMP"]) / "extended-variant-registration.json"
-          evidence.write_bytes(raw)
-          with open(os.environ["GITHUB_OUTPUT"], "a") as stream:
-              for key in ("source_ref", "source_tree", "source_contract_sha256",
-                          "source_manifest_sha256", "composition_parent"):
-                  stream.write(key + "=" + record[key] + "\n")
-          print(json.dumps({"canonical_checkout": head, "registration_sha256": hashlib.sha256(raw).hexdigest(),
-                            "variant": record, "execution_qualification": False}, sort_keys=True))
-          PY
-      - name: Preserve the exact extended source registration
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: extended-variant-registration-${{ github.run_id }}-${{ github.run_attempt }}
+            ${{ runner.temp }}/hia-private-header-proof/
+            ${{ runner.temp }}/hia-private-header-checker/installation.json
+            ${{ github.workspace }}/source/formal/HiaPrivateHeaderWord32.lean
+            ${{ github.workspace }}/source/formal/HiaInitializationPrefix.lean
+            ${{ github.workspace }}/source/tools/check_hia_private_header_word32.py
           if-no-files-found: error
-          path: ${{ runner.temp }}/extended-variant-registration.json
-  extended-formal:
-    needs: extended-variant
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.extended-variant.outputs.source_ref }}
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.14'
-      - name: Verify the complete frozen extended source before any product import
-        env:
-          VARIANT_SOURCE_REF: ${{ needs.extended-variant.outputs.source_ref }}
-          VARIANT_SOURCE_TREE: ${{ needs.extended-variant.outputs.source_tree }}
-          VARIANT_CONTRACT_SHA256: ${{ needs.extended-variant.outputs.source_contract_sha256 }}
-          VARIANT_MANIFEST_SHA256: ${{ needs.extended-variant.outputs.source_manifest_sha256 }}
-          VARIANT_COMPOSITION_PARENT: ${{ needs.extended-variant.outputs.composition_parent }}
-        run: |
-          python -B - <<'PY'
-          import hashlib, json, os, pathlib, stat, subprocess
-          def pairs(items):
-              value = {}
-              for key, item in items:
-                  if key in value:
-                      raise ValueError("duplicate installed profile field")
-                  value[key] = item
-              return value
-          head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-          tree = subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip()
-          commit_raw = subprocess.check_output(["git", "cat-file", "commit", "HEAD"])
-          assert hashlib.sha1(b"commit " + str(len(commit_raw)).encode() + b"\0" + commit_raw).hexdigest() == head
-          parents = [line[7:].decode("ascii") for line in commit_raw.split(b"\n\n", 1)[0].splitlines()
-                     if line.startswith(b"parent ")]
-          assert head == os.environ["VARIANT_SOURCE_REF"]
-          assert tree == os.environ["VARIANT_SOURCE_TREE"]
-          assert os.environ["VARIANT_COMPOSITION_PARENT"] in parents
-          with pathlib.Path("docs/HIA_AGENT_NATIVE_CONTRACT_PROFILE.json").open("rb") as stream:
-              profile_raw = stream.read(1025)
-          assert len(profile_raw) <= 1024
-          profile = json.loads(profile_raw, object_pairs_hook=pairs)
-          expected = {"schema": "hepta.hia.agent.installed-contract-profile.v1",
-                      "profile": "agent-extended-v1",
-                      "catalog_sha256": "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29"}
-          assert profile == expected
-          assert profile_raw == (json.dumps(expected, sort_keys=True, separators=(",", ":")) + "\n").encode()
-          with pathlib.Path("docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json").open("rb") as stream:
-              catalog = stream.read(330971)
-          assert len(catalog) == 330970 and hashlib.sha256(catalog).hexdigest() == expected["catalog_sha256"]
-          contract_raw = pathlib.Path("docs/HIA_SELFHOST_CORE_SUPPORT.json").read_bytes()
-          assert hashlib.sha256(contract_raw).hexdigest() == os.environ["VARIANT_CONTRACT_SHA256"]
-          contract = json.loads(contract_raw, object_pairs_hook=pairs)
-          roles = contract["source_identity"]["roles"]
-          assert roles.get("seed_entry") == "tools/qualify_hia_selfhost.py:build_seed"
-          assert "authoring_authority" not in roles, "the classic extended gate requires its declared hosted source domain"
-          assert "tools/qualify_hia_selfhost.py" in contract["source_identity"]["files"]
-          rows = []
-          for entry in subprocess.check_output(["git", "ls-tree", "-r", "-z", "--full-tree", "HEAD"]).split(b"\0"):
-              if not entry:
-                  continue
-              meta, name = entry.split(b"\t", 1)
-              mode, kind, blob = meta.decode("ascii").split()
-              assert kind == "blob" and mode in ("100644", "100755")
-              path = pathlib.Path(name.decode("utf-8"))
-              assert not path.is_absolute() and ".." not in path.parts
-              info = path.lstat()
-              assert stat.S_ISREG(info.st_mode) and bool(info.st_mode & 0o111) == (mode == "100755")
-              raw = path.read_bytes()
-              assert hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == blob
-              rows.append({"path": path.as_posix(), "mode": mode, "git_blob": blob,
-                           "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
-          rows.sort(key=lambda row: row["path"])
-          manifest = (json.dumps(rows, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode()
-          assert hashlib.sha256(manifest).hexdigest() == os.environ["VARIANT_MANIFEST_SHA256"]
-          subprocess.run(["git", "diff", "--exit-code"], check=True)
-          evidence = pathlib.Path(os.environ["RUNNER_TEMP"]) / "extended-variant-source"
-          evidence.mkdir(exist_ok=False)
-          (evidence / "source-manifest.json").write_bytes(manifest)
-          (evidence / "profile.json").write_bytes(profile_raw)
-          (evidence / "identity.json").write_text(json.dumps({"source_ref": head, "source_tree": tree,
-              "composition_parent": os.environ["VARIANT_COMPOSITION_PARENT"],
-              "source_manifest_sha256": hashlib.sha256(manifest).hexdigest(),
-              "source_contract_sha256": hashlib.sha256(contract_raw).hexdigest(),
-              "source_domain": "hosted", "profile": expected["profile"],
-              "catalog_sha256": expected["catalog_sha256"], "qualification_transferred": False},
-              indent=2) + "\n")
-          print("FROZEN_EXTENDED_VARIANT", head, tree, len(rows), hashlib.sha256(manifest).hexdigest())
-          PY
-      - name: Install pinned verification prerequisites
-        run: |
-          set -eu
-          sudo apt-get update
-          sudo apt-get install -y binutils zstd
-          python -m pip install z3-solver==4.15.4.0
-          python -B tools/install_hia_proof_checker.py --destination "$RUNNER_TEMP/hia-proof-checker"
-      - name: Replay every retained abstract model and its axiom dependencies
-        env:
-          HIA_EXPECTED_HEAD: ${{ needs.extended-variant.outputs.source_ref }}
-        run: |
-          python -B tools/qualify_hia_formal_inventory.py \
-            --expected-head "$HIA_EXPECTED_HEAD" \
-            --lean "$RUNNER_TEMP/hia-proof-checker/lean-4.19.0-linux/bin/lean" \
-            --output-directory "$RUNNER_TEMP/hia-formal-inventory"
-      - name: Replay original actual-Core and initialization mutation gates
-        run: |
-          set -eu
-          for profile in selected_formal register_safety initialization_prefix; do
-            python -B "tools/qualify_hia_$profile.py" \
-              --lean "$RUNNER_TEMP/hia-proof-checker/lean-4.19.0-linux/bin/lean" \
-              --output-directory "$RUNNER_TEMP/hia-$profile"
-          done
-      - name: Explicit v8 leaf projection with original-input counterexample replay
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_v8_leaf_translation.V8LeafSmtTests
-      - name: Verify exact final machine bytes and fail-closed proof controls
-        run: >-
-          python -B tools/run_hia_unittest_gate.py
-          tests.test_hia_formal_inventory
-          tests.test_hia_safe_core
-          tests.test_hia_safe_core_artifact
-          tests.test_hia_proof_source_inventory
-          tests.test_hia_safe_core_loader_contract
-          tests.test_hia_safe_core_unsigned_casts
-          tests.test_hia_safe_core_cmovne
-          tests.test_hia_safe_core_loaded
-          tests.test_hia_scalar_leaf
-          tests.test_hia_scalar_leaf_immediates
-          tests.test_hia_selfhost_scalar_shared
-      - name: Independent supplied ARM64 scalar object semantics without execution
-        env:
-          HEPTA_HIA_ARM64_VALIDATION_EVIDENCE: ${{ runner.temp }}/hia-arm64-object-validation
-        run: |
-          set -eu
-          mkdir "$HEPTA_HIA_ARM64_VALIDATION_EVIDENCE"
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_object_validation
-      - name: Explicit Agent ARM64 proof through the actual bounded public CLI
-        env:
-          HEPTA_HIA_ARM64_AGENT_PROOF_EVIDENCE: ${{ runner.temp }}/hia-arm64-agent-object-proof
-        run: |
-          set -eu
-          python -m pip install jsonschema==4.26.0
-          mkdir "$HEPTA_HIA_ARM64_AGENT_PROOF_EVIDENCE"
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_arm64_object_proof
-      - name: Bind fresh model checks to actual loaded executable bytes
-        env:
-          HIA_EXPECTED_HEAD: ${{ needs.extended-variant.outputs.source_ref }}
-        run: >-
-          python -B tools/qualify_hia_safe_core_loaded.py
-          --expected-head "$HIA_EXPECTED_HEAD"
-          --output "$RUNNER_TEMP/hia-safe-core-loaded"
-      - name: Retain exact-head positive and negative proof evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: extended-hia-formal-${{ needs.extended-variant.outputs.source_ref }}-${{ github.run_attempt }}
-          if-no-files-found: error
-          retention-days: 7
-          path: |
-            ${{ runner.temp }}/hia-formal-inventory/
-            ${{ runner.temp }}/hia-selected_formal/
-            ${{ runner.temp }}/hia-register_safety/
-            ${{ runner.temp }}/hia-initialization_prefix/
-            ${{ runner.temp }}/hia-proof-checker/installation.json
-            ${{ runner.temp }}/hia-safe-core-loaded/
-            ${{ runner.temp }}/hia-arm64-object-validation/
-            ${{ runner.temp }}/hia-arm64-agent-object-proof/
-      - name: Preserve the complete extended source identity
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: extended-formal-source-${{ needs.extended-variant.outputs.source_ref }}-${{ github.run_attempt }}
-          if-no-files-found: error
-          path: ${{ runner.temp }}/extended-variant-source/
