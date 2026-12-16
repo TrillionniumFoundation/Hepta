@@ -1,0 +1,13 @@
+--- candidate-v1/tools/generate_hia_selfhost.py
++++ candidate-v2/tools/generate_hia_selfhost.py
+@@ -2383,8 +2383,8 @@
+     return result
+ 
+ 
+-def document(*, compact=True):
+-    nodes=ast.parse(source_program()).body
++def document(*, compact=True, private_header_words=False):
++    nodes=ast.parse(source_program(private_header_words=private_header_words)).body
+     strip_redundant_store_masks(nodes)
+     fold_authoring_literals(nodes)
+     # Source order deliberately contains backward calls. Native signatures

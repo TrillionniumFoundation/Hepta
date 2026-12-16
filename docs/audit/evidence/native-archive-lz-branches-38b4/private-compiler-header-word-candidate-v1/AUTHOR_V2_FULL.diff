@@ -1,0 +1,36 @@
+--- original/tools/generate_hia_selfhost.py
++++ candidate-v2/tools/generate_hia_selfhost.py
+@@ -1813,7 +1813,11 @@
+ '''
+ 
+ 
+-def source_program(*, entry_profile="borrowed-u64-v96"):
++def source_program(*, entry_profile="borrowed-u64-v96", private_header_words=False):
++    if type(private_header_words) is not bool:
++        raise ValueError("private header word selector must be boolean")
++    if private_header_words and entry_profile != "borrowed-u64-v96":
++        raise ValueError("private header word candidate is limited to the current entry profile")
+     if entry_profile not in ("borrowed-u64-v96", "borrowed-u32-v95"):
+         raise ValueError("unknown explicit compiler author entry profile")
+     words = dict(W)
+@@ -1899,6 +1903,9 @@
+                     or type(call.args[2].value) is not int
+                     or not 0 <= call.args[2].value < 8):
+                 raise ValueError('load_var immediate register must be a literal low GPR')
++    if private_header_words:
++        from tools.hia_selfhost_private_header_words import specialize_private_header_reads
++        text = specialize_private_header_reads(text)
+     return text
+ 
+ 
+@@ -2376,8 +2383,8 @@
+     return result
+ 
+ 
+-def document(*, compact=True):
+-    nodes=ast.parse(source_program()).body
++def document(*, compact=True, private_header_words=False):
++    nodes=ast.parse(source_program(private_header_words=private_header_words)).body
+     strip_redundant_store_masks(nodes)
+     fold_authoring_literals(nodes)
+     # Source order deliberately contains backward calls. Native signatures

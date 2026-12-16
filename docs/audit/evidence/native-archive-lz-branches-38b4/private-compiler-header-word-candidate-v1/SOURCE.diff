@@ -1,0 +1,1129 @@
+--- original/tools/generate_hia_selfhost.py
++++ candidate/tools/generate_hia_selfhost.py
+@@ -1813,7 +1813,11 @@
+ '''
+ 
+ 
+-def source_program(*, entry_profile="borrowed-u64-v96"):
++def source_program(*, entry_profile="borrowed-u64-v96", private_header_words=False):
++    if type(private_header_words) is not bool:
++        raise ValueError("private header word selector must be boolean")
++    if private_header_words and entry_profile != "borrowed-u64-v96":
++        raise ValueError("private header word candidate is limited to the current entry profile")
+     if entry_profile not in ("borrowed-u64-v96", "borrowed-u32-v95"):
+         raise ValueError("unknown explicit compiler author entry profile")
+     words = dict(W)
+@@ -1899,6 +1903,9 @@
+                     or type(call.args[2].value) is not int
+                     or not 0 <= call.args[2].value < 8):
+                 raise ValueError('load_var immediate register must be a literal low GPR')
++    if private_header_words:
++        from tools.hia_selfhost_private_header_words import specialize_private_header_reads
++        text = specialize_private_header_reads(text)
+     return text
+ 
+ 
+--- original-source-program
++++ private-header-source-program
+@@ -21,7 +21,7 @@
+         store(w, 48, phase)
+         next_token(s, w)
+         expect(s, w, 300)
+-        schema = state_get32(w, 8)
++        schema = private_header_word32(w, 8)
+         if schema - 301 > 3 or byte(w, 32) != 0:
+             fail(w, 67)
+             return 4294967295
+@@ -30,15 +30,15 @@
+         if byte(w, 32) != 0:
+             fail(w, 67)
+         identifier(s, w)
+-        if state_get32(w, 8) == 362:
++        if private_header_word32(w, 8) == 362:
+             store(w, 232, 1)
+             expect(s, w, 362)
+         else:
+-            if state_get32(w, 8) == 399:
++            if private_header_word32(w, 8) == 399:
+                 store(w, 232, 2)
+                 expect(s, w, 399)
+             else:
+-                if state_get32(w, 8) == 405:
++                if private_header_word32(w, 8) == 405:
+                     store(w, 232, 3)
+                 # Ordinary labels keep the existing borrowed-u32 flat ABI.
+                 # Only the exact explicit profile above selects a u64 result.
+@@ -51,18 +51,18 @@
+             cli_begin(o, w)
+         if get(w, 640) == 0:
+             wrapper(o, w)
+-        state_put32(w, 240, state_get32(w, 56))
+-        while state_get32(w, 8) == 306 and state_get32(w, 40) == 0:
++        state_put32(w, 240, private_header_word32(w, 56))
++        while private_header_word32(w, 8) == 306 and private_header_word32(w, 40) == 0:
+             parse_function(s, o, w)
+         expect(s, w, 0)
+         if byte(w, 64) == 0:
+             fail(w, 1)
+-        if state_get32(w, 40) != 0:
++        if private_header_word32(w, 40) != 0:
+             return 4294967295
+         if phase == 0:
+             put(w, 1024, byte(w, 64))
+         validate_exports(s, w)
+-        if state_get32(w, 40) != 0:
++        if private_header_word32(w, 40) != 0:
+             return 4294967295
+         if byte(w, 232) == 1:
+             chain_drop_helper(o, w)
+@@ -73,16 +73,16 @@
+         if byte(w, 232) == 2:
+             cli_finish(o, w)
+         if phase == 1:
+-            if state_get32(w, 56) > length(o):
++            if private_header_word32(w, 56) > length(o):
+                 return 4294967294
+         if phase == 0 and byte(w, 432) == 1:
+             put(w, 432, 0)
+         else:
+             phase = phase + 1
+     fix_all(o, w)
+-    if state_get32(w, 40) != 0:
++    if private_header_word32(w, 40) != 0:
+         return 4294967295
+-    return state_get32(w, 56)
++    return private_header_word32(w, 56)
+ 
+ def parse_function(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
+     expect(s, w, 306)
+@@ -99,7 +99,7 @@
+     put(w, 392, 0)
+     fb = 4096 + f * 320
+     if byte(w, 48) == 0:
+-        put(w, fb + 8, state_get32(w, 80))
++        put(w, fb + 8, private_header_word32(w, 80))
+         put(w, fb + 40, 0)
+     put(w, 480, 0)
+     # Both tables are private to the current function. A name record is
+@@ -112,7 +112,7 @@
+     # Clear presence for every schema. Only v9 const instructions set it.
+     fill_range(w, 1032984, 2048, 0)
+     count = parse_params(s, w, 1)
+-    if state_get32(w, 40) != 0:
++    if private_header_word32(w, 40) != 0:
+         return 0
+     account_nodes(w, 7 + count * 3)
+     expect(s, w, 45)
+@@ -153,15 +153,15 @@
+             fail(w, 5)
+     state_put32(w, 96, 0)
+     function_start(o, w)
+-    while state_get32(w, 8) == 312 and state_get32(w, 40) == 0:
++    while private_header_word32(w, 8) == 312 and private_header_word32(w, 40) == 0:
+         parse_block(s, o, w)
+     expect(s, w, 313)
+     expect(s, w, 10)
+-    if state_get32(w, 96) == 0:
++    if private_header_word32(w, 96) == 0:
+         fail(w, 6)
+     if byte(w, 48) == 0:
+-        put(w, fb + 16, state_get32(w, 96))
+-        if state_get32(w, 40) == 0 and byte(w, 432) == 0:
++        put(w, fb + 16, private_header_word32(w, 96))
++        if private_header_word32(w, 40) == 0 and byte(w, 432) == 0:
+             check_graph(s, o, w)
+     return 0
+ 
+@@ -171,7 +171,7 @@
+     v = 0
+     t = 0
+     base = 4096 + byte(w, 72) * 320
+-    while state_get32(w, 8) != 41 and state_get32(w, 40) == 0:
++    while private_header_word32(w, 8) != 41 and private_header_word32(w, 40) == 0:
+         v = expect(s, w, 256)
+         expect(s, w, 58)
+         t = read_type(s, w)
+@@ -184,18 +184,18 @@
+                 put(w, base + 48 + count * 8, t)
+         else:
+             define(w, v, t)
+-            if state_get32(w, 40) != 0:
++            if private_header_word32(w, 40) != 0:
+                 return 0
+             if byte(w, 48) == 0:
+-                put(w, 45056 + state_get32(w, 88) * 320 + 32 + count * 16, v)
+-                put(w, 45056 + state_get32(w, 88) * 320 + 40 + count * 16, t)
+-            if state_get32(w, 96) == get(w, base + 264):
++                put(w, 45056 + private_header_word32(w, 88) * 320 + 32 + count * 16, v)
++                put(w, 45056 + private_header_word32(w, 88) * 320 + 40 + count * 16, t)
++            if private_header_word32(w, 96) == get(w, base + 264):
+                 if v != count or t != get(w, base + 48 + count * 8):
+                     fail(w, 9)
+         count = count + 1
+-        if state_get32(w, 8) != 41:
++        if private_header_word32(w, 8) != 41:
+             expect(s, w, 44)
+-            if state_get32(w, 8) == 41:
++            if private_header_word32(w, 8) == 41:
+                 fail(w, 10)
+     expect(s, w, 41)
+     return count
+@@ -204,16 +204,16 @@
+     # This block-local pending result is separate from the v5 node counter at
+     # 248. A self call is admitted only when the next token is its exact ret.
+     put(w, 256, 0)
+-    source_at = state_get32(w, 24)
++    source_at = private_header_word32(w, 24)
+     expect(s, w, 312)
+     separated(w)
+     b = expect(s, w, 258)
+     adjacent(w)
+-    if b != state_get32(w, 96) or b >= 256 or state_get32(w, 80) >= 1536:
++    if b != private_header_word32(w, 96) or b >= 256 or private_header_word32(w, 80) >= 1536:
+         return fail(w, 11)
+-    state_put32(w, 88, state_get32(w, 80))
+-    state_put32(w, 80, state_get32(w, 80) + 1)
+-    bb = 45056 + state_get32(w, 88) * 320
++    state_put32(w, 88, private_header_word32(w, 80))
++    state_put32(w, 80, private_header_word32(w, 80) + 1)
++    bb = 45056 + private_header_word32(w, 88) * 320
+     if byte(w, 48) == 0:
+         put(w, bb, source_at)
+         put(w, bb + 16, byte(w, 72))
+@@ -221,7 +221,7 @@
+         put(w, bb + 288, 18446744073709551615)
+         put(w, bb + 296, 18446744073709551615)
+     if byte(w, 48) > 0:
+-        put(w, bb, state_get32(w, 56))
++        put(w, bb, private_header_word32(w, 56))
+     count = parse_params(s, w, 0)
+     account_nodes(w, 4 + count * 3)
+     if byte(w, 48) == 0:
+@@ -229,23 +229,23 @@
+     if b == get(w, 4096 + byte(w, 72) * 320 + 264):
+         if count != get(w, 4096 + byte(w, 72) * 320 + 24):
+             fail(w, 12)
+-    if state_get32(w, 40) != 0:
++    if private_header_word32(w, 40) != 0:
+         return 0
+     loan_incoming(w, bb, count, b)
+     state_put32(w, 96, b + 1)
+     expect(s, w, 10)
+-    while state_get32(w, 40) == 0 and instruction_ahead(s, w) != 0:
++    while private_header_word32(w, 40) == 0 and instruction_ahead(s, w) != 0:
+         instruction(s, o, w)
+-    if state_get32(w, 8) == 314:
++    if private_header_word32(w, 8) == 314:
+         next_token(s, w)
+         adjacent(w)
+         return_results(s, o, w)
+     else:
+-        if state_get32(w, 8) == 310:
++        if private_header_word32(w, 8) == 310:
+             explicit_trap(s, o, w)
+             expect(s, w, 10)
+             return 0
+-        if state_get32(w, 8) == 315:
++        if private_header_word32(w, 8) == 315:
+             next_token(s, w)
+             edge(s, o, w, 0)
+         else:
+@@ -257,11 +257,11 @@
+                 fail(w, 14)
+             load_var(o, w, 0, v, 0)
+             emit_bytes(o, w, 567199958344, 5)
+-            at = state_get32(w, 56)
++            at = private_header_word32(w, 56)
+             emit4(o, w, 0)
+             edge(s, o, w, 0)
+             if byte(w, 48) == 2:
+-                write4(o, at, state_get32(w, 56) - at - 4)
++                write4(o, at, private_header_word32(w, 56) - at - 4)
+             edge(s, o, w, 1)
+     expect(s, w, 10)
+     return 0
+@@ -272,7 +272,7 @@
+     v = 0
+     t = 0
+     j = 0
+-    while state_get32(w, 8) != 41 and state_get32(w, 40) == 0:
++    while private_header_word32(w, 8) != 41 and private_header_word32(w, 40) == 0:
+         v = expect(s, w, 256)
+         t = variable(w, v)
+         if n >= 16:
+@@ -284,9 +284,9 @@
+             j = j + 1
+         put(w, 569344 + n * 8, v)
+         n = n + 1
+-        if state_get32(w, 8) != 41:
++        if private_header_word32(w, 8) != 41:
+             expect(s, w, 44)
+-            if state_get32(w, 8) == 41:
++            if private_header_word32(w, 8) == 41:
+                 fail(w, 17)
+     expect(s, w, 41)
+     state_put32(w, 136, n)
+@@ -305,7 +305,7 @@
+     loan_transfer(w, bid, n)
+     account_nodes(w, 4 + n)
+     if byte(w, 48) == 0:
+-        put(w, 45056 + state_get32(w, 88) * 320 + 288 + arm * 8, bid)
++        put(w, 45056 + private_header_word32(w, 88) * 320 + 288 + arm * 8, bid)
+     else:
+         if b >= get(w, fbase + 16) or n != get(w, bb + 8):
+             return fail(w, 19)
+@@ -334,14 +334,14 @@
+     return 0
+ 
+ def instruction(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
+-    if state_get32(w, 112) >= 8192:
++    if private_header_word32(w, 112) >= 8192:
+         return fail(w, 54)
+-    state_put32(w, 112, state_get32(w, 112) + 1)
++    state_put32(w, 112, private_header_word32(w, 112) + 1)
+     owned_read_outputs(s, w)
+     v = get(w, 1088)
+     t = get(w, 1088 + 8)
+     expect(s, w, 61)
+-    op = state_get32(w, 8)
++    op = private_header_word32(w, 8)
+     require_effects(w, instruction_effects(op))
+     x = get(w, 288)
+     if x > 1 and op != 361 and op != 382 and op != 386 and op != 387:
+@@ -367,7 +367,7 @@
+     if op >= 381 and op <= 390:
+         owned_instruction(o, w, op, n, a, at)
+         owned_define_outputs(w)
+-        if state_get32(w, 40) != 0:
++        if private_header_word32(w, 40) != 0:
+             return 0
+         if op == 389 or op == 390:
+             loan_produce(w, v, a)
+@@ -456,7 +456,7 @@
+                 expect(s, w, 123)
+                 expect(s, w, 318)
+                 expect(s, w, 58)
+-                if state_get32(w, 8) == 391:
++                if private_header_word32(w, 8) == 391:
+                     x = 1
+                     require_effects(w, 8)
+                     next_token(s, w)
+@@ -477,7 +477,7 @@
+                         operation_dispatch(o, w, op, n, a, b, at, bt, t)
+     if t != 0:
+         define(w, v, t)
+-        if state_get32(w, 40) != 0:
++        if private_header_word32(w, 40) != 0:
+             return 0
+         if op == 377 or op == 378:
+             loan_produce(w, v, a)
+@@ -606,7 +606,7 @@
+         return fail(w, 38)
+     put(w, 536576 + v * 16, t)
+     store(w, 928528 + v, 0)
+-    put(w, 536576 + v * 16 + 8, state_get32(w, 88) + 1)
++    put(w, 536576 + v * 16 + 8, private_header_word32(w, 88) + 1)
+     if t >= 6 and t <= 9:
+         put(w, 875776 + v * 24, v)
+         put(w, 875776 + v * 24 + 8, 0)
+@@ -620,7 +620,7 @@
+ def variable(w:mutbuf, v:u64) -> u64:
+     if v >= 2048:
+         return fail(w, 39)
+-    if get(w, 536576 + v * 16 + 8) != state_get32(w, 88) + 1:
++    if get(w, 536576 + v * 16 + 8) != private_header_word32(w, 88) + 1:
+         return fail(w, 40)
+     t = byte(w, 536576 + v * 16)
+     if t == 0:
+@@ -630,7 +630,7 @@
+     return t
+ 
+ def read_type(s:readbuf, w:mutbuf) -> u64:
+-    t = state_get32(w, 8)
++    t = private_header_word32(w, 8)
+     next_token(s, w)
+     if t < 323 or t > 338:
+         return fail(w, 41)
+@@ -647,17 +647,17 @@
+     # exactly. Queue each first discovery, then replay only an unchecked block.
+     # This keeps reverse source-order CFGs from reparsing the whole module.
+     start = get(w, 4096 + byte(w, 72) * 320 + 8)
+-    count = state_get32(w, 96)
+-    cursor = state_get32(w, 24)
+-    blocks = state_get32(w, 80)
+-    instructions = state_get32(w, 112)
+-    nodes = state_get32(w, 248)
+-    relocations = state_get32(w, 224)
++    count = private_header_word32(w, 96)
++    cursor = private_header_word32(w, 24)
++    blocks = private_header_word32(w, 80)
++    instructions = private_header_word32(w, 112)
++    nodes = private_header_word32(w, 248)
++    relocations = private_header_word32(w, 224)
+     externals = get(w, 344)
+     interned_count = get(w, 480)
+     bid = 0
+     i = 0
+-    while get(w, 392) < get(w, 384) and state_get32(w, 40) == 0:
++    while get(w, 392) < get(w, 384) and private_header_word32(w, 40) == 0:
+         bid = get(w, 926480 + get(w, 392) * 8)
+         put(w, 392, get(w, 392) + 1)
+         if bid < start or bid >= start + count or bid == start + get(w, 4096 + byte(w, 72) * 320 + 264):
+@@ -699,22 +699,22 @@
+ # Read-only exact-name lookahead. Ordinary admission reparses every token.
+ # No SSA name is interned here; mismatch selects a real independent call frame.
+ def tail_self_call(s:readbuf, w:mutbuf) -> u64:
+-    pos = state_get32(w, 0)
+-    token = state_get32(w, 8)
++    pos = private_header_word32(w, 0)
++    token = private_header_word32(w, 8)
+     value = get(w, 16)
+-    begin = state_get32(w, 24)
++    begin = private_header_word32(w, 24)
+     quoted = byte(w, 32)
+-    previous = state_get32(w, 120)
+-    error = state_get32(w, 40)
++    previous = private_header_word32(w, 120)
++    error = private_header_word32(w, 40)
+     result = 0
+     count = 0
+     matches = 1
+     if token == 10:
+         next_token(s, w)
+-        if state_get32(w, 8) == 314 and instruction_ahead(s, w) == 0:
++        if private_header_word32(w, 8) == 314 and instruction_ahead(s, w) == 0:
+             next_token(s, w)
+             expect(s, w, 40)
+-            while count < get(w, 288) and matches == 1 and state_get32(w, 40) == 0:
++            while count < get(w, 288) and matches == 1 and private_header_word32(w, 40) == 0:
+                 identifier(s, w)
+                 if byte(w, 32) != 0:
+                     matches = 0
+@@ -724,7 +724,7 @@
+                 count = count + 1
+                 if count < get(w, 288):
+                     expect(s, w, 44)
+-            if matches == 1 and count == get(w, 288) and state_get32(w, 8) == 41 and state_get32(w, 40) == 0:
++            if matches == 1 and count == get(w, 288) and private_header_word32(w, 8) == 41 and private_header_word32(w, 40) == 0:
+                 result = 1
+     state_put32(w, 0, pos)
+     state_put32(w, 8, token)
+@@ -772,7 +772,7 @@
+     if byte(w, 48) == 0:
+         return 0
+     fb = 4096 + byte(w, 72) * 320
+-    put(w, fb, state_get32(w, 56))
++    put(w, fb, private_header_word32(w, 56))
+     # test edx,511; jz UD2; cmp rdx,cost; jae past UD2; sub rdx,cost.
+     # Low nine bits are remaining depth, high bits are private stack bytes.
+     # Guard before stack probes or callee effects; rbp-16 retains each budget.
+@@ -883,11 +883,11 @@
+     return 0
+ 
+ def relocation(o:mutbuf, w:mutbuf, kind:u64, target:u64) -> u64:
+-    n = state_get32(w, 224)
++    n = private_header_word32(w, 224)
+     if n >= 12000:
+         return fail(w, 44)
+     if byte(w, 48) == 2:
+-        put(w, 570368 + n * 24, state_get32(w, 56))
++        put(w, 570368 + n * 24, private_header_word32(w, 56))
+         put(w, 570368 + n * 24 + 8, kind)
+         put(w, 570368 + n * 24 + 16, target)
+     state_put32(w, 224, n + 1)
+@@ -900,7 +900,7 @@
+     kind = 0
+     target = 0
+     pos = 0
+-    while i < state_get32(w, 224):
++    while i < private_header_word32(w, 224):
+         at = get(w, 570368 + i * 24)
+         kind = get(w, 570368 + i * 24 + 8)
+         target = get(w, 570368 + i * 24 + 16)
+@@ -925,7 +925,7 @@
+ def emit(o:mutbuf, w:mutbuf, x:u64) -> u64:
+     phase = byte(w, 48)
+     if phase > 0:
+-        pos = state_get32(w, 56)
++        pos = private_header_word32(w, 56)
+         if phase == 2:
+             store(o, pos, x)
+         state_put32(w, 56, pos + 1)
+@@ -945,24 +945,24 @@
+     if kind == 258:
+         return read_block_name(s, w, 0)
+     value = get(w, 16)
+-    if state_get32(w, 8) != kind:
++    if private_header_word32(w, 8) != kind:
+         fail(w, 45)
+-    if state_get32(w, 40) == 0:
++    if private_header_word32(w, 40) == 0:
+         next_token(s, w)
+     return value
+ 
+ def adjacent(w:mutbuf) -> u64:
+-    if state_get32(w, 24) != state_get32(w, 120):
++    if private_header_word32(w, 24) != private_header_word32(w, 120):
+         fail(w, 55)
+     return 0
+ 
+ def separated(w:mutbuf) -> u64:
+-    if state_get32(w, 24) <= state_get32(w, 120):
++    if private_header_word32(w, 24) <= private_header_word32(w, 120):
+         fail(w, 56)
+     return 0
+ 
+ def next_token(s:readbuf, w:mutbuf) -> u64:
+-    pos = state_get32(w, 0)
++    pos = private_header_word32(w, 0)
+     state_put32(w, 120, pos)
+     n = length(s)
+     c = 0
+@@ -1253,9 +1253,9 @@
+     return 1
+ 
+ def fail(w:mutbuf, code:u64) -> u64:
+-    if state_get32(w, 40) == 0:
++    if private_header_word32(w, 40) == 0:
+         state_put32(w, 40, code)
+-        state_put32(w, 104, state_get32(w, 24))
++        state_put32(w, 104, private_header_word32(w, 24))
+     return 0
+ 
+ def put(w:mutbuf, at:u64, value:u64) -> u64:
+@@ -1308,9 +1308,9 @@
+         return 0
+     if get(w, 344) != 0:
+         return owned_elf_finish(o, w)
+-    text = state_get32(w, 56) - 64
++    text = private_header_word32(w, 56) - 64
+     align8(o, w)
+-    symbols = state_get32(w, 56)
++    symbols = private_header_word32(w, 56)
+     emit8(o, w, 0)
+     emit8(o, w, 0)
+     emit8(o, w, 0)
+@@ -1319,10 +1319,10 @@
+     emit8(o, w, 0)
+     emit8(o, w, 281552286121985)
+     emit8(o, w, 0)
+-    emit8(o, w, state_get32(w, 240) - 64)
+-    strings = state_get32(w, 56)
++    emit8(o, w, private_header_word32(w, 240) - 64)
++    strings = private_header_word32(w, 56)
+     emit4(o, w, 3171840)
+-    names = state_get32(w, 56)
++    names = private_header_word32(w, 56)
+     emit8(o, w, 3314777386191695360)
+     emit8(o, w, 3314757496449366387)
+     emit8(o, w, 3314757496449692787)
+@@ -1331,7 +1331,7 @@
+     emit8(o, w, 7738135737529095502)
+     emit(o, w, 0)
+     align8(o, w)
+-    headers = state_get32(w, 56)
++    headers = private_header_word32(w, 56)
+     if byte(w, 48) == 2:
+         put(o, 40, headers)
+     elf_section(o, w, 0, 0, 0, 0, 0, 0, 0)
+@@ -1343,7 +1343,7 @@
+     return 0
+ 
+ def align8(o:mutbuf, w:mutbuf) -> u64:
+-    while (state_get32(w, 56) & 7) != 0:
++    while (private_header_word32(w, 56) & 7) != 0:
+         emit(o, w, 0)
+     return 0
+ 
+@@ -1359,7 +1359,7 @@
+     return 0
+ 
+ def account_nodes(w:mutbuf, amount:u64) -> u64:
+-    nodes = state_get32(w, 248) + amount
++    nodes = private_header_word32(w, 248) + amount
+     state_put32(w, 248, nodes)
+     if nodes > 262144:
+         return fail(w, 58)
+@@ -1371,7 +1371,7 @@
+     phase = byte(w, 48)
+     if phase == 0:
+         return 0
+-    pos = state_get32(w, 56)
++    pos = private_header_word32(w, 56)
+     if phase == 1 or (pos <= length(o) and remaining <= length(o) - pos):
+         if phase == 2:
+             # Output bytes retain their order without scanner-private helpers.
+@@ -1542,7 +1542,7 @@
+                 bulk_range_guard(o, w, b, d, e)
+     # Validate even empty ranges, then skip derived pointers when count is zero.
+     emit_bytes(o, w, 567200548168, 5)
+-    done = state_get32(w, 56)
++    done = private_header_word32(w, 56)
+     emit4(o, w, 0)
+     load_var(o, w, 7, a, 0)
+     if op == 373:
+@@ -1573,7 +1573,7 @@
+                 emit_bytes(o, w, 12976456, 3)
+             emit_bytes(o, w, 10810364, 3)
+     if byte(w, 48) == 2:
+-        write4(o, done, state_get32(w, 56) - done - 4)
++        write4(o, done, private_header_word32(w, 56) - done - 4)
+     return 0
+ 
+ # Keep dispatch outside the pre-existing operation function's SSA budget.
+@@ -1585,7 +1585,7 @@
+     return operation(o, w, op, n, a, b, at, bt, t)
+ 
+ def loan_live(w:mutbuf, v:u64) -> u64:
+-    if get(w, 536576 + v * 16 + 8) == state_get32(w, 88) + 1 and resource_type(byte(w, 536576 + v * 16)) == 1 and byte(w, 875776 + v * 24 + 16) == 1:
++    if get(w, 536576 + v * 16 + 8) == private_header_word32(w, 88) + 1 and resource_type(byte(w, 536576 + v * 16)) == 1 and byte(w, 875776 + v * 24 + 16) == 1:
+         return 1
+     return 0
+ 
+@@ -1710,10 +1710,10 @@
+             origin = 0
+             if i < count and (get(w, bb + 40 + i * 16) == 6 or get(w, bb + 40 + i * 16) == 7):
+                 origin = i + 1
+-            store(w, 930576 + state_get32(w, 88) * 16 + i, origin)
++            store(w, 930576 + private_header_word32(w, 88) * 16 + i, origin)
+             i = i + 1
+-        store(w, 924928 + state_get32(w, 88), 1)
+-    put(w, 264, byte(w, 924928 + state_get32(w, 88)))
++        store(w, 924928 + private_header_word32(w, 88), 1)
++    put(w, 264, byte(w, 924928 + private_header_word32(w, 88)))
+     if byte(w, 264) == 0:
+         if byte(w, 48) != 0:
+             return fail(w, 62)
+@@ -1723,7 +1723,7 @@
+     i = 0
+     while i < count:
+         v = get(w, bb + 32 + i * 16)
+-        store(w, 928528 + v, byte(w, 930576 + state_get32(w, 88) * 16 + i))
++        store(w, 928528 + v, byte(w, 930576 + private_header_word32(w, 88) * 16 + i))
+         if resource_type(get(w, bb + 40 + i * 16)) == 1:
+             packed = byte(w, bb + 304 + i)
+             root = packed & 15
+@@ -1868,13 +1868,13 @@
+     put(w, 288, 0)
+     put(w, 1088, 2048)
+     put(w, 1088 + 8, 0)
+-    if state_get32(w, 8) == 95 and instruction_ahead(s, w) == 2:
++    if private_header_word32(w, 8) == 95 and instruction_ahead(s, w) == 2:
+         next_token(s, w)
+         return 0
+     count = 0
+     v = 0
+     t = 0
+-    while state_get32(w, 8) != 61 and state_get32(w, 40) == 0:
++    while private_header_word32(w, 8) != 61 and private_header_word32(w, 40) == 0:
+         if count >= 6:
+             return fail(w, 66)
+         v = expect(s, w, 256)
+@@ -1885,9 +1885,9 @@
+         put(w, 1088 + count * 16, v)
+         put(w, 1088 + 8 + count * 16, t)
+         count = count + 1
+-        if state_get32(w, 8) != 61:
++        if private_header_word32(w, 8) != 61:
+             expect(s, w, 44)
+-            if state_get32(w, 8) == 61:
++            if private_header_word32(w, 8) == 61:
+                 return fail(w, 66)
+     put(w, 288, count)
+     if count == 0:
+@@ -1898,13 +1898,13 @@
+     i = 0
+     v = 0
+     t = 0
+-    if state_get32(w, 40) != 0:
++    if private_header_word32(w, 40) != 0:
+         return 0
+     while i < get(w, 288):
+         v = get(w, 1088 + i * 16)
+         t = get(w, 1088 + 8 + i * 16)
+         define(w, v, t)
+-        if state_get32(w, 40) != 0:
++        if private_header_word32(w, 40) != 0:
+             return 0
+         if t == 8 or t == 9:
+             owner_produce(w, v)
+@@ -1917,13 +1917,13 @@
+     else:
+         emit(o, w, 15)
+         emit(o, w, condition)
+-    at = state_get32(w, 56)
++    at = private_header_word32(w, 56)
+     emit4(o, w, 0)
+     return at
+ 
+ def owned_patch(o:mutbuf, w:mutbuf, at:u64) -> u64:
+     if byte(w, 48) == 2:
+-        write4(o, at, state_get32(w, 56) - at - 4)
++        write4(o, at, private_header_word32(w, 56) - at - 4)
+     return 0
+ 
+ def owned_immediate(o:mutbuf, w:mutbuf, value:u64, out:u64, word:u64) -> u64:
+@@ -2027,7 +2027,7 @@
+         if at != 8 and at != 9:
+             return fail(w, 63)
+         owner_free(w, a)
+-        if state_get32(w, 40) != 0:
++        if private_header_word32(w, 40) != 0:
+             return 0
+         if op == 383:
+             if count != 1 or t != at:
+@@ -2070,7 +2070,7 @@
+             emit8(o, w, 0)
+             i = i + 1
+     else:
+-        while i < state_get32(w, 224):
++        while i < private_header_word32(w, 224):
+             if get(w, 570368 + i * 24 + 8) == 3:
+                 emit8(o, w, get(w, 570368 + i * 24) - 64)
+                 emit8(o, w, ((get(w, 570368 + i * 24 + 16) + symbol_base) << 32) | 4)
+@@ -2079,9 +2079,9 @@
+     return 0
+ 
+ def owned_elf_finish(o:mutbuf, w:mutbuf) -> u64:
+-    text = state_get32(w, 56) - 64
++    text = private_header_word32(w, 56) - 64
+     align8(o, w)
+-    symbols = state_get32(w, 56)
++    symbols = private_header_word32(w, 56)
+     emit8(o, w, 0)
+     emit8(o, w, 0)
+     emit8(o, w, 0)
+@@ -2090,17 +2090,17 @@
+     emit8(o, w, 0)
+     emit8(o, w, 281552286121985)
+     emit8(o, w, 0)
+-    emit8(o, w, state_get32(w, 240) - 64)
++    emit8(o, w, private_header_word32(w, 240) - 64)
+     emit8(o, w, 77309411332)
+     emit8(o, w, 0)
+     emit8(o, w, 0)
+     emit8(o, w, 77309411339)
+     emit8(o, w, 0)
+     emit8(o, w, 0)
+-    strings = state_get32(w, 56)
++    strings = private_header_word32(w, 56)
+     emit_bytes(o, w, 7812726531413796352, 8)
+     emit_bytes(o, w, 28540514659754863, 8)
+-    names = state_get32(w, 56)
++    names = private_header_word32(w, 56)
+     emit_bytes(o, w, 3314777386191695360, 8)
+     emit_bytes(o, w, 3314757496449366387, 8)
+     emit_bytes(o, w, 3314757496449692787, 8)
+@@ -2110,9 +2110,9 @@
+     emit_bytes(o, w, 8371735875514674688, 8)
+     emit_bytes(o, w, 7632997, 4)
+     align8(o, w)
+-    relocs = state_get32(w, 56)
++    relocs = private_header_word32(w, 56)
+     owned_elf_relocations(o, w)
+-    headers = state_get32(w, 56)
++    headers = private_header_word32(w, 56)
+     if byte(w, 48) == 2:
+         put(o, 40, headers)
+         write4(o, 60, 262151)
+@@ -2135,7 +2135,7 @@
+ def chain_drop_helper(o:mutbuf, w:mutbuf) -> u64:
+     if byte(w, 360) == 0:
+         return 0
+-    put(w, 368, state_get32(w, 56))
++    put(w, 368, private_header_word32(w, 56))
+     chain_bytes_drop(o, w)
+     return 0
+ 
+@@ -2185,7 +2185,7 @@
+         return fail(w, 67)
+     require_effects(w, 1)
+     owner_free(w, a)
+-    if state_get32(w, 40) != 0:
++    if private_header_word32(w, 40) != 0:
+         return 0
+     if op == 386:
+         if n != 2:
+@@ -2194,7 +2194,7 @@
+         if variable(w, b) != 8:
+             return fail(w, 67)
+         owner_free(w, b)
+-        if state_get32(w, 40) != 0:
++        if private_header_word32(w, 40) != 0:
+             return 0
+         load_var(o, w, 7, a, 0)
+         load_var(o, w, 6, b, 0)
+@@ -2295,8 +2295,8 @@
+ 
+ def parse_effects(s:readbuf, w:mutbuf) -> u64:
+     mask = 0
+-    token = state_get32(w, 8)
+-    failed = state_get32(w, 40)
++    token = private_header_word32(w, 8)
++    failed = private_header_word32(w, 40)
+     while token != 41 and failed == 0:
+         flag = 1
+         if token != 380:
+@@ -2308,12 +2308,12 @@
+         mask = mask | flag
+         account_nodes(w, 1)
+         next_token(s, w)
+-        if state_get32(w, 8) != 41:
++        if private_header_word32(w, 8) != 41:
+             expect(s, w, 44)
+-            if state_get32(w, 8) == 41:
++            if private_header_word32(w, 8) == 41:
+                 return fail(w, 65)
+-        token = state_get32(w, 8)
+-        failed = state_get32(w, 40)
++        token = private_header_word32(w, 8)
++        failed = private_header_word32(w, 40)
+     expect(s, w, 41)
+     return mask
+ 
+@@ -2341,7 +2341,7 @@
+     count = 0
+     first = 0
+     t = 0
+-    while state_get32(w, 8) != 41 and state_get32(w, 40) == 0:
++    while private_header_word32(w, 8) != 41 and private_header_word32(w, 40) == 0:
+         if count >= 6:
+             return fail(w, 3)
+         t = read_type(s, w)
+@@ -2352,9 +2352,9 @@
+         if byte(w, 48) == 0:
+             put(w, base + 192 + result_offset(count), t)
+         count = count + 1
+-        if state_get32(w, 8) != 41:
++        if private_header_word32(w, 8) != 41:
+             expect(s, w, 44)
+-            if state_get32(w, 8) == 41:
++            if private_header_word32(w, 8) == 41:
+                 return fail(w, 3)
+     expect(s, w, 41)
+     if byte(w, 48) == 0:
+@@ -2368,7 +2368,7 @@
+     v = 0
+     t = 0
+     expect(s, w, 40)
+-    while state_get32(w, 8) != 41 and state_get32(w, 40) == 0:
++    while private_header_word32(w, 8) != 41 and private_header_word32(w, 40) == 0:
+         if count >= get(w, base + 184):
+             return fail(w, 13)
+         v = expect(s, w, 256)
+@@ -2388,9 +2388,9 @@
+                 load_var(o, w, 0, v, 1)
+                 mem(o, w, 137, 0, 2, count * 16 + 8)
+         count = count + 1
+-        if state_get32(w, 8) != 41:
++        if private_header_word32(w, 8) != 41:
+             expect(s, w, 44)
+-            if state_get32(w, 8) == 41:
++            if private_header_word32(w, 8) == 41:
+                 return fail(w, 13)
+     expect(s, w, 41)
+     if count != get(w, base + 184):
+@@ -2407,7 +2407,7 @@
+     return 0
+ 
+ def call_results(o:mutbuf, w:mutbuf, callee:u64) -> u64:
+-    if state_get32(w, 40) != 0:
++    if private_header_word32(w, 40) != 0:
+         return 0
+     base = 4096 + callee * 320
+     count = get(w, 288)
+@@ -2426,7 +2426,7 @@
+             if t != get(w, base + 192 + result_offset(i)):
+                 return fail(w, 24)
+         define(w, v, t)
+-        if state_get32(w, 40) != 0:
++        if private_header_word32(w, 40) != 0:
+             return 0
+         if owner_type(t) == 1:
+             owner_produce(w, v)
+@@ -2468,7 +2468,7 @@
+ 
+ def scalar_literal(s:readbuf, w:mutbuf, t:u64) -> u64:
+     if t == 5:
+-        if state_get32(w, 8) == 321:
++        if private_header_word32(w, 8) == 321:
+             next_token(s, w)
+             return 1
+         expect(s, w, 322)
+@@ -2482,7 +2482,7 @@
+     x = 0
+     width = integer_width(t)
+     limit = 0
+-    if state_get32(w, 8) == 45:
++    if private_header_word32(w, 8) == 45:
+         negative = 1
+         next_token(s, w)
+         adjacent(w)
+@@ -2564,7 +2564,7 @@
+     require_effects(w, 8)
+     next_token(s, w)
+     separated(w)
+-    code = state_get32(w, 8)
++    code = private_header_word32(w, 8)
+     if code < 393 or code > 397:
+         return fail(w, 67)
+     next_token(s, w)
+@@ -2580,7 +2580,7 @@
+     t = 0
+     formal = 0
+     present = 0
+-    if state_get32(w, 8) == 398:
++    if private_header_word32(w, 8) == 398:
+         if get(w, 1016592) < 303:
+             return fail(w, 62)
+         present = 1
+@@ -2589,11 +2589,11 @@
+         adjacent(w)
+         expect(s, w, 40)
+         expect(s, w, 91)
+-    while i < count and state_get32(w, 40) == 0:
++    while i < count and private_header_word32(w, 40) == 0:
+         origin = 0
+         t = get(w, base + 192 + result_offset(i))
+         if present == 1:
+-            if state_get32(w, 8) == 392:
++            if private_header_word32(w, 8) == 392:
+                 next_token(s, w)
+             else:
+                 formal = expect(s, w, 260)
+@@ -2689,7 +2689,7 @@
+     put(w, 520, owned_branch(o, w, 131))
+     emit_bytes(o, w, 260795879688521, 6)
+ 
+-    reading = state_get32(w, 56)
++    reading = private_header_word32(w, 56)
+     emit_bytes(o, w, 3185326194001297457, 8)
+     emit_bytes(o, w, 16873101042072420794, 8)
+     emit_bytes(o, w, 278144284624143, 6)
+@@ -2711,7 +2711,7 @@
+     emit_bytes(o, w, 1152922300266323968, 8)
+     emit_bytes(o, w, 59392, 2)
+ 
+-    put(w, 440, state_get32(w, 56))
++    put(w, 440, private_header_word32(w, 56))
+     emit4(o, w, 0)
+     emit_bytes(o, w, 16775299, 3)
+ 
+@@ -2725,7 +2725,7 @@
+     emit_bytes(o, w, 10340414242851137, 8)
+     emit_bytes(o, w, 4096, 3)
+ 
+-    writing = state_get32(w, 56)
++    writing = private_header_word32(w, 56)
+     emit_bytes(o, w, 16155981, 3)
+ 
+     put(w, 584, owned_branch(o, w, 132))
+@@ -2770,7 +2770,7 @@
+     emit_bytes(o, w, 1082287778126904504, 8)
+     emit_bytes(o, w, 11, 1)
+ 
+-    put(w, 448, state_get32(w, 56))
++    put(w, 448, private_header_word32(w, 56))
+     return 0
+ 
+ def cli_to(o:mutbuf, w:mutbuf, condition:u64, destination:u64) -> u64:
+@@ -2783,8 +2783,8 @@
+     if byte(w, 48) == 2:
+         at = get(w, 440)
+         write4(o, at, get(w, 448) - at - 4)
+-        put(o, 96, state_get32(w, 56))
+-        put(o, 104, state_get32(w, 56))
++        put(o, 96, private_header_word32(w, 56))
++        put(o, 104, private_header_word32(w, 56))
+     return 0
+ 
+ 
+@@ -2795,8 +2795,8 @@
+ 
+ def identifier(s:readbuf, w:mutbuf) -> u64:
+     quoted = byte(w, 32)
+-    begin = state_get32(w, 24) + quoted
+-    size = state_get32(w, 0) - quoted - begin
++    begin = private_header_word32(w, 24) + quoted
++    size = private_header_word32(w, 0) - quoted - begin
+     if size == 0 or size > 128:
+         return fail(w, 67)
+     i = 0
+@@ -2858,7 +2858,7 @@
+     if byte(w, 32) != 1 - definition:
+         return fail(w, 49)
+     identifier(s, w)
+-    if state_get32(w, 40) != 0:
++    if private_header_word32(w, 40) != 0:
+         return 0
+     if reserved_function(s, get(w, 456), get(w, 464)) == 1:
+         return fail(w, 67)
+@@ -2940,7 +2940,7 @@
+     if byte(w, 32) != quoted:
+         return fail(w, 48)
+     identifier(s, w)
+-    if state_get32(w, 40) != 0:
++    if private_header_word32(w, 40) != 0:
+         return 0
+     slot = ((state_get32(w, 472) * 2654435761) & 4294967295) >> 21
+     probes = 0
+@@ -2969,14 +2969,14 @@
+ def instruction_ahead(s:readbuf, w:mutbuf) -> u64:
+     # Distinguish contextual keyword SSA names from terminators without
+     # consuming a token or speculatively reading past source length.
+-    pos = state_get32(w, 0)
++    pos = private_header_word32(w, 0)
+     while pos < length(s) and byte(s, pos) == 32:
+         pos = pos + 1
+     if pos < length(s):
+         c = byte(s, pos)
+         if c == 58 or c == 44:
+             return 1
+-        if state_get32(w, 8) == 95 and c == 61:
++        if private_header_word32(w, 8) == 95 and c == 61:
+             return 2
+     return 0
+ 
+@@ -2985,7 +2985,7 @@
+     if byte(w, 32) != 0:
+         return fail(w, 48)
+     identifier(s, w)
+-    if state_get32(w, 40) != 0:
++    if private_header_word32(w, 40) != 0:
+         return 0
+     count = get(w, 488)
+     index = lookup_identifier(s, w, 1004304, 24, count)
+@@ -3005,24 +3005,24 @@
+ def discover_blocks(s:readbuf, w:mutbuf) -> u64:
+     # Lexical name discovery only. Every declaration, instruction and edge is
+     # still admitted by the unchanged complete semantic passes afterwards.
+-    pos = state_get32(w, 0)
+-    token = state_get32(w, 8)
++    pos = private_header_word32(w, 0)
++    token = private_header_word32(w, 8)
+     value = get(w, 16)
+-    begin = state_get32(w, 24)
++    begin = private_header_word32(w, 24)
+     quoted = byte(w, 32)
+-    previous = state_get32(w, 120)
++    previous = private_header_word32(w, 120)
+     put(w, 488, 0)
+     # Opaque line skipping is discovery only, never language admission. The
+     # normal parser still validates every byte, opcode and edge afterwards.
+     # Avoid lexing all instruction operands an extra time just to find labels.
+     first_line = 1
+     scan = 0
+-    while (first_line == 1 or state_get32(w, 8) != 313 or instruction_ahead(s, w) != 0) and state_get32(w, 40) == 0:
+-        if first_line == 0 and state_get32(w, 8) == 312 and instruction_ahead(s, w) == 0:
++    while (first_line == 1 or private_header_word32(w, 8) != 313 or instruction_ahead(s, w) != 0) and private_header_word32(w, 40) == 0:
++        if first_line == 0 and private_header_word32(w, 8) == 312 and instruction_ahead(s, w) == 0:
+             next_token(s, w)
+             read_block_name(s, w, 1)
+         first_line = 0
+-        scan = state_get32(w, 0)
++        scan = private_header_word32(w, 0)
+         while scan < length(s) and byte(s, scan) != 10:
+             scan = scan + 1
+         if scan == length(s):
+@@ -3040,7 +3040,7 @@
+ def read_exports(s:readbuf, w:mutbuf) -> u64:
+     put(w, 640, 0)
+     put(w, 648, 0)
+-    if state_get32(w, 8) != 400:
++    if private_header_word32(w, 8) != 400:
+         return 0
+     put(w, 640, 1)
+     next_token(s, w)
+@@ -3048,11 +3048,11 @@
+     expect(s, w, 40)
+     n = 0
+     record = 0
+-    while state_get32(w, 8) != 41 and state_get32(w, 40) == 0:
++    while private_header_word32(w, 8) != 41 and private_header_word32(w, 40) == 0:
+         if n >= 128 or byte(w, 32) != 0:
+             return fail(w, 68)
+         identifier(s, w)
+-        if state_get32(w, 40) != 0:
++        if private_header_word32(w, 40) != 0:
+             return 0
+         if lookup_identifier(s, w, 1010448, 48, n) != n:
+             return fail(w, 68)
+@@ -3064,9 +3064,9 @@
+         put(w, record + 16, get(w, 472))
+         next_token(s, w)
+         n = n + 1
+-        if state_get32(w, 8) != 41:
++        if private_header_word32(w, 8) != 41:
+             expect(s, w, 44)
+-            if state_get32(w, 8) == 41:
++            if private_header_word32(w, 8) == 41:
+                 return fail(w, 68)
+     expect(s, w, 41)
+     expect(s, w, 10)
+@@ -3115,7 +3115,7 @@
+     fb = 4096 + f * 320
+     count = get(w, fb + 24)
+     frame_size = (count + 4) * 16
+-    put(w, record + 32, state_get32(w, 56))
++    put(w, record + 32, private_header_word32(w, 56))
+     emit_bytes(o, w, 3850979413, 4)
+     emit_bytes(o, w, 15499592, 3)
+     emit4(o, w, frame_size)
+@@ -3150,7 +3150,7 @@
+         mem(o, w, 139, 0, 5, 18446744073709551552)
+         normalize(o, w, get(w, fb + 32))
+     emit_bytes(o, w, 50121, 2)
+-    put(w, record + 40, state_get32(w, 56) - get(w, record + 32))
++    put(w, record + 40, private_header_word32(w, 56) - get(w, record + 32))
+     return 0
+ 
+ def exports_finish(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
+@@ -3162,9 +3162,9 @@
+     while i < count:
+         export_wrapper(o, w, 1010448 + i * 48)
+         i = i + 1
+-    text = state_get32(w, 56) - 64
++    text = private_header_word32(w, 56) - 64
+     align8(o, w)
+-    symbols = state_get32(w, 56)
++    symbols = private_header_word32(w, 56)
+     emit8(o, w, 0)
+     emit8(o, w, 0)
+     emit8(o, w, 0)
+@@ -3189,7 +3189,7 @@
+         emit8(o, w, 0)
+         emit8(o, w, 0)
+         symbol_count = symbol_count + 2
+-    strings = state_get32(w, 56)
++    strings = private_header_word32(w, 56)
+     emit(o, w, 0)
+     i = 0
+     j = 0
+@@ -3205,7 +3205,7 @@
+         emit_bytes(o, w, 109330211561827, 7)
+         emit_bytes(o, w, 1701147238, 5)
+         string_size = string_size + 12
+-    names = state_get32(w, 56)
++    names = private_header_word32(w, 56)
+     emit_bytes(o, w, 3314777386191695360, 8)
+     emit_bytes(o, w, 3314757496449366387, 8)
+     emit_bytes(o, w, 3314757496449692787, 8)
+@@ -3215,9 +3215,9 @@
+     emit_bytes(o, w, 8371735875514674688, 8)
+     emit_bytes(o, w, 7632997, 4)
+     align8(o, w)
+-    relocs = state_get32(w, 56)
++    relocs = private_header_word32(w, 56)
+     owned_elf_relocations(o, w)
+-    headers = state_get32(w, 56)
++    headers = private_header_word32(w, 56)
+     if byte(w, 48) == 2:
+         put(o, 40, headers)
+         write4(o, 60, 262151)
+@@ -3311,3 +3311,6 @@
+     if slot >= 3:
+         return slot * 8 + 56
+     return slot * 8
++
++def private_header_word32(w:mutbuf, at:u64) -> u64:
++    return word_load(w, at) & 4294967295
