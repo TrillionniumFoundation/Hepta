@@ -1,0 +1,339 @@
+--- retained-normal8-phase.py
++++ ordinary-compiler4-phase.py
+@@ -1,6 +1,6 @@
+-"""Build only two normal qualification-driver images from fixed current sources."""
++"""Four ordinary full-snapshot compiler calls; no installed entry or fault case."""
+ from pathlib import Path
+-import gzip,hashlib,json,os,platform,signal,struct,subprocess,sys,time
++import hashlib,json,os,platform,signal,struct,subprocess,sys,time
+ from observation_io import capture,error_record,pin,require_pin,save_json,save_raw,snapshot_paths
+ HERE=Path(__file__).resolve().parent
+ 
+@@ -29,7 +29,7 @@
+     row = {
+         "label": label, "image_path": str(image), "image_before": image_before,
+         "argv": [str(image), *arguments], "stdin": pin(payload),
+-        "timeout_seconds": 30, "term_seconds": 3, "kill_seconds": 3,
++        "timeout_seconds": 20, "term_seconds": 3, "kill_seconds": 3,
+         "timed_out": False, "returncode": None, "root_reaped": False,
+         "historical_descendant_inventory_complete": False,
+     }
+@@ -48,7 +48,7 @@
+                      "TMPDIR": str(output / "work")})
+             row["pid"] = proc.pid
+             try:
+-                proc.wait(timeout=30)
++                proc.wait(timeout=20)
+             except subprocess.TimeoutExpired:
+                 row["timed_out"] = True
+                 send_group(proc.pid, signal.SIGTERM)
+@@ -115,6 +115,56 @@
+     save_json(folder / "RESULT.json", row)
+ 
+ 
++def compile_observed(label, observer, compiler, source, output, result):
++    from ordinary_frame import frame
++    image, image_before = capture(compiler)
++    packet = frame(image, source, 1048576, 1048576, 0)
++    raw = native_call(label, observer, [], packet, output, result)
++    row = result["calls"][-1]
++    image_after_raw, image_after = capture(compiler)
++    if image_after != image_before or image_after_raw != image:
++        raise ValueError("embedded compiler bytes or physical identity changed")
++    if len(raw) != 24 + len(source) + 2 * 1048576 or raw[:8] != b"HIAOBR02":
++        raise ValueError("complete ordinary observer response framing differs")
++    returned, elapsed = struct.unpack_from("<2Q", raw, 8)
++    if not 0 < returned <= 1048576 or not 0 <= elapsed <= row["wall_ns"]:
++        raise ValueError("ordinary compiler return or observed elapsed differs")
++    actual_source = raw[24:24+len(source)]
++    full_output = raw[24+len(source):24+len(source)+1048576]
++    workspace = raw[24+len(source)+1048576:]
++    if actual_source != source or len(workspace) != 1048576:
++        raise ValueError("complete source/workspace framing differs")
++    folder = output/"calls"/label
++    save_raw(folder/"output.full.bin", full_output)
++    save_raw(folder/"workspace.full.bin", workspace)
++    semantic = {"label":label,"compiler":pin(image),"compiler_before":image_before,
++        "compiler_after":image_after,"compiler_full_bytes_and_physical_unchanged":True,
++        "source":pin(source),"frame":pin(packet),"stdout":pin(raw),
++        "response_magic":"HIAOBR02","response_bytes":len(raw),"return_u64":returned,
++        "abi_status":returned>>32,"native_elapsed_ns":elapsed,
++        "elapsed_exact_byte_range":[16,24],"complete_source_unchanged":True,
++        "full_output":pin(full_output),"full_workspace":pin(workspace),
++        "produced_image":pin(full_output[:returned]),
++        "output_capacity":1048576,"workspace_bytes":1048576,
++        "shared_output":False,"workspace_fill":0,"normal_wall_seconds":20}
++    save_json(folder/"SEMANTICS.json",semantic)
++    row["compiler_semantics"]=semantic
++    return {"stdout":raw,"output":full_output,"workspace":workspace,
++            "image":full_output[:returned],"semantic":semantic}
++
++def compare_complete_pair(original, candidate):
++    a,b=original["stdout"],candidate["stdout"]
++    if a[:16]!=b[:16] or a[24:]!=b[24:]:
++        raise ValueError("complete compiler response differs outside exact elapsed field")
++    if original["output"]!=candidate["output"] or original["workspace"]!=candidate["workspace"]:
++        raise ValueError("complete output or workspace differs")
++    return {"original":original["semantic"]["label"],"candidate":candidate["semantic"]["label"],
++        "original_stdout":pin(a),"candidate_stdout":pin(b),
++        "header_return_source_full_output_full_workspace_equal":True,
++        "original_elapsed":pin(a[16:24]),"candidate_elapsed":pin(b[16:24]),
++        "dynamic_field_only":[16,24],"original_native_elapsed_ns":original["semantic"]["native_elapsed_ns"],
++        "candidate_native_elapsed_ns":candidate["semantic"]["native_elapsed_ns"],
++        "raw_original_streams_retained":True,"statistical_performance_claimed":False}
+ 
+ def main():
+     output=Path(sys.argv[1])
+@@ -122,13 +172,14 @@
+     if len(sys.argv)!=3 or hashlib.sha256(config_raw).hexdigest()!=sys.argv[2]:
+         raise ValueError("parent-bound complete config differs")
+     config=json.loads(config_raw)
+-    if (config["native_calls"],config["per_call_seconds"],config["qualification_seconds"],config["cleanup_seconds"])!=(8,30,180,3):
+-        raise ValueError("normal component limits differ")
+-    output.mkdir(mode=0o700)
+-    (output/"calls").mkdir(mode=0o700)
+-    (output/"work").mkdir(mode=0o700)
+-    result={"schema":"hepta.private-frame-workspace.normal-build-phase.v1","status":"STARTED","calls":[],"source_head":config["source_head"],"driver_executed":False,"whole_cold_qualified":False,"performance_claimed":False,"executed_python_code_attested":False}
+-    frozen=[HERE/"INPUTS.json",HERE/"phase.py",HERE/"observation_io.py"]
++    if (config["native_calls"],config["per_call_seconds"],config["qualification_seconds"],config["cleanup_seconds"])!=(4,20,180,3):
++        raise ValueError("ordinary compiler limits differ")
++    output.mkdir(mode=0o700);(output/"calls").mkdir(mode=0o700);(output/"work").mkdir(mode=0o700)
++    result={"schema":"hepta.private-header-word.ordinary-compiler-phase.v1","status":"STARTED","calls":[],
++        "source_head":config["source_head"],"default_enabled":False,"whole_cold_qualified":False,
++        "performance_claimed":False,"executed_python_code_attested":False,"installed_entry_execution":False,
++        "module_contract_127_reused":False,"arbitrary_budget_equivalence_claimed":False}
++    frozen=[HERE/"INPUTS.json",HERE/"phase.py",HERE/"ordinary_frame.py",HERE/"observation_io.py"]
+     inputs={k:Path(r["path"]) for k,r in config["inputs"].items()}
+     frozen.extend(inputs.values())
+     before=snapshot_paths(frozen);result["inputs_before"]=before;save_json(output/"INPUTS_BEFORE.json",before)
+@@ -136,132 +187,102 @@
+     try:
+         if before["errors"]:raise ValueError("complete input snapshot failed")
+         raw={}
+-        for k,p in inputs.items():
+-            raw[k],_=capture(p);require_pin(raw[k],config["inputs"][k])
+-        producer=json.loads(raw["producer_report"])
+-        if not producer["passed"] or len(producer["invocations"])!=61:
+-            raise ValueError("original normal producer did not pass")
+-        inv={x["label"]:x for x in producer["invocations"]}
+-        for image,label in (("assembly","cold_qualification_driver-core"),("projector","cold_qualification_driver-project"),("backend","cold_qualification_driver-flat-cold-bulk-word"),("packer","current-qualification-driver")):
+-            if {k:pin(raw[image])[k] for k in ("bytes","sha256")}!=inv[label]["executable_pin"]:
+-                raise ValueError("actual normal compiler/packer origin differs: "+image)
+-        for image,label,field in (("original_hia","cold_qualification_driver-core","input"),("original_core","cold_qualification_driver-core","stdout"),("original_projected","cold_qualification_driver-project","stdout"),("original_flat","cold_qualification_driver-flat-cold-bulk-word","stdout"),("original_pack_input","current-qualification-driver","input"),("original_driver","current-qualification-driver","stdout")):
+-            if {k:pin(raw[image])[k] for k in ("bytes","sha256")}!=inv[label][field]:
+-                raise ValueError("complete actual normal product differs: "+image)
+-        derivation=producer["current_root_derivations"]["hia-cold-qualification-driver"]
+-        if {k:pin(raw["sha256"])[k] for k in ("bytes","sha256")}!=derivation["sha256_flat"]:
+-            raise ValueError("actual normal SHA dependency differs")
+-        result["complete_actual_normal_producer_bindings_matched"]=True
+-        controls=json.loads(raw["source_controls"])
+-        model=json.loads(raw["workspace_model"])
++        for key,path in inputs.items():
++            raw[key],_=capture(path);require_pin(raw[key],config["inputs"][key])
++        controls=json.loads(raw["render_result"])
++        readback=json.loads(raw["render_readback"])
+         review=json.loads(raw["source_review"])
+-        wire=json.loads(raw["portable_wire"])
+-        if (not controls["passed"] or not controls["default_policy_full_bytes_unchanged"]
+-                or not controls["original_hia_full_bytes_reproduced"]
+-                or not controls["whole_portable_core_and_roundtrip_passed"]
++        if (not controls["passed"] or not controls["core_inverse_full_bytes_equal"]
++                or not controls["original_hia_full_bytes_reproduced"] or not controls["complete_portable_core_roundtrip"]
+                 or not controls["all_explicit_source_physical_and_bytes_unchanged"]
+                 or controls["source_before"]!=controls["source_after"]
+-                or any(controls[k]!=0 for k in ("native_calls","vm_calls","external_assembler_calls"))
+-                or controls["forbidden_process_events"] or controls["budget_equivalence_claimed"]
+-                or controls["changed_core_functions"]!=["copying","frame","view"]
+-                or controls["unchanged_core_functions"]!=70):
+-            raise ValueError("complete frame source/normal Core controls differ")
+-        for variant in ("original","candidate"):
+-            metrics=controls["shapes"][variant]
+-            required=(73,1286,6280,7566) if variant=="original" else (73,1293,6360,7653)
+-            if tuple(metrics[k] for k in ("functions","blocks","ops","ops_and_terms"))!=required:
+-                raise ValueError("complete normal Core capacity differs: "+variant)
+-            for suffix,key in (("hepta","hia"),("author.core.json","author_core"),("canonical.core.json","core")):
++                or controls["native_calls"]!=0 or controls["vm_calls"]!=0 or controls["external_assembler_calls"]!=0
++                or controls["forbidden_process_events"] or controls["unexpected_project_python"]
++                or controls["budget_equivalence_claimed"] or controls["default_private_header_words"]
++                or controls["original_127_function_module_contract_reused"]):
++            raise ValueError("actual complete normal Core observation differs")
++        if (readback["status"]!="COMPLETE_DATA_READBACK_PASS" or readback["result"]!=pin(raw["render_result"])
++                or readback["source_count"]!=85 or readback["redirects"]!=179 or readback["retained_dynamic_names_calls"]!=8
++                or not readback["all_source_physical_and_bytes_retained"]):
++            raise ValueError("actual complete normal Core readback differs")
++        if controls["source_head"]!=config["source_head"] or readback["actual_source_head"]!=config["source_head"]:
++            raise ValueError("normal candidate source origin differs")
++        for variant,expected in (("original",(127,1526,8183)),("candidate",(128,1527,8187))):
++            if tuple(controls["shapes"][variant][k] for k in ("functions","blocks","ops"))!=expected:
++                raise ValueError("unchanged native Core capacity differs")
++            for suffix,key in (("hepta","hia"),("canonical.core.json","core"),("names.json","names")):
+                 if controls["products"][variant+"."+suffix]!=pin(raw[variant+"_"+key]):
+-                    raise ValueError("normal source product bytes differ: "+variant+"."+suffix)
+-        for field,key in (("original_policy","original_policy"),("candidate_policy","candidate_policy"),
+-                          ("helper","candidate_helper"),("candidate_author","candidate_author")):
+-            if review[field]!=pin(raw[key]):raise ValueError("source inverse inputs differ: "+field)
+-        if (not review["full_policy_inverse_exact"] or not review["full_author_inverse_exact"]
+-                or review["default_flag"] is not False or review["original_function_count"]!=73
+-                or review["unchanged_full_functions"]!=70 or review["changed_functions"]!=["copying","frame","view"]):
+-            raise ValueError("complete source inverse review differs")
+-        for relative,key in (("source/original-policy.py.txt","original_policy"),
+-                             ("candidate/candidate-policy.py.txt","candidate_policy"),
+-                             ("render-source/tools/hia_cold_frame_workspace.py","candidate_helper"),
+-                             ("candidate/tools/generate_hia_cold_qualification_driver.py","candidate_author")):
++                    raise ValueError("complete normal author product differs")
++        for relative,key in (("private-state/candidate-v2/tools/generate_hia_selfhost.py","candidate_author"),
++                ("private-state/candidate-v2/tools/hia_selfhost_private_header_words.py","candidate_helper"),
++                ("private-state/ORIGINAL_SOURCE.py.txt","original_program"),
++                ("private-state/CANDIDATE_SOURCE.py.txt","candidate_program"),
++                ("render-source/tools/generate_hia_selfhost.py","original_author")):
+             if controls["source_before"][relative]["pin"]!=pin(raw[key]):
+-                raise ValueError("actual source-author source identity differs: "+key)
+-        if (not model["passed"] or not model["source_bytes_unchanged"]
+-                or not model["full_modified_backings_and_ordered_primitive_writes_compared"]
+-                or not model["arbitrary_u64_wrapping_view_indices_included"]
+-                or not model["no_native_codegen_or_full_cold_qualification"]
+-                or tuple(model["totals"][k] for k in ("frame","copying","view","bounds_errors"))!=(5148,3432,624,5525)):
+-            raise ValueError("complete workspace source model report differs")
+-        for relative,key in (("source/original-policy.py.txt","original_policy"),
+-                             ("candidate/candidate-policy.py.txt","candidate_policy"),
+-                             ("candidate/tools/hia_cold_frame_workspace.py","candidate_helper"),
+-                             ("check_workspace_models.py","workspace_model_reader")):
+-            if model["source_pins"][relative]!=pin(raw[key]):
+-                raise ValueError("workspace source model identity differs: "+key)
+-        require_pin(raw["workspace_cases"],model["complete_cases_gzip"])
+-        case_raw=gzip.decompress(raw["workspace_cases"])
+-        require_pin(case_raw,model["complete_cases_expanded"])
+-        cases=json.loads(case_raw)
+-        if (len(cases)!=9204 or any(row["ordinal"]!=i or not row["complete_equal"] for i,row in enumerate(cases))
+-                or any(sum(row["function"]==name for row in cases)!=model["totals"][name] for name in ("frame","copying","view"))):
+-            raise ValueError("complete prior workspace model rows differ")
+-        originals=json.loads(raw["original_core"])["functions"]
+-        candidates=json.loads(raw["candidate_core"])["functions"]
+-        if (len(originals)!=73 or len(candidates)!=73
+-                or [a["name"] for a,b in zip(originals,candidates,strict=True) if a!=b]!=["f50","f55","f57"]):
+-            raise ValueError("actual whole Core function change domain differs")
+-        if (wire["status"]!="COMPLETE_PORTABLE_PROJECTION_DATA_PASS"
+-                or wire["native_calls"]!=0 or wire["vm_calls"]!=0
+-                or not wire["selected_native_projector_not_called"]
+-                or not wire["old_native_projection_full_bytes_reproduced"]
+-                or not wire["complete_explicit_input_bytes_and_physical_identity_unchanged"]
+-                or wire["source_before"]!=wire["source_after"]
+-                or wire["forbidden_process_events"] or wire["budget_equivalence_claimed"]
+-                or wire["normal_reference_function"]!="hepta.hia_scalar_reference_wire.program_wire"):
+-            raise ValueError("portable full projection reference differs")
+-        if (controls["original_source_head"]!=config["source_head"] or wire["source_head"]!=config["source_head"]
+-                or review["original_product_source"]!=config["source_head"]):
+-            raise ValueError("candidate normal source base differs")
+-        for variant in ("original","candidate"):
+-            row=wire["rows"][variant]
+-            if (row["canonical"]!=pin(raw[variant+"_core"]) or row["author"]!=pin(raw[variant+"_author_core"])
+-                    or row["projection"]!=pin(raw[variant+"_projected"])
+-                    or row["header_words"]!=config["projection_header_words"][variant]
+-                    or row["header_words_exact_decimal"]!=[str(x) for x in config["projection_header_words"][variant]]
+-                    or raw[variant+"_author_core"]!=raw[variant+"_core"]+b"\n"):
+-                raise ValueError("complete portable projection or author serialization differs: "+variant)
+-        result["complete_source_and_portable_projection_data_relations_matched"]=True
+-        result["author_json_is_native_canonical_plus_one_lf"]=True
+-        result["budget_equivalence_claimed"]=False
+-        result["workspace_model_limitations"]={"ast_data_model_not_vm_or_native_execution":True,
+-            "finite_call_budget_and_vm_tick_equivalence_proven":False,
+-            "arbitrary_budget_failure_prefix_equivalence_claimed":False}
+-        for variant in ("original","candidate"):
+-            prefix="01" if variant=="original" else "05"
+-            core=native_call(prefix+"-"+variant+"-core",inputs["assembly"],["--agent-compact"],raw[variant+"_hia"],output,result)
+-            if core!=raw[variant+"_core"]:
+-                raise ValueError("complete normal native Core differs from source author: "+variant)
+-            projected=native_call(("02" if variant=="original" else "06")+"-"+variant+"-project",inputs["projector"],[],b"["+core+b',"f0",1]',output,result)
+-            if len(projected)<64 or projected[:8]!=b"HIAERW02" or list(struct.unpack_from("<8Q",projected))!=config["projection_header_words"][variant]:
+-                raise ValueError("complete projected current profile header differs")
+-            if projected!=raw[variant+"_projected"]:
+-                raise ValueError("complete normal projector output differs: "+variant)
+-            flat=native_call(("03" if variant=="original" else "07")+"-"+variant+"-flat",inputs["backend"],[],projected,output,result)
+-            if not flat or len(flat)>=1048576:raise ValueError("normal flat size differs")
+-            if variant=="original" and flat!=raw["original_flat"]:raise ValueError("complete original flat differs")
+-            packet=b"HIAQDP01"+struct.pack("<QQ",len(flat),len(raw["sha256"]))+flat+raw["sha256"]
+-            if variant=="original" and packet!=raw["original_pack_input"]:raise ValueError("complete original pack input differs")
+-            image=native_call(("04" if variant=="original" else "08")+"-"+variant+"-pack",inputs["packer"],[],packet,output,result)
+-            if image[:4]!=b"\x7fELF" or len(image)!=827+len(flat)+len(raw["sha256"]):
+-                raise ValueError("normal driver layout differs")
+-            if variant=="original" and image!=raw["original_driver"]:raise ValueError("complete original driver differs")
+-            save_raw(output/(variant+"-policy.flat"),flat)
+-            save_raw(output/(variant+"-driver.elf"),image)
+-            result[variant]={"core":pin(core),"projection":pin(projected),"flat":pin(flat),"driver":pin(image)}
+-        if len(result["calls"])!=8:raise ValueError("complete native call count differs")
+-        result["original_core_project_flat_packet_driver_full_bytes_equal"]=True
+-        result["status"]="NORMAL_DRIVER_COMPONENT_BUILD_PASS"
++                raise ValueError("normal author exact source binding differs")
++        if (not review["full_source_inverse_exact"] or review["default_flag"] or review["private_read_replacements"]!=179
++                or review["candidate_source_program"]!=pin(raw["candidate_program"])
++                or review["original_source_program"]!=pin(raw["original_program"])):
++            raise ValueError("complete source candidate inverse differs")
++        original_doc=json.loads(raw["original_core"]);candidate_doc=json.loads(raw["candidate_core"])
++        oldnames=json.loads(raw["original_names"]);newnames=json.loads(raw["candidate_names"])
++        inverse=json.loads(raw["candidate_core"])
++        if inverse["functions"][-1]["name"]!=newnames["private_header_word32"]:
++            raise ValueError("new helper function identity differs")
++        inverse["functions"].pop();redirects=0;retained=0
++        for fn in inverse["functions"]:
++            for block in fn["blocks"]:
++                for operation in block["ops"]:
++                    if operation["op"]=="call" and operation["attrs"].get("function")==newnames["private_header_word32"]:
++                        operation["attrs"]["function"]=oldnames["state_get32"];redirects+=1
++                    elif operation["op"]=="call" and operation["attrs"].get("function")==oldnames["state_get32"]:retained+=1
++        if inverse!=original_doc or (redirects,retained)!=(179,8):
++            raise ValueError("complete actual normal Core inverse differs")
++        prep=json.loads(raw["original_provenance"]);prior=json.loads(raw["original_input_manifest"])
++        if not prep["passed"] or prep["run_id"]!=49752910836 or prep["artifact_id"]!=16978330555:
++            raise ValueError("prior actual compiler provenance differs")
++        if (pin(raw["compiler"])!={k:prior["inputs"]["compiler"][k] for k in ("bytes","sha256","git_blob")}
++                or pin(raw["observer"])!={k:prior["inputs"]["target_observer"][k] for k in ("bytes","sha256","git_blob")}):
++            raise ValueError("actual B3 or native observer differs")
++        from ordinary_frame import frame
++        if [r["original_node_index"] for r in prep["records"]]!=[28,78,299]:
++            raise ValueError("original frame controls differ")
++        for record in prep["records"]:
++            packet=raw["node"+str(record["original_node_index"])+"_request"]
++            require_pin(packet,record["request"])
++            words=struct.unpack_from("<7Q",packet)
++            if [str(x) for x in words]!=record["frame_words"] or packet[56:56+words[1]]!=raw["compiler"]:
++                raise ValueError("actual complete original packet framing differs")
++            source=packet[56+words[1]:];require_pin(source,record["source"])
++            if packet!=frame(raw["compiler"],source,1048576,1048576,0) or record["image"]!=pin(raw["observer"]):
++                raise ValueError("complete original ordinary frame function differs")
++        result["complete_source_and_original_compiler_provenance_matched"]=True
++        reference_original=compile_observed("01-reference-original",inputs["observer"],inputs["compiler"],raw["original_hia"],output,result)
++        if reference_original["image"]!=raw["compiler"]:
++            raise ValueError("complete original B3 fixed source output differs")
++        reference_candidate=compile_observed("02-reference-candidate",inputs["observer"],inputs["compiler"],raw["candidate_hia"],output,result)
++        candidate_path=output/"candidate-compiler.flat"
++        candidate_record=save_raw(candidate_path,reference_candidate["image"])
++        if candidate_record["mode"]!=0o600:raise ValueError("candidate flat publication is not data-only")
++        candidate_original=compile_observed("03-candidate-original",inputs["observer"],candidate_path,raw["original_hia"],output,result)
++        original_pair=compare_complete_pair(reference_original,candidate_original)
++        save_json(output/"ORIGINAL_SOURCE_PAIR.json",original_pair)
++        candidate_candidate=compile_observed("04-candidate-candidate",inputs["observer"],candidate_path,raw["candidate_hia"],output,result)
++        candidate_pair=compare_complete_pair(reference_candidate,candidate_candidate)
++        save_json(output/"CANDIDATE_SOURCE_PAIR.json",candidate_pair)
++        if candidate_candidate["image"]!=reference_candidate["image"]:
++            raise ValueError("complete finite candidate compiler self-output differs")
++        current,candidate_after=capture(candidate_path)
++        if current!=reference_candidate["image"] or candidate_after!=candidate_record:
++            raise ValueError("derived compiler input changed after its uses")
++        if len(result["calls"])!=4:raise ValueError("ordinary compiler invocation count differs")
++        result.update({"status":"ORDINARY_COMPILER_SELF_SOURCE_PAIR_PASS","pairs":[original_pair,candidate_pair],
++            "original_compiler":pin(raw["compiler"]),"candidate_compiler":pin(current),
++            "candidate_compiler_producer_call":"02-reference-candidate",
++            "candidate_compiler_consumer_calls":["03-candidate-original","04-candidate-candidate"],
++            "original_b3_output_full_bytes_equal":True,"candidate_compiler_self_output_full_bytes_equal":True,
++            "both_full_source_output_workspace_pairs_equal":True,
++            "finite_inputs_only":True,"full_backend_core_closed":False})
+     except BaseException as exc:
+         error=exc;result["error"]=error_record(exc);result["status"]="FAIL"
+     finally:
+@@ -271,5 +292,5 @@
+         result["wall_ns"]=time.monotonic_ns()-started;save_json(output/"RESULT.json",result)
+     print(json.dumps({"status":result["status"],"calls":len(result["calls"]),"wall_ns":result["wall_ns"],"error":result.get("error")}))
+     if error is not None:raise error
+-    if result["status"]!="NORMAL_DRIVER_COMPONENT_BUILD_PASS":raise RuntimeError("normal driver component observation failed")
++    if result["status"]!="ORDINARY_COMPILER_SELF_SOURCE_PAIR_PASS":raise RuntimeError("ordinary compiler source comparison failed")
+ if __name__=="__main__":main()
