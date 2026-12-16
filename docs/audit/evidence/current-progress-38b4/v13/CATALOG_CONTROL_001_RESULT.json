@@ -1,0 +1,96 @@
+{
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "tools/run_hia_unittest_gate.py",
+    "tests.test_hia_first_use.FirstUseTests.test_actual_catalog_profiles_and_complete_legacy_domain",
+    "tests.test_hia_first_use.FirstUseTests.test_unknown_duplicate_missing_and_reordered_wire_domains_refused",
+    "catalog_wire_controls.WireCatalogControls.test_complete_retained_exercise_and_slot_only_dispatch_delta"
+  ],
+  "elapsed_ns": 12612766793,
+  "error": "Traceback (most recent call last):\n  File \"/workspace/scratch/38b49c2e4241/root-catalog-qualification-001/observe_controls.py\", line 54, in main\n    assert receipt[\"status\"] == \"OWNED_PROCESS_COMPLETED\" and receipt[\"returncode\"] == 0\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+  "first_use_trial_executed": false,
+  "git_unchanged": true,
+  "inputs_unchanged": true,
+  "installed_qualification": false,
+  "native_calls": 0,
+  "owner": {
+    "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+    "cleanup": {
+      "attempted": true,
+      "complete": true,
+      "deadline_exceeded": false,
+      "elapsed_ns": 729242,
+      "errors": [],
+      "leader_reaped": true,
+      "observed_echild": true,
+      "remaining_direct_children": [],
+      "started_ns": 8986600421083
+    },
+    "cleanup_seconds": 3,
+    "direct_and_adopted_children": [
+      {
+        "pgid": 29,
+        "pid": 30,
+        "ppid": 29,
+        "sid": 29,
+        "start_ticks": 898507
+      }
+    ],
+    "event_overflow": false,
+    "events": [
+      {
+        "kind": "qualification_started",
+        "monotonic_ns": 8985078863133,
+        "pid": 30
+      },
+      {
+        "kind": "owned_child_observed",
+        "monotonic_ns": 8985078915398,
+        "pgid": 29,
+        "pid": 30,
+        "ppid": 29,
+        "sid": 29,
+        "start_ticks": 898507
+      },
+      {
+        "kind": "qualification_exit_observed",
+        "monotonic_ns": 8986600317986,
+        "pid": 30,
+        "si_code": 1,
+        "si_status": 1
+      },
+      {
+        "kind": "owned_child_reaped",
+        "monotonic_ns": 8986600992734,
+        "pid": 30,
+        "returncode": 1,
+        "start_ticks": 898507
+      }
+    ],
+    "exit_observed_before_deadline": true,
+    "historical_descendant_inventory_complete": false,
+    "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+    "interrupted_signals": [],
+    "parent_pid": 2,
+    "platform": "linux",
+    "qualification_pid": 30,
+    "qualification_seconds": 180,
+    "qualification_started": true,
+    "receipt_sha256": "78af76e6730f3a2429874f0ffccd71c60740dd146f5087fc0ea289f1e1410816",
+    "request_sha256": "21dc50a51da9d86252c04f9c942454d8cd908c517f9d4385bf1d4a921eba49d1",
+    "returncode": 1,
+    "schema": "hepta.hia.selfhost-process-owner.v1",
+    "status": "QUALIFICATION_FAILED",
+    "subreaper_enabled": true,
+    "supervisor_pid": 29,
+    "supervisor_returncode": 1,
+    "timed_out": false
+  },
+  "passed": false,
+  "schema": "hepta.catalog-qualification-control-observation.v1",
+  "source_byte_and_physical_unchanged": true,
+  "source_files": 11347,
+  "source_head": "e53df84b1f5c20db23518bc2d3947e8fb1f21f45",
+  "source_tree": "2c76714de1b6bac5201f23c53aab16701d1a4de1"
+}
