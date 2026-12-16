@@ -1,0 +1,73 @@
+--- retained1918/read_actual_package.py
++++ bound1919/read_actual_package.py
+@@ -1,9 +1,9 @@
+ """Read original completed package data author; never import or run its code."""
+ import ast, base64, hashlib, json, re, stat, subprocess, time, traceback, zlib
+ from pathlib import Path
+-B=Path('/tmp/hia-current-core-pipeline-package-normal-001')
++B=Path('/tmp/hia-private-header-pipeline-package-normal-001')
+ O=B/'normal-author-001'; S=B/'source'; HERE=Path(__file__).resolve().parent
+-HEAD='5851ea5204d12190c0ca5df701148313b8c89951'; TREE='d49631cbd321252e44278184564a51c81e5e48e6'
++HEAD='33ef0d377ebc55139013836de906d718ae2c94f9'; TREE='2f6bc4dfebfdb50f9b3bc49fe64f85a000786f9a'
+ OLD='d869ec9e0b24d858e50cf1d133604bcb1210e50b'; OLD_TREE='5cfd3f02d3c156686bb3c5ccee9283a1eaa1cefc'
+ SELF='tools/hia_build_profile_current_package.py'
+ PROFILE='tests/fixtures/hia_build_profile_current_package_v1.json'
+@@ -46,7 +46,7 @@
+   assert len(expected)==20 and set(original_inventory)==expected
+   outer=jr(O/'RESULT.json')
+   assert read(O/'INPUT_TREE.json')==read(B/'input-recovery-001'/'INPUT_TREE.json')
+-  assert read(O/'observer.py')==read(B/'observer'/'observe_normal.py')
++  assert read(O/'observer.py')==read(B/'observer-v2'/'observe_normal.py')
+   assert pin(read(O/'observer.py'))=={k:outer['observer_before'][k] for k in ('bytes','sha256','git_blob')}
+   assert outer['observer_before']==outer['observer_after'] and outer['index_before']==outer['index_after']
+   assert outer['status']=='PASS' and outer['source_input']==HEAD and outer['source_tree']==TREE
+@@ -55,7 +55,7 @@
+   for name in ['BEFORE.json','AFTER_GENERATE.json','AFTER_CHECK.json','AFTER_CONTROLS.json']:
+    v=jr(O/name); assert v['errors']=={}; maps.append(v['files'])
+   before,generated,checked,final=maps
+-  assert [len(x) for x in maps]==[11446,11448,11448,11448]
++  assert [len(x) for x in maps]==[11463,11465,11465,11465]
+   idx=jr(B/'input-recovery-001'/'INPUT_TREE.json'); index={x['path']:x for x in idx['entries']}
+   assert len(index)==len(idx['entries']) and set(index)==set(before)
+   for name,x in index.items():
+@@ -77,12 +77,12 @@
+   assert jr(O/'TESTS.json')==outer['tests']=={'tests_run':8,'failures':0,'errors':0,'skipped':0,'successful':True}
+   cls=next(n for n in ast.parse(read(S/'tests/test_hia_build_profile_current_package.py')).body if isinstance(n,ast.ClassDef) and n.name=='CurrentPackageSourceTests')
+   wanted=sorted(n.name for n in cls.body if isinstance(n,ast.FunctionDef) and n.name.startswith('test_'))
+-  selected=next(n for n in ast.parse(read(S/'tests/test_hia_current_core_pipeline_package_domain.py')).body if isinstance(n,ast.ClassDef) and n.name=='CurrentCorePipelinePackageSourceTests')
++  selected=next(n for n in ast.parse(read(S/'tests/test_hia_private_header_core_pipeline_package_domain.py')).body if isinstance(n,ast.ClassDef) and n.name=='PrivateHeaderCorePipelinePackageSourceTests')
+   assert len(selected.bases)==1 and ast.unparse(selected.bases[0])=='original.CurrentPackageSourceTests'
+   overrides=[n.name for n in selected.body if isinstance(n,ast.FunctionDef)]
+   assert overrides==['test_native_membership_is_independent_of_python_package_support']
+-  assert outer['method_selector']=='tests.test_hia_current_core_pipeline_package_domain.CurrentCorePipelinePackageSourceTests'
+-  found=re.findall(r'^([a-z_]+) \(tests\.test_hia_current_core_pipeline_package_domain\.CurrentCorePipelinePackageSourceTests\.\1\) \.\.\. ok$',read(O/'controls/stderr').decode(),re.M)
++  assert outer['method_selector']=='tests.test_hia_private_header_core_pipeline_package_domain.PrivateHeaderCorePipelinePackageSourceTests'
++  found=re.findall(r'^([a-z_]+) \(tests\.test_hia_private_header_core_pipeline_package_domain\.PrivateHeaderCorePipelinePackageSourceTests\.\1\) \.\.\. ok$',read(O/'controls/stderr').decode(),re.M)
+   assert len(wanted)==len(found)==8 and sorted(found)==wanted
+   products={}
+   for name in sorted(OUTPUTS):
+@@ -99,13 +99,13 @@
+   assert pair(products[HISTORY])==profile['history']['compressed']
+   decoder=zlib.decompressobj(31); payload=decoder.decompress(products[HISTORY],CAP+1)
+   assert len(payload)<=CAP and decoder.eof and not decoder.unused_data and not decoder.unconsumed_tail
+-  assert len(payload)==59549950 and pair(payload)==profile['history']['raw']
++  assert len(payload)==59552521 and pair(payload)==profile['history']['raw']
+   history=json.loads(payload); assert canonical(history)==payload
+   assert set(history)=={'schema','current_git','prior_buffers'} and history['schema']=='hepta.hia.build-profile-current-package.v1.history'
+   current=history['current_git']; entries={n:{'mode':x['mode'],'kind':x['type'],'blob':x['sha']} for n,x in index.items()}
+   assert current['head']==HEAD and current['tree']==TREE and current['entries']==entries and merkle(entries)==TREE
+   commit=base64.b64decode(current['commit_base64'],validate=True)
+-  assert len(commit)==679 and gh('commit',commit)==HEAD and commit==git('cat-file','commit',HEAD)
++  assert len(commit)==327 and gh('commit',commit)==HEAD and commit==git('cat-file','commit',HEAD)
+   assert commit.splitlines()[0]==('tree '+TREE).encode()
+   old={}
+   for item in git('ls-tree','-lrz','--full-tree',OLD).split(b'\0'):
+@@ -115,7 +115,7 @@
+   assert len(old)==10492 and merkle(old)==OLD_TREE
+   delta={n for n in old.keys()&entries.keys() if {k:old[n][k] for k in ['mode','kind','blob']}!=entries[n]}
+   removed=set(old)-set(entries); added=set(entries)-set(old)
+-  assert len(delta)==379 and not removed and len(added)==954 and set(history['prior_buffers'])==delta|removed
++  assert len(delta)==379 and not removed and len(added)==971 and set(history['prior_buffers'])==delta|removed
+   total=0
+   for name,row in history['prior_buffers'].items():
+    raw=base64.b64decode(row['base64'],validate=True); actual=pin(raw)

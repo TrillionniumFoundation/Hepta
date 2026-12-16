@@ -1,0 +1,257 @@
+﻿2026-12-16T16:19:55.8139585Z Current runner version: '2.338.2'
+2026-12-16T16:19:55.8161790Z ##[group]Runner Image Provisioner
+2026-12-16T16:19:55.8162478Z Hosted Compute Agent
+2026-12-16T16:19:55.8162898Z Version: 20261111.635
+2026-12-16T16:19:55.8163330Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-16T16:19:55.8163862Z Build Date: 2026-11-11T01:49:01Z
+2026-12-16T16:19:55.8164358Z Worker ID: {f46a889c-d21c-4264-b8b8-56836748b4af}
+2026-12-16T16:19:55.8164842Z Region: centralus
+2026-12-16T16:19:55.8165217Z Cloud: Azure
+2026-12-16T16:19:55.8165626Z ##[endgroup]
+2026-12-16T16:19:55.8166644Z ##[group]Operating System
+2026-12-16T16:19:55.8167416Z Ubuntu
+2026-12-16T16:19:55.8167754Z 24.04.5
+2026-12-16T16:19:55.8168077Z LTS
+2026-12-16T16:19:55.8168457Z ##[endgroup]
+2026-12-16T16:19:55.8168837Z ##[group]Runner Image
+2026-12-16T16:19:55.8169244Z Image: ubuntu-24.04
+2026-12-16T16:19:55.8169619Z Version: 20261129.29.1
+2026-12-16T16:19:55.8170510Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-16T16:19:55.8171834Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-16T16:19:55.8172433Z ##[endgroup]
+2026-12-16T16:19:55.8173222Z ##[group]GITHUB_TOKEN Permissions
+2026-12-16T16:19:55.8174935Z Contents: write
+2026-12-16T16:19:55.8175350Z Metadata: read
+2026-12-16T16:19:55.8175725Z ##[endgroup]
+2026-12-16T16:19:55.8177603Z Secret source: Actions
+2026-12-16T16:19:55.8178189Z Cache mode: write
+2026-12-16T16:19:55.8178712Z Prepare workflow directory
+2026-12-16T16:19:55.8446982Z Prepare all required actions
+2026-12-16T16:19:55.8502993Z Getting action download info
+2026-12-16T16:19:56.2748000Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-16T16:19:56.5236875Z Complete job name: publish-data
+2026-12-16T16:19:56.6038466Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-16T16:19:56.6039115Z with:
+2026-12-16T16:19:56.6039423Z   fetch-depth: 1
+2026-12-16T16:19:56.6039720Z   persist-credentials: false
+2026-12-16T16:19:56.6040046Z   submodules: false
+2026-12-16T16:19:56.6040317Z   lfs: false
+2026-12-16T16:19:56.6040797Z   repository: TrillionniumFoundation/Hepta
+2026-12-16T16:19:56.6044023Z   token: ***
+2026-12-16T16:19:56.6044301Z   ssh-strict: true
+2026-12-16T16:19:56.6044583Z   ssh-user: git
+2026-12-16T16:19:56.6044850Z   clean: true
+2026-12-16T16:19:56.6045149Z   sparse-checkout-cone-mode: true
+2026-12-16T16:19:56.6045501Z   fetch-tags: false
+2026-12-16T16:19:56.6045798Z   show-progress: true
+2026-12-16T16:19:56.6046096Z   set-safe-directory: true
+2026-12-16T16:19:56.6046568Z ##[endgroup]
+2026-12-16T16:19:56.8568999Z Syncing repository: TrillionniumFoundation/Hepta
+2026-12-16T16:19:56.8570524Z ##[group]Getting Git version info
+2026-12-16T16:19:56.8571451Z Working directory is '/home/runner/work/Hepta/Hepta'
+2026-12-16T16:19:56.8572540Z [command]/usr/bin/git version
+2026-12-16T16:19:56.8653839Z git version 2.56.1
+2026-12-16T16:19:56.8666279Z ##[endgroup]
+2026-12-16T16:19:56.8703835Z Temporarily overriding HOME='/home/runner/work/_temp/14b74593-5430-4f14-bb10-950df33e03fc' before making global git config changes
+2026-12-16T16:19:56.8705880Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-16T16:19:56.8709683Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta
+2026-12-16T16:19:56.8771047Z Deleting the contents of '/home/runner/work/Hepta/Hepta'
+2026-12-16T16:19:56.8775103Z ##[group]Initializing the repository
+2026-12-16T16:19:56.8782907Z [command]/usr/bin/git init /home/runner/work/Hepta/Hepta
+2026-12-16T16:19:56.8935472Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-16T16:19:56.8956970Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-16T16:19:56.8958682Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-16T16:19:56.8960246Z hint: call:
+2026-12-16T16:19:56.8961015Z hint:
+2026-12-16T16:19:56.8961756Z hint: 	git config --global init.defaultBranch <name>
+2026-12-16T16:19:56.8962555Z hint:
+2026-12-16T16:19:56.8963298Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-16T16:19:56.8964433Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-16T16:19:56.8965369Z hint:
+2026-12-16T16:19:56.8965972Z hint: 	git branch -m <name>
+2026-12-16T16:19:56.8966633Z hint:
+2026-12-16T16:19:56.8967426Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-16T16:19:56.8968905Z Initialized empty Git repository in /home/runner/work/Hepta/Hepta/.git/
+2026-12-16T16:19:56.8978228Z [command]/usr/bin/git remote add origin https://github.com/TrillionniumFoundation/Hepta
+2026-12-16T16:19:56.9054132Z ##[endgroup]
+2026-12-16T16:19:56.9054987Z ##[group]Disabling automatic garbage collection
+2026-12-16T16:19:56.9055611Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-16T16:19:56.9122890Z ##[endgroup]
+2026-12-16T16:19:56.9123476Z ##[group]Setting up auth
+2026-12-16T16:19:56.9123984Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-16T16:19:56.9167132Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-16T16:19:56.9543728Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-16T16:19:56.9588700Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-16T16:19:56.9820321Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-16T16:19:56.9875743Z ##[endgroup]
+2026-12-16T16:19:56.9876373Z ##[group]Fetching the repository
+2026-12-16T16:19:56.9886016Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +6e46c3ca456b4022dc892064d483d358637e27f6:refs/remotes/origin/audit/hia-private-header-pipeline-package-data-publish-38b4-v1
+2026-12-16T16:19:59.4608327Z From https://github.com/TrillionniumFoundation/Hepta
+2026-12-16T16:19:59.4611035Z  * [new ref]         6e46c3ca456b4022dc892064d483d358637e27f6 -> origin/audit/hia-private-header-pipeline-package-data-publish-38b4-v1
+2026-12-16T16:19:59.4615638Z ##[endgroup]
+2026-12-16T16:19:59.4616647Z ##[group]Determining the checkout info
+2026-12-16T16:19:59.4617824Z ##[endgroup]
+2026-12-16T16:19:59.4618852Z [command]/usr/bin/git sparse-checkout disable
+2026-12-16T16:19:59.4690295Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-16T16:19:59.4733385Z ##[group]Checking out the ref
+2026-12-16T16:19:59.4738181Z [command]/usr/bin/git checkout --progress --force -B audit/hia-private-header-pipeline-package-data-publish-38b4-v1 refs/remotes/origin/audit/hia-private-header-pipeline-package-data-publish-38b4-v1
+2026-12-16T16:19:59.5544282Z Switched to a new branch 'audit/hia-private-header-pipeline-package-data-publish-38b4-v1'
+2026-12-16T16:19:59.5547809Z branch 'audit/hia-private-header-pipeline-package-data-publish-38b4-v1' set up to track 'origin/audit/hia-private-header-pipeline-package-data-publish-38b4-v1'.
+2026-12-16T16:19:59.5554092Z ##[endgroup]
+2026-12-16T16:19:59.5608805Z [command]/usr/bin/git log -1 --format=%H
+2026-12-16T16:19:59.5654117Z 6e46c3ca456b4022dc892064d483d358637e27f6
+2026-12-16T16:19:59.5664482Z ##[group]Removing auth
+2026-12-16T16:19:59.5668218Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-16T16:19:59.5710255Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-16T16:19:59.5920493Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-16T16:19:59.5956641Z http.https://github.com/.extraheader
+2026-12-16T16:19:59.5965166Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-16T16:19:59.6014152Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-16T16:19:59.6224656Z ##[endgroup]
+2026-12-16T16:19:59.6456549Z ##[group]Run python3 -B tools/publish_hia_package_data.py
+2026-12-16T16:19:59.6457755Z [36;1mpython3 -B tools/publish_hia_package_data.py[0m
+2026-12-16T16:19:59.6501571Z shell: /usr/bin/bash -e {0}
+2026-12-16T16:19:59.6502308Z env:
+2026-12-16T16:19:59.6509169Z   HIA_ARTIFACT_PUBLISH_TOKEN: ***
+2026-12-16T16:19:59.6510002Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-16T16:19:59.6510939Z   PYTHONNOUSERSITE: 1
+2026-12-16T16:19:59.6511640Z ##[endgroup]
+2026-12-16T16:20:06.1957896Z {
+2026-12-16T16:20:06.1958567Z   "normal_author_or_tests_rerun": false,
+2026-12-16T16:20:06.1959174Z   "normal_output": {
+2026-12-16T16:20:06.1959410Z     "bytes": 13538865,
+2026-12-16T16:20:06.1959675Z     "git_blob": "73b4df1da8fa4057be7b73ecf74477055ef102af",
+2026-12-16T16:20:06.1960081Z     "sha256": "4053b8ff36865e219b01d3e118c603938e728d71d0f94038f4c5e51762a806c5"
+2026-12-16T16:20:06.1960420Z   },
+2026-12-16T16:20:06.1961155Z   "parts": [
+2026-12-16T16:20:06.1961380Z     {
+2026-12-16T16:20:06.1961670Z       "bytes": 1048576,
+2026-12-16T16:20:06.1961919Z       "git_blob": "ff422074040fbf17b4666e5416bcfffcb6894459",
+2026-12-16T16:20:06.1962217Z       "path": "fragment-000.b64",
+2026-12-16T16:20:06.1962548Z       "sha256": "c40f7c284472064a200ae2b3aad98033b96ef2d185233912da5cb609fe2e022a"
+2026-12-16T16:20:06.1962901Z     },
+2026-12-16T16:20:06.1963060Z     {
+2026-12-16T16:20:06.1963222Z       "bytes": 1048576,
+2026-12-16T16:20:06.1963461Z       "git_blob": "859c97eca160d29bdd351f494ca4ec756806f50a",
+2026-12-16T16:20:06.1963745Z       "path": "fragment-001.b64",
+2026-12-16T16:20:06.1964078Z       "sha256": "fc86334c5443e8f55bcfb3ca056f42b8a4662e4caea7ec55e911e324ba8b3685"
+2026-12-16T16:20:06.1964541Z     },
+2026-12-16T16:20:06.1964709Z     {
+2026-12-16T16:20:06.1964870Z       "bytes": 1048576,
+2026-12-16T16:20:06.1965111Z       "git_blob": "8a63f3365e11e1916bdcb1e93d9acc735ddec3c8",
+2026-12-16T16:20:06.1965402Z       "path": "fragment-002.b64",
+2026-12-16T16:20:06.1965719Z       "sha256": "e7cf29289cc65058c83953ed5a146424b98bfd2049400bbc3a60564caaa7ce2d"
+2026-12-16T16:20:06.1966055Z     },
+2026-12-16T16:20:06.1966213Z     {
+2026-12-16T16:20:06.1966380Z       "bytes": 1048576,
+2026-12-16T16:20:06.1966618Z       "git_blob": "23916ca39aca7ea3cb02f5bd7923cc12c3d0e924",
+2026-12-16T16:20:06.1966949Z       "path": "fragment-003.b64",
+2026-12-16T16:20:06.1967436Z       "sha256": "33c6cb8e086346bc88d14131a0b728dc31be23df8a32f6fe950a3fb4572a5895"
+2026-12-16T16:20:06.1967793Z     },
+2026-12-16T16:20:06.1967956Z     {
+2026-12-16T16:20:06.1968128Z       "bytes": 1048576,
+2026-12-16T16:20:06.1968387Z       "git_blob": "527fb4feb824cf904f5ae71075e3a730057eb4db",
+2026-12-16T16:20:06.1968691Z       "path": "fragment-004.b64",
+2026-12-16T16:20:06.1969026Z       "sha256": "bacd81737d5c84253f4a819b418c164664722234388063e64bfc0abc07fa29b1"
+2026-12-16T16:20:06.1969366Z     },
+2026-12-16T16:20:06.1969533Z     {
+2026-12-16T16:20:06.1969701Z       "bytes": 1048576,
+2026-12-16T16:20:06.1969950Z       "git_blob": "aff0b6c18252597a89b964715b975e4c308aa013",
+2026-12-16T16:20:06.1970237Z       "path": "fragment-005.b64",
+2026-12-16T16:20:06.1970585Z       "sha256": "6111b14126ccf902014facce638b84e13f605ea62ddc03e6e3977101d50547e9"
+2026-12-16T16:20:06.1971169Z     },
+2026-12-16T16:20:06.1971331Z     {
+2026-12-16T16:20:06.1971505Z       "bytes": 1048576,
+2026-12-16T16:20:06.1971753Z       "git_blob": "7c360987f001060da7b8ee7134e75123279b5e6c",
+2026-12-16T16:20:06.1972045Z       "path": "fragment-006.b64",
+2026-12-16T16:20:06.1972960Z       "sha256": "15556abc3a477ae4cbd6ac8170fc8240b24346711c27330214d89236e50fd11d"
+2026-12-16T16:20:06.1973317Z     },
+2026-12-16T16:20:06.1973482Z     {
+2026-12-16T16:20:06.1973650Z       "bytes": 1048576,
+2026-12-16T16:20:06.1973905Z       "git_blob": "f426ad4f0baff0e3108d9fbc28a3627b97800bf9",
+2026-12-16T16:20:06.1974199Z       "path": "fragment-007.b64",
+2026-12-16T16:20:06.1974544Z       "sha256": "a33c4a8d5a9ea26a5757870e35256efed60c466935c9c79d7485aad131051480"
+2026-12-16T16:20:06.1974889Z     },
+2026-12-16T16:20:06.1975354Z     {
+2026-12-16T16:20:06.1975528Z       "bytes": 1048576,
+2026-12-16T16:20:06.1975783Z       "git_blob": "158226e0038c979a5fdc442190186326f7c53ddd",
+2026-12-16T16:20:06.1976077Z       "path": "fragment-008.b64",
+2026-12-16T16:20:06.1976423Z       "sha256": "3986d389de20280b6aa7c252370ead594fa51b9cb381e1e6f59d71d73b5914b7"
+2026-12-16T16:20:06.1976755Z     },
+2026-12-16T16:20:06.1976914Z     {
+2026-12-16T16:20:06.1977086Z       "bytes": 1048576,
+2026-12-16T16:20:06.1977352Z       "git_blob": "80decdcb756d20593119b3c5da1b2f0d1c0b2ed5",
+2026-12-16T16:20:06.1977687Z       "path": "fragment-009.b64",
+2026-12-16T16:20:06.1978091Z       "sha256": "8c3fdc8d6df3445f19f29c217d93b059d809da2b61f1a38e433120e85da3d907"
+2026-12-16T16:20:06.1978432Z     },
+2026-12-16T16:20:06.1978595Z     {
+2026-12-16T16:20:06.1978766Z       "bytes": 1048576,
+2026-12-16T16:20:06.1979005Z       "git_blob": "2d538f9ddc54ea7939a4da4bb8afe8c79b35856b",
+2026-12-16T16:20:06.1979301Z       "path": "fragment-010.b64",
+2026-12-16T16:20:06.1979647Z       "sha256": "4d9cd09343b92c9c4066b460a3d4a9b4f9f7c386c89119227f77e7d15260ca0f"
+2026-12-16T16:20:06.1979982Z     },
+2026-12-16T16:20:06.1980140Z     {
+2026-12-16T16:20:06.1980304Z       "bytes": 1048576,
+2026-12-16T16:20:06.1980549Z       "git_blob": "09ed7c9e0d32250522da89a4eb15bf54525dc232",
+2026-12-16T16:20:06.1981040Z       "path": "fragment-011.b64",
+2026-12-16T16:20:06.1981361Z       "sha256": "688cb89f5edab886389951484fa1eb487234ffcc53bf49dc292a5d5616beea5d"
+2026-12-16T16:20:06.1981722Z     },
+2026-12-16T16:20:06.1982455Z     {
+2026-12-16T16:20:06.1982621Z       "bytes": 1048576,
+2026-12-16T16:20:06.1982864Z       "git_blob": "d426c6b14f53f54a08bce7a64824895da395061d",
+2026-12-16T16:20:06.1983149Z       "path": "fragment-012.b64",
+2026-12-16T16:20:06.1983496Z       "sha256": "fe0e0bfbfa38f2331ae1a0b0f3c28bd11bce39786bbe517e7dd44fa1f85246b4"
+2026-12-16T16:20:06.1983936Z     },
+2026-12-16T16:20:06.1984097Z     {
+2026-12-16T16:20:06.1984274Z       "bytes": 1048576,
+2026-12-16T16:20:06.1984536Z       "git_blob": "8ad562b5298466e15de6061ca6e42c7b825e2a36",
+2026-12-16T16:20:06.1984820Z       "path": "fragment-013.b64",
+2026-12-16T16:20:06.1985154Z       "sha256": "8e87d1f5b2b9ea1d37692b8e15c19480bbf8632827384a091fa0091998c8fdd1"
+2026-12-16T16:20:06.1985524Z     },
+2026-12-16T16:20:06.1985686Z     {
+2026-12-16T16:20:06.1985860Z       "bytes": 1048576,
+2026-12-16T16:20:06.1986107Z       "git_blob": "a40191a6d9ef3015330d51e590cf68890706fc8e",
+2026-12-16T16:20:06.1986404Z       "path": "fragment-014.b64",
+2026-12-16T16:20:06.1986739Z       "sha256": "1e73dbcb41d8e43ad3da135dc67f14f664f21dc1016c10edf3856632590a2574"
+2026-12-16T16:20:06.1987111Z     },
+2026-12-16T16:20:06.1987272Z     {
+2026-12-16T16:20:06.1987435Z       "bytes": 1048576,
+2026-12-16T16:20:06.1987672Z       "git_blob": "6d313222c15429b3de81a5708297c1e86375bf58",
+2026-12-16T16:20:06.1987954Z       "path": "fragment-015.b64",
+2026-12-16T16:20:06.1988298Z       "sha256": "5a7233e50fa1e3dbbf899ca3d3a5c02e993e6680f9cfb0cd1c8721c1f873f7b8"
+2026-12-16T16:20:06.1988674Z     },
+2026-12-16T16:20:06.1988835Z     {
+2026-12-16T16:20:06.1989004Z       "bytes": 1048576,
+2026-12-16T16:20:06.1989259Z       "git_blob": "83a6a7f1f2ae5ccd72ca08bee80c528ec90c3e0b",
+2026-12-16T16:20:06.1989555Z       "path": "fragment-016.b64",
+2026-12-16T16:20:06.1989900Z       "sha256": "ac078753056b578ed141a4eff96f684a2d7a0bca50564800cc292da0a6a3dde5"
+2026-12-16T16:20:06.1990248Z     },
+2026-12-16T16:20:06.1990412Z     {
+2026-12-16T16:20:06.1991074Z       "bytes": 226028,
+2026-12-16T16:20:06.1991389Z       "git_blob": "462255dc7e701370fb98e1eff4d340b6f28551c8",
+2026-12-16T16:20:06.1991695Z       "path": "fragment-017.b64",
+2026-12-16T16:20:06.1992034Z       "sha256": "126854157c2607292e52e82d4bb00324d2e046ada0210293c6cff38c91c47dce"
+2026-12-16T16:20:06.1992369Z     }
+2026-12-16T16:20:06.1992526Z   ],
+2026-12-16T16:20:06.1992768Z   "project_source_native_vm_install_or_worker_executed": false,
+2026-12-16T16:20:06.1993099Z   "ref_mutated_by_publisher": false,
+2026-12-16T16:20:06.1993598Z   "repository": "TrillionniumFoundation/Hepta",
+2026-12-16T16:20:06.1993934Z   "runner_head": "6e46c3ca456b4022dc892064d483d358637e27f6",
+2026-12-16T16:20:06.1994274Z   "schema": "hepta.exact-data-blob-publication.v1",
+2026-12-16T16:20:06.1994634Z   "server_blob_sha": "73b4df1da8fa4057be7b73ecf74477055ef102af",
+2026-12-16T16:20:06.1994995Z   "source_input": "33ef0d377ebc55139013836de906d718ae2c94f9",
+2026-12-16T16:20:06.1995313Z   "status": "PASS"
+2026-12-16T16:20:06.1995503Z }
+2026-12-16T16:20:06.1996215Z {"receipt": {"bytes": 4547, "git_blob": "f4ecfb339307d9cb62f48617e29ceb6d14364f7d", "sha256": "73471e4921f07dad5677a0b34047c600f5d4d8adace83b5f4cb3d8bdd2074190"}, "receipt_blob_sha": "f4ecfb339307d9cb62f48617e29ceb6d14364f7d"}
+2026-12-16T16:20:06.2240718Z Post job cleanup.
+2026-12-16T16:20:06.2911781Z [command]/usr/bin/git version
+2026-12-16T16:20:06.2961523Z git version 2.56.1
+2026-12-16T16:20:06.3008467Z Temporarily overriding HOME='/home/runner/work/_temp/5a5302c2-8019-4781-b2f8-149f875a4ff2' before making global git config changes
+2026-12-16T16:20:06.3009171Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-16T16:20:06.3013279Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta
+2026-12-16T16:20:06.3058668Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-16T16:20:06.3097354Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-16T16:20:06.3364327Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-16T16:20:06.3412805Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-16T16:20:06.3845679Z Cleaning up orphan processes
+2026-12-16T16:20:06.4148785Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
