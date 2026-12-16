@@ -63,10 +63,10 @@ RETAINED_ARTIFACT = {'commit': 'b881c506761e2c81521f3b79e676244605ed43d6',
                     'sha256': '24ca072ae67bab69709d23ae21467131225df11eeb7d7118820f2904f95f0179'}}
 PREPARATION = OUT / 'preparation'
 # Bind these literals only to the final source and its actual source53 original.
-HEAD = 'b8540852a833cd58e93c5fd4db3c728eccc49931'
-SOURCE_COUNT = 11445
-SOURCE_BYTES = 726962949
-TREE = 'b66e053de108cc092bd339b97bf634b6aacbad13'
+HEAD = 'fe62f0480cb718afe8a41a6400768f5be3fb4a87'
+SOURCE_COUNT = 11446
+SOURCE_BYTES = 713341935
+TREE = '4525c16bb627bfea843a6d1e444ca7d2c5d17585'
 PROFILE = 'current-base-ndu-v1'
 SOURCE_PHASE_PROFILE = 'current-source-length-frame-v1'
 FACTORY_PROFILE = 'current-word-factory-v1'
