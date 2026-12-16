@@ -1,0 +1,77 @@
+{
+  "schema": "hepta.audit.root-frame-finite-journal-readback.v1",
+  "evidence_commit": "673918fcea12f445bacf6265afdb89dd2952b6e6",
+  "public_full_readbacks": [
+    {
+      "role": "phase",
+      "bytes": 137581,
+      "git_blob": "69cb8e2bb603d98a5bec13a450b81a96083ff251"
+    },
+    {
+      "role": "outer",
+      "bytes": 57309,
+      "git_blob": "231900c6ad9c2fa147e4a4767900c3f9f4249aef"
+    },
+    {
+      "role": "independent_reader_result",
+      "bytes": 35401,
+      "git_blob": "98671f6586b224058163d912313e19d646e7a7a0"
+    }
+  ],
+  "root_archive_readback": {
+    "local_original_complete": true,
+    "git_blob": "5de14d3790f72feb5d2dc26c7d10d8e911cb5bf1",
+    "bytes": 894446,
+    "members": 93,
+    "expanded_bytes": 8382882,
+    "all_members_sha256_git_blob_crc_mode": true,
+    "root_redownloaded_binary": false,
+    "root_reexecuted_logical_decoder": false,
+    "complete_journals_and_receipts_paired_byte_equal": true
+  },
+  "result": "FINITE_JOURNAL_PAIR_PASS",
+  "calls": 6,
+  "pairs": [
+    {
+      "sample": "policy",
+      "original_ns": 165789431,
+      "candidate_ns": 64321296,
+      "candidate_over_original": 0.3879698217915954,
+      "physical_journal_bytes": 86494
+    },
+    {
+      "sample": "hia",
+      "original_ns": 465132161,
+      "candidate_ns": 317660457,
+      "candidate_over_original": 0.6829466625508186,
+      "physical_journal_bytes": 384134
+    },
+    {
+      "sample": "result",
+      "original_ns": 671638311,
+      "candidate_ns": 1126757844,
+      "candidate_over_original": 1.6776259268509774,
+      "physical_journal_bytes": 894587
+    }
+  ],
+  "whole_frozen_maps_equal": true,
+  "frozen_files_each": 24,
+  "source_data_inputs": 14,
+  "observer_and_support_files": 10,
+  "outer_ns": 10737830527,
+  "phase_ns": 10346819787,
+  "owner_cleanup_ns": 770540,
+  "owner_returncode": 0,
+  "owner_echild": true,
+  "all_calls_returncode_zero": true,
+  "shared_original_deadline": true,
+  "normal_positive_journal_only": true,
+  "target_programs_executed": false,
+  "installed_entry_executed": false,
+  "all_inputs_semantics_or_budget_proved": false,
+  "whole_cold_qualified": false,
+  "statistical_speedup_claimed": false,
+  "default_opt_in": false,
+  "performance_decision": "HOLD_MIXED_ONE_PAIR_PER_SAMPLE",
+  "root_check_correction": "Initial expected 14 total physical files was too narrow; actual complete maps contain 14 source/data inputs plus 10 observer/support files, all 24 unchanged. This was a data-only check and invoked no product."
+}
