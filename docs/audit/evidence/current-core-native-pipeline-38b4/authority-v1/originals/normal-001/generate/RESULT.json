@@ -1,0 +1,98 @@
+{
+  "cleanup_seconds": 3,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-I",
+    "-S",
+    "-B",
+    "-c",
+    "import runpy,sys;sys.path.insert(0,'/tmp/runtime-current-core-pipeline-authority-001/source');sys.argv=['tools.hia_current_core_pipeline_native_profile']+['--source', '/tmp/runtime-current-core-pipeline-authority-001/source'];runpy.run_module('tools.hia_current_core_pipeline_native_profile',run_name='__main__')"
+  ],
+  "elapsed_ns": 366687883,
+  "label": "generate",
+  "owner": {
+    "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+    "cleanup": {
+      "attempted": true,
+      "complete": true,
+      "deadline_exceeded": false,
+      "elapsed_ns": 829670,
+      "errors": [],
+      "leader_reaped": true,
+      "observed_echild": true,
+      "remaining_direct_children": [],
+      "started_ns": 16774614562545
+    },
+    "cleanup_seconds": 3,
+    "direct_and_adopted_children": [
+      {
+        "pgid": 3,
+        "pid": 4,
+        "ppid": 3,
+        "sid": 3,
+        "start_ticks": 1677433
+      }
+    ],
+    "event_overflow": false,
+    "events": [
+      {
+        "kind": "qualification_started",
+        "monotonic_ns": 16774331516282,
+        "pid": 4
+      },
+      {
+        "kind": "owned_child_observed",
+        "monotonic_ns": 16774331593689,
+        "pgid": 3,
+        "pid": 4,
+        "ppid": 3,
+        "sid": 3,
+        "start_ticks": 1677433
+      },
+      {
+        "kind": "qualification_exit_observed",
+        "monotonic_ns": 16774614558258,
+        "pid": 4,
+        "si_code": 1,
+        "si_status": 1
+      },
+      {
+        "kind": "owned_child_reaped",
+        "monotonic_ns": 16774615150435,
+        "pid": 4,
+        "returncode": 1,
+        "start_ticks": 1677433
+      }
+    ],
+    "exit_observed_before_deadline": true,
+    "historical_descendant_inventory_complete": false,
+    "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+    "interrupted_signals": [],
+    "parent_pid": 2,
+    "platform": "linux",
+    "qualification_pid": 4,
+    "qualification_seconds": 120,
+    "qualification_started": true,
+    "receipt_sha256": "129c084395b943b64e65f548d80eb9b308494c696cb859ba1b50a11730ff19fd",
+    "request_sha256": "926c11ed896a2faf2085ec023ec942b2b9dc5436d1c4c003178287823abd0137",
+    "returncode": 1,
+    "schema": "hepta.hia.selfhost-process-owner.v1",
+    "status": "QUALIFICATION_FAILED",
+    "subreaper_enabled": true,
+    "supervisor_pid": 3,
+    "supervisor_returncode": 1,
+    "timed_out": false
+  },
+  "qualification_seconds": 120,
+  "stderr": {
+    "bytes": 1475,
+    "git_blob": "36e70a70156c716b61d42d5b608272386d4e1c91",
+    "sha256": "32d17aac6d8c00c3708c4bf615c8870af2b51c32ba5fe37ce31711bc0cb2aaaf"
+  },
+  "stdout": {
+    "bytes": 0,
+    "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "success": false
+}
