@@ -1,0 +1,73 @@
+--- retained-unexecuted-v1
++++ candidate-v2
+@@ -47,6 +47,10 @@
+ 
+ def pipeline_sources(files, selected):
+     """Capture the exact normal projector HIA inside the admitted cold domain."""
++    # Preload the original release-observer route before the source capture.
++    # Importing these modules neither constructs an image nor invokes one.
++    from tools import replay_hia_selfhost_cold, hia_selfhost_native_observer
++    from hepta import hia_scalar_reference_native
+     require(projector_author.SOURCE_PATH == PROJECTOR_SOURCE,
+             "normal projector author source location differs")
+     source = files.read(ROOT / PROJECTOR_SOURCE, MAX_SOURCE)
+@@ -290,7 +294,7 @@
+     return 0 if record["success"] else 1
+ 
+ 
+-def invoke_owned(folder, action, command, *, label, raw=None):
++def invoke_owned(folder, action, command, *, label, observations, raw=None):
+     from tools.hia_native_prepare_process import capture as run_owned
+     process, owner = run_owned(command, cwd=folder, env=ENV, output=folder,
+                                label=label, raw=raw, timeout=NATIVE_SECONDS)
+@@ -300,6 +304,7 @@
+     if raw is not None:
+         row["input_pin"] = pin(raw)
+     save_json(folder / "PARENT_OBSERVATION.json", row)
++    observations.append(row)
+     require(owner.get("preparation_completed") is True and process.returncode == 0 and not process.stderr,
+             "normal owned phase did not complete; preserve its original terminal without replay")
+     return process, row
+@@ -337,8 +342,8 @@
+         save_json(build / "SPEC.json", phase_spec(files, build, "projector-build", carrier_binding, selected))
+         spec_raw = files.read(build / "SPEC.json", MAX_RECORD)
+         _, row = invoke_owned(build, "projector-build",
+-            phase_command("projector-build", build, sha256(spec_raw).hexdigest()), label="process")
+-        report["phases"].append(row)
++            phase_command("projector-build", build, sha256(spec_raw).hexdigest()),
++            label="process", observations=report["phases"])
+         image = read_projector_build(files, build, carrier_binding, selected)
+ 
+         syntax = out / "01-syntax"
+@@ -349,8 +354,7 @@
+         require(files.read(syntax_image, 4 << 20) == selected._files[str(syntax_image)][0],
+                 "syntax executable differs from its complete normal construction")
+         _, row = invoke_owned(syntax, "syntax", [str(syntax_image), "--agent-compact"],
+-                               label="syntax", raw=source)
+-        report["phases"].append(row)
++                               label="syntax", raw=source, observations=report["phases"])
+         core = read_syntax(files, syntax, selected, source)
+         admitted = admit_native_pipeline_input(core, partition)
+         save_raw(out / "syntax.core.json", core)
+@@ -361,8 +365,8 @@
+         save_json(project / "SPEC.json", phase_spec(files, project, "project", carrier_binding, selected))
+         spec_raw = files.read(project / "SPEC.json", MAX_RECORD)
+         _, row = invoke_owned(project, "project",
+-            phase_command("project", project, sha256(spec_raw).hexdigest()), label="process")
+-        report["phases"].append(row)
++            phase_command("project", project, sha256(spec_raw).hexdigest()),
++            label="process", observations=report["phases"])
+         _, actual = read_normal_phase(files, project, "project", carrier_binding, selected)
+         packet, raws, framed = read_projector_capture(files, project, admitted, image)
+         require(actual.get("output_pin") == pin(packet)
+@@ -373,8 +377,8 @@
+ 
+         linked = out / "03-native-components"
+         linked.mkdir(mode=0o700)
+-        process, row = invoke_owned(linked, "pipeline", [str(executable)], label="pipeline", raw=framed)
+-        report["phases"].append(row)
++        process, row = invoke_owned(linked, "pipeline", [str(executable)],
++                                    label="pipeline", raw=framed, observations=report["phases"])
+         complete = read_owned_result(files, linked, "pipeline", "pipeline", [str(executable)], framed)
+         require(complete == process.stdout, "full native carrier stream changed")
+         decoded = wire.result_data(complete, expected_request=framed)

@@ -1,0 +1,54 @@
+--- tools/hia_private_header_core_pipeline_native_prepare.py
++++ tools/hia_native_budgeted_core_pipeline_native_prepare.py
+@@ -19,7 +19,7 @@
+     return {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}
+ 
+ def main():
+-    from tools.hia_private_header_core_pipeline_native_profile import check_wrapper
++    from tools.hia_native_budgeted_core_pipeline_native_profile import check_wrapper
+     check_wrapper(Path(__file__), 'prepare')
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--source", type=Path, required=True)
+@@ -33,6 +33,7 @@
+     parser.add_argument("--core-components-profile", required=True, choices=("current-budgeted-core-components-v1",))
+     parser.add_argument("--core-pipeline-profile", required=True, choices=("current-core-native-pipeline-v1",))
+     parser.add_argument("--private-header-profile", required=True, choices=("private-header-core-native-pipeline-v1",))
++    parser.add_argument("--native-budgeted-profile", required=True, choices=("native-budgeted-core-native-pipeline-v1",))
+     args = parser.parse_args()
+     if (args.ndu_profile != "current-base-ndu-v1"
+             or args.source_phase_profile != "current-source-length-frame-v1"
+@@ -80,6 +81,7 @@
+     report["core_component_profile"] = args.core_components_profile
+     report["core_pipeline_profile"] = args.core_pipeline_profile
+     report["private_header_profile"] = args.private_header_profile
++    report["native_budgeted_profile"] = args.native_budgeted_profile
+     def save():
+         (output / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+     def invoke(label, command, raw=None, timeout=120, child_env=None):
+@@ -116,7 +118,7 @@
+         from tools.generate_hia_cold_toolchain_build import generate, encode_metadata, phase_sources, AUTHORITY, RECIPE, POST_RECIPE, BUNDLE_RECIPE
+         if args.reference_vm_profile is not None:
+             from tools.hia_reference_word_current_cold_profile import generate
+-        from tools.hia_private_header_core_pipeline_native_profile import generate
++        from tools.hia_native_budgeted_core_pipeline_native_profile import generate
+         from tools.generate_hia_cold_source_bootstrap import build_plans
+         from tools.generate_hia_cold_report_admit import render, validate_catalog, CHECKS
+         from tools.generate_hia_source_release_cold_admit import native_authority_contract, CONTRACT_PATH
+@@ -140,7 +142,7 @@
+         ndu_arguments = ["--native-source-authority", str(authority_path)]
+         if args.ndu_profile is not None:
+             ndu_arguments.extend(("--ndu-profile", args.ndu_profile))
+-        module("worker-native-authority", "tools.generate_hia_private_header_core_worker_sources", ndu_arguments)
++        module("worker-native-authority", "tools.generate_hia_native_budgeted_core_worker_sources", ndu_arguments)
+         assert authority_path.read_bytes() == authority_raw
+         module("source-qualification-phases", "tools.generate_hia_cold_source_phase_plans",
+                ["--source", str(source)])
+@@ -215,7 +217,7 @@
+         assert json.loads(native_contract, object_pairs_hook=_object) == expected
+         (source / CONTRACT_PATH).write_bytes(native_contract)
+         assert validate_release_contract(source) == expected
+-        module("worker-native-authority-check", "tools.generate_hia_private_header_core_worker_sources",
++        module("worker-native-authority-check", "tools.generate_hia_native_budgeted_core_worker_sources",
+                [*ndu_arguments, "--check"])
+         for name in ("source_release_cold_admit", "cold_report_admit"):
+             module(name + "-check", "tools.generate_hia_" + name,

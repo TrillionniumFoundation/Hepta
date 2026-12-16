@@ -1,0 +1,26 @@
+--- tools/hia_selfhost_contract.py
++++ tools/hia_selfhost_contract.py
+@@ -1014,6 +1014,23 @@
+ )
+ 
+ SOURCE_FILES = (
++    # Explicit whole-Core native source pipeline; host data is not native authority.
++    'hepta/hia_generic_budgeted_core_contract.py',
++    'hepta/hia_native_budgeted_projection_wire.py',
++    'hepta/hia_native_budgeted_core_projector.py',
++    'tools/generate_hia_native_budgeted_core_projector.py',
++    'tools/hia_native_budgeted_module_json.py',
++    'examples/hia_bootstrap/native_budgeted_core_projector.hepta',
++    'hepta/hia_native_budgeted_pipeline_contract.py',
++    'tools/hia_native_budgeted_core_pipeline.py',
++    'docs/HIA_NATIVE_BUDGETED_CORE_PIPELINE.md',
++    'tools/hia_native_budgeted_core_pipeline_native_profile.py',
++    'tools/hia_native_budgeted_core_pipeline_native_prepare.py',
++    'tools/generate_hia_native_budgeted_core_worker_sources.py',
++    'tools/hia_native_budgeted_core_pipeline_package_domain.py',
++    'tests/test_hia_native_budgeted_core_pipeline_package_domain.py',
++    'docs/HIA_NATIVE_BUDGETED_CORE_PIPELINE_SOURCE.md',
++    'docs/HIA_NATIVE_BUDGETED_CORE_PIPELINE_PACKAGE_DOMAIN.md',
+     'docs/HIA_PRIVATE_HEADER_CORE_PIPELINE.md',
+     'examples/hia_bootstrap/selfhost_private_header_word.hepta',
+     'hepta/hia_private_header_core_compiler.py',
