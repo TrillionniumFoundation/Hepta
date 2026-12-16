@@ -1,0 +1,48 @@
+--- attempt003/unbound
++++ attempt004/unbound
+@@ -14,6 +14,9 @@
+ HEAD = None
+ TREE = None
+ SOURCE_FILES = None
++# The unchanged normal authors rewrite these seven development records.
++# Only mtime/ctime may differ; their bytes and other physical fields stay fixed.
++RETAINED_METADATA_REWRITES = ('docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json', 'examples/hia_bootstrap/cold_plans/base.json', 'examples/hia_bootstrap/cold_plans/modified-exports.json', 'examples/hia_bootstrap/cold_plans/original-exports.json', 'examples/hia_bootstrap/cold_plans/reference-core.json', 'examples/hia_bootstrap/cold_plans/reference-exports.json', 'examples/hia_bootstrap/cold_plans/reference-names.json')
+ ENV = {"PATH": "/usr/local/bin:/usr/bin:/bin", "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8",
+        "TZ": "UTC", "PYTHONDONTWRITEBYTECODE": "1", "GIT_OPTIONAL_LOCKS": "0"}
+ sys.path.insert(0, str(SOURCE))
+@@ -57,7 +60,7 @@
+ 
+ def main():
+     os.umask(0o077)
+-    out = Path("/tmp/root-current-base-normal11-38b4-attempt003")
++    out = Path("/tmp/root-current-base-normal11-38b4-attempt004")
+     out.mkdir(mode=0o700, exist_ok=False)
+     report = {"schema": "hepta.audit.current-reference-word-normal-preparation.v1",
+               "source_head": HEAD, "source_tree": TREE, "passed": False,
+@@ -137,7 +140,25 @@
+                                    "examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json"}
+         report["actual_changed_sources"] = changes
+         report["physically_changed_sources"] = physical_changes
+-        report["all_source_changes_within_native_authority_or_plan_metadata"] = set(physical_changes) <= allowed
++        metadata_rewrites_exact = before is not None
++        for name in RETAINED_METADATA_REWRITES:
++            path = str(SOURCE / name)
++            old, new = (before["files"].get(path) if before is not None else None), after["files"].get(path)
++            if old is None or new is None:
++                metadata_rewrites_exact = False
++                continue
++            old_physical = {key: value for key, value in old["physical"].items()
++                            if key not in ("st_mtime_ns", "st_ctime_ns")}
++            new_physical = {key: value for key, value in new["physical"].items()
++                            if key not in ("st_mtime_ns", "st_ctime_ns")}
++            metadata_rewrites_exact &= (all(old[key] == new[key] for key in ("bytes", "sha256", "git_blob"))
++                                        and old_physical == new_physical)
++        report["retained_development_metadata_rewrites_exact"] = metadata_rewrites_exact
++        report["retained_development_metadata_rewrite_paths"] = list(RETAINED_METADATA_REWRITES)
++        report["all_source_changes_within_native_authority_or_plan_metadata"] = (
++            set(changes) <= allowed
++            and set(physical_changes) <= allowed | set(RETAINED_METADATA_REWRITES)
++            and metadata_rewrites_exact)
+         report["actual_changes_match_normal_preparation_report"] = set(changes) == (
+             set(report.get("reported_changed_sources", []))
+             | set(report.get("reported_changed_development_artifacts", [])))

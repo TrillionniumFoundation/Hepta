@@ -6,7 +6,38 @@
 
 下文保留的旧正常基线与不断更新的主分支分别记账；旧基线有 11,344 项文件，已核读的主分支证明原件对应 3,428 项 Git 条目。目录大小包含实现、工具、测试、文档与原件，不能解释为语言覆盖率，也不能直接换算成完成百分比。本次审计包括精确来源核对、针对性源码审查、正常作者、有限执行及原件复核，不等于对整仓每一行作了形式化证明。
 
-## 最新实施增量与剩余验收（修订 13）
+## 最新实施增量与剩余验收（修订 14）
+
+**当前 NDU 构造、正常 NDU 包生成，以及完整 127 函数编译器的实际正向编译均已通过。normal11 已越过旧 NDU 失败点，随后在准备入口的精确版本兼容处拒绝；该新问题正在修复。** 以下结果各自绑定真实源码，不能代替完整发行、同源冷启动与安装验收。
+
+| 实施项 | 新取得的实际结果 | 仍须完成 |
+| --- | --- | --- |
+| 当前 Core 的 NDU 构造 | 原五阶段成功，记录 205 次原生调用，两个构造的八个完整发布成员相同 | 后续正常产品与同源构建 |
+| NDU 原件复核 | 原 267 文件、169,679,243 展开字节全部核读；131 个唯一压缩流对象解压核对，820 次调用流引用相符 | 不把有限构造推成全产品资格 |
+| 正常 NDU 包 | generate、check 与八项来源控制全部成功、零跳过；唯一实际 HIA 输出已固定至 d2737841 | 完整旧 16 项与最终 source gate |
+| 完整编译器实际调用 | 新编译器处理完整 477,114 字节 HIA 输入，输出与 B3 相同的 650,214 字节机器码 | 正常产品入口、后端自身固定点与语义变化 |
+| 当前 normal11 | 前四个正常步骤成功；第一个冷构造调用拒绝新的 prepare 入口摘要，原 180+3 秒预算未触发 | 精确兼容新入口后再完成原完整流程 |
+| 原始记录恢复 | 修订 13 的完整归档已推送，四个 Git 分片与原件完整读回相等 | 历史失败继续保留 |
+
+新 NDU 的原 run **49727016006**、job **153183875840**、attempt 1 成功，外层观察约 **125.798 秒**。来源 **47e6609d** 包含 11,348 文件、722,402,927 字节；两份完整源码清单逐字节相同，Git 根保持 281f06ed。实际捕获 325 项输入。205 条记录按调用方分为 5／64／68／68；独立 seed、flat 观察与初始打包没有混入此计数。完整 71,519,110 字节原 ZIP、全部调用流与发布成员已核对，未额外声称这些字节清单证明了全程物理身份历史。[89][90]
+
+另一次独立原件核对明确确认 B0→B1→B2→B3 的真实 producer／input／output 关系：三次输入均为完整 477,114 字节源码，工作区初始填充值为 0／90／0，三份完整 1 MiB 输出及各 650,214 字节 image 均相同，receipt 与原报告逐项相符。这是该有限编译器链的真实字节固定点，不是全语言语义证明。[100]
+
+实际 profile 已绑定至 **5a624b9a**。其正常 package run **49732189114**、job **153200663718** 成功：generate 1.918 秒，check 1.918 秒，八项控制所在进程 3.271 秒，总观察 16.609 秒，零跳过。完整原 ZIP 为 4,377,116 字节、18 成员、20,657,772 展开字节；Root 独立核读全部字节及四份 11,353 行来源地图，独算前后 Git 根吻合。唯一变化为正常产生的 274,660 字节 NDU 包源码，固定后来源为 **d2737841**、树 **76493eaa**、总计 722,503,440 字节；其它 11,352 路径保持相同。旧 16 项保留测试尚未运行，不能由这八项替代。[91][92]
+
+完整 Core 编译器的唯一新调用，实际执行既有两对象构建产生的 720,896 字节 ELF。准备、编译和检查三阶段共 **6.466 秒**，包含选择、输入检查与记录成本，并非纯机器码延迟基准。完整 477,114 字节原 HIA 源进入编译器，实际输出 650,214 字节，SHA256 为 `66494bfb1bd0824bf956e25c387d1cd38950a1b26445de92b685f07293dfdb9a`，与原 B3 逐字节相同。生成出的机器码在此项观察中没有再次执行。Root 独立读取全部 53 原件、6,337,277 字节；151 项组件源码与 27 项冻结输入的完整字节、模式和物理记录相同，完整输出尾部、结果槽和参数槽也已核对，三个阶段均正常回收。[93][94]
+
+此结果证明新生成的完整编译器完成了该完整自身 HIA 输入的编译并重现参考输出，尚不能单独推出全语言编译正确性。Root 对正常源码与组件闭包核对：94 路径相同、56 路径尚待接入，唯一已有路径差异是旧 11 工具和当前 12 工具的目录摘要。正常整合须保留当前目录，并补齐实际构建、provider 与安装入口。[98]
+
+**normal11 的新实际失败仍是 FAIL。** d2737841 的唯一 attempt003 耗时 40.165 秒，前四项 release-source-dependencies、release-stage-recipes、worker-native-authority、source-qualification-phases 全部返回 0；其后 `hia_reference_word_current_cold_profile.inverse_prepare` 拒绝新增 NDU 选项后的准备入口。清理约 0.002528 秒，leader 已回收，内核确认 ECHILD；没有进入剩余调用。原 48 件、13,810,978 展开字节及五份实际生成差量已保存。修复必须精确承认新版本并完整恢复旧版本进行比较，保留原拒绝规则，不删除摘要检查。[95][96]
+
+外层观察另有七份开发描述文件的记录问题：原正常作者会无条件重写它们，实际字节、设备、inode、模式、大小和链接数均相同，只有 mtime／ctime 改变。待执行的观察器后继仅对这七个明确路径允许该时间变化，仍要求全部其它字段一致，仍把所有字节变化限制在原生来源或原两份计划元数据内；五个 helper、180+3 秒限制均未改，已有独立同行核对。它没有改变 attempt003 的失败结论。[97]
+
+修订 13 的 10,347,940 字节 ZIP 现已完整公开，106 成员、21,347,140 展开字节与四个分片均已核对。此前的“尚未上传”属于旧检查点状态，已在此更新；历史 normal11 与 fresh61 外层失败原件均保留。[99]
+
+继续推进精确入口兼容、完整 normal11 与正常生成差量冻结，再在同一最终来源执行 fresh61／normal11／construct／export 和原 cold、post-bootstrap、release、install、verify、installed-source-rebuild。完整 Core 的正常产品接入并行进行；九项整体出口仍开放。
+
+## 上一检查点实施记录（修订 13，保留历史来源）
 
 当前正常组合来源 **1c220c2b** 已合入 33 项真实差量，共 11,347 文件、722,368,835 字节；新 NDU 构造来源 **47e6609d** 在此基础上仅新增独立构造入口。新来源的资格必须来自其自身运行。[79][86]
 
@@ -401,3 +432,16 @@ leaf 比较保留了完整输入正确性和 ABI 约束，但计时没有包括 
 [86]: https://github.com/TrillionniumFoundation/Hepta/commit/47e6609d0df60ba7862f833e6908a290274ee57e
 [87]: https://github.com/TrillionniumFoundation/Hepta/commit/6bd097287051236c7b55ef8d677e8c12521e14f5
 [88]: evidence/current-progress-38b4/v13/PROGRESS_SUMMARY.json
+
+[89]: https://github.com/TrillionniumFoundation/Hepta/actions/runs/49727016006
+[90]: https://github.com/TrillionniumFoundation/Hepta/blob/bf3da316b8c5680e214139ddc2d1b0341633e37c/docs/audit/evidence/current-base-ndu-38b4/v1/READBACK.json
+[91]: https://github.com/TrillionniumFoundation/Hepta/commit/d2737841d0439ecd09e35100bcb9aba57dce01cd
+[92]: evidence/current-progress-38b4/v14/NORMAL_PACKAGE_READBACK.json
+[93]: evidence/current-progress-38b4/v14/CORE_COMPILATION_RESULT.json
+[94]: evidence/current-progress-38b4/v14/CORE_ACTUAL_READBACK.json
+[95]: evidence/current-progress-38b4/v14/NORMAL_PREPARE_003_RESULT.json
+[96]: evidence/current-progress-38b4/v14/NORMAL_PREPARE_003_INNER_REPORT.json
+[97]: evidence/current-progress-38b4/v14/NORMAL_PREPARE_METADATA_PEER.json
+[98]: evidence/current-progress-38b4/v14/CORE_INTEGRATION_GAP.json
+[99]: evidence/current-progress-38b4/v13/ORIGINALS_PARTS.json
+[100]: https://github.com/TrillionniumFoundation/Hepta/blob/da884bcfd9a31b4c7be3620e85e07c6c66751d96/docs/audit/evidence/native-archive-lz-branches-38b4/current-base-ndu-puredata-peer-v1/compiler-generations/READBACK.json
