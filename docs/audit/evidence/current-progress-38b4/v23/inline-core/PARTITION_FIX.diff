@@ -1,0 +1,22 @@
+--- first-source-author
++++ dependency-closed-source-author
+@@ -12,6 +12,7 @@
+ from pathlib import Path
+ from hepta.hia_agent_assembly import assemble_program, render_assembly
+ from hepta.hia_admitted_core_projection import _wire
++from hepta.hia_private_header_core_contract import _partition as predecessor_partition
+ ROOT = Path(__file__).resolve().parents[1]
+ PARENT = "examples/hia_bootstrap/selfhost_private_header_word.hepta"
+ PARENT_PIN = (477549, "04cdb3aa1baf9cb0da7f14a58b47e30d74207cc637e62c38500d664578e0e2a7")
+@@ -109,9 +110,8 @@
+     checked = assemble_program(raw)
+     require(checked.structured_bytes is None and checked.as_dict() == current,
+             "expanded HIA failed complete unchanged admission")
+-    partition = {"schema":"hepta.hia.core-module-partition.v1","scope":"whole-program","root":None,
+-        "modules":[{"name":"compiler_core_frontend","functions":["f"+str(i) for i in range(64)]},
+-                   {"name":"compiler_core_helpers","functions":["f"+str(i) for i in range(64,128)]}]}
++    partition = predecessor_partition(parent)
++    partition.update(scope="whole-program", root=None)
+     products = {PREFIX+".hepta":raw, PREFIX+".core.json":checked.canonical_bytes,
+                 PREFIX+".partition.json":_wire(partition)}
+     relation = {"schema":PROFILE,"predecessor_hia":dict(zip(("bytes","sha256"),pin(parent_bytes))),
