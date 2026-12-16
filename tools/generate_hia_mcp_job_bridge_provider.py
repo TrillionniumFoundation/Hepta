@@ -249,13 +249,13 @@ def native_roles(w:mutbuf, native:u64) -> u64:
         key_at = ARENA + get(w, record + 40)
         key_size = get(w, record + 48)
         role = 0
-        if text_is(w, key_at, key_size, 14):
+        if text_is(w, key_at, key_size, CHECK_SUBMIT):
             role = 4
-        elif text_is(w, key_at, key_size, 15):
+        elif text_is(w, key_at, key_size, CHECK_OBSERVATION):
             role = 5
-        elif text_is(w, key_at, key_size, 16):
+        elif text_is(w, key_at, key_size, CHECK_CANCEL):
             role = 6
-        elif text_is(w, key_at, key_size, 17):
+        elif text_is(w, key_at, key_size, CHECK_LAUNCHER):
             role = 7
         if role != 0:
             digest = lookup(w, record, F_SHA256)
@@ -433,6 +433,8 @@ def source():
         text = {**TEXT, 'observation_open': '{"observation_id":', 'observation_tool': ',"tool":'}
     return authored(source,text=text,extra={
       'TOOL_COUNT': len(tools), 'CHECK_LINUX': len(tools), 'CHECK_OPERATOR': len(tools) + 1,
+      'CHECK_SUBMIT': len(tools) + 2, 'CHECK_OBSERVATION': len(tools) + 3,
+      'CHECK_CANCEL': len(tools) + 4, 'CHECK_LAUNCHER': len(tools) + 5,
       'CHECK_ISOLATED': len(tools) + 6, 'CHECK_ENVIRONMENT': len(tools) + 7,
       'SLOT_NAME_FIRST': int.from_bytes(b'"hia_slo', 'little'),
       'SLOT_NAME_SECOND': int.from_bytes(b't_status', 'little'),
