@@ -1,0 +1,12 @@
+--- data-reader-attempt001
++++ data-reader-v2
+@@ -372,7 +372,8 @@
+  for name,row in (('hia-cold-qualification-driver',driver),('hia-cold-process-owner',owner)):
+   assert row['product']=={k:current_roots[name][k] for k in ('bytes','sha256')}
+  for name,expected in owner['authoring_inputs'].items():
+-  assert expected=={k:before[name][k] for k in ('bytes','sha256')}
++  assert set(expected)=={'path','bytes','sha256'} and expected['path']==r['source']+'/'+name
++  assert {k:expected[k] for k in ('bytes','sha256')}=={k:before[name][k] for k in ('bytes','sha256')}
+  author=driver['independent_reference_author']
+  author_name=Path(author['path']).relative_to(Path(r['source'])).as_posix()
+  assert {k:author[k] for k in ('bytes','sha256')}=={k:before[author_name][k] for k in ('bytes','sha256')}

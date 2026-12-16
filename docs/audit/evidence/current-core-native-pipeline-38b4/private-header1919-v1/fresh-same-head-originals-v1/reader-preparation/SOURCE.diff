@@ -1,0 +1,309 @@
+--- 5c69-normal-reader
++++ fresh1919-reader
+@@ -1,21 +1,21 @@
+ """Read fixed original prepare data; no project imports or subprocesses."""
+ from pathlib import Path
+-import ast, gzip, hashlib, io, json, stat, struct, traceback, zipfile
++import ast, gzip, hashlib, io, json, stat, struct, time, traceback, zipfile
+ ROOT=Path(__file__).resolve().parent
+ ARCHIVE=ROOT/'original.zip'
+-EXPECTED_SHA='06226bc127ec96b5a2a64c0e74b4e58bc4a730dd7b7a566bdcd5c939a5423b72'
+-EXPECTED_BYTES=30009026
+-RUN_ID=49834292719
+-JOB_ID=153550373436
+-ARTIFACT_ID=17016978788
+-MEMBER_COUNT=108
+-SOURCE_COUNT=11463
+-SOURCE_BYTES=714015403
+-RUNNER='88d1e651610b23f2f21c95c7f5935b196dfe6a42'
+-RUNNER_TREE='ceadeaebc0c23cf8ceb0ce7eec270742fd922f93'
+-OBSERVER_BLOB='f7c4f03ba5056505bbec27d8136223263d42031d'
+-SOURCE='188b63b545d58d63db9e32061e982fd922ded3ed'
+-TREE='74bf6f836d1ea6b94f4cef349d5264c8f8bd14ac'
++EXPECTED_SHA=None
++EXPECTED_BYTES=None
++RUN_ID=49846639333
++JOB_ID=153594356112
++ARTIFACT_ID=None
++MEMBER_COUNT=None
++SOURCE_COUNT=11465
++SOURCE_BYTES=727659582
++RUNNER='e0897541ffd0c249ca58eb639d6e10d36ef39561'
++RUNNER_TREE='fa1a008f465120a1b871d481bf300be0a048f2dd'
++OBSERVER_BLOB='e670e0f2f7d34719db5ad1fc9edd408c4ba354eb'
++SOURCE='352d4edc034859c31fc18eb33c47b36e7d79ee65'
++TREE='6af70ab8737fd0326fb34ca4b0a5728c84902939'
+ OWNER='36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2'
+ CONTRACT='docs/HIA_SELFHOST_CORE_SUPPORT.json'
+ LABELS=['release-source-dependencies','release-stage-recipes','worker-native-authority',
+@@ -82,12 +82,13 @@
+  assert cur==len(raw)-20
+  return rows,extensions
+ 
+-report={'schema':'hepta.private-header-core-pipeline-normal-prepare-original-data.v1','status':'RUNNING',
++report={'schema':'hepta.private-header-core-pipeline-fresh-normal-original-data.v1','status':'RUNNING',
+  'source':SOURCE,'run':RUN_ID,'job':JOB_ID,'artifact':ARTIFACT_ID,
+  'new_product_execution':False,'project_imports':False,'whole_cold_qualified':False,
+  'installation_qualified':False,'source_control_qualification_transferred':False,
+  'source_maps_are_original_content_and_mode_observations':True,
+  'new_local_physical_source_observation':False}
++started_ns=time.monotonic_ns()
+ try:
+  assert type(EXPECTED_SHA) is str and len(EXPECTED_SHA)==64
+  assert all(type(value) is int and value>0 for value in (EXPECTED_BYTES,RUN_ID,JOB_ID,ARTIFACT_ID,MEMBER_COUNT))
+@@ -102,19 +103,31 @@
+   members[info.filename]=dict(**pin(data),compressed_bytes=info.compress_size,crc32=info.CRC,zip_mode=info.external_attr>>16)
+  assert len(members)==MEMBER_COUNT
+  report['members']=members
+- r=decode(z.read('RESULT.json'));prep=decode(z.read('preparation/report.json'))
++ r=decode(z.read('RESULT.json'))
++ report['original_observation_status']=r.get('status')
++ assert r['schema']=='hepta.audit.private-header-core-pipeline-fresh-preseed-normal.v1'
++ prep=decode(z.read('preparation/report.json'))
+  assert r['status']=='PASS' and r['source_head']==SOURCE and r['before_source_tree']==TREE
+  assert r['core_component_profile']==prep['core_component_profile']=='current-budgeted-core-components-v1'
+  assert r['core_pipeline_profile']==prep['core_pipeline_profile']=='current-core-native-pipeline-v1'
+  assert r['private_header_profile']==prep['private_header_profile']=='private-header-core-native-pipeline-v1'
+  assert r['limits']['outer_preparation_seconds']==600 and r['limits']['term_wait_seconds']==r['limits']['kill_wait_seconds']==3
+- assert len(r['calls'])==1
+- outer=r['calls'][0]
+- assert outer['returncode']==0 and not outer['timed_out'] and all(outer[k] is True for k in ('leader_reaped','process_group_absent','echild'))
+- for stream in ('stdout','stderr'):assert content_pin(z.read(stream))==outer[stream]
+- assert not z.read('stderr') and outer['wall_seconds']<=606
+- for name in ('whole_cold_qualified','whole_native_delivery_qualified','fresh_preseed_attempted','fresh_preseed_passed','source_control_tests_reexecuted','prior_qualification_transferred','old_physical_identity_reused'):
++ assert len(r['calls'])==2
++ for outer,prefix in zip(r['calls'],('preseed-owner/','')):
++  assert outer['returncode']==0 and not outer['timed_out'] and all(outer[k] is True for k in ('leader_reaped','process_group_absent','echild'))
++  assert outer['waitpid'] is None
++  for stream in ('stdout','stderr'):assert content_pin(z.read(prefix+stream))==outer[stream]
++  assert not z.read(prefix+'stderr') and outer['wall_seconds']<=606
++ for name in ('whole_cold_qualified','whole_native_delivery_qualified','source_control_tests_reexecuted',
++              'prior_qualification_transferred','old_physical_identity_reused','prior_preseed_execution_reused'):
+   assert r[name] is False,name
++ for name in ('fresh_preseed_attempted','fresh_preseed_passed','preseed_source_unchanged','same_head_preseed_and_preparation'):
++  assert r[name] is True,name
++ assert r['source_modified'] is False and r['changed_sources']==[]
++ assert r['state_before']==r['state_after']
++ assert prep['changed_sources']==[] and prep['changed_development_artifacts']==[]
++ assert r['limits']==dict(original_native_preseed_invocation_seconds=30,original_module_seconds=120,
++  original_contract_producer_seconds=30,outer_preseed_seconds=600,outer_preparation_seconds=600,term_wait_seconds=3,kill_wait_seconds=3)
+  assert r['inner_preparation_passed'] and not r['postflight_errors']
+  assert content_pin(z.read('preparation/report.json'))=={k:r['preparation_report'][k] for k in ('bytes','sha256')}
+  assert prep['passed'] and prep['base_commit']==SOURCE and not prep['whole_cold_qualified']
+@@ -163,7 +176,7 @@
+  after_tree=tree(after.values());assert after_tree==r['prepared_tree']
+  changed=sorted(k for k in before if before[k]!=after[k])
+  assert changed==[x['path'] for x in r['changed_sources']]
+- assert CONTRACT in changed
++ assert changed==[] and before==after and after_tree==TREE
+  for item in r['changed_sources']:
+   name=item['path'];data=z.read('generated/'+name)
+   assert item['before']==before[name] and item['after']==after[name]
+@@ -182,7 +195,14 @@
+   assert all(pin(z.read('runner/'+name))[k]==row[k] for k in ('bytes','sha256','git_blob'))
+  assert z.read('DRIVER.py')==z.read('runner/observe_native_prepare.py')
+  assert pin(z.read('DRIVER.py'))['git_blob']==OBSERVER_BLOB
+- assert r['captured_inputs_before']==r['captured_inputs_after'] and len(r['captured_inputs_before'])==372
++ assert set(r['captured_inputs_before'])==set(r['captured_inputs_after'])
++ for path,first in r['captured_inputs_before'].items():
++  last=r['captured_inputs_after'][path]
++  assert set(first)==set(last)=={'pin','stamp','physical_identity_required'}
++  assert type(first['physical_identity_required']) is bool and last['physical_identity_required'] is first['physical_identity_required']
++  assert set(first['pin'])==set(last['pin'])=={'bytes','sha256'} and first['pin']==last['pin']
++  if first['physical_identity_required']:assert first['stamp']==last['stamp']
++ report['actual_captured_inputs']=len(r['captured_inputs_before'])
+  authority_raw=(ROOT/'AUTHORITY.json').read_bytes();authority=decode(authority_raw)
+  assert pin(authority_raw)['git_blob']=='967fa323064cd5083bb52a54d4d283ba70302d7a'
+  assert all(pin(authority_raw)[k]==after['docs/HIA_NATIVE_SOURCE_AUTHORITY.json'][k] for k in ('bytes','sha256','git_blob'))
+@@ -241,7 +261,7 @@
+  assert physical_changes==r['source_after']['physical_source']['changes']
+  assert all(row['declared_output_domain'] or row['same_bytes_metadata_change_admitted'] for row in physical_changes)
+  assert all(name in allowed for name in changed)
+- assert {x['path'] for x in physical_changes if x['same_bytes_metadata_change_admitted']}==same_bytes_paths
++ assert {x['path'] for x in physical_changes if x['same_bytes_metadata_change_admitted']}<=same_bytes_paths
+  report['original_full_source_physical_observations']=dict(files=SOURCE_COUNT,
+   fields=['dev','ino','bytes','mtime_ns','ctime_ns','mode','nlink'],
+   both_complete_maps_checked=True,changes=physical_changes,
+@@ -264,7 +284,8 @@
+   assert len(rows)==1921
+   whole=before if name=='before' else after
+   assert all(v=={field:whole[path][field] for field in ('bytes','sha256')} for path,v in rows.items())
+- support_raw=z.read('generated/'+CONTRACT);support=decode(support_raw)
++ support_raw=z.read('preparation/native-contract-producer.stdout');support=decode(support_raw)
++ assert all(pin(support_raw)[k]==after[CONTRACT][k] for k in ('bytes','sha256','git_blob'))
+  assert support_raw==z.read('preparation/native-contract-producer.stdout')
+  assert content_pin(support_raw)==prep['native_contract']==r['native_contract']
+  assert support['source_identity']['files']=={name:row['sha256'] for name,row in native.items() if name!=CONTRACT}
+@@ -288,29 +309,114 @@
+  assert all(digest==(before[name] if name==CONTRACT else after[name])['sha256'] for name,digest in input_rows.items())
+  report['prepared_source']=dict(tree=after_tree,files=len(after),bytes=sum(x['bytes'] for x in after.values()),changed=changed,native_count=len(native),support_nonself_count=1918)
+  report['contract_producer']=dict(input=pin(wire),metadata=pin(metadata_raw),support=pin(support_raw),output_equals_written_support=True,inventory_all1919_inputs_checked=True)
+- old_raw=z.read('originals/ORIGINAL.zip')
+- assert pin(old_raw)==dict(bytes=13274599,sha256='b2f368df10bb10366df6d4527f8451d80623bd35f60b98e203444c2f85665927',git_blob='35e98653186e8b064545f461d1e73041ef0ce402')
+- assert old_raw==b''.join(z.read('originals/ORIGINAL.zip.part'+str(n).zfill(2)) for n in range(5))
+- old_manifest=decode(z.read('originals/ARTIFACT_MANIFEST.json'))
+- declared={x['path']:x for x in old_manifest['members']}
+- old=zipfile.ZipFile(io.BytesIO(old_raw));seen=set();old_total=0
+- restored=decode(z.read('RETAINED_RESTORED_BEFORE.json'))
+- restored_root=r['retained_artifact']['restored_root']
+- for info in old.infolist():
+-  assert info.filename not in seen;seen.add(info.filename)
+-  data=old.read(info);expected=declared[info.filename];old_total+=len(data)
+-  assert all(pin(data)[k]==expected[k] for k in ('bytes','sha256','git_blob'))
+-  assert info.CRC==expected['crc32'] and info.external_attr>>16==expected['mode']
+-  assert restored[info.filename]['pin']==content_pin(data)
+-  assert restored[info.filename]==r['captured_inputs_before'][restored_root+'/'+info.filename]
+- assert seen==set(declared)==set(restored) and len(seen)==343 and old_total==51550571
+- preseed_raw=old.read('fresh-preseed/report.json');preseed=decode(preseed_raw)
+- assert pin(preseed_raw)['git_blob']=='2c39219402dd8e81b9e2c65916e6b3ee90bf1d01'
+- assert content_pin(preseed_raw)=={k:r['retained_preseed'][k] for k in ('bytes','sha256')}
+- producer=old.read('fresh-preseed/products/hia-source-contract')
++ # All following data are from this fresh invocation, not a retained prior execution.
++ observer=ast.parse(z.read('DRIVER.py'))
++ def literal(name):
++  nodes=[n for n in observer.body if isinstance(n,ast.Assign) and len(n.targets)==1
++         and isinstance(n.targets[0],ast.Name) and n.targets[0].id==name]
++  assert len(nodes)==1
++  return ast.literal_eval(nodes[0].value)
++ expected_sources=literal('EXPECTED_SEED_SOURCES');expected_calls=literal('EXPECTED_SEED_CALLS')
++ expected_products=literal('EXPECTED_PRODUCTS');root_rows=literal('ROOT_ROWS')
++ preseed_raw=z.read('fresh-preseed/report.json');preseed=decode(preseed_raw)
++ assert content_pin(preseed_raw)=={k:r['fresh_preseed'][k] for k in ('bytes','sha256')}
++ assert preseed['schema']=='hepta.hia.current-independent-entry-tools.v1'
++ assert preseed['passed'] is True and preseed['source']==r['source']
++ assert preseed['current_source_pins_preserved'] is True
++ assert all(preseed[k] is False for k in ('whole_cold_qualified','whole_native_delivery_qualified',
++  'target_or_successor_compiler_used','historical_qualification_reused'))
++ assert preseed['sources']==expected_sources and len(expected_sources)==16
++ assert tuple(x['label'] for x in preseed['invocations'])==expected_calls and len(expected_calls)==61
++ assert tuple(sorted(preseed['products']))==expected_products and len(expected_products)==6
++ for name,value in expected_sources.items():
++  assert value=={k:before[name][k] for k in ('bytes','sha256')}=={k:after[name][k] for k in ('bytes','sha256')}
++ original_seed_root=Path(r['fresh_preseed']['path']).parent
++ original_evidence=original_seed_root.parent
++ def seed_member(locator):
++  path=Path(locator)
++  assert path.is_absolute() and '..' not in path.parts and path.is_relative_to(original_seed_root)
++  member='fresh-preseed/'+path.relative_to(original_seed_root).as_posix()
++  assert member in members
++  return member
++ seed_calls=[]
++ for number,call in enumerate(preseed['invocations']):
++  assert call['returncode']==0 and call['stderr']==content_pin(b'')
++  stem='fresh-preseed/calls/%03d-%s' % (number,call['label'])
++  for suffix,key in (('.stdin.bin','input'),('.stdout.bin','stdout'),('.stderr.bin','stderr')):
++   assert content_pin(z.read(stem+suffix))==call[key]
++  image=z.read(seed_member(call['executable']))
++  assert content_pin(image)==call['executable_pin']
++  seed_calls.append(dict(label=call['label'],executable=pin(image),input=members[stem+'.stdin.bin'],
++                         stdout=members[stem+'.stdout.bin'],stderr=members[stem+'.stderr.bin']))
++ for row in preseed['historical_bootstrap_inputs']+preseed['initial_roots']:
++  assert content_pin(z.read(seed_member(row['path'])))=={k:row[k] for k in ('bytes','sha256')}
++ assert [{k:row[k] for k in ('name','bytes','sha256')} for row in preseed['historical_bootstrap_inputs']]==root_rows
++ assert [row['name'] for row in preseed['initial_roots']]==[row['name'] for row in root_rows]
++ for name,row in preseed['products'].items():
++  assert row['path']==str(original_seed_root/'products'/name)
++  assert content_pin(z.read(seed_member(row['path'])))=={k:row[k] for k in ('bytes','sha256')}
++ current_roots={row['name']:row for row in preseed['initial_roots']}
++ for row in root_rows:
++  if row['name'] not in ('hia-cold-qualification-driver','hia-cold-process-owner'):
++   assert {k:current_roots[row['name']][k] for k in ('name','bytes','sha256')}==row
++ derivations=preseed['current_root_derivations']
++ assert derivations==r['fresh_preseed']['current_root_derivations']
++ driver=derivations['hia-cold-qualification-driver'];owner=derivations['hia-cold-process-owner']
++ assert driver['source_path']=='examples/hia_bootstrap/cold_qualification_driver.hepta'
++ assert driver['source']==expected_sources[driver['source_path']]
++ assert driver['independent_complete_byte_comparison'] is True and driver['whole_cold_qualification_claimed'] is False
++ assert owner['schema']=='hepta.hia.current-owner-root-derivation.v1'
++ assert owner['helper_source_head']==SOURCE and owner['native_profile']=='v1' and owner['whole_cold_qualification_claimed'] is False
++ assert all(owner[k] is True for k in ('historical_complete_byte_comparison','independent_complete_byte_comparison',
++  'native_stdout_selected','policy_source_generation_equal','unchanged_packer_source'))
++ for name,row in (('hia-cold-qualification-driver',driver),('hia-cold-process-owner',owner)):
++  assert row['product']=={k:current_roots[name][k] for k in ('bytes','sha256')}
++ for name,expected in owner['authoring_inputs'].items():
++  assert set(expected)=={'path','bytes','sha256'} and expected['path']==r['source']+'/'+name
++  assert {k:expected[k] for k in ('bytes','sha256')}=={k:before[name][k] for k in ('bytes','sha256')}
++ author=driver['independent_reference_author']
++ author_name=Path(author['path']).relative_to(Path(r['source'])).as_posix()
++ assert {k:author[k] for k in ('bytes','sha256')}=={k:before[author_name][k] for k in ('bytes','sha256')}
++ preseed_driver='tools/hia_native_cold_preseed.py'
++ assert preseed['driver']['path']==r['source']+'/'+preseed_driver
++ assert {k:preseed['driver'][k] for k in ('bytes','sha256')}=={k:before[preseed_driver][k] for k in ('bytes','sha256')}
++ transport_raw=z.read('inputs/original-roots.zip')
++ assert pin(transport_raw)=={k:literal('BOUND_INPUTS')['root_transport'][k] for k in ('bytes','sha256','git_blob')}
++ root_inventory=decode(z.read('inputs/original-roots/original-roots.json'))
++ assert pin(z.read('inputs/original-roots/original-roots.json'))==literal('ROOT_RECEIPT_PIN')
++ assert root_inventory['historical_qualification_reused'] is False
++ assert [{k:x[k] for k in ('name','bytes','sha256')} for x in root_inventory['bootstrap']]==root_rows
++ with zipfile.ZipFile(io.BytesIO(transport_raw)) as transport:
++  assert len(transport.infolist())==8 and set(transport.namelist())=={x['name'] for x in root_rows}|{'original-roots.json'}
++  for item in transport.infolist():
++   assert transport.read(item)==z.read('inputs/original-roots/'+item.filename)
++ locator_raw=z.read('inputs/root-transport-locators.json');locator=decode(locator_raw)
++ assert preseed['initial_root_receipt']['path']==str(original_evidence/'inputs/root-transport-locators.json')
++ assert content_pin(locator_raw)=={k:preseed['initial_root_receipt'][k] for k in ('bytes','sha256')}
++ for prior,current in zip(root_inventory['bootstrap'],locator['bootstrap']):
++  assert current['path']==str(original_evidence/'inputs/original-roots'/current['name'])
++  current['path']=prior['path']
++ assert locator==root_inventory and (json.dumps(locator,sort_keys=True,indent=2)+'\n').encode()==z.read('inputs/original-roots/original-roots.json')
++ seed_source_raw=gzip.decompress(z.read('PRESEED_SOURCE_AFTER.json.gz'))
++ assert seed_source_raw==gzip.decompress(z.read('SOURCE_BEFORE.json.gz'))
++ assert content_pin(seed_source_raw)=={k:r['preseed_source_after'][k] for k in ('bytes','sha256')}
++ source_physical=[]
++ for label in ('before','after'):
++  compressed=z.read('PRESEED_PHYSICAL_'+label.upper()+'.json.gz');data=gzip.decompress(compressed)
++  declaration=r['preseed_source_physical_'+label]
++  assert content_pin(compressed)==declaration['compressed']
++  assert content_pin(data)=={k:declaration[k] for k in ('bytes','sha256')}
++  physical=decode(data)
++  assert len(physical)==declaration['files']==SOURCE_COUNT and set(physical)==set(before)
++  for name,row in physical.items():
++   assert len(row)==7 and all(type(x) is int for x in row) and row[2]==before[name]['bytes']
++   assert row[6]==1 and stat.S_ISREG(row[5]) and stat.S_IMODE(row[5])==(0o755 if before[name]['mode']=='100755' else 0o644)
++  source_physical.append(data)
++ assert source_physical[0]==source_physical[1]
++ producer=z.read('fresh-preseed/products/hia-source-contract')
+  assert content_pin(producer)=={k:prep['native_producer'][k] for k in ('bytes','sha256')}
+  assert prep['calls'][4]['argv']==[prep['native_producer']['path']]
+- assert prep['native_producer']['path']==restored_root+'/fresh-preseed/products/hia-source-contract'
++ assert prep['native_producer']['path']==str(original_seed_root/'products/hia-source-contract')
+  assert r['captured_inputs_before'][prep['native_producer']['path']]['pin']==content_pin(producer)
+  request=decode(z.read('preparation/native-contract-producer.owner.json.request.json'))
+  script=ast.parse(request['command'][-1])
+@@ -319,13 +425,11 @@
+  path,size,digest,argv,env=ast.literal_eval(assigns[0].value)
+  assert path.endswith('/preparation/native-contract-producer.input') and size==len(wire) and digest==pin(wire)['sha256']
+  assert argv==prep['calls'][4]['argv'] and env=={'PATH':''}
+- report['retained_preseed']=dict(original_archive=pin(old_raw),original_report=pin(preseed_raw),members=343,member_bytes=old_total,all_actual_restored_pins_checked=True,new_execution=False,producer=pin(producer))
+- assert preseed['passed'] and preseed['current_source_pins_preserved']
+- assert not preseed['historical_qualification_reused'] and not preseed['target_or_successor_compiler_used']
+- assert len(preseed['invocations'])==61 and len(preseed['initial_roots'])==7 and len(preseed['products'])==6
+- assert len(preseed['sources'])==16
+- for name,value in preseed['sources'].items():
+-  assert value=={k:before[name][k] for k in ('bytes','sha256')}=={k:after[name][k] for k in ('bytes','sha256')}
++ report['fresh_preseed']=dict(original_report=pin(preseed_raw),native_calls=61,sources=16,products=6,
++  original_bootstrap_roots=7,actual_roots=7,actual_derivations=derivations,source_head=SOURCE,
++  complete_streams_and_executables_checked=True,source_physical_before_after_equal=True,
++  current_root_transport=pin(transport_raw),producer=pin(producer),new_reader_product_execution=False)
++ report['fresh_preseed_calls']=seed_calls
+  plan_name='examples/hia_bootstrap/cold_build_plans/build-plan.json'
+  if 'generated/'+plan_name in members:
+   plan_raw=z.read('generated/'+plan_name);plan_origin='ORIGINAL_GENERATED_MEMBER'
+@@ -352,7 +456,7 @@
+  catalog=support['native_cold_qualification']['phase_plan_catalog']
+  assert len(catalog)==60 and sum(x['node_count'] for x in catalog)==479890
+  report['normal_plan']=dict(stages=7,nodes=5049,publications=77,new_raw_flat_publications=new_publications,cold_phases=60,cold_nodes=479890,plan_regeneration_twice_exact_original_receipt=True)
+- report.update(original_normal_prepare_status='PASS',outer_seconds=outer['wall_seconds'],observer_seconds=r['wall_seconds'],original_372_captured_file_observations_exact=True,source_control_tests_reexecuted=False,source_commit_unchanged=True,status='DATA_READBACK_PASS')
++ report.update(original_normal_prepare_status='PASS',outer_call_seconds=[x['wall_seconds'] for x in r['calls']],observer_seconds=r['wall_seconds'],original_captured_file_observations_checked=True,source_control_tests_reexecuted=False,source_commit_unchanged=True,status='DATA_READBACK_PASS')
+  after_stat=ARCHIVE.stat()
+  fields=('st_dev','st_ino','st_size','st_mode','st_uid','st_gid','st_nlink','st_mtime_ns','st_ctime_ns')
+  assert all(getattr(original_stat,k)==getattr(after_stat,k) for k in fields)
+@@ -361,6 +465,7 @@
+ except BaseException:
+  report.update(status='DATA_READBACK_FAIL',error=traceback.format_exc())
+ finally:
++ report['data_readback_elapsed_ns']=time.monotonic_ns()-started_ns
+  (ROOT/'READBACK.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
+- print(json.dumps({k:v for k,v in report.items() if k not in ('members','calls')},sort_keys=True))
++ print(json.dumps({k:report.get(k) for k in ('status','original_observation_status','source','run','job','artifact','archive','prepared_source','data_readback_elapsed_ns','error')},sort_keys=True))
+ if report['status']!='DATA_READBACK_PASS':raise SystemExit(1)
