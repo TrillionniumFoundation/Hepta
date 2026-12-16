@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LIMIT = 1 << 20
 TABLE_START = 1016592
 HEADER_BYTES, BUCKET_COUNT, BUCKET_BYTES = 64, 33, 16
-KEYWORD_LIMIT, RECORD_BYTES, RECORD_COUNT = 32, 48, 98
+KEYWORD_LIMIT, RECORD_BYTES, RECORD_COUNT = 32, 48, 103
 RECORD_START = TABLE_START + HEADER_BYTES + BUCKET_COUNT * BUCKET_BYTES
 TABLE_BYTES = HEADER_BYTES + BUCKET_COUNT * BUCKET_BYTES + RECORD_COUNT * RECORD_BYTES
 TABLE_END = TABLE_START + TABLE_BYTES
@@ -41,16 +41,19 @@ WORKSPACE_REGIONS = (
     ("loan_queue",926480,2048), ("formal_origins",928528,2048),
     ("block_origins",930576,1536*16), ("SSA_names",955152,2048*24),
     ("block_names",1004304,256*24), ("explicit_exports",1010448,128*48),
+    ("schema_version",legacy.SCHEMA_STATE,8),
 )
 
 
 def table_bytes():
     words = legacy.W
-    if len(words) != RECORD_COUNT or set(words.values()) != set(range(300,398)):
+    if len(words) != RECORD_COUNT or set(words.values()) != set(range(300,403)):
         raise ValueError("explicit keyword-table v1 inventory changed")
-    if TABLE_BYTES != 5296 or TABLE_END != 1021888 or TABLE_END > LIMIT:
+    if TABLE_BYTES != 5536 or TABLE_END != 1022128 or TABLE_END > LIMIT:
         raise ValueError("keyword table exceeds unchanged workspace layout")
-    if any(start + size > TABLE_START for _,start,size in WORKSPACE_REGIONS):
+    if any(start < 0 or start + size > LIMIT or
+           (start < TABLE_END and start + size > TABLE_START)
+           for _,start,size in WORKSPACE_REGIONS):
         raise ValueError("maximal workspace region overlaps keyword table")
     data = bytearray(TABLE_BYTES)
     struct.pack_into("<8Q", data, 0, *HEADER_WORDS)
@@ -180,7 +183,7 @@ while keyword_size < {BUCKET_COUNT}:
     while keyword_record < keyword_count:
         keyword_bad = choose(get(w, keyword_cursor) != keyword_size, 1, 0)
         keyword_bad = keyword_bad | choose(get(w, keyword_cursor + 8) < 300, 1, 0)
-        keyword_bad = keyword_bad | choose(get(w, keyword_cursor + 8) > 397, 1, 0)
+        keyword_bad = keyword_bad | choose(get(w, keyword_cursor + 8) > 402, 1, 0)
         if keyword_bad != 0:
             return 4294967295
         keyword_cursor = keyword_cursor + {RECORD_BYTES}

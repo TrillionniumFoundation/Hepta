@@ -21,7 +21,7 @@ import tempfile
 import unittest
 
 from hepta.hia_agent_assembly import render_assembly
-from tools.generate_hia_selfhost_keyword_modules import adapter_template, lower, counts
+from tools.generate_hia_selfhost_keyword_modules import adapter_template, lower, counts, TABLE_BYTES
 from tools.hia_selfhost_keyword_delivery import (
     delivery_packer_source, executable_template, FRAME_MAGIC, LIMIT,
 )
@@ -33,10 +33,10 @@ from tools.qualify_hia_selfhost_cli import execute, inspect_executable, echo_sou
 BOOTSTRAP = "HEPTA_HIA_KEYWORD_DELIVERY_BOOTSTRAP"
 EVIDENCE = "HEPTA_HIA_KEYWORD_DELIVERY_EVIDENCE"
 
-INITIALIZER = """
+INITIALIZER = f"""
 def initialize(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     store(w, 1016592, 90)
-    return 5296
+    return {TABLE_BYTES}
 """
 ECHO = """
 def echo(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
