@@ -1,0 +1,13 @@
+--- check_source_v1.py
++++ check_source.py
+@@ -46,8 +46,8 @@
+ changed = [k for k in of if of[k] != nf[k]]
+ assert changed == ['capture','fetch_member_manifest','restore_original','admit_original_inputs']
+ assert set(nf)-set(of) == {'check_original_source_physical'}
+-tail = old[old.rindex(b'\nexcept BaseException:'):]
+-assert len(tail) == 3308 and new[new.rindex(b'\nexcept BaseException:'):] == tail
++tail = old[old.rindex(b'\nexcept BaseException:')+1:]
++assert len(tail) == 3308 and new[new.rindex(b'\nexcept BaseException:')+1:] == tail
+ assert value(new,'STAGES') == (('full-cold',360),)
+ assert value(new,'AGGREGATE_OBSERVER_SECONDS') == 660
+ assert value(new,'EXPECTED_PHASES') == 60 and value(new,'EXPECTED_NODES') == 479890

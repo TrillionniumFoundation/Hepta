@@ -1,0 +1,81 @@
+        if args.phase == "prepare":
+            from hepta.hia_generic_budgeted_core_contract import (
+                project_generic_budgeted_core, prepare_generic_budgeted_core_requests, PROFILE,
+            )
+            from hepta.hia_native_budgeted_projection_wire import decode_native_budgeted_projection_wire
+            from native_packet_lineage import validate_native_lineage
+            source_raw = read_bound("whole_program_hia", {
+                "path": str(source / config["actual_program_source"]), **config["actual_program_source_pin"]})
+            partition_raw = read_bound("whole_program_partition", {
+                "path": str(source / config["actual_partition"]), **config["actual_partition_pin"]})
+            core_source = read_bound("whole_program_core_source", {
+                "path": str(source / config["actual_core_source"]), **config["actual_core_source_pin"]})
+            originals = {}
+            for label, binding in config["native_lineage"]["files"].items():
+                originals[label] = read_bound("native_lineage:" + label, binding)
+                if retained["native_lineage:" + label]["before"]["mode"] != binding["mode"]:
+                    raise ValueError("fixed native lineage original mode differs")
+            lineage, native_modules = validate_native_lineage(
+                config, originals, source_raw, partition_raw, core_source)
+            decoded = decode_native_budgeted_projection_wire(originals["projection.packet"])
+            if (decoded.requests != native_modules or decoded.module_count != 2
+                    or decoded.public_module_index != 0 or decoded.output_profiles != ("elf", "flat")):
+                raise ValueError("normal wire decoder differs from complete actual packet slices")
+            if (config["source_profile"] != PROFILE or config["input_kind"] != "linked-core"
+                    or config["public_entry"] != "f0"):
+                raise ValueError("explicit complete native Core input or public root differs")
+            # The source of this complete Core is the actual native syntax stdout.
+            # Hosted full type/SSA/resource/body/ABI admission remains mandatory.
+            actual_core = originals["syntax.stdout"]
+            projection = project_generic_budgeted_core(
+                actual_core, partition_raw, config["public_entry"], input_kind="linked-core")
+            requests_raw = prepare_generic_budgeted_core_requests(
+                actual_core, partition_raw, config["public_entry"], projection.projection_bytes,
+                input_kind="linked-core")
+            reference_projection = read_bound("retained_host_projection", config["core_reference"]["projection"])
+            reference_requests = read_bound("retained_host_requests", config["core_reference"]["requests"])
+            if (projection.canonical_core != actual_core
+                    or projection.projection_bytes != reference_projection
+                    or requests_raw != reference_requests):
+                raise ValueError("complete hosted admission/reference relation differs")
+            save_raw(out / "complete.core.json", actual_core)
+            save_raw(out / "projection.json", projection.projection_bytes)
+            save_raw(out / "requests.json", requests_raw)
+            save_raw(out / "native.packet.bin", originals["projection.packet"])
+            save_json(out / "NATIVE_LINEAGE.json", lineage)
+            requests = parse_json(requests_raw)
+            projected = parse_json(projection.projection_bytes)
+            if (requests["schema"] != "hepta.hia.generic-budgeted-core-requests.v1"
+                    or requests["whole_core_admitted"] is not True
+                    or requests["all_source_functions_projected_once"] is not True
+                    or len(requests["core_relations"]) != config["expected_capacity"]["functions"]
+                    or len(requests["module_requests"]) != 2
+                    or [m["operations"] for m in projected["modules"]] != config["expected_capacity"]["module_operations"]
+                    or sum(m["operations"] for m in projected["modules"]) != config["expected_capacity"]["ordinary_operations"]
+                    or [row["module_index"] for row in requests["module_requests"]] != [0, 1]
+                    or [row["public_roots"] for row in requests["module_requests"]] != [["f0"], []]
+                    or [row["output_profile"] for row in requests["module_requests"]] != ["elf", "flat"]):
+                raise ValueError("actual whole-program capacity request differs")
+            rows = []
+            for index, row in enumerate(requests["module_requests"]):
+                # Actual producer bytes, never the host serialization, are written.
+                raw = native_modules[index]
+                if raw != wire(row["json_input"]) or pin(raw) != row["json_input_pin"]:
+                    raise ValueError("complete native request differs from hosted whole-Core admission")
+                saved = save_raw(out / ("module" + str(index) + ".json"), raw)
+                rows.append({"index": index, "module": row["module"], "input_pin": pin(raw),
+                             "output_profile": row["output_profile"],
+                             "actual_import_interfaces": row["actual_import_interfaces"],
+                             "saved": saved, "input_is_actual_native_packet_slice": True})
+            record.update({"normal_entry_points": [
+                               "hia_generic_budgeted_core_contract.project_generic_budgeted_core",
+                               "hia_generic_budgeted_core_contract.prepare_generic_budgeted_core_requests",
+                               "hia_native_budgeted_projection_wire.decode_native_budgeted_projection_wire"],
+                           "source_profile": PROFILE, "input_kind": "linked-core",
+                           "complete_input_pin": pin(actual_core), "complete_hia_pin": pin(source_raw),
+                           "partition_pin": pin(partition_raw), "public_entry": config["public_entry"],
+                           "hosted_whole_core_body_ssa_resource_admission": True,
+                           "native_lineage": lineage, "host_reference_used_as_frontend_input": False,
+                           "requests_pin": pin(requests_raw), "modules": rows,
+                           "call_contract": requests["call_contract"],
+                           "actual_signatures": requests["actual_signatures"]})

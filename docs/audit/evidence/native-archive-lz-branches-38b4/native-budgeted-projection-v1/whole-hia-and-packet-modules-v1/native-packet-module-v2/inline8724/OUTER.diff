@@ -1,0 +1,186 @@
+--- original/observe_module_build.py
++++ bound/observe_module_build.py
+@@ -18,10 +18,10 @@
+     save_json, save_raw, snapshot_paths, snapshot_tree, parent_identity, stamp,
+ )
+ 
+-INPUTS_PIN = {'bytes': 131020, 'sha256': '92c024396f13d40f7156b158215a9f89605d13e863b8cdb79ea4155843f117fa', 'git_blob': '0e0b83b7403f1ea263d578900db45a488aa6ba92'}
++INPUTS_PIN = {'bytes': 235847, 'sha256': '0431f429f102e92f41d83f470a5c671d1790955636104757939f8c47c6da2ccc', 'git_blob': 'ef3ac889d373ba1300d1b797564d6fdcb6cffd61'}
+ PHASES = ('prepare', 'frontend0', 'frontend1', 'object0', 'object1', 'link', 'inspect')
+ OBSERVER_FILES = {"INPUTS.json", "prepare_observer_inputs.py", "observation_io.py",
+-                  "component_phase.py", "observe_module_build.py", "HOST_INTERPRETER.json"}
++                  "component_phase.py", "observe_module_build.py", "HOST_INTERPRETER.json", "native_packet_lineage.py"}
+ 
+ 
+ def bound(path):
+@@ -29,7 +29,7 @@
+     return {"path": str(path), **pin(raw)}, observed
+ 
+ 
+-HOST_INTERPRETER_PIN = {'bytes': 985, 'sha256': '3d1317ef08a3a8a0d0099de510c32a05eb63dc52a29d10a4b5295ed40ac26450', 'git_blob': '03027db8ace817ac3bc028a413e8a73cda67ccc2'}
++HOST_INTERPRETER_PIN = {'bytes': 981, 'sha256': '3599289f602723bf7a8a570ea650ebee9d22776cfaa622f45ae349d15dc7b134', 'git_blob': '52128a4c99eac1bcdc2b8b1a99271ad80b636166'}
+ HOST_INTERPRETER_PATH = Path("/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12")
+ 
+ 
+@@ -568,11 +568,116 @@
+             'normal_component_production_claimed': False,
+             'whole_8724_source_accepted_by_its_monolithic_entry_claimed': False}
+ 
++def verify_retained_author(config):
++    """Read the old author in its real source domain, then compare full bytes."""
++    row = config["retained_author_config"]
++    raw, observed = capture(Path(row["path"]))
++    require_pin(raw, row)
++    if observed["mode"] != row["mode"]:
++        raise ValueError("retained author configuration mode differs")
++    retained = parse_json(raw)
++    for key in ("source_profile", "actual_program_source", "actual_program_source_pin",
++                "actual_partition", "actual_partition_pin", "expected_capacity",
++                "source_data", "roles", "retained_roles", "limits", "public_entry"):
++        if retained[key] != config[key]:
++            raise ValueError("current source/producer relation differs from the original author: " + key)
++    for relative, expected in retained["source_files"].items():
++        if config["source_files"].get(relative) != expected:
++            raise ValueError("retained source is not an exact subset of the current source")
++        old, old_observed = capture(Path(retained["source_root"]) / relative)
++        current, current_observed = capture(Path(config["source_root"]) / relative)
++        require_pin(old, expected)
++        require_pin(current, expected)
++        if old != current or old_observed["mode"] != expected["mode"] or current_observed["mode"] != expected["mode"]:
++            raise ValueError("complete current and immutable author bytes or modes differ")
++    original = verify_generic_source_data(retained)
++    return {"original_author_relation": original,
++            "original_author_config": pin(raw), "original_source_commit": retained["source_candidate"],
++            "current_source_commit": config["source_candidate"],
++            "retained_source_files": len(retained["source_files"]),
++            "current_source_files": len(config["source_files"]),
++            "complete_retained_source_bytes_and_modes_equal": True,
++            "original_source_or_physical_identity_relabelled": False,
++            "old_native_build_qualification_inherited": False}
++
++
++def verify_reference_products(config):
++    """Bind full retained ordinary products; they are comparison data only."""
++    refs = config["reference_build"]
++    raw, _ = capture(Path(refs["result"]["path"]))
++    require_pin(raw, refs["result"])
++    old = parse_json(raw)
++    expected_config, _ = capture(Path(config["retained_author_config"]["path"]))
++    if (old["status"] != "FINITE_COMPONENT_BUILD_OBSERVED" or old["success"] is not True
++            or old["inputs_pin"] != pin(expected_config)
++            or old["completed_native_component_calls"] != 5 or old["limits"] != config["limits"]
++            or old["target_executed"] is not False or old["installed_entry_executed"] is not False
++            or old["source_unchanged"] is not True or old["frozen_inputs_unchanged"] is not True
++            or old["finally_errors"] or old["complete_output_read_errors"]
++            or [r["phase"] for r in old["phases"]] != list(PHASES)):
++        raise ValueError("complete retained five-call build result differs")
++    for i, name in enumerate(PHASES):
++        row = refs["phases"][name]
++        process_raw, _ = capture(Path(row["process"]["path"]))
++        child_raw, _ = capture(Path(row["child"]["path"]))
++        require_pin(process_raw, row["process"])
++        require_pin(child_raw, row["child"])
++        process, child = parse_json(process_raw), parse_json(child_raw)
++        count = 0 if name in ("prepare", "inspect") else 1
++        if (old["phases"][i] != process or process["success"] is not True
++                or process["returncode"] != 0 or process["timed_out"] is not False
++                or process["root_reaped"] is not True or process["echild_after_reap"] is not True
++                or process["group_absent_after_cleanup"] is not True
++                or process["completed_native_component_calls"] != count
++                or process["budget_seconds"] != (60 if count == 0 else 30)
++                or process["term_seconds"] != 3 or process["kill_seconds"] != 3
++                or {k: process["CHILD_RESULT.json"][k] for k in ("bytes", "sha256", "git_blob")} != pin(child_raw)
++                or process["finally_errors"] or child["finally_errors"]
++                or child["success"] is not True or child["native_component_calls"] != count
++                or child["target_executed"] is not False or child["installed_entry_executed"] is not False):
++            raise ValueError("retained reference phase or actual call differs: " + name)
++        for filename, target in row["products"].items():
++            data, observed = capture(Path(target["path"]))
++            require_pin(data, target)
++            if observed["mode"] != target["mode"]:
++                raise ValueError("complete retained product mode differs")
++            key = {"output.bin": "output_pin", "packet-assembly.hepta": "packet_assembly_pin",
++                   "normal-link-frame.bin": "frame_pin", "linked-image.elf": "image_pin",
++                   "descriptor.bin": "descriptor_pin"}.get(filename)
++            if key and child[key] != pin(data):
++                raise ValueError("complete actual reference product/receipt differs")
++            if filename == "ENTRY.json" and parse_json(data) != child["entry"]:
++                raise ValueError("complete retained entry metadata differs")
++        if count:
++            role = "frontend" if name.startswith("frontend") else "object" if name.startswith("object") else "linker"
++            if child["actual_component_producer"] != {
++                    key: config["roles"][role][key] for key in
++                    ("source_path", "source_pin", "image_pin", "compiler_pin", "producer_report_pin", "producer_label")}:
++                raise ValueError("actual old and current component producer relation differs")
++    return {"original_result": pin(raw), "actual_reference_phases": 7,
++            "actual_reference_native_calls": 5, "all_complete_reference_products_read": True,
++            "old_build_qualification_inherited": False}
++
++
++def compare_complete_reference_outputs(config, phase, stage):
++    comparisons = {}
++    for filename, row in config["reference_build"]["phases"][phase]["products"].items():
++        expected, expected_observed = capture(Path(row["path"]))
++        require_pin(expected, row)
++        actual, actual_observed = capture(stage / filename)
++        if (actual != expected or expected_observed["mode"] != row["mode"]
++                or actual_observed["mode"] != row["mode"]):
++            raise ValueError("complete actual/reference output bytes or mode differ: " + phase + "/" + filename)
++        comparisons[filename] = {"actual": pin(actual), "reference": pin(expected),
++                                 "complete_bytes_equal": True, "mode": actual_observed["mode"]}
++    return comparisons
++
++
+ def main():
+     out = HERE / "attempt001"
+     out.mkdir(mode=0o700)
+     os.umask(0o077)
+-    result = {"schema": "hepta.audit.generic-inline-compiler-build.v1",
++    result = {"schema": "hepta.audit.native-packet-module-build.v1",
+               "status": "FAIL", "success": False, "phases": [],
+               "native_calls_requested": 5, "target_execution_requested": False,
+               "target_executed": False, "installed_entry_executed": False,
+@@ -581,7 +686,7 @@
+               "component_manifests_prove_compiler_correctness": False,
+               "executed_python_code_attested": False,
+               "physical_source_is_complete_repository": False,
+-              "observation_domain": "explicit-whole-program-8724-operation-inline-compiler",
++              "observation_domain": "actual-native-packet-inline8724-hosted-whole-core-admission",
+               "normal_component_production_created": False,
+               "normal_generic_program_publication_created": False}
+     started = time.monotonic_ns()
+@@ -618,8 +723,10 @@
+         baseline_source = snapshot_tree(source)
+         save_json(out / "SOURCE_INITIAL.json", baseline_source)
+         require_source(baseline_source, config["source_files"])
+-        author_verification = verify_generic_source_data(config)
++        author_verification = verify_retained_author(config)
+         save_json(out / "GENERIC_SOURCE_DATA.json", author_verification)
++        reference_verification = verify_reference_products(config)
++        save_json(out / "REFERENCE_PRODUCERS.json", reference_verification)
+         producer_verification = verify_current_producers(config)
+         save_json(out / "PRODUCER_DATA.json", producer_verification)
+         selected_dir = out / "selected-components"
+@@ -641,6 +748,7 @@
+         if baseline_frozen["errors"]:
+             raise ValueError("fixed observer/producer input capture failed")
+         stage_paths = {}
++        reference_comparisons = {}
+         for index, phase in enumerate(PHASES):
+             stage = out / (str(index).zfill(2) + "-" + phase)
+             stage.mkdir(mode=0o700)
+@@ -681,10 +789,14 @@
+             stage_paths[phase] = stage
+             if not row["success"]:
+                 raise ValueError("first failed phase: " + phase)
++            reference_comparisons[phase] = compare_complete_reference_outputs(config, phase, stage)
+         count = sum(row["completed_native_component_calls"] for row in result["phases"])
+         if count != 5:
+             raise ValueError("actual completed component call count differs")
+         result["completed_native_component_calls"] = count
++        result["complete_reference_output_comparisons"] = reference_comparisons
++        result["hosted_whole_core_body_ssa_resource_admission"] = True
++        result["actual_native_packet_slices_to_frontends"] = True
+         result["dataflow"] = {
+             "actual_source_to_two_frontend_inputs": True,
+             "complete_frontend_packets_to_two_object_inputs": True,

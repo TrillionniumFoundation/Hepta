@@ -1,0 +1,16 @@
+{
+  "changes": [
+    {
+      "difference": "--- native_module_outer_helpers.txt.v1\n+++ native_module_outer_helpers.txt.v2\n@@ -8,7 +8,7 @@\n     retained = parse_json(raw)\n     for key in (\"source_profile\", \"actual_program_source\", \"actual_program_source_pin\",\n                 \"actual_partition\", \"actual_partition_pin\", \"expected_capacity\",\n-                \"source_data\", \"roles\", \"previous_roles\", \"limits\", \"public_entry\"):\n+                \"source_data\", \"roles\", \"retained_roles\", \"limits\", \"public_entry\"):\n         if retained[key] != config[key]:\n             raise ValueError(\"current source/producer relation differs from the original author: \" + key)\n     for relative, expected in retained[\"source_files\"].items():\n",
+      "path": "/tmp/hia-native-budgeted-projection-001/native_module_outer_helpers.txt"
+    },
+    {
+      "difference": "--- prepare_native_packet_modules.py.v1\n+++ prepare_native_packet_modules.py.v2\n@@ -15,7 +15,7 @@\n \n D = Path('/tmp/hia-native-budgeted-projection-001')\n S = D / 'source'\n-ROOT = D / 'native-packet-module-v1'\n+ROOT = D / 'native-packet-module-v2'\n BASES = {\n     'inline8724': Path('/tmp/hia-generic-budgeted-core-001/inline-native-v1/observation'),\n     'capacity8262': Path('/tmp/hia-generic-budgeted-core-001/native-witness-v2'),\n",
+      "path": "/tmp/hia-native-budgeted-projection-001/prepare_native_packet_modules.py"
+    }
+  ],
+  "native_calls": 0,
+  "original_failure_preserved": true,
+  "original_harness_v1_preserved": true,
+  "reason": "pure-data retained author wrapper used nonexistent previous_roles; actual frozen configs use retained_roles"
+}
