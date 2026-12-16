@@ -1,0 +1,165 @@
+--- base/MANIFEST.in
++++ candidate/MANIFEST.in
+@@ -4509,3 +4509,62 @@
+ include tools/hia_current_composition_canonical_profile.py
+ include tools/author_hia_current_composition_distribution_frontend.py
+ include tests/test_hia_current_composition_canonical_profile.py
++
++# Explicit current budgeted Core components and ordinary producer entry.
++include docs/HIA_ADMITTED_CORE_PROJECTION.md
++include docs/HIA_CURRENT_BUDGETED_CFG_PROFILE.md
++include docs/HIA_CURRENT_BUDGETED_CORE_COMPILER.md
++include docs/HIA_CURRENT_BUDGETED_CORE_PROFILE.md
++include docs/HIA_CURRENT_BUDGETED_LOOP_PROFILE.md
++include docs/HIA_CURRENT_BUDGETED_WORD_PROFILE.md
++include examples/hia_bootstrap/current_budgeted_cfg_frontend.hepta
++include examples/hia_bootstrap/current_budgeted_cfg_linker.hepta
++include examples/hia_bootstrap/current_budgeted_cfg_object.hepta
++include examples/hia_bootstrap/current_budgeted_core_frontend.hepta
++include examples/hia_bootstrap/current_budgeted_core_linker.hepta
++include examples/hia_bootstrap/current_budgeted_core_object.hepta
++include examples/hia_bootstrap/current_budgeted_loop_frontend.hepta
++include examples/hia_bootstrap/current_budgeted_loop_linker.hepta
++include examples/hia_bootstrap/current_budgeted_loop_object.hepta
++include examples/hia_bootstrap/current_budgeted_word_frontend.hepta
++include examples/hia_bootstrap/current_budgeted_word_linker.hepta
++include examples/hia_bootstrap/current_budgeted_word_object.hepta
++include hepta/hia_admitted_core_projection.py
++include hepta/hia_current_budgeted_cfg_contract.py
++include hepta/hia_current_budgeted_cfg_native.py
++include hepta/hia_current_budgeted_core_compiler.py
++include hepta/hia_current_budgeted_core_contract.py
++include hepta/hia_current_budgeted_core_native.py
++include hepta/hia_current_budgeted_loop_contract.py
++include hepta/hia_current_budgeted_loop_native.py
++include hepta/hia_current_budgeted_word_contract.py
++include hepta/hia_current_budgeted_word_native.py
++include tests/test_hia_admitted_core_projection.py
++include tests/test_hia_current_budgeted_cfg_profile.py
++include tests/test_hia_current_budgeted_core_compiler.py
++include tests/test_hia_current_budgeted_core_profile.py
++include tests/test_hia_current_budgeted_loop_profile.py
++include tests/test_hia_current_budgeted_word_profile.py
++include tools/build_hia_current_budgeted_core_components.py
++include tools/generate_hia_current_budgeted_cfg_frontend.py
++include tools/generate_hia_current_budgeted_cfg_linker.py
++include tools/generate_hia_current_budgeted_cfg_object.py
++include tools/generate_hia_current_budgeted_core_frontend.py
++include tools/generate_hia_current_budgeted_core_linker.py
++include tools/generate_hia_current_budgeted_core_object.py
++include tools/generate_hia_current_budgeted_loop_frontend.py
++include tools/generate_hia_current_budgeted_loop_linker.py
++include tools/generate_hia_current_budgeted_loop_object.py
++include tools/generate_hia_current_budgeted_word_frontend.py
++include tools/generate_hia_current_budgeted_word_linker.py
++include tools/generate_hia_current_budgeted_word_object.py
++include tools/hia_current_budgeted_cfg_author.py
++include tools/hia_current_budgeted_core_author.py
++include tools/hia_current_budgeted_loop_author.py
++include tools/hia_current_budgeted_word_author.py
++include tools/prepare_hia_current_budgeted_cfg_requests.py
++include tools/prepare_hia_current_budgeted_core_compiler.py
++include tools/prepare_hia_current_budgeted_core_requests.py
++include tools/prepare_hia_current_budgeted_loop_requests.py
++include tools/prepare_hia_current_budgeted_word_requests.py
++include tools/prepare_hia_current_compiler_read_projection.py
+--- base/tools/hia_selfhost_contract.py
++++ candidate/tools/hia_selfhost_contract.py
+@@ -1014,6 +1014,64 @@
+ )
+ 
+ SOURCE_FILES = (
++    # Explicit current budgeted Core components and ordinary producer entry.
++    'docs/HIA_ADMITTED_CORE_PROJECTION.md',
++    'docs/HIA_CURRENT_BUDGETED_CFG_PROFILE.md',
++    'docs/HIA_CURRENT_BUDGETED_CORE_COMPILER.md',
++    'docs/HIA_CURRENT_BUDGETED_CORE_PROFILE.md',
++    'docs/HIA_CURRENT_BUDGETED_LOOP_PROFILE.md',
++    'docs/HIA_CURRENT_BUDGETED_WORD_PROFILE.md',
++    'examples/hia_bootstrap/current_budgeted_cfg_frontend.hepta',
++    'examples/hia_bootstrap/current_budgeted_cfg_linker.hepta',
++    'examples/hia_bootstrap/current_budgeted_cfg_object.hepta',
++    'examples/hia_bootstrap/current_budgeted_core_frontend.hepta',
++    'examples/hia_bootstrap/current_budgeted_core_linker.hepta',
++    'examples/hia_bootstrap/current_budgeted_core_object.hepta',
++    'examples/hia_bootstrap/current_budgeted_loop_frontend.hepta',
++    'examples/hia_bootstrap/current_budgeted_loop_linker.hepta',
++    'examples/hia_bootstrap/current_budgeted_loop_object.hepta',
++    'examples/hia_bootstrap/current_budgeted_word_frontend.hepta',
++    'examples/hia_bootstrap/current_budgeted_word_linker.hepta',
++    'examples/hia_bootstrap/current_budgeted_word_object.hepta',
++    'hepta/hia_admitted_core_projection.py',
++    'hepta/hia_current_budgeted_cfg_contract.py',
++    'hepta/hia_current_budgeted_cfg_native.py',
++    'hepta/hia_current_budgeted_core_compiler.py',
++    'hepta/hia_current_budgeted_core_contract.py',
++    'hepta/hia_current_budgeted_core_native.py',
++    'hepta/hia_current_budgeted_loop_contract.py',
++    'hepta/hia_current_budgeted_loop_native.py',
++    'hepta/hia_current_budgeted_word_contract.py',
++    'hepta/hia_current_budgeted_word_native.py',
++    'tests/test_hia_admitted_core_projection.py',
++    'tests/test_hia_current_budgeted_cfg_profile.py',
++    'tests/test_hia_current_budgeted_core_compiler.py',
++    'tests/test_hia_current_budgeted_core_profile.py',
++    'tests/test_hia_current_budgeted_loop_profile.py',
++    'tests/test_hia_current_budgeted_word_profile.py',
++    'tools/build_hia_current_budgeted_core_components.py',
++    'tools/generate_hia_current_budgeted_cfg_frontend.py',
++    'tools/generate_hia_current_budgeted_cfg_linker.py',
++    'tools/generate_hia_current_budgeted_cfg_object.py',
++    'tools/generate_hia_current_budgeted_core_frontend.py',
++    'tools/generate_hia_current_budgeted_core_linker.py',
++    'tools/generate_hia_current_budgeted_core_object.py',
++    'tools/generate_hia_current_budgeted_loop_frontend.py',
++    'tools/generate_hia_current_budgeted_loop_linker.py',
++    'tools/generate_hia_current_budgeted_loop_object.py',
++    'tools/generate_hia_current_budgeted_word_frontend.py',
++    'tools/generate_hia_current_budgeted_word_linker.py',
++    'tools/generate_hia_current_budgeted_word_object.py',
++    'tools/hia_current_budgeted_cfg_author.py',
++    'tools/hia_current_budgeted_core_author.py',
++    'tools/hia_current_budgeted_loop_author.py',
++    'tools/hia_current_budgeted_word_author.py',
++    'tools/prepare_hia_current_budgeted_cfg_requests.py',
++    'tools/prepare_hia_current_budgeted_core_compiler.py',
++    'tools/prepare_hia_current_budgeted_core_requests.py',
++    'tools/prepare_hia_current_budgeted_loop_requests.py',
++    'tools/prepare_hia_current_budgeted_word_requests.py',
++    'tools/prepare_hia_current_compiler_read_projection.py',
+     # Explicit current1913 ordinary interface; execution remains unbound.
+     "docs/HIA_CURRENT_COMPOSITION_ORDINARY_V1.json",
+     "tools/hia_current_composition_canonical_profile.py",
+--- base/setup.py
++++ candidate/setup.py
+@@ -44,6 +44,10 @@
+     'docs/HIA_SELFHOST_BORROWED_CONTAINER.json',
+     'hepta/hia_selfhost_borrowed_native.py',
+ )
++
++# Explicit raw-source resources for the current budgeted Core component.
++# This copies source data only and does not select or execute native code.
++CURRENT_BUDGETED_CORE_RESOURCES = ('examples/hia_bootstrap/current_budgeted_core_frontend.hepta', 'examples/hia_bootstrap/current_budgeted_core_object.hepta', 'examples/hia_bootstrap/current_budgeted_core_linker.hepta')
+ 
+ def agent_resources():
+     tree=ast.parse((ROOT/'hepta/hia_agent_contract.py').read_text())
+@@ -138,6 +142,7 @@
+                  + VM_INTEGER_SCALAR_RESOURCES + NOMINAL_BYTE_BOUNDARY_RESOURCES)
+         names = names + typed_program_resources(names)
+         names = names + public_selfhost_resources(names)
++        names = names + tuple(name for name in CURRENT_BUDGETED_CORE_RESOURCES if name not in names)
+         for name in names + tuple(name for name in SELFHOST_BORROWED_RESOURCES if name not in names):
+             source=ROOT/name
+             if not source.is_file():raise ValueError('missing Agent package resource: '+name)
+--- base/tools/build_hia_json_preflight.py
++++ candidate/tools/build_hia_json_preflight.py
+@@ -102,6 +102,9 @@
+     'borrowed-cfg-module-object': ('borrowed_cfg_module_object', 'borrowed-cfg-module-object'),
+     'borrowed-cfg-module-frontend': ('borrowed_cfg_module_frontend', 'borrowed-cfg-module-frontend'),
+     'borrowed-cfg-module-linker': ('borrowed_cfg_module_linker', 'borrowed-cfg-module-linker'),
++    'current-budgeted-core-frontend': ('current_budgeted_core_frontend', 'current-budgeted-core-frontend'),
++    'current-budgeted-core-object': ('current_budgeted_core_object', 'current-budgeted-core-object'),
++    'current-budgeted-core-linker': ('current_budgeted_core_linker', 'current-budgeted-core-linker'),
+     'candidate-budget': ('candidate_budget', 'candidate-budget'),
+     'agent-journal': ('agent_journal', 'agent-journal'),
+     'journal-cost': ('agent_journal_transport', 'journal-cost'),
