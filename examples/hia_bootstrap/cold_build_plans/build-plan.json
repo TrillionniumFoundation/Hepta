@@ -1138,9 +1138,9 @@
       "id": 3,
       "name": "complete-vms",
       "plan": "examples/hia_bootstrap/cold_build_plans/03-complete-vms.hiacases",
-      "plan_sha256": "7cad2f35f2d6caf0a9dde2c0bdc731b74d4fc8d5dd62543c7c849f126adbcf58",
-      "plan_bytes": 16695,
-      "nodes": 295,
+      "plan_sha256": "5821ae0d4e95dd92f0503958ff1207b4b364fe18f0ab972bfadb77f5422749c6",
+      "plan_bytes": 28387,
+      "nodes": 499,
       "bindings": [
         {
           "alias": "fast",
@@ -1200,10 +1200,22 @@
           "kind": 1,
           "index": 0,
           "source": "examples/hia_bootstrap/cold_export_reference_vm.hepta"
+        },
+        {
+          "alias": "source-11",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/cold_reference_word/owned_reference.hepta"
+        },
+        {
+          "alias": "source-12",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/cold_reference_word/cold_export_reference_vm.hepta"
         }
       ],
       "publication_start": 64,
-      "publication_count": 2,
+      "publication_count": 4,
       "publications": [
         {
           "name": "artifact-007-vm",
@@ -1218,9 +1230,23 @@
           "mode": 320,
           "flags": 1,
           "max_bytes": 67108864
+        },
+        {
+          "name": "artifact-056-reference_word_vm",
+          "path": "roots/artifact-056-reference_word_vm",
+          "mode": 320,
+          "flags": 1,
+          "max_bytes": 67108864
+        },
+        {
+          "name": "artifact-057-reference_word_vm_30m",
+          "path": "roots/artifact-057-reference_word_vm_30m",
+          "mode": 320,
+          "flags": 1,
+          "max_bytes": 67108864
         }
       ],
-      "peak_handle": 33
+      "peak_handle": 37
     },
     {
       "id": 4,
@@ -1426,7 +1452,7 @@
           "source": "examples/hia_bootstrap/cold_plans/modified-chain.hiacases"
         }
       ],
-      "publication_start": 66,
+      "publication_start": 68,
       "publication_count": 1,
       "publications": [
         {
@@ -1643,7 +1669,7 @@
           "source": "examples/hia_bootstrap/cold_plans/original-resource.hiacases"
         }
       ],
-      "publication_start": 67,
+      "publication_start": 69,
       "publication_count": 1,
       "publications": [
         {
@@ -1677,12 +1703,12 @@
         {
           "alias": "tmp-plan-inventory-0",
           "kind": 2,
-          "index": 66
+          "index": 68
         },
         {
           "alias": "tmp-plan-inventory-1",
           "kind": 2,
-          "index": 67
+          "index": 69
         },
         {
           "alias": "captured-source-manifest",
@@ -1720,7 +1746,7 @@
           "alias": "source-10",
           "kind": 1,
           "index": 0,
-          "source": "examples/hia_bootstrap/cold_bundle_recipe.hiadat"
+          "source": "examples/hia_bootstrap/cold_reference_word_current/cold_bundle_recipe.hiadat"
         },
         {
           "alias": "tmp-descriptor-compose",
@@ -1831,7 +1857,7 @@
           "index": 38
         }
       ],
-      "publication_start": 68,
+      "publication_start": 70,
       "publication_count": 4,
       "publications": [
         {
@@ -2330,6 +2356,20 @@
       "max_bytes": 67108864
     },
     {
+      "name": "artifact-056-reference_word_vm",
+      "path": "roots/artifact-056-reference_word_vm",
+      "mode": 320,
+      "flags": 1,
+      "max_bytes": 67108864
+    },
+    {
+      "name": "artifact-057-reference_word_vm_30m",
+      "path": "roots/artifact-057-reference_word_vm_30m",
+      "mode": 320,
+      "flags": 1,
+      "max_bytes": 67108864
+    },
+    {
       "name": "tmp-plan-inventory-0",
       "path": "",
       "mode": 256,
@@ -2485,6 +2525,9 @@
     "examples/hia_bootstrap/cold_qualification_mutation.hepta",
     "examples/hia_bootstrap/cold_qualification_util.hepta",
     "examples/hia_bootstrap/cold_reference_kernel_linker.hepta",
+    "examples/hia_bootstrap/cold_reference_word/cold_export_reference_vm.hepta",
+    "examples/hia_bootstrap/cold_reference_word/owned_reference.hepta",
+    "examples/hia_bootstrap/cold_reference_word_current/cold_bundle_recipe.hiadat",
     "examples/hia_bootstrap/cold_replay_owner.hepta",
     "examples/hia_bootstrap/cold_replay_owner_packer.hepta",
     "examples/hia_bootstrap/cold_sha256_alias_packer.hepta",
@@ -2537,5 +2580,5 @@
   ],
   "target_compiler_required": false,
   "maximum_stage_imports": 40,
-  "total_nodes": 4751
+  "total_nodes": 4955
 }
