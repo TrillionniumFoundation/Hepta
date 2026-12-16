@@ -19,7 +19,10 @@ from hashlib import sha256
 
 ORIGINAL_SOURCE_SHA256 = '3e46c5eecde17bbece909614018a2566aed2a8a319a6343c1f5d2bf94e8ec99f'
 BEFORE = '            fingerprint = chunk_fingerprint(w, 700000, count)'
-AFTER = '            fingerprint = raw_index_fingerprint(w, count)'
+AFTER = ('            if count <= 512:\n'
+         '                fingerprint = chunk_fingerprint(w, 700000, count)\n'
+         '            else:\n'
+         '                fingerprint = raw_index_fingerprint(w, count)')
 HELPER = '''
 def raw_index_fingerprint(w:mutbuf, size:u64) -> u64:
     if size <= 512:

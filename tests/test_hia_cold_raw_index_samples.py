@@ -276,6 +276,20 @@ class RawIndexSamplesTests(unittest.TestCase):
                 self.assertIn(('unpack_chunk', size), events)
                 self.assertIn(('chunk_equal', 1), events)
 
+    def test_short_archive_chunks_keep_the_direct_original_call(self):
+        rng = random.Random(42021)
+        for size in (64, 65, 511, 512, 513, 1024):
+            model = ScalarDataModel(self.new)
+            actual = model.env['raw_index_fingerprint']
+            def observe(*args, _actual=actual):
+                model.events.append(('sample_selector', args[1]))
+                return _actual(*args)
+            model.env['raw_index_fingerprint'] = observe
+            raw = rng.randbytes(size)
+            wire, events, _ = model.run_candidate(raw, raw)
+            self.assertEqual(decode_chunk(wire, raw), raw)
+            self.assertEqual(any(e[0] == 'sample_selector' for e in events), size > 512)
+
     def test_equal_samples_with_different_bytes_use_original_pack_path(self):
         prior = random.Random(42019).randbytes(1024)
         span = len(prior)-8
