@@ -1014,6 +1014,12 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    # Explicit current Core pipeline native-source selection.
+    "docs/HIA_CURRENT_CORE_PIPELINE_SOURCE_PROFILE.md",
+    "tests/test_hia_current_core_pipeline_native_profile.py",
+    "tools/generate_hia_current_core_pipeline_worker_sources.py",
+    "tools/hia_current_core_pipeline_native_prepare.py",
+    "tools/hia_current_core_pipeline_native_profile.py",
     # Explicit current Core component CLI; no installed/default selection.
     'docs/HIA_CURRENT_CORE_COMPONENT_PIPELINE.md',
     'examples/hia_bootstrap/current_core_pipeline_packer.hepta',
