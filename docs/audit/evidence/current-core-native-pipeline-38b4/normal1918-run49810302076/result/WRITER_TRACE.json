@@ -1,0 +1,434 @@
+{
+  "schema": "hia.current-core-pipeline.original-normal-writer-trace.v1",
+  "source": "fe62f0480cb718afe8a41a6400768f5be3fb4a87",
+  "run": 49810302076,
+  "job": 153465277146,
+  "original_observer_status": "FAIL",
+  "original_failure_not_overridden": true,
+  "original_allowlist_modified": false,
+  "normal_calls_reexecuted": false,
+  "complete_content_and_mode_maps": 11446,
+  "complete_physical_maps": 11446,
+  "physical_changes": 84,
+  "content_changes": 14,
+  "exact_physical_rows": "The original raw maps and PHYSICAL_FAILURE_DATA.json preserve all integer nanoseconds without JavaScript numeric reserialization.",
+  "traced_writes": [
+    {
+      "path": "docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json",
+      "call": "worker-native-authority",
+      "entry": "tools/generate_hia_current_core_pipeline_worker_sources.py@5e7cdfdc69790e4a96d922808384d2f2faba1129",
+      "writer": "tools/generate_hia_artifact_page_manifest.py@7cc606d1a416eef1e4b30f7f5b27e663ec516213",
+      "relation": "Wrapper lines 39-47 explicitly run legacy-scheduler-64k-v1 without --check before the current profile. profile_paths lines 39-44 return the legacy MODEL_PATH; main lines 211-219 writes all three outputs unconditionally in the non-check branch, including a byte-equal legacy JSON."
+    },
+    {
+      "paths": [
+        "examples/hia_bootstrap/cold_plans/base.json",
+        "examples/hia_bootstrap/cold_plans/reference-names.json"
+      ],
+      "call": "source-qualification-phases",
+      "writer": "tools/generate_hia_cold_source_phase_plans.py@470542459105883d292d6e1b968bc91a1f229e3b",
+      "relation": "source_outputs lines 495-507 explicitly composes base/reference-names and emits plan.describe JSON. generate lines 520-526 uses changed only for reporting/check refusal, then writes every output when check=False. main lines 539-542 requires the selected root and calls this generate."
+    }
+  ],
+  "actual_calls": [
+    {
+      "argv": [
+        "/home/runner/work/_temp/hia-fresh-preseed-venv/bin/python",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,runpy;sys.path.insert(0,'/home/runner/work/Hepta/Hepta/product');sys.argv=['tools.generate_hia_current_core_pipeline_worker_sources']+ ['--native-source-authority', '/home/runner/work/Hepta/Hepta/product/docs/HIA_NATIVE_SOURCE_AUTHORITY.json', '--ndu-profile', 'current-base-ndu-v1'];runpy.run_module('tools.generate_hia_current_core_pipeline_worker_sources',run_name='__main__')"
+      ],
+      "label": "worker-native-authority",
+      "process_ownership": {
+        "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 8718871,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 103486192223
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 2408,
+            "pid": 2409,
+            "ppid": 2408,
+            "sid": 2408,
+            "start_ticks": 6869
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 68693557665,
+            "pid": 2409
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 68693612628,
+            "pgid": 2408,
+            "pid": 2409,
+            "ppid": 2408,
+            "sid": 2408,
+            "start_ticks": 6869
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 103486189439,
+            "pid": 2409,
+            "si_code": 1,
+            "si_status": 0
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 103490911506,
+            "pid": 2409,
+            "returncode": 0,
+            "start_ticks": 6869
+          }
+        ],
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+        "interrupted_signals": [],
+        "parent_pid": 2402,
+        "platform": "linux",
+        "preparation_completed": true,
+        "qualification_pid": 2409,
+        "qualification_seconds": 120,
+        "qualification_started": true,
+        "receipt_sha256": "94f10c9557e6f8b9b7d51ced2f2669502dd5e82ca004f881cf75a7bc10984b3f",
+        "request_sha256": "bf74d68dfcdac876b7775ab11a0faaf918e215babe50d76118abeb93bb25e4ab",
+        "returncode": 0,
+        "schema": "hepta.hia.selfhost-process-owner.v1",
+        "status": "OWNED_PROCESS_COMPLETED",
+        "subreaper_enabled": true,
+        "supervisor_pid": 2408,
+        "supervisor_returncode": 0,
+        "terminated_descendants": 0,
+        "timed_out": false,
+        "work_deadline_ns": 188526595018,
+        "work_started_ns": 68526595018
+      },
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 4973,
+        "sha256": "ef04e42f9417aca0021743a587f54a3ff19472502da29062c8fb5cb5675ddf9c"
+      },
+      "wall_elapsed_ns": 34987002521
+    },
+    {
+      "argv": [
+        "/home/runner/work/_temp/hia-fresh-preseed-venv/bin/python",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,runpy;sys.path.insert(0,'/home/runner/work/Hepta/Hepta/product');sys.argv=['tools.generate_hia_cold_source_phase_plans']+ ['--source', '/home/runner/work/Hepta/Hepta/product'];runpy.run_module('tools.generate_hia_cold_source_phase_plans',run_name='__main__')"
+      ],
+      "label": "source-qualification-phases",
+      "process_ownership": {
+        "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 8724717,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 105478633694
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 2450,
+            "pid": 2451,
+            "ppid": 2450,
+            "sid": 2450,
+            "start_ticks": 10368
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 103683957553,
+            "pid": 2451
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 103684043372,
+            "pgid": 2450,
+            "pid": 2451,
+            "ppid": 2450,
+            "sid": 2450,
+            "start_ticks": 10368
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 105478630038,
+            "pid": 2451,
+            "si_code": 1,
+            "si_status": 0
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 105483286880,
+            "pid": 2451,
+            "returncode": 0,
+            "start_ticks": 10368
+          }
+        ],
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+        "interrupted_signals": [],
+        "parent_pid": 2402,
+        "platform": "linux",
+        "preparation_completed": true,
+        "qualification_pid": 2451,
+        "qualification_seconds": 120,
+        "qualification_started": true,
+        "receipt_sha256": "19d3c0ca4949df57d21a9f21cb408f5a14e23d7d934b6a46f8b94ca131fa1b0e",
+        "request_sha256": "9dbff0597728f397a7f4f7552b6df66d43ce9d0b4b4889911fca3a6b8f60b976",
+        "returncode": 0,
+        "schema": "hepta.hia.selfhost-process-owner.v1",
+        "status": "OWNED_PROCESS_COMPLETED",
+        "subreaper_enabled": true,
+        "supervisor_pid": 2450,
+        "supervisor_returncode": 0,
+        "terminated_descendants": 0,
+        "timed_out": false,
+        "work_deadline_ns": 223514220258,
+        "work_started_ns": 103514220258
+      },
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1164,
+        "sha256": "650064772f38fa4b6e97e7865f6481d8afafa42f694b7cd856d626f3f58763cc"
+      },
+      "wall_elapsed_ns": 2020994452
+    },
+    {
+      "argv": [
+        "/home/runner/work/_temp/hia-fresh-preseed-venv/bin/python",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,runpy;sys.path.insert(0,'/home/runner/work/Hepta/Hepta/product');sys.argv=['tools.generate_hia_current_core_pipeline_worker_sources']+ ['--native-source-authority', '/home/runner/work/Hepta/Hepta/product/docs/HIA_NATIVE_SOURCE_AUTHORITY.json', '--ndu-profile', 'current-base-ndu-v1', '--check'];runpy.run_module('tools.generate_hia_current_core_pipeline_worker_sources',run_name='__main__')"
+      ],
+      "label": "worker-native-authority-check",
+      "process_ownership": {
+        "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 8678545,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 161804198054
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 2462,
+            "pid": 2463,
+            "ppid": 2462,
+            "sid": 2462,
+            "start_ticks": 13770
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 137707557415,
+            "pid": 2463
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 137707612418,
+            "pgid": 2462,
+            "pid": 2463,
+            "ppid": 2462,
+            "sid": 2462,
+            "start_ticks": 13770
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 161804195120,
+            "pid": 2463,
+            "si_code": 1,
+            "si_status": 0
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 161808844419,
+            "pid": 2463,
+            "returncode": 0,
+            "start_ticks": 13770
+          }
+        ],
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+        "interrupted_signals": [],
+        "parent_pid": 2402,
+        "platform": "linux",
+        "preparation_completed": true,
+        "qualification_pid": 2463,
+        "qualification_seconds": 120,
+        "qualification_started": true,
+        "receipt_sha256": "b0876e410cde29c31d420bdf59a404f5d1df51756a6946f45df6525b7c41b1f9",
+        "request_sha256": "2be3cebee341bf4b7125337d4edf80aa210c12646b2b51b3ae3bf523ee24d428",
+        "returncode": 0,
+        "schema": "hepta.hia.selfhost-process-owner.v1",
+        "status": "OWNED_PROCESS_COMPLETED",
+        "subreaper_enabled": true,
+        "supervisor_pid": 2462,
+        "supervisor_returncode": 0,
+        "terminated_descendants": 0,
+        "timed_out": false,
+        "work_deadline_ns": 257540461816,
+        "work_started_ns": 137540461816
+      },
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 4971,
+        "sha256": "ca1f75ca3c23aa367a9953b585797b52e1eb7ca096af52f9fd2df95e567a4cfb"
+      },
+      "wall_elapsed_ns": 24319893321
+    },
+    {
+      "argv": [
+        "/home/runner/work/_temp/hia-fresh-preseed-venv/bin/python",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,runpy;sys.path.insert(0,'/home/runner/work/Hepta/Hepta/product');sys.argv=['tools.generate_hia_cold_source_phase_plans']+ ['--source', '/home/runner/work/Hepta/Hepta/product', '--check'];runpy.run_module('tools.generate_hia_cold_source_phase_plans',run_name='__main__')"
+      ],
+      "label": "source-qualification-phases-check",
+      "process_ownership": {
+        "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 8565137,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 170818206611
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 2507,
+            "pid": 2508,
+            "ppid": 2507,
+            "sid": 2507,
+            "start_ticks": 16904
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 169044858049,
+            "pid": 2508
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 169044914214,
+            "pgid": 2507,
+            "pid": 2508,
+            "ppid": 2507,
+            "sid": 2507,
+            "start_ticks": 16904
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 170818202174,
+            "pid": 2508,
+            "si_code": 1,
+            "si_status": 0
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 170822827258,
+            "pid": 2508,
+            "returncode": 0,
+            "start_ticks": 16904
+          }
+        ],
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+        "interrupted_signals": [],
+        "parent_pid": 2402,
+        "platform": "linux",
+        "preparation_completed": true,
+        "qualification_pid": 2508,
+        "qualification_seconds": 120,
+        "qualification_started": true,
+        "receipt_sha256": "2c99b4bb70e56e5f7e6537174c83695fb4f7e82f0fd22d78c676558eca6ec606",
+        "request_sha256": "6392a537f0563a0b5c75affeda403e6593cb204ec72f1af688247c9bcae206db",
+        "returncode": 0,
+        "schema": "hepta.hia.selfhost-process-owner.v1",
+        "status": "OWNED_PROCESS_COMPLETED",
+        "subreaper_enabled": true,
+        "supervisor_pid": 2507,
+        "supervisor_returncode": 0,
+        "terminated_descendants": 0,
+        "timed_out": false,
+        "work_deadline_ns": 288878377345,
+        "work_started_ns": 168878377345
+      },
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1164,
+        "sha256": "683327ffa7fd62a52a2af64237f8fb2f4265c9e5669c1b5b040ec620252c53d6"
+      },
+      "wall_elapsed_ns": 1971063079
+    }
+  ],
+  "independent_peer": "e840c8ac867d29b97085e8c6a701ef6c408b13c0",
+  "physical_conclusion": "Exactly three outside-domain files have complete identical bytes/mode/Git and differ only in mtime_ns/ctime_ns. Their original rejection remains FAIL. No prepared.index was present or fabricated.",
+  "after_source": "5851ea5204d12190c0ca5df701148313b8c89951",
+  "after_tree": "d49631cbd321252e44278184564a51c81e5e48e6",
+  "scope": {
+    "project_imports": 0,
+    "normal_reruns": 0,
+    "whole_cold_qualified": false,
+    "installation_qualified": false,
+    "native_cli_qualified": false
+  }
+}
