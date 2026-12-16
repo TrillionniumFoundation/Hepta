@@ -1,5 +1,6 @@
 """First-use broker controls do not count a scripted solve as Agent evidence."""
 from pathlib import Path
+import json
 import tempfile
 import unittest
 
@@ -26,7 +27,7 @@ class FirstUseTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 trial.prepare(root, "first_use_fixture", task())
             result = trial.invoke(root, {"method": "tools/list"})
-            self.assertEqual({t["name"] for t in result["response"]["tools"]}, trial.EXPECTED_TOOLS)
+            self.assertEqual(result["response"]["tools"], trial.read(root / "public/catalog.json")["tools"])
             self.assertFalse(result["response"]["formal_mcp_discovery"])
             with self.assertRaisesRegex(trial.TrialRejected, "call allowance"):
                 trial.invoke(root, {"method": "tools/list"})
@@ -115,6 +116,33 @@ class FirstUseTests(unittest.TestCase):
             self.assertFalse(judged["task_success"])
             self.assertEqual(judged["p1_acceptance"], "HOLD")
             self.assertIn("catalog observation", judged["failure"]["message"])
+
+    def test_actual_catalog_profiles_and_complete_legacy_domain(self):
+        from hepta.hia_agent_contract_profile import _CATALOGS
+        from tools.qualify_hia_mcp_whole_wire_admission import LEGACY_TOOLS, catalog_roles
+        legacy = {"tools": [{"name": name} for name in LEGACY_TOOLS]}
+        self.assertEqual(trial.catalog_tools(legacy), trial.EXPECTED_TOOLS)
+        self.assertEqual(catalog_roles(list(LEGACY_TOOLS)),
+                         {"resource": 12, "history": 13, "job_status": 16, "job_cancel": 17})
+        for _digest, raw in _CATALOGS.values():
+            catalog = json.loads(raw)
+            self.assertEqual(trial.catalog_tools(catalog), trial.SLOT_TOOLS)
+            self.assertEqual(catalog_roles([row["name"] for row in catalog["tools"]]),
+                             {"resource": 13, "history": 14, "job_status": 17, "job_cancel": 18})
+
+    def test_unknown_duplicate_missing_and_reordered_wire_domains_refused(self):
+        from tools.qualify_hia_mcp_whole_wire_admission import LEGACY_TOOLS, catalog_roles
+        for names in (LEGACY_TOOLS[:-1], (*LEGACY_TOOLS, "request_history"),
+                      (*LEGACY_TOOLS, "hia_slot_status", "hia_slot_status")):
+            with self.assertRaises(trial.TrialRejected):
+                trial.catalog_tools({"tools": [{"name": name} for name in names]})
+            with self.assertRaises(ValueError):
+                catalog_roles(names)
+        with self.assertRaises(ValueError):
+            catalog_roles(tuple(reversed(LEGACY_TOOLS)))
+        for value in ({}, {"tools": None}, {"tools": [{"name": None}]}):
+            with self.assertRaises(trial.TrialRejected):
+                trial.catalog_tools(value)
 
 
 if __name__ == "__main__":

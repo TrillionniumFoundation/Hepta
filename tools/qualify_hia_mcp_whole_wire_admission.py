@@ -35,6 +35,20 @@ GUARD = b"\x9d" * 64
 CATALOG = "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json"
 PROFILES = "tests/fixtures/hia_mcp_sdk_wire_profiles.json"
 BUILD_SCHEMA = "hepta.hia.mcp-whole-wire-component-build.v1"
+LEGACY_TOOLS = (
+    "hia_describe", "hia_artifact", "hia_read", "hia_context", "hia_inspect",
+    "hia_candidate", "hia_verify", "hia_emit", "hia_evaluate", "hia_adopt", "hia_rollback",
+)
+
+
+def catalog_roles(tools):
+    """Bind native dispatch ordinals to either complete reviewed public order."""
+    if type(tools) not in (list, tuple) or tuple(tools) not in (
+            LEGACY_TOOLS, (*LEGACY_TOOLS, "hia_slot_status")):
+        raise ValueError("this qualification requires the reviewed eleven or slot tool order")
+    count = len(tools)
+    return {"resource": count + 1, "history": count + 2,
+            "job_status": count + 5, "job_cancel": count + 6}
 
 
 def digest(raw):
@@ -254,6 +268,7 @@ def raw_request(method, params, *, extra=b""):
 
 
 def exercise(session, tools, *, http, initialization, job_controls):
+    roles = catalog_roles(tools)
     first = session.call("initialize", request("initialize", {
         "protocolVersion": "2025-11-25", "capabilities": {},
         "clientInfo": {"name": "whole-wire-component-consumer", "version": "1"}}, "init"))
@@ -293,11 +308,11 @@ def exercise(session, tools, *, http, initialization, job_controls):
                      expected_id=json.dumps(identifier, separators=(",", ":"), ensure_ascii=True).encode())
     uri = rb'"hia:\/\/artifact\/kept\u002dbytes"'
     resource = raw_request("resources/read", b'{"uri":' + uri + b'}')
-    session.call("hia-resource", resource, dispatch=(5, 12), expected_arguments=uri)
+    session.call("hia-resource", resource, dispatch=(5, roles["resource"]), expected_arguments=uri)
     session.call("hia-resource-ignored-duplicate", raw_request("resources/read", b'{"uri":' + uri + b'}',
                  extra=b',"extra":0,"extra":0'), error="HIA resource wire admission refused")
     session.call("hia-resource-exact-wire-limit", b" " * (LIMIT - len(resource)) + resource,
-                 dispatch=(5, 12), expected_arguments=uri)
+                  dispatch=(5, roles["resource"]), expected_arguments=uri)
     session.call("hia-resource-over-wire-limit", b" " * (LIMIT + 1 - len(resource)) + resource,
                  error="HIA resource wire admission refused")
     if http:
@@ -305,14 +320,14 @@ def exercise(session, tools, *, http, initialization, job_controls):
                      error="HIA resource wire admission refused")
     else:
         session.call("stdio-one-bom-resource", b"\xef\xbb\xbf" + resource,
-                     dispatch=(5, 12), expected_arguments=uri)
+                      dispatch=(5, roles["resource"]), expected_arguments=uri)
     # These SDK controls have their own policy, outside HIA wire admission.
     history = raw_request("tools/call", b'{"name":"request_history","arguments":{"x":1,"x":1}}',
                           extra=b',"extra":1,"extra":1')
-    session.call("separate-history-policy", history, dispatch=(2, 13),
+    session.call("separate-history-policy", history, dispatch=(2, roles["history"]),
                  expected_arguments=b'{"x":1,"x":1}')
     if job_controls:
-        for ordinal, name in ((16, "hia_job_status_v1"), (17, "hia_job_cancel_v1")):
+        for ordinal, name in ((roles["job_status"], "hia_job_status_v1"), (roles["job_cancel"], "hia_job_cancel_v1")):
             arguments = b'{ "job_id" : "component-only-no-execution" }'
             session.call("separate-job-control-" + name,
                          raw_request("tools/call", b'{"name":' + json.dumps(name).encode()
@@ -345,8 +360,7 @@ def consume(manifest_path, output):
         if Path(path).is_absolute() or ".." in Path(path).parts or digest((ROOT / path).read_bytes()) != pin(expected):
             raise ValueError("captured author or consumer source changed")
     tools = [item["name"] for item in json.loads(catalog)["tools"]]
-    if len(tools) != 11 or len(set(tools)) != 11 or tools[0] != "hia_describe":
-        raise ValueError("this qualification requires the unchanged eleven-tool catalog")
+    catalog_roles(tools)
     captures, images = {}, {}
     for name, row in manifest["components"].items():
         if (row["source_path"] != paths[name] or digest(sources[name]) != row["source_sha256"]

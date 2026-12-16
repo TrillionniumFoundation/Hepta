@@ -35,6 +35,7 @@ SCHEMA = "hepta.hia.agent.first-use.v1"
 MAX_BYTES = 8 * 1024 * 1024
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}\Z")
 EXPECTED_TOOLS = frozenset("hia_describe hia_artifact hia_read hia_context hia_inspect hia_candidate hia_verify hia_emit hia_evaluate hia_adopt hia_rollback".split())
+SLOT_TOOLS = EXPECTED_TOOLS | {"hia_slot_status"}
 
 
 class TrialRejected(ValueError):
@@ -44,6 +45,20 @@ class TrialRejected(ValueError):
 def require(condition, message):
     if not condition:
         raise TrialRejected(message)
+
+
+def catalog_tools(catalog):
+    """Admit the retained public domain or its exact slot-observation extension."""
+    require(type(catalog) is dict and type(catalog.get("tools")) is list,
+            "a complete public tool catalog is required")
+    rows = catalog["tools"]
+    require(all(type(row) is dict and type(row.get("name")) is str for row in rows),
+            "public tool names must be strings")
+    names = [row["name"] for row in rows]
+    domain = frozenset(names)
+    require(len(names) == len(domain) and domain in (EXPECTED_TOOLS, SLOT_TOOLS),
+            "public tool catalog leaves the reviewed eleven or slot domain")
+    return domain
 
 
 def put(path, value):
@@ -81,7 +96,7 @@ def prepare(output, campaign_id, task, *, max_calls=128, wall_seconds=900):
     (output / "objects").mkdir()
     with closing(HIAAgentService(output / "state")) as service:
         catalog = service.catalog
-    require({tool["name"] for tool in catalog["tools"]} == EXPECTED_TOOLS, "eleven-tool domain contract changed")
+    catalog_tools(catalog)
     catalog_sha = put(output / "public/catalog.json", catalog)
     public_task = {"schema": SCHEMA, **task, "campaign_id": campaign_id, "target_slot": campaign_id,
         "source_sha256": program.sha256, "budget": {"max_calls": max_calls, "wall_seconds": wall_seconds},
@@ -225,12 +240,12 @@ def invoke(root, request=None, *, raw_request=None):
                 else:
                     require(request.get("method") == "tools/call", "only tools/list and tools/call are supported")
                     params = request.get("params")
-                    require(type(params) is dict and set(params) == {"name", "arguments"} and params["name"] in EXPECTED_TOOLS, "exact domain tool and arguments required")
+                    require(type(params) is dict and set(params) == {"name", "arguments"} and params["name"] in catalog_tools(service.catalog), "exact domain tool and arguments required")
                     arguments = params["arguments"]
                     require(type(arguments) is dict, "tool arguments must be an object")
                     if "request_key" in arguments:
                         require(type(arguments["request_key"]) is str and arguments["request_key"].startswith(task["campaign_id"] + "/"), "request_key is outside the registered campaign")
-                    if params["name"] in {"hia_adopt", "hia_rollback"}:
+                    if params["name"] in {"hia_adopt", "hia_rollback", "hia_slot_status"}:
                         require(arguments.get("target_slot") == task["target_slot"], "target_slot is outside the registered campaign")
                     response = service.call(params["name"], arguments)
                 outcome.update(status="returned", response=response,
@@ -265,7 +280,7 @@ def judge(root):
             "failure": None}
         try:
             discovered = [outcome for intent, outcome in events if (intent["request"] or {}).get("method") == "tools/list" and outcome["status"] == "returned"]
-            require(discovered and {tool["name"] for tool in discovered[0]["response"]["tools"]} == EXPECTED_TOOLS, "no actual domain tool catalog observation")
+            require(discovered and catalog_tools(discovered[0]["response"]) == catalog_tools(read(root / "public/catalog.json")), "no actual domain tool catalog observation")
             adoptions = [outcome["response"]["result"] for intent, outcome in events
                 if (intent["request"] or {}).get("method") == "tools/call" and (intent["request"] or {}).get("params", {}).get("name") == "hia_adopt"
                 and (outcome["response"] or {}).get("status") == "completed"]
