@@ -199,6 +199,49 @@ def integer_between(s:readbuf, w:mutbuf, node:u64, low:u64, high:u64) -> u64:
     return choose(value >= low and value <= high, 1, 0)
 '''
 
+# A separate exact u64 interval keeps the retained <=2**30 numeric path
+# and every old generated program byte-for-byte unchanged.
+UNSIGNED_U64_HELPER = r'''
+def unsigned_u64_integer(s:readbuf, w:mutbuf, node:u64) -> u64:
+    kind = get(w, node)
+    start = get(w, node + 24)
+    size = get(w, node + 32)
+    if kind == 3:
+        sign = byte(s, start) == 45
+        if sign:
+            start = start + 1
+            size = size - 1
+        if size == 0:
+            return 0
+        value = 0
+        index = 0
+        while index < size:
+            unit = byte(s, start + index)
+            if unit < 48 or unit > 57:
+                return 0
+            digit = unit - 48
+            if value > 1844674407370955161:
+                return 0
+            if value == 1844674407370955161 and digit > 5:
+                return 0
+            value = value * 10 + digit
+            index = index + 1
+        return choose(sign == 0 or value == 0, 1, 0)
+    if kind != 7 or widen(decimal_convert(s, w, start, size)) != 8:
+        return 0
+    bits = get(w, length(w) - 8192 + 8000)
+    exponent = (bits >> 52) & 2047
+    fraction = bits & 4503599627370495
+    if exponent == 0:
+        return choose(fraction == 0, 1, 0)
+    if (bits >> 63) != 0 or exponent < 1023 or exponent > 1086:
+        return 0
+    if exponent >= 1075:
+        return 1
+    mask = (1 << (1075 - exponent)) - 1
+    return choose((fraction & mask) == 0, 1, 0)
+'''
+
 PAYLOAD_HELPERS = r'''
 def hex_byte_pairs(w:mutbuf, start:u64, size:u64) -> u64:
     if size > 0 and byte(w, start + size - 1) == 10:
@@ -480,6 +523,8 @@ class Catalog:
                 reject('unrestricted_integer(s, w, node) == 0')
             elif type(low) is int and type(high) is int and 0 <= low <= high <= 1 << 30:
                 reject(f'integer_between(s, w, node, {low}, {high}) == 0')
+            elif type(low) is int and type(high) is int and low == 0 and high == END:
+                reject('unsigned_u64_integer(s, w, node) == 0')
             else:
                 raise ValueError('unsupported numeric bounds')
         elif kind == 'number':
@@ -729,8 +774,11 @@ def source_program(raw, *, profile='input'):
         raise ValueError('catalog enum exceeds uniqueness bitmap')
     rules = [rule for _, rule in catalog.rules.values() if rule]
     numeric = any('integer_between(' in rule for rule in rules)
+    wide_integer = any('unsigned_u64_integer(' in rule for rule in rules)
     if not numeric:
         helpers = helpers[:helpers.index('\ndef integer_between(')]
+    if wide_integer:
+        helpers += UNSIGNED_U64_HELPER
     extra = {'payload': PAYLOAD_HELPERS, 'plan': PLAN_HELPERS}.get(profile, '')
     scratch = NativeAgentPlanSchema.AUXILIARY_BYTES if profile == 'plan' else 8192
     source = '\n'.join((ENTRY, dispatch,
@@ -738,7 +786,7 @@ def source_program(raw, *, profile='input'):
         table('property_key', [(code, key) for key, code in catalog.keys.items()]),
         table('value_symbol', [(code, value) for value, code in catalog.symbols.items()]),
         helpers, extra, receipt, *rules, *catalog.shared_helpers.values(),
-        data_source(), decimal_program() if numeric else ''))
+        data_source(), decimal_program() if numeric or wide_integer else ''))
     return (source.replace('SCHEMA_AUXILIARY_BYTES', str(scratch))
             .replace('SCHEMA_MINIMUM_WORKSPACE', str(scratch + 128)))
 
