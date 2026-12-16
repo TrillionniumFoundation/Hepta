@@ -1,0 +1,73 @@
+{
+  "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+  "cleanup": {
+    "attempted": true,
+    "complete": true,
+    "deadline_exceeded": false,
+    "elapsed_ns": 675134,
+    "errors": [],
+    "leader_reaped": true,
+    "observed_echild": true,
+    "remaining_direct_children": [],
+    "started_ns": 9481605830934
+  },
+  "cleanup_seconds": 3,
+  "direct_and_adopted_children": [
+    {
+      "pgid": 83,
+      "pid": 84,
+      "ppid": 83,
+      "sid": 83,
+      "start_ticks": 940705
+    }
+  ],
+  "event_overflow": false,
+  "events": [
+    {
+      "kind": "qualification_started",
+      "monotonic_ns": 9407055887774,
+      "pid": 84
+    },
+    {
+      "kind": "owned_child_observed",
+      "monotonic_ns": 9407055936446,
+      "pgid": 83,
+      "pid": 84,
+      "ppid": 83,
+      "sid": 83,
+      "start_ticks": 940705
+    },
+    {
+      "kind": "qualification_exit_observed",
+      "monotonic_ns": 9481605825698,
+      "pid": 84,
+      "si_code": 1,
+      "si_status": 0
+    },
+    {
+      "kind": "owned_child_reaped",
+      "monotonic_ns": 9481606312246,
+      "pid": 84,
+      "returncode": 0,
+      "start_ticks": 940705
+    }
+  ],
+  "exit_observed_before_deadline": true,
+  "historical_descendant_inventory_complete": false,
+  "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+  "interrupted_signals": [],
+  "parent_pid": 2,
+  "platform": "linux",
+  "qualification_pid": 84,
+  "qualification_seconds": 180,
+  "qualification_started": true,
+  "receipt_sha256": "12c8dd350a8c52ec1cff9533dc6f7e4a380cdfa78d39a12285dd199353c0e593",
+  "request_sha256": "b9884216cb231eb9a9872c348f7ba41ad47899009ac0fc0f494582936ad14b99",
+  "returncode": 0,
+  "schema": "hepta.hia.selfhost-process-owner.v1",
+  "status": "OWNED_PROCESS_COMPLETED",
+  "subreaper_enabled": true,
+  "supervisor_pid": 83,
+  "supervisor_returncode": 0,
+  "timed_out": false
+}

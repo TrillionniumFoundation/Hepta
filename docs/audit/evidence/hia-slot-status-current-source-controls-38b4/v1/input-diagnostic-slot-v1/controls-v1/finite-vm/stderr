@@ -1,0 +1,16 @@
+test_complete_legacy_bytes_and_closed_ordered_domains (input_diagnostic_slot_controls.InputDiagnosticSlotControls.test_complete_legacy_bytes_and_closed_ordered_domains) ... ok
+test_both_current_complete_documents_keep_original_capacity (input_diagnostic_slot_controls.InputDiagnosticSlotControls.test_both_current_complete_documents_keep_original_capacity) ... FAIL
+test_actual_slot_diagnostic_and_original_selector_refusals (input_diagnostic_slot_controls.InputDiagnosticSlotControls.test_actual_slot_diagnostic_and_original_selector_refusals) ... ok
+
+======================================================================
+FAIL: test_both_current_complete_documents_keep_original_capacity (input_diagnostic_slot_controls.InputDiagnosticSlotControls.test_both_current_complete_documents_keep_original_capacity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/38b49c2e4241/runtime-38b4/slot-status-recovery-v2/input_diagnostic_slot_controls.py", line 108, in test_both_current_complete_documents_keep_original_capacity
+    self.assertLessEqual(c['operations'],8192)
+AssertionError: 8204 not less than or equal to 8192
+
+----------------------------------------------------------------------
+Ran 3 tests in 25.847s
+
+FAILED (failures=1)

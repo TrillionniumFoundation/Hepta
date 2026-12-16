@@ -1,0 +1,659 @@
+{
+  "catalog": "c703",
+  "catalog_pin": {
+    "bytes": 256442,
+    "git_blob": "ddb1d01b2836d2818964615fa4c33ee6f3605939",
+    "sha256": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87"
+  },
+  "comparison": "return or first trap; all three complete buffers; every attempted load/store including first refusal",
+  "completed_pairs_in_two_original_groups": 69,
+  "completed_pairs_repeated": 0,
+  "error": null,
+  "finite_fuel_equivalence": false,
+  "fixture_change": "worker_observation now has the schema-required null observation_operation",
+  "input_pins": [
+    {
+      "after": {
+        "bytes": 350429,
+        "git_blob": "69d99c636398511e92b6d183c22629050c9fe3d2",
+        "sha256": "3976a8feac3382196f7df580a3931031042060a03ecd1943afbe6c3aa7caf258"
+      },
+      "before": {
+        "bytes": 371777,
+        "git_blob": "8e59af6b8f6f2c83ce000b210de1fdcfe0596e97",
+        "sha256": "8cde56b0c291ad8eff913d0938d481d6427423de15321863c236956e30b81038"
+      },
+      "catalog": "c703",
+      "catalog_pin": {
+        "bytes": 256442,
+        "git_blob": "ddb1d01b2836d2818964615fa4c33ee6f3605939",
+        "sha256": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87"
+      },
+      "profile": "input"
+    },
+    {
+      "after": {
+        "bytes": 349667,
+        "git_blob": "87be60cb815c0aa78527edfc7cd45e66d19e146b",
+        "sha256": "392af805d133b7e3d5a1d907f323429528c3a59e1ac30d81e253375a24ba73c0"
+      },
+      "before": {
+        "bytes": 422458,
+        "git_blob": "04bde5e07f176b17699aa07f7caf0278cac875cd",
+        "sha256": "d39eae59cdccb942015544fa335ecf44c4815239a3980c73dd6cd301a2f41ef1"
+      },
+      "catalog": "c703",
+      "catalog_pin": {
+        "bytes": 256442,
+        "git_blob": "ddb1d01b2836d2818964615fa4c33ee6f3605939",
+        "sha256": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87"
+      },
+      "profile": "response"
+    },
+    {
+      "after": {
+        "bytes": 295753,
+        "git_blob": "984126b53fe498b0385ae3efb89745c52becd98e",
+        "sha256": "bfdebd7a76fbf022ae9cacd1ca32f171fc9ae1279878157dac7af523f8de1c20"
+      },
+      "before": {
+        "bytes": 318442,
+        "git_blob": "afafa578acd9dd3c71793baf5f0d94435537224a",
+        "sha256": "cdf30df1dec1ea458169281ee7ade7b8d892c4728efb62c9f0b8a054c0e90f21"
+      },
+      "catalog": "c703",
+      "catalog_pin": {
+        "bytes": 256442,
+        "git_blob": "ddb1d01b2836d2818964615fa4c33ee6f3605939",
+        "sha256": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87"
+      },
+      "profile": "verify"
+    }
+  ],
+  "native_execution": false,
+  "new_compared_pairs": 23,
+  "original_failure_preserved": true,
+  "prior_completed_pairs": 46,
+  "prior_result": {
+    "bytes": 40554,
+    "git_blob": "121d2e4d175a19511910686da8eaa49492759e4c",
+    "sha256": "63750f85cd7d5911bb9b2593d468bf225a8a1bd0f1e197234f5b44396298ad6d"
+  },
+  "rows": [
+    {
+      "access_count": 27875,
+      "access_sha256": "2c46f5fc453386bb4bdf2540054724504c9bb46565df4a9cdfd139354b71ac16",
+      "buffer_bytes": [
+        509,
+        6320,
+        23101
+      ],
+      "buffer_sha256": [
+        "1322d8de4b87b0899af57a7c491944a8a7551adabba2aaa244075f5de0381b1c",
+        "4a92095976d3cd02f4f4044ddfaa11cb7646abc9637ca0b4af138ba1d7701dd1",
+        "b7b328505835720d47dee34fe14105528160eddfef79a044e0298eb6aa8db6b8"
+      ],
+      "case": "complete",
+      "input": {
+        "bytes": 509,
+        "git_blob": "8f4737cdcc92ccbf7d02855115a68f265ac97d50",
+        "sha256": "1322d8de4b87b0899af57a7c491944a8a7551adabba2aaa244075f5de0381b1c"
+      },
+      "outcome": [
+        "return",
+        0
+      ],
+      "profile": "response",
+      "role": 12,
+      "tool": "hia_slot_status"
+    },
+    {
+      "access_count": 26638,
+      "access_sha256": "ce669d9eb9deec0a9f8a55406865373fb31a0f8c35c4139bae3a28150cf4ad48",
+      "buffer_bytes": [
+        488,
+        6320,
+        22464
+      ],
+      "buffer_sha256": [
+        "0a51bc000a807801eeb1d0ae2593640cf6a97e93ce3e1b17d6af3e580653ecdb",
+        "ca660797fc474c86adc9a99310edfccab1c7cb1f3822c604b7e69a88a6287c06",
+        "4bfe92733c73207576e2790dec74d5372cc5383bb2499b6b8a0975725f0525de"
+      ],
+      "case": "missing-required",
+      "input": {
+        "bytes": 488,
+        "git_blob": "d6987c87b6f76e95bb0c4876756f1ce508a7b1df",
+        "sha256": "0a51bc000a807801eeb1d0ae2593640cf6a97e93ce3e1b17d6af3e580653ecdb"
+      },
+      "outcome": [
+        "return",
+        1
+      ],
+      "profile": "response",
+      "role": 12,
+      "tool": "hia_slot_status"
+    },
+    {
+      "access_count": 72,
+      "access_sha256": "46cffd0283aaa8d136ce67f96a6cee164896aeb668ac60e0ced20d19eef1a494",
+      "buffer_bytes": [
+        2,
+        6320,
+        12448
+      ],
+      "buffer_sha256": [
+        "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "ec1c55784429410b4970db9da7167ecae0c14d4c2793bec1c176da10d2d88dbb",
+        "00946d6b543816786c1c7c400ffd95c56e5254129857d3492aea1735e607534f"
+      ],
+      "case": "entry-refusal",
+      "options": {
+        "pin": "0000000000000000000000000000000000000000000000000000000000000000",
+        "role": 12
+      },
+      "outcome": [
+        "return",
+        4294967293
+      ],
+      "profile": "input"
+    },
+    {
+      "access_count": 656,
+      "access_sha256": "2f7e71a90c81158e9a49e7ca7b8f8721783df277ab82a8c1d72baaf1998732ca",
+      "buffer_bytes": [
+        2,
+        6320,
+        12448
+      ],
+      "buffer_sha256": [
+        "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "f469b41b7830ebfa9a3d12e1ffaa06e079cd2d389e1ad78aeed316c48bfdafcc",
+        "ed3d977413e02f85275e283a0bb7e61b4816c56617699d440885defa5a4a2c8f"
+      ],
+      "case": "entry-refusal",
+      "options": {
+        "pin": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
+        "role": 0
+      },
+      "outcome": [
+        "return",
+        4294967293
+      ],
+      "profile": "input"
+    },
+    {
+      "access_count": 656,
+      "access_sha256": "2f7e71a90c81158e9a49e7ca7b8f8721783df277ab82a8c1d72baaf1998732ca",
+      "buffer_bytes": [
+        2,
+        6320,
+        12448
+      ],
+      "buffer_sha256": [
+        "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "f469b41b7830ebfa9a3d12e1ffaa06e079cd2d389e1ad78aeed316c48bfdafcc",
+        "ed3d977413e02f85275e283a0bb7e61b4816c56617699d440885defa5a4a2c8f"
+      ],
+      "case": "entry-refusal",
+      "options": {
+        "pin": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
+        "role": 256
+      },
+      "outcome": [
+        "return",
+        4294967293
+      ],
+      "profile": "input"
+    },
+    {
+      "access_count": 0,
+      "access_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "buffer_bytes": [
+        2,
+        6320,
+        8319
+      ],
+      "buffer_sha256": [
+        "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "ec1c55784429410b4970db9da7167ecae0c14d4c2793bec1c176da10d2d88dbb",
+        "24db846cf20363c0a9c9a80772f5d890e29e2347a99e25277a1422edd2559166"
+      ],
+      "case": "entry-refusal",
+      "options": {
+        "pin": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
+        "role": 12,
+        "workspace_bytes": 8319
+      },
+      "outcome": [
+        "return",
+        4294967293
+      ],
+      "profile": "input"
+    },
+    {
+      "access_count": 0,
+      "access_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "buffer_bytes": [
+        2,
+        127,
+        12448
+      ],
+      "buffer_sha256": [
+        "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "bcc0ed0d968974b0fcba8a5fa9eef960a0c50803f14a65ea06fba1ed4b6f75f2",
+        "69ed433a035d160abe2c28b1c098e1aeb43cc9b06a8088286aab9a30ed023c31"
+      ],
+      "case": "entry-refusal",
+      "options": {
+        "output_bytes": 127,
+        "pin": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
+        "role": 12
+      },
+      "outcome": [
+        "return",
+        4294967293
+      ],
+      "profile": "input"
+    },
+    {
+      "access_count": 258,
+      "access_sha256": "f765435a470e22d6b6fd511951d45fd91e52a3d8c36ec14fc2bc7c0feb2d1c6b",
+      "buffer_bytes": [
+        1,
+        6320,
+        12448
+      ],
+      "buffer_sha256": [
+        "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96",
+        "33c0928195a9be5bdf499f60b6c2c1cac00dad459e28c4cceca7defdb81cedd1",
+        "c350cedd05896d2429cb321bbf5b04e24006a2ce106eadbcd1c44a7d228b37a0"
+      ],
+      "case": "malformed-json",
+      "input": {
+        "bytes": 1,
+        "git_blob": "81750b96f9d83b395f285233d54ec0c9df9ab93d",
+        "sha256": "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96"
+      },
+      "outcome": [
+        "return",
+        4294967295
+      ],
+      "profile": "input"
+    },
+    {
+      "access_count": 484,
+      "access_sha256": "5d5922a26f7074692536dc20e3b58be8f8d54f8b7226a3cfe90126fd5aba3afd",
+      "buffer_bytes": [
+        9,
+        6320,
+        12448
+      ],
+      "buffer_sha256": [
+        "f3c598dafd3e5a1c4f8f98660ddd6f48ef7803f7e802dffd7c6013201fa76004",
+        "3eb3e964c867056aecbcc80fe8779816214cd3ee309b3973c4547e4a36182e0d",
+        "6a0c5ca8fa60d954646ff9ea3ad1e8c3597458c3be1bdec1e25da1ca476b3574"
+      ],
+      "case": "malformed-json",
+      "input": {
+        "bytes": 9,
+        "git_blob": "70c62cbe7c26e97ac48904dcc2b26fa49a26a058",
+        "sha256": "f3c598dafd3e5a1c4f8f98660ddd6f48ef7803f7e802dffd7c6013201fa76004"
+      },
+      "outcome": [
+        "return",
+        4294967295
+      ],
+      "profile": "input"
+    },
+    {
+      "access_count": 72,
+      "access_sha256": "46cffd0283aaa8d136ce67f96a6cee164896aeb668ac60e0ced20d19eef1a494",
+      "buffer_bytes": [
+        2,
+        6320,
+        12448
+      ],
+      "buffer_sha256": [
+        "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "ec1c55784429410b4970db9da7167ecae0c14d4c2793bec1c176da10d2d88dbb",
+        "00946d6b543816786c1c7c400ffd95c56e5254129857d3492aea1735e607534f"
+      ],
+      "case": "entry-refusal",
+      "options": {
+        "pin": "0000000000000000000000000000000000000000000000000000000000000000",
+        "role": 12
+      },
+      "outcome": [
+        "return",
+        4294967293
+      ],
+      "profile": "response"
+    },
+    {
+      "access_count": 656,
+      "access_sha256": "2f7e71a90c81158e9a49e7ca7b8f8721783df277ab82a8c1d72baaf1998732ca",
+      "buffer_bytes": [
+        2,
+        6320,
+        12448
+      ],
+      "buffer_sha256": [
+        "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "f469b41b7830ebfa9a3d12e1ffaa06e079cd2d389e1ad78aeed316c48bfdafcc",
+        "ed3d977413e02f85275e283a0bb7e61b4816c56617699d440885defa5a4a2c8f"
+      ],
+      "case": "entry-refusal",
+      "options": {
+        "pin": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
+        "role": 0
+      },
+      "outcome": [
+        "return",
+        4294967293
+      ],
+      "profile": "response"
+    },
+    {
+      "access_count": 656,
+      "access_sha256": "2f7e71a90c81158e9a49e7ca7b8f8721783df277ab82a8c1d72baaf1998732ca",
+      "buffer_bytes": [
+        2,
+        6320,
+        12448
+      ],
+      "buffer_sha256": [
+        "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "f469b41b7830ebfa9a3d12e1ffaa06e079cd2d389e1ad78aeed316c48bfdafcc",
+        "ed3d977413e02f85275e283a0bb7e61b4816c56617699d440885defa5a4a2c8f"
+      ],
+      "case": "entry-refusal",
+      "options": {
+        "pin": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
+        "role": 256
+      },
+      "outcome": [
+        "return",
+        4294967293
+      ],
+      "profile": "response"
+    },
+    {
+      "access_count": 0,
+      "access_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "buffer_bytes": [
+        2,
+        6320,
+        8319
+      ],
+      "buffer_sha256": [
+        "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "ec1c55784429410b4970db9da7167ecae0c14d4c2793bec1c176da10d2d88dbb",
+        "24db846cf20363c0a9c9a80772f5d890e29e2347a99e25277a1422edd2559166"
+      ],
+      "case": "entry-refusal",
+      "options": {
+        "pin": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
+        "role": 12,
+        "workspace_bytes": 8319
+      },
+      "outcome": [
+        "return",
+        4294967293
+      ],
+      "profile": "response"
+    },
+    {
+      "access_count": 0,
+      "access_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "buffer_bytes": [
+        2,
+        127,
+        12448
+      ],
+      "buffer_sha256": [
+        "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "bcc0ed0d968974b0fcba8a5fa9eef960a0c50803f14a65ea06fba1ed4b6f75f2",
+        "69ed433a035d160abe2c28b1c098e1aeb43cc9b06a8088286aab9a30ed023c31"
+      ],
+      "case": "entry-refusal",
+      "options": {
+        "output_bytes": 127,
+        "pin": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
+        "role": 12
+      },
+      "outcome": [
+        "return",
+        4294967293
+      ],
+      "profile": "response"
+    },
+    {
+      "access_count": 258,
+      "access_sha256": "f765435a470e22d6b6fd511951d45fd91e52a3d8c36ec14fc2bc7c0feb2d1c6b",
+      "buffer_bytes": [
+        1,
+        6320,
+        12448
+      ],
+      "buffer_sha256": [
+        "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96",
+        "33c0928195a9be5bdf499f60b6c2c1cac00dad459e28c4cceca7defdb81cedd1",
+        "c350cedd05896d2429cb321bbf5b04e24006a2ce106eadbcd1c44a7d228b37a0"
+      ],
+      "case": "malformed-json",
+      "input": {
+        "bytes": 1,
+        "git_blob": "81750b96f9d83b395f285233d54ec0c9df9ab93d",
+        "sha256": "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96"
+      },
+      "outcome": [
+        "return",
+        4294967295
+      ],
+      "profile": "response"
+    },
+    {
+      "access_count": 484,
+      "access_sha256": "5d5922a26f7074692536dc20e3b58be8f8d54f8b7226a3cfe90126fd5aba3afd",
+      "buffer_bytes": [
+        9,
+        6320,
+        12448
+      ],
+      "buffer_sha256": [
+        "f3c598dafd3e5a1c4f8f98660ddd6f48ef7803f7e802dffd7c6013201fa76004",
+        "3eb3e964c867056aecbcc80fe8779816214cd3ee309b3973c4547e4a36182e0d",
+        "6a0c5ca8fa60d954646ff9ea3ad1e8c3597458c3be1bdec1e25da1ca476b3574"
+      ],
+      "case": "malformed-json",
+      "input": {
+        "bytes": 9,
+        "git_blob": "70c62cbe7c26e97ac48904dcc2b26fa49a26a058",
+        "sha256": "f3c598dafd3e5a1c4f8f98660ddd6f48ef7803f7e802dffd7c6013201fa76004"
+      },
+      "outcome": [
+        "return",
+        4294967295
+      ],
+      "profile": "response"
+    },
+    {
+      "access_count": 72,
+      "access_sha256": "46cffd0283aaa8d136ce67f96a6cee164896aeb668ac60e0ced20d19eef1a494",
+      "buffer_bytes": [
+        2,
+        6320,
+        12448
+      ],
+      "buffer_sha256": [
+        "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "ec1c55784429410b4970db9da7167ecae0c14d4c2793bec1c176da10d2d88dbb",
+        "4e28113316d18b0925bc7cfda54de7d05a8ea080eba3ee422b2badf02bae8e14"
+      ],
+      "case": "entry-refusal",
+      "options": {
+        "pin": "0000000000000000000000000000000000000000000000000000000000000000",
+        "role": 7
+      },
+      "outcome": [
+        "return",
+        4294967293
+      ],
+      "profile": "verify"
+    },
+    {
+      "access_count": 656,
+      "access_sha256": "2f7e71a90c81158e9a49e7ca7b8f8721783df277ab82a8c1d72baaf1998732ca",
+      "buffer_bytes": [
+        2,
+        6320,
+        12448
+      ],
+      "buffer_sha256": [
+        "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "f469b41b7830ebfa9a3d12e1ffaa06e079cd2d389e1ad78aeed316c48bfdafcc",
+        "ed3d977413e02f85275e283a0bb7e61b4816c56617699d440885defa5a4a2c8f"
+      ],
+      "case": "entry-refusal",
+      "options": {
+        "pin": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
+        "role": 0
+      },
+      "outcome": [
+        "return",
+        4294967293
+      ],
+      "profile": "verify"
+    },
+    {
+      "access_count": 656,
+      "access_sha256": "2f7e71a90c81158e9a49e7ca7b8f8721783df277ab82a8c1d72baaf1998732ca",
+      "buffer_bytes": [
+        2,
+        6320,
+        12448
+      ],
+      "buffer_sha256": [
+        "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "f469b41b7830ebfa9a3d12e1ffaa06e079cd2d389e1ad78aeed316c48bfdafcc",
+        "ed3d977413e02f85275e283a0bb7e61b4816c56617699d440885defa5a4a2c8f"
+      ],
+      "case": "entry-refusal",
+      "options": {
+        "pin": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
+        "role": 256
+      },
+      "outcome": [
+        "return",
+        4294967293
+      ],
+      "profile": "verify"
+    },
+    {
+      "access_count": 0,
+      "access_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "buffer_bytes": [
+        2,
+        6320,
+        8319
+      ],
+      "buffer_sha256": [
+        "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "ec1c55784429410b4970db9da7167ecae0c14d4c2793bec1c176da10d2d88dbb",
+        "1d2108bccd088d255e8d5da16c44604dd5469aa57dd9249b0f189b2b3180a705"
+      ],
+      "case": "entry-refusal",
+      "options": {
+        "pin": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
+        "role": 7,
+        "workspace_bytes": 8319
+      },
+      "outcome": [
+        "return",
+        4294967293
+      ],
+      "profile": "verify"
+    },
+    {
+      "access_count": 0,
+      "access_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "buffer_bytes": [
+        2,
+        127,
+        12448
+      ],
+      "buffer_sha256": [
+        "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "bcc0ed0d968974b0fcba8a5fa9eef960a0c50803f14a65ea06fba1ed4b6f75f2",
+        "91e52a07205147de83c86eab246de454ed06074df5775c1675e47d656f86472d"
+      ],
+      "case": "entry-refusal",
+      "options": {
+        "output_bytes": 127,
+        "pin": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
+        "role": 7
+      },
+      "outcome": [
+        "return",
+        4294967293
+      ],
+      "profile": "verify"
+    },
+    {
+      "access_count": 258,
+      "access_sha256": "f765435a470e22d6b6fd511951d45fd91e52a3d8c36ec14fc2bc7c0feb2d1c6b",
+      "buffer_bytes": [
+        1,
+        6320,
+        12448
+      ],
+      "buffer_sha256": [
+        "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96",
+        "33c0928195a9be5bdf499f60b6c2c1cac00dad459e28c4cceca7defdb81cedd1",
+        "c350cedd05896d2429cb321bbf5b04e24006a2ce106eadbcd1c44a7d228b37a0"
+      ],
+      "case": "malformed-json",
+      "input": {
+        "bytes": 1,
+        "git_blob": "81750b96f9d83b395f285233d54ec0c9df9ab93d",
+        "sha256": "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96"
+      },
+      "outcome": [
+        "return",
+        4294967295
+      ],
+      "profile": "verify"
+    },
+    {
+      "access_count": 484,
+      "access_sha256": "5d5922a26f7074692536dc20e3b58be8f8d54f8b7226a3cfe90126fd5aba3afd",
+      "buffer_bytes": [
+        9,
+        6320,
+        12448
+      ],
+      "buffer_sha256": [
+        "f3c598dafd3e5a1c4f8f98660ddd6f48ef7803f7e802dffd7c6013201fa76004",
+        "3eb3e964c867056aecbcc80fe8779816214cd3ee309b3973c4547e4a36182e0d",
+        "6a0c5ca8fa60d954646ff9ea3ad1e8c3597458c3be1bdec1e25da1ca476b3574"
+      ],
+      "case": "malformed-json",
+      "input": {
+        "bytes": 9,
+        "git_blob": "70c62cbe7c26e97ac48904dcc2b26fa49a26a058",
+        "sha256": "f3c598dafd3e5a1c4f8f98660ddd6f48ef7803f7e802dffd7c6013201fa76004"
+      },
+      "outcome": [
+        "return",
+        4294967295
+      ],
+      "profile": "verify"
+    }
+  ],
+  "vm_limits": {
+    "call_depth": 128,
+    "memory_bytes": 33554432,
+    "steps": 10000000
+  }
+}

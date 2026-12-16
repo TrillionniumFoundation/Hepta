@@ -1,0 +1,20 @@
+test_admission_audit_and_both_schedulers (role_consumer_controls.ConsumerControls.test_admission_audit_and_both_schedulers) ... ok
+test_provider_actual_native_role_configurations (role_consumer_controls.ConsumerControls.test_provider_actual_native_role_configurations) ... ok
+test_canonical_provider_owner_and_original_registry (role_consumer_controls.ConsumerControls.test_canonical_provider_owner_and_original_registry) ... FAIL
+
+======================================================================
+FAIL: test_canonical_provider_owner_and_original_registry (role_consumer_controls.ConsumerControls.test_canonical_provider_owner_and_original_registry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/38b49c2e4241/runtime-38b4/slot-status-recovery-v2/role_consumer_controls.py", line 255, in test_canonical_provider_owner_and_original_registry
+    state=bridge.prepare(canon,digest,profile_delta)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/38b49c2e4241/runtime-38b4/slot-status-recovery-v2/role_consumer_controls.py", line 365, in prepare
+    self.test.assertLessEqual(size,len(out));self.test.assertGreater(size,0)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4294967294 not less than or equal to 72
+
+----------------------------------------------------------------------
+Ran 3 tests in 37.500s
+
+FAILED (failures=1)
