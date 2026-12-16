@@ -1,0 +1,12 @@
+--- decoder001
++++ decoder002
+@@ -6,6 +6,9 @@
+ x86 decoder. The concrete byte list is copied from the separately pinned
+ object and linked-image slice; no machine code is executed by these proofs.
+ -/
++set_option maxRecDepth 4096
++set_option maxHeartbeats 2000000
++
+ namespace HiaF127Decoder
+ 
+ inductive Reg where

@@ -1,0 +1,42 @@
+--- restore_fixed_checker.py
++++ restore_fixed_checker_v2.py
+@@ -11,8 +11,8 @@
+ 
+ ROOT = Path(__file__).resolve().parent
+ SOURCE = ROOT / 'pinned-source'
+-OUT = ROOT / 'checker-restoration-001'
+-DESTINATION = Path('/tmp/hia-f127-lean419-001')
++OUT = ROOT / 'checker-restoration-002'
++DESTINATION = Path('/tmp/hia-f127-lean419-002')
+ 
+ 
+ def pin(path):
+@@ -42,12 +42,19 @@
+                 parsed = urllib.parse.urlsplit(value)
+                 assert not parsed.username and not parsed.password
+             env[key] = value
++    certificate = Path('/opt/codex/browser-runtime/acs-proxy-ca-bundle.pem')
++    assert os.environ.get('SSL_CERT_FILE') == str(certificate)
++    certificate_pin = pin(certificate)
++    assert certificate_pin['sha256'] == '1cb1a36410848165e3c37309280d5a95e54c0c682f290e076024d84c28662e6c'
++    env['SSL_CERT_FILE'] = str(certificate)
+     command = [sys.executable, '-I', '-S', '-B', str(SOURCE / 'tools/install_hia_proof_checker.py'),
+                '--destination', str(DESTINATION)]
+     result = {'schema': 'hepta.audit.fixed-lean-restoration.v1', 'command': command,
+               'purpose': 'verification dependency restoration only; no HIA or machine-code target execution',
+               'exclusive_destination': str(DESTINATION), 'free_before': free,
+-              'minimum_space': required, 'started_ns': time.time_ns()}
++              'minimum_space': required, 'started_ns': time.time_ns(),
++              'existing_system_proxy_ca': {'path': str(certificate), **certificate_pin},
++              'prior_failure': 'checker-restoration-001 preserved: the minimal environment omitted the already configured proxy CA; TLS verification remains enabled'}
+     try:
+         result['owner'] = module.run_owned(command, cwd=SOURCE, env=env,
+             stdout_path=OUT / 'stdout.txt', stderr_path=OUT / 'stderr.txt',
+@@ -62,6 +69,7 @@
+     finally:
+         after = {p.relative_to(SOURCE).as_posix(): pin(p) for p in paths}
+         result['source_unchanged'] = before == after
++        result['existing_system_proxy_ca_unchanged'] = pin(certificate) == certificate_pin
+         result['finished_ns'] = time.time_ns()
+         result['free_after'] = shutil.disk_usage('/tmp').free
+         (OUT / 'SOURCE_AFTER.json').write_text(json.dumps(after, indent=2, sort_keys=True) + '\n')

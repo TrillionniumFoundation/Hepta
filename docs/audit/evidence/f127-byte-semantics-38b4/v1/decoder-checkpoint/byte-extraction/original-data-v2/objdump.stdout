@@ -1,0 +1,51 @@
+
+/tmp/hia-f127-byte-semantics-001/original-data-v2/f127.bin:     file format binary
+
+
+Disassembly of section .data:
+
+0000000000000000 <.data>:
+   0:	f7 c2 ff 01 00 00    	test   $0x1ff,%edx
+   6:	74 09                	je     0x11
+   8:	48 81 fa 01 00 06 00 	cmp    $0x60001,%rdx
+   f:	73 02                	jae    0x13
+  11:	0f 0b                	ud2
+  13:	48 81 ea 01 00 06 00 	sub    $0x60001,%rdx
+  1a:	55                   	push   %rbp
+  1b:	48 89 e5             	mov    %rsp,%rbp
+  1e:	48 81 ec f0 02 00 00 	sub    $0x2f0,%rsp
+  25:	48 8b 04 24          	mov    (%rsp),%rax
+  29:	48 89 95 f0 ff ff ff 	mov    %rdx,-0x10(%rbp)
+  30:	48 89 b5 f8 ff ff ff 	mov    %rsi,-0x8(%rbp)
+  37:	48 8b 87 00 00 00 00 	mov    0x0(%rdi),%rax
+  3e:	48 89 85 e0 ff ff ff 	mov    %rax,-0x20(%rbp)
+  45:	48 8b 87 08 00 00 00 	mov    0x8(%rdi),%rax
+  4c:	48 89 85 e8 ff ff ff 	mov    %rax,-0x18(%rbp)
+  53:	48 8b 87 10 00 00 00 	mov    0x10(%rdi),%rax
+  5a:	48 89 85 d0 ff ff ff 	mov    %rax,-0x30(%rbp)
+  61:	48 8b 85 d0 ff ff ff 	mov    -0x30(%rbp),%rax
+  68:	48 89 85 c0 ff ff ff 	mov    %rax,-0x40(%rbp)
+  6f:	48 8b 8d c0 ff ff ff 	mov    -0x40(%rbp),%rcx
+  76:	48 8b 95 e8 ff ff ff 	mov    -0x18(%rbp),%rdx
+  7d:	48 39 d1             	cmp    %rdx,%rcx
+  80:	76 02                	jbe    0x84
+  82:	0f 0b                	ud2
+  84:	48 29 ca             	sub    %rcx,%rdx
+  87:	48 83 fa 08          	cmp    $0x8,%rdx
+  8b:	73 02                	jae    0x8f
+  8d:	0f 0b                	ud2
+  8f:	48 8b 85 e0 ff ff ff 	mov    -0x20(%rbp),%rax
+  96:	48 01 c8             	add    %rcx,%rax
+  99:	48 8b 00             	mov    (%rax),%rax
+  9c:	48 89 85 b0 ff ff ff 	mov    %rax,-0x50(%rbp)
+  a3:	48 b8 ff ff ff ff 00 00 00 00 	movabs $0xffffffff,%rax
+  ad:	48 89 85 a0 ff ff ff 	mov    %rax,-0x60(%rbp)
+  b4:	48 8b 85 b0 ff ff ff 	mov    -0x50(%rbp),%rax
+  bb:	48 8b 8d a0 ff ff ff 	mov    -0x60(%rbp),%rcx
+  c2:	48 21 c8             	and    %rcx,%rax
+  c5:	48 89 85 90 ff ff ff 	mov    %rax,-0x70(%rbp)
+  cc:	48 8b 85 90 ff ff ff 	mov    -0x70(%rbp),%rax
+  d3:	48 8b b5 f8 ff ff ff 	mov    -0x8(%rbp),%rsi
+  da:	48 89 86 00 00 00 00 	mov    %rax,0x0(%rsi)
+  e1:	c9                   	leave
+  e2:	c3                   	ret

@@ -1,0 +1,29 @@
+--- retained-v1/extract_actual_f127.py
++++ v2/extract_actual_f127_v2.py
+@@ -10,7 +10,7 @@
+ ORIGINAL = Path('/tmp/hia-private-header-core128-001/native-audit-v1/attempt001')
+ NAME = '.hia_budget_core_slots_v1.m0015compiler_core_helpersf0004f127p020701r01e0e'
+ PINS = {
+-    '02-object0/output.bin': 'c03bf66abc81dbeaa45799dab67819be80570b82',
++    '03-object0/output.bin': 'c03bf66abc81dbeaa45799dab67819be80570b82',
+     '04-object1/output.bin': '610aeeba371780617eab00a1c581cdc9c4253071',
+     '06-inspect/linked-image.elf': '1b3af582ff3ebbfb83db968aae596f0cf7d540e1',
+ }
+@@ -55,7 +55,7 @@
+     return sections, symbols, relocations
+ 
+ def main():
+-    out = ROOT / 'original-data'
++    out = ROOT / 'original-data-v2'
+     out.mkdir(exist_ok=False)
+     before, raw = {}, {}
+     for name, expected in PINS.items():
+@@ -79,7 +79,7 @@
+     assert pin(leaf)['git_blob'] == 'a1c23c521c0db4dfc2c2275d04a728d528c7c845'
+     assert not [r for r in own_relocations if r['section'] == selected['section']
+                 and selected['value'] <= r['offset'] < selected['value'] + selected['size']]
+-    _, _, caller_relocations = object_tables(raw['02-object0/output.bin'])
++    _, _, caller_relocations = object_tables(raw['03-object0/output.bin'])
+     incoming = [r for r in caller_relocations if r['symbol'] == NAME]
+     (out / 'f127.bin').write_bytes(leaf)
+     (out / 'f127.hex').write_text(leaf.hex() + '\n')
