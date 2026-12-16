@@ -1,0 +1,72 @@
+[
+  {
+    "after": "\"\"\"One experimental compiler semantic phase; emitted machine code remains data.\"\"\"",
+    "before": "\"\"\"One normal compiler semantic phase; emitted machine code remains data.\"\"\"",
+    "count": 1
+  },
+  {
+    "after": "INPUTS_PIN = {\"bytes\":188504,\"git_blob\":\"9d771b843e3c260e1e6fe70de2c83b68fd25de51\",\"sha256\":\"0a2d95126d46c1de1ca00b406ad14b5e31080c24b7902c6e2a628d46d47051d7\"}",
+    "before": "INPUTS_PIN = {\"bytes\":96573,\"git_blob\":\"19566fc8a9a40ccfc51e1555f6674a36d48617ec\",\"sha256\":\"33bf5c0c9f3ae9336ed00e790bb32ad8dc975e212fec7705c55dffa682e7cbc0\"}",
+    "count": 1
+  },
+  {
+    "after": "'hepta.audit.private-header.compiler-semantic-phase.v1'",
+    "before": "'hepta.current-core.compiler-semantic-phase.v1'",
+    "count": 1
+  },
+  {
+    "after": "tools.prepare_hia_private_header_core_experiment",
+    "before": "tools.prepare_hia_current_budgeted_core_compiler",
+    "count": 1
+  },
+  {
+    "after": "tools/prepare_hia_private_header_core_experiment.py",
+    "before": "tools/prepare_hia_current_budgeted_core_compiler.py",
+    "count": 1
+  },
+  {
+    "after": "from hepta.hia_private_header_core_experiment import",
+    "before": "from hepta.hia_current_budgeted_core_compiler import",
+    "count": 1
+  },
+  {
+    "after": "if len(input_raw) != config['actual_input']['bytes']:",
+    "before": "if len(input_raw) != 477114:",
+    "count": 1
+  },
+  {
+    "after": "'the frozen complete HIA source must be the compiler input'",
+    "before": "'the original complete HIA source must be the compiler input'",
+    "count": 1
+  },
+  {
+    "after": "read_bound('reference_complete_compiled_output', spec['reference'])",
+    "before": "read_bound('reference_complete_B3', spec['reference'])",
+    "count": 1
+  },
+  {
+    "after": "require_pin(reference_raw, config['reference']['expected'])\n            reference_workspace = read_bound('reference_complete_workspace', spec['reference_workspace'])\n            require_pin(reference_workspace, config['reference']['expected_workspace'])",
+    "before": "require_pin(reference_raw, config['reference']['expected'])",
+    "count": 1
+  },
+  {
+    "after": "'complete experimental compilation output differs from the retained finite reference'",
+    "before": "'complete normal compilation output differs from the retained B chain'",
+    "count": 1
+  },
+  {
+    "after": "if len(raw['workspace.bin']) != 1 << 20:\n                raise ValueError('actual workspace extent differs')\n            if raw['workspace.bin'] != reference_workspace:\n                raise ValueError('complete actual workspace differs from the retained finite reference')",
+    "before": "if len(raw['workspace.bin']) != 1 << 20:\n                raise ValueError('actual workspace extent differs')",
+    "count": 1
+  },
+  {
+    "after": "(config['actual_input']['bytes'], 1 << 20, 1 << 20)",
+    "before": "(477114, 1 << 20, 1 << 20)",
+    "count": 1
+  },
+  {
+    "after": "record['finite_complete_output_equal_bound_reference'] = True\n            record['finite_complete_workspace_equal_bound_reference'] = True",
+    "before": "record['finite_complete_output_equal_original_B3'] = True",
+    "count": 1
+  }
+]

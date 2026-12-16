@@ -1,0 +1,29 @@
+--- v1/original/observe_compiler.py
++++ v2/original/observe_compiler.py
+@@ -18,7 +18,7 @@
+     save_json, save_raw, snapshot_paths, snapshot_tree, parent_identity, stamp,
+ )
+ 
+-INPUTS_PIN = {"bytes":188504,"git_blob":"9d771b843e3c260e1e6fe70de2c83b68fd25de51","sha256":"0a2d95126d46c1de1ca00b406ad14b5e31080c24b7902c6e2a628d46d47051d7"}
++INPUTS_PIN = {"bytes":188506,"git_blob":"3814a939ee9e34671bdfb3879d65671ce321b780","sha256":"361c85e354d343a241bfc8607d4181370ca40cb71ac9aa0d68dee8271d5812c5"}
+ PHASES = ('prepare', 'compile', 'inspect')
+ OBSERVER_FILES = {"INPUTS.json", "DECLARED_INPUTS.json", "prepare_local_inputs.py", "observation_io.py",
+                   "component_phase.py", "observe_compiler.py", "HOST_INTERPRETER.json"}
+@@ -355,7 +355,7 @@
+     full_output = response[offset:offset + (1 << 20)]
+     full_workspace = response[offset + (1 << 20):]
+     if (returned != len(reference) or response[24:offset] != source_raw
+-            or full_output != reference + b'\0' * ((1 << 20) - len(reference))
++            or full_output != reference + b'\xa5' * ((1 << 20) - len(reference))
+             or full_output != previous['output']
+             or full_workspace != workspace or workspace != previous['workspace']
+             or len(workspace) != 1 << 20):
+@@ -390,7 +390,7 @@
+ 
+ 
+ def main():
+-    out = Path("/tmp/hia-private-header-core128-001/ordinary-experiment-v1/original/attempt001")
++    out = Path("/tmp/hia-private-header-core128-001/ordinary-experiment-v2/original/attempt001")
+     out.mkdir(mode=0o700)
+     os.umask(0o077)
+     result = {"schema": "hepta.audit.private-header.compiler-semantic-observation.v1",

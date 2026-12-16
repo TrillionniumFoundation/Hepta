@@ -1,0 +1,273 @@
+--- ordinary-original/observe_compiler.py
++++ v2/original/observe_compiler.py
+@@ -1,4 +1,4 @@
+-"""Observe one fixed normal compiler call; emitted machine code remains data."""
++"""Observe one fixed experimental compiler call; emitted machine code remains data."""
+ from pathlib import Path
+ import hashlib
+ import json
+@@ -18,7 +18,7 @@
+     save_json, save_raw, snapshot_paths, snapshot_tree, parent_identity, stamp,
+ )
+ 
+-INPUTS_PIN = {"bytes":96573,"git_blob":"19566fc8a9a40ccfc51e1555f6674a36d48617ec","sha256":"33bf5c0c9f3ae9336ed00e790bb32ad8dc975e212fec7705c55dffa682e7cbc0"}
++INPUTS_PIN = {"bytes":188506,"git_blob":"3814a939ee9e34671bdfb3879d65671ce321b780","sha256":"361c85e354d343a241bfc8607d4181370ca40cb71ac9aa0d68dee8271d5812c5"}
+ PHASES = ('prepare', 'compile', 'inspect')
+ OBSERVER_FILES = {"INPUTS.json", "DECLARED_INPUTS.json", "prepare_local_inputs.py", "observation_io.py",
+                   "component_phase.py", "observe_compiler.py", "HOST_INTERPRETER.json"}
+@@ -29,7 +29,7 @@
+     return {"path": str(path), **pin(raw)}, observed
+ 
+ 
+-HOST_INTERPRETER_PIN = {"bytes":1650,"git_blob":"3b666a79a6057d5d3931903910a46403edefa2dc","sha256":"7ae4325e7b7dac99c1a7c64bf2893c7bfd46f6e29178cdc73cea450a6b9cbdc6"}
++HOST_INTERPRETER_PIN = {"bytes":966,"git_blob":"00e6bc8435cd1b21694556b1738a1787dd8d5c19","sha256":"c61a85ef2348ae84e031298a26165bf77d3d402a8522e48665386ebf690f8231"}
+ HOST_INTERPRETER_PATH = Path("/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12")
+ 
+ 
+@@ -121,7 +121,7 @@
+     process = None
+     started = time.monotonic_ns()
+     dynamic_paths = [out / "SPEC.json"]
+-    for key in ("source_requests", "manifest", "component_image", "input", "payload", "reference"):
++    for key in ("source_requests", "manifest", "component_image", "input", "payload", "reference", "reference_workspace"):
+         if key in spec:
+             dynamic_paths.append(Path(spec[key]["path"]))
+     dynamic_paths.extend(Path(item["path"]) for item in spec.get("objects", []))
+@@ -246,7 +246,7 @@
+ 
+ 
+ def verify_originals(config):
+-    """Check retained full-byte identities, not an implementation proof."""
++    """Reconstruct the selected finite reference from actual retained streams."""
+     originals = {}
+     build = Path(config['build_root'])
+     for relative, expected in config['build']['selected_files'].items():
+@@ -257,13 +257,29 @@
+         originals[relative] = pin(raw)
+     build_review_raw, _ = capture(Path(config['build_readback_path']))
+     require_pin(build_review_raw, config['build']['independent_readback']['pin'])
++    build_review = parse_json(build_review_raw)
++    if (build_review['status'] != 'COMPLETE_ORIGINAL_DATA_READBACK_PASS'
++            or build_review['component_result'] != originals['RESULT.json']
++            or build_review['original_phases'] != 7 or build_review['original_component_calls'] != 5
++            or build_review['complete_source_files'] != 155
++            or build_review['image'] != config['expected_build_image']
++            or build_review['native_calls_run'] != 0 or build_review['project_imported'] is not False
++            or build_review['complete_object_text_with_only_real_relocations_matches_final_image'] is not True
++            or build_review['normal_component_production_or_cold_qualification_claimed'] is not False):
++        raise ValueError('actual isolated two-object construction data relation differs')
+     reference_review_raw, _ = capture(Path(config['reference_readback_path']))
+     require_pin(reference_review_raw, config['reference']['prior_data_readback']['pin'])
+     reference_review = parse_json(reference_review_raw)
+     source_raw, _ = capture(Path(config['source_root']) / config['actual_input']['path'])
+     require_pin(source_raw, config['actual_input'])
++    predecessor_source, _ = capture(Path(config['source_root']) / config['predecessor_input']['path'])
++    require_pin(predecessor_source, config['predecessor_input'])
++    predecessor_compiler, _ = capture(Path(config['predecessor_compiler_path']))
++    require_pin(predecessor_compiler, config['reference']['predecessor_expected'])
+     reference, _ = capture(Path(config['reference_path']))
+     require_pin(reference, config['reference']['expected'])
++    workspace, _ = capture(Path(config['reference_workspace_path']))
++    require_pin(workspace, config['reference']['expected_workspace'])
+     if (reference_review['passed'] is not True
+             or reference_review['complete_prefix_records'] != 147
+             or reference_review['new_product_calls'] != 0
+@@ -271,16 +287,101 @@
+             or reference_review['complete_plan_or_cold_qualification_claimed'] is not False
+             or reference_review['actual_full_source_and_core_equal_current_939ff'] is not True
+             or reference_review['retained_B1_B2_B3_complete_bytes_equal'] is not True
+-            or reference_review['input_before']['source']['pin'] != pin(source_raw)):
+-        raise ValueError('retained original reference source relation differs')
++            or reference_review['input_before']['source']['pin'] != pin(predecessor_source)):
++        raise ValueError('retained predecessor reference source relation differs')
+     for name in ('B1.flat', 'B2.flat', 'B3.flat'):
+         rows = [row for row in reference_review['publications'] if row['name'] == name]
+         if (len(rows) != 1 or rows[0]['actual_bytes_equal_retained_file'] is not True
+-                or {key: rows[0][key] for key in ('bytes', 'sha256', 'git_blob')} != pin(reference)):
+-            raise ValueError('actual reference output is not the original B-chain output')
+-    return {'source': pin(source_raw), 'reference': pin(reference),
++                or {key: rows[0][key] for key in ('bytes', 'sha256', 'git_blob')} != pin(predecessor_compiler)):
++            raise ValueError('predecessor compiler is not the original B-chain output')
++    previous = {}
++    for label, expected in config['monolithic_originals'].items():
++        raw, observed = capture(Path(expected['path']))
++        require_pin(raw, expected)
++        if observed['mode'] != expected['mode']:
++            raise ValueError('retained finite reference member mode differs: ' + label)
++        previous[label] = raw
++    phase = parse_json(previous['phase'])
++    outer = parse_json(previous['outer'])
++    review = parse_json(previous['readback'])
++    if (phase['schema'] != 'hepta.private-header-word.ordinary-compiler-phase.v1'
++            or phase['status'] != 'ORDINARY_COMPILER_SELF_SOURCE_PAIR_PASS'
++            or phase['whole_cold_qualified'] is not False
++            or phase['default_enabled'] is not False
++            or phase['performance_claimed'] is not False
++            or outer['phase_result'] != pin(previous['phase'])
++            or outer['status'] != 'ORDINARY_COMPILER_SELF_SOURCE_PAIR_PASS'
++            or outer['complete_input_bytes_and_physical_identity_unchanged'] is not True
++            or outer['installed_entry_execution'] is not False
++            or review['status'] != 'COMPLETE_ORIGINAL_READBACK_PASS'
++            or review['phase'] != pin(previous['phase']) or review['outer'] != pin(previous['outer'])
++            or review['native_calls_observed'] != 4 or review['reader_product_calls'] != 0
++            or review['project_imports'] != 0 or review['whole_cold_qualified'] is not False):
++        raise ValueError('retained monolithic finite observations differ')
++    owner = outer['owner']
++    if (owner['qualification_seconds'] != 180 or owner['cleanup_seconds'] != 3
++            or owner['returncode'] != 0 or owner['timed_out'] is not False
++            or owner['cleanup']['complete'] is not True
++            or owner['cleanup']['observed_echild'] is not True
++            or owner['cleanup']['remaining_direct_children'] != []):
++        raise ValueError('retained finite reference owner did not complete')
++    labels = ['01-reference-original', '02-reference-candidate', '03-candidate-original', '04-candidate-candidate']
++    if [row['label'] for row in phase['calls']] != labels:
++        raise ValueError('retained four-call finite reference sequence differs')
++    cases = {'original': 0, 'candidate': 1}
++    index = cases[config['case']]
++    row = phase['calls'][index]
++    call = parse_json(previous['call_result'])
++    semantics = parse_json(previous['call_semantics'])
++    if row != {**call, 'compiler_semantics': semantics}:
++        raise ValueError('reference producer process and complete semantic receipt differ')
++    if (call['label'] != labels[index] or call['returncode'] != 0 or call['timed_out'] is not False
++            or call['timeout_seconds'] != 20 or call['term_seconds'] != 3 or call['kill_seconds'] != 3
++            or call['root_reaped'] is not True or call['group_present_after_wait'] is not False
++            or call['group_present_after_cleanup'] is not False or call['observation_error'] != {}
++            or call['stdin'] != pin(previous['stdin']) or call['stdout'] != pin(previous['stdout'])
++            or call['stderr'] != pin(previous['stderr']) or previous['stderr'] != b''):
++        raise ValueError('selected original normal compiler call did not complete')
++    expected_frame = (b'HIAOBS02' + struct.pack('<6Q', len(predecessor_compiler), len(source_raw),
++                      1 << 20, 1 << 20, 0, (1 << 64) - 1) + predecessor_compiler + source_raw)
++    if previous['stdin'] != expected_frame:
++        raise ValueError('reference call did not receive this complete HIA and predecessor compiler')
++    response = previous['stdout']
++    if (len(response) != 24 + len(source_raw) + 2 * (1 << 20)
++            or response[:8] != b'HIAOBR02'):
++        raise ValueError('complete original response extent or header differs')
++    returned, elapsed = struct.unpack_from('<QQ', response, 8)
++    offset = 24 + len(source_raw)
++    full_output = response[offset:offset + (1 << 20)]
++    full_workspace = response[offset + (1 << 20):]
++    if (returned != len(reference) or response[24:offset] != source_raw
++            or full_output != reference + b'\xa5' * ((1 << 20) - len(reference))
++            or full_output != previous['output']
++            or full_workspace != workspace or workspace != previous['workspace']
++            or len(workspace) != 1 << 20):
++        raise ValueError('complete original source, output or workspace differs from bound reference')
++    if (semantics['compiler'] != pin(predecessor_compiler)
++            or semantics['source'] != pin(source_raw) or semantics['frame'] != pin(previous['stdin'])
++            or semantics['stdout'] != pin(response) or semantics['produced_image'] != pin(reference)
++            or semantics['full_output'] != pin(full_output) or semantics['full_workspace'] != pin(workspace)
++            or semantics['abi_status'] != 0 or semantics['return_u64'] != returned
++            or semantics['native_elapsed_ns'] != elapsed or semantics['elapsed_exact_byte_range'] != [16, 24]
++            or semantics['workspace_fill'] != 0 or semantics['normal_wall_seconds'] != 20
++            or semantics['shared_output'] is not False or semantics['complete_source_unchanged'] is not True
++            or phase['original_compiler'] != pin(predecessor_compiler)):
++        raise ValueError('reference semantic fields do not describe the complete original stream')
++    if index == 0:
++        if source_raw != predecessor_source or reference != predecessor_compiler:
++            raise ValueError('original finite case is not the complete predecessor fixed-point input/output')
++    elif (phase['candidate_compiler_producer_call'] != labels[index]
++            or phase['candidate_compiler'] != pin(reference)):
++        raise ValueError('candidate finite reference is not the actual retained producer output')
++    return {'source': pin(source_raw), 'reference': pin(reference), 'workspace': pin(workspace),
++            'predecessor_source': pin(predecessor_source), 'predecessor_compiler': pin(predecessor_compiler),
+             'original_build_files': originals, 'complete_build_data_readback': pin(build_review_raw),
+-            'original_reference_data_readback': pin(reference_review_raw),
++            'original_predecessor_data_readback': pin(reference_review_raw),
++            'original_monolithic_phase': pin(previous['phase']), 'selected_reference_call': labels[index],
++            'complete_HIAOBS02_request_and_HIAOBR02_reply_reconstructed': True,
+             'reference_wire_selected_as_input': False, 'original_overall_cold_passed': False,
+             'new_native_calls_by_this_verification': 0,
+             'manifest_or_previous_readback_is_general_compiler_proof': False}
+@@ -289,10 +390,10 @@
+ 
+ 
+ def main():
+-    out = Path("/tmp/hia-current-core-compiler-observation-001")
++    out = Path("/tmp/hia-private-header-core128-001/ordinary-experiment-v2/original/attempt001")
+     out.mkdir(mode=0o700)
+     os.umask(0o077)
+-    result = {"schema": "hepta.current-core.compiler-semantic-observation.v1",
++    result = {"schema": "hepta.audit.private-header.compiler-semantic-observation.v1",
+               "status": "FAIL", "success": False, "phases": [],
+               "native_calls_requested": 1, "target_execution_requested": True,
+               "target_executed": False, "compiler_api_call_attempted": False,
+@@ -303,6 +404,8 @@
+               "executed_python_code_attested": False,
+               "physical_source_is_complete_repository": False,
+               "previous_eight_data_controls_rerun": False,
++              "normal_component_production_created": False,
++              "normal_compiler_selection_consumed": False,
+               "output_root": str(out)}
+     started = time.monotonic_ns()
+     source = None
+@@ -316,7 +419,7 @@
+         config = parse_json(config_raw)
+         observer_raw, _ = capture(HERE / "OBSERVER_FILES.json")
+         observer_manifest = parse_json(observer_raw)
+-        if (observer_manifest["schema"] != "hepta.current-core.compiler-observer-files.v1"
++        if (observer_manifest["schema"] != "hepta.audit.private-header.compiler-observer-files.v1"
+                 or set(observer_manifest["files"]) != OBSERVER_FILES):
+             raise ValueError("observer file manifest differs")
+         for path, expected in observer_manifest["files"].items():
+@@ -330,7 +433,7 @@
+         result["source_tree"] = config["source_tree"]
+         result["limits"] = config["limits"]
+         result["environment_recovery"] = config["recovery"]
+-        if (config["schema"] != "hepta.current-core.compiler-observation-inputs.v1"
++        if (config["schema"] != "hepta.audit.private-header.compiler-observation-inputs.v1"
+                 or config["new_native_component_calls"] != 1
+                 or config["installed_entry_requested"] is not False
+                 or config["manifest_is_compiler_correctness_proof"] is not False
+@@ -353,7 +456,9 @@
+         build_root = Path(config["build_root"])
+         frozen_paths.extend(build_root / name for name in config["build"]["selected_files"])
+         frozen_paths.extend(Path(config[key]) for key in
+-                            ("build_readback_path", "reference_readback_path", "reference_path"))
++                            ("build_readback_path", "reference_readback_path", "reference_path",
++                             "predecessor_compiler_path", "reference_workspace_path"))
++        frozen_paths.extend(Path(row["path"]) for row in config["monolithic_originals"].values())
+         source = Path(config["source_root"])
+         baseline_source = snapshot_tree(source)
+         save_json(out / "SOURCE_INITIAL.json", baseline_source)
+@@ -381,6 +486,7 @@
+             elif phase == "inspect":
+                 previous = stage_paths["compile"]
+                 spec["reference"] = bound(Path(config["reference_path"]))[0]
++                spec["reference_workspace"] = bound(Path(config["reference_workspace_path"]))[0]
+                 names = ("source.before.bin", "source.after.bin", "output.bin", "workspace.bin",
+                          "slots.before.bin", "slots.after.bin", "result.bin", "OBSERVATION.json",
+                          "compiled.bin")
+@@ -410,23 +516,25 @@
+             raise ValueError("actual completed normal compiler call differs")
+         inspect_raw, _ = capture(stage_paths["inspect"] / "CHILD_RESULT.json")
+         inspected = parse_json(inspect_raw)
+-        if (inspected["finite_complete_output_equal_original_B3"] is not True
++        if (inspected["finite_complete_output_equal_bound_reference"] is not True
++                or inspected["finite_complete_workspace_equal_bound_reference"] is not True
+                 or inspected["actual_input"] != {key: config["actual_input"][key]
+                                                 for key in ("bytes", "sha256", "git_blob")}
+                 or inspected["actual_output"] != config["reference"]["expected"]):
+             raise ValueError("complete finite comparison result differs")
+-        result["finite_complete_output_equal_original_B3"] = True
++        result["finite_complete_output_equal_bound_reference"] = True
++        result["finite_complete_workspace_equal_bound_reference"] = True
+         result["dataflow"] = {
+-            "actual_existing_two_object_build_to_normal_selection": True,
+-            "complete_original_477114_byte_HIA_source_to_current_compiler": True,
++            "actual_existing_two_object_build_to_explicit_experiment_selection": True,
++            "complete_bound_HIA_source_to_current_compiler": True,
+             "reference_wire_selected_as_input": False,
+-            "complete_650214_byte_original_B3_comparison": True,
++            "complete_bound_reference_and_workspace_comparison": True,
+             "complete_input_output_tail_slots_result_retained": True,
+             "reference_image_executed": False,
+             "emitted_machine_code_mapped_or_executed": False,
+             "os_entry_or_installed_entry_called": False}
+         result["success"] = True
+-        result["status"] = "FINITE_NORMAL_COMPILATION_OBSERVED"
++        result["status"] = "FINITE_EXPERIMENTAL_COMPILATION_OBSERVED"
+     except BaseException as error:
+         result["first_exception"] = {**error_record(error), "traceback": traceback.format_exc()}
+     finally:

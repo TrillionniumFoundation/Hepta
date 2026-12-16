@@ -1,0 +1,17 @@
+--- ordinary-original/prepare_hia_current_budgeted_core_compiler.py
++++ tools/prepare_hia_private_header_core_experiment.py
+@@ -1,4 +1,4 @@
+-"""Write an explicit manifest for an already observed current-Core build."""
++"""Write an isolated manifest for the already observed private-header audit build."""
+ from __future__ import annotations
+ 
+ import argparse
+@@ -8,7 +8,7 @@
+ import sys
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+-from hepta.hia_current_budgeted_core_compiler import _pin, prepare_compiler_manifest
++from hepta.hia_private_header_core_experiment import _pin, prepare_compiler_manifest
+ 
+ 
+ def main():
