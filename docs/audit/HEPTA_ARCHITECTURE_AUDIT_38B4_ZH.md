@@ -17,9 +17,9 @@
 
 本稿核对完整受跟踪目录、真实来源关系，对关键实现作完整文件审查和定向实际验证。当前共同源码 a8c6883f 的独立 Git Merkle 库存为 11,430 文件、725,823,606 字节；hepta-runtime 主分支 f9dfe4f4 为 9,751 文件、406,492,854 字节。目录包括测试、文档和原件，不代表语言覆盖率；全目录审计不等于逐行形式化证明。[112]
 
-## 最新实施与原始结果（修订 17）
+## 最新实施与原始结果（修订 18）
 
-**当前共同源码为 a8c6883f：三份完整 Core HIA 已接入精确来源目录、七阶段正常构建计划和 NDU 来源选择，并保留 Runtime 两个正常生成产物。冷链唯一原观察仍是 180 秒超时；正在实际验证降低 journal 与 SHA 成本的两个独立候选。**
+**共同源码基线仍为 a8c6883f；当前 Core 的显式 package/caller 来源域已完成正常三输出生成、校验和八项控制，Runtime 的 subject/ledger 配对源码也已实现。泛型大分块出现文本退化；SHA 八轮语义通过但收益不足，两者均未替换默认。完整冷链仍是原 180 秒超时，九项整体出口仍开放。**
 
 | 工作项 | 已取得的实际结果 | 当前边界或阻断 |
 | --- | --- | --- |
@@ -29,8 +29,10 @@
 | Runtime 正常作者与34项控制 | 两个正式作者及34项、零跳过通过；73成员完整原件公有读回通过 | 两个真实输出已保留到a8c6883f，未执行新Worker |
 | 普通 Core 双对象入口 | d03881fc 接入七阶段／五调用 builder，8项实际数据控制通过 | 使用明确builder/process doubles；不是新普通链原生执行 |
 | Core 正式来源与计划 | 正常目录作者及8项数据控制通过；来源1917／冷来源1916；计划4955→5049节点、74→77发布项 | 新增9次原生调用只是完整计划中的待执行操作；58根／60阶段／907绑定不变 |
-| journal 分块候选 | 仅两个私有常量16384→65504；旧新各4次正常编译／打包全通过，旧完整产物精确复现 | 两份驱动仍未执行；须比较完整逻辑journal及实际运行成本 |
-| SHA八轮候选 | 5项定向控制通过，正常作者复现旧HIA；148个符号状态字、64次schedule写入、170次读／72次写完整一致 | 仅源码模型；尚无原生编译或速度结果，原四轮默认保持 |
+| journal 分块候选 | 原8次正常构建成功；随后6次有限正常入口成功，全部逻辑journal相同 | 两种文本变慢，泛型默认保持16,384；继续验证更窄规则 |
+| SHA八轮候选 | 原8次正常构建成功；820次有效流入口、410对完整状态／输出全部一致 | 9对CPU测量仅5对更快，中位old/new=1.007127，性能HOLD |
+| Core package/caller 新域 | e9ea1997 上正常作者45.136秒、check31.400秒、8项控制53.356秒，全部通过 | 三输出绑定完整输入；后续源码合并须正常重生 |
+| Runtime ledger 绑定 | 6285ee91 显式生成subject、ledger config、Runtime config；原13项加新8项数据控制全通过 | 未初始化或运行真实ledger／Worker |
 | Runtime安装场景目录 | 0668fe23 修复硬编码11工具，接纳保留实际SHA绑定的精确有序11／12工具集合；5项定向数据控制通过 | 原生安装Worker链未通过；不能把hosted Worker联调当作新原生Worker |
 | LAN平台身份 | 7配置别名健康响应，7个有界uname任务均rc0且完整输出读回 | 不是7个独立物理设备，也不是手机本地HIA交付验收 |
 
@@ -40,7 +42,11 @@ Root 将 c265c1f8 的五份新文件、两处注册与两份真实目录输出�
 
 Core正常目录生成0.551秒、check0.368秒，8项数据控制零跳过，完整观察37.273190825秒。33原件包含四份完整物理来源图及14份完整旧新计划，18,910,321展开字节；公有归档4,023,691字节已经完整读回。三份HIA分别为frontend、object、linker，保留v1/v1/div后端。原七阶段的每个节点、所有原binding、发布项及后续索引关系完整核对；新计划新增94节点、三份非执行raw-flat发布与9次待执行原生调用。正常来源准备入口、旧NDU观察和物理读取均保留。新来源仍须取得自己的完整冷报告。[122]
 
-普通package/caller支持路径另有旧1913／1912闭集，正在增加明确的新来源域。核对真实调用边后，确认它不是默认wheel/native distribution的全部生产入口；后者仍受各自release-contract及cold准入控制。新接线保留旧默认与原完整检查，不把数字直接改成1917，也不允许旧冷报告放行新源码。[122]
+普通package/caller支持路径的新来源域已在35a4c65b实现，保留旧1913／1912默认与全部检查。Root重算完整树adba3b0e172a6b12c9c5f42dbaa80ca6821a4c40，11,433文件、725,845,911字节，六个变化路径已完整审读。真实调用关系确认它是显式current package/caller支持路径；默认wheel/native distribution仍有各自的release-contract与cold准入。[129]
+
+正常输入e9ea1997明确将reader pin置None并移走旧两生成数据。正常generate、check、显式八方法控制各保留180+3+3门槛，实际45.135571703、31.400478873、53.356035666秒，外层166.460819780秒，均无超时、异常或残组；八方法零失败／错误／跳过。仅预定三输出变化，后两阶段完整来源图不变。真实reader为cb0138e8、profile为fe2999d9／104,647字节，history为d2eadc1e／13,538,265字节；完整保留379个旧端点／43,024,824字节及整个输入commit/tree/index。[130]
+
+这三输出绑定e9ea完整输入。即使后续修改只有三个不重叠文件，合并后也必须正常重生：reader绑定完整profile，profile绑定head/tree，history保留所有输入项；消费者重算Git身份并逐项真实读取。先完整保留本次PASS，再为固定的共同来源重生，不能仅更新来源标签或继承旧冷资格。[130]
 
 Runtime既有两正常作者耗时17.113920128与1.267278567秒；34项控制owner23.071220681秒，外层53.425898509秒。原10,771,498字节ZIP的73成员、30,872,229展开字节、五份11,419项来源地图及18输出已完整保管。只有两份hiastd内容变化，另16文件为同内容重写；测试期间全部源码字节与物理记录不变。历史session65815两份本地物理地图已丢失，保留其原stdout/stderr，不能用新地图替代。[115][120]
 
@@ -50,9 +56,23 @@ Runtime既有两正常作者耗时17.113920128与1.267278567秒；34项控制own
 
 原冷链内部180秒期限、两worker、60阶段和后五个门均未调整。完整失败归档2,028成员、718,561,340展开字节保留。两份signed journal虽已有各22,544条完整记录，但正常driver后面仍有fsync、流式SHA终结、整份物理journal重新读取／SHA比较、成功回执及正常退出；记录完整不能证明阶段完成，也不能单凭该现象把全部耗时归因于SHA。[114][123]
 
-journal候选将私有原始块上限改为65,504字节，保留65,536字节编码范围、独立解码、逐字节原文比较、指纹检查、完整SHA及最终全文件复读。u16字典位置上界和全部工作区边界已复核；112分区边界、65,441个采样域长度和5个不同来源拒绝控制通过。旧新各4次实际正常编译／投影／后端／打包共8调用全0，5.530083276秒，原30秒每调用与180+3 owner保持。旧Core、projection、flat、packet和335,609字节driver精确复现；新机器码只改4字节。83个正常构建原件已公开读回。两份driver仍0600未执行，下一步是有限正常入口的完整journal配对；其结果也不能替代原60阶段冷链。[123]
+journal候选将私有原始块上限改为65,504字节，保留65,536字节编码范围、独立解码、逐字节原文比较、指纹检查、完整SHA及最终全文件复读。u16字典位置上界和全部工作区边界已复核；112分区边界、65,441个采样域长度和5个不同来源拒绝控制通过。旧新各4次实际正常编译／投影／后端／打包共8调用全0，5.530083276秒，原30秒每调用与180+3 owner保持。旧Core、projection、flat、packet和335,609字节driver精确复现；新机器码只改4字节。83个正常构建原件已公开读回。随后实际完成6次有限正常入口，每份journal含258条完整逻辑记录，header、输入与结果正文逐字节相等；原180+3 owner正常退出并取得ECHILD。这一步只使用import/slice/drop，没有执行op5目标程序，不能替代原60阶段冷链。[123][127]
 
-SHA候选保留原任意alias fallback、全部stream／padding逻辑和完整u64状态语义，只把末48轮的四轮分组改为八轮分组，并合并一次纯地址计算。普通源码作者实际产生4函数、66基本块、1,604操作，最大556局部槽、16条边参数；不提高容量。5项控制通过／零跳过。51份实际导入源码均属于5,112份完整Python输入捕获，前后字节和物理记录一致；源码观察3.890645885秒。全部148状态字、64次schedule写入及170读／72写的顺序和表达式一致。完整源、HIA、canonical Core、表达式DAG和前后地图保存在15成员归档，尚未运行候选机器码。更大的循环体可能增加指令或栈成本，实际盈利性仍须测量。[124]
+| 完整样本 | 原入口耗时 | 大分块入口耗时 | 原物理journal字节 | 大分块物理字节 |
+| --- | ---: | ---: | ---: | ---: |
+| 策略文本67,761字节 | 0.064331秒 | 0.115907秒 | 86,494 | 68,231 |
+| HIA文本376,461字节 | 0.315143秒 | 0.600172秒 | 384,134 | 279,255 |
+| 原实际结果2,146,481字节 | 1.601212秒 | 0.766983秒 | 894,587 | 289,885 |
+
+这些单次顺序配对包含driver最终同步与独立物理SHA复读。两项文本退化完整保留，故泛型65K候选HOLD。后继只考虑真实op5 stdout内完整重复字的区域，每个65,504字节候选逐一检查全部8,188个u64，其余情况恢复16K编码／消费。预读开销及失败时已消费前缀可能改变，须单独核对；后继尚不继承泛型候选的性能结论。[127]
+
+SHA候选保留原任意alias fallback、全部stream／padding逻辑和完整u64状态语义，只把末48轮的四轮分组改为八轮分组，并合并一次纯地址计算。普通源码作者实际产生4函数、66基本块、1,604操作，最大556局部槽、16条边参数；不提高容量。5项控制通过／零跳过。51份实际导入源码均属于5,112份完整Python输入捕获，前后字节和物理记录一致；源码观察3.890645885秒。全部148状态字、64次schedule写入及170读／72写的顺序和表达式一致。完整源、HIA、canonical Core、表达式DAG和前后地图保存在15成员归档。[124]
+
+其后真正使用原assembly、projector、后端、packer完成旧新各4次调用，8次全0，外层3.010930357秒、phase2.318643742秒。旧完整产物精确复现，新完整投影与独立host wire逐字节相等，完整任意alias fallback保持。flat由32,746增至37,518字节、packed由97,423增至102,195字节；最大局部槽由291增至556，边参数仍16，容量未放宽。[128]
+
+唯一有效流观察在原180+3 owner下完成25个case、410对transition／820次实际入口，外层1.482328583秒。逐次检查完整32字节输出、1,184字节状态、返回值、两侧guard与输入不变，25个最终digest均与标准SHA-256一致。原件保留完整输出／状态帧和计时；独立纯数据reader重新比较410对原始帧、50份最终输出、全部case计时合计与标准摘要，没有再次运行产品。[128]
+
+9对实际2,146,481字节样本的CPU比值old/new中位数1.007127，范围0.670395至1.059071，仅5对新候选更快。计时包含init/update/final实际调用及少量Python/ctypes开销，排除host分配、oracle与证据保存成本。没有挑选或重跑刷配对。**语义组件通过；性能HOLD，原四轮默认保持。** 完整构建与流观察ZIP分别804,150／695,974字节、71／58成员，全部成员CRC／SHA／Git与全部公开字节均已读回一致；不新增任意alias域、完整cold或安装资格。[128]
 
 ### Runtime与现场交付
 
@@ -60,9 +80,15 @@ Runtime候选0668fe23408fe7aa1d9260e00337893fa2511906只改变安装场景及其
 
 现有hosted联调使用Python Worker及原生identity helper，冷报告接收v1；当前Hepta原生冷链输出v2和14项检查，不能仅增加schema字符串。真正原生接线应走已有bind_release_subject、sealed entry/profile/capsule、HIASET01完整collection验证以及Runtime的pinned release subject选择。三份raw-flat与普通B3／HIANAM组件记录是不同来源链，前者不能冒领后者资格。正在按实际入口衔接这些输出。[125]
 
+Hepta候选6285ee91b93b9a3db8541ba2e6caa5d8c1fc0c19已在原binder上增加三个配套ledger参数，复用原canonical、Capture与七模块闭集，保留输入完整字节与物理身份至发布前。authority来自Runtime候选0668／618的六个真实字段，与Rust Authority::capture及无LF canonical JSON一致；当前main f9dfe4与在线controller没有因此更新。[131]
+
+发布顺序为0400 subject、0400 ledger config、0600 Runtime config，均不覆盖已有文件，Runtime配置最后发布，绑定subject与ledger两对路径／SHA。原bind、read_runtime、artifact_roots及原13项测试方法全文保留；实际21项数据控制全通过、零跳过，owner0.366726703秒，四份实际Python输入前后不变。控制禁止subprocess，正例明确使用subject.prepare double；没有取得真实安装、native policy、journal初始化或Worker运行资格。[131]
+
+普通MCP集成脚本仍是hosted Worker、旧v1 cold admission及默认目录路线。后续沿原MCPStdio／ToolClient／Session建立显式installed-native输入模式，消费同源完整冷报告、正常安装原件、完整subject／ledger与匹配12工具Rust build profile。新raw-flat进入toolchain不等于Worker已有编译消费者，该接口也须先实现再验收。[131]
+
 现场manifest原请求仍对应历史启动失败／UNKNOWN；后来读到原程序路径存在，并不改变历史失败。完全相同请求尚未得到其要求的完整认证输出。Runtime只读身份已绑定profile和catalog，没有把它误判为漏绑定版本的源码bug。新目录、Worker及首次发现须作为匹配的一套实际验收。[119]
 
-九项完整出口仍开放。源码、组件、数据控制及最终交付按真实来源分别记账；未将候选提升到main。此前详细实施与失败见不可变的[修订16](https://github.com/TrillionniumFoundation/Hepta/blob/fe0bcf397164de39b324393bb6ebeea2820835f6/docs/audit/HEPTA_ARCHITECTURE_AUDIT_38B4_ZH.md)。
+九项完整出口仍开放。源码、组件、数据控制及最终交付按真实来源分别记账；未将候选提升到main。此前详细实施与失败见不可变的[修订17](https://github.com/TrillionniumFoundation/Hepta/blob/677672d7783c6fa7a4090f00b3196b152f5f8d11/docs/audit/HEPTA_ARCHITECTURE_AUDIT_38B4_ZH.md)。
 
 ## 二、独立语言与直接机器码究竟意味着什么
 
@@ -303,7 +329,7 @@ leaf 比较保留了完整输入正确性和 ABI 约束，但计时没有包括 
 [68]: evidence/archive-get-component-38b4/v1/README.md
 [69]: https://github.com/TrillionniumFoundation/Hepta/commit/573ee13e6b0a2034bbca493950f392168d099e7a
 [110]: https://github.com/TrillionniumFoundation/Hepta/blob/7e9b27d170fb0c8e653e0c9fa73d4b0b5994bdc5/hepta/hia_verified_simd_check.py
-[112]: evidence/current-progress-38b4/v16/COMPLETE_REPOSITORY_INVENTORY.json
+[112]: evidence/current-progress-38b4/v18/COMPLETE_REPOSITORY_INVENTORY.json
 [113]: https://github.com/TrillionniumFoundation/Hepta/tree/36b5569a6e2cd7245ed06a5b3cdc7793dbbb8c20/docs/audit/evidence/native-archive-lz-branches-38b4/final-current-construct-original-v1
 [114]: https://github.com/TrillionniumFoundation/Hepta/actions/runs/49752910836
 [115]: https://github.com/TrillionniumFoundation/Hepta/actions/runs/49751622283
@@ -319,3 +345,9 @@ leaf 比较保留了完整输入正确性和 ABI 约束，但计时没有包括 
 [124]: evidence/current-progress-38b4/v17/sha-eight-source/SHA_EIGHT_SOURCE_ORIGINALS.zip
 [125]: https://github.com/TrillionniumFoundation/Hepta/tree/d0bceead31d6e11cb984e7e4c76c6a68d83ee326/docs/audit/evidence/runtime-typed-catalog-12-source-38b4/v1
 [126]: evidence/current-progress-38b4/v17/LAN_PLATFORM_ORIGINAL_OBSERVATIONS.json
+
+[127]: https://github.com/TrillionniumFoundation/Hepta/tree/da8d43559830ba0ae9f383c0957c2d1dc7b046b4/docs/audit/evidence/native-archive-lz-branches-38b4/wide-journal-positive-pair-v1/originals
+[128]: https://github.com/TrillionniumFoundation/Hepta/tree/7eb5865b9f82ac1c1df9ab73843f5a2b37899839/docs/audit/evidence/current-progress-38b4/v18/sha-eight
+[129]: https://github.com/TrillionniumFoundation/Hepta/commit/35a4c65b8c289c7aa2c401bc9ea324f8aabc035e
+[130]: evidence/current-progress-38b4/v18/CURRENT_PACKAGE_NORMAL_RESULT.json
+[131]: https://github.com/TrillionniumFoundation/Hepta/tree/4deabfe9d827404c5f5c6a65513d139fa1ab9cbe/docs/audit/evidence/native-worker-release-ledger-binding-38b4/v1
