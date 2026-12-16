@@ -1,0 +1,20 @@
+--- attempt001/observer
++++ attempt002/observer
+@@ -1,7 +1,7 @@
+ """Bounded normal source writer/check and full portable Core admission; no native calls."""
+ from pathlib import Path
+ import ast,contextlib,hashlib,io,json,os,signal,stat,sys,time,traceback
+-P=Path(__file__).resolve().parent;S=P/'source';OUT=P/'source-attempt001';INPUTS_PIN={'bytes': 59684, 'sha256': 'ff904d2c787cf78931fca04dc0b1066415abc2b9ad1dc57759d28304f9c09612', 'git_blob': '60312400656a0971cc5d09e7cd84bd40cc2e50a2'}
++P=Path(__file__).resolve().parent;S=P/'source';OUT=P/'source-attempt002';INPUTS_PIN={'bytes': 59684, 'sha256': '0f5faa84ac22fbf4f7b1676ecae551ae7a2e509d859284e7ead306c957051462', 'git_blob': 'bb861bdb7a144cf5d3d031770290f1dcc7f77de5'}
+ 
+ def pin(b):return {'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest(),'git_blob':hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()}
+ def capture(p):
+@@ -11,7 +11,7 @@
+  with p.open('xb') as f:f.write(b)
+  p.chmod(0o600);return pin(b)
+ def main():
+- start=time.monotonic_ns();OUT.mkdir(mode=0o700);raw=(P/'SOURCE_INPUTS.json').read_bytes();assert pin(raw)==INPUTS_PIN;config=json.loads(raw);paths=[Path(x['path']) for x in config['inputs']]+[Path(__file__).resolve(),P/'SOURCE_INPUTS.json'];before={str(p):capture(p) for p in paths}
++ start=time.monotonic_ns();OUT.mkdir(mode=0o700);raw=(P/'SOURCE_INPUTS002.json').read_bytes();assert pin(raw)==INPUTS_PIN;config=json.loads(raw);paths=[Path(x['path']) for x in config['inputs']]+[Path(__file__).resolve(),P/'SOURCE_INPUTS002.json'];before={str(p):capture(p) for p in paths}
+  for x in config['inputs']:assert before[x['path']]['pin']==x['pin']
+  assert not any(k.startswith('HEPTA_HIA_') for k in os.environ)
+  sys.path.insert(0,str(S));sys.dont_write_bytecode=True;events=[]
