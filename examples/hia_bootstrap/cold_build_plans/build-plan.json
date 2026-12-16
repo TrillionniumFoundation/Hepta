@@ -1138,9 +1138,9 @@
       "id": 3,
       "name": "complete-vms",
       "plan": "examples/hia_bootstrap/cold_build_plans/03-complete-vms.hiacases",
-      "plan_sha256": "5821ae0d4e95dd92f0503958ff1207b4b364fe18f0ab972bfadb77f5422749c6",
-      "plan_bytes": 28387,
-      "nodes": 499,
+      "plan_sha256": "4fad481ac4840977c5b94db9cfc2108078ad34a15393781ed1a494462e565b1a",
+      "plan_bytes": 33728,
+      "nodes": 593,
       "bindings": [
         {
           "alias": "fast",
@@ -1212,10 +1212,33 @@
           "kind": 1,
           "index": 0,
           "source": "examples/hia_bootstrap/cold_reference_word/cold_export_reference_vm.hepta"
+        },
+        {
+          "alias": "source-13",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/current_budgeted_core_frontend.hepta"
+        },
+        {
+          "alias": "source-14",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/current_budgeted_core_object.hepta"
+        },
+        {
+          "alias": "source-15",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/current_budgeted_core_linker.hepta"
+        },
+        {
+          "alias": "tmp-seed-div",
+          "kind": 2,
+          "index": 1
         }
       ],
       "publication_start": 64,
-      "publication_count": 4,
+      "publication_count": 7,
       "publications": [
         {
           "name": "artifact-007-vm",
@@ -1244,6 +1267,27 @@
           "mode": 320,
           "flags": 1,
           "max_bytes": 67108864
+        },
+        {
+          "name": "current-budgeted-core-frontend.flat",
+          "path": "components/current-budgeted-core/frontend.flat",
+          "mode": 256,
+          "flags": 1,
+          "max_bytes": 1048576
+        },
+        {
+          "name": "current-budgeted-core-object.flat",
+          "path": "components/current-budgeted-core/object.flat",
+          "mode": 256,
+          "flags": 1,
+          "max_bytes": 1048576
+        },
+        {
+          "name": "current-budgeted-core-linker.flat",
+          "path": "components/current-budgeted-core/linker.flat",
+          "mode": 256,
+          "flags": 1,
+          "max_bytes": 1048576
         }
       ],
       "peak_handle": 37
@@ -1452,7 +1496,7 @@
           "source": "examples/hia_bootstrap/cold_plans/modified-chain.hiacases"
         }
       ],
-      "publication_start": 68,
+      "publication_start": 71,
       "publication_count": 1,
       "publications": [
         {
@@ -1669,7 +1713,7 @@
           "source": "examples/hia_bootstrap/cold_plans/original-resource.hiacases"
         }
       ],
-      "publication_start": 69,
+      "publication_start": 72,
       "publication_count": 1,
       "publications": [
         {
@@ -1703,12 +1747,12 @@
         {
           "alias": "tmp-plan-inventory-0",
           "kind": 2,
-          "index": 68
+          "index": 71
         },
         {
           "alias": "tmp-plan-inventory-1",
           "kind": 2,
-          "index": 69
+          "index": 72
         },
         {
           "alias": "captured-source-manifest",
@@ -1857,7 +1901,7 @@
           "index": 38
         }
       ],
-      "publication_start": 70,
+      "publication_start": 73,
       "publication_count": 4,
       "publications": [
         {
@@ -2370,6 +2414,27 @@
       "max_bytes": 67108864
     },
     {
+      "name": "current-budgeted-core-frontend.flat",
+      "path": "components/current-budgeted-core/frontend.flat",
+      "mode": 256,
+      "flags": 1,
+      "max_bytes": 1048576
+    },
+    {
+      "name": "current-budgeted-core-object.flat",
+      "path": "components/current-budgeted-core/object.flat",
+      "mode": 256,
+      "flags": 1,
+      "max_bytes": 1048576
+    },
+    {
+      "name": "current-budgeted-core-linker.flat",
+      "path": "components/current-budgeted-core/linker.flat",
+      "mode": 256,
+      "flags": 1,
+      "max_bytes": 1048576
+    },
+    {
       "name": "tmp-plan-inventory-0",
       "path": "",
       "mode": 256,
@@ -2540,6 +2605,9 @@
     "examples/hia_bootstrap/cold_source_structure.hepta",
     "examples/hia_bootstrap/core_cli/assembly_driver.hepta",
     "examples/hia_bootstrap/core_edit/publication_policy.hepta",
+    "examples/hia_bootstrap/current_budgeted_core_frontend.hepta",
+    "examples/hia_bootstrap/current_budgeted_core_linker.hepta",
+    "examples/hia_bootstrap/current_budgeted_core_object.hepta",
     "examples/hia_bootstrap/direct_shared_linker_filter_packer.hepta",
     "examples/hia_bootstrap/elf_shared_linker.hepta",
     "examples/hia_bootstrap/evaluate_reference_wire_filter_packer.hepta",
@@ -2580,5 +2648,5 @@
   ],
   "target_compiler_required": false,
   "maximum_stage_imports": 40,
-  "total_nodes": 4955
+  "total_nodes": 5049
 }
