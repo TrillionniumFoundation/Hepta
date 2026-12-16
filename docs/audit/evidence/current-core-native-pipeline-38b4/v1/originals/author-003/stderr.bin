@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/tmp/runtime-current-core-pipeline-001/source/tools/generate_hia_current_core_pipeline.py", line 310, in document
+    result = compact_authoring_cfg({"schema": "hepta.hia.program.v8",
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/runtime-current-core-pipeline-001/source/tools/generate_hia_selfhost.py", line 2184, in compact_authoring_cfg
+    verify_program(document)
+  File "/tmp/runtime-current-core-pipeline-001/source/hepta/hia_program.py", line 1021, in verify_program
+    return _verify_program_reference(program)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/runtime-current-core-pipeline-001/source/hepta/hia_program.py", line 1063, in _verify_program_reference
+    selected = selected_core_structure(data, raw)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/runtime-current-core-pipeline-001/source/hepta/hia_core_admission_native.py", line 163, in selected_core_structure
+    image = default_core_admission()
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/runtime-current-core-pipeline-001/source/hepta/hia_default_native.py", line 425, in default_core_admission
+    from .hia_capability_renaming_native import SELECTOR as renaming
+ModuleNotFoundError: No module named 'hepta.hia_capability_renaming_native'

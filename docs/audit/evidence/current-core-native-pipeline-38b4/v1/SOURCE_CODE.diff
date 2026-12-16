@@ -1,0 +1,1770 @@
+--- a/hepta/hia_current_core_pipeline_protocol.py
++++ b/hepta/hia_current_core_pipeline_protocol.py
+@@ -0,0 +1,150 @@
++"""Closed transport for the explicit current-Core native component pipeline.
++
++This is data framing and readback. It never maps code, runs a component or
++establishes a cold/installed/compiler-correctness qualification. The complete
++current source and module requests are admitted separately before execution.
++"""
++from __future__ import annotations
++
++from hashlib import sha256
++import struct
++
++PACK_MAGIC = int.from_bytes(b"HICBPK01", "little")
++INPUT_MAGIC = int.from_bytes(b"HICBIP01", "little")
++RESULT_MAGIC = int.from_bytes(b"HICBRS01", "little")
++PROFILE = "hia.current-core-component-pipeline.v1-linux-x86_64"
++PACK_SCHEMA = "hepta.hia.current-core-component-pipeline-build.v1"
++ROLE_NAMES = ("frontend", "object", "linker")
++CALL_ROLES = (1, 2, 1, 2, 3)
++CALL_NAMES = ("frontend0", "object0", "frontend1", "object1", "link")
++SEGMENTS = ("request", "frontend0", "object0", "frontend1", "object1", "link_frame", "linked")
++IMAGE_LIMIT = 1 << 20
++WIRE_LIMIT = 8 << 20
++LINK_LIMIT = 8 << 20
++FRONTEND_OUTPUT_BYTES = 16 << 20
++FRONTEND_WORKSPACE_BYTES = (64 << 20) + 64
++LINK_WORKSPACE_BYTES = 16 << 20
++PACK_LIMIT = 3 * IMAGE_LIMIT + 4096
++RESULT_HEADER_BYTES = 448
++RESULT_LIMIT = RESULT_HEADER_BYTES + WIRE_LIMIT + 4 * IMAGE_LIMIT + 2 * LINK_LIMIT
++ENTRY = b".hia_budget_core_v1_r6m7m7_r3_e0e_p03.f0"
++LINK_MAGIC = int.from_bytes(b"HIACPL01", "little")
++ABI_MAGIC = int.from_bytes(b"HIACPA01", "little")
++ELF_FLAGS = int.from_bytes(b"HCP1", "little")
++
++
++def require(condition, message):
++    if not condition:
++        raise ValueError(message)
++
++
++def pin(raw):
++    require(type(raw) is bytes, "full byte string required")
++    return {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}
++
++
++def request_frame(first, second):
++    require(type(first) is bytes and type(second) is bytes,
++            "two complete module JSON byte strings required")
++    require(0 < len(first) <= WIRE_LIMIT and 0 < len(second) <= WIRE_LIMIT
++            and 64 + len(first) + len(second) <= WIRE_LIMIT,
++            "complete two-module request exceeds unchanged 8 MiB bound")
++    return struct.pack("<8Q", INPUT_MAGIC, 1, 2, len(first), len(second), 0, 0, 0) + first + second
++
++
++def split_request(raw):
++    require(type(raw) is bytes and 66 <= len(raw) <= WIRE_LIMIT,
++            "invalid complete current-Core pipeline request extent")
++    words = struct.unpack_from("<8Q", raw)
++    require(words[:3] == (INPUT_MAGIC, 1, 2) and words[5:] == (0, 0, 0)
++            and 0 < words[3] <= WIRE_LIMIT and 0 < words[4] <= WIRE_LIMIT
++            and words[3] <= len(raw) - 64 and words[4] == len(raw) - 64 - words[3],
++            "two-module request header/complete extents differ")
++    return raw[64:64 + words[3]], raw[64 + words[3]:]
++
++
++def pack_frame(images):
++    require(type(images) is tuple and len(images) == 3
++            and all(type(raw) is bytes and 0 < len(raw) <= IMAGE_LIMIT for raw in images),
++            "three ordered bounded raw-flat images required")
++    return struct.pack("<8Q", PACK_MAGIC, 1, 3, *(len(raw) for raw in images), 0, 0) + b"".join(images)
++
++
++def result_data(raw, *, expected_request):
++    """Decode exact retained output, including a reported semantic refusal.
++
++    A truncated result, a signal or missing native output never manufactures a
++    completed call. Only returned rows are observations; these are not signed
++    receipts or a replacement for actual owner/process/source custody.
++    """
++    require(type(raw) is bytes and RESULT_HEADER_BYTES <= len(raw) <= RESULT_LIMIT,
++            "pipeline result is absent, truncated or outside its bound")
++    require(type(expected_request) is bytes and len(expected_request) <= WIRE_LIMIT,
++            "original request required")
++    header = struct.unpack_from("<8Q", raw)
++    require(header[:2] == (RESULT_MAGIC, 1) and header[2] in (0, 2, 3)
++            and header[5:] == (7, 5, 0) and 0 <= header[4] <= header[3] <= 5,
++            "pipeline result header differs")
++    calls = []
++    seen_unstarted = False
++    for index, role in enumerate(CALL_ROLES):
++        row = struct.unpack_from("<8Q", raw, 64 + index * 64)
++        require(row[:2] == (index + 1, role) and row[2] in (0, 1)
++                and row[3] in (0, 1) and row[3] <= row[2] and row[7] == 0,
++                "pipeline call ordinal/role/state differs")
++        if seen_unstarted:
++            require(row[2] == 0, "pipeline call order was skipped")
++        if not row[2]:
++            seen_unstarted = True
++            require(row[3:7] == (0, 0, 0, 0), "unstarted call has manufactured fields")
++        if row[2] and not row[3]:
++            require(row[5:7] == (0, 0), "unreturned call has manufactured result")
++        calls.append({"name": CALL_NAMES[index], "role": ROLE_NAMES[role - 1],
++                      "started": bool(row[2]), "returned": bool(row[3]),
++                      "input_bytes": row[4], "return_word": row[5], "output_bytes": row[6]})
++    require(sum(row["started"] for row in calls) == header[3]
++            and sum(row["returned"] for row in calls) == header[4],
++            "actual call counts differ from retained rows")
++    lengths = struct.unpack_from("<8Q", raw, 384)
++    require(lengths[7] == 0, "result extent table has a foreign reserved word")
++    maxima = (WIRE_LIMIT, IMAGE_LIMIT, IMAGE_LIMIT, IMAGE_LIMIT, IMAGE_LIMIT, LINK_LIMIT, LINK_LIMIT)
++    parts, offset = {}, RESULT_HEADER_BYTES
++    for name, size, maximum in zip(SEGMENTS, lengths[:7], maxima, strict=True):
++        require(size <= maximum and size <= len(raw) - offset, "result segment exceeds its exact extent")
++        parts[name] = raw[offset:offset + size]
++        offset += size
++    require(offset == len(raw) and parts["request"] == expected_request,
++            "complete output or original request bytes differ")
++    require([len(parts[n]) for n in ("frontend0", "object0", "frontend1", "object1", "linked")]
++            == [row["output_bytes"] for row in calls], "call/result extent binding differs")
++    status = header[2]
++    if status == 0:
++        require(header[3:5] == (5, 5) and all(row["returned"] for row in calls),
++                "success requires all five actual returns")
++        first, second = split_request(expected_request)
++        expected_inputs = (len(first), len(parts["frontend0"]), len(second),
++                           len(parts["frontend1"]), len(parts["link_frame"]))
++        require(tuple(row["input_bytes"] for row in calls) == expected_inputs
++                and all(row["return_word"] == row["output_bytes"] for row in calls)
++                and all(len(parts[n]) >= 64 for n in SEGMENTS[1:5])
++                and len(parts["linked"]) >= 4096 + 256,
++                "successful native inputs/returns are incomplete")
++        from .hia_current_budgeted_core_native import packet_assembly, public_entry_symbol, unpack_linked
++        require(public_entry_symbol("f0", 3) == ENTRY, "actual public entry source differs")
++        assemblies = {name: packet_assembly(parts[name]) for name in ("frontend0", "frontend1")}
++        objects = (parts["object0"], parts["object1"])
++        expected_frame = (struct.pack("<4Q", LINK_MAGIC, 2, len(ENTRY), 3) + ENTRY
++                          + b"".join(struct.pack("<Q", len(obj)) + obj for obj in objects))
++        require(parts["link_frame"] == expected_frame,
++                "actual native link frame differs from its complete retained objects")
++        image, descriptor, binding = unpack_linked(parts["linked"], objects, ENTRY, 3)
++    else:
++        assemblies, image, descriptor, binding = {}, None, None, None
++        require(header[3] < 5 or any(row["return_word"] != row["output_bytes"] for row in calls)
++                or header[4] == 5, "invalid refusal state")
++    return {"status": "NATIVE_PIPELINE_RETURNED" if status == 0 else "NATIVE_PIPELINE_REFUSED",
++            "exit_status": status, "calls": calls, "segments": parts,
++            "segment_pins": {name: pin(value) for name, value in parts.items()},
++            "assemblies": assemblies, "image": image, "descriptor": descriptor, "binding": binding,
++            "produced_target_executed": False, "installed_worker_qualified": False,
++            "whole_compiler_qualified": False}
+--- a/tools/generate_hia_current_core_pipeline.py
++++ b/tools/generate_hia_current_core_pipeline.py
+@@ -0,0 +1,368 @@
++"""Author an explicit five-call current-Core native component CLI.
++
++HIA emits its syscall-only carrier through the existing typed x86-64 encoder.
++Three copied raw-flat images perform two frontend/object pairs and one link.
++The linked compiler is retained, never executed. No default Worker is selected.
++"""
++from __future__ import annotations
++import argparse
++import ast
++from pathlib import Path
++import struct
++from hepta.hia_agent_assembly import render_assembly
++from hepta import hia_current_core_pipeline_protocol as wire
++from tools import generate_hia_scalar_workspace_pipeline as encoding
++from tools.generate_hia_selfhost import Builder, compact_authoring_cfg, total_scalar_functions
++
++ROOT = Path(__file__).resolve().parents[1]
++PACKER = "examples/hia_bootstrap/current_core_pipeline_packer.hepta"
++ROLES = wire.ROLE_NAMES
++CALLS = ("frontend0", "object0", "frontend1", "object1", "linker")
++CALL_IMAGE = (0, 1, 0, 1, 2)
++LABELS = ("_start", "read_input", "build", "frontend0_hole", "object0_hole",
++          "frontend1_hole", "object1_hole", "linker_hole", "segment", "write_output",
++          "next_segment", "finish", "invalid", "space", "io", "usage", "exit")
++BAD = 0xffffffff
++ENCODER_FUNCTIONS = ("instruction", "rex", "memory", "signed32", "signed8",
++                     "mark", "branch", "emit", "get", "uint", "write", "elf_header")
++INPUT_BYTES = wire.WIRE_LIMIT + 4096
++META = INPUT_BYTES
++FRONT0 = META + 4096
++FRONT1 = FRONT0 + wire.FRONTEND_OUTPUT_BYTES
++OBJECT0 = FRONT1 + wire.FRONTEND_OUTPUT_BYTES
++OBJECT1 = OBJECT0 + wire.IMAGE_LIMIT
++LINK_FRAME = OBJECT1 + wire.IMAGE_LIMIT
++FINAL = LINK_FRAME + wire.LINK_LIMIT
++WORK = FINAL + wire.LINK_LIMIT
++WORK_BYTES = (wire.FRONTEND_WORKSPACE_BYTES + 4095) & ~4095
++MAPPING_BYTES = WORK + WORK_BYTES
++RESULT = META + 512
++CALL_ROWS = RESULT + 64
++LENGTHS = RESULT + 384
++SPANS = META + 1536
++
++PACK = r"""
++def pack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
++    if length(s) < 64 or length(s) > PACK_LIMIT:
++        return BAD
++    if uint(s, 0) != PACK_MAGIC or uint(s, 8) != 1 or uint(s, 16) != 3:
++        return BAD
++    if uint(s, 48) != 0 or uint(s, 56) != 0:
++        return BAD
++    total = 64
++    i = 0
++    while i < 3:
++        size = uint(s, 24 + i * 8)
++        if size == 0 or size > IMAGE_LIMIT:
++            return BAD
++        total = total + size
++        i = i + 1
++    if total != length(s):
++        return BAD
++    prefix = carrier(o, 2)
++    if prefix == BAD:
++        return BAD
++    size = prefix + total - 64
++    if size > PACK_LIMIT or length(o) < size:
++        return 4294967294
++    i = 0
++    while i < 176:
++        store(o, i, 0)
++        i = i + 1
++    if carrier(o, 0) != prefix:
++        return BAD
++    i = 0
++    while i < LABEL_COUNT:
++        label = get(o, i * 8)
++        if label < 176 or label >= prefix:
++            return BAD
++        i = i + 1
++    if carrier(o, 1) != prefix:
++        return BAD
++    i = 0
++    while i < 5:
++        selected = 0
++        if i == 1 or i == 3:
++            selected = 1
++        if i == 4:
++            selected = 2
++        offset = prefix
++        j = 0
++        while j < selected:
++            offset = offset + uint(s, 24 + j * 8)
++            j = j + 1
++        hole = get(o, (3 + i) * 8)
++        write(o, hole, offset - hole - 4, 4)
++        i = i + 1
++    elf_header(o, size)
++    i = 64
++    while i < length(s):
++        store(o, prefix + i - 64, byte(s, i))
++        i = i + 1
++    return size
++
++def external_call(o:mutbuf, phase:u64, at:u64, label:u64) -> u64:
++    if at < 176 or at > 4091 or label < 3 or label > 7:
++        return BAD
++    if mark(o, phase, at + 1, label) == BAD:
++        return BAD
++    at = emit(o, phase, at, 232, 1)
++    return emit(o, phase, at, 0, 4)
++"""
++
++def _carrier_source():
++    lines = ["def carrier(o:mutbuf, phase:u64) -> u64:", "    at = 176"]
++    def mark(name):
++        lines.append("    at = mark(o, phase, at, " + str(LABELS.index(name)) + ")")
++    def branch(condition, name):
++        lines.append("    at = branch(o, phase, at, " + str(condition) + ", " + str(LABELS.index(name)) + ")")
++    def ins(command, width=64, r=0, base=0, index=16, displacement=0, value=0):
++        values = (command, width, r, base, index, displacement & ((1 << 64) - 1), value & ((1 << 64) - 1))
++        lines.append("    at = instruction(o, phase, at, " + ", ".join(map(str, values)) + ")")
++    def imm(r, value, width=64):
++        ins(2, width, r, value=value)
++    def move(r, source):
++        ins(1, 64, r, source)
++    def load(r, offset, base=12):
++        ins(3, 64, r, base, displacement=offset)
++    def save(r, offset, base=12):
++        ins(4, 64, r, base, displacement=offset)
++    def lea(r, offset=0, base=12, index=16):
++        ins(5, 64, r, base, index, offset)
++    def zero(r):
++        ins(8, 32, r, r)
++    def test(r):
++        ins(10, 64, r, r)
++    def cmp(r, value):
++        if -(1 << 31) <= value < (1 << 31):
++            ins(18, 64, r, value=value)
++        else:
++            imm(10, value); ins(9, 64, r, 10)
++    def memory_cmp(offset, value, base=12):
++        imm(0, value); ins(20, 64, 0, base, displacement=offset)
++    def set_word(offset, value, base=12):
++        imm(0, value); save(0, offset, base)
++    def syscall():
++        ins(15, 0)
++    def fill(offset, amount, value=0):
++        lea(7, offset); imm(0, value, 32); imm(1, amount, 32)
++        ins(15, 0, value=1); ins(15, 0, value=2)
++    def readonly(offset, amount):
++        lea(7, offset); imm(6, amount, 32); imm(2, 1, 32); imm(0, 10, 32); syscall()
++        test(0); branch(5, "io")
++    def tail_guard(offset, extent_offset, capacity):
++        load(0, extent_offset); lea(7, offset, index=0)
++        imm(1, capacity, 32); ins(7, 64, 1, 0)
++        imm(0, 0xa5, 32); ins(15, 0, value=1)
++        # REPE SCASB is the single extra fixed carrier operation. MOV/LEA/CLD
++        # preserve SUB's ZF when RCX==0; otherwise SCAS sets it.
++        lines.append("    at = emit(o, phase, at, 44787, 2)")
++        branch(5, "invalid")
++    def begin_call(index, source_offset, length_offset, output_offset, capacity, workspace):
++        row = CALL_ROWS + index * 64
++        set_word(row + 16, 1)
++        ins(14, 64, base=12, displacement=RESULT + 24)
++        if source_offset is None:
++            load(10, 24); lea(7, 64, index=10)
++        else:
++            lea(7, source_offset)
++        load(6, length_offset); save(6, row + 32)
++        lea(2, output_offset); imm(1, capacity, 32)
++        lea(8, WORK); imm(9, workspace, 32)
++        lines.append("    at = external_call(o, phase, at, " + str(3 + index) + ")")
++        save(0, row + 40)
++        imm(1, 1, 32); save(1, row + 24)
++        ins(14, 64, base=12, displacement=RESULT + 32)
++        cmp(0, 0xfffffffe); branch(4, "space")
++        minimum = 4096 + 256 if index == 4 else 64
++        ceiling = wire.LINK_LIMIT if index == 4 else wire.IMAGE_LIMIT
++        cmp(0, minimum); branch(2, "invalid")
++        cmp(0, ceiling); branch(7, "invalid")
++        save(0, row + 48)
++        output_number = (1, 2, 3, 4, 6)[index]
++        save(0, LENGTHS + output_number * 8)
++
++    mark("_start")
++    ins(11, 64, base=4, value=1); branch(5, "usage")
++    zero(7); imm(6, MAPPING_BYTES, 32); imm(2, 3, 32)
++    imm(10, 0x22, 32); imm(8, -1); zero(9); imm(0, 9, 32); syscall()
++    cmp(0, -4095); branch(3, "io"); move(12, 0); zero(13)
++    for index, value in enumerate((wire.RESULT_MAGIC, 1, 0, 0, 0, 7, 5, 0)):
++        set_word(RESULT + index * 8, value)
++    for index, role in enumerate(wire.CALL_ROLES):
++        set_word(CALL_ROWS + index * 64, index + 1)
++        set_word(CALL_ROWS + index * 64 + 8, role)
++
++    mark("read_input")
++    zero(0); zero(7); lea(6, index=13); imm(2, wire.WIRE_LIMIT + 1, 32)
++    ins(7, 64, 2, 13); syscall()
++    cmp(0, -4); branch(4, "read_input")
++    test(0); branch(8, "io"); branch(4, "build")
++    ins(6, 64, 13, 0); cmp(13, wire.WIRE_LIMIT); branch(7, "space")
++    branch(16, "read_input")
++
++    mark("build")
++    save(13, LENGTHS)
++    cmp(13, 66); branch(2, "invalid")
++    for offset, value in ((0, wire.INPUT_MAGIC), (8, 1), (16, 2), (40, 0), (48, 0), (56, 0)):
++        memory_cmp(offset, value); branch(5, "invalid")
++    load(0, 24); test(0); branch(4, "invalid")
++    cmp(0, wire.WIRE_LIMIT); branch(7, "space")
++    load(1, 32); test(1); branch(4, "invalid")
++    cmp(1, wire.WIRE_LIMIT); branch(7, "space")
++    ins(6, 64, 0, 1); ins(16, 64, 0, value=64)
++    ins(9, 64, 0, 13); branch(5, "invalid")
++    readonly(0, INPUT_BYTES)
++
++    for index, (front, obj, length_offset) in enumerate(((FRONT0, OBJECT0, 24), (FRONT1, OBJECT1, 32))):
++        fill(WORK, wire.FRONTEND_WORKSPACE_BYTES)
++        set_word(WORK + 40, 1 if index == 0 else 0)
++        set_word(WORK + 48, 1 << 20); set_word(WORK + 56, 128)
++        begin_call(index * 2, 64 if index == 0 else None, length_offset,
++                   front, wire.FRONTEND_OUTPUT_BYTES, wire.FRONTEND_WORKSPACE_BYTES)
++        readonly(front, wire.FRONTEND_OUTPUT_BYTES)
++        fill(WORK, wire.IMAGE_LIMIT); fill(obj, wire.IMAGE_LIMIT, 0xa5)
++        begin_call(index * 2 + 1, front, LENGTHS + (1 + index * 2) * 8,
++                   obj, wire.IMAGE_LIMIT, wire.IMAGE_LIMIT)
++        tail_guard(obj, LENGTHS + (2 + index * 2) * 8, wire.IMAGE_LIMIT)
++        readonly(obj, wire.IMAGE_LIMIT)
++
++    for offset, value in ((0, wire.LINK_MAGIC), (8, 2), (16, len(wire.ENTRY)), (24, 3)):
++        set_word(LINK_FRAME + offset, value)
++    for offset in range(0, len(wire.ENTRY), 8):
++        set_word(LINK_FRAME + 32 + offset, int.from_bytes(wire.ENTRY[offset:offset + 8], "little"))
++    lea(7, LINK_FRAME + 32 + len(wire.ENTRY))
++    for obj, length_offset in ((OBJECT0, LENGTHS + 16), (OBJECT1, LENGTHS + 32)):
++        load(0, length_offset); save(0, 0, 7); ins(16, 64, 7, value=8)
++        lea(6, obj); move(1, 0); ins(15, 0, value=1); ins(15, 0, value=3)
++    move(0, 7); ins(7, 64, 0, 12); ins(17, 64, 0, value=LINK_FRAME)
++    save(0, LENGTHS + 40)
++    cmp(0, wire.LINK_LIMIT); branch(7, "space")
++    readonly(LINK_FRAME, wire.LINK_LIMIT)
++    fill(WORK, wire.LINK_WORKSPACE_BYTES); fill(FINAL, wire.LINK_LIMIT, 0xa5)
++    begin_call(4, LINK_FRAME, LENGTHS + 40, FINAL, wire.LINK_LIMIT, wire.LINK_WORKSPACE_BYTES)
++    tail_guard(FINAL, LENGTHS + 48, wire.LINK_LIMIT)
++    load(10, LENGTHS + 48); lea(11, FINAL - 256, index=10)
++    memory_cmp(0, wire.ABI_MAGIC, 11); branch(5, "invalid")
++    memory_cmp(8, 1, 11); branch(5, "invalid")
++    branch(16, "finish")
++
++    mark("invalid"); set_word(RESULT + 16, 2); branch(16, "finish")
++    mark("space"); set_word(RESULT + 16, 3); branch(16, "finish")
++    mark("finish")
++    for index, offset in enumerate((RESULT, 0, FRONT0, OBJECT0, FRONT1, OBJECT1, LINK_FRAME, FINAL)):
++        lea(0, offset); save(0, SPANS + index * 16)
++        if index == 0:
++            imm(0, wire.RESULT_HEADER_BYTES, 32)
++        else:
++            load(0, LENGTHS + (index - 1) * 8)
++        save(0, SPANS + index * 16 + 8)
++    lea(3, SPANS); imm(15, 8, 32)
++    mark("segment")
++    test(15); branch(4, "exit")
++    load(13, 0, 3); load(14, 8, 3)
++    mark("write_output")
++    test(14); branch(4, "next_segment")
++    imm(0, 1, 32); imm(7, 1, 32); move(6, 13); move(2, 14); syscall()
++    cmp(0, -4); branch(4, "write_output")
++    test(0); branch(14, "io")
++    ins(6, 64, 13, 0); ins(7, 64, 14, 0); branch(16, "write_output")
++    mark("next_segment")
++    ins(16, 64, 3, value=16); ins(17, 64, 15, value=1); branch(16, "segment")
++    mark("usage"); imm(7, 64, 32); imm(0, 60, 32); syscall(); ins(15, 0, value=4)
++    mark("io"); imm(7, 4, 32); imm(0, 60, 32); syscall(); ins(15, 0, value=4)
++    mark("exit"); load(7, RESULT + 16); imm(0, 60, 32); syscall(); ins(15, 0, value=4)
++    lines.append("    return at")
++    return "\n".join(lines)
++
++
++def source_program():
++    helpers = [node for node in ast.parse(encoding.SOURCE).body if node.name in ENCODER_FUNCTIONS]
++    if {node.name for node in helpers} != set(ENCODER_FUNCTIONS):
++        raise ValueError("complete original structured encoder helpers required")
++    constants = {"BAD": BAD, "PACK_MAGIC": wire.PACK_MAGIC, "PACK_LIMIT": wire.PACK_LIMIT,
++                 "IMAGE_LIMIT": wire.IMAGE_LIMIT, "LABEL_COUNT": len(LABELS)}
++    class Expand(ast.NodeTransformer):
++        def visit_Name(self, node):
++            return ast.copy_location(ast.Constant(constants[node.id]), node) if node.id in constants else node
++    body = ast.parse(PACK).body + ast.parse(_carrier_source()).body + helpers
++    if (len(LABELS) * 8 > 176 or len(body) > 128
++            or len({node.name for node in body}) != len(body)
++            or not (wire.WIRE_LIMIT + 1 <= INPUT_BYTES and SPANS + 128 < FRONT0)
++            or any(value % 4096 for value in (INPUT_BYTES, META, FRONT0, FRONT1, OBJECT0, OBJECT1, LINK_FRAME, FINAL, WORK))
++            or MAPPING_BYTES >= 1 << 31):
++        raise ValueError("fixed label/function/buffer/immediate bounds differ")
++    return ast.unparse(ast.fix_missing_locations(Expand().visit(ast.Module(body=body, type_ignores=[])))) + "\n"
++
++
++def document():
++    nodes = ast.parse(source_program()).body
++    names = {node.name: "f" + str(i) for i, node in enumerate(nodes)}
++    signatures = {node.name: ([arg.annotation.id for arg in node.args.args], node.returns.id) for node in nodes}
++    total = total_scalar_functions(nodes)
++    functions = []
++    for node in nodes:
++        builder = Builder(node, names, signatures, total)
++        builder.statements(node.body)
++        functions.append({"name": names[node.name], "params": [builder.param(v) for v in builder.params],
++                          "returns": [builder.returns], "effects": ["read", "write", "trap"],
++                          "entry": "b0", "blocks": builder.blocks})
++    result = compact_authoring_cfg({"schema": "hepta.hia.program.v8",
++                                   "module": "current_core_pipeline_packer", "functions": functions})
++    blocks = [block for fn in result["functions"] for block in fn["blocks"]]
++    if len(blocks) > 1536 or sum(len(b["ops"]) for b in blocks) > 8192:
++        raise ValueError("pipeline packer exceeds original 1536-block/8192-op profile")
++    for fn in result["functions"]:
++        values = [p["name"] for block in fn["blocks"] for p in block["params"]]
++        values += [p["name"] for block in fn["blocks"] for op in block["ops"] for p in op["out"]]
++        if len(fn["blocks"]) > 256 or max(int(name[1:]) for name in values) >= 2048:
++            raise ValueError("pipeline packer exceeds original function/SSA profile")
++    return result
++
++
++def template(*, root=ROOT):
++    """Interpret actual emitted HIA for data readback; no x86 execution."""
++    from hepta.hia_agent_assembly import assemble_program
++    from hepta.hia_program_runtime import _Machine, _Owner, _View
++    path = Path(root) / PACKER
++    captured = path.read_bytes()
++    if captured != render_assembly(document()).encode():
++        raise ValueError("physical pipeline HIA differs from its complete normal author")
++    checked = assemble_program(captured)
++    names = {node.name: "f" + str(i) for i, node in enumerate(ast.parse(source_program()).body)}
++    functions = {fn["name"]: fn for fn in checked.as_dict()["functions"]}
++    machine = _Machine(checked, 50000000, 64 << 20, None, 256)
++    owner = _Owner(-1, bytearray(4096)); view = _View(owner, True)
++    def invoke(name, *arguments):
++        return machine.invoke(functions[names[name]], [view, *arguments])[0]
++    size = invoke("carrier", 2)
++    if not 176 < size <= 4096 or invoke("carrier", 0) != size:
++        raise ValueError("native carrier exceeded unchanged 4096-byte template bound")
++    holes = {role: struct.unpack_from("<Q", owner.data, LABELS.index(role + "_hole") * 8)[0] for role in CALLS}
++    if invoke("carrier", 1) != size:
++        raise ValueError("HIA carrier measure/label/emit passes disagree")
++    invoke("elf_header", 0)
++    raw = bytes(owner.data[:size])
++    if len(set(holes.values())) != 5 or any(raw[at - 1:at + 4] != b"\xe8" + bytes(4) for at in holes.values()):
++        raise ValueError("five actual rel32 component call sites required")
++    if path.read_bytes() != captured:
++        raise ValueError("pipeline source changed during data interpretation")
++    return raw, holes
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--check", action="store_true")
++    args = parser.parse_args()
++    path = ROOT / PACKER
++    raw = render_assembly(document()).encode()
++    if args.check:
++        if path.read_bytes() != raw:
++            raise SystemExit("current Core pipeline packer is stale")
++    else:
++        path.write_bytes(raw); path.chmod(0o644)
++    print(PACKER, len(raw))
++
++
++if __name__ == "__main__":
++    main()
+--- a/tools/hia_current_core_publication_inputs.py
++++ b/tools/hia_current_core_publication_inputs.py
+@@ -0,0 +1,273 @@
++"""Explicit cold-publication inputs for the current-Core native pipeline.
++
++This does not accept or synthesize COMPONENT_PRODUCTION/HIANAM evidence.
++The independent ordinary seven-phase component builder remains unchanged.
++Every production selection reopens the actual native-v2 cold inputs, current
++source domain, complete toolchain inventory and retained construction receipts.
++"""
++from __future__ import annotations
++from hashlib import sha256
++from pathlib import Path, PurePosixPath
++import os
++import re
++import struct
++
++from tools.hia_current_core_build_io import capture, json_bytes, parse_json, pin, require_pin
++from hepta.hia_current_core_pipeline_protocol import IMAGE_LIMIT, ROLE_NAMES
++
++ROOT = Path(__file__).resolve().parents[1]
++SCHEMA = "hepta.hia.current-core-cold-publication-inputs.v1"
++PLAN = "examples/hia_bootstrap/cold_build_plans/build-plan.json"
++SOURCES = {role: "examples/hia_bootstrap/current_budgeted_core_" + role + ".hepta" for role in ROLE_NAMES}
++PUBLICATIONS = {role: "components/current-budgeted-core/" + role + ".flat" for role in ROLE_NAMES}
++
++
++def require(condition, message):
++    if not condition:
++        raise ValueError(message)
++
++
++def checked_path(value):
++    require(type(value) is str and 0 < len(value) <= 4095 and "\0" not in value,
++            "bounded original absolute path required")
++    p = Path(value)
++    require(p.is_absolute() and ".." not in p.parts and str(p) == value,
++            "original location is not a normalized absolute path")
++    return p
++
++
++def relative_name(value):
++    require(type(value) is str and 0 < len(value) <= 4095,
++            "bounded manifest name required")
++    try:
++        value.encode("ascii")
++    except UnicodeError as error:
++        raise ValueError("native publication name is not ASCII") from error
++    p = PurePosixPath(value)
++    require(not p.is_absolute() and ".." not in p.parts and str(p) == value
++            and "\0" not in value and "\\" not in value,
++            "native publication name is redirected")
++    return value
++
++
++def source_manifest(raw):
++    require(type(raw) is bytes and 32 <= len(raw) <= 4 << 20,
++            "invalid bounded HIASXM01 input")
++    require(raw[:8] == b"HIASXM01", "native source/tool manifest magic differs")
++    count, version, reserved = struct.unpack_from("<3Q", raw, 8)
++    require(1 <= count <= 16384 and version == 1 and reserved == 0,
++            "native manifest count/version differs")
++    result, at = {}, 32
++    for _ in range(count):
++        require(48 <= len(raw) - at, "native manifest row is truncated")
++        size, extent = struct.unpack_from("<2Q", raw, at)
++        require(1 <= size <= 4095 and size <= len(raw) - at - 48,
++                "native manifest name is truncated")
++        try:
++            name = raw[at + 48:at + 48 + size].decode("ascii")
++        except UnicodeError as error:
++            raise ValueError("native manifest name is not ASCII") from error
++        relative_name(name)
++        require(name not in result, "native manifest repeats a path")
++        result[name] = {"bytes": extent, "sha256": raw[at + 16:at + 48].hex()}
++        at += 48 + size
++    require(at == len(raw) and list(result) == sorted(result), "complete native manifest order/extent differs")
++    return result
++
++
++def construction_receipt(raw, source_raw, tool_raw, source_count, installed_count):
++    require(type(raw) is bytes and len(raw) == 128 and raw[:8] == b"HIATBOK1",
++            "complete original native construction receipt required")
++    words = struct.unpack_from("<7Q", raw, 8)
++    require(words == (1, 7, source_count, installed_count, len(source_raw), len(tool_raw), 0)
++            and raw[64:96] == sha256(source_raw).digest()
++            and raw[96:128] == sha256(tool_raw).digest(),
++            "construction receipt does not bind both full manifests")
++
++
++def construction_owner(raw):
++    require(type(raw) is bytes and 256 <= len(raw) <= 1 << 20 and raw[:8] == b"HIACOR01",
++            "complete original construction owner required")
++    w = struct.unpack_from("<32Q", raw)
++    require(w[16] <= 16384 and w[18] <= 4096 and len(raw) == 256 + w[16] * 40 + w[18] * 48,
++            "construction owner record dimensions differ")
++    require(w[6:8] == (180, 3000000000) and w[8] >= 2
++            and w[1] == w[9] == 0 and w[11:14] == (1, 1, 1)
++            and w[10] == w[14] == w[15] == w[17] == w[21] == w[24] == 0
++            and w[22] == 1 and w[25:32] == (4096, 16384, 65536, 1, 0, 0, 0)
++            and w[5] == w[4] + 180000000000 and w[4] <= w[19] <= w[5]
++            and w[20] == w[19] + 3000000000 and w[19] <= w[23] <= w[20],
++            "original 180+3 owner/cleanup/terminal fields differ")
++    return {"nested_ns": w[19] - w[4], "cleanup_ns": w[23] - w[19]}
++
++
++class CurrentCorePublicationInputs:
++    """Fresh original-file capture, separate from all HIANAM/installed profiles."""
++    def __init__(self, path, expected_sha256):
++        require(type(expected_sha256) is str and re.fullmatch("[0-9a-f]{64}", expected_sha256),
++                "exact publication-input record SHA256 required")
++        self._files = {}
++        self._cold = None
++        self._sources = None
++        primary = None
++        try:
++            self.path = checked_path(str(path))
++            raw = self._read(self.path, 16384)
++            require(sha256(raw).hexdigest() == expected_sha256, "publication-input record digest differs")
++            value = parse_json(raw)
++            require(type(value) is dict and set(value) == {
++                "schema", "cold_report", "generation_index", "construction_report", "toolchain_root"}
++                and value["schema"] == SCHEMA and json_bytes(value) == raw,
++                "explicit publication record shape/canonical bytes differ")
++            originals = {}
++            for key in ("cold_report", "generation_index", "construction_report"):
++                row = value[key]
++                require(type(row) is dict and set(row) == {"path", "bytes", "sha256", "git_blob"},
++                        "complete original input pin required")
++                originals[key] = self._read(checked_path(row["path"]), 16 << 20)
++                require_pin(originals[key], row)
++            from tools.hia_cold_compiler import read_cold_build_inputs
++            self._cold = read_cold_build_inputs(value["cold_report"]["path"],
++                                               generation_index=value["generation_index"]["path"])
++            require(self._cold.native and self._cold.report_bytes == originals["cold_report"]
++                    and self._cold.location_bytes == originals["generation_index"],
++                    "actual complete native-v2 cold admission is required")
++            self._sources = self._cold.sources
++            report = parse_json(originals["construction_report"])
++            require(type(report) is dict and report.get("schema") ==
++                    "hepta.hia.public-native-production-construction.v1"
++                    and report.get("passed") is True and report.get("returncode") == 0
++                    and type(report.get("returncode")) is int
++                    and report.get("source_head") == self._cold.source_head
++                    and report.get("target_or_successor_compiler_used") is False
++                    and report.get("whole_cold_qualified") is False
++                    and report.get("whole_native_delivery_qualified") is False
++                    and report.get("current_source_hashes_preserved") is True,
++                    "complete same-source original construction is required")
++            root = checked_path(value["toolchain_root"])
++            self.toolchain = root
++            plan_raw = self._read(ROOT / PLAN, 16 << 20)
++            plan = parse_json(plan_raw)
++            require(type(plan) is dict, "current complete production plan must be an object")
++            stages = plan.get("stages")
++            require(type(stages) is list and len(stages) == 7
++                    and type(plan.get("maximum_stage_imports")) is int
++                    and 0 <= plan["maximum_stage_imports"] <= 64
++                    and type(plan.get("publications")) is list,
++                    "current complete seven-stage production plan required")
++            installed = {}
++            for row in plan["publications"]:
++                require(type(row) is dict and type(row.get("flags")) is int
++                        and row["flags"] in (0, 1), "publication selection flags differ")
++                if row["flags"] == 1:
++                    name = relative_name(row["path"])
++                    require(name not in installed and type(row["mode"]) is int
++                            and row["mode"] in (0o400, 0o500)
++                            and type(row["max_bytes"]) is int and row["max_bytes"] > 0,
++                            "current publication plan repeats or changes an owned role")
++                    installed[name] = row
++            sm = self._read(root / "source.manifest.hiasxm", 4 << 20)
++            tm = self._read(root / "toolchain.manifest.hiasxm", 4 << 20)
++            sm_rows, tm_rows = source_manifest(sm), source_manifest(tm)
++            require(set(sm_rows) == set(self._sources)
++                    and {n: row["sha256"] for n, row in sm_rows.items()} == self._sources,
++                    "construction and complete current cold source domains differ")
++            for name, row in sm_rows.items():
++                actual = self._read(ROOT / name, max(row["bytes"], 1))
++                require({"bytes": len(actual), "sha256": sha256(actual).hexdigest()} == row,
++                        "complete current native source changed")
++            require(set(tm_rows) == set(installed) and report.get("installed") == tm_rows,
++                    "full original installed inventory differs from current publication plan")
++            for name, row in tm_rows.items():
++                actual = self._read(root / name, installed[name]["max_bytes"])
++                captured = self._files[str(root / name)][1]
++                require({"bytes": len(actual), "sha256": sha256(actual).hexdigest()} == row
++                        and captured["mode"] == installed[name]["mode"],
++                        "actual full toolchain member bytes/mode differ")
++            receipt = self._read(root / "build.receipt", 128)
++            construction_receipt(receipt, sm, tm, len(sm_rows), len(tm_rows))
++            require(report.get("stdout") == {"bytes": len(receipt), "sha256": sha256(receipt).hexdigest()}
++                    and report.get("source_manifest") == {"bytes": len(sm), "sha256": sha256(sm).hexdigest()}
++                    and report.get("tool_manifest") == {"bytes": len(tm), "sha256": sha256(tm).hexdigest()}
++                    and report.get("source_count") == len(sm_rows)
++                    and report.get("installed_count") == len(tm_rows),
++                    "actual manifest/receipt counts do not match original report")
++            owner = self._read(root / "process-owner.receipt", 1 << 20)
++            owner_result = construction_owner(owner)
++            require(report.get("owner_receipt") == {"bytes": len(owner), "sha256": sha256(owner).hexdigest()}
++                    and report.get("native_nested_ns") == owner_result["nested_ns"]
++                    and report.get("native_cleanup_ns") == owner_result["cleanup_ns"],
++                    "original owner and reported terminal times differ")
++            actual_stages = []
++            for stage in stages:
++                folder = root / "build-evidence" / ("s" + str(stage["id"]))
++                stage_receipt = self._read(folder / "driver.receipt", 64)
++                # Bound this full original-file data read to 1 GiB. This does
++                # not alter the native driver or its operation/work budgets.
++                journal = self._read(folder / "evidence.hiaqj", 1 << 30)
++                require(len(stage_receipt) == 64 and struct.unpack_from("<4Q", stage_receipt) ==
++                        (int.from_bytes(b"HIAQOK01", "little"), stage["nodes"], stage["plan_bytes"], len(journal))
++                        and stage_receipt[32:] == sha256(journal).digest(),
++                        "complete actual stage journal/receipt differs")
++                actual_stages.append({"id": stage["id"], "name": stage["name"], "nodes": stage["nodes"],
++                    "plan_sha256": stage["plan_sha256"],
++                    "receipt": {"bytes": len(stage_receipt), "sha256": sha256(stage_receipt).hexdigest()},
++                    "journal": {"bytes": len(journal), "sha256": sha256(journal).hexdigest()}})
++            require(report.get("stages") == actual_stages
++                    and report.get("total_nodes") == sum(x["nodes"] for x in actual_stages),
++                    "complete seven-stage retained observations differ")
++            self.images = {}
++            component_rows = {}
++            for role in ROLE_NAMES:
++                name = PUBLICATIONS[role]
++                require(name in installed and installed[name]["name"] == "current-budgeted-core-" + role + ".flat"
++                        and installed[name]["mode"] == 0o400 and installed[name]["max_bytes"] == IMAGE_LIMIT,
++                        "current raw-flat role publication differs")
++                image = self._files[str(root / name)][0]
++                source = self._files[str(ROOT / SOURCES[role])][0]
++                require(0 < len(image) <= IMAGE_LIMIT and self._sources.get(SOURCES[role]) == sha256(source).hexdigest(),
++                        "actual raw-flat source/image bound differs")
++                self.images[role] = image
++                component_rows[role] = {"source": SOURCES[role], "source_pin": pin(source),
++                    "publication": name, "image_pin": pin(image), "mode": 0o400,
++                    "abi": "u64 entry(readptr,u64,writeptr,u64,workptr,u64)",
++                    "production_domain": "native-seven-stage-toolchain-publication"}
++            self.identity = {"schema": SCHEMA, "record": pin(raw), "source_head": self._cold.source_head,
++                "cold_report": pin(originals["cold_report"]), "generation_index": pin(originals["generation_index"]),
++                "construction_report": pin(originals["construction_report"]),
++                "build_receipt": pin(receipt), "source_manifest": pin(sm), "tool_manifest": pin(tm),
++                "owner_receipt": pin(owner), "components": component_rows,
++                "hianam_production_claimed": False, "compiler_correctness_proved": False,
++                "installed_worker_qualified": False}
++        except BaseException as error:
++            primary = error
++            raise
++        finally:
++            try:
++                self.check()
++            except BaseException as changed:
++                if primary is None:
++                    raise
++                primary.add_note("publication-input final capture failed: " + str(changed))
++
++    def _read(self, path, maximum):
++        path = checked_path(str(path))
++        raw, observed = capture(path, maximum)
++        key = str(path)
++        if key in self._files:
++            require((raw, observed) == self._files[key][:2], "recaptured input changed")
++            self._files[key] = (raw, observed, min(maximum, self._files[key][2]))
++        else:
++            self._files[key] = (raw, observed, maximum)
++        return raw
++
++    def check(self):
++        for name, (raw, observed, maximum) in self._files.items():
++            require(capture(Path(name), maximum) == (raw, observed), "publication input changed after capture")
++        if self._cold is not None:
++            self._cold.unchanged()
++            from tools.build_hia_json_preflight import current_sources
++            require(current_sources() == self._sources, "current native source domain changed")
++
++    def original_files(self):
++        return {name: {"pin": pin(raw), "physical": observed} for name, (raw, observed, _) in self._files.items()}
+--- a/tools/hia_current_core_pipeline.py
++++ b/tools/hia_current_core_pipeline.py
+@@ -0,0 +1,590 @@
++"""Explicit cold-publication build and invocation of the five-call Core CLI.
++
++The Python entry owns files and processes and prepares the existing source-bound
++Core requests. HIA emits the carrier; the actual frontend/object/linker images
++perform compilation inside it. The produced HIACPA01 compiler is read as data,
++never executed here. No Worker/default provider, ledger or installation changes.
++"""
++from __future__ import annotations
++
++import argparse
++from hashlib import sha256
++from pathlib import Path
++import os
++import re
++import struct
++import sys
++import time
++import traceback
++
++ROOT = Path(__file__).resolve().parents[1]
++if __package__ in (None, ""):
++    sys.path.insert(0, str(ROOT))
++sys.dont_write_bytecode = True
++
++from hepta import hia_current_core_pipeline_protocol as wire
++from tools.hia_current_core_build_io import capture, json_bytes, parse_json, pin, require_pin, save_json, save_raw
++from tools.hia_current_core_publication_inputs import CurrentCorePublicationInputs, checked_path, require
++from tools import generate_hia_current_core_pipeline as author
++
++SELF = "tools/hia_current_core_pipeline.py"
++SCHEMA = "hepta.hia.current-core-component-cli.v1"
++ENV = {"PATH": "", "LANG": "C", "LC_ALL": "C"}
++NATIVE_SECONDS = 30
++MAX_RECORD = 16 << 20
++OWNER = "tools/hia_selfhost_process_owner.py"
++
++
++def canonical_wire(value):
++    import json
++    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
++                      allow_nan=False).encode("utf-8")
++
++
++def no_ambient_selection():
++    from tools.hia_current_core_build_phase import no_ambient_selection as original
++    require(original(), "ambient native/default/verifier selection is not empty")
++    require(sys.flags.isolated and sys.flags.no_site and sys.flags.dont_write_bytecode,
++            "this explicit CLI requires the ordinary -I -S -B interpreter entry")
++
++
++class Files:
++    """A current physical capture; historical stamps never replace fresh reads."""
++    def __init__(self):
++        self.files = {}
++
++    def read(self, path, maximum=64 << 20):
++        path = checked_path(str(path))
++        raw, observed = capture(path, maximum)
++        key = str(path)
++        if key in self.files:
++            require((raw, observed) == self.files[key][:2], "input changed during recapture")
++            maximum = min(maximum, self.files[key][2])
++        self.files[key] = (raw, observed, maximum)
++        return raw
++
++    def row(self, row, maximum=64 << 20):
++        require(type(row) is dict and set(row) == {"path", "bytes", "sha256", "git_blob"},
++                "complete original file locator required")
++        raw = self.read(checked_path(row["path"]), maximum)
++        require_pin(raw, row)
++        return raw
++
++    def check(self):
++        for name, (raw, observed, maximum) in self.files.items():
++            require(capture(Path(name), maximum) == (raw, observed), "original file changed after use")
++
++    def rows(self):
++        return {name: {"pin": pin(raw), "physical": observed}
++                for name, (raw, observed, _) in self.files.items()}
++
++
++def bound(path, raw):
++    return {"path": str(checked_path(str(path))), **pin(raw)}
++
++
++def loaded_sources(files):
++    """Bind source files and reject bytecode caches, not attest executed code."""
++    result = {}
++    for name, module in sorted(tuple(sys.modules.items())):
++        location = getattr(module, "__file__", None)
++        if not location:
++            continue
++        path = Path(location).absolute()
++        try:
++            relative = path.relative_to(ROOT).as_posix()
++        except ValueError:
++            continue
++        require(path.suffix == ".py" and path == path.resolve(strict=True),
++                "project module does not name its actual ordinary Python source")
++        cached = getattr(module, "__cached__", None)
++        require(cached is None or not Path(cached).exists(),
++                "project bytecode cache is outside this source-bound CLI profile")
++        result[relative] = files.read(path)
++    result[author.PACKER] = files.read(ROOT / author.PACKER, 1 << 20)
++    require(result[author.PACKER] == author.render_assembly(author.document()).encode(),
++            "normal physical HIA packer differs from the complete actual author")
++    return result
++
++
++def expected_carrier(images):
++    """HIA-VM data oracle only. Never substitute it for native packer output."""
++    prefix, holes = author.template()
++    ordered = tuple(images[role] for role in wire.ROLE_NAMES)
++    wire.pack_frame(ordered)
++    raw = bytearray(prefix + b"".join(ordered))
++    offsets = [len(prefix), len(prefix) + len(ordered[0]),
++               len(prefix) + len(ordered[0]) + len(ordered[1])]
++    for name, image_index in zip(author.CALLS, author.CALL_IMAGE, strict=True):
++        hole = holes[name]
++        displacement = offsets[image_index] - hole - 4
++        require(-(1 << 31) <= displacement < 1 << 31, "component rel32 leaves its range")
++        struct.pack_into("<i", raw, hole, displacement)
++    struct.pack_into("<Q", raw, 96, len(raw))
++    struct.pack_into("<Q", raw, 104, len(raw))
++    require(len(raw) <= wire.PACK_LIMIT, "complete carrier exceeds its explicit pack bound")
++    return bytes(raw)
++
++
++def compile_data(files, folder, selected):
++    """Read the actual ordinary compile_stage response and full output buffer."""
++    from tools.qualify_hia_selfhost import _compile_observation_size
++    folder = checked_path(str(folder))
++    source = files.read(folder / "packer.input.bin", 1 << 20)
++    require(source == files.read(ROOT / author.PACKER, 1 << 20),
++            "native compiler did not receive the actual normal HIA packer")
++    raw = files.read(folder / "packer.receipt.json", MAX_RECORD)
++    receipt = parse_json(raw)
++    output = files.read(folder / "packer.output.bin", 1 << 20)
++    size = _compile_observation_size(
++        receipt, output, image_format="flat-x86-64",
++        compiler_sha256=sha256(selected._cold.compiler_bytes).hexdigest(),
++        source_sha256=sha256(source).hexdigest(), input_bytes=len(source))
++    require(size is not None, "ordinary complete compiler ABI receipt was not successful")
++    image = files.read(folder / "packer.image.bin", 1 << 20)
++    require(image == output[:size] and receipt.get("produced_bytes") == size
++            and receipt.get("produced_sha256") == sha256(image).hexdigest(),
++            "retained packer image differs from the actual native compilation")
++    return image, receipt
++
++
++def successful_owner(files, folder, label, command, *, input_raw=None):
++    """Require the original source-bound owner and its full request, no replay."""
++    from tools.hia_native_prepare_process import _stdin_command
++    request_raw = files.read(folder / (label + ".owner.json.request.json"), 1 << 20)
++    request = parse_json(request_raw)
++    owner_raw = files.read(folder / (label + ".owner.json"), 4 << 20)
++    owner = parse_json(owner_raw)
++    implementation = files.read(ROOT / OWNER, 1 << 20)
++    expected_command = command
++    if input_raw is not None:
++        require(files.read(folder / (label + ".input"), wire.RESULT_LIMIT) == input_raw,
++                "owned stdin capture differs")
++        expected_command = _stdin_command(command, folder / (label + ".input"), input_raw, ENV)
++    require(type(request) is dict and request.get("command") == expected_command
++            and request.get("cwd") == str(folder) and request.get("env") == ENV
++            and request.get("qualification_seconds") == NATIVE_SECONDS
++            and request.get("cleanup_seconds") == 3
++            and type(request.get("started_ns")) is int
++            and request.get("deadline_ns") == request["started_ns"] + NATIVE_SECONDS * 1000000000
++            and request.get("implementation_sha256") == sha256(implementation).hexdigest()
++            and request.get("stdout_path") == str(folder / (label + ".stdout"))
++            and request.get("stderr_path") == str(folder / (label + ".stderr"))
++            and request.get("receipt_path") == str(folder / (label + ".owner.json")),
++            "original owner request is not this exact bounded invocation")
++    require(type(owner) is dict and owner.get("status") == "OWNED_PROCESS_COMPLETED"
++            and owner.get("schema") == request.get("schema")
++            and owner.get("request_sha256") == sha256(request_raw).hexdigest()
++            and owner.get("implementation_sha256") == request["implementation_sha256"]
++            and owner.get("returncode") == 0 and type(owner.get("returncode")) is int
++            and owner.get("exit_observed_before_deadline") is True
++            and owner.get("cleanup", {}).get("complete") is True
++            and owner.get("cleanup", {}).get("observed_echild") is True
++            and not any(e.get("kind") == "owned_child_sigkill" for e in owner.get("events", [])),
++            "original owner has not confirmed successful completion and ECHILD")
++    require(files.read(folder / (label + ".stderr"), MAX_RECORD) == b"",
++            "successful private invocation has unexpected stderr")
++    return owner
++
++
++def phase_command(action, folder, spec_sha):
++    return [sys.executable, "-I", "-S", "-B", str(ROOT / SELF), "_phase",
++            action, str(folder), spec_sha]
++
++
++def verify_custody(files, selected, custody):
++    require(type(custody) is dict and type(custody.get("native_inputs")) is dict
++            and type(custody.get("host_authoring_inputs")) is dict,
++            "complete original same-source custody required")
++    named = {**custody["native_inputs"], **custody["host_authoring_inputs"]}
++    captured = {}
++    for name, row in named.items():
++        require(type(name) is str and not name.startswith("/") and ".." not in Path(name).parts,
++                "source custody path is redirected")
++        captured[name] = files.read(ROOT / name)
++        require_pin(captured[name], row)
++    require(selected._cold.capture_custody(captured, root=ROOT) == custody,
++            "original clean Git/source custody does not rederive")
++    return captured
++
++
++def read_phase(files, folder, action, selected):
++    raw = files.read(folder / "SPEC.json", MAX_RECORD)
++    spec = parse_json(raw)
++    require(type(spec) is dict and set(spec) ==
++            {"schema", "action", "source_root", "publication", "publication_identity", "compile"}
++            and spec["schema"] == SCHEMA and spec["action"] == action
++            and spec["source_root"] == str(ROOT) and spec["publication_identity"] == selected.identity,
++            "original phase specification differs from current production selection")
++    require(files.row(spec["publication"], 16384) == selected._files[str(selected.path)][0],
++            "phase publication record differs")
++    command = phase_command(action, folder, sha256(raw).hexdigest())
++    observed_owner = successful_owner(files, folder, "process", command)
++    parent = parse_json(files.read(folder / "PARENT_OBSERVATION.json", MAX_RECORD))
++    adapter = parent.get("owner", {})
++    require(parent.get("action") == action and parent.get("command") == command
++            and parent.get("returncode") == 0 and type(parent.get("returncode")) is int
++            and adapter.get("preparation_completed") is True
++            and adapter.get("supervisor_returncode") == 0
++            and adapter.get("request_sha256") == observed_owner["request_sha256"]
++            and adapter.get("receipt_sha256") == sha256(files.read(folder / "process.owner.json", 4 << 20)).hexdigest()
++            and parent.get("stdout_pin") == pin(files.read(folder / "process.stdout", MAX_RECORD))
++            and parent.get("stderr_pin") == pin(b""),
++            "original parent did not confirm this owner's complete terminal publication")
++    result = parse_json(files.read(folder / "PHASE_RESULT.json", MAX_RECORD))
++    require(result.get("schema") == SCHEMA and result.get("action") == action
++            and result.get("success") is True and result.get("finally_errors") == []
++            and result.get("executed_python_code_attested") is False
++            and result.get("source_inputs_unchanged") is True
++            and result.get("publication_identity") == selected.identity,
++            "complete original private phase did not succeed")
++    verify_custody(files, selected, result.get("source_custody"))
++    return spec, result
++
++
++def selected_carrier(files, build, selected):
++    """Recheck both actual producers; a JSON success flag alone is insufficient."""
++    compile_folder, pack_folder = build / "compile", build / "pack"
++    compile_spec, first = read_phase(files, compile_folder, "compile", selected)
++    pack_spec, second = read_phase(files, pack_folder, "pack", selected)
++    require(compile_spec["compile"] is None and pack_spec["compile"] == str(compile_folder),
++            "original compile-to-pack edge is redirected")
++    image, compile_receipt = compile_data(files, compile_folder, selected)
++    packet = wire.pack_frame(tuple(selected.images[role] for role in wire.ROLE_NAMES))
++    require(files.read(pack_folder / "input.bin", wire.PACK_LIMIT) == packet,
++            "actual packer input is not the three current production images")
++    returned = parse_json(files.read(pack_folder / "CALL_RETURNED.json", MAX_RECORD))
++    full = files.read(pack_folder / "full-output.bin", wire.PACK_LIMIT)
++    carrier = files.read(pack_folder / "pipeline.elf", wire.PACK_LIMIT)
++    require(len(full) == wire.PACK_LIMIT and type(returned.get("result_u64")) is int
++            and 0 < returned["result_u64"] <= wire.PACK_LIMIT
++            and len(carrier) == returned["result_u64"] and carrier == full[:len(carrier)]
++            and full[len(carrier):] == bytes([165]) * (wire.PACK_LIMIT - len(carrier))
++            and returned.get("image_pin") == pin(image)
++            and returned.get("source_pin") == pin(packet)
++            and returned.get("output_pin") == pin(full)
++            and returned.get("source_unchanged") is True
++            and second.get("output_pin") == pin(carrier)
++            and first.get("output_pin") == pin(image),
++            "actual packer return/input/output/unchanged guard differs")
++    require(carrier == expected_carrier(selected.images),
++            "full native packer output differs from actual HIA data oracle")
++    require(files.files[str(pack_folder / "pipeline.elf")][1]["mode"] == 0o500,
++            "owned carrier executable mode differs")
++    return carrier
++
++
++def _phase(action, directory, spec_sha):
++    folder = checked_path(directory)
++    require(action in ("compile", "pack") and re.fullmatch("[0-9a-f]{64}", spec_sha),
++            "fixed private producer action and specification required")
++    files, selected = Files(), None
++    record = {"schema": SCHEMA, "action": action, "success": False, "native_call_started": False,
++              "native_call_returned": False, "finally_errors": [], "executed_python_code_attested": False,
++              "produced_target_executed": False, "installed_worker_qualified": False}
++    start = time.monotonic_ns()
++    try:
++        no_ambient_selection()
++        files.read(Path(sys.executable).resolve(strict=True), 64 << 20)
++        spec_raw = files.read(folder / "SPEC.json", MAX_RECORD)
++        require(sha256(spec_raw).hexdigest() == spec_sha, "private phase specification changed")
++        spec = parse_json(spec_raw)
++        require(type(spec) is dict and set(spec) ==
++                {"schema", "action", "source_root", "publication", "publication_identity", "compile"}
++                and spec["schema"] == SCHEMA and spec["action"] == action
++                and spec["source_root"] == str(ROOT), "private phase binding differs")
++        raw = files.row(spec["publication"], 16384)
++        selected = CurrentCorePublicationInputs(spec["publication"]["path"], sha256(raw).hexdigest())
++        require(selected.identity == spec["publication_identity"], "publication changed before private phase")
++        record["publication_identity"] = selected.identity
++        source_inputs = loaded_sources(files)
++        record["custody_before"] = selected._cold.capture_custody(source_inputs, root=ROOT)
++        if action == "compile":
++            require(spec["compile"] is None, "compile phase has a foreign predecessor")
++            from tools.qualify_hia_selfhost import compile_stage, release_compiler_calls
++            # The ordinary compiler helper retains its original 20-second ABI
++            # invocation. The enclosing original process owner adds no retry.
++            source = files.read(ROOT / author.PACKER, 1 << 20)
++            source_inputs.update(loaded_sources(files))
++            selected._cold.capture_custody(source_inputs, root=ROOT)
++            save_json(folder / "CALL_STARTED.json", {"action": action, "source_pin": pin(source),
++                      "compiler_pin": pin(selected._cold.compiler_bytes)})
++            record["native_call_started"] = True
++            with release_compiler_calls(selected._cold.report_bytes):
++                path, receipt = compile_stage(folder, "packer", selected._cold.compiler, source)
++            record["native_call_returned"] = True
++            output = files.read(path, 1 << 20)
++            record["output_pin"] = pin(output)
++        else:
++            compile_folder = checked_path(spec["compile"])
++            require(compile_folder == folder.parent / "compile", "normal compile location is redirected")
++            read_phase(files, compile_folder, "compile", selected)
++            image, _ = compile_data(files, compile_folder, selected)
++            packet = wire.pack_frame(tuple(selected.images[role] for role in wire.ROLE_NAMES))
++            save_raw(folder / "input.bin", packet)
++            # Reuse the existing six-argument RW-to-RX loader; it is a private
++            # normal producer, not a hosted substitute for the HIA packer.
++            import ctypes
++            from hepta.hia_json_preflight_native import NativeHiaJsonImage
++            expected = expected_carrier(selected.images)
++            source_inputs.update(loaded_sources(files))
++            selected._cold.capture_custody(source_inputs, root=ROOT)
++            native = NativeHiaJsonImage(image, sha256(image).hexdigest())
++            source = ctypes.create_string_buffer(packet, len(packet))
++            output = ctypes.create_string_buffer(bytes([165]) * wire.PACK_LIMIT, wire.PACK_LIMIT)
++            workspace = ctypes.create_string_buffer(4096)
++            save_json(folder / "CALL_STARTED.json", {"action": action, "image_pin": pin(image),
++                      "source_pin": pin(packet), "capacity": wire.PACK_LIMIT, "workspace_bytes": 4096})
++            record["native_call_started"] = True
++            before = time.monotonic_ns()
++            returned = native._entry(source, len(packet), output, wire.PACK_LIMIT, workspace, 4096)
++            elapsed = time.monotonic_ns() - before
++            record["native_call_returned"] = True
++            full = output.raw
++            save_raw(folder / "full-output.bin", full)
++            observation = {"result_u64": returned, "image_pin": pin(image), "source_pin": pin(packet),
++                           "output_pin": pin(full), "source_unchanged": source.raw == packet,
++                           "native_elapsed_ns": elapsed, "capacity": wire.PACK_LIMIT, "workspace_bytes": 4096}
++            save_json(folder / "CALL_RETURNED.json", observation)
++            require(observation["source_unchanged"] and 0 < returned <= wire.PACK_LIMIT
++                    and full[returned:] == bytes([165]) * (wire.PACK_LIMIT - returned),
++                    "actual native packer refused or changed input/tail")
++            carrier = full[:returned]
++            require(carrier == expected,
++                    "native packer output differs from full HIA VM data oracle")
++            path = folder / "pipeline.elf"
++            save_raw(path, carrier); path.chmod(0o500)
++            files.read(path, wire.PACK_LIMIT)
++            record["output_pin"] = pin(carrier)
++        record["success"] = True
++    except BaseException as error:
++        record["error"] = {"type": type(error).__name__, "message": str(error), "traceback": traceback.format_exc()}
++    finally:
++        for label, check in (("files", files.check), ("ambient", no_ambient_selection),
++                             ("publication", None if selected is None else selected.check)):
++            if check is not None:
++                try:
++                    check()
++                except BaseException as error:
++                    record["success"] = False
++                    record["finally_errors"].append({"scope": label, "type": type(error).__name__, "message": str(error)})
++        if selected is not None:
++            try:
++                record["source_custody"] = selected._cold.capture_custody(loaded_sources(files), root=ROOT)
++                files.check()
++            except BaseException as error:
++                record["success"] = False
++                record["finally_errors"].append({"scope": "source-custody", "type": type(error).__name__, "message": str(error)})
++        record["source_inputs_unchanged"] = not record["finally_errors"]
++        record["elapsed_ns"] = time.monotonic_ns() - start
++        record["captured_inputs"] = files.rows()
++        save_json(folder / "PHASE_RESULT.json", record)
++    return 0 if record["success"] else 1
++
++
++def build(publication, expected_sha, output):
++    """Use completed same-source cold/publication; never bootstrap qualification."""
++    from tools.hia_native_prepare_process import capture as run_owned
++    files, selected = Files(), None
++    out = checked_path(output)
++    require(not out.is_relative_to(ROOT), "production outputs must be outside the source tree")
++    out.mkdir(mode=0o700, parents=True, exist_ok=False)
++    report = {"schema": SCHEMA, "action": "build", "success": False, "phases": [],
++              "produced_target_executed": False, "installed_worker_qualified": False,
++              "whole_compiler_qualified": False, "executed_python_code_attested": False}
++    try:
++        no_ambient_selection()
++        files.read(Path(sys.executable).resolve(strict=True), 64 << 20)
++        selected = CurrentCorePublicationInputs(publication, expected_sha)
++        original = files.read(selected.path, 16384)
++        custody = selected._cold.capture_custody(loaded_sources(files), root=ROOT)
++        for action in ("compile", "pack"):
++            folder = out / action
++            folder.mkdir(mode=0o700)
++            spec = {"schema": SCHEMA, "action": action, "source_root": str(ROOT),
++                    "publication": bound(selected.path, original), "publication_identity": selected.identity,
++                    "compile": str(out / "compile") if action == "pack" else None}
++            spec_raw = json_bytes(spec)
++            save_raw(folder / "SPEC.json", spec_raw)
++            command = phase_command(action, folder, sha256(spec_raw).hexdigest())
++            process, owner = run_owned(command, cwd=folder, env=ENV, output=folder,
++                                       label="process", timeout=NATIVE_SECONDS)
++            row = {"action": action, "command": command, "owner": owner,
++                   "returncode": process.returncode, "stdout_pin": pin(process.stdout),
++                   "stderr_pin": pin(process.stderr)}
++            save_json(folder / "PARENT_OBSERVATION.json", row)
++            report["phases"].append(row)
++            require(owner.get("preparation_completed") is True and process.returncode == 0 and not process.stderr,
++                    "normal private producer did not finish; keep original owner/UNKNOWN, no replay")
++            read_phase(files, folder, action, selected)
++        carrier = selected_carrier(files, out, selected)
++        report.update(success=True, publication_identity=selected.identity, carrier_pin=pin(carrier),
++                      source_custody=selected._cold.capture_custody(loaded_sources(files), root=ROOT))
++    except BaseException as error:
++        report["error"] = {"type": type(error).__name__, "message": str(error), "traceback": traceback.format_exc()}
++    finally:
++        errors = []
++        for label, check in (("files", files.check), ("ambient", no_ambient_selection),
++                             ("publication", None if selected is None else selected.check)):
++            if check is not None:
++                try:
++                    check()
++                except BaseException as error:
++                    errors.append({"scope": label, "type": type(error).__name__, "message": str(error)})
++        report["finally_errors"] = errors
++        if errors:
++            report["success"] = False
++        report["captured_inputs"] = files.rows()
++        save_json(out / "BUILD_REPORT.json", report)
++    if report["success"]:
++        raw = json_bytes({"schema": wire.PACK_SCHEMA, "profile": wire.PROFILE, "build_root": str(out),
++                          "publication": bound(selected.path, original), "publication_identity": selected.identity,
++                          "carrier_pin": pin(carrier), "source_custody": report["source_custody"],
++                          "build_report": pin((out / "BUILD_REPORT.json").read_bytes()),
++                          "hianam_production_claimed": False, "installed_worker_qualified": False})
++        save_raw(out / "pipeline-manifest.json", raw)
++    return 0 if report["success"] else 1
++
++
++def select_carrier(path, expected_sha, files):
++    raw = files.read(checked_path(path), MAX_RECORD)
++    require(type(expected_sha) is str and re.fullmatch("[0-9a-f]{64}", expected_sha)
++            and sha256(raw).hexdigest() == expected_sha, "complete external carrier manifest pin required")
++    value = parse_json(raw)
++    require(type(value) is dict and set(value) == {"schema", "profile", "build_root", "publication",
++            "publication_identity", "carrier_pin", "source_custody", "build_report",
++            "hianam_production_claimed", "installed_worker_qualified"}
++            and value["schema"] == wire.PACK_SCHEMA and value["profile"] == wire.PROFILE
++            and value["hianam_production_claimed"] is False and value["installed_worker_qualified"] is False
++            and json_bytes(value) == raw, "independent exact pipeline selection domain required")
++    publication = files.row(value["publication"], 16384)
++    selected = CurrentCorePublicationInputs(value["publication"]["path"], sha256(publication).hexdigest())
++    build_root = checked_path(value["build_root"])
++    require(not build_root.is_relative_to(ROOT) and selected.identity == value["publication_identity"],
++            "carrier/current-publication relationship differs")
++    report_raw = files.read(build_root / "BUILD_REPORT.json", MAX_RECORD)
++    require_pin(report_raw, value["build_report"])
++    report = parse_json(report_raw)
++    require(report.get("success") is True and report.get("finally_errors") == []
++            and report.get("publication_identity") == selected.identity
++            and report.get("carrier_pin") == value["carrier_pin"]
++            and report.get("source_custody") == value["source_custody"],
++            "complete original build report differs")
++    carrier = selected_carrier(files, build_root, selected)
++    require_pin(carrier, value["carrier_pin"])
++    # Recreate the exact originally captured host/native custody domain. New
++    # invocation imports are captured separately, without rewriting history.
++    verify_custody(files, selected, value["source_custody"])
++    return selected, build_root / "pack" / "pipeline.elf", carrier
++
++
++def compile_current(manifest, expected_sha, output):
++    """Call the actual five-component ELF once; retain its target without exec."""
++    from tools.hia_native_prepare_process import capture as run_owned
++    from hepta.hia_current_budgeted_core_contract import (
++        CURRENT_SOURCE, project_current_compiler_core, prepare_current_core_object_requests)
++    files, selected = Files(), None
++    out = checked_path(output)
++    require(not out.is_relative_to(ROOT), "pipeline results must be outside the source tree")
++    out.mkdir(mode=0o700, parents=True, exist_ok=False)
++    report = {"schema": SCHEMA, "action": "compile-current", "success": False,
++              "native_pipeline_started": False, "native_pipeline_terminal": False,
++              "produced_target_executed": False, "installed_worker_qualified": False,
++              "whole_compiler_qualified": False, "executed_python_code_attested": False}
++    try:
++        no_ambient_selection()
++        files.read(Path(sys.executable).resolve(strict=True), 64 << 20)
++        selected, executable, carrier = select_carrier(manifest, expected_sha, files)
++        source = files.read(ROOT / CURRENT_SOURCE["path"], 1 << 20)
++        require_pin(source, CURRENT_SOURCE)
++        projection = project_current_compiler_core(source)
++        requests_raw = prepare_current_core_object_requests(source, projection.projection_bytes)
++        requests = parse_json(requests_raw)
++        modules = requests["module_requests"]
++        require(requests["all_127_current_functions_projected_once"] is True
++                and len(requests["core_relations"]) == 127 and len(modules) == 2
++                and [row["module_index"] for row in modules] == [0, 1]
++                and [row["public_roots"] for row in modules] == [["f0"], []]
++                and [row["output_profile"] for row in modules] == ["elf", "flat"],
++                "complete current two-module request/profile order differs")
++        raws = tuple(canonical_wire(row["json_input"]) for row in modules)
++        for row, raw in zip(modules, raws, strict=True):
++            require_pin(raw, row["json_input_pin"])
++        packet = wire.request_frame(*raws)
++        save_raw(out / "whole-source.hepta", source)
++        save_raw(out / "projection.json", projection.projection_bytes)
++        save_raw(out / "complete.core.json", projection.canonical_core)
++        save_raw(out / "requests.json", requests_raw)
++        for index, raw in enumerate(raws):
++            save_raw(out / ("module" + str(index) + ".json"), raw)
++        report["source_custody"] = selected._cold.capture_custody(loaded_sources(files), root=ROOT)
++        selected.check(); files.check()
++        report["native_pipeline_started"] = True
++        save_json(out / "CALL_STARTED.json", {"carrier_pin": pin(carrier), "input_pin": pin(packet),
++                  "command": [str(executable)], "seconds": NATIVE_SECONDS})
++        process, owner = run_owned([str(executable)], cwd=out, env=ENV, output=out,
++                                   label="pipeline", raw=packet, timeout=NATIVE_SECONDS)
++        report["owner"] = owner
++        report["returncode"] = process.returncode
++        report["stdout_pin"] = pin(process.stdout); report["stderr_pin"] = pin(process.stderr)
++        report["native_pipeline_terminal"] = (
++            owner.get("status") in ("OWNED_PROCESS_COMPLETED", "QUALIFICATION_FAILED")
++            and owner.get("cleanup", {}).get("complete") is True
++            and owner.get("cleanup", {}).get("observed_echild") is True)
++        require(owner.get("preparation_completed") is True and process.returncode == 0 and not process.stderr,
++                "native pipeline did not finish successfully; original terminal/UNKNOWN retained without replay")
++        successful_owner(files, out, "pipeline", [str(executable)], input_raw=packet)
++        decoded = wire.result_data(process.stdout, expected_request=packet)
++        require(decoded["exit_status"] == 0, "native five-call carrier reported refusal")
++        for name, raw in decoded["segments"].items():
++            save_raw(out / (name + ".bin"), raw)
++        save_raw(out / "linked-image.elf", decoded["image"])
++        save_raw(out / "descriptor.bin", decoded["descriptor"])
++        report.update(success=True, calls=decoded["calls"], segment_pins=decoded["segment_pins"],
++                      image_pin=pin(decoded["image"]), descriptor_pin=pin(decoded["descriptor"]),
++                      binding=decoded["binding"], publication_identity=selected.identity,
++                      actual_component_call_count=5, target_os_entry="trap; not called")
++    except BaseException as error:
++        report["error"] = {"type": type(error).__name__, "message": str(error), "traceback": traceback.format_exc()}
++    finally:
++        errors = []
++        for label, check in (("files", files.check), ("ambient", no_ambient_selection),
++                             ("publication", None if selected is None else selected.check)):
++            if check is not None:
++                try:
++                    check()
++                except BaseException as error:
++                    errors.append({"scope": label, "type": type(error).__name__, "message": str(error)})
++        report["finally_errors"] = errors
++        if errors:
++            report["success"] = False
++        report["captured_inputs"] = files.rows()
++        save_json(out / "RESULT.json", report)
++    return 0 if report["success"] else 1
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description=__doc__)
++    sub = parser.add_subparsers(dest="action", required=True)
++    build_parser = sub.add_parser("build")
++    build_parser.add_argument("--publication-inputs", required=True)
++    build_parser.add_argument("--publication-sha256", required=True)
++    build_parser.add_argument("--output", required=True)
++    compile_parser = sub.add_parser("compile-current")
++    compile_parser.add_argument("--manifest", required=True)
++    compile_parser.add_argument("--manifest-sha256", required=True)
++    compile_parser.add_argument("--output", required=True)
++    phase_parser = sub.add_parser("_phase", help=argparse.SUPPRESS)
++    phase_parser.add_argument("phase", choices=("compile", "pack"))
++    phase_parser.add_argument("output")
++    phase_parser.add_argument("spec_sha256")
++    args = parser.parse_args(argv)
++    if args.action == "build":
++        return build(args.publication_inputs, args.publication_sha256, args.output)
++    if args.action == "compile-current":
++        return compile_current(args.manifest, args.manifest_sha256, args.output)
++    return _phase(args.phase, args.output, args.spec_sha256)
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- a/tests/test_hia_current_core_pipeline.py
++++ b/tests/test_hia_current_core_pipeline.py
+@@ -0,0 +1,193 @@
++"""Finite source/data controls; no native map, component call or installed entry."""
++from __future__ import annotations
++import ast
++from hashlib import sha256
++from pathlib import Path
++import struct
++import tempfile
++import unittest
++
++from hepta import hia_current_core_pipeline_protocol as wire
++from tools import generate_hia_current_core_pipeline as author
++from tools import hia_current_core_publication_inputs as publication
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++class CurrentCorePipelineDataTests(unittest.TestCase):
++    def test_two_request_extents_and_distinct_profile(self):
++        first, second = b'{"module":0}', b'{"module":1}'
++        actual = wire.request_frame(first, second)
++        self.assertEqual(wire.split_request(actual), (first, second))
++        for offset, value in ((0, int.from_bytes(b"HIASWP01", "little")), (8, 2),
++                              (16, 3), (24, 0), (32, len(second) + 1), (40, 1)):
++            changed = bytearray(actual)
++            struct.pack_into("<Q", changed, offset, value)
++            with self.subTest(offset=offset), self.assertRaises(ValueError):
++                wire.split_request(bytes(changed))
++        with self.assertRaises(ValueError):
++            wire.split_request(actual + b"x")
++        with self.assertRaises(ValueError):
++            wire.request_frame(b"", second)
++        with self.assertRaises(ValueError):
++            wire.request_frame(b"x" * wire.WIRE_LIMIT, second)
++
++    def test_three_ordered_raw_images_have_complete_lengths(self):
++        images = (b"front", b"obj", b"link")
++        raw = wire.pack_frame(images)
++        self.assertEqual(struct.unpack_from("<8Q", raw),
++                         (wire.PACK_MAGIC, 1, 3, 5, 3, 4, 0, 0))
++        self.assertEqual(raw[64:], b"frontobjlink")
++        for changed in (images[:2], (b"", b"obj", b"link"), list(images),
++                        (b"x" * (wire.IMAGE_LIMIT + 1), b"obj", b"link")):
++            with self.subTest(shape=type(changed).__name__), self.assertRaises(ValueError):
++                wire.pack_frame(changed)
++
++    def test_refusal_never_becomes_completed_or_whole_qualification(self):
++        request = wire.request_frame(b"{}", b"{}")
++        header = struct.pack("<8Q", wire.RESULT_MAGIC, 1, 2, 0, 0, 7, 5, 0)
++        rows = b"".join(struct.pack("<8Q", i + 1, role, 0, 0, 0, 0, 0, 0)
++                        for i, role in enumerate(wire.CALL_ROLES))
++        raw = header + rows + struct.pack("<8Q", len(request), 0, 0, 0, 0, 0, 0, 0) + request
++        decoded = wire.result_data(raw, expected_request=request)
++        self.assertEqual(decoded["status"], "NATIVE_PIPELINE_REFUSED")
++        self.assertFalse(any(row["returned"] for row in decoded["calls"]))
++        for flag in ("produced_target_executed", "installed_worker_qualified", "whole_compiler_qualified"):
++            self.assertIs(decoded[flag], False)
++        for offset, value in ((16, 0), (24, 1), (64, 2), (72, 2), (64 + 24, 1), (440, 1)):
++            changed = bytearray(raw)
++            struct.pack_into("<Q", changed, offset, value)
++            with self.subTest(offset=offset), self.assertRaises(ValueError):
++                wire.result_data(bytes(changed), expected_request=request)
++        for changed in (raw[:-1], raw + b"x"):
++            with self.assertRaises(ValueError):
++                wire.result_data(changed, expected_request=request)
++
++    def test_full_manifest_order_duplicate_and_receipt_binding(self):
++        def row(name, value):
++            encoded = name.encode()
++            return struct.pack("<2Q", len(encoded), len(value)) + sha256(value).digest() + encoded
++        def document(rows):
++            return b"HIASXM01" + struct.pack("<3Q", len(rows), 1, 0) + b"".join(rows)
++        source = document([row("a.hepta", b"source"), row("b.hepta", b"body")])
++        tools = document([row("components/front.flat", b"front")])
++        self.assertEqual(list(publication.source_manifest(source)), ["a.hepta", "b.hepta"])
++        for bad in (source[:-1], source + b"x", document([row("b", b"b"), row("a", b"a")]),
++                    document([row("a", b"a"), row("a", b"b")]), document([row("../a", b"a")])):
++            with self.assertRaises(ValueError):
++                publication.source_manifest(bad)
++        receipt = (b"HIATBOK1" + struct.pack("<7Q", 1, 7, 2, 1, len(source), len(tools), 0)
++                   + sha256(source).digest() + sha256(tools).digest())
++        publication.construction_receipt(receipt, source, tools, 2, 1)
++        for changed_source, changed_tools, count in ((source + b"x", tools, 2),
++                                                    (source, tools[:-1], 2), (source, tools, 3)):
++            with self.assertRaises(ValueError):
++                publication.construction_receipt(receipt, changed_source, changed_tools, count, 1)
++
++    def test_owned_recapture_bound_is_not_physical_identity(self):
++        # Exercise only original-file data capture, never construct/admit a
++        # successful cold selector with synthetic qualification fields.
++        selected = object.__new__(publication.CurrentCorePublicationInputs)
++        selected._files = {}
++        selected._cold = None
++        selected._sources = None
++        with tempfile.TemporaryDirectory(prefix="core-pipeline-capture-") as directory:
++            path = Path(directory) / "raw"
++            path.write_bytes(b"abc")
++            path.chmod(0o600)
++            self.assertEqual(selected._read(path, 1024), b"abc")
++            self.assertEqual(selected._read(path, 3), b"abc")
++            selected.check()
++            path.write_bytes(b"abc")
++            with self.assertRaises(ValueError):
++                selected.check()
++
++    def test_publication_rejects_before_any_cold_selection(self):
++        with tempfile.TemporaryDirectory(prefix="core-pipeline-input-") as directory:
++            path = Path(directory) / "input.json"
++            raw = b'{"schema":"wrong"}\n'
++            path.write_bytes(raw); path.chmod(0o600)
++            with self.assertRaisesRegex(ValueError, "shape/canonical"):
++                publication.CurrentCorePublicationInputs(path, sha256(raw).hexdigest())
++            with self.assertRaisesRegex(ValueError, "digest differs"):
++                publication.CurrentCorePublicationInputs(path, "0" * 64)
++            with self.assertRaisesRegex(ValueError, "exact publication"):
++                publication.CurrentCorePublicationInputs(path, None)
++
++    def test_normal_hia_preserves_original_encoder_and_limits(self):
++        physical = (ROOT / author.PACKER).read_bytes()
++        doc = author.document()
++        self.assertEqual(physical, author.render_assembly(doc).encode())
++        class BindTwoConstants(ast.NodeTransformer):
++            def visit_Name(self, node):
++                values = {"BAD": 0xffffffff, "LABEL_COUNT": 17}
++                if node.id in values:
++                    return ast.copy_location(ast.Constant(values[node.id]), node)
++                return node
++        self.assertEqual(len(author.encoding.LABELS), 19)
++        self.assertEqual(len(author.LABELS), 17)
++        original = {n.name: BindTwoConstants().visit(n)
++                    for n in ast.parse(author.encoding.SOURCE).body if isinstance(n, ast.FunctionDef)}
++        selected = {n.name: n for n in ast.parse(author.source_program()).body
++                    if isinstance(n, ast.FunctionDef)}
++        for name in author.ENCODER_FUNCTIONS:
++            self.assertEqual(ast.dump(original[name], include_attributes=False),
++                             ast.dump(selected[name], include_attributes=False), name)
++        self.assertEqual(len(doc["functions"]), 15)
++        blocks = [b for fn in doc["functions"] for b in fn["blocks"]]
++        self.assertLessEqual(len(blocks), 1536)
++        self.assertLessEqual(sum(len(b["ops"]) for b in blocks), 8192)
++        self.assertEqual(author.CALL_IMAGE, (0, 1, 0, 1, 2))
++        self.assertEqual(wire.CALL_ROLES, (1, 2, 1, 2, 3))
++        spans = ((0, author.INPUT_BYTES), (author.META, author.FRONT0),
++                 (author.FRONT0, author.FRONT1), (author.FRONT1, author.OBJECT0),
++                 (author.OBJECT0, author.OBJECT1), (author.OBJECT1, author.LINK_FRAME),
++                 (author.LINK_FRAME, author.FINAL), (author.FINAL, author.WORK),
++                 (author.WORK, author.MAPPING_BYTES))
++        self.assertTrue(all(a % 4096 == 0 and b % 4096 == 0 and a < b for a, b in spans))
++        self.assertTrue(all(left[1] <= right[0] for left, right in zip(spans, spans[1:])))
++        self.assertLess(author.SPANS + 128, author.FRONT0)
++
++    def test_actual_hia_vm_pack_retains_three_images_and_five_rel32s(self):
++        # The original Core VM interprets HIA operations as a data oracle.
++        # No x86 mapping, subprocess, native component or linked target runs.
++        from hepta.hia_agent_assembly import assemble_program
++        from hepta.hia_program_runtime import _Machine, _Owner, _View
++        from tools.hia_current_core_pipeline import expected_carrier
++        raw = (ROOT / author.PACKER).read_bytes()
++        checked = assemble_program(raw)
++        machine = _Machine(checked, 50000000, 64 << 20, None, 256)
++        functions = {fn["name"]: fn for fn in checked.as_dict()["functions"]}
++        images = (b"front-no-exec", b"object-no-exec", b"link-no-exec")
++        packet = wire.pack_frame(images)
++        out = _Owner(2, bytearray([165]) * 4096)
++        workspace = _Owner(3, bytearray(4096))
++        returned = machine.invoke(functions["f0"], [
++            _View(_Owner(1, bytearray(packet)), False), _View(out, True), _View(workspace, True)])[0]
++        self.assertGreater(returned, 176)
++        self.assertLessEqual(returned, 4096)
++        expected = expected_carrier(dict(zip(wire.ROLE_NAMES, images, strict=True)))
++        self.assertEqual(bytes(out.data[:returned]), expected)
++        self.assertEqual(bytes(out.data[returned:]), bytes([165]) * (4096 - returned))
++        prefix, holes = author.template()
++        self.assertTrue(expected.startswith(b"\x7fELF"))
++        offset = len(prefix)
++        positions = []
++        for image in images:
++            positions.append(offset); offset += len(image)
++        for name, index in zip(author.CALLS, author.CALL_IMAGE, strict=True):
++            hole = holes[name]
++            self.assertEqual(hole + 4 + struct.unpack_from("<i", expected, hole)[0], positions[index])
++        self.assertEqual(expected[len(prefix):], b"".join(images))
++        for changed, capacity, expected_return in (
++                (b"HIADPK01" + packet[8:], 4096, 0xffffffff),
++                (packet, 16, 0xfffffffe)):
++            owner = _Owner(4, bytearray([165]) * capacity)
++            result = machine.invoke(functions["f0"], [
++                _View(_Owner(5, bytearray(changed)), False), _View(owner, True), _View(workspace, True)])[0]
++            self.assertEqual(result, expected_return)
++            self.assertEqual(bytes(owner.data), bytes([165]) * capacity)
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- a/docs/HIA_CURRENT_CORE_COMPONENT_PIPELINE.md
++++ b/docs/HIA_CURRENT_CORE_COMPONENT_PIPELINE.md
+@@ -0,0 +1,148 @@
++# Current Core native component CLI: explicit draft profile
++
++This is a separately named source candidate. It adds a real HIA-authored carrier
++for the existing current-Core frontend, object emitter and linker. It changes
++neither the Worker release members, the MCP tool directory, the installed
++provider, the normal seven-phase component builder nor any retained profile.
++
++## Actual execution boundary
++
++The host CLI does file admission, the existing complete Core/source request
++projection, original process ownership and data readback. It does **not** emit
++the two objects or construct their linked machine code.
++
++The carrier contains three actual raw-flat images from the complete normal
++seven-stage toolchain publications. Its five native calls are:
++
++| Ordinal | Actual role | Input | Output |
++| --- | --- | --- | --- |
++| 1 | frontend | Complete module 0 JSON, ELF output profile | HIACPC01 packet 0 |
++| 2 | object | Entire packet 0 without repacking | HCP1 object 0 |
++| 3 | frontend | Complete module 1 JSON, flat output profile | HIACPC01 packet 1 |
++| 4 | object | Entire packet 1 without repacking | HCP1 object 1 |
++| 5 | linker | Full HIACPL01 frame, both original objects and exact f0 symbol | Full HIACPA01 payload |
++
++The two modules come from the existing complete 127-function source profile.
++Their 54 distinct imports and actual signatures are preserved by the existing
++source-bound request author. This is not a general arbitrary-module frontend.
++
++Every component uses the existing six-argument three-buffer byte ABI. The
++linked compiler has a different slot ABI. This CLI never invokes that slot ABI
++or the generated compiler's trapping OS entry.
++
++The carrier retains its complete original input, two frontend packets, two
++objects, the exact link frame and the full linked payload. A 448-byte result
++header/table records actual starts and returns. Missing or truncated output is
++not completed work. These rows are observations rather than signed receipts;
++the original process owner and complete source/input custody are also required.
++
++## Input domains stay separate
++
++The three publications are:
++
++- components/current-budgeted-core/frontend.flat
++- components/current-budgeted-core/object.flat
++- components/current-budgeted-core/linker.flat
++
++They have their existing mode 0400 and 1 MiB image bounds. This selector does
++not synthesize COMPONENT_PRODUCTION.json, HIANAM requests/replies or a B3
++compiler manifest for them. The unchanged normal HIANAM-based component
++builder remains an independent producer.
++
++CurrentCorePublicationInputs calls the existing complete native-v2 cold
++admission, including its source and fourteen-obligation checks. It then reads
++the actual construction report, full source/tool manifests, all published
++members, the original HIATBOK1/HIACOR01 receipts, and all seven driver
++receipts/journals. Report booleans or file presence cannot substitute for this
++admission. Every captured file is reread in the final check.
++
++The publication locator is canonical JSON with exactly these fields:
++
++- schema: hepta.hia.current-core-cold-publication-inputs.v1
++- cold_report: path, bytes, sha256, git_blob of the original native report
++- generation_index: the same four fields for its original location index
++- construction_report: the same four fields for the original construction report
++- toolchain_root: the normalized absolute original toolchain directory
++
++Its SHA256 is supplied explicitly by the caller. This is an ordinary locator,
++not a new qualification report. Paths refer to actual full original files.
++
++## Normal build and invocation
++
++After the **same candidate source** has genuinely passed normal source
++registration/preparation, construction and complete cold qualification, the
++existing interface is:
++
++```sh
++python -I -S -B tools/hia_current_core_pipeline.py build \
++  --publication-inputs /absolute/original/publication-inputs.json \
++  --publication-sha256 ACTUAL_COMPLETE_LOCATOR_SHA256 \
++  --output /absolute/new/pipeline-build
++
++python -I -S -B tools/hia_current_core_pipeline.py compile-current \
++  --manifest /absolute/new/pipeline-build/pipeline-manifest.json \
++  --manifest-sha256 ACTUAL_COMPLETE_MANIFEST_SHA256 \
++  --output /absolute/new/current-core-result
++```
++
++Each output directory must be new. The commands do not retry an owner, change
++a request key, initialize a ledger, install anything or activate a provider.
++Original failure/timeout/UNKNOWN output remains at its original paths.
++
++The build first uses the actual admitted B3 compiler and the unchanged
++compile_stage/release_compiler_calls interface to compile the normally
++generated current_core_pipeline_packer.hepta. release_compiler_calls consumes
++the complete original cold **report**, not the B3 image. Then the real compiled
++HIA packer emits the carrier with the three actual component images.
++The original owned-process adapter retains each producer, with the original
++20-second compiler invocation inside a 30-second owned producer and 3-second
++cleanup. Packing and the entire five-call carrier each use a single 30-second
++owned invocation; there is no per-call deadline refill.
++
++The HIA-VM template is only a full-byte readback oracle for that actual native
++packer output. Its bytes are never substituted as the produced executable.
++The produced carrier alone invokes the five components. The final linked
++compiler image/descriptor are saved as data, without executable mapping.
++
++## Bounds and guards
++
++The complete two-module input is at most 8 MiB. Each frontend keeps the original
++maximum JSON node/depth settings, at most 16 MiB output arena and 64 MiB + 64
++workspace. Each object keeps its original 1 MiB input/output/workspace bound;
++the linker keeps 8 MiB input/output and 16 MiB workspace. The carrier uses
++disjoint page-aligned regions and mprotects each completed input region read
++only before its consumer. Object/link output tails retain their original A5
++guards. All five complete u64 returns are checked before publishing extents.
++
++The standalone HIA packer has an explicit three-image pack bound of
++3 MiB + 4096. It does not widen the old worker-section-pack transport or any
++old child profile. Its author retains the original 1536 total blocks, 8192
++total operations, 256 blocks/function and 2048 SSA limits.
++
++## What is established and what is still open
++
++The first normal author/assemble observation produced 90,916 bytes, 15 functions,
++190 blocks and 1,508 operations. No native code ran in that observation.
++The source/data controls include actual HIA VM interpretation of the packer,
++complete helper comparison under explicit BAD and 17-label bindings, real
++source capture drift detection, exact transport refusal, and complete
++manifest/receipt data relationships. They do not run the native compiler,
++native packer, carrier, Worker or installed environment.
++
++Two initial data-control failures are retained: the helper oracle first omitted
++normal BAD expansion, then retained the old carrier's 19-label binding while
++this independent carrier has 17 labels. They did not change production HIA.
++Three earlier normal-author attempts lacked materialized import dependencies;
++their original errors are also retained.
++
++The new packer is a native implementation source. The existing cold-authority
++and component-custody checks deliberately reject it until it is included by an
++explicit normal source-profile successor and receives a genuinely same-source
++cold report. This draft does not edit the fixed 1917-source Core profile or
++silently enlarge its NDU/authority relation. That normal shared-source
++integration remains required before the above production commands can pass.
++
++The first implementation contains no Worker consumer or HIASET01 addition.
++Installing three raw-flat files alone would not establish such a consumer.
++CLI-local construction is not Worker deployment, whole-language bootstrap,
++machine-code refinement or compiler-correctness qualification.
+--- a/MANIFEST.in
++++ b/MANIFEST.in
+@@ -4584,3 +4584,10 @@
+ include tools/prepare_hia_current_budgeted_loop_requests.py
+ include tools/prepare_hia_current_budgeted_word_requests.py
+ include tools/prepare_hia_current_compiler_read_projection.py
++include docs/HIA_CURRENT_CORE_COMPONENT_PIPELINE.md
++include examples/hia_bootstrap/current_core_pipeline_packer.hepta
++include hepta/hia_current_core_pipeline_protocol.py
++include tests/test_hia_current_core_pipeline.py
++include tools/generate_hia_current_core_pipeline.py
++include tools/hia_current_core_pipeline.py
++include tools/hia_current_core_publication_inputs.py
+--- a/tools/hia_selfhost_contract.py
++++ b/tools/hia_selfhost_contract.py
+@@ -1014,6 +1014,14 @@
+ )
+ 
+ SOURCE_FILES = (
++    # Explicit current Core component CLI; no installed/default selection.
++    'docs/HIA_CURRENT_CORE_COMPONENT_PIPELINE.md',
++    'examples/hia_bootstrap/current_core_pipeline_packer.hepta',
++    'hepta/hia_current_core_pipeline_protocol.py',
++    'tests/test_hia_current_core_pipeline.py',
++    'tools/generate_hia_current_core_pipeline.py',
++    'tools/hia_current_core_pipeline.py',
++    'tools/hia_current_core_publication_inputs.py',
+     # Explicit current budgeted Core components and ordinary producer entry.
+     'docs/HIA_ADMITTED_CORE_PROJECTION.md',
+     'docs/HIA_CURRENT_BUDGETED_CFG_PROFILE.md',

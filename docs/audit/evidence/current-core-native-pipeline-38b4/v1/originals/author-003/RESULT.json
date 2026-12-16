@@ -1,0 +1,38 @@
+{
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-I",
+    "-S",
+    "-B",
+    "-c",
+    "import sys,json,pathlib;sys.path.insert(0,sys.argv[1]);from tools import generate_hia_current_core_pipeline as g;from hepta.hia_agent_assembly import assemble_program,render_assembly;d=g.document();raw=render_assembly(d).encode();p=pathlib.Path(sys.argv[1])/g.PACKER;p.write_bytes(raw);p.chmod(0o644);checked=assemble_program(raw);blocks=[b for f in d['functions'] for b in f['blocks']];print(json.dumps({'functions':len(d['functions']),'blocks':len(blocks),'ops':sum(len(b['ops']) for b in blocks),'bytes':len(raw),'assembled_schema':checked.as_dict()['schema'],'native_calls':0},sort_keys=True))",
+    "/tmp/runtime-current-core-pipeline-001/source"
+  ],
+  "cleanup_seconds": [
+    3,
+    3
+  ],
+  "elapsed_ns": 618477073,
+  "generated": null,
+  "installed_fixture": false,
+  "leader_terminal": true,
+  "native_calls": 0,
+  "pid": 3,
+  "process_group_absent": true,
+  "returncode": 1,
+  "source_base": "4a53fcfef34719ba55cb6491a5e1b84117e1d40f",
+  "source_unchanged": true,
+  "stderr.bin": {
+    "bytes": 1370,
+    "git_blob": "255349dd62904525a5583153d9fa044e70b575a7",
+    "sha256": "3a817a678721f025dbfc67082cff1ceee7fe174e25063ce97f224e72aa2209f5"
+  },
+  "stdout.bin": {
+    "bytes": 0,
+    "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "success": false,
+  "timeout_seconds": 60,
+  "whole_source_qualification": false
+}
