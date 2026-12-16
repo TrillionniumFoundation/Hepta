@@ -1,0 +1,49 @@
+--- retained-loop/observe.py
++++ unified-core/observe.py
+@@ -1,10 +1,10 @@
+-"""Compile three new loop owners through the existing normal v1/div profiles."""
++"""Compile three new unified Core owners through the existing normal v1/div profiles."""
+ from pathlib import Path
+ import hashlib,json,os,platform,signal,subprocess,time,sys
+ ROOT=Path(__file__).resolve().parent
+ sys.path.insert(0,str(ROOT))
+ from observation_io import capture,require_pin,parse_json,snapshot_tree,snapshot_paths,require_source,error_record
+-INPUTS_PIN={'bytes': 71786, 'sha256': '8bb6a90c46a972a74dae896adb4eda711027b59d123d889af7a8ced783ee8662', 'git_blob': '53e64c5a70cfe951d964f1fc3acb1d80eba9d322'}
++INPUTS_PIN={'bytes': 74972, 'sha256': '3636145c3319729efef3ab02b82cb40f9f40bbd2d7742526eda6caedc7c66734', 'git_blob': '0a68af0ae952310c820ced194f79876f44e08240'}
+ IO_PIN={'bytes': 5992, 'sha256': '78b06df1de800045a59ddf54a233d50c9b357f089d9088f0e78251d546d260a8', 'git_blob': 'e05f32426fd720e2141bb1f918d1bfe2aa29ed3e'}
+ def pin(raw):
+  return dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),git_blob=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest())
+@@ -55,7 +55,7 @@
+  started=time.monotonic_ns()
+  if any((ROOT/n).exists() for n in ("RESULT.json","calls","images","work")):
+   raise RuntimeError("unique unused observation directory required")
+- result=dict(schema="hepta.current-budgeted-loop-owner-actual-emission.v1",status="STARTED",
++ result=dict(schema="hepta.current-budgeted-core-owner-actual-emission.v1",status="STARTED",
+              calls=[],programs={},images={},generated_target_executed=False,
+              installed_entry_executed=False,whole_compiler_qualified=False,
+              performance_claimed=False,executed_python_code_attested=False,
+@@ -102,7 +102,7 @@
+    before_images[name]=observed
+   result["images_before"]=before_images
+   for label in ("frontend","object","linker"):
+-   source_path=source/("examples/hia_bootstrap/current_budgeted_loop_"+label+".hepta")
++   source_path=source/("examples/hia_bootstrap/current_budgeted_core_"+label+".hepta")
+    assembly,_=capture(source_path)
+    require_pin(assembly,config["source_files"][str(source_path.relative_to(source))])
+    declared=selected_profile(assembly);assert declared==config["selected_profiles"][label]
+@@ -121,7 +121,7 @@
+       "flat_machine_code":pin(flat),"selected_normal_profile":declared,
+       "actual_compiler_image":result["images"][declared]["pin"]}
+   assert len(result["calls"])==9
+-  result["status"]="NATIVE_LOOP_OWNER_EMISSION_PASS"
++  result["status"]="NATIVE_CORE_OWNER_EMISSION_PASS"
+  except BaseException as exc:
+   result.update(status="FAIL",error=error_record(exc));error=exc
+  finally:
+@@ -150,5 +150,5 @@
+   save("RESULT.json",(json.dumps(result,sort_keys=True,indent=2)+"\n").encode())
+  print(json.dumps(dict(status=result["status"],calls=len(result["calls"]),programs=result["programs"],wall_ns=result["wall_ns"],error=result.get("error"))))
+  if error:raise error
+- if result["status"]!="NATIVE_LOOP_OWNER_EMISSION_PASS":raise RuntimeError("complete finally observations failed")
++ if result["status"]!="NATIVE_CORE_OWNER_EMISSION_PASS":raise RuntimeError("complete finally observations failed")
+ if __name__=="__main__":main()

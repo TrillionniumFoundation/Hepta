@@ -1,0 +1,11 @@
+--- original/readback_core_originals.py
++++ fixed/readback_core_originals_v2.py
+@@ -103,7 +103,7 @@
+ 
+ 
+ def typed_symbol(module,function,signature):
+-    code={'u64':1,'bool':2,'u32':3,'u8':4,'usize':5,'readbuf':6,'mutbuf':7}
++    code={'u64':1,'usize':2,'u32':3,'u8':4,'bool':5,'readbuf':6,'mutbuf':7}
+     effect={'read':2,'write':4,'trap':8}
+     params=signature['params'];returns=signature['returns']
+     assert len(returns)==1 and all(x in code for x in params+returns)
