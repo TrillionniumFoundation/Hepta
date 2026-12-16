@@ -280,7 +280,7 @@ def source_program():
                    '        if version < '+str(spec.since)+':','            return OPCODE',
                    '        return local_check(s, args, out, attrs, '+str(a)+', '+str(r)+')']
     text=SOURCE.replace('    DISPATCH','\n'.join(dispatch))
-    for name,words in [('type_id',TYPES),('schema_version',tuple('hepta.hia.program.v'+str(v) for v in range(1,9))),
+    for name,words in [('type_id',TYPES),('schema_version',tuple('hepta.hia.program.v'+str(v) for v in range(1,10))),
                        ('attribute_name',('value','mode','function')),('cast_mode',('checked','wrap'))]:
         text+='\ndef '+name+'(s:readbuf, node:u64) -> u64:\n'
         for i,word in enumerate(words):text+='    if text_is(s, node, '+packed(word)+') != 0:\n        return '+str(i+1)+'\n'

@@ -947,8 +947,13 @@ def bootstrap_source_files(root=ROOT):
     # The v9 shadow/resource implementation is separately executed by Cargo;
     # retain its complete Rust source and dependency locks, not just new tests.
     shadow = root / "rust/hia-core-shadow"
+    # Cargo may create dependency-generated .rs under target/ during CI.
+    # Only source roots and root build scripts belong to source identity.
+    rust_sources = [*shadow.glob("*.rs")]
+    for directory in ("src", "tests", "benches", "examples"):
+        rust_sources.extend((shadow / directory).rglob("*.rs"))
     return tuple(sorted(set(SOURCE_FILES) | {
-        p.relative_to(root).as_posix() for p in shadow.rglob("*.rs")
+        p.relative_to(root).as_posix() for p in rust_sources
     } | {
         (shadow / name).relative_to(root).as_posix() for name in ("Cargo.toml", "Cargo.lock")
     }))
@@ -2168,7 +2173,10 @@ def support_contract(root=ROOT):
              "old_schema": "v8 and earlier reject all four operations",
              "compiler_source_uses_word_ops": False,
              "native_json_frontends_expanded": False,
-             "optional_selected_core_policies_expanded": False},
+             "optional_selected_core_policies_expanded": True,
+             "optional_selected_core_policy_scope": ["instruction_policy", "program_shape",
+                 "core_admission", "core_workspace_json"],
+             "native_json_assembly_frontend_input_schema": "hepta.hia.program.v8"},
             {"area": "scalar_types", "status": "supported",
              "items": ["u64", "usize", "u32", "u8", "u16", "bool", "i8", "i16", "i32", "i64", "isize", "unit"]},
             {"area": "resources", "status": "bounded_subset",

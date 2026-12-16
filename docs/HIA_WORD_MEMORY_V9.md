@@ -42,10 +42,12 @@ existing 1 MiB workspace. This is disjoint from both the export table and the
 modern immutable-keyword table. Source, output, workspace, function, block and instruction limits are
 unchanged. The new source must satisfy the existing 8,192-instruction limit.
 
-The independently selected native Core JSON, instruction/shape/admission and
-authoring-policy profiles retain their declared older input scopes. They are
-not qualified as v9 frontends by this change. The Rust scalar-only entry point
-also retains its older scope; v9 resource programs use the owned entry point.
+The selected native instruction, program-shape and complete Core-admission
+policies recognize v9 and keep their exact type, effect and live-loan checks.
+The Core workspace JSON materializer also recognizes the explicit v9 schema.
+The separate native Core JSON-to-assembly frontend retains its declared v8
+input scope. The Rust scalar-only entry point retains its older scope; v9
+resource programs use the owned entry point.
 The v8 opcode catalog remains a v8 catalog, and the v9 catalog is separate.
 
 The Python seed's checked foreign-buffer wrapper has its existing bounded loan

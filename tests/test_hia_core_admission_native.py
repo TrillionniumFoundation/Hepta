@@ -82,6 +82,18 @@ class CoreAdmissionSourceTests(unittest.TestCase):
              'attrs': {'value': 1}}]
         self.assertEqual(interpreted(wire(bad)), 0xfffffff9)
 
+    def test_independent_vm_admits_explicit_v9_word_memory(self):
+        from tests.test_hia_program import f, b, i, ret
+        params = [('view', 'mutbuf'), ('offset', 'usize'), ('value', 'u64')]
+        body = [i('buffer.store.u64.le', ['view', 'offset', 'value']),
+                i('buffer.load.u64.le', ['view', 'offset'], [('little', 'u64')]),
+                i('buffer.store.u64.be', ['view', 'offset', 'little']),
+                i('buffer.load.u64.be', ['view', 'offset'], [('big', 'u64')])]
+        value = {'schema': 'hepta.hia.program.v9', 'module': 'word_policy',
+                 'functions': [f('words', params, ['u64'], ['read', 'write', 'trap'],
+                                 [b('entry', params, body, ret('big'))])]}
+        self.assertEqual(interpreted(wire(value)), 0)
+
     def test_independent_vm_rejects_conflicting_results_of_one_call(self):
         # Earlier returned loans must be live while admitting each next result.
         self.assertEqual(interpreted(wire(returned_aliases(('mutbuf', 'mutbuf')))),
@@ -167,6 +179,43 @@ class CoreAdmissionNativeTests(unittest.TestCase):
             else:
                 fn['effects'] = rng.choice(([], ['alloc'], ['read'], ['trap'], ['bogus']))
             self.compare(value)
+
+    def test_v9_word_memory_keeps_version_type_effect_and_live_loan_rules(self):
+        from tools.hia_word_memory_cases import foreign_program, owned_program
+        for factory in (foreign_program, owned_program):
+            value = factory()
+            self.compare(value)
+            self.assertEqual(self.native.status(wire(value)), 0)
+            for version in (6, 7, 8):
+                historical = copy.deepcopy(value)
+                historical['schema'] = 'hepta.hia.program.v' + str(version)
+                self.compare(historical)
+                self.assertNotEqual(self.native.status(wire(historical)), 0)
+        original = foreign_program()
+        location = next((fi, bi, oi) for fi, fn in enumerate(original['functions'])
+                        for bi, block in enumerate(fn['blocks'])
+                        for oi, op in enumerate(block['ops'])
+                        if op['op'].startswith('buffer.store.u64.'))
+        for fault in ('readonly', 'offset', 'attributes', 'effects', 'ended-loan'):
+            value = copy.deepcopy(original)
+            fi, bi, oi = location
+            fn = value['functions'][fi]
+            block = fn['blocks'][bi]
+            op = block['ops'][oi]
+            if fault == 'readonly':
+                op['args'][0] = next(p['name'] for p in fn['params'] if p['type'] == 'readbuf')
+            elif fault == 'offset':
+                op['args'][1] = op['args'][2]
+            elif fault == 'attributes':
+                op['attrs'] = {'unchecked': True}
+            elif fault == 'effects':
+                fn['effects'].remove('trap')
+            else:
+                block['ops'].insert(oi, {'op': 'loan.end', 'args': [op['args'][0]],
+                                        'out': [], 'attrs': {}})
+            with self.subTest(fault=fault):
+                self.compare(value)
+                self.assertNotEqual(self.native.status(wire(value)), 0)
 
     def test_returned_alias_conflicts_are_checked_within_each_call(self):
         for types in (('mutbuf', 'mutbuf'), ('mutbuf', 'readbuf'),

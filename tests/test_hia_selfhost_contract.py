@@ -86,6 +86,26 @@ class SelfhostContractTests(unittest.TestCase):
                      "tests/test_hia_selfhost_owned_exec.py", "docs/HIA_SELFHOST_OWNED_EXEC.md"):
             self.assertIn(path, files)
 
+    def test_cargo_build_outputs_do_not_change_identity_but_rust_source_does(self):
+        declared = validate_contract()
+        with tempfile.TemporaryDirectory(prefix="hia-contract-cargo-output-") as temporary:
+            root = Path(temporary)
+            for name in [*declared["source_identity"]["files"], CONTRACT_PATH]:
+                destination = root / name
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / name, destination)
+            generated = root / "rust/hia-core-shadow/target/debug/build/serde/out/private.rs"
+            generated.parent.mkdir(parents=True)
+            generated.write_text("// Generated dependency code is not a source input.\n")
+            self.assertEqual(validate_contract(root), declared)
+            # Keep actual shadow implementation identity strict after a build.
+            source = root / next(name for name in declared["source_identity"]["files"]
+                                 if name.startswith("rust/hia-core-shadow/src/")
+                                 and name.endswith(".rs"))
+            source.write_bytes(source.read_bytes() + b"\n// changed Rust source\n")
+            with self.assertRaisesRegex(ValueError, "source closure"):
+                validate_contract(root)
+
     def test_capacity_growth_preserves_workspace_and_core_byte_limits(self):
         from hepta.hia_program import MAX_BYTES, MAX_NODES
         from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,

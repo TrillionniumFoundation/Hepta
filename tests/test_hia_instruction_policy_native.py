@@ -48,10 +48,19 @@ class InstructionPolicySourceTests(unittest.TestCase):
         self.assertEqual(interpreted(packet('borrow.mut','hepta.hia.program.v8',['readbuf'],['mutbuf'],{})),0xfffffff8)
         self.assertEqual(interpreted(packet('chain.empty','hepta.hia.program.v6',[],['chain'],{})),0xfffffff0)
 
+    def test_independent_vm_v9_word_signature_and_version_boundaries(self):
+        for order in ('le', 'be'):
+            self.assertEqual(interpreted(packet('buffer.load.u64.'+order,
+                'hepta.hia.program.v9', ['readbuf','usize'], ['u64'], {})), 10)
+            self.assertEqual(interpreted(packet('buffer.store.u64.'+order,
+                'hepta.hia.program.v9', ['mutbuf','usize','u64'], [], {})), 12)
+            self.assertEqual(interpreted(packet('buffer.store.u64.'+order,
+                'hepta.hia.program.v8', ['mutbuf','usize','u64'], [], {})), 0xfffffff0)
+
     def test_full_catalog_schema_and_groups_not_compiler_opcode_subset(self):
         from tools.generate_hia_instruction_policy import GROUPS,TYPES,source_program
         from hepta.hia_opcodes import TYPES as ACTUAL_TYPES
-        self.assertEqual(len(OPCODES),50);self.assertEqual(set(TYPES),ACTUAL_TYPES)
+        self.assertEqual(len(OPCODES),54);self.assertEqual(set(TYPES),ACTUAL_TYPES)
         self.assertEqual(set(GROUPS),set(_GROUPS));self.assertIn('return local_check',source_program())
 
 
@@ -99,6 +108,21 @@ class InstructionPolicyNativeTests(unittest.TestCase):
                     for typ in ('i8','u64','bool','unit','buffer','readbuf','mutbuf','chain','unknown'):
                         changed=values[:];changed[index]=typ
                         self.compare(spec.name,changed if group=='args' else args,changed if group=='out' else out,attrs)
+
+    def test_v9_word_signatures_preserve_exact_types_attributes_and_prior_versions(self):
+        for name in ('buffer.load.u64.le','buffer.load.u64.be',
+                     'buffer.store.u64.le','buffer.store.u64.be'):
+            args,out,attrs=example(OPCODES[name])
+            self.compare(name,args,out,attrs,9)
+            self.compare(name,args,out,attrs,8)
+            self.compare(name,args,out,{'unchecked':True},9)
+            for group in ('args','out'):
+                values=args if group=='args' else out
+                for index in range(len(values)):
+                    for typ in ('usize','u64','u32','readbuf','mutbuf','buffer'):
+                        changed=list(values);changed[index]=typ
+                        self.compare(name,changed if group=='args' else args,
+                                     changed if group=='out' else out,attrs,9)
 
     def test_all_exact_integer_boundaries_and_scalar_kind_distinctions(self):
         for typ,bits in WIDTHS.items():
