@@ -1,4 +1,4 @@
-"""Observe normal current-Core preparation using the original same-input preseed.
+"""Observe explicit 1918 Core-pipeline preparation using the original same-input preseed.
 
 Only the normal prepare entry executes. Historical 61 calls are never repeated.
 The complete original artifact is restored with original receipt bytes and paths,
@@ -24,6 +24,7 @@ SUPPLIER = RESTORED / 'inputs'
 PRESEED = RESTORED / 'fresh-preseed'
 PRESEED_HEAD = '1900c0382b5bd5a4fd4dc6d39f94f0c3a46b17b0'
 CORE_COMPONENT_PROFILE = 'current-budgeted-core-components-v1'
+CORE_PIPELINE_PROFILE = 'current-core-native-pipeline-v1'
 RETAINED_ARTIFACT = {'commit': 'b881c506761e2c81521f3b79e676244605ed43d6',
  'artifact': {'bytes': 13274599,
               'git_blob': '35e98653186e8b064545f461d1e73041ef0ce402',
@@ -62,19 +63,19 @@ RETAINED_ARTIFACT = {'commit': 'b881c506761e2c81521f3b79e676244605ed43d6',
                     'sha256': '24ca072ae67bab69709d23ae21467131225df11eeb7d7118820f2904f95f0179'}}
 PREPARATION = OUT / 'preparation'
 # Bind these literals only to the final source and its actual source53 original.
-HEAD = '4a53fcfef34719ba55cb6491a5e1b84117e1d40f'
-SOURCE_COUNT = 11433
-SOURCE_BYTES = 726710458
-TREE = '3e75f39c640164cfe4ae28f704fa4421aca18662'
+HEAD = 'b8540852a833cd58e93c5fd4db3c728eccc49931'
+SOURCE_COUNT = 11445
+SOURCE_BYTES = 726962949
+TREE = 'b66e053de108cc092bd339b97bf634b6aacbad13'
 PROFILE = 'current-base-ndu-v1'
 SOURCE_PHASE_PROFILE = 'current-source-length-frame-v1'
 FACTORY_PROFILE = 'current-word-factory-v1'
 REFERENCE_VM_PROFILE = 'current-guarded-word-v1'
 
-NATIVE_AUTHORITY_PIN = {'bytes': 115273, 'sha256': '05cc6dabfc7c0cfa74804eda0c556ef67fc3371992ef97b22708bc66641a49bd'}
-NATIVE_AUTHORITY_COUNT = 1917
-RUNNER_BRANCH = 'audit/hia-current-core-native-prepare-retained-38b4-v1'
-RUNNER_FILES = ('.github/workflows/hia-current-core-native-prepare.yml', 'observe_native_prepare.py')
+NATIVE_AUTHORITY_PIN = {'bytes': 115338, 'sha256': 'c4069c43dcb913c1b2f1b21aca121f89cf901dcdba76d61ecf610c127226f3eb'}
+NATIVE_AUTHORITY_COUNT = 1918
+RUNNER_BRANCH = 'audit/hia-current-core-pipeline-native-prepare-retained-38b4-v1'
+RUNNER_FILES = ('.github/workflows/hia-current-core-pipeline-native-prepare.yml', 'observe_native_prepare.py')
 PREPARATION_OWNER_PIN = {'bytes': 1347, 'sha256': '70e628ef528db97d34ef7b41c9d2a94870e9ac14a1b4fc31f129e6481e01a259'}
 
 
@@ -116,14 +117,15 @@ env.update(PYTHONDONTWRITEBYTECODE='1', GIT_OPTIONAL_LOCKS='0', GIT_NO_LAZY_FETC
            TMPDIR=str(TMP))
 
 
-report = {'schema': 'hepta.audit.current-core-retained-preseed-normal.v1',
+report = {'schema': 'hepta.audit.current-core-pipeline-retained-preseed-normal.v1',
     'status': 'RUNNING', 'source': str(SOURCE), 'source_head': HEAD, 'before_source_tree': TREE,
     'ndu_construction_profile': PROFILE, 'source_phase_recipe_profile': SOURCE_PHASE_PROFILE,
     'qualification_factory_profile': FACTORY_PROFILE, 'reference_vm_profile': REFERENCE_VM_PROFILE,
     'source_control_tests_reexecuted': False,
     'fresh_preseed_attempted': False, 'fresh_preseed_passed': False,
     'native_preparation_attempted': False, 'prior_preseed_execution_reused': False,
-    'core_component_profile': CORE_COMPONENT_PROFILE, 'old_physical_identity_reused': False,
+    'core_component_profile': CORE_COMPONENT_PROFILE, 'core_pipeline_profile': CORE_PIPELINE_PROFILE,
+    'old_physical_identity_reused': False,
     'whole_cold_qualified': False, 'whole_native_delivery_qualified': False,
     'prior_qualification_transferred': False, 'calls': [],
     'limits': {'original_native_preseed_invocation_seconds': 30, 'original_module_seconds': 120,
@@ -132,6 +134,7 @@ report = {'schema': 'hepta.audit.current-core-retained-preseed-normal.v1',
 before = None
 runner_before = None
 captured = {}
+source_physical_before = {}
 allowed = set()
 authority_raw = None
 fresh_seed = None
@@ -179,7 +182,7 @@ def ordinary(path):
 
 
 def capture(label, original):
-    rows, errors = [], []
+    rows, errors, physical = [], [], {}
     for entry in git('ls-tree', '-r', '-z', '--full-tree', TREE).split(b'\0'):
         if not entry:
             continue
@@ -195,6 +198,7 @@ def capture(label, original):
             actual = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
             assert not original or actual == expected, relative
             row.update(git_blob=actual, **pin(raw))
+            physical[row['path']] = stamp(info)
         except BaseException as error:
             row['error'] = type(error).__name__ + ': ' + str(error)
             errors.append({'path': relative.as_posix(), 'error': row['error']})
@@ -204,8 +208,30 @@ def capture(label, original):
     unknown = [raw.decode() for raw in git('ls-files', '--others', '-z').split(b'\0') if raw]
     raw = (json.dumps(rows, sort_keys=True, indent=2) + '\n').encode()
     (OUT / (label + '.json.gz')).write_bytes(gzip.compress(raw, mtime=0))
+    physical_raw = canonical(physical)
+    physical_packed = gzip.compress(physical_raw, mtime=0)
+    physical_name = label + '_PHYSICAL.json.gz'
+    with (OUT / physical_name).open('xb') as stream:
+        stream.write(physical_packed)
+    physical_changes = []
+    if original:
+        assert not source_physical_before
+        source_physical_before.update(physical)
+    else:
+        if set(physical) != set(source_physical_before):
+            errors.append({'path': None, 'error': 'complete physical source inventory differs'})
+        for name, actual in sorted(physical.items()):
+            previous = source_physical_before.get(name)
+            if actual != previous:
+                physical_changes.append({'path': name, 'before': previous, 'after': actual,
+                                         'declared_output_domain': name in allowed})
+                if name not in allowed:
+                    errors.append({'path': name, 'error': 'source physical identity changed outside normal output domain'})
     record = {'path': label + '.json.gz', 'files': len(rows), 'errors': errors,
-              'unknown': unknown, 'source_bytes': sum(row.get('bytes', 0) for row in rows), **pin(raw)}
+              'unknown': unknown, 'source_bytes': sum(row.get('bytes', 0) for row in rows), **pin(raw),
+              'physical_source': {'path': physical_name, 'files': len(physical), **pin(physical_raw),
+                                  'compressed': pin(physical_packed), 'changes': physical_changes,
+                                  'fields': ['dev', 'ino', 'bytes', 'mtime_ns', 'ctime_ns', 'mode', 'nlink']}}
     if original:
         assert not errors and not unknown and record['source_bytes'] == SOURCE_BYTES
     return rows, record
@@ -555,13 +581,14 @@ try:
     report['preseed_readback_not_a_new_qualification'] = True
     report['native_preparation_attempted'] = True
     save()
-    argv = [sys.executable, '-B', '-m', 'tools.hia_current_core_native_prepare',
+    argv = [sys.executable, '-B', '-m', 'tools.hia_current_core_pipeline_native_prepare',
         '--source', str(SOURCE), '--base', HEAD, '--preseed', str(PRESEED),
         '--output', str(PREPARATION), '--ndu-profile', PROFILE,
         '--source-phase-profile', SOURCE_PHASE_PROFILE,
         '--qualification-factory-profile', FACTORY_PROFILE,
         '--reference-vm-profile', REFERENCE_VM_PROFILE,
-        '--core-components-profile', CORE_COMPONENT_PROFILE]
+        '--core-components-profile', CORE_COMPONENT_PROFILE,
+        '--core-pipeline-profile', CORE_PIPELINE_PROFILE]
     begin, timed = time.monotonic(), False
     with (OUT / 'stdout').open('xb') as stdout, (OUT / 'stderr').open('xb') as stderr:
         child = subprocess.Popen(argv, cwd=SOURCE, env=env, stdin=subprocess.DEVNULL,
@@ -600,6 +627,7 @@ try:
     assert body['qualification_factory_profile'] == FACTORY_PROFILE
     assert body['reference_vm_profile'] == REFERENCE_VM_PROFILE
     assert body['core_component_profile'] == CORE_COMPONENT_PROFILE
+    assert body['core_pipeline_profile'] == CORE_PIPELINE_PROFILE
     assert tuple(row['label'] for row in body['calls']) == EXPECTED_CALL_LABELS
     assert body['native_producer'] == fresh_seed['products']['hia-source-contract']
     assert body['source_count'] == NATIVE_AUTHORITY_COUNT and body['phase_count'] == 60 and body['plan_regeneration_twice_exact']
