@@ -1,0 +1,7 @@
+# Actual 1918 package outputs
+
+Actual source child 08d851e39ddffdba9c09205bdf6b2fbed8d11633 has sole parent 5851ea5204d12190c0ca5df701148313b8c89951 and tree 8dad5fcd2ca818a61c3791c72d680bbb1aabe93e: 11,448 files / 726,986,034 bytes. Only the three actual package outputs differ. Original twenty files, four maps, all 379 historical endpoints and current source bytes were independently read twice; no successful normal stage was rerun.
+
+The original data branch creation at 79e095 recorded zero observed runs. One authorized fast-forward successor added only ROOT_PEER.json. Unique push run 49825478081, attempt 1, job 153519124701 completed successfully at 7936f3dd. Its original receipt and complete job log match all eighteen public fragments and the original 13,538,800-byte history blob 033e8e0284adaf9f858974000a740f20e0e67468. The exact binary was posted as a Git blob; all fragments and the receipt were fully read. This is not a claim of a new direct binary download.
+
+No product source trigger ref was created. The source child and publisher successor are preserved as additional evidence parents. This checkout remains evidence, not the product tree. The earlier normal1918 outer physical-postflight failure remains unchanged; package and data-publication success confer no cold, installed or Worker qualification. The separately scoped generic peers execute only standard-library data reads and no project or native code.
