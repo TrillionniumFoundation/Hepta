@@ -189,5 +189,54 @@ class CurrentCorePipelineDataTests(unittest.TestCase):
             self.assertEqual(bytes(owner.data), bytes([165]) * capacity)
 
 
+class CurrentCorePipelineSourceClosureDataTests(unittest.TestCase):
+    def test_actual_result_readers_are_loaded_before_capture_and_rechecked(self):
+        from tools import hia_current_core_pipeline as cli
+        from hepta import hia_current_budgeted_core_native as readers
+        files = cli.Files()
+        before = cli.result_reader_sources(files)
+        for name in ("hepta/hia_current_budgeted_core_native.py",
+                     "hepta/hia_current_budgeted_core_contract.py",
+                     "hepta/hia_json_decode_native.py",
+                     "hepta/hia_json_preflight_native.py",
+                     "hepta/hia_native_helpers.py"):
+            self.assertIn(name, before)
+            self.assertEqual(before[name], (ROOT / name).read_bytes())
+        self.assertEqual(readers.public_entry_symbol("f0", 3), wire.ENTRY)
+        with self.assertRaises(ValueError):
+            readers.packet_assembly(b"not a module packet")
+        with self.assertRaises(ValueError):
+            readers.unpack_linked(b"not a linked image", (), wire.ENTRY, 3)
+        self.assertEqual(cli.checked_loaded_sources(files, before), before)
+
+    def test_late_loaded_source_is_retained_and_rejected_without_native_execution(self):
+        import sys
+        import types
+        from tools import hia_current_core_pipeline as cli
+        files = cli.Files()
+        before = cli.result_reader_sources(files)
+        # A real, already-retained source file which was not needed by this
+        # process's data reader. No module body is executed for this control.
+        path = ROOT / "tools/hia_selfhost_child.py"
+        self.assertTrue(path.is_file())
+        relative = path.relative_to(ROOT).as_posix()
+        self.assertNotIn(relative, before)
+        name = "hepta._current_core_pipeline_late_source_data_control"
+        self.assertNotIn(name, sys.modules)
+        late = types.ModuleType(name)
+        late.__file__ = str(path)
+        late.__cached__ = None
+        try:
+            sys.modules[name] = late
+            with self.assertRaisesRegex(ValueError, "source closure changed"):
+                cli.checked_loaded_sources(files, before)
+            self.assertIn(str(path), files.rows())
+            self.assertEqual(files.files[str(path)][0], path.read_bytes())
+            self.assertNotIn(relative, before)
+        finally:
+            sys.modules.pop(name, None)
+        self.assertEqual(cli.checked_loaded_sources(files, before), before)
+
+
 if __name__ == "__main__":
     unittest.main()

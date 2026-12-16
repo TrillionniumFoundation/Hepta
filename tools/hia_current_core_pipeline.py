@@ -85,6 +85,11 @@ def bound(path, raw):
 
 def loaded_sources(files):
     """Bind source files and reject bytecode caches, not attest executed code."""
+    # Normal rendering can import additional project modules. Complete it
+    # before enumerating the actual source closure, then re-read the HIA file.
+    packer = files.read(ROOT / author.PACKER, 1 << 20)
+    require(packer == author.render_assembly(author.document()).encode(),
+            "normal physical HIA packer differs from the complete actual author")
     result = {}
     for name, module in sorted(tuple(sys.modules.items())):
         location = getattr(module, "__file__", None)
@@ -102,8 +107,6 @@ def loaded_sources(files):
                 "project bytecode cache is outside this source-bound CLI profile")
         result[relative] = files.read(path)
     result[author.PACKER] = files.read(ROOT / author.PACKER, 1 << 20)
-    require(result[author.PACKER] == author.render_assembly(author.document()).encode(),
-            "normal physical HIA packer differs from the complete actual author")
     return result
 
 
@@ -146,6 +149,26 @@ def compile_data(files, folder, selected):
             and receipt.get("produced_sha256") == sha256(image).hexdigest(),
             "retained packer image differs from the actual native compilation")
     return image, receipt
+
+
+def result_reader_sources(files):
+    """Preload the complete retained data reader before source custody freezes."""
+    from hepta import hia_current_budgeted_core_native
+    # This imports representation readers and their ordinary dependencies only.
+    # No NativeHiaJsonImage is instantiated and no component image is mapped.
+    require(all(callable(getattr(hia_current_budgeted_core_native, name, None))
+                for name in ("packet_assembly", "public_entry_symbol", "unpack_linked")),
+            "complete current result reader is unavailable")
+    return loaded_sources(files)
+
+
+def checked_loaded_sources(files, before):
+    """Re-read every loaded project source and reject a late or changed closure."""
+    after = loaded_sources(files)
+    files.check()
+    require(type(before) is dict and after == before,
+            "loaded project source closure changed after the original capture")
+    return after
 
 
 def successful_owner(files, folder, label, command, *, input_raw=None):
@@ -484,6 +507,7 @@ def compile_current(manifest, expected_sha, output):
     from hepta.hia_current_budgeted_core_contract import (
         CURRENT_SOURCE, project_current_compiler_core, prepare_current_core_object_requests)
     files, selected = Files(), None
+    source_inputs = None
     out = checked_path(output)
     require(not out.is_relative_to(ROOT), "pipeline results must be outside the source tree")
     out.mkdir(mode=0o700, parents=True, exist_ok=False)
@@ -517,7 +541,8 @@ def compile_current(manifest, expected_sha, output):
         save_raw(out / "requests.json", requests_raw)
         for index, raw in enumerate(raws):
             save_raw(out / ("module" + str(index) + ".json"), raw)
-        report["source_custody"] = selected._cold.capture_custody(loaded_sources(files), root=ROOT)
+        source_inputs = result_reader_sources(files)
+        report["source_custody"] = selected._cold.capture_custody(source_inputs, root=ROOT)
         selected.check(); files.check()
         report["native_pipeline_started"] = True
         save_json(out / "CALL_STARTED.json", {"carrier_pin": pin(carrier), "input_pin": pin(packet),
@@ -555,6 +580,13 @@ def compile_current(manifest, expected_sha, output):
                     check()
                 except BaseException as error:
                     errors.append({"scope": label, "type": type(error).__name__, "message": str(error)})
+        if selected is not None and source_inputs is not None:
+            try:
+                final_sources = checked_loaded_sources(files, source_inputs)
+                report["source_custody_after"] = selected._cold.capture_custody(final_sources, root=ROOT)
+                files.check()
+            except BaseException as error:
+                errors.append({"scope": "source-custody", "type": type(error).__name__, "message": str(error)})
         report["finally_errors"] = errors
         if errors:
             report["success"] = False
