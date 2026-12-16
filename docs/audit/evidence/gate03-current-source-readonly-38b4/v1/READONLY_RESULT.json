@@ -1,0 +1,1192 @@
+{
+  "archive": {
+    "bytes": 449888,
+    "git_blob": "cdf5d7298f05ae9eaa88997bf3b7a0917e8303a7",
+    "sha256": "1dc05b4f0b7e056968c4c17c28cc0da50d1893bb7ab57941e4d87622231b147f"
+  },
+  "argument_binding": {
+    "adapter_unchanged_from_actual_installed_source": true,
+    "argc": 11,
+    "argv": [
+      "/installed/depot/9b3ed9936cbbb4dc35b7cc92c2fb6e32cd7c857ed4d2530006e9b33a8c3da6ba/hia-release-build",
+      "--output",
+      "/output/rebuilt",
+      "--compiler",
+      "/installed/inputs/B3.flat",
+      "--cold-report",
+      "/installed/inputs/final-cold.json",
+      "--source",
+      "/installed/project/source",
+      "--timeout-seconds",
+      "1800"
+    ],
+    "initial_protocol": "mechanical HIAARG01 argv frame; not stdin"
+  },
+  "custody_all_members": 63,
+  "custody_payload_rows": 62,
+  "diagnosis": {
+    "current_fix_native_or_installed_gate_pass_inferred": false,
+    "deterministic_old_policy_refusal_if_parent_is_one": true,
+    "original_failure_contains_direct_in_namespace_ppid_or_branch_trace": false,
+    "original_rc65_not_unique_branch_identifier": true,
+    "parent_one_fix_present_in_current_full_source": true,
+    "same_prefix_existing_facts_observed_parent_one": true
+  },
+  "elapsed_ns": 283763375,
+  "exact_old_to_current_changes": {
+    "examples/hia_bootstrap/release_build_entry.hepta": {
+      "after": "1",
+      "before": "2",
+      "complete_inverse": true,
+      "current": {
+        "bytes": 220181,
+        "git_blob": "8234ab53046ec175ff5a500dd4c0aca5b8cda86a",
+        "sha256": "3528fa90fcfb0a2d3b988c4b27470229abe5623ca691fe4a765b10a2d05fcd79"
+      },
+      "only_changed_offset": 42989,
+      "retained": {
+        "bytes": 220181,
+        "git_blob": "98bbf476b0b2a4ef27b792ff643ddd6c9ecec67d",
+        "sha256": "12aed626e9856d836b457ceee06b9d423cc23f8b47b7318ef0d1b7b81673b225"
+      }
+    },
+    "tools/generate_hia_release_build_entry.py": {
+      "after": "1",
+      "before": "2",
+      "complete_inverse": true,
+      "current": {
+        "bytes": 50407,
+        "git_blob": "dc958e401262a30bd254c3624efdf2a82f473c25",
+        "sha256": "be9ced0725cf17695a3ceb9255090340eb4e353133693d764af61847a5c5196a"
+      },
+      "only_changed_offset": 8117,
+      "retained": {
+        "bytes": 50407,
+        "git_blob": "8c4e7c746ba1f7c77ae28b7bdda98c0f6d509d1e",
+        "sha256": "206caa6e902629c97e191ea9a76f8b65e5331b47c84971f6d7065c55fba32622"
+      }
+    }
+  },
+  "existing_pid_facts": {
+    "pid": 2,
+    "ppid": 1,
+    "raw": {
+      "bytes": 24,
+      "git_blob": "c504b2d0008c125937642e2ebbbc82800014c681",
+      "sha256": "43cafdd02efef007aaffb32e45b6872a61507adfcab004b645c8469da43df126"
+    },
+    "raw_hex": "484941504944303102000000000000000100000000000000",
+    "reexecuted": false,
+    "run": 49515441001
+  },
+  "gate03_closed": false,
+  "legacy_isolated_profile": {
+    "full_owned_sources_compiler_cold_exporter_manifest": true,
+    "historical_scope": "explicit development transport, production_activated false",
+    "member_limit": 384,
+    "package_byte_limit": 536870912,
+    "pin": {
+      "bytes": 46058,
+      "git_blob": "c789ab3204db189006390d156ed1cf2afeb5077c",
+      "sha256": "375423c86654bbb0dca405469769bd6e1c038201b93f17c4764361478a813c2e"
+    },
+    "present_in_current_tree": false
+  },
+  "minimum_remaining_work": [
+    "Carry the existing fixed HIA entry through a same-source cold/post/release producer; do not patch an old installed ELF or rewrite its source pin.",
+    "Keep ordinary installed-tool rebuild with external compiler/cold/source as its existing separate qualification.",
+    "A self-contained installed-input result needs an explicitly integrated owned-input preparation/verification path using the actual new source manifest, B3, cold report, exporter and package plus an independently retained manifest pin.",
+    "Current ordinary chain must not be described as proving its source/compiler/cold remain available without the original workspace.",
+    "Any future current owned-input profile must preserve current authority and contract generation, original bounds and source checks; no old 1889 receipt may authorize the new 1917 source domain."
+  ],
+  "native_fixtures_created": 0,
+  "normal_post_source_connection": {
+    "author": {
+      "bytes": 15100,
+      "git_blob": "f3cc584626f73b17f32d0c85fb3140644323c0d5",
+      "sha256": "3d12b34f49c4b7fddefc5d68f92eb3e9c55e1302bd9446467d38526f0b807a32"
+    },
+    "entry_pin_in_contract": "3528fa90fcfb0a2d3b988c4b27470229abe5623ca691fe4a765b10a2d05fcd79",
+    "flat": "def flat(self, role):\n        if role not in self.flats:\n            source = self.s.source(BOOT + role + \".hepta\")\n            self.flats[role] = self.invoke(\n                self.b3, source, role + \":actual-admitted-B3-compile\")\n        return self.flats[role]",
+    "new_whole_contract_generation_not_inferred": true,
+    "post_plan_entry_recorded": true,
+    "source_authority_count": 1917,
+    "stored_contract_file_count": 1913
+  },
+  "old_run": {
+    "id": 49507872047,
+    "inner_owner": {
+      "cleanup_complete": true,
+      "cleanup_seconds": 3,
+      "historical_descendant_inventory_complete": false,
+      "observed_echild": true,
+      "qualification_seconds": 1830,
+      "reaped_entry": {
+        "kind": "owned_child_reaped",
+        "monotonic_ns": 197703949064,
+        "pid": 2634,
+        "returncode": 65,
+        "start_ticks": 19767
+      },
+      "timed_out": false
+    },
+    "installed_input_controls": {
+      "cold": {
+        "bytes": 260558,
+        "mode": 256,
+        "path": "inputs/final-cold.json",
+        "sha256": "54106a932eb6fdbcd08e379fcc3fb355c121f478ab8708831235e8dbfec72198"
+      },
+      "compiler": {
+        "bytes": 646696,
+        "mode": 256,
+        "path": "inputs/B3.flat",
+        "sha256": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03"
+      },
+      "construction_receipt": {
+        "bytes": 19503,
+        "mode": 256,
+        "path": "inputs/construction-receipt.json",
+        "sha256": "c9a2799b968863e09794264f43b8cc914d1018fbbc01926a4c072f6310ef248c"
+      },
+      "exporter": {
+        "bytes": 183062,
+        "mode": 320,
+        "path": "bin/hia-cold-source-export",
+        "sha256": "f6a83cc73f244881a2267dead4221c5c73f768c76747795410d3e3b8fd25a412"
+      },
+      "post_receipt": {
+        "bytes": 66978,
+        "mode": 256,
+        "path": "inputs/post-receipt.json",
+        "sha256": "01fae7a860c21fb8a087f45774e489f3850b2d34db03eb2a71bc5f70799eaa2c"
+      },
+      "source_manifest": {
+        "bytes": 189043,
+        "mode": 256,
+        "path": "inputs/source.manifest.hiasxm",
+        "sha256": "195881d39a21309fd0fa7034b98a46c4dbc4c943e2e12311e1caa9008c3165ac"
+      }
+    },
+    "job_id": 152414640760,
+    "native_rc": 65,
+    "native_release_entry": {
+      "bytes": 330573,
+      "compressed_bytes": 82429,
+      "crc32": 1535418384,
+      "declared_bytes": 330573,
+      "domain": "product",
+      "domain_relative_path": "work/installed/depot/9b3ed9936cbbb4dc35b7cc92c2fb6e32cd7c857ed4d2530006e9b33a8c3da6ba/hia-release-build",
+      "git_blob": "14ee5578df54eb2bb7229e978e64a68b0eeb9a07",
+      "path": "core03-installed-inputs-full/work/installed/depot/9b3ed9936cbbb4dc35b7cc92c2fb6e32cd7c857ed4d2530006e9b33a8c3da6ba/hia-release-build",
+      "read_complete": true,
+      "sha256": "5a66a3747e2188314ac8ac75a8098cd7d052402014bd9de7273ba4f3aeb622ff",
+      "zip_mode": 33088
+    },
+    "native_release_source": {
+      "bytes": 220181,
+      "compressed_bytes": 58033,
+      "crc32": 3120756379,
+      "declared_bytes": 220181,
+      "domain": "product",
+      "domain_relative_path": "work/installed/project/source/examples/hia_bootstrap/release_build_entry.hepta",
+      "git_blob": "98bbf476b0b2a4ef27b792ff643ddd6c9ecec67d",
+      "path": "core03-installed-inputs-full/work/installed/project/source/examples/hia_bootstrap/release_build_entry.hepta",
+      "read_complete": true,
+      "sha256": "12aed626e9856d836b457ceee06b9d423cc23f8b47b7318ef0d1b7b81673b225",
+      "zip_mode": 33024
+    },
+    "owned_installation_before_after_equal": true,
+    "package": {
+      "bytes": 335966164,
+      "members": 373,
+      "sha256": "9b3ed9936cbbb4dc35b7cc92c2fb6e32cd7c857ed4d2530006e9b33a8c3da6ba",
+      "volumes": 2
+    },
+    "rebuild_child_success_report": null,
+    "source_count": 1889,
+    "states": {
+      "install": {
+        "cleanup_complete": true,
+        "cleanup_seconds": 3,
+        "observed_echild": true,
+        "qualification_seconds": 600,
+        "returncode": 0,
+        "timed_out": false
+      },
+      "rebuild": {
+        "cleanup_complete": true,
+        "cleanup_seconds": 3,
+        "observed_echild": true,
+        "qualification_seconds": 1920,
+        "returncode": 1,
+        "timed_out": false
+      },
+      "verify": {
+        "cleanup_complete": true,
+        "cleanup_seconds": 3,
+        "observed_echild": true,
+        "qualification_seconds": 180,
+        "returncode": 0,
+        "timed_out": false
+      }
+    },
+    "subject": "81635e24f56c18120f7430bece161452324a6718"
+  },
+  "original_failures_preserved": true,
+  "original_product_archive_reexecuted_or_redownloaded": false,
+  "original_raw_members": 57,
+  "policy_tests_run": 0,
+  "product_executions": 0,
+  "project_imports": 0,
+  "public_after": {
+    "FAILURE_ANALYSIS.original.json": {
+      "physical": {
+        "st_ctime_ns": 1797416778877662875,
+        "st_dev": 65040,
+        "st_gid": 1000,
+        "st_ino": 1000997,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797416778877662875,
+        "st_nlink": 1,
+        "st_size": 11035,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 11035,
+        "git_blob": "f5c20ed04e721c0bd4b0a709831c839909cc1ec2",
+        "sha256": "5e102fad3dd3da22962967d8d6703a1ce9529c78e21aecde1f2ed6091d161338"
+      }
+    },
+    "OFFICIAL_JOB.original.log": {
+      "physical": {
+        "st_ctime_ns": 1797416779071707392,
+        "st_dev": 65040,
+        "st_gid": 1000,
+        "st_ino": 1000998,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797416779071707392,
+        "st_nlink": 1,
+        "st_size": 39465,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 39465,
+        "git_blob": "cc9f1058f8e211f6a0993bf2f503962e09971e3a",
+        "sha256": "071ddd42385a5bb74b4a076850c42a0bc199b8c6c959abf3b5258919bd702fd0"
+      }
+    },
+    "ORIGINAL_READBACK.tar.gz": {
+      "physical": {
+        "st_ctime_ns": 1797416795458271627,
+        "st_dev": 65040,
+        "st_gid": 1000,
+        "st_ino": 1001000,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797416795458271627,
+        "st_nlink": 1,
+        "st_size": 449888,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 449888,
+        "git_blob": "cdf5d7298f05ae9eaa88997bf3b7a0917e8303a7",
+        "sha256": "1dc05b4f0b7e056968c4c17c28cc0da50d1893bb7ab57941e4d87622231b147f"
+      }
+    },
+    "native-rebuild.result.json": {
+      "physical": {
+        "st_ctime_ns": 1797416778404858072,
+        "st_dev": 65040,
+        "st_gid": 1000,
+        "st_ino": 1000995,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797416778404858072,
+        "st_nlink": 1,
+        "st_size": 2714,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 2714,
+        "git_blob": "64ff6df3fd125fdbec41189c0157b642696278fb",
+        "sha256": "87389f630a31cfab3d330c7a43bebe964d98cf2bf036a7e712564b9247776d76"
+      }
+    },
+    "old-entry-author.py.txt": {
+      "physical": {
+        "st_ctime_ns": 1797416942069785420,
+        "st_dev": 65040,
+        "st_gid": 1000,
+        "st_ino": 1001061,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797416942069785420,
+        "st_nlink": 1,
+        "st_size": 50407,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 50407,
+        "git_blob": "8c4e7c746ba1f7c77ae28b7bdda98c0f6d509d1e",
+        "sha256": "206caa6e902629c97e191ea9a76f8b65e5331b47c84971f6d7065c55fba32622"
+      }
+    },
+    "old-entry.hepta.txt": {
+      "physical": {
+        "st_ctime_ns": 1797416943050070299,
+        "st_dev": 65040,
+        "st_gid": 1000,
+        "st_ino": 1001062,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797416943050070299,
+        "st_nlink": 1,
+        "st_size": 220181,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 220181,
+        "git_blob": "98bbf476b0b2a4ef27b792ff643ddd6c9ecec67d",
+        "sha256": "12aed626e9856d836b457ceee06b9d423cc23f8b47b7318ef0d1b7b81673b225"
+      }
+    },
+    "old-installed-profile.py.txt": {
+      "physical": {
+        "st_ctime_ns": 1797416778679088677,
+        "st_dev": 65040,
+        "st_gid": 1000,
+        "st_ino": 1000996,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797416778679088677,
+        "st_nlink": 1,
+        "st_size": 46058,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 46058,
+        "git_blob": "c789ab3204db189006390d156ed1cf2afeb5077c",
+        "sha256": "375423c86654bbb0dca405469769bd6e1c038201b93f17c4764361478a813c2e"
+      }
+    },
+    "parent-facts.stdout": {
+      "physical": {
+        "st_ctime_ns": 1797416943218877918,
+        "st_dev": 65040,
+        "st_gid": 1000,
+        "st_ino": 1001063,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797416943218877918,
+        "st_nlink": 1,
+        "st_size": 24,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 24,
+        "git_blob": "c504b2d0008c125937642e2ebbbc82800014c681",
+        "sha256": "43cafdd02efef007aaffb32e45b6872a61507adfcab004b645c8469da43df126"
+      }
+    },
+    "pid-facts-summary.json": {
+      "physical": {
+        "st_ctime_ns": 1797416778093509910,
+        "st_dev": 65040,
+        "st_gid": 1000,
+        "st_ino": 1000993,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797416778093509910,
+        "st_nlink": 1,
+        "st_size": 2419,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 2419,
+        "git_blob": "734997e74ed610b2b7b849c65f0f8074d4c10f63",
+        "sha256": "1ed1e8cbd3e9bb0f2df52a5584ba83319650bfe5aa73bd1d8050e5df62570f16"
+      }
+    },
+    "source-review-after-facts.json": {
+      "physical": {
+        "st_ctime_ns": 1797416777671587423,
+        "st_dev": 65040,
+        "st_gid": 1000,
+        "st_ino": 1000992,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797416777671587423,
+        "st_nlink": 1,
+        "st_size": 6465,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 6465,
+        "git_blob": "4fafce8647b365bbc121f74cf49008e2fc7c76f5",
+        "sha256": "73aaf3408e0efeb2160d43df19816223f62c6aba1b4f57d635426bd5e954271f"
+      }
+    },
+    "source-v1-summary.json": {
+      "physical": {
+        "st_ctime_ns": 1797416778235259529,
+        "st_dev": 65040,
+        "st_gid": 1000,
+        "st_ino": 1000994,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797416778235259529,
+        "st_nlink": 1,
+        "st_size": 5977,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 5977,
+        "git_blob": "b8781cf3fea1e0c5f3935822f9ae382b5a9a238d",
+        "sha256": "9d3b03d65f490dd2d8a795965770e7361e84cd391c2b2bc87bc672c62cc4511d"
+      }
+    }
+  },
+  "public_before": {
+    "FAILURE_ANALYSIS.original.json": {
+      "physical": {
+        "st_ctime_ns": 1797416778877662875,
+        "st_dev": 65040,
+        "st_gid": 1000,
+        "st_ino": 1000997,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797416778877662875,
+        "st_nlink": 1,
+        "st_size": 11035,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 11035,
+        "git_blob": "f5c20ed04e721c0bd4b0a709831c839909cc1ec2",
+        "sha256": "5e102fad3dd3da22962967d8d6703a1ce9529c78e21aecde1f2ed6091d161338"
+      }
+    },
+    "OFFICIAL_JOB.original.log": {
+      "physical": {
+        "st_ctime_ns": 1797416779071707392,
+        "st_dev": 65040,
+        "st_gid": 1000,
+        "st_ino": 1000998,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797416779071707392,
+        "st_nlink": 1,
+        "st_size": 39465,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 39465,
+        "git_blob": "cc9f1058f8e211f6a0993bf2f503962e09971e3a",
+        "sha256": "071ddd42385a5bb74b4a076850c42a0bc199b8c6c959abf3b5258919bd702fd0"
+      }
+    },
+    "ORIGINAL_READBACK.tar.gz": {
+      "physical": {
+        "st_ctime_ns": 1797416795458271627,
+        "st_dev": 65040,
+        "st_gid": 1000,
+        "st_ino": 1001000,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797416795458271627,
+        "st_nlink": 1,
+        "st_size": 449888,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 449888,
+        "git_blob": "cdf5d7298f05ae9eaa88997bf3b7a0917e8303a7",
+        "sha256": "1dc05b4f0b7e056968c4c17c28cc0da50d1893bb7ab57941e4d87622231b147f"
+      }
+    },
+    "native-rebuild.result.json": {
+      "physical": {
+        "st_ctime_ns": 1797416778404858072,
+        "st_dev": 65040,
+        "st_gid": 1000,
+        "st_ino": 1000995,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797416778404858072,
+        "st_nlink": 1,
+        "st_size": 2714,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 2714,
+        "git_blob": "64ff6df3fd125fdbec41189c0157b642696278fb",
+        "sha256": "87389f630a31cfab3d330c7a43bebe964d98cf2bf036a7e712564b9247776d76"
+      }
+    },
+    "old-entry-author.py.txt": {
+      "physical": {
+        "st_ctime_ns": 1797416942069785420,
+        "st_dev": 65040,
+        "st_gid": 1000,
+        "st_ino": 1001061,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797416942069785420,
+        "st_nlink": 1,
+        "st_size": 50407,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 50407,
+        "git_blob": "8c4e7c746ba1f7c77ae28b7bdda98c0f6d509d1e",
+        "sha256": "206caa6e902629c97e191ea9a76f8b65e5331b47c84971f6d7065c55fba32622"
+      }
+    },
+    "old-entry.hepta.txt": {
+      "physical": {
+        "st_ctime_ns": 1797416943050070299,
+        "st_dev": 65040,
+        "st_gid": 1000,
+        "st_ino": 1001062,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797416943050070299,
+        "st_nlink": 1,
+        "st_size": 220181,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 220181,
+        "git_blob": "98bbf476b0b2a4ef27b792ff643ddd6c9ecec67d",
+        "sha256": "12aed626e9856d836b457ceee06b9d423cc23f8b47b7318ef0d1b7b81673b225"
+      }
+    },
+    "old-installed-profile.py.txt": {
+      "physical": {
+        "st_ctime_ns": 1797416778679088677,
+        "st_dev": 65040,
+        "st_gid": 1000,
+        "st_ino": 1000996,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797416778679088677,
+        "st_nlink": 1,
+        "st_size": 46058,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 46058,
+        "git_blob": "c789ab3204db189006390d156ed1cf2afeb5077c",
+        "sha256": "375423c86654bbb0dca405469769bd6e1c038201b93f17c4764361478a813c2e"
+      }
+    },
+    "parent-facts.stdout": {
+      "physical": {
+        "st_ctime_ns": 1797416943218877918,
+        "st_dev": 65040,
+        "st_gid": 1000,
+        "st_ino": 1001063,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797416943218877918,
+        "st_nlink": 1,
+        "st_size": 24,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 24,
+        "git_blob": "c504b2d0008c125937642e2ebbbc82800014c681",
+        "sha256": "43cafdd02efef007aaffb32e45b6872a61507adfcab004b645c8469da43df126"
+      }
+    },
+    "pid-facts-summary.json": {
+      "physical": {
+        "st_ctime_ns": 1797416778093509910,
+        "st_dev": 65040,
+        "st_gid": 1000,
+        "st_ino": 1000993,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797416778093509910,
+        "st_nlink": 1,
+        "st_size": 2419,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 2419,
+        "git_blob": "734997e74ed610b2b7b849c65f0f8074d4c10f63",
+        "sha256": "1ed1e8cbd3e9bb0f2df52a5584ba83319650bfe5aa73bd1d8050e5df62570f16"
+      }
+    },
+    "source-review-after-facts.json": {
+      "physical": {
+        "st_ctime_ns": 1797416777671587423,
+        "st_dev": 65040,
+        "st_gid": 1000,
+        "st_ino": 1000992,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797416777671587423,
+        "st_nlink": 1,
+        "st_size": 6465,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 6465,
+        "git_blob": "4fafce8647b365bbc121f74cf49008e2fc7c76f5",
+        "sha256": "73aaf3408e0efeb2160d43df19816223f62c6aba1b4f57d635426bd5e954271f"
+      }
+    },
+    "source-v1-summary.json": {
+      "physical": {
+        "st_ctime_ns": 1797416778235259529,
+        "st_dev": 65040,
+        "st_gid": 1000,
+        "st_ino": 1000994,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797416778235259529,
+        "st_nlink": 1,
+        "st_size": 5977,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 5977,
+        "git_blob": "b8781cf3fea1e0c5f3935822f9ae382b5a9a238d",
+        "sha256": "9d3b03d65f490dd2d8a795965770e7361e84cd391c2b2bc87bc672c62cc4511d"
+      }
+    }
+  },
+  "remaining_normal_rebuild_connection": {
+    "bindings": {
+      "cold": [
+        "cold = (cold_storage if cold_storage is not None else output) / \"cold\""
+      ],
+      "compiler": [
+        "compiler = cold / \"qualification/base/B3.flat\""
+      ],
+      "installed_root": [
+        "installed_root = depot / package_pin[\"sha256\"]"
+      ],
+      "native_source": [
+        "native_source = Path(exported[\"native_only_copy\"])"
+      ]
+    },
+    "external_source_compiler_cold_still_supplied": true,
+    "legacy_existing_field": "installed_whole_source_rebuild_passed",
+    "owned_inputs_only_proved": false,
+    "source": "run(\"installed-source-rebuild\", [installed_root / \"hia-release-build\", \"--output\", rebuilt,\n                                                       \"--compiler\", compiler, \"--cold-report\", cold / \"final-cold.json\", \"--source\", native_source,\n                                                       \"--timeout-seconds\", \"1800\"], timeout=1830)"
+  },
+  "retained_guards": [
+    "parent <= signed Linux PID max",
+    "parent > 0",
+    "PDEATHSIG(SIGTERM)",
+    "same parent after prctl",
+    "separate self PID >= 2",
+    "separate child exact-parent",
+    "original deadline and owner cleanup"
+  ],
+  "saved_parent_exact_uses": [
+    "        put(w, 2097152 + 8, r)",
+    "        if r != get(w, 2097152 + 8):"
+  ],
+  "schema": "hepta.audit.gate03.failure-current-source-readonly.v1",
+  "scope": "Pure data and AST inspection; no project import, policy evaluation, native execution, workflow or fixture.",
+  "source": {
+    "source_commit": "15cb0b810d486a7ce7db404d99159450d35dec4a",
+    "source_file_count": 11433,
+    "source_tree": "3a109c931f52cb750da3502a33966f048e1415f9"
+  },
+  "source_after": {
+    "docs/HIA_NATIVE_SELFHOST_METADATA.json": {
+      "physical": {
+        "st_ctime_ns": 1797413401507843007,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 59887,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413401507843007,
+        "st_nlink": 1,
+        "st_size": 142625,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 142625,
+        "git_blob": "16a6fa974628337a89cf6f8545e61ceae32bba8d",
+        "sha256": "ad1a37cbbe883a9896558b06993b2291eb6abb464a928e28eaf636c726d3f057"
+      }
+    },
+    "docs/HIA_NATIVE_SOURCE_AUTHORITY.json": {
+      "physical": {
+        "st_ctime_ns": 1797413401513286827,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 59897,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413401513286827,
+        "st_nlink": 1,
+        "st_size": 115273,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 115273,
+        "git_blob": "49d6403851da78a2f5514fb56c2b929775118cf4",
+        "sha256": "05cc6dabfc7c0cfa74804eda0c556ef67fc3371992ef97b22708bc66641a49bd"
+      }
+    },
+    "docs/HIA_RELEASE_BUILD_ENTRY.md": {
+      "physical": {
+        "st_ctime_ns": 1797413401665284939,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 60099,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413401665284939,
+        "st_nlink": 1,
+        "st_size": 7891,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 7891,
+        "git_blob": "e2b7a48e4237d3cc414c85cd726259d4f3049c16",
+        "sha256": "a2882f78e73858330789196e5aebca929297a34030a996572ea802481fb714c0"
+      }
+    },
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json": {
+      "physical": {
+        "st_ctime_ns": 1797413401717284293,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 60178,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413401717284293,
+        "st_nlink": 1,
+        "st_size": 376191,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 376191,
+        "git_blob": "ab3f9111883b1048b7c86dcfcc98fb9578b2b1d2",
+        "sha256": "db5346b93d0488e4ea61c91067e2eaa262573b65688cc9331a815586bfa11f92"
+      }
+    },
+    "examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json": {
+      "physical": {
+        "st_ctime_ns": 1797413406036344461,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 62712,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413406036344461,
+        "st_nlink": 1,
+        "st_size": 14362,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 14362,
+        "git_blob": "9a6499b472d4d37fcd450470b4597829685d9a6d",
+        "sha256": "2fa85942161b00f88fe04436b9d3db05662e3086c2f2c3e3ba35a6cd7310b660"
+      }
+    },
+    "examples/hia_bootstrap/release_build_entry.hepta": {
+      "physical": {
+        "st_ctime_ns": 1797413406961219177,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 63627,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413406961219177,
+        "st_nlink": 1,
+        "st_size": 220181,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 220181,
+        "git_blob": "8234ab53046ec175ff5a500dd4c0aca5b8cda86a",
+        "sha256": "3528fa90fcfb0a2d3b988c4b27470229abe5623ca691fe4a765b10a2d05fcd79"
+      }
+    },
+    "tests/test_hia_release_build_entry_parent.py": {
+      "physical": {
+        "st_ctime_ns": 1797413408441200798,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 67182,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413408441200798,
+        "st_nlink": 1,
+        "st_size": 7174,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 7174,
+        "git_blob": "a2ddf0d02e5afb50bfa3d926105d589a89edbf24",
+        "sha256": "c154702aa379152d2b1aecd1ad6ecdf398847bce7d47dcdb82e4d1cf44181c23"
+      }
+    },
+    "tools/build_hia_current_core_compiler.py": {
+      "physical": {
+        "st_ctime_ns": 1797413408514783340,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 67730,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413408514783340,
+        "st_nlink": 1,
+        "st_size": 27056,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 27056,
+        "git_blob": "576fe9c99e5aebfc371542336fcfdafa2c22cb2b",
+        "sha256": "02087ca137a5f2134f586f794db1116695f0f9bd744093c787d7623d4f1a3242"
+      }
+    },
+    "tools/generate_hia_cold_source_bootstrap.py": {
+      "physical": {
+        "st_ctime_ns": 1797413408581746221,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 68240,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413408581746221,
+        "st_nlink": 1,
+        "st_size": 15100,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 15100,
+        "git_blob": "f3cc584626f73b17f32d0c85fb3140644323c0d5",
+        "sha256": "3d12b34f49c4b7fddefc5d68f92eb3e9c55e1302bd9446467d38526f0b807a32"
+      }
+    },
+    "tools/generate_hia_release_build_entry.py": {
+      "physical": {
+        "st_ctime_ns": 1797413408649198215,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 68924,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413408649198215,
+        "st_nlink": 1,
+        "st_size": 50407,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 50407,
+        "git_blob": "dc958e401262a30bd254c3624efdf2a82f473c25",
+        "sha256": "be9ced0725cf17695a3ceb9255090340eb4e353133693d764af61847a5c5196a"
+      }
+    },
+    "tools/hia_current_core_component_inputs.py": {
+      "physical": {
+        "st_ctime_ns": 1797413408727918155,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 69539,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413408727918155,
+        "st_nlink": 1,
+        "st_size": 14579,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 14579,
+        "git_blob": "c40fc88e941c03c65d33fda0c3f90beadfc32663",
+        "sha256": "ec03a80f7695f3d301ac3a37e1392dec3d6ecc0707494370af0feb338c3affd0"
+      }
+    },
+    "tools/hia_current_core_native_profile.py": {
+      "physical": {
+        "st_ctime_ns": 1797413408727918155,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 69541,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413408727918155,
+        "st_nlink": 1,
+        "st_size": 24136,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 24136,
+        "git_blob": "a07ed9c909ffbc9a8f2780316ab7a0848993a25c",
+        "sha256": "4b6e42500d1adfc1fcf0e74a77421a9772aae051931957365ae227855de7dc6e"
+      }
+    },
+    "tools/hia_native_cold_chain.py": {
+      "physical": {
+        "st_ctime_ns": 1797413408744673196,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 69734,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413408744673196,
+        "st_nlink": 1,
+        "st_size": 40341,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 40341,
+        "git_blob": "2a173b1f21d6c168be659f4da62b59d543ada94e",
+        "sha256": "fb49df0f0c99de6b39368c4465fd937c7997cd16e18e93dec27d40459e7f11cb"
+      }
+    },
+    "tools/hia_release_build_entry_syscalls.S": {
+      "physical": {
+        "st_ctime_ns": 1797413408759952105,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 69868,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413408759952105,
+        "st_nlink": 1,
+        "st_size": 3514,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 3514,
+        "git_blob": "a6ea2b418cc1fdfde089e02253a8e87d365c4314",
+        "sha256": "c4ef4049407214971dea6194b4ec704e54a9a55d536b5eb269375e39b6b19bab"
+      }
+    }
+  },
+  "source_and_originals_unchanged": true,
+  "source_before": {
+    "docs/HIA_NATIVE_SELFHOST_METADATA.json": {
+      "physical": {
+        "st_ctime_ns": 1797413401507843007,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 59887,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413401507843007,
+        "st_nlink": 1,
+        "st_size": 142625,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 142625,
+        "git_blob": "16a6fa974628337a89cf6f8545e61ceae32bba8d",
+        "sha256": "ad1a37cbbe883a9896558b06993b2291eb6abb464a928e28eaf636c726d3f057"
+      }
+    },
+    "docs/HIA_NATIVE_SOURCE_AUTHORITY.json": {
+      "physical": {
+        "st_ctime_ns": 1797413401513286827,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 59897,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413401513286827,
+        "st_nlink": 1,
+        "st_size": 115273,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 115273,
+        "git_blob": "49d6403851da78a2f5514fb56c2b929775118cf4",
+        "sha256": "05cc6dabfc7c0cfa74804eda0c556ef67fc3371992ef97b22708bc66641a49bd"
+      }
+    },
+    "docs/HIA_RELEASE_BUILD_ENTRY.md": {
+      "physical": {
+        "st_ctime_ns": 1797413401665284939,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 60099,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413401665284939,
+        "st_nlink": 1,
+        "st_size": 7891,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 7891,
+        "git_blob": "e2b7a48e4237d3cc414c85cd726259d4f3049c16",
+        "sha256": "a2882f78e73858330789196e5aebca929297a34030a996572ea802481fb714c0"
+      }
+    },
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json": {
+      "physical": {
+        "st_ctime_ns": 1797413401717284293,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 60178,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413401717284293,
+        "st_nlink": 1,
+        "st_size": 376191,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 376191,
+        "git_blob": "ab3f9111883b1048b7c86dcfcc98fb9578b2b1d2",
+        "sha256": "db5346b93d0488e4ea61c91067e2eaa262573b65688cc9331a815586bfa11f92"
+      }
+    },
+    "examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json": {
+      "physical": {
+        "st_ctime_ns": 1797413406036344461,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 62712,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413406036344461,
+        "st_nlink": 1,
+        "st_size": 14362,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 14362,
+        "git_blob": "9a6499b472d4d37fcd450470b4597829685d9a6d",
+        "sha256": "2fa85942161b00f88fe04436b9d3db05662e3086c2f2c3e3ba35a6cd7310b660"
+      }
+    },
+    "examples/hia_bootstrap/release_build_entry.hepta": {
+      "physical": {
+        "st_ctime_ns": 1797413406961219177,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 63627,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413406961219177,
+        "st_nlink": 1,
+        "st_size": 220181,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 220181,
+        "git_blob": "8234ab53046ec175ff5a500dd4c0aca5b8cda86a",
+        "sha256": "3528fa90fcfb0a2d3b988c4b27470229abe5623ca691fe4a765b10a2d05fcd79"
+      }
+    },
+    "tests/test_hia_release_build_entry_parent.py": {
+      "physical": {
+        "st_ctime_ns": 1797413408441200798,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 67182,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413408441200798,
+        "st_nlink": 1,
+        "st_size": 7174,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 7174,
+        "git_blob": "a2ddf0d02e5afb50bfa3d926105d589a89edbf24",
+        "sha256": "c154702aa379152d2b1aecd1ad6ecdf398847bce7d47dcdb82e4d1cf44181c23"
+      }
+    },
+    "tools/build_hia_current_core_compiler.py": {
+      "physical": {
+        "st_ctime_ns": 1797413408514783340,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 67730,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413408514783340,
+        "st_nlink": 1,
+        "st_size": 27056,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 27056,
+        "git_blob": "576fe9c99e5aebfc371542336fcfdafa2c22cb2b",
+        "sha256": "02087ca137a5f2134f586f794db1116695f0f9bd744093c787d7623d4f1a3242"
+      }
+    },
+    "tools/generate_hia_cold_source_bootstrap.py": {
+      "physical": {
+        "st_ctime_ns": 1797413408581746221,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 68240,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413408581746221,
+        "st_nlink": 1,
+        "st_size": 15100,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 15100,
+        "git_blob": "f3cc584626f73b17f32d0c85fb3140644323c0d5",
+        "sha256": "3d12b34f49c4b7fddefc5d68f92eb3e9c55e1302bd9446467d38526f0b807a32"
+      }
+    },
+    "tools/generate_hia_release_build_entry.py": {
+      "physical": {
+        "st_ctime_ns": 1797413408649198215,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 68924,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413408649198215,
+        "st_nlink": 1,
+        "st_size": 50407,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 50407,
+        "git_blob": "dc958e401262a30bd254c3624efdf2a82f473c25",
+        "sha256": "be9ced0725cf17695a3ceb9255090340eb4e353133693d764af61847a5c5196a"
+      }
+    },
+    "tools/hia_current_core_component_inputs.py": {
+      "physical": {
+        "st_ctime_ns": 1797413408727918155,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 69539,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413408727918155,
+        "st_nlink": 1,
+        "st_size": 14579,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 14579,
+        "git_blob": "c40fc88e941c03c65d33fda0c3f90beadfc32663",
+        "sha256": "ec03a80f7695f3d301ac3a37e1392dec3d6ecc0707494370af0feb338c3affd0"
+      }
+    },
+    "tools/hia_current_core_native_profile.py": {
+      "physical": {
+        "st_ctime_ns": 1797413408727918155,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 69541,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413408727918155,
+        "st_nlink": 1,
+        "st_size": 24136,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 24136,
+        "git_blob": "a07ed9c909ffbc9a8f2780316ab7a0848993a25c",
+        "sha256": "4b6e42500d1adfc1fcf0e74a77421a9772aae051931957365ae227855de7dc6e"
+      }
+    },
+    "tools/hia_native_cold_chain.py": {
+      "physical": {
+        "st_ctime_ns": 1797413408744673196,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 69734,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413408744673196,
+        "st_nlink": 1,
+        "st_size": 40341,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 40341,
+        "git_blob": "2a173b1f21d6c168be659f4da62b59d543ada94e",
+        "sha256": "fb49df0f0c99de6b39368c4465fd937c7997cd16e18e93dec27d40459e7f11cb"
+      }
+    },
+    "tools/hia_release_build_entry_syscalls.S": {
+      "physical": {
+        "st_ctime_ns": 1797413408759952105,
+        "st_dev": 39,
+        "st_gid": 1000,
+        "st_ino": 69868,
+        "st_mode": 33188,
+        "st_mtime_ns": 1797413408759952105,
+        "st_nlink": 1,
+        "st_size": 3514,
+        "st_uid": 1000
+      },
+      "pin": {
+        "bytes": 3514,
+        "git_blob": "a6ea2b418cc1fdfde089e02253a8e87d365c4314",
+        "sha256": "c4ef4049407214971dea6194b4ec704e54a9a55d536b5eb269375e39b6b19bab"
+      }
+    }
+  },
+  "workflow_triggers": 0
+}
