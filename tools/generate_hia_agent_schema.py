@@ -226,7 +226,9 @@ def unsigned_u64_integer(s:readbuf, w:mutbuf, node:u64) -> u64:
                 return 0
             value = value * 10 + digit
             index = index + 1
-        return choose(sign == 0 or value == 0, 1, 0)
+        if sign and value != 0:
+            return 0
+        return 1
     if kind != 7 or widen(decimal_convert(s, w, start, size)) != 8:
         return 0
     bits = get(w, length(w) - 8192 + 8000)
