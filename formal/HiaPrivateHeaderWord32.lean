@@ -58,33 +58,33 @@ theorem packed_word64_bounded (a b c d e f g h : Byte) :
     omega
   exact Nat.or_lt_two_pow left right
 
-def WordInitialized (memory : Memory) (at : Nat) : Prop :=
-  ∀ byte, byte < 8 → ∃ value, memory (at + byte) = some value
+def WordInitialized (memory : Memory) (index : Nat) : Prop :=
+  ∀ byte, byte < 8 → ∃ value, memory (index + byte) = some value
 
-theorem field_eight_within_prefix (at byte : Nat)
-    (field : at ≤ 248) (withinWord : byte < 8) :
-    at + byte < 256 := by omega
+theorem field_eight_within_prefix (index byte : Nat)
+    (field : index ≤ 248) (withinWord : byte < 8) :
+    index + byte < 256 := by omega
 
-theorem initialized_header_word_readable (memory : Memory) (at : Nat)
-    (initialized : FullyInitialized memory 256) (field : at ≤ 248) :
-    WordInitialized memory at := by
+theorem initialized_header_word_readable (memory : Memory) (index : Nat)
+    (initialized : FullyInitialized memory 256) (field : index ≤ 248) :
+    WordInitialized memory index := by
   intro byte withinWord
-  exact initialized (at + byte) (field_eight_within_prefix at byte field withinWord)
+  exact initialized (index + byte) (field_eight_within_prefix index byte field withinWord)
 
 theorem filled_header_word_initialized
-    (initial : Memory) (values : Nat → Byte) (at : Nat) (field : at ≤ 248) :
-    WordInitialized (fillPrefix initial values 256) at :=
-  initialized_header_word_readable _ at (completed_fill_initialized initial values 256) field
+    (initial : Memory) (values : Nat → Byte) (index : Nat) (field : index ≤ 248) :
+    WordInitialized (fillPrefix initial values 256) index :=
+  initialized_header_word_readable _ index (completed_fill_initialized initial values 256) field
 
 theorem write_preserves_initialization (memory : Memory) (length address : Nat)
     (value : Byte) (initialized : FullyInitialized memory length) :
     FullyInitialized (write memory address value) length := by
-  intro at below
-  by_cases same : at = address
-  · subst at
+  intro index below
+  by_cases same : index = address
+  · subst index
     exact ⟨value, write_at_index memory address value⟩
-  · obtain ⟨old, present⟩ := initialized at below
-    exact ⟨old, (write_at_other memory address at value same).trans present⟩
+  · obtain ⟨old, present⟩ := initialized index below
+    exact ⟨old, (write_at_other memory address index value same).trans present⟩
 
 def writes : Memory → List (Nat × Byte) → Memory
   | memory, [] => memory
@@ -102,15 +102,15 @@ theorem writes_preserve_initialization (updates : List (Nat × Byte))
 
 theorem filled_then_written_header_readable
     (initial : Memory) (values : Nat → Byte) (updates : List (Nat × Byte))
-    (at : Nat) (field : at ≤ 248) :
-    WordInitialized (writes (fillPrefix initial values 256) updates) at :=
-  initialized_header_word_readable _ at
+    (index : Nat) (field : index ≤ 248) :
+    WordInitialized (writes (fillPrefix initial values 256) updates) index :=
+  initialized_header_word_readable _ index
     (writes_preserve_initialization updates _ 256
       (completed_fill_initialized initial values 256)) field
 
-theorem header_word_inside_workspace (length at : Nat)
-    (workspace : 1048576 ≤ length) (field : at ≤ 248) :
-    at + 8 ≤ length := by omega
+theorem header_word_inside_workspace (length index : Nat)
+    (workspace : 1048576 ≤ length) (field : index ≤ 248) :
+    index + 8 ≤ length := by omega
 
 #print axioms pack32_bounded
 #print axioms masked_low32
