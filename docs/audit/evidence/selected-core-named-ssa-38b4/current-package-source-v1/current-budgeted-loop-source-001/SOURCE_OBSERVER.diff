@@ -1,0 +1,79 @@
+--- retained/author_source.py
++++ loop/author_source.py
+@@ -8,7 +8,7 @@
+ root, output = (Path(a).resolve() for a in sys.argv[1:])
+ sys.path.insert(0, str(root))
+ from hepta.hia_agent_assembly import assemble_program
+-from hepta import hia_current_budgeted_cfg_contract as contract
++from hepta import hia_current_budgeted_loop_contract as contract
+ 
+ def save(name, raw):
+     with (output / name).open('xb') as stream:
+@@ -16,7 +16,7 @@
+ 
+ rows = []
+ for role in ('frontend', 'object', 'linker'):
+-    module_name = 'tools.generate_hia_current_budgeted_cfg_' + role
++    module_name = 'tools.generate_hia_current_budgeted_loop_' + role
+     sys.argv = [module_name]
+     runpy.run_module(module_name, run_name='__main__')
+     module = importlib.import_module(module_name)
+@@ -35,10 +35,10 @@
+     print(json.dumps(row, sort_keys=True), flush=True)
+ 
+ actual = (root / contract.CURRENT_SOURCE['path']).read_bytes()
+-selected = contract.project_current_compiler_cfg_slice(actual)
++selected = contract.project_current_compiler_loop_slice(actual)
+ save('complete-original.core.json', selected.canonical_core)
+ save('projection.json', selected.projection_bytes)
+-requests = contract.prepare_current_cfg_object_requests(actual, selected.projection_bytes)
++requests = contract.prepare_current_loop_object_requests(actual, selected.projection_bytes)
+ save('requests.json', requests)
+ value = {'status': 'NORMAL_SOURCE_AUTHOR_AND_COMPLETE_CORE_ADMISSION_PASS', 'authors': rows,
+          'full_actual_source': contract._pin(actual), 'projection': contract._pin(selected.projection_bytes),
+--- retained/observe_source.py
++++ loop/observe_source.py
+@@ -4,7 +4,7 @@
+ 
+ BASE = Path(__file__).resolve().parent
+ SOURCE = BASE / 'source'
+-OUTPUTS = {'examples/hia_bootstrap/current_budgeted_cfg_' + r + '.hepta'
++OUTPUTS = {'examples/hia_bootstrap/current_budgeted_loop_' + r + '.hepta'
+            for r in ('frontend', 'object', 'linker')}
+ 
+ def pin(raw):
+--- retained/controls_source.py
++++ loop/controls_source.py
+@@ -1,4 +1,4 @@
+-"""Run only the fixed corrected source/data control, with no skipped acceptance."""
++"""Run only the eight complete actual-source/data controls, with no skipped acceptance."""
+ import json
+ from pathlib import Path
+ import sys
+@@ -7,7 +7,7 @@
+ 
+ root, output = (Path(a).resolve() for a in sys.argv[1:])
+ sys.path.insert(0, str(root))
+-suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_current_budgeted_cfg_profile.CurrentBudgetedCfgTests.test_packet_and_linker_keep_closed_profile_boundaries')
++suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_current_budgeted_loop_profile.CurrentBudgetedLoopTests')
+ 
+ def ids(item):
+     if isinstance(item, unittest.TestSuite):
+@@ -15,7 +15,7 @@
+     return [item.id()]
+ 
+ selected = ids(suite)
+-if len(selected) != 1 or len(set(selected)) != 1:
++if len(selected) != 8 or len(set(selected)) != 8:
+     raise ValueError('source control inventory differs')
+ start = time.monotonic_ns()
+ result = unittest.TextTestRunner(stream=sys.stderr, verbosity=2).run(suite)
+@@ -25,7 +25,7 @@
+          'skipped': [(x.id(), reason) for x, reason in result.skipped],
+          'elapsed_ns': time.monotonic_ns() - start, 'native_components_run': 0,
+          'target_executed': False, 'executed_python_code_attested': False,
+-         'success': result.wasSuccessful() and result.testsRun == 1 and not result.skipped}
++         'success': result.wasSuccessful() and result.testsRun == 8 and not result.skipped}
+ with (output / 'CONTROLS_RESULT.json').open('xb') as stream:
+     stream.write(json.dumps(value, sort_keys=True, indent=2).encode() + b'\n')
+ print(json.dumps({'success': value['success'], 'tests_run': value['tests_run'],
