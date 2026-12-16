@@ -15,7 +15,7 @@
 | 能否全局优化并超过 Rust/C++ | 尚无通用全局盈利性搜索或普遍领先的证据；已有局部收益、相近结果和退化 |
 | 一份代码覆盖 LAN 和所有手机 | 共同子集可针对不同 ISA/OS/ABI 生成各自产物；完整产品与所有手机能力仍未覆盖 |
 
-本稿核对完整受跟踪目录、真实来源关系，对关键实现作完整文件审查和定向实际验证。当前共同源码 d03881fc 的独立 Git Merkle 库存为 11,425 文件、725,761,382 字节；hepta-runtime 主分支 f9dfe4f4 为 9,751 文件、406,492,854 字节。目录包括测试、文档和原件，不代表语言覆盖率；全目录审计不等于逐行形式化证明。[112]
+本稿核对完整受跟踪目录、真实来源关系，对关键实现作完整文件审查和定向实际验证。当前共同源码 b03220e1 的独立 Git Merkle 库存为 11,425 文件、725,761,382 字节；hepta-runtime 主分支 f9dfe4f4 为 9,751 文件、406,492,854 字节。目录包括测试、文档和原件，不代表语言覆盖率；全目录审计不等于逐行形式化证明。[112]
 
 ## 最新实施与原始结果（修订 16）
 
@@ -26,7 +26,7 @@
 | 同源 source72、fresh61、normal11 | 72 项零跳过、61 次调用及 11 项原流程均通过；61/11 原完整 ZIP 已公开固定并重组核对 | 仅属于 1900c038 |
 | 同源 construct/export | 原 run49747913781 成功；构建 103.290 秒、导出 29.696 秒、外层 140.044 秒，50 安装资产，1,914 份导出来源 | 不等于 cold/install 通过 |
 | 原六阶段 cold/post 链 | run49752910836 实际 FAIL；内部 owner 达原 180 秒期限、返回124；外层首阶段 rc1、201.099 秒 | 后五阶段未执行 |
-| Runtime 入口与数量 | source57ce1592 两个正式作者 rc0；完整34项、零跳过、rc0，外层53.426秒 | 完整原件独立读回与两个实际输出冻结在继续；未执行新 Worker |
+| Runtime 入口与数量 | source57ce1592 两个正式作者 rc0；完整34项、零跳过、rc0，外层53.426秒 | 完整73成员原件读回通过；两实际输出已合入b03220e1，未执行新Worker |
 | 普通 Core 双对象入口 | d03881fc 新增 builder、phase、组件输入消费者和文件保管；8项实际数据控制通过 | 明确使用 builder/process doubles，0原生产品执行 |
 | primitive workspace 声明 | 三处错误的 v6–v8 声明修为真实 v6–v9，已合入 | 只改3字节；须正常重生合同，scalar 的 v8 域未扩大 |
 | 新 Agent 现场发现 | 原 manifest 请求仍绑定历史失败 job，后续同请求 UNKNOWN/publication_invalid | 新目录与 Worker 配对部署及首次发现仍待验收 |
@@ -35,7 +35,7 @@
 
 冷链使用原180+3秒、两worker和六阶段链。Root 完整核读唯一原 job 的40,703字节日志，独立读者随后核完2,028成员、718,561,340展开字节的失败归档。内部 owner 180.001738846秒到期，leader_returncode=124；清理0.056299677秒、未过期、ECHILD且0 owned。首个full-cold外命令201.099234914秒、rc1，整个观察222.016581863秒，来源未改。后五阶段未执行。该失败保留；下一步从原完整trace、plan和journal确定成本，不用局部VM结果替代整链结论。[114]
 
-Runtime 本次保留原31项方法，并增加当前协议域3项，共34项、零跳过。两正常作者耗时17.113920128秒与1.267278567秒，测试owner23.071220681秒。实际字节差量只有 release_stage_job_control_v1.hiastd 与 worker_install_entry.hiastd；另16个Worker文件同内容重写，完整物理地图保留这些变化。测试阶段源码字节及物理记录均未改。原10,771,498字节ZIP已上传，独立完整读回后再固定两实际输出。旧session65815的两份本地物理地图已随环境更换丢失，不能再称“待恢复”，也不能用这次新地图替代；旧原stdout/stderr及边界继续保存。[115]
+Runtime 本次保留原31项方法，并增加当前协议域3项，共34项、零跳过。两正常作者耗时17.113920128秒与1.267278567秒，测试owner23.071220681秒。实际字节差量只有 release_stage_job_control_v1.hiastd 与 worker_install_entry.hiastd；另16个Worker文件同内容重写，完整物理地图保留这些变化。测试阶段源码字节及物理记录均未改。原10,771,498字节ZIP的73成员、30,872,229展开字节已独立完整读回，五份11,419项来源地图、18输出及全部调用逐项核对。Root完整审查读者与原结果后，把仅两个真实输出合入d03881fc，形成b03220e1／树778615b9；完整文件比较仅四个计数字节改变，14/16→15/17，其他11,423路径不变。GitHub全文件读回与原件相同；这次静态合入不将57ce1592的验证结果转授给新共同来源。[120]旧session65815的两份本地物理地图已随环境更换丢失，不能再称“待恢复”，也不能用这次新地图替代；旧原stdout/stderr及边界继续保存。[115]
 
 Core 新入口将生产记录、九份保留原件、三份当前HIA、完整请求／回复、正常bootstrap和三角色image/manifest绑定。父进程固定七阶段，使用两次frontend、两次object、一次linker；inspect读取实际链接输出，成功后经已有消费者发布14份构建记录。每原生调用仍30秒，prepare/inspect60秒，TERM/KILL各3秒。Root读完六新文件及最终消费者，独立Native同行也审查了完整来源／角色接线。8项数据测试覆盖来源拒绝、完整回复、角色image、缺原件、bootstrap副本、同内容替换及固定路径：测试本体0.079秒、owner0.468607秒、完整观察6.583205秒；180+3+3及ECHILD保持。这是带明确替身的数据验证，新普通链最终ELF尚未执行。三份HIA还需进入精确authority、normal plan与NDU域，旧冷报告不能放行新来源。[117][118]
 
@@ -292,3 +292,4 @@ leaf 比较保留了完整输入正确性和 ABI 约束，但计时没有包括 
 [117]: https://github.com/TrillionniumFoundation/Hepta/commit/d03881fc5279169b9c0a4ceb53241d75d258f1fc
 [118]: https://github.com/TrillionniumFoundation/Hepta/tree/acef1dcd4537a3cbd9f1dd115170b3d0a64ffe2a/docs/audit/evidence/selected-core-named-ssa-38b4/current-package-source-v1/current-core-normal-consumer-002/data-attempt001-originals
 [119]: evidence/current-progress-38b4/v16/LIVE_MCP_DISCOVERY_OBSERVATION.json
+[120]: evidence/current-progress-38b4/v16/ACTUAL_RUNTIME_OUTPUT_INTEGRATION.json
