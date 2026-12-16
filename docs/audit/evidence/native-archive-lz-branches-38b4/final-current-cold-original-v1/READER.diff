@@ -1,0 +1,39 @@
+--- retained/read_original_archive.py
++++ read_original_archive.py
+@@ -5,7 +5,7 @@
+ ROOT=Path(__file__).resolve().parent
+ ZIP=ROOT/'original.zip'
+ OUT=ROOT/'readback'
+-EXPECTED={'bytes':142397104,'sha256':'cb0b96e42d8d64050312a657a34911c05d2086013990c1a29570a13e058ae0bf','git_blob':'6631cc4da0904e04cd77ce8a73224497bac43091'}
++EXPECTED={"bytes":159398095,"git_blob":"d626be58d0321ef833367c68b7f44cff614a1e49","sha256":"00ff6c4a4e97d94713dd232a60540583112457cf8e44ddc3fa39988a987264cf"}
+ NAMES=('magic status owner_pid request_parent_pid started_ns deadline_ns timeout_seconds '
+  'cleanup_budget_ns leader_pid leader_returncode deadline_expired leader_terminal_observed '
+  'final_empty_scan kernel_echild source_state_error signal_number event_count event_overflow '
+@@ -28,7 +28,7 @@
+ assert dict(bytes=size,sha256=sha.hexdigest(),git_blob=git.hexdigest())==EXPECTED
+ rows=[];selected={}
+ with zipfile.ZipFile(ZIP) as z:
+- infos=z.infolist();assert len(infos)==2027 and sum(i.file_size for i in infos)==653574160
++ infos=z.infolist();assert len(infos)==2028 and sum(i.file_size for i in infos)==718561340
+  assert len({i.filename for i in infos})==len(infos)
+  for i in infos:
+   name=i.filename;path=PurePosixPath(name);mode=i.external_attr>>16
+@@ -48,14 +48,14 @@
+  decoded={'header':header,'native_until_cleanup_ns':words[19]-words[4],'cleanup_ns':words[23]-words[19],'original_pin':pin(owner_raw),'reader_executes_native':False}
+  (OUT/'OWNER_DECODE.json').write_bytes(encoded(decoded))
+  outer=json.loads(z.read('observation/RESULT.json'));chain=json.loads(z.read('chain/qualification.json'))
+- assert outer['status']=='FAIL' and outer['source_head']=='27cf72205df9af0c740f13c1f54acc078ee2b0df'
+- assert outer['source_tree']=='21d6514982d9a055a45e321b7de81a98d41835b2'
++ assert outer['status']=='FAIL' and outer['source_head']=='1900c0382b5bd5a4fd4dc6d39f94f0c3a46b17b0'
++ assert outer['source_tree']=='d505ded60ec6f80c10c2bd14a02e9a897db3c640'
+  assert outer['source_modified'] is False and outer['whole_cold_qualified'] is False
+  assert stamp(ZIP.stat())==before
+- manifest=dict(schema='hepta.audit.original-cold-archive-members.v1',run_id=49697254040,job_id=153085508757,artifact_id=16952804621,archive=EXPECTED,member_count=len(rows),expanded_bytes=sum(r['bytes'] for r in rows),members=rows)
++ manifest=dict(schema='hepta.audit.original-cold-archive-members.v1',run_id=49752910836,job_id=153268453219,artifact_id=16978330555,archive=EXPECTED,member_count=len(rows),expanded_bytes=sum(r['bytes'] for r in rows),members=rows)
+  (OUT/'MANIFEST.json').write_bytes(encoded(manifest))
+  result=dict(schema='hepta.audit.failed-cold-original-data-readback.v1',status='DATA_INTEGRITY_PASS_ORIGINAL_COLD_FAIL',
+-  run_id=49697254040,job_id=153085508757,artifact_id=16952804621,archive=EXPECTED,
++  run_id=49752910836,job_id=153268453219,artifact_id=16978330555,archive=EXPECTED,
+   member_count=len(rows),expanded_bytes=manifest['expanded_bytes'],every_member_crc_sha_git_checked=True,
+   original_outer_status=outer['status'],original_outer_seconds=outer['wall_seconds'],
+   original_source_head=outer['source_head'],original_source_tree=outer['source_tree'],
