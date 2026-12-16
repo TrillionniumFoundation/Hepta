@@ -1,0 +1,156 @@
+{
+  "observer": [
+    {
+      "after": "Observe explicit 1918 Core-pipeline preparation using the original same-input preseed.",
+      "before": "Observe normal current-Core preparation using the original same-input preseed.",
+      "count": 1,
+      "label": "scope-title"
+    },
+    {
+      "after": "CORE_COMPONENT_PROFILE = 'current-budgeted-core-components-v1'\nCORE_PIPELINE_PROFILE = 'current-core-native-pipeline-v1'",
+      "before": "CORE_COMPONENT_PROFILE = 'current-budgeted-core-components-v1'",
+      "count": 1,
+      "label": "pipeline-profile"
+    },
+    {
+      "after": "HEAD = 'fe62f0480cb718afe8a41a6400768f5be3fb4a87'",
+      "before": "HEAD = '4a53fcfef34719ba55cb6491a5e1b84117e1d40f'",
+      "count": 1,
+      "label": "source-head"
+    },
+    {
+      "after": "SOURCE_COUNT = 11446",
+      "before": "SOURCE_COUNT = 11433",
+      "count": 1,
+      "label": "source-count"
+    },
+    {
+      "after": "SOURCE_BYTES = 713341935",
+      "before": "SOURCE_BYTES = 726710458",
+      "count": 1,
+      "label": "source-bytes"
+    },
+    {
+      "after": "TREE = '4525c16bb627bfea843a6d1e444ca7d2c5d17585'",
+      "before": "TREE = '3e75f39c640164cfe4ae28f704fa4421aca18662'",
+      "count": 1,
+      "label": "source-tree"
+    },
+    {
+      "after": "NATIVE_AUTHORITY_PIN = {'bytes': 115338, 'sha256': 'c4069c43dcb913c1b2f1b21aca121f89cf901dcdba76d61ecf610c127226f3eb'}",
+      "before": "NATIVE_AUTHORITY_PIN = {'bytes': 115273, 'sha256': '05cc6dabfc7c0cfa74804eda0c556ef67fc3371992ef97b22708bc66641a49bd'}",
+      "count": 1,
+      "label": "authority-pin"
+    },
+    {
+      "after": "NATIVE_AUTHORITY_COUNT = 1918",
+      "before": "NATIVE_AUTHORITY_COUNT = 1917",
+      "count": 1,
+      "label": "authority-count"
+    },
+    {
+      "after": "RUNNER_BRANCH = 'audit/hia-current-core-pipeline-native-prepare-retained-38b4-v1'",
+      "before": "RUNNER_BRANCH = 'audit/hia-current-core-native-prepare-retained-38b4-v1'",
+      "count": 1,
+      "label": "runner-branch"
+    },
+    {
+      "after": "RUNNER_FILES = ('.github/workflows/hia-current-core-pipeline-native-prepare.yml', 'observe_native_prepare.py')",
+      "before": "RUNNER_FILES = ('.github/workflows/hia-current-core-native-prepare.yml', 'observe_native_prepare.py')",
+      "count": 1,
+      "label": "runner-files"
+    },
+    {
+      "after": "report = {'schema': 'hepta.audit.current-core-pipeline-retained-preseed-normal.v1',",
+      "before": "report = {'schema': 'hepta.audit.current-core-retained-preseed-normal.v1',",
+      "count": 1,
+      "label": "report-schema"
+    },
+    {
+      "after": "    'core_component_profile': CORE_COMPONENT_PROFILE, 'core_pipeline_profile': CORE_PIPELINE_PROFILE,\n    'old_physical_identity_reused': False,",
+      "before": "    'core_component_profile': CORE_COMPONENT_PROFILE, 'old_physical_identity_reused': False,",
+      "count": 1,
+      "label": "report-profile"
+    },
+    {
+      "after": "captured = {}\nsource_physical_before = {}\nallowed = set()",
+      "before": "captured = {}\nallowed = set()",
+      "count": 1,
+      "label": "physical-store"
+    },
+    {
+      "after": "def capture(label, original):\n    rows, errors, physical = [], [], {}",
+      "before": "def capture(label, original):\n    rows, errors = [], []",
+      "count": 1,
+      "label": "capture-physical-map"
+    },
+    {
+      "after": "            row.update(git_blob=actual, **pin(raw))\n            physical[row['path']] = stamp(info)",
+      "before": "            row.update(git_blob=actual, **pin(raw))",
+      "count": 1,
+      "label": "capture-stamps"
+    },
+    {
+      "after": "    (OUT / (label + '.json.gz')).write_bytes(gzip.compress(raw, mtime=0))\n    physical_raw = canonical(physical)\n    physical_packed = gzip.compress(physical_raw, mtime=0)\n    physical_name = label + '_PHYSICAL.json.gz'\n    with (OUT / physical_name).open('xb') as stream:\n        stream.write(physical_packed)\n    physical_changes = []\n    if original:\n        assert not source_physical_before\n        source_physical_before.update(physical)\n    else:\n        if set(physical) != set(source_physical_before):\n            errors.append({'path': None, 'error': 'complete physical source inventory differs'})\n        for name, actual in sorted(physical.items()):\n            previous = source_physical_before.get(name)\n            if actual != previous:\n                physical_changes.append({'path': name, 'before': previous, 'after': actual,\n                                         'declared_output_domain': name in allowed})\n                if name not in allowed:\n                    errors.append({'path': name, 'error': 'source physical identity changed outside normal output domain'})\n    record = {'path': label + '.json.gz', 'files': len(rows), 'errors': errors,",
+      "before": "    (OUT / (label + '.json.gz')).write_bytes(gzip.compress(raw, mtime=0))\n    record = {'path': label + '.json.gz', 'files': len(rows), 'errors': errors,",
+      "count": 1,
+      "label": "capture-physical-files"
+    },
+    {
+      "after": "              'unknown': unknown, 'source_bytes': sum(row.get('bytes', 0) for row in rows), **pin(raw),\n              'physical_source': {'path': physical_name, 'files': len(physical), **pin(physical_raw),\n                                  'compressed': pin(physical_packed), 'changes': physical_changes,\n                                  'fields': ['dev', 'ino', 'bytes', 'mtime_ns', 'ctime_ns', 'mode', 'nlink']}}",
+      "before": "              'unknown': unknown, 'source_bytes': sum(row.get('bytes', 0) for row in rows), **pin(raw)}",
+      "count": 1,
+      "label": "capture-physical-result"
+    },
+    {
+      "after": "    argv = [sys.executable, '-B', '-m', 'tools.hia_current_core_pipeline_native_prepare',",
+      "before": "    argv = [sys.executable, '-B', '-m', 'tools.hia_current_core_native_prepare',",
+      "count": 1,
+      "label": "prepare-route"
+    },
+    {
+      "after": "        '--core-components-profile', CORE_COMPONENT_PROFILE,\n        '--core-pipeline-profile', CORE_PIPELINE_PROFILE]",
+      "before": "        '--core-components-profile', CORE_COMPONENT_PROFILE]",
+      "count": 1,
+      "label": "prepare-profile-argument"
+    },
+    {
+      "after": "    assert body['core_component_profile'] == CORE_COMPONENT_PROFILE\n    assert body['core_pipeline_profile'] == CORE_PIPELINE_PROFILE",
+      "before": "    assert body['core_component_profile'] == CORE_COMPONENT_PROFILE",
+      "count": 1,
+      "label": "inner-profile-check"
+    }
+  ],
+  "workflow": [
+    {
+      "after": "name: Current Core pipeline 1918 preparation with retained same-input preseed",
+      "before": "name: Current Core normal preparation with retained same-input preseed",
+      "count": 1,
+      "label": "workflow-title"
+    },
+    {
+      "after": "audit/hia-current-core-pipeline-native-prepare-retained-38b4-v1",
+      "before": "audit/hia-current-core-native-prepare-retained-38b4-v1",
+      "count": 1,
+      "label": "branch-and-group"
+    },
+    {
+      "after": "group: hia-current-core-pipeline-native-prepare-retained-38b4-v1",
+      "before": "group: hia-current-core-native-prepare-retained-38b4-v1",
+      "count": 1,
+      "label": "concurrency"
+    },
+    {
+      "after": "ref: fe62f0480cb718afe8a41a6400768f5be3fb4a87",
+      "before": "ref: 4a53fcfef34719ba55cb6491a5e1b84117e1d40f",
+      "count": 1,
+      "label": "source-head"
+    },
+    {
+      "after": "hia-current-core-pipeline-normal-prepare-",
+      "before": "hia-current-core-normal-prepare-",
+      "count": 3,
+      "label": "evidence-path"
+    }
+  ]
+}
