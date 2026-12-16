@@ -29,7 +29,7 @@ class ModelBridgeDataTests(unittest.TestCase):
         self.assertIn("hia_json_preflight.py", observation["files"])
         self.assertIs(observation["executed_python_code_attested"], False)
         self.assertFalse(formal.CLAIMS["executed_python_code_attested"])
-        self.assertEqual(formal.SCHEMA, "hepta.hia.selected-model-bridge.main.v1")
+        self.assertEqual(formal.SCHEMA, "hepta.hia.selected-model-bridge.certificate-extended.v1")
         for files in (self.original, self.changed):
             self.assertTrue(files["input.lean"].startswith(files["retained-named-input.lean"]))
             self.assertIn(b"theorem selected_program_correct", files["production-export.lean"])
@@ -48,7 +48,7 @@ class ModelBridgeDataTests(unittest.TestCase):
 
     def test_actual_wrong_output_metadata_is_preserved_for_the_kernel(self):
         document = json.loads(self.raw)
-        mapping = json.loads(self.original["production-map.json"])
+        mapping = json.loads(self.original["register-map.json"])
         changed = copy.deepcopy(mapping)
         changed["instructions"][0]["result_register"] = 3
         text = bridge.mapping_data(document, changed)
@@ -60,7 +60,7 @@ class ModelBridgeDataTests(unittest.TestCase):
 
     def test_source_row_identity_and_finite_map_syntax_are_required(self):
         document = json.loads(self.raw)
-        mapping = json.loads(self.original["production-map.json"])
+        mapping = json.loads(self.original["register-map.json"])
         for field, value in (
             ("hia_operation", {**mapping["instructions"][0]["hia_operation"], "args": ["right", "left"]}),
             ("operation_index", True),
@@ -92,7 +92,7 @@ class ModelBridgeDataTests(unittest.TestCase):
 
     def test_named_prefix_and_complete_model_inventory_cannot_be_replaced(self):
         legacy, extra = self.models
-        mapping = json.loads(self.original["production-map.json"])
+        mapping = json.loads(self.original["register-map.json"])
         arguments = (
             self.original["retained-named-input.lean"].decode(),
             self.raw, mapping, legacy, extra, self.original["actual-target.lean"].decode())

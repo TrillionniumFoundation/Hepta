@@ -1,4 +1,4 @@
-"""Bind two current-main selected exports to the checked SSA correspondence.
+"""Bind two certificate-extended selected exports to the checked SSA correspondence.
 
 This independent profile preserves the named-translation input and uses its
 unchanged production exporter. It checks Python source data and three pinned
@@ -20,8 +20,8 @@ from tools import hia_selected_model_bridge as bridge
 from tools import hia_selected_named_binding as binding
 from tools import qualify_hia_selected_main_translation as retained
 
-SCHEMA = "hepta.hia.selected-model-bridge.main.v1"
-PROFILE = "selected-main-named-and-certificate-u32-translation-v1"
+SCHEMA = "hepta.hia.selected-model-bridge.certificate-extended.v1"
+PROFILE = "selected-certificate-extended-named-and-certificate-u32-translation-v1"
 SELECTED = retained.SELECTED
 MAX_STREAM = retained.MAX_STREAM
 TIMEOUT_SECONDS = retained.TIMEOUT_SECONDS
@@ -82,7 +82,7 @@ def imported_sources():
         require(Path(module.__file__).resolve() == ROOT / relative,
                 "selected bridge imported source path differs: " + relative)
     require(retained.ROOT == ROOT and binding.MAX_INPUT == MAX_STREAM == 1 << 20
-            and TIMEOUT_SECONDS == 60 and len(SOURCE_FILES) == len(set(SOURCE_FILES)) == 36,
+            and TIMEOUT_SECONDS == 60 and len(SOURCE_FILES) == len(set(SOURCE_FILES)) == 40,
             "selected bridge retained source domain or limit differs")
 
 
@@ -109,7 +109,7 @@ def prepare_export(raw, models):
     files = retained.prepare_export(raw, legacy)
     original = files["input.lean"]
     combined, data = bridge.extend(
-        original.decode("utf-8"), raw, decode_mapping(files["production-map.json"]),
+        original.decode("utf-8"), raw, decode_mapping(files["register-map.json"]),
         legacy, extra, files["actual-target.lean"].decode("utf-8"))
     return {**files, "retained-named-input.lean": original,
             "ssa-certificate.lean": data.encode("utf-8"),
@@ -124,12 +124,15 @@ def prepare_negative(original, models):
     _, projection = binding.decode_projection(raw)
     named_input = binding.certificate(*legacy, projection, declaration)
     combined, data = bridge.extend(
-        named_input, raw, decode_mapping(original["production-map.json"]),
+        named_input, raw, decode_mapping(original["register-map.json"]),
         legacy, extra, declaration)
     return {
         "derived-target.lean": declaration.encode("utf-8"),
         "retained-raw.core.json": raw,
         "retained-production-map.json": original["production-map.json"],
+        "retained-production-export.lean": original["production-export.lean"],
+        "retained-register-map.json": original["register-map.json"],
+        "retained-complete-export-adapter.json": original["complete-export-adapter.json"],
         "retained-named-input.lean": named_input.encode("utf-8"),
         "ssa-certificate.lean": data.encode("utf-8"),
         "input.lean": combined.encode("utf-8"),
