@@ -1,0 +1,170 @@
+[
+  {
+    "label": "stdlib stat",
+    "before": "import ast, gzip, hashlib, io, json, struct, traceback, zipfile",
+    "after": "import ast, gzip, hashlib, io, json, stat, struct, traceback, zipfile",
+    "count": 1
+  },
+  {
+    "label": "actual artifact bindings",
+    "before": "EXPECTED_SHA='289f6e005b828bc92809e5bb9770f9c0b3b0de88843f48949020b39dca1b6ea6'",
+    "after": "EXPECTED_SHA=None\nEXPECTED_BYTES=None\nRUN_ID=None\nJOB_ID=None\nARTIFACT_ID=None\nMEMBER_COUNT=None\nSOURCE_COUNT=11446\nSOURCE_BYTES=713341935\nRUNNER='df0da66e248f67657b8705c67a671485c21e90ef'\nRUNNER_TREE='6cb8ad55c71350f8b9e20a7e0a77bca2971b92f4'\nOBSERVER_BLOB='ba758bc64d0de8e0d0423a830050ddee9f013548'",
+    "count": 1
+  },
+  {
+    "label": "source",
+    "before": "SOURCE='4a53fcfef34719ba55cb6491a5e1b84117e1d40f'",
+    "after": "SOURCE='fe62f0480cb718afe8a41a6400768f5be3fb4a87'",
+    "count": 1
+  },
+  {
+    "label": "tree",
+    "before": "TREE='3e75f39c640164cfe4ae28f704fa4421aca18662'",
+    "after": "TREE='4525c16bb627bfea843a6d1e444ca7d2c5d17585'",
+    "count": 1
+  },
+  {
+    "label": "report schema",
+    "before": "'schema':'hepta.current-core-normal-prepare-original-data.v1'",
+    "after": "'schema':'hepta.current-core-pipeline-normal-prepare-original-data.v1'",
+    "count": 1
+  },
+  {
+    "label": "report run identity",
+    "before": "'source':SOURCE,'run':49794570173,'job':153410539679,'artifact':16999805383,",
+    "after": "'source':SOURCE,'run':RUN_ID,'job':JOB_ID,'artifact':ARTIFACT_ID,",
+    "count": 1
+  },
+  {
+    "label": "require real binding",
+    "before": "try:\n original_stat=ARCHIVE.stat();raw=ARCHIVE.read_bytes()",
+    "after": "try:\n assert type(EXPECTED_SHA) is str and len(EXPECTED_SHA)==64\n assert all(type(value) is int and value>0 for value in (EXPECTED_BYTES,RUN_ID,JOB_ID,ARTIFACT_ID,MEMBER_COUNT))\n original_stat=ARCHIVE.stat();raw=ARCHIVE.read_bytes()",
+    "count": 1
+  },
+  {
+    "label": "actual archive bytes",
+    "before": "assert len(raw)==29634351 and pin(raw)['sha256']==EXPECTED_SHA",
+    "after": "assert len(raw)==EXPECTED_BYTES and pin(raw)['sha256']==EXPECTED_SHA",
+    "count": 1
+  },
+  {
+    "label": "actual members",
+    "before": "assert len(members)==108",
+    "after": "assert len(members)==MEMBER_COUNT",
+    "count": 1
+  },
+  {
+    "label": "explicit new profile",
+    "before": "assert r['status']=='PASS' and r['source_head']==SOURCE and r['before_source_tree']==TREE",
+    "after": "assert r['status']=='PASS' and r['source_head']==SOURCE and r['before_source_tree']==TREE\n assert r['core_component_profile']==prep['core_component_profile']=='current-budgeted-core-components-v1'\n assert r['core_pipeline_profile']==prep['core_pipeline_profile']=='current-core-native-pipeline-v1'",
+    "count": 1
+  },
+  {
+    "label": "whole source count",
+    "before": "assert len(rows)==declaration['files']==11433",
+    "after": "assert len(rows)==declaration['files']==SOURCE_COUNT",
+    "count": 1
+  },
+  {
+    "label": "source initial bytes",
+    "before": "assert set(before)==set(after) and tree(before.values())==TREE",
+    "after": "assert set(before)==set(after) and tree(before.values())==TREE\n assert sum(row['bytes'] for row in before.values())==SOURCE_BYTES",
+    "count": 1
+  },
+  {
+    "label": "actual after tree",
+    "before": "assert after_tree==r['prepared_tree']=='f5212c4d84bb02460389f7dc5a150d892e716ed1'",
+    "after": "assert after_tree==r['prepared_tree']",
+    "count": 1
+  },
+  {
+    "label": "actual output extent",
+    "before": "assert changed==[x['path'] for x in r['changed_sources']] and len(changed)==16",
+    "after": "assert changed==[x['path'] for x in r['changed_sources']]\n assert CONTRACT in changed",
+    "count": 1
+  },
+  {
+    "label": "runner head",
+    "before": "assert r['runner_before']['head']=='a49805f0f7d9621397bf51846ef7e5f5880d6d2c'",
+    "after": "assert r['runner_before']['head']==RUNNER",
+    "count": 1
+  },
+  {
+    "label": "runner tree",
+    "before": "assert r['runner_before']['tree']=='66f6ea1a942ad50be39de357fca5ab06338e45f8'",
+    "after": "assert r['runner_before']['tree']==RUNNER_TREE",
+    "count": 1
+  },
+  {
+    "label": "actual observer bytes",
+    "before": "assert z.read('DRIVER.py')==z.read('runner/observe_native_prepare.py')",
+    "after": "assert z.read('DRIVER.py')==z.read('runner/observe_native_prepare.py')\n assert pin(z.read('DRIVER.py'))['git_blob']==OBSERVER_BLOB",
+    "count": 1
+  },
+  {
+    "label": "actual authority",
+    "before": "assert pin(authority_raw)['git_blob']=='49d6403851da78a2f5514fb56c2b929775118cf4'",
+    "after": "assert pin(authority_raw)['git_blob']=='6d2b0fca9cc676cdd205ec86749a730dfc120e6c'",
+    "count": 1
+  },
+  {
+    "label": "actual native count",
+    "before": "assert len(native)==1917 and sorted(native)==authority['paths']",
+    "after": "assert len(native)==1918 and sorted(native)==authority['paths']",
+    "count": 1
+  },
+  {
+    "label": "actual native bytes",
+    "before": "assert sum(v['bytes'] for v in native.values())==prep['source_bytes']==351715243",
+    "after": "assert sum(v['bytes'] for v in native.values())==prep['source_bytes']",
+    "count": 1
+  },
+  {
+    "label": "complete pin domain",
+    "before": "assert len(rows)==1919",
+    "after": "assert set(rows)==set(native)|{'examples/hia_bootstrap/cold_build_plans/build-plan.json','examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json'}\n  assert len(rows)==1920",
+    "count": 1
+  },
+  {
+    "label": "support nonself",
+    "before": "assert len(support['source_identity']['files'])==1916",
+    "after": "assert len(support['source_identity']['files'])==1917",
+    "count": 1
+  },
+  {
+    "label": "inventory count",
+    "before": "assert inventory[:8]==b'HIASPI01' and struct.unpack_from('<Q',inventory,8)[0]==1917",
+    "after": "assert inventory[:8]==b'HIASPI01' and struct.unpack_from('<Q',inventory,8)[0]==1918",
+    "count": 1
+  },
+  {
+    "label": "inventory loop",
+    "before": "for unused in range(1917):",
+    "after": "for unused in range(1918):",
+    "count": 1
+  },
+  {
+    "label": "report nonself count",
+    "before": "support_nonself_count=1916",
+    "after": "support_nonself_count=1917",
+    "count": 1
+  },
+  {
+    "label": "inventory report scope",
+    "before": "inventory_all1917_inputs_checked=True",
+    "after": "inventory_all1918_inputs_checked=True",
+    "count": 1
+  },
+  {
+    "label": "unchanged plan origin",
+    "before": "plan=decode(z.read('generated/examples/hia_bootstrap/cold_build_plans/build-plan.json'))",
+    "after": "plan_name='examples/hia_bootstrap/cold_build_plans/build-plan.json'\n if 'generated/'+plan_name in members:\n  plan_raw=z.read('generated/'+plan_name);plan_origin='ORIGINAL_GENERATED_MEMBER'\n else:\n  plan_raw=(ROOT/'SOURCE_PLAN_BEFORE.json').read_bytes()\n  assert pin(plan_raw)['git_blob']=='4318f3aa91f02a205c825fcdf9eccae7b52e24f9'\n  assert before[plan_name]==after[plan_name]\n  plan_origin='IMMUTABLE_SOURCE_BEFORE_BYTES_UNCHANGED_IN_AFTER_MAP'\n assert all(pin(plan_raw)[k]==after[plan_name][k] for k in ('bytes','sha256','git_blob'))\n report['plan_original_data_origin']=dict(origin=plan_origin,path=plan_name,**pin(plan_raw))\n plan=decode(plan_raw)",
+    "count": 1
+  },
+  {
+    "label": "full physical originals",
+    "before": " native=source_manifest(z.read('preparation/source-manifest.hiasxm'))",
+    "after": " allowed=set(authority['paths'])|{'examples/hia_bootstrap/cold_build_plans/build-plan.json',\n  'examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json',\n  'examples/hia_bootstrap/cold_plans/reference-core.json',\n  'examples/hia_bootstrap/cold_plans/reference-exports.json',\n  'examples/hia_bootstrap/cold_plans/original-exports.json',\n  'examples/hia_bootstrap/cold_plans/modified-exports.json',\n  'examples/hia_bootstrap/cold_report_admit.hepta'}\n physical_maps=[]\n for label,whole in (('before',before),('after',after)):\n  declaration=r['source_'+label]['physical_source']\n  assert declaration['path']=='SOURCE_'+label.upper()+'_PHYSICAL.json.gz'\n  compressed=z.read(declaration['path']);data=gzip.decompress(compressed)\n  assert pin(compressed)==declaration['compressed']\n  assert all(pin(data)[k]==declaration[k] for k in ('bytes','sha256','git_blob'))\n  assert declaration['fields']==['dev','ino','bytes','mtime_ns','ctime_ns','mode','nlink']\n  physical=decode(data)\n  assert len(physical)==declaration['files']==SOURCE_COUNT and set(physical)==set(whole)\n  for path,row in physical.items():\n   assert type(row) is list and len(row)==7 and all(type(v) is int for v in row)\n   assert row[2]==whole[path]['bytes'] and row[6]==1 and stat.S_ISREG(row[5])\n   assert stat.S_IMODE(row[5])==(0o755 if whole[path]['mode']=='100755' else 0o644)\n  physical_maps.append(physical)\n physical_before,physical_after=physical_maps\n assert r['source_before']['physical_source']['changes']==[]\n physical_changes=[dict(path=name,before=physical_before[name],after=physical_after[name],\n  declared_output_domain=name in allowed) for name in sorted(physical_before)\n  if physical_before[name]!=physical_after[name]]\n assert physical_changes==r['source_after']['physical_source']['changes']\n assert all(row['declared_output_domain'] for row in physical_changes)\n assert all(name in allowed for name in changed)\n report['original_full_source_physical_observations']=dict(files=SOURCE_COUNT,\n  fields=['dev','ino','bytes','mtime_ns','ctime_ns','mode','nlink'],\n  both_complete_maps_checked=True,changes=physical_changes,\n  all_outside_original_normal_output_domain_unchanged=True,\n  old1917_physical_map_backfilled=False,new_local_source_observation=False)\n native=source_manifest(z.read('preparation/source-manifest.hiasxm'))",
+    "count": 1
+  }
+]
