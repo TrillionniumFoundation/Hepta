@@ -1,0 +1,78 @@
+name: Joint Worker recipe normal writers and full source controls
+on:
+  push:
+    branches:
+      - audit/hia-worker-entry-joint-normal-38b4-v1
+permissions:
+  contents: read
+concurrency:
+  group: hia-worker-entry-joint-normal-38b4-v1
+  cancel-in-progress: false
+jobs:
+  normal-and-controls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTHONHASHSEED: '0'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Check out the fixed observer
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Check out the complete fixed joint source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: 57ce1592af7da83a89a25a061f777b1f69846645
+          path: task/source
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+      - name: Select fixed CPython
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.12'
+          check-latest: false
+      - name: Prepare the existing hosted prerequisites
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/hia-worker-entry-venv"
+          "$RUNNER_TEMP/hia-worker-entry-venv/bin/python" -m pip install --no-cache-dir jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0
+      - name: Verify fixed observer helpers and complete source map data
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -S -B "$GITHUB_WORKSPACE/audit/preflight.py"
+      - name: Run the two normal writers and full 34-method module once
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/hia-worker-entry-venv/bin/python" -I -B "$GITHUB_WORKSPACE/audit/observe_joint.py"
+      - name: Retain every actual original and generated output
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-worker-entry-joint-normal-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ github.workspace }}/task/original/
+            ${{ github.workspace }}/retained/
+            ${{ github.workspace }}/audit/PREFLIGHT_RESULT.json
+            ${{ github.workspace }}/audit/INPUTS.json
+            ${{ github.workspace }}/audit/observe_joint.py
+            ${{ github.workspace }}/audit/preflight.py
+            ${{ github.workspace }}/audit/PREVIOUS_OBSERVER.py
+            ${{ github.workspace }}/audit/EXPECTED_FILES.json
+            ${{ github.workspace }}/audit/.github/workflows/hia-worker-entry-joint-normal.yml
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 6
