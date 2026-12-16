@@ -1,0 +1,18 @@
+{
+  "after": {
+    "bytes": 55700,
+    "git_blob": "c29614ecd7974224a924f35195175255bf5c0419",
+    "sha256": "5614e1bd3b7f553147a6e608d4cd8c1cf87e92fc97799299da00117d6dc34839"
+  },
+  "before": {
+    "bytes": 55701,
+    "git_blob": "851270550e628f582ea57bd6b92e7a9913b53874",
+    "sha256": "dfa7d93462bae7aaa56efcc4ea46158d06266ee159ef8d17712199a67636e890"
+  },
+  "cause": "The data copy acquired one trailing newline when converting complete Git text into apply_patch lines. The first pure-data checker stopped at the fixed observer pin.",
+  "correction": "Remove exactly one trailing newline only after the resulting full Git blob identity equals c29614ecd7974224a924f35195175255bf5c0419; keep the transport copy.",
+  "failed_before_any_product_or_root_restore": true,
+  "native_calls": 0,
+  "project_sources_modified": false,
+  "schema": "hepta.public-source-copy.correction.v1"
+}

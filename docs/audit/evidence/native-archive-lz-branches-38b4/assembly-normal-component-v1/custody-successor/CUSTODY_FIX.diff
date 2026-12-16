@@ -1,0 +1,36 @@
+--- observe.attempt001.py
++++ observe.py
+@@ -5,7 +5,7 @@
+ sys.path.insert(0,str(HERE))
+ from observation_io import capture,error_record,pin,require_pin,save_json,save_raw,snapshot_paths
+ from component_runner import native_call
+-CONFIG_PIN={'bytes':34685,'sha256':'de2921a7863fc6183b9aad136df7c39245b705417329743ef87092d1bbc5b346','git_blob':'32d66cc98f3b876d5dd0e8e8287c7347f8014d53'}
++CONFIG_PIN={'bytes': 34713, 'sha256': 'ce7b8a563184540c3ad68dc22e8ceff7dd64e8f2397776e489b6c9cf23d6b3ce', 'git_blob': 'b37353341d865bb181edbca14dc2d7b9ecd3070e'}
+ ENV={'PATH':'','LANG':'C.UTF-8','LC_ALL':'C.UTF-8','TZ':'UTC'}
+ def require(ok,message):
+     if not ok:raise ValueError(message)
+@@ -69,7 +69,7 @@
+     return images,doc
+ def inner(out):
+     started=time.monotonic_ns();os.umask(0o077)
+-    require(out==HERE/'attempt001/component','fixed component output changed')
++    require(out==HERE/'attempt002/component','fixed component output changed')
+     out.mkdir(mode=0o700);(out/'calls').mkdir(mode=0o700);(out/'work').mkdir(mode=0o700)
+     result={'schema':'hepta.scalar-edge-normal-assembly-component.v1','success':False,'calls':[],'builds':[],'comparisons':[],
+         'installed_entry_executed':False,'whole_cold_qualified':False,'statistical_speed_qualification':False,'candidate_integrated':False,'executed_python_code_attested':False}
+@@ -126,7 +126,7 @@
+     require(result['success'],'normal component or custody failed')
+ def outer():
+     started=time.monotonic_ns();os.umask(0o077)
+-    out=HERE/'attempt001';out.mkdir(mode=0o700)
++    out=HERE/'attempt002';out.mkdir(mode=0o700)
+     cfg,values,paths=configuration();fixed=frozen_paths(paths);before=snapshot_paths(fixed)
+     save_json(out/'INPUTS_BEFORE.json',before)
+     result={'schema':'hepta.scalar-edge-normal-assembly-owner.v1','success':False,'qualification_seconds':180,'cleanup_seconds':3,
+@@ -152,5 +152,5 @@
+     require(result['success'],'normal assembly observation or original owner failed')
+ if __name__=='__main__':
+     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--inner',action='store_true');args=parser.parse_args()
+-    if args.inner:inner(HERE/'attempt001/component')
++    if args.inner:inner(HERE/'attempt002/component')
+     else:outer()
