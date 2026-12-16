@@ -225,5 +225,231 @@ class WorkerReleaseSubjectSourceTests(unittest.TestCase):
             self.assertEqual(sha256(inspect.getsource(getattr(binding, name)).encode()).hexdigest(), value)
 
 
+
+class WorkerReleaseLedgerBindingDataTests(unittest.TestCase):
+    """Only temporary data and mocked subject observations; no installed fixture."""
+
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="hia-ledger-binding-data-")
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.source = self.root / "original-config.json"
+        self.subject_output = self.root / "subject.json"
+        self.ledger_output = self.root / "ledger-config.json"
+        self.output = self.root / "runtime-config.json"
+        self.inputs_path = self.root / "ledger-inputs.json"
+        self.config = {
+            "state_dir": str(self.root / "controller-state"),
+            "hosts": {"worker": {
+                "platform": "linux", "execution_mode": "operator",
+                "ssh_target": "operator@example",
+                "remote_state_dir": str(self.root / "remote-state"),
+                "allowed_read_path_prefixes": [str(self.root)],
+                "allowed_write_path_prefixes": [str(self.root)],
+                "protected_path_prefixes": [],
+            }},
+            "hia_worker": {"host": "worker", "state_root": str(self.root / "worker-state"),
+                           "artifact_roots": [], "catalog_sha256": "1" * 64},
+        }
+        from tools import hia_installed_release_ledger_helper as ledger
+        self.ledger = ledger
+        self.inputs = {
+            "schema": binding.LEDGER_INPUTS_SCHEMA,
+            "journal_root": str(self.root / "journal"),
+            "modules": {},
+        }
+        for name in ("policy_image", "policy_source", "helper", *ledger.MODULES):
+            path = self.root / ("data-" + name.replace(".", "-"))
+            path.write_bytes(("data-only, never executed: " + name).encode())
+            row = {"path": str(path), "sha256": sha256(path.read_bytes()).hexdigest()}
+            if name in ledger.MODULES:
+                self.inputs["modules"][name] = row
+            else:
+                self.inputs[name] = row
+        self.write_inputs()
+        self.native = patch.object(subject, "_read_only_call",
+                                   side_effect=AssertionError("native observation forbidden in data control"))
+        self.native.start()
+        self.addCleanup(self.native.stop)
+        self.process = patch("subprocess.Popen",
+                             side_effect=AssertionError("subprocess forbidden in data control"))
+        self.process.start()
+        self.addCleanup(self.process.stop)
+
+    def write_inputs(self):
+        self.source.write_bytes(subject.encoded(self.config))
+        raw = self.ledger._wire(self.inputs)
+        self.inputs_path.write_bytes(raw)
+        self.input_pin = sha256(raw).hexdigest()
+
+    def prepared(self, *args, **kwargs):
+        # Explicit stub: this is not an installation or a native receipt.
+        updated = subject._json(args[1])
+        raw = subject.encoded({"schema": subject.SCHEMA,
+                               "scope": "data-control-only"})
+        return raw, updated
+
+    def invoke(self, **changes):
+        values = dict(
+            ledger_inputs=self.inputs_path,
+            ledger_inputs_sha256=self.input_pin,
+            ledger_output=self.ledger_output)
+        values.update(changes)
+        return binding.bind_release_subject(
+            self.root / "installation", self.source, self.output, self.subject_output,
+            self.root / "package", self.root / "receipt", "2" * 64, **values)
+
+    def test_complete_ledger_config_pins_actual_subject_and_all_seven_modules(self):
+        with patch.object(subject, "prepare", side_effect=self.prepared) as prepare:
+            result = self.invoke()
+        self.assertEqual(prepare.call_count, 1)
+        raw = self.ledger_output.read_bytes()
+        value = self.ledger._json(raw)
+        self.assertEqual(raw, self.ledger._wire(value))
+        self.assertEqual(value["schema"], self.ledger.CONFIG_SCHEMA)
+        self.assertEqual(value["subject"], {
+            "path": str(self.subject_output),
+            "sha256": sha256(self.subject_output.read_bytes()).hexdigest()})
+        self.assertEqual(value["modules"], self.inputs["modules"])
+        self.assertEqual(set(value["modules"]), set(self.ledger.MODULES))
+        config = subject._json(self.output.read_bytes())
+        self.assertEqual(config["hia_worker"]["worker_release_manifest"], str(self.subject_output))
+        self.assertEqual(config["hia_worker"]["worker_release_sha256"], value["subject"]["sha256"])
+        self.assertEqual(config["hia_worker"]["worker_release_ledger_config"], str(self.ledger_output))
+        self.assertEqual(config["hia_worker"]["worker_release_ledger_sha256"], sha256(raw).hexdigest())
+        self.assertEqual(result["ledger_inputs_sha256"], self.input_pin)
+        self.assertFalse(result["journal_initialization_performed"])
+        self.assertFalse(result["journal_state_observed"])
+        self.assertFalse(result["production_activated"])
+        self.assertFalse(Path(self.inputs["journal_root"]).exists())
+        self.assertEqual(self.subject_output.stat().st_mode & 0o777, 0o400)
+        self.assertEqual(self.ledger_output.stat().st_mode & 0o777, 0o400)
+        self.assertEqual(self.output.stat().st_mode & 0o777, 0o600)
+
+    def test_authority_matches_the_runtime_canonical_six_field_vector(self):
+        config = {
+            "state_dir": "/controller",
+            "hosts": {"worker": {"platform": "linux", "execution_mode": "operator",
+                                "ssh_target": "operator@example", "remote_state_dir": "/remote"}},
+            "hia_worker": {"host": "worker", "state_root": "/state/é"},
+        }
+        self.assertEqual(binding._release_ledger_authority(config),
+                         "9d3f0e80611c4157384e42ab9ac553c60005b7d2c5f294a03994dc6543c5eb9e")
+        for owner, key in ((config, "state_dir"), (config["hosts"]["worker"], "remote_state_dir"),
+                           (config["hia_worker"], "state_root")):
+            previous = owner.pop(key)
+            try:
+                with self.subTest(key=key), self.assertRaises(ValueError):
+                    binding._release_ledger_authority(config)
+            finally:
+                owner[key] = previous
+
+    def test_every_module_pin_and_exact_closure_reject_before_subject_preparation(self):
+        original = {name: dict(row) for name, row in self.inputs["modules"].items()}
+        for name in self.ledger.MODULES:
+            self.inputs["modules"] = {key: dict(row) for key, row in original.items()}
+            self.inputs["modules"][name]["sha256"] = "0" * 64
+            self.write_inputs()
+            with self.subTest(name=name), patch.object(subject, "prepare") as prepare:
+                with self.assertRaises(ValueError):
+                    self.invoke()
+                prepare.assert_not_called()
+        for changed in ({key: value for key, value in original.items() if key != self.ledger.MODULES[0]},
+                        {**original, "hepta.extra": next(iter(original.values()))}):
+            self.inputs["modules"] = changed
+            self.write_inputs()
+            with patch.object(subject, "prepare") as prepare, self.assertRaises(ValueError):
+                self.invoke()
+            prepare.assert_not_called()
+        self.assertFalse(self.output.exists())
+        self.assertFalse(self.subject_output.exists())
+
+    def test_aliases_overlap_and_original_policy_reject_before_native_preparation(self):
+        original = self.ledger._wire(self.inputs)
+        cases = ("alias", "journal-overlap", "protected-source", "read-denied", "write-denied",
+                 "typed", "partial-ledger")
+        for case in cases:
+            self.inputs = self.ledger._json(original)
+            self.config["hosts"]["worker"]["protected_path_prefixes"] = []
+            self.config["hosts"]["worker"]["allowed_read_path_prefixes"] = [str(self.root)]
+            self.config["hosts"]["worker"]["allowed_write_path_prefixes"] = [str(self.root)]
+            self.config["hia_worker"].pop("typed_scalar_workspace_profile", None)
+            kwargs = {}
+            if case == "alias":
+                self.inputs["modules"][self.ledger.MODULES[1]] = self.inputs["modules"][self.ledger.MODULES[0]]
+            elif case == "journal-overlap":
+                self.inputs["journal_root"] = str(self.root)
+            elif case == "protected-source":
+                self.config["hosts"]["worker"]["protected_path_prefixes"] = [self.inputs["helper"]["path"]]
+            elif case == "read-denied":
+                self.config["hosts"]["worker"]["allowed_read_path_prefixes"] = [str(self.root / "other")]
+            elif case == "write-denied":
+                self.config["hosts"]["worker"]["allowed_write_path_prefixes"] = [str(self.root / "other")]
+            elif case == "typed":
+                self.config["hia_worker"]["typed_scalar_workspace_profile"] = "another-producer"
+            else:
+                kwargs["ledger_inputs_sha256"] = None
+            self.write_inputs()
+            with self.subTest(case=case), patch.object(subject, "prepare") as prepare:
+                with self.assertRaises(ValueError):
+                    self.invoke(**kwargs)
+                prepare.assert_not_called()
+        self.assertFalse(self.output.exists())
+
+    def test_actual_input_change_during_subject_preparation_prevents_publication(self):
+        path = Path(self.inputs["modules"][self.ledger.MODULES[3]]["path"])
+        def changed(*args, **kwargs):
+            value = self.prepared(*args, **kwargs)
+            raw = path.read_bytes()
+            path.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+            return value
+        with patch.object(subject, "prepare", side_effect=changed), self.assertRaises(ValueError):
+            self.invoke()
+        self.assertFalse(self.subject_output.exists())
+        self.assertFalse(self.ledger_output.exists())
+        self.assertFalse(self.output.exists())
+
+    def test_publication_failure_retains_unused_originals_without_ready_config(self):
+        real_link = os.link
+        def refuse_config(source, destination, *args, **kwargs):
+            if destination == self.output.name:
+                raise OSError("data-control final publication failure")
+            return real_link(source, destination, *args, **kwargs)
+        with patch.object(subject, "prepare", side_effect=self.prepared):
+            with patch.object(binding.os, "link", side_effect=refuse_config):
+                with self.assertRaisesRegex(OSError, "final publication"):
+                    self.invoke()
+        self.assertTrue(self.subject_output.exists())
+        self.assertTrue(self.ledger_output.exists())
+        self.assertFalse(self.output.exists())
+        self.assertFalse(Path(self.inputs["journal_root"]).exists())
+        self.assertEqual(self.ledger._json(self.ledger_output.read_bytes())["subject"]["sha256"],
+                         sha256(self.subject_output.read_bytes()).hexdigest())
+
+    def test_existing_outputs_are_never_overwritten(self):
+        self.output.write_bytes(b"retained original config")
+        with patch.object(subject, "prepare") as prepare, self.assertRaises(ValueError):
+            self.invoke()
+        prepare.assert_not_called()
+        self.assertEqual(self.output.read_bytes(), b"retained original config")
+        self.assertFalse(self.subject_output.exists())
+        self.assertFalse(self.ledger_output.exists())
+
+    def test_old_release_only_branch_keeps_original_result_and_no_ledger_output(self):
+        with patch.object(subject, "prepare", side_effect=self.prepared):
+            result = binding.bind_release_subject(
+                self.root / "installation", self.source, self.output, self.subject_output,
+                self.root / "package", self.root / "receipt", "2" * 64)
+        config = subject._json(self.output.read_bytes())
+        self.assertNotIn("worker_release_ledger_config", config["hia_worker"])
+        self.assertNotIn("worker_release_ledger_sha256", config["hia_worker"])
+        self.assertEqual(set(result), {
+            "schema", "worker_release_manifest", "worker_release_sha256", "runtime_config",
+            "runtime_config_sha256", "production_activated", "business_request_executed",
+            "retirement_authorized"})
+        self.assertFalse(self.ledger_output.exists())
+
+
 if __name__ == "__main__":
     unittest.main()
+
