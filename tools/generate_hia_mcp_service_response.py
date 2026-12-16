@@ -1,5 +1,6 @@
 """Author native MCP replies and deterministic typed admission failures."""
 from tools.generate_hia_mcp_service_owner_common import authored
+from tools.generate_hia_mcp_request import service_tool_roles
 
 SOURCE = r'''
 def advance(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
@@ -37,7 +38,7 @@ def advance(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         return enter(w, 2, 19)
     if phase == 20:
         completion = 0
-        if get(w, 264) == 12:
+        if get(w, 264) == RESOURCE_TOOL:
             if result < 4294967292 and get(w, 280) == 4 and str_is(w, field(w, F_STATUS), 0):
                 completion = 1
         else:
@@ -55,7 +56,7 @@ def advance(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         if result >= 4294967292:
             return 0
         changed = 0
-        if get(w, 264) != 1 and get(w, 264) != 12 and string_eq(w, field(w, F_CATALOG_SHA256), S_CATALOG_PIN) == False:
+        if get(w, 264) != 1 and get(w, 264) != RESOURCE_TOOL and string_eq(w, field(w, F_CATALOG_SHA256), S_CATALOG_PIN) == False:
             changed = 1
         put(w, 296, changed)
         at = text_hash_prefix(w, PURE_INPUT)
@@ -84,7 +85,7 @@ def advance(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         at = rejection(w)
         bind(w, S_RESPONSE, PURE_OUTPUT, at - PURE_OUTPUT)
         put(w, 280, 2)
-        put(w, PURE_WORK, choose(get(w, 264) == 12, 3, get(w, 264)))
+        put(w, PURE_WORK, choose(get(w, 264) == RESOURCE_TOOL, 3, get(w, 264)))
         cp(w, S_CATALOG_PIN, PURE_WORK + 8)
         return pure(o, w, 105, P_OUTPUT_SCHEMA, PURE_OUTPUT, at - PURE_OUTPUT, PURE_INPUT, 1048576, PURE_WORK, 33554432)
     if phase == 105:
@@ -136,4 +137,4 @@ def source():
         'refresh': '"refresh_context"', 'correct': '"correct_input"',
         'request_prefix': '},"request_id":"hia_',
         'reject_suffix': '","status":"rejected"}',
-    }, extra={'_checks': ('completed', 'accepted')})
+    }, extra={**service_tool_roles(), '_checks': ('completed', 'accepted')})

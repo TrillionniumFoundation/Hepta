@@ -19,7 +19,7 @@ from tools import generate_hia_mcp_job_bridge as bridge
 from tools import generate_hia_mcp_service_owner_common as service_common
 from tools import generate_hia_mcp_job_bridge_common as bridge_common
 from tools import generate_hia_mcp_sdk_request as sdk
-from tools.generate_hia_mcp_request import tool_names
+from tools.generate_hia_mcp_request import tool_names, service_tool_roles
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -94,6 +94,7 @@ def literal_function(name, data):
 
 
 def catalog():
+    service_tool_roles()
     operation = {"type": "object", "additionalProperties": False,
                  "required": ["host", "job_id", "request_sha256", "report_artifact"],
                  "properties": {"host": {"type": "string", "minLength": 1, "maxLength": 128},
@@ -209,7 +210,7 @@ def job_name(w:mutbuf, at:u64, size:u64) -> bool:
 
 def original_tool(w:mutbuf, row:u64) -> u64:
     index = 0
-    while index < 11:
+    while index < PUBLIC_TOOL_MAX:
         if text_is(w, ARENA + get(w, row + 24), get(w, row + 32), 7 + index):
             return index + 1
         index = index + 1
@@ -218,12 +219,13 @@ def original_tool(w:mutbuf, row:u64) -> u64:
 
 
 def service_dispatch():
+    roles = service_tool_roles()
     module = importlib.import_module("tools.generate_hia_mcp_service_dispatch")
     source = module.source()
     source = function(source, "advance", lambda value: one(value, "    if phase == 50 or phase == 51:",
         "    if phase == 80 or phase == 81:\n        return jobs_request_advance(s, o, w)\n    if phase == 50 or phase == 51:"))
     source = function(source, "advance", lambda value: one(value, "        action = get(w, 256)\n        if action == 1:",
-        f"        put(w, {S_MODE}, choose(get(w, 264) >= 16, get(w, 264) - 15, 0))\n        put(w, {S_UNWRAPPED}, 0)\n        action = get(w, 256)\n        if action == 1:"))
+        f"        put(w, {S_MODE}, choose(get(w, 264) >= {roles['USAGE_TOOL'] + 1}, get(w, 264) - {roles['USAGE_TOOL']}, 0))\n        put(w, {S_UNWRAPPED}, 0)\n        action = get(w, 256)\n        if action == 1:"))
     source = function(source, "advance", lambda value: one(value,
         "    if phase == 10:\n        action = get(w, 256)",
         f"    if phase == 10:\n        if get(w, {S_MODE}) != 0 and get(w, {S_UNWRAPPED}) == 0:\n            if get(w, 2016) != 0:\n                return rpc_error(w, 4)\n            if get(w, 296) == 0 or get(w, 296) > 524288:\n                return rpc_error(w, 1)\n            return pure(o, w, 80, 2, get(w, 288), get(w, 296), 117440512, 8388608, 134217728, {service_common.C['W_CANONICAL']})\n        action = get(w, 256)"))
@@ -233,7 +235,7 @@ def service_dispatch():
     source = function(source, "advance", lambda value: one(value,
         "    if phase == 3:\n        if result == 0 or result > 524288:",
         f"    if phase == 3:\n        if get(w, {S_MODE}) != 0 and (result == 0 or result > 524288):\n            return rpc_error(w, 1)\n        if result == 0 or result > 524288:"))
-    source = function(source, "descriptor", lambda value: one(value, "get(w, 264) > 15", "get(w, 264) > 17"))
+    source = function(source, "descriptor", lambda value: one(value, f"get(w, 264) > {roles['USAGE_TOOL']}", f"get(w, 264) > {roles['USAGE_TOOL'] + 2}"))
     source = function(source, "tool_json", lambda value: one(value, "    return at", "    return jobs_tool_name(w, role, at)"))
     source = function(source, "history_catalog", lambda value: one(value,
         "    return control_reply(w, 117440512, at - 117440512)",
@@ -248,10 +250,11 @@ def service_dispatch():
         "    put(w, start + 8, at - body)",
         f"    if get(w, {S_MODE}) != 0:\n        at = cp(w, {S_OPERATION}, at)\n    put(w, start + 8, at - body)"))
     source += fragment(SERVICE_REQUEST, service_common, "jobs_request_", extra={
+        **roles,
         "CONTROL_OPERATION": S_CONTROL_OPERATION, "CONTROL_OPERATION_SLOT": S_OPERATION,
         "CONTROL_ARGS": S_CONTROL_ARGS, "CONTROL_UNWRAPPED": S_UNWRAPPED, "OUTER_TOOL": S_OUTER_TOOL,
         "_checks": ("tool", "arguments", "operation", "host", "job_id", "request_sha256", "report_artifact", *tool_names())})
-    source += "\ndef jobs_tool_name(w:mutbuf, role:u64, at:u64) -> u64:\n    if role == 16:\n        return jobs_status_name(w, at)\n    if role == 17:\n        return jobs_cancel_name(w, at)\n    return at\n"
+    source += f"\ndef jobs_tool_name(w:mutbuf, role:u64, at:u64) -> u64:\n    if role == {roles['USAGE_TOOL'] + 1}:\n        return jobs_status_name(w, at)\n    if role == {roles['USAGE_TOOL'] + 2}:\n        return jobs_cancel_name(w, at)\n    return at\n"
     source += literal_function("jobs_status_name", json.dumps(NAMES[0]))
     source += literal_function("jobs_cancel_name", json.dumps(NAMES[1]))
     source += literal_function("jobs_catalog_extension", "," + ",".join(json.dumps(row, separators=(",", ":")) for row in catalog()) + "]}")
@@ -296,12 +299,13 @@ def own_field(w:mutbuf, parent:u64, key:u64) -> u64:
 
 
 def service_response():
+    roles = service_tool_roles()
     module = importlib.import_module("tools.generate_hia_mcp_service_response")
     source = function(module.source(), "advance", lambda value: one(value, "    if phase == 0:",
-        f"    if phase == 0:\n        if get(w, {S_MODE}) != 0 and get(w, {S_UNWRAPPED}) != 0:\n            put(w, 264, get(w, {S_MODE}) + 15)\n            bind(w, 33024, get(w, {S_OUTER_TOOL}), get(w, {S_OUTER_TOOL + 8}))"))
+        f"    if phase == 0:\n        if get(w, {S_MODE}) != 0 and get(w, {S_UNWRAPPED}) != 0:\n            put(w, 264, get(w, {S_MODE}) + {roles['USAGE_TOOL']})\n            bind(w, 33024, get(w, {S_OUTER_TOOL}), get(w, {S_OUTER_TOOL + 8}))"))
     source = function(source, "advance", lambda value: one(value,
-        "        completion = 0\n        if get(w, 264) == 12:",
-        f"        completion = 0\n        if get(w, {S_MODE}) != 0:\n            completion = jobs_completion_advance(w, result)\n        elif get(w, 264) == 12:"))
+        f"        completion = 0\n        if get(w, 264) == {roles['RESOURCE_TOOL']}:",
+        f"        completion = 0\n        if get(w, {S_MODE}) != 0:\n            completion = jobs_completion_advance(w, result)\n        elif get(w, 264) == {roles['RESOURCE_TOOL']}:"))
     # Only the new routes classify their three proved pre-effect refusals as
     # failed dispatch. An unknown control outcome remains unknown; completion
     # still records dispatch observation, never business or termination success.
@@ -312,13 +316,14 @@ def service_response():
 
 
 def service_sdk():
+    roles = service_tool_roles()
     source = sdk.standalone_program()
     old_tools = (*tool_names(), "request_history", "request_archive", "usage_stats")
     tokens = tuple(dict.fromkeys((*sdk.KEYS, *sdk.METHODS, *sdk.STANDARD, *old_tools, *sdk.VERSIONS,
                                  "2.0", "light", "dark", "ref/resource", "ref/prompt")))
     values = (len(tokens) + 1, len(tokens) + 2)
     source = function(source, "sdk_tool", lambda value: one(value, "    return 0",
-        f"    if value == {values[0]}:\n        return 15\n    if value == {values[1]}:\n        return 16\n    return 0"))
+        f"    if value == {values[0]}:\n        return {roles['USAGE_TOOL']}\n    if value == {values[1]}:\n        return {roles['USAGE_TOOL'] + 1}\n    return 0"))
     source = function(source, "sdk_tokens", lambda value: one(value, "    return 0", "    return jobs_sdk_tokens(w, size)"))
     source += "\ndef jobs_sdk_tokens(w:mutbuf, size:u64) -> u64:\n"
     for name, token in zip(NAMES, values):

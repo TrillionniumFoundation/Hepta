@@ -1,6 +1,6 @@
 """Author MCP discovery, request admission and the exact native bridge frame."""
 from tools.generate_hia_mcp_service_owner_common import authored
-from tools.generate_hia_mcp_request import tool_names
+from tools.generate_hia_mcp_request import tool_names, service_tool_roles
 from tools.generate_hia_mcp_history_diagnostic import source_program as diagnostic_source, TEXT as DIAGNOSTIC_TEXT
 from tools.generate_hia_mcp_history_diagnostic_stream import C as DIAGNOSTIC_C
 
@@ -25,7 +25,7 @@ def advance(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         if action != 2 and action != 5:
             return 0
         if action == 2:
-            if get(w, 264) >= 13 and get(w,264) <= 15:
+            if get(w, 264) >= HISTORY_TOOL and get(w,264) <= USAGE_TOOL:
                 if get(w, 296) == 0:
                     end = text_empty_object(w, PURE_INPUT)
                     return pure(o, w, 30, P_CANONICAL, PURE_INPUT, end - PURE_INPUT, PURE_OUTPUT, 8388608, PURE_WORK, W_CANONICAL)
@@ -46,7 +46,7 @@ def advance(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
             return history_unavailable(w)
         if status == 3:
             return enter(w,3,50)
-        return audit(w, 3, 32, choose(get(w,264) == 15,5,choose(get(w,264) == 14,4,3)))
+        return audit(w, 3, 32, choose(get(w,264) == USAGE_TOOL,5,choose(get(w,264) == ARCHIVE_TOOL,4,3)))
     if phase == 32:
         if get(w, 2016) != 0:
             return history_unavailable(w)
@@ -80,7 +80,7 @@ def advance(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if phase == 1:
         if result == 0:
             return rpc_error(w, 1)
-        if get(w, 264) == 12:
+        if get(w, 264) == RESOURCE_TOOL:
             if result > 524288:
                 return rpc_error(w, 2)
         elif result > 524288:
@@ -91,13 +91,13 @@ def advance(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         return admission(o, w)
     if phase == 3:
         if result == 0 or result > 524288:
-            if get(w, 264) == 12:
+            if get(w, 264) == RESOURCE_TOOL:
                 return rpc_error(w, 2)
             put(w, 288, choose(result == 4294967265, 2, choose(result == 4294967266, 3, 1)))
             return enter(w, 5, 100)
         copy_state(w, PURE_OUTPUT, NORMAL_ARGS, result)
         bind(w, S_ARGUMENTS, NORMAL_ARGS, result)
-        if get(w, 264) == 12:
+        if get(w, 264) == RESOURCE_TOOL:
             return audit(w, 3, 6, 1)
         return enter(w, 3, 7)
     if phase == 6:
@@ -117,7 +117,7 @@ def advance(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         if result == 0 or result > 524288:
             return rpc_error(w, 3)
         bind(w, S_RESPONSE, PURE_OUTPUT, result)
-        put(w, 280, choose(get(w, 264) == 12, 4, 2))
+        put(w, 280, choose(get(w, 264) == RESOURCE_TOOL, 4, 2))
         return enter(w, 5, 0)
     return 0
 
@@ -148,7 +148,7 @@ def descriptor(w:mutbuf) -> bool:
     put(w, 296, size)
     bind(w, S_URI, REQUEST + at, choose(get(w, 256) == 5, size, 0))
     if get(w, 256) == 2 or get(w, 256) == 5:
-        if get(w, 264) < 1 or get(w, 264) > 15 or (get(w, 256) == 5 and get(w, 264) != 12):
+        if get(w, 264) < 1 or get(w, 264) > USAGE_TOOL or (get(w, 256) == 5 and get(w, 264) != RESOURCE_TOOL):
             return False
         start = get(w, 64)
         end = tool_json(w, get(w, 264), start)
@@ -172,7 +172,7 @@ def history_params(w:mutbuf) -> u64:
     put(w, HISTORY_LIMIT, 32)
     bind(w, S_HISTORY_AFTER, 0, 0)
     child = get(w, root + 24)
-    if get(w,264) == 15:
+    if get(w,264) == USAGE_TOOL:
         put(w,HISTORY_LIMIT,0)
         if child != NONE:
             return history_unknown_parameter(w,ARENA+64+child*72)
@@ -201,7 +201,7 @@ def history_params(w:mutbuf) -> u64:
     return 0
 
 def history_unavailable(w:mutbuf) -> u32:
-    if get(w,264) >= 14:
+    if get(w,264) >= ARCHIVE_TOOL:
         end = text_archive_unavailable(w, PURE_OUTPUT)
     else:
         end = text_history_unavailable(w, PURE_OUTPUT)
@@ -371,7 +371,7 @@ def source():
     code += '    return NONE\n'
     from tools.hia_mcp_native_authoring_profile import compact_text_banks
     return compact_text_banks(authored(code, text=text, extra={
-        **DIAGNOSTIC_C,
+        **DIAGNOSTIC_C, **service_tool_roles(),
         'BRIDGE_MAGIC': int.from_bytes(b'HIAMBI01', 'little'),
         'BUSINESS_MAGIC': int.from_bytes(b'HIAMJB01', 'little'),
         'LEASE_MAGIC': int.from_bytes(b'HIAOWN02', 'little'),

@@ -176,6 +176,20 @@ def tool_names():
     return names
 
 
+def service_tool_roles():
+    """Keep public tool order and internal service aliases in one closed domain."""
+    legacy = ('hia_describe', 'hia_artifact', 'hia_read', 'hia_context',
+              'hia_inspect', 'hia_candidate', 'hia_verify', 'hia_emit',
+              'hia_evaluate', 'hia_adopt', 'hia_rollback')
+    names = tool_names()
+    if names not in (legacy, (*legacy, 'hia_slot_status')):
+        raise ValueError('MCP service tool roles require the reviewed eleven or slot catalogue')
+    count = len(names)
+    return {'PUBLIC_TOOL_MAX': count, 'RESOURCE_TOOL': count + 1,
+            'HISTORY_TOOL': count + 2, 'ARCHIVE_TOOL': count + 3,
+            'USAGE_TOOL': count + 4}
+
+
 def comparison_table(name, values):
     lines = [f'def {name}(w:mutbuf, at:u64, extent:u64) -> u64:']
     for index, value in enumerate(values, 1):

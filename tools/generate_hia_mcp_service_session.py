@@ -6,7 +6,7 @@ from tools.generate_hia_mcp_negotiation import (
     POLICY as NEGOTIATION, VERSIONS, _EXTRA_KEYS,
 )
 from tools.generate_hia_mcp_reply import PREFIX, literal_writes
-from tools.generate_hia_mcp_request import KEYS, LIMIT, ROOT, comparison_table, source_program
+from tools.generate_hia_mcp_request import KEYS, LIMIT, ROOT, comparison_table, source_program, service_tool_roles
 
 SOURCE = 'examples/hia_bootstrap/mcp_service_session.hepta'
 STATE_OFFSET = 64 + 262144 * 72 + LIMIT
@@ -86,7 +86,7 @@ def service_session(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         # Known HIA tools also require the original complete wire admission
         # before any schema, canonical Value, audit or job-owner dispatch.
         # The SDK's additional history tools retain their separate policy.
-        if session_get(w, 56) <= 11:
+        if session_get(w, 56) <= PUBLIC_TOOL_MAX:
             if session_hia_wire(s, o, w, 5, session_get(w, 56)) == 0:
                 return tool_wire(o, session_id(s, o, w))
         return session_dispatch(o, w, 2, modern)
@@ -151,9 +151,9 @@ def session_dispatch(o:mutbuf, w:mutbuf, action:u64, modern:u64) -> u32:
     put(o, 16, span_at(id))
     put(o, 24, span_size(id))
     tool = session_get(w, 56)
-    if action == 2 and tool >= 12:
+    if action == 2 and tool >= RESOURCE_TOOL:
         tool = tool+1
-    put(o, 32, choose(action == 5, 12, tool))
+    put(o, 32, choose(action == 5, RESOURCE_TOOL, tool))
     put(o, 40, choose(args == 0, 0, span_at(args)))
     put(o, 48, span_size(args))
     put(o, 56, modern)
@@ -337,7 +337,7 @@ def render(*, allow_line_bom=True):
         # HTTP body refusal at the two HIA routes now using typed SDK spans.
         sites = (
             ('        # The independent SDK owns typed envelope and known-field admission.',
-             'session_get(w, 56) <= 11 and ', 'tool_wire'),
+             'session_get(w, 56) <= PUBLIC_TOOL_MAX and ', 'tool_wire'),
             ('        # The SDK has already supplied a typed URI span.',
              '', 'resource_wire'),
         )
@@ -347,7 +347,7 @@ def render(*, allow_line_bom=True):
             guard = (f'        if {condition}length(s) >= 3 and byte(s, 0) == 239 and byte(s, 1) == 187 and byte(s, 2) == 191:\n'
                      f'            return {refusal}(o, session_id(s, o, w))\n')
             policy = policy.replace(marker, guard + marker, 1)
-    constants = {'WORKSPACE': WORKSPACE_BYTES, 'RESPONSE_CAPACITY': RESPONSE_BYTES,
+    constants = {**service_tool_roles(), 'WORKSPACE': WORKSPACE_BYTES, 'RESPONSE_CAPACITY': RESPONSE_BYTES,
                  'SESSION_OFFSET': STATE_OFFSET, 'SDK_OFFSET': SDK_OFFSET,
                  'SDK_MAGIC': SDK_MAGIC, 'SESSION_CLOSE': CLOSE,
                  'SERVICE_MAGIC': DISPATCH_MAGIC, 'SERVICE_DISPATCH': DISPATCH}
