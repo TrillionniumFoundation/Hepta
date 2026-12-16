@@ -1,0 +1,197 @@
+--- retained/div_continuation.py
++++ observe.py
+@@ -1,17 +1,11 @@
+-"""Continue the normal div profile from its actual successful v9 Core output."""
++"""Compile three new CFG owners through the existing normal v1/div profiles."""
+ from pathlib import Path
+-import gzip,hashlib,json,os,platform,signal,struct,subprocess,time,zipfile
++import hashlib,json,os,platform,signal,subprocess,time,sys
+ ROOT=Path(__file__).resolve().parent
+-BASE=ROOT.parent
+-ARCHIVE=BASE/"native-continuation-001/after-prepare-normal61-original-001/ORIGINAL_ARTIFACT.zip"
+-SOURCE=BASE/"platform-38b4/current-budgeted-object-003/linker-profile-diagnosis/seed_div_backend.hepta"
+-PREVIOUS=BASE/"current-budgeted-native-emission-001"
+-CORE_OBSERVATION=BASE/"current-budgeted-native-div-emission-001"
+-IMAGES={
+- "assembly":("fresh-preseed/bootstrap/hia-seed-assembly",2253647,"671a968198e651e79e87a17a1ca3cf2fddcfaaf37572666479b9057ff670968c"),
+- "projector":("fresh-preseed/bootstrap/hia-seed-projector",418284,"bded06c364aa15811da6f3d005b31e06342df6261705db636692d73f41e37369"),
+- "base":("fresh-preseed/bootstrap/hia-seed-backend",150975,"d7d02d3dcd889c18e95645857df2b36871319ed11734df2ab4d9a8f42a1b66fb"),
+- "filter":("fresh-preseed/products/seed_backend_filter_packer-v1.tool",14373,"036b9b8ed60259efb88b109d3bb0e7ee19b96a9b3d71431fe3b52fa0089f2c29")}
++sys.path.insert(0,str(ROOT))
++from observation_io import capture,require_pin,parse_json,snapshot_tree,snapshot_paths,require_source,error_record
++INPUTS_PIN={'bytes': 68630, 'sha256': '1e1bcbe2f3268608f2acffe64e59acfee49839b648d735db877fff3b02a1f171', 'git_blob': '47554518d33f5cbad0279a9c04210c09f8e123ce'}
++IO_PIN={'bytes': 5992, 'sha256': '78b06df1de800045a59ddf54a233d50c9b357f089d9088f0e78251d546d260a8', 'git_blob': 'e05f32426fd720e2141bb1f918d1bfe2aa29ed3e'}
+ def pin(raw):
+  return dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),git_blob=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest())
+ def save(name,raw):
+@@ -44,62 +38,117 @@
+   if proc is not None and proc.poll() is None:
+    os.killpg(proc.pid,signal.SIGKILL);proc.wait(timeout=3)
+   rec['wall_ns']=time.monotonic_ns()-start
++def selected_profile(text):
++ div=b"int.div" in text or b"int.rem" in text
++ bulk=b"buffer.move_within" in text
++ word=b"buffer.store.u64.le" in text or b"buffer.store.u64.be" in text
++ endian=b"buffer.load.u64.be" in text or b"buffer.store.u64.be" in text
++ if endian:
++  assert not div and not bulk
++  return "cold-endian"
++ if word:
++  assert not div
++  return "cold-bulk-word" if bulk else "word"
++ return "div-bulk" if div and bulk else "div" if div else "cold-bulk" if bulk else "v1"
++
+ def main():
+- start=time.monotonic_ns()
+- if any((ROOT/n).exists() for n in ("RESULT.json","calls","images")):raise RuntimeError("unused observation directory required")
+- assert platform.machine()=="x86_64"
+- assert pin(ARCHIVE.read_bytes())["sha256"]=="8c2ed4b400388619665ca93bf4b1a031c4549d325280916468581a5c399b693d"
+- seed=SOURCE.read_bytes()
+- assert pin(seed)==dict(bytes=122955,sha256="c5007153e6c17394986218b804d64007a8f8d3dee492dc040c29281fd2061098",git_blob="09b0adc57a4363827e35fa8f139eddbe1647bc57")
+- projected=(PREVIOUS/"calls/linker-flat.stdin.bin").read_bytes()
+- assert pin(projected)==dict(bytes=197128,sha256="e9d0d78c68a104eaa437bd2fd1786923cafe0d132185c509189ad411bffedc45",git_blob="5ef4d1e7b770a4ce5d8d0326ebb0316abbe4c6bc")
+- linker_source=(PREVIOUS/"calls/linker-core.stdin.bin").read_bytes()
+- assert pin(linker_source)==dict(bytes=127320,sha256="82f26b9f4a5587404210c964825876c2cd8555255796cdffe4462b32499b954f",git_blob="824cf52c90b50897cf30a8b1969a38d2e0222ba1")
+- flags=dict(div=b"int.div" in linker_source or b"int.rem" in linker_source,bulk=b"buffer.move_within" in linker_source,word=b"buffer.store.u64.le" in linker_source or b"buffer.store.u64.be" in linker_source,endian=b"buffer.load.u64.be" in linker_source or b"buffer.store.u64.be" in linker_source)
+- assert flags==dict(div=True,bulk=False,word=False,endian=False)
+- core_path=CORE_OBSERVATION/"calls/seed-div-core.stdout.bin"
+- core=core_path.read_bytes()
+- assert pin(core)==dict(bytes=315476,sha256="262d789e6051a3d479b98077c665c808e556ceafa42a52638d86adc6d940a36b",git_blob="bdff05592f1da8491dde6bf21b9a9baf24a08508")
+- previous_result=CORE_OBSERVATION/"RESULT.json"
+- assert pin(previous_result.read_bytes())==dict(bytes=5904,sha256="1e2c840e70f945c1239b72e30d82c0fc87aec68123bee43d57e29a0b3252d4ae",git_blob="45c6c2f4388a84504ffe228ad61a2c772b76c868")
+- original=json.loads(previous_result.read_bytes())
+- assert original["status"]=="FAIL" and original["error"]=="AssertionError: " and len(original["calls"])==1
+- call=original["calls"][0]
+- assert call["label"]=="seed-div-core" and call["returncode"]==0 and not call["timed_out"] and call["root_reaped"] and not call["group_present_after_cleanup"] and call["stderr"]["bytes"]==0
+- assert call["stdout"]==pin(core)
+- source_schema=seed.splitlines()[0].split()[1].decode("ascii")
+- assert source_schema=="hepta.hia.program.v9" and json.loads(core)["schema"]==source_schema
+- result=dict(schema="hepta.current-budgeted-declared-div-emission-continuation.v1",status="STARTED",seed_source_head="1c4823c96d1223ced35020124fc4467e92bdf9c5",source_candidate="3dafdf1b1fbe8839121d961bf23e2c81563598a1",seed_transport_source_head="27cf72205df9af0c740f13c1f54acc078ee2b0df",seed_transport_run=49664052864,seed_transport_artifact=16939965597,normal_profile_source_git="90079799b03378fd17cbe6b9264490a6a816c438",selected_profile="div",profile_flags=flags,calls=[],images={},prior_failed_observation_preserved=True,prior_linker_input=pin(projected),front_and_object_reexecuted=False,linker_assembly_and_projection_reexecuted=False,linker_output_executed=False,installed_entry_executed=False,whole_core_selfhost_qualified=False,host=dict(system=platform.system(),machine=platform.machine(),release=platform.release()))
+- result.update(retained_actual_seed_core=pin(core),retained_core_original_result=pin(previous_result.read_bytes()),declared_seed_schema=source_schema,previous_observer_schema_assumption_wrong=True,previous_observation_unchanged=True,seed_assembly_reexecuted=False)
+- (ROOT/"images").mkdir(mode=0o700);(ROOT/"work").mkdir(mode=0o700)
+- inputs={"source:seed-div":SOURCE,"source:linker":PREVIOUS/"calls/linker-core.stdin.bin","input:linker-projected":PREVIOUS/"calls/linker-flat.stdin.bin"}
+- inputs.update({"input:actual-seed-core":core_path,"input:previous-result":previous_result,"input:previous-observer":CORE_OBSERVATION/"observe.py"})
+- with zipfile.ZipFile(ARCHIVE) as z:
+-  rows=json.loads(gzip.decompress(z.read("SOURCE_BEFORE.json.gz")));entry=next(r for r in rows if r["path"]=="examples/hia_bootstrap/seed_div_backend.hepta")
+-  assert entry["git_blob"]==pin(seed)["git_blob"] and entry["sha256"]==pin(seed)["sha256"]
+-  result["seed_source_matches_actual_27cf_map"]=True
+-  for name,(member,size,digest) in IMAGES.items():
+-   raw=z.read(member);assert len(raw)==size and hashlib.sha256(raw).hexdigest()==digest
+-   p=ROOT/"images"/name;p.write_bytes(raw);p.chmod(0o500)
+-   result["images"][name]=dict(original_member=member,pin=pin(raw));inputs["image:"+name]=p
+- before={k:stamp(p) for k,p in inputs.items()};result["inputs_before"]=before;error=None
++ started=time.monotonic_ns()
++ if any((ROOT/n).exists() for n in ("RESULT.json","calls","images","work")):
++  raise RuntimeError("unique unused observation directory required")
++ result=dict(schema="hepta.current-budgeted-cfg-owner-actual-emission.v1",status="STARTED",
++             calls=[],programs={},images={},generated_target_executed=False,
++             installed_entry_executed=False,whole_compiler_qualified=False,
++             performance_claimed=False,executed_python_code_attested=False,
++             host=dict(system=platform.system(),machine=platform.machine(),release=platform.release()))
++ config=None;source=None;before_source=None;before_frozen=None;frozen_paths=[];before_images={};error=None
+  try:
+-  wire=run("seed-div-project","projector",[],b"["+core+b',"f0",1]',result);assert wire[:8]==b"HIAERW02"
+-  flat=run("seed-div-flat-v1","base",[],wire,result);assert flat and len(flat)<(1<<20)
+-  image=run("seed-div-transport","filter",[],b"HIAFLT01"+struct.pack("<Q",len(flat))+flat,result)
+-  assert image.startswith(b"\x7fELF") and image.endswith(flat)
+-  p=ROOT/"images/div";p.write_bytes(image);p.chmod(0o500);derived_before=stamp(p)
+-  result["constructed_div_image"]=pin(image)
+-  output=run("linker-flat-div","div",[],projected,result);assert output and len(output)<(1<<20)
+-  assert stamp(p)==derived_before
+-  result["linker_flat"]=pin(output);result["constructed_div_image_unchanged"]=True
+-  after={k:stamp(p) for k,p in inputs.items()};assert after==before
+-  result["inputs_after"]=after;result["complete_input_bytes_and_physical_identity_unchanged"]=True
+-  result["status"]="NATIVE_DIV_LINKER_EMISSION_PASS"
++  assert platform.machine()=="x86_64"
++  config_raw,_=capture(ROOT/"INPUTS.json");require_pin(config_raw,INPUTS_PIN)
++  config=parse_json(config_raw);source=Path(config["source_root"])
++  io_raw,_=capture(ROOT/"observation_io.py");require_pin(io_raw,IO_PIN)
++  result["source_candidate"]=config["source_candidate"]
++  result["source_tree"]=config["source_tree"]
++  result["physical_source_scope"]=config["physical_source_scope"]
++  result["before_observation"]=config["before_observation"]
++  result["original_producer_commit"]=config["original_producer_commit"]
++  before_source=snapshot_tree(source);save("SOURCE_BEFORE.json",(json.dumps(before_source,sort_keys=True,indent=2)+"\n").encode())
++  require_source(before_source,config["source_files"])
++  rows=config["producer_files"]+list(config["canonical_core"].values())
++  rows += [config[name] for name in ("normal_profile_source","canonical_author_report")]
++  frozen_paths=[Path(row["path"]) for row in rows]+[ROOT/"INPUTS.json",ROOT/"observe.py",ROOT/"observation_io.py"]
++  before_frozen=snapshot_paths(frozen_paths);save("FROZEN_BEFORE.json",(json.dumps(before_frozen,sort_keys=True,indent=2)+"\n").encode())
++  assert not before_frozen["errors"]
++  for row in rows:
++   observed=before_frozen["files"][row["path"]]
++   assert all(observed[key]==row[key] for key in ("bytes","sha256","git_blob","mode"))
++  original=parse_json(capture(Path(config["producer_report"]["path"]))[0])
++  assert original["status"]=="NATIVE_DIV_LINKER_EMISSION_PASS"
++  assert len(original["calls"])==4
++  for call in original["calls"]:
++   assert call["returncode"]==0 and not call["timed_out"] and call["root_reaped"] and not call["group_present_after_cleanup"] and call["stderr"]["bytes"]==0
++  assert original["constructed_div_image"]=={k:config["images"]["div"][k] for k in ("bytes","sha256","git_blob")}
++  transport=next(c for c in original["calls"] if c["label"]=="seed-div-transport")
++  assert transport["stdout"]==original["constructed_div_image"]
++  for current,old in (("assembly","assembly"),("projector","projector"),("v1","base")):
++   assert original["images"][old]["pin"]=={k:config["images"][current][k] for k in ("bytes","sha256","git_blob")}
++  author=parse_json(capture(Path(config["canonical_author_report"]["path"]))[0])
++  assert author["native_components_run"]==0 and not author["target_executed"]
++  (ROOT/"images").mkdir(mode=0o700);(ROOT/"work").mkdir(mode=0o700)
++  for name,row in config["images"].items():
++   image,_=capture(Path(row["path"]));require_pin(image,row)
++   path=ROOT/"images"/name;path.write_bytes(image);path.chmod(0o500)
++   actual,observed=capture(path);assert actual==image
++   result["images"][name]={"pin":pin(image),"original_path":row["path"],"producer_report":{k:config["producer_report"][k] for k in ("bytes","sha256","git_blob")}}
++   before_images[name]=observed
++  result["images_before"]=before_images
++  for label in ("frontend","object","linker"):
++   source_path=source/("examples/hia_bootstrap/current_budgeted_cfg_"+label+".hepta")
++   assembly,_=capture(source_path)
++   require_pin(assembly,config["source_files"][str(source_path.relative_to(source))])
++   declared=selected_profile(assembly);assert declared==config["selected_profiles"][label]
++   canonical,_=capture(Path(config["canonical_core"][label]["path"]))
++   require_pin(canonical,config["canonical_core"][label])
++   author_row=next(row for row in author["authors"] if row["role"]==label)
++   assert author_row["core"]==pin(canonical) and author_row["source"]==pin(assembly)
++   core=run(label+"-core","assembly",["--agent-compact"],assembly,result)
++   assert core==canonical,"actual native Core differs from the complete canonical author bytes"
++   projected=run(label+"-project","projector",[],b"["+core+b',"f0",1]',result)
++   assert projected[:8]==b"HIAERW02"
++   flat=run(label+"-flat",declared,[],projected,result)
++   assert flat and len(flat)<(1<<20)
++   result["programs"][label]={"hia":pin(assembly),"native_core":pin(core),
++      "native_core_equals_portable_canonical_bytes":True,"projected":pin(projected),
++      "flat_machine_code":pin(flat),"selected_normal_profile":declared,
++      "actual_compiler_image":result["images"][declared]["pin"]}
++  assert len(result["calls"])==9
++  result["status"]="NATIVE_CFG_OWNER_EMISSION_PASS"
+  except BaseException as exc:
+-  result["status"]="FAIL";result["error"]=type(exc).__name__+": "+str(exc);error=exc
++  result.update(status="FAIL",error=error_record(exc));error=exc
+  finally:
+-  result["wall_ns"]=time.monotonic_ns()-start;save("RESULT.json",(json.dumps(result,indent=2)+"\n").encode())
+- print(json.dumps(dict(status=result["status"],calls=len(result["calls"]),div_image=result.get("constructed_div_image"),linker=result.get("linker_flat"),wall_ns=result["wall_ns"],error=result.get("error"))))
++  errors={}
++  if source is not None:
++   after=snapshot_tree(source)
++   save("SOURCE_AFTER.json",(json.dumps(after,sort_keys=True,indent=2)+"\n").encode())
++   result["source_unchanged"]=before_source is not None and after==before_source and not after["errors"]
++   if not result["source_unchanged"]:errors["source_after"]="complete source readback differs"
++  after=snapshot_paths(frozen_paths)
++  save("FROZEN_AFTER.json",(json.dumps(after,sort_keys=True,indent=2)+"\n").encode())
++  result["frozen_unchanged"]=before_frozen is not None and after==before_frozen and not after["errors"]
++  if not result["frozen_unchanged"]:errors["frozen_after"]="complete frozen input readback differs"
++  images_after={}
++  for name,before in before_images.items():
++   try:
++    _,observed=capture(ROOT/"images"/name);images_after[name]=observed
++    if observed!=before:raise ValueError("image full bytes or physical identity changed")
++   except BaseException as exc:errors["image:"+name]=error_record(exc)
++  result["images_after"]=images_after
++  result["images_unchanged"]=images_after==before_images and len(before_images)==4
++  if not result["images_unchanged"]:errors["images_after"]="complete compiler input readback differs"
++  result["finally_errors"]=errors
++  if errors:result["status"]="FAIL"
++  result["wall_ns"]=time.monotonic_ns()-started
++  save("RESULT.json",(json.dumps(result,sort_keys=True,indent=2)+"\n").encode())
++ print(json.dumps(dict(status=result["status"],calls=len(result["calls"]),programs=result["programs"],wall_ns=result["wall_ns"],error=result.get("error"))))
+  if error:raise error
++ if result["status"]!="NATIVE_CFG_OWNER_EMISSION_PASS":raise RuntimeError("complete finally observations failed")
+ if __name__=="__main__":main()

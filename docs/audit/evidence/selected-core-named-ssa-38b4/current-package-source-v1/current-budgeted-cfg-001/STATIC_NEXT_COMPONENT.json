@@ -1,0 +1,138 @@
+{
+  "final_target_executed": false,
+  "native_components_run": 0,
+  "ordinary_component_plan": {
+    "emission_roles": [
+      "frontend",
+      "object",
+      "linker"
+    ],
+    "note": "Requires actual new owner outputs and producer bindings before any component call; no observer or run created",
+    "old_word_manifest_reused": false,
+    "pending_component_calls": 7,
+    "pending_new_module_frontend_calls": 3,
+    "pending_new_module_linker_calls": 1,
+    "pending_new_module_object_calls": 3,
+    "phases_including_source_prepare_and_data_inspect": 9
+  },
+  "retained_exact_profile_function": "def profile(self, role):\n        text = self.source_bytes(role).decode()\n        div = \"int.div\" in text or \"int.rem\" in text\n        bulk = \"buffer.move_within\" in text\n        word = \"buffer.store.u64.le\" in text or \"buffer.store.u64.be\" in text\n        endian = \"buffer.load.u64.be\" in text or \"buffer.store.u64.be\" in text\n        if endian:\n            assert not (div or bulk), (role, \"undeclared combined endian profile\")\n            return \"cold-endian\"\n        if word:\n            assert not div, (role, \"undeclared combined word/div profile\")\n            return \"cold-bulk-word\" if bulk else \"word\"\n        return \"div-bulk\" if div and bulk else \"div\" if div else \"cold-bulk\" if bulk else \"v1\"",
+  "retained_profile_source_git": "90079799b03378fd17cbe6b9264490a6a816c438",
+  "rows": [
+    {
+      "actual_core_operations": {
+        "bit.and": 21,
+        "bit.or": 77,
+        "bit.xor": 2,
+        "bool.and": 28,
+        "bool.or": 42,
+        "buffer.len": 25,
+        "buffer.load": 45,
+        "buffer.store": 20,
+        "call": 570,
+        "compare.eq": 193,
+        "compare.ge": 32,
+        "compare.gt": 38,
+        "compare.le": 18,
+        "compare.lt": 48,
+        "compare.ne": 90,
+        "const": 1433,
+        "int.add.wrap": 227,
+        "int.cast": 198,
+        "int.mul.wrap": 50,
+        "int.shl.checked": 32,
+        "int.shr.checked": 24,
+        "int.sub.wrap": 25,
+        "select": 37
+      },
+      "normal_profile_without_operational_override": "v1",
+      "role": "frontend",
+      "selector_text_flags": {
+        "bulk": false,
+        "div": false,
+        "endian": false,
+        "word": false
+      },
+      "source_bytes": 203136,
+      "source_sha256": "d69c93b0ccf2a2052ac53594481597282c37b5dbb503a52a4200c86a3690a415"
+    },
+    {
+      "actual_core_operations": {
+        "bit.and": 26,
+        "bit.or": 20,
+        "bit.xor": 2,
+        "bool.and": 91,
+        "bool.or": 64,
+        "buffer.fill_range": 5,
+        "buffer.len": 21,
+        "buffer.load": 66,
+        "buffer.store": 21,
+        "call": 1065,
+        "compare.eq": 394,
+        "compare.ge": 52,
+        "compare.gt": 39,
+        "compare.le": 20,
+        "compare.lt": 78,
+        "compare.ne": 154,
+        "const": 2281,
+        "int.add.wrap": 449,
+        "int.cast": 219,
+        "int.mul.wrap": 115,
+        "int.shl.checked": 22,
+        "int.shr.checked": 18,
+        "int.sub.wrap": 49,
+        "select": 124
+      },
+      "normal_profile_without_operational_override": "v1",
+      "role": "object",
+      "selector_text_flags": {
+        "bulk": false,
+        "div": false,
+        "endian": false,
+        "word": false
+      },
+      "source_bytes": 317746,
+      "source_sha256": "ceb26024a743aa7e110548f67e69e3eb6e1597a22ed3eca12f2ab8de39fe98e6"
+    },
+    {
+      "actual_core_operations": {
+        "bit.and": 25,
+        "bit.or": 9,
+        "bool.and": 29,
+        "bool.or": 32,
+        "buffer.fill_range": 4,
+        "buffer.len": 9,
+        "buffer.load": 24,
+        "buffer.store": 3,
+        "call": 296,
+        "compare.eq": 69,
+        "compare.ge": 12,
+        "compare.gt": 33,
+        "compare.le": 5,
+        "compare.lt": 41,
+        "compare.ne": 99,
+        "const": 734,
+        "int.add.wrap": 265,
+        "int.cast": 91,
+        "int.div.checked": 5,
+        "int.mul.wrap": 25,
+        "int.rem.checked": 2,
+        "int.shl.checked": 9,
+        "int.shr.checked": 9,
+        "int.sub.wrap": 21,
+        "select": 9
+      },
+      "normal_profile_without_operational_override": "div",
+      "role": "linker",
+      "selector_text_flags": {
+        "bulk": false,
+        "div": true,
+        "endian": false,
+        "word": false
+      },
+      "source_bytes": 127331,
+      "source_sha256": "92c7e2ed1cac67bc47e55d08d0f1c6d42f2246b0401c6b7df50102b383797ada"
+    }
+  ],
+  "source_commit": "9315ae0627557c22330a0b757353dec43538e4a8",
+  "status": "STATIC_PROFILE_REQUIREMENTS_ONLY"
+}

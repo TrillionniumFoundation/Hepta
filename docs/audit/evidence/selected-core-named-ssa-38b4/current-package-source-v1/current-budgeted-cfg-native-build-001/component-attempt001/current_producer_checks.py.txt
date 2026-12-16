@@ -1,0 +1,106 @@
+def verify_current_producers(config):
+    """Keep the three retained origins and bind all nine new actual calls."""
+    retained = verify_producers({
+        "source_root": config["source_root"],
+        "producer_files": [row for row in config["producer_files"]
+                           if row["group"] in ("initial", "div_assembly", "div_continuation")],
+        "original_report_status": config["original_report_status"],
+        "roles": config["retained_roles"],
+    })
+    files = {}
+    for row in config["producer_files"]:
+        raw, observed = capture(Path(row["path"]))
+        require_pin(raw, row)
+        if observed["mode"] != row["mode"]:
+            raise ValueError("complete actual producer mode differs")
+        files[row["path"]] = raw
+    root = Path(config["roles"]["frontend"]["producer_report"]).parent
+    raw = files[str(root / "RESULT.json")]
+    report = parse_json(raw)
+    if (report["status"] != "NATIVE_CFG_OWNER_EMISSION_PASS"
+            or report["source_candidate"] != config["source_candidate"]
+            or report["source_tree"] != config["source_tree"]
+            or report["source_unchanged"] is not True or report["frozen_unchanged"] is not True
+            or report["images_unchanged"] is not True or report["finally_errors"]
+            or report["generated_target_executed"] is not False):
+        raise ValueError("new actual owner production receipt differs")
+    labels = [role + suffix for role in ("frontend", "object", "linker")
+              for suffix in ("-core", "-project", "-flat")]
+    if [call["label"] for call in report["calls"]] != labels:
+        raise ValueError("nine actual producer calls differ")
+    calls = {call["label"]: call for call in report["calls"]}
+    def stream(label, suffix):
+        return files[str(root / "calls" / (label + "." + suffix + ".bin"))]
+    for call in report["calls"]:
+        if (call["returncode"] != 0 or call["timed_out"] is not False
+                or call["root_reaped"] is not True or call["group_present_after_cleanup"] is not False
+                or call["stderr"]["bytes"] != 0):
+            raise ValueError("actual CFG owner producer call did not complete cleanly")
+        for suffix, field in (("stdin", "input"), ("stdout", "stdout"), ("stderr", "stderr")):
+            require_pin(stream(call["label"], suffix), call[field])
+    if set(report["images"]) != {"assembly", "projector", "v1", "div"}:
+        raise ValueError("actual compiler image set differs")
+    for name, value in report["images"].items():
+        require_pin(files[str(root / "images" / name)], value["pin"])
+    original_path = config["retained_roles"]["linker"]["producer_report"]
+    original = parse_json(files[original_path])
+    for name, old_name in (("assembly", "assembly"), ("projector", "projector"), ("v1", "base")):
+        if report["images"][name]["pin"] != original["images"][old_name]["pin"]:
+            raise ValueError("new compiler image differs from the existing normal seed")
+    if report["images"]["div"]["pin"] != original["constructed_div_image"]:
+        raise ValueError("new div image differs from the actual normal construction")
+    selected = {}
+    for role in ("frontend", "object", "linker"):
+        current = config["roles"][role]
+        profile = "div" if role == "linker" else "v1"
+        label = role + "-flat"
+        source_raw, _ = capture(Path(config["source_root"]) / current["source_path"])
+        require_pin(source_raw, current["source_pin"])
+        if stream(role + "-core", "stdin") != source_raw:
+            raise ValueError("new producer input differs from its complete actual source")
+        core = stream(role + "-core", "stdout")
+        canonical_row = config["canonical_core"][role]
+        canonical = files[canonical_row["path"]]
+        require_pin(canonical, canonical_row)
+        if core != canonical:
+            raise ValueError("actual native Core differs from the complete normal author Core")
+        if stream(role + "-project", "stdin") != b"[" + core + b',"f0",1]':
+            raise ValueError("new actual complete Core/project dataflow differs")
+        if stream(label, "stdin") != stream(role + "-project", "stdout"):
+            raise ValueError("new actual project/compiler dataflow differs")
+        if (calls[role + "-core"]["image"] != "assembly"
+                or calls[role + "-core"]["arguments"] != ["--agent-compact"]
+                or calls[role + "-project"]["image"] != "projector"
+                or calls[role + "-project"]["arguments"] != []
+                or calls[label]["image"] != profile or calls[label]["arguments"] != []):
+            raise ValueError("new producer normal API/profile binding differs")
+        origin = {"kind": "retained_normal_profile_image", "image_key": profile,
+                  "normal_profile": profile, "original_report": config["retained_roles"]["linker"]["producer_report_pin"]}
+        require_pin(raw, current["producer_report_pin"])
+        require_pin(stream(label, "stdout"), current["image_pin"])
+        require_pin(files[str(root / "images" / profile)], current["compiler_pin"])
+        if (current["producer_report"] != str(root / "RESULT.json")
+                or current["producer_label"] != label
+                or current["image_original"] != str(root / "calls" / (label + ".stdout.bin"))
+                or current["compiler_original"] != str(root / "images" / profile)
+                or current["compiler_origin"] != origin
+                or current["compiler_pin"] != report["images"][profile]["pin"]
+                or current["image_pin"] != calls[label]["stdout"]
+                or current["manifest"]["compiler_sha256"] != current["compiler_pin"]["sha256"]
+                or report["programs"][role]["actual_compiler_image"] != current["compiler_pin"]
+                or report["programs"][role]["flat_machine_code"] != current["image_pin"]
+                or report["programs"][role]["selected_normal_profile"] != profile):
+            raise ValueError("actual source/role/call/compiler/output relation differs")
+        selected[role] = {"producer_report": current["producer_report_pin"],
+                          "producer_label": label, "component_image": current["image_pin"],
+                          "compiler": current["compiler_pin"], "actual_call_image": profile,
+                          "canonical_core": pin(canonical), "compiler_origin": origin,
+                          "producer_compiler_relation_checked": True}
+    return {"retained_original_provenance": retained,
+            "new_nine_owned_producer_calls_checked": True,
+            "all_original_streams_match_receipts": True,
+            "exact_original_dataflow_checked": True, "selected": selected,
+            "original_emission_repeated": False,
+            "complete_failed_observations_promoted_to_pass": False}
+
+

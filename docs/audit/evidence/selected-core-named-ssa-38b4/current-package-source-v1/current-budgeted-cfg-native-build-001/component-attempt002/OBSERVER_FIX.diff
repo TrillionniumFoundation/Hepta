@@ -1,0 +1,22 @@
+--- attempt001/component_phase.py
++++ attempt002/component_phase.py
+@@ -143,7 +143,7 @@
+             rows = []
+             for index, row in enumerate(requests["module_requests"]):
+                 raw = wire(row["json_input"])
+-                if {key: pin(raw)[key] for key in ("bytes", "sha256")} != row["json_input_pin"]:
++                if pin(raw) != row["json_input_pin"]:
+                     raise ValueError("actual request bytes differ from the source projection")
+                 saved = save_raw(out / ("module" + str(index) + ".json"), raw)
+                 rows.append({"index": index, "module": row["module"], "input_pin": pin(raw),
+--- attempt001/observe_module_build.py
++++ attempt002/observe_module_build.py
+@@ -459,7 +459,7 @@
+ 
+ 
+ def main():
+-    out = HERE / "attempt001"
++    out = HERE / "attempt002"
+     out.mkdir(mode=0o700)
+     os.umask(0o077)
+     result = {"schema": "hepta.current-budgeted-module-build-observation.v1",
