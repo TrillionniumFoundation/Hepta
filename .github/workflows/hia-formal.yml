@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 89a6261aee9aea82799d99f16fcd4049a7f1e526
+          ref: 8aaf8b2b98717a2eab067198eb6645ab342c35fe
           path: source
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -24,7 +24,7 @@ jobs:
       - name: Check the local model and initialization theorems
         working-directory: source
         env:
-          HIA_PROOF_SOURCE_COMMIT: 89a6261aee9aea82799d99f16fcd4049a7f1e526
+          HIA_PROOF_SOURCE_COMMIT: 8aaf8b2b98717a2eab067198eb6645ab342c35fe
         run: >-
           python -I -B tools/check_hia_private_header_word32.py
           --lean "$RUNNER_TEMP/hia-private-header-checker/lean-4.19.0-linux/bin/lean"
