@@ -1,0 +1,66 @@
+[
+  {
+    "after": "BUILD = BASE / \"inline-native-v1\" / \"observation\"",
+    "before": "BUILD = BASE / \"native-witness-v2\""
+  },
+  {
+    "after": "'2395e62586b32ed8c30cb2d6d7fea96e49653269'",
+    "before": "'094be65ec93982a60969793a0d350ecf99f1e946'"
+  },
+  {
+    "after": "range(128)",
+    "before": "range(65)"
+  },
+  {
+    "after": "'3a92fbde255f8a07550def4182fa8688cd6945d2'",
+    "before": "'1e1b27eff631bbd4ae0c3e160b65dffdf706f7ca'"
+  },
+  {
+    "after": "len(core_by_name)==128",
+    "before": "len(core_by_name)==65"
+  },
+  {
+    "after": "assert len(definitions)==64",
+    "before": "assert len(definitions)==(33 if index==0 else 32)"
+  },
+  {
+    "after": "assert len(imports)==(52 if index==0 else 0)",
+    "before": "assert len(imports)==(32 if index==0 else 0)"
+  },
+  {
+    "after": "len(expected_external_order)==1017 and len({r['symbol'] for r in relocations})==52",
+    "before": "len(expected_external_order)==32 and len({r['symbol'] for r in relocations})==32"
+  },
+  {
+    "after": "return {'functions':128",
+    "before": "return {'functions':65"
+  },
+  {
+    "after": "all_1017_external_relocations_in_exact_source_call_order",
+    "before": "all_32_external_relocations_in_exact_source_call_order"
+  },
+  {
+    "after": "'external_import_symbols':52",
+    "before": "'external_import_symbols':32"
+  },
+  {
+    "after": "hepta.audit.generic-inline-compiler-independent-readback.v1",
+    "before": "hepta.audit.generic-budgeted-capacity-independent-readback.v1"
+  },
+  {
+    "after": "hepta.audit.generic-inline-compiler-build.v1",
+    "before": "hepta.audit.generic-budgeted-capacity-build.v1"
+  },
+  {
+    "after": "explicit-whole-program-8724-operation-inline-compiler",
+    "before": "explicit-whole-program-8262-operation-witness"
+  },
+  {
+    "after": "len(relocations) == 1017 and [len(x[2]) for x in decoded] == [1017, 0]",
+    "before": "len(relocations) == 32 and [len(x[2]) for x in decoded] == [32, 0]"
+  },
+  {
+    "after": "source_relation[\"functions\"]==128 and source_relation[\"blocks\"]==1527 and source_relation[\"operations\"]==8724",
+    "before": "source_relation[\"functions\"]==65 and source_relation[\"blocks\"]==65 and source_relation[\"operations\"]==8262"
+  }
+]

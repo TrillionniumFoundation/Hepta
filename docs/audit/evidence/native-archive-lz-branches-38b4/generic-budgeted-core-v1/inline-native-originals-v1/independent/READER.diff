@@ -1,0 +1,104 @@
+--- retained_8262_reader
++++ inline_8724_reader
+@@ -12,7 +12,7 @@
+ 
+ HERE = Path(__file__).resolve().parent
+ BASE = HERE.parent
+-BUILD = BASE / "native-witness-v2"
++BUILD = BASE / "inline-native-v1" / "observation"
+ CONFIG = json.loads((BUILD / "INPUTS.json").read_bytes())
+ EMISSION = Path(CONFIG["roles"]["frontend"]["producer_report"]).parent
+ OUT = BUILD / "attempt001"
+@@ -118,15 +118,15 @@
+ 
+ def complete_source_and_interfaces(source,decoded,relocations):
+     source_bytes=raw(source/CONFIG['actual_program_source'])
+-    assert pin(source_bytes)['git_blob']=='094be65ec93982a60969793a0d350ecf99f1e946'
++    assert pin(source_bytes)['git_blob']=='2395e62586b32ed8c30cb2d6d7fea96e49653269'
+     original=source_function_bodies(source_bytes)
+-    assert set(original)=={'f'+str(i) for i in range(65)}
++    assert set(original)=={'f'+str(i) for i in range(128)}
+     requests=doc(OUT/'00-prepare/requests.json')
+     core_bytes=raw(OUT/'00-prepare/projection/complete.core.json')
+-    assert pin(core_bytes)['git_blob']=='1e1b27eff631bbd4ae0c3e160b65dffdf706f7ca'
++    assert pin(core_bytes)['git_blob']=='3a92fbde255f8a07550def4182fa8688cd6945d2'
+     core=json.loads(core_bytes)
+     core_by_name={f['name']:f for f in core['functions']}
+-    assert len(core_by_name)==65
++    assert len(core_by_name)==128
+     signatures={}
+     for name,function in core_by_name.items():
+         signature={'params':[p['type'] for p in function['params']],
+@@ -142,7 +142,7 @@
+         declared_names=[f['name'] for f in definitions]
+         actual_body=source_function_bodies(raw(OUT/(f'{index+1:02d}-frontend{index}')/'packet-assembly.hepta'))
+         assert list(actual_body)==declared_names
+-        assert len(definitions)==(33 if index==0 else 32)
++        assert len(definitions)==64
+         for function in definitions:
+             name=function['name']
+             assert name not in seen and function==core_by_name[name]
+@@ -162,7 +162,7 @@
+             expected_globals[name]=(18,2,0);imports[item['alias']]=name
+         actual_globals={s['name']:tuple(s['fields'][1:4]) for s in decoded[index][1] if s['fields'][1]==18}
+         assert actual_globals==expected_globals
+-        assert len(imports)==(32 if index==0 else 0)
++        assert len(imports)==(52 if index==0 else 0)
+         for function in definitions:
+             for block in function['blocks']:
+                 for op in block['ops']:
+@@ -170,19 +170,19 @@
+                         expected_external_order.append({'object':index,'symbol':imports[op['attrs']['function']]})
+     assert set(seen)==set(original)==set(core_by_name)
+     assert [{'object':r['object'],'symbol':r['symbol']} for r in relocations]==expected_external_order
+-    assert len(expected_external_order)==32 and len({r['symbol'] for r in relocations})==32
+-    return {'functions':65,'blocks':sum(len(f['blocks']) for f in core['functions']),
++    assert len(expected_external_order)==1017 and len({r['symbol'] for r in relocations})==52
++    return {'functions':128,'blocks':sum(len(f['blocks']) for f in core['functions']),
+             'operations':sum(len(b['ops']) for f in core['functions'] for b in f['blocks']),
+             'original_hia_function_bodies_all_byte_equal_to_actual_frontend_outputs':True,
+             'actual_projected_json_functions_all_equal_to_full_original_core':True,
+             'all_actual_full_import_interfaces_preserved':True,
+             'all_typed_object_global_symbols_equal_actual_source_interfaces':True,
+-            'all_32_external_relocations_in_exact_source_call_order':True,
+-            'external_import_symbols':32,'function_body_pins':function_records}
++            'all_1017_external_relocations_in_exact_source_call_order':True,
++            'external_import_symbols':52,'function_body_pins':function_records}
+ 
+ 
+ def main():
+-    summary = {"schema": "hepta.audit.generic-budgeted-capacity-independent-readback.v1",
++    summary = {"schema": "hepta.audit.generic-inline-compiler-independent-readback.v1",
+                "status": "FAIL", "project_imported": False, "native_calls_run": 0,
+                "target_executed": False, "whole_compiler_qualified": False,
+                "physical_disjointness_or_ownership_established": False}
+@@ -219,9 +219,9 @@
+     # Historical original physical stamps remain evidence data; recovery never
+     # claims that these copied files retain the old inode or device identity.
+     result = doc(OUT / "RESULT.json")
+-    assert result["schema"] == "hepta.audit.generic-budgeted-capacity-build.v1"
++    assert result["schema"] == "hepta.audit.generic-inline-compiler-build.v1"
+     assert result["inputs_pin"] == pin(raw(BUILD / "INPUTS.json"))
+-    assert result["observation_domain"] == "explicit-whole-program-8262-operation-witness"
++    assert result["observation_domain"] == "explicit-whole-program-8724-operation-inline-compiler"
+     assert result["normal_component_production_created"] is False
+     assert result["normal_generic_program_publication_created"] is False
+     assert result["success"] is True and result["completed_native_component_calls"] == 5
+@@ -315,7 +315,7 @@
+             relocations.append({"object": i, "offset": position, "linked_field": field,
+                                 "target": target, "rel32": value, "symbol": symbol["name"]})
+         assert image[offsets[i]:offsets[i]+len(text)] == bytes(amended)
+-    assert len(relocations) == 32 and [len(x[2]) for x in decoded] == [32, 0]
++    assert len(relocations) == 1017 and [len(x[2]) for x in decoded] == [1017, 0]
+     wrapper = image[words[4]:words[4]+18]
+     assert wrapper[:5] == b"\x55\x48\x89\xe5\xba" and wrapper[9] == 0xe8 and wrapper[14:] == b"\x31\xc0\xc9\xc3"
+     assert struct.unpack_from("<I", wrapper, 5)[0] == ((6 << 20) << 9) | 256
+@@ -333,7 +333,7 @@
+     for i,request in enumerate(requests["module_requests"]):
+         expected=json.dumps(request["json_input"],ensure_ascii=False,sort_keys=True,separators=(",",":"),allow_nan=False).encode()
+         assert raw(OUT / "00-prepare" / ("module" + str(i) + ".json")) == expected
+-    assert source_relation["functions"]==65 and source_relation["blocks"]==65 and source_relation["operations"]==8262
++    assert source_relation["functions"]==128 and source_relation["blocks"]==1527 and source_relation["operations"]==8724
+     (HERE/"SOURCE_RELATION.json").write_text(json.dumps(source_relation,sort_keys=True,indent=2)+"\n")
+     (HERE/"RELOCATIONS.json").write_text(json.dumps(relocations,sort_keys=True,indent=2)+"\n")
+     summary.update(source_relation={k:v for k,v in source_relation.items() if k!="function_body_pins"},status="COMPLETE_ORIGINAL_DATA_READBACK_PASS", original_owner_calls=9,
