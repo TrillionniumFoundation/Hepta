@@ -1,0 +1,80 @@
+{
+  "schema": "hepta.audit.worker-ledger-binding-root-peer.v1",
+  "status": "SOURCE_BINDING_GO_DATA_CONTROLS_PASS_RUNTIME_ACTIVATION_OPEN",
+  "source_commit": "6285ee91b93b9a3db8541ba2e6caa5d8c1fc0c19",
+  "tree": "2c0f9a16fb8e6a3aa1c4fd4ffbc0afa7c47fdd1b",
+  "complete_merkle_inventory": {
+    "files": 11430,
+    "bytes": 725849973,
+    "recomputed": true
+  },
+  "complete_source_files_read": [
+    {
+      "path": "docs/HIA_WORKER_RELEASE_SUBJECT_V1.md",
+      "bytes": 11644,
+      "blob": "d123a6827d8bc8387b2bad30b7de40588b8660a5"
+    },
+    {
+      "path": "tests/test_hia_worker_release_subject.py",
+      "bytes": 24480,
+      "blob": "1c561b424dc7009718b33e2d1835d3e8c2e0dc54"
+    },
+    {
+      "path": "tools/bind_hia_installed_worker_provider.py",
+      "bytes": 20419,
+      "blob": "e27e2b705bacede13458731a30fb4468e84d4cef"
+    }
+  ],
+  "original_default_functions_full_bytes_unchanged": [
+    "read_runtime",
+    "artifact_roots",
+    "bind"
+  ],
+  "original_test_class_full_bytes_unchanged": true,
+  "original_test_methods": 13,
+  "new_data_methods": 8,
+  "actual_data_methods_passed": 21,
+  "skipped": 0,
+  "runtime_reference": {
+    "commit": "0668fe23408fe7aa1d9260e00337893fa2511906",
+    "parent": "618f73e079ac0e3bb44f7c2ab399ad6949688cdc",
+    "files": [
+      {
+        "path": "src/mcp/runtime/hia_release_owner.rs",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "409f6762b54c5e15f2cc277df9c79a619dcda269",
+        "size": 18473,
+        "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/blobs/409f6762b54c5e15f2cc277df9c79a619dcda269"
+      },
+      {
+        "path": "src/mcp/runtime/hia_release_ledger.rs",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "14404d82e177a83fc2ddefa1c1843f71b1c4fe5f",
+        "size": 20199,
+        "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/blobs/14404d82e177a83fc2ddefa1c1843f71b1c4fe5f"
+      },
+      {
+        "path": "src/mcp/hia_provider.rs",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b84f473d383918e29444bcd1f768944b8d9a2036",
+        "size": 76064,
+        "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/blobs/b84f473d383918e29444bcd1f768944b8d9a2036"
+      }
+    ],
+    "main_is_same": false
+  },
+  "reviewed": [
+    "Complete canonical helper inputs and seven-module pins retain bounded descriptor capture.",
+    "Six explicit Runtime authority fields match actual Authority::capture and sorted UTF-8 JSON without LF.",
+    "Retained inputs are checked across subject preparation and publication.",
+    "Subject then ledger configuration then Runtime configuration are published without replacing existing files.",
+    "Original 13 data methods and legacy default binding functions are unchanged; whole original doc is a byte-identical prefix."
+  ],
+  "limits": [
+    "No installed fixture, helper invocation, native execution, journal initialization, Runtime activation, or full cold qualification.",
+    "Pure data controls use explicit subject preparation doubles; these cannot grant installed subject validity."
+  ]
+}

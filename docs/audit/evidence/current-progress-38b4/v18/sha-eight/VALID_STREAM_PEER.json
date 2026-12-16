@@ -1,0 +1,38 @@
+{
+  "schema": "hepta.cold-sha-eight.valid-stream-independent-source-review.v1",
+  "status": "SOURCE_REVIEW_GO_FOR_FIXED_COMPONENT_PAIR",
+  "observer": {
+    "bytes": 3913,
+    "git_blob": "3d898f1909d3c8356254b3fc989667e3c0e271ce"
+  },
+  "phase": {
+    "bytes": 8686,
+    "git_blob": "dc0ae268d38d7c0d85cef456b88d35a01272e352"
+  },
+  "engine": {
+    "bytes": 4165,
+    "git_blob": "4cc7ee4c1c35b000a638fc506b7e90b3fe28bcb6"
+  },
+  "inputs": {
+    "bytes": 3552,
+    "git_blob": "aac2898bf0185bf2726b90626dc3d70761df8b51"
+  },
+  "prepared": {
+    "bytes": 979,
+    "git_blob": "5b3e60a1554354ffd375cb02f1a9ddc7f98143db"
+  },
+  "reviewed": [
+    "All five requested files read completely; all five declared helper files and seven original input files independently rehashed and matched.",
+    "Original process owner is exactly 6f600ab75894859b9840c0311cc8891a67b6c53a, 17,601 bytes. Both levels require 180+3; phase validates original owner request argv/cwd, implementation hash and 180-second absolute monotonic deadline. Engine consumes that same deadline.",
+    "Data-only count recomputation: fifteen boundary messages plus one warmup and nine measured 2,146,481-byte messages yield 410 init/update/final transition pairs, exactly 820 native entries. No added calls were executed by this reviewer.",
+    "Each actual entry is compared for exact return, full 32-byte output and all 1,184 state bytes. Both guard regions of source/output/state and all input bytes are checked after each call. Final digest is checked against stdlib SHA256.",
+    "Old/new order alternates by case ordinal. All nine measured sample pairs are retained; none is selected by its speed. CPU timing includes the actual init/update/final entry calls and small Python/ctypes timing overhead; host allocation, custody and oracle costs are outside those brackets.",
+    "Normal eight-call build results and exact packed-image pins are required. Only the two fixed component images are invoked in memory through NativeHiaJsonImage. No installation, Worker, runtime selection change, or installed fixture appears in this path.",
+    "Per-transition complete output/state and per-case data are retained, with source/loader before-after checks and outer terminal cleanup/ECHILD requirements."
+  ],
+  "limits": [
+    "Finite valid-stream component control only; no new arbitrary-alias invalid-domain qualification, universal or statistical speedup, whole-cold PASS, or installation qualification.",
+    "executed_python_code_attested=false remains correct: source-file pins and observed module paths are not bytecode/executed-code attestation.",
+    "This peer did not import project modules, run the engine or run native code. No control source or budget was changed."
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "hepta.cold-sha-eight.normal-build-independent-source-review.v1",
+  "status": "SOURCE_REVIEW_GO_FOR_EXACT_NORMAL_BUILD",
+  "scope": "Read-only review; no project imports, native compiler calls, generated SHA execution, or new qualification was performed by this reviewer.",
+  "subjects": {
+    "observer": {
+      "bytes": 3781,
+      "git_blob": "c292b647bad740913d59b6650af51227f6cf91b1"
+    },
+    "phase": {
+      "bytes": 7763,
+      "git_blob": "dc1fb2f05755becd905cf0a78e701c4c05e06138"
+    },
+    "inputs": {
+      "bytes": 7077,
+      "git_blob": "d72812e56a2c465d86abc587f51f2371d5c2c454"
+    }
+  },
+  "readback": {
+    "complete_three_subjects_read": true,
+    "five_declared_helper_files_full_pin_matched": true,
+    "sixteen_input_files_full_bytes_sha256_git_matched": true,
+    "retained_native_call_and_io_modules_full_read": true,
+    "owner_17601_bytes_pin_matched": true,
+    "owner_semantics_not_newly_reproved": true
+  },
+  "findings": [
+    "Only the fixed assembly, projector, cold-endian-shift backend and alias packer are passed to native_call, twice in the same order. The generated fast/packed SHA bytes are saved and compared but never invoked by this phase.",
+    "The original passed 61-call report is content pinned. Its exact four executable pins and six complete input/output pins are compared before compilation. The actual candidate HIA, complete expected Core and independent full projected wire are separately content pinned.",
+    "Original Core, projection, flat, complete HIASHA01 request and packed image must reproduce byte for byte. Candidate Core/projection must equal their fixed complete expectations. Both packed images must retain the complete original dispatch prefix and all 64,588 bytes of arbitrary-alias fallback; the complete new flat must be the suffix.",
+    "The unchanged native_call records each complete stdin/stdout/stderr and result, rechecks executable bytes/physical identity, requires exit zero, empty stderr, no timeout and absent remaining group. It retains its 30 second call deadline and 3+3 cleanup; the original enclosing owner is fixed at 180+3 with completed/returncode/cleanup/ECHILD requirements.",
+    "Outer and phase snapshots bind all declared inputs before/after. The original helper module is imported only for native_call; its __main__ body is not selected by phase_entry. Failure remains FAIL and raw per-call data are retained as far as the original owner/output lifetime permits."
+  ],
+  "limits": [
+    "This is a bounded compiler-component build review, not SHA semantic/performance qualification or a whole-cold PASS.",
+    "executed_python_code_attested=false is accurate. Full-file pins and before/after observations are not an arbitrary concurrent adversary proof.",
+    "No claim that owner or per-call artifacts survive abrupt executor loss before they are written. Historical descendant completeness remains false in native_call."
+  ]
+}
