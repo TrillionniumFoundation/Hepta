@@ -1,0 +1,31 @@
+--- original-prefix-reader.py
++++ actual-prefix-reader.py
+@@ -1,9 +1,9 @@
+ """Read only the first complete subprocess record per original phase journal."""
+ import base64,collections,hashlib,importlib.util,json,pathlib,struct,time,zipfile
+-R=pathlib.Path('/tmp/native-da664-resource-read-v1')
+-P=pathlib.Path('/tmp/native-da664-journal-reader-v3/read_journals_diagnostic_v4.py')
++R=pathlib.Path('/workspace/scratch/38b49c2e4241/native-continuation-001/fullcold-original-001/analysis')
++P=pathlib.Path('/workspace/scratch/38b49c2e4241/native-continuation-001/fullcold-original-001/analysis/read_journals_actual.py')
+ raw=P.read_bytes()
+-assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()=='c27645cea8e6386f7ffd2e6dee24a1b27960d57f'
++assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()=='f0d7e4662b45ec17ceb59148f89103cd59ce9d24'
+ spec=importlib.util.spec_from_file_location('original_data_decoder',P);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+ class Found(Exception):pass
+ class Prefix:
+@@ -76,13 +76,13 @@
+  start=time.monotonic();rows=[]
+  with zipfile.ZipFile(m.ARCHIVE) as z:
+   names=sorted(n for n in z.namelist() if n.startswith('chain/cold/qualification/') and n.endswith('/evidence.hiaqj'))
+-  assert len(names)==26
++  assert len(names)==24
+   for name in names:
+    label=name.split('/')[-2];pn='chain/cold/source/examples/hia_bootstrap/cold_plans/'+label+'.hiacases';plan=z.read(pn)
+    row=prefix(z,name,m.plan(plan))|{'phase':label,'journal_member':name,'plan':m.pin(plan)}
+    rows.append(row)
+    print(label,row['phase_driver_pid'],row['node_index'],row['physical_prefix_bytes'],flush=True)
+- result={'schema':'hepta.original-cold-prefix-phase-pid-map.v1','artifact_id':16887431522,'source_head':'da664843dc2673e731a3d3cc0086ca8d3741c4e8','rows':rows,'product_execution':False,'archive_seal_or_full_phase_qualification_claimed':False,'passed':True,'seconds':time.monotonic()-start}
++ result={'schema':'hepta.original-cold-prefix-phase-pid-map.v1','artifact_id':16952804621,'source_head':'27cf72205df9af0c740f13c1f54acc078ee2b0df','rows':rows,'product_execution':False,'archive_seal_or_full_phase_qualification_claimed':False,'passed':True,'seconds':time.monotonic()-start}
+  b=(json.dumps(result,indent=2,sort_keys=True)+'\n').encode();(R/'PHASE_PREFIX_MAP.json').write_bytes(b)
+  print(json.dumps({'result':m.pin(b),'seconds':result['seconds'],'phases':len(rows)}))
+ if __name__=='__main__':main()
