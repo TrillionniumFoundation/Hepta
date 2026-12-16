@@ -1,0 +1,979 @@
+--- a/MANIFEST.in
++++ b/MANIFEST.in
+@@ -4219,6 +4219,12 @@
+ include docs/hia_current_composition_ndu_evidence/report.json.gz
+ include docs/hia_current_composition_ndu_evidence/native-calls.json.gz
+ include docs/hia_current_composition_ndu_evidence/predecessor-contract.json
++include tools/build_hia_current_base_ndu.py
++include tools/hia_current_base_ndu_profile.py
++include tests/test_hia_current_base_ndu_profile.py
++include docs/HIA_CURRENT_BASE_NDU_PROFILE.md
++include docs/hia_current_base_ndu_evidence/report.json.gz
++include docs/hia_current_base_ndu_evidence/native-calls.json.gz
+ include tools/hia_current_depot_catalogs.py
+ include tools/hia_current_generation_depot_successor.py
+ include tools/hia_native_final_proof_consumer_prepare.py
+--- /dev/null
++++ b/docs/HIA_CURRENT_BASE_NDU_PROFILE.md
+@@ -0,0 +1,65 @@
++# Explicit synchronized-base NDU construction profile
++
++`current-base-ndu-v1` selects a newly observed development construction after the
++normal base Core author changed `core_admission.hepta` from its retained
++451,157-byte form to the current 449,947-byte form. The other 88 NDU source
++members retain their complete current identities. Relative to the retained v99
++predecessor, the original three named source changes remain the full change set.
++
++## Actual construction binding
++
++This profile binds the completed development constructor at source
++`47e6609d0df60ba7862f833e6908a290274ee57e` (parent
++`1c220c2be4a640d2861fea48610cb55d8998d1d3`), observed in GitHub Actions run
++`49727016006`, job `153183875840`, attempt 1. The complete original report and
++205-call ledger, and the original successor contract, are the binding inputs.
++The two report transports are deterministic gzip copies whose expanded bytes
++remain the complete originals.
++
++The actual source snapshot contains 11,348 files. Its canonical map is
++4,290,805 bytes with SHA-256
++`a02e5c04a6ec46260f5de8b6188f7ad54e1a5bbb49a60a8f69c79622c5b53a5d`.
++Both original maps match. All 325 captured-input records have a successful
++complete terminal reread. These values came from the new observation; an old
++report or old inventory count is not substituted. Source-map byte size is
++separate from the total bytes in source files.
++
++The recorded source HEAD is the producer's identity. Subsequent consumer source
++does not inherit whole-checkout, cold, installation, or Worker qualification.
++The explicit selector retains its unbound-value refusal for incomplete future
++bindings. Normal package writer/check and the eight consumer controls are
++separate observations; this document does not predeclare their success.
++
++## Required evidence and consumer checks
++
++The new observation must retain all 205 original native calls, five original
++phases with their original budgets, 11 independent seed invocations, three
++normalizer constructions, two complete NDU constructions and all eight equal
++published members. The full 89-source declaration, 21 rank roles and five
++product identities are checked against the unchanged retained-v99 relation.
++
++The selector captures the actual constructor, author, declaration, authority,
++evidence and each actual NDU source. It replays the pinned constructor's complete
++declaration function, uses the unchanged package author's 99-input/eight-member
++body in a private namespace, checks the actual loaded author, and performs the
++unchanged final physical pass. Historical comparison bytes are not presented as
++physical current reads. The fixed 1914-source authority is also checked against
++its complete 1913-source predecessor and both complete VM bundle inputs.
++
++The old `current-composition-ndu-v1` module, reports, author defaults and refusal
++behavior stay unchanged. The new profile has separate report/call paths under
++`docs/hia_current_base_ndu_evidence/`. It neither mutates the original author's
++profile dictionary nor registers itself as the default.
++
++## Normal entry points
++
++`tools.generate_hia_native_worker_sources --ndu-profile current-base-ndu-v1`
++routes only the NDU package author to this selector; every other Worker command
++and the original authority postchecks stay unchanged. Its `--check` form uses
++the same selection. `tools.hia_native_cold_prepare` accepts the same explicit
++profile and forwards it unchanged to both normal Worker calls.
++
++The existing native compiler limits, 89-source and 99-input domains, eight-member
++package format, native-c703 requirement, normal preparation deadlines and later
++cold/installation gates remain unchanged. This construction binding is not a completed normal preparation,
++native release, or installed Worker result.
+--- a/docs/HIA_NATIVE_NDU_RANK_BUILD.json
++++ b/docs/HIA_NATIVE_NDU_RANK_BUILD.json
+@@ -2,11 +2,11 @@
+   "context_construction": {
+     "context": {
+       "bytes": 323765,
+-      "sha256": "b29093ddfbf46441f404ae576664e5d658efa5f0fa2a82d67e421840b276c5b0"
++      "sha256": "64800b6357426dbf9eaa2d6970b316fd08a13fc41a258308975b4d05743b13b0"
+     },
+     "immutable_records": {
+       "bytes": 192,
+-      "sha256": "54d669e15e9678fa2bf6b01ac5423ffb6bcceb9b79ec7138b0b318c314b321c7"
++      "sha256": "365ccf1c44bfb80cf1debeed76113f7c3ed362d0f44e7d29475bda2079cef24a"
+     },
+     "packer": {
+       "bytes": 30093,
+@@ -30,7 +30,7 @@
+     "domain": "declared exact inputs; execution is established by separate construction receipts",
+     "normalizer": {
+       "bytes": 6369993,
+-      "sha256": "89f26a2bb68837872d47d4323aee5836d6eabc063f2baa6145026d487c33ed8b"
++      "sha256": "14ca013710889056806abf9245e71e1ee32976fbe135b1cec23c3a168fbfca36"
+     },
+     "private_sha": {
+       "bytes": 81014,
+@@ -57,7 +57,7 @@
+     "context": {
+       "bytes": 323765,
+       "resource": "_hia_ndu_rank_context.bin",
+-      "sha256": "b29093ddfbf46441f404ae576664e5d658efa5f0fa2a82d67e421840b276c5b0"
++      "sha256": "64800b6357426dbf9eaa2d6970b316fd08a13fc41a258308975b4d05743b13b0"
+     },
+     "engine": {
+       "bytes": 4585655,
+@@ -67,12 +67,12 @@
+     "normalizer": {
+       "bytes": 6369993,
+       "resource": "_hia_ndu_normalizer.elf",
+-      "sha256": "89f26a2bb68837872d47d4323aee5836d6eabc063f2baa6145026d487c33ed8b"
++      "sha256": "14ca013710889056806abf9245e71e1ee32976fbe135b1cec23c3a168fbfca36"
+     },
+     "proof": {
+-      "bytes": 10163164,
++      "bytes": 10158844,
+       "resource": "_hia_ndu_public_proof.elf",
+-      "sha256": "2badc2fd6ea1831e65b1174b12371ec00ef659e25c80b2b60f9b9954cbbbc745"
++      "sha256": "bdc34e4beb7464f00f0a6e6d9473d3c41ef374593e1db6c876207d8de20708c6"
+     },
+     "threshold": {
+       "bytes": 10100891,
+@@ -203,7 +203,7 @@
+     "examples/hia_bootstrap/bounded_unroll_transform.hepta": "87617c24c920fc5ae28d43eb11c103f982195d320611c8fed1839bceb8f08078",
+     "examples/hia_bootstrap/bounded_unroll_workflow.hepta": "f9e8ddd86bd252eb66f369b678f23fb7c5e493ed809525534cc1582196c3b581",
+     "examples/hia_bootstrap/cnf.hepta": "35458bb2e81bb2262172b465db79626e6da871abf139107e8c6d18c1fdaf9e7c",
+-    "examples/hia_bootstrap/core_admission.hepta": "f04bd06d91ec335044393f9ca0e15ca4a22d3034ebaa21dde4fcc087d71cfecc",
++    "examples/hia_bootstrap/core_admission.hepta": "43bc2e8bb490f50327427b760d0ffd5d4367cbc286bd1080e1f266ef8be5d8e3",
+     "examples/hia_bootstrap/evaluate_reference_wire.hepta": "5523b76f7d33f6392a1e362d6cf23eb751cad3cc4f2111ee5e862a2c69f87489",
+     "examples/hia_bootstrap/general_call_cnf.hepta": "75235b250357625c032f21e976b0c71f82da56686a66c30cdb1d6e0cd7c83a6e",
+     "examples/hia_bootstrap/general_cnf.hepta": "cfa0efc88f6ba4d27fb53786c1b0e7cb372051c85f41e5159af97bd21e66d404",
+Binary original input: docs/hia_current_base_ndu_evidence/native-calls.json.gz {"bytes": 20789, "git_blob": "3f5324b8c930b5562b6f76fd2b0f28b6cdebba89", "sha256": "b20578701f60b00015737be8939a5bcba7641b1d3a2aab1c6f476658d152ac3e"}
+Binary original input: docs/hia_current_base_ndu_evidence/report.json.gz {"bytes": 39891, "git_blob": "d72c3f7ebeab49ea9f25d532166826e94429d496", "sha256": "ace2d936882d1c3344ada73863158c3d1b3e54267b04838fc2fddd66053636d8"}
+--- /dev/null
++++ b/tests/test_hia_current_base_ndu_profile.py
+@@ -0,0 +1,198 @@
++"""Source controls requiring the new actual NDU construction observation.
++
++These controls do not execute a native constructor or install a Worker.
++"""
++from __future__ import annotations
++
++import ast
++from contextlib import redirect_stdout
++from hashlib import sha256
++import io
++from pathlib import Path
++import sys
++from tempfile import TemporaryDirectory
++from types import SimpleNamespace
++import unittest
++from unittest.mock import patch
++
++from tools import hia_current_base_ndu_profile as current
++from tools import hia_current_composition_ndu_profile as retained
++from tools import generate_hia_ndu_package_members as original
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++class CurrentBaseNduProfileSourceTests(unittest.TestCase):
++    def read(self, name):
++        return (ROOT / name).read_bytes()
++
++    def test_actual_new_observation_and_complete_original_inventory(self):
++        captured = current.Capture(ROOT)
++        try:
++            report, rank = current.checked_observation(captured)
++            self.assertEqual(report['source_head'], current.OBSERVED_HEAD)
++            self.assertEqual(report['source_base'], current.OBSERVED_SOURCE_BASE)
++            self.assertNotEqual(report['source_head'], retained.OBSERVED_HEAD)
++            self.assertEqual(report['native_calls'], 205)
++            self.assertEqual(report['products'][0], report['products'][1])
++            self.assertEqual(len(rank['source_files']), 89)
++            self.assertEqual(len(rank['rank_roles']), 21)
++            self.assertEqual(rank['source_files']['examples/hia_bootstrap/core_admission.hepta'],
++                             '43bc2e8bb490f50327427b760d0ffd5d4367cbc286bd1080e1f266ef8be5d8e3')
++            private, verify = current._author_view(captured)
++            rows = private['inventory'](current._Root(captured.read), profile=current.PROFILE)
++            self.assertEqual(len(rows), 99)
++            self.assertEqual(sum(bool(row['destination']) for row in rows), 8)
++            self.assertEqual([row['name'] for row in rows[:8]], [row[1] for row in original.MEMBERS])
++            self.assertEqual([row['mode'] for row in rows[:8]], [row[3] for row in original.MEMBERS])
++            self.assertEqual({row['name']: {'bytes': row['bytes'], 'sha256': row['sha256']}
++                              for row in rows[:8]}, report['products'][0])
++            self.assertFalse(any(report[name] for name in ('historical_qualification_reused',
++                'whole_cold_qualified', 'whole_native_release_qualified',
++                'installed_release_qualified', 'worker_qualified')))
++            verify()
++        finally:
++            captured.verify()
++
++    def test_normal_policy_keeps_original_compiler_capacity(self):
++        from hepta.hia_agent_assembly import assemble_program
++        raw = current.package_policy(profile=current.PROFILE)
++        document = assemble_program(raw).as_dict()
++        self.assertEqual(document['module'], 'ndu_package_members')
++        self.assertLess(sum(len(fn['blocks']) for fn in document['functions']), 1536)
++        self.assertLessEqual(sum(len(block['ops']) for fn in document['functions']
++                                 for block in fn['blocks']), 8192)
++        self.assertNotIn(current.PROFILE, original.RANK_PROFILE_PINS)
++
++    def test_unbound_and_unknown_selections_refuse_before_capture(self):
++        with patch.object(current, 'PINS', dict(current.PINS, **{current.REPORT: None})), \
++                patch.object(current, 'Capture') as capture:
++            with self.assertRaisesRegex(ValueError, 'not bound'):
++                current.package_policy(profile=current.PROFILE)
++            capture.assert_not_called()
++        for profile in (None, '', retained.PROFILE, 'unknown', 1, True):
++            with self.subTest(profile=profile), patch.object(current, 'Capture') as capture:
++                with self.assertRaisesRegex(ValueError, 'unknown exact'):
++                    current.package_policy(profile=profile)
++                capture.assert_not_called()
++
++    def test_old_selector_and_original_default_remain_exact(self):
++        self.assertEqual(sha256(self.read(retained.SELF)).hexdigest(),
++                         'e9ed1229953ff5276f3555d52fbaa8a7d4b9569793738bf60dacba740ac7a9dc')
++        self.assertEqual(current.pin(self.read(current.AUTHOR)), current.PINS[current.AUTHOR])
++        self.assertEqual(retained.PROFILE, 'current-composition-ndu-v1')
++        self.assertEqual(original.CURRENT_PROFILE, 'constructor-identity-v98')
++        self.assertEqual(set(original.RANK_PROFILE_PINS), {
++            'borrowed-u32-v95', 'borrowed-u64-v96',
++            'strict-response-v97', 'constructor-identity-v98'})
++        self.assertNotIn(current.PROFILE, original.RANK_PROFILE_PINS)
++        self.assertNotEqual(current.REPORT, retained.REPORT)
++        self.assertNotEqual(current.CALLS, retained.CALLS)
++
++    def test_changed_evidence_and_sources_refuse_before_author(self):
++        current._require_bound()
++        names = (current.REPORT, current.CALLS, current.PREVIOUS, current.RANK,
++                 current.OBSERVER, current.AUTHORITY,
++                 'examples/hia_bootstrap/core_admission.hepta',
++                 'examples/hia_bootstrap/json_canonical.hepta',
++                 'examples/hia_bootstrap/selfhost.hepta',
++                 'examples/hia_bootstrap/ndu_rank_main.hepta')
++        for name in names:
++            def read(path, changed=name):
++                raw = self.read(path)
++                return raw + b'\n' if path == changed else raw
++            with self.subTest(name=name), patch.object(current, '_author_view') as author:
++                with self.assertRaises(ValueError):
++                    current.package_policy(profile=current.PROFILE, read=read)
++                author.assert_not_called()
++
++    def test_final_physical_pass_cannot_be_masked_by_callbacks(self):
++        for change in ('callback-only', 'physical-masked', 'late-physical'):
++            with self.subTest(change=change), TemporaryDirectory() as directory:
++                root = Path(directory)
++                values = {'one': b'first', 'two': b'second', 'three': b'third'}
++                for name, raw in values.items():
++                    (root / name).write_bytes(raw)
++                armed, seen = False, []
++                def read(name):
++                    seen.append(name)
++                    if armed and change == 'callback-only' and name == 'one':
++                        return b'changed'
++                    if armed and change == 'late-physical' and name == 'three':
++                        (root / 'one').write_bytes(b'changed')
++                    return values[name]
++                captured = current.Capture(root, read)
++                for name in values:
++                    captured.read(name)
++                if change == 'physical-masked':
++                    (root / 'one').write_bytes(b'changed')
++                armed = True
++                seen.clear()
++                with self.assertRaisesRegex(ValueError, 'postflight differs'):
++                    captured.verify()
++                self.assertEqual(seen, list(values))
++
++    def test_worker_routes_both_profiles_without_changing_other_commands(self):
++        from tools import generate_hia_native_worker_sources as worker
++        authority = ROOT / worker.AUTHORITY
++        selectors = {retained.PROFILE: 'tools.hia_current_composition_ndu_profile',
++                     current.PROFILE: 'tools.hia_current_base_ndu_profile'}
++        for selected in (None, retained.PROFILE, current.PROFILE):
++            for check in (False, True):
++                argv = [worker.__file__, '--native-source-authority', str(authority)]
++                if selected is not None:
++                    argv += ['--ndu-profile', selected]
++                if check:
++                    argv.append('--check')
++                with self.subTest(selected=selected, check=check), patch.object(sys, 'argv', argv), \
++                        patch.object(worker.subprocess, 'run') as run, redirect_stdout(io.StringIO()):
++                    worker.main()
++                actual = [call.args[0] for call in run.call_args_list]
++                expected = []
++                for module in worker.MODULES:
++                    if module == 'tools.generate_hia_artifact_page_manifest':
++                        legacy = [sys.executable, '-m', module, '--profile', 'legacy-scheduler-64k-v1']
++                        expected.append(legacy + (['--check'] if check else []))
++                    command = [sys.executable, '-m', module]
++                    if module == 'tools.generate_hia_ndu_package_members' and selected is not None:
++                        command = [sys.executable, '-m', selectors[selected], '--profile', selected]
++                    if module == 'tools.generate_hia_artifact_page_manifest':
++                        command += ['--profile', 'native-source-authority-v1']
++                    if module in worker.AUTHORITY_MODULES:
++                        command += ['--native-source-authority', str(authority)]
++                    if check:
++                        command.append('--check')
++                    expected.append(command)
++                self.assertEqual(actual, expected)
++                self.assertEqual(len(actual), 12)
++                for call in run.call_args_list:
++                    self.assertEqual(call.kwargs, {'cwd': ROOT, 'check': True})
++
++    def test_prepare_forwards_identical_selection_to_writer_and_check(self):
++        tree = ast.parse(self.read('tools/hia_native_cold_prepare.py'))
++        main = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'main')
++        statements = next(node for node in main.body if isinstance(node, ast.Try)).body
++        index = next(i for i, node in enumerate(statements) if isinstance(node, ast.Assign)
++                     and any(isinstance(target, ast.Name) and target.id == 'ndu_arguments'
++                             for target in node.targets))
++        initial = ast.Module(body=statements[index:index+2], type_ignores=[])
++        calls = [node for node in ast.walk(main) if isinstance(node, ast.Call)
++                 and isinstance(node.func, ast.Name) and node.func.id == 'module'
++                 and node.args and isinstance(node.args[0], ast.Constant)
++                 and node.args[0].value in ('worker-native-authority', 'worker-native-authority-check')]
++        self.assertEqual(len(calls), 2)
++        for selected in (None, retained.PROFILE, current.PROFILE):
++            environment = {'authority_path': ROOT / current.AUTHORITY,
++                           'args': SimpleNamespace(ndu_profile=selected)}
++            exec(compile(initial, '<actual-native-prepare-selection>', 'exec'), environment)
++            expected = ['--native-source-authority', str(ROOT / current.AUTHORITY)]
++            if selected is not None:
++                expected += ['--ndu-profile', selected]
++            for call in calls:
++                self.assertEqual(call.args[1].value, 'tools.generate_hia_native_worker_sources')
++                actual = eval(compile(ast.Expression(call.args[2]), '<actual-worker-call>', 'eval'), environment)
++                self.assertEqual(actual, expected + (['--check'] if call.args[0].value.endswith('-check') else []))
++
++
++if __name__ == '__main__':
++    unittest.main()
+--- a/tests/test_hia_current_composition_ndu_profile.py
++++ b/tests/test_hia_current_composition_ndu_profile.py
+@@ -13,6 +13,9 @@
+ from unittest.mock import patch
+ 
+ from tools import hia_current_composition_ndu_profile as current
++# Current positive checks explicitly select the newly observed base profile.
++# Retained authority controls continue to exercise the original selector.
++from tools import hia_current_base_ndu_profile as current_base
+ from tools import generate_hia_ndu_package_members as original
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+@@ -30,6 +33,7 @@
+         return raw
+ 
+     def test_actual_declaration_replays_all_sources_and_observation(self):
++        current = current_base
+         captured = current.Capture(ROOT)
+         report, rank = current.checked_observation(captured)
+         self.assertEqual(report["source_head"], current.OBSERVED_HEAD)
+@@ -48,6 +52,7 @@
+         captured.verify()
+ 
+     def test_private_author_keeps_original_bodies_defaults_and_domain(self):
++        current = current_base
+         from hepta import hia_loaded_source as loaded
+         captured = current.Capture(ROOT)
+         private, verify = current._author_view(captured)
+@@ -71,6 +76,7 @@
+         captured.verify()
+ 
+     def test_selected_policy_is_accepted_by_general_core(self):
++        current = current_base
+         from hepta.hia_agent_assembly import assemble_program
+         raw = current.package_policy(profile=current.PROFILE)
+         document = assemble_program(raw).as_dict()
+@@ -91,8 +97,18 @@
+                 original.inventory(ROOT, profile=profile)
+         with self.assertRaisesRegex(ValueError, "unknown exact"):
+             original.inventory(ROOT, profile=current.PROFILE)
++        for value in (None, current.PROFILE, "constructor-dispatch-v99",
++                      "constructor-identity-v98", "unknown", 1):
++            with self.subTest(selector=current_base.PROFILE, value=value), self.assertRaisesRegex(ValueError, "unknown exact"):
++                current_base.package_policy(profile=value, read=forbidden_read)
++        with self.assertRaisesRegex(ValueError, "unknown exact"):
++            original.inventory(ROOT, profile=current_base.PROFILE)
++        # A retained observation must refuse the newly generated rank contract.
++        with self.assertRaisesRegex(ValueError, "complete declared input differs"):
++            current.package_policy(profile=current.PROFILE)
+ 
+     def test_changed_evidence_and_sources_refuse_before_author_selection(self):
++        current = current_base
+         names = (current.REPORT, current.CALLS, current.PREVIOUS, current.RANK,
+                  current.OBSERVER, current.AUTHORITY,
+                  "examples/hia_bootstrap/core_admission.hepta",
+@@ -109,6 +125,7 @@
+                 choose.assert_not_called()
+ 
+     def test_callback_postflight_checks_every_captured_input_after_change(self):
++        current = current_base
+         values = {"one": b"first", "two": b"second", "three": b"third"}
+         for change in ("callback-only", "physical-masked", "late-physical"):
+             with self.subTest(change=change), TemporaryDirectory() as directory:
+@@ -136,6 +153,7 @@
+                 self.assertEqual(seen, list(values))
+ 
+     def test_final_callback_cannot_change_loaded_author_after_its_last_read(self):
++        current = current_base
+         verify_capture = current.Capture.verify
+         old_code = original.inventory.__code__
+         in_postflight = False
+@@ -163,6 +181,7 @@
+             original.inventory.__code__ = old_code
+ 
+     def test_loaded_original_body_defaults_and_constants_cannot_be_reselected(self):
++        current = current_base
+         captured = current.Capture(ROOT)
+         private, verify = current._author_view(captured)
+         old_code = original.inventory.__code__
+@@ -192,7 +211,7 @@
+     def test_worker_subprocesses_select_only_ndu_and_preserve_all_other_commands(self):
+         from tools import generate_hia_native_worker_sources as worker
+         authority = ROOT / worker.AUTHORITY
+-        for selected in (None, current.PROFILE):
++        for selected in (None, current.PROFILE, current_base.PROFILE):
+             for check in (False, True):
+                 argv = [worker.__file__, "--native-source-authority", str(authority)]
+                 if selected is not None:
+@@ -210,8 +229,10 @@
+                         expected.append(legacy + (["--check"] if check else []))
+                     command = [sys.executable, "-m", module]
+                     if module == "tools.generate_hia_ndu_package_members" and selected is not None:
+-                        command = [sys.executable, "-m", "tools.hia_current_composition_ndu_profile",
+-                                   "--profile", selected]
++                        selector = ("tools.hia_current_base_ndu_profile"
++                                    if selected == current_base.PROFILE
++                                    else "tools.hia_current_composition_ndu_profile")
++                        command = [sys.executable, "-m", selector, "--profile", selected]
+                     if module == "tools.generate_hia_artifact_page_manifest":
+                         command += ["--profile", "native-source-authority-v1"]
+                     if module in worker.AUTHORITY_MODULES:
+@@ -237,7 +258,7 @@
+                  and node.args and isinstance(node.args[0], ast.Constant)
+                  and node.args[0].value in ("worker-native-authority", "worker-native-authority-check")]
+         self.assertEqual(len(calls), 2)
+-        for selected in (None, current.PROFILE):
++        for selected in (None, current.PROFILE, current_base.PROFILE):
+             environment = {"authority_path": ROOT / current.AUTHORITY,
+                            "args": SimpleNamespace(ndu_profile=selected)}
+             exec(compile(initial, "<actual-native-prepare-selection>", "exec"), environment)
+@@ -289,7 +310,7 @@
+                         captured.exact(current.AUTHORITY)
+                 captured.verify()
+         # The actual current package policy remains the normal generated bytes.
+-        self.assertEqual(current.package_policy(profile=current.PROFILE),
++        self.assertEqual(current_base.package_policy(profile=current_base.PROFILE),
+                          self.read("examples/hia_bootstrap/ndu_package_members.hepta"))
+ 
+     def test_authority_rejects_changes_to_complete_fixed_byte_versions(self):
+@@ -333,6 +354,7 @@
+                 captured.verify()
+ 
+     def test_current_vm_authority_retains_actual_bytes_and_both_bundle_inputs(self):
++        current = current_base
+         actual = self.read(current.AUTHORITY)
+         self.assertEqual(current.pin(actual), current.CURRENT_VM_AUTHORITY_PIN)
+         captured = current.Capture(ROOT)
+@@ -346,6 +368,7 @@
+         captured.verify()
+ 
+     def test_current_vm_authority_rejects_changed_or_missing_bundle_bytes(self):
++        current = current_base
+         for target in (current.CURRENT_VM_BUNDLE, current.PARENT_BUNDLE):
+             for missing in (False, True):
+                 with self.subTest(target=target, missing=missing), TemporaryDirectory() as directory:
+@@ -365,6 +388,7 @@
+                     captured.verify()
+ 
+     def test_current_vm_bundle_participates_in_final_physical_checks(self):
++        current = current_base
+         with TemporaryDirectory() as directory:
+             root = Path(directory)
+             for name in (current.AUTHORITY, current.CURRENT_VM_BUNDLE, current.PARENT_BUNDLE):
+--- a/tools/generate_hia_native_worker_sources.py
++++ b/tools/generate_hia_native_worker_sources.py
+@@ -25,7 +25,7 @@
+     p = argparse.ArgumentParser(description=__doc__)
+     p.add_argument('--native-source-authority', type=Path, default=ROOT / AUTHORITY)
+     p.add_argument('--check', action='store_true')
+-    p.add_argument('--ndu-profile', choices=('current-composition-ndu-v1',))
++    p.add_argument('--ndu-profile', choices=('current-composition-ndu-v1', 'current-base-ndu-v1'))
+     args = p.parse_args()
+     path = args.native_source_authority.resolve(strict=True)
+     before = path.read_bytes()
+@@ -43,8 +43,10 @@
+                 raise RuntimeError('native authority changed during legacy Page regeneration')
+         command = [sys.executable, '-m', module]
+         if module == 'tools.generate_hia_ndu_package_members' and args.ndu_profile is not None:
+-            command = [sys.executable, '-m', 'tools.hia_current_composition_ndu_profile',
+-                       '--profile', args.ndu_profile]
++            selector = ('tools.hia_current_base_ndu_profile'
++                        if args.ndu_profile == 'current-base-ndu-v1'
++                        else 'tools.hia_current_composition_ndu_profile')
++            command = [sys.executable, '-m', selector, '--profile', args.ndu_profile]
+         if module == 'tools.generate_hia_artifact_page_manifest':
+             command.extend(('--profile', 'native-source-authority-v1'))
+         if module in AUTHORITY_MODULES:
+--- /dev/null
++++ b/tools/hia_current_base_ndu_profile.py
+@@ -0,0 +1,438 @@
++"""Select newly observed synchronized-base NDU inputs for package authoring.
++
++The retained package author and its defaults remain complete and unchanged.
++Explicit selection admits the original observation, both declarations and all
++89 actual sources before running its complete 99-input/eight-member body in a
++private namespace. No cold, delivery, installation or Worker claim is inherited.
++"""
++from __future__ import annotations
++
++import argparse
++from collections import Counter
++from copy import deepcopy
++import gzip
++from hashlib import sha256
++import json
++import os
++from pathlib import Path
++import stat
++from types import FunctionType
++
++ROOT = Path(__file__).resolve().parents[1]
++SELF = "tools/hia_current_base_ndu_profile.py"
++EXECUTED_SOURCE = Path(__file__).read_bytes()
++PROFILE = "current-base-ndu-v1"
++RANK = "docs/HIA_NATIVE_NDU_RANK_BUILD.json"
++AUTHORITY = "docs/HIA_NATIVE_SOURCE_AUTHORITY.json"
++OBSERVER = "tools/build_hia_current_base_ndu.py"
++AUTHOR = "tools/generate_hia_ndu_package_members.py"
++EVIDENCE = "docs/hia_current_base_ndu_evidence/"
++PREVIOUS = "docs/hia_current_composition_ndu_evidence/predecessor-contract.json"
++REPORT = EVIDENCE + "report.json.gz"
++CALLS = EVIDENCE + "native-calls.json.gz"
++PINS = {
++    PREVIOUS: (18012, "e97cb10f04a6eaf8e715d19c7f36b57305fce187688957f25af1a6a0bbae3630"),
++    RANK: (18102, "ec0d0208ee83169074751173aed2e81d90c75e8f279fd91293b8e452ede33d5a"),
++    REPORT: (39891, "ace2d936882d1c3344ada73863158c3d1b3e54267b04838fc2fddd66053636d8"),
++    CALLS: (20789, "b20578701f60b00015737be8939a5bcba7641b1d3a2aab1c6f476658d152ac3e"),
++    AUTHORITY: (115076, "e7f397672b56dd9a0cd5db61bad16b79954520a19ea658db20f4fdf3e77c4a38"),
++    OBSERVER: (34092, "5a8b6b787d19cc50639c2bf0490a0ab447f0cd9cf9367650ba508eb72904b113"),
++    AUTHOR: (15180, "f3fdacc2b7bbcfc4370c1bc1429da2d98b6e8cc6752cffa21137d3a2217c607a"),
++}
++# Exact schema-first bytes emitted by synchronize_authorities for this 1913 set.
++CURRENT_AUTHORITY_WRITER_PIN = (
++    114992, "08f2fa3ea89c9e0cc62570c21c9a216d2a170a4f6493a380a1d26a55d7c16e2c")
++# The explicitly selected current VM caller appends one unrelated bundle source.
++# Its actual authority and both complete bundle byte strings are captured below;
++# the predecessor projection is only a comparison buffer, never a physical read.
++CURRENT_VM_AUTHORITY_PIN = (
++    115076, "e7f397672b56dd9a0cd5db61bad16b79954520a19ea658db20f4fdf3e77c4a38")
++CURRENT_VM_BUNDLE = "examples/hia_bootstrap/cold_reference_word_current/cold_bundle_recipe.hiadat"
++CURRENT_VM_BUNDLE_PIN = (
++    306784, "8257c65385c2ee2dea01ef96a87cb17ee7a843dd98c4b9efba0c7f0fc62da379")
++PARENT_BUNDLE = "examples/hia_bootstrap/cold_bundle_recipe.hiadat"
++PARENT_BUNDLE_PIN = (
++    306016, "e7f244f3cd9800190d1e21f9dd48217b713547f169ce8c6ccf154d49b60eb085")
++REPORT_EXPANDED = (219917, "135030c7e8ea9e98062bda1eb7f3d990720ada51d052eb0d0009b9efaf2c3e57")
++CALLS_EXPANDED = (141790, "c8005831810e39d411f7005e91b49c870d4de8aafdd2a005eabae05171216721")
++OBSERVED_HEAD = "47e6609d0df60ba7862f833e6908a290274ee57e"
++OBSERVED_TREE = "281f06ed0551e0798d785901596a020c6d308e5c"
++OBSERVED_SOURCE_MAP = "a02e5c04a6ec46260f5de8b6188f7ad54e1a5bbb49a60a8f69c79622c5b53a5d"
++OBSERVED_SOURCE_FILES = 11348
++OBSERVED_SOURCE_MAP_BYTES = 4290805
++OBSERVED_CAPTURE_COUNT = 325
++OBSERVED_SOURCE_BASE = "1c220c2be4a640d2861fea48610cb55d8998d1d3"
++OBSERVED_ROOT_RECEIPT = (1919, "17911a1aed245c9f3409817046301aca805aa976126c84bd52d06902f1ded51c")
++PHASES = (
++    "independent-native-compiler", "native-source-builder", "current-discovery",
++    "original-complete-construction-1", "original-complete-construction-2",
++)
++CALL_COUNTS = {"native-source-builder": 5, "current-discovery": 64,
++               "original-complete-construction-1": 68, "original-complete-construction-2": 68}
++
++
++def require(condition, message):
++    if not condition:
++        raise ValueError("current NDU package profile: " + message)
++
++
++def pin(raw):
++    require(type(raw) is bytes, "complete immutable bytes required")
++    return len(raw), sha256(raw).hexdigest()
++
++
++def canonical(value):
++    return (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
++
++
++def _object(pairs):
++    result = {}
++    for key, value in pairs:
++        require(key not in result, "duplicate object field")
++        result[key] = value
++    return result
++
++
++def _json(raw):
++    value = json.loads(raw, object_pairs_hook=_object)
++    require(canonical(value) == raw, "complete canonical JSON encoding differs")
++    return value
++
++
++def _stamp(value):
++    return (value.st_dev, value.st_ino, value.st_mode, value.st_nlink,
++            value.st_size, value.st_mtime_ns, value.st_ctime_ns)
++
++
++def _require_bound():
++    """Unbound drafts cannot select an author or consume a previous observation."""
++    def digest(value, length):
++        return (type(value) is str and len(value) == length
++                and all(character in "0123456789abcdef" for character in value))
++    for name, value in tuple(PINS.items()) + (("expanded report", REPORT_EXPANDED),
++                                            ("expanded calls", CALLS_EXPANDED)):
++        require(type(value) is tuple and len(value) == 2 and type(value[0]) is int
++                and 0 < value[0] <= 16 << 20 and digest(value[1], 64),
++                "actual current-base observation is not bound: " + name)
++    require(digest(OBSERVED_HEAD, 40) and digest(OBSERVED_TREE, 40)
++            and digest(OBSERVED_SOURCE_BASE, 40) and digest(OBSERVED_SOURCE_MAP, 64),
++            "actual current-base source identity is not bound")
++    require(all(type(value) is int and value > 0 for value in
++                (OBSERVED_SOURCE_FILES, OBSERVED_SOURCE_MAP_BYTES, OBSERVED_CAPTURE_COUNT)),
++            "actual current-base source/capture counts are not bound")
++
++
++class Capture:
++    """Separate actual reads from the labelled historical declaration."""
++    def __init__(self, root, read=None):
++        self.root = Path(root).resolve(strict=True)
++        self.read_callback = read
++        self.files = {}
++        self.stamps = {}
++
++    def _read(self, name, *, callback=True):
++        require(type(name) is str, "source name must be text")
++        relative = Path(name)
++        require(not relative.is_absolute() and ".." not in relative.parts
++                and str(relative) == name, "noncanonical source input")
++        path = self.root / relative
++        require(all(not item.is_symlink() for item in (path, *path.parents)),
++                "source input contains a symlink: " + name)
++        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
++        try:
++            before = os.fstat(descriptor)
++            require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1
++                    and 0 <= before.st_size <= 16 << 20,
++                    "source is not a bounded ordinary file: " + name)
++            chunks, size = [], 0
++            while size <= before.st_size:
++                chunk = os.read(descriptor, min(65536, before.st_size + 1 - size))
++                if not chunk:
++                    break
++                chunks.append(chunk)
++                size += len(chunk)
++            raw = b"".join(chunks)
++            if callback and self.read_callback is not None:
++                supplied = self.read_callback(name)
++                require(type(supplied) is bytes and supplied == raw,
++                        "callback differs from actual physical source: " + name)
++            after, named = os.fstat(descriptor), path.lstat()
++            require(_stamp(before) == _stamp(after) == _stamp(named)
++                    and len(raw) == before.st_size, "source changed while read: " + name)
++            return raw, _stamp(after)
++        finally:
++            os.close(descriptor)
++
++    def read(self, name):
++        raw, identity = self._read(name)
++        if name in self.files:
++            require(raw == self.files[name] and identity == self.stamps[name],
++                    "source changed between reads: " + name)
++        self.files[name], self.stamps[name] = raw, identity
++        return raw
++
++    def exact(self, name):
++        raw = self.read(name)
++        require(pin(raw) == PINS[name], "complete declared input differs: " + name)
++        return raw
++
++    def verify(self):
++        errors = []
++        # No callback runs after the final physical pass. A callback therefore
++        # cannot hide a changed earlier file by supplying its retained bytes.
++        for callback in (True, False):
++            for name, original in self.files.items():
++                try:
++                    current, identity = self._read(name, callback=callback)
++                    require(current == original and identity == self.stamps[name],
++                            "source changed before return: " + name)
++                except BaseException as error:
++                    errors.append((name, callback, repr(error)))
++        require(not errors, "complete source postflight differs: " + repr(errors))
++
++
++def _captured_namespace(raw, path, name):
++    """Run captured, fully pinned author source in a new private namespace."""
++    namespace = {"__name__": name, "__file__": str(path), "__package__": "tools"}
++    exec(compile(raw, str(path), "exec", dont_inherit=True), namespace)
++    return namespace
++
++
++def _actual_authority(captured):
++    """Return the complete physically captured authority for a fixed source set."""
++    raw = captured.exact(AUTHORITY)
++    require(pin(raw) == CURRENT_VM_AUTHORITY_PIN,
++            "complete declared authority serialization differs")
++    value = json.loads(raw, object_pairs_hook=_object)
++    require(set(value) == {"schema", "paths"}
++            and value["schema"] == "hepta.hia.native-source-authority.v1"
++            and len(value["paths"]) == 1914 and value["paths"] == sorted(set(value["paths"]))
++            and value["paths"].count(CURRENT_VM_BUNDLE) == 1,
++            "current VM authority extension differs")
++    predecessor = (json.dumps(dict(value, paths=[name for name in value["paths"]
++                                                if name != CURRENT_VM_BUNDLE]), indent=2) + "\n").encode()
++    require(pin(predecessor) == CURRENT_AUTHORITY_WRITER_PIN,
++            "complete current VM authority predecessor differs")
++    require(pin(captured.read(CURRENT_VM_BUNDLE)) == CURRENT_VM_BUNDLE_PIN
++            and pin(captured.read(PARENT_BUNDLE)) == PARENT_BUNDLE_PIN,
++            "complete current VM bundle inputs differ")
++    return raw
++
++
++def checked_observation(captured):
++    _require_bound()
++    report_raw = gzip.decompress(captured.exact(REPORT))
++    calls_raw = gzip.decompress(captured.exact(CALLS))
++    require(pin(report_raw) == REPORT_EXPANDED and pin(calls_raw) == CALLS_EXPANDED,
++            "complete expanded observation differs")
++    report, calls = _json(report_raw), _json(calls_raw)
++    require(report["schema"] == "hepta.hia.current-composition-ndu-development.v1"
++            and report["scope"] == "DEVELOPMENT_CONSTRUCTION_ONLY"
++            and report["source_head"] == OBSERVED_HEAD and report["source_tree"] == OBSERVED_TREE
++            and report["source_base"] == OBSERVED_SOURCE_BASE
++            and report["passed"] is True and report["construction_completed"] is True
++            and report["source_unchanged"] is True and report["source_modified"] is False,
++            "actual constructor source or result differs")
++    require(all(report[name] is False for name in (
++        "historical_qualification_reused", "whole_cold_qualified", "whole_native_release_qualified",
++        "installed_release_qualified", "worker_qualified")), "observation claims broader qualification")
++    require(report["source_before"] == {"bytes": OBSERVED_SOURCE_MAP_BYTES, "files": OBSERVED_SOURCE_FILES,
++                                        "sha256": OBSERVED_SOURCE_MAP}
++            and report["source_after"] == dict(report["source_before"], errors=0)
++            and report["postflight"]["after_errors"] == []
++            and all(report["postflight"][name] is True for name in (
++                "all_captured_inputs_attempted", "all_original_source_members_attempted",
++                "captured_inputs_unchanged", "source_before_established")),
++            "actual final source and captured-input checks differ")
++    require(len(report["captured_inputs"]) == len(report["postflight"]["captured_inputs"]) == OBSERVED_CAPTURE_COUNT
++            and all(row["before"] == row["after"] == report["captured_inputs"][row["path"]]
++                    for row in report["postflight"]["captured_inputs"]),
++            "complete actual capture inventory differs")
++    require(report["root_receipt"] == {"bytes": OBSERVED_ROOT_RECEIPT[0],
++                                        "sha256": OBSERVED_ROOT_RECEIPT[1]},
++            "actual seven-root receipt differs")
++    require([row["name"] for row in report["phases"]] == list(PHASES)
++            and all(row["passed"] is True and row["original_limit_seconds"] == 180
++                    and 0 <= row["seconds"] < 180 for row in report["phases"])
++            and report["original_call_seconds"] == 120
++            and report["original_component_seconds"] == 180
++            and report["original_flat_observation_seconds"] == 20
++            and report["original_seed_call_seconds"] == 30,
++            "original phase or call budgets differ")
++    require(report["native_calls"] == len(calls) == 205
++            and [row["ordinal"] for row in calls] == list(range(205))
++            and dict(Counter(row["phase"] for row in calls)) == CALL_COUNTS
++            and all(row["status"] == "returned" and row["returncode"] == 0
++                    and 0 <= row["seconds"] < 120 and row["stderr"] == {
++                        "bytes": 0, "sha256": sha256(b"").hexdigest()}
++                    and row["stdout"]["bytes"] > 0 for row in calls),
++            "complete actual native calls differ")
++    require(report["independent_constructions"] == 2
++            and report["independent_normalizer_constructions"] == 3
++            and report["independent_seed_invocations"] == 11
++            and report["all_eight_complete_products_equal"] is True
++            and len(report["products"]) == 2 and report["products"][0] == report["products"][1]
++            and len(report["products"][0]) == 8
++            and all(report[name] is True for name in (
++                "original_stage_ndu_evaluator_unchanged", "original_stage_ndu_rank_unchanged",
++                "private_rebuild_body_unchanged")), "complete original construction differs")
++    previous_raw, rank_raw = captured.exact(PREVIOUS), captured.exact(RANK)
++    previous, rank = _json(previous_raw), _json(rank_raw)
++    require(report["predecessor_contract"] == {"bytes": PINS[PREVIOUS][0], "sha256": PINS[PREVIOUS][1]}
++            and report["successor_contract"] == {"bytes": PINS[RANK][0], "sha256": PINS[RANK][1]}
++            and rank["predecessor_contract_sha256"] == PINS[PREVIOUS][1]
++            and len(rank["source_files"]) == report["source_domain"] == 89
++            and rank["rank_roles"] == previous["rank_roles"] == report["actual_rank_roles"]
++            and len(rank["rank_roles"]) == 21,
++            "complete rank declaration or role domain differs")
++    sources = {name: captured.read(name) for name in rank["source_files"]}
++    require(all(sha256(raw).hexdigest() == rank["source_files"][name]
++                for name, raw in sources.items()), "an actual current NDU source differs")
++    observer_raw = captured.exact(OBSERVER)
++    observer = _captured_namespace(observer_raw, captured.root / OBSERVER,
++                                   "tools._captured_current_base_ndu_observer")
++    import struct
++    records = b"".join(struct.pack("<8sQQ32sQ", b"HIANKI01", kind,
++        rank["products"][role]["bytes"], bytes.fromhex(rank["products"][role]["sha256"]), 0)
++        for kind, role in ((0, "normalizer"), (1, "proof"), (3, "threshold")))
++    expected = observer["successor_contract"](previous_raw, sources, report["compiler"],
++        report["source_builder"], report["discovered_products"], records, report["actual_rank_roles"])
++    require(canonical(expected) == rank_raw and report["unchanged_source_count"] == 86
++            and set(report["changed_sources"]) == set(observer["SOURCE_CHANGES"])
++            and set(report["changed_complete_products"]) == {"normalizer", "proof", "context"},
++            "complete retained-to-current declaration replay differs")
++    from tools.hia_native_worker_source_authority import parse_native_source_authority
++    authority_raw = _actual_authority(captured)
++    paths = parse_native_source_authority(authority_raw)
++    expected_paths = 1914
++    require(len(paths) == expected_paths and RANK in paths and set(sources) <= set(paths)
++            and all(not name.endswith(".py") for name in paths),
++            "fixed current native source authority differs")
++    return report, rank
++
++
++def _author_view(captured):
++    from tools import generate_hia_ndu_package_members as original
++    from hepta import hia_loaded_source as loaded
++    raw = captured.exact(AUTHOR)
++    path = captured.root / AUTHOR
++    require(Path(original.__file__).resolve(strict=True) == path,
++            "original package author is outside selected source")
++    private = _captured_namespace(raw, path, original.__name__)
++    functions = {name: value for name, value in private.items()
++                 if type(value) is FunctionType and value.__globals__ is private}
++    constants = ("OUTPUT", "CONTRACTS", "CURRENT_PROFILE", "RANK_PROFILE_PINS", "MEMBERS",
++                 "INPUT_MAGIC", "OUTPUT_MAGIC", "ZIP_MAGIC", "WORK_BYTES")
++    expected_constants = {name: deepcopy(private[name]) for name in constants}
++
++    def verify(*, read_source=True):
++        if read_source:
++            require(captured.read(AUTHOR) == raw, "complete original author changed")
++        for name, expected in functions.items():
++            value = getattr(original, name, None)
++            require(type(value) is FunctionType and value.__globals__ is vars(original)
++                    and loaded._code_shape(value.__code__) == loaded._code_shape(expected.__code__)
++                    and value.__defaults__ == expected.__defaults__
++                    and value.__kwdefaults__ == expected.__kwdefaults__
++                    and value.__annotations__ == expected.__annotations__
++                    and value.__closure__ is None,
++                    "loaded original author body or defaults differ: " + name)
++        require(all(type(getattr(original, name, None)) is type(expected)
++                    and getattr(original, name) == expected for name, expected in expected_constants.items()),
++                "loaded original package constants differ")
++
++    verify()
++    require(PROFILE not in private["RANK_PROFILE_PINS"], "new profile overlaps an original declaration")
++    private["RANK_PROFILE_PINS"] = dict(private["RANK_PROFILE_PINS"], **{PROFILE: PINS[RANK][1]})
++    return private, verify
++
++
++class _Source:
++    def __init__(self, name, read):
++        self.name, self.read = name, read
++
++    def read_bytes(self):
++        return self.read(self.name)
++
++
++class _Root:
++    def __init__(self, read):
++        self.read = read
++
++    def __truediv__(self, name):
++        return _Source(str(name), self.read)
++
++
++def package_policy(*, profile, root=ROOT, read=None):
++    require(type(profile) is str and profile == PROFILE, "unknown exact construction profile")
++    _require_bound()
++    captured = Capture(root, read)
++    original_error = None
++    verify_author = None
++    try:
++        require(captured.read(SELF) == EXECUTED_SOURCE, "executing selector differs from complete source")
++        report, rank = checked_observation(captured)
++        author, verify_author = _author_view(captured)
++        selected = _Root(captured.read)
++        rows = author["inventory"](selected, profile=PROFILE)
++        require(len(rows) == 99 and sum(bool(row["destination"]) for row in rows) == 8,
++                "original 99-input/eight-member inventory differs")
++        products = report["products"][0]
++        require(all({"bytes": row["bytes"], "sha256": row["sha256"]} == products[row["name"]]
++                    for row in rows[:8]), "package products differ from both actual constructions")
++        document = author["document"](selected, profile=PROFILE)
++        raw = author["render_assembly"](document).encode("ascii")
++        verify_author()
++        return raw
++    except BaseException as error:
++        original_error = error
++        raise
++    finally:
++        after_errors = []
++        try:
++            captured.verify()
++        except BaseException as after_error:
++            after_errors.append(("complete package source postflight", after_error))
++        if verify_author is not None:
++            try:
++                # The complete physical pass above is final: do not call an
++                # external read callback while checking the loaded author.
++                verify_author(read_source=False)
++            except BaseException as after_error:
++                after_errors.append(("loaded original author postflight", after_error))
++        if after_errors:
++            primary = original_error if original_error is not None else after_errors[0][1]
++            for label, after_error in after_errors:
++                if after_error is not primary:
++                    primary.add_note(label + " also failed: " + repr(after_error))
++            if original_error is None:
++                raise primary
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--profile", required=True, choices=(PROFILE,))
++    parser.add_argument("--check", action="store_true")
++    args = parser.parse_args()
++    _require_bound()
++    authority_capture = Capture(ROOT)
++    actual_authority = _actual_authority(authority_capture)
++    try:
++        raw = package_policy(profile=args.profile)
++    finally:
++        authority_capture.verify()
++    path = ROOT / "examples/hia_bootstrap/ndu_package_members.hepta"
++    if args.check:
++        require(path.read_bytes() == raw, "generated current package policy differs")
++    else:
++        path.write_bytes(raw)
++    print(json.dumps({"profile": PROFILE, "path": str(path.relative_to(ROOT)),
++        "bytes": len(raw), "sha256": sha256(raw).hexdigest(), "source_count": 89,
++        "native_authority_paths": len(json.loads(actual_authority)["paths"]),
++        "package_inputs": 99, "package_members": 8,
++        "whole_cold_qualified": False, "whole_native_delivery_qualified": False,
++        "installed_release_qualified": False, "worker_qualified": False}, sort_keys=True))
++
++
++if __name__ == "__main__":
++    main()
+--- a/tools/hia_native_cold_prepare.py
++++ b/tools/hia_native_cold_prepare.py
+@@ -24,7 +24,7 @@
+     parser.add_argument("--base", required=True)
+     parser.add_argument("--preseed", type=Path, required=True)
+     parser.add_argument("--output", type=Path, required=True)
+-    parser.add_argument("--ndu-profile", choices=("current-composition-ndu-v1",))
++    parser.add_argument("--ndu-profile", choices=("current-composition-ndu-v1", "current-base-ndu-v1"))
+     parser.add_argument("--source-phase-profile", choices=("current-source-length-frame-v1",))
+     parser.add_argument("--qualification-factory-profile", choices=("current-word-factory-v1",))
+     parser.add_argument("--reference-vm-profile", choices=("current-guarded-word-v1",))
+--- a/tools/hia_selfhost_contract.py
++++ b/tools/hia_selfhost_contract.py
+@@ -1077,6 +1077,12 @@
+     'docs/hia_current_composition_ndu_evidence/report.json.gz',
+     'docs/hia_current_composition_ndu_evidence/native-calls.json.gz',
+     'docs/hia_current_composition_ndu_evidence/predecessor-contract.json',
++    'tools/build_hia_current_base_ndu.py',
++    'tools/hia_current_base_ndu_profile.py',
++    'tests/test_hia_current_base_ndu_profile.py',
++    'docs/HIA_CURRENT_BASE_NDU_PROFILE.md',
++    'docs/hia_current_base_ndu_evidence/report.json.gz',
++    'docs/hia_current_base_ndu_evidence/native-calls.json.gz',
+     'tools/hia_current_depot_catalogs.py',
+     'tools/hia_current_generation_depot_successor.py',
+     'tools/hia_native_final_proof_consumer_prepare.py',
