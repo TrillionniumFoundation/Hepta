@@ -1,0 +1,174 @@
+--- tools/hia_current_composition_ndu_profile.py
++++ tools/hia_current_base_ndu_profile.py
+@@ -1,4 +1,4 @@
+-"""Select observed current NDU inputs for development package authoring.
++"""Select newly observed synchronized-base NDU inputs for package authoring.
+ 
+ The retained package author and its defaults remain complete and unchanged.
+ Explicit selection admits the original observation, both declarations and all
+@@ -19,24 +19,24 @@
+ from types import FunctionType
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+-SELF = "tools/hia_current_composition_ndu_profile.py"
++SELF = "tools/hia_current_base_ndu_profile.py"
+ EXECUTED_SOURCE = Path(__file__).read_bytes()
+-PROFILE = "current-composition-ndu-v1"
++PROFILE = "current-base-ndu-v1"
+ RANK = "docs/HIA_NATIVE_NDU_RANK_BUILD.json"
+ AUTHORITY = "docs/HIA_NATIVE_SOURCE_AUTHORITY.json"
+-OBSERVER = "tools/build_hia_current_composition_ndu.py"
++OBSERVER = "tools/build_hia_current_base_ndu.py"
+ AUTHOR = "tools/generate_hia_ndu_package_members.py"
+-EVIDENCE = "docs/hia_current_composition_ndu_evidence/"
+-PREVIOUS = EVIDENCE + "predecessor-contract.json"
++EVIDENCE = "docs/hia_current_base_ndu_evidence/"
++PREVIOUS = "docs/hia_current_composition_ndu_evidence/predecessor-contract.json"
+ REPORT = EVIDENCE + "report.json.gz"
+ CALLS = EVIDENCE + "native-calls.json.gz"
+ PINS = {
+     PREVIOUS: (18012, "e97cb10f04a6eaf8e715d19c7f36b57305fce187688957f25af1a6a0bbae3630"),
+-    RANK: (18102, "a948698ecef6379fcfa7ca1c28a09057b2aab5a10586712980383e0c59d79966"),
+-    REPORT: (40880, "4495d42047157e69b7923a9146f5e00c34d7e6c9b545e2c04292dff2de36e8ef"),
+-    CALLS: (20914, "044b3a6e7c77aa6ae0993f5dc3ee6daed5b0a94e368396063a6ee5459ccf619c"),
+-    AUTHORITY: (114992, "0e59205db3c29c552a864f2bc171876eb2fe572facb01a803c74d2f594732924"),
+-    OBSERVER: (34094, "19bddd2913950b9c9f7f517e2729822b1c27ccb8a9947c0988c87e73bb6c402e"),
++    RANK: None,
++    REPORT: None,
++    CALLS: None,
++    AUTHORITY: (115076, "e7f397672b56dd9a0cd5db61bad16b79954520a19ea658db20f4fdf3e77c4a38"),
++    OBSERVER: None,
+     AUTHOR: (15180, "f3fdacc2b7bbcfc4370c1bc1429da2d98b6e8cc6752cffa21137d3a2217c607a"),
+ }
+ # Exact schema-first bytes emitted by synchronize_authorities for this 1913 set.
+@@ -53,11 +53,16 @@
+ PARENT_BUNDLE = "examples/hia_bootstrap/cold_bundle_recipe.hiadat"
+ PARENT_BUNDLE_PIN = (
+     306016, "e7f244f3cd9800190d1e21f9dd48217b713547f169ce8c6ccf154d49b60eb085")
+-REPORT_EXPANDED = (263201, "21480e49f4c012a24dec3b7cc1053263993cea2c1b745af20c0802d02078ea8d")
+-CALLS_EXPANDED = (141810, "ae318ad9c287e43bb25d708ad06d97154be690be5e82f0c0208a1eb8e8e4d810")
+-OBSERVED_HEAD = "2e364aa1602cbdf56e81c85b3a2b6debf8715466"
+-OBSERVED_TREE = "68efee672ef5d8d1de5e2e05d74a12b7ab255916"
+-OBSERVED_SOURCE_MAP = "9003cba1ba9136d6a67d94d557ea040e554a487f2bbce7d193942eff9a166922"
++REPORT_EXPANDED = None
++CALLS_EXPANDED = None
++OBSERVED_HEAD = None
++OBSERVED_TREE = None
++OBSERVED_SOURCE_MAP = None
++OBSERVED_SOURCE_FILES = None
++OBSERVED_SOURCE_MAP_BYTES = None
++OBSERVED_CAPTURE_COUNT = None
++OBSERVED_SOURCE_BASE = "1c220c2be4a640d2861fea48610cb55d8998d1d3"
++OBSERVED_ROOT_RECEIPT = (1919, "17911a1aed245c9f3409817046301aca805aa976126c84bd52d06902f1ded51c")
+ PHASES = (
+     "independent-native-compiler", "native-source-builder", "current-discovery",
+     "original-complete-construction-1", "original-complete-construction-2",
+@@ -97,6 +102,24 @@
+ def _stamp(value):
+     return (value.st_dev, value.st_ino, value.st_mode, value.st_nlink,
+             value.st_size, value.st_mtime_ns, value.st_ctime_ns)
++
++
++def _require_bound():
++    """Unbound drafts cannot select an author or consume a previous observation."""
++    def digest(value, length):
++        return (type(value) is str and len(value) == length
++                and all(character in "0123456789abcdef" for character in value))
++    for name, value in tuple(PINS.items()) + (("expanded report", REPORT_EXPANDED),
++                                            ("expanded calls", CALLS_EXPANDED)):
++        require(type(value) is tuple and len(value) == 2 and type(value[0]) is int
++                and 0 < value[0] <= 16 << 20 and digest(value[1], 64),
++                "actual current-base observation is not bound: " + name)
++    require(digest(OBSERVED_HEAD, 40) and digest(OBSERVED_TREE, 40)
++            and digest(OBSERVED_SOURCE_BASE, 40) and digest(OBSERVED_SOURCE_MAP, 64),
++            "actual current-base source identity is not bound")
++    require(all(type(value) is int and value > 0 for value in
++                (OBSERVED_SOURCE_FILES, OBSERVED_SOURCE_MAP_BYTES, OBSERVED_CAPTURE_COUNT)),
++            "actual current-base source/capture counts are not bound")
+ 
+ 
+ class Capture:
+@@ -177,9 +200,7 @@
+ 
+ def _actual_authority(captured):
+     """Return the complete physically captured authority for a fixed source set."""
+-    raw = captured.read(AUTHORITY)
+-    if pin(raw) in (PINS[AUTHORITY], CURRENT_AUTHORITY_WRITER_PIN):
+-        return raw
++    raw = captured.exact(AUTHORITY)
+     require(pin(raw) == CURRENT_VM_AUTHORITY_PIN,
+             "complete declared authority serialization differs")
+     value = json.loads(raw, object_pairs_hook=_object)
+@@ -199,6 +220,7 @@
+ 
+ 
+ def checked_observation(captured):
++    _require_bound()
+     report_raw = gzip.decompress(captured.exact(REPORT))
+     calls_raw = gzip.decompress(captured.exact(CALLS))
+     require(pin(report_raw) == REPORT_EXPANDED and pin(calls_raw) == CALLS_EXPANDED,
+@@ -207,23 +229,28 @@
+     require(report["schema"] == "hepta.hia.current-composition-ndu-development.v1"
+             and report["scope"] == "DEVELOPMENT_CONSTRUCTION_ONLY"
+             and report["source_head"] == OBSERVED_HEAD and report["source_tree"] == OBSERVED_TREE
++            and report["source_base"] == OBSERVED_SOURCE_BASE
+             and report["passed"] is True and report["construction_completed"] is True
+             and report["source_unchanged"] is True and report["source_modified"] is False,
+             "actual constructor source or result differs")
+     require(all(report[name] is False for name in (
+         "historical_qualification_reused", "whole_cold_qualified", "whole_native_release_qualified",
+         "installed_release_qualified", "worker_qualified")), "observation claims broader qualification")
+-    require(report["source_before"] == {"bytes": 4241306, "files": 11221, "sha256": OBSERVED_SOURCE_MAP}
++    require(report["source_before"] == {"bytes": OBSERVED_SOURCE_MAP_BYTES, "files": OBSERVED_SOURCE_FILES,
++                                        "sha256": OBSERVED_SOURCE_MAP}
+             and report["source_after"] == dict(report["source_before"], errors=0)
+             and report["postflight"]["after_errors"] == []
+             and all(report["postflight"][name] is True for name in (
+                 "all_captured_inputs_attempted", "all_original_source_members_attempted",
+                 "captured_inputs_unchanged", "source_before_established")),
+             "actual final source and captured-input checks differ")
+-    require(len(report["captured_inputs"]) == len(report["postflight"]["captured_inputs"]) == 325
++    require(len(report["captured_inputs"]) == len(report["postflight"]["captured_inputs"]) == OBSERVED_CAPTURE_COUNT
+             and all(row["before"] == row["after"] == report["captured_inputs"][row["path"]]
+                     for row in report["postflight"]["captured_inputs"]),
+             "complete actual capture inventory differs")
++    require(report["root_receipt"] == {"bytes": OBSERVED_ROOT_RECEIPT[0],
++                                        "sha256": OBSERVED_ROOT_RECEIPT[1]},
++            "actual seven-root receipt differs")
+     require([row["name"] for row in report["phases"]] == list(PHASES)
+             and all(row["passed"] is True and row["original_limit_seconds"] == 180
+                     and 0 <= row["seconds"] < 180 for row in report["phases"])
+@@ -263,7 +290,7 @@
+                 for name, raw in sources.items()), "an actual current NDU source differs")
+     observer_raw = captured.exact(OBSERVER)
+     observer = _captured_namespace(observer_raw, captured.root / OBSERVER,
+-                                   "tools._captured_current_composition_ndu_observer")
++                                   "tools._captured_current_base_ndu_observer")
+     import struct
+     records = b"".join(struct.pack("<8sQQ32sQ", b"HIANKI01", kind,
+         rank["products"][role]["bytes"], bytes.fromhex(rank["products"][role]["sha256"]), 0)
+@@ -277,7 +304,7 @@
+     from tools.hia_native_worker_source_authority import parse_native_source_authority
+     authority_raw = _actual_authority(captured)
+     paths = parse_native_source_authority(authority_raw)
+-    expected_paths = 1914 if pin(authority_raw) == CURRENT_VM_AUTHORITY_PIN else 1913
++    expected_paths = 1914
+     require(len(paths) == expected_paths and RANK in paths and set(sources) <= set(paths)
+             and all(not name.endswith(".py") for name in paths),
+             "fixed current native source authority differs")
+@@ -338,6 +365,7 @@
+ 
+ def package_policy(*, profile, root=ROOT, read=None):
+     require(type(profile) is str and profile == PROFILE, "unknown exact construction profile")
++    _require_bound()
+     captured = Capture(root, read)
+     original_error = None
+     verify_author = None
+@@ -386,6 +414,7 @@
+     parser.add_argument("--profile", required=True, choices=(PROFILE,))
+     parser.add_argument("--check", action="store_true")
+     args = parser.parse_args()
++    _require_bound()
+     authority_capture = Capture(ROOT)
+     actual_authority = _actual_authority(authority_capture)
+     try:
