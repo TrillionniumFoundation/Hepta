@@ -9,6 +9,19 @@ from unittest.mock import patch
 from tools import hia_selfhost_keyword_child as observer
 
 class KeywordObserverSnapshotTests(unittest.TestCase):
+    def test_observer_covers_complete_table_and_keeps_adjacent_regions_separate(self):
+        from tools import generate_hia_selfhost_keyword_modules as candidate
+        self.assertEqual((observer.TABLE_START, observer.TABLE_END, observer.LIMIT),
+                         (candidate.TABLE_START, candidate.TABLE_END, candidate.LIMIT))
+        self.assertEqual(observer.TABLE_END - observer.TABLE_START, len(candidate.table_bytes()))
+        for offset, inside in ((observer.TABLE_END - 1, True), (observer.TABLE_END, False)):
+            def entry(source, source_length, output, capacity, workspace, extent):
+                workspace[offset] = b"Z"
+                return 0
+            result = observer.invoke(entry, b"HIA", capacity=16, fill=81)
+            self.assertEqual(result["table_preserved_by_entry"], not inside)
+            self.assertEqual(result["workspace_outside_table_unchanged"], inside)
+
     def test_initialization_edit_and_entry_snapshots_are_independent(self):
         start, end = observer.TABLE_START, observer.TABLE_END
         for size in (observer.LIMIT - 1, observer.LIMIT, observer.LIMIT + 64):

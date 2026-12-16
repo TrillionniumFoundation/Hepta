@@ -1,4 +1,4 @@
-"""Independent native decisions and the complete 50-instruction host oracle."""
+"""Independent native decisions and the complete opcode-catalog host oracle."""
 import copy
 from hashlib import sha256
 import json
@@ -47,6 +47,23 @@ class InstructionPolicySourceTests(unittest.TestCase):
         self.assertEqual(interpreted(packet('const','hepta.hia.program.v8',[],['u8'],{'value':256})),0xfffffff9)
         self.assertEqual(interpreted(packet('borrow.mut','hepta.hia.program.v8',['readbuf'],['mutbuf'],{})),0xfffffff8)
         self.assertEqual(interpreted(packet('chain.empty','hepta.hia.program.v6',[],['chain'],{})),0xfffffff0)
+
+    def test_dispatch_fits_unchanged_selfhost_function_and_name_limits(self):
+        from tools.generate_hia_instruction_policy import document
+        from tools.hia_selfhost_limits import MAX_FUNCTIONS, MAX_BLOCKS, MAX_INSTRUCTIONS
+        doc = document()
+        self.assertLessEqual(len(doc["functions"]), MAX_FUNCTIONS)
+        self.assertLessEqual(sum(len(fn["blocks"]) for fn in doc["functions"]), MAX_BLOCKS)
+        self.assertLessEqual(sum(len(block["ops"]) for fn in doc["functions"]
+                                 for block in fn["blocks"]), MAX_INSTRUCTIONS)
+        for fn in doc["functions"]:
+            names = {item["name"] for item in fn["params"]}
+            for block in fn["blocks"]:
+                names.update(item["name"] for item in block["params"])
+                names.update(item["name"] for op in block["ops"] for item in op["out"])
+            with self.subTest(function=fn["name"]):
+                self.assertLessEqual(len(fn["blocks"]), 256)
+                self.assertLessEqual(len(names), 2048)
 
     def test_independent_vm_v9_word_signature_and_version_boundaries(self):
         for order in ('le', 'be'):

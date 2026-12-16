@@ -238,8 +238,13 @@ class ReturnedLoanInterfaceTests(unittest.TestCase):
                 render_edit_context(query)
                 render_batch_context(batch)
 
-    def test_v8_does_not_inherit_existing_optimization_proof_qualification(self):
-        for source in (scalar(), choose_loan()):
+    def test_v8_and_v9_do_not_inherit_existing_optimization_proof_qualification(self):
+        sources = []
+        for version in (8, 9):
+            for source in (scalar(), choose_loan()):
+                source["schema"] = "hepta.hia.program.v" + str(version)
+                sources.append(source)
+        for source in sources:
             compositional = verify_optimization(source, source)
             selected = validate_translation(source, source, function=source["functions"][0]["name"])
             self.assertEqual(compositional["status"], "unknown")
@@ -254,10 +259,11 @@ class ReturnedLoanInterfaceTests(unittest.TestCase):
     def test_routes_show_current_admission_and_distinct_proof_boundary(self):
         inventory = route_inventory()
         self.assertEqual([row["route"] for row in inventory["inputs"]], ["standalone-hia", "agent-assembly"])
-        self.assertIn("v1-v8", inventory["inputs"][0]["input"])
+        self.assertIn("v1-v9", inventory["inputs"][0]["input"])
+        self.assertIn("v6/v7/v8/v9", inventory["inputs"][1]["input"])
         self.assertEqual(inventory["versions"]["admitted_primitive_schemas"],
-                         ["hepta.hia.program.v" + str(v) for v in range(1, 9)])
-        self.assertEqual(inventory["versions"]["latest_core_schema"], "hepta.hia.program.v8")
+                         ["hepta.hia.program.v" + str(v) for v in range(1, 10)])
+        self.assertEqual(inventory["versions"]["latest_core_schema"], "hepta.hia.program.v9")
         self.assertEqual(len(inventory["optimization_profiles"]), 2)
         self.assertTrue(all("v1-v7" in entry["scope"] and entry["v8_qualified"] is False
                             for entry in inventory["optimization_profiles"]))

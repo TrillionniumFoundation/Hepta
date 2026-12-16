@@ -276,10 +276,22 @@ def source_program():
         effects=sum(1<<('alloc','read','write','trap').index(v) for v in spec.effects)
         special=1 if spec.name=='const' else 2 if spec.name=='int.cast' else 0
         r|=attr<<40 | effects<<48 | special<<56
-        dispatch+=['    if text_is(s, op, '+packed(spec.name)+') != 0:',
+        dispatch.append(['    if text_is(s, op, '+packed(spec.name)+') != 0:',
                    '        if version < '+str(spec.since)+':','            return OPCODE',
-                   '        return local_check(s, args, out, attrs, '+str(a)+', '+str(r)+')']
-    text=SOURCE.replace('    DISPATCH','\n'.join(dispatch))
+                   '        return local_check(s, args, out, attrs, '+str(a)+', '+str(r)+')'])
+    # Bound each function's distinct SSA names without changing catalog order,
+    # opcode/version precedence, or the compiler's 2048-name limit.
+    helpers=[]
+    for start in range(0,len(dispatch),16):
+        group=start//16
+        body=[line for record in dispatch[start:start+16] for line in record]
+        tail=('    return opcode_policy_'+str(group+1)+'(s, op, args, out, attrs, version)'
+              if start+16<len(dispatch) else '    return OPCODE')
+        helpers.append('\ndef opcode_policy_'+str(group)+
+            '(s:readbuf, op:u64, args:u64, out:u64, attrs:u64, version:u64) -> u64:\n'
+            +'\n'.join([*body,tail])+'\n')
+    text=SOURCE.replace('    DISPATCH\n    return OPCODE',
+                        '    return opcode_policy_0(s, op, args, out, attrs, version)')
     for name,words in [('type_id',TYPES),('schema_version',tuple('hepta.hia.program.v'+str(v) for v in range(1,10))),
                        ('attribute_name',('value','mode','function')),('cast_mode',('checked','wrap'))]:
         text+='\ndef '+name+'(s:readbuf, node:u64) -> u64:\n'
@@ -301,6 +313,7 @@ def source_program():
             text+='        if negative:\n            return choose(part == 0, '+str((high+1)//10)+', '+str((high+1)%10)+')\n'
         text+='        return choose(part == 0, '+str(high//10)+', '+str(high%10)+')\n'
     text+='    return 0\n'
+    text+="".join(helpers)
     class Expand(ast.NodeTransformer):
         def visit_Name(self,node):return ast.copy_location(ast.Constant(ERRORS[node.id]),node) if node.id in ERRORS else node
     return ast.unparse(ast.fix_missing_locations(Expand().visit(ast.parse(text))))+'\n'
