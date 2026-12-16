@@ -1,0 +1,64 @@
+--- retained/workflow.yml
++++ candidate/workflow.yml
+@@ -1,16 +1,16 @@
+-name: Actual same-source full native cold and post chain
++name: Actual same-source full native cold compiler only
+ on:
+   push:
+     branches:
+-      - audit/hia-current-base-final-full-cold-post-38b4-v1
++      - audit/hia-private-header1919-full-cold-only-38b4-v1
+ permissions:
+   contents: read
+   actions: read
+ concurrency:
+-  group: hia-current-base-final-full-cold-post-38b4-v1
++  group: hia-private-header1919-full-cold-only-38b4-v1
+   cancel-in-progress: false
+ jobs:
+-  original-cold-post-release-install:
++  original-full-cold-compiler-only:
+     runs-on: ubuntu-24.04
+     timeout-minutes: 120
+     env:
+@@ -29,7 +29,7 @@
+         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+         with:
+           repository: TrillionniumFoundation/Hepta
+-          ref: 1900c0382b5bd5a4fd4dc6d39f94f0c3a46b17b0
++          ref: 352d4edc034859c31fc18eb33c47b36e7d79ee65
+           path: product
+           persist-credentials: false
+           fetch-depth: 1
+@@ -54,25 +54,25 @@
+             sudo -n apt-get install --yes --no-install-recommends strace
+           fi
+           /usr/bin/strace --version
+-      - name: Restore original supplier bytes and run the unchanged full cold and post chain once
++      - name: Restore original supplier bytes and run the existing full-cold-only entry once
+         timeout-minutes: 100
+         env:
+           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+         shell: bash
+         run: |
+           set -euo pipefail
+-          mkdir -m 700 "$RUNNER_TEMP/hia-final-common-full-cold-post-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
++          mkdir -m 700 "$RUNNER_TEMP/hia-private-header1919-full-cold-only-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+           "$RUNNER_TEMP/hia-final-common-cold-venv/bin/python" -I -B \
+             "$GITHUB_WORKSPACE/audit/observe_native_cold_post.py" \
+             --audit-root "$GITHUB_WORKSPACE/audit" \
+             --source "$GITHUB_WORKSPACE/product" \
+-            --evidence "$RUNNER_TEMP/hia-final-common-full-cold-post-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/evidence"
+-      - name: Retain all actual cold archives, journals, post products and release/install/rebuild originals
++            --evidence "$RUNNER_TEMP/hia-private-header1919-full-cold-only-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/evidence"
++      - name: Retain all actual cold archives, journals, owner receipts and unchanged supplier originals
+         if: ${{ always() }}
+         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+         with:
+-          name: hia-final-common-full-cold-post-${{ github.run_id }}-${{ github.run_attempt }}
+-          path: ${{ runner.temp }}/hia-final-common-full-cold-post-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
++          name: hia-private-header1919-full-cold-only-${{ github.run_id }}-${{ github.run_attempt }}
++          path: ${{ runner.temp }}/hia-private-header1919-full-cold-only-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
+           if-no-files-found: error
+           include-hidden-files: true
+           retention-days: 30

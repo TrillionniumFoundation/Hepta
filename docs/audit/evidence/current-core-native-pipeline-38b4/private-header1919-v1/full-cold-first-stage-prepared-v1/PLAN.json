@@ -1,0 +1,97 @@
+{
+  "schema": "hepta.audit.private-header1919.full-cold-first-stage.plan.v1",
+  "source": "352d4edc034859c31fc18eb33c47b36e7d79ee65",
+  "source_tree": "6af70ab8737fd0326fb34ca4b0a5728c84902939",
+  "source_files": 11465,
+  "source_bytes": 727659582,
+  "native_authority_files": 1919,
+  "contract_source_files": 1918,
+  "retained_observer": "bf7cf1d6e8b34b04f020dde2d67b916ea77ce4ef",
+  "observer": "e43c305e032c033995d185df66cb7d412df22842",
+  "observer_bytes": 45731,
+  "workflow": "c5ddcb65de6e48a6970603a5ffc4883e19c1d8b3",
+  "workflow_bytes": 3415,
+  "original_construct_export": {
+    "run": 49852873575,
+    "job": 153616697758,
+    "attempt": 1,
+    "runner": "75677f3e5d15143928b7c5696de6fe2a05869e1d",
+    "artifact": 17027807379,
+    "bytes": 111495575,
+    "sha256": "4a30feab898b3b38bd45d228c84d85fc8ebd0c3c7331c533ce96219f2a29eb8a",
+    "git_blob": "bc2adca859ca28cfd5a6b6d2a34a53b2340d65e8",
+    "members": 2051,
+    "expanded_bytes": 466899580,
+    "custody_commit": "a248ff36db1630fdf9f0b182b956ae9715d9b310"
+  },
+  "ordinary_entry": {
+    "path": "tools/hia_native_cold_chain.py",
+    "git_blob": "2a173b1f21d6c168be659f4da62b59d543ada94e",
+    "bytes": 40341,
+    "changed": false,
+    "existing_option": "--stop-after-cold",
+    "native_command": [
+      "<build>/toolchain/hia-cold",
+      "--source", "<export>/run/source",
+      "--output", "<output>/cold",
+      "--toolchain", "<build>/toolchain",
+      "--bundle", "<build>/toolchain/cold-bundle.hiadat"
+    ],
+    "strace": ["-D", "-f", "--seccomp-bpf", "-e", "trace=execve,execveat"]
+  },
+  "original_limits": {
+    "native_seconds": 180,
+    "cleanup_seconds": 3,
+    "full_cold_stage_observer_seconds": 360,
+    "external_observer_seconds": 660,
+    "external_basis": "One unchanged 360-second stage plus the retained 300-second ordinary readback allowance. No native deadline increase.",
+    "job_minutes": 120,
+    "step_minutes": 100,
+    "phase_workers": 2,
+    "archive_workers": 1,
+    "max_pending_archives": 2,
+    "max_unsealed_phases": 4,
+    "cpu_affinity": "Retained first two available CPUs",
+    "nice": "Retained priority 10"
+  },
+  "required_acceptance": {
+    "phases": 60,
+    "nodes": 479890,
+    "checks": 14,
+    "all_phase_archives_and_journals": true,
+    "B1_B2_B3_equal": true,
+    "M1_differs_M2_equals_M3_differs_B3": true,
+    "all_source_content_before_after_equal": true,
+    "all_source_physical_before_after_equal": true,
+    "all_restored_members_and_physical_inputs_rechecked": true,
+    "original_finally_and_exit_bytes_unchanged": 3308
+  },
+  "new_scope_adaptations": [
+    "Exact same-source original 1919 construct/export and zero-change preparation reports.",
+    "Read original 11465 physical maps without transferring those physical identities to the new runner.",
+    "Record and compare complete new-runner physical maps alongside the unchanged content maps.",
+    "Use the actual original member field archive_mode and cross-check its mode field.",
+    "Existing stop-after-cold returns before the post-stage source_pins_preserved report field; actual check_sources and the complete external finally remain.",
+    "The actual scheduler includes four peak counters; configured limits and peak bounds are checked separately."
+  ],
+  "retained_first_failures": [
+    "workflow-binding-attempt001: pure text inverse collision before candidate workflow was written.",
+    "draft-v1: pure physical data controls passed; pre-execution source review found two first-stage report shape mismatches, corrected before any cold execution."
+  ],
+  "prepared_data_controls": {
+    "actual_original_physical_files": 11465,
+    "actual_original_captured_source_files": 1928,
+    "negative_data_controls": 7,
+    "elapsed_ns": 4859971905,
+    "project_imports": false,
+    "full_observer_executed": false
+  },
+  "workflow_activated": false,
+  "cold_executed": false,
+  "cold_qualified": false,
+  "post_bootstrap_executed": false,
+  "release_executed": false,
+  "installation_executed": false,
+  "installed_rebuild_executed": false,
+  "prior_qualification_transferred": false
+}
