@@ -3,6 +3,7 @@ from copy import deepcopy
 import json
 import shutil
 import unittest
+from unittest.mock import patch
 
 from hepta.hia_program import HIAProgramRejected, verify_program
 from tests import test_hia_rust_owned_cfg as cfg
@@ -187,7 +188,10 @@ class RustByteOwnerBulkParity(unittest.TestCase):
             result = self.raw_run(json.dumps(source).encode(), "not_entered", [], steps=1)
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(result.stdout, b"")
-        source = bulk_program(); source["schema"] = "hepta.hia.program.v9"
+        source = bulk_program("hepta.hia.program.v9")
+        with patch.object(self, "execution_profile", "bounded-cfg-owned-word-memory-v6", create=True):
+            self.assertEqual(self.parity(source, "bulk", [3, 2, 7])["values"], [7])
+        source["schema"] = "hepta.hia.program.v99"
         result = self.raw_run(json.dumps(source).encode(), "bulk", [1, 1, 7], steps=1, fail=1)
         self.assertNotEqual(result.returncode, 0)
         self.assertTrue(result.stderr.startswith(b"E_HIA_SCHEMA:"), result.stderr)

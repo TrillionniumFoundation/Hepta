@@ -45,7 +45,9 @@ INPUT_OPCODES = tuple(sorted(("const", *BINARY_INTEGER, *NEW_INTEGER, *SHIFTS, *
     "bool.and", "bool.or", "bool.not", "int.cast", "buffer.len", "buffer.load",
     "buffer.store", "buffer.swap", "buffer.fill", "buffer.fill_range", "buffer.copy",
     "buffer.copy_range", "buffer.move_within", "call", "select",
-    "borrow.read", "borrow.mut", "loan.end")))
+    "borrow.read", "borrow.mut", "loan.end",
+    "buffer.load.u64.le", "buffer.load.u64.be",
+    "buffer.store.u64.le", "buffer.store.u64.be")))
 ELF_OWNED_OPCODES = ("buffer.new", "buffer.try_new", "owner.drop", "owner.move")
 ELF_CHAIN_OPCODES = ("chain.empty", "chain.head_mut", "chain.head_read", "chain.is_empty", "chain.pop", "chain.try_push")
 NATIVE = (platform.system() == "Linux"
@@ -329,6 +331,59 @@ def buffer_fixture():
                          "buffer.load-mutbuf", "buffer.store-mutbuf", "buffer.swap-mutbuf"]}
 
 
+def word_memory_fixtures():
+    """Runtime-byte witnesses, with bytewise full-width observations and canaries."""
+    rows = []
+    values = (0, 1, 0xFEDCBA9876543210, (1 << 64) - 1)
+    for mode in ("load", "store"):
+        for order in ("le", "be"):
+            opcode = "buffer." + mode + ".u64." + order
+            byteorder = "little" if order == "le" else "big"
+            for offset in (0, 1):
+                a = Assembly()
+                position = a.const("usize", offset)
+                if mode == "load":
+                    word = a.emit("u64", opcode, ["v0", position])
+                    for i in range(8):
+                        shift = a.const("u64", 8 * i)
+                        part = a.emit("u64", "int.shr.checked", [word, shift])
+                        byte = a.emit("u8", "int.cast", [part], {"mode": "wrap"})
+                        index = a.const("usize", i)
+                        a.effect("buffer.store", ["v1", index, byte])
+                    capacity = 8
+                else:
+                    word = a.const("u64", 0)
+                    for i in range(8):
+                        index = a.const("usize", i)
+                        byte = a.emit("u8", "buffer.load", ["v0", index])
+                        part = a.emit("u64", "int.cast", [byte], {"mode": "wrap"})
+                        shift = a.const("u64", 8 * i)
+                        part = a.emit("u64", "int.shl.checked", [part, shift])
+                        word = a.emit("u64", "bit.or", [word, part])
+                    a.effect(opcode, ["v1", position, word])
+                    capacity = 10
+                result = a.const("u32", capacity)
+                source = (HEADER.replace("program.v8", "program.v9", 1)
+                          + a.text() + "  ret(" + result + ")\nend\n").encode()
+                for index, value in enumerate(values):
+                    raw = value.to_bytes(8, "little")
+                    if mode == "load":
+                        data = bytes([0x3C]) * offset + raw
+                        expected = int.from_bytes(raw, byteorder).to_bytes(8, "little")
+                    else:
+                        data = raw
+                        expected = bytearray([0xA5] * capacity)
+                        expected[offset:offset + 8] = value.to_bytes(8, byteorder)
+                        expected = bytes(expected)
+                    rows.append({"id": "word-memory-" + mode + "-" + order + "-"
+                                 + str(offset) + "-" + str(index),
+                                 "kind": "buffer", "source": source, "input": data,
+                                 "capacity": capacity, "workspace_size": 0,
+                                 "expected_result": capacity, "expected_output": expected,
+                                 "case_ids": [opcode]})
+    return rows
+
+
 def buffer_reference_source(fixture):
     """Only a general-Core owner wrapper is added; native body bytes are kept."""
     a = Assembly(0)
@@ -354,7 +409,8 @@ def buffer_reference_source(fixture):
         a.effect("loan.end", [loan])
     for owner in owners:
         a.effect("owner.drop", [owner])
-    wrapper = ("hia-asm.v1 hepta.hia.program.v8 language_reference\n"
+    schema = fixture["source"].decode().split("\n", 1)[0].split()[1]
+    wrapper = ("hia-asm.v1 " + schema + " language_reference\n"
         "fn reference_entry() -> (" + ",".join(["u8"] * len(returned)) + ") effects(alloc,read,write,trap) entry(b0)\n"
         "block b0()\n" + a.text() + "  ret(" + ",".join(returned) + ")\nend\n")
     body = fixture["source"].decode().split("\n", 1)[1]
@@ -467,6 +523,7 @@ def positive_fixtures():
     fixtures += boolean_equality_input_fixtures()
     fixtures += select_input_fixtures()
     fixtures += u16_flow_fixtures()
+    fixtures += word_memory_fixtures()
     from tools.hia_selfhost_bulk import OPS, bulk_cases, fixture_source, oracle
     for op in OPS:
         case = dict(next(row for row in bulk_cases() if row['opcode'] == op))
@@ -707,6 +764,14 @@ def rejected_fixtures():
         add('invalid-module-name-' + str(index),
             seed.replace(b'v8 selfhost', b'v8 ' + name.encode()),
             'unquoted nonreserved ASCII module identifier of1..128bytes', 'rejected')
+    word_cases = {}
+    for case in word_memory_fixtures():
+        word_cases.setdefault(case["case_ids"][0], case)
+    for opcode, case in word_cases.items():
+        for version in (6, 7, 8):
+            add("word-memory-old-v" + str(version) + "-" + opcode,
+                case["source"].replace(b"program.v9", ("program.v" + str(version)).encode(), 1),
+                "word memory requires the explicit v9 schema", "rejected")
     return list(rows.values())
 
 
@@ -896,10 +961,12 @@ def coverage_manifest():
     if supported != sorted(set(INPUT_OPCODES) | set(ELF_OWNED_OPCODES) | set(ELF_CHAIN_OPCODES)):
         raise AssertionError("coverage inventory differs from actual HIA keyword/opcode set")
     rules = {
+        "fixed_width_byte_memory": (["instruction", "word_memory", "loan_access"],
+                                   ["word-memory-*"]),
         "scalar_types": (["read_type", "instruction", "normalize", "scalar_literal", "integer_width"], ["scalar-*", "boolean", "cast", "checked-cast"]),
         "resources": (["args", "edge", "operation", "bulk_buffer", "bulk_range_guard",
-                       "loan_operation", "loan_access", "loan_incoming", "loan_transfer"],
-                      ["borrowed-buffer-operations", "existing-readonly-*", "swap-*", "bulk-*", "loan-*"]),
+                       "loan_operation", "loan_access", "loan_incoming", "loan_transfer", "word_memory"],
+                      ["borrowed-buffer-operations", "existing-readonly-*", "swap-*", "bulk-*", "loan-*", "word-memory-*"]),
         "integer_operations": (["instruction", "operation", "checked_integer", "signed_integer", "cast_integer", "select_scalar", "normalize"],
             ["scalar-*", "dynamic-integer-*", "boolean", "cast", "shift-trap-*", "checked-trap-*",
              "checked-cast*", "dynamic-cast-*", "bool-equality-input-*", "boolean-equality-*", "boolean-ordering-*",
@@ -923,9 +990,13 @@ def coverage_manifest():
         "general_object_linking": (["compile", "elf_finish"], []),
     }
     existing = {
+        "fixed_width_byte_memory": ["tools.qualify_hia_word_memory.main",
+            "tests.test_hia_word_memory_selfhost.WordMemorySelfhostTests"],
         "integer_operations": ["tools.hia_selfhost_select.qualify_select"],
         "resources": ["tools.hia_selfhost_resources.qualify_resources", "tools.hia_selfhost_bulk.qualify_bulk",
                       "tools.hia_selfhost_loans.qualify_loans",
+                       "tools.qualify_hia_word_memory.main",
+                       "tests.test_hia_word_memory_selfhost.WordMemorySelfhostTests",
                       "tests.test_hia_selfhost.SelfhostNativeTests.test_native_edges_reject_readonly_duplicates_but_calls_keep_legal_aliases"],
         "control_flow": ["tools.qualify_hia_selfhost.qualify", "tools.hia_selfhost_traps.qualify"],
         "effects": ["tools.hia_selfhost_effects.qualify"],
@@ -992,6 +1063,16 @@ def coverage_manifest():
             "combinations": ["forward/backward direct calls", "branches", "loop-carried values",
                              "exact ordered self-tail returns", "borrowed parameters", "consumed owner parameters"],
             "qualification": "tools.hia_selfhost_multi_results.qualify on original B3 and mutated M3",
+            "finite_witnesses_are_all_input_correctness_proof": False},
+        "word_memory_scope": {
+            "required_input_schema": "hepta.hia.program.v9",
+            "opcodes": ["buffer.load.u64.le", "buffer.load.u64.be",
+                        "buffer.store.u64.le", "buffer.store.u64.be"],
+            "runtime_input_bytes": True, "unaligned_offsets": True,
+            "observation": "all eight result bytes and neighboring store canaries",
+            "positive_programs_per_compiler": len(word_memory_fixtures()),
+            "old_schema_refusals": [6, 7, 8],
+            "bounds_and_allocator_qualification": "tools.qualify_hia_word_memory",
             "finite_witnesses_are_all_input_correctness_proof": False},
         "owned_buffer_scope": {
             "opcodes": list(ELF_OWNED_OPCODES), "output_module": "selfhost_elf",
@@ -1218,9 +1299,9 @@ class SelfhostLanguageSourceTests(unittest.TestCase):
     def test_inventory_matches_supported_features_actual_hia_and_source_closure(self):
         manifest = validate_inventory()
         self.assertEqual(manifest["profile"], PROFILE)
-        self.assertEqual(len(manifest["input_opcodes"]), 50)
+        self.assertEqual(len(manifest["input_opcodes"]), 54)
         self.assertEqual(manifest["input_opcodes_by_output"]["selfhost"], list(INPUT_OPCODES))
-        self.assertEqual(len(manifest["input_opcodes_by_output"]["selfhost"]), 40)
+        self.assertEqual(len(manifest["input_opcodes_by_output"]["selfhost"]), 44)
         self.assertEqual(set(manifest["input_opcodes_by_output"]["selfhost_elf"]),
                          set(INPUT_OPCODES) | set(ELF_OWNED_OPCODES) | set(ELF_CHAIN_OPCODES))
         self.assertNotIn("buffer", manifest["input_types_by_output"]["selfhost"])
@@ -1230,7 +1311,7 @@ class SelfhostLanguageSourceTests(unittest.TestCase):
         self.assertEqual(set(manifest["input_opcodes_by_output"]["selfhost_exec"]),
                          set(INPUT_OPCODES) | set(ELF_OWNED_OPCODES))
         self.assertIn("select", manifest["input_opcodes"])
-        self.assertEqual(manifest["general_core_opcode_count"], 50)
+        self.assertEqual(manifest["general_core_opcode_count"], 54)
         self.assertFalse(manifest["claims"]["whole_HIA_language_self_hosted"])
         self.assertFalse(manifest["claims"]["compiler_correctness_formally_proved"])
 
@@ -1281,6 +1362,23 @@ class SelfhostLanguageSourceTests(unittest.TestCase):
                 self.assertEqual(fixture["capacity"], len(fixture["case_ids"]) * 8)
         self.assertEqual(observed, set(INPUT_OPCODES))
         self.assertTrue(any(fixture["capacity"] > 128 for fixture in fixtures))
+
+    def test_word_memory_witnesses_preserve_v9_schema_and_use_runtime_inputs(self):
+        from hepta.hia_agent_assembly import assemble_program
+        fixtures = word_memory_fixtures()
+        self.assertEqual(len(fixtures), 32)
+        by_source = {}
+        for fixture in fixtures:
+            self.assertEqual(assemble_program(fixture["source"]).as_dict()["schema"],
+                             "hepta.hia.program.v9")
+            self.assertEqual(assemble_program(buffer_reference_source(fixture)).as_dict()["schema"],
+                             "hepta.hia.program.v9")
+            by_source.setdefault(fixture["source"], []).append(fixture["input"])
+        self.assertEqual(len(by_source), 8)
+        self.assertTrue(all(len(set(inputs)) == 4 for inputs in by_source.values()))
+        refused = [row for row in rejected_fixtures() if row["id"].startswith("word-memory-old-v")]
+        self.assertEqual(len(refused), 12)
+        self.assertTrue(all(row["general_core_expected"] == "rejected" for row in refused))
 
     def test_owned_fixtures_cover_only_the_explicit_elf_extension(self):
         from hepta.hia_agent_assembly import assemble_program

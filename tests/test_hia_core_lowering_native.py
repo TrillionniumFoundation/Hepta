@@ -2,6 +2,7 @@
 from __future__ import annotations
 import ast
 from collections import Counter
+from copy import deepcopy
 from contextlib import ExitStack
 import ctypes
 from dataclasses import fields
@@ -31,6 +32,7 @@ DEVELOPMENT = 'HEPTA_HIA_CORE_LOWERING_DEVELOPMENT_MANIFEST'
 COLD = 'HEPTA_HIA_CORE_LOWERING_COLD_REPORT'
 EVIDENCE = 'HEPTA_HIA_CORE_LOWERING_FIXTURE_EVIDENCE'
 FIXTURE_SHA = '8f0be8c06e932fedbdd5973591310440a97e85a0c3b88ba9bc5ca95035810185'
+WORD_FIXTURE_SHA = '518439a0218d3cb156747e22cbe21a4eed2eb74c107de4405479aee8b3f02887'
 HELPERS = ('_reject', '_words', '_bounds', '_normalize', '_prologue')
 
 
@@ -81,7 +83,45 @@ class CoreLoweringSourceTests(unittest.TestCase):
         self.assertEqual(len(additions), 1)
         after.body = [n for n in after.body if n not in additions]
         self.assertEqual(len([n for n in before.body if isinstance(n, ast.FunctionDef)]), 22)
-        self.assertEqual(ast.dump(before), ast.dump(after))
+        # The v8 baseline is immutable. Admit exactly the independently frozen
+        # v9 branch at the original byte-access dispatch point, then compare
+        # the complete class, including the condition, placement and body.
+        word_path = Path(__file__).with_name('fixtures') / 'hia_word_memory_lowering_0de5657.py.txt'
+        from tools.hia_selfhost_contract import bootstrap_source_files
+        self.assertIn(word_path.relative_to(ROOT).as_posix(), bootstrap_source_files())
+        raw = word_path.read_bytes()
+        self.assertEqual(sha256(raw).hexdigest(), WORD_FIXTURE_SHA)
+        word_tree = ast.parse(raw)
+        self.assertEqual(len(word_tree.body), 1)
+        word = word_tree.body[0]
+        self.assertIsInstance(word, ast.If)
+        self.assertEqual(word.orelse, [])
+        byte_test = ast.parse('op in {"buffer.load", "buffer.store"}', mode='eval').body
+        class InsertWordBranch(ast.NodeTransformer):
+            count = 0
+            def visit_If(self, node):
+                if ast.dump(node.test) == ast.dump(byte_test):
+                    self.count += 1
+                    extension = deepcopy(word)
+                    extension.orelse = [node]
+                    return extension
+                return self.generic_visit(node)
+        insertion = InsertWordBranch()
+        expected = insertion.visit(deepcopy(before))
+        self.assertEqual(insertion.count, 1)
+        self.assertEqual(ast.dump(expected), ast.dump(after))
+        # The authoring IR has finite scalar literals. Only byte constants are
+        # spelled as bytes((...)); no policy branch may silently diverge.
+        class ByteLiterals(ast.NodeTransformer):
+            def visit_Constant(self, node):
+                if type(node.value) is bytes:
+                    return ast.Call(func=ast.Name(id='bytes', ctx=ast.Load()),
+                        args=[ast.Tuple(elts=[ast.Constant(v) for v in node.value],
+                                        ctx=ast.Load())], keywords=[])
+                return node
+        policy = ast.parse((ROOT / 'tools/hia_core_lowering_policy.py').read_text())
+        authored = next(n for n in policy.body if isinstance(n, ast.ClassDef) and n.name == '_Function')
+        self.assertEqual(ast.dump(ByteLiterals().visit(deepcopy(expected))), ast.dump(authored))
         for name in HELPERS:
             wanted = next(n for n in original.body if isinstance(n, ast.FunctionDef) and n.name == name)
             retained = next(n for n in current.body if isinstance(n, ast.FunctionDef) and n.name == '_reference' + name)
@@ -92,12 +132,12 @@ class CoreLoweringSourceTests(unittest.TestCase):
         imported = [n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)]
         self.assertFalse(any(name and name.startswith('tools') for name in imported))
 
-    def test_current_32_sources_keep_original_Core_caps_and_literal_VM(self):
+    def test_current_unit_sources_keep_original_Core_caps_and_literal_VM(self):
         from hepta.hia_agent_assembly import assemble_program, render_assembly
         from hepta.hia_program_runtime import _Machine, _Owner, _View
         abi = checked_abi(_source_resource_path(ABI_SOURCE).read_bytes())
         names = source_names(abi)
-        self.assertEqual(len(names), 32)
+        self.assertEqual(len(names), 33)
         programs = []
         for name in names:
             raw = _source_resource_path(name).read_bytes()
@@ -225,6 +265,41 @@ class CoreLoweringNativeTests(unittest.TestCase):
             self.assertEqual(comparable(actual), comparable(wanted))
             self.assertNotEqual(actual.implementation_sha256, wanted.implementation_sha256)
 
+    def test_v9_word_memory_selected_owner_executes_without_retained_lowering(self):
+        import signal
+        from hepta.hia_program import HIAProgramRejected, verify_program
+        from tools.hia_word_memory_cases import ORDERS, expected, owned_program
+        from tools.qualify_hia_word_memory import bind, child_trap
+        document = owned_program()
+        program = verify_program(document)
+        with patch.dict(os.environ, {SELECTOR: ''}):
+            wanted = backend.emit_program_machine(program)
+        library = self.folder / 'selected-word-memory.so'
+        with selected_guard(self.manifest):
+            actual = backend.emit_program_machine(program)
+            backend.build_program_machine(program, library, linker='ld')
+        self.assertEqual(comparable(actual), comparable(wanted))
+        self.assertNotEqual(actual.implementation_sha256, wanted.implementation_sha256)
+        for order in ORDERS:
+            for mode in ('load', 'store'):
+                handle, entry = bind(library, mode + '_' + order, 4)
+                for size in (8, 9, 17):
+                    for offset in sorted({0, size - 8}):
+                        for value in (0, 0x0123456789ABCDEF, (1 << 64) - 1):
+                            for probe in sorted({0, size - 1, offset, offset + 7}):
+                                self.assertEqual(entry(size, offset, value, probe),
+                                                 expected(mode, order, size, offset, value, probe))
+                for size, offset in ((7, 0), (8, 1), (32, (1 << 32) + 1),
+                                     (32, (1 << 64) - 1)):
+                    child_trap(lambda: entry(size, offset, 0x0123456789ABCDEF, 0),
+                               signal.SIGABRT)
+                del entry, handle
+        for version in range(1, 9):
+            old = deepcopy(document)
+            old['schema'] = 'hepta.hia.program.v' + str(version)
+            with selected_guard(self.manifest), self.assertRaises(HIAProgramRejected):
+                verify_program(old)
+
     def test_five_helpers_and_native_literal_owner_keep_errors_and_values(self):
         for typ in (*backend.WIDTHS, 'bool', 'unit', 'buffer', 'readbuf', 'mutbuf', 'chain', 'missing', None, []):
             for name in ('_words', '_bounds'):
@@ -235,7 +310,8 @@ class CoreLoweringNativeTests(unittest.TestCase):
                          recorded(backend._reference_reject, 'message', 'E_NATIVE'))
         literal = self.owner.invoke('_native_globals', ())
         self.assertEqual(literal, {name: getattr(backend, name) for name in (
-            'WIDTHS', 'BYTE_RESOURCES', 'MAX_TEXT_BYTES', 'MAX_FRAME_BYTES')})
+            'WIDTHS', 'BYTE_RESOURCES', 'MAX_TEXT_BYTES', 'MAX_FRAME_BYTES',
+            'WORD_LOADS', 'WORD_STORES', 'WORD_MEMORY')})
         class Recorder:
             def __init__(self):
                 self.calls = []
@@ -303,20 +379,24 @@ class CoreLoweringNativeTests(unittest.TestCase):
             session.observe()
         with self.assertRaises(RuntimeError):
             session.step(ack)
-        for source_size, out_size, work_size in ((127, 320, 5120), (128, 319, 5120), (128, 320, 5119)):
+        output_extent, workspace_extent = self.owner.output_bytes, self.owner.workspace_bytes
+        for source_size, out_size, work_size in (
+                (127, output_extent, workspace_extent),
+                (128, output_extent - 1, workspace_extent),
+                (128, output_extent, workspace_extent - 1)):
             session = LoweringSession(self.owner, mode, ('mutbuf',))
             source = ctypes.create_string_buffer(session.initial)
-            output = ctypes.create_string_buffer(b'\xa5' * (320 + 32))
-            workspace = ctypes.create_string_buffer(b'\0' * (5120 + 32))
+            output = ctypes.create_string_buffer(b'\xa5' * (output_extent + 32))
+            workspace = ctypes.create_string_buffer(b'\0' * (workspace_extent + 32))
             before_source = bytes(source)
             result = self.owner.images[0]._entry(source, source_size,
                 ctypes.byref(output, 16), out_size, ctypes.byref(workspace, 16), work_size)
             self.assertEqual(result, ABI)
             self.assertEqual(bytes(source), before_source)
             self.assertEqual(bytes(output)[:16], b'\xa5' * 16)
-            self.assertEqual(bytes(output)[336:352], b'\xa5' * 16)
+            self.assertEqual(bytes(output)[16 + output_extent:32 + output_extent], b'\xa5' * 16)
             self.assertEqual(bytes(workspace)[:16], b'\0' * 16)
-            self.assertEqual(bytes(workspace)[5136:5152], b'\0' * 16)
+            self.assertEqual(bytes(workspace)[16 + workspace_extent:32 + workspace_extent], b'\0' * 16)
 
     def test_actual_native_return_then_foreign_failure_closes_every_continuation(self):
         mode = self.owner.modes['_words']['number']
@@ -456,7 +536,7 @@ class CoreLoweringNativeTests(unittest.TestCase):
                       str(self.manifest), str(request)], 'installed-execution', env)
         observed = json.loads(result.stdout)
         self.assertEqual(observed['status'], 'INSTALLED_CORE_LOWERING_PASS')
-        self.assertEqual(observed['units'], 32)
+        self.assertEqual(observed['units'], 33)
         (case / 'report.json').write_text(json.dumps(observed, indent=2, sort_keys=True) + '\n')
 
 

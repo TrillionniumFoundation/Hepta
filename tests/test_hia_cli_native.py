@@ -22,6 +22,7 @@ import zipfile
 from unittest.mock import patch
 
 from hepta import cli
+from hepta.hia_schema import LATEST_CORE_SCHEMA, PRIMITIVE_PROFILES
 from hepta.hia_cli_native import (
     NativeCli, CliSession, SOURCES, SELECTOR, STEP_MAGIC, CONTROL_SCHEMA,
     installed_cli, _print_parser_message,
@@ -105,6 +106,8 @@ class CliSourceTests(unittest.TestCase):
     def test_complete_regeneration_and_unchanged_native_profile(self):
         from hepta.hia_agent_assembly import render_assembly
         from tools import generate_hia_cli_control, generate_hia_cli_format
+        self.assertEqual(generate_hia_cli_control.SCHEMAS, tuple(PRIMITIVE_PROFILES))
+        self.assertEqual(generate_hia_cli_control.DEFAULTS[2], LATEST_CORE_SCHEMA)
         for name, generator in (("control", generate_hia_cli_control), ("format", generate_hia_cli_format)):
             with self.subTest(kernel=name):
                 document = generator.document()
@@ -492,6 +495,8 @@ class CliNativeTests(unittest.TestCase):
             ["catalog", "--schema"], ["catalog", "--schema", "bad"],
             ["catalog", "--sch=hepta.hia.program.v2"],
             ["catalog", "--schema", "hepta.hia.program.v1", "--schema", "hepta.hia.program.v8"],
+            ["catalog", "--schema", "hepta.hia.program.v8", "--schema", "hepta.hia.program.v9"],
+            ["catalog", "--schema", "hepta.hia.program.v99"],
             ["build", "x"], ["build", "--help", "--backend", "bad"],
             ["build", "--backend", "bad", "--help"], ["build", "x", "-o"],
             ["build", "x", "-oone", "--output=two"], ["build", "x", "-o=-leading"],
@@ -504,6 +509,10 @@ class CliNativeTests(unittest.TestCase):
             ["edit-batch-apply", "x", "--q", "q", "--r", "r"],
             ["impact", "x", "--request", "-not-a-value"], ["patch", "x", "--request=r", "--output", ""],
         ]
+        cases += [["catalog", "--schema", schema] for schema in PRIMITIVE_PROFILES]
+        default = self.assert_parse_same(["catalog"])
+        self.assertEqual(default[0][0], "namespace")
+        self.assertEqual(default[0][1]["schema"], LATEST_CORE_SCHEMA)
         cases += [[action, option] for action in cli.HIA_AGENT_ACTIONS for option in ("-h", "--help", "--he")]
         for argv in cases:
             with self.subTest(argv=argv):
@@ -647,6 +656,7 @@ class CliNativeTests(unittest.TestCase):
             ["edit-batch-query", "program.core.hepta", "--selections", "selections.json"],
             ["edit-batch-apply", "program.core.hepta", "--query", "batch.json", "--response", "batch-response.json"],
         ]
+        cases += [["catalog", "--schema", schema] for schema in PRIMITIVE_PROFILES]
         output_actions = {"import-assembly", "render-assembly", "normalize", "patch",
                           "edit-query", "edit-apply", "edit-batch-query", "edit-batch-apply"}
         cases += [argv + ["-o", "published"] for argv in cases if argv[0] in output_actions]

@@ -182,7 +182,10 @@ class V8IncrementalInterfaces(unittest.TestCase):
 
     def test_unknown_schema_or_resource_export_never_uses_cached_bodies(self):
         source = choose_loan()
-        for changed in (dict(source, schema="hepta.hia.program.v9"),
+        upgraded = dict(source, schema="hepta.hia.program.v9")
+        checked, _ = IncrementalVerifier(source).verify(upgraded)
+        self.assertEqual(checked.canonical_bytes, core.verify_program(upgraded).canonical_bytes)
+        for changed in (dict(source, schema="hepta.hia.program.v99"),
                         dict(source, exports=["entrypoint", "pick"])):
             session = IncrementalVerifier(source)
             expected = outcome(core.verify_program, changed)

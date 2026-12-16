@@ -6,8 +6,8 @@ from pathlib import Path
 import sys
 ROOT=Path(__file__).resolve().parents[1]
 if __package__ in {None,""}: sys.path.insert(0,str(ROOT))
-from tools.hia_selfhost_contract import SOURCE_FILES, CONTRACT_PATH, validate_contract
-BOOTSTRAP_FILES=(*SOURCE_FILES,CONTRACT_PATH)
+from tools.hia_selfhost_contract import bootstrap_source_files, CONTRACT_PATH, validate_contract
+BOOTSTRAP_FILES=(*bootstrap_source_files(),CONTRACT_PATH)
 
 def describe():
     contract=validate_contract()

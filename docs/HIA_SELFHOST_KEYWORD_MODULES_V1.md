@@ -35,7 +35,9 @@ compiler substitutes for these images.
 
 ## Exact semantics and private table
 
-All 98 token IDs, 300 through 397, remain. Records contain exact length, token
+All 98 original token IDs, 300 through 397, remain. Core v9 adds five entries,
+398 through 402, for the four word-memory instructions and its schema token.
+Records contain exact length, token
 ID and four complete little-endian words with keyword bytes and zero padding.
 Lookup preserves the 32-byte policy. An accepted token must match the exact
 length and all four complete words. An unequal length or earlier word stops
@@ -62,9 +64,12 @@ Source and output retain their 1 MiB caps. Workspace still requires at least
 1536 blocks total, 256 blocks per function, 8192 instructions, 2048 SSA names
 per function and 12000 fixups. The process-owner budget remains 180+3 seconds.
 
-The previously unused table interval is [1016592,1021888): 64 header bytes,
-33 buckets of 16 bytes and 98 records of 48 bytes, totalling 5296 bytes.
-There are 26688 unused bytes afterward.
+The table interval is [1016592,1022128): 64 header bytes, 33 buckets of 16 bytes
+and 103 records of 48 bytes, totalling 5536 bytes. The wire layout remains v1;
+the exact header count, extent, source and table hashes identify this inventory.
+The schema state uses [1048568,1048576), leaving 26440 unused bytes between the
+table and that final word. Initializer and semantic images must be regenerated
+and pinned together; an old 98-entry initializer fails the new exact header check.
 
 | Existing maximal region | End |
 | --- | --- |

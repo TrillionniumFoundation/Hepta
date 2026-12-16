@@ -1,7 +1,8 @@
 """Authoring-only complete Function lowering policy, compiled into HIA continuations.
 
-Runtime packages never execute or import this source. It preserves the exact608
-Function and helper AST as the explicit policy input, rather than replay outputs.
+Runtime packages never execute or import this source. It preserves the frozen v8
+Function and helper AST plus the independently frozen v9 word-memory branch.
+Only the two byte constants use an equivalent finite tuple construction.
 """
 
 def _reject(message, code="E_HIA_PROGRAM_NATIVE"):
@@ -272,6 +273,26 @@ class _Function:
                 done = self.label("drop_done")
                 self.load(args[0], "rdi"); c.test("rdi", "rdi"); c.jcc("e", done)
                 c.call("free"); c.label(done)
+        elif op in WORD_MEMORY:
+            self.load(args[0], 'rdx', 1)
+            self.load(args[1], 'rcx')
+            c.cmp('rcx', 'rdx')
+            self.fail_if('a')
+            c.sub('rdx', 'rcx')
+            self.compare_imm('rdx', 8)
+            self.fail_if('b')
+            self.load(args[0])
+            c.add('rax', 'rcx')
+            if op in WORD_LOADS:
+                c.load('rax', 'rax')
+                if WORD_LOADS[op] == 'big':
+                    c.emit(bytes((72, 15, 200)))
+                self.store(out[0])
+            else:
+                self.load(args[2], 'rcx')
+                if WORD_STORES[op] == 'big':
+                    c.emit(bytes((72, 15, 201)))
+                c.store('rax', 0, 'rcx')
         elif op in {"buffer.load", "buffer.store"}:
             self.load(args[0], "rdx", 1); self.load(args[1], "rcx")
             c.cmp("rcx", "rdx"); self.fail_if("ae")
@@ -457,4 +478,4 @@ class _Function:
         self.parent.frames.append((self.fn["name"], self.frame))
 
 def _native_globals():
-    return {'WIDTHS': {'i8': 8, 'i16': 16, 'i32': 32, 'i64': 64, 'u8': 8, 'u16': 16, 'u32': 32, 'u64': 64, 'isize': 64, 'usize': 64}, 'BYTE_RESOURCES': frozenset({'buffer', 'readbuf', 'mutbuf'}), 'MAX_TEXT_BYTES': 16777216, 'MAX_FRAME_BYTES': 65536}
+    return {'WIDTHS': {'i8': 8, 'i16': 16, 'i32': 32, 'i64': 64, 'u8': 8, 'u16': 16, 'u32': 32, 'u64': 64, 'isize': 64, 'usize': 64}, 'BYTE_RESOURCES': frozenset({'buffer', 'readbuf', 'mutbuf'}), 'MAX_TEXT_BYTES': 16777216, 'MAX_FRAME_BYTES': 65536, 'WORD_LOADS': {'buffer.load.u64.le': 'little', 'buffer.load.u64.be': 'big'}, 'WORD_STORES': {'buffer.store.u64.le': 'little', 'buffer.store.u64.be': 'big'}, 'WORD_MEMORY': frozenset({'buffer.load.u64.le', 'buffer.load.u64.be', 'buffer.store.u64.le', 'buffer.store.u64.be'})}

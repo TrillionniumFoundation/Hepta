@@ -37,18 +37,20 @@ class KeywordModuleSourceTests(unittest.TestCase):
                 position+=48
         self.assertEqual(position,candidate.TABLE_END)
         self.assertEqual(actual,{word.encode("ascii"):token for word,token in legacy.W.items()})
-        self.assertEqual(set(actual.values()),set(range(300,398)))
+        self.assertEqual(set(actual.values()),set(range(300,403)))
 
     def test_existing_maximal_regions_do_not_overlap_table(self):
         previous_end=0
         for name,start,size in candidate.WORKSPACE_REGIONS:
             with self.subTest(region=name):
                 self.assertGreaterEqual(start,previous_end)
-                self.assertLessEqual(start+size,candidate.TABLE_START)
+                self.assertLessEqual(start+size,candidate.LIMIT)
+                self.assertTrue(start+size <= candidate.TABLE_START or start >= candidate.TABLE_END)
             previous_end=start+size
-        self.assertEqual(previous_end,candidate.TABLE_START)
-        self.assertEqual(candidate.TABLE_END-candidate.TABLE_START,5296)
-        self.assertEqual(candidate.LIMIT-candidate.TABLE_END,26688)
+        self.assertEqual(previous_end,candidate.LIMIT)
+        self.assertEqual(candidate.WORKSPACE_REGIONS[-1],("schema_version",legacy.SCHEMA_STATE,8))
+        self.assertEqual(candidate.TABLE_END-candidate.TABLE_START,5536)
+        self.assertEqual(legacy.SCHEMA_STATE-candidate.TABLE_END,26440)
 
     def test_only_entry_keyword_and_scanner_call_change(self):
         self.assertEqual([n.name for n in self.original],[n.name for n in self.variant])

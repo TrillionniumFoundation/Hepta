@@ -223,7 +223,7 @@ def main():
         'public_control_mode_count': 27, 'abi_control_mode_count': 28,
         'private_fixture_modes': ['_native_globals'],
         'native_step_unit_index_basis': 'owner.images excludes literal pool; unit_index0 is core_lowering_000; bundle_image_index is unit_index+1; complete bundle index0 is core_lowering_pool.',
-        'component_denominator': 12, 'original_machine_denominator': 52,
+        'component_denominator': 13, 'original_machine_denominator': 52,
         'original_core_denominator': 55, 'original_methods_modified': False,
         'hosted_primitive_kinds': 18, 'Emitter_control_still_hosted': True,
         'default_activated': False, 'whole_native_claimed': False,
@@ -352,7 +352,7 @@ def main():
                                       for p, raw in inputs])
         with patch.object(NativeCoreLowering, 'invoke', invoke), patch.object(LoweringSession, 'step', step):
             for label, modules, count, expected_ids, guard_reference in (
-                ('component', COMPONENT_MODULES, 12, None, False),
+                ('component', COMPONENT_MODULES, 13, None, False),
                 ('original-machine', ORIGINAL_MODULES, 52, ORIGINAL_IDS, True),
                 ('original-core', CORE_MODULES, 55, CORE_IDS, True)):
                 if label not in expected_groups:

@@ -93,6 +93,7 @@ jobs:
               'tests.test_hia_program_selfhost.SelfhostBuildSourceTests',
               'tests.test_hia_selfhost_word_io.WordIOSourceTests',
               'tests.test_hia_selfhost_emitter_words.EmitterSourceTests',
+              'tests.test_hia_word_memory',
               'tests.test_hia_sha256_stream_native.Sha256StreamSourceTests',
               'tests.test_hia_sha256_native.Sha256HiaSourceTests',
               'tests.test_hia_json_preflight',
@@ -249,7 +250,24 @@ jobs:
           cargo fetch --locked --manifest-path rust/hia-core-shadow/Cargo.toml
           sha256sum --check "$RUNNER_TEMP/hia-rust-caller-inputs.sha256"
           git diff --exit-code -- rust/hia-core-shadow/Cargo.toml rust/hia-core-shadow/Cargo.lock
+      - name: Execute locked Rust shadow and v9 word-memory semantics
+        run: cargo test --locked --manifest-path rust/hia-core-shadow/Cargo.toml
       - run: python -B tools/replay_hia_selfhost_cold.py --output "$RUNNER_TEMP/hia-cold.json"
+      - name: Execute v9 through classic and keyword compiler layouts
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_word_memory_selfhost
+        env:
+          HEPTA_HIA_WORD_MEMORY_SELFHOST_EVIDENCE: ${{ runner.temp }}/hia-word-memory-layouts
+      - name: Execute v9 native backends and cross-target object qualification
+        run: >-
+          python -B tools/qualify_hia_word_memory.py
+          --compiler "$RUNNER_TEMP/hia-cold.cold/qualification.evidence/B3.image.bin"
+          --clang clang --output "$RUNNER_TEMP/hia-word-memory"
+      - name: Preserve v9 backend and layout evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-word-memory-evidence
+          path: ${{ runner.temp }}/hia-word-memory*
       - name: Separate keyword-module native delivery controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_keyword_delivery.KeywordDeliveryNativeTests
         env:

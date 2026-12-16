@@ -2423,6 +2423,57 @@
   },
   "features": [
     {
+      "alignment": "unaligned byte-buffer offsets accepted",
+      "area": "fixed_width_byte_memory",
+      "bounds": "offset <= length and 8 <= length - offset before pointer arithmetic or any byte access",
+      "compiler_source_uses_word_ops": false,
+      "effects": {
+        "load": [
+          "read",
+          "trap"
+        ],
+        "store": [
+          "write",
+          "trap"
+        ]
+      },
+      "existing_evidence": [
+        "tools.qualify_hia_word_memory.main",
+        "tests.test_hia_word_memory_selfhost.WordMemorySelfhostTests"
+      ],
+      "failed_store": "bounds trap before any store byte is written",
+      "hia_functions": {
+        "instruction": "f6",
+        "loan_access": "f52",
+        "word_memory": "f125"
+      },
+      "input_schema": "hepta.hia.program.v9",
+      "loans": "existing readable / exclusive writable loan guards; no alias or escape relaxation",
+      "native_json_assembly_frontend_input_schema": "hepta.hia.program.v8",
+      "native_json_frontends_expanded": false,
+      "new_witnesses": [
+        "word-memory-*"
+      ],
+      "offset_type": "usize (unsigned 64-bit Core scalar)",
+      "old_schema": "v8 and earlier reject all four operations",
+      "operations": [
+        "buffer.load.u64.le",
+        "buffer.load.u64.be",
+        "buffer.store.u64.le",
+        "buffer.store.u64.be"
+      ],
+      "optional_selected_core_policies_expanded": true,
+      "optional_selected_core_policy_scope": [
+        "instruction_policy",
+        "program_shape",
+        "core_admission",
+        "core_workspace_json"
+      ],
+      "status": "bounded_subset",
+      "value_type": "u64",
+      "width_bytes": 8
+    },
+    {
       "area": "scalar_types",
       "existing_evidence": [],
       "hia_functions": {
@@ -2460,6 +2511,8 @@
         "tools.hia_selfhost_resources.qualify_resources",
         "tools.hia_selfhost_bulk.qualify_bulk",
         "tools.hia_selfhost_loans.qualify_loans",
+        "tools.qualify_hia_word_memory.main",
+        "tests.test_hia_word_memory_selfhost.WordMemorySelfhostTests",
         "tests.test_hia_selfhost.SelfhostNativeTests.test_native_edges_reject_readonly_duplicates_but_calls_keep_legal_aliases"
       ],
       "hia_functions": {
@@ -2471,7 +2524,8 @@
         "loan_incoming": "f59",
         "loan_operation": "f54",
         "loan_transfer": "f61",
-        "operation": "f7"
+        "operation": "f7",
+        "word_memory": "f125"
       },
       "items": [
         "borrowed readbuf/mutbuf parameters",
@@ -2498,7 +2552,8 @@
         "existing-readonly-*",
         "swap-*",
         "bulk-*",
-        "loan-*"
+        "loan-*",
+        "word-memory-*"
       ],
       "status": "bounded_subset"
     },
@@ -2908,7 +2963,7 @@
       "status": "not_implemented"
     }
   ],
-  "general_core_opcode_count": 50,
+  "general_core_opcode_count": 54,
   "general_core_opcodes_outside_profile": [],
   "input_opcode_inventory_scope": "union of explicit output-format profiles; owned buffers support object/executable output and chains require selfhost_elf; opcode-name coverage does not imply all Core types or result shapes",
   "input_opcodes": [
@@ -2927,9 +2982,13 @@
     "buffer.fill_range",
     "buffer.len",
     "buffer.load",
+    "buffer.load.u64.be",
+    "buffer.load.u64.le",
     "buffer.move_within",
     "buffer.new",
     "buffer.store",
+    "buffer.store.u64.be",
+    "buffer.store.u64.le",
     "buffer.swap",
     "buffer.try_new",
     "call",
@@ -2980,8 +3039,12 @@
       "buffer.fill_range",
       "buffer.len",
       "buffer.load",
+      "buffer.load.u64.be",
+      "buffer.load.u64.le",
       "buffer.move_within",
       "buffer.store",
+      "buffer.store.u64.be",
+      "buffer.store.u64.le",
       "buffer.swap",
       "call",
       "compare.eq",
@@ -3022,9 +3085,13 @@
       "buffer.fill_range",
       "buffer.len",
       "buffer.load",
+      "buffer.load.u64.be",
+      "buffer.load.u64.le",
       "buffer.move_within",
       "buffer.new",
       "buffer.store",
+      "buffer.store.u64.be",
+      "buffer.store.u64.le",
       "buffer.swap",
       "buffer.try_new",
       "call",
@@ -3074,9 +3141,13 @@
       "buffer.fill_range",
       "buffer.len",
       "buffer.load",
+      "buffer.load.u64.be",
+      "buffer.load.u64.le",
       "buffer.move_within",
       "buffer.new",
       "buffer.store",
+      "buffer.store.u64.be",
+      "buffer.store.u64.le",
       "buffer.swap",
       "buffer.try_new",
       "call",
@@ -3268,6 +3339,10 @@
         464,
         472
       ],
+      "input_schema_workspace_bytes": [
+        1048568,
+        1048576
+      ],
       "instruction_results": 3,
       "instructions": 8192,
       "internal_frame_overhead_bytes": 576,
@@ -3374,7 +3449,7 @@
     "reference": "independent Core VM before B0; real kernel address-space failure and repeated release controls",
     "runtime": "HIA-emitted Linux mmap/munmap syscalls without allocator imports"
   },
-  "profile": "selfhost-core-linux-x86_64-v93-owned-buffer-exec",
+  "profile": "selfhost-core-linux-x86_64-v94-word-memory64-owned-buffer-exec",
   "rejected_inputs": [
     {
       "boundary": "grammar, types, SSA, control and resource admission",
@@ -5019,6 +5094,78 @@
       "general_core_expected": "rejected",
       "id": "invalid-module-name-7",
       "source_sha256": "3a4c85eec395e91bdadd80087db011469e3bf5d403b619475b1c3b886e667c35"
+    },
+    {
+      "boundary": "word memory requires the explicit v9 schema",
+      "general_core_expected": "rejected",
+      "id": "word-memory-old-v6-buffer.load.u64.le",
+      "source_sha256": "c1604530f59af1b91bcadfac43baf8ca231d6c9328e2fcf7d786f1cead3df865"
+    },
+    {
+      "boundary": "word memory requires the explicit v9 schema",
+      "general_core_expected": "rejected",
+      "id": "word-memory-old-v7-buffer.load.u64.le",
+      "source_sha256": "4865943ccceb81cfbc0b73f339f66aad5dac79c1208239d7e2ff546c962422a2"
+    },
+    {
+      "boundary": "word memory requires the explicit v9 schema",
+      "general_core_expected": "rejected",
+      "id": "word-memory-old-v8-buffer.load.u64.le",
+      "source_sha256": "b6da77ba2c2981c84097287ae926c91e086d0cec79f466440f597c04a5866c1e"
+    },
+    {
+      "boundary": "word memory requires the explicit v9 schema",
+      "general_core_expected": "rejected",
+      "id": "word-memory-old-v6-buffer.load.u64.be",
+      "source_sha256": "dd65729875abcde433a0141e8f2d3b6507d0e50bd4fd60bd48129770b1a9e46c"
+    },
+    {
+      "boundary": "word memory requires the explicit v9 schema",
+      "general_core_expected": "rejected",
+      "id": "word-memory-old-v7-buffer.load.u64.be",
+      "source_sha256": "ff3d412f649111ac77db51899729de841d625f35d867cd6523115cf4d08b44ea"
+    },
+    {
+      "boundary": "word memory requires the explicit v9 schema",
+      "general_core_expected": "rejected",
+      "id": "word-memory-old-v8-buffer.load.u64.be",
+      "source_sha256": "d32c989d8c9710241ce7ac23ebe133c43e73b8c3ff44dc947912663fe353798b"
+    },
+    {
+      "boundary": "word memory requires the explicit v9 schema",
+      "general_core_expected": "rejected",
+      "id": "word-memory-old-v6-buffer.store.u64.le",
+      "source_sha256": "34daac0b976d53e1f901020fc47b47ec90ceb7b7b13c50ba56596e9b01828ca5"
+    },
+    {
+      "boundary": "word memory requires the explicit v9 schema",
+      "general_core_expected": "rejected",
+      "id": "word-memory-old-v7-buffer.store.u64.le",
+      "source_sha256": "29902e6b542869fdc6f54d21ae1190faa88fefa6b1f51113a4e19d68a7ab09db"
+    },
+    {
+      "boundary": "word memory requires the explicit v9 schema",
+      "general_core_expected": "rejected",
+      "id": "word-memory-old-v8-buffer.store.u64.le",
+      "source_sha256": "ced8a01ef46d2f87ae601d6ee3ac8fced232e681d10757e04e797ce1773e8884"
+    },
+    {
+      "boundary": "word memory requires the explicit v9 schema",
+      "general_core_expected": "rejected",
+      "id": "word-memory-old-v6-buffer.store.u64.be",
+      "source_sha256": "0c6222ad11d9cf9f43e5c2de9ed800966dfa31d7e33e119095799f89c30bac90"
+    },
+    {
+      "boundary": "word memory requires the explicit v9 schema",
+      "general_core_expected": "rejected",
+      "id": "word-memory-old-v7-buffer.store.u64.be",
+      "source_sha256": "d9a05c4cc9a5ecb69f70b17ac03a10ca3640993dd828097fa2b57ca6ba2ce0a8"
+    },
+    {
+      "boundary": "word memory requires the explicit v9 schema",
+      "general_core_expected": "rejected",
+      "id": "word-memory-old-v8-buffer.store.u64.be",
+      "source_sha256": "f28301b8aa1665b42ac76f74b981426c960e761ff98566c6ef8df2995e50f9b7"
     }
   ],
   "run": {
@@ -5306,20 +5453,25 @@
   "source": {
     "authoring_map": {
       "path": "tools/generate_hia_selfhost.py",
-      "sha256": "ab4c25d7476a8efb1026984b3c6e1fe98707606e30ee01d2f926b1994e12f311"
+      "sha256": "69935bc6ad0adf636501d831926e65529dce5acc153040e0afb37a328871944b"
     },
     "compiler": {
       "path": "examples/hia_bootstrap/selfhost.hepta",
-      "sha256": "510783fa234defb5ea27c19f48463ceee7c0664f04283ad12bfe6d61d56f8c8b"
+      "sha256": "686229bded45b43e04fbba4a960b12d746a7b93a2663dc2639d86fb2c6324393"
     },
-    "semantic_support_sha256": "f5eaf189130436ae886c7b46d3af858a103bc39f20dab4e3d292e786273ffc1f",
+    "semantic_support_sha256": "457bc009c728a83c7d2e7039ad76d589ea5b58cfad62911c984fb1d9c2137fef",
     "support_projection_omits": [
       "source_identity"
     ]
   },
   "syntax": {
     "contract": {
+      "accepted_input_core": [
+        "hepta.hia.program.v8",
+        "hepta.hia.program.v9"
+      ],
       "block_names": "unique ASCII [A-Za-z_][A-Za-z_0-9]{0,127}; 256 declarations per function; declared entry at any source position; Core __hia_ prefix rejected",
+      "compiler_source_core": "hepta.hia.program.v8",
       "core": "hepta.hia.program.v8",
       "effect_clauses": "any ordered duplicate-free subset of alloc,read,write,trap, including effects()",
       "executable_module": "selfhost_exec",
@@ -5394,5 +5546,25 @@
       "noncontiguous-function",
       "unsupported-arbitrary-function-name"
     ]
+  },
+  "word_memory_scope": {
+    "bounds_and_allocator_qualification": "tools.qualify_hia_word_memory",
+    "finite_witnesses_are_all_input_correctness_proof": false,
+    "observation": "all eight result bytes and neighboring store canaries",
+    "old_schema_refusals": [
+      6,
+      7,
+      8
+    ],
+    "opcodes": [
+      "buffer.load.u64.le",
+      "buffer.load.u64.be",
+      "buffer.store.u64.le",
+      "buffer.store.u64.be"
+    ],
+    "positive_programs_per_compiler": 32,
+    "required_input_schema": "hepta.hia.program.v9",
+    "runtime_input_bytes": true,
+    "unaligned_offsets": true
   }
 }

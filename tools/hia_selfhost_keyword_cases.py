@@ -138,7 +138,7 @@ def qualify_initialization(directory,bundle,images,baseline,checks):
     observed=observe(directory,loaded,cases)
     rows={row["id"]:row for row in observed["cases"]}
     init=rows["initializer-only"]
-    checks["initializer_exact_5296_bytes"]=init["table_hex"]==table.hex()
+    checks["initializer_exact_table_bytes"]=init["table_hex"]==table.hex()
     checks["initializer_preserves_other_workspace_regions"]=init["workspace_outside_table_unchanged"]
     checks["initializer_preserves_source_and_output"]=init["source_unchanged"] and init["output_unchanged"]
     checks["all_initialization_and_keyword_results"]=all(rows[k]["core_u32"]==v for k,v in expected.items())
