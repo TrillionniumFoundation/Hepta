@@ -1,0 +1,28 @@
+--- unbound/observe_native_prepare.py
++++ bound/observe_native_prepare.py
+@@ -64,10 +64,10 @@
+                     'sha256': '24ca072ae67bab69709d23ae21467131225df11eeb7d7118820f2904f95f0179'}}
+ PREPARATION = OUT / 'preparation'
+ # Bind these literals only to the final source and its actual source53 original.
+-HEAD = None
+-SOURCE_COUNT = None
+-SOURCE_BYTES = None
+-TREE = None
++HEAD = '188b63b545d58d63db9e32061e982fd922ded3ed'
++SOURCE_COUNT = 11463
++SOURCE_BYTES = 714015403
++TREE = '74bf6f836d1ea6b94f4cef349d5264c8f8bd14ac'
+ PROFILE = 'current-base-ndu-v1'
+ SOURCE_PHASE_PROFILE = 'current-source-length-frame-v1'
+ FACTORY_PROFILE = 'current-word-factory-v1'
+--- unbound/workflow.yml
++++ bound/workflow.yml
+@@ -28,7 +28,7 @@
+         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+         with:
+           repository: TrillionniumFoundation/Hepta
+-          ref: UNBOUND_FINAL_PRIVATE_HEADER_SOURCE
++          ref: 188b63b545d58d63db9e32061e982fd922ded3ed
+           path: product
+           persist-credentials: false
+           fetch-depth: 1
