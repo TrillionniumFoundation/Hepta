@@ -1,0 +1,110 @@
+{
+  "absent_journal_phase_count": 32,
+  "aggregate_totals": {
+    "backrefs": 125393,
+    "chunks": 933434,
+    "fully_recorded_nodes": 267373,
+    "logical_bytes": 6264499834,
+    "physical_archive_bytes": 286342727,
+    "physical_journal_bytes": 332015695,
+    "recorded_op5_calls": 13763,
+    "recorded_op5_elapsed_ns": 203359152581,
+    "recorded_op5_timeout_count": 0
+  },
+  "analysis_result_pin": {
+    "bytes": 125540,
+    "git_blob": "3574a11c8f30d591f8667d38ada6fa2a66367337",
+    "sha256": "02463835e4a048a0aa49c845dc0352ddb86df89bda65c98d0ef9f8e8af02927e"
+  },
+  "format_complete_archives": 25,
+  "format_partial_archive_labels": [
+    "original-scalar-casts"
+  ],
+  "full_cold_passed": false,
+  "fully_recorded_phases": 26,
+  "installed_or_mcp_qualification_granted": false,
+  "job_id": 153676067273,
+  "observed_cpu_ticks_inside_owner": 28402,
+  "official_original_result": "FAIL",
+  "original_phase_workers": 2,
+  "original_work_budget_ns": 180000000000,
+  "partially_recorded_phases": [
+    {
+      "fully_recorded_nodes": 14950,
+      "label": "modified-names",
+      "planned_nodes": 19314
+    },
+    {
+      "fully_recorded_nodes": 14949,
+      "label": "original-names",
+      "planned_nodes": 19314
+    }
+  ],
+  "phase_costs_pin": {
+    "bytes": 96557,
+    "git_blob": "b14d18e0d8e4cf3d37f429da75925642513c5310",
+    "sha256": "222c3ff9b5ae58d7741bdfaff533b7d0c15125dde446cb61a92cc61edb067ddb"
+  },
+  "phase_plan_count": 60,
+  "planned_nodes": 479890,
+  "product_reexecuted": false,
+  "raw_originals_included": false,
+  "recorded_op5_child_returncodes": {
+    "-4": 472,
+    "0": 12997,
+    "2": 294
+  },
+  "recorded_op5_leaves_matched_to_trace": 13763,
+  "role_own_cpu_ticks": {
+    "invoked-leaf": {
+      "observed_own_cpu_notices": 13763,
+      "processes": 13763,
+      "stime_ticks": 37,
+      "utime_ticks": 12007
+    },
+    "master-scheduler": {
+      "observed_own_cpu_notices": 1,
+      "processes": 1,
+      "stime_ticks": 96,
+      "utime_ticks": 1916
+    },
+    "native-process-owner": {
+      "observed_own_cpu_notices": 1,
+      "processes": 1,
+      "stime_ticks": 14,
+      "utime_ticks": 22
+    },
+    "phase-archiver": {
+      "observed_own_cpu_notices": 25,
+      "processes": 26,
+      "stime_ticks": 155,
+      "utime_ticks": 5225
+    },
+    "phase-driver": {
+      "observed_own_cpu_notices": 28,
+      "processes": 28,
+      "stime_ticks": 1328,
+      "utime_ticks": 7602
+    },
+    "subprocess-owner": {
+      "observed_own_cpu_notices": 13763,
+      "processes": 13763,
+      "stime_ticks": 0,
+      "utime_ticks": 0
+    }
+  },
+  "run_attempt": 1,
+  "run_id": 49869637611,
+  "schema": "hepta.audit.cold1919.aggregate-reviewable-summary.v1",
+  "scope": [
+    "Counts summarize the original failed run; no changed deadline, worker count, phase set or replacement run.",
+    "Two-worker subprocess elapsed values overlap. Their sum is not wall time and must not be added to role CPU time.",
+    "Raw SIGCHLD own-process ticks are retained as units. strace comments indicate a 100-tick display convention, but no runner sysconf result was recorded. Quantization and one missing archiver notice undercount actual CPU.",
+    "A complete journal or archive format does not substitute for missing phase/master success receipts.",
+    "This small derived summary excludes original ZIP bytes, raw logs, per-process rows, source physical maps and signed download locations.",
+    "Journal operation success is distinct from a tested child return code. Complete op5 child returns include 0, 2 and -4; a nonzero child result needs its plan expectation and is not by itself an additional cold failure."
+  ],
+  "source_modified": false,
+  "source_sha": "352d4edc034859c31fc18eb33c47b36e7d79ee65",
+  "source_tree": "6af70ab8737fd0326fb34ca4b0a5728c84902939"
+}
