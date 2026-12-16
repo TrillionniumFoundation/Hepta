@@ -1,0 +1,189 @@
+{
+  "schema": "hepta.cold-frame-workspace-source-root-peer.v1",
+  "evidence": "ac28acd6d2be80b88fa2387993da591993ad681a",
+  "original_source": "1900c0382b5bd5a4fd4dc6d39f94f0c3a46b17b0",
+  "same_driver_author_in_current_candidate": "4a53fcfef34719ba55cb6491a5e1b84117e1d40f",
+  "full_inverse": [
+    {
+      "path": "driver-policy.py.txt",
+      "hunks": 3,
+      "original_bytes": 67761,
+      "original_blob": "4655f5a8c8a6faf92ad4752f9abfb605136dba94",
+      "candidate_bytes": 68674,
+      "candidate_blob": "ec5c74d021b82612363d5ea1940bdab889b9d917"
+    },
+    {
+      "path": "tools/generate_hia_cold_qualification_driver.py",
+      "hunks": 2,
+      "original_bytes": 51486,
+      "original_blob": "92718f688abe6fe4fe60a1abc96d9afe8cdf61ae",
+      "candidate_bytes": 51763,
+      "candidate_blob": "e4416d636233925184b5e790b63806fa8408b8d7"
+    }
+  ],
+  "functions": 73,
+  "unchanged_functions": 70,
+  "changed_functions": [
+    "copying",
+    "frame",
+    "view"
+  ],
+  "reviewed_guards": {
+    "frame_full_extent": 3144,
+    "copying_nonzero_full_extent": 888,
+    "view_index_exclusive": 128,
+    "view_base": 330000,
+    "view_stride": 24,
+    "view_max_extent": 333072
+  },
+  "zero_count_copying_original": true,
+  "short_or_out_of_scope_view_fallback_original": true,
+  "syscall_order_arguments_and_other_functions_unchanged": true,
+  "default_flag": false,
+  "source_ready_for_normal_render": true,
+  "pure_model": {
+    "cases": 9204,
+    "bounds_errors": 5525,
+    "elapsed_ns": 2461604406,
+    "readback_blob": "4c8396ea710654dd4ff22525b3348d4588707478",
+    "new_native_executions": 0
+  },
+  "limits": "Byte-store models do not prove HIA call-budget, VM tick or native-frame behavior under depleted budgets. Native normal compilation/execution and performance remain unqualified.",
+  "origin_correction": "aad702dce9a2203ef3f53a735bc75a8c14f90dc1",
+  "whole_cold_qualified": false,
+  "normal_source_render": {
+    "evidence": "cf6a85e222108a23ca61f8effc203eda21c9191c",
+    "result": {
+      "bytes": 118642,
+      "git_blob": "a61f399cb58024ac00e93844258770a4bd39f2b4"
+    },
+    "observer": {
+      "bytes": 7767,
+      "git_blob": "d5989adfc680c2623aabc786b2e2e1db392c54fd"
+    },
+    "status": "PASS",
+    "elapsed_ns": 8827567531,
+    "source_files": 82,
+    "actual_module_files": 79,
+    "before_after_bytes_and_physical_exact": true,
+    "full_observer_and_result_reviewed": true,
+    "shape_aggregates_independently_recomputed": true,
+    "products": {
+      "candidate.author.core.json": {
+        "bytes": 941417,
+        "git_blob": "461bb7bc104f10718a97e10a40f54a48643ebe46",
+        "sha256": "9d41ec042356ca5e77f7e75620ef7e4cf896bdebda795c59fca0a5f399f25e5a"
+      },
+      "candidate.canonical.core.json": {
+        "bytes": 941416,
+        "git_blob": "cacee8ea6e937b386799d98783c9bccfbfaf9139",
+        "sha256": "966b7088a4474b23e3243e4ea87885e46d0f1caf2990363058724c7290b0b941"
+      },
+      "candidate.hepta": {
+        "bytes": 380272,
+        "git_blob": "ca8f6517d884f0eae49cb0d053591fa96094de72",
+        "sha256": "e868ef50bc721bbce203eb32caddceaaaa1da9a54ac1737aeba478396e16630a"
+      },
+      "original.author.core.json": {
+        "bytes": 932221,
+        "git_blob": "81d8159d2f879057ea23318fd6a5722360cd00d6",
+        "sha256": "6ef3226fcfae7405d485674b9cb141e84427c3e44bdc7f7bf199ddf183940c2d"
+      },
+      "original.canonical.core.json": {
+        "bytes": 932220,
+        "git_blob": "6acd5d9c3f5605d290fd6065b2256fa07e8a790f",
+        "sha256": "d9cb5cc75f8f509655d2332aeb12dcc9a8ac507ec3aae6259edf0c4566a7edd1"
+      },
+      "original.hepta": {
+        "bytes": 376461,
+        "git_blob": "c76d2d21e392ad024ddfd9fade4af4692414d048",
+        "sha256": "cf190d253431fac254f92354d4f3389edd0a93bab93b2bf7d6105c86b7f9b40c"
+      }
+    },
+    "shapes": {
+      "candidate": {
+        "blocks": 1293,
+        "functions": 73,
+        "highest_numeric_ssa": 1423,
+        "maximum_edge_arguments": 12,
+        "ops": 6360,
+        "ops_and_terms": 7653,
+        "rows": [
+          {
+            "blocks": 5,
+            "calls": 9,
+            "highest_numeric_ssa": 76,
+            "maximum_edge_arguments": 7,
+            "name": "f50",
+            "ops": 47,
+            "ops_and_terms": 52,
+            "policy_name": "copying"
+          },
+          {
+            "blocks": 5,
+            "calls": 11,
+            "highest_numeric_ssa": 91,
+            "maximum_edge_arguments": 7,
+            "name": "f55",
+            "ops": 65,
+            "ops_and_terms": 70,
+            "policy_name": "frame"
+          },
+          {
+            "blocks": 4,
+            "calls": 3,
+            "highest_numeric_ssa": 61,
+            "maximum_edge_arguments": 5,
+            "name": "f57",
+            "ops": 33,
+            "ops_and_terms": 37,
+            "policy_name": "view"
+          }
+        ]
+      },
+      "original": {
+        "blocks": 1286,
+        "functions": 73,
+        "highest_numeric_ssa": 1423,
+        "maximum_edge_arguments": 12,
+        "ops": 6280,
+        "ops_and_terms": 7566,
+        "rows": [
+          {
+            "blocks": 3,
+            "calls": 8,
+            "highest_numeric_ssa": 43,
+            "maximum_edge_arguments": 7,
+            "name": "f50",
+            "ops": 23,
+            "ops_and_terms": 26,
+            "policy_name": "copying"
+          },
+          {
+            "blocks": 3,
+            "calls": 10,
+            "highest_numeric_ssa": 50,
+            "maximum_edge_arguments": 7,
+            "name": "f55",
+            "ops": 30,
+            "ops_and_terms": 33,
+            "policy_name": "frame"
+          },
+          {
+            "blocks": 1,
+            "calls": 3,
+            "highest_numeric_ssa": 16,
+            "maximum_edge_arguments": 0,
+            "name": "f57",
+            "ops": 12,
+            "ops_and_terms": 13,
+            "policy_name": "view"
+          }
+        ]
+      }
+    },
+    "native_calls": 0,
+    "vm_calls": 0,
+    "budget_equivalence_claimed": false
+  }
+}
