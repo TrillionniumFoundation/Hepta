@@ -1,0 +1,50 @@
+--- preserved-source001/hepta/hia_current_budgeted_core_contract.py
++++ source002/hepta/hia_current_budgeted_core_contract.py
+@@ -12,13 +12,13 @@
+ from .hia_current_budgeted_word_contract import frame_bytes, enter_budget, _signature
+ 
+ PROFILE = "hia.current-budgeted-core-slots.v1-linux-x86_64"
+-INPUT_SCHEMA = "hepta.hia.bc-json.v1"
++INPUT_SCHEMA = "hepta.hia.bp-json.v1"
+ REQUEST_SCHEMA = "hepta.hia.current-budgeted-core-requests.v1"
+ CURRENT_PROFILE = "hepta.hia.current-compiler-complete-modules.v1"
+-MAGIC = int.from_bytes(b"HIACBC01", "little")
+-LINK_MAGIC = int.from_bytes(b"HIACLC01", "little")
+-ABI_MAGIC = int.from_bytes(b"HIACCA01", "little")
+-ELF_FLAGS = int.from_bytes(b"HCC1", "little")
++MAGIC = int.from_bytes(b"HIACPC01", "little")
++LINK_MAGIC = int.from_bytes(b"HIACPL01", "little")
++ABI_MAGIC = int.from_bytes(b"HIACPA01", "little")
++ELF_FLAGS = int.from_bytes(b"HCP1", "little")
+ NAMESPACE_PREFIX = b".hia_budget_core_slots_v1."
+ PUBLIC_PREFIX = b".hia_budget_core_v1_r6m7m7_r3_e0e_p"
+ MAX_CALL_DEPTH = 256
+--- preserved-source001/hepta/hia_current_budgeted_core_native.py
++++ source002/hepta/hia_current_budgeted_core_native.py
+@@ -62,7 +62,7 @@
+     if (magic != MAGIC or version != 1 or not 1 <= module_size <= 128
+             or imports > 127 or exports > 128 or not 1 <= source_size <= OUTPUT_LIMIT
+             or zero1 != 0 or zero2 != 0):
+-        raise ValueError('invalid fixed HIACBC01 packet header')
++        raise ValueError('invalid fixed HIACPC01 packet header')
+     offset = 64 + module_size
+     if offset > len(packet):
+         raise ValueError('truncated HIA module name')
+--- preserved-source001/tests/test_hia_current_budgeted_core_profile.py
++++ source002/tests/test_hia_current_budgeted_core_profile.py
+@@ -134,9 +134,12 @@
+     def test_old_profiles_remain_distinct_and_no_target_qualification_claimed(self):
+         from hepta import hia_current_budgeted_loop_contract as old
+         from hepta import hia_current_budgeted_core_native as native
+-        self.assertNotEqual(contract.PROFILE, old.PROFILE)
+-        self.assertNotEqual(contract.MAGIC, old.MAGIC)
+-        self.assertNotEqual(contract.ELF_FLAGS, old.ELF_FLAGS)
++        from hepta import hia_current_budgeted_cfg_contract as old_cfg
++        from hepta import hia_current_budgeted_word_contract as old_word
++        for retained_profile in (old, old_cfg, old_word):
++            for field in ("PROFILE", "INPUT_SCHEMA", "MAGIC", "LINK_MAGIC", "ABI_MAGIC", "ELF_FLAGS",
++                          "NAMESPACE_PREFIX", "PUBLIC_PREFIX"):
++                self.assertNotEqual(getattr(contract, field), getattr(retained_profile, field), field)
+         self.assertEqual((native.LIMIT, native.LINK_LIMIT, native.LINK_WORKSPACE), (1 << 20, 8 << 20, 16 << 20))
+         with self.assertRaises(ValueError):
+             native.public_entry_symbol("f0", 2)

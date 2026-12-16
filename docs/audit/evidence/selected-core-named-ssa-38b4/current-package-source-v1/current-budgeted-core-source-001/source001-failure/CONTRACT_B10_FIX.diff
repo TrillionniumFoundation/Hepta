@@ -1,0 +1,11 @@
+--- author001/contract.py
++++ fixed/contract.py
+@@ -182,7 +182,7 @@
+                 if target == function["name"]:
+                     _require(target == "f45" and signature["params"] == ["mutbuf", "mutbuf", "u64", "u64"]
+                              and signature["returns"] == ["u64"]
+-                             and bi == 10 and oi == 5 and oi == len(block["ops"]) - 1
++                             and block["id"] == "b10" and oi == 5 and oi == len(block["ops"]) - 1
+                              and block["term"] == {"op": "ret", "values": [outs[0]["name"]]},
+                              "self call is not the actual budgeted f45 tail site")
+                     self_calls.append({"block": block["id"], "operation": oi,

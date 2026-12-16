@@ -1,0 +1,2044 @@
+--- retained/docs/HIA_CURRENT_BUDGETED_LOOP_PROFILE.md
++++ candidate/docs/HIA_CURRENT_BUDGETED_CORE_PROFILE.md
+@@ -1,96 +1,112 @@
+-# Current compiler mixed-resource loop profile
++# Complete current compiler module profile
+ 
+-This independent profile extends the current three-register budget ABI to the
+-actual `f112 → f39` dependency closure. It keeps the word and forward-CFG profiles
+-unchanged. Its source is the fixed 477,114-byte current compiler source already
+-identified by the admitted projection contract. The complete 127-function Core
+-is admitted before selecting the two functions; a projected function is not a
+-replacement for that admission.
++`hia.current-budgeted-core-slots.v1-linux-x86_64` is a separate module ABI and
++source relationship for all 127 functions of the fixed current compiler
++`examples/hia_bootstrap/selfhost.hepta` (Git blob
++`939ff2b759465793faab3d48725ef51a84fb9028`). The old scalar, borrowed, word, CFG
++and mixed-resource loop profiles and their existing qualification remain intact.
++This profile does not accept their object markers or manifests.
+ 
+-## Exact source slice
++## Complete source admission and real partition
+ 
+-| Function | Complete interface | Blocks | Operations | Dependencies |
+-| --- | --- | ---: | ---: | --- |
+-| `f112` | `readbuf, mutbuf, u64 → u64`, read/write/trap | 8 | 28 | two calls to `f39` |
+-| `f39` | `mutbuf, u64 → u64`, read/write/trap | 1 | 27 | none |
++The public request interface admits the complete original primitive v9 Core
++before deriving module data. It then compares every requested projection against
++a fresh derivation from those exact source bytes. A serialized projection is
++data and is never used as an admission capability.
+ 
+-The actual back edge is `f112.b7 → f112.b3`. It carries the ordered read-only and
+-mutable descriptors followed by four scalar values, including the incremented
+-loop index. The source compares two ranges of a read-only buffer, using lengths
+-and offsets loaded from the mutable descriptor. The bounded byte count and the
+-increment are actual source operations; this profile does not introduce a new
+-loop-fuel register or claim general termination.
++The complete source has 127 functions, 1,526 blocks and 8,183 operations. Original
++limits stay 128 function records, 1,536 blocks, 8,192 instructions, 2,048 local
++values, 16 parameters and 12,000 relocations. A deterministic dependency-first
++walk from `f0`, excluding only its already identified self edge at `f45`, assigns
++the first 64 complete functions to `compiler_core_helpers`. The remaining 63
++form `compiler_core_frontend`. The helper module is dependency closed. The
++front module imports 54 real helper interfaces: its definitions plus imports
++total 117, within the original 128-record bound. No fake body or import stub
++enters the original admitted Core.
+ 
+-The complete import interface retains parameter types **and parameter names**,
+-return types and effects. This slice does not introduce a returned loan. The
+-request binds the original whole Core, exact projection, original function
+-indices, each complete JSON request, and the actual imported function interface.
++The partition uses the existing projection's named `dependency-closure` mode,
++whose old `whole_program_coverage` field therefore remains false. A separate
++comparison establishes that this particular `f0` closure contains all 127
++actual current functions and that no source function was omitted or duplicated.
++This does not change the meaning of the old projection field.
+ 
+-## Separate object and link domain
++## Positional scalar and resource parameters
+ 
+-The input schema is `hepta.hia.bl-json.v1`; the internal symbol namespace is
+-`.hia_budget_loop_slots_v1.`. Packet, linker and descriptor magic values are
+-`HIACBL01`, `HIACLL01` and `HIACLA01`, and the ELF flag is `HCL1`. Public roots
+-use `.hia_budget_loop_v1_r6m7_r1_e0e_p` and the actual parameter count. These
+-identities prevent selection of an old two-pointer or forward-only CFG object.
++This ABI keeps each complete logical argument at its actual parameter index in
++a 16-byte slot. Scalar values occupy the first word. `readbuf` and `mutbuf`
++occupy pointer and length words. Parameters may be interleaved: the real `f110`
++signature is `bool, mutbuf, u64`, and its resource is at position 1 rather than
++at the start of its argument list.
+ 
+-Every internal function has either a `mutbuf` prefix or an ordered
+-`readbuf, mutbuf` prefix, followed by up to the original sixteen total parameters.
+-Each logical argument occupies sixteen bytes. The read-only and mutable resource
+-arguments both contain a pointer and length. Public entry descriptors encode
+-types 6 and 7 followed by type 1 scalars. No read-only argument is accepted where
+-the actual imported signature requires a mutable argument.
++Within each function, every block preserves the ordered subsequence of the
++function's resource origins and their read/write types. Edges check all source
++and destination types, stage the entire argument list, and only then overwrite
++destination slots. This preserves parallel-copy behavior, including loop back
++edges and scalar permutations. Every mutable call argument denotes a distinct
++live symbolic origin. A static origin relation does not prove that independently
++supplied pointer/length regions are physically separate or owned by the caller.
+ 
+-All blocks retain their function's same ordered resource prefix. A block edge
+-checks every source and destination type, function identity and resource origin.
+-It stages **all** arguments before writing any destination slot, including both
+-words of either descriptor. Back edges use the retained block relocations. These
+-rules establish symbolic origin preservation, not runtime physical disjointness
+-or storage ownership; overlapping external buffers are not declared impossible.
++Full parameter names, types, results, effects and any `return_loans` field remain
++in the original projection interfaces. This particular current source has no
++returned loans or resource-valued operation results. The profile explicitly
++rejects those unsupported interfaces instead of silently discarding them.
+ 
+-Byte loads accept the original read-only or mutable descriptor. Byte stores still
+-require a mutable descriptor and retain their individual bounds checks. The
+-existing explicit word load remains restricted to a mutable descriptor. The
+-unsigned `compare.ne` and `compare.lt` additions produce booleans. Checked shifts
+-retain the original trapping guard. Resource-valued operation results remain
+-outside this profile.
++## Complete shared operation domain
+ 
+-## Active-call budget and unchanged capacities
++The finite object owner supports the 26 operation kinds used by this source.
++Relative to the loop owner it adds `bool.and`, `bool.or`, `select`, `buffer.len`,
++`buffer.fill_range`, `buffer.store.u64.le`, `compare.ge` and `compare.le`.
++It also handles the real `usize -> u64` and `u64 -> u32` wrapping casts.
+ 
+-The original prologue, frame formula and argument-copy definitions are reused
+-byte for byte. The prologue checks and subtracts `((frame_bytes + 16) << 9) | 1`
+-before its frame and user-memory effects, keeps the remaining budget at `rbp-16`,
+-and preserves the result pointer at `rbp-8`. The eighteen-byte public wrapper
+-initializes the original `3221225728` budget once. Internal calls reload the
+-parent's already-debited remainder. Local loop edges neither allocate another
+-frame nor debit or refill that value.
++Loads and stores retain their own descriptor checks before deriving addresses.
++A word access checks `offset <= extent` and then `extent - offset >= 8`, avoiding
++an overflowing addition. A range fill first checks offset, then count against
++the remaining extent; an empty valid range skips address derivation and access.
++Writes require a mutable descriptor. Previous effects survive a later trap.
++Checked shifts retain the original unsigned 64-bit count check; count 64 or
++greater traps. `select` preserves the ordered true and false values and their
++full scalar width. These are emitter implementation boundaries, not an ISA
++proof or a physical pointer-validity guarantee.
+ 
+-This budget limits active stack and call depth; it is **not instruction or loop
+-fuel**. Sibling calls may reuse a parent's remainder. The existing call-graph
+-admission still rejects recursive module cycles. General recursive compiler
+-closure is not claimed.
++## Call budget and the one self SCC
+ 
+-The global limits remain 128 function records, 1,536 block records, 8,192
+-instructions, sixteen arguments, the original SSA/relocation/node capacities,
+-six MiB of active call stack and depth 256. The old forward-CFG profile still
+-accepts at most five blocks per selected function. The new explicit profile
+-accepts up to eight blocks, fitting the existing allocated tables; this is a new
+-accepted source shape, not a larger table or wider old-profile qualification.
+-Its object input/output, link and workspace caps remain one, eight and sixteen
+-MiB respectively.
++Internal calls pass the slot pointer in RDI, result pointer in RSI and the
++already-debited active-path budget in RDX. The existing prologue checks the
++remaining depth and `frame + 16` stack allowance before stack probing or user
++memory effects, then saves the remainder at `[RBP-16]`. An internal call reloads
++that saved remainder. It never replenishes the budget at a module boundary.
++Sibling calls reuse their parent's remainder; the budget is not total execution
++fuel.
+ 
+-## Normal validation and qualification boundary
++The fixed source has one recursive SCC, exactly `f45`, and one direct self call
++at block 10, operation 5, immediately returned. Source preparation checks that
++full relation. The native owner admits a self edge only for the exact `f45`
++identifier in `compiler_core_helpers` with the original two-mutbuf/two-u64
++interface. All inter-function cycles still fail the retained call-graph check.
++The original invalid-target scan and all other graph checks remain present.
+ 
+-The three normal authors emit separate frontend, object and linker HIA files.
+-Their rendered assembly must pass complete Core admission at the original
+-author capacities. Source-only controls use the real compiler closure and reject
+-source/projection rebinding, read-only stores, changed resource edge order,
+-unknown targets and read-to-mutable call promotion. They also compare the actual
+-retained budget, staging, checked-shift and relocation definitions.
++That self edge is emitted as an ordinary call with the callee prologue and
++budget debit. It is not changed into a tail jump. Exhausted depth or active
++stack still traps. Local block edges allocate no new frame, do not debit or
++refill RDX and do not establish loop termination. General recursive modules
++and unbounded execution are outside this profile.
+ 
+-Actual native compilation of those owners, their consumption of the two real
+-module requests and the resulting object/link data flow require separate,
+-source-bound observations. Source controls and image-manifest metadata are not
+-machine-code correctness proofs. An old CFG build receipt does not qualify this
+-profile. The linked OS entry remains a trap. No final ELF execution, installed
+-entry, whole-compiler self-rebuild or absolute machine safety is asserted here.
++## Explicit public compiler entry
++
++Only the public root has the exact `readbuf, mutbuf, mutbuf -> u32` interface and
++read/write/trap mask 14. Its separately named 18-byte wrapper initializes the
++original `(6 MiB << 9) | 256` budget once and calls the actual root body. Its
++internal symbol namespace, public name prefix, packet magic, ELF marker and
++256-byte descriptor are distinct from every retained profile.
++
++The OS entry remains `ud2`; it is not the pointer/slot ABI. Linking checks the
++actual objects, typed import/export names, relocations, wrapper bytes and final
++descriptor. The result pointer is a caller-owned logical slot; the `u32` value
++is normalized before storage. Neither the marker nor a manifest establishes
++compiler correctness, ownership, cold qualification or loaded-code safety.
++
++The component interface keeps the existing 1 MiB object input/output bounds,
++8 MiB link representation bound and 16 MiB link workspace. Normal component
++observations retain full source-to-Core-to-wire-to-flat producer receipts and
++the complete frontend packet -> object -> linker data flow. The final linked
++ELF is inspected as bytes; it is not executed or installed by this profile.
+--- retained/hepta/hia_current_budgeted_loop_contract.py
++++ candidate/hepta/hia_current_budgeted_core_contract.py
+@@ -1,10 +1,9 @@
+-"""Independent source-bound f112/f39 loop and mixed-resource data contract.
+-
+-The full original Core is admitted before projection. Each edge preserves the
+-ordered readbuf/mutbuf origins and stages all arguments before any copy.
+-RDX limits active call depth and stack bytes, not loop iterations or fuel.
+-Symbolic origins do not establish runtime physical disjointness or ownership.
+-No compiler, module target, VM or installed entry is executed here.
++"""Complete current-compiler module requests, after one full Core admission.
++
++This is an independent finite source profile. It preserves real parameter
++positions, ordered resource subsequences, interfaces and block-edge copies.
++Symbolic resource origins do not establish physical separation or ownership.
++The one current self SCC stays a budget-debiting call, never an unbudgeted jump.
+ """
+ from __future__ import annotations
+ import copy
+@@ -12,42 +11,40 @@
+ from . import hia_admitted_core_projection as projection
+ from .hia_current_budgeted_word_contract import frame_bytes, enter_budget, _signature
+ 
+-PROFILE = "hia.current-budgeted-loop-slots.v1-linux-x86_64"
+-INPUT_SCHEMA = "hepta.hia.bl-json.v1"
+-REQUEST_SCHEMA = "hepta.hia.current-budgeted-loop-requests.v1"
+-CURRENT_PROFILE = "hepta.hia.current-compiler-loop-slice.v1"
+-MAGIC = int.from_bytes(b"HIACBL01", "little")
+-LINK_MAGIC = int.from_bytes(b"HIACLL01", "little")
+-ABI_MAGIC = int.from_bytes(b"HIACLA01", "little")
+-ELF_FLAGS = int.from_bytes(b"HCL1", "little")
+-NAMESPACE_PREFIX = b".hia_budget_loop_slots_v1."
+-PUBLIC_PREFIX = b".hia_budget_loop_v1_r6m7_r1_e0e_p"
++PROFILE = "hia.current-budgeted-core-slots.v1-linux-x86_64"
++INPUT_SCHEMA = "hepta.hia.bp-json.v1"
++REQUEST_SCHEMA = "hepta.hia.current-budgeted-core-requests.v1"
++CURRENT_PROFILE = "hepta.hia.current-compiler-complete-modules.v1"
++MAGIC = int.from_bytes(b"HIACPC01", "little")
++LINK_MAGIC = int.from_bytes(b"HIACPL01", "little")
++ABI_MAGIC = int.from_bytes(b"HIACPA01", "little")
++ELF_FLAGS = int.from_bytes(b"HCP1", "little")
++NAMESPACE_PREFIX = b".hia_budget_core_slots_v1."
++PUBLIC_PREFIX = b".hia_budget_core_v1_r6m7m7_r3_e0e_p"
+ MAX_CALL_DEPTH = 256
+ MAX_CALL_STACK_BYTES = 6 << 20
+ CALL_BUDGET = (MAX_CALL_STACK_BYTES << 9) | MAX_CALL_DEPTH
+ MAX_BYTES = 8 << 20
+-MAX_PROFILE_BLOCKS = 8
++MAX_PROFILE_BLOCKS = 256
+ CURRENT_SOURCE = projection.CURRENT_SOURCE
+-CURRENT_PARTITION = (
+-    b'{"schema":"hepta.hia.core-module-partition.v1","scope":"dependency-closure",'
+-    b'"root":"f112","modules":[{"name":"compiler_compare_token","functions":["f112"]},'
+-    b'{"name":"compiler_u32_read","functions":["f39"]}]}'
+-)
++SCALARS = frozenset(("u64", "usize", "u32", "u8", "bool"))
++RESOURCES = frozenset(("readbuf", "mutbuf"))
+ OPERATIONS = frozenset((
+-    "const", "call", "int.cast", "buffer.load", "buffer.load.u64.le", "buffer.store",
++    "const", "call", "int.cast", "buffer.load", "buffer.load.u64.le",
++    "buffer.store", "buffer.store.u64.le", "buffer.fill_range", "buffer.len",
+     "int.shl.checked", "int.shr.checked", "int.add.wrap", "int.sub.wrap", "int.mul.wrap",
+     "bit.and", "bit.or", "bit.xor", "compare.eq", "compare.gt", "compare.ne", "compare.lt",
++    "compare.le", "compare.ge", "bool.and", "bool.or", "select",
+ ))
+-SCALARS = frozenset(("u64", "usize", "u8", "bool"))
+-
+-
+-class CurrentBudgetedLoopRejected(ValueError):
++
++
++class CurrentBudgetedCoreRejected(ValueError):
+     pass
+ 
+ 
+ def _require(condition, message):
+     if not condition:
+-        raise CurrentBudgetedLoopRejected(message)
++        raise CurrentBudgetedCoreRejected(message)
+ 
+ 
+ def _wire(value):
+@@ -58,142 +55,205 @@
+     return projection._pin(raw)
+ 
+ 
+-def project_current_compiler_loop_slice(source_bytes):
+-    """Admit all original 127 functions, then project the exact two-function closure."""
++def _calls(function):
++    return [op["attrs"]["function"] for block in function["blocks"]
++            for op in block["ops"] if op["op"] == "call"]
++
++
++def _partition(document):
++    """Deterministic dependency-closed low module; no synthetic declarations."""
++    functions = {fn["name"]: fn for fn in document["functions"]}
++    _require(len(functions) == 127 and "f0" in functions, "complete current function inventory differs")
++    seen, active, order, self_calls = set(), set(), [], []
++
++    def visit(name):
++        _require(name in functions, "absent complete-Core callee")
++        _require(name not in active, "mutual recursive SCC is outside this profile")
++        if name in seen:
++            return
++        seen.add(name)
++        active.add(name)
++        for target in _calls(functions[name]):
++            if target == name:
++                _require(name == "f45", "only the actual f45 self SCC is admitted")
++                self_calls.append(name)
++            else:
++                visit(target)
++        active.remove(name)
++        order.append(name)
++
++    visit("f0")
++    _require(seen == set(functions) and self_calls == ["f45"],
++             "the complete root closure or sole self-call differs")
++    low = set(order[:64])
++    _require("f45" in low and all(set(_calls(functions[n])) <= low for n in low),
++             "helper module must be a closed actual dependency domain")
++    ordered = [f["name"] for f in document["functions"]]
++    return {"schema": projection.PARTITION_SCHEMA, "scope": "dependency-closure", "root": "f0",
++            "modules": [
++                {"name": "compiler_core_frontend", "functions": [n for n in ordered if n not in low]},
++                {"name": "compiler_core_helpers", "functions": [n for n in ordered if n in low]},
++            ]}
++
++
++def project_current_compiler_core(source_bytes):
+     raw = projection._bytes(source_bytes, "current compiler source")
+     _require(_pin(raw) == {k: CURRENT_SOURCE[k] for k in ("bytes", "sha256", "git_blob")},
+-             "current compiler source differs from the fixed source profile")
++             "current source differs from the fixed complete-compiler profile")
+     admitted = projection.assemble_program(raw)
+-    return projection._project_checked(admitted, CURRENT_PARTITION,
++    partition = _partition(admitted.as_dict())
++    return projection._project_checked(admitted, _wire(partition),
+                                        {"kind": CURRENT_PROFILE, "source": dict(CURRENT_SOURCE)})
+ 
+ 
+-def check_current_loop_projection(source_bytes, projection_bytes):
+-    raw = projection._bytes(projection_bytes, "loop projection")
+-    expected = project_current_compiler_loop_slice(source_bytes)
+-    _require(raw == expected.projection_bytes,
+-             "loop projection differs from the complete actual source relation")
++def check_current_core_projection(source_bytes, projection_bytes):
++    raw = projection._bytes(projection_bytes, "complete current projection")
++    expected = project_current_compiler_core(source_bytes)
++    _require(raw == expected.projection_bytes, "projection differs from the complete actual source relation")
+     return expected
+ 
+ 
+-def _resource_count(signature):
++def _resource_positions(signature):
+     params = signature["params"]
+-    count = 2 if params[:2] == ["readbuf", "mutbuf"] else 1 if params[:1] == ["mutbuf"] else 0
+-    _require(count in (1, 2) and len(params) <= 16
+-             and all(t == "u64" for t in params[count:])
+-             and signature["returns"] == ["u64"]
++    _require(1 <= len(params) <= 16 and all(t in SCALARS | RESOURCES for t in params)
++             and signature["returns"] in (["u64"], ["u32"])
+              and "return_loans" not in signature
++             and len(signature["param_names"]) == len(params)
+              and len(signature["effects"]) == 3
+              and set(signature["effects"]) == {"read", "write", "trap"},
+-             "outside the explicit readbuf/mutbuf or mutbuf/u64 signature")
+-    return count
+-
+-
+-def _loop_function(function, signatures):
+-    """Narrow the already-admitted body to the independent object's exact domain."""
++             "outside the explicit complete current scalar/borrowed signature")
++    positions = [i for i, t in enumerate(params) if t in RESOURCES]
++    _require(len(positions) <= 3, "more than three source resource parameters")
++    return positions
++
++
++def _core_function(function, signatures):
+     signature = _signature(function)
+-    resource_count = _resource_count(signature)
++    resource_positions = _resource_positions(signature)
++    resource_types = [signature["params"][i] for i in resource_positions]
+     blocks = function["blocks"]
+     _require(1 <= len(blocks) <= MAX_PROFILE_BLOCKS and function["entry"] == blocks[0]["id"]
+-             and blocks[0]["params"] == function["params"], "CFG entry differs")
++             and blocks[0]["params"] == function["params"], "complete CFG entry differs")
+     indexes = {b["id"]: i for i, b in enumerate(blocks)}
+     _require(len(indexes) == len(blocks), "duplicate CFG block")
+-    reachable = {blocks[0]["id"]}
+-    records = []
++    reachable, records, self_calls = {blocks[0]["id"]}, [], []
+     for bi, block in enumerate(blocks):
+-        _require(block["id"] in reachable and len(block["params"]) <= 16,
+-                 "unreachable block or excessive block parameters")
+         params = block["params"]
+-        _require(len(params) >= resource_count
+-                 and [p["type"] for p in params[:resource_count]] == signature["params"][:resource_count]
+-                 and all(p["type"] in SCALARS for p in params[resource_count:]),
+-                 "each block must retain the same ordered resource prefix")
++        _require(block["id"] in reachable and len(params) <= 16, "unreachable or oversized block")
++        actual_resources = [p for p in params if p["type"] in RESOURCES]
++        _require([p["type"] for p in actual_resources] == resource_types
++                 and all(p["type"] in SCALARS | RESOURCES for p in params),
++                 "each block must preserve the ordered resource subsequence")
+         types = {p["name"]: p["type"] for p in params}
+-        origins = {p["name"]: i for i, p in enumerate(params[:resource_count])}
++        origins = {p["name"]: i for i, p in enumerate(actual_resources)}
+         _require(len(types) == len(params), "duplicate block parameter")
+-        for operation in block["ops"]:
++        for oi, operation in enumerate(block["ops"]):
+             op, args, outs, attrs = (operation[k] for k in ("op", "args", "out", "attrs"))
+-            _require(op in OPERATIONS and all(a in types for a in args), "unsupported operation or absent value")
+-            if op == "buffer.store":
+-                _require(not outs and len(args) == 3 and attrs == {}
+-                         and args[0] in origins and types[args[0]] == "mutbuf" and types[args[1]] == "usize"
+-                         and types[args[2]] == "u8", "byte store must use a live original descriptor")
++            _require(op in OPERATIONS and all(a in types for a in args),
++                     "unsupported operation or absent source value")
++            if op in ("buffer.store", "buffer.store.u64.le", "buffer.fill_range"):
++                expected_types = ["mutbuf", "usize", "u8" if op == "buffer.store" else "u64"]
++                if op == "buffer.fill_range":
++                    expected_types = ["mutbuf", "usize", "usize", "u8"]
++                _require(not outs and attrs == {} and [types[a] for a in args] == expected_types
++                         and args[0] in origins, "write must use its live original mutable descriptor")
+                 continue
+             _require(len(outs) == 1 and outs[0]["type"] in SCALARS
+-                     and outs[0]["name"] not in types, "unsupported or duplicate operation result")
++                     and outs[0]["name"] not in types, "unsupported or duplicate result")
+             out_type = outs[0]["type"]
+             if op in ("buffer.load", "buffer.load.u64.le"):
+                 _require(len(args) == 2 and attrs == {} and args[0] in origins
+                          and types[args[1]] == "usize"
+-                         and (op == "buffer.load" or types[args[0]] == "mutbuf")
+-                         and out_type == ("u8" if op == "buffer.load" else "u64"),
+-                         "load must use a live original descriptor")
++                         and out_type == ("u8" if op == "buffer.load" else "u64"), "load interface differs")
++            elif op == "buffer.len":
++                _require(len(args) == 1 and attrs == {} and args[0] in origins and out_type == "usize",
++                         "length must use its live original descriptor")
+             elif op == "call":
+                 target = attrs.get("function")
+-                _require(set(attrs) == {"function"} and target in signatures and target != function["name"],
+-                         "call leaves the exact finite closure")
++                _require(set(attrs) == {"function"} and target in signatures, "call leaves complete source")
+                 callee = signatures[target]
+-                nr = _resource_count(callee)
+-                _require([types[a] for a in args] == callee["params"] and out_type == "u64"
+-                         and all(a in origins for a in args[:nr])
+-                         and len({origins[a] for a in args[:nr]}) == nr,
+-                         "call signature or distinct symbolic resource origins differ")
++                positions = _resource_positions(callee)
++                _require([types[a] for a in args] == callee["params"] and [out_type] == callee["returns"],
++                         "call full scalar/resource/return signature differs")
++                resource_args = [args[i] for i in positions]
++                _require(all(a in origins for a in resource_args)
++                         and len({origins[a] for a in resource_args}) == len(resource_args),
++                         "call aliases symbolic original resources")
++                if target == function["name"]:
++                    _require(target == "f45" and signature["params"] == ["mutbuf", "mutbuf", "u64", "u64"]
++                             and signature["returns"] == ["u64"]
++                             and block["id"] == "b10" and oi == 5 and oi == len(block["ops"]) - 1
++                             and block["term"] == {"op": "ret", "values": [outs[0]["name"]]},
++                             "self call is not the actual budgeted f45 tail site")
++                    self_calls.append({"block": block["id"], "operation": oi,
++                                       "lowering": "call; callee debits saved remainder"})
+             elif op == "int.cast":
+                 pair = (types[args[0]], out_type) if len(args) == 1 else ()
+                 _require(attrs == {"mode": "wrap"} and pair in
+-                         (("u64", "usize"), ("u8", "u64"), ("u64", "u8")), "unsupported cast")
+-            elif op in ("int.shl.checked", "int.shr.checked"):
+-                _require(attrs == {} and len(args) == 2 and out_type == "u64"
+-                         and all(types[a] == "u64" for a in args), "checked shift types differ")
+-            elif op in ("compare.eq", "compare.gt", "compare.ne", "compare.lt"):
++                         (("u64", "usize"), ("u8", "u64"), ("u64", "u8"),
++                          ("usize", "u64"), ("u64", "u32")), "unsupported current cast")
++            elif op in ("compare.eq", "compare.ne", "compare.lt", "compare.le", "compare.gt", "compare.ge"):
+                 _require(attrs == {} and len(args) == 2 and out_type == "bool"
+-                         and all(types[a] == "u64" for a in args), "comparison types differ")
++                         and types[args[0]] == types[args[1]]
++                         and (types[args[0]] == "u64" or
++                              (types[args[0]] == "bool" and op in ("compare.eq", "compare.ne"))),
++                         "comparison types differ")
++            elif op in ("bool.and", "bool.or"):
++                _require(attrs == {} and [types[a] for a in args] == ["bool", "bool"]
++                         and out_type == "bool", "boolean types differ")
++            elif op == "select":
++                _require(attrs == {} and [types[a] for a in args] == ["bool", "u64", "u64"]
++                         and out_type == "u64", "select true/false types differ")
+             elif op != "const":
+-                _require(attrs == {} and len(args) == 2 and out_type in ("u64", "usize", "u8")
+-                         and all(types[a] == out_type for a in args), "arithmetic types differ")
++                _require(attrs == {} and [types[a] for a in args] == ["u64", "u64"]
++                         and out_type == "u64", "current arithmetic/checked shift types differ")
+             else:
+                 _require(not args and set(attrs) == {"value"}, "constant shape differs")
+             types[outs[0]["name"]] = out_type
+         term = block["term"]
+         if term["op"] == "ret":
+-            values = term["values"]
+-            _require(len(values) == 1 and types.get(values[0]) == "u64", "CFG result must be one u64")
++            _require([types.get(v) for v in term["values"]] == signature["returns"], "result signature differs")
+             edges = []
+         elif term["op"] == "jump":
+             edges = [{"target": term["target"], "args": term["args"]}]
+         elif term["op"] == "branch":
+-            _require(types.get(term["cond"]) == "bool", "CFG branch requires a boolean")
++            _require(types.get(term["cond"]) == "bool", "branch requires a boolean")
+             edges = [term["then"], term["else"]]
+         else:
+-            raise CurrentBudgetedLoopRejected("unsupported CFG terminator")
++            raise CurrentBudgetedCoreRejected("unsupported CFG terminator")
+         for arm, edge in enumerate(edges):
+             target, args = edge["target"], edge["args"]
+-            _require(target in indexes, "loop edge must remain in the same complete function")
++            _require(target in indexes, "edge must remain in its complete function")
+             target_params = blocks[indexes[target]]["params"]
+             _require(len(args) == len(target_params)
+-                     and all(types.get(a) == p["type"] for a, p in zip(args, target_params))
+-                     and [origins.get(a) for a in args[:resource_count]] == list(range(resource_count)),
+-                     "edge changes the resource prefix, order or complete scalar signature")
++                     and all(types.get(a) == p["type"] for a, p in zip(args, target_params)),
++                     "edge complete scalar/resource types differ")
++            resource_args = [a for a in args if types[a] in RESOURCES]
++            _require([origins.get(a) for a in resource_args] == list(range(len(resource_types))),
++                     "edge changes ordered resource origins")
+             reachable.add(target)
+             records.append({"from": block["id"], "arm": arm, "to": target,
+-                            "resource_origins": list(range(resource_count)), "arguments": list(args),
++                            "resource_origins": list(range(len(resource_types))), "arguments": list(args),
+                             "target_parameters": copy.deepcopy(target_params), "parallel_copy_required": True,
+                             "back_edge": indexes[target] <= bi})
+-    return {"signature": signature, "resource_count": resource_count, "edges": records,
+-            "back_edges": [row for row in records if row["back_edge"]],
+-            "loop_iteration_fuel_provided": False}
+-
+-
+-def prepare_current_loop_object_requests(source_bytes, projection_bytes):
+-    checked = check_current_loop_projection(source_bytes, projection_bytes)
++    return {"signature": signature, "resource_parameter_positions": resource_positions,
++            "edges": records, "self_calls": self_calls, "loop_iteration_fuel_provided": False}
++
++
++def prepare_current_core_object_requests(source_bytes, projection_bytes):
++    checked = check_current_core_projection(source_bytes, projection_bytes)
+     plan, core = json.loads(checked.projection_bytes), json.loads(checked.canonical_core)
+-    _require(core["schema"] == "hepta.hia.program.v9", "the actual v9 source is required")
++    _require(core["schema"] == "hepta.hia.program.v9", "actual v9 source required")
+     functions = {f["name"]: f for f in core["functions"]}
+     selected = [f for m in plan["modules"] for f in m["projected_core"]["functions"]]
+-    _require([f["name"] for f in selected] == ["f112", "f39"], "this profile binds exactly f112/f39")
+-    signatures = {f["name"]: _signature(f) for f in selected}
+-    finite = {f["name"]: _loop_function(f, signatures) for f in selected}
+-    _require(signatures["f112"]["params"] == ["readbuf", "mutbuf", "u64"], "public two-resource root signature differs")
++    _require(len(selected) == len(functions) == 127 and {f["name"] for f in selected} == set(functions)
++             and not plan["omitted_function_indices"], "complete current coverage differs")
++    signatures = {name: _signature(fn) for name, fn in functions.items()}
++    relations = {name: _core_function(fn, signatures) for name, fn in functions.items()}
++    _require(sum(len(r["self_calls"]) for r in relations.values()) == 1,
++             "the complete current self-call count differs")
++    _require(signatures["f0"]["params"] == ["readbuf", "mutbuf", "mutbuf"]
++             and signatures["f0"]["returns"] == ["u32"], "public compiler signature differs")
+     requests = []
+     for module in plan["modules"]:
+         module_core = copy.deepcopy(module["projected_core"])
+@@ -201,12 +261,12 @@
+         for declaration in module["imports"]:
+             actual = _signature(functions[declaration["symbol"]])
+             _require(actual == declaration["signature"] == signatures[declaration["symbol"]],
+-                     "import differs from the complete actual target signature")
++                     "import differs from complete actual target interface")
+             interfaces.append({"target": declaration["symbol"], "signature": copy.deepcopy(actual)})
+             imports.append({"alias": declaration["alias"], "module": declaration["module"],
+                             "symbol": declaration["symbol"], "params": actual["params"],
+                             "returns": actual["returns"], "effects": actual["effects"]})
+-        public = ["f112"] if any(f["name"] == "f112" for f in module_core["functions"]) else []
++        public = ["f0"] if any(f["name"] == "f0" for f in module_core["functions"]) else []
+         if public:
+             module_core["exports"] = public
+         _require(len(module_core["functions"]) + len(imports) <= 128, "definitions plus imports exceed 128")
+@@ -216,10 +276,10 @@
+                          "output_profile": "elf" if public else "flat", "public_roots": public,
+                          "actual_import_interfaces": interfaces, "json_input": request,
+                          "json_input_pin": _pin(_wire(request)), "source_function_indices": module["function_indices"]})
+-    return _wire({"schema": REQUEST_SCHEMA, "status": "SOURCE_LOOP_REQUESTS_UNEXECUTED",
++    return _wire({"schema": REQUEST_SCHEMA, "status": "SOURCE_COMPLETE_CORE_REQUESTS_UNEXECUTED",
+         "source": dict(CURRENT_SOURCE), "projection": _pin(checked.projection_bytes),
+         "core": _pin(checked.canonical_core), "actual_signatures": signatures,
+-        "loop_relations": finite, "module_requests": requests,
++        "core_relations": relations, "module_requests": requests,
+         "call_contract": {"profile": PROFILE, "input_magic": MAGIC, "link_magic": LINK_MAGIC,
+             "descriptor_magic": ABI_MAGIC, "elf_flags": ELF_FLAGS,
+             "internal_symbol_namespace": NAMESPACE_PREFIX.decode(), "public_root_symbol_prefix": PUBLIC_PREFIX.decode(),
+@@ -227,19 +287,20 @@
+             "frame_formula": "(local_slots + 2) * 16 + 640", "callee_debit": "((frame_bytes + 16) << 9) | 1",
+             "root_initial_budget": CALL_BUDGET, "max_call_depth": MAX_CALL_DEPTH, "max_call_stack_bytes": MAX_CALL_STACK_BYTES,
+             "internal_call_budget_source": "caller's already-debited saved rbp-16; never refill",
+-            "public_wrapper_bytes": 18, "public_root_resource_parameters": 2, "public_root_result": "u64",
+-            "os_entry": "trap", "edges": "lexically reachable blocks with same-function back edges; preserve typed ordered resource prefix; parallel copy",
+-            "loop_iteration_fuel_provided": False,
++            "public_wrapper_bytes": 18, "public_root_parameters": ["readbuf", "mutbuf", "mutbuf"],
++            "public_root_result": "u32", "os_entry": "trap",
++            "self_scc": ["f45"], "self_call_lowering": "call, with callee prologue and budget debit",
++            "self_tail_jump_optimization_used": False, "loop_iteration_fuel_provided": False,
+             "local_edge_budget_reinitialization": False,
+-            "stores": "each byte store checks its own original descriptor bounds; earlier effects survive a later trap",
+             "symbolic_origins_establish_physical_disjointness": False, "storage_ownership_established": False,
+             "general_recursive_modules_supported": False},
+-        "whole_core_admitted": True, "object_emitted": False, "linked": False,
+-        "target_executed": False, "native_abi_qualified": False, "old_profile_qualification_inherited": False})
+-
+-
+-def check_current_loop_object_requests(source_bytes, projection_bytes, requests_bytes):
+-    projection._bytes(requests_bytes, "loop requests")
+-    expected = prepare_current_loop_object_requests(source_bytes, projection_bytes)
+-    _require(requests_bytes == expected, "loop requests differ from the complete source relation")
+-    return expected
++        "whole_core_admitted": True, "all_127_current_functions_projected_once": True,
++        "object_emitted": False, "linked": False, "target_executed": False,
++        "native_abi_qualified": False, "old_profile_qualification_inherited": False})
++
++
++def check_current_core_object_requests(source_bytes, projection_bytes, request_bytes):
++    raw = projection._bytes(request_bytes, "complete Core object requests")
++    expected = prepare_current_core_object_requests(source_bytes, projection_bytes)
++    _require(raw == expected, "requests differ from complete current source and actual imports")
++    return json.loads(expected)
+--- retained/hepta/hia_current_budgeted_loop_native.py
++++ candidate/hepta/hia_current_budgeted_core_native.py
+@@ -17,7 +17,7 @@
+ import re
+ import struct
+ from .hia_json_decode_native import arena_sizes
+-from .hia_current_budgeted_loop_contract import (
++from .hia_current_budgeted_core_contract import (
+     PROFILE, INPUT_SCHEMA, MAGIC, LINK_MAGIC, ABI_MAGIC, ELF_FLAGS, PUBLIC_PREFIX,
+     CALL_BUDGET, MAX_CALL_DEPTH, MAX_CALL_STACK_BYTES,
+ )
+@@ -28,17 +28,17 @@
+ from .hia_native_helpers import _decode, _path, _read
+ 
+ SOURCES = {
+-    'current-budgeted-loop-object': _source_resource_path('examples/hia_bootstrap/current_budgeted_loop_object.hepta'),
+-    'current-budgeted-loop-frontend': _source_resource_path('examples/hia_bootstrap/current_budgeted_loop_frontend.hepta'),
+-    'current-budgeted-loop-linker': _source_resource_path('examples/hia_bootstrap/current_budgeted_loop_linker.hepta'),
++    'current-budgeted-core-object': _source_resource_path('examples/hia_bootstrap/current_budgeted_core_object.hepta'),
++    'current-budgeted-core-frontend': _source_resource_path('examples/hia_bootstrap/current_budgeted_core_frontend.hepta'),
++    'current-budgeted-core-linker': _source_resource_path('examples/hia_bootstrap/current_budgeted_core_linker.hepta'),
+ }
+-SOURCE = SOURCES['current-budgeted-loop-object']
+-FRONTEND_SOURCE = SOURCES['current-budgeted-loop-frontend']
+-LINK_SOURCE = SOURCES['current-budgeted-loop-linker']
+-SCHEMA = 'hepta.hia.current-budgeted-loop-object-native.v1'
+-FRONTEND_SCHEMA = 'hepta.hia.current-budgeted-loop-frontend-native.v1'
+-LINK_SCHEMA = 'hepta.hia.current-budgeted-loop-linker-native.v1'
+-BUILD_PROFILE = 'hia.current-budgeted-loop-module-native.v1-linux-x86_64'
++SOURCE = SOURCES['current-budgeted-core-object']
++FRONTEND_SOURCE = SOURCES['current-budgeted-core-frontend']
++LINK_SOURCE = SOURCES['current-budgeted-core-linker']
++SCHEMA = 'hepta.hia.current-budgeted-core-object-native.v1'
++FRONTEND_SCHEMA = 'hepta.hia.current-budgeted-core-frontend-native.v1'
++LINK_SCHEMA = 'hepta.hia.current-budgeted-core-linker-native.v1'
++BUILD_PROFILE = 'hia.current-budgeted-core-module-native.v1-linux-x86_64'
+ LIMIT = OUTPUT_LIMIT = 1 << 20
+ LINK_LIMIT = 8 << 20
+ LINK_WORKSPACE = 16 << 20
+@@ -48,7 +48,7 @@
+ 
+ def public_entry_symbol(entry: str, argument_count: int) -> bytes:
+     if (type(entry) is not str or re.fullmatch('[A-Za-z_][A-Za-z_0-9]{0,63}', entry) is None
+-            or type(argument_count) is not int or not 2 <= argument_count <= 16):
++            or type(argument_count) is not int or argument_count != 3):
+         raise ValueError('borrowed entry requires its explicit bounded signature')
+     return PUBLIC_PREFIX + format(argument_count, '02x').encode('ascii') + b'.' + entry.encode('ascii')
+ 
+@@ -62,7 +62,7 @@
+     if (magic != MAGIC or version != 1 or not 1 <= module_size <= 128
+             or imports > 127 or exports > 128 or not 1 <= source_size <= OUTPUT_LIMIT
+             or zero1 != 0 or zero2 != 0):
+-        raise ValueError('invalid fixed HIACBL01 packet header')
++        raise ValueError('invalid fixed HIACPC01 packet header')
+     offset = 64 + module_size
+     if offset > len(packet):
+         raise ValueError('truncated HIA module name')
+@@ -89,7 +89,7 @@
+     return packet[offset:]
+ 
+ 
+-class NativeCurrentBudgetedLoopFrontend(NativeHiaJsonImage):
++class NativeCurrentBudgetedCoreFrontend(NativeHiaJsonImage):
+     """Same borrowed three-buffer ABI; a distinct source/image/schema."""
+ 
+     def pack_module(self, wire: bytes, *, max_nodes: int = MAX_NODES,
+@@ -184,15 +184,15 @@
+     nor maps/executes the linked image.
+     """
+     if (type(payload) is not bytes or not 4096 + ABI_BYTES <= len(payload) <= LINK_LIMIT
+-            or type(argument_count) is not int or not 2 <= argument_count <= 16):
++            or type(argument_count) is not int or argument_count != 3):
+         raise ValueError('invalid explicit borrowed link result')
+     words = struct.unpack_from('<32Q', payload, len(payload) - ABI_BYTES)
+     image_size, entry_at, entry_size, begin, end, argc = words[2], words[4], words[5], words[6], words[7], words[8]
+-    codes = (6, 7) + (1,) * (argument_count - 2) + (0,) * (16 - argument_count)
++    codes = (6, 7, 7) + (0,) * 13
+     if (words[:2] != (ABI_MAGIC, 1) or image_size != len(payload) - ABI_BYTES
+             or words[3] != 232 or begin != 256 or entry_size != 18
+             or not begin <= entry_at < end <= image_size or entry_size > end - entry_at
+-            or argc != argument_count or words[9:12] != (16, 1, 14)
++            or argc != argument_count or words[9:12] != (16, 3, 14)
+             or words[12:28] != codes or words[28] != ELF_FLAGS or words[30] != ABI_BYTES):
+         raise ValueError('borrowed descriptor bounds/signature differ')
+     image = payload[:image_size]
+@@ -218,14 +218,14 @@
+         raise ValueError('linked borrowed body target differs')
+     descriptor = payload[-ABI_BYTES:]
+     binding = {
+-        'schema': 'hepta.hia.current-budgeted-loop-slot-entry.v1', 'profile': PROFILE,
++        'schema': 'hepta.hia.current-budgeted-core-slot-entry.v1', 'profile': PROFILE,
+         'image_sha256': sha256(image).hexdigest(), 'image_bytes': len(image),
+         'descriptor_sha256': sha256(descriptor).hexdigest(),
+         'descriptor_bytes': ABI_BYTES, 'payload_sha256': sha256(payload).hexdigest(),
+         'os_entry_offset': 232, 'os_entry_action': 'trap',
+         'callable_offset': entry_at, 'callable_bytes': entry_size,
+         'rx_begin': begin, 'rx_end': end, 'logical_slot_bytes': 16,
+-        'parameters': ['readbuf', 'mutbuf'] + ['u64'] * (argc - 2), 'returns': ['u64'],
++        'parameters': ['readbuf', 'mutbuf', 'mutbuf'], 'returns': ['u32'],
+         'effects': ['read', 'write', 'trap'], 'c_adapter': 'u32 status(void *slots, void *result)',
+         'pointer_ownership_established': False,
+         'symbolic_origins_establish_physical_disjointness': False,
+@@ -237,7 +237,7 @@
+     }
+     return image, descriptor, binding
+ 
+-class NativeCurrentBudgetedLoopObject(NativeHiaJsonImage):
++class NativeCurrentBudgetedCoreObject(NativeHiaJsonImage):
+     def emit_module(self, packet: bytes) -> bytes:
+         if type(packet) is not bytes or not 64 <= len(packet) <= LIMIT:
+             raise ValueError('borrowed module packet exceeds unchanged 1 MiB input')
+@@ -252,7 +252,7 @@
+                 raise RuntimeError('borrowed object refusal modified output')
+             if result == 0xfffffffe:
+                 raise OverflowError('borrowed object exceeds unchanged capacity')
+-            raise ValueError('outside finite forward-CFG/prefix-mutbuf module profile')
++            raise ValueError('outside complete current-Core/positional-resource module profile')
+         if not 64 <= result <= LIMIT:
+             raise RuntimeError('borrowed object producer returned an invalid full-width length')
+         obj = output.raw[:result]
+@@ -264,12 +264,12 @@
+         return obj
+ 
+ 
+-class NativeCurrentBudgetedLoopLinker(NativeHiaJsonImage):
++class NativeCurrentBudgetedCoreLinker(NativeHiaJsonImage):
+     def link(self, objects: tuple[bytes, ...], entry: bytes, *, argument_count: int) -> bytes:
+         if (type(objects) is not tuple or not 1 <= len(objects) <= 64
+                 or any(type(obj) is not bytes or not 64 <= len(obj) <= LIMIT for obj in objects)
+                 or type(entry) is not bytes or not 1 <= len(entry) <= 128
+-                or type(argument_count) is not int or not 2 <= argument_count <= 16):
++                or type(argument_count) is not int or argument_count != 3):
+             raise ValueError('outside explicit borrowed linker input profile')
+         packet = (struct.pack('<4Q', LINK_MAGIC, len(objects), len(entry), argument_count)
+                   + entry + b''.join(struct.pack('<Q', len(obj)) + obj for obj in objects))
+@@ -296,13 +296,13 @@
+         return payload
+ 
+ 
+-class CurrentBudgetedLoopImageSelection:
++class CurrentBudgetedCoreImageSelection:
+     """Closed image roles with complete manifest/source/image custody."""
+     def __init__(self, role: str, manifest_path, expected_sha256: str):
+         roles = {
+-            'current-budgeted-loop-object': (SOURCE, SCHEMA, NativeCurrentBudgetedLoopObject),
+-            'current-budgeted-loop-frontend': (FRONTEND_SOURCE, FRONTEND_SCHEMA, NativeCurrentBudgetedLoopFrontend),
+-            'current-budgeted-loop-linker': (LINK_SOURCE, LINK_SCHEMA, NativeCurrentBudgetedLoopLinker),
++            'current-budgeted-core-object': (SOURCE, SCHEMA, NativeCurrentBudgetedCoreObject),
++            'current-budgeted-core-frontend': (FRONTEND_SOURCE, FRONTEND_SCHEMA, NativeCurrentBudgetedCoreFrontend),
++            'current-budgeted-core-linker': (LINK_SOURCE, LINK_SCHEMA, NativeCurrentBudgetedCoreLinker),
+         }
+         if type(role) is not str or role not in roles:
+             raise ValueError('unknown borrowed borrowed image role')
+--- retained/tests/test_hia_current_budgeted_loop_profile.py
++++ candidate/tests/test_hia_current_budgeted_core_profile.py
+@@ -1,168 +1,154 @@
+-"""Actual-source loop/interface controls; no VM, native code or target execution."""
+-import ast
++"""Source and data controls; no native image, target, VM or installed entry."""
++from __future__ import annotations
+ import copy
+ import json
+ from pathlib import Path
+-import re
+ import unittest
+-
+-from hepta import hia_current_budgeted_loop_contract as contract
+-from hepta import hia_current_budgeted_cfg_contract as retained_contract
+-from tools import hia_current_budgeted_loop_author as author
+-from tools import generate_hia_current_budgeted_loop_object as object_author
+-from tools import generate_hia_current_budgeted_cfg_object as retained_object
+-from tools import generate_hia_selfhost as current
+-from tools import hia_scalar_module_support as limits
++from hepta import hia_current_budgeted_core_contract as contract
++from tools import generate_hia_current_budgeted_core_object as author
++from tools import generate_hia_current_budgeted_loop_object as retained
++from tools.hia_current_budgeted_word_author import definition
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ 
+ 
+-class CurrentBudgetedLoopTests(unittest.TestCase):
++class CurrentCompleteCoreDataControls(unittest.TestCase):
+     @classmethod
+     def setUpClass(cls):
+-        cls.actual = (ROOT / contract.CURRENT_SOURCE['path']).read_bytes()
+-        cls.projection = contract.project_current_compiler_loop_slice(cls.actual)
+-        cls.complete = json.loads(cls.projection.canonical_core)
+-        cls.functions = {f['name']: f for f in cls.complete['functions']}
+-        cls.requests_raw = contract.prepare_current_loop_object_requests(
+-            cls.actual, cls.projection.projection_bytes)
++        cls.source = (ROOT / contract.CURRENT_SOURCE["path"]).read_bytes()
++        cls.projection = contract.project_current_compiler_core(cls.source)
++        cls.core = json.loads(cls.projection.canonical_core)
++        cls.plan = json.loads(cls.projection.projection_bytes)
++        cls.requests_raw = contract.prepare_current_core_object_requests(cls.source, cls.projection.projection_bytes)
+         cls.requests = json.loads(cls.requests_raw)
+-        cls.signatures = cls.requests['actual_signatures']
++        cls.functions = {f["name"]: f for f in cls.core["functions"]}
+ 
+-    def test_full_admission_and_real_two_function_loop_closure(self):
+-        self.assertEqual(len(self.complete['functions']), 127)
+-        rows = self.requests['module_requests']
+-        self.assertEqual([r['source_function_indices'] for r in rows], [[112], [39]])
+-        bodies = [r['json_input']['core']['functions'][0] for r in rows]
+-        self.assertEqual(bodies, [self.functions[n] for n in ('f112', 'f39')])
+-        self.assertEqual([len(f['blocks']) for f in bodies], [8, 1])
+-        self.assertEqual([sum(len(b['ops']) for b in f['blocks']) for f in bodies], [28, 27])
+-        relation = self.requests['loop_relations']['f112']
+-        self.assertEqual(len(relation['back_edges']), 1)
+-        edge = relation['back_edges'][0]
+-        self.assertEqual((edge['from'], edge['to']), ('b7', 'b3'))
+-        self.assertEqual(edge['arguments'], ['v64', 'v65', 'v67', 'v68', 'v69', 'v73'])
+-        self.assertTrue(all(e['resource_origins'] == [0, 1] and e['parallel_copy_required']
+-                            for e in relation['edges']))
+-        self.assertFalse(relation['loop_iteration_fuel_provided'])
++    def test_complete_real_inventory_and_dependency_closed_partition(self):
++        self.assertEqual(len(self.functions), 127)
++        self.assertEqual(sum(len(f["blocks"]) for f in self.functions.values()), 1526)
++        self.assertEqual(sum(len(b["ops"]) for f in self.functions.values() for b in f["blocks"]), 8183)
++        self.assertEqual([len(m["projected_core"]["functions"]) for m in self.plan["modules"]], [63, 64])
++        self.assertEqual([len(m["imports"]) for m in self.plan["modules"]], [54, 0])
++        self.assertEqual([m["function_records_including_imports"] for m in self.plan["modules"]], [117, 64])
++        self.assertEqual(self.plan["omitted_function_indices"], [])
++        self.assertFalse(self.plan["whole_program_coverage"])
++        self.assertTrue(self.requests["all_127_current_functions_projected_once"])
+ 
+-    def test_complete_actual_import_and_mixed_public_signature(self):
+-        rows = self.requests['module_requests']
+-        self.assertEqual([r['public_roots'] for r in rows], [['f112'], []])
+-        self.assertEqual([r['output_profile'] for r in rows], ['elf', 'flat'])
+-        self.assertEqual(self.signatures['f112']['params'], ['readbuf', 'mutbuf', 'u64'])
+-        self.assertEqual([r['symbol'] for r in rows[0]['json_input']['imports']], ['f39'])
+-        for row in rows:
+-            self.assertEqual(row['json_input_pin'], contract._pin(contract._wire(row['json_input'])))
+-            for declaration in row['actual_import_interfaces']:
+-                target = self.functions[declaration['target']]
+-                self.assertEqual(declaration['signature'], contract._signature(target))
+-                self.assertEqual(declaration['signature']['param_names'],
+-                                 [p['name'] for p in target['params']])
+-        boundary = self.requests['call_contract']
+-        for flag in ('symbolic_origins_establish_physical_disjointness',
+-                     'storage_ownership_established', 'general_recursive_modules_supported',
+-                     'loop_iteration_fuel_provided', 'local_edge_budget_reinitialization'):
+-            self.assertFalse(boundary[flag])
+-        for flag in ('object_emitted', 'linked', 'target_executed', 'native_abi_qualified',
+-                     'old_profile_qualification_inherited'):
+-            self.assertFalse(self.requests[flag])
++    def test_actual_operation_set_has_no_unhandled_kind(self):
++        actual = {op["op"] for f in self.functions.values() for b in f["blocks"] for op in b["ops"]}
++        self.assertEqual(len(actual), 26)
++        self.assertEqual(actual, contract.OPERATIONS)
++        self.assertEqual(len(self.requests["core_relations"]), 127)
+ 
+-    def test_source_and_projection_rebinding_are_rejected(self):
+-        with self.assertRaises(contract.CurrentBudgetedLoopRejected):
+-            contract.project_current_compiler_loop_slice(self.actual + b'\n')
+-        plan = json.loads(self.projection.projection_bytes)
+-        body = plan['modules'][0]['projected_core']['functions'][0]
+-        body['blocks'][-1]['term']['args'][-1] = 'v70'
+-        with self.assertRaises(contract.CurrentBudgetedLoopRejected):
+-            contract.prepare_current_loop_object_requests(self.actual, contract._wire(plan))
+-        with self.assertRaises(retained_contract.CurrentBudgetedCfgRejected):
+-            retained_contract.check_current_cfg_projection(self.actual, self.projection.projection_bytes)
+-        changed = copy.deepcopy(self.requests)
+-        changed['call_contract']['local_edge_budget_reinitialization'] = True
+-        with self.assertRaises(contract.CurrentBudgetedLoopRejected):
+-            contract.check_current_loop_object_requests(
+-                self.actual, self.projection.projection_bytes, contract._wire(changed))
++    def test_import_interfaces_keep_names_types_results_and_effects(self):
++        for module in self.requests["module_requests"]:
++            for row in module["actual_import_interfaces"]:
++                actual = contract._signature(self.functions[row["target"]])
++                self.assertEqual(row["signature"], actual)
++                self.assertEqual(len(actual["param_names"]), len(actual["params"]))
++                self.assertEqual(actual["effects"], ["read", "write", "trap"])
++        root = self.requests["actual_signatures"]["f0"]
++        self.assertEqual(root["params"], ["readbuf", "mutbuf", "mutbuf"])
++        self.assertEqual(root["returns"], ["u32"])
+ 
+-    def test_read_only_buffer_cannot_be_used_by_byte_store(self):
+-        function = copy.deepcopy(self.functions['f112'])
+-        block = next(b for b in function['blocks'] if b['id'] == 'b4')
+-        block['ops'].append({'op': 'buffer.store', 'args': ['v34', 'v49', 'v50'],
+-                             'out': [], 'attrs': {}})
+-        with self.assertRaisesRegex(contract.CurrentBudgetedLoopRejected, 'byte store'):
+-            contract._loop_function(function, self.signatures)
++    def test_actual_bool_before_resource_position_is_preserved(self):
++        actual = self.requests["core_relations"]["f110"]
++        self.assertEqual(actual["signature"]["params"], ["bool", "mutbuf", "u64"])
++        self.assertEqual(actual["resource_parameter_positions"], [1])
++        self.assertTrue(all(e["resource_origins"] == [0] for e in actual["edges"]))
+ 
+-    def test_backedge_cannot_change_resource_order_or_leave_function(self):
+-        for change in ('swap', 'missing-target', 'resource-as-scalar'):
+-            function = copy.deepcopy(self.functions['f112'])
+-            edge = function['blocks'][-1]['term']
+-            if change == 'swap':
+-                edge['args'][:2] = reversed(edge['args'][:2])
+-            elif change == 'missing-target':
+-                edge['target'] = 'absent'
+-            else:
+-                edge['args'][-1] = edge['args'][0]
+-            with self.subTest(change=change), self.assertRaises(contract.CurrentBudgetedLoopRejected):
+-                contract._loop_function(function, self.signatures)
++    def test_equal_typed_resource_edge_swap_is_rejected(self):
++        fn = copy.deepcopy(self.functions["f25"])
++        term = fn["blocks"][0]["term"]
++        edge = term if term["op"] == "jump" else term["then"]
++        edge["args"][0], edge["args"][1] = edge["args"][1], edge["args"][0]
++        with self.assertRaisesRegex(contract.CurrentBudgetedCoreRejected, "ordered resource origins"):
++            contract._core_function(fn, self.requests["actual_signatures"])
+ 
+-    def test_read_borrow_is_not_promoted_to_mutable_call_parameter(self):
+-        function = copy.deepcopy(self.functions['f112'])
+-        block = next(b for b in function['blocks'] if b['id'] == 'b2')
+-        call = next(o for o in block['ops'] if o['op'] == 'call')
+-        call['args'][0] = 'v17'
+-        with self.assertRaisesRegex(contract.CurrentBudgetedLoopRejected, 'call signature'):
+-            contract._loop_function(function, self.signatures)
+-        signature = copy.deepcopy(self.signatures['f112'])
+-        signature['params'][1] = 'readbuf'
+-        with self.assertRaises(contract.CurrentBudgetedLoopRejected):
+-            contract._resource_count(signature)
++    def test_writes_cannot_use_readonly_resource(self):
++        fn = copy.deepcopy(self.functions["f0"])
++        changed = False
++        for block in fn["blocks"]:
++            read = next(p["name"] for p in block["params"] if p["type"] == "readbuf")
++            for op in block["ops"]:
++                if op["op"] in ("buffer.fill_range", "buffer.store", "buffer.store.u64.le"):
++                    op["args"][0] = read
++                    changed = True
++                    break
++            if changed:
++                break
++        self.assertTrue(changed)
++        with self.assertRaisesRegex(contract.CurrentBudgetedCoreRejected, "mutable descriptor"):
++            contract._core_function(fn, self.requests["actual_signatures"])
+ 
+-    def test_original_budget_and_global_representation_limits_retained(self):
+-        support = object_author.support_definitions()
+-        for name in ('function_start', 'frame', 'copy_argument'):
+-            self.assertEqual(support[name], author.definition(current.SOURCE, name))
+-            self.assertEqual(support[name], retained_object.support_definitions()[name])
+-        self.assertEqual(object_author.FIX_ALL, retained_object.FIX_ALL)
+-        self.assertEqual(contract.MAX_CALL_DEPTH, 256)
+-        self.assertEqual(contract.MAX_CALL_STACK_BYTES, 6 << 20)
+-        self.assertEqual(contract.CALL_BUDGET, 3221225728)
+-        self.assertEqual(limits.CONSTANTS['MAX_INSTRUCTIONS'], 8192)
+-        self.assertEqual((contract.MAX_PROFILE_BLOCKS, retained_contract.MAX_PROFILE_BLOCKS), (8, 5))
+-        template = object_author.owner_template()
+-        self.assertIn('f >= 128', template)
+-        self.assertIn('first + blocks > 1536', template)
+-        instruction = author.definition(template, 'module_instruction')
+-        self.assertIn('if t == 6 or t == 7:\n', instruction)
+-        old = author.definition(retained_object.owner_template(), 'module_value_operation')
+-        new = author.definition(template, 'module_value_operation')
+-        begin = '    if op == @int.shl.checked@ or op == @int.shr.checked@:'
+-        end = '    if at != t or bt != t'
+-        self.assertEqual(old[old.index(begin):old.index(end)], new[new.index(begin):new.index(end)])
++    def test_exact_current_self_site_keeps_a_debiting_call(self):
++        self_sites = {n: r["self_calls"] for n, r in self.requests["core_relations"].items() if r["self_calls"]}
++        self.assertEqual(self_sites, {"f45": [{"block": "b10", "operation": 5,
++                                             "lowering": "call; callee debits saved remainder"}]})
++        self.assertFalse(self.requests["call_contract"]["self_tail_jump_optimization_used"])
++        source = author.owner_template()
++        instruction = definition(source, "module_instruction")
++        self.assertIn("core_self_call_allowed(s, w, FBASE + x * FSTRIDE)", instruction)
++        self.assertIn("mem(o, w, 139, 2, 5, 18446744073709551600)\n                emit(o, w, 232)", instruction)
++        self.assertNotIn("tail_self_call", instruction)
++        for name in ("function_start", "frame", "copy_argument"):
++            self.assertEqual(author.support_definitions()[name], retained.support_definitions()[name])
+ 
+-    def test_backedge_uses_full_parallel_copy_without_budget_initialization(self):
+-        template = object_author.owner_template()
+-        edge = author.definition(template, 'cfg_edge')
+-        self.assertLess(edge.index('copy_argument(o, w, v, i, variable(w, v))'),
+-                        edge.index('store_var(o, w, v, 0)'))
+-        self.assertIn('if t == 6 or t == 7:\n', edge)
+-        self.assertIn('store_var(o, w, v, 1)', edge)
+-        self.assertIn('get(w, bb + 16) != get(w, 72)', edge)
+-        self.assertIn('cfg_resource_origin(w, v) != i', edge)
+-        self.assertNotIn('b < get(w, 96)', edge)
+-        self.assertNotIn('CALL_BUDGET', edge)
+-        self.assertNotIn('function_start', edge)
+-        self.assertIn('relocation(o, w, 2, bid)', edge)
+-        symbolic = re.sub(r'@([^@]+)@', lambda m: 'TOK_' + m[1].encode().hex(), template)
+-        budget_uses = [n.name for n in ast.parse(symbolic).body for x in ast.walk(n)
+-                       if isinstance(x, ast.Name) and x.id == 'CALL_BUDGET']
+-        self.assertEqual(budget_uses, ['export_wrapper'])
+-        call = author.definition(template, 'module_instruction')
+-        self.assertLess(call.index('copy_argument(o, w, av, i, at)'),
+-                        call.index('mem(o, w, 139, 2, 5, 18446744073709551600)'))
+-        for field in ('MAGIC', 'LINK_MAGIC', 'ABI_MAGIC', 'ELF_FLAGS',
+-                      'NAMESPACE_PREFIX', 'PUBLIC_PREFIX'):
+-            self.assertNotEqual(getattr(contract, field), getattr(retained_contract, field))
++    def test_mutual_cycle_is_not_misclassified_as_self_scc(self):
++        document = copy.deepcopy(self.core)
++        fn = next(f for f in document["functions"] if f["name"] == "f25")
++        op = next(o for b in fn["blocks"] for o in b["ops"] if o["op"] == "call")
++        op["attrs"]["function"] = "f45"
++        with self.assertRaisesRegex(contract.CurrentBudgetedCoreRejected, "mutual recursive SCC"):
++            contract._partition(document)
++
++    def test_other_named_self_site_is_rejected(self):
++        fn = copy.deepcopy(self.functions["f45"])
++        fn["name"] = "other_self"
++        for block in fn["blocks"]:
++            for op in block["ops"]:
++                if op["op"] == "call" and op["attrs"]["function"] == "f45":
++                    op["attrs"]["function"] = "other_self"
++        signatures = dict(self.requests["actual_signatures"], other_self=contract._signature(fn))
++        with self.assertRaisesRegex(contract.CurrentBudgetedCoreRejected, "actual budgeted f45"):
++            contract._core_function(fn, signatures)
++
++    def test_graph_guard_only_changes_verified_diagonal(self):
++        actual = author.support_definitions()["check_calls"]
++        restored = actual.replace("target != f and get(w, 874752 + target * 8) == 0",
++                                  "get(w, 874752 + target * 8) == 0")
++        self.assertNotEqual(actual, restored)
++        self.assertEqual(restored, retained.support_definitions()["check_calls"])
++        self.assertIn("if target >= n:", actual)
++        self.assertIn("return fail(w, 56)", actual)
++
++    def test_changed_source_and_request_do_not_inherit_admission(self):
++        with self.assertRaises(contract.CurrentBudgetedCoreRejected):
++            contract.project_current_compiler_core(self.source + b"\n")
++        request = copy.deepcopy(self.requests)
++        request["module_requests"][0]["actual_import_interfaces"][0]["signature"]["param_names"][0] = "different"
++        with self.assertRaises(contract.CurrentBudgetedCoreRejected):
++            contract.check_current_core_object_requests(self.source, self.projection.projection_bytes,
++                                                        contract._wire(request))
++
++    def test_old_profiles_remain_distinct_and_no_target_qualification_claimed(self):
++        from hepta import hia_current_budgeted_loop_contract as old
++        from hepta import hia_current_budgeted_core_native as native
++        from hepta import hia_current_budgeted_cfg_contract as old_cfg
++        from hepta import hia_current_budgeted_word_contract as old_word
++        for retained_profile in (old, old_cfg, old_word):
++            for field in ("PROFILE", "INPUT_SCHEMA", "MAGIC", "LINK_MAGIC", "ABI_MAGIC", "ELF_FLAGS",
++                          "NAMESPACE_PREFIX", "PUBLIC_PREFIX"):
++                self.assertNotEqual(getattr(contract, field), getattr(retained_profile, field), field)
++        self.assertEqual((native.LIMIT, native.LINK_LIMIT, native.LINK_WORKSPACE), (1 << 20, 8 << 20, 16 << 20))
++        with self.assertRaises(ValueError):
++            native.public_entry_symbol("f0", 2)
++        self.assertEqual(native.public_entry_symbol("f0", 3), contract.PUBLIC_PREFIX + b"03.f0")
++        for key in ("object_emitted", "linked", "target_executed", "native_abi_qualified", "old_profile_qualification_inherited"):
++            self.assertFalse(self.requests[key])
++        self.assertFalse(self.requests["call_contract"]["storage_ownership_established"])
++        self.assertFalse(self.requests["call_contract"]["loop_iteration_fuel_provided"])
+ 
+ 
+-if __name__ == '__main__':
++if __name__ == "__main__":
+     unittest.main()
+--- retained/tools/generate_hia_current_budgeted_loop_frontend.py
++++ candidate/tools/generate_hia_current_budgeted_core_frontend.py
+@@ -1,4 +1,4 @@
+-"""Author the separate current-budgeted CFG JSON frame; no admission shortcut."""
++"""Author the separate current-budgeted complete-Core JSON frame; no admission shortcut."""
+ from __future__ import annotations
+ import ast
+ from pathlib import Path
+@@ -6,29 +6,37 @@
+ from tools import generate_hia_borrowed_module_frontend as prior
+ from tools import generate_hia_scalar_helper_module_frontend as retained
+ from tools import generate_hia_core_json_frontend as frontend
+-from tools import hia_current_budgeted_loop_author as profile
++from tools import hia_current_budgeted_core_author as profile
+ 
+-SOURCE_PATH = Path(__file__).resolve().parents[1] / "examples/hia_bootstrap/current_budgeted_loop_frontend.hepta"
++SOURCE_PATH = Path(__file__).resolve().parents[1] / "examples/hia_bootstrap/current_budgeted_core_frontend.hepta"
+ INPUT_SCHEMA = profile.INPUT_SCHEMA
+ KEYS = prior.KEYS
+-LITERALS = dict(prior.LITERALS, input_schema=INPUT_SCHEMA, readbuf="readbuf")
+-PACKET = profile.replace_once(prior.PACKET,
+-    "        index = 0\n        while param != 18446744073709551615:",
+-    "        index = 0\n        head = mp_type(w, param)\n"
+-    "        if head == 6 and count(w, params) < 2:\n            return 0\n"
+-    "        while param != 18446744073709551615:")
++LITERALS = dict(retained.LITERALS, input_schema=INPUT_SCHEMA, readbuf="readbuf", mutbuf="mutbuf")
++PACKET = retained.PACKET
++PACKET = profile.replace_once(PACKET, "    put(o, 8, 2)\n", "    put(o, 8, 1)\n")
+ PACKET = profile.replace_once(PACKET,
+-    "            if (index == 0 and code != 7) or (index != 0 and code != 1):\n                return 0",
+-    "            if head == 6:\n"
+-    "                if (index == 0 and code != 6) or (index == 1 and code != 7) or (index > 1 and code != 1):\n"
+-    "                    return 0\n"
+-    "            else:\n"
+-    "                if (index == 0 and code != 7) or (index != 0 and code != 1):\n"
+-    "                    return 0")
++    "if kind(w, params) != 5 or count(w, params) > 16:",
++    "if kind(w, params) != 5 or count(w, params) == 0 or count(w, params) > 16:")
+ PACKET = profile.replace_once(PACKET,
+-    "    if text_is(w, node, L_mutbuf) == 1:\n        return 7",
+-    "    if text_is(w, node, L_mutbuf) == 1:\n        return 7\n"
+-    "    if text_is(w, node, L_readbuf) == 1:\n        return 6")
++    "if mp_type(w, child(w, returns)) == 0:",
++    "if mp_type(w, child(w, returns)) != 1 and mp_type(w, child(w, returns)) != 3:")
++PACKET = profile.replace_once(PACKET,
++    "        param = child(w, params)\n        while param != 18446744073709551615:",
++    "        param = child(w, params)\n        resources = 0\n        while param != 18446744073709551615:")
++PACKET = profile.replace_once(PACKET,
++    "            if mp_type(w, param) == 0:\n                return 0\n            param = next_node(w, param)",
++    "            code = mp_type(w, param)\n            if code < 1 or code > 7:\n                return 0\n"
++    "            if code == 6 or code == 7:\n                resources = resources + 1\n"
++    "            param = next_node(w, param)\n        if resources > 3:\n            return 0")
++PACKET = profile.replace_once(PACKET,
++    "if mp_effects(w, field(w, item, K_effects)) == 16:",
++    "if mp_effects(w, field(w, item, K_effects)) != 14:")
++_type = profile.definition(PACKET, "mp_type")
++_type = profile.replace_once(_type,
++    "    if text_is(w, node, L_u16) == 1:\n        return 10\n",
++    "    if text_is(w, node, L_readbuf) == 1:\n        return 6\n"
++    "    if text_is(w, node, L_mutbuf) == 1:\n        return 7\n")
++PACKET = profile.replace_definition(PACKET, "mp_type", _type)
+ 
+ 
+ def source_program():
+@@ -64,22 +72,22 @@
+     key += ["    return 0"]
+     nodes = [*own.body, *retained._renderer_nodes(), *ast.parse("\n".join(key)).body]
+     if nodes[0].name != "pack_module" or len({n.name for n in nodes}) != len(nodes):
+-        raise ValueError("incorrect current-budgeted CFG frontend inventory")
++        raise ValueError("incorrect current-budgeted complete-Core frontend inventory")
+     return ast.unparse(ast.fix_missing_locations(ast.Module(body=nodes, type_ignores=[]))) + "\n"
+ 
+ 
+ def document():
+-    return profile.document(source_program(), "current_budgeted_loop_frontend", "pack_module")
++    return profile.document(source_program(), "current_budgeted_core_frontend", "pack_module")
+ 
+ 
+ def main():
+     import sys
+     if sys.argv[1:] not in ([], ["--check"]):
+-        raise SystemExit("usage: python -m tools.generate_hia_current_budgeted_loop_frontend [--check]")
++        raise SystemExit("usage: python -m tools.generate_hia_current_budgeted_core_frontend [--check]")
+     raw = render_assembly(document()).encode()
+     if sys.argv[1:]:
+         if SOURCE_PATH.read_bytes() != raw:
+-            raise SystemExit("generated current-budgeted CFG frontend is stale")
++            raise SystemExit("generated current-budgeted complete-Core frontend is stale")
+     else:
+         SOURCE_PATH.write_bytes(raw)
+     print(SOURCE_PATH)
+--- retained/tools/generate_hia_current_budgeted_loop_linker.py
++++ candidate/tools/generate_hia_current_budgeted_core_linker.py
+@@ -9,16 +9,16 @@
+ from hepta.hia_agent_assembly import render_assembly
+ from tools import generate_hia_borrowed_module_linker as prior
+ from tools import generate_hia_elf_linker as legacy
+-from tools import hia_current_budgeted_loop_author as profile
++from tools import hia_current_budgeted_core_author as profile
+ 
+-SOURCE_PATH = Path(__file__).resolve().parents[1] / "examples/hia_bootstrap/current_budgeted_loop_linker.hepta"
+-PROFILE = "hia.current-budgeted-loop-linker.v1-linux-x86_64"
++SOURCE_PATH = Path(__file__).resolve().parents[1] / "examples/hia_bootstrap/current_budgeted_core_linker.hepta"
++PROFILE = "hia.current-budgeted-core-linker.v1-linux-x86_64"
+ 
+ 
+ def entry_name_definition():
+     prefix = profile.PUBLIC_PREFIX
+     lines = ["def borrowed_entry_name(s:readbuf, at:u64, n:u64, argc:u64) -> u64:",
+-        "    if argc < 2 or argc > 16 or n <= " + str(len(prefix) + 3) +
++        "    if argc != 3 or n <= " + str(len(prefix) + 3) +
+         " or n > " + str(len(prefix) + 67) + ":",
+         "        return 0"]
+     for at in range(0, len(prefix), 8):
+@@ -58,9 +58,10 @@
+     for before, after in PATCHES:
+         source = profile.replace_once(source, before, after)
+     source = profile.replace_once(source, "    if argc == 0 or argc > 16:\n",
+-                                  "    if argc < 2 or argc > 16:\n")
++                                  "    if argc != 3:\n")
+     source = profile.replace_once(source, "            if i == 0:\n                code = 7\n",
+-                                  "            if i == 0:\n                code = 6\n            if i == 1:\n                code = 7\n")
++                                  "            if i == 0:\n                code = 6\n            if i == 1 or i == 2:\n                code = 7\n")
++    source = profile.replace_once(source, "    put(o, at + 80, 1)\n", "    put(o, at + 80, 3)\n")
+     source = profile.replace_definition(source, "borrowed_entry_name", entry_name_definition())
+     for name, value in (("ABI_MAGIC", profile.ABI_MAGIC), ("ELF_FLAGS", profile.ELF_FLAGS),
+                         ("MAGIC", profile.LINK_MAGIC), ("CALL_BUDGET", profile.CALL_BUDGET)):
+@@ -69,14 +70,14 @@
+ 
+ 
+ def document():
+-    return profile.document(source_program(), "current_budgeted_loop_linker", "link",
++    return profile.document(source_program(), "current_budgeted_core_linker", "link",
+                             builder_type=legacy.LinkerBuilder)
+ 
+ 
+ def main():
+     import sys
+     if sys.argv[1:] not in ([], ["--check"]):
+-        raise SystemExit("usage: python -m tools.generate_hia_current_budgeted_loop_linker [--check]")
++        raise SystemExit("usage: python -m tools.generate_hia_current_budgeted_core_linker [--check]")
+     raw = render_assembly(document()).encode()
+     if sys.argv[1:]:
+         if SOURCE_PATH.read_bytes() != raw:
+--- retained/tools/generate_hia_current_budgeted_loop_object.py
++++ candidate/tools/generate_hia_current_budgeted_core_object.py
+@@ -1,51 +1,128 @@
+-"""Independent loop object owner for readbuf/mutbuf and mutable helper origins.
+-
+-Retains four complete parser/sizing/emission passes. Every edge preserves the
+-ordered resource prefix and stages all arguments before overwriting any target
+-slot. Symbolic origins are not physical storage ownership. The current RDX
+-depth/stack prologue, fixed capacities and object checks remain in force.
++"""Complete current compiler operations with positional borrowed arguments.
++
++The finite loop owner remains unchanged. This owner adds the actual shared
++operations and permits only the named current f45 self SCC. Recursive calls
++still enter the original budget prologue; they are not replaced by tail jumps.
++All four original parse/admission/sizing/emission passes and link checks remain.
+ """
+ from __future__ import annotations
+-import ast
+ from pathlib import Path
+ from hepta.hia_agent_assembly import render_assembly
+-from tools import generate_hia_borrowed_write_module_object as prior
+-from tools import generate_hia_borrowed_cfg_module_object as retained_cfg
++from tools import generate_hia_current_budgeted_loop_object as prior
+ from tools import generate_hia_scalar_module_object as scalar
+-from tools.hia_scalar_module_support import EXTENDED_SUPPORT
+-from tools import hia_current_budgeted_loop_author as profile
++from tools import generate_hia_selfhost as current
++from tools import hia_current_budgeted_core_author as profile
+ 
+ PROFILE = profile.PROFILE
+-SOURCE_PATH = Path(__file__).resolve().parents[1] / "examples/hia_bootstrap/current_budgeted_loop_object.hepta"
+-WORDS = dict(scalar.WORDS)
+-for _token in ("hepta.hia.program.v9", "buffer.load.u64.le"):
+-    WORDS[_token] = max(WORDS.values()) + 1
+-REUSED = prior.REUSED + ("read_block_name", "discover_blocks", "instruction_ahead")
+-
+-# Preserve the existing complete local-block/function relocation checks.
+-FIX_ALL = retained_cfg.CFG_FIXUPS
+-
+-WORD_BRANCH = r'''
+-    if op == @buffer.load.u64.le@:
+-        if at != 7 or bt != 2 or t != 1 or cfg_resource_origin(w, a) >= 2:
+-            return fail(w, 29)
+-        require_effects(w, 10)
+-        if get(w, 40) != 0:
++SOURCE_PATH = Path(__file__).resolve().parents[1] / "examples/hia_bootstrap/current_budgeted_core_object.hepta"
++WORDS = dict(prior.WORDS)
++EXTRA_TOKENS = ("buffer.len", "buffer.fill_range", "buffer.store.u64.le", "bool.and", "bool.or",
++                "select", "compare.le", "compare.ge")
++for _token in EXTRA_TOKENS:
++    if _token not in WORDS:
++        WORDS[_token] = max(WORDS.values()) + 1
++REUSED = prior.REUSED + ("select_scalar",)
++
++SIGNATURE = r'''
++def borrowed_signature(w:mutbuf, fb:u64, count:u64, result:u64) -> u64:
++    if count == 0 or count > 16 or (result != 1 and result != 3):
++        return 0
++    i = 0
++    nr = 0
++    while i < count:
++        t = get(w, fb + 48 + i * 8)
++        if t < 1 or t > 7:
+             return 0
+-        load_var(o, w, 1, b, 0)
+-        load_var(o, w, 2, a, 1)
+-        emit_bytes(o, w, 0x0b0f0276d13948, 7)
+-        emit8(o, w, 0x7308fa8348ca2948)
+-        emit_bytes(o, w, 0x0b0f02, 3)
+-        load_var(o, w, 0, a, 0)
+-        emit_bytes(o, w, 0xc80148, 3)
+-        emit_bytes(o, w, 0x008b48, 3)
+-        return 0
++        if t == 6 or t == 7:
++            nr = nr + 1
++        i = i + 1
++    if nr > 3:
++        return 0
++    return 1
++
++def cfg_resource_count(w:mutbuf, fb:u64) -> u64:
++    i = 0
++    nr = 0
++    while i < get(w, fb + 24):
++        t = get(w, fb + 48 + i * 8)
++        if t == 6 or t == 7:
++            nr = nr + 1
++        i = i + 1
++    return nr
++
++def core_resource_type(w:mutbuf, fb:u64, ordinal:u64) -> u64:
++    i = 0
++    nr = 0
++    while i < get(w, fb + 24):
++        t = get(w, fb + 48 + i * 8)
++        if t == 6 or t == 7:
++            if nr == ordinal:
++                return t
++            nr = nr + 1
++        i = i + 1
++    return 0
++
++def cfg_resource_origin(w:mutbuf, v:u64) -> u64:
++    t = variable(w, v)
++    if t != 6 and t != 7:
++        fail(w, 62)
++        return 16
++    fb = FBASE + get(w, 72) * FSTRIDE
++    bb = BBASE + get(w, 88) * BSTRIDE
++    i = 0
++    ordinal = 0
++    while i < get(w, bb + 8):
++        actual = get(w, bb + 40 + i * 16)
++        if actual == 6 or actual == 7:
++            if get(w, bb + 32 + i * 16) == v:
++                if actual != core_resource_type(w, fb, ordinal):
++                    fail(w, 62)
++                    return 16
++                return ordinal
++            ordinal = ordinal + 1
++        i = i + 1
++    fail(w, 62)
++    return 16
++
++def core_self_call_allowed(s:readbuf, w:mutbuf, fb:u64) -> u64:
++    # f45 is the only self SCC in the fixed complete source. Exact source
++    # projection separately binds its full body and sole original call site.
++    if get(w, fb + 24) != 4 or get(w, fb + 32) != 1 or get(w, fb + 176) != 14:
++        return 0
++    if get(w, fb + 48) != 7 or get(w, fb + 56) != 7 or get(w, fb + 64) != 1 or get(w, fb + 72) != 1:
++        return 0
++    if match(s, get(w, fb + 240), get(w, fb + 248), 3, 3486822, 0, 0, 0) != 1:
++        return 0
++    if match(s, 64, get(w, MBASE + 8), 21, SELF_MODULE_WORD0, SELF_MODULE_WORD1, SELF_MODULE_WORD2, 0) != 1:
++        return 0
++    return 1
+ '''
+ 
+-COMPARISON_BRANCH = r'''
+-    if op == @compare.eq@ or op == @compare.gt@ or op == @compare.ne@ or op == @compare.lt@:
+-        if at != 1 or bt != 1 or t != 5:
++VALUE_OPERATIONS = r'''
++def module_value_operation(o:mutbuf, w:mutbuf, op:u64, n:u64, t:u64) -> u64:
++    if n < 1:
++        return fail(w, 32)
++    a = get(w, ARGS)
++    at = variable(w, a)
++    if op == @buffer.len@:
++        if n != 1 or (at != 6 and at != 7) or t != 2 or cfg_resource_origin(w, a) >= 16:
++            return fail(w, 28)
++        load_var(o, w, 0, a, 1)
++        return 0
++    if n < 2:
++        return fail(w, 32)
++    b = get(w, ARGS + 8)
++    bt = variable(w, b)
++    if op == @select@:
++        if t != 1:
++            return fail(w, 60)
++        return select_scalar(o, w, n, a, b, at, bt, t)
++    if n != 2:
++        return fail(w, 32)
++    if op == @buffer.load@ or op == @buffer.load.u64.le@:
++        return core_memory_operation(o, w, op, n, a, b, at, bt, t)
++    if op == @compare.eq@ or op == @compare.gt@ or op == @compare.ne@ or op == @compare.lt@ or op == @compare.le@ or op == @compare.ge@:
++        if at != bt or t != 5 or (at != 1 and (at != 5 or (op != @compare.eq@ and op != @compare.ne@))):
+             return fail(w, 33)
+         load_var(o, w, 0, a, 0)
+         load_var(o, w, 1, b, 0)
+@@ -57,163 +134,171 @@
+             cond = 149
+         if op == @compare.lt@:
+             cond = 146
++        if op == @compare.le@:
++            cond = 150
++        if op == @compare.ge@:
++            cond = 147
+         emit(o, w, 15)
+         emit(o, w, cond)
+         emit(o, w, 192)
+         emit_bytes(o, w, 12629519, 3)
+         return 0
++    if op == @bool.and@ or op == @bool.or@:
++        if at != 5 or bt != 5 or t != 5:
++            return fail(w, 35)
++        load_var(o, w, 0, a, 0)
++        load_var(o, w, 1, b, 0)
++        emit(o, w, 72)
++        if op == @bool.and@:
++            emit(o, w, 33)
++        else:
++            emit(o, w, 9)
++        emit(o, w, 200)
++        normalize(o, w, t)
++        return 0
++    if op == @int.shl.checked@ or op == @int.shr.checked@:
++        if at != 1 or bt != 1 or t != 1:
++            return fail(w, 34)
++        require_effects(w, 8)
++        if get(w, 40) != 0:
++            return 0
++        load_var(o, w, 0, a, 0)
++        load_var(o, w, 1, b, 0)
++        # Original unsigned 64-bit checked shift: trap count >= 64.
++        emit_bytes(o, w, 796858348807488328, 8)
++        if op == @int.shl.checked@:
++            emit_bytes(o, w, 14734152, 3)
++        else:
++            emit_bytes(o, w, 15258440, 3)
++        return 0
++    if at != t or bt != t or t < 1 or t > 4:
++        return fail(w, 34)
++    return module_operation(o, w, op, a, b, t)
++
++def core_memory_operation(o:mutbuf, w:mutbuf, op:u64, n:u64, a:u64, b:u64, at:u64, bt:u64, t:u64) -> u64:
++    word = op == @buffer.load.u64.le@ or op == @buffer.store.u64.le@
++    if (at != 6 and at != 7) or bt != 2 or cfg_resource_origin(w, a) >= 16:
++        return fail(w, 29)
++    is_load = op == @buffer.load@ or op == @buffer.load.u64.le@
++    value_type = 4
++    if word:
++        value_type = 1
++    if is_load:
++        if n != 2 or t != value_type:
++            return fail(w, 30)
++        require_effects(w, 10)
++    else:
++        if n != 3 or t != 0 or at != 7 or variable(w, get(w, ARGS + 16)) != value_type:
++            return fail(w, 30)
++        require_effects(w, 12)
++    if get(w, 40) != 0:
++        return 0
++    load_var(o, w, 1, b, 0)
++    load_var(o, w, 2, a, 1)
++    if word:
++        # Original word check: offset <= extent, then extent-offset >= 8.
++        emit_bytes(o, w, 0x0b0f0276d13948, 7)
++        emit8(o, w, 0x7308fa8348ca2948)
++        emit_bytes(o, w, 0x0b0f02, 3)
++    else:
++        emit_bytes(o, w, 0x0b0f0272d13948, 7)
++    load_var(o, w, 0, a, 0)
++    emit_bytes(o, w, 0xc80148, 3)
++    if is_load:
++        if word:
++            emit_bytes(o, w, 0x008b48, 3)
++        else:
++            emit_bytes(o, w, 0x00b60f, 3)
++    else:
++        load_var(o, w, 2, get(w, ARGS + 16), 0)
++        if word:
++            emit_bytes(o, w, 0x108948, 3)
++        else:
++            emit_bytes(o, w, 0x1088, 2)
++    return 0
+ '''
+ 
+-SIGNATURE = r'''
+-def borrowed_signature(w:mutbuf, fb:u64, count:u64, result:u64) -> u64:
+-    if count == 0 or count > 16 or result != 1:
+-        return 0
+-    nr = cfg_resource_count(w, fb)
+-    if nr == 0:
+-        return 0
+-    i = nr
+-    while i < count:
+-        if get(w, fb + 48 + i * 8) != 1:
+-            return 0
+-        i = i + 1
+-    return 1
+-
+-def cfg_resource_count(w:mutbuf, fb:u64) -> u64:
+-    n = get(w, fb + 24)
+-    if n == 0:
+-        return 0
+-    first = get(w, fb + 48)
+-    if first == 7:
+-        return 1
+-    if first == 6 and n > 1 and get(w, fb + 56) == 7:
+-        return 2
++WRITE_OPERATIONS = r'''
++def borrowed_store_instruction(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
++    expect(s, w, 95)
++    expect(s, w, 61)
++    op = get(w, 8)
++    if op != @buffer.store@ and op != @buffer.store.u64.le@ and op != @buffer.fill_range@:
++        return fail(w, 36)
++    next_token(s, w)
++    adjacent(w)
++    n = module_arguments(s, w)
++    account_nodes(w, 6 + n)
++    if op == @buffer.fill_range@:
++        core_fill_range(o, w, n)
++    else:
++        if n != 3:
++            return fail(w, 30)
++        a = get(w, ARGS)
++        b = get(w, ARGS + 8)
++        core_memory_operation(o, w, op, n, a, b, variable(w, a), variable(w, b), 0)
++    expect(s, w, 10)
+     return 0
+ 
+-def cfg_resource_origin(w:mutbuf, v:u64) -> u64:
+-    t = variable(w, v)
+-    if t != 6 and t != 7:
+-        fail(w, 62)
+-        return 2
+-    fb = FBASE + get(w, 72) * FSTRIDE
+-    bb = BBASE + get(w, 88) * BSTRIDE
+-    nr = cfg_resource_count(w, fb)
+-    i = 0
+-    while i < nr:
+-        if get(w, bb + 32 + i * 16) == v and get(w, bb + 40 + i * 16) == get(w, fb + 48 + i * 8):
+-            return i
+-        i = i + 1
+-    fail(w, 62)
+-    return 2
++def core_fill_range(o:mutbuf, w:mutbuf, n:u64) -> u64:
++    if n != 4:
++        return fail(w, 61)
++    a = get(w, ARGS)
++    b = get(w, ARGS + 8)
++    c = get(w, ARGS + 16)
++    d = get(w, ARGS + 24)
++    if variable(w, a) != 7 or variable(w, b) != 2 or variable(w, c) != 2 or variable(w, d) != 4 or cfg_resource_origin(w, a) >= 16:
++        return fail(w, 61)
++    require_effects(w, 12)
++    if get(w, 40) != 0:
++        return 0
++    bulk_range_guard(o, w, a, b, c)
++    # Validate even empty ranges; only then skip derived pointers at count 0.
++    emit_bytes(o, w, 567200548168, 5)
++    done = get(w, 56)
++    emit4(o, w, 0)
++    load_var(o, w, 7, a, 0)
++    load_var(o, w, 0, b, 0)
++    emit_bytes(o, w, 13041992, 3)
++    load_var(o, w, 0, d, 0)
++    emit_bytes(o, w, 11203580, 3)
++    if get(w, 48) == 2:
++        write4(o, done, get(w, 56) - done - 4)
++    return 0
+ '''
+ 
+-FUNCTION = r'''
+-def module_function(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
+-    expect(s, w, @fn@)
+-    separated(w)
+-    f = read_function_name(s, w, 1)
+-    adjacent(w)
+-    if f != get(w, 64) or f >= 128:
+-        return fail(w, 2)
+-    put(w, 72, f)
+-    put(w, 64, f + 1)
+-    fb = FBASE + f * FSTRIDE
+-    if get(w, 432) == 1:
+-        put(w, fb + 8, get(w, 80))
+-        put(w, fb + 40, 0)
+-        put(w, fb + 184, 1)
+-        put(w, fb + 264, 0)
+-    else:
+-        if get(w, fb + 8) != get(w, 80):
+-            return fail(w, 3)
+-    fill_range(w, 955152, 49152, 0)
+-    fill_range(w, VBASE, 32768, 0)
+-    put(w, 480, 0)
+-    put(w, 88, get(w, 80))
+-    put(w, 96, 0)
+-    count = parse_params(s, w, 1)
+-    account_nodes(w, 12 + count * 6)
+-    expect(s, w, 45)
+-    adjacent(w)
+-    expect(s, w, 62)
+-    expect(s, w, 40)
+-    rt = read_type(s, w)
+-    expect(s, w, 41)
+-    if get(w, 432) == 1:
+-        put(w, fb + 24, count)
+-        put(w, fb + 32, rt)
+-    else:
+-        if count != get(w, fb + 24) or rt != get(w, fb + 32):
+-            return fail(w, 24)
+-    separated(w)
+-    expect(s, w, @effects@)
+-    adjacent(w)
+-    expect(s, w, 40)
+-    effects = parse_effects(s, w)
+-    if effects != 14 or borrowed_signature(w, fb, count, rt) != 1:
+-        return fail(w, 65)
+-    if get(w, 432) == 1:
+-        put(w, fb + 176, effects)
+-    else:
+-        if effects != get(w, fb + 176):
+-            return fail(w, 65)
+-    separated(w)
+-    expect(s, w, @entry@)
+-    adjacent(w)
+-    expect(s, w, 40)
+-    adjacent(w)
+-    discover_blocks(s, w)
+-    entry = expect(s, w, 258)
+-    blocks = get(w, 488)
+-    first = get(w, 80)
+-    if entry != 0 or blocks == 0 or blocks > 8 or first + blocks > 1536:
+-        return fail(w, 4)
+-    adjacent(w)
+-    expect(s, w, 41)
+-    expect(s, w, 10)
+-    if get(w, 432) == 1:
+-        put(w, fb + 16, blocks)
+-        fill_range(w, BBASE + first * BSTRIDE, blocks * BSTRIDE, 0)
+-    else:
+-        if blocks != get(w, fb + 16):
+-            return fail(w, 4)
+-    i = 0
+-    while i < blocks:
+-        put(w, BBASE + (first + i) * BSTRIDE + 24, 0)
+-        i = i + 1
+-    put(w, BBASE + first * BSTRIDE + 24, 1)
+-    function_start(o, w)
+-    while get(w, 8) == @block@ and get(w, 40) == 0:
+-        cfg_block(s, o, w)
+-    expect(s, w, @end@)
+-    expect(s, w, 10)
+-    if get(w, 96) != blocks or get(w, 80) != first + blocks:
+-        return fail(w, 6)
+-    return 0
+-
+-def cfg_block(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
+-    expect(s, w, @block@)
+-    separated(w)
+-    b = expect(s, w, 258)
+-    adjacent(w)
+-    if b != get(w, 96) or b >= 8 or get(w, 80) >= 1536:
+-        return fail(w, 11)
+-    put(w, 88, get(w, 80))
+-    put(w, 80, get(w, 80) + 1)
+-    fb = FBASE + get(w, 72) * FSTRIDE
+-    bb = BBASE + get(w, 88) * BSTRIDE
+-    if get(w, bb + 24) != 1:
+-        return fail(w, 59)
+-    if get(w, 48) > 0:
+-        put(w, bb, get(w, 56))
+-    count = parse_params(s, w, 0)
+-    account_nodes(w, 4 + count * 3)
+-    if get(w, 432) == 1:
+-        put(w, bb + 8, count)
+-        put(w, bb + 16, get(w, 72))
+-    else:
+-        if count != get(w, bb + 8) or get(w, bb + 16) != get(w, 72):
+-            return fail(w, 12)
+-    nr = cfg_resource_count(w, fb)
++
++def owner_template():
++    source = prior.owner_template()
++    # Remove the retained narrow helpers before installing one complete set.
++    source = profile.replace_definition(source, "cfg_resource_count", "")
++    source = profile.replace_definition(source, "cfg_resource_origin", "")
++    source = profile.replace_definition(source, "borrowed_signature", SIGNATURE)
++    patches = (
++        ("if t == 1 or t == 2 or t == 4 or t == 5 or t == 6 or t == 7:",
++         "if t >= 1 and t <= 7:"),
++        ("if count == 0 or count > 16 or result != 1:",
++         "if count == 0 or count > 16 or (result != 1 and result != 3):"),
++        ("blocks > 8 or first + blocks > 1536", "blocks > 256 or first + blocks > 1536"),
++        ("b >= 8 or get(w, 80) >= 1536", "b >= 256 or get(w, 80) >= 1536"),
++        ("if variable(w, v) != 1:\n            return fail(w, 24)",
++         "if variable(w, v) != get(w, fb + 32):\n            return fail(w, 24)"),
++        ("if x >= get(w, 1024) or x == get(w, 72):\n                    return fail(w, 23)",
++         "if x >= get(w, 1024):\n                    return fail(w, 23)\n"
++         "                if x == get(w, 72) and core_self_call_allowed(s, w, FBASE + x * FSTRIDE) != 1:\n"
++         "                    return fail(w, 23)"),
++        ("if at != get(w, fb + 48 + i * 8) or ((at == 6 or at == 7) and cfg_resource_origin(w, av) >= 2):",
++         "if at != get(w, fb + 48 + i * 8) or ((at == 6 or at == 7) and cfg_resource_origin(w, av) >= 16):"),
++        ("if (at != 1 or t != 2) and (at != 4 or t != 1) and (at != 1 or t != 4):",
++         "if (at != 1 or t != 2) and (at != 4 or t != 1) and (at != 1 or t != 4) and (at != 2 or t != 1) and (at != 1 or t != 3):"),
++        ("if get(w, fb + 184) != 1 or get(w, fb + 176) != 14 or cfg_resource_count(w, fb) != 2:",
++         "if get(w, fb + 184) != 1 or get(w, fb + 176) != 14 or get(w, fb + 24) != 3 or get(w, fb + 32) != 3:\n"
++         "            return fail(w, 68)\n"
++         "        if get(w, fb + 48) != 6 or get(w, fb + 56) != 7 or get(w, fb + 64) != 7:"),
++    )
++    for before, after in patches:
++        source = profile.replace_once(source, before, after)
++    before = """    nr = cfg_resource_count(w, fb)
+     if count < nr or (b == 0 and count != get(w, fb + 24)):
+         return fail(w, 12)
+     i = 0
+@@ -226,187 +311,93 @@
+             if t == 6 or t == 7 or module_type(t) == 0:
+                 return fail(w, 62)
+         i = i + 1
+-    if get(w, 40) != 0:
+-        return 0
+-    put(w, 96, b + 1)
+-    expect(s, w, 10)
+-    while get(w, 40) == 0 and instruction_ahead(s, w) != 0:
+-        module_instruction(s, o, w)
+-    if get(w, 8) == @ret@:
+-        next_token(s, w)
+-        adjacent(w)
+-        expect(s, w, 40)
+-        v = expect(s, w, 256)
+-        if variable(w, v) != 1:
+-            return fail(w, 24)
+-        expect(s, w, 41)
+-        account_nodes(w, 1)
+-        load_var(o, w, 0, v, 0)
+-        mem(o, w, 139, 6, 5, 18446744073709551608)
+-        mem(o, w, 137, 0, 6, 0)
+-        emit(o, w, 201)
+-        emit(o, w, 195)
+-    else:
+-        if get(w, 8) == @jump@:
+-            next_token(s, w)
+-            cfg_edge(s, o, w)
+-        else:
+-            expect(s, w, @branch@)
+-            account_nodes(w, 1)
+-            separated(w)
+-            v = expect(s, w, 256)
+-            if variable(w, v) != 5:
+-                return fail(w, 14)
+-            load_var(o, w, 0, v, 0)
+-            emit_bytes(o, w, 567199958344, 5)
+-            at = get(w, 56)
+-            emit4(o, w, 0)
+-            cfg_edge(s, o, w)
+-            if get(w, 48) == 2:
+-                write4(o, at, get(w, 56) - at - 4)
+-            cfg_edge(s, o, w)
+-    expect(s, w, 10)
+-    return 0
+-
+-def cfg_edge(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
+-    separated(w)
+-    b = expect(s, w, 258)
+-    adjacent(w)
+-    fb = FBASE + get(w, 72) * FSTRIDE
+-    bid = get(w, fb + 8) + b
+-    if b >= get(w, fb + 16) or bid >= 1536:
+-        return fail(w, 18)
+-    bb = BBASE + bid * BSTRIDE
+-    n = module_arguments(s, w)
+-    account_nodes(w, 4 + n)
+-    nr = cfg_resource_count(w, fb)
+-    if n < nr:
++"""
++    after = """    nr = cfg_resource_count(w, fb)
++    if count < nr or (b == 0 and count != get(w, fb + 24)):
++        return fail(w, 12)
++    i = 0
++    ordinal = 0
++    while i < count:
++        t = get(w, bb + 40 + i * 16)
++        if b == 0 and t != get(w, fb + 48 + i * 8):
++            return fail(w, 12)
++        if t == 6 or t == 7:
++            if t != core_resource_type(w, fb, ordinal):
++                return fail(w, 62)
++            ordinal = ordinal + 1
++        else:
++            if t < 1 or t > 5:
++                return fail(w, 62)
++        i = i + 1
++    if ordinal != nr:
+         return fail(w, 62)
+-    i = 0
+-    while i < n:
+-        v = get(w, ARGS + i * 8)
+-        t = variable(w, v)
+-        if i < nr:
++"""
++    source = profile.replace_once(source, before, after)
++    edge = profile.definition(source, "cfg_edge")
++    edge = profile.replace_once(edge, "    i = 0\n    while i < n:\n", "    i = 0\n    ordinal = 0\n    while i < n:\n")
++    edge = profile.replace_once(edge, """        if i < nr:
+             if cfg_resource_origin(w, v) != i:
+                 return fail(w, 62)
+         else:
+             if t == 6 or t == 7:
+                 return fail(w, 62)
+-        if get(w, 432) == 0:
+-            if n != get(w, bb + 8) or get(w, bb + 16) != get(w, 72) or t != get(w, bb + 40 + i * 16):
+-                return fail(w, 20)
+-        i = i + 1
+-    put(w, bb + 24, 1)
+-    if get(w, 40) != 0:
+-        return 0
+-    if get(w, 48) > 0:
+-        # Complete staging precedes the first destination write.
+-        i = 0
+-        while i < n:
+-            v = get(w, ARGS + i * 8)
+-            copy_argument(o, w, v, i, variable(w, v))
+-            i = i + 1
+-        i = 0
+-        while i < n:
+-            v = get(w, bb + 32 + i * 16)
+-            t = get(w, bb + 40 + i * 16)
+-            mem(o, w, 139, 0, 5, 0 - frame(w) + i * 16)
+-            store_var(o, w, v, 0)
+-            if t == 6 or t == 7:
+-                mem(o, w, 139, 0, 5, 0 - frame(w) + i * 16 + 8)
+-                store_var(o, w, v, 1)
+-            i = i + 1
+-        emit(o, w, 233)
+-        relocation(o, w, 2, bid)
+-    return 0
+-'''
+-
+-
+-def owner_template():
+-    source = prior.SOURCE
+-    patches = (
+-        ("module_uint(s, 8) != 2", "module_uint(s, 8) != 1"),
+-        ("expect(s, w, @hepta.hia.program.v8@)", "expect(s, w, @hepta.hia.program.v9@)"),
+-        ("if t == 1 or t == 2 or t == 4 or t == 7:", "if t == 1 or t == 2 or t == 4 or t == 5 or t == 6 or t == 7:"),
+-        ("    value = get(w, 16)\n    if get(w, 8) != kind:",
+-         "    if kind == 258:\n        return read_block_name(s, w, 0)\n    value = get(w, 16)\n    if get(w, 8) != kind:"),
+-        ("and op != @int.shr.checked@:",
+-         "and op != @int.shr.checked@ and op != @buffer.load.u64.le@ and op != @compare.eq@ and op != @compare.gt@ and op != @compare.ne@ and op != @compare.lt@:"),
+-        ("if at != get(w, fb + 48 + i * 8) or (i == 0 and av != 0):",
+-         "if at != get(w, fb + 48 + i * 8) or ((at == 6 or at == 7) and cfg_resource_origin(w, av) >= 2):"),
+-        ("                mem(o, w, 141, 6, 5, 0 - frame(w) + 512)\n                emit(o, w, 232)",
+-         "                mem(o, w, 141, 6, 5, 0 - frame(w) + 512)\n"
+-         "                # Internal calls only reuse the saved debited remainder.\n"
+-         "                mem(o, w, 139, 2, 5, 18446744073709551600)\n                emit(o, w, 232)"),
+-        ("    emit_bytes(o, w, 3850979413, 4)\n    emit(o, w, 232)",
+-         "    emit_bytes(o, w, 3850979413, 4)\n"
+-         "    # Only an explicit public root initializes the fixed budget.\n"
+-         "    emit(o, w, 186)\n    emit4(o, w, CALL_BUDGET)\n    emit(o, w, 232)"),
+-        ("if at != t or bt != t or t == 7:", "if at != t or bt != t or t == 6 or t == 7 or t == 5:"),
+-        ("if a != 0 or at != 7 or bt != 2 or t != 4:",
+-         "if (at != 6 and at != 7) or bt != 2 or t != 4 or cfg_resource_origin(w, a) >= 2:"),
+-        ("if a != 0 or variable(w, a) != 7 or variable(w, b) != 2 or variable(w, value) != 4:",
+-         "if variable(w, a) != 7 or variable(w, b) != 2 or variable(w, value) != 4 or cfg_resource_origin(w, a) >= 2:"),
+-        ("        if get(w, fb + 184) != 1 or get(w, fb + 176) != 14:",
+-         "        if get(w, fb + 184) != 1 or get(w, fb + 176) != 14 or cfg_resource_count(w, fb) != 2:"),
+-    )
+-    for before, after in patches:
+-        source = profile.replace_once(source, before, after)
+-    source = profile.replace_definition(source, "borrowed_signature", SIGNATURE)
+-    source = profile.replace_definition(source, "module_function", FUNCTION)
++""", """        if t == 6 or t == 7:
++            if cfg_resource_origin(w, v) != ordinal:
++                return fail(w, 62)
++            ordinal = ordinal + 1
++""")
++    edge = profile.replace_once(edge, "    put(w, bb + 24, 1)\n",
++                                "    if ordinal != nr:\n        return fail(w, 62)\n    put(w, bb + 24, 1)\n")
++    source = profile.replace_definition(source, "cfg_edge", edge)
+     instruction = profile.definition(source, "module_instruction")
+-    instruction = profile.replace_once(instruction, "    if t == 7:\n", "    if t == 6 or t == 7:\n")
++    whitelist = [line for line in instruction.splitlines() if line.startswith("    if op != @const@")]
++    if len(whitelist) != 1:
++        raise ValueError("retained operation admission changed")
++    additions = " and op != @buffer.len@ and op != @compare.le@ and op != @compare.ge@ and op != @bool.and@ and op != @bool.or@ and op != @select@"
++    instruction = profile.replace_once(instruction, whitelist[0], whitelist[0][:-1] + additions + ":")
+     source = profile.replace_definition(source, "module_instruction", instruction)
+-    source = profile.replace_definition(source, "fix_all", FIX_ALL)
+-    for name in ("module_value_operation", "borrowed_store_instruction"):
+-        before = profile.definition(source, name)
+-        after = profile.replace_once(before, "load_var(o, w, 2, 0, 1)", "load_var(o, w, 2, a, 1)")
+-        after = profile.replace_once(after, "load_var(o, w, 0, 0, 0)", "load_var(o, w, 0, a, 0)")
+-        source = profile.replace_once(source, before, after)
+-    source = profile.replace_once(source, "    if op == @buffer.load@:\n",
+-                                  WORD_BRANCH + COMPARISON_BRANCH + "    if op == @buffer.load@:\n")
+-    arguments = profile.definition(source, "module_arguments")
+-    arguments = profile.replace_once(arguments, "    v = 0\n", "    v = 0\n    t = 0\n    j = 0\n")
+-    arguments = profile.replace_once(arguments, "        variable(w, v)\n",
+-        "        t = variable(w, v)\n        j = 0\n        while j < n:\n"
+-        "            if t == 7 and v == get(w, ARGS + j * 8):\n                return fail(w, 16)\n"
+-        "            j = j + 1\n")
+-    source = profile.replace_definition(source, "module_arguments", arguments)
++    source = profile.replace_definition(source, "module_value_operation", VALUE_OPERATIONS)
++    source = profile.replace_definition(source, "borrowed_store_instruction", WRITE_OPERATIONS)
++    source += "\n" + profile.definition(current.SOURCE, "bulk_range_guard")
++    raw = b"compiler_core_helpers".ljust(24, b"\0")
++    for i in range(3):
++        source = source.replace("SELF_MODULE_WORD" + str(i), str(int.from_bytes(raw[i*8:i*8+8], "little")))
+     return source
+ 
+ 
+ def support_definitions():
+-    nodes = ast.parse(EXTENDED_SUPPORT).body
+-    if not all(isinstance(node, ast.FunctionDef) for node in nodes):
+-        raise ValueError("retained support is not the complete function inventory")
+-    definitions = {node.name: ast.get_source_segment(EXTENDED_SUPPORT, node) + "\n" for node in nodes}
+-    if len(definitions) != len(nodes):
+-        raise ValueError("duplicate retained support definition")
+-    result = {name: definitions[name] for name in REUSED}
+-    result.update(profile.current_budget_definitions())
++    retained = prior.support_definitions()
++    retained["select_scalar"] = profile.definition(current.SOURCE, "select_scalar")
++    # Every actual self edge was checked against the unique f45 name/interface
++    # before entering the graph. Only that diagonal is ignored by the retained
++    # acyclic inter-function traversal; malformed targets and mutual SCCs fail.
++    retained["check_calls"] = profile.replace_once(retained["check_calls"],
++        "                        if get(w, 874752 + target * 8) == 0:",
++        "                        if target != f and get(w, 874752 + target * 8) == 0:")
+     prefix = "def keyword(s:readbuf, begin:u64, size:u64) -> u64:\n"
+     extra = ""
+-    for token in ("hepta.hia.program.v9", "buffer.load.u64.le"):
++    for token in EXTRA_TOKENS:
++        if token in prior.WORDS:
++            continue
+         raw = token.encode().ljust(32, b"\0")
+-        words = ", ".join(str(int.from_bytes(raw[i:i+8], "little")) for i in range(0, 32, 8))
+-        extra += ("    if match(s, begin, size, " + str(len(token)) + ", " + words + ") == 1:\n"
++        values = ", ".join(str(int.from_bytes(raw[i:i+8], "little")) for i in range(0, 32, 8))
++        extra += ("    if match(s, begin, size, " + str(len(token)) + ", " + values + ") == 1:\n"
+                   "        return " + str(WORDS[token]) + "\n")
+-    result["keyword"] = profile.replace_once(result["keyword"], prefix, prefix + extra)
+-    return result
++    retained["keyword"] = profile.replace_once(retained["keyword"], prefix, prefix + extra)
++    return retained
+ 
+ 
+ def source_program():
++    source = owner_template()
+     retained = support_definitions()
+-    source = owner_template()
+     replacements = {
+         "NAMESPACE_PREFIX_SIZE": len(profile.NAMESPACE_PREFIX),
+         "PUBLIC_PREFIX_SIZE": len(profile.PUBLIC_PREFIX),
+         "PUBLIC_PREFIX_EMIT": scalar._emissions(profile.PUBLIC_PREFIX),
+         "NAMESPACE_PREFIX_EMIT": scalar._emissions(profile.NAMESPACE_PREFIX),
+-        "SECTION_NAMES_EMIT": scalar._emissions(prior.SECTION_NAMES),
+-        "MBASE": prior.MBASE, "IMPORTS": prior.IMPORTS, "EXPORTS": prior.EXPORTS,
+-        "MAGIC": profile.MAGIC, "ELF_FLAGS": profile.ELF_FLAGS,
+-        "CALL_BUDGET": profile.CALL_BUDGET,
++        "SECTION_NAMES_EMIT": scalar._emissions(prior.prior.SECTION_NAMES),
++        "MBASE": prior.prior.MBASE, "IMPORTS": prior.prior.IMPORTS, "EXPORTS": prior.prior.EXPORTS,
++        "MAGIC": profile.MAGIC, "ELF_FLAGS": profile.ELF_FLAGS, "CALL_BUDGET": profile.CALL_BUDGET,
+     }
+     for key, value in replacements.items():
+         source = source.replace(key, str(value))
+@@ -417,22 +408,22 @@
+     for key, value in WORDS.items():
+         source = source.replace("@" + key + "@", str(value))
+     if "@" in source:
+-        raise ValueError("unexpanded finite-CFG source")
++        raise ValueError("unexpanded complete-Core owner token")
+     return source
+ 
+ 
+ def document():
+-    return profile.document(source_program(), "current_budgeted_loop_object", "compile")
++    return profile.document(source_program(), "current_budgeted_core_object", "compile")
+ 
+ 
+ def main():
+     import sys
+     if sys.argv[1:] not in ([], ["--check"]):
+-        raise SystemExit("usage: python -m tools.generate_hia_current_budgeted_loop_object [--check]")
++        raise SystemExit("usage: python -m tools.generate_hia_current_budgeted_core_object [--check]")
+     raw = render_assembly(document()).encode()
+     if sys.argv[1:]:
+         if SOURCE_PATH.read_bytes() != raw:
+-            raise SystemExit("generated current-budgeted CFG object is stale")
++            raise SystemExit("generated current-budgeted Core object is stale")
+     else:
+         SOURCE_PATH.write_bytes(raw)
+     print(SOURCE_PATH)
+--- retained/tools/hia_current_budgeted_loop_author.py
++++ candidate/tools/hia_current_budgeted_core_author.py
+@@ -1,14 +1,9 @@
+-"""Separate mixed-resource loop profile constants and retained ordinary source authors.
+-
+-The previous word and forward-CFG profiles and its emitted owners remain unchanged. This module
+-reuses the exact current budget/prologue and ordinary author capacity checks.
+-"""
+-from hepta.hia_current_budgeted_loop_contract import (
++"""Normal authors for the independent complete current-Core object profile."""
++from .hia_current_budgeted_word_author import (
++    replace_once, definition, replace_definition, current_budget_definitions, document,
++)
++from hepta.hia_current_budgeted_core_contract import (
+     PROFILE, INPUT_SCHEMA, MAGIC, LINK_MAGIC, ABI_MAGIC, ELF_FLAGS,
+     NAMESPACE_PREFIX, PUBLIC_PREFIX, MAX_CALL_DEPTH, MAX_CALL_STACK_BYTES,
+     CALL_BUDGET,
+ )
+-from tools.hia_current_budgeted_word_author import (
+-    replace_once, definition, replace_definition, current_budget_definitions,
+-    document,
+-)
+--- retained/tools/prepare_hia_current_budgeted_loop_requests.py
++++ candidate/tools/prepare_hia_current_budgeted_core_requests.py
+@@ -1,4 +1,4 @@
+-"""Prepare the explicit source-bound f112/f39 mixed-resource loop object requests.
++"""Prepare the explicit source-bound complete 127-function compiler object requests.
+ 
+ This is a data interface. It does not invoke a compiler, object, linker,
+ machine-code adapter, or installed entry. Existing profiles are unchanged.
+@@ -13,8 +13,8 @@
+ if __package__ in (None, ""):
+     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+ 
+-from hepta.hia_current_budgeted_loop_contract import (
+-    MAX_BYTES, prepare_current_loop_object_requests,
++from hepta.hia_current_budgeted_core_contract import (
++    MAX_BYTES, prepare_current_core_object_requests,
+ )
+ 
+ 
+@@ -33,7 +33,7 @@
+     parser.add_argument("--output", required=True, type=Path)
+     parser.add_argument("--check", action="store_true")
+     args = parser.parse_args(argv)
+-    raw = prepare_current_loop_object_requests(
++    raw = prepare_current_core_object_requests(
+         bounded_file(args.source), bounded_file(args.projection))
+     if args.check:
+         if bounded_file(args.output) != raw:
+@@ -42,7 +42,7 @@
+         # An existing result is never silently replaced by this interface.
+         with args.output.open("xb") as stream:
+             stream.write(raw)
+-    print(json.dumps({"status": "SOURCE_LOOP_REQUESTS_UNEXECUTED",
++    print(json.dumps({"status": "SOURCE_COMPLETE_CORE_REQUESTS_UNEXECUTED",
+         "bytes": len(raw), "sha256": sha256(raw).hexdigest(),
+         "native_frontend_run": False, "object_emitted": False,
+         "linked": False, "target_executed": False, "native_abi_qualified": False}))

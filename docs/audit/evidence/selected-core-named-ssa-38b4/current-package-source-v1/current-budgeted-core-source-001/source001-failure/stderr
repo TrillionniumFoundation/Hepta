@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-core-001/author_source.py", line 41, in <module>
+    requests = contract.prepare_current_core_object_requests(actual, selected.projection_bytes)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-core-001/source/hepta/hia_current_budgeted_core_contract.py", line 252, in prepare_current_core_object_requests
+    relations = {name: _core_function(fn, signatures) for name, fn in functions.items()}
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-core-001/source/hepta/hia_current_budgeted_core_contract.py", line 183, in _core_function
+    _require(target == "f45" and signature["params"] == ["mutbuf", "mutbuf", "u64", "u64"]
+  File "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-core-001/source/hepta/hia_current_budgeted_core_contract.py", line 47, in _require
+    raise CurrentBudgetedCoreRejected(message)
+hepta.hia_current_budgeted_core_contract.CurrentBudgetedCoreRejected: self call is not the actual budgeted f45 tail site
