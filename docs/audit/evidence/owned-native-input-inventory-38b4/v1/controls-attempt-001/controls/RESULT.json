@@ -1,0 +1,38 @@
+{
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-I",
+    "-B",
+    "-c",
+    "import hashlib,json,sys,unittest\nfrom pathlib import Path\nsys.path.insert(0,sys.argv[2])\nselector='tests.test_hia_owned_native_input_inventory.OwnedNativeInputDataTests'\nsuite=unittest.defaultTestLoader.loadTestsFromName(selector)\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nvalue={'tests_run':result.testsRun,'failures':len(result.failures),'errors':len(result.errors),'skipped':len(result.skipped),'successful':result.wasSuccessful(),'selector':selector,'project_modules':{}}\nfor name in ('tests.test_hia_owned_native_input_inventory','tools.hia_owned_native_input_inventory','tools.hia_native_cold_chain'):\n module=sys.modules.get(name)\n if module is not None:\n  path=Path(module.__file__).resolve();raw=path.read_bytes()\n  value['project_modules'][name]={'path':str(path),'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}\nPath(sys.argv[1]).write_text(json.dumps(value,indent=2,sort_keys=True)+'\\n')\nraise SystemExit(0 if result.wasSuccessful() and result.testsRun==8 and not result.skipped else 1)\n",
+    "/workspace/scratch/38b49c2e4241/platform-38b4/owned-native-input-contract-001/controls-attempt-001/TESTS.json",
+    "/workspace/scratch/38b49c2e4241/platform-38b4/owned-native-input-contract-001/source"
+  ],
+  "cleanup": [],
+  "cleanup_errors": [],
+  "cleanup_grace_seconds": [
+    3,
+    3
+  ],
+  "cwd": "/workspace/scratch/38b49c2e4241/platform-38b4/owned-native-input-contract-001/source",
+  "exception": null,
+  "historical_descendant_inventory_complete": false,
+  "process_group_present_after_cleanup": false,
+  "residual_process_group_after_root_wait": false,
+  "returncode": 0,
+  "root_process_reaped": true,
+  "stderr": {
+    "bytes": 1708,
+    "git_blob": "0d5e472259153e76479daf4b46c60d17e844a6cb",
+    "sha256": "b0a48e935ed550926017f277b0a331cb4ace211cb501bf1d5347ef29a81cf111"
+  },
+  "stdout": {
+    "bytes": 0,
+    "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "successful": true,
+  "timed_out": false,
+  "timeout_seconds": 180,
+  "wall_ns": 115427679
+}
