@@ -10,6 +10,7 @@ import ast
 import json
 from pathlib import Path
 from hepta.hia_core_api import BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP
+from hepta.hia_schema import LATEST_CORE_SCHEMA, PRIMITIVE_PROFILES
 
 HIA_BUILD_BACKENDS = BUILD_BACKENDS
 HIA_BUILD_TARGETS = BUILD_TARGETS
@@ -34,8 +35,8 @@ TOKENS = (
     ("--query", 13), ("--response", 14),
     ("--selfhost-manifest", 17), ("--selfhost-manifest-sha256", 18),
 )
-SCHEMAS = tuple("hepta.hia.program.v" + str(n) for n in range(1, 9))
-DEFAULTS = {2: SCHEMAS[-1], 4: "native", 5: "object",
+SCHEMAS = tuple(PRIMITIVE_PROFILES)
+DEFAULTS = {2: LATEST_CORE_SCHEMA, 4: "native", 5: "object",
             6: HIA_BUILD_TARGETS[0]}
 CHOICES = {2: SCHEMAS, 4: HIA_BUILD_BACKENDS, 5: ("object",), 6: HIA_BUILD_TARGETS}
 LITERALS = tuple(dict.fromkeys(
