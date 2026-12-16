@@ -238,23 +238,28 @@ class RawIndexSamplesTests(unittest.TestCase):
     def test_all_admitted_sample_ranges(self):
         for size in range(64, 16385):
             span = size - 8
-            offsets = [0] + [(span*i) >> 3 for i in range(1, 7)] + [span]
-            self.assertEqual(len(offsets), 8)
+            offsets = list(range(0, size-7, 8)) if size <= 512 else [0] + [(span*i) >> 5 for i in range(1, 31)] + [span]
+            self.assertEqual(len(offsets), size//8 if size <= 512 else 32)
             self.assertTrue(all(0 <= at and at + 8 <= size for at in offsets))
             self.assertLessEqual(RAW + max(offsets) + 8, 4194304)
 
     def test_actual_helper_fixed_reads_and_u64_result(self):
         model, rng, workspace = ScalarDataModel(self.new), random.Random(42017), bytearray(4194304)
-        for size in [64, 65, 127, 128, 129, 511, 512, 4095, 4096, 16383, 16384]:
+        for size in [64, 65, 127, 128, 129, 511, 512, 513, 1023, 4095, 4096, 16383, 16384]:
             raw = rng.randbytes(size)
             workspace[RAW:RAW+size] = raw
             model.word_reads = []
             got = model.env['raw_index_fingerprint'](workspace, size)
             span = size-8
-            offsets = [0] + [(span*i) >> 3 for i in range(1, 7)] + [span]
-            expected = 14695981039346656037 ^ size
+            offsets = list(range(0, size-7, 8)) if size <= 512 else [0] + [(span*i) >> 5 for i in range(1,31)] + [span]
+            expected = 14695981039346656037 if size <= 512 else 14695981039346656037 ^ size
             for offset in offsets:
                 expected = ((expected ^ int.from_bytes(raw[offset:offset+8], 'little')) * 1099511628211) & MASK
+            if size <= 512:
+                for value in raw[(size//8)*8:]:
+                    expected = ((expected ^ value)*1099511628211)&MASK
+            else:
+                expected ^= expected >> 32
             self.assertEqual(got, expected)
             self.assertEqual(model.word_reads, [RAW+i for i in offsets])
 
@@ -274,7 +279,7 @@ class RawIndexSamplesTests(unittest.TestCase):
     def test_equal_samples_with_different_bytes_use_original_pack_path(self):
         prior = random.Random(42019).randbytes(1024)
         span = len(prior)-8
-        offsets = [0]+[(span*k)>>3 for k in range(1,7)]+[span]
+        offsets = [0]+[(span*k)>>5 for k in range(1,31)]+[span]
         covered = {j for i in offsets for j in range(i,i+8)}
         changed = next(i for i in range(len(prior)) if i not in covered)
         current = bytearray(prior)

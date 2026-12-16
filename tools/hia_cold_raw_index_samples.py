@@ -1,4 +1,4 @@
-"""Select private raw-index candidates from eight bounded word reads.
+"""Select private raw-index candidates using bounded samples for long chunks.
 
 This selector is not a content hash or an integrity check. It only chooses a
 candidate in the driver's private, optional pre-encode index. The original
@@ -7,10 +7,11 @@ comparison remain unchanged. A candidate with different decoded bytes takes
 the original pack path. No execution result or successful check is reused.
 
 The exact source preimage admits a 4 MiB workspace and chunks of at most
-16384 bytes, and calls the selector only for size >= 64. All eight word reads
-are therefore inside the original raw view. The original uniform-sample
-bypass remains intact. The complete source inverse prevents silent transfer
-of this argument to a different author or profile.
+16384 bytes, and calls the selector only for size >= 64. Chunks of at most
+512 bytes keep the full original fingerprint. Larger chunks use 32 bounded
+word reads and a final XOR fold; every read is inside the original raw view.
+The original uniform-sample bypass remains intact. The complete source inverse
+prevents silent transfer of this argument to a different author or profile.
 """
 import ast
 from hashlib import sha256
@@ -21,17 +22,43 @@ BEFORE = '            fingerprint = chunk_fingerprint(w, 700000, count)'
 AFTER = '            fingerprint = raw_index_fingerprint(w, count)'
 HELPER = '''
 def raw_index_fingerprint(w:mutbuf, size:u64) -> u64:
+    if size <= 512:
+        return chunk_fingerprint(w, 700000, size)
     span = size - 8
     value = 14695981039346656037 ^ size
     value = (value ^ word_load(w, 700000)) * 1099511628211
-    value = (value ^ word_load(w, 700000 + (span >> 3))) * 1099511628211
-    value = (value ^ word_load(w, 700000 + ((span * 2) >> 3))) * 1099511628211
-    value = (value ^ word_load(w, 700000 + ((span * 3) >> 3))) * 1099511628211
-    value = (value ^ word_load(w, 700000 + ((span * 4) >> 3))) * 1099511628211
-    value = (value ^ word_load(w, 700000 + ((span * 5) >> 3))) * 1099511628211
-    value = (value ^ word_load(w, 700000 + ((span * 6) >> 3))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 1) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 2) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 3) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 4) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 5) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 6) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 7) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 8) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 9) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 10) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 11) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 12) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 13) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 14) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 15) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 16) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 17) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 18) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 19) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 20) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 21) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 22) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 23) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 24) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 25) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 26) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 27) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 28) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 29) >> 5))) * 1099511628211
+    value = (value ^ word_load(w, 700000 + ((span * 30) >> 5))) * 1099511628211
     value = (value ^ word_load(w, 700000 + span)) * 1099511628211
-    return value
+    return value ^ (value >> 32)
 '''
 
 
