@@ -6,6 +6,7 @@ from contextlib import contextmanager
 import copy
 from hashlib import sha1, sha256
 import json
+import sys
 from pathlib import Path
 import tempfile
 import types
@@ -276,7 +277,69 @@ def retained_workspace_entry_scope():
             yield
 
 
+RETAINED_COMPATIBILITY_PROTOCOL = {
+  "bytes": 3399,
+  "sha256": "4c54be46a0ec54d030b7497cc30f80a68b7475549fe4c57e9b65f3c00916045b",
+  "git_blob": "679052f981695580c6a8727fba94822cfff549b6",
+  "base64": "IiIiRXhwbGljaXQgZGV2ZWxvcG1lbnQgZGVzY3JpcHRpb25zIG9mIHRoZSB0aHJlZSBuYXRpdmUgV29ya2VyIHByb3RvY29scy4KCk9ubHkgcHJvdG9jb2wgMDMgaXMgdGhlIG9yZGluYXJ5IHJlbGVhc2UgZW50cnkuIFByb3RvY29scyAwMSBhbmQgMDIgaGF2ZQpzZXBhcmF0ZSByZWFsIGluc3RhbGxhdGlvbiBvd25lcnMgYW5kIGFyZSByZXRhaW5lZCBmb3IgY29tcGxldGUgY29tcGF0aWJpbGl0eQpxdWFsaWZpY2F0aW9uLiBObyBydW50aW1lIGhvc3QtbGFuZ3VhZ2Ugc2VsZWN0b3IgaXMgaW5zdGFsbGVkLgoiIiIKZnJvbSBkYXRhY2xhc3NlcyBpbXBvcnQgZGF0YWNsYXNzCgpERUZBVUxUX1BST1RPQ09MID0gIjAzIgpQUk9UT0NPTFMgPSAoIjAxIiwgIjAyIiwgIjAzIikKCgpAZGF0YWNsYXNzKGZyb3plbj1UcnVlKQpjbGFzcyBXb3JrZXJQcm90b2NvbDoKICAgIG51bWJlcjogc3RyCiAgICBvcHRpb25zX21hZ2ljOiBieXRlcwogICAgcmVxdWVzdF9tYWdpYzogYnl0ZXMKICAgIHRhYmxlX21hZ2ljOiBieXRlcwogICAgbWFuaWZlc3Rfc291cmNlOiBzdHIKICAgIG1hbmlmZXN0X3RhYmxlOiBzdHIKICAgIG1hbmlmZXN0X3NwZWM6IHN0cgogICAgaW5zdGFsbF9zdGVtOiBzdHIKICAgIG93bmVyX2V4ZWN1dGFibGU6IHN0cgogICAgZW50cnlfZXhlY3V0YWJsZTogc3RyCiAgICBoZWxwZXJfY291bnQ6IGludAogICAgcmVjb3JkX2NvdW50OiBpbnQKICAgIGNvcmVfcHJvZmlsZTogc3RyCgoKZGVmIHByb3RvY29sKG51bWJlcjogc3RyID0gREVGQVVMVF9QUk9UT0NPTCkgLT4gV29ya2VyUHJvdG9jb2w6CiAgICBpZiB0eXBlKG51bWJlcikgaXMgbm90IHN0ciBvciBudW1iZXIgbm90IGluIFBST1RPQ09MUzoKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCJXb3JrZXIgcHJvdG9jb2wgbXVzdCBiZSBleHBsaWNpdGx5IDAxLCAwMiwgb3IgMDMiKQogICAgbWFuaWZlc3QgPSB7CiAgICAgICAgIjAxIjogKCJzb3VyY2Vfd29ya2VyX21hbmlmZXN0X2NvbXBhdF92MSIsICJ3b3JrZXJfbWFuaWZlc3RfY29tcGF0X3YxX3RhYmxlcyIsCiAgICAgICAgICAgICAgICJISUFfV09SS0VSX01BTklGRVNUX0NPTVBBVF9WMV9SRUNPUkRTIiksCiAgICAgICAgIjAyIjogKCJzb3VyY2Vfd29ya2VyX21hbmlmZXN0X2N1cnJlbnQiLCAid29ya2VyX21hbmlmZXN0X2N1cnJlbnRfdGFibGVzIiwKICAgICAgICAgICAgICAgIkhJQV9XT1JLRVJfTUFOSUZFU1RfQ1VSUkVOVF9SRUNPUkRTIiksCiAgICAgICAgIjAzIjogKCJzb3VyY2Vfd29ya2VyX21hbmlmZXN0X2RlZmF1bHQiLCAid29ya2VyX21hbmlmZXN0X2RlZmF1bHRfdGFibGVzIiwKICAgICAgICAgICAgICAgIkhJQV9XT1JLRVJfTUFOSUZFU1RfREVGQVVMVF9SRUNPUkRTIiksCiAgICB9W251bWJlcl0KICAgIHN1ZmZpeCA9ICIiIGlmIG51bWJlciA9PSBERUZBVUxUX1BST1RPQ09MIGVsc2UgIl92IiArIHN0cihpbnQobnVtYmVyKSkKICAgIHJldHVybiBXb3JrZXJQcm90b2NvbCgKICAgICAgICBudW1iZXI9bnVtYmVyLAogICAgICAgIG9wdGlvbnNfbWFnaWM9KCJISUFXT1AiICsgbnVtYmVyKS5lbmNvZGUoImFzY2lpIiksCiAgICAgICAgcmVxdWVzdF9tYWdpYz0oIkhJQVdNRiIgKyBudW1iZXIpLmVuY29kZSgiYXNjaWkiKSwKICAgICAgICB0YWJsZV9tYWdpYz0oIkhJQVdNVCIgKyBudW1iZXIpLmVuY29kZSgiYXNjaWkiKSwKICAgICAgICBtYW5pZmVzdF9zb3VyY2U9ImV4YW1wbGVzL2hpYV9ib290c3RyYXAvIiArIG1hbmlmZXN0WzBdICsgIi5oZXB0YSIsCiAgICAgICAgbWFuaWZlc3RfdGFibGU9ImV4YW1wbGVzL2hpYV9ib290c3RyYXAvIiArIG1hbmlmZXN0WzFdICsgIi5oaWFzdGQiLAogICAgICAgIG1hbmlmZXN0X3NwZWM9ImRvY3MvIiArIG1hbmlmZXN0WzJdICsgIi5qc29uIiwKICAgICAgICBpbnN0YWxsX3N0ZW09Indvcmtlcl9pbnN0YWxsIiArIHN1ZmZpeCwKICAgICAgICBvd25lcl9leGVjdXRhYmxlPSJoaWEtd29ya2VyLWluc3RhbGwtb3duZXIiLAogICAgICAgIGVudHJ5X2V4ZWN1dGFibGU9ImhpYS13b3JrZXItaW5zdGFsbCIsCiAgICAgICAgaGVscGVyX2NvdW50PXsiMDEiOiAzNywgIjAyIjogNDEsICIwMyI6IDQ1fVtudW1iZXJdLAogICAgICAgIHJlY29yZF9jb3VudD17IjAxIjogMTMwLCAiMDIiOiAxMzQsICIwMyI6IDE0NX1bbnVtYmVyXSwKICAgICAgICBjb3JlX3Byb2ZpbGU9InYyIiBpZiBudW1iZXIgPT0gIjAzIiBlbHNlICJ2MSIsCiAgICApCgoKZGVmIHJlY2lwZV9wYXRoKG51bWJlcjogc3RyLCBraW5kOiBzdHIpIC0+IHN0cjoKICAgIGZyb20gdG9vbHMuZ2VuZXJhdGVfaGlhX3dvcmtlcl9pbnN0YWxsX293bmVyIGltcG9ydCBTVEFHRVMKICAgIHNlbGVjdGVkID0gcHJvdG9jb2wobnVtYmVyKQogICAgaWYgdHlwZShraW5kKSBpcyBub3Qgc3RyIG9yIGtpbmQgbm90IGluIFNUQUdFUzoKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCJ1bmtub3duIFdvcmtlciBpbnN0YWxsYXRpb24gc3RhZ2UiKQogICAgcmV0dXJuICJleGFtcGxlcy9oaWFfYm9vdHN0cmFwLyIgKyBzZWxlY3RlZC5pbnN0YWxsX3N0ZW0gKyAiXyIgKyBraW5kICsgIi5oaWFzdGQiCgoKIyBTb3VyY2UgZmlsdGVyIHJvbGVzIGhhdmUgZml4ZWQgY2Fub25pY2FsIG1vZHVsZSBhbmQgbmFtZWQtc291cmNlIGlkZW50aXRpZXMuCiMgUHJvdG9jb2wtc3BlY2lmaWMgYnl0ZXMgYW5kIHBhdGhzIHJlbWFpbiBzZXBhcmF0ZTsgbm8gY2FwdHVyZWQgc291cmNlIGlzIHJld3JpdHRlbi4KZGVmIGNhbm9uaWNhbF9tb2R1bGUobnVtYmVyOiBzdHIsIHBoeXNpY2FsX21vZHVsZTogc3RyKSAtPiBzdHI6CiAgICBzZWxlY3RlZCA9IHByb3RvY29sKG51bWJlcikKICAgIGtpbmRzID0gKCJvd25lciIsICJkYWciLCAib3duZXJfcGFja2VyIiwgImVudHJ5IiwgImVudHJ5X3BhY2tlciIsICJlbnRyeV9iaW5kIikKICAgIGZvciBraW5kIGluIGtpbmRzOgogICAgICAgIGlmIHR5cGUocGh5c2ljYWxfbW9kdWxlKSBpcyBzdHIgYW5kIHBoeXNpY2FsX21vZHVsZSA9PSBzZWxlY3RlZC5pbnN0YWxsX3N0ZW0gKyAiXyIgKyBraW5kOgogICAgICAgICAgICByZXR1cm4gIndvcmtlcl9pbnN0YWxsXyIgKyBraW5kCiAgICByYWlzZSBWYWx1ZUVycm9yKCJ1bmtub3duIHBoeXNpY2FsIFdvcmtlciBtb2R1bGUgZm9yIHRoaXMgcHJvdG9jb2wiKQoKCmRlZiBtZW1iZXJfc291cmNlX21hcChudW1iZXI6IHN0cikgLT4gZGljdFtzdHIsIHN0cl06CiAgICBzZWxlY3RlZCA9IHByb3RvY29sKG51bWJlcikKICAgIHJldHVybiB7Indvcmtlcl9pbnN0YWxsXyIgKyBraW5kICsgIi5oZXB0YSI6IHNlbGVjdGVkLmluc3RhbGxfc3RlbSArICJfIiArIGtpbmQgKyAiLmhlcHRhIgogICAgICAgICAgICBmb3Iga2luZCBpbiAoIm93bmVyIiwgImRhZyIsICJvd25lcl9wYWNrZXIiKX0K"
+}
+
+
+def retained_protocol_input():
+    row = RETAINED_COMPATIBILITY_PROTOCOL
+    if set(row) != {"bytes", "sha256", "git_blob", "base64"}:
+        raise ValueError("retained Worker protocol record differs")
+    raw = base64.b64decode(row["base64"], validate=True)
+    actual = (len(raw), sha256(raw).hexdigest(),
+              sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest())
+    if actual != (3399, "4c54be46a0ec54d030b7497cc30f80a68b7475549fe4c57e9b65f3c00916045b",
+                  "679052f981695580c6a8727fba94822cfff549b6"):
+        raise ValueError("retained complete Worker protocol module differs")
+    if actual != (row["bytes"], row["sha256"], row["git_blob"]):
+        raise ValueError("retained Worker protocol metadata differs")
+    return raw
+
+
+@contextmanager
+def retained_compatibility_entry_scope():
+    """Keep the complete ce9 01/02 controls outside the current 03 product."""
+    import tools as package
+    from tools import generate_hia_worker_install_recipes as current
+    protocol_path = "tools/hia_worker_protocols.py"
+    protocol_raw = retained_protocol_input()
+    author_raw = original_entry_input(ENTRY_AUTHOR)
+    with retained_public_catalog_scope(), tempfile.TemporaryDirectory(
+            prefix="hia-entry-retained-compatibility-") as folder:
+        root = Path(folder)
+        inputs = {protocol_path: protocol_raw, ENTRY_AUTHOR: author_raw}
+        for name in ("examples/hia_bootstrap/worker_install_v1_entry.hiastd",
+                     "examples/hia_bootstrap/worker_install_v2_entry.hiastd"):
+            inputs[name] = original_entry_input(name)
+        for name, raw in inputs.items():
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(raw)
+        protocols = types.ModuleType("tools.hia_worker_protocols")
+        protocols.__file__ = str(root / protocol_path)
+        # Register the exact private module for dataclass identity and for the
+        # original method's normal import. Restore both bindings on every exit.
+        with patch.dict(sys.modules, {"tools.hia_worker_protocols": protocols}), \
+             patch.object(package, "hia_worker_protocols", protocols):
+            exec(compile(protocol_raw, protocols.__file__, "exec", dont_inherit=True),
+                 protocols.__dict__)
+            module = types.ModuleType("_complete_ce9_worker_entry_fixture")
+            module.__file__ = str(root / ENTRY_AUTHOR)
+            exec(compile(author_raw, module.__file__, "exec", dont_inherit=True),
+                 module.__dict__)
+            with patch.object(current, "WorkerRecipe", module.WorkerRecipe), \
+                 patch.object(current, "entry", module.entry), \
+                 patch.dict(globals(), {"ROOT": root}):
+                yield
+
+
 CURRENT_ENTRY_DOMAINS = {
+    "protocol": (2919, "86dafda62e6494df5c456c05d67256e1c888fd98b5733ae23a410db60f3388b8",
+                 "fc99d21c375bc49ad887b79d62735cb49fb95507"),
     "author": (17188, "e42056f9613d08c9fde4435c5e6a866dae79fc64b1f4a4beb75aa53437d90d49",
                "bfeb2ceba8052e20fd8eec86e16997c0c43fa1d7"),
     "workspace": (5320, "a432fd2d754f4a504d78a18d7d70606e333b969097d5e692e4f6a8b56aba6264",
@@ -302,6 +365,7 @@ def current_entry_module():
     if Path(current.__file__).resolve() != path.resolve():
         raise ValueError("current entry author module path differs")
     current_entry_bytes(path.read_bytes(), "author")
+    current_entry_bytes((ROOT / "tools/hia_worker_protocols.py").read_bytes(), "protocol")
     current_entry_bytes((ROOT / "tools/generate_hia_worker_install_workspace.py").read_bytes(),
                         "workspace")
     return current
@@ -333,7 +397,9 @@ class ProfileProjection(author.JobControlRecipe):
 
 class JobControlReleaseTests(unittest.TestCase):
     def setUp(self):
-        if self._testMethodName == "test_default_worker_construction_prefix_and_original_roles_are_preserved":
+        if self._testMethodName == "test_compatibility_worker_entry_recipes_are_complete_original_bytes":
+            self.enterContext(retained_compatibility_entry_scope())
+        elif self._testMethodName == "test_default_worker_construction_prefix_and_original_roles_are_preserved":
             self.enterContext(retained_workspace_entry_scope())
             self.enterContext(predecessor_entry_scope())
 
@@ -906,6 +972,14 @@ class CurrentNativeEntryDomainTests(unittest.TestCase):
         raw = (ROOT / ENTRY_AUTHOR).read_bytes()
         with self.assertRaises(ValueError):
             predecessor_entry_author(raw)
+        from tools import hia_worker_protocols as protocols
+        self.assertEqual(protocols.PROTOCOLS, ("03",))
+        for retired in ("01", "02"):
+            for action in (lambda: current.WorkerRecipe(retired),
+                           lambda: protocols.protocol(retired),
+                           lambda: protocols.recipe_path(retired, "entry")):
+                with self.subTest(protocol=retired), self.assertRaises(ValueError):
+                    action()
         with self.assertRaisesRegex(ValueError, "complete source authority"):
             current.recipes()
         # This is the real profile writer's absent-authority rejection.
@@ -913,6 +987,7 @@ class CurrentNativeEntryDomainTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "complete physical source authority"):
             current.profile(current.WorkerRecipe("03"), {"families": []})
         for domain, body in (
+                ("protocol", (ROOT / "tools/hia_worker_protocols.py").read_bytes()),
                 ("author", raw),
                 ("workspace", (ROOT / "tools/generate_hia_worker_install_workspace.py").read_bytes()),
                 ("recipe", (ROOT / ENTRY_RECIPE).read_bytes())):
@@ -923,26 +998,45 @@ class CurrentNativeEntryDomainTests(unittest.TestCase):
 
     def test_retained_scopes_restore_current_bindings_on_success_and_error(self):
         current = current_entry_module()
-        original = (ROOT, current.WorkerRecipe, current.entry)
-        for fail in (False, True):
-            with self.subTest(fail=fail):
-                try:
-                    with retained_workspace_entry_scope():
-                        self.assertNotEqual(ROOT, original[0])
-                        self.assertIsNot(current.WorkerRecipe, original[1])
-                        self.assertIsNot(current.entry, original[2])
-                        self.assertEqual((ROOT / ENTRY_AUTHOR).read_bytes(),
-                                         retained_workspace_input(ENTRY_AUTHOR))
-                        self.assertEqual((ROOT / ENTRY_RECIPE).read_bytes(),
-                                         retained_workspace_input(ENTRY_RECIPE))
-                        if fail:
-                            raise RuntimeError("controlled retained-scope unwind")
-                except RuntimeError as error:
-                    self.assertTrue(fail)
-                    self.assertEqual(str(error), "controlled retained-scope unwind")
-                else:
-                    self.assertFalse(fail)
-                self.assertEqual((ROOT, current.WorkerRecipe, current.entry), original)
+        import tools as package
+        from tools import hia_worker_protocols as protocols
+
+        def bindings():
+            return (ROOT, current.WorkerRecipe, current.entry,
+                    package.hia_worker_protocols, sys.modules["tools.hia_worker_protocols"])
+
+        original = bindings()
+        for name, factory in (("workspace", retained_workspace_entry_scope),
+                              ("compatibility", retained_compatibility_entry_scope)):
+            for fail in (False, True):
+                with self.subTest(domain=name, fail=fail):
+                    try:
+                        with factory():
+                            self.assertNotEqual(ROOT, original[0])
+                            self.assertIsNot(current.WorkerRecipe, original[1])
+                            self.assertIsNot(current.entry, original[2])
+                            if name == "workspace":
+                                self.assertEqual((ROOT / ENTRY_AUTHOR).read_bytes(),
+                                                 retained_workspace_input(ENTRY_AUTHOR))
+                                self.assertEqual((ROOT / ENTRY_RECIPE).read_bytes(),
+                                                 retained_workspace_input(ENTRY_RECIPE))
+                            else:
+                                self.assertEqual((ROOT / ENTRY_AUTHOR).read_bytes(),
+                                                 original_entry_input(ENTRY_AUTHOR))
+                                self.assertEqual((ROOT / "tools/hia_worker_protocols.py").read_bytes(),
+                                                 retained_protocol_input())
+                                self.assertEqual(package.hia_worker_protocols.PROTOCOLS,
+                                                 ("01", "02", "03"))
+                            if fail:
+                                raise RuntimeError("controlled retained-scope unwind")
+                    except RuntimeError as error:
+                        self.assertTrue(fail)
+                        self.assertEqual(str(error), "controlled retained-scope unwind")
+                    else:
+                        self.assertFalse(fail)
+                    self.assertEqual(bindings(), original)
+                    self.assertIs(package.hia_worker_protocols, protocols)
+                    self.assertEqual(protocols.PROTOCOLS, ("03",))
 
 
 if __name__ == "__main__":
