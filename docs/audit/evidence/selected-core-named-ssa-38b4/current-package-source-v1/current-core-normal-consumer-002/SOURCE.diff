@@ -1,0 +1,1633 @@
+--- a/MANIFEST.in
++++ b/MANIFEST.in
+@@ -4564,6 +4564,12 @@
+ include tools/hia_current_budgeted_loop_author.py
+ include tools/hia_current_budgeted_word_author.py
+ include tools/hia_current_core_component_custody.py
++include docs/HIA_CURRENT_CORE_NORMAL_COMPILER.md
++include tests/test_hia_current_core_component_inputs.py
++include tools/build_hia_current_core_compiler.py
++include tools/hia_current_core_build_io.py
++include tools/hia_current_core_build_phase.py
++include tools/hia_current_core_component_inputs.py
+ include tools/prepare_hia_current_budgeted_cfg_requests.py
+ include tools/prepare_hia_current_budgeted_core_compiler.py
+ include tools/prepare_hia_current_budgeted_core_requests.py
+--- a/docs/HIA_CURRENT_CORE_NORMAL_COMPILER.md
++++ b/docs/HIA_CURRENT_CORE_NORMAL_COMPILER.md
+@@ -0,0 +1,99 @@
++# Ordinary current-Core compiler construction
++
++The explicit ordinary path now has two separate commands. The first produces
++three compiler components through the existing completed-cold source builder;
++the second uses those exact component products to construct the two-object
++compiler. Both paths retain the existing native and representation limits.
++Neither command installs the compiler, activates a provider, or runs the final
++linked compiler.
++
++## Actual inputs and outputs
++
++Run the component producer with a compiler image and completed cold report for
++the current complete source contract:
++
++```console
++python -m tools.build_hia_current_budgeted_core_components \
++  --compiler /absolute/path/compiler.flat \
++  --cold-report /absolute/path/cold-report.json \
++  --output /absolute/path/new-components
++```
++
++Its normal source operation retains the complete HIANAM request, complete
++source/image reply, compiler and cold inputs, and four real bootstrap products.
++The exact three roles are current-budgeted-core-frontend,
++current-budgeted-core-object and current-budgeted-core-linker. Each manifest
++and image is linked to that same returned batch, source and compiler.
++
++Select the externally reviewed SHA256 of COMPONENT_PRODUCTION.json, then run:
++
++```console
++python -m tools.build_hia_current_core_compiler \
++  --components-record /absolute/path/new-components/COMPONENT_PRODUCTION.json \
++  --components-sha256 FULL_SHA256 \
++  --output /absolute/path/new-compiler-build
++```
++
++The source tree, original component directory and fresh output directory must
++be disjoint. The command repeats the original completed-cold admission and
++checks all nine retained batch originals, the real bootstrap files, the exact
++three source files and all three five-field image manifests before creating
++its output directory. It rejects an unsupported source domain, an incomplete
++cold report or a producer whose images are unrelated to its returned bundle.
++
++## Construction and final selection
++
++The normal construction has seven phases: prepare, frontend0, frontend1,
++object0, object1, link and inspect. The five middle component calls retain
++30-second process caps; prepare and inspect retain 60-second caps. Each phase
++retains the original process group, root-reap and ECHILD checks, with 3-second
++TERM and 3-second KILL cleanup. These are separate phase caps, not a claim
++that input hashing or all construction completes within a single 30 seconds.
++
++The actual 127-function source is fully admitted and projected. Complete
++frontend packets become the two object inputs without host repacking. Those
++two actual objects become the normal linker inputs. The final inspector reads
++the resulting ELF and ABI descriptor as data, including the existing symbol,
++relocation and entry checks. It does not map the target or call its OS entry.
++
++After all original process owners and complete output checks pass, the
++existing prepare_compiler_manifest function validates the actual 14 required
++construction files and publishes compiler-manifest.json. The ordinary
++CurrentCoreCompilerSelection can consume that manifest with its external
++SHA256. The f0 interface still uses three 16-byte parameter slots and a
++16-byte result slot; its logical u32 return does not shrink the physical
++8-byte result write. The public wrapper initializes the existing RDX stack
++and depth budget; internal calls pass the saved remaining budget.
++
++RESULT.json records construction, and BUILD_PUBLICATION.json separately
++records selection-manifest publication. A publication failure does not
++overwrite completed component observations or turn them into successful
++publication. No produced compiler is invoked by this command.
++
++## What the records establish
++
++The producer and builder records establish complete input/output identity and
++the observed finite construction. They do not prove compiler correctness,
++all-input source-to-machine-code refinement, physical resource ownership,
++termination, full-language self bootstrap, or a new compiler fixed point.
++
++Every builder invocation captures its current complete physical source tree,
++excluding only root Git metadata, and its actual running interpreter. It
++rechecks source, original component files, stage inputs and loaded source file
++pins. These observations do not attest executed Python bytecode, and they do
++not inherit any older inode or physical-file claim.
++
++The data controls use explicit compiler/process doubles and non-executable
++image bytes. They exercise the real custody writer and complete reply decoder.
++Their success is not a native component construction or a completed cold run.
++
++## Remaining normal release work
++
++Registering the host entry does not itself extend native source authority,
++generate a new source contract, or qualify the new three HIA owners. The
++normal native authority, build plan and full cold inputs must first cover the
++actual current sources. The component producer continues to reject if that
++real completed matching cold input is unavailable. Raw-flat publication and
++default provider/installed release activation remain separate normal release
++steps; this entry provides no fallback to old source pins or old component
++manifests.
+--- a/tests/test_hia_current_core_component_inputs.py
++++ b/tests/test_hia_current_core_component_inputs.py
+@@ -0,0 +1,160 @@
++"""Data-only binding controls for ordinary current-Core component production.
++
++The fixture uses the existing custody test's explicit builder/process doubles.
++All byte parsers and this consumer are real; no fixture image is executable,
++no native selection is constructed and no completed cold run is claimed.
++"""
++from __future__ import annotations
++
++from hashlib import sha256
++import json
++from pathlib import Path
++from types import SimpleNamespace
++import unittest
++from unittest.mock import patch
++
++from tests import test_hia_current_core_component_custody as fixture_module
++from tools import hia_current_core_component_custody as custody
++from tools import hia_current_core_component_inputs as inputs
++
++
++class CurrentCoreComponentInputDataTests(unittest.TestCase):
++    def setUp(self):
++        self.fixture = fixture_module.CurrentCoreComponentCustodyDataTests()
++        self.fixture.setUp()
++        self.addCleanup(self.fixture.doCleanups)
++        self.output = self.fixture.root / 'ordinary-components'
++        self.fixture.bootstrap = self.output / 'bootstrap'
++        self.fixture.retained = self.output / 'bootstrap-batch-originals'
++        self.source = self.fixture.root / 'current-source'
++        self.source_map = {}
++        for name, raw in self.fixture.sources.items():
++            path = self.source / 'examples/hia_bootstrap' / name
++            path.parent.mkdir(parents=True, exist_ok=True)
++            path.write_bytes(raw)
++            path.chmod(0o600)
++            self.source_map[path.relative_to(self.source).as_posix()] = sha256(raw).hexdigest()
++        for mocked in (
++                patch.object(custody.normal, 'ROOT', self.source),
++                patch.object(custody.normal, 'admit_cold_build', return_value=self.source_map),
++                patch.object(custody.normal, 'current_sources', return_value=self.source_map)):
++            mocked.start()
++            self.addCleanup(mocked.stop)
++        with patch.object(custody, '_build_captured', side_effect=self.fixture.prepare_stub), \
++                patch.object(custody, '_run_captured', return_value=SimpleNamespace(
++                    returncode=0, stdout=self.fixture.bundle(), stderr=b'')) as run:
++            self.manifests, self.production_path = custody.build_current_components(
++                self.output, self.fixture.compiler, self.fixture.cold)
++        self.assertEqual(run.call_count, 1)
++        self.batch_path = self.output / 'bootstrap-batch-originals/BATCH_RECORD.json'
++
++    def select(self):
++        return inputs.NormalCoreComponentInputs(
++            self.production_path, sha256(self.production_path.read_bytes()).hexdigest())
++
++    def rewrite(self, path, raw):
++        path.chmod(0o600)
++        path.write_bytes(raw)
++
++    def refresh(self, *, original=None, raw=None, change_batch=None, change_production=None):
++        """Rebind all affected data hashes, so equality checks are substantive."""
++        batch = json.loads(self.batch_path.read_bytes())
++        if original is not None:
++            self.rewrite(self.batch_path.parent / original, raw)
++            batch['retained_files'][original] = custody.pin(raw)
++        if change_batch is not None:
++            change_batch(batch)
++        batch_raw = custody.wire(batch)
++        self.rewrite(self.batch_path, batch_raw)
++        production = json.loads(self.production_path.read_bytes())
++        production['batch_record'] = {'path': inputs.BATCH_RECORD, **custody.pin(batch_raw)}
++        if change_production is not None:
++            change_production(production)
++        self.rewrite(self.production_path, custody.wire(production))
++
++    def test_actual_writer_frame_reply_and_three_roles_are_bound(self):
++        selected = self.select()
++        self.assertEqual(set(selected.roles()), set(custody.CANDIDATES))
++        self.assertEqual(set(selected.build_roles()), {'frontend', 'object', 'linker'})
++        for role, row in selected.roles().items():
++            self.assertEqual(row['manifest']['path'], str(self.manifests[role]))
++            name = custody.normal.CANDIDATES[role][0] + '.hepta'
++            self.assertEqual(row['image_pin'], custody.pin(self.fixture.images[name]))
++            self.assertEqual(row['compiler_pin'], custody.pin(self.fixture.compiler.read_bytes()))
++            self.assertEqual(row['producer_label'], 'normal-sources:' + name)
++        self.assertFalse(selected.identity['component_images_mapped_or_invoked'])
++        self.assertFalse(selected.identity['historical_batch_descendant_cleanup_proved_here'])
++        self.assertFalse(selected.identity['manifest_establishes_compiler_correctness'])
++        self.assertEqual(len(selected.paths()), 24)
++        selected.check()
++
++    def test_current_cold_rejection_precedes_complete_reply_selection(self):
++        with patch.object(inputs.normal, 'admit_cold_build',
++                          side_effect=ValueError('actual current cold source mismatch')), \
++                patch.object(inputs, '_compiled_sources') as decode:
++            with self.assertRaisesRegex(ValueError, 'actual current cold source mismatch'):
++                self.select()
++        decode.assert_not_called()
++
++    def test_rebound_changed_source_in_reply_is_not_current_source(self):
++        changed = dict(self.fixture.sources)
++        changed[next(iter(changed))] = b'different source fixture'
++        self.refresh(original='stdout.bin', raw=self.fixture.bundle(changed))
++        with self.assertRaisesRegex(ValueError, 'exact supplied sources'):
++            self.select()
++
++    def test_rebound_role_image_cannot_differ_from_actual_batch_reply(self):
++        role = custody.CANDIDATES[1]
++        image_path = self.output / role / (role + '.image.bin')
++        image = b'unrelated non-executable image data'
++        self.rewrite(image_path, image)
++        manifest_path = self.manifests[role]
++        manifest = json.loads(manifest_path.read_bytes())
++        manifest['image_sha256'] = sha256(image).hexdigest()
++        manifest_raw = (json.dumps(manifest, indent=2, sort_keys=True) + '\n').encode()
++        self.rewrite(manifest_path, manifest_raw)
++        def changed(production):
++            row = production['manifests'][role]
++            row.update(custody.pin(manifest_raw))
++            row['image'].update(custody.pin(image))
++        self.refresh(change_production=changed)
++        with self.assertRaisesRegex(ValueError, 'exact ordinary batch product'):
++            self.select()
++
++    def test_success_label_does_not_replace_a_missing_original(self):
++        (self.batch_path.parent / 'bootstrap-sourcekit.bin').unlink()
++        with self.assertRaises(FileNotFoundError):
++            self.select()
++
++    def test_retained_and_live_bootstrap_copies_must_be_identical(self):
++        kit_path = self.fixture.bootstrap / 'sourcekit.bin'
++        kit = b'different complete sourcekit fixture'
++        self.rewrite(kit_path, kit)
++        report_path = self.fixture.bootstrap / 'build.json'
++        report = json.loads(report_path.read_bytes())
++        report['sourcekit_sha256'] = sha256(kit).hexdigest()
++        self.rewrite(report_path, custody.wire(report))
++        with self.assertRaisesRegex(ValueError, 'copies differ from the actual normal builder'):
++            self.select()
++
++    def test_equal_bytes_replacement_invalidates_current_physical_capture(self):
++        selected = self.select()
++        path = self.batch_path.parent / 'request.bin'
++        raw = path.read_bytes()
++        path.rename(path.with_name('retained-original-request.bin'))
++        path.write_bytes(raw)
++        path.chmod(0o600)
++        with self.assertRaisesRegex(ValueError, 'inputs changed'):
++            selected.check()
++
++    def test_record_paths_cannot_change_a_fixed_role_member(self):
++        role = custody.CANDIDATES[0]
++        def changed(production):
++            production['manifests'][role]['image']['path'] = '../other/image.bin'
++        self.refresh(change_production=changed)
++        with self.assertRaisesRegex(ValueError, 'unexpected role manifest or image path'):
++            self.select()
++
++
++if __name__ == '__main__':
++    unittest.main()
+--- a/tools/build_hia_current_core_compiler.py
++++ b/tools/build_hia_current_core_compiler.py
+@@ -0,0 +1,538 @@
++"""Construct the current compiler with its ordinary three batch-produced owners.
++
++This command reads a completed matching cold producer, then runs the retained
++seven phases / five component calls. It never maps or executes the linked
++compiler or its OS entry. The final compiler-selection manifest is published
++only after the original process owners and complete output checks succeed.
++"""
++from __future__ import annotations
++
++import argparse
++from pathlib import Path
++import hashlib
++import json
++import os
++import signal
++import stat
++import subprocess
++import sys
++import time
++import traceback
++
++HERE = Path(__file__).resolve().parent
++ROOT = HERE.parent
++sys.path.insert(0, str(ROOT))
++sys.dont_write_bytecode = True
++from tools.hia_current_core_build_io import (
++    capture, error_record, json_bytes, parse_json, pin, require_pin,
++    save_json, save_raw, snapshot_paths, snapshot_tree, parent_identity, stamp,
++)
++
++PHASES = ('prepare', 'frontend0', 'frontend1', 'object0', 'object1', 'link', 'inspect')
++LIMITS = {
++    "prepare_seconds": 60, "native_call_seconds": 30, "inspect_seconds": 60,
++    "term_seconds": 3, "kill_seconds": 3, "native_calls": 5, "module_count": 2,
++    "json_bytes": 8 << 20, "json_nodes": 1 << 20, "json_depth": 128,
++    "object_bytes": 1 << 20, "link_bytes": 8 << 20, "link_workspace_bytes": 16 << 20,
++}
++HOST_INTERPRETER_PATH = Path(sys.executable).resolve(strict=True)
++_HOST_INTERPRETER = None
++
++
++def require(condition, message):
++    if not condition:
++        raise ValueError(message)
++
++
++def capture_host_interpreter():
++    """Observe only the real interpreter already running this command.
++
++    This closed tool observation does not alter source/image capture rules.
++    Actual uid/gid/mode/link count are retained; no arbitrary path is admitted.
++    """
++    path = Path(sys.executable).resolve(strict=True)
++    require(path == HOST_INTERPRETER_PATH, "running interpreter realpath changed")
++    parents = parent_identity(path)
++    before = path.lstat()
++    require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1
++            and not before.st_mode & 0o022 and 0 < before.st_size <= 64 << 20,
++            "running interpreter is not a bounded non-writable ordinary file")
++    fd = os.open(path, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK)
++    try:
++        require(stamp(os.fstat(fd)) == stamp(before), "interpreter changed before open")
++        chunks, total = [], 0
++        while total <= before.st_size:
++            chunk = os.read(fd, min(1 << 16, before.st_size + 1 - total))
++            if not chunk:
++                break
++            chunks.append(chunk)
++            total += len(chunk)
++        after = os.fstat(fd)
++    finally:
++        os.close(fd)
++    raw = b"".join(chunks)
++    require(len(raw) == before.st_size and stamp(before) == stamp(after)
++            and stamp(after) == stamp(path.lstat()) and parents == parent_identity(path),
++            "running interpreter changed during complete capture")
++    observed = {
++        "path": str(path), **pin(raw), "mode": stat.S_IMODE(after.st_mode),
++        "physical": stamp(after), "parents": parents,
++        "observation_kind": "actual-running-interpreter",
++        "project_input_ownership_exception": False,
++        "executed_python_code_attested": False,
++    }
++    require(_HOST_INTERPRETER is None or observed == _HOST_INTERPRETER,
++            "running interpreter differs from this invocation's complete initial capture")
++    return observed
++
++
++def snapshot_frozen(paths):
++    target = str(HOST_INTERPRETER_PATH)
++    require(sum(str(Path(path)) == target for path in paths) == 1,
++            "the frozen inventory requires its one running interpreter")
++    result = snapshot_paths([path for path in paths if str(Path(path)) != target])
++    try:
++        result["files"][target] = capture_host_interpreter()
++    except BaseException as error:
++        result["errors"][target] = error_record(error)
++    result["files"] = dict(sorted(result["files"].items()))
++    return result
++
++
++def snapshot_source(root):
++    """Capture the entire physical source tree, excluding only root Git metadata.
++
++    This is a physical input observation, not Git ancestry or code attestation.
++    Every encountered non-Git file retains the unchanged 64 MiB capture bound.
++    A distribution without Git metadata is treated in the same way.
++    """
++    root = Path(root)
++    files, directories, errors = {}, {}, {}
++
++    def onerror(error):
++        errors[str(error.filename)] = error_record(error)
++
++    try:
++        first = root.lstat()
++        require(stat.S_ISDIR(first.st_mode), "source root is not an ordinary directory")
++        parent_identity(root)
++        directories["."] = stamp(first)
++    except BaseException as error:
++        errors["."] = error_record(error)
++        return {"files": files, "directories": directories, "errors": errors}
++    for directory, dirs, names in os.walk(root, topdown=True, onerror=onerror, followlinks=False):
++        directory = Path(directory)
++        if directory == root:
++            if ".git" in dirs or ".git" in names:
++                try:
++                    info = (root / ".git").lstat()
++                    require(stat.S_ISDIR(info.st_mode) or stat.S_ISREG(info.st_mode),
++                            "excluded root Git metadata is not an ordinary file or directory")
++                except BaseException as error:
++                    errors[".git"] = error_record(error)
++                dirs[:] = [name for name in dirs if name != ".git"]
++                names[:] = [name for name in names if name != ".git"]
++        dirs.sort()
++        for name in list(dirs):
++            path = directory / name
++            relative = path.relative_to(root).as_posix()
++            try:
++                value = path.lstat()
++                require(stat.S_ISDIR(value.st_mode), "source directory is not ordinary")
++                directories[relative] = stamp(value)
++            except BaseException as error:
++                errors[relative] = error_record(error)
++                dirs.remove(name)
++        for name in sorted(names):
++            path = directory / name
++            relative = path.relative_to(root).as_posix()
++            try:
++                _, files[relative] = capture(path)
++            except BaseException as error:
++                errors[relative] = error_record(error)
++    return {"files": dict(sorted(files.items())),
++            "directories": dict(sorted(directories.items())), "errors": errors}
++
++
++def bound(path):
++    raw, observed = capture(path)
++    return {"path": str(path), **pin(raw)}, observed
++
++
++def group_exists(pid):
++    try:
++        os.killpg(pid, 0)
++    except ProcessLookupError:
++        return False
++    return True
++
++
++def wait_group(process, seconds):
++    deadline = time.monotonic() + seconds
++    while group_exists(process.pid):
++        process.poll()
++        remaining = deadline - time.monotonic()
++        if remaining <= 0:
++            return False
++        time.sleep(min(0.01, remaining))
++    process.poll()
++    return True
++
++def run_stage(phase, out, spec, cap, source, frozen_paths, baseline_source, baseline_frozen):
++    row = {"schema": "hepta.current-budgeted-module-process.v1", "phase": phase,
++           "budget_seconds": cap, "term_seconds": 3, "kill_seconds": 3,
++           "success": False, "target_execution_requested": False,
++           "installed_entry_requested": False, "historical_descendant_inventory_complete": False}
++    process = None
++    started = time.monotonic_ns()
++    dynamic_paths = [out / "SPEC.json"]
++    for key in ("source_requests", "manifest", "component_image", "input", "payload"):
++        if key in spec:
++            dynamic_paths.append(Path(spec[key]["path"]))
++    dynamic_paths.extend(Path(item["path"]) for item in spec.get("objects", []))
++    before = None
++    try:
++        before = snapshot_paths(dynamic_paths)
++        save_json(out / "INPUTS_BEFORE.json", before)
++        if before["errors"]:
++            raise ValueError("phase input capture failed")
++        source_before = snapshot_source(source)
++        frozen_before = snapshot_frozen(frozen_paths)
++        save_json(out / "SOURCE_BEFORE.json", source_before)
++        save_json(out / "FROZEN_BEFORE.json", frozen_before)
++        if source_before != baseline_source or frozen_before != baseline_frozen:
++            raise ValueError("fixed source or producer bytes/physical identity changed before phase")
++        spec_raw, _ = capture(out / "SPEC.json")
++        argv = [sys.executable, "-I", "-S", "-B", str(HERE / "hia_current_core_build_phase.py"),
++                phase, str(out), hashlib.sha256(spec_raw).hexdigest()]
++        row["argv"] = argv
++        env = {"PATH": os.defpath, "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8",
++               "TZ": "UTC", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONNOUSERSITE": "1"}
++        row["child_environment_keys"] = sorted(env)
++        with (out / "stdout").open("xb") as stdout, (out / "stderr").open("xb") as stderr:
++            process = subprocess.Popen(
++                argv, cwd=str(source), env=env, stdin=subprocess.DEVNULL,
++                stdout=stdout, stderr=stderr, start_new_session=True)
++            row["pid"] = process.pid
++            try:
++                row["returncode"] = process.wait(timeout=cap)
++                row["timed_out"] = False
++            except subprocess.TimeoutExpired:
++                row["timed_out"] = True
++            row["group_present_after_wait"] = group_exists(process.pid)
++    except BaseException as error:
++        row["first_exception"] = {**error_record(error), "traceback": traceback.format_exc()}
++    finally:
++        if process is not None:
++            try:
++                if group_exists(process.pid):
++                    row["term_sent"] = True
++                    try:
++                        os.killpg(process.pid, signal.SIGTERM)
++                    except ProcessLookupError:
++                        pass
++                    if not wait_group(process, 3):
++                        row["kill_sent"] = True
++                        try:
++                            os.killpg(process.pid, signal.SIGKILL)
++                        except ProcessLookupError:
++                            pass
++                        if not wait_group(process, 3):
++                            row["cleanup_timeout"] = True
++                row["returncode"] = process.poll()
++                row["root_reaped"] = process.returncode is not None
++                row["group_absent_after_cleanup"] = not group_exists(process.pid)
++                try:
++                    row["wait_after_reap"] = list(os.waitpid(-process.pid, os.WNOHANG))
++                    row["echild_after_reap"] = False
++                except ChildProcessError:
++                    row["echild_after_reap"] = True
++            except BaseException as error:
++                row["cleanup_exception"] = error_record(error)
++        errors = {}
++        # Each independent observation is attempted even if earlier reads fail.
++        for label, getter in (
++                ("INPUTS_AFTER.json", lambda: snapshot_paths(dynamic_paths)),
++                ("SOURCE_AFTER.json", lambda: snapshot_source(source)),
++                ("FROZEN_AFTER.json", lambda: snapshot_frozen(frozen_paths))):
++            try:
++                value = getter()
++                row[label] = pin(json_bytes(value))
++                if label == "INPUTS_AFTER.json":
++                    row["phase_inputs_unchanged"] = before is not None and before == value and not value["errors"]
++                elif label == "SOURCE_AFTER.json":
++                    row["source_unchanged"] = value == baseline_source and not value["errors"]
++                else:
++                    row["frozen_inputs_unchanged"] = value == baseline_frozen and not value["errors"]
++                save_json(out / label, value)
++            except BaseException as error:
++                errors[label] = error_record(error)
++        for name in ("stdout", "stderr", "SPEC.json", "CHILD_RESULT.json"):
++            try:
++                raw, observed = capture(out / name)
++                row[name] = observed
++                if name == "CHILD_RESULT.json":
++                    child = parse_json(raw)
++                    expected_calls = 0 if phase in ("prepare", "inspect") else 1
++                    row["child_success"] = (child["success"] is True and child["phase"] == phase
++                        and child["native_component_calls"] == expected_calls
++                        and child["target_executed"] is False
++                        and child["installed_entry_executed"] is False)
++                    row["completed_native_component_calls"] = child["native_component_calls"]
++            except BaseException as error:
++                errors[name] = error_record(error)
++        try:
++            outputs = snapshot_tree(out)
++            row["output_read_errors"] = outputs["errors"]
++            save_json(out / "OUTPUTS.json", outputs)
++        except BaseException as error:
++            errors["OUTPUTS.json"] = error_record(error)
++        row["finally_errors"] = errors
++        row["elapsed_ns"] = time.monotonic_ns() - started
++        row["success"] = bool(
++            row.get("returncode") == 0 and row.get("timed_out") is False
++            and "first_exception" not in row and "cleanup_exception" not in row
++            and not row.get("cleanup_timeout") and not errors and not row.get("output_read_errors")
++            and row.get("root_reaped") is True and row.get("group_present_after_wait") is False
++            and row.get("group_absent_after_cleanup") is True and row.get("echild_after_reap") is True
++            and row.get("child_success") is True and row.get("phase_inputs_unchanged") is True
++            and row.get("source_unchanged") is True and row.get("frozen_inputs_unchanged") is True)
++        try:
++            save_json(out / "PROCESS.json", row)
++        except BaseException as error:
++            row["success"] = False
++            row["process_write_error"] = error_record(error)
++            print(json.dumps({"unwritten_process": row}, sort_keys=True))
++    return row
++
++def build_from_components(production_path, expected_sha256, output):
++    """Build two objects and link them through the fixed normal component API."""
++    global _HOST_INTERPRETER
++    from tools.hia_current_core_component_inputs import NormalCoreComponentInputs
++    from hepta.hia_current_budgeted_core_contract import CURRENT_SOURCE
++    from tools.hia_current_core_build_phase import no_ambient_selection
++
++    require(sys.platform == "linux", "the retained component process owner requires Linux")
++    require(no_ambient_selection(), "ordinary Core build cannot inherit another native selection")
++    out = Path(output).absolute()
++    production_path = Path(production_path)
++    require(production_path.is_absolute(), "the component production path must be explicit")
++    require(not out.is_relative_to(ROOT) and not ROOT.is_relative_to(out)
++            and not out.is_relative_to(production_path.parent)
++            and not production_path.parent.is_relative_to(out)
++            and not production_path.is_relative_to(ROOT),
++            "source, original components and fresh build outputs must be disjoint")
++    # Refuse incomplete or mismatched cold provenance before creating output.
++    selected = NormalCoreComponentInputs(production_path, expected_sha256)
++    parent_identity(out)
++    out.mkdir(mode=0o700)
++    os.umask(0o077)
++    result = {
++        "schema": "hepta.current-budgeted-module-build-observation.v1",
++        "status": "FAIL", "success": False, "phases": [],
++        "native_calls_requested": 5, "target_execution_requested": False,
++        "target_executed": False, "installed_entry_executed": False,
++        "whole_compiler_qualified": False, "cold_qualification_inherited": False,
++        "general_recursive_modules_qualified": False,
++        "component_manifests_prove_compiler_correctness": False,
++        "executed_python_code_attested": False,
++        "physical_source_is_complete_repository": False,
++        "source_observation_scope": "all physical source files excluding only root Git metadata",
++        "ordinary_component_production": selected.identity,
++        "ordinary_component_production_rechecked_current_cold": True,
++    }
++    started = time.monotonic_ns()
++    baseline_source = baseline_frozen = None
++    frozen_paths = []
++    source = ROOT
++    try:
++        _HOST_INTERPRETER = capture_host_interpreter()
++        save_json(out / "HOST_INTERPRETER.json", _HOST_INTERPRETER)
++        baseline_source = snapshot_source(source)
++        save_json(out / "SOURCE_INITIAL.json", baseline_source)
++        require(not baseline_source["errors"], "complete physical source capture failed")
++        for path, digest in selected.source_identity.items():
++            require(baseline_source["files"].get(path, {}).get("sha256") == digest,
++                    "admitted native source is absent or changed in the physical source tree: " + path)
++        source_path = source / CURRENT_SOURCE["path"]
++        source_raw, _ = capture(source_path)
++        require_pin(source_raw, CURRENT_SOURCE)
++        roles = selected.build_roles()
++        require(set(roles) == {"frontend", "object", "linker"}, "exact three normal component roles required")
++        config = {
++            "schema": "hepta.hia.current-core-normal-module-inputs.v1",
++            "source_root": str(source),
++            "source_files": {path: {key: row[key] for key in ("bytes", "sha256", "git_blob", "mode")}
++                             for path, row in baseline_source["files"].items()},
++            "component_production": {"path": str(production_path), **selected.identity["production"]},
++            "component_production_identity": selected.identity,
++            "roles": roles, "limits": LIMITS,
++            "actual_compiler_source": CURRENT_SOURCE["path"],
++            "actual_compiler_source_pin": pin(source_raw),
++            "host_interpreter": _HOST_INTERPRETER,
++            "new_actual_observation": True,
++            "historical_physical_stamps_inherited": False,
++            "executed_python_code_attested": False,
++        }
++        config_raw = json_bytes(config)
++        save_raw(out / "INPUTS.json", config_raw)
++        config_pin = pin(config_raw)
++        result["inputs_pin"] = config_pin
++        result["limits"] = LIMITS
++        save_json(out / "PRODUCER_DATA.json", selected.identity)
++        frozen_paths = list(selected.paths())
++        frozen_paths.extend((out / "INPUTS.json", out / "HOST_INTERPRETER.json",
++                             HOST_INTERPRETER_PATH))
++        # Selected originals are not copied into alternate role manifests.
++        selections = {
++            short: {"manifest": bound(Path(value["manifest_original"]))[0],
++                    "component_image": bound(Path(value["image_original"]))[0]}
++            for short, value in roles.items()
++        }
++        frozen_paths = list(dict.fromkeys(frozen_paths))
++        baseline_frozen = snapshot_frozen(frozen_paths)
++        save_json(out / "FROZEN_INITIAL.json", baseline_frozen)
++        require(not baseline_frozen["errors"], "complete normal producer input capture failed")
++        stage_paths = {}
++        for index, phase in enumerate(PHASES):
++            selected.check()
++            stage = out / (str(index).zfill(2) + "-" + phase)
++            stage.mkdir(mode=0o700)
++            spec = {"schema": "hepta.current-budgeted-module-phase-inputs.v1",
++                    "phase": phase, "inputs_pin": config_pin,
++                    "config": {"path": str(out / "INPUTS.json"), **config_pin}}
++            if phase != "prepare":
++                spec["source_requests"] = bound(stage_paths["prepare"] / "requests.json")[0]
++            if phase.startswith("frontend"):
++                module_index = int(phase[-1])
++                spec.update(selections["frontend"])
++                spec["input"] = bound(stage_paths["prepare"] / ("module" + str(module_index) + ".json"))[0]
++            elif phase.startswith("object"):
++                module_index = int(phase[-1])
++                spec.update(selections["object"])
++                previous = stage_paths["frontend" + str(module_index)]
++                spec["input"] = bound(previous / "output.bin")[0]
++                spec["input_producer"] = {"phase": "frontend" + str(module_index),
++                                           "process": bound(previous / "PROCESS.json")[0],
++                                           "child_result": bound(previous / "CHILD_RESULT.json")[0]}
++            elif phase in ("link", "inspect"):
++                spec["objects"] = [bound(stage_paths["object" + str(i)] / "output.bin")[0] for i in range(2)]
++                spec["object_producers"] = [
++                    {"phase": "object" + str(i),
++                     "process": bound(stage_paths["object" + str(i)] / "PROCESS.json")[0],
++                     "child_result": bound(stage_paths["object" + str(i)] / "CHILD_RESULT.json")[0]}
++                    for i in range(2)]
++                if phase == "link":
++                    spec.update(selections["linker"])
++                else:
++                    spec["payload"] = bound(stage_paths["link"] / "output.bin")[0]
++                    spec["payload_producer"] = {
++                        "process": bound(stage_paths["link"] / "PROCESS.json")[0],
++                        "child_result": bound(stage_paths["link"] / "CHILD_RESULT.json")[0]}
++            save_json(stage / "SPEC.json", spec)
++            cap = 60 if phase in ("prepare", "inspect") else 30
++            row = run_stage(phase, stage, spec, cap, source, frozen_paths, baseline_source, baseline_frozen)
++            result["phases"].append(row)
++            stage_paths[phase] = stage
++            if not row["success"]:
++                raise ValueError("first failed phase: " + phase)
++        count = sum(row["completed_native_component_calls"] for row in result["phases"])
++        if count != 5:
++            raise ValueError("actual completed component call count differs")
++        result["completed_native_component_calls"] = count
++        result["dataflow"] = {
++            "actual_source_to_two_frontend_inputs": True,
++            "complete_frontend_packets_to_two_object_inputs": True,
++            "two_actual_objects_to_normal_linker_tuple": True,
++            "actual_linker_output_to_data_only_descriptor_check": True,
++            "native_frame_intercepted": False,
++            "final_elf_mapped_or_executed": False,
++        }
++        result["success"] = True
++        result["status"] = "FINITE_COMPONENT_BUILD_OBSERVED"
++    except BaseException as error:
++        result["first_exception"] = {**error_record(error), "traceback": traceback.format_exc()}
++    finally:
++        errors = {}
++        try:
++            selected.check()
++            result["ordinary_component_production_unchanged"] = True
++        except BaseException as error:
++            errors["normal_component_production"] = error_record(error)
++            result["ordinary_component_production_unchanged"] = False
++        if source is not None:
++            try:
++                after = snapshot_source(source)
++                result["source_unchanged"] = baseline_source is not None and after == baseline_source and not after["errors"]
++                save_json(out / "SOURCE_FINAL.json", after)
++            except BaseException as error:
++                errors["SOURCE_FINAL.json"] = error_record(error)
++        try:
++            after = snapshot_frozen(frozen_paths)
++            result["frozen_inputs_unchanged"] = baseline_frozen is not None and after == baseline_frozen and not after["errors"]
++            save_json(out / "FROZEN_FINAL.json", after)
++        except BaseException as error:
++            errors["FROZEN_FINAL.json"] = error_record(error)
++        try:
++            actual_outputs = snapshot_tree(out)
++            result["complete_output_read_errors"] = actual_outputs["errors"]
++            save_json(out / "OUTPUT_MANIFEST.json", actual_outputs)
++        except BaseException as error:
++            errors["OUTPUT_MANIFEST.json"] = error_record(error)
++        result["finally_errors"] = errors
++        result["wall_ns"] = time.monotonic_ns() - started
++        result["success"] = bool(result["success"] and not errors
++                                 and not result.get("complete_output_read_errors")
++                                 and result.get("source_unchanged") is True
++                                 and result.get("frozen_inputs_unchanged") is True
++                                 and result.get("ordinary_component_production_unchanged") is True)
++        if not result["success"]:
++            result["status"] = "FAIL"
++        try:
++            save_json(out / "RESULT.json", result)
++        except BaseException as error:
++            result["success"] = False
++            result["status"] = "FAIL"
++            print(json.dumps({"unwritten_result": result, "write_error": error_record(error)}, sort_keys=True))
++    if not result["success"]:
++        return result, None
++
++    # Selection only parses the actual source, objects, payload and receipts.
++    # The completed construction observation stays separate from publication.
++    publication = {"schema": "hepta.hia.current-core-compiler-build-publication.v1",
++                   "success": False, "target_executed": False,
++                   "default_provider_activated": False}
++    manifest_path = out / "compiler-manifest.json"
++    try:
++        from hepta.hia_current_budgeted_core_compiler import prepare_compiler_manifest
++        manifest_raw = prepare_compiler_manifest(out)
++        publication["manifest"] = save_raw(manifest_path, manifest_raw)
++        selected.check()
++        require(snapshot_source(source) == baseline_source, "source changed during final manifest publication")
++        publication["success"] = True
++    except BaseException as error:
++        publication["first_exception"] = {**error_record(error), "traceback": traceback.format_exc()}
++    try:
++        save_json(out / "BUILD_PUBLICATION.json", publication)
++    except BaseException as error:
++        publication["success"] = False
++        print(json.dumps({"unwritten_publication": publication, "write_error": error_record(error)}, sort_keys=True))
++    return result, manifest_path if publication["success"] else None
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--components-record", type=Path, required=True)
++    parser.add_argument("--components-sha256", required=True)
++    parser.add_argument("--output", type=Path, required=True)
++    args = parser.parse_args()
++    result, manifest = build_from_components(args.components_record, args.components_sha256, args.output)
++    print(json.dumps({"success": result["success"] and manifest is not None,
++                      "construction_success": result["success"],
++                      "compiler_manifest": str(manifest) if manifest is not None else None,
++                      "target_executed": False, "default_provider_activated": False}, sort_keys=True))
++    return 0 if result["success"] and manifest is not None else 1
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- a/tools/hia_current_core_build_io.py
++++ b/tools/hia_current_core_build_io.py
+@@ -0,0 +1,165 @@
++"""Pure data custody helpers for one explicit compiler-component observation."""
++from pathlib import Path
++import hashlib
++import json
++import os
++import stat
++
++MAX_FILE = 64 << 20
++
++
++def pin(raw):
++    return {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
++            "git_blob": hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()}
++
++
++def stamp(value):
++    return [value.st_dev, value.st_ino, value.st_mode, value.st_nlink,
++            value.st_uid, value.st_gid, value.st_size, value.st_mtime_ns, value.st_ctime_ns]
++
++
++def error_record(error):
++    return {"type": type(error).__name__, "message": str(error)}
++
++
++def parent_identity(path):
++    rows = {}
++    for parent in path.parents:
++        value = parent.lstat()
++        if not stat.S_ISDIR(value.st_mode):
++            raise ValueError("input parent is not a real directory")
++        rows[str(parent)] = [value.st_dev, value.st_ino, value.st_mode,
++                            value.st_uid, value.st_gid]
++    return rows
++
++
++def capture(path, maximum=MAX_FILE):
++    path = Path(path)
++    if not path.is_absolute():
++        raise ValueError("custody requires an absolute path")
++    parents = parent_identity(path)
++    before = path.lstat()
++    if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
++            or before.st_uid not in (0, os.getuid())
++            or before.st_mode & 0o022 or not 0 <= before.st_size <= maximum):
++        raise ValueError("not an owned bounded single-link ordinary file")
++    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
++    try:
++        if stamp(os.fstat(fd)) != stamp(before):
++            raise ValueError("file changed before open")
++        parts, size = [], 0
++        while size <= maximum:
++            chunk = os.read(fd, min(1 << 16, maximum + 1 - size))
++            if not chunk:
++                break
++            parts.append(chunk)
++            size += len(chunk)
++        after = os.fstat(fd)
++    finally:
++        os.close(fd)
++    raw = b"".join(parts)
++    if (len(raw) != before.st_size or len(raw) > maximum
++            or stamp(before) != stamp(after) or stamp(after) != stamp(path.lstat())
++            or parents != parent_identity(path)):
++        raise ValueError("complete file or parent identity changed during read")
++    return raw, {**pin(raw), "mode": stat.S_IMODE(after.st_mode),
++                 "physical": stamp(after), "parents": parents}
++
++
++def require_pin(raw, expected):
++    if pin(raw) != {key: expected[key] for key in ("bytes", "sha256", "git_blob")}:
++        raise ValueError("complete bytes differ from the fixed input pin")
++
++
++def save_raw(path, raw):
++    path = Path(path)
++    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
++    try:
++        with os.fdopen(fd, "wb", closefd=False) as stream:
++            stream.write(raw)
++            stream.flush()
++            os.fsync(stream.fileno())
++    finally:
++        os.close(fd)
++    reread, observed = capture(path)
++    if reread != raw:
++        raise ValueError("written evidence failed complete readback")
++    return observed
++
++
++def json_bytes(value):
++    return (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
++
++
++def save_json(path, value):
++    return save_raw(path, json_bytes(value))
++
++
++def parse_json(raw):
++    def pairs(items):
++        result = {}
++        for key, value in items:
++            if key in result:
++                raise ValueError("duplicate JSON field")
++            result[key] = value
++        return result
++    def constant(value):
++        raise ValueError("non-finite JSON value")
++    return json.loads(raw, object_pairs_hook=pairs, parse_constant=constant)
++
++
++def snapshot_tree(root):
++    root = Path(root)
++    files, directories, errors = {}, {}, {}
++    def walk_error(error):
++        errors[str(error.filename)] = error_record(error)
++    try:
++        first = root.lstat()
++        if not stat.S_ISDIR(first.st_mode):
++            raise ValueError("source root is not a real directory")
++        directories["."] = stamp(first)
++    except BaseException as error:
++        errors["."] = error_record(error)
++        return {"files": files, "directories": directories, "errors": errors}
++    for directory, dirs, names in os.walk(root, topdown=True, onerror=walk_error, followlinks=False):
++        dirs.sort()
++        for name in list(dirs):
++            path = Path(directory) / name
++            relative = str(path.relative_to(root))
++            try:
++                value = path.lstat()
++                if not stat.S_ISDIR(value.st_mode):
++                    raise ValueError("directory entry is not a real directory")
++                directories[relative] = stamp(value)
++            except BaseException as error:
++                errors[relative] = error_record(error)
++                dirs.remove(name)
++        for name in sorted(names):
++            path = Path(directory) / name
++            relative = str(path.relative_to(root))
++            try:
++                _, files[relative] = capture(path)
++            except BaseException as error:
++                errors[relative] = error_record(error)
++    return {"files": dict(sorted(files.items())),
++            "directories": dict(sorted(directories.items())), "errors": errors}
++
++
++def snapshot_paths(paths):
++    files, errors = {}, {}
++    for value in sorted(set(str(Path(p)) for p in paths)):
++        try:
++            _, files[value] = capture(Path(value))
++        except BaseException as error:
++            errors[value] = error_record(error)
++    return {"files": files, "errors": errors}
++
++
++def require_source(snapshot, expected):
++    if snapshot["errors"] or set(snapshot["files"]) != set(expected):
++        raise ValueError("complete local source closure differs")
++    for path, row in expected.items():
++        observed = snapshot["files"][path]
++        for key in ("bytes", "sha256", "git_blob", "mode"):
++            if observed[key] != row[key]:
++                raise ValueError("fixed source row differs: " + path)
+--- a/tools/hia_current_core_build_phase.py
++++ b/tools/hia_current_core_build_phase.py
+@@ -0,0 +1,353 @@
++"""One ordinary data or compiler-component phase; never execute the produced ELF."""
++from pathlib import Path
++import argparse
++import hashlib
++import json
++import os
++import struct
++import sys
++import time
++import traceback
++
++HERE = Path(__file__).resolve().parent
++ROOT = HERE.parent
++sys.path.insert(0, str(ROOT))
++from tools.hia_current_core_build_io import capture, error_record, json_bytes, parse_json, pin, require_pin, save_json, save_raw
++
++PHASES = ('prepare', 'frontend0', 'frontend1', 'object0', 'object1', 'link', 'inspect')
++
++
++def no_ambient_selection():
++    from hepta import hia_native_helpers as helpers
++    from hepta import hia_default_native_pin as default_pin
++    from hepta.hia_program import _VERIFIED_ADMISSION
++    return (default_pin.RELEASE_PIN is None and not helpers.native_helpers_scope_active()
++            and _VERIFIED_ADMISSION.get() is None
++            and not any(key.startswith("HEPTA_HIA_") for key in os.environ))
++
++
++def wire(value):
++    return json.dumps(value, sort_keys=True, separators=(",", ":"),
++                      ensure_ascii=False, allow_nan=False).encode()
++
++
++def object_tables(raw):
++    """Read all retained ELF tables as data; this is not a machine-code proof."""
++    if len(raw) < 64 or raw[:7] != b"\x7fELF\x02\x01\x01":
++        raise ValueError("not an actual ELF64 object")
++    table = struct.unpack_from("<Q", raw, 40)[0]
++    entry_size, count, names_index = struct.unpack_from("<3H", raw, 58)
++    if entry_size != 64 or count != 7 or table + count * 64 > len(raw):
++        raise ValueError("retained object section table differs")
++    sections = [struct.unpack_from("<IIQQQQIIQQ", raw, table + i * 64) for i in range(count)]
++    result = {"sections": [list(row) for row in sections], "symbol_tables": [], "relocation_tables": []}
++    for i, row in enumerate(sections):
++        if row[4] > len(raw) or row[5] > len(raw) - row[4]:
++            raise ValueError("actual object section is truncated")
++        if row[1] == 2:
++            if row[9] != 24 or row[5] % 24 or row[6] >= count:
++                raise ValueError("actual symbol table extent differs")
++            strings = sections[row[6]]
++            if strings[1] != 3 or strings[4] + strings[5] > len(raw):
++                raise ValueError("actual symbol strings differ")
++            entries = []
++            for j in range(row[5] // 24):
++                fields = struct.unpack_from("<IBBHQQ", raw, row[4] + j * 24)
++                name_at = strings[4] + fields[0]
++                if fields[0] >= strings[5]:
++                    raise ValueError("actual symbol name outside strings")
++                end = raw.find(b"\0", name_at, strings[4] + strings[5])
++                if end < 0:
++                    raise ValueError("actual symbol name lacks its terminator")
++                entries.append({"index": j, "name": raw[name_at:end].decode("ascii"),
++                                "fields": list(fields)})
++            result["symbol_tables"].append({"section": i, "entries": entries})
++        if row[1] == 4:
++            if row[9] != 24 or row[5] % 24 or row[6] >= count or row[7] >= count:
++                raise ValueError("actual relocation table extent differs")
++            entries = []
++            for j in range(row[5] // 24):
++                offset, info, addend = struct.unpack_from("<QQq", raw, row[4] + j * 24)
++                entries.append({"index": j, "offset": offset, "symbol_index": info >> 32,
++                                "type": info & 0xffffffff, "addend": addend})
++            result["relocation_tables"].append({"section": i, "symbol_table": row[6],
++                                                "target_section": row[7], "entries": entries})
++    return result
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("phase", choices=PHASES)
++    parser.add_argument("out", type=Path)
++    parser.add_argument("spec_sha256")
++    args = parser.parse_args()
++    out = args.out.absolute()
++    record = {"schema": "hepta.current-budgeted-module-phase.v1", "phase": args.phase,
++              "success": False, "native_component_calls": 0, "target_executed": False,
++              "installed_entry_executed": False, "whole_compiler_qualified": False,
++              "executed_python_code_attested": False}
++    retained = {}
++    selection = None
++    selected_production = None
++    source = None
++    started = time.monotonic_ns()
++
++    def read_bound(label, row):
++        path = Path(row["path"])
++        raw, observed = capture(path)
++        require_pin(raw, row)
++        retained[label] = {"path": str(path), "before": observed}
++        return raw
++
++    try:
++        spec_raw, spec_capture = capture(out / "SPEC.json")
++        if hashlib.sha256(spec_raw).hexdigest() != args.spec_sha256:
++            raise ValueError("phase specification differs from the parent argument")
++        spec = parse_json(spec_raw)
++        if spec["phase"] != args.phase:
++            raise ValueError("phase binding differs")
++        retained["phase_specification"] = {"path": str(out / "SPEC.json"), "before": spec_capture}
++        config_path = Path(spec["config"]["path"])
++        if config_path != out.parent / "INPUTS.json":
++            raise ValueError("the normal build configuration is not the parent's fixed member")
++        config_raw, config_capture = capture(config_path)
++        require_pin(config_raw, spec["config"])
++        config = parse_json(config_raw)
++        if pin(config_raw) != spec["inputs_pin"] or config["source_root"] != str(ROOT):
++            raise ValueError("normal build source/configuration binding differs")
++        retained["frozen_config"] = {"path": str(config_path), "before": config_capture}
++        source = ROOT
++        from tools.hia_current_core_component_inputs import NormalCoreComponentInputs
++        production_row = config["component_production"]
++        production_raw = read_bound("normal_component_production", production_row)
++        selected_production = NormalCoreComponentInputs(
++            production_row["path"], production_row["sha256"])
++        if selected_production.identity != config["component_production_identity"]:
++            raise ValueError("normal component production changed before this phase")
++        if selected_production.build_roles() != config["roles"]:
++            raise ValueError("actual normal batch products differ from the selected role producers")
++        selected_production.check()
++        record["normal_component_production"] = pin(production_raw)
++        record["current_complete_cold_admission_rechecked"] = True
++        if not no_ambient_selection():
++            raise ValueError("ambient native selection is not empty")
++        record["no_ambient_selection_before"] = True
++        if args.phase == "prepare":
++            from hepta.hia_current_budgeted_core_contract import project_current_compiler_core
++            from tools.prepare_hia_current_budgeted_core_requests import main as requests_main
++            source_path = source / config["actual_compiler_source"]
++            source_raw = read_bound("whole_compiler_source",
++                                    {"path": str(source_path), **config["actual_compiler_source_pin"]})
++            if len(source_raw) != config["actual_compiler_source_pin"]["bytes"]:
++                raise ValueError("whole original compiler source was not retained")
++            projection = project_current_compiler_core(source_raw)
++            (out / "projection").mkdir(mode=0o700)
++            save_raw(out / "projection" / "projection.json", projection.projection_bytes)
++            save_raw(out / "projection" / "complete-original.core.json", projection.canonical_core)
++            if requests_main(["--source", str(source_path),
++                              "--projection", str(out / "projection" / "projection.json"),
++                              "--output", str(out / "requests.json")]) != 0:
++                raise ValueError("ordinary source-bound request preparation failed")
++            requests_raw, _ = capture(out / "requests.json")
++            requests = parse_json(requests_raw)
++            if (requests["schema"] != "hepta.hia.current-budgeted-core-requests.v1"
++                    or requests["whole_core_admitted"] is not True
++                    or requests["all_127_current_functions_projected_once"] is not True
++                    or len(requests["core_relations"]) != 127
++                    or len(requests["module_requests"]) != 2
++                    or [row["module_index"] for row in requests["module_requests"]] != [0, 1]
++                    or [row["public_roots"] for row in requests["module_requests"]] != [["f0"], []]
++                    or [row["output_profile"] for row in requests["module_requests"]] != ["elf", "flat"]):
++                raise ValueError("actual prepared source closure differs")
++            rows = []
++            for index, row in enumerate(requests["module_requests"]):
++                raw = wire(row["json_input"])
++                if pin(raw) != row["json_input_pin"]:
++                    raise ValueError("actual request bytes differ from the source projection")
++                saved = save_raw(out / ("module" + str(index) + ".json"), raw)
++                rows.append({"index": index, "module": row["module"], "input_pin": pin(raw),
++                             "output_profile": row["output_profile"],
++                             "actual_import_interfaces": row["actual_import_interfaces"],
++                             "saved": saved})
++            record.update({"normal_entry_points": ["hia_current_budgeted_core_contract.project_current_compiler_core",
++                                                    "prepare_hia_current_budgeted_core_requests.main"],
++                           "requests_pin": pin(requests_raw), "modules": rows,
++                           "call_contract": requests["call_contract"],
++                           "actual_signatures": requests["actual_signatures"]})
++        else:
++            requests_raw = read_bound("source_requests", spec["source_requests"])
++            requests = parse_json(requests_raw)
++            if requests["schema"] != "hepta.hia.current-budgeted-core-requests.v1":
++                raise ValueError("unexpected current request schema")
++            from hepta.hia_current_budgeted_core_native import (
++                CurrentBudgetedCoreImageSelection, packet_assembly,
++                public_entry_symbol, unpack_linked, LINK_MAGIC,
++            )
++            entry = public_entry_symbol("f0", 3)
++            if (requests["module_requests"][0]["public_roots"] != ["f0"]
++                    or requests["actual_signatures"]["f0"]["params"] != ["readbuf", "mutbuf", "mutbuf"]
++                    or requests["actual_signatures"]["f0"]["returns"] != ["u32"]):
++                raise ValueError("public root differs from the actual source-bound request")
++            if args.phase.startswith("frontend"):
++                role, index = "frontend", int(args.phase[-1])
++            elif args.phase.startswith("object"):
++                role, index = "object", int(args.phase[-1])
++            elif args.phase == "link":
++                role, index = "linker", None
++            else:
++                role, index = None, None
++            if role is not None:
++                selected = config["roles"][role]
++                manifest_raw = read_bound("selected_manifest", spec["manifest"])
++                require_pin(manifest_raw, selected["manifest_pin"])
++                if parse_json(manifest_raw) != selected["manifest"]:
++                    raise ValueError("actual five-field component manifest differs")
++                image_raw = read_bound("selected_component_image", spec["component_image"])
++                require_pin(image_raw, selected["image_pin"])
++                selection = CurrentBudgetedCoreImageSelection(
++                    selected["role"], spec["manifest"]["path"], selected["manifest_pin"]["sha256"])
++                selection.check()
++                record["selected_identity"] = dict(selection.identity)
++                record["actual_component_producer"] = {
++                    key: selected[key] for key in ("source_path", "source_pin", "image_pin",
++                                                   "compiler_pin", "producer_report_pin", "producer_label")}
++                record["manifest_is_not_compiler_correctness_proof"] = True
++            if args.phase.startswith("frontend"):
++                raw = read_bound("actual_module_json", spec["input"])
++                request = requests["module_requests"][index]
++                if wire(request["json_input"]) != raw:
++                    raise ValueError("frontend input is not the full actual source-bound request")
++                record["normal_method"] = "NativeCurrentBudgetedCoreFrontend.pack_module"
++                record["native_call_started"] = True
++                output = selection.native.pack_module(
++                    raw, max_nodes=1 << 20, max_depth=128, output_profile=request["output_profile"])
++                record["native_component_calls"] = 1
++                record["native_call_returned"] = True
++                save_raw(out / "output.bin", output)
++                assembly = packet_assembly(output)
++                save_raw(out / "packet-assembly.hepta", assembly)
++                record.update({"input_pin": pin(raw), "output_pin": pin(output),
++                               "packet_assembly_pin": pin(assembly),
++                               "output_profile": request["output_profile"]})
++            elif args.phase.startswith("object"):
++                packet = read_bound("actual_full_frontend_packet", spec["input"])
++                record["normal_method"] = "NativeCurrentBudgetedCoreObject.emit_module"
++                record["input_producer"] = spec["input_producer"]
++                record["native_call_started"] = True
++                output = selection.native.emit_module(packet)
++                record["native_component_calls"] = 1
++                record["native_call_returned"] = True
++                save_raw(out / "output.bin", output)
++                record.update({"input_pin": pin(packet), "output_pin": pin(output),
++                               "whole_packet_passed_without_repacking": True})
++            elif args.phase in ("link", "inspect"):
++                objects = tuple(read_bound("actual_object_" + str(i), row)
++                                for i, row in enumerate(spec["objects"]))
++                if len(objects) != 2:
++                    raise ValueError("the complete 127-function current compiler requires exactly two produced objects")
++                if args.phase == "link":
++                    # This is a retained reconstruction of the unchanged normal method's
++                    # framing, not an interception of ctypes or an alternative entry call.
++                    frame = (struct.pack("<4Q", LINK_MAGIC, len(objects), len(entry), 3)
++                             + entry + b"".join(struct.pack("<Q", len(obj)) + obj for obj in objects))
++                    save_raw(out / "normal-link-frame.bin", frame)
++                    record.update({"normal_method": "NativeCurrentBudgetedCoreLinker.link",
++                                   "normal_frame_reconstructed_from_exact_arguments": True,
++                                   "native_input_intercepted": False, "frame_pin": pin(frame),
++                                   "entry": entry.decode("ascii"), "argument_count": 3,
++                                   "object_pins": [pin(obj) for obj in objects],
++                                   "object_producers": spec["object_producers"]})
++                    record["native_call_started"] = True
++                    payload = selection.native.link(objects, entry, argument_count=3)
++                    record["native_component_calls"] = 1
++                    record["native_call_returned"] = True
++                    save_raw(out / "output.bin", payload)
++                    record["output_pin"] = pin(payload)
++                else:
++                    payload = read_bound("actual_link_output", spec["payload"])
++                    image, descriptor, binding = unpack_linked(payload, objects, entry, 3)
++                    save_raw(out / "linked-image.elf", image)
++                    save_raw(out / "descriptor.bin", descriptor)
++                    save_json(out / "ENTRY.json", binding)
++                    tables = [object_tables(obj) for obj in objects]
++                    save_json(out / "OBJECT_TABLES.json", tables)
++                    record.update({"normal_method": "unpack_linked",
++                                   "payload_pin": pin(payload), "image_pin": pin(image),
++                                   "descriptor_pin": pin(descriptor), "entry": binding,
++                                   "objects": [pin(obj) for obj in objects],
++                                   "target_image_mapped": False, "target_executed": False,
++                                   "general_recursive_module_abi_established": False,
++                                   "pointer_ownership_established": False})
++            else:
++                raise ValueError("unknown bounded phase")
++        if selection is not None:
++            selection.check()
++        selected_production.check()
++        if not no_ambient_selection():
++            raise ValueError("ambient source/native selection changed")
++        record["success"] = True
++    except BaseException as error:
++        record["first_exception"] = {**error_record(error), "traceback": traceback.format_exc()}
++        traceback.print_exc()
++    finally:
++        errors = {}
++        if selected_production is not None:
++            try:
++                selected_production.check()
++                record["normal_component_production_preserved"] = True
++            except BaseException as error:
++                errors["normal_component_production"] = error_record(error)
++                record["normal_component_production_preserved"] = False
++        if selection is not None:
++            try:
++                selection.check()
++                record["selected_files_preserved"] = True
++            except BaseException as error:
++                record["selected_files_preserved"] = False
++                errors["selected_files"] = error_record(error)
++        for label, row in retained.items():
++            try:
++                _, after = capture(Path(row["path"]))
++                row["after"] = after
++                row["unchanged"] = row["before"] == after
++                if not row["unchanged"]:
++                    raise ValueError("retained full input or physical identity changed")
++            except BaseException as error:
++                errors[label] = error_record(error)
++        record["retained_input_readback"] = retained
++        loaded = []
++        if source is not None:
++            for name, module in sorted(sys.modules.items()):
++                filename = getattr(module, "__file__", None)
++                if filename is None:
++                    continue
++                path = Path(filename)
++                if path.is_relative_to(source):
++                    try:
++                        raw, observed = capture(path)
++                        relative = str(path.relative_to(source))
++                        require_pin(raw, config["source_files"][relative])
++                        loaded.append({"module": name, "path": relative, "file": observed})
++                    except BaseException as error:
++                        errors["loaded:" + name] = error_record(error)
++        record["loaded_source_file_observations"] = loaded
++        record["executed_python_code_attested"] = False
++        try:
++            record["no_ambient_selection_after"] = source is not None and no_ambient_selection()
++        except BaseException as error:
++            errors["ambient_after"] = error_record(error)
++            record["no_ambient_selection_after"] = False
++        record["finally_errors"] = errors
++        record["success"] = bool(record["success"] and not errors and record["no_ambient_selection_after"])
++        record["elapsed_ns"] = time.monotonic_ns() - started
++        try:
++            save_json(out / "CHILD_RESULT.json", record)
++        except BaseException as error:
++            record["success"] = False
++            print(json.dumps({"unwritten_child_result": record,
++                              "write_error": error_record(error)}, sort_keys=True))
++    return 0 if record["success"] else 1
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- a/tools/hia_current_core_component_inputs.py
++++ b/tools/hia_current_core_component_inputs.py
+@@ -0,0 +1,270 @@
++"""Read the complete ordinary Core component batch before selecting any code.
++
++The normal completed-cold admission is repeated against the current source.
++The exact HIANAM request, full source/image reply and all three manifests are
++compared as data. No image is mapped or invoked by this module. Producer
++records establish byte custody; they are not a compiler-correctness proof.
++"""
++from __future__ import annotations
++
++from hashlib import sha256
++import json
++from pathlib import Path
++import re
++
++from tools import build_hia_json_preflight as normal
++from tools.build_hia_source_build import _compiled_sources, _named_source_request
++from tools.hia_current_core_component_custody import (
++    CANDIDATES, IMAGE_LIMIT, REPORT_LIMIT, SOURCE_LIMIT, TRANSPORT_LIMIT,
++    BATCH_TIMEOUT_SECONDS, _bootstrap_binding,
++)
++from tools.hia_current_core_build_io import capture, parse_json, pin, require_pin
++
++
++SCHEMA = 'hepta.hia.current-core-component-input-selection.v1'
++RECORD_NAME = 'COMPONENT_PRODUCTION.json'
++BATCH_RECORD = 'bootstrap-batch-originals/BATCH_RECORD.json'
++ORIGINALS = {
++    'request.bin': TRANSPORT_LIMIT,
++    'compiler.input.bin': IMAGE_LIMIT,
++    'cold-report.input.json': TRANSPORT_LIMIT,
++    'bootstrap-report.json': TRANSPORT_LIMIT,
++    'bootstrap-executable.bin': IMAGE_LIMIT,
++    'bootstrap-sourcekit.bin': TRANSPORT_LIMIT,
++    'bootstrap-compiler.bin': IMAGE_LIMIT,
++    'stdout.bin': TRANSPORT_LIMIT,
++    'stderr.bin': TRANSPORT_LIMIT,
++}
++
++
++def require(condition, message):
++    if not condition:
++        raise ValueError(message)
++
++
++def full_pin(raw, expected):
++    require(type(expected) is dict
++            and type(expected.get('bytes')) is int
++            and type(expected.get('sha256')) is str
++            and type(expected.get('git_blob')) is str,
++            'a complete typed content pin is required')
++    require_pin(raw, expected)
++
++
++class NormalCoreComponentInputs:
++    """Fixed three-role data selection, with current physical observations.
++
++    The caller supplies the complete production-record digest. Relative paths
++    in that record must equal the writer's fixed names; they never select an
++    arbitrary factory, compiler, source tree or executable entry.
++    """
++
++    def __init__(self, production_path, expected_sha256):
++        require(type(expected_sha256) is str
++                and re.fullmatch('[0-9a-f]{64}', expected_sha256) is not None,
++                'an external complete component-production SHA256 is required')
++        path = Path(production_path)
++        require(path.is_absolute() and path.name == RECORD_NAME
++                and '..' not in path.parts,
++                'the explicit normal component production path differs')
++        self.root = path.parent
++        self._captures = {}
++        self._bootstrap_snapshots = {}
++        self._roles = {}
++        self.source_identity = None
++
++        def read(label, selected, maximum):
++            raw, observed = capture(selected, maximum)
++            require(label not in self._captures, 'duplicate selected component input')
++            self._captures[label] = (Path(selected), maximum, observed)
++            return raw
++
++        raw = read('production', path, TRANSPORT_LIMIT)
++        require(sha256(raw).hexdigest() == expected_sha256,
++                'normal component production digest differs')
++        production = parse_json(raw)
++        require(type(production) is dict
++                and production.get('schema') == 'hepta.hia.current-core-component-production.v1'
++                and production.get('success') is True
++                and production.get('input_readback_errors') == {}
++                and production.get('output_readback_errors') == {}
++                and production.get('produced_component_images_invoked') is False
++                and production.get('target_compiler_constructed') is False
++                and production.get('default_provider_activated') is False
++                and production.get('whole_native_delivery_qualified') is False
++                and type(production.get('manifests')) is dict
++                and set(production['manifests']) == set(CANDIDATES),
++                'ordinary component production did not complete its fixed input/output domain')
++        batch_row = production.get('batch_record')
++        require(type(batch_row) is dict and batch_row.get('path') == BATCH_RECORD,
++                'the normal batch record is not the fixed retained member')
++        batch_raw = read('batch_record', self.root / BATCH_RECORD, REPORT_LIMIT)
++        full_pin(batch_raw, batch_row)
++        batch = parse_json(batch_raw)
++        require(type(batch) is dict
++                and batch.get('schema') == 'hepta.hia.current-core-component-batch-originals.v1'
++                and batch.get('success') is True
++                and batch.get('operation') == 'sources'
++                and type(batch.get('operation_timeout_seconds')) is int
++                and batch['operation_timeout_seconds'] == BATCH_TIMEOUT_SECONDS
++                and batch.get('operation_invocation_attempted') is True
++                and batch.get('native_operation_returned') is True
++                and type(batch.get('returncode')) is int and batch['returncode'] == 0
++                and batch.get('timed_out') is False
++                and batch.get('complete_stdout_observed') is True
++                and batch.get('complete_stderr_observed') is True
++                and batch.get('input_readback_errors') == {}
++                and batch.get('retention_errors') == {}
++                and 'first_error' not in batch and 'record_publication_error' not in batch
++                and batch.get('requires_existing_outer_process_owner') is True
++                and batch.get('descendant_cleanup_confirmed_by_this_record') is False
++                and type(batch.get('retained_files')) is dict
++                and set(batch['retained_files']) == set(ORIGINALS),
++                'the complete ordinary sources operation was not retained successfully')
++
++        originals = {}
++        for name, maximum in ORIGINALS.items():
++            originals[name] = read('original:' + name,
++                                   self.root / 'bootstrap-batch-originals' / name,
++                                   maximum)
++            full_pin(originals[name], batch['retained_files'][name])
++        require(originals['stderr.bin'] == b'', 'the original successful sources stderr is not empty')
++        compiler, cold = originals['compiler.input.bin'], originals['cold-report.input.json']
++        for record in (production, batch):
++            full_pin(compiler, record.get('compiler'))
++            full_pin(cold, record.get('cold_report'))
++
++        # This is the unchanged normal native-v2 / hosted cold admission. It is
++        # performed on the complete retained bytes, not on a success label.
++        admitted = normal.admit_cold_build(compiler, cold)
++        require(type(admitted) is dict and admitted == production.get('source_identity'),
++                'the producer cold source does not match the current complete source contract')
++        self.source_identity = admitted
++        sources = {}
++        for role in CANDIDATES:
++            source_name, protocol = normal.CANDIDATES[role]
++            require(protocol == role, 'the fixed ordinary component role changed')
++            relative = 'examples/hia_bootstrap/' + source_name + '.hepta'
++            source = read('source:' + role, normal.ROOT / relative, SOURCE_LIMIT)
++            require(sha256(source).hexdigest() == admitted.get(relative),
++                    'current component source is not in the admitted complete native domain')
++            sources[source_name + '.hepta'] = source
++            row = production['manifests'][role]
++            require(type(row) is dict and type(row.get('source')) is dict
++                    and row['source'].get('path') == relative,
++                    'actual component source path differs from its fixed role')
++            full_pin(source, row['source'])
++        require(batch.get('sources') == {name: pin(value) for name, value in sources.items()},
++                'the retained source inventory differs from the three actual role sources')
++        request = _named_source_request(sources)
++        require(originals['request.bin'] == request,
++                'the complete HIANAM request is not the current three-source request')
++        full_pin(request, batch.get('request'))
++        images = _compiled_sources(originals['stdout.bin'], sources)
++        require(batch.get('images') == {name: pin(value) for name, value in images.items()},
++                'the complete actual source/image reply differs from the recorded images')
++
++        # Read the real ordinary bootstrap outputs as well as their copies.
++        # The original helper verifies all existing builder/self-rebuild fields.
++        actual_bootstrap = {}
++        binding = _bootstrap_binding(
++            self.root / 'bootstrap', originals['bootstrap-executable.bin'],
++            compiler, cold, actual_bootstrap, self._bootstrap_snapshots)
++        require(binding == batch.get('normal_builder')
++                and all(originals[name] == value for name, value in actual_bootstrap.items()),
++                'the retained batch copies differ from the actual normal builder output')
++        for label, name, maximum in (
++                ('bootstrap-report.json', 'build.json', TRANSPORT_LIMIT),
++                ('bootstrap-executable.bin', 'hia-source-build', IMAGE_LIMIT),
++                ('bootstrap-sourcekit.bin', 'sourcekit.bin', TRANSPORT_LIMIT),
++                ('bootstrap-compiler.bin', 'captured-compiler.image.bin', IMAGE_LIMIT)):
++            require(read('actual-bootstrap:' + label, self.root / 'bootstrap' / name, maximum)
++                    == originals[label], 'normal builder file changed before complete capture')
++        for role in CANDIDATES:
++            source_name, protocol = normal.CANDIDATES[role]
++            source, image = sources[source_name + '.hepta'], images[source_name + '.hepta']
++            row = production['manifests'][role]
++            manifest_name = role + '/manifest.json'
++            image_name = role + '/' + role + '.image.bin'
++            require(row.get('path') == manifest_name and type(row.get('image')) is dict
++                    and row['image'].get('path') == image_name,
++                    'the producer selected an unexpected role manifest or image path')
++            manifest_raw = read('manifest:' + role, self.root / manifest_name, 16384)
++            image_raw = read('image:' + role, self.root / image_name, IMAGE_LIMIT)
++            full_pin(manifest_raw, row)
++            full_pin(image_raw, row['image'])
++            expected = normal._image_manifest(
++                role, protocol, source, image, role + '.image.bin', sha256(compiler).hexdigest())
++            expected_raw = (json.dumps(expected, indent=2, sort_keys=True) + '\n').encode()
++            require(image_raw == image and manifest_raw == expected_raw,
++                    'the role manifest/image is not the exact ordinary batch product')
++            self._roles[role] = {
++                'role': role,
++                'manifest': {'path': str(self.root / manifest_name), **pin(manifest_raw)},
++                'manifest_value': expected,
++                'component_image': {'path': str(self.root / image_name), **pin(image_raw)},
++                'source_path': 'examples/hia_bootstrap/' + source_name + '.hepta',
++                'source_pin': pin(source), 'image_pin': pin(image), 'compiler_pin': pin(compiler),
++                'producer_report_pin': pin(batch_raw),
++                'producer_label': 'normal-sources:' + source_name + '.hepta',
++            }
++        self.identity = {
++            'schema': SCHEMA, 'production_path': str(path), 'production': pin(raw),
++            'batch_record': pin(batch_raw), 'compiler': pin(compiler), 'cold_report': pin(cold),
++            'roles': self._roles,
++            'complete_normal_request_and_reply_checked': True,
++            'current_complete_cold_admission_rechecked': True,
++            'component_images_mapped_or_invoked': False,
++            'historical_batch_descendant_cleanup_proved_here': False,
++            'executed_python_code_attested': False,
++            'manifest_establishes_compiler_correctness': False,
++        }
++        self.check()
++
++    def check(self):
++        errors = {}
++        for label, (path, maximum, expected) in self._captures.items():
++            try:
++                _, observed = capture(path, maximum)
++                require(observed == expected, 'selected original changed')
++            except BaseException as error:
++                errors[label] = type(error).__name__ + ': ' + str(error)
++        from hepta.hia_native_helpers import _read
++        for label, (before, maximum) in self._bootstrap_snapshots.items():
++            try:
++                require(_read(before.path, maximum) == before, 'normal builder input changed')
++            except BaseException as error:
++                errors['bootstrap:' + label] = type(error).__name__ + ': ' + str(error)
++        try:
++            require(normal.current_sources() == self.source_identity,
++                    'complete normal source identity changed')
++        except BaseException as error:
++            errors['current_source_identity'] = type(error).__name__ + ': ' + str(error)
++        require(not errors, 'normal Core component inputs changed: ' + repr(errors))
++
++    def roles(self):
++        self.check()
++        # Fresh data prevents callers from mutating this selection's role rows.
++        return json.loads(json.dumps(self._roles, sort_keys=True))
++
++    def paths(self):
++        self.check()
++        selected = {str(row[0]) for row in self._captures.values()}
++        selected.update(str(row[0].path) for row in self._bootstrap_snapshots.values())
++        return tuple(Path(name) for name in sorted(selected))
++
++    def build_roles(self):
++        result = {}
++        for role, row in self.roles().items():
++            short = role.removeprefix('current-budgeted-core-')
++            result[short] = {
++                'role': role, 'manifest': row['manifest_value'],
++                'manifest_pin': {key: row['manifest'][key]
++                                 for key in ('bytes', 'sha256', 'git_blob')},
++                'manifest_original': row['manifest']['path'],
++                'image_original': row['component_image']['path'],
++                **{key: row[key] for key in (
++                    'source_path', 'source_pin', 'image_pin', 'compiler_pin',
++                    'producer_report_pin', 'producer_label')},
++            }
++        return result
+--- a/tools/hia_selfhost_contract.py
++++ b/tools/hia_selfhost_contract.py
+@@ -1068,6 +1068,12 @@
+     'tools/hia_current_budgeted_loop_author.py',
+     'tools/hia_current_budgeted_word_author.py',
+     'tools/hia_current_core_component_custody.py',
++    'docs/HIA_CURRENT_CORE_NORMAL_COMPILER.md',
++    'tests/test_hia_current_core_component_inputs.py',
++    'tools/build_hia_current_core_compiler.py',
++    'tools/hia_current_core_build_io.py',
++    'tools/hia_current_core_build_phase.py',
++    'tools/hia_current_core_component_inputs.py',
+     'tools/prepare_hia_current_budgeted_cfg_requests.py',
+     'tools/prepare_hia_current_budgeted_core_compiler.py',
+     'tools/prepare_hia_current_budgeted_core_requests.py',
