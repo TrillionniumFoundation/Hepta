@@ -1,0 +1,302 @@
+[
+  {
+    "line": 1,
+    "add": "\"\"\"Select newly observed synchronized-base NDU inputs for package authoring."
+  },
+  {
+    "line": 1,
+    "remove": "\"\"\"Select observed current NDU inputs for development package authoring."
+  },
+  {
+    "line": 22,
+    "add": "SELF = \"tools/hia_current_base_ndu_profile.py\""
+  },
+  {
+    "line": 22,
+    "remove": "SELF = \"tools/hia_current_composition_ndu_profile.py\""
+  },
+  {
+    "line": 24,
+    "add": "PROFILE = \"current-base-ndu-v1\""
+  },
+  {
+    "line": 24,
+    "remove": "PROFILE = \"current-composition-ndu-v1\""
+  },
+  {
+    "line": 27,
+    "add": "OBSERVER = \"tools/build_hia_current_base_ndu.py\""
+  },
+  {
+    "line": 27,
+    "remove": "OBSERVER = \"tools/build_hia_current_composition_ndu.py\""
+  },
+  {
+    "line": 29,
+    "add": "EVIDENCE = \"docs/hia_current_base_ndu_evidence/\""
+  },
+  {
+    "line": 30,
+    "add": "PREVIOUS = \"docs/hia_current_composition_ndu_evidence/predecessor-contract.json\""
+  },
+  {
+    "line": 29,
+    "remove": "EVIDENCE = \"docs/hia_current_composition_ndu_evidence/\""
+  },
+  {
+    "line": 30,
+    "remove": "PREVIOUS = EVIDENCE + \"predecessor-contract.json\""
+  },
+  {
+    "line": 35,
+    "add": "    RANK: None,"
+  },
+  {
+    "line": 36,
+    "add": "    REPORT: None,"
+  },
+  {
+    "line": 37,
+    "add": "    CALLS: None,"
+  },
+  {
+    "line": 38,
+    "add": "    AUTHORITY: (115076, \"e7f397672b56dd9a0cd5db61bad16b79954520a19ea658db20f4fdf3e77c4a38\"),"
+  },
+  {
+    "line": 39,
+    "add": "    OBSERVER: None,"
+  },
+  {
+    "line": 35,
+    "remove": "    RANK: (18102, \"a948698ecef6379fcfa7ca1c28a09057b2aab5a10586712980383e0c59d79966\"),"
+  },
+  {
+    "line": 36,
+    "remove": "    REPORT: (40880, \"4495d42047157e69b7923a9146f5e00c34d7e6c9b545e2c04292dff2de36e8ef\"),"
+  },
+  {
+    "line": 37,
+    "remove": "    CALLS: (20914, \"044b3a6e7c77aa6ae0993f5dc3ee6daed5b0a94e368396063a6ee5459ccf619c\"),"
+  },
+  {
+    "line": 38,
+    "remove": "    AUTHORITY: (114992, \"0e59205db3c29c552a864f2bc171876eb2fe572facb01a803c74d2f594732924\"),"
+  },
+  {
+    "line": 39,
+    "remove": "    OBSERVER: (34094, \"19bddd2913950b9c9f7f517e2729822b1c27ccb8a9947c0988c87e73bb6c402e\"),"
+  },
+  {
+    "line": 56,
+    "add": "REPORT_EXPANDED = None"
+  },
+  {
+    "line": 57,
+    "add": "CALLS_EXPANDED = None"
+  },
+  {
+    "line": 58,
+    "add": "OBSERVED_HEAD = None"
+  },
+  {
+    "line": 59,
+    "add": "OBSERVED_TREE = None"
+  },
+  {
+    "line": 60,
+    "add": "OBSERVED_SOURCE_MAP = None"
+  },
+  {
+    "line": 61,
+    "add": "OBSERVED_SOURCE_FILES = None"
+  },
+  {
+    "line": 62,
+    "add": "OBSERVED_SOURCE_MAP_BYTES = None"
+  },
+  {
+    "line": 63,
+    "add": "OBSERVED_CAPTURE_COUNT = None"
+  },
+  {
+    "line": 64,
+    "add": "OBSERVED_SOURCE_BASE = \"1c220c2be4a640d2861fea48610cb55d8998d1d3\""
+  },
+  {
+    "line": 65,
+    "add": "OBSERVED_ROOT_RECEIPT = (1919, \"17911a1aed245c9f3409817046301aca805aa976126c84bd52d06902f1ded51c\")"
+  },
+  {
+    "line": 56,
+    "remove": "REPORT_EXPANDED = (263201, \"21480e49f4c012a24dec3b7cc1053263993cea2c1b745af20c0802d02078ea8d\")"
+  },
+  {
+    "line": 57,
+    "remove": "CALLS_EXPANDED = (141810, \"ae318ad9c287e43bb25d708ad06d97154be690be5e82f0c0208a1eb8e8e4d810\")"
+  },
+  {
+    "line": 58,
+    "remove": "OBSERVED_HEAD = \"2e364aa1602cbdf56e81c85b3a2b6debf8715466\""
+  },
+  {
+    "line": 59,
+    "remove": "OBSERVED_TREE = \"68efee672ef5d8d1de5e2e05d74a12b7ab255916\""
+  },
+  {
+    "line": 60,
+    "remove": "OBSERVED_SOURCE_MAP = \"9003cba1ba9136d6a67d94d557ea040e554a487f2bbce7d193942eff9a166922\""
+  },
+  {
+    "line": 107,
+    "add": "def _require_bound():"
+  },
+  {
+    "line": 108,
+    "add": "    \"\"\"Unbound drafts cannot select an author or consume a previous observation.\"\"\""
+  },
+  {
+    "line": 109,
+    "add": "    def digest(value, length):"
+  },
+  {
+    "line": 110,
+    "add": "        return (type(value) is str and len(value) == length"
+  },
+  {
+    "line": 111,
+    "add": "                and all(character in \"0123456789abcdef\" for character in value))"
+  },
+  {
+    "line": 112,
+    "add": "    for name, value in tuple(PINS.items()) + ((\"expanded report\", REPORT_EXPANDED),"
+  },
+  {
+    "line": 113,
+    "add": "                                            (\"expanded calls\", CALLS_EXPANDED)):"
+  },
+  {
+    "line": 114,
+    "add": "        require(type(value) is tuple and len(value) == 2 and type(value[0]) is int"
+  },
+  {
+    "line": 115,
+    "add": "                and 0 < value[0] <= 16 << 20 and digest(value[1], 64),"
+  },
+  {
+    "line": 116,
+    "add": "                \"actual current-base observation is not bound: \" + name)"
+  },
+  {
+    "line": 117,
+    "add": "    require(digest(OBSERVED_HEAD, 40) and digest(OBSERVED_TREE, 40)"
+  },
+  {
+    "line": 118,
+    "add": "            and digest(OBSERVED_SOURCE_BASE, 40) and digest(OBSERVED_SOURCE_MAP, 64),"
+  },
+  {
+    "line": 119,
+    "add": "            \"actual current-base source identity is not bound\")"
+  },
+  {
+    "line": 120,
+    "add": "    require(all(type(value) is int and value > 0 for value in"
+  },
+  {
+    "line": 121,
+    "add": "                (OBSERVED_SOURCE_FILES, OBSERVED_SOURCE_MAP_BYTES, OBSERVED_CAPTURE_COUNT)),"
+  },
+  {
+    "line": 122,
+    "add": "            \"actual current-base source/capture counts are not bound\")"
+  },
+  {
+    "line": 123,
+    "add": ""
+  },
+  {
+    "line": 124,
+    "add": ""
+  },
+  {
+    "line": 203,
+    "add": "    raw = captured.exact(AUTHORITY)"
+  },
+  {
+    "line": 180,
+    "remove": "    raw = captured.read(AUTHORITY)"
+  },
+  {
+    "line": 181,
+    "remove": "    if pin(raw) in (PINS[AUTHORITY], CURRENT_AUTHORITY_WRITER_PIN):"
+  },
+  {
+    "line": 182,
+    "remove": "        return raw"
+  },
+  {
+    "line": 223,
+    "add": "    _require_bound()"
+  },
+  {
+    "line": 232,
+    "add": "            and report[\"source_base\"] == OBSERVED_SOURCE_BASE"
+  },
+  {
+    "line": 239,
+    "add": "    require(report[\"source_before\"] == {\"bytes\": OBSERVED_SOURCE_MAP_BYTES, \"files\": OBSERVED_SOURCE_FILES,"
+  },
+  {
+    "line": 240,
+    "add": "                                        \"sha256\": OBSERVED_SOURCE_MAP}"
+  },
+  {
+    "line": 216,
+    "remove": "    require(report[\"source_before\"] == {\"bytes\": 4241306, \"files\": 11221, \"sha256\": OBSERVED_SOURCE_MAP}"
+  },
+  {
+    "line": 247,
+    "add": "    require(len(report[\"captured_inputs\"]) == len(report[\"postflight\"][\"captured_inputs\"]) == OBSERVED_CAPTURE_COUNT"
+  },
+  {
+    "line": 223,
+    "remove": "    require(len(report[\"captured_inputs\"]) == len(report[\"postflight\"][\"captured_inputs\"]) == 325"
+  },
+  {
+    "line": 251,
+    "add": "    require(report[\"root_receipt\"] == {\"bytes\": OBSERVED_ROOT_RECEIPT[0],"
+  },
+  {
+    "line": 252,
+    "add": "                                        \"sha256\": OBSERVED_ROOT_RECEIPT[1]},"
+  },
+  {
+    "line": 253,
+    "add": "            \"actual seven-root receipt differs\")"
+  },
+  {
+    "line": 293,
+    "add": "                                   \"tools._captured_current_base_ndu_observer\")"
+  },
+  {
+    "line": 266,
+    "remove": "                                   \"tools._captured_current_composition_ndu_observer\")"
+  },
+  {
+    "line": 307,
+    "add": "    expected_paths = 1914"
+  },
+  {
+    "line": 280,
+    "remove": "    expected_paths = 1914 if pin(authority_raw) == CURRENT_VM_AUTHORITY_PIN else 1913"
+  },
+  {
+    "line": 368,
+    "add": "    _require_bound()"
+  },
+  {
+    "line": 417,
+    "add": "    _require_bound()"
+  }
+]
