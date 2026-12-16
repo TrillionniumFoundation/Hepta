@@ -1,0 +1,30 @@
+{
+  "schema": "hepta.current-core.source-draft-reader-attempts.v1",
+  "scope": "pure stdlib source data reader; zero project imports and zero product calls",
+  "attempts": [
+    {
+      "attempt": 1,
+      "reader": "read_source_draft_attempt001.py",
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/tmp/hia-current-core-integration-001/read_source_draft.py\", line 121, in <module>\n    result = main()\n             ^^^^^^\n  File \"/tmp/hia-current-core-integration-001/read_source_draft.py\", line 84, in main\n    assert new_contract.replace(insertion, '', 1) == old_contract\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+      "classification": "reader inverse omitted the actual added comment line; candidate source unchanged"
+    },
+    {
+      "attempt": 2,
+      "reader": "read_source_draft_attempt002.py",
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/tmp/hia-current-core-integration-001/read_source_draft.py\", line 122, in <module>\n    result = main()\n             ^^^^^^\n  File \"/tmp/hia-current-core-integration-001/read_source_draft.py\", line 86, in main\n    old_paths = expanded(assigned(ast.parse(old_contract), 'SOURCE_FILES'))\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/hia-current-core-integration-001/read_source_draft.py\", line 41, in expanded\n    return tuple(v for n in value.elts for v in expanded(n))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/hia-current-core-integration-001/read_source_draft.py\", line 41, in <genexpr>\n    return tuple(v for n in value.elts for v in expanded(n))\n                                                ^^^^^^^^^^^\n  File \"/tmp/hia-current-core-integration-001/read_source_draft.py\", line 39, in expanded\n    return expanded(value.value)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/hia-current-core-integration-001/read_source_draft.py\", line 44, in expanded\n    raise ValueError('not a literal source path declaration')\nValueError: not a literal source path declaration\n",
+      "classification": "reader omitted declared tuple-name expansion; candidate source unchanged"
+    },
+    {
+      "attempt": 3,
+      "reader": "read_source_draft.py",
+      "exit_code": 0,
+      "stdout": "{\"all_five_old_contract_functions_equal\": true, \"all_observed_inputs_unchanged\": true, \"component_source\": \"6bd097287051236c7b55ef8d677e8c12521e14f5\", \"full_inverse_three_files\": true, \"latest_normal_rebase_required\": true, \"native_calls\": 0, \"old_12_tool_catalog_not_overwritten\": true, \"product_commit_created\": false, \"project_imports\": 0, \"qualification_transferred\": false, \"reference_base\": \"47e6609d0df60ba7862f833e6908a290274ee57e\", \"schema\": \"hepta.current-core.normal-source-draft-readback.v1\", \"source_bytes\": 2959516, \"source_files\": 56, \"source_tests_run\": 0, \"status\": \"SOURCE_DATA_RELATION_PASS\"}\n",
+      "stderr": "",
+      "classification": "finite source byte/AST/relation readback passed"
+    }
+  ]
+}
