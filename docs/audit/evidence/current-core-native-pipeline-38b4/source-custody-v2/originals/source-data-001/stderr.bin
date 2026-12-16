@@ -1,0 +1,26 @@
+test_actual_result_readers_are_loaded_before_capture_and_rechecked (tests.test_hia_current_core_pipeline.CurrentCorePipelineSourceClosureDataTests.test_actual_result_readers_are_loaded_before_capture_and_rechecked) ... ERROR
+test_late_loaded_source_is_retained_and_rejected_without_native_execution (tests.test_hia_current_core_pipeline.CurrentCorePipelineSourceClosureDataTests.test_late_loaded_source_is_retained_and_rejected_without_native_execution) ... ERROR
+
+======================================================================
+ERROR: test_actual_result_readers_are_loaded_before_capture_and_rechecked (tests.test_hia_current_core_pipeline.CurrentCorePipelineSourceClosureDataTests.test_actual_result_readers_are_loaded_before_capture_and_rechecked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/runtime-current-core-pipeline-custody-002/source/tests/test_hia_current_core_pipeline.py", line 195, in test_actual_result_readers_are_loaded_before_capture_and_rechecked
+    from hepta import hia_current_budgeted_core_native as readers
+ImportError: cannot import name 'hia_current_budgeted_core_native' from 'hepta' (/tmp/runtime-current-core-pipeline-custody-002/source/hepta/__init__.py)
+
+======================================================================
+ERROR: test_late_loaded_source_is_retained_and_rejected_without_native_execution (tests.test_hia_current_core_pipeline.CurrentCorePipelineSourceClosureDataTests.test_late_loaded_source_is_retained_and_rejected_without_native_execution)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/runtime-current-core-pipeline-custody-002/source/tests/test_hia_current_core_pipeline.py", line 217, in test_late_loaded_source_is_retained_and_rejected_without_native_execution
+    before = cli.result_reader_sources(files)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/runtime-current-core-pipeline-custody-002/source/tools/hia_current_core_pipeline.py", line 153, in result_reader_sources
+    from hepta import hia_current_budgeted_core_native
+ImportError: cannot import name 'hia_current_budgeted_core_native' from 'hepta' (/tmp/runtime-current-core-pipeline-custody-002/source/hepta/__init__.py)
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.022s
+
+FAILED (errors=2)

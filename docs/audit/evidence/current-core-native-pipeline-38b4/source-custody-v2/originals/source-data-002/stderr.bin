@@ -1,0 +1,28 @@
+test_actual_result_readers_are_loaded_before_capture_and_rechecked (tests.test_hia_current_core_pipeline.CurrentCorePipelineSourceClosureDataTests.test_actual_result_readers_are_loaded_before_capture_and_rechecked) ... ERROR
+test_late_loaded_source_is_retained_and_rejected_without_native_execution (tests.test_hia_current_core_pipeline.CurrentCorePipelineSourceClosureDataTests.test_late_loaded_source_is_retained_and_rejected_without_native_execution) ... FAIL
+
+======================================================================
+ERROR: test_actual_result_readers_are_loaded_before_capture_and_rechecked (tests.test_hia_current_core_pipeline.CurrentCorePipelineSourceClosureDataTests.test_actual_result_readers_are_loaded_before_capture_and_rechecked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/runtime-current-core-pipeline-custody-002/source/tests/test_hia_current_core_pipeline.py", line 210, in test_actual_result_readers_are_loaded_before_capture_and_rechecked
+    self.assertEqual(cli.checked_loaded_sources(files, before), before)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/runtime-current-core-pipeline-custody-002/source/tools/hia_current_core_pipeline.py", line 166, in checked_loaded_sources
+    require(type(before) is dict and after == before,
+  File "/tmp/runtime-current-core-pipeline-custody-002/source/tools/hia_current_core_publication_inputs.py", line 27, in require
+    raise ValueError(message)
+ValueError: loaded project source closure changed after the original capture
+
+======================================================================
+FAIL: test_late_loaded_source_is_retained_and_rejected_without_native_execution (tests.test_hia_current_core_pipeline.CurrentCorePipelineSourceClosureDataTests.test_late_loaded_source_is_retained_and_rejected_without_native_execution)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/runtime-current-core-pipeline-custody-002/source/tests/test_hia_current_core_pipeline.py", line 221, in test_late_loaded_source_is_retained_and_rejected_without_native_execution
+    self.assertTrue(path.is_file())
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.548s
+
+FAILED (failures=1, errors=1)
