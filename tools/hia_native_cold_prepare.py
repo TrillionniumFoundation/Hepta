@@ -24,7 +24,7 @@ def main():
     parser.add_argument("--base", required=True)
     parser.add_argument("--preseed", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--ndu-profile", choices=("current-composition-ndu-v1",))
+    parser.add_argument("--ndu-profile", choices=("current-composition-ndu-v1", "current-base-ndu-v1"))
     parser.add_argument("--source-phase-profile", choices=("current-source-length-frame-v1",))
     parser.add_argument("--qualification-factory-profile", choices=("current-word-factory-v1",))
     parser.add_argument("--reference-vm-profile", choices=("current-guarded-word-v1",))

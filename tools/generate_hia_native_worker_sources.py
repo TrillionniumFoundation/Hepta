@@ -25,7 +25,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--native-source-authority', type=Path, default=ROOT / AUTHORITY)
     p.add_argument('--check', action='store_true')
-    p.add_argument('--ndu-profile', choices=('current-composition-ndu-v1',))
+    p.add_argument('--ndu-profile', choices=('current-composition-ndu-v1', 'current-base-ndu-v1'))
     args = p.parse_args()
     path = args.native_source_authority.resolve(strict=True)
     before = path.read_bytes()
@@ -43,8 +43,10 @@ def main():
                 raise RuntimeError('native authority changed during legacy Page regeneration')
         command = [sys.executable, '-m', module]
         if module == 'tools.generate_hia_ndu_package_members' and args.ndu_profile is not None:
-            command = [sys.executable, '-m', 'tools.hia_current_composition_ndu_profile',
-                       '--profile', args.ndu_profile]
+            selector = ('tools.hia_current_base_ndu_profile'
+                        if args.ndu_profile == 'current-base-ndu-v1'
+                        else 'tools.hia_current_composition_ndu_profile')
+            command = [sys.executable, '-m', selector, '--profile', args.ndu_profile]
         if module == 'tools.generate_hia_artifact_page_manifest':
             command.extend(('--profile', 'native-source-authority-v1'))
         if module in AUTHORITY_MODULES:
