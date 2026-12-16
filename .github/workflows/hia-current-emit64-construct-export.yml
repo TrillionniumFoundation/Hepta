@@ -1,12 +1,13 @@
-name: Same-HEAD private-header 1919 native construct and export
+name: Same-HEAD current emit64 raw32 native construct and export
 on:
   push:
     branches:
-      - audit/hia-private-header-core-pipeline-construct-export-38b4-v1
+      - audit/hia-current-emit64-construct-export-38b4-v1
 permissions:
   contents: read
+  actions: read
 concurrency:
-  group: hia-private-header-core-pipeline-construct-export-38b4-v1
+  group: hia-current-emit64-construct-export-38b4-v1
   cancel-in-progress: false
 jobs:
   native-construction-and-export:
@@ -17,7 +18,7 @@ jobs:
       PYTHONNOUSERSITE: '1'
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
     steps:
-      - name: Check out the two-file observer tree
+      - name: Check out the fixed four-file observer and data transport
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
@@ -28,7 +29,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: TrillionniumFoundation/Hepta
-          ref: 352d4edc034859c31fc18eb33c47b36e7d79ee65
+          ref: 0e39dbabec4b511d4a8a13148b266f203929b949
           path: product
           persist-credentials: false
           fetch-depth: 1
@@ -43,33 +44,45 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -m 700 "$RUNNER_TEMP/hia-private-header1919-construct-dependency-tmp"
-          export TMPDIR="$RUNNER_TEMP/hia-private-header1919-construct-dependency-tmp"
-          python -m venv "$RUNNER_TEMP/hia-private-header1919-construct-venv"
-          "$RUNNER_TEMP/hia-private-header1919-construct-venv/bin/python" -m pip install --no-cache-dir \
+          mkdir -m 700 "$RUNNER_TEMP/hia-current-emit64-construct-dependency-tmp"
+          export TMPDIR="$RUNNER_TEMP/hia-current-emit64-construct-dependency-tmp"
+          python -m venv "$RUNNER_TEMP/hia-current-emit64-construct-venv"
+          "$RUNNER_TEMP/hia-current-emit64-construct-venv/bin/python" -m pip install --no-cache-dir \
             jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0
           if [ ! -x /usr/bin/strace ]; then
             sudo -n apt-get update
             sudo -n apt-get install --yes --no-install-recommends strace
           fi
           /usr/bin/strace --version
+      - name: Read the exact prior same-head normal artifact as immutable data
+        timeout-minutes: 3
+        shell: bash
+        env:
+          HIA_ARTIFACT_READ_TOKEN: ${{ github.token }}
+          HIA_EXPECTED_TRANSPORT_SHA256: 0979aad49fd4977da7952b191a0a4422b2793bf64c8e6ea8d661d1b8f640cfc1
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/hia-current-emit64-construct-venv/bin/python" -I -B -S \
+            "$GITHUB_WORKSPACE/audit/prepare_prior_artifact.py" \
+            --output "$RUNNER_TEMP/hia-current-emit64-prior-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
       - name: Run each unchanged construction and export entry once with original stage budgets
         timeout-minutes: 15
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -m 700 "$RUNNER_TEMP/hia-private-header1919-construct-export-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          "$RUNNER_TEMP/hia-private-header1919-construct-venv/bin/python" -I -B \
+          mkdir -m 700 "$RUNNER_TEMP/hia-current-emit64-construct-export-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          "$RUNNER_TEMP/hia-current-emit64-construct-venv/bin/python" -I -B \
             "$GITHUB_WORKSPACE/audit/observe_native_construct_export.py" \
             --audit-root "$GITHUB_WORKSPACE/audit" \
             --source "$GITHUB_WORKSPACE/product" \
-            --evidence "$RUNNER_TEMP/hia-private-header1919-construct-export-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/evidence"
+            --prior-transport "$RUNNER_TEMP/hia-current-emit64-prior-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --evidence "$RUNNER_TEMP/hia-current-emit64-construct-export-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/evidence"
       - name: Retain all original reports, inputs, native products, exported source and process traces
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: hia-private-header1919-construct-export-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/hia-private-header1919-construct-export-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
+          name: hia-current-emit64-construct-export-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-current-emit64-construct-export-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 30
