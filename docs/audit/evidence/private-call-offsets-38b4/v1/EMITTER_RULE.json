@@ -1,0 +1,1399 @@
+{
+  "actual_emitter_functions": {
+    "f12": {
+      "pin": {
+        "bytes": 18131,
+        "git_blob": "198919f51c2c11cefbb8be8afa698848182ab92c",
+        "sha256": "fbc8fa48db1cd1acbe253c7344f40646b9e8008393c2fdb2c00dd965cce822d0"
+      },
+      "source": "fn f12(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:readbuf,v1:mutbuf,v2:mutbuf)\n  v3:u64 = const() {\"value\":112}\n  v4:u64 = call(v2,v3) {\"function\":\"f51\"}\n  v5:u64 = const() {\"value\":8192}\n  v6:bool = compare.ge(v4,v5)\n  branch v6 b1(v0,v1,v2) b2(v0,v1,v2)\nblock b1(v7:readbuf,v8:mutbuf,v9:mutbuf)\n  v13:u64 = const() {\"value\":54}\n  v14:u64 = call(v9,v13) {\"function\":\"f49\"}\n  ret(v14)\nblock b2(v10:readbuf,v11:mutbuf,v12:mutbuf)\n  v15:u64 = const() {\"value\":112}\n  v16:u64 = call(v12,v15) {\"function\":\"f51\"}\n  v17:u64 = const() {\"value\":1}\n  v18:u64 = int.add.wrap(v16,v17)\n  v19:u64 = call(v12,v15,v18) {\"function\":\"f50\"}\n  v20:u64 = const() {\"value\":8}\n  v21:u64 = call(v12,v20) {\"function\":\"f51\"}\n  v22:u64 = const() {\"value\":95}\n  v23:bool = compare.eq(v21,v22)\n  branch v23 b3(v10,v11,v12) b4(v10,v11,v12)\nblock b3(v24:readbuf,v25:mutbuf,v26:mutbuf)\n  v30:u64 = call(v24,v25,v26) {\"function\":\"f32\"}\n  ret(v30)\nblock b4(v27:readbuf,v28:mutbuf,v29:mutbuf)\n  v31:u64 = const() {\"value\":256}\n  v32:u64 = call(v27,v29,v31) {\"function\":\"f6\"}\n  v33:u64 = const() {\"value\":58}\n  v34:u64 = call(v27,v29,v33) {\"function\":\"f6\"}\n  v35:u64 = call(v27,v29) {\"function\":\"f7\"}\n  v36:u64 = const() {\"value\":6}\n  v37:bool = compare.eq(v35,v36)\n  v38:u64 = const() {\"value\":7}\n  v39:bool = compare.eq(v35,v38)\n  v40:bool = bool.or(v37,v39)\n  branch v40 b5(v27,v28,v29) b6(v27,v28,v29,v32,v35)\nblock b5(v41:readbuf,v42:mutbuf,v43:mutbuf)\n  v51:u64 = const() {\"value\":37}\n  v52:u64 = call(v43,v51) {\"function\":\"f49\"}\n  ret(v52)\nblock b6(v46:readbuf,v47:mutbuf,v48:mutbuf,v49:u64,v50:u64)\n  v53:u64 = const() {\"value\":61}\n  v54:u64 = call(v46,v48,v53) {\"function\":\"f6\"}\n  v55:u64 = const() {\"value\":8}\n  v56:u64 = call(v48,v55) {\"function\":\"f51\"}\n  v57:u64 = const() {\"value\":336}\n  v58:bool = compare.ne(v56,v57)\n  v59:u64 = const() {\"value\":358}\n  v60:bool = compare.ne(v56,v59)\n  v61:bool = bool.and(v58,v60)\n  v62:u64 = const() {\"value\":337}\n  v63:bool = compare.ne(v56,v62)\n  v64:bool = bool.and(v61,v63)\n  v65:u64 = const() {\"value\":338}\n  v66:bool = compare.ne(v56,v65)\n  v67:bool = bool.and(v64,v66)\n  v68:u64 = const() {\"value\":339}\n  v69:bool = compare.ne(v56,v68)\n  v70:bool = bool.and(v67,v69)\n  v71:u64 = const() {\"value\":340}\n  v72:bool = compare.ne(v56,v71)\n  v73:bool = bool.and(v70,v72)\n  v74:u64 = const() {\"value\":341}\n  v75:bool = compare.ne(v56,v74)\n  v76:bool = bool.and(v73,v75)\n  v77:u64 = const() {\"value\":342}\n  v78:bool = compare.ne(v56,v77)\n  v79:bool = bool.and(v76,v78)\n  v80:u64 = const() {\"value\":354}\n  v81:bool = compare.ne(v56,v80)\n  v82:bool = bool.and(v79,v81)\n  v83:u64 = const() {\"value\":356}\n  v84:bool = compare.ne(v56,v83)\n  v85:bool = bool.and(v82,v84)\n  v86:u64 = const() {\"value\":343}\n  v87:bool = compare.ne(v56,v86)\n  v88:bool = bool.and(v85,v87)\n  v89:u64 = const() {\"value\":344}\n  v90:bool = compare.ne(v56,v89)\n  v91:bool = bool.and(v88,v90)\n  v92:u64 = const() {\"value\":399}\n  v93:bool = compare.ne(v56,v92)\n  v94:bool = bool.and(v91,v93)\n  v95:u64 = const() {\"value\":345}\n  v96:bool = compare.ne(v56,v95)\n  v97:bool = bool.and(v94,v96)\n  v98:u64 = const() {\"value\":349}\n  v99:bool = compare.ne(v56,v98)\n  v100:bool = bool.and(v97,v99)\n  v101:u64 = const() {\"value\":346}\n  v102:bool = compare.ne(v56,v101)\n  v103:bool = bool.and(v100,v102)\n  v104:u64 = const() {\"value\":347}\n  v105:bool = compare.ne(v56,v104)\n  v106:bool = bool.and(v103,v105)\n  v107:u64 = const() {\"value\":355}\n  v108:bool = compare.ne(v56,v107)\n  v109:bool = bool.and(v106,v108)\n  v110:u64 = const() {\"value\":348}\n  v111:bool = compare.ne(v56,v110)\n  v112:bool = bool.and(v109,v111)\n  v113:u64 = const() {\"value\":350}\n  v114:bool = compare.ne(v56,v113)\n  v115:bool = bool.and(v112,v114)\n  v116:u64 = const() {\"value\":351}\n  v117:bool = compare.ne(v56,v116)\n  v118:bool = bool.and(v115,v117)\n  v119:u64 = const() {\"value\":352}\n  v120:bool = compare.ne(v56,v119)\n  v121:bool = bool.and(v118,v120)\n  v122:u64 = const() {\"value\":364}\n  v123:bool = compare.ne(v56,v122)\n  v124:bool = bool.and(v121,v123)\n  branch v124 b7(v46,v47,v48) b8(v46,v47,v48,v49,v50,v56)\nblock b7(v125:readbuf,v126:mutbuf,v127:mutbuf)\n  v137:u64 = const() {\"value\":36}\n  v138:u64 = call(v127,v137) {\"function\":\"f49\"}\n  ret(v138)\nblock b8(v131:readbuf,v132:mutbuf,v133:mutbuf,v134:u64,v135:u64,v136:u64)\n  v139:u64 = call(v131,v133) {\"function\":\"f35\"}\n  v140:u64 = call(v133) {\"function\":\"f54\"}\n  v141:u64 = call(v131,v133) {\"function\":\"f11\"}\n  v142:u64 = const() {\"value\":9}\n  v143:u64 = int.add.wrap(v142,v141)\n  v144:u64 = call(v133,v143) {\"function\":\"f78\"}\n  v145:u64 = const() {\"value\":0}\n  v146:u64 = const() {\"value\":336}\n  v147:bool = compare.eq(v136,v146)\n  branch v147 b9(v131,v132,v133,v134,v135,v141) b10(v131,v132,v133,v134,v135,v136,v141,v145)\nblock b9(v148:readbuf,v149:mutbuf,v150:mutbuf,v151:u64,v152:u64,v154:u64)\n  v170:u64 = call(v150) {\"function\":\"f55\"}\n  v171:u64 = const() {\"value\":123}\n  v172:u64 = call(v148,v150,v171) {\"function\":\"f6\"}\n  v173:u64 = const() {\"value\":314}\n  v174:u64 = call(v148,v150,v173) {\"function\":\"f6\"}\n  v175:u64 = const() {\"value\":58}\n  v176:u64 = call(v148,v150,v175) {\"function\":\"f6\"}\n  v177:u64 = call(v148,v150,v152) {\"function\":\"f56\"}\n  v178:u64 = const() {\"value\":125}\n  v179:u64 = call(v148,v150,v178) {\"function\":\"f6\"}\n  v180:u64 = const() {\"value\":0}\n  v181:bool = compare.ne(v154,v180)\n  branch v181 b11(v148,v149,v150,v151,v152,v177) b13(v148,v149,v150,v151,v152,v177)\nblock b10(v159:readbuf,v160:mutbuf,v161:mutbuf,v162:u64,v163:u64,v164:u64,v165:u64,v167:u64)\n  v222:u64 = const() {\"value\":358}\n  v223:bool = compare.eq(v164,v222)\n  branch v223 b14(v159,v160,v161,v162,v163,v165,v167) b15(v159,v160,v161,v162,v163,v164,v165)\nblock b11(v182:readbuf,v183:mutbuf,v184:mutbuf,v185:u64,v186:u64,v189:u64)\n  v204:u64 = const() {\"value\":22}\n  v205:u64 = call(v184,v204) {\"function\":\"f49\"}\n  jump b13(v182,v183,v184,v185,v186,v189)\nblock b13(v206:readbuf,v207:mutbuf,v208:mutbuf,v209:u64,v210:u64,v213:u64)\n  v217:u64 = const() {\"value\":72}\n  v218:u64 = call(v207,v208,v217) {\"function\":\"f68\"}\n  v219:u64 = const() {\"value\":184}\n  v220:u64 = call(v207,v208,v219) {\"function\":\"f68\"}\n  v221:u64 = call(v207,v208,v213) {\"function\":\"f70\"}\n  jump b51(v206,v207,v208,v209,v210)\nblock b14(v224:readbuf,v225:mutbuf,v226:mutbuf,v227:u64,v228:u64,v230:u64,v232:u64)\n  v246:u64 = call(v226) {\"function\":\"f55\"}\n  v247:u64 = const() {\"value\":123}\n  v248:u64 = call(v224,v226,v247) {\"function\":\"f6\"}\n  v249:u64 = const() {\"value\":317}\n  v250:u64 = call(v224,v226,v249) {\"function\":\"f6\"}\n  v251:u64 = const() {\"value\":58}\n  v252:u64 = call(v224,v226,v251) {\"function\":\"f6\"}\n  v253:u64 = const() {\"value\":0}\n  v254:u64 = call(v224,v226,v253) {\"function\":\"f43\"}\n  v255:u64 = const() {\"value\":125}\n  v256:u64 = call(v224,v226,v255) {\"function\":\"f6\"}\n  v257:u64 = const() {\"value\":432}\n  v258:u64 = call(v226,v257) {\"function\":\"f51\"}\n  v259:bool = compare.eq(v258,v253)\n  branch v259 b16(v224,v225,v226,v227,v228,v230,v254,v232) b51(v224,v225,v226,v227,v228)\nblock b15(v235:readbuf,v236:mutbuf,v237:mutbuf,v238:u64,v239:u64,v240:u64,v241:u64)\n  v690:u64 = const() {\"value\":354}\n  v691:bool = compare.eq(v240,v690)\n  branch v691 b43(v235,v236,v237,v238,v239,v241) b44(v235,v236,v237,v238,v239,v240,v241)\nblock b16(v260:readbuf,v261:mutbuf,v262:mutbuf,v263:u64,v264:u64,v266:u64,v267:u64,v268:u64)\n  v282:u64 = const() {\"value\":1024}\n  v283:u64 = call(v262,v282) {\"function\":\"f51\"}\n  v284:bool = compare.ge(v267,v283)\n  branch v284 b18(v260,v261,v262) b19(v260,v261,v262,v263,v264,v266,v267,v268)\nblock b18(v285:readbuf,v286:mutbuf,v287:mutbuf)\n  v307:u64 = const() {\"value\":23}\n  v308:u64 = call(v287,v307) {\"function\":\"f49\"}\n  ret(v308)\nblock b19(v296:readbuf,v297:mutbuf,v298:mutbuf,v299:u64,v300:u64,v302:u64,v303:u64,v304:u64)\n  v309:u64 = const() {\"value\":72}\n  v310:u64 = call(v298,v309) {\"function\":\"f51\"}\n  v311:bool = compare.eq(v303,v310)\n  branch v311 b20(v296,v297,v298,v299,v300,v302,v303,v304) b21(v296,v297,v298,v299,v300,v302,v303,v304,v311)\nblock b20(v312:readbuf,v313:mutbuf,v314:mutbuf,v315:u64,v316:u64,v318:u64,v319:u64,v320:u64)\n  v336:u64 = const() {\"value\":4096}\n  v337:u64 = const() {\"value\":320}\n  v338:u64 = int.mul.wrap(v319,v337)\n  v339:u64 = int.add.wrap(v336,v338)\n  v340:u64 = call(v312,v314,v339) {\"function\":\"f28\"}\n  v341:u64 = const() {\"value\":1}\n  v342:bool = compare.ne(v340,v341)\n  jump b21(v312,v313,v314,v315,v316,v318,v319,v320,v342)\nblock b21(v324:readbuf,v325:mutbuf,v326:mutbuf,v327:u64,v328:u64,v330:u64,v331:u64,v332:u64,v335:bool)\n  branch v335 b22(v324,v325,v326) b23(v324,v325,v326,v327,v328,v330,v331,v332)\nblock b22(v343:readbuf,v344:mutbuf,v345:mutbuf)\n  v365:u64 = const() {\"value\":23}\n  v366:u64 = call(v345,v365) {\"function\":\"f49\"}\n  ret(v366)\nblock b23(v354:readbuf,v355:mutbuf,v356:mutbuf,v357:u64,v358:u64,v360:u64,v361:u64,v362:u64)\n  v367:u64 = const() {\"value\":4096}\n  v368:u64 = const() {\"value\":320}\n  v369:u64 = int.mul.wrap(v361,v368)\n  v370:u64 = int.add.wrap(v367,v369)\n  v371:u64 = const() {\"value\":24}\n  v372:u64 = int.add.wrap(v370,v371)\n  v373:u64 = call(v356,v372) {\"function\":\"f51\"}\n  v374:bool = compare.ne(v360,v373)\n  branch v374 b25(v354,v355,v356,v357,v358,v360,v361,v362,v370,v374) b24(v354,v355,v356,v357,v358,v360,v361,v362,v370)\nblock b24(v375:readbuf,v376:mutbuf,v377:mutbuf,v378:u64,v379:u64,v381:u64,v382:u64,v383:u64,v386:u64)\n  v401:u64 = const() {\"value\":32}\n  v402:u64 = int.add.wrap(v386,v401)\n  v403:u64 = call(v377,v402) {\"function\":\"f51\"}\n  v404:bool = compare.ne(v379,v403)\n  jump b25(v375,v376,v377,v378,v379,v381,v382,v383,v386,v404)\nblock b25(v388:readbuf,v389:mutbuf,v390:mutbuf,v391:u64,v392:u64,v394:u64,v395:u64,v396:u64,v399:u64,v400:bool)\n  branch v400 b26(v388,v389,v390) b27(v388,v389,v390,v391,v392,v394,v395,v396,v399)\nblock b26(v405:readbuf,v406:mutbuf,v407:mutbuf)\n  v429:u64 = const() {\"value\":24}\n  v430:u64 = call(v407,v429) {\"function\":\"f49\"}\n  ret(v430)\nblock b27(v417:readbuf,v418:mutbuf,v419:mutbuf,v420:u64,v421:u64,v423:u64,v424:u64,v425:u64,v428:u64)\n  v431:u64 = const() {\"value\":176}\n  v432:u64 = int.add.wrap(v428,v431)\n  v433:u64 = call(v419,v432) {\"function\":\"f51\"}\n  v434:u64 = call(v419,v433) {\"function\":\"f81\"}\n  v435:u64 = const() {\"value\":40}\n  v436:u64 = call(v419,v435) {\"function\":\"f51\"}\n  v437:u64 = const() {\"value\":0}\n  v438:bool = compare.ne(v436,v437)\n  branch v438 b28(v417,v418,v419) b29(v417,v418,v419,v420,v421,v423,v424,v425,v428)\nblock b28(v439:readbuf,v440:mutbuf,v441:mutbuf)\n  v463:u64 = const() {\"value\":0}\n  ret(v463)\nblock b29(v451:readbuf,v452:mutbuf,v453:mutbuf,v454:u64,v455:u64,v457:u64,v458:u64,v459:u64,v462:u64)\n  v464:u64 = const() {\"value\":48}\n  v465:u64 = call(v453,v464) {\"function\":\"f51\"}\n  v466:u64 = const() {\"value\":0}\n  v467:bool = compare.eq(v465,v466)\n  branch v467 b30(v451,v452,v453,v454,v455,v457,v458,v459,v462) b33(v451,v452,v453,v454,v455,v457,v458,v459,v462)\nblock b30(v468:readbuf,v469:mutbuf,v470:mutbuf,v471:u64,v472:u64,v474:u64,v475:u64,v476:u64,v479:u64)\n  v492:u64 = const() {\"value\":858368}\n  v493:u64 = const() {\"value\":72}\n  v494:u64 = call(v470,v493) {\"function\":\"f51\"}\n  v495:u64 = const() {\"value\":128}\n  v496:u64 = int.mul.wrap(v494,v495)\n  v497:u64 = int.add.wrap(v492,v496)\n  v498:u64 = int.add.wrap(v497,v475)\n  v499:u64 = const() {\"value\":1}\n  v500:usize = int.cast(v498) {\"mode\":\"wrap\"}\n  v501:u8 = int.cast(v499) {\"mode\":\"wrap\"}\n  _ = buffer.store(v470,v500,v501)\n  jump b33(v468,v469,v470,v471,v472,v474,v475,v476,v479)\nblock b33(v514:readbuf,v515:mutbuf,v516:mutbuf,v517:u64,v518:u64,v520:u64,v521:u64,v522:u64,v525:u64)\n  v526:bool = compare.lt(v522,v520)\n  branch v526 b34(v514,v515,v516,v517,v518,v520,v521,v522,v525) b35(v514,v515,v516,v517,v518,v521)\nblock b34(v527:readbuf,v528:mutbuf,v529:mutbuf,v530:u64,v531:u64,v533:u64,v534:u64,v535:u64,v538:u64)\n  v551:u64 = const() {\"value\":569344}\n  v552:u64 = const() {\"value\":8}\n  v553:u64 = int.mul.wrap(v535,v552)\n  v554:u64 = int.add.wrap(v551,v553)\n  v555:u64 = call(v529,v554) {\"function\":\"f51\"}\n  v556:u64 = call(v529,v555) {\"function\":\"f48\"}\n  v557:u64 = const() {\"value\":48}\n  v558:u64 = int.add.wrap(v538,v557)\n  v559:u64 = int.add.wrap(v558,v553)\n  v560:u64 = call(v529,v559) {\"function\":\"f51\"}\n  v561:bool = compare.ne(v556,v560)\n  branch v561 b37(v527,v528,v529,v530,v531,v533,v534,v535,v555,v556,v538,v561) b36(v527,v528,v529,v530,v531,v533,v534,v535,v555,v556,v538)\nblock b35(v539:readbuf,v540:mutbuf,v541:mutbuf,v542:u64,v543:u64,v546:u64)\n  v653:u64 = const() {\"value\":141}\n  v654:u64 = const() {\"value\":7}\n  v655:u64 = const() {\"value\":5}\n  v656:u64 = const() {\"value\":0}\n  v657:u64 = call(v541) {\"function\":\"f61\"}\n  v658:u64 = int.sub.wrap(v656,v657)\n  v659:u64 = call(v540,v541,v653,v654,v655,v658) {\"function\":\"f66\"}\n  v660:u64 = const() {\"value\":6}\n  v661:u64 = call(v541) {\"function\":\"f61\"}\n  v662:u64 = int.sub.wrap(v656,v661)\n  v663:u64 = const() {\"value\":512}\n  v664:u64 = int.add.wrap(v662,v663)\n  v665:u64 = call(v540,v541,v653,v660,v655,v664) {\"function\":\"f66\"}\n  v666:u64 = const() {\"value\":139}\n  v667:u64 = const() {\"value\":2}\n  v668:u64 = const() {\"value\":18446744073709551600}\n  v669:u64 = call(v540,v541,v666,v667,v655,v668) {\"function\":\"f66\"}\n  v670:u64 = const() {\"value\":232}\n  v671:u64 = call(v540,v541,v670) {\"function\":\"f68\"}\n  v672:u64 = const() {\"value\":1}\n  v673:u64 = call(v540,v541,v672,v546) {\"function\":\"f14\"}\n  v674:u64 = call(v541) {\"function\":\"f61\"}\n  v675:u64 = int.sub.wrap(v656,v674)\n  v676:u64 = int.add.wrap(v675,v663)\n  v677:u64 = call(v540,v541,v666,v656,v655,v676) {\"function\":\"f66\"}\n  v678:u64 = call(v540,v541,v543) {\"function\":\"f67\"}\n  jump b51(v539,v540,v541,v542,v543)\nblock b36(v562:readbuf,v563:mutbuf,v564:mutbuf,v565:u64,v566:u64,v568:u64,v569:u64,v570:u64,v571:u64,v572:u64,v573:u64)\n  v588:u64 = const() {\"value\":6}\n  v589:bool = compare.eq(v572,v588)\n  v590:u64 = const() {\"value\":7}\n  v591:bool = compare.eq(v572,v590)\n  v592:bool = bool.or(v589,v591)\n  branch v592 b38(v562,v563,v564,v565,v566,v568,v569,v570,v571,v572,v573) b37(v562,v563,v564,v565,v566,v568,v569,v570,v571,v572,v573,v592)\nblock b37(v575:readbuf,v576:mutbuf,v577:mutbuf,v578:u64,v579:u64,v581:u64,v582:u64,v583:u64,v584:u64,v585:u64,v586:u64,v587:bool)\n  branch v587 b40(v575,v576,v577) b41(v575,v576,v577,v578,v579,v581,v582,v583,v584,v585,v586)\nblock b38(v593:readbuf,v594:mutbuf,v595:mutbuf,v596:u64,v597:u64,v599:u64,v600:u64,v601:u64,v602:u64,v603:u64,v604:u64)\n  v621:u64 = call(v595,v602) {\"function\":\"f27\"}\n  v622:u64 = const() {\"value\":16}\n  v623:bool = compare.ge(v621,v622)\n  jump b37(v593,v594,v595,v596,v597,v599,v600,v601,v602,v603,v604,v623)\nblock b40(v624:readbuf,v625:mutbuf,v626:mutbuf)\n  v648:u64 = const() {\"value\":25}\n  v649:u64 = call(v626,v648) {\"function\":\"f49\"}\n  ret(v649)\nblock b41(v636:readbuf,v637:mutbuf,v638:mutbuf,v639:u64,v640:u64,v642:u64,v643:u64,v644:u64,v645:u64,v646:u64,v647:u64)\n  v650:u64 = call(v637,v638,v645,v644,v646) {\"function\":\"f64\"}\n  v651:u64 = const() {\"value\":1}\n  v652:u64 = int.add.wrap(v644,v651)\n  jump b33(v636,v637,v638,v639,v640,v642,v643,v652,v647)\nblock b43(v692:readbuf,v693:mutbuf,v694:mutbuf,v695:u64,v696:u64,v698:u64)\n  v714:u64 = const() {\"value\":1}\n  v715:u64 = call(v694,v714) {\"function\":\"f78\"}\n  v716:u64 = call(v694) {\"function\":\"f55\"}\n  v717:u64 = const() {\"value\":123}\n  v718:u64 = call(v692,v694,v717) {\"function\":\"f6\"}\n  v719:u64 = const() {\"value\":315}\n  v720:u64 = call(v692,v694,v719) {\"function\":\"f6\"}\n  v721:u64 = const() {\"value\":58}\n  v722:u64 = call(v692,v694,v721) {\"function\":\"f6\"}\n  v723:u64 = const() {\"value\":316}\n  v724:u64 = call(v692,v694,v723) {\"function\":\"f6\"}\n  v725:u64 = const() {\"value\":125}\n  v726:u64 = call(v692,v694,v725) {\"function\":\"f6\"}\n  v727:bool = compare.ne(v698,v714)\n  branch v727 b45(v692,v693,v694) b46(v692,v693,v694,v695,v696)\nblock b44(v703:readbuf,v704:mutbuf,v705:mutbuf,v706:u64,v707:u64,v708:u64,v709:u64)\n  v802:u64 = call(v704,v705,v708,v709,v707) {\"function\":\"f22\"}\n  jump b51(v703,v704,v705,v706,v707)\nblock b45(v728:readbuf,v729:mutbuf,v730:mutbuf)\n  v750:u64 = const() {\"value\":26}\n  v751:u64 = call(v730,v750) {\"function\":\"f49\"}\n  ret(v751)\nblock b46(v739:readbuf,v740:mutbuf,v741:mutbuf,v742:u64,v743:u64)\n  v752:u64 = const() {\"value\":569344}\n  v753:u64 = call(v741,v752) {\"function\":\"f51\"}\n  v754:u64 = call(v741,v753) {\"function\":\"f48\"}\n  v755:u64 = const() {\"value\":1}\n  v756:bool = compare.ne(v754,v755)\n  v757:u64 = const() {\"value\":2}\n  v758:bool = compare.ne(v743,v757)\n  v759:bool = bool.or(v756,v758)\n  v760:u64 = const() {\"value\":4}\n  v761:bool = compare.ne(v754,v760)\n  v762:bool = compare.ne(v743,v755)\n  v763:bool = bool.or(v761,v762)\n  v764:bool = bool.and(v759,v763)\n  v765:bool = compare.ne(v743,v760)\n  v766:bool = bool.or(v756,v765)\n  v767:bool = bool.and(v764,v766)\n  v768:bool = compare.ne(v754,v757)\n  v769:bool = bool.or(v768,v762)\n  v770:bool = bool.and(v767,v769)\n  v771:u64 = const() {\"value\":3}\n  v772:bool = compare.ne(v743,v771)\n  v773:bool = bool.or(v756,v772)\n  v774:bool = bool.and(v770,v773)\n  branch v774 b47(v739,v740,v741) b48(v739,v740,v741,v742,v743,v753)\nblock b47(v775:readbuf,v776:mutbuf,v777:mutbuf)\n  v797:u64 = const() {\"value\":26}\n  v798:u64 = call(v777,v797) {\"function\":\"f49\"}\n  ret(v798)\nblock b48(v786:readbuf,v787:mutbuf,v788:mutbuf,v789:u64,v790:u64,v795:u64)\n  v799:u64 = const() {\"value\":0}\n  v800:u64 = call(v787,v788,v799,v795,v799) {\"function\":\"f62\"}\n  v801:u64 = call(v787,v788,v790) {\"function\":\"f67\"}\n  jump b51(v786,v787,v788,v789,v790)\nblock b51(v825:readbuf,v826:mutbuf,v827:mutbuf,v828:u64,v829:u64)\n  v836:u64 = call(v827,v828,v829) {\"function\":\"f47\"}\n  v837:u64 = const() {\"value\":40}\n  v838:u64 = call(v827,v837) {\"function\":\"f51\"}\n  v839:u64 = const() {\"value\":0}\n  v840:bool = compare.ne(v838,v839)\n  branch v840 b52(v825,v826,v827) b53(v825,v826,v827,v828)\nblock b52(v841:readbuf,v842:mutbuf,v843:mutbuf)\n  v863:u64 = const() {\"value\":0}\n  ret(v863)\nblock b53(v852:readbuf,v853:mutbuf,v854:mutbuf,v855:u64)\n  v864:u64 = const() {\"value\":0}\n  v865:u64 = call(v853,v854,v855,v864) {\"function\":\"f63\"}\n  v866:u64 = const() {\"value\":10}\n  v867:u64 = call(v852,v854,v866) {\"function\":\"f6\"}\n  ret(v864)\nend\n"
+    },
+    "f14": {
+      "pin": {
+        "bytes": 2482,
+        "git_blob": "476c39fc4ac4438fee19fdae396acff6d5838e5f",
+        "sha256": "630e9c50e68b6b94c37cdb56a68e36d72796b1cd1a53cf968b1884519e1d78a9"
+      },
+      "source": "fn f14(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64)\n  v4:u64 = const() {\"value\":224}\n  v5:u64 = call(v1,v4) {\"function\":\"f51\"}\n  v6:u64 = const() {\"value\":12000}\n  v7:bool = compare.ge(v5,v6)\n  branch v7 b1(v0,v1) b2(v0,v1,v2,v3,v5)\nblock b1(v8:mutbuf,v9:mutbuf)\n  v18:u64 = const() {\"value\":44}\n  v19:u64 = call(v9,v18) {\"function\":\"f49\"}\n  ret(v19)\nblock b2(v13:mutbuf,v14:mutbuf,v15:u64,v16:u64,v17:u64)\n  v20:u64 = const() {\"value\":1}\n  v21:bool = compare.eq(v15,v20)\n  branch v21 b3(v13,v14,v15,v16,v17) b4(v13,v14,v15,v16,v17,v21)\nblock b3(v22:mutbuf,v23:mutbuf,v24:u64,v25:u64,v26:u64)\n  v34:u64 = const() {\"value\":1021888}\n  v35:u64 = const() {\"value\":16}\n  v36:u64 = int.add.wrap(v34,v35)\n  v37:u64 = call(v23,v36) {\"function\":\"f51\"}\n  v38:bool = compare.lt(v25,v37)\n  jump b4(v22,v23,v24,v25,v26,v38)\nblock b4(v28:mutbuf,v29:mutbuf,v30:u64,v31:u64,v32:u64,v33:bool)\n  branch v33 b5(v28,v29,v30,v31,v32) b7(v28,v29,v30,v31,v32)\nblock b5(v39:mutbuf,v40:mutbuf,v41:u64,v42:u64,v43:u64)\n  v49:u64 = const() {\"value\":1021888}\n  v50:u64 = const() {\"value\":56}\n  v51:u64 = int.add.wrap(v49,v50)\n  v52:u64 = call(v40,v51) {\"function\":\"f51\"}\n  v53:u64 = const() {\"value\":1}\n  v54:u64 = int.add.wrap(v52,v53)\n  v55:u64 = call(v40,v51,v54) {\"function\":\"f50\"}\n  jump b7(v39,v40,v41,v42,v43)\nblock b7(v56:mutbuf,v57:mutbuf,v58:u64,v59:u64,v60:u64)\n  v61:u64 = const() {\"value\":48}\n  v62:u64 = call(v57,v61) {\"function\":\"f51\"}\n  v63:u64 = const() {\"value\":2}\n  v64:bool = compare.eq(v62,v63)\n  branch v64 b8(v56,v57,v58,v59,v60) b10(v56,v57,v60)\nblock b8(v65:mutbuf,v66:mutbuf,v67:u64,v68:u64,v69:u64)\n  v75:u64 = const() {\"value\":570368}\n  v76:u64 = const() {\"value\":24}\n  v77:u64 = int.mul.wrap(v69,v76)\n  v78:u64 = int.add.wrap(v75,v77)\n  v79:u64 = const() {\"value\":56}\n  v80:u64 = call(v66,v79) {\"function\":\"f51\"}\n  v81:u64 = call(v66,v78,v80) {\"function\":\"f50\"}\n  v82:u64 = const() {\"value\":8}\n  v83:u64 = int.add.wrap(v78,v82)\n  v84:u64 = call(v66,v83,v67) {\"function\":\"f50\"}\n  v85:u64 = const() {\"value\":16}\n  v86:u64 = int.add.wrap(v78,v85)\n  v87:u64 = call(v66,v86,v68) {\"function\":\"f50\"}\n  jump b10(v65,v66,v69)\nblock b10(v88:mutbuf,v89:mutbuf,v92:u64)\n  v93:u64 = const() {\"value\":224}\n  v94:u64 = const() {\"value\":1}\n  v95:u64 = int.add.wrap(v92,v94)\n  v96:u64 = call(v89,v93,v95) {\"function\":\"f50\"}\n  v97:u64 = const() {\"value\":0}\n  v98:u64 = call(v88,v89,v97) {\"function\":\"f69\"}\n  ret(v97)\nend\n"
+    },
+    "f15": {
+      "pin": {
+        "bytes": 5081,
+        "git_blob": "3b28738f5ba2dae46f31adddff9d9519257a2edd",
+        "sha256": "98aa62b9747526118a22cafc0afa12b1048a49cd4b9b1ad9051f13d9b3eff2e1"
+      },
+      "source": "fn f15(v0:mutbuf,v1:mutbuf) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:mutbuf)\n  v2:u64 = const() {\"value\":0}\n  jump b1(v0,v1,v2)\nblock b1(v3:mutbuf,v4:mutbuf,v5:u64)\n  v11:u64 = const() {\"value\":224}\n  v12:u64 = call(v4,v11) {\"function\":\"f51\"}\n  v13:bool = compare.lt(v5,v12)\n  branch v13 b2(v3,v4,v5) b3(v3,v4)\nblock b2(v14:mutbuf,v15:mutbuf,v16:u64)\n  v30:u64 = const() {\"value\":570368}\n  v31:u64 = const() {\"value\":24}\n  v32:u64 = int.mul.wrap(v16,v31)\n  v33:u64 = int.add.wrap(v30,v32)\n  v34:u64 = call(v15,v33) {\"function\":\"f51\"}\n  v35:u64 = const() {\"value\":8}\n  v36:u64 = int.add.wrap(v33,v35)\n  v37:u64 = call(v15,v36) {\"function\":\"f51\"}\n  v38:u64 = const() {\"value\":16}\n  v39:u64 = int.add.wrap(v33,v38)\n  v40:u64 = call(v15,v39) {\"function\":\"f51\"}\n  v41:u64 = const() {\"value\":1}\n  v42:bool = compare.eq(v37,v41)\n  branch v42 b4(v14,v15,v16,v34,v40) b5(v14,v15,v16,v34,v40,v37)\nblock b3(v22:mutbuf,v23:mutbuf)\n  v257:u64 = const() {\"value\":0}\n  ret(v257)\nblock b4(v43:mutbuf,v44:mutbuf,v45:u64,v46:u64,v47:u64)\n  v59:u64 = const() {\"value\":1021888}\n  v60:u64 = const() {\"value\":16}\n  v61:u64 = int.add.wrap(v59,v60)\n  v62:u64 = call(v44,v61) {\"function\":\"f51\"}\n  v63:bool = compare.ge(v47,v62)\n  branch v63 b6(v43,v44,v45,v46,v47) b21(v43,v44,v45)\nblock b5(v51:mutbuf,v52:mutbuf,v53:u64,v54:u64,v55:u64,v56:u64)\n  v118:u64 = const() {\"value\":2}\n  v119:bool = compare.ne(v56,v118)\n  branch v119 b12(v51,v52,v53,v54,v55,v119) b11(v51,v52,v53,v54,v55)\nblock b6(v64:mutbuf,v65:mutbuf,v66:u64,v67:u64,v68:u64)\n  v80:u64 = const() {\"value\":64}\n  v81:u64 = call(v65,v80) {\"function\":\"f51\"}\n  v82:bool = compare.ge(v68,v81)\n  branch v82 b8(v64,v65) b9(v64,v65,v66,v67,v68)\nblock b8(v83:mutbuf,v84:mutbuf)\n  v99:u64 = const() {\"value\":44}\n  v100:u64 = call(v84,v99) {\"function\":\"f49\"}\n  ret(v100)\nblock b9(v91:mutbuf,v92:mutbuf,v93:u64,v94:u64,v95:u64)\n  v101:u64 = const() {\"value\":4096}\n  v102:u64 = const() {\"value\":320}\n  v103:u64 = int.mul.wrap(v95,v102)\n  v104:u64 = int.add.wrap(v101,v103)\n  v105:u64 = call(v92,v104) {\"function\":\"f51\"}\n  v106:u64 = int.sub.wrap(v105,v94)\n  v107:u64 = const() {\"value\":4}\n  v108:u64 = int.sub.wrap(v106,v107)\n  v109:u64 = call(v91,v94,v108) {\"function\":\"f72\"}\n  jump b21(v91,v92,v93)\nblock b11(v120:mutbuf,v121:mutbuf,v122:u64,v123:u64,v124:u64)\n  v138:u64 = const() {\"value\":80}\n  v139:u64 = call(v121,v138) {\"function\":\"f51\"}\n  v140:bool = compare.ge(v124,v139)\n  jump b12(v120,v121,v122,v123,v124,v140)\nblock b12(v129:mutbuf,v130:mutbuf,v131:u64,v132:u64,v133:u64,v137:bool)\n  branch v137 b13(v129,v130) b14(v129,v130,v131,v132,v133)\nblock b13(v141:mutbuf,v142:mutbuf)\n  v157:u64 = const() {\"value\":44}\n  v158:u64 = call(v142,v157) {\"function\":\"f49\"}\n  ret(v158)\nblock b14(v149:mutbuf,v150:mutbuf,v151:u64,v152:u64,v153:u64)\n  v159:u64 = const() {\"value\":45056}\n  v160:u64 = const() {\"value\":320}\n  v161:u64 = int.mul.wrap(v153,v160)\n  v162:u64 = int.add.wrap(v159,v161)\n  v163:u64 = const() {\"value\":16}\n  v164:u64 = int.add.wrap(v162,v163)\n  v165:u64 = call(v150,v164) {\"function\":\"f51\"}\n  v166:u64 = const() {\"value\":64}\n  v167:u64 = call(v150,v166) {\"function\":\"f51\"}\n  v168:bool = compare.ge(v165,v167)\n  branch v168 b15(v149,v150) b16(v149,v150,v151,v152,v153,v162)\nblock b15(v169:mutbuf,v170:mutbuf)\n  v185:u64 = const() {\"value\":44}\n  v186:u64 = call(v170,v185) {\"function\":\"f49\"}\n  ret(v186)\nblock b16(v177:mutbuf,v178:mutbuf,v179:u64,v180:u64,v181:u64,v183:u64)\n  v187:u64 = const() {\"value\":4096}\n  v188:u64 = const() {\"value\":16}\n  v189:u64 = int.add.wrap(v183,v188)\n  v190:u64 = call(v178,v189) {\"function\":\"f51\"}\n  v191:u64 = const() {\"value\":320}\n  v192:u64 = int.mul.wrap(v190,v191)\n  v193:u64 = int.add.wrap(v187,v192)\n  v194:u64 = const() {\"value\":8}\n  v195:u64 = int.add.wrap(v193,v194)\n  v196:u64 = call(v178,v195) {\"function\":\"f51\"}\n  v197:bool = compare.lt(v181,v196)\n  branch v197 b18(v177,v178,v179,v180,v183,v197) b17(v177,v178,v179,v180,v181,v183,v193)\nblock b17(v198:mutbuf,v199:mutbuf,v200:u64,v201:u64,v202:u64,v204:u64,v205:u64)\n  v216:u64 = const() {\"value\":8}\n  v217:u64 = int.add.wrap(v205,v216)\n  v218:u64 = call(v199,v217) {\"function\":\"f51\"}\n  v219:u64 = const() {\"value\":16}\n  v220:u64 = int.add.wrap(v205,v219)\n  v221:u64 = call(v199,v220) {\"function\":\"f51\"}\n  v222:u64 = int.add.wrap(v218,v221)\n  v223:bool = compare.ge(v202,v222)\n  jump b18(v198,v199,v200,v201,v204,v223)\nblock b18(v207:mutbuf,v208:mutbuf,v209:u64,v210:u64,v213:u64,v215:bool)\n  branch v215 b19(v207,v208) b20(v207,v208,v209,v210,v213)\nblock b19(v224:mutbuf,v225:mutbuf)\n  v240:u64 = const() {\"value\":44}\n  v241:u64 = call(v225,v240) {\"function\":\"f49\"}\n  ret(v241)\nblock b20(v232:mutbuf,v233:mutbuf,v234:u64,v235:u64,v238:u64)\n  v242:u64 = call(v233,v238) {\"function\":\"f51\"}\n  v243:u64 = int.sub.wrap(v242,v235)\n  v244:u64 = const() {\"value\":4}\n  v245:u64 = int.sub.wrap(v243,v244)\n  v246:u64 = call(v232,v235,v245) {\"function\":\"f72\"}\n  jump b21(v232,v233,v234)\nblock b21(v247:mutbuf,v248:mutbuf,v249:u64)\n  v255:u64 = const() {\"value\":1}\n  v256:u64 = int.add.wrap(v249,v255)\n  jump b1(v247,v248,v256)\nend\n"
+    },
+    "f65": {
+      "pin": {
+        "bytes": 5973,
+        "git_blob": "c26da1d4d5e90cf3ceef9ee85a1eb91bde8fae64",
+        "sha256": "b5123f28c75222214fe47e1af5e52e975dcfb2116cda7bfa05821497fee6ff9b"
+      },
+      "source": "fn f65(v0:mutbuf,v1:mutbuf) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:mutbuf)\n  v2:u64 = const() {\"value\":48}\n  v3:u64 = call(v1,v2) {\"function\":\"f51\"}\n  v4:u64 = const() {\"value\":0}\n  v5:bool = compare.eq(v3,v4)\n  branch v5 b1(v0,v1) b2(v0,v1)\nblock b1(v6:mutbuf,v7:mutbuf)\n  v10:u64 = const() {\"value\":0}\n  ret(v10)\nblock b2(v8:mutbuf,v9:mutbuf)\n  v11:u64 = const() {\"value\":4096}\n  v12:u64 = const() {\"value\":72}\n  v13:u64 = call(v9,v12) {\"function\":\"f51\"}\n  v14:u64 = const() {\"value\":320}\n  v15:u64 = int.mul.wrap(v13,v14)\n  v16:u64 = int.add.wrap(v11,v15)\n  v17:u64 = const() {\"value\":56}\n  v18:u64 = call(v9,v17) {\"function\":\"f51\"}\n  v19:u64 = call(v9,v16,v18) {\"function\":\"f50\"}\n  v20:u64 = const() {\"value\":681169443673326327}\n  v21:u64 = call(v8,v9,v20) {\"function\":\"f70\"}\n  v22:u64 = const() {\"value\":16417096}\n  v23:u64 = const() {\"value\":3}\n  v24:u64 = call(v8,v9,v22,v23) {\"function\":\"f71\"}\n  v25:u64 = call(v9) {\"function\":\"f61\"}\n  v26:u64 = const() {\"value\":16}\n  v27:u64 = int.add.wrap(v25,v26)\n  v28:u64 = const() {\"value\":512}\n  v29:u64 = int.mul.wrap(v27,v28)\n  v30:u64 = const() {\"value\":1}\n  v31:u64 = int.add.wrap(v29,v30)\n  v32:u64 = call(v8,v9,v31) {\"function\":\"f69\"}\n  v33:u64 = const() {\"value\":185533043}\n  v34:u64 = call(v8,v9,v33) {\"function\":\"f69\"}\n  v35:u64 = const() {\"value\":15368520}\n  v36:u64 = call(v8,v9,v35,v23) {\"function\":\"f71\"}\n  v37:u64 = call(v9) {\"function\":\"f61\"}\n  v38:u64 = int.add.wrap(v37,v26)\n  v39:u64 = int.mul.wrap(v38,v28)\n  v40:u64 = int.add.wrap(v39,v30)\n  v41:u64 = call(v8,v9,v40) {\"function\":\"f69\"}\n  v42:u64 = const() {\"value\":85}\n  v43:u64 = call(v8,v9,v42) {\"function\":\"f68\"}\n  v44:u64 = call(v8,v9,v12) {\"function\":\"f68\"}\n  v45:u64 = const() {\"value\":137}\n  v46:u64 = call(v8,v9,v45) {\"function\":\"f68\"}\n  v47:u64 = const() {\"value\":229}\n  v48:u64 = call(v8,v9,v47) {\"function\":\"f68\"}\n  v49:u64 = call(v9) {\"function\":\"f61\"}\n  v50:u64 = const() {\"value\":0}\n  jump b3(v8,v9,v16,v49)\nblock b3(v51:mutbuf,v52:mutbuf,v53:u64,v54:u64)\n  v56:u64 = const() {\"value\":0}\n  v57:bool = compare.gt(v54,v56)\n  branch v57 b4(v51,v52,v53,v54) b5(v51,v52,v53)\nblock b4(v58:mutbuf,v59:mutbuf,v60:u64,v61:u64)\n  v68:u64 = const() {\"value\":4096}\n  v69:bool = compare.gt(v61,v68)\n  v70:u64 = select(v69,v68,v61)\n  v71:u64 = const() {\"value\":72}\n  v72:u64 = call(v58,v59,v71) {\"function\":\"f68\"}\n  v73:u64 = const() {\"value\":129}\n  v74:u64 = call(v58,v59,v73) {\"function\":\"f68\"}\n  v75:u64 = const() {\"value\":236}\n  v76:u64 = call(v58,v59,v75) {\"function\":\"f68\"}\n  v77:u64 = call(v58,v59,v70) {\"function\":\"f69\"}\n  v78:u64 = call(v58,v59,v71) {\"function\":\"f68\"}\n  v79:u64 = const() {\"value\":139}\n  v80:u64 = call(v58,v59,v79) {\"function\":\"f68\"}\n  v81:u64 = const() {\"value\":4}\n  v82:u64 = call(v58,v59,v81) {\"function\":\"f68\"}\n  v83:u64 = const() {\"value\":36}\n  v84:u64 = call(v58,v59,v83) {\"function\":\"f68\"}\n  v85:u64 = int.sub.wrap(v61,v70)\n  jump b3(v58,v59,v60,v85)\nblock b5(v63:mutbuf,v64:mutbuf,v65:u64)\n  v86:u64 = const() {\"value\":137}\n  v87:u64 = const() {\"value\":2}\n  v88:u64 = const() {\"value\":5}\n  v89:u64 = const() {\"value\":18446744073709551600}\n  v90:u64 = call(v63,v64,v86,v87,v88,v89) {\"function\":\"f66\"}\n  v91:u64 = const() {\"value\":6}\n  v92:u64 = const() {\"value\":18446744073709551608}\n  v93:u64 = call(v63,v64,v86,v91,v88,v92) {\"function\":\"f66\"}\n  v94:u64 = const() {\"value\":0}\n  jump b6(v63,v64,v65,v94)\nblock b6(v95:mutbuf,v96:mutbuf,v97:u64,v100:u64)\n  v102:u64 = const() {\"value\":24}\n  v103:u64 = int.add.wrap(v97,v102)\n  v104:u64 = call(v96,v103) {\"function\":\"f51\"}\n  v105:bool = compare.lt(v100,v104)\n  branch v105 b7(v95,v96,v97,v100) b8(v95,v96,v97)\nblock b7(v106:mutbuf,v107:mutbuf,v108:u64,v111:u64)\n  v120:u64 = const() {\"value\":48}\n  v121:u64 = int.add.wrap(v108,v120)\n  v122:u64 = const() {\"value\":8}\n  v123:u64 = int.mul.wrap(v111,v122)\n  v124:u64 = int.add.wrap(v121,v123)\n  v125:u64 = call(v107,v124) {\"function\":\"f51\"}\n  v126:u64 = const() {\"value\":139}\n  v127:u64 = const() {\"value\":0}\n  v128:u64 = const() {\"value\":7}\n  v129:u64 = const() {\"value\":16}\n  v130:u64 = int.mul.wrap(v111,v129)\n  v131:u64 = call(v106,v107,v126,v127,v128,v130) {\"function\":\"f66\"}\n  v132:u64 = call(v106,v107,v111,v127) {\"function\":\"f63\"}\n  v133:u64 = const() {\"value\":6}\n  v134:bool = compare.ge(v125,v133)\n  v135:u64 = const() {\"value\":9}\n  v136:bool = compare.le(v125,v135)\n  v137:bool = bool.and(v134,v136)\n  branch v137 b9(v106,v107,v108,v111) b11(v106,v107,v108,v111)\nblock b8(v113:mutbuf,v114:mutbuf,v115:u64)\n  v171:u64 = const() {\"value\":264}\n  v172:u64 = int.add.wrap(v115,v171)\n  v173:u64 = call(v114,v172) {\"function\":\"f51\"}\n  v174:u64 = const() {\"value\":0}\n  v175:bool = compare.ne(v173,v174)\n  branch v175 b12(v113,v114,v115) b14(v113,v114)\nblock b9(v138:mutbuf,v139:mutbuf,v140:u64,v143:u64)\n  v152:u64 = const() {\"value\":139}\n  v153:u64 = const() {\"value\":0}\n  v154:u64 = const() {\"value\":7}\n  v155:u64 = const() {\"value\":16}\n  v156:u64 = int.mul.wrap(v143,v155)\n  v157:u64 = const() {\"value\":8}\n  v158:u64 = int.add.wrap(v156,v157)\n  v159:u64 = call(v138,v139,v152,v153,v154,v158) {\"function\":\"f66\"}\n  v160:u64 = const() {\"value\":1}\n  v161:u64 = call(v138,v139,v143,v160) {\"function\":\"f63\"}\n  jump b11(v138,v139,v140,v143)\nblock b11(v162:mutbuf,v163:mutbuf,v164:u64,v167:u64)\n  v169:u64 = const() {\"value\":1}\n  v170:u64 = int.add.wrap(v167,v169)\n  jump b6(v162,v163,v164,v170)\nblock b12(v176:mutbuf,v177:mutbuf,v178:u64)\n  v190:u64 = const() {\"value\":233}\n  v191:u64 = call(v176,v177,v190) {\"function\":\"f68\"}\n  v192:u64 = const() {\"value\":2}\n  v193:u64 = const() {\"value\":8}\n  v194:u64 = int.add.wrap(v178,v193)\n  v195:u64 = call(v177,v194) {\"function\":\"f51\"}\n  v196:u64 = const() {\"value\":264}\n  v197:u64 = int.add.wrap(v178,v196)\n  v198:u64 = call(v177,v197) {\"function\":\"f51\"}\n  v199:u64 = int.add.wrap(v195,v198)\n  v200:u64 = call(v176,v177,v192,v199) {\"function\":\"f14\"}\n  jump b14(v176,v177)\nblock b14(v201:mutbuf,v202:mutbuf)\n  v208:u64 = const() {\"value\":0}\n  ret(v208)\nend\n"
+    },
+    "f68": {
+      "pin": {
+        "bytes": 1069,
+        "git_blob": "9ff4b9e691bfbb2dcc046e9d597da9d4e49e86dd",
+        "sha256": "2b6d094aa3054f63b4c078b0c77dadcd7b709066d35fda8b68562254af6368c0"
+      },
+      "source": "fn f68(v0:mutbuf,v1:mutbuf,v2:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:mutbuf,v2:u64)\n  v3:u64 = const() {\"value\":48}\n  v4:usize = int.cast(v3) {\"mode\":\"wrap\"}\n  v5:u8 = buffer.load(v1,v4)\n  v6:u64 = int.cast(v5) {\"mode\":\"wrap\"}\n  v7:u64 = const() {\"value\":0}\n  v8:bool = compare.gt(v6,v7)\n  branch v8 b1(v0,v1,v2,v6) b6(v0,v1)\nblock b1(v9:mutbuf,v10:mutbuf,v11:u64,v12:u64)\n  v17:u64 = const() {\"value\":56}\n  v18:u64 = call(v10,v17) {\"function\":\"f53\"}\n  v19:u64 = const() {\"value\":2}\n  v20:bool = compare.eq(v12,v19)\n  branch v20 b3(v9,v10,v11,v18) b5(v9,v10,v18)\nblock b3(v21:mutbuf,v22:mutbuf,v23:u64,v25:u64)\n  v31:usize = int.cast(v25) {\"mode\":\"wrap\"}\n  v32:u8 = int.cast(v23) {\"mode\":\"wrap\"}\n  _ = buffer.store(v21,v31,v32)\n  jump b5(v21,v22,v25)\nblock b5(v33:mutbuf,v34:mutbuf,v37:u64)\n  v38:u64 = const() {\"value\":56}\n  v39:u64 = const() {\"value\":1}\n  v40:u64 = int.add.wrap(v37,v39)\n  v41:u64 = call(v34,v38,v40) {\"function\":\"f52\"}\n  jump b6(v33,v34)\nblock b6(v42:mutbuf,v43:mutbuf)\n  v46:u64 = const() {\"value\":0}\n  ret(v46)\nend\n"
+    },
+    "f69": {
+      "pin": {
+        "bytes": 209,
+        "git_blob": "b5d083a05f2d3af1d4f5a505ac85a39ea1b4545e",
+        "sha256": "4fa06af715981427a2cbcb189280ea042c9c94df58ab2506c3556c6d34dbe40e"
+      },
+      "source": "fn f69(v0:mutbuf,v1:mutbuf,v2:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:mutbuf,v2:u64)\n  v3:u64 = const() {\"value\":4}\n  v4:u64 = call(v0,v1,v2,v3) {\"function\":\"f71\"}\n  ret(v4)\nend\n"
+    },
+    "f71": {
+      "pin": {
+        "bytes": 3160,
+        "git_blob": "66350e37cf45f246242d77ffd00f6e9bfd5b641b",
+        "sha256": "17c21c76b282980946922c67eab6e9b4d542de6f6304a066e4429057d0887205"
+      },
+      "source": "fn f71(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64)\n  v4:u64 = const() {\"value\":0}\n  v5:bool = compare.eq(v3,v4)\n  branch v5 b1(v0,v1) b2(v0,v1,v2,v3)\nblock b1(v6:mutbuf,v7:mutbuf)\n  v14:u64 = const() {\"value\":0}\n  ret(v14)\nblock b2(v10:mutbuf,v11:mutbuf,v12:u64,v13:u64)\n  v15:u64 = const() {\"value\":48}\n  v16:usize = int.cast(v15) {\"mode\":\"wrap\"}\n  v17:u8 = buffer.load(v11,v16)\n  v18:u64 = int.cast(v17) {\"mode\":\"wrap\"}\n  v19:u64 = const() {\"value\":0}\n  v20:bool = compare.eq(v18,v19)\n  branch v20 b3(v10,v11) b4(v10,v11,v12,v13,v18)\nblock b3(v21:mutbuf,v22:mutbuf)\n  v31:u64 = const() {\"value\":0}\n  ret(v31)\nblock b4(v26:mutbuf,v27:mutbuf,v28:u64,v29:u64,v30:u64)\n  v32:u64 = const() {\"value\":56}\n  v33:u64 = call(v27,v32) {\"function\":\"f53\"}\n  v34:u64 = const() {\"value\":1}\n  v35:bool = compare.eq(v30,v34)\n  branch v35 b6(v26,v27,v28,v29,v30,v33,v35) b5(v26,v27,v28,v29,v30,v33)\nblock b5(v36:mutbuf,v37:mutbuf,v38:u64,v39:u64,v40:u64,v41:u64)\n  v50:usize = buffer.len(v36)\n  v51:u64 = int.cast(v50) {\"mode\":\"wrap\"}\n  v52:bool = compare.le(v41,v51)\n  branch v52 b7(v36,v37,v38,v39,v40,v41) b6(v36,v37,v38,v39,v40,v41,v52)\nblock b6(v43:mutbuf,v44:mutbuf,v45:u64,v46:u64,v47:u64,v48:u64,v49:bool)\n  branch v49 b9(v43,v44,v45,v46,v47,v48) b10(v43,v44,v45,v46)\nblock b7(v53:mutbuf,v54:mutbuf,v55:u64,v56:u64,v57:u64,v58:u64)\n  v69:usize = buffer.len(v53)\n  v70:u64 = int.cast(v69) {\"mode\":\"wrap\"}\n  v71:u64 = int.sub.wrap(v70,v58)\n  v72:bool = compare.le(v56,v71)\n  jump b6(v53,v54,v55,v56,v57,v58,v72)\nblock b9(v73:mutbuf,v74:mutbuf,v75:u64,v76:u64,v77:u64,v78:u64)\n  v85:u64 = const() {\"value\":2}\n  v86:bool = compare.eq(v77,v85)\n  branch v86 b11(v73,v74,v75,v76,v78) b16(v73,v74,v76,v78)\nblock b10(v79:mutbuf,v80:mutbuf,v81:u64,v82:u64)\n  v141:u64 = const() {\"value\":255}\n  v142:u64 = bit.and(v81,v141)\n  v143:u64 = call(v79,v80,v142) {\"function\":\"f68\"}\n  v144:u64 = const() {\"value\":8}\n  v145:u64 = int.shr.checked(v81,v144)\n  v146:u64 = const() {\"value\":1}\n  v147:u64 = int.sub.wrap(v82,v146)\n  v148:u64 = call(v79,v80,v145,v147) {\"function\":\"f71\"}\n  ret(v148)\nblock b11(v87:mutbuf,v88:mutbuf,v89:u64,v90:u64,v92:u64)\n  v99:u64 = const() {\"value\":0}\n  jump b13(v87,v88,v89,v90,v92,v99)\nblock b13(v100:mutbuf,v101:mutbuf,v102:u64,v103:u64,v105:u64,v106:u64)\n  v107:bool = compare.lt(v106,v103)\n  branch v107 b14(v100,v101,v102,v103,v105,v106) b16(v100,v101,v103,v105)\nblock b14(v108:mutbuf,v109:mutbuf,v110:u64,v111:u64,v113:u64,v114:u64)\n  v122:u64 = int.add.wrap(v113,v114)\n  v123:u64 = const() {\"value\":255}\n  v124:u64 = bit.and(v110,v123)\n  v125:usize = int.cast(v122) {\"mode\":\"wrap\"}\n  v126:u8 = int.cast(v124) {\"mode\":\"wrap\"}\n  _ = buffer.store(v108,v125,v126)\n  v127:u64 = const() {\"value\":8}\n  v128:u64 = int.shr.checked(v110,v127)\n  v129:u64 = const() {\"value\":1}\n  v130:u64 = int.add.wrap(v114,v129)\n  jump b13(v108,v109,v128,v111,v113,v130)\nblock b16(v131:mutbuf,v132:mutbuf,v134:u64,v136:u64)\n  v137:u64 = const() {\"value\":56}\n  v138:u64 = int.add.wrap(v136,v134)\n  v139:u64 = call(v132,v137,v138) {\"function\":\"f52\"}\n  v140:u64 = const() {\"value\":0}\n  ret(v140)\nend\n"
+    },
+    "f72": {
+      "pin": {
+        "bytes": 790,
+        "git_blob": "b3be122c0b83ae91f02b21f5d54c5d2adbe1f1ee",
+        "sha256": "5a7ab459c01fe44c16781d7cf9521cb9b192cb617092906c25152af2aea7f8b3"
+      },
+      "source": "fn f72(v0:mutbuf,v1:u64,v2:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:u64,v2:u64)\n  v3:u64 = const() {\"value\":0}\n  jump b1(v0,v1,v2,v3)\nblock b1(v4:mutbuf,v5:u64,v6:u64,v7:u64)\n  v8:u64 = const() {\"value\":4}\n  v9:bool = compare.lt(v7,v8)\n  branch v9 b2(v4,v5,v6,v7) b3(v4)\nblock b2(v10:mutbuf,v11:u64,v12:u64,v13:u64)\n  v18:u64 = int.add.wrap(v11,v13)\n  v19:u64 = const() {\"value\":255}\n  v20:u64 = bit.and(v12,v19)\n  v21:usize = int.cast(v18) {\"mode\":\"wrap\"}\n  v22:u8 = int.cast(v20) {\"mode\":\"wrap\"}\n  _ = buffer.store(v10,v21,v22)\n  v23:u64 = const() {\"value\":8}\n  v24:u64 = int.shr.checked(v12,v23)\n  v25:u64 = const() {\"value\":1}\n  v26:u64 = int.add.wrap(v13,v25)\n  jump b1(v10,v11,v24,v26)\nblock b3(v14:mutbuf)\n  v27:u64 = const() {\"value\":0}\n  ret(v27)\nend\n"
+    }
+  },
+  "call_opcode": 232,
+  "explicit_premises": [
+    "accepted source names map to their declaration ordinals",
+    "each source call is emitted once in source block/instruction order",
+    "no additional internal E8 is introduced by other source operations",
+    "the actual native producer preserves the captured HIA emitter",
+    "recorded full output bytes are the product of that producer",
+    "the closed byte-framing reader implements the accepted x86 instruction lengths"
+  ],
+  "field_bytes": 4,
+  "field_start_is_call_pc_plus_one": true,
+  "fixup_expression": "low32(sub64(sub64(start[target], immediate_start),4))",
+  "function_patch_path": {
+    "calls": [
+      [
+        "b9",
+        "f51",
+        [
+          [
+            "parameter",
+            "v92"
+          ],
+          [
+            "int.add.wrap",
+            4096,
+            [
+              "int.mul.wrap",
+              [
+                "parameter",
+                "v95"
+              ],
+              320
+            ]
+          ]
+        ]
+      ],
+      [
+        "b9",
+        "f72",
+        [
+          [
+            "parameter",
+            "v91"
+          ],
+          [
+            "parameter",
+            "v94"
+          ],
+          [
+            "int.sub.wrap",
+            [
+              "int.sub.wrap",
+              [
+                "get",
+                [
+                  "parameter",
+                  "v92"
+                ],
+                [
+                  "int.add.wrap",
+                  4096,
+                  [
+                    "int.mul.wrap",
+                    [
+                      "parameter",
+                      "v95"
+                    ],
+                    320
+                  ]
+                ]
+              ],
+              [
+                "parameter",
+                "v94"
+              ]
+            ],
+            4
+          ]
+        ]
+      ]
+    ],
+    "environment": {
+      "v101": 4096,
+      "v102": 320,
+      "v103": [
+        "int.mul.wrap",
+        [
+          "parameter",
+          "v95"
+        ],
+        320
+      ],
+      "v104": [
+        "int.add.wrap",
+        4096,
+        [
+          "int.mul.wrap",
+          [
+            "parameter",
+            "v95"
+          ],
+          320
+        ]
+      ],
+      "v105": [
+        "get",
+        [
+          "parameter",
+          "v92"
+        ],
+        [
+          "int.add.wrap",
+          4096,
+          [
+            "int.mul.wrap",
+            [
+              "parameter",
+              "v95"
+            ],
+            320
+          ]
+        ]
+      ],
+      "v106": [
+        "int.sub.wrap",
+        [
+          "get",
+          [
+            "parameter",
+            "v92"
+          ],
+          [
+            "int.add.wrap",
+            4096,
+            [
+              "int.mul.wrap",
+              [
+                "parameter",
+                "v95"
+              ],
+              320
+            ]
+          ]
+        ],
+        [
+          "parameter",
+          "v94"
+        ]
+      ],
+      "v107": 4,
+      "v108": [
+        "int.sub.wrap",
+        [
+          "int.sub.wrap",
+          [
+            "get",
+            [
+              "parameter",
+              "v92"
+            ],
+            [
+              "int.add.wrap",
+              4096,
+              [
+                "int.mul.wrap",
+                [
+                  "parameter",
+                  "v95"
+                ],
+                320
+              ]
+            ]
+          ],
+          [
+            "parameter",
+            "v94"
+          ]
+        ],
+        4
+      ],
+      "v109": [
+        "call",
+        "f72",
+        [
+          "parameter",
+          "v91"
+        ],
+        [
+          "parameter",
+          "v94"
+        ],
+        [
+          "int.sub.wrap",
+          [
+            "int.sub.wrap",
+            [
+              "get",
+              [
+                "parameter",
+                "v92"
+              ],
+              [
+                "int.add.wrap",
+                4096,
+                [
+                  "int.mul.wrap",
+                  [
+                    "parameter",
+                    "v95"
+                  ],
+                  320
+                ]
+              ]
+            ],
+            [
+              "parameter",
+              "v94"
+            ]
+          ],
+          4
+        ]
+      ],
+      "v91": [
+        "parameter",
+        "v91"
+      ],
+      "v92": [
+        "parameter",
+        "v92"
+      ],
+      "v93": [
+        "parameter",
+        "v93"
+      ],
+      "v94": [
+        "parameter",
+        "v94"
+      ],
+      "v95": [
+        "parameter",
+        "v95"
+      ]
+    },
+    "guards": []
+  },
+  "internal_call_opcode_path": {
+    "calls": [
+      [
+        "b35",
+        "f61",
+        [
+          [
+            "parameter",
+            "v541"
+          ]
+        ]
+      ],
+      [
+        "b35",
+        "f66",
+        [
+          [
+            "parameter",
+            "v540"
+          ],
+          [
+            "parameter",
+            "v541"
+          ],
+          141,
+          7,
+          5,
+          [
+            "int.sub.wrap",
+            0,
+            [
+              "call",
+              "f61",
+              [
+                "parameter",
+                "v541"
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "b35",
+        "f61",
+        [
+          [
+            "parameter",
+            "v541"
+          ]
+        ]
+      ],
+      [
+        "b35",
+        "f66",
+        [
+          [
+            "parameter",
+            "v540"
+          ],
+          [
+            "parameter",
+            "v541"
+          ],
+          141,
+          6,
+          5,
+          [
+            "int.add.wrap",
+            [
+              "int.sub.wrap",
+              0,
+              [
+                "call",
+                "f61",
+                [
+                  "parameter",
+                  "v541"
+                ]
+              ]
+            ],
+            512
+          ]
+        ]
+      ],
+      [
+        "b35",
+        "f66",
+        [
+          [
+            "parameter",
+            "v540"
+          ],
+          [
+            "parameter",
+            "v541"
+          ],
+          139,
+          2,
+          5,
+          18446744073709551600
+        ]
+      ],
+      [
+        "b35",
+        "f68",
+        [
+          [
+            "parameter",
+            "v540"
+          ],
+          [
+            "parameter",
+            "v541"
+          ],
+          232
+        ]
+      ],
+      [
+        "b35",
+        "f14",
+        [
+          [
+            "parameter",
+            "v540"
+          ],
+          [
+            "parameter",
+            "v541"
+          ],
+          1,
+          [
+            "parameter",
+            "v546"
+          ]
+        ]
+      ],
+      [
+        "b35",
+        "f61",
+        [
+          [
+            "parameter",
+            "v541"
+          ]
+        ]
+      ],
+      [
+        "b35",
+        "f66",
+        [
+          [
+            "parameter",
+            "v540"
+          ],
+          [
+            "parameter",
+            "v541"
+          ],
+          139,
+          0,
+          5,
+          [
+            "int.add.wrap",
+            [
+              "int.sub.wrap",
+              0,
+              [
+                "call",
+                "f61",
+                [
+                  "parameter",
+                  "v541"
+                ]
+              ]
+            ],
+            512
+          ]
+        ]
+      ],
+      [
+        "b35",
+        "f67",
+        [
+          [
+            "parameter",
+            "v540"
+          ],
+          [
+            "parameter",
+            "v541"
+          ],
+          [
+            "parameter",
+            "v543"
+          ]
+        ]
+      ]
+    ],
+    "environment": {
+      "v539": [
+        "parameter",
+        "v539"
+      ],
+      "v540": [
+        "parameter",
+        "v540"
+      ],
+      "v541": [
+        "parameter",
+        "v541"
+      ],
+      "v542": [
+        "parameter",
+        "v542"
+      ],
+      "v543": [
+        "parameter",
+        "v543"
+      ],
+      "v546": [
+        "parameter",
+        "v546"
+      ],
+      "v653": 141,
+      "v654": 7,
+      "v655": 5,
+      "v656": 0,
+      "v657": [
+        "call",
+        "f61",
+        [
+          "parameter",
+          "v541"
+        ]
+      ],
+      "v658": [
+        "int.sub.wrap",
+        0,
+        [
+          "call",
+          "f61",
+          [
+            "parameter",
+            "v541"
+          ]
+        ]
+      ],
+      "v659": [
+        "call",
+        "f66",
+        [
+          "parameter",
+          "v540"
+        ],
+        [
+          "parameter",
+          "v541"
+        ],
+        141,
+        7,
+        5,
+        [
+          "int.sub.wrap",
+          0,
+          [
+            "call",
+            "f61",
+            [
+              "parameter",
+              "v541"
+            ]
+          ]
+        ]
+      ],
+      "v660": 6,
+      "v661": [
+        "call",
+        "f61",
+        [
+          "parameter",
+          "v541"
+        ]
+      ],
+      "v662": [
+        "int.sub.wrap",
+        0,
+        [
+          "call",
+          "f61",
+          [
+            "parameter",
+            "v541"
+          ]
+        ]
+      ],
+      "v663": 512,
+      "v664": [
+        "int.add.wrap",
+        [
+          "int.sub.wrap",
+          0,
+          [
+            "call",
+            "f61",
+            [
+              "parameter",
+              "v541"
+            ]
+          ]
+        ],
+        512
+      ],
+      "v665": [
+        "call",
+        "f66",
+        [
+          "parameter",
+          "v540"
+        ],
+        [
+          "parameter",
+          "v541"
+        ],
+        141,
+        6,
+        5,
+        [
+          "int.add.wrap",
+          [
+            "int.sub.wrap",
+            0,
+            [
+              "call",
+              "f61",
+              [
+                "parameter",
+                "v541"
+              ]
+            ]
+          ],
+          512
+        ]
+      ],
+      "v666": 139,
+      "v667": 2,
+      "v668": 18446744073709551600,
+      "v669": [
+        "call",
+        "f66",
+        [
+          "parameter",
+          "v540"
+        ],
+        [
+          "parameter",
+          "v541"
+        ],
+        139,
+        2,
+        5,
+        18446744073709551600
+      ],
+      "v670": 232,
+      "v671": [
+        "call",
+        "f68",
+        [
+          "parameter",
+          "v540"
+        ],
+        [
+          "parameter",
+          "v541"
+        ],
+        232
+      ],
+      "v672": 1,
+      "v673": [
+        "call",
+        "f14",
+        [
+          "parameter",
+          "v540"
+        ],
+        [
+          "parameter",
+          "v541"
+        ],
+        1,
+        [
+          "parameter",
+          "v546"
+        ]
+      ],
+      "v674": [
+        "call",
+        "f61",
+        [
+          "parameter",
+          "v541"
+        ]
+      ],
+      "v675": [
+        "int.sub.wrap",
+        0,
+        [
+          "call",
+          "f61",
+          [
+            "parameter",
+            "v541"
+          ]
+        ]
+      ],
+      "v676": [
+        "int.add.wrap",
+        [
+          "int.sub.wrap",
+          0,
+          [
+            "call",
+            "f61",
+            [
+              "parameter",
+              "v541"
+            ]
+          ]
+        ],
+        512
+      ],
+      "v677": [
+        "call",
+        "f66",
+        [
+          "parameter",
+          "v540"
+        ],
+        [
+          "parameter",
+          "v541"
+        ],
+        139,
+        0,
+        5,
+        [
+          "int.add.wrap",
+          [
+            "int.sub.wrap",
+            0,
+            [
+              "call",
+              "f61",
+              [
+                "parameter",
+                "v541"
+              ]
+            ]
+          ],
+          512
+        ]
+      ],
+      "v678": [
+        "call",
+        "f67",
+        [
+          "parameter",
+          "v540"
+        ],
+        [
+          "parameter",
+          "v541"
+        ],
+        [
+          "parameter",
+          "v543"
+        ]
+      ]
+    },
+    "guards": []
+  },
+  "packet_source": "00497314c77a1858587cfc55431694d509295824",
+  "previous_start_before_prologue_rule": {
+    "actual_hia_function_pins": {
+      "f20": {
+        "bytes": 676,
+        "git_blob": "f1c68847385a29135a98ca655a463f1bc727f799",
+        "sha256": "cfb222b61bedda5d9e8e5e081b1630c2af2389702fad1e0bb71bbef033099164"
+      },
+      "f21": {
+        "bytes": 20720,
+        "git_blob": "ac138125a7787396bcb75e00662d578d8f5efdec",
+        "sha256": "e737892e975a48bf56c9447c67c3383b73309300cf6b1ee9408068a495437212"
+      },
+      "f43": {
+        "bytes": 5423,
+        "git_blob": "a0171cb8ae63e959ae04d903e64add7dc57731ae",
+        "sha256": "961052f9a798fad767b28b79ecb1787a1a9559569adf583b5874b18f0b0c85e1"
+      },
+      "f65": {
+        "bytes": 5973,
+        "git_blob": "c26da1d4d5e90cf3ceef9ee85a1eb91bde8fae64",
+        "sha256": "b5123f28c75222214fe47e1af5e52e975dcfb2116cda7bfa05821497fee6ff9b"
+      },
+      "f8": {
+        "bytes": 13715,
+        "git_blob": "32cf302b9595c1fd32c125ca2b43d77130cfe897",
+        "sha256": "5841297dda312c7f594733e3b1d52e21eb77da9d98cccbce4ca9bd05c7b53b70"
+      }
+    },
+    "definition_ordinal_writes": [
+      [
+        [
+          "parameter",
+          "v2"
+        ],
+        72,
+        [
+          "call",
+          "f43",
+          [
+            "parameter",
+            "v0"
+          ],
+          [
+            "parameter",
+            "v2"
+          ],
+          1
+        ]
+      ],
+      [
+        [
+          "parameter",
+          "v2"
+        ],
+        64,
+        [
+          "int.add.wrap",
+          [
+            "call",
+            "f43",
+            [
+              "parameter",
+              "v0"
+            ],
+            [
+              "parameter",
+              "v2"
+            ],
+            1
+          ],
+          1
+        ]
+      ]
+    ],
+    "last_symbol_arguments": [
+      [
+        "parameter",
+        "v86"
+      ],
+      [
+        "parameter",
+        "v87"
+      ],
+      [
+        "parameter",
+        "v95"
+      ],
+      1,
+      [
+        "int.sub.wrap",
+        [
+          "get",
+          [
+            "parameter",
+            "v87"
+          ],
+          [
+            "int.add.wrap",
+            4096,
+            [
+              "int.mul.wrap",
+              [
+                "get",
+                [
+                  "parameter",
+                  "v87"
+                ],
+                [
+                  "int.add.wrap",
+                  [
+                    "int.add.wrap",
+                    1023168,
+                    [
+                      "int.mul.wrap",
+                      [
+                        "parameter",
+                        "v91"
+                      ],
+                      32
+                    ]
+                  ],
+                  8
+                ]
+              ],
+              320
+            ]
+          ]
+        ],
+        64
+      ],
+      [
+        "int.sub.wrap",
+        [
+          "get",
+          [
+            "parameter",
+            "v87"
+          ],
+          1021952
+        ],
+        [
+          "get",
+          [
+            "parameter",
+            "v87"
+          ],
+          [
+            "int.add.wrap",
+            4096,
+            [
+              "int.mul.wrap",
+              [
+                "get",
+                [
+                  "parameter",
+                  "v87"
+                ],
+                [
+                  "int.add.wrap",
+                  [
+                    "int.add.wrap",
+                    1023168,
+                    [
+                      "int.mul.wrap",
+                      [
+                        "parameter",
+                        "v91"
+                      ],
+                      32
+                    ]
+                  ],
+                  8
+                ]
+              ],
+              320
+            ]
+          ]
+        ]
+      ],
+      2
+    ],
+    "method": "finite SSA expression substitution, not HIA execution",
+    "primitive_call_semantics_assumed": [
+      "f43 exact name table",
+      "f50 put64",
+      "f51 get64",
+      "f70 emit64"
+    ],
+    "rule": "value=start[f]-64; size=(start[f+1] if f+1<count else body_end)-start[f]",
+    "schema": "private-successor-symbolic-expressions-v1",
+    "start_record_arguments": [
+      [
+        "parameter",
+        "v9"
+      ],
+      [
+        "int.add.wrap",
+        4096,
+        [
+          "int.mul.wrap",
+          [
+            "get",
+            [
+              "parameter",
+              "v9"
+            ],
+            72
+          ],
+          320
+        ]
+      ],
+      [
+        "get",
+        [
+          "parameter",
+          "v9"
+        ],
+        56
+      ]
+    ],
+    "successor_guard": [
+      "compare.lt",
+      [
+        "int.add.wrap",
+        [
+          "get",
+          [
+            "parameter",
+            "v87"
+          ],
+          [
+            "int.add.wrap",
+            [
+              "int.add.wrap",
+              1023168,
+              [
+                "int.mul.wrap",
+                [
+                  "parameter",
+                  "v91"
+                ],
+                32
+              ]
+            ],
+            8
+          ]
+        ],
+        1
+      ],
+      [
+        "get",
+        [
+          "parameter",
+          "v87"
+        ],
+        64
+      ]
+    ],
+    "successor_symbol_arguments": [
+      [
+        "parameter",
+        "v86"
+      ],
+      [
+        "parameter",
+        "v87"
+      ],
+      [
+        "parameter",
+        "v95"
+      ],
+      1,
+      [
+        "int.sub.wrap",
+        [
+          "get",
+          [
+            "parameter",
+            "v87"
+          ],
+          [
+            "int.add.wrap",
+            4096,
+            [
+              "int.mul.wrap",
+              [
+                "get",
+                [
+                  "parameter",
+                  "v87"
+                ],
+                [
+                  "int.add.wrap",
+                  [
+                    "int.add.wrap",
+                    1023168,
+                    [
+                      "int.mul.wrap",
+                      [
+                        "parameter",
+                        "v91"
+                      ],
+                      32
+                    ]
+                  ],
+                  8
+                ]
+              ],
+              320
+            ]
+          ]
+        ],
+        64
+      ],
+      [
+        "int.sub.wrap",
+        [
+          "get",
+          [
+            "parameter",
+            "v87"
+          ],
+          [
+            "int.add.wrap",
+            4096,
+            [
+              "int.mul.wrap",
+              [
+                "int.add.wrap",
+                [
+                  "get",
+                  [
+                    "parameter",
+                    "v87"
+                  ],
+                  [
+                    "int.add.wrap",
+                    [
+                      "int.add.wrap",
+                      1023168,
+                      [
+                        "int.mul.wrap",
+                        [
+                          "parameter",
+                          "v91"
+                        ],
+                        32
+                      ]
+                    ],
+                    8
+                  ]
+                ],
+                1
+              ],
+              320
+            ]
+          ]
+        ],
+        [
+          "get",
+          [
+            "parameter",
+            "v87"
+          ],
+          [
+            "int.add.wrap",
+            4096,
+            [
+              "int.mul.wrap",
+              [
+                "get",
+                [
+                  "parameter",
+                  "v87"
+                ],
+                [
+                  "int.add.wrap",
+                  [
+                    "int.add.wrap",
+                    1023168,
+                    [
+                      "int.mul.wrap",
+                      [
+                        "parameter",
+                        "v91"
+                      ],
+                      32
+                    ]
+                  ],
+                  8
+                ]
+              ],
+              320
+            ]
+          ]
+        ]
+      ],
+      2
+    ]
+  },
+  "producer_hia_pin": {
+    "bytes": 346599,
+    "git_blob": "0c6bcb83bd05cb1aceb4ac8f896ca919627108c3",
+    "sha256": "1b17c214eebc55f9e67485a872c6c5e44087ca797f73021c1f7a0afffbc26e58"
+  },
+  "producer_source": "e3b71fa442da4b67fffe3ef33875f86c86098b13",
+  "relocation_kind": 1,
+  "relocation_record_path": {
+    "calls": [
+      [
+        "b8",
+        "f51",
+        [
+          [
+            "parameter",
+            "v66"
+          ],
+          56
+        ]
+      ],
+      [
+        "b8",
+        "f50",
+        [
+          [
+            "parameter",
+            "v66"
+          ],
+          [
+            "int.add.wrap",
+            570368,
+            [
+              "int.mul.wrap",
+              [
+                "parameter",
+                "v69"
+              ],
+              24
+            ]
+          ],
+          [
+            "get",
+            [
+              "parameter",
+              "v66"
+            ],
+            56
+          ]
+        ]
+      ],
+      [
+        "b8",
+        "f50",
+        [
+          [
+            "parameter",
+            "v66"
+          ],
+          [
+            "int.add.wrap",
+            [
+              "int.add.wrap",
+              570368,
+              [
+                "int.mul.wrap",
+                [
+                  "parameter",
+                  "v69"
+                ],
+                24
+              ]
+            ],
+            8
+          ],
+          [
+            "parameter",
+            "v67"
+          ]
+        ]
+      ],
+      [
+        "b8",
+        "f50",
+        [
+          [
+            "parameter",
+            "v66"
+          ],
+          [
+            "int.add.wrap",
+            [
+              "int.add.wrap",
+              570368,
+              [
+                "int.mul.wrap",
+                [
+                  "parameter",
+                  "v69"
+                ],
+                24
+              ]
+            ],
+            16
+          ],
+          [
+            "parameter",
+            "v68"
+          ]
+        ]
+      ],
+      [
+        "b10",
+        "f50",
+        [
+          [
+            "parameter",
+            "v66"
+          ],
+          224,
+          [
+            "int.add.wrap",
+            [
+              "parameter",
+              "v69"
+            ],
+            1
+          ]
+        ]
+      ],
+      [
+        "b10",
+        "f69",
+        [
+          [
+            "parameter",
+            "v65"
+          ],
+          [
+            "parameter",
+            "v66"
+          ],
+          0
+        ]
+      ]
+    ],
+    "environment": {
+      "v88": [
+        "parameter",
+        "v65"
+      ],
+      "v89": [
+        "parameter",
+        "v66"
+      ],
+      "v92": [
+        "parameter",
+        "v69"
+      ],
+      "v93": 224,
+      "v94": 1,
+      "v95": [
+        "int.add.wrap",
+        [
+          "parameter",
+          "v69"
+        ],
+        1
+      ],
+      "v96": [
+        "call",
+        "f50",
+        [
+          "parameter",
+          "v66"
+        ],
+        224,
+        [
+          "int.add.wrap",
+          [
+            "parameter",
+            "v69"
+          ],
+          1
+        ]
+      ],
+      "v97": 0,
+      "v98": [
+        "call",
+        "f69",
+        [
+          "parameter",
+          "v65"
+        ],
+        [
+          "parameter",
+          "v66"
+        ],
+        0
+      ]
+    },
+    "guards": []
+  },
+  "schema": "hepta.private-call-emitter-source-rule.v1",
+  "text_offset": 64,
+  "unconditional_compiler_refinement": false
+}

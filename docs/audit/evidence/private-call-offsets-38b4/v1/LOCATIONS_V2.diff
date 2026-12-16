@@ -1,0 +1,12 @@
+--- locations001/HiaPrivateCallLocations.lean
++++ source/formal/HiaPrivateCallLocations.lean
+@@ -62,8 +62,7 @@
+     Option.some.inj (emitted.symm.trans observed)
+   have textSmall : textBytes < modulus32 := by decide
+   exact relative_field_injective call.pc (starts call.callee) call.target
+-    (lt_of_le_of_lt siteBound textSmall) (lt_trans actualBound textSmall)
+-    (lt_trans targetBound textSmall) same
++    (by omega) (by omega) (by omega) same
+ 
+ theorem actual_f32_location (starts : String → Nat) (preserved : PreservedCallRelocations starts) :
+     starts "f32" = 79075 := by

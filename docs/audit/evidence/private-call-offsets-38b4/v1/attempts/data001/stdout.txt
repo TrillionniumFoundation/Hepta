@@ -1,0 +1,18 @@
+/tmp/hia-private-call-proof-001/data001/HiaPrivateCallData.lean:50:18: error: failed to synthesize
+  Decidable (ObservationValid call field)
+
+Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/tmp/hia-private-call-proof-001/data001/HiaPrivateCallData.lean:92:82: error: tactic 'decide' failed for proposition
+  observations.all validObservation = true
+since its 'Decidable' instance
+  instDecidableEqBool (observations.all validObservation) true
+did not reduce to 'isTrue' or 'isFalse'.
+
+After unfolding the instances 'instDecidableAnd', 'instDecidableEqBool', 'instDecidableEqNat', 'Bool.decEq', 'Nat.decEq', 'Nat.decLe' and 'Nat.decLt', reduction got stuck at the 'Decidable' instance
+  match observations.all validObservation, true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+'HiaPrivateCalls.all_observed_calls_valid' depends on axioms: [sorryAx]
+'HiaPrivateCalls.actual_new_witnesses_present' depends on axioms: [propext]

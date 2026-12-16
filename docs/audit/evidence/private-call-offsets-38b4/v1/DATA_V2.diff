@@ -1,0 +1,13 @@
+--- data001/HiaPrivateCallData.lean
++++ source/formal/HiaPrivateCallData.lean
+@@ -43,6 +43,10 @@
+ def ObservationValid (call : ObservedCall) (field : Nat) : Prop :=
+   call.pc + 5 ≤ textBytes ∧ call.target < textBytes ∧ field < modulus32 ∧
+   signedTarget call.pc field = Int.ofNat call.target ∧ relativeField call.pc call.target = field
++
++instance (call : ObservedCall) (field : Nat) : Decidable (ObservationValid call field) := by
++  unfold ObservationValid
++  infer_instance
+ 
+ def validObservation (call : ObservedCall) : Bool :=
+   match callField call.bytes with
