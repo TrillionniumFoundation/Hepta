@@ -1,0 +1,194 @@
+{
+  "excerpts": [
+    {
+      "source_path": "tools/hia_scalar_module_support.py",
+      "literal": "SUPPORT",
+      "name": "read_value_name",
+      "text": "def read_value_name(s:readbuf, w:mutbuf, kind:u64) -> u64:\n    quoted = 0\n    if kind == 260:\n        quoted = 1\n    if byte(w, 32) != quoted:\n        return fail(w, 48)\n    identifier(s, w)\n    if state_get32(w, 40) != 0:\n        return 0\n    slot = ((get(w, 472) * 2654435761) & 4294967295) >> 21\n    probes = 0\n    base = 0\n    index = 0\n    while probes < 2048:\n        base = 955152 + slot * 24\n        if byte(w, base + 8) == 0:\n            index = get(w, 480)\n            if index >= 2048:\n                return fail(w, 37)\n            put(w, base, get(w, 456))\n            put(w, base + 8, byte(w, 464))\n            put(w, base + 16, index)\n            put(w, 480, index + 1)\n            next_token(s, w)\n            return index\n        if same_identifier(s, w, base) == 1:\n            index = get(w, base + 16)\n            next_token(s, w)\n            return index\n        slot = (slot + 1) & 2047\n        probes = probes + 1\n    return fail(w, 37)\n",
+      "bytes": 960,
+      "sha256": "c7c83ada5f38c0c54b4fb2a5b9d891914e14b7f3531e409cb0f540a75ca42883",
+      "git_blob": "80022a2e7269f3cbf051566c7839177074d42fda"
+    },
+    {
+      "source_path": "tools/hia_scalar_module_support.py",
+      "literal": "SUPPORT",
+      "name": "define",
+      "text": "def define(w:mutbuf, v:u64, t:u64) -> u64:\n    if v >= 2048 or t == 0 or t > 16:\n        return fail(w, 37)\n    if byte(w, 536576 + v * 16) != 0:\n        return fail(w, 38)\n    put(w, 536576 + v * 16, t)\n    store(w, 928528 + v, 0)\n    put(w, 536576 + v * 16 + 8, state_get32(w, 88) + 1)\n    if t >= 6 and t <= 9:\n        put(w, 875776 + v * 24, v)\n        put(w, 875776 + v * 24 + 8, 0)\n        put(w, 875776 + v * 24 + 16, 1)\n    fb = 4096 + byte(w, 72) * 320\n    if byte(w, 48) == 0:\n        if v > get(w, fb + 40):\n            put(w, fb + 40, v)\n    return 0\n",
+      "bytes": 563,
+      "sha256": "e0bb0ba4a288d564373aaed7e3f605b9c9edfc86472b80f984fd38295872a344",
+      "git_blob": "72aa58f8417877058af52e669e8df7155f421434"
+    },
+    {
+      "source_path": "tools/hia_scalar_module_support.py",
+      "literal": "SUPPORT",
+      "name": "load_var",
+      "text": "def load_var(o:mutbuf, w:mutbuf, reg:u64, v:u64, word:u64) -> u64:\n    return mem(o, w, 139, reg, 5, 0 - 32 - v * 16 + word * 8)\n",
+      "bytes": 129,
+      "sha256": "ffdc2291c1eaeb9b8d6cf615e1c554fc6ba766a7b3fd85539050437534113adb",
+      "git_blob": "3c0a81bac5513cea63fcdf78eb7ef21487bfe708"
+    },
+    {
+      "source_path": "tools/hia_scalar_module_support.py",
+      "literal": "SUPPORT",
+      "name": "store_var",
+      "text": "def store_var(o:mutbuf, w:mutbuf, v:u64, word:u64) -> u64:\n    return mem(o, w, 137, 0, 5, 0 - 32 - v * 16 + word * 8)\n",
+      "bytes": 119,
+      "sha256": "cce945bd45e2c45c7b2a67ef9e8c85a16e82de6b182972234e5e215bcfae47ab",
+      "git_blob": "82dcd8fe0ac645f24678fb75ff161737bcd8ce46"
+    },
+    {
+      "source_path": "tools/hia_scalar_module_support.py",
+      "literal": "SUPPORT",
+      "name": "normalize",
+      "text": "def normalize(o:mutbuf, w:mutbuf, t:u64) -> u64:\n    if t == 14:\n        emit_bytes(o, w, 3233681224, 4)\n    if t == 15:\n        emit_bytes(o, w, 3233746760, 4)\n    if t == 13:\n        emit_bytes(o, w, 12608328, 3)\n    if t == 16:\n        emit_bytes(o, w, 49201, 2)\n    if t == 4:\n        emit(o, w, 72)\n        emit(o, w, 37)\n        emit4(o, w, 255)\n    if t == 10:\n        emit(o, w, 72)\n        emit(o, w, 37)\n        emit4(o, w, 65535)\n    if t == 3:\n        emit(o, w, 137)\n        emit(o, w, 192)\n    if t == 5:\n        emit(o, w, 72)\n        emit(o, w, 131)\n        emit(o, w, 224)\n        emit(o, w, 1)\n    return 0\n",
+      "bytes": 625,
+      "sha256": "ca262c7dd284dfb11b147f7fb6e823c05d876e637bdb76baf0549a4f47053d72",
+      "git_blob": "8c94b94b8ad26c48ac6b5de7462f80c8b369e856"
+    },
+    {
+      "source_path": "tools/generate_hia_selfhost.py",
+      "literal": "SOURCE initial literal",
+      "name": "frame",
+      "text": "def frame(w:mutbuf) -> u64:\n    return (get(w, FBASE + get(w, 72) * FSTRIDE + 40) + 2) * 16 + 640\n",
+      "bytes": 98,
+      "sha256": "42d5f4dd87d6093c8ea85f923504c0947e8c4f56397229f16e0f2fed226aa42b",
+      "git_blob": "d530900687bb380f51bb171e5bf80ab7b567dc31"
+    },
+    {
+      "source_path": "tools/generate_hia_selfhost.py",
+      "literal": "SOURCE initial literal",
+      "name": "function_start",
+      "text": "def function_start(o:mutbuf, w:mutbuf) -> u64:\n    if get(w, 48) == 0:\n        return 0\n    fb = FBASE + get(w, 72) * FSTRIDE\n    put(w, fb, get(w, 56))\n    # test edx,511; jz UD2; cmp rdx,cost; jae past UD2; sub rdx,cost.\n    # Low nine bits are remaining depth, high bits are private stack bytes.\n    # Guard before stack probes or callee effects; rbp-16 retains each budget.\n    emit8(o, w, 681169443673326327)\n    emit_bytes(o, w, 16417096, 3)\n    emit4(o, w, (frame(w) + 16) * 512 + 1)\n    emit4(o, w, 185533043)\n    emit_bytes(o, w, 15368520, 3)\n    emit4(o, w, (frame(w) + 16) * 512 + 1)\n    emit(o, w, 85)\n    emit(o, w, 72)\n    emit(o, w, 137)\n    emit(o, w, 229)\n    remain = frame(w)\n    amount = 0\n    while remain > 0:\n        amount = remain\n        if amount > 4096:\n            amount = 4096\n        emit(o, w, 72)\n        emit(o, w, 129)\n        emit(o, w, 236)\n        emit4(o, w, amount)\n        emit(o, w, 72)\n        emit(o, w, 139)\n        emit(o, w, 4)\n        emit(o, w, 36)\n        remain = remain - amount\n    mem(o, w, 137, 2, 5, 18446744073709551600)\n    mem(o, w, 137, 6, 5, 18446744073709551608)\n    i = 0\n    t = 0\n    while i < get(w, fb + 24):\n        t = get(w, fb + 48 + i * 8)\n        mem(o, w, 139, 0, 7, i * 16)\n        store_var(o, w, i, 0)\n        if t >= 6 and t <= 9:\n            mem(o, w, 139, 0, 7, i * 16 + 8)\n            store_var(o, w, i, 1)\n        i = i + 1\n    if get(w, fb + 264) != 0:\n        emit(o, w, 233)\n        relocation(o, w, 2, get(w, fb + 8) + get(w, fb + 264))\n    return 0\n",
+      "bytes": 1537,
+      "sha256": "b0e99e6f99f60e6caa9bc42a69cdeaf195899ab2de4814d180f92802df082ff3",
+      "git_blob": "a527f4e64e7e12ab8882747f8654558b2554f970"
+    },
+    {
+      "source_path": "tools/generate_hia_selfhost.py",
+      "literal": "SOURCE initial literal",
+      "name": "copy_argument",
+      "text": "def copy_argument(o:mutbuf, w:mutbuf, v:u64, i:u64, t:u64) -> u64:\n    load_var(o, w, 0, v, 0)\n    mem(o, w, 137, 0, 5, 0 - frame(w) + i * 16)\n    if t >= 6 and t <= 9:\n        load_var(o, w, 0, v, 1)\n        mem(o, w, 137, 0, 5, 0 - frame(w) + i * 16 + 8)\n    return 0\n",
+      "bytes": 270,
+      "sha256": "7ef487c0bd5e145e9744d41cf202cd3392e6e8fe1419d5b57d3ec0b7740f162d",
+      "git_blob": "7e622f3835f13d43c4720288c640f7deab7f472a"
+    },
+    {
+      "source_path": "tools/generate_hia_selfhost.py",
+      "literal": "SOURCE initial literal",
+      "name": "bulk_range_guard",
+      "text": "def bulk_range_guard(o:mutbuf, w:mutbuf, buffer:u64, offset:u64, size:u64) -> u64:\n    load_var(o, w, 0, buffer, 1)\n    load_var(o, w, 1, offset, 0)\n    # cmp rcx,rax; jbe +2; ud2; sub rax,rcx. Offset is checked first.\n    emit_bytes(o, w, 3112728000543048, 7)\n    emit_bytes(o, w, 13117768, 3)\n    load_var(o, w, 1, size, 0)\n    # Compare against extent-offset instead of overflowing offset+count.\n    emit_bytes(o, w, 3112728000543048, 7)\n    return 0\n",
+      "bytes": 454,
+      "sha256": "2856506c27efbe2ab27b6366049e177463bf78e9d96f8aabd4ac18eb692859d7",
+      "git_blob": "2f5db6c6a3a6c7dd44d26ff569fec6dd2aa94bf5"
+    },
+    {
+      "source_path": "tools/generate_hia_selfhost.py",
+      "literal": "SOURCE initial literal",
+      "name": "select_scalar",
+      "text": "def select_scalar(o:mutbuf, w:mutbuf, n:u64, a:u64, b:u64, at:u64, bt:u64, t:u64) -> u64:\n    if n != 3 or at != 5 or scalar_type(bt) != 1 or t != bt or variable(w, get(w, ARGS + 16)) != bt:\n        fail(w, 60)\n    # Core select(cond, true_value, false_value). Full-width moves preserve\n    # the already-normalized scalar slots, including u64/usize high bits.\n    load_var(o, w, 2, a, 0)\n    load_var(o, w, 1, b, 0)\n    load_var(o, w, 0, get(w, ARGS + 16), 0)\n    # test rdx, rdx; cmovne rax, rcx\n    emit(o, w, 72)\n    emit(o, w, 133)\n    emit(o, w, 210)\n    emit(o, w, 72)\n    emit(o, w, 15)\n    emit(o, w, 69)\n    emit(o, w, 193)\n    return 0\n\n# These HIA helpers emit complete machine instructions, never host/library calls.\n",
+      "bytes": 730,
+      "sha256": "f8d9a41ff1d8ec0ecc15c025790a6612acf1b31068b270dc72b5bab58a5da51c",
+      "git_blob": "b303a8b895c132c8e165f5853a98f52c253fd3fb"
+    },
+    {
+      "source_path": "tools/generate_hia_current_budgeted_loop_object.py",
+      "literal": "FUNCTION",
+      "name": "cfg_edge",
+      "text": "def cfg_edge(s:readbuf, o:mutbuf, w:mutbuf) -> u64:\n    separated(w)\n    b = expect(s, w, 258)\n    adjacent(w)\n    fb = FBASE + get(w, 72) * FSTRIDE\n    bid = get(w, fb + 8) + b\n    if b >= get(w, fb + 16) or bid >= 1536:\n        return fail(w, 18)\n    bb = BBASE + bid * BSTRIDE\n    n = module_arguments(s, w)\n    account_nodes(w, 4 + n)\n    nr = cfg_resource_count(w, fb)\n    if n < nr:\n        return fail(w, 62)\n    i = 0\n    while i < n:\n        v = get(w, ARGS + i * 8)\n        t = variable(w, v)\n        if i < nr:\n            if cfg_resource_origin(w, v) != i:\n                return fail(w, 62)\n        else:\n            if t == 6 or t == 7:\n                return fail(w, 62)\n        if get(w, 432) == 0:\n            if n != get(w, bb + 8) or get(w, bb + 16) != get(w, 72) or t != get(w, bb + 40 + i * 16):\n                return fail(w, 20)\n        i = i + 1\n    put(w, bb + 24, 1)\n    if get(w, 40) != 0:\n        return 0\n    if get(w, 48) > 0:\n        # Complete staging precedes the first destination write.\n        i = 0\n        while i < n:\n            v = get(w, ARGS + i * 8)\n            copy_argument(o, w, v, i, variable(w, v))\n            i = i + 1\n        i = 0\n        while i < n:\n            v = get(w, bb + 32 + i * 16)\n            t = get(w, bb + 40 + i * 16)\n            mem(o, w, 139, 0, 5, 0 - frame(w) + i * 16)\n            store_var(o, w, v, 0)\n            if t == 6 or t == 7:\n                mem(o, w, 139, 0, 5, 0 - frame(w) + i * 16 + 8)\n                store_var(o, w, v, 1)\n            i = i + 1\n        emit(o, w, 233)\n        relocation(o, w, 2, bid)\n    return 0\n",
+      "bytes": 1604,
+      "sha256": "2b40c7eaea04550118409787439227f8d6ee2401b80edb4b589aec8522ecaae3",
+      "git_blob": "e03a19a4593658a8154e103ad0206d80b3b79f3a"
+    },
+    {
+      "source_path": "tools/generate_hia_current_budgeted_loop_object.py",
+      "literal": "FUNCTION",
+      "name": "cfg_block",
+      "text": "def cfg_block(s:readbuf, o:mutbuf, w:mutbuf) -> u64:\n    expect(s, w, @block@)\n    separated(w)\n    b = expect(s, w, 258)\n    adjacent(w)\n    if b != get(w, 96) or b >= 8 or get(w, 80) >= 1536:\n        return fail(w, 11)\n    put(w, 88, get(w, 80))\n    put(w, 80, get(w, 80) + 1)\n    fb = FBASE + get(w, 72) * FSTRIDE\n    bb = BBASE + get(w, 88) * BSTRIDE\n    if get(w, bb + 24) != 1:\n        return fail(w, 59)\n    if get(w, 48) > 0:\n        put(w, bb, get(w, 56))\n    count = parse_params(s, w, 0)\n    account_nodes(w, 4 + count * 3)\n    if get(w, 432) == 1:\n        put(w, bb + 8, count)\n        put(w, bb + 16, get(w, 72))\n    else:\n        if count != get(w, bb + 8) or get(w, bb + 16) != get(w, 72):\n            return fail(w, 12)\n    nr = cfg_resource_count(w, fb)\n    if count < nr or (b == 0 and count != get(w, fb + 24)):\n        return fail(w, 12)\n    i = 0\n    while i < count:\n        t = get(w, bb + 40 + i * 16)\n        if i < nr:\n            if t != get(w, fb + 48 + i * 8):\n                return fail(w, 62)\n        else:\n            if t == 6 or t == 7 or module_type(t) == 0:\n                return fail(w, 62)\n        i = i + 1\n    if get(w, 40) != 0:\n        return 0\n    put(w, 96, b + 1)\n    expect(s, w, 10)\n    while get(w, 40) == 0 and instruction_ahead(s, w) != 0:\n        module_instruction(s, o, w)\n    if get(w, 8) == @ret@:\n        next_token(s, w)\n        adjacent(w)\n        expect(s, w, 40)\n        v = expect(s, w, 256)\n        if variable(w, v) != 1:\n            return fail(w, 24)\n        expect(s, w, 41)\n        account_nodes(w, 1)\n        load_var(o, w, 0, v, 0)\n        mem(o, w, 139, 6, 5, 18446744073709551608)\n        mem(o, w, 137, 0, 6, 0)\n        emit(o, w, 201)\n        emit(o, w, 195)\n    else:\n        if get(w, 8) == @jump@:\n            next_token(s, w)\n            cfg_edge(s, o, w)\n        else:\n            expect(s, w, @branch@)\n            account_nodes(w, 1)\n            separated(w)\n            v = expect(s, w, 256)\n            if variable(w, v) != 5:\n                return fail(w, 14)\n            load_var(o, w, 0, v, 0)\n            emit_bytes(o, w, 567199958344, 5)\n            at = get(w, 56)\n            emit4(o, w, 0)\n            cfg_edge(s, o, w)\n            if get(w, 48) == 2:\n                write4(o, at, get(w, 56) - at - 4)\n            cfg_edge(s, o, w)\n    expect(s, w, 10)\n    return 0\n",
+      "bytes": 2360,
+      "sha256": "1fb85815d9ba81aa8418734b8e636223d9785aaba382800119a9783c9a5b01a8",
+      "git_blob": "aaac984b5e05acb978144c065c57c279289ef5fa"
+    },
+    {
+      "source_path": "tools/generate_hia_scalar_module_object.py",
+      "literal": "SOURCE",
+      "name": "module_instruction",
+      "text": "def module_instruction(s:readbuf, o:mutbuf, w:mutbuf) -> u64:\n    if get(w, 112) >= MAX_INSTRUCTIONS:\n        return fail(w, 54)\n    put(w, 112, get(w, 112) + 1)\n    v = expect(s, w, 256)\n    expect(s, w, 58)\n    t = read_type(s, w)\n    expect(s, w, 61)\n    op = get(w, 8)\n    if op != @const@ and op != @call@ and op != @int.add.wrap@ and op != @int.sub.wrap@ and op != @int.mul.wrap@ and op != @bit.and@ and op != @bit.or@ and op != @bit.xor@:\n        return fail(w, 36)\n    next_token(s, w)\n    adjacent(w)\n    n = module_arguments(s, w)\n    account_nodes(w, 9 + n)\n    x = 0\n    i = 0\n    av = 0\n    at = 0\n    if op == @const@:\n        separated(w)\n        expect(s, w, 123)\n        expect(s, w, @value@)\n        expect(s, w, 58)\n        x = scalar_literal(s, w, t)\n        expect(s, w, 125)\n        if n != 0:\n            fail(w, 22)\n        emit(o, w, 72)\n        emit(o, w, 184)\n        emit8(o, w, x)\n    else:\n        if op == @call@:\n            separated(w)\n            expect(s, w, 123)\n            expect(s, w, @function@)\n            expect(s, w, 58)\n            x = read_function_name(s, w, 0)\n            expect(s, w, 125)\n            if get(w, 432) == 0:\n                if x >= get(w, 1024) or x == get(w, 72):\n                    return fail(w, 23)\n                fb = FBASE + x * FSTRIDE\n                if n != get(w, fb + 24) or t != get(w, fb + 32):\n                    return fail(w, 24)\n                if get(w, 48) == 0:\n                    store(w, CBASE + get(w, 72) * 128 + x, 1)\n                while i < n:\n                    av = get(w, ARGS + i * 8)\n                    at = variable(w, av)\n                    if at != get(w, fb + 48 + i * 8):\n                        return fail(w, 25)\n                    copy_argument(o, w, av, i, at)\n                    i = i + 1\n                mem(o, w, 141, 7, 5, 0 - frame(w))\n                mem(o, w, 141, 6, 5, 0 - frame(w) + 512)\n                emit(o, w, 232)\n                relocation(o, w, 1, x)\n                mem(o, w, 139, 0, 5, 0 - frame(w) + 512)\n                normalize(o, w, t)\n        else:\n            if n != 2:\n                return fail(w, 32)\n            a = get(w, ARGS)\n            b = get(w, ARGS + 8)\n            if variable(w, a) != t or variable(w, b) != t or t == 5:\n                return fail(w, 34)\n            module_operation(o, w, op, a, b, t)\n    define(w, v, t)\n    if get(w, 40) != 0:\n        return 0\n    store_var(o, w, v, 0)\n    expect(s, w, 10)\n    return 0\n",
+      "bytes": 2484,
+      "sha256": "37d055a5e94c623219377cae0f4f5044cf15f28a447ac70131c68d553e4674bb",
+      "git_blob": "6d8cca4c815d94e19dbf5e4d9fe73e5fea392e66"
+    },
+    {
+      "source_path": "tools/generate_hia_scalar_module_object.py",
+      "literal": "SOURCE",
+      "name": "relocation",
+      "text": "def relocation(o:mutbuf, w:mutbuf, kind:u64, target:u64) -> u64:\n    n = get(w, 224)\n    if n >= MAX_RELOCATIONS:\n        return fail(w, 44)\n    if kind == 1 and target < get(w, MBASE + 16):\n        put(w, MBASE + 56, get(w, MBASE + 56) + 1)\n    if get(w, 48) == 2:\n        put(w, FIXBASE + n * 24, get(w, 56))\n        put(w, FIXBASE + n * 24 + 8, kind)\n        put(w, FIXBASE + n * 24 + 16, target)\n    put(w, 224, n + 1)\n    emit4(o, w, 0)\n    return 0\n",
+      "bytes": 455,
+      "sha256": "bc06d12ed3fbf6a302400b0777a94bf36674fa5d8075c98dfa3423d232a309cf",
+      "git_blob": "78f91ceb48976b9d7fa32392f0e2ab4aae5485c7"
+    },
+    {
+      "source_path": "hepta/hia_current_budgeted_word_contract.py",
+      "literal": null,
+      "name": "frame_bytes",
+      "text": "def frame_bytes(local_slots):\n    if type(local_slots) is not int or not 1 <= local_slots <= 2048:\n        raise CurrentBudgetedWordRejected(\"outside the original local slot bound\")\n    return (local_slots + 2) * 16 + 640\n",
+      "bytes": 222,
+      "sha256": "3598c30d827e21c007fbd45a9c5a05b0b4035493c4929120406556624a185013",
+      "git_blob": "f777e75ff95b66687692483df3b24c8f69d52754"
+    },
+    {
+      "source_path": "hepta/hia_current_budgeted_word_contract.py",
+      "literal": null,
+      "name": "enter_budget",
+      "text": "def enter_budget(budget, private_frame_bytes):\n    \"\"\"Data model of the existing debit for a bounded normal caller.\n\n    The caller retains its own remainder in rbp-16 after a nested return.\n    Consequently this is not an accumulated debit across sibling calls.\n    This calculation is neither native execution nor a machine proof.\n    \"\"\"\n    if (type(budget) is not int or not 0 <= budget <= (1 << 64) - 1\n            or type(private_frame_bytes) is not int or private_frame_bytes % 16\n            or not frame_bytes(1) <= private_frame_bytes <= frame_bytes(2048)):\n        raise CurrentBudgetedWordRejected(\"invalid private budget data\")\n    depth, stack_bytes = budget & 511, budget >> 9\n    if not 1 <= depth <= MAX_CALL_DEPTH or stack_bytes > MAX_CALL_STACK_BYTES:\n        raise CurrentBudgetedWordRejected(\"not a bounded normal caller state\")\n    cost = ((private_frame_bytes + 16) << 9) | 1\n    if budget < cost:\n        raise CurrentBudgetedWordRejected(\"remaining private stack is insufficient\")\n    return budget - cost\n",
+      "bytes": 1032,
+      "sha256": "9181b65e8f0c0055086f9301ce407dbff12827584cd154369dea658d33dfb6f1",
+      "git_blob": "8739bfc48c40de876bafb1f141f3c3fb369b6747"
+    }
+  ],
+  "frame_examples": [
+    {
+      "function": "f15",
+      "distinct_declared_ssa_names": [
+        "v0",
+        "v1",
+        "v10",
+        "v11",
+        "v12",
+        "v13",
+        "v14",
+        "v15",
+        "v16",
+        "v17",
+        "v3",
+        "v4",
+        "v5",
+        "v6",
+        "v7",
+        "v8",
+        "v9"
+      ],
+      "count": 17,
+      "dense_interner_max_index": 16,
+      "emitter_frame_bytes_from_max_index": 928,
+      "existing_host_model_frame_bytes_from_count": 944,
+      "difference_bytes": 16,
+      "basis": "source/literal algebra only; no produced image decoded or run"
+    },
+    {
+      "function": "f37",
+      "distinct_declared_ssa_names": [
+        "v0",
+        "v1",
+        "v2",
+        "v3"
+      ],
+      "count": 4,
+      "dense_interner_max_index": 3,
+      "emitter_frame_bytes_from_max_index": 720,
+      "existing_host_model_frame_bytes_from_count": 736,
+      "difference_bytes": 16,
+      "basis": "source/literal algebra only; no produced image decoded or run"
+    }
+  ],
+  "note": "Retained scalar/loop fragments are before their explicit Core-owner patches; the report describes those patches separately."
+}

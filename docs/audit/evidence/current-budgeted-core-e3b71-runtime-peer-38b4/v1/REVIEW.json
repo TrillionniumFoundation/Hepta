@@ -1,0 +1,150 @@
+{
+  "schema": "hepta.audit.complete-core-backend-static-peer.v1",
+  "reviewer": "runtime_agent",
+  "status": "SOURCE_REVIEW_COMPLETE_WITH_ONE_CONTRACT_MODEL_FINDING",
+  "conclusion": "本次对固定 e3b71 / 939ff2 完整 Core 模块后端的静态审查，未发现已确认会改变该固定源合法执行结果的发码错误。发现一处真实的 host 帧预算模型/既有数据测试计量不一致；它尚不构成目标 ELF 误编译，不能把本结论写成原生或整编译器正确性资格。",
+  "repository": "TrillionniumFoundation/Hepta",
+  "source": {
+    "commit": "e3b71fa442da4b67fffe3ef33875f86c86098b13",
+    "parent": "1c22ede4077bafaf7159138c43d12d8d7eff7c4e",
+    "tree": "93e15105ca96e5981b6f1c7407b4e63082ab0578",
+    "tree_file_count": 11396,
+    "tree_file_bytes": 724976908,
+    "api_truncated": false,
+    "all_tree_nodes_independently_recomputed": true,
+    "selected_source_files": 26,
+    "current_core_source": {
+      "path": "examples/hia_bootstrap/selfhost.hepta",
+      "bytes": 477114,
+      "git_blob": "939ff2b759465793faab3d48725ef51a84fb9028",
+      "sha256": "07ee6df7b1ff1ede23ba23434d1324f0de29dec461b6a24ec7bafc530decf37f"
+    }
+  },
+  "scope": {
+    "eight_primary_files_fully_read": true,
+    "necessary_inherited_source_fragments_read": true,
+    "all_26_files_byte_pinned_to_source_tree": true,
+    "read_immediate_physical_before_after_equal": true,
+    "eight_primary_original_byte_pins_unchanged": true,
+    "twelve_prior_dependency_physical_snapshots_unchanged": true,
+    "project_imports": 0,
+    "ordinary_authors_executed": 0,
+    "tests_executed": 0,
+    "native_images_executed": 0,
+    "final_linked_elf_executed": false,
+    "produced_object_bytes_decoded_by_this_reviewer": false,
+    "source_or_platform_files_modified": false,
+    "additional_qualification_claimed": false
+  },
+  "findings": [
+    {
+      "id": "CORE-FRAME-MODEL-001",
+      "severity": "source-contract measurement discrepancy; not a confirmed emitted-code error",
+      "paths": [
+        "hepta/hia_current_budgeted_word_contract.py:frame_bytes/enter_budget",
+        "tests/test_hia_current_budgeted_word_profile.py:test_actual_frame_slots_and_active_path_budget",
+        "tools/hia_scalar_module_support.py:SUPPORT.read_value_name/define",
+        "tools/generate_hia_selfhost.py:SOURCE.frame",
+        "hepta/hia_current_budgeted_core_contract.py:call_contract.frame_formula"
+      ],
+      "fact": "read_value_name 给实际 SSA 名称分配从 0 开始的 dense index；define 将 fb+40 保留为最大 index。真实发码 frame() 按 (max_index+2)*16+640 计算。旧 host 测试却将去重名称个数传入同形 frame_bytes(local_slots)，将 count 与 maximum index 混用。",
+      "examples": [
+        {
+          "function": "f15",
+          "distinct_name_count": 17,
+          "dense_max_index": 16,
+          "emitter_frame_bytes": 928,
+          "existing_host_count_model_bytes": 944
+        },
+        {
+          "function": "f37",
+          "distinct_name_count": 4,
+          "dense_max_index": 3,
+          "emitter_frame_bytes": 720,
+          "existing_host_count_model_bytes": 736
+        }
+      ],
+      "qualification": "数字由固定源码、完整 string literal 片段和名称计数推导；没有反汇编或运行已产出的映像。f15 文本名有 gap，不能用文本 vN 的最大 N 替代实际 dense index。",
+      "impact": "现有 host 精确帧/余额说明每层偏大 16B；Core 当前只沿用模糊的 formula 字符串，未把该 host helper用于机器码发射。原 RDX prologue 与 frame 发码本身未被此发现证明有错。",
+      "recommended_successor": "在 Core 独立后继明确 maximum allocated zero-based slot index；保留旧 word profile 原件/代码域，增加从实际 source name allocation 得出的数据关系控制，不把说明修正称作发码变化或原生重验。",
+      "platform_acknowledgment": "Platform 已确认，计划独立 Core 后继修正描述及源数据控制；e3b71、已有 9 owner / 7 stage / 5 component 原件保留。"
+    }
+  ],
+  "reviewed_relations": [
+    {
+      "topic": "参数和返回宽度",
+      "source_reasoning": "完整 host signature 保留 param_names/params/returns/effects 并拒绝 return_loans。native signature 接受固定的 scalar/resource 编码、最多 16 参数、3资源、单 u64/u32 返回。u64/usize 使用完整64位槽；u8 wrap 通过 AND255；u32 wrap/调用返回通过 MOV EAX,EAX 清高32位；bool通过已归一化输入及规范比较/布尔结果保持0/1。当前 public root 仅 readbuf/mutbuf/mutbuf 参数，不接裸窄 scalar 参数。",
+      "limitation": "这不是任意被手改 ABI 槽内容的合法性证明。"
+    },
+    {
+      "topic": "public result 物理写域",
+      "source_reasoning": "cfg_block 的返回路径使用64位 mem store 写入保存的 result 指针。public wrapper 返回0 status，逻辑 u32 结果仍位于独立物理结果区。descriptor 中 return code3 是逻辑类型，不是允许将结果分配缩到4B。",
+      "followup": "Platform 已确认实际 f0 验收适配器保留完整16B result slot；本次未执行该适配器。"
+    },
+    {
+      "topic": "循环 phi 并行赋值",
+      "source_reasoning": "cfg_edge 在任何目标写之前，先将全部 n<=16 实参以 copy_argument 写入 frame底部临时槽，然后再装入并写目标 SSA 槽。resource 同时复制 pointer/length 两词。frame底部临时参数区与 SSA 区不重叠；内部调用结果区在 frame+512，保存预算和结果指针在 rbp-16/rbp-8。分支先选路径，选中边完成全部暂存/提交；没有把 phi 降为顺序覆盖源值。",
+      "limitation": "静态布局论证，未增加循环执行测试；不提供 loop iteration fuel。"
+    },
+    {
+      "topic": "资源参数位置与来源",
+      "source_reasoning": "Core cfg_resource_count/core_resource_type/cfg_resource_origin 遍历实际参数位置与当前 block 参数，使用资源 subsequence ordinal，未保留旧 first-resource-at-index0 假设。f110 的 bool/mutbuf/u64 因而把资源放在参数1；后续边可放在位置0但仍为同一资源ordinal。host 和 native edge都要求资源次序完整；store只允许mutbuf，load允许readbuf/mutbuf；两词经同一实参/目标槽复制。",
+      "limitation": "symbolic origin 保持不等同于实际内存不重叠/所有权。"
+    },
+    {
+      "topic": "call 与跨模块引用",
+      "source_reasoning": "原完整 Core先准入再 exact partition，模块覆盖全部127函数一次，actual_import_interfaces保留完整原接口；module packet本身只携带已有types/results/effect ABI字段，param_names仍保留在 source-bound request里，returned loans明确拒绝。对象的namespace包含完整模块/符号/参数编码/返回编码/effect mask；local branch/call分别用kind2/kind1修补，外部call生成带addend-4的R_X86_64_PLT32记录。linker保留完整符号解析、目标区间、重叠patch与signed32位位移检查。",
+      "count_boundary": "54是不同导入目标数，不是relocation记录数。Platform报告第一对象1117条、第二0；本 reviewer未重新计数对象，不将该数字写为本轮独立二进制验收。"
+    },
+    {
+      "topic": "f45 递归与预算",
+      "source_reasoning": "source-bound request只接受f45/b10/op5实际末尾self-call及完整接口；其它互递归域拒绝。native parser对self-call检查精确module/name/signature，仍emit E8 call。调用前从 rbp-16 装入 parent已扣余额；callee当前prologue在push/probe/effect前核剩余depth/stack并扣减(frame+16)<<9|1，保存新余额。局部CFG边不重置budget；check_calls只忽略已单独准入的self diagonal，其余环检测保留。",
+      "limitation": "native object parser的name/signature guard不独立证明raw packet就是固定f45完整body；该body约束来自前置 exact source projection/requests。不得将image selection或ELF flags单独当作该来源证明。"
+    },
+    {
+      "topic": "memory/trap和剩余操作",
+      "source_reasoning": "load/store均从实际descriptor取len；byte用index<len；word先offset<=extent再extent-offset>=8，检查完成后才加pointer。fill_range沿原bulk_range_guard先核offset、再剩余长度；即便count0仍先验证边界，零count之后才跳过指针派生/rep stosb。checked shifts先拒绝count>=64；compare使用unsigned条件，select保持true/false顺序及64位值。",
+      "limitation": "底层有效页映射、真实pointer所有权、并发缓冲改变、VM instruction fuel轨迹及完整ISA/refinement均未由此证明。"
+    }
+  ],
+  "capacity_and_profiles": {
+    "distinct_protocols": [
+      "HIACPC01",
+      "HIACPL01",
+      "HIACPA01",
+      "HCP1"
+    ],
+    "max_function_records": 128,
+    "max_blocks": 1536,
+    "max_ops": 8192,
+    "max_blocks_per_function": 256,
+    "max_ssa_per_function": 2048,
+    "max_parameters": 16,
+    "max_call_depth": 256,
+    "max_private_call_stack_bytes": 6291456,
+    "module_input_and_output_bytes": 1048576,
+    "link_input_and_output_bytes": 8388608,
+    "link_workspace_bytes": 16777216,
+    "old_profile_qualification_inherited": false
+  },
+  "independent_limits": [
+    "没有运行或重放 Platform 的9个owner调用、7个build阶段或5个component验收；这些历史结果属于它们各自来源和原件。",
+    "没有执行最终 linked ELF、安装或 Worker 入口；OS entry继续是trap。",
+    "没有声称整个仓库每行已审、全部合法HIA程序正确、完整机器指令正确、物理资源安全或全Core自举闭合。",
+    "review覆盖8个主文件全文及所列继承路径的相关实际定义，其他26文件内的无关函数并未逐行审完。"
+  ],
+  "custody": {
+    "source_inventory": {
+      "git_blob": "0dc032a09c838dfaabf433038cd997463b510084",
+      "bytes": 16093,
+      "sha256": "c4f261541e0824ff02fe15860f1e020f60c8e7b6ca0d04bb85efd76a70a1b5ca"
+    },
+    "exact_excerpts": {
+      "git_blob": "d0133bb6a2cd48bacf10abd4ce84208e0970cd53",
+      "bytes": 20366,
+      "sha256": "5704d630dc8f3fc24ccb649fd5c2001eae8ba5bbab982b7cfddd31b7809000b7"
+    },
+    "observer_correction": "一次静态custody reader在输出前因JS Number损失纳秒整数精度而拒绝；保留该原错误，随后从原工具回执恢复12组完整十进制字符串再作严格比较，全部相同。不是产品失败或重新运行产品。另初始Merkle脚本误用双参数concat变参调用，拒绝第一子树；改为明确concatAll后独立全树匹配。"
+  }
+}
+
