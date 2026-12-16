@@ -1,0 +1,150 @@
+{
+  "observer": [
+    {
+      "label": "scope-title",
+      "before": "Observe explicit 1918 Core-pipeline preparation using the original same-input preseed.",
+      "after": "Observe explicit 1919 private-header preparation using the original same-input preseed.",
+      "count": 1
+    },
+    {
+      "label": "new-profile",
+      "before": "CORE_PIPELINE_PROFILE = 'current-core-native-pipeline-v1'",
+      "after": "CORE_PIPELINE_PROFILE = 'current-core-native-pipeline-v1'\nPRIVATE_HEADER_PROFILE = 'private-header-core-native-pipeline-v1'",
+      "count": 1
+    },
+    {
+      "label": "unbound-head",
+      "before": "HEAD = 'fe62f0480cb718afe8a41a6400768f5be3fb4a87'",
+      "after": "HEAD = None",
+      "count": 1
+    },
+    {
+      "label": "unbound-count",
+      "before": "SOURCE_COUNT = 11446",
+      "after": "SOURCE_COUNT = None",
+      "count": 1
+    },
+    {
+      "label": "unbound-bytes",
+      "before": "SOURCE_BYTES = 713341935",
+      "after": "SOURCE_BYTES = None",
+      "count": 1
+    },
+    {
+      "label": "unbound-tree",
+      "before": "TREE = '4525c16bb627bfea843a6d1e444ca7d2c5d17585'",
+      "after": "TREE = None",
+      "count": 1
+    },
+    {
+      "label": "authority-pin",
+      "before": "NATIVE_AUTHORITY_PIN = {'bytes': 115338, 'sha256': 'c4069c43dcb913c1b2f1b21aca121f89cf901dcdba76d61ecf610c127226f3eb'}",
+      "after": "NATIVE_AUTHORITY_PIN = {'bytes': 115403, 'sha256': '8f6c00e4c2db454dce8c5a1ecc8a1d536cdfa6689e589b97c09e53f511dd9c35'}",
+      "count": 1
+    },
+    {
+      "label": "authority-count",
+      "before": "NATIVE_AUTHORITY_COUNT = 1918",
+      "after": "NATIVE_AUTHORITY_COUNT = 1919\n# These three real normal writers rewrite pre-existing identical bytes.\n# Only mtime/ctime may differ; content, inode, mode, links and all other source\n# identity remain required. This does not change the earlier 1918 FAIL result.\nNORMAL_SAME_BYTES_WRITES = frozenset((\n    'docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json',\n    'examples/hia_bootstrap/cold_plans/base.json',\n    'examples/hia_bootstrap/cold_plans/reference-names.json'))\nSAME_BYTES_WRITE_AUTHOR_PINS = {\n    \"tools/generate_hia_private_header_core_worker_sources.py\": {\"bytes\": 3524, \"sha256\": \"dcec3be3b24c7461332ffc6c53b5fa566ff53f6fccbd5f20f42215a4aa599c47\"},\n    \"tools/generate_hia_artifact_page_manifest.py\": {\"bytes\": 11241, \"sha256\": \"befc2e35842d9dde75b47b19889674902714422345fe855f887a17b8d33a2617\"},\n    \"tools/generate_hia_cold_source_phase_plans.py\": {\"bytes\": 24643, \"sha256\": \"3ae19f0411932047956eb5b1e6948a0917e8f96fe389353de0c407535fd11ba6\"},\n}",
+      "count": 1
+    },
+    {
+      "label": "runner-branch",
+      "before": "RUNNER_BRANCH = 'audit/hia-current-core-pipeline-native-prepare-retained-38b4-v1'",
+      "after": "RUNNER_BRANCH = 'audit/hia-private-header-core-pipeline-native-prepare-retained-38b4-v1'",
+      "count": 1
+    },
+    {
+      "label": "runner-path",
+      "before": "RUNNER_FILES = ('.github/workflows/hia-current-core-pipeline-native-prepare.yml', 'observe_native_prepare.py')",
+      "after": "RUNNER_FILES = ('.github/workflows/hia-private-header-core-pipeline-native-prepare.yml', 'observe_native_prepare.py')",
+      "count": 1
+    },
+    {
+      "label": "unbound-refusal",
+      "before": "if OUT.exists() or TMP.exists() or RESTORED.exists():",
+      "after": "if not (type(HEAD) is str and re.fullmatch('[0-9a-f]{40}', HEAD)\n        and type(TREE) is str and re.fullmatch('[0-9a-f]{40}', TREE)\n        and type(SOURCE_COUNT) is int and SOURCE_COUNT > 0\n        and type(SOURCE_BYTES) is int and SOURCE_BYTES > 0):\n    raise ValueError('final exact joint 1919 source is unbound; no product may run')\nif OUT.exists() or TMP.exists() or RESTORED.exists():",
+      "count": 1
+    },
+    {
+      "label": "report-schema",
+      "before": "report = {'schema': 'hepta.audit.current-core-pipeline-retained-preseed-normal.v1',",
+      "after": "report = {'schema': 'hepta.audit.private-header-core-pipeline-retained-preseed-normal.v1',",
+      "count": 1
+    },
+    {
+      "label": "report-profile",
+      "before": "    'core_component_profile': CORE_COMPONENT_PROFILE, 'core_pipeline_profile': CORE_PIPELINE_PROFILE,",
+      "after": "    'core_component_profile': CORE_COMPONENT_PROFILE, 'core_pipeline_profile': CORE_PIPELINE_PROFILE,\n    'private_header_profile': PRIVATE_HEADER_PROFILE,",
+      "count": 1
+    },
+    {
+      "label": "same-byte-guard",
+      "before": "            assert not original or actual == expected, relative\n            row.update(git_blob=actual, **pin(raw))",
+      "after": "            assert not original or actual == expected, relative\n            if not original and row['path'] in NORMAL_SAME_BYTES_WRITES:\n                assert actual == expected, ('normal same-bytes writer changed content', relative)\n            row.update(git_blob=actual, **pin(raw))",
+      "count": 1
+    },
+    {
+      "label": "metadata-observation",
+      "before": "                physical_changes.append({'path': name, 'before': previous, 'after': actual,\n                                         'declared_output_domain': name in allowed})\n                if name not in allowed:\n                    errors.append({'path': name, 'error': 'source physical identity changed outside normal output domain'})",
+      "after": "                same_bytes_rewrite = (name in NORMAL_SAME_BYTES_WRITES and previous is not None\n                    and all(actual[i] == previous[i] for i in (0, 1, 2, 5, 6)))\n                physical_changes.append({'path': name, 'before': previous, 'after': actual,\n                    'declared_output_domain': name in allowed,\n                    'declared_same_bytes_write_domain': name in NORMAL_SAME_BYTES_WRITES,\n                    'same_bytes_metadata_change_admitted': same_bytes_rewrite})\n                if name not in allowed and not same_bytes_rewrite:\n                    errors.append({'path': name, 'error': 'source physical identity changed outside normal output domain'})",
+      "count": 1
+    },
+    {
+      "label": "writer-boundary",
+      "before": "    report['authority_before'] = {'path': 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json',",
+      "after": "    require(not NORMAL_SAME_BYTES_WRITES.intersection(allowed),\n            'same-bytes writers must remain outside the content-output domain')\n    for name, expected in SAME_BYTES_WRITE_AUTHOR_PINS.items():\n        retain(SOURCE / name, expected)\n    report['same_bytes_writer_domain'] = {\n        'paths': sorted(NORMAL_SAME_BYTES_WRITES), 'authors': SAME_BYTES_WRITE_AUTHOR_PINS,\n        'allowed_changed_stat_fields': ['mtime_ns', 'ctime_ns'],\n        'whole_current_bytes_required_unchanged': True,\n        'previous_1918_outer_failure_reclassified': False}\n    report['authority_before'] = {'path': 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json',",
+      "count": 1
+    },
+    {
+      "label": "normal-entry",
+      "before": "    argv = [sys.executable, '-B', '-m', 'tools.hia_current_core_pipeline_native_prepare',",
+      "after": "    argv = [sys.executable, '-B', '-m', 'tools.hia_private_header_core_pipeline_native_prepare',",
+      "count": 1
+    },
+    {
+      "label": "profile-argument",
+      "before": "        '--core-pipeline-profile', CORE_PIPELINE_PROFILE]",
+      "after": "        '--core-pipeline-profile', CORE_PIPELINE_PROFILE,\n        '--private-header-profile', PRIVATE_HEADER_PROFILE]",
+      "count": 1
+    },
+    {
+      "label": "inner-profile",
+      "before": "    assert body['core_pipeline_profile'] == CORE_PIPELINE_PROFILE",
+      "after": "    assert body['core_pipeline_profile'] == CORE_PIPELINE_PROFILE\n    assert body['private_header_profile'] == PRIVATE_HEADER_PROFILE",
+      "count": 1
+    }
+  ],
+  "workflow": [
+    {
+      "label": "title",
+      "before": "name: Current Core pipeline 1918 preparation with retained same-input preseed",
+      "after": "name: Private-header Core pipeline 1919 preparation with retained same-input preseed",
+      "count": 1
+    },
+    {
+      "label": "branch",
+      "before": "audit/hia-current-core-pipeline-native-prepare-retained-38b4-v1",
+      "after": "audit/hia-private-header-core-pipeline-native-prepare-retained-38b4-v1",
+      "count": 1
+    },
+    {
+      "label": "concurrency",
+      "before": "group: hia-current-core-pipeline-native-prepare-retained-38b4-v1",
+      "after": "group: hia-private-header-core-pipeline-native-prepare-retained-38b4-v1",
+      "count": 1
+    },
+    {
+      "label": "unbound-source",
+      "before": "          ref: fe62f0480cb718afe8a41a6400768f5be3fb4a87",
+      "after": "          ref: UNBOUND_FINAL_PRIVATE_HEADER_SOURCE",
+      "count": 1
+    },
+    {
+      "label": "artifact",
+      "before": "hia-current-core-pipeline-normal-prepare-",
+      "after": "hia-private-header-core-pipeline-normal-prepare-",
+      "count": 3
+    }
+  ]
+}

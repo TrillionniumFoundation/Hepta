@@ -1,0 +1,288 @@
+{
+  "cases": [
+    {
+      "case": "same-bytes-mtime",
+      "errors": [],
+      "expected_rejection": false,
+      "passed": true,
+      "path": "docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json",
+      "physical_changes": [
+        {
+          "after": [
+            39,
+            164986,
+            61,
+            1797434504693807698,
+            1797434503696466661,
+            33188,
+            1
+          ],
+          "before": [
+            39,
+            164986,
+            61,
+            1797434503693807698,
+            1797434503693807698,
+            33188,
+            1
+          ],
+          "declared_output_domain": false,
+          "declared_same_bytes_write_domain": true,
+          "path": "docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json",
+          "same_bytes_metadata_change_admitted": true
+        }
+      ]
+    },
+    {
+      "case": "same-bytes-mtime",
+      "errors": [],
+      "expected_rejection": false,
+      "passed": true,
+      "path": "examples/hia_bootstrap/cold_plans/base.json",
+      "physical_changes": [
+        {
+          "after": [
+            39,
+            165006,
+            60,
+            1797434504697708552,
+            1797434503700358619,
+            33188,
+            1
+          ],
+          "before": [
+            39,
+            165006,
+            60,
+            1797434503697708552,
+            1797434503697708552,
+            33188,
+            1
+          ],
+          "declared_output_domain": false,
+          "declared_same_bytes_write_domain": true,
+          "path": "examples/hia_bootstrap/cold_plans/base.json",
+          "same_bytes_metadata_change_admitted": true
+        }
+      ]
+    },
+    {
+      "case": "same-bytes-mtime",
+      "errors": [],
+      "expected_rejection": false,
+      "passed": true,
+      "path": "examples/hia_bootstrap/cold_plans/reference-names.json",
+      "physical_changes": [
+        {
+          "after": [
+            39,
+            165023,
+            71,
+            1797434504701730806,
+            1797434503704376356,
+            33188,
+            1
+          ],
+          "before": [
+            39,
+            165023,
+            71,
+            1797434503701730806,
+            1797434503701730806,
+            33188,
+            1
+          ],
+          "declared_output_domain": false,
+          "declared_same_bytes_write_domain": true,
+          "path": "examples/hia_bootstrap/cold_plans/reference-names.json",
+          "same_bytes_metadata_change_admitted": true
+        }
+      ]
+    },
+    {
+      "case": "same-bytes-content-change",
+      "errors": [
+        {
+          "error": "AssertionError: ('normal same-bytes writer changed content', PosixPath('docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json'))",
+          "path": "docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json"
+        },
+        {
+          "error": "complete physical source inventory differs",
+          "path": null
+        }
+      ],
+      "expected_rejection": true,
+      "passed": true,
+      "path": "docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json",
+      "physical_changes": []
+    },
+    {
+      "case": "same-bytes-inode-replacement",
+      "errors": [
+        {
+          "error": "source physical identity changed outside normal output domain",
+          "path": "docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json"
+        }
+      ],
+      "expected_rejection": true,
+      "passed": true,
+      "path": "docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json",
+      "physical_changes": [
+        {
+          "after": [
+            39,
+            165060,
+            61,
+            1797434503712936821,
+            1797434503712936821,
+            33188,
+            1
+          ],
+          "before": [
+            39,
+            165050,
+            61,
+            1797434503710470098,
+            1797434503710470098,
+            33188,
+            1
+          ],
+          "declared_output_domain": false,
+          "declared_same_bytes_write_domain": true,
+          "path": "docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json",
+          "same_bytes_metadata_change_admitted": false
+        }
+      ]
+    },
+    {
+      "case": "same-bytes-mode-change",
+      "errors": [
+        {
+          "error": "AssertionError: docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json",
+          "path": "docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json"
+        },
+        {
+          "error": "complete physical source inventory differs",
+          "path": null
+        }
+      ],
+      "expected_rejection": true,
+      "passed": true,
+      "path": "docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json",
+      "physical_changes": []
+    },
+    {
+      "case": "outside-mtime-change",
+      "errors": [
+        {
+          "error": "source physical identity changed outside normal output domain",
+          "path": "retained.txt"
+        }
+      ],
+      "expected_rejection": true,
+      "passed": true,
+      "path": "retained.txt",
+      "physical_changes": [
+        {
+          "after": [
+            39,
+            165090,
+            29,
+            1797434504718197532,
+            1797434503719984470,
+            33188,
+            1
+          ],
+          "before": [
+            39,
+            165090,
+            29,
+            1797434503718197532,
+            1797434503718197532,
+            33188,
+            1
+          ],
+          "declared_output_domain": false,
+          "declared_same_bytes_write_domain": false,
+          "path": "retained.txt",
+          "same_bytes_metadata_change_admitted": false
+        }
+      ]
+    },
+    {
+      "case": "declared-content-output",
+      "errors": [],
+      "expected_rejection": false,
+      "passed": true,
+      "path": "output.bin",
+      "physical_changes": [
+        {
+          "after": [
+            39,
+            165105,
+            24,
+            1797434503723166318,
+            1797434503723166318,
+            33188,
+            1
+          ],
+          "before": [
+            39,
+            165105,
+            27,
+            1797434503721337879,
+            1797434503721337879,
+            33188,
+            1
+          ],
+          "declared_output_domain": true,
+          "declared_same_bytes_write_domain": false,
+          "path": "output.bin",
+          "same_bytes_metadata_change_admitted": false
+        }
+      ]
+    },
+    {
+      "case": "missing-source",
+      "errors": [
+        {
+          "error": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/private1919-physical-data-ydr547m_/8/source/retained.txt'",
+          "path": "retained.txt"
+        },
+        {
+          "error": "complete physical source inventory differs",
+          "path": null
+        }
+      ],
+      "expected_rejection": true,
+      "passed": true,
+      "path": "retained.txt",
+      "physical_changes": []
+    }
+  ],
+  "elapsed_ns": 34576616,
+  "extracted_functions": [
+    "blob",
+    "canonical",
+    "capture",
+    "ordinary",
+    "pin",
+    "stamp"
+  ],
+  "input_domain": "five owned ordinary text files and a declared Git-listing stub",
+  "installed_operations": false,
+  "native_executed": false,
+  "normal_preparation_executed": false,
+  "observer": {
+    "bytes": 48953,
+    "git_blob": "e786397dee99d937c853a196fa39fb0d866ef3ee",
+    "sha256": "2514889c0c34c2a8d61cee78bcb918c0a952861a587bfdd3261c2c0fa5130800"
+  },
+  "observer_module_body_executed": false,
+  "project_imports": false,
+  "qualification_transferred": false,
+  "schema": "hepta.audit.private-header1919-physical-data-controls.v1",
+  "skips": 0,
+  "status": "PASS",
+  "tests": 9
+}

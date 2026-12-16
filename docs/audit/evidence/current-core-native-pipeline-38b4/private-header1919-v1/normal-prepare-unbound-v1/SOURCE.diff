@@ -1,0 +1,152 @@
+--- original1918/observe_native_prepare.py
++++ unbound1919/observe_native_prepare.py
+@@ -1,4 +1,4 @@
+-"""Observe explicit 1918 Core-pipeline preparation using the original same-input preseed.
++"""Observe explicit 1919 private-header preparation using the original same-input preseed.
+ 
+ Only the normal prepare entry executes. Historical 61 calls are never repeated.
+ The complete original artifact is restored with original receipt bytes and paths,
+@@ -25,6 +25,7 @@
+ PRESEED_HEAD = '1900c0382b5bd5a4fd4dc6d39f94f0c3a46b17b0'
+ CORE_COMPONENT_PROFILE = 'current-budgeted-core-components-v1'
+ CORE_PIPELINE_PROFILE = 'current-core-native-pipeline-v1'
++PRIVATE_HEADER_PROFILE = 'private-header-core-native-pipeline-v1'
+ RETAINED_ARTIFACT = {'commit': 'b881c506761e2c81521f3b79e676244605ed43d6',
+  'artifact': {'bytes': 13274599,
+               'git_blob': '35e98653186e8b064545f461d1e73041ef0ce402',
+@@ -63,19 +64,31 @@
+                     'sha256': '24ca072ae67bab69709d23ae21467131225df11eeb7d7118820f2904f95f0179'}}
+ PREPARATION = OUT / 'preparation'
+ # Bind these literals only to the final source and its actual source53 original.
+-HEAD = 'fe62f0480cb718afe8a41a6400768f5be3fb4a87'
+-SOURCE_COUNT = 11446
+-SOURCE_BYTES = 713341935
+-TREE = '4525c16bb627bfea843a6d1e444ca7d2c5d17585'
++HEAD = None
++SOURCE_COUNT = None
++SOURCE_BYTES = None
++TREE = None
+ PROFILE = 'current-base-ndu-v1'
+ SOURCE_PHASE_PROFILE = 'current-source-length-frame-v1'
+ FACTORY_PROFILE = 'current-word-factory-v1'
+ REFERENCE_VM_PROFILE = 'current-guarded-word-v1'
+ 
+-NATIVE_AUTHORITY_PIN = {'bytes': 115338, 'sha256': 'c4069c43dcb913c1b2f1b21aca121f89cf901dcdba76d61ecf610c127226f3eb'}
+-NATIVE_AUTHORITY_COUNT = 1918
+-RUNNER_BRANCH = 'audit/hia-current-core-pipeline-native-prepare-retained-38b4-v1'
+-RUNNER_FILES = ('.github/workflows/hia-current-core-pipeline-native-prepare.yml', 'observe_native_prepare.py')
++NATIVE_AUTHORITY_PIN = {'bytes': 115403, 'sha256': '8f6c00e4c2db454dce8c5a1ecc8a1d536cdfa6689e589b97c09e53f511dd9c35'}
++NATIVE_AUTHORITY_COUNT = 1919
++# These three real normal writers rewrite pre-existing identical bytes.
++# Only mtime/ctime may differ; content, inode, mode, links and all other source
++# identity remain required. This does not change the earlier 1918 FAIL result.
++NORMAL_SAME_BYTES_WRITES = frozenset((
++    'docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json',
++    'examples/hia_bootstrap/cold_plans/base.json',
++    'examples/hia_bootstrap/cold_plans/reference-names.json'))
++SAME_BYTES_WRITE_AUTHOR_PINS = {
++    "tools/generate_hia_private_header_core_worker_sources.py": {"bytes": 3524, "sha256": "dcec3be3b24c7461332ffc6c53b5fa566ff53f6fccbd5f20f42215a4aa599c47"},
++    "tools/generate_hia_artifact_page_manifest.py": {"bytes": 11241, "sha256": "befc2e35842d9dde75b47b19889674902714422345fe855f887a17b8d33a2617"},
++    "tools/generate_hia_cold_source_phase_plans.py": {"bytes": 24643, "sha256": "3ae19f0411932047956eb5b1e6948a0917e8f96fe389353de0c407535fd11ba6"},
++}
++RUNNER_BRANCH = 'audit/hia-private-header-core-pipeline-native-prepare-retained-38b4-v1'
++RUNNER_FILES = ('.github/workflows/hia-private-header-core-pipeline-native-prepare.yml', 'observe_native_prepare.py')
+ PREPARATION_OWNER_PIN = {'bytes': 1347, 'sha256': '70e628ef528db97d34ef7b41c9d2a94870e9ac14a1b4fc31f129e6481e01a259'}
+ 
+ 
+@@ -94,6 +107,11 @@
+ EXPECTED_SEED_SOURCES = {'examples/hia_bootstrap/cold_build_entry.hepta': {'bytes': 427812, 'sha256': '8384e2d9a88958b33b4e30be36de58d81562a4843023d26a62ae65a790f3c71d'}, 'examples/hia_bootstrap/cold_build_entry_packer.hepta': {'bytes': 26815, 'sha256': '13fbecda8df44d6baa0524e7cf200ad9d3da9c481f48cbc86c6e26834d428326'}, 'examples/hia_bootstrap/cold_qualification_driver.hepta': {'bytes': 376461, 'sha256': 'cf190d253431fac254f92354d4f3389edd0a93bab93b2bf7d6105c86b7f9b40c'}, 'examples/hia_bootstrap/cold_qualification_driver_packer.hepta': {'bytes': 21675, 'sha256': 'ef03ea3c8ba5d4f2beb9140f5363b8d2f2afe94f0d943ba4eab527c4a33e741a'}, 'examples/hia_bootstrap/cold_replay_owner.hepta': {'bytes': 142391, 'sha256': '20f77455c9890c377da01ab215b11b8bfaf9e11c5f5cbacb42184f70d62ea3c4'}, 'examples/hia_bootstrap/cold_replay_owner_packer.hepta': {'bytes': 18767, 'sha256': '38042b0e5789148bd36155d59e986d6a09c5a0821b80755639b968fcb84ab4fc'}, 'examples/hia_bootstrap/cold_sha256_alias_packer.hepta': {'bytes': 9032, 'sha256': '71e4d062e30c03d436ed1b7651652331b3dc5030929d02c69caeb485623274f7'}, 'examples/hia_bootstrap/cold_sha256_nonalias_rolling.hepta': {'bytes': 57761, 'sha256': '4f357a9d36c14aad381b9b35440fae48f7f656251954d576ad4487660f0fa6a0'}, 'examples/hia_bootstrap/cold_sha256_stream.hepta': {'bytes': 73499, 'sha256': 'd2edf6e888abc06ae9dae60ee36f84772d5f9b49b52a40d0dc510265acbf955f'}, 'examples/hia_bootstrap/cold_source_bootstrap_entry.hepta': {'bytes': 433463, 'sha256': '93f60d8015e92b3b7ace51c0d3a7354b236daa77af4c54ccc8d75a0d71e00fb7'}, 'examples/hia_bootstrap/cold_source_bootstrap_entry_packer.hepta': {'bytes': 26826, 'sha256': '9f81a2b07e0aa89c9725e70eb967c7171ab26ea6e9e4d64a7882b321ec77b2a1'}, 'examples/hia_bootstrap/seed_backend_filter_packer.hepta': {'bytes': 14278, 'sha256': 'f41a8c261e8e0fee158b7c932745249f64a9190cba8f00eb2266ace0259c2633'}, 'examples/hia_bootstrap/seed_cold_bulk_word_backend.hepta': {'bytes': 177218, 'sha256': '33732eea6047b6a6289dc9d9f8cd4844036fc18206c9ae85967b50eab6e6b4f5'}, 'examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta': {'bytes': 178161, 'sha256': '3779169e35d69f5a4bb081fd95b0fa9a7b539ed4e2fd850f644940cbdd46b166'}, 'examples/hia_bootstrap/seed_word_backend.hepta': {'bytes': 122554, 'sha256': 'dd4f080c48475fa10ac069b94991bf43b265a658a335039240db692c51d85329'}, 'examples/hia_bootstrap/source_contract_generate.hepta': {'bytes': 107617, 'sha256': '3e5d2eac075e0ab85ac22fa8cd1bde0c34ca9635d0cc520affe8db81504561ff'}}
+ EXPECTED_SEED_CALLS = ('source_contract_generate-core', 'source_contract_generate-project', 'seed_cold_bulk_word_backend-core', 'seed_cold_bulk_word_backend-project', 'seed_cold_bulk_word_backend-flat-v1', 'seed_backend_filter_packer-core', 'seed_backend_filter_packer-project', 'seed_backend_filter_packer-flat-v1', 'seed_backend_filter_packer-v1-filter', 'seed-cold-bulk-word-transport', 'source_contract_generate-flat-cold-bulk-word', 'source_contract_generate-cold-bulk-word-filter', 'cold_sha256_stream-core', 'cold_sha256_stream-project', 'seed_word_backend-core', 'seed_word_backend-project', 'seed_word_backend-flat-v1', 'seed-word-transport', 'cold_sha256_stream-flat-word', 'cold_sha256_nonalias_rolling-core', 'cold_sha256_nonalias_rolling-project', 'seed_cold_endian_shift_backend-core', 'seed_cold_endian_shift_backend-project', 'seed_cold_endian_shift_backend-flat-v1', 'seed-cold-endian-shift-transport', 'cold_sha256_nonalias_rolling-flat-cold-endian-shift', 'cold_sha256_alias_packer-core', 'cold_sha256_alias_packer-project', 'cold_sha256_alias_packer-flat-word', 'cold_sha256_alias_packer-word-filter', 'cold-sha-dispatch', 'cold_qualification_driver-core', 'cold_qualification_driver-project', 'cold_qualification_driver-flat-cold-bulk-word', 'cold_qualification_driver_packer-core', 'cold_qualification_driver_packer-project', 'cold_qualification_driver_packer-flat-v1', 'cold_qualification_driver_packer-v1-filter', 'current-qualification-driver', 'cold_replay_owner-core', 'cold_replay_owner-project', 'cold_replay_owner-flat-v1', 'cold_replay_owner_packer-core', 'cold_replay_owner_packer-project', 'cold_replay_owner_packer-flat-v1', 'cold_replay_owner_packer-v1-filter', 'current-process-owner', 'cold_build_entry-core', 'cold_build_entry-project', 'cold_build_entry-flat-cold-bulk-word', 'cold_build_entry_packer-core', 'cold_build_entry_packer-project', 'cold_build_entry_packer-flat-v1', 'cold_build_entry_packer-v1-filter', 'cold_source_bootstrap_entry-core', 'cold_source_bootstrap_entry-project', 'cold_source_bootstrap_entry-flat-cold-bulk-word', 'cold_source_bootstrap_entry_packer-core', 'cold_source_bootstrap_entry_packer-project', 'cold_source_bootstrap_entry_packer-flat-v1', 'cold_source_bootstrap_entry_packer-v1-filter')
+ EXPECTED_PRODUCTS = ('hia-source-contract', 'tmp-build-entry-packer', 'tmp-build-entry-policy', 'tmp-cold-sha256-flat', 'tmp-source-bootstrap-entry-packer', 'tmp-source-bootstrap-entry-policy')
++if not (type(HEAD) is str and re.fullmatch('[0-9a-f]{40}', HEAD)
++        and type(TREE) is str and re.fullmatch('[0-9a-f]{40}', TREE)
++        and type(SOURCE_COUNT) is int and SOURCE_COUNT > 0
++        and type(SOURCE_BYTES) is int and SOURCE_BYTES > 0):
++    raise ValueError('final exact joint 1919 source is unbound; no product may run')
+ if OUT.exists() or TMP.exists() or RESTORED.exists():
+     raise ValueError('unique preparation evidence and temporary directories must be absent')
+ os.umask(0o022)
+@@ -117,7 +135,7 @@
+            TMPDIR=str(TMP))
+ 
+ 
+-report = {'schema': 'hepta.audit.current-core-pipeline-retained-preseed-normal.v1',
++report = {'schema': 'hepta.audit.private-header-core-pipeline-retained-preseed-normal.v1',
+     'status': 'RUNNING', 'source': str(SOURCE), 'source_head': HEAD, 'before_source_tree': TREE,
+     'ndu_construction_profile': PROFILE, 'source_phase_recipe_profile': SOURCE_PHASE_PROFILE,
+     'qualification_factory_profile': FACTORY_PROFILE, 'reference_vm_profile': REFERENCE_VM_PROFILE,
+@@ -125,6 +143,7 @@
+     'fresh_preseed_attempted': False, 'fresh_preseed_passed': False,
+     'native_preparation_attempted': False, 'prior_preseed_execution_reused': False,
+     'core_component_profile': CORE_COMPONENT_PROFILE, 'core_pipeline_profile': CORE_PIPELINE_PROFILE,
++    'private_header_profile': PRIVATE_HEADER_PROFILE,
+     'old_physical_identity_reused': False,
+     'whole_cold_qualified': False, 'whole_native_delivery_qualified': False,
+     'prior_qualification_transferred': False, 'calls': [],
+@@ -197,6 +216,8 @@
+             assert stat.S_IMODE(info.st_mode) == (0o755 if mode == '100755' else 0o644), relative
+             actual = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+             assert not original or actual == expected, relative
++            if not original and row['path'] in NORMAL_SAME_BYTES_WRITES:
++                assert actual == expected, ('normal same-bytes writer changed content', relative)
+             row.update(git_blob=actual, **pin(raw))
+             physical[row['path']] = stamp(info)
+         except BaseException as error:
+@@ -223,9 +244,13 @@
+         for name, actual in sorted(physical.items()):
+             previous = source_physical_before.get(name)
+             if actual != previous:
++                same_bytes_rewrite = (name in NORMAL_SAME_BYTES_WRITES and previous is not None
++                    and all(actual[i] == previous[i] for i in (0, 1, 2, 5, 6)))
+                 physical_changes.append({'path': name, 'before': previous, 'after': actual,
+-                                         'declared_output_domain': name in allowed})
+-                if name not in allowed:
++                    'declared_output_domain': name in allowed,
++                    'declared_same_bytes_write_domain': name in NORMAL_SAME_BYTES_WRITES,
++                    'same_bytes_metadata_change_admitted': same_bytes_rewrite})
++                if name not in allowed and not same_bytes_rewrite:
+                     errors.append({'path': name, 'error': 'source physical identity changed outside normal output domain'})
+     record = {'path': label + '.json.gz', 'files': len(rows), 'errors': errors,
+               'unknown': unknown, 'source_bytes': sum(row.get('bytes', 0) for row in rows), **pin(raw),
+@@ -573,6 +598,15 @@
+         'examples/hia_bootstrap/cold_plans/original-exports.json',
+         'examples/hia_bootstrap/cold_plans/modified-exports.json',
+         'examples/hia_bootstrap/cold_report_admit.hepta'}
++    require(not NORMAL_SAME_BYTES_WRITES.intersection(allowed),
++            'same-bytes writers must remain outside the content-output domain')
++    for name, expected in SAME_BYTES_WRITE_AUTHOR_PINS.items():
++        retain(SOURCE / name, expected)
++    report['same_bytes_writer_domain'] = {
++        'paths': sorted(NORMAL_SAME_BYTES_WRITES), 'authors': SAME_BYTES_WRITE_AUTHOR_PINS,
++        'allowed_changed_stat_fields': ['mtime_ns', 'ctime_ns'],
++        'whole_current_bytes_required_unchanged': True,
++        'previous_1918_outer_failure_reclassified': False}
+     report['authority_before'] = {'path': 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json',
+                                   'paths': NATIVE_AUTHORITY_COUNT, **pin(authority_raw)}
+     restore_preseed()
+@@ -581,14 +615,15 @@
+     report['preseed_readback_not_a_new_qualification'] = True
+     report['native_preparation_attempted'] = True
+     save()
+-    argv = [sys.executable, '-B', '-m', 'tools.hia_current_core_pipeline_native_prepare',
++    argv = [sys.executable, '-B', '-m', 'tools.hia_private_header_core_pipeline_native_prepare',
+         '--source', str(SOURCE), '--base', HEAD, '--preseed', str(PRESEED),
+         '--output', str(PREPARATION), '--ndu-profile', PROFILE,
+         '--source-phase-profile', SOURCE_PHASE_PROFILE,
+         '--qualification-factory-profile', FACTORY_PROFILE,
+         '--reference-vm-profile', REFERENCE_VM_PROFILE,
+         '--core-components-profile', CORE_COMPONENT_PROFILE,
+-        '--core-pipeline-profile', CORE_PIPELINE_PROFILE]
++        '--core-pipeline-profile', CORE_PIPELINE_PROFILE,
++        '--private-header-profile', PRIVATE_HEADER_PROFILE]
+     begin, timed = time.monotonic(), False
+     with (OUT / 'stdout').open('xb') as stdout, (OUT / 'stderr').open('xb') as stderr:
+         child = subprocess.Popen(argv, cwd=SOURCE, env=env, stdin=subprocess.DEVNULL,
+@@ -628,6 +663,7 @@
+     assert body['reference_vm_profile'] == REFERENCE_VM_PROFILE
+     assert body['core_component_profile'] == CORE_COMPONENT_PROFILE
+     assert body['core_pipeline_profile'] == CORE_PIPELINE_PROFILE
++    assert body['private_header_profile'] == PRIVATE_HEADER_PROFILE
+     assert tuple(row['label'] for row in body['calls']) == EXPECTED_CALL_LABELS
+     assert body['native_producer'] == fresh_seed['products']['hia-source-contract']
+     assert body['source_count'] == NATIVE_AUTHORITY_COUNT and body['phase_count'] == 60 and body['plan_regeneration_twice_exact']
