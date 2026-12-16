@@ -30,6 +30,12 @@ END = 18446744073709551615
 SHARED_RULE_CATALOG = 'ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29'
 # Closed successor only; the retained eleven-tool authoring path remains exact.
 SHARED_SLOT_OBSERVATION_CATALOG = '4347678d9b2987a0f78556fa63d9a9f4a6a4440cbb3e73fb5305a29636bd93c9'
+# These two exact twelve-tool catalogues keep every selected child check,
+# but share the rejection branch following each property dispatch.
+GROUPED_PROPERTY_CATALOGS = (
+    'b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87',
+    SHARED_SLOT_OBSERVATION_CATALOG,
+)
 TYPES = {'string': 4, 'array': 5, 'object': 6, 'null': 0}
 PATTERNS = {
     '^(0|[1-9][0-9]{0,19})$': 1,
@@ -435,13 +441,16 @@ def shared_required_key(s:readbuf, w:mutbuf, node:u64, wanted:u64) -> u64:
 
 
 class Catalog:
-    def __init__(self, *, shared_leaves=False):
+    def __init__(self, *, shared_leaves=False, group_property_rejections=False):
         if type(shared_leaves) is not bool:
             raise ValueError('schema leaf sharing must be a fixed authoring choice')
+        if type(group_property_rejections) is not bool:
+            raise ValueError('property rejection grouping must be a fixed authoring choice')
         self.rules = {}
         self.keys = {}
         self.symbols = {}
         self.shared_leaves = shared_leaves
+        self.group_property_rejections = group_property_rejections
         self.bindings = {}
         self.shared_helpers = {}
 
@@ -569,6 +578,7 @@ class Catalog:
                 reject(f'{call(schema["if"])} == 0 and {call(schema["else"])} == 0')
 
         properties = schema.get('properties', {})
+        grouped = self.group_property_rejections and len(properties) > 1
         req = schema.get('required', [])
         extra = schema.get('additionalProperties', True)
         if 'minProperties' in schema or 'maxProperties' in schema:
@@ -591,6 +601,8 @@ class Catalog:
             add(f'while item != {END}:', scope)
             add('record = 64 + item * 56', scope + 1)
             add('member = property_key(w, get(w, record + 40), get(w, record + 48))', scope + 1)
+            if grouped:
+                add('accepted = 1', scope + 1)
             must = 0
             members = tuple(dict.fromkeys((*properties, *req)))
             for position, key in enumerate(members):
@@ -600,7 +612,10 @@ class Catalog:
                     expression = ('dispatch_response_result(s, w, record, role)'
                                   if result_dispatch and key == 'result'
                                   else call(properties[key], 'record'))
-                    reject(expression + ' == 0', scope + 2)
+                    if grouped:
+                        add('accepted = ' + expression, scope + 2)
+                    else:
+                        reject(expression + ' == 0', scope + 2)
                 elif extra is False:
                     add('return 0', scope + 2)
                 if key in req:
@@ -614,7 +629,13 @@ class Catalog:
             elif type(extra) is dict:
                 if members:
                     add('else:', scope + 1)
-                reject(call(extra, 'record') + ' == 0', scope + (2 if members else 1))
+                expression = call(extra, 'record')
+                if grouped:
+                    add('accepted = ' + expression, scope + (2 if members else 1))
+                else:
+                    reject(expression + ' == 0', scope + (2 if members else 1))
+            if grouped:
+                reject('accepted == 0', scope + 1)
             add('item = get(w, record + 16)', scope + 1)
             if must:
                 reject(f'seen != {must}', scope)
@@ -738,9 +759,14 @@ def shared_response_dispatch(raw, catalog):
 def source_program(raw, *, profile='input'):
     shared = (profile in ('input', 'response', 'verify')
               and sha256(raw).hexdigest() in (SHARED_RULE_CATALOG, SHARED_SLOT_OBSERVATION_CATALOG))
-    catalog = Catalog(shared_leaves=shared)
+    catalog = Catalog(shared_leaves=shared, group_property_rejections=(
+        profile in ('input', 'response', 'verify')
+        and sha256(raw).hexdigest() in GROUPED_PROPERTY_CATALOGS))
     receipt = ''
-    if shared and profile == 'response':
+    # The new native catalogue shares only the already-checked ordered envelope.
+    # Its leaf selection stays on the native path; retained eleven-tool bytes do not change.
+    if profile == 'response' and (shared or sha256(raw).hexdigest() ==
+            'b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87'):
         dispatch = shared_response_dispatch(raw, catalog)
     elif profile == 'plan':
         dispatch = plan_dispatch(catalog)
