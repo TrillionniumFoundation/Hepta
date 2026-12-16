@@ -1,0 +1,62 @@
+{
+  "schema": "hepta.original-cold-performance-attribution.v1",
+  "source": "1900c0382b5bd5a4fd4dc6d39f94f0c3a46b17b0",
+  "input_git_blob": "7565d6431a02871837ec71dba4f967587c23c897",
+  "scope": "Only complete uncapped adjacent intervals from original signed phases; not whole-phase or whole-cold prediction",
+  "summaries": [
+    {
+      "phase": "original-signed",
+      "intervals": 389,
+      "total_ns": 15587242628,
+      "compiler_ns": 7255511445,
+      "other_inside_receipt_ns": 1248219031,
+      "outside_receipt_ns": 7083512152,
+      "compiler_fraction": 0.4654775458467958,
+      "outside_fraction": 0.4544429262476224,
+      "eliminating_all_outside_upper_speedup_with_others_fixed": 1.8329887890957657
+    },
+    {
+      "phase": "modified-signed",
+      "intervals": 390,
+      "total_ns": 15509166017,
+      "compiler_ns": 7213493704,
+      "other_inside_receipt_ns": 1222572976,
+      "outside_receipt_ns": 7073099337,
+      "compiler_fraction": 0.46511164404927396,
+      "outside_fraction": 0.45605929611218243,
+      "eliminating_all_outside_upper_speedup_with_others_fixed": 1.8384356839863196
+    }
+  ],
+  "observer_source": {
+    "path": "tools/hia_native_observer_template.S",
+    "git_blob": "76307f55fb46a0254c5456846ade9542481f3f61",
+    "whole_source_read": true,
+    "initialization_already_rep_stosb": true,
+    "returned_snapshot_covers_complete_source_output_workspace": true
+  },
+  "compiler_author": {
+    "path": "tools/generate_hia_selfhost.py",
+    "git_blob": "a44802ed7a96e21f4efa031980aaf12bec6ffdee",
+    "reviewed_functions": [
+      "compile",
+      "get",
+      "put",
+      "state_get32",
+      "state_put32",
+      "compact_authoring_cfg",
+      "strip_redundant_store_masks",
+      "fold_single_use_authoring_casts"
+    ],
+    "get_already_word_load": true,
+    "put_full_extent_word_store_and_short_prefix_fallback": true,
+    "state_get32_four_bytes": true,
+    "actual_original_cold_author": {
+      "bytes": 96283,
+      "git_blob": "a44802ed7a96e21f4efa031980aaf12bec6ffdee"
+    },
+    "current_author_full_bytes_equal": true
+  },
+  "inference": "Driver work is material but not all cost. Preserve full state observations; do not count truncation, missing calls or new budgets as performance gains.",
+  "new_native_calls": 0,
+  "performance_gain_claimed": false
+}
