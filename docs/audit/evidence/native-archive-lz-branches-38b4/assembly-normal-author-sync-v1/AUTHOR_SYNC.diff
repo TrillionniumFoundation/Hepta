@@ -1,0 +1,86 @@
+--- a/tools/generate_hia_core_admission.py
++++ b/tools/generate_hia_core_admission.py
+@@ -715,6 +715,13 @@
+                         ctx=ast.Load()), call)
+                 return self.generic_visit(call)
+         node = Cursor().visit(node)
++        # The checked-in selected cold profile already walks until the
++        # original array cursor ends. Preserve that exact current loop form.
++        assert rewritten and ast.unparse(rewritten[-1]) == 'i = 0'
++        rewritten.pop()
++        assert ast.unparse(node.body[-1]) == 'i = i + 1'
++        node.body.pop()
++        node.test = ast.parse('edge_argument != 18446744073709551615', mode='eval').body
+         assert used and not any(isinstance(part, (ast.Break, ast.Continue))
+                                 for part in ast.walk(node))
+         for which, variable in (('args', 'edge_argument'), ('params', 'edge_parameter')):
+@@ -725,6 +732,14 @@
+         walks += 1
+     assert walks == 4 and replacements == {'args': 4, 'params': 2}, (walks, replacements)
+     transfer.body = rewritten
++    # The current selected HIA reuses the completed availability cursor.
++    # Its former value is dead after that complete first pass.
++    class ReuseArgumentCursor(ast.NodeTransformer):
++        def visit_Name(self, node):
++            if node.id == 'edge_argument':
++                return ast.copy_location(ast.Name(id='arg', ctx=node.ctx), node)
++            return node
++    ReuseArgumentCursor().visit(transfer)
+     return body
+ 
+ 
+--- a/tools/generate_hia_seed_front_bulk.py
++++ b/tools/generate_hia_seed_front_bulk.py
+@@ -212,6 +212,36 @@
+     return 0
+ '''
+ 
++def unrolled_byte_helpers():
++ """Recognize the current preflight's complete low-to-high byte helpers.
++
++ Recognition still uses the complete canonical function fingerprint. Both
++ map to the existing range-checked word helpers, whose byte fallbacks retain
++ every original read/store and partial-store boundary. No hot pin is changed.
++ """
++ return """def get(w:mutbuf, index:u64) -> u64:
++    value = byte(w, index)
++    value = value | (byte(w, index + 1) << 8)
++    value = value | (byte(w, index + 2) << 16)
++    value = value | (byte(w, index + 3) << 24)
++    value = value | (byte(w, index + 4) << 32)
++    value = value | (byte(w, index + 5) << 40)
++    value = value | (byte(w, index + 6) << 48)
++    value = value | (byte(w, index + 7) << 56)
++    return value
++
++def put(w:mutbuf, index:u64, value:u64) -> u64:
++    store(w, index, value)
++    store(w, index + 1, value >> 8)
++    store(w, index + 2, value >> 16)
++    store(w, index + 3, value >> 24)
++    store(w, index + 4, value >> 32)
++    store(w, index + 5, value >> 40)
++    store(w, index + 6, value >> 48)
++    store(w, index + 7, value >> 56)
++    return value
++"""
++
+ def replacements():
+  result={}
+  for kind in ('readbuf','mutbuf'):
+@@ -224,6 +254,15 @@
+  for name,old,new in [('checked_literal_word_compare',same_literal(),same_literal_fast()),('checked_variable_width_word_load',match_word(),match_word_fast()),('checked_draining_word_store',draining_putter(),putter_fast(mask=True,zero=True))]:
+   original=canonical(old)['functions'][0]
+   result[fingerprint(original)]=(name,new)
++ # The current JSON-preflight author emits the same eight byte accesses
++ # explicitly. Preserve the old patterns and all downstream exact hot pins.
++ current=canonical(unrolled_byte_helpers())['functions']
++ assert len(current)==2
++ for old,name,new in ((current[0],'checked_word_load_mutbuf',getter_fast('mutbuf')),
++                      (current[1],'checked_word_store_with_byte_fallback_00',putter_fast(mask=False,zero=False))):
++  key=fingerprint(old)
++  assert key not in result
++  result[key]=(name,new)
+  return result
+ 
+ def main():
