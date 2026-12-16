@@ -6,9 +6,11 @@ is involved. Session changes model the normal linker capture implementation.
 from __future__ import annotations
 
 import ctypes
+import errno
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -161,6 +163,58 @@ class ColdProcessOwnerTests(unittest.TestCase):
                 self.assertFalse(result['cleanup']['complete'])
                 self.assertEqual(result['receipt_bytes'], len(payload))
                 self.assertEqual((Path(folder) / 'owner.json').read_bytes(), payload)
+
+
+    def test_owner_exit_notification_and_unavailable_pidfd_keep_status(self):
+        descriptors = lambda: {p.name for p in Path("/proc/self/fd").iterdir()}
+        for available in (True, False):
+            with self.subTest(pidfd_available=available):
+                before = descriptors()
+                with subprocess.Popen([sys.executable, "-I", "-S", "-B", "-c", "raise SystemExit(7)"],
+                                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                      stderr=subprocess.DEVNULL) as process:
+                    if available:
+                        self.assertEqual(owner.wait_owner_exit(process, 3), 7)
+                    else:
+                        with patch.object(owner.os, "pidfd_open",
+                                          side_effect=OSError(errno.ENOSYS, "unavailable")):
+                            self.assertEqual(owner.wait_owner_exit(process, 3), 7)
+                    self.assertEqual(process.returncode, 7)
+                self.assertEqual(descriptors(), before)
+
+    def test_owner_wait_deadline_leaves_live_owner_for_original_cleanup(self):
+        before = {p.name for p in Path("/proc/self/fd").iterdir()}
+        with subprocess.Popen([sys.executable, "-I", "-S", "-B", "-c", "import time;time.sleep(20)"],
+                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                              stderr=subprocess.DEVNULL) as process:
+            try:
+                with self.assertRaises(subprocess.TimeoutExpired):
+                    owner.wait_owner_exit(process, 0.01)
+                self.assertIsNone(process.poll())
+            finally:
+                process.kill()
+                process.wait(timeout=3)
+        self.assertEqual({p.name for p in Path("/proc/self/fd").iterdir()}, before)
+
+    def test_kernel_task_list_and_missing_file_ppid_scan_observe_same_child(self):
+        original_open = Path.open
+        child_file = Path("/proc/self/task") / str(os.getpid()) / "children"
+        def missing(path, *args, **kwargs):
+            if path == child_file:
+                raise FileNotFoundError(str(path))
+            return original_open(path, *args, **kwargs)
+        with subprocess.Popen([sys.executable, "-I", "-S", "-B", "-c", "import time;time.sleep(20)"],
+                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                              stderr=subprocess.DEVNULL) as process:
+            try:
+                direct = owner.children()
+                with patch.object(Path, "open", missing):
+                    scanned = owner.children()
+                self.assertEqual(set(direct), set(scanned))
+                self.assertIn(process.pid, direct)
+            finally:
+                process.kill()
+                process.wait(timeout=3)
 
     def test_platform_and_budget_refuse_before_launch(self):
         with tempfile.TemporaryDirectory(prefix="hia-owner-refuse-") as folder, \

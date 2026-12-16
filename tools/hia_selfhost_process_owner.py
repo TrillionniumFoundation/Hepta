@@ -14,6 +14,7 @@ import json
 import math
 import os
 from pathlib import Path
+import select
 import signal
 import subprocess
 import sys
@@ -64,6 +65,22 @@ def children():
     # the completion proof: only waitid's final ECHILD establishes emptiness.
     entries = [p for p in Path("/proc").iterdir() if p.name.isdigit()]
     require(len(entries) <= 16384, "process metadata enumeration exceeds its bound")
+    # The kernel task list includes direct and adopted children in all sessions.
+    # Its absence on supported executors retains the bounded PPID scan below.
+    try:
+        with (tasks[0] / "children").open("rb") as stream:
+            raw = stream.read(MAX_CHILDREN * 12 + 1)
+    except FileNotFoundError:
+        pass
+    else:
+        require(len(raw) <= MAX_CHILDREN * 12, "owned child listing exceeds its bound")
+        tokens = raw.split()
+        require(len(tokens) <= MAX_CHILDREN and all(v.isdigit() for v in tokens),
+                "invalid kernel child listing")
+        pids = [int(v) for v in tokens]
+        require(all(0 < pid <= 2147483647 for pid in pids) and len(set(pids)) == len(pids),
+                "invalid kernel child identity")
+        return pids
     pids = []
     for entry in entries:
         try:
@@ -129,7 +146,7 @@ def supervise(request):
         "returncode": None, "exit_observed_before_deadline": False,
         "timed_out": False, "interrupted_signals": interrupted,
         "direct_and_adopted_children": [], "events": [], "event_overflow": False,
-        "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+        "child_enumeration": "bounded kernel task list with PPID scan when absent; final kernel waitid ECHILD required",
         "historical_descendant_inventory_complete": False,
         "cleanup": {"attempted": False, "complete": False, "observed_echild": False,
                     "deadline_exceeded": False, "leader_reaped": False, "errors": []}}
@@ -257,6 +274,32 @@ def supervise(request):
     return report
 
 
+def wait_owner_exit(process, timeout):
+    """Observe this owner's exit without Python's timed wait backoff."""
+    deadline = time.monotonic() + timeout
+    if process.poll() is not None:
+        return process.returncode
+    try:
+        descriptor = os.pidfd_open(process.pid)
+    except (AttributeError, OSError):
+        return process.wait(timeout=max(0, deadline - time.monotonic()))
+    try:
+        monitor = select.poll()
+        monitor.register(descriptor, select.POLLIN)
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise subprocess.TimeoutExpired(process.args, timeout)
+            events = monitor.poll(math.ceil(remaining * 1000))
+            if events:
+                require(all(fd == descriptor and flags & (select.POLLIN | select.POLLHUP)
+                            and not flags & (select.POLLERR | select.POLLNVAL)
+                            for fd, flags in events), "owner exit notification differs")
+                return process.wait()
+    finally:
+        os.close(descriptor)
+
+
 def run_owned(command, *, cwd, env, stdout_path, stderr_path, receipt_path,
               qualification_seconds=QUALIFICATION_SECONDS, cleanup_seconds=CLEANUP_SECONDS):
     """Launch the dedicated owner; never set subreaper attributes in this caller."""
@@ -296,12 +339,12 @@ def run_owned(command, *, cwd, env, stdout_path, stderr_path, receipt_path,
             stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr, close_fds=True, start_new_session=True)
     bound = qualification_seconds + cleanup_seconds + 2
     try:
-        owner.wait(timeout=max(0.001, bound - (time.monotonic_ns() - started) / 1e9))
+        wait_owner_exit(owner, max(0.001, bound - (time.monotonic_ns() - started) / 1e9))
     except subprocess.TimeoutExpired:
         # Do not kill a subreaper first and then claim its descendants are gone.
         owner.send_signal(signal.SIGTERM)
         try:
-            owner.wait(timeout=cleanup_seconds)
+            wait_owner_exit(owner, cleanup_seconds)
         except subprocess.TimeoutExpired:
             return {"schema": SCHEMA, "status": "OWNER_UNCONFIRMED_HOLD", "supervisor_pid": owner.pid,
                     "returncode": None, "cleanup": {"complete": False},
