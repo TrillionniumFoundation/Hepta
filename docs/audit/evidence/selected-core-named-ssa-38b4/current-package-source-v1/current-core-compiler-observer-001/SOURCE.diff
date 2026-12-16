@@ -1,0 +1,1065 @@
+--- retained/observe_module_build.py
++++ observe_compiler.py
+@@ -1,4 +1,4 @@
+-"""Observe one fixed normal two-module complete Core build; never call the produced entry."""
++"""Observe one fixed normal compiler call; emitted machine code remains data."""
+ from pathlib import Path
+ import hashlib
+ import json
+@@ -18,10 +18,10 @@
+     save_json, save_raw, snapshot_paths, snapshot_tree, parent_identity, stamp,
+ )
+ 
+-INPUTS_PIN = {'bytes': 101071, 'sha256': '02a9ff77692ecdc63ca2ab963fe6269d8ffbb01780937f9f33d7c793216b499a', 'git_blob': '55b5a7cf64ba61f046b01d42e3a8f7a82d51a8cf'}
+-PHASES = ('prepare', 'frontend0', 'frontend1', 'object0', 'object1', 'link', 'inspect')
+-OBSERVER_FILES = {"INPUTS.json", "prepare_observer_inputs.py", "observation_io.py",
+-                  "component_phase.py", "observe_module_build.py", "HOST_INTERPRETER.json"}
++INPUTS_PIN = {"bytes":96573,"git_blob":"19566fc8a9a40ccfc51e1555f6674a36d48617ec","sha256":"33bf5c0c9f3ae9336ed00e790bb32ad8dc975e212fec7705c55dffa682e7cbc0"}
++PHASES = ('prepare', 'compile', 'inspect')
++OBSERVER_FILES = {"INPUTS.json", "DECLARED_INPUTS.json", "prepare_local_inputs.py", "observation_io.py",
++                  "component_phase.py", "observe_compiler.py", "HOST_INTERPRETER.json"}
+ 
+ 
+ def bound(path):
+@@ -29,7 +29,7 @@
+     return {"path": str(path), **pin(raw)}, observed
+ 
+ 
+-HOST_INTERPRETER_PIN = {'bytes': 940, 'sha256': '19cbcd4d5b26fe70ba128221d66c4722689fa62d30809a4d44046c86a6c88603', 'git_blob': 'c908538ce5d5788c5775fa563ae48a4015ac5777'}
++HOST_INTERPRETER_PIN = {"bytes":1650,"git_blob":"3b666a79a6057d5d3931903910a46403edefa2dc","sha256":"7ae4325e7b7dac99c1a7c64bf2893c7bfd46f6e29178cdc73cea450a6b9cbdc6"}
+ HOST_INTERPRETER_PATH = Path("/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12")
+ 
+ 
+@@ -114,17 +114,18 @@
+ 
+ 
+ def run_stage(phase, out, spec, cap, source, frozen_paths, baseline_source, baseline_frozen):
+-    row = {"schema": "hepta.current-budgeted-module-process.v1", "phase": phase,
++    row = {"schema": "hepta.current-core.compiler-semantic-process.v1", "phase": phase,
+            "budget_seconds": cap, "term_seconds": 3, "kill_seconds": 3,
+-           "success": False, "target_execution_requested": False,
++           "success": False, "target_execution_requested": phase == "compile",
+            "installed_entry_requested": False, "historical_descendant_inventory_complete": False}
+     process = None
+     started = time.monotonic_ns()
+     dynamic_paths = [out / "SPEC.json"]
+-    for key in ("source_requests", "manifest", "component_image", "input", "payload"):
++    for key in ("source_requests", "manifest", "component_image", "input", "payload", "reference"):
+         if key in spec:
+             dynamic_paths.append(Path(spec[key]["path"]))
+     dynamic_paths.extend(Path(item["path"]) for item in spec.get("objects", []))
++    dynamic_paths.extend(Path(item["path"]) for item in spec.get("observations", {}).values())
+     before = None
+     try:
+         before = snapshot_paths(dynamic_paths)
+@@ -211,9 +212,12 @@
+                     expected_calls = 0 if phase in ("prepare", "inspect") else 1
+                     row["child_success"] = (child["success"] is True and child["phase"] == phase
+                         and child["native_component_calls"] == expected_calls
+-                        and child["target_executed"] is False
++                        and child["target_executed"] is (phase == "compile")
++                        and child["emitted_output_executed"] is False
+                         and child["installed_entry_executed"] is False)
+                     row["completed_native_component_calls"] = child["native_component_calls"]
++                    row["child_target_executed"] = child["target_executed"]
++                    row["child_compiler_api_call_attempted"] = child["compiler_api_call_attempted"]
+             except BaseException as error:
+                 errors[name] = error_record(error)
+         try:
+@@ -241,236 +245,65 @@
+     return row
+ 
+ 
+-def verify_producers(config):
+-    """Read existing receipts and actual raw dataflow; do not rerun any emitter."""
+-    files = {}
+-    for row in config["producer_files"]:
+-        raw, observed = capture(Path(row["path"]))
+-        require_pin(raw, row)
+-        if observed["mode"] != row["mode"]:
+-            raise ValueError("producer original mode changed")
+-        files[row["path"]] = raw
+-    groups = {}
+-    for row in config["producer_files"]:
+-        if Path(row["path"]).name == "RESULT.json":
+-            report = parse_json(files[row["path"]])
+-            group = row["group"]
+-            if report["status"] != config["original_report_status"][group]:
+-                raise ValueError("original emission terminal changed")
+-            root = Path(row["path"]).parent
+-            by_label = {}
+-            for call in report["calls"]:
+-                label = call["label"]
+-                if label in by_label:
+-                    raise ValueError("duplicate original call label")
+-                by_label[label] = call
+-                for suffix, field in (("stdin", "input"), ("stdout", "stdout"), ("stderr", "stderr")):
+-                    path = str(root / "calls" / (label + "." + suffix + ".bin"))
+-                    require_pin(files[path], call[field])
+-            for image_name, image in report["images"].items():
+-                require_pin(files[str(root / "images" / image_name)], image["pin"])
+-            groups[group] = (root, report, by_label)
+-    if set(groups) != {"initial", "div_assembly", "div_continuation"}:
+-        raise ValueError("the three real emission observations are required")
+-    initial, initial_report, initial_calls = groups["initial"]
+-    div_assembly, div_assembly_report, div_assembly_calls = groups["div_assembly"]
+-    continuation, continuation_report, continuation_calls = groups["div_continuation"]
+-
+-    def stream(root, label, suffix):
+-        return files[str(root / "calls" / (label + "." + suffix + ".bin"))]
+-
+-    for role in ("frontend", "object", "linker"):
+-        core = stream(initial, role + "-core", "stdout")
+-        if stream(initial, role + "-project", "stdin") != b"[" + core + b',"f0",1]':
+-            raise ValueError("original Core/projector full dataflow differs")
+-        if stream(initial, role + "-flat", "stdin") != stream(initial, role + "-project", "stdout"):
+-            raise ValueError("original projector/compiler full dataflow differs")
+-        source_raw, _ = capture(Path(config["source_root"]) /
+-                                ("examples/hia_bootstrap/current_budgeted_word_" + role + ".hepta"))
+-        if stream(initial, role + "-core", "stdin") != source_raw:
+-            raise ValueError("actual component source differs from its producer input")
+-    seed_core = stream(div_assembly, "seed-div-core", "stdout")
+-    if stream(continuation, "seed-div-project", "stdin") != b"[" + seed_core + b',"f0",1]':
+-        raise ValueError("retained successful seed assembly was not the next input")
+-    seed_flat = stream(continuation, "seed-div-flat-v1", "stdout")
+-    if stream(continuation, "seed-div-flat-v1", "stdin") != stream(continuation, "seed-div-project", "stdout"):
+-        raise ValueError("normal div projector/backend dataflow differs")
+-    if stream(continuation, "seed-div-transport", "stdin") != b"HIAFLT01" + struct.pack("<Q", len(seed_flat)) + seed_flat:
+-        raise ValueError("normal product packer framing differs")
+-    if stream(continuation, "seed-div-transport", "stdout") != files[str(continuation / "images" / "div")]:
+-        raise ValueError("derived compiler bytes differ from the real packed output")
+-    if stream(continuation, "linker-flat-div", "stdin") != stream(initial, "linker-project", "stdout"):
+-        raise ValueError("linker continuation did not use the same original wire")
+-    selected = {}
+-    for role, value in config["roles"].items():
+-        report_raw = files[value["producer_report"]]
+-        require_pin(report_raw, value["producer_report_pin"])
+-        report = parse_json(report_raw)
+-        call = [row for row in report["calls"] if row["label"] == value["producer_label"]]
+-        if (len(call) != 1 or call[0]["returncode"] != 0 or call[0]["timed_out"] is not False
+-                or call[0]["root_reaped"] is not True or call[0]["group_present_after_cleanup"] is not False):
+-            raise ValueError("selected component did not have a successful owned producer call")
+-        require_pin(files[value["image_original"]], value["image_pin"])
+-        require_pin(files[value["compiler_original"]], value["compiler_pin"])
+-        if call[0]["stdout"] != value["image_pin"]:
+-            raise ValueError("selected image is not that actual producer output")
+-        if role in ("frontend", "object"):
+-            expected_root, expected_label, image_key = initial, role + "-flat", "backend"
+-            expected_origin = {"kind": "declared_report_image", "image_key": image_key}
+-            if report["images"][image_key]["pin"] != value["compiler_pin"]:
+-                raise ValueError("actual producer report compiler image differs")
+-        elif role == "linker":
+-            expected_root, expected_label, image_key = continuation, "linker-flat-div", "div"
+-            expected_origin = {"kind": "constructed_div_image", "image_key": image_key,
+-                               "construction_label": "seed-div-transport"}
+-            transport = continuation_calls["seed-div-transport"]
+-            if (report["constructed_div_image"] != value["compiler_pin"]
+-                    or transport["stdout"] != value["compiler_pin"]
+-                    or transport["returncode"] != 0 or transport["timed_out"] is not False
+-                    or transport["root_reaped"] is not True
+-                    or transport["group_present_after_cleanup"] is not False):
+-                raise ValueError("linker compiler is not the actual normally constructed div image")
+-        else:
+-            raise ValueError("component producer role is outside the fixed three roles")
+-        if (value["producer_report"] != str(expected_root / "RESULT.json")
+-                or value["producer_label"] != expected_label
+-                or call[0]["image"] != image_key
+-                or value["compiler_origin"] != expected_origin
+-                or value["compiler_original"] != str(expected_root / "images" / image_key)
+-                or value["image_original"] != str(expected_root / "calls" / (expected_label + ".stdout.bin"))
+-                or value["manifest"]["compiler_sha256"] != value["compiler_pin"]["sha256"]):
+-            raise ValueError("selected role/call/compiler provenance does not form the fixed relation")
+-        selected[role] = {"producer_report": value["producer_report_pin"],
+-                          "producer_label": value["producer_label"],
+-                          "component_image": value["image_pin"], "compiler": value["compiler_pin"],
+-                          "actual_call_image": image_key, "compiler_origin": expected_origin,
+-                          "producer_compiler_relation_checked": True}
+-    return {"original_report_status_preserved": config["original_report_status"],
+-            "all_original_streams_match_receipts": True,
+-            "exact_original_dataflow_checked": True, "selected": selected,
+-            "original_emission_repeated": False,
+-            "complete_failed_observations_promoted_to_pass": False}
+-
+-
+-def verify_current_producers(config):
+-    """Keep the three retained origins and bind all nine new actual calls."""
+-    retained = verify_producers({
+-        "source_root": config["source_root"],
+-        "producer_files": [row for row in config["producer_files"]
+-                           if row["group"] in ("initial", "div_assembly", "div_continuation")],
+-        "original_report_status": config["original_report_status"],
+-        "roles": config["retained_roles"],
+-    })
+-    files = {}
+-    for row in config["producer_files"]:
+-        raw, observed = capture(Path(row["path"]))
+-        require_pin(raw, row)
+-        if observed["mode"] != row["mode"]:
+-            raise ValueError("complete actual producer mode differs")
+-        files[row["path"]] = raw
+-    root = Path(config["roles"]["frontend"]["producer_report"]).parent
+-    raw = files[str(root / "RESULT.json")]
+-    report = parse_json(raw)
+-    if (report["status"] != "NATIVE_CORE_OWNER_EMISSION_PASS"
+-            or report["source_candidate"] != config["source_candidate"]
+-            or report["source_tree"] != config["source_tree"]
+-            or report["source_unchanged"] is not True or report["frozen_unchanged"] is not True
+-            or report["images_unchanged"] is not True or report["finally_errors"]
+-            or report["generated_target_executed"] is not False):
+-        raise ValueError("new actual owner production receipt differs")
+-    labels = [role + suffix for role in ("frontend", "object", "linker")
+-              for suffix in ("-core", "-project", "-flat")]
+-    if [call["label"] for call in report["calls"]] != labels:
+-        raise ValueError("nine actual producer calls differ")
+-    calls = {call["label"]: call for call in report["calls"]}
+-    def stream(label, suffix):
+-        return files[str(root / "calls" / (label + "." + suffix + ".bin"))]
+-    for call in report["calls"]:
+-        if (call["returncode"] != 0 or call["timed_out"] is not False
+-                or call["root_reaped"] is not True or call["group_present_after_cleanup"] is not False
+-                or call["stderr"]["bytes"] != 0):
+-            raise ValueError("actual Core owner producer call did not complete cleanly")
+-        for suffix, field in (("stdin", "input"), ("stdout", "stdout"), ("stderr", "stderr")):
+-            require_pin(stream(call["label"], suffix), call[field])
+-    if set(report["images"]) != {"assembly", "projector", "v1", "div"}:
+-        raise ValueError("actual compiler image set differs")
+-    for name, value in report["images"].items():
+-        require_pin(files[str(root / "images" / name)], value["pin"])
+-    original_path = config["retained_roles"]["linker"]["producer_report"]
+-    original = parse_json(files[original_path])
+-    for name, old_name in (("assembly", "assembly"), ("projector", "projector"), ("v1", "base")):
+-        if report["images"][name]["pin"] != original["images"][old_name]["pin"]:
+-            raise ValueError("new compiler image differs from the existing normal seed")
+-    if report["images"]["div"]["pin"] != original["constructed_div_image"]:
+-        raise ValueError("new div image differs from the actual normal construction")
+-    selected = {}
+-    for role in ("frontend", "object", "linker"):
+-        current = config["roles"][role]
+-        profile = "div" if role == "linker" else "v1"
+-        label = role + "-flat"
+-        source_raw, _ = capture(Path(config["source_root"]) / current["source_path"])
+-        require_pin(source_raw, current["source_pin"])
+-        if stream(role + "-core", "stdin") != source_raw:
+-            raise ValueError("new producer input differs from its complete actual source")
+-        core = stream(role + "-core", "stdout")
+-        canonical_row = config["canonical_core"][role]
+-        canonical = files[canonical_row["path"]]
+-        require_pin(canonical, canonical_row)
+-        if core != canonical:
+-            raise ValueError("actual native Core differs from the complete normal author Core")
+-        if stream(role + "-project", "stdin") != b"[" + core + b',"f0",1]':
+-            raise ValueError("new actual complete Core/project dataflow differs")
+-        if stream(label, "stdin") != stream(role + "-project", "stdout"):
+-            raise ValueError("new actual project/compiler dataflow differs")
+-        if (calls[role + "-core"]["image"] != "assembly"
+-                or calls[role + "-core"]["arguments"] != ["--agent-compact"]
+-                or calls[role + "-project"]["image"] != "projector"
+-                or calls[role + "-project"]["arguments"] != []
+-                or calls[label]["image"] != profile or calls[label]["arguments"] != []):
+-            raise ValueError("new producer normal API/profile binding differs")
+-        origin = {"kind": "retained_normal_profile_image", "image_key": profile,
+-                  "normal_profile": profile, "original_report": config["retained_roles"]["linker"]["producer_report_pin"]}
+-        require_pin(raw, current["producer_report_pin"])
+-        require_pin(stream(label, "stdout"), current["image_pin"])
+-        require_pin(files[str(root / "images" / profile)], current["compiler_pin"])
+-        if (current["producer_report"] != str(root / "RESULT.json")
+-                or current["producer_label"] != label
+-                or current["image_original"] != str(root / "calls" / (label + ".stdout.bin"))
+-                or current["compiler_original"] != str(root / "images" / profile)
+-                or current["compiler_origin"] != origin
+-                or current["compiler_pin"] != report["images"][profile]["pin"]
+-                or current["image_pin"] != calls[label]["stdout"]
+-                or current["manifest"]["compiler_sha256"] != current["compiler_pin"]["sha256"]
+-                or report["programs"][role]["actual_compiler_image"] != current["compiler_pin"]
+-                or report["programs"][role]["flat_machine_code"] != current["image_pin"]
+-                or report["programs"][role]["selected_normal_profile"] != profile):
+-            raise ValueError("actual source/role/call/compiler/output relation differs")
+-        selected[role] = {"producer_report": current["producer_report_pin"],
+-                          "producer_label": label, "component_image": current["image_pin"],
+-                          "compiler": current["compiler_pin"], "actual_call_image": profile,
+-                          "canonical_core": pin(canonical), "compiler_origin": origin,
+-                          "producer_compiler_relation_checked": True}
+-    return {"retained_original_provenance": retained,
+-            "new_nine_owned_producer_calls_checked": True,
+-            "all_original_streams_match_receipts": True,
+-            "exact_original_dataflow_checked": True, "selected": selected,
+-            "original_emission_repeated": False,
+-            "complete_failed_observations_promoted_to_pass": False}
++def verify_originals(config):
++    """Check retained full-byte identities, not an implementation proof."""
++    originals = {}
++    build = Path(config['build_root'])
++    for relative, expected in config['build']['selected_files'].items():
++        raw, observed = capture(build / relative)
++        require_pin(raw, expected)
++        if observed['mode'] != expected['mode']:
++            raise ValueError('original build member mode differs: ' + relative)
++        originals[relative] = pin(raw)
++    build_review_raw, _ = capture(Path(config['build_readback_path']))
++    require_pin(build_review_raw, config['build']['independent_readback']['pin'])
++    reference_review_raw, _ = capture(Path(config['reference_readback_path']))
++    require_pin(reference_review_raw, config['reference']['prior_data_readback']['pin'])
++    reference_review = parse_json(reference_review_raw)
++    source_raw, _ = capture(Path(config['source_root']) / config['actual_input']['path'])
++    require_pin(source_raw, config['actual_input'])
++    reference, _ = capture(Path(config['reference_path']))
++    require_pin(reference, config['reference']['expected'])
++    if (reference_review['passed'] is not True
++            or reference_review['complete_prefix_records'] != 147
++            or reference_review['new_product_calls'] != 0
++            or reference_review['original_overall_cold_passed'] is not False
++            or reference_review['complete_plan_or_cold_qualification_claimed'] is not False
++            or reference_review['actual_full_source_and_core_equal_current_939ff'] is not True
++            or reference_review['retained_B1_B2_B3_complete_bytes_equal'] is not True
++            or reference_review['input_before']['source']['pin'] != pin(source_raw)):
++        raise ValueError('retained original reference source relation differs')
++    for name in ('B1.flat', 'B2.flat', 'B3.flat'):
++        rows = [row for row in reference_review['publications'] if row['name'] == name]
++        if (len(rows) != 1 or rows[0]['actual_bytes_equal_retained_file'] is not True
++                or {key: rows[0][key] for key in ('bytes', 'sha256', 'git_blob')} != pin(reference)):
++            raise ValueError('actual reference output is not the original B-chain output')
++    return {'source': pin(source_raw), 'reference': pin(reference),
++            'original_build_files': originals, 'complete_build_data_readback': pin(build_review_raw),
++            'original_reference_data_readback': pin(reference_review_raw),
++            'reference_wire_selected_as_input': False, 'original_overall_cold_passed': False,
++            'new_native_calls_by_this_verification': 0,
++            'manifest_or_previous_readback_is_general_compiler_proof': False}
++
++
+ 
+ 
+ def main():
+-    out = HERE / "attempt001"
++    out = Path("/tmp/hia-current-core-compiler-observation-001")
+     out.mkdir(mode=0o700)
+     os.umask(0o077)
+-    result = {"schema": "hepta.current-budgeted-module-build-observation.v1",
++    result = {"schema": "hepta.current-core.compiler-semantic-observation.v1",
+               "status": "FAIL", "success": False, "phases": [],
+-              "native_calls_requested": 5, "target_execution_requested": False,
+-              "target_executed": False, "installed_entry_executed": False,
++              "native_calls_requested": 1, "target_execution_requested": True,
++              "target_executed": False, "compiler_api_call_attempted": False,
++              "emitted_output_executed": False, "installed_entry_executed": False,
+               "whole_compiler_qualified": False, "cold_qualification_inherited": False,
+               "general_recursive_modules_qualified": False,
+-              "component_manifests_prove_compiler_correctness": False,
++              "component_manifest_is_compiler_correctness_proof": False,
+               "executed_python_code_attested": False,
+-              "physical_source_is_complete_repository": False}
++              "physical_source_is_complete_repository": False,
++              "previous_eight_data_controls_rerun": False,
++              "output_root": str(out)}
+     started = time.monotonic_ns()
+     source = None
+     baseline_source = None
+@@ -483,7 +316,8 @@
+         config = parse_json(config_raw)
+         observer_raw, _ = capture(HERE / "OBSERVER_FILES.json")
+         observer_manifest = parse_json(observer_raw)
+-        if observer_manifest["schema"] != "hepta.current-budgeted-observer-files.v1" or set(observer_manifest["files"]) != OBSERVER_FILES:
++        if (observer_manifest["schema"] != "hepta.current-core.compiler-observer-files.v1"
++                or set(observer_manifest["files"]) != OBSERVER_FILES):
+             raise ValueError("observer file manifest differs")
+         for path, expected in observer_manifest["files"].items():
+             full = HERE / path
+@@ -492,94 +326,107 @@
+             frozen_paths.append(full)
+         result["observer_manifest"] = pin(observer_raw)
+         result["inputs_pin"] = INPUTS_PIN
++        result["source_commit"] = config["source_commit"]
++        result["source_tree"] = config["source_tree"]
+         result["limits"] = config["limits"]
+         result["environment_recovery"] = config["recovery"]
+-        if config["limits"] != {
+-                "prepare_seconds": 60, "native_call_seconds": 30, "inspect_seconds": 60,
+-                "term_seconds": 3, "kill_seconds": 3, "native_calls": 5, "module_count": 2,
+-                "json_bytes": 8 << 20, "json_nodes": 1 << 20, "json_depth": 128,
+-                "object_bytes": 1 << 20, "link_bytes": 8 << 20, "link_workspace_bytes": 16 << 20}:
+-            raise ValueError("fixed process and representation bounds differ")
+-        frozen_paths.extend(Path(row["path"]) for row in config["producer_files"])
++        if (config["schema"] != "hepta.current-core.compiler-observation-inputs.v1"
++                or config["new_native_component_calls"] != 1
++                or config["installed_entry_requested"] is not False
++                or config["manifest_is_compiler_correctness_proof"] is not False
++                or config["limits"] != {
++                    "phase_seconds": {"prepare": 60, "compile": 30, "inspect": 60},
++                    "term_seconds": 3, "kill_seconds": 3, "input_bytes": 1 << 20,
++                    "output_bytes": 1 << 20, "workspace_bytes": 1 << 20,
++                    "result_slot_bytes": 16, "result_write_bytes": 8,
++                    "output_fill": 165, "result_fill": 165,
++                    "expected_abi_status": 0, "compiled_output_executions": 0}):
++            raise ValueError("fixed process, ABI, and representation bounds differ")
++        if (config["host_declaration_pin"] != HOST_INTERPRETER_PIN
++                or config["host_interpreter_path"] != str(HOST_INTERPRETER_PATH)):
++            raise ValueError("fixed interpreter binding differs")
++        available = os.statvfs(out)
++        result["output_available_bytes_before"] = available.f_bavail * available.f_frsize
++        if (config["expected_local_new_evidence_budget_bytes"] != 32 << 20
++                or result["output_available_bytes_before"] < (32 + 256) << 20):
++            raise ValueError("insufficient actual output capacity for bounded evidence and reserve")
++        build_root = Path(config["build_root"])
++        frozen_paths.extend(build_root / name for name in config["build"]["selected_files"])
++        frozen_paths.extend(Path(config[key]) for key in
++                            ("build_readback_path", "reference_readback_path", "reference_path"))
+         source = Path(config["source_root"])
+         baseline_source = snapshot_tree(source)
+         save_json(out / "SOURCE_INITIAL.json", baseline_source)
+         require_source(baseline_source, config["source_files"])
+-        producer_verification = verify_current_producers(config)
+-        save_json(out / "PRODUCER_DATA.json", producer_verification)
+-        selected_dir = out / "selected-components"
+-        selected_dir.mkdir(mode=0o700)
+-        selections = {}
+-        for role, value in config["roles"].items():
+-            raw, _ = capture(Path(value["image_original"]))
+-            require_pin(raw, value["image_pin"])
+-            image_path = selected_dir / (role + ".flat")
+-            save_raw(image_path, raw)
+-            manifest_path = selected_dir / (role + ".manifest.json")
+-            manifest_raw = json_bytes(value["manifest"])
+-            require_pin(manifest_raw, value["manifest_pin"])
+-            save_raw(manifest_path, manifest_raw)
+-            frozen_paths.extend((image_path, manifest_path))
+-            selections[role] = {"manifest": bound(manifest_path)[0], "component_image": bound(image_path)[0]}
++        original_verification = verify_originals(config)
++        save_json(out / "ORIGINAL_INPUT_DATA.json", original_verification)
+         baseline_frozen = snapshot_frozen(frozen_paths)
+         save_json(out / "FROZEN_INITIAL.json", baseline_frozen)
+         if baseline_frozen["errors"]:
+-            raise ValueError("fixed observer/producer input capture failed")
++            raise ValueError("fixed observer and original input capture failed")
+         stage_paths = {}
+         for index, phase in enumerate(PHASES):
+             stage = out / (str(index).zfill(2) + "-" + phase)
+             stage.mkdir(mode=0o700)
+-            spec = {"schema": "hepta.current-budgeted-module-phase-inputs.v1",
++            spec = {"schema": "hepta.current-core.compiler-semantic-inputs.v1",
+                     "phase": phase, "inputs_pin": INPUTS_PIN}
+-            if phase != "prepare":
+-                spec["source_requests"] = bound(stage_paths["prepare"] / "requests.json")[0]
+-            if phase.startswith("frontend"):
+-                module_index = int(phase[-1])
+-                spec.update(selections["frontend"])
+-                spec["input"] = bound(stage_paths["prepare"] / ("module" + str(module_index) + ".json"))[0]
+-            elif phase.startswith("object"):
+-                module_index = int(phase[-1])
+-                spec.update(selections["object"])
+-                previous = stage_paths["frontend" + str(module_index)]
+-                spec["input"] = bound(previous / "output.bin")[0]
+-                spec["input_producer"] = {"phase": "frontend" + str(module_index),
+-                                           "process": bound(previous / "PROCESS.json")[0],
+-                                           "child_result": bound(previous / "CHILD_RESULT.json")[0]}
+-            elif phase in ("link", "inspect"):
+-                spec["objects"] = [bound(stage_paths["object" + str(i)] / "output.bin")[0] for i in range(2)]
+-                spec["object_producers"] = [
+-                    {"phase": "object" + str(i),
+-                     "process": bound(stage_paths["object" + str(i)] / "PROCESS.json")[0],
+-                     "child_result": bound(stage_paths["object" + str(i)] / "CHILD_RESULT.json")[0]}
+-                    for i in range(2)]
+-                if phase == "link":
+-                    spec.update(selections["linker"])
+-                else:
+-                    spec["payload"] = bound(stage_paths["link"] / "output.bin")[0]
+-                    spec["payload_producer"] = {
+-                        "process": bound(stage_paths["link"] / "PROCESS.json")[0],
+-                        "child_result": bound(stage_paths["link"] / "CHILD_RESULT.json")[0]}
++            if phase == "compile":
++                previous = stage_paths["prepare"]
++                spec["manifest"] = bound(previous / "compiler.manifest.json")[0]
++                spec["manifest_producer"] = {
++                    "process": bound(previous / "PROCESS.json")[0],
++                    "child_result": bound(previous / "CHILD_RESULT.json")[0]}
++                spec["input"] = bound(source / config["actual_input"]["path"])[0]
++                spec["payload"] = bound(build_root / "05-link/output.bin")[0]
++            elif phase == "inspect":
++                previous = stage_paths["compile"]
++                spec["reference"] = bound(Path(config["reference_path"]))[0]
++                names = ("source.before.bin", "source.after.bin", "output.bin", "workspace.bin",
++                         "slots.before.bin", "slots.after.bin", "result.bin", "OBSERVATION.json",
++                         "compiled.bin")
++                spec["observations"] = {name: bound(previous / name)[0] for name in names}
++                spec["observation_producer"] = {
++                    "process": bound(previous / "PROCESS.json")[0],
++                    "child_result": bound(previous / "CHILD_RESULT.json")[0]}
+             save_json(stage / "SPEC.json", spec)
+-            cap = 60 if phase in ("prepare", "inspect") else 30
++            cap = config["limits"]["phase_seconds"][phase]
+             row = run_stage(phase, stage, spec, cap, source, frozen_paths, baseline_source, baseline_frozen)
+             result["phases"].append(row)
+             stage_paths[phase] = stage
++            if phase == "compile":
++                # A killed child without a complete observation is unknown, not zero calls.
++                result["compiler_api_call_attempted"] = row.get("child_compiler_api_call_attempted")
++                if "child_target_executed" in row:
++                    result["target_executed"] = row["child_target_executed"]
++                else:
++                    result["target_executed"] = None if "pid" in row else False
++            result["completed_native_component_calls"] = sum(
++                item.get("completed_native_component_calls", 0) for item in result["phases"])
+             if not row["success"]:
+                 raise ValueError("first failed phase: " + phase)
+-        count = sum(row["completed_native_component_calls"] for row in result["phases"])
+-        if count != 5:
+-            raise ValueError("actual completed component call count differs")
+-        result["completed_native_component_calls"] = count
++        if (result["completed_native_component_calls"] != 1
++                or result["target_executed"] is not True
++                or result["compiler_api_call_attempted"] is not True):
++            raise ValueError("actual completed normal compiler call differs")
++        inspect_raw, _ = capture(stage_paths["inspect"] / "CHILD_RESULT.json")
++        inspected = parse_json(inspect_raw)
++        if (inspected["finite_complete_output_equal_original_B3"] is not True
++                or inspected["actual_input"] != {key: config["actual_input"][key]
++                                                for key in ("bytes", "sha256", "git_blob")}
++                or inspected["actual_output"] != config["reference"]["expected"]):
++            raise ValueError("complete finite comparison result differs")
++        result["finite_complete_output_equal_original_B3"] = True
+         result["dataflow"] = {
+-            "actual_source_to_two_frontend_inputs": True,
+-            "complete_frontend_packets_to_two_object_inputs": True,
+-            "two_actual_objects_to_normal_linker_tuple": True,
+-            "actual_linker_output_to_data_only_descriptor_check": True,
+-            "native_frame_intercepted": False,
+-            "final_elf_mapped_or_executed": False,
+-        }
++            "actual_existing_two_object_build_to_normal_selection": True,
++            "complete_original_477114_byte_HIA_source_to_current_compiler": True,
++            "reference_wire_selected_as_input": False,
++            "complete_650214_byte_original_B3_comparison": True,
++            "complete_input_output_tail_slots_result_retained": True,
++            "reference_image_executed": False,
++            "emitted_machine_code_mapped_or_executed": False,
++            "os_entry_or_installed_entry_called": False}
+         result["success"] = True
+-        result["status"] = "FINITE_COMPONENT_BUILD_OBSERVED"
++        result["status"] = "FINITE_NORMAL_COMPILATION_OBSERVED"
+     except BaseException as error:
+         result["first_exception"] = {**error_record(error), "traceback": traceback.format_exc()}
+     finally:
+@@ -619,9 +466,11 @@
+             print(json.dumps({"unwritten_result": result, "write_error": error_record(error)}, sort_keys=True))
+     print(json.dumps({key: result.get(key) for key in
+                       ("status", "success", "completed_native_component_calls",
+-                       "source_unchanged", "frozen_inputs_unchanged", "first_exception")}, sort_keys=True))
++                       "target_executed", "emitted_output_executed", "source_unchanged",
++                       "frozen_inputs_unchanged", "first_exception")}, sort_keys=True))
+     return 0 if result["success"] else 1
+ 
+ 
+ if __name__ == "__main__":
+     raise SystemExit(main())
++
+--- retained/component_phase.py
++++ component_phase.py
+@@ -1,4 +1,4 @@
+-"""One ordinary data or compiler-component phase; never execute the produced ELF."""
++"""One normal compiler semantic phase; emitted machine code remains data."""
+ from pathlib import Path
+ import argparse
+ import hashlib
+@@ -11,10 +11,10 @@
+ 
+ HERE = Path(__file__).resolve().parent
+ sys.path.insert(0, str(HERE))
+-from observation_io import capture, error_record, json_bytes, parse_json, pin, require_pin, save_json, save_raw
+-
+-INPUTS_PIN = {'bytes': 101071, 'sha256': '02a9ff77692ecdc63ca2ab963fe6269d8ffbb01780937f9f33d7c793216b499a', 'git_blob': '55b5a7cf64ba61f046b01d42e3a8f7a82d51a8cf'}
+-PHASES = ('prepare', 'frontend0', 'frontend1', 'object0', 'object1', 'link', 'inspect')
++from observation_io import capture, error_record, parse_json, pin, require_pin, save_json, save_raw
++
++INPUTS_PIN = {"bytes":96573,"git_blob":"19566fc8a9a40ccfc51e1555f6674a36d48617ec","sha256":"33bf5c0c9f3ae9336ed00e790bb32ad8dc975e212fec7705c55dffa682e7cbc0"}
++PHASES = ('prepare', 'compile', 'inspect')
+ 
+ 
+ def no_ambient_selection():
+@@ -26,303 +26,216 @@
+             and not any(key.startswith("HEPTA_HIA_") for key in os.environ))
+ 
+ 
+-def wire(value):
+-    return json.dumps(value, sort_keys=True, separators=(",", ":"),
+-                      ensure_ascii=False, allow_nan=False).encode()
+-
+-
+-def object_tables(raw):
+-    """Read all retained ELF tables as data; this is not a machine-code proof."""
+-    if len(raw) < 64 or raw[:7] != b"\x7fELF\x02\x01\x01":
+-        raise ValueError("not an actual ELF64 object")
+-    table = struct.unpack_from("<Q", raw, 40)[0]
+-    entry_size, count, names_index = struct.unpack_from("<3H", raw, 58)
+-    if entry_size != 64 or count != 7 or table + count * 64 > len(raw):
+-        raise ValueError("retained object section table differs")
+-    sections = [struct.unpack_from("<IIQQQQIIQQ", raw, table + i * 64) for i in range(count)]
+-    result = {"sections": [list(row) for row in sections], "symbol_tables": [], "relocation_tables": []}
+-    for i, row in enumerate(sections):
+-        if row[4] > len(raw) or row[5] > len(raw) - row[4]:
+-            raise ValueError("actual object section is truncated")
+-        if row[1] == 2:
+-            if row[9] != 24 or row[5] % 24 or row[6] >= count:
+-                raise ValueError("actual symbol table extent differs")
+-            strings = sections[row[6]]
+-            if strings[1] != 3 or strings[4] + strings[5] > len(raw):
+-                raise ValueError("actual symbol strings differ")
+-            entries = []
+-            for j in range(row[5] // 24):
+-                fields = struct.unpack_from("<IBBHQQ", raw, row[4] + j * 24)
+-                name_at = strings[4] + fields[0]
+-                if fields[0] >= strings[5]:
+-                    raise ValueError("actual symbol name outside strings")
+-                end = raw.find(b"\0", name_at, strings[4] + strings[5])
+-                if end < 0:
+-                    raise ValueError("actual symbol name lacks its terminator")
+-                entries.append({"index": j, "name": raw[name_at:end].decode("ascii"),
+-                                "fields": list(fields)})
+-            result["symbol_tables"].append({"section": i, "entries": entries})
+-        if row[1] == 4:
+-            if row[9] != 24 or row[5] % 24 or row[6] >= count or row[7] >= count:
+-                raise ValueError("actual relocation table extent differs")
+-            entries = []
+-            for j in range(row[5] // 24):
+-                offset, info, addend = struct.unpack_from("<QQq", raw, row[4] + j * 24)
+-                entries.append({"index": j, "offset": offset, "symbol_index": info >> 32,
+-                                "type": info & 0xffffffff, "addend": addend})
+-            result["relocation_tables"].append({"section": i, "symbol_table": row[6],
+-                                                "target_section": row[7], "entries": entries})
+-    return result
++
++def save_observation(out, observed, errors):
++    rows = {}
++    values = {
++        'source.before.bin': observed.source_before, 'source.after.bin': observed.source_after,
++        'output.bin': observed.output, 'workspace.bin': observed.workspace,
++        'slots.before.bin': observed.slots_before, 'slots.after.bin': observed.slots_after,
++        'result.bin': observed.result_slot,
++    }
++    for name, raw in values.items():
++        try:
++            rows[name] = save_raw(out / name, raw)
++        except BaseException as error:
++            errors[name] = error_record(error)
++    try:
++        value = {'abi_status': observed.abi_status, 'core_status': observed.core_status,
++                 'input_unchanged': observed.source_unchanged, 'slots_unchanged': observed.slots_unchanged,
++                 'result_slot_bytes': len(observed.result_slot), 'physical_result_write_bytes': 8,
++                 'declared_initial_output_fill': 165, 'declared_initial_workspace_fill': 0,
++                 'emitted_output_executed': False}
++        rows['OBSERVATION.json'] = save_json(out / 'OBSERVATION.json', value)
++    except BaseException as error:
++        errors['OBSERVATION.json'] = error_record(error)
++    try:
++        compiled = observed.compiled_bytes()
++        rows['compiled.bin'] = save_raw(out / 'compiled.bin', compiled)
++    except BaseException as error:
++        errors['compiled.bin'] = error_record(error)
++    return rows
+ 
+ 
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+-    parser.add_argument("phase", choices=PHASES)
+-    parser.add_argument("out", type=Path)
+-    parser.add_argument("spec_sha256")
++    parser.add_argument('phase', choices=PHASES)
++    parser.add_argument('out', type=Path)
++    parser.add_argument('spec_sha256')
+     args = parser.parse_args()
+     out = args.out.absolute()
+-    record = {"schema": "hepta.current-budgeted-module-phase.v1", "phase": args.phase,
+-              "success": False, "native_component_calls": 0, "target_executed": False,
+-              "installed_entry_executed": False, "whole_compiler_qualified": False,
+-              "executed_python_code_attested": False}
+-    retained = {}
+-    selection = None
+-    source = None
++    record = {'schema': 'hepta.current-core.compiler-semantic-phase.v1', 'phase': args.phase,
++              'success': False, 'native_component_calls': 0,
++              'target_executed': None if args.phase == 'compile' else False,
++              'compiler_api_call_attempted': False, 'installed_entry_executed': False,
++              'emitted_output_executed': False, 'whole_compiler_qualified': False,
++              'executed_python_code_attested': False}
++    retained, errors = {}, {}
++    selection = component = observed = None
+     started = time.monotonic_ns()
+ 
+     def read_bound(label, row):
+-        path = Path(row["path"])
+-        raw, observed = capture(path)
++        path = Path(row['path'])
++        raw, before = capture(path)
+         require_pin(raw, row)
+-        retained[label] = {"path": str(path), "before": observed}
++        retained[label] = {'path': str(path), 'before': before}
+         return raw
+ 
+     try:
+-        config_raw, config_capture = capture(HERE / "INPUTS.json")
+-        require_pin(config_raw, INPUTS_PIN)
++        config_raw = read_bound('frozen_config', {'path': str(HERE / 'INPUTS.json'), **INPUTS_PIN})
+         config = parse_json(config_raw)
+-        retained["frozen_config"] = {"path": str(HERE / "INPUTS.json"), "before": config_capture}
+-        spec_raw, spec_capture = capture(out / "SPEC.json")
++        spec_raw, before = capture(out / 'SPEC.json')
+         if hashlib.sha256(spec_raw).hexdigest() != args.spec_sha256:
+-            raise ValueError("phase specification differs from the parent argument")
++            raise ValueError('phase specification differs from the exact parent argument')
+         spec = parse_json(spec_raw)
+-        if spec["phase"] != args.phase or spec["inputs_pin"] != INPUTS_PIN:
+-            raise ValueError("phase binding differs")
+-        retained["phase_specification"] = {"path": str(out / "SPEC.json"), "before": spec_capture}
+-        source = Path(config["source_root"])
++        if spec['phase'] != args.phase or spec['inputs_pin'] != INPUTS_PIN:
++            raise ValueError('phase binding differs')
++        retained['phase_specification'] = {'path': str(out / 'SPEC.json'), 'before': before}
++        source = Path(config['source_root'])
+         sys.path.insert(0, str(source))
+         if not no_ambient_selection():
+-            raise ValueError("ambient native selection is not empty")
+-        record["no_ambient_selection_before"] = True
+-        if args.phase == "prepare":
+-            from hepta.hia_current_budgeted_core_contract import project_current_compiler_core
+-            from tools.prepare_hia_current_budgeted_core_requests import main as requests_main
+-            source_path = source / config["actual_compiler_source"]
+-            source_raw = read_bound("whole_compiler_source",
+-                                    {"path": str(source_path), **config["actual_compiler_source_pin"]})
+-            if len(source_raw) != config["actual_compiler_source_pin"]["bytes"]:
+-                raise ValueError("whole original compiler source was not retained")
+-            projection = project_current_compiler_core(source_raw)
+-            (out / "projection").mkdir(mode=0o700)
+-            save_raw(out / "projection" / "projection.json", projection.projection_bytes)
+-            save_raw(out / "projection" / "complete-original.core.json", projection.canonical_core)
+-            if requests_main(["--source", str(source_path),
+-                              "--projection", str(out / "projection" / "projection.json"),
+-                              "--output", str(out / "requests.json")]) != 0:
+-                raise ValueError("ordinary source-bound request preparation failed")
+-            requests_raw, _ = capture(out / "requests.json")
+-            requests = parse_json(requests_raw)
+-            if (requests["schema"] != "hepta.hia.current-budgeted-core-requests.v1"
+-                    or requests["whole_core_admitted"] is not True
+-                    or requests["all_127_current_functions_projected_once"] is not True
+-                    or len(requests["core_relations"]) != 127
+-                    or len(requests["module_requests"]) != 2
+-                    or [row["module_index"] for row in requests["module_requests"]] != [0, 1]
+-                    or [row["public_roots"] for row in requests["module_requests"]] != [["f0"], []]
+-                    or [row["output_profile"] for row in requests["module_requests"]] != ["elf", "flat"]):
+-                raise ValueError("actual prepared source closure differs")
+-            rows = []
+-            for index, row in enumerate(requests["module_requests"]):
+-                raw = wire(row["json_input"])
+-                if pin(raw) != row["json_input_pin"]:
+-                    raise ValueError("actual request bytes differ from the source projection")
+-                saved = save_raw(out / ("module" + str(index) + ".json"), raw)
+-                rows.append({"index": index, "module": row["module"], "input_pin": pin(raw),
+-                             "output_profile": row["output_profile"],
+-                             "actual_import_interfaces": row["actual_import_interfaces"],
+-                             "saved": saved})
+-            record.update({"normal_entry_points": ["hia_current_budgeted_core_contract.project_current_compiler_core",
+-                                                    "prepare_hia_current_budgeted_core_requests.main"],
+-                           "requests_pin": pin(requests_raw), "modules": rows,
+-                           "call_contract": requests["call_contract"],
+-                           "actual_signatures": requests["actual_signatures"]})
++            raise ValueError('ambient native selection is not empty')
++        record['no_ambient_selection_before'] = True
++        if args.phase == 'prepare':
++            from tools.prepare_hia_current_budgeted_core_compiler import main as prepare_main
++            manifest = out / 'compiler.manifest.json'
++            original_argv = sys.argv
++            try:
++                sys.argv = [str(source / 'tools/prepare_hia_current_budgeted_core_compiler.py'),
++                            '--build-root', config['build_root'], '--output', str(manifest)]
++                status = prepare_main()
++            finally:
++                sys.argv = original_argv
++            if status != 0:
++                raise ValueError('normal manifest entry did not succeed')
++            raw, current = capture(manifest)
++            record['manifest'] = {'path': str(manifest), **pin(raw)}
++            record['manifest_current_observation'] = current
++            value = parse_json(raw)
++            if value['image'] != config['expected_build_image']:
++                raise ValueError('normal selection names a different actual compiler image')
++            record['source_signature'] = value['signature']
++            record['selected_original_files'] = value['files']
++        elif args.phase == 'compile':
++            from hepta.hia_current_budgeted_core_compiler import CurrentCoreCompilerSelection, NativeCurrentCoreCompiler
++            manifest_raw = read_bound('selected_manifest', spec['manifest'])
++            input_raw = read_bound('actual_compiler_input', spec['input'])
++            require_pin(input_raw, config['actual_input'])
++            if len(input_raw) != 477114:
++                raise ValueError('the original complete HIA source must be the compiler input')
++            selection = CurrentCoreCompilerSelection(spec['manifest']['path'], hashlib.sha256(manifest_raw).hexdigest())
++            if selection.identity['image'] != config['expected_build_image']:
++                raise ValueError('selected actual compiler identity differs')
++            record['selection_identity'] = selection.identity
++            record['compiler_image'] = pin(selection._image)
++            record['compiler_descriptor'] = pin(selection._descriptor)
++            component = NativeCurrentCoreCompiler(selection)
++            record['compiler_api_call_attempted'] = True
++            observed = component.observe_compile(input_raw)
++            record['native_component_calls'] = 1
++            record['target_executed'] = True
++            # A normal return is distinct from the later comparison to the old B chain.
++            compiled = observed.compiled_bytes()
++            record['compiled_length'] = len(compiled)
++            record['compiler_returned'] = True
+         else:
+-            requests_raw = read_bound("source_requests", spec["source_requests"])
+-            requests = parse_json(requests_raw)
+-            if requests["schema"] != "hepta.hia.current-budgeted-core-requests.v1":
+-                raise ValueError("unexpected current request schema")
+-            from hepta.hia_current_budgeted_core_native import (
+-                CurrentBudgetedCoreImageSelection, packet_assembly,
+-                public_entry_symbol, unpack_linked, LINK_MAGIC,
+-            )
+-            entry = public_entry_symbol("f0", 3)
+-            if (requests["module_requests"][0]["public_roots"] != ["f0"]
+-                    or requests["actual_signatures"]["f0"]["params"] != ["readbuf", "mutbuf", "mutbuf"]
+-                    or requests["actual_signatures"]["f0"]["returns"] != ["u32"]):
+-                raise ValueError("public root differs from the actual source-bound request")
+-            if args.phase.startswith("frontend"):
+-                role, index = "frontend", int(args.phase[-1])
+-            elif args.phase.startswith("object"):
+-                role, index = "object", int(args.phase[-1])
+-            elif args.phase == "link":
+-                role, index = "linker", None
+-            else:
+-                role, index = None, None
+-            if role is not None:
+-                selected = config["roles"][role]
+-                manifest_raw = read_bound("selected_manifest", spec["manifest"])
+-                require_pin(manifest_raw, selected["manifest_pin"])
+-                if parse_json(manifest_raw) != selected["manifest"]:
+-                    raise ValueError("actual five-field component manifest differs")
+-                image_raw = read_bound("selected_component_image", spec["component_image"])
+-                require_pin(image_raw, selected["image_pin"])
+-                selection = CurrentBudgetedCoreImageSelection(
+-                    selected["role"], spec["manifest"]["path"], selected["manifest_pin"]["sha256"])
++            reference_raw = read_bound('reference_complete_B3', spec['reference'])
++            require_pin(reference_raw, config['reference']['expected'])
++            raw = {name: read_bound('actual_observation_' + name, row)
++                   for name, row in spec['observations'].items()}
++            expected_names = {'source.before.bin', 'source.after.bin', 'output.bin', 'workspace.bin',
++                              'slots.before.bin', 'slots.after.bin', 'result.bin',
++                              'OBSERVATION.json', 'compiled.bin'}
++            if set(raw) != expected_names:
++                raise ValueError('complete actual compiler observation is required')
++            require_pin(raw['source.before.bin'], config['actual_input'])
++            if raw['source.after.bin'] != raw['source.before.bin']:
++                raise ValueError('actual compiler changed the original HIA input')
++            observation = parse_json(raw['OBSERVATION.json'])
++            if (observation['abi_status'] != 0 or observation['core_status'] != len(reference_raw)
++                    or observation['emitted_output_executed'] is not False):
++                raise ValueError('compiler ABI and Core results differ from the finite expected result')
++            if raw['result.bin'] != struct.pack('<Q', len(reference_raw)) + b'\xa5' * 8:
++                raise ValueError('the complete physical result slot differs')
++            if raw['compiled.bin'] != reference_raw:
++                raise ValueError('complete normal compilation output differs from the retained B chain')
++            if raw['output.bin'] != reference_raw + b'\xa5' * ((1 << 20) - len(reference_raw)):
++                raise ValueError('actual complete output or untouched tail differs')
++            if len(raw['workspace.bin']) != 1 << 20:
++                raise ValueError('actual workspace extent differs')
++            if len(raw['slots.before.bin']) != 48 or raw['slots.before.bin'] != raw['slots.after.bin']:
++                raise ValueError('actual argument slots changed')
++            slots = struct.unpack('<6Q', raw['slots.before.bin'])
++            if slots[1::2] != (477114, 1 << 20, 1 << 20):
++                raise ValueError('actual argument buffer lengths differ')
++            intervals = [(slots[i], slots[i] + slots[i + 1]) for i in (0, 2, 4)]
++            if (any(not 0 < start < end < 1 << 64 for start, end in intervals)
++                    or any(max(a[0], b[0]) < min(a[1], b[1])
++                           for i, a in enumerate(intervals) for b in intervals[i + 1:])):
++                raise ValueError('the caller recorded overlapping or invalid actual argument intervals')
++            record['finite_complete_output_equal_original_B3'] = True
++            record['actual_input'] = pin(raw['source.before.bin'])
++            record['actual_output'] = pin(raw['compiled.bin'])
++            record['observed_argument_intervals_disjoint'] = True
++            record['physical_ownership_general_proof'] = False
++            record['whole_compiler_refinement_proved'] = False
++            record['machine_code_safety_proved'] = False
++        record['success'] = True
++    except BaseException as error:
++        record['first_exception'] = {**error_record(error), 'traceback': traceback.format_exc()}
++    finally:
++        if component is not None:
++            if observed is None:
++                observed = component.last_observation
++            if observed is not None:
++                record['native_component_calls'] = 1
++                record['target_executed'] = True
++                record['observation_files'] = save_observation(out, observed, errors)
++            if component.last_after_error is not None:
++                errors['component_after_observation'] = component.last_after_error
++            try:
++                component.close()
++                record['mapping_closed'] = True
++            except BaseException as error:
++                errors['mapping_close'] = error_record(error)
++        if args.phase == 'compile' and not record['compiler_api_call_attempted']:
++            record['target_executed'] = False
++        if selection is not None:
++            try:
+                 selection.check()
+-                record["selected_identity"] = dict(selection.identity)
+-                record["actual_component_producer"] = {
+-                    key: selected[key] for key in ("source_path", "source_pin", "image_pin",
+-                                                   "compiler_pin", "producer_report_pin", "producer_label")}
+-                record["manifest_is_not_compiler_correctness_proof"] = True
+-            if args.phase.startswith("frontend"):
+-                raw = read_bound("actual_module_json", spec["input"])
+-                request = requests["module_requests"][index]
+-                if wire(request["json_input"]) != raw:
+-                    raise ValueError("frontend input is not the full actual source-bound request")
+-                record["normal_method"] = "NativeCurrentBudgetedCoreFrontend.pack_module"
+-                record["native_call_started"] = True
+-                output = selection.native.pack_module(
+-                    raw, max_nodes=1 << 20, max_depth=128, output_profile=request["output_profile"])
+-                record["native_component_calls"] = 1
+-                record["native_call_returned"] = True
+-                save_raw(out / "output.bin", output)
+-                assembly = packet_assembly(output)
+-                save_raw(out / "packet-assembly.hepta", assembly)
+-                record.update({"input_pin": pin(raw), "output_pin": pin(output),
+-                               "packet_assembly_pin": pin(assembly),
+-                               "output_profile": request["output_profile"]})
+-            elif args.phase.startswith("object"):
+-                packet = read_bound("actual_full_frontend_packet", spec["input"])
+-                record["normal_method"] = "NativeCurrentBudgetedCoreObject.emit_module"
+-                record["input_producer"] = spec["input_producer"]
+-                record["native_call_started"] = True
+-                output = selection.native.emit_module(packet)
+-                record["native_component_calls"] = 1
+-                record["native_call_returned"] = True
+-                save_raw(out / "output.bin", output)
+-                record.update({"input_pin": pin(packet), "output_pin": pin(output),
+-                               "whole_packet_passed_without_repacking": True})
+-            elif args.phase in ("link", "inspect"):
+-                objects = tuple(read_bound("actual_object_" + str(i), row)
+-                                for i, row in enumerate(spec["objects"]))
+-                if len(objects) != 2:
+-                    raise ValueError("the complete 127-function current compiler requires exactly two produced objects")
+-                if args.phase == "link":
+-                    # This is a retained reconstruction of the unchanged normal method's
+-                    # framing, not an interception of ctypes or an alternative entry call.
+-                    frame = (struct.pack("<4Q", LINK_MAGIC, len(objects), len(entry), 3)
+-                             + entry + b"".join(struct.pack("<Q", len(obj)) + obj for obj in objects))
+-                    save_raw(out / "normal-link-frame.bin", frame)
+-                    record.update({"normal_method": "NativeCurrentBudgetedCoreLinker.link",
+-                                   "normal_frame_reconstructed_from_exact_arguments": True,
+-                                   "native_input_intercepted": False, "frame_pin": pin(frame),
+-                                   "entry": entry.decode("ascii"), "argument_count": 3,
+-                                   "object_pins": [pin(obj) for obj in objects],
+-                                   "object_producers": spec["object_producers"]})
+-                    record["native_call_started"] = True
+-                    payload = selection.native.link(objects, entry, argument_count=3)
+-                    record["native_component_calls"] = 1
+-                    record["native_call_returned"] = True
+-                    save_raw(out / "output.bin", payload)
+-                    record["output_pin"] = pin(payload)
+-                else:
+-                    payload = read_bound("actual_link_output", spec["payload"])
+-                    image, descriptor, binding = unpack_linked(payload, objects, entry, 3)
+-                    save_raw(out / "linked-image.elf", image)
+-                    save_raw(out / "descriptor.bin", descriptor)
+-                    save_json(out / "ENTRY.json", binding)
+-                    tables = [object_tables(obj) for obj in objects]
+-                    save_json(out / "OBJECT_TABLES.json", tables)
+-                    record.update({"normal_method": "unpack_linked",
+-                                   "payload_pin": pin(payload), "image_pin": pin(image),
+-                                   "descriptor_pin": pin(descriptor), "entry": binding,
+-                                   "objects": [pin(obj) for obj in objects],
+-                                   "target_image_mapped": False, "target_executed": False,
+-                                   "general_recursive_module_abi_established": False,
+-                                   "pointer_ownership_established": False})
+-            else:
+-                raise ValueError("unknown bounded phase")
+-        if selection is not None:
+-            selection.check()
+-        if not no_ambient_selection():
+-            raise ValueError("ambient source/native selection changed")
+-        record["success"] = True
+-    except BaseException as error:
+-        record["first_exception"] = {**error_record(error), "traceback": traceback.format_exc()}
+-        traceback.print_exc()
+-    finally:
+-        errors = {}
+-        if selection is not None:
+-            try:
+-                selection.check()
+-                record["selected_files_preserved"] = True
+-            except BaseException as error:
+-                record["selected_files_preserved"] = False
+-                errors["selected_files"] = error_record(error)
++                record['selected_files_preserved'] = True
++            except BaseException as error:
++                errors['selected_files_after'] = error_record(error)
+         for label, row in retained.items():
+             try:
+-                _, after = capture(Path(row["path"]))
+-                row["after"] = after
+-                row["unchanged"] = row["before"] == after
+-                if not row["unchanged"]:
+-                    raise ValueError("retained full input or physical identity changed")
++                _, after = capture(Path(row['path']))
++                row['after'] = after
++                row['unchanged'] = after == row['before']
++                if not row['unchanged']:
++                    errors[label] = {'type': 'InputChanged', 'message': row['path']}
+             except BaseException as error:
+                 errors[label] = error_record(error)
+-        record["retained_input_readback"] = retained
+-        loaded = []
+-        if source is not None:
+-            for name, module in sorted(sys.modules.items()):
+-                filename = getattr(module, "__file__", None)
+-                if filename is None:
+-                    continue
+-                path = Path(filename)
+-                if path.is_relative_to(source):
+-                    try:
+-                        raw, observed = capture(path)
+-                        relative = str(path.relative_to(source))
+-                        require_pin(raw, config["source_files"][relative])
+-                        loaded.append({"module": name, "path": relative, "file": observed})
+-                    except BaseException as error:
+-                        errors["loaded:" + name] = error_record(error)
+-        record["loaded_source_file_observations"] = loaded
+-        record["executed_python_code_attested"] = False
++        if record.get('no_ambient_selection_before'):
++            try:
++                record['no_ambient_selection_after'] = no_ambient_selection()
++                if not record['no_ambient_selection_after']:
++                    raise ValueError('ambient helper or admission state changed')
++            except BaseException as error:
++                errors['ambient_selection_after'] = error_record(error)
++        record['retained_inputs'] = retained
++        record['finally_errors'] = errors
++        record['elapsed_ns'] = time.monotonic_ns() - started
++        record['success'] = bool(record['success'] and 'first_exception' not in record and not errors)
+         try:
+-            record["no_ambient_selection_after"] = source is not None and no_ambient_selection()
++            save_json(out / 'CHILD_RESULT.json', record)
+         except BaseException as error:
+-            errors["ambient_after"] = error_record(error)
+-            record["no_ambient_selection_after"] = False
+-        record["finally_errors"] = errors
+-        record["success"] = bool(record["success"] and not errors and record["no_ambient_selection_after"])
+-        record["elapsed_ns"] = time.monotonic_ns() - started
+-        try:
+-            save_json(out / "CHILD_RESULT.json", record)
+-        except BaseException as error:
+-            record["success"] = False
+-            print(json.dumps({"unwritten_child_result": record,
+-                              "write_error": error_record(error)}, sort_keys=True))
+-    return 0 if record["success"] else 1
+-
+-
+-if __name__ == "__main__":
++            record['success'] = False
++            print(json.dumps({'unwritten_child_result': record, 'write_error': error_record(error)}, sort_keys=True))
++        print(json.dumps({key: record.get(key) for key in (
++            'phase', 'success', 'native_component_calls', 'target_executed',
++            'emitted_output_executed', 'first_exception', 'finally_errors')}, sort_keys=True))
++    return 0 if record['success'] else 1
++
++
++if __name__ == '__main__':
+     raise SystemExit(main())
