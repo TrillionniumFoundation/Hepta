@@ -1,0 +1,13 @@
+--- attempt001/read_public_custody.py
++++ attempt002/read_public_custody.py
+@@ -9,7 +9,9 @@
+ PLAN = json.loads((ROOT/'PUBLIC_PLAN.json').read_bytes())
+ 
+ def git(*args):
+-    return subprocess.check_output(['git','--git-dir='+PLAN['git_dir'],*args])
++    return subprocess.check_output(['git','-c','credential.helper=',
++        '-c','http.sslVerify=true','-c','http.sslCAInfo=/opt/codex/browser-runtime/acs-proxy-ca-bundle.pem',
++        '--git-dir='+PLAN['git_dir'],*args])
+ 
+ def pin(raw):
+     return dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),
