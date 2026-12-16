@@ -1,0 +1,188 @@
+{
+  "cleanup_grace_seconds": [
+    3,
+    3
+  ],
+  "executed_python_code_attested": false,
+  "fixed_after": {
+    "INPUTS": {
+      "bytes": 3074,
+      "bytes_stat": 3074,
+      "ctime_ns": 1797424537860342531,
+      "device": 39,
+      "gid": 1000,
+      "git_blob": "aefc75a66df8251728298d77acf841113247afc5",
+      "inode": 3950,
+      "mode": 420,
+      "mtime_ns": 1797424537860342531,
+      "nlink": 1,
+      "path": "/tmp/hia-owned-native-input-normal-stage-001/INPUTS.json",
+      "sha256": "3cbece32b517f0f5862220fe405a9501a56ace16423fc88e62657ef3b8999323",
+      "uid": 1000
+    },
+    "interpreter": {
+      "bytes": 13363368,
+      "bytes_stat": 13363368,
+      "ctime_ns": 1797335243000000000,
+      "device": 27,
+      "gid": 65534,
+      "git_blob": "fc1b02c448b9d7b4e425bb1b33437054a674e437",
+      "inode": 9223372036854867618,
+      "mode": 493,
+      "mtime_ns": 1797335243000000000,
+      "nlink": 1,
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "sha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796",
+      "uid": 65534
+    },
+    "observer": {
+      "bytes": 9849,
+      "bytes_stat": 9849,
+      "ctime_ns": 1797424537873042492,
+      "device": 39,
+      "gid": 1000,
+      "git_blob": "83265aa092f121a30971439047fd2654c1d07307",
+      "inode": 3951,
+      "mode": 420,
+      "mtime_ns": 1797424537873042492,
+      "nlink": 1,
+      "path": "/tmp/hia-owned-native-input-normal-stage-001/observe_data_controls.py",
+      "sha256": "dbe8df93867ba21c8e840e82c2c32a2875d10a84524a6690c4ca4d0e75b1de6e",
+      "uid": 1000
+    }
+  },
+  "fixed_before": {
+    "INPUTS": {
+      "bytes": 3074,
+      "bytes_stat": 3074,
+      "ctime_ns": 1797424537860342531,
+      "device": 39,
+      "gid": 1000,
+      "git_blob": "aefc75a66df8251728298d77acf841113247afc5",
+      "inode": 3950,
+      "mode": 420,
+      "mtime_ns": 1797424537860342531,
+      "nlink": 1,
+      "path": "/tmp/hia-owned-native-input-normal-stage-001/INPUTS.json",
+      "sha256": "3cbece32b517f0f5862220fe405a9501a56ace16423fc88e62657ef3b8999323",
+      "uid": 1000
+    },
+    "interpreter": {
+      "bytes": 13363368,
+      "bytes_stat": 13363368,
+      "ctime_ns": 1797335243000000000,
+      "device": 27,
+      "gid": 65534,
+      "git_blob": "fc1b02c448b9d7b4e425bb1b33437054a674e437",
+      "inode": 9223372036854867618,
+      "mode": 493,
+      "mtime_ns": 1797335243000000000,
+      "nlink": 1,
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "sha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796",
+      "uid": 65534
+    },
+    "observer": {
+      "bytes": 9849,
+      "bytes_stat": 9849,
+      "ctime_ns": 1797424537873042492,
+      "device": 39,
+      "gid": 1000,
+      "git_blob": "83265aa092f121a30971439047fd2654c1d07307",
+      "inode": 3951,
+      "mode": 420,
+      "mtime_ns": 1797424537873042492,
+      "nlink": 1,
+      "path": "/tmp/hia-owned-native-input-normal-stage-001/observe_data_controls.py",
+      "sha256": "dbe8df93867ba21c8e840e82c2c32a2875d10a84524a6690c4ca4d0e75b1de6e",
+      "uid": 1000
+    }
+  },
+  "fixed_errors": {},
+  "full_repository_checked": false,
+  "native_vm_worker_or_installer_executed": false,
+  "process": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-I",
+      "-B",
+      "-c",
+      "import hashlib,json,sys,unittest\nfrom pathlib import Path\nsys.path.insert(0,sys.argv[2])\nselector='tests.test_hia_owned_native_input_stage.OwnedNativeInputStageDataTests'\nsuite=unittest.defaultTestLoader.loadTestsFromName(selector)\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nvalue={'tests_run':result.testsRun,'failures':len(result.failures),'errors':len(result.errors),'skipped':len(result.skipped),'successful':result.wasSuccessful(),'selector':selector,'project_modules':{}}\nfor name in ('tests.test_hia_owned_native_input_inventory','tests.test_hia_owned_native_input_stage','tools.hia_owned_native_input_inventory','tools.hia_owned_native_input_stage','tools.hia_native_cold_chain'):\n module=sys.modules.get(name)\n if module is not None:\n  path=Path(module.__file__).resolve();raw=path.read_bytes()\n  value['project_modules'][name]={'path':str(path),'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}\nPath(sys.argv[1]).write_text(json.dumps(value,indent=2,sort_keys=True)+'\\n')\nraise SystemExit(0 if result.wasSuccessful() and result.testsRun==5 and not result.skipped else 1)\n",
+      "/tmp/hia-owned-native-input-normal-stage-001/controls-attempt-001/TESTS.json",
+      "/tmp/hia-owned-native-input-normal-stage-001/source"
+    ],
+    "cleanup": [],
+    "cleanup_errors": [],
+    "cleanup_grace_seconds": [
+      3,
+      3
+    ],
+    "cwd": "/tmp/hia-owned-native-input-normal-stage-001/source",
+    "exception": null,
+    "historical_descendant_inventory_complete": false,
+    "process_group_present_after_cleanup": false,
+    "residual_process_group_after_root_wait": false,
+    "returncode": 0,
+    "root_process_reaped": true,
+    "stderr": {
+      "bytes": 1108,
+      "git_blob": "dc25810710bb6f98712514185f410e58990e43ce",
+      "sha256": "6513067edd9d433f8bd4bf0f3662edf977baeab0d530084eee12dd6f9c51f1cf"
+    },
+    "stdout": {
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "successful": true,
+    "timed_out": false,
+    "timeout_seconds": 180,
+    "wall_ns": 314998142
+  },
+  "process_limit_seconds": 180,
+  "product_qualification_inherited": false,
+  "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+  "schema": "hepta.owned-normal-stage-data-controls.result.v1",
+  "source_base": "dba1b679f22878118256252924d4ef29997c922a",
+  "source_candidate": "d9621e84531b96b34b69177cfc0cc64d955e36dc",
+  "source_scope": "Eleven actual files; five explicit command-double data tests. No full repository or product execution qualification.",
+  "source_tree": "40a757adf46ebb36b7880a9e22163dec2b1cc329",
+  "source_unchanged": true,
+  "status": "PASS",
+  "tests": {
+    "errors": 0,
+    "failures": 0,
+    "project_modules": {
+      "tests.test_hia_owned_native_input_inventory": {
+        "bytes": 12935,
+        "path": "/tmp/hia-owned-native-input-normal-stage-001/source/tests/test_hia_owned_native_input_inventory.py",
+        "sha256": "c0261329a6149d7972bf30d42b32c300e7bacba253adfe6697f1488223e6b17f"
+      },
+      "tests.test_hia_owned_native_input_stage": {
+        "bytes": 13702,
+        "path": "/tmp/hia-owned-native-input-normal-stage-001/source/tests/test_hia_owned_native_input_stage.py",
+        "sha256": "e5bad9ed4a839c2cea2603d6717e4e5a6e6f4389b748e34714d5f56ef9197160"
+      },
+      "tools.hia_native_cold_chain": {
+        "bytes": 41972,
+        "path": "/tmp/hia-owned-native-input-normal-stage-001/source/tools/hia_native_cold_chain.py",
+        "sha256": "9e9aee3f8dc05fdc8da7127141eaccf39e9b7086a9976261af3bca861fd2a99c"
+      },
+      "tools.hia_owned_native_input_inventory": {
+        "bytes": 13905,
+        "path": "/tmp/hia-owned-native-input-normal-stage-001/source/tools/hia_owned_native_input_inventory.py",
+        "sha256": "31a1471e520b0012403802641b62fb31c597238549ffea9eff227ddd435f1a3c"
+      },
+      "tools.hia_owned_native_input_stage": {
+        "bytes": 19594,
+        "path": "/tmp/hia-owned-native-input-normal-stage-001/source/tools/hia_owned_native_input_stage.py",
+        "sha256": "b7d6c9e62d61d419966b21d6c50d55773111e2fe5959cf347de6ad2b2ca1b426"
+      }
+    },
+    "selector": "tests.test_hia_owned_native_input_stage.OwnedNativeInputStageDataTests",
+    "skipped": 0,
+    "successful": true,
+    "tests_run": 5
+  },
+  "wall_ns": 531571307
+}

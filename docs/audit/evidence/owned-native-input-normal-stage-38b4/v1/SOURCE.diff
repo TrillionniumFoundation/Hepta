@@ -1,0 +1,787 @@
+--- a/MANIFEST.in
++++ b/MANIFEST.in
+@@ -1,6 +1,9 @@
+ include docs/HIA_OWNED_NATIVE_INPUT_INVENTORY.md
+ include tests/test_hia_owned_native_input_inventory.py
+ include tools/hia_owned_native_input_inventory.py
++include docs/HIA_OWNED_NATIVE_INPUT_NORMAL_STAGE.md
++include tests/test_hia_owned_native_input_stage.py
++include tools/hia_owned_native_input_stage.py
+ include tests/fixtures/hia_retained393_unified_sources_v1.json
+ include tests/test_hia_proof_source_inventory.py
+ include tests/hia_verified_fixture_sources.py
+--- /dev/null
++++ b/docs/HIA_OWNED_NATIVE_INPUT_NORMAL_STAGE.md
+@@ -0,0 +1,99 @@
++# Normal installation-owned native inputs
++
++`tools.hia_native_cold_chain` has an explicit optional
++`--installed-input-profile owned-native-inputs-v1` selection. The default
++`external` selection retains the existing cold, post-bootstrap, release,
++installation, verification and installed-source-rebuild behavior.
++
++The selected stage starts **after** that complete existing chain has written
++its original `qualification.json`. It is incompatible with `--stop-after-cold`
++and requires the ordinary HIASET01 collection domain. The new stage never sets
++the original chain's pass flags in advance, rewrites its final receipt, or
++reinterprets an earlier failed chain as a successful one. An added-stage failure
++produces a separate failure and leaves the completed original receipt intact.
++
++## Actual normal consumers
++
++The stage reads and externally binds the original chain and construction
++receipts, the complete native source map and every declared source file, the
++actual B3/cold pair, the constructed source exporter, and the complete ordinary
++collection. `hia_owned_native_input_inventory.bind_inventory` checks those
++relationships before any product command. Its content inventory is not an
++installation receipt.
++
++The new stage then uses these existing normal interfaces:
++
++1. `hia_native_cold_export` with an explicit `--owned-exporter` copy. This
++   optional selection requires full bytes equal to the constructed exporter and
++   preserves the original two native export modes, request format, sealed input
++   descriptors and their 60-second limits. The host export invocation has a
++   180-second normal chain owner. The original export receipt is retained; the
++   resulting `run` directory is relocated to `owned/project` with that move
++   recorded explicitly.
++2. The actual original `hia-release-set install` followed by the new installed
++   `hia-release-set verify`, both with the original full collection as stdin.
++   Each uses the existing 360-second normal chain bound. Every installed member
++   is then checked against the complete collection inventory, including modes.
++3. The actual newly installed `hia-release-build` with `--compiler`,
++   `--cold-report` and `--source` all beneath the new owned tree. The native
++   `--timeout-seconds 1800` and its existing 1830-second outer observation are
++   retained. Its full receipt must equal the original installed rebuild receipt;
++   its complete rebuilt collection must equal the original collection.
++
++The normal `capture_chain_command` owner is reused without changing its
++implementation, process-group cleanup, environment or terminal-stream handling.
++The stage does not introduce another executable entry fixture, owner,
++descriptor-injection protocol, namespace or host security configuration.
++
++## Input layout and physical observations
++
++The content inventory selects `owned/project/source`, six fixed control paths
++(including B3, the cold report, source map, two original receipts and exporter),
++and every ordinary member below `owned/depot/<collection-sha256>`.
++`owned/installation.json` retains the inventory itself. All data are read-only
++and executable images retain their original executable mode.
++
++The new output must be separate from both original source roots. Before the
++owned rebuild, the observer reads every expected file and checks the actual
++closed file set, content, mode, ownership, single-link constraint and physical
++identity. It records directory identities as well. Its `finally` block attempts
++every owned input and every captured original input even after an earlier
++failure, saving all observed discrepancies. The original chain and construction
++receipt identities are included. The output capacity check retains 256 MiB
++after the complete proposed owned tree and one rebuilt collection; original
++per-file, 1 MiB inventory and 512 MiB/384-member collection bounds are unchanged.
++
++## Scope of a result
++
++Successful normal execution establishes that the declared native input paths
++used by this invocation are the actual installation-owned files and that their
++complete bytes remain unchanged. The host driver still runs from the original
++source checkout, which the enclosing normal qualification must observe.
++This stage does not attest executed Python code or a whole repository snapshot.
++
++The stage does not make the original source, logs or other paths inaccessible.
++Accordingly, `origin_unavailability_observed` and
++`isolated_independence_qualified` remain **false**, including after a successful
++owned-input rebuild. It does not declare whole delivery, Worker activation or a
++general sandbox guarantee. Those obligations require their own real normal
++observations; neither the inventory nor this new receipt supplies them.
++
++The five source-data controls use explicit command test doubles with inert
++ASCII image buffers. They cover owned argv and complete receipt binding,
++preservation of the original receipt after a new-command failure, complete
++final observations after multiple missing inputs, pre-materialization receipt
++commitments, and rejection of altered layouts or overlapping outputs. These
++controls do not compile, export, install or execute any image.
++
++## Source and generation order
++
++This optional host callsite is a new source candidate. It does not inherit the
++normal package or cold qualifications of its parent. The ordinary current-Core
++prepare must first generate its actual plans, metadata and native support using
++the matching producer inputs. The resulting source must then be frozen with
++the package reader unbound and the two generated package data files absent;
++the normal package author/check/eight full-source methods bind the final tree.
++Construction, export and the complete cold/ordinary chain use that resulting
++source. This appended stage requires the real completed chain receipt from
++that same run. No support identity or earlier receipt may be edited to break
++this dependency order.
+--- /dev/null
++++ b/tests/test_hia_owned_native_input_stage.py
+@@ -0,0 +1,231 @@
++"""Data controls: every command is an explicit test double; no image is run."""
++from pathlib import Path
++import ast
++import copy
++import json
++import os
++import tempfile
++import unittest
++from unittest.mock import patch
++from tools import hia_owned_native_input_stage as subject
++from tools import hia_owned_native_input_inventory as inventory
++from tests.test_hia_owned_native_input_inventory import fixture, encoded, identity
++
++def write(path, raw, mode=0o400):
++    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
++    path.write_bytes(raw)
++    path.chmod(mode)
++
++class NormalDataFixture:
++    def __init__(self, root):
++        self.root, self.data = root, fixture()
++        self.normal, self.build, self.preparation = (
++            root / 'normal', root / 'construction', root / 'preparation')
++        self.source, self.native_source = root / 'full-source', root / 'native-source'
++        for directory in (self.normal, self.build, self.preparation, self.source, self.native_source):
++            directory.mkdir(mode=0o700)
++        self.package = self.normal / 'release/store.hiapack'
++        self.cold = self.normal / 'cold/final-cold.json'
++        self.compiler = self.cold.parent / 'qualification/base/B3.flat'
++        self.exporter = self.build / 'toolchain/hia-cold-source-export'
++        self.chain_path, self.construction_path = (
++            self.normal / 'qualification.json', self.build / 'qualification.json')
++        self.output = self.normal / 'owned-input-stage'
++        self.members, collection = subject.chain.collection_members(
++            self.data['package_raw'], identity(self.data['package_raw'])['sha256'])
++        self.digest = identity(self.data['package_raw'])['sha256']
++        self.installed = self.normal / 'depot' / self.digest
++        self.baseline = encoded(dict(schema='hepta.hia.release-set-finalize.v1',
++            **identity(self.data['package_raw']), files=len(self.members),
++            volumes=collection['volumes'], published=True, source_attested=True))
++        preparation_raw = encoded({'passed': True, 'scope': 'synthetic-data-control'})
++        basis, construction = map(json.loads, (self.data['chain_raw'], self.data['construction_raw']))
++        basis.update(source=str(self.source), native_source=str(self.native_source),
++            installed_rebuild={'receipt': identity(self.baseline)})
++        basis['cold']['path'] = str(self.cold)
++        basis['ordinary_release']['path'] = str(self.package)
++        basis['installation']['root'] = str(self.installed)
++        construction['preparation'] = identity(preparation_raw)
++        self.data.update(chain_raw=encoded(basis), construction_raw=encoded(construction))
++        self.data['chain_sha256'] = identity(self.data['chain_raw'])['sha256']
++        self.data['construction_sha256'] = identity(self.data['construction_raw'])['sha256']
++        for path, raw, mode in (
++            (self.chain_path, self.data['chain_raw'], 0o600),
++            (self.construction_path, self.data['construction_raw'], 0o600),
++            (self.preparation / 'report.json', preparation_raw, 0o400),
++            (self.preparation / 'source-manifest.hiasxm', self.data['source_manifest_raw'], 0o400),
++            (self.build / 'toolchain/source.manifest.hiasxm', self.data['source_manifest_raw'], 0o400),
++            (self.cold, self.data['cold_raw'], 0o400),
++            (self.compiler, self.data['compiler_raw'], 0o400),
++            (self.exporter, self.data['exporter_raw'], 0o500),
++            (self.package, self.data['package_raw'], 0o400),
++            (self.normal / 'installed-source-rebuild.stdout', self.baseline, 0o400),
++        ):
++            write(path, raw, mode)
++        for name, raw in self.data['source_bytes'].items():
++            write(self.native_source / name, raw)
++        for name, row in self.members.items():
++            write(self.installed / name,
++                  self.data['package_raw'][row['offset']:row['offset'] + row['bytes']], row['mode'])
++        self.installed.chmod(0o500)
++        self.original = {str(p): (p.read_bytes(), subject._physical(p.lstat()))
++                         for p in (self.chain_path, self.construction_path)}
++        self.calls = []
++
++    def arguments(self):
++        return dict(chain_path=self.chain_path, chain_sha256=self.data['chain_sha256'],
++            construction_path=self.construction_path,
++            construction_sha256=self.data['construction_sha256'],
++            preparation=self.preparation, output=self.output)
++
++    def command_double(self, test, *, fail_rebuild=False, missing_after=()):
++        def command(label, argv, output, report, save, *, timeout, packet_path=None):
++            # No delegation or fallback to the real process/entry owner exists.
++            test.assertEqual(output, self.output)
++            argv = list(map(str, argv))
++            self.calls.append(dict(label=label, argv=argv, timeout=timeout))
++            report['commands'].append(dict(data_test_double=True, label=label, argv=argv))
++            save()
++            owned = self.output / 'owned'
++            if label == 'owned-source-export':
++                test.assertEqual(timeout, 180)
++                test.assertIsNone(packet_path)
++                script = ast.parse(argv[-1])
++                assignments = [node for node in script.body if isinstance(node, ast.Assign)
++                    and isinstance(node.targets[0], ast.Attribute)
++                    and node.targets[0].attr == 'argv']
++                test.assertEqual(len(assignments), 1)
++                export_argv = ast.literal_eval(assignments[0].value)
++                test.assertEqual(export_argv[0], 'tools.hia_native_cold_export')
++                options = dict(zip(export_argv[1::2], export_argv[2::2]))
++                test.assertEqual(options['--source'], str(self.native_source))
++                test.assertEqual(options['--owned-exporter'], str(owned / inventory.CONTROL_PATHS['exporter']))
++                target = Path(options['--output'])
++                for name, raw in self.data['source_bytes'].items():
++                    write(target / 'run/source' / name, raw)
++                receipt = dict(passed=True, source_head='a' * 40,
++                    current_source_count=len(self.data['source_bytes']),
++                    manifest=identity(self.data['source_manifest_raw']), exporter=identity(self.data['exporter_raw']),
++                    owned_exporter_path=options['--owned-exporter'],
++                    all_exported_files_exact=True, no_legacy_language_files=True,
++                    no_compiled_images=True, construction_input_sources_unchanged=True,
++                    cases=[{'mode': n, 'passed': True} for n in (0, 1)],
++                    native_only_copy=str(target / 'run/source'))
++                write(target / 'qualification.json', encoded(receipt))
++                return b'synthetic source-export transcript\n'
++            if label in ('owned-depot-install', 'owned-depot-verify'):
++                test.assertEqual(timeout, 360)
++                test.assertEqual(packet_path, self.package)
++                operation = label.rsplit('-', 1)[1]
++                expected_entry = (self.installed if operation == 'install' else owned / 'depot' / self.digest) / 'hia-release-set'
++                test.assertEqual(argv, [str(expected_entry), operation, str(owned / 'depot'), self.digest])
++                if operation == 'install':
++                    for name, row in self.members.items():
++                        write(owned / 'depot' / self.digest / name,
++                              self.data['package_raw'][row['offset']:row['offset'] + row['bytes']], row['mode'])
++                    (owned / 'depot' / self.digest).chmod(0o500)
++                return encoded(dict(schema='hepta.hia.release-set-install.v1',
++                    **identity(self.data['package_raw']), files=len(self.members), volumes=1,
++                    published=operation == 'install'))
++            test.assertEqual(label, 'owned-input-rebuild')
++            test.assertEqual(timeout, 1830)
++            test.assertIsNone(packet_path)
++            for position in (0, 4, 6, 8):
++                test.assertTrue(Path(argv[position]).is_relative_to(owned))
++            test.assertEqual(Path(argv[4]).read_bytes(), self.data['compiler_raw'])
++            test.assertEqual(Path(argv[6]).read_bytes(), self.data['cold_raw'])
++            test.assertEqual(argv[9:], ['--timeout-seconds', '1800'])
++            for name, raw in self.data['source_bytes'].items():
++                test.assertEqual((Path(argv[8]) / name).read_bytes(), raw)
++            if fail_rebuild:
++                raise ValueError('synthetic normal-command failure')
++            write(Path(argv[2]) / 'store.hiapack', self.data['package_raw'])
++            for name in missing_after:
++                (owned / name).unlink()
++            return self.baseline
++        return command
++
++class OwnedNativeInputStageDataTests(unittest.TestCase):
++    def setUp(self):
++        self.temp = tempfile.TemporaryDirectory(prefix='hia-owned-stage-data-')
++        self.root = Path(self.temp.name).resolve()
++        self.case = NormalDataFixture(self.root)
++
++    def tearDown(self):
++        for directory, dirs, unused in os.walk(self.root):
++            Path(directory).chmod(0o700)
++            for name in dirs:
++                (Path(directory) / name).chmod(0o700)
++        self.temp.cleanup()
++
++    def assert_originals(self):
++        for name, (raw, stamp) in self.case.original.items():
++            path = Path(name)
++            self.assertEqual(path.read_bytes(), raw)
++            self.assertEqual(subject._physical(path.lstat()), stamp)
++
++    def test_normal_data_handoff_binds_owned_argv_and_unchanged_receipts(self):
++        with patch.object(subject, '_command', self.case.command_double(self)):
++            result = subject.run_owned_stage(**self.case.arguments())
++        self.assertEqual([r['label'] for r in self.case.calls],
++            ['owned-source-export', 'owned-depot-install', 'owned-depot-verify', 'owned-input-rebuild'])
++        self.assertEqual([r['timeout'] for r in self.case.calls], [180, 360, 360, 1830])
++        self.assertTrue(result['passed'] and result['owned_tree_unchanged'])
++        self.assertTrue(result['all_original_inputs_reobserved'])
++        self.assertFalse(result['original_chain_rewritten'])
++        self.assertFalse(result['origin_unavailability_observed'])
++        self.assertFalse(result['isolated_independence_qualified'])
++        self.assertFalse(result['execution_code_attested'])
++        self.assert_originals()
++
++    def test_failed_added_command_preserves_successful_original_receipts(self):
++        with patch.object(subject, '_command', self.case.command_double(self, fail_rebuild=True)):
++            with self.assertRaisesRegex(ValueError, 'original chain and all new evidence retained'):
++                subject.run_owned_stage(**self.case.arguments())
++        result = json.loads((self.case.output / 'qualification.json').read_bytes())
++        self.assertFalse(result['passed'])
++        self.assertFalse(result['native_input_rebuild_passed'])
++        self.assertIn('synthetic normal-command failure', result['error'])
++        self.assertTrue(result['owned_tree_unchanged'])
++        self.assertTrue(result['original_chain_unchanged'])
++        self.assert_originals()
++
++    def test_final_observation_records_each_missing_owned_input(self):
++        missing = (inventory.CONTROL_PATHS['compiler'], inventory.CONTROL_PATHS['cold'])
++        with patch.object(subject, '_command', self.case.command_double(self, missing_after=missing)):
++            with self.assertRaises(ValueError):
++                subject.run_owned_stage(**self.case.arguments())
++        result = json.loads((self.case.output / 'qualification.json').read_bytes())
++        after = json.loads((self.case.output / 'OWNED_AFTER.json').read_bytes())
++        self.assertTrue(set(missing).issubset(after['errors']))
++        self.assertFalse(result['passed'])
++        self.assertFalse(result['owned_tree_unchanged'])
++        self.assertTrue(result['all_original_inputs_reobserved'])
++        self.assert_originals()
++
++    def test_bad_original_commitment_rejects_before_any_materialization(self):
++        arguments = self.case.arguments()
++        arguments['chain_sha256'] = '0' * 64
++        with patch.object(subject, '_command', side_effect=AssertionError('no commands permitted')):
++            with self.assertRaisesRegex(ValueError, 'before output creation'):
++                subject.run_owned_stage(**arguments)
++        self.assertFalse(self.case.output.exists())
++        self.assert_originals()
++
++    def test_closed_layout_and_disjoint_output_remain_required(self):
++        bound = json.loads(inventory.bind_inventory(**self.case.data))
++        owned, result = self.case.output / 'owned', self.case.output / 'rebuilt'
++        for change in ('source', 'compiler', 'depot', 'inside-output', 'ancestor-output', 'relative-owned'):
++            with self.subTest(change=change):
++                value, actual_owned, actual_result = copy.deepcopy(bound), owned, result
++                if change == 'source': value['source_root'] = str(self.case.native_source)
++                elif change == 'compiler': value['controls']['compiler'] = str(self.case.compiler)
++                elif change == 'depot': value['native_root'] = 'depot/../outside'
++                elif change == 'inside-output': actual_result = owned / 'rebuilt'
++                elif change == 'ancestor-output': actual_result = owned.parent
++                else: actual_owned = Path('relative-owned')
++                with self.assertRaises(ValueError):
++                    subject._rebuild_argv(actual_owned, actual_result, value)
++
++if __name__ == '__main__':
++    unittest.main(verbosity=2)
+--- a/tools/hia_native_cold_chain.py
++++ b/tools/hia_native_cold_chain.py
+@@ -374,7 +374,11 @@
+                         help="Qualify the full native cold compiler only; do not claim release, install or rebuild qualification.")
+     parser.add_argument("--cold-storage", type=Path,
+                         help="New private directory for native cold data and its external evidence; executables remain in --output.")
++    parser.add_argument("--installed-input-profile", choices=("external", "owned-native-inputs-v1"),
++                        default="external", help="Append the explicit normal owned-input stage after preserving the original complete chain receipt.")
+     args = parser.parse_args()
++    if args.stop_after_cold and args.installed_input_profile != "external":
++        parser.error("owned inputs require the complete original chain, including its external-input installed rebuild")
+     source = args.source.resolve(strict=True)
+     head = subprocess.check_output(["/usr/bin/git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
+     assert head == args.head
+@@ -402,6 +406,8 @@
+     post_plan_raw = regular(source / post_plan_name)
+     post_plan, release_format = admit_release_plan(post_plan_raw, source_pins[post_plan_name], args.release_format)
+     collection_mode = release_format == "collection"
++    if args.installed_input_profile != "external" and not collection_mode:
++        parser.error("owned-native-inputs-v1 preserves the complete ordinary collection domain")
+     package_limit = COLLECTION_LIMIT if collection_mode else 268435456
+     installer_name = "hia-release-set" if collection_mode else "hia-release"
+     assert len(post_plan["stages"]) == 1 and post_plan["maximum_stage_imports"] <= 64
+@@ -674,6 +680,21 @@
+         save()
+         raise
+ 
++    if args.installed_input_profile == "owned-native-inputs-v1":
++        from tools.hia_owned_native_input_stage import run_owned_stage
++        original_chain_path = output / "qualification.json"
++        original_chain_raw = regular(original_chain_path, 1048576)
++        original_construction_path = args.build / "qualification.json"
++        original_construction_raw = regular(original_construction_path, 1048576)
++        owned_report = run_owned_stage(
++            chain_path=original_chain_path, chain_sha256=sha256(original_chain_raw).hexdigest(),
++            construction_path=original_construction_path,
++            construction_sha256=sha256(original_construction_raw).hexdigest(),
++            preparation=args.preparation, output=output / "owned-input-stage")
++        assert regular(original_chain_path, 1048576) == original_chain_raw
++        assert owned_report["passed"] and owned_report["native_input_rebuild_passed"]
++        print("CURRENT_NATIVE_OWNED_INPUT_NORMAL_STAGE_PASS", head, flush=True)
++
+ 
+ if __name__ == "__main__":
+     main()
+--- a/tools/hia_native_cold_export.py
++++ b/tools/hia_native_cold_export.py
+@@ -10,6 +10,8 @@
+     p=argparse.ArgumentParser(description=__doc__)
+     for name in ("source","build","preparation","output"):
+         p.add_argument("--"+name,type=Path,required=True)
++    p.add_argument("--owned-exporter",type=Path,
++        help="Use this installation-owned copy only when its complete bytes equal the constructed exporter.")
+     a=p.parse_args()
+     source=a.source.resolve(strict=True)
+     build=json.loads((a.build/"qualification.json").read_bytes())
+@@ -17,6 +19,14 @@
+     assert build["passed"] and prep["passed"]
+     assert build["preparation"]["sha256"]==sha256((a.preparation/"report.json").read_bytes()).hexdigest()
+     tc=a.build/"toolchain";exporter=tc/"hia-cold-source-export"
++    owned_exporter_before=None
++    if a.owned_exporter is not None:
++        from tools.hia_native_cold_chain import regular
++        exporter=a.owned_exporter.absolute()
++        owned_raw=regular(exporter,67108864,mode=0o500)
++        owned_stat=exporter.lstat()
++        owned_exporter_before=(owned_raw,owned_stat.st_dev,owned_stat.st_ino,owned_stat.st_mode,
++            owned_stat.st_uid,owned_stat.st_nlink,owned_stat.st_mtime_ns,owned_stat.st_ctime_ns)
+     assert pin(exporter.read_bytes())==build["installed"]["hia-cold-source-export"]
+     packet=(tc/"source.manifest.hiasxm").read_bytes()
+     assert pin(packet)==build["source_manifest"]
+@@ -33,6 +43,8 @@
+         "build":{"path":str(a.build/"qualification.json"),**pin((a.build/"qualification.json").read_bytes())},
+         "driver":{"path":__file__,**pin(Path(__file__).read_bytes())}}
+     def save():(d/"qualification.json").write_text(json.dumps(report,indent=2,sort_keys=True)+"\n")
++    if a.owned_exporter is not None:
++        report["owned_exporter_path"]=str(exporter)
+     def mem(raw):
+         fd=os.memfd_create("hia-native-source-export-input",os.MFD_ALLOW_SEALING)
+         os.fchmod(fd,0o600);view=memoryview(raw)
+@@ -77,6 +89,11 @@
+         assert actual==set(files)
+         for name,digest in files.items():
+             assert sha256((source/name).read_bytes()).hexdigest()==digest,name
++        if owned_exporter_before is not None:
++            owned_raw=regular(exporter,67108864,mode=0o500)
++            owned_stat=exporter.lstat()
++            assert owned_exporter_before==(owned_raw,owned_stat.st_dev,owned_stat.st_ino,owned_stat.st_mode,
++                owned_stat.st_uid,owned_stat.st_nlink,owned_stat.st_mtime_ns,owned_stat.st_ctime_ns)
+         report.update(passed=True,all_exported_files_exact=True,no_legacy_language_files=True,
+             no_compiled_images=True,manifest=pin(packet),exporter=pin(exporter.read_bytes()),
+             source_bytes=sum((run/"source"/n).stat().st_size for n in files),
+--- /dev/null
++++ b/tools/hia_owned_native_input_stage.py
+@@ -0,0 +1,331 @@
++"""Optional normal owned-input stage after an unchanged completed native chain.
++
++This is a normal source/export/install/rebuild consumer, not a diagnostic entry
++fixture. It does not create a namespace or change system security policy.
++Its receipt keeps origin-unavailability and isolated-independence unqualified.
++"""
++from pathlib import Path
++from hashlib import sha256
++import json
++import os
++import re
++import stat
++import sys
++import traceback
++
++from tools import hia_native_cold_chain as chain
++from tools.hia_owned_native_input_inventory import (
++    bind_inventory, CONTROL_PATHS, MAX_FILE, MAX_PACKAGE, pin, require,
++)
++
++PROFILE = 'owned-native-inputs-v1'
++MANIFEST = 'installation.json'
++
++def _json(raw):
++    return chain.read_json(raw)
++
++def _encode(value):
++    return (json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()
++
++def _physical(value):
++    return (value.st_dev, value.st_ino, value.st_mode, value.st_uid, value.st_gid,
++            value.st_nlink, value.st_size, value.st_mtime_ns, value.st_ctime_ns)
++
++def _capture(path, maximum=MAX_FILE, *, mode=None, single_link=True):
++    path = Path(path)
++    before = path.lstat()
++    raw = chain.regular(path, maximum, single_link=single_link, mode=mode)
++    after = path.lstat()
++    require(_physical(before) == _physical(after), 'input identity changed: ' + str(path))
++    return raw, dict(path=str(path), physical=list(_physical(after)), **pin(raw))
++
++def _write(path, raw, mode=0o400):
++    require(type(raw) is bytes, 'immutable transport bytes required')
++    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
++    require(not any(p.is_symlink() for p in (path, *path.parents)), 'transport path is a symlink')
++    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC | os.O_NOFOLLOW, 0o600)
++    with os.fdopen(fd, 'wb') as stream:
++        stream.write(raw)
++        stream.flush()
++        os.fchmod(stream.fileno(), mode)
++        os.fsync(stream.fileno())
++    require(_capture(path, max(MAX_FILE, len(raw)), mode=mode)[0] == raw,
++            'complete transport readback differs')
++
++def _snapshot(root, expected, manifest_raw):
++    files, directories, errors = {}, {}, {}
++    def failed(error):
++        errors[str(error.filename)] = repr(error)
++    actual = []
++    for directory, dirs, names in os.walk(root, followlinks=False, onerror=failed):
++        directory_path = Path(directory)
++        try:
++            value = directory_path.lstat()
++            require(stat.S_ISDIR(value.st_mode) and value.st_uid == os.geteuid()
++                    and not stat.S_IMODE(value.st_mode) & 0o022,
++                    'owned directory identity or permissions differ')
++            directories[directory_path.relative_to(root).as_posix()] = list(_physical(value))
++        except BaseException:
++            errors[str(directory_path)] = traceback.format_exc()
++        for name in list(dirs):
++            path = Path(directory) / name
++            try:
++                value = path.lstat()
++                require(stat.S_ISDIR(value.st_mode) and value.st_uid == os.geteuid(),
++                        'owned directory differs')
++            except BaseException:
++                errors[str(path)] = traceback.format_exc()
++                dirs.remove(name)
++        actual.extend((Path(directory) / name).relative_to(root).as_posix() for name in names)
++    wanted = {**expected, MANIFEST: dict(mode=0o400, **pin(manifest_raw))}
++    for name in sorted(set(actual) | set(wanted)):
++        try:
++            require(name in wanted, 'unexpected owned file: ' + name)
++            row = wanted[name]
++            raw, value = _capture(root / name, max(MAX_FILE, row['bytes']), mode=row['mode'])
++            files[name] = value
++            require(pin(raw) == {key: row[key] for key in ('bytes', 'sha256')},
++                    'owned content differs: ' + name)
++        except BaseException:
++            errors[name] = traceback.format_exc()
++    return dict(files=files, directories=directories, errors=errors)
++
++def _command(label, argv, output, report, save, *, timeout, packet_path=None):
++    """Use the retained normal chain owner without changing its implementation."""
++    row = dict(label=label, argv=list(map(str, argv)), timeout_seconds=timeout)
++    if packet_path is not None:
++        row['stdin_file'] = dict(path=str(packet_path), **pin(
++            chain.regular(packet_path, MAX_PACKAGE, single_link=False, mode=0o400)))
++    report['commands'].append(row)
++    save()
++    process = chain.capture_chain_command(
++        list(map(str, argv)), output, output, label, row, save,
++        timeout=timeout, packet_path=packet_path)
++    raw = (output / (label + '.stdout')).read_bytes()
++    stderr = (output / (label + '.stderr')).read_bytes()
++    require(process.returncode == 0 and row['terminal'] and not stderr,
++            'normal owned-input command did not complete: ' + label)
++    return raw
++
++def _rebuild_argv(owned, result, inventory):
++    require(inventory['source_root']=='project/source' and inventory['controls']==CONTROL_PATHS
++            and re.fullmatch('depot/[0-9a-f]{64}', inventory['native_root']) is not None,
++            'only the complete bound owned-input layout is accepted')
++    require(owned.is_absolute() and result.is_absolute()
++            and not result.is_relative_to(owned) and not owned.is_relative_to(result),
++            'rebuild output must be separate from the immutable owned input tree')
++    controls = inventory['controls']
++    argv = [owned / inventory['native_root'] / 'hia-release-build', '--output', result,
++            '--compiler', owned / controls['compiler'],
++            '--cold-report', owned / controls['cold'],
++            '--source', owned / inventory['source_root'], '--timeout-seconds', '1800']
++    for position in (0, 4, 6, 8):
++        require(argv[position].is_relative_to(owned), 'a rebuild input escaped the owned tree')
++    return argv
++
++def run_owned_stage(*, chain_path, chain_sha256, construction_path,
++                    construction_sha256, preparation, output):
++    """Append a distinct receipt; never rewrite the completed original chain."""
++    require(__debug__, 'retained normal parser assertions must remain enabled')
++    chain_path, construction_path = Path(chain_path).absolute(), Path(construction_path).absolute()
++    preparation, output = Path(preparation).absolute(), Path(output).absolute()
++    require(not output.exists() and not any(p.is_symlink() for p in (output, *output.parents)),
++            'new owned-input stage output required')
++    require(output.parent.stat().st_uid == os.geteuid()
++            and not stat.S_IMODE(output.parent.stat().st_mode) & 0o022,
++            'owned-input stage requires its existing private normal output parent')
++    preview_raw = chain.regular(chain_path, 1048576)
++    require(sha256(preview_raw).hexdigest() == chain_sha256,
++            'original chain pin differs before output creation')
++    preview = _json(preview_raw)
++    for name in ('source', 'native_source'):
++        origin_root = Path(preview[name]).absolute()
++        require(not output.is_relative_to(origin_root) and not origin_root.is_relative_to(output),
++                'normal owned output must not overlap an original source root')
++    output.mkdir(mode=0o700)
++    owned, rebuilt = output / 'owned', output / 'rebuilt'
++    report = dict(schema='hepta.hia.normal-owned-native-inputs.v1', profile=PROFILE,
++                  passed=False, original_chain_rewritten=False, commands=[],
++                  native_input_rebuild_passed=False, physical_inventory_verified=False,
++                  origin_unavailability_observed=False, isolated_independence_qualified=False,
++                  whole_native_delivery_qualified=False, production_activated=False,
++                  execution_code_attested=False,
++                  limits=dict(export_inner_seconds=60, export_outer_seconds=180,
++                              install_verify_seconds=360, rebuild_outer_seconds=1830,
++                              native_rebuild_seconds=1800, cleanup_seconds=3))
++    origins, expected, manifest_raw, owned_before = {}, {}, None, None
++    def save():
++        (output / 'qualification.json').write_bytes(_encode(report))
++    def retain(path, maximum=MAX_FILE, *, mode=None, single_link=True):
++        path = Path(path).absolute()
++        raw, row = _capture(path, maximum, mode=mode, single_link=single_link)
++        key = str(path)
++        if key in origins:
++            require(origins[key]['observed'] == row, 'original input changed during admission')
++        origins[key] = dict(observed=row, maximum=maximum, mode=mode, single_link=single_link)
++        return raw
++    try:
++        chain_raw = retain(chain_path)
++        construction_raw = retain(construction_path)
++        require(sha256(chain_raw).hexdigest() == chain_sha256
++                and sha256(construction_raw).hexdigest() == construction_sha256,
++                'normal caller original receipt pins differ')
++        basis, construction = _json(chain_raw), _json(construction_raw)
++        native_source = Path(basis['native_source']).absolute()
++        source = Path(basis['source']).absolute()
++        package = Path(basis['ordinary_release']['path']).absolute()
++        installed = Path(basis['installation']['root']).absolute()
++        cold_path = Path(basis['cold']['path']).absolute()
++        compiler = cold_path.parent / 'qualification/base/B3.flat'
++        exporter = construction_path.parent / 'toolchain/hia-cold-source-export'
++        packet = retain(preparation / 'source-manifest.hiasxm', 1048576)
++        source_rows = chain.manifest(packet)
++        source_bytes = {name: retain(native_source / name, mode=0o400) for name in source_rows}
++        cold_raw, compiler_raw = retain(cold_path), retain(compiler)
++        exporter_raw = retain(exporter)
++        package_raw = retain(package, MAX_PACKAGE, mode=0o400, single_link=False)
++        manifest_raw = bind_inventory(
++            chain_raw=chain_raw, chain_sha256=chain_sha256,
++            construction_raw=construction_raw, construction_sha256=construction_sha256,
++            source_manifest_raw=packet, source_bytes=source_bytes,
++            cold_raw=cold_raw, compiler_raw=compiler_raw, exporter_raw=exporter_raw,
++            package_raw=package_raw)
++        inventory = _json(manifest_raw)
++        expected = inventory['files']
++        require(installed == chain_path.parent / inventory['native_root'],
++                'original native installation path differs from the normal chain')
++        preparation_raw = retain(preparation / 'report.json')
++        require(pin(preparation_raw) == {key: construction['preparation'][key] for key in ('bytes','sha256')},
++                'normal source-export preparation belongs to a different construction')
++        require(retain(construction_path.parent / 'toolchain/source.manifest.hiasxm', 1048576) == packet,
++                'constructed native exporter source map differs')
++        baseline = retain(chain_path.parent / 'installed-source-rebuild.stdout', 1048576)
++        require(pin(baseline) == basis['installed_rebuild']['receipt'],
++                'original installed-rebuild receipt differs')
++        members, collection = chain.collection_members(package_raw, inventory['package']['sha256'])
++        installer_raw = retain(installed / 'hia-release-set', mode=0o500)
++        require(pin(installer_raw) == {key: members['hia-release-set'][key] for key in ('bytes','sha256')},
++                'original installed installer bytes differ from the original collection')
++        available = os.statvfs(output)
++        minimum = inventory['owned_bytes'] + len(package_raw) + 268435456
++        require(available.f_bavail * available.f_frsize >= minimum,
++                'owned tree and expected rebuild would consume the original 256 MiB reserve')
++        report.update(source_head=inventory['source_head'],
++                      basis=dict(chain=pin(chain_raw), construction=pin(construction_raw),
++                                 external_input_rebuild_receipt=pin(baseline)),
++                      inventory=pin(manifest_raw), expected_owned_files=len(expected),
++                      required_transport_bytes=minimum,
++                      available_bytes_before=available.f_bavail * available.f_frsize,
++                      ordinary_collection_member_limit=384, package_byte_limit=MAX_PACKAGE)
++        _write(output / 'ORIGINAL_CHAIN.json', chain_raw)
++        _write(output / 'ORIGINAL_CONSTRUCTION.json', construction_raw)
++        owned.mkdir(mode=0o700)
++        (owned / 'depot').mkdir(mode=0o700)
++        controls = dict(compiler=compiler_raw, cold=cold_raw, source_manifest=packet,
++                        chain_receipt=chain_raw, construction_receipt=construction_raw,
++                        exporter=exporter_raw)
++        for name, raw in controls.items():
++            _write(owned / CONTROL_PATHS[name], raw, 0o500 if name=='exporter' else 0o400)
++        _write(owned / MANIFEST, manifest_raw)
++        report['origins_before'] = {name: row['observed'] for name,row in origins.items()}
++        save()
++        export_output = output / 'source-export'
++        export_args = ['tools.hia_native_cold_export', '--source', str(native_source),
++                       '--build', str(construction_path.parent), '--preparation', str(preparation),
++                       '--output', str(export_output), '--owned-exporter',
++                       str(owned / CONTROL_PATHS['exporter'])]
++        export_code = ('import runpy,sys;sys.path.insert(0,' + repr(str(source)) + ');'
++                       'sys.argv=' + repr(export_args) + ';'
++                       'runpy.run_module("tools.hia_native_cold_export",run_name="__main__")')
++        _command('owned-source-export', [sys.executable, '-I', '-B', '-c', export_code],
++                 output, report, save, timeout=180)
++        export_raw, unused = _capture(export_output / 'qualification.json', 1048576)
++        export_result = _json(export_raw)
++        require(export_result.get('passed') is True
++                and export_result.get('source_head') == inventory['source_head']
++                and export_result.get('current_source_count') == len(source_rows)
++                and export_result.get('manifest') == pin(packet)
++                and export_result.get('exporter') == pin(exporter_raw)
++                and export_result.get('owned_exporter_path') == str(owned / CONTROL_PATHS['exporter'])
++                and all(export_result.get(key) is True for key in (
++                    'all_exported_files_exact', 'no_legacy_language_files', 'no_compiled_images',
++                    'construction_input_sources_unchanged')),
++                'normal source export did not bind the owned exporter and complete native map')
++        require([row.get('mode') for row in export_result['cases']] == [0,1]
++                and all(row.get('passed') is True for row in export_result['cases']),
++                'both original native exporter modes are required')
++        require(export_result['native_only_copy'] == str(export_output / 'run/source'),
++                'normal exported source location differs')
++        (export_output / 'run').rename(owned / 'project')
++        report['source_export'] = dict(receipt=pin(export_raw),
++            original_source_location=str(export_output / 'run/source'),
++            final_owned_source_location=str(owned / 'project/source'),
++            original_export_receipt_rewritten=False, directory_relocation_only=True)
++        install_receipts = {}
++        for operation in ('install', 'verify'):
++            entry = installed / 'hia-release-set' if operation == 'install' else owned / inventory['native_root'] / 'hia-release-set'
++            raw = _command('owned-depot-' + operation,
++                           [entry, operation, owned / 'depot', inventory['package']['sha256']],
++                           output, report, save, timeout=360, packet_path=package)
++            require(_json(raw) == dict(schema='hepta.hia.release-set-install.v1',
++                    **pin(package_raw), files=len(members), volumes=collection['volumes'],
++                    published=operation=='install'), 'owned installation receipt differs')
++            install_receipts[operation] = pin(raw)
++        report['installation'] = install_receipts
++        owned_before = _snapshot(owned, expected, manifest_raw)
++        (output / 'OWNED_BEFORE.json').write_bytes(_encode(owned_before))
++        require(not owned_before['errors'], 'normal owned physical tree differs')
++        report['physical_inventory_verified'] = True
++        argv = _rebuild_argv(owned, rebuilt, inventory)
++        report['rebuild_argv_bound_to_owned_inputs'] = list(map(str, argv))
++        actual = _command('owned-input-rebuild', argv, output, report, save, timeout=1830)
++        require(actual == baseline, 'complete owned-input rebuild receipt differs from the original native receipt')
++        rebuilt_raw, rebuilt_record = _capture(rebuilt / 'store.hiapack', MAX_PACKAGE,
++                                              mode=0o400, single_link=False)
++        require(rebuilt_raw == package_raw, 'complete owned-input rebuild collection differs')
++        report['rebuild'] = dict(receipt=pin(actual), collection=rebuilt_record,
++                                complete_collection_equal=True)
++        report['native_input_rebuild_passed'] = True
++        report['passed'] = True
++    except BaseException:
++        report['error'] = traceback.format_exc()
++    finally:
++        after_errors = {}
++        report['origins_before'] = {name: row['observed'] for name,row in origins.items()}
++        if manifest_raw is not None:
++            try:
++                after = _snapshot(owned, expected, manifest_raw)
++                (output / 'OWNED_AFTER.json').write_bytes(_encode(after))
++                report['owned_tree_unchanged'] = owned_before is not None and after==owned_before and not after['errors']
++                if not report['owned_tree_unchanged']:
++                    after_errors['owned_tree'] = 'owned physical input tree missing, changed or incomplete'
++            except BaseException:
++                after_errors['owned_tree'] = traceback.format_exc()
++        observed_after = {}
++        for name, retained in origins.items():
++            try:
++                raw, row = _capture(Path(name), retained['maximum'], mode=retained['mode'],
++                                    single_link=retained['single_link'])
++                observed_after[name] = row
++                require(row == retained['observed'], 'original input physical identity/content changed')
++            except BaseException:
++                after_errors[name] = traceback.format_exc()
++        report['origins_after'] = observed_after
++        report['all_original_input_observations_attempted'] = True
++        report['all_original_inputs_reobserved'] = (
++            set(observed_after) == set(origins)
++            and all(observed_after[name] == row['observed'] for name,row in origins.items()))
++        report['original_chain_unchanged'] = (
++            str(chain_path) in observed_after and str(chain_path) in origins
++            and observed_after[str(chain_path)] == origins[str(chain_path)]['observed'])
++        if not report['original_chain_unchanged']:
++            after_errors['original_chain'] = 'original completed chain receipt changed or missing'
++        report['after_errors'] = after_errors
++        if after_errors:
++            report['passed'] = False
++        save()
++    if not report['passed']:
++        raise ValueError('normal owned-input stage failed; original chain and all new evidence retained at ' + str(output))
++    return report
++
++
+--- a/tools/hia_selfhost_contract.py
++++ b/tools/hia_selfhost_contract.py
+@@ -1018,6 +1018,10 @@
+     'docs/HIA_OWNED_NATIVE_INPUT_INVENTORY.md',
+     'tests/test_hia_owned_native_input_inventory.py',
+     'tools/hia_owned_native_input_inventory.py',
++    # Optional normal installed-input consumer; prior receipts remain immutable.
++    'docs/HIA_OWNED_NATIVE_INPUT_NORMAL_STAGE.md',
++    'tests/test_hia_owned_native_input_stage.py',
++    'tools/hia_owned_native_input_stage.py',
+     # Explicit current budgeted Core components and ordinary producer entry.
+     'docs/HIA_ADMITTED_CORE_PROJECTION.md',
+     'docs/HIA_CURRENT_BUDGETED_CFG_PROFILE.md',
