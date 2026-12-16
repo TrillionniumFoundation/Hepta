@@ -1,0 +1,74 @@
+{
+  "schema": "hepta.hia.joint-worker-entry-normal-cloud-inputs.v1",
+  "source": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "head": "57ce1592af7da83a89a25a061f777b1f69846645",
+    "tree": "e46821ad88f33040c68e2ba4b1b37f2474d0246e",
+    "files": 11419,
+    "bytes": 725679522
+  },
+  "observer": {
+    "bytes": 13286,
+    "sha256": "3c7d19c61657e6147f4dc66b6250d3bde1a4306a99469e617c77084ace3dbea7",
+    "git_blob": "ea0af88be53d5fe7a724a988f4a0bcccfd4b8e23"
+  },
+  "workflow": {
+    "bytes": 3090,
+    "sha256": "e326e589262291620c9e2be774cafd3d0860c37ba7975452e38be2397fd79a12",
+    "git_blob": "bf279ef04ca985e1b663db925b77b944273727a4"
+  },
+  "preflight": {
+    "bytes": 3221,
+    "sha256": "4aa46b65abe68b2b810d1a64e142954e0fb8b44370fe73cf5cca40bc67f7a1db",
+    "git_blob": "4ee4f4178fa40a94343f3f2de607363b97a124c7"
+  },
+  "expected_files": {
+    "bytes": 1838955,
+    "sha256": "fe52402555302f0c52826abf61d815befda2118f3fabc37abd52981f9a9816c4",
+    "git_blob": "fd92a49d4ff079f6af6903850726eb93d6c7fd8c"
+  },
+  "original_observer": {
+    "bytes": 6765,
+    "sha256": "c9caaac210e9d25803cb2328bf3376c103501e2ac071f962425ed05f6b9f1a86",
+    "git_blob": "e5c355037edbd795b63f898ed6ef45029ed30ab1"
+  },
+  "normal_entrypoints": [
+    "python -B -m tools.generate_hia_job_control_v1_release --source SOURCE",
+    "python -B -m tools.generate_hia_worker_install_recipes --native-source-authority SOURCE/docs/HIA_NATIVE_SOURCE_AUTHORITY.json"
+  ],
+  "controls": "python -B tools/run_hia_unittest_gate.py tests.test_hia_job_control_v1_release",
+  "expected_methods": 34,
+  "old_methods_unchanged": 31,
+  "retained_domain_methods": 5,
+  "per_process_timeout_seconds": 180,
+  "cleanup_grace_seconds": [
+    3,
+    3
+  ],
+  "allowed_normal_output_files": 18,
+  "source_changed_before_test_only_by_normal_writers": true,
+  "complete_maps_before_after_each_call": true,
+  "include_all_original_streams_and_actual_output_bytes": true,
+  "prior_local_product_launches": 0,
+  "prior_local_materialization": {
+    "all_source_bytes_modes_equal": true,
+    "delta_bytes": 4074255,
+    "delta_count": 81,
+    "file_count": 11419,
+    "git_clean": true,
+    "head": "57ce1592af7da83a89a25a061f777b1f69846645",
+    "native_product_executed": false,
+    "normal_writer_executed": false,
+    "private_git_object_store": true,
+    "status": "FULL_SOURCE_MATERIALIZED_AND_CHECKED",
+    "total_bytes": 725679522,
+    "tree": "e46821ad88f33040c68e2ba4b1b37f2474d0246e",
+    "wall_ns": 10615009170
+  },
+  "prior_local_source_copy_lost_after_executor_replacement": true,
+  "original_65815_maps_recovered": false,
+  "native_product_execution": false,
+  "installed_fixture_execution": false,
+  "whole_worker_qualification": false,
+  "cloud_product_execution_not_started": true
+}
