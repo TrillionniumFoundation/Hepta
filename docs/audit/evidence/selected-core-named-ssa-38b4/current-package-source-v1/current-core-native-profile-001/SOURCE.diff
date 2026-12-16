@@ -1,0 +1,1103 @@
+--- a/MANIFEST.in
++++ b/MANIFEST.in
+@@ -4570,6 +4570,11 @@
+ include tools/hia_current_core_build_io.py
+ include tools/hia_current_core_build_phase.py
+ include tools/hia_current_core_component_inputs.py
++include docs/HIA_CURRENT_CORE_NATIVE_PROFILE.md
++include tests/test_hia_current_core_native_profile.py
++include tools/generate_hia_current_core_native_worker_sources.py
++include tools/hia_current_core_native_prepare.py
++include tools/hia_current_core_native_profile.py
+ include tools/prepare_hia_current_budgeted_cfg_requests.py
+ include tools/prepare_hia_current_budgeted_core_compiler.py
+ include tools/prepare_hia_current_budgeted_core_requests.py
+--- /dev/null
++++ b/docs/HIA_CURRENT_CORE_NATIVE_PROFILE.md
+@@ -0,0 +1,123 @@
++# Complete-Core components in the normal native source domain
++
++`current-budgeted-core-components-v1` is an explicit source and construction
++profile. The existing 1,914-path authority and its normal entry points are
++retained byte for byte. The new profile admits precisely these complete HIA
++sources, in addition to every existing path:
++
++| Role | Source | Bytes | Existing backend selection |
++| --- | --- | ---: | --- |
++| frontend | `examples/hia_bootstrap/current_budgeted_core_frontend.hepta` | 205,470 | `v1` |
++| object | `examples/hia_bootstrap/current_budgeted_core_object.hepta` | 346,599 | `v1` |
++| linker | `examples/hia_bootstrap/current_budgeted_core_linker.hepta` | 127,774 | `div` |
++
++The selector checks every complete source against its frozen SHA-256. It does
++not infer authority from a directory scan, a Python filename, a manifest label,
++or the presence of a precompiled image. The complete native authority has 1,917
++paths; the cold input list has 1,916 and continues to exclude its own generated
++`docs/HIA_SELFHOST_CORE_SUPPORT.json` result. The old fixed documents are
++recovered exactly by removing only these three rows. Extra, changed, missing,
++duplicated, reordered or differently serialized predecessor rows are rejected.
++
++## Normal authoring and entry selection
++
++Run the source-only catalog author from the selected complete checkout:
++
++```sh
++python -m tools.hia_current_core_native_profile
++python -m tools.hia_current_core_native_profile --check
++```
++
++The author uses the existing `synchronize_authorities` writer. Its only outputs
++are the two path catalogs. It does not write the generated support contract,
++native metadata, cold qualification report, raw-flat component images or their
++manifests. Those remain products of their normal owners.
++
++The new normal preparation entry is
++`tools.hia_current_core_native_prepare`. Its arguments include the same source,
++base commit, preseed and output paths as the retained entry, and require the
++following explicit selections together:
++
++```text
++--ndu-profile current-base-ndu-v1
++--source-phase-profile current-source-length-frame-v1
++--qualification-factory-profile current-word-factory-v1
++--reference-vm-profile current-guarded-word-v1
++--core-components-profile current-budgeted-core-components-v1
++```
++
++The complete entry is a reversible source transformation of the retained
++preparation entry. Its native contract producer, process owner, preseed
++verification, full before/after source map, two equal plan regenerations,
++metadata checks, report admission, source manifest serialization and later
++checks remain unchanged. It delegates Worker asset generation to the separately
++named `tools.generate_hia_current_core_native_worker_sources`, whose complete
++source likewise reverses to the original Worker author.
++
++The selected NDU package relation uses the real current-base observation and
++all its original checks: complete 89-source rank input, 99 package inputs,
++eight actual products, two independent constructions and 205 recorded native
++calls. The only changes in its private, explicitly reconstructed selector are
++the complete authority relation and the corresponding path count. Actual reads
++remain actual reads, with unchanged callbacks and final physical checks. No
++historical authority buffer replaces a physical file. The old selector still
++rejects the new authority. This relation permits reproduction of the existing
++NDU package bytes; it does not grant the new source tree the old observation's
++cold or delivery qualification.
++
++## Construction graph and original boundaries
++
++The normal plan retains seven construction stages. The new graph retains every
++node in the prior graph, including the complete prefix of stage 3,
++`complete-vms`. Only then does it append three ordinary source-to-Core,
++Core-to-reference-wire and independent-backend productions, followed by three
++raw data publications. These are **nine additional native calls**. They have
++not already occurred merely because the previous graph succeeded.
++
++| Publication | Installed relative path | Mode | Maximum |
++| --- | --- | --- | ---: |
++| `current-budgeted-core-frontend.flat` | `components/current-budgeted-core/frontend.flat` | 0400 | 1 MiB |
++| `current-budgeted-core-object.flat` | `components/current-budgeted-core/object.flat` | 0400 | 1 MiB |
++| `current-budgeted-core-linker.flat` | `components/current-budgeted-core/linker.flat` | 0400 | 1 MiB |
++
++Publication descriptors are inserted immediately after the four original VM
++publications. All subsequent prior-publication indices shift by exactly three;
++the corresponding plan node bytes, aliases and descriptors remain unchanged.
++`graph_relation` compares all seven complete old/new plans, all import records
++and every publication. The only added stage imports are the three actual HIA
++sources and the existing div backend. The normal 64-import bound is unchanged.
++
++The qualification recipe remains the original 58 roots, 60 phases and 907
++bindings. The two workers, one archive worker, two pending archives, four
++unsealed phases and existing wall limits are unchanged. The new raw-flat data
++publications are not new qualification roots. The native descriptor consumes
++the actual enlarged installed-tool manifest through its existing checks; no
++new root index or fake executable is added. The current source contract and
++its complete matching cold report must be regenerated and actually qualified.
++
++## Ordinary compiler consumer
++
++The raw-flat publication provenance is the normal native construction plan.
++It must not be relabeled as the ordinary batch's B3 compiler provenance.
++
++The ordinary host-controlled component producer remains
++`tools.build_hia_current_budgeted_core_components`. It admits a completed cold
++report matching the whole current source domain, uses the existing sealed
++source builder and retains the complete `HIANAM01` request, original three
++sources, complete source/image reply, compiler, cold report and bootstrap
++records. `NormalCoreComponentInputs` independently checks that original chain.
++
++The ordinary two-object compiler builder remains
++`tools.build_hia_current_core_compiler`. It consumes that verified component
++record, retains the seven actual phases and five component calls, checks all
++object/text/relocation/link data and publishes its explicit compiler manifest.
++It does not run the produced ELF or change the process OS entry. The separate
++normal compiler consumer retains the three-resource slot ABI and explicit
++16-byte result slot. Neither the source catalog nor a newly written manifest
++constitutes a proof that a compiler image is correct.
++
++No provider is silently activated by this profile. A real current cold pass,
++actual component batch, actual two-object construction and explicit consumer
++selection remain separate requirements. No old 1,914-path cold result can admit
++the 1,917-path tree. This source work does not establish formal machine safety,
++full language coverage, backend self fixed point, or installed self rebuilding.
+--- /dev/null
++++ b/tests/test_hia_current_core_native_profile.py
+@@ -0,0 +1,171 @@
++"""Source/catalog/plan controls; no component image or produced target is run."""
++from __future__ import annotations
++
++import ast
++from copy import deepcopy
++from hashlib import sha256
++import json
++import os
++from pathlib import Path
++import tempfile
++import unittest
++
++from tools import hia_current_core_native_profile as current
++from tools import hia_current_base_ndu_profile as ndu
++from tools import hia_native_release_dependencies as dependencies
++from tools import hia_reference_word_current_cold_profile as reference
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++class CurrentCoreNativeProfileDataTests(unittest.TestCase):
++    def test_complete_catalogs_retain_all_prior_rows_and_only_three_additions(self):
++        authority = (ROOT / current.AUTHORITY).read_bytes()
++        cold = (ROOT / current.COLD_FILES).read_bytes()
++        old_authority = current.predecessor_catalog(authority)
++        old_cold = current.predecessor_catalog(cold, cold=True)
++        self.assertEqual(current.pin(old_authority), current.PARENT_AUTHORITY)
++        self.assertEqual(current.pin(old_cold), current.PARENT_COLD_FILES)
++        self.assertEqual(current.compose_catalog(old_authority), authority)
++        self.assertEqual(current.compose_catalog(authority), authority)
++        self.assertEqual(current.compose_catalog(old_cold, cold=True), cold)
++        self.assertEqual(current.compose_catalog(cold, cold=True), cold)
++        a, c = json.loads(authority)['paths'], json.loads(cold)['files']
++        self.assertEqual((len(a), len(c)), (1917, 1916))
++        self.assertEqual(set(a) - set(json.loads(old_authority)['paths']), set(current.EXTRA_SOURCES))
++        self.assertEqual(set(c) - set(json.loads(old_cold)['files']), set(current.EXTRA_SOURCES))
++        self.assertEqual(set(a) - set(c), {current.SUPPORT})
++        self.assertNotIn(current.SUPPORT, c)
++
++    def test_complete_catalog_relation_rejects_other_rows_omissions_and_reordering(self):
++        value = json.loads((ROOT / current.AUTHORITY).read_bytes())
++        missing = deepcopy(value)
++        missing['paths'].remove(current.EXTRA_SOURCES[0])
++        changed_prior = deepcopy(value)
++        old = next(name for name in value['paths'] if name not in current.EXTRA_SOURCES)
++        changed_prior['paths'].remove(old)
++        changed_prior['paths'].append('docs/other-native-source.txt')
++        changed_prior['paths'].sort()
++        added = deepcopy(value)
++        added['paths'] = sorted([*added['paths'], 'docs/other-native-source.txt'])
++        reordered = deepcopy(value)
++        reordered['paths'][0:2] = reversed(reordered['paths'][0:2])
++        for candidate in (missing, changed_prior, added, reordered):
++            with self.subTest(candidate=candidate['paths'][:2]):
++                with self.assertRaises(ValueError):
++                    current.predecessor_catalog(current.document(candidate))
++        cold = json.loads((ROOT / current.COLD_FILES).read_bytes())
++        cold['files'].append(current.SUPPORT)
++        cold['files'].sort()
++        with self.assertRaises(ValueError):
++            current.predecessor_catalog(current.document(cold), cold=True)
++
++    def test_existing_normal_catalog_writer_emits_the_exact_two_selected_documents(self):
++        expected = current.catalog_outputs(ROOT)
++        with tempfile.TemporaryDirectory() as temp:
++            root = Path(temp)
++            (root / 'docs').mkdir()
++            for path, cold in ((current.AUTHORITY, False), (current.COLD_FILES, True)):
++                raw = current.predecessor_catalog(expected[path], cold=cold)
++                (root / path).write_bytes(raw)
++            dependencies.synchronize_authorities(root, current.EXTRA_SOURCES)
++            first = {path: (root / path).read_bytes() for path in expected}
++            self.assertEqual(first, expected)
++            dependencies.synchronize_authorities(root, current.EXTRA_SOURCES)
++            self.assertEqual({path: (root / path).read_bytes() for path in expected}, first)
++            self.assertEqual(sorted(str(path.relative_to(root)) for path in root.rglob('*')
++                                    if path.is_file()), sorted(expected))
++
++    def test_complete_actual_sources_choose_the_retained_v1_v1_div_backends(self):
++        captured = ndu.Capture(ROOT)
++        rows = current.captured_sources(captured)
++        build = current.original.Build(ROOT)
++        stage = current.original.Stage(build, 3, 'complete-vms')
++        actual = []
++        for short, role, size, digest, expected in current.COMPONENTS:
++            raw = (ROOT / current.original.BOOT / (role + '.hepta')).read_bytes()
++            self.assertEqual((len(raw), sha256(raw).hexdigest()), (size, digest))
++            self.assertEqual(rows[short]['normal_backend_profile'], expected)
++            actual.append(stage.profile(role))
++        self.assertEqual(actual, ['v1', 'v1', 'div'])
++        captured.verify()
++
++    def test_complete_original_graph_is_retained_with_three_raw_publications(self):
++        options = {'source_phase_profile': current.original.SOURCE_FRAME_PROFILE,
++                   'qualification_factory_profile': current.original.QUALIFICATION_FACTORY_PROFILE}
++        previous = reference.graph(ROOT, **options)
++        selected = current.graph(ROOT, **options)
++        relation = current.graph_relation(previous, selected)
++        self.assertEqual(relation['retained_nodes'], 4955)
++        self.assertEqual((relation['qualification_roots'], relation['qualification_phases'],
++                          relation['qualification_bindings']), (58, 60, 907))
++        self.assertEqual(relation['additional_native_calls'], 9)
++        self.assertEqual((len(previous.publications), len(selected.publications)), (74, 77))
++        self.assertEqual([len(stage.bindings) for stage in previous.stages], [32, 40, 37, 13, 33, 33, 32])
++        self.assertLessEqual(max(len(stage.bindings) for stage in selected.stages), 64)
++        self.assertFalse(relation['qualification_inherited'])
++        for item in current.PUBLICATIONS:
++            self.assertEqual((item['mode'], item['flags'], item['max_bytes']), (0o400, 1, 1 << 20))
++        # A changed prior binding must fail even when all plan node bytes match.
++        broken = deepcopy(selected)
++        binding = next(row for row in broken.stages[6].bindings if row['kind'] == 2)
++        binding['index'] += 1
++        with self.assertRaises(ValueError):
++            current.graph_relation(previous, broken)
++        evidence = os.environ.get('HIA_CURRENT_CORE_NATIVE_PROFILE_DATA')
++        if evidence is not None:
++            target = Path(evidence).resolve(strict=True)
++            self.assertTrue(target.is_dir())
++            (target / 'PLAN_RELATION.json').write_bytes(current.document(relation))
++            for label, graph in (('retained', previous), ('selected', selected)):
++                for stage in graph.stages:
++                    (target / (label + '-' + str(stage.index) + '.hiacases')).write_bytes(stage.p.pack())
++
++    def test_new_normal_entries_inverse_to_the_complete_unchanged_old_entries(self):
++        for kind, old, new in (
++                ('prepare', 'tools/hia_native_cold_prepare.py', current.PREPARE_PATH),
++                ('worker', 'tools/generate_hia_native_worker_sources.py', current.WORKER_PATH)):
++            old_raw = (ROOT / old).read_bytes()
++            actual = (ROOT / new).read_bytes()
++            self.assertEqual(actual, current.wrapper_source(kind, old_raw))
++            self.assertEqual(current.pin(old_raw), current.PARENT_INPUTS[old])
++            current.check_wrapper(ROOT / new, kind)
++            if kind == 'prepare':
++                old_main = next(n for n in ast.parse(old_raw).body
++                                if isinstance(n, ast.FunctionDef) and n.name == 'main')
++                new_main = next(n for n in ast.parse(actual).body
++                                if isinstance(n, ast.FunctionDef) and n.name == 'main')
++                for name in ('invoke', 'module', 'write_json', 'save'):
++                    a = next(n for n in old_main.body if isinstance(n, ast.FunctionDef) and n.name == name)
++                    b = next(n for n in new_main.body if isinstance(n, ast.FunctionDef) and n.name == name)
++                    self.assertEqual(ast.get_source_segment(old_raw.decode(), a),
++                                     ast.get_source_segment(actual.decode(), b))
++        original = (ROOT / ndu.SELF).read_bytes()
++        selected = current.selected_ndu_source(original)
++        functions = lambda raw: {node.name: ast.get_source_segment(raw.decode(), node)
++                                for node in ast.parse(raw).body
++                                if isinstance(node, (ast.FunctionDef, ast.ClassDef))}
++        old, new = functions(original), functions(selected)
++        self.assertEqual(set(old), set(new))
++        self.assertEqual({name for name in old if old[name] != new[name]},
++                         {'_actual_authority', 'checked_observation'})
++        self.assertEqual(new['checked_observation'].replace('expected_paths = 1917',
++                                                            'expected_paths = 1914'),
++                         old['checked_observation'])
++
++    def test_actual_ndu_package_bytes_are_unchanged_after_the_complete_new_relation(self):
++        actual = current.package_policy(profile=current.NDU_PROFILE, root=ROOT)
++        self.assertEqual(actual, (ROOT / 'examples/hia_bootstrap/ndu_package_members.hepta').read_bytes())
++        self.assertEqual(current.pin((ROOT / ndu.SELF).read_bytes()), current.PARENT_INPUTS[ndu.SELF])
++
++    def test_original_ndu_profile_does_not_accept_the_new_authority(self):
++        captured = ndu.Capture(ROOT)
++        with self.assertRaises(ValueError):
++            ndu._actual_authority(captured)
++        captured.verify()
++        with self.assertRaises(ValueError):
++            reference.compose_authority((ROOT / current.AUTHORITY).read_bytes())
++
++
++if __name__ == '__main__':
++    unittest.main()
+--- /dev/null
++++ b/tools/generate_hia_current_core_native_worker_sources.py
+@@ -0,0 +1,64 @@
++"""Regenerate the current Worker assets from one explicit native authority.
++
++This is development-only authoring. Published builds use the emitted HIA
++policies, pinned tables and recipes; they do not execute this module.
++"""
++from pathlib import Path
++from hashlib import sha256
++import argparse, json, subprocess, sys
++ROOT = Path(__file__).resolve().parents[1]
++AUTHORITY = 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json'
++AUTHORITY_MODULES = ('tools.generate_hia_artifact_page_manifest',
++                     'tools.generate_hia_worker_install_identity',
++                     'tools.generate_hia_worker_protocol_sources')
++MODULES = (
++           'tools.generate_hia_core_companion_recipe',
++           'tools.generate_hia_source_agent_helper_manifest',
++           'tools.generate_hia_agent_helper_recipe',
++           'tools.generate_hia_ndu_evaluator_recipe',
++           'tools.generate_hia_release_extension_catalog',
++           'tools.generate_hia_ndu_package_members',
++           'tools.generate_hia_sqlite_connection',
++           'tools.generate_hia_sqlite_connection_platform',
++           *AUTHORITY_MODULES)
++def main():
++    from tools.hia_current_core_native_profile import check_wrapper
++    check_wrapper(Path(__file__), 'worker')
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument('--native-source-authority', type=Path, default=ROOT / AUTHORITY)
++    p.add_argument('--check', action='store_true')
++    p.add_argument('--ndu-profile', choices=('current-composition-ndu-v1', 'current-base-ndu-v1'))
++    args = p.parse_args()
++    if args.ndu_profile != "current-base-ndu-v1":
++        p.error("current Core components require the fixed current-base NDU observation")
++    path = args.native_source_authority.resolve(strict=True)
++    before = path.read_bytes()
++    from tools.hia_native_worker_source_authority import load_native_source_authority
++    paths = load_native_source_authority(path)
++    for module in MODULES:
++        if module == 'tools.generate_hia_artifact_page_manifest':
++            # Preserve the complete historical 64 KiB files while the explicit
++            # current files bind the complete authority's exact scheduler extent.
++            legacy = [sys.executable, '-m', module, '--profile', 'legacy-scheduler-64k-v1']
++            if args.check:
++                legacy.append('--check')
++            subprocess.run(legacy, cwd=ROOT, check=True)
++            if path.read_bytes() != before:
++                raise RuntimeError('native authority changed during legacy Page regeneration')
++        command = [sys.executable, '-m', module]
++        if module == 'tools.generate_hia_ndu_package_members' and args.ndu_profile is not None:
++            command = [sys.executable, '-m', 'tools.hia_current_core_native_profile', '--ndu-package']
++        if module == 'tools.generate_hia_artifact_page_manifest':
++            command.extend(('--profile', 'native-source-authority-v1'))
++        if module in AUTHORITY_MODULES:
++            command.extend(('--native-source-authority', str(path)))
++        if args.check:
++            command.append('--check')
++        subprocess.run(command, cwd=ROOT, check=True)
++        if path.read_bytes() != before:
++            raise RuntimeError('native authority changed during regeneration')
++    print(json.dumps({'native_source_paths': len(paths),
++                      'authority_sha256': sha256(before).hexdigest(),
++                      'assets': len(MODULES), 'check': args.check}, sort_keys=True))
++if __name__ == '__main__':
++    main()
+--- /dev/null
++++ b/tools/hia_current_core_native_prepare.py
+@@ -0,0 +1,258 @@
++"""Freeze an explicitly reviewed current native source authority.
++
++Development serialization and receipt checks happen here. The frozen contract is
++produced by a native HIA executable. Whole cold qualification is a later step.
++"""
++from pathlib import Path
++from hashlib import sha256
++from collections import Counter
++import argparse
++import json
++import os
++import struct
++import subprocess
++import sys
++import time
++import traceback
++
++def pin(raw):
++    return {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}
++
++def main():
++    from tools.hia_current_core_native_profile import check_wrapper
++    check_wrapper(Path(__file__), 'prepare')
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--source", type=Path, required=True)
++    parser.add_argument("--base", required=True)
++    parser.add_argument("--preseed", type=Path, required=True)
++    parser.add_argument("--output", type=Path, required=True)
++    parser.add_argument("--ndu-profile", choices=("current-composition-ndu-v1", "current-base-ndu-v1"))
++    parser.add_argument("--source-phase-profile", choices=("current-source-length-frame-v1",))
++    parser.add_argument("--qualification-factory-profile", choices=("current-word-factory-v1",))
++    parser.add_argument("--reference-vm-profile", choices=("current-guarded-word-v1",))
++    parser.add_argument("--core-components-profile", required=True, choices=("current-budgeted-core-components-v1",))
++    args = parser.parse_args()
++    if (args.ndu_profile != "current-base-ndu-v1"
++            or args.source_phase_profile != "current-source-length-frame-v1"
++            or args.qualification_factory_profile != "current-word-factory-v1"
++            or args.reference_vm_profile != "current-guarded-word-v1"):
++        parser.error("current Core components require the complete current-base/source-frame/factory/guarded-VM selection")
++    if args.qualification_factory_profile is not None and args.source_phase_profile != "current-source-length-frame-v1":
++        parser.error("qualification factory profile requires the explicit current source-phase profile")
++    if args.reference_vm_profile is not None and (args.source_phase_profile != "current-source-length-frame-v1"
++            or args.qualification_factory_profile != "current-word-factory-v1"):
++        parser.error("current reference VM profile requires the current source-phase and factory profiles")
++    source = args.source.resolve(strict=True)
++    if source != Path(__file__).resolve().parents[1]:
++        raise ValueError("preparation must run from the selected source directory")
++    sys.path.insert(0, str(source))
++    from hepta import hia_agent_contract_profile as contract_profile
++    if Path(contract_profile.__file__).resolve(strict=True).parents[1] != source:
++        raise ValueError("native construction profile must belong to the selected source")
++    if contract_profile.installed_contract_profile() != contract_profile.NATIVE_C703:
++        raise ValueError("native default construction requires the fixed native-c703-v1 profile")
++    output = args.output
++    env = os.environ.copy()
++    for name in ("PYTHONPATH", "PYTHONHOME"):
++        env.pop(name, None)
++    env["PYTHONDONTWRITEBYTECODE"] = "1"
++    env["GIT_OPTIONAL_LOCKS"] = "0"
++    head = subprocess.check_output(["/usr/bin/git", "rev-parse", "HEAD"], cwd=source, env=env, text=True, timeout=20).strip()
++    assert head == args.base, (head, args.base)
++    output.mkdir(mode=0o700, parents=True, exist_ok=False)
++    report = {
++        "schema": "hepta.hia.current-native-source-preparation.v1",
++        "passed": False, "source": str(source), "base_commit": head,
++        "whole_cold_qualified": False, "whole_native_delivery_qualified": False,
++        "target_or_successor_compiler_used": False,
++        "development_authoring": True, "calls": [],
++    }
++    if args.ndu_profile is not None:
++        report["ndu_construction_profile"] = args.ndu_profile
++    if args.source_phase_profile is not None:
++        report["source_phase_recipe_profile"] = args.source_phase_profile
++    if args.qualification_factory_profile is not None:
++        report["qualification_factory_profile"] = args.qualification_factory_profile
++    if args.reference_vm_profile is not None:
++        report["reference_vm_profile"] = args.reference_vm_profile
++    report["core_component_profile"] = args.core_components_profile
++    def save():
++        (output / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
++    def invoke(label, command, raw=None, timeout=120, child_env=None):
++        started = time.monotonic_ns()
++        from tools.hia_native_prepare_process import capture
++        process, ownership = capture(command, raw=raw, cwd=source,
++            env=env if child_env is None else child_env, output=output, label=label,
++            timeout=timeout, started_ns=started)
++        row = {"label": label, "argv": command, "returncode": process.returncode,
++               "stdout": pin(process.stdout), "stderr": pin(process.stderr),
++               "wall_elapsed_ns": time.monotonic_ns() - started,
++               "process_ownership": ownership}
++        if raw is not None:
++            row["input"] = pin(raw)
++        report["calls"].append(row)
++        save()
++        print("SOURCE_PREP_STEP", label, process.returncode, flush=True)
++        if ownership.get("timed_out"):
++            raise subprocess.TimeoutExpired(command, timeout, output=process.stdout, stderr=process.stderr)
++        if not ownership.get("preparation_completed"):
++            raise RuntimeError("preparation child ownership did not complete: " + str(ownership.get("status")))
++        assert process.returncode == 0, row
++        return process.stdout
++    def module(label, name, arguments):
++        code = ("import sys,runpy;sys.path.insert(0," + repr(str(source)) +
++                ");sys.argv=[" + repr(name) + "]+ " + repr(arguments) +
++                ";runpy.run_module(" + repr(name) + ",run_name='__main__')")
++        return invoke(label, [sys.executable, "-I", "-B", "-c", code])
++    def write_json(path, value):
++        path.write_text(json.dumps(value, indent=2) + "\n")
++    try:
++        module("release-source-dependencies", "tools.hia_native_release_dependencies", ["--check-source-files"])
++        from tools.hia_native_worker_source_authority import load_native_source_authority, _object
++        from tools.generate_hia_cold_toolchain_build import generate, encode_metadata, phase_sources, AUTHORITY, RECIPE, POST_RECIPE, BUNDLE_RECIPE
++        if args.reference_vm_profile is not None:
++            from tools.hia_reference_word_current_cold_profile import generate
++        from tools.hia_current_core_native_profile import generate
++        from tools.generate_hia_cold_source_bootstrap import build_plans
++        from tools.generate_hia_cold_report_admit import render, validate_catalog, CHECKS
++        from tools.generate_hia_source_release_cold_admit import native_authority_contract, CONTRACT_PATH
++        from tools.hia_release_contract import validate_release_contract
++        authority_path = source / "docs/HIA_NATIVE_SOURCE_AUTHORITY.json"
++        authority_raw = authority_path.read_bytes()
++        paths = load_native_source_authority(authority_path)
++        assert list(paths) == sorted(set(paths)) and CONTRACT_PATH in paths
++        extras = ["examples/hia_bootstrap/cold_build_plans/build-plan.json",
++                  "examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json"]
++        assert not set(paths).intersection(extras), "development plan metadata is outside the native authority"
++        before = {name: pin((source / name).read_bytes()) for name in paths}
++        before.update({name: (pin((source / name).read_bytes()) if (source / name).exists() else None)
++                       for name in extras})
++        write_json(output / "before-source-pins.json", before)
++        preseed = json.loads((args.preseed / "report.json").read_bytes(), object_pairs_hook=_object)
++        assert preseed["passed"] and preseed["target_or_successor_compiler_used"] is False
++        for name, expected in preseed["sources"].items():
++            assert pin((source / name).read_bytes()) == expected, ("changed preseed source", name)
++        module("release-stage-recipes", "tools.generate_hia_release_stage_recipes", [])
++        ndu_arguments = ["--native-source-authority", str(authority_path)]
++        if args.ndu_profile is not None:
++            ndu_arguments.extend(("--ndu-profile", args.ndu_profile))
++        module("worker-native-authority", "tools.generate_hia_current_core_native_worker_sources", ndu_arguments)
++        assert authority_path.read_bytes() == authority_raw
++        module("source-qualification-phases", "tools.generate_hia_cold_source_phase_plans",
++               ["--source", str(source)])
++        plan_output_names = {AUTHORITY, RECIPE, POST_RECIPE, *extras}
++        if args.source_phase_profile is not None:
++            plan_output_names.add(BUNDLE_RECIPE)
++        if args.reference_vm_profile is not None:
++            from tools.hia_reference_word_current_cold_profile import CURRENT_BUNDLE
++            plan_output_names.add(CURRENT_BUNDLE)
++        first_plan_outputs = None
++        for repetition in range(2):
++            pre = generate(source, source_phase_profile=args.source_phase_profile,
++                           qualification_factory_profile=args.qualification_factory_profile)
++            post = build_plans(source)
++            assert len(pre["stages"]) == 7 and len(post["stages"]) == 1
++            assert pre["maximum_stage_imports"] <= 64 and post["maximum_stage_imports"] <= 64
++            missing = (set(pre["source_paths"]) | set(post["source_paths"])) - set(paths)
++            assert not missing, ("reviewed authority omits actual construction sources", sorted(missing))
++            pre_meta = encode_metadata(source, pre, paths, recipe_path=RECIPE)
++            authority_bytes = (source / AUTHORITY).read_bytes()
++            post_meta = encode_metadata(source, post, paths, recipe_path=POST_RECIPE)
++            assert (source / AUTHORITY).read_bytes() == authority_bytes
++            assert pre_meta["sources"] == post_meta["sources"] == len(paths)
++            plan_output_names.update(row["plan"] for row in pre["stages"] + post["stages"])
++            actual = {name: (source / name).read_bytes() for name in sorted(plan_output_names)}
++            if first_plan_outputs is None:
++                first_plan_outputs = actual
++            else:
++                assert actual == first_plan_outputs, "native construction serializer is not byte deterministic"
++            print("NATIVE_RECIPE_REGENERATION", repetition + 1, len(paths), flush=True)
++        assert authority_path.read_bytes() == authority_raw
++        source_files = {"schema": "hepta.hia.native-source-files.v1", "mode": "native_only",
++                        "files": [name for name in paths if name != CONTRACT_PATH]}
++        write_json(source / "docs/HIA_COLD_NATIVE_SOURCE_FILES.json", source_files)
++        catalog = validate_catalog(json.loads((source / "docs/HIA_COLD_PLAN_CATALOG.json").read_bytes(), object_pairs_hook=_object))
++        assert len(catalog) == 60
++        actual_plans = phase_sources((source / BUNDLE_RECIPE).read_bytes())
++        actual_catalog = []
++        for name in actual_plans:
++            raw = (source / name).read_bytes()
++            assert raw[:8] == b"HIAQPL01" and struct.unpack_from("<2Q", raw, 16) == (0, 0)
++            actual_catalog.append((sha256(raw).hexdigest(), struct.unpack_from("<Q", raw, 8)[0]))
++        assert Counter(actual_catalog) == Counter((r["plan_sha256"], r["node_count"]) for r in catalog)
++        metadata_path = source / "docs/HIA_NATIVE_SELFHOST_METADATA.json"
++        metadata_raw = metadata_path.read_bytes()
++        metadata = json.loads(metadata_raw, object_pairs_hook=_object)
++        assert metadata["source_identity"]["files"] == {}
++        assert metadata["native_cold_qualification"] == {
++            "schema": "hepta.hia.selfhost-cold-replay.v2",
++            "runtime": "native HIA with explicit mechanical syscall and ELF ABI capsules",
++            "phase_plan_catalog": catalog, "checks": CHECKS,
++            "qualification_wall_limit_seconds": 180, "cleanup_wall_limit_seconds": 3,
++            "scheduler": {"phase_workers": 2, "archive_workers": 1,
++                          "max_pending_archives": 2, "max_unsealed_phases": 4},
++            "all_input_correctness_proved": False,
++        }
++        gate_text, gate_record, _ = render(source, catalog, native_source_authority=authority_path)
++        for role in ("cold_report_admit", "source_release_cold_admit"):
++            (source / "examples/hia_bootstrap" / (role + ".hepta")).write_text(gate_text)
++        expected = native_authority_contract(source, authority_path)
++        files = {name: sha256((source / name).read_bytes()).hexdigest() for name in paths}
++        assert expected["source_identity"]["files"] == {name: digest for name, digest in files.items() if name != CONTRACT_PATH}
++        inventory = b"HIASPI01" + struct.pack("<Q", len(files)) + b"".join(
++            struct.pack("<Q", len(name.encode("ascii"))) + bytes.fromhex(digest) + name.encode("ascii")
++            for name, digest in sorted(files.items()))
++        wire = b"HIASCG01" + struct.pack("<3Q", len(metadata_raw), len(inventory), 0) + metadata_raw + inventory
++        (output / "contract-producer-input.hiascg").write_bytes(wire)
++        product = preseed["products"]["hia-source-contract"]
++        producer = Path(product["path"])
++        assert pin(producer.read_bytes()) == {k: product[k] for k in ("bytes", "sha256")}
++        native_contract = invoke("native-contract-producer", [str(producer)], wire, timeout=30, child_env={"PATH": ""})
++        assert json.loads(native_contract, object_pairs_hook=_object) == expected
++        (source / CONTRACT_PATH).write_bytes(native_contract)
++        assert validate_release_contract(source) == expected
++        module("worker-native-authority-check", "tools.generate_hia_current_core_native_worker_sources",
++               [*ndu_arguments, "--check"])
++        for name in ("source_release_cold_admit", "cold_report_admit"):
++            module(name + "-check", "tools.generate_hia_" + name,
++                   ["--contract-root", str(source), "--native-source-authority", str(authority_path), "--check"])
++        module("release-stage-recipes-check", "tools.generate_hia_release_stage_recipes", ["--check"])
++        module("source-qualification-phases-check", "tools.generate_hia_cold_source_phase_plans",
++               ["--source", str(source), "--check"])
++        module("release-contract-check", "tools.generate_hia_selfhost_contract", ["--check"])
++        assert authority_path.read_bytes() == authority_raw and metadata_path.read_bytes() == metadata_raw
++        files = {}
++        for name in paths:
++            path = source / name
++            assert path.is_file() and not path.is_symlink() and path.stat().st_nlink == 1, name
++            raw = path.read_bytes()
++            assert path.suffix.lower() not in (".py", ".pyc", ".rs", ".elf", ".so", ".o", ".flat", ".whl")
++            assert raw[:4] != b"\x7fELF"
++            files[name] = sha256(raw).hexdigest()
++        manifest = b"HIASXM01" + struct.pack("<3Q", len(files), 1, 0) + b"".join(
++            struct.pack("<2Q", len(name.encode("ascii")), (source / name).stat().st_size) +
++            bytes.fromhex(digest) + name.encode("ascii") for name, digest in sorted(files.items()))
++        (output / "source-manifest.hiasxm").write_bytes(manifest)
++        write_json(output / "source-manifest.json", files)
++        after = {name: pin((source / name).read_bytes()) for name in sorted(set(paths) | set(extras))}
++        write_json(output / "after-source-pins.json", after)
++        report.update(
++            passed=True, source_count=len(paths), source_bytes=sum((source / p).stat().st_size for p in paths),
++            changed_sources=[name for name in paths if after[name] != before[name]],
++            changed_development_artifacts=[name for name in extras if after[name] != before[name]],
++            source_authority=pin(authority_raw), pre_recipe=pre_meta, post_recipe=post_meta,
++            plan_regeneration_twice_exact=True, phase_count=len(catalog),
++            qualification_nodes=sum(r["node_count"] for r in catalog),
++            gate=gate_record, native_producer=product,
++            native_contract=pin(native_contract), metadata=pin(metadata_raw),
++            source_manifest=pin(manifest),
++        )
++        save()
++        print("CURRENT_NATIVE_SOURCE_PREPARATION_PASS", len(paths), json.dumps(report["changed_sources"]), flush=True)
++    except BaseException:
++        report["error"] = traceback.format_exc()
++        save()
++        raise
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ b/tools/hia_current_core_native_profile.py
+@@ -0,0 +1,444 @@
++"""Explicit normal-source registration of the three complete-Core components.
++
++The 1,914-path predecessor, its NDU observation and its complete guarded-VM
++topology remain separate, fixed domains.  This profile adds exactly three HIA
++sources and three non-executable raw-flat publications.  Source registration
++and plan serialization do not confer cold, component or compiler qualification.
++The ordinary HIANAM batch consumer still requires a newly completed matching
++cold report and retains its own actual B3 compiler/request/reply provenance.
++"""
++from __future__ import annotations
++
++import argparse
++import ast
++from copy import deepcopy
++from hashlib import sha256
++import json
++from pathlib import Path
++
++from tools import generate_hia_cold_toolchain_build as original
++from tools import hia_current_base_ndu_profile as ndu
++from tools import hia_reference_word_current_cold_profile as reference
++from tools.hia_native_worker_source_authority import parse_native_source_authority
++
++ROOT = Path(__file__).resolve().parents[1]
++SELF = "tools/hia_current_core_native_profile.py"
++EXECUTED_SOURCE = Path(__file__).read_bytes()
++PROFILE = "current-budgeted-core-components-v1"
++NDU_PROFILE = "current-core-components-ndu-v1"
++AUTHORITY = "docs/HIA_NATIVE_SOURCE_AUTHORITY.json"
++COLD_FILES = "docs/HIA_COLD_NATIVE_SOURCE_FILES.json"
++SUPPORT = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
++PARENT_AUTHORITY = (115076, "e7f397672b56dd9a0cd5db61bad16b79954520a19ea658db20f4fdf3e77c4a38")
++PARENT_COLD_FILES = (115054, "1be88a27628e2fab2e7dee89b16667349e5e361e61ce24d3e6a6472cadb1ae5d")
++PARENT_INPUTS = {
++    "tools/hia_current_base_ndu_profile.py": (22554, "6a286a714e09b06547c7dacd87687ba5021e0171f396726a1a459367883272a5"),
++    "tools/hia_reference_word_current_cold_profile.py": (15763, "3ad5f4e459a1e33449f9c24167980adfffca4ce976990c41ffba20595124aa75"),
++    "tools/generate_hia_cold_toolchain_build.py": (44025, "e209a937885727880e6925d6e6b20b520f6acd58377188d26be58e1b70b79a75"),
++    "tools/hia_native_cold_prepare.py": (15975, "723961d22a42128f3c796f273ef00fd128f47162bf030a291c98fd50412a8871"),
++    "tools/generate_hia_native_worker_sources.py": (3427, "5b8b5bf169912084876bb8fedd8b00a012bcdc5784ef16c41021215bcf081662"),
++    "tools/hia_native_release_dependencies.py": (14361, "35a3f2bd0efe29f9dbce70dc7a98bbe2fb77001647c96bab7c7fc27f5ae43451"),
++}
++# Order is binding: it is also the ordinary batch's frontend/object/linker order.
++COMPONENTS = (
++    ("frontend", "current_budgeted_core_frontend", 205470,
++     "b5486579c8cb546a43cec48974af4fe1958f15774e371a87249674c72d9b6234", "v1"),
++    ("object", "current_budgeted_core_object", 346599,
++     "1b17c214eebc55f9e67485a872c6c5e44087ca797f73021c1f7a0afffbc26e58", "v1"),
++    ("linker", "current_budgeted_core_linker", 127774,
++     "dc870a0ca0732044504acd202e1883e251815fbcf0f45ef5d2874d2875ad7052", "div"),
++)
++EXTRA_SOURCES = tuple(original.BOOT + row[1] + ".hepta" for row in COMPONENTS)
++PUBLICATIONS = tuple({"name": "current-budgeted-core-" + row[0] + ".flat",
++                      "path": "components/current-budgeted-core/" + row[0] + ".flat",
++                      "mode": 0o400, "flags": 1, "max_bytes": 1 << 20}
++                     for row in COMPONENTS)
++PREPARE_PATH = "tools/hia_current_core_native_prepare.py"
++WORKER_PATH = "tools/generate_hia_current_core_native_worker_sources.py"
++PREPARE_EDITS = (
++    ("def main():\n", "def main():\n    from tools.hia_current_core_native_profile import check_wrapper\n    check_wrapper(Path(__file__), 'prepare')\n", 1),
++    ('    parser.add_argument("--reference-vm-profile", choices=("current-guarded-word-v1",))\n',
++     '    parser.add_argument("--reference-vm-profile", choices=("current-guarded-word-v1",))\n'
++     '    parser.add_argument("--core-components-profile", required=True, choices=("current-budgeted-core-components-v1",))\n', 1),
++    ('    args = parser.parse_args()\n',
++     '    args = parser.parse_args()\n'
++     '    if (args.ndu_profile != "current-base-ndu-v1"\n'
++     '            or args.source_phase_profile != "current-source-length-frame-v1"\n'
++     '            or args.qualification_factory_profile != "current-word-factory-v1"\n'
++     '            or args.reference_vm_profile != "current-guarded-word-v1"):\n'
++     '        parser.error("current Core components require the complete current-base/source-frame/factory/guarded-VM selection")\n', 1),
++    ('    def save():\n', '    report["core_component_profile"] = args.core_components_profile\n    def save():\n', 1),
++    ('        from tools.generate_hia_cold_source_bootstrap import build_plans\n',
++     '        from tools.hia_current_core_native_profile import generate\n'
++     '        from tools.generate_hia_cold_source_bootstrap import build_plans\n', 1),
++    ('"tools.generate_hia_native_worker_sources"',
++     '"tools.generate_hia_current_core_native_worker_sources"', 2),
++)
++WORKER_EDITS = (
++    ('def main():\n', "def main():\n    from tools.hia_current_core_native_profile import check_wrapper\n    check_wrapper(Path(__file__), 'worker')\n", 1),
++    ('    args = p.parse_args()\n',
++     '    args = p.parse_args()\n'
++     '    if args.ndu_profile != "current-base-ndu-v1":\n'
++     '        p.error("current Core components require the fixed current-base NDU observation")\n', 1),
++    ("            selector = ('tools.hia_current_base_ndu_profile'\n"
++     "                        if args.ndu_profile == 'current-base-ndu-v1'\n"
++     "                        else 'tools.hia_current_composition_ndu_profile')\n"
++     "            command = [sys.executable, '-m', selector, '--profile', args.ndu_profile]\n",
++     "            command = [sys.executable, '-m', 'tools.hia_current_core_native_profile', '--ndu-package']\n", 1),
++)
++
++
++def require(condition, message):
++    if not condition:
++        raise ValueError("current Core native profile: " + message)
++
++
++def pin(raw):
++    require(type(raw) is bytes, "complete immutable bytes required")
++    return len(raw), sha256(raw).hexdigest()
++
++
++def document(value):
++    return (json.dumps(value, indent=2, ensure_ascii=True, allow_nan=False) + "\n").encode("ascii")
++
++
++def predecessor_catalog(raw, *, cold=False):
++    """Remove only the declared three rows, checking the complete old bytes."""
++    expected = PARENT_COLD_FILES if cold else PARENT_AUTHORITY
++    if pin(raw) == expected:
++        return raw
++    value = json.loads(raw, object_pairs_hook=ndu._object)
++    keys = {"schema", "mode", "files"} if cold else {"schema", "paths"}
++    field = "files" if cold else "paths"
++    require(type(value) is dict and set(value) == keys,
++            "complete source catalog fields differ")
++    require(value["schema"] == ("hepta.hia.native-source-files.v1" if cold
++                                else "hepta.hia.native-source-authority.v1")
++            and (not cold or value["mode"] == "native_only"), "source catalog schema differs")
++    paths = value[field]
++    require(type(paths) is list and len(paths) == (1916 if cold else 1917)
++            and all(type(name) is str for name in paths)
++            and paths == sorted(set(paths)) and set(EXTRA_SOURCES) <= set(paths),
++            "only the three exact complete-Core source rows may be added")
++    previous = dict(value, **{field: [name for name in paths if name not in EXTRA_SOURCES]})
++    restored = document(previous)
++    require(pin(restored) == expected and document(value) == raw,
++            "complete source catalog inverse or serialization differs")
++    return restored
++
++
++def compose_catalog(raw, *, cold=False):
++    old = predecessor_catalog(raw, cold=cold)
++    value = json.loads(old, object_pairs_hook=ndu._object)
++    field = "files" if cold else "paths"
++    require(not set(EXTRA_SOURCES).intersection(value[field]), "new sources overlap predecessor")
++    value[field] = sorted([*value[field], *EXTRA_SOURCES])
++    result = document(value)
++    require(predecessor_catalog(result, cold=cold) == old, "full catalog relation changed")
++    return result
++
++
++def wrapper_source(kind, original_raw):
++    name, changes = (("tools/hia_native_cold_prepare.py", PREPARE_EDITS) if kind == "prepare"
++                     else ("tools/generate_hia_native_worker_sources.py", WORKER_EDITS)
++                     if kind == "worker" else (None, ()))
++    require(name is not None and pin(original_raw) == PARENT_INPUTS[name],
++            "complete retained normal entry differs")
++    raw = original_raw
++    for before, after, count in changes:
++        before, after = before.encode(), after.encode()
++        require(raw.count(before) == count, "normal entry source selection is not unique")
++        raw = raw.replace(before, after, count)
++    restored = raw
++    for before, after, count in reversed(changes):
++        before, after = before.encode(), after.encode()
++        require(restored.count(after) == count, "normal entry inverse selection is not unique")
++        restored = restored.replace(after, before, count)
++    require(restored == original_raw, "complete normal entry inverse differs")
++    return raw
++
++
++def check_wrapper(path, kind):
++    path = Path(path).resolve(strict=True)
++    root = path.parents[1]
++    expected_path, previous = ((PREPARE_PATH, "tools/hia_native_cold_prepare.py")
++                               if kind == "prepare" else
++                               (WORKER_PATH, "tools/generate_hia_native_worker_sources.py")
++                               if kind == "worker" else (None, None))
++    require(expected_path is not None and path == root / expected_path, "normal entry path differs")
++    captured = ndu.Capture(root)
++    primary = None
++    try:
++        require(captured.read(SELF) == EXECUTED_SOURCE, "executing profile source differs")
++        require(captured.read(expected_path) == wrapper_source(kind, captured.read(previous)),
++                "complete selected normal entry differs")
++    except BaseException as error:
++        primary = error
++        raise
++    finally:
++        final_check(captured, primary)
++
++
++def final_check(captured, primary):
++    try:
++        captured.verify()
++    except BaseException as error:
++        if primary is None:
++            raise
++        primary.add_note("complete native profile source postflight also failed: " + repr(error))
++
++
++def captured_sources(captured):
++    require(captured.read(SELF) == EXECUTED_SOURCE, "executing profile source differs")
++    for path, expected in PARENT_INPUTS.items():
++        require(pin(captured.read(path)) == expected, "complete retained source differs: " + path)
++    result = {}
++    for short, role, size, digest, backend in COMPONENTS:
++        path = original.BOOT + role + ".hepta"
++        raw = captured.read(path)
++        require(pin(raw) == (size, digest), "complete component source differs: " + path)
++        result[short] = {"path": path, "bytes": size, "sha256": digest,
++                         "normal_backend_profile": backend}
++    return result
++
++
++def selected_authority(captured):
++    """Read actual new bytes; historical buffers are comparisons only."""
++    captured_sources(captured)
++    authority, cold = captured.read(AUTHORITY), captured.read(COLD_FILES)
++    require(authority == compose_catalog(authority), "new native authority has not been selected")
++    require(cold == compose_catalog(cold, cold=True), "new cold-source catalog has not been selected")
++    paths = parse_native_source_authority(authority)
++    cold_paths = json.loads(cold, object_pairs_hook=ndu._object)["files"]
++    require(set(paths) - set(cold_paths) == {SUPPORT}
++            and not set(cold_paths) - set(paths), "contract self-hash exclusion differs")
++    require(pin(captured.read(reference.CURRENT_BUNDLE)) == ndu.CURRENT_VM_BUNDLE_PIN
++            and pin(captured.read(original.BUNDLE_RECIPE)) == ndu.PARENT_BUNDLE_PIN,
++            "complete guarded-VM bundle inputs differ")
++    return authority
++
++
++def selected_ndu_source(raw):
++    """Two explicit source substitutions; all old observation checks remain."""
++    require(pin(raw) == PARENT_INPUTS[ndu.SELF], "complete current-base NDU selector differs")
++    text = raw.decode("utf-8")
++    module = ast.parse(text)
++    definitions = [node for node in module.body if isinstance(node, ast.FunctionDef)
++                   and node.name == "_actual_authority"]
++    require(len(definitions) == 1, "fixed NDU authority function is not unique")
++    before = ast.get_source_segment(text, definitions[0])
++    after = 'def _actual_authority(captured):\n    return _current_core_authority(captured)'
++    require(text.count(before) == 1 and text.count('    expected_paths = 1914\n') == 1,
++            "fixed NDU authority source substitutions differ")
++    selected = text.replace(before, after, 1).replace(
++        '    expected_paths = 1914\n', '    expected_paths = 1917\n', 1)
++    restored = selected.replace(after, before, 1).replace(
++        '    expected_paths = 1917\n', '    expected_paths = 1914\n', 1)
++    require(restored.encode() == raw, "complete NDU selector inverse differs")
++    return selected.encode()
++
++
++def package_policy(*, profile, root=ROOT, read=None):
++    require(profile == NDU_PROFILE, "unknown explicit NDU source-domain selection")
++    captured = ndu.Capture(root, read)
++    primary = None
++    try:
++        selected_authority(captured)
++        source = captured.read(ndu.SELF)
++        namespace = ndu._captured_namespace(selected_ndu_source(source),
++            captured.root / ndu.SELF, "tools._current_core_native_ndu_comparison")
++        namespace["_current_core_authority"] = selected_authority
++        # The original profile still identifies the same 89 sources/99 inputs/
++        # eight observed products. Only its complete authority relation differs.
++        return namespace["package_policy"](profile=ndu.PROFILE, root=root, read=read)
++    except BaseException as error:
++        primary = error
++        raise
++    finally:
++        final_check(captured, primary)
++
++
++def append_components(stage):
++    require(stage.name == "complete-vms" and stage.index == 3,
++            "component publications require the retained stage-three prefix")
++    for (_, role, _, _, backend), expected in zip(COMPONENTS, PUBLICATIONS, strict=True):
++        require(stage.profile(role) == backend, "actual component backend selection differs: " + role)
++        raw = stage.flat(role)
++        stage.publish(raw, expected["name"], expected["path"], executable=False,
++                      maximum=expected["max_bytes"])
++        require(stage.publications[-1] == expected, "raw component publication descriptor differs")
++
++
++def graph(root, *, entry=True, source_phase_profile=None, qualification_factory_profile=None):
++    """The entire old graph plus a separately counted stage-three suffix."""
++    reference.author_bytes()
++    require(source_phase_profile == original.SOURCE_FRAME_PROFILE
++            and qualification_factory_profile == original.QUALIFICATION_FACTORY_PROFILE,
++            "current Core components require the complete current source/factory selection")
++    root = Path(root)
++    parent = reference.checked_parent_recipe((root / original.BUNDLE_RECIPE).read_bytes())
++    require((root / reference.CURRENT_BUNDLE).read_bytes() == reference.compose_recipe(parent),
++            "complete current guarded-VM recipe differs")
++    reference.source_profiles(root)
++    build = reference.CurrentBuild(root)
++    original.stage_semantic(build, qualification_factory_profile=qualification_factory_profile)
++    original.stage_orchestration(build, entry=entry)
++    original.stage_tools(build)
++    original.stage_vms(build)
++    reference.appended_vm_author()(build.stages[-1])
++    append_components(build.stages[-1])
++    original.stage_inventories(build, original.phase_sources(parent))
++    original.stage_binding(build, entry=entry)
++    require(len(build.stages) == 7 and build.reference_bundle_uses == 1,
++            "the complete seven-stage/guarded-VM topology differs")
++    require(all(len(stage.bindings) <= 64 for stage in build.stages), "original stage import bound")
++    return build
++
++
++def graph_relation(previous, current):
++    """Compare every retained node/descriptor, including shifted prior indices."""
++    require(len(previous.stages) == len(current.stages) == 7, "complete stage inventory differs")
++    insertion = previous.stages[3].publication_start + len(previous.stages[3].publications)
++    expected_publications = (previous.publications[:insertion] + list(PUBLICATIONS)
++                             + previous.publications[insertion:])
++    require(current.publications == expected_publications, "complete publication inverse differs")
++    rows = []
++    for index, (old, new) in enumerate(zip(previous.stages, current.stages, strict=True)):
++        require(old.index == new.index == index and old.name == new.name, "stage identity differs")
++        expected_start = old.publication_start + (3 if index > 3 else 0)
++        require(new.publication_start == expected_start, "stage publication interval differs")
++        bindings = deepcopy(old.bindings)
++        for binding in bindings:
++            if binding["kind"] == 2 and binding["index"] >= insertion:
++                binding["index"] += 3
++        if index == 3:
++            require(new.p.nodes[:len(old.p.nodes)] == old.p.nodes
++                    and new.bindings[:len(bindings)] == bindings
++                    and new.publications == old.publications + list(PUBLICATIONS),
++                    "complete retained stage-three prefix differs")
++            additions = new.bindings[len(bindings):]
++            require({row["source"] for row in additions if row["kind"] == 1} == set(EXTRA_SOURCES)
++                    and len(additions) == 4
++                    and [row for row in additions if row["kind"] != 1] == [{
++                        "alias": "tmp-seed-div", "kind": 2,
++                        "index": previous.by_publication["tmp-seed-div"]}],
++                    "component stage imports differ from three sources and existing div backend")
++            calls = [meta for _, meta in new.p.nodes[len(old.p.nodes):] if meta["operation"] == 5]
++            require(len(calls) == 9, "three source/Core/project/flat productions require nine new calls")
++        else:
++            require(new.p.pack() == old.p.pack() and new.p.nodes == old.p.nodes
++                    and new.bindings == bindings and new.publications == old.publications,
++                    "complete unrelated stage differs: " + old.name)
++            calls = []
++        rows.append({"index": index, "name": old.name, "retained_nodes": len(old.p.nodes),
++                     "current_nodes": len(new.p.nodes), "additional_calls": len(calls),
++                     "retained_plan_sha256": sha256(old.p.pack()).hexdigest(),
++                     "current_plan_sha256": sha256(new.p.pack()).hexdigest(),
++                     "retained_bindings": old.bindings, "current_bindings": new.bindings,
++                     "retained_publications": old.publications, "current_publications": new.publications})
++    require(sum(row["additional_calls"] for row in rows) == 9, "new operation inventory differs")
++    return {"schema": "hepta.hia.current-core-native-plan-relation.v1",
++            "stages": rows, "publication_insertion_index": insertion,
++            "retained_publications": previous.publications,
++            "current_publications": current.publications,
++            "retained_nodes": sum(len(stage.p.nodes) for stage in previous.stages),
++            "current_nodes": sum(len(stage.p.nodes) for stage in current.stages),
++            "additional_native_calls": 9, "qualification_roots": 58,
++            "qualification_phases": 60, "qualification_bindings": 907,
++            "qualification_inherited": False}
++
++
++def generate(root=ROOT, entry=True, *, source_phase_profile=None, qualification_factory_profile=None):
++    captured = ndu.Capture(root)
++    primary = None
++    try:
++        selected_authority(captured)
++        require(captured.read(PREPARE_PATH) == wrapper_source(
++            "prepare", captured.read("tools/hia_native_cold_prepare.py")),
++            "selected complete normal preparation source differs")
++        previous = reference.graph(root, entry=entry, source_phase_profile=source_phase_profile,
++                                   qualification_factory_profile=qualification_factory_profile)
++        current = graph(root, entry=entry, source_phase_profile=source_phase_profile,
++                        qualification_factory_profile=qualification_factory_profile)
++        relation = graph_relation(previous, current)
++        result = current.finish(Path(root) / original.PLANS)
++        require(set(EXTRA_SOURCES) <= set(result["source_paths"]), "new HIA source dependency omitted")
++        result.update(reference_vm_profile=reference.PROFILE, original_roots_retained=56,
++                      current_vm_roots=[row[0] for row in reference.VM_ROWS],
++                      core_component_profile=PROFILE, core_component_sources=list(EXTRA_SOURCES),
++                      core_component_publications=list(PUBLICATIONS),
++                      core_component_plan_relation=relation)
++        return result
++    except BaseException as error:
++        primary = error
++        raise
++    finally:
++        final_check(captured, primary)
++
++
++def catalog_outputs(root=ROOT):
++    captured = ndu.Capture(root)
++    primary = None
++    try:
++        captured_sources(captured)
++        authority = captured.read(AUTHORITY)
++        cold = captured.read(COLD_FILES)
++        outputs = {AUTHORITY: compose_catalog(authority),
++                   COLD_FILES: compose_catalog(cold, cold=True)}
++        paths = parse_native_source_authority(outputs[AUTHORITY])
++        cold_paths = json.loads(outputs[COLD_FILES], object_pairs_hook=ndu._object)["files"]
++        require(set(paths) - set(cold_paths) == {SUPPORT}
++                and not set(cold_paths) - set(paths), "contract self-hash exclusion differs")
++        return outputs
++    except BaseException as error:
++        primary = error
++        raise
++    finally:
++        final_check(captured, primary)
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--source", type=Path, default=ROOT)
++    parser.add_argument("--check", action="store_true")
++    parser.add_argument("--ndu-package", action="store_true")
++    args = parser.parse_args()
++    root = args.source.resolve(strict=True)
++    require(root == ROOT, "normal author must run from the selected source tree")
++    captured = ndu.Capture(root)
++    primary = None
++    try:
++        captured_sources(captured)
++        if args.ndu_package:
++            raw = package_policy(profile=NDU_PROFILE, root=root)
++            path = root / "examples/hia_bootstrap/ndu_package_members.hepta"
++            if args.check:
++                require(path.read_bytes() == raw, "normal current-base package output differs")
++            else:
++                path.write_bytes(raw)
++            outputs = {str(path.relative_to(root)): raw}
++        else:
++            outputs = catalog_outputs(root)
++            if not args.check:
++                # Use the existing normal catalog writer; no support/metadata
++                # bytes are synthesized here. The completed producer regenerates them.
++                from tools.hia_native_release_dependencies import synchronize_authorities
++                synchronize_authorities(root, EXTRA_SOURCES)
++            require(all((root / path).read_bytes() == raw for path, raw in outputs.items()),
++                    "normal source catalog output differs from complete selected relation")
++    except BaseException as error:
++        primary = error
++        raise
++    finally:
++        final_check(captured, primary)
++    print(json.dumps({"profile": NDU_PROFILE if args.ndu_package else PROFILE,
++                      "outputs": {path: {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}
++                                  for path, raw in outputs.items()},
++                      "native_source_paths": 1917, "cold_input_paths": 1916,
++                      "development_authoring": True, "native_components_executed": False,
++                      "cold_qualified": False, "whole_native_delivery_qualified": False,
++                      "installed_release_qualified": False}, sort_keys=True))
++
++
++if __name__ == "__main__":
++    main()
+--- a/tools/hia_selfhost_contract.py
++++ b/tools/hia_selfhost_contract.py
+@@ -1074,6 +1074,11 @@
+     'tools/hia_current_core_build_io.py',
+     'tools/hia_current_core_build_phase.py',
+     'tools/hia_current_core_component_inputs.py',
++    'docs/HIA_CURRENT_CORE_NATIVE_PROFILE.md',
++    'tests/test_hia_current_core_native_profile.py',
++    'tools/generate_hia_current_core_native_worker_sources.py',
++    'tools/hia_current_core_native_prepare.py',
++    'tools/hia_current_core_native_profile.py',
+     'tools/prepare_hia_current_budgeted_cfg_requests.py',
+     'tools/prepare_hia_current_budgeted_core_compiler.py',
+     'tools/prepare_hia_current_budgeted_core_requests.py',
