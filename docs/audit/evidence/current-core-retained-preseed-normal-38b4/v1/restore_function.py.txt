@@ -1,0 +1,84 @@
+def download_original(path, expected):
+    url='https://raw.githubusercontent.com/TrillionniumFoundation/Hepta/'+RETAINED_ARTIFACT['commit']+'/'+path
+    with urllib.request.urlopen(url,timeout=60) as response:
+        require(response.status==200 and urllib.parse.urlsplit(response.url).netloc=='raw.githubusercontent.com',
+                'original public data response differs')
+        raw=response.read(expected['bytes']+1)
+    require(pin(raw)=={key:expected[key] for key in ('bytes','sha256')}
+            and blob(raw)==expected['git_blob'],'complete original public data pin differs')
+    return raw
+
+
+def restore_preseed():
+    declaration=RETAINED_ARTIFACT
+    require(RESTORED.parent.parent==Path(os.environ['RUNNER_TEMP'])
+            and not RESTORED.exists(),'original restoration location differs or exists')
+    free=os.statvfs(OUT)
+    required=declaration['member_bytes']+2*declaration['artifact']['bytes']+268435456
+    require(free.f_bavail*free.f_frsize>=required,'retained data exceeds original 256 MiB reserve')
+    manifest_raw=download_original(declaration['manifest']['path'],declaration['manifest'])
+    original_manifest=json.loads(manifest_raw)
+    require(original_manifest['run_id']==49740569038
+            and original_manifest['run_attempt']==1
+            and original_manifest['source_head']==PRESEED_HEAD
+            and original_manifest['runner_head']=='bca4851badb42e9ffcb0e08a17de459850e257eb'
+            and original_manifest['artifact']==declaration['artifact'],
+            'original preseed artifact provenance differs')
+    rows=original_manifest['members']
+    require(len(rows)==declaration['member_count']==343
+            and sum(row['bytes'] for row in rows)==declaration['member_bytes']==51550571,
+            'complete original member inventory differs')
+    expected={row['path']:row for row in rows}
+    require(len(expected)==len(rows),'duplicate original member')
+    originals=OUT/'originals';originals.mkdir(mode=0o700)
+    (originals/'ARTIFACT_MANIFEST.json').write_bytes(manifest_raw)
+    retain(originals/'ARTIFACT_MANIFEST.json',declaration['manifest'])
+    chunks=[]
+    for number,part in enumerate(declaration['parts']):
+        raw=download_original(part['path'],part)
+        (originals/('ORIGINAL.zip.part%02d'%number)).write_bytes(raw)
+        retain(originals/('ORIGINAL.zip.part%02d'%number),part)
+        chunks.append(raw)
+    archive=b''.join(chunks)
+    require(pin(archive)=={key:declaration['artifact'][key] for key in ('bytes','sha256')}
+            and blob(archive)==declaration['artifact']['git_blob'],'original ZIP identity differs')
+    (originals/'ORIGINAL.zip').write_bytes(archive)
+    retain(originals/'ORIGINAL.zip',declaration['artifact'])
+    RESTORED.mkdir(mode=0o700,parents=True,exist_ok=False)
+    physical={}
+    with zipfile.ZipFile(io.BytesIO(archive)) as zipped:
+        entries=zipped.infolist()
+        require(len(entries)==len(expected) and {row.filename for row in entries}==set(expected),
+                'complete original ZIP member set differs')
+        for info in entries:
+            row=expected[info.filename];relative=Path(info.filename)
+            require(not info.is_dir() and not relative.is_absolute()
+                    and all(part not in ('','.','..') for part in info.filename.split('/')),
+                    'invalid original ZIP member path')
+            mode=info.external_attr>>16
+            require(mode==row['mode'] and stat.S_ISREG(mode)
+                    and stat.S_IMODE(mode) in (0o400,0o500,0o600,0o644)
+                    and info.file_size==row['bytes'] and info.CRC==row['crc32'],
+                    'original ZIP extent/mode/CRC declaration differs')
+            raw=zipped.read(info)
+            require(pin(raw)=={key:row[key] for key in ('bytes','sha256')}
+                    and blob(raw)==row['git_blob']
+                    and (binascii.crc32(raw)&0xffffffff)==row['crc32'],
+                    'complete original member data differs')
+            target=RESTORED/relative;target.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
+            with target.open('xb') as stream:stream.write(raw)
+            target.chmod(stat.S_IMODE(mode))
+            retain(target,row)
+            physical[info.filename]=captured[str(target)]
+    require(pin(ordinary(PRESEED/'report.json')[0])=={key:declaration['preseed_report'][key] for key in ('bytes','sha256')},
+            'actual retained preseed original report differs')
+    (OUT/'RETAINED_RESTORED_BEFORE.json').write_bytes(canonical(physical))
+    report['retained_artifact']={
+        'original_run':49740569038,'original_job':153227994283,
+        'original_source_head':PRESEED_HEAD,'original_runner_head':'bca4851badb42e9ffcb0e08a17de459850e257eb',
+        'archive':declaration['artifact'],'members':len(rows),'member_bytes':declaration['member_bytes'],
+        'restored_root':str(RESTORED),'new_physical_observation':True,'historical_physical_identity_reused':False,
+        'original_receipt_bytes_changed':False,'preseed_executed_now':False}
+    save()
+
+
