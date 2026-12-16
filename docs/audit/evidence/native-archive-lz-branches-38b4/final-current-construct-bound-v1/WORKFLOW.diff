@@ -1,0 +1,25 @@
+--- before
++++ after
+@@ -2,11 +2,11 @@
+ on:
+   push:
+     branches:
+-      - audit/hia-final-common-construct-export-actions-38b4-v1
++      - audit/hia-current-base-final-construct-export-38b4-v1
+ permissions:
+   contents: read
+ concurrency:
+-  group: hia-final-common-construct-export-actions-38b4-v1
++  group: hia-current-base-final-construct-export-38b4-v1
+   cancel-in-progress: false
+ jobs:
+   native-construction-and-export:
+@@ -28,7 +28,7 @@
+         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+         with:
+           repository: TrillionniumFoundation/Hepta
+-          ref: 27cf72205df9af0c740f13c1f54acc078ee2b0df
++          ref: 1900c0382b5bd5a4fd4dc6d39f94f0c3a46b17b0
+           path: product
+           persist-credentials: false
+           fetch-depth: 1
