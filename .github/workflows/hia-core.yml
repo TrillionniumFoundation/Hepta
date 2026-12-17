@@ -21,6 +21,11 @@ jobs:
           python -I -B experiments/hia_compiler_modules_v5_workspace/test_workspace_protocol.py
           python -I -B experiments/hia_compiler_modules_v5_workspace/test_publication_binding.py
           python -I -B experiments/hia_compiler_modules_v5_workspace/test_source_owner_admission.py
+      - name: Regenerate the separate complete-owner operation source
+        run: |
+          set -euo pipefail
+          python -B -m experiments.hia_compiler_owners_modular.generate_object
+          git diff --exit-code -- experiments/hia_compiler_owners_modular/object_complete_ops.hepta experiments/hia_compiler_owners_modular/object_complete_ops.json
       - name: Hosted macOS arm64 scalar object source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_scalar
       - name: Hosted Android arm64 scalar object source controls
@@ -271,6 +276,22 @@ jobs:
           python -I -B experiments/hia_compiler_modules_v5_workspace/run_qualification.py
           --cold-report "$RUNNER_TEMP/hia-cold.json"
           --output "$RUNNER_TEMP/hia-workspace-source-qualification"
+      - name: Complete four-owner modular reproduction through three generations
+        run: >-
+          python -I -B experiments/hia_compiler_owners_modular/run_chain.py
+          --development-compiler "$RUNNER_TEMP/hia-workspace-source-qualification/owners-build/compiler.image.bin"
+          --output "$RUNNER_TEMP/hia-complete-modular-chain"
+      - name: Third-generation owner behavior and full-width arithmetic traps
+        run: |
+          set -euo pipefail
+          chain_report_sha256=$(sha256sum "$RUNNER_TEMP/hia-complete-modular-chain/chain.json" | cut -d ' ' -f 1)
+          source_build_report_sha256=$(sha256sum "$RUNNER_TEMP/hia-workspace-source-qualification/owners-build/build-report.json" | cut -d ' ' -f 1)
+          python -I -B experiments/hia_compiler_owners_modular/run_behavior.py \
+            --chain "$RUNNER_TEMP/hia-complete-modular-chain" \
+            --chain-report-sha256 "$chain_report_sha256" \
+            --original-owners-build "$RUNNER_TEMP/hia-workspace-source-qualification/owners-build" \
+            --original-owners-build-sha256 "$source_build_report_sha256" \
+            --output "$RUNNER_TEMP/hia-complete-modular-behavior"
       - name: Native inherited-fd exact transfers and resumable progress
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_fd_transfer.FdTransferNativeTests
         env:
@@ -1131,6 +1152,8 @@ jobs:
             ${{ runner.temp }}/hia-cli-native/
             ${{ runner.temp }}/hia-cold.cold/
             ${{ runner.temp }}/hia-cold.json
+            ${{ runner.temp }}/hia-complete-modular-chain/
+            ${{ runner.temp }}/hia-complete-modular-behavior/
             ${{ runner.temp }}/hia-execution-budget/
             ${{ runner.temp }}/hia-journal-callers.json
             ${{ runner.temp }}/hia-json-wire-callers/

@@ -380,7 +380,7 @@ def run(compiler_path, output):
     observer.save(output / "source-map.json", pin_raw)
     corpus_value = json.loads(corpus_raw)
     report = {"schema": "hepta.audit.complete-modular-owners.v1", "status": "HOLD",
-        "profile": PROFILE, "compiler_scope": "EXPLICIT_DEVELOPMENT_B3_FROM_FAILED_COLD",
+        "profile": PROFILE, "compiler_scope": "EXPLICIT_DEVELOPMENT_B3_REUSE",
         "compiler_sha256": observer.digest(compiler.raw), "source_map_sha256": observer.digest(pin_raw),
         "corpus_sha256": observer.digest(corpus_raw), "budgets_per_owned_stage": BUDGETS,
         "stages": [], "generations": [], "cold_qualification_passed": False,
