@@ -21,7 +21,8 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(ROOT))
 
 from hepta.hia_program import verify_program
-from hepta.hia_safe_core import validate_safe_core_artifact, SafeCoreRejected, UNPROVED_OBLIGATIONS
+from hepta.hia_safe_core import (validate_safe_core_artifact, SafeCoreRejected,
+                                 UNPROVED_OBLIGATIONS, SCALAR_CALL_LAYOUT)
 
 MAX_INPUT_BYTES = 8 * 1024 * 1024
 
@@ -57,7 +58,7 @@ def _snapshot(path):
 
 
 def check(source, object_path, image_path, output, *, foreign_extent=None, timeout_ms=15000,
-          expected_sha256=None, profile_version=1):
+          expected_sha256=None, profile_version=1, artifact_layout=None):
     destination = Path(output).absolute()
     destination.mkdir(parents=False, exist_ok=False)
     started = time.monotonic()
@@ -65,6 +66,7 @@ def check(source, object_path, image_path, output, *, foreign_extent=None, timeo
         "schema": "hepta.hia.safe-core-artifact-check.v1", "ok": False, "status": "running",
         "started_utc": datetime.now(timezone.utc).isoformat(),
         "foreign_extent": foreign_extent, "timeout_ms": timeout_ms, "profile_version": profile_version,
+        "artifact_layout": artifact_layout,
         "inputs": {}, "compiler_invoked": False, "linker_invoked": False,
         "native_execution_observed": False, "adopted": False,
         "unproved_obligations": [dict(row) for row in UNPROVED_OBLIGATIONS],
@@ -100,7 +102,8 @@ def check(source, object_path, image_path, output, *, foreign_extent=None, timeo
         manifest = () if foreign_extent is None else ((functions[0]["name"], foreign_extent),)
         validation = validate_safe_core_artifact(
             checked, snapshots["object"], snapshots["image"], foreign_buffer_exports=manifest,
-            timeout_ms=timeout_ms, query_directory=destination / "queries", profile_version=profile_version)
+            timeout_ms=timeout_ms, query_directory=destination / "queries", profile_version=profile_version,
+            artifact_layout=artifact_layout)
         report.update(ok=True, status="smt_validated_not_executed", validation=validation)
     except Exception as exc:
         report.update(status="rejected", error={"type": type(exc).__name__, "message": str(exc),
@@ -129,6 +132,8 @@ def main(argv=None):
     parser.add_argument("--profile-version", type=int, choices=(1, 2, 3), default=1,
                         help="v1 preserves the original scope; v2 adds u16/checked unsigned casts; "
                              "v3 requires primitive Core v9 and admits borrowed LE/BE u64 memory")
+    parser.add_argument("--artifact-layout", choices=(SCALAR_CALL_LAYOUT,),
+                        help="explicit bounded scalar-call ELF layout; requires --profile-version 2")
     for kind in ("source", "object", "image"):
         parser.add_argument("--" + kind + "-sha256")
     args = parser.parse_args(argv)
@@ -136,7 +141,7 @@ def main(argv=None):
             if getattr(args, kind + "_sha256") is not None}
     report = check(args.source, args.object_path, args.image_path, args.output,
                    foreign_extent=args.foreign_extent, timeout_ms=args.timeout_ms, expected_sha256=pins,
-                   profile_version=args.profile_version)
+                   profile_version=args.profile_version, artifact_layout=args.artifact_layout)
     print(json.dumps({"ok": report["ok"], "status": report["status"],
                       "output": str(Path(args.output).absolute()), "inputs": report["inputs"],
                       "error": report.get("error"), "elapsed_seconds": report["elapsed_seconds"]}, sort_keys=True))

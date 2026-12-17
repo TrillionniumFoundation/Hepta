@@ -24,6 +24,8 @@ SOURCE_FILES = (
     'tests/test_hia_authoring_cfg_review.py',
     'docs/HIA_SAFE_CORE_WORD_MEMORY_V3.md',
     'tests/test_hia_safe_core_word_memory.py',
+    'docs/HIA_SAFE_CORE_SCALAR_CALLS_V1.md',
+    'tests/test_hia_safe_core_calls.py',
     'examples/hia_bootstrap/fd_transfer_policy.hepta',
     'tools/generate_hia_fd_transfer.py',
     'tools/hia_fd_transfer_syscalls.S',

@@ -12,7 +12,7 @@ historical evidence does not qualify this source tree.
 ## Program structure
 
 A primitive JSON document declares a versioned `hepta.hia.program.v1` through
-`hepta.hia.program.v8` schema, module and functions. Each function declares named
+`hepta.hia.program.v9` schema, module and functions. Each function declares named
 parameters, result types, effects, an entry block and its complete block set.
 Each block declares `id`, typed `params`, ordered `ops` and a `term`. Operations
 name their arguments, typed output values and explicit attributes. Entry block
@@ -24,6 +24,16 @@ Names identify values and blocks; they are not machine addresses. Duplicate or
 unbound definitions, malformed edges and incorrect calls/results are rejected.
 Do not infer a newer schema merely because an older payload happens to contain
 newer fields. Explicit schema/profile admission remains required.
+
+Primitive v9 adds explicit little- and big-endian 64-bit buffer loads and
+stores. Each access checks the entire eight-byte range before an effect;
+unaligned offsets are permitted. The existing loan, permission and lifetime
+rules still apply. Older schemas reject these operations. See
+[the v9 word-memory contract](HIA_WORD_MEMORY_V9.md).
+
+The text spelling currently accepts primitive v6/v7/v8/v9. A legal language
+version does not imply that every target producer accepts it: discover the
+selected backend's schema, opcode, ABI and capacity profile independently.
 
 ## Core type and effect safety
 

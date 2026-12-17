@@ -114,6 +114,14 @@ all-input obligations for memory bounds, SysV stack/register preservation,
 terminal outcomes, and agreement of return, abort, and caller-memory effects.
 Its immutable input and execution binding rules are documented in
 [Safe Core machine validation](../docs/HIA_SAFE_CORE_MACHINE_VALIDATION.md).
+
+An explicit [scalar-call profile](../docs/HIA_SAFE_CORE_SCALAR_CALLS_V1.md)
+also checks supplied x86-64 objects and final ELF images for two to four
+straight-line unsigned functions in a nonrecursive call graph. Its independent
+source semantics preserves simultaneous argument binding, repeated shared
+callees and propagated traps. Machine validation tracks each exact nested
+call/return site. The original single-function profiles stay closed; this
+extension does not establish recursive, looping, borrowed or general CFG calls.
 The consumer must separately bind verified bytes to authorized loading and
 execution; checking an artifact or trusting a producer digest alone does not
 establish that relationship.

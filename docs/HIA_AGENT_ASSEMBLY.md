@@ -5,6 +5,13 @@ Core. It changes representation, not arithmetic, ownership or execution rules.
 The complete translated document passes `verify_program`. No high-level source
 language or migration frontend is used or installed.
 
+The accepted primitive text schemas are v6, v7, v8 and v9. Select v9 explicitly
+for `buffer.load.u64.le`, `buffer.load.u64.be`, `buffer.store.u64.le` and
+`buffer.store.u64.be`; their whole-range, endian and effect rules are defined in
+[the word-memory contract](HIA_WORD_MEMORY_V9.md). Target producers and proof
+profiles have separate support bounds, which must be read from the selected
+installation before emission or verification.
+
 ## Explicit syntax
 
 ```text

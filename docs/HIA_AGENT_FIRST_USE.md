@@ -44,7 +44,8 @@ Give a new Agent session only these items:
 An input is either `{"method":"tools/list"}` or
 `{"method":"tools/call","params":{"name":"hia_describe","arguments":{"section":"manifest"}}}`.
 These are the broker's JSON inputs, not MCP transport envelopes. The first form
-returns the actual eleven-entry domain catalog. The second dispatches the exact
+returns the actual twelve-entry domain catalog, including `hia_slot_status`.
+The second dispatches the exact
 named domain tool. Agents can save large replies to files and inspect the needed
 schema fields without discarding the broker's original receipt.
 
@@ -159,6 +160,6 @@ runtime's embedded catalog and worker/profile pins must be updated together.
 
 `tests/test_hia_agent_first_use_recovery.py` exercises malformed-hash and import
 recovery, fast process exit, timeout, group absence, permission uncertainty,
-an already expired context, the eleven-tool event allowlist and token accounting
+an already expired context, the current twelve-tool event allowlist and token accounting
 with authored local child processes. These controls establish no new Agent task
 success or formal endpoint acceptance.

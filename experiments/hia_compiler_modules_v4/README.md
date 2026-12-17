@@ -52,12 +52,17 @@ The HIA linker ran in the Core interpreter and produced a 20736-byte result:
 20480 bytes of ELF and a 256-byte descriptor. The descriptor selects the real
 13-byte public wrapper for `f121`; its argument type codes are `(6, 7)`, its
 result is u64 and its declared effect mask is 14. The ELF's OS entry traps.
-The linked result and its constituent objects were **not executed**.
+The initial experiment did not execute this result. The separately pinned
+native transport and owned-entry experiments below now execute the complete
+frontend/object/linker path and the real linked `f121` closure respectively.
 
 The HIA JSON frontend ran in the interpreter for the real `compiler_types`
 module and reproduced the independently framed packet exactly. Both frontend
 and linker HIA sources were compiled to native images through the same ordinary
-compiler path. Those two resulting images were not invoked.
+compiler path. The follow-up invokes both images using their existing, distinct
+application buffer profiles; all four native frontend packets match independent
+frames, all four native objects match complete Core evaluation, and native
+linking matches the complete 20736-byte reference result.
 
 The retained B1/B2/B3 compiler images were identical, with SHA256
 `322c895f35383a953b1bddf9f4bb233c72c63502a23143c88ef90a6efb4dc918`.
@@ -128,8 +133,13 @@ output mode in workspace header words. The linker admits up to eight MiB of
 input/output and requires sixteen MiB of scratch. These are not expansions of
 the compiler's one-MiB workspace. The ordinary compiler child intentionally
 supports only one MiB and uniform scratch initialization, so it cannot directly
-invoke either of these existing application protocols. This experiment does not
-relax that child or replace it with a new FFI fixture.
+invoke either of these existing application protocols. `native_transport.py`
+provides distinct, explicit experiment roles using the existing trusted
+`NativeHiaJsonImage` loader. It initializes the frontend header and keeps the
+linker's original application limits. It does not relax the compiler child,
+add a new executable-memory loader or enter the ordinary installed worker
+scope. Its manifests explicitly carry `release_qualified: false` and require
+the exact HIA source, executable bytes and original native compilation receipt.
 
 ## Reproduce without native execution
 
@@ -153,7 +163,7 @@ python3 -B experiments/hia_compiler_modules_v4/run_existing_reference.py compile
 python3 -B experiments/hia_compiler_modules_v4/run_transport_reference.py frontend_types
 python3 -B experiments/hia_compiler_modules_v4/run_transport_reference.py link_probe
 python3 -B experiments/hia_compiler_modules_v4/run_transport_reference.py link_closure
-python3 -B -m unittest discover -s experiments/hia_compiler_modules_v4 -p 'test_*.py' -v
+python3 -B -m unittest discover -s experiments/hia_compiler_modules_v4 -p 'test_compiler_*.py' -v
 ```
 
 There are eleven test methods. They cover source reproduction, exhaustive short
@@ -196,14 +206,83 @@ existing directories are refused. They retain the original twenty-second
 per-call wall limit and one-MiB compiler buffers. The second command only
 compiles the frontend and linker sources; it does not invoke their images.
 
+## Native transport and actual linked closure
+
+After the reference and native compilation commands above, run:
+
+```sh
+python3 -B experiments/hia_compiler_modules_v4/run_native_transport_experiment.py
+python3 -B experiments/hia_compiler_modules_v4/run_linked_closure_experiment.py
+python3 -B -m unittest discover -s experiments/hia_compiler_modules_v4 -p 'test_native_transport.py' -v
+```
+
+Both scripts require new output subdirectories and retain full requests,
+results, stdout/stderr and the original `run_owned` lifecycle receipt. They use
+the existing 20-second call deadline and three-second cleanup allowance. The
+native child retains isolated Python entry, a ten-second CPU limit and disabled
+core dumps. Its explicit environment contains only `PATH`, the selected output
+directory and `PYTHONDONTWRITEBYTECODE`; inherited account credentials are not
+copied into the process owner's retained request. The ordinary compiler's
+source, one-MiB buffers and child are
+unchanged. All three native owners are fresh products of that same compiler;
+the old failed complete-cold result remains a failed result.
+
+The transport run performs **17 native calls**: four frontend calls, four
+object calls, one complete link and eight negative controls. It reruns the real
+whole-workspace HIA graph algorithm in the Core interpreter and admits the
+complete resolved Core before writing partial module frames. The graph owner
+is therefore still interpreted in this experiment; only the frontend, object
+producer and linker are native. Old frontend schema, duplicate JSON keys,
+node/depth exhaustion, old ELF flags, a missing typed import, duplicate global
+symbols and a missing entry are rejected. Original input bytes and untouched
+object/link output tails are checked after every call.
+
+The linked-entry run performs **37 native `f121` calls**, comparing its u64
+return and the entire one-MiB workspace to independently executed, unchanged
+Core function bodies. The corpus covers disabled exports, discovery mode,
+empty exports, zero results, unit results, all eleven scalar parameter/result
+types, sixteen scalar parameters, invalid resource/unknown types, multiple
+results, missing names, 128-byte names, reverse export ordering, equal-hash
+filter robustness, retained prior errors and the visible write prefix before
+a later invalid export. Equal-hash robustness deliberately supplies private
+state metadata with a collision; it is not presented as parser-generated
+state or a hash-collision attack.
+
+The native caller reuses `OwnedMutableRegion` from the existing borrowed-CFG
+fixture. It creates a fresh exclusive shared workspace, creates a separate
+read-only-meaning source allocation, checks concrete disjointness and keeps
+both resources alive throughout the call. Callers supply bytes, never pointers
+or slot vectors. The source and its guards, both resource slots, result guards,
+workspace guards and RX bytes are compared. The parent observes the entire
+shared workspace only after the original process owner reports terminal exit
+and complete `ECHILD` cleanup. The public slot wrapper is called by its exact
+descriptor offset; the trapping ELF OS entry is never called.
+
+Ten additional test methods check manifest/receipt/source/image drift,
+wrong execution roles, boolean ABI status, truncated/full-width result
+confusion, rejection inside an ordinary worker scope, actual object rebinding,
+resource order, descriptor extents and final-wrapper changes. The original
+eleven reference controls remain separate and unchanged.
+`native_transport_evidence.json` retains the exact follow-up source hashes,
+object and final payload hashes, all finite case outcomes and both original
+owned-process cleanup receipts. Raw buffers, executable images and previous
+failed harness attempts are retained in the accompanying external archive.
+
+These are finite, trusted development experiments. Their lifetime protocol
+does not cover hostile same-UID interference; their native images are trusted
+code. The receipt/hash checks establish exact custody, not source-to-machine
+refinement. No default entry, native installation, worker, release policy,
+compiler capacity or complete-cold requirement is changed.
+
 ## Remaining work
 
-The next integration step is a separately versioned ordinary image-selection
-and invocation path for this experimental profile. It must retain the complete
-HIA graph gate, whole-Core admission, exact source/image/receipt custody and the
-existing frontend/linker application budgets. The complete four-module frontend
-and linked result then need native/reference byte agreement through that path.
-The existing v1/v2/v3 profiles and default compiler should remain separate.
+The local experiment image-selection and invocation path now establishes
+native/reference agreement for the complete four-module transport and finite
+behavior agreement for the original linked closure. Production integration
+still needs a complete passing cold build, inclusion in the versioned source
+and installed-image contracts, native whole-graph ownership, broader adversarial
+qualification and an ordinary application interface. The existing v1/v2/v3
+profiles and default compiler remain separate.
 
 The ten-function closure is not the entire compiler or its backend. In
 particular, this profile cannot compile its own producer's three-buffer entry

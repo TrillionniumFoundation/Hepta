@@ -190,21 +190,24 @@ class State:
     stack_words: dict
     memory: object
     visited: frozenset = field(default_factory=frozenset)
+    call_frames: tuple = ()
 
     def fork(self, pc, path):
         return State(pc, path, dict(self.registers), dict(self.flags), dict(self.stack),
-                     dict(self.stack_words), self.memory, self.visited)
+                     dict(self.stack_words), self.memory, self.visited, self.call_frames)
 
 
 class Executor:
     """Symbolically execute exact decoded bytes under an explicit caller contract."""
 
     def __init__(self, theory, binding, words, loan, *, selfhost_scalar_forms=False,
-                 word_memory_forms=False):
+                 word_memory_forms=False, acyclic_scalar_calls=False):
         self.t, self.z, self.ctx = theory, theory.z, theory.ctx
         self.code = decode(binding["text"], selfhost_scalar_forms=selfhost_scalar_forms,
                            word_memory_forms=word_memory_forms)
         self.word_memory_forms = word_memory_forms
+        require(type(acyclic_scalar_calls) is bool, "explicit scalar-call instruction profile required")
+        self.acyclic_scalar_calls = acyclic_scalar_calls
         self.calls, self.entry = binding["calls"], binding["entry"]
         require({pc for pc, op in self.code.items() if op.op == "call"} == set(self.calls),
                 "call instruction inventory differs from checked relocations")
@@ -334,9 +337,10 @@ class Executor:
                 self.t.check_time()
                 self.steps += 1
                 require(self.steps <= 65536, "machine execution budget exceeded")
-                require(state.pc in self.code and state.pc not in state.visited,
+                visit = (state.pc, state.call_frames) if self.acyclic_scalar_calls else state.pc
+                require(state.pc in self.code and visit not in state.visited,
                         "unknown instruction entry, machine cycle or recursion")
-                state.visited = state.visited | {state.pc}
+                state.visited = state.visited | {visit}
                 instruction = self.code[state.pc]
                 op, args, nextpc = instruction.op, instruction.args, state.pc + instruction.size
                 regs = state.registers
@@ -417,11 +421,23 @@ class Executor:
                     if target == "abort":
                         self.outcomes.append(dict(kind="abort", path=state.path, value=self.value(0), memory=state.memory))
                         break
+                    if self.acyclic_scalar_calls:
+                        require(target not in {self.entry, *(frame[1] for frame in state.call_frames)},
+                                "recursive machine call is outside the scalar-call profile")
+                        require(len(state.call_frames) < 4, "scalar-call machine depth exceeds four functions")
+                        state.call_frames += ((nextpc, target),)
                     state.pc = target
                     continue
                 elif op == "ret":
                     address = z.simplify(self.memory(state, regs[4], 8))
                     regs[4] = z.simplify(regs[4] + self.value(8))
+                    if self.acyclic_scalar_calls and state.call_frames:
+                        expected, _ = state.call_frames[-1]
+                        require(z.eq(address, z.simplify(self.codebase + self.value(expected))),
+                                "scalar-call return does not match its exact active call site")
+                        state.call_frames = state.call_frames[:-1]
+                        state.pc = expected
+                        continue
                     if z.eq(address, self.return_address):
                         restored = z.And(regs[4] == self.sp + self.value(8),
                                          *[regs[r] == self.initial[r] for r in (3, 5, 12, 13, 14, 15)])

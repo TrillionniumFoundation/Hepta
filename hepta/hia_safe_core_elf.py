@@ -228,13 +228,29 @@ def bind_final_artifact(object_bytes, final_bytes, export):
     text = obj.section(".text", 1)["data"]
     return bind_final_image(object_bytes, text, final_bytes, export)
 
-def bind_final_image(object_bytes, text_bytes, final_bytes, export):
+def bind_scalar_calls_artifact(object_bytes, final_bytes, export, function_count):
+    """Explicit bounded scalar-call layout; ordinary one-function rules stay closed."""
+    require(type(function_count) is int and 2 <= function_count <= 4,
+            "scalar-call layout requires two to four internal functions")
+    obj = _ELF(object_bytes, 1)
+    return bind_final_image(object_bytes, obj.section(".text", 1)["data"], final_bytes,
+                            export, scalar_call_functions=function_count)
+
+
+def bind_final_image(object_bytes, text_bytes, final_bytes, export, *, scalar_call_functions=None):
     """Check every relocated byte and return exact machine-entry coordinates.
 
     This consumes bytes, never objdump output or a producer-supplied symbol map.
     The returned abort call sites have been checked through E8, PLT, GOT,
     R_X86_64_JUMP_SLOT and the loader's actual dynamic table.
     """
+    require(scalar_call_functions is None or
+            type(scalar_call_functions) is int and 2 <= scalar_call_functions <= 4,
+            "unknown scalar-call function inventory")
+    count = 1 if scalar_call_functions is None else scalar_call_functions
+    internal = {"__hia_native_fn_" + str(index) for index in range(count)}
+    require(type(export) is str and export not in internal,
+            "entry export must be distinct from every internal function symbol")
     obj, final = _ELF(object_bytes, 1), _ELF(final_bytes, 3)
     inspect_owned_shared_elf(final_bytes, (export,))
     allocated = {".hash", ".gnu.hash", ".dynsym", ".dynstr", ".gnu.version", ".gnu.version_r",
@@ -261,11 +277,12 @@ def bind_final_image(object_bytes, text_bytes, final_bytes, export):
     require(linked["size"] <= 64 * 1024, "Safe Core text budget exceeded")
     srcfunc = _functions(obj, source, ".symtab")
     dstfunc = _functions(final, linked, ".symtab")
-    expected = {export, "__hia_native_fn_0"}
+    expected = {export, *internal}
     require(set(srcfunc) == set(dstfunc) == expected, "closed function inventory differs")
     spans = sorted((row["value"], row["value"] + row["size"]) for row in srcfunc.values())
-    require(spans[0][0] == 0 and spans[0][1] == spans[1][0] and
-            spans[1][1] == source["size"], "function ranges do not exactly partition text")
+    require(spans[0][0] == 0 and spans[-1][1] == source["size"] and
+            all(left[1] == right[0] for left, right in zip(spans, spans[1:])),
+            "function ranges do not exactly partition text")
     for name, row in srcfunc.items():
         dest = dstfunc[name]
         require(dest["value"] == linked["addr"] + row["value"] and
@@ -354,9 +371,12 @@ def bind_final_image(object_bytes, text_bytes, final_bytes, export):
     _lookup_tables(final, tags, dynsymbols, export)
 
     relsec = obj.section(".rela.text", 4)
-    require(relsec["entsize"] == 24 and relsec["size"] == 48 and
+    relocation_size = (relsec["size"] == 48 if scalar_call_functions is None else
+                       relsec["size"] % 24 == 0 and
+                       count + 1 <= relsec["size"] // 24 <= count + 33)
+    require(relsec["entsize"] == 24 and relocation_size and
             relsec["info"] == source["index"] and relsec["link"] == obj.section(".symtab")["index"],
-            "object relocation inventory is outside the one-function profile")
+            "object relocation inventory is outside the explicit function profile")
     objectsymbols = obj.symbols(".symtab")
     expected_text = bytearray(text_bytes)
     calls, records = {}, []
@@ -367,7 +387,7 @@ def bind_final_image(object_bytes, text_bytes, final_bytes, export):
                 text_bytes[offset - 1:offset + 4] == b"\xe8\0\0\0\0",
                 "object relocation does not name an E8 rel32 operand")
         name = objectsymbols[info >> 32]["name"]
-        require(name in {"abort", "__hia_native_fn_0"} and offset - 1 not in calls,
+        require(name in {"abort", *internal} and offset - 1 not in calls,
                 "unreviewed or duplicate call relocation")
         target = plt["addr"] + 16 if name == "abort" else dstfunc[name]["value"]
         displacement = target - (linked["addr"] + offset + 4)
@@ -376,7 +396,7 @@ def bind_final_image(object_bytes, text_bytes, final_bytes, export):
         calls[offset - 1] = "abort" if name == "abort" else target - linked["addr"]
         records.append(dict(offset=offset, symbol=name, type=4, addend=-4,
                             linked_target=target, displacement=displacement))
-    require({r["symbol"] for r in records} == {"abort", "__hia_native_fn_0"} and
+    require({r["symbol"] for r in records} == {"abort", *internal} and
             bytes(expected_text) == linked["data"],
             "final text differs outside exact resolved call fields")
     return {"text": linked["data"], "text_vaddr": linked["addr"],
