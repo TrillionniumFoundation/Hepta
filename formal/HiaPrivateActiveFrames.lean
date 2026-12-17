@@ -879,3 +879,673 @@ end HiaPrivateCallComposition
 #print axioms HiaPrivateCallComposition.mapped_little_endian_store_projects
 #print axioms HiaPrivateCallComposition.numeric_body_ready_does_not_supply_mapping
 #print axioms HiaPrivateCallComposition.protected_return_restores_numeric_body_ready
+
+/-!
+SOURCE-ONLY candidate outside the frozen 46-theorem CI input.
+Uses HiaPrivateCallReturn's byte-memory operations and is intended to follow
+that module. Active frames mean frames whose accepted entry initialization is
+complete. Mapping, authenticated capabilities, instruction traces, preservation
+of call-site RSP, and ISA refinement are separate premises.
+-/
+namespace HiaPrivateActiveFrames
+abbrev ByteWrite := HiaPrivateCallReturn.ByteWrite
+abbrev Memory := HiaPrivateCallReturn.Memory
+def wordLimit : Nat := 18446744073709551616
+
+structure Frame where
+  base : Nat
+  bytes : Nat
+  deriving DecidableEq
+
+structure Span where
+  start : Nat
+  bytes : Nat
+  deriving DecidableEq
+
+def spanEnd (span : Span) : Nat := span.start + span.bytes
+def Covers (span : Span) (address : Nat) : Prop :=
+  span.start ≤ address ∧ address < spanEnd span
+def NoWrap (span : Span) : Prop :=
+  span.start < wordLimit ∧ spanEnd span ≤ wordLimit
+def localLow (frame : Frame) : Nat := frame.base - frame.bytes
+def protectedLow (frame : Frame) : Nat := frame.base - 16
+def protectedHigh (frame : Frame) : Nat := frame.base + 16
+def FrameWellFormed (frame : Frame) : Prop :=
+  16 ≤ frame.bytes ∧ frame.bytes ≤ frame.base ∧ frame.base + 16 < wordLimit
+def LocalSpan (frame : Frame) (span : Span) : Prop :=
+  localLow frame ≤ span.start ∧ spanEnd span ≤ protectedLow frame
+def OutsideProtected (frame : Frame) (address : Nat) : Prop :=
+  address < protectedLow frame ∨ protectedHigh frame ≤ address
+def FramesSeparated (first second : Frame) : Prop :=
+  first = second ∨ protectedHigh second ≤ localLow first ∨
+    protectedHigh first ≤ localLow second
+def ActiveSeparated (frames : List Frame) : Prop :=
+  ∀ first, first ∈ frames → ∀ second, second ∈ frames → FramesSeparated first second
+def AllFramesWellFormed (frames : List Frame) : Prop :=
+  ∀ frame, frame ∈ frames → FrameWellFormed frame
+
+/-- Newest first; this is a layout predicate, not an executed-call theorem. -/
+def Descending : List Frame → Prop
+  | [] => True
+  | frame :: older =>
+      (∀ parent, parent ∈ older → protectedHigh frame ≤ localLow parent) ∧ Descending older
+
+def SafeAt (frames : List Frame) (address : Nat) : Prop :=
+  ∀ frame, frame ∈ frames → OutsideProtected frame address
+def SafeSpan (frames : List Frame) (span : Span) : Prop :=
+  ∀ address, Covers span address → SafeAt frames address
+def WritableSpan (writable : Nat → Prop) (span : Span) : Prop :=
+  ∀ address, Covers span address → writable address
+def SafeTrace (frames : List Frame) (writes : List ByteWrite) : Prop :=
+  ∀ write, write ∈ writes → SafeAt frames write.address
+def WritesIn (writes : List ByteWrite) (span : Span) : Prop :=
+  ∀ write, write ∈ writes → Covers span write.address
+
+theorem local_low_is_below_metadata (frame : Frame) (well : FrameWellFormed frame) :
+    localLow frame ≤ protectedLow frame := by
+  unfold FrameWellFormed localLow protectedLow at *
+  omega
+
+theorem accepted_frame_has_valid_geometry (low high sp remaining bytes : Nat)
+    (ready : HiaPrivateCallStack.BodyReady low high sp remaining)
+    (accepted : bytes + 16 ≤ remaining) (header : 16 ≤ bytes) :
+    FrameWellFormed { base := sp - 16, bytes := bytes } := by
+  unfold HiaPrivateCallStack.BodyReady HiaPrivateCallStack.wordLimit at ready
+  unfold FrameWellFormed wordLimit
+  dsimp only
+  omega
+
+/-- Real call-site RSP must be connected to localLow separately. -/
+theorem call_layout_is_adjacent (parent child : Frame) (sp : Nat)
+    (callSp : sp = localLow parent) (enough : 32 ≤ sp)
+    (childBase : child.base = sp - 16) :
+    protectedLow child = sp - 32 ∧ protectedHigh child = localLow parent := by
+  unfold protectedLow protectedHigh
+  omega
+
+theorem descending_push (top : Frame) (older : List Frame) (child : Frame)
+    (ordered : Descending (top :: older))
+    (belowTop : protectedHigh child ≤ localLow top) :
+    Descending (child :: top :: older) := by
+  constructor
+  · intro parent member
+    rcases List.mem_cons.mp member with same | inOlder
+    · subst parent
+      exact belowTop
+    · have belowParent := ordered.1 parent inOlder
+      unfold protectedHigh localLow at *
+      omega
+  · exact ordered
+
+theorem descending_implies_active_separation (frames : List Frame)
+    (ordered : Descending frames) : ActiveSeparated frames := by
+  revert ordered
+  induction frames with
+  | nil =>
+    intro _ frame member
+    cases member
+  | cons top older ih =>
+    intro ordered first firstMember second secondMember
+    rcases List.mem_cons.mp firstMember with firstTop | firstOlder
+    · subst first
+      rcases List.mem_cons.mp secondMember with secondTop | secondOlder
+      · subst second
+        exact Or.inl rfl
+      · exact Or.inr (Or.inr (ordered.1 second secondOlder))
+    · rcases List.mem_cons.mp secondMember with secondTop | secondOlder
+      · subst second
+        exact Or.inr (Or.inl (ordered.1 first firstOlder))
+      · exact ih ordered.2 first firstOlder second secondOlder
+
+theorem local_span_no_wrap (frame : Frame) (span : Span)
+    (well : FrameWellFormed frame) (owned : LocalSpan frame span) : NoWrap span := by
+  unfold FrameWellFormed LocalSpan NoWrap protectedLow spanEnd at *
+  omega
+
+theorem owned_span_avoids_separated_frame (owner other : Frame) (span : Span)
+    (otherWell : FrameWellFormed other)
+    (owned : LocalSpan owner span) (separate : FramesSeparated owner other) :
+    ∀ address, Covers span address → OutsideProtected other address := by
+  intro address inSpan
+  rcases separate with same | otherBelow | ownerBelow
+  · subst other
+    unfold LocalSpan Covers OutsideProtected spanEnd at *
+    omega
+  · unfold LocalSpan Covers OutsideProtected spanEnd at *
+    omega
+  · have bottom := local_low_is_below_metadata other otherWell
+    unfold LocalSpan Covers OutsideProtected spanEnd protectedLow protectedHigh at *
+    omega
+
+theorem caller_owned_output_avoids_all_active_headers
+    (frames : List Frame) (owner : Frame) (span : Span)
+    (well : AllFramesWellFormed frames) (separated : ActiveSeparated frames)
+    (ownerActive : owner ∈ frames) (owned : LocalSpan owner span) :
+    NoWrap span ∧ SafeSpan frames span := by
+  refine ⟨local_span_no_wrap owner span (well owner ownerActive) owned, ?_⟩
+  intro address inSpan other otherActive
+  exact owned_span_avoids_separated_frame owner other span (well other otherActive)
+    owned (separated owner ownerActive other otherActive) address inSpan
+
+def HeadersInside (stackLow stackHigh : Nat) (frames : List Frame) : Prop :=
+  ∀ frame, frame ∈ frames →
+    stackLow ≤ protectedLow frame ∧ protectedHigh frame ≤ stackHigh
+def ExternalRootSeparated (stackLow stackHigh : Nat) (root : Span) : Prop :=
+  spanEnd root ≤ stackLow ∨ stackHigh ≤ root.start
+
+theorem external_root_avoids_all_active_headers
+    (frames : List Frame) (root : Span) (stackLow stackHigh : Nat)
+    (headers : HeadersInside stackLow stackHigh frames)
+    (externalRoot : ExternalRootSeparated stackLow stackHigh root) :
+    SafeSpan frames root := by
+  intro address inRoot frame active
+  have inside := headers frame active
+  unfold Covers ExternalRootSeparated OutsideProtected spanEnd at *
+  omega
+
+def subspan (root : Span) (offset count : Nat) : Span :=
+  { start := root.start + offset, bytes := count }
+
+/-- A nonempty write is required: a zero-length one-past pointer at 2^64 is
+not silently treated as a representable machine pointer. -/
+theorem checked_subspan (root : Span) (offset count : Nat)
+    (noWrap : NoWrap root) (positive : 0 < count) (fits : offset + count ≤ root.bytes) :
+    NoWrap (subspan root offset count) ∧
+    (∀ address, Covers (subspan root offset count) address → Covers root address) := by
+  constructor
+  · unfold NoWrap subspan spanEnd at *
+    dsimp only at *
+    omega
+  · intro address inside
+    unfold Covers subspan spanEnd at *
+    dsimp only at *
+    omega
+
+theorem checked_store_retains_permissions_and_separation
+    (frames : List Frame) (writable : Nat → Prop) (root : Span) (offset count : Nat)
+    (noWrap : NoWrap root) (positive : 0 < count) (fits : offset + count ≤ root.bytes)
+    (safeRoot : SafeSpan frames root) (mappedRoot : WritableSpan writable root) :
+    NoWrap (subspan root offset count) ∧
+    SafeSpan frames (subspan root offset count) ∧
+    WritableSpan writable (subspan root offset count) := by
+  have restricted := checked_subspan root offset count noWrap positive fits
+  refine ⟨restricted.1, ?_, ?_⟩
+  · intro address inside
+    exact safeRoot address (restricted.2 address inside)
+  · intro address inside
+    exact mappedRoot address (restricted.2 address inside)
+
+theorem bounded_trace_is_safe (frames : List Frame) (writes : List ByteWrite) (span : Span)
+    (regionSafe : SafeSpan frames span) (footprint : WritesIn writes span) :
+    SafeTrace frames writes := by
+  intro write member
+  exact regionSafe write.address (footprint write member)
+
+/-- Supplies both old 16-byte footprints, including the local metadata words. -/
+theorem strong_trace_supplies_both_header_footprints
+    (frames : List Frame) (writes : List ByteWrite) (frame : Frame)
+    (safe : SafeTrace frames writes) (active : frame ∈ frames) :
+    HiaPrivateCallReturn.AvoidsHeader writes (frame.base - 16) ∧
+    HiaPrivateCallReturn.AvoidsHeader writes frame.base := by
+  constructor
+  · intro write member
+    have outside := safe write member frame active
+    unfold OutsideProtected protectedLow protectedHigh at outside
+    omega
+  · intro write member
+    have outside := safe write member frame active
+    unfold OutsideProtected protectedLow protectedHigh at outside
+    omega
+
+theorem safe_trace_preserves_all_four_words
+    (frames : List Frame) (writes : List ByteWrite) (frame : Frame) (memory : Memory)
+    (well : FrameWellFormed frame) (safe : SafeTrace frames writes) (active : frame ∈ frames) :
+    HiaPrivateCallReturn.read8 (HiaPrivateCallReturn.applyWrites memory writes) (frame.base - 16) =
+      HiaPrivateCallReturn.read8 memory (frame.base - 16) ∧
+    HiaPrivateCallReturn.read8 (HiaPrivateCallReturn.applyWrites memory writes) (frame.base - 8) =
+      HiaPrivateCallReturn.read8 memory (frame.base - 8) ∧
+    HiaPrivateCallReturn.read8 (HiaPrivateCallReturn.applyWrites memory writes) frame.base =
+      HiaPrivateCallReturn.read8 memory frame.base ∧
+    HiaPrivateCallReturn.read8 (HiaPrivateCallReturn.applyWrites memory writes) (frame.base + 8) =
+      HiaPrivateCallReturn.read8 memory (frame.base + 8) := by
+  have footprints := strong_trace_supplies_both_header_footprints frames writes frame safe active
+  have locals := HiaPrivateCallReturn.applyWrites_preserves_saved_words
+    writes memory (frame.base - 16) footprints.1
+  have saved := HiaPrivateCallReturn.applyWrites_preserves_saved_words
+    writes memory frame.base footprints.2
+  have shift : frame.base - 16 + 8 = frame.base - 8 := by
+    unfold FrameWellFormed at well
+    omega
+  rw [shift] at locals
+  exact ⟨locals.1, locals.2, saved.1, saved.2⟩
+
+def callerFrame : Frame := { base := 8192, bytes := 512 }
+def calleeFrame : Frame := { base := 7664, bytes := 128 }
+def legalCallerOutput : Span := { start := 8000, bytes := 16 }
+def aliasedBudgetRoot : Span := { start := 8176, bytes := 8 }
+
+theorem checking_only_callee_header_misses_ancestor :
+    protectedHigh calleeFrame = localLow callerFrame ∧
+    OutsideProtected calleeFrame 8192 ∧ ¬ OutsideProtected callerFrame 8192 := by
+  unfold protectedHigh localLow OutsideProtected protectedLow callerFrame calleeFrame
+  decide
+
+theorem checking_only_return_words_misses_budget :
+    (8176 < callerFrame.base ∨ callerFrame.base + 16 ≤ 8176) ∧
+    ¬ OutsideProtected callerFrame 8176 := by
+  unfold OutsideProtected protectedLow protectedHigh callerFrame
+  decide
+
+theorem bounds_and_writability_do_not_authorize_metadata_alias :
+    NoWrap aliasedBudgetRoot ∧ Covers aliasedBudgetRoot 8176 ∧
+    WritableSpan (fun _ => True) aliasedBudgetRoot ∧
+    ¬ OutsideProtected callerFrame 8176 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · unfold NoWrap spanEnd aliasedBudgetRoot wordLimit
+    decide
+  · unfold Covers spanEnd aliasedBudgetRoot
+    decide
+  · intro _ _
+    trivial
+  · unfold OutsideProtected protectedLow protectedHigh callerFrame
+    decide
+
+/-- A legitimate result buffer can be inside the private stack while avoiding
+both active frames' four-word protected intervals. -/
+theorem legal_caller_output_is_inside_stack_and_separated :
+    LocalSpan callerFrame legalCallerOutput ∧ NoWrap legalCallerOutput ∧
+    (4096 ≤ legalCallerOutput.start ∧ spanEnd legalCallerOutput ≤ 8208) ∧
+    SafeSpan [calleeFrame, callerFrame] legalCallerOutput := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · unfold LocalSpan localLow protectedLow callerFrame legalCallerOutput spanEnd
+    decide
+  · unfold NoWrap wordLimit spanEnd legalCallerOutput
+    decide
+  · unfold legalCallerOutput spanEnd
+    decide
+  · intro address inOutput frame active
+    change 8000 ≤ address ∧ address < 8016 at inOutput
+    rcases List.mem_cons.mp active with callee | caller
+    · subst frame
+      change address < 7648 ∨ 7680 ≤ address
+      omega
+    · have same := List.mem_singleton.mp caller
+      subst frame
+      change address < 8176 ∨ 8208 ≤ address
+      omega
+
+end HiaPrivateActiveFrames
+
+#print axioms HiaPrivateActiveFrames.local_low_is_below_metadata
+#print axioms HiaPrivateActiveFrames.accepted_frame_has_valid_geometry
+#print axioms HiaPrivateActiveFrames.call_layout_is_adjacent
+#print axioms HiaPrivateActiveFrames.descending_push
+#print axioms HiaPrivateActiveFrames.descending_implies_active_separation
+#print axioms HiaPrivateActiveFrames.local_span_no_wrap
+#print axioms HiaPrivateActiveFrames.owned_span_avoids_separated_frame
+#print axioms HiaPrivateActiveFrames.caller_owned_output_avoids_all_active_headers
+#print axioms HiaPrivateActiveFrames.external_root_avoids_all_active_headers
+#print axioms HiaPrivateActiveFrames.checked_subspan
+#print axioms HiaPrivateActiveFrames.checked_store_retains_permissions_and_separation
+#print axioms HiaPrivateActiveFrames.bounded_trace_is_safe
+#print axioms HiaPrivateActiveFrames.strong_trace_supplies_both_header_footprints
+#print axioms HiaPrivateActiveFrames.safe_trace_preserves_all_four_words
+#print axioms HiaPrivateActiveFrames.checking_only_callee_header_misses_ancestor
+#print axioms HiaPrivateActiveFrames.checking_only_return_words_misses_budget
+#print axioms HiaPrivateActiveFrames.bounds_and_writability_do_not_authorize_metadata_alias
+#print axioms HiaPrivateActiveFrames.legal_caller_output_is_inside_stack_and_separated
+
+/-!
+SOURCE-ONLY parameter and private-call scratch bridge, outside the three
+original 46-declaration CI inputs. The original 18 mathematical statements are
+retained. Source003 made explicit predicate reductions in counterexample
+proofs and renamed an unused binder; original proof bytes are not claimed to
+be unchanged. No Lean execution has checked these 26 statements. This source004
+revision changes this historical comment only.
+
+The actual parser interns names into consecutive inventory indices; these
+lemmas require the numerical index/inventory relation, not vN spellings.
+Connecting those source predicates and byte templates to all real machine
+instructions remains open. RSP=P at each call, genuine external borrow roots,
+mapping stability and the active-frame invariant are explicit obligations.
+-/
+namespace HiaPrivateActiveFrames
+
+def inventoryFrameBytes (count : Nat) : Nat := 16 * (count + 1) + 640
+
+def parameterPair (frame : Frame) (index : Nat) : Span :=
+  { start := frame.base - 32 - 16 * index, bytes := 16 }
+
+def callArgumentArea (frame : Frame) (arity : Nat) : Span :=
+  { start := localLow frame, bytes := 16 * arity }
+
+def callResultWord (frame : Frame) : Span :=
+  { start := localLow frame + 512, bytes := 8 }
+
+theorem inventory_frame_bounds (count : Nat)
+    (nonempty : 1 ≤ count) (capacity : count ≤ 2048) :
+    672 ≤ inventoryFrameBytes count ∧ inventoryFrameBytes count ≤ 33424 := by
+  unfold inventoryFrameBytes
+  omega
+
+/-- The entire 16-byte pair is above the reserved 640-byte scratch area and
+below the two metadata words. The inclusive right inequality denotes the end
+of a half-open interval, so equality at B-16 is allowed. -/
+theorem parameter_pair_geometry (frame : Frame) (count index : Nat)
+    (layout : frame.bytes = inventoryFrameBytes count)
+    (indexFits : index < count) (frameFits : frame.bytes ≤ frame.base) :
+    localLow frame + 640 ≤ (parameterPair frame index).start ∧
+    spanEnd (parameterPair frame index) ≤ protectedLow frame := by
+  unfold inventoryFrameBytes at layout
+  unfold localLow parameterPair spanEnd protectedLow
+  dsimp only
+  omega
+
+theorem parameter_pair_is_local (frame : Frame) (count index : Nat)
+    (layout : frame.bytes = inventoryFrameBytes count)
+    (indexFits : index < count) (frameFits : frame.bytes ≤ frame.base) :
+    LocalSpan frame (parameterPair frame index) := by
+  have geometry := parameter_pair_geometry frame count index layout indexFits frameFits
+  unfold LocalSpan
+  exact ⟨by omega, geometry.2⟩
+
+theorem parameter_pair_safe_for_active_frames
+    (frames : List Frame) (frame : Frame) (count index : Nat)
+    (well : AllFramesWellFormed frames) (separated : ActiveSeparated frames)
+    (active : frame ∈ frames) (layout : frame.bytes = inventoryFrameBytes count)
+    (indexFits : index < count) :
+    NoWrap (parameterPair frame index) ∧ SafeSpan frames (parameterPair frame index) := by
+  have frameWell := well frame active
+  have frameFits : frame.bytes ≤ frame.base := frameWell.2.1
+  exact caller_owned_output_avoids_all_active_headers frames frame
+    (parameterPair frame index) well separated active
+    (parameter_pair_is_local frame count index layout indexFits frameFits)
+
+/-- The second half is the actual length-slot address used by store_var.
+The subtraction identity is proved only under inventory/frame-fit premises. -/
+theorem parameter_length_word_address (frame : Frame) (count index : Nat)
+    (layout : frame.bytes = inventoryFrameBytes count)
+    (indexFits : index < count) (frameFits : frame.bytes ≤ frame.base) :
+    (subspan (parameterPair frame index) 8 8).start =
+      frame.base - 24 - 16 * index := by
+  unfold inventoryFrameBytes at layout
+  unfold subspan parameterPair
+  dsimp only
+  omega
+
+theorem parameter_words_inherit_checked_contract
+    (frames : List Frame) (writable : Nat → Prop) (frame : Frame) (index : Nat)
+    (noWrap : NoWrap (parameterPair frame index))
+    (safe : SafeSpan frames (parameterPair frame index))
+    (mapped : WritableSpan writable (parameterPair frame index)) :
+    (NoWrap (subspan (parameterPair frame index) 0 8) ∧
+     SafeSpan frames (subspan (parameterPair frame index) 0 8) ∧
+     WritableSpan writable (subspan (parameterPair frame index) 0 8)) ∧
+    (NoWrap (subspan (parameterPair frame index) 8 8) ∧
+     SafeSpan frames (subspan (parameterPair frame index) 8 8) ∧
+     WritableSpan writable (subspan (parameterPair frame index) 8 8)) := by
+  constructor
+  · apply checked_store_retains_permissions_and_separation frames writable
+      (parameterPair frame index) 0 8 noWrap (by decide)
+    · change 0 + 8 ≤ 16
+      decide
+    · exact safe
+    · exact mapped
+  · apply checked_store_retains_permissions_and_separation frames writable
+      (parameterPair frame index) 8 8 noWrap (by decide)
+    · change 8 + 8 ≤ 16
+      decide
+    · exact safe
+    · exact mapped
+
+/-- The emitter stages at most sixteen 16-byte arguments at P=B-F, and sets
+RSI to P+512 for one 8-byte scalar result. Both regions are local and precede
+the SSA slot area at P+640. This is layout, not an actual-RSP theorem. -/
+theorem private_call_staging_result_layout
+    (frame : Frame) (count arity : Nat)
+    (layout : frame.bytes = inventoryFrameBytes count)
+    (_nonempty : 1 ≤ count) (arityFits : arity ≤ 16)
+    (frameFits : frame.bytes ≤ frame.base) :
+    LocalSpan frame (callArgumentArea frame arity) ∧
+    LocalSpan frame (callResultWord frame) ∧
+    spanEnd (callArgumentArea frame arity) ≤ (callResultWord frame).start ∧
+    spanEnd (callResultWord frame) ≤ localLow frame + 640 := by
+  unfold inventoryFrameBytes at layout
+  unfold LocalSpan callArgumentArea callResultWord spanEnd localLow protectedLow
+  dsimp only
+  omega
+
+theorem private_call_output_safe_for_active_frames
+    (frames : List Frame) (frame : Frame) (count : Nat)
+    (well : AllFramesWellFormed frames) (separated : ActiveSeparated frames)
+    (active : frame ∈ frames) (layout : frame.bytes = inventoryFrameBytes count)
+    (nonempty : 1 ≤ count) :
+    NoWrap (callResultWord frame) ∧ SafeSpan frames (callResultWord frame) := by
+  have frameWell := well frame active
+  have frameFits : frame.bytes ≤ frame.base := frameWell.2.1
+  have geometry := private_call_staging_result_layout frame count 0
+    layout nonempty (by decide) frameFits
+  exact caller_owned_output_avoids_all_active_headers frames frame
+    (callResultWord frame) well separated active geometry.2.1
+
+end HiaPrivateActiveFrames
+
+#print axioms HiaPrivateActiveFrames.inventory_frame_bounds
+#print axioms HiaPrivateActiveFrames.parameter_pair_geometry
+#print axioms HiaPrivateActiveFrames.parameter_pair_is_local
+#print axioms HiaPrivateActiveFrames.parameter_pair_safe_for_active_frames
+#print axioms HiaPrivateActiveFrames.parameter_length_word_address
+#print axioms HiaPrivateActiveFrames.parameter_words_inherit_checked_contract
+#print axioms HiaPrivateActiveFrames.private_call_staging_result_layout
+#print axioms HiaPrivateActiveFrames.private_call_output_safe_for_active_frames
+
+/-!
+SOURCE-ONLY ABI composition after the separately supplied active-frame model.
+
+The three write classes are geometric/provenance obligations for a real trace:
+younger stack storage below the current body's stack pointer, checked local
+storage belonging to a live frame, and authenticated external buffer roots.
+They are used to derive protected-byte integrity; that integrity is not an
+assumption of the composition theorem. They do not themselves prove mapping,
+address provenance, instruction decoding, or that a real body has this trace.
+
+The actual retained entries spill the accepted RDX budget at RBP-16 and the RSI
+output pointer at RBP-8. Each ordinary E8 prelude reloads RDX from the first
+word. The return suffix instead reloads the output pointer into RDX from the
+second word and stores one scalar there. No callee-saved RDX rule is asserted.
+These definitions describe the value projection of those loads/stores; their
+connection to fetched instruction bytes remains a refinement obligation.
+-/
+namespace HiaPrivateSpillReload
+open HiaPrivateActiveFrames
+
+def ClassifiedAddress (current : Frame) (older : List Frame)
+    (stackLow stackHigh address : Nat) : Prop :=
+  address < localLow current ∨
+  (∃ owner, owner ∈ current :: older ∧
+    ∃ span, LocalSpan owner span ∧ Covers span address) ∨
+  (∃ root, ExternalRootSeparated stackLow stackHigh root ∧ Covers root address)
+
+def ClassifiedTrace (current : Frame) (older : List Frame)
+    (stackLow stackHigh : Nat) (writes : List ByteWrite) : Prop :=
+  ∀ write, write ∈ writes → ClassifiedAddress current older stackLow stackHigh write.address
+
+/-- This includes a younger callee's initial header writes. They occur below
+the older current frame's local low bound before the new frame is added to the
+active list. Permission and lower stack bounds remain separate obligations. -/
+theorem younger_writes_avoid_active_protected
+    (current : Frame) (older : List Frame) (address : Nat)
+    (well : AllFramesWellFormed (current :: older))
+    (ordered : Descending (current :: older)) (below : address < localLow current) :
+    SafeAt (current :: older) address := by
+  intro frame active
+  have localBelow := local_low_is_below_metadata frame (well frame active)
+  rcases List.mem_cons.mp active with same | olderMember
+  · subst frame
+    apply Or.inl
+    omega
+  · have higher := ordered.1 frame olderMember
+    apply Or.inl
+    unfold localLow protectedLow protectedHigh at *
+    omega
+
+theorem classified_trace_is_safe
+    (current : Frame) (older : List Frame) (stackLow stackHigh : Nat)
+    (writes : List ByteWrite)
+    (well : AllFramesWellFormed (current :: older))
+    (ordered : Descending (current :: older))
+    (headers : HeadersInside stackLow stackHigh (current :: older))
+    (classified : ClassifiedTrace current older stackLow stackHigh writes) :
+    SafeTrace (current :: older) writes := by
+  have separated := descending_implies_active_separation (current :: older) ordered
+  intro write member
+  rcases classified write member with younger | localWrite | external
+  · exact younger_writes_avoid_active_protected current older write.address well ordered younger
+  · obtain ⟨owner, active, span, owned, inside⟩ := localWrite
+    have safe := caller_owned_output_avoids_all_active_headers
+      (current :: older) owner span well separated active owned
+    exact safe.2 write.address inside
+  · obtain ⟨root, separate, inside⟩ := external
+    exact external_root_avoids_all_active_headers (current :: older) root
+      stackLow stackHigh headers separate write.address inside
+
+def spillMetadata (memory : Memory) (base budget output : Nat) : Memory :=
+  HiaPrivateCallReturn.write8
+    (HiaPrivateCallReturn.write8 memory (base - 16) (HiaPrivateCallReturn.encode64 budget))
+    (base - 8) (HiaPrivateCallReturn.encode64 output)
+
+def reloadBudget (memory : Memory) (base : Nat) : Nat :=
+  HiaPrivateCallReturn.decode64 (HiaPrivateCallReturn.read8 memory (base - 16))
+
+def reloadOutput (memory : Memory) (base : Nat) : Nat :=
+  HiaPrivateCallReturn.decode64 (HiaPrivateCallReturn.read8 memory (base - 8))
+
+theorem spill_initializes_two_words (memory : Memory) (base budget output : Nat)
+    (below : 16 ≤ base) :
+    HiaPrivateCallReturn.read8 (spillMetadata memory base budget output) (base - 16) =
+      HiaPrivateCallReturn.encode64 budget ∧
+    HiaPrivateCallReturn.read8 (spillMetadata memory base budget output) (base - 8) =
+      HiaPrivateCallReturn.encode64 output := by
+  have apart : base - 16 + 8 ≤ base - 8 := by omega
+  have first := HiaPrivateCallReturn.read8_write8_disjoint
+    (HiaPrivateCallReturn.write8 memory (base - 16) (HiaPrivateCallReturn.encode64 budget))
+    (base - 8) (base - 16) (HiaPrivateCallReturn.encode64 output) (Or.inr apart)
+  unfold spillMetadata
+  constructor
+  · exact first.trans (HiaPrivateCallReturn.read8_write8
+      memory (base - 16) (HiaPrivateCallReturn.encode64 budget))
+  · exact HiaPrivateCallReturn.read8_write8
+      (HiaPrivateCallReturn.write8 memory (base - 16) (HiaPrivateCallReturn.encode64 budget))
+      (base - 8) (HiaPrivateCallReturn.encode64 output)
+
+theorem classified_body_reloads_spilled_values
+    (current : Frame) (older : List Frame) (stackLow stackHigh : Nat)
+    (memory : Memory) (writes : List ByteWrite) (budget output : Nat)
+    (well : AllFramesWellFormed (current :: older))
+    (ordered : Descending (current :: older))
+    (headers : HeadersInside stackLow stackHigh (current :: older))
+    (classified : ClassifiedTrace current older stackLow stackHigh writes)
+    (budgetFits : budget < HiaPrivateCallReturn.wordLimit)
+    (outputFits : output < HiaPrivateCallReturn.wordLimit) :
+    let after := HiaPrivateCallReturn.applyWrites
+      (spillMetadata memory current.base budget output) writes
+    reloadBudget after current.base = budget ∧ reloadOutput after current.base = output := by
+  have active : current ∈ current :: older := by simp
+  have currentWell := well current active
+  have below : 16 ≤ current.base := by
+    unfold FrameWellFormed at currentWell
+    omega
+  have safe := classified_trace_is_safe current older stackLow stackHigh writes
+    well ordered headers classified
+  have preserved := safe_trace_preserves_all_four_words (current :: older) writes current
+    (spillMetadata memory current.base budget output) currentWell safe active
+  have initial := spill_initializes_two_words memory current.base budget output below
+  dsimp only
+  unfold reloadBudget reloadOutput
+  constructor
+  · rw [preserved.1, initial.1]
+    exact HiaPrivateCallReturn.decode_encode64 budget budgetFits
+  · rw [preserved.2.1, initial.2]
+    exact HiaPrivateCallReturn.decode_encode64 output outputFits
+
+/-- A subsequent E8 prelude recovers the parent's stored budget, independently
+of any value left in RDX by the preceding callee's return suffix. Guard
+acceptance is characterized exactly; it is not assumed for every call. -/
+theorem reloaded_budget_exact_guard_and_debit
+    (current : Frame) (older : List Frame) (stackLow stackHigh : Nat)
+    (memory : Memory) (writes : List ByteWrite) (remaining depth childFrame output : Nat)
+    (well : AllFramesWellFormed (current :: older))
+    (ordered : Descending (current :: older))
+    (headers : HeadersInside stackLow stackHigh (current :: older))
+    (classified : ClassifiedTrace current older stackLow stackHigh writes)
+    (stackBound : remaining ≤ 6291456) (depthBound : depth < 512)
+    (outputFits : output < HiaPrivateCallReturn.wordLimit) :
+    let after := HiaPrivateCallReturn.applyWrites
+      (spillMetadata memory current.base (HiaPrivateCallStack.packBudget remaining depth) output) writes
+    let rdx := reloadBudget after current.base
+    ((rdx % 512 ≠ 0 ∧ HiaPrivateCallStack.frameCharge childFrame ≤ rdx) ↔
+      (1 ≤ depth ∧ childFrame + 16 ≤ remaining)) ∧
+    ((1 ≤ depth ∧ childFrame + 16 ≤ remaining) →
+      rdx - HiaPrivateCallStack.frameCharge childFrame =
+        HiaPrivateCallStack.packBudget (remaining - (childFrame + 16)) (depth - 1)) := by
+  have budgetFits := HiaPrivateCallStack.budget_fits_u64 remaining depth stackBound depthBound
+  have reloaded := classified_body_reloads_spilled_values current older stackLow stackHigh
+    memory writes (HiaPrivateCallStack.packBudget remaining depth) output
+    well ordered headers classified budgetFits outputFits
+  dsimp only
+  rw [reloaded.1]
+  constructor
+  · exact HiaPrivateCallStack.packed_guard_exact remaining depth childFrame depthBound
+  · intro accepted
+    exact HiaPrivateCallStack.packed_debit_exact remaining depth childFrame accepted.1 accepted.2
+
+/-- The one scalar result is written in the owning caller's reserved scratch
+word at P+512. The proof derives byte exclusion from frame layout and active
+separation, rather than assuming that the write preserves protected metadata. -/
+theorem result_word_preserves_active_protected_byte
+    (frames : List Frame) (owner frame : Frame) (count address : Nat)
+    (memory : Memory) (value : HiaPrivateCallReturn.Bytes8)
+    (well : AllFramesWellFormed frames) (separated : ActiveSeparated frames)
+    (ownerActive : owner ∈ frames) (frameActive : frame ∈ frames)
+    (layout : owner.bytes = inventoryFrameBytes count) (nonempty : 1 ≤ count)
+    (inside : protectedLow frame ≤ address ∧ address < protectedHigh frame) :
+    HiaPrivateCallReturn.write8 memory (callResultWord owner).start value address =
+      memory address := by
+  have safe := private_call_output_safe_for_active_frames frames owner count
+    well separated ownerActive layout nonempty
+  apply HiaPrivateCallReturn.write8_outside
+  by_cases before : address < (callResultWord owner).start
+  · exact Or.inl before
+  · by_cases after : (callResultWord owner).start + 8 ≤ address
+    · exact Or.inr after
+    · have inResult : Covers (callResultWord owner) address := by
+        change localLow owner + 512 ≤ address ∧ address < localLow owner + 512 + 8
+        change ¬ (address < localLow owner + 512) at before
+        change ¬ (localLow owner + 512 + 8 ≤ address) at after
+        omega
+      have outside := safe.2 address inResult frame frameActive
+      unfold OutsideProtected at outside
+      omega
+
+/-- A returned RDX containing an output address need not equal the stored
+budget. The next call must load the first metadata word again. -/
+theorem return_rdx_role_counterexample :
+    reloadBudget (spillMetadata (fun _ => 0) 8192 513 7680) 8192 = 513 ∧
+    reloadOutput (spillMetadata (fun _ => 0) 8192 513 7680) 8192 = 7680 ∧
+    513 ≠ 7680 := by
+  have initialized := spill_initializes_two_words (fun _ => 0) 8192 513 7680 (by decide)
+  unfold reloadBudget reloadOutput
+  rw [initialized.1, initialized.2,
+    HiaPrivateCallReturn.decode_encode64 513 (by decide),
+    HiaPrivateCallReturn.decode_encode64 7680 (by decide)]
+  decide
+
+end HiaPrivateSpillReload
+
+#print axioms HiaPrivateSpillReload.younger_writes_avoid_active_protected
+#print axioms HiaPrivateSpillReload.classified_trace_is_safe
+#print axioms HiaPrivateSpillReload.spill_initializes_two_words
+#print axioms HiaPrivateSpillReload.classified_body_reloads_spilled_values
+#print axioms HiaPrivateSpillReload.reloaded_budget_exact_guard_and_debit
+#print axioms HiaPrivateSpillReload.result_word_preserves_active_protected_byte
+#print axioms HiaPrivateSpillReload.return_rdx_role_counterexample

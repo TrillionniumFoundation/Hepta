@@ -1,4 +1,4 @@
-"""One fresh, pinned Lean call/return component qualification; no HIA execution."""
+"""One fresh, pinned Lean active-frame component qualification; no HIA execution."""
 from __future__ import annotations
 import argparse
 import hashlib
@@ -15,13 +15,13 @@ import time
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-BINDING = ROOT / "audit/RETURN_BINDING.json"
+BINDING = ROOT / "audit/ACTIVE_FRAME_BINDING.json"
 SOURCE_PATHS = (
-    ".github/workflows/hia-private-call-return-38b4.yml",
+    ".github/workflows/hia-private-active-frames-38b4.yml",
     "audit/PLAN.md",
-    "audit/RETURN_BINDING.json",
-    "audit/check_private_return.py",
-    "formal/HiaPrivateCallReturn.lean",
+    "audit/ACTIVE_FRAME_BINDING.json",
+    "audit/check_private_active_frames.py",
+    "formal/HiaPrivateActiveFrames.lean",
     "formal/proof-dependencies.txt",
     "formal/toolchain-lock.json",
     "tools/hia_selfhost_process_owner.py",
@@ -82,6 +82,39 @@ QUALIFIED = (
     "HiaPrivateCallComposition.mapped_little_endian_store_projects",
     "HiaPrivateCallComposition.numeric_body_ready_does_not_supply_mapping",
     "HiaPrivateCallComposition.protected_return_restores_numeric_body_ready",
+    "HiaPrivateActiveFrames.local_low_is_below_metadata",
+    "HiaPrivateActiveFrames.accepted_frame_has_valid_geometry",
+    "HiaPrivateActiveFrames.call_layout_is_adjacent",
+    "HiaPrivateActiveFrames.descending_push",
+    "HiaPrivateActiveFrames.descending_implies_active_separation",
+    "HiaPrivateActiveFrames.local_span_no_wrap",
+    "HiaPrivateActiveFrames.owned_span_avoids_separated_frame",
+    "HiaPrivateActiveFrames.caller_owned_output_avoids_all_active_headers",
+    "HiaPrivateActiveFrames.external_root_avoids_all_active_headers",
+    "HiaPrivateActiveFrames.checked_subspan",
+    "HiaPrivateActiveFrames.checked_store_retains_permissions_and_separation",
+    "HiaPrivateActiveFrames.bounded_trace_is_safe",
+    "HiaPrivateActiveFrames.strong_trace_supplies_both_header_footprints",
+    "HiaPrivateActiveFrames.safe_trace_preserves_all_four_words",
+    "HiaPrivateActiveFrames.checking_only_callee_header_misses_ancestor",
+    "HiaPrivateActiveFrames.checking_only_return_words_misses_budget",
+    "HiaPrivateActiveFrames.bounds_and_writability_do_not_authorize_metadata_alias",
+    "HiaPrivateActiveFrames.legal_caller_output_is_inside_stack_and_separated",
+    "HiaPrivateActiveFrames.inventory_frame_bounds",
+    "HiaPrivateActiveFrames.parameter_pair_geometry",
+    "HiaPrivateActiveFrames.parameter_pair_is_local",
+    "HiaPrivateActiveFrames.parameter_pair_safe_for_active_frames",
+    "HiaPrivateActiveFrames.parameter_length_word_address",
+    "HiaPrivateActiveFrames.parameter_words_inherit_checked_contract",
+    "HiaPrivateActiveFrames.private_call_staging_result_layout",
+    "HiaPrivateActiveFrames.private_call_output_safe_for_active_frames",
+    "HiaPrivateSpillReload.younger_writes_avoid_active_protected",
+    "HiaPrivateSpillReload.classified_trace_is_safe",
+    "HiaPrivateSpillReload.spill_initializes_two_words",
+    "HiaPrivateSpillReload.classified_body_reloads_spilled_values",
+    "HiaPrivateSpillReload.reloaded_budget_exact_guard_and_debit",
+    "HiaPrivateSpillReload.result_word_preserves_active_protected_byte",
+    "HiaPrivateSpillReload.return_rdx_role_counterexample",
 )
 
 def require(ok, message):
@@ -139,9 +172,9 @@ def fingerprint(path, maximum=MAX_FILE):
 
 def source_inventory():
     binding = parse(raw_file(BINDING, 65536))
-    require(binding["schema"] == "hepta.hia.private-call-return-binding.v1", "binding schema")
+    require(binding["schema"] == "hepta.hia.private-active-frame-binding.v1", "binding schema")
     pins = binding["files"]
-    require(set(pins) == set(SOURCE_PATHS) - {"audit/RETURN_BINDING.json"}, "finite source domain")
+    require(set(pins) == set(SOURCE_PATHS) - {"audit/ACTIVE_FRAME_BINDING.json"}, "finite source domain")
     found = {}
     for name in SOURCE_PATHS:
         value = fingerprint(ROOT / name, 256 * 1024)
@@ -308,15 +341,15 @@ def proof_worker(output, resources):
     dump(output / "PROOF_SOURCE_BEFORE.json", before)
     checker_before = checker_inventory(resources / "checker")
     dump(output / "CHECKER_BEFORE.json", checker_before)
-    code = raw_file(ROOT / "formal/HiaPrivateCallReturn.lean").decode("utf-8")
+    code = raw_file(ROOT / "formal/HiaPrivateActiveFrames.lean").decode("utf-8")
     require(not re.search(r"\b(sorry|admit|native_decide)\b|^\s*axiom\b", code, re.M),
             "disallowed proof admission")
     names = list(QUALIFIED)
     require(re.findall(r"^#print axioms (\S+)$", code, re.M) == names, "all declared axiom checks")
     require(re.findall(r"^theorem (\w+)", code, re.M) == [name.rsplit(".", 1)[1] for name in QUALIFIED], "theorem inventory")
     lean = resources / "checker/lean-4.19.0-linux/bin/lean"
-    command = [str(lean), "-o", str(output / "HiaPrivateCallReturn.olean"),
-               str(ROOT / "formal/HiaPrivateCallReturn.lean")]
+    command = [str(lean), "-o", str(output / "HiaPrivateActiveFrames.olean"),
+               str(ROOT / "formal/HiaPrivateActiveFrames.lean")]
     dump(output / "LEAN_COMMAND.json", {"argv": command, "single_new_module": True})
     started = time.monotonic_ns()
     with (output / "LEAN.stdout.log").open("xb") as out, \
@@ -336,16 +369,22 @@ def proof_worker(output, resources):
     require(completed.returncode == 0 and stderr == "", "Lean did not finish successfully")
     require(set(checked) == set(names), "missing axiom checks")
     require(checker_before == checker_after and before == after, "proof inputs changed")
-    emitted = fingerprint(output / "HiaPrivateCallReturn.olean", 8 * 1024**2)
+    emitted = fingerprint(output / "HiaPrivateActiveFrames.olean", 8 * 1024**2)
     require(emitted["bytes"] > 0, "empty compiled proof")
     dump(output / "PROOF_RESULT.json", {
-        "status": "PASS_NEW_CALL_RETURN_COMPONENT_ONLY", "lean_returncode": completed.returncode,
+        "status": "PASS_NEW_ACTIVE_FRAME_COMPONENT_ONLY", "lean_returncode": completed.returncode,
         "lean_elapsed_ns": elapsed, "theorems_checked": len(checked), "axioms": checked,
         "olean": emitted, "checker_files": checker_before["file_count"],
         "checker_content_bytes": checker_before["total_resolved_content_bytes"],
         "unrecovered_older_draft_used": False, "historical_inventory_reused": False,
         "prior_qualified_stack_source_used": True, "prior_stack_olean_reused": False,
         "prior_stack_source_commit": "4a5882bc72869269f904c8b18fcca46b2a00acff",
+        "prior_qualified_call_return_source_used": True, "prior_call_return_olean_reused": False,
+        "prior_call_return_source_commit": "76af5b6c6f8ba1de6cececcb4c5121809638e53b",
+        "prior_call_return_source_bytes": 40302,
+        "prior_call_return_source_sha256": "7046a82e96e88200b422fa197f39fbc8f01dcc886b7c4a898cac6bf2dac4175d",
+        "new_active_frame_declarations": 26, "new_spill_reload_declarations": 7,
+        "borrowed_root_authenticity_established": False, "finite_body_recognizer_proved": False,
         "all_function_body_footprints_proved": False, "actual_guard_refinement_proved": False,
         "physical_mappings_established": False, "caller_budget_value_restored_proved": False,
         "all_127_functions_refined": False, "x86_instruction_semantics_proved": False,
@@ -355,7 +394,7 @@ def proof_worker(output, resources):
 
 def load_owner():
     path = ROOT / "tools/hia_selfhost_process_owner.py"
-    spec = importlib.util.spec_from_file_location("private_return_owner", path)
+    spec = importlib.util.spec_from_file_location("private_active_frame_owner", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -376,7 +415,7 @@ def driver(output):
     temporary = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     require(output.parent.resolve(strict=True) == temporary, "fresh runner-temp output only")
     output.mkdir(mode=0o700, exist_ok=False)
-    resources = temporary / "hia-private-call-return-38b4-resources"
+    resources = temporary / "hia-private-active-frames-38b4-resources"
     resources.mkdir(mode=0o700, exist_ok=False)
     for name in ("input", "home", "tmp"):
         (resources / name).mkdir(mode=0o700)
@@ -412,9 +451,9 @@ def driver(output):
             dump(output / (phase + ".owner-return.json"), receipt)
             require(successful(receipt), phase + " owner not complete")
         result = parse(raw_file(output / "PROOF_RESULT.json"))
-        require(result["status"] == "PASS_NEW_CALL_RETURN_COMPONENT_ONLY" and result["theorems_checked"] == 46,
+        require(result["status"] == "PASS_NEW_ACTIVE_FRAME_COMPONENT_ONLY" and result["theorems_checked"] == 79,
                 "proof result scope")
-        final.update(status="PASS_NEW_CALL_RETURN_COMPONENT_ONLY", theorems_checked=46,
+        final.update(status="PASS_NEW_ACTIVE_FRAME_COMPONENT_ONLY", theorems_checked=79,
                      checker_files=result["checker_files"],
                      checker_content_bytes=result["checker_content_bytes"])
     except BaseException as error:
@@ -433,7 +472,7 @@ def driver(output):
             final.update(status="FAILED_OR_INCOMPLETE", postcheck_error=str(error)[:512])
         dump(output / "FINAL.json", final)
     print(json.dumps(final, sort_keys=True))
-    return 0 if final["status"] == "PASS_NEW_CALL_RETURN_COMPONENT_ONLY" else 1
+    return 0 if final["status"] == "PASS_NEW_ACTIVE_FRAME_COMPONENT_ONLY" else 1
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
