@@ -4,9 +4,8 @@ on:
   push:
     branches:
       - 'audit/hia-runtime-pair-*'
-    paths:
-      - '.github/workflows/hia-runtime-exact-pair.yml'
-      - 'experiments/hia_scalar_calls_mcp_smoke/**'
+    # Dedicated audit branches explicitly request the complete qualification.
+    # Product pins, stage gates and budgets remain fixed below.
   workflow_dispatch:
 
 permissions:
