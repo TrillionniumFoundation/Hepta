@@ -129,8 +129,10 @@ def prepare(args, binding):
     prefix = args.output.parent
     cache = prefix / "cargo-cache"
     target = prefix / "cargo-target"
+    fetch_target = prefix / "cargo-fetch-target"
     cache.mkdir(mode=0o700)
     target.mkdir(mode=0o700)
+    fetch_target.mkdir(mode=0o700)
     report = {"schema": "hepta.named-rust-control.preparation.v1", "passed": False,
               "product_compilations": 0, "hia_generated_native_executions": 0,
               "network_phase": "Rust toolchain and locked registry preparation only", "commands": []}
@@ -191,7 +193,7 @@ def prepare(args, binding):
         rustc = Path(command([str(rustup), "which", "--toolchain", "1.95.0", "rustc"], 30, env, args.source).strip()).resolve(strict=True)
         require(cargo.parent == rustc.parent, "Cargo and rustc must share the pinned toolchain")
         env["PATH"] = str(cargo.parent) + os.pathsep + "/usr/bin:/bin"
-        env["CARGO_TARGET_DIR"] = str(target)
+        env["CARGO_TARGET_DIR"] = str(fetch_target)
         env["CARGO_INCREMENTAL"] = "0"
         env["CARGO_BUILD_JOBS"] = "1"
         cargo_version = command([str(cargo), "--version"], 15, env, args.source).strip()
@@ -199,6 +201,7 @@ def prepare(args, binding):
         require(cargo_version.startswith("cargo 1.95.0 ") and rustc_version.startswith("rustc 1.95.0 "), "pinned Rust version differs")
         command([str(cargo), "fetch", "--locked", "--manifest-path", str(manifest)], 120, env, args.source)
         require(not any(target.iterdir()), "dependency preparation must not prebuild the product")
+        env["CARGO_TARGET_DIR"] = str(target)
         require(digest(manifest)["sha256"] == binding["cargo_toml_sha256"] and digest(lock_path)["sha256"] == binding["cargo_lock_sha256"], "dependency preparation changed source inputs")
         archive_rows = []
         for package in packages:
