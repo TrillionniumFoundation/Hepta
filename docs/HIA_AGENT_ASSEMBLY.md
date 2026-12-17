@@ -23,6 +23,84 @@ block entry(a:u32,b:u32)
 end
 ```
 
+The same complete program in Core JSON is:
+
+```json
+{
+  "schema": "hepta.hia.program.v8",
+  "module": "sum_core",
+  "functions": [
+    {
+      "name": "sum",
+      "params": [
+        {
+          "name": "a",
+          "type": "u32"
+        },
+        {
+          "name": "b",
+          "type": "u32"
+        }
+      ],
+      "returns": [
+        "u32"
+      ],
+      "effects": [],
+      "entry": "entry",
+      "blocks": [
+        {
+          "id": "entry",
+          "params": [
+            {
+              "name": "a",
+              "type": "u32"
+            },
+            {
+              "name": "b",
+              "type": "u32"
+            }
+          ],
+          "ops": [
+            {
+              "op": "int.add.wrap",
+              "args": [
+                "a",
+                "b"
+              ],
+              "out": [
+                {
+                  "name": "answer",
+                  "type": "u32"
+                }
+              ],
+              "attrs": {}
+            }
+          ],
+          "term": {
+            "op": "ret",
+            "values": [
+              "answer"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+Blocks use `id`, `params`, `ops` and `term`. Instructions use `op`, `args`,
+`out` and `attrs`; `out` contains named typed values and is `[]` for an
+instruction without results. Empty lists and attribute objects remain explicit.
+The entry block repeats the function parameters in names, types and order.
+
+`hia capabilities` identifies this document and `HIA_PROGRAM.md` in the actual
+checkout or installed package, including their byte hashes. The command
+`hia catalog --schema hepta.hia.program.v8` supplies the exact-version object
+fields and this complete example. Core JSON examples are versioned independently
+of the existing v6/v7/v8 assembly targets; discovery does not grant admission or a
+native execution ABI.
+
 Use `assemble_program` and `render_assembly` from the actual local module for the
 versioned grammar and complete roundtrip. Functions declare all parameters,
 results, effects and entry blocks. Blocks declare explicit typed parameters,

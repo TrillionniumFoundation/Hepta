@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import sys
+from urllib.parse import unquote, urlsplit
 ROOT=Path(__file__).resolve().parents[1]
 if __package__ in {None, ''}:
     sys.path.insert(0, str(ROOT))
@@ -23,15 +24,44 @@ FORBIDDEN_MODULES=frozenset({
 # names; changing those names would not be a source migration.
 ACTIVE_SOURCE_ROOTS = frozenset({'examples', 'tests', 'formal', 'benchmarks'})
 CORE_SOURCE_SCHEMA = re.compile(r'hepta\.hia\.(?:program|composite)\.v[0-9]+\Z')
-DOCUMENTED_SCRIPT = re.compile(r'\b(?:tools|tests)/[\w/.-]+\.py\b')
-ABSOLUTE_WEB_REFERENCE = re.compile(r'''https?://[^\s<>()`"']+''', re.IGNORECASE)
+SCRIPT_REFERENCE = re.compile(r'\b(?:tools|tests)/[\w/.-]+\.py\b')
+HTTP_URL = re.compile(r'https?://[^\s<>()\[\]`\"\']+', re.IGNORECASE)
+GITHUB_REPOSITORY = ('trillionniumfoundation', 'hepta')
 
 
-def _documented_local_scripts(text):
-    """A path inside an absolute web reference belongs to that remote source."""
-    remote_spans = [match.span() for match in ABSOLUTE_WEB_REFERENCE.finditer(text)]
-    return [match.group() for match in DOCUMENTED_SCRIPT.finditer(text)
-            if not any(start <= match.start() < end for start, end in remote_spans)]
+def _documented_script_references(text):
+    """Keep local paths and this repository's URLs; do not borrow external paths.
+
+    An absolute HTTP(S) URL owns its whole token, including query/fragment.
+    GitHub and raw GitHub links to named current refs in this repository
+    undergo the local existence gate; full commit-pinned links retain their own tree. This is path ownership, not an external-link availability
+    check; no network lookup or audit-document exemption is involved.
+    """
+    cursor = 0
+    for match in HTTP_URL.finditer(text):
+        yield from SCRIPT_REFERENCE.findall(text[cursor:match.start()])
+        token = match.group()
+        try:
+            url = urlsplit(token)
+            host = url.hostname
+        except ValueError:
+            host = None
+        if not host:
+            # A malformed absolute URL must not hide an ordinary local path.
+            yield from SCRIPT_REFERENCE.findall(token)
+        elif host.lower() in {'github.com', 'raw.githubusercontent.com'}:
+            parts = unquote(url.path).lstrip('/').split('/')
+            if tuple(part.lower() for part in parts[:2]) == GITHUB_REPOSITORY:
+                # An immutable historical source URL owns its own tree.
+                # Named current refs still undergo this checkout's path gate.
+                reference = (parts[3] if host.lower() == 'github.com'
+                             and len(parts) > 4 and parts[2] in {'blob', 'tree'}
+                             else parts[2] if host.lower() == 'raw.githubusercontent.com'
+                             and len(parts) > 3 else None)
+                if reference is None or re.fullmatch(r'[0-9a-fA-F]{40}', reference) is None:
+                    yield from SCRIPT_REFERENCE.findall('/'.join(parts[2:]))
+        cursor = match.end()
+    yield from SCRIPT_REFERENCE.findall(text[cursor:])
 
 
 def _is_active_json_source(path, relative):
@@ -130,7 +160,7 @@ def check(root=ROOT):
             # A genuine ./hepta or /path/hepta invocation remains forbidden.
             if re.search(r'(?<![\w.])hepta[ \t]+(?:hia|check|build|run|lower)\b',text):
                 problems.append('removed CLI instruction: '+str(p.relative_to(root)))
-            for reference in _documented_local_scripts(text):
+            for reference in _documented_script_references(text):
                 if not (root/reference).is_file():
                     problems.append(f'{p.relative_to(root)}: absent documented script {reference}')
     for name in ['docs/HIA_SOURCE_SCALAR_EXPORTS_20261028.md',

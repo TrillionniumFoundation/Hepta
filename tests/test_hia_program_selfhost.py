@@ -296,6 +296,8 @@ class SelfhostBuildNativeTests(unittest.TestCase):
         from tools.hia_word_memory_cases import ORDERS, expected, owned_program
 
         value = owned_program()
+        explicit_exports = list(value['exports'])
+        self.assertNotEqual(explicit_exports, sorted(explicit_exports))
         self.assertEqual(build_profiles()['selfhost']['core_schemas'],
                          ['hepta.hia.program.v8', 'hepta.hia.program.v9'])
         output = self.root / 'v9-api.o'
@@ -312,7 +314,8 @@ class SelfhostBuildNativeTests(unittest.TestCase):
                     '--output', str(self.root / 'v9-cli.o')]), 0)
         self.assertEqual(output.read_bytes(), (self.root / 'v9-cli.o').read_bytes())
         self.assertTrue(json.loads(captured.getvalue())['ok'])
-        self.assertEqual(receipt['exports'], sorted(value['exports']))
+        self.assertEqual(value['exports'], explicit_exports)
+        self.assertEqual(receipt['exports'], explicit_exports)
         self.assertFalse(receipt['claims']['python_emitter_used'])
         self.assertFalse(receipt['claims']['fallback_used'])
         library = self.root / 'v9.so'

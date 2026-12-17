@@ -51,6 +51,10 @@ SOURCE_FILES = (
     'tests/test_hia_scalar_leaf_native.py',
     'tests/test_hia_scalar_leaf_frame_native.py',
     'docs/HIA_SELFHOST_KEYWORD_MODULES_V1.md',
+    'docs/HIA_KEYWORD_COMPILER_PRODUCER_V2.md',
+    'tools/hia_keyword_compiler_admission.py',
+    'tests/test_hia_keyword_compiler_producer.py',
+    'tests/test_hia_keyword_compiler_producer_native.py',
     'examples/hia_bootstrap/selfhost_keyword_table.hepta',
     'examples/hia_bootstrap/selfhost_keyword_core.hepta',
     'examples/hia_bootstrap/selfhost_keyword_bundle_packer.hepta',
@@ -1020,6 +1024,29 @@ def support_contract(root=ROOT):
             'crash_recovery_provided': False,
             'general_native_file_runtime_complete': False,
             'required_test_modules': ['tests.test_hia_fd_transfer'],
+            'support_declaration_is_execution_evidence': False,
+        },
+        'native_keyword_compiler_producer': {
+            'compiler_family': 'keyword-modules-v1',
+            'manifest_schema': 'hepta.hia.program-selfhost-compiler.v2',
+            'backend': 'selfhost',
+            'profile': 'hepta.hia.program.selfhost-elf-linux-x86_64.v1',
+            'builder': 'tools/build_hia_core_json_cli.py',
+            'selection_option': '--keyword-qualification',
+            'output_profile': 'elf',
+            'admission': 'completed matching-source cold predecessor plus keyword owned qualification',
+            'compiler_is_complete_initialized_B3_bundle': True,
+            'bare_semantic_image_admitted': False,
+            'classic_predecessor_and_keyword_bundle_identities_separate': True,
+            'keyword_and_Core_JSON_packers_have_separate_identities': True,
+            'runtime_consumer_replays_qualification': False,
+            'runtime_operator_pin_is_correctness_proof': False,
+            'compiler_limits_changed': False, 'classic_v1_contract_changed': False,
+            'classic_fallback': False, 'Typed_execution_changed': False,
+            'default_backend_changed': False, 'production_activated': False,
+            'whole_worker_self_hosted': False, 'all_input_refinement_proved': False,
+            'required_test_modules': ['tests.test_hia_keyword_compiler_producer',
+                                      'tests.test_hia_keyword_compiler_producer_native'],
             'support_declaration_is_execution_evidence': False,
         },
         'native_typed_scalar_module_objects': {
@@ -2412,11 +2439,29 @@ def support_contract(root=ROOT):
     }
 
 
-def validate_contract(root=ROOT):
+def _validated_contract_capture(root):
     root = Path(root)
-    path = root / CONTRACT_PATH
-    declared = json.loads(path.read_text())
+    raw = (root / CONTRACT_PATH).read_bytes()
+    declared = json.loads(raw.decode("utf-8"))
     expected = support_contract(root)
     if declared != expected:
         raise ValueError("Selfhost-Core support contract differs from the current source closure")
-    return declared
+    return declared, expected, raw
+
+
+def validate_contract(root=ROOT):
+    return _validated_contract_capture(root)[0]
+
+
+def validated_snapshot(root=ROOT):
+    """Validate and bind one actual source observation without a second scan.
+
+    The manifest uses the freshly read actual files, never a caller-supplied
+    map or cached declaration. Its contract hash binds the same raw bytes
+    which were parsed and compared with the complete generated contract.
+    Callers must capture before and after independently. Like file_digests,
+    this is a checked file inventory, not an atomic filesystem snapshot.
+    """
+    declared, expected, raw = _validated_contract_capture(root)
+    return declared, {**expected["source_identity"]["files"],
+                      CONTRACT_PATH: sha256(raw).hexdigest()}

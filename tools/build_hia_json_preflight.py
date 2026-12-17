@@ -59,7 +59,8 @@ def admit_cold_build(compiler_bytes: bytes, cold_bytes: bytes):
     return sources
 
 
-def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflight') -> Path:
+def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflight',
+          keyword_qualification: Path | None = None) -> Path:
     from tools.qualify_hia_selfhost import compile_stage
     from tools.hia_selfhost_contract import PROFILE
     candidates = {'machine-plan': ('machine_plan', 'machine-plan'),
@@ -116,17 +117,27 @@ def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflig
                   'agent-snapshot-json': ('agent_snapshot_json', 'agent-snapshot-json')}
     if candidate not in candidates:
         raise ValueError('unknown HIA JSON candidate')
+    if keyword_qualification is not None and candidate != 'core-frontend':
+        raise ValueError('keyword compiler selection is limited to the Core-JSON frontend')
     source_name, protocol = candidates[candidate]
     raw = cold_report.read_bytes()
     compiler_bytes = compiler.read_bytes()
     compiler_sha = sha256(compiler_bytes).hexdigest()
-    sources = admit_cold_build(compiler_bytes, raw)
+    keyword = None
+    if keyword_qualification is None:
+        sources = admit_cold_build(compiler_bytes, raw)
+    else:
+        from tools.hia_keyword_compiler_admission import KeywordCompilerAdmission
+        keyword = KeywordCompilerAdmission(compiler, cold_report, keyword_qualification)
+        sources = keyword.sources
     source_path = ROOT / ('examples/hia_bootstrap/' + source_name + '.hepta')
     if source_path.relative_to(ROOT).as_posix() not in sources:
         raise ValueError('cold qualification source identity does not match current source')
     source = source_path.read_bytes()
     if sha256(source).hexdigest() != sources[source_path.relative_to(ROOT).as_posix()]:
         raise ValueError('native candidate source changed after contract admission')
+    if keyword is not None:
+        keyword.check()
     output.mkdir(mode=0o700)
     image, receipt = compile_stage(output, protocol, compiler, source)
     image_bytes = image.read_bytes()
@@ -134,6 +145,8 @@ def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflig
             or cold_report.read_bytes() != raw or current_sources() != sources
             or image.read_bytes() != image_bytes):
         raise ValueError('native candidate build inputs changed')
+    if keyword is not None:
+        keyword.check()
     protocol_version = '2' if candidate in ('agent-journal', 'machine-encoding', 'scalar-helper-module-object',
         'borrowed-write-module-object', 'borrowed-write-module-frontend', 'borrowed-write-module-linker') else '1'
     if candidate in ('borrowed-cfg-module-object', 'borrowed-cfg-module-frontend', 'borrowed-cfg-module-linker'):
@@ -143,7 +156,7 @@ def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflig
                 'image_sha256': sha256(image_bytes).hexdigest(), 'compiler_sha256': compiler_sha}
     path = output / 'manifest.json'
     path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
-    (output / 'build.json').write_text(json.dumps({
+    report = {
         'schema': 'hepta.hia.' + protocol + '-build.v1', 'status': 'NATIVE_CANDIDATE_BUILT',
         'profile': PROFILE, 'source_manifest': sources,
         'manifest': manifest, 'cold_report_sha256': sha256(raw).hexdigest(),
@@ -154,7 +167,12 @@ def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflig
         'hia_primitive_Core_representation_frontend': candidate == 'core-frontend',
         'hia_workspace_JSON_graph_and_Core_materialization': candidate == 'core-workspace-json',
         'foreign_object_bridge_is_python': candidate == 'decode',
-        'whole_stack_rewritten_in_hia': False}, indent=2, sort_keys=True) + '\n')
+        'whole_stack_rewritten_in_hia': False}
+    if keyword is not None:
+        from tools.hia_keyword_compiler_admission import PROFILE as KEYWORD_PROFILE, FAMILY
+        report.update(profile=KEYWORD_PROFILE, compiler_family=FAMILY,
+                      keyword_bundle=keyword.provenance())
+    (output / 'build.json').write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
     return path
 
 

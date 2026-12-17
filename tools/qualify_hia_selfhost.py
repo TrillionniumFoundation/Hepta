@@ -25,7 +25,8 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 if __package__ in {None, ""}:
     sys.path.insert(0, str(ROOT))
-from tools.hia_selfhost_contract import CONTRACT_PATH, file_digests, validate_contract
+from tools.hia_selfhost_contract import (CONTRACT_PATH, file_digests, validate_contract,
+                                         validated_snapshot)
 from tools.hia_selfhost_cases import (backward_bytesum_source, backward_chain_source,
                                      call_graph_invalid_sources, recursion_refusals)
 SOURCE = ROOT / "examples/hia_bootstrap/selfhost.hepta"
@@ -507,8 +508,7 @@ def qualification_phase(request_path):
         expected_inputs.add("sample_image")
     if set(request["inputs"]) != expected_inputs:
         raise ValueError("qualification phase input inventory differs")
-    validate_contract()
-    before = source_manifest()
+    _, before = validated_snapshot()
     if _phase_manifest_digest(before) != request["source_manifest_sha256"]:
         raise ValueError("qualification phase source identity differs")
     data = _read_phase_inputs(request["inputs"])
@@ -849,8 +849,7 @@ def _require_native_loader_host():
 def qualify(output):
     _require_native_loader_host()
     output = Path(output).resolve()
-    contract = validate_contract()
-    before = source_manifest()
+    contract, before = validated_snapshot()
     started = time.monotonic_ns()
     directory = output.with_suffix(".evidence")
     directory.mkdir(parents=True, exist_ok=False, mode=0o700)
