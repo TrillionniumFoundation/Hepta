@@ -19,6 +19,9 @@ from .hia_selfhost_leaf_proof import (METHOD as SELFHOST_LEAF_METHOD,
 from .hia_arm64_object_proof import (METHOD as ARM64_OBJECT_METHOD,
     SERVICE_PROFILE as ARM64_OBJECT_SERVICE_PROFILE, DOMAIN as ARM64_OBJECT_DOMAIN,
     CHECKER as ARM64_OBJECT_CHECKER, PROPERTY as ARM64_OBJECT_PROPERTY)
+from .hia_scalar_call_proof import (METHOD as SCALAR_CALL_METHOD,
+    SERVICE_PROFILE as SCALAR_CALL_SERVICE_PROFILE, DOMAIN as SCALAR_CALL_DOMAIN,
+    CHECKER as SCALAR_CALL_CHECKER, PROPERTY as SCALAR_CALL_PROPERTY)
 
 
 PROOF_SCHEMA = "hepta.hia.agent.proof-result.v1"
@@ -52,6 +55,7 @@ _CHECKERS = {
     SELFHOST_SHARED_METHOD: SELFHOST_SHARED_CHECKER,
     SELFHOST_LEAF_METHOD: SELFHOST_LEAF_CHECKER,
     ARM64_OBJECT_METHOD: ARM64_OBJECT_CHECKER,
+    SCALAR_CALL_METHOD: SCALAR_CALL_CHECKER,
 }
 _PROPERTIES = {
     "core_admission": "The installed whole-program verifier accepts these exact canonical Core bytes; this is an admission predicate, not a language soundness theorem.",
@@ -66,6 +70,7 @@ _PROPERTIES = {
     SELFHOST_SHARED_METHOD: SELFHOST_SHARED_PROPERTY,
     SELFHOST_LEAF_METHOD: SELFHOST_LEAF_PROPERTY,
     ARM64_OBJECT_METHOD: ARM64_OBJECT_PROPERTY,
+    SCALAR_CALL_METHOD: SCALAR_CALL_PROPERTY,
 }
 
 
@@ -250,6 +255,9 @@ def _method(claim, status, subject, evidence, *, arm64_budget=None):
         _require(False, "unrecognized behavioral equivalence evidence")
     if claim == "lowering_refinement":
         if subject["kind"] == "native_artifact":
+            if evidence.get("method") == SCALAR_CALL_METHOD:
+                from .hia_scalar_call_proof import consume
+                return consume(status, subject, evidence)
             if evidence.get("method") == SELFHOST_LEAF_METHOD:
                 from .hia_selfhost_leaf_proof import consume
                 return consume(status, subject, evidence)
@@ -319,12 +327,16 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
     if method == "complete_native_rederivation":
         assumptions.append(_item("same_implementation_rederivation", "The retained Core/plan is rechecked and emitted with the same identified lowering, encoder and linkage implementation; matching bytes can preserve a common implementation defect."))
         obligations.append(_item("independent_encoding_semantics", "Reemission equality is not an independent decoder/ISA semantics check or a verified backend."))
-    if method == SAFE_CORE_METHOD:
+    if method in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD}:
         from .hia_safe_core import ASSUMPTIONS
-        _require(domain == SAFE_CORE_DOMAIN, "independent machine proof domain differs")
+        _require(domain == (SCALAR_CALL_DOMAIN if method == SCALAR_CALL_METHOD else SAFE_CORE_DOMAIN),
+                 "independent machine proof domain differs")
         assumptions.extend(_item("safe_core_assumption_" + str(index), statement)
                            for index, statement in enumerate(ASSUMPTIONS))
-        assumptions.append(_item("agent_scalar_projection", "The Agent path admits only the final shared ELF of one unsigned scalar acyclic function and an empty foreign export manifest; the broader raw checker's borrowed-range support is not exposed here."))
+        if method == SCALAR_CALL_METHOD:
+            assumptions.append(_item("agent_scalar_call_projection", "This explicitly selected profile proves only the complete exported invocation of two to four reachable straight-line unsigned scalar functions, an acyclic call graph and an empty foreign manifest. It establishes no independent external callee ABI contract, resource or loop theorem. Other claims and the default single-function profile remain separate."))
+        else:
+            assumptions.append(_item("agent_scalar_projection", "The Agent path admits only the final shared ELF of one unsigned scalar acyclic function and an empty foreign export manifest; the broader raw checker's borrowed-range support is not exposed here."))
         obligations = [item for item in obligations
                        if item["id"] not in {"core_to_machine_refinement", "abi_ffi_loading", "native_resources"}]
         obligations.extend([
@@ -374,7 +386,7 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
     if status != "proved":
         obligations.append(_item("requested_property", "The requested property is not established; this result is " + status + " and cannot satisfy a required proof."))
 
-    solver = evidence.get("solver") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD, ARM64_OBJECT_METHOD} else None
+    solver = evidence.get("solver") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD, ARM64_OBJECT_METHOD} else None
     solver_fields = ("name", "version", "binding_sha256", "library_sha256")
     _require(solver is None or type(solver) is dict and all(type(solver.get(key)) is str for key in solver_fields),
              "solver identity is incomplete")
@@ -393,7 +405,7 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
                 "native_helpers_sha256": installation.get("native_helpers_sha256"),
             }),
             "python": {"implementation": platform.python_implementation(), "version": platform.python_version()},
-            "auxiliary_checker_sha256": evidence.get("checker_sha256") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD, ARM64_OBJECT_METHOD} else None,
+            "auxiliary_checker_sha256": evidence.get("checker_sha256") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD, ARM64_OBJECT_METHOD} else None,
             "solver": solver_identity,
         },
         "unproved_obligations": obligations,
@@ -423,6 +435,11 @@ def proof_contract_description():
         "independent_native_refinement": {"method": SAFE_CORE_METHOD, "profile": SAFE_CORE_SERVICE_PROFILE,
             "domain": SAFE_CORE_DOMAIN, "retained_object_required": True,
             "producer_reemission_used": False, "whole_language_refinement": False},
+        "explicit_scalar_call_native_refinement": {"method": SCALAR_CALL_METHOD,
+            "profile": SCALAR_CALL_SERVICE_PROFILE, "domain": SCALAR_CALL_DOMAIN,
+            "explicit_validation_profile_required": True, "retained_object_required": True,
+            "producer_reemission_used": False, "whole_language_refinement": False,
+            "proof_grants_execution_or_adoption": False},
         "independent_selfhost_scalar_refinement": {"method": SELFHOST_SHARED_METHOD,
             "profile": SELFHOST_SHARED_SERVICE_PROFILE, "domain": SELFHOST_SHARED_DOMAIN,
             "retained_object_required": True, "producer_reemission_used": False,

@@ -2423,6 +2423,7 @@
   },
   "features": [
     {
+      "agent_proof_and_typed_module_profiles_expanded": false,
       "alignment": "unaligned byte-buffer offsets accepted",
       "area": "fixed_width_byte_memory",
       "bounds": "offset <= length and 8 <= length - offset before pointer arithmetic or any byte access",
@@ -2449,8 +2450,16 @@
       },
       "input_schema": "hepta.hia.program.v9",
       "loans": "existing readable / exclusive writable loan guards; no alias or escape relaxation",
-      "native_json_assembly_frontend_input_schema": "hepta.hia.program.v8",
-      "native_json_frontends_expanded": false,
+      "native_json_assembly_frontend_input_schemas": [
+        "hepta.hia.program.v8",
+        "hepta.hia.program.v9"
+      ],
+      "native_json_frontend_scope": [
+        "primitive Core JSON-to-assembly representation",
+        "ordinary pinned selfhost ELF object build with scalar exports",
+        "native stdio verify/compile/render-assembly commands"
+      ],
+      "native_json_frontends_expanded": true,
       "new_witnesses": [
         "word-memory-*"
       ],
@@ -3308,6 +3317,7 @@
       ],
       "blocks_per_function": 256,
       "blocks_total": 1536,
+      "constant_checked_shift_codegen": "only exact validated literal counts below the declared integer width use immediate SHL/SHR/SAR; all other counts retain runtime checked shifts",
       "core_structural_nodes": 262144,
       "explicit_exports": 128,
       "export_record_stride": 48,
@@ -3349,6 +3359,11 @@
       "internal_result_area_bytes": 64,
       "internal_result_descriptor_words": 2,
       "internal_result_stride_bytes": 16,
+      "last_RAX_reuse": "block-local exact SSA word; omit MOV load only at the unchanged byte position following its MOV store; no intervening machine instruction",
+      "last_RAX_workspace_bytes": [
+        1040560,
+        1040576
+      ],
       "output_capacity_bytes": 1048576,
       "parameters_or_arguments": 16,
       "relative_relocations": 12000,
@@ -3370,6 +3385,15 @@
           208
         ]
       },
+      "scalar_literal_codegen": "validated integer/bool/unit constants are exact u64 bit patterns; each use emits flag-preserving MOV immediate; no literal stack store",
+      "scalar_literal_presence_workspace_bytes": [
+        1038512,
+        1040560
+      ],
+      "scalar_literal_value_workspace_bytes": [
+        1022128,
+        1038512
+      ],
       "semantic_call_graph_checked_after_all_names_and_signatures": true,
       "signature_prepasses": 1,
       "source_bytes": 1048576,
@@ -3449,7 +3473,7 @@
     "reference": "independent Core VM before B0; real kernel address-space failure and repeated release controls",
     "runtime": "HIA-emitted Linux mmap/munmap syscalls without allocator imports"
   },
-  "profile": "selfhost-core-linux-x86_64-v94-word-memory64-owned-buffer-exec",
+  "profile": "selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec",
   "rejected_inputs": [
     {
       "boundary": "grammar, types, SSA, control and resource admission",
@@ -5453,13 +5477,13 @@
   "source": {
     "authoring_map": {
       "path": "tools/generate_hia_selfhost.py",
-      "sha256": "69935bc6ad0adf636501d831926e65529dce5acc153040e0afb37a328871944b"
+      "sha256": "e79abd9476cf9f1a331ee5779658651846483901099870aa00209d09bdb14af6"
     },
     "compiler": {
       "path": "examples/hia_bootstrap/selfhost.hepta",
-      "sha256": "686229bded45b43e04fbba4a960b12d746a7b93a2663dc2639d86fb2c6324393"
+      "sha256": "aa97df7c4e635a6723ed4074f1b794ec8a2beab920754d055b8181ed94ac5b8c"
     },
-    "semantic_support_sha256": "457bc009c728a83c7d2e7039ad76d589ea5b58cfad62911c984fb1d9c2137fef",
+    "semantic_support_sha256": "8bc8e2aff7eb0899968de8bb9f588af922435d014fef500e84a8fd80a3fe7ec6",
     "support_projection_omits": [
       "source_identity"
     ]

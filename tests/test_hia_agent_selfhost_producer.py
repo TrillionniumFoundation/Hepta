@@ -27,6 +27,60 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class CompilerProducerConfigurationTests(unittest.TestCase):
+    def test_selected_object_profile_rejects_schema_drift_before_producer_effects(self):
+        from types import SimpleNamespace
+        from hepta.hia_compiler_producer import (
+            SelfhostProducer, require_agent_selfhost_core)
+        from hepta.hia_program import verify_program
+        from hepta.hia_program_selfhost import SelfhostBuildRejected
+
+        value = add_program()
+        value['schema'] = 'hepta.hia.program.v8'
+        checked = verify_program(value)
+        self.assertIs(require_agent_selfhost_core(checked), checked)
+        self.assertEqual(require_agent_selfhost_core(value).canonical_bytes,
+                         checked.canonical_bytes)
+
+        def forbidden(*args, **kwargs):
+            raise AssertionError('unexpected producer effect before schema refusal')
+
+        with tempfile.TemporaryDirectory(prefix='hia-producer-profile-') as temporary:
+            root = Path(temporary)
+            producer = object.__new__(SelfhostProducer)
+            producer.selection = SimpleNamespace(check=forbidden)
+            producer.manifest = root / 'absent.json'
+            service = object.__new__(HIAAgentService)
+            service.producer = producer
+            service.store = SimpleNamespace(root=root)
+            with (patch.object(producer, 'description', side_effect=forbidden),
+                  patch('hepta.hia_compiler_producer.build_program_selfhost',
+                        side_effect=forbidden),
+                  patch('hepta.hia_agent_service.tempfile.TemporaryDirectory',
+                        side_effect=forbidden)):
+                for schema in ('hepta.hia.program.v7', 'hepta.hia.program.v9'):
+                    value = add_program()
+                    value['schema'] = schema
+                    for subject in (value, verify_program(value)):
+                        actions = {
+                            'producer_build': lambda: producer.build(
+                                subject, root / 'refused.o', kind='object',
+                                machine_plan=None, timeout_seconds=30),
+                            'service_compile': lambda: service._compile_selfhost(
+                                subject, 'object', None, 30000),
+                            'producer_receipt': lambda: producer.check_receipt(
+                                {}, subject, b''),
+                        }
+                        for entry, action in actions.items():
+                            with self.subTest(schema=schema, entry=entry,
+                                              representation=type(subject).__name__):
+                                with self.assertRaises(SelfhostBuildRejected) as caught:
+                                    action()
+                                self.assertEqual(caught.exception.code,
+                                                 'E_HIA_SELFHOST_PROFILE')
+                                self.assertIn('explicit primitive Core v8',
+                                              str(caught.exception))
+                self.assertEqual(list(root.iterdir()), [])
+
     def test_unpaired_operator_flags_refuse_before_worker_state_creation(self):
         with tempfile.TemporaryDirectory(prefix="hia-producer-config-") as temporary:
             state = Path(temporary) / "state"
@@ -247,6 +301,21 @@ class AgentSelfhostProducerTests(unittest.TestCase):
         built = session.read_json(report["response"]["result"]["build_receipt"])
         self.assertEqual(built["producer"]["compiler_manifest_sha256"], self.pin)
         self.assertEqual(built["native_build"]["producer_receipt"]["capture"]["returncode"], 0)
+
+    def test_v9_Core_admission_does_not_expand_selected_object_producer(self):
+        document = add_program()
+        document['schema'] = 'hepta.hia.program.v9'
+        _, candidate, receipt = self.prepare(document)
+        # Core admission remains valid. Emission is independently refused by
+        # the selected producer profile before compiler or output-directory effects.
+        with (patch.object(self.producer, 'build',
+                           side_effect=AssertionError('unexpected compiler execution')),
+              patch('hepta.hia_agent_service.tempfile.TemporaryDirectory',
+                    side_effect=AssertionError('unexpected compiler directory'))):
+            result = self.client.call('hia_emit', self.emit_arguments(candidate, receipt),
+                                      expected_status='rejected')
+        self.assertEqual(result['error']['code'], 'E_HIA_SELFHOST_PROFILE')
+        self.assertIn('explicit primitive Core v8', result['error']['message'])
 
     def test_unsupported_profiles_stay_explicit_refusals(self):
         _, candidate, receipt = self.prepare()

@@ -34,7 +34,7 @@ from tools.qualify_hia_macro_campaign import _read_regular, _new_file
 SCHEMA = "hepta.hia.agent.first-use.v1"
 MAX_BYTES = 8 * 1024 * 1024
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}\Z")
-EXPECTED_TOOLS = frozenset("hia_describe hia_artifact hia_read hia_context hia_inspect hia_candidate hia_verify hia_emit hia_evaluate hia_adopt hia_rollback".split())
+EXPECTED_TOOLS = frozenset("hia_describe hia_artifact hia_read hia_context hia_inspect hia_candidate hia_verify hia_emit hia_evaluate hia_adopt hia_rollback hia_slot_status".split())
 
 
 class TrialRejected(ValueError):
@@ -81,7 +81,7 @@ def prepare(output, campaign_id, task, *, max_calls=128, wall_seconds=900):
     (output / "objects").mkdir()
     with closing(HIAAgentService(output / "state")) as service:
         catalog = service.catalog
-    require({tool["name"] for tool in catalog["tools"]} == EXPECTED_TOOLS, "eleven-tool domain contract changed")
+    require({tool["name"] for tool in catalog["tools"]} == EXPECTED_TOOLS, "current twelve-tool domain contract changed")
     catalog_sha = put(output / "public/catalog.json", catalog)
     public_task = {"schema": SCHEMA, **task, "campaign_id": campaign_id, "target_slot": campaign_id,
         "source_sha256": program.sha256, "budget": {"max_calls": max_calls, "wall_seconds": wall_seconds},

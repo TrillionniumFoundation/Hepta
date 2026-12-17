@@ -91,16 +91,27 @@ class CoreWorkflowContractTests(unittest.TestCase):
             'child_limits', 'seccomp', 'side_effects', 'cleanup',
             'mapping_identity', 'startup_isolation'))
         required.add('tests.test_hia_selfhost_emitter_words')
+        required.add('tests.test_hia_selfhost_literal_codegen')
         required.add('tests.test_hia_json_preflight_native')
         required.add('tests.test_hia_agent_data_json_native')
         required.add('tests.test_hia_agent_binary64_native')
         required.add('tests.test_hia_agent_binary64_format_native')
         required.add('tests.test_hia_program_selfhost.SelfhostBuildNativeTests')
+        required.add('tests.test_hia_core_json_frontend_native.CoreJsonFrontendHiaNativeTests')
         required.add('tests.test_hia_agent_runner_sealed')
         required.add('tests.test_hia_agent_selfhost_producer')
         required.add('tests.test_hia_agent_selfhost_shared')
         self.assertEqual(set(names), required)
         self.assertEqual(len(names), len(required))
+
+    def test_slot_status_ci_uses_the_strict_gate_and_matching_cold_report(self):
+        lines = step('Native public slot observations and original receipt replay')
+        self.assertIn(
+            '        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_slot_status.SlotStatusNativeTests',
+            lines)
+        self.assertIn(
+            '          HEPTA_HIA_SLOT_STATUS_COLD_REPORT: ${{ runner.temp }}/hia-cold.json',
+            lines)
 
     def test_journal_ci_requires_complete_nonempty_execution_and_zero_anomalies(self):
         name = 'Native request journal decisions and actual SQL crash controls'

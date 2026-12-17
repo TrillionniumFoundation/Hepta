@@ -267,6 +267,12 @@ class NativeSlotLedgerStore:
         return _raise(receipt, labels)
 
     def snapshot(self, slot):
+        return self._snapshot(slot, observation=False)
+
+    def snapshot_observation(self, slot):
+        return self._snapshot(slot, observation=True)
+
+    def _snapshot(self, slot, *, observation):
         from .hia_agent_store import decode_data, wire
         db = self.store.db
         row = self._execute(db, 'SELECT * FROM slots WHERE name=?', (slot,)).fetchone()
@@ -280,14 +286,23 @@ class NativeSlotLedgerStore:
             artifact = decode_data(version['artifact'])
             receipt = self._call(2, (_text(row['generation']), _text(row['epoch']),
                 _text(row['context_id']), wire(artifact)), flags=1, a=count)
-        if receipt.action == 0:
-            return {'target_slot': slot, 'current': {'generation': '0', 'epoch': '0'},
+        present = receipt.action == 1
+        if not present:
+            snapshot = {'target_slot': slot, 'current': {'generation': '0', 'epoch': '0'},
                 'active_artifact': None, 'context': None, 'in_flight_leases': 0,
                 'snapshot_is_adoption_authority': False}
-        generation, epoch, context, artifact = receipt.fields
-        return {'target_slot': slot, 'current': {'generation': _untext(generation), 'epoch': _untext(epoch)},
-            'active_artifact': decode_data(artifact), 'context': _untext(context),
-            'in_flight_leases': receipt.values[0], 'snapshot_is_adoption_authority': False}
+        else:
+            generation, epoch, context, artifact = receipt.fields
+            snapshot = {'target_slot': slot, 'current': {'generation': _untext(generation), 'epoch': _untext(epoch)},
+                'active_artifact': decode_data(artifact), 'context': _untext(context),
+                'in_flight_leases': receipt.values[0], 'snapshot_is_adoption_authority': False}
+        if not observation:
+            return snapshot
+        # transition has already checked the returned packet's echoed opcode
+        # against the actual request. Keep this receipt local to this snapshot.
+        provenance = {'schema': SCHEMA, **self.image._observation_identity(),
+                      'opcode': 2, 'receipt_sha256': sha256(receipt.raw).hexdigest()}
+        return snapshot, present, provenance
 
     def validate_u64(self, value, label):
         flag = {'generation': 1, 'epoch': 2, 'retained_generation': 3}.get(label, 1)

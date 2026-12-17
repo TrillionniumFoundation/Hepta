@@ -1,5 +1,75 @@
 # HIA: current implementation and acceptance
 
+## Audit continuation and native module graph — 2026-12-17
+
+This continuation starts from Hepta candidate
+`0ff780faf809fc111aaa89a6531c34a2171e429a` and Runtime candidate
+`e0a0837f9fd91a3b285d174d121e251369b2f8f9`. The first integrated change is
+[`4742b7d`](https://github.com/TrillionniumFoundation/Hepta/commit/4742b7d37591ca1a444ea244168ff8b225250ffd);
+standalone checker discovery follows in
+[`362371f`](https://github.com/TrillionniumFoundation/Hepta/commit/362371f65196ad72d4f9d9452b53e602525c4365).
+Later fixed-source observations below retain their original identity.
+
+- The [real compiler closure experiment](../experiments/hia_compiler_modules_v4/README.md)
+  now has an explicit native graph mode. Its actual HIA graph is compiled by the
+  unchanged compiler and runs before whole resolved-Core admission, four native
+  frontend/object pairs, native linking, and the real linked `f121` entry.
+  The new retained observation has 58 application entry calls and 25/25 controls
+  with zero skips. The graph rejects a private import, an unused dependency
+  cycle and a missing module. Independent review also reran four graph controls.
+  This is one fixed four-module/ten-function compiler closure; complete compiler
+  module selfhosting and the original full cold qualification remain open.
+- The [explicit supplied-ELF scalar-call checker](HIA_SAFE_CORE_SCALAR_CALLS_V1.md)
+  checks two to four reachable single-block unsigned functions, an acyclic call
+  graph, exact nested return sites, stack/ABI preservation and final object/image
+  binding. Restored original artifacts cover 14 positive/adversarial tests.
+  Its proof does not cover the ten-function borrowed/CFG compiler closure above.
+- Agent discovery publishes `scalar_call_validation` and its packaged guide.
+  It explicitly reports `available_via_hia_verify=false`: the standalone
+  Python/checkout CLI checker has not been connected to the existing Agent
+  receipt consumer. Seven discovery/package checks and 24 proof/legacy-boundary/
+  support checks passed in the retained follow-up; wire catalog and old proof
+  consumption remain unchanged.
+- On the exact `4742b7d` tree, a restored focused integration run passed 29
+  checks. One common affine Core generated Linux x86-64, Linux ARM64, Mac ARM64
+  and Android ARM64 objects. Linux x86-64 and the actual LAN Mac each completed
+  512 correct full-width ABI observations. The same Mac object was 521 bytes
+  with SHA256 `39fbca75ddc1aa1e81182cfb930e4b8b803fc04779818e1686f482fdb29cabe0`.
+  This is one scalar program, not whole-language/device or performance acceptance.
+- A live installed discovery still reported the older eleven-tool
+  `61325aad...` catalog and hosted backend. Two original live operations became
+  UNKNOWN and their job-directory observations failed; they were not replayed
+  under replacement keys. The Runtime
+  [launch-state fix](https://github.com/TrillionniumFoundation/hepta-runtime/commit/71d6a5f1910b1942255328c25abe438658a2ef8d)
+  handles `launch_unknown` without misreporting acceptance. It does not recover
+  missing job directories or establish deployment.
+
+An executor restart lost the first temporary evidence directories while the
+workspace Git objects survived. New observations and archives explicitly record
+the restart, retained reference provenance and fresh execution identities.
+Historical pass summaries do not replace missing original bytes. Complete
+new-head CI, exact paired qualification and production activation remain separate
+acceptance gates; none is inferred from source tests or an old successful run.
+
+## Architecture and implementation audit — 2026-12-16/17
+
+This section records the current audit lineage. All later counts are tied to the source identity below; historical observations in subsequent sections retain their original scope.
+
+- Audited main: Hepta `0ca4420df08f2223a8b8a8bcf83363d0ab7729d1`, Runtime `f9dfe4f4b7ddebe0f715c051b0a1dac31316fbf9`.
+- Ordinary v9 interface, Agent profile and coherent slot-observation repair: [b7f26244](https://github.com/TrillionniumFoundation/Hepta/commit/b7f26244f45ec17e1224288190b1abebb208b3d9). It shares tree `fff034e429404465fda9a9866bc47e809e3caa6d` with independently tested local commit `8755980f6de731a3aae22df08c37b9f2133f42f8`.
+- Follow-up [ca61c38](https://github.com/TrillionniumFoundation/Hepta/commit/ca61c38dc89cb3ede1e0396ee2cddaa733a59b0a) repairs one exact CI required-set entry and its generated source digest. The original full-source observation remains 916 passed / 1 failed out of 917 invocations; the complete affected workflow/selfhost contract modules passed 34/34 after this two-file correction.
+- On b7's product tree: original cold 11/11 in 72.8184 seconds under unchanged 180+3 limits, 55 native interface and 24 derived-frontend tests, 265 verifier/ownership/Clang tests, 32 independent profile probes, and five coherent WAL snapshot cases on each reference/native path passed.
+- Mac and Android each passed the original 11-program/868-case scalar gate after independently reconstructing all 3,450 b7 source files. Their 22 fixtures were byte-identical. This remains finite hosted scalar qualification, not whole ARM selfhosting, complete ABI proof or device deployment.
+- The exact-b7 [formal run 49974424551](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49974424551) passed with original Lean, final-machine-byte, ARM object and loaded-image gates. Its original artifact has SHA256 `0fbccdd3705d72d17b055bd4c9942fe7e65bd95e79889af68dc8cd040e4b7ea6`. Later heads retain their own qualification obligations.
+
+The b7/ca61 classic compiler is **126 functions / 1,515 blocks / 8,141 operations**, leaving 2 / 21 / 51 under the 128 / 1,536 / 8,192 limits. The keyword compiler is 126 / 1,504 / 7,699. The older 125 / 1,475 / 8,190 observation below is historical and must not be used as the current capacity.
+
+Independent typed abstract assembly, direct object emission and bounded native selfhosting are real capabilities. Python source generators, remaining hosted owners, scalable separate compilation, complete machine semantics and full platform delivery remain separate unfinished work. Current canonical affine microbenchmark paths were about 1.9–2.0 times the GCC/Rust O3/LTO call latency; explicit leaf paths were approximately tied, without a measured strict advantage. These are workload-specific results.
+
+New public slot-status development has a twelve-tool default catalog and preserves the eleven-tool historical views. The native journal ordinal is 13; the private resource-read ordinal remains 12. Original read-only snapshot replay, fresh request identity, zero slot/version/lease mutations, independent adoption authority, and actual journal/ledger execution provenance are required. A helper-selection digest by itself is not evidence that a native operation ran.
+
+## Historical observations
+
 ## Fixed-source architecture audit — 2026-12-14
 
 The [December 14 architecture audit](audit/HIA_ARCHITECTURE_AUDIT_20261214_FD4273_ZH.md)

@@ -266,6 +266,100 @@ class CoreWorkspacePipelineNativeTests(unittest.TestCase):
                     'empty_PATH_one_exec_no_open_or_child':True,'sha256':{n:sha256(v).hexdigest() for n,v in payloads.items()}})
         (self.folder/'actual-projects.json').write_text(json.dumps(rows,indent=2)+'\n')
 
+    def test_v9_word_memory_cross_module_pipeline_and_public_profile(self):
+        from tools.compile_hia_core_workspace import compile_pipeline
+        from tools.hia_word_memory_cases import (
+            ORDERS, acyclic_program, instruction, param)
+
+        manifest = self.qualified_public_bridge()
+        metadata = json.loads(manifest.read_bytes())
+        self.assertEqual(metadata['Core_profile'],
+                         'primitive v8/v9; existing native compiler limits; ELF object only')
+        cases = []
+        for order, number in (('le', 0xFEDCBA9876543210),
+                              ('be', 0x0123456789ABCDEF)):
+            opposite = 'be' if order == 'le' else 'le'
+            program = acyclic_program()
+            entry = program['functions'][0]
+            ops = entry['blocks'][0]['ops']
+            ops[2]['attrs']['value'] = number
+            ops[5]['op'] = 'buffer.store.u64.' + order
+            ops[6]['op'] = 'buffer.load.u64.' + opposite
+            arguments = [param('view', 'mutbuf'), param('offset', 'usize'),
+                         param('value', 'u64')]
+            helper = {'name': 'word_pair', 'params': arguments, 'returns': ['u64'],
+                      'effects': ['read', 'write', 'trap'], 'entry': 'entry',
+                      'blocks': [{'id': 'entry', 'params': copy.deepcopy(arguments),
+                                  'ops': copy.deepcopy(ops[5:7]),
+                                  'term': {'op': 'ret', 'values': ['result']}}]}
+            entry['blocks'][0]['ops'] = ops[:5] + [
+                instruction('call', ['view', 'offset', 'value'],
+                            [('result', 'u64')], function='use_words')] + ops[7:]
+            workspace = {'schema': 'hepta.hia.core-workspace.v1', 'entry': 'app',
+                         'modules': [
+                {'core': {'schema': program['schema'], 'module': 'app',
+                          'functions': [entry]},
+                 'imports': [{'alias': 'use_words', 'module': 'memory',
+                              'symbol': 'word_pair'}], 'exports': ['probe']},
+                {'core': {'schema': program['schema'], 'module': 'memory',
+                          'functions': [helper]},
+                 'imports': [], 'exports': ['word_pair']}]}
+            expected = int.from_bytes(number.to_bytes(8, ORDERS[order]),
+                                      ORDERS[opposite])
+            cases.append((order, workspace, expected))
+
+        # These selected routes receive wire bytes. A host semantic checker,
+        # assembly renderer or workspace materializer cannot supply the answer.
+        for order, workspace, expected in cases:
+            wire = json.dumps(workspace, separators=(',', ':')).encode()
+            with (patch('hepta.hia_program.verify_program',
+                        side_effect=AssertionError('host Core checker')),
+                  patch('hepta.hia_agent_assembly.render_assembly',
+                        side_effect=AssertionError('host assembly renderer')),
+                  patch('hepta.hia_core_module_graph_native.link_workspace',
+                        side_effect=AssertionError('host workspace materializer')),
+                  patch('hepta.hia_core_workspace_json_native.link_workspace',
+                        side_effect=AssertionError('host workspace bridge'))):
+                result = self.run_cli(wire)
+                self.assertEqual((result.returncode, result.stderr), (0, b''))
+                obj = compile_pipeline(wire, manifest, self.folder / ('v9-public-' + order))
+            self.assertEqual(obj.read_bytes(), result.stdout)
+            library = self.folder / ('v9-pipeline-' + order + '.so')
+            subprocess.run(['ld', '-m', 'elf_x86_64', '-shared', '-z', 'defs',
+                            '-z', 'noexecstack', str(obj), '-o', str(library), '-lc'],
+                           check=True, capture_output=True)
+            owner = ctypes.CDLL(str(library))
+            function = owner.probe
+            function.argtypes = []
+            function.restype = ctypes.c_uint64
+            self.assertEqual(function(), expected)
+
+        for kind in ('older_schema', 'unknown_schema', 'mixed_schema',
+                     'offset_type', 'ended_loan', 'effects', 'attrs'):
+            bad = copy.deepcopy(cases[0][1])
+            app, memory = bad['modules']
+            main_ops = app['core']['functions'][0]['blocks'][0]['ops']
+            helper = memory['core']['functions'][0]
+            word_ops = helper['blocks'][0]['ops']
+            if kind in ('older_schema', 'unknown_schema'):
+                schema = 'hepta.hia.program.v8' if kind == 'older_schema' else 'hepta.hia.program.v10'
+                for module in bad['modules']:
+                    module['core']['schema'] = schema
+            elif kind == 'mixed_schema':
+                memory['core']['schema'] = 'hepta.hia.program.v8'
+            elif kind == 'offset_type':
+                word_ops[0]['args'][1] = 'value'
+            elif kind == 'ended_loan':
+                main_ops.insert(5, instruction('loan.end', ['view']))
+            elif kind == 'effects':
+                helper['effects'].remove('write')
+            else:
+                word_ops[0]['attrs'] = {'unchecked': True}
+            with self.subTest(kind=kind):
+                result = self.run_cli(json.dumps(bad).encode())
+                self.assertEqual((result.returncode, result.stdout, result.stderr),
+                                 (2, b'', b''))
+
     def test_semantic_policy_and_feature_refusals_keep_empty_stdout(self):
         cases=[b'',b'null',b'{}',b'\xff',b'{"entry":1,"entry":2}']
         for label in ('undefined','private','duplicate','empty-exports','old-version','nominal','invalid-private'):

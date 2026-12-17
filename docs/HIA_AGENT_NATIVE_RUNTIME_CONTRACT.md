@@ -483,7 +483,7 @@ campaign are separate historical evidence.
 ## 12. Catalog validation scope
 
 The accompanying catalog contains self-contained JSON Schemas for the
-eleven tools. It can be validated without running a backend or native program.
+twelve tools. It can be validated without running a backend or native program.
 Schema validation establishes only the consistency of these wire definitions.
 It does not implement retained artifact lookup, hashing, authorization, semantic
 validation, direct code generation, runtime registration or native execution.
@@ -502,3 +502,75 @@ MCP references: [tools](https://modelcontextprotocol.io/specification/2026-07-28
 and [resources](https://modelcontextprotocol.io/specification/2026-07-28/server/resources).
 Use the runtime's negotiated supported protocol rather than forcing a protocol
 upgrade as a side effect of adding this application contract.
+
+
+## Consistent slot observation
+
+The current catalog also exposes hia_slot_status. Its request has exactly
+catalog_sha256, request_key, and target_slot; it has no context, expected
+version, executable, adoption, or lease argument. The catalog digest selects the
+installed contract, and request_key selects one durable observation. Repeating
+that key with identical arguments returns the original completed snapshot.
+Changing its arguments is a conflict. A fresh key obtains a fresh observation;
+a disconnected or unknown request must be recovered under its original identity.
+
+A completed result binds the three request fields and reports present,
+current (generation and epoch as canonical decimal u64 strings),
+active_artifact, context, in_flight_leases (a u64 integer), and the literal
+snapshot_is_adoption_authority: false. An absent slot is represented by
+present: false, current: {"generation": "0", "epoch": "0"}, null artifact and
+context, and zero leases. Presence is not inferred from a nonzero generation.
+A retained generation can recur after rollback while its epoch differs; callers
+must preserve both fields when making a later, separately authorized decision.
+
+The slot, artifact version, and lease count are read in one SQLite snapshot.
+This tool does not create a slot or lease, reclaim a version, run code, adopt,
+or roll back. The request journal and cost ledger retain the observation under
+the existing hosted persistence boundary. Its snapshot grants no adoption or
+execution authority and says nothing about subsequent changes to the slot.
+The separately selected Typed workspace profile retains its prior refusal to
+observe executable slots.
+
+The native journal preserves original public tool ordinals 1 through 11 and
+private hia_resource_read at ordinal 12. hia_slot_status uses ordinal 13.
+The public catalog contains twelve tools; the private resource alias is not
+advertised. Historical catalogs and their retained owner identities are not
+rewritten by this extension.
+
+### Slot observation provenance
+
+`present` records whether the same SQLite snapshot contains a valid slot row,
+including generation zero. A missing retained version or null active artifact
+in an existing row is invalid state and is rejected. It is not an absent slot.
+
+Only `hia_slot_status` adds `native_observation`. Its scope is
+`original_request`; an identical request-key replay returns the original
+snapshot and its original provenance. A fresh request key is required for a new
+observation. Journal finalization or replay must never replace that provenance.
+
+The journal component is null for the hosted journal. When the journal is
+selected, the record is captured immediately after its actual effect entry:
+stage 5, returned action 1, state phase 10 and tool ordinal 13. It includes the
+SHA256 of the returned 512-byte state and its admitted request digest. That
+digest is SHA256 of canonical wire bytes for
+`service._journal_request_binding(tool, arguments)`: the ordinary binding is
+the two-field object `{tool, arguments}`; an explicitly selected backend adds
+the existing backend-identity field. The private `hia_resource_read` ordinal
+remains 12; original public ordinals 1 through 11 are unchanged.
+
+The slot-ledger component is null for the hosted slot reader. Otherwise its
+record comes from the actual snapshot opcode 2 return whose header and echoed
+opcode have already been checked. The receipt digest covers the complete
+returned packet. Presence, slot data and this receipt are captured within the
+same read transaction. Mixed selections remain explicit: selecting one native
+component does not imply that the other component executed natively.
+
+Both components carry the source, image and manifest SHA256 captured by the
+verified loader that created the selected mapping. No current selector-file
+read is used to reconstruct a past entry. These are execution observations
+inside the existing trusted adapter and loader boundary, not formal proofs of
+machine-code behavior. `is_formal_proof` and
+`execution_authority_granted` are fixed false. No observation acquires a
+lease or grants adoption rights. Read-only applies to slots, retained versions,
+leases and other domain authority: normal durable request and cost journal
+writes still occur.

@@ -41,6 +41,9 @@ WORKSPACE_REGIONS = (
     ("loan_queue",926480,2048), ("formal_origins",928528,2048),
     ("block_origins",930576,1536*16), ("SSA_names",955152,2048*24),
     ("block_names",1004304,256*24), ("explicit_exports",1010448,128*48),
+    ("scalar_literal_values",legacy.LITERAL_VALUES,2048*8),
+    ("scalar_literal_flags",legacy.LITERAL_FLAGS,2048),
+    ("last_RAX_value",legacy.RAX_VALUE,8), ("last_RAX_position",legacy.RAX_POSITION,8),
     ("schema_version",legacy.SCHEMA_STATE,8),
 )
 
@@ -231,8 +234,8 @@ def lower(nodes,module):
         functions.append({"name":names[node.name],"params":[b.param(v) for v in b.params],
                           "returns":[b.returns],"effects":["read","write","trap"],
                           "entry":"b0","blocks":b.blocks})
-    return legacy.compact_authoring_cfg({"schema":"hepta.hia.program.v8","module":module,
-                                        "functions":functions})
+    return legacy.fold_authoring_constants(legacy.compact_authoring_cfg(
+        {"schema":"hepta.hia.program.v8","module":module,"functions":functions}))
 
 
 def adapter_template():

@@ -13,7 +13,7 @@ import time
 from tools.hia_agent_codex_transport import EventFailure, identity, run_owned, save, strict_json
 
 TOOLS = frozenset("hia_describe hia_artifact hia_read hia_context hia_inspect hia_candidate "
-    "hia_verify hia_emit hia_evaluate hia_adopt hia_rollback".split())
+    "hia_verify hia_emit hia_evaluate hia_adopt hia_rollback hia_slot_status".split())
 
 
 class FreshEvents:

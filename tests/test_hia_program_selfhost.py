@@ -287,6 +287,50 @@ class SelfhostBuildNativeTests(unittest.TestCase):
                       "whole_native_delivery_qualified"):
             self.assertFalse(receipt["claims"][claim])
 
+    def test_v9_public_build_and_CLI_execute_word_memory_without_host_codegen(self):
+        import ctypes
+        from contextlib import redirect_stdout
+        from hepta.cli import hia_main
+        from hepta.hia_agent_assembly import render_assembly
+        from hepta.hia_core_api import build_core, build_profiles
+        from tools.hia_word_memory_cases import ORDERS, expected, owned_program
+
+        value = owned_program()
+        self.assertEqual(build_profiles()['selfhost']['core_schemas'],
+                         ['hepta.hia.program.v8', 'hepta.hia.program.v9'])
+        output = self.root / 'v9-api.o'
+        source = self.root / 'v9.hepta'
+        source.write_text(render_assembly(value))
+        with (patch('hepta.hia_program_native.emit_program_machine', side_effect=AssertionError('Python emitter')),
+              patch('hepta.hia_machine_elf.write_elf_object', side_effect=AssertionError('Python ELF')),
+              patch('subprocess.run', side_effect=AssertionError('external build tool'))):
+            receipt = build_core(value, output, backend='selfhost',
+                                 manifest=self.manifest, manifest_sha256=self.pin)
+            with redirect_stdout(io.StringIO()) as captured:
+                self.assertEqual(hia_main(['build', str(source), '--backend', 'selfhost',
+                    '--selfhost-manifest', str(self.manifest), '--selfhost-manifest-sha256', self.pin,
+                    '--output', str(self.root / 'v9-cli.o')]), 0)
+        self.assertEqual(output.read_bytes(), (self.root / 'v9-cli.o').read_bytes())
+        self.assertTrue(json.loads(captured.getvalue())['ok'])
+        self.assertEqual(receipt['exports'], sorted(value['exports']))
+        self.assertFalse(receipt['claims']['python_emitter_used'])
+        self.assertFalse(receipt['claims']['fallback_used'])
+        library = self.root / 'v9.so'
+        subprocess.run(['ld', '-m', 'elf_x86_64', '-shared', '-z', 'defs', '-z', 'noexecstack',
+                        str(output), '-o', str(library), '-lc'], check=True, capture_output=True)
+        owner = ctypes.CDLL(str(library))
+        for mode in ('load', 'store'):
+            for order in ORDERS:
+                function = getattr(owner, mode + '_' + order)
+                function.argtypes = [ctypes.c_uint64] * 4
+                function.restype = ctypes.c_uint64
+                for n in (8, 9, 17):
+                    for offset in sorted({0, min(1, n - 8), n - 8}):
+                        for number in (0, 0x0123456789ABCDEF, (1 << 64) - 1):
+                            for probe in sorted({0, offset, offset + 7, n - 1}):
+                                self.assertEqual(function(n, offset, number, probe),
+                                    expected(mode, order, n, offset, number, probe))
+
     def test_public_core_api_propagates_native_refusal_without_fallback_or_output(self):
         from hepta.hia_core_api import build_core
         value = copy.deepcopy(self.program)

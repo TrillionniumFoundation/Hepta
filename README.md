@@ -40,7 +40,7 @@ HIA-native stdio application supports `capabilities`, `verify`, `compile`,
 `render-assembly`, direct HIA-source `assemble`, and `check-assembly` on
 Linux x86-64 without Python at runtime; see [native stdio](docs/HIA_AGENT_STDIO_NATIVE.md).
 The ordinary `hia build --backend selfhost` route can explicitly select an
-operator-pinned HIA compiler for bounded primitive Core v8 ELF objects. Its
+operator-pinned HIA compiler for bounded primitive Core v8/v9 ELF objects. Its
 native frontend and code generator execute without the Python emitter or an
 external linker; the CLI, admission and publication bridge remain hosted.
 See [native compiler selection and its supported profile](docs/HIA_PROGRAM_SELFHOST_BUILD.md).

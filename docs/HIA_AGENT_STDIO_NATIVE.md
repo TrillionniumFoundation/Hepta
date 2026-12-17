@@ -29,6 +29,10 @@ HIA packer. It neither parses a payload nor substitutes a foreign compiler.
 
 The command string is selected by a HIA function, with exact length/byte
 matching. `capabilities` returns versioned JSON without reading stdin.
+Its `core_schemas` inventory names explicit primitive v8 and v9 for the JSON
+and assembly commands. The frontend preserves that version; v8 cannot acquire
+v9 word-memory instructions through rendering. The separate scalar execution
+and typed-module APIs retain their own versioned profiles.
 `verify` accepts the complete existing native JSON-Core profile and invokes the
 real semantic/resource compiler; only after acceptance does HIA emit the JSON
 verification response. Compilation occurs in private memory but no generated

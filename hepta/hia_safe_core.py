@@ -19,7 +19,7 @@ import time
 
 from .hia_core_admission_sources import CORE_ADMISSION_SOURCE_FILES
 from .hia_program import verify_program
-from .hia_safe_core_elf import bind_final_artifact
+from .hia_safe_core_elf import bind_final_artifact, bind_scalar_calls_artifact
 from .hia_safe_core_leaf_elf import LEAF_LAYOUT, bind_scalar_leaf_artifact
 from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT, bind_selfhost_scalar_artifact
 from .hia_safe_core_x64 import Executor
@@ -30,10 +30,14 @@ PROFILE = "hia.safe-core.unsigned-acyclic-single-borrow.x86_64.v1"
 ARTIFACT_PROFILE = "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v1"
 PROFILE_V2 = "hia.safe-core.unsigned-acyclic-single-borrow.x86_64.v2"
 ARTIFACT_PROFILE_V2 = "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v2"
+PROFILE_V3 = "hia.safe-core.unsigned-acyclic-single-borrow-word64.x86_64.v3"
+ARTIFACT_PROFILE_V3 = "hia.safe-core.unsigned-acyclic-single-borrow-word64.supplied-elf.x86_64.v3"
 LEAF_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.supplied-elf.x86_64.v1"
 LEAF_IMMEDIATE_POLICY = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.v1"
 LEAF_IMMEDIATE_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.supplied-elf.x86_64.v1"
 SELFHOST_SCALAR_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-selfhost-scalar.supplied-elf.x86_64.v1"
+SCALAR_CALL_LAYOUT = "hia.scalar-calls.elf.v1"
+SCALAR_CALL_ARTIFACT_PROFILE = "hia.safe-core.unsigned-straight-line-acyclic-calls.supplied-elf.x86_64.v1"
 ARTIFACT_PROPERTY = "all-input Core-to-final-image return/abort/caller-bytes refinement, memory bounds and SysV preservation"
 ARTIFACT_OBLIGATIONS = (
     ("caller_contract_nonvacuous", "sat"),
@@ -50,12 +54,21 @@ OPERATIONS = frozenset({"const", "int.add.wrap", "int.sub.wrap", "int.mul.wrap",
                         "bit.and", "bit.or", "bit.xor", "bit.not", "bool.and", "bool.or", "bool.not",
                         "int.cast", "select", "buffer.len", "buffer.load", "buffer.store",
                         *["compare." + c for c in ("eq", "ne", "lt", "le", "gt", "ge")]})
+# This is the independent source model's closed word-memory inventory.  It
+# deliberately does not import the producer's lowering or opcode selection.
+WORD_MEMORY = {"buffer.load.u64.le": (False, "little"), "buffer.load.u64.be": (False, "big"),
+               "buffer.store.u64.le": (True, "little"), "buffer.store.u64.be": (True, "big")}
+OPERATIONS_V3 = OPERATIONS | WORD_MEMORY.keys()
+SCALAR_CALL_OPERATIONS = OPERATIONS - {"buffer.len", "buffer.load", "buffer.store"}
 LIMITS = {
     "functions": 1, "blocks": 16, "operations": 64, "abi_argument_words": 6,
     "borrowed_ranges": 1, "foreign_extent": 1 << 20, "machine_text_bytes": 65536,
     "stack_bytes": 16384, "machine_steps_across_paths": 65536, "machine_paths": 4096,
     "core_paths": 1024,
 }
+SCALAR_CALL_LIMITS = {**LIMITS, "functions": 4, "blocks": 4, "operations": 64,
+                      "borrowed_ranges": 0, "source_call_sites": 32,
+                      "expanded_operations": 256, "expanded_calls": 128}
 CLAIMS = {
     "all_input_refinement_in_independent_model": True,
     "exact_final_image_and_relocations_bound": True,
@@ -69,6 +82,14 @@ CLAIMS = {
     "whole_language_soundness_proved": False,
     "timing_or_side_channels_proved": False,
     "serialized_receipt_authorizes_execution": False,
+}
+WORD_MEMORY_CLAIMS = {
+    "v9_borrowed_word64_le_be_refinement_checked": True,
+    "eight_byte_access_bounds_and_abort_byte_effects_checked": True,
+    "unaligned_word_access_in_independent_model_checked": True,
+    "uninitialized_caller_memory_safety_proved": False,
+    "v9_owned_word_memory_proved": False,
+    "selfhost_word_memory_lowering_proved": False,
 }
 ASSUMPTIONS = [
     "The caller obeys SysV AMD64, provides a live nonwrapping stack with 16 KiB available below RSP, and uses a conforming return address.",
@@ -137,17 +158,20 @@ def _solver_identity(z):
 
 
 def _profile_configuration(profile_version):
-    require(type(profile_version) is int and profile_version in (1, 2),
-            "Safe Core profile_version must be exactly 1 or 2")
-    return ((PROFILE, ARTIFACT_PROFILE, WIDTHS) if profile_version == 1
-            else (PROFILE_V2, ARTIFACT_PROFILE_V2, WIDTHS_V2))
+    require(type(profile_version) is int and profile_version in (1, 2, 3),
+            "Safe Core profile_version must be exactly 1, 2 or 3")
+    return {1: (PROFILE, ARTIFACT_PROFILE, WIDTHS),
+            2: (PROFILE_V2, ARTIFACT_PROFILE_V2, WIDTHS_V2),
+            3: (PROFILE_V3, ARTIFACT_PROFILE_V3, WIDTHS_V2)}[profile_version]
 
 
 def _profile(checked, image=None, *, foreign_buffer_exports=(), profile_version=1):
     _, _, widths = _profile_configuration(profile_version)
     require(checked.structured_bytes is None, "an explicit primitive Core is required")
     document = checked.as_dict()
-    require(document["schema"] in {"hepta.hia.program.v" + str(i) for i in range(1, 9)} and
+    schemas = ({"hepta.hia.program.v9"} if profile_version == 3 else
+               {"hepta.hia.program.v" + str(i) for i in range(1, 9)})
+    require(document["schema"] in schemas and
             len(document["functions"]) == 1, "Safe Core admits exactly one primitive function")
     fn = document["functions"][0]
     if image is not None:
@@ -175,8 +199,9 @@ def _profile(checked, image=None, *, foreign_buffer_exports=(), profile_version=
     for block in blocks.values():
         types.extend(p["type"] for p in block["params"])
         for op in block["ops"]:
-            require(op["op"] in OPERATIONS, "operation lies outside Safe Core: " + op["op"])
-            require(op["op"] != "int.cast" or op["attrs"]["mode"] == "wrap" or profile_version == 2,
+            require(op["op"] in (OPERATIONS_V3 if profile_version == 3 else OPERATIONS),
+                    "operation lies outside Safe Core: " + op["op"])
+            require(op["op"] != "int.cast" or op["attrs"]["mode"] == "wrap" or profile_version in (2, 3),
                     "checked casts are outside Safe Core v1")
             types.extend(p["type"] for p in op["out"])
     require(all(t in widths or t in LOANS for t in types), "type lies outside Safe Core")
@@ -197,6 +222,115 @@ def _profile(checked, image=None, *, foreign_buffer_exports=(), profile_version=
     for name in blocks:
         visit(name)
     return fn, blocks
+
+
+def _scalar_call_profile(checked):
+    """Independent call-by-value expansion for a closed, nonrecursive scalar DAG.
+
+    The verifier expands only single-block functions with one scalar result.
+    Hygienic names preserve simultaneous argument binding and repeated calls;
+    a callee trap terminates the entire current invocation. This is part of the
+    trusted source semantics, not an optimizer or a call to the machine producer.
+    """
+    require(checked.structured_bytes is None, "scalar calls require explicit primitive Core")
+    document = checked.as_dict()
+    functions = document["functions"]
+    require(document["schema"] in {"hepta.hia.program.v8", "hepta.hia.program.v9"} and
+            2 <= len(functions) <= SCALAR_CALL_LIMITS["functions"],
+            "scalar-call profile requires two to four primitive v8/v9 functions")
+    exports = document.get("exports")
+    require(type(exports) is list and len(exports) == 1,
+            "scalar calls require exactly one explicit exported entry")
+    by_name = {fn["name"]: fn for fn in functions}
+    require(exports[0] in by_name, "scalar-call entry is not a defined function")
+    graph, operation_count, call_count = {}, 0, 0
+    for fn in functions:
+        require(len(fn["params"]) <= 6 and len(fn["returns"]) == 1 and
+                fn["returns"][0] in WIDTHS_V2 and set(fn["effects"]) <= {"trap"},
+                "scalar-call signatures require unsigned scalars and only trap effects")
+        require(len(fn["blocks"]) == 1, "scalar-call functions must be straight-line")
+        block = fn["blocks"][0]
+        require(block["id"] == fn["entry"] and block["params"] == fn["params"] and
+                block["term"]["op"] in {"ret", "trap"},
+                "scalar-call blocks require exact entry arguments and return/trap")
+        types = [p["type"] for p in fn["params"]] + fn["returns"]
+        graph[fn["name"]] = []
+        for op in block["ops"]:
+            require(op["op"] in SCALAR_CALL_OPERATIONS | {"call"},
+                    "operation lies outside the scalar-call profile: " + op["op"])
+            types.extend(p["type"] for p in op["out"])
+            operation_count += 1
+            if op["op"] == "call":
+                graph[fn["name"]].append(op["attrs"]["function"])
+                call_count += 1
+        require(all(typ in WIDTHS_V2 for typ in types),
+                "scalar-call profile excludes borrowed, owned and signed values")
+    require(operation_count <= SCALAR_CALL_LIMITS["operations"] and
+            1 <= call_count <= SCALAR_CALL_LIMITS["source_call_sites"],
+            "scalar-call source operation/call budget exceeded")
+    visiting, done = set(), set()
+
+    def visit(name):
+        require(name in by_name and name not in visiting,
+                "recursive or unresolved scalar call")
+        if name in done:
+            return
+        visiting.add(name)
+        for target in graph[name]:
+            visit(target)
+        visiting.remove(name)
+        done.add(name)
+
+    visit(exports[0])
+    require(done == set(by_name), "every scalar-call function must be reachable from the entry")
+    expanded, serial, expanded_calls = [], 0, 0
+    terminal = None
+
+    def invoke(name, arguments):
+        nonlocal serial, expanded_calls, terminal
+        fn = by_name[name]
+        # bind the complete argument list before introducing any callee name
+        environment = {param["name"]: value for param, value in zip(fn["params"], arguments)}
+        block = fn["blocks"][0]
+        for op in block["ops"]:
+            args = [environment[name] for name in op["args"]]
+            if op["op"] == "call":
+                expanded_calls += 1
+                require(expanded_calls <= SCALAR_CALL_LIMITS["expanded_calls"],
+                        "scalar-call expansion budget exceeded")
+                value = invoke(op["attrs"]["function"], args)
+                if terminal is not None:
+                    return None
+                environment[op["out"][0]["name"]] = value
+            else:
+                outputs = []
+                for output in op["out"]:
+                    serial += 1
+                    fresh = "scalar_call_value_" + str(serial)
+                    outputs.append({"name": fresh, "type": output["type"]})
+                    environment[output["name"]] = fresh
+                expanded.append({**op, "args": args, "out": outputs, "attrs": dict(op["attrs"])})
+                require(len(expanded) <= SCALAR_CALL_LIMITS["expanded_operations"],
+                        "scalar-call expanded operation budget exceeded")
+        if block["term"]["op"] == "trap":
+            terminal = dict(block["term"])
+            return None
+        return environment[block["term"]["values"][0]]
+
+    entry = by_name[exports[0]]
+    # Input names may have the same spelling as our generated names. Rename
+    # every entry input first so no authored identifier can capture an output.
+    params = [{"name": "scalar_call_input_" + str(index), "type": p["type"]}
+              for index, p in enumerate(entry["params"])]
+    result = invoke(entry["name"], [p["name"] for p in params])
+    term = terminal if terminal is not None else {"op": "ret", "values": [result]}
+    block = {"id": "entry", "params": params, "ops": expanded, "term": term}
+    reference = {**entry, "params": params, "entry": "entry", "blocks": [block]}
+    metadata = {"entry": entry["name"], "functions": list(by_name), "call_graph": graph,
+                "source_operation_count": operation_count, "source_call_sites": call_count,
+                "expanded_operations": len(expanded), "expanded_calls": expanded_calls,
+                "source_semantics": "independent hygienic call-by-value expansion"}
+    return reference, {"entry": block}, metadata
 
 
 def _leaf_core_profile(fn, blocks):
@@ -332,6 +466,26 @@ class _Theory:
                     value = z.If(args[0] != 0, args[1], args[2])
                 elif name == "buffer.len":
                     value = args[0][1]
+                elif name in WORD_MEMORY:
+                    pointer, length, permission = args[0]
+                    index = args[1]
+                    write, order = WORD_MEMORY[name]
+                    # Never validate an access by computing index + 8 in a
+                    # wrapping word.  The entire range is admitted before any
+                    # byte is read or written, including an unaligned access.
+                    trap = z.Or(z.UGT(index, length), z.ULT(length - index, self.bv(8)))
+                    outcome("abort", z.And(path, trap), memory)
+                    path = z.simplify(z.And(path, z.Not(trap)))
+                    trap = None
+                    if write:
+                        require(permission == "mutbuf", "reference cannot write a read-only loan")
+                        for byte in range(8):
+                            shift = byte if order == "little" else 7 - byte
+                            memory = z.Store(memory, pointer + index + self.bv(byte),
+                                             z.Extract(8 * shift + 7, 8 * shift, args[2]))
+                    else:
+                        values = [z.Select(memory, pointer + index + self.bv(byte)) for byte in range(8)]
+                        value = z.Concat(*(reversed(values) if order == "little" else values))
                 elif name in ("buffer.load", "buffer.store"):
                     pointer, length, permission = args[0]
                     index = args[1]
@@ -367,15 +521,15 @@ class _Theory:
                     pending.append((edge["target"], incoming, memory, z.simplify(guard)))
         return outcomes
 
-    def merge(self, outcomes):
+    def merge(self, outcomes, *, allow_empty=False):
         z = self.z
-        require(outcomes, "model has no terminal outcome")
+        require(outcomes or allow_empty, "model has no terminal outcome")
         result, memory = self.bv(0), self.memory
         for row in outcomes:
             result = z.If(row["path"], row["value"], result)
             memory = z.If(row["path"], row["memory"], memory)
         aborts = z.Or(*[row["path"] for row in outcomes if row["kind"] == "abort"], z.BoolVal(False, ctx=self.ctx))
-        coverage = z.Or(*[row["path"] for row in outcomes])
+        coverage = z.Or(*[row["path"] for row in outcomes], z.BoolVal(False, ctx=self.ctx))
         return coverage, aborts, result, memory
 
 
@@ -417,7 +571,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
             "object and final image must be immutable bytes, not mutable buffers or subclasses")
     require(type(timeout_ms) is int and 100 <= timeout_ms <= 60000, "timeout must be 100..60000 milliseconds")
     require(artifact_layout is None or type(artifact_layout) is str and
-            artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT},
+            artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT},
             "unknown supplied-artifact layout")
     require(scalar_instruction_profile is None or type(scalar_instruction_profile) is str and
             scalar_instruction_profile == LEAF_IMMEDIATE_POLICY,
@@ -426,8 +580,16 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
             "a scalar instruction policy requires the explicit leaf layout")
     checked = verify_program(document)
     _, artifact_profile, widths = _profile_configuration(profile_version)
-    fn, blocks = _profile(checked, foreign_buffer_exports=foreign_buffer_exports,
-                         profile_version=profile_version)
+    scalar_calls = artifact_layout == SCALAR_CALL_LAYOUT
+    call_profile = None
+    if scalar_calls:
+        require(profile_version == 2 and foreign_buffer_exports == (),
+                "scalar-call layout requires explicit unsigned profile version 2 without borrowed ranges")
+        fn, blocks, call_profile = _scalar_call_profile(checked)
+        artifact_profile = SCALAR_CALL_ARTIFACT_PROFILE
+    else:
+        fn, blocks = _profile(checked, foreign_buffer_exports=foreign_buffer_exports,
+                             profile_version=profile_version)
     leaf = artifact_layout == LEAF_LAYOUT
     selfhost_scalar = artifact_layout == SELFHOST_SCALAR_LAYOUT
     if leaf or selfhost_scalar:
@@ -444,7 +606,9 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     identity = _checker_source_identity()
     checker_identity = identity
     binder = bind_selfhost_scalar_artifact if selfhost_scalar else bind_scalar_leaf_artifact if leaf else bind_final_artifact
-    binding = binder(object_bytes, final_bytes, fn["name"])
+    binding = (bind_scalar_calls_artifact(object_bytes, final_bytes, fn["name"],
+                                        len(call_profile["functions"])) if scalar_calls else
+               binder(object_bytes, final_bytes, fn["name"]))
     try:
         z = importlib.import_module("z3")
     except ImportError as exc:
@@ -458,7 +622,8 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     t.arguments(fn)
     extent = None if not foreign_buffer_exports else foreign_buffer_exports[0][1]
     reference = t.reference(fn, blocks, extent)
-    machine = Executor(t, binding, t.words, t.loan, selfhost_scalar_forms=selfhost_scalar)
+    machine = Executor(t, binding, t.words, t.loan, selfhost_scalar_forms=selfhost_scalar,
+                       word_memory_forms=profile_version == 3, acyclic_scalar_calls=scalar_calls)
     if leaf:
         _leaf_machine_profile(machine, binding, scalar_instruction_profile=scalar_instruction_profile)
     observed = machine.run()
@@ -473,7 +638,10 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
         disjoint = z.Or(length == 0, z.ULE(pointer + length, machine.sp - 16384), z.UGE(pointer, machine.sp + 8))
         assumptions.append(z.Implies(admitted, disjoint))
     rc, ra, rv, rm = t.merge(reference)
-    mc, ma, mv, mm = t.merge(observed)
+    # A supplied scalar-call candidate may fault on every path. Retain that
+    # as empty terminal coverage so the existing memory/coverage obligations
+    # produce a refutation with exact subject identity and counterexample.
+    mc, ma, mv, mm = t.merge(observed, allow_empty=scalar_calls)
     false = z.BoolVal(False, ctx=t.ctx)
     obligations = [
         ("caller_contract_nonvacuous", z.BoolVal(True, ctx=t.ctx), "sat"),
@@ -492,11 +660,13 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                    "object_sha256": sha256(object_bytes).hexdigest(),
                    "final_image_sha256": sha256(final_bytes).hexdigest(),
                    "entry_symbol": fn["name"], "foreign_buffer_exports": [list(pair) for pair in foreign_buffer_exports]}
-        if leaf or selfhost_scalar:
+        if leaf or selfhost_scalar or scalar_calls:
             subject["artifact_layout"] = artifact_layout
         if scalar_instruction_profile is not None:
             subject["scalar_instruction_profile"] = scalar_instruction_profile
         claims = dict(CLAIMS) if complete else {}
+        if profile_version == 3 and complete:
+            claims.update(WORD_MEMORY_CLAIMS)
         if leaf and complete:
             claims.update(no_explicit_stack_or_caller_memory_access=True,
                           no_calls_imports_or_relocations=True, entire_function_is_straight_line=True)
@@ -505,6 +675,12 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                           one_internal_call_with_exact_body_wrapper_partition=True,
                           stack_accesses_checked_in_independent_model=True,
                           full_rax_result_normalized_for_arbitrary_argument_high_bits=True)
+        if scalar_calls and complete:
+            claims.update(straight_line_unsigned_call_dag_refinement_checked=True,
+                          repeated_shared_callee_calls_checked=True,
+                          exact_nested_call_return_sites_checked=True,
+                          recursive_calls_proved=False, branching_function_calls_proved=False,
+                          looping_function_calls_proved=False)
         assumptions = list(ASSUMPTIONS)
         if leaf or selfhost_scalar:
             assumptions = [ASSUMPTIONS[0],
@@ -527,7 +703,9 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                                  "machine_terminal_paths": len(observed), "core_terminal_paths": len(reference),
                                  "maximum_observed_stack_bytes": -machine.minimum_stack_offset},
                 "obligations": list(reports), "claims": claims,
-                "assumptions": assumptions, "limits": dict(LIMITS),
+                "assumptions": assumptions,
+                "limits": dict(SCALAR_CALL_LIMITS if scalar_calls else LIMITS),
+                **({"scalar_call_profile": call_profile} if scalar_calls else {}),
                 "elapsed_seconds": time.monotonic() - t.started}
 
     def check_deadline():
@@ -603,4 +781,4 @@ def build_safe_core(document, output, *, foreign_extent=None, linker="ld", timeo
     return {"schema": "hepta.hia.safe-core-build.v1", "ok": True, "output": str(destination),
             "artifact_sha256": published["sha256"], "artifact_bytes": published["bytes"],
             "compilation": compilation, "validation": report,
-            "status": "smt_validated_not_executed", "claims": dict(CLAIMS)}
+            "status": "smt_validated_not_executed", "claims": dict(report["claims"])}

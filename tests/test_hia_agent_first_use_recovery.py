@@ -52,7 +52,7 @@ class ContractRecoveryTests(unittest.TestCase):
                 'properties':{'kind':False}}]})
 
     def test_catalog_has_neutral_discoverable_recovery(self):
-        self.assertEqual(len(self.tools), 11)
+        self.assertEqual(len(self.tools), 12)
         artifact = self.tools['hia_artifact']
         read = self.tools['hia_read']['inputSchema']
         candidate = self.tools['hia_candidate']['inputSchema']

@@ -137,7 +137,7 @@ class TypedWorkspaceAgentSourceTests(unittest.TestCase):
                 with self.assertRaises(AgentRejected) as denied:
                     service._hia_emit({'output_kind': 'executable'})
                 self.assertEqual(denied.exception.code, 'E_HIA_TYPED_WORKSPACE_PROFILE')
-                self.assertEqual(len(service.tools), 11)
+                self.assertEqual(len(service.tools), 12)
                 self.assertNotIn('typed_workspace_elf_guide', service.resources)
                 backend, _ = service.store.get_json(service.profile_artifacts['backend'])
                 self.assertNotEqual(backend['profile'], PROFILE)
@@ -148,7 +148,7 @@ class TypedWorkspaceAgentSourceTests(unittest.TestCase):
     def test_new_data_shapes_do_not_grant_operator_or_execution_authority(self):
         catalog, digest = contract.catalog()
         tools = {item['name']: item for item in catalog['tools']}
-        self.assertEqual(len(tools), 11)
+        self.assertEqual(len(tools), 12)
         candidate = {
             'catalog_sha256': digest, 'request_key': 'workspace',
             'context': profile_reference(), 'change': {
@@ -264,7 +264,7 @@ class PublicAgentClient:
         self.case.assertIn(b'core-workspace-json.v1', guide)
         raw_catalog = self.read(self.manifest['resources']['tool_catalog'], 'catalog')
         self.case.assertEqual(sha256(raw_catalog).hexdigest(), self.catalog_sha256)
-        self.case.assertEqual(len(json.loads(raw_catalog)['tools']), 11)
+        self.case.assertEqual(len(json.loads(raw_catalog)['tools']), 12)
         self.examples = self.read_json(self.manifest['resources']['examples'], 'examples')
         self.case.assertEqual(self.examples, bridge.discovery_examples())
         self.case.assertFalse(self.examples['examples_admitted_or_executed'])

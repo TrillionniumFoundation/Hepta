@@ -38,7 +38,7 @@ jobs:
       - name: Regenerate actual HIA sources
         run: |
           set -eu
-          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph scalar_module_object scalar_helper_module_object scalar_helper_module_frontend borrowed_module_object borrowed_module_frontend borrowed_module_linker borrowed_write_module_object borrowed_write_module_frontend borrowed_write_module_linker borrowed_cfg_module_object borrowed_cfg_module_frontend borrowed_cfg_module_linker core_workspace_json core_workspace_json_cli agent_identity agent_slice elf_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost selfhost_keyword_modules agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli composite_types task_helpers composite_functions composite_constructor composite_outer worker_request release_install release_selection retirement_state agent_journal execution_budget candidate_budget source_build nominal_json slot_ledger cli_control cli_format json_wire worker_report machine_encoding arm64_encoding arm64_object_container arm64_scalar_packet machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation continuation; do
+          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph scalar_module_object scalar_helper_module_object scalar_helper_module_frontend borrowed_module_object borrowed_module_frontend borrowed_module_linker borrowed_write_module_object borrowed_write_module_frontend borrowed_write_module_linker borrowed_cfg_module_object borrowed_cfg_module_frontend borrowed_cfg_module_linker core_workspace_json core_workspace_json_cli agent_identity agent_slice elf_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost selfhost_keyword_modules agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli composite_types task_helpers composite_functions composite_constructor composite_outer worker_request release_install release_selection retirement_state agent_journal execution_budget candidate_budget source_build nominal_json slot_ledger cli_control cli_format json_wire worker_report machine_encoding arm64_encoding arm64_object_container arm64_scalar_packet machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation continuation fd_transfer; do
             python -B -m "tools.generate_hia_$component"
           done
           git diff --exit-code
@@ -52,6 +52,8 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_program_selfhost_deadline
       - name: Macro planning identity, final budget and campaign replay controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_macro_policy tests.test_hia_macro_strong_control tests.test_hia_macro_campaign
+      - name: Explicit compiler-source decision threading and independent semantics
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_authoring_cfg tests.test_hia_authoring_cfg_cli tests.test_hia_authoring_cfg_review
       - name: Core source and independent reference controls
         run: |
           python -B - <<'PY'
@@ -84,15 +86,20 @@ jobs:
               'tests.test_hia_agent_slice_native.AgentSliceSourceTests',
               'tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests',
               'tests.test_hia_agent_stdio.AgentStdioSourceTests',
+              'tests.test_hia_fd_transfer.FdTransferSourceTests',
               'tests.test_hia_agent_snapshot_native.AgentSnapshotSourceTests',
               'tests.test_hia_agent_snapshot_json_native.AgentSnapshotJsonSourceTests',
               'tests.test_hia_agent_entry',
+              'tests.test_hia_agent_slot_observation',
+              'tests.test_hia_agent_slot_status.SlotStatusSourceTests',
+              'tests.test_hia_agent_selfhost_producer.CompilerProducerConfigurationTests',
               'tests.test_hia_build_profiles',
               'tests.test_hia_elf_linker.ElfLinkerSourceTests',
               'tests.test_hia_core_json_cli.CoreJsonCliSourceTests',
               'tests.test_hia_program_selfhost.SelfhostBuildSourceTests',
               'tests.test_hia_selfhost_word_io.WordIOSourceTests',
               'tests.test_hia_selfhost_emitter_words.EmitterSourceTests',
+              'tests.test_hia_selfhost_literal_codegen.LiteralCodegenSourceTests',
               'tests.test_hia_word_memory',
               'tests.test_hia_sha256_stream_native.Sha256StreamSourceTests',
               'tests.test_hia_sha256_native.Sha256HiaSourceTests',
@@ -105,6 +112,7 @@ jobs:
               'tests.test_hia_selfhost.SelfhostSourceTests',
               'tests.test_hia_selfhost_call_graph_efficiency.CallGraphSourceTests',
               'tests.test_hia_selfhost_contract.SelfhostContractTests',
+              'tests.test_hia_selfhost_failure_evidence',
               'tests.test_hia_selfhost_cli',
               'tests.test_hia_selfhost_names',
               'tests.test_hia_reference_fixture_efficiency',
@@ -253,6 +261,17 @@ jobs:
       - name: Execute locked Rust shadow and v9 word-memory semantics
         run: cargo test --locked --manifest-path rust/hia-core-shadow/Cargo.toml
       - run: python -B tools/replay_hia_selfhost_cold.py --output "$RUNNER_TEMP/hia-cold.json"
+      - name: Native inherited-fd exact transfers and resumable progress
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_fd_transfer.FdTransferNativeTests
+        env:
+          HEPTA_HIA_FD_TRANSFER_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_FD_TRANSFER_EVIDENCE: ${{ runner.temp }}/hia-fd-transfer-evidence
+      - name: Preserve inherited-fd execution evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-fd-transfer-evidence
+          path: ${{ runner.temp }}/hia-fd-transfer-evidence
       - name: Execute v9 through classic and keyword compiler layouts
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_word_memory_selfhost
         env:
@@ -316,6 +335,7 @@ jobs:
               'tests.test_hia_agent_snapshot_json_native',
               'tests.test_hia_core_json_cli',
               'tests.test_hia_program_selfhost.SelfhostBuildNativeTests',
+              'tests.test_hia_core_json_frontend_native.CoreJsonFrontendHiaNativeTests',
               'tests.test_hia_agent_selfhost_producer',
               'tests.test_hia_agent_selfhost_shared',
               'tests.test_hia_elf_linker',
@@ -331,6 +351,7 @@ jobs:
               'tests.test_hia_native_startup_isolation',
               'tests.test_hia_json_preflight_native',
               'tests.test_hia_selfhost_emitter_words',
+              'tests.test_hia_selfhost_literal_codegen',
               'tests.test_hia_host_region',
               'tests.test_hia_host_region_admission_transaction',
               'tests.test_hia_host_region_borrow_admission',
@@ -371,6 +392,7 @@ jobs:
           HEPTA_HIA_AGENT_STDIO_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_SOURCE_BUILD_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_NOMINAL_JSON_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_LITERAL_CODEGEN_EVIDENCE: ${{ runner.temp }}/hia-literal-codegen
       - name: Native HIA multi-image scheduling and source-bound installed entry
         env:
           HEPTA_HIA_NATIVE_CONTINUATION_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
@@ -954,6 +976,11 @@ jobs:
         env:
           HEPTA_HIA_CANDIDATE_BUDGET_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_CANDIDATE_BUDGET_EVIDENCE: ${{ runner.temp }}/hia-candidate-budget
+      - name: Native public slot observations and original receipt replay
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_slot_status.SlotStatusNativeTests
+        env:
+          HEPTA_HIA_SLOT_STATUS_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_SLOT_STATUS_EVIDENCE: ${{ runner.temp }}/hia-slot-status
       - name: Native slot versions leases and original Agent transactions
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_slot_ledger_native tests.test_hia_slot_ledger_native_integration
         env:

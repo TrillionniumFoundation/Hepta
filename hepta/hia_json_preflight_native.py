@@ -94,6 +94,18 @@ class NativeHiaJsonImage:
         self._mapping = mapped
         self._entry = ctypes.CFUNCTYPE(ctypes.c_uint64, *([ctypes.c_void_p, ctypes.c_uint64] * 3))(address)
 
+    def _observation_identity(self):
+        # These values are captured by the verified loader that created this
+        # mapping. Reading current selector files cannot attest a past entry.
+        values = {'manifest_sha256': getattr(self, 'admitted_manifest_sha256', None),
+                  'source_sha256': getattr(self, 'admitted_source_sha256', None),
+                  'image_sha256': self.image_sha256}
+        if any(type(value) is not str or len(value) != 64
+               or any(c not in '0123456789abcdef' for c in value)
+               for value in values.values()):
+            raise ValueError('native observation requires captured loader identities')
+        return values
+
 
 class NativeJsonPreflight(NativeHiaJsonImage):
     """Syntax-only result protocol, separate from the JSON value-arena ABI."""
@@ -164,6 +176,7 @@ def _load_manifest(path: str, raw: bytes, source_sha: str, schema: str, factory)
     # identity. Exact type inspection must not observe a foreign __class__.
     if issubclass(type(selected), NativeHiaJsonImage):
         selected.admitted_source_sha256 = source_sha
+        selected.admitted_manifest_sha256 = sha256(raw).hexdigest()
     return selected
 
 

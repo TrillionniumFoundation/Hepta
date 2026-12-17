@@ -50,7 +50,7 @@ python -B -m tools.compile_hia_core_workspace --source workspace.json \
 ```
 
 The build tool admits the original eleven cold checks and all three exact
-compiler generation hashes. The native Core JSON frontend requires v8 and
+compiler generation hashes. The native Core JSON frontend requires explicit v8 or v9 and
 explicit ELF mode for public exports; older Core documents can be linked and
 checked, but are not silently upgraded or relabeled native-compiled. The
 workspace compiler emits a native object, not a complete package/install. It

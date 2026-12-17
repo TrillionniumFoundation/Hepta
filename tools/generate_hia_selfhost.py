@@ -54,6 +54,14 @@ CAPBASE, KBASE, CAPTMP, QBASE = 875776, 924928, 926464, 926480
 # One-byte original formal identities; 0 means no external borrowed origin.
 # Separate from block identity and resource parent/root, including at CFG joins.
 ORIGINBASE, BLOCKORIGIN = 928528, 930576
+# Scalar literal metadata follows the separate keyword table, which ends at
+# 1022128. A validated SSA definition may hold one exact u64 bit pattern and
+# one presence byte. These private regions end at 1040560, before the schema
+# word at 1048568; the public 1 MiB workspace and all admission caps are fixed.
+LITERAL_VALUES, LITERAL_FLAGS = 1022128, 1038512
+# A stored SSA word remains in RAX only until another machine byte is emitted.
+# Reset at every source block so no fact crosses a runtime control-flow join.
+RAX_VALUE, RAX_POSITION = 1040560, 1040568
 # BLOCKORIGIN ends at 955152; a per-function 2048-slot exact-name table
 # occupies [955152, 1004304); the 256-entry block-name map occupies
 # [1004304, 1010448), still within the unchanged 1 MiB workspace.
@@ -172,6 +180,7 @@ def parse_function(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
     # ordinary checked bulk operation emit two REP STOSB sequences.
     fill_range(w, 955152, 49152, 0)
     fill_range(w, VBASE, 32768, 0)
+    fill_range(w, LITERAL_FLAGS, 2048, 0)
     count = parse_params(s, w, 1)
     if get(w, 40) != 0:
         return 0
@@ -262,6 +271,7 @@ def parse_params(s:readbuf, w:mutbuf, signature:u64) -> u64:
     return count
 
 def parse_block(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
+    put(w, RAX_VALUE, 0)
     # This block-local pending result is separate from the v5 node counter at
     # 248. A self call is admitted only when the next token is its exact ret.
     put(w, 256, 0)
@@ -444,8 +454,6 @@ def instruction(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         expect(s, w, 125)
         if n != 0:
             fail(w, 22)
-        emit_bytes(o, w, 0xb848, 2)
-        emit8(o, w, x)
     else:
         if op == @call@:
             loan_call(w, n)
@@ -545,8 +553,15 @@ def instruction(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
             load_var(o, w, 0, a, 1)
             store_var(o, w, v, 1)
             load_var(o, w, 0, a, 0)
-        if get(w, 256) == 0:
-            store_var(o, w, v, 0)
+        if op == @const@:
+            # Admission and global SSA uniqueness precede metadata writes.
+            # Literal definitions have no machine side effect; each use loads
+            # this exact bit pattern directly without a stack round trip.
+            put(w, LITERAL_VALUES + v * 8, x)
+            store(w, LITERAL_FLAGS + v, 1)
+        else:
+            if get(w, 256) == 0:
+                store_var(o, w, v, 0)
     else:
         if op != @buffer.store@ and op != @buffer.swap@ and op != @loan.end@ and (op < @buffer.fill@ or op > @buffer.move_within@) and op != @buffer.store.u64.le@ and op != @buffer.store.u64.be@:
             fail(w, 27)
@@ -589,7 +604,14 @@ def operation(o:mutbuf, w:mutbuf, op:u64, n:u64, a:u64, b:u64, at:u64, bt:u64, t
         return 0
     if n != 2:
         fail(w, 32)
-    load_var(o, w, 1, b, 0)
+    immediate_shift = 0
+    if (op == @int.shl.checked@ or op == @int.shr.checked@) and b < 2048:
+        if byte(w, LITERAL_FLAGS + b) == 1:
+            count = get(w, LITERAL_VALUES + b * 8)
+            if count < integer_width(t):
+                immediate_shift = count + 1
+    if immediate_shift == 0:
+        load_var(o, w, 1, b, 0)
     if op >= @compare.eq@ and op <= @compare.ge@:
         if (integer_type(at) != 1 and (at != 5 or (op != @compare.eq@ and op != @compare.ne@))) or at != bt or t != 5:
             fail(w, 33)
@@ -626,38 +648,48 @@ def operation(o:mutbuf, w:mutbuf, op:u64, n:u64, a:u64, b:u64, at:u64, bt:u64, t
     else:
         if integer_type(t) != 1:
             fail(w, 35)
+    encoding = 0
+    encoded_bytes = 3
     if op == @int.add.wrap@:
-        emit_bytes(o, w, 13107528, 3)
+        encoding = 13107528
+    if op == @int.sub.wrap@:
+        encoding = 13117768
+    if op == @int.mul.wrap@:
+        encoding = 3249475400
+        encoded_bytes = 4
+    if op == @bit.and@ or op == @bool.and@:
+        encoding = 13115720
+    if op == @bit.or@ or op == @bool.or@:
+        encoding = 13109576
+    if op == @bit.xor@:
+        encoding = 13119816
+    if encoding != 0:
+        if t == 3:
+            # A 32-bit GPR result zeroes its upper word. For u32 wrap
+            # arithmetic and logic it already is the complete result.
+            emit_bytes(o, w, encoding >> 8, encoded_bytes - 1)
+            return 0
+        emit_bytes(o, w, encoding, encoded_bytes)
     else:
-        if op == @int.sub.wrap@:
-            emit_bytes(o, w, 13117768, 3)
-        else:
-            if op == @int.mul.wrap@:
-                emit_bytes(o, w, 3249475400, 4)
+        if op == @int.shl.checked@ or op == @int.shr.checked@:
+            width = integer_width(t)
+            if immediate_shift == 0:
+                emit_bytes(o, w, 16352072, 3)
+                emit(o, w, width)
+                emit_bytes(o, w, 232306376639090, 6)
             else:
-                if op == @bit.and@ or op == @bool.and@:
-                    emit_bytes(o, w, 13115720, 3)
+                emit_bytes(o, w, 0xc148, 2)
+            if op == @int.shl.checked@:
+                emit(o, w, 224)
+            else:
+                if signed_type(t) == 1:
+                    emit(o, w, 248)
                 else:
-                    if op == @bit.or@ or op == @bool.or@:
-                        emit_bytes(o, w, 13109576, 3)
-                    else:
-                        if op == @bit.xor@:
-                            emit_bytes(o, w, 13119816, 3)
-                        else:
-                            if op == @int.shl.checked@ or op == @int.shr.checked@:
-                                width = integer_width(t)
-                                emit_bytes(o, w, 16352072, 3)
-                                emit(o, w, width)
-                                emit_bytes(o, w, 232306376639090, 6)
-                                if op == @int.shl.checked@:
-                                    emit(o, w, 224)
-                                else:
-                                    if signed_type(t) == 1:
-                                        emit(o, w, 248)
-                                    else:
-                                        emit(o, w, 232)
-                            else:
-                                fail(w, 36)
+                    emit(o, w, 232)
+            if immediate_shift != 0:
+                emit(o, w, immediate_shift - 1)
+        else:
+            fail(w, 36)
     normalize(o, w, t)
     return 0
 
@@ -667,6 +699,7 @@ def define(w:mutbuf, v:u64, t:u64) -> u64:
     if get(w, VBASE + v * 16) != 0:
         return fail(w, 38)
     put(w, VBASE + v * 16, t)
+    store(w, LITERAL_FLAGS + v, 0)
     store(w, ORIGINBASE + v, 0)
     put(w, VBASE + v * 16 + 8, get(w, 88) + 1)
     if t >= 6 and t <= 9:
@@ -870,10 +903,25 @@ def copy_argument(o:mutbuf, w:mutbuf, v:u64, i:u64, t:u64) -> u64:
     return 0
 
 def load_var(o:mutbuf, w:mutbuf, reg:u64, v:u64, word:u64) -> u64:
+    if reg == 0 and v < 2048 and word < 2:
+        if get(w, RAX_VALUE) == v * 2 + word + 1 and get(w, RAX_POSITION) == get(w, 56):
+            # The preceding MOV to this SSA slot left RAX unchanged. Exact
+            # emission-position equality excludes intervening clobbers.
+            return 0
+    if word == 0 and v < 2048:
+        if byte(w, LITERAL_FLAGS + v) == 1:
+            # MOV r64, imm64 preserves flags, like the replaced MOV from the
+            # SSA stack slot. The internal callers use registers 0..7 only.
+            emit_bytes(o, w, 0xb848 + reg * 256, 2)
+            emit8(o, w, get(w, LITERAL_VALUES + v * 8))
+            return 0
     return mem(o, w, 139, reg, 5, 0 - 32 - v * 16 + word * 8)
 
 def store_var(o:mutbuf, w:mutbuf, v:u64, word:u64) -> u64:
-    return mem(o, w, 137, 0, 5, 0 - 32 - v * 16 + word * 8)
+    mem(o, w, 137, 0, 5, 0 - 32 - v * 16 + word * 8)
+    put(w, RAX_VALUE, v * 2 + word + 1)
+    put(w, RAX_POSITION, get(w, 56))
+    return 0
 
 def normalize(o:mutbuf, w:mutbuf, t:u64) -> u64:
     if t == 14:
@@ -1739,7 +1787,8 @@ def source_program():
     text = SOURCE.replace('KEYWORD_FUNCTION', keyword_source(W))
     for k,v in W.items(): text = text.replace('@'+k+'@', str(v))
     for key in ['FBASE','FSTRIDE','BBASE','BSTRIDE','VBASE','ARGS','FIXBASE','CBASE','CSTATE','CAPBASE','KBASE','CAPTMP','QBASE','ORIGINBASE','BLOCKORIGIN',
-                'MAX_INSTRUCTIONS', 'MAX_CORE_NODES', 'MAX_RELOCATIONS', 'TYPE_CODE_BIAS', 'SCHEMA_STATE']:
+                'MAX_INSTRUCTIONS', 'MAX_CORE_NODES', 'MAX_RELOCATIONS', 'TYPE_CODE_BIAS', 'SCHEMA_STATE',
+                'LITERAL_VALUES', 'LITERAL_FLAGS', 'RAX_VALUE', 'RAX_POSITION']:
         text = text.replace(key, str(globals()[key]))
     # These private header words are cleared in full before each semantic
     # pass. Their only writes are quote0/1, phase0..2, function counts0..128,
@@ -2123,6 +2172,83 @@ def compact_authoring_cfg(document):
     return result
 
 
+def fold_authoring_constants(document):
+    """Fold verified integer literals in the generated compiler's own Core.
+
+    This authoring pass does not optimize user input to the native compiler.
+    Only wrap casts and wrap add/subtract/multiply with literal operands are
+    evaluated. Calls, reads, checked operations, resource operations, control
+    flow and remaining function/SSA names are retained. Literal aliases are block local;
+    only unused literal definitions are removed. Verify before transforming so
+    an invalid discarded literal can never become an admitted program.
+    """
+    from copy import deepcopy
+    from hepta.hia_program import verify_program
+    verify_program(document)
+    result = deepcopy(document)
+    widths = {'u8': 8, 'u16': 16, 'u32': 32, 'u64': 64, 'usize': 64,
+              'i8': 8, 'i16': 16, 'i32': 32, 'i64': 64, 'isize': 64}
+    for function in result['functions']:
+        for block in function['blocks']:
+            known, canonical, aliases = {}, {}, {}
+            operations = []
+            for operation in block['ops']:
+                operation['args'] = [aliases.get(name, name) for name in operation['args']]
+                outputs = operation['out']
+                if len(outputs) == 1 and outputs[0]['type'] in widths:
+                    name, typ = outputs[0]['name'], outputs[0]['type']
+                    args = operation['args']
+                    op = operation['op']
+                    if args and all(arg in known for arg in args):
+                        values = [known[arg] for arg in args]
+                        value = None
+                        if op == 'int.cast' and operation['attrs'] == {'mode': 'wrap'}:
+                            value = values[0]
+                        elif op == 'int.add.wrap':
+                            value = values[0] + values[1]
+                        elif op == 'int.sub.wrap':
+                            value = values[0] - values[1]
+                        elif op == 'int.mul.wrap':
+                            value = values[0] * values[1]
+                        if value is not None:
+                            width = widths[typ]
+                            value %= 1 << width
+                            if typ.startswith('i') and value >= 1 << (width - 1):
+                                value -= 1 << width
+                            operation.update(op='const', args=[], attrs={'value': value})
+                    if operation['op'] == 'const':
+                        value = operation['attrs']['value']
+                        known[name] = value
+                        key = typ, value
+                        if key in canonical:
+                            aliases[name] = canonical[key]
+                            continue
+                        canonical[key] = name
+                operations.append(operation)
+            term = block['term']
+            if term['op'] == 'ret':
+                term['values'] = [aliases.get(name, name) for name in term['values']]
+            elif term['op'] == 'jump':
+                term['args'] = [aliases.get(name, name) for name in term['args']]
+            elif term['op'] == 'branch':
+                term['cond'] = aliases.get(term['cond'], term['cond'])
+                for label in ('then', 'else'):
+                    term[label]['args'] = [aliases.get(name, name) for name in term[label]['args']]
+            used = {name for operation in operations for name in operation['args']}
+            used.update(term.get('values', []))
+            used.update(term.get('args', []))
+            if term['op'] == 'branch':
+                used.add(term['cond'])
+                used.update(term['then']['args'])
+                used.update(term['else']['args'])
+            block['ops'] = [operation for operation in operations
+                            if operation['op'] != 'const'
+                            or operation['out'][0]['type'] not in widths
+                            or operation['out'][0]['name'] in used]
+    verify_program(result)
+    return result
+
+
 def _source_function_names(nodes):
     """Number the actual authoring definitions without lowering their bodies."""
     assert nodes[0].name == 'compile'
@@ -2155,7 +2281,7 @@ def document(*, compact=True):
         b.statements(n.body)
         functions.append({'name':names[n.name],'params':[b.param(x) for x in b.params],'returns':[b.returns], 'effects':['read','write','trap'],'entry':'b0','blocks':b.blocks})
     doc = {'schema':'hepta.hia.program.v8','module':'selfhost','functions':functions}
-    return (compact_authoring_cfg(doc) if compact else doc), names
+    return (fold_authoring_constants(compact_authoring_cfg(doc)) if compact else doc), names
 
 
 def main():

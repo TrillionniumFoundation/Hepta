@@ -7,8 +7,7 @@ block b0(v0:readbuf,v1:mutbuf,v2:mutbuf)
   v6:bool = compare.lt(v4,v5)
   branch v6 b1(v0,v1,v2) b2(v0,v1,v2)
 block b1(v7:readbuf,v8:mutbuf,v9:mutbuf)
-  v13:u64 = const() {"value":4294967294}
-  v14:u32 = int.cast(v13) {"mode":"wrap"}
+  v14:u32 = const() {"value":4294967294}
   ret(v14)
 block b2(v10:readbuf,v11:mutbuf,v12:mutbuf)
   v15:u64 = const() {"value":1016592}
@@ -22,8 +21,7 @@ block b2(v10:readbuf,v11:mutbuf,v12:mutbuf)
   v23:u64 = call(v12) {"function":"f6"}
   v24:u64 = const() {"value":3544425640642038088}
   v25:u64 = call(v12,v15,v24) {"function":"f7"}
-  v26:u64 = const() {"value":5536}
-  v27:u32 = int.cast(v26) {"mode":"wrap"}
+  v27:u32 = const() {"value":5536}
   ret(v27)
 end
 fn f1(v0:mutbuf) -> (u64) effects(read,write,trap) entry(b0)

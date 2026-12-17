@@ -158,7 +158,8 @@ def main():
                   and all(sha256((ROOT / name).read_bytes()).hexdigest() == value for name, value in sources.items()))
         cold_stable = current_sources() == cold_source_snapshot if args.cold_report else None
         stable = stable and cold_stable is not False
-        all_tools = set(TOOLS[:-1]) <= set(tools_with_wire)
+        # This retained caller gate covers the original public ordinals 1..11.
+        all_tools = set(TOOLS[:11]) <= set(tools_with_wire)
         anomalies = (result.failures, result.errors, result.skipped, result.expectedFailures, result.unexpectedSuccesses)
         passed = (bool(chosen_ids) and result.testsRun == len(chosen_ids) and executed_ids == chosen_ids
                   and not any(anomalies) and not retained_entries and not encoder_entries

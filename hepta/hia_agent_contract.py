@@ -22,6 +22,7 @@ DISCOVERY_FILES = (
     "HIA_AGENT_MACHINE_PLANS.md", "HIA_AGENT_MACRO_POLICY.md", "HIA_DIRECT_BYTE_BOOTSTRAP.md",
     "HIA_SELF_HOSTING_CORE.md", "HIA_SELFHOST_CORE_SUPPORT.json", "HIA_AGENT_PROOF_RESULTS.md",
     "HIA_SAFE_CORE_MACHINE_VALIDATION.md",
+    "HIA_SAFE_CORE_SCALAR_CALLS_V1.md",
     "HIA_AGENT_BUFFER_LIFECYCLE.md",
     "HIA_AGENT_SELFHOST_SHARED_V1.md",
     "HIA_AGENT_SELFHOST_SCALAR_LEAF_V1.md",
@@ -519,7 +520,7 @@ BLOCK_PLAN_SCHEMA = obj({
             "items": {"type": "string", "minLength": 1, "maxLength": 128}, "uniqueItems": True}},
 })
 
-# Artifact-referenced plans preserve the eleven-tool wire catalog. Discovery
+# Artifact-referenced plans preserve the original eleven tool schemas. Discovery
 # publishes the original layout profile and the explicit v2/v3/v4 choices.
 MACHINE_PLAN_SCHEMA = obj({
     "schema": {"const": "hepta.hia.agent.machine-plan.v2"},

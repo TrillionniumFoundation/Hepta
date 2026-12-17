@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ctypes
 from dataclasses import dataclass
+from hashlib import sha256
 from json import JSONDecodeError
 import math
 import os
@@ -31,7 +32,7 @@ NONE, CONTINUE, LOOKUP, RESERVE, CACHE, REPLAY, VERIFY_REPLAY, ALIAS, ATOMIC, JO
 COST_WRITE, JOURNAL_WRITE = 1, 2
 TOOLS = ('hia_describe', 'hia_artifact', 'hia_read', 'hia_context', 'hia_inspect',
          'hia_candidate', 'hia_verify', 'hia_emit', 'hia_evaluate',
-         'hia_adopt', 'hia_rollback', 'hia_resource_read')
+         'hia_adopt', 'hia_rollback', 'hia_resource_read', 'hia_slot_status')
 
 
 def buffer_sizes(size):
@@ -174,7 +175,7 @@ class JournalSession:
                    8: {NONE, FINAL}, 9: {BOUND, REFUSE}, 10: {13}}
         if (word(0) != MAGIC or code not in actions[stage] or word(48) != code
                 or word(8) not in {0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11}
-                or word(16) > 12 or word(24) > 1 or word(32) > 1 or word(40) > 1
+                or word(16) > len(TOOLS) or word(24) > 1 or word(32) > 1 or word(40) > 1
                 or word(264) > 2 or word(272) > MAX_BYTES or word(280) > MAX_BYTES
                 or word(288) > 3):
             raise RuntimeError('invalid native journal instruction')
@@ -263,6 +264,17 @@ class JournalSession:
 
     def effect(self):
         return self._run(5)
+
+    def slot_status_observation(self):
+        # Called immediately after the successful effect entry, before any
+        # business result or terminal/replay phase can replace session state.
+        if (self._word(8) != 10 or self._word(16) != 13
+                or self._word(48) != CONTINUE):
+            raise RuntimeError('slot observation requires its admitted native effect entry')
+        return {'schema': SCHEMA, **self.image._observation_identity(),
+                'tool_ordinal': 13, 'stage': 5, 'action': CONTINUE,
+                'state_sha256': sha256(self._state).hexdigest(),
+                'request_digest': self.request_digest}
 
     def inline(self, response):
         return self._run(6, wire(response))
@@ -385,6 +397,8 @@ def call_with_native_journal(service, tool, arguments, manifest):
             if tool not in {'hia_inspect', 'hia_rollback'}:
                 service._budget(context, candidate=tool == 'hia_candidate')
         mode = native_step(session.effect)
+        journal_observation = (session.slot_status_observation()
+                               if tool == 'hia_slot_status' else None)
         if mode.action == ATOMIC:
             try:
                 with service.store.transaction():
@@ -406,6 +420,8 @@ def call_with_native_journal(service, tool, arguments, manifest):
                 raise
         else:
             result = getattr(service, '_' + tool)(arguments)
+            if tool == 'hia_slot_status':
+                result['native_observation']['journal'] = journal_observation
             response = {'contract_version': hosted.VERSION, 'request_id': request_id,
                         'status': 'completed', 'result': result}
             hosted.validate(response, service.tools[tool]['outputSchema'], 'result')

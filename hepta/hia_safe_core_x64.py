@@ -27,10 +27,11 @@ class Instruction:
     size: int
 
 
-def decode(data, *, selfhost_scalar_forms=False):
+def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False):
     """Decode complete bytes, including unreachable code, with exact boundaries."""
     require(type(data) is bytes and 0 < len(data) <= 65536, "machine text budget exceeded")
     require(type(selfhost_scalar_forms) is bool, "explicit instruction profile required")
+    require(type(word_memory_forms) is bool, "explicit word-memory instruction profile required")
     result, pc = {}, 0
     while pc < len(data):
         begin, rex = pc, None
@@ -104,6 +105,12 @@ def decode(data, *, selfhost_scalar_forms=False):
                 mode, reg, rm, disp, group = modrm()
                 require(wide and mode == 2, "unreviewed zero-extending byte load")
                 op, args = "load8", (reg, rm, disp)
+            elif word_memory_forms and 0xc8 <= extension <= 0xcf:
+                # Only the reviewed 64-bit register BSWAP form is admitted.
+                # The opcode's low bits select the register; only REX.B
+                # extends it.  BSWAP preserves all condition flags.
+                require(rex in (0x48, 0x49), "unreviewed BSWAP width or prefix")
+                op, args = "bswap", ((extension & 7) + high_b,)
             elif extension == 0x0b:
                 require(rex is None, "unreviewed UD2 prefix")
                 op, args = "ud2", ()
@@ -183,18 +190,24 @@ class State:
     stack_words: dict
     memory: object
     visited: frozenset = field(default_factory=frozenset)
+    call_frames: tuple = ()
 
     def fork(self, pc, path):
         return State(pc, path, dict(self.registers), dict(self.flags), dict(self.stack),
-                     dict(self.stack_words), self.memory, self.visited)
+                     dict(self.stack_words), self.memory, self.visited, self.call_frames)
 
 
 class Executor:
     """Symbolically execute exact decoded bytes under an explicit caller contract."""
 
-    def __init__(self, theory, binding, words, loan, *, selfhost_scalar_forms=False):
+    def __init__(self, theory, binding, words, loan, *, selfhost_scalar_forms=False,
+                 word_memory_forms=False, acyclic_scalar_calls=False):
         self.t, self.z, self.ctx = theory, theory.z, theory.ctx
-        self.code = decode(binding["text"], selfhost_scalar_forms=selfhost_scalar_forms)
+        self.code = decode(binding["text"], selfhost_scalar_forms=selfhost_scalar_forms,
+                           word_memory_forms=word_memory_forms)
+        self.word_memory_forms = word_memory_forms
+        require(type(acyclic_scalar_calls) is bool, "explicit scalar-call instruction profile required")
+        self.acyclic_scalar_calls = acyclic_scalar_calls
         self.calls, self.entry = binding["calls"], binding["entry"]
         require({pc for pc, op in self.code.items() if op.op == "call"} == set(self.calls),
                 "call instruction inventory differs from checked relocations")
@@ -263,19 +276,32 @@ class Executor:
                     self.unknown_stack[at] = self.z.BitVec("initial_stack_byte_" + str(at), 8, ctx=self.ctx)
                 result.append(state.stack.get(at, self.unknown_stack[at]))
             return self.z.Concat(*reversed(result)) if size > 1 else result[0]
-        if self.loan is None or size != 1 or (write and self.loan[2] != "mutbuf"):
+        sizes = (1, 8) if self.word_memory_forms else (1,)
+        if self.loan is None or size not in sizes or (write and self.loan[2] != "mutbuf"):
             self.faults.append(state.path)
             state.path = self.z.BoolVal(False, ctx=self.ctx)
             return self.z.BitVecVal(0, size * 8, ctx=self.ctx)
         pointer, length, typ = self.loan
-        allowed = self.z.And(length != 0, self.z.UGE(address, pointer),
-                             self.z.ULT(address, pointer + length))
+        if self.word_memory_forms:
+            end = pointer + length
+            # Check the complete interval without address + size wrapping.
+            # Every byte must be below the nonwrapping exclusive endpoint;
+            # no alignment premise is needed for the admitted x86 MOV form.
+            allowed = self.z.And(self.z.UGE(length, size), self.z.UGE(end, pointer),
+                                 self.z.UGE(address, pointer), self.z.ULE(address, end),
+                                 self.z.UGE(end - address, size))
+        else:
+            allowed = self.z.And(length != 0, self.z.UGE(address, pointer),
+                                 self.z.ULT(address, pointer + length))
         self.faults.append(self.z.And(state.path, self.z.Not(allowed)))
         state.path = self.z.simplify(self.z.And(state.path, allowed))
         if write:
-            state.memory = self.z.Store(state.memory, address, self.z.Extract(7, 0, value))
+            for index in range(size):
+                state.memory = self.z.Store(state.memory, address + self.value(index),
+                                           self.z.Extract(8 * index + 7, 8 * index, value))
             return None
-        return self.z.Select(state.memory, address)
+        values = [self.z.Select(state.memory, address + self.value(index)) for index in range(size)]
+        return self.z.Concat(*reversed(values)) if size > 1 else values[0]
 
     def condition(self, state, code):
         zf, cf = state.flags["zf"], state.flags["cf"]
@@ -311,9 +337,10 @@ class Executor:
                 self.t.check_time()
                 self.steps += 1
                 require(self.steps <= 65536, "machine execution budget exceeded")
-                require(state.pc in self.code and state.pc not in state.visited,
+                visit = (state.pc, state.call_frames) if self.acyclic_scalar_calls else state.pc
+                require(state.pc in self.code and visit not in state.visited,
                         "unknown instruction entry, machine cycle or recursion")
-                state.visited = state.visited | {state.pc}
+                state.visited = state.visited | {visit}
                 instruction = self.code[state.pc]
                 op, args, nextpc = instruction.op, instruction.args, state.pc + instruction.size
                 regs = state.registers
@@ -321,6 +348,11 @@ class Executor:
                     regs[args[0]] = self.value(args[1])
                 elif op == "mov":
                     regs[args[0]] = regs[args[1]]
+                elif op == "bswap":
+                    register = args[0]
+                    old = regs[register]
+                    regs[register] = z.simplify(z.Concat(
+                        *[z.Extract(8 * byte + 7, 8 * byte, old) for byte in range(8)]))
                 elif op == "cmovne":
                     destination, source = args
                     # Both operands and ZF belong to the pre-instruction state;
@@ -389,11 +421,23 @@ class Executor:
                     if target == "abort":
                         self.outcomes.append(dict(kind="abort", path=state.path, value=self.value(0), memory=state.memory))
                         break
+                    if self.acyclic_scalar_calls:
+                        require(target not in {self.entry, *(frame[1] for frame in state.call_frames)},
+                                "recursive machine call is outside the scalar-call profile")
+                        require(len(state.call_frames) < 4, "scalar-call machine depth exceeds four functions")
+                        state.call_frames += ((nextpc, target),)
                     state.pc = target
                     continue
                 elif op == "ret":
                     address = z.simplify(self.memory(state, regs[4], 8))
                     regs[4] = z.simplify(regs[4] + self.value(8))
+                    if self.acyclic_scalar_calls and state.call_frames:
+                        expected, _ = state.call_frames[-1]
+                        require(z.eq(address, z.simplify(self.codebase + self.value(expected))),
+                                "scalar-call return does not match its exact active call site")
+                        state.call_frames = state.call_frames[:-1]
+                        state.pc = expected
+                        continue
                     if z.eq(address, self.return_address):
                         restored = z.And(regs[4] == self.sp + self.value(8),
                                          *[regs[r] == self.initial[r] for r in (3, 5, 12, 13, 14, 15)])

@@ -1,4 +1,4 @@
-"""Explicit, pinned native HIA compilation for bounded primitive Core v8.
+"""Explicit, pinned native HIA compilation for bounded primitive Core v8/v9.
 
 The selected syscall-only executable owns representation lowering, semantic
 checking, machine code and ELF emission. This Python adapter still owns public
@@ -32,6 +32,7 @@ from .object_symbols import inspect_object_symbols
 SCHEMA = "hepta.hia.program-selfhost-compiler.v1"
 PROFILE = "hepta.hia.program.selfhost-elf-linux-x86_64.v1"
 TARGET = "x86_64-unknown-linux-gnu"
+CORE_SCHEMAS = frozenset({"hepta.hia.program.v8", "hepta.hia.program.v9"})
 SOURCE_FILES = (
     "examples/hia_bootstrap/selfhost.hepta",
     "examples/hia_bootstrap/core_json_frontend.hepta",
@@ -391,7 +392,7 @@ def _run(fd, wire, timeout_seconds, cwd, *, deadline=None):
 def build_program_selfhost(document, output, *, manifest, manifest_sha256,
                            timeout_seconds=30, target=TARGET, kind="object",
                            machine_plan=None, foreign_buffer_exports=()):
-    """Compile an explicit bounded v8 scalar object without the Python emitter."""
+    """Compile an explicit bounded v8/v9 scalar object without the Python emitter."""
     if (target != TARGET or kind != "object" or machine_plan is not None
             or foreign_buffer_exports):
         _reject("E_HIA_SELFHOST_PROFILE", "selfhost supports canonical scalar ELF objects only")
@@ -421,8 +422,8 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
     program = verify_program(document)
     remaining()
     value = program.as_dict()
-    if value["schema"] != "hepta.hia.program.v8" or program.structured_bytes is not None:
-        _reject("E_HIA_SELFHOST_PROFILE", "selfhost accepts explicit primitive Core v8, not nominal input")
+    if value["schema"] not in CORE_SCHEMAS or program.structured_bytes is not None:
+        _reject("E_HIA_SELFHOST_PROFILE", "selfhost accepts explicit primitive Core v8/v9, not nominal input")
     exports = sorted(program.scalar_entrypoints)
     functions = {function["name"]: function for function in value["functions"]}
     if not 1 <= len(exports) <= 128:
