@@ -22,12 +22,13 @@ from hepta.hia_program_selfhost import (
     SelfhostBuildRejected,
 )
 from experiments.hia_compiler_modules_v5_install.generate_bridge import template
+from experiments.hia_compiler_modules_v5_worker.module_seed import materialization
 
 ROOT = Path(__file__).resolve().parents[1]
-SCHEMA = 'hepta.audit.module-built-worker-compiler-installation.v1'
+SCHEMA = 'hepta.audit.module-built-worker-compiler-installation.v2'
 PROFILE = 'hepta.audit.module-built-worker-core-json-linux-x86_64.v1'
 WORKER_PROFILE = 'module-built-classic-object-development-v1'
-PROVENANCE_SCHEMA = 'hepta.audit.module-built-worker-installation-provenance.v1'
+PROVENANCE_SCHEMA = 'hepta.audit.module-built-worker-installation-provenance.v2'
 LIMIT = 1 << 20
 ARCHIVE_SHA = 'd543527385a6eb7c66ef46402e6826d289157cebd528918933df6a2990337123'
 MANIFEST_LIMIT = 65536
@@ -132,6 +133,7 @@ SOURCE_FILES = tuple(sorted(set(LEGACY_SOURCES) | {
     'hepta/hia_producer_scope_state.py', 'hepta/hia_agent_service.py',
     'hepta/hia_module_compiler_producer.py', 'hepta/hia_agent_worker.py',
     'experiments/hia_compiler_modules_v5_worker/build_worker_installation.py',
+    'experiments/hia_compiler_modules_v5_worker/module_seed.py',
 }))
 IMAGE_FILES = (
     'f0.native.linked', *(f'compiler_part_{i}.native.o' for i in range(4)),
@@ -301,7 +303,12 @@ def check_layout(files, provenance, legacy):
         'archive_copy_preserves_original_physical_custody': False,
         'new_execution_uses_fresh_owned_inputs': True,
     }
-    if not same_json(provenance.get('inputs'), expected_inputs):
+    recorded_inputs = provenance.get('inputs')
+    supplied_materialization = recorded_inputs.get('materialization') if type(recorded_inputs) is dict else None
+    if not any(same_json(supplied_materialization, materialization(capsule)) for capsule in (False, True)):
+        fail('installation seed materialization differs from either exact admitted format')
+    expected_inputs['materialization'] = supplied_materialization
+    if not same_json(recorded_inputs, expected_inputs):
         fail('installation input custody and archive identities differ')
     required_scope = installation_scope()
     if not same_json(provenance.get('scope'), required_scope):

@@ -103,3 +103,56 @@ It has four members, 7,764 bytes, SHA-256
 `e8d694413aeded61632e821482cb5fa89f045715d14d82a8169335d16dfa0eda`.
 The independent reviewer checked 17 conditions on the original archive and
 Git blobs without executing code. R4 evidence is not relabeled as R5 execution.
+
+
+## R6 portable seed and actual MCP orchestration
+
+R5 remains an immutable historical observation at commit
+`99e2d1f2164d5f29102ecfdd7af189ed4acf6976`. Its 16 installation calls and 20
+single-request workers are not evidence that this later source has run over
+Rust MCP or SSH.
+
+The new installation/provenance schema version 2 explicitly records its input
+materialization. The original full-archive mode reads and checks the complete
+13,235,503-byte source archive. The alternative fixed seed capsule contains
+exactly ten ordinary members, has SHA-256
+`83b7c8b10107db5b642fefed4c9c5acf5b16abec6d0e98aa8a9b16642919ec7a`, is 526,233
+bytes compressed and 2,474,177 bytes uncompressed, and is admitted by both the
+complete archive pin and each fixed member's length/hash. Duplicate names,
+additional names, symlinks, encryption and altered bytes are refused. Its nine
+compiler inputs were copied from the independently SHA/CRC-checked full R2
+backend archive and R5 checkpoint; the tenth member records that origin. The
+capsule does not restore original inode, process or execution custody. An
+installation using it truthfully records that the full origin archive was not
+read during that installation.
+
+`module_seed.py` is an additional pinned source (59 source pins total). The
+HIA compiler, images, original 128/1536/8192 and 1 MiB limits, 20-second native
+owner deadline, 10-second CPU limit and 3-second cleanup budget are unchanged.
+Every fresh installation still runs the native HIA compiler and HIA packers;
+Python does not emit their replacement machine code.
+
+```
+python -I -B experiments/hia_compiler_modules_v5_worker/build_worker_installation.py \
+  --seed-capsule experiments/hia_compiler_modules_v5_worker/module-seed-v1.zip \
+  --output /absolute/fresh-installation
+```
+
+`run_mcp_qualification.py` is a separate, additional real-transport observer.
+It requires exact clean product Git checkouts, the fresh installation's exact
+manifest pin, and an explicitly authorized disposable GitHub-hosted SSH fixture.
+It discovers actual current worker/backend identities, compares the unchanged
+wire catalog, reads issued object-only profiles through MCP, and asks actual
+SSH-owned workers to admit Core, compile an object and rederive its encoding.
+It also checks controller restart replay, a separate fresh worker consuming the
+same already-completed request, and public refusals for shared output, unissued
+profiles, object execution and administrator fields injected in tool arguments.
+The observer binds experiment namespace Python imports as well as the original
+fixture's import inventory and requires normal controller termination.
+
+Encoding rederivation is same-implementation equality, not independent semantic
+refinement. This observer does not execute generated objects, does not grant a
+lease, does not replace the existing full pair gate, and does not grant cold or
+production qualification. At source publication, its actual MCP/SSH observation
+is pending. The R6 seed admission checks are pure byte/metadata controls and do
+not count as native calls.

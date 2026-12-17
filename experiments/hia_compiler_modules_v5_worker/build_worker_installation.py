@@ -25,6 +25,7 @@ from hepta import hia_module_compiler_producer as policy
 from experiments.hia_compiler_modules_v5_install.generate_bridge import MAGIC, template
 from hepta.hia_program_selfhost import _read, _decode, manifest_value, SOURCE_FILES as LEGACY_SOURCES
 from tools.generate_hia_core_json_cli import MAGIC as CLI_MAGIC, template as cli_template
+from experiments.hia_compiler_modules_v5_worker.module_seed import read_capsule, materialization
 
 LIMIT = 1 << 20
 SOURCE_ROLES = {
@@ -210,29 +211,37 @@ def reconcile_owned(directory, observations):
                 raise AssertionError('parent observed different complete owned bytes')
 
 
-def build(archive, historical, output):
+def build(archive, historical, output, *, seed_capsule=None):
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
     native = output / 'native'
     native.mkdir(mode=0o700)
-    archive_bytes = archive.read_bytes()
-    if len(archive_bytes) != 13235503 or digest(archive_bytes) != policy.ARCHIVE_SHA:
-        raise ValueError('retained source archive pin differs')
-    with zipfile.ZipFile(archive) as z:
-        for name in ('f0.native.linked', *(f'compiler_part_{i}.native.o' for i in range(4))):
-            raw = z.read('passed-r2/native/' + name)
-            if len(raw) > LIMIT:
-                raise ValueError('retained image exceeds fixed capacity')
+    if seed_capsule is not None:
+        if archive is not None or historical is not None:
+            raise ValueError('seed capsule and full original archive inputs are mutually exclusive')
+        for name, raw in read_capsule(seed_capsule).items():
             write(native / name, raw)
-        write(native / 'module-observation.json', z.read('passed-r2/native/native-result.json'))
-        write(native / 'reference-classic.image.bin',
-              z.read('passed-r2/native/complete_original_compiler.produced.image.bin'))
+    else:
+        archive_bytes = _read(archive, 13235503).raw
+        if len(archive_bytes) != 13235503 or digest(archive_bytes) != policy.ARCHIVE_SHA:
+            raise ValueError('retained source archive pin differs')
+        import io
+        with zipfile.ZipFile(io.BytesIO(archive_bytes)) as z:
+            for name in ('f0.native.linked', *(f'compiler_part_{i}.native.o' for i in range(4))):
+                raw = z.read('passed-r2/native/' + name)
+                if len(raw) > LIMIT:
+                    raise ValueError('retained image exceeds fixed capacity')
+                write(native / name, raw)
+            write(native / 'module-observation.json', z.read('passed-r2/native/native-result.json'))
+            write(native / 'reference-classic.image.bin',
+                  z.read('passed-r2/native/complete_original_compiler.produced.image.bin'))
+        for target_name in policy.HISTORICAL_SOURCES.values():
+            write(native / target_name, _read(historical / target_name, LIMIT).raw)
     old = _decode((native / 'module-observation.json').read_bytes())
     for source_name, target_name in policy.HISTORICAL_SOURCES.items():
-        raw = (historical / target_name).read_bytes()
+        raw = (native / target_name).read_bytes()
         key = '/workspace/scratch/bb66f07966d4/selfhost/repo/' + source_name
         if digest(raw) != old['source_pins'][key]:
             raise ValueError('historical source copy does not match the original module observation')
-        write(native / target_name, raw)
     pinned_inputs = {p.name: digest(p.read_bytes()) for p in native.iterdir() if p.is_file()}
     from hepta.hia_agent_assembly import assemble_program
     admitted = {}
@@ -293,7 +302,8 @@ def build(archive, historical, output):
             'reference_classic_sha256': policy.REFERENCE_CLASSIC_SHA,
             'historical_source_copies': policy.HISTORICAL_SOURCES,
             'archive_copy_preserves_original_physical_custody': False,
-            'new_execution_uses_fresh_owned_inputs': True},
+            'new_execution_uses_fresh_owned_inputs': True,
+            'materialization': materialization(seed_capsule is not None)},
         'layout': {'bridge_prefix_bytes': len(prefix),
             'bridge_call_displacement_offset': holes['call_displacement'],
             'module_image_bytes': image_bytes, 'module_entry_offset': policy.ENTRY_OFFSET,
@@ -328,15 +338,23 @@ def main():
     parser.add_argument('--child', type=Path)
     parser.add_argument('--request-sha256')
     parser.add_argument('--archive', type=Path)
+    parser.add_argument('--seed-capsule', type=Path)
     parser.add_argument('--historical', type=Path)
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     if args.child:
         child(args.child, args.request_sha256)
     else:
-        if not all((args.archive, args.historical, args.output)):
-            raise ValueError('explicit archived inputs, historical source copies and fresh output required')
-        build(args.archive.resolve(), args.historical.resolve(), args.output.resolve())
+        if args.output is None:
+            raise ValueError('fresh output required')
+        if args.seed_capsule is not None:
+            if args.archive is not None or args.historical is not None:
+                raise ValueError('seed capsule cannot mix with full archived inputs')
+            build(None, None, args.output.resolve(), seed_capsule=args.seed_capsule.absolute())
+        else:
+            if args.archive is None or args.historical is None:
+                raise ValueError('explicit archived inputs and historical source copies required')
+            build(args.archive.absolute(), args.historical.absolute(), args.output.resolve())
 
 
 if __name__ == '__main__':
