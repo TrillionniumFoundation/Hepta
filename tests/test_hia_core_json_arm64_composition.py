@@ -239,8 +239,12 @@ class CoreJsonArm64SourceTests(unittest.TestCase):
     def test_catalog_is_same_eleven_caller_inputs_and_explicit_version_only(self):
         document, _ = catalog()
         inputs = {tool["name"]: tool["inputSchema"] for tool in document["tools"]}
-        self.assertEqual(len(inputs), 11)
-        self.assertEqual(sha256(canonical(inputs)).hexdigest(),
+        self.assertEqual(len(inputs), 12)
+        self.assertIn("hia_slot_status", inputs)
+        original_inputs = {name: schema for name, schema in inputs.items()
+                           if name != "hia_slot_status"}
+        self.assertEqual(len(original_inputs), 11)
+        self.assertEqual(sha256(canonical(original_inputs)).hexdigest(),
                          "b0ac42f38b9ec81cb55e95fc1f7ae3c4c61482494ee9ac815b3a710b1f9e815b")
         encoded = canonical(inputs).decode()
         for name in (*FIELDS, *JSON_FIELDS, *PACKET_FIELDS):
