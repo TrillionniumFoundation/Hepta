@@ -27,6 +27,12 @@ machine-code emission, JSON framing and ELF linking.
 | Module object producer | 83 | 1025 | 5633 | 320223 |
 | JSON module frontend | 49 | 697 | 3246 | 197275 |
 | Typed ELF linker | 21 | 354 | 1833 | 114602 |
+| Existing Core module graph | 14 | 250 | 875 | 61190 |
+
+The graph source is the unchanged
+`examples/hia_bootstrap/core_module_graph.hepta`; it is not one of the three
+generated experimental sources. The optional native-graph mode below compiles
+and executes that real graph policy through the same ordinary compiler.
 
 Each producer remains within the existing compiler's 128 functions, 1536 blocks,
 8192 instructions, 256 blocks per function, 16 block parameters and 2048 SSA
@@ -227,7 +233,7 @@ source, one-MiB buffers and child are
 unchanged. All three native owners are fresh products of that same compiler;
 the old failed complete-cold result remains a failed result.
 
-The transport run performs **17 native calls**: four frontend calls, four
+Without `--native-graph`, the transport run performs **17 native calls**: four frontend calls, four
 object calls, one complete link and eight negative controls. It reruns the real
 whole-workspace HIA graph algorithm in the Core interpreter and admits the
 complete resolved Core before writing partial module frames. The graph owner
@@ -263,10 +269,59 @@ wrong execution roles, boolean ABI status, truncated/full-width result
 confusion, rejection inside an ordinary worker scope, actual object rebinding,
 resource order, descriptor extents and final-wrapper changes. The original
 eleven reference controls remain separate and unchanged.
-`native_transport_evidence.json` retains the exact follow-up source hashes,
-object and final payload hashes, all finite case outcomes and both original
-owned-process cleanup receipts. Raw buffers, executable images and previous
-failed harness attempts are retained in the accompanying external archive.
+`native_transport_evidence.json` retains the original follow-up source hashes,
+object and final payload hashes, finite case outcomes and process receipts.
+That observation's temporary raw archive was lost when its execution environment
+restarted. It is historical metadata, not an available raw archive. A new
+observation, `bb66-selfhost-recovery-r1-20261217`, reran all 54 native calls and
+21 tests, retained fresh raw buffers and receipts, and was saved as
+`Hepta_Compiler_Native_Closure_Recovery_R1_20261217.zip`. Its complete-Core
+reference objects were imported unchanged from the surviving prior prototype;
+the archive records every imported file's origin and hash. This later run does
+not reconstruct the missing original raw evidence or failed harness attempts.
+
+## Native whole-graph admission
+
+In a fresh output directory with the reference and native-compilation inputs
+prepared above, select the actual native graph explicitly:
+
+```sh
+python3 -B experiments/hia_compiler_modules_v4/run_native_transport_experiment.py --native-graph
+python3 -B experiments/hia_compiler_modules_v4/run_linked_closure_experiment.py
+python3 -B -m unittest discover -s experiments/hia_compiler_modules_v4 -p 'test_*.py' -v
+```
+
+This mode compiles the unchanged graph source with the retained compiler,
+producing an **88396-byte** image. A fourth explicit development selection binds
+the real graph source, image and successful native compile receipt. It uses the
+existing `NativeCoreModuleGraph` bridge; the ordinary compiler capacity and
+timing limits are unchanged.
+
+The child encodes the original workspace facts, invokes that graph image and
+checks the complete result's header, ordering, import/call/public indexes and
+original `fN` call targets. It then verifies the **complete resolved Core before
+any per-module frontend or producer call**. Definitions for the module frames
+come from that admitted result. No function is renamed, replaced or synthesized.
+The graph result is also compared with the independent retained Core reference;
+the reference interpreter is not called as a fallback in this mode. Host JSON
+fact encoding and whole-Core verification remain explicit parts of the path.
+
+The graph rejects all three original malformed workspaces natively: a private
+import, an unused import that creates a dependency cycle, and an import from a
+missing module. The transport stage therefore makes **21 native calls**, with
+one accepted graph and three rejected graphs added to the original 17 calls.
+The linked-entry stage then executes the same **37 `f121` cases**, completing
+58 native calls across graph, frontend, producer, linker and actual closure.
+All four objects and the complete 20736-byte linked payload retain their
+original reference hashes.
+
+Four additional tests cover malformed result headers/indexes/extents, an
+in-range call target selecting a different original body, preservation of every
+original function body, and a workspace with unchanged graph facts but an
+invalid Core return type. The last control is rejected by complete-Core
+admission even though graph resolution succeeded. The full experiment suite
+has **25 passing tests**. `native_graph_evidence.json` records this new
+observation and its precise scope.
 
 These are finite, trusted development experiments. Their lifetime protocol
 does not cover hostile same-UID interference; their native images are trusted
@@ -280,7 +335,7 @@ The local experiment image-selection and invocation path now establishes
 native/reference agreement for the complete four-module transport and finite
 behavior agreement for the original linked closure. Production integration
 still needs a complete passing cold build, inclusion in the versioned source
-and installed-image contracts, native whole-graph ownership, broader adversarial
+and installed-image contracts for all four owners, broader adversarial
 qualification and an ordinary application interface. The existing v1/v2/v3
 profiles and default compiler remain separate.
 

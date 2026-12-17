@@ -20,12 +20,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from workspace import HERE, REPO, SOURCE_ROOT
 sys.path.insert(0, str(REPO))
 from native_transport import (
-    ExperimentalImageSelection, SELECTION_SCHEMA, ROLES, ELF_FLAGS,
-    unpack_linked, public_entry_symbol,
+    ExperimentalImageSelection, SELECTION_SCHEMA, ROLES, GRAPH_ROLE, ELF_FLAGS,
+    unpack_linked, public_entry_symbol, role_source,
 )
 from generate_compiler_module_v4_transport import INPUT_SCHEMA
 from closure_fixture import closure, graph_admit, packet
 from hepta.hia_native_helpers import _decode, _read
+from native_graph import graph_admit_native, malformed_graphs
+from hepta.hia_core_module_graph_native import encode_workspace, CoreModuleRejected
 
 MODULES = ('compiler_state', 'compiler_types', 'compiler_names', 'compiler_exports')
 SOURCE_FILES = (
@@ -33,11 +35,14 @@ SOURCE_FILES = (
     'experiments/hia_compiler_modules_v4/run_native_transport_experiment.py',
     'experiments/hia_compiler_modules_v4/workspace.py',
     'experiments/hia_compiler_modules_v4/closure_fixture.py',
+    'experiments/hia_compiler_modules_v4/native_graph.py',
     'experiments/hia_compiler_modules_v4/generate_compiler_module_v4.py',
     'experiments/hia_compiler_modules_v4/generate_compiler_module_v4_transport.py',
     'hepta/hia_json_preflight_native.py', 'hepta/hia_json_decode_native.py',
     'hepta/hia_native_helpers.py', 'tools/hia_selfhost_process_owner.py',
     'tools/hia_selfhost_child.py', 'examples/hia_bootstrap/selfhost.hepta',
+    'hepta/hia_core_module_graph_native.py', 'hepta/hia_core_module_graph_image.py',
+    'examples/hia_bootstrap/core_module_graph.hepta',
 )
 
 
@@ -54,14 +59,14 @@ def write_json(path, value):
 
 def bind_inputs():
     paths = [HERE / name for name in (
-        'closure_workspace.json', 'closure.core.json', 'f121.reference.linked',
+        'closure_workspace.json', 'closure.core.json', 'closure_fixture.json', 'f121.reference.linked',
         *(module + '.packet' for module in MODULES),
         *(module + '.reference.o' for module in MODULES))]
     paths.extend(REPO / name for name in SOURCE_FILES)
     return {str(path): digest(path.read_bytes()) for path in paths}
 
 
-def prepare(output):
+def prepare(output, *, native_graph=False):
     old = _decode((HERE / 'native-compiler-experiment/experiment.json').read_bytes())
     transport = _decode((HERE / 'native-transport-compile/experiment.json').read_bytes())
     if (old.get('status') != 'SCRATCH_NATIVE_OBJECT_BYTE_AGREEMENT_PASS'
@@ -73,14 +78,33 @@ def prepare(output):
             or transport.get('output_images_invoked') is not False):
         raise ValueError('the original frozen native compilation experiment is required')
     compiler_sha = transport['compiler_sha256']
+    roles = dict(ROLES)
+    if native_graph:
+        from tools.qualify_hia_selfhost import compile_stage, CAPACITY, NATIVE_OBSERVER
+        compiler = Path(old['compiler_path'])
+        if digest(compiler.read_bytes()) != compiler_sha or CAPACITY != 1 << 20 or NATIVE_OBSERVER is not None:
+            raise ValueError('unchanged graph compiler image and capacity required')
+        graph_output = output / 'graph-compile'
+        graph_output.mkdir()
+        graph_source = role_source('graph').read_bytes()
+        _image, receipt = compile_stage(graph_output, GRAPH_ROLE[1], compiler, graph_source)
+        if role_source('graph').read_bytes() != graph_source:
+            raise ValueError('native graph source changed during compilation')
+        write_json(graph_output / 'experiment.json', {
+            'schema': 'hepta.audit.compiler-native-graph-compile.v1',
+            'source_sha256': digest(graph_source), 'receipt': receipt,
+            'compiler_sha256': compiler_sha, 'ordinary_compiler_capacity': CAPACITY,
+            'full_cold_qualification_passed': False, 'production_activated': False})
+        roles['graph'] = GRAPH_ROLE
     selections = {}
-    for role, (stem, case, _factory) in ROLES.items():
-        source = (SOURCE_ROOT / 'sources' / (stem + '.hepta')).read_bytes()
-        if source != (HERE / (stem + '.hepta')).read_bytes():
+    for role, (stem, case, _factory) in roles.items():
+        source = role_source(role).read_bytes()
+        if role != 'graph' and source != (HERE / (stem + '.hepta')).read_bytes():
             raise ValueError('generated and shipped v4 source differ')
         owner = 'native-compiler-experiment' if role == 'object' else 'native-transport-compile'
-        receipt_path = HERE / owner / (case + '.receipt.json')
-        image_path = HERE / owner / (case + '.image.bin')
+        owner_path = output / 'graph-compile' if role == 'graph' else HERE / owner
+        receipt_path = owner_path / (case + '.receipt.json')
+        image_path = owner_path / (case + '.image.bin')
         value = {'schema': SELECTION_SCHEMA, 'role': role,
                  'source_sha256': digest(source), 'compiler_sha256': compiler_sha,
                  'image_path': str(image_path), 'image_sha256': digest(image_path.read_bytes()),
@@ -115,9 +139,10 @@ def child(request_path, request_sha):
     if digest(request.raw) != request_sha:
         raise ValueError('transport request identity differs')
     value = _decode(request.raw)
-    if (type(value) is not dict or set(value) != {'schema', 'selections', 'inputs', 'output', 'provenance'}
+    if (type(value) is not dict or set(value) != {'schema', 'selections', 'inputs', 'output', 'provenance', 'native_graph'}
             or value['schema'] != 'hepta.audit.compiler-native-transport-request.v4'
-            or set(value['selections']) != set(ROLES)
+            or type(value['native_graph']) is not bool
+            or set(value['selections']) != set(ROLES) | ({'graph'} if value['native_graph'] else set())
             or value['inputs'] != bind_inputs()):
         raise ValueError('transport request/input contract differs')
     output = Path(value['output'])
@@ -129,11 +154,40 @@ def child(request_path, request_sha):
               for role, selected in value['selections'].items()}
     frontend, producer, linker = (owners[role].native for role in ('frontend', 'object', 'linker'))
     checked, workspace, provenance = closure()
-    graph = graph_admit(workspace)
     if (json.loads((HERE / 'closure_workspace.json').read_bytes()) != workspace
             or json.loads((HERE / 'closure.core.json').read_bytes()) != checked.as_dict()):
         raise ValueError('whole real closure differs from retained graph and source')
-    definitions = {fn['name']: fn for fn in checked.as_dict()['functions']}
+    graph_controls = []
+    if value['native_graph']:
+        resolved, graph, facts, result = graph_admit_native(workspace, native=owners['graph'].native)
+        if resolved.as_dict()['functions'] != checked.as_dict()['functions']:
+            raise ValueError('native graph changed the retained original closure bodies')
+        reference = _decode((HERE / 'closure_fixture.json').read_bytes())['graph']
+        for key in ('graph_source_sha256', 'fact_packet_sha256', 'result_sha256',
+                    'module_order', 'whole_resolved_core_sha256', 'imports', 'calls', 'exports'):
+            if graph[key] != reference[key]:
+                raise AssertionError('native graph differs from independent Core reference: ' + key)
+        (output / 'graph.facts.bin').write_bytes(facts)
+        (output / 'graph.result.bin').write_bytes(result)
+        for name, candidate, expected_status, reason in malformed_graphs(workspace):
+            rejected_facts = encode_workspace(candidate)[0]
+            try:
+                owners['graph'].native.run(rejected_facts)
+            except CoreModuleRejected as error:
+                if str(error) != 'E_HIA_CORE_MODULE: ' + reason:
+                    raise AssertionError('native graph rejection differs: ' + name) from error
+                graph_controls.append({'case': name, 'status': 'REJECTED',
+                                       'status_u32': expected_status, 'reason': str(error),
+                                       'fact_packet_sha256': digest(rejected_facts)})
+                (output / ('graph.' + name + '.facts.bin')).write_bytes(rejected_facts)
+            else:
+                raise AssertionError('native graph accepted malformed workspace: ' + name)
+    else:
+        graph = graph_admit(workspace)
+        resolved = checked
+    # In native mode these definitions come from admission of the whole Core
+    # resolved by the actual HIA graph, before any frontend/producer invocation.
+    definitions = {fn['name']: fn for fn in resolved.as_dict()['functions']}
     rows, objects = [], []
     for item in workspace['modules']:
         name = item['core']['module']
@@ -198,7 +252,10 @@ def child(request_path, request_sha):
               'owners': {role: owner.identity for role, owner in owners.items()},
               'modules': rows, 'linked_payload_bytes': len(payload),
               'linked_payload_sha256': digest(payload), 'entry': entry, 'negative_controls': controls,
-              'native_calls': len(MODULES) * 2 + 1 + len(controls),
+              'native_graph': value['native_graph'], 'graph_negative_controls': graph_controls,
+              'native_graph_calls': 1 + len(graph_controls) if value['native_graph'] else 0,
+              'native_calls': len(MODULES) * 2 + 1 + len(controls)
+                              + (1 + len(graph_controls) if value['native_graph'] else 0),
               'linked_entry_executed': False, 'production_activated': False,
               'original_compiler_one_MiB_unchanged': True,
               'frontend_workspace_header_initialized': True,
@@ -216,15 +273,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--child', type=Path)
     parser.add_argument('--request-sha256')
+    parser.add_argument('--native-graph', action='store_true',
+                        help='Compile and execute the real HIA graph before whole-Core/module admission')
     args = parser.parse_args()
     if args.child is not None:
         child(args.child, args.request_sha256)
         return
     output = HERE / 'native-transport-experiment'
     output.mkdir(mode=0o700)
-    selections, provenance = prepare(output)
+    selections, provenance = prepare(output, native_graph=args.native_graph)
     request = {'schema': 'hepta.audit.compiler-native-transport-request.v4',
-               'selections': selections, 'inputs': bind_inputs(), 'output': str(output), 'provenance': provenance}
+               'selections': selections, 'inputs': bind_inputs(), 'output': str(output),
+               'provenance': provenance, 'native_graph': args.native_graph}
     request_path = output / 'request.json'
     request_sha = write_json(request_path, request)
     from tools.hia_selfhost_process_owner import run_owned

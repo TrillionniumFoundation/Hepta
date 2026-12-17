@@ -1,5 +1,56 @@
 # HIA: current implementation and acceptance
 
+## Audit continuation and native module graph — 2026-12-17
+
+This continuation starts from Hepta candidate
+`0ff780faf809fc111aaa89a6531c34a2171e429a` and Runtime candidate
+`e0a0837f9fd91a3b285d174d121e251369b2f8f9`. The first integrated change is
+[`4742b7d`](https://github.com/TrillionniumFoundation/Hepta/commit/4742b7d37591ca1a444ea244168ff8b225250ffd);
+standalone checker discovery follows in
+[`362371f`](https://github.com/TrillionniumFoundation/Hepta/commit/362371f65196ad72d4f9d9452b53e602525c4365).
+Later fixed-source observations below retain their original identity.
+
+- The [real compiler closure experiment](../experiments/hia_compiler_modules_v4/README.md)
+  now has an explicit native graph mode. Its actual HIA graph is compiled by the
+  unchanged compiler and runs before whole resolved-Core admission, four native
+  frontend/object pairs, native linking, and the real linked `f121` entry.
+  The new retained observation has 58 application entry calls and 25/25 controls
+  with zero skips. The graph rejects a private import, an unused dependency
+  cycle and a missing module. Independent review also reran four graph controls.
+  This is one fixed four-module/ten-function compiler closure; complete compiler
+  module selfhosting and the original full cold qualification remain open.
+- The [explicit supplied-ELF scalar-call checker](HIA_SAFE_CORE_SCALAR_CALLS_V1.md)
+  checks two to four reachable single-block unsigned functions, an acyclic call
+  graph, exact nested return sites, stack/ABI preservation and final object/image
+  binding. Restored original artifacts cover 14 positive/adversarial tests.
+  Its proof does not cover the ten-function borrowed/CFG compiler closure above.
+- Agent discovery publishes `scalar_call_validation` and its packaged guide.
+  It explicitly reports `available_via_hia_verify=false`: the standalone
+  Python/checkout CLI checker has not been connected to the existing Agent
+  receipt consumer. Seven discovery/package checks and 24 proof/legacy-boundary/
+  support checks passed in the retained follow-up; wire catalog and old proof
+  consumption remain unchanged.
+- On the exact `4742b7d` tree, a restored focused integration run passed 29
+  checks. One common affine Core generated Linux x86-64, Linux ARM64, Mac ARM64
+  and Android ARM64 objects. Linux x86-64 and the actual LAN Mac each completed
+  512 correct full-width ABI observations. The same Mac object was 521 bytes
+  with SHA256 `39fbca75ddc1aa1e81182cfb930e4b8b803fc04779818e1686f482fdb29cabe0`.
+  This is one scalar program, not whole-language/device or performance acceptance.
+- A live installed discovery still reported the older eleven-tool
+  `61325aad...` catalog and hosted backend. Two original live operations became
+  UNKNOWN and their job-directory observations failed; they were not replayed
+  under replacement keys. The Runtime
+  [launch-state fix](https://github.com/TrillionniumFoundation/hepta-runtime/commit/71d6a5f1910b1942255328c25abe438658a2ef8d)
+  handles `launch_unknown` without misreporting acceptance. It does not recover
+  missing job directories or establish deployment.
+
+An executor restart lost the first temporary evidence directories while the
+workspace Git objects survived. New observations and archives explicitly record
+the restart, retained reference provenance and fresh execution identities.
+Historical pass summaries do not replace missing original bytes. Complete
+new-head CI, exact paired qualification and production activation remain separate
+acceptance gates; none is inferred from source tests or an old successful run.
+
 ## Architecture and implementation audit — 2026-12-16/17
 
 This section records the current audit lineage. All later counts are tied to the source identity below; historical observations in subsequent sections retain their original scope.

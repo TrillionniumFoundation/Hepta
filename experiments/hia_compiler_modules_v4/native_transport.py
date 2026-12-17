@@ -1,7 +1,8 @@
 """Explicit v4 experiment owners using the existing trusted HIA image loader.
 
 These local selections are deliberately not install/release manifests. They
-bind all three unchanged HIA sources, their actual native compilation receipts
+bind the three unchanged HIA sources and optional existing HIA graph source,
+their actual native compilation receipts
 and their executable bytes. The existing v1/v2/v3 selectors, compiler child's
 one-MiB ABI and complete-cold admission remain unchanged.
 """
@@ -20,6 +21,7 @@ from hepta.hia_json_preflight_native import (
     NativeHiaJsonImage, MAX_BYTES, MAX_DEPTH, MAX_NODES, MAX_IMAGE_BYTES,
 )
 from hepta.hia_native_helpers import _decode, _path, _read, native_helpers_scope_active
+from hepta.hia_core_module_graph_image import NativeCoreModuleGraph, SOURCE as GRAPH_SOURCE
 
 LIMIT = 1 << 20
 LINK_LIMIT = 8 << 20
@@ -252,16 +254,25 @@ ROLES = {
     'frontend': ('compiler_module_v4_frontend', 'compiler_module_v4_frontend', NativeCompilerFrontend),
     'linker': ('compiler_module_v4_linker', 'compiler_module_v4_linker', NativeCompilerLinker),
 }
+GRAPH_ROLE = ('core_module_graph', 'core-module-graph', NativeCoreModuleGraph)
+IMAGE_ROLES = {**ROLES, 'graph': GRAPH_ROLE}
+
+
+def role_source(role):
+    """Bind the real graph source without copying or replacing its policy."""
+    if role == 'graph':
+        return GRAPH_SOURCE
+    return SOURCE_ROOT / 'sources' / (ROLES[role][0] + '.hepta')
 
 
 class ExperimentalImageSelection:
     """Source/receipt/image pinning for explicit local experiments only."""
     def __init__(self, role, manifest_path, expected_sha256):
-        if type(role) is not str or role not in ROLES or native_helpers_scope_active():
+        if type(role) is not str or role not in IMAGE_ROLES or native_helpers_scope_active():
             raise ValueError('explicit compiler experiment role outside worker scopes required')
         if type(expected_sha256) is not str or re.fullmatch('[0-9a-f]{64}', expected_sha256) is None:
             raise ValueError('exact compiler experiment manifest SHA256 required')
-        stem, case, factory = ROLES[role]
+        _stem, case, factory = IMAGE_ROLES[role]
         manifest = _read(_path(manifest_path), 16384)
         if digest(manifest.raw) != expected_sha256:
             raise ValueError('compiler experiment manifest identity differs')
@@ -274,7 +285,7 @@ class ExperimentalImageSelection:
                 or any(type(value[k]) is not str or re.fullmatch('[0-9a-f]{64}', value[k]) is None
                        for k in ('source_sha256', 'image_sha256', 'receipt_sha256', 'compiler_sha256'))):
             raise ValueError('invalid compiler experiment image selection')
-        source = _read(SOURCE_ROOT / 'sources' / (stem + '.hepta'), LIMIT)
+        source = _read(role_source(role), LIMIT)
         image = _read(_path(value['image_path'], manifest.path.parent), MAX_IMAGE_BYTES)
         receipt = _read(_path(value['receipt_path'], manifest.path.parent), 65536)
         child = _read(REPO / 'tools/hia_selfhost_child.py', LIMIT)
