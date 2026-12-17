@@ -34,6 +34,8 @@ from .hia_proof_contract import (PROOF_SCHEMA, PROVED_MEANING, proof_subject, pr
 from .hia_compiler_producer import (SELFHOST_SCALAR_SHARED_DELIVERY, SELFHOST_SCALAR_SHARED_EXECUTION,
     SELFHOST_SCALAR_LEAF_DELIVERY, SELFHOST_SCALAR_LEAF_EXECUTION)
 from .hia_selfhost_leaf_proof import METHOD as SELFHOST_LEAF_METHOD
+from .hia_scalar_call_proof import (METHOD as SCALAR_CALL_METHOD,
+    SERVICE_PROFILE as SCALAR_CALL_SERVICE_PROFILE, DOMAIN as SCALAR_CALL_DOMAIN)
 from .hia_hosted_scalar_producer import (
     selected_hosted_scalar_producer, JSON_CORE_NATIVE_OWNER_PROFILE,
 )
@@ -491,6 +493,20 @@ class HIAAgentService:
                     "reason": "existing v1-v7 and ARM/shared proof profiles do not prove Typed cross-module ELF"},
                 "sample_tests_are_proofs": False, "proof_result_schema": PROOF_SCHEMA,
                 "proved_meaning": PROVED_MEANING, "unscoped_legacy_receipts_accepted": False}
+        if self.producer is None and self.hosted_scalar is None and self.typed_workspace is None:
+            from .hia_safe_core import SCALAR_CALL_ARTIFACT_PROFILE, SCALAR_CALL_LIMITS
+            bodies["validation_scalar_calls"] = {
+                **common, "schema": "hepta.hia.agent.scalar-call-validation-profile.v1",
+                "method": SCALAR_CALL_METHOD, "service_profile": SCALAR_CALL_SERVICE_PROFILE,
+                "artifact_profile": SCALAR_CALL_ARTIFACT_PROFILE,
+                "claims": ["lowering_refinement"], "subject_kind": "native_artifact",
+                "output_kind": "shared", "base_program": None,
+                "limits": dict(SCALAR_CALL_LIMITS), "proof_scope": SCALAR_CALL_DOMAIN,
+                "true_explicit_export_required": True, "producer_reemission_used": False,
+                "proof_result_schema": PROOF_SCHEMA, "proved_meaning": PROVED_MEANING,
+                "execution_authority_granted": False, "default_validation_profile_changed": False,
+                "receipt_consumption": "exact retained bytes and queries; same explicit profile on replay, evaluation and adoption",
+            }
         self.profiles, self.profile_artifacts = {}, {}
         for name, body in bodies.items():
             ref, artifact = self.store.profile("hia-" + name + "-v1", body)
@@ -527,8 +543,9 @@ class HIAAgentService:
             self.resources[name] = self.store.put(_agent_resource_path("docs/" + filename).read_bytes(), "discovery")
         from .hia_safe_core_discovery import scalar_call_validation_description
         self.resources["scalar_call_validation"] = self.store.json({
-            **scalar_call_validation_description(),
+            **scalar_call_validation_description(agent_profile=self.profiles.get("validation_scalar_calls")),
             "guide": self.resources["scalar_call_validation_guide"],
+            "agent_validation_profile_artifact": self.profile_artifacts.get("validation_scalar_calls"),
         }, "discovery")
         if self._scalar_delivery():
             guide = ("docs/HIA_AGENT_SELFHOST_SCALAR_LEAF_V1.md" if self._selfhost_leaf()
@@ -925,6 +942,14 @@ class HIAAgentService:
     def _profile(self, ref, name):
         return self.store.check_profile(ref, self.profiles[name])
 
+    def _validation_profile(self, ref):
+        """Select one issued profile; the original default remains unchanged."""
+        if "validation_scalar_calls" in self.profiles and ref == self.profiles["validation_scalar_calls"]:
+            self._profile(ref, "validation_scalar_calls")
+            return True
+        self._profile(ref, "validation")
+        return False
+
     def _program(self, ref, *, with_intake=False, context=None):
         if self.typed_workspace is not None:
             from .hia_typed_workspace_agent import candidate_inputs
@@ -1027,6 +1052,8 @@ class HIAAgentService:
         }[section]
         if self.hosted_scalar is not None and section in {"backend", "examples", "plans"}:
             resources.append(self.resources["hosted_arm64_object_guide"])
+        if section == "backend" and "validation_scalar_calls" in self.profile_artifacts:
+            resources.append(self.profile_artifacts["validation_scalar_calls"])
         if self._hosted_scalar_proof() and section in {"backend", "examples"}:
             resources.append(self.resources["hosted_arm64_object_proof_guide"])
         return {"catalog_sha256": self.catalog_sha256, "manifest": self.manifest,
@@ -1459,7 +1486,10 @@ class HIAAgentService:
                 reject("E_HIA_HOSTED_SCALAR_PROFILE", "selected ARM profile permits Core admission and, only when explicitly enabled, one supplied-object lowering_refinement claim; encoding and equivalence remain unsupported", "verification")
         context = self._context(args["context"])
         arm64_budget = self._arm64_verification_budget(context)
-        self._profile(args["validation_profile"], "validation")
+        scalar_calls = self._validation_profile(args["validation_profile"])
+        if scalar_calls and (args["subject"]["kind"] != "native_artifact"
+                or args["claims"] != ["lowering_refinement"] or args["base_program"] is not None):
+            reject("E_HIA_PROOF_SCOPE", "scalar-call validation requires its native subject, one lowering_refinement claim and no base program", "verification")
         typed_info = None
         if self.typed_workspace is not None:
             from .hia_typed_workspace_agent import candidate_inputs
@@ -1601,7 +1631,7 @@ class HIAAgentService:
             if ((name in record) != (name in expected_fields)
                     or name in expected_fields and record[name] != expected_fields[name]):
                 reject("E_HIA_RECEIPT_BINDING", "verification proof selection or target differs", "verification")
-        self._profile(record["validation_profile"], "validation")
+        scalar_calls = self._validation_profile(record["validation_profile"])
         context_record = self._context(context)
         arm64_budget = self._arm64_verification_budget(context_record)
         typed_info = None
@@ -1628,6 +1658,10 @@ class HIAAgentService:
             reject("E_HIA_PROOF_SCOPE", "missing or invalid proof scope; rerun verification with a fresh request key: " + str(exc), "verification")
         if len({check["claim"] for check in record["checks"]}) != len(record["checks"]):
             reject("E_HIA_PROOF_SCOPE", "verification repeats a proof property", "verification")
+        if scalar_calls and (record["subject"]["kind"] != "native_artifact"
+                or record["base_program"] is not None
+                or [check["claim"] for check in record["checks"]] != ["lowering_refinement"]):
+            reject("E_HIA_PROOF_SCOPE", "retained scalar-call selection exceeds its exact native claim", "verification")
         for check in record["checks"]:
             evidence, _ = self.store.get_json(check["evidence_artifact"], kind="verification-evidence")
             if typed_info is not None:
@@ -1640,9 +1674,10 @@ class HIAAgentService:
                 self._check_raw_intake(evidence.get("raw_core_intake_observation"),
                                        original_raw, program, record["candidate"])
             assumptions, _ = self.store.get_json(check["assumptions_artifact"], kind="verification-assumptions")
-            if evidence.get("method") in {SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD,
+            if evidence.get("method") in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD,
                                          "arm64-scalar-supplied-object-smt-v1"}:
                 self._check_native_refinement_evidence(evidence, record["subject"], context, program,
+                    scalar_calls=scalar_calls,
                     **({"arm64_budget": arm64_budget} if arm64_budget is not None else {}))
             expected = proof_result(claim=check["claim"], status=check["status"], domain=check["domain"],
                 subject=subject, profile=record["validation_profile"], installation=self.identities, evidence=evidence,
@@ -2150,14 +2185,20 @@ class HIAAgentService:
         consume("proved", subject, evidence)
 
     @staticmethod
-    def _native_refinement_binding(subject, built, program, object_bytes, final_bytes):
+    def _native_refinement_binding(subject, built, program, object_bytes, final_bytes, *, scalar_calls=False):
         binding = {"candidate_core_sha256": program.sha256, "input_sha256": program.input_sha256,
             "native_artifact": subject["native_artifact"], "build_receipt": subject["build_receipt"],
             "object_artifact": built["object_artifact"], "object_sha256": sha256(object_bytes).hexdigest(),
             "final_image_sha256": sha256(final_bytes).hexdigest(), "output_kind": built["output_kind"],
             "entry_symbols": [fn["name"] for fn in program.as_dict()["functions"]],
             "foreign_buffer_exports": built["native_build"].get("foreign_buffer_exports")}
-        if built.get("delivery_profile") == SELFHOST_SCALAR_SHARED_DELIVERY:
+        if scalar_calls:
+            from .hia_safe_core import SCALAR_CALL_LAYOUT
+            document = program.as_dict()
+            binding.update(entry_symbols=list(document.get("exports", [])),
+                           function_symbols=[fn["name"] for fn in document["functions"]],
+                           artifact_layout=SCALAR_CALL_LAYOUT)
+        elif built.get("delivery_profile") == SELFHOST_SCALAR_SHARED_DELIVERY:
             from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT
             binding.update(delivery_profile=SELFHOST_SCALAR_SHARED_DELIVERY,
                            artifact_layout=SELFHOST_SCALAR_LAYOUT)
@@ -2177,10 +2218,17 @@ class HIAAgentService:
         from .hia_safe_core import (ARTIFACT_PROFILE, ARTIFACT_OBLIGATIONS, SafeCoreRejected,
             _profile, _checker_source_identity, validate_safe_core_artifact)
         selected_shared = self._selfhost_shared()
+        selected_calls = args["validation_profile"] == self.profiles.get("validation_scalar_calls")
         method, service_profile, artifact_profile, domain = (
             SAFE_CORE_METHOD, SAFE_CORE_SERVICE_PROFILE, ARTIFACT_PROFILE, SAFE_CORE_DOMAIN)
         validation_options = {}
-        if selected_shared:
+        if selected_calls:
+            from .hia_safe_core import SCALAR_CALL_ARTIFACT_PROFILE, SCALAR_CALL_LAYOUT
+            method, service_profile, artifact_profile, domain = (
+                SCALAR_CALL_METHOD, SCALAR_CALL_SERVICE_PROFILE,
+                SCALAR_CALL_ARTIFACT_PROFILE, SCALAR_CALL_DOMAIN)
+            validation_options.update(profile_version=2, artifact_layout=SCALAR_CALL_LAYOUT)
+        elif selected_shared:
             from .hia_safe_core import SELFHOST_SCALAR_ARTIFACT_PROFILE
             from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT
             method, service_profile, artifact_profile, domain = (
@@ -2195,7 +2243,8 @@ class HIAAgentService:
         identity = _checker_source_identity()
         evidence = {"method": method, "profile": artifact_profile,
             "service_profile": service_profile,
-            "artifact_binding": self._native_refinement_binding(subject, built, program, object_bytes, final_bytes),
+            "artifact_binding": self._native_refinement_binding(subject, built, program, object_bytes, final_bytes,
+                                                                 scalar_calls=selected_calls),
             "source_identity": identity, "checker_sha256": digest(identity), "solver": None,
             "validation": None, "queries": [], "deadline_met": False}
         if selected_shared:
@@ -2210,7 +2259,10 @@ class HIAAgentService:
         if built["output_kind"] != "shared" or built["native_build"].get("foreign_buffer_exports") != []:
             return finish("unsupported", "Agent machine validation admits final shared ELF with scalar entries only")
         try:
-            if selected_shared:
+            if selected_calls:
+                from .hia_safe_core import _scalar_call_profile
+                _scalar_call_profile(program)
+            elif selected_shared:
                 from .hia_selfhost_scalar_shared import _admit
                 _admit(program)
             else:
@@ -2254,7 +2306,8 @@ class HIAAgentService:
             status, reason = "unknown", "the frozen context deadline expired before proof publication"
         return finish(status, reason)
 
-    def _check_native_refinement_evidence(self, evidence, subject, context, program, *, arm64_budget=None):
+    def _check_native_refinement_evidence(self, evidence, subject, context, program, *, arm64_budget=None,
+                                          scalar_calls=False):
         if evidence.get("method") == "arm64-scalar-supplied-object-smt-v1":
             if not self._hosted_scalar_proof():
                 reject("E_HIA_PROOF_SCOPE", "ARM object proof is not explicitly selected", "verification")
@@ -2269,18 +2322,32 @@ class HIAAgentService:
             reject("E_HIA_PROOF_SCOPE", "independent machine evidence requires its exact native subject", "verification")
         built, final_bytes, object_bytes, retained = self._build_inputs(
             subject["build_receipt"], context, subject["native_artifact"])
-        expected = self._native_refinement_binding(subject, built, retained, object_bytes, final_bytes)
-        method = SELFHOST_SHARED_METHOD if self._selfhost_shared() else SAFE_CORE_METHOD
+        expected = self._native_refinement_binding(subject, built, retained, object_bytes, final_bytes,
+                                                  scalar_calls=scalar_calls)
+        method = (SCALAR_CALL_METHOD if scalar_calls else
+                  SELFHOST_SHARED_METHOD if self._selfhost_shared() else SAFE_CORE_METHOD)
         if (evidence.get("method") != method or program.sha256 != retained.sha256
                 or evidence.get("artifact_binding") != expected):
             reject("E_HIA_PROOF_SCOPE", "machine evidence differs from retained Core/object/final build bytes", "verification")
         validation = evidence.get("validation")
         if type(validation) is dict:
-            if self._selfhost_shared():
+            if scalar_calls:
+                from .hia_safe_core import _scalar_call_profile
+                from .hia_safe_core_elf import bind_scalar_calls_artifact
+                try:
+                    _fn, _blocks, calls = _scalar_call_profile(retained)
+                    binding = bind_scalar_calls_artifact(object_bytes, final_bytes, calls["entry"],
+                                                         len(calls["functions"]))
+                except ValueError as exc:
+                    reject("E_HIA_PROOF_SCOPE", "retained scalar-call source or ELF layout differs: " + str(exc), "verification")
+                if validation.get("scalar_call_profile") != calls or validation.get("core_schema") != retained.as_dict()["schema"]:
+                    reject("E_HIA_PROOF_SCOPE", "retained scalar-call source semantics differ", "verification")
+            elif self._selfhost_shared():
                 from .hia_safe_core_selfhost_elf import bind_selfhost_scalar_artifact as binder
             else:
                 from .hia_safe_core_elf import bind_final_artifact as binder
-            binding = binder(object_bytes, final_bytes, retained.as_dict()["functions"][0]["name"])
+            if not scalar_calls:
+                binding = binder(object_bytes, final_bytes, retained.as_dict()["functions"][0]["name"])
             if validation.get("image_binding") != binding["binding"]:
                 reject("E_HIA_PROOF_SCOPE", "machine proof's ELF binding differs from the actual retained bytes", "verification")
         self._check_machine_queries(evidence.get("queries"), validation)

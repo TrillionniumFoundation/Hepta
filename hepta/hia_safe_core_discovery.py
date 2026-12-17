@@ -1,8 +1,7 @@
-"""Discover the standalone scalar-call checker without granting a tool profile.
+"""Discover the scalar-call checker and any explicitly issued Agent profile.
 
-The existing Agent proof consumer does not accept this profile. This module
-describes the separately callable library/checkout checker and never invokes a
-solver, compiler, loader or native image.
+Without an issued Agent profile this describes only the library/checkout
+checker. Discovery never invokes a solver, compiler, loader or native image.
 """
 from __future__ import annotations
 
@@ -14,9 +13,9 @@ from .hia_safe_core import (
 )
 
 
-def scalar_call_validation_description():
+def scalar_call_validation_description(*, agent_profile=None):
     """Return fresh, source-bound metadata; this is not a proof receipt."""
-    return {
+    result = {
         "schema": "hepta.hia.safe-core.scalar-calls.discovery.v1",
         "artifact_profile": SCALAR_CALL_ARTIFACT_PROFILE,
         "available_via_hia_verify": False,
@@ -73,3 +72,23 @@ def scalar_call_validation_description():
             "profile and its receipt boundary remain unchanged."
         ),
     }
+    if agent_profile is not None:
+        from copy import deepcopy
+        from .hia_scalar_call_proof import METHOD, SERVICE_PROFILE
+        result.update(
+            available_via_hia_verify=True,
+            proof_receipt_consumable_via_hia_evaluate_or_hia_adopt=True,
+            agent_method=METHOD, agent_service_profile=SERVICE_PROFILE,
+            agent_validation_profile=deepcopy(agent_profile),
+            hia_verify_selection={"validation_profile": deepcopy(agent_profile),
+                                  "claims": ["lowering_refinement"],
+                                  "subject_kind": "native_artifact", "base_program": None},
+            receipt_consumption=("The issued exact native proof is independently consumed on replay, "
+                "evaluation and adoption. A frozen objective must require lowering_refinement to demand "
+                "that claim. Ordinary build, ownership, evaluation and slot gates remain necessary; "
+                "the proof receipt alone grants no execution authority."),
+            remaining_tool_integration=("Resources, loops, recursive calls, independently callable internal "
+                "callee contracts and changed v8/v9 call-program equivalence remain outside this profile. "
+                "The default single-function validation profile and default objective remain unchanged."),
+        )
+    return result

@@ -75,6 +75,14 @@ jobs:
           python -m pip install jsonschema==4.26.0
           mkdir "$HEPTA_HIA_ARM64_AGENT_PROOF_EVIDENCE"
           python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_arm64_object_proof
+      - name: Explicit Agent scalar-call proof replay, evaluation and adoption
+        env:
+          HIA_AGENT_SCALAR_CALL_EVIDENCE: ${{ runner.temp }}/hia-agent-scalar-calls
+        run: |
+          set -euo pipefail
+          mkdir "$HIA_AGENT_SCALAR_CALL_EVIDENCE"
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_scalar_call_proof \
+            2>&1 | tee "$HIA_AGENT_SCALAR_CALL_EVIDENCE/test.log"
       - name: Bind fresh model checks to actual loaded executable bytes
         env:
           HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -100,3 +108,4 @@ jobs:
             ${{ runner.temp }}/hia-safe-core-scalar-calls/
             ${{ runner.temp }}/hia-arm64-object-validation/
             ${{ runner.temp }}/hia-arm64-agent-object-proof/
+            ${{ runner.temp }}/hia-agent-scalar-calls/

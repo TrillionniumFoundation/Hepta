@@ -30,6 +30,8 @@ def main(argv=None):
     parser.add_argument("--expected-native-helpers-sha256")
     parser.add_argument("--selfhost-compiler-manifest")
     parser.add_argument("--selfhost-compiler-sha256")
+    parser.add_argument("--selfhost-module-profile",
+                        choices=("module-built-classic-object-development-v1",))
     parser.add_argument("--selfhost-delivery-profile")
     parser.add_argument("--selfhost-execution-profile")
     from .hia_hosted_scalar_producer import (
@@ -67,6 +69,7 @@ def main(argv=None):
     from .hia_native_helpers import native_helpers_scope
     from .hia_compiler_producer import compiler_producer_scope
     try:
+        module_selected = args.selfhost_module_profile is not None
         owner_fields = (args.hosted_scalar_object_owner_profile,
             args.hosted_scalar_object_lowering_manifest, args.hosted_scalar_object_lowering_manifest_sha256,
             args.hosted_scalar_object_container_manifest, args.hosted_scalar_object_container_manifest_sha256)
@@ -92,6 +95,7 @@ def main(argv=None):
             other_selections = (
                 args.native_helpers_manifest, args.expected_native_helpers_sha256,
                 args.selfhost_compiler_manifest, args.selfhost_compiler_sha256,
+                args.selfhost_module_profile,
                 args.selfhost_delivery_profile, args.selfhost_execution_profile,
                 args.hosted_scalar_object_profile, args.hosted_scalar_object_proof_profile,
             ) + owner_fields + core_fields + json_fields + packet_fields
@@ -119,6 +123,28 @@ def main(argv=None):
                 args.selfhost_compiler_manifest, args.selfhost_compiler_sha256,
                 args.selfhost_delivery_profile, args.selfhost_execution_profile)):
             raise ValueError("hosted scalar object selection is exclusive with native helpers and selfhost selections")
+        if module_selected:
+            if not all(type(value) is str and value for value in (
+                    args.selfhost_compiler_manifest, args.selfhost_compiler_sha256)):
+                raise ValueError("module compiler selection requires both administrator manifest pins")
+            other_selections = (
+                args.native_helpers_manifest, args.expected_native_helpers_sha256,
+                args.selfhost_delivery_profile, args.selfhost_execution_profile,
+                args.hosted_scalar_object_profile, args.hosted_scalar_object_proof_profile,
+            ) + owner_fields + core_fields + json_fields + packet_fields + typed_fields
+            if any(value is not None for value in other_selections):
+                raise ValueError("module compiler selection is exclusive with other producer, helper, delivery and execution selections")
+            # Import the repository-only experiment only on explicit selection.
+            # The default worker and its existing cold-qualified paths retain
+            # their original selector and exact manifest admission.
+            from .hia_module_compiler_producer import module_compiler_scope
+            compiler_scope = module_compiler_scope(
+                args.selfhost_compiler_manifest, args.selfhost_compiler_sha256)
+        else:
+            compiler_scope = compiler_producer_scope(
+                args.selfhost_compiler_manifest, args.selfhost_compiler_sha256,
+                delivery_profile=args.selfhost_delivery_profile,
+                execution_profile=args.selfhost_execution_profile)
         with (native_helpers_scope(args.native_helpers_manifest, args.expected_native_helpers_sha256,
                 arm64_object_owner=(owner_fields
                     if args.hosted_scalar_object_owner_profile == NATIVE_OWNER_PROFILE else None),
@@ -127,9 +153,7 @@ def main(argv=None):
                         if args.hosted_scalar_object_owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE else ())
                     if args.hosted_scalar_object_owner_profile in CORE_NATIVE_OWNER_PROFILES else None),
                 typed_workspace_owner=(typed_fields if typed_selected else None)),
-              compiler_producer_scope(args.selfhost_compiler_manifest, args.selfhost_compiler_sha256,
-                                      delivery_profile=args.selfhost_delivery_profile,
-                                      execution_profile=args.selfhost_execution_profile),
+              compiler_scope,
               hosted_scalar_producer_scope(args.hosted_scalar_object_profile,
                   proof_profile=args.hosted_scalar_object_proof_profile,
                   owner_profile=args.hosted_scalar_object_owner_profile,

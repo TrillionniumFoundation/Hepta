@@ -99,17 +99,64 @@ server-issued artifact references with `hia_read`. The metadata binds the actual
 checker source, profile, limits, solver requirement, explicit Python arguments
 and source-checkout CLI command. Discovery does not run the solver or candidate.
 
-The metadata explicitly reports `available_via_hia_verify=false`. The current
-Agent `hia_verify` service still accepts its original single-function native
-proof profile. It cannot select this scalar-call layout or consume its standalone
-reports for evaluation or adoption. A separate request selection, true exported
-entry binding and independent receipt consumer remain required for that service
-integration. Publishing this resource does not change the tool wire catalog,
-deploy a runtime, or grant loading, execution or adoption authority. An Agent
-with separately authorized Python or command execution can use the standalone
-checker through the explicit interface above.
+The direct Linux x86-64 Agent backend additionally issues the distinct
+`validation_scalar_calls` profile. Its metadata reports
+`available_via_hia_verify=true` and includes the actual server-issued
+`agent_validation_profile` reference and `agent_validation_profile_artifact`.
+Read that artifact before selecting it. The unchanged `validation` reference
+continues to reject multiple-function machine proofs. Other backend selections
+do not receive the new Agent profile; their discovery still describes the
+standalone Python/CLI interface without claiming that `hia_verify` can use it.
+
+Use `hia_verify` with the issued `agent_validation_profile`, exactly
+`claims=["lowering_refinement"]`, `base_program=null`, and the existing
+`native_artifact` subject containing the candidate's retained shared-image and
+build-receipt references. Do not add `artifact_layout` to the wire subject: that
+field is still rejected. The profile binds the fixed scalar-call layout itself.
+The method is `independent_scalar_call_supplied_elf_validation` and the service
+profile is `hia.agent.safe-core.scalar-calls-supplied-elf.x86_64.v1`.
+
+The service independently consumes the exact raw checker result, five ordered
+obligations, solver/model identities, original Core, all retained object/final
+bytes, actual explicit export and call metadata, and retained query bytes.
+Replaying a verification after a service restart checks those bindings again.
+The export comes from the original explicit `exports` list, including when it
+is the last function in source order; an internal helper cannot replace it.
+Standalone JSON reports are not Agent-issued verification receipts.
+
+To require this native refinement during evaluation and adoption, freeze an
+objective whose `required_claims` includes `lowering_refinement`, retain the
+separate Core admission receipt, and supply the exact new native proof receipt.
+Evaluation and adoption consume the scoped receipt again under the existing
+artifact, context, workload, budget and conditional slot gates. A missing,
+unsupported, refuted, late, or rebound proof cannot satisfy that required claim.
+The default objective still requires only Core admission. Neither discovery nor
+the proof receipt alone grants loading, execution or adoption authority.
+
+This addition does not prove that a changed v8/v9 call program is equivalent to
+a baseline: candidate-Core-to-machine refinement and baseline equivalence are
+separate claims. Resources, loops, recursion, and whole-compiler correctness
+remain outside this finite profile. A release also needs the matching runtime
+catalog and installed source pins; changing source does not deploy a worker.
 
 ## Adversarial controls and CI
+
+The explicit Agent integration gate is
+`python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_scalar_call_proof`.
+It covers verification, a fresh service's exact replay, evaluation, adoption and
+an authorized consumer invocation, with the exported function last in source
+order. Negative controls reject reordered or transplanted scope, changed query
+and final bytes, incomplete or late proof results, resources, loops, recursive
+calls, multiple exports and the old profile's attempted use with calls. A
+self-consistent emitter defect passes same-implementation encoding equality
+but is independently refuted and cannot satisfy the evaluation gate. Missing or
+rebound proof at adoption leaves the slot unchanged.
+
+Set `HIA_AGENT_SCALAR_CALL_EVIDENCE` to an empty output directory to retain each
+test's issued artifacts, closed state snapshot, exact tool records and source
+identity. These are audit observations; copying a state directory does not
+preserve its original physical custody or grant replay or execution authority.
+The formal workflow runs this strict, no-skip gate and uploads the raw evidence.
 
 `tests.test_hia_safe_core_calls` covers repeated helpers at every admitted scalar
 width, four nested functions with an entry last in source order, six permuted
