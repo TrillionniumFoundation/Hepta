@@ -1,4 +1,4 @@
-"""One fresh, pinned Lean stack-model qualification; no HIA execution."""
+"""One fresh, pinned Lean call/return component qualification; no HIA execution."""
 from __future__ import annotations
 import argparse
 import hashlib
@@ -15,13 +15,13 @@ import time
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-BINDING = ROOT / "audit/STACK_BINDING.json"
+BINDING = ROOT / "audit/RETURN_BINDING.json"
 SOURCE_PATHS = (
-    ".github/workflows/hia-private-call-stack-38b4.yml",
+    ".github/workflows/hia-private-call-return-38b4.yml",
     "audit/PLAN.md",
-    "audit/STACK_BINDING.json",
-    "audit/check_private_stack.py",
-    "formal/HiaPrivateCallStack.lean",
+    "audit/RETURN_BINDING.json",
+    "audit/check_private_return.py",
+    "formal/HiaPrivateCallReturn.lean",
     "formal/proof-dependencies.txt",
     "formal/toolchain-lock.json",
     "tools/hia_selfhost_process_owner.py",
@@ -36,15 +36,52 @@ ARCHIVE_SHA = "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe"
 LEAN_SHA = "92c3d35b5bfaa5e0fea413a775d504cf46cd95e1345df61c2274f76779e7e023"
 OMEGA_SHA = "4b2613345cb64b57ac4f8a0183f43e1afe4138ef8eaed2158e9d053107262491"
 QUALIFIED = (
-    "call_window", "call_preserves_entry", "prologue_restores_reserve",
-    "accepted_frame_is_mapped", "frame_slot_is_mapped",
-    "saved_rbp_word_is_mapped", "header_words_are_mapped",
-    "inadequate_reserve_counterexample", "packed_guard_exact",
-    "packed_debit_exact", "budget_fits_u64", "charge_fits_positive_imm32",
-    "frame_base_return_arithmetic", "store_outside_unchanged",
-    "store_preserves_mapping", "call_model_effect_is_safe",
-    "sample_call_displacement", "sample_file_offset_target",
-    "sample_guard_charge", "affine_loaded_target",
+    "HiaPrivateCallStack.call_window",
+    "HiaPrivateCallStack.call_preserves_entry",
+    "HiaPrivateCallStack.prologue_restores_reserve",
+    "HiaPrivateCallStack.accepted_frame_is_mapped",
+    "HiaPrivateCallStack.frame_slot_is_mapped",
+    "HiaPrivateCallStack.saved_rbp_word_is_mapped",
+    "HiaPrivateCallStack.header_words_are_mapped",
+    "HiaPrivateCallStack.inadequate_reserve_counterexample",
+    "HiaPrivateCallStack.packed_guard_exact",
+    "HiaPrivateCallStack.packed_debit_exact",
+    "HiaPrivateCallStack.budget_fits_u64",
+    "HiaPrivateCallStack.charge_fits_positive_imm32",
+    "HiaPrivateCallStack.frame_base_return_arithmetic",
+    "HiaPrivateCallStack.store_outside_unchanged",
+    "HiaPrivateCallStack.store_preserves_mapping",
+    "HiaPrivateCallStack.call_model_effect_is_safe",
+    "HiaPrivateCallStack.sample_call_displacement",
+    "HiaPrivateCallStack.sample_file_offset_target",
+    "HiaPrivateCallStack.sample_guard_charge",
+    "HiaPrivateCallStack.affine_loaded_target",
+    "HiaPrivateCallReturn.decode_encode64",
+    "HiaPrivateCallReturn.decode64_bounded",
+    "HiaPrivateCallReturn.read8_write8",
+    "HiaPrivateCallReturn.write8_outside",
+    "HiaPrivateCallReturn.read8_write8_disjoint",
+    "HiaPrivateCallReturn.applyWrites_preserves_header_byte",
+    "HiaPrivateCallReturn.applyWrites_preserves_saved_words",
+    "HiaPrivateCallReturn.local_frame_writes_avoid_header",
+    "HiaPrivateCallReturn.call_push_initialize_header",
+    "HiaPrivateCallReturn.call_guard_push_initialize_header",
+    "HiaPrivateCallReturn.initialized_saved_words",
+    "HiaPrivateCallReturn.frame_allocation_preserves_header",
+    "HiaPrivateCallReturn.protected_return_effect_restores",
+    "HiaPrivateCallReturn.epilogue_steps_admitted",
+    "HiaPrivateCallReturn.saved_rbp_corruption_counterexample",
+    "HiaPrivateCallReturn.return_address_corruption_counterexample",
+    "HiaPrivateCallComposition.mapped_window_access",
+    "HiaPrivateCallComposition.body_ready_call_window_access",
+    "HiaPrivateCallComposition.accepted_saved_rbp_window_access",
+    "HiaPrivateCallComposition.accepted_prologue_restores_body_ready",
+    "HiaPrivateCallComposition.accepted_local_frame_is_below_saved_header",
+    "HiaPrivateCallComposition.accepted_metadata_windows_access",
+    "HiaPrivateCallComposition.metadata_writes_preserve_saved_words",
+    "HiaPrivateCallComposition.mapped_little_endian_store_projects",
+    "HiaPrivateCallComposition.numeric_body_ready_does_not_supply_mapping",
+    "HiaPrivateCallComposition.protected_return_restores_numeric_body_ready",
 )
 
 def require(ok, message):
@@ -102,9 +139,9 @@ def fingerprint(path, maximum=MAX_FILE):
 
 def source_inventory():
     binding = parse(raw_file(BINDING, 65536))
-    require(binding["schema"] == "hepta.hia.private-call-stack-binding.v1", "binding schema")
+    require(binding["schema"] == "hepta.hia.private-call-return-binding.v1", "binding schema")
     pins = binding["files"]
-    require(set(pins) == set(SOURCE_PATHS) - {"audit/STACK_BINDING.json"}, "finite source domain")
+    require(set(pins) == set(SOURCE_PATHS) - {"audit/RETURN_BINDING.json"}, "finite source domain")
     found = {}
     for name in SOURCE_PATHS:
         value = fingerprint(ROOT / name, 256 * 1024)
@@ -214,15 +251,15 @@ def proof_worker(output, resources):
     dump(output / "PROOF_SOURCE_BEFORE.json", before)
     checker_before = checker_inventory(resources / "checker")
     dump(output / "CHECKER_BEFORE.json", checker_before)
-    code = raw_file(ROOT / "formal/HiaPrivateCallStack.lean").decode("utf-8")
+    code = raw_file(ROOT / "formal/HiaPrivateCallReturn.lean").decode("utf-8")
     require(not re.search(r"\b(sorry|admit|native_decide)\b|^\s*axiom\b", code, re.M),
             "disallowed proof admission")
-    names = ["HiaPrivateCallStack." + name for name in QUALIFIED]
+    names = list(QUALIFIED)
     require(re.findall(r"^#print axioms (\S+)$", code, re.M) == names, "all declared axiom checks")
-    require(re.findall(r"^theorem (\w+)", code, re.M) == list(QUALIFIED), "theorem inventory")
+    require(re.findall(r"^theorem (\w+)", code, re.M) == [name.rsplit(".", 1)[1] for name in QUALIFIED], "theorem inventory")
     lean = resources / "checker/lean-4.19.0-linux/bin/lean"
-    command = [str(lean), "-o", str(output / "HiaPrivateCallStack.olean"),
-               str(ROOT / "formal/HiaPrivateCallStack.lean")]
+    command = [str(lean), "-o", str(output / "HiaPrivateCallReturn.olean"),
+               str(ROOT / "formal/HiaPrivateCallReturn.lean")]
     dump(output / "LEAN_COMMAND.json", {"argv": command, "single_new_module": True})
     started = time.monotonic_ns()
     with (output / "LEAN.stdout.log").open("xb") as out, \
@@ -252,14 +289,18 @@ def proof_worker(output, resources):
     require(completed.returncode == 0 and stderr == "", "Lean did not finish successfully")
     require(set(checked) == set(names), "missing axiom checks")
     require(checker_before == checker_after and before == after, "proof inputs changed")
-    emitted = fingerprint(output / "HiaPrivateCallStack.olean", 8 * 1024**2)
+    emitted = fingerprint(output / "HiaPrivateCallReturn.olean", 8 * 1024**2)
     require(emitted["bytes"] > 0, "empty compiled proof")
     dump(output / "PROOF_RESULT.json", {
-        "status": "PASS_NEW_STACK_MODEL_ONLY", "lean_returncode": completed.returncode,
+        "status": "PASS_NEW_CALL_RETURN_COMPONENT_ONLY", "lean_returncode": completed.returncode,
         "lean_elapsed_ns": elapsed, "theorems_checked": len(checked), "axioms": checked,
         "olean": emitted, "checker_files": checker_before["file_count"],
         "checker_content_bytes": checker_before["total_resolved_content_bytes"],
-        "historical_source_used": False, "historical_inventory_reused": False,
+        "unrecovered_older_draft_used": False, "historical_inventory_reused": False,
+        "prior_qualified_stack_source_used": True, "prior_stack_olean_reused": False,
+        "prior_stack_source_commit": "4a5882bc72869269f904c8b18fcca46b2a00acff",
+        "all_function_body_footprints_proved": False, "actual_guard_refinement_proved": False,
+        "physical_mappings_established": False, "caller_budget_value_restored_proved": False,
         "all_127_functions_refined": False, "x86_instruction_semantics_proved": False,
         "loaded_final_image_binding_proved": False,
     })
@@ -267,7 +308,7 @@ def proof_worker(output, resources):
 
 def load_owner():
     path = ROOT / "tools/hia_selfhost_process_owner.py"
-    spec = importlib.util.spec_from_file_location("private_stack_owner", path)
+    spec = importlib.util.spec_from_file_location("private_return_owner", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -288,7 +329,7 @@ def driver(output):
     temporary = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     require(output.parent.resolve(strict=True) == temporary, "fresh runner-temp output only")
     output.mkdir(mode=0o700, exist_ok=False)
-    resources = temporary / "hia-private-call-stack-38b4-resources"
+    resources = temporary / "hia-private-call-return-38b4-resources"
     resources.mkdir(mode=0o700, exist_ok=False)
     for name in ("input", "home", "tmp"):
         (resources / name).mkdir(mode=0o700)
@@ -324,9 +365,9 @@ def driver(output):
             dump(output / (phase + ".owner-return.json"), receipt)
             require(successful(receipt), phase + " owner not complete")
         result = parse(raw_file(output / "PROOF_RESULT.json"))
-        require(result["status"] == "PASS_NEW_STACK_MODEL_ONLY" and result["theorems_checked"] == 20,
+        require(result["status"] == "PASS_NEW_CALL_RETURN_COMPONENT_ONLY" and result["theorems_checked"] == 46,
                 "proof result scope")
-        final.update(status="PASS_NEW_STACK_MODEL_ONLY", theorems_checked=20,
+        final.update(status="PASS_NEW_CALL_RETURN_COMPONENT_ONLY", theorems_checked=46,
                      checker_files=result["checker_files"],
                      checker_content_bytes=result["checker_content_bytes"])
     except BaseException as error:
@@ -345,7 +386,7 @@ def driver(output):
             final.update(status="FAILED_OR_INCOMPLETE", postcheck_error=str(error)[:512])
         dump(output / "FINAL.json", final)
     print(json.dumps(final, sort_keys=True))
-    return 0 if final["status"] == "PASS_NEW_STACK_MODEL_ONLY" else 1
+    return 0 if final["status"] == "PASS_NEW_CALL_RETURN_COMPONENT_ONLY" else 1
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

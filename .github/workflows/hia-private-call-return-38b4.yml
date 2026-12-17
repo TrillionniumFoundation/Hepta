@@ -1,12 +1,12 @@
-name: HIA private call stack model 38b4
+name: HIA private call return component 38b4
 on:
   push:
     branches:
-      - audit/hia-private-call-stack-38b4-v2
+      - audit/hia-private-call-return-38b4-v1
 permissions:
   contents: read
 jobs:
-  single-new-stack-model:
+  single-call-return-component:
     if: github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -17,14 +17,14 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 1
           persist-credentials: false
-      - name: Check one new stack model with the fixed archive
-        run: /usr/bin/python3 -I -S -B audit/check_private_stack.py --output "$RUNNER_TEMP/hia-private-call-stack-38b4-evidence"
+      - name: Check one combined call return module with the fixed archive
+        run: /usr/bin/python3 -I -S -B audit/check_private_return.py --output "$RUNNER_TEMP/hia-private-call-return-38b4-evidence"
       - name: Retain complete source and original finite evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: hia-private-call-stack-${{ github.run_id }}-original
-          path: ${{ runner.temp }}/hia-private-call-stack-38b4-evidence/
+          name: hia-private-call-return-${{ github.run_id }}-original
+          path: ${{ runner.temp }}/hia-private-call-return-38b4-evidence/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
