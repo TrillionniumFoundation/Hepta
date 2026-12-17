@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 BUDGETS = {"wall_seconds": 20, "CPU_seconds": 10, "cleanup_seconds": 3}
 SCHEMA = "hepta.audit.modular-owner-request.v1"
-PROFILE = "hia.complete-four-owner-modules-u32-widen-development-v1"
+PROFILE = "hia.complete-four-owner-modules-checked-ops-development-v2"
 LIMIT = 1 << 20
 
 
@@ -53,8 +53,8 @@ def corpus(observer, selection, output):
     from experiments.hia_compiler_modules_v5_workspace.workspace_protocol import wire
 
     corrected, _core, repair = document()
-    actual = selection.capture_file(HERE / "object_u32_widen.hepta", LIMIT)
-    metadata = selection.capture_file(HERE / "object_u32_widen.json", 65536)
+    actual = selection.capture_file(HERE / "object_complete_ops.hepta", LIMIT)
+    metadata = selection.capture_file(HERE / "object_complete_ops.json", 65536)
     observer.require(actual.raw == corrected and json.loads(metadata.raw) == repair,
                      "checked-in cast repair differs from exact independent regeneration")
     output.mkdir(mode=0o700)
@@ -92,7 +92,7 @@ def read_corpus(folder, expected, observer, selection):
             "closed current compiler owner corpus required")
     retained = [item]
     for role in selection.ROLES:
-        path = HERE / "object_u32_widen.hepta" if role == "object" else ROOT / selection.ROLES[role][0]
+        path = HERE / "object_complete_ops.hepta" if role == "object" else ROOT / selection.ROLES[role][0]
         original = selection.capture_file(path, LIMIT)
         row = value["owners"][role]
         observer.require(observer.digest(original.raw) == row["source_sha256"]

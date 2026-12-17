@@ -1,8 +1,9 @@
-"""Reproduce V5 authoring, adding the one required unsigned widening cast.
+"""Reproduce V5 authoring and add the complete owners' three missing operations.
 
-The new source retains the V5 object wire format and original capacities. Only
-the operation admission predicate gains (u32, u64); machine emission is reused.
-Nothing changes the original sources, fixed owners or ordinary compiler entry.
+The separate source retains V5 wire format and capacities. It admits u32-to-u64
+wrapping casts and emits checked unsigned u64 quotient/remainder. Zero divisors
+reach an explicit UD2 before DIV. Existing operation branches remain unchanged.
+The original sources, fixed owner selection and ordinary entry are untouched.
 """
 from __future__ import annotations
 
@@ -35,6 +36,40 @@ def document():
     if source.count(OLD) != 1:
         raise ValueError("exactly one V5 cast admission predicate required")
     source = source.replace(OLD, NEW)
+    definitions = {node.name: node for node in ast.parse(source).body}
+    instruction = ast.get_source_segment(source, definitions["module_instruction"])
+    admission = [line for line in instruction.splitlines() if line.startswith("    if op != ")]
+    if len(admission) != 1:
+        raise ValueError("exact original operation whitelist required")
+    div_op, rem_op = v5.base.W["int.div.checked"], v5.base.W["int.rem.checked"]
+    extended = admission[0][:-1] + f" and op != {div_op} and op != {rem_op}:"
+    source = source.replace(instruction, instruction.replace(admission[0], extended))
+    operations = ast.get_source_segment(source, {n.name: n for n in ast.parse(source).body}["module_value_operation"])
+    anchor = f"    if op == {v5.base.W['select']}:"
+    if operations.count(anchor) != 1:
+        raise ValueError("exact original value-operation dispatch required")
+    # test RCX,RCX; jnz +2; UD2; xor EDX,EDX; div RCX; optionally mov RAX,RDX.
+    # The dividend is unsigned u64 with an explicitly zero high half. Therefore
+    # every nonzero u64 divisor has an in-range quotient; signed MIN/-1 is not
+    # part of this profile. Both type and trap-effect admission precede emission.
+    guard = int.from_bytes(bytes.fromhex("48 85 c9 75 02 0f 0b"), "little")
+    divide = int.from_bytes(bytes.fromhex("31 d2 48 f7 f1"), "little")
+    remainder = int.from_bytes(bytes.fromhex("48 89 d0"), "little")
+    checked = f"""    if op == {div_op} or op == {rem_op}:
+        if n != 2 or at != 1 or bt != 1 or t != 1:
+            return fail(w, 34)
+        require_effects(w, 8)
+        if get(w, 40) != 0:
+            return 0
+        load_var(o, w, 0, a, 0)
+        load_var(o, w, 1, b, 0)
+        emit_bytes(o, w, {guard}, 7)
+        emit_bytes(o, w, {divide}, 5)
+        if op == {rem_op}:
+            emit_bytes(o, w, {remainder}, 3)
+        return 0
+"""
+    source = source.replace(operations, operations.replace(anchor, checked + anchor))
     nodes = ast.parse(source).body
     base = v5.base
     names = base._source_function_names(nodes)
@@ -61,22 +96,26 @@ def document():
     changed = [left["name"] for left, right in zip(baseline["functions"], core["functions"], strict=True)
                if left != right]
     predicate_owners = [node.name for node in nodes if NEW in ast.get_source_segment(source, node)]
-    if len(predicate_owners) != 1 or changed != [names[predicate_owners[0]]]:
-        raise ValueError("cast repair changed more than operation admission: " + repr(changed))
+    expected_changes = {names[predicate_owners[0]], names["module_value_operation"]} if len(predicate_owners) == 1 else set()
+    if set(changed) != expected_changes or len(changed) != 2:
+        raise ValueError("complete-owner repair changed an unrelated function: " + repr(changed))
     return source_raw, checked, {
-        "schema": "hepta.audit.owner-cast-admission-repair.v1",
+        "schema": "hepta.audit.owner-operation-admission-repair.v2",
         "original_source_sha256": sha256(original).hexdigest(),
         "source_sha256": sha256(source_raw).hexdigest(), "source_bytes": len(source_raw),
         "changed_functions": changed, "added_cast_pair": ["u32", "u64"],
+        "added_operations": ["int.div.checked", "int.rem.checked"], "checked_arithmetic_types": ["u64"],
+        "zero_divisor_action": "UD2", "signed_arithmetic_added": False,
         "original_counts": v5.counts(baseline), "counts": actual, "limits": limits,
-        "original_V5_sources_changed": False, "machine_emission_changed": False,
+        "original_V5_sources_changed": False, "machine_emission_changed": True,
+        "old_machine_emission_branches_changed": False,
         "default_profile_changed": False, "native_calls": 0, "target_executions": 0}
 
 
 def generate():
     raw, _core, report = document()
-    (HERE / "object_u32_widen.hepta").write_bytes(raw)
-    (HERE / "object_u32_widen.json").write_text(json.dumps(report, sort_keys=True, indent=2) + "\n")
+    (HERE / "object_complete_ops.hepta").write_bytes(raw)
+    (HERE / "object_complete_ops.json").write_text(json.dumps(report, sort_keys=True, indent=2) + "\n")
     return report
 
 

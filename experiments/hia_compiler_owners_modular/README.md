@@ -2,17 +2,24 @@
 
 This experiment partitions the entire current graph (14 functions), frontend
 (49), object producer (88), and linker (21) into four modules each. It retains
-each original function body and call SCC. A private shared composition helper
-in the workspace pipeline uses the same graph, whole-Core admission, frontend,
-object and linker checks.
+every selected function body and call SCC. A private shared composition helper
+uses the original workspace graph, whole-Core admission, frontend, object and
+linker checks.
 
-The complete frontend needs two u32-to-u64 casts. The original V5 producer's
-admission list omits that pair. generate_object.py reproduces the original
-complete HIA producer, then changes exactly one authoring predicate. The resulting
-producer has 6,035 operations rather than 6,032; 87 of its 88 Core function bodies
-are unchanged. This source keeps the original object format, machine emission
-and all capacity limits. It is a separate experimental source, leaving the
-original V5 source and fixed owner selections intact.
+The actual first-generation runs identified two operation gaps in the original
+V5 producer. The complete frontend contains two u32-to-u64 casts. The complete
+linker contains five checked divisions and two checked remainders. The original
+producer refuses both arithmetic opcodes before emitting any object bytes.
+
+The independent generator first reproduces the exact original V5 HIA source.
+Its separate object_complete_ops.hepta changes only functions f12 and f22:
+operation admission gains the three required operations, and unsigned u64
+quotient/remainder gain guarded machine emission. A zero divisor executes UD2
+before DIV; every nonzero u64 divisor has an in-range quotient. Signed arithmetic
+is not added. The repaired producer retains 88 functions, has 1,118 blocks and
+6,080 operations, and keeps the original function/block/operation/SSA capacities.
+All other 86 function bodies and the existing machine-emission branches remain
+unchanged. The original V5 source and fixed owner selections are untouched.
 
 Run with isolated Python supporting Linux memfd:
 
@@ -33,11 +40,14 @@ original guarded output prefixes after ECHILD and original inode custody checks.
 Only those products become inputs to the following generation. Slot ABI C
 wrapper status and the zero-extended Core u32 result are checked separately.
 
-The source checkpoint does not assert that this chain has run or passed.
-Native reports must separately establish the 4 + 3*4*10 = 124 expected calls,
+The u32-only run retained PASS for seed, G1 graph, G1 frontend and G1 object, then
+HOLD for G1 linker: its first module returned the original object refusal
+0xffffffff at int.rem.checked. All 37 actual calls and cleanup are retained.
+The new complete-operation source checkpoint does not claim that its next chain
+has passed. Native reports must establish the 4 + 3*4*10 = 124 expected calls,
 exact linked payload equality, actual successor execution, finite behavior
-controls and boundary probes. Generation 3 still needs a subsequent behavior
-run; merely producing its bytes does not count as executing that generation.
+controls and boundary probes. Generation 3 needs a subsequent behavior run;
+merely producing its bytes does not count as executing that generation.
 
 The host still partitions sources, admits whole Core, owns processes, marshals
 buffers, and inspects ELF/ABI/provenance. Success here does not prove all-input
