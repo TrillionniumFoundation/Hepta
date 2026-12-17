@@ -1,7 +1,7 @@
 name: HIA certificate-extended selected proof
 on:
   push:
-    branches: [audit/hia-selected-main-port-a6095]
+    branches: [audit/hia-selected-e440-replay-bb66]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,14 +16,14 @@ jobs:
       - name: Checkout exact candidate
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: e44063a7f2c0abb4ebbf78fef69df53be02cc8b6
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
       - name: Record exact source before qualification
         env:
-          EXPECTED_COMMIT: ${{ github.sha }}
+          EXPECTED_COMMIT: e44063a7f2c0abb4ebbf78fef69df53be02cc8b6
         run: |
           set -eu
           test "$(git rev-parse HEAD)" = "$EXPECTED_COMMIT"
@@ -74,7 +74,7 @@ jobs:
       - name: Confirm source identity and tracked bytes remain unchanged
         if: always()
         env:
-          EXPECTED_COMMIT: ${{ github.sha }}
+          EXPECTED_COMMIT: e44063a7f2c0abb4ebbf78fef69df53be02cc8b6
         run: |
           set -eu
           test "$(git rev-parse HEAD)" = "$EXPECTED_COMMIT"
@@ -140,7 +140,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: hia-selected-certificate-${{ github.sha }}-${{ github.run_attempt }}
+          name: hia-selected-certificate-e440-${{ github.sha }}-${{ github.run_attempt }}
           if-no-files-found: error
           retention-days: 7
           path: |
