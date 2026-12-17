@@ -151,10 +151,22 @@ whole-tree release readiness. The independent representation readers do not
 decode all machine instructions or prove ownership for arbitrary callers.
 The five intended traps are behavior checks, not a universal safety theorem.
 
-Ordinary build/CLI and Worker integration is the next interface task.
-The qualification drivers currently consume explicit frozen plans and keep
-the exact seed, inputs, process owner and produced images reviewable. They
-must not be exposed as an unrestricted executable-upload service. No claim
-of Rust/C++ performance superiority or multi-architecture/mobile support
-follows from these Linux x86-64 controls.
+The explicit [ordinary build](hia_core_private_backend_build.md) now creates
+this fixed backend bundle with ten additional owned native calls. The
+[portable bundle checker](hia_core_private_backend_bundle.md) validates all
+complete retained representations as data. The
+[file-based consumer](hia_core_private_backend_emit.md) supplies separate
+assemble, object and link operations through the pinned private entries. Its
+three actual consumer calls compiled a new two-function program, emitted its
+module object and linked its image; a fourth flat-compiler reference call
+matched the assembled output and the complete one-MiB output buffer. The new
+program artifacts were not executed. These ordinary interfaces retain the
+original owner limits and do not change the default emit/run backend.
+
+Catalog and Worker integration of this explicit bundle remains a separate
+step. The finite qualification drivers preserve the exact seed, inputs,
+process owner and observations, while the ordinary commands accept only the
+fixed compiler images and file data. They are not an unrestricted executable
+upload service. No claim of Rust/C++ performance superiority or
+multi-architecture/mobile support follows from these Linux x86-64 controls.
 
