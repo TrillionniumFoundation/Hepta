@@ -250,7 +250,7 @@ class CandidateIntegration(unittest.TestCase):
         candidate, _ = self.prepare()
         checks = preflight.verify_captures(candidate, {"jsonrpc": "2.0", "id": 7, "result": {"tools": self.tools}},
                                            candidate["source_pair"]["installation"], self.contract)
-        self.assertEqual(checks["hia_tool_count"], 11)
+        self.assertEqual(checks["hia_tool_count"], 12)
         self.assertEqual(checks["tool_count"], len(self.tools))
         self.assertEqual(checks["whole_server_catalog_sha256"], self.contract.catalog_sha256)
 
@@ -338,7 +338,7 @@ for line in sys.stdin:
         checks, files, _ = preflight.probe(candidate, directory / "runtime-config.json", binary,
             preflight.sha256(binary.read_bytes()), self.contract, timeout=3)
         self.assertTrue((self.root / "probe-started").exists())
-        self.assertEqual(checks["hia_tool_count"], 11)
+        self.assertEqual(checks["hia_tool_count"], 12)
         self.assertEqual(preflight.decode(files["worker-manifest.json"]), candidate["source_pair"]["installation"])
         calls = [item["request"]["params"]["name"] for item in preflight.decode(files["stdio-transcript.json"])
                  if item["request"]["method"] == "tools/call"]

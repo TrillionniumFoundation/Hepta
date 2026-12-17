@@ -134,7 +134,9 @@ def main():
             stack.enter_context(patch.object(native, 'call_with_native_journal', driver))
             stack.enter_context(patch.object(JournalSession, '_run', stage))
             result = unittest.TextTestRunner(verbosity=2, resultclass=Result).run(chosen)
-        needed = set(TOOLS[:-1])
+        # Preserve the original eleven-caller gate; resource_read stays at 12.
+        # The public status extension has its own source/native gate.
+        needed = set(TOOLS[:11])
         all_tools = needed <= set(tools)
         status = 'PASS' if strict_pass(result, chosen_ids, executed_ids, all_tools) else 'FAIL_OR_INCOMPLETE'
         source_names = ['hepta/hia_agent_journal_native.py', 'hepta/hia_agent_service.py',

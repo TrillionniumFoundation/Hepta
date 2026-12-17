@@ -24,7 +24,7 @@ SOURCE_PATH = 'examples/hia_bootstrap/agent_journal.hepta'
 PRIVATE_BYTES = 32768
 TOOLS = ('hia_describe', 'hia_artifact', 'hia_read', 'hia_context',
          'hia_inspect', 'hia_candidate', 'hia_verify', 'hia_emit',
-         'hia_evaluate', 'hia_adopt', 'hia_rollback', 'hia_resource_read')
+         'hia_evaluate', 'hia_adopt', 'hia_rollback', 'hia_resource_read', 'hia_slot_status')
 MAGIC = int.from_bytes(b'HIAJRN02', 'little')
 
 ENTRY = r'''
@@ -583,7 +583,8 @@ def catalog_program():
     path = Path(__file__).resolve().parents[1] / 'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json'
     raw = path.read_bytes()
     catalog = json.loads(raw)
-    if tuple(row['name'] for row in catalog['tools']) != TOOLS[:-1]:
+    public_tools = tuple(name for name in TOOLS if name != 'hia_resource_read')
+    if tuple(row['name'] for row in catalog['tools']) != public_tools:
         raise ValueError('journal owner tool vocabulary changed')
     digest = sha256(raw).hexdigest().encode()
     check = ' or '.join(

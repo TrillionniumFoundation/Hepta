@@ -519,7 +519,7 @@ BLOCK_PLAN_SCHEMA = obj({
             "items": {"type": "string", "minLength": 1, "maxLength": 128}, "uniqueItems": True}},
 })
 
-# Artifact-referenced plans preserve the eleven-tool wire catalog. Discovery
+# Artifact-referenced plans preserve the original eleven tool schemas. Discovery
 # publishes the original layout profile and the explicit v2/v3/v4 choices.
 MACHINE_PLAN_SCHEMA = obj({
     "schema": {"const": "hepta.hia.agent.machine-plan.v2"},

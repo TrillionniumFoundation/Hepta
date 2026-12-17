@@ -1,5 +1,24 @@
 # HIA: current implementation and acceptance
 
+## Architecture and implementation audit — 2026-12-16/17
+
+This section records the current audit lineage. All later counts are tied to the source identity below; historical observations in subsequent sections retain their original scope.
+
+- Audited main: Hepta `0ca4420df08f2223a8b8a8bcf83363d0ab7729d1`, Runtime `f9dfe4f4b7ddebe0f715c051b0a1dac31316fbf9`.
+- Ordinary v9 interface, Agent profile and coherent slot-observation repair: [b7f26244](https://github.com/TrillionniumFoundation/Hepta/commit/b7f26244f45ec17e1224288190b1abebb208b3d9). It shares tree `fff034e429404465fda9a9866bc47e809e3caa6d` with independently tested local commit `8755980f6de731a3aae22df08c37b9f2133f42f8`.
+- Follow-up [ca61c38](https://github.com/TrillionniumFoundation/Hepta/commit/ca61c38dc89cb3ede1e0396ee2cddaa733a59b0a) repairs one exact CI required-set entry and its generated source digest. The original full-source observation remains 916 passed / 1 failed out of 917 invocations; the complete affected workflow/selfhost contract modules passed 34/34 after this two-file correction.
+- On b7's product tree: original cold 11/11 in 72.8184 seconds under unchanged 180+3 limits, 55 native interface and 24 derived-frontend tests, 265 verifier/ownership/Clang tests, 32 independent profile probes, and five coherent WAL snapshot cases on each reference/native path passed.
+- Mac and Android each passed the original 11-program/868-case scalar gate after independently reconstructing all 3,450 b7 source files. Their 22 fixtures were byte-identical. This remains finite hosted scalar qualification, not whole ARM selfhosting, complete ABI proof or device deployment.
+- The exact-b7 [formal run 49974424551](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49974424551) passed with original Lean, final-machine-byte, ARM object and loaded-image gates. Its original artifact has SHA256 `0fbccdd3705d72d17b055bd4c9942fe7e65bd95e79889af68dc8cd040e4b7ea6`. Later heads retain their own qualification obligations.
+
+The b7/ca61 classic compiler is **126 functions / 1,515 blocks / 8,141 operations**, leaving 2 / 21 / 51 under the 128 / 1,536 / 8,192 limits. The keyword compiler is 126 / 1,504 / 7,699. The older 125 / 1,475 / 8,190 observation below is historical and must not be used as the current capacity.
+
+Independent typed abstract assembly, direct object emission and bounded native selfhosting are real capabilities. Python source generators, remaining hosted owners, scalable separate compilation, complete machine semantics and full platform delivery remain separate unfinished work. Current canonical affine microbenchmark paths were about 1.9–2.0 times the GCC/Rust O3/LTO call latency; explicit leaf paths were approximately tied, without a measured strict advantage. These are workload-specific results.
+
+New public slot-status development has a twelve-tool default catalog and preserves the eleven-tool historical views. The native journal ordinal is 13; the private resource-read ordinal remains 12. Original read-only snapshot replay, fresh request identity, zero slot/version/lease mutations, independent adoption authority, and actual journal/ledger execution provenance are required. A helper-selection digest by itself is not evidence that a native operation ran.
+
+## Historical observations
+
 ## Fixed-source architecture audit — 2026-12-14
 
 The [December 14 architecture audit](audit/HIA_ARCHITECTURE_AUDIT_20261214_FD4273_ZH.md)

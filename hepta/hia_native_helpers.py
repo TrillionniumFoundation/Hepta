@@ -260,7 +260,12 @@ class NativeHelpersBinding:
             # Every declared view is checked before its first executable mapping.
             # Both factories receive the same captured, hash-verified bytes.
             for key, view in zip(keys, factories):
-                self.images[key] = view(image.raw, record["image_sha256"])
+                selected = view(image.raw, record["image_sha256"])
+                # Metadata belongs to the captured bytes used for this mapping,
+                # including when the worker later retrieves its pinned image.
+                selected.admitted_source_sha256 = record["source_sha256"]
+                selected.admitted_manifest_sha256 = manifest_sha256
+                self.images[key] = selected
             self.selections[selector] = str(manifest_path)
             self.snapshots.extend(((manifest, MAX_MANIFEST_BYTES), (source, MAX_SOURCE_BYTES), (image, MAX_IMAGE_BYTES)))
         self.check_files()

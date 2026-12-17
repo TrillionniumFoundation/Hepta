@@ -89,6 +89,7 @@ jobs:
               'tests.test_hia_agent_snapshot_json_native.AgentSnapshotJsonSourceTests',
               'tests.test_hia_agent_entry',
               'tests.test_hia_agent_slot_observation',
+              'tests.test_hia_agent_slot_status.SlotStatusSourceTests',
               'tests.test_hia_agent_selfhost_producer.CompilerProducerConfigurationTests',
               'tests.test_hia_build_profiles',
               'tests.test_hia_elf_linker.ElfLinkerSourceTests',
@@ -972,6 +973,11 @@ jobs:
         env:
           HEPTA_HIA_CANDIDATE_BUDGET_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_CANDIDATE_BUDGET_EVIDENCE: ${{ runner.temp }}/hia-candidate-budget
+      - name: Native public slot observations and original receipt replay
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_slot_status.SlotStatusNativeTests
+        env:
+          HEPTA_HIA_SLOT_STATUS_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_SLOT_STATUS_EVIDENCE: ${{ runner.temp }}/hia-slot-status
       - name: Native slot versions leases and original Agent transactions
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_slot_ledger_native tests.test_hia_slot_ledger_native_integration
         env:

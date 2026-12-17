@@ -469,6 +469,52 @@ tool('hia_rollback',
           'active_artifact': ARTIFACT, 'rollback_receipt': ARTIFACT,
           'future_calls_only': {'const': True}, 'past_effects_reversed': {'const': False}}))
 
+SLOT_NATIVE_OBSERVATION = obj({
+    'observation_scope': {'const': 'original_request'},
+    'journal': nullable(obj({
+        'schema': {'const': 'hepta.hia.agent-journal-native.v2'},
+        'manifest_sha256': SHA, 'source_sha256': SHA, 'image_sha256': SHA,
+        'tool_ordinal': {'const': 13}, 'stage': {'const': 5}, 'action': {'const': 1},
+        'state_sha256': SHA, 'request_digest': SHA,
+    })),
+    'slot_ledger': nullable(obj({
+        'schema': {'const': 'hepta.hia.slot-ledger-native.v1'},
+        'manifest_sha256': SHA, 'source_sha256': SHA, 'image_sha256': SHA,
+        'opcode': {'const': 2}, 'receipt_sha256': SHA,
+    })),
+    'is_formal_proof': {'const': False},
+    'execution_authority_granted': {'const': False},
+})
+
+tool('hia_slot_status',
+     'Observe one consistent snapshot of the configured target slot without acquiring a lease '
+     'or changing any slot, retained version, artifact, or execution authority. Supply a new '
+     'request_key for a fresh observation; repeating the same key and arguments replays the '
+     'original snapshot, and changing arguments under that key is a conflict. Generation and '
+     'epoch describe only the observation time and do not authorize adoption or execution. '
+     'Present means a valid existing slot row, including a retained generation zero; an invalid '
+     'row or missing active version is rejected. An absent row has present=false, generation=epoch=0, '
+     'no artifact/context, and zero leases. native_observation records separately selected native '
+     'journal and slot-ledger entries for the original observation; a hosted component is null. '
+     'Replay preserves that original observation and provenance. These records are not a formal '
+     'safety proof and grant no execution or adoption authority. '
+     'The separately selected Typed workspace profile keeps its existing slot-observation refusal.',
+     obj({'catalog_sha256': SHA, 'request_key': IDENT, 'target_slot': IDENT}),
+     obj({'catalog_sha256': SHA, 'request_key': IDENT, 'target_slot': IDENT,
+          'present': {'type': 'boolean'}, 'current': CURRENT,
+          'active_artifact': nullable(ARTIFACT), 'context': nullable(IDENT),
+          'in_flight_leases': {'type': 'integer', 'minimum': 0, 'maximum': 18446744073709551615},
+          'snapshot_is_adoption_authority': {'const': False},
+          'native_observation': SLOT_NATIVE_OBSERVATION},
+         oneOf=[
+             {'properties': {'present': {'const': False},
+                 'current': obj({'generation': {'const': '0'}, 'epoch': {'const': '0'}}),
+                 'active_artifact': {'const': None}, 'context': {'const': None},
+                 'in_flight_leases': {'const': 0}}},
+             {'properties': {'present': {'const': True},
+                 'active_artifact': ARTIFACT, 'context': IDENT}},
+         ]), True)
+
 # Add one explicit result selection while keeping each old result schema as the
 # exact else branch. A wider catalog does not activate an operator selection.
 TYPED_WORKSPACE_PROFILE = 'hepta.hia.agent.typed-scalar-workspace-elf.v1'
@@ -584,6 +630,8 @@ samples = {
                   'expected_current': {'generation': '1', 'epoch': '2'},
                   'candidate_artifact': ref, 'evaluation_receipt': ref,
                   'verification_receipts': [ref]},
+    'hia_slot_status': {'catalog_sha256': 'd' * 64, 'request_key': 'fixture:observation',
+                        'target_slot': 'fixture:slot'},
     'hia_rollback': {**cmn, 'request_key': 'fixture:request', 'target_slot': 'fixture:slot',
                      'expected_current': {'generation': '2', 'epoch': '3'},
                      'retained_generation': '1', 'reason': 'fixture only'},
@@ -940,6 +988,93 @@ for key, value in (('codegen_backend', 'hia-direct'), ('linker_used', False),
 bad = copy.deepcopy(typed_core)
 bad['result']['checks'][0]['claim'] = 'lowering_refinement'
 validate_case('hia_verify', 'outputSchema', bad, False, 'verify.typed_cannot_claim_machine_refinement')
+
+# Slot observations keep their own identity and never become adoption authority.
+slot_status = {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'fixture:status',
+    'status': 'completed', 'result': {
+        'catalog_sha256': 'd' * 64, 'request_key': 'fixture:observation',
+        'target_slot': 'fixture:slot', 'present': False,
+        'current': {'generation': '0', 'epoch': '0'}, 'active_artifact': None,
+        'context': None, 'in_flight_leases': 0, 'snapshot_is_adoption_authority': False,
+        'native_observation': {'observation_scope': 'original_request', 'journal': None,
+            'slot_ledger': None, 'is_formal_proof': False, 'execution_authority_granted': False}}}
+validate_case('hia_slot_status', 'outputSchema', slot_status, True, 'slot_status.missing')
+slot_present = copy.deepcopy(slot_status)
+slot_present['result'].update(present=True, active_artifact=ref, context=context['id'],
+                             current={'generation': '0', 'epoch': '18446744073709551615'},
+                             in_flight_leases=18446744073709551615)
+validate_case('hia_slot_status', 'outputSchema', slot_present, True, 'slot_status.present_zero_generation')
+for field in ('catalog_sha256', 'request_key', 'target_slot'):
+    bad = copy.deepcopy(samples['hia_slot_status'])
+    del bad[field]
+    validate_case('hia_slot_status', 'inputSchema', bad, False, 'slot_status.request_requires_' + field)
+bad = copy.deepcopy(samples['hia_slot_status'])
+bad['context'] = context
+validate_case('hia_slot_status', 'inputSchema', bad, False, 'slot_status.no_context_or_authority_input')
+for field in slot_status['result']:
+    bad = copy.deepcopy(slot_status)
+    del bad['result'][field]
+    validate_case('hia_slot_status', 'outputSchema', bad, False, 'slot_status.result_requires_' + field)
+for field, value in (('current', {'generation': '1', 'epoch': '0'}),
+                     ('current', {'generation': '0', 'epoch': '1'}),
+                     ('active_artifact', ref), ('context', context['id']),
+                     ('in_flight_leases', 1), ('snapshot_is_adoption_authority', True)):
+    bad = copy.deepcopy(slot_status)
+    bad['result'][field] = value
+    validate_case('hia_slot_status', 'outputSchema', bad, False, 'slot_status.absent_reject_' + field + '_' + str(value))
+for field, value in (('active_artifact', None), ('context', None),
+                     ('in_flight_leases', -1), ('in_flight_leases', 18446744073709551616),
+                     ('in_flight_leases', '0'), ('in_flight_leases', True),
+                     ('snapshot_is_adoption_authority', True)):
+    bad = copy.deepcopy(slot_present)
+    bad['result'][field] = value
+    validate_case('hia_slot_status', 'outputSchema', bad, False, 'slot_status.present_reject_' + field + '_' + str(value))
+
+slot_journal_observation = {
+    'schema': 'hepta.hia.agent-journal-native.v2',
+    'manifest_sha256': '1' * 64, 'source_sha256': '2' * 64, 'image_sha256': '3' * 64,
+    'tool_ordinal': 13, 'stage': 5, 'action': 1, 'state_sha256': '4' * 64,
+    'request_digest': '5' * 64,
+}
+slot_ledger_observation = {
+    'schema': 'hepta.hia.slot-ledger-native.v1',
+    'manifest_sha256': '6' * 64, 'source_sha256': '7' * 64, 'image_sha256': '8' * 64,
+    'opcode': 2, 'receipt_sha256': '9' * 64,
+}
+for name, journal, ledger in (
+        ('journal_only', slot_journal_observation, None),
+        ('ledger_only', None, slot_ledger_observation),
+        ('both', slot_journal_observation, slot_ledger_observation)):
+    value = copy.deepcopy(slot_status)
+    value['result']['native_observation'].update(journal=journal, slot_ledger=ledger)
+    validate_case('hia_slot_status', 'outputSchema', value, True, 'slot_status.native_' + name)
+slot_native = copy.deepcopy(slot_status)
+slot_native['result']['native_observation'].update(
+    journal=slot_journal_observation, slot_ledger=slot_ledger_observation)
+for field in slot_native['result']['native_observation']:
+    bad = copy.deepcopy(slot_native)
+    del bad['result']['native_observation'][field]
+    validate_case('hia_slot_status', 'outputSchema', bad, False, 'slot_status.observation_requires_' + field)
+for component in ('journal', 'slot_ledger'):
+    for field in slot_native['result']['native_observation'][component]:
+        bad = copy.deepcopy(slot_native)
+        del bad['result']['native_observation'][component][field]
+        validate_case('hia_slot_status', 'outputSchema', bad, False,
+                      'slot_status.' + component + '_requires_' + field)
+    bad = copy.deepcopy(slot_native)
+    bad['result']['native_observation'][component]['image_sha256'] = 'not-an-image'
+    validate_case('hia_slot_status', 'outputSchema', bad, False,
+                  'slot_status.' + component + '_requires_digest')
+for field, value in (('observation_scope', 'fresh_execution'),
+                     ('is_formal_proof', True), ('execution_authority_granted', True)):
+    bad = copy.deepcopy(slot_native)
+    bad['result']['native_observation'][field] = value
+    validate_case('hia_slot_status', 'outputSchema', bad, False, 'slot_status.no_' + field + '_' + str(value))
+for component, field, value in (('journal', 'tool_ordinal', 12), ('journal', 'stage', 8),
+                                ('journal', 'action', 8), ('slot_ledger', 'opcode', 1)):
+    bad = copy.deepcopy(slot_native)
+    bad['result']['native_observation'][component][field] = value
+    validate_case('hia_slot_status', 'outputSchema', bad, False, 'slot_status.no_foreign_' + component + '_' + field)
 
 runtime_check = {'status': 'not_run'}
 if options.runtime_checkout is not None:

@@ -1,16 +1,16 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29",
-  "document_sha256": "e6de4da096638b374fdd500db1a10304bbd1216a075dbf6cf7db39cc3d1e7084",
-  "generator_sha256": "98fb97c0146e43d75219a764afad47ea8cb8d7f2b870c9e7a0819758c820fc7f",
+  "catalog_sha256": "371182cec6e3ed90180f7ac0e1676149b2f3a66a771502b3072edec9bfac98c4",
+  "document_sha256": "344ce2d9ca5c5ce4f99fd8d2a770a7c155ef836132db69b25f9e7baea15d4f24",
+  "generator_sha256": "26f284455b93d597968378c839409283f18f95c938d1667ffb13a18bc9e00114",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
     "status": "not_run"
   },
-  "tool_count": 11,
-  "schema_count": 22,
-  "check_count": 252,
+  "tool_count": 12,
+  "schema_count": 24,
+  "check_count": 317,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -98,6 +98,14 @@
     },
     {
       "case": "hia_rollback.outputSchema.well_formed",
+      "passed": true
+    },
+    {
+      "case": "hia_slot_status.inputSchema.well_formed",
+      "passed": true
+    },
+    {
+      "case": "hia_slot_status.outputSchema.well_formed",
       "passed": true
     },
     {
@@ -197,6 +205,16 @@
     },
     {
       "case": "hia_adopt.reject_unknown_argument",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_status.positive_request",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_slot_status.reject_unknown_argument",
       "passed": true,
       "expected": "reject"
     },
@@ -1246,6 +1264,311 @@
     },
     {
       "case": "verify.typed_cannot_claim_machine_refinement",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.missing",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "slot_status.present_zero_generation",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "slot_status.request_requires_catalog_sha256",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.request_requires_request_key",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.request_requires_target_slot",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.no_context_or_authority_input",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.result_requires_catalog_sha256",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.result_requires_request_key",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.result_requires_target_slot",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.result_requires_present",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.result_requires_current",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.result_requires_active_artifact",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.result_requires_context",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.result_requires_in_flight_leases",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.result_requires_snapshot_is_adoption_authority",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.result_requires_native_observation",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.absent_reject_current_{'generation': '1', 'epoch': '0'}",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.absent_reject_current_{'generation': '0', 'epoch': '1'}",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.absent_reject_active_artifact_{'id': 'fixture:artifact', 'sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'uri': 'hia://artifacts/fixture-artifact'}",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.absent_reject_context_fixture:context",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.absent_reject_in_flight_leases_1",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.absent_reject_snapshot_is_adoption_authority_True",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.present_reject_active_artifact_None",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.present_reject_context_None",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.present_reject_in_flight_leases_-1",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.present_reject_in_flight_leases_18446744073709551616",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.present_reject_in_flight_leases_0",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.present_reject_in_flight_leases_True",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.present_reject_snapshot_is_adoption_authority_True",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.native_journal_only",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "slot_status.native_ledger_only",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "slot_status.native_both",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "slot_status.observation_requires_observation_scope",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.observation_requires_journal",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.observation_requires_slot_ledger",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.observation_requires_is_formal_proof",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.observation_requires_execution_authority_granted",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.journal_requires_schema",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.journal_requires_manifest_sha256",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.journal_requires_source_sha256",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.journal_requires_image_sha256",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.journal_requires_tool_ordinal",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.journal_requires_stage",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.journal_requires_action",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.journal_requires_state_sha256",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.journal_requires_request_digest",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.journal_requires_digest",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.slot_ledger_requires_schema",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.slot_ledger_requires_manifest_sha256",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.slot_ledger_requires_source_sha256",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.slot_ledger_requires_image_sha256",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.slot_ledger_requires_opcode",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.slot_ledger_requires_receipt_sha256",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.slot_ledger_requires_digest",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.no_observation_scope_fresh_execution",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.no_is_formal_proof_True",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.no_execution_authority_granted_True",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.no_foreign_journal_tool_ordinal",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.no_foreign_journal_stage",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.no_foreign_journal_action",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.no_foreign_slot_ledger_opcode",
       "passed": true,
       "expected": "reject"
     }

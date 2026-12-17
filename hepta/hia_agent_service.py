@@ -2601,20 +2601,26 @@ class HIAAgentService:
         return self._reference_slot_snapshot(slot)
 
     def _reference_slot_snapshot(self, slot):
+        return self._reference_slot_snapshot_with_presence(slot)[0]
+
+    def _reference_slot_snapshot_with_presence(self, slot):
         row = self.store.db.execute("SELECT * FROM slots WHERE name=?", (slot,)).fetchone()
         if row is None:
-            return {"target_slot": slot, "current": {"generation": "0", "epoch": "0"},
-                    "active_artifact": None, "context": None, "in_flight_leases": 0,
-                    "snapshot_is_adoption_authority": False}
+            return ({"target_slot": slot, "current": {"generation": "0", "epoch": "0"},
+                     "active_artifact": None, "context": None, "in_flight_leases": 0,
+                     "snapshot_is_adoption_authority": False}, False)
         version = self.store.db.execute("SELECT artifact FROM versions WHERE slot=? AND generation=?",
                                         (slot, row["generation"])).fetchone()
         count = self.store.db.execute("SELECT COUNT(*) FROM leases WHERE slot=? AND active=1", (slot,)).fetchone()[0]
-        return {"target_slot": slot, "current": {"generation": row["generation"], "epoch": row["epoch"]},
-                "active_artifact": decode_data(version["artifact"]), "context": row["context_id"],
-                "in_flight_leases": count, "snapshot_is_adoption_authority": False}
+        return ({"target_slot": slot, "current": {"generation": row["generation"], "epoch": row["epoch"]},
+                 "active_artifact": decode_data(version["artifact"]), "context": row["context_id"],
+                 "in_flight_leases": count, "snapshot_is_adoption_authority": False}, True)
 
     def inspect_slot(self, target_slot):
         """Authorized local consumer observation from one coherent store view."""
+        return self._observe_slot(target_slot, self._slot_snapshot)
+
+    def _observe_slot(self, target_slot, reader):
         if self.typed_workspace is not None:
             self._reject_hosted_execution()
         # Slot generation, retained artifact and lease count require the same
@@ -2623,18 +2629,55 @@ class HIAAgentService:
         with self.store.lock:
             db = self.store.db
             if db.in_transaction:
-                return self._slot_snapshot(target_slot)
+                return reader(target_slot)
             # A deferred read transaction lets independent WAL writers commit;
             # the observation retains its original view without a write lease.
             db.execute("BEGIN")
             try:
-                snapshot = self._slot_snapshot(target_slot)
+                snapshot = reader(target_slot)
                 db.execute("COMMIT")
                 return snapshot
             except BaseException:
                 if db.in_transaction:
                     db.execute("ROLLBACK")
                 raise
+
+    def _slot_status_snapshot(self, slot):
+        if self._slot_ledger is not None:
+            return self._slot_ledger.snapshot_observation(slot)
+        snapshot, present = self._reference_slot_snapshot_with_presence(slot)
+        return snapshot, present, None
+
+    def _hia_slot_status(self, args):
+        # The same read transaction captures row presence and any native entry
+        # receipt; a second query must not reinterpret an earlier snapshot.
+        snapshot, present, ledger_observation = self._observe_slot(
+            args["target_slot"], self._slot_status_snapshot)
+        keys(snapshot, ("target_slot", "current", "active_artifact", "context",
+                        "in_flight_leases", "snapshot_is_adoption_authority"),
+             label="slot observation")
+        if (snapshot["target_slot"] != args["target_slot"]
+                or snapshot["snapshot_is_adoption_authority"] is not False):
+            reject("E_HIA_SLOT_STATUS", "slot observation binding or authority marker differs")
+        if (type(present) is not bool or present and (
+                snapshot["active_artifact"] is None or snapshot["context"] is None)):
+            reject("E_HIA_SLOT_STATUS", "an existing slot lacks its active version or context")
+        keys(snapshot["current"], ("generation", "epoch"), label="observed slot version")
+        for field in ("generation", "epoch"):
+            uint64(snapshot["current"][field], "observed " + field)
+        count = snapshot["in_flight_leases"]
+        if type(count) is not int:
+            reject("E_HIA_RANGE", "observed lease count must be a u64 integer")
+        uint64(str(count), "observed lease count")
+        return {"catalog_sha256": self.catalog_sha256,
+                "request_key": args["request_key"], "target_slot": args["target_slot"],
+                "present": present,
+                "current": snapshot["current"], "active_artifact": snapshot["active_artifact"],
+                "context": snapshot["context"], "in_flight_leases": count,
+                "snapshot_is_adoption_authority": False,
+                "native_observation": {"observation_scope": "original_request",
+                    "journal": None, "slot_ledger": ledger_observation,
+                    "is_formal_proof": False, "execution_authority_granted": False}}
 
     def _conditional_slot(self, args):
         if self._slot_ledger is not None:

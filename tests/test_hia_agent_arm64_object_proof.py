@@ -110,7 +110,7 @@ class AgentArm64ProofControls(ProofCase):
 
     def test_public_discovery_binds_example_guide_owner_and_supported_claims(self):
         with self.selected() as (service, session):
-            self.assertEqual(len(service.tools), 11)
+            self.assertEqual(len(service.tools), 12)
             validation = session.read_json(session.manifest["profile_manifests"]["validation"])
             self.assertEqual(validation["supported_claims"], ["core_admission", "lowering_refinement"])
             selected = validation["independent_native_refinement"]
