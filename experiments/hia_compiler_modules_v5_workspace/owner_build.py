@@ -253,11 +253,11 @@ def validate_members(files, repository):
 def build_owners(compiler, output, *, cold_report=None):
     output = output.resolve()
     require(output != ROOT and ROOT not in output.parents, 'owner build output must be outside repository')
-    observer.bootstrap(output)
     seed, original_inputs = compiler_inputs(compiler.resolve(strict=True), None if cold_report is None else cold_report.resolve(strict=True))
+    output.mkdir(parents=True, mode=0o700, exist_ok=False)
+    observer.bootstrap(output)
     pins, sources = observer.source_snapshot(selection)
     observer.check_import_origins(pins)
-    output.mkdir(parents=True, mode=0o700, exist_ok=False)
     for name, data in seed.items():
         save(output / name, data)
     save(output / 'source-map.json', pins)

@@ -29,6 +29,20 @@ class SourceOwnerAdmissionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact separately selected development compiler'):
             owner_build.validate_compiler_input(self.synthetic_input('EXPLICIT_DEVELOPMENT_COMPILER_REUSE'))
 
+    def test_build_refuses_unrelated_compiler_before_output_or_bootstrap(self):
+        with tempfile.TemporaryDirectory(prefix='hia-owner-build-refusal-') as temporary:
+            folder = Path(temporary).resolve()
+            compiler = folder / 'compiler.bin'
+            compiler.write_bytes(b'explicitly unrelated bytes; never mapped')
+            compiler.chmod(0o600)
+            output = folder / 'owners'
+            with patch.object(owner_build.observer, 'bootstrap',
+                              side_effect=AssertionError('bootstrap must follow input admission')) as bootstrap:
+                with self.assertRaisesRegex(ValueError, 'exact separately selected development compiler'):
+                    owner_build.build_owners(compiler, output)
+                bootstrap.assert_not_called()
+            self.assertFalse(output.exists())
+
     def test_cold_selection_must_call_the_existing_strict_gate(self):
         files = self.synthetic_input('MATCHING_SOURCE_COLD_B3_REUSE_DEVELOPMENT_ONLY')
         with patch('tools.build_hia_json_preflight.admit_cold_build',
