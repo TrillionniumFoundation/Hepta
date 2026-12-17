@@ -91,6 +91,8 @@ class ColdFailureEvidenceTests(unittest.TestCase):
             self.assertEqual(report["files"]["qualification.evidence/phase-index.json"]["source_sha256"],
                              sha256(raw_index).hexdigest())
             self.assertEqual(len(report["phase_observations"]), 38)
+            self.assertEqual(report["limits"]["fixed_candidate_files"], 107)
+            self.assertEqual(len(report["files"]), 107)
             self.assertEqual(report["phase_observations"][0]["recorded_worker"]["archive_completed_monotonic_ns"], 130)
             self.assertIsNone(report["phase_observations"][2]["recorded_worker"])
             self.assertEqual(report["reference_observations"][-1]["recorded_reference"]["wall_elapsed_ns"], 50)
@@ -159,6 +161,59 @@ class ColdFailureEvidenceTests(unittest.TestCase):
             self.assertEqual(report["read_budget_charged_bytes"], 100)
             self.assertIsNone(report["phase_index_document"])
             self.assertTrue(report["missing_or_truncated_are_not_results"])
+
+    def test_realistic_large_reference_has_a_separate_bounded_capacity(self):
+        with tempfile.TemporaryDirectory() as root_name:
+            output, result, _ = fixture(Path(root_name))
+            name = "qualification.evidence/reference-names.worker.json"
+            path = output.with_suffix(".cold") / name
+            write_json(path, {"family": "names", "reference": "x" * (evidence.FILE_BYTES + 1),
+                              "reference_sha256": "6" * 64, "wall_elapsed_ns": 987})
+            report = evidence.cold_failure_evidence(output, result)
+            row = report["files"][name]
+            self.assertGreater(row["source_bytes"], evidence.FILE_BYTES)
+            self.assertLessEqual(row["captured_bytes"], evidence.REFERENCE_BYTES)
+            self.assertTrue(row["complete_file"])
+            reference = next(item["recorded_reference"] for item in report["reference_observations"]
+                             if item["family"] == "names")
+            self.assertEqual(reference["reference_sha256"], "6" * 64)
+            self.assertEqual(reference["wall_elapsed_ns"], 987)
+
+    def test_seed_identity_is_captured_before_reference_budget_exhaustion(self):
+        with tempfile.TemporaryDirectory() as root_name:
+            output, result, _ = fixture(Path(root_name))
+            for family in ("exports", "names"):
+                write_json(output.with_suffix(".cold") / ("qualification.evidence/reference-" + family + ".worker.json"),
+                           {"family": family, "reference": "x" * 700000})
+            with patch.object(evidence, "TOTAL_BYTES", evidence.FILE_BYTES):
+                report = evidence.cold_failure_evidence(output, result)
+            self.assertEqual(report["captured_bytes"], evidence.FILE_BYTES)
+            self.assertEqual(report["generation_observations"][0]["recorded_identity"]["artifact_sha256"], "5" * 64)
+            self.assertTrue(report["files"]["qualification.evidence/reference-names.worker.json"]["truncated"])
+
+    def test_reference_exact_and_exceeded_capacity_remain_distinct(self):
+        with tempfile.TemporaryDirectory() as root_name:
+            output, result, _ = fixture(Path(root_name))
+            name = "qualification.evidence/reference-names.worker.json"
+            path = output.with_suffix(".cold") / name
+            prefix = b'{"family":"names","reference":"'
+            suffix = b'","reference_sha256":"' + b"7" * 64 + b'"}'
+            raw = prefix + b"x" * (evidence.REFERENCE_BYTES - len(prefix) - len(suffix)) + suffix
+            self.assertEqual(len(raw), evidence.REFERENCE_BYTES)
+            for extra in (b"", b" "):
+                with self.subTest(extra=len(extra)):
+                    path.write_bytes(raw + extra)
+                    report = evidence.cold_failure_evidence(output, result)
+                    row = report["files"][name]
+                    reference = next(item["recorded_reference"] for item in report["reference_observations"]
+                                     if item["family"] == "names")
+                    self.assertEqual(row["complete_file"], not extra)
+                    self.assertEqual(row["captured_bytes"], evidence.REFERENCE_BYTES)
+                    if extra:
+                        self.assertIsNone(reference)
+                        self.assertNotIn("source_sha256", row)
+                    else:
+                        self.assertEqual(reference["reference_sha256"], "7" * 64)
 
     def test_log_tail_is_explicitly_a_slice(self):
         with tempfile.TemporaryDirectory() as root_name:

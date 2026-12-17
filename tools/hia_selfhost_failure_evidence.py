@@ -19,7 +19,8 @@ EVIDENCE_ENV = "HIA_SELFHOST_COLD_FAILURE_EVIDENCE"
 SCHEMA = "hepta.hia.cold-failure-evidence.v1"
 INDEX_BYTES = 65536
 FILE_BYTES = 1 << 20
-TOTAL_BYTES = 8 << 20
+REFERENCE_BYTES = 4 << 20
+TOTAL_BYTES = 24 << 20
 LOG_BYTES = 4096
 SUMMARY_BYTES = 1 << 20
 
@@ -163,8 +164,10 @@ def cold_failure_evidence(output, result, *, destination=None):
     directory = output.with_suffix(".cold")
     report.update(capture_state="observed_after_owned_cleanup",
                   limits={"phase_index_bytes": INDEX_BYTES, "ordinary_file_bytes": FILE_BYTES,
+                          "reference_worker_bytes": REFERENCE_BYTES,
                           "total_captured_bytes": TOTAL_BYTES, "log_tail_bytes": LOG_BYTES,
-                          "summary_bytes": SUMMARY_BYTES})
+                          "summary_bytes": SUMMARY_BYTES,
+                          "fixed_candidate_files": 15 + 4 * len(QUALIFICATION_FAMILIES) + len(PHASE_REFERENCE_FILES)})
     budget, captured, inventory = {"remaining": TOTAL_BYTES}, {}, {}
 
     def take(relative, *, maximum=FILE_BYTES, tail=False, source=None):
@@ -203,13 +206,8 @@ def cold_failure_evidence(output, result, *, destination=None):
                                "started_monotonic_ns", "completed_monotonic_ns", "wall_elapsed_ns",
                                "archive_completed_monotonic_ns", "report_sha256"))})
     report["phase_observations"] = phases
-    references = []
-    for family in (*PHASE_REFERENCE_FILES, "core"):
-        document = take("qualification.evidence/reference-" + family + ".worker.json")
-        references.append({"family": family, "recorded_reference": _fields(document, (
-            "schema", "family", "before_B0", "source_manifest_sha256", "reference_sha256",
-            "worker_pid", "wall_elapsed_ns"))})
-    report["reference_observations"] = references
+    # Preserve small seed/generation identities before the large reference
+    # payloads. The observed fixed inventory includes reference files >3 MiB.
     generations = []
     for label in ("B0", "B1", "B2", "B3", "M1", "M2", "M3"):
         document = take("qualification.evidence/" + label + ".receipt.json")
@@ -217,6 +215,14 @@ def cold_failure_evidence(output, result, *, destination=None):
             "status", "source_sha256", "artifact_sha256", "produced_sha256", "image_sha256",
             "produced_bytes", "wall_elapsed_ns", "seed_only", "support_contract_sha256"))})
     report["generation_observations"] = generations
+    references = []
+    for family in (*PHASE_REFERENCE_FILES, "core"):
+        document = take("qualification.evidence/reference-" + family + ".worker.json",
+                        maximum=REFERENCE_BYTES)
+        references.append({"family": family, "recorded_reference": _fields(document, (
+            "schema", "family", "before_B0", "source_manifest_sha256", "reference_sha256",
+            "worker_pid", "wall_elapsed_ns"))})
+    report["reference_observations"] = references
     report["files"] = inventory
     report["captured_bytes"] = sum(len(data) for data in captured.values())
     report["read_budget_charged_bytes"] = TOTAL_BYTES - budget["remaining"]

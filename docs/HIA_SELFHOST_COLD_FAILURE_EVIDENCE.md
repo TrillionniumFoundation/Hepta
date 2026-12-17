@@ -46,13 +46,23 @@ disappear, so durable raw bytes require the explicit destination.
 | --- | ---: | --- |
 | Existing phase-index JSON | 65,536 bytes | Complete document only when all bytes fit and parse; existing pending/completed states remain unchanged |
 | Each phase request and process receipt | 65,536 bytes each | Existing request presence and recorded worker start, completion, elapsed and archive-completion times |
-| Existing reference workers and B0/B1/B2/B3/M1/M2/M3 receipts | 1 MiB each | Existing source/artifact identity, reference digest and available elapsed values |
+| Existing B0/B1/B2/B3/M1/M2/M3 receipts | 1 MiB each | Existing source/artifact identity and available elapsed values, captured before reference payloads |
+| Existing reference workers | 4 MiB each | Existing source identity, reference digest and available elapsed values |
 | Original outer result, owner receipt/request and cold request | 1 MiB each | Original failed result, cleanup evidence and request/source identity |
 | stdout/stderr | Last 4,096 bytes each | A declared slice when the file is larger |
-| All captured source bytes | 8 MiB total | Charged before each read, including a read later rejected as changed |
+| All captured source bytes | 24 MiB total | Charged before each read, including a read later rejected as changed |
 | Persisted summary | 1 MiB | Larger summaries fail retention explicitly without changing qualification |
+| Candidate filenames | 107 in the fixed current inventory | No recursive directory scan or report-selected file paths |
 
-The phase index is captured first. All candidate filenames come from the closed
+The phase index is captured first. Small seed/generation identities precede
+reference payloads, so a large reference cannot consume their remaining budget.
+The retained passing `fb81`/`bf5409` pair
+([run 50052040842](https://github.com/TrillionniumFoundation/Hepta/actions/runs/50052040842),
+artifact `17122056526`) contains 17 reference worker records
+totalling 15,983,197 bytes; the largest is 3,398,865 bytes. The separate 4 MiB
+reference and 24 MiB aggregate diagnostic bounds accommodate that actual
+inventory. This is a capture budget, not a change to the 180/3-second cold limits
+or any native execution budget. Every candidate filename comes from the closed
 qualification inventory; paths supplied inside a child report are never opened.
 Each ordinary file is held while reading, with owner, type, link count and
 metadata checked before and after. Symlinks and FIFOs are rejected. A truncated
