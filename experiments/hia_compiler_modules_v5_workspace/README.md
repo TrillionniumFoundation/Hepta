@@ -4,7 +4,7 @@ This separate experiment accepts a caller-partitioned `hepta.hia.core-workspace.
 
 ## Current status
 
-The initial implementation and pure controls are source drafts. No successful test, new native call or workspace qualification is claimed by this source checkpoint. Future observation reports must identify the exact source-map bytes, original owner-copy input and new owned process; an older fixed 140-function experiment is not evidence that this generic input path ran.
+The generic four-module path has a new compile-only observation: ten calls to the four fixed HIA owners completed under the existing 20-second owner deadline, with cleanup and ECHILD confirmed. The parent bound all ten products to their exact guarded native outputs; the resulting target was not loaded or executed. The original fourteen protocol controls and eight publication-binding controls pass. This qualifies only the observed explicit input and source map, not ordinary MCP ingress, full cold startup, all inputs or retirement of the host implementation. Exact observation identities are retained with the run evidence.
 
 ## Explicit input contract
 
@@ -40,7 +40,7 @@ The structural checks are admission upper bounds, not a guarantee that every inp
 4. Verify the complete resolved Core containing every original function body before constructing any per-module wire input.
 5. Follow the actual native graph order. For each module, derive exact import signatures from its admitted original targets, execute the HIA frontend, compare its actual packet with the independent host framing/rendering, then execute the HIA object producer.
 6. Execute the HIA linker with those exact objects. Bind its resulting ABI descriptor and public wrapper to the retained entry object/symbol.
-7. After the dedicated process owner confirms leader reaping, ECHILD, complete cleanup, no remaining children and no errors, reconcile the new guarded files and their original physical identities. Publish a `COMPILE_ONLY_PASS` report only for the fully completed path.
+7. After the dedicated process owner confirms leader reaping, ECHILD, complete cleanup, no remaining children and no errors, reconcile the new guarded files and their original physical identities. Independently reconstruct the admitted workspace plan, require every retained graph result, frontend packet, object and linked payload to equal its own actual output prefix, and bind every next-stage input to the preceding product. Check that the object/linker tails remain untouched and retain the ABI/object checks. Publish a `COMPILE_ONLY_PASS` report only for the fully completed path.
 
 Host framing and whole-Core checking remain part of the implementation. The host comparison constructs source assembly and transport bytes; it does not emit target machine code or replace a rejected native producer. The linked target is stored as `compiled.linked`, `compiled.elf` and `compiled.abi`. It is neither mapped executable nor called. Its ELF OS entry remains the existing deliberate trap.
 
@@ -71,9 +71,10 @@ Run pure protocol controls from a source checkout with its normal Python depende
 
 ```sh
 python -I -B experiments/hia_compiler_modules_v5_workspace/test_workspace_protocol.py
+python -I -B experiments/hia_compiler_modules_v5_workspace/test_publication_binding.py
 ```
 
-These controls construct explicitly synthetic graph results to test binding and refusal logic. They do not load an HIA image, execute machine code, or qualify the pipeline.
+These controls construct explicitly synthetic graph results and output fixtures to test binding and refusal logic. Publication controls deliberately use a fake structural transport check: changing a product and updating its summary must still fail against the original output bytes. They do not load an HIA image, execute machine code, or qualify the pipeline.
 
 On a Linux x86-64 host, invoke one explicit compile attempt in a new output directory outside the repository:
 
