@@ -362,6 +362,22 @@ def ready(s:readbuf,w:mutbuf,i:u64) -> u64:
     return 1
 
 def schedule(s:readbuf,o:mutbuf,w:mutbuf,p:u64,r:u64) -> u32:
+    if p == 305:
+        return call(o,w,306,228,1,1400,0,0,0,0,12)
+    if p == 306:
+        if failed(r):
+            return finish(o,w,74)
+        now = get(w,1400)*1000000000+get(w,1408)
+        if now >= uint(s,16,8) or now < uint(s,88,8):
+            return finish(o,w,124)
+        put(w,2120,now)
+        return call(o,w,307,61,18446744073709551615,1440,1,0,0,0,12)
+    if p == 307:
+        if r == 0:
+            put(w,1500,0)
+            put(w,1508,1000000)
+            return call(o,w,304,35,1500,0,0,0,0,0,3)
+        p = 302
     if p == 300:
         return call(o,w,301,228,1,1400,0,0,0,0,12)
     if p == 301:
@@ -432,7 +448,7 @@ def schedule(s:readbuf,o:mutbuf,w:mutbuf,p:u64,r:u64) -> u32:
     if p == 304:
         if failed(r) and r != 18446744073709551612:
             return finish(o,w,74)
-        return resume(s,o,w,300)
+        return resume(s,o,w,305)
     return finish(o,w,65)
 
 def phase_name(s:readbuf,w:mutbuf,archive:u64) -> u64:

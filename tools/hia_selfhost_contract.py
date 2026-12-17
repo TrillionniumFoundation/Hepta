@@ -5260,6 +5260,9 @@ SOURCE_FILES = (
     'examples/hia_bootstrap/private_backend_capacity_reference.hepta',
     'tools/generate_hia_core_private_capacity.py',
     'tools/qualify_hia_core_private_capacity.py',
+    # Fixed cold-master wait-zero source and bounded component evidence.
+    'docs/hia_cold_master_wait_zero.md',
+    'evidence/hia/cold-master-waitzero-v1/actual-summary.json',
 )
 
 
