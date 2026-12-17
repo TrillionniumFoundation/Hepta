@@ -16,6 +16,11 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests
       - name: Separate keyword-module source and workspace controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_keyword_modules tests.test_hia_selfhost_keyword_delivery.KeywordDeliverySourceTests tests.test_hia_selfhost_keyword_child_snapshot
+      - name: Explicit module workspace source and publication bindings
+        run: |
+          python -I -B experiments/hia_compiler_modules_v5_workspace/test_workspace_protocol.py
+          python -I -B experiments/hia_compiler_modules_v5_workspace/test_publication_binding.py
+          python -I -B experiments/hia_compiler_modules_v5_workspace/test_source_owner_admission.py
       - name: Hosted macOS arm64 scalar object source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_scalar
       - name: Hosted Android arm64 scalar object source controls
@@ -261,6 +266,11 @@ jobs:
       - name: Execute locked Rust shadow and v9 word-memory semantics
         run: cargo test --locked --manifest-path rust/hia-core-shadow/Cargo.toml
       - run: python -B tools/replay_hia_selfhost_cold.py --output "$RUNNER_TEMP/hia-cold.json"
+      - name: Current-source explicit workspace owners and native compilation
+        run: >-
+          python -I -B experiments/hia_compiler_modules_v5_workspace/run_qualification.py
+          --cold-report "$RUNNER_TEMP/hia-cold.json"
+          --output "$RUNNER_TEMP/hia-workspace-source-qualification"
       - name: Native inherited-fd exact transfers and resumable progress
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_fd_transfer.FdTransferNativeTests
         env:
@@ -1147,6 +1157,7 @@ jobs:
             ${{ runner.temp }}/hia-retirement-state/
             ${{ runner.temp }}/hia-slot-ledger/
             ${{ runner.temp }}/hia-source-build/
+            ${{ runner.temp }}/hia-workspace-source-qualification/
             ${{ runner.temp }}/json-wire-cache-fixture/
             ${{ runner.temp }}/json-wire-entry-fixture/
             ${{ runner.temp }}/json-wire-fixture/

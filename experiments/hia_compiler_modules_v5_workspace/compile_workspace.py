@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path
 import resource
+import struct
 import sys
 import time
 import traceback
@@ -220,14 +221,129 @@ def reconcile_mutable_files(output, report, selection):
     return len(rows) * 2
 
 
-def compile_workspace(workspace_path, entry, archive_path, output):
+def reconcile_compiled_result(output, observed, selection, transport, entry, workspace_raw):
+    """Bind published bytes to completed calls, after original-owner cleanup.
+
+    A matching child summary or an ABI-valid payload cannot substitute for the
+    exact prefix retained in that call's original guarded output file. This is
+    read-only admission; neither this function nor its checks load the target.
+    The caller must first reconcile all mutable files and their custody.
+    """
+    from experiments.hia_compiler_modules_v5_workspace.workspace_protocol import (
+        capture_workspace, bind_graph_result,
+    )
+    from experiments.hia_compiler_modules_v5_workspace.pipeline import expected_packet
+
+    calls, result = observed["observations"], observed["result"]
+    modules = result["modules"]
+    require(type(modules) is list and 1 <= len(modules) <= 64
+            and len(calls) == observed["completed_native_calls"] == 2 * len(modules) + 2
+            and type(result["graph_sequence"]) is int and result["graph_sequence"] == 0
+            and type(result["linker_sequence"]) is int and result["linker_sequence"] == len(calls) - 1
+            and result["workspace_sha256"] == digest(workspace_raw)
+            and result["status"] == "NATIVE_WORKSPACE_COMPILED_UNEXECUTED"
+            and result["target_image_loaded"] is False and result["target_image_executed"] is False,
+            "completed workspace product inventory differs")
+
+    def read(name, limit):
+        return selection.capture_file(output / name, limit).raw
+
+    def bind_call(index, role, source_raw, product):
+        row = calls[index]
+        require(type(row["sequence"]) is int and row["sequence"] == index and row["role"] == role
+                and type(row["core_u32"]) is int and row["core_u32"] == len(product)
+                and row["source_bytes"] == len(source_raw) and row["source_sha256"] == digest(source_raw),
+                "native product call extent, role or input differs")
+        stem = "call-" + str(index).zfill(3)
+        require(read(stem + ".input.bin", 8 << 20) == source_raw,
+                "native product input differs from the preceding phase")
+        filename = "owned-workspace-" + str(index).zfill(3) + "-output.bin"
+        require(row["output_storage"] == filename, "native product output name differs")
+        actual = selection.capture_file(output / filename, (64 << 20) + 96)
+        dev, ino, mode, uid, gid, nlink, size, _mtime, _ctime = actual.identity
+        require(canonical({"dev": dev, "ino": ino, "mode": mode, "uid": uid,
+                           "gid": gid, "nlink": nlink, "size": size}) == canonical(row["output_identity"])
+                and len(actual.raw) == row["output_bytes"] + 32
+                and actual.raw[:16] == b"\xa7" * 16 and actual.raw[-16:] == b"\x7a" * 16
+                and digest(actual.raw[16:-16]) == row["output_sha256"],
+                "native product original output backing differs")
+        body = actual.raw[16:-16]
+        require(0 < len(product) <= len(body) and body[:len(product)] == product,
+                "retained product differs from actual native output bytes")
+        if role in ("object", "linker"):
+            require(body[len(product):] == b"\xa5" * (len(body) - len(product)),
+                    "native product untouched output tail differs")
+
+    captured = capture_workspace(workspace_raw, entry=entry)
+    facts = read("graph.facts.bin", 8 << 20)
+    graph_result = read("graph.result.bin", 1 << 20)
+    require(facts == captured.facts, "native graph facts differ from captured workspace")
+    bind_call(0, "graph", facts, graph_result)
+    plan = bind_graph_result(captured, graph_result)
+    require(len(plan.modules) == len(modules)
+            and read("complete-core.json", 64 << 20) == plan.canonical_core
+            and read("workspace-binding.json", 1 << 20) == plan.binding_json
+            and canonical(result["graph"]) == canonical(json.loads(plan.binding_json)),
+            "published workspace plan differs from actual graph output")
+    objects = []
+    for ordinal, (module, row) in enumerate(zip(plan.modules, modules, strict=True)):
+        stem = "module-" + str(ordinal).zfill(3)
+        module_wire = read(stem + ".wire.json", 8 << 20)
+        packet = read(stem + ".packet", 1 << 20)
+        obj = read(stem + ".o", 1 << 20)
+        frontend_sequence, object_sequence = 2 * ordinal + 1, 2 * ordinal + 2
+        require(type(row["frontend_sequence"]) is int and row["frontend_sequence"] == frontend_sequence
+                and type(row["object_sequence"]) is int and row["object_sequence"] == object_sequence
+                and row["source_index"] == module.source_index and row["module"] == module.module
+                and row["public"] is module.public
+                and canonical(row["declared_budget"]) == canonical(json.loads(module.budget_json))
+                and module_wire == module.wire
+                and row["wire_bytes"] == len(module_wire) and row["wire_sha256"] == digest(module_wire)
+                and row["packet_bytes"] == len(packet) and row["packet_sha256"] == digest(packet)
+                and row["object_bytes"] == len(obj) and row["object_sha256"] == digest(obj)
+                and row["frontend_equals_independent_frame"] is True
+                and packet == expected_packet(module.wire, transport.MAGIC),
+                "retained module differs from admitted workspace plan")
+        bind_call(frontend_sequence, "frontend", module_wire, packet)
+        bind_call(object_sequence, "object", packet, obj)
+        objects.append(obj)
+    objects = tuple(objects)
+    symbol = transport.public_entry_symbol(entry)
+    frame = (struct.pack("<4Q", transport.LINK_MAGIC, len(objects), len(symbol), 3) + symbol
+             + b"".join(struct.pack("<Q", len(obj)) + obj for obj in objects))
+    require(read("linker.input.bin", 8 << 20) == frame,
+            "retained linker input differs from actual native objects")
+    payload = read("compiled.linked", 8 << 20)
+    bind_call(len(calls) - 1, "linker", frame, payload)
+    image = read("compiled.elf", 8 << 20)
+    descriptor = read("compiled.abi", 256)
+    actual_image, actual_descriptor, abi = transport.unpack_linked(payload, objects, symbol)
+    require(image == actual_image and descriptor == actual_descriptor
+            and canonical(abi) == canonical(result["entry"])
+            and len(payload) == result["linked_payload_bytes"] and digest(payload) == result["linked_payload_sha256"]
+            and len(image) == result["linked_image_bytes"] and digest(image) == result["linked_image_sha256"]
+            and digest(descriptor) == result["descriptor_sha256"],
+            "retained compiled target differs from its exact native output/object/descriptor binding")
+    return len(calls)
+
+
+def compile_workspace(workspace_path, entry, archive_path, output, *, owners_build=None, owners_build_sha256=None):
+    require((archive_path is None) != (owners_build is None)
+            and (owners_build is not None or owners_build_sha256 is None),
+            "exactly one original archive or explicit source-build selection required")
+    require(owners_build is None or type(owners_build_sha256) is str,
+            "explicit source-build report digest required")
     output = output.resolve()
     require(output != ROOT and ROOT not in output.parents, "output must be outside the repository")
     output.mkdir(parents=True, mode=0o700, exist_ok=False)
     transport, selection, _pipeline = bootstrap(output)
     workspace = selection.capture_file(workspace_path.resolve(strict=True), 8 << 20)
     save(output / "workspace.json", workspace.raw)
-    owner_pin = selection.prepare_owner_copy(archive_path.resolve(strict=True), output / "owners")
+    if owners_build is None:
+        owner_pin = selection.prepare_owner_copy(archive_path.resolve(strict=True), output / "owners")
+    else:
+        from experiments.hia_compiler_modules_v5_workspace.owner_build import prepare_owner_copy
+        owner_pin = prepare_owner_copy(owners_build.resolve(strict=True), output / "owners", owners_build_sha256)
     pin_raw, sources = source_snapshot(selection)
     check_import_origins(pin_raw)
     save(output / "source-map.json", pin_raw)
@@ -276,21 +392,8 @@ def compile_workspace(workspace_path, entry, archive_path, output):
                 and selection.capture_file(output / "workspace.json", 8 << 20).raw == workspace.raw,
                 "private request or input capture changed")
         if observed["status"] == "NATIVE_WORKSPACE_COMPILED_UNEXECUTED":
-            result = observed["result"]
-            payload = selection.capture_file(output / "compiled.linked", 8 << 20)
-            image = selection.capture_file(output / "compiled.elf", 8 << 20)
-            descriptor = selection.capture_file(output / "compiled.abi", 256)
-            objects = tuple(selection.capture_file(output / ("module-" + str(i).zfill(3) + ".o"), 1 << 20).raw
-                            for i in range(len(result["modules"])))
-            for obj, row in zip(objects, result["modules"], strict=True):
-                require(digest(obj) == row["object_sha256"], "retained compiled module object differs")
-            actual_image, actual_descriptor, abi = transport.unpack_linked(
-                payload.raw, objects, transport.public_entry_symbol(entry))
-            require(image.raw == actual_image and descriptor.raw == actual_descriptor
-                    and canonical(abi) == canonical(result["entry"])
-                    and digest(payload.raw) == result["linked_payload_sha256"]
-                    and digest(image.raw) == result["linked_image_sha256"],
-                    "retained compiled target differs from its exact object/descriptor binding")
+            bound = reconcile_compiled_result(output, observed, selection, transport, entry, workspace.raw)
+            report["native_products_bound_to_actual_owner_outputs"] = bound
             report["status"] = "COMPILE_ONLY_PASS"
         else:
             require(observed["status"] == "WORKSPACE_REJECTED" and observed["result"] is None,
@@ -311,7 +414,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", type=Path)
     parser.add_argument("--entry")
-    parser.add_argument("--owners-archive", type=Path)
+    owners = parser.add_mutually_exclusive_group()
+    owners.add_argument("--owners-archive", type=Path)
+    owners.add_argument("--owners-build", type=Path)
+    parser.add_argument("--owners-build-sha256")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--child", type=Path)
     parser.add_argument("--request-sha256")
@@ -320,9 +426,10 @@ def main():
         child(args.child, args.request_sha256)
         return
     require(args.workspace is not None and args.entry is not None
-            and args.owners_archive is not None and args.output is not None,
-            "explicit workspace, public entry, original owner archive and new output are required")
-    report = compile_workspace(args.workspace, args.entry, args.owners_archive, args.output)
+            and (args.owners_archive is not None or args.owners_build is not None) and args.output is not None,
+            "explicit workspace, public entry, selected owners and new output are required")
+    report = compile_workspace(args.workspace, args.entry, args.owners_archive, args.output,
+                               owners_build=args.owners_build, owners_build_sha256=args.owners_build_sha256)
     print(json.dumps({"status": report["status"], "output": str(args.output.resolve())}, sort_keys=True))
     if report["status"] != "COMPILE_ONLY_PASS":
         raise SystemExit(2)

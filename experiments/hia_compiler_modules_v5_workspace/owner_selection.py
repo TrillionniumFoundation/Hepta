@@ -218,6 +218,9 @@ def capture_owner_copy(folder, expected_sha256, repository):
     manifest_file = capture_file(folder / "owner-copy.json", 65536)
     require(digest(manifest_file.raw) == expected_sha256, "selected owner copy digest differs")
     manifest = json.loads(manifest_file.raw)
+    if manifest.get("schema") == "hepta.audit.explicit-workspace-source-built-owner-copy.v1":
+        from .owner_build import capture_owner_copy as capture_source_built_copy
+        return capture_source_built_copy(folder, manifest_file, repository)
     require(set(manifest) == {"schema", "archive_bytes", "archive_sha256", "original_observation_sha256",
                 "file_pins", "copied_bytes_restore_original_process_or_inode_custody",
                 "historical_guarded_outputs_checked", "native_code_executed", "full_cold_qualification_passed"}
