@@ -1,6 +1,8 @@
 """Adversarial source identity and clean export checks for Selfhost-Core."""
 from __future__ import annotations
 
+from contextlib import ExitStack
+import errno
 from hashlib import sha256
 import json
 import os
@@ -9,6 +11,7 @@ import platform
 import shutil
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
 
 from tools.hia_selfhost_contract import (CONTRACT_PATH, PROFILE, ROOT,
                                        validate_contract)
@@ -17,6 +20,133 @@ from tools.hia_selfhost_failure_evidence import EVIDENCE_ENV, cold_failure_evide
 
 
 class SelfhostContractTests(unittest.TestCase):
+    def _qualification_host_refused(self, changes, message):
+        from tools import qualify_hia_selfhost as qualification
+        with tempfile.TemporaryDirectory() as temporary, ExitStack() as stack:
+            output = Path(temporary) / "qualification.json"
+            # Model the declared host for isolated absent-API controls. Actual
+            # kernel-probe controls below require a real supported Linux host.
+            for change in (
+                patch.object(qualification.platform, "system", return_value="Linux"),
+                patch.object(qualification.platform, "machine", return_value="x86_64"),
+                patch.object(qualification.shutil, "which", return_value="/usr/bin/ld"),
+                patch.object(os, "memfd_create", getattr(os, "memfd_create", Mock()), create=True),
+                patch.object(os, "MFD_ALLOW_SEALING", 2, create=True),
+                patch.object(os, "RTLD_LOCAL", 0, create=True),
+                patch.object(os, "RTLD_NOW", 2, create=True),
+                *changes,
+            ):
+                stack.enter_context(change)
+            later = [stack.enter_context(patch.object(qualification, name,
+                         side_effect=AssertionError("later qualification work: " + name)))
+                     for name in ("validate_contract", "source_manifest", "build_seed", "compile_stage", "invoke")]
+            references = stack.enter_context(patch("tools.hia_selfhost_references.build_references",
+                                      side_effect=AssertionError("independent references started")))
+            child = stack.enter_context(patch("subprocess.Popen", side_effect=AssertionError("child started")))
+            with self.assertRaisesRegex(RuntimeError, message):
+                qualification.qualify(output)
+            for effect in (*later, references, child):
+                effect.assert_not_called()
+            self.assertEqual(list(Path(temporary).iterdir()), [])
+
+    def _qualification_reference_boundary(self):
+        from tools import qualify_hia_selfhost as qualification
+        class ReferencesReached(RuntimeError):
+            pass
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "qualification.json"
+            with (patch.object(qualification, "validate_contract", return_value={}),
+                  patch.object(qualification, "source_manifest", return_value={}),
+                  patch("tools.hia_selfhost_references.build_references", side_effect=ReferencesReached) as references,
+                  patch.object(qualification, "build_seed", side_effect=AssertionError("seed started")) as seed,
+                  patch.object(qualification, "invoke", side_effect=AssertionError("native invocation")) as invoke,
+                  patch("subprocess.Popen", side_effect=AssertionError("child started")) as child):
+                with self.assertRaises(ReferencesReached):
+                    qualification.qualify(output)
+                references.assert_called_once()
+                seed.assert_not_called()
+                invoke.assert_not_called()
+                child.assert_not_called()
+                self.assertTrue(output.with_suffix(".evidence").is_dir())
+
+    def test_qualification_missing_memfd_or_loader_flags_refuses_before_work(self):
+        for name in ("memfd_create", "MFD_ALLOW_SEALING", "RTLD_LOCAL", "RTLD_NOW"):
+            with self.subTest(name=name):
+                self._qualification_host_refused(
+                    [patch.object(os, name, None, create=True)], "os\\." + name)
+
+    def test_qualification_missing_fcntl_refuses_before_work(self):
+        import sys
+        self._qualification_host_refused(
+            [patch.dict(sys.modules, {"fcntl": None})], "stdlib loader support.*fcntl")
+
+    def test_qualification_kernel_memfd_refusal_precedes_references(self):
+        self._qualification_host_refused(
+            [patch.object(os, "memfd_create", side_effect=OSError(errno.ENOSYS, "memfd unavailable"), create=True)],
+            "sealed memfd native loader.*memfd unavailable")
+
+    @unittest.skipUnless(platform.system() == "Linux" and callable(getattr(os, "memfd_create", None)),
+                         "actual Linux sealed memfd probe required")
+    def test_qualification_seal_failure_closes_probe_before_work(self):
+        import fcntl
+        created, create = [], os.memfd_create
+        def tracked_create(*args):
+            fd = create(*args)
+            created.append(fd)
+            return fd
+        self._qualification_host_refused(
+            [patch.object(os, "memfd_create", side_effect=tracked_create),
+             patch.object(fcntl, "fcntl", side_effect=OSError(errno.EPERM, "sealing denied"))],
+            "sealed memfd native loader.*sealing denied")
+        self.assertEqual(len(created), 1)
+        with self.assertRaises(OSError) as closed:
+            os.fstat(created[0])
+        self.assertEqual(closed.exception.errno, errno.EBADF)
+
+    @unittest.skipUnless(platform.system() == "Linux" and callable(getattr(os, "memfd_create", None)),
+                         "actual Linux sealed memfd probe required")
+    def test_qualification_incomplete_seals_refuse_and_close_probe(self):
+        import fcntl
+        created, create, real_fcntl = [], os.memfd_create, fcntl.fcntl
+        def tracked_create(*args):
+            fd = create(*args)
+            created.append(fd)
+            return fd
+        def incomplete(fd, command, *args):
+            return 0 if command == getattr(fcntl, "F_GET_SEALS", 1034) else real_fcntl(fd, command, *args)
+        self._qualification_host_refused(
+            [patch.object(os, "memfd_create", side_effect=tracked_create),
+             patch.object(fcntl, "fcntl", side_effect=incomplete)], "kernel did not retain all required seals")
+        self.assertEqual(len(created), 1)
+        with self.assertRaises(OSError) as closed:
+            os.fstat(created[0])
+        self.assertEqual(closed.exception.errno, errno.EBADF)
+
+    @unittest.skipUnless(platform.system() == "Linux" and callable(getattr(os, "memfd_create", None)),
+                         "actual Linux sealed memfd probe required")
+    def test_qualification_missing_proc_fd_refuses_before_work(self):
+        self._qualification_host_refused(
+            [patch("builtins.open", side_effect=FileNotFoundError(errno.ENOENT, "/proc/self/fd unavailable"))],
+            "sealed memfd native loader.*proc/self/fd unavailable")
+
+    @unittest.skipUnless(platform.system() == "Linux" and platform.machine().lower() in {"x86_64", "amd64"}
+                         and callable(getattr(os, "memfd_create", None)) and shutil.which("ld"),
+                         "actual Linux x86-64 sealed loader host required")
+    def test_qualification_supported_host_enters_original_reference_flow(self):
+        self._qualification_reference_boundary()
+
+    @unittest.skipUnless(platform.system() == "Linux" and platform.machine().lower() in {"x86_64", "amd64"}
+                         and callable(getattr(os, "memfd_create", None)) and shutil.which("ld"),
+                         "actual Linux x86-64 sealed loader host required")
+    def test_qualification_missing_python_seal_names_keeps_existing_uapi_path(self):
+        import fcntl
+        import sys
+        from types import ModuleType
+        without_names = ModuleType("fcntl")
+        without_names.fcntl = fcntl.fcntl
+        with patch.dict(sys.modules, {"fcntl": without_names}):
+            self._qualification_reference_boundary()
+
     def test_hosted_agent_discovery_resources_are_in_actual_source_identity(self):
         from hepta.hia_agent_contract import DISCOVERY_FILES
         declared = validate_contract()["source_identity"]["files"]

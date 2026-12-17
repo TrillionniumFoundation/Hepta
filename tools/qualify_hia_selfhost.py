@@ -791,10 +791,64 @@ def _collect_qualification_phases(directory, scheduled):
     return [results[position] for position in range(len(scheduled))]
 
 
-def qualify(output):
-    output = Path(output).resolve()
+def _require_native_loader_host():
+    """Check cheap actual child prerequisites before references or seed work.
+
+    The data-only memfd probe does not map or execute a candidate. It does not
+    replace native qualification or predict later resource/time-limit results.
+    """
     if platform.system() != "Linux" or platform.machine().lower() not in {"x86_64", "amd64"} or not shutil.which("ld"):
         raise RuntimeError("the explicit B0 profile requires Linux x86-64 and GNU ld")
+    prefix = "the explicit B0 profile requires the sealed memfd native loader: "
+    if not callable(getattr(os, "memfd_create", None)):
+        raise RuntimeError(prefix + "this Python interpreter lacks os.memfd_create")
+    for name in ("MFD_ALLOW_SEALING", "RTLD_LOCAL", "RTLD_NOW"):
+        if type(getattr(os, name, None)) is not int:
+            raise RuntimeError(prefix + "this Python interpreter lacks os." + name)
+    try:
+        import ctypes
+        import fcntl
+        import mmap
+        import resource
+    except ImportError as error:
+        raise RuntimeError(prefix + "stdlib loader support is unavailable: " + str(error)) from error
+    if (sys.byteorder != "little" or any(ctypes.sizeof(kind) != 8 for kind in
+                                        (ctypes.c_void_p, ctypes.c_long, ctypes.c_size_t))):
+        raise RuntimeError(prefix + "little-endian LP64 is required")
+    if not callable(getattr(fcntl, "fcntl", None)):
+        raise RuntimeError(prefix + "Python fcntl.fcntl is unavailable")
+    if (not callable(getattr(mmap, "mmap", None))
+            or any(type(getattr(mmap, name, None)) is not int for name in ("PROT_READ", "PROT_WRITE", "PROT_EXEC"))
+            or not callable(getattr(resource, "setrlimit", None))
+            or any(type(getattr(resource, name, None)) is not int for name in
+                   ("RLIMIT_CORE", "RLIMIT_CPU", "RLIMIT_AS", "RLIMIT_STACK", "RLIMIT_FSIZE", "RLIMIT_NOFILE"))):
+        raise RuntimeError(prefix + "Python mapping/resource-limit APIs are unavailable")
+    libc = ctypes.CDLL(None)
+    if any(not callable(getattr(libc, name, None)) for name in ("prctl", "mprotect")):
+        raise RuntimeError(prefix + "libc prctl/mprotect is unavailable")
+    fd = None
+    try:
+        fd = os.memfd_create("hia-selfhost-preflight", os.MFD_ALLOW_SEALING)
+        probe = b"hia sealed-loader preflight\n"
+        if os.write(fd, probe) != len(probe):
+            raise RuntimeError(prefix + "short memfd write")
+        # Match the child's Linux UAPI fallback when Python omits these names.
+        fcntl.fcntl(fd, getattr(fcntl, "F_ADD_SEALS", 1033), 0x0f)
+        if fcntl.fcntl(fd, getattr(fcntl, "F_GET_SEALS", 1034)) & 0x0f != 0x0f:
+            raise RuntimeError(prefix + "kernel did not retain all required seals")
+        with open("/proc/self/fd/" + str(fd), "rb") as stream:
+            if stream.read(len(probe) + 1) != probe:
+                raise RuntimeError(prefix + "sealed /proc/self/fd readback differs")
+    except (OSError, ValueError, TypeError) as error:
+        raise RuntimeError(prefix + str(error)) from error
+    finally:
+        if fd is not None:
+            os.close(fd)
+
+
+def qualify(output):
+    _require_native_loader_host()
+    output = Path(output).resolve()
     contract = validate_contract()
     before = source_manifest()
     started = time.monotonic_ns()
