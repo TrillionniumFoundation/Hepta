@@ -6,6 +6,7 @@ current-source cold compiler and forbid the selected owners' hosted fallbacks.
 from __future__ import annotations
 
 from contextlib import ExitStack
+from copy import deepcopy
 from hashlib import sha256
 import json
 import os
@@ -330,7 +331,22 @@ class SlotStatusSourceTests(SlotStatusCases, unittest.TestCase):
         from hepta.hia_agent_journal_native import TOOLS
         catalog = json.loads((ROOT / "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json").read_bytes())
         self.assertEqual(len(catalog["tools"]), 12)
-        self.assertEqual(sha256(canonical(catalog["tools"][:11])).hexdigest(),
+        original_tools = deepcopy(catalog["tools"][:11])
+        verify = next(tool for tool in original_tools if tool["name"] == "hia_verify")
+        result = verify["outputSchema"]["properties"]["result"]
+        method_paths = (
+            result["properties"]["checks"]["items"]["properties"]["checker"]
+                ["properties"]["method"]["enum"],
+            result["allOf"][0]["else"]["properties"]["checks"]["items"]
+                ["properties"]["checker"]["properties"]["method"]["enum"],
+        )
+        # The scalar-call validator adds exactly one method at each explicit
+        # schema path. Every other byte of the original tool objects is pinned.
+        method = "independent_scalar_call_supplied_elf_validation"
+        for methods in method_paths:
+            self.assertEqual(methods.count(method), 1)
+            methods.remove(method)
+        self.assertEqual(sha256(canonical(original_tools)).hexdigest(),
                          ORIGINAL_TOOL_OBJECTS_SHA256)
         self.assertEqual(TOOLS[11:], ("hia_resource_read", "hia_slot_status"))
         self.assertEqual(tuple(row["name"] for row in catalog["tools"]),
