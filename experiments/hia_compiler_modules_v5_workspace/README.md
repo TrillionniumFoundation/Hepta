@@ -4,7 +4,7 @@ This separate experiment accepts a caller-partitioned `hepta.hia.core-workspace.
 
 ## Current status
 
-The generic four-module path has a new compile-only observation: ten calls to the four fixed HIA owners completed under the existing 20-second owner deadline, with cleanup and ECHILD confirmed. The parent bound all ten products to their exact guarded native outputs; the resulting target was not loaded or executed. The original fourteen protocol controls and eight publication-binding controls pass. This qualifies only the observed explicit input and source map, not ordinary MCP ingress, full cold startup, all inputs or retirement of the host implementation. Exact observation identities are retained with the run evidence.
+The generic four-module path has a new compile-only observation: ten calls to the four fixed HIA owners completed under the existing 20-second owner deadline, with cleanup and ECHILD confirmed. The parent bound all ten products to their exact guarded native outputs; the resulting target was not loaded or executed. The original fourteen protocol controls and eight publication-binding controls pass. This qualifies only the observed explicit input and source map, not ordinary MCP ingress, full cold startup, all inputs or retirement of the host implementation. The same generic input path also compiled 140 functions and 10,296 operations across four modules and correctly refused three actual graph/whole-Core negative cases. Exact identities, timings and the publication-gap reproduction are recorded in [OBSERVATIONS.md](OBSERVATIONS.md).
 
 ## Explicit input contract
 
