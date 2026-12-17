@@ -25,40 +25,51 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-HEAD = '352d4edc034859c31fc18eb33c47b36e7d79ee65'
-TREE = '6af70ab8737fd0326fb34ca4b0a5728c84902939'
-COUNT = 11465
-SOURCE_BYTES = 727659582
-AUTHORITY_SHA256 = '8f6c00e4c2db454dce8c5a1ecc8a1d536cdfa6689e589b97c09e53f511dd9c35'
-RUNNER_BRANCH = 'audit/hia-private-header1919-full-cold-only-38b4-v1'
-RUNNER_FILES = ('.github/workflows/hia-final-common-full-cold-post.yml', 'observe_native_cold_post.py')
-ORIGINAL_RUN = 49852873575
-ORIGINAL_JOB = 153616697758
-ORIGINAL_RUNNER = '75677f3e5d15143928b7c5696de6fe2a05869e1d'
-ARTIFACT_ID = 17027807379
-ARTIFACT_PIN = {'bytes': 111495575, 'git_blob': 'bc2adca859ca28cfd5a6b6d2a34a53b2340d65e8', 'sha256': '4a30feab898b3b38bd45d228c84d85fc8ebd0c3c7331c533ce96219f2a29eb8a'}
+HEAD = '0e39dbabec4b511d4a8a13148b266f203929b949'
+TREE = '7cd49d61b219eb1deb62cf366d4f8b1026594dfb'
+COUNT = 11495
+SOURCE_BYTES = 728308734
+AUTHORITY_SHA256 = '4d7df54ab5947f0a41b29fc1d3198080ee245e3020aad0b48688f5e36be847d3'
+RUNNER_BRANCH = 'audit/hia-current-emit64-full-cold-only-38b4-v1'
+RUNNER_FILES = ('.github/workflows/hia-current-emit64-full-cold.yml',
+ 'INPUT_ARTIFACT.json',
+ 'observe_native_cold_post.py')
+ORIGINAL_RUN = 49933541345
+ORIGINAL_JOB = 153903067012
+ORIGINAL_RUNNER = 'ece19e9b8f262cdaa073c4467d34fa764361b44e'
+ARTIFACT_ID = 17063185181
+ARTIFACT_PIN = {'bytes': 102202599,
+ 'git_blob': '218e266064b2b1056352d2c76a0b0160583e7b03',
+ 'sha256': '9f6c344535b16640c978d0251fd48258deaaa31e925c2e2f453689ec9a816ddf'}
 ARCHIVE_MEMBERS = 2051
-ARCHIVE_BYTES = 466899580
-CUSTODY_COMMIT = 'a248ff36db1630fdf9f0b182b956ae9715d9b310'
-CUSTODY_PREFIX = 'docs/audit/evidence/current-core-native-pipeline-38b4/private-header1919-v1/construct-export-originals-v1/'
-MANIFEST_PIN = {'bytes': 767085, 'sha256': '788919b0bb2303fdcfe65ac2103e7ee5163eee0bd1f04f1aa3a3bca89b65bcda', 'git_blob': '9d9883688a861c7849d86d3859acd76f77adc35f'}
-ORIGINAL_PINS = {'observation/RESULT.json': {'bytes': 1874877, 'sha256': '32374ff0a8d51f746f74655ce179c97ea259a39c9cc9619b8557f749bd8a4bf4'}, 'build/qualification.json': {'bytes': 19634, 'sha256': '622070853ce470745a3d15be7c4e979a5b6a54e0d11185e4e082e25a6a88f621'}, 'export/qualification.json': {'bytes': 2787, 'sha256': '0bd24004142125194274b649e437238c1a3c1db4ea4a9f66148731a775ea5a17'}, 'inputs/preparation/report.json': {'bytes': 40204, 'sha256': 'b910668455c7b2ec802364e9abfcdf83b816cb28dd2800bdcfaf81b5d597cea5'}}
+ARCHIVE_BYTES = 457661426
+# The exact original member manifest is a fixed file in this runner.
+MANIFEST_PIN = {'bytes': 767365,
+ 'git_blob': '1ac356ef371e4fe3f5caab76bee7e95f6911e580',
+ 'sha256': '71fd2c92ba975ed039f5f428dd9ef4f8fd1356ebc1b51bb6f1415934a53d4683'}
+ORIGINAL_PINS = {'build/qualification.json': {'bytes': 19579,
+                              'sha256': 'ec539f50736a0ccb231707596f0f9d4b685121b58cfeef64c683ddd4636f3a03'},
+ 'export/qualification.json': {'bytes': 2775,
+                               'sha256': '27d58b0b3aa8af74b1a5fe21340d11a82e6040516908a4c215e3c9622e2c1abf'},
+ 'inputs/preparation/report.json': {'bytes': 40349,
+                                    'sha256': '4d5874f19823e5e03fd48f1d733c3207a12ec76a98884302d95274ad0f7ddeb5'},
+ 'observation/RESULT.json': {'bytes': 1878398,
+                             'sha256': '64cf98641f0701ee0ac23dd456ff0569539b2b2cde61641c21c663d5f3a52bd4'}}
 CHAIN_PIN = dict(bytes=40341, sha256='fb49df0f0c99de6b39368c4465fd937c7997cd16e18e93dec27d40459e7f11cb',
                  git_blob='2a173b1f21d6c168be659f4da62b59d543ada94e')
 CHAIN_MAIN_PIN = dict(bytes=22518, sha256='40c41a342592b8ddfb2092de8635a8b5faf43b500689645e38f6084057afe146')
-ORIGINAL_SUPPLIER = Path('/home/runner/work/_temp/hia-private-header1919-construct-export-49852873575-1/evidence')
+ORIGINAL_SUPPLIER = Path('/home/runner/work/_temp/hia-current-emit64-construct-export-49933541345-1/evidence')
 ORIGINAL_PRODUCT = Path('/home/runner/work/Hepta/Hepta/product')
 EXPECTED_PHASES = 60
 EXPECTED_NODES = 479890
-NATIVE_SOURCE_BYTES = 352285107
+NATIVE_SOURCE_BYTES = 352558163
 AGGREGATE_OBSERVER_SECONDS = 660
 STAGES = (('full-cold', 360),)
 
 # No restoration, evidence creation or product execution is possible while unbound.
 assert all(value is not None for value in (
     HEAD, TREE, COUNT, SOURCE_BYTES, ORIGINAL_RUN, ORIGINAL_JOB, ORIGINAL_RUNNER,
-    ARTIFACT_ID, ARTIFACT_PIN, ARCHIVE_MEMBERS, ARCHIVE_BYTES, CUSTODY_COMMIT,
-    CUSTODY_PREFIX, MANIFEST_PIN, ORIGINAL_PINS, ORIGINAL_SUPPLIER, EXPECTED_NODES,
+    ARTIFACT_ID, ARTIFACT_PIN, ARCHIVE_MEMBERS, ARCHIVE_BYTES, MANIFEST_PIN, ORIGINAL_PINS, ORIGINAL_SUPPLIER, EXPECTED_NODES,
     NATIVE_SOURCE_BYTES,
 )), 'actual same-source construction/export inputs are UNBOUND'
 
@@ -386,14 +397,19 @@ def fetch_original_artifact():
 
 
 def fetch_member_manifest():
-    url = ('https://raw.githubusercontent.com/TrillionniumFoundation/Hepta/' + CUSTODY_COMMIT +
-           '/' + CUSTODY_PREFIX + 'readback-v1/MANIFEST.json')
-    with urllib.request.urlopen(url, timeout=30) as response:
-        raw = response.read(MANIFEST_PIN['bytes'] + 1)
+    raw = retain(AUDIT / 'INPUT_ARTIFACT.json', MANIFEST_PIN)
     check_bytes(raw, MANIFEST_PIN)
-    write_metadata('ORIGINAL_MEMBER_MANIFEST.json', raw)
     value = read_json(raw)
+    assert encoded(value) == raw
+    assert set(value) == {'schema', 'run_id', 'job_id', 'run_attempt', 'runner_head',
+        'source_head', 'source_tree', 'original_supplier_path', 'archive', 'members'}
+    assert value['schema'] == 'hepta.audit.construct-export-original-member-inventory.v1'
+    assert value['run_id'] == ORIGINAL_RUN and value['job_id'] == ORIGINAL_JOB and value['run_attempt'] == 1
+    assert value['runner_head'] == ORIGINAL_RUNNER
+    assert value['source_head'] == HEAD and value['source_tree'] == TREE
+    assert value['original_supplier_path'] == str(ORIGINAL_SUPPLIER)
     assert value['archive'] == ARTIFACT_PIN
+    write_metadata('ORIGINAL_MEMBER_MANIFEST.json', raw)
     rows = value['members']
     assert len(rows) == ARCHIVE_MEMBERS and sum(r['bytes'] for r in rows) == ARCHIVE_BYTES
     assert len({r['path'] for r in rows}) == ARCHIVE_MEMBERS
@@ -564,13 +580,15 @@ def admit_original_inputs(authority):
     assert preparation['core_component_profile'] == 'current-budgeted-core-components-v1'
     assert preparation['core_pipeline_profile'] == 'current-core-native-pipeline-v1'
     assert preparation['private_header_profile'] == 'private-header-core-native-pipeline-v1'
-    assert preparation['ndu_construction_profile'] == 'current-base-ndu-v1'
+    assert preparation['native_budgeted_profile'] == 'native-budgeted-core-native-pipeline-v1'
+    assert preparation['optimized_source_profile'] == 'native-budgeted-core-emit64-raw32-v1'
+    assert preparation['ndu_construction_profile'] == 'current-emit64-ndu-v1'
     assert preparation['source_phase_recipe_profile'] == 'current-source-length-frame-v1'
     assert preparation['qualification_factory_profile'] == 'current-word-factory-v1'
     assert preparation['reference_vm_profile'] == 'current-guarded-word-v1'
     assert build['source_head'] == exported['source_head'] == HEAD
     assert build['source'] == exported['source'] == str(SOURCE)
-    assert build['source_count'] == exported['current_source_count'] == 1919
+    assert build['source_count'] == exported['current_source_count'] == 1920
     assert build['target_or_successor_compiler_used'] is False
     assert build['terminal'] and build['current_source_hashes_preserved'] and build['no_python_or_host_compiler_descendant']
     assert (build['native_qualification_limit_seconds'], build['native_cleanup_limit_seconds'],
@@ -589,11 +607,11 @@ def admit_original_inputs(authority):
     for old in (build, exported, preparation):
         assert not old['whole_cold_qualified'] and not old['whole_native_delivery_qualified']
     sources = read_json(retain(PREPARATION / 'source-manifest.json'))
-    assert len(sources) == 1919 and set(sources) == set(authority['paths'])
+    assert len(sources) == 1920 and set(sources) == set(authority['paths'])
     source_pins = read_json(retain(PREPARATION / 'after-source-pins.json'))
     development = {'examples/hia_bootstrap/cold_build_plans/build-plan.json',
                    'examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json'}
-    assert len(source_pins) == 1921 and set(source_pins) == set(authority['paths']) | development
+    assert len(source_pins) == 1922 and set(source_pins) == set(authority['paths']) | development
     for name, expected in source_pins.items():
         retain(SOURCE / name, expected, keep=False)
     contract = read_json(retain(SOURCE / 'docs/HIA_SELFHOST_CORE_SUPPORT.json', preparation['native_contract']))
@@ -646,7 +664,7 @@ def admit_original_inputs(authority):
         preparation=dict(path=str(PREPARATION / 'report.json'), **ORIGINAL_PINS['inputs/preparation/report.json']),
         construct=dict(path=str(BUILD / 'qualification.json'), **ORIGINAL_PINS['build/qualification.json']),
         export=dict(path=str(EXPORT / 'qualification.json'), **ORIGINAL_PINS['export/qualification.json']),
-        original_source_map_matches_new_checkout=True, native_paths=1919, native_bytes=exported_bytes,
+        original_source_map_matches_new_checkout=True, native_paths=1920, native_bytes=exported_bytes,
         bootstrap_roots=7, installed_images=53, construction_stages=7,
         planned_cold_phases=EXPECTED_PHASES, planned_cold_nodes=EXPECTED_NODES,
         release_format='collection', original_modes_restored_and_cross_checked=True,
@@ -667,10 +685,10 @@ try:
     assert not report['source_before']['errors'] and not report['source_before']['unknown']
     assert report['source_before']['source_bytes'] == SOURCE_BYTES and all(r['matches_git'] for r in before)
     authority_raw = retain(SOURCE / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json')
-    assert len(authority_raw) == 115403 and hashlib.sha256(authority_raw).hexdigest() == AUTHORITY_SHA256
+    assert len(authority_raw) == 115470 and hashlib.sha256(authority_raw).hexdigest() == AUTHORITY_SHA256
     authority = read_json(authority_raw)
     assert set(authority) == {'paths', 'schema'}
-    assert len(authority['paths']) == 1919 and authority['paths'] == sorted(set(authority['paths']))
+    assert len(authority['paths']) == 1920 and authority['paths'] == sorted(set(authority['paths']))
     chain_source = retain(SOURCE / 'tools/hia_native_cold_chain.py', CHAIN_PIN)
     main_start = chain_source.index(b'\ndef main():') + 1
     main_end = chain_source.index(b'\n\nif __name__')
@@ -722,7 +740,7 @@ try:
     assert [(r['label'], r['observer_timeout_seconds']) for r in inner['commands']] == list(STAGES)
     assert all(r['returncode'] == 0 and r['terminal'] and r['process_group_terminal']
         and r['native_descendants_only'] and not r.get('observer_timeout', False) for r in inner['commands'])
-    assert inner['source_count'] == 1919 and len(inner['phases']) == EXPECTED_PHASES
+    assert inner['source_count'] == 1920 and len(inner['phases']) == EXPECTED_PHASES
     assert inner['qualification_nodes'] == EXPECTED_NODES
     assert len(inner['cold_checks']) == 14 and all(v is True for v in inner['cold_checks'].values())
     assert 'source_pins_preserved' not in inner

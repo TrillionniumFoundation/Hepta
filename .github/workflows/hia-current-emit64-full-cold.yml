@@ -1,13 +1,13 @@
-name: Actual same-source full native cold compiler only
+name: Current emit64 same-source full native cold compiler only
 on:
   push:
     branches:
-      - audit/hia-private-header1919-full-cold-only-38b4-v1
+      - audit/hia-current-emit64-full-cold-only-38b4-v1
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: hia-private-header1919-full-cold-only-38b4-v1
+  group: hia-current-emit64-full-cold-only-38b4-v1
   cancel-in-progress: false
 jobs:
   original-full-cold-compiler-only:
@@ -18,7 +18,7 @@ jobs:
       PYTHONNOUSERSITE: '1'
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
     steps:
-      - name: Check out the isolated two-file observer
+      - name: Check out the isolated three-file observer and exact member inventory
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
@@ -29,7 +29,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: TrillionniumFoundation/Hepta
-          ref: 352d4edc034859c31fc18eb33c47b36e7d79ee65
+          ref: 0e39dbabec4b511d4a8a13148b266f203929b949
           path: product
           persist-credentials: false
           fetch-depth: 1
@@ -61,18 +61,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -m 700 "$RUNNER_TEMP/hia-private-header1919-full-cold-only-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -m 700 "$RUNNER_TEMP/hia-current-emit64-full-cold-only-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           "$RUNNER_TEMP/hia-final-common-cold-venv/bin/python" -I -B \
             "$GITHUB_WORKSPACE/audit/observe_native_cold_post.py" \
             --audit-root "$GITHUB_WORKSPACE/audit" \
             --source "$GITHUB_WORKSPACE/product" \
-            --evidence "$RUNNER_TEMP/hia-private-header1919-full-cold-only-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/evidence"
+            --evidence "$RUNNER_TEMP/hia-current-emit64-full-cold-only-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/evidence"
       - name: Retain all actual cold archives, journals, owner receipts and unchanged supplier originals
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: hia-private-header1919-full-cold-only-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/hia-private-header1919-full-cold-only-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
+          name: hia-current-emit64-full-cold-only-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-current-emit64-full-cold-only-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 30
