@@ -785,8 +785,31 @@ class NativeLifecycleTests(AgentToolCase):
         self.assertFalse(build["external_assembler_used"])
         self.assertTrue(session.read(build["native_artifact"]).startswith(b"\x7fELF\x02\x01"))
 
-    def test_all_eleven_tools_and_full_u8_native_workload(self):
+    def test_all_tools_and_full_u8_native_workload(self):
+        # Discovery now includes the public slot observer. Exercise that tool
+        # through the same client/wire as the original lifecycle, retaining
+        # the full discovered-tool coverage assertion below.
+        before_args = self.session.arguments(context=False, target_slot="qualification")
+        before = self.client.result("hia_slot_status", before_args)
+        self.assertIs(before["present"], False)
+        self.assertEqual(before["current"], {"generation": "0", "epoch": "0"})
+        self.assertIsNone(before["active_artifact"])
+        self.assertIsNone(before["context"])
+        self.assertEqual(before["in_flight_leases"], 0)
+        self.assertIs(before["snapshot_is_adoption_authority"], False)
         result = scripted_loop(self.session)
+        after = self.client.result("hia_slot_status",
+            self.session.arguments(context=False, target_slot="qualification"))
+        self.assertIs(after["present"], True)
+        self.assertEqual(after["current"], result["rollback"]["current"])
+        self.assertEqual(after["active_artifact"], result["rollback"]["active_artifact"])
+        self.assertEqual(after["context"], self.session.context["id"])
+        self.assertEqual(after["in_flight_leases"], 0)
+        self.assertIs(after["snapshot_is_adoption_authority"], False)
+        # An old request remains the original observation after adoption and
+        # rollback; a fresh key above is required to observe the new epoch.
+        self.assertEqual(self.client.result("hia_slot_status", before_args), before)
+        self.assertNotEqual(after["current"], before["current"])
         self.assertEqual(set(self.client.tools), {row["tool"] for row in self.client.records})
         self.assertTrue(result["evaluation"]["termination_confirmed"])
         self.assertTrue(result["evaluation"]["planned_workload_complete"])
