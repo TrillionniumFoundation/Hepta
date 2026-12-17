@@ -6,15 +6,15 @@
   "original_helper_branch_commit": "ce8a38df1f242d2edd655f60a881c7651f010faf",
   "original_runtime_fixture_source_sha256": "699fc626434ab5420a938e6565a05e8c71f2add1697e2c970908b331b48eb46d",
   "original_runtime_fixture_image_sha256": "7c686dc9677a38bad9b6be18799d3e7349fa6614351e5b88d8cee474813117d1",
-  "restoration_kind": "source preparation on current main; qualification does not transfer from historical evidence",
+  "restoration_kind": "source recovery plus current development native ledger and captured-helper finite qualification",
   "shared_native_loader_merge": {
     "source": "exact original loader plus current main observation identity and admitted manifest digest",
     "preserves_current_observation_identity": true,
     "preserves_current_manifest_identity": true,
     "retains_original_captured_source_checks": true
   },
-  "native_policy_qualification": false,
-  "helper_component_qualification": false,
+  "native_policy_qualification": true,
+  "helper_component_qualification": true,
   "current_cold_qualification": false,
   "default_route_enabled": false,
   "installed_worker_selection": false,
@@ -31,9 +31,9 @@
       "original_bytes": true
     },
     "hepta/hia_installed_release_journal.py": {
-      "bytes": 19272,
-      "sha256": "461f2e2708d67fd5d9ff84d50b8a0bb1217a4b555e220d5a38fef92d2a098401",
-      "original_bytes": true
+      "bytes": 19286,
+      "sha256": "37d61c2943cacd782804429c862acdb5fdd677c26ffcc66080cec8a105c70933",
+      "original_bytes": false
     },
     "hepta/hia_installed_release_helper_ops.py": {
       "bytes": 5839,
@@ -71,14 +71,14 @@
       "original_bytes": true
     },
     "tools/qualify_hia_installed_release_ledger.py": {
-      "bytes": 24942,
-      "sha256": "97bbad73794ecbfa6cc1cc3654977da7366aef09c235a8c8bd4dbab694cc87bd",
-      "original_bytes": true
+      "bytes": 30916,
+      "sha256": "262740b0e4f9eb2edcce8572489e453cfd9edefa59ce7b524c915bb778b338ae",
+      "original_bytes": false
     },
     "tools/qualify_hia_installed_release_ledger_helper.py": {
-      "bytes": 16616,
-      "sha256": "4c75bd847e3b62563d430bad6a3342217bb4ef2fb93c8017675d23ae34a701c3",
-      "original_bytes": true
+      "bytes": 17061,
+      "sha256": "09ad05ed09500ce4effb372a15d9b67a24ce3ea137f0a1402b4ec96d4ac63b85",
+      "original_bytes": false
     },
     "hepta/hia_json_preflight_native.py": {
       "bytes": 16636,
@@ -86,5 +86,52 @@
       "original_bytes": false
     }
   },
-  "old_stack_removal_qualified": false
+  "old_stack_removal_qualified": false,
+  "native_policy_qualification_scope": "18 finite native ledger, journal, custody, crash, thread and process controls; synthetic subject and operator authority only",
+  "helper_component_qualification_scope": "9 finite controls, 50 actual isolated helper children, original prepared subject bytes, freshly compiled development native ledger; no Worker business lifecycle",
+  "development_native_image": {
+    "bytes": 99429,
+    "sha256": "b8c912b75456ed0858f71c770cca7b4f1355d7f5236c7175080552602290d1c3",
+    "compiler_sha256": "515c38463d19e40c88f136b70386902d5dfc9b6cc7ca8ddd2f18bee7a702aa3a",
+    "cold_qualified": false
+  },
+  "prepared_subject_recovery": {
+    "source_commit": "ce8a38df1f242d2edd655f60a881c7651f010faf",
+    "archive_path": "docs/audit/evidence/installed-release-ledger-helper-v1/helper-original-receipts.zip",
+    "archive_sha256": "aa46a16cfcdabf174eac412eb72e2b13f9ba6388823d389368f363c0232919f3",
+    "archive_members_crc_size_sha256_verified": 319,
+    "member": "inputs/prepared-worker-release-subject.json",
+    "bytes": 138267,
+    "sha256": "b317fd820bfe2deacc8f73797c737cf6d9630c16704157ad4bce294210d99be6"
+  },
+  "current_qualification_evidence": {
+    "journal": {
+      "path": "docs/audit/evidence/installed-release-source-a205/JOURNAL_CONTROLS.json",
+      "sha256": "b90a2b27306de79f29abe26a69b39dd6f352f9c05f52bc0346965205eb717f9c",
+      "job_id": "1a2864f6af3-774e-36a2",
+      "authoritative_state": "succeeded",
+      "exit_code": 0,
+      "complete_durable_output": true
+    },
+    "original_fifo": {
+      "path": "docs/audit/evidence/installed-release-source-a205/ORIGINAL_FIFO_CONTROL.json",
+      "sha256": "969112e91bca01dfd4d26836e11bca07f5feee87f7e95e5d73e6e1d970733b87",
+      "job_id": "1a28648a6b7-774e-3631",
+      "old_source_commit": "208b67c1cfe0ecc5eaa0833a7b1b298665570f01",
+      "kernel_wait_channel": "wait_for_partner",
+      "same_original_inode_and_bound_lease_restored": true
+    },
+    "helper": {
+      "path": "docs/audit/evidence/installed-release-source-a205/HELPER_CONTROLS.json",
+      "sha256": "d498fcf80bcdd06ee86c838d8e9e3d4bcdfbab641b0170afdec2ac0e7f815fbf",
+      "job_id": "1a286524994-774e-36d7",
+      "authoritative_state": "succeeded",
+      "exit_code": 0,
+      "complete_durable_output": true,
+      "actual_child_calls": 50,
+      "successes": 18,
+      "expected_refusals": 32
+    }
+  },
+  "fifo_repair": "Nonblocking open precedes the existing regular/private file checks; five real replacement FIFO controls restore the same original inode or absence and complete original bound lease bytes."
 }

@@ -1,7 +1,7 @@
 """Finite real native helper controls; no Worker dispatch or release removal.
 
-Uses the exact already-prepared c703 Worker subject bytes with a fresh local
-operator authority/journal. It does not infer actual installed-Worker lifecycle
+Uses the exact already-prepared c703 Worker subject bytes and an explicitly
+pinned native image with a fresh local operator authority/journal. It does not infer actual installed-Worker lifecycle
 qualification from pure native ledger transitions.
 """
 from __future__ import annotations
@@ -274,15 +274,21 @@ class HelperControls(unittest.TestCase):
 
 
 def main():
-    global OUTPUT, SUBJECT, IMAGE
+    global OUTPUT, SUBJECT, IMAGE, IMAGE_PIN
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--subject", type=Path, required=True)
     parser.add_argument("--image", type=Path, required=True)
+    parser.add_argument("--image-sha256", default=IMAGE_PIN,
+                        help="explicit image identity; default retains the original observed image")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if (len(args.image_sha256) != 64
+            or any(c not in "0123456789abcdef" for c in args.image_sha256)):
+        raise ValueError("explicit lowercase native image SHA-256 required")
+    IMAGE_PIN = args.image_sha256
     SUBJECT, IMAGE = args.subject.read_bytes(), args.image.read_bytes()
     if sha256(SUBJECT).hexdigest() != SUBJECT_PIN or sha256(IMAGE).hexdigest() != IMAGE_PIN:
-        raise ValueError("exact already-observed subject and original native image required")
+        raise ValueError("exact already-observed subject and explicitly pinned native image required")
     source_paths = [ROOT/("hepta/"+name+".py") for name in MODULES]
     source_paths += [ROOT/"tools/hia_installed_release_ledger_helper.py", Path(__file__),
                      ROOT/"examples/hia_bootstrap/installed_release_ledger.hepta"]

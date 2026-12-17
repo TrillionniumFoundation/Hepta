@@ -187,7 +187,7 @@ class InstalledReleaseJournal:
 
     def _read(self,name,limit,*,missing=False):
         try:
-            fd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=self.directory)
+            fd=os.open(name,os.O_RDONLY|os.O_NONBLOCK|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=self.directory)
         except FileNotFoundError:
             if missing:
                 return None

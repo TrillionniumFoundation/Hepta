@@ -14,6 +14,7 @@ import json
 import os
 from pathlib import Path
 import signal
+import select
 import struct
 import sys
 import tempfile
@@ -423,6 +424,112 @@ class NativeLedgerControls(unittest.TestCase):
         journal.close()
         with self.assertRaises(LedgerCustodyError):
             journal.observe()
+
+
+    def test_manifest_observation_identity_survives_source_restoration(self):
+        from hepta.hia_json_preflight_native import _load_manifest
+        image_path=self.root/"observed-image.bin"
+        image_path.write_bytes(POLICY._original_image)
+        source_pin=POLICY.admitted_source_sha256
+        manifest={"schema":"hepta.hia.installed-release-native-observation-control.v1",
+                  "source_sha256":source_pin,"image_path":image_path.name,
+                  "image_sha256":POLICY.image_sha256,"compiler_sha256":sha256(b"synthetic loader identity control").hexdigest()}
+        manifest_raw=(json.dumps(manifest,sort_keys=True,separators=(",",":"))+"\n").encode()
+        manifest_path=self.root/"observed-manifest.json"
+        manifest_path.write_bytes(manifest_raw)
+        factory=lambda image,pin: NativeInstalledReleaseLedger(image,pin,source_pin)
+        selected=_load_manifest(str(manifest_path),manifest_raw,source_pin,manifest["schema"],factory)
+        expected={"manifest_sha256":sha256(manifest_raw).hexdigest(),
+                  "source_sha256":source_pin,"image_sha256":POLICY.image_sha256}
+        self.assertEqual(selected._observation_identity(),expected)
+        self.assertEqual(selected.transition(p.request(
+            p.INITIALIZE,0,SUBJECT_DIGEST,lease=bytes.fromhex("11"*32),
+            body=bytes.fromhex("22"*32),job=bytes.fromhex(AUTHORITY)),b""),self.initial())
+        # A later selector edit cannot replace the identities of a past entry.
+        manifest_path.write_bytes(b'{"different":"unselected bytes"}\n')
+        self.assertEqual(selected._observation_identity(),expected)
+        with self.assertRaises(AttributeError):
+            selected.admitted_source_sha256="ff"*32
+        self.assertEqual(selected._observation_identity(),expected)
+
+    def test_fifo_journal_members_refuse_without_losing_original_lease(self):
+        for name in ("identity.json","subject.json","ledger.bin","intent.json","next.bin"):
+            with self.subTest(member=name):
+                directory_name="fifo-"+name.replace(".","-")
+                ledger=self.root/directory_name
+                with self.journal(directory_name) as journal:
+                    journal.apply_observed(p.ACQUIRE,lease=b"l"*32,body=b"b"*32)
+                    journal.apply_observed(p.BIND,lease=b"l"*32,body=b"b"*32,job=b"j"*32)
+                    original=journal.observe()["state"]
+                target=ledger/name
+                saved=self.root/("saved-"+name)
+                original_stat=target.stat() if target.exists() else None
+                original_raw=target.read_bytes() if original_stat is not None else None
+                ready_r,ready_w=os.pipe()
+                go_r,go_w=os.pipe()
+                child=os.fork()
+                reaped=False
+                replaced=False
+                if child==0:
+                    os.close(ready_r);os.close(go_w)
+                    try:
+                        with self.journal(directory_name,create=False) as journal:
+                            os.write(ready_w,b"r")
+                            if os.read(go_r,1)!=b"g":
+                                os._exit(96)
+                            try:
+                                journal.observe()
+                            except LedgerCustodyError:
+                                os._exit(79)
+                        os._exit(98)
+                    except BaseException:
+                        os._exit(97)
+                os.close(ready_w);os.close(go_r)
+                try:
+                    self.assertTrue(select.select([ready_r],[],[],10)[0],
+                                    "original journal child did not retain its descriptors")
+                    self.assertEqual(os.read(ready_r,1),b"r")
+                    if original_stat is not None:
+                        target.rename(saved)
+                    replaced=True
+                    os.mkfifo(target,0o600)
+                    os.write(go_w,b"g")
+                    deadline=time.monotonic()+3
+                    while True:
+                        observed,status=os.waitpid(child,os.WNOHANG)
+                        if observed:
+                            reaped=True
+                            self.assertEqual(os.waitstatus_to_exitcode(status),79)
+                            break
+                        if time.monotonic()>=deadline:
+                            self.fail("journal blocked while opening a replacement FIFO: "+name)
+                        time.sleep(0.005)
+                finally:
+                    if not reaped:
+                        try:
+                            observed,status=os.waitpid(child,os.WNOHANG)
+                        except ChildProcessError:
+                            observed=child
+                        if not observed:
+                            os.kill(child,signal.SIGKILL)
+                            os.waitpid(child,0)
+                    os.close(ready_r);os.close(go_w)
+                    if replaced:
+                        target.unlink()
+                        if original_stat is not None:
+                            saved.rename(target)
+                if original_stat is None:
+                    self.assertFalse(target.exists())
+                else:
+                    restored=target.stat()
+                    self.assertEqual((restored.st_dev,restored.st_ino),
+                                     (original_stat.st_dev,original_stat.st_ino))
+                    self.assertEqual(target.read_bytes(),original_raw)
+                with self.journal(directory_name,create=False) as journal:
+                    self.assertEqual(journal.observe()["state"],original)
+                OBSERVATIONS.append({"case":"actual-replacement-fifo","member":name,
+                                     "original_child_reaped":True,"expected_exit":79,
+                                     "actual_exit":79,"original_complete_lease_bytes_restored":True})
 
 class RecordedResult(unittest.TextTestResult):
     def startTest(self,test):
