@@ -1,61 +1,93 @@
-# One new private call/return component qualification
+# One corrected private call/return component qualification
 
-Status: SOURCE_ONLY. This complete nine-file candidate has not run Lean or CI.
-Publication and the single new attempt require root review of the complete
+Status: SOURCE_ONLY. This successor revision has not run Lean or CI.
+Publication and its single new attempt require root review of the complete
 source, exact changes, input identities and this bounded execution plan.
-The existing v2 stack run and its accepted evidence remain unchanged.
+The accepted 20-theorem stack result remains unchanged. The failed original
+46-declaration attempt remains failed and is retained without a rerun.
 
-## Predecessor and exact mathematical extension
+## Failed predecessor and exact correction
 
-The parent is Hepta commit 4a5882bc72869269f904c8b18fcca46b2a00acff,
-tree 1f2b786a86c82ef38bf44f79ca25c056aea849f3. Its sole original run
-49973145835 / attempt 1 completed with PASS_NEW_STACK_MODEL_ONLY; artifact
-17081246023 is 500310 bytes, SHA-256
+The parent is Hepta commit f54460971a2b1df57440e9c1792b8a62070278b3,
+tree 6f50d9cffcf6a9bcc589ac6d885f044d7e6d8ec9. Its sole original run
+49979078522 / attempt 1, job 154055531289, completed with failure. Artifact
+17082814087 is 165835 bytes, SHA-256
+dd8311f3eb4926b0612c7c94515b4acb256976d2e11cad292eb39da1472aac65.
+All 44 members (908176 expanded bytes), the complete nine source files,
+all six source maps, both 809-file checker maps and both host-tool maps were
+read. The unchanged installer completed with rc 0. The Lean child returned
+rc 1 after 2953428797 ns. The proof owner returned QUALIFICATION_FAILED,
+without timeout, with leader reaped and final ECHILD. No .olean or successful
+PROOF_RESULT was emitted. Neither the failed qualification nor its proof
+admissions is accepted as a machine-checked theorem.
+
+The original Lean stdout is 7812 bytes, SHA-256
+f155d9a19377b15916efeb0de4903b9efecea7ef0ac1213a10dbff38f9b7e942.
+It reports 11 diagnostic locations: a decode definitional-equality failure,
+a Fin projection not reduced before omega, four malformed multiline structure
+updates, four consequent header/return/counterexample errors, and a missing
+Decidable instance for an unexpanded BodyReady definition. Several dependent
+axiom reports consequently contain sorryAx. Four longer axiom reports also
+wrap over multiple lines. The original strict parser correctly rejects this
+output. The saved stderr is empty; that fact does not imply Lean success.
+
+The corrected formal/HiaPrivateCallReturn.lean has exactly these source
+changes, expressed as ten unique literal replacements with an exact inverse:
+
+1. The candidate header truthfully names this unexecuted successor and the
+   failed predecessor.
+2. Set format.width to 512 only after the complete old stack module. This
+   preserves the strict one-line axiom parser. The option is confirmed in the
+   official Lean 4.19 source src/Lean/Data/Format.lean, Git blob
+   3b9e1dddb7e6439351b31b735a0b47979cbe2519: format.width is registered there.
+   The unsupported pp.width option is not used. This review source is not an
+   additional CI dependency or download.
+3. Keep the decode expression's first quotient explicitly word / 1, and then
+   rewrite Nat.div_one before omega. These are two literal proof replacements.
+4. After Fin.ext, expose the index-value subtraction as an explicit Nat goal
+   before omega.
+5. Put each field of callEffect, pushRbpEffect, leaveEffect and retEffect on
+   a consistently indented separate line. These are four replacements that
+   repair the syntax of the intended original state updates.
+6. Unfold BodyReady and its wordLimit before the numerical decide proof.
+
+No theorem statement, assumption, declared instruction effect, axiom policy,
+resource bound, checker identity, or admitted machine scope is weakened.
+This source still requires an actual successful Lean invocation. Static
+analysis of an apparent repair is not compilation evidence.
+
+The complete 10339-byte v2 HiaPrivateCallStack.lean, SHA-256
+1d847db6999941c30296f2dc940da7e05be88c4a1437cb9ae3b60076fdccd968,
+remains an exact unchanged prefix, including its import, 20 theorem bodies
+and 20 axiom-print commands. That source previously passed in commit
+4a5882bc72869269f904c8b18fcca46b2a00acff, sole run 49973145835 / attempt 1;
+artifact 17081246023 was 500310 bytes, SHA-256
 846f2a064eff3f82c12f6cb44ec49665de71140b1dde5d2e4553ecd568fc2235.
-The earlier failed run 49971471463 is retained and is not reclassified.
+The earlier stack attempt 49971471463 remains failed and unchanged.
 
-The combined formal/HiaPrivateCallReturn.lean contains three ordered parts:
+The 16 return statements and 10 composition statements retain their exact
+mathematical propositions and premises from the failed 46-declaration input.
+Exactly one combined module contains 46 named theorem candidates and 46
+matching fully qualified axiom checks. All 46 are checked anew by one Lean
+invocation; no predecessor .olean is reused and no accepted old result is
+transferred to either new namespace. The separate 18-theorem active-frame
+draft and proposed parameter-slot lemmas are not part of this qualification.
 
-1. The complete 10339-byte v2 HiaPrivateCallStack.lean, SHA-256
-   1d847db6999941c30296f2dc940da7e05be88c4a1437cb9ae3b60076fdccd968,
-   remains an exact unchanged prefix, including its import, 20 theorem bodies
-   and 20 axiom-print commands. No old mathematical statement is edited.
-2. The independent 17588-byte, 16-theorem return candidate, SHA-256
-   4aa36df5db1a660b79d514525ebb24eac6f97fecf2a5ddc5b25308e473e60e15,
-   follows after removal of only its duplicate leading import and blank line.
-   Its original bytes were recovered from W and checked against that pin; its
-   unattached review blob is ac21e9461ed3c035182f394f400180bd3e57e16f.
-   This candidate has had static review but has not been compiled.
-3. A new 10-theorem HiaPrivateCallComposition fragment follows. Its full UTF-8
-   source is 12129 bytes, SHA-256
-   afc3416e7c9cc2aaf45b7aa83c7b6aa4c3c0be7310e913575eba80d0fdf51fab.
-   It is new source, not a recovered historical proof.
+The return candidate models little-endian byte reads and writes, E8 storing
+RIP+5, PUSH RBP, MOV RBP,RSP, positive SUB RSP, LEAVE and near RET as a
+projection onto RIP/RSP/RBP/memory. Its intended return-word preservation
+theorem requires a finite body-write footprint and preservation of the
+frame-base register. The concrete one-byte corruption examples demonstrate
+why restored RSP alone is insufficient. A separately admitted Step requires
+mode, register-width, instruction-fetch, access and no-wrap premises.
 
-Exactly one combined module therefore contains 46 named theorem candidates
-and 46 matching fully qualified axiom checks. All 46 are checked anew by one
-Lean invocation; no predecessor .olean is reused and no prior result is
-transferred to either new namespace.
-
-The return candidate models real little-endian byte reads and writes, E8
-storing RIP+5, PUSH RBP, MOV RBP,RSP, positive SUB RSP, LEAVE and near RET as a
-projection onto RIP/RSP/RBP/memory. It proves return-word preservation under a
-finite body-write footprint and preservation of the frame-base register, with
-concrete one-byte corruption counterexamples. A separately admitted Step
-requires mode, register-width, instruction-fetch, access and no-wrap premises.
-
-The composition fragment explicitly connects:
-- old Option Cell mappings to new Environment readable/writable predicates;
-- a supplied canonical interval plus mapped bounds to real eight-byte accesses;
-- BodyReady to the E8 return-word window and the accepted saved-RBP window;
-- accepted allocation to the old BodyReady predicate for the callee body;
-- local-frame bounds and the two metadata-word windows to their separation
-  from the saved return words;
-- old little-endian storeEight to the new byte-valued memory projection;
-- preserved return effects to the caller's original numerical BodyReady.
-
-A concrete counterexample also shows that numerical BodyReady does not create
-a readable mapping. The caller's restored numerical allowance is not a theorem
-that RDX or its packed-budget spill has been restored.
+The composition fragment connects old Option Cell mappings to the byte-valued
+memory environment, a supplied canonical interval and mapped bounds to the
+call/header/metadata windows, accepted allocation to the old numeric BodyReady,
+and preserved return effects back to the caller's original numeric predicate.
+It includes a counterexample to inferring actual readable mappings from
+BodyReady. The numerical restoration statement is not a theorem that RDX or
+its packed-budget spill has been restored.
 
 ## Explicit premises and open composition obligations
 
@@ -96,8 +128,8 @@ only separately admitted accesses have mapping/permission conclusions.
 
 ## Exact input closure and publication identity
 
-- Fresh isolated branch: audit/hia-private-call-return-38b4-v1.
-- Parent commit: 4a5882bc72869269f904c8b18fcca46b2a00acff.
+- Fresh isolated branch: audit/hia-private-call-return-38b4-v2.
+- Parent commit: f54460971a2b1df57440e9c1792b8a62070278b3.
 - Exactly the nine paths in audit/check_private_return.py SOURCE_PATHS.
   audit/RETURN_BINDING.json pins the other eight complete files; the immutable
   new commit binds that manifest. No existing product branch is moved.
@@ -166,9 +198,15 @@ error. Historical-descendant-inventory completeness remains explicitly false.
 The ten-minute GitHub job cap covers checkout and artifact transfer; it does
 not enlarge the 180-second or 60-second phase limits.
 
-## Exact harness changes from v2
+## Unchanged harness and inherited stack-v2 changes
 
-The harness retains the installer, owner, physical checks, archive/dependency
+The harness is byte-for-byte identical to the failed 46-declaration parent.
+Its strict parser and success conditions are not edited. The workflow differs
+only in the fresh v2 branch selector; PLAN and RETURN_BINDING describe the new
+source identity and retained failure. The five unchanged files are the harness,
+installer, owner, toolchain lock and dependency list.
+
+The inherited harness retains the installer, owner, physical checks, archive/dependency
 closure, subprocess count, resource limits, strict stdout parser and success
 conditions. Its changes are limited to:
 - new source/binding/workflow/output/resource names for the separate unit;
@@ -180,9 +218,10 @@ conditions. Its changes are limited to:
 - explicit false fields for full body-footprint, guard-refinement, physical-
   mapping-establishment and caller-budget-value-restoration claims.
 
-The v2 fixed PATH resolution and immediate LEAN_CHILD_RESULT recording remain
-unchanged. The workflow changes only its names, fresh branch and matching entry
-point; checkout/upload pins and job/phase timing remain unchanged.
+The stack-v2 fixed PATH resolution and immediate LEAN_CHILD_RESULT recording
+remain unchanged. The inherited call/return workflow already carries its unit
+names and entry point. This successor changes only its fresh branch selector;
+checkout/upload pins and job/phase timing remain unchanged.
 
 ## Acceptance and retained evidence
 
@@ -206,5 +245,5 @@ installation. Any correction requires a new source identity and review.
 
 A future PASS_NEW_CALL_RETURN_COMPONENT_ONLY would check these conditional
 mathematical statements. It would not close the open real-body, mapping,
-metadata, ISA, concurrency or loaded-image obligations listed above. Currently
-there is no run or machine-checked result for this new component.
+metadata, ISA, concurrency or loaded-image obligations listed above. This successor
+revision has no run or machine-checked result. Its failed predecessor is retained.

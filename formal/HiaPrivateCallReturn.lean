@@ -255,7 +255,8 @@ end HiaPrivateCallStack
 #print axioms HiaPrivateCallStack.affine_loaded_target
 
 /-!
-SOURCE-ONLY CANDIDATE: this module has not been compiled or checked by Lean.
+SOURCE-ONLY SUCCESSOR: this revision has not been compiled or checked by Lean.
+The original 46-declaration attempt failed elaboration; its evidence is retained.
 
 This is a projected, sequential model of selected 64-bit near-call instructions.
 It tracks RIP, RSP, RBP and byte values, with fixed external access permissions.
@@ -267,6 +268,8 @@ The body write-footprint and preservation of the callee frame-base register are
 proof obligations for each body.  They are not consequences of a stack budget.
 No theorem here binds all current Core functions or a final loaded executable.
 -/
+set_option format.width 512
+
 namespace HiaPrivateCallReturn
 
 def wordLimit : Nat := 18446744073709551616
@@ -286,13 +289,14 @@ def decode64 (bytes : Bytes8) : Nat :=
 theorem decode_encode64 (word : Nat) (bounded : word < wordLimit) :
     decode64 (encode64 word) = word := by
   unfold wordLimit at bounded
-  change word % 256 + 256 * ((word / 256) % 256) +
+  change (word / 1) % 256 + 256 * ((word / 256) % 256) +
     65536 * ((word / 65536) % 256) +
     16777216 * ((word / 16777216) % 256) +
     4294967296 * ((word / 4294967296) % 256) +
     1099511627776 * ((word / 1099511627776) % 256) +
     281474976710656 * ((word / 281474976710656) % 256) +
     72057594037927936 * ((word / 72057594037927936) % 256) = word
+  rw [Nat.div_one]
   omega
 
 theorem decode64_bounded (bytes : Bytes8) : decode64 bytes < wordLimit := by
@@ -326,6 +330,7 @@ theorem read8_write8 (memory : Memory) (base : Nat) (bytes : Bytes8) :
   simp only [read8, write8, dif_pos inside]
   apply congrArg bytes
   apply Fin.ext
+  change base + index.val - base = index.val
   omega
 
 theorem write8_outside (memory : Memory) (base address : Nat) (bytes : Bytes8)
@@ -406,11 +411,15 @@ def WordState (state : State) : Prop :=
 
 /-- The instruction address is the address of E8, not the post-decode RIP. -/
 def callEffect (state : State) (target : Nat) : State :=
-  { state with rsp := state.rsp - 8, rip := target,
+  { state with
+    rsp := state.rsp - 8
+    rip := target
     memory := write8 state.memory (state.rsp - 8) (encode64 (state.rip + 5)) }
 
 def pushRbpEffect (state : State) : State :=
-  { state with rsp := state.rsp - 8, rip := state.rip + 1,
+  { state with
+    rsp := state.rsp - 8
+    rip := state.rip + 1
     memory := write8 state.memory (state.rsp - 8) (encode64 state.rbp) }
 
 def movRbpRspEffect (state : State) : State :=
@@ -422,11 +431,14 @@ def subRspEffect (state : State) (amount : Nat) : State :=
   { state with rsp := state.rsp - amount, rip := state.rip + 7 }
 
 def leaveEffect (state : State) : State :=
-  { state with rsp := state.rbp + 8, rip := state.rip + 1,
+  { state with
+    rsp := state.rbp + 8
+    rip := state.rip + 1
     rbp := decode64 (read8 state.memory state.rbp) }
 
 def retEffect (state : State) : State :=
-  { state with rsp := state.rsp + 8,
+  { state with
+    rsp := state.rsp + 8
     rip := decode64 (read8 state.memory state.rsp) }
 
 inductive Instruction where
@@ -828,7 +840,8 @@ theorem numeric_body_ready_does_not_supply_mapping :
     HiaPrivateCallStack.BodyReady 4096 16384 8192 128 ∧
     ¬ HiaPrivateCallReturn.Readable8 unmappedEnvironment 8184 := by
   constructor
-  · decide
+  · unfold HiaPrivateCallStack.BodyReady HiaPrivateCallStack.wordLimit
+    decide
   · intro readable
     exact (readable 0 (by decide)).2
 
