@@ -10,7 +10,7 @@ checker observation is transferred to this qualification.
 
 - Product reference for the unchanged installer, owner, archive lock and dependency
   list: Hepta commit 288d69cc9b49379eaf22ac15d6f748ce190556d2.
-- Isolated runner branch: audit/hia-private-call-stack-38b4-v1.
+- Isolated runner branch: audit/hia-private-call-stack-38b4-v2.
 - One push workflow, one Ubuntu 24.04 x86-64 job, attempt 1 only; no dispatch,
   schedule, retry, matrix, unrelated workflow, HIA compilation or HIA execution.
 - Exactly the nine paths in audit/check_private_stack.py SOURCE_PATHS. The binding
@@ -117,3 +117,34 @@ Neither is uploaded into public Git.
 If anything fails, retain the original failed run and its outputs. A correction
 requires a new reviewed source identity; this workflow does not rerun attempt 2
 or silently reuse a partial installation.
+
+## Retained predecessor and exact correction
+
+The predecessor commit 1a52e21b48cb3f8e791d4de3ae3abb9aecd72bfa ran once as
+49971471463/attempt 1, job 154030517834, and failed. Its original artifact
+17079405497 is 155594 bytes with SHA-256
+d6030636de0ec0b306d009af5a420a475dc7ee69def8f0a3427a9c9cc8e00a4b.
+All 43 members (863021 expanded bytes) were read, including original sources,
+complete Lean output, process-owner receipts and checker/tool identity maps.
+
+Lean reported unknown option 'pp.width' at source line 3, followed by the 20
+axiom observations. The strict stdout check correctly refused that module;
+no passing module result or compiled .olean was retained. The proof owner
+recorded exit 1, no timeout and complete ECHILD cleanup. The installer owner
+recorded exit 0 and complete cleanup.
+
+The separate host-tool postcheck compared /usr/bin/zstd in the explicit
+worker PATH with /usr/local/bin/zstd in the ambient GitHub runner PATH.
+Python and tar retained their identities. This successor removes only the
+unsupported display option and resolves tools under /usr/bin:/bin in both
+parent and worker inventories. It keeps the full physical-identity comparison,
+all theorem statements, all 20 strict axiom checks, the original installer and
+owner, and both original time budgets.
+
+This successor uses a new branch and commit, with one new attempt-1 run.
+The predecessor is not rerun, erased or reclassified as passing.
+
+The successor also saves LEAN_CHILD_RESULT.json immediately when the single
+Lean child returns, before parsing its output. The predecessor did not retain
+that standalone child return code, so its exact Lean return code is not claimed.
+The original proof-worker return code 1 remains separately recorded.

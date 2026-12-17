@@ -1,7 +1,5 @@
 import Lean.Elab.Tactic.Omega
 
-set_option pp.width 1000
-
 /-!
 A mathematical model of the physical stack reserve required by the private
 Core calling convention.  This file does not supply x86 instruction semantics,

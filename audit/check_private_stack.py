@@ -116,7 +116,7 @@ def source_inventory():
 def tools_inventory():
     result = {}
     for label, command in (("python", sys.executable), ("tar", "tar"), ("zstd", "zstd")):
-        pathname = shutil.which(command) if "/" not in command else command
+        pathname = shutil.which(command, path="/usr/bin:/bin") if "/" not in command else command
         require(pathname is not None, "required existing host tool missing: " + label)
         resolved = Path(pathname).resolve(strict=True)
         result[label] = {"resolved": str(resolved), **fingerprint(resolved)}
@@ -230,6 +230,8 @@ def proof_worker(output, resources):
         completed = subprocess.run(command, cwd=ROOT / "formal", stdin=subprocess.DEVNULL,
                                    stdout=out, stderr=err, close_fds=True, check=False)
     elapsed = time.monotonic_ns() - started
+    dump(output / "LEAN_CHILD_RESULT.json",
+         {"returncode": completed.returncode, "elapsed_ns": elapsed})
     checker_after = checker_inventory(resources / "checker")
     dump(output / "CHECKER_AFTER.json", checker_after)
     after = source_inventory()
