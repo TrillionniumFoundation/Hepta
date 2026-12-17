@@ -23,6 +23,14 @@ def bootstrap(output):
 
 def admit_consumer(folder, expected_sha, chain_folder, chain_sha, pins, observer, transport, selection,
                    chain, behavior, consumer, bridge):
+    from experiments.hia_compiler_owners_modular import recursive_selection
+    initial = selection.capture_file(folder / "report.json", 2 << 20)
+    observer.require(observer.digest(initial.raw) == expected_sha, "selected consumer report differs")
+    if json.loads(initial.raw).get("schema") == recursive_selection.REPORT_SCHEMA:
+        value = recursive_selection.admit_compiled(folder, expected_sha, chain_folder, chain_sha, pins,
+            observer, transport, selection, chain, behavior, consumer, bridge)
+        initial.recheck()
+        return value[0], value[1], (*value[2], initial)
     _corpus, selected, _images = behavior.admit_chain(chain_folder, chain_sha, pins,
         observer, transport, selection, chain)
     report_file = selection.capture_file(folder / "report.json", 2 << 20)
