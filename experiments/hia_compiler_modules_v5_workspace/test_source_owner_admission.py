@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -143,6 +144,25 @@ class SourceOwnerAdmissionTests(unittest.TestCase):
                 with patch('tools.build_hia_json_preflight.admit_cold_build', return_value=None):
                     with self.assertRaisesRegex(ValueError, 'completed cold B3/report/source binding differs'):
                         owner_build.compiler_inputs(compiler, cold)
+
+
+
+    @unittest.skipUnless(hasattr(os, 'mkfifo') and hasattr(os, 'O_NONBLOCK'), 'POSIX FIFO custody control')
+    def test_fifo_input_is_rejected_without_waiting_for_a_writer(self):
+        with tempfile.TemporaryDirectory(prefix='hia-owner-fifo-refusal-') as temporary:
+            fifo = Path(temporary).resolve() / 'input.fifo'
+            os.mkfifo(fifo, 0o600)
+            code = (
+                "import pathlib,sys\n"
+                "sys.path.insert(0,sys.argv[1])\n"
+                "from experiments.hia_compiler_modules_v5_workspace.owner_selection import capture_file\n"
+                "try: capture_file(pathlib.Path(sys.argv[2]),64)\n"
+                "except ValueError as error:\n"
+                " assert str(error)=='bounded regular file custody required'\n"
+                "else: raise AssertionError('FIFO was admitted')\n")
+            child = subprocess.run([sys.executable, '-I', '-B', '-c', code, str(ROOT), str(fifo)],
+                                   capture_output=True, timeout=5)
+            self.assertEqual(child.returncode, 0, child.stderr.decode(errors='replace'))
 
 
 if __name__ == '__main__':

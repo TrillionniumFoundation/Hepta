@@ -77,7 +77,9 @@ class FrozenFile:
 def capture_file(path, maximum):
     require(type(path) is Path or isinstance(path, Path), "ordinary explicit path required")
     require(path.is_absolute() and path.resolve(strict=True) == path, "ordinary absolute path required")
-    fd = os.open(path, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW)
+    # A pathname can become a FIFO before open; reject its type without waiting
+    # for a writer. O_NONBLOCK does not change ordinary regular-file reads.
+    fd = os.open(path, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK)
     try:
         before = os.fstat(fd)
         require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1
