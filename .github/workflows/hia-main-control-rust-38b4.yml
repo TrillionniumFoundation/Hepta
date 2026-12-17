@@ -1,0 +1,82 @@
+name: One named HIA Rust source control 38b4
+
+on:
+  push:
+    branches: ['audit/hia-main-control-rust-38b4-v1']
+
+permissions:
+  contents: read
+
+jobs:
+  named-rust-control:
+    name: Original bulk schema control only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact isolated harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          path: observer
+      - name: Bind original push and reviewed source
+        id: binding
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir "$RUNNER_TEMP/hia-main-control-rust-38b4"
+          /usr/bin/python3 -I -S -B "$GITHUB_WORKSPACE/observer/audit/rust_control_driver.py" binding --harness "$GITHUB_WORKSPACE/observer" --output "$RUNNER_TEMP/hia-main-control-rust-38b4/evidence"
+      - name: Checkout fixed eight-file source successor
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ steps.binding.outputs.source_commit }}
+          path: source
+      - name: Read every source and harness input before preparation
+        id: source-before
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          /usr/bin/python3 -I -S -B "$GITHUB_WORKSPACE/observer/audit/observe_original_owner_source.py" before "$GITHUB_WORKSPACE/source" "$RUNNER_TEMP/hia-main-control-rust-38b4/evidence/source-capture" '${{ steps.binding.outputs.source_commit }}' '${{ steps.binding.outputs.source_tree }}' '${{ steps.binding.outputs.source_files }}' '${{ steps.binding.outputs.source_bytes }}'
+          /usr/bin/python3 -I -S -B "$GITHUB_WORKSPACE/observer/audit/observe_original_owner_source.py" before "$GITHUB_WORKSPACE/observer" "$RUNNER_TEMP/hia-main-control-rust-38b4/evidence/harness-capture" "$GITHUB_SHA" '${{ steps.binding.outputs.harness_tree }}' '${{ steps.binding.outputs.harness_files }}' '${{ steps.binding.outputs.harness_bytes }}'
+      - name: Prepare fixed Rust toolchain and locked dependencies without a product build
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          /usr/bin/python3 -I -S -B "$GITHUB_WORKSPACE/observer/audit/rust_control_driver.py" prepare --harness "$GITHUB_WORKSPACE/observer" --source "$GITHUB_WORKSPACE/source" --output "$RUNNER_TEMP/hia-main-control-rust-38b4/evidence"
+      - name: Run one original named control under the unchanged 180 plus 3 second owner
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          /usr/bin/python3 -I -S -B "$GITHUB_WORKSPACE/observer/audit/rust_control_driver.py" run --harness "$GITHUB_WORKSPACE/observer" --source "$GITHUB_WORKSPACE/source" --output "$RUNNER_TEMP/hia-main-control-rust-38b4/evidence"
+      - name: Read every original source and harness input after the control
+        if: ${{ always() && steps.source-before.outcome == 'success' }}
+        shell: bash
+        run: |
+          set +e
+          umask 077
+          /usr/bin/python3 -I -S -B "$GITHUB_WORKSPACE/observer/audit/observe_original_owner_source.py" after "$GITHUB_WORKSPACE/source" "$RUNNER_TEMP/hia-main-control-rust-38b4/evidence/source-capture" '${{ steps.binding.outputs.source_commit }}' '${{ steps.binding.outputs.source_tree }}' '${{ steps.binding.outputs.source_files }}' '${{ steps.binding.outputs.source_bytes }}'
+          source_status=$?
+          /usr/bin/python3 -I -S -B "$GITHUB_WORKSPACE/observer/audit/observe_original_owner_source.py" after "$GITHUB_WORKSPACE/observer" "$RUNNER_TEMP/hia-main-control-rust-38b4/evidence/harness-capture" "$GITHUB_SHA" '${{ steps.binding.outputs.harness_tree }}' '${{ steps.binding.outputs.harness_files }}' '${{ steps.binding.outputs.harness_bytes }}'
+          harness_status=$?
+          test "$source_status" -eq 0 && test "$harness_status" -eq 0
+      - name: Require the actual test, owner and all postflight checks together
+        if: ${{ always() && steps.source-before.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          /usr/bin/python3 -I -S -B "$GITHUB_WORKSPACE/observer/audit/rust_control_driver.py" finalize --harness "$GITHUB_WORKSPACE/observer" --source "$GITHUB_WORKSPACE/source" --output "$RUNNER_TEMP/hia-main-control-rust-38b4/evidence"
+      - name: Retain complete original control evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-main-control-rust-d6fad15f-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-main-control-rust-38b4/evidence/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
