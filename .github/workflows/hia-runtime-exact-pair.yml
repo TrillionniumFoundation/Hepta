@@ -16,8 +16,8 @@ env:
   # and their evidence retain their original source pins and status.
   # Template: hepta-runtime@70ff5927b1605cef632ea5c15c2bd6847a2d4886
   # .github/workflows/hia-audited-candidate-integration.yml
-  HEPTA_SOURCE_SHA: 'f9d700967b7e2fdfe20e27c9a84b4d13892f623d'
-  RUNTIME_SOURCE_SHA: '70ff5927b1605cef632ea5c15c2bd6847a2d4886'
+  HEPTA_SOURCE_SHA: '04bf4665020f84ec0228aee995c2f9dcdb75ab12'
+  RUNTIME_SOURCE_SHA: '82d5547f8ad713cd0256dbb3ebcebb6918870cbd'
   QUALIFICATION_ORCHESTRATOR_SHA: ${{ github.sha }}
   CARGO_INCREMENTAL: '0'
   CARGO_PROFILE_DEV_DEBUG: '0'
@@ -97,6 +97,7 @@ jobs:
         run: |
           set -euo pipefail
           python -I -B tests/test_hia_native_helper_mcp_integration.py -v 2>&1 | tee "$RUNNER_TEMP/hia-common-stage/source-admission-tests.log"
+          python -I -B tests/test_hia_slot_status_mcp_integration.py -v 2>&1 | tee "$RUNNER_TEMP/hia-common-stage/slot-status-source-admission-tests.log"
 
       - name: Install pinned Runtime toolchain
         run: |
@@ -246,6 +247,7 @@ jobs:
             --expected-hepta-source "$HEPTA_SOURCE_SHA" \
             --cold-report "$RUNNER_TEMP/hia-common-cold.json" \
             --output "$RUNNER_TEMP/hia-common-native" \
+            --native-slot-status \
             --selfhost-object-producer \
             --selfhost-scalar-shared-producer \
             --selfhost-scalar-shared-execution \
@@ -293,6 +295,7 @@ jobs:
                     "typed_stage_outcomes": typed_outcomes,
                     "typed_profile": "hepta.hia.agent.typed-scalar-workspace-elf.v1",
                     "typed_target_execution_requested": False,
+                    "native_slot_status_requested": True,
                     "typed_failure_does_not_suppress_original_provider_diagnostics": True,
                     "cold_wall_seconds": 180, "cold_cleanup_seconds": 3,
                     "production_activated": False, "whole_worker_native": False,
