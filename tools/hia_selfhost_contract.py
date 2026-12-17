@@ -5254,6 +5254,12 @@ SOURCE_FILES = (
     'tools/qualify_hia_core_private_consumer.py',
     'tools/qualify_hia_core_private_module_cycle.py',
     'tools/qualify_hia_core_private_modules.py',
+    # Fixed aggregate-capacity source, ordinary control and bounded evidence.
+    'docs/hia_core_private_capacity.md',
+    'evidence/hia/core-private-capacity-v1/actual-summary.json',
+    'examples/hia_bootstrap/private_backend_capacity_reference.hepta',
+    'tools/generate_hia_core_private_capacity.py',
+    'tools/qualify_hia_core_private_capacity.py',
 )
 
 

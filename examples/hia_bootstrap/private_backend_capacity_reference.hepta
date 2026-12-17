@@ -1,0 +1,22 @@
+hia-asm.v1 hepta.hia.program.v9 capacity_ref
+fn f0(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
+block b0(v0:readbuf,v1:mutbuf,v2:mutbuf)
+  v3:usize = buffer.len(v0)
+  v4:usize = buffer.len(v1)
+  v5:usize = const() {"value":8}
+  v6:bool = compare.lt(v3,v5)
+  v7:bool = compare.lt(v4,v5)
+  v8:bool = bool.or(v6,v7)
+  branch v8 b1() b2(v0,v1,v2)
+block b1()
+  v9:u32 = const() {"value":4294967295}
+  ret(v9)
+block b2(v10:readbuf,v11:mutbuf,v12:mutbuf)
+  v13:usize = const() {"value":0}
+  v14:u64 = buffer.load.u64.le(v10,v13)
+  v15:u64 = const() {"value":78200}
+  v16:u64 = int.add.wrap(v14,v15)
+  _ = buffer.store.u64.le(v11,v13,v16)
+  v17:u32 = const() {"value":8}
+  ret(v17)
+end
