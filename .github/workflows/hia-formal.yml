@@ -52,6 +52,10 @@ jobs:
           tests.test_hia_scalar_leaf
           tests.test_hia_scalar_leaf_immediates
           tests.test_hia_selfhost_scalar_shared
+      - name: Explicit v9 borrowed word-memory supplied-ELF semantics
+        env:
+          HIA_SAFE_CORE_WORD_EVIDENCE: ${{ runner.temp }}/hia-safe-core-word-memory
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_safe_core_word_memory
       - name: Independent supplied ARM64 scalar object semantics without execution
         env:
           HEPTA_HIA_ARM64_VALIDATION_EVIDENCE: ${{ runner.temp }}/hia-arm64-object-validation
@@ -88,5 +92,6 @@ jobs:
             ${{ runner.temp }}/hia-initialization_prefix/
             ${{ runner.temp }}/hia-proof-checker/installation.json
             ${{ runner.temp }}/hia-safe-core-loaded/
+            ${{ runner.temp }}/hia-safe-core-word-memory/
             ${{ runner.temp }}/hia-arm64-object-validation/
             ${{ runner.temp }}/hia-arm64-agent-object-proof/

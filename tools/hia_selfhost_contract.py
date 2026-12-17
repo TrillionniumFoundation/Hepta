@@ -16,6 +16,14 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'docs/HIA_AUTHORING_CFG_V1.md',
+    'tools/hia_authoring_cfg.py',
+    'tools/thread_hia_authoring_cfg.py',
+    'tests/test_hia_authoring_cfg.py',
+    'tests/test_hia_authoring_cfg_cli.py',
+    'tests/test_hia_authoring_cfg_review.py',
+    'docs/HIA_SAFE_CORE_WORD_MEMORY_V3.md',
+    'tests/test_hia_safe_core_word_memory.py',
     'examples/hia_bootstrap/fd_transfer_policy.hepta',
     'tools/generate_hia_fd_transfer.py',
     'tools/hia_fd_transfer_syscalls.S',

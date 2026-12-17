@@ -30,6 +30,8 @@ PROFILE = "hia.safe-core.unsigned-acyclic-single-borrow.x86_64.v1"
 ARTIFACT_PROFILE = "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v1"
 PROFILE_V2 = "hia.safe-core.unsigned-acyclic-single-borrow.x86_64.v2"
 ARTIFACT_PROFILE_V2 = "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v2"
+PROFILE_V3 = "hia.safe-core.unsigned-acyclic-single-borrow-word64.x86_64.v3"
+ARTIFACT_PROFILE_V3 = "hia.safe-core.unsigned-acyclic-single-borrow-word64.supplied-elf.x86_64.v3"
 LEAF_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.supplied-elf.x86_64.v1"
 LEAF_IMMEDIATE_POLICY = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.v1"
 LEAF_IMMEDIATE_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.supplied-elf.x86_64.v1"
@@ -50,6 +52,11 @@ OPERATIONS = frozenset({"const", "int.add.wrap", "int.sub.wrap", "int.mul.wrap",
                         "bit.and", "bit.or", "bit.xor", "bit.not", "bool.and", "bool.or", "bool.not",
                         "int.cast", "select", "buffer.len", "buffer.load", "buffer.store",
                         *["compare." + c for c in ("eq", "ne", "lt", "le", "gt", "ge")]})
+# This is the independent source model's closed word-memory inventory.  It
+# deliberately does not import the producer's lowering or opcode selection.
+WORD_MEMORY = {"buffer.load.u64.le": (False, "little"), "buffer.load.u64.be": (False, "big"),
+               "buffer.store.u64.le": (True, "little"), "buffer.store.u64.be": (True, "big")}
+OPERATIONS_V3 = OPERATIONS | WORD_MEMORY.keys()
 LIMITS = {
     "functions": 1, "blocks": 16, "operations": 64, "abi_argument_words": 6,
     "borrowed_ranges": 1, "foreign_extent": 1 << 20, "machine_text_bytes": 65536,
@@ -69,6 +76,14 @@ CLAIMS = {
     "whole_language_soundness_proved": False,
     "timing_or_side_channels_proved": False,
     "serialized_receipt_authorizes_execution": False,
+}
+WORD_MEMORY_CLAIMS = {
+    "v9_borrowed_word64_le_be_refinement_checked": True,
+    "eight_byte_access_bounds_and_abort_byte_effects_checked": True,
+    "unaligned_word_access_in_independent_model_checked": True,
+    "uninitialized_caller_memory_safety_proved": False,
+    "v9_owned_word_memory_proved": False,
+    "selfhost_word_memory_lowering_proved": False,
 }
 ASSUMPTIONS = [
     "The caller obeys SysV AMD64, provides a live nonwrapping stack with 16 KiB available below RSP, and uses a conforming return address.",
@@ -137,17 +152,20 @@ def _solver_identity(z):
 
 
 def _profile_configuration(profile_version):
-    require(type(profile_version) is int and profile_version in (1, 2),
-            "Safe Core profile_version must be exactly 1 or 2")
-    return ((PROFILE, ARTIFACT_PROFILE, WIDTHS) if profile_version == 1
-            else (PROFILE_V2, ARTIFACT_PROFILE_V2, WIDTHS_V2))
+    require(type(profile_version) is int and profile_version in (1, 2, 3),
+            "Safe Core profile_version must be exactly 1, 2 or 3")
+    return {1: (PROFILE, ARTIFACT_PROFILE, WIDTHS),
+            2: (PROFILE_V2, ARTIFACT_PROFILE_V2, WIDTHS_V2),
+            3: (PROFILE_V3, ARTIFACT_PROFILE_V3, WIDTHS_V2)}[profile_version]
 
 
 def _profile(checked, image=None, *, foreign_buffer_exports=(), profile_version=1):
     _, _, widths = _profile_configuration(profile_version)
     require(checked.structured_bytes is None, "an explicit primitive Core is required")
     document = checked.as_dict()
-    require(document["schema"] in {"hepta.hia.program.v" + str(i) for i in range(1, 9)} and
+    schemas = ({"hepta.hia.program.v9"} if profile_version == 3 else
+               {"hepta.hia.program.v" + str(i) for i in range(1, 9)})
+    require(document["schema"] in schemas and
             len(document["functions"]) == 1, "Safe Core admits exactly one primitive function")
     fn = document["functions"][0]
     if image is not None:
@@ -175,8 +193,9 @@ def _profile(checked, image=None, *, foreign_buffer_exports=(), profile_version=
     for block in blocks.values():
         types.extend(p["type"] for p in block["params"])
         for op in block["ops"]:
-            require(op["op"] in OPERATIONS, "operation lies outside Safe Core: " + op["op"])
-            require(op["op"] != "int.cast" or op["attrs"]["mode"] == "wrap" or profile_version == 2,
+            require(op["op"] in (OPERATIONS_V3 if profile_version == 3 else OPERATIONS),
+                    "operation lies outside Safe Core: " + op["op"])
+            require(op["op"] != "int.cast" or op["attrs"]["mode"] == "wrap" or profile_version in (2, 3),
                     "checked casts are outside Safe Core v1")
             types.extend(p["type"] for p in op["out"])
     require(all(t in widths or t in LOANS for t in types), "type lies outside Safe Core")
@@ -332,6 +351,26 @@ class _Theory:
                     value = z.If(args[0] != 0, args[1], args[2])
                 elif name == "buffer.len":
                     value = args[0][1]
+                elif name in WORD_MEMORY:
+                    pointer, length, permission = args[0]
+                    index = args[1]
+                    write, order = WORD_MEMORY[name]
+                    # Never validate an access by computing index + 8 in a
+                    # wrapping word.  The entire range is admitted before any
+                    # byte is read or written, including an unaligned access.
+                    trap = z.Or(z.UGT(index, length), z.ULT(length - index, self.bv(8)))
+                    outcome("abort", z.And(path, trap), memory)
+                    path = z.simplify(z.And(path, z.Not(trap)))
+                    trap = None
+                    if write:
+                        require(permission == "mutbuf", "reference cannot write a read-only loan")
+                        for byte in range(8):
+                            shift = byte if order == "little" else 7 - byte
+                            memory = z.Store(memory, pointer + index + self.bv(byte),
+                                             z.Extract(8 * shift + 7, 8 * shift, args[2]))
+                    else:
+                        values = [z.Select(memory, pointer + index + self.bv(byte)) for byte in range(8)]
+                        value = z.Concat(*(reversed(values) if order == "little" else values))
                 elif name in ("buffer.load", "buffer.store"):
                     pointer, length, permission = args[0]
                     index = args[1]
@@ -458,7 +497,8 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     t.arguments(fn)
     extent = None if not foreign_buffer_exports else foreign_buffer_exports[0][1]
     reference = t.reference(fn, blocks, extent)
-    machine = Executor(t, binding, t.words, t.loan, selfhost_scalar_forms=selfhost_scalar)
+    machine = Executor(t, binding, t.words, t.loan, selfhost_scalar_forms=selfhost_scalar,
+                       word_memory_forms=profile_version == 3)
     if leaf:
         _leaf_machine_profile(machine, binding, scalar_instruction_profile=scalar_instruction_profile)
     observed = machine.run()
@@ -497,6 +537,8 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
         if scalar_instruction_profile is not None:
             subject["scalar_instruction_profile"] = scalar_instruction_profile
         claims = dict(CLAIMS) if complete else {}
+        if profile_version == 3 and complete:
+            claims.update(WORD_MEMORY_CLAIMS)
         if leaf and complete:
             claims.update(no_explicit_stack_or_caller_memory_access=True,
                           no_calls_imports_or_relocations=True, entire_function_is_straight_line=True)
@@ -603,4 +645,4 @@ def build_safe_core(document, output, *, foreign_extent=None, linker="ld", timeo
     return {"schema": "hepta.hia.safe-core-build.v1", "ok": True, "output": str(destination),
             "artifact_sha256": published["sha256"], "artifact_bytes": published["bytes"],
             "compilation": compilation, "validation": report,
-            "status": "smt_validated_not_executed", "claims": dict(CLAIMS)}
+            "status": "smt_validated_not_executed", "claims": dict(report["claims"])}
