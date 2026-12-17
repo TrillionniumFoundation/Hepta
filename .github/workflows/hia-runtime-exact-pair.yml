@@ -16,8 +16,8 @@ env:
   # and their evidence retain their original source pins and status.
   # Template: hepta-runtime@70ff5927b1605cef632ea5c15c2bd6847a2d4886
   # .github/workflows/hia-audited-candidate-integration.yml
-  HEPTA_SOURCE_SHA: 'e44063a7f2c0abb4ebbf78fef69df53be02cc8b6'
-  RUNTIME_SOURCE_SHA: '8324f4eefa07164cb544026735492103998f099d'
+  HEPTA_SOURCE_SHA: '21328c9acefd6edc105cf92106026b15758ca11c'
+  RUNTIME_SOURCE_SHA: 'e54bbd34e8f5dadc21ef8487146355a28fb0398a'
   QUALIFICATION_ORCHESTRATOR_SHA: ${{ github.sha }}
   CARGO_INCREMENTAL: '0'
   CARGO_PROFILE_DEV_DEBUG: '0'
@@ -108,6 +108,12 @@ jobs:
           set -euo pipefail
           python -I -B tests/test_hia_native_helper_mcp_integration.py -v 2>&1 | tee "$RUNNER_TEMP/hia-common-stage/source-admission-tests.log"
           python -I -B tests/test_hia_slot_status_mcp_integration.py -v 2>&1 | tee "$RUNNER_TEMP/hia-common-stage/slot-status-source-admission-tests.log"
+          # Existing generation and catalog-preservation controls must pass
+          # before building the long-running native pair. No runtime guard changes.
+          (
+            cd hia-source
+            python -I -S -B -c 'import pathlib,sys,unittest; sys.path.insert(0,str(pathlib.Path.cwd())); suite=unittest.TestLoader().loadTestsFromNames(["tests.test_hia_agent_journal_native.JournalSourceTests","tests.test_hia_agent_slot_status.SlotStatusSourceTests"]); result=unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(0 if result.wasSuccessful() and not result.skipped and result.testsRun == 27 else 1)'
+          ) 2>&1 | tee "$RUNNER_TEMP/hia-common-stage/journal-generation-source-controls.log"
 
       - name: Install pinned Runtime toolchain
         run: |
@@ -135,7 +141,7 @@ jobs:
             --hepta "$GITHUB_WORKSPACE/hia-source" \
             --expected-runtime-source "$RUNTIME_SOURCE_SHA" \
             --expected-hepta-source "$HEPTA_SOURCE_SHA" \
-            --expected-worker-sha256 db4b6ecab7902c8badd6ef4f94dde60c5fa97a3d565a6c83effa2a24e76b707a \
+            --expected-worker-sha256 7020b8c443996355229ea1ff8401cce48a0042c4ed6f9ce53c7a28044f0cc1bf \
             --expected-backend-sha256 fa3a1064a78f0a3c292e42cee36453e6627366c23e39793dc3db17e9308334f9 \
             --expected-catalog-sha256 96718468897a64b9518bb886ce846f23319c9f446d4f87f97e67d57607abe771 \
             --output "$RUNNER_TEMP/hia-scalar-calls-mcp" \
