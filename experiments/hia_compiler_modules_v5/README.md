@@ -228,3 +228,9 @@ qualification, arbitrary module graphs, broad semantic equivalence, ARM/phone
 execution and performance dominance over other languages are not established
 by this evidence. This 126-function fixture alone also does not demonstrate a
 program larger than the classic monolithic 128-function/8,192-operation caps.
+
+The separate [reachable-scale experiment](SCALE_140.md) closes that specific
+size demonstration with 140 reachable functions and 10,296 operations, actual
+native module execution, complete mathematical-oracle comparisons and separate
+refusals at the unchanged monolithic function and operation limits. Its scope
+and observation identity are distinct from this compiler fixture.
