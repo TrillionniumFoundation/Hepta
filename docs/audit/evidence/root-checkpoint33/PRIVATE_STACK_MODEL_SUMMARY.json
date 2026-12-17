@@ -1,0 +1,134 @@
+{
+  "schema": "hepta.hia.audit.private-stack-model.checkpoint33.v1",
+  "status": "PASS_NEW_20_THEOREM_MODEL_ONLY",
+  "failed_original": {
+    "runner_commit": "1a52e21b48cb3f8e791d4de3ae3abb9aecd72bfa",
+    "runner_tree": "64623438c9123724b161799ce1871efd161f2253",
+    "run_id": 49971471463,
+    "attempt": 1,
+    "status": "FIRST_ORIGINAL_RUN_FAILED",
+    "new_lean_source_sha256": "8e80886dce65268fc13d1b9affa1af316e1622618b7e2c77a15155ac1cbd51bc",
+    "theorem_candidates": 20,
+    "install_seconds": 180,
+    "proof_seconds": 60,
+    "cleanup_seconds": 3,
+    "new_component_passed": false,
+    "all_127_functions_proved": false,
+    "final_loaded_machine_code_proved": false,
+    "original_failure_review": "COMPLETE_FULL_ORIGINAL_ZIP; unsupported pp.width option plus parent/child different zstd due ambient PATH; preserve failure",
+    "artifact_id": 17079405497,
+    "zip_bytes": 155594,
+    "zip_sha256": "d6030636de0ec0b306d009af5a420a475dc7ee69def8f0a3427a9c9cc8e00a4b",
+    "members": 43,
+    "expanded_bytes": 863021
+  },
+  "successor": {
+    "commit": "4a5882bc72869269f904c8b18fcca46b2a00acff",
+    "tree": "1f2b786a86c82ef38bf44f79ca25c056aea849f3",
+    "branch": "audit/hia-private-call-stack-38b4-v2",
+    "run_id": 49973145835,
+    "attempt": 1,
+    "job_id": 154036038047,
+    "artifact_id": 17081246023,
+    "original_zip": {
+      "bytes": 500310,
+      "expanded_bytes": 1912058,
+      "members": 46,
+      "sha256": "846f2a064eff3f82c12f6cb44ec49665de71140b1dde5d2e4553ecd568fc2235"
+    },
+    "source_files": 9,
+    "source_bytes": 86854,
+    "source_sha256": "1d847db6999941c30296f2dc940da7e05be88c4a1437cb9ae3b60076fdccd968",
+    "change": "Remove unsupported pp.width option; resolve host tools with explicit child PATH; retain immediate Lean child status. Original mathematical statements and acceptance gates unchanged.",
+    "theorems_checked": 20,
+    "lean_child": {
+      "elapsed_ns": 1598230351,
+      "returncode": 0
+    },
+    "olean": {
+      "bytes": 1043464,
+      "sha256": "5859e870fb6f29e08405871ae919a22302f148c9a17c09643f2e63c39dbbb23c"
+    },
+    "axiom_allowlist": [
+      "propext",
+      "Quot.sound",
+      "Classical.choice"
+    ],
+    "lean_stderr_bytes": 0,
+    "lean_stdout_bytes": 1865,
+    "lean_stdout_sha256": "40290777806045830a58f9697f05e7c6ce6f877a5c137c3de9eff7ef054115c0",
+    "full_official_job_log_bytes": 19049,
+    "full_official_job_log_sha256": "f61c762d631682ea6ed143ab45e31e6a95418112ed7e6a61c43bb61fbde9e2ad",
+    "root_review": {
+      "archive": {
+        "bytes": 500310,
+        "expanded_bytes": 1912058,
+        "members": 46,
+        "sha256": "846f2a064eff3f82c12f6cb44ec49665de71140b1dde5d2e4553ecd568fc2235"
+      },
+      "attempt": 1,
+      "checker_binaries_re_read_locally": false,
+      "checker_maps_equal": true,
+      "checker_recorded_content_bytes": 1112172193,
+      "checker_records": 809,
+      "head": "4a5882bc72869269f904c8b18fcca46b2a00acff",
+      "lean_child": {
+        "elapsed_ns": 1598230351,
+        "returncode": 0
+      },
+      "lean_runs_executed": 0,
+      "native_product_runs": 0,
+      "nine_fresh_git_sources_exact": true,
+      "olean": {
+        "bytes": 1043464,
+        "sha256": "5859e870fb6f29e08405871ae919a22302f148c9a17c09643f2e63c39dbbb23c"
+      },
+      "owners": {
+        "install": {
+          "cleanup_seconds": 3,
+          "echild": true,
+          "elapsed_ns": 8425680261,
+          "leader_reaped": true,
+          "qualification_seconds": 180,
+          "rescue": false,
+          "returncode": 0
+        },
+        "proof": {
+          "cleanup_seconds": 3,
+          "echild": true,
+          "elapsed_ns": 3304277922,
+          "leader_reaped": true,
+          "qualification_seconds": 60,
+          "rescue": false,
+          "returncode": 0
+        }
+      },
+      "run_id": 49973145835,
+      "scope": "20 new stack-model theorems; not whole x86 semantics, 127-function refinement, or installed final-image safety",
+      "six_source_maps_equal": true,
+      "source_imports_executed": 0,
+      "status": "PASS_ROOT_ORIGINAL_V2_READ_ONLY",
+      "theorems_checked": 20
+    },
+    "independent_peer_sha256": "0bfac6b4ed259ab2d49296a015e1d429ef2a084915d97c39fad63f4787fafdb0"
+  },
+  "return_model_draft": {
+    "status": "SOURCE_ONLY_STATIC_REVIEWED_NO_LEAN_RUN",
+    "theorem_candidates": 16,
+    "source_bytes": 17588,
+    "source_sha256": "4aa36df5db1a660b79d514525ebb24eac6f97fecf2a5ddc5b25308e473e60e15",
+    "explicit_prerequisites": [
+      "Mapped writable call and saved RBP slots",
+      "Body writes exclude both saved slots",
+      "Body frame-base register preserved",
+      "Long-mode instruction and canonical address conditions",
+      "No-wrap next RIP, CALL and LEAVE/RET stack arithmetic"
+    ],
+    "not_transferred_from_stack_proof": true
+  },
+  "whole_current_127_functions_proved": false,
+  "whole_x86_decoder_and_semantics_proved": false,
+  "final_loaded_image_safety_proved": false,
+  "physical_initial_stack_mapping_established_by_model": false,
+  "scope": "Only the explicitly modeled stack arithmetic, mapping and guarded byte effects; original CI checked new Lean source. Complete actual machine refinement and runtime mapping obligations remain."
+}

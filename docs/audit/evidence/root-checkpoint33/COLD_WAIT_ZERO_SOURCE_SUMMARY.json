@@ -1,0 +1,109 @@
+{
+  "schema": "hepta.hia.audit.cold-wait-zero-source.checkpoint33.v1",
+  "status": "SOURCE_GENERATION_AND_STATIC_REACHABILITY_REVIEW_ONLY",
+  "baseline_product_commit": "0e39dbabec4b511d4a8a13148b266f203929b949",
+  "author_baseline": {
+    "bytes": 33617,
+    "sha256": "05e4480577ce1c856f3e292b5bc77e1e04cdc7614f4e80d11649b9d0920c54c3"
+  },
+  "author_candidate": {
+    "bytes": 34152,
+    "sha256": "6c86ebdb78ea66abaf2d54771570b69f58de7d11ee97129a5981e77a9e2ed6fd"
+  },
+  "generation001": {
+    "status": "FAILED_GUARD_REFUSAL_BEFORE_AUTHOR_CALL",
+    "reason": "First stdlib ctypes initialization issued ctypes.dlopen(None) under persistent product-effect guard",
+    "guard_denials": 1,
+    "author_calls": 0,
+    "hia_native_calls": 0,
+    "preserved": true
+  },
+  "generation002": {
+    "schema": "hia.root.master-source-generation-actual-review.v1",
+    "status": "PASS_ORIGINAL_SOURCE_GENERATION_ONLY",
+    "input_files": 88,
+    "input_bytes": 1884200,
+    "output_files": 17,
+    "output_bytes": 2072858,
+    "baseline_counts": {
+      "blocks": 880,
+      "functions": 46,
+      "operations": 3887
+    },
+    "candidate_counts": {
+      "blocks": 894,
+      "functions": 46,
+      "operations": 3943
+    },
+    "candidate_hia": {
+      "bytes": 263277,
+      "git_blob": "4af1ce76aef66ab18f7c66ccbf3de0aa28092e0a",
+      "sha256": "d6e9c554599cc3cef440b86cb8309a87794dedc31c94367a9430bc061ab6d295"
+    },
+    "only_changed_function": "schedule/f15",
+    "unchanged_functions": 45,
+    "guard_denials": 0,
+    "owner_echild": true,
+    "worker_elapsed_ns": 4871066383,
+    "driver_elapsed_ns": 5225947664,
+    "native_calls": 0,
+    "whole_cold_qualification": false,
+    "permitted_source_files": 81,
+    "actual_imports": 74,
+    "change_from001": "Initialize standard ctypes before installing the persistent product-effect guard; every product guard and acceptance check unchanged",
+    "baseline_hia": {
+      "bytes": 259595,
+      "sha256": "e6ee70abf84c5a00d0d1d2027835263fdbd11a7378737ce180b94be49be8f39e",
+      "git_blob": "71a582136239a39448cf5bbd04aad5ea214ff369"
+    },
+    "baseline_fresh_git_source_exact": true,
+    "independent_peer_sha256": "9c5beba9ae3595a03e1a4e5f3faf2f7e57a490674c5acbf39a92fb44144cd9ac"
+  },
+  "reachable_sleep_cutpoint_review": {
+    "status": "STATIC_SOURCE_ARGUMENT_NO_MACHINE_EXECUTION",
+    "input_files": 7,
+    "input_bytes": 161200,
+    "independent_peer_sha256": "6286719b230236a11cdee9576677aa083ca7018bb58b41fbfdccaed396119bb5",
+    "invariant": "At a reachable original sleep cutpoint, pending archive slots are full or no status2 row remains. status2 implies archive_pid=0.",
+    "cases": [
+      "pending >= 2: no promotion",
+      "pending < 2 with no status2: no promotion",
+      "pending == 1 plus promotion: becomes 2",
+      "pending == 0 plus promotion: newly status3 with archive_pid=0 forces archive path before sleep"
+    ],
+    "premises": [
+      "Original schedule and lifecycle transitions",
+      "Fixed private anonymous workspace and fork/COW shim",
+      "Sealed source request",
+      "No asynchronous external workspace mutation",
+      "Source-level syscall ABI and zero-return behavior"
+    ],
+    "preserved": [
+      "clock and original request-start lower bound",
+      "original deadline",
+      "wait4",
+      "1 ms wait",
+      "initial complete table scan"
+    ],
+    "forged_unreachable_counterexample_preserved": true,
+    "machine_ISA_equivalence_proved": false,
+    "performance_measured": false
+  },
+  "next_native_pair": {
+    "status": "NOT_EXECUTED_PLAN_IN_PREPARATION",
+    "purpose": "Original baseline and candidate cold master under fixed two-second delayed refusal child; retain fixed original carrier and complete owners",
+    "installed_diagnostic": false,
+    "archive003_replay": false
+  },
+  "whole_cold": {
+    "status": "OPEN_ORIGINAL_180_SECOND_FAILURE",
+    "original_run_id": 49937396625,
+    "fully_sealed_stages": 25,
+    "total_stages": 60,
+    "stage_workers": 2,
+    "work_seconds": 180,
+    "cleanup_seconds": 3
+  },
+  "archive003": "UNKNOWN; not replayed",
+  "original_raw_logs_or_zip_published": false
+}
