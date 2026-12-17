@@ -126,7 +126,7 @@ capsule does not restore original inode, process or execution custody. An
 installation using it truthfully records that the full origin archive was not
 read during that installation.
 
-`module_seed.py` is an additional pinned source (59 source pins total). The
+`module_seed.py` is an additional pinned source (60 source pins total). The
 HIA compiler, images, original 128/1536/8192 and 1 MiB limits, 20-second native
 owner deadline, 10-second CPU limit and 3-second cleanup budget are unchanged.
 Every fresh installation still runs the native HIA compiler and HIA packers;
@@ -156,3 +156,31 @@ lease, does not replace the existing full pair gate, and does not grant cold or
 production qualification. At source publication, its actual MCP/SSH observation
 is pending. The R6 seed admission checks are pure byte/metadata controls and do
 not count as native calls.
+
+
+### R6 namespace admission correction before MCP execution
+
+Review of the unexecuted `504326a` observer found that placing this checkout at
+`sys.path[0]` did not select its namespace packages: a later regular
+`experiments` package could win Python resolution. The explicit module producer
+now admits both `tools` and `experiments`, including the two required child
+namespaces, before their code is imported. It rejects foreign regular packages,
+extra namespace locations and cached modules with foreign origin/path; it pins
+one repository path and rechecks loaded origins during selection checks.
+Default worker selection remains unchanged and does not import this guard.
+
+Twelve fresh-interpreter controls passed with zero actual HIA workers, native
+compiler calls or foreign initializer executions. The real worker's ordinary
+preselection imports were also observed to load no `tools` or `experiments`
+module, so the guard precedes the related direct and indirect imports. The
+first unpublished guard prototype failed with a nested-namespace `KeyError`
+before executing native code; that development failure is retained alongside
+the corrected controls. These checks concern the selected repository import
+boundary; the CPython interpreter and its ordinary import machinery remain
+trusted dependencies.
+
+The MCP observer's installation discovery uses an exact three-entry environment
+(`PATH`, `TMPDIR`, `PYTHONDONTWRITEBYTECODE`) because the process owner retains
+that environment in its request record. CI credentials are not copied there.
+Final job observations must identify the requested original job; a passing
+inventory also requires actual successful zero-status worker termination.

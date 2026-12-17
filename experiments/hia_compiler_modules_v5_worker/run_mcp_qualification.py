@@ -209,7 +209,11 @@ def main(argv=None):
         command = [sys.executable, '-B', '-E', '-s', '-m', 'hepta.hia_agent_worker',
             '--selfhost-module-profile', PROFILE, '--selfhost-compiler-manifest', str(manifest),
             '--selfhost-compiler-sha256', args.expected_manifest_sha256, '--installation-manifest']
-        installed = run_owned(command, cwd=hepta, env=env,
+        # run_owned retains its exact environment in the request capsule. Do
+        # not copy the CI runner/controller environment into that artifact.
+        installation_env = {'PATH': os.defpath, 'TMPDIR': str(private),
+                            'PYTHONDONTWRITEBYTECODE': '1'}
+        installed = run_owned(command, cwd=hepta, env=installation_env,
             stdout_path=output / 'installation.stdout.json', stderr_path=output / 'installation.stderr.raw',
             receipt_path=output / 'installation-owner.json', qualification_seconds=45)
         report['installation_owner'] = installed
@@ -382,13 +386,19 @@ def main(argv=None):
                 report['final_owned_jobs'] = []
                 for ident in owned:
                     status = helper.generic_call(transport, 'process_status', {'host': 'loopback', 'job_id': ident}, journal)
+                    require(status.get('job_id') == ident, 'owned inventory returned a different job identity')
                     if status.get('terminal_publication_confirmed') is not True:
                         report['status'] = 'HOLD'
                         helper.generic_call(transport, 'process_cancel', {'host': 'loopback', 'job_id': ident}, journal)
                         status = helper.generic_call(transport, 'process_wait',
                             {'host': 'loopback', 'job_id': ident, 'timeout_seconds': 30}, journal)
+                        require(status.get('job_id') == ident, 'owned wait returned a different job identity')
                     if status.get('terminal_publication_confirmed') is not True:
                         cleanup_errors.append('original owned job termination unconfirmed: ' + ident)
+                    if report['status'] == 'PASS':
+                        require(status.get('state') == 'succeeded' and type(status.get('exit_code')) is int
+                                and status['exit_code'] == 0,
+                                'completed tool inventory includes an unsuccessful original worker')
                     report['final_owned_jobs'].append(status)
                 if report['status'] != 'PASS' and client is not None:
                     failed = {row['response']['operation']['job_id'] for row in client.records

@@ -15,6 +15,12 @@ from pathlib import Path
 import struct
 import time
 
+from .hia_module_import_scope import select_repository_namespaces, check_repository_imports
+
+# This explicit producer is lazily selected by the worker. Bind both namespace
+# roots before the direct experiment imports or their tools imports can run.
+select_repository_namespaces()
+
 from hepta.hia_compiler_producer import SelfhostProducer
 from hepta.hia_producer_scope_state import COMPILER_PRODUCER
 from hepta.hia_program_selfhost import (
@@ -23,6 +29,8 @@ from hepta.hia_program_selfhost import (
 )
 from experiments.hia_compiler_modules_v5_install.generate_bridge import template
 from experiments.hia_compiler_modules_v5_worker.module_seed import materialization
+
+check_repository_imports()
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = 'hepta.audit.module-built-worker-compiler-installation.v2'
@@ -132,6 +140,7 @@ SOURCE_FILES = tuple(sorted(set(LEGACY_SOURCES) | {
     'hepta/hia_schema.py', 'hepta/hia_compiler_producer.py',
     'hepta/hia_producer_scope_state.py', 'hepta/hia_agent_service.py',
     'hepta/hia_module_compiler_producer.py', 'hepta/hia_agent_worker.py',
+    'hepta/hia_module_import_scope.py',
     'experiments/hia_compiler_modules_v5_worker/build_worker_installation.py',
     'experiments/hia_compiler_modules_v5_worker/module_seed.py',
 }))
@@ -397,6 +406,7 @@ class ModuleSelection:
         self.check()
 
     def check(self):
+        check_repository_imports()
         if canonical({'manifest': self.value, 'provenance': self.provenance}) != self._metadata_preimage:
             fail('internal module selection metadata changed')
         self.base.check()
