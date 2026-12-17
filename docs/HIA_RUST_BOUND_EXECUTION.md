@@ -20,6 +20,13 @@ The additional Rust command accepts the same parameters and policy as
 hia-core-shadow --owned-run-bound FUNCTION JSON_ARGS MAX_STEPS MAX_HEAP_BYTES FAIL_AT_OR_none < canonical-core.json
 ```
 
+The Rust producer derives the execution profile from the program. Primitive
+v9 selects `bounded-cfg-owned-word-memory-v6` through the same `--owned-run`
+and `--owned-run-bound` commands; neither command has an argument that forces
+an older profile. The Python crosscheck consumer described below currently
+admits only primitive v1-v8 and keeps its v3/v4/v5 report checks. Rust producer
+support for v9 does not extend that consumer's admission boundary.
+
 The existing `--owned-run`, scalar-run and static-shadow reports retain their
 schemas and contents. The new command wraps the actual owned execution report
 in `hepta.hia.rust-bound-execution.v1` with an exact request and SHA-256 of its

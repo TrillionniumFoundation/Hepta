@@ -123,6 +123,19 @@ Public capabilities, arbitrary lifetimes, external callbacks, cancellation,
 whole-language soundness and switching production authority remain outside
 these finite profiles. See [the v8 contract](../../docs/HIA_RUST_RETURNED_LOANS_V8.md).
 
+## Schema-derived word-memory profile v6
+
+The existing `--owned-run` and `--owned-run-bound` commands admit primitive
+v9 through the owned verifier and select `bounded-cfg-owned-word-memory-v6`
+from the input schema. These commands have no argument that forces an older
+execution profile. A v9 bulk-only program therefore also reports v6; changing
+a test's expected report label does not change Rust admission. Unknown future
+schemas still reject before execution.
+
+The Python `crosscheck_rust_execution` APIs currently admit only primitive
+v1-v8 and retain their v3/v4/v5 report checks. Raw Rust v9 execution does not
+extend those consumer contracts. See [word memory v9](../../docs/HIA_WORD_MEMORY_V9.md).
+
 ## Reproducible checks
 
 > Removed source/mixed-campaign reproduction command; its harness is not

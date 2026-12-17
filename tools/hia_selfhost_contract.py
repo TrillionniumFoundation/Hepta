@@ -3183,6 +3183,7 @@ SOURCE_FILES = (
     'examples/hia_bootstrap/core_lowering_031.hepta',
     'examples/hia_bootstrap/core_lowering_pool.hepta',
     'tests/fixtures/hia_program_native_608.py.txt',
+    'tests/fixtures/hia_word_memory_lowering_0de5657.py.txt',
     'tests/test_hia_core_lowering_native.py',
     'tools/build_hia_core_lowering.py',
     'tools/generate_hia_core_lowering.py',

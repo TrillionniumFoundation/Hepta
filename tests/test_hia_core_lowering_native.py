@@ -31,6 +31,7 @@ DEVELOPMENT = 'HEPTA_HIA_CORE_LOWERING_DEVELOPMENT_MANIFEST'
 COLD = 'HEPTA_HIA_CORE_LOWERING_COLD_REPORT'
 EVIDENCE = 'HEPTA_HIA_CORE_LOWERING_FIXTURE_EVIDENCE'
 FIXTURE_SHA = '8f0be8c06e932fedbdd5973591310440a97e85a0c3b88ba9bc5ca95035810185'
+WORD_FIXTURE_SHA = '518439a0218d3cb156747e22cbe21a4eed2eb74c107de4405479aee8b3f02887'
 HELPERS = ('_reject', '_words', '_bounds', '_normalize', '_prologue')
 
 
@@ -95,9 +96,35 @@ class CoreLoweringSourceTests(unittest.TestCase):
                         and isinstance(branch.test.comparators[0], ast.Name)
                         and branch.test.comparators[0].id == "WORD_MEMORY"):
                     self.assertEqual(ast.dump(branch.test), ast.dump(ast.parse("op in WORD_MEMORY", mode="eval").body))
+                    self.assertEqual(len(branch.orelse), 1)
+                    self.assertIsInstance(branch.orelse[0], ast.If)
+                    byte_test = ast.parse('op in {"buffer.load", "buffer.store"}', mode="eval").body
+                    self.assertEqual(ast.dump(branch.orelse[0].test), ast.dump(byte_test))
                     removed.append(branch)
                     parent.orelse = branch.orelse
         self.assertEqual(len(removed), 1)
+        word_path = Path(__file__).with_name("fixtures") / "hia_word_memory_lowering_0de5657.py.txt"
+        from tools.hia_selfhost_contract import SOURCE_FILES
+        self.assertIn(word_path.relative_to(ROOT).as_posix(), SOURCE_FILES)
+        raw = word_path.read_bytes()
+        self.assertEqual(sha256(raw).hexdigest(), WORD_FIXTURE_SHA)
+        word_tree = ast.parse(raw)
+        self.assertEqual(len(word_tree.body), 1)
+        word = word_tree.body[0]
+        self.assertIsInstance(word, ast.If)
+        self.assertEqual(word.orelse, [])
+        # Normalize only the independently frozen byte literals. The current
+        # backend and policy use equivalent finite bytes((...)) expressions.
+        class ByteLiterals(ast.NodeTransformer):
+            def visit_Constant(self, node):
+                if type(node.value) is bytes:
+                    return ast.Call(func=ast.Name(id="bytes", ctx=ast.Load()),
+                        args=[ast.Tuple(elts=[ast.Constant(v) for v in node.value],
+                                        ctx=ast.Load())], keywords=[])
+                return node
+        expected_word = ByteLiterals().visit(word)
+        actual_word = ast.If(test=removed[0].test, body=removed[0].body, orelse=[])
+        self.assertEqual(ast.dump(expected_word), ast.dump(actual_word))
         self.assertEqual(backend.WORD_MEMORY, {
             "buffer.load.u64.le", "buffer.load.u64.be",
             "buffer.store.u64.le", "buffer.store.u64.be"})
