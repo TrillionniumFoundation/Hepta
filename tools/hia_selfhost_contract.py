@@ -651,6 +651,7 @@ SOURCE_FILES = (
     'docs/HIA_SELF_HOSTING_CORE.md',
     'tests/test_hia_selfhost.py',
     'tests/test_hia_selfhost_contract.py',
+    'tests/test_hia_selfhost_source_snapshot.py',
     'tests/test_hia_selfhost_process_owner.py',
     'tests/test_hia_selfhost_owned_flow.py',
     'tests/test_hia_selfhost_chain.py',
@@ -988,14 +989,29 @@ def bootstrap_source_files(root=ROOT):
     }))
 
 
-def file_digests(root=ROOT):
+def _source_paths(root):
     root = Path(root)
     # Include the complete Python seed package, not a hand-maintained subset
     # that can omit a transitively imported checker or native ABI dependency.
-    paths = sorted(set(bootstrap_source_files(root)) | {
+    return sorted(set(bootstrap_source_files(root)) | {
         p.relative_to(root).as_posix() for p in (root / "hepta").rglob("*.py")
     })
+
+
+def file_digests(root=ROOT):
+    root = Path(root)
+    paths = _source_paths(root)
     return {path: sha256((root / path).read_bytes()).hexdigest() for path in paths}
+
+
+def _source_metadata(root):
+    """Re-enumerate actual members; metadata is only a local stability guard."""
+    result = {}
+    for name in _source_paths(root):
+        info = (root / name).stat()
+        result[name] = (info.st_dev, info.st_ino, info.st_mode, info.st_size,
+                        info.st_mtime_ns, info.st_ctime_ns)
+    return result
 
 
 def support_contract(root=ROOT):
@@ -2412,11 +2428,34 @@ def support_contract(root=ROOT):
     }
 
 
-def validate_contract(root=ROOT):
+def _validated_contract_document(root):
     root = Path(root)
     path = root / CONTRACT_PATH
-    declared = json.loads(path.read_text())
+    raw = path.read_bytes()
+    declared = json.loads(raw.decode("utf-8"))
     expected = support_contract(root)
     if declared != expected:
         raise ValueError("Selfhost-Core support contract differs from the current source closure")
-    return declared
+    return declared, expected["source_identity"]["files"], raw
+
+
+def validate_contract(root=ROOT):
+    return _validated_contract_document(root)[0]
+
+
+def validate_contract_snapshot(root=ROOT):
+    """Validate and identify one complete fresh source scan, without caching it.
+
+    The same content hashes admit the contract and bind the returned manifest.
+    Separate member/metadata and exact contract-byte checks reject changes while
+    that scan is taken. Callers still take independent before/after snapshots
+    around their work; this is not an atomic filesystem or same-UID isolation.
+    """
+    root = Path(root)
+    before = _source_metadata(root)
+    declared, files, raw = _validated_contract_document(root)
+    if _source_metadata(root) != before:
+        raise ValueError("Selfhost-Core source changed while validating its snapshot")
+    if (root / CONTRACT_PATH).read_bytes() != raw:
+        raise ValueError("Selfhost-Core support contract bytes changed while validating its snapshot")
+    return declared, {**files, CONTRACT_PATH: sha256(raw).hexdigest()}
