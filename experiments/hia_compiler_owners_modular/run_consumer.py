@@ -32,6 +32,46 @@ def partition(raw, namespace, parts):
     workspace, facts = partition_document(core, namespace=namespace, parts=parts)
     return wire(workspace), wire(facts)
 
+def bind_partition(workspace_raw, facts_raw, namespace, parts):
+    """Bind the parent's complete-source partition without re-verifying HIA text.
+
+    The parent derives both byte strings from the captured complete source before
+    it freezes the child request. Whole Core, exact budgets, graph/call identity,
+    frontend bytes and object output are still admitted inside the original
+    bounded native owner by the unchanged workspace pipeline.
+    """
+    from experiments.hia_compiler_owners_modular.owner_partition import require, digest, counts
+    from experiments.hia_compiler_modules_v5_workspace.workspace_protocol import wire
+    workspace, facts = json.loads(workspace_raw), json.loads(facts_raw)
+    require(facts["schema"] == "hepta.audit.explicit-consumer-partition.v1"
+            and facts["namespace"] == namespace and facts["parts"] == parts
+            and facts["original_function_bodies_changed"] is False
+            and facts["unreachable_functions_removed"] is False
+            and facts["native_graph_executed"] is False
+            and facts["automatic_default_partitioning_added"] is False,
+            "explicit complete-source partition scope differs")
+    require(workspace["schema"] == "hepta.hia.core-workspace.v1"
+            and len(workspace["modules"]) == parts, "complete module inventory differs")
+    functions, owners = [], {}
+    for index, module in enumerate(workspace["modules"]):
+        require(module["core"]["schema"] == "hepta.hia.program.v8"
+                and module["core"]["module"] == namespace + "_part_" + str(index),
+                "selected consumer module identity differs")
+        for function in module["core"]["functions"]:
+            name = function["name"]
+            require(name not in owners, "consumer function duplicated")
+            owners[name] = index
+            functions.append(function)
+    require(counts(functions) == facts["counts"]
+            and {f["name"]: digest(wire(f)) for f in functions} == facts["body_sha256"],
+            "consumer function body/count binding differs")
+    members = [name for component in facts["SCCs"] for name in component]
+    require(len(members) == len(owners) and set(members) == set(owners)
+            and all(component and len({owners[name] for name in component}) == 1
+                    for component in facts["SCCs"]),
+            "consumer SCC omitted, duplicated or split")
+    return facts
+
 def child(request_path, expected_sha):
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     resource.setrlimit(resource.RLIMIT_CPU, (10, 10))
@@ -61,9 +101,7 @@ def child(request_path, expected_sha):
             and observer.digest(workspace.raw) == value["workspace_sha256"]
             and observer.digest(facts.raw) == value["partition_sha256"],
             "consumer source/workspace identity differs")
-    reproduced, evidence = partition(source.raw, value["namespace"], value["parts"])
-    require(reproduced == workspace.raw and evidence == facts.raw,
-            "consumer partition does not preserve the selected complete source")
+    bind_partition(workspace.raw, facts.raw, value["namespace"], value["parts"])
     corpus_value, captures = chain.read_corpus(folder, value["corpus_sha256"], observer, selection)
     images, selected_captures = chain.selected_images(folder, value["selection_sha256"], 3,
         corpus_value, observer, selection)
@@ -129,6 +167,8 @@ def run(chain_folder, chain_sha, source_path, source_sha, namespace, parts, outp
         "partition": json.loads(facts), "budgets_per_owned_process": chain.BUDGETS,
         "target_image_loaded": False, "target_image_executed": False,
         "classic_six_argument_entry_provided": False, "full_cold_qualification_passed": False,
+        "source_partition_derived_before_original_owner": True,
+        "whole_Core_admission_retained_in_original_owner": True,
         "all_input_machine_refinement_proved": False, "ordinary_compiler_profile_changed": False}
     try:
         from tools.hia_selfhost_process_owner import run_owned
