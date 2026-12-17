@@ -23,7 +23,7 @@ from tools.generate_hia_seed_front_bulk import fingerprint, getter_fast
 
 ROOT = Path(__file__).resolve().parents[1]
 AUTHOR_PINS = {
-    "tools/generate_hia_seed_front_bulk.py": "3b1508a996d5ba81e8f25ae0639d8743dfa2c206a8419ff96cd7e0e01e56c8c0",
+    "tools/generate_hia_seed_front_bulk.py": "62301283834b06d477fe0273a14adc29560283d74795d85113e81f5aa7c32964",
     "tools/hia_seed_front_hot.py": "b6061166cb8e3ee061a1b9fb86a4adf85b7af48a9e6f6a454761ba1730dfef91",
 }
 PARENTS = {'seed_front_bulk/core_cli/assembly_syntax_diagnostics': {'bytes': 195928,
