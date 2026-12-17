@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import resource
 import sys
+import time
 import traceback
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -135,6 +136,8 @@ def child(request_path, expected_sha):
         print(json.dumps({"status": status, "completed_native_calls": len(observations)}), flush=True)
 
 def run(chain_folder, chain_sha, source_path, source_sha, namespace, parts, output):
+    run_started_ns, parent_started_cpu_ns = time.monotonic_ns(), time.process_time_ns()
+    waited_children_start = resource.getrusage(resource.RUSAGE_CHILDREN)
     output = output.resolve()
     if output == ROOT or ROOT in output.parents:
         raise ValueError("consumer output must be outside the repository")
@@ -148,7 +151,9 @@ def run(chain_folder, chain_sha, source_path, source_sha, namespace, parts, outp
     pins, sources = chain.snapshot(observer, selection)
     corpus, selected, images = behavior.admit_chain(chain_folder.resolve(strict=True), chain_sha, pins,
         observer, transport, selection, chain)
+    partition_started_ns, partition_started_cpu_ns = time.monotonic_ns(), time.process_time_ns()
     workspace, facts = partition(selected_source.raw, namespace, parts)
+    partition_finished_ns, partition_finished_cpu_ns = time.monotonic_ns(), time.process_time_ns()
     require, digest, save, canonical = observer.require, observer.digest, observer.save, observer.canonical
     request = {"schema": SCHEMA, "source_root": str(ROOT), "source_map_sha256": digest(pins),
         "corpus_sha256": digest(corpus), "selection_sha256": digest(selected), "source_sha256": source_sha,
@@ -168,6 +173,14 @@ def run(chain_folder, chain_sha, source_path, source_sha, namespace, parts, outp
         "target_image_loaded": False, "target_image_executed": False,
         "classic_six_argument_entry_provided": False, "full_cold_qualification_passed": False,
         "source_partition_derived_before_original_owner": True,
+        "first_source_analysis": {
+            "scope": "parent assemble_program, complete Core verification and SCC partition before freezing the child request",
+            "already_outside_original_native_owner_in_source_f8a87d5": True,
+            "wall_ns": partition_finished_ns - partition_started_ns,
+            "parent_CPU_ns": partition_finished_cpu_ns - partition_started_cpu_ns,
+            "source_sha256": source_sha, "source_bytes": len(selected_source.raw),
+            "workspace_sha256": digest(workspace), "workspace_bytes": len(workspace),
+            "partition_sha256": digest(facts), "partition_bytes": len(facts)},
         "whole_Core_admission_retained_in_original_owner": True,
         "all_input_machine_refinement_proved": False, "ordinary_compiler_profile_changed": False}
     try:
@@ -217,6 +230,16 @@ def run(chain_folder, chain_sha, source_path, source_sha, namespace, parts, outp
         report["error"] = {"type": type(error).__name__, "message": str(error)}
         raise
     finally:
+        waited_children_end = resource.getrusage(resource.RUSAGE_CHILDREN)
+        parent_cpu_ns = time.process_time_ns() - parent_started_cpu_ns
+        child_user = waited_children_end.ru_utime - waited_children_start.ru_utime
+        child_system = waited_children_end.ru_stime - waited_children_start.ru_stime
+        report["complete_request_observation"] = {
+            "scope": "run entry before source capture through final reconciliation; excludes interpreter and CLI startup",
+            "wall_ns": time.monotonic_ns() - run_started_ns, "parent_CPU_ns": parent_cpu_ns,
+            "waited_children_user_seconds": child_user, "waited_children_system_seconds": child_system,
+            "parent_plus_waited_children_CPU_seconds": parent_cpu_ns / 1e9 + child_user + child_system,
+            "same_as_original_native_owner_budget": False}
         save(output / "report.json", canonical(report))
     return report
 
