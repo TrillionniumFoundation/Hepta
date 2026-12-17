@@ -80,6 +80,35 @@ retains SMT queries and the final report, and returns
 `smt_validated_not_executed` only after all obligations pass. No compiler,
 linker or generated machine code is invoked by this check command.
 
+The library entry point takes the same exact supplied bytes:
+
+```python
+from hepta.hia_safe_core import SCALAR_CALL_LAYOUT, validate_safe_core_artifact
+
+proof = validate_safe_core_artifact(
+    core, object_bytes, final_bytes,
+    profile_version=2, artifact_layout=SCALAR_CALL_LAYOUT,
+)
+```
+
+## Agent discovery and the remaining tool boundary
+
+`hia_describe` publishes this guide and a separate machine-readable
+`scalar_call_validation` resource in the manifest and backend section. Read the
+server-issued artifact references with `hia_read`. The metadata binds the actual
+checker source, profile, limits, solver requirement, explicit Python arguments
+and source-checkout CLI command. Discovery does not run the solver or candidate.
+
+The metadata explicitly reports `available_via_hia_verify=false`. The current
+Agent `hia_verify` service still accepts its original single-function native
+proof profile. It cannot select this scalar-call layout or consume its standalone
+reports for evaluation or adoption. A separate request selection, true exported
+entry binding and independent receipt consumer remain required for that service
+integration. Publishing this resource does not change the tool wire catalog,
+deploy a runtime, or grant loading, execution or adoption authority. An Agent
+with separately authorized Python or command execution can use the standalone
+checker through the explicit interface above.
+
 ## Adversarial controls and CI
 
 `tests.test_hia_safe_core_calls` covers repeated helpers at every admitted scalar

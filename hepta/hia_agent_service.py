@@ -517,6 +517,7 @@ class HIAAgentService:
                                ("machine_plan_guide", "HIA_AGENT_MACHINE_PLANS.md"),
                                ("proof_contract_guide", "HIA_AGENT_PROOF_RESULTS.md"),
                                ("machine_validation_guide", "HIA_SAFE_CORE_MACHINE_VALIDATION.md"),
+                               ("scalar_call_validation_guide", "HIA_SAFE_CORE_SCALAR_CALLS_V1.md"),
                                ("buffer_lifecycle_guide", "HIA_AGENT_BUFFER_LIFECYCLE.md"),
                                ("macro_policy_guide", "HIA_AGENT_MACRO_POLICY.md"),
                                ("byte_bootstrap_guide", "HIA_DIRECT_BYTE_BOOTSTRAP.md"),
@@ -524,6 +525,11 @@ class HIAAgentService:
                                ("self_hosting_core_support", "HIA_SELFHOST_CORE_SUPPORT.json"),
                                ("typed_scalar_modules_guide", "HIA_TYPED_SCALAR_MODULES_V1.md")):
             self.resources[name] = self.store.put(_agent_resource_path("docs/" + filename).read_bytes(), "discovery")
+        from .hia_safe_core_discovery import scalar_call_validation_description
+        self.resources["scalar_call_validation"] = self.store.json({
+            **scalar_call_validation_description(),
+            "guide": self.resources["scalar_call_validation_guide"],
+        }, "discovery")
         if self._scalar_delivery():
             guide = ("docs/HIA_AGENT_SELFHOST_SCALAR_LEAF_V1.md" if self._selfhost_leaf()
                      else "docs/HIA_AGENT_SELFHOST_SHARED_V1.md")
@@ -1011,6 +1017,7 @@ class HIAAgentService:
                         self.resources["byte_bootstrap_guide"], self.resources["self_hosting_core_guide"],
                         self.resources["self_hosting_core_support"], self.profile_artifacts["validation"],
                         self.resources["machine_validation_guide"], self.resources["proof_contract_guide"],
+                        self.resources["scalar_call_validation"], self.resources["scalar_call_validation_guide"],
                         self.resources["buffer_lifecycle_guide"], self.resources["typed_scalar_modules_guide"]],
             "examples": [self.resources["examples"], self.resources["verification_examples"]],
             "diagnostics": [self.resources["diagnostics"]],

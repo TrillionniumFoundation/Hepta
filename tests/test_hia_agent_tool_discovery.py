@@ -146,6 +146,73 @@ class ToolDiscoveryTests(unittest.TestCase):
         response = client.call("hia_describe", {"section": "examples"})["result"]
         self.assertIn(client.manifest["resources"]["verification_examples"], response["resources"])
 
+    def test_standalone_scalar_call_discovery_does_not_expand_the_tool_proof_profile(self):
+        from hepta.hia_safe_core import (ARTIFACT_PROFILE, SCALAR_CALL_ARTIFACT_PROFILE,
+            SCALAR_CALL_LAYOUT, SCALAR_CALL_LIMITS, _checker_source_identity)
+        from hepta.hia_proof_contract import (SAFE_CORE_METHOD, SAFE_CORE_SERVICE_PROFILE,
+            _safe_core_method)
+        with patch("hepta.hia_safe_core.validate_safe_core_artifact",
+                   side_effect=AssertionError("discovery invoked a proof")), \
+             patch("hepta.hia_safe_core._solver_identity",
+                   side_effect=AssertionError("discovery loaded solver identity")), \
+             patch("hepta.hia_program_native.emit_program_machine",
+                   side_effect=AssertionError("discovery invoked machine emission")), \
+             patch("subprocess.Popen", side_effect=AssertionError("discovery started a child")):
+            service = HIAAgentService(self.root / "calls-discovery-only")
+            try:
+                client = DiscoveredClient(service.call, page_bytes=8192)
+                resources = client.manifest["resources"]
+                backend = client.call("hia_describe", {"section": "backend"})["result"]
+                for name in ("scalar_call_validation", "scalar_call_validation_guide"):
+                    self.assertIn(resources[name], backend["resources"])
+                metadata = json.loads(client.read(resources["scalar_call_validation"]))
+                guide = client.read(resources["scalar_call_validation_guide"]).decode()
+                self.assertEqual(metadata["guide"], resources["scalar_call_validation_guide"])
+                self.assertEqual(metadata["artifact_profile"], SCALAR_CALL_ARTIFACT_PROFILE)
+                self.assertEqual(metadata["selection"],
+                    {"profile_version": 2, "artifact_layout": SCALAR_CALL_LAYOUT})
+                self.assertEqual(metadata["limits"], SCALAR_CALL_LIMITS)
+                self.assertEqual(metadata["checker"]["source_identity"], _checker_source_identity())
+                self.assertFalse(metadata["available_via_hia_verify"])
+                self.assertFalse(metadata["proof_receipt_consumable_via_hia_evaluate_or_hia_adopt"])
+                self.assertFalse(metadata["execution_authority_granted"])
+                self.assertFalse(metadata["whole_language_soundness_proved"])
+                self.assertIn("available_via_hia_verify=false", guide)
+                self.assertIn(SCALAR_CALL_LAYOUT, guide)
+                self.assertIn(SCALAR_CALL_LAYOUT, metadata["source_tree_cli"]["argv_template"])
+                self.assertEqual(metadata["python_api"]["required_keyword_arguments"],
+                                 metadata["selection"])
+                validation = json.loads(client.read(
+                    client.manifest["profile_manifests"]["validation"]))
+                old = validation["independent_native_refinement"]
+                self.assertEqual(old["artifact_profile"], ARTIFACT_PROFILE)
+                self.assertEqual(old["limits"]["functions"], 1)
+                request = deepcopy(client.verification_examples["examples"]["emitted_native"]["arguments"])
+                request["subject"]["artifact_layout"] = SCALAR_CALL_LAYOUT
+                with self.assertRaises(ValidationError):
+                    Draft202012Validator(client.tools["hia_verify"]["inputSchema"]).validate(request)
+            finally:
+                service.close()
+        with self.assertRaisesRegex(AgentRejected, "profile differs"):
+            _safe_core_method("proved", {}, {"method": SAFE_CORE_METHOD, "outcome": "proved",
+                "profile": SCALAR_CALL_ARTIFACT_PROFILE, "service_profile": SAFE_CORE_SERVICE_PROFILE})
+
+    def test_scalar_call_guide_is_packaged_and_changes_the_worker_source_identity(self):
+        from hepta import hia_agent_contract as contract
+        filename = "HIA_SAFE_CORE_SCALAR_CALLS_V1.md"
+        self.assertIn(filename, contract.DISCOVERY_FILES)
+        original = contract._agent_resource_path
+        actual = original("docs/" + filename)
+        changed = self.root / filename
+        changed.write_bytes(actual.read_bytes() + b"\nChanged discovery text.\n")
+        before = contract.installation_manifest()
+        with patch.object(contract, "_agent_resource_path",
+                side_effect=lambda path: changed if path == "docs/" + filename else original(path)):
+            after = contract.installation_manifest()
+        self.assertNotEqual(before["worker_sha256"], after["worker_sha256"])
+        self.assertEqual(before["catalog_sha256"], after["catalog_sha256"])
+        self.assertEqual(before["backend_sha256"], after["backend_sha256"])
+
     def test_discovered_examples_keep_conditional_and_identity_requirements(self):
         self.client = client = DiscoveredClient(self.service.call)
         examples = client.verification_examples
