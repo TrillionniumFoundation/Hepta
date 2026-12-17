@@ -327,14 +327,23 @@ def reconcile_compiled_result(output, observed, selection, transport, entry, wor
     return len(calls)
 
 
-def compile_workspace(workspace_path, entry, archive_path, output):
+def compile_workspace(workspace_path, entry, archive_path, output, *, owners_build=None, owners_build_sha256=None):
+    require((archive_path is None) != (owners_build is None)
+            and (owners_build is not None or owners_build_sha256 is None),
+            "exactly one original archive or explicit source-build selection required")
+    require(owners_build is None or type(owners_build_sha256) is str,
+            "explicit source-build report digest required")
     output = output.resolve()
     require(output != ROOT and ROOT not in output.parents, "output must be outside the repository")
     output.mkdir(parents=True, mode=0o700, exist_ok=False)
     transport, selection, _pipeline = bootstrap(output)
     workspace = selection.capture_file(workspace_path.resolve(strict=True), 8 << 20)
     save(output / "workspace.json", workspace.raw)
-    owner_pin = selection.prepare_owner_copy(archive_path.resolve(strict=True), output / "owners")
+    if owners_build is None:
+        owner_pin = selection.prepare_owner_copy(archive_path.resolve(strict=True), output / "owners")
+    else:
+        from experiments.hia_compiler_modules_v5_workspace.owner_build import prepare_owner_copy
+        owner_pin = prepare_owner_copy(owners_build.resolve(strict=True), output / "owners", owners_build_sha256)
     pin_raw, sources = source_snapshot(selection)
     check_import_origins(pin_raw)
     save(output / "source-map.json", pin_raw)
@@ -405,7 +414,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", type=Path)
     parser.add_argument("--entry")
-    parser.add_argument("--owners-archive", type=Path)
+    owners = parser.add_mutually_exclusive_group()
+    owners.add_argument("--owners-archive", type=Path)
+    owners.add_argument("--owners-build", type=Path)
+    parser.add_argument("--owners-build-sha256")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--child", type=Path)
     parser.add_argument("--request-sha256")
@@ -414,9 +426,10 @@ def main():
         child(args.child, args.request_sha256)
         return
     require(args.workspace is not None and args.entry is not None
-            and args.owners_archive is not None and args.output is not None,
-            "explicit workspace, public entry, original owner archive and new output are required")
-    report = compile_workspace(args.workspace, args.entry, args.owners_archive, args.output)
+            and (args.owners_archive is not None or args.owners_build is not None) and args.output is not None,
+            "explicit workspace, public entry, selected owners and new output are required")
+    report = compile_workspace(args.workspace, args.entry, args.owners_archive, args.output,
+                               owners_build=args.owners_build, owners_build_sha256=args.owners_build_sha256)
     print(json.dumps({"status": report["status"], "output": str(args.output.resolve())}, sort_keys=True))
     if report["status"] != "COMPILE_ONLY_PASS":
         raise SystemExit(2)
