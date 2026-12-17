@@ -241,6 +241,63 @@ def install_worker(output, resources):
     require(before == after and tools_before == tools_inventory(), "installer inputs changed")
     return 0
 
+def parse_axiom_reports(stdout, names):
+    """Parse whole bounded Lean records, including its three-axiom line wrapping.
+
+    Never discard an unknown line or concatenate arbitrary diagnostics. A
+    continuation is legal only inside one open list, has leading indentation,
+    and must form a complete comma-separated whitelist of foundational names.
+    """
+    require(isinstance(stdout, str) and len(stdout) <= 64 * 1024, "axiom output bound")
+    require(len(names) == len(set(names)), "duplicate expected theorem")
+    checked = {}
+    pending_name = None
+    parts = []
+    record_lines = 0
+    record_chars = 0
+    atom = r"(?:propext|Quot\.sound|Classical\.choice)"
+    list_grammar = atom + r"(?:,[ \t\n]*" + atom + r")*"
+    for line in stdout.split("\n"):
+        if pending_name is None:
+            if not line.strip(" \t"):
+                continue
+            empty = re.fullmatch(r"'([^']+)' does not depend on any axioms", line)
+            if empty is not None:
+                name = empty.group(1)
+                require(name in names and name not in checked, "unexpected/repeated axiom declaration")
+                checked[name] = []
+                continue
+            header = re.fullmatch(r"'([^']+)' depends on axioms: \[(.*)", line)
+            require(header is not None, "unexpected Lean output (including a warning/error)")
+            pending_name = header.group(1)
+            require(pending_name in names and pending_name not in checked,
+                    "unexpected/repeated axiom declaration")
+            parts = [header.group(2)]
+            record_lines = 1
+            record_chars = len(line)
+        else:
+            require(re.fullmatch(r"[ \t]+[^\r\n]*", line) is not None and line.strip(" \t"),
+                    "invalid axiom continuation")
+            parts.append(line)
+            record_lines += 1
+            record_chars += len(line) + 1
+        require(record_lines <= 4 and record_chars <= 1024, "axiom record bound")
+        record = "\n".join(parts)
+        if "]" not in record:
+            continue
+        require(record.endswith("]") and record.count("]") == 1, "invalid axiom-list close")
+        body = record[:-1].strip(" \t\n")
+        require(body == "" or re.fullmatch(list_grammar, body) is not None,
+                "malformed or nonfoundational axiom list")
+        axioms = [] if body == "" else [part.strip(" \t\n") for part in body.split(",")]
+        require(len(axioms) == len(set(axioms)) <= 3, "repeated/excess axiom")
+        checked[pending_name] = axioms
+        pending_name = None
+        parts = []
+    require(pending_name is None, "unterminated axiom record")
+    require(set(checked) == set(names), "missing axiom checks")
+    return checked
+
 def proof_worker(output, resources):
     import resource
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
@@ -275,17 +332,7 @@ def proof_worker(output, resources):
     dump(output / "PROOF_SOURCE_AFTER.json", after)
     stdout = raw_file(output / "LEAN.stdout.log", 8 * 1024**2).decode("utf-8")
     stderr = raw_file(output / "LEAN.stderr.log", 8 * 1024**2).decode("utf-8")
-    checked = {}
-    for line in stdout.splitlines():
-        if not line.strip():
-            continue
-        match = re.fullmatch(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", line)
-        require(match is not None, "unexpected Lean output (including a warning/error)")
-        name = match.group(1)
-        require(name in names and name not in checked, "unexpected/repeated axiom declaration")
-        axioms = [item.strip() for item in (match.group(2) or "").split(",") if item.strip()]
-        require(set(axioms) <= {"propext", "Quot.sound", "Classical.choice"}, "nonfoundational axiom")
-        checked[name] = axioms
+    checked = parse_axiom_reports(stdout, names)
     require(completed.returncode == 0 and stderr == "", "Lean did not finish successfully")
     require(set(checked) == set(names), "missing axiom checks")
     require(checker_before == checker_after and before == after, "proof inputs changed")
