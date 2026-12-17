@@ -26,6 +26,9 @@ jobs:
           set -euo pipefail
           python -B -m experiments.hia_compiler_owners_modular.generate_object
           git diff --exit-code -- experiments/hia_compiler_owners_modular/object_complete_ops.hepta experiments/hia_compiler_owners_modular/object_complete_ops.json
+        env:
+          HIA_COMPILER_MODULE_V4_OUTPUT: ${{ runner.temp }}/hia-modular-source-regeneration/v4
+          HIA_COMPILER_MODULE_V5_OUTPUT: ${{ runner.temp }}/hia-modular-source-regeneration/v5
       - name: Hosted macOS arm64 scalar object source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_scalar
       - name: Hosted Android arm64 scalar object source controls
