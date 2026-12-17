@@ -915,7 +915,10 @@ class HIAAgentService:
                 reject("E_HIA_TOOL", "unknown HIA tool")
             # A syntactically valid key is claimed even when later validation
             # rejects the request. Changed retry arguments cannot reuse it.
-            key_field = "observation_id" if tool == "hia_slot_status" else "request_key"
+            key_field = "request_key"
+            if (tool == "hia_slot_status" or
+                    (tool == "hia_describe" and type(arguments) is dict and "observation_id" in arguments)):
+                key_field = "observation_id"
             candidate_key = arguments.get(key_field) if type(arguments) is dict else None
             if type(candidate_key) is str and 1 <= len(candidate_key) <= 192:
                 key = digest({"tool": tool, "key": candidate_key})

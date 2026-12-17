@@ -513,6 +513,9 @@ def prepare(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
     key_field = 3
     if code == 12:
         key_field = 9
+    if code == 1:
+        if field(w, arguments, 9) != 18446744073709551615:
+            key_field = 9
     key = field(w, arguments, key_field)
     if key != 18446744073709551615:
         record = 64 + key * 56

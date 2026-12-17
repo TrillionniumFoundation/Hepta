@@ -1550,6 +1550,8 @@ class AgentSchemaNativeTests(unittest.TestCase):
                           'verification_receipts': [ref]},
             'hia_rollback': {**bound, 'target_slot': 'fixture:slot', 'expected_current': current,
                              'retained_generation': '1', 'reason': 'fixture only'},
+            'hia_slot_status': {'catalog_sha256': pin, 'observation_id': 'fixture:observation',
+                                'target_slot': 'fixture:slot'},
         }
         self.assertEqual(set(tools), {tool['name'] for tool in doc['tools']})
         for role, tool in enumerate(doc['tools'], 1):
@@ -1567,6 +1569,13 @@ class AgentSchemaNativeTests(unittest.TestCase):
             if name == 'hia_verify':
                 cases += [dict(args, claims=['core_admission', 'core_admission']),
                           dict(args, claims=['behavior_equivalence'], base_program=None)]
+            if name == 'hia_describe':
+                cases.extend(dict(args, observation_id=value) for value in (
+                    'a', 'x' * 192, 'discovery:one', '', None, False, 1,
+                    'x' * 193, 'contains space', '-leading', '非ASCII'))
+                cases.append(dict(args, request_key='not-a-discovery-field'))
+            elif name != 'hia_slot_status':
+                cases.append(dict(args, observation_id='discovery-cannot-retry-effects'))
             for case in cases:
                 try:
                     validate(case, schema)

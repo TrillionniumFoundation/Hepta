@@ -111,8 +111,13 @@ tool('hia_describe',
      'language, selected native capability and qualified target support are separate. '
      'For typed-workspace-json.v3 or typed-workspace-json.v6, request language/examples using '
      'the exact hepta.hia.core-workspace.v3 or .v6 schema. The v6 index names complete guide, '
-     'examples and current Worker capability artifacts; metadata grants no execution authority.',
+     'examples and current Worker capability artifacts; metadata grants no execution authority. '
+     'Use a new observation_id for a separately retained metadata read. Reusing that ID retains '
+     'its original worker profile; changed explicit arguments conflict. Use a new ID to select '
+     'the current worker profile. Omitting it preserves the existing read-only request identity. '
+     'Discovery reads fixed release resources and does not refresh hardware observations.',
      obj({'section': enum('manifest', 'language', 'backend', 'examples', 'diagnostics', 'plans'),
+          'observation_id': IDENT,
           'language_schema': text(128), 'backend_profile': text(192),
           'cursor': text(512), 'max_bytes': {'type': 'integer', 'minimum': 512, 'maximum': 65536}},
          ['section']),
@@ -508,6 +513,20 @@ for name, sample in samples.items():
     validate_case(name, 'inputSchema', sample, True, name + '.positive_request')
     bad = {**sample, 'unchecked_shell_command': 'fixture only'}
     validate_case(name, 'inputSchema', bad, False, name + '.reject_unknown_argument')
+
+# Discovery IDs retain metadata reads only; mutation identities remain unchanged.
+for value in ['discovery:manifest/1', 'a', 'x' * 192]:
+    validate_case('hia_describe', 'inputSchema', {**samples['hia_describe'], 'observation_id': value},
+                  True, 'describe.observation_id.' + value[:24])
+for value in ['', None, False, 1, 'x' * 193, 'contains space', '-leading', '非ASCII']:
+    validate_case('hia_describe', 'inputSchema', {**samples['hia_describe'], 'observation_id': value},
+                  False, 'describe.reject_observation_id.' + repr(value)[:24])
+validate_case('hia_describe', 'inputSchema', {**samples['hia_describe'], 'request_key': 'legacy-key'},
+              False, 'describe.reject_mutation_request_key')
+for name in ['hia_artifact', 'hia_context', 'hia_candidate', 'hia_verify', 'hia_emit',
+             'hia_evaluate', 'hia_adopt', 'hia_rollback']:
+    validate_case(name, 'inputSchema', {**samples[name], 'observation_id': 'discovery:only'},
+                  False, name + '.reject_discovery_observation_id')
 
 for source_format in ('hia-asm.v1', 'core-json',
                       'typed-workspace-json.v3', 'typed-workspace-json.v6'):

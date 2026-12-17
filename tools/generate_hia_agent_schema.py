@@ -30,11 +30,17 @@ END = 18446744073709551615
 SHARED_RULE_CATALOG = 'ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29'
 # Closed successor only; the retained eleven-tool authoring path remains exact.
 SHARED_SLOT_OBSERVATION_CATALOG = '4347678d9b2987a0f78556fa63d9a9f4a6a4440cbb3e73fb5305a29636bd93c9'
-# These two exact twelve-tool catalogues keep every selected child check,
+# The discovery successor keeps the same closed authoring strategies while
+# retaining every earlier catalogue's exact source-generation path.
+SHARED_DISCOVERY_OBSERVATION_CATALOG = '8e361973661b31913d3b87654e011b156cdd8f03c69d45599be96c075f760aab'
+NATIVE_DISCOVERY_OBSERVATION_CATALOG = 'ed63a83ce3e177018e7fba1a442a1cd31c2edb9b7f0b47ebe5ea18c4ccfa6974'
+# These exact twelve-tool catalogues keep every selected child check,
 # but share the rejection branch following each property dispatch.
 GROUPED_PROPERTY_CATALOGS = (
     'b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87',
     SHARED_SLOT_OBSERVATION_CATALOG,
+    NATIVE_DISCOVERY_OBSERVATION_CATALOG,
+    SHARED_DISCOVERY_OBSERVATION_CATALOG,
 )
 TYPES = {'string': 4, 'array': 5, 'object': 6, 'null': 0}
 PATTERNS = {
@@ -758,15 +764,17 @@ def shared_response_dispatch(raw, catalog):
 
 def source_program(raw, *, profile='input'):
     shared = (profile in ('input', 'response', 'verify')
-              and sha256(raw).hexdigest() in (SHARED_RULE_CATALOG, SHARED_SLOT_OBSERVATION_CATALOG))
+              and sha256(raw).hexdigest() in (SHARED_RULE_CATALOG, SHARED_SLOT_OBSERVATION_CATALOG,
+                                               SHARED_DISCOVERY_OBSERVATION_CATALOG))
     catalog = Catalog(shared_leaves=shared, group_property_rejections=(
         profile in ('input', 'response', 'verify')
         and sha256(raw).hexdigest() in GROUPED_PROPERTY_CATALOGS))
     receipt = ''
     # The new native catalogue shares only the already-checked ordered envelope.
     # Its leaf selection stays on the native path; retained eleven-tool bytes do not change.
-    if profile == 'response' and (shared or sha256(raw).hexdigest() ==
-            'b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87'):
+    if profile == 'response' and (shared or sha256(raw).hexdigest() in (
+            'b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87',
+            NATIVE_DISCOVERY_OBSERVATION_CATALOG)):
         dispatch = shared_response_dispatch(raw, catalog)
     elif profile == 'plan':
         dispatch = plan_dispatch(catalog)

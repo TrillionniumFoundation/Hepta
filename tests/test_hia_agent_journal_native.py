@@ -331,7 +331,8 @@ class JournalNativeTests(unittest.TestCase):
         numbers = [0, -0.0, 1.25, 1e15, 1e-300, 5e-324, 1.7976931348623157e308, 10 ** 300]
         for tool in TOOLS + ('unknown', [], {}):
             for key in keys:
-                arguments = {'request_key': key, 'number': numbers[len(str(key)) % len(numbers)],
+                key_field = 'observation_id' if tool == 'hia_slot_status' else 'request_key'
+                arguments = {key_field: key, 'number': numbers[len(str(key)) % len(numbers)],
                              'nested': {'request_key': 'not-the-outer-key'}}
                 value = {'tool': tool, 'arguments': arguments}
                 # Deliberately unsorted input; independent stdlib is the oracle.
@@ -366,6 +367,114 @@ class JournalNativeTests(unittest.TestCase):
         self.assertEqual(session.request_digest, sha256(independent_wire(request)).hexdigest())
         result = {'status': 'completed', 'result': values}
         self.assertEqual(session.finish(result).response, independent_wire(result))
+
+    def test_discovery_observation_identity_conflicts_and_replays_the_original_failure(self):
+        arguments = {'section': 'manifest', 'observation_id': 'discovery:one'}
+        request = {'tool': 'hia_describe', 'arguments': arguments}
+        expected_key = sha256(independent_wire({'tool': 'hia_describe',
+                                                'key': 'discovery:one'})).hexdigest()
+        with self.image.session() as first:
+            self.assertEqual(first.prepare(independent_wire(request)).action, LOOKUP)
+            self.assertEqual(first.key, expected_key)
+            original_digest = first.request_digest
+            self.assertEqual(original_digest, sha256(independent_wire(request)).hexdigest())
+        for field, value in (('section', 'language'), ('max_bytes', 8192),
+                             ('cursor', 'original-page:2'), ('backend_profile', 'backend:two'),
+                             ('language_schema', 'hepta.hia.program.v8')):
+            with self.subTest(field=field), self.image.session() as changed:
+                changed.prepare(independent_wire({'tool': 'hia_describe',
+                    'arguments': dict(arguments, **{field: value})}))
+                self.assertEqual(changed.key, expected_key)
+                self.assertNotEqual(changed.request_digest, original_digest)
+                self.assertEqual(changed.lookup({'digest': original_digest,
+                                                 'state': 'completed'}).action, REFUSE)
+                with self.assertRaises(ValueError) as refused:
+                    changed.raise_refusal()
+                self.assertEqual(refused.exception.code, 'E_HIA_REQUEST_CONFLICT')
+        with self.image.session() as repeated:
+            repeated.prepare(independent_wire(request))
+            self.assertEqual(repeated.lookup({'digest': original_digest,
+                                              'state': 'completed'}).action, CACHE)
+            failed = {'status': 'rejected', 'error': {'code': 'E_HIA_SCHEMA'}}
+            decision, value = repeated.cached(independent_wire(failed).decode())
+            self.assertEqual(decision.action, REPLAY)
+            self.assertEqual(value, failed)
+            self.assertEqual(repeated.finish(None).flags, 0)
+        with self.image.session() as fresh:
+            fresh.prepare(independent_wire({'tool': 'hia_describe',
+                'arguments': dict(arguments, observation_id='discovery:two')}))
+            self.assertNotEqual(fresh.key, expected_key)
+            self.assertEqual(fresh.lookup(None).action, RESERVE)
+            self.assertEqual(fresh.reserved().action, CONTINUE)
+
+    def test_discovery_observation_field_presence_preserves_legacy_and_mutation_keys(self):
+        # Journal claims retain their original string-length rule. Full IDENT
+        # syntax is checked by the unchanged later schema admission step.
+        for identifier in ('a', 'x' * 192, '雪', 'contains space'):
+            with self.subTest(identifier=identifier), self.image.session() as session:
+                raw = independent_wire({'tool': 'hia_describe', 'arguments': {
+                    'observation_id': identifier, 'request_key': 'ignored-legacy-key'}})
+                self.assertEqual(session.prepare(raw).action, LOOKUP)
+                self.assertEqual(session.key, sha256(independent_wire({
+                    'tool': 'hia_describe', 'key': identifier})).hexdigest())
+        for identifier in ('', None, False, 7, 'x' * 193):
+            with self.subTest(identifier=identifier), self.image.session() as session:
+                raw = independent_wire({'tool': 'hia_describe', 'arguments': {
+                    'observation_id': identifier, 'request_key': 'must-not-be-fallback'}})
+                self.assertEqual(session.prepare(raw).action, CONTINUE)
+                self.assertIsNone(session.key)
+        for arguments, expected in (({'section': 'manifest'}, None),
+                                    ({'request_key': 'old-malformed-request'}, 'old-malformed-request')):
+            with self.image.session() as session:
+                decision = session.prepare(independent_wire({'tool': 'hia_describe',
+                                                               'arguments': arguments}))
+                self.assertEqual(decision.action, CONTINUE if expected is None else LOOKUP)
+                self.assertEqual(session.key, None if expected is None else sha256(independent_wire({
+                    'tool': 'hia_describe', 'key': expected})).hexdigest())
+        for tool in ('hia_artifact', 'hia_context', 'hia_candidate', 'hia_verify',
+                     'hia_emit', 'hia_evaluate', 'hia_adopt', 'hia_rollback'):
+            with self.subTest(tool=tool), self.image.session() as session:
+                raw = independent_wire({'tool': tool, 'arguments': {
+                    'request_key': 'original-effect', 'observation_id': 'ignored-discovery'}})
+                self.assertEqual(session.prepare(raw).action, LOOKUP)
+                self.assertEqual(session.key, sha256(independent_wire({
+                    'tool': tool, 'key': 'original-effect'})).hexdigest())
+
+    def test_reference_and_native_discovery_keep_rejected_owner_and_allow_new_observation(self):
+        for label in ('reference', 'native'):
+            with self.subTest(owner=label):
+                service = HIAAgentService(self.case / label)
+                self.addCleanup(service.close)
+                with ExitStack() as selected:
+                    if label == 'native':
+                        selected.enter_context(self.selected())
+                        call = service.call
+                    else:
+                        call = service._reference_call
+                    arguments = {'observation_id': 'discovery:failed'}
+                    failed = call('hia_describe', arguments)
+                    self.assertEqual(failed['status'], 'rejected')
+                    self.assertEqual(failed['error']['code'], 'E_HIA_SCHEMA')
+                    original = rows(service)
+                    self.assertEqual(len(original['requests']), 1)
+                    with patch.object(service, '_validate_tool_arguments',
+                                      side_effect=AssertionError('cached failure was readmitted')):
+                        self.assertEqual(call('hia_describe', arguments), failed)
+                    self.assertEqual(rows(service), original)
+                    changed = dict(arguments, section='manifest')
+                    conflict = call('hia_describe', changed)
+                    self.assertEqual(conflict['error']['code'], 'E_HIA_REQUEST_CONFLICT')
+                    self.assertEqual(rows(service)['requests'], original['requests'])
+                    fresh = dict(changed, observation_id='discovery:new')
+                    completed = call('hia_describe', fresh)
+                    self.assertEqual(completed['status'], 'completed', completed)
+                    self.assertNotEqual(completed['request_id'], failed['request_id'])
+                    saved = rows(service)
+                    self.assertEqual(len(saved['requests']), 2)
+                    with patch.object(service, '_hia_describe',
+                                      side_effect=AssertionError('cached discovery reexecuted')):
+                        self.assertEqual(call('hia_describe', fresh), completed)
+                    self.assertEqual(rows(service), saved)
 
     def test_ack_order_conflict_unknown_and_special_verification_replay(self):
         for tool in ('hia_artifact', 'hia_verify', 'hia_adopt'):

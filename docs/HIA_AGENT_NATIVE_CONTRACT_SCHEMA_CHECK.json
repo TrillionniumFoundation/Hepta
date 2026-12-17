@@ -1,16 +1,16 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
-  "document_sha256": "e4b69e324454137024eff4395146e8e0c9cbc64189adab39bf85e3ea64788a47",
-  "generator_sha256": "a8a51428cadfdf5876aaf3f5af0a269c68df188c239ef572ee86a47442964aa3",
+  "catalog_sha256": "ed63a83ce3e177018e7fba1a442a1cd31c2edb9b7f0b47ebe5ea18c4ccfa6974",
+  "document_sha256": "1b782a2676cdbee0f1ebf0080507c9fb9de734bf7eac01aae8061db18acddfa4",
+  "generator_sha256": "ac4f281e8e8aec229a33aa0ee19b0fd84c20d898bda8136cda0c07407ac37037",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
     "status": "not_run"
   },
   "tool_count": 12,
   "schema_count": 24,
-  "check_count": 138,
+  "check_count": 158,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -225,6 +225,106 @@
     },
     {
       "case": "hia_rollback.reject_unknown_argument",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "describe.observation_id.discovery:manifest/1",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "describe.observation_id.a",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "describe.observation_id.xxxxxxxxxxxxxxxxxxxxxxxx",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "describe.reject_observation_id.''",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "describe.reject_observation_id.None",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "describe.reject_observation_id.False",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "describe.reject_observation_id.1",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "describe.reject_observation_id.'xxxxxxxxxxxxxxxxxxxxxxx",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "describe.reject_observation_id.'contains space'",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "describe.reject_observation_id.'-leading'",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "describe.reject_observation_id.'\u975eASCII'",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "describe.reject_mutation_request_key",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_artifact.reject_discovery_observation_id",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_context.reject_discovery_observation_id",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_candidate.reject_discovery_observation_id",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.reject_discovery_observation_id",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.reject_discovery_observation_id",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_evaluate.reject_discovery_observation_id",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_adopt.reject_discovery_observation_id",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_rollback.reject_discovery_observation_id",
       "passed": true,
       "expected": "reject"
     },

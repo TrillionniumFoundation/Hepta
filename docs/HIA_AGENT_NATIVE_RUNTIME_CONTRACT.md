@@ -144,6 +144,17 @@ include all of the following, without placing the entire repository in one promp
   measurement, evaluation split and budget. Context describes the requested
   optimization; it does not modify language meaning or supply execution authority.
 
+An optional `observation_id` retains a separately requested metadata discovery,
+for example `{"section":"manifest","observation_id":"discovery:manifest/2"}`.
+Reuse that ID with identical explicit arguments to observe its original result
+under the retained worker profile. Changing the operator's current profile does
+not replace that owner; use a new ID for discovery under the current profile.
+Changed explicit arguments conflict, and an accepted or unknown operation keeps
+its original identity. Omitting the field
+preserves the existing read-only request identity, including a retained failure.
+The ID applies only to discovery metadata. It does not change mutation request
+keys, refresh hardware facts, erase old owners or grant execution authority.
+
 Language legality and backend support are separate capabilities. A legal Core
 program may be unsupported by a particular direct backend. Unsupported operations
 must be reported as such, not routed through another compiler.
