@@ -26,6 +26,7 @@ SOURCE_FILES = (
     'tests/test_hia_safe_core_word_memory.py',
     'docs/HIA_SAFE_CORE_SCALAR_CALLS_V1.md',
     'tests/test_hia_safe_core_calls.py',
+    'tests/test_hia_agent_scalar_call_proof.py',
     'examples/hia_bootstrap/fd_transfer_policy.hepta',
     'tools/generate_hia_fd_transfer.py',
     'tools/hia_fd_transfer_syscalls.S',

@@ -146,11 +146,16 @@ class ToolDiscoveryTests(unittest.TestCase):
         response = client.call("hia_describe", {"section": "examples"})["result"]
         self.assertIn(client.manifest["resources"]["verification_examples"], response["resources"])
 
-    def test_standalone_scalar_call_discovery_does_not_expand_the_tool_proof_profile(self):
+    def test_explicit_scalar_call_discovery_keeps_the_default_proof_profile(self):
         from hepta.hia_safe_core import (ARTIFACT_PROFILE, SCALAR_CALL_ARTIFACT_PROFILE,
             SCALAR_CALL_LAYOUT, SCALAR_CALL_LIMITS, _checker_source_identity)
         from hepta.hia_proof_contract import (SAFE_CORE_METHOD, SAFE_CORE_SERVICE_PROFILE,
             _safe_core_method)
+        from hepta.hia_safe_core_discovery import scalar_call_validation_description
+        standalone = scalar_call_validation_description()
+        self.assertFalse(standalone["available_via_hia_verify"])
+        self.assertFalse(standalone["proof_receipt_consumable_via_hia_evaluate_or_hia_adopt"])
+        self.assertNotIn("agent_validation_profile", standalone)
         with patch("hepta.hia_safe_core.validate_safe_core_artifact",
                    side_effect=AssertionError("discovery invoked a proof")), \
              patch("hepta.hia_safe_core._solver_identity",
@@ -173,11 +178,17 @@ class ToolDiscoveryTests(unittest.TestCase):
                     {"profile_version": 2, "artifact_layout": SCALAR_CALL_LAYOUT})
                 self.assertEqual(metadata["limits"], SCALAR_CALL_LIMITS)
                 self.assertEqual(metadata["checker"]["source_identity"], _checker_source_identity())
-                self.assertFalse(metadata["available_via_hia_verify"])
-                self.assertFalse(metadata["proof_receipt_consumable_via_hia_evaluate_or_hia_adopt"])
+                self.assertTrue(metadata["available_via_hia_verify"])
+                self.assertTrue(metadata["proof_receipt_consumable_via_hia_evaluate_or_hia_adopt"])
+                selected = client.manifest["profiles"]["validation_scalar_calls"]
+                self.assertEqual(metadata["agent_validation_profile"], selected)
+                self.assertEqual(metadata["hia_verify_selection"]["validation_profile"], selected)
+                self.assertIn(metadata["agent_validation_profile_artifact"], backend["resources"])
+                self.assertEqual(json.loads(client.read(metadata["agent_validation_profile_artifact"]))[
+                    "method"], metadata["agent_method"])
                 self.assertFalse(metadata["execution_authority_granted"])
                 self.assertFalse(metadata["whole_language_soundness_proved"])
-                self.assertIn("available_via_hia_verify=false", guide)
+                self.assertIn("validation_scalar_calls", guide)
                 self.assertIn(SCALAR_CALL_LAYOUT, guide)
                 self.assertIn(SCALAR_CALL_LAYOUT, metadata["source_tree_cli"]["argv_template"])
                 self.assertEqual(metadata["python_api"]["required_keyword_arguments"],
