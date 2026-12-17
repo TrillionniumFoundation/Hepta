@@ -366,13 +366,15 @@ def run(compiler_path, output):
     output = output.resolve()
     if output == ROOT or ROOT in output.parents:
         raise ValueError("output must be outside the repository")
-    observer, transport, selection, _pipeline = bootstrap(output)
+    sys.path.insert(0, str(ROOT))
+    from experiments.hia_compiler_modules_v5_workspace import compile_workspace as observer, owner_selection as selection
     from experiments.hia_compiler_modules_v5_workspace.owner_build import (
         DEVELOPMENT_COMPILER_SHA256, DEVELOPMENT_COMPILER_BYTES)
     compiler = selection.capture_file(compiler_path.resolve(strict=True), LIMIT)
     observer.require(observer.digest(compiler.raw) == DEVELOPMENT_COMPILER_SHA256
             and len(compiler.raw) == DEVELOPMENT_COMPILER_BYTES, "exact development B3 required")
     output.mkdir(parents=True, mode=0o700, exist_ok=False)
+    observer, transport, selection, _pipeline = bootstrap(output)
     corpus_raw = corpus(observer, selection, output / "corpus")
     pin_raw, sources = snapshot(observer, selection)
     observer.save(output / "source-map.json", pin_raw)
