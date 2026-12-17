@@ -11,8 +11,9 @@ workspace JSON path and its original public names, privacy, cycle and capture
 avoidance policy. Default selections remain unchanged; there is no host fallback.
 
 The workspace materializer can represent multiple primitive feature schemas, but
-this complete compiler pipeline accepts **primitive v8 only**, matching the
-existing frontend/compiler. Older versions and nominal types are refused, never
+this complete compiler pipeline accepts **explicit primitive v8 or v9**, matching
+the current frontend/compiler and preserving the selected schema. Older versions
+and nominal types are refused, never
 silently upgraded or erased. Unsupported Core programs remain unsupported.
 Representation is not semantic admission: all private functions are checked,
 including unused ones. Invalid SSA and owner drop under a live loan are refused

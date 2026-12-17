@@ -44,7 +44,8 @@ hia build /absolute/program.core.hepta \
 
 The CLI accepts explicit assembly or standalone Core JSON through its existing
 input path. The selected backend requires the resulting program to be
-primitive Core v8. Native compilation receives canonical Core JSON including
+primitive Core v8 or v9. The native JSON frontend preserves the explicit schema;
+v8 does not gain v9 word-memory operations by being rendered. Native compilation receives canonical Core JSON including
 the exact chosen scalar export list. Output must be a new pathname under an
 existing directory; existing files, dangling symlinks, and parent symlinks are
 refused. No compiler is selected from an environment variable, discovered

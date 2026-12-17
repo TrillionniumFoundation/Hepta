@@ -45,8 +45,10 @@ unchanged. The new source must satisfy the existing 8,192-instruction limit.
 The selected native instruction, program-shape and complete Core-admission
 policies recognize v9 and keep their exact type, effect and live-loan checks.
 The Core workspace JSON materializer also recognizes the explicit v9 schema.
-The separate native Core JSON-to-assembly frontend retains its declared v8
-input scope. The Rust scalar-only entry point retains its older scope; v9
+The native Core JSON-to-assembly frontend preserves explicit v8 and v9 schemas.
+The ordinary pinned selfhost object build accepts both schemas with its existing
+scalar export ABI. The separate Agent proof/execution and typed-module profiles
+retain their declared scope. The Rust scalar-only entry point retains its older scope; v9
 resource programs use the owned entry point.
 The v8 opcode catalog remains a v8 catalog, and the v9 catalog is separate.
 

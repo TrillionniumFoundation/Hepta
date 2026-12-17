@@ -13,7 +13,7 @@ from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
-PROFILE = 'selfhost-core-linux-x86_64-v94-word-memory64-owned-buffer-exec'
+PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
     'examples/hia_bootstrap/fd_transfer_policy.hepta',
@@ -503,6 +503,7 @@ SOURCE_FILES = (
     'docs/HIA_DIRECT_BYTE_BOOTSTRAP.md',
     'docs/HIA_AGENT_PROOF_RESULTS.md',
     'tests/test_hia_agent_tool_discovery.py',
+    'tests/test_hia_agent_slot_observation.py',
     'docs/HIA_SAFE_CORE_MACHINE_VALIDATION.md',
     'docs/HIA_AGENT_BUFFER_LIFECYCLE.md',
     'docs/HIA_AGENT_SNAPSHOT_NATIVE.md',
@@ -1983,7 +1984,7 @@ def support_contract(root=ROOT):
             "source": "examples/hia_bootstrap/core_workspace_pipeline_packer.hepta",
             "selection": "explicit standalone hia-workspace-compile or pipeline-manifest; defaults unchanged; no fallback",
             "stages": ["current native workspace JSON policy/materialization", "mandatory full primitive native Core admission", "native Core frontend", "mandatory native semantic compiler"],
-            "Core_profile": "primitive v8; older feature versions and nominal types refused, not erased/upgraded",
+            "Core_profile": "primitive v8/v9; explicit schema preserved; older feature versions and nominal types refused, not erased/upgraded",
             "wire_and_linked_JSON_bytes": 8388608,
             "assembly_and_object_bytes": 1048576,
             "trusted_application_bundle_bytes": 4198400,
@@ -2087,6 +2088,8 @@ def support_contract(root=ROOT):
             "commands": ["capabilities", "verify", "compile", "render-assembly", "assemble", "check-assembly"],
             "assembly_rendering_requires_native_semantic_compiler_acceptance": True,
             "direct_assembly_input_bytes": 1048576,
+            "core_input_schemas": ["hepta.hia.program.v8", "hepta.hia.program.v9"],
+            "input_schema_preserved_before_native_semantic_check": True,
             "direct_assembly_preserves_explicit_output_profile": True,
             "core_frontend_source": "examples/hia_bootstrap/core_json_frontend.hepta",
             "output_profile_selection": "explicit build-time flat/elf/exec; never inferred from payload",
@@ -2213,11 +2216,15 @@ def support_contract(root=ROOT):
              "loans": "existing readable / exclusive writable loan guards; no alias or escape relaxation",
              "old_schema": "v8 and earlier reject all four operations",
              "compiler_source_uses_word_ops": False,
-             "native_json_frontends_expanded": False,
+             "native_json_frontends_expanded": True,
+             "native_json_frontend_scope": ["primitive Core JSON-to-assembly representation",
+                 "ordinary pinned selfhost ELF object build with scalar exports",
+                 "native stdio verify/compile/render-assembly commands"],
+             "agent_proof_and_typed_module_profiles_expanded": False,
              "optional_selected_core_policies_expanded": True,
              "optional_selected_core_policy_scope": ["instruction_policy", "program_shape",
                  "core_admission", "core_workspace_json"],
-             "native_json_assembly_frontend_input_schema": "hepta.hia.program.v8"},
+             "native_json_assembly_frontend_input_schemas": ["hepta.hia.program.v8", "hepta.hia.program.v9"]},
             {"area": "scalar_types", "status": "supported",
              "items": ["u64", "usize", "u32", "u8", "u16", "bool", "i8", "i16", "i32", "i64", "isize", "unit"]},
             {"area": "resources", "status": "bounded_subset",

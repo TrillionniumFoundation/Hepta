@@ -27,6 +27,23 @@ def _wire(value):
                       ensure_ascii=False, allow_nan=False).encode("utf-8")
 
 
+def require_agent_selfhost_core(program):
+    """Keep the selected Agent profile separate from the ordinary v8/v9 API.
+
+    This checks profile selection only. An exact VerifiedProgram is not granted
+    semantic authority here; the ordinary builder still rechecks its full Core.
+    """
+    from .hia_program import VerifiedProgram, verify_program
+    from .hia_program_selfhost import SelfhostBuildRejected
+    checked = program if type(program) is VerifiedProgram else verify_program(program)
+    value = checked.as_dict()
+    if (checked.structured_bytes is not None or type(value) is not dict
+            or value.get("schema") != "hepta.hia.program.v8"):
+        raise SelfhostBuildRejected("E_HIA_SELFHOST_PROFILE",
+            "selected Agent selfhost producer requires explicit primitive Core v8")
+    return checked
+
+
 class SelfhostProducer:
     kind = "selfhost"
     codegen_backend = "hia-selfhost"
@@ -74,6 +91,7 @@ class SelfhostProducer:
     def build(self, program, output, *, kind, machine_plan, timeout_seconds,
               foreign_buffer_exports=()):
         deadline = time.monotonic() + timeout_seconds
+        program = require_agent_selfhost_core(program)
         self.selection.check()
         result = build_program_selfhost(program, output, manifest=self.manifest,
             manifest_sha256=self.selection.sha256, kind=kind, machine_plan=machine_plan,
@@ -87,6 +105,7 @@ class SelfhostProducer:
     def check_receipt(self, receipt, program, data):
         """Check the retained producer observation against the exact subject."""
         from .hia_agent_store import reject
+        program = require_agent_selfhost_core(program)
         selected = self.description()
         exports = sorted(program.scalar_entrypoints)
         value = program.as_dict()

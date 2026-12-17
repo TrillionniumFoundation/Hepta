@@ -43,7 +43,7 @@ def route_inventory():
                  "selection":"hia build --backend selfhost or explicit Core API; compiler manifest and SHA256 required",
                  "profile":"hepta.hia.program.selfhost-elf-linux-x86_64.v1",
                  "target":"x86_64-unknown-linux-gnu","kinds":["object"],
-                 "input":"bounded primitive Core v8 with scalar exports",
+                 "input":"bounded primitive Core v8/v9 with scalar exports",
                  "required_options":["manifest","manifest_sha256"],
                  "hosted_admission_and_publication":True,
                  "whole_language_self_hosted":False,"whole_native_delivery_qualified":False,

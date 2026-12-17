@@ -1746,7 +1746,9 @@ class HIAAgentService:
             "commands": [], "target_execution_observed": False}
 
     def _compile_selfhost(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=()):
+        from .hia_compiler_producer import require_agent_selfhost_core
         deadline = time.monotonic() + timeout_ms / 1000
+        program = require_agent_selfhost_core(program)
         with tempfile.TemporaryDirectory(prefix="selfhost-build-", dir=self.store.root) as directory:
             output = Path(directory) / "program.o"
             raw = self.producer.build(program, output, kind=kind, machine_plan=machine_plan,
@@ -2612,10 +2614,27 @@ class HIAAgentService:
                 "in_flight_leases": count, "snapshot_is_adoption_authority": False}
 
     def inspect_slot(self, target_slot):
-        """Authorized local consumer observation; no user-derived authority."""
+        """Authorized local consumer observation from one coherent store view."""
         if self.typed_workspace is not None:
             self._reject_hosted_execution()
-        return self._slot_snapshot(target_slot)
+        # Slot generation, retained artifact and lease count require the same
+        # SQLite snapshot. The lock also prevents borrowing another thread's
+        # transaction on this connection. Both slot implementations use it.
+        with self.store.lock:
+            db = self.store.db
+            if db.in_transaction:
+                return self._slot_snapshot(target_slot)
+            # A deferred read transaction lets independent WAL writers commit;
+            # the observation retains its original view without a write lease.
+            db.execute("BEGIN")
+            try:
+                snapshot = self._slot_snapshot(target_slot)
+                db.execute("COMMIT")
+                return snapshot
+            except BaseException:
+                if db.in_transaction:
+                    db.execute("ROLLBACK")
+                raise
 
     def _conditional_slot(self, args):
         if self._slot_ledger is not None:

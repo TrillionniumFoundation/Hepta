@@ -2423,6 +2423,7 @@
   },
   "features": [
     {
+      "agent_proof_and_typed_module_profiles_expanded": false,
       "alignment": "unaligned byte-buffer offsets accepted",
       "area": "fixed_width_byte_memory",
       "bounds": "offset <= length and 8 <= length - offset before pointer arithmetic or any byte access",
@@ -2449,8 +2450,16 @@
       },
       "input_schema": "hepta.hia.program.v9",
       "loans": "existing readable / exclusive writable loan guards; no alias or escape relaxation",
-      "native_json_assembly_frontend_input_schema": "hepta.hia.program.v8",
-      "native_json_frontends_expanded": false,
+      "native_json_assembly_frontend_input_schemas": [
+        "hepta.hia.program.v8",
+        "hepta.hia.program.v9"
+      ],
+      "native_json_frontend_scope": [
+        "primitive Core JSON-to-assembly representation",
+        "ordinary pinned selfhost ELF object build with scalar exports",
+        "native stdio verify/compile/render-assembly commands"
+      ],
+      "native_json_frontends_expanded": true,
       "new_witnesses": [
         "word-memory-*"
       ],
@@ -3464,7 +3473,7 @@
     "reference": "independent Core VM before B0; real kernel address-space failure and repeated release controls",
     "runtime": "HIA-emitted Linux mmap/munmap syscalls without allocator imports"
   },
-  "profile": "selfhost-core-linux-x86_64-v94-word-memory64-owned-buffer-exec",
+  "profile": "selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec",
   "rejected_inputs": [
     {
       "boundary": "grammar, types, SSA, control and resource admission",
@@ -5474,7 +5483,7 @@
       "path": "examples/hia_bootstrap/selfhost.hepta",
       "sha256": "aa97df7c4e635a6723ed4074f1b794ec8a2beab920754d055b8181ed94ac5b8c"
     },
-    "semantic_support_sha256": "774f3770f8c8e9e0cd29c138a24355820c4c75a601b487ed8b9c5c4b6f423d12",
+    "semantic_support_sha256": "e43364781d58bf035b48322fae1e6ffa8e9139a085d9fb582431a1a7544b6e2f",
     "support_projection_omits": [
       "source_identity"
     ]

@@ -90,10 +90,23 @@ class CoreJsonFrontendHiaSourceTests(unittest.TestCase):
         for value in (None, [], {}, {**program, 'exports': []},
                       {**program, 'module': 'selfhost_elf'},
                       {**program, 'module': 'selfhost_exec'},
-                      {**program, 'schema': 'hepta.hia.program.v9'},
+                      {**program, 'schema': 'hepta.hia.program.v7'},
+                      {**program, 'schema': 'hepta.hia.program.v10'},
                       {**program, 'functions': False}):
             with self.subTest(value=value):
                 self.assertEqual(vm_render(value)[0], 0xfffffffb)
+
+    def test_explicit_v9_representation_preserves_schema_before_semantic_admission(self):
+        from tools.hia_word_memory_cases import acyclic_program
+        value = acyclic_program()
+        expected = render_assembly(value).encode()
+        self.assertEqual(vm_export_render(value), (len(expected), expected))
+        # Representation must not silently upgrade an older schema. The
+        # semantic compiler subsequently rejects these v9 opcodes under v8.
+        older = {**value, 'schema': 'hepta.hia.program.v8'}
+        code, rendered = vm_export_render(older)
+        self.assertEqual(code, len(rendered))
+        self.assertEqual(rendered, expected.replace(b'program.v9 ', b'program.v8 ', 1))
 
 
 class CoreJsonFrontendHiaNativeTests(unittest.TestCase):
@@ -140,6 +153,75 @@ class CoreJsonFrontendHiaNativeTests(unittest.TestCase):
               patch.object(json.JSONDecoder, 'decode', side_effect=AssertionError('host JSON decoder'))):
             self.assertEqual(self.native.render(raw), expected)
         self.assertEqual(self.receipt['forbidden_compiler_modules_loaded'], [])
+
+    def test_native_v9_JSON_preserves_bytes_bounds_and_semantic_refusals(self):
+        import signal
+        from tools.compile_hia_core_json import compile_core
+        from tools.hia_word_memory_cases import acyclic_program, foreign_program
+        from tools.qualify_hia_selfhost import invoke
+        from tools.qualify_hia_word_memory import bind, child_trap, raw_call, shared_buffer
+
+        value = foreign_program()
+        raw = wire(value)
+        expected = render_assembly(value).encode()
+        with (patch('json.loads', side_effect=AssertionError('host payload parser')),
+              patch('json.dumps', side_effect=AssertionError('host payload encoder'))):
+            self.assertEqual(self.native.render(raw, output_profile='elf'), expected)
+        obj = compile_core(raw, self.manifest, self.compiler, self.folder/'v9-json-driver',
+                           output_profile='elf')
+        library = self.folder/'v9-json.so'
+        subprocess.run(['ld', '-m', 'elf_x86_64', '-shared', '-z', 'defs', '-z', 'noexecstack',
+                        str(obj), '-o', str(library)], check=True, capture_output=True)
+        owner, fn = bind(library, 'f0', 6)
+        for n in (8, 9, 17):
+            for offset in sorted({0, min(1, n - 8), n - 8}):
+                for tag in range(4):
+                    with self.subTest(n=n, offset=offset, tag=tag), \
+                            shared_buffer(n + 32) as target, shared_buffer(40) as result:
+                        original = bytes((i * 17 + 91) & 255 for i in range(n + 32))
+                        target[:] = original
+                        result[:] = b'\xd7' * 40
+                        number = 0xFEDCBA9876543210
+                        self.assertEqual(raw_call(fn, tag, offset, number, target, result), 8)
+                        order = 'little' if tag % 2 == 0 else 'big'
+                        if tag < 2:
+                            observed = int.from_bytes(original[16 + offset:24 + offset], order)
+                            self.assertEqual(bytes(target), original)
+                            self.assertEqual(bytes(result), b'\xd7' * 16 + observed.to_bytes(8, 'little') + b'\xd7' * 16)
+                        else:
+                            wanted = bytearray(original)
+                            wanted[16 + offset:24 + offset] = number.to_bytes(8, order)
+                            self.assertEqual(bytes(target), bytes(wanted))
+                            self.assertEqual(bytes(result), b'\xd7' * 40)
+        for n, offset in [(n, 0) for n in range(8)] + [
+                (8, 1), (17, 10), (17, 1 << 32), (17, (1 << 64) - 1)]:
+            for tag in range(4):
+                with self.subTest(n=n, offset=offset, tag=tag), \
+                        shared_buffer(n + 32) as target, shared_buffer(40) as result:
+                    target[:] = b'\xa5' * len(target)
+                    result[:] = b'\xd7' * len(result)
+                    before = bytes(target), bytes(result)
+                    child_trap(lambda: raw_call(fn, tag, offset, 7, target, result), signal.SIGILL)
+                    self.assertEqual((bytes(target), bytes(result)), before)
+        del fn, owner
+
+        for kind in ('old_schema', 'offset_type', 'loan_type', 'effects', 'attrs'):
+            bad = acyclic_program()
+            ops = bad['functions'][0]['blocks'][0]['ops']
+            if kind == 'old_schema':
+                bad['schema'] = 'hepta.hia.program.v8'
+            elif kind == 'offset_type':
+                ops[5]['args'][1] = 'value'
+            elif kind == 'loan_type':
+                ops[5]['args'][0] = 'owner'
+            elif kind == 'effects':
+                bad['functions'][0]['effects'].remove('write')
+            else:
+                ops[5]['attrs'] = {'unchecked': True}
+            rendered = self.native.render(wire(bad), output_profile='elf')
+            observation, _ = invoke(self.folder, 'v9-json-refuse-' + kind, self.compiler, rendered)
+            self.assertEqual(observation['core_u32'], 0xffffffff, kind)
+            self.assertTrue(observation['output_unchanged'], kind)
 
     def test_native_JSON_exports_compile_link_and_call_with_private_refusals(self):
         import ctypes
@@ -311,7 +393,7 @@ class CoreJsonFrontendHiaNativeTests(unittest.TestCase):
             with self.subTest(module=module), self.assertRaises(ValueError):self.native.render(wire(value))
         for raw in (b'{"module":0,"module":1}', wire(small_program())+b'null', b'"\\ud800"'):
             with self.assertRaises(ValueError):self.native.render(raw)
-        for schema in ('hepta.hia.program.v1','hepta.hia.program.v7','hepta.hia.program.v9'):
+        for schema in ('hepta.hia.program.v1','hepta.hia.program.v7','hepta.hia.program.v10'):
             value=small_program();value['schema']=schema
             with self.assertRaises(ValueError):self.native.render(wire(value))
         for field,value in (('exports',[]),('exports',['main']),('unknown',None)):

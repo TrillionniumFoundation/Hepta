@@ -36,7 +36,7 @@ def build_profiles():
     from .hia_arm64_scalar import macos_arm64_scalar_object_profile
     from .hia_android_arm64_scalar import android_arm64_scalar_object_profile
     from .hia_agent_assembly import CORE_SCHEMAS as ASSEMBLY_SCHEMAS, WIRE_HEADER
-    from .hia_schema import COMPOSITE_SCHEMAS, SCHEMA_V8
+    from .hia_schema import COMPOSITE_SCHEMAS
 
     profiles = {
         "native": {
@@ -56,10 +56,10 @@ def build_profiles():
         "selfhost": {
             "profile": selfhost.PROFILE, "target": selfhost.TARGET,
             "isa": "x86-64", "format": "ELF64", "producer": "hia-native",
-            "core_schemas": [SCHEMA_V8], "composite_schemas": [],
+            "core_schemas": sorted(selfhost.CORE_SCHEMAS), "composite_schemas": [],
             "kinds": ["object"], "self_hosted_compiler": True,
             "compiler_host": "Linux x86-64 LP64",
-            "input_scope": "bounded primitive Core v8 with scalar exports",
+            "input_scope": "bounded primitive Core v8/v9 with scalar exports",
             "support_contract": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
             "max_source_bytes": selfhost.MAX_SOURCE_BYTES,
             "max_core_wire_bytes": selfhost.MAX_INPUT_BYTES,

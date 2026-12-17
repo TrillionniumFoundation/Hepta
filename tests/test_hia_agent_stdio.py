@@ -22,7 +22,8 @@ from tools.build_hia_agent_stdio import DISPATCH, PACKER, build
 EXPECTED_CAPABILITY = {
     'schema':'hepta.hia.agent-stdio.v1','implementation':'hia-native',
     'operations':['capabilities','verify','compile','render-assembly','assemble','check-assembly'],'build_profile':0,
-    'input':'primitive-v8-Core-JSON','input_bytes_max':8388608,
+    'input':'primitive-v8-v9-Core-JSON','input_bytes_max':8388608,
+    'core_schemas':['hepta.hia.program.v8','hepta.hia.program.v9'],
     'assembly_input':'hia-asm.v1','assembly_input_bytes_max':1048576,
     'compiler_bytes_max':1048576,'program_nodes_max':1048576,'json_depth_max':128,
     'target':'linux-x86_64','runtime_python_required':False,
@@ -213,6 +214,83 @@ class AgentStdioNativeTests(unittest.TestCase):
             p=self.invoke(args)
             self.assertEqual((p.returncode,p.stdout),(64,b''))
             self.assertEqual(json.loads(p.stderr)['category'],'usage')
+
+    def test_v9_discovery_compile_and_execution_keep_schema_and_resource_guards(self):
+        import ctypes
+        import signal
+        from tools.hia_word_memory_cases import (
+            ORDERS, acyclic_program, expected, instruction, owned_program)
+        from tools.qualify_hia_word_memory import child_trap
+
+        discovery = self.invoke(['capabilities'], profile='elf')
+        self.assertEqual(discovery.returncode, 0)
+        capability = json.loads(discovery.stdout)
+        self.assertEqual(capability['input'], 'primitive-v8-v9-Core-JSON')
+        self.assertEqual(capability['core_schemas'],
+                         ['hepta.hia.program.v8', 'hepta.hia.program.v9'])
+        value = owned_program()
+        wire = json.dumps(value, separators=(',', ':')).encode()
+        assembly = render_assembly(value).encode()
+        verified = self.invoke(['verify'], wire, profile='elf')
+        self.assertEqual((verified.returncode, verified.stdout, verified.stderr),
+                         (0, EXPECTED_VERIFIED, b''))
+        rendered = self.invoke(['render-assembly'], wire, profile='elf')
+        self.assertEqual((rendered.returncode, rendered.stdout, rendered.stderr),
+                         (0, assembly, b''))
+        compiled = self.invoke(['compile'], wire, profile='elf')
+        self.assertEqual((compiled.returncode, compiled.stderr), (0, b''))
+        assembled = self.invoke(['assemble'], assembly, profile='elf')
+        self.assertEqual((assembled.returncode, assembled.stdout, assembled.stderr),
+                         (0, compiled.stdout, b''))
+        checked = self.invoke(['check-assembly'], assembly, profile='elf')
+        self.assertEqual((checked.returncode, checked.stdout, checked.stderr),
+                         (0, EXPECTED_VERIFIED, b''))
+        obj, library = self.root/'v9-stdio.o', self.root/'v9-stdio.so'
+        obj.write_bytes(compiled.stdout)
+        subprocess.run(['ld', '-m', 'elf_x86_64', '-shared', '-z', 'defs',
+                        '-z', 'noexecstack', str(obj), '-o', str(library), '-lc'],
+                       check=True, capture_output=True)
+        owner = ctypes.CDLL(str(library))
+        for mode in ('load', 'store'):
+            for order in ORDERS:
+                function = getattr(owner, mode + '_' + order)
+                function.argtypes = [ctypes.c_uint64] * 4
+                function.restype = ctypes.c_uint64
+                for n, offset in ((8, 0), (9, 1), (17, 1)):
+                    for number in (0, 0x0123456789ABCDEF, (1 << 64) - 1):
+                        for probe in sorted({0, offset, offset + 7, n - 1}):
+                            self.assertEqual(function(n, offset, number, probe),
+                                expected(mode, order, n, offset, number, probe))
+                for n, offset in ((7, 0), (8, 1), (17, 1 << 32)):
+                    child_trap(lambda: function(n, offset, 7, 0), signal.SIGILL)
+        for profile in ('flat', 'exec'):
+            for action in ('verify', 'compile', 'render-assembly'):
+                refused = self.invoke([action], wire, profile=profile)
+                self.assertEqual((refused.returncode, refused.stdout), (2, b''))
+        for kind in ('old_schema', 'unknown_schema', 'v8_word_ops', 'offset_type',
+                     'ended_loan', 'effects', 'attrs'):
+            bad = acyclic_program()
+            ops = bad['functions'][0]['blocks'][0]['ops']
+            if kind == 'old_schema':
+                bad['schema'] = 'hepta.hia.program.v7'
+            elif kind == 'unknown_schema':
+                bad['schema'] = 'hepta.hia.program.v10'
+            elif kind == 'v8_word_ops':
+                bad['schema'] = 'hepta.hia.program.v8'
+            elif kind == 'offset_type':
+                ops[5]['args'][1] = 'value'
+            elif kind == 'ended_loan':
+                ops.insert(5, instruction('loan.end', ['view']))
+            elif kind == 'effects':
+                bad['functions'][0]['effects'].remove('write')
+            else:
+                ops[5]['attrs'] = {'unchecked': True}
+            raw = json.dumps(bad).encode()
+            for action in ('verify', 'compile', 'render-assembly'):
+                with self.subTest(kind=kind, action=action):
+                    refused = self.invoke([action], raw, profile='elf')
+                    self.assertEqual((refused.returncode, refused.stdout), (2, b''))
+                    self.assertEqual(json.loads(refused.stderr)['category'], 'input_or_semantic')
 
     def test_verify_then_compile_actual_hia_program_and_copy(self):
         wire=json.dumps(self.sample,separators=(',',':')).encode()

@@ -43,7 +43,7 @@ def agent_capabilities():
                                           "mcp_selection": "administrator --hosted-scalar-object-profile",
                                           "mcp_default_selected": False,
                                           "mcp_evaluate_adopt_supported": False},
-                  "selfhost": {"input": "bounded primitive Core v8 with scalar exports",
+                  "selfhost": {"input": "bounded primitive Core v8/v9 with scalar exports",
                                "selection": "explicit compiler manifest and SHA256",
                                "runtime": "Linux x86-64 sealed native executable",
                                "hosted_cli_and_publication": True}},
