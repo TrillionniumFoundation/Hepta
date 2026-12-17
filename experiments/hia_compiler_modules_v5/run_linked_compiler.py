@@ -33,7 +33,8 @@ def source_pins():
     for name in ('experiments/hia_compiler_modules_v5/owned_compiler_adapter.py',
                  'experiments/hia_compiler_modules_v5/run_linked_compiler.py',
                  'tests/hia_borrowed_cfg_owned_adapter.py', 'tools/qualify_hia_selfhost.py',
-                 'tools/hia_selfhost_bulk.py', 'examples/hia_bootstrap/bytesum.hepta',
+                 'tools/hia_selfhost_bulk.py', 'tools/hia_selfhost_cases.py',
+                 'examples/hia_bootstrap/bytesum.hepta',
                  'tools/hia_selfhost_contract.py', CONTRACT_PATH):
         path = REPO / name
         result[str(path)] = digest(path.read_bytes())
@@ -267,7 +268,15 @@ def main():
         observed = _decode((output / 'native-result.json').read_bytes())
         for row in observed['observations']:
             for role in ('output', 'workspace'):
-                raw = (output / row[role + '_storage']).read_bytes()
+                storage = output / row[role + '_storage']
+                captured = _read(storage, LIMIT + 32)
+                current = os.stat(storage, follow_symlinks=False)
+                identity = {'dev': current.st_dev, 'ino': current.st_ino, 'mode': current.st_mode,
+                            'uid': current.st_uid, 'gid': current.st_gid, 'nlink': current.st_nlink,
+                            'size': current.st_size}
+                if identity != row[role + '_identity'] or _read(storage, LIMIT + 32) != captured:
+                    raise AssertionError('parent observed different physical owned storage after cleanup')
+                raw = captured.raw
                 if raw[:16] != b'\xa7' * 16 or raw[-16:] != b'\x7a' * 16 or digest(raw[16:-16]) != row[role + '_sha256']:
                     raise AssertionError('parent observed different guarded bytes after cleanup')
     write_json(output / 'experiment.json', {'status': 'PASS' if passed else 'FAIL', 'owner': result,
