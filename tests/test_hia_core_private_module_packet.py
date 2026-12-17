@@ -334,6 +334,41 @@ class SourceAndWireRefusals(unittest.TestCase):
             with self.subTest(mode=mode), self.assertRaisesRegex(packet.PacketError, 'only an unsigned wrap cast'):
                 packet.decode_packet(_frame(source.replace(b'"wrap"', json.dumps(mode).encode())))
 
+    def test_checked_unsigned_division_and_remainder_accept_runtime_divisors_as_data(self):
+        for op in ('int.div.checked', 'int.rem.checked'):
+            variable = _source(parameters='v0:u64,v1:u64',
+                               instructions=(f'v2:u64 = {op}(v0,v1)',), terminal='ret(v2)')
+            packet.decode_packet(_frame(variable))
+            for typ in ('u64', 'usize', 'u32', 'u8'):
+                for divisor in (0, 1, 7):
+                    source = _source(instructions=(f'v1:{typ} = const() {{"value":9}}',
+                                                   f'v2:{typ} = const() {{"value":{divisor}}}',
+                                                   f'v3:{typ} = {op}(v1,v2)'))
+                    with self.subTest(op=op, typ=typ, divisor=divisor):
+                        module = packet.decode_packet(_frame(source))
+                        self.assertFalse(module.native_qualified)
+                        self.assertFalse(module.borrowed_authority_proved)
+        # Accepting the zero-literal source is deliberately not evaluating it:
+        # the native producer must preserve the runtime UD2 zero-divisor path.
+
+    def test_checked_division_and_remainder_reject_wrong_arity_types_attributes_and_effects(self):
+        prefix = ('v1:u32 = const() {"value":9}', 'v2:u8 = const() {"value":3}',
+                  'v3:bool = const() {"value":true}')
+        for op in ('int.div.checked', 'int.rem.checked'):
+            wrong = (f'v4:u64 = {op}()', f'v4:u64 = {op}(v0)', f'v4:u64 = {op}(v0,v0,v0)',
+                     f'v4:u32 = {op}(v0,v0)', f'v4:u32 = {op}(v1,v2)',
+                     f'v4:bool = {op}(v3,v3)', f'v4:u64 = {op}(v0,v0) {{"mode":"wrap"}}',
+                     f'v4:u64 = {op}(v0,v0) {{"zero":0}}')
+            for instruction in wrong:
+                with self.subTest(instruction=instruction), self.assertRaises(packet.PacketError):
+                    packet.decode_packet(_frame(_source(instructions=prefix + (instruction,))))
+            source = _source(instructions=(f'v1:u64 = {op}(v0,v0)',))
+            with self.assertRaises(packet.PacketError):
+                packet.decode_packet(_frame(source.replace(b'effects(read,write,trap)', b'effects(read,write)')))
+        for op in ('int.div.wrap', 'int.rem.wrap', 'int.div.unchecked', 'int.rem.unchecked'):
+            with self.subTest(op=op), self.assertRaises(packet.PacketError):
+                packet.decode_packet(_frame(_source(instructions=(f'v1:u64 = {op}(v0,v0)',))))
+
     def test_all_blocks_are_reachable_without_explicit_edges_back_to_entry(self):
         header = (b'hia-asm.v1 hepta.hia.program.v9 tiny\n'
                   b'fn f0(v0:u64) -> (u64) effects(read,write,trap) entry(b0)\n')

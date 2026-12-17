@@ -296,7 +296,11 @@ def _instruction():
                         checked_integer(o, w, op, n, a, b, at, bt, t)
                     else:
                         operation_dispatch(o, w, op, n, a, b, at, bt, t)
-''', '                operation_dispatch(o, w, op, n, a, b, at, bt, t)\n')
+''', '''                if op == @int.div.checked@ or op == @int.rem.checked@:
+                    checked_integer(o, w, op, n, a, b, at, bt, t)
+                else:
+                    operation_dispatch(o, w, op, n, a, b, at, bt, t)
+''')
     text = _once(text, '''        if op == @borrow.read@ or op == @borrow.mut@:
             loan_produce(w, v, a)
             load_var(o, w, 0, a, 1)
@@ -408,7 +412,8 @@ def source_program():
     text = '\n'.join(definitions[name] for name in ordered)
     preserved = ('function_start', 'frame', 'copy_argument', 'load_var', 'store_var',
                  'mem', 'tail_self_call', 'parse_block', 'edge', 'check_graph',
-                 'loan_call', 'loan_incoming', 'loan_transfer', 'word_memory')
+                 'loan_call', 'loan_incoming', 'loan_transfer', 'word_memory',
+                 'checked_integer')
     for name in preserved:
         if definitions[name] != original[name] or name not in selected:
             raise ValueError('current private ABI definition was not preserved: ' + name)

@@ -1,7 +1,8 @@
 """Source-only closed module cut for the current borrowed selfhost Core.
 
-This development reference writes a new, explicitly unimplemented native packet
-profile. It preserves every function body and checks structural call/edge types;
+This development reference writes a distinct native packet profile whose
+machine-code implementation needs separate qualification. It preserves every
+function body and checks structural call/edge types;
 it does not replace whole-Core semantic admission or emit machine instructions.
 The current borrowed v3 producers must reject this profile's different magic.
 """
@@ -35,6 +36,7 @@ OPERATIONS = frozenset((
     'buffer.load', 'compare.eq', 'int.add.wrap', 'compare.ge', 'int.mul.wrap',
     'select', 'compare.le', 'bool.and', 'bool.or', 'int.shr.checked', 'bit.and',
     'int.shl.checked', 'bit.or', 'buffer.store.u64.le', 'buffer.load.u64.le', 'bit.xor',
+    'int.div.checked', 'int.rem.checked',
 ))
 IDENTIFIER = re.compile(r'[A-Za-z_][A-Za-z_0-9]{0,127}\Z')
 PARAMETER = re.compile(r'(v[0-9]+):([a-z0-9]+)\Z')

@@ -61,6 +61,7 @@ _COMPARISONS = frozenset(('compare.eq', 'compare.ne', 'compare.lt', 'compare.le'
                           'compare.gt', 'compare.ge'))
 _INTEGER_BINARY = frozenset(('int.add.wrap', 'int.sub.wrap', 'int.mul.wrap',
                              'int.shl.checked', 'int.shr.checked',
+                             'int.div.checked', 'int.rem.checked',
                              'bit.and', 'bit.or', 'bit.xor'))
 
 
@@ -264,6 +265,9 @@ def _operation_types(op, args, output, attrs):
         return
     _need(not attrs, 'this operation does not accept attributes')
     if op in _INTEGER_BINARY:
+        # Checked unsigned div/rem retain a runtime trap on a zero divisor.
+        # This data reader checks types only. It neither evaluates division
+        # nor rejects every variable or zero literal divisor at source level.
         _need(len(args) == 2 and args[0] == args[1] == output and output in INTEGER_WIDTHS,
               'integer operation needs equal unsigned operand and result types')
     elif op in ('bool.and', 'bool.or'):
