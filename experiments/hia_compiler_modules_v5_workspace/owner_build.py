@@ -22,6 +22,10 @@ from hepta.hia_json_preflight_native import NativeHiaJsonImage
 
 ROOT = observer.ROOT
 LIMIT = 1 << 20
+# Full self-host reports retain thousands of observations; the current original
+# CI report is 34,275,151 bytes. This bound applies only to that report. Image,
+# other-member, process CPU/wall/cleanup and address-space limits stay fixed.
+COLD_QUALIFICATION_BYTES = 64 << 20
 DEVELOPMENT_COMPILER_SHA256 = '515c38463d19e40c88f136b70386902d5dfc9b6cc7ca8ddd2f18bee7a702aa3a'
 DEVELOPMENT_COMPILER_BYTES = 627843
 BUILD_SCHEMA = 'hepta.audit.explicit-workspace-owner-source-build.v1'
@@ -32,6 +36,13 @@ MEMBERS = ('build-report.json', 'native-result.json', 'owner.json', 'source-map.
            'compiler-selection.json', 'compiler.image.bin', 'cold-report.json', 'cold-qualification.json') + tuple(
     role + suffix for role in selection.ROLES for suffix in ('.source.hepta', '.rebuilt.image.bin'))
 require, canonical, digest, save = observer.require, observer.canonical, observer.digest, observer.save
+
+
+def capture_member(folder, name):
+    """Retain the full cold observation with its own bounded file custody."""
+    require(name in MEMBERS, 'closed owner evidence member required')
+    maximum = COLD_QUALIFICATION_BYTES if name == 'cold-qualification.json' else 8 << 20
+    return selection.capture_file(folder / name, maximum)
 
 
 def validate_compiler_input(files):
@@ -84,7 +95,7 @@ def compiler_inputs(compiler, cold_report):
         cold = selection.capture_file(cold_report, 8 << 20)
         admit_cold_build(compiler_raw, cold.raw)
         document = json.loads(cold.raw)
-        nested = selection.capture_file(Path(document['nested_report']), 8 << 20)
+        nested = selection.capture_file(Path(document['nested_report']), COLD_QUALIFICATION_BYTES)
         generations = json.loads(nested.raw)['generations']
         require(type(generations) is list and len(generations) == 3, 'three cold generations required')
         b3 = selection.capture_file(Path(generations[-1]['produced_image']), LIMIT)
@@ -162,7 +173,7 @@ def child(request_path, expected):
     pins, sources = observer.source_snapshot(selection)
     require(pins == pin_file.raw and digest(pins) == value['source_map_sha256'], 'owner build current source map differs')
     observer.check_import_origins(pins)
-    seed_files = {name: selection.capture_file(folder / name, 8 << 20) for name in
+    seed_files = {name: capture_member(folder, name) for name in
                   ('compiler-selection.json', 'compiler.image.bin', 'cold-report.json', 'cold-qualification.json')}
     seed = {name: item.raw for name, item in seed_files.items()}
     require(digest(seed['compiler-selection.json']) == value['compiler_selection_sha256'], 'owner build compiler selection differs')
@@ -253,11 +264,11 @@ def validate_members(files, repository):
 def build_owners(compiler, output, *, cold_report=None):
     output = output.resolve()
     require(output != ROOT and ROOT not in output.parents, 'owner build output must be outside repository')
-    observer.bootstrap(output)
     seed, original_inputs = compiler_inputs(compiler.resolve(strict=True), None if cold_report is None else cold_report.resolve(strict=True))
+    output.mkdir(parents=True, mode=0o700, exist_ok=False)
+    observer.bootstrap(output)
     pins, sources = observer.source_snapshot(selection)
     observer.check_import_origins(pins)
-    output.mkdir(parents=True, mode=0o700, exist_ok=False)
     for name, data in seed.items():
         save(output / name, data)
     save(output / 'source-map.json', pins)
@@ -287,7 +298,7 @@ def build_owners(compiler, output, *, cold_report=None):
         require(observer.source_snapshot(selection)[0] == pins, 'owner source inventory changed')
         validate_compiler_input(seed)
         report.update(status='FOUR_OWNERS_REBUILT_FROM_SOURCE_PASS', native_report_sha256=digest(observed_file.raw))
-        files = {name: selection.capture_file(output / name, 8 << 20).raw for name in MEMBERS if name != 'build-report.json'}
+        files = {name: capture_member(output, name).raw for name in MEMBERS if name != 'build-report.json'}
         files['build-report.json'] = canonical(report)
         validate_members(files, ROOT)
     except BaseException as error:
@@ -300,7 +311,7 @@ def build_owners(compiler, output, *, cold_report=None):
 
 
 def prepare_owner_copy(folder, destination, expected_sha256):
-    captures = {name: selection.capture_file(folder / name, 8 << 20) for name in MEMBERS}
+    captures = {name: capture_member(folder, name) for name in MEMBERS}
     files = {name: value.raw for name, value in captures.items()}
     require(digest(files['build-report.json']) == expected_sha256, 'explicit owner-build report digest differs')
     report, observed, sources = validate_members(files, ROOT)
@@ -331,7 +342,7 @@ def capture_owner_copy(folder, manifest_file, repository):
     captures = [manifest_file]
     files = {}
     for name in MEMBERS:
-        item = selection.capture_file(folder / name, 8 << 20)
+        item = capture_member(folder, name)
         captures.append(item)
         files[name] = item.raw
         require(canonical(manifest['file_pins'][name]) == canonical({'bytes': len(item.raw), 'sha256': digest(item.raw)}),

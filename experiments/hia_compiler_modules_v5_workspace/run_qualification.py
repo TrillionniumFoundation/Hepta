@@ -63,7 +63,7 @@ def run(output, *, cold_report=None, development_compiler=None):
         raw = owner_selection.capture_file(cold_report.resolve(strict=True), 8 << 20).raw
         cold = json.loads(raw)
         require(cold.get('status') == 'COLD_SELFHOST_REPLAY_PASS', 'completed cold report required; no development fallback')
-        nested = owner_selection.capture_file(Path(cold['nested_report']), 8 << 20).raw
+        nested = owner_selection.capture_file(Path(cold['nested_report']), owner_build.COLD_QUALIFICATION_BYTES).raw
         require(digest(nested) == cold['nested_report_sha256'], 'cold nested report digest differs')
         compiler = Path(json.loads(nested)['generations'][-1]['produced_image'])
     else:
