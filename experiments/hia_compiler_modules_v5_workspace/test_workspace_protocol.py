@@ -120,6 +120,41 @@ class WorkspaceProtocolTests(unittest.TestCase):
         with self.assertRaises(HIAProgramRejected):
             bind_graph_result(capture, synthetic_result(workspace, [0]))
 
+    def test_complete_core_rejects_unknown_operation_fields(self):
+        workspace = declared_workspace()
+        workspace["modules"][0]["core"]["functions"][0]["blocks"][0]["ops"][0]["unknown"] = True
+        capture = capture_workspace(wire(workspace), entry="begin")
+        with self.assertRaises(HIAProgramRejected):
+            bind_graph_result(capture, synthetic_result(workspace, [2, 1, 3, 0]))
+
+    def test_complete_core_rejects_cross_module_argument_type(self):
+        workspace = declared_workspace()
+        operations = workspace["modules"][0]["core"]["functions"][0]["blocks"][0]["ops"]
+        call = next(row for row in operations if row["op"] == "call")
+        call["args"][1] = operations[0]["out"][0]["name"]  # usize, not the original u64 seed
+        capture = capture_workspace(wire(workspace), entry="begin")
+        with self.assertRaises(HIAProgramRejected):
+            bind_graph_result(capture, synthetic_result(workspace, [2, 1, 3, 0]))
+
+    def test_complete_core_rejects_cross_module_effect_mismatch(self):
+        workspace = declared_workspace()
+        caller = workspace["modules"][1]["core"]["functions"][0]  # f2 calls f3
+        caller["effects"] = []
+        caller["blocks"][0]["ops"] = [{
+            "op": "call", "args": ["v0", "v1"],
+            "out": [{"name": "v2", "type": "u64"}], "attrs": {"function": "f3"}}]
+        caller["blocks"][0]["term"] = {"op": "ret", "values": ["v2"]}
+        capture = capture_workspace(wire(workspace), entry="begin")
+        with self.assertRaises(HIAProgramRejected):
+            bind_graph_result(capture, synthetic_result(workspace, [2, 1, 3, 0]))
+
+    def test_complete_core_rejects_missing_SSA_result(self):
+        workspace = declared_workspace()
+        workspace["modules"][0]["core"]["functions"][0]["blocks"][0]["term"]["values"] = ["absent"]
+        capture = capture_workspace(wire(workspace), entry="begin")
+        with self.assertRaises(HIAProgramRejected):
+            bind_graph_result(capture, synthetic_result(workspace, [2, 1, 3, 0]))
+
     def test_graph_entry_header_cannot_select_another_module(self):
         workspace = declared_workspace()
         capture = capture_workspace(wire(workspace), entry="begin")
