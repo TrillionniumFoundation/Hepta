@@ -1,0 +1,82 @@
+# Cold qualification failure observations
+
+The source-only cold qualification retains its existing **180 second** limit,
+**3 second** cleanup limit, pass conditions, source checks, fresh processes and
+complete qualification inventory. This diagnostic change does not run or accept
+additional machine code. It does not turn a timeout into a pass.
+
+`tests.test_hia_selfhost_contract.SelfhostColdReplayTests` uses a temporary output
+directory. Previously, its failure assertion kept only a 4,096-byte tail of the
+phase index plus the completion count. The directory was then deleted. That was
+insufficient to recover which workers had completed, their recorded elapsed
+times, or whether a finished worker was still awaiting evidence sealing.
+
+`tools.hia_selfhost_failure_evidence` now captures the existing records before
+that temporary directory closes. It first requires all of the original owner's
+cleanup conditions: `complete`, `observed_echild` and `leader_reaped` are true,
+with no remaining direct children and no cleanup errors. Otherwise it reads no
+child artifact and creates no destination. A successful cold result keeps the
+previous fast path and produces no failure capture.
+
+## Explicit persistent destination
+
+For a future requested cold test, select an absolute, nonexistent directory whose
+parent already exists, outside the test's temporary output directory:
+
+```sh
+HIA_SELFHOST_COLD_FAILURE_EVIDENCE=/absolute/audit/cold-failure-r1 \
+  python -B -m unittest -v \
+  tests.test_hia_selfhost_contract.SelfhostColdReplayTests
+```
+
+On failure, the helper creates `SUMMARY.json` and `artifacts/` there. It refuses
+to overwrite an existing destination. An output error remains a diagnostic
+error attached to the original failure; it cannot change the failed outcome.
+An incomplete write is left visible for investigation and is not silently
+replaced by a retry.
+
+Without this variable, the assertion includes the full bounded phase-index
+document, compact worker/reference/generation observations, artifact sizes and
+hashes, and bounded stdout/stderr tails. The test's temporary raw files still
+disappear, so durable raw bytes require the explicit destination.
+
+## Exact limits and meaning
+
+| Record | Capture bound | Recorded meaning |
+| --- | ---: | --- |
+| Existing phase-index JSON | 65,536 bytes | Complete document only when all bytes fit and parse; existing pending/completed states remain unchanged |
+| Each phase request and process receipt | 65,536 bytes each | Existing request presence and recorded worker start, completion, elapsed and archive-completion times |
+| Existing reference workers and B0/B1/B2/B3/M1/M2/M3 receipts | 1 MiB each | Existing source/artifact identity, reference digest and available elapsed values |
+| Original outer result, owner receipt/request and cold request | 1 MiB each | Original failed result, cleanup evidence and request/source identity |
+| stdout/stderr | Last 4,096 bytes each | A declared slice when the file is larger |
+| All captured source bytes | 8 MiB total | Charged before each read, including a read later rejected as changed |
+| Persisted summary | 1 MiB | Larger summaries fail retention explicitly without changing qualification |
+
+The phase index is captured first. All candidate filenames come from the closed
+qualification inventory; paths supplied inside a child report are never opened.
+Each ordinary file is held while reading, with owner, type, link count and
+metadata checked before and after. Symlinks and FIFOs are rejected. A truncated
+capture has a slice offset and a **captured-slice** hash; it has no invented
+full-file hash and is not parsed as a complete result. Missing or malformed
+records remain missing or malformed. Reference workers do not currently persist
+their parent process's start/completion anchors separately; this helper cannot
+recover timestamps that were never written.
+
+The copied files are diagnosis, not execution or adoption authority. Their new
+inodes do not preserve the original physical storage custody. This change also
+does not reconstruct historical raw files that were already deleted, explain
+the cause of an earlier timeout, or establish a new full cold pass.
+
+## Local verification without cold execution
+
+```sh
+python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_failure_evidence
+python -B tools/generate_hia_selfhost_contract.py --check
+```
+
+The synthetic suite verifies temporary-directory survival, actual unchanged
+phase states and timing fields, no reads before ECHILD/cleanup, successful-result
+behavior, refusal to overwrite, exact and exceeded size boundaries, aggregate
+capture limits, explicit log slices, malformed/missing records, fixed path
+selection, and symlink/FIFO refusal. It invokes no HIA artifact, compiler,
+solver, or full cold qualification. The ordinary source CI gate includes it.
