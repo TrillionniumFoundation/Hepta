@@ -1,0 +1,332 @@
+#!/usr/bin/env python3
+"""Compile an explicitly partitioned v8 resource workspace; never execute the target.
+
+The selected four HIA owners retain their existing capacities. One complete
+pipeline shares a single 20-second owned deadline, CPU10 and cleanup3.
+The ordinary compiler/MCP selectors and cold requirements are unchanged.
+"""
+from __future__ import annotations
+
+import argparse
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import resource
+import sys
+import time
+import traceback
+
+ROOT = Path(__file__).resolve().parents[2]
+SCHEMA = "hepta.audit.explicit-workspace-compile-request.v1"
+PROFILE = "hia.explicit-resource-workspace.v5-linux-x86_64-development"
+SOURCE_DIRECTORIES = (
+    "hepta", "tools", "experiments/hia_compiler_modules_v4",
+    "experiments/hia_compiler_modules_v5", "experiments/hia_compiler_modules_v5_workspace")
+MAX_PIN_BYTES = 1 << 20
+MAX_SOURCE_FILES = 2048
+
+
+def require(value, message):
+    if not value:
+        raise ValueError(message)
+
+
+def canonical(value):
+    return (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
+
+
+def digest(raw):
+    return sha256(raw).hexdigest()
+
+
+def save(path, raw):
+    with path.open("xb") as stream:
+        stream.write(raw)
+    path.chmod(0o600)
+
+
+def bootstrap(output):
+    require(sys.flags.isolated == 1 and sys.dont_write_bytecode is True,
+            "isolated Python without bytecode writes required")
+    require(not any(key.startswith("HEPTA_HIA_") for key in os.environ),
+            "explicit workspace compiler refuses ambient native selectors")
+    sys.path.insert(0, str(ROOT))
+    from hepta.hia_module_import_scope import select_repository_namespaces, check_repository_imports
+    select_repository_namespaces()
+    # These two historical adapters require explicit experiment output roots;
+    # they confer no installed-producer or cold qualification.
+    for key in ("HIA_COMPILER_MODULE_V4_OUTPUT", "HIA_COMPILER_MODULE_V5_OUTPUT"):
+        value = os.environ.get(key)
+        require(value is None or value == str(output), "foreign experiment output selection")
+        os.environ[key] = str(output)
+    sys.path.insert(0, str(ROOT / "experiments/hia_compiler_modules_v5"))
+    import native_transport_v5 as transport
+    from hepta.hia_native_helpers import native_helpers_scope_active
+    require(not native_helpers_scope_active(), "ambient native helper scope is active")
+    from experiments.hia_compiler_modules_v5_workspace import owner_selection, pipeline
+    check_repository_imports()
+    return transport, owner_selection, pipeline
+
+
+def source_snapshot(selection):
+    paths = []
+    for name in SOURCE_DIRECTORIES:
+        directory = ROOT / name
+        require(directory.is_dir() and directory.resolve(strict=True) == directory,
+                "ordinary source directory required")
+        paths.extend(directory.rglob("*.py"))
+    paths.extend(ROOT / value[0] for value in selection.ROLES.values())
+    paths = sorted(set(paths))
+    require(0 < len(paths) <= MAX_SOURCE_FILES, "source inventory exceeds explicit profile")
+    captured = tuple(selection.capture_file(path, 4 << 20) for path in paths)
+    pins = {str(item.path.relative_to(ROOT)): {"bytes": len(item.raw), "sha256": digest(item.raw)}
+            for item in captured}
+    raw = canonical({"schema": "hepta.audit.explicit-workspace-source-map.v1", "files": pins})
+    require(len(raw) <= MAX_PIN_BYTES, "source map exceeds its bound")
+    return raw, captured
+
+
+def check_import_origins(pin_raw):
+    from hepta.hia_module_import_scope import check_repository_imports
+    check_repository_imports()
+    pins = json.loads(pin_raw)["files"]
+    explicit = {"workspace", "workspace_v5", "native_transport_v5",
+                "generate_compiler_module_v4", "generate_compiler_module_v4_transport",
+                "generate_compiler_module_v5", "generate_compiler_module_v5_transport"}
+    for name, module in tuple(sys.modules.items()):
+        filename = getattr(module, "__file__", None)
+        if filename is None:
+            continue
+        path = Path(filename)
+        relevant = name in explicit or name.startswith(("hepta.", "tools.", "experiments.")) or name == "hepta"
+        if relevant:
+            require(path.is_absolute() and path.resolve(strict=True) == path
+                    and path.is_relative_to(ROOT)
+                    and str(path.relative_to(ROOT)) in pins, "imported source is outside the exact map: " + name)
+
+
+def child(path, expected):
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    resource.setrlimit(resource.RLIMIT_CPU, (10, 10))
+    resource.setrlimit(resource.RLIMIT_AS, (256 << 20, 256 << 20))
+    resource.setrlimit(resource.RLIMIT_STACK, (8 << 20, 8 << 20))
+    output = path.parent
+    require(path.is_absolute() and path.name == "request.json" and output == Path.cwd(),
+            "fixed private workspace request location required")
+    transport, selection, pipeline = bootstrap(output)
+    request = selection.capture_file(path, 65536)
+    require(digest(request.raw) == expected, "workspace request digest differs")
+    value = json.loads(request.raw)
+    require(set(value) == {"schema", "profile", "source_root", "source_map_sha256",
+                "owner_copy_sha256", "workspace_sha256", "entry", "budgets", "target_execution"}
+            and value["schema"] == SCHEMA and value["profile"] == PROFILE
+            and value["source_root"] == str(ROOT)
+            and canonical(value["budgets"]) == canonical({"wall_seconds": 20, "CPU_seconds": 10, "cleanup_seconds": 3})
+            and value["target_execution"] is False, "closed compile-only request required")
+    pins_file = selection.capture_file(output / "source-map.json", MAX_PIN_BYTES)
+    require(digest(pins_file.raw) == value["source_map_sha256"], "selected source map differs")
+    pin_raw, sources = source_snapshot(selection)
+    require(pin_raw == pins_file.raw, "current sources differ from captured source map")
+    check_import_origins(pin_raw)
+    workspace = selection.capture_file(output / "workspace.json", 8 << 20)
+    require(digest(workspace.raw) == value["workspace_sha256"], "captured workspace differs")
+    images, owners = selection.capture_owner_copy(output / "owners", value["owner_copy_sha256"], ROOT)
+    observations, events = [], []
+    result = None
+    error = None
+    status = "HOLD"
+    started = time.monotonic_ns()
+    try:
+        result = pipeline.compile_in_owner(workspace.raw, value["entry"], images, output,
+                                           transport, observations, events)
+        status = "NATIVE_WORKSPACE_COMPILED_UNEXECUTED"
+    except pipeline.CompilationRefused as refused:
+        status = "WORKSPACE_REJECTED"
+        error = {"phase": refused.phase, "code": refused.status, "message": str(refused)}
+    except BaseException as exception:
+        error = {"phase": "pipeline_exception", "code": type(exception).__name__,
+                 "message": str(exception), "traceback": traceback.format_exc()}
+        raise
+    finally:
+        # A signal or timeout cannot reach this block; the parent keeps HOLD.
+        # Rechecks also run for ordinary source/graph/producer refusals.
+        for captured in (*sources, *owners, request, pins_file, workspace):
+            captured.recheck()
+        check_import_origins(pin_raw)
+        report = {
+            "schema": "hepta.audit.explicit-workspace-child.v1", "status": status,
+            "request_sha256": expected, "source_map_sha256": value["source_map_sha256"],
+            "owner_copy_sha256": value["owner_copy_sha256"], "workspace_sha256": value["workspace_sha256"],
+            "entry": value["entry"], "budgets": value["budgets"], "result": result, "error": error,
+            "events": events, "observations": observations,
+            "completed_native_calls": len(observations), "started_ns": started,
+            "finished_ns": time.monotonic_ns(), "retained_inputs_unchanged": True,
+            "target_image_loaded": False, "target_image_executed": False,
+            "host_whole_Core_and_process_bridge_retained": True,
+            "copied_owners_restore_historical_process_or_inode_custody": False,
+            "ordinary_MCP_workspace_entry_changed": False,
+            "full_cold_qualification_passed": False, "all_input_refinement_proved": False}
+        save(output / "native-result.json", canonical(report))
+        print(json.dumps({"status": status, "completed_native_calls": len(observations)}, sort_keys=True), flush=True)
+
+
+def owner_completed(owner):
+    cleanup = owner.get("cleanup")
+    return (owner.get("status") == "OWNED_PROCESS_COMPLETED"
+            and type(owner.get("returncode")) is int and owner["returncode"] == 0
+            and type(owner.get("supervisor_returncode")) is int and owner["supervisor_returncode"] == 0
+            and owner.get("timed_out") is False and owner.get("exit_observed_before_deadline") is True
+            and owner.get("qualification_seconds") == 20 and owner.get("cleanup_seconds") == 3
+            and type(cleanup) is dict and cleanup.get("complete") is True
+            and cleanup.get("observed_echild") is True and cleanup.get("leader_reaped") is True
+            and cleanup.get("remaining_direct_children") == [] and cleanup.get("errors") == []
+            and owner.get("event_overflow") is False)
+
+
+def reconcile_mutable_files(output, report, selection):
+    rows = report["observations"]
+    require(type(rows) is list and len(rows) == report["completed_native_calls"] and len(rows) <= 192,
+            "bounded completed native call inventory differs")
+    requests = sorted(path.name for path in output.glob("call-*.request.json"))
+    require(requests == ["call-" + str(i).zfill(3) + ".request.json" for i in range(len(rows))],
+            "an unaccounted native call request remains")
+    for index, row in enumerate(rows):
+        stem = "call-" + str(index).zfill(3)
+        require(row["sequence"] == index and row["role"] in selection.ROLES
+                and row["image_sha256"] == selection.ROLES[row["role"]][2]
+                and type(row["core_u32"]) is int and 0 <= row["core_u32"] <= 0xffffffff
+                and all(row[key] is True for key in ("full_RAX_zero_extended_u32",
+                    "source_unchanged", "guards_unchanged", "RX_bytes_unchanged", "actual_backings_disjoint")),
+                "completed native call binding differs")
+        before = json.loads(selection.capture_file(output / (stem + ".request.json"), 65536).raw)
+        require(canonical({key: row[key] for key in before}) == canonical(before),
+                "completed call changed its retained pre-entry request")
+        source = selection.capture_file(output / (stem + ".input.bin"), 8 << 20)
+        require(len(source.raw) == row["source_bytes"] and digest(source.raw) == row["source_sha256"],
+                "actual compiler source bytes differ")
+        for role in ("output", "workspace"):
+            filename = "owned-workspace-" + str(index).zfill(3) + "-" + role + ".bin"
+            require(row[role + "_storage"] == filename, "closed mutable storage name differs")
+            captured = selection.capture_file(output / filename, (64 << 20) + 96)
+            dev, ino, mode, uid, gid, nlink, size, _mtime, _ctime = captured.identity
+            actual_identity = {"dev": dev, "ino": ino, "mode": mode, "uid": uid,
+                               "gid": gid, "nlink": nlink, "size": size}
+            require(canonical(actual_identity) == canonical(row[role + "_identity"])
+                    and len(captured.raw) == row[role + "_bytes"] + 32
+                    and captured.raw[:16] == b"\xa7" * 16 and captured.raw[-16:] == b"\x7a" * 16
+                    and digest(captured.raw[16:-16]) == row[role + "_sha256"],
+                    "actual owned mutable bytes or original physical identity changed")
+    return len(rows) * 2
+
+
+def compile_workspace(workspace_path, entry, archive_path, output):
+    output = output.resolve()
+    require(output != ROOT and ROOT not in output.parents, "output must be outside the repository")
+    output.mkdir(parents=True, mode=0o700, exist_ok=False)
+    transport, selection, _pipeline = bootstrap(output)
+    workspace = selection.capture_file(workspace_path.resolve(strict=True), 8 << 20)
+    save(output / "workspace.json", workspace.raw)
+    owner_pin = selection.prepare_owner_copy(archive_path.resolve(strict=True), output / "owners")
+    pin_raw, sources = source_snapshot(selection)
+    check_import_origins(pin_raw)
+    save(output / "source-map.json", pin_raw)
+    request = {"schema": SCHEMA, "profile": PROFILE, "source_root": str(ROOT),
+               "source_map_sha256": digest(pin_raw), "owner_copy_sha256": owner_pin,
+               "workspace_sha256": digest(workspace.raw), "entry": entry,
+               "budgets": {"wall_seconds": 20, "CPU_seconds": 10, "cleanup_seconds": 3},
+               "target_execution": False}
+    request_raw = canonical(request)
+    save(output / "request.json", request_raw)
+    from tools.hia_selfhost_process_owner import run_owned
+    owner = run_owned(
+        [sys.executable, "-I", "-B", str(Path(__file__).resolve()), "--child",
+         str(output / "request.json"), "--request-sha256", digest(request_raw)],
+        cwd=output, env={"PATH": os.defpath, "PYTHONDONTWRITEBYTECODE": "1",
+                         "HIA_COMPILER_MODULE_V4_OUTPUT": str(output),
+                         "HIA_COMPILER_MODULE_V5_OUTPUT": str(output)},
+        stdout_path=output / "child.stdout.raw", stderr_path=output / "child.stderr.raw",
+        receipt_path=output / "owner.json", qualification_seconds=20, cleanup_seconds=3)
+    report = {"schema": "hepta.audit.explicit-workspace-compile.v1", "status": "HOLD",
+              "profile": PROFILE, "owner": owner, "request_sha256": digest(request_raw),
+              "source_map_sha256": digest(pin_raw), "owner_copy_sha256": owner_pin,
+              "workspace_sha256": digest(workspace.raw), "entry": entry,
+              "new_mutable_files_read_only_after_ECHILD": False,
+              "target_image_loaded": False, "target_image_executed": False,
+              "full_cold_qualification_passed": False, "ordinary_MCP_workspace_entry_changed": False}
+    try:
+        require(owner_completed(owner), "original owner did not confirm successful completion and cleanup")
+        # No mutable buffer is opened before all owner-completion conditions.
+        child_file = selection.capture_file(output / "native-result.json", 2 << 20)
+        observed = json.loads(child_file.raw)
+        require(observed["request_sha256"] == digest(request_raw)
+                and observed["source_map_sha256"] == digest(pin_raw)
+                and observed["owner_copy_sha256"] == owner_pin
+                and observed["workspace_sha256"] == digest(workspace.raw)
+                and observed["retained_inputs_unchanged"] is True
+                and observed["target_image_loaded"] is False and observed["target_image_executed"] is False,
+                "child observation differs from the owned compile request")
+        checked = reconcile_mutable_files(output, observed, selection)
+        for captured in sources:
+            captured.recheck()
+        current_pins, _current = source_snapshot(selection)
+        require(current_pins == pin_raw, "source inventory changed during compilation")
+        selection.capture_owner_copy(output / "owners", owner_pin, ROOT)
+        require(selection.capture_file(output / "request.json", 65536).raw == request_raw
+                and selection.capture_file(output / "workspace.json", 8 << 20).raw == workspace.raw,
+                "private request or input capture changed")
+        if observed["status"] == "NATIVE_WORKSPACE_COMPILED_UNEXECUTED":
+            result = observed["result"]
+            payload = selection.capture_file(output / "compiled.linked", 8 << 20)
+            image = selection.capture_file(output / "compiled.elf", 8 << 20)
+            descriptor = selection.capture_file(output / "compiled.abi", 256)
+            objects = tuple(selection.capture_file(output / ("module-" + str(i).zfill(3) + ".o"), 1 << 20).raw
+                            for i in range(len(result["modules"])))
+            for obj, row in zip(objects, result["modules"], strict=True):
+                require(digest(obj) == row["object_sha256"], "retained compiled module object differs")
+            actual_image, actual_descriptor, abi = transport.unpack_linked(
+                payload.raw, objects, transport.public_entry_symbol(entry))
+            require(image.raw == actual_image and descriptor.raw == actual_descriptor
+                    and canonical(abi) == canonical(result["entry"])
+                    and digest(payload.raw) == result["linked_payload_sha256"]
+                    and digest(image.raw) == result["linked_image_sha256"],
+                    "retained compiled target differs from its exact object/descriptor binding")
+            report["status"] = "COMPILE_ONLY_PASS"
+        else:
+            require(observed["status"] == "WORKSPACE_REJECTED" and observed["result"] is None,
+                    "child returned an unqualified status")
+            report["status"] = "WORKSPACE_REJECTED"
+        report.update(child=observed, child_report_sha256=digest(child_file.raw),
+                      owned_mutable_files_reconciled=checked,
+                      new_mutable_files_read_only_after_ECHILD=True)
+    except BaseException as error:
+        report["error"] = {"type": type(error).__name__, "message": str(error)}
+        raise
+    finally:
+        save(output / "report.json", canonical(report))
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--workspace", type=Path)
+    parser.add_argument("--entry")
+    parser.add_argument("--owners-archive", type=Path)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--child", type=Path)
+    parser.add_argument("--request-sha256")
+    args = parser.parse_args()
+    if args.child is not None:
+        child(args.child, args.request_sha256)
+        return
+    require(args.workspace is not None and args.entry is not None
+            and args.owners_archive is not None and args.output is not None,
+            "explicit workspace, public entry, original owner archive and new output are required")
+    report = compile_workspace(args.workspace, args.entry, args.owners_archive, args.output)
+    print(json.dumps({"status": report["status"], "output": str(args.output.resolve())}, sort_keys=True))
+    if report["status"] != "COMPILE_ONLY_PASS":
+        raise SystemExit(2)
+
+
+if __name__ == "__main__":
+    main()
