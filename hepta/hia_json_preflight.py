@@ -208,7 +208,12 @@ def _preflight_hia_json_reference(text: str, *, max_nodes: int, max_depth: int) 
                     complete_value()
                 elif ch == '"':
                     token = string_token()
-                    key = json.loads(token)
+                    # The scanner has already checked the complete string,
+                    # including controls and surrogates. Without an escape,
+                    # its decoded spelling is exactly the enclosed text.
+                    # Escaped spellings still use the ordinary JSON decoder
+                    # before duplicate-key comparison.
+                    key = token[1:-1] if "\\" not in token else json.loads(token)
                     if key in frame["keys"]:
                         fail("duplicate decoded object key")
                     frame["keys"].add(key)

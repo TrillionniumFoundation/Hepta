@@ -386,6 +386,24 @@ class SelfhostBuildNativeTests(unittest.TestCase):
             self.build(value)
         self.assertEqual((self.root / "result.o").read_bytes(), before)
 
+    def test_explicit_export_order_matches_the_actual_assembly_compiler(self):
+        from hepta.hia_agent_assembly import render_assembly
+        from tools.qualify_hia_selfhost import compile_stage
+        value = {**self.program, "exports": ["caller", "calculate"]}
+        result = self.build(value)
+        wire = json.dumps(value, sort_keys=True, separators=(",", ":"),
+                          ensure_ascii=False, allow_nan=False).encode("utf-8")
+        self.assertEqual(result["exports"], value["exports"])
+        self.assertEqual(result["compiler_wire_sha256"], sha256(wire).hexdigest())
+        # Compile the same source through the independent assembly entry of
+        # the actual native compiler, bypassing the Core JSON adapter.
+        direct, _ = compile_stage(self.root, "ordered-assembly", self.compiler,
+            render_assembly(value).encode("utf-8"), output_extension=".o")
+        self.assertEqual((self.root / "result.o").read_bytes(), direct.read_bytes())
+        self.build(output=self.root / "implicit-order.o")
+        self.assertNotEqual((self.root / "result.o").read_bytes(),
+                            (self.root / "implicit-order.o").read_bytes())
+
     def test_wrong_pin_modified_executable_and_symlinks_refuse_before_child(self):
         with patch("subprocess.Popen", side_effect=AssertionError("unexpected child")):
             with self.assertRaises(native.SelfhostBuildRejected):

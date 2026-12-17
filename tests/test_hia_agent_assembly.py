@@ -4,9 +4,12 @@ from __future__ import annotations
 import copy
 import json
 from pathlib import Path
+import sys
+from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
+from hepta import hia_agent_assembly as assembly
 from hepta.hia_agent_assembly import (
     HIAAssemblyRejected, MAX_LINE_BYTES, MAX_SOURCE_BYTES,
     assemble_program, diagnose_assembly, render_assembly,
@@ -14,6 +17,7 @@ from hepta.hia_agent_assembly import (
 from hepta.hia_program import HIAProgramRejected, verify_program
 from hepta.hia_program_llvm import emit_program_llvm
 from hepta.hia_program_runtime import HIAProgramTrap, execute_program
+from hepta.hia_program_tools import HIAEditRejected, decode_json
 from tests.test_hia_program import arithmetic, joined_loan_program, resource_program
 
 
@@ -209,6 +213,197 @@ end
         self.assertEqual(diagnostic["core_sha256"], assemble_program(SOURCE).sha256)
         with self.assertRaises(HIAProgramRejected):
             assemble_program(json.dumps(diagnostic))
+
+
+class AssemblyAttributeReferenceTests(unittest.TestCase):
+    """Reference equivalence and owner dispatch; no native qualification claim."""
+
+    def setUp(self):
+        self.enterContext(patch.dict("os.environ", {
+            "HEPTA_HIA_JSON_PREFLIGHT_MANIFEST": "",
+            "HEPTA_HIA_JSON_DECODE_MANIFEST": "",
+        }))
+        self.enterContext(patch("hepta.hia_native_helpers._CORE_ARM64_BINDING", None))
+
+    @staticmethod
+    def previous_attrs(value, line):
+        """The original two-gate path, kept as an independent regression oracle."""
+        if value is None:
+            return {}
+        try:
+            assembly.preflight_hia_json(value, max_nodes=assembly.MAX_ATTRIBUTE_NODES,
+                                        max_depth=assembly.MAX_ATTRIBUTE_DEPTH)
+            attrs = decode_json(value)
+        except (ValueError, OverflowError, HIAEditRejected) as exc:
+            raise HIAAssemblyRejected("attributes require bounded strict JSON", line=line) from exc
+        if type(attrs) is not dict:
+            assembly._reject("attributes must be one JSON object", line=line)
+        return attrs
+
+    @staticmethod
+    def outcome(operation):
+        try:
+            return ("accepted", operation())
+        except Exception as error:
+            chain = []
+            while error is not None:
+                chain.append((type(error), str(error), getattr(error, "code", None),
+                              getattr(error, "phase", None), getattr(error, "line", None)))
+                error = error.__cause__
+            return ("rejected", tuple(chain))
+
+    def test_fresh_strict_preflight_runs_once_per_reference_attribute(self):
+        from hepta.hia_json_preflight import _preflight_hia_json_reference
+        first, changed = '{"value":[7]}', '{"value":[8]}'
+        with (patch("hepta.hia_json_preflight._preflight_hia_json_reference",
+                    wraps=_preflight_hia_json_reference) as scan,
+              patch.object(assembly, "decode_json", side_effect=AssertionError("duplicate scan"))):
+            value = assembly._attrs(first, 5)
+            value["value"].append(99)
+            self.assertEqual(assembly._attrs(first, 5), {"value": [7]})
+            self.assertEqual(assembly._attrs(changed, 5), {"value": [8]})
+            self.assertEqual(assembly._attrs(None, 5), {})
+        self.assertEqual([item.args[0] for item in scan.call_args_list], [first, first, changed])
+        self.assertTrue(all(item.kwargs == {"max_nodes": 2048, "max_depth": 16}
+                            for item in scan.call_args_list))
+
+    def test_values_and_actual_canonical_core_match_previous_path(self):
+        samples = ['{}', '{"value":-0}', '{"nested":[true,null,{"Ω":"𐐷"}]}',
+                   r'{"\u0061":"escaped \\ and \""}',
+                   '{"value":' + str(2 ** 128) + '}']
+        for text in samples:
+            with self.subTest(text=text):
+                self.assertEqual(assembly._attrs(text, 5), self.previous_attrs(text, 5))
+        sources = [SOURCE, render_assembly(v6(arithmetic())),
+                   (ROOT / "examples/hia_bootstrap/bytesum.hepta").read_bytes()]
+        for source in sources:
+            with self.subTest(source=str(source)[:40]):
+                with patch.object(assembly, "_attrs", self.previous_attrs):
+                    before = assemble_program(source).canonical_bytes
+                self.assertEqual(assemble_program(source).canonical_bytes, before)
+
+    def test_strict_budgets_and_grammar_still_precede_materialization(self):
+        at_nodes = '{"v":[' + ','.join(['0'] * 2046) + ']}'
+        at_depth = '{"v":' + '[' * 15 + '0' + ']' * 15 + '}'
+        for text in (at_nodes, at_depth):
+            self.assertEqual(assembly._attrs(text, 5), self.previous_attrs(text, 5))
+        rejected = [at_nodes.replace(']}', ',0]}'),
+                    '{"v":' + '[' * 16 + '0' + ']' * 16 + '}',
+                    '{"v":1,"v":2}', r'{"v":1,"\u0076": [}',
+                    '{"v":1.5}', '{"v":NaN}', r'{"v":"\ud800"}', '{"v":1} extra']
+        original_loads = json.loads
+        for text in rejected:
+            expected = self.outcome(lambda: self.previous_attrs(text, 5))
+
+            def no_value_tree(payload, *args, **kwargs):
+                if payload == text:
+                    raise AssertionError("value materialized before strict admission")
+                return original_loads(payload, *args, **kwargs)
+
+            with self.subTest(text=text[:40]), patch("json.loads", side_effect=no_value_tree):
+                self.assertEqual(self.outcome(lambda: assembly._attrs(text, 5)), expected)
+        for text in ('[]', 'null', '7'):
+            self.assertEqual(self.outcome(lambda: assembly._attrs(text, 5)),
+                             self.outcome(lambda: self.previous_attrs(text, 5)))
+        for text in rejected[:2] + ['[]']:
+            source = SOURCE.replace('{"mode":"wrap"}', text, 1)
+            with patch.object(assembly, "_attrs", self.previous_attrs):
+                expected = diagnose_assembly(source)
+            self.assertEqual(diagnose_assembly(source), expected)
+
+    def test_materialization_error_types_messages_and_causes_match(self):
+        text = '{"value":7}'
+        for error_type in (OverflowError, ValueError, RecursionError):
+            with self.subTest(error=error_type.__name__), patch(
+                    "json.loads", side_effect=error_type("materialization refused")):
+                expected = self.outcome(lambda: self.previous_attrs(text, 5))
+                observed = self.outcome(lambda: assembly._attrs(text, 5))
+            self.assertEqual(observed, expected)
+            self.assertEqual([row[0] for row in observed[1]],
+                             [HIAAssemblyRejected, HIAEditRejected, error_type])
+        old_limit = sys.get_int_max_str_digits()
+        try:
+            sys.set_int_max_str_digits(640)
+            text = '{"value":' + '9' * 641 + '}'
+            expected = self.outcome(lambda: self.previous_attrs(text, 5))
+            observed = self.outcome(lambda: assembly._attrs(text, 5))
+            self.assertEqual(observed, expected)
+            self.assertEqual([row[0] for row in observed[1]],
+                             [HIAAssemblyRejected, HIAEditRejected, ValueError])
+        finally:
+            sys.set_int_max_str_digits(old_limit)
+
+    def test_utf8_line_bound_retains_original_larger_input_route(self):
+        at_limit = '{"v":"' + 'x' * (MAX_LINE_BYTES - len('{"v":""}')) + '"}'
+        self.assertEqual(len(at_limit.encode()), MAX_LINE_BYTES)
+        for text, calls in ((at_limit, 0), (at_limit + ' ', 1),
+                            ('{"v":"' + 'Ω' * (MAX_LINE_BYTES // 2) + '"}', 1)):
+            with self.subTest(bytes=len(text.encode())), patch.object(
+                    assembly, "decode_json", wraps=decode_json) as original:
+                self.assertEqual(assembly._attrs(text, 5), json.loads(text))
+                self.assertEqual(original.call_count, calls)
+
+    def test_native_environment_owners_keep_original_entry_and_refusals(self):
+        from hepta.hia_json_preflight import _preflight_hia_json_reference
+        text = '{"value":7}'
+        for preflight_selected, decoder_selected in ((True, False), (False, True), (True, True)):
+            preflight, decoder = Mock(), Mock()
+            preflight.admit.side_effect = lambda raw, **limits: _preflight_hia_json_reference(
+                raw.decode(), **limits)
+            decoder.decode.return_value = {"value": 7}
+            with (self.subTest(preflight=preflight_selected, decoder=decoder_selected),
+                  patch.dict("os.environ", {
+                    "HEPTA_HIA_JSON_PREFLIGHT_MANIFEST": "selected-preflight" if preflight_selected else "",
+                    "HEPTA_HIA_JSON_DECODE_MANIFEST": "selected-decoder" if decoder_selected else ""}),
+                  patch("hepta.hia_json_preflight_native.installed_preflight", return_value=preflight),
+                  patch("hepta.hia_json_decode_native.installed_decoder", return_value=decoder),
+                  patch.object(assembly, "decode_json", wraps=decode_json) as original):
+                self.assertEqual(assembly._attrs(text, 5), {"value": 7})
+                original.assert_called_once_with(text)
+                expected = ([{"max_nodes": 2048, "max_depth": 16}]
+                            if preflight_selected else [])
+                if preflight_selected and not decoder_selected:
+                    expected.append({"max_nodes": 262144, "max_depth": 128})
+                self.assertEqual([item.kwargs for item in preflight.admit.call_args_list], expected)
+                self.assertEqual(decoder.decode.call_count, int(decoder_selected))
+                owner = decoder.decode if decoder_selected else preflight.admit
+                owner.side_effect = ValueError("selected owner refused")
+                expected = self.outcome(lambda: self.previous_attrs(text, 5))
+                observed = self.outcome(lambda: assembly._attrs(text, 5))
+                self.assertEqual(observed, expected)
+                self.assertEqual(observed[0], "rejected")
+                self.assertIs(observed[1][-1][0], ValueError)
+
+    def test_core_binding_preserves_original_owner_checks_and_broken_cause(self):
+        from hepta import hia_native_helpers
+        intake = SimpleNamespace(check=Mock(), decode_submitted=Mock(return_value={"value": 7}))
+        binding = SimpleNamespace(profile=hia_native_helpers._CoreArm64ObjectOwnerBinding.JSON_PROFILE,
+                                  check=Mock(), _json_intake=intake)
+        text = '{"value":7}'
+        with (patch.object(hia_native_helpers, "_CORE_ARM64_BINDING", binding),
+              patch.object(hia_native_helpers, "_check_scope_owner"),
+              patch.object(assembly, "decode_json", wraps=decode_json) as original):
+            self.assertEqual(assembly._attrs(text, 5), {"value": 7})
+            original.assert_called_once_with(text)
+            binding.check.assert_called_once_with()
+            intake.check.assert_called_once_with()
+            self.assertEqual(intake.decode_submitted.call_args.kwargs["max_nodes"], 262144)
+            self.assertEqual(intake.decode_submitted.call_args.kwargs["max_depth"], 128)
+            for check in (binding.check, intake.check):
+                with self.subTest(check="binding" if check is binding.check else "intake"):
+                    check.side_effect = ValueError("selected Core owner refused")
+                    expected = self.outcome(lambda: self.previous_attrs(text, 5))
+                    check.reset_mock()
+                    observed = self.outcome(lambda: assembly._attrs(text, 5))
+                    self.assertEqual(observed, expected)
+                    self.assertEqual([row[0] for row in observed[1]],
+                                     [HIAAssemblyRejected, HIAEditRejected, ValueError])
+                    check.assert_called_once_with()
+                    check.side_effect = None
+            binding.profile = "non-json-core-profile"
+            original.reset_mock()
+            self.assertEqual(assembly._attrs(text, 5), {"value": 7})
+            original.assert_called_once_with(text)
 
 
 if __name__ == "__main__":

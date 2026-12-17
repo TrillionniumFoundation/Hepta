@@ -5,6 +5,7 @@ A development compiler is explicitly labelled; it is not cold qualification.
 """
 from __future__ import annotations
 
+from contextvars import Context
 from hashlib import sha256
 import json
 import os
@@ -19,7 +20,8 @@ from unittest.mock import patch
 from hepta.hia_agent_contract import installation_manifest
 from hepta.hia_agent_service import HIAAgentService
 from hepta.hia_agent_store import wire
-from hepta.hia_compiler_producer import compiler_producer_scope
+from hepta.hia_compiler_producer import (compiler_producer_scope,
+    SELFHOST_SCALAR_SHARED_DELIVERY, SELFHOST_SCALAR_SHARED_EXECUTION)
 from tools.hia_agent_native_qualification import (Session, ToolClient, add_program,
     branch_program, exhaustive_u8_workload)
 
@@ -175,12 +177,40 @@ class AgentSelfhostProducerTests(unittest.TestCase):
         self.assertFalse(backend["external_assembler_used"])
         self.assertEqual(plan["supported_schemas"], [])
         self.assertFalse(backend["whole_worker_self_hosted"])
+        self.assertIn("no slot or execution consumer", session.manifest["consumer_api"])
+        self.assertIn("unavailable", session.manifest["initial_slot"])
         example = session.read_json(session.manifest["resources"]["examples"])
         self.assertEqual(example["core"]["schema"], "hepta.hia.program.v8")
         _, candidate, receipt = self.prepare(example["core"], example["workload"])
         result = session.emit(candidate, receipts=[receipt], kind="object")
         self.assertEqual(result["codegen_backend"], "hia-selfhost")
         self.assertFalse(result["linker_used"])
+
+    def test_discovery_slot_guidance_requires_the_explicit_execution_profile(self):
+        def check_profile(execution):
+            with compiler_producer_scope(
+                    self.manifest, self.pin, delivery_profile=SELFHOST_SCALAR_SHARED_DELIVERY,
+                    execution_profile=execution):
+                service = HIAAgentService(self.root / ("execution" if execution else "delivery"))
+                try:
+                    session = Session(ToolClient(service.call), prefix="profile-discovery")
+                    backend = session.read_json(session.manifest["profile_manifests"]["backend"])
+                    self.assertEqual(backend["evaluate_supported"], execution is not None)
+                    self.assertEqual(backend["adopt_supported"], execution is not None)
+                    if execution is None:
+                        self.assertIn("no slot or execution consumer", session.manifest["consumer_api"])
+                        self.assertIn("unavailable", session.manifest["initial_slot"])
+                    else:
+                        self.assertEqual(session.manifest["consumer_api"],
+                                         "HIAAgentService.acquire_slot/invoke_lease/release_slot")
+                        self.assertIn("expected 0/0", session.manifest["initial_slot"])
+                finally:
+                    service.close()
+        for execution in (None, SELFHOST_SCALAR_SHARED_EXECUTION):
+            with self.subTest(execution=execution):
+                # Each worker selects one producer; do not nest a second producer
+                # inside the object-only worker selected by this fixture's setUp.
+                Context().run(check_profile, execution)
 
     def test_actual_encoding_replay_and_durable_request_replay_keep_the_same_producer(self):
         _, candidate, receipt = self.prepare()
@@ -220,6 +250,38 @@ class AgentSelfhostProducerTests(unittest.TestCase):
         self.run_c(data, "#include <stdint.h>\nextern uint8_t transform(uint8_t);\n"
             "int main(void) { for (unsigned x=0; x<256; ++x) "
             "if (transform((uint8_t)x)!=(uint8_t)(x+7)) return 1; return 0; }\n")
+
+    def test_explicit_export_order_survives_agent_emission_and_retained_encoding(self):
+        document = add_program()
+        document["schema"] = "hepta.hia.program.v8"
+        document["functions"].append({**document["functions"][0], "name": "alternate"})
+        document["exports"] = ["transform", "alternate"]
+        workload = {"schema": "hepta.hia.agent.workload.v1", "warmup_iterations": 0,
+            "repetitions": 1, "cases": [{"function": function, "arguments": [x],
+                "expected": {"status": "returned", "values": [(x + 7) % 256]}}
+                for function in document["exports"] for x in (0, 255)]}
+        _, candidate, admitted = self.prepare(document, workload)
+        emitted = self.session.emit(candidate, receipts=[admitted], kind="object")
+        build = self.session.read_json(emitted["build_receipt"])
+        raw = build["native_build"]["producer_receipt"]
+        compiler_wire = wire(document)
+        self.assertEqual(raw["exports"], ["transform", "alternate"])
+        self.assertEqual(raw["compiler_wire_sha256"], sha256(compiler_wire).hexdigest())
+        self.assertEqual(raw["capture"]["stdin_sha256"], sha256(compiler_wire).hexdigest())
+        self.assertEqual(raw["capture"]["stdin_written_bytes"], len(compiler_wire))
+        encoded = self.session.encoding(candidate, emitted)
+        self.assertEqual(encoded["checks"][0]["status"], "proved")
+
+        # A fresh service must reconstruct the same explicit wire from the
+        # retained candidate and receipt, then reemit the same object bytes.
+        self.service.close()
+        self.service = HIAAgentService(self.state)
+        self.client = ToolClient(self.service.call)
+        retained = Session(self.client, prefix="ordered-exports-after-restart")
+        retained.context = self.session.context
+        self.assertEqual(retained.read_json(emitted["build_receipt"]), build)
+        encoded = retained.encoding(candidate, emitted)
+        self.assertEqual(encoded["checks"][0]["status"], "proved")
 
     def test_branch_and_call_object_matches_public_selfhost_build(self):
         document = branch_program()

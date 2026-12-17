@@ -107,8 +107,10 @@ class SelfhostProducer:
         from .hia_agent_store import reject
         program = require_agent_selfhost_core(program)
         selected = self.description()
-        exports = sorted(program.scalar_entrypoints)
         value = program.as_dict()
+        # Preserve the explicit Core wire order in both build and replay.
+        # Only implicit entrypoints receive a deterministic sorted default.
+        exports = value["exports"] if "exports" in value else sorted(program.scalar_entrypoints)
         value["exports"] = exports
         compiler_wire = _wire(value)
         expected = {"schema": "hepta.hia.program.selfhost-native.v1", "ok": True,

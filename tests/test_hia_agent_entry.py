@@ -106,6 +106,51 @@ class AgentEntryTests(unittest.TestCase):
         self.assertTrue(self.accepted("verify", imported)["ok"])
         self.accepted("inspect", imported)
 
+    def test_assembly_and_json_match_through_ordinary_cli_actions(self):
+        from hepta.hia_agent_assembly import render_assembly
+        # Deliberately misleading suffixes: only the explicit wire header may
+        # select assembly. Both paths must admit the same complete Core.
+        assembly = self.root / "assembly.json"
+        assembly.write_bytes(b"\r\n\t" + render_assembly(fixture()).encode())
+        for action in ("verify", "inspect", "normalize"):
+            with self.subTest(action=action):
+                self.assertEqual(self.accepted(action, assembly),
+                                 self.accepted(action, self.source))
+        rendered = self.invoke("render-assembly", assembly)
+        expected = self.invoke("render-assembly", self.source)
+        self.assertEqual((rendered.returncode, rendered.stdout, rendered.stderr),
+                         (0, expected.stdout, expected.stderr))
+        self.assertEqual(expected.returncode, 0)
+        outputs = [self.root / "assembly.o", self.root / "json.o"]
+        reports = [self.accepted("build", path, "-o", output)
+                   for path, output in zip((assembly, self.source), outputs)]
+        self.assertEqual(outputs[0].read_bytes(), outputs[1].read_bytes())
+        self.assertEqual(reports[0]["core_sha256"], reports[1]["core_sha256"])
+        self.assertTrue(reports[0]["claims"]["direct_machine_code"])
+        self.assertFalse(reports[0]["claims"]["external_linker_used"])
+        arguments = ("--function", "calculate", "--block", "entry",
+                     "--value", "y", "--fields", "op")
+        self.assertEqual(self.accepted("edit-query", assembly, *arguments),
+                         self.accepted("edit-query", self.source, *arguments))
+
+    def test_assembly_admission_rejects_unknown_versions_and_invalid_core(self):
+        from hepta.hia_agent_assembly import render_assembly
+        text = render_assembly(fixture())
+        source = self.root / "invalid.json"
+        output = self.root / "invalid.o"
+        for changed in (text.replace("hia-asm.v1", "hia-asm.v999", 1),
+                        text.replace("int.add.wrap(x,one)", "int.add.wrap(x,missing)", 1),
+                        text.replace('{"value":1}', '{"value":4294967296}', 1)):
+            with self.subTest(source=changed):
+                self.assertNotEqual(changed, text)
+                source.write_text(changed)
+                result = self.invoke("build", source, "-o", output)
+                self.assertEqual(result.returncode, 2, (result.stdout, result.stderr))
+                report = json.loads(result.stdout)
+                self.assertFalse(report["ok"])
+                self.assertEqual(report["diagnostics"][0]["code"], "E_DRIVER")
+                self.assertFalse(output.exists())
+
     def test_local_edit_executes_changed_result_and_preserves_caller(self):
         from hepta.hia_program_runtime import execute_program
         query = self.query()
