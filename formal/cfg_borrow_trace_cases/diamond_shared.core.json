@@ -1,0 +1,271 @@
+{
+  "schema": "hepta.hia.program.v6",
+  "module": "cfg_borrow_diamond_shared",
+  "functions": [
+    {
+      "name": "diamond_shared",
+      "params": [
+        {
+          "name": "choose",
+          "type": "bool"
+        }
+      ],
+      "returns": [
+        "u8"
+      ],
+      "effects": [
+        "alloc",
+        "read",
+        "trap"
+      ],
+      "entry": "entry",
+      "blocks": [
+        {
+          "id": "entry",
+          "params": [
+            {
+              "name": "choose",
+              "type": "bool"
+            }
+          ],
+          "ops": [
+            {
+              "op": "const",
+              "args": [],
+              "out": [
+                {
+                  "name": "size",
+                  "type": "usize"
+                }
+              ],
+              "attrs": {
+                "value": 1
+              }
+            },
+            {
+              "op": "const",
+              "args": [],
+              "out": [
+                {
+                  "name": "position",
+                  "type": "usize"
+                }
+              ],
+              "attrs": {
+                "value": 0
+              }
+            },
+            {
+              "op": "buffer.new",
+              "args": [
+                "size"
+              ],
+              "out": [
+                {
+                  "name": "owner",
+                  "type": "buffer"
+                }
+              ],
+              "attrs": {}
+            },
+            {
+              "op": "borrow.read",
+              "args": [
+                "owner"
+              ],
+              "out": [
+                {
+                  "name": "left",
+                  "type": "readbuf"
+                }
+              ],
+              "attrs": {}
+            },
+            {
+              "op": "borrow.read",
+              "args": [
+                "owner"
+              ],
+              "out": [
+                {
+                  "name": "right",
+                  "type": "readbuf"
+                }
+              ],
+              "attrs": {}
+            }
+          ],
+          "term": {
+            "op": "branch",
+            "cond": "choose",
+            "then": {
+              "target": "left",
+              "args": [
+                "owner",
+                "left",
+                "right",
+                "position"
+              ]
+            },
+            "else": {
+              "target": "right",
+              "args": [
+                "owner",
+                "left",
+                "right",
+                "position"
+              ]
+            }
+          }
+        },
+        {
+          "id": "left",
+          "params": [
+            {
+              "name": "t_owner",
+              "type": "buffer"
+            },
+            {
+              "name": "t_left",
+              "type": "readbuf"
+            },
+            {
+              "name": "t_right",
+              "type": "readbuf"
+            },
+            {
+              "name": "t_index",
+              "type": "usize"
+            }
+          ],
+          "ops": [
+            {
+              "op": "buffer.load",
+              "args": [
+                "t_left",
+                "t_index"
+              ],
+              "out": [
+                {
+                  "name": "t_value",
+                  "type": "u8"
+                }
+              ],
+              "attrs": {}
+            }
+          ],
+          "term": {
+            "op": "jump",
+            "target": "join",
+            "args": [
+              "t_owner",
+              "t_left",
+              "t_right",
+              "t_value"
+            ]
+          }
+        },
+        {
+          "id": "right",
+          "params": [
+            {
+              "name": "e_owner",
+              "type": "buffer"
+            },
+            {
+              "name": "e_left",
+              "type": "readbuf"
+            },
+            {
+              "name": "e_right",
+              "type": "readbuf"
+            },
+            {
+              "name": "e_index",
+              "type": "usize"
+            }
+          ],
+          "ops": [
+            {
+              "op": "buffer.load",
+              "args": [
+                "e_right",
+                "e_index"
+              ],
+              "out": [
+                {
+                  "name": "e_value",
+                  "type": "u8"
+                }
+              ],
+              "attrs": {}
+            }
+          ],
+          "term": {
+            "op": "jump",
+            "target": "join",
+            "args": [
+              "e_owner",
+              "e_left",
+              "e_right",
+              "e_value"
+            ]
+          }
+        },
+        {
+          "id": "join",
+          "params": [
+            {
+              "name": "j_owner",
+              "type": "buffer"
+            },
+            {
+              "name": "j_left",
+              "type": "readbuf"
+            },
+            {
+              "name": "j_right",
+              "type": "readbuf"
+            },
+            {
+              "name": "j_value",
+              "type": "u8"
+            }
+          ],
+          "ops": [
+            {
+              "op": "loan.end",
+              "args": [
+                "j_right"
+              ],
+              "out": [],
+              "attrs": {}
+            },
+            {
+              "op": "loan.end",
+              "args": [
+                "j_left"
+              ],
+              "out": [],
+              "attrs": {}
+            },
+            {
+              "op": "owner.drop",
+              "args": [
+                "j_owner"
+              ],
+              "out": [],
+              "attrs": {}
+            }
+          ],
+          "term": {
+            "op": "ret",
+            "values": [
+              "j_value"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

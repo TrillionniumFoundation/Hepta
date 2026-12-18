@@ -93,13 +93,20 @@ A receipt or accepted request is not permission to execute a target.
 
 ## Validation scope
 
-CompletePipelineAgentSourceTests defines eight finite Source methods. They
+CompletePipelineAgentSourceTests defines finite Source controls. They
 require the real regenerated source authority, schema and service/store
 logic. Only the bottom process edge is controlled; data-only ELF and cold
 fixtures are explicitly labelled Source observations. These controls cover
 the real public API call path, original-byte custody, restart replay,
 structured-domain refusal, missing/cross-context receipts, failure rollback
-and preparation-budget exhaustion. They cannot qualify the real compiler or
+and preparation-budget exhaustion. Each independent retained-build refusal
+uses a fresh service and the unchanged 120-second context. Exact rejection
+codes, phases and messages prevent deadline exhaustion from satisfying a
+different refusal control. Emission performs the original full positive
+receipt consumption; the separate restart/readback control checks that
+consumer again. Independent refusal cases use the actual emitted receipt
+without repeating that extra positive readback within their own contexts.
+These controls cannot qualify the real compiler or
 MCP transport.
 
 The current catalog preserves all twelve caller input schemas. Its two new

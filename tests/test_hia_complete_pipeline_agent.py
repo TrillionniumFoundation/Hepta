@@ -395,60 +395,131 @@ class CompletePipelineAgentSourceTests(unittest.TestCase):
                     restarted.close()
         self.process_guard.assert_not_called()
 
-    def test_retained_build_requires_nonempty_same_subject_admission_and_exact_bytes(self):
+    @contextmanager
+    def retained_build_fixture(self):
+        """One real admission and emitted receipt per independent refusal."""
         with self.selected_service() as (service, selected, fixture):
             requests = self.requests(service, total_wall_ms=120000)
+            context = service._context(requests.context)
+            self.assertEqual(context["budget"]["max_total_wall_ms"], 120000)
             calls = []
             with patch.object(custody, "_run", side_effect=self.observed_process(fixture, calls)):
                 result = self.call(service, "hia_emit", requests.emit_args)["result"]
-            record, _, _, _ = bridge.read_build(
-                service, result["build_receipt"], requests.context,
-                result["native_artifact"], requests.candidate)
-            wrong_context = self.call(service, "hia_context", self.context_request(
-                service, "other-context"))["result"]["context"]
+
+            def read(receipt_ref):
+                return bridge.read_build(service, receipt_ref, requests.context,
+                                         result["native_artifact"], requests.candidate)
+
+            # emit_candidate already consumes this exact original through
+            # read_build before publishing it. The separate restart/readback
+            # test covers the positive consumer again. Do not charge every
+            # independent refusal for a duplicate full positive readback.
+            record, _ = service.store.get_json(result["build_receipt"], kind="build-receipt")
+            yield SimpleNamespace(service=service, requests=requests, result=result,
+                                  record=record, read=read)
+            self.assertEqual(len(calls), 1)
+            # A deadline error must never substitute for the named refusal.
+            # Keep the original clock and the same per-context 120-second limit.
+            service._budget(context)
+        self.process_guard.assert_not_called()
+
+    @contextmanager
+    def pipeline_rejection(self, code, message, *, phase="admission"):
+        with self.assertRaises(AgentRejected) as caught:
+            yield
+        self.assertEqual(caught.exception.code, code)
+        self.assertEqual(caught.exception.phase, phase)
+        self.assertEqual(str(caught.exception), message)
+
+    def test_retained_build_rejects_empty_admission_receipts(self):
+        with self.retained_build_fixture() as case:
+            altered = deepcopy(case.record)
+            altered["verification_receipts"] = []
+            altered_ref = case.service.store.json(altered, "build-receipt")
+            with self.pipeline_rejection("E_HIA_CLAIM_REQUIRED",
+                    "object emission requires the retained Core-admission receipt"):
+                case.read(altered_ref)
+
+    def test_retained_build_rejects_missing_admission_receipts(self):
+        with self.retained_build_fixture() as case:
+            altered = deepcopy(case.record)
+            altered.pop("verification_receipts")
+            altered_ref = case.service.store.json(altered, "build-receipt")
+            with self.pipeline_rejection("E_HIA_CLAIM_REQUIRED",
+                    "object emission requires the retained Core-admission receipt"):
+                case.read(altered_ref)
+
+    def test_retained_build_rejects_cross_context_admission_receipt(self):
+        with self.retained_build_fixture() as case:
+            service, requests = case.service, case.requests
+            other = self.call(service, "hia_context", self.context_request(
+                service, "other-context", total_wall_ms=120000))["result"]["context"]
             receipt, _ = service.store.get_json(requests.emit_args["verification_receipts"][0])
-            cross = deepcopy(receipt)
-            cross["context"] = wrong_context
-            cross_ref = service.store.json(cross, "verification-receipt")
-            failed = deepcopy(receipt)
-            failed["checks"][0]["status"] = "refuted"
-            failed_ref = service.store.json(failed, "verification-receipt")
-            for name, replacement in (
-                ("empty", []), ("missing", None), ("cross-context", [cross_ref]),
-                ("not-proved", [failed_ref]),
-            ):
-                altered = deepcopy(record)
-                if replacement is None:
-                    altered.pop("verification_receipts")
-                else:
-                    altered["verification_receipts"] = replacement
-                altered_ref = service.store.json(altered, "build-receipt")
-                with self.subTest(name=name), self.assertRaises(AgentRejected) as rejected:
-                    bridge.read_build(service, altered_ref, requests.context,
-                                      result["native_artifact"], requests.candidate)
-                if name == "not-proved":
-                    # The enum is valid; the retained proof consumer rejects
-                    # a non-proved Core conclusion before the outer gate.
-                    self.assertIn("Core admission evidence differs", str(rejected.exception))
-            info = bridge.candidate_inputs(service, requests.candidate, requests.context,
-                                          fresh_admission=False)
-            files, _ = bridge._load_files(service, record["raw_build_files"])
+            receipt["context"] = other
+            altered = deepcopy(case.record)
+            altered["verification_receipts"] = [service.store.json(receipt, "verification-receipt")]
+            altered_ref = service.store.json(altered, "build-receipt")
+            with self.pipeline_rejection("E_HIA_RECEIPT_BINDING",
+                    "verification receipt belongs to a different context, candidate or implementation",
+                    phase="verification"):
+                case.read(altered_ref)
+
+    def test_retained_build_rejects_nonproved_core_admission(self):
+        with self.retained_build_fixture() as case:
+            service, requests = case.service, case.requests
+            receipt, _ = service.store.get_json(requests.emit_args["verification_receipts"][0])
+            receipt["checks"][0]["status"] = "refuted"
+            altered = deepcopy(case.record)
+            altered["verification_receipts"] = [service.store.json(receipt, "verification-receipt")]
+            altered_ref = service.store.json(altered, "build-receipt")
+            # The enum is valid. The retained proof consumer must reject its
+            # contradictory Core conclusion before the outer acceptance gate.
+            with self.pipeline_rejection("E_HIA_PROOF_SCOPE",
+                    "Core admission evidence differs", phase="verification"):
+                case.read(altered_ref)
+
+    def test_retained_build_rejects_promoted_inner_qualification(self):
+        with self.retained_build_fixture() as case:
+            info = bridge.candidate_inputs(case.service, case.requests.candidate,
+                                          case.requests.context, fresh_admission=False)
+            files, _ = bridge._load_files(case.service, case.record["raw_build_files"])
             changed = dict(files)
             inner = decode_data(changed["workspace.receipt.json"])
             inner["source_export"]["Agent_MCP_integrated"] = True
             changed["workspace.receipt.json"] = _canonical(inner)
-            with self.assertRaises(AgentRejected):
-                bridge._validate_files(service, info, changed)
-            incomplete = bridge._retain_files(service, files, complete=False)
-            with self.assertRaises(AgentRejected):
-                bridge._load_files(service, incomplete)
+            with self.pipeline_rejection("E_HIA_RECEIPT_BINDING",
+                    "original pipeline receipt or its limitations differ"):
+                bridge._validate_files(case.service, info, changed)
+
+    def test_retained_build_rejects_incomplete_original_inventory(self):
+        with self.retained_build_fixture() as case:
+            files, _ = bridge._load_files(case.service, case.record["raw_build_files"])
+            incomplete = bridge._retain_files(case.service, files, complete=False)
+            with self.pipeline_rejection("E_HIA_RECEIPT_BINDING",
+                    "complete current pipeline output originals are required"):
+                bridge._load_files(case.service, incomplete)
+
+    def test_retained_build_rejects_changed_object_bytes(self):
+        with self.retained_build_fixture() as case:
+            info = bridge.candidate_inputs(case.service, case.requests.candidate,
+                                          case.requests.context, fresh_admission=False)
+            files, _ = bridge._load_files(case.service, case.record["raw_build_files"])
             changed = dict(files, **{"core.o": public_controls._object(export="another")})
-            with self.assertRaises(AgentRejected):
-                bridge._validate_files(service, info, changed)
+            with self.pipeline_rejection("E_HIA_RECEIPT_BINDING",
+                    "original pipeline receipt or its limitations differ"):
+                bridge._validate_files(case.service, info, changed)
+
+    def test_caller_cannot_supply_operator_fields_to_emission(self):
+        with self.selected_service() as (service, selected, fixture):
+            requests = self.requests(service, total_wall_ms=120000)
             for field in OPERATOR_FIELDS:
-                args = {**requests.emit_args, "request_key": "caller-" + field, field: "forbidden"}
-                self.call(service, "hia_emit", args, "rejected")
-            self.assertEqual(len(calls), 1)
+                with self.subTest(field=field):
+                    args = {**requests.emit_args, "request_key": "caller-" + field, field: "forbidden"}
+                    response = self.call(service, "hia_emit", args, "rejected")
+                    self.assertEqual(response["error"]["code"], "E_HIA_SCHEMA")
+                    self.assertEqual(response["error"]["phase"], "admission")
+                    self.assertEqual(response["error"]["message"], "arguments: unknown field " + field)
+            service._budget(service._context(requests.context))
         self.process_guard.assert_not_called()
 
     def test_refusals_and_publication_failure_retain_actual_capture_and_first_cause(self):

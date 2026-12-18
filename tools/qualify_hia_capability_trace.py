@@ -69,7 +69,7 @@ def source_identity():
     return {name: file_digest(ROOT / name) for name in SOURCE_FILES}
 
 
-def checkout_identity(expected_head):
+def checkout_identity(expected_head, *, required_sources=SOURCE_FILES):
     if expected_head is None:
         return None
     require(re.fullmatch(r"[0-9a-f]{40}", expected_head) is not None, "full expected HEAD required")
@@ -78,7 +78,7 @@ def checkout_identity(expected_head):
     require(Path(top).resolve() == ROOT, "qualification root is not the checkout root")
     state = _source_state()
     require(state["head"] == expected_head and state["status"] == "", "exact clean expected HEAD required")
-    require(set(SOURCE_FILES) <= set(state["files"]), "qualification source missing from expected tree")
+    require(set(required_sources) <= set(state["files"]), "qualification source missing from expected tree")
     return {"head": state["head"], "tree": state["tree"],
             "files": len(state["files"]),
             "file_inventory_sha256": sha256(json.dumps(
