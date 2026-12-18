@@ -1,10 +1,13 @@
 # Retained abstract proofs and final-machine-byte validation
 
-The repository contains seven Lean model files. They are executable proof
-inputs, not a claim that the complete HIA implementation is verified. The
+The top-level formal inventory contains seven Lean model files. They are
+executable proof inputs, not a claim that the complete HIA implementation is verified. The
 `HIA formal and final machine bytes` workflow replays these exact files on
 every pushed or proposed head, checks every theorem's axiom dependencies,
 and retains the kernel's positive and deliberately broken-model output.
+The five additional Lean sources under `selected/` belong to a separately
+qualified source-to-model profile described below; they are not silently
+included in the top-level seven-model inventory.
 
 ## Current model inventory
 
@@ -39,6 +42,46 @@ qualification commands also run, including their original negative mutations.
 The selected-Core commands reverify actual Core inputs before exporting them
 to their Lean model. This binding does **not** prove the Python exporter or
 verifier correct.
+
+## Selected source-to-model profile
+
+The [selected main profile](selected/MAIN_PROFILE.md) has its own
+`HIA certificate-extended selected proof` workflow and proof-source bindings.
+
+| Source under `selected/` | Role within the selected profile |
+| --- | --- |
+| `HiaNamedSelectedCore.lean` | Named SSA semantics and correctness of its accepted translation to positional registers |
+| `HiaSelectedSsaBridgeSpec.lean` | Selected source and mapping specification used by the model bridge |
+| `HiaSelectedSsaBridgeProof.lean` | Named/source semantic agreement and the selected mapping bridge |
+| `HiaSelectedSsaReflection.lean` | Explicit reflected mapping checks and their selected obligations |
+| `HiaSsaCertificateSoundness.lean` | Soundness of the accepted mapping evidence for the selected register model |
+
+The executable intake is limited to a standalone v6 Core with two `u32`
+parameters, one `u32` result, one straight-line block, 1--128 operations and
+only constants, wrapping addition and ordered wrapping subtraction. The general
+Lean model theorems and the binding of two actual raw inputs have distinct
+roles. Neither establishes correctness of the whole Python exporter, general
+Core verifier or native backend. The top-level inventory's 114 theorem outputs
+and this profile's 28/96 outputs per positive input overlap in dependencies;
+they are not independent counts of language features or a coverage percentage.
+
+### Observed qualification at the audited commit
+
+For `8d2c2a8cbc6f92454ccab160e86574404c23b9a6`, GitHub reports the
+[formal run](https://github.com/TrillionniumFoundation/Hepta/actions/runs/50199654521)
+and the [selected-profile run](https://github.com/TrillionniumFoundation/Hepta/actions/runs/50199654697)
+as successful. The formal job log reports the seven-model, 114-theorem kernel
+replay. The selected job log reports 29 source controls, two actual inputs for
+each named/model-bridge qualifier, and seven retained-evidence controls.
+The original fixed-specification gate also passed in that selected job.
+These observations qualify their stated profiles at that exact commit; a
+subsequent source revision requires its own workflow evidence.
+
+The selected workflow uploads a separate artifact of original proof outputs.
+The audit's retrieved log copy was missing two frames of the embedded original
+output stream, so its complete payload could not be independently reconstructed
+from that copy. Successful job steps and the short kernel result lines were
+available; they do not replace an independently checked complete output package.
 
 ## Reproduce the kernel checks
 
@@ -125,6 +168,15 @@ extension does not establish recursive, looping, borrowed or general CFG calls.
 The consumer must separately bind verified bytes to authorized loading and
 execution; checking an artifact or trusting a producer digest alone does not
 establish that relationship.
+
+The separate [v9 word-memory profile](../docs/HIA_SAFE_CORE_WORD_MEMORY_V3.md)
+extends the single-borrow x86-64 model with bounded 64-bit little/big-endian
+loads and stores. It does not prove owned word memory or the self-hosted
+word-memory lowering. The same formal workflow also checks the
+[ARM64 supplied-object profile](../docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md)
+for a straight-line unsigned scalar subset in macOS Mach-O and Android ELF
+objects. That profile verifies supplied object semantics; final linking,
+loaded-image identity and target-device execution remain separate obligations.
 
 `tools/qualify_hia_ndu_budget_erasure.py` is a separate finite-model/native
 comparison campaign. Its Python result is not a Lean-kernel execution; the

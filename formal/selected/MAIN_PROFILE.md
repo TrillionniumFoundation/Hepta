@@ -1,6 +1,35 @@
 # Selected Core proofs for the certificate-extended main port
 
-This optional profile ports the reviewed complete-certificate interface onto the fixed main baseline `de567cf3f21b6f80865ee087923d3c24c76a362c`, for the dedicated branch `audit/hia-selected-main-port-a6095`. It connects actual raw Core and the certificate-extended Python exporter to the PR1313 Lean source models while preserving unrelated main work. This main-port author candidate has not run Source or Lean. CI154 at `70bcd773ce063419eee533abfd3532efb2356e19` is prior-head evidence only and does not qualify this port. Historical native-branch receipts, PR1313 `.main.v1` receipts and `.certificate-extended.v1` receipts remain bound to their own exact source identities.
+This optional profile originated as a port of the reviewed complete-certificate interface onto the fixed main baseline `de567cf3f21b6f80865ee087923d3c24c76a362c`, on `audit/hia-selected-main-port-a6095`. It connects actual raw Core and the certificate-extended Python exporter to the PR1313 Lean source models while preserving unrelated main work. Current qualification evidence is recorded below for main commit `8d2c2a8cbc6f92454ccab160e86574404c23b9a6`. CI154 at `70bcd773ce063419eee533abfd3532efb2356e19` remains prior-head evidence and does not qualify a later source revision. Historical native-branch receipts, PR1313 `.main.v1` receipts and `.certificate-extended.v1` receipts remain bound to their own exact source identities.
+
+## Qualification observed on 2026-12-18
+
+The [selected-profile workflow run 50199654697](https://github.com/TrillionniumFoundation/Hepta/actions/runs/50199654697),
+[job 154817468868](https://github.com/TrillionniumFoundation/Hepta/actions/runs/50199654697/job/154817468868),
+reports success for the exact commit above. Its job log records:
+
+| Gate | Observed result |
+| --- | --- |
+| Unchanged official SUPPORT and Source29 | Check succeeded; 29 tests passed |
+| Original fixed-specification qualifier | `ok: true`, two original negative controls, zero native cases |
+| Named translation qualifier | `kernel_checked_translation`, two actual subjects, 28 theorem outputs per positive input |
+| Model bridge qualifier | `kernel_checked_model_bridge`, two actual subjects, 96 theorem outputs per positive input |
+| Retained-evidence controls | Seven tests passed |
+| Final source/tree observations and artifact upload | Job steps succeeded |
+
+This replaces the port's earlier author-only status. The result is the declared
+selected mathematical/source relation at that commit, with the trust boundaries
+below. It is not whole-language or machine-code verification, and does not
+automatically qualify subsequent changes to the source or proof tools.
+
+The workflow retains original outputs both in an uploaded artifact and in a
+framed log payload. In this audit, the retrieved log copy omitted the frames at
+byte offsets 1,536,000 and 3,108,864 (12,288 bytes each) of its declared
+4,652,073-byte payload. The available log and GitHub job-step results establish
+the observations in the table; the missing frames prevent independent
+reconstruction and hash verification of the complete embedded original package
+from that copy. The separately uploaded artifact remains the intended complete
+original-output channel. No local replay of Lean is inferred from reading CI.
 
 ## Accepted mathematical and data domain
 
@@ -47,7 +76,7 @@ The evidence readers recreate the actual export and compare every retained input
 
 The imported fixed-specification qualifier retains its two actual-Core negative cases and all four certificate dependency restrictions. The existing main formal models and ordinary Core/Formal workflow bytes remain unchanged. Arbitrary accepted named-source inputs need not satisfy the old `x+y` specification: their complete export retains that obligation as data, while the new translation input checks the source-to-target relation without invoking it. The old fixed-specification gate must still run separately on its intended selected program and both mutations. No Source result is a proof that either fixed-specification or new translation theorems passed.
 
-This thirteen-path proof-interface port preserves main's existing PR1312 checker/tests and all unrelated main product and audit files. It does not merge the full `4e49`/`70bcd` product/proof branch. Main's SUPPORT is retained byte for byte: none of the thirteen changed paths is in its explicit `SOURCE_FILES` set or under `hepta/**/*.py`. The dedicated workflow must run the unchanged official SUPPORT `--check`, Source29, the nine original Lean invocations and Evidence7 on the new exact head before this port is accepted. These are future acceptance requirements, not results of this author revision. Generic proof receipts, earlier source bindings and this certificate-extended binding retain their own identities and outcomes.
+The original thirteen-path proof-interface port preserved main's existing PR1312 checker/tests and unrelated main product and audit files. It did not merge the full `4e49`/`70bcd` product/proof branch. Its SUPPORT was retained byte for byte: none of those thirteen changed paths was in its explicit `SOURCE_FILES` set or under `hepta/**/*.py`. The dedicated workflow requires the unchanged official SUPPORT `--check`, Source29, the nine original Lean invocations and Evidence7 on each new exact head. The audited commit has the observed results recorded above; every later revision retains the same acceptance requirements. Generic proof receipts, earlier source bindings and this certificate-extended binding retain their own identities and outcomes.
 
 ## Remaining proof boundaries
 

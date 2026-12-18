@@ -1,6 +1,6 @@
 # HIA: current implementation and acceptance
 
-## Integrated source and remaining migration — 2026-12-17
+## Integrated source and remaining migration — 2026-12-18
 
 The current integration joins the complete module-compiler development with the
 v9 language and twelve-tool Runtime adapter. The repository contains a working
@@ -10,8 +10,8 @@ ownership remains an active migration.
 | Layer | Implemented and observed | Remaining acceptance |
 | --- | --- | --- |
 | Core and direct backends | Typed assembly/Core, explicit effects and resource rules, direct x86-64 ELF emission, and separately declared ARM64 object profiles | Complete target-specific calling, resource, OS and device semantics |
-| Native compiler | Original 126-function compiler self-generations and modified-source fixed points; complete four-module v5 compiler and regeneration of four backend owners | Each backend owner's own modular reproduction and current-source ordinary cold/installation closure |
-| Explicit module workspace | Caller-supplied modules, HIA graph/frontend/object/linker chain, complete Core admission, and exact native-output publication bindings | Ordinary MCP workspace ingress, automatic partitioning and retirement of host admission/custody duties |
+| Native compiler | Original 126-function compiler self-generations and modified-source fixed points; complete four-module v5 compiler; each complete backend owner reproduced through its own four-module graph for three generations, with G3 behavior exercised | Ordinary installed selection of the modular owners, broader compiler/target domains and retirement of host admission/custody duties |
+| Explicit module workspace | Caller-supplied modules, HIA graph/frontend/object/linker chain, complete Core admission, exact native-output publication bindings, source-matched cold owner reconstruction, and a separately selected finite Typed Agent/worker compile-only route | Complete-compiler module ingress through ordinary MCP, automatic partitioning and retirement of host admission/custody duties |
 | Agent service | Current source catalog has twelve tools including coherent slot status; selected native journal, ledger, helper and byte-proof paths | Complete HIA request service, durable storage, transport and deployment ownership |
 | Runtime | Current Rust adapter, native helper contracts, exact Hepta pairing, launch-unknown preservation and dynamic descriptor preparation | Replacement of remaining Rust/Python owners and current installation/restart/upgrade qualification |
 
@@ -36,6 +36,15 @@ and [hygiene](https://github.com/TrillionniumFoundation/hepta-runtime/actions/ru
 workflows before integration. This is source integration; installed services have
 their own retained versions.
 
+The later exact Hepta main `8d2c2a8cbc6f92454ccab160e86574404c23b9a6`
+passed [Core source/native CI](https://github.com/TrillionniumFoundation/Hepta/actions/runs/50199654517)
+and [formal/final-byte CI](https://github.com/TrillionniumFoundation/Hepta/actions/runs/50199654521).
+The Core native job `154817467945` records the actual cold replay, source-matched
+workspace-owner reconstruction, all three modular-owner generations and G3
+behavior. These observations qualify their declared source/profile and CI
+environment; they do not qualify a later source tree or activate an installed
+service.
+
 ### Compiler capacity and actual module behavior
 
 The classic monolithic compiler has **126 functions, 1,515 blocks and 8,141
@@ -49,6 +58,22 @@ graph, frontend, object producer and linker. The
 executes a program with 140 reachable functions and 10,296 operations.
 These completed observations supersede the older ten-function v4 closure as the
 largest demonstrated module scope.
+
+The separate [complete-owner modular reproduction](../experiments/hia_compiler_owners_modular/README.md)
+partitions all four backend owners into sixteen modules: 172 functions, 2,424
+blocks and 12,058 operations. The exact-main CI job above rebuilt G1, G2 and G3
+through their own module graphs in 124 native calls. Each owner's linked payload
+and ELF bytes were equal across all three generations; G1 and G2 actually
+compiled their successors. The following behavior phase executed all four G3
+owners in 92 entries, with 86 normal returns and six expected checked-arithmetic
+traps. It also retained the four-module and 140-function output comparisons.
+The complete-owner object producer is the separately versioned
+`object_complete_ops.hepta`; it adds the required u32 widening and checked u64
+division/remainder while preserving the original v5 producer and ordinary
+profile. Host partitioning, whole-Core admission, process ownership and ELF/ABI
+inspection remain explicit dependencies. The modular reports retain their own
+development scope and do not inherit a whole-product qualification from the
+separate cold pass.
 
 The [explicit workspace](../experiments/hia_compiler_modules_v5_workspace/README.md)
 accepts user-supplied module boundaries. Its new
@@ -67,6 +92,16 @@ consistent-hash target-byte substitution is retained as a failing old-check
 counterexample. Compile-only acceptance and executed-target acceptance remain
 distinct states.
 
+The existing [Typed workspace Agent profile](HIA_AGENT_TYPED_WORKSPACE_ELF_V1.md)
+already accepts `core-workspace-json.v1` under an explicit three-owner operator
+selection and produces an unexecuted ELF through the ordinary service/worker.
+Its installed API and worker paths are exercised in the exact-main CI job.
+This finite scalar-module profile is distinct from the complete v5 compiler
+workspace: it requires a zero-argument scalar public entry and enables neither
+evaluation/adoption/slot use nor a final-machine proof. Extending that real
+ingress to the complete compiler-owner profile remains work; module input is
+not absent from the current product.
+
 ### Cold startup and source identity
 
 Cold acceptance remains **180 seconds plus 3 seconds cleanup**, with a fresh
@@ -84,6 +119,18 @@ That failed observation is retained as
 `d91e7186ae26e7029711a07a6a76fa53dc97592d9cb614e03b60d98029cee980`).
 The archive declares its report/log/image subset. Later source trees and host
 conditions require their own outcomes; no timeout is accepted as a late pass.
+
+The later exact-main CI job `154817467945`, running CPython 3.14.10 on Linux
+x86-64, records `COLD_SELFHOST_REPLAY_PASS` with all 11 outer checks passed.
+B1, B2 and B3 share SHA-256
+`515c38463d19e40c88f136b70386902d5dfc9b6cc7ca8ddd2f18bee7a702aa3a`;
+the changed-source sequence records M1 different from M2 and M2 equal to M3.
+The next CI stage rebuilt current-source workspace owners from that cold result
+and exercised all five declared workspace cases before modular-owner generation.
+This successful observation is independent of the retained CPython 3.12 failure;
+neither observation changes the original 180-second plus three-second bounds.
+Installed-device restart/upgrade qualification and complete native product
+ownership remain open.
 
 ### Ownership that still prevents old-stack removal
 
@@ -105,10 +152,14 @@ mobile application lifecycle, Windows and GPU/NPU execution are separate work.
 
 ## Completion gates
 
-1. Rebuild each module backend owner from its own module graph, exercise its
-   behavior and produce the subsequent fixed point from current sources.
-2. Rebuild explicit-workspace owners from an admitted current cold compiler and
-   qualify the ordinary installed/API/MCP ingress with the same catalog bytes.
+1. Qualify explicit installed selection of the reproduced modular backend owners,
+   preserving their source, profile and subsequent-generation bindings. Repeat
+   the source-matched cold, modular-generation and behavior gates when those
+   implementation sources change.
+2. Extend and qualify ordinary installed/API/MCP ingress for the complete compiler
+   workspace using source-matched owners and the same catalog bytes. Preserve
+   the existing finite Typed compile-only route and its distinct profile; the
+   recorded CI cold rebuild is not installed service activation.
 3. Complete HIA ownership of Runtime request/state/transport paths, then run
    native slot leases, adoption, rollback and restart recovery end to end.
 4. Validate clean installation, upgrade and rollback on every declared device
