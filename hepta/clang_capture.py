@@ -18,6 +18,7 @@ from dataclasses import dataclass
 import math
 import os
 from pathlib import Path
+import select
 import signal
 import subprocess
 import sys
@@ -117,6 +118,31 @@ def _child_exited(proc: subprocess.Popen[bytes], job) -> bool:
         return exited
     # The existing Windows Job Object retains ownership independently of PID.
     return proc.poll() is not None
+
+
+def _completion_notification(proc, job):
+    """Observe Linux completion without reaping or changing signal ownership.
+
+    The owned leader remains waitable until the existing termination path.
+    A pidfd only wakes the bounded output/deadline poll sooner; readiness never
+    stands for successful completion. Unsupported or denied pidfds retain the
+    ordinary portable polling path, and Darwin's guardian is never substituted.
+    """
+    if (os.name != "posix" or sys.platform != "linux" or _DARWIN or job is not None
+            or not callable(getattr(os, "pidfd_open", None))):
+        return None, None
+    descriptor = None
+    try:
+        descriptor = os.pidfd_open(proc.pid, 0)
+        waiter = select.poll()
+        waiter.register(descriptor, select.POLLIN)
+        return descriptor, waiter
+    except BaseException as error:
+        if descriptor is not None:
+            os.close(descriptor)
+        if isinstance(error, (OSError, AttributeError)):
+            return None, None
+        raise
 
 
 def _terminate(proc: subprocess.Popen[bytes], job=None) -> None:
@@ -288,16 +314,24 @@ def run_bounded(
         failure = None
         interruption = None
         cleanup_attempted = False
+        completion_descriptor = None
         try:
             if os.name == "posix" and job is not None:
                 job.raise_startup_error()
+            completion_descriptor, completion_waiter = _completion_notification(proc, job)
             while not _child_exited(proc, job):
                 if (os.fstat(output_file.fileno()).st_size > stdout_limit
                         or os.fstat(error_file.fileno()).st_size > stderr_limit):
                     raise CaptureRejected("E_CAPTURE_OUTPUT_SIZE", "Compiler exceeded stdout/stderr byte budget")
                 if time.monotonic() >= deadline:
                     raise CaptureRejected("E_CAPTURE_TIMEOUT", "Compiler exceeded wall-time budget")
-                time.sleep(min(.01, max(.001, deadline - time.monotonic())))
+                wait_seconds = min(.01, max(.001, deadline - time.monotonic()))
+                if completion_waiter is None:
+                    time.sleep(wait_seconds)
+                else:
+                    # At most the original 10 ms output polling interval. The
+                    # next loop still uses the non-reaping ownership observer.
+                    completion_waiter.poll(math.ceil(wait_seconds * 1000))
             # Consume permission to signal before cleanup can reap the leader
             # or fail after an effect. Never retry a numeric group identity.
             cleanup_attempted = True
@@ -367,5 +401,7 @@ def run_bounded(
                         interruption.add_note(f"Cleanup refused: {close_failure.code}: {close_failure}")
                     elif cleanup_failure is None:
                         cleanup_failure = close_failure
+            if completion_descriptor is not None:
+                os.close(completion_descriptor)
             if cleanup_failure is not None and failure is None and interruption is None:
                 raise cleanup_failure

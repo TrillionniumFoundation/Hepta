@@ -6,6 +6,7 @@ The development manifests are explicit; these tests do not admit a product.
 from __future__ import annotations
 import ctypes
 import ast
+import errno
 from hashlib import sha256
 import json
 import os
@@ -19,6 +20,7 @@ import tempfile
 import time
 import unittest
 import zipfile
+from types import SimpleNamespace
 from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -47,6 +49,67 @@ def call(image,raw,capacity=2<<20):
 
 
 class ContinuationSourceTests(unittest.TestCase):
+
+    def _capture_probe(self):
+        from hepta.hia_native_continuation import NativeContinuation
+        directory=tempfile.TemporaryDirectory(prefix='hia-continuation-capture-')
+        self.addCleanup(directory.cleanup)
+        raw=b'bounded capture-only transport control; never executed'
+        path=Path(directory.name)/'owned-image'
+        path.write_bytes(raw);path.chmod(0o500)
+        session=SimpleNamespace(finished=False,owner=SimpleNamespace())
+        session._close=lambda:setattr(session,'finished',True)
+        return NativeContinuation(path,sha256(raw).hexdigest(),pool_bytes=64),session,raw
+
+    def test_missing_python_seal_names_still_require_actual_immutable_capture(self):
+        import fcntl
+        from hepta import hia_native_continuation as transport
+        peer,session,raw=self._capture_probe()
+        descriptors=[]
+        def capture_only(argv,**kwargs):
+            fd,=kwargs['pass_fds'];descriptors.append(fd)
+            self.assertEqual(argv,['/proc/self/fd/'+str(fd)])
+            self.assertEqual(fcntl.fcntl(fd,1034)&15,15)
+            self.assertEqual(os.pread(fd,len(raw)+1,0),raw)
+            self.assertEqual(os.fstat(fd).st_mode&0o777,0o500)
+            for change in (lambda:os.pwrite(fd,b'X',0),lambda:os.ftruncate(fd,0),
+                           lambda:os.ftruncate(fd,len(raw)+1)):
+                with self.assertRaises(OSError) as caught:change()
+                self.assertEqual(caught.exception.errno,errno.EPERM)
+            raise RuntimeError('capture checked; no executable launched')
+        # This is a real kernel seal/readback control, not native qualification.
+        # Only Python's optional symbolic names are absent.
+        with patch.object(transport,'fcntl',SimpleNamespace(fcntl=fcntl.fcntl)), \
+             patch.object(transport.subprocess,'Popen',side_effect=capture_only):
+            with self.assertRaisesRegex(RuntimeError,'capture checked'):
+                peer.run(session,timeout=1)
+        self.assertTrue(session.finished)
+        self.assertEqual(len(descriptors),1)
+        with self.assertRaises(OSError) as caught:os.fstat(descriptors[0])
+        self.assertEqual(caught.exception.errno,errno.EBADF)
+
+    def test_missing_python_seal_names_preserve_kernel_refusal_and_close(self):
+        import fcntl
+        from hepta import hia_native_continuation as transport
+        for refuse in ('add','readback'):
+            with self.subTest(refuse=refuse):
+                peer,session,_raw=self._capture_probe();descriptors=[]
+                def observed(fd,command,*args):
+                    if command==1033:
+                        descriptors.append(fd)
+                        if refuse=='add':raise OSError(errno.EPERM,'sealing denied')
+                    if command==1034 and refuse=='readback':return 7
+                    return fcntl.fcntl(fd,command,*args)
+                with patch.object(transport,'fcntl',SimpleNamespace(fcntl=observed)), \
+                     patch.object(transport.subprocess,'Popen') as launch:
+                    with self.assertRaises((OSError,ValueError)):
+                        peer.run(session,timeout=1)
+                    launch.assert_not_called()
+                self.assertTrue(session.finished)
+                self.assertEqual(len(descriptors),1)
+                with self.assertRaises(OSError) as caught:os.fstat(descriptors[0])
+                self.assertEqual(caught.exception.errno,errno.EBADF)
+
     def test_pack_publication_checks_actual_native_extents_and_exact_receipt_types(self):
         from tools.build_hia_native_continuation import _checked_pack_result
         image=b'native-packer';source=b'pack-input'
@@ -510,8 +573,8 @@ print('installed native scheduling passed')
         real_popen=subprocess.Popen;observations=[]
         def changed_popen(argv,**kwargs):
             fd,=kwargs['pass_fds']
-            seals=fcntl.F_SEAL_WRITE|fcntl.F_SEAL_GROW|fcntl.F_SEAL_SHRINK|fcntl.F_SEAL_SEAL
-            self.assertEqual(fcntl.fcntl(fd,fcntl.F_GET_SEALS)&seals,seals)
+            seals=0x000f
+            self.assertEqual(fcntl.fcntl(fd,1034)&seals,seals)
             for operation in (lambda:os.pwrite(fd,b'X',0),lambda:os.ftruncate(fd,0),lambda:os.ftruncate(fd,len(self.executable)+1)):
                 with self.assertRaises(OSError) as caught:operation()
                 self.assertEqual(caught.exception.errno,errno.EPERM)

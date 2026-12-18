@@ -556,6 +556,7 @@ SOURCE_FILES = (
     'tests/test_hia_artifact_session.py',
     'tests/test_hia_v6_differential.py',
     'tests/test_clang_capture_environment.py',
+    'tests/test_clang_capture_completion.py',
     'docs/HIA_OPCODE_REFERENCE.md',
     'docs/hia-opcode-catalog.v8.json',
     'tests/test_hia_qualification_entrypoints.py',

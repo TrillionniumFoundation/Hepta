@@ -97,6 +97,12 @@ jobs:
           git diff --exit-code
       - run: python -B tools/check_hia_core_only.py
       - run: python -B tools/generate_hia_selfhost_contract.py --check
+      - name: Owned compiler completion notification and capture controls
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_clang_capture_completion
+          tests.test_clang_capture_environment
+          tests.test_clang_capture
       - name: Current MCP complete source contract and refusal controls
         run: |
           python -B tools/qualify_hia_mcp_author_closure.py --check-contract
