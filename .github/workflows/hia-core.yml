@@ -31,6 +31,8 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py experiments.hia_compiler_owners_modular.test_fixed_authoring
       - name: Complete current G3 consumer and driver source controls
         run: python -I -B experiments/hia_current_g3_consumers/test_current_consumer_bindings.py --compiler-root "$GITHUB_WORKSPACE"
+      - name: Complete current word64 owner and MCP consumer source controls
+        run: python -I -B experiments/hia_word64_consumers/test_word64_consumers.py --compiler-root "$GITHUB_WORKSPACE"
       - name: Regenerate the separate complete-owner operation source
         run: |
           set -euo pipefail
@@ -270,6 +272,8 @@ jobs:
       # Each complete-pipeline profile keeps its own loaded-module scope.
       - name: Complete-pipeline source export controls in an isolated process
         run: python -B tools/run_hia_unittest_gate.py 'tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests'
+      - name: Complete-pipeline Agent controls in an isolated process
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests
       - name: Native scalar-record source export controls in an isolated process
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_scalar_record_pipeline_source.ScalarRecordPipelineSourceTests
   native:
@@ -1021,6 +1025,11 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_capability_renaming_native
         env:
           HEPTA_HIA_CAPABILITY_RENAMING_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+      - name: Complete-pipeline Agent native object and fresh-worker replay
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_complete_pipeline_agent.CompletePipelineAgentNativeTests
+        env:
+          HEPTA_HIA_CORE_MODULE_GRAPH_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_COMPLETE_PIPELINE_AGENT_EVIDENCE: ${{ runner.temp }}/hia-complete-pipeline-agent
       - name: Native explicit workspace facts and semantic ELF materialization
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_core_workspace_facts_native tests.test_hia_core_workspace_materialize_native
         env:
@@ -1330,6 +1339,7 @@ jobs:
             ${{ runner.temp }}/hia-cold.cold/
             ${{ runner.temp }}/hia-cold.json
             ${{ runner.temp }}/hia-complete-pipeline-source/
+            ${{ runner.temp }}/hia-complete-pipeline-agent/
             ${{ runner.temp }}/hia-scalar-record-pipeline/
             ${{ runner.temp }}/hia-leaf-v2-fixture/
             ${{ runner.temp }}/hia-core-loan-post-cold/

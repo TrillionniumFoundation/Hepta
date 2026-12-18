@@ -1,0 +1,814 @@
+"""Actual source-export Agent controls with only the process edge observed.
+
+Current sources, cold/manifest byte joins, Core admission, store/replay,
+public API, object parsing and publication remain real. The ELF and cold
+records below are labelled Source data; no compiler or generated object runs.
+"""
+from __future__ import annotations
+
+from contextlib import ExitStack, contextmanager
+from contextvars import copy_context
+from copy import deepcopy
+from hashlib import sha256
+import io
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import signal
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(ROOT))
+
+from hepta import hia_agent_contract as contract
+from hepta import hia_agent_worker as worker
+from hepta import hia_complete_pipeline_agent as bridge
+from hepta import hia_complete_pipeline_producer as producer
+from hepta import hia_complete_pipeline_source as public_source
+from hepta import hia_core_api as api
+from hepta import hia_program_selfhost as custody
+from hepta import artifact_publication as publication
+from hepta.hia_agent_service import HIAAgentService
+from hepta.hia_typed_workspace_producer import PROFILE as TYPED_PROFILE
+from hepta.hia_agent_store import AgentRejected, wire, decode_data
+from hepta.hia_program import verify_program
+from hepta.hia_core_module_graph_native import CoreModuleRejected
+from tests import test_hia_complete_pipeline_source as public_controls
+from tests.test_hia_typed_workspace_installed_pipeline import no_target_processes
+from tools import build_hia_core_workspace_pipeline as builder
+
+OPERATOR_FIELDS = (
+    "complete_pipeline_source_profile", "complete_pipeline_source_root",
+    "complete_pipeline_source_manifest", "complete_pipeline_source_manifest_sha256",
+    "complete_pipeline_source_cold_report", "complete_pipeline_source_cold_report_sha256",
+)
+INPUT_SCHEMAS_SHA256 = "e884d4386a44616cf52dec97f249dadee252200f43c6d73dfce486d357eb2c70"
+
+
+def _canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                      allow_nan=False).encode()
+
+
+def _write(path, raw):
+    with path.open("xb") as stream:
+        stream.write(raw)
+    path.chmod(0o600)
+
+
+class CompletePipelineAgentSourceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with no_target_processes():
+            cls.object_raw = public_controls._object()
+            cls.five_profiles = api.build_profiles()
+            public_source._pipeline(ROOT)
+            cls.sources = builder.current_sources()
+        # Positive controls require the real newly generated source authority.
+        # Never mock current_sources or substitute an older SUPPORT snapshot.
+        for name in producer.REQUIRED_SOURCES:
+            if cls.sources.get(name) != sha256((ROOT / name).read_bytes()).hexdigest():
+                raise AssertionError("actual official source authority required: " + name)
+
+    def setUp(self):
+        self.stack = ExitStack()
+        self.addCleanup(self.stack.close)
+        self.stack.enter_context(no_target_processes())
+        self.process_guard = self.stack.enter_context(patch.object(
+            custody, "_run", side_effect=AssertionError("unconfigured native process edge")))
+        public_source._unselected()
+
+    def tearDown(self):
+        self.assertIsNone(producer.selected_complete_pipeline_producer())
+
+    def fixture(self, directory):
+        code = bytearray(64)
+        code[:7] = b"\x7fELF\x02\x01\x01"
+        struct.pack_into("<HH", code, 16, 2, 62)
+        code = bytes(code)
+        images = {name: sha256(("controlled Source image: " + name).encode()).hexdigest()
+                  for name in ("workspace", "admission", "frontend", "packer", "compiler")}
+        cold = {
+            "schema": "hepta.hia.selfhost-cold-replay.v1", "status": "COLD_SELFHOST_REPLAY_PASS",
+            "returncode": 0, "profile": builder.PROFILE, "source_manifest": self.sources,
+            "checks": {name: True for name in producer.COLD_CHECKS},
+            "generation_sha256": [images["compiler"]] * 3,
+            "source_control_observation": True,
+        }
+        cold_raw = _canonical(cold)
+        manifest = {
+            "schema": builder.SCHEMA, "status": "NATIVE_WORKSPACE_PIPELINE_BUILT",
+            "profile": builder.PROFILE, "source_manifest": self.sources,
+            "source_sha256": {name: self.sources[name] for name in builder.SOURCES},
+            "executable_path": "hia-workspace-compile", "executable_sha256": sha256(code).hexdigest(),
+            "mandatory_complete_primitive_Core_admission": True,
+            "cold_report_sha256": sha256(cold_raw).hexdigest(),
+            "bundle_profile_bytes": builder.BUNDLE_LIMIT, "image_sha256": images,
+            "source_control_observation": True,
+        }
+        manifest_raw = _canonical(manifest)
+        _write(directory / "cold.json", cold_raw)
+        _write(directory / "build.json", manifest_raw)
+        _write(directory / "hia-workspace-compile", code)
+        kwargs = {
+            "source_root": str(ROOT), "manifest": str(directory / "build.json"),
+            "manifest_sha256": sha256(manifest_raw).hexdigest(),
+            "cold_report": str(directory / "cold.json"),
+            "cold_report_sha256": sha256(cold_raw).hexdigest(),
+        }
+        return SimpleNamespace(directory=directory, kwargs=kwargs, code=code, manifest=manifest,
+                               manifest_raw=manifest_raw, cold=cold, cold_raw=cold_raw)
+
+    @contextmanager
+    def selected_service(self):
+        with tempfile.TemporaryDirectory(prefix="complete-agent-source-") as temporary:
+            fixture = self.fixture(Path(temporary))
+            with producer.complete_pipeline_producer_scope(producer.PROFILE, **fixture.kwargs) as selected:
+                service = HIAAgentService(fixture.directory / "state", artifact_roots=(fixture.directory,))
+                try:
+                    yield service, selected, fixture
+                finally:
+                    service.close()
+
+    def call(self, service, name, args, status="completed"):
+        response = service.call(name, deepcopy(args))
+        self.assertEqual(response["status"], status, response)
+        return response
+
+    def context_request(self, service, key="pipeline-context", entry="main", *, total_wall_ms=60000):
+        example, _ = service.store.get_json(service.resources["examples"])
+        return {
+            "catalog_sha256": service.catalog_sha256, "request_key": key,
+            "compiler_profile": service.profiles["compiler"], "target_profile": service.profiles["target"],
+            "baseline_program": None,
+            "workload": service.store.put(wire({
+                "schema": "hepta.hia.agent.compile-only-workload.v1", "entry": entry}), "input"),
+            "objective": service.store.put(wire(example["objective"]), "input"),
+            "budget": {"max_candidates": 16, "max_model_tokens": 0,
+                "max_total_wall_ms": total_wall_ms, "max_native_wall_ms": 10000,
+                "max_memory_bytes": str(256 << 20),
+                "cost_policy": service.store.put(wire(example["cost_policy"]), "input")},
+        }
+
+    def requests(self, service, *, key="pipeline", document=None, total_wall_ms=60000):
+        context = self.call(service, "hia_context", self.context_request(
+            service, key + "-context", total_wall_ms=total_wall_ms))["result"]["context"]
+        raw = _canonical(public_controls._program() if document is None else document)
+        candidate_args = {
+            "catalog_sha256": service.catalog_sha256, "request_key": key + "-candidate", "context": context,
+            "change": {"kind": "import", "format": "core-json", "source": service.store.put(raw, "input")}}
+        candidate_response = self.call(service, "hia_candidate", candidate_args)
+        candidate = candidate_response["result"]["candidate"]
+        verify_args = {
+            "catalog_sha256": service.catalog_sha256, "request_key": key + "-verify",
+            "context": context, "candidate": candidate, "base_program": None,
+            "validation_profile": service.profiles["validation"],
+            "subject": {"kind": "core"}, "claims": ["core_admission"]}
+        verify_response = self.call(service, "hia_verify", verify_args)
+        emit_args = {
+            "catalog_sha256": service.catalog_sha256, "request_key": key + "-emit",
+            "context": context, "candidate": candidate, "backend_profile": service.profiles["backend"],
+            "output_kind": "object", "codegen": {
+                "kind": "canonical", "lowering_profile": service.profiles["lowering"]},
+            "verification_receipts": [verify_response["result"]["verification_receipt"]]}
+        return SimpleNamespace(context=context, raw=raw, candidate=candidate,
+            candidate_args=candidate_args, candidate_response=candidate_response,
+            verify_args=verify_args, verify_response=verify_response, emit_args=emit_args)
+
+    def observed_process(self, fixture, calls):
+        def observed(fd, raw, timeout, cwd, *, deadline):
+            self.assertEqual(os.pread(fd, len(fixture.code) + 1, 0), fixture.code)
+            self.assertTrue(0 < timeout <= 20)
+            self.assertGreater(deadline, time.monotonic())
+            self.assertTrue(Path(cwd).is_dir())
+            calls.append({"wire": bytes(raw), "timeout": timeout, "deadline": deadline})
+            return self.object_raw, public_controls._capture(raw, self.object_raw)
+        return observed
+
+    def test_default_five_profiles_and_twelve_caller_schemas_are_preserved(self):
+        self.assertEqual(set(self.five_profiles), {
+            "native", "selfhost", "aarch64-direct",
+            "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted"})
+        self.assertEqual(api.build_profiles(), self.five_profiles)
+        with tempfile.TemporaryDirectory(prefix="complete-agent-default-") as temporary:
+            service = HIAAgentService(Path(temporary) / "state")
+            try:
+                self.assertIsNone(service.complete_pipeline_source)
+                self.assertEqual(bridge.selection_fields(service), {})
+                self.assertEqual(len(service.tools), 12)
+                schemas = {name: item["inputSchema"] for name, item in service.tools.items()}
+                self.assertEqual(sha256(_canonical(schemas)).hexdigest(), INPUT_SCHEMAS_SHA256)
+                with self.assertRaises(AgentRejected):
+                    bridge.check_current(service)
+            finally:
+                service.close()
+        self.process_guard.assert_not_called()
+
+    def test_closed_operator_cli_and_actual_worker_forwarding_preserve_guards(self):
+        values = (producer.PROFILE, str(ROOT), "/missing/build.json", "1" * 64,
+                  "/missing/cold.json", "2" * 64)
+        with patch.object(producer, "complete_pipeline_producer_scope",
+                          side_effect=AssertionError("partial CLI entered a producer")), \
+                patch.object(worker.sys, "stderr", io.StringIO()):
+            for mask in range(1, 63):
+                argv = []
+                for number, (field, value) in enumerate(zip(OPERATOR_FIELDS, values)):
+                    if mask & (1 << number):
+                        argv.extend(("--" + field.replace("_", "-"), value))
+                with self.subTest(mask=mask):
+                    self.assertEqual(worker.main(argv), 2)
+            full = [item for field, value in zip(OPERATOR_FIELDS, values)
+                    for item in ("--" + field.replace("_", "-"), value)]
+            for extra in (
+                ["--native-helpers-manifest", "/missing/native.json"],
+                ["--selfhost-module-profile", "module-built-classic-object-development-v1"],
+                ["--selfhost-compiler-manifest", "/missing/selfhost.json"],
+                ["--typed-scalar-workspace-profile", TYPED_PROFILE],
+                ["--hosted-scalar-object-profile", "hepta.hia.program.macos-arm64-scalar-object-hosted.v1"],
+            ):
+                with self.subTest(extra=extra):
+                    self.assertEqual(worker.main(full + extra), 2)
+        with tempfile.TemporaryDirectory(prefix="complete-agent-env-") as temporary:
+            fixture = self.fixture(Path(temporary))
+            with patch.dict(os.environ, {"HEPTA_HIA_CONTROL_MANIFEST": "/not-read/control.json"}):
+                with self.assertRaises(ValueError):
+                    with producer.complete_pipeline_producer_scope(producer.PROFILE, **fixture.kwargs):
+                        self.fail("ambient manifest was accepted")
+                self.assertEqual(os.environ["HEPTA_HIA_CONTROL_MANIFEST"], "/not-read/control.json")
+        with self.selected_service() as (service, selected, fixture):
+            identities = contract.installation_manifest()
+            request = {"schema": "hia-agent-worker-request-v1", "tool": "hia_describe",
+                "arguments": {"section": "manifest"}, "profile_sha256": "a" * 64,
+                "catalog_sha256": identities["catalog_sha256"]}
+            request["request_sha256"] = sha256(wire(request)).hexdigest()
+            argv = ["--complete-pipeline-source-profile", producer.PROFILE,
+                    "--state-root", str(fixture.directory / "worker-state"), "--request-json-stdin"]
+            for name, value in fixture.kwargs.items():
+                argv.extend(("--complete-pipeline-" + name.replace("_", "-"), value)
+                            if name == "source_root" else
+                            ("--complete-pipeline-source-" + name.replace("_", "-"), value))
+            for name in ("worker", "backend", "catalog"):
+                argv.extend(("--expected-" + name + "-sha256", identities[name + "_sha256"]))
+            entered = []
+
+            @contextmanager
+            def already_selected(profile, **actual):
+                self.assertEqual((profile, actual), (producer.PROFILE, fixture.kwargs))
+                self.assertIs(producer.selected_complete_pipeline_producer(), selected)
+                entered.append(actual)
+                yield selected
+
+            output, errors = io.BytesIO(), io.StringIO()
+            with patch.object(producer, "complete_pipeline_producer_scope", already_selected), \
+                    patch("hepta.hia_native_helpers.native_helpers_scope",
+                          side_effect=AssertionError("new route entered old native selection")), \
+                    patch.object(worker.sys, "stdin", SimpleNamespace(buffer=io.BytesIO(wire(request)))), \
+                    patch.object(worker.sys, "stdout", SimpleNamespace(buffer=output)), \
+                    patch.object(worker.sys, "stderr", errors):
+                result = worker.main(argv)
+            self.assertEqual(result, 0, errors.getvalue())
+            self.assertEqual(len(entered), 1)
+            report = decode_data(output.getvalue())
+            self.assertIs(report["complete"], True)
+            self.assertEqual(report["response"]["status"], "completed")
+            for field in ("request_sha256", "profile_sha256", "catalog_sha256"):
+                self.assertEqual(report[field], request[field])
+            for field in ("worker_sha256", "backend_sha256"):
+                self.assertEqual(report[field], identities[field])
+        self.process_guard.assert_not_called()
+
+    def test_actual_structured_origin_and_unsupported_requests_never_enter_native(self):
+        document = public_controls._program()
+        structured = deepcopy(document)
+        structured.pop("exports")
+        structured["schema"] = "hepta.hia.composite.v4"
+        structured["types"] = [{"name": "Tag", "params": [], "kind": "record",
+                                "fields": [{"name": "word", "type": "u32"}]}]
+        checked = verify_program(_canonical(structured))
+        self.assertIsNotNone(checked.structured_bytes)
+        self.assertEqual(checked.as_dict()["schema"], "hepta.hia.program.v8")
+        # This is a real admitted composite which could otherwise be laundered
+        # by re-reading only its primitive canonical bytes. No admission mock.
+        with self.selected_service() as (service, selected, fixture):
+            context = self.call(service, "hia_context", self.context_request(service))["result"]["context"]
+            for number, value in enumerate((structured, {**document, "schema": "hepta.hia.program.v7"})):
+                with self.subTest(number=number):
+                    response = self.call(service, "hia_candidate", {
+                        "catalog_sha256": service.catalog_sha256, "request_key": "domain-" + str(number),
+                        "context": context, "change": {"kind": "import", "format": "core-json",
+                            "source": service.store.put(_canonical(value), "input")}}, "rejected")
+                    self.assertIsNone(response["error"]["details_artifact"])
+            for format_ in ("core-workspace-json.v1", "hia-asm.v1"):
+                self.call(service, "hia_candidate", {
+                    "catalog_sha256": service.catalog_sha256, "request_key": "format-" + format_,
+                    "context": context, "change": {"kind": "import", "format": format_,
+                        "source": service.store.put(_canonical(document), "input")}}, "rejected")
+            with self.assertRaisesRegex(AgentRejected, "complete source pipeline"):
+                service._reject_hosted_execution()
+            with patch.object(service, "_slot_status_snapshot",
+                              side_effect=AssertionError("compile-only profile observed a slot")):
+                rejected = self.call(service, "hia_slot_status", {
+                    "catalog_sha256": service.catalog_sha256,
+                    "request_key": "pipeline-slot-refusal", "target_slot": "unused"}, "rejected")
+                self.assertEqual(rejected["error"]["code"], "E_HIA_COMPLETE_PIPELINE_PROFILE")
+            self.assertNotIn("validation_scalar_calls", service.profiles)
+            description = selected.description()
+            self.assertFalse(description["default_backend_changed"])
+            self.assertFalse(description["MCP_transport_qualification_claimed"])
+            self.assertNotIn("default_or_MCP_activated", description)
+        self.process_guard.assert_not_called()
+
+    def test_real_service_public_object_route_retains_originals_and_replays_after_restart(self):
+        with self.selected_service() as (service, selected, fixture):
+            # Several complete readbacks share one caller context. Its explicit
+            # lifetime leaves room for the enlarged current source inventory;
+            # the producer's original 20-second per-call limit is unchanged.
+            requests = self.requests(service, total_wall_ms=120000)
+            calls = []
+            with patch.object(custody, "_run", side_effect=self.observed_process(fixture, calls)):
+                emitted = self.call(service, "hia_emit", requests.emit_args)
+                self.assertEqual(len(calls), 1)
+                for name, args, response in (
+                    ("hia_candidate", requests.candidate_args, requests.candidate_response),
+                    ("hia_verify", requests.verify_args, requests.verify_response),
+                    ("hia_emit", requests.emit_args, emitted),
+                ):
+                    self.assertEqual(self.call(service, name, args), response)
+                service.close()
+                restarted = HIAAgentService(fixture.directory / "state", artifact_roots=(fixture.directory,))
+                try:
+                    for name, args, response in (
+                        ("hia_candidate", requests.candidate_args, requests.candidate_response),
+                        ("hia_verify", requests.verify_args, requests.verify_response),
+                        ("hia_emit", requests.emit_args, emitted),
+                    ):
+                        self.assertEqual(self.call(restarted, name, args), response)
+                    self.assertEqual(len(calls), 1)
+                    result = emitted["result"]
+                    record, data, objects, checked = bridge.read_build(
+                        restarted, result["build_receipt"], requests.context,
+                        result["native_artifact"], requests.candidate)
+                    self.assertEqual(data, self.object_raw)
+                    self.assertEqual(objects, (self.object_raw,))
+                    self.assertEqual(checked.canonical_bytes, verify_program(requests.raw).canonical_bytes)
+                    self.assertEqual(result["complete_pipeline_source_profile"], producer.PROFILE)
+                    self.assertEqual(result["codegen_backend"], selected.codegen_backend)
+                    self.assertFalse(result["native_execution_observed"])
+                    self.assertFalse(result["adopted"])
+                    info = bridge.candidate_inputs(
+                        restarted, requests.candidate, requests.context, fresh_admission=False)
+                    self.assertEqual(len(info["record"]["observations"]), 7)
+                    self.assertEqual(info["original_raw"], requests.raw)
+                    files, inventory = bridge._load_files(restarted, record["raw_build_files"])
+                    self.assertEqual(set(files), {"core.o", "workspace.receipt.json"})
+                    self.assertEqual(files["core.o"], self.object_raw)
+                    self.assertEqual(record["producer_receipt"], decode_data(files["workspace.receipt.json"]))
+                    self.assertEqual(record["producer_receipt_artifact"],
+                                     inventory["files"]["workspace.receipt.json"]["artifact"])
+                    inner = record["producer_receipt"]
+                    self.assertEqual(inner["operator_manifest"], fixture.manifest)
+                    self.assertTrue(inner["capture"]["source_control_observation"])
+                    for flag in ("generated_object_executed", "operator_pin_is_correctness_proof",
+                                 "machine_refinement_proved", "installed_worker_qualified",
+                                 "Agent_MCP_integrated"):
+                        self.assertIs(inner["source_export"][flag], False)
+                    self.assertIs(record["inner_stream_bodies_retained"], False)
+                    self.assertNotIn("stderr", inner["capture"])
+                    self.assertEqual(inner["capture"]["stderr_sha256"], sha256(b"").hexdigest())
+                    self.assertEqual(calls[0]["wire"], info["admission"].workspace_raw)
+                    self.assertEqual(len(calls), 1)
+                finally:
+                    restarted.close()
+        self.process_guard.assert_not_called()
+
+    def test_retained_build_requires_nonempty_same_subject_admission_and_exact_bytes(self):
+        with self.selected_service() as (service, selected, fixture):
+            requests = self.requests(service, total_wall_ms=120000)
+            calls = []
+            with patch.object(custody, "_run", side_effect=self.observed_process(fixture, calls)):
+                result = self.call(service, "hia_emit", requests.emit_args)["result"]
+            record, _, _, _ = bridge.read_build(
+                service, result["build_receipt"], requests.context,
+                result["native_artifact"], requests.candidate)
+            wrong_context = self.call(service, "hia_context", self.context_request(
+                service, "other-context"))["result"]["context"]
+            receipt, _ = service.store.get_json(requests.emit_args["verification_receipts"][0])
+            cross = deepcopy(receipt)
+            cross["context"] = wrong_context
+            cross_ref = service.store.json(cross, "verification-receipt")
+            failed = deepcopy(receipt)
+            failed["checks"][0]["status"] = "refuted"
+            failed_ref = service.store.json(failed, "verification-receipt")
+            for name, replacement in (
+                ("empty", []), ("missing", None), ("cross-context", [cross_ref]),
+                ("not-proved", [failed_ref]),
+            ):
+                altered = deepcopy(record)
+                if replacement is None:
+                    altered.pop("verification_receipts")
+                else:
+                    altered["verification_receipts"] = replacement
+                altered_ref = service.store.json(altered, "build-receipt")
+                with self.subTest(name=name), self.assertRaises(AgentRejected) as rejected:
+                    bridge.read_build(service, altered_ref, requests.context,
+                                      result["native_artifact"], requests.candidate)
+                if name == "not-proved":
+                    # The enum is valid; the retained proof consumer rejects
+                    # a non-proved Core conclusion before the outer gate.
+                    self.assertIn("Core admission evidence differs", str(rejected.exception))
+            info = bridge.candidate_inputs(service, requests.candidate, requests.context,
+                                          fresh_admission=False)
+            files, _ = bridge._load_files(service, record["raw_build_files"])
+            changed = dict(files)
+            inner = decode_data(changed["workspace.receipt.json"])
+            inner["source_export"]["Agent_MCP_integrated"] = True
+            changed["workspace.receipt.json"] = _canonical(inner)
+            with self.assertRaises(AgentRejected):
+                bridge._validate_files(service, info, changed)
+            incomplete = bridge._retain_files(service, files, complete=False)
+            with self.assertRaises(AgentRejected):
+                bridge._load_files(service, incomplete)
+            changed = dict(files, **{"core.o": public_controls._object(export="another")})
+            with self.assertRaises(AgentRejected):
+                bridge._validate_files(service, info, changed)
+            for field in OPERATOR_FIELDS:
+                args = {**requests.emit_args, "request_key": "caller-" + field, field: "forbidden"}
+                self.call(service, "hia_emit", args, "rejected")
+            self.assertEqual(len(calls), 1)
+        self.process_guard.assert_not_called()
+
+    def test_refusals_and_publication_failure_retain_actual_capture_and_first_cause(self):
+        for returncode, expected in ((2, CoreModuleRejected), (3, OverflowError)):
+            with self.subTest(returncode=returncode), self.selected_service() as (service, selected, fixture):
+                requests = self.requests(service)
+                capture = {"returncode": returncode, "stdin_written_bytes": 0,
+                    "stdout_bytes_retained": 2, "stdout_sha256": sha256(b"\x7fE").hexdigest(),
+                    "stderr_bytes_retained": 4, "stderr_sha256": sha256(b"fail").hexdigest(),
+                    "stdout_complete": False, "stderr_complete": False, "leader_reaped": True}
+                original = custody.SelfhostBuildRejected("E_HIA_SELFHOST_COMPILE", "controlled refusal")
+                original.capture = capture
+                with patch.object(custody, "_run", side_effect=original):
+                    with self.assertRaises(expected) as caught:
+                        bridge.emit_candidate(service, requests.emit_args)
+                self.assertIs(caught.exception.__cause__, original)
+                self.assertIs(caught.exception.pipeline_capture, capture)
+                diagnostic, _ = service.store.get_json(caught.exception.details_artifact)
+                self.assertEqual(diagnostic["pipeline_capture"], capture)
+                self.assertEqual(diagnostic["error"]["type"], expected.__name__)
+                self.assertFalse(diagnostic["inner_stream_bodies_retained"])
+                self.assertNotIn("stderr", diagnostic)
+                self.assertFalse((Path(diagnostic["retained_private_directory"]) / "payload").exists())
+        with self.selected_service() as (service, selected, fixture):
+            requests = self.requests(service)
+            actual_publish = publication.publish_verified
+            original = OSError("controlled second publication failure")
+            publications, calls = [], []
+
+            def publish(*args, **kwargs):
+                publications.append((args, kwargs))
+                if len(publications) == 2:
+                    raise original
+                return actual_publish(*args, **kwargs)
+
+            with patch.object(custody, "_run", side_effect=self.observed_process(fixture, calls)), \
+                    patch.object(publication, "publish_verified", side_effect=publish):
+                with self.assertRaises(OSError) as caught:
+                    bridge.emit_candidate(service, requests.emit_args)
+            self.assertIs(caught.exception, original)
+            self.assertEqual(len(publications), 2)
+            self.assertEqual(len(calls), 1)
+            diagnostic, _ = service.store.get_json(original.details_artifact)
+            self.assertFalse((Path(diagnostic["retained_private_directory"]) / "payload").exists())
+            self.assertTrue(diagnostic["pipeline_capture"]["source_control_observation"])
+            self.assertFalse(diagnostic["inner_stream_bodies_retained"])
+        self.process_guard.assert_not_called()
+
+    def test_preparation_time_is_charged_and_expiry_precedes_public_api(self):
+        with self.selected_service() as (service, selected, fixture):
+            raw = _canonical(public_controls._program())
+            original_check = producer.CompletePipelineProducer.check_selection
+            now = [100.0]
+
+            def six_seconds(instance):
+                original_check(instance)
+                now[0] += 6.0
+
+            with patch.object(time, "monotonic", side_effect=lambda: now[0]), \
+                    patch.object(producer.CompletePipelineProducer, "check_selection", new=six_seconds), \
+                    patch.object(api, "build_core_pipeline_object", return_value="controlled") as public:
+                self.assertEqual(selected.build_core(raw, fixture.directory / "not-created",
+                                                     timeout_seconds=20), "controlled")
+                self.assertEqual(public.call_count, 1)
+                self.assertEqual(public.call_args.kwargs["timeout_seconds"], 14.0)
+            now[0] = 100.0
+
+            def exhausted(instance):
+                original_check(instance)
+                now[0] += 20.0
+
+            with patch.object(time, "monotonic", side_effect=lambda: now[0]), \
+                    patch.object(producer.CompletePipelineProducer, "check_selection", new=exhausted), \
+                    patch.object(api, "build_core_pipeline_object",
+                                 side_effect=AssertionError("expired work reached public API")) as public:
+                with self.assertRaises(TimeoutError):
+                    selected.build_core(raw, fixture.directory / "not-created", timeout_seconds=20)
+                now[0] = 100.0
+                with self.assertRaises(TimeoutError):
+                    selected.admit_core(raw, entry="main", timeout_seconds=20)
+                public.assert_not_called()
+            for value in (0, -1, 20.001, float("inf"), float("nan"), True):
+                with self.subTest(value=value), self.assertRaises(ValueError):
+                    selected.build_core(raw, fixture.directory / "not-created", timeout_seconds=value)
+            context = self.call(service, "hia_context", self.context_request(
+                service, "expired-context"))["result"]["context"]
+            service.store.db.execute("UPDATE contexts SET created_ns=? WHERE id=?",
+                                     ("0", context["id"]))
+            source_ref = service.store.put(raw, "input")
+            with patch.object(producer.CompletePipelineProducer, "admit_core",
+                              side_effect=AssertionError("expired context reached admission")), \
+                    patch.object(api, "build_core_pipeline_object",
+                                 side_effect=AssertionError("expired context reached public API")):
+                response = self.call(service, "hia_candidate", {
+                    "catalog_sha256": service.catalog_sha256, "request_key": "expired-candidate",
+                    "context": context, "change": {
+                        "kind": "import", "format": "core-json", "source": source_ref}}, "rejected")
+                self.assertEqual(response["error"]["code"], "E_HIA_BUDGET")
+        self.process_guard.assert_not_called()
+
+    def test_fresh_originals_lifetime_and_bounded_failure_inventory_are_required(self):
+        with self.selected_service() as (service, selected, fixture):
+            captured = copy_context()
+            with self.assertRaises(ValueError):
+                with producer.complete_pipeline_producer_scope(producer.PROFILE, **fixture.kwargs):
+                    self.fail("nested selection accepted")
+        with self.assertRaisesRegex(ValueError, "lifetime"):
+            captured.run(selected.check_selection)
+        with self.assertRaises(ValueError):
+            with self.selected_service() as (service, selected, fixture):
+                # Keep the same path but change one original byte. Fresh source
+                # authority and original owner snapshots must reject the file.
+                with Path(fixture.kwargs["cold_report"]).open("ab") as stream:
+                    stream.write(b" ")
+                selected.check_selection()
+        with tempfile.TemporaryDirectory(prefix="complete-agent-cold-refusal-") as temporary:
+            fixture = self.fixture(Path(temporary))
+            report = deepcopy(fixture.cold)
+            report["checks"]["nested_full_qualification_pass"] = False
+            raw = _canonical(report)
+            Path(fixture.kwargs["cold_report"]).write_bytes(raw)
+            manifest = deepcopy(fixture.manifest)
+            manifest["cold_report_sha256"] = sha256(raw).hexdigest()
+            manifest_raw = _canonical(manifest)
+            Path(fixture.kwargs["manifest"]).write_bytes(manifest_raw)
+            kwargs = {**fixture.kwargs, "cold_report_sha256": sha256(raw).hexdigest(),
+                      "manifest_sha256": sha256(manifest_raw).hexdigest()}
+            with self.assertRaisesRegex(ValueError, "cold qualification"):
+                with producer.complete_pipeline_producer_scope(producer.PROFILE, **kwargs):
+                    self.fail("incomplete cold report accepted")
+        observed = []
+
+        def entries():
+            for name in ("core.o", "workspace.receipt.json", "unexpected-third", "must-not-read"):
+                observed.append(name)
+                if len(observed) > 3:
+                    raise AssertionError("failure inventory exceeded its bounded extra name")
+                yield SimpleNamespace(name=name)
+
+        with patch.object(bridge, "stable_read", side_effect=AssertionError("oversized inventory read a file")):
+            with self.assertRaises(AgentRejected):
+                bridge._read_files(SimpleNamespace(iterdir=entries), complete=False)
+        self.assertEqual(observed, ["core.o", "workspace.receipt.json", "unexpected-third"])
+        self.process_guard.assert_not_called()
+
+
+class CompletePipelineAgentNativeTests(unittest.TestCase):
+    """Actual isolated workers and native compilation; no controlled process edge."""
+
+    def test_actual_cold_bound_worker_object_and_fresh_process_replay(self):
+        from hepta.hia_agent_store import AgentStore
+
+        cold_name = os.environ.get("HEPTA_HIA_CORE_MODULE_GRAPH_COLD_REPORT")
+        evidence_name = os.environ.get("HEPTA_HIA_COMPLETE_PIPELINE_AGENT_EVIDENCE")
+        self.assertTrue(cold_name, "completed matching-source cold report required; no skip/fallback")
+        self.assertTrue(evidence_name, "new explicit native Agent evidence directory required")
+        tracer = shutil.which("strace")
+        self.assertTrue(tracer, "strace must observe actual compiler exec and replay without exec")
+        self.assertFalse([name for name, value in os.environ.items()
+                          if name.startswith("HEPTA_HIA_") and name.endswith("_MANIFEST") and value],
+                         "the explicit source route refuses ambient producer/helper selectors")
+        cold = Path(cold_name).resolve(strict=True)
+        evidence = Path(evidence_name).absolute()
+        self.assertEqual(evidence.parent.resolve(strict=True), evidence.parent)
+        self.assertFalse(evidence.exists())
+        evidence.mkdir(mode=0o700)
+        sources = builder.current_sources()
+        cold_raw = cold.read_bytes()
+        cold_value = json.loads(cold_raw)
+        nested_path = Path(cold_value["nested_report"])
+        nested_raw = nested_path.read_bytes()
+        compiler = Path(json.loads(nested_raw)["generations"][-1]["produced_image"])
+        compiler_raw = compiler.read_bytes()
+        result = {
+            "schema": "hepta.hia.complete-pipeline-agent-native-integration.v1",
+            "status": "STARTED", "source_manifest": sources,
+            "cold_report_sha256": sha256(cold_raw).hexdigest(),
+            "nested_report_sha256": sha256(nested_raw).hexdigest(),
+            "compiler_sha256": sha256(compiler_raw).hexdigest(),
+            "generated_object_executed": False, "machine_refinement_proved": False,
+            "MCP_transport_qualified": False, "whole_worker_self_hosted": False,
+            "worker_observations": [],
+        }
+        result_path = evidence / "native-result.json"
+        for name, raw in (("cold-report.json", cold_raw), ("nested-report.json", nested_raw)):
+            _write(evidence / name, raw)
+
+        def preserve_result():
+            result_path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+
+        preserve_result()
+        try:
+            executable = builder.build(evidence / "pipeline", compiler, cold)
+            manifest = executable.parent / "build.json"
+            manifest_raw, executable_raw = manifest.read_bytes(), executable.read_bytes()
+            manifest_pin = sha256(manifest_raw).hexdigest()
+            selection = [
+                "--complete-pipeline-source-profile", producer.PROFILE,
+                "--complete-pipeline-source-root", str(ROOT),
+                "--complete-pipeline-source-manifest", str(manifest),
+                "--complete-pipeline-source-manifest-sha256", manifest_pin,
+                "--complete-pipeline-source-cold-report", str(cold),
+                "--complete-pipeline-source-cold-report-sha256", sha256(cold_raw).hexdigest(),
+            ]
+            launcher = ROOT / "tools/run_hia_complete_pipeline_source_worker.py"
+            base = [sys.executable, "-I", "-B", str(launcher), *selection]
+            observations = result["worker_observations"]
+
+            def run_worker(label, options, raw=b"", *, compiler_entries=0):
+                prefix = evidence / (str(len(observations)).zfill(2) + "-" + label)
+                trace_path = prefix.with_suffix(".execve")
+                command = [tracer, "-f", "-qq", "-e", "trace=execve,execveat",
+                           "-o", str(trace_path), *base, *options]
+                _write(prefix.with_suffix(".request.json"), raw)
+                started = time.monotonic()
+                child = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                         stderr=subprocess.PIPE, cwd=evidence, start_new_session=True)
+                try:
+                    stdout, stderr = child.communicate(raw, timeout=90)
+                except subprocess.TimeoutExpired:
+                    os.killpg(child.pid, signal.SIGKILL)
+                    stdout, stderr = child.communicate()
+                    _write(prefix.with_suffix(".stdout"), stdout)
+                    _write(prefix.with_suffix(".stderr"), stderr)
+                    raise
+                _write(prefix.with_suffix(".stdout"), stdout)
+                _write(prefix.with_suffix(".stderr"), stderr)
+                trace_raw = trace_path.read_bytes()
+                trace = trace_raw.decode("utf-8", "strict")
+                entries = [line for line in trace.splitlines()
+                           if re.search(r'execve\("/proc/self/fd/[0-9]+"', line)]
+                observation = {
+                    "label": label, "command": command, "pid": child.pid,
+                    "returncode": child.returncode, "wall_seconds": time.monotonic() - started,
+                    "request_sha256": sha256(raw).hexdigest(),
+                    "stdout_sha256": sha256(stdout).hexdigest(),
+                    "stderr_sha256": sha256(stderr).hexdigest(),
+                    "trace_sha256": sha256(trace_raw).hexdigest(),
+                    "native_compiler_exec_count": len(entries),
+                }
+                observations.append(observation)
+                preserve_result()
+                self.assertEqual(child.returncode, 0, (label, stdout[-4096:], stderr[-4096:]))
+                self.assertEqual(stderr, b"", label)
+                self.assertEqual(len(entries), compiler_entries, (label, trace))
+                self.assertTrue(all(line.rstrip().endswith("= 0") for line in entries), trace)
+                self.assertLessEqual(len(stdout), 8 << 20)
+                return decode_data(stdout)
+
+            identities = run_worker("installation", ["--installation-manifest"])
+            self.assertEqual(identities["catalog_sha256"], contract.catalog()[1])
+            pins = [item for name in ("worker", "backend", "catalog")
+                    for item in ("--expected-" + name + "-sha256", identities[name + "_sha256"])]
+            state = evidence / "state"
+            profile_pin = sha256(_canonical(dict(zip(OPERATOR_FIELDS, selection[1::2])))).hexdigest()
+            requests = []
+
+            def call(label, tool, arguments, *, compiler_entries=0):
+                request = {"schema": "hia-agent-worker-request-v1", "tool": tool,
+                           "arguments": arguments, "profile_sha256": profile_pin,
+                           "catalog_sha256": identities["catalog_sha256"]}
+                request["request_sha256"] = sha256(wire(request)).hexdigest()
+                report = run_worker(label, ["--state-root", str(state), "--request-json-stdin", *pins],
+                                    wire(request), compiler_entries=compiler_entries)
+                self.assertEqual(report["schema"], "hia-agent-worker-report-v1")
+                self.assertIs(report["complete"], True)
+                for name in ("tool", "request_sha256", "profile_sha256", "catalog_sha256"):
+                    self.assertEqual(report[name], request[name], (label, name))
+                for name in ("worker_sha256", "backend_sha256"):
+                    self.assertEqual(report[name], identities[name], (label, name))
+                self.assertEqual(report["response"]["status"], "completed", report)
+                requests.append((tool, deepcopy(arguments), deepcopy(report["response"])))
+                return report["response"]
+
+            described = call("describe", "hia_describe", {"section": "manifest"})
+            store = AgentStore(state)
+            try:
+                issued, _ = store.get_json(described["result"]["manifest"])
+                examples, _ = store.get_json(issued["resources"]["examples"])
+            finally:
+                store.close()
+            profiles = issued["profiles"]
+            common = {"catalog_sha256": identities["catalog_sha256"]}
+
+            def artifact(label, value):
+                response = call(label, "hia_artifact", {**common, "request_key": label,
+                    "artifact_profile": profiles["artifact"],
+                    "source": {"kind": "utf8", "text": _canonical(value).decode()}})
+                return response["result"]["artifact"]
+
+            workload = artifact("workload", {"schema": "hepta.hia.agent.compile-only-workload.v1", "entry": "main"})
+            objective = artifact("objective", examples["objective"])
+            costs = artifact("costs", examples["cost_policy"])
+            original_core = _canonical(public_controls._program())
+            core = artifact("core", json.loads(original_core))
+            context = call("context", "hia_context", {**common, "request_key": "native-context",
+                "compiler_profile": profiles["compiler"], "target_profile": profiles["target"],
+                "baseline_program": None, "workload": workload, "objective": objective,
+                "budget": {"max_candidates": 16, "max_model_tokens": 0,
+                    "max_total_wall_ms": 600000, "max_native_wall_ms": 20000,
+                    "max_memory_bytes": str(256 << 20), "cost_policy": costs}})["result"]["context"]
+            candidate_args = {**common, "request_key": "native-candidate", "context": context,
+                              "change": {"kind": "import", "format": "core-json", "source": core}}
+            candidate_response = call("candidate", "hia_candidate", candidate_args)
+            candidate = candidate_response["result"]["candidate"]
+            verify_args = {**common, "request_key": "native-verify", "context": context,
+                "candidate": candidate, "base_program": None, "validation_profile": profiles["validation"],
+                "subject": {"kind": "core"}, "claims": ["core_admission"]}
+            verified = call("verify", "hia_verify", verify_args)
+            emit_args = {**common, "request_key": "native-emit", "context": context, "candidate": candidate,
+                "backend_profile": profiles["backend"], "output_kind": "object",
+                "codegen": {"kind": "canonical", "lowering_profile": profiles["lowering"]},
+                "verification_receipts": [verified["result"]["verification_receipt"]]}
+            emitted = call("emit", "hia_emit", emit_args, compiler_entries=1)
+            for label, tool, arguments, original in (
+                    ("candidate-replay", "hia_candidate", candidate_args, candidate_response),
+                    ("verify-replay", "hia_verify", verify_args, verified),
+                    ("emit-replay", "hia_emit", emit_args, emitted)):
+                self.assertEqual(call(label, tool, arguments), original)
+            store = AgentStore(state)
+            try:
+                retained, _ = store.get_json(emitted["result"]["build_receipt"], kind="build-receipt")
+                object_raw, _ = store.get(emitted["result"]["native_artifact"], kind="native")
+                receipt_raw, _ = store.get(retained["producer_receipt_artifact"], kind="complete-pipeline-build-raw")
+            finally:
+                store.close()
+            receipt = decode_data(receipt_raw)
+            self.assertEqual(retained["producer_receipt"], receipt)
+            self.assertEqual(receipt["operator_manifest"], json.loads(manifest_raw))
+            self.assertEqual(receipt["output_sha256"], sha256(object_raw).hexdigest())
+            self.assertEqual(receipt["manifest_sha256"], manifest_pin)
+            self.assertEqual(receipt["binary_inventory"], {"defined": ["main"], "undefined": []})
+            capture = receipt["capture"]
+            self.assertEqual(capture["execution"], "sealed-memfd-exec")
+            self.assertEqual(capture["returncode"], 0)
+            self.assertEqual(capture["stdout_sha256"], sha256(object_raw).hexdigest())
+            self.assertEqual(capture["runtime_executable_dependencies"], [])
+            self.assertTrue(all(capture[name] is True for name in ("stdout_complete", "stderr_complete", "leader_reaped")))
+            self.assertNotIn("source_control_observation", capture)
+            self.assertTrue(object_raw.startswith(b"\x7fELF\x02\x01\x01"))
+            self.assertEqual(sum(item["native_compiler_exec_count"] for item in observations), 1)
+            self.assertEqual(len({item["pid"] for item in observations}), len(observations))
+            self.assertEqual(builder.current_sources(), sources)
+            for path, raw in ((cold, cold_raw), (nested_path, nested_raw), (compiler, compiler_raw),
+                              (manifest, manifest_raw), (executable, executable_raw)):
+                self.assertEqual(path.read_bytes(), raw)
+            _write(evidence / "core.o", object_raw)
+            _write(evidence / "workspace.receipt.json", receipt_raw)
+            result.update(status="ACTUAL_NATIVE_AGENT_OBJECT_AND_RESTART_REPLAY_PASS",
+                          identities=identities, manifest_sha256=manifest_pin,
+                          executable_sha256=sha256(executable_raw).hexdigest(),
+                          object_sha256=sha256(object_raw).hexdigest(),
+                          receipt_sha256=sha256(receipt_raw).hexdigest(),
+                          compiler_exec_count=1, fresh_worker_replays=3,
+                          capture=capture)
+            preserve_result()
+        except BaseException as error:
+            result.update(status="FAILURE", error_type=type(error).__name__, error=str(error))
+            try:
+                preserve_result()
+            except BaseException as preserve_error:
+                error.add_note("native Agent result preservation failed: " + str(preserve_error))
+            raise
+
+
+if __name__ == "__main__":
+    unittest.main()

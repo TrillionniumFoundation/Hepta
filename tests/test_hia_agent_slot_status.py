@@ -332,6 +332,29 @@ class SlotStatusSourceTests(SlotStatusCases, unittest.TestCase):
         catalog = json.loads((ROOT / "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json").read_bytes())
         self.assertEqual(len(catalog["tools"]), 12)
         original_tools = deepcopy(catalog["tools"][:11])
+        # The source-object extension has an explicit selected branch. Restore
+        # only its complete original else and exact appended descriptions so
+        # the same historical object hash still guards all default contracts.
+        suffixes = {
+            "hia_candidate": " A separate operator-pinned complete-pipeline source profile imports primitive-v8 core-json only and retains one closed workspace with the exact source, cold report, pipeline manifest and executable originals. No tool argument selects these paths or grants execution authority.",
+            "hia_verify": " The complete-pipeline source object profile supports only Core admission with a core subject and no base. This performs no native entry and proves no machine refinement.",
+            "hia_emit": " The complete-pipeline source object profile calls build_core_pipeline_object under its unchanged public deadline, returning hia-native-complete-pipeline-source for an unexecuted canonical object. Both original output files and all inner limitations survive in the outer build receipt. Inner capture metadata is retained without inventing stderr bodies. Replay does not recompile; evaluate, adopt and rollback remain unsupported.",
+        }
+        for tool in original_tools:
+            if tool["name"] in suffixes:
+                suffix = suffixes[tool["name"]]
+                self.assertTrue(tool["description"].endswith(suffix))
+                tool["description"] = tool["description"][:-len(suffix)]
+            if tool["name"] in ("hia_verify", "hia_emit"):
+                selected = tool["outputSchema"]["properties"]["result"]
+                self.assertEqual(len(selected["allOf"]), 1)
+                branch = selected["allOf"][0]
+                self.assertEqual(set(branch), {"if", "then", "else"})
+                self.assertEqual(branch["if"], {"required": ["complete_pipeline_source_profile"]})
+                self.assertEqual(branch["then"]["required"],
+                                 ["complete_pipeline_source_profile", "target_triple", "object_format"])
+                self.assertNotIn("complete_pipeline_source_profile", branch["else"]["properties"])
+                tool["outputSchema"]["properties"]["result"] = branch["else"]
         verify = next(tool for tool in original_tools if tool["name"] == "hia_verify")
         result = verify["outputSchema"]["properties"]["result"]
         method_paths = (
@@ -356,6 +379,7 @@ class SlotStatusSourceTests(SlotStatusCases, unittest.TestCase):
         service = HIAAgentService.__new__(HIAAgentService)
         service.typed_workspace = object()
         service.hosted_scalar = None
+        service.complete_pipeline_source = None
         with self.assertRaises(AgentRejected) as error:
             service._observe_slot("live", lambda _slot: self.fail("unsupported profile read a slot"))
         self.assertEqual(error.exception.code, "E_HIA_TYPED_WORKSPACE_PROFILE")

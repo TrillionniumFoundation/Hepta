@@ -1,16 +1,16 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "96718468897a64b9518bb886ce846f23319c9f446d4f87f97e67d57607abe771",
+  "catalog_sha256": "4a5af01c70c6b7ff4161b9c359698aa60c591b4f34b0904aaffcd9528c398abf",
   "document_sha256": "344ce2d9ca5c5ce4f99fd8d2a770a7c155ef836132db69b25f9e7baea15d4f24",
-  "generator_sha256": "c8da1fd6664e289677df086b58ff1c351d4512af1cbed4393da92a8487018206",
+  "generator_sha256": "38ab7dbabbbe715cdafeec7639d962eefdc36b37ffeb00057396cd8e9d636c92",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
     "status": "not_run"
   },
   "tool_count": 12,
   "schema_count": 24,
-  "check_count": 317,
+  "check_count": 344,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -1569,6 +1569,141 @@
     },
     {
       "case": "slot_status.no_foreign_slot_ledger_opcode",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.complete_pipeline_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_emit.pipeline_require_complete_pipeline_source_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.pipeline_require_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.pipeline_require_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.pipeline_reject_typed_scalar_workspace_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.pipeline_reject_hosted_scalar_object_owner_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.pipeline_reject_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.pipeline_reject_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.complete_pipeline_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_verify.pipeline_require_complete_pipeline_source_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.pipeline_require_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.pipeline_require_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.pipeline_reject_typed_scalar_workspace_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.pipeline_reject_hosted_scalar_object_owner_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.pipeline_reject_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.pipeline_reject_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.pipeline_reject_codegen_backend",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.pipeline_reject_linker_used",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.pipeline_reject_native_execution_observed",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.pipeline_reject_adopted",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.pipeline_reject_machine_refinement",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.pipeline_reject_caller_complete_pipeline_source_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.pipeline_reject_caller_complete_pipeline_source_root",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.pipeline_reject_caller_complete_pipeline_source_manifest",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.pipeline_reject_caller_complete_pipeline_source_manifest_sha256",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.pipeline_reject_caller_complete_pipeline_source_cold_report",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.pipeline_reject_caller_complete_pipeline_source_cold_report_sha256",
       "passed": true,
       "expected": "reject"
     }

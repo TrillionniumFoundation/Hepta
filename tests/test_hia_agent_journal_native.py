@@ -102,6 +102,23 @@ class JournalSourceTests(unittest.TestCase):
         self.assertEqual(len(emissions), 1, 'unique Typed replay emission branch required')
         self.assertIn(typed_assignment, emissions[0].body)
         typed_receipt_field = typed_call.args[3].slice
+        # The new complete-pipeline replay is a separately named data-only
+        # bridge. Admit only its exact selected/completed call and local import.
+        pipeline_expected = ast.parse(
+            "if self.complete_pipeline_source is not None and cached.get('status') == 'completed':\n"
+            "    from .hia_complete_pipeline_agent import replay\n"
+            "    replay(self, tool, cached['result'], arguments)\n").body[0]
+        pipeline_shape = ast.dump(pipeline_expected, include_attributes=False)
+        pipeline_nodes = [node for node in ast.walk(tree) if isinstance(node, ast.If)
+                          and ast.dump(node, include_attributes=False) == pipeline_shape]
+        self.assertEqual(len(pipeline_nodes), 1, 'exact selected completed pipeline replay required')
+        pipeline_imports = [node for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)
+                            and any(alias.name == 'replay' for alias in node.names)]
+        self.assertEqual(pipeline_imports, [pipeline_nodes[0].body[0]])
+        pipeline_names = [node for node in ast.walk(tree)
+                          if isinstance(node, ast.Name) and node.id == 'replay']
+        self.assertEqual(pipeline_names, [pipeline_nodes[0].body[1].value.func],
+                         'one unshadowed complete-pipeline replay call is required')
         for node in ast.walk(tree):
             if node is receipt_field or node is typed_receipt_field:
                 continue
@@ -236,6 +253,17 @@ class JournalSourceTests(unittest.TestCase):
                 'import', lambda node: setattr(node, 'level', 0)),
             'shadowed-typed-reader': appended('read_build = object()'),
             'misplaced-typed-read': misplaced_typed_read(),
+            'wrong-pipeline-owner': source.replace(
+                "self.complete_pipeline_source is not None and cached.get(\"status\") == \"completed\"",
+                "self.typed_workspace is not None and cached.get(\"status\") == \"completed\""),
+            'wrong-pipeline-import': source.replace(
+                "from .hia_complete_pipeline_agent import replay",
+                "from .hia_typed_workspace_agent import replay"),
+            'wrong-pipeline-arguments': source.replace(
+                'replay(self, tool, cached["result"], arguments)',
+                'replay(self, tool, arguments, cached["result"])'),
+            'misplaced-pipeline-replay': appended("replay(self, tool, cached['result'], arguments)"),
+
         }
         for name, changed in controls.items():
             with self.subTest(name=name), self.assertRaises(AssertionError):

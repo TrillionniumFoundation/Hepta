@@ -65,6 +65,16 @@ def main(argv=None):
     parser.add_argument("--typed-scalar-workspace-object-manifest-sha256")
     parser.add_argument("--typed-scalar-workspace-linker-manifest")
     parser.add_argument("--typed-scalar-workspace-linker-manifest-sha256")
+    from .hia_complete_pipeline_producer import (
+        PROFILE as COMPLETE_PIPELINE_SOURCE_PROFILE, ROOT as COMPLETE_PIPELINE_SOURCE_ROOT,
+        complete_pipeline_producer_scope,
+    )
+    parser.add_argument("--complete-pipeline-source-profile", choices=(COMPLETE_PIPELINE_SOURCE_PROFILE,))
+    parser.add_argument("--complete-pipeline-source-root")
+    parser.add_argument("--complete-pipeline-source-manifest")
+    parser.add_argument("--complete-pipeline-source-manifest-sha256")
+    parser.add_argument("--complete-pipeline-source-cold-report")
+    parser.add_argument("--complete-pipeline-source-cold-report-sha256")
     args = parser.parse_args(argv)
     from .hia_native_helpers import native_helpers_scope
     from .hia_compiler_producer import compiler_producer_scope
@@ -88,6 +98,35 @@ def main(argv=None):
             args.typed_scalar_workspace_object_manifest_sha256,
             args.typed_scalar_workspace_linker_manifest,
             args.typed_scalar_workspace_linker_manifest_sha256)
+        pipeline_fields = (args.complete_pipeline_source_profile, args.complete_pipeline_source_root,
+            args.complete_pipeline_source_manifest, args.complete_pipeline_source_manifest_sha256,
+            args.complete_pipeline_source_cold_report, args.complete_pipeline_source_cold_report_sha256)
+        if any(value is not None for value in pipeline_fields):
+            from pathlib import Path
+            if not all(type(value) is str and value for value in pipeline_fields):
+                raise ValueError("complete source pipeline requires all six explicit operator fields")
+            root = Path(args.complete_pipeline_source_root)
+            if (not root.is_absolute() or root != root.resolve(strict=True)
+                    or root != COMPLETE_PIPELINE_SOURCE_ROOT or not root.is_dir()):
+                raise ValueError("complete pipeline root differs from the actual source export")
+            other_selections = (
+                args.native_helpers_manifest, args.expected_native_helpers_sha256,
+                args.selfhost_compiler_manifest, args.selfhost_compiler_sha256,
+                args.selfhost_delivery_profile, args.selfhost_execution_profile,
+                args.hosted_scalar_object_profile, args.hosted_scalar_object_proof_profile,
+                args.selfhost_module_profile,
+            ) + owner_fields + core_fields + json_fields + packet_fields + typed_fields
+            if any(value is not None for value in other_selections):
+                raise ValueError("complete source pipeline is exclusive with every other producer")
+            # CLI fields are operator configuration. Do not erase ambient
+            # manifests or enter any legacy helper/producer scope here.
+            with complete_pipeline_producer_scope(args.complete_pipeline_source_profile,
+                    source_root=args.complete_pipeline_source_root,
+                    manifest=args.complete_pipeline_source_manifest,
+                    manifest_sha256=args.complete_pipeline_source_manifest_sha256,
+                    cold_report=args.complete_pipeline_source_cold_report,
+                    cold_report_sha256=args.complete_pipeline_source_cold_report_sha256):
+                return _reference_run(parser, args)
         typed_selected = any(value is not None for value in typed_fields)
         if typed_selected:
             if not all(type(value) is str and value for value in typed_fields):
