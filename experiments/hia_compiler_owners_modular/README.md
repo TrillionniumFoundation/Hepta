@@ -79,18 +79,24 @@ First run the existing strict cold replay and current-source owner qualification
 The strict entry retains the original 180-second cold limit and 3-second cleanup,
 checks the full nested qualification and matching source closure, rebuilds the
 four original fixed owners, and runs all five workspace cases. It has no
-development fallback. Then run the separate development reproduction:
+development fallback. Reproduce the complete modular owners from that same
+matching current-source cold report:
 
-    python -I -B experiments/hia_compiler_owners_modular/run_chain.py \
-      --development-compiler /absolute/new/source-workspace/owners-build/compiler.image.bin \
+    python -I -B experiments/hia_compiler_owners_modular/run_cold_chain.py \
+      --cold-report /absolute/new/cold.json \
       --output /absolute/new/modular-chain
 
-Only the exact 627,843-byte B3 with SHA-256
-515c38463d19e40c88f136b70386902d5dfc9b6cc7ca8ddd2f18bee7a702aa3a is admitted.
+This separate entry binds the complete original cold report and nested checks,
+all three actual B1/B2/B3 images, the current source inventory, and the four
+guarded seed outputs. Its compiler comes from those matching bytes; no additional
+compiler hash is allowed by a whitelist. The original run_chain.py development
+entry remains available only for the exact historical 627,843-byte compiler with
+SHA-256 515c38463d19e40c88f136b70386902d5dfc9b6cc7ca8ddd2f18bee7a702aa3a.
+It cannot select a different current compiler or grant a failed run cold status.
 Read the SHA-256 of the newly produced chain.json and owners-build/build-report.json
 and pass those exact digests to the behavior command:
 
-    python -I -B experiments/hia_compiler_owners_modular/run_behavior.py \
+    python -I -B experiments/hia_compiler_owners_modular/run_cold_behavior.py \
       --chain /absolute/new/modular-chain \
       --chain-report-sha256 <new-chain-report-sha256> \
       --original-owners-build /absolute/new/source-workspace/owners-build \
@@ -120,3 +126,33 @@ with the original fixed HIA source before applying its two operation extensions.
 Other authoring drift is still refused. The fragment and its source controls are
 included in the complete-owner source snapshot. No original V5 source, owner pin,
 capacity, execution budget, or default profile is changed.
+
+## Separate recursive and bool-result successor profile
+
+The additional recursive object preserves every original function, frame probe,
+resource-origin check and caller-owned result slot. Only its explicit profile
+admits ordinary non-tail self calls and mutual call SCCs. A second explicit
+extension admits bool results through the existing canonical bool normalizer;
+its matching frontend carries that result type across module imports. The
+original V5 sources, refusal behavior and fixed owner selection remain unchanged.
+
+The current merged authoring reproduces the complete recursive object, recursive
+bool object and bool frontend byte for byte, including their checked-in metadata.
+The ordinary compiler's corrected state reader is retained; these separate
+generators use the same narrowly frozen V5 authoring input described above.
+
+The new successor driver starts from the independently admitted current-cold G3
+chain, partitions all four complete current owner sources into four modules each,
+and requires G1, G2 and G3 images and linked payloads to be identical:
+
+    python -I -B experiments/hia_compiler_owners_modular/run_recursive_bool_chain.py \
+      --baseline-chain /absolute/new/modular-chain \
+      --baseline-report-sha256 <new-chain-report-sha256> \
+      --output /absolute/new/recursive-bool-chain
+
+It requests twelve fresh four-module compilations, with ten native owner calls
+per compilation under the unchanged 20/10/3 bounds. Source generation and complete
+baseline admission have separate end-to-end timing in the report. This command's
+new merged tree still needs its own actual three-generation run and G3 behavior
+qualification; earlier finite recursive and input-schema observations do not
+substitute for those results. No ordinary selector is changed by this driver.
