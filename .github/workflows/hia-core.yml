@@ -185,6 +185,7 @@ jobs:
               'tests.test_hia_core_json_frontend_native.CoreJsonFrontendHiaSourceTests',
               'tests.test_hia_selfhost.SelfhostSourceTests',
               'tests.test_hia_selfhost_call_graph_efficiency.CallGraphSourceTests',
+              'tests.test_hia_selfhost_identifier_efficiency.IdentifierSourceTests',
               'tests.test_hia_selfhost_contract.SelfhostContractTests',
               'tests.test_hia_selfhost_source_snapshot',
               'tests.test_hia_selfhost_failure_evidence',
@@ -541,6 +542,8 @@ jobs:
           --evidence-dir "$RUNNER_TEMP/hia-json-wire-callers"
       - name: Original call graph and native convergence controls
         run: python -B -m unittest tests.test_hia_selfhost_call_graph_efficiency.CallGraphNativeTests -v
+      - name: Original identifier bytes and native classification controls
+        run: python -B -m unittest tests.test_hia_selfhost_identifier_efficiency.IdentifierNativeTests -v
       - run: python -B tests/test_hia_selfhost_language_coverage.py --output "$RUNNER_TEMP/hia-language.json"
       - name: Explicit selfhost scalar execution, ownership and refusal gates
         env:
