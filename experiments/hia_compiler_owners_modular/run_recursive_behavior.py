@@ -371,7 +371,33 @@ def probe_stage(folder, request, files, compile_folder, is_deep, observer, trans
     return report
 
 
-def original_refusal(folder, kind, workspace, owners, owners_sha, observer, selection):
+def preserve_self_formals(workspace):
+    """A separate negative control retains formal order to reach the tail gate.
+
+    The original swapped-borrow case remains a separate rejection control. This
+    changes exactly the two mutbuf arguments of its one self call, retaining all
+    functions, instructions, declarations, module identities and other operands.
+    """
+    from experiments.hia_compiler_modules_v5_workspace.workspace_protocol import wire
+    value = json.loads(workspace)
+    changed = 0
+    for module in value["modules"]:
+        for function in module["core"]["functions"]:
+            for block in function["blocks"]:
+                for op in block["ops"]:
+                    if op["op"] == "call" and op["attrs"]["function"] == function["name"]:
+                        if len(op["args"]) != 5 or function["returns"] != ["u64"] or (
+                            [p["type"] for p in function["params"]] != ["readbuf", "mutbuf", "mutbuf", "u64", "u64"]
+                            or op["args"][1] == op["args"][2]):
+                            raise ValueError("fixed recursive negative control differs")
+                        op["args"][1], op["args"][2] = op["args"][2], op["args"][1]
+                        changed += 1
+    if changed != 1:
+        raise ValueError("one fixed self call required")
+    return wire(value)
+
+
+def original_refusal(folder, control, workspace, owners, owners_sha, observer, selection):
     folder.mkdir(mode=0o700)
     observer.save(folder / "workspace.json", workspace)
     command = [sys.executable, "-I", "-B",
@@ -392,13 +418,15 @@ def original_refusal(folder, kind, workspace, owners, owners_sha, observer, sele
     row = observed["observations"][-1]
     scratch = selection.capture_file(folder / "owned" / row["workspace_storage"], (1 << 20) + 32).raw[16:-16]
     code = struct.unpack_from("<Q", scratch, 40)[0]
-    observer.require(code == (59 if kind == "self-u64" else 56), "original tail-self or acyclic-call refusal differs")
+    expected = {"self-swapped-formals": 29, "self-preserved-formals": 59, "mutual-u64": 56}
+    observer.require(control in expected and code == expected[control],
+                     "original formal-origin, tail-self or acyclic-call refusal differs")
     output = selection.capture_file(folder / "owned" / row["output_storage"], (1 << 20) + 32).raw
     observer.require(row["role"] == "object" and output[16:-16] == b"\xa5" * (1 << 20),
                      "original recursive refusal changed output")
-    return {"case": kind, "status": value["status"], "native_entries": observed["completed_native_calls"],
+    return {"case": control, "status": value["status"], "native_entries": observed["completed_native_calls"],
             "native_returns": observed["completed_native_calls"], "report_sha256": observer.digest(captured.raw),
-            "original_error": code, "error": observed["error"]}
+            "workspace_sha256": observer.digest(workspace), "original_error": code, "error": observed["error"]}
 
 
 def run(chain_folder, chain_sha, source_owner, source_owner_sha, original_owners, original_owners_sha, output):
@@ -483,8 +511,11 @@ def run(chain_folder, chain_sha, source_owner, source_owner_sha, original_owners
                     "expected_process_failures": value["expected_process_failures"],
                     "report_sha256": observer.digest(observer.canonical(value)),
                     "original_budgets_preserved": True})
-        for kind in ("self-u64", "mutual-u64"):
-            value = original_refusal(output / ("original-V5-refusal-" + kind), kind, workspaces[kind],
+        controls = (("self-swapped-formals", workspaces["self-u64"]),
+                    ("self-preserved-formals", preserve_self_formals(workspaces["self-u64"])),
+                    ("mutual-u64", workspaces["mutual-u64"]))
+        for control, workspace in controls:
+            value = original_refusal(output / ("original-V5-refusal-" + control), control, workspace,
                 original_owners, original_owners_sha, observer, selection)
             retain("original_V5_refusals", value)
 
