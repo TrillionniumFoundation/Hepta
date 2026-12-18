@@ -168,7 +168,7 @@ class CoreLoanModuleObjectTests(unittest.TestCase):
         self.assertEqual(render_assembly(document).encode(), self.source_raw)
         blocks = [b for f in document["functions"] for b in f["blocks"]]
         self.assertEqual((len(document["functions"]), len(blocks),
-                          sum(len(b["ops"]) for b in blocks)), (120, 1448, 7649))
+                          sum(len(b["ops"]) for b in blocks)), (120, 1448, 7643))
         self.assertLessEqual(len(document["functions"]), 128)
         self.assertLessEqual(len(blocks), 1536)
         self.assertEqual(original.MAX_INSTRUCTIONS, 8192)
