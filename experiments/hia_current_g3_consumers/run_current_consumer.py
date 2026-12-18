@@ -101,8 +101,8 @@ def run(compiler_root, baseline, baseline_sha, generations, generations_sha,
     a = admission_module()
     root, output = compiler_root.resolve(strict=True), output.resolve()
     a.require(output != root and root not in output.parents
-            and output != HERE.parent.parent and HERE.parent.parent not in output.parents,
-            "fresh consumer evidence must be outside compiler and driver repositories")
+            and output != HERE and HERE not in output.parents,
+            "fresh consumer evidence must be outside compiler and driver source directories")
     output.mkdir(parents=True, mode=0o700, exist_ok=False)
     context = a.CurrentG3(root, baseline, baseline_sha, generations, generations_sha, output)
     observer, selection = context.observer, context.selection
