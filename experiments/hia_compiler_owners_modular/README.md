@@ -156,3 +156,40 @@ baseline admission have separate end-to-end timing in the report. This command's
 new merged tree still needs its own actual three-generation run and G3 behavior
 qualification; earlier finite recursive and input-schema observations do not
 substitute for those results. No ordinary selector is changed by this driver.
+
+Two separate behavior commands consume the actual final four images. Both first
+re-admit the original current-cold chain and reconcile all twelve recursive/bool
+generation receipts, selected predecessor bytes, guarded mutable files and
+complete linked outputs. The first repeats the original finite workspace,
+arithmetic and refusal matrix with the new G3 owners:
+
+    python -I -B experiments/hia_compiler_owners_modular/run_recursive_bool_baseline.py \
+      --baseline-chain /absolute/new/modular-chain \
+      --baseline-report-sha256 <new-original-chain-report-sha256> \
+      --generations /absolute/new/recursive-bool-chain \
+      --generations-report-sha256 <new-recursive-bool-chain-report-sha256> \
+      --original-owners-build /absolute/new/source-workspace/owners-build \
+      --original-owners-build-sha256 <new-owner-build-report-sha256> \
+      --output /absolute/new/recursive-bool-baseline
+
+The second retains the four complete self/mutual u64/u32 probe families and adds
+self/mutual bool results across imported calls. All six retain caller locals,
+swapped mutable borrows and a source read after each recursive call. Each uses
+25 normal inputs with independent full-buffer byte oracles and a separately
+owned deep-recursion failure. The physical probe invocation class and original
+stack probes are unchanged. Original V5 errors 29, 59 and 56, and current object
+errors 16, 25, 23 and 36, remain explicit refusal controls:
+
+    python -I -B experiments/hia_compiler_owners_modular/run_recursive_bool_behavior.py \
+      --baseline-chain /absolute/new/modular-chain \
+      --baseline-report-sha256 <new-original-chain-report-sha256> \
+      --generations /absolute/new/recursive-bool-chain \
+      --generations-report-sha256 <new-recursive-bool-chain-report-sha256> \
+      --original-owners-build /absolute/new/source-workspace/owners-build \
+      --original-owners-build-sha256 <new-owner-build-report-sha256> \
+      --output /absolute/new/recursive-bool-behavior
+
+The source probes pass complete Core and four-module SCC partition checks; the
+four older source documents are unchanged. These new G3 behavior commands still
+require actual native runs. A bounded deep-recursion process failure provides
+no all-input termination or per-call memory-safety proof.
