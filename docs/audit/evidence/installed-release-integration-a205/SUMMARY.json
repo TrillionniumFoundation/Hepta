@@ -1,0 +1,53 @@
+{
+  "schema": "hepta.hia.installed-release-integration-evidence.v1",
+  "qualified_source_commit": "b6e9339b6aea07a039a7999445ce363353e8081c",
+  "qualified_source_tree": "a7b16e7b7b958ee80ddeb9268b63b9ee93f9d157",
+  "actual_merge_parents": [
+    "4f531ada0265bb174d2bf68f3d9ecdba8be8a7bd",
+    "e8135d70116bd9894dd738e5cf7aca4a6b6cdca9"
+  ],
+  "actual_merge_base": "189e32e281e98b6de471a3b02a2bea3e0d7e300c",
+  "actual_mac_linux_and_pushed_git_trees_equal": true,
+  "generated_ledger": {
+    "bytes": 70936,
+    "sha256": "699fc626434ab5420a938e6565a05e8c71f2add1697e2c970908b331b48eb46d",
+    "matches_restored_original": true
+  },
+  "source_contract_sha256": "1b0b5ad2d451dc5203cb812f8a47d91d8b2ec5bd37befc6ae26da917ae1e5867",
+  "linux": {
+    "python": "3.12.16",
+    "source_tests": 73,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "status": "PASS",
+    "core_only_pass": true,
+    "contract_regeneration_and_check_pass": true,
+    "source_controls_log_sha256": "db3b72e70a2b291280da4e131e9adfaebf86043df1fa7ee8f30d061117ce46de",
+    "original_receipt_sha256": "81daa063c75a22f8dcdcbd07f2d3ca838f34c59558ecd943415449049905bf35"
+  },
+  "mac": {
+    "python": "3.14.3",
+    "source_tests": 73,
+    "failures": 2,
+    "errors": 1,
+    "skips": 5,
+    "status": "FAILED",
+    "job_id": "1a286de97c2-774e-3ea2",
+    "source_controls_log_sha256": "3ce07b56f548b498e697a1fd232a90400840c7dda88f03a788b827e68645d99f",
+    "original_receipt_sha256": "c1cb406de02d40b60afb211332654ddb915d8410e0a2d4d3aa185e11ce8b8336",
+    "observed_failures": [
+      "cold-output error ordering differs on the actual symbolic temporary path",
+      "Linux prctl/memfd capability refusal happens before the patched memfd error",
+      "Darwin assembler rejects the GNU as --64 transport comparison"
+    ],
+    "original_failures_and_skips_preserved": true
+  },
+  "current_tree_cold_qualification": false,
+  "current_tree_native_ledger_qualification": false,
+  "earlier_development_18_journal_9_helper_evidence_transferred": false,
+  "business_worker_execution": false,
+  "default_route_changed": false,
+  "old_stack_removal_qualified": false,
+  "next_required": "Fresh complete cold run of the final merged source, matching-cold ledger build, then actual journal and captured-helper controls with the newly produced image."
+}
