@@ -1,0 +1,213 @@
+{
+  "schema": "hepta.hia.program.v9",
+  "module": "loaded_nested_scalar_calls",
+  "exports": [
+    "fn0"
+  ],
+  "functions": [
+    {
+      "name": "fn0",
+      "params": [
+        {
+          "name": "x",
+          "type": "u8"
+        }
+      ],
+      "returns": [
+        "u8"
+      ],
+      "effects": [],
+      "entry": "entry",
+      "blocks": [
+        {
+          "id": "entry",
+          "params": [
+            {
+              "name": "x",
+              "type": "u8"
+            }
+          ],
+          "ops": [
+            {
+              "op": "call",
+              "args": [
+                "x"
+              ],
+              "out": [
+                {
+                  "name": "result",
+                  "type": "u8"
+                }
+              ],
+              "attrs": {
+                "function": "fn1"
+              }
+            }
+          ],
+          "term": {
+            "op": "ret",
+            "values": [
+              "result"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "fn1",
+      "params": [
+        {
+          "name": "x",
+          "type": "u8"
+        }
+      ],
+      "returns": [
+        "u8"
+      ],
+      "effects": [],
+      "entry": "entry",
+      "blocks": [
+        {
+          "id": "entry",
+          "params": [
+            {
+              "name": "x",
+              "type": "u8"
+            }
+          ],
+          "ops": [
+            {
+              "op": "call",
+              "args": [
+                "x"
+              ],
+              "out": [
+                {
+                  "name": "result",
+                  "type": "u8"
+                }
+              ],
+              "attrs": {
+                "function": "fn2"
+              }
+            }
+          ],
+          "term": {
+            "op": "ret",
+            "values": [
+              "result"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "fn2",
+      "params": [
+        {
+          "name": "x",
+          "type": "u8"
+        }
+      ],
+      "returns": [
+        "u8"
+      ],
+      "effects": [],
+      "entry": "entry",
+      "blocks": [
+        {
+          "id": "entry",
+          "params": [
+            {
+              "name": "x",
+              "type": "u8"
+            }
+          ],
+          "ops": [
+            {
+              "op": "call",
+              "args": [
+                "x"
+              ],
+              "out": [
+                {
+                  "name": "result",
+                  "type": "u8"
+                }
+              ],
+              "attrs": {
+                "function": "fn3"
+              }
+            }
+          ],
+          "term": {
+            "op": "ret",
+            "values": [
+              "result"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "fn3",
+      "params": [
+        {
+          "name": "x",
+          "type": "u8"
+        }
+      ],
+      "returns": [
+        "u8"
+      ],
+      "effects": [],
+      "entry": "entry",
+      "blocks": [
+        {
+          "id": "entry",
+          "params": [
+            {
+              "name": "x",
+              "type": "u8"
+            }
+          ],
+          "ops": [
+            {
+              "op": "const",
+              "args": [],
+              "out": [
+                {
+                  "name": "three",
+                  "type": "u8"
+                }
+              ],
+              "attrs": {
+                "value": 3
+              }
+            },
+            {
+              "op": "int.sub.wrap",
+              "args": [
+                "x",
+                "three"
+              ],
+              "out": [
+                {
+                  "name": "result",
+                  "type": "u8"
+                }
+              ],
+              "attrs": {}
+            }
+          ],
+          "term": {
+            "op": "ret",
+            "values": [
+              "result"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

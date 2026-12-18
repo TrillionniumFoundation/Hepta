@@ -100,6 +100,17 @@ jobs:
         env:
           HIA_SAFE_CORE_CALL_EVIDENCE: ${{ runner.temp }}/hia-safe-core-scalar-calls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_safe_core_calls
+      - name: Connect original scalar-call model checks to exact live executable bytes
+        env:
+          HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/hia-scalar-calls-loaded-controls"
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_scalar_calls_loaded \
+            2>&1 | tee "$RUNNER_TEMP/hia-scalar-calls-loaded-controls/test.log"
+          python -B tools/qualify_hia_scalar_calls_loaded.py \
+            --expected-head "$HIA_EXPECTED_HEAD" \
+            --output "$RUNNER_TEMP/hia-scalar-calls-loaded"
       - name: Independent supplied ARM64 scalar object semantics without execution
         env:
           HEPTA_HIA_ARM64_VALIDATION_EVIDENCE: ${{ runner.temp }}/hia-arm64-object-validation
@@ -148,6 +159,8 @@ jobs:
             ${{ runner.temp }}/hia-actual-call-cfg-borrow-traces/
             ${{ runner.temp }}/hia-proof-checker/installation.json
             ${{ runner.temp }}/hia-safe-core-loaded/
+            ${{ runner.temp }}/hia-scalar-calls-loaded/
+            ${{ runner.temp }}/hia-scalar-calls-loaded-controls/
             ${{ runner.temp }}/hia-safe-core-word-memory/
             ${{ runner.temp }}/hia-safe-core-scalar-calls/
             ${{ runner.temp }}/hia-arm64-object-validation/

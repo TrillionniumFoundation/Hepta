@@ -61,3 +61,13 @@ contracts remain assumptions. No complete ISA refinement, Python checker
 soundness, whole-language safety, concurrency, side-channel, hardware-fault or
 absolute-safety theorem is added. Finite native observations supplement the
 all-input result in the declared model; they do not replace it.
+
+## Explicit scalar-call live binding
+
+The existing two-to-four-function acyclic scalar-call supplied-ELF profile now
+has an explicit live-binding path. The combined API freshly runs all original
+model obligations and derives the exact source function inventory before binding
+the sealed file, exported entry and complete executable segment. It accepts no
+previous validation receipt. Default and leaf layout rules are unchanged.
+See [HIA_SCALAR_CALLS_LOADED_V1.md](HIA_SCALAR_CALLS_LOADED_V1.md) for the exact
+profile, retained normal native observations and remaining trusted components.

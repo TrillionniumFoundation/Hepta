@@ -10,10 +10,12 @@ from __future__ import annotations
 
 import ctypes
 from hashlib import sha256
+from pathlib import Path
 import os
 import sys
 
-from .hia_safe_core_elf import _ELF, bind_final_artifact
+from .hia_safe_core import SCALAR_CALL_LAYOUT
+from .hia_safe_core_elf import _ELF, bind_final_artifact, bind_scalar_calls_artifact
 from .hia_safe_core_leaf_elf import LEAF_LAYOUT, bind_scalar_leaf_artifact
 from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT, bind_selfhost_scalar_artifact
 from .native_mapping_identity import verify_loaded_symbols
@@ -59,7 +61,7 @@ def _executable_ranges(start, size, file_offset, mapping):
 
 
 def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry, *, artifact_layout=None,
-                                   memory_fd=None):
+                                   memory_fd=None, scalar_call_functions=None):
     """Observe supplied object/final ELF, sealed file, entry and actual RX bytes.
 
     Run the independent Safe Core semantic checker before loading any candidate.
@@ -71,8 +73,9 @@ def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry,
     child may retain an earlier opened read-only descriptor for its own memory;
     the descriptor must match the current process procfs inode and stays owned
     by that child. No arbitrary process or writable memory handle is admitted.
-    The new leaf
-    layout must be explicitly selected and has no imported-call contract.
+    Leaf layouts must be explicitly selected. Scalar-call layout additionally
+    requires the exact two-to-four internal function count; it retains the
+    existing abort import contract. This binding alone does not validate Core.
     """
     require(sys.platform == "linux", "Linux kernel mapping evidence is required")
     require(type(fd) is int and fd >= 0, "an owned sealed descriptor is required")
@@ -81,11 +84,17 @@ def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry,
             and 0 < len(object_bytes) <= MAX_INPUT_BYTES and 0 < len(final_bytes) <= MAX_INPUT_BYTES,
             "bounded immutable object and final bytes are required")
     require(artifact_layout is None or type(artifact_layout) is str and
-            artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT},
+            artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT},
             "unknown loaded-artifact layout")
-    binder = (bind_selfhost_scalar_artifact if artifact_layout == SELFHOST_SCALAR_LAYOUT else
-              bind_scalar_leaf_artifact if artifact_layout == LEAF_LAYOUT else bind_final_artifact)
-    bound = binder(object_bytes, final_bytes, export)
+    if artifact_layout == SCALAR_CALL_LAYOUT:
+        require(type(scalar_call_functions) is int and 2 <= scalar_call_functions <= 4,
+                "scalar-call layout requires an exact two-to-four function count")
+        bound = bind_scalar_calls_artifact(object_bytes, final_bytes, export, scalar_call_functions)
+    else:
+        require(scalar_call_functions is None, "function count requires the explicit scalar-call layout")
+        binder = (bind_selfhost_scalar_artifact if artifact_layout == SELFHOST_SCALAR_LAYOUT else
+                  bind_scalar_leaf_artifact if artifact_layout == LEAF_LAYOUT else bind_final_artifact)
+        bound = binder(object_bytes, final_bytes, export)
     expected = bound["binding"]
     owned = None
     memory = None
@@ -136,13 +145,16 @@ def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry,
         require(mapping == verify_loaded_symbols(owned, {export: entry})
                 and ranges == _executable_ranges(start, segment["filesz"], segment["offset"], mapping),
                 "loaded mapping changed during observation")
-        return {"schema": "hepta.hia.safe-core-loaded-binding.v1", "image_binding": expected,
+        result = {"schema": "hepta.hia.safe-core-loaded-binding.v1", "image_binding": expected,
                 "loaded_mapping": mapping, "executable_ranges": ranges,
                 "loaded_executable_sha256": sha256(loaded).hexdigest(),
                 "loaded_executable_bytes": len(loaded), "entry_file_offset": entry_offset,
                 "exact_sealed_file_bytes_observed": True, "exact_live_executable_bytes_observed": True,
                 "semantic_validation_performed": False, "native_function_invoked": False,
                 "whole_language_soundness_proved": False, "serialized_evidence_is_authority": False}
+        if artifact_layout == SCALAR_CALL_LAYOUT:
+            result.update(artifact_layout=SCALAR_CALL_LAYOUT, scalar_call_function_count=scalar_call_functions)
+        return result
     except SafeCoreLoadedRejected:
         raise
     except (OSError, TypeError, ValueError, OverflowError) as error:
@@ -154,3 +166,94 @@ def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry,
         finally:
             if owned is not None:
                 os.close(owned)
+
+
+LOADED_CHECKER_SOURCE_FILES = (
+    "hia_safe_core_loaded.py", "native_mapping_identity.py", "hia_safe_core_elf.py",
+    "hia_safe_core_leaf_elf.py", "hia_safe_core_selfhost_elf.py", "elf_shared_abi.py",
+)
+
+
+def _loaded_checker_source_identity():
+    return {name: sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+            for name in LOADED_CHECKER_SOURCE_FILES}
+
+
+def validate_loaded_scalar_call_artifact(document, object_bytes, final_bytes, fd, entry, *,
+                                         timeout_ms=15000, query_directory=None, memory_fd=None):
+    """Freshly validate original scalar-call Core and bind the exact live image.
+
+    The caller first independently validates the candidate before loading it,
+    then retains its library reference and sealed descriptor. This function
+    redoes all original model obligations and observes the live image; it never
+    loads code or invokes the entry. It accepts original inputs, not a previous
+    validation receipt or a caller-supplied callee inventory.
+    """
+    from .hia_program import verify_program
+    from .hia_safe_core import (
+        ARTIFACT_OBLIGATIONS, SCALAR_CALL_ARTIFACT_PROFILE, _checker_source_identity,
+        _solver_identity, validate_safe_core_artifact,
+    )
+    import importlib
+
+    sources = _loaded_checker_source_identity()
+    checked = verify_program(document)
+    core = checked.as_dict()
+    validation = validate_safe_core_artifact(
+        document, object_bytes, final_bytes, profile_version=2,
+        artifact_layout=SCALAR_CALL_LAYOUT, timeout_ms=timeout_ms,
+        query_directory=query_directory)
+    rows = validation.get("obligations") if type(validation) is dict else None
+    require(type(validation) is dict and validation.get("ok") is True
+            and validation.get("complete") is True and validation.get("status") == "smt_validated"
+            and validation.get("profile") == SCALAR_CALL_ARTIFACT_PROFILE
+            and validation.get("validation_mode") == "independent_supplied_bytes"
+            and type(rows) is list and all(type(row) is dict for row in rows)
+            and tuple((row.get("name"), row.get("result"), row.get("expected")) for row in rows)
+                == tuple((name, expected, expected) for name, expected in ARTIFACT_OBLIGATIONS),
+            "complete fresh scalar-call model validation is required")
+    profile, subject = validation.get("scalar_call_profile"), validation.get("subject")
+    checker = validation.get("checker")
+    functions = [function["name"] for function in core["functions"]]
+    export = core["exports"][0]
+    expected_subject = {
+        "core_sha256": checked.sha256, "input_sha256": checked.input_sha256,
+        "object_sha256": sha256(object_bytes).hexdigest(),
+        "final_image_sha256": sha256(final_bytes).hexdigest(),
+        "entry_symbol": export, "foreign_buffer_exports": [],
+        "artifact_layout": SCALAR_CALL_LAYOUT,
+    }
+    require(type(profile) is dict and profile.get("entry") == export
+            and profile.get("functions") == functions and 2 <= len(functions) <= 4
+            and subject == expected_subject and validation.get("function") == export
+            and validation.get("source_identity") == _checker_source_identity()
+            and type(checker) is dict and checker.get("producer_reemission_used") is False,
+            "fresh scalar-call source, inventory or exact supplied bytes differ")
+    loaded = bind_loaded_safe_core_artifact(
+        object_bytes, final_bytes, export, fd, entry, artifact_layout=SCALAR_CALL_LAYOUT,
+        scalar_call_functions=len(functions), memory_fd=memory_fd)
+    require(loaded["image_binding"] == validation["image_binding"],
+            "model validation and loaded observation refer to different images")
+    require(sources == _loaded_checker_source_identity()
+            and validation["source_identity"] == _checker_source_identity()
+            and validation["solver"] == _solver_identity(importlib.import_module("z3")),
+            "semantic checker, solver or loaded observer changed during observation")
+    return {
+        "schema": "hepta.hia.scalar-calls-loaded-validation.v1",
+        "ok": True, "status": "model_checked_and_live_bytes_observed",
+        "profile": SCALAR_CALL_ARTIFACT_PROFILE, "subject": expected_subject,
+        "source_call_profile": profile, "semantic_validation": validation,
+        "loaded_binding": loaded, "loaded_checker_source_identity": sources,
+        "claims": {
+            "fresh_original_model_obligations_completed": True,
+            "exact_source_call_inventory_and_supplied_images_bound": True,
+            "exact_loaded_entry_and_complete_executable_segment_observed": True,
+            "live_image_matches_fresh_semantic_subject": True,
+            "python_checker_soundness_proved": False,
+            "complete_hardware_isa_refinement_proved": False,
+            "resource_recursive_or_loop_calls_proved": False,
+            "whole_language_soundness_proved": False,
+            "native_function_invoked": False,
+            "serialized_receipt_authorizes_execution": False,
+        },
+    }

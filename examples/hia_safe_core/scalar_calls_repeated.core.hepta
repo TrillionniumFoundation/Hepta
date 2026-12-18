@@ -1,0 +1,132 @@
+{
+  "schema": "hepta.hia.program.v8",
+  "module": "loaded_repeated_scalar_calls",
+  "exports": [
+    "entry"
+  ],
+  "functions": [
+    {
+      "name": "entry",
+      "params": [
+        {
+          "name": "x",
+          "type": "u32"
+        }
+      ],
+      "returns": [
+        "u32"
+      ],
+      "effects": [],
+      "entry": "entry",
+      "blocks": [
+        {
+          "id": "entry",
+          "params": [
+            {
+              "name": "x",
+              "type": "u32"
+            }
+          ],
+          "ops": [
+            {
+              "op": "call",
+              "args": [
+                "x"
+              ],
+              "out": [
+                {
+                  "name": "first",
+                  "type": "u32"
+                }
+              ],
+              "attrs": {
+                "function": "helper"
+              }
+            },
+            {
+              "op": "call",
+              "args": [
+                "first"
+              ],
+              "out": [
+                {
+                  "name": "result",
+                  "type": "u32"
+                }
+              ],
+              "attrs": {
+                "function": "helper"
+              }
+            }
+          ],
+          "term": {
+            "op": "ret",
+            "values": [
+              "result"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "helper",
+      "params": [
+        {
+          "name": "x",
+          "type": "u32"
+        }
+      ],
+      "returns": [
+        "u32"
+      ],
+      "effects": [],
+      "entry": "entry",
+      "blocks": [
+        {
+          "id": "entry",
+          "params": [
+            {
+              "name": "x",
+              "type": "u32"
+            }
+          ],
+          "ops": [
+            {
+              "op": "const",
+              "args": [],
+              "out": [
+                {
+                  "name": "one",
+                  "type": "u32"
+                }
+              ],
+              "attrs": {
+                "value": 1
+              }
+            },
+            {
+              "op": "int.add.wrap",
+              "args": [
+                "x",
+                "one"
+              ],
+              "out": [
+                {
+                  "name": "result",
+                  "type": "u32"
+                }
+              ],
+              "attrs": {}
+            }
+          ],
+          "term": {
+            "op": "ret",
+            "values": [
+              "result"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
