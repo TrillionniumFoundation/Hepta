@@ -479,11 +479,11 @@ raise SystemExit(status)
             self.assertIs(item["complete"], True)
 
     def test_installed_wheel_worker_has_no_checkout_or_authoring_fallback(self):
-        from tests.test_hia_agent_installed_resources import RESOURCES
+        from tests.test_hia_agent_installed_resources import RESOURCES, SDIST_SUPPORT_FILES
         source = self.root / "wheel-source"
         source.mkdir()
         shutil.copytree(ROOT / "hepta", source / "hepta", ignore=shutil.ignore_patterns("__pycache__"))
-        for name in (*RESOURCES, "setup.py", "pyproject.toml", "MANIFEST.in"):
+        for name in (*RESOURCES, *SDIST_SUPPORT_FILES, "setup.py", "pyproject.toml", "MANIFEST.in"):
             target = source / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, target)

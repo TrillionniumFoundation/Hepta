@@ -16,7 +16,12 @@ SDIST_SUPPORT_FILES=(
     'docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md',
     'docs/HIA_ARM64_LINKED_FUNCTION_V1.md',
     'tests/fixtures/hia_arm64_linked_retained.json.gz',
+    'docs/HIA_WORKER_ARTIFACT_CUSTODY.md',
 )
+# An explicit source filename need not be the Python bridge's module name.
+SINGLE_SOURCE_BINDINGS={
+    'slot_status_result':'hepta.hia_slot_result_native',
+}
 BUNDLED_SOURCE_BINDINGS={
     'borrowed_module_object':('hepta.hia_borrowed_module_native','borrowed-object'),
     'borrowed_module_frontend':('hepta.hia_borrowed_module_native','borrowed-module-frontend'),
@@ -183,11 +188,12 @@ class AgentInstalledResourceSourceTests(unittest.TestCase):
                 module,key=BUNDLED_SOURCE_BINDINGS[name]
                 source=import_module(module).SOURCES[key]
             else:
-                source=import_module('hepta.hia_'+name+'_native').SOURCE
+                source=import_module(SINGLE_SOURCE_BINDINGS.get(name,'hepta.hia_'+name+'_native')).SOURCE
             self.assertEqual(source,ROOT/resource)
             observed[name]=source
         self.assertEqual(len(observed),len(NATIVE_SOURCE_FILES))
         self.assertLessEqual(set(BUNDLED_SOURCE_BINDINGS),set(observed))
+        self.assertLessEqual(set(SINGLE_SOURCE_BINDINGS),set(observed))
 
 class AgentInstalledResourceTests(unittest.TestCase):
     @classmethod
