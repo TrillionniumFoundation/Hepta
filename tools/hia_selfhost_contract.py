@@ -429,6 +429,7 @@ SOURCE_FILES = (
     'tools/qualify_hia_installed_release_ledger_helper.py',
     'tools/build_hia_installed_release_ledger.py',
     'tests/test_hia_installed_release_source.py',
+    'tests/test_hia_installed_release_gate.py',
     'docs/HIA_INSTALLED_RELEASE_SOURCE_INTEGRATION.md',
     'tools/generate_hia_retirement_state.py',
     'tools/build_hia_retirement_state.py',

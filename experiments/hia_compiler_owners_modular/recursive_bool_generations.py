@@ -1,11 +1,77 @@
 """Admit every actual successor output of the separate recursive/bool chain.
 
 The baseline independently passes complete current-source cold admission.
-No image is mapped here. All twelve process receipts and mutable-file records
+No image is mapped here. All sixteen process receipts and mutable-file records
 are checked before the caller can copy the final four owner images.
 """
 from __future__ import annotations
 import json
+
+
+def validate_lineage_summary(report, baseline_sha, base_selected, observer, selection, chain):
+    """Reject missing bootstrap or unequal successors before any image is copied.
+
+    This checks only the declared plan. ``admit`` must additionally reconcile
+    every actual output, receipt, predecessor image and mutable file below.
+    """
+    observer.require(report["schema"] == chain.REPORT_SCHEMA
+            and report["status"] == chain.PASS_STATUS
+            and report["profile"] == chain.PROFILE
+            and report["compiler_scope"] == chain.COMPILER_SCOPE
+            and report["historical_classic_compiler_selected"] is False
+            and report["baseline_chain_report_sha256"] == baseline_sha
+            and report["baseline_selection_sha256"] == observer.digest(base_selected)
+            and report["completed_native_calls"] == report["completed_admitted_native_calls"]
+                == report["retained_attempted_native_requests"] == chain.TOTAL_NATIVE_CALLS
+            and report["bootstrap_completed_native_calls"] == chain.BOOTSTRAP_NATIVE_CALLS
+            and report["successor_completed_native_calls"] == chain.SUCCESSOR_NATIVE_CALLS
+            and report["bootstrap_is_fixed_point_successor"] is False
+            and report["fixed_point_generations"] == list(chain.FIXED_POINT_GENERATIONS)
+            and type(report["bootstrap"]) is dict
+            and set(report["bootstrap"]) == {"generation", "owners"}
+            and report["bootstrap"]["generation"] == 0
+            and set(report["bootstrap"]["owners"]) == set(selection.ROLES)
+            and report["budgets_per_owned_stage"] == chain.BUDGETS
+            and report["all_four_complete_sources_in_explicit_modules"] is True
+            and report["all_successor_products_equal"] is True
+            and report["new_owner_images_executed_in_later_generations"] is True
+            and report["cold_qualification_passed"] is False
+            and report["ordinary_compiler_profile_changed"] is False
+            and report["host_partition_Core_and_process_bridge_retained"] is True
+            and [row["generation"] for row in report["generations"]] == list(chain.FIXED_POINT_GENERATIONS)
+            and all(set(row) == {"generation", "owners"}
+                    and set(row["owners"]) == set(selection.ROLES) for row in report["generations"])
+            and all(row["owners"] == report["generations"][0]["owners"] for row in report["generations"][1:]),
+            "complete G0 bootstrap and three equal successor generations required")
+    names = ["G" + str(generation) + "-" + role
+             for generation in chain.GENERATIONS for role in selection.ROLES]
+    observer.require(len(report["stages"]) == 16
+            and [row["path"] for row in report["stages"]] == names
+            and all(row["native_calls"] == 10 for row in report["stages"]),
+            "exact sixteen G0/G1/G2/G3 stages required")
+
+
+def predecessor_images(folder, previous_images, observer, selection):
+    """Rebind every next-stage input to the preceding actual output bytes."""
+    observer.require(set(previous_images) == set(selection.ROLES),
+                     "exact four preceding actual owners required")
+    retained = []
+    for role in selection.ROLES:
+        image = selection.capture_file(folder / (role + ".selected.bin"), 8 << 20)
+        observer.require(image.raw == previous_images[role],
+                         "successor did not select the preceding actual owner bytes")
+        retained.append(image)
+    return tuple(retained)
+
+
+def generation_products(report, generation, actual, observer, chain):
+    declared = report["bootstrap"] if generation == 0 else report["generations"][generation - 1]
+    observer.require(generation in chain.GENERATIONS and declared["generation"] == generation
+            and actual == declared["owners"],
+            "generation products are not the actual guarded native outputs")
+    if generation in chain.FIXED_POINT_GENERATIONS:
+        observer.require(actual == report["generations"][0]["owners"],
+                         "actual successor image or linked payload fixed point differs")
 
 
 def admit(folder, expected, baseline, baseline_sha, pins, observer, transport, selection, chain):
@@ -15,25 +81,7 @@ def admit(folder, expected, baseline, baseline_sha, pins, observer, transport, s
     top = selection.capture_file(folder / "chain.json", 2 << 20)
     observer.require(observer.digest(top.raw) == expected, "explicit recursive/bool generation report differs")
     report = json.loads(top.raw)
-    observer.require(report["schema"] == "hepta.audit.recursive-bool-complete-modular-owners.v1"
-            and report["status"] == "RECURSIVE_BOOL_MODULAR_OWNERS_THREE_GENERATIONS_PASS"
-            and report["profile"] == chain.PROFILE
-            and report["compiler_scope"] == "ADMITTED_CURRENT_SOURCE_COLD_G3_TO_RECURSIVE_BOOL_PROFILE"
-            and report["historical_classic_compiler_selected"] is False
-            and report["baseline_chain_report_sha256"] == baseline_sha
-            and report["baseline_selection_sha256"] == observer.digest(base_selected)
-            and report["completed_native_calls"] == report["completed_admitted_native_calls"] == 120
-            and report["retained_attempted_native_requests"] == 120
-            and report["budgets_per_owned_stage"] == chain.BUDGETS
-            and report["all_four_complete_sources_in_explicit_modules"] is True
-            and report["all_successor_products_equal"] is True
-            and report["new_owner_images_executed_in_later_generations"] is True
-            and report["cold_qualification_passed"] is False
-            and report["ordinary_compiler_profile_changed"] is False
-            and report["host_partition_Core_and_process_bridge_retained"] is True
-            and [row["generation"] for row in report["generations"]] == [1, 2, 3]
-            and all(row["owners"] == report["generations"][0]["owners"] for row in report["generations"][1:]),
-            "complete original-budget three-generation recursive/bool lineage required")
+    validate_lineage_summary(report, baseline_sha, base_selected, observer, selection, chain)
     source_map = selection.capture_file(folder / "source-map.json", observer.MAX_PIN_BYTES)
     observer.require(observer.digest(source_map.raw) == report["source_map_sha256"]
             and all(json.loads(pins)["files"].get(name) == row
@@ -47,17 +95,12 @@ def admit(folder, expected, baseline, baseline_sha, pins, observer, transport, s
             and corpus["baseline_chain_report_sha256"] == baseline_sha
             and baseline_file.raw == base_selected,
             "successor corpus does not bind the independently admitted cold G3")
-    names = ["G" + str(generation) + "-" + role
-             for generation in (1, 2, 3) for role in selection.ROLES]
-    observer.require(len(report["stages"]) == 12
-            and [row["path"] for row in report["stages"]] == names,
-            "exact twelve successor stages required")
     stages = {row["path"]: row for row in report["stages"]}
     retained = [top, source_map, corpus_file, baseline_file, *captures]
     previous_metadata = json.loads(base_selected)["owners"]
     previous_images = {role: base_images[role + ".selected.bin"] for role in selection.ROLES}
-    for generation in (1, 2, 3):
-        selected_raw = observer.canonical({"schema": "hepta.audit.recursive-bool-modular-owner-selection.v1",
+    for generation in chain.GENERATIONS:
+        selected_raw = observer.canonical({"schema": "hepta.audit.recursive-bool-modular-owner-selection.v2",
             "profile": chain.PROFILE, "generation": generation - 1,
             "owners": previous_metadata, "cold_qualified": False})
         next_metadata, next_images, actual_generation = [], {}, {}
@@ -76,7 +119,7 @@ def admit(folder, expected, baseline, baseline_sha, pins, observer, transport, s
             stage, observed, request = (json.loads(item.raw) for item in (stage_file, native_file, request_file))
             observer.require(observer.digest(stage_file.raw) == stages[name]["report_sha256"]
                     and stages[name]["native_calls"] == stage["completed_native_calls"] == 10
-                    and stage["schema"] == "hepta.audit.recursive-bool-modular-owner-stage.v1"
+                    and stage["schema"] == "hepta.audit.recursive-bool-modular-owner-stage.v2"
                     and stage["status"] == "PASS" and stage["kind"] == "compile"
                     and stage["generation"] == generation and stage["role"] == role
                     and stage["cold_qualified"] is False and observer.owner_completed(stage["owner"])
@@ -97,18 +140,14 @@ def admit(folder, expected, baseline, baseline_sha, pins, observer, transport, s
                         == observed["corpus_sha256"] == report["corpus_sha256"]
                     and request["workspace_sha256"] == observer.digest(workspace.raw)
                         == corpus["owners"][role]["workspace_sha256"]
-                    and observed["schema"] == "hepta.audit.recursive-bool-modular-owner-child.v1"
+                    and observed["schema"] == "hepta.audit.recursive-bool-modular-owner-child.v2"
                     and observed["status"] == "NATIVE_WORKSPACE_COMPILED_UNEXECUTED"
                     and observed["error"] is None
                     and observed["completed_native_calls"] == len(observed["observations"]) == 10
                     and observed["retained_inputs_unchanged"] is True
                     and observed["new_product_loaded_or_executed_in_this_process"] is False,
                     "original successor owner, request, selection or observation differs")
-            for predecessor in selection.ROLES:
-                image = selection.capture_file(stage_folder / (predecessor + ".selected.bin"), 8 << 20)
-                observer.require(image.raw == previous_images[predecessor],
-                                 "successor did not select the preceding actual owner bytes")
-                retained.append(image)
+            retained.extend(predecessor_images(stage_folder, previous_images, observer, selection))
             hashes = {row["role"]: row["image_sha256"] for row in previous_metadata}
             calls = type("Calls", (), {"capture_file": staticmethod(selection.capture_file),
                 "ROLES": {name: ("", "", digest, 0) for name, digest in hashes.items()}})
@@ -128,8 +167,9 @@ def admit(folder, expected, baseline, baseline_sha, pins, observer, transport, s
             product = {"image_sha256": observer.digest(image.raw), "image_bytes": len(image.raw),
                 "entry_offset": observed["result"]["entry"]["callable_offset"],
                 "linked_payload_sha256": observer.digest(payload.raw)}
+            declared = report["bootstrap"] if generation == 0 else report["generations"][generation - 1]
             observer.require(stage["products"] == {role: product}
-                    and report["generations"][generation - 1]["owners"][role] == product,
+                    and declared["owners"][role] == product,
                     "successor product is not its actual guarded native output")
             next_metadata.append({"role": role, "kind": "modular_successor", **{
                 key: product[key] for key in ("image_sha256", "image_bytes", "entry_offset")},
@@ -140,10 +180,9 @@ def admit(folder, expected, baseline, baseline_sha, pins, observer, transport, s
             actual_generation[role] = product
             retained.extend((stage_file, owner_file, native_file, request_file, selected_file,
                              copied_base, copied_pins, copied_corpus, workspace, image, payload))
-        observer.require(actual_generation == report["generations"][0]["owners"],
-                         "actual successor image or linked payload fixed point differs")
+        generation_products(report, generation, actual_generation, observer, chain)
         previous_metadata, previous_images = next_metadata, next_images
-    selected = observer.canonical({"schema": "hepta.audit.recursive-bool-modular-owner-selection.v1",
+    selected = observer.canonical({"schema": "hepta.audit.recursive-bool-modular-owner-selection.v2",
         "profile": chain.PROFILE, "generation": 3, "owners": previous_metadata, "cold_qualified": False})
     images = {role + ".selected.bin": image for role, image in previous_images.items()}
     images["baseline-selected-owners.json"] = base_selected

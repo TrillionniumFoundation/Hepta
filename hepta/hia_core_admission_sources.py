@@ -41,6 +41,8 @@ CORE_ADMISSION_SOURCE_FILES = (
     "hia_json_decode_native.py",
     "hia_json_preflight.py",
     "hia_json_preflight_native.py",
+    "hia_loaded_source.py",
+    "hia_native_admission_io.py",
     "hia_native_helpers.py",
     "hia_opcodes.py",
     "hia_producer_scope_state.py",

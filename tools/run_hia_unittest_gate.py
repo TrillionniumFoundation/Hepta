@@ -16,13 +16,18 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(ROOT))
 
 
-def run_suite(suite, *, stream=None):
-    expected = suite.countTestCases()
-    result = unittest.TextTestRunner(verbosity=2, stream=stream).run(suite)
+def complete_result(result, expected):
+    """Admit only the complete nonempty suite counted before its execution."""
     complete = expected > 0 and result.testsRun == expected
     clean = not (result.errors or result.failures or result.skipped
                  or result.expectedFailures or result.unexpectedSuccesses)
     return complete and clean and result.wasSuccessful()
+
+
+def run_suite(suite, *, stream=None):
+    expected = suite.countTestCases()
+    result = unittest.TextTestRunner(verbosity=2, stream=stream).run(suite)
+    return complete_result(result, expected)
 
 
 def main():

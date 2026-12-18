@@ -20,6 +20,10 @@ import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+if __package__ in (None, ""):
+    sys.path.insert(0, str(ROOT))
+from tools.run_hia_unittest_gate import complete_result
+
 MODULES = (
     "hia_loaded_source", "hia_native_admission_io", "hia_json_preflight_native",
     "hia_installed_release_ledger_protocol", "hia_installed_release_ledger_native",
@@ -291,17 +295,22 @@ def main():
         raise ValueError("exact already-observed subject and explicitly pinned native image required")
     source_paths = [ROOT/("hepta/"+name+".py") for name in MODULES]
     source_paths += [ROOT/"tools/hia_installed_release_ledger_helper.py", Path(__file__),
+                     ROOT/"tools/run_hia_unittest_gate.py",
                      ROOT/"examples/hia_bootstrap/installed_release_ledger.hepta"]
     before = {str(path.relative_to(ROOT)): pin(path) for path in source_paths}
     args.output.mkdir(mode=0o700)
     OUTPUT = args.output
     log = io.StringIO(); started = time.monotonic()
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(HelperControls)
+    expected = suite.countTestCases()
     result = unittest.TextTestRunner(stream=log, verbosity=2).run(suite)
     after = {str(path.relative_to(ROOT)): pin(path) for path in source_paths}
     report = {"schema": "hepta.audit.installed-release-helper-finite-controls.v1",
-              "passed": result.wasSuccessful() and not result.skipped and before == after,
+              "passed": complete_result(result, expected) and before == after,
+              "tests_expected": expected, "complete": expected > 0 and result.testsRun == expected,
               "tests": result.testsRun, "failures": len(result.failures), "errors": len(result.errors),
+              "expected_failures": len(result.expectedFailures),
+              "unexpected_successes": len(result.unexpectedSuccesses),
               "skips": len(result.skipped), "elapsed_seconds": time.monotonic()-started,
               "subject_sha256": SUBJECT_PIN, "image_sha256": IMAGE_PIN,
               "source_sha256": SOURCE_PIN, "source_before": before, "source_after": after,
