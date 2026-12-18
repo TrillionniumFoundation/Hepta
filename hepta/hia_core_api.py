@@ -2,9 +2,13 @@
 from .hia_program import verify_program
 verify_core = verify_program
 
+COMPLETE_PIPELINE_BACKEND = "complete-pipeline-source-object"
+PINNED_BUILD_BACKENDS = ("selfhost", COMPLETE_PIPELINE_BACKEND)
+
 BUILD_BACKENDS = (
     "native", "selfhost", "aarch64-direct",
     "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
+    COMPLETE_PIPELINE_BACKEND,
 )
 BUILD_TARGETS = (
     "x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu",
@@ -19,6 +23,7 @@ _BUILD_TARGET_BY_BACKEND = {
     "aarch64-direct": BUILD_TARGETS[1],
     "macos-arm64-scalar-object-hosted": BUILD_TARGETS[2],
     "android-arm64-scalar-object-hosted": BUILD_TARGETS[3],
+    COMPLETE_PIPELINE_BACKEND: BUILD_TARGETS[0],
 }
 
 
@@ -113,6 +118,32 @@ def build_profiles():
             "external_linker_kinds": [],
             "permitted_imports": [],
         })
+    from . import hia_complete_pipeline_source as complete
+    profiles[COMPLETE_PIPELINE_BACKEND] = {
+        "profile": complete.PROFILE, "target": complete.TARGET,
+        "isa": "x86-64", "format": "ELF64", "producer": "hia-native-complete-pipeline",
+        "core_schemas": [complete.SCHEMA_V8], "composite_schemas": [],
+        "kinds": ["object"], "self_hosted_compiler": True,
+        "compiler_host": "Linux x86-64 LP64",
+        "input_scope": "primitive Core v8; closed workspace; preserved private functions",
+        "support_contract": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+        "source_contract": "docs/HIA_COMPLETE_PIPELINE_SOURCE_OBJECT_V1.md",
+        "selection": "explicit operator-pinned complete pipeline manifest",
+        "source_export_only": True,
+        "source_root": "the exact source export containing the loaded hepta package",
+        "output_contract": "new directory containing core.o and workspace.receipt.json",
+        "receipt_schema": "hepta.hia.core-workspace-pipeline-compilation.v1",
+        "max_timeout_seconds": complete.MAX_SECONDS,
+        "max_workspace_bytes": complete.MAX_BYTES,
+        "max_scalar_exports": 128, "max_export_parameters": 16,
+        "permitted_imports": sorted(complete.IMPORTS),
+        "native_helper_selection": "rejected",
+        "external_linker_kinds": [],
+        "required_api_options": ["manifest", "manifest_sha256"],
+        "required_cli_options": ["--selfhost-manifest", "--selfhost-manifest-sha256"],
+        "mcp_producer_available": False, "installed_worker_qualified": False,
+        "generated_object_executed": False,
+    }
     for backend in BUILD_BACKENDS:
         row = profiles[backend]
         # A stale metadata mapping must never silently advertise another target.
@@ -152,8 +183,32 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
     """
     if type(backend) is not str or backend not in _BUILD_TARGET_BY_BACKEND:
         raise ValueError("explicit native, selfhost, aarch64-direct, "
-                         "macos-arm64-scalar-object-hosted or android-arm64-scalar-object-hosted backend required")
+                         "macos-arm64-scalar-object-hosted, android-arm64-scalar-object-hosted "
+                         "or complete-pipeline-source-object backend required")
     target = options.get("target", _BUILD_TARGET_BY_BACKEND[backend])
+    if backend == COMPLETE_PIPELINE_BACKEND:
+        if manifest is None or manifest_sha256 is None:
+            raise ValueError("complete-pipeline-source-object requires manifest and manifest_sha256")
+        if (type(target) is not str or target != _BUILD_TARGET_BY_BACKEND[backend]
+                or kind != "object" or linker is not None
+                or options.get("machine_plan") is not None
+                or type(options.get("foreign_buffer_exports", ())) not in (tuple, list)
+                or options.get("foreign_buffer_exports", ())):
+            raise ValueError("complete-pipeline-source-object supports canonical x86-64 ELF objects only")
+        unsupported = set(options) - {"target", "timeout_seconds", "machine_plan", "foreign_buffer_exports"}
+        if unsupported:
+            raise ValueError("complete-pipeline-source-object does not accept build options: "
+                             + ", ".join(sorted(unsupported)))
+        import math
+        timeout = options.get("timeout_seconds", 20)
+        if (type(timeout) not in (int, float) or not 0 < timeout <= 20
+                or not math.isfinite(timeout)):
+            raise ValueError("complete pipeline timeout must be finite and in (0,20] seconds")
+        from .hia_complete_pipeline_source import _digest, _unselected
+        if not _digest(manifest_sha256):
+            raise ValueError("complete pipeline requires a lowercase operator manifest SHA256")
+        _unselected()
+        return target
     if backend == "selfhost":
         if manifest is None or manifest_sha256 is None:
             raise ValueError("selfhost requires manifest and manifest_sha256")
@@ -167,7 +222,7 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
                                         "selfhost supports canonical scalar ELF objects only")
         return target
     if manifest is not None or manifest_sha256 is not None:
-        raise ValueError("compiler manifest options require the selfhost backend")
+        raise ValueError("compiler manifest options require a pinned native compiler backend")
     if type(target) is not str or target != _BUILD_TARGET_BY_BACKEND[backend]:
         raise ValueError("the selected backend requires target "
                          + _BUILD_TARGET_BY_BACKEND[backend])
@@ -203,8 +258,38 @@ def build_core(program, output, *, backend="native", kind="object", linker=None,
     Native x86-64 retains its direct backend and defaults shared linkage to ld.
     Selfhost requires a pinned compiler and keeps its bounded x86-64 ELF object
     profile. The wider Linux AArch64 producer and both finite scalar platform
-    producers remain separate, explicitly selected hosted object backends.
+    producers remain separate, explicitly selected hosted object backends. The
+    complete pipeline source backend requires a new output directory and keeps
+    its original full workspace receipt, source identity and twenty-second cap.
     """
+    if backend == COMPLETE_PIPELINE_BACKEND:
+        # The ordinary build entry owns one deadline, including lazy imports and
+        # selection. The source producer retains its own custody and receipt.
+        import time
+        started = time.monotonic()
+        target = _validate_build_selection(
+            backend=backend, kind=kind, linker=linker, manifest=manifest,
+            manifest_sha256=manifest_sha256, **options)
+        from pathlib import Path
+        from .hia_complete_pipeline_source import PROFILE, _build_core_pipeline_object
+        object_path = _build_core_pipeline_object(
+            program, output, source_root=Path(__file__).absolute().parents[1],
+            manifest=manifest, manifest_sha256=manifest_sha256,
+            deadline=started + options.get("timeout_seconds", 20),
+            target=target, kind=kind, linker=linker,
+            machine_plan=options.get("machine_plan"),
+            foreign_buffer_exports=options.get("foreign_buffer_exports", ()))
+        return {
+            "schema": "hepta.hia.core.pipeline-source-build.v1",
+            "ok": True, "status": "NATIVE_LINKED_CORE_COMPILED",
+            "backend": backend, "profile": PROFILE, "target": target, "kind": kind,
+            "output": str(object_path),
+            "receipt": str(object_path.parent / "workspace.receipt.json"),
+            "receipt_schema": "hepta.hia.core-workspace-pipeline-compilation.v1",
+            "source_export_only": True, "generated_object_executed": False,
+            "Agent_MCP_integrated": False, "installed_worker_qualified": False,
+            "backend_refinement_proved": False, "whole_native_delivery_qualified": False,
+        }
     _validate_build_selection(backend=backend, kind=kind, linker=linker,
                               manifest=manifest, manifest_sha256=manifest_sha256,
                               **options)
@@ -233,11 +318,12 @@ def build_core_pipeline_object(program, output_directory, *, source_root, manife
                                manifest_sha256, timeout_seconds=20,
                                target="x86_64-unknown-linux-gnu", kind="object",
                                linker=None, machine_plan=None, foreign_buffer_exports=()):
-    """Explicit source-export primitive-v8 object build, separate from five profiles.
+    """Explicit source-export primitive-v8 object build with full workspace receipt.
 
     output_directory must be new; success retains core.o and the complete
-    workspace.receipt.json. This does not add a CLI/Agent/installed backend or
-    execute the generated object. The operator pins an existing complete
+    workspace.receipt.json. The ordinary build entry selects this same producer
+    with complete-pipeline-source-object. No Agent/installed Worker selection or
+    generated-object execution is added. The operator pins an existing complete
     pipeline build.json; this call never builds or repairs a compiler.
     """
     import time

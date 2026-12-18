@@ -72,7 +72,7 @@ def format_cli(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if cursor != length(s):
         return 199
     if get(w, 8) == 3:
-        if get(w, 32) < 1 or get(w, 32) > 9 or get(w, 40) > 18:
+        if get(w, 32) < 1 or get(w, 32) > 10 or get(w, 40) > 18:
             return 199
         if get(w, 48) > length(s) or get(w, 56) > (length(s) - get(w, 48)) >> 2:
             return 199
@@ -672,6 +672,8 @@ def error_message(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         return literal(o, w, L_SELFHOST_REQUIRED)
     if reason == 9:
         return literal(o, w, L_SELFHOST_BACKEND)
+    if reason == 10:
+        return literal(o, w, L_PIPELINE_REQUIRED)
     if reason == 1:
         return required_error(o, w)
     if reason == 7:
@@ -781,7 +783,8 @@ def _metadata():
         "L_EXPECTED": "expected one argument", "L_IGNORED": "ignored explicit argument ",
         "L_INVALID": "invalid choice: ", "L_CHOOSE": " (choose from ",
         "L_SELFHOST_REQUIRED": "--backend selfhost requires --selfhost-manifest and --selfhost-manifest-sha256",
-        "L_SELFHOST_BACKEND": "selfhost compiler options require --backend selfhost",
+        "L_SELFHOST_BACKEND": "native compiler options require --backend selfhost or complete-pipeline-source-object",
+        "L_PIPELINE_REQUIRED": "--backend complete-pipeline-source-object requires --selfhost-manifest and --selfhost-manifest-sha256",
         "L_RESET": "\x1b[0m", "L_GREEN": "\x1b[32m", "L_CYAN": "\x1b[36m",
         "L_YELLOW": "\x1b[33m", "L_BOLD_BLUE": "\x1b[1;34m",
         "L_BOLD_MAGENTA": "\x1b[1;35m", "L_BOLD_CYAN": "\x1b[1;36m",

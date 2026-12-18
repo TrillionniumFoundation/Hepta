@@ -5,9 +5,10 @@ executed. These tests exercise actual hosted Core admission, framing, object
 structure/symbol parsing, bounded file custody and publication. They do not
 establish native compiler correctness, a successful native build or MCP access.
 """
-from contextlib import ExitStack
+from contextlib import ExitStack, redirect_stderr, redirect_stdout
 import builtins
 import copy
+import io
 from hashlib import sha256
 import json
 import os
@@ -20,6 +21,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+from hepta import cli
 from hepta import hia_core_api as api
 from hepta import hia_complete_pipeline_source as source
 from hepta import hia_program_selfhost as custody
@@ -145,7 +147,7 @@ class CompletePipelineSourceTests(unittest.TestCase):
                 "an unconfigured real process edge is forbidden in Source controls")))
         source._unselected()
 
-    def test_public_deadline_precedes_lazy_import_and_five_profiles_remain(self):
+    def test_public_deadline_precedes_lazy_import_and_explicit_profiles_remain(self):
         now = [100.0]
         original_import = builtins.__import__
         imports = []
@@ -183,7 +185,8 @@ class CompletePipelineSourceTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_TIMEOUT")
         prepare.assert_not_called()
         expected = ("native", "selfhost", "aarch64-direct",
-                    "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted")
+                    "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
+                    "complete-pipeline-source-object")
         self.assertEqual(api.BUILD_BACKENDS, expected)
         profiles = api.build_profiles()
         self.assertEqual(set(profiles), set(expected))
@@ -207,6 +210,111 @@ class CompletePipelineSourceTests(unittest.TestCase):
         artifact_step = workflow.split("- name: Preserve actual cold failure and stage evidence", 1)[1]
         self.assertIn("if: always()", artifact_step)
         self.assertIn("${{ runner.temp }}/hia-complete-pipeline-source/", artifact_step)
+
+
+    def test_ordinary_api_and_cli_preserve_full_receipt_and_two_output_contract(self):
+        # Real admission, framing, descriptor custody, ELF inventory and
+        # publication; only the child process and fixture authority are controlled.
+        checked = cli._admit_program_input(json.dumps(_program()).encode())
+        for route in ("api", "cli"):
+            with self.subTest(route=route), patch.object(time, "monotonic", return_value=100.0), \
+                    tempfile.TemporaryDirectory(prefix="hia-pipeline-public-build-") as temporary:
+                fixture = _fixture(temporary)
+                capture = _capture(fixture.wire, fixture.obj)
+                input_path = fixture.root / "input.core.json"
+                input_path.write_bytes(checked.canonical_bytes)
+                with patch.object(builder, "current_sources", return_value=fixture.sources), \
+                        patch.object(custody, "_run", return_value=(fixture.obj, capture)) as run:
+                    if route == "api":
+                        result = api.build_core(checked, fixture.output,
+                            backend=api.COMPLETE_PIPELINE_BACKEND,
+                            manifest=fixture.manifest, manifest_sha256=fixture.pin)
+                    else:
+                        output, errors = io.StringIO(), io.StringIO()
+                        with redirect_stdout(output), redirect_stderr(errors):
+                            code = cli.hia_main(["build", str(input_path),
+                                "--backend", api.COMPLETE_PIPELINE_BACKEND,
+                                "--output", str(fixture.output),
+                                "--selfhost-manifest", str(fixture.manifest),
+                                "--selfhost-manifest-sha256", fixture.pin])
+                        self.assertEqual(code, 0, errors.getvalue() + output.getvalue())
+                        result = json.loads(output.getvalue())
+                self.assertTrue(result["ok"])
+                self.assertEqual(result["backend"], api.COMPLETE_PIPELINE_BACKEND)
+                self.assertEqual(result["profile"], source.PROFILE)
+                self.assertEqual(Path(result["output"]), fixture.output / "core.o")
+                self.assertEqual(Path(result["receipt"]), fixture.output / "workspace.receipt.json")
+                self.assertEqual(Path(result["output"]).read_bytes(), fixture.obj)
+                receipt = json.loads(Path(result["receipt"]).read_bytes())
+                self.assertEqual(receipt["schema"], result["receipt_schema"])
+                self.assertEqual(receipt["capture"], capture)
+                self.assertEqual(receipt["operator_manifest"], fixture.metadata)
+                self.assertEqual(receipt["source_export"]["context"], json.loads(fixture.context))
+                self.assertEqual(receipt["output_sha256"], sha256(fixture.obj).hexdigest())
+                for flag in ("generated_object_executed", "Agent_MCP_integrated", "installed_worker_qualified"):
+                    self.assertFalse(result[flag])
+                    self.assertFalse(receipt["source_export"][flag])
+                self.assertEqual({path.name for path in fixture.output.iterdir()},
+                                 {"core.o", "workspace.receipt.json"})
+                self.assertEqual(run.call_count, 1)
+                self.assertEqual(run.call_args.kwargs["deadline"], 120.0)
+
+    def test_ordinary_build_deadline_includes_selection_and_lazy_import(self):
+        now = [100.0]
+        original_import = builtins.__import__
+
+        def delayed(name, globals=None, locals=None, fromlist=(), level=0):
+            if name == "hia_complete_pipeline_source" and level == 1:
+                now[0] = 106.0
+            return original_import(name, globals, locals, fromlist, level)
+
+        with patch.object(time, "monotonic", side_effect=lambda: now[0]), \
+                patch.object(builtins, "__import__", side_effect=delayed), \
+                patch.object(source, "_build_core_pipeline_object",
+                             return_value=Path("/not-created/result/core.o")) as invoke:
+            result = api.build_core(_program(), "/not-created/result",
+                backend=api.COMPLETE_PIPELINE_BACKEND,
+                manifest="/not-read/build.json", manifest_sha256="a" * 64)
+        self.assertTrue(result["ok"])
+        self.assertEqual(invoke.call_args.kwargs["deadline"], 120.0)
+        self.assertEqual(invoke.call_args.kwargs["source_root"], ROOT)
+
+        now[0] = 100.0
+
+        def too_late(name, globals=None, locals=None, fromlist=(), level=0):
+            if name == "hia_complete_pipeline_source" and level == 1:
+                now[0] = 120.0
+            return original_import(name, globals, locals, fromlist, level)
+
+        with patch.object(time, "monotonic", side_effect=lambda: now[0]), \
+                patch.object(builtins, "__import__", side_effect=too_late), \
+                patch.object(source, "_pipeline") as prepare:
+            with self.assertRaises(custody.SelfhostBuildRejected) as caught:
+                api.build_core(_program(), "/not-created/result",
+                    backend=api.COMPLETE_PIPELINE_BACKEND,
+                    manifest="/not-read/build.json", manifest_sha256="a" * 64)
+        self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_TIMEOUT")
+        prepare.assert_not_called()
+
+    def test_ordinary_cli_refuses_inherited_scope_before_input_read(self):
+        from hepta.hia_native_helpers import native_helpers_scope
+        from hepta import hia_program_tools
+        argv = ["build", "/not-read/input.core.json",
+                "--backend", api.COMPLETE_PIPELINE_BACKEND,
+                "--output", "/not-created/result",
+                "--selfhost-manifest", "/not-read/build.json",
+                "--selfhost-manifest-sha256", "a" * 64]
+        with native_helpers_scope(), \
+                patch.object(hia_program_tools, "read_bounded",
+                             side_effect=AssertionError("read input after profile refusal")) as read:
+            output, errors = io.StringIO(), io.StringIO()
+            with redirect_stdout(output), redirect_stderr(errors):
+                code = cli.hia_main(argv)
+        self.assertEqual(code, 2)
+        self.assertFalse(json.loads(output.getvalue())["ok"])
+        self.assertIn("cannot inherit another producer", output.getvalue())
+        read.assert_not_called()
+        self.process_guard.assert_not_called()
 
     def test_closed_selection_and_operator_pin_refuse_before_preparation(self):
         base = {"source_root": ROOT, "manifest": "/not-read/build.json",
@@ -647,6 +755,41 @@ class CompletePipelineNativeTests(unittest.TestCase):
             self.assertEqual(capture["execution"], "sealed-memfd-exec")
             self.assertEqual(capture["runtime_executable_dependencies"], [])
             self.assertNotIn("source_control_observation", capture)
+
+            ordinary_routes = {}
+            for route in ("api", "cli"):
+                output_directory = evidence / ("ordinary-" + route)
+                if route == "api":
+                    dispatch = api.build_core(checked, output_directory,
+                        backend=api.COMPLETE_PIPELINE_BACKEND,
+                        manifest=manifest, manifest_sha256=manifest_pin)
+                else:
+                    output, errors = io.StringIO(), io.StringIO()
+                    with redirect_stdout(output), redirect_stderr(errors):
+                        code = cli.hia_main(["build", str(evidence / "core.json"),
+                            "--backend", api.COMPLETE_PIPELINE_BACKEND,
+                            "--output", str(output_directory),
+                            "--selfhost-manifest", str(manifest),
+                            "--selfhost-manifest-sha256", manifest_pin])
+                    self.assertEqual(code, 0, errors.getvalue() + output.getvalue())
+                    dispatch = json.loads(output.getvalue())
+                self.assertTrue(dispatch["ok"])
+                ordinary_object = Path(dispatch["output"]).read_bytes()
+                ordinary_receipt_raw = Path(dispatch["receipt"]).read_bytes()
+                ordinary_receipt = json.loads(ordinary_receipt_raw)
+                self.assertEqual(ordinary_object, object_raw)
+                self.assertEqual(ordinary_receipt["manifest_sha256"], manifest_pin)
+                self.assertEqual(ordinary_receipt["operator_manifest"], manifest_value)
+                self.assertEqual(ordinary_receipt["source_export"]["context"], json.loads(expected_context))
+                self.assertEqual(ordinary_receipt["workspace_sha256"], sha256(expected_wire).hexdigest())
+                self.assertEqual(ordinary_receipt["output_sha256"], sha256(ordinary_object).hexdigest())
+                self.assertEqual(ordinary_receipt["capture"]["returncode"], 0)
+                self.assertNotIn("source_control_observation", ordinary_receipt["capture"])
+                ordinary_routes[route] = {
+                    "dispatch": dispatch, "object_sha256": sha256(ordinary_object).hexdigest(),
+                    "receipt_sha256": sha256(ordinary_receipt_raw).hexdigest(),
+                    "capture": ordinary_receipt["capture"],
+                }
             self.assertEqual(manifest.read_bytes(), manifest_raw)
             self.assertEqual(executable.read_bytes(), executable_raw)
             self.assertEqual(cold.read_bytes(), cold_raw)
@@ -659,7 +802,7 @@ class CompletePipelineNativeTests(unittest.TestCase):
                           executable_sha256=executable_pin,
                           object_sha256=sha256(object_raw).hexdigest(),
                           receipt_sha256=sha256(receipt_raw).hexdigest(),
-                          capture=capture)
+                          capture=capture, ordinary_api_and_cli=ordinary_routes)
             result_path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
         except BaseException as error:
             result.update(status="FAILURE", error_type=type(error).__name__, error=str(error))

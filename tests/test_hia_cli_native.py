@@ -164,6 +164,14 @@ with patch.dict(os.environ,{'COLUMNS':'80','LINES':'24','PYTHON_COLORS':'0','TER
  first,second=owner.format_result(session)
  _print_parser_message(first,errors);_print_parser_message(second,errors)
  assert 'the following arguments are required: --output/-o' in errors.getvalue()
+ pipeline=['build','source.hia','-o','new-directory','--backend','complete-pipeline-source-object']
+ session=owner.prepare(pipeline,cli)
+ assert session.kind==3 and session.exit_code==2
+ first,second=owner.format_result(session)
+ assert '--backend complete-pipeline-source-object requires --selfhost-manifest and --selfhost-manifest-sha256' in first+second
+ session=owner.prepare(pipeline+['--selfhost-manifest','build.json','--selfhost-manifest-sha256','a'*64],cli)
+ assert session.kind==0 and session.namespace.backend=='complete-pipeline-source-object'
+ assert session.namespace.selfhost_manifest=='build.json' and session.namespace.selfhost_manifest_sha256=='a'*64
  assert owner.driver_error('snow 雪 "quoted"\n')==json.dumps({'ok':False,'status':'error','diagnostics':[{'code':'E_DRIVER','message':'snow 雪 "quoted"\n','phase':'driver'}]},ensure_ascii=False,indent=2,sort_keys=True)
 print(json.dumps({'control_calls':control.calls,'formatter_calls':formatter.calls,'native_image_loaded':False}))
 '''
@@ -171,8 +179,8 @@ print(json.dumps({'control_calls':control.calls,'formatter_calls':formatter.call
                                  capture_output=True, timeout=60)
         self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
         report = json.loads(process.stdout)
-        self.assertEqual(report["control_calls"], 1)
-        self.assertEqual(report["formatter_calls"], 3)
+        self.assertEqual(report["control_calls"], 3)
+        self.assertEqual(report["formatter_calls"], 6)
         self.assertIs(report["native_image_loaded"], False)
 
 
@@ -353,7 +361,7 @@ class CliNativeTests(unittest.TestCase):
             for target in cli.HIA_BUILD_TARGETS:
                 argv = ["build", "source.core.hepta", "-o", "output.o",
                         "--backend", backend, "--target", target]
-                if backend == "selfhost":
+                if backend in cli.PINNED_BUILD_BACKENDS:
                     argv += ["--selfhost-manifest", "compiler.json",
                              "--selfhost-manifest-sha256", "c" * 64]
                 with self.subTest(backend=backend, target=target):

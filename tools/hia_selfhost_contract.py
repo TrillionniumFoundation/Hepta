@@ -1039,6 +1039,13 @@ SOURCE_FILES = (
 
 
 SOURCE_FILES = (*SOURCE_FILES,
+    'tools/hia_capability_trace.py',
+    'tools/qualify_hia_capability_trace.py',
+    'tests/test_hia_capability_trace.py',
+    'formal/borrow_trace_cases/shared_siblings.core.json',
+    'formal/borrow_trace_cases/nested_reborrow.core.json',
+    'formal/borrow_trace_cases/parallel_roots.core.json',
+    'docs/HIA_ACTUAL_BORROW_TRACE.md',
     *(name for name in MCP_AUTHOR_SOURCE_FILES if not name.startswith('hepta/')),
     'docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json',
     'docs/HIA_MCP_CURRENT_AUTHORS_V1.md',

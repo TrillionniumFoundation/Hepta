@@ -1,8 +1,9 @@
 # Explicit complete-pipeline Agent source export
 
 This is an administrator-selected, source-export object route through the
-existing twelve HIA Agent tools. It is separate from the five public
-build profiles and the module-built classic compiler profile. It does not
+existing twelve HIA Agent tools. The ordinary API/CLI selects the same source
+producer with `complete-pipeline-source-object`; this Agent route has its own
+six-field administrator selection and custody contract. It does not
 add a tool, a caller-selectable filesystem path, an installation alias, or
 an execution/adoption route.
 
@@ -66,8 +67,8 @@ joins and object checks. Completed request replay does not invoke the
 compiler again; changed original bytes or selection reject the replay.
 
 Evaluation, adoption, rollback, slots, lowering inspection, machine plans,
-foreign buffers and other output kinds are unsupported. The old five public
-build profiles, default Agent behavior and module-built classic route retain their
+foreign buffers and other output kinds are unsupported. Public build profile
+selection, default Agent behavior and the module-built classic route retain their
 separate selections.
 
 ## Budgets, failures and evidence

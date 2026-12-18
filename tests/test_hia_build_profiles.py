@@ -279,13 +279,37 @@ class BuildProfileTests(unittest.TestCase):
         self.assertEqual(failure.exception.code, 2)
         self.assertFalse(target.exists())
 
+
+    def test_complete_pipeline_descriptor_requires_source_export_and_new_output_directory(self):
+        row = build_profiles()["complete-pipeline-source-object"]
+        self.assertTrue(row["source_export_only"])
+        self.assertTrue(row["self_hosted_compiler"])
+        self.assertEqual(row["core_schemas"], [SCHEMA_V8])
+        self.assertEqual(row["required_api_options"], ["manifest", "manifest_sha256"])
+        self.assertEqual(row["required_cli_options"],
+                         ["--selfhost-manifest", "--selfhost-manifest-sha256"])
+        self.assertEqual(row["max_timeout_seconds"], 20)
+        self.assertIn("new directory", row["output_contract"])
+        self.assertEqual(row["native_helper_selection"], "rejected")
+        self.assertFalse(row["mcp_producer_available"])
+        self.assertFalse(row["installed_worker_qualified"])
+        target = self.root / "not-published-directory"
+        with self.assertRaisesRegex(ValueError, "manifest and manifest_sha256"):
+            build_core(None, target, backend=row["backend"])
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()), \
+             self.assertRaises(SystemExit) as failure:
+            hia_main(["build", str(self.root / "not-read.hepta"),
+                      *row["cli_arguments"], "--output", str(target)])
+        self.assertEqual(failure.exception.code, 2)
+        self.assertFalse(target.exists())
+
     def test_backend_target_mismatches_refuse_before_core_admission(self):
         profiles = build_profiles()
         for backend, row in profiles.items():
             with self.subTest(backend=backend):
                 wrong = profiles["native" if backend == "aarch64-direct" else "aarch64-direct"]["target"]
                 options = {"manifest": "/not-read/compiler.json", "manifest_sha256": "0" * 64} \
-                    if backend == "selfhost" else {}
+                    if backend in {"selfhost", "complete-pipeline-source-object"} else {}
                 target = self.root / (backend + ".refused.o")
                 with patch("hepta.hia_core_api.verify_core", side_effect=AssertionError("admitted wrong target")), \
                      self.assertRaises(ValueError):

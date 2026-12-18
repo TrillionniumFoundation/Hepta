@@ -407,7 +407,9 @@ class CliSession:
             from .hia_core_api import build_core
             arguments = value(b)
             result = build_core(value(a), arguments.output, backend=arguments.backend,
-                kind=arguments.kind, target=arguments.target)
+                kind=arguments.kind, target=arguments.target,
+                manifest=arguments.selfhost_manifest,
+                manifest_sha256=arguments.selfhost_manifest_sha256)
         elif operation == 12:
             result = self.common["decode_json"](value(a))
         elif operation == 13:

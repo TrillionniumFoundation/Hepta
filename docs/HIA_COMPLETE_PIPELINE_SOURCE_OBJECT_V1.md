@@ -9,14 +9,26 @@ and a matching-source qualified compiler. This document defines the interface
 and validation requirements; current revision-specific results are recorded in
 [the current audit](CURRENT.md), without transferring older qualifications.
 
-The new public function is `hepta.hia_core_api.build_core_pipeline_object`.
-It is an explicit source-export entry. The existing five `build_profiles()`
-descriptors, `build_core` dispatch, CLI, Agent tool schemas, installed
-worker routes and Rust selectors stay unchanged. It is not a sixth advertised
-build profile or an alias for the separately qualified fixed-f0 compiler route.
+The direct source-export function is
+`hepta.hia_core_api.build_core_pipeline_object`. The same producer is also
+available through ordinary `build_core` and the hosted `hia build` command as
+the explicit `complete-pipeline-source-object` backend. `build_profiles()`,
+`hia capabilities` and the route inventory describe that sixth selection,
+including its new-directory output contract and required operator manifest pin.
+The existing five backend selections keep their contracts.
+
+This remains a source-export route. This API/CLI selector does not select an
+Agent or installed Worker producer. The separately configured Agent source
+route and its six-field selection are documented in
+[the Agent source contract](HIA_COMPLETE_PIPELINE_AGENT_SOURCE_V1.md). An
+active Worker helper scope still refuses this API/CLI route even when
+the scope has no selected helper. Native CLI control/format sources recognize
+the selector and matching errors, but an operator-selected native CLI helper
+cannot inherit this source-only producer. The separately qualified fixed-f0
+compiler route is unchanged.
 
 The initial author checkpoint contained static and AST review only. AST parsing
-is not a test result. The test module separates ten Source controls from one
+is not a test result. The test module separates Source controls from one
 explicitly selected Native integration entry. Their definitions below are not
 evidence that either gate passed on any particular revision.
 
@@ -39,6 +51,42 @@ Success returns the new directory's `core.o` path, alongside the complete
 `workspace.receipt.json`. This is the existing two-output pipeline
 directory contract, not the old API's single-file destination.
 
+The ordinary API selects the same producer and returns a small dispatch result
+with the object path and full receipt path. It does not adapt the pipeline
+receipt into the older selfhost receipt schema:
+
+```python
+from hepta.hia_core_api import build_core
+
+result = build_core(
+    primitive_core,
+    "/absolute/owned/new-output-directory",
+    backend="complete-pipeline-source-object",
+    manifest="/absolute/operator-pipeline/build.json",
+    manifest_sha256="<operator-provided 64 lowercase hexadecimal digits>",
+    timeout_seconds=20,
+)
+# result["output"]: .../core.o
+# result["receipt"]: .../workspace.receipt.json
+```
+
+The hosted CLI accepts ordinary HIA assembly or standalone Core JSON:
+
+```text
+hia build input.core.json \
+  --backend complete-pipeline-source-object \
+  --output /absolute/owned/new-output-directory \
+  --selfhost-manifest /absolute/operator-pipeline/build.json \
+  --selfhost-manifest-sha256 <operator-provided-sha256>
+```
+
+Both ordinary entries bind the source root to the exact export containing the
+loaded Hepta package. They keep the independent manifest pin, primitive-v8
+admission, source/loaded-module checks and complete two-file publication.
+A source export and a newly qualified matching-source complete pipeline bundle
+are required; selecting this backend never repairs or builds that bundle.
+
+
 Only Linux x86-64 ELF64 relocatable objects are admitted. A different target,
 shared output, linker, machine plan, foreign-buffer export or another observed
 producer/helper selection refuses. The ordinary hosted verifier checks
@@ -58,7 +106,8 @@ order, and duplicate explicit exports still fail ordinary Core admission.
 
 ## Time, identities and output acceptance
 
-The public call records its start before lazily importing the producer. Its
+Each public API entry records its start before lazily importing the producer;
+ordinary build selection is charged to that same deadline. Its
 finite positive timeout is at most twenty seconds. The same absolute deadline
 covers hosted admission, framing, manifest/source checks, the sealed compiler,
 object inspection, both publications, readback and final closes. The low-level
@@ -113,8 +162,8 @@ increase is added.
 
 A successful receipt is not a Lean kernel result, machine-refinement proof,
 installed-worker qualification or execution authorization. The returned object
-is not loaded or executed. Agent/MCP and installed-package interfaces are
-outside this source-only patch.
+is not loaded or executed. Agent/MCP and installed-package interfaces remain
+outside this source-export route.
 
 ## Frozen validation entries, not results
 
@@ -124,7 +173,8 @@ The Source selector is:
 tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests
 ```
 
-Its ten methods cover deadline-before-import and five-profile compatibility;
+The Source methods cover deadline-before-import and all explicit profiles;
+ordinary API/CLI dispatch, complete-receipt retention and inherited-scope refusal;
 closed selection and pins; actual Core framing/detachment; hosted refusals and
 framing limits; source origin/authority; original capture and object inventory
 before publication; deadline/rollback; first-cause/partial-capture preservation;
@@ -157,3 +207,17 @@ Qualifying a concrete revision requires actual execution on officially
 generated and freshly qualified matching source. Old R2 Source9, historical
 Native jobs and other producer results cannot substitute for that execution.
 
+
+## Ordinary-route validation
+
+The existing Source selector exercises the ordinary API and hosted CLI through
+real admission, framing, sealed descriptor custody, ELF inventory and two-file
+publication with an explicitly controlled child-process observation. These
+controls are not native-execution evidence.
+
+The existing Native integration entry additionally builds through both ordinary
+routes from the same fresh cold-bound pipeline bundle. It requires identical
+object bytes and independently retained full receipts, records each original
+capture in `native-result.json`, and preserves the source/manifest/compiler
+identity rechecks. It has no skip or stale-cold fallback. Adding this check is
+not itself a passing current-revision native qualification.

@@ -9,7 +9,7 @@ from __future__ import annotations
 import ast
 import json
 from pathlib import Path
-from hepta.hia_core_api import BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP
+from hepta.hia_core_api import BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP, COMPLETE_PIPELINE_BACKEND
 from hepta.hia_schema import LATEST_CORE_SCHEMA, PRIMITIVE_PROFILES
 
 HIA_BUILD_BACKENDS = BUILD_BACKENDS
@@ -45,6 +45,7 @@ LITERALS = tuple(dict.fromkeys(
     [value for values in CHOICES.values() for value in values]))
 LITERAL_IDS = {text: i for i, text in enumerate(LITERALS)}
 SYMBOLS = {
+    "SOURCE_PIPELINE_BACKEND": BUILD_BACKENDS.index(COMPLETE_PIPELINE_BACKEND),
     "ARGV_MAGIC": int.from_bytes(b"HCLIARG4", "little"),
     "RESULT_MAGIC": int.from_bytes(b"HCLIRES4", "little"),
     "STEP_MAGIC": int.from_bytes(b"HCLISTP4", "little"),
@@ -128,10 +129,13 @@ def cli(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if get(w, 8) == 0:
         backend = backend_value(s, w)
         if get(w, 16) == 9:
-            if backend == 1:
+            if backend == 1 or backend == SOURCE_PIPELINE_BACKEND:
                 if field_truth(w, 17) == 0 or field_truth(w, 18) == 0:
                     put(w, 24, 0)
-                    refusal(w, 8, 0, 0, 0, 0)
+                    reason = 8
+                    if backend == SOURCE_PIPELINE_BACKEND:
+                        reason = 10
+                    refusal(w, reason, 0, 0, 0, 0)
             else:
                 if get(w, FIELD_BASE + 17 * FIELD_STRIDE) > 1 or get(w, FIELD_BASE + 18 * FIELD_STRIDE) > 1:
                     put(w, 24, 0)

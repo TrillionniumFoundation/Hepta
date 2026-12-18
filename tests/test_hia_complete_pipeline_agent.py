@@ -71,7 +71,7 @@ class CompletePipelineAgentSourceTests(unittest.TestCase):
     def setUpClass(cls):
         with no_target_processes():
             cls.object_raw = public_controls._object()
-            cls.five_profiles = api.build_profiles()
+            cls.public_profiles = api.build_profiles()
             public_source._pipeline(ROOT)
             cls.sources = builder.current_sources()
         # Positive controls require the real newly generated source authority.
@@ -195,11 +195,15 @@ class CompletePipelineAgentSourceTests(unittest.TestCase):
             return self.object_raw, public_controls._capture(raw, self.object_raw)
         return observed
 
-    def test_default_five_profiles_and_twelve_caller_schemas_are_preserved(self):
-        self.assertEqual(set(self.five_profiles), {
+    def test_public_profiles_and_twelve_caller_schemas_are_preserved(self):
+        self.assertEqual(set(self.public_profiles), {
             "native", "selfhost", "aarch64-direct",
-            "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted"})
-        self.assertEqual(api.build_profiles(), self.five_profiles)
+            "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
+            api.COMPLETE_PIPELINE_BACKEND})
+        self.assertEqual(api.build_profiles(), self.public_profiles)
+        source_profile = self.public_profiles[api.COMPLETE_PIPELINE_BACKEND]
+        self.assertTrue(source_profile["source_export_only"])
+        self.assertFalse(source_profile["mcp_producer_available"])
         with tempfile.TemporaryDirectory(prefix="complete-agent-default-") as temporary:
             service = HIAAgentService(Path(temporary) / "state")
             try:

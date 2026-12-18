@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 from . import __version__
-from .hia_core_api import BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP, build_profiles
+from .hia_core_api import BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP, PINNED_BUILD_BACKENDS, build_profiles
 HIA_AGENT_ACTIONS = ("capabilities", "catalog", "import-assembly", "render-assembly", "check-assembly", "verify", "inspect", "normalize", "build", "patch", "impact", "edit-query", "edit-apply", "edit-batch-query", "edit-batch-apply")
 
 HIA_BUILD_BACKENDS = BUILD_BACKENDS
@@ -137,10 +137,10 @@ def _reference_hia_main(argv=None):
     args = parser.parse_args(argv)
     if args.hia_action == "build":
         selected = (args.selfhost_manifest, args.selfhost_manifest_sha256)
-        if args.backend == "selfhost" and not all(selected):
-            parser.error("--backend selfhost requires --selfhost-manifest and --selfhost-manifest-sha256")
-        if args.backend != "selfhost" and any(value is not None for value in selected):
-            parser.error("selfhost compiler options require --backend selfhost")
+        if args.backend in PINNED_BUILD_BACKENDS and not all(selected):
+            parser.error("--backend " + args.backend + " requires --selfhost-manifest and --selfhost-manifest-sha256")
+        if args.backend not in PINNED_BUILD_BACKENDS and any(value is not None for value in selected):
+            parser.error("native compiler options require --backend selfhost or complete-pipeline-source-object")
     try:
         if args.hia_action == "build":
             from .hia_core_api import _validate_build_selection
