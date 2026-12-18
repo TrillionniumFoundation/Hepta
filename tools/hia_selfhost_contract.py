@@ -698,6 +698,7 @@ SOURCE_FILES = (
     'docs/HIA_SELF_HOSTING_CORE.md',
     'tests/test_hia_selfhost.py',
     'tests/test_hia_selfhost_contract.py',
+    'tests/test_hia_selfhost_source_snapshot.py',
     'tests/test_hia_selfhost_process_owner.py',
     'tests/test_hia_selfhost_owned_flow.py',
     'tests/test_hia_selfhost_chain.py',
@@ -1035,14 +1036,29 @@ def bootstrap_source_files(root=ROOT):
     }))
 
 
-def file_digests(root=ROOT):
+def _source_paths(root):
     root = Path(root)
     # Include the complete Python seed package, not a hand-maintained subset
     # that can omit a transitively imported checker or native ABI dependency.
-    paths = sorted(set(bootstrap_source_files(root)) | {
+    return sorted(set(bootstrap_source_files(root)) | {
         p.relative_to(root).as_posix() for p in (root / "hepta").rglob("*.py")
     })
+
+
+def file_digests(root=ROOT):
+    root = Path(root)
+    paths = _source_paths(root)
     return {path: sha256((root / path).read_bytes()).hexdigest() for path in paths}
+
+
+def _source_metadata(root):
+    """Re-enumerate members; metadata only checks stability during this scan."""
+    result = {}
+    for name in _source_paths(root):
+        info = (root / name).stat()
+        result[name] = (info.st_dev, info.st_ino, info.st_mode, info.st_size,
+                        info.st_mtime_ns, info.st_ctime_ns)
+    return result
 
 
 def support_contract(root=ROOT):
@@ -2665,9 +2681,17 @@ def validated_snapshot(root=ROOT):
     The manifest uses the freshly read actual files, never a caller-supplied
     map or cached declaration. Its contract hash binds the same raw bytes
     which were parsed and compared with the complete generated contract.
-    Callers must capture before and after independently. Like file_digests,
-    this is a checked file inventory, not an atomic filesystem snapshot.
+    Member and metadata observations reject changes during the content scan;
+    the exact contract bytes are checked again before returning. Callers must
+    still capture before and after independently. This is a checked inventory,
+    not an atomic filesystem snapshot or protection from a hostile same UID.
     """
+    root = Path(root)
+    before = _source_metadata(root)
     declared, expected, raw = _validated_contract_capture(root)
+    if _source_metadata(root) != before:
+        raise ValueError("Selfhost-Core source changed while validating its snapshot")
+    if (root / CONTRACT_PATH).read_bytes() != raw:
+        raise ValueError("Selfhost-Core support contract bytes changed while validating its snapshot")
     return declared, {**expected["source_identity"]["files"],
                       CONTRACT_PATH: sha256(raw).hexdigest()}

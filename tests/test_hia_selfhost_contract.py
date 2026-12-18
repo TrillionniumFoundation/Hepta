@@ -189,7 +189,11 @@ class SelfhostContractTests(unittest.TestCase):
         self.assertEqual(declared, expected)
         self.assertEqual(snapshot, {**expected["source_identity"]["files"],
                                     CONTRACT_PATH: sha256(raw_contract).hexdigest()})
-        self.assertEqual(reads, Counter({name: 1 for name in snapshot}))
+        expected_reads = Counter({name: 1 for name in snapshot})
+        # Every source is hashed once. The same contract bytes are re-read
+        # independently after the scan to reject an in-scan contract change.
+        expected_reads[CONTRACT_PATH] = 2
+        self.assertEqual(reads, expected_reads)
 
     def test_validated_snapshot_refuses_actual_inventory_and_support_changes(self):
         with _snapshot_source_fixture() as (contract, root, raw):
