@@ -22,6 +22,13 @@ from .hia_program import verify_program
 from .hia_safe_core_elf import bind_final_artifact, bind_scalar_calls_artifact
 from .hia_safe_core_leaf_elf import LEAF_LAYOUT, bind_scalar_leaf_artifact
 from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT, bind_selfhost_scalar_artifact
+from .hia_safe_core_source_calls_elf import (HIA_SOURCE_SCALAR_CALL_LAYOUT,
+                                            HIA_SOURCE_U32_SCALAR_CALL_LAYOUT,
+                                            bind_hia_source_scalar_calls_artifact,
+                                            bind_hia_source_u32_scalar_calls_artifact)
+from .hia_safe_core_static_elf import (HIA_SOURCE_STATIC_CALL_LAYOUT,
+                                     bind_hia_source_static_calls_artifact,
+                                     static_startup_obligations)
 from .hia_safe_core_x64 import Executor
 
 
@@ -38,6 +45,9 @@ LEAF_IMMEDIATE_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.immediate-a
 SELFHOST_SCALAR_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-selfhost-scalar.supplied-elf.x86_64.v1"
 SCALAR_CALL_LAYOUT = "hia.scalar-calls.elf.v1"
 SCALAR_CALL_ARTIFACT_PROFILE = "hia.safe-core.unsigned-straight-line-acyclic-calls.supplied-elf.x86_64.v1"
+HIA_SOURCE_SCALAR_CALL_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-hia-source-calls.supplied-shared-elf.x86_64.v1"
+HIA_SOURCE_U32_SCALAR_CALL_ARTIFACT_PROFILE = "hia.safe-core.pure-u32-hia-source-calls.supplied-shared-elf.x86_64.v1"
+HIA_SOURCE_STATIC_CALL_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-hia-source-calls.supplied-static-elf.x86_64.v1"
 ARTIFACT_PROPERTY = "all-input Core-to-final-image return/abort/caller-bytes refinement, memory bounds and SysV preservation"
 ARTIFACT_OBLIGATIONS = (
     ("caller_contract_nonvacuous", "sat"),
@@ -115,6 +125,7 @@ UNPROVED_OBLIGATIONS = [
 CHECKER_SOURCE_FILES = (
     "hia_safe_core.py", "hia_safe_core_x64.py", "hia_safe_core_elf.py",
     "hia_safe_core_leaf_elf.py", "hia_safe_core_selfhost_elf.py",
+    "hia_safe_core_source_calls_elf.py", "hia_safe_core_static_elf.py",
     "elf_shared_abi.py", *CORE_ADMISSION_SOURCE_FILES,
 )
 
@@ -349,6 +360,63 @@ def _leaf_core_profile(fn, blocks):
             "operation or type lies outside the pure u8 leaf proof")
 
 
+def _hia_source_call_core_profile(checked, fn, blocks, *, static_entry):
+    """Narrow the existing independent call model to actually reviewed HIA forms.
+
+    The shared profile admits one u8 argument. The static profile instead
+    admits a zero-argument exported entry; its callees still take one u8.
+    Neither profile admits traps, resources, loops or unmodelled u32 moves.
+    """
+    document = checked.as_dict()
+    require(document["schema"] == "hepta.hia.program.v8",
+            "HIA source call proof requires explicit primitive Core v8")
+    operations = {"const", "int.add.wrap", "int.sub.wrap", "int.mul.wrap",
+                  "bit.and", "bit.or", "bit.xor", "bit.not"}
+    for function in document["functions"]:
+        parameter_count = 0 if static_entry and function["name"] == fn["name"] else 1
+        require(len(function["params"]) == parameter_count and
+                all(parameter["type"] == "u8" for parameter in function["params"]) and
+                function["returns"] == ["u8"] and function["effects"] == [],
+                "HIA source calls require the explicit pure u8 entry/callee signatures")
+        block = function["blocks"][0]
+        require(block["term"]["op"] == "ret" and
+                all(op["op"] in operations | {"call"} and len(op["out"]) == 1 and
+                    op["out"][0]["type"] == "u8" for op in block["ops"]),
+                "HIA source calls require normally returning pure u8 operations")
+    block = blocks[fn["entry"]]
+    require(block["term"]["op"] == "ret" and
+            all(op["op"] in operations and len(op["out"]) == 1 and
+                op["out"][0]["type"] == "u8" for op in block["ops"]),
+            "expanded HIA source call semantics differ from the pure u8 profile")
+
+
+def _hia_source_u32_call_core_profile(checked, fn, blocks):
+    """Select a distinct pure-u32 shared-call domain after ordinary admission.
+
+    The existing u8 shared/static source profiles remain unchanged. This
+    profile has one u32 argument/result, exact wrapping add/sub and no
+    static process-result interpretation, traps, resources or control cycles.
+    """
+    document = checked.as_dict()
+    require(document["schema"] == "hepta.hia.program.v8",
+            "HIA source u32 call proof requires explicit primitive Core v8")
+    operations = {"const", "int.add.wrap", "int.sub.wrap"}
+    for function in document["functions"]:
+        require(len(function["params"]) == 1 and function["params"][0]["type"] == "u32"
+                and function["returns"] == ["u32"] and function["effects"] == [],
+                "HIA source u32 calls require the explicit pure u32 entry/callee signatures")
+        block = function["blocks"][0]
+        require(block["term"]["op"] == "ret" and
+                all(op["op"] in operations | {"call"} and len(op["out"]) == 1 and
+                    op["out"][0]["type"] == "u32" for op in block["ops"]),
+                "HIA source u32 calls require normally returning pure u32 operations")
+    block = blocks[fn["entry"]]
+    require(block["term"]["op"] == "ret" and
+            all(op["op"] in operations and len(op["out"]) == 1 and
+                op["out"][0]["type"] == "u32" for op in block["ops"]),
+            "expanded HIA source call semantics differ from the pure u32 profile")
+
+
 def _leaf_machine_profile(machine, binding, *, scalar_instruction_profile=None):
     """Check every instruction, including unused work; no calls/stack/memory."""
     rows = list(machine.code.items())
@@ -571,7 +639,9 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
             "object and final image must be immutable bytes, not mutable buffers or subclasses")
     require(type(timeout_ms) is int and 100 <= timeout_ms <= 60000, "timeout must be 100..60000 milliseconds")
     require(artifact_layout is None or type(artifact_layout) is str and
-            artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT},
+            artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT,
+                                HIA_SOURCE_SCALAR_CALL_LAYOUT, HIA_SOURCE_STATIC_CALL_LAYOUT,
+                                HIA_SOURCE_U32_SCALAR_CALL_LAYOUT},
             "unknown supplied-artifact layout")
     require(scalar_instruction_profile is None or type(scalar_instruction_profile) is str and
             scalar_instruction_profile == LEAF_IMMEDIATE_POLICY,
@@ -580,13 +650,24 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
             "a scalar instruction policy requires the explicit leaf layout")
     checked = verify_program(document)
     _, artifact_profile, widths = _profile_configuration(profile_version)
-    scalar_calls = artifact_layout == SCALAR_CALL_LAYOUT
+    hia_source_calls = artifact_layout in {HIA_SOURCE_SCALAR_CALL_LAYOUT, HIA_SOURCE_STATIC_CALL_LAYOUT,
+                                          HIA_SOURCE_U32_SCALAR_CALL_LAYOUT}
+    hia_source_u32_calls = artifact_layout == HIA_SOURCE_U32_SCALAR_CALL_LAYOUT
+    static_calls = artifact_layout == HIA_SOURCE_STATIC_CALL_LAYOUT
+    scalar_calls = artifact_layout == SCALAR_CALL_LAYOUT or hia_source_calls
     call_profile = None
     if scalar_calls:
         require(profile_version == 2 and foreign_buffer_exports == (),
                 "scalar-call layout requires explicit unsigned profile version 2 without borrowed ranges")
         fn, blocks, call_profile = _scalar_call_profile(checked)
         artifact_profile = SCALAR_CALL_ARTIFACT_PROFILE
+        if hia_source_u32_calls:
+            _hia_source_u32_call_core_profile(checked, fn, blocks)
+            artifact_profile = HIA_SOURCE_U32_SCALAR_CALL_ARTIFACT_PROFILE
+        elif hia_source_calls:
+            _hia_source_call_core_profile(checked, fn, blocks, static_entry=static_calls)
+            artifact_profile = (HIA_SOURCE_STATIC_CALL_ARTIFACT_PROFILE if static_calls else
+                                HIA_SOURCE_SCALAR_CALL_ARTIFACT_PROFILE)
     else:
         fn, blocks = _profile(checked, foreign_buffer_exports=foreign_buffer_exports,
                              profile_version=profile_version)
@@ -606,7 +687,11 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     identity = _checker_source_identity()
     checker_identity = identity
     binder = bind_selfhost_scalar_artifact if selfhost_scalar else bind_scalar_leaf_artifact if leaf else bind_final_artifact
-    binding = (bind_scalar_calls_artifact(object_bytes, final_bytes, fn["name"],
+    call_binder = (bind_hia_source_static_calls_artifact if static_calls else
+                   bind_hia_source_u32_scalar_calls_artifact if hia_source_u32_calls else
+                   bind_hia_source_scalar_calls_artifact if hia_source_calls else
+                   bind_scalar_calls_artifact)
+    binding = (call_binder(object_bytes, final_bytes, fn["name"],
                                         len(call_profile["functions"])) if scalar_calls else
                binder(object_bytes, final_bytes, fn["name"]))
     try:
@@ -622,8 +707,10 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     t.arguments(fn)
     extent = None if not foreign_buffer_exports else foreign_buffer_exports[0][1]
     reference = t.reference(fn, blocks, extent)
-    machine = Executor(t, binding, t.words, t.loan, selfhost_scalar_forms=selfhost_scalar,
-                       word_memory_forms=profile_version == 3, acyclic_scalar_calls=scalar_calls)
+    machine = Executor(t, binding, t.words, t.loan, selfhost_scalar_forms=selfhost_scalar or hia_source_calls,
+                       word_memory_forms=profile_version == 3, acyclic_scalar_calls=scalar_calls,
+                       selfhost_u32_forms=hia_source_u32_calls,
+                       selfhost_u32_arithmetic_forms=hia_source_u32_calls)
     if leaf:
         _leaf_machine_profile(machine, binding, scalar_instruction_profile=scalar_instruction_profile)
     observed = machine.run()
@@ -653,6 +740,16 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     ]
     require(tuple((name, expected) for name, _, expected in obligations) == ARTIFACT_OBLIGATIONS,
             "the declared and executed obligation inventories differ")
+    startup_domain = None
+    if static_calls:
+        startup_domain, startup = static_startup_obligations(t)
+        require(tuple((name, expected) for name, _, expected in startup) == (
+            ("static_startup_contract_nonvacuous", "sat"),
+            ("static_startup_establishes_sysv_stack_contract", "unsat"),
+            ("static_return_restores_aligned_startup_stack", "unsat"),
+            ("static_exit_status_preserves_normalized_u8_result", "unsat")),
+            "the declared and executed static startup obligations differ")
+        obligations.extend(startup)
     reports = []
 
     def report(status, *, complete):
@@ -681,11 +778,25 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                           exact_nested_call_return_sites_checked=True,
                           recursive_calls_proved=False, branching_function_calls_proved=False,
                           looping_function_calls_proved=False)
+        if hia_source_calls and complete:
+            claims.update(zero_imports_and_relocations=True,
+                          complete_private_body_and_public_wrapper_partition_checked=True,
+                          full_rax_result_normalized_for_arbitrary_argument_high_bits=not static_calls,
+                          hia_producer_provenance_proved=False)
+        if static_calls and complete:
+            claims.update(zero_argument_static_startup_composition_checked=True,
+                          normalized_u8_to_linux_exit8_relation_checked=True,
+                          whole_static_file_and_permissions_bound=True,
+                          shared_object_callable=False,
+                          live_mapping_observed=False,
+                          kernel_loader_or_syscall_proved=False)
         assumptions = list(ASSUMPTIONS)
-        if leaf or selfhost_scalar:
+        if leaf or selfhost_scalar or hia_source_calls:
             assumptions = [ASSUMPTIONS[0],
                 "The conforming loader maps the checked closed zero-import ELF with the inspected permissions; no external call semantics are assumed.",
                 ASSUMPTIONS[3], ASSUMPTIONS[5]]
+        if static_calls:
+            assumptions = [ASSUMPTIONS[3], *binding["binding"]["startup_assumptions"]]
         checker = {"name": "hepta.hia_safe_core.validate_safe_core_artifact",
                    "source_identity": checker_identity, "solver": solver_identity,
                    "producer_reemission_used": False}
@@ -693,7 +804,8 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                 "status": status, "complete": complete,
                 "artifact_input_profile": artifact_profile,
                 "validation_mode": "independent_supplied_bytes", "subject": subject,
-                "property": ARTIFACT_PROPERTY,
+                "property": (ARTIFACT_PROPERTY + "; zero-argument static startup composition to Linux exit8"
+                             if static_calls else ARTIFACT_PROPERTY),
                 "checker": checker, "unproved_obligations": [dict(row) for row in UNPROVED_OBLIGATIONS],
                 "core_sha256": checked.sha256, "input_sha256": checked.input_sha256,
                 "core_schema": checked.as_dict()["schema"], "backend_implementation_sha256": None,
@@ -719,7 +831,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
         check_deadline()
         solver = z.Solver(ctx=t.ctx)
         solver.set(timeout=max(1, int((t.deadline - time.monotonic()) * 1000)))
-        solver.add(*assumptions, violation)
+        solver.add(*(assumptions if index < len(ARTIFACT_OBLIGATIONS) else [startup_domain]), violation)
         query_bytes = (solver.sexpr() + "\n(check-sat)\n").encode()
         require(len(query_bytes) <= 16 * 1024 * 1024, "SMT query byte budget exceeded")
         query_hash = sha256(query_bytes).hexdigest()
@@ -742,6 +854,10 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                 counterexample = {"abi_words": [model.eval(v, model_completion=True).as_long() for v in t.words],
                                   "initial_rsp": model.eval(machine.sp, model_completion=True).as_long(),
                                   "obligation": name}
+                if static_calls and index >= len(ARTIFACT_OBLIGATIONS):
+                    counterexample.update({symbol: model.eval(z.BitVec(symbol, 64, ctx=t.ctx),
+                                                              model_completion=True).as_long()
+                                           for symbol in ("static_initial_rsp", "static_callee_result_rax")})
             raise SafeCoreRejected(name + ": " + result + (" (" + solver.reason_unknown() + ")" if result == "unknown" else ""),
                                    counterexample=counterexample,
                                    validation=report("refuted" if counterexample is not None else "unknown", complete=False))

@@ -229,6 +229,7 @@ PROOF_CHECKER = obj({
                    'checked_explicit_machine_choices', 'canonical_lowering_unsupported',
                    'complete_native_rederivation', 'independent_safe_core_machine_validation',
                    'independent_scalar_call_supplied_elf_validation',
+                   'independent_scalar_call_core_equivalence',
                    'independent_selfhost_scalar_shared_validation',
                    'independent_selfhost_scalar_leaf_validation',
                    'arm64-scalar-supplied-object-smt-v1'),
@@ -252,7 +253,18 @@ VERIFICATION = obj({
     'global_safety_proved': {'const': False},
     'execution_authority_granted': {'const': False},
     'assumptions_artifact': ARTIFACT, 'evidence_artifact': ARTIFACT,
-})
+}, allOf=[{
+    'if': {'properties': {'checker': {'properties': {
+        'method': {'const': 'independent_scalar_call_core_equivalence'}}}}},
+    'then': {'properties': {
+        'claim': {'const': 'behavior_equivalence'},
+        'property': {'properties': {'id': {'const': 'behavior_equivalence'}}},
+        'subject': {'properties': {'kind': {'const': 'core'},
+                                   'base_program': ARTIFACT, 'base_core_sha256': SHA}},
+        'checker': {'properties': {'name': {
+            'const': 'hepta.hia_scalar_call_equivalence.validate_equivalence'}}},
+    }},
+}])
 
 HOSTED_MACOS = 'hepta.hia.program.macos-arm64-scalar-object-hosted.v1'
 HOSTED_ANDROID = 'hepta.hia.program.android-arm64-scalar-object-hosted.v1'
@@ -885,6 +897,27 @@ scoped_response = {'contract_version': 'hepta.hia.agent-native.v1', 'request_id'
                    'status': 'completed', 'result': {'candidate': ref, 'subject': {'kind': 'core'},
                    'verification_receipt': ref, 'checks': [scoped_check], 'adopted': False}}
 validate_case('hia_verify', 'outputSchema', scoped_response, True, 'verify.complete_proof_scope')
+core_equivalence = copy.deepcopy(scoped_response)
+core_check = core_equivalence['result']['checks'][0]
+core_check['claim'] = core_check['property']['id'] = 'behavior_equivalence'
+core_check['subject'].update(base_program=ref, base_core_sha256='a' * 64)
+core_check['checker'].update(method='independent_scalar_call_core_equivalence',
+    name='hepta.hia_scalar_call_equivalence.validate_equivalence')
+validate_case('hia_verify', 'outputSchema', core_equivalence, True,
+              'verify.scalar_core_equivalence_exact_subject')
+for container, field, value in (
+        ('subject', 'base_program', None), ('subject', 'base_core_sha256', None),
+        ('checker', 'name', 'different.checker'),
+        ('checker', 'method', 'unissued_core_equivalence_method'),
+        ('property', 'id', 'lowering_refinement')):
+    bad = copy.deepcopy(core_equivalence)
+    bad['result']['checks'][0][container][field] = value
+    validate_case('hia_verify', 'outputSchema', bad, False,
+                  'verify.scalar_core_equivalence_reject_' + container + '_' + field)
+bad = copy.deepcopy(core_equivalence)
+bad['result']['checks'][0]['claim'] = 'lowering_refinement'
+validate_case('hia_verify', 'outputSchema', bad, False,
+              'verify.scalar_core_equivalence_cannot_claim_machine_refinement')
 for target, fmt in (('arm64-apple-macos13', 'MACHO64'), ('aarch64-linux-android', 'ELF64')):
     arm_core = copy.deepcopy(scoped_response)
     arm_core['result'].update(hosted_scalar_object_proof_profile=ARM_OBJECT_PROOF,

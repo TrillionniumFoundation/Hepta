@@ -561,8 +561,19 @@ class HIAAgentService:
                 no_failure_fallback=True, target_execution_enabled=False)
             bodies["plan"].update(supported_schemas=[], choices="unsupported by the complete source pipeline")
             bodies["validation"].update(proof_result_schema=PROOF_SCHEMA, proved_meaning=PROVED_MEANING)
+        if self._checked_execution():
+            bodies["validation"]["changed_Core_acceptance"] = {
+                "required_claim": "behavior_equivalence", "exact_actual_baseline_required": True,
+                "entries": ["hia_evaluate", "hia_adopt"], "objective_cannot_disable": True,
+                "same_canonical_Core_keeps_original_claims": True}
         if self.scalar_call_execution is not None:
             from .hia_safe_core import SCALAR_CALL_OPERATIONS, SCALAR_CALL_LIMITS
+            from .hia_scalar_call_equivalence import METHOD as CORE_EQ_METHOD, DOMAIN as CORE_EQ_DOMAIN
+            bodies["validation"].update(scalar_call_core_equivalence={
+                "method": CORE_EQ_METHOD, "domain": CORE_EQ_DOMAIN,
+                "claim": "behavior_equivalence", "subject_kind": "core",
+                "exact_base_program_required": True, "required_for_changed_Core": True,
+                "raw_SMT2_retained": True, "machine_refinement_is_separate": True})
             bodies["backend"].pop("borrowed_byte_snapshots")
             bodies["target"].update(abi="SysV AMD64 LP64 unsigned scalar call DAG; complete RAX observed; no foreign buffers")
             bodies["plan"].update(supported_schemas=[], choices="explicit plans are outside the selected scalar-call execution profile")
@@ -747,6 +758,7 @@ class HIAAgentService:
         elif self.scalar_call_execution is not None:
             cold_start += ["read scalar_call_execution_guide and the issued explicit backend execution profile",
                 "import finite nontrapping unsigned scalar-call Core; emit canonical shared images with immutable execution subjects",
+                "if candidate Core differs, verify behavior_equivalence with the exact baseline and a Core subject through validation; workload agreement and machine refinement do not satisfy this obligation",
                 "verify exact lowering_refinement through validation_scalar_calls; receipts do not authorize a future load",
                 "evaluate both images within the original owner and aggregate budget; each child proves before loading and observes complete RX before/after calls",
                 "adopt with exact retained evidence and expected generation/epoch; every future lease repeats fresh proof and observation"]
@@ -772,6 +784,8 @@ class HIAAgentService:
             cold_start += ["import explicit primitive v8 Core with scalar exports; emit a canonical object",
                 "verify encoding by rerunning the same operator-pinned producer",
                 "retain the object and producer-bound build receipt; this profile does not support shared evaluation or adoption"]
+        if self._selfhost_execution():
+            cold_start += ["if candidate canonical Core differs, prove behavior_equivalence against the actual baseline before evaluate/adopt; the selected checked execution requires this even when omitted from the objective"]
         selfhost_delivery_only = self.producer is not None and not self._selfhost_execution()
         self.manifest = self.store.json({"schema": "hepta.hia.agent.manifest.v1",
             "status": "implemented_bounded_profiles", "catalog_sha256": self.catalog_sha256,
@@ -876,6 +890,12 @@ class HIAAgentService:
                 "core_admission": {"arguments": {**common, "request_key": "replace-example-call-core-key",
                     "subject": {"kind": "core"}, "claims": ["core_admission"]},
                     "bindings": dict(bindings), "scope": "Original Core admission; no machine claim."},
+                "core_equivalence": {"arguments": {**common,
+                    "request_key": "replace-example-call-equivalence-key",
+                    "base_program": artifact("baseline"), "subject": {"kind": "core"},
+                    "claims": ["core_admission", "behavior_equivalence"]},
+                    "bindings": {**bindings, "/base_program": "hia_candidate.result.candidate for the actual evaluation baseline"},
+                    "scope": "Changed scalar-call Core requires this separate all-input baseline relation before evaluation or adoption; the exact same Core uses reflexivity. Native refinement remains a distinct obligation."},
                 "scalar_call_refinement": {"arguments": {**common, "request_key": "replace-example-call-proof-key",
                     "validation_profile": self.profiles["validation_scalar_calls"],
                     "subject": {"kind": "native_artifact", "backend_profile": self.profiles["backend"],
@@ -1495,6 +1515,15 @@ class HIAAgentService:
             if expired():
                 return exhausted()
             return "proved", "Reflexivity for the exact admitted canonical Core bytes, including resources and traps", evidence
+        if getattr(self, "scalar_call_execution", None) is not None:
+            from .hia_scalar_call_equivalence import validate_equivalence, DOMAIN
+            remaining = max(0, (deadline - time.monotonic_ns()) // 1_000_000)
+            if remaining <= 0:
+                return exhausted()
+            evidence = validate_equivalence(original, revised, timeout_ms=min(10000, remaining))
+            if expired():
+                return exhausted(checker_report=evidence)
+            return evidence["outcome"], DOMAIN, evidence
         left = original.as_dict()
         if expired():
             return exhausted()
@@ -1657,6 +1686,9 @@ class HIAAgentService:
                     reject("E_HIA_HOSTED_SCALAR_PROFILE", "ARM encoding, equivalence and machine refinement are unsupported; only a Core admission subject is available", "verification")
                 reject("E_HIA_HOSTED_SCALAR_PROFILE", "selected ARM profile permits Core admission and, only when explicitly enabled, one supplied-object lowering_refinement claim; encoding and equivalence remain unsupported", "verification")
         context = self._context(args["context"])
+        if (self.scalar_call_execution is not None and "behavior_equivalence" in args["claims"]
+                and args["subject"] != {"kind": "core"}):
+            reject("E_HIA_PROOF_SCOPE", "scalar Core equivalence requires the exact Core comparison subject", "verification")
         arm64_budget = self._arm64_verification_budget(context)
         scalar_calls = self._validation_profile(args["validation_profile"])
         if scalar_calls and (args["subject"]["kind"] != "native_artifact"
@@ -1866,6 +1898,13 @@ class HIAAgentService:
                 self.hosted_scalar.check_core_admission_evidence(evidence, program)
                 self._check_raw_intake(evidence.get("raw_core_intake_observation"),
                                        original_raw, program, record["candidate"])
+            if evidence.get("method") == "independent_scalar_call_core_equivalence":
+                if self.scalar_call_execution is None or original is None:
+                    reject("E_HIA_PROOF_SCOPE", "scalar Core equivalence requires its original execution selection and base", "verification")
+                from .hia_scalar_call_equivalence import rebind_programs
+                rebind_programs(evidence, original, program)
+                if self._remaining_ms(context_record) <= 0:
+                    reject("E_HIA_BUDGET", "context expired while rebinding scalar Core equivalence", "verification")
             assumptions, _ = self.store.get_json(check["assumptions_artifact"], kind="verification-assumptions")
             if evidence.get("method") in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD,
                                          "arm64-scalar-supplied-object-smt-v1"}:
@@ -1880,6 +1919,9 @@ class HIAAgentService:
             if (actual != expected or evidence.get("proof_binding") != expected
                     or assumptions != assumptions_document(expected)):
                 reject("E_HIA_PROOF_SCOPE", "proof scope or retained checker conclusion differs; rerun verification with a fresh request key", "verification")
+            if (evidence.get("method") == "independent_scalar_call_core_equivalence"
+                    and self._remaining_ms(context_record) <= 0):
+                reject("E_HIA_BUDGET", "context expired while consuming scalar Core equivalence", "verification")
         if arm64_budget is not None:
             arm64_budget.check()
             if self._remaining_ms(context_record) <= 0:

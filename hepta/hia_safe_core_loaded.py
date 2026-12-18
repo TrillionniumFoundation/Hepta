@@ -18,6 +18,8 @@ from .hia_safe_core import SCALAR_CALL_LAYOUT
 from .hia_safe_core_elf import _ELF, bind_final_artifact, bind_scalar_calls_artifact
 from .hia_safe_core_leaf_elf import LEAF_LAYOUT, bind_scalar_leaf_artifact
 from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT, bind_selfhost_scalar_artifact
+from .hia_safe_core_source_calls_elf import (HIA_SOURCE_SCALAR_CALL_LAYOUT,
+                                             bind_hia_source_scalar_calls_artifact)
 from .native_mapping_identity import verify_loaded_symbols
 
 MAX_INPUT_BYTES = 8 * 1024 * 1024
@@ -73,9 +75,10 @@ def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry,
     child may retain an earlier opened read-only descriptor for its own memory;
     the descriptor must match the current process procfs inode and stays owned
     by that child. No arbitrary process or writable memory handle is admitted.
-    Leaf layouts must be explicitly selected. Scalar-call layout additionally
-    requires the exact two-to-four internal function count; it retains the
-    existing abort import contract. This binding alone does not validate Core.
+    Leaf layouts must be explicitly selected. Each scalar-call layout requires
+    the exact two-to-four internal function count. The original direct layout
+    retains its abort import contract; the HIA-source layout has no imports.
+    This binding alone does not validate Core.
     """
     require(sys.platform == "linux", "Linux kernel mapping evidence is required")
     require(type(fd) is int and fd >= 0, "an owned sealed descriptor is required")
@@ -84,12 +87,15 @@ def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry,
             and 0 < len(object_bytes) <= MAX_INPUT_BYTES and 0 < len(final_bytes) <= MAX_INPUT_BYTES,
             "bounded immutable object and final bytes are required")
     require(artifact_layout is None or type(artifact_layout) is str and
-            artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT},
+            artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT,
+                                HIA_SOURCE_SCALAR_CALL_LAYOUT},
             "unknown loaded-artifact layout")
-    if artifact_layout == SCALAR_CALL_LAYOUT:
+    if artifact_layout in {SCALAR_CALL_LAYOUT, HIA_SOURCE_SCALAR_CALL_LAYOUT}:
         require(type(scalar_call_functions) is int and 2 <= scalar_call_functions <= 4,
                 "scalar-call layout requires an exact two-to-four function count")
-        bound = bind_scalar_calls_artifact(object_bytes, final_bytes, export, scalar_call_functions)
+        binder = (bind_hia_source_scalar_calls_artifact if artifact_layout == HIA_SOURCE_SCALAR_CALL_LAYOUT
+                  else bind_scalar_calls_artifact)
+        bound = binder(object_bytes, final_bytes, export, scalar_call_functions)
     else:
         require(scalar_call_functions is None, "function count requires the explicit scalar-call layout")
         binder = (bind_selfhost_scalar_artifact if artifact_layout == SELFHOST_SCALAR_LAYOUT else
@@ -152,8 +158,8 @@ def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry,
                 "exact_sealed_file_bytes_observed": True, "exact_live_executable_bytes_observed": True,
                 "semantic_validation_performed": False, "native_function_invoked": False,
                 "whole_language_soundness_proved": False, "serialized_evidence_is_authority": False}
-        if artifact_layout == SCALAR_CALL_LAYOUT:
-            result.update(artifact_layout=SCALAR_CALL_LAYOUT, scalar_call_function_count=scalar_call_functions)
+        if artifact_layout in {SCALAR_CALL_LAYOUT, HIA_SOURCE_SCALAR_CALL_LAYOUT}:
+            result.update(artifact_layout=artifact_layout, scalar_call_function_count=scalar_call_functions)
         return result
     except SafeCoreLoadedRejected:
         raise
@@ -171,6 +177,7 @@ def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry,
 LOADED_CHECKER_SOURCE_FILES = (
     "hia_safe_core_loaded.py", "native_mapping_identity.py", "hia_safe_core_elf.py",
     "hia_safe_core_leaf_elf.py", "hia_safe_core_selfhost_elf.py", "elf_shared_abi.py",
+    "hia_safe_core_source_calls_elf.py", "hia_safe_core_x64.py",
 )
 
 
@@ -179,8 +186,8 @@ def _loaded_checker_source_identity():
             for name in LOADED_CHECKER_SOURCE_FILES}
 
 
-def validate_loaded_scalar_call_artifact(document, object_bytes, final_bytes, fd, entry, *,
-                                         timeout_ms=15000, query_directory=None, memory_fd=None):
+def _validate_loaded_scalar_call_artifact(document, object_bytes, final_bytes, fd, entry, *,
+                                          artifact_layout, timeout_ms, query_directory, memory_fd):
     """Freshly validate original scalar-call Core and bind the exact live image.
 
     The caller first independently validates the candidate before loading it,
@@ -191,22 +198,28 @@ def validate_loaded_scalar_call_artifact(document, object_bytes, final_bytes, fd
     """
     from .hia_program import verify_program
     from .hia_safe_core import (
-        ARTIFACT_OBLIGATIONS, SCALAR_CALL_ARTIFACT_PROFILE, _checker_source_identity,
+        ARTIFACT_OBLIGATIONS, SCALAR_CALL_ARTIFACT_PROFILE, HIA_SOURCE_SCALAR_CALL_ARTIFACT_PROFILE,
+        _checker_source_identity,
         _solver_identity, validate_safe_core_artifact,
     )
     import importlib
 
+    require(artifact_layout in {SCALAR_CALL_LAYOUT, HIA_SOURCE_SCALAR_CALL_LAYOUT},
+            "fresh loaded scalar calls require an explicit reviewed shared layout")
+    artifact_profile = (HIA_SOURCE_SCALAR_CALL_ARTIFACT_PROFILE
+                        if artifact_layout == HIA_SOURCE_SCALAR_CALL_LAYOUT
+                        else SCALAR_CALL_ARTIFACT_PROFILE)
     sources = _loaded_checker_source_identity()
     checked = verify_program(document)
     core = checked.as_dict()
     validation = validate_safe_core_artifact(
         document, object_bytes, final_bytes, profile_version=2,
-        artifact_layout=SCALAR_CALL_LAYOUT, timeout_ms=timeout_ms,
+        artifact_layout=artifact_layout, timeout_ms=timeout_ms,
         query_directory=query_directory)
     rows = validation.get("obligations") if type(validation) is dict else None
     require(type(validation) is dict and validation.get("ok") is True
             and validation.get("complete") is True and validation.get("status") == "smt_validated"
-            and validation.get("profile") == SCALAR_CALL_ARTIFACT_PROFILE
+            and validation.get("profile") == artifact_profile
             and validation.get("validation_mode") == "independent_supplied_bytes"
             and type(rows) is list and all(type(row) is dict for row in rows)
             and tuple((row.get("name"), row.get("result"), row.get("expected")) for row in rows)
@@ -221,7 +234,7 @@ def validate_loaded_scalar_call_artifact(document, object_bytes, final_bytes, fd
         "object_sha256": sha256(object_bytes).hexdigest(),
         "final_image_sha256": sha256(final_bytes).hexdigest(),
         "entry_symbol": export, "foreign_buffer_exports": [],
-        "artifact_layout": SCALAR_CALL_LAYOUT,
+        "artifact_layout": artifact_layout,
     }
     require(type(profile) is dict and profile.get("entry") == export
             and profile.get("functions") == functions and 2 <= len(functions) <= 4
@@ -230,7 +243,7 @@ def validate_loaded_scalar_call_artifact(document, object_bytes, final_bytes, fd
             and type(checker) is dict and checker.get("producer_reemission_used") is False,
             "fresh scalar-call source, inventory or exact supplied bytes differ")
     loaded = bind_loaded_safe_core_artifact(
-        object_bytes, final_bytes, export, fd, entry, artifact_layout=SCALAR_CALL_LAYOUT,
+        object_bytes, final_bytes, export, fd, entry, artifact_layout=artifact_layout,
         scalar_call_functions=len(functions), memory_fd=memory_fd)
     require(loaded["image_binding"] == validation["image_binding"],
             "model validation and loaded observation refer to different images")
@@ -241,7 +254,7 @@ def validate_loaded_scalar_call_artifact(document, object_bytes, final_bytes, fd
     return {
         "schema": "hepta.hia.scalar-calls-loaded-validation.v1",
         "ok": True, "status": "model_checked_and_live_bytes_observed",
-        "profile": SCALAR_CALL_ARTIFACT_PROFILE, "subject": expected_subject,
+        "profile": artifact_profile, "subject": expected_subject,
         "source_call_profile": profile, "semantic_validation": validation,
         "loaded_binding": loaded, "loaded_checker_source_identity": sources,
         "claims": {
@@ -257,3 +270,24 @@ def validate_loaded_scalar_call_artifact(document, object_bytes, final_bytes, fd
             "serialized_receipt_authorizes_execution": False,
         },
     }
+
+
+def validate_loaded_scalar_call_artifact(document, object_bytes, final_bytes, fd, entry, *,
+                                         timeout_ms=15000, query_directory=None, memory_fd=None):
+    """Fresh original direct-backend scalar-call proof and complete live bytes."""
+    return _validate_loaded_scalar_call_artifact(
+        document, object_bytes, final_bytes, fd, entry, artifact_layout=SCALAR_CALL_LAYOUT,
+        timeout_ms=timeout_ms, query_directory=query_directory, memory_fd=memory_fd)
+
+
+def validate_loaded_hia_source_scalar_call_artifact(document, object_bytes, final_bytes, fd, entry, *,
+                                                    timeout_ms=15000, query_directory=None, memory_fd=None):
+    """Fresh HIA-source u8 call-layout proof and the exact live shared image.
+
+    The complete producer's anonymous private bodies and sole public wrapper
+    are interpreted from the supplied bytes. This entry neither executes code
+    nor qualifies producer provenance. Static ET_EXEC is never callable here.
+    """
+    return _validate_loaded_scalar_call_artifact(
+        document, object_bytes, final_bytes, fd, entry, artifact_layout=HIA_SOURCE_SCALAR_CALL_LAYOUT,
+        timeout_ms=timeout_ms, query_directory=query_directory, memory_fd=memory_fd)

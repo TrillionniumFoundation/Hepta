@@ -1,16 +1,16 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "ebe67b7bc4c853efd66c2e33a22a927ffd84b0779bc5d80fee450500fd82d106",
-  "document_sha256": "344ce2d9ca5c5ce4f99fd8d2a770a7c155ef836132db69b25f9e7baea15d4f24",
-  "generator_sha256": "04aa7d5bfb6c953f76d2c9dca49232757a19618458cb6824041c809b6e1fe85a",
+  "catalog_sha256": "6b6800f9033d8f1e54438b241be86f747f9cb2597258a14fbc478f0eec5b5e18",
+  "document_sha256": "3abca49c17de32389f6260a1c8ab1070e4eb1e783cf8de4542e3a540ef3645a5",
+  "generator_sha256": "912e5f92f4982a7695860eba3d63d7e284051646de7387a9919ff0fbf3a305b0",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
     "status": "not_run"
   },
   "tool_count": 12,
   "schema_count": 24,
-  "check_count": 352,
+  "check_count": 359,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -721,6 +721,41 @@
       "case": "verify.complete_proof_scope",
       "passed": true,
       "expected": "accept"
+    },
+    {
+      "case": "verify.scalar_core_equivalence_exact_subject",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.scalar_core_equivalence_reject_subject_base_program",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.scalar_core_equivalence_reject_subject_base_core_sha256",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.scalar_core_equivalence_reject_checker_name",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.scalar_core_equivalence_reject_checker_method",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.scalar_core_equivalence_reject_property_id",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.scalar_core_equivalence_cannot_claim_machine_refinement",
+      "passed": true,
+      "expected": "reject"
     },
     {
       "case": "verify.arm_core_MACHO64",

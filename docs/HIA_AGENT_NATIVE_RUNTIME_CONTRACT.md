@@ -270,7 +270,7 @@ can begin with canonical lowering while the machine-plan checker is developed.
 Verification results are separate records for:
 
 1. Core language/type/resource admission.
-2. Base-to-candidate behavioral equivalence, if requested and supported.
+2. Base-to-candidate behavioral equivalence, when required by the selected execution mode or objective and supported.
 3. Core-to-machine refinement, within an explicitly qualified domain.
 4. Encoding/ABI/artifact checks and actual execution observations.
 
@@ -303,6 +303,27 @@ trap-order or interface change cannot be accepted as an equivalent optimization
 merely because its output values match a few examples. Behavior-changing feature
 work requires a different task specification; it must not silently weaken an
 optimization's equivalence requirement.
+
+The explicitly checked scalar-call, selfhost scalar shared and selfhost scalar
+leaf execution modes require `behavior_equivalence` whenever the candidate Core
+differs from the actual evaluation baseline, even when the objective omits it.
+Both evaluation and adoption consume a proved receipt for that exact retained
+baseline and candidate before execution or slot mutation. Identical canonical
+Core retains the original acceptance claims. Default unselected experimental
+execution is unchanged.
+
+`independent_scalar_call_core_equivalence` is the selected scalar-call Core
+method. It uses one shared typed input list for the two actual bounded call
+closures, independently proves total normal returns and full result equality,
+and retains all original SMT2 queries and pinned checker/solver identities under
+one remaining wall budget. Its strict nontrapping primitive v8/v9 domain does
+not collapse distinct trap codes into a common abort. Unsupported or incomplete
+results grant no acceptance. This method uses the existing Core subject,
+`behavior_equivalence` claim and non-null `base_program`; all twelve input
+schemas remain unchanged. The two checked selfhost u8 modes retain their
+existing complete finite-domain equivalence checker. Neither method establishes
+that the baseline implements a human specification or proves machine refinement.
+See [HIA_AGENT_SCALAR_CALL_EXECUTION_V1.md](HIA_AGENT_SCALAR_CALL_EXECUTION_V1.md).
 
 Useful tool errors identify a stale base, unsupported profile, invalid type/loan,
 failed assumption, counterexample or exhausted budget. They do not tell the Agent

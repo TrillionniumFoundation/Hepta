@@ -22,7 +22,9 @@ if __package__ in {None, ""}:
 
 from hepta.hia_program import verify_program
 from hepta.hia_safe_core import (validate_safe_core_artifact, SafeCoreRejected,
-                                 UNPROVED_OBLIGATIONS, SCALAR_CALL_LAYOUT)
+                                 UNPROVED_OBLIGATIONS, SCALAR_CALL_LAYOUT,
+                                 HIA_SOURCE_SCALAR_CALL_LAYOUT, HIA_SOURCE_STATIC_CALL_LAYOUT,
+                                 HIA_SOURCE_U32_SCALAR_CALL_LAYOUT)
 
 MAX_INPUT_BYTES = 8 * 1024 * 1024
 
@@ -87,7 +89,7 @@ def check(source, object_path, image_path, output, *, foreign_extent=None, timeo
         for kind, supplied, name in (
             ("source", source, "source.core.hepta"),
             ("object", object_path, "candidate.o"),
-            ("image", image_path, "candidate.so"),
+            ("image", image_path, "candidate.elf" if artifact_layout == HIA_SOURCE_STATIC_CALL_LAYOUT else "candidate.so"),
         ):
             data = _snapshot(supplied)
             (destination / name).write_bytes(data)
@@ -125,15 +127,19 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", required=True, help="primitive Core JSON")
     parser.add_argument("--object", required=True, dest="object_path", help="supplied ELF64 ET_REL")
-    parser.add_argument("--image", required=True, dest="image_path", help="supplied final ELF64 ET_DYN")
+    parser.add_argument("--image", required=True, dest="image_path",
+                        help="supplied ELF64 ET_DYN, or ET_EXEC with the explicit HIA static layout")
     parser.add_argument("--output", required=True, help="new evidence directory under an existing parent")
     parser.add_argument("--foreign-extent", type=int)
     parser.add_argument("--timeout-ms", type=int, default=15000)
     parser.add_argument("--profile-version", type=int, choices=(1, 2, 3), default=1,
                         help="v1 preserves the original scope; v2 adds u16/checked unsigned casts; "
                              "v3 requires primitive Core v9 and admits borrowed LE/BE u64 memory")
-    parser.add_argument("--artifact-layout", choices=(SCALAR_CALL_LAYOUT,),
-                        help="explicit bounded scalar-call ELF layout; requires --profile-version 2")
+    parser.add_argument("--artifact-layout", choices=(SCALAR_CALL_LAYOUT, HIA_SOURCE_SCALAR_CALL_LAYOUT,
+                                                     HIA_SOURCE_STATIC_CALL_LAYOUT, HIA_SOURCE_U32_SCALAR_CALL_LAYOUT),
+                        help="explicit bounded scalar-call ELF layout; requires --profile-version 2; "
+                             "HIA source layouts admit their explicit pure u8 or u32 primitive-v8 calls; "
+                             "the static exit8 layout remains u8-only")
     for kind in ("source", "object", "image"):
         parser.add_argument("--" + kind + "-sha256")
     args = parser.parse_args(argv)

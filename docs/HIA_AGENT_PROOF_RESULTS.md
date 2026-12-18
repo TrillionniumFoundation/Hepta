@@ -72,6 +72,7 @@ not merely a requested solver version.
 | Canonical Core identity | The exact admitted base and candidate bytes are identical; reflexivity under the same Core model | Model soundness, native execution and termination outside the stated profile |
 | Complete finite domain | All declared-width inputs in the supported pure scalar acyclic domain have equal return status, values, first trap and Core resource observations | Interpreter/model soundness and every native-level property; a partial enumeration is `unknown` |
 | Compositional scalar/effect checking | The pinned structural Core v1-v7 profile discharges all required scalar/effect/trap obligations with the identified solver | Checker/solver soundness, unsupported rewrites, native behavior and VM instruction-tick equality |
+| Independent scalar-call Core equivalence | Every common typed ABI input normally returns the same complete value in the two exact nontrapping primitive v8/v9 call closures | Checker/solver soundness, baseline specification authority, machine refinement and execution cost; only the explicitly selected scalar-call execution profile admits this method |
 | Explicit machine choices | The exact plan preserves the checked canonical CFG, value lifetimes and path effects relative to canonical lowering | Correctness of canonical lowering, encoder/relocations and actual hardware execution |
 | Canonical lowering refinement | This Agent profile returns `unsupported` | The requested Core-to-machine refinement has not been established |
 | Encoding check | Exact retained native bytes and object identity match complete reemission/linkage by the same installed implementation | Common encoder/lowering defects, independent ISA validation, ABI/FFI/loading safety and native resource bounds |
@@ -117,6 +118,33 @@ only for that exact native artifact and build receipt. It does not establish
 base-to-candidate equivalence or grant adoption/execution authority. Decoder,
 Core model and solver soundness, the real loader and caller contract, complete
 hardware ISA refinement and resources outside the model remain explicit.
+
+## Changed Core in checked execution modes
+
+The scalar-call, selfhost scalar shared and selfhost scalar leaf execution modes
+require a proved baseline-to-candidate `behavior_equivalence` when their canonical
+Core differs. Both evaluation and adoption enforce the actual baseline SHA even
+if the objective omitted this claim. Same canonical Core keeps its original
+acceptance policy. Workload agreement or the candidate's machine proof cannot
+substitute for this separate relation.
+
+For scalar calls, `independent_scalar_call_core_equivalence` retains the three
+ordered raw SMT2 queries for input-domain nonemptiness, total normal returns on
+both sides and equality of complete returned values. Both actual closures use
+one typed ABI input list, with no path-intersection premise. Its strict domain
+excludes every checked/trapping operation, trap terminal and resource effect;
+it never equates different trap codes by collapsing them to abort. Concrete
+counterexamples are replayed against both actual Core programs. The original
+preparation, solver, replay and identity work share one remaining wall budget.
+
+This method is consumed only for a Core subject with the exact non-null base,
+through the existing `validation` resource and claim. Source, solver, raw query
+bytes, actual retained programs and the complete scoped conclusion are checked
+again on receipt consumption. This is an owned checker execution record, not an
+externally supplied SMT certificate that independently proves the checker sound.
+The two selfhost u8 modes keep the existing complete finite-domain method. See
+[HIA_AGENT_SCALAR_CALL_EXECUTION_V1.md](HIA_AGENT_SCALAR_CALL_EXECUTION_V1.md) for
+the exact new Core domain, unchanged inputs and independent open obligations.
 
 ## Consumption and recovery
 

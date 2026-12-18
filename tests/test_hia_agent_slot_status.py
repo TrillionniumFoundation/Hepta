@@ -378,6 +378,32 @@ class SlotStatusSourceTests(SlotStatusCases, unittest.TestCase):
                              {"required": ["selfhost_execution_profile", "scalar_call_execution_profile"]})
         verify = next(tool for tool in original_tools if tool["name"] == "hia_verify")
         result = verify["outputSchema"]["properties"]["result"]
+        # Restore only the exact new Core-equivalence method and its closed
+        # scope constraint. The old whole-object hash still guards every other
+        # schema field; it is not replaced with a newly convenient digest.
+        verification_paths = (
+            result["properties"]["checks"]["items"],
+            result["allOf"][0]["else"]["properties"]["checks"]["items"],
+        )
+        core_method = "independent_scalar_call_core_equivalence"
+        for verification in verification_paths:
+            methods = verification["properties"]["checker"]["properties"]["method"]["enum"]
+            self.assertEqual(methods.count(core_method), 1)
+            methods.remove(core_method)
+            core_subject = verification["properties"]["subject"]["oneOf"][0]["properties"]
+            self.assertEqual(core_subject["kind"], {"const": "core"})
+            self.assertEqual(verification.pop("allOf"), [{
+                "if": {"properties": {"checker": {"properties": {"method": {"const": core_method}}}}},
+                "then": {"properties": {
+                    "claim": {"const": "behavior_equivalence"},
+                    "property": {"properties": {"id": {"const": "behavior_equivalence"}}},
+                    "subject": {"properties": {"kind": {"const": "core"},
+                        "base_program": core_subject["base_program"]["anyOf"][0],
+                        "base_core_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}},
+                    "checker": {"properties": {"name": {
+                        "const": "hepta.hia_scalar_call_equivalence.validate_equivalence"}}},
+                }},
+            }])
         method_paths = (
             result["properties"]["checks"]["items"]["properties"]["checker"]
                 ["properties"]["method"]["enum"],

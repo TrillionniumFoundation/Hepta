@@ -27,11 +27,17 @@ class Instruction:
     size: int
 
 
-def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False):
+def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfhost_u32_forms=False,
+           selfhost_u32_arithmetic_forms=False):
     """Decode complete bytes, including unreachable code, with exact boundaries."""
     require(type(data) is bytes and 0 < len(data) <= 65536, "machine text budget exceeded")
     require(type(selfhost_scalar_forms) is bool, "explicit instruction profile required")
     require(type(word_memory_forms) is bool, "explicit word-memory instruction profile required")
+    require(type(selfhost_u32_forms) is bool and (not selfhost_u32_forms or selfhost_scalar_forms),
+            "u32 normalization requires its explicit selfhost instruction profile")
+    require(type(selfhost_u32_arithmetic_forms) is bool and
+            (not selfhost_u32_arithmetic_forms or selfhost_u32_forms),
+            "u32 arithmetic requires its separate explicit normalization and arithmetic profiles")
     result, pc = {}, 0
     while pc < len(data):
         begin, rex = pc, None
@@ -130,6 +136,21 @@ def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False):
             # accumulator form is added to the explicit selfhost profile.
             immediate = int.from_bytes(take(4), "little", signed=True)
             op, args = "immediate_alu", ("and", 0, immediate)
+        elif (selfhost_u32_forms and rex is None and opcode == 0x89
+              and data[pc:pc + 1] == b"\xc0"):
+            # Only the actual HIA u32 normalization spelling MOV EAX,EAX.
+            # A 32-bit GPR write clears RAX[63:32] and MOV preserves flags.
+            # It is neither a 64-bit self-copy nor an AND (which changes flags).
+            # No other narrow move, register pair or memory form is added.
+            take(1)
+            op, args = "normalize_rax_u32", ()
+        elif (selfhost_u32_arithmetic_forms and rex is None and opcode in (0x01, 0x29)
+              and data[pc:pc + 1] == b"\xc8"):
+            # The actual HIA source producer uses exactly ADD/SUB EAX,ECX.
+            # Both inputs are low 32 bits; the destination write zero-extends.
+            # This separate gate does not widen the MOV-only u32 profile.
+            take(1)
+            op, args = "alu_rax_u32", ("add" if opcode == 0x01 else "sub",)
         elif opcode in (0x89, 0x8b, 0x8d, 0x88):
             mode, reg, rm, disp, group = modrm()
             if opcode == 0x88:
@@ -201,10 +222,12 @@ class Executor:
     """Symbolically execute exact decoded bytes under an explicit caller contract."""
 
     def __init__(self, theory, binding, words, loan, *, selfhost_scalar_forms=False,
-                 word_memory_forms=False, acyclic_scalar_calls=False):
+                 word_memory_forms=False, acyclic_scalar_calls=False, selfhost_u32_forms=False,
+                 selfhost_u32_arithmetic_forms=False):
         self.t, self.z, self.ctx = theory, theory.z, theory.ctx
         self.code = decode(binding["text"], selfhost_scalar_forms=selfhost_scalar_forms,
-                           word_memory_forms=word_memory_forms)
+                           word_memory_forms=word_memory_forms, selfhost_u32_forms=selfhost_u32_forms,
+                           selfhost_u32_arithmetic_forms=selfhost_u32_arithmetic_forms)
         self.word_memory_forms = word_memory_forms
         require(type(acyclic_scalar_calls) is bool, "explicit scalar-call instruction profile required")
         self.acyclic_scalar_calls = acyclic_scalar_calls
@@ -348,6 +371,14 @@ class Executor:
                     regs[args[0]] = self.value(args[1])
                 elif op == "mov":
                     regs[args[0]] = regs[args[1]]
+                elif op == "normalize_rax_u32":
+                    regs[0] = z.ZeroExt(32, z.Extract(31, 0, regs[0]))
+                elif op == "alu_rax_u32":
+                    left, right = z.Extract(31, 0, regs[0]), z.Extract(31, 0, regs[1])
+                    result = left + right if args[0] == "add" else left - right
+                    state.flags = {"zf": result == 0,
+                        "cf": z.ULT(result, left) if args[0] == "add" else z.ULT(left, right)}
+                    regs[0] = z.simplify(z.ZeroExt(32, result))
                 elif op == "bswap":
                     register = args[0]
                     old = regs[register]

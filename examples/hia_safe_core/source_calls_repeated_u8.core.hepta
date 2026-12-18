@@ -1,0 +1,132 @@
+{
+  "exports": [
+    "entry"
+  ],
+  "functions": [
+    {
+      "blocks": [
+        {
+          "id": "entry",
+          "ops": [
+            {
+              "args": [],
+              "attrs": {
+                "value": 1
+              },
+              "op": "const",
+              "out": [
+                {
+                  "name": "one",
+                  "type": "u8"
+                }
+              ]
+            },
+            {
+              "args": [
+                "x",
+                "one"
+              ],
+              "attrs": {},
+              "op": "int.add.wrap",
+              "out": [
+                {
+                  "name": "result",
+                  "type": "u8"
+                }
+              ]
+            }
+          ],
+          "params": [
+            {
+              "name": "x",
+              "type": "u8"
+            }
+          ],
+          "term": {
+            "op": "ret",
+            "values": [
+              "result"
+            ]
+          }
+        }
+      ],
+      "effects": [],
+      "entry": "entry",
+      "name": "helper",
+      "params": [
+        {
+          "name": "x",
+          "type": "u8"
+        }
+      ],
+      "returns": [
+        "u8"
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "id": "entry",
+          "ops": [
+            {
+              "args": [
+                "x"
+              ],
+              "attrs": {
+                "function": "helper"
+              },
+              "op": "call",
+              "out": [
+                {
+                  "name": "first",
+                  "type": "u8"
+                }
+              ]
+            },
+            {
+              "args": [
+                "first"
+              ],
+              "attrs": {
+                "function": "helper"
+              },
+              "op": "call",
+              "out": [
+                {
+                  "name": "result",
+                  "type": "u8"
+                }
+              ]
+            }
+          ],
+          "params": [
+            {
+              "name": "x",
+              "type": "u8"
+            }
+          ],
+          "term": {
+            "op": "ret",
+            "values": [
+              "result"
+            ]
+          }
+        }
+      ],
+      "effects": [],
+      "entry": "entry",
+      "name": "entry",
+      "params": [
+        {
+          "name": "x",
+          "type": "u8"
+        }
+      ],
+      "returns": [
+        "u8"
+      ]
+    }
+  ],
+  "module": "source_calls_repeated_u8",
+  "schema": "hepta.hia.program.v8"
+}

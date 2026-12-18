@@ -100,6 +100,32 @@ jobs:
         env:
           HIA_SAFE_CORE_CALL_EVIDENCE: ${{ runner.temp }}/hia-safe-core-scalar-calls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_safe_core_calls
+      - name: Check actual HIA source scalar-call objects with independent model obligations
+        env:
+          HIA_SOURCE_CALL_EVIDENCE: ${{ runner.temp }}/hia-source-scalar-calls/originals
+          HIA_SOURCE_STATIC_CALL_EVIDENCE: ${{ runner.temp }}/hia-source-scalar-calls/static-originals
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/hia-source-scalar-calls"
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_source_scalar_calls \
+            2>&1 | tee "$RUNNER_TEMP/hia-source-scalar-calls/controls.log"
+      - name: Check explicit HIA source u32 calls and narrow arithmetic semantics
+        env:
+          HIA_SOURCE_U32_CALL_EVIDENCE: ${{ runner.temp }}/hia-source-u32-calls/originals
+          HIA_SOURCE_U32_ARITHMETIC_EVIDENCE: ${{ runner.temp }}/hia-source-u32-calls/arithmetic-symbolic
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/hia-source-u32-calls"
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_source_u32_calls tests.test_hia_selfhost_u32_move \
+            2>&1 | tee "$RUNNER_TEMP/hia-source-u32-calls/controls.log"
+          python -B tools/qualify_hia_source_u32_arithmetic.py --native \
+            --output "$RUNNER_TEMP/hia-source-u32-calls/arithmetic-native"
+      - name: Prove changed Core and observe HIA-source shared calls
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/hia-source-loaded-and-equivalence"
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_scalar_call_semantic_acceptance tests.test_hia_scalar_call_equivalence tests.test_hia_source_scalar_calls_loaded \
+            2>&1 | tee "$RUNNER_TEMP/hia-source-loaded-and-equivalence/controls.log"
       - name: Connect original scalar-call model checks to exact live executable bytes
         env:
           HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -177,6 +203,9 @@ jobs:
             ${{ runner.temp }}/hia-scalar-calls-loaded-controls/
             ${{ runner.temp }}/hia-safe-core-word-memory/
             ${{ runner.temp }}/hia-safe-core-scalar-calls/
+            ${{ runner.temp }}/hia-source-scalar-calls/
+            ${{ runner.temp }}/hia-source-loaded-and-equivalence/
+            ${{ runner.temp }}/hia-source-u32-calls/
             ${{ runner.temp }}/hia-arm64-object-validation/
             ${{ runner.temp }}/hia-arm64-agent-object-proof/
             ${{ runner.temp }}/hia-agent-scalar-calls/

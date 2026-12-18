@@ -24,6 +24,10 @@ from .hia_scalar_call_proof import (METHOD as SCALAR_CALL_METHOD,
     CHECKER as SCALAR_CALL_CHECKER, PROPERTY as SCALAR_CALL_PROPERTY)
 
 
+from .hia_scalar_call_equivalence import (METHOD as SCALAR_CORE_METHOD,
+    PROFILE as SCALAR_CORE_PROFILE, CHECKER as SCALAR_CORE_CHECKER,
+    DOMAIN as SCALAR_CORE_DOMAIN, PROPERTY as SCALAR_CORE_PROPERTY)
+
 PROOF_SCHEMA = "hepta.hia.agent.proof-result.v1"
 PROVED_MEANING = (
     "The identified checker established this property for this exact subject "
@@ -56,6 +60,7 @@ _CHECKERS = {
     SELFHOST_LEAF_METHOD: SELFHOST_LEAF_CHECKER,
     ARM64_OBJECT_METHOD: ARM64_OBJECT_CHECKER,
     SCALAR_CALL_METHOD: SCALAR_CALL_CHECKER,
+    SCALAR_CORE_METHOD: SCALAR_CORE_CHECKER,
 }
 _PROPERTIES = {
     "core_admission": "The installed whole-program verifier accepts these exact canonical Core bytes; this is an admission predicate, not a language soundness theorem.",
@@ -71,6 +76,7 @@ _PROPERTIES = {
     SELFHOST_LEAF_METHOD: SELFHOST_LEAF_PROPERTY,
     ARM64_OBJECT_METHOD: ARM64_OBJECT_PROPERTY,
     SCALAR_CALL_METHOD: SCALAR_CALL_PROPERTY,
+    SCALAR_CORE_METHOD: SCALAR_CORE_PROPERTY,
 }
 
 
@@ -206,6 +212,9 @@ def _method(claim, status, subject, evidence, *, arm64_budget=None):
         _require(base is not None and subject["base_program"] is not None,
                  "equivalence lacks an exact base program")
         method = evidence.get("method")
+        if method == SCALAR_CORE_METHOD:
+            from .hia_scalar_call_equivalence import consume
+            return consume(status, subject, evidence)
         if method == "canonical_core_identity":
             _require(status == "proved" and base == core
                      and evidence.get("base_sha256") == base
@@ -310,6 +319,16 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
     ]
     if claim == "behavior_equivalence":
         assumptions.append(_item("same_core_environment", "Both programs use the same declared Core semantics and external-effect/allocation environment; this does not prove a deployed environment implements that model."))
+    if method == SCALAR_CORE_METHOD:
+        _require(domain == SCALAR_CORE_DOMAIN, "scalar Core equivalence domain differs")
+        assumptions.extend([
+            _item("closed_nontrapping_call_profile", "Both exact primitive v8/v9 programs are in the selected unsigned, single-export, straight-line direct-call profile with no checked/trapping operations or resources. Shared symbolic arguments are bound by ABI position; neither path coverage nor inputs are assumed away."),
+            _item("identified_smt_solver", "The identified pinned Z3 binding and native library correctly decide every retained complete bit-vector query."),
+        ])
+        obligations.extend([
+            _item("baseline_specification_authority", "Equivalence to the exact retained baseline does not establish that its behavior implements a human requirement or an independently supplied specification."),
+            _item("execution_cost_equivalence", "VM instruction counts, stack layout and native execution costs are not Core equivalence observables; optimization benefit requires separate complete-cost evidence."),
+        ])
     if method == "finite_domain":
         assumptions.append(_item("complete_finite_domain", "The input domain is the complete declared-width domain of the checked pure scalar acyclic functions, limited to 12 input bits and 4096 enumerated cases; the reference interpreter defines the observations."))
     if method == "compositional_scalar_effect":
@@ -386,7 +405,7 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
     if status != "proved":
         obligations.append(_item("requested_property", "The requested property is not established; this result is " + status + " and cannot satisfy a required proof."))
 
-    solver = evidence.get("solver") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD, ARM64_OBJECT_METHOD} else None
+    solver = evidence.get("solver") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SCALAR_CORE_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD, ARM64_OBJECT_METHOD} else None
     solver_fields = ("name", "version", "binding_sha256", "library_sha256")
     _require(solver is None or type(solver) is dict and all(type(solver.get(key)) is str for key in solver_fields),
              "solver identity is incomplete")
@@ -405,7 +424,7 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
                 "native_helpers_sha256": installation.get("native_helpers_sha256"),
             }),
             "python": {"implementation": platform.python_implementation(), "version": platform.python_version()},
-            "auxiliary_checker_sha256": evidence.get("checker_sha256") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD, ARM64_OBJECT_METHOD} else None,
+            "auxiliary_checker_sha256": evidence.get("checker_sha256") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SCALAR_CORE_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD, ARM64_OBJECT_METHOD} else None,
             "solver": solver_identity,
         },
         "unproved_obligations": obligations,
@@ -455,5 +474,11 @@ def proof_contract_description():
             "retained_object_and_owned_cli_terminal_required": True,
             "producer_reemission_used": False, "whole_language_refinement": False,
             "execution_or_adoption_enabled": False},
+        "explicit_scalar_call_core_equivalence": {"method": SCALAR_CORE_METHOD,
+            "profile": SCALAR_CORE_PROFILE, "domain": SCALAR_CORE_DOMAIN,
+            "existing_claim": "behavior_equivalence", "exact_baseline_required": True,
+            "selected_scalar_execution_only": True, "shared_symbolic_inputs": True,
+            "raw_queries_retained": True, "native_execution": False,
+            "proof_grants_execution_or_adoption": False},
         "receipt_consumption": "Recheck exact subject/profile/checker, retained evidence conclusion and assumptions before satisfying any required claim.",
     }
