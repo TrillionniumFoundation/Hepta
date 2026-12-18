@@ -7,7 +7,9 @@ The inventory itself is included so its membership is part of every identity.
 Execution-observation and interpreter entry points are separate consumers.
 Worker bundle construction is an external custody boundary; its constructor
 imports are not part of Core admission. The import-closure regression records
-those entry points explicitly. Selected native source/image manifests retain
+those entry points explicitly. The v4 artifact owner's checks are included;
+its construction and independent artifact-store calls remain separate entry
+points. Selected native source/image manifests retain
 their existing custody checks; these source hashes do not attest loaded memory
 or prove checker, solver, producer, or ISA correctness.
 
@@ -55,6 +57,7 @@ CORE_ADMISSION_SOURCE_FILES = (
     "hia_sha256_native.py",
     "hia_sha256_stream_native.py",
     "hia_task_helpers_native.py",
+    "hia_worker_artifact_bundle.py",
     "hia_worker_bundle.py",
     "hia_worker_scheduling_bundle.py",
 )
