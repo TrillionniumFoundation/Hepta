@@ -92,7 +92,9 @@ def build_modules(output, plan, images, packer):
     return struct.pack('<8s3Q', b'HIAMSI01', 1, len(records), 0) + b''.join(records)
 
 
-def build(output, compiler, cold_report):
+def build(output, compiler, cold_report, *, compiler_profile='matching-current-cold'):
+    if compiler_profile not in ('matching-current-cold', 'historical-v95-source'):
+        raise ValueError('unknown explicit Store compiler profile')
     compiler_bytes, cold_bytes = compiler.read_bytes(), cold_report.read_bytes()
     admitted = admit_cold_build(compiler_bytes, cold_bytes)
     validate_original_sources()
@@ -113,9 +115,15 @@ def build(output, compiler, cold_report):
     binding = read_adapter_binding(sources[unit_files['packer']], sources[ADAPTER],
                                    calls=len(ROOT_INSTRUCTIONS))
     output.mkdir(mode=0o700)
+    compatibility = None
+    actual_compiler = compiler
+    if compiler_profile == 'historical-v95-source':
+        from tools.hia_store_v95_compiler import build as build_compatibility
+        compatibility = build_compatibility(output / 'compiler-profile', compiler, cold_report)
+        actual_compiler = compatibility.image.path
     compiled, receipts = {}, {}
     for label, name in {**filters, **unit_files}.items():
-        path, receipts[label] = compile_stage(output, label, compiler, sources[name])
+        path, receipts[label] = compile_stage(output, label, actual_compiler, sources[name])
         flat = path.read_bytes()
         if digest(flat) != receipts[label]['produced_sha256']:
             raise ValueError(f'compiled Agent Store unit changed: {label}')
@@ -154,6 +162,8 @@ def build(output, compiler, cold_report):
             or any(digest((output / 'module-root' / f"module-{group['role']}.bin").read_bytes()) != group['sha256']
                    for group in plan['modules'])):
         raise ValueError('Agent Store build inputs changed before publication')
+    if compatibility is not None:
+        compatibility.recheck()
     executable = output / 'hia-agent-store'
     write_new(executable, binary, 0o500)
     report = {
@@ -175,7 +185,17 @@ def build(output, compiler, cold_report):
         'pack_receipt': pack_receipt,
         'default_agent_store_replaced': False,
     }
+    if compatibility is not None:
+        report.update(schema='hepta.hia.agent-store-build.v2', compiler_profile=compiler_profile,
+                      compiler_sha256=digest(compatibility.image.raw),
+                      current_cold_compiler_sha256=digest(compiler_bytes),
+                      compiler_profile_build='compiler-profile/build.json',
+                      compiler_profile_build_sha256=digest(compatibility.report.raw),
+                      compiler_profile_source_sha256=json.loads(compatibility.report.raw)['source']['sha256'],
+                      historical_compiler_binary_used=False)
     write_new(output / 'build.json', (json.dumps(report, indent=2, sort_keys=True) + '\n').encode())
+    if compatibility is not None:
+        compatibility.recheck()
     return executable
 
 
@@ -183,8 +203,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('compiler', 'cold-report', 'output'):
         parser.add_argument('--' + name, type=Path, required=True)
+    parser.add_argument('--compiler-profile', choices=('matching-current-cold', 'historical-v95-source'),
+                        default='matching-current-cold')
     args = parser.parse_args()
-    print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve()))
+    print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve(),
+                compiler_profile=args.compiler_profile))
 
 
 if __name__ == '__main__':

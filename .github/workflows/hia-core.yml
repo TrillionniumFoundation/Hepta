@@ -17,7 +17,7 @@ jobs:
       - name: Closed compiler workspace observation source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_compiler_observation.CompilerFunctionObservationSourceTests
       - name: Original v95 Store source Core and protocol controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_native_store_source
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_native_store_source tests.test_hia_store_v95_compiler
       - name: Separate keyword-module source and workspace controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_keyword_modules tests.test_hia_selfhost_keyword_delivery.KeywordDeliverySourceTests tests.test_hia_selfhost_keyword_child_snapshot
       - name: Explicit module workspace source and publication bindings
@@ -358,11 +358,12 @@ jobs:
         env:
           HEPTA_HIA_COMPILER_OBSERVATION_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_COMPILER_OBSERVATION_EVIDENCE: ${{ runner.temp }}/hia-compiler-observation
-      - name: Current-cold original v95 Store transactions recovery and query
+      - name: Current-cold source-built v95 Store transactions recovery and query
         run: >-
           python -B tools/qualify_hia_native_store.py
           --compiler "$RUNNER_TEMP/hia-cold.cold/qualification.evidence/B3.image.bin"
           --cold-report "$RUNNER_TEMP/hia-cold.json"
+          --compiler-profile historical-v95-source
           --output "$RUNNER_TEMP/hia-native-store-current"
       - name: Retain original v95 Store build and runtime evidence
         if: always()

@@ -100,7 +100,7 @@ def runtime_suite(executable, module_root, initializer, batch, cost_sequence, ou
     return unittest.defaultTestLoader.loadTestsFromTestCase(RetainedNativeStoreCases)
 
 
-def qualify(output, compiler, cold_report):
+def qualify(output, compiler, cold_report, *, compiler_profile='matching-current-cold'):
     from tools.build_hia_agent_store import build as build_store
     from tools.build_hia_agent_batch_commit import build as build_companion
     from tools.build_hia_agent_store_cost_sequence import build as build_cost
@@ -108,6 +108,8 @@ def qualify(output, compiler, cold_report):
     output, compiler, cold_report = map(Path, (output, compiler, cold_report))
     compiler_bytes, cold_bytes = compiler.read_bytes(), cold_report.read_bytes()
     admitted = admit_cold_build(compiler_bytes, cold_bytes)
+    if compiler_profile not in ('matching-current-cold', 'historical-v95-source'):
+        raise ValueError('unknown explicit Store compiler profile')
     require_registered_sources(admitted)
     validate_original_sources()
     output.mkdir(mode=0o700)
@@ -133,7 +135,17 @@ def qualify(output, compiler, cold_report):
 
     save()
     try:
-        engine = build_store(output / "engine", compiler, cold_report)
+        engine = build_store(output / "engine", compiler, cold_report,
+                             compiler_profile=compiler_profile)
+        compatibility = None
+        if compiler_profile == 'historical-v95-source':
+            from tools.hia_store_v95_compiler import admit as admit_compatibility
+            compatibility = admit_compatibility(output / 'engine' / 'compiler-profile', compiler, cold_report)
+            report.update(schema='hepta.hia.native-store-direct-qualification.v2',
+                          engine_compiler_profile=compiler_profile,
+                          engine_compiler_sha256=digest(compatibility.image.raw),
+                          engine_compiler_build_sha256=digest(compatibility.report.raw),
+                          historical_compiler_binary_used=False)
         module_root = output / "engine" / "module-root"
         report["phase"] = "initializer"
         save()
@@ -164,13 +176,18 @@ def qualify(output, compiler, cold_report):
                 or admit_cold_build(compiler_bytes, cold_bytes) != admitted):
             raise ValueError("native Store qualification inputs changed")
         validate_original_sources()
+        if compatibility is not None:
+            compatibility.recheck()
         report.update(status="NATIVE_STORE_DIRECT_PASS", phase="completed",
                       native_store_engine_qualified=True)
+        save()
+        if compatibility is not None:
+            compatibility.recheck()
     except BaseException:
-        report.update(status="FAIL", error=traceback.format_exc())
+        report.update(status="FAIL", native_store_engine_qualified=False,
+                      error=traceback.format_exc())
         save()
         raise
-    save()
     return report
 
 
@@ -178,8 +195,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("compiler", "cold-report", "output"):
         parser.add_argument("--" + name, required=True, type=Path)
+    parser.add_argument('--compiler-profile', choices=('matching-current-cold', 'historical-v95-source'),
+                        default='matching-current-cold')
     args = parser.parse_args()
-    result = qualify(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve())
+    result = qualify(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve(),
+                     compiler_profile=args.compiler_profile)
     print(json.dumps({"status": result["status"], "tests_run": result["tests_run"],
                       "qualification": str(args.output.resolve() / "qualification.json")}, sort_keys=True))
 

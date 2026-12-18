@@ -22,6 +22,10 @@ DIRECT_TESTS = (
     "test_direct_migration_batch",
 )
 SOURCE_FILES = (
+    "docs/HIA_NATIVE_STORE_V95_COMPILER.md",
+    "examples/hia_bootstrap/agent_store_compiler_v95.hepta",
+    "tools/hia_store_v95_compiler.py",
+    "tests/test_hia_store_v95_compiler.py",
     "docs/HIA_NATIVE_STORE_CURRENT.md",
     "docs/HIA_NATIVE_STORE_V95_SOURCE_IDENTITY.json",
     "examples/hia_bootstrap/agent_store/artifact_capture.hepta",

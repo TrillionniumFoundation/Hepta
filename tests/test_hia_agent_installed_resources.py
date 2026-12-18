@@ -364,7 +364,7 @@ class AgentInstalledResourceTests(unittest.TestCase):
             cls.source_builder=cls.source_build/'hia-source-build'
             cls.source_builder.write_bytes(code);cls.source_builder.chmod(0o500)
         prefix=CHILD.split('from hepta.cli import')[0]
-        cls.child='import sys\nsys.path.insert(0,sys.argv[1])\n'+prefix+'\nBUNDLED_SOURCE_BINDINGS='+repr(BUNDLED_SOURCE_BINDINGS)+'\n'+'''
+        cls.child='import sys\nsys.path.insert(0,sys.argv[1])\n'+prefix+'\nSINGLE_SOURCE_BINDINGS='+repr(SINGLE_SOURCE_BINDINGS)+'\nBUNDLED_SOURCE_BINDINGS='+repr(BUNDLED_SOURCE_BINDINGS)+'\n'+'''
 from pathlib import Path
 from hepta import hia_agent_store as store
 from hepta.hia_agent_identity_native import SOURCE
@@ -482,7 +482,7 @@ elif sys.argv[2]=='source-bindings':
             module,key=BUNDLED_SOURCE_BINDINGS[name]
             source=import_module(module).SOURCES[key]
         else:
-            source=import_module('hepta.hia_'+name+'_native').SOURCE
+            source=import_module(SINGLE_SOURCE_BINDINGS.get(name,'hepta.hia_'+name+'_native')).SOURCE
         assert Path(sys.argv[1]) in source.parents,source
         assert source.is_file(),source
         observed[name]=str(source.relative_to(Path(sys.argv[1])/'hepta/_data'))
