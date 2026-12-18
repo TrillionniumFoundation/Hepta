@@ -23,13 +23,21 @@ below. It is not whole-language or machine-code verification, and does not
 automatically qualify subsequent changes to the source or proof tools.
 
 The workflow retains original outputs both in an uploaded artifact and in a
-framed log payload. In this audit, the retrieved log copy omitted the frames at
-byte offsets 1,536,000 and 3,108,864 (12,288 bytes each) of its declared
-4,652,073-byte payload. The available log and GitHub job-step results establish
-the observations in the table; the missing frames prevent independent
-reconstruction and hash verification of the complete embedded original package
-from that copy. The separately uploaded artifact remains the intended complete
-original-output channel. No local replay of Lean is inferred from reading CI.
+framed log payload. The audit reconstructed all 379 contiguous frames and
+verified the complete 4,652,073-byte payload against SHA256
+`bb5ae25d490fa4067e5a60a3bd968990787efd378a4417c2b3af80f479aef914`.
+All 96 retained original files matched their declared sizes and SHA256 values;
+the package's missing-file list was empty.
+
+The initial audit parser incorrectly skipped the rows at byte offsets
+1,536,000 and 3,108,864 because their timestamps had a leading UTF-8 BOM.
+Removing only that log-row prefix before parsing recovered both original
+frames. The earlier missing-frame diagnosis was a parser error, not missing
+GitHub proof data. The recovered commit/tree before and after agree with the
+exact audited commit. Named/model-bridge stdout, stderr, process results,
+28/96 dependency inventories and 34/40 source-file byte hashes were also
+checked for retained-data consistency. This readback does not execute Lean
+again or attest a hostile interpreter's loaded memory.
 
 ## Accepted mathematical and data domain
 

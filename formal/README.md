@@ -78,10 +78,15 @@ These observations qualify their stated profiles at that exact commit; a
 subsequent source revision requires its own workflow evidence.
 
 The selected workflow uploads a separate artifact of original proof outputs.
-The audit's retrieved log copy was missing two frames of the embedded original
-output stream, so its complete payload could not be independently reconstructed
-from that copy. Successful job steps and the short kernel result lines were
-available; they do not replace an independently checked complete output package.
+The audit also reconstructed its complete log-embedded package: 379 contiguous
+frames, 4,652,073 payload bytes and 96 original files, with the advertised
+payload SHA256 and every original file's size/SHA256 verified. The first audit
+parser mistakenly omitted two rows carrying a leading UTF-8 BOM before their
+timestamps; stripping only that log-row prefix recovered both frames from the
+original copy. No missing proof bytes were invented or taken from another run.
+The retained named/model-bridge streams, dependency outputs, process results
+and 34/40 source-file byte identities were checked for consistency. This is
+readback of the original CI proof evidence, not a new local Lean invocation.
 
 ## Reproduce the kernel checks
 
