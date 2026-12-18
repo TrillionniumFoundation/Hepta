@@ -8,14 +8,14 @@ their correspondence and owns all result checks, receipt hashing and result JSON
 production. Journal/SQLite/image admission remain their original owners.
 """
 from __future__ import annotations
-import argparse, ast, hashlib, json, sys
+import argparse, ast, hashlib, json, os, stat, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if __package__ in {None, ''}:
     sys.path.insert(0, str(ROOT))
 
-CATALOG_SHA = "96718468897a64b9518bb886ce846f23319c9f446d4f87f97e67d57607abe771"
+CATALOG_PATH = "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json"
 FIELDS = ("arguments", "snapshot", "present", "ledger_receipt", "ledger_identity",
           "catalog_sha256", "request_key", "target_slot", "current", "generation",
           "epoch", "active_artifact", "context", "in_flight_leases",
@@ -392,12 +392,30 @@ LITERALS = {
 def pin(raw):
     return {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
 
+def catalog_input():
+    """Capture the current complete catalog, without an import-time digest."""
+    path = ROOT / CATALOG_PATH
+    identity = lambda value: tuple(getattr(value, name) for name in (
+        'st_dev', 'st_ino', 'st_mode', 'st_nlink', 'st_size', 'st_mtime_ns', 'st_ctime_ns'))
+    flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+    with os.fdopen(os.open(path, flags), 'rb') as stream:
+        before = os.fstat(stream.fileno())
+        if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
+            raise ValueError('slot result catalog must be one regular source file')
+        raw = stream.read(before.st_size + 1)
+        if (len(raw) != before.st_size or identity(os.fstat(stream.fileno())) != identity(before)
+                or identity(path.lstat()) != identity(before)):
+            raise ValueError('slot result catalog changed while captured')
+    return raw, identity(before)
+
 def source_program():
     from tools.generate_hia_agent_journal import matcher, literal, journal_data_source
     from tools.generate_hia_worker_request import (
         ENTRY as worker, canonical_program, decimal_program, format_program,
         hash_program, replace_once)
     from tools.generate_hia_agent_journal import ENTRY as journal
+    catalog = catalog_input()
+    catalog_sha = hashlib.sha256(catalog[0]).hexdigest()
     canonical = canonical_program()
     canonical = replace_once(canonical, "def serialize(s:readbuf, o:mutbuf, w:mutbuf) -> u64:",
                              "def serialize(s:readbuf, o:mutbuf, w:mutbuf, root:u64) -> u64:")
@@ -408,13 +426,17 @@ def source_program():
         support.extend(ast.unparse(node) for node in tree.body if node.name in names)
     if len(support) != 3:
         raise ValueError("original HIA helper list changed")
-    return "\n".join((ENTRY.replace("@RESULT_MAGIC@", str(int.from_bytes(b"HIASLRS1", "little"))),
-        *support, matcher("field_code", FIELDS), matcher("catalog_code", (CATALOG_SHA,)),
+    program = "\n".join((ENTRY.replace("@RESULT_MAGIC@", str(int.from_bytes(b"HIASLRS1", "little"))),
+        *support, matcher("field_code", FIELDS), matcher("catalog_code", (catalog_sha,)),
         *(literal(name, raw) for name, raw in LITERALS.items()), canonical,
         journal_data_source(), decimal_program(), format_program(), hash_program()))
+    if catalog_input() != catalog:
+        raise ValueError('slot result catalog changed during source generation')
+    return program
 
 def document():
     from tools.generate_hia_selfhost import Builder, compact_authoring_cfg, total_scalar_functions
+    catalog = catalog_input()
     nodes = ast.parse(source_program()).body
     if len({node.name for node in nodes}) != len(nodes):
         raise ValueError("duplicate complete HIA result symbol")
@@ -428,17 +450,23 @@ def document():
         functions.append({"name": names[node.name], "params": [builder.param(v) for v in builder.params],
                           "returns": [builder.returns], "effects": ["read", "write", "trap"],
                           "entry": "b0", "blocks": builder.blocks})
-    return compact_authoring_cfg({"schema": "hepta.hia.program.v8", "module": "slot_status_result",
+    result = compact_authoring_cfg({"schema": "hepta.hia.program.v8", "module": "slot_status_result",
                                   "functions": functions})
+    if catalog_input() != catalog:
+        raise ValueError('slot result catalog changed during document generation')
+    return result
 
 def main():
     from hepta.hia_agent_assembly import assemble_program, render_assembly
     from hepta.hia_program import verify_program
+    catalog = catalog_input()
     doc = document()
     verify_program(doc)
     raw = render_assembly(doc).encode('utf-8')
     if assemble_program(raw).as_dict() != doc:
         raise ValueError('complete HIA assembly round trip differs')
+    if catalog_input() != catalog:
+        raise ValueError('slot result catalog changed before source publication')
     path = ROOT / 'examples/hia_bootstrap/slot_status_result.hepta'
     path.write_bytes(raw)
     print(path.name, len(raw))

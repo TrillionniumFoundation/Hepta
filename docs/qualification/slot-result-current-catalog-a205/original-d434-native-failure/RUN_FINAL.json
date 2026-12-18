@@ -1,0 +1,95 @@
+{
+  "error": "Traceback (most recent call last):\n  File \"<string>\", line 87, in <module>\n    run('original-current-slot-19',[PYTHON,'-I','-B','-c',child,str(root),str(OUT)],1800,env,str(root))\n    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 59, in run\n    assert row['returncode']==0,label\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError: original-current-slot-19\n",
+  "hepta": {
+    "commit": "d43449254b939e7de7dc1b9c9355f7f533844937",
+    "tree": "d497b95a2f11ed9afede37344790a4fe0d80d5f1"
+  },
+  "native_results_inherited": false,
+  "original_test_bodies_changed": false,
+  "public_transport_executed": false,
+  "runtime_report_consumer_executed": false,
+  "schema": "hepta.runtime.current-slot-original-owners.v1",
+  "status": "FAIL",
+  "steps": [
+    {
+      "argv": [
+        "git",
+        "clone",
+        "--no-hardlinks",
+        "--depth",
+        "1",
+        "file:///home/qq/hia-root-a205-cold/current-d434-original-native-v1/repository",
+        "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta"
+      ],
+      "label": "clone-current-source",
+      "pid": 3143054,
+      "returncode": 0,
+      "seconds": 0.7649055616930127,
+      "state": "COMPLETE",
+      "stderr": {
+        "bytes": 652,
+        "path": "/home/qq/hia-current-slot-consumer-a205-d434-r1/clone-current-source.stderr",
+        "sha256": "2d7e3a9f45a8202edd22d44fab2e258bb49b64da0b9030c59599d87e22a8ec18"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-current-slot-consumer-a205-d434-r1/clone-current-source.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timeout_seconds": 300
+    },
+    {
+      "argv": [
+        "/home/qq/hia-root-a205-cold/full-ci-prerequisites-v1/venv/bin/python",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,json,importlib.metadata;print(json.dumps({\"python\":sys.version,\"executable\":sys.executable,\"jsonschema\":importlib.metadata.version(\"jsonschema\")}));assert sys.version_info[:2]==(3,14);assert importlib.metadata.version(\"jsonschema\")==\"4.26.0\""
+      ],
+      "label": "python-dependency-probe",
+      "pid": 3143133,
+      "returncode": 0,
+      "seconds": 0.07226754166185856,
+      "state": "COMPLETE",
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-current-slot-consumer-a205-d434-r1/python-dependency-probe.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 175,
+        "path": "/home/qq/hia-current-slot-consumer-a205-d434-r1/python-dependency-probe.stdout",
+        "sha256": "4cdb2179b3256392764fbcf5286f1ae48ea95491bdcbb1a2edca918d1db56883"
+      },
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "/home/qq/hia-root-a205-cold/full-ci-prerequisites-v1/venv/bin/python",
+        "-I",
+        "-B",
+        "-c",
+        "import hashlib,json,sys,unittest\nfrom pathlib import Path\nroot=Path(sys.argv[1]);out=Path(sys.argv[2]);sys.path.insert(0,str(root))\nfrom hepta.hia_agent_contract import installation_manifest\ninstalled=installation_manifest()\nassert installed['catalog_sha256']=='ebe67b7bc4c853efd66c2e33a22a927ffd84b0779bc5d80fee450500fd82d106'\n(out/'INSTALLATION.json').write_text(json.dumps(installed,sort_keys=True,indent=2)+'\\n')\nsuite=unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_slot_result_native.SlotResultNativeTests')\nexpected=suite.countTestCases();assert expected==19,expected\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\npassed=(result.wasSuccessful() and result.testsRun==expected and not (result.failures or result.errors or result.skipped or result.expectedFailures or result.unexpectedSuccesses))\nreport={'schema':'hepta.runtime.current-slot-original19.v1','passed':passed,'expected':expected,'tests_run':result.testsRun,'failures':len(result.failures),'errors':len(result.errors),'skips':len(result.skipped),'expected_failures':len(result.expectedFailures),'unexpected_successes':len(result.unexpectedSuccesses),'original_test_methods_changed':False,'current_catalog_sha256':installed['catalog_sha256'],'runtime_report_consumer_executed':False}\n(out/'ORIGINAL_19.json').write_text(json.dumps(report,sort_keys=True,indent=2)+'\\n')\nprint(json.dumps(report,sort_keys=True),flush=True)\nraise SystemExit(0 if passed else 1)\n",
+        "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta",
+        "/home/qq/hia-current-slot-consumer-a205-d434-r1"
+      ],
+      "label": "original-current-slot-19",
+      "pid": 3143135,
+      "returncode": 1,
+      "seconds": 7.126009943895042,
+      "state": "COMPLETE",
+      "stderr": {
+        "bytes": 25212,
+        "path": "/home/qq/hia-current-slot-consumer-a205-d434-r1/original-current-slot-19.stderr",
+        "sha256": "541d025619c0d18754cbcb561b0bb815ac186394aff5a3cb0cd61035569efca8"
+      },
+      "stdout": {
+        "bytes": 374,
+        "path": "/home/qq/hia-current-slot-consumer-a205-d434-r1/original-current-slot-19.stdout",
+        "sha256": "358fb279e05e3997806bddc858f2ab519a3bb18ef8bf145d19566ce55f5aedc8"
+      },
+      "timeout_seconds": 1800
+    }
+  ],
+  "whole_runtime_replaced": false
+}
