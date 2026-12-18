@@ -17,6 +17,9 @@ SDIST_SUPPORT_FILES=(
     'docs/HIA_ARM64_LINKED_FUNCTION_V1.md',
     'tests/fixtures/hia_arm64_linked_retained.json.gz',
     'docs/HIA_WORKER_ARTIFACT_CUSTODY.md',
+    'docs/HIA_SOURCE_SCALAR_CALLS.md',
+    'docs/HIA_SOURCE_SCALAR_CALLS_LOADED.md',
+    'docs/HIA_SOURCE_U32_CALLS.md',
 )
 # An explicit source filename need not be the Python bridge's module name.
 SINGLE_SOURCE_BINDINGS={
