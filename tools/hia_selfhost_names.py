@@ -29,9 +29,12 @@ def identifier(s:readbuf, w:mutbuf) -> u64:
     while i < size:
         c = byte(s, begin + i)
         good = 0
-        if (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or c == 95:
+        # ASCII case folding and unsigned wrapping ranges preserve exactly
+        # A-Z/a-z/underscore, plus digits only after the first byte. Values
+        # below either range wrap above its upper bound and remain invalid.
+        if ((c | 32) - 97) < 26 or c == 95:
             good = 1
-        if i != 0 and c >= 48 and c <= 57:
+        if i != 0 and (c - 48) < 10:
             good = 1
         if good == 0:
             return fail(w, 67)
@@ -394,6 +397,7 @@ def _construct_renamed_compiler(source, function_mapping):
     admitting intermediate spelling documents that are never executed.
     The public renamed_compiler keeps its original admission boundaries.
     """
+    import json
     from hepta.hia_agent_assembly import (
         HIAAssemblyRejected, _parse_assembly_document, _render_assembly_document,
     )
@@ -401,8 +405,12 @@ def _construct_renamed_compiler(source, function_mapping):
     _rename_function_document(doc, function_mapping)
     _rename_value_document(doc, None)
     _rename_block_document(doc, None)
+    expected = json.dumps(doc, sort_keys=True, separators=(",", ":"),
+                          ensure_ascii=False, allow_nan=False)
     rendered = _render_assembly_document(doc).encode()
-    if _parse_assembly_document(rendered) != doc:
+    observed = json.dumps(_parse_assembly_document(rendered), sort_keys=True,
+                          separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    if observed != expected:
         raise HIAAssemblyRejected("renderer changed canonical Core", "E_HIA_ASSEMBLY_ROUNDTRIP",
                                   phase="representation")
     return rendered

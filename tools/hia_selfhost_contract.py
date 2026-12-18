@@ -146,6 +146,7 @@ SOURCE_FILES = (
     'rust/hia-core-shadow/src/scalar_vm/word_memory_tests.rs',
     'rust/hia-core-shadow/tests/word_memory.rs',
     'tests/test_hia_selfhost_call_graph_efficiency.py',
+    'tests/test_hia_selfhost_identifier_efficiency.py',
     'docs/HIA_WORKER_SCHEDULING_CUSTODY.md',
     'tools/build_hia_worker_scheduling_bundle.py',
     'tests/test_hia_worker_scheduling_bundle.py',

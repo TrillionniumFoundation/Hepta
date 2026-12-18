@@ -454,11 +454,19 @@ end
             self.assertIn('int.add.wrap(', rendered)
             return rendered.replace('int.add.wrap(', 'int.sub.wrap(', 1)
 
-        with patch.object(assembly, '_render_assembly_document', side_effect=changed_opcode):
-            with self.assertRaises(assembly.HIAAssemblyRejected) as caught:
-                names._construct_renamed_compiler(source, {'total': 'renamed'})
-        self.assertEqual((caught.exception.code, caught.exception.phase),
-                         ('E_HIA_ASSEMBLY_ROUNDTRIP', 'representation'))
+        def changed_document_and_output(document):
+            operation = document['functions'][0]['blocks'][0]['ops'][-1]
+            self.assertEqual(operation['op'], 'int.add.wrap')
+            operation['op'] = 'int.sub.wrap'
+            return render(document)
+
+        for renderer in (changed_opcode, changed_document_and_output):
+            with self.subTest(renderer=renderer.__name__), patch.object(
+                    assembly, '_render_assembly_document', side_effect=renderer):
+                with self.assertRaises(assembly.HIAAssemblyRejected) as caught:
+                    names._construct_renamed_compiler(source, {'total': 'renamed'})
+            self.assertEqual((caught.exception.code, caught.exception.phase),
+                             ('E_HIA_ASSEMBLY_ROUNDTRIP', 'representation'))
 
     def test_public_fixture_transformations_still_reject_invalid_input_Core(self):
         from tests.test_hia_agent_assembly import SOURCE
