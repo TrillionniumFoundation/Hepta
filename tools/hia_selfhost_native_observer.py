@@ -157,11 +157,15 @@ def read_capture(descriptor,capacity):
 
 
 def invoke(directory, label, observer, image, source, *, capacity, workspace_size, workspace_fill,
-           output_initial=None, observe_trap_writes=False):
+           output_initial=None, observe_trap_writes=False, compiler_observation=None):
     directory, image, observer = Path(directory), Path(image), Path(observer)
     image_bytes, executable = image.read_bytes(), observer.read_bytes()
     # Validate before creating a file descriptor or serializing large buffers.
     _validate_frame_parameters(image_bytes,source,capacity,workspace_size,workspace_fill)
+    if compiler_observation is not None:
+        from tools.hia_selfhost_compiler_observation import validate_capture
+        validate_capture(compiler_observation, image_bytes, source,
+                         'flat-x86-64', capacity, workspace_size)
     initial = b'\xa5'*capacity if output_initial is None else output_initial
     if not isinstance(initial,bytes) or len(initial)!=capacity:
         raise ValueError('output preimage must match the capacity')
@@ -177,7 +181,10 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
             'observer_sha256':digest(executable),'shared_output_fd':capture_fd,
             'observe_trap_writes':observe_trap_writes,'output_initial_sha256':digest(initial), 'frame_sha256':digest(payload),
             'output':str(output_path.resolve())}
-        (directory/(label+'.request.json')).write_text(json.dumps(request,sort_keys=True)+'\n')
+        if compiler_observation is not None:
+            request['compiler_function_observation'] = compiler_observation.request
+        request_raw = (json.dumps(request,sort_keys=True)+'\n').encode()
+        (directory/(label+'.request.json')).write_text(request_raw.decode())
         began = time.monotonic_ns()
         output = b''
         try:
@@ -221,6 +228,17 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
                             'loader_operations':'HIA-emitted static ELF; sealed exec; RW-to-RX image; fixed ABI call',
                             'limits':{'cpu_seconds':10,'address_bytes':256<<20,'core_dumpable':False,
                                 'stack_bytes':8<<20,'output_capacity':capacity,'workspace_bytes':workspace_size}}
+                        if compiler_observation is not None:
+                            workspace_path = directory/(label+'.compiler-workspace.bin')
+                            response_path = directory/(label+'.compiler-response.bin')
+                            with workspace_path.open('xb') as stream:
+                                stream.write(workspace)
+                            with response_path.open('xb') as stream:
+                                stream.write(raw)
+                            result['compiler_workspace_capture'] = {
+                                'schema':'hepta.hia.compiler-workspace-capture.v1',
+                                'path':str(workspace_path.resolve()), 'bytes':len(workspace),
+                                'sha256':digest(workspace),'request_sha256':digest(request_raw)}
         finally:
             capture=None
             if capture_fd is not None:

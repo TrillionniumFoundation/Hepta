@@ -22,7 +22,10 @@ MAX_BYTES = 1 << 20
 
 
 def main():
-    request = json.loads(Path(sys.argv[1]).read_text())
+    request_text = Path(sys.argv[1]).read_text()
+    request = json.loads(request_text)
+    if "compiler_function_offsets" in request:
+        raise ValueError("caller-selected compiler workspace offsets are not supported")
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     # Linux may still invoke a piped system crash handler with RLIMIT_CORE=0.
     # Deliberate UD2 witnesses must remain real SIGILL failures without spawning
@@ -45,6 +48,29 @@ def main():
     capacity, workspace_size = request["capacity"], request["workspace_size"]
     assert type(capacity) is int and 0 <= capacity <= MAX_BYTES
     assert type(workspace_size) is int and 0 <= workspace_size <= MAX_BYTES
+    observation = request.get("compiler_function_observation")
+    if observation is not None:
+        # This child never accepts caller-selected offsets. It retains the
+        # complete original private workspace for the parent's independent
+        # fixed-layout check, under the unchanged byte ABI and file limit.
+        if (type(observation) is not dict
+                or set(observation) != {"schema", "layout", "source_manifest_sha256",
+                    "compiler_source_sha256", "generator_source_sha256", "compiler_symbols"}
+                or observation.get("schema") != "hepta.hia.compiler-function-observation.v1"
+                or request["format"] != "flat-x86-64"
+                or type(capacity) is not int or capacity != MAX_BYTES
+                or type(workspace_size) is not int or workspace_size != MAX_BYTES):
+            raise ValueError("unsupported compiler workspace observation")
+        layout = json.dumps(observation["layout"], sort_keys=True, separators=(",", ":")).encode()
+        root = Path(__file__).resolve().parents[1]
+        if (sha256(layout).hexdigest() != "b0240e21dab5f1a58e297e6cccbabdb643bb255fb5a434c1a8104b867ec7100b"
+                or observation["compiler_symbols"] != {"entry": "f0", "mutation_wrapper": "f13", "call_graph_checker": "f12"}
+                or observation["compiler_source_sha256"] != sha256((root / "examples/hia_bootstrap/selfhost.hepta").read_bytes()).hexdigest()
+                or observation["generator_source_sha256"] != sha256((root / "tools/generate_hia_selfhost.py").read_bytes()).hexdigest()):
+            raise ValueError("compiler observation layout or source identity differs")
+        request_raw = Path(sys.argv[1]).read_bytes()
+        if request_raw.decode("utf-8") != request_text:
+            raise ValueError("compiler observation request changed before invocation")
     signature = [ctypes.c_void_p, ctypes.c_uint64] * 3
     if request["format"] in {"seed-shared", "linked-selfhost"}:
         # Seal the exact checked seed bytes before handing them to the loader.
@@ -105,7 +131,7 @@ def main():
     fields = {str(i): int.from_bytes(workspace_bytes[i:i + 8], "little")
               for i in (0, 8, 16, 24, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 224, 248, 1024)
               if workspace_size >= i + 8}
-    print(json.dumps({
+    result = {
         "status": "returned", "result_u64": returned,
         "abi_status": returned >> 32,
         "return_encoding": "packed-ABI-status-and-u32" if request["format"] == "seed-shared" else "zero-extended-u32",
@@ -121,7 +147,16 @@ def main():
         "limits": {"cpu_seconds": 10, "address_bytes": 256 << 20, "core_dumpable": False,
                    "stack_bytes": 8 << 20, "output_capacity": capacity,
                    "workspace_bytes": workspace_size},
-    }, sort_keys=True))
+    }
+    if observation is not None:
+        path = Path(request["output"]).with_name(Path(request["output"]).name.removesuffix(".output.bin") + ".compiler-workspace.bin")
+        with path.open("xb") as stream:
+            stream.write(workspace_bytes)
+        result["compiler_workspace_capture"] = {
+            "schema": "hepta.hia.compiler-workspace-capture.v1", "path": str(path.resolve()),
+            "bytes": len(workspace_bytes), "sha256": sha256(workspace_bytes).hexdigest(),
+            "request_sha256": sha256(request_raw).hexdigest()}
+    print(json.dumps(result, sort_keys=True))
 
 
 if __name__ == "__main__":

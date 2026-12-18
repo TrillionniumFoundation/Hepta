@@ -133,13 +133,19 @@ def build_seed(directory, source=None):
 
 def invoke(directory, label, image, source, *, image_format="flat-x86-64",
            capacity=CAPACITY, workspace_size=CAPACITY, workspace_fill=0,
-           output_initial=None, observe_trap_writes=False):
+           output_initial=None, observe_trap_writes=False, compiler_observation=None):
     """Copy private inputs and run one pinned artifact under fixed limits."""
+    if compiler_observation is not None:
+        from tools.hia_selfhost_compiler_observation import FunctionObservation, validate_selection
+        if type(compiler_observation) is not FunctionObservation:
+            raise ValueError("compiler observation requires a captured fixed layout")
+        validate_selection(True, image_format, capacity, workspace_size)
     if NATIVE_OBSERVER is not None and image_format == 'flat-x86-64':
         from tools.hia_selfhost_native_observer import invoke as observe_native
+        options = {} if compiler_observation is None else {"compiler_observation": compiler_observation}
         return observe_native(directory,label,NATIVE_OBSERVER,image,source,capacity=capacity,
             workspace_size=workspace_size,workspace_fill=workspace_fill,
-            output_initial=output_initial,observe_trap_writes=observe_trap_writes)
+            output_initial=output_initial,observe_trap_writes=observe_trap_writes,**options)
     directory, image = Path(directory), Path(image)
     source_path, output_path = directory / (label + ".input.bin"), directory / (label + ".output.bin")
     request_path = directory / (label + ".request.json")
@@ -156,6 +162,11 @@ def invoke(directory, label, image, source, *, image_format="flat-x86-64",
         request["output_initial_hex"] = output_initial.hex()
     if observe_trap_writes:
         request["observe_trap_writes"] = True
+    if compiler_observation is not None:
+        from tools.hia_selfhost_compiler_observation import validate_capture
+        validate_capture(compiler_observation, image.read_bytes(), source,
+                         image_format, capacity, workspace_size)
+        request["compiler_function_observation"] = compiler_observation.request
     request_path.write_text(json.dumps(request, sort_keys=True) + "\n")
     started = time.monotonic_ns()
     try:
@@ -192,10 +203,17 @@ def invoke(directory, label, image, source, *, image_format="flat-x86-64",
 
 
 def compile_stage(directory, label, image, source, *, image_format="flat-x86-64", workspace_fill=0,
-                  output_extension=".image.bin"):
+                  output_extension=".image.bin", compiler_function_observation=False):
+    observation = None
+    if compiler_function_observation is not False:
+        from tools.hia_selfhost_compiler_observation import capture, validate_selection
+        validate_selection(compiler_function_observation, image_format, CAPACITY, CAPACITY)
     compiler_bytes = Path(image).read_bytes()
+    if compiler_function_observation:
+        observation = capture(compiler_bytes, source)
+    options = {} if observation is None else {"compiler_observation": observation}
     result, output = invoke(directory, label, image, source, image_format=image_format,
-                            workspace_fill=workspace_fill)
+                            workspace_fill=workspace_fill, **options)
     # These are publication conditions, including under Python -O.  In
     # particular, bool/float zero is not a successful native integer status,
     # and a missing/truthy custody observation is not an unchanged-source
@@ -214,6 +232,9 @@ def compile_stage(directory, label, image, source, *, image_format="flat-x86-64"
             or result.get("format") != image_format
             or Path(image).read_bytes() != compiler_bytes):
         raise AssertionError({"compile_failed": label, "receipt": result})
+    if observation is not None:
+        from tools.hia_selfhost_compiler_observation import verify
+        result["compiler_function_observation"] = verify(directory, label, observation, result, source, output)
     size = result["core_u32"]
     produced = output[:size]
     path = Path(directory) / (label + output_extension)
