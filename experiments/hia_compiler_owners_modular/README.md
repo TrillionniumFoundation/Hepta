@@ -141,25 +141,44 @@ bool object and bool frontend byte for byte, including their checked-in metadata
 The ordinary compiler's corrected state reader is retained; these separate
 generators use the same narrowly frozen V5 authoring input described above.
 
-The new successor driver starts from the independently admitted current-cold G3
-chain, partitions all four complete current owner sources into four modules each,
-and requires G1, G2 and G3 images and linked payloads to be identical:
+The successor driver starts from the independently admitted current-cold G3
+chain and first produces all four G0 owners from the complete current sources,
+with four modules per owner. G0 produces G1, G1 produces G2, and G2 produces G3.
+The three same-profile successors must have identical images, callable entries
+and linked payloads:
 
     python -I -B experiments/hia_compiler_owners_modular/run_recursive_bool_chain.py \
       --baseline-chain /absolute/new/modular-chain \
       --baseline-report-sha256 <new-chain-report-sha256> \
       --output /absolute/new/recursive-bool-chain
 
-It requests twelve fresh four-module compilations, with ten native owner calls
-per compilation under the unchanged 20/10/3 bounds. Source generation and complete
-baseline admission have separate end-to-end timing in the report. This command's
-new merged tree still needs its own actual three-generation run and G3 behavior
-qualification; earlier finite recursive and input-schema observations do not
-substitute for those results. No ordinary selector is changed by this driver.
+The v2 qualification requests sixteen fresh four-module compilations: 40 actual
+calls for G0 and 120 for G1/G2/G3, all under the unchanged per-owner 20/10/3 bounds.
+The original baseline selection has generation marker -1; every produced owner
+from G0 onward is bound to its current source, workspace and original process
+receipt. G0 is recorded separately and is not a fixed-point successor. Source
+generation and complete baseline admission have separate end-to-end timing in
+the report. The new merged tree still requires its own actual 160-call run and
+final G3 behavior qualification. No ordinary selector changes.
+
+The earlier exact `33450334cb5ba4626d6327db50b0597efa3b9561` run remains a
+failed 120-call qualification: all native calls succeeded, but its first object
+image differed from the next two. Every module packet and wire document matched;
+only `module-001.o` changed. Its sole self-call, `emit_bytes` / `f72`, was emitted
+by the original V5 seed as six staged-slot copies and a tail JMP (89 bytes), and
+by the recursive backend as a normal CALL with a probed frame and a return
+(49 bytes). All other 18,510 machine instructions and all 170 relocation records
+matched after the exact 40-byte shift. The source operations, short-capacity
+prefix writes and eventual trap were retained. This explains the cross-profile
+bootstrap difference; it does not prove identical stack consumption or per-call
+memory safety. The retained diagnostic report is SHA-256
+`dd4ee64ec37dbd00aff2dadb8059cbb1b23c1d47461128b0cae6832c39c22b7b`.
+The v2 driver requires a fresh complete G0 and three genuinely equal successors;
+it does not relabel that earlier failure.
 
 Two separate behavior commands consume the actual final four images. Both first
-re-admit the original current-cold chain and reconcile all twelve recursive/bool
-generation receipts, selected predecessor bytes, guarded mutable files and
+re-admit the original current-cold chain and reconcile all sixteen recursive/bool
+bootstrap and generation receipts, selected predecessor bytes, guarded mutable files and
 complete linked outputs. The first repeats the original finite workspace,
 arithmetic and refusal matrix with the new G3 owners:
 

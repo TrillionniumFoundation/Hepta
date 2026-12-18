@@ -25,6 +25,8 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_authoring_return_tails
       - name: Complete current-cold generation input and no-fallback controls
         run: python -B tools/run_hia_unittest_gate.py experiments.hia_compiler_owners_modular.test_cold_chain_inputs
+      - name: Complete recursive bootstrap and actual predecessor custody controls
+        run: python -B tools/run_hia_unittest_gate.py experiments.hia_compiler_owners_modular.test_recursive_bool_generations
       - name: Fixed V5 authoring preservation and drift refusal controls
         run: python -B tools/run_hia_unittest_gate.py experiments.hia_compiler_owners_modular.test_fixed_authoring
       - name: Regenerate the separate complete-owner operation source
@@ -349,7 +351,7 @@ jobs:
             --original-owners-build "$RUNNER_TEMP/hia-workspace-source-qualification/owners-build" \
             --original-owners-build-sha256 "$source_build_report_sha256" \
             --output "$RUNNER_TEMP/hia-complete-modular-behavior"
-      - name: Current-cold recursive and boolean owners through three generations
+      - name: Current-cold recursive and boolean G0 bootstrap and three successors (160 native calls)
         run: |
           python -B - <<'PYGENERATIONS'
           from hashlib import sha256
