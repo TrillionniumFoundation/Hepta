@@ -16,6 +16,8 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests
       - name: Closed compiler workspace observation source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_compiler_observation.CompilerFunctionObservationSourceTests
+      - name: Original v95 Store source Core and protocol controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_native_store_source
       - name: Separate keyword-module source and workspace controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_keyword_modules tests.test_hia_selfhost_keyword_delivery.KeywordDeliverySourceTests tests.test_hia_selfhost_keyword_child_snapshot
       - name: Explicit module workspace source and publication bindings
@@ -37,6 +39,8 @@ jobs:
         run: python -I -B experiments/hia_word64_consumers/test_word64_consumers.py --compiler-root "$GITHUB_WORKSPACE"
       - name: Complete word64 classic bridge source and custody controls
         run: python -I -B experiments/hia_word64_slot_bridge/test_word64_slot_bridge_bindings.py --compiler-root "$GITHUB_WORKSPACE"
+      - name: Complete word64 target behavior source and oracle controls
+        run: python -I -B experiments/hia_word64_behavior/test_word64_behavior.py --compiler-root "$GITHUB_WORKSPACE"
       - name: Complete current MCP package source and custody controls
         run: python -I -B experiments/hia_current_mcp_package/test_current_mcp_package.py --compiler-root "$GITHUB_WORKSPACE"
       - name: Regenerate the separate complete-owner operation source
@@ -346,6 +350,18 @@ jobs:
         env:
           HEPTA_HIA_COMPILER_OBSERVATION_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_COMPILER_OBSERVATION_EVIDENCE: ${{ runner.temp }}/hia-compiler-observation
+      - name: Current-cold original v95 Store transactions recovery and query
+        run: >-
+          python -B tools/qualify_hia_native_store.py
+          --compiler "$RUNNER_TEMP/hia-cold.cold/qualification.evidence/B3.image.bin"
+          --cold-report "$RUNNER_TEMP/hia-cold.json"
+          --output "$RUNNER_TEMP/hia-native-store-current"
+      - name: Retain original v95 Store build and runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-native-store-current
+          path: ${{ runner.temp }}/hia-native-store-current
       - name: Retain original compiler workspace observations
         if: always()
         uses: actions/upload-artifact@v4

@@ -11,6 +11,7 @@ from pathlib import Path
 from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
     MAX_FUNCTIONS, MAX_BLOCKS, MAX_RELOCATIONS, RELOCATION_UPPER_BOUND, CORE_BYTES_UPPER_BOUND)
 from tools.hia_mcp_author_closure import SOURCE_FILES as MCP_AUTHOR_SOURCE_FILES
+from tools.hia_native_store_contract import SOURCE_FILES as NATIVE_STORE_SOURCE_FILES
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
@@ -1039,6 +1040,7 @@ SOURCE_FILES = (
 
 
 SOURCE_FILES = (*SOURCE_FILES,
+    *NATIVE_STORE_SOURCE_FILES,
     'tools/hia_capability_trace.py',
     'tools/qualify_hia_capability_trace.py',
     'tests/test_hia_capability_trace.py',
