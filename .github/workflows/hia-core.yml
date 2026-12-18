@@ -83,6 +83,19 @@ jobs:
           git diff --exit-code
       - run: python -B tools/check_hia_core_only.py
       - run: python -B tools/generate_hia_selfhost_contract.py --check
+      - name: Current MCP complete source contract and refusal controls
+        run: |
+          python -B tools/qualify_hia_mcp_author_closure.py --check-contract
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_mcp_author_closure
+      - name: Current MCP 64-role captured source author replay
+        run: python -B tools/qualify_hia_mcp_author_closure.py --output "$RUNNER_TEMP/hia-current-mcp-authors"
+      - name: Preserve current MCP source replay evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-current-mcp-author-replay
+          path: ${{ runner.temp }}/hia-current-mcp-authors
+          if-no-files-found: warn
       - run: python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory
       - run: git diff --exit-code
       - name: Exact NDU build and response JSON contracts

@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
     MAX_FUNCTIONS, MAX_BLOCKS, MAX_RELOCATIONS, RELOCATION_UPPER_BOUND, CORE_BYTES_UPPER_BOUND)
+from tools.hia_mcp_author_closure import SOURCE_FILES as MCP_AUTHOR_SOURCE_FILES
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
@@ -1024,6 +1025,13 @@ SOURCE_FILES = (
     'docs/HIA_SCALAR_RECORD_PIPELINE_SOURCE_V1.md',
     'tests/test_hia_scalar_record_pipeline_source.py',
 )
+
+
+SOURCE_FILES = (*SOURCE_FILES,
+    *(name for name in MCP_AUTHOR_SOURCE_FILES if not name.startswith('hepta/')),
+    'docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json',
+    'docs/HIA_MCP_CURRENT_AUTHORS_V1.md',
+    'tests/test_hia_mcp_author_closure.py')
 
 
 def bootstrap_source_files(root=ROOT):
