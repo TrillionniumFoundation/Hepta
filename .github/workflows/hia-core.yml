@@ -57,7 +57,7 @@ jobs:
       - name: Regenerate actual HIA sources
         run: |
           set -eu
-          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph scalar_module_object scalar_helper_module_object scalar_helper_module_frontend borrowed_module_object borrowed_module_frontend borrowed_module_linker borrowed_write_module_object borrowed_write_module_frontend borrowed_write_module_linker borrowed_cfg_module_object borrowed_cfg_module_frontend borrowed_cfg_module_linker core_loan_module_object core_loan_module_linker core_workspace_json core_workspace_json_cli agent_identity agent_slice elf_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost selfhost_keyword_modules agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli composite_types task_helpers composite_functions composite_constructor composite_outer worker_request release_install release_selection retirement_state agent_journal execution_budget candidate_budget source_build nominal_json slot_ledger cli_control cli_format json_wire worker_report machine_encoding arm64_encoding arm64_object_container arm64_scalar_packet machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation continuation fd_transfer; do
+          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph scalar_module_object scalar_helper_module_object scalar_helper_module_frontend borrowed_module_object borrowed_module_frontend borrowed_module_linker borrowed_write_module_object borrowed_write_module_frontend borrowed_write_module_linker borrowed_cfg_module_object borrowed_cfg_module_frontend borrowed_cfg_module_linker core_loan_module_object core_loan_module_linker core_workspace_json core_workspace_json_cli agent_identity agent_slice elf_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost selfhost_keyword_modules agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli composite_types task_helpers composite_functions composite_constructor composite_outer worker_request release_install release_selection retirement_state installed_release_ledger agent_journal execution_budget candidate_budget source_build nominal_json slot_ledger cli_control cli_format json_wire worker_report machine_encoding arm64_encoding arm64_object_container arm64_scalar_packet machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation continuation fd_transfer; do
             python -B -m "tools.generate_hia_$component"
           done
           git diff --exit-code
@@ -212,6 +212,7 @@ jobs:
               'tests.test_hia_release_selection.ReleaseSelectionSourceTests',
               'tests.test_hia_release_selection_review.ReleaseSelectionReviewPolicyTests',
               'tests.test_hia_retirement_state_native.RetirementStateSourceTests',
+              'tests.test_hia_installed_release_source',
               'tests.test_hia_source_build.SourceBuilderSourceTests',
               'tests.test_hia_nominal_json_native.NominalJSONSourceTests',
               'tests.test_hia_agent_journal_native.JournalSourceTests',
@@ -283,6 +284,38 @@ jobs:
       - name: Execute locked Rust shadow and v9 word-memory semantics
         run: cargo test --locked --manifest-path rust/hia-core-shadow/Cargo.toml
       - run: python -B tools/replay_hia_selfhost_cold.py --output "$RUNNER_TEMP/hia-cold.json"
+      - name: Current-cold installed-release ledger and captured helper controls
+        run: |
+          python -B - <<'PYLEDGER'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          from tools.build_hia_installed_release_ledger import build
+          temporary = Path(os.environ["RUNNER_TEMP"])
+          output = temporary / "hia-installed-release-ledger"
+          manifest_path = build(
+              output,
+              temporary / "hia-cold.cold/qualification.evidence/B3.image.bin",
+              temporary / "hia-cold.json",
+          )
+          manifest = json.loads(manifest_path.read_bytes())
+          image = output / manifest["image_path"]
+          source = Path("examples/hia_bootstrap/installed_release_ledger.hepta")
+          subprocess.run([
+              sys.executable, "-B", "tools/qualify_hia_installed_release_ledger.py",
+              "--image", str(image), "--image-sha256", manifest["image_sha256"],
+              "--source", str(source), "--source-sha256", manifest["source_sha256"],
+              "--output", str(output / "journal-controls"),
+          ], check=True)
+          subprocess.run([
+              sys.executable, "-B", "tools/qualify_hia_installed_release_ledger_helper.py",
+              "--subject", "tests/fixtures/hia_installed_release/prepared_worker_release_subject.json",
+              "--image", str(image), "--image-sha256", manifest["image_sha256"],
+              "--output", str(output / "helper-controls"),
+          ], check=True)
+          PYLEDGER
       - name: Current-source explicit workspace owners and native compilation
         run: >-
           python -I -B experiments/hia_compiler_modules_v5_workspace/run_qualification.py
@@ -1186,6 +1219,7 @@ jobs:
             ${{ runner.temp }}/hia-complete-modular-behavior/
             ${{ runner.temp }}/hia-execution-budget/
             ${{ runner.temp }}/hia-journal-callers.json
+            ${{ runner.temp }}/hia-installed-release-ledger/
             ${{ runner.temp }}/hia-json-wire-callers/
             ${{ runner.temp }}/hia-json-wire-callers.json
             ${{ runner.temp }}/hia-language.assertions.json
