@@ -333,7 +333,7 @@ def qualify(bootstrap, output, expected_head, domain_source=None, domain_manifes
         manifest = packet(rows.items())
         manifests = {"valid": manifest, "source-hash": manifest[:48] + bytes(32) + manifest[80:],
                      "source-size": manifest[:40] + struct.pack("<Q", 1) + manifest[48:],
-                     "unsorted": packet(reversed(tuple(rows.items()))),
+                     "unsorted": packet(tuple(reversed(tuple(rows.items())))),
                      "traversal": packet((("../escape.hepta", b""),))}
         for name, raw in manifests.items():
             custody.inputs.watch(write(output / ("fixture-" + name + ".hiasxm"), raw), raw)
