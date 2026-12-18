@@ -1,5 +1,6 @@
 """Bound discovery across real MCP pagination and hostile catalog responses."""
 import importlib.util
+import base64
 from contextlib import contextmanager
 from hashlib import sha256
 from pathlib import Path
@@ -325,6 +326,118 @@ class NativeWriteDeadlineTests(unittest.TestCase):
             with self.assertRaisesRegex(TimeoutError, 'outcome is unknown'):
                 client.rpc('tools/call',{'request_key':'same-key'})
         self.assertEqual(client.protocol_records[-1]['response']['result'],{'completed':True})
+
+
+class NativeArtifactReadTests(unittest.TestCase):
+    """Apply the existing artifact byte contract to complete page sequences."""
+
+    def reader(self, raw, pages):
+        from tools.hia_agent_native_qualification import Session, QualificationFailure
+        artifact = {"id": "artifact-read-control", "sha256": sha256(raw).hexdigest()}
+        requests = []
+        pending = iter(pages)
+
+        def result(tool, arguments):
+            self.assertEqual(tool, "hia_read")
+            self.assertEqual(arguments["artifact"], artifact)
+            self.assertEqual(arguments["catalog_sha256"], "a" * 64)
+            requests.append(dict(arguments))
+            return {"artifact": artifact, **next(pending)}
+
+        session = object.__new__(Session)
+        session.client = SimpleNamespace(result=result)
+        session.catalog_sha256 = "a" * 64
+        return session, artifact, requests, QualificationFailure
+
+    def page(self, raw, cursor=None, *, encoding="base64"):
+        return {"encoding": encoding,
+                "content": (raw.decode("utf-8") if encoding == "utf8"
+                            else base64.b64encode(raw).decode("ascii")),
+                "next_cursor": cursor}
+
+    def test_complete_utf8_binary_and_empty_artifacts_keep_exact_bytes(self):
+        cases = [("汉字abc".encode(), ["汉".encode(), "字abc".encode()], "utf8"),
+                 (bytes(range(256)), [bytes(range(97)), bytes(range(97, 256))], "base64"),
+                 (b"", [b""], "utf8")]
+        for raw, chunks, encoding in cases:
+            with self.subTest(encoding=encoding, size=len(raw)):
+                pages = [self.page(chunk, "original-page" if index + 1 < len(chunks) else None,
+                                   encoding=encoding) for index, chunk in enumerate(chunks)]
+                session, artifact, requests, _ = self.reader(raw, pages)
+                self.assertEqual(session.read(artifact), raw)
+                self.assertEqual(len(requests), len(pages))
+                self.assertNotIn("cursor", requests[0])
+                if len(pages) > 1:
+                    self.assertEqual(requests[1]["cursor"], "original-page")
+                self.assertTrue(all(item["max_bytes"] == 65536 for item in requests))
+
+    def test_exact_eight_mib_bound_preserves_every_original_page(self):
+        chunk = b"x" * 65536
+        raw = chunk * 128
+        pages = [self.page(chunk, str(index) if index < 127 else None)
+                 for index in range(128)]
+        session, artifact, requests, _ = self.reader(raw, pages)
+        self.assertEqual(session.read(artifact), raw)
+        self.assertEqual(len(requests), 128)
+
+    def test_final_page_cannot_exceed_the_existing_total_byte_limit(self):
+        chunk = b"x" * 65536
+        raw = chunk * 128 + b"y"
+        pages = [self.page(chunk, str(index)) for index in range(128)]
+        pages.append(self.page(b"y"))
+        session, artifact, requests, failure = self.reader(raw, pages)
+        with self.assertRaisesRegex(failure, "declared maximum"):
+            session.read(artifact)
+        self.assertEqual(len(requests), 129)
+
+    def test_each_page_keeps_the_requested_decoded_byte_bound(self):
+        for encoding in ("utf8", "base64"):
+            with self.subTest(encoding=encoding):
+                exact = b"x" * 512
+                session, artifact, requests, _ = self.reader(
+                    exact, [self.page(exact, encoding=encoding)])
+                self.assertEqual(session.read(artifact, max_bytes=512), exact)
+                self.assertEqual(requests[0]["max_bytes"], 512)
+                oversized = exact + b"y"
+                session, artifact, requests, failure = self.reader(
+                    oversized, [self.page(oversized, encoding=encoding)])
+                with self.assertRaisesRegex(failure, "requested byte limit"):
+                    session.read(artifact, max_bytes=512)
+                self.assertEqual(len(requests), 1)
+
+    def test_nonterminal_page_requires_bytes_and_a_fresh_cursor(self):
+        for pages, message, expected_calls in (
+                ([self.page(b"", "next")], "no byte progress", 1),
+                ([self.page(b"a", "same"), self.page(b"b", "same")], "repeated", 2),
+                ([self.page(b"a", 1)], "cursor", 1)):
+            with self.subTest(message=message):
+                session, artifact, requests, failure = self.reader(b"ab", pages)
+                with self.assertRaisesRegex(failure, message):
+                    session.read(artifact)
+                self.assertEqual(len(requests), expected_calls)
+
+    def test_invalid_requested_limit_does_not_start_an_artifact_read(self):
+        for limit in (0, -1, 1, 511, 65537, True, 1.5, "65536"):
+            with self.subTest(limit=limit):
+                session, artifact, requests, failure = self.reader(b"", [])
+                with self.assertRaisesRegex(failure, "byte limit"):
+                    session.read(artifact, max_bytes=limit)
+                self.assertEqual(requests, [])
+
+    def test_completion_still_requires_original_identity_encoding_and_digest(self):
+        pages = [
+            {**self.page(b"a"), "artifact": {"id": "different", "sha256": "a" * 64}},
+            {**self.page(b"a"), "encoding": "other"},
+            {**self.page(b"a"), "content": "%%%"},
+            {"encoding": "utf8", "content": "a"},
+            self.page(b"b"),
+        ]
+        for page in pages:
+            with self.subTest(page=page):
+                session, artifact, requests, failure = self.reader(b"a", [page])
+                with self.assertRaises(failure):
+                    session.read(artifact)
+                self.assertEqual(len(requests), 1)
 
 
 if __name__ == "__main__":

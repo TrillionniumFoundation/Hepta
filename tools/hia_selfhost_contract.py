@@ -780,6 +780,7 @@ SOURCE_FILES = (
     'tests/test_hia_program_native.py',
     'tests/test_hia_agent_runner_deadline.py',
     'tools/hia_agent_native_transport.py',
+    'tools/hia_agent_native_qualification.py',
     'tests/test_hia_agent_native_transport_pagination.py',
     'tests/test_hia_agent_schema_literals.py',
     'tests/test_hia_round4_routes.py',

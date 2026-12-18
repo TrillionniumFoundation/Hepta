@@ -191,23 +191,45 @@ class Session:
         return args
 
     def read(self, artifact, *, max_bytes=65536):
+        if type(max_bytes) is not int or not 512 <= max_bytes <= 65536:
+            raise QualificationFailure("artifact page byte limit must be 512..65536")
         output = bytearray()
         cursor = None
+        seen_cursors = set()
         while True:
             args = {"catalog_sha256": self.catalog_sha256, "artifact": artifact,
                     "max_bytes": max_bytes}
             if cursor is not None:
                 args["cursor"] = cursor
             page = self.client.result("hia_read", args)
-            if page["artifact"] != artifact:
+            if type(page) is not dict or page.get("artifact") != artifact:
                 raise QualificationFailure("artifact page identity changed")
-            output.extend(page["content"].encode("utf-8") if page["encoding"] == "utf8"
-                          else base64.b64decode(page["content"], validate=True))
+            if type(page.get("content")) is not str or "next_cursor" not in page:
+                raise QualificationFailure("artifact page content or cursor is missing")
+            try:
+                if page.get("encoding") == "utf8":
+                    chunk = page["content"].encode("utf-8")
+                elif page.get("encoding") == "base64":
+                    chunk = base64.b64decode(page["content"], validate=True)
+                else:
+                    raise QualificationFailure("artifact page encoding is not utf8 or base64")
+            except (UnicodeError, ValueError) as exc:
+                raise QualificationFailure("artifact page content is not valid encoded bytes") from exc
+            if len(chunk) > max_bytes:
+                raise QualificationFailure("artifact page exceeded its requested byte limit")
+            # The final page has the same total-byte bound as every earlier
+            # page. Check before allocation and before accepting completion.
+            if len(output) + len(chunk) > 8 * 1024 * 1024:
+                raise QualificationFailure("artifact read exceeded declared maximum")
+            output.extend(chunk)
             cursor = page["next_cursor"]
             if cursor is None:
                 break
-            if len(output) > 8 * 1024 * 1024:
-                raise QualificationFailure("artifact read exceeded declared maximum")
+            if type(cursor) is not str or cursor in seen_cursors:
+                raise QualificationFailure("artifact page cursor is invalid or repeated")
+            if not chunk:
+                raise QualificationFailure("artifact page made no byte progress")
+            seen_cursors.add(cursor)
         if sha256(output).hexdigest() != artifact["sha256"]:
             raise QualificationFailure("artifact pages do not match the issued digest")
         return bytes(output)
