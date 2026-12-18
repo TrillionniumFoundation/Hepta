@@ -1,13 +1,13 @@
 # Retained abstract proofs and final-machine-byte validation
 
-The top-level formal inventory contains seven Lean model files. They are
+The top-level formal inventory contains nine Lean model files. They are
 executable proof inputs, not a claim that the complete HIA implementation is verified. The
 `HIA formal and final machine bytes` workflow replays these exact files on
 every pushed or proposed head, checks every theorem's axiom dependencies,
 and retains the kernel's positive and deliberately broken-model output.
 The five additional Lean sources under `selected/` belong to a separately
 qualified source-to-model profile described below; they are not silently
-included in the top-level seven-model inventory.
+included in the top-level nine-model inventory.
 
 ## Current model inventory
 
@@ -18,8 +18,17 @@ included in the top-level seven-model inventory.
 | `HiaCapabilityRenaming.lean` | Injective capability renaming, closed graphs, and finite-trace rank preservation |
 | `HiaCapabilityLifecycle.lean` | Structural preservation of allocation, borrowing, and release transitions |
 | `HiaCapabilityBorrow.lean` | Guarded borrow compatibility, suspended-parent access, and trace exclusivity |
+| `HiaCapabilityCalls.lean` | Parameter/returned-loan context conditions, exact frame projection and safety under capability-list permutation |
+| `HiaCapabilityCallCfg.lean` | Preservation across recorded operation/call/CFG edges and arbitrary finite repetition of a certified resource cycle |
 | `HiaInitializationPrefix.lean` | Initialization prefixes, exact completed bounds, and incomplete/strided counterexamples |
 | `HiaNduBudgetErasure.lean` | Budget erasure for a finite deterministic tree of nonnegative scalar costs |
+
+The call/CFG additions describe recorded capability states. A valid call must
+include its guarded parameter binding, returned-loan relation and actual body
+trace. The graph theorem preserves the three stated capability invariants over
+every finite admitted walk. These model premises do not establish scalar branch
+feasibility, a heap/stack implementation, a concrete interpreter execution or
+termination; the exporter-to-model correspondence remains a separate obligation.
 
 The combined replay expands the reviewed local imports directly from source
 and uses no cached project `.olean` files. A missing or newly added model is a
@@ -29,7 +38,7 @@ are limited to `propext`, `Quot.sound`, and `Classical.choice`; custom axioms an
 kind renaming must be rejected at the intended preservation theorem.
 
 Lean elaboration can execute metaprograms. This command is therefore **not a
-sandbox for arbitrary Lean input**: the seven reviewed model source hashes
+sandbox for arbitrary Lean input**: the nine reviewed model source hashes
 are pinned in the runner before any model reaches the kernel process. Updating
 a model requires an explicit review and profile update, then a real replay;
 the hash check itself is not a theorem proof. Additional lexical diagnostics
@@ -61,7 +70,7 @@ parameters, one `u32` result, one straight-line block, 1--128 operations and
 only constants, wrapping addition and ordered wrapping subtraction. The general
 Lean model theorems and the binding of two actual raw inputs have distinct
 roles. Neither establishes correctness of the whole Python exporter, general
-Core verifier or native backend. The top-level inventory's 114 theorem outputs
+Core verifier or native backend. The current top-level inventory's 126 theorem outputs
 and this profile's 28/96 outputs per positive input overlap in dependencies;
 they are not independent counts of language features or a coverage percentage.
 

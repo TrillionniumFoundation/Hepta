@@ -2648,7 +2648,15 @@ class HIAAgentService:
         _data, native, _program = self._native(candidate_artifact, context["ref"])
         objective, _ = self.store.get_json(context["objective"])
         receipts = [self._verification(ref, context["ref"], native["candidate"]) for ref in refs]
-        for claim in objective["required_claims"]:
+        required_claims = list(objective["required_claims"])
+        # Each checked scalar machine proof relates one Core to its own image.
+        # A changed Core needs a separate all-input relation to the actual
+        # evaluation baseline, even when the caller omitted it from the
+        # objective. Both evaluation and adoption pass through this gate.
+        if (self._checked_execution() and _program.sha256 != baseline_core_sha
+                and "behavior_equivalence" not in required_claims):
+            required_claims.append("behavior_equivalence")
+        for claim in required_claims:
             qualified = False
             for receipt in receipts:
                 if not any(c["claim"] == claim and c["status"] == "proved" for c in receipt["checks"]):

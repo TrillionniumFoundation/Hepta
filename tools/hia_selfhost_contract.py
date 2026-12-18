@@ -35,6 +35,7 @@ SOURCE_FILES = (
     'docs/HIA_AGENT_SCALAR_CALL_EXECUTION_V1.md',
     'tests/test_hia_safe_core_calls.py',
     'tests/test_hia_agent_scalar_call_proof.py',
+    'tests/test_hia_scalar_call_semantic_acceptance.py',
     'tools/qualify_hia_agent_scalar_call_execution.py',
     'tests/test_hia_agent_scalar_call_execution.py',
     'tests/test_hia_agent_execution_request_binding.py',
