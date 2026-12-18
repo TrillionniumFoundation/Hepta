@@ -6,6 +6,7 @@ default or replace the seven-stage or complete sixty-stage cold qualification.
 """
 from __future__ import annotations
 import argparse
+import ast
 import ctypes
 import json
 import os
@@ -30,12 +31,12 @@ from tools.qualify_hia_cold_driver_frame import (
     _frame_sealed, _frame_check_fd, pin)
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPILES = (("seed_cold_bulk_word_backend.hepta", "v1"), ("seed_backend_filter_packer.hepta", "v1"),
-            ("cold_qualification_driver_packer.hepta", "v1"), ("seed_word_backend.hepta", "v1"),
+COMPILES = (("cold_qualification_driver_packer.hepta", "v1"), ("seed_word_backend.hepta", "v1"),
+            ("seed_backend_filter_packer.hepta", "v1"),
             ("cold_sha256_stream.hepta", "word"), ("seed_cold_endian_shift_backend.hepta", "v1"),
             ("cold_sha256_nonalias_rolling.hepta", "cold-endian-shift"),
             ("cold_sha256_alias_packer.hepta", "word"),
-            ("old-driver.hepta", "cold-bulk-word"), ("new-driver.hepta", "cold-bulk-word"))
+            ("old-driver.hepta", "v1"), ("new-driver.hepta", "v1"))
 require = author.require
 
 
@@ -249,11 +250,12 @@ def qualify(bootstrap, output, expected_head, domain_source=None, domain_manifes
     paths = ["tools/qualify_hia_cold_source_export_batched_sync.py",
              "tools/generate_hia_cold_source_export_batched_sync.py",
              "tools/hia_cold_source_export_batched_sync.py", "tools/generate_hia_cold_source_export.py",
+             "tools/generate_hia_cold_toolchain_build.py",
              "tools/hia_cold_qualification_driver_syscalls.S", generated.OUTPUT]
     paths += ["examples/hia_bootstrap/" + name + ".hepta" for name in
               ("cold_source_export", "cold_qualification_driver_packer", "cold_sha256_stream",
                "cold_sha256_nonalias_rolling", "cold_sha256_alias_packer", "seed_word_backend",
-               "seed_cold_endian_shift_backend", "seed_cold_bulk_word_backend", "seed_backend_filter_packer")]
+               "seed_cold_endian_shift_backend", "seed_backend_filter_packer")]
     custody = CurrentFrameCustody(ROOT, bootstrap, output, paths)
     seeds = CurrentFrameSeeds(ROOT, bootstrap, output / "construction", custody)
     def publish(name, raw, executable=False):
@@ -277,8 +279,13 @@ def qualify(bootstrap, output, expected_head, domain_source=None, domain_manifes
         old = custody.inputs.read(ROOT / "examples/hia_bootstrap/cold_source_export.hepta")
         require(current == custody.inputs.read(ROOT / generated.OUTPUT)
                 and author.pin(old) == author.PARENT_HIA, "complete authored sources differ")
+        operational = ast.parse(custody.inputs.read(ROOT / "tools/generate_hia_cold_toolchain_build.py"))
+        selected = [ast.literal_eval(node.value) for node in operational.body
+                    if isinstance(node, ast.Assign) and len(node.targets) == 1
+                    and isinstance(node.targets[0], ast.Name) and node.targets[0].id == "OPERATIONAL_PROFILES"]
+        require(len(selected) == 1 and selected[0]["cold_source_export"] == "v1",
+                "retained ordinary exporter compiler profile changed")
         report["source_relation"] = relation
-        seeds.backend("cold-bulk-word")
         flat = seeds.compile(custody.inputs.read(ROOT / "examples/hia_bootstrap/cold_qualification_driver_packer.hepta"))
         packer = publish("driver-packer", seeds.invoke(seeds.output / "hia-seed-filter-pack",
             b"HIAFLT01" + struct.pack("<Q", len(flat)) + flat), True)
@@ -292,7 +299,7 @@ def qualify(bootstrap, output, expected_head, domain_source=None, domain_manifes
         drivers = {}
         for lane, raw in (("old", old), ("new", current)):
             source_path = publish(lane + "-driver.hepta", raw)
-            flat = seeds.compile(raw, "cold-bulk-word", source_path=source_path)
+            flat = seeds.compile(raw, "v1", source_path=source_path)
             publish(lane + "-driver.flat", flat)
             image = seeds.invoke(packer, b"HIAQDP01" + struct.pack("<2Q", len(flat), len(sha)) + flat + sha)
             prefix, holes = frame.template()
@@ -304,7 +311,7 @@ def qualify(bootstrap, output, expected_head, domain_source=None, domain_manifes
             require(image == bytes(expected), "complete independent source-export pack reference differs")
             drivers[lane] = publish(lane + "-driver", image, True)
         require([(Path(row["source_path"]).name, row["profile"]) for row in seeds._compiles] == list(COMPILES)
-                and len(seeds.calls) == 39, "complete 10-source/39-native producer domain differs")
+                and len(seeds.calls) == 35, "complete 9-source/35-native producer domain differs")
         require({row[key] for row in seeds._compiles for key in ("assembly_call", "projector_call", "backend_call")}
                 == {row["index"] for row in seeds.calls if row["input_kind"] in ("assembly", "projection", "backend")},
                 "complete compile omitted or borrowed a producer invocation")
