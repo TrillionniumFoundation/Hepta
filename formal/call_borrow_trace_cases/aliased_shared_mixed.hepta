@@ -1,0 +1,338 @@
+{
+  "schema": "hepta.hia.program.v8",
+  "module": "call_context_aliased_shared_mixed",
+  "functions": [
+    {
+      "name": "pair",
+      "params": [
+        {
+          "name": "left",
+          "type": "readbuf"
+        },
+        {
+          "name": "right",
+          "type": "readbuf"
+        },
+        {
+          "name": "index",
+          "type": "usize"
+        }
+      ],
+      "returns": [
+        "readbuf",
+        "readbuf"
+      ],
+      "effects": [
+        "read",
+        "trap"
+      ],
+      "entry": "entry",
+      "blocks": [
+        {
+          "id": "entry",
+          "params": [
+            {
+              "name": "left",
+              "type": "readbuf"
+            },
+            {
+              "name": "right",
+              "type": "readbuf"
+            },
+            {
+              "name": "index",
+              "type": "usize"
+            }
+          ],
+          "ops": [
+            {
+              "op": "buffer.load",
+              "args": [
+                "left",
+                "index"
+              ],
+              "out": [
+                {
+                  "name": "left_value",
+                  "type": "u8"
+                }
+              ],
+              "attrs": {}
+            },
+            {
+              "op": "buffer.load",
+              "args": [
+                "right",
+                "index"
+              ],
+              "out": [
+                {
+                  "name": "right_value",
+                  "type": "u8"
+                }
+              ],
+              "attrs": {}
+            },
+            {
+              "op": "borrow.read",
+              "args": [
+                "left"
+              ],
+              "out": [
+                {
+                  "name": "temporary",
+                  "type": "readbuf"
+                }
+              ],
+              "attrs": {}
+            },
+            {
+              "op": "buffer.load",
+              "args": [
+                "temporary",
+                "index"
+              ],
+              "out": [
+                {
+                  "name": "temporary_value",
+                  "type": "u8"
+                }
+              ],
+              "attrs": {}
+            },
+            {
+              "op": "loan.end",
+              "args": [
+                "temporary"
+              ],
+              "out": [],
+              "attrs": {}
+            },
+            {
+              "op": "borrow.read",
+              "args": [
+                "right"
+              ],
+              "out": [
+                {
+                  "name": "right_result",
+                  "type": "readbuf"
+                }
+              ],
+              "attrs": {}
+            }
+          ],
+          "term": {
+            "op": "ret",
+            "values": [
+              "left",
+              "right_result"
+            ]
+          }
+        }
+      ],
+      "return_loans": [
+        "left",
+        "right"
+      ]
+    },
+    {
+      "name": "aliased_shared_mixed",
+      "params": [
+        {
+          "name": "byte",
+          "type": "u8"
+        }
+      ],
+      "returns": [
+        "u8"
+      ],
+      "effects": [
+        "alloc",
+        "read",
+        "write",
+        "trap"
+      ],
+      "entry": "entry",
+      "blocks": [
+        {
+          "id": "entry",
+          "params": [
+            {
+              "name": "byte",
+              "type": "u8"
+            }
+          ],
+          "ops": [
+            {
+              "op": "const",
+              "args": [],
+              "out": [
+                {
+                  "name": "size",
+                  "type": "usize"
+                }
+              ],
+              "attrs": {
+                "value": 1
+              }
+            },
+            {
+              "op": "const",
+              "args": [],
+              "out": [
+                {
+                  "name": "index",
+                  "type": "usize"
+                }
+              ],
+              "attrs": {
+                "value": 0
+              }
+            },
+            {
+              "op": "buffer.new",
+              "args": [
+                "size"
+              ],
+              "out": [
+                {
+                  "name": "owner",
+                  "type": "buffer"
+                }
+              ],
+              "attrs": {}
+            },
+            {
+              "op": "borrow.mut",
+              "args": [
+                "owner"
+              ],
+              "out": [
+                {
+                  "name": "parent",
+                  "type": "mutbuf"
+                }
+              ],
+              "attrs": {}
+            },
+            {
+              "op": "buffer.store",
+              "args": [
+                "parent",
+                "index",
+                "byte"
+              ],
+              "out": [],
+              "attrs": {}
+            },
+            {
+              "op": "call",
+              "args": [
+                "parent",
+                "parent",
+                "index"
+              ],
+              "out": [
+                {
+                  "name": "first",
+                  "type": "readbuf"
+                },
+                {
+                  "name": "second",
+                  "type": "readbuf"
+                }
+              ],
+              "attrs": {
+                "function": "pair"
+              }
+            },
+            {
+              "op": "buffer.load",
+              "args": [
+                "first",
+                "index"
+              ],
+              "out": [
+                {
+                  "name": "a",
+                  "type": "u8"
+                }
+              ],
+              "attrs": {}
+            },
+            {
+              "op": "buffer.load",
+              "args": [
+                "second",
+                "index"
+              ],
+              "out": [
+                {
+                  "name": "z",
+                  "type": "u8"
+                }
+              ],
+              "attrs": {}
+            },
+            {
+              "op": "loan.end",
+              "args": [
+                "second"
+              ],
+              "out": [],
+              "attrs": {}
+            },
+            {
+              "op": "loan.end",
+              "args": [
+                "first"
+              ],
+              "out": [],
+              "attrs": {}
+            },
+            {
+              "op": "loan.end",
+              "args": [
+                "parent"
+              ],
+              "out": [],
+              "attrs": {}
+            },
+            {
+              "op": "owner.drop",
+              "args": [
+                "owner"
+              ],
+              "out": [],
+              "attrs": {}
+            },
+            {
+              "op": "int.add.wrap",
+              "args": [
+                "a",
+                "z"
+              ],
+              "out": [
+                {
+                  "name": "answer",
+                  "type": "u8"
+                }
+              ],
+              "attrs": {}
+            }
+          ],
+          "term": {
+            "op": "ret",
+            "values": [
+              "answer"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "exports": [
+    "aliased_shared_mixed"
+  ]
+}

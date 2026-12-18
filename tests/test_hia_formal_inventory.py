@@ -36,11 +36,12 @@ class FormalInventoryTests(unittest.TestCase):
 
     def test_current_models_have_unique_complete_qualified_theorems(self):
         text, names, sources = assemble_models()
-        self.assertEqual(len(sources), 7)
-        self.assertEqual(len(names), 114)
+        self.assertEqual(len(sources), 8)
+        self.assertEqual(len(names), 119)
         self.assertEqual(text.count("#print axioms "), len(names))
         self.assertEqual(text.count("import Lean.Elab.Tactic.Omega"), 1)
         self.assertIn("HiaCapabilityBorrow.trace_accessible_exclusive", names)
+        self.assertIn("HiaCapabilityCalls.safe_permutation", names)
 
     def test_new_or_missing_model_cannot_silently_escape_the_gate(self):
         root = self.copy_models()
@@ -83,7 +84,7 @@ class FormalInventoryTests(unittest.TestCase):
         with patch.dict(MODEL_SOURCE_SHA256, {"HiaSelectedCore": sha256(path.read_bytes()).hexdigest()}):
             _, names, _ = assemble_models(root)
         self.assertIn("Extra.included", names)
-        self.assertEqual(len(names), 115)
+        self.assertEqual(len(names), 120)
         path.write_text(original + "\n/- comment /- inner -/ still comment -/\nprivate axiom bad : False\n")
         with patch.dict(MODEL_SOURCE_SHA256, {"HiaSelectedCore": sha256(path.read_bytes()).hexdigest()}):
             with self.assertRaises(ValueError):
