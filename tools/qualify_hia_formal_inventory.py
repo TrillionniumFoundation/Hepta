@@ -31,6 +31,7 @@ MODELS = (
     ("HiaCapabilityLifecycle", ("HiaCapabilityRenaming",)),
     ("HiaCapabilityBorrow", ("HiaCapabilityLifecycle",)),
     ("HiaCapabilityCalls", ("HiaCapabilityBorrow",)),
+    ("HiaCapabilityCallCfg", ("HiaCapabilityCalls",)),
     ("HiaInitializationPrefix", ("Lean.Elab.Tactic.Omega",)),
     ("HiaNduBudgetErasure", ("Lean.Elab.Tactic.Omega",)),
 )
@@ -39,6 +40,7 @@ MODELS = (
 # reviewed source profile is admitted to the replay process. Model changes
 # require reviewing and updating this profile, followed by an actual replay.
 MODEL_SOURCE_SHA256 = {
+    "HiaCapabilityCallCfg": "d89861d9de982662eeda622bdbc8b52d32366b086c3585516364560e105a154e",
     "HiaCapabilityCalls": "868938c36dc829537cb69e1b6f40896cda74007e7591c9f9c0a43d3c56a2bdb1",
     "HiaCapabilityBorrow": "9435379c47d31f9d6c5349d2ded92bab5a5c145e0eca66a0479df55445924ae3",
     "HiaCapabilityLifecycle": "e530f7e7bfbfd759a7ac27c81290a5ad1d0b4b524417d185981d47b3fb610020",

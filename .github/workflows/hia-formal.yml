@@ -66,6 +66,16 @@ jobs:
             --expected-head "$HIA_EXPECTED_HEAD" \
             --lean "$RUNNER_TEMP/hia-proof-checker/lean-4.19.0-linux/bin/lean" \
             --output-directory "$RUNNER_TEMP/hia-actual-call-borrow-traces"
+      - name: Compose actual returned-loan calls with cyclic caller CFG invariants
+        env:
+          HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_capability_call_cfg_trace
+          python -B tools/qualify_hia_capability_call_cfg_trace.py \
+            --expected-head "$HIA_EXPECTED_HEAD" \
+            --lean "$RUNNER_TEMP/hia-proof-checker/lean-4.19.0-linux/bin/lean" \
+            --output-directory "$RUNNER_TEMP/hia-actual-call-cfg-borrow-traces"
       - name: Explicit v8 leaf projection with original-input counterexample replay
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_v8_leaf_translation.V8LeafSmtTests
       - name: Verify exact final machine bytes and fail-closed proof controls
@@ -135,6 +145,7 @@ jobs:
             ${{ runner.temp }}/hia-actual-borrow-traces/
             ${{ runner.temp }}/hia-actual-cfg-borrow-traces/
             ${{ runner.temp }}/hia-actual-call-borrow-traces/
+            ${{ runner.temp }}/hia-actual-call-cfg-borrow-traces/
             ${{ runner.temp }}/hia-proof-checker/installation.json
             ${{ runner.temp }}/hia-safe-core-loaded/
             ${{ runner.temp }}/hia-safe-core-word-memory/
