@@ -30,9 +30,13 @@ AVAILABLE = (platform.system() == "Linux"
 # These independent entry points are not called by Core admission. The custody
 # classes remain in the inventory because pinned_image calls check_owner on an
 # existing binding; constructing that binding has a separate source contract.
+# The v4 artifact store is an independent consumer of that constructed binding.
 IMPORT_BOUNDARIES = {
     ("hia_program.py", ("execute_program",)),
     ("hia_opcodes.py", ("validate_execution_observation",)),
+    ("hia_worker_artifact_bundle.py", ("ArtifactBundleInputs", "__init__")),
+    ("hia_worker_artifact_bundle.py", ("NativeWorkerArtifactBinding", "__init__")),
+    ("hia_worker_artifact_bundle.py", ("NativeWorkerArtifactBinding", "artifact_store_code")),
     ("hia_worker_bundle.py", ("NativeWorkerBundleBinding", "__init__")),
     ("hia_worker_scheduling_bundle.py", ("NativeWorkerSchedulingBinding", "__init__")),
     ("hia_worker_scheduling_bundle.py", ("NativeWorkerSchedulingBinding", "capture_base")),
@@ -44,11 +48,12 @@ COMMENT_TARGETS = (
     "hia_core_admission_sources.py",
     "hia_loaded_source.py",
     "hia_native_admission_io.py",
+    "hia_worker_artifact_bundle.py",
 )
 
 
 class CoreAdmissionSourceInventoryTests(unittest.TestCase):
-    def test_relative_import_closure_and_inventory_itself_are_bound(self):
+    def relative_import_closure(self, directory):
         pending, visited, boundaries = ["hia_program.py"], set(), set()
 
         def visit(node, filename, context=()):
@@ -70,7 +75,11 @@ class CoreAdmissionSourceInventoryTests(unittest.TestCase):
             if filename in visited:
                 continue
             visited.add(filename)
-            visit(ast.parse((ROOT / "hepta" / filename).read_text()), filename)
+            visit(ast.parse((directory / filename).read_text()), filename)
+        return visited, boundaries
+
+    def assert_inventory(self, directory):
+        visited, boundaries = self.relative_import_closure(directory)
         expected = visited | {"hia_core_admission_sources.py"}
         self.assertEqual(tuple(sorted(expected)), CORE_ADMISSION_SOURCE_FILES)
         self.assertEqual(boundaries, IMPORT_BOUNDARIES)
@@ -80,6 +89,70 @@ class CoreAdmissionSourceInventoryTests(unittest.TestCase):
             self.assertNotIn(producer, safe.CHECKER_SOURCE_FILES)
         self.assertTrue(expected <= set(safe.CHECKER_SOURCE_FILES))
         self.assertTrue(expected <= set(scope._DEPENDENCIES))
+
+    def test_relative_import_closure_and_inventory_itself_are_bound(self):
+        self.assert_inventory(ROOT / "hepta")
+
+    @contextmanager
+    def admission_source_copy(self):
+        with tempfile.TemporaryDirectory(prefix="hia-admission-source-closure-") as temporary:
+            directory = Path(temporary)
+            for name in CORE_ADMISSION_SOURCE_FILES:
+                shutil.copyfile(ROOT / "hepta" / name, directory / name)
+            yield directory
+
+    def test_unlisted_missing_import_is_not_an_external_boundary(self):
+        with self.admission_source_copy() as directory:
+            path = directory / "hia_worker_artifact_bundle.py"
+            path.write_text(path.read_text() + "\nfrom .hia_unlisted_missing_source import value\n")
+            with self.assertRaises(FileNotFoundError):
+                self.assert_inventory(directory)
+
+    def test_artifact_owner_and_neighbor_methods_keep_their_imports_bound(self):
+        for method in ("check_owner", "artifact_store_code_extra"):
+            with self.subTest(method=method), self.admission_source_copy() as directory:
+                path = directory / "hia_worker_artifact_bundle.py"
+                source = path.read_text()
+                if method == "check_owner":
+                    needle = "    def check_owner(self):\n"
+                    self.assertEqual(source.count(needle), 1)
+                    source = source.replace(needle, needle +
+                        "        from .hia_unlisted_checker_probe import value\n")
+                else:
+                    needle = "    def artifact_store_code(self, manifest):\n"
+                    self.assertEqual(source.count(needle), 1)
+                    source = source.replace(needle,
+                        "    def artifact_store_code_extra(self):\n"
+                        "        from .hia_unlisted_checker_probe import value\n\n" + needle)
+                path.write_text(source)
+                (directory / "hia_unlisted_checker_probe.py").write_text("value = None\n")
+                visited, boundaries = self.relative_import_closure(directory)
+                self.assertIn("hia_unlisted_checker_probe.py", visited)
+                self.assertEqual(boundaries, IMPORT_BOUNDARIES)
+                with self.assertRaises(AssertionError):
+                    self.assert_inventory(directory)
+
+    def test_active_v4_owner_is_checked_before_image_lookup(self):
+        from hepta import hia_native_helpers as authority
+        from hepta.hia_worker_artifact_bundle import NativeWorkerArtifactBinding
+
+        owner = (authority.os.getpid(), authority.threading.get_ident())
+        binding = NativeWorkerArtifactBinding.__new__(NativeWorkerArtifactBinding)
+        binding.owner = owner
+        image, factory = object(), object()
+        with tempfile.TemporaryDirectory(prefix="hia-v4-owner-lookup-") as temporary:
+            manifest, source = Path(temporary) / "manifest", Path(temporary) / "source"
+            manifest.write_bytes(b"manifest")
+            source.write_bytes(b"source")
+            binding.images = {(str(manifest.resolve()), str(source.resolve()), "schema", factory): image}
+            with (patch.object(authority, "_ACTIVE", binding),
+                  patch.object(authority, "_SCOPE_OWNER", owner),
+                  patch.object(binding, "check_owner", wraps=binding.check_owner) as check):
+                self.assertIs(authority.pinned_image(str(manifest), source, "schema", factory), image)
+                check.assert_called_once_with()
+                binding.owner = (-1, -1)
+                with self.assertRaisesRegex(ValueError, "original process and thread"):
+                    authority.pinned_image(str(manifest), source, "schema", factory)
 
 
 @unittest.skipUnless(AVAILABLE, "Linux x86-64, GNU ld and pinned z3-solver are required")
