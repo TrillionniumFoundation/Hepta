@@ -130,7 +130,7 @@ def prepare(base_selected, base_images, owner_folder, owner_sha, chain_folder, c
     return selected, images, extra, tuple(captures)
 
 
-def read_selection(folder, expected_sha, baseline_sha, owner_sha, corpus, observer, selection, chain):
+def read_selection(folder, expected_sha, baseline_sha, owner_sha, chain_sha, corpus, observer, selection, chain):
     _images, base_captures = chain.selected_images(folder / "baseline", baseline_sha, 3,
                                                   corpus, observer, selection)
     baseline = selection.capture_file(folder / "baseline/selected-owners.json", 65536)
@@ -147,7 +147,7 @@ def read_selection(folder, expected_sha, baseline_sha, owner_sha, corpus, observ
             and value["baseline_selection_sha256"] == baseline_sha
             and value["source_owner_report_sha256"] == owner_sha,
             "closed current-source bool owner selection required")
-    check_build(build_value, baseline_sha, build_value["chain_report_sha256"], observer, chain)
+    check_build(build_value, baseline_sha, chain_sha, observer, chain)
     observer.require(observer.digest(build_pins.raw) == build_value["source_map_sha256"]
             and all(json.loads(pins.raw)["files"].get(name) == item
                     for name, item in json.loads(build_pins.raw)["files"].items()),
@@ -224,6 +224,7 @@ def admit_compiled(folder, expected_sha, chain_folder, chain_sha, pins, observer
             and observer.digest(workspace.raw) == report["workspace_sha256"] == observed["workspace_sha256"]
             and observer.digest(facts.raw) == report["partition_sha256"] == request_value["partition_sha256"]
             and observed["source_owner_report_sha256"] == report["source_owner_report_sha256"]
+            and observed["chain_report_sha256"] == request_value["chain_report_sha256"] == chain_sha
             and observed["baseline_selection_sha256"] == observer.digest(base_selected)
             and observed["status"] == STATUS and observed["error"] is None
             and observed["retained_inputs_unchanged"] is True

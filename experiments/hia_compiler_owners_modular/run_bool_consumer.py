@@ -56,7 +56,7 @@ def child(request_path, expected_sha):
     request = selection.capture_file(request_path, 65536)
     require(observer.digest(request.raw) == expected_sha, "consumer request digest differs")
     value = json.loads(request.raw)
-    require(set(value) == {"schema", "source_root", "source_map_sha256", "corpus_sha256",
+    require(set(value) == {"schema", "source_root", "source_map_sha256", "corpus_sha256", "chain_report_sha256",
             "selection_sha256", "source_sha256", "workspace_sha256", "partition_sha256",
             "namespace", "parts", "entry", "budgets", "baseline_selection_sha256", "source_owner_report_sha256"}
             and value["schema"] == SCHEMA and value["source_root"] == str(ROOT)
@@ -76,7 +76,7 @@ def child(request_path, expected_sha):
     bind_partition(workspace.raw, facts.raw, value["namespace"], value["parts"])
     corpus_value, captures = chain.read_corpus(folder, value["corpus_sha256"], observer, selection)
     images, selected_captures = boolean_selection.read_selection(folder, value["selection_sha256"],
-        value["baseline_selection_sha256"], value["source_owner_report_sha256"],
+        value["baseline_selection_sha256"], value["source_owner_report_sha256"], value["chain_report_sha256"],
         corpus_value, observer, selection, chain)
     retained = [request, pins, source, workspace, facts, *captures, *selected_captures]
     observations, events, result, error, status = [], [], None, None, "HOLD"
@@ -102,6 +102,7 @@ def child(request_path, expected_sha):
             "request_sha256": expected_sha, "source_map_sha256": value["source_map_sha256"],
             "corpus_sha256": value["corpus_sha256"], "selection_sha256": value["selection_sha256"],
             "source_owner_report_sha256": value["source_owner_report_sha256"],
+            "chain_report_sha256": value["chain_report_sha256"],
             "baseline_selection_sha256": value["baseline_selection_sha256"],
             "source_sha256": value["source_sha256"], "workspace_sha256": value["workspace_sha256"],
             "partition_sha256": value["partition_sha256"], "completed_native_calls": len(observations),
@@ -140,7 +141,8 @@ def run(chain_folder, chain_sha, source_path, source_sha, namespace, parts, outp
         "corpus_sha256": digest(corpus), "selection_sha256": digest(selected), "source_sha256": source_sha,
         "workspace_sha256": digest(workspace), "partition_sha256": digest(facts),
         "namespace": namespace, "parts": parts, "entry": "f0", "budgets": chain.BUDGETS,
-        "baseline_selection_sha256": digest(base_selected), "source_owner_report_sha256": owner_sha}
+        "baseline_selection_sha256": digest(base_selected), "source_owner_report_sha256": owner_sha,
+        "chain_report_sha256": chain_sha}
     files = {"source-map.json": pins, "corpus.json": corpus, "selected-owners.json": selected,
         "input.hepta": selected_source.raw, "workspace.json": workspace, "partition.json": facts, **images, **extra_files}
     for name, raw in files.items():
@@ -183,7 +185,7 @@ def run(chain_folder, chain_sha, source_path, source_sha, namespace, parts, outp
         require(observed["request_sha256"] == digest(request_raw)
                 and all(observed[key] == request[key] for key in ("source_map_sha256", "corpus_sha256",
                     "selection_sha256", "source_sha256", "workspace_sha256", "partition_sha256",
-                    "source_owner_report_sha256", "baseline_selection_sha256"))
+                    "source_owner_report_sha256", "baseline_selection_sha256", "chain_report_sha256"))
                 and observed["retained_inputs_unchanged"] is True
                 and observed["target_image_loaded"] is False and observed["target_image_executed"] is False,
                 "consumer child input/custody binding differs")
