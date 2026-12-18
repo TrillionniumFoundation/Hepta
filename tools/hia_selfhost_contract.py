@@ -1015,6 +1015,14 @@ SOURCE_FILES = (
     'tools/hia_aarch64_main_fixtures.py',
     'tools/qualify_hia_aarch64_main.py',
     'docs/HIA_DIRECT_AARCH64_MAIN.md',
+    'tests/test_hia_arm64_pie_validation.py',
+    'tests/fixtures/arm64_pie_android_case.json',
+    'docs/HIA_COMPLETE_PIPELINE_SOURCE_OBJECT_V1.md',
+    'tests/test_hia_complete_pipeline_source.py',
+    'tools/hia_scalar_record_pipeline_child.py',
+    'tools/package_hia_scalar_record_pipeline.py',
+    'docs/HIA_SCALAR_RECORD_PIPELINE_SOURCE_V1.md',
+    'tests/test_hia_scalar_record_pipeline_source.py',
 )
 
 

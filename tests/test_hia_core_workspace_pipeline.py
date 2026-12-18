@@ -45,6 +45,232 @@ def vm_pack(wire,capacity):
 
 
 class CoreWorkspacePipelineSourceTests(unittest.TestCase):
+    @staticmethod
+    def _custody_fixture(folder, *, large=False):
+        """Synthetic code is data only: every test substitutes the process edge."""
+        from tools.build_hia_core_workspace_pipeline import SCHEMA,SOURCES,PROFILE
+        from hepta.hia_machine_elf import _reference_write_elf_object
+        root=Path(folder).resolve();parent=root/'out';parent.mkdir(mode=0o700)
+        code=bytearray((1<<20)+64 if large else 64)
+        code[:7]=b'\x7fELF\x02\x01\x01';struct.pack_into('<HH',code,16,2,62);code=bytes(code)
+        executable=root/'hia-workspace-compile';executable.write_bytes(code);executable.chmod(0o600)
+        sources={name:sha256(name.encode()).hexdigest() for name in SOURCES}
+        metadata={'schema':SCHEMA,'status':'NATIVE_WORKSPACE_PIPELINE_BUILT','profile':PROFILE,
+            'mandatory_complete_primitive_Core_admission':True,'source_manifest':sources,
+            'source_sha256':sources,'executable_path':executable.name,'executable_sha256':sha256(code).hexdigest()}
+        if large:metadata['source-test-padding']='x'*16384
+        manifest=root/'build.json';manifest.write_text(json.dumps(metadata));manifest.chmod(0o600)
+        obj=_reference_write_elf_object(b'\xc3',[{'name':'custody_data','offset':0,'size':1,'global':True}],[])
+        return root,manifest,executable,parent/'result',code,obj,sources
+
+    def test_pipeline_data_only_sealed_capture_deadline_and_two_complete_outputs(self):
+        import fcntl,time
+        from tools.compile_hia_core_workspace import compile_pipeline
+        from hepta import hia_program_selfhost as custody
+        with tempfile.TemporaryDirectory(prefix='hia-pipeline-custody-') as temporary:
+            root,manifest,executable,output,code,obj,sources=self._custody_fixture(temporary,large=True)
+            now=[100.0];opened=[]
+            def source_read():
+                now[0]=max(now[0],102.0)
+                return dict(sources)
+            def data_only(fd,wire,timeout,cwd,*,deadline):
+                opened.append(fd);self.assertEqual(os.pread(fd,len(code)+1,0),code)
+                self.assertEqual(fcntl.fcntl(fd,1034)&15,15)
+                self.assertEqual((wire,timeout,deadline),(b'{}',18.0,120.0))
+                self.assertTrue(Path(cwd).is_dir());now[0]=104.0
+                return obj,{'returncode':0}
+            with patch('tools.build_hia_core_workspace_pipeline.current_sources',side_effect=source_read) as current, \
+                    patch.object(custody,'_run',side_effect=data_only) as run, \
+                    patch.object(time,'monotonic',side_effect=lambda:now[0]), \
+                    patch.dict(os.environ,{'HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST':''}):
+                image=compile_pipeline(b'{}',manifest,output)
+            self.assertEqual(run.call_count,1);self.assertEqual(current.call_count,3)
+            self.assertEqual(image,output/'core.o');self.assertEqual(image.read_bytes(),obj)
+            self.assertEqual({p.name for p in output.iterdir()},{'core.o','workspace.receipt.json'})
+            expected={'schema':'hepta.hia.core-workspace-pipeline-compilation.v1','status':'NATIVE_LINKED_CORE_COMPILED',
+                'workspace_sha256':sha256(b'{}').hexdigest(),'output_sha256':sha256(obj).hexdigest(),
+                'manifest_sha256':sha256(manifest.read_bytes()).hexdigest(),'executable_sha256':sha256(code).hexdigest(),
+                'host_payload_decoder_materializer_renderer_and_semantic_checker':False,
+                'mandatory_native_semantic_compiler':True,'sealed_code_descriptor':True,
+                'mandatory_complete_primitive_Core_admission':True,
+                'host_filesystem_build_install_custody':True,'whole_native_delivery_qualified':False,'production_activated':False}
+            self.assertEqual((output/'workspace.receipt.json').read_bytes(),
+                             (json.dumps(expected,indent=2,sort_keys=True)+'\n').encode())
+            self.assertEqual(output.stat().st_mode&0o777,0o700)
+            for path in output.iterdir():
+                self.assertEqual(path.stat().st_nlink,1);self.assertEqual(path.stat().st_mode&0o777,0o600)
+            self.assertFalse(list(output.parent.glob('.hia-workspace-*')))
+            with self.assertRaises(OSError):os.fstat(opened[0])
+            self.assertGreater(len(code),custody.MAX_EXECUTABLE_BYTES)
+            self.assertGreater(manifest.stat().st_size,custody.MAX_MANIFEST_BYTES)
+            self.assertEqual((custody.MAX_MANIFEST_BYTES,custody.MAX_EXECUTABLE_BYTES),(16384,1<<20))
+
+    def test_pipeline_bounded_files_and_publication_selection_refuse_before_process(self):
+        from tools.compile_hia_core_workspace import compile_pipeline
+        from hepta import hia_program_selfhost as custody
+        for case in ('large-manifest','large-image','manifest-link','image-hardlink','writable-image','publication'):
+            with self.subTest(case=case), tempfile.TemporaryDirectory(prefix='hia-pipeline-input-') as temporary:
+                root,manifest,executable,output,code,obj,sources=self._custody_fixture(temporary)
+                selected=''
+                if case=='large-manifest':
+                    with manifest.open('wb') as stream:stream.truncate((1<<20)+1)
+                elif case=='large-image':
+                    with executable.open('wb') as stream:stream.truncate(BUNDLE_LIMIT+1)
+                elif case=='manifest-link':
+                    alias=root/'alias.json';alias.symlink_to(manifest);manifest=alias
+                elif case=='image-hardlink':os.link(executable,root/'another-link')
+                elif case=='writable-image':executable.chmod(0o622)
+                else:selected=str(root/'unadmitted-publication.json')
+                with patch('tools.build_hia_core_workspace_pipeline.current_sources',return_value=sources), \
+                        patch.object(custody,'_run') as run,patch.object(custody,'_sealed_executable') as seal, \
+                        patch.dict(os.environ,{'HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST':selected}):
+                    with self.assertRaises((ValueError,OSError)):
+                        compile_pipeline(b'{}',manifest,output)
+                run.assert_not_called();seal.assert_not_called();self.assertFalse(output.exists())
+
+    def test_pipeline_original_deadline_and_fresh_input_checks_refuse_before_publication(self):
+        import time
+        from tools.compile_hia_core_workspace import compile_pipeline
+        from hepta import hia_program_selfhost as custody
+        for case in ('preparation-late','child-late','image-changed','manifest-changed','sources-changed'):
+            with self.subTest(case=case), tempfile.TemporaryDirectory(prefix='hia-pipeline-late-') as temporary:
+                root,manifest,executable,output,code,obj,sources=self._custody_fixture(temporary)
+                now=[100.0];calls=[0]
+                def current():
+                    calls[0]+=1
+                    if case=='preparation-late':now[0]=120.0
+                    return {} if case=='sources-changed' and calls[0]>1 else dict(sources)
+                def data_only(*args,**kwargs):
+                    if case=='child-late':now[0]=120.0
+                    if case=='image-changed':executable.write_bytes(code+b'x')
+                    if case=='manifest-changed':manifest.write_bytes(manifest.read_bytes()+b' ')
+                    return obj,{'returncode':0}
+                with patch('tools.build_hia_core_workspace_pipeline.current_sources',side_effect=current), \
+                        patch.object(custody,'_run',side_effect=data_only) as run, \
+                        patch.object(time,'monotonic',side_effect=lambda:now[0]), \
+                        patch.dict(os.environ,{'HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST':''}):
+                    with self.assertRaises(ValueError) as caught:compile_pipeline(b'{}',manifest,output)
+                if case.endswith('late'):self.assertEqual(caught.exception.code,'E_HIA_SELFHOST_TIMEOUT')
+                self.assertEqual(run.call_count,0 if case=='preparation-late' else 1)
+                self.assertFalse(output.exists());self.assertFalse(list(output.parent.glob('.hia-workspace-*')))
+
+    def test_pipeline_status_translation_preserves_timeout_and_limit_first_causes(self):
+        from tools.compile_hia_core_workspace import compile_pipeline
+        from hepta.hia_core_module_graph_native import CoreModuleRejected
+        from hepta import hia_program_selfhost as custody
+        cases=(('E_HIA_SELFHOST_COMPILE',2,CoreModuleRejected),
+               ('E_HIA_SELFHOST_COMPILE',3,OverflowError),('E_HIA_SELFHOST_COMPILE',1,OSError),
+               ('E_HIA_SELFHOST_COMPILE',0,OSError),('E_HIA_SELFHOST_TIMEOUT',2,custody.SelfhostBuildRejected),
+               ('E_HIA_SELFHOST_OUTPUT_LIMIT',3,custody.SelfhostBuildRejected))
+        for code,status,kind in cases:
+            with self.subTest(code=code,status=status),tempfile.TemporaryDirectory(prefix='hia-pipeline-status-') as temporary:
+                root,manifest,executable,output,image,obj,sources=self._custody_fixture(temporary)
+                error=custody.SelfhostBuildRejected(code,'controlled refusal');error.capture={'returncode':status}
+                opened=[]
+                def refusal(fd,*args,**kwargs):opened.append(fd);raise error
+                with patch('tools.build_hia_core_workspace_pipeline.current_sources',return_value=sources), \
+                        patch.object(custody,'_run',side_effect=refusal), \
+                        patch.dict(os.environ,{'HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST':''}):
+                    with self.assertRaises(kind) as caught:compile_pipeline(b'{}',manifest,output)
+                if code!='E_HIA_SELFHOST_COMPILE':self.assertIs(caught.exception,error)
+                else:self.assertIs(caught.exception.__cause__,error)
+                self.assertFalse(output.exists())
+                with self.assertRaises(OSError):os.fstat(opened[0])
+
+    def test_pipeline_incomplete_seals_close_real_descriptor_before_actual_run_edge(self):
+        import fcntl
+        from tools.compile_hia_core_workspace import compile_pipeline
+        from hepta import hia_program_selfhost as custody
+        actual_fcntl=fcntl.fcntl;actual_create=os.memfd_create
+        for observed in (7,True,15.0):
+            with self.subTest(observed=observed),tempfile.TemporaryDirectory(prefix='hia-pipeline-seal-') as temporary:
+                root,manifest,executable,output,code,obj,sources=self._custody_fixture(temporary)
+                opened=[]
+                def create(*args,**kwargs):
+                    descriptor=actual_create(*args,**kwargs);opened.append(descriptor);return descriptor
+                def readback(fd,command,*args):
+                    return observed if command==1034 else actual_fcntl(fd,command,*args)
+                with patch('tools.build_hia_core_workspace_pipeline.current_sources',return_value=sources), \
+                        patch.object(os,'memfd_create',side_effect=create),patch.object(fcntl,'fcntl',side_effect=readback), \
+                        patch.object(custody,'_run') as run, \
+                        patch.dict(os.environ,{'HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST':''}):
+                    with self.assertRaisesRegex(OSError,'complete kernel seals'):compile_pipeline(b'{}',manifest,output)
+                run.assert_not_called();self.assertFalse(output.exists());self.assertEqual(len(opened),1)
+                with self.assertRaises(OSError):os.fstat(opened[0])
+
+    def test_pipeline_publication_failure_late_result_and_parent_substitution(self):
+        import time
+        from tools.compile_hia_core_workspace import compile_pipeline
+        from hepta import hia_program_selfhost as custody,artifact_publication as publication
+        real_publish=publication.publish_verified;real_verify=publication.verify_published
+        real_close=custody._OutputDirectory.close
+        for case in ('second-link','late-readback','foreign-replacement','parent-replacement',
+                     'publication-selected-late','final-close-error','final-close-late'):
+            with self.subTest(case=case),tempfile.TemporaryDirectory(prefix='hia-pipeline-publication-') as temporary:
+                root,manifest,executable,output,code,obj,sources=self._custody_fixture(temporary)
+                now=[100.0];closed=[False];original=OSError('controlled publication or final-close failure')
+                def data_only(*args,**kwargs):
+                    if case=='parent-replacement':
+                        output.parent.rename(root/'original-parent');output.parent.mkdir(mode=0o700)
+                        (output.parent/'foreign').write_bytes(b'preserve')
+                    return obj,{'returncode':0}
+                def publish(stage,destination,raw):
+                    if destination.name=='workspace.receipt.json' and case in ('second-link','foreign-replacement'):
+                        if case=='foreign-replacement':
+                            (output/'core.o').unlink();(output/'core.o').write_bytes(b'foreign replacement')
+                        raise original
+                    result=real_publish(stage,destination,raw)
+                    if case=='publication-selected-late':
+                        os.environ['HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST']=str(root/'unselected-owner')
+                    return result
+                def close(directory):
+                    real_close(directory)
+                    if directory.path==output.parent and not closed[0]:
+                        closed[0]=True
+                        if case=='final-close-error':raise original
+                        if case=='final-close-late':now[0]=120.0
+                def verify(stage,destination,raw):
+                    result=real_verify(stage,destination,raw)
+                    if case=='late-readback' and destination.name=='workspace.receipt.json':now[0]=120.0
+                    return result
+                with patch('tools.build_hia_core_workspace_pipeline.current_sources',return_value=sources), \
+                        patch.object(custody,'_run',side_effect=data_only), \
+                        patch.object(publication,'publish_verified',side_effect=publish), \
+                        patch.object(publication,'verify_published',side_effect=verify), \
+                        patch.object(custody._OutputDirectory,'close',new=close), \
+                        patch.object(time,'monotonic',side_effect=lambda:now[0]), \
+                        patch.dict(os.environ,{'HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST':''}):
+                    with self.assertRaises((ValueError,OSError)) as caught:compile_pipeline(b'{}',manifest,output)
+                if case in ('second-link','foreign-replacement','final-close-error'):
+                    self.assertIs(caught.exception,original)
+                if case in ('late-readback','final-close-late'):
+                    self.assertEqual(caught.exception.code,'E_HIA_SELFHOST_TIMEOUT')
+                if case=='foreign-replacement':
+                    self.assertEqual((output/'core.o').read_bytes(),b'foreign replacement')
+                    self.assertFalse((output/'workspace.receipt.json').exists())
+                else:self.assertFalse(output.exists())
+                if case=='parent-replacement':self.assertEqual((output.parent/'foreign').read_bytes(),b'preserve')
+                self.assertFalse(list(root.glob('*/.hia-workspace-*')))
+
+    def test_pipeline_cli_keeps_manifest_and_output_aliases_for_no_follow_refusal(self):
+        import runpy,sys
+        from hepta import hia_program_selfhost as custody
+        for case in ('manifest','output'):
+            with self.subTest(case=case),tempfile.TemporaryDirectory(prefix='hia-pipeline-cli-') as temporary:
+                root,manifest,executable,output,code,obj,sources=self._custody_fixture(temporary)
+                source=root/'input.json';source.write_bytes(b'{}')
+                if case=='manifest':
+                    alias=root/'manifest-alias';alias.symlink_to(manifest);manifest=alias
+                else:
+                    alias=root/'output-alias';alias.symlink_to(output.parent,target_is_directory=True);output=alias/'result'
+                argv=[str(ROOT/'tools/compile_hia_core_workspace.py'),'--source',str(source),
+                      '--output',str(output),'--pipeline-manifest',str(manifest)]
+                with patch('tools.build_hia_core_workspace_pipeline.current_sources',return_value=sources), \
+                        patch.object(custody,'_run') as run,patch.object(sys,'argv',argv), \
+                        patch.dict(os.environ,{'HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST':''}):
+                    with self.assertRaises(OSError):runpy.run_path(argv[0],run_name='__main__')
+                run.assert_not_called();self.assertFalse(output.exists())
+
     def test_actual_kernel_code_seals_without_named_fcntl_constants(self):
         import fcntl
         from tools.compile_hia_core_workspace import _seal_code_descriptor
