@@ -134,6 +134,7 @@ class ReferenceFixturePreservationTests(unittest.TestCase):
                 self.assertEqual(historical[label]['source_sha256'], input_hash)
                 self.assertEqual(sha256(actual).hexdigest(), input_hash)
                 rendered = names.renamed_compiler(actual, historical_mapping)
+                self.assertEqual(names._construct_renamed_compiler(actual, historical_mapping), rendered)
                 self.assertEqual(len(rendered), 769584)
                 self.assertEqual(sha256(rendered).hexdigest(), source_hash)
                 self.assertEqual(assembly.assemble_program(rendered).sha256, core_hash)
@@ -150,6 +151,7 @@ class ReferenceFixturePreservationTests(unittest.TestCase):
                     names.renamed_values(names.renamed_source(actual, current_mapping)))
                 rendered = names.renamed_compiler(actual, current_mapping)
                 self.assertEqual(rendered, reference)
+                self.assertEqual(names._construct_renamed_compiler(actual, current_mapping), reference)
                 self.assertEqual(assembly.assemble_program(rendered).sha256,
                                  assembly.assemble_program(reference).sha256)
 
@@ -434,12 +436,29 @@ end
             function = names._construct_renamed_source(source, mapping)
             values = names._construct_renamed_values(source, spellings)
             blocks = names._construct_renamed_blocks(source, ['start'])
+            compiler = names._construct_renamed_compiler(source, mapping)
             reordered = names._construct_reordered_blocks(source)
         self.assertEqual((source, mapping, spellings),
             (original, {'total': 'renamed'}, ['left', 'right', 'wide_left', 'wide_right', 'answer']))
-        for result in (function, values, blocks, reordered):
+        for result in (function, values, blocks, compiler, reordered):
             self.assertIs(type(result), bytes)
             assembly.assemble_program(result)
+
+    def test_private_compiler_construction_keeps_exact_renderer_roundtrip(self):
+        from tests.test_hia_agent_assembly import SOURCE
+        source = SOURCE.replace('exports(total)\n', '').encode()
+        render = assembly._render_assembly_document
+
+        def changed_opcode(document):
+            rendered = render(document)
+            self.assertIn('int.add.wrap(', rendered)
+            return rendered.replace('int.add.wrap(', 'int.sub.wrap(', 1)
+
+        with patch.object(assembly, '_render_assembly_document', side_effect=changed_opcode):
+            with self.assertRaises(assembly.HIAAssemblyRejected) as caught:
+                names._construct_renamed_compiler(source, {'total': 'renamed'})
+        self.assertEqual((caught.exception.code, caught.exception.phase),
+                         ('E_HIA_ASSEMBLY_ROUNDTRIP', 'representation'))
 
     def test_public_fixture_transformations_still_reject_invalid_input_Core(self):
         from tests.test_hia_agent_assembly import SOURCE
