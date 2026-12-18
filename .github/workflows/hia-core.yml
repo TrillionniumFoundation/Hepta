@@ -297,7 +297,7 @@ jobs:
         run: >-
           python -B tools/qualify_hia_word_memory.py
           --compiler "$RUNNER_TEMP/hia-cold.cold/qualification.evidence/B3.image.bin"
-          --clang clang --output "$RUNNER_TEMP/hia-word-memory"
+          --clang "$HEPTA_CLANG" --output "$RUNNER_TEMP/hia-word-memory"
       - name: Preserve v9 backend and layout evidence
         if: always()
         uses: actions/upload-artifact@v4
