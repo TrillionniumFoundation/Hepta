@@ -89,8 +89,12 @@ whole ordinary source inventory and Git tree before and after execution. An
 operator-provided manifest is an identity input, not proof of trusted origin.
 Selected tool executable hashes do not cover their shared libraries or OS.
 
-The existing cross compiler builds only an independent freestanding C and
-assembly observer. Existing LLD links this consumer with eleven direct HIA
+The existing compiler first runs 24 bounded C parser controls on the operator
+host. These cover actual mapping parser behavior on complete, truncated,
+overlapping, overflowing and incorrectly permissioned data; they are source
+controls and establish no Android execution. The cross compiler then builds
+the independent freestanding C and assembly observer. Existing LLD links this
+consumer with eleven direct HIA
 objects. No NDK installation or App packaging is required. The consumer uses
 the Linux AArch64 syscall ABI, not Android libc/JNI. Its syscall declarations
 follow the Linux v6.6 UAPI; the assembly integer observer retains its original
@@ -100,10 +104,22 @@ repository provenance from a699bd03 / blob
 The qualifier compares whole HIA text extents in object and final executable,
 checks declared ELF segments/nonexecuting stack, and verifies the executable's
 full SHA256 on the device before and after its one invocation. The observer
-compares actual loaded function bytes before and after all calls. It records
-x0, x18, x19–x29 and SP. FP/SIMD is not observed. ELF header checks are static
-declarations, not a proof of actual loaded mapping permissions. This finite
-integer observation is not a formal proof of the complete ABI.
+compares actual loaded function bytes before and after all calls. Version 2
+also reads its existing /proc/self/maps before and after the calls, with a
+128 KiB bound and complete EOF. Every whole HIA function extent must lie in
+one private r-xp mapping. The actual function address, length, mapping bounds
+and permissions are captured, and the verifier requires identical records
+before and after execution. Missing, partial, writable, shared or changed
+mapping records are refused. The observer never changes mappings or their
+permissions. This observation trusts the device kernel and procfs; it is not
+a formal mapping proof or a claim about every mapping in the process.
+
+The observer also records x0, x18, x19–x29 and SP. FP/SIMD is not observed.
+ELF segment declarations remain a separate static check. This finite integer
+observation is not a formal proof of the complete ABI. Historical version 1
+reports remain identified by their original source and retain
+loaded_mapping_permissions_observed=false; their text-only transcripts
+cannot satisfy the version 2 mapping protocol.
 
 Each device run uses the same eleven programs / 868 logical calls as the Mac
 and Linux reference experiment: three intermediate arithmetic stages for each
@@ -113,7 +129,7 @@ not a performance comparison. Outcomes from different complete source trees
 must remain separately identified.
 
 The one original whole deadline is 240 seconds, including source checks,
-building, transfer, execution, evidence collection and private-directory
+operator parser controls, building, transfer, execution, evidence collection and private-directory
 cleanup. C and assembly compilation each have a 35-second cap, linking 45,
 device execution 20; shorter identity/transfer commands also consume the same
 deadline. The existing capture primitive reserves its three-second cleanup

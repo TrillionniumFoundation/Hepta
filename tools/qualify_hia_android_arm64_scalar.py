@@ -4,8 +4,8 @@
 This finite experiment uses the unchanged Mac/Linux portable Core/case bytes.
 An existing C/assembly toolchain constructs only the independent freestanding
 consumer. One existing operator-authorized device runs that consumer once.
-No Bionic/JNI/App, whole-backend selfhost, FP/SIMD, loaded-permission proof, backend
-refinement, performance ranking, or whole release qualification is asserted.
+No Bionic/JNI/App, whole-backend selfhost, FP/SIMD, mapping or backend
+refinement proof, performance ranking, or whole release qualification is asserted.
 The explicit retained mode consumes original six-owner worker objects and
 receipts. It does not remap producer images or regenerate objects; the original
 240-second whole deadline, cleanup reserve and per-command limits still apply.
@@ -37,6 +37,8 @@ SUPPORT = (
     "tools/qualify_hia_android_arm64_scalar.py",
     "tools/qualify_hia_macos_arm64_scalar.py",
     "tools/android_arm64_scalar_observer.c",
+    "tools/hia_linux_proc_maps.h",
+    "tools/hia_linux_proc_maps_controls.c",
     "tools/android_arm64_scalar_observer.S",
     "tools/android_arm64_scalar_link.ld",
 )
@@ -158,17 +160,42 @@ def elf_function(image, name, length, *, executable=False):
 
 
 def validate_android_observer(output, workload, texts):
-    """Validate finite integer/text observations; this alone is not native provenance."""
+    """Validate finite integer, actual-text and procfs mapping observations."""
+    require(1 <= len(texts) <= 64 and all(type(text) is bytes
+            and 1 <= len(text) <= 65536 for text in texts),
+            "bounded nonempty expected function texts")
     lines = output.splitlines()
     expected = [case["expected"] for fixture in workload for case in fixture["cases"]]
     case_lines = [line.split() for line in lines if line.startswith("case ")]
     text_lines = [line.split() for line in lines if line.startswith("text ")]
+    mapping_lines = [line.split() for line in lines if line.startswith("mapping ")]
     require(len(case_lines) == len(expected) and len(text_lines) == len(texts) * 2
-            and len(lines) == len(case_lines) + len(text_lines), "exact complete observation denominator")
-    ordered = [["text", str(i), "before", text.hex()] for i, text in enumerate(texts)]
-    ordered += case_lines
-    ordered += [["text", str(i), "after", text.hex()] for i, text in enumerate(texts)]
-    require([line.split() for line in lines] == ordered, "exact before/calls/after observation order")
+            and len(mapping_lines) == len(texts) * 2
+            and len(lines) == len(case_lines) + len(text_lines) + len(mapping_lines),
+            "exact complete observation denominator including mappings")
+    ordered, mapping_before = [], []
+    for phase_number, phase in enumerate(("before", "after")):
+        for index, text in enumerate(texts):
+            row = mapping_lines[phase_number * len(texts) + index]
+            require(len(row) == 8 and row[:3] == ["mapping", str(index), phase]
+                    and all(re.fullmatch(r"[0-9a-f]{16}", value) for value in row[3:7])
+                    and row[7] == "r-xp", "complete ordinary RX private mapping record")
+            address, length, low, high = (int(value, 16) for value in row[3:7])
+            require(address > 0 and length == len(text) and low < high
+                    and low <= address < high and address + length <= high
+                    and address + length <= (1 << 64) - 1,
+                    "one actual mapping covers the whole expected function extent")
+            identity = row[3:]
+            if phase_number == 0:
+                mapping_before.append(identity)
+            else:
+                require(identity == mapping_before[index],
+                        "same actual function extent and mapping before and after calls")
+            ordered.extend((row, ["text", str(index), phase, text.hex()]))
+        if phase_number == 0:
+            ordered.extend(case_lines)
+    require([line.split() for line in lines] == ordered,
+            "exact mappings/text before, calls, mappings/text after observation order")
     for index, (row, value) in enumerate(zip(case_lines, expected)):
         require(len(row) == 19 and row[:2] == ["case", str(index)]
                 and all(re.fullmatch(r"[0-9a-f]{16}", word) for word in row[2:]) and int(row[2], 16) == value,
@@ -180,7 +207,9 @@ def validate_android_observer(output, workload, texts):
     return {"programs": len(workload), "cases": len(expected), "all_expected_results": True,
             "android_integer_abi_observed": True,
             "observed_registers": ["x0", "x18", *["x" + str(i) for i in range(19, 30)], "sp"],
-            "actual_loaded_bytes_equal_before_after": True, "loaded_mapping_permissions_observed": False,
+            "actual_loaded_bytes_equal_before_after": True, "loaded_mapping_permissions_observed": True,
+            "loaded_mapping_scope": "whole HIA function ranges, RX private and nonwritable, before and after calls",
+            "mapping_records_per_phase": len(texts),
             "fp_simd_registers_observed": False, "whole_abi_formally_proved": False}
 
 
@@ -231,7 +260,7 @@ def main(argv=None):
     args.output.mkdir(parents=True, exist_ok=False)
     started, deadline = MODULE_STARTED, MODULE_STARTED + WHOLE_SECONDS
     report = {
-        "schema": "hepta.hia.android-arm64-scalar-native-qualification.v1",
+        "schema": "hepta.hia.android-arm64-scalar-native-qualification.v2",
         "status": "STARTED", "mode": ("android-arm64-scalar-object-retained-six-owner"
                                     if retained_mode else "android-arm64-scalar-object-hosted"),
         "python": sys.version, "platform": platform.platform(), "source_root": str(ROOT),
@@ -369,6 +398,19 @@ def main(argv=None):
         report["device_shell_v2_confirmed"] = True
         report["clang_version"] = capture("clang-version", [clang, "--version"], 5)
         report["linker_version"] = capture("linker-version", [linker, "--version"], 5)
+        for name in ("hia_linux_proc_maps.h", "hia_linux_proc_maps_controls.c"):
+            (args.output / name).write_bytes((ROOT / "tools" / name).read_bytes())
+        controls = args.output / "mapping-parser-controls"
+        capture("compile-mapping-parser-controls", [clang, "--target=x86_64-linux-gnu",
+                "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
+                "hia_linux_proc_maps_controls.c", "-o", str(controls)], 35)
+        controls_stdout = capture("mapping-parser-controls", [str(controls)], 5)
+        require(controls_stdout == "HIA_PROC_MAPS_CONTROLS_PASS 24\n",
+                "all actual operator C mapping parser controls")
+        report["mapping_parser_controls"] = {
+            "scope": "operator-host C parser controls, not Android execution",
+            "cases": 24, "executable_sha256": file_hash(controls),
+        }
         workload, texts, artifacts = fixtures(), [], {}
         report["builds"] = []
         for fixture in workload:
@@ -416,7 +458,8 @@ def main(argv=None):
         for fixture, text in zip(workload, texts):
             require(elf_function(final, fixture["name"], len(text), executable=True) == text,
                     "final executable preserves exact whole HIA function bytes")
-        for name in ("fixture.inc", "observer.c", "observer.S", "link.ld", "observer-c.o", "observer-s.o", "observer.elf"):
+        for name in ("fixture.inc", "observer.c", "observer.S", "link.ld", "observer-c.o", "observer-s.o", "observer.elf",
+                     "hia_linux_proc_maps.h", "hia_linux_proc_maps_controls.c", "mapping-parser-controls"):
             artifacts[name] = file_hash(args.output / name)
         report["artifacts_before"] = artifacts
         report["object_to_executable_text_equal"] = True
@@ -448,6 +491,7 @@ def main(argv=None):
         report["native_invocations"] = 1
         report["device_execution_terminal_observed"] = True
         report["observation"] = validate_android_observer(output, workload, texts)
+        report["loaded_mapping_permissions_observed"] = report["observation"]["loaded_mapping_permissions_observed"]
         report["device_artifact_after"] = device_artifact("after")
         report["status"] = "OBSERVATIONS_COMPLETE"
     except BaseException as error:

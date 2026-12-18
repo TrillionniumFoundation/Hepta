@@ -12,6 +12,7 @@ typedef __UINTPTR_TYPE__ uintptr_t;
 typedef __SIZE_TYPE__ size_t;
 #define UINT64_C(value) value##ULL
 #define COUNT(array) (sizeof(array) / sizeof((array)[0]))
+#include "hia_linux_proc_maps.h"
 struct target {
     const unsigned char *code, *expected;
     size_t length;
@@ -28,11 +29,12 @@ _Static_assert(sizeof(uintptr_t) == 8 && sizeof(long) == 8 && sizeof(size_t) == 
 #include "fixture.inc"
 _Static_assert(COUNT(targets) == 11 && COUNT(cases) == 868, "frozen finite workload");
 enum {
+    SYS_OPENAT = 56, SYS_CLOSE = 57, SYS_READ = 63,
     SYS_WRITE = 64, SYS_EXIT_GROUP = 94, SYS_GETITIMER = 102,
     SYS_SETITIMER = 103, SYS_RT_SIGACTION = 134, SYS_RT_SIGPROCMASK = 135,
     SYS_PRLIMIT64 = 261, SIG_ALARM = 14, SIG_UNBLOCK = 1,
     LIMIT_CPU = 0, LIMIT_STACK = 3, LIMIT_CORE = 4,
-    OUTPUT_LIMIT = 1048576, MAX_TEXT_BYTES = 65536
+    OUTPUT_LIMIT = 1048576, MAX_TEXT_BYTES = 65536, MAPS_LIMIT = 131072
 };
 static long system_call(long number, long a0, long a1, long a2,
                         long a3, long a4, long a5) {
@@ -145,9 +147,45 @@ static void word(uint64_t value) {
         character(hex[(value >> shift) & 15]);
 }
 
-static void loaded(const struct target *target, size_t index, const char *phase) {
+static char mappings[MAPS_LIMIT];
+static size_t mapping_snapshot(void) {
+    /* AArch64 Linux UAPI: AT_FDCWD=-100, O_RDONLY=0, O_CLOEXEC=02000000.
+     * Reading this existing procfs file never changes a mapping or permission.
+     */
+    static const char path[] = "/proc/self/maps";
+    long descriptor = system_call(SYS_OPENAT, -100, (long)(uintptr_t)path,
+                                   02000000, 0, 0, 0);
+    if (descriptor < 0) fail("readable own process mapping snapshot");
+    size_t bytes = 0;
+    unsigned steps = 0, interruptions = 0;
+    int complete = 0;
+    while (bytes < sizeof(mappings) && ++steps <= 512) {
+        long count = system_call(SYS_READ, descriptor,
+                                 (long)(uintptr_t)(mappings + bytes),
+                                 (long)(sizeof(mappings) - bytes), 0, 0, 0);
+        if (count == -4 && ++interruptions <= 8) continue;
+        if (count == 0) { complete = 1; break; }
+        if (count < 0 || (uint64_t)count > sizeof(mappings) - bytes) break;
+        bytes += (size_t)count;
+    }
+    long closed = system_call(SYS_CLOSE, descriptor, 0, 0, 0, 0, 0);
+    if (!complete || closed) fail("complete bounded process mapping snapshot");
+    return bytes;
+}
+
+static void loaded(const struct target *target, size_t index, const char *phase,
+                   size_t mapping_bytes) {
     if (!target->length || target->length > MAX_TEXT_BYTES)
         fail("bounded nonempty actual function range");
+    struct hia_proc_mapping mapping = {0, 0, {0}};
+    uintptr_t address = (uintptr_t)target->code;
+    if (!hia_proc_maps_rx_private(mappings, mapping_bytes, address, target->length,
+                                 &mapping))
+        fail("whole actual function in one readable executable private nonwritable mapping");
+    literal("mapping "); decimal(index); character(' '); literal(phase); character(' ');
+    word(address); character(' '); word(target->length); character(' ');
+    word(mapping.start); character(' '); word(mapping.end); character(' ');
+    literal(mapping.permissions); character('\n');
     const volatile unsigned char *actual = target->code;
     literal("text "); decimal(index); character(' '); literal(phase); character(' ');
     for (size_t byte = 0; byte < target->length; ++byte) {
@@ -160,7 +198,9 @@ static void loaded(const struct target *target, size_t index, const char *phase)
 
 int observer_main(void) {
     limits();
-    for (size_t i = 0; i < COUNT(targets); ++i) loaded(&targets[i], i, "before");
+    size_t mapping_bytes = mapping_snapshot();
+    for (size_t i = 0; i < COUNT(targets); ++i)
+        loaded(&targets[i], i, "before", mapping_bytes);
     for (size_t index = 0; index < COUNT(cases); ++index) {
         const struct test_case *test = &cases[index];
         if (test->target >= COUNT(targets)) fail("frozen target index");
@@ -182,7 +222,9 @@ int observer_main(void) {
         for (size_t i = 0; i < 16; ++i) { character(' '); word(context.observation[i]); }
         character('\n');
     }
-    for (size_t i = 0; i < COUNT(targets); ++i) loaded(&targets[i], i, "after");
+    mapping_bytes = mapping_snapshot();
+    for (size_t i = 0; i < COUNT(targets); ++i)
+        loaded(&targets[i], i, "after", mapping_bytes);
     flush();
     return 0;
 }

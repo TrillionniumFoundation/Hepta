@@ -193,16 +193,60 @@ class AndroidArm64ScalarSourceTests(unittest.TestCase):
         workload = [{"cases": [{"expected": 7}]}]
         observation = [7, 4096, 4096, *[0x13579bdf24680000 | i for i in range(19, 30)], 0, 0]
         case = "case 0 0000000000000007 " + " ".join(format(value, "016x") for value in observation)
-        correct = "text 0 before c0035fd6\n" + case + "\ntext 0 after c0035fd6\n"
+        before = ("mapping 0 before 0000000000001000 0000000000000004 "
+                  "0000000000001000 0000000000002000 r-xp\n")
+        after = before.replace(" before ", " after ")
+        correct = before + "text 0 before c0035fd6\n" + case + "\n" + after + "text 0 after c0035fd6\n"
         parsed = validate_android_observer(correct, workload, [bytes.fromhex("c0035fd6")])
-        self.assertFalse(parsed["loaded_mapping_permissions_observed"])
+        self.assertTrue(parsed["loaded_mapping_permissions_observed"])
+        self.assertEqual(parsed["mapping_records_per_phase"], 1)
         self.assertFalse(parsed["fp_simd_registers_observed"])
+        self.assertFalse(parsed["whole_abi_formally_proved"])
         for incomplete in (correct.replace(case + "\n", ""), correct.replace("case 0 0000000000000007", "case 0 0000000000000008"),
                            correct + "extra\n", correct.replace("text 0 after c0035fd6\n", ""),
                            case + "\ntext 0 before c0035fd6\ntext 0 after c0035fd6\n",
                            correct.replace("case 0 0000000000000007", "case 0 7")):
             with self.assertRaises(ValueError):
                 validate_android_observer(incomplete, workload, [bytes.fromhex("c0035fd6")])
+
+    def test_mapping_records_require_whole_stable_rx_private_extents(self):
+        # Altered transcripts are parser controls, never device evidence.
+        workload = [{"cases": [{"expected": 7}]}]
+        observation = [7, 4096, 4096, *[0x13579bdf24680000 | i for i in range(19, 30)], 0, 0]
+        case = "case 0 0000000000000007 " + " ".join(format(value, "016x") for value in observation)
+        before = ("mapping 0 before 0000000000001000 0000000000000004 "
+                  "0000000000001000 0000000000002000 r-xp\n")
+        after = before.replace(" before ", " after ")
+        correct = before + "text 0 before c0035fd6\n" + case + "\n" + after + "text 0 after c0035fd6\n"
+        texts = [bytes.fromhex("c0035fd6")]
+        for permissions in ("rwxp", "rw-p", "r-xs", "--xp", "r--p", "r-xz"):
+            with self.subTest(permissions=permissions), self.assertRaises(ValueError):
+                validate_android_observer(correct.replace("r-xp", permissions), workload, texts)
+        changes = (
+            correct.replace(before, ""),
+            correct.replace(after, ""),
+            correct + before,
+            correct.replace("mapping 0 after ", "mapping 1 after "),
+            correct.replace("mapping 0 before 0000000000001000", "mapping 0 before 1000"),
+            correct.replace("0000000000000004", "0000000000000008"),
+            correct.replace("0000000000002000", "0000000000001003"),
+            correct.replace(after, after.replace("after 0000000000001000", "after 0000000000001004")),
+            correct.replace(after, after.replace("0000000000002000", "0000000000003000")),
+            correct.replace("0000000000001000 0000000000000004 0000000000001000 0000000000002000",
+                            "fffffffffffffffe 0000000000000004 fffffffffffffff0 ffffffffffffffff"),
+        )
+        for altered in changes:
+            with self.subTest(altered=altered), self.assertRaises(ValueError):
+                validate_android_observer(altered, workload, texts)
+
+    def test_old_text_only_transcript_cannot_acquire_mapping_qualification(self):
+        observation = [7, 4096, 4096, *[0x13579bdf24680000 | i for i in range(19, 30)], 0, 0]
+        case = "case 0 0000000000000007 " + " ".join(format(value, "016x") for value in observation)
+        old = "text 0 before c0035fd6\n" + case + "\ntext 0 after c0035fd6\n"
+        with self.assertRaises(ValueError):
+            validate_android_observer(old, [{"cases": [{"expected": 7}]}], [bytes.fromhex("c0035fd6")])
+        with self.assertRaises(ValueError):
+            validate_android_observer("", [], [])
 
     def test_original_adb_cli_feature_lines_are_recognized_without_widening(self):
         # Exact 220-byte original operator capture; no device execution here.
