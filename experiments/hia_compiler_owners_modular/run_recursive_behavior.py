@@ -448,7 +448,8 @@ def run(chain_folder, chain_sha, source_owner, source_owner_sha, original_owners
 
     def retain(category, row):
         report[category].append(row)
-        observer.save(output / "behavior.json", observer.canonical(report))
+        ordinal = sum(len(report[key]) for key in ("compile_cases", "probes", "native_refusals", "original_V5_refusals"))
+        observer.save(output / ("progress-" + str(ordinal).zfill(3) + ".json"), observer.canonical(report))
         print(json.dumps({"category": category, **row}, sort_keys=True), flush=True)
 
     try:
