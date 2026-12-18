@@ -1,4 +1,4 @@
-"""Private current1913 selections around complete retained programs.
+"""Private fixed-domain selections around complete retained programs.
 
 Historical source buffers have an explicitly named reader. Physical readers,
 callback comparisons and C6 owner types remain distinct. The fixed registry
@@ -277,8 +277,8 @@ class _Views:
             deepcopy(retained.unified_relation), deepcopy(retained.enum_relation))
         # Complete old catalog authors run above. Actual native membership was
         # separately validated by the normal source-domain validator.
-        current.catalog = dict(deepcopy(retained.catalog), native_source_count=1913,
-            native_cold_source_count=1912,
+        current.catalog = dict(deepcopy(retained.catalog), native_source_count=self.owner.domain[1],
+            native_cold_source_count=self.owner.domain[2],
             current_composition_source_relation=self.owner.relation_record())
         table = current.read(original.constructors.TABLE)
         rows = table.splitlines(keepends=True)
@@ -314,13 +314,13 @@ class _Views:
     def constructor_record(self, current, old):
         current.verify()
         result = deepcopy(old)
-        result["profile"] = admission.SOURCE_PROFILE
+        result["profile"] = self.owner.profile
         result["development_registration"] = {
             "retained_complete_comparison": current.registration.record(),
             "retained_record_describes_current_physical_source": False,
             "current_composition": self.owner.relation_record()}
-        result["normal_catalog_relation"].update(native_source_profile=admission.SOURCE_PROFILE,
-            native_sources=1913, native_cold_sources=1912,
+        result["normal_catalog_relation"].update(native_source_profile=self.owner.profile,
+            native_sources=self.owner.domain[1], native_cold_sources=self.owner.domain[2],
             normal_complete_author_replayed=False,
             complete_retained_catalog_author_replayed=True,
             current_native_source_domain_checked=True)
@@ -401,6 +401,20 @@ class _Views:
         namespace["_ROOT_INPUT_NAMESPACE"] = namespace["_build_root_input_namespace"]()
         self.current_view = self.retain(CURRENT, namespace)
 
+    def generation_domain_edits(self):
+        """Add the current domain only after the complete retained selection."""
+        require(self.owner.domain == admission.profile_domain(self.owner.profile),
+                "source generation selected another domain")
+        if self.owner.profile == admission.SOURCE_PROFILE:
+            return ()
+        require(self.owner.profile == admission.CURRENT_SOURCE_PROFILE,
+                "unregistered source generation domain")
+        return (
+            ('"source_files": 1912, "authority_paths": 1913,',
+             '"source_files": 1922, "authority_paths": 1923,'),
+            ('"source_profile": "native-current-composition-1913-v1",',
+             '"source_profile": "native-current-composition-1923-v1",'))
+
     def build_generation(self):
         module, raw = self.generation_original, self.raw[GENERATION]
         edits = (
@@ -415,7 +429,7 @@ class _Views:
              '"source_files": 1912, "authority_paths": 1913,'),
             ('"source_profile": "native-unified-runtime-1889-stage37-v1",',
              '"source_profile": "native-current-composition-1913-v1",'))
-        namespace = _private(module, raw, edits=edits, overrides={
+        namespace = _private(module, raw, edits=edits + self.generation_domain_edits(), overrides={
             "_current1913_named": self.named, "_current1913_frozen": self.frozen_input,
             "_current1913_comparison_predecessor": self.owner.predecessor,
             "project": self.source_project, "unified_native_source_map": self.native_map},
@@ -465,7 +479,7 @@ class _Views:
             "current": self.current_view, "generation": self.generation_view,
             "constructor": self.constructor_view, "components": self.component_view,
             "_current1913_source_binding": source_binding, "check_inputs": check_inputs,
-            "UNIFIED_INPUT_PROFILE": admission.INPUT_PROFILE,
+            "UNIFIED_INPUT_PROFILE": self.owner.domain[0],
             "_supplier_profile": admission.selected_supplier(self.owner.binding["supplier"]),
             "COMPILER_PIN": deepcopy(self.owner.binding["supplier"]["inputs"]["compiler"]),
             "BUILDER_PIN": deepcopy(self.owner.binding["supplier"]["inputs"]["source_builder"]),

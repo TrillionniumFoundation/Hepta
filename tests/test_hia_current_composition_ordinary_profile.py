@@ -1512,6 +1512,466 @@ NORMAL_MANIFEST_ORIGINALS_B64 = (
 NORMAL_MANIFEST_SOURCE_EDITS = json.loads("[[\"import stat\\n\",\"import stat\\nimport struct\\n\"],[\"    _keys(normal, (\\\"report\\\", \\\"manifest\\\", \\\"base_commit\\\"), \\\"complete normal generation custody required\\\")\",\"    _keys(normal, (\\\"report\\\", \\\"manifest\\\", \\\"binary_manifest\\\", \\\"base_commit\\\"),\\n          \\\"complete normal generation custody required\\\")\"],[\"    for key in (\\\"report\\\", \\\"manifest\\\"):\\n\",\"    for key in (\\\"report\\\", \\\"manifest\\\", \\\"binary_manifest\\\"):\\n\"],[\"    manifest_raw = capture.read(selected[\\\"manifest\\\"][\\\"path\\\"])\\n    require(pin(raw) == selected[\\\"report\\\"][\\\"pin\\\"]\\n            and pin(manifest_raw) == selected[\\\"manifest\\\"][\\\"pin\\\"],\",\"    manifest_raw = capture.read(selected[\\\"manifest\\\"][\\\"path\\\"])\\n    binary_raw = capture.read(selected[\\\"binary_manifest\\\"][\\\"path\\\"])\\n    require(pin(raw) == selected[\\\"report\\\"][\\\"pin\\\"]\\n            and pin(manifest_raw) == selected[\\\"manifest\\\"][\\\"pin\\\"]\\n            and pin(binary_raw) == selected[\\\"binary_manifest\\\"][\\\"pin\\\"],\"],[\"            and record[\\\"source_manifest\\\"] == pin(manifest_raw)\\n\",\"            and record[\\\"source_manifest\\\"] == pin(binary_raw)\\n\"],[\"    require(manifest == native, \\\"complete normal-preparation native manifest differs\\\")\\n\",\"    require(manifest == native and len(native) == 1913,\\n            \\\"complete normal-preparation native manifest differs\\\")\\n    files = binding[\\\"source\\\"][\\\"native_files\\\"]\\n    require(set(files) == set(native)\\n            and all(files[name][\\\"sha256\\\"] == digest for name, digest in native.items()),\\n            \\\"normal-preparation source pins differ from the actual native map\\\")\\n    expected_binary = b\\\"HIASXM01\\\" + struct.pack(\\\"<3Q\\\", len(native), 1, 0) + b\\\"\\\".join(\\n        struct.pack(\\\"<2Q\\\", len(name.encode(\\\"ascii\\\")), files[name][\\\"bytes\\\"]) +\\n        bytes.fromhex(digest) + name.encode(\\\"ascii\\\") for name, digest in sorted(native.items()))\\n    require(binary_raw == expected_binary\\n            and record[\\\"source_bytes\\\"] == sum(files[name][\\\"bytes\\\"] for name in native),\\n            \\\"complete normal-preparation binary manifest differs\\\")\\n\"]]")
 
 
+# Complete 1923-domain reader successor, inverted before the retained manifest fix.
+CURRENT_DOMAIN_READER_EDITS = (('"""Complete fixed-data admission and retained-reader selection for current1913.\n'
+  '\n'
+  'A public caller cannot supply a registry, expected pin, or Python adapter.\n'
+  'REGISTRY is populated only by a reviewed source successor. The data validators\n',
+  '"""Complete fixed-data admission for separately registered source domains.\n'
+  '\n'
+  'A public caller cannot supply a registry, expected pin, or Python adapter.\n'
+  'REGISTRY is populated only by a reviewed source successor. The data validators\n'),
+ ('SELF = "tools/hia_current_composition_ordinary_binding.py"\n'
+  'SOURCE_PROFILE = "native-current-composition-1913-v1"\n'
+  'INPUT_PROFILE = "current-composition-1913-post-release-and-publication-v1"\n'
+  'SCHEMA = "hepta.hia.current-composition-ordinary-binding.v1"\n'
+  'AUTHORITY = "docs/HIA_NATIVE_SOURCE_AUTHORITY.json"\n'
+  'CONTRACT = "docs/HIA_SELFHOST_CORE_SUPPORT.json"\n',
+  'SELF = "tools/hia_current_composition_ordinary_binding.py"\n'
+  'SOURCE_PROFILE = "native-current-composition-1913-v1"\n'
+  'INPUT_PROFILE = "current-composition-1913-post-release-and-publication-v1"\n'
+  'CURRENT_SOURCE_PROFILE = "native-current-composition-1923-v1"\n'
+  'CURRENT_INPUT_PROFILE = "current-composition-1923-post-release-and-publication-v1"\n'
+  'SOURCE_DOMAINS = MappingProxyType({\n'
+  '    "native-current-composition-1913-v1": (\n'
+  '        "current-composition-1913-post-release-and-publication-v1", 1913, 1912,\n'
+  '        114992, "0e59205db3c29c552a864f2bc171876eb2fe572facb01a803c74d2f594732924"),\n'
+  '    "native-current-composition-1923-v1": (\n'
+  '        "current-composition-1923-post-release-and-publication-v1", 1923, 1922,\n'
+  '        115699, "2469ad538c9f9f981e0dd2521fc2b37693f9d342cb49fe9542f9bde96d56659f"),\n'
+  '})\n'
+  'SCHEMA = "hepta.hia.current-composition-ordinary-binding.v1"\n'
+  'AUTHORITY = "docs/HIA_NATIVE_SOURCE_AUTHORITY.json"\n'
+  'CONTRACT = "docs/HIA_SELFHOST_CORE_SUPPORT.json"\n'),
+ ('REPLAY = "tools/hia_current_constructor_component_replay.py"\n'
+  'REPLAY_PIN = {"bytes": 57887,\n'
+  '    "sha256": "a3f98b0b68fb784be478a448299b688d65d42c4272150057c2d98c37c38298d2"}\n'
+  'REGISTRY = MappingProxyType({SOURCE_PROFILE: None})\n'
+  'EXECUTED_SOURCE = Path(__file__).read_bytes()\n'
+  'VALIDATOR_MODULE = "tools.hia_release_contract"\n'
+  'VALIDATOR_ENTRY = "validate_release_contract"\n',
+  'REPLAY = "tools/hia_current_constructor_component_replay.py"\n'
+  'REPLAY_PIN = {"bytes": 57887,\n'
+  '    "sha256": "a3f98b0b68fb784be478a448299b688d65d42c4272150057c2d98c37c38298d2"}\n'
+  'REGISTRY = MappingProxyType({SOURCE_PROFILE: None, CURRENT_SOURCE_PROFILE: None})\n'
+  'EXECUTED_SOURCE = Path(__file__).read_bytes()\n'
+  'VALIDATOR_MODULE = "tools.hia_release_contract"\n'
+  'VALIDATOR_ENTRY = "validate_release_contract"\n'),
+ ('    require(type(value) is dict and set(value) == set(expected), message)\n'
+  '\n'
+  '\n'
+  'def registry(profile):\n'
+  '    require(type(profile) is str and profile == SOURCE_PROFILE\n'
+  '            == "native-current-composition-1913-v1", "unknown source profile")\n'
+  '    declarations = [node for node in ast.parse(EXECUTED_SOURCE).body\n'
+  '                    if isinstance(node, ast.Assign) and len(node.targets) == 1\n'
+  '                    and isinstance(node.targets[0], ast.Name)\n',
+  '    require(type(value) is dict and set(value) == set(expected), message)\n'
+  '\n'
+  '\n'
+  'def profile_domain(profile):\n'
+  '    """Select a complete source-fixed domain, never caller-supplied counts."""\n'
+  '    declarations = [node for node in ast.parse(EXECUTED_SOURCE).body\n'
+  '                    if isinstance(node, ast.Assign) and len(node.targets) == 1\n'
+  '                    and isinstance(node.targets[0], ast.Name)\n'
+  '                    and node.targets[0].id == "SOURCE_DOMAINS"]\n'
+  '    require(len(declarations) == 1, "executing source domain declaration differs")\n'
+  '    node = declarations[0].value\n'
+  '    require(isinstance(node, ast.Call) and isinstance(node.func, ast.Name)\n'
+  '            and node.func.id == "MappingProxyType" and len(node.args) == 1\n'
+  '            and not node.keywords and isinstance(node.args[0], ast.Dict),\n'
+  '            "executing source domain wrapper differs")\n'
+  '    literal = ast.literal_eval(node.args[0])\n'
+  '    require(type(SOURCE_DOMAINS) is MappingProxyType and SOURCE_DOMAINS == literal,\n'
+  '            "loaded source domains differ from the executing source literal")\n'
+  '    require(type(profile) is str and profile in literal, "unknown source profile")\n'
+  '    selected = literal[profile]\n'
+  '    require(type(selected) is tuple and len(selected) == 5\n'
+  '            and type(selected[0]) is str\n'
+  '            and all(type(value) is int for value in selected[1:4])\n'
+  '            and selected[1] == selected[2] + 1, "closed source domain differs")\n'
+  '    positive(selected[1]); positive(selected[2]); positive(selected[3]); digest(selected[4])\n'
+  '    return selected\n'
+  '\n'
+  '\n'
+  'def authority_pin(profile):\n'
+  '    selected = profile_domain(profile)\n'
+  '    return {"bytes": selected[3], "sha256": selected[4]}\n'
+  '\n'
+  '\n'
+  'def registry(profile):\n'
+  '    profile_domain(profile)\n'
+  '    declarations = [node for node in ast.parse(EXECUTED_SOURCE).body\n'
+  '                    if isinstance(node, ast.Assign) and len(node.targets) == 1\n'
+  '                    and isinstance(node.targets[0], ast.Name)\n'),
+ ('            and not node.keywords and isinstance(node.args[0], ast.Dict),\n'
+  '            "executing source registry wrapper differs")\n'
+  '    table = node.args[0]\n'
+  '    require(len(table.keys) == len(table.values) == 1\n'
+  '            and isinstance(table.keys[0], ast.Name) and table.keys[0].id == "SOURCE_PROFILE",\n'
+  '            "executing source registry profile differs")\n'
+  '    literal = {SOURCE_PROFILE: ast.literal_eval(table.values[0])}\n'
+  '    require(type(REGISTRY) is MappingProxyType and REGISTRY == literal,\n'
+  '            "loaded registry differs from its executing source literal")\n'
+  '    value = REGISTRY[profile]\n',
+  '            and not node.keywords and isinstance(node.args[0], ast.Dict),\n'
+  '            "executing source registry wrapper differs")\n'
+  '    table = node.args[0]\n'
+  '    names = {"SOURCE_PROFILE": "native-current-composition-1913-v1",\n'
+  '             "CURRENT_SOURCE_PROFILE": "native-current-composition-1923-v1"}\n'
+  '    require(SOURCE_PROFILE == names["SOURCE_PROFILE"]\n'
+  '            and CURRENT_SOURCE_PROFILE == names["CURRENT_SOURCE_PROFILE"]\n'
+  '            and len(table.keys) == len(table.values) == len(names)\n'
+  '            and all(isinstance(key, ast.Name) and key.id in names for key in table.keys)\n'
+  '            and {key.id for key in table.keys} == set(names),\n'
+  '            "executing source registry profile differs")\n'
+  '    literal = {names[key.id]: ast.literal_eval(value)\n'
+  '               for key, value in zip(table.keys, table.values, strict=True)}\n'
+  '    require(type(REGISTRY) is MappingProxyType and REGISTRY == literal,\n'
+  '            "loaded registry differs from its executing source literal")\n'
+  '    value = REGISTRY[profile]\n'),
+ ('    _keys(value, ("schema", "source_profile", "input_profile", "supplier", "source",\n'
+  '                  "locations", "relations", "physical", "adapters", "views", "claims"),\n'
+  '          "closed registry fields required")\n'
+  '    require(value["schema"] == SCHEMA and value["source_profile"] == SOURCE_PROFILE\n'
+  '            and value["input_profile"] == INPUT_PROFILE, "cross-profile registry")\n'
+  '    _keys(value["claims"], FALSE_CLAIMS, "closed false-claim set required")\n'
+  '    require(all(value["claims"][name] is False for name in FALSE_CLAIMS), "registry cannot grant a '
+  'qualification")\n'
+  '    selected = value["supplier"]\n'
+  '    _keys(selected, ("profile", "source", "inputs", "native_sources", "cold_sources",\n'
+  '                     "whole_source_files", "source_profile", "package_members",\n'
+  '                     "post_schema", "publication_schema"), "closed supplier descriptor required")\n'
+  '    require(selected["profile"] == INPUT_PROFILE and selected["source_profile"] == SOURCE_PROFILE\n'
+  '            and type(selected["native_sources"]) is int and selected["native_sources"] == 1913\n'
+  '            and type(selected["cold_sources"]) is int and selected["cold_sources"] == 1912,\n'
+  '            "exact 1913/1912 supplier domain required")\n'
+  '    _keys(selected["source"], ("commit", "tree"), "supplier source identity required")\n'
+  '    for raw in selected["source"].values():\n'
+  '        digest(raw, 40)\n',
+  '    _keys(value, ("schema", "source_profile", "input_profile", "supplier", "source",\n'
+  '                  "locations", "relations", "physical", "adapters", "views", "claims"),\n'
+  '          "closed registry fields required")\n'
+  '    profile = value["source_profile"]\n'
+  '    input_profile, native_count, cold_count, _, _ = profile_domain(profile)\n'
+  '    expected_authority = authority_pin(profile)\n'
+  '    require(value["schema"] == SCHEMA and value["input_profile"] == input_profile,\n'
+  '            "cross-profile registry")\n'
+  '    _keys(value["claims"], FALSE_CLAIMS, "closed false-claim set required")\n'
+  '    require(all(value["claims"][name] is False for name in FALSE_CLAIMS), "registry cannot grant a '
+  'qualification")\n'
+  '    selected = value["supplier"]\n'
+  '    _keys(selected, ("profile", "source", "inputs", "native_sources", "cold_sources",\n'
+  '                     "whole_source_files", "source_profile", "package_members",\n'
+  '                     "post_schema", "publication_schema"), "closed supplier descriptor required")\n'
+  '    require(selected["profile"] == input_profile and selected["source_profile"] == profile\n'
+  '            and type(selected["native_sources"]) is int and selected["native_sources"] == native_count\n'
+  '            and type(selected["cold_sources"]) is int and selected["cold_sources"] == cold_count,\n'
+  '            "exact selected supplier domain required")\n'
+  '    _keys(selected["source"], ("commit", "tree"), "supplier source identity required")\n'
+  '    for raw in selected["source"].values():\n'
+  '        digest(raw, 40)\n'),
+ ('            "closed actual report schemas required")\n'
+  '    source = value["source"]\n'
+  '    _keys(source, ("authority", "contract", "native_files", "host_inputs"), "closed source descriptor '
+  'required")\n'
+  '    require(source["authority"] == AUTHORITY_PIN, "complete 1913 authority differs")\n'
+  '    checked_pin(source["contract"])\n'
+  '    require(type(source["native_files"]) is dict and len(source["native_files"]) == 1913\n'
+  '            and CONTRACT in source["native_files"] and AUTHORITY in source["native_files"]\n'
+  '            and source["native_files"][AUTHORITY] == AUTHORITY_PIN\n'
+  '            and source["native_files"][CONTRACT] == source["contract"],\n'
+  '            "complete current native source pins required")\n'
+  '    for name, expected in source["native_files"].items():\n',
+  '            "closed actual report schemas required")\n'
+  '    source = value["source"]\n'
+  '    _keys(source, ("authority", "contract", "native_files", "host_inputs"), "closed source descriptor '
+  'required")\n'
+  '    require(source["authority"] == expected_authority, "complete selected authority differs")\n'
+  '    checked_pin(source["contract"])\n'
+  '    require(type(source["native_files"]) is dict and len(source["native_files"]) == native_count\n'
+  '            and CONTRACT in source["native_files"] and AUTHORITY in source["native_files"]\n'
+  '            and source["native_files"][AUTHORITY] == expected_authority\n'
+  '            and source["native_files"][CONTRACT] == source["contract"],\n'
+  '            "complete current native source pins required")\n'
+  '    for name, expected in source["native_files"].items():\n'),
+ ('            self.closed = True\n'
+  '\n'
+  '\n'
+  'def current_native_map(capture, source, code):\n'
+  '    authority_raw = capture.read(AUTHORITY)\n'
+  '    require(pin(authority_raw) == AUTHORITY_PIN, "actual authority differs")\n'
+  '    authority = document(authority_raw)\n'
+  '    _keys(authority, ("schema", "paths"), "closed native authority required")\n'
+  '    names = authority["paths"]\n'
+  '    require(type(names) is list and len(names) == len(set(names)) == 1913\n'
+  '            and set(names) == set(source["native_files"]), "complete native membership differs")\n'
+  '    contract_raw = capture.read(CONTRACT)\n'
+  '    normal_validator = code.function(VALIDATOR_MODULE, VALIDATOR_ENTRY)\n',
+  '            self.closed = True\n'
+  '\n'
+  '\n'
+  'def current_native_map(capture, source, code, *, profile=SOURCE_PROFILE):\n'
+  '    _, native_count, cold_count, _, _ = profile_domain(profile)\n'
+  '    authority_raw = capture.read(AUTHORITY)\n'
+  '    require(pin(authority_raw) == authority_pin(profile), "actual authority differs")\n'
+  '    authority = document(authority_raw)\n'
+  '    _keys(authority, ("schema", "paths"), "closed native authority required")\n'
+  '    names = authority["paths"]\n'
+  '    require(type(names) is list and len(names) == len(set(names)) == native_count\n'
+  '            and set(names) == set(source["native_files"]), "complete native membership differs")\n'
+  '    contract_raw = capture.read(CONTRACT)\n'
+  '    normal_validator = code.function(VALIDATOR_MODULE, VALIDATOR_ENTRY)\n'),
+ ('            and pin(contract_raw) == source["contract"],\n'
+  '            "normal release validator does not describe actual current bytes")\n'
+  '    files = contract["source_identity"]["files"]\n'
+  '    require(type(files) is dict and len(files) == 1912 and CONTRACT not in files\n'
+  '            and set(names) == set(files) | {CONTRACT}, "exact cold/authority distinction differs")\n'
+  '    actual = {name: pin(capture.read(name))["sha256"] for name in names}\n'
+  '    require({name: digest for name, digest in actual.items() if name != CONTRACT} == files\n',
+  '            and pin(contract_raw) == source["contract"],\n'
+  '            "normal release validator does not describe actual current bytes")\n'
+  '    files = contract["source_identity"]["files"]\n'
+  '    require(type(files) is dict and len(files) == cold_count and CONTRACT not in files\n'
+  '            and set(names) == set(files) | {CONTRACT}, "exact cold/authority distinction differs")\n'
+  '    actual = {name: pin(capture.read(name))["sha256"] for name in names}\n'
+  '    require({name: digest for name, digest in actual.items() if name != CONTRACT} == files\n'),
+ ('\n'
+  '\n'
+  'def selected_supplier(selected):\n'
+  '    frozen = canonical(selected)\n'
+  '    def obtain(profile):\n'
+  '        require(type(profile) is str and profile == INPUT_PROFILE, "unknown supplier profile")\n'
+  '        require(canonical(selected) == frozen, "fixed supplier changed during admission")\n'
+  '        return deepcopy(selected)\n'
+  '    return obtain\n',
+  '\n'
+  '\n'
+  'def selected_supplier(selected):\n'
+  '    input_profile = profile_domain(selected["source_profile"])[0]\n'
+  '    require(selected["profile"] == input_profile, "cross-profile supplier selection")\n'
+  '    frozen = canonical(selected)\n'
+  '    def obtain(profile):\n'
+  '        require(type(profile) is str and profile == input_profile, "unknown supplier profile")\n'
+  '        require(canonical(selected) == frozen, "fixed supplier changed during admission")\n'
+  '        return deepcopy(selected)\n'
+  '    return obtain\n'),
+ ('def admit_supplier(binding, args, capture, code):\n'
+  '    """Run complete original 1889 full-chain predicates with an explicit new subject."""\n'
+  '    validate_registry(binding)\n'
+  '    require(getattr(args, "native_input_profile", None) == INPUT_PROFILE, "wrong supplier input '
+  'selection")\n'
+  '    selected = deepcopy(binding["supplier"])\n'
+  '    source = deepcopy(binding["source"])\n'
+  '    before = canonical(binding)\n'
+  '    native, contract = current_native_map(capture, source, code)\n'
+  '    check_normal_generation(binding, capture, native)\n'
+  '    for name, relation in binding["relations"].items():\n'
+  '        raw = capture.read(name)\n',
+  'def admit_supplier(binding, args, capture, code):\n'
+  '    """Run complete original 1889 full-chain predicates with an explicit new subject."""\n'
+  '    validate_registry(binding)\n'
+  '    profile = binding["source_profile"]\n'
+  '    input_profile, native_count, cold_count, _, _ = profile_domain(profile)\n'
+  '    expected_authority = authority_pin(profile)\n'
+  '    require(getattr(args, "native_input_profile", None) == input_profile, "wrong supplier input '
+  'selection")\n'
+  '    selected = deepcopy(binding["supplier"])\n'
+  '    source = deepcopy(binding["source"])\n'
+  '    before = canonical(binding)\n'
+  '    native, contract = current_native_map(capture, source, code, profile=profile)\n'
+  '    check_normal_generation(binding, capture, native)\n'
+  '    for name, relation in binding["relations"].items():\n'
+  '        raw = capture.read(name)\n'),
+ ('        # The original checker supplies its actual Capture-based reader.\n'
+  '        require(all(pin(read(name)) == expected for name, expected in source["native_files"].items()),\n'
+  '                "retained checker callback differs from complete actual current source")\n'
+  '        require(pin(read(AUTHORITY)) == AUTHORITY_PIN, "retained checker authority callback differs")\n'
+  '        return dict(native), deepcopy(contract)\n'
+  '    scope = retained_programs(capture.read(REPLAY), {\n'
+  '        "__builtins__": __builtins__, "Path": Path, "ROOT": capture.root,\n'
+  '        "json": SimpleNamespace(loads=document), "pin": pin, "require": require,\n'
+  '        "UNIFIED_INPUT_PROFILE": INPUT_PROFILE, "COLD_CHECKS": COLD_CHECKS,\n'
+  '        "_supplier_profile": selected_supplier(selected),\n'
+  '        "generation": SimpleNamespace(unified_native_source_map=native_map)})\n'
+  '    failure = None\n'
+  '    try:\n'
+  '        result = scope["_check_unified_inputs"](args, capture.read, pin)\n'
+  '        scope["check_provenance"](result[3], result[2], native_contract={\n'
+  '            "authority_paths": 1913, "source_files": 1912, "source_profile": SOURCE_PROFILE,\n'
+  '            "normal_source_domain_check_passed": True})\n'
+  '        require(canonical(binding) == before, "registry changed during complete supplier admission")\n'
+  '        return result\n',
+  '        # The original checker supplies its actual Capture-based reader.\n'
+  '        require(all(pin(read(name)) == expected for name, expected in source["native_files"].items()),\n'
+  '                "retained checker callback differs from complete actual current source")\n'
+  '        require(pin(read(AUTHORITY)) == expected_authority, "retained checker authority callback '
+  'differs")\n'
+  '        return dict(native), deepcopy(contract)\n'
+  '    scope = retained_programs(capture.read(REPLAY), {\n'
+  '        "__builtins__": __builtins__, "Path": Path, "ROOT": capture.root,\n'
+  '        "json": SimpleNamespace(loads=document), "pin": pin, "require": require,\n'
+  '        "UNIFIED_INPUT_PROFILE": input_profile, "COLD_CHECKS": COLD_CHECKS,\n'
+  '        "_supplier_profile": selected_supplier(selected),\n'
+  '        "generation": SimpleNamespace(unified_native_source_map=native_map)})\n'
+  '    failure = None\n'
+  '    try:\n'
+  '        result = scope["_check_unified_inputs"](args, capture.read, pin)\n'
+  '        scope["check_provenance"](result[3], result[2], native_contract={\n'
+  '            "authority_paths": native_count, "source_files": cold_count, "source_profile": profile,\n'
+  '            "normal_source_domain_check_passed": True})\n'
+  '        require(canonical(binding) == before, "registry changed during complete supplier admission")\n'
+  '        return result\n'),
+ ('\n'
+  'def check_normal_generation(binding, capture, native):\n'
+  '    """Consume actual normal preparation, separately from a qualification."""\n'
+  '    selected = binding["views"]["normal_generation"]\n'
+  '    raw = capture.read(selected["report"]["path"])\n'
+  '    manifest_raw = capture.read(selected["manifest"]["path"])\n',
+  '\n'
+  'def check_normal_generation(binding, capture, native):\n'
+  '    """Consume actual normal preparation, separately from a qualification."""\n'
+  '    profile = binding["source_profile"]\n'
+  '    native_count = profile_domain(profile)[1]\n'
+  '    selected = binding["views"]["normal_generation"]\n'
+  '    raw = capture.read(selected["report"]["path"])\n'
+  '    manifest_raw = capture.read(selected["manifest"]["path"])\n'),
+ ('    require(record["schema"] == "hepta.hia.current-native-source-preparation.v1"\n'
+  '            and record["passed"] is True and record["development_authoring"] is True\n'
+  '            and record["base_commit"] == selected["base_commit"]\n'
+  '            and record["source_count"] == 1913\n'
+  '            and record["source_manifest"] == pin(binary_raw)\n'
+  '            and record["source_authority"] == AUTHORITY_PIN\n'
+  '            and record["native_contract"] == binding["source"]["contract"]\n'
+  '            and record["ndu_construction_profile"] == "current-composition-ndu-v1"\n'
+  '            and record["source_phase_recipe_profile"] == "current-source-length-frame-v1"\n',
+  '    require(record["schema"] == "hepta.hia.current-native-source-preparation.v1"\n'
+  '            and record["passed"] is True and record["development_authoring"] is True\n'
+  '            and record["base_commit"] == selected["base_commit"]\n'
+  '            and record["source_count"] == native_count\n'
+  '            and record["source_manifest"] == pin(binary_raw)\n'
+  '            and record["source_authority"] == authority_pin(profile)\n'
+  '            and record["native_contract"] == binding["source"]["contract"]\n'
+  '            and record["ndu_construction_profile"] == "current-composition-ndu-v1"\n'
+  '            and record["source_phase_recipe_profile"] == "current-source-length-frame-v1"\n'),
+ ('            and record["whole_cold_qualified"] is False\n'
+  '            and record["whole_native_delivery_qualified"] is False,\n'
+  '            "normal-preparation source/profile/scope differs")\n'
+  '    require(manifest == native and len(native) == 1913,\n'
+  '            "complete normal-preparation native manifest differs")\n'
+  '    files = binding["source"]["native_files"]\n'
+  '    require(set(files) == set(native)\n',
+  '            and record["whole_cold_qualified"] is False\n'
+  '            and record["whole_native_delivery_qualified"] is False,\n'
+  '            "normal-preparation source/profile/scope differs")\n'
+  '    require(manifest == native and len(native) == native_count,\n'
+  '            "complete normal-preparation native manifest differs")\n'
+  '    files = binding["source"]["native_files"]\n'
+  '    require(set(files) == set(native)\n'),
+ ('class Session:\n'
+  '    """One admitted operation; no source reader or qualification survives close."""\n'
+  '    def __init__(self, root, profile, operation, args=None):\n'
+  '        require(type(profile) is str and profile == SOURCE_PROFILE and operation in ADAPTERS,\n'
+  '                "unknown current1913 operation/profile")\n'
+  '        require(Path(root).is_absolute() and Path(root).resolve(strict=True) == ROOT,\n'
+  '                "selection belongs to another executing checkout")\n'
+  '        self.binding = registry(profile)\n',
+  'class Session:\n'
+  '    """One admitted operation; no source reader or qualification survives close."""\n'
+  '    def __init__(self, root, profile, operation, args=None):\n'
+  '        self.profile = profile\n'
+  '        self.domain = profile_domain(profile)\n'
+  '        require(operation in ADAPTERS, "unknown current composition operation")\n'
+  '        require(Path(root).is_absolute() and Path(root).resolve(strict=True) == ROOT,\n'
+  '                "selection belongs to another executing checkout")\n'
+  '        self.binding = registry(profile)\n'),
+ ('        self.views = None\n'
+  '        locations = self.binding["locations"]\n'
+  '        if operation == "component":\n'
+  '            require(getattr(args, "native_input_profile", None) == INPUT_PROFILE,\n'
+  '                    "component input profile differs")\n'
+  '            require(all(str(getattr(args, name)) == locations[name] for name in INPUT_NAMES),\n'
+  '                    "component request differs from the fixed original supplier locators")\n'
+  '            self.args = args\n'
+  '        else:\n'
+  '            require(args is None, "ordinary source entry has no caller supplier override")\n'
+  '            self.args = SimpleNamespace(native_input_profile=INPUT_PROFILE,\n'
+  '                                        **{name: Path(value) for name, value in locations.items()})\n'
+  '        source = self.binding["source"]\n'
+  '        expected = dict(source["host_inputs"], **source["native_files"])\n'
+  '        require(SELF not in expected, "registry cannot recursively pin its own literal")\n'
+  '        expected[SELF] = pin(EXECUTED_SOURCE)\n'
+  '        require(expected.get(AUTHORITY) == AUTHORITY_PIN,\n'
+  '                "the complete authority must be captured within the native domain")\n'
+  '        self.capture = Capture(root, expected, {Path(locations[name]): value\n'
+  '            for name, value in self.binding["supplier"]["inputs"].items()})\n',
+  '        self.views = None\n'
+  '        locations = self.binding["locations"]\n'
+  '        if operation == "component":\n'
+  '            require(getattr(args, "native_input_profile", None) == self.domain[0],\n'
+  '                    "component input profile differs")\n'
+  '            require(all(str(getattr(args, name)) == locations[name] for name in INPUT_NAMES),\n'
+  '                    "component request differs from the fixed original supplier locators")\n'
+  '            self.args = args\n'
+  '        else:\n'
+  '            require(args is None, "ordinary source entry has no caller supplier override")\n'
+  '            self.args = SimpleNamespace(native_input_profile=self.domain[0],\n'
+  '                                        **{name: Path(value) for name, value in locations.items()})\n'
+  '        source = self.binding["source"]\n'
+  '        expected = dict(source["host_inputs"], **source["native_files"])\n'
+  '        require(SELF not in expected, "registry cannot recursively pin its own literal")\n'
+  '        expected[SELF] = pin(EXECUTED_SOURCE)\n'
+  '        require(expected.get(AUTHORITY) == authority_pin(profile),\n'
+  '                "the complete authority must be captured within the native domain")\n'
+  '        self.capture = Capture(root, expected, {Path(locations[name]): value\n'
+  '            for name, value in self.binding["supplier"]["inputs"].items()})\n'),
+ ('\n'
+  '    def relation_record(self):\n'
+  '        return {"schema": "hepta.hia.current-composition-ordinary-source-relation.v1",\n'
+  '            "source_profile": SOURCE_PROFILE,\n'
+  '            "complete_relations": {name: {key: deepcopy(row[key]) for key in ("before", "after")}\n'
+  '                                   for name, row in self.binding["relations"].items()},\n'
+  '            "physical_capture_rewritten": False, "historical_qualification_transferred": False,\n',
+  '\n'
+  '    def relation_record(self):\n'
+  '        return {"schema": "hepta.hia.current-composition-ordinary-source-relation.v1",\n'
+  '            "source_profile": self.profile,\n'
+  '            "complete_relations": {name: {key: deepcopy(row[key]) for key in ("before", "after")}\n'
+  '                                   for name, row in self.binding["relations"].items()},\n'
+  '            "physical_capture_rewritten": False, "historical_qualification_transferred": False,\n'),
+ ('\n'
+  '    def native_map(self, read):\n'
+  '        require(callable(read), "actual current reader required")\n'
+  '        result = current_native_map(self.capture, self.binding["source"], self.code)\n'
+  '        for name, expected in self.binding["source"]["native_files"].items():\n'
+  '            require(pin(read(name)) == expected and read(name) == self.capture.read(name),\n'
+  '                    "native-map callback is not complete actual source")\n',
+  '\n'
+  '    def native_map(self, read):\n'
+  '        require(callable(read), "actual current reader required")\n'
+  '        result = current_native_map(self.capture, self.binding["source"], self.code,\n'
+  '                                    profile=self.profile)\n'
+  '        for name, expected in self.binding["source"]["native_files"].items():\n'
+  '            require(pin(read(name)) == expected and read(name) == self.capture.read(name),\n'
+  '                    "native-map callback is not complete actual source")\n'),
+ ('    def verify(self):\n'
+  '        require(not self.closed and canonical(self.binding) == self.binding_bytes,\n'
+  '                "closed or mutated current1913 source owner")\n'
+  '        self.capture.verify()\n'
+  '        self.code.verify()\n'
+  '        if self.selected_namespace is not None:\n',
+  '    def verify(self):\n'
+  '        require(not self.closed and canonical(self.binding) == self.binding_bytes,\n'
+  '                "closed or mutated current1913 source owner")\n'
+  '        require(self.binding["source_profile"] == self.profile\n'
+  '                and self.domain == profile_domain(self.profile),\n'
+  '                "selected source domain changed during operation")\n'
+  '        self.capture.verify()\n'
+  '        self.code.verify()\n'
+  '        if self.selected_namespace is not None:\n'))
+NORMAL_MANIFEST_SOURCE_EDITS += CURRENT_DOMAIN_READER_EDITS
+
+
 class CurrentCompositionOrdinaryProfileSourceTests(unittest.TestCase):
     def test_complete_fixed_declaration_keeps_all_obligations_unbound(self):
         raw = (ROOT / current.DOCUMENT).read_bytes()
@@ -2123,7 +2583,7 @@ class CurrentCompositionOrdinaryBindingSourceTests(unittest.TestCase):
         actual = {name: (ROOT / name).read_bytes() for name in names}
         self.assertEqual(tuple(sha256(actual[name]).hexdigest() for name in names), (
             "15babf63d418fd238bcb333ba1379a026d72a1258390677a39aed7c6f8f049b2",
-            "f04bd06d91ec335044393f9ca0e15ca4a22d3034ebaa21dde4fcc087d71cfecc",
+            "43bc2e8bb490f50327427b760d0ffd5d4367cbc286bd1080e1f266ef8be5d8e3",
             "da58563ba07f4df3be75e76ea1f6332b4a60503482d9f5457c208070826e1f90",
             "a04967ccb25f17dc90c65b14acf7a9a5d4af812c15375404fe5fb761c271b092",
             "1b480aee30878cbb270a7902198a0e4b3778de50ebb53aa52bbd5013d6b50b42"))
@@ -2443,7 +2903,8 @@ class CurrentCompositionOrdinaryBindingSourceTests(unittest.TestCase):
         selection = {"base_commit": "df7efdb10f957ae8ecd411ad0f353abf8e6919ea",
                      **{key: {"path": path, "pin": binding.pin(buffers[path])}
                         for key, path in paths.items()}}
-        declared = {"views": {"normal_generation": selection},
+        declared = {"source_profile": binding.SOURCE_PROFILE,
+                    "views": {"normal_generation": selection},
                     "source": {"native_files": files, "contract": report["native_contract"]}}
         reads = []
         def read(name):
@@ -2518,6 +2979,170 @@ class CurrentCompositionOrdinaryBindingSourceTests(unittest.TestCase):
                     binding.BindingRefused, "normal call omitted"):
                 modified(record=changed)
         self.assertTrue(binding.check_normal_generation(declared, capture, native))
+
+
+class Current1923OrdinaryDomainTests(unittest.TestCase):
+    """Current physical source and retained admission controls; no release claim."""
+
+    @staticmethod
+    def modules():
+        from tools import hia_current_composition_ordinary_binding as binding
+        from tools import hia_current_composition_ordinary_views as views
+        return binding, views
+
+    def test_current_domain_is_independent_and_registry_remains_unbound(self):
+        binding, _ = self.modules()
+        self.assertEqual(binding.profile_domain(binding.CURRENT_SOURCE_PROFILE), (
+            "current-composition-1923-post-release-and-publication-v1", 1923, 1922,
+            115699, "2469ad538c9f9f981e0dd2521fc2b37693f9d342cb49fe9542f9bde96d56659f"))
+        self.assertEqual(binding.profile_domain(binding.SOURCE_PROFILE)[1:3], (1913, 1912))
+        self.assertEqual(binding.authority_pin(binding.SOURCE_PROFILE), binding.AUTHORITY_PIN)
+        self.assertEqual(binding.authority_pin(binding.CURRENT_SOURCE_PROFILE),
+                         binding.pin((ROOT / binding.AUTHORITY).read_bytes()))
+        class UnreadArguments:
+            def __getattribute__(self, name):
+                raise AssertionError("an unbound registry cannot consume caller inputs")
+        for profile in (binding.SOURCE_PROFILE, binding.CURRENT_SOURCE_PROFILE):
+            self.assertIsNone(binding.REGISTRY[profile])
+            for operation in ("ordinary", "component"):
+                with self.subTest(profile=profile, operation=operation):
+                    with self.assertRaisesRegex(binding.BindingRefused, "UNBOUND"):
+                        binding.dispatch(ROOT, operation, profile=profile, args=UnreadArguments())
+
+    def test_loaded_domain_replacement_and_cross_profile_values_refuse(self):
+        from types import MappingProxyType
+        binding, _ = self.modules()
+        for profile in (None, False, 1923, "", binding.CURRENT_INPUT_PROFILE,
+                        "native-current-composition-1924-v1"):
+            with self.subTest(profile=profile), self.assertRaisesRegex(
+                    binding.BindingRefused, "unknown source profile"):
+                binding.profile_domain(profile)
+        changed = dict(binding.SOURCE_DOMAINS)
+        row = list(changed[binding.CURRENT_SOURCE_PROFILE])
+        row[1], row[2] = 1913, 1912
+        changed[binding.CURRENT_SOURCE_PROFILE] = tuple(row)
+        with patch.object(binding, "SOURCE_DOMAINS", MappingProxyType(changed)):
+            with self.assertRaisesRegex(binding.BindingRefused, "executing source literal"):
+                binding.profile_domain(binding.CURRENT_SOURCE_PROFILE)
+        with patch.object(binding, "CURRENT_SOURCE_PROFILE", binding.SOURCE_PROFILE):
+            with self.assertRaisesRegex(binding.BindingRefused, "registry profile differs"):
+                binding.registry("native-current-composition-1923-v1")
+
+    def test_complete_real_1923_native_map_uses_original_release_validator(self):
+        binding, _ = self.modules()
+        authority = binding.document((ROOT / binding.AUTHORITY).read_bytes())
+        files = {name: binding.pin((ROOT / name).read_bytes()) for name in authority["paths"]}
+        self.assertEqual(len(files), 1923)
+        self.assertEqual(files[binding.CONTRACT], {
+            "bytes": 377372, "sha256": "42197a3a37352bd716b88decb33db18fef776000a47c4aaffe654639f0143585"})
+        validator = binding.VALIDATOR_MODULE.replace(".", "/") + ".py"
+        captures = dict(files)
+        captures[validator] = binding.pin((ROOT / validator).read_bytes())
+        capture = binding.Capture(ROOT, captures, {})
+        code = binding.CodeCustody(capture)
+        source = {"native_files": files, "contract": files[binding.CONTRACT]}
+        native, contract = binding.current_native_map(
+            capture, source, code, profile=binding.CURRENT_SOURCE_PROFILE)
+        self.assertEqual(native, {name: item["sha256"] for name, item in files.items()})
+        self.assertEqual(len(contract["source_identity"]["files"]), 1922)
+        with self.assertRaisesRegex(binding.BindingRefused, "actual authority differs"):
+            binding.current_native_map(capture, source, code, profile=binding.SOURCE_PROFILE)
+        wrong = dict(source, native_files={name: value for name, value in files.items()
+                                        if name != binding.CONTRACT})
+        with self.assertRaisesRegex(binding.BindingRefused, "complete native membership differs"):
+            binding.current_native_map(capture, wrong, code, profile=binding.CURRENT_SOURCE_PROFILE)
+        self.assertTrue(capture.verify())
+        self.assertTrue(code.verify())
+        self.assertTrue(all(value is None for value in binding.REGISTRY.values()))
+
+    def test_current_supplier_provenance_cannot_reuse_old_domain_or_grant_qualification(self):
+        from copy import deepcopy
+        binding, _ = self.modules()
+        identities = {name: binding.pin(("synthetic-current1923-" + name).encode())
+                      for name in binding.INPUT_NAMES}
+        selected = {"profile": binding.CURRENT_INPUT_PROFILE, "inputs": identities,
+            "source": {"commit": "a" * 40, "tree": "b" * 40},
+            "native_sources": 1923, "cold_sources": 1922,
+            "source_profile": binding.CURRENT_SOURCE_PROFILE}
+        obtain = binding.selected_supplier(selected)
+        self.assertEqual(obtain(binding.CURRENT_INPUT_PROFILE), selected)
+        with self.assertRaisesRegex(binding.BindingRefused, "unknown supplier profile"):
+            obtain(binding.INPUT_PROFILE)
+        scope = binding.retained_programs((ROOT / binding.REPLAY).read_bytes(), {
+            "require": binding.require, "Path": Path, "_supplier_profile": obtain})
+        record = {"schema": "hepta.hia.current-constructor-native-input-provenance.v2",
+            "input_domain": binding.CURRENT_INPUT_PROFILE,
+            "post_release_report": identities["post_release_report"],
+            "publication_report": identities["publication_report"], "cold_report": identities["cold_report"],
+            "compiler_generations": [identities["compiler"]] * 3,
+            "source_builder": identities["source_builder"], "native_source_count": 1923,
+            "native_source_domain_matches_current": True,
+            "actual_retained_supplier_source": "/synthetic-current1923",
+            "actual_retained_supplier_identity": selected["source"],
+            "old_seed_report_used": False, "new_cold_run_claimed": False,
+            "default_public_both_profiles_qualified": False,
+            "whole_current_release_qualification_transferred": False}
+        native = {"authority_paths": 1923, "source_files": 1922,
+            "source_profile": binding.CURRENT_SOURCE_PROFILE, "normal_source_domain_check_passed": True}
+        self.assertTrue(scope["check_provenance"](record, identities, native_contract=native))
+        for key, value in (("native_source_count", 1913), ("input_domain", binding.INPUT_PROFILE),
+                ("old_seed_report_used", True), ("new_cold_run_claimed", True),
+                ("default_public_both_profiles_qualified", True),
+                ("whole_current_release_qualification_transferred", True)):
+            altered = deepcopy(record)
+            altered[key] = value
+            with self.subTest(field=key), self.assertRaises(binding.BindingRefused):
+                scope["check_provenance"](altered, identities, native_contract=native)
+        selected["cold_sources"] = 1912
+        with self.assertRaisesRegex(binding.BindingRefused, "fixed supplier changed"):
+            obtain(binding.CURRENT_INPUT_PROFILE)
+
+    def test_current_generation_selection_restores_all_retained_program_bytes(self):
+        binding, views = self.modules()
+        original = (ROOT / (views.GENERATION.replace(".", "/") + ".py")).read_bytes()
+        node = views._definition((ROOT / views.SELF).read_bytes(), "build_generation", "_Views")
+        assignment = next(item for item in node.body if isinstance(item, ast.Assign)
+                          and any(isinstance(target, ast.Name) and target.id == "edits"
+                                  for target in item.targets))
+        retained = tuple(tuple(ast.literal_eval(value) for value in row.elts)
+                         for row in assignment.value.elts)
+        selected = object.__new__(views._Views)
+        for profile, count in ((binding.SOURCE_PROFILE, 1913),
+                               (binding.CURRENT_SOURCE_PROFILE, 1923)):
+            selected.owner = SimpleNamespace(profile=profile, domain=binding.profile_domain(profile))
+            edits = retained + selected.generation_domain_edits()
+            raw = views.selected_source(original, edits)
+            self.assertIn(('"source_files": %d, "authority_paths": %d,' % (count - 1, count)).encode(), raw)
+            self.assertIn(('"source_profile": "' + profile + '",').encode(), raw)
+            restored = raw
+            for before, after in reversed(edits):
+                self.assertEqual(restored.count(after.encode()), 1)
+                restored = restored.replace(after.encode(), before.encode(), 1)
+            self.assertEqual(restored, original)
+            self.assertEqual(ast.dump(ast.parse(restored)), ast.dump(ast.parse(original)))
+        selected.owner.domain = binding.profile_domain(binding.SOURCE_PROFILE)
+        with self.assertRaisesRegex(binding.BindingRefused, "another domain"):
+            selected.generation_domain_edits()
+
+    def test_full_reader_successor_has_complete_byte_inverse(self):
+        binding, _ = self.modules()
+        original = binding.EXECUTED_SOURCE
+        for before, after in reversed(CURRENT_DOMAIN_READER_EDITS):
+            self.assertEqual(original.count(after.encode()), 1)
+            original = original.replace(after.encode(), before.encode(), 1)
+        self.assertEqual(binding.pin(original), {
+            "bytes": 56359, "sha256": "64c450d2ddb389242b51615d5ce8ca5d9124c5c1e6380353c6065c2cb140b294"})
+        replayed = original
+        for before, after in CURRENT_DOMAIN_READER_EDITS:
+            self.assertEqual(replayed.count(before.encode()), 1)
+            replayed = replayed.replace(before.encode(), after.encode(), 1)
+        self.assertEqual(replayed, binding.EXECUTED_SOURCE)
+        old_functions = {item.name: ast.get_source_segment(original.decode(), item)
+                         for item in ast.parse(original).body if isinstance(item, ast.FunctionDef)}
+        new_functions = {item.name: ast.get_source_segment(binding.EXECUTED_SOURCE.decode(), item)
+                         for item in ast.parse(binding.EXECUTED_SOURCE).body if isinstance(item, ast.FunctionDef)}
+        for name in ("retained_programs", "replay_relation", "select_adapter", "physical_namespace"):
+            self.assertEqual(new_functions[name], old_functions[name])
 
 
 if __name__ == "__main__":
