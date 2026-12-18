@@ -1,0 +1,286 @@
+test_aba_keeps_generation_and_epoch_distinct (tests.test_hia_slot_result_native.SlotResultNativeTests.test_aba_keeps_generation_and_epoch_distinct) ... FAIL
+test_actual_three_owner_bundle_preserves_original_receipt (tests.test_hia_slot_result_native.SlotResultNativeTests.test_actual_three_owner_bundle_preserves_original_receipt) ... FAIL
+test_changed_catalog_under_same_key_conflicts (tests.test_hia_slot_result_native.SlotResultNativeTests.test_changed_catalog_under_same_key_conflicts) ... FAIL
+test_changed_target_under_same_key_conflicts_without_observation (tests.test_hia_slot_result_native.SlotResultNativeTests.test_changed_target_under_same_key_conflicts_without_observation) ... FAIL
+test_completed_snapshot_replays_after_service_restart (tests.test_hia_slot_result_native.SlotResultNativeTests.test_completed_snapshot_replays_after_service_restart) ... FAIL
+test_current_u64_bounds_and_canonical_spelling (tests.test_hia_slot_result_native.SlotResultNativeTests.test_current_u64_bounds_and_canonical_spelling) ... FAIL
+test_existing_slot_with_missing_version_is_rejected (tests.test_hia_slot_result_native.SlotResultNativeTests.test_existing_slot_with_missing_version_is_rejected) ... ok
+test_existing_slot_with_null_artifact_is_rejected (tests.test_hia_slot_result_native.SlotResultNativeTests.test_existing_slot_with_null_artifact_is_rejected) ... FAIL
+test_failed_observation_cleans_its_owned_read_transaction (tests.test_hia_slot_result_native.SlotResultNativeTests.test_failed_observation_cleans_its_owned_read_transaction) ... FAIL
+test_generation_zero_is_present (tests.test_hia_slot_result_native.SlotResultNativeTests.test_generation_zero_is_present) ... FAIL
+test_invalid_observed_lease_count_cannot_complete (tests.test_hia_slot_result_native.SlotResultNativeTests.test_invalid_observed_lease_count_cannot_complete) ... 
+  test_invalid_observed_lease_count_cannot_complete (tests.test_hia_slot_result_native.SlotResultNativeTests.test_invalid_observed_lease_count_cannot_complete) (invalid=-1) ... FAIL
+  test_invalid_observed_lease_count_cannot_complete (tests.test_hia_slot_result_native.SlotResultNativeTests.test_invalid_observed_lease_count_cannot_complete) (invalid=18446744073709551616) ... FAIL
+  test_invalid_observed_lease_count_cannot_complete (tests.test_hia_slot_result_native.SlotResultNativeTests.test_invalid_observed_lease_count_cannot_complete) (invalid=True) ... FAIL
+  test_invalid_observed_lease_count_cannot_complete (tests.test_hia_slot_result_native.SlotResultNativeTests.test_invalid_observed_lease_count_cannot_complete) (invalid='1') ... FAIL
+  test_invalid_observed_lease_count_cannot_complete (tests.test_hia_slot_result_native.SlotResultNativeTests.test_invalid_observed_lease_count_cannot_complete) (invalid=1.5) ... FAIL
+test_missing_slot_is_observed_without_domain_effects (tests.test_hia_slot_result_native.SlotResultNativeTests.test_missing_slot_is_observed_without_domain_effects) ... FAIL
+test_original_worker_entry_replays_two_isolated_native_calls (tests.test_hia_slot_result_native.SlotResultNativeTests.test_original_worker_entry_replays_two_isolated_native_calls) ... FAIL
+test_public_journal_refuses_nested_transaction_without_rolling_it_back (tests.test_hia_slot_result_native.SlotResultNativeTests.test_public_journal_refuses_nested_transaction_without_rolling_it_back) ... ok
+test_public_snapshot_uses_one_real_wal_view (tests.test_hia_slot_result_native.SlotResultNativeTests.test_public_snapshot_uses_one_real_wal_view) ... FAIL
+test_request_requires_all_three_fields_and_no_extra_authority (tests.test_hia_slot_result_native.SlotResultNativeTests.test_request_requires_all_three_fields_and_no_extra_authority) ... ok
+test_same_key_replays_original_and_fresh_key_observes_change (tests.test_hia_slot_result_native.SlotResultNativeTests.test_same_key_replays_original_and_fresh_key_observes_change) ... FAIL
+test_shared_reader_preserves_callers_transaction_on_failure (tests.test_hia_slot_result_native.SlotResultNativeTests.test_shared_reader_preserves_callers_transaction_on_failure) ... ok
+test_unconfirmed_original_request_is_not_reissued (tests.test_hia_slot_result_native.SlotResultNativeTests.test_unconfirmed_original_request_is_not_reissued) ... FAIL
+
+======================================================================
+FAIL: test_aba_keeps_generation_and_epoch_distinct (tests.test_hia_slot_result_native.SlotResultNativeTests.test_aba_keeps_generation_and_epoch_distinct)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 181, in test_aba_keeps_generation_and_epoch_distinct
+    original = self.completed("aba-before")
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 93, in completed
+    self.assertEqual(response["status"], "completed", response)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rejected' != 'completed'
+- rejected
++ completed
+ : {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'r-f7aac094381f5568ad5c6d1916ce96079df29942f4a1f46f07cc4f5c27d6e55b', 'status': 'rejected', 'error': {'code': 'E_HIA_SLOT_RESULT_INPUT', 'phase': 'admission', 'message': 'slot result input or native identity is invalid', 'retry_action': 'correct_input', 'details_artifact': None}}
+
+======================================================================
+FAIL: test_actual_three_owner_bundle_preserves_original_receipt (tests.test_hia_slot_result_native.SlotResultNativeTests.test_actual_three_owner_bundle_preserves_original_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_slot_result_native.py", line 277, in test_actual_three_owner_bundle_preserves_original_receipt
+    self.assertEqual(response['status'], 'completed', response)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rejected' != 'completed'
+- rejected
++ completed
+ : {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'r-4e36b849812eab0776f1802d85373ece04929a7bc4c207003f3e130e16abbc02', 'status': 'rejected', 'error': {'code': 'E_HIA_SLOT_RESULT_INPUT', 'phase': 'admission', 'message': 'slot result input or native identity is invalid', 'retry_action': 'correct_input', 'details_artifact': None}}
+
+======================================================================
+FAIL: test_changed_catalog_under_same_key_conflicts (tests.test_hia_slot_result_native.SlotResultNativeTests.test_changed_catalog_under_same_key_conflicts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 164, in test_changed_catalog_under_same_key_conflicts
+    self.completed("catalog-bound")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 93, in completed
+    self.assertEqual(response["status"], "completed", response)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rejected' != 'completed'
+- rejected
++ completed
+ : {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'r-3c4c0970ea0f11d4edb0327c16959f7950138aaabb253741b8183c6e1878bd2e', 'status': 'rejected', 'error': {'code': 'E_HIA_SLOT_RESULT_INPUT', 'phase': 'admission', 'message': 'slot result input or native identity is invalid', 'retry_action': 'correct_input', 'details_artifact': None}}
+
+======================================================================
+FAIL: test_changed_target_under_same_key_conflicts_without_observation (tests.test_hia_slot_result_native.SlotResultNativeTests.test_changed_target_under_same_key_conflicts_without_observation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 154, in test_changed_target_under_same_key_conflicts_without_observation
+    self.completed("bound")
+    ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 93, in completed
+    self.assertEqual(response["status"], "completed", response)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rejected' != 'completed'
+- rejected
++ completed
+ : {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'r-2998e3d648020e10869ac14629164e7a7b0e397c7902cf0e06ed78cc6630113b', 'status': 'rejected', 'error': {'code': 'E_HIA_SLOT_RESULT_INPUT', 'phase': 'admission', 'message': 'slot result input or native identity is invalid', 'retry_action': 'correct_input', 'details_artifact': None}}
+
+======================================================================
+FAIL: test_completed_snapshot_replays_after_service_restart (tests.test_hia_slot_result_native.SlotResultNativeTests.test_completed_snapshot_replays_after_service_restart)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 171, in test_completed_snapshot_replays_after_service_restart
+    original = self.completed("restart")
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 93, in completed
+    self.assertEqual(response["status"], "completed", response)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rejected' != 'completed'
+- rejected
++ completed
+ : {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'r-204836e19b2b0bee403a2bd3f6a1866ce08f3c279723f4a8c5cca94a66759f41', 'status': 'rejected', 'error': {'code': 'E_HIA_SLOT_RESULT_INPUT', 'phase': 'admission', 'message': 'slot result input or native identity is invalid', 'retry_action': 'correct_input', 'details_artifact': None}}
+
+======================================================================
+FAIL: test_current_u64_bounds_and_canonical_spelling (tests.test_hia_slot_result_native.SlotResultNativeTests.test_current_u64_bounds_and_canonical_spelling)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 280, in test_current_u64_bounds_and_canonical_spelling
+    result = self.completed("u64-max")["result"]
+             ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 93, in completed
+    self.assertEqual(response["status"], "completed", response)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rejected' != 'completed'
+- rejected
++ completed
+ : {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'r-8a160bc8cb5c112c513437b8c211628e7564f83b160fc44515fa2a0a7674b34f', 'status': 'rejected', 'error': {'code': 'E_HIA_SLOT_RESULT_INPUT', 'phase': 'admission', 'message': 'slot result input or native identity is invalid', 'retry_action': 'correct_input', 'details_artifact': None}}
+
+======================================================================
+FAIL: test_existing_slot_with_null_artifact_is_rejected (tests.test_hia_slot_result_native.SlotResultNativeTests.test_existing_slot_with_null_artifact_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 271, in test_existing_slot_with_null_artifact_is_rejected
+    self.assertEqual(response["error"]["code"], "E_HIA_SLOT_STATUS")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'E_HIA_SLOT_RESULT_INPUT' != 'E_HIA_SLOT_STATUS'
+- E_HIA_SLOT_RESULT_INPUT
++ E_HIA_SLOT_STATUS
+
+
+======================================================================
+FAIL: test_failed_observation_cleans_its_owned_read_transaction (tests.test_hia_slot_result_native.SlotResultNativeTests.test_failed_observation_cleans_its_owned_read_transaction)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 240, in test_failed_observation_cleans_its_owned_read_transaction
+    self.completed("read-recovered")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 93, in completed
+    self.assertEqual(response["status"], "completed", response)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rejected' != 'completed'
+- rejected
++ completed
+ : {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'r-59e068fc86adc8b13b230a531c602f69b8161ade383d229735d86a335697a337', 'status': 'rejected', 'error': {'code': 'E_HIA_SLOT_RESULT_INPUT', 'phase': 'admission', 'message': 'slot result input or native identity is invalid', 'retry_action': 'correct_input', 'details_artifact': None}}
+
+======================================================================
+FAIL: test_generation_zero_is_present (tests.test_hia_slot_result_native.SlotResultNativeTests.test_generation_zero_is_present)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 132, in test_generation_zero_is_present
+    result = self.completed("present-zero")["result"]
+             ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 93, in completed
+    self.assertEqual(response["status"], "completed", response)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rejected' != 'completed'
+- rejected
++ completed
+ : {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'r-41abbac1e2042d02f66cbefb4ca6fe1f7f9545a8b4a0e97d9b57f8f78ebdc08e', 'status': 'rejected', 'error': {'code': 'E_HIA_SLOT_RESULT_INPUT', 'phase': 'admission', 'message': 'slot result input or native identity is invalid', 'retry_action': 'correct_input', 'details_artifact': None}}
+
+======================================================================
+FAIL: test_invalid_observed_lease_count_cannot_complete (tests.test_hia_slot_result_native.SlotResultNativeTests.test_invalid_observed_lease_count_cannot_complete) (invalid=-1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 299, in test_invalid_observed_lease_count_cannot_complete
+    self.assertEqual(response["error"]["code"], "E_HIA_RANGE")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'E_HIA_SLOT_RESULT_INPUT' != 'E_HIA_RANGE'
+- E_HIA_SLOT_RESULT_INPUT
++ E_HIA_RANGE
+
+
+======================================================================
+FAIL: test_invalid_observed_lease_count_cannot_complete (tests.test_hia_slot_result_native.SlotResultNativeTests.test_invalid_observed_lease_count_cannot_complete) (invalid=18446744073709551616)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 299, in test_invalid_observed_lease_count_cannot_complete
+    self.assertEqual(response["error"]["code"], "E_HIA_RANGE")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'E_HIA_SLOT_RESULT_INPUT' != 'E_HIA_RANGE'
+- E_HIA_SLOT_RESULT_INPUT
++ E_HIA_RANGE
+
+
+======================================================================
+FAIL: test_invalid_observed_lease_count_cannot_complete (tests.test_hia_slot_result_native.SlotResultNativeTests.test_invalid_observed_lease_count_cannot_complete) (invalid=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 299, in test_invalid_observed_lease_count_cannot_complete
+    self.assertEqual(response["error"]["code"], "E_HIA_RANGE")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'E_HIA_SLOT_RESULT_INPUT' != 'E_HIA_RANGE'
+- E_HIA_SLOT_RESULT_INPUT
++ E_HIA_RANGE
+
+
+======================================================================
+FAIL: test_invalid_observed_lease_count_cannot_complete (tests.test_hia_slot_result_native.SlotResultNativeTests.test_invalid_observed_lease_count_cannot_complete) (invalid='1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 299, in test_invalid_observed_lease_count_cannot_complete
+    self.assertEqual(response["error"]["code"], "E_HIA_RANGE")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'E_HIA_SLOT_RESULT_INPUT' != 'E_HIA_RANGE'
+- E_HIA_SLOT_RESULT_INPUT
++ E_HIA_RANGE
+
+
+======================================================================
+FAIL: test_invalid_observed_lease_count_cannot_complete (tests.test_hia_slot_result_native.SlotResultNativeTests.test_invalid_observed_lease_count_cannot_complete) (invalid=1.5)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 299, in test_invalid_observed_lease_count_cannot_complete
+    self.assertEqual(response["error"]["code"], "E_HIA_RANGE")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'E_HIA_SLOT_RESULT_INPUT' != 'E_HIA_RANGE'
+- E_HIA_SLOT_RESULT_INPUT
++ E_HIA_RANGE
+
+
+======================================================================
+FAIL: test_missing_slot_is_observed_without_domain_effects (tests.test_hia_slot_result_native.SlotResultNativeTests.test_missing_slot_is_observed_without_domain_effects)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 118, in test_missing_slot_is_observed_without_domain_effects
+    response = self.completed("missing", "absent")
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 93, in completed
+    self.assertEqual(response["status"], "completed", response)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rejected' != 'completed'
+- rejected
++ completed
+ : {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'r-6dfbba567c1a778152b90d4a577d3ff955c19fbc58d032af69d71659b06f80e6', 'status': 'rejected', 'error': {'code': 'E_HIA_SLOT_RESULT_INPUT', 'phase': 'admission', 'message': 'slot result input or native identity is invalid', 'retry_action': 'correct_input', 'details_artifact': None}}
+
+======================================================================
+FAIL: test_original_worker_entry_replays_two_isolated_native_calls (tests.test_hia_slot_result_native.SlotResultNativeTests.test_original_worker_entry_replays_two_isolated_native_calls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_slot_result_native.py", line 321, in test_original_worker_entry_replays_two_isolated_native_calls
+    self.assertEqual(report['response']['status'], 'completed', report)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rejected' != 'completed'
+- rejected
++ completed
+ : {'backend_sha256': '446868e3b5becd42493082d5965901f0349d9d34846bbf819ec80e6e80cf5a4d', 'catalog_sha256': 'ebe67b7bc4c853efd66c2e33a22a927ffd84b0779bc5d80fee450500fd82d106', 'complete': True, 'native_helpers_sha256': 'e1e97a757968e9310ed9e09dd5dc0656937ae9f1d0517a16e5368a209950c9df', 'profile_sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'request_sha256': '93477a1ca08ff9d0400bd5e1107a67d85843da0fb30062c2cb13f8120daf2bf8', 'response': {'contract_version': 'hepta.hia.agent-native.v1', 'error': {'code': 'E_HIA_SLOT_RESULT_INPUT', 'details_artifact': None, 'message': 'slot result input or native identity is invalid', 'phase': 'admission', 'retry_action': 'correct_input'}, 'request_id': 'r-6701c2da2ad27b9a3a6335eb14d20d7eb689bdb3ebd6dfd613149af01bd024d1', 'status': 'rejected'}, 'schema': 'hia-agent-worker-report-v1', 'tool': 'hia_slot_status', 'worker_sha256': '413ab8cdf25dfc4f390d03582935a019a7f516da013a260e4beb7a16d04bba32'}
+
+======================================================================
+FAIL: test_public_snapshot_uses_one_real_wal_view (tests.test_hia_slot_result_native.SlotResultNativeTests.test_public_snapshot_uses_one_real_wal_view)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 207, in test_public_snapshot_uses_one_real_wal_view
+    result = self.completed("wal-before")["result"]
+             ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 93, in completed
+    self.assertEqual(response["status"], "completed", response)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rejected' != 'completed'
+- rejected
++ completed
+ : {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'r-5befbefbe256acb91f3b38167232af43d75cfe75e4281c13e3e632fa906c7f1c', 'status': 'rejected', 'error': {'code': 'E_HIA_SLOT_RESULT_INPUT', 'phase': 'admission', 'message': 'slot result input or native identity is invalid', 'retry_action': 'correct_input', 'details_artifact': None}}
+
+======================================================================
+FAIL: test_same_key_replays_original_and_fresh_key_observes_change (tests.test_hia_slot_result_native.SlotResultNativeTests.test_same_key_replays_original_and_fresh_key_observes_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 140, in test_same_key_replays_original_and_fresh_key_observes_change
+    original = self.completed("before")
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 93, in completed
+    self.assertEqual(response["status"], "completed", response)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rejected' != 'completed'
+- rejected
++ completed
+ : {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'r-9d3066ae6d84b95f43841f5493288e5a6a22f357fb2e313ecaba47693f7b8a0c', 'status': 'rejected', 'error': {'code': 'E_HIA_SLOT_RESULT_INPUT', 'phase': 'admission', 'message': 'slot result input or native identity is invalid', 'retry_action': 'correct_input', 'details_artifact': None}}
+
+======================================================================
+FAIL: test_unconfirmed_original_request_is_not_reissued (tests.test_hia_slot_result_native.SlotResultNativeTests.test_unconfirmed_original_request_is_not_reissued)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 318, in test_unconfirmed_original_request_is_not_reissued
+    self.completed("intent")
+    ~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/qq/hia-current-slot-consumer-a205-d434-r1/hepta/tests/test_hia_agent_slot_status.py", line 93, in completed
+    self.assertEqual(response["status"], "completed", response)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rejected' != 'completed'
+- rejected
++ completed
+ : {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'r-e52e035770e84dcfc995f18dc461cbaca0101b1f4367dc45dd1ba09db6d2f3cb', 'status': 'rejected', 'error': {'code': 'E_HIA_SLOT_RESULT_INPUT', 'phase': 'admission', 'message': 'slot result input or native identity is invalid', 'retry_action': 'correct_input', 'details_artifact': None}}
+
+----------------------------------------------------------------------
+Ran 19 tests in 6.791s
+
+FAILED (failures=19)

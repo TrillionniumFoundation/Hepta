@@ -197,8 +197,10 @@ class SlotResultSourceTests(unittest.TestCase):
         raw = render_assembly(doc).encode('utf-8')
         self.assertEqual(raw, result_owner.SOURCE.read_bytes())
         self.assertEqual(assemble_program(raw).as_dict(), doc)
-        self.assertEqual(sha256(raw).hexdigest(),
-            '8dd62b3183a210c4c46738ffb4ca24945a730bfb657807da150b9a2e8899758b')
+        from tools.generate_hia_slot_result import CATALOG_PATH, source_program
+        from tools.generate_hia_agent_journal import matcher
+        catalog_sha = sha256((ROOT / CATALOG_PATH).read_bytes()).hexdigest()
+        self.assertIn(matcher('catalog_code', (catalog_sha,)), source_program())
         self.assertEqual(ERRORS, {key: list(value) for key, value in result_owner.ERRORS.items()})
 
     def test_result_builder_refuses_foreign_cold_before_creating_output(self):
@@ -244,6 +246,36 @@ class SlotResultNativeTests(SlotStatusCases, unittest.TestCase):
         self.assertIs(type(self.service._slot_result), result_owner.NativeSlotResult)
         self.stack.enter_context(patch.object(HIAAgentService, '_reference_slot_status_result',
             side_effect=AssertionError('selected result fell back to Python')))
+
+    def test_current_catalog_is_executed_and_other_catalogs_are_refused(self):
+        image = self.service._slot_result
+        original_run, captures = image._run, []
+        def captured(raw):
+            captures.append(raw)
+            return original_run(raw)
+        with patch.object(image, '_run', captured):
+            self.completed('current-result-catalog', 'live')
+        self.assertEqual(len(captures), 1)
+        original = json.loads(captures[0])
+        current = self.service.catalog_sha256
+        self.assertEqual(original['catalog_sha256'], current)
+        self.assertEqual(original['arguments']['catalog_sha256'], current)
+        accepted = original_run(captures[0])
+        self.assertEqual(accepted['catalog_sha256'], current)
+        rows = [{'input': original, 'status': 'completed', 'result': accepted}]
+        retired = '96718468897a64b9518bb886ce846f23319c9f446d4f87f97e67d57607abe771'
+        foreign = sorted({'0' * 64, 'f' * 64, retired} - {current})
+        for digest in foreign:
+            for both in (False, True):
+                candidate = json.loads(captures[0])
+                candidate['arguments']['catalog_sha256'] = digest
+                if both:
+                    candidate['catalog_sha256'] = digest
+                with self.subTest(digest=digest, both=both), self.assertRaises(AgentRejected) as error:
+                    original_run(canonical(candidate))
+                self.assertEqual(error.exception.code, 'E_HIA_SLOT_RESULT_INPUT')
+                rows.append({'input': candidate, 'status': 'rejected', 'error_code': error.exception.code})
+        (self.folder / 'catalog-input-native-cases.json').write_bytes(canonical(rows) + b'\n')
 
     def test_actual_three_owner_bundle_preserves_original_receipt(self):
         from hepta.hia_agent_journal_native import JournalSession

@@ -1,5 +1,39 @@
 {
+  "fixed_identifier_origin": {
+    "fragment_sha256": "d29501e6b90f7b678583ad9b111431d07f3ec3257cefffba141796ec88e3d390",
+    "fragment_stage": "after historical base.source_program private-read specialization, as retained by v5.source_program",
+    "module_git_blob": "5c09e9e88c413c036543ba8aaad458927ca3b95f",
+    "module_sha256": "72d2a3aa4231304939be67de24762427c9d51d275e58d33f5f8c1b78717878aa",
+    "path": "tools/hia_selfhost_names.py",
+    "raw_names_fragment_sha256": "b7eecc0aa4e2988022ff3d16368dcc1dba6f8bef2c17b49c5bf794b0730e196c",
+    "revision": "8d2c2a8cbc6f92454ccab160e86574404c23b9a6",
+    "source_program_transform": {
+      "exact_replacements": [
+        {
+          "after": "byte(w, 32)",
+          "before": "get(w, 32)",
+          "occurrences": 1
+        },
+        {
+          "after": "state_get32(w, 24)",
+          "before": "get(w, 24)",
+          "occurrences": 1
+        },
+        {
+          "after": "state_get32(w, 0)",
+          "before": "get(w, 0)",
+          "occurrences": 1
+        }
+      ],
+      "module_git_blob": "df0648823960fde72b928ae70d19392e5dcdbdc1",
+      "module_sha256": "e79abd9476cf9f1a331ee5779658651846483901099870aa00209d09bdb14af6",
+      "path": "tools/generate_hia_selfhost.py",
+      "revision": "8d2c2a8cbc6f92454ccab160e86574404c23b9a6",
+      "source_program_function_sha256": "81f555cc9f85d28adc63f0c5cd072404329d32bd64c9dcc2b4f88801bd1e4158"
+    }
+  },
   "functions": {
+    "identifier": "def identifier(s:readbuf, w:mutbuf) -> u64:\n    quoted = byte(w, 32)\n    begin = state_get32(w, 24) + quoted\n    size = state_get32(w, 0) - quoted - begin\n    if size == 0 or size > 128:\n        return fail(w, 67)\n    i = 0\n    h = 5381\n    c = 0\n    good = 0\n    while i < size:\n        c = byte(s, begin + i)\n        good = 0\n        if (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or c == 95:\n            good = 1\n        if i != 0 and c >= 48 and c <= 57:\n            good = 1\n        if good == 0:\n            return fail(w, 67)\n        h = ((h * 33) ^ c) & 4294967295\n        i = i + 1\n    if size >= 6:\n        if match(s, begin, 6, 6, 104871984914271, 0, 0, 0) == 1:\n            return fail(w, 67)\n    put(w, 456, begin)\n    put(w, 464, size)\n    put(w, 472, h)\n    return 0\n",
     "read_value_name": "def read_value_name(s:readbuf, w:mutbuf, kind:u64) -> u64:\n    quoted = 0\n    if kind == 260:\n        quoted = 1\n    if byte(w, 32) != quoted:\n        return fail(w, 48)\n    identifier(s, w)\n    if state_get32(w, 40) != 0:\n        return 0\n    slot = ((get(w, 472) * 2654435761) & 4294967295) >> 21\n    probes = 0\n    base = 0\n    index = 0\n    while probes < 2048:\n        base = 955152 + slot * 24\n        if byte(w, base + 8) == 0:\n            index = get(w, 480)\n            if index >= 2048:\n                return fail(w, 37)\n            put(w, base, get(w, 456))\n            put(w, base + 8, byte(w, 464))\n            put(w, base + 16, index)\n            put(w, 480, index + 1)\n            next_token(s, w)\n            return index\n        if same_identifier(s, w, base) == 1:\n            index = get(w, base + 16)\n            next_token(s, w)\n            return index\n        slot = (slot + 1) & 2047\n        probes = probes + 1\n    return fail(w, 37)\n"
   },
   "origin_authoring": "experiments/hia_compiler_modules_v5/generate_compiler_module_v5.py:source_program",

@@ -54,5 +54,24 @@ class FixedAuthoringTests(unittest.TestCase):
                 generator.document()
 
 
+    def test_multiple_fragments_keep_exact_later_function_after_line_count_change(self):
+        from types import SimpleNamespace
+        fragments = json.loads((generator.HERE / "fixed_v5_authoring.json").read_bytes())["functions"]
+        identifier = "def identifier(s:readbuf, w:mutbuf) -> u64:\n    return 0\n"
+        later = fragments["read_value_name"].replace("quoted = 0", "quoted = 1", 1)
+        unrelated = "def untouched(s:readbuf, w:mutbuf) -> u64:\n    return 31\n"
+        original = identifier + "\n" + later + "\n" + unrelated
+        owner = SimpleNamespace(source_program=lambda: original)
+        fixed = generator.fixed_source_program(owner)
+        import ast
+        definitions = {node.name: ast.get_source_segment(fixed, node)
+                       for node in ast.parse(fixed).body}
+        self.assertEqual(set(definitions), {"identifier", "read_value_name", "untouched"})
+        for name, fragment in fragments.items():
+            self.assertEqual(definitions[name], fragment.rstrip("\n"))
+        self.assertEqual(definitions["untouched"], unrelated.rstrip("\n"))
+        self.assertEqual(owner.source_program(), original)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

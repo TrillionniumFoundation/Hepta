@@ -19,20 +19,22 @@ OLD = "if (at != 1 or t != 2) and (at != 4 or t != 1) and (at != 1 or t != 4) an
 NEW = OLD[:-1] + " and (at != 3 or t != 1):"
 
 
-FIXED_AUTHORING_SHA256 = "bbd3276ef079fed7440995fd012f9951d6acc117a24c30895337def40bea4f9e"
+FIXED_AUTHORING_SHA256 = "b039157a0692cbb4cdf257aaaeeef45e878cb6194f4d1904989c675f89ad7a4d"
 
 
 def fixed_source_program(v5):
-    """Freeze only the fixed V5 name reader; keep the ordinary compiler current."""
+    """Freeze the fixed V5 identifier and name readers; keep ordinary authoring current."""
     raw = (HERE / "fixed_v5_authoring.json").read_bytes()
     if sha256(raw).hexdigest() != FIXED_AUTHORING_SHA256:
         raise ValueError("fixed V5 authoring fragment identity differs")
     fragments = json.loads(raw)["functions"]
-    if set(fragments) != {"read_value_name"}:
+    if set(fragments) != {"identifier", "read_value_name"}:
         raise ValueError("exact fixed V5 authoring fragment set required")
     source = v5.source_program()
-    definitions = {node.name: node for node in ast.parse(source).body}
     for name, fragment in fragments.items():
+        # Earlier replacements may change line counts; derive offsets from the
+        # actual source whose next function is being replaced.
+        definitions = {node.name: node for node in ast.parse(source).body}
         nodes = ast.parse(fragment).body
         if len(nodes) != 1 or not isinstance(nodes[0], ast.FunctionDef) or nodes[0].name != name:
             raise ValueError("one exact fixed V5 authoring function required")

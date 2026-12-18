@@ -1,0 +1,25 @@
+test_catalog_replacement_during_source_write_cannot_report_success (tests.test_hia_slot_result_catalog.SlotResultCatalogSourceTests.test_catalog_replacement_during_source_write_cannot_report_success) ... FAIL
+test_changed_published_source_cannot_report_success (tests.test_hia_slot_result_catalog.SlotResultCatalogSourceTests.test_changed_published_source_cannot_report_success) ... FAIL
+
+======================================================================
+FAIL: test_catalog_replacement_during_source_write_cannot_report_success (tests.test_hia_slot_result_catalog.SlotResultCatalogSourceTests.test_catalog_replacement_during_source_write_cannot_report_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/dev/shm/hia-slot-result-catalog-a205/tests/test_hia_slot_result_catalog.py", line 147, in test_catalog_replacement_during_source_write_cannot_report_success
+    with self.assertRaisesRegex(ValueError, 'changed during source publication'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_changed_published_source_cannot_report_success (tests.test_hia_slot_result_catalog.SlotResultCatalogSourceTests.test_changed_published_source_cannot_report_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/dev/shm/hia-slot-result-catalog-a205/tests/test_hia_slot_result_catalog.py", line 161, in test_changed_published_source_cannot_report_success
+    with self.assertRaisesRegex(ValueError, 'changed during source publication'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 10.656s
+
+FAILED (failures=2)
