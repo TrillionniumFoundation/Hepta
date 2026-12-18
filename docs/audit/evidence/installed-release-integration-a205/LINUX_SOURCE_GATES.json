@@ -1,0 +1,95 @@
+{
+  "base": "4f531ada0265bb174d2bf68f3d9ecdba8be8a7bd",
+  "current_tree_cold_qualified": false,
+  "ledger_sha256": "699fc626434ab5420a938e6565a05e8c71f2add1697e2c970908b331b48eb46d",
+  "merge_parent": "e8135d70116bd9894dd738e5cf7aca4a6b6cdca9",
+  "native_execution_claimed": false,
+  "python": "Python 3.12.16",
+  "schema": "hepta.hia.installed-release-integration-source-gates.v1",
+  "status": "PASS",
+  "steps": [
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tools/generate_hia_selfhost_contract.py"
+      ],
+      "exit": 0,
+      "log": "/tmp/hia-installed-runtime-a205/source-gates-linux-v1/source-contract-regenerate.log",
+      "log_sha256": "2f88015b7196337ce5d8bc8483397fb63f13b01a5ee57e70095c16b1c702628c",
+      "name": "source-contract-regenerate",
+      "seconds": 0.215
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "-m",
+        "tools.generate_hia_installed_release_ledger"
+      ],
+      "exit": 0,
+      "log": "/tmp/hia-installed-runtime-a205/source-gates-linux-v1/installed-ledger-regenerate.log",
+      "log_sha256": "bc525b7c183a771e5604c23a0fdb9a530ff2c40d3b89102512cbe9952b73768b",
+      "name": "installed-ledger-regenerate",
+      "seconds": 0.515
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tools/check_hia_core_only.py"
+      ],
+      "exit": 0,
+      "log": "/tmp/hia-installed-runtime-a205/source-gates-linux-v1/core-only.log",
+      "log_sha256": "a59f64d1fe3c72b8754df0f3caef7f774823aefd57aa0baba76c49094e83d6a7",
+      "name": "core-only",
+      "seconds": 40.044
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tools/generate_hia_selfhost_contract.py",
+        "--check"
+      ],
+      "exit": 0,
+      "log": "/tmp/hia-installed-runtime-a205/source-gates-linux-v1/source-contract-check.log",
+      "log_sha256": "0010174a6b3e3b23cd5dc9db470fe9fb6a920a6535e1c14b8ab13816e3f5d5cc",
+      "name": "source-contract-check",
+      "seconds": 0.165
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_installed_release_source",
+        "tests.test_hia_json_preflight",
+        "tests.test_hia_json_preflight_native.JsonPreflightHiaSourceTests",
+        "tests.test_hia_native_builder_source_binding",
+        "tests.test_hia_compile_stage_custody",
+        "tests.test_hia_selfhost_contract.SelfhostContractTests",
+        "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests",
+        "tests.test_hia_worker_native_helpers.WorkerHelperSourceTests",
+        "tests.test_hia_retirement_state_native.RetirementStateSourceTests"
+      ],
+      "exit": 0,
+      "log": "/tmp/hia-installed-runtime-a205/source-gates-linux-v1/source-controls.log",
+      "log_sha256": "db3b72e70a2b291280da4e131e9adfaebf86043df1fa7ee8f30d061117ce46de",
+      "name": "source-controls",
+      "seconds": 39.333
+    },
+    {
+      "command": [
+        "/usr/bin/git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "log": "/tmp/hia-installed-runtime-a205/source-gates-linux-v1/diff-whitespace.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "name": "diff-whitespace",
+      "seconds": 0.033
+    }
+  ]
+}
