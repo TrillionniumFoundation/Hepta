@@ -121,24 +121,24 @@ def read_value_name(s:readbuf, w:mutbuf, kind:u64) -> u64:
     identifier(s, w)
     if get(w, 40) != 0:
         return 0
-    slot = ((get(w, 472) * 2654435761) & 4294967295) >> 21
+    slot = ((state_get32(w, 472) * 2654435761) & 4294967295) >> 21
     probes = 0
     base = 0
     index = 0
     while probes < 2048:
         base = 955152 + slot * 24
         if byte(w, base + 8) == 0:
-            index = get(w, 480)
+            index = state_get32(w, 480)
             if index >= 2048:
                 return fail(w, 37)
-            put(w, base, get(w, 456))
+            put(w, base, state_get32(w, 456))
             put(w, base + 8, byte(w, 464))
             put(w, base + 16, index)
             put(w, 480, index + 1)
             next_token(s, w)
             return index
         if same_identifier(s, w, base) == 1:
-            index = get(w, base + 16)
+            index = state_get32(w, base + 16)
             next_token(s, w)
             return index
         slot = (slot + 1) & 2047
