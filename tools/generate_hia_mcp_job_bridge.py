@@ -14,7 +14,7 @@ from pathlib import Path
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_direct_load_plan import LinkerBuilder
 from tools.generate_hia_selfhost import compact_authoring_cfg, total_scalar_functions
-from tools.generate_hia_json_decode import source_program as generic_json
+from tools.generate_hia_mcp_json_decode import source_program as generic_json
 from tools.generate_hia_native_filter import LINK_SOURCE
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -29,6 +29,9 @@ PACKER_MAGIC=b'HIAJBP01'
 
 class BridgeBuilder(LinkerBuilder):
     def expr(self,node):
+        if isinstance(node,ast.Call) and isinstance(node.func,ast.Name) and node.func.id=='word_load':
+            args=[self.expr(value) for value in node.args]
+            return self.op('buffer.load.u64.le',[args[0],self.cast(args[1],'usize')],'u64')
         if isinstance(node,ast.Call) and isinstance(node.func,ast.Name) and node.func.id=='word_store':
             args=[self.expr(value) for value in node.args]
             return self.op('buffer.store.u64.le',[args[0],self.cast(args[1],'usize'),self.cast(args[2],'u64')])

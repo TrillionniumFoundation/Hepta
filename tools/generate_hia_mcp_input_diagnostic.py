@@ -80,8 +80,8 @@ class Tables:
         self.rules=[]; self.ids={}
         self.add(False);self.add(True)
         self.roots=[self.add(tool['inputSchema']) for tool in json.loads(raw)['tools']]
-        if len(self.roots)!=11:
-            raise ValueError('the original input diagnostic catalog requires eleven tools')
+        if len(self.roots)!=12:
+            raise ValueError('the slot successor input diagnostic catalog requires twelve tools')
         self.data=bytearray(512+128*len(self.rules))
         self.strings={};self.vectors={}
         for index,root in enumerate(self.roots):
@@ -215,7 +215,7 @@ def diagnose(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     selected = get(w, 0)
     raw = selected >> 32
     role = selected & 4294967295
-    if raw > 1 or pinned_catalog(w, 8, 64) == 0 or role < 1 or role > 11:
+    if raw > 1 or pinned_catalog(w, 8, 64) == 0 or role < 1 or role > 12:
         return 4294967293
     put(o, 48, 262144)
     put(o, 56, 128)

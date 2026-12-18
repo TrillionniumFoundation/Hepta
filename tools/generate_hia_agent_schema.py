@@ -192,6 +192,8 @@ def integer_between(s:readbuf, w:mutbuf, node:u64, low:u64, high:u64) -> u64:
     return choose(value >= low and value <= high, 1, 0)
 '''
 
+HELPERS += '\ndef integer_u64_between(s:readbuf, w:mutbuf, node:u64, low:u64, high:u64) -> u64:\n    kind = get(w, node)\n    start = get(w, node + 24)\n    size = get(w, node + 32)\n    value = 0\n    if kind == 3:\n        sign = byte(s, start) == 45\n        if sign:\n            start = start + 1\n            size = size - 1\n        index = 0\n        while index < size:\n            digit = byte(s, start + index) - 48\n            if digit > 9 or value > 1844674407370955161 or (value == 1844674407370955161 and digit > 5):\n                return 0\n            value = value * 10 + digit\n            index = index + 1\n        if sign and value != 0:\n            return 0\n    elif kind == 7:\n        if widen(decimal_convert(s, w, start, size)) != 8:\n            return 0\n        bits = get(w, length(w) - 8192 + 8000)\n        exponent = (bits >> 52) & 2047\n        fraction = bits & 4503599627370495\n        if exponent == 0:\n            return choose(fraction == 0 and low == 0, 1, 0)\n        if exponent < 1023 or exponent >= 1087 or (bits >> 63) != 0:\n            return 0\n        significand = 4503599627370496 | fraction\n        if exponent >= 1075:\n            value = significand << (exponent - 1075)\n        else:\n            shift = 1075 - exponent\n            value = significand >> shift\n            if (value << shift) != significand:\n                return 0\n    else:\n        return 0\n    return choose(value >= low and value <= high, 1, 0)\n'
+
 PAYLOAD_HELPERS = r'''
 def hex_byte_pairs(w:mutbuf, start:u64, size:u64) -> u64:
     if size > 0 and byte(w, start + size - 1) == 10:
@@ -393,6 +395,8 @@ class Catalog:
                 reject('unrestricted_integer(s, w, node) == 0')
             elif type(low) is int and type(high) is int and 0 <= low <= high <= 1 << 30:
                 reject(f'integer_between(s, w, node, {low}, {high}) == 0')
+            elif type(low) is int and type(high) is int and 0 <= low <= high <= (1 << 64) - 1:
+                reject(f'integer_u64_between(s, w, node, {low}, {high}) == 0')
             else:
                 raise ValueError('unsupported numeric bounds')
         elif kind == 'number':
@@ -407,6 +411,10 @@ class Catalog:
 
         if type(schema.get('const')) is bool:
             reject(f'get(w, node) != {2 if schema["const"] else 1}')
+        elif 'const' in schema and schema['const'] is None:
+            reject('get(w, node) != 0')
+        elif type(schema.get('const')) is int and 0 <= schema['const'] <= (1 << 64) - 1:
+            reject(f'integer_u64_between(s, w, node, {schema["const"]}, {schema["const"]}) == 0')
         elif not numeric_enum and ('const' in schema or 'enum' in schema):
             if 'const' in schema and 'enum' in schema:
                 raise ValueError('overlapping catalog literals')
@@ -600,7 +608,7 @@ def source_program(raw, *, profile='input'):
     if max(catalog.symbols.values()) >= 64:
         raise ValueError('catalog enum exceeds uniqueness bitmap')
     rules = [rule for _, rule in catalog.rules.values()]
-    numeric = any('integer_between(' in rule for rule in rules)
+    numeric = any('integer_between(' in rule or 'integer_u64_between(' in rule for rule in rules)
     if not numeric:
         helpers = helpers[:helpers.index('\ndef integer_between(')]
     extra = {'payload': PAYLOAD_HELPERS, 'plan': PLAN_HELPERS}.get(profile, '')

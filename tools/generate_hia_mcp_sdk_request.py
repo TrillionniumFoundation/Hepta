@@ -4,7 +4,7 @@ The SDK's Value grammar and the native HIA wire gate remain separate. This
 projection retains spans and the few typed control fields only; unknown SDK
 Value fields never consume the stricter HIA retained-node arena.
 """
-from tools.generate_hia_mcp_request import tool_names
+from tools.hia_mcp_service_tool_ordinals import legacy_tool_names
 
 KEYS = (
     'jsonrpc', 'method', 'id', 'params', 'result', 'error', '_meta',
@@ -634,7 +634,7 @@ def sdk_finite(s:readbuf, w:mutbuf, at:u64, size:u64) -> u64:
 
 
 def program():
-    public_tools = (*tool_names(), 'request_history', 'request_archive', 'usage_stats')
+    public_tools = (*legacy_tool_names(), 'request_history', 'request_archive', 'usage_stats', 'hia_slot_status')
     tokens = tuple(dict.fromkeys((*KEYS, *METHODS, *STANDARD, *public_tools, *VERSIONS, '2.0', 'light', 'dark', 'ref/resource', 'ref/prompt')))
     token = {name: i + 1 for i, name in enumerate(tokens)}
     source = SOURCE

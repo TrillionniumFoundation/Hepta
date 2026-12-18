@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_artifact_publication import document
-from tools.generate_hia_json_decode import source_program as json_decoder
+from tools.generate_hia_mcp_json_decode import source_program as json_decoder
 from tools.generate_hia_mcp_reply import literal_writes
 from tools.generate_hia_mcp_request import (
     INVALID_ENVELOPE, LIMIT, OUTPUT_BYTES, ROOT, WIRE_HELPERS, comparison_table, tool_names,

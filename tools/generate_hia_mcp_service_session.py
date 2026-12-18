@@ -308,7 +308,7 @@ def render(*, allow_line_bom=True):
         # HTTP body refusal at the two HIA routes now using typed SDK spans.
         sites = (
             ('        # The independent SDK owns typed envelope and known-field admission.',
-             'session_get(w, 56) <= 11 and ', 'tool_wire'),
+             '(session_get(w, 56) <= 11 or session_get(w, 56) == 15) and ', 'tool_wire'),
             ('        # The SDK has already supplied a typed URI span.',
              '', 'resource_wire'),
         )

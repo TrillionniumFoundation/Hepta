@@ -12,7 +12,7 @@ from pathlib import Path
 
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_artifact_publication import document
-from tools.generate_hia_json_decode import source_program as json_decoder
+from tools.generate_hia_mcp_json_decode import source_program as json_decoder
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / 'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json'

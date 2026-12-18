@@ -14,6 +14,9 @@ from tools.generate_hia_json_preflight import SOURCE as BASE
 
 class ConfigBuilder(Builder):
     def expr(self, node):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == 'word_load':
+            args = [self.expr(value) for value in node.args]
+            return self.op('buffer.load.u64.le', [args[0], self.cast(args[1], 'usize')], 'u64')
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == 'word_store':
             args = [self.expr(value) for value in node.args]
             return self.op('buffer.store.u64.le', [args[0], self.cast(args[1], 'usize'), self.cast(args[2], 'u64')])

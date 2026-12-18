@@ -8,7 +8,7 @@ Unrelated runtime providers remain outside this HIA service's interface.
 from pathlib import Path
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_worker_config_json import document
-from tools.generate_hia_json_decode import source_program as decoder
+from tools.generate_hia_mcp_json_decode import source_program as decoder
 from tools.generate_hia_mcp_request import WIRE_HELPERS, comparison_table
 
 ROOT = Path(__file__).resolve().parents[1]
