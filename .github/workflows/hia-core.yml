@@ -29,6 +29,8 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py experiments.hia_compiler_owners_modular.test_recursive_bool_generations
       - name: Fixed V5 authoring preservation and drift refusal controls
         run: python -B tools/run_hia_unittest_gate.py experiments.hia_compiler_owners_modular.test_fixed_authoring
+      - name: Complete current G3 consumer and driver source controls
+        run: python -I -B experiments/hia_current_g3_consumers/test_current_consumer_bindings.py --compiler-root "$GITHUB_WORKSPACE"
       - name: Regenerate the separate complete-owner operation source
         run: |
           set -euo pipefail
@@ -221,6 +223,7 @@ jobs:
               'tests.test_hia_execution_observation_native.ExecutionObservationSourceTests',
               'tests.test_hia_continuation_native.ContinuationSourceTests',
               'tests.test_hia_worker_scheduling_bundle.WorkerSchedulingSourceTests',
+              'tests.test_hia_worker_artifact_bundle.WorkerArtifactSourceTests',
               'tests.test_hia_installed_fixture_resources',
               'tests.test_hia_machine_plan_native.MachinePlanSourceTests',
               'tests.test_hia_machine_encoding_native.MachineEncodingSourceTests',
@@ -1038,6 +1041,11 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_artifact_publication_native tests.test_hia_artifact_publication_route tests.test_hia_agent_artifact_store_native
         env:
           HEPTA_HIA_ARTIFACT_PUBLICATION_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+      - name: Ordinary worker and installed wheel with native artifact byte storage
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_worker_artifact_bundle.WorkerArtifactNativeTests
+        env:
+          HEPTA_HIA_WORKER_ARTIFACT_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_WORKER_ARTIFACT_EVIDENCE: ${{ runner.temp }}/hia-worker-artifact
       - name: Native whole primitive Core admission and body resource flow
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_core_admission_native
         env:

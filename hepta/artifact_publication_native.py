@@ -110,25 +110,47 @@ def _validated_code(manifest):
 
 class _StoreAdmission(tuple):
     """Call-local immutable code, never cached between public store calls."""
-    def __new__(cls,manifest,code):
-        return tuple.__new__(cls,(os.fspath(manifest),code))
+    def __new__(cls,manifest,code,worker_binding=None):
+        return tuple.__new__(cls,(os.fspath(manifest),code,worker_binding))
+
+
+def _worker_store_binding(manifest,operation):
+    from .hia_native_helpers import artifact_store_binding
+    try:return artifact_store_binding(os.fspath(manifest),operation)
+    except (ValueError,OSError,TypeError) as exc:
+        from .artifact_publication import PublicationRejected
+        raise PublicationRejected('E_PUBLISH_NATIVE_CUSTODY: artifact worker selection differs') from exc
 
 
 def admit_artifact_store(manifest):
     # One AgentStore.put is one code-admission boundary. Its pure hash and
     # durable put must use the SAME admitted bytes, even if the mutable build
     # path changes between them. The next public call rehashes every source.
-    return _StoreAdmission(manifest,_validated_code(manifest))
+    binding=_worker_store_binding(manifest,'store-hash')
+    if binding is None:return _StoreAdmission(manifest,_validated_code(manifest))
+    try:code=binding.artifact_store_code(os.fspath(manifest))
+    except (ValueError,OSError,TypeError) as exc:
+        from .artifact_publication import PublicationRejected
+        raise PublicationRejected('E_PUBLISH_NATIVE_CUSTODY: artifact capsule admission failed') from exc
+    return _StoreAdmission(manifest,code,binding)
 
 
 def _execute_native(manifest,operation,stage,destination,expected,_admission=None):
     from .artifact_publication import PublicationRejected
-    if _admission is None:code=_validated_code(manifest)
-    else:
+    binding=_worker_store_binding(manifest,operation)
+    if _admission is None and binding is not None:
+        _admission=admit_artifact_store(manifest)
+    if _admission is not None:
         if (type(_admission) is not _StoreAdmission or _admission[0]!=os.fspath(manifest)
-                or operation not in ('store-hash','store-put','store-get')):
+                or operation not in ('store-hash','store-put','store-get')
+                or _admission[2] is not binding):
             _reject('E_PUBLISH_NATIVE_CUSTODY','call-local artifact code admission differs')
         code=_admission[1]
+    else:code=_validated_code(manifest)
+    if binding is not None:
+        try:binding.check_artifact_store(os.fspath(manifest),code)
+        except (ValueError,OSError,TypeError) as exc:
+            raise PublicationRejected('E_PUBLISH_NATIVE_CUSTODY: artifact capsule changed before execution') from exc
     fd=None
     try:
         try:
@@ -162,6 +184,10 @@ def _execute_native(manifest,operation,stage,destination,expected,_admission=Non
     if result.returncode or result.stderr:
         _reject(codes.get(result.returncode,'E_PUBLISH_IO'),
                 'native '+operation+' refused or I/O failed; no automatic replay')
+    if binding is not None:
+        try:binding.check_artifact_store(os.fspath(manifest),code)
+        except (ValueError,OSError,TypeError) as exc:
+            raise PublicationRejected('E_PUBLISH_NATIVE_CUSTODY: artifact capsule changed after execution; observe original') from exc
     return result.stdout
 
 
