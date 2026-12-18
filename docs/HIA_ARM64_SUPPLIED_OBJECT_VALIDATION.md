@@ -12,6 +12,10 @@ this same bounded command only under its explicit administrator proof profile.
 The command retains its exact inputs, host-owner observations and optional
 installed import locations. A supplied-object result does not authorize linking,
 loading, evaluation or adoption.
+The Agent's object and supplied-object proof selections are documented in
+[HIA_AGENT_ARM64_OBJECT_V1.md](HIA_AGENT_ARM64_OBJECT_V1.md) and
+[HIA_AGENT_ARM64_OBJECT_PROOF_V1.md](HIA_AGENT_ARM64_OBJECT_PROOF_V1.md).
+The separately selected x86-64 selfhost execution profiles retain their own rules.
 
 ## Public inputs and limits
 

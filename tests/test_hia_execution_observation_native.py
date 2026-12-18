@@ -86,7 +86,8 @@ class ExecutionObservationSourceTests(unittest.TestCase):
             +contract.COMPILER_BUILD_FILES+contract.SCALAR_LEAF_BUILD_FILES+contract.PUBLICATION_BUILD_FILES
             +contract.BACKEND_BUILD_FILES+contract.EMITTER_BUILD_FILES
             +contract.BYTE_WRAPPER_BUILD_FILES+contract.MACHINE_OBJECT_BUILD_FILES
-            +contract.EXECUTION_OBSERVATION_BUILD_FILES+contract.CONTINUATION_BUILD_FILES)
+            +contract.EXECUTION_OBSERVATION_BUILD_FILES+contract.CONTINUATION_BUILD_FILES
+            +contract.OBJECT_VALIDATION_FILES)
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)/'installed';root.mkdir()
             shutil.copytree(ROOT/'hepta',root/'hepta',ignore=shutil.ignore_patterns('__pycache__'))
@@ -101,7 +102,8 @@ class ExecutionObservationSourceTests(unittest.TestCase):
             (root/'docs/HIA_SELFHOST_CORE_SUPPORT.json').write_text(json.dumps(installed_contract))
             with patch.object(resources,'_source_resource_path',lambda name:root/name):
                 _,observed=_installed_source_custody(root)
-                for name in (*contract.EXECUTION_OBSERVATION_BUILD_FILES,*contract.CONTINUATION_BUILD_FILES):
+                for name in (*contract.EXECUTION_OBSERVATION_BUILD_FILES,*contract.CONTINUATION_BUILD_FILES,
+                             *contract.SCALAR_LEAF_BUILD_FILES,*contract.OBJECT_VALIDATION_FILES):
                     self.assertEqual(observed[name],identities[name])
                     target=root/name;raw=target.read_bytes();target.write_bytes(raw+b'changed')
                     try:

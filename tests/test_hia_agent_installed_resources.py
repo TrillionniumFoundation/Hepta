@@ -12,6 +12,7 @@ SDIST_SUPPORT_FILES=(
     'tests/fixtures/hia_compiler_rename_reference.json.gz',
     'tests/fixtures/hia_selfhost_original_afe63724.hepta',
     'docs/HIA_NATIVE_SCALAR_LEAF_V1.md',
+    'docs/HIA_NATIVE_SCALAR_LEAF_IMMEDIATES_V2.md',
     'docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md',
     'docs/HIA_ARM64_LINKED_FUNCTION_V1.md',
     'tests/fixtures/hia_arm64_linked_retained.json.gz',
@@ -133,7 +134,10 @@ class AgentInstalledResourceSourceTests(unittest.TestCase):
             'examples/hia_bootstrap/selfhost_keyword_core.hepta',
             'examples/hia_bootstrap/selfhost_keyword_bundle_packer.hepta',
         ))
-        self.assertEqual(SCALAR_LEAF_BUILD_FILES,('examples/hia_bootstrap/scalar_leaf_native.hepta',))
+        self.assertEqual(SCALAR_LEAF_BUILD_FILES,(
+            'examples/hia_bootstrap/scalar_leaf_native.hepta',
+            'examples/hia_bootstrap/scalar_leaf_immediates_native.hepta',
+        ))
         self.assertTrue(set(SCALAR_LEAF_BUILD_FILES).isdisjoint((*NATIVE_SOURCE_FILES,*SOURCE_BUILD_FILES,*COMPILER_BUILD_FILES)))
         self.assertTrue(set(COMPILER_BUILD_FILES).isdisjoint(
             (*NATIVE_SOURCE_FILES,*SOURCE_BUILD_FILES,*PUBLICATION_BUILD_FILES)))
@@ -586,7 +590,7 @@ assert not blocked.intersection(sys.modules)
             self.assertFalse((case/'published').exists())
 
     def test_installed_publication_missing_build_assets_refuse_before_filesystem_effects(self):
-        for index,name in enumerate(PUBLICATION_BUILD_FILES):
+        for index,name in enumerate((*PUBLICATION_BUILD_FILES,*SCALAR_LEAF_BUILD_FILES,*OBJECT_VALIDATION_FILES)):
             source=self.installed/'hepta/_data'/name;held=source.with_suffix(source.suffix+'.held')
             source.rename(held)
             try:
@@ -601,7 +605,9 @@ assert not blocked.intersection(sys.modules)
         manifest=self.publication/'build.json';original_manifest=manifest.read_bytes()
         targets=[self.installed/'hepta/artifact_publication_native.py',
                  self.installed/'hepta/_data/docs/HIA_SELFHOST_CORE_SUPPORT.json',
-                 self.publication/'hia-artifact']
+                 self.publication/'hia-artifact',
+                 *(self.installed/'hepta/_data'/name
+                   for name in (*SCALAR_LEAF_BUILD_FILES,*OBJECT_VALIDATION_FILES))]
         for index,target in enumerate(targets):
             original=target.read_bytes();target.write_bytes(original+b'\n')
             try:

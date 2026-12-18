@@ -27,7 +27,23 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = "hepta.hia.unified-candidate.v1"
+SELECTED_SCHEMA = "hepta.hia.unified-candidate.v2"
+SELECTION_SCHEMA = "hepta.hia.worker-selection.v1"
 PINS = frozenset({"worker_sha256", "backend_sha256", "catalog_sha256"})
+SELECTION_FIELDS = frozenset({"native_helpers_manifest", "native_helpers_sha256",
+    "selfhost_compiler_manifest", "selfhost_compiler_sha256",
+    "selfhost_delivery_profile", "selfhost_execution_profile"})
+DELIVERY_EXECUTION = {
+    "selfhost-scalar-shared-v1": "selfhost-scalar-shared-execution-v1",
+    "selfhost-scalar-leaf-v1": "selfhost-scalar-leaf-execution-v1",
+}
+RESOURCE_GROUPS = (
+    "NATIVE_SOURCE_FILES", "SOURCE_BUILD_FILES", "COMPILER_BUILD_FILES",
+    "SCALAR_LEAF_BUILD_FILES", "PUBLICATION_BUILD_FILES", "BACKEND_BUILD_FILES",
+    "EMITTER_BUILD_FILES", "BYTE_WRAPPER_BUILD_FILES", "MACHINE_OBJECT_BUILD_FILES",
+    "EXECUTION_OBSERVATION_BUILD_FILES", "CONTINUATION_BUILD_FILES",
+    "OBJECT_VALIDATION_FILES",
+)
 REQUIRED_WORKER_DOCS = frozenset({"HIA_AGENT_NATIVE_TOOL_CATALOG.json", "HIA_AGENT_ASSEMBLY.md", "HIA_PROGRAM.md"})
 TRANSPORT = "tools/hia_agent_native_transport.py"
 OWNER_TOOLS = frozenset({"host_list", "effective_config", "process_start", "process_status",
@@ -114,11 +130,52 @@ def read_json(path, label, expected=None):
     return decode(raw), metadata
 
 
-def validate_pins(value):
-    if (type(value) is not dict or set(value) != PINS
+def validate_selection(value):
+    """Only the worker's explicit, versioned producer selections are admitted."""
+    if (type(value) is not dict or set(value) - SELECTION_FIELDS
+            or any(type(item) is not str for item in value.values())):
+        raise ValueError("worker selection has unknown fields or non-string values")
+    for prefix in ("native_helpers", "selfhost_compiler"):
+        path, digest = prefix + "_manifest", prefix + "_sha256"
+        if (path in value) != (digest in value):
+            raise ValueError("worker selection manifest and SHA256 must be paired")
+        if path in value and (not normal_path(value[path])
+                or not re.fullmatch(r"[0-9a-f]{64}", value[digest])):
+            raise ValueError("worker selection requires a normal path and exact SHA256")
+    delivery, execution = value.get("selfhost_delivery_profile"), value.get("selfhost_execution_profile")
+    if delivery is not None and (delivery not in DELIVERY_EXECUTION
+            or "selfhost_compiler_manifest" not in value):
+        raise ValueError("unknown selfhost delivery profile or missing compiler selection")
+    if execution is not None and (delivery is None or DELIVERY_EXECUTION.get(delivery) != execution):
+        raise ValueError("selfhost execution requires its matching versioned delivery profile")
+    return copy.deepcopy(value)
+
+
+def profile_selection(profile):
+    return validate_selection({key: profile[key] for key in SELECTION_FIELDS if key in profile})
+
+
+def candidate_selection(candidate):
+    """Legacy candidates cannot acquire optional producer authority implicitly."""
+    if candidate.get("schema") == SCHEMA and "worker_selection" not in candidate:
+        return {}
+    value = candidate.get("worker_selection")
+    if (candidate.get("schema") != SELECTED_SCHEMA or type(value) is not dict
+            or set(value) != {"schema", "options"} or value["schema"] != SELECTION_SCHEMA
+            or not value["options"]):
+        raise ValueError("unsupported candidate worker selection schema")
+    return validate_selection(value["options"])
+
+
+def validate_pins(value, *, selection=None):
+    selection = validate_selection({} if selection is None else selection)
+    expected = PINS | ({"native_helpers_sha256"} if "native_helpers_manifest" in selection else set())
+    if (type(value) is not dict or set(value) != expected
             or any(type(item) is not str or not re.fullmatch(r"[0-9a-f]{64}", item)
                    for item in value.values())):
         raise ValueError("complete worker/backend/catalog SHA256 identities required")
+    if "native_helpers_sha256" in expected and value["native_helpers_sha256"] != selection["native_helpers_sha256"]:
+        raise ValueError("observed native helper SHA256 differs from its explicit selection")
     return value
 
 
@@ -178,7 +235,7 @@ def worker_inventory(root):
     for path in sorted((root / "hepta").rglob("*")):
         if path.is_symlink():
             raise ValueError("worker source cannot contain symbolic links")
-        if path.suffix == ".py":
+        if path.suffix == ".py" and path.relative_to(root / "hepta").parts[0] != "_data":
             raw, _ = snapshot(path, "worker source", 16 * 1024 * 1024)
             entries[path.relative_to(root).as_posix()] = sha256(raw)
     contract, _ = snapshot(root / "hepta/hia_agent_contract.py", "worker identity contract")
@@ -186,6 +243,11 @@ def worker_inventory(root):
         path = root / "docs" / filename
         raw, _ = snapshot(path, "worker language contract")
         entries[path.relative_to(root).as_posix()] = sha256(raw)
+    for relative in resource_documents(contract):
+        raw, _ = snapshot(root / relative, "worker native/build resource", 16 * 1024 * 1024)
+        if relative in entries:
+            raise ValueError("worker resource inventory repeats an existing source")
+        entries[relative] = sha256(raw)
     if "hepta/hia_agent_worker.py" not in entries or "hepta/hia_agent_store.py" not in entries:
         raise ValueError("selected source lacks the actual HIA worker")
     return entries
@@ -212,17 +274,41 @@ def discovery_documents(source):
     return tuple(documents)
 
 
+def resource_documents(source):
+    """Read only known literal build-resource groups from the pinned contract."""
+    groups = {}
+    for node in ast.parse(source).body:
+        targets = node.targets if isinstance(node, ast.Assign) else ([node.target] if isinstance(node, ast.AnnAssign) else [])
+        for target in targets:
+            if isinstance(target, ast.Name) and target.id in RESOURCE_GROUPS:
+                if target.id in groups:
+                    raise ValueError("worker resource inventory is redefined")
+                groups[target.id] = ast.literal_eval(node.value)
+    resources = []
+    for name in RESOURCE_GROUPS:
+        values = groups.get(name, ())
+        if (type(values) not in (tuple, list) or len(values) > 2048
+                or any(type(path) is not str or not re.fullmatch(
+                    r"(?:examples/hia_bootstrap/[A-Za-z0-9_-]+\.hepta|docs/[A-Za-z0-9_-]+\.json|tools/[A-Za-z0-9_-]+\.(?:py|S))", path)
+                    for path in values)):
+            raise ValueError("worker resources must be bounded literal contract paths")
+        resources.extend(values)
+    if len(resources) > 4096 or len(resources) != len(set(resources)):
+        raise ValueError("worker resource inventory is oversized or repeats a path")
+    return tuple(resources)
+
+
 def worker_matches_commit(root, revision, entries):
     """Do not let assume-unchanged/ignored source masquerade as an exact revision."""
     rows = git(root, "ls-tree", "-r", "-z", revision, "--", "hepta",
-               *(path for path in entries if path.startswith("docs/"))).split("\0")
+               *(path for path in entries if not path.startswith("hepta/"))).split("\0")
     blobs = {}
     for row in rows:
         if not row:
             continue
         metadata, path = row.split("\t", 1)
         mode, kind, value = metadata.split()
-        if path.startswith("hepta/") and not path.endswith(".py"):
+        if path.startswith("hepta/") and (not path.endswith(".py") or path.startswith("hepta/_data/")):
             continue
         if kind != "blob" or mode not in ("100644", "100755"):
             return False
@@ -245,17 +331,51 @@ def require_uncached_worker_source(root):
             raise ValueError("worker source contains a bytecode cache or binary shadow module; use a fresh source checkout")
 
 
-def installed_pins(root, python):
+def validate_selected_manifests(selection):
+    """Bind selector versions before the worker validates full executable custody."""
+    for prefix in ("native_helpers", "selfhost_compiler"):
+        if prefix + "_manifest" not in selection:
+            continue
+        value, _ = read_json(Path(selection[prefix + "_manifest"]), "selected " + prefix,
+                             selection[prefix + "_sha256"])
+        if type(value) is not dict:
+            raise ValueError("selected producer manifest must be an object")
+        if prefix == "native_helpers":
+            if value.get("schema") not in {"hepta.hia.native-helpers.v1", "hepta.hia.native-helpers.v2", "hepta.hia.native-helpers.v3"}:
+                raise ValueError("unsupported native helper manifest version")
+        else:
+            leaf = selection.get("selfhost_delivery_profile") == "selfhost-scalar-leaf-v1"
+            expected = (("hepta.hia.native-scalar-leaf-producer.v1", "hepta.hia.native-pure-u8-leaf-producer.x86_64.v1", "elf-relocatable")
+                        if leaf else ("hepta.hia.program-selfhost-compiler.v1", "hepta.hia.program.selfhost-elf-linux-x86_64.v1", "elf"))
+            if (tuple(value.get(key) for key in ("schema", "profile", "output_profile")) != expected
+                    or value.get("target") != "x86_64-unknown-linux-gnu"):
+                raise ValueError("compiler manifest version/profile differs from selected producer")
+
+
+def installed_pins(root, python, *, selection=None):
     """Run only the installed worker's non-mutating manifest entry point."""
     require_uncached_worker_source(root)
+    selection = validate_selection({} if selection is None else selection)
+    validate_selected_manifests(selection)
+    args = [str(absolute_path(python)), "-B", "-E", "-s", "-m", "hepta.hia_agent_worker",
+            "--installation-manifest"]
+    for field, flag in (
+            ("native_helpers_manifest", "--native-helpers-manifest"),
+            ("native_helpers_sha256", "--expected-native-helpers-sha256"),
+            ("selfhost_compiler_manifest", "--selfhost-compiler-manifest"),
+            ("selfhost_compiler_sha256", "--selfhost-compiler-sha256"),
+            ("selfhost_delivery_profile", "--selfhost-delivery-profile"),
+            ("selfhost_execution_profile", "--selfhost-execution-profile")):
+        if field in selection:
+            args.extend([flag, selection[field]])
     result = subprocess.run(
-        [str(absolute_path(python)), "-B", "-E", "-s", "-m", "hepta.hia_agent_worker",
-         "--installation-manifest"], cwd=root, capture_output=True, timeout=60,
+        args, cwd=root, capture_output=True, timeout=60,
     )
     if result.returncode:
         # Worker stderr is deliberately not copied into a public qualification.
         raise ValueError("selected worker installation-manifest command failed")
-    return validate_pins(decode(result.stdout))
+    validate_selected_manifests(selection)
+    return validate_pins(decode(result.stdout), selection=selection)
 
 
 def normal_path(value):
@@ -271,7 +391,7 @@ def inside(path, roots):
 
 
 def validate_config(config, pins):
-    """Check HIA's profile boundary; Rust still validates the complete policy."""
+    """Check policy before measurement (pins=None), then bind the actual pins."""
     if type(config) is not dict or type(config.get("hia_worker")) is not dict:
         raise ValueError("existing runtime configuration with hia_worker is required")
     profile = copy.deepcopy(config["hia_worker"])
@@ -280,11 +400,14 @@ def validate_config(config, pins):
     profile.setdefault("memory_max_bytes", 1024**3)
     expected = PINS | {"host", "python_executable", "working_directory", "state_root",
                        "artifact_roots", "timeout_seconds", "memory_max_bytes"}
-    if set(profile) != expected:
+    if not expected <= set(profile) or set(profile) - expected - SELECTION_FIELDS:
         raise ValueError("HIA worker profile has missing or unknown fields")
-    validate_pins({key: profile[key] for key in PINS})
-    if any(profile[key] != pins[key] for key in PINS):
-        raise ValueError("configured source pin differs from the selected worker")
+    selection = profile_selection(profile)
+    if pins is not None:
+        validate_pins(pins, selection=selection)
+        validate_pins({key: profile[key] for key in pins}, selection=selection)
+        if any(profile[key] != pins[key] for key in pins):
+            raise ValueError("configured source pin differs from the selected worker")
     host_name = profile["host"]
     if type(host_name) is not str or not re.fullmatch(r"[A-Za-z0-9._@-]{1,128}", host_name):
         raise ValueError("configured worker host alias is invalid")
@@ -308,6 +431,12 @@ def validate_config(config, pins):
     if (state == "/" or not inside(state, host.get("allowed_write_path_prefixes", []))
             or inside(state, [source]) or inside(source, [state])):
         raise ValueError("HIA state requires a writable private root disjoint from source")
+    for key in ("native_helpers_manifest", "selfhost_compiler_manifest"):
+        if key in selection:
+            path = selection[key]
+            if (not inside(path, host.get("allowed_read_path_prefixes", []))
+                    or inside(path, host.get("protected_path_prefixes", [])) or inside(path, [state])):
+                raise ValueError("selected manifest must be readable outside protected roots and mutable state")
     cwd_roots = host.get("allowed_cwd_prefixes", [])
     if cwd_roots and not inside(source, cwd_roots):
         raise ValueError("HIA installation exceeds its host execution roots")
@@ -323,11 +452,17 @@ def prepare(hepta_root, hepta_revision, runtime_revision, config_path, python,
         "hepta": source_identity(hepta_root, hepta_revision, allow_dirty=allow_dirty),
         "runtime": source_identity(runtime_root, runtime_revision),
     }
+    config, config_input = read_json(config_path, "input runtime configuration")
+    profile = validate_config(config, None)
+    if (profile["working_directory"] != str(absolute_path(hepta_root))
+            or profile["python_executable"] != str(absolute_path(python))):
+        raise ValueError("measured source and interpreter must match the configured worker")
+    selection = profile_selection(profile)
     entries = worker_inventory(hepta_root)
-    pins = installed_pins(hepta_root, python)
     exact_worker = worker_matches_commit(hepta_root, hepta_revision, entries)
     if not exact_worker and not allow_dirty:
         raise ValueError("actual worker files differ from the selected commit")
+    pins = installed_pins(hepta_root, python, selection=selection)
     if pins["worker_sha256"] != sha256(canonical(entries)):
         raise ValueError("worker manifest differs from the independently measured source inventory")
     runtime_catalog, _ = snapshot(runtime_root / "src/mcp/hia_tool_catalog.json", "runtime HIA catalog")
@@ -340,9 +475,6 @@ def prepare(hepta_root, hepta_revision, runtime_revision, config_path, python,
     transport_matches = blob_sha(transport) == git(hepta_root, "rev-parse", hepta_revision + ":" + TRANSPORT).strip()
     if not transport_matches and not allow_dirty:
         raise ValueError("HIA transport differs from the selected source commit")
-    config, config_input = read_json(config_path, "input runtime configuration")
-    if type(config) is not dict or type(config.get("hia_worker")) is not dict:
-        raise ValueError("configuration must explicitly select the existing HIA worker host and roots")
     config = copy.deepcopy(config)
     config["hia_worker"].update(pins)
     profile = validate_config(config, pins)
@@ -354,7 +486,8 @@ def prepare(hepta_root, hepta_revision, runtime_revision, config_path, python,
     configuration = json_bytes(config)
     pair = {"hepta_commit": hepta_revision, "runtime_commit": runtime_revision, "installation": pins}
     candidate = {
-        "schema": SCHEMA, "source_pair": pair, "source_pair_sha256": sha256(canonical(pair)),
+        "schema": SELECTED_SCHEMA if selection else SCHEMA,
+        "source_pair": pair, "source_pair_sha256": sha256(canonical(pair)),
         "source": identities,
         "source_qualified": exact_worker and transport_matches and all(item["clean"] for item in identities.values()),
         "worker_matches_commit": exact_worker,
@@ -364,22 +497,25 @@ def prepare(hepta_root, hepta_revision, runtime_revision, config_path, python,
         "input_configuration_sha256": config_input["sha256"],
         "worker_profile_sha256": sha256(canonical(profile)),
         "catalog_verified_against_actual_server": False, "production_deployed": False,
-        "pin_scope": "Installed Python and language-contract bytes; interpreter, OS and binary build provenance are not attested",
+        "pin_scope": "Installed source/build-resource bytes and explicit producer/helper selection; interpreter, OS and binary build provenance are not attested",
     }
+    if selection:
+        candidate["worker_selection"] = {"schema": SELECTION_SCHEMA, "options": selection}
     return candidate, configuration
 
 
 def load_candidate(path, expected, config_path):
     candidate, metadata = read_json(path, "unified candidate", expected)
-    if type(candidate) is not dict or candidate.get("schema") != SCHEMA:
+    if type(candidate) is not dict or candidate.get("schema") not in {SCHEMA, SELECTED_SCHEMA}:
         raise ValueError("unsupported unified candidate schema")
+    selection = candidate_selection(candidate)
     if candidate.get("source_qualified") is not True:
         raise ValueError("development candidate cannot qualify an installation")
     pair = candidate.get("source_pair")
     if (type(pair) is not dict or set(pair) != {"hepta_commit", "runtime_commit", "installation"}
             or sha256(canonical(pair)) != candidate.get("source_pair_sha256")):
         raise ValueError("source-pair identity is inconsistent")
-    pins = validate_pins(pair["installation"])
+    pins = validate_pins(pair["installation"], selection=selection)
     for name in ("hepta", "runtime"):
         identity = candidate["source"][name]
         if identity != source_identity(Path(identity["root"]), pair[name + "_commit"]):
@@ -407,6 +543,10 @@ def load_candidate(path, expected, config_path):
     profile = validate_config(config, pins)
     if sha256(canonical(profile)) != candidate["worker_profile_sha256"]:
         raise ValueError("worker profile identity is inconsistent")
+    if profile_selection(profile) != selection or profile["working_directory"] != str(hepta_root):
+        raise ValueError("candidate selection differs from the configured worker")
+    if selection and installed_pins(hepta_root, Path(profile["python_executable"]), selection=selection) != pins:
+        raise ValueError("selected worker installation changed after preparation")
     return candidate, metadata, config_metadata
 
 
@@ -429,7 +569,9 @@ def complete_tools(value):
 
 def verify_captures(candidate, tools_value, worker_manifest, full_contract):
     pins = candidate["source_pair"]["installation"]
-    if validate_pins(worker_manifest) != pins:
+    selection = candidate_selection(candidate)
+    validate_pins(pins, selection=selection)
+    if validate_pins(worker_manifest, selection=selection) != pins:
         raise ValueError("observed worker installation differs from the selected source pair")
     tools = complete_tools(tools_value)
     full_contract.verify(tools)
@@ -458,6 +600,7 @@ def probe(candidate, config_path, binary, binary_sha256, full_contract, *, timeo
     transport = importlib.util.module_from_spec(spec)
     exec(compile(transport_bytes, str(hepta_root / TRANSPORT), "exec"), transport.__dict__)
     pins = candidate["source_pair"]["installation"]
+    selection = candidate_selection(candidate)
     client = transport.MCPStdio([str(binary), "mcp", "--runtime-config", str(config_path)],
                                 cwd=_runtime_root, timeout=timeout)
     with closing(client.process.stdout), client:
@@ -485,7 +628,7 @@ def probe(candidate, config_path, binary, binary_sha256, full_contract, *, timeo
         manifest = decode(raw)
         if manifest.get("schema") != "hepta.hia.agent.manifest.v1":
             raise ValueError("live HIA manifest schema is unsupported")
-        worker_manifest = validate_pins(manifest.get("installation"))
+        worker_manifest = validate_pins(manifest.get("installation"), selection=selection)
         checks = verify_captures(candidate, tools, worker_manifest, full_contract)
         transcript = client.protocol_records
     read_pinned(binary, binary_sha256, "runtime binary after probe", 512 * 1024 * 1024)
@@ -603,7 +746,8 @@ def main(argv=None):
                 evidence = {"origin": "actual_configured_stdio_mcp", "runtime_binary": binary_metadata,
                             "captures": {path: sha256(raw) for path, raw in files.items()}}
             load_candidate(args.candidate, args.candidate_sha256, args.config)
-            result = {"schema": "hepta.hia.candidate-preflight.v1", "status": "passed",
+            result = {"schema": ("hepta.hia.candidate-preflight.v2" if candidate["schema"] == SELECTED_SCHEMA
+                                 else "hepta.hia.candidate-preflight.v1"), "status": "passed",
                       "source_pair_sha256": candidate["source_pair_sha256"],
                       "candidate_sha256": metadata["sha256"],
                       "configuration_sha256": config_metadata["sha256"],

@@ -59,6 +59,12 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_final_image
       - name: Explicit ARM64 object proof selection and non-solving custody controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls
+      - name: Explicit candidate selections, retained ARM64 bytes and native leaf v2 source controls
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_candidate_preflight
+          tests.test_hia_arm64_scalar_subjects
+          tests.test_hia_scalar_leaf_immediates_native.NativeImmediateSourceTests
       - name: Explicit v8 leaf original identity and projection refusal controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_v8_leaf_translation.V8LeafSourceTests
       - name: Explicit execution request identity source controls
@@ -474,10 +480,12 @@ jobs:
       - name: HIA-owned scalar leaf frame, independent bytes and full-RAX gates
         env:
           HEPTA_HIA_SOURCE_BUILD_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_LEAF_V2_EVIDENCE: ${{ runner.temp }}/hia-leaf-v2-fixture
         run: >-
           python -B tools/run_hia_unittest_gate.py
           tests.test_hia_scalar_leaf_native
           tests.test_hia_scalar_leaf_frame_native
+          tests.test_hia_scalar_leaf_immediates_native
           tests.test_hia_agent_native_scalar_leaf
       - name: Native applications and actual Core memory controls
         run: |
@@ -1277,6 +1285,7 @@ jobs:
             ${{ runner.temp }}/hia-cli-native/
             ${{ runner.temp }}/hia-cold.cold/
             ${{ runner.temp }}/hia-cold.json
+            ${{ runner.temp }}/hia-leaf-v2-fixture/
             ${{ runner.temp }}/hia-core-loan-post-cold/
             ${{ runner.temp }}/hia-complete-modular-chain/
             ${{ runner.temp }}/hia-complete-modular-behavior/
