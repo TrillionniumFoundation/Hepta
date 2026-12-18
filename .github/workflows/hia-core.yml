@@ -23,6 +23,8 @@ jobs:
           python -I -B experiments/hia_compiler_modules_v5_workspace/test_source_owner_admission.py
       - name: Core loan authoring behavior and original capacity controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_authoring_return_tails
+      - name: Complete current-cold generation input and no-fallback controls
+        run: python -B tools/run_hia_unittest_gate.py experiments.hia_compiler_owners_modular.test_cold_chain_inputs
       - name: Fixed V5 authoring preservation and drift refusal controls
         run: python -B tools/run_hia_unittest_gate.py experiments.hia_compiler_owners_modular.test_fixed_authoring
       - name: Regenerate the separate complete-owner operation source
@@ -290,15 +292,15 @@ jobs:
           --output "$RUNNER_TEMP/hia-workspace-source-qualification"
       - name: Complete four-owner modular reproduction through three generations
         run: >-
-          python -I -B experiments/hia_compiler_owners_modular/run_chain.py
-          --development-compiler "$RUNNER_TEMP/hia-workspace-source-qualification/owners-build/compiler.image.bin"
+          python -I -B experiments/hia_compiler_owners_modular/run_cold_chain.py
+          --cold-report "$RUNNER_TEMP/hia-cold.json"
           --output "$RUNNER_TEMP/hia-complete-modular-chain"
       - name: Third-generation owner behavior and full-width arithmetic traps
         run: |
           set -euo pipefail
           chain_report_sha256=$(sha256sum "$RUNNER_TEMP/hia-complete-modular-chain/chain.json" | cut -d ' ' -f 1)
           source_build_report_sha256=$(sha256sum "$RUNNER_TEMP/hia-workspace-source-qualification/owners-build/build-report.json" | cut -d ' ' -f 1)
-          python -I -B experiments/hia_compiler_owners_modular/run_behavior.py \
+          python -I -B experiments/hia_compiler_owners_modular/run_cold_behavior.py \
             --chain "$RUNNER_TEMP/hia-complete-modular-chain" \
             --chain-report-sha256 "$chain_report_sha256" \
             --original-owners-build "$RUNNER_TEMP/hia-workspace-source-qualification/owners-build" \
