@@ -51,6 +51,22 @@ class SlotLedgerReceipt:
     raw: bytes
 
 
+@dataclass(frozen=True)
+class NativeSlotSnapshot:
+    """The original opcode-2 result and its one SQLite connection."""
+    snapshot: dict
+    present: bool
+    provenance: dict
+    receipt: bytes
+    owner: object
+    connection: object
+
+    def __iter__(self):
+        yield self.snapshot
+        yield self.present
+        yield self.provenance
+
+
 class NativeSlotLedger(NativeHiaJsonImage):
     """Immutable admitted code; each caller supplies private operation state."""
     def transition(self, request: bytes, state=None) -> SlotLedgerReceipt:
@@ -272,7 +288,10 @@ class NativeSlotLedgerStore:
     def snapshot_observation(self, slot):
         return self._snapshot(slot, observation=True)
 
-    def _snapshot(self, slot, *, observation):
+    def snapshot_result_observation(self, slot):
+        return self._snapshot(slot, observation=True, retain_receipt=True)
+
+    def _snapshot(self, slot, *, observation, retain_receipt=False):
         from .hia_agent_store import decode_data, wire
         db = self.store.db
         row = self._execute(db, 'SELECT * FROM slots WHERE name=?', (slot,)).fetchone()
@@ -302,6 +321,8 @@ class NativeSlotLedgerStore:
         # against the actual request. Keep this receipt local to this snapshot.
         provenance = {'schema': SCHEMA, **self.image._observation_identity(),
                       'opcode': 2, 'receipt_sha256': sha256(receipt.raw).hexdigest()}
+        if retain_receipt:
+            return NativeSlotSnapshot(snapshot, present, provenance, receipt.raw, self, db)
         return snapshot, present, provenance
 
     def validate_u64(self, value, label):
