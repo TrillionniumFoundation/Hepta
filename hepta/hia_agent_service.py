@@ -216,6 +216,8 @@ class HIAAgentService:
             self.hosted_scalar.check_selection()
         from .hia_candidate_budget_native import selected_candidate_budget, NativeCandidateBudgetStore
         from .hia_slot_ledger_native import selected_slot_ledger, NativeSlotLedgerStore
+        from .hia_slot_result_native import selected_slot_result
+        self._slot_result = selected_slot_result()
         candidate_budget_image = selected_candidate_budget()
         slot_ledger_image = selected_slot_ledger()
         self.catalog, self.catalog_sha256 = catalog()
@@ -2721,6 +2723,8 @@ class HIAAgentService:
 
     def _slot_status_snapshot(self, slot):
         if self._slot_ledger is not None:
+            if self._slot_result is not None:
+                return self._slot_ledger.snapshot_result_observation(slot)
             return self._slot_ledger.snapshot_observation(slot)
         snapshot, present = self._reference_slot_snapshot_with_presence(slot)
         return snapshot, present, None
@@ -2728,8 +2732,14 @@ class HIAAgentService:
     def _hia_slot_status(self, args):
         # The same read transaction captures row presence and any native entry
         # receipt; a second query must not reinterpret an earlier snapshot.
-        snapshot, present, ledger_observation = self._observe_slot(
+        observed = self._observe_slot(
             args["target_slot"], self._slot_status_snapshot)
+        if self._slot_result is not None:
+            return self._slot_result.render(self, args, observed)
+        return self._reference_slot_status_result(args, observed)
+
+    def _reference_slot_status_result(self, args, observed):
+        snapshot, present, ledger_observation = observed
         keys(snapshot, ("target_slot", "current", "active_artifact", "context",
                         "in_flight_leases", "snapshot_is_adoption_authority"),
              label="slot observation")
