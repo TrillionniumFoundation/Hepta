@@ -61,6 +61,22 @@ def build_profiles():
             "compiler_host": "Linux x86-64 LP64",
             "input_scope": "bounded primitive Core v8/v9 with scalar exports",
             "support_contract": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+            "compiler_families": {
+                "classic-v1": {
+                    "manifest_schema": selfhost.SCHEMA,
+                    "source_files": list(selfhost.SOURCE_FILES),
+                    "selection": "explicit operator-pinned manifest",
+                },
+                selfhost.KEYWORD_FAMILY: {
+                    "manifest_schema": selfhost.KEYWORD_SCHEMA,
+                    "source_files": list(selfhost.KEYWORD_SOURCE_FILES),
+                    "selection": "explicit operator-pinned manifest",
+                    "builder_admission": "same-source cold predecessor and completed keyword qualification",
+                    "complete_initialized_bundle_required": True,
+                    "consumer_replays_qualification": False,
+                    "classic_fallback": False,
+                },
+            },
             "max_source_bytes": selfhost.MAX_SOURCE_BYTES,
             "max_core_wire_bytes": selfhost.MAX_INPUT_BYTES,
             "max_artifact_bytes": selfhost.MAX_OBJECT_BYTES,
@@ -210,3 +226,54 @@ def build_core(program, output, *, backend="native", kind="object", linker=None,
     return build_program_machine(verify_core(program), output, kind=kind,
                                  linker="ld" if linker is None else linker,
                                  **options)
+
+
+
+def build_core_pipeline_object(program, output_directory, *, source_root, manifest,
+                               manifest_sha256, timeout_seconds=20,
+                               target="x86_64-unknown-linux-gnu", kind="object",
+                               linker=None, machine_plan=None, foreign_buffer_exports=()):
+    """Explicit source-export primitive-v8 object build, separate from five profiles.
+
+    output_directory must be new; success retains core.o and the complete
+    workspace.receipt.json. This does not add a CLI/Agent/installed backend or
+    execute the generated object. The operator pins an existing complete
+    pipeline build.json; this call never builds or repairs a compiler.
+    """
+    import time
+    started = time.monotonic()
+    import math
+    if (type(timeout_seconds) not in (int, float) or not 0 < timeout_seconds <= 20
+            or not math.isfinite(timeout_seconds)):
+        raise ValueError("complete pipeline timeout must be finite and in (0,20] seconds")
+    deadline = started + timeout_seconds
+    # Import time is charged to the same public-call deadline.
+    from .hia_complete_pipeline_source import _build_core_pipeline_object
+    return _build_core_pipeline_object(
+        program, output_directory, source_root=source_root, manifest=manifest,
+        manifest_sha256=manifest_sha256, deadline=deadline, target=target, kind=kind,
+        linker=linker, machine_plan=machine_plan, foreign_buffer_exports=foreign_buffer_exports)
+
+
+def build_scalar_record_pipeline_object(program, output_directory, *, source_root,
+                                        manifest, manifest_sha256, timeout_seconds=20,
+                                        target="x86_64-unknown-linux-gnu", kind="object"):
+    """Explicit native record lowering followed by the unchanged primitive pipeline.
+
+    Accepts original composite-v4 JSON in the documented scalar-record subset.
+    The independently pinned operator bundle must include all native owners
+    and the same-cold primitive pipeline. No default profile, CLI, installed or
+    Agent selection changes. Success creates an object and its complete receipt;
+    it does not execute that object or prove compiler/machine refinement.
+    """
+    import time
+    started = time.monotonic()
+    import math
+    if (type(timeout_seconds) not in (int, float) or not 0 < timeout_seconds <= 20
+            or not math.isfinite(timeout_seconds)):
+        raise ValueError("scalar record pipeline timeout must be finite and in (0,20] seconds")
+    deadline = started + timeout_seconds
+    from .hia_scalar_record_pipeline_source import _build_scalar_record_pipeline_object
+    return _build_scalar_record_pipeline_object(program, output_directory,
+        source_root=source_root, manifest=manifest, manifest_sha256=manifest_sha256,
+        deadline=deadline, target=target, kind=kind)

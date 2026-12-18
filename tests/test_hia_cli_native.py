@@ -657,6 +657,10 @@ class CliNativeTests(unittest.TestCase):
             ["edit-batch-apply", "program.core.hepta", "--query", "batch.json", "--response", "batch-response.json"],
         ]
         cases += [["catalog", "--schema", schema] for schema in PRIMITIVE_PROFILES]
+        # Exercise both explicit input formats through every ordinary native action.
+        cases += [["program.hepta" if item in {"program.core.hepta", "雪.hia"} else item
+                   for item in argv] for argv in cases
+                  if any(item in {"program.core.hepta", "雪.hia"} for item in argv)]
         output_actions = {"import-assembly", "render-assembly", "normalize", "patch",
                           "edit-query", "edit-apply", "edit-batch-query", "edit-batch-apply"}
         cases += [argv + ["-o", "published"] for argv in cases if argv[0] in output_actions]

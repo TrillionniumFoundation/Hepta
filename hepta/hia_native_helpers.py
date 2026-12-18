@@ -51,6 +51,7 @@ HELPERS = {
     "HEPTA_HIA_EXECUTION_BUDGET_MANIFEST": ("hia_execution_budget_native", "NativeExecutionBudgetImage"),
     "HEPTA_HIA_CANDIDATE_BUDGET_MANIFEST": ("hia_candidate_budget_native", "NativeCandidateBudgetImage"),
     "HEPTA_HIA_SLOT_LEDGER_MANIFEST": ("hia_slot_ledger_native", "NativeSlotLedger"),
+    "HEPTA_HIA_SLOT_RESULT_MANIFEST": ("hia_slot_result_native", "NativeSlotResult"),
     "HEPTA_HIA_RETIREMENT_STATE_MANIFEST": ("hia_retirement_state_native", "NativeRetirementImage"),
 }
 # The ordinary CLI and Agent use different methods on the same patch image.
@@ -220,6 +221,9 @@ class NativeHelpersBinding:
             entries[entry["selector"]] = (_path(entry["manifest_path"], bundle.path.parent), entry["manifest_sha256"])
         # Refuse an incomplete transitive executable set before importing any
         # selected adapter or creating any executable mapping.
+        if ("HEPTA_HIA_SLOT_RESULT_MANIFEST" in entries
+                and "HEPTA_HIA_SLOT_LEDGER_MANIFEST" not in entries):
+            raise ValueError("native slot result requires its native ledger helper")
         patch_entry = entries.get("HEPTA_HIA_CORE_PATCH_MANIFEST")
         admission_entry = entries.get("HEPTA_HIA_CORE_ADMISSION_MANIFEST")
         if patch_entry is not None and (admission_entry is None

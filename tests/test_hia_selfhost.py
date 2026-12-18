@@ -205,11 +205,15 @@ end
             self.assertEqual(ast.dump(nodes[name]),ast.dump(ast.parse(fragment).body[0]))
         self.assertLess(len(WORDS)+300,1<<32)
         allowed={0,8,24,40,56,80,88,96,104,112,120,136,224,240,248}
-        # Only these four name-field reads have the separately reviewed zero-high
-        # writer/range invariant. They do not expand the scanner offset whitelist.
+        # These functions have the reviewed private name-field reads. The value
+        # interner also retains its original scanner error read at offset 40.
+        # This exact inventory does not expand the scanner offset whitelist.
         name_calls={
             'same_identifier': ('state_get32(w, 456)', 'state_get32(w, base)'),
             'lookup_identifier': ('state_get32(w, 472)', 'state_get32(w, record + 16)'),
+            'read_value_name': ('state_get32(w, 40)', 'state_get32(w, 472)',
+                                'state_get32(w, 480)',
+                                'state_get32(w, 456)', 'state_get32(w, base + 16)'),
         }
         expected_names={name: sorted(ast.dump(ast.parse(call,mode='eval').body)
                                     for call in calls)
@@ -243,7 +247,13 @@ end
                 ('lookup_identifier','state_get32(w, 472)','state_get32(w, 480)'),
                 ('lookup_identifier','state_get32(w, record + 16)','state_get32(w, record + 24)'),
                 ('same_identifier','state_get32(w, 456)','state_get32(o, 456)'),
-                ('same_identifier','state_get32(w, 456)','state_put32(w, 456, 0)')):
+                ('same_identifier','state_get32(w, 456)','state_put32(w, 456, 0)'),
+                ('read_value_name','state_get32(w, 472)','state_get32(w, 464)'),
+                ('read_value_name','state_get32(w, 480)','state_get32(w, 488)'),
+                ('read_value_name','state_get32(w, 456)','state_get32(w, 464)'),
+                ('read_value_name','state_get32(w, base + 16)','state_get32(w, base + 24)'),
+                ('read_value_name','state_get32(w, 456)','state_get32(o, 456)'),
+                ('read_value_name','state_get32(w, 480)','state_put32(w, 480, 0)')):
             changed=deepcopy(nodes)
             matching=[node for node in ast.walk(changed[function])
                       if isinstance(node,ast.Call)
@@ -261,6 +271,134 @@ end
                 check_inventory(changed)
         # Numeric tokens retain the ordinary full-width word at offset16.
         self.assertIn('put(w, 16, value)',source_program())
+
+    def test_value_intern_private_reads_restore_the_complete_original_body(self):
+        import ast,re
+        from tools.generate_hia_selfhost import source_program
+        from tools.hia_selfhost_names import SOURCE as names_source
+        fragment=re.search(r'\ndef read_value_name\(.*?(?=\ndef |\Z)',names_source,re.S).group()
+        for call in ('get(w, 472)','get(w, 480)','get(w, 456)','get(w, base + 16)'):
+            bounded_call=call.replace('get(','state_get32(',1)
+            self.assertEqual(fragment.count(bounded_call),1)
+            fragment=fragment.replace(bounded_call,call,1)
+        self.assertEqual(len(fragment.encode()),952)
+        self.assertEqual(sha256(fragment.encode()).hexdigest(),
+            '26f483a939a7b54697c123d98df9733656cc5e8efa85e413ce62ed99982c7ed9')
+        functions={n.name:n for n in ast.parse(source_program()).body}
+        writers={456:[],472:[],480:[]}
+        for name,fn in functions.items():
+            for node in ast.walk(fn):
+                if (isinstance(node,ast.Call) and isinstance(node.func,ast.Name)
+                        and node.func.id in {'put','state_put32','store'}
+                        and len(node.args)>1 and isinstance(node.args[0],ast.Name)
+                        and node.args[0].id=='w' and isinstance(node.args[1],ast.Constant)
+                        and node.args[1].value in writers):
+                    writers[node.args[1].value].append((name,ast.unparse(node)))
+        self.assertEqual({at:sorted(rows) for at,rows in writers.items()}, {
+            456:[('identifier','put(w, 456, begin)'),
+                 ('validate_exports','put(w, 456, get(w, record))')],
+            472:[('identifier','put(w, 472, h)'),
+                 ('validate_exports','put(w, 472, get(w, record + 16))')],
+            480:[('parse_function','put(w, 480, 0)'),
+                 ('read_value_name','put(w, 480, index + 1)')]})
+        parse=ast.unparse(functions['parse_function'])
+        self.assertLess(parse.index('put(w, 480, 0)'),
+                        parse.index('fill_range(w, 955152, 49152, 0)'))
+        self.assertLess(parse.index('fill_range(w, 955152, 49152, 0)'),
+                        parse.index('parse_params(s, w, 1)'))
+        # expect is shared with header punctuation. Preserve its exact dispatch
+        # and inspect each actual literal kind instead of inventing a value
+        # read on every header-token call.
+        dispatch=ast.parse('if kind == 256 or kind == 260:\n'
+                           '    return read_value_name(s, w, kind)').body[0]
+        self.assertEqual(ast.dump(functions['expect'].body[0]),ast.dump(dispatch))
+        remainder=functions['expect'].body[1:]
+        def calls_in(statements):
+            targets=set()
+            for statement in statements:
+                for node in ast.walk(statement):
+                    if not (isinstance(node,ast.Call) and isinstance(node.func,ast.Name)):
+                        continue
+                    if node.func.id=='expect':
+                        self.assertEqual(len(node.args),3)
+                        self.assertIsInstance(node.args[2],ast.Constant)
+                        if node.args[2].value in (256,260):
+                            targets.add('read_value_name')
+                        else:
+                            targets.update(calls_in(remainder))
+                    else:
+                        targets.add(node.func.id)
+            return targets
+        def reachable(seeds,excluded=()):
+            seen=set();pending=list(seeds)
+            while pending:
+                name=pending.pop()
+                if name in seen or name in excluded or name not in functions:
+                    continue
+                seen.add(name)
+                pending.extend(calls_in(functions[name].body))
+            return seen
+        self.assertNotIn('read_value_name',reachable({'compile'},{'parse_function'}))
+        before_clear=[]
+        for statement in functions['parse_function'].body:
+            if ast.unparse(statement)=='fill_range(w, 955152, 49152, 0)':
+                break
+            before_clear.append(statement)
+        else:
+            self.fail('the full per-function table initialization is missing')
+        early_calls=calls_in(before_clear)
+        self.assertNotIn('read_value_name',reachable(early_calls))
+        self.assertIn('read_value_name',reachable(calls_in(
+            ast.parse('expect(s, w, 256)').body)))
+        self.assertEqual(955152+2048*24,1004304)
+        self.assertLessEqual(1004304,1048576)
+
+    def test_value_intern_full_word_writes_match_bounded_reads_in_Core_VM(self):
+        import ast
+        from tools.generate_hia_selfhost import Builder,source_program
+        from tools.hia_selfhost_bulk import Body
+        from hepta.hia_program import execute_program
+        nodes=[n for n in ast.parse(source_program()).body
+               if isinstance(n,ast.FunctionDef) and n.name in {'get','put','state_get32'}]
+        names={n.name:'f'+str(i) for i,n in enumerate(nodes)}
+        signatures={n.name:([a.annotation.id for a in n.args.args],n.returns.id) for n in nodes}
+        functions=[]
+        for node in nodes:
+            b=Builder(node,names,signatures);b.statements(node.body)
+            functions.append(dict(name=names[node.name],params=[b.param(v) for v in b.params],
+                returns=[b.returns],effects=['read','write','trap'],entry='b0',blocks=b.blocks))
+        tail=render_assembly(dict(schema='hepta.hia.program.v8',module='intern_words',
+                                 functions=functions)).split('\n',1)[1]
+        domains=((472,(0,1,255,65535,65536,(1<<32)-1)),
+                 (456,(0,1,65535,(1<<20)-1,1<<20)),
+                 (480,(0,1,255,256,2047,2048)),
+                 (955152+16,(0,1,255,256,2047)),
+                 (955152+2047*24+16,(0,2047)),
+                 (16,((1<<64)-1,)))
+        for at,values in domains:
+            for value in values:
+                with self.subTest(at=at,value=value):
+                    b=Body(0)
+                    owner=b.value('buffer','buffer.new',[b.const('usize',1048576)])
+                    view=b.value('mutbuf','borrow.mut',[owner])
+                    b.effect('buffer.fill',[view,b.const('u8',165)])
+                    b.value('u64','call',[view,b.const('u64',at),b.const('u64',value)],
+                            {'function':names['put']})
+                    narrow=b.value('u64','call',[view,b.const('u64',at)],{'function':names['state_get32']})
+                    wide=b.value('u64','call',[view,b.const('u64',at)],{'function':names['get']})
+                    high=[b.value('u8','buffer.load',[view,b.const('usize',at+i)]) for i in range(4,8)]
+                    b.effect('loan.end',[view]);b.effect('owner.drop',[owner])
+                    source=('hia-asm.v1 hepta.hia.program.v8 intern_words\n'
+                        'fn reference_entry() -> (u64,u64,u8,u8,u8,u8) effects(alloc,read,write,trap) entry(b0)\n'
+                        'block b0()\n'+b.text()+'  ret('+','.join([narrow,wide,*high])+')\nend\n'+tail)
+                    result=execute_program(assemble_program(source),'reference_entry',[])
+                    if at==16:
+                        self.assertEqual(result['values'],[(1<<32)-1,value,255,255,255,255])
+                        self.assertNotEqual(result['values'][0],result['values'][1])
+                    else:
+                        self.assertEqual(result['values'],[value,value,0,0,0,0])
+                    self.assertEqual(result['resources']['live_owners'],0)
+                    self.assertEqual(result['resources']['live_local_loans'],0)
 
     def test_authoring_forwarders_preserve_parallel_values_and_ordered_effects(self):
         import ast

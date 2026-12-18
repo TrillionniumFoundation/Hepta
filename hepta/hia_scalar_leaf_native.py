@@ -141,7 +141,12 @@ def producer_manifest_value(executable, *, compiler_sha256, image_sha256,
 
 
 class _Selection:
+    protocol = wire
+    source_files = SOURCE_FILES
+
     def __init__(self, path, expected_sha256):
+        wire = self.protocol
+        source_files = self.source_files
         _require_host()
         require(_digest(expected_sha256), "exact lowercase manifest SHA256 required")
         manifest = _read(path, MAX_MANIFEST_BYTES)
@@ -168,11 +173,11 @@ class _Selection:
                 and 176 < value["executable_bytes"] <= MAX_EXECUTABLE_BYTES,
                 "producer executable size is outside the bounded profile")
         sources = value["source_sha256"]
-        require(type(sources) is dict and set(sources) == set(SOURCE_FILES)
+        require(type(sources) is dict and set(sources) == set(source_files)
                 and all(_digest(digest) for digest in sources.values()),
                 "producer source inventory differs")
         self.snapshots = [(manifest, MAX_MANIFEST_BYTES)]
-        for name in SOURCE_FILES:
+        for name in source_files:
             snapshot = _read(_source_path(name), MAX_SOURCE_BYTES)
             require(sha256(snapshot.raw).hexdigest() == sources[name],
                     "installed producer source differs: " + name)

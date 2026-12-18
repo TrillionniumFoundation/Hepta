@@ -57,6 +57,7 @@ NATIVE_SOURCE_FILES = (
     'examples/hia_bootstrap/cli_format.hepta',
     'examples/hia_bootstrap/candidate_budget.hepta',
     'examples/hia_bootstrap/slot_ledger.hepta',
+    'examples/hia_bootstrap/slot_status_result.hepta',
     'examples/hia_bootstrap/nominal_json.hepta',
     'examples/hia_bootstrap/agent_journal.hepta',
     'examples/hia_bootstrap/execution_budget.hepta',
@@ -123,10 +124,18 @@ SOURCE_BUILD_FILES = (
 
 # Additional Core JSON compiler build data, not source-builder repack roles or
 # loadable native-image adapters. Shared compiler/frontend inputs stay above.
-COMPILER_BUILD_FILES = ('examples/hia_bootstrap/core_json_cli_packer.hepta',)
+COMPILER_BUILD_FILES = (
+    'examples/hia_bootstrap/core_json_cli_packer.hepta',
+    'examples/hia_bootstrap/selfhost_keyword_table.hepta',
+    'examples/hia_bootstrap/selfhost_keyword_core.hepta',
+    'examples/hia_bootstrap/selfhost_keyword_bundle_packer.hepta',
+)
 
 # Independent library producer source; no runtime adapter or MCP activation.
-SCALAR_LEAF_BUILD_FILES = ('examples/hia_bootstrap/scalar_leaf_native.hepta',)
+SCALAR_LEAF_BUILD_FILES = (
+    'examples/hia_bootstrap/scalar_leaf_native.hepta',
+    'examples/hia_bootstrap/scalar_leaf_immediates_native.hepta',
+)
 
 # Complete multi-image backend source and typed ABI resources.
 BACKEND_BUILD_FILES = (
@@ -229,7 +238,10 @@ PUBLICATION_BUILD_FILES = (
 
 # Explicit executable Python validation resource, source-bound like the worker.
 # An installed worker must not rely on a development checkout/tools directory.
-OBJECT_VALIDATION_FILES = ('tools/check_hia_arm64_scalar_object.py',)
+OBJECT_VALIDATION_FILES = (
+    'tools/check_hia_arm64_scalar_object.py',
+    'tools/check_hia_arm64_linked_function.py',
+)
 
 
 def catalog():

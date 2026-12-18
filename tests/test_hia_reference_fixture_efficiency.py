@@ -186,6 +186,164 @@ class ReferenceFixturePreservationTests(unittest.TestCase):
 
 
 class AssemblyConstructionBoundaryTests(unittest.TestCase):
+    def test_batch_copies_preserve_wrapper_bytes_and_detach_mutated_containers(self):
+        from tools.hia_selfhost_batch import batch_cases
+        source = '''hia-asm.v1 hepta.hia.program.v8 batch_copy
+fn f0(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
+block b0(v0:readbuf,v1:mutbuf,v2:mutbuf)
+  v3:usize = const() {"value":0}
+  v4:u8 = buffer.load(v0,v3)
+  v5:usize = const() {"value":0}
+  _ = buffer.store(v1,v5,v4)
+  v6:u32 = const() {"value":0}
+  ret(v6)
+end
+'''
+        # Captured with the original whole-instruction deepcopy. This also
+        # freezes rebased byte offsets, constant sharing and SSA numbering.
+        expected = '''hia-asm.v1 hepta.hia.program.v8 batch_copy
+fn f0(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
+block b0(v0:readbuf,v1:mutbuf,v2:mutbuf)
+  v3:usize = const() {"value":0}
+  v4:u8 = buffer.load(v0,v3)
+  _ = buffer.store(v1,v3,v4)
+  v5:u32 = const() {"value":0}
+  v6:usize = const() {"value":1}
+  v7:u8 = buffer.load(v0,v6)
+  _ = buffer.store(v1,v6,v7)
+  v8:u32 = const() {"value":0}
+  ret(v8)
+end
+'''
+        parse, render = assembly._parse_assembly_document, assembly._render_assembly_document
+        for nested_attributes in (False, True):
+            with self.subTest(nested_attributes=nested_attributes):
+                actual_source = source
+                if nested_attributes:
+                    # Construction accepts syntax, not Core. A nested unknown
+                    # attribute must stay detached and still fail admission.
+                    actual_source = source.replace('buffer.load(v0,v3)',
+                        'buffer.load(v0,v3) {"metadata":{"values":[1]}}')
+                cases = [{"id": "copy-" + str(value), "program": "copy", "source": actual_source,
+                          "source_hex": bytes([value]).hex(), "initial_hex": "a5",
+                          "expected_hex": bytes([value]).hex(), "expected_values": [value]}
+                         for value in (1, 2)]
+                original_cases = deepcopy(cases)
+                parsed, before, rendered = [], [], []
+
+                def capture_parse(raw):
+                    document = parse(raw)
+                    parsed.append(document)
+                    before.append(deepcopy(document))
+                    return document
+
+                def capture_render(document):
+                    rendered.append(document)
+                    return render(document)
+
+                with patch.object(assembly, '_parse_assembly_document', side_effect=capture_parse), \
+                        patch.object(assembly, '_render_assembly_document', side_effect=capture_render), \
+                        patch.object(assembly, 'verify_program',
+                                     side_effect=AssertionError('fixture admitted Core')):
+                    result = batch_cases(cases)
+                self.assertEqual(cases, original_cases)
+                self.assertEqual(parsed, before)
+                self.assertEqual((len(parsed), len(rendered), len(result)), (1, 1, 1))
+                self.assertEqual((result[0]['source_hex'], result[0]['initial_hex'],
+                                  result[0]['expected_hex']), ('0102', 'a5a5', '0102'))
+                ops = rendered[0]['functions'][0]['blocks'][0]['ops']
+                loads = [op for op in ops if op['op'] == 'buffer.load']
+                # A second use of the same parsed fixture must not alias the
+                # first use's renamed argument list, output dict or attrs.
+                self.assertEqual(len(loads), 2)
+                for field in ('args', 'out', 'attrs'):
+                    self.assertIsNot(loads[0][field], loads[1][field])
+                self.assertIsNot(loads[0]['out'][0], loads[1]['out'][0])
+                loads[0]['args'].append('changed')
+                loads[0]['out'][0]['name'] = 'changed'
+                if nested_attributes:
+                    loads[0]['attrs']['metadata']['values'].append(2)
+                    self.assertEqual(loads[1]['attrs']['metadata']['values'], [1])
+                    with self.assertRaises(assembly.HIAAssemblyRejected) as caught:
+                        assembly.assemble_program(result[0]['source'])
+                    self.assertEqual((caught.exception.code, caught.exception.phase),
+                                     ('E_HIA_FORMAT', 'core_verification'))
+                else:
+                    self.assertEqual(result[0]['source'], expected)
+                    assembly.assemble_program(result[0]['source'])
+                self.assertEqual(parsed, before)
+                self.assertEqual(cases, original_cases)
+
+    def test_reference_execution_keeps_each_vm_admission_canonical_result_and_trap(self):
+        from hepta import hia_program_runtime as runtime
+        from tools.hia_selfhost_references import _execute_reference_assembly
+        source = ('hia-asm.v1 hepta.hia.program.v8 reference_boundary\n'
+                  'exports(add)\n'
+                  'fn add(a:u8,b:u8) -> (u8) effects(trap) entry(start)\n'
+                  'block start(a:u8,b:u8)\n'
+                  '  result:u8 = int.add.checked(a,b)\n'
+                  '  ret(result)\nend\n')
+        checked = assembly.assemble_program(source)
+        arguments = ([0, 0], [254, 1], [255, 1])
+        expected = []
+        for values in arguments:
+            try:
+                expected.append(runtime.execute_program(checked, 'add', values))
+            except runtime.HIAProgramTrap as exc:
+                expected.append(exc.report)
+        self.assertEqual([row['status'] for row in expected], ['returned', 'returned', 'trapped'])
+        self.assertEqual(expected[-1]['error']['code'], 'overflow')
+        verify = runtime.verify_program
+        observed = []
+        def observe(document):
+            self.assertIs(type(document), dict)
+            result = verify(document)
+            observed.append(result.canonical_bytes)
+            return result
+        for spelling in (source, source.encode()):
+            actual = []
+            with patch.object(runtime, 'verify_program', side_effect=observe), patch.object(
+                    assembly, 'verify_program', side_effect=AssertionError('duplicate admission')):
+                for values in arguments:
+                    try:
+                        actual.append(_execute_reference_assembly(spelling, 'add', values))
+                    except runtime.HIAProgramTrap as exc:
+                        actual.append(exc.report)
+            self.assertEqual(actual, expected)
+        self.assertEqual(observed, [checked.canonical_bytes] * 6)
+
+    def test_reference_execution_preserves_source_core_and_entry_refusals(self):
+        from hepta import hia_program_runtime as runtime
+        from tests.test_hia_agent_assembly import SOURCE
+        from tools.hia_selfhost_references import _execute_reference_assembly
+        def original(source, function, arguments):
+            return runtime.execute_program(assembly.assemble_program(source), function, arguments)
+        def refusal(call, source, function, arguments):
+            with self.assertRaises(assembly.HIAProgramRejected) as caught:
+                call(source, function, arguments)
+            exc = caught.exception
+            cause = exc.__cause__
+            return (type(exc), str(exc), exc.code, getattr(exc, 'phase', None),
+                    getattr(exc, 'line', None), type(cause), str(cause),
+                    getattr(cause, 'code', None))
+        invalid_sources = (None, bytearray(SOURCE.encode()), b'\xff', '\ufeff' + SOURCE,
+                           SOURCE.replace('end\n', ''), SOURCE.replace('ret(answer)', 'ret(missing)'),
+                           SOURCE.replace('int.add.wrap', 'not_an_opcode'))
+        for source in invalid_sources:
+            with self.subTest(source=repr(source)[:80]):
+                expected = refusal(original, source, 'missing_entry', [True])
+                # Syntax or Core rejection must still precede VM construction,
+                # even if this invocation also has invalid entry arguments.
+                with patch.object(runtime, '_Machine', side_effect=AssertionError('invalid Core ran')):
+                    actual = refusal(_execute_reference_assembly, source, 'missing_entry', [True])
+                self.assertEqual(actual, expected)
+        for function, arguments in (('missing_entry', [1, 2]), ('total', []),
+                                    ('total', [True, 1]), ('total', [2**32, 1]),
+                                    ('total', None)):
+            with self.subTest(function=function, arguments=arguments):
+                self.assertEqual(refusal(_execute_reference_assembly, SOURCE, function, arguments),
+                                 refusal(original, SOURCE, function, arguments))
+
     def test_batch_construction_cannot_admit_a_bad_helper(self):
         from tools.hia_selfhost_batch import batch_cases
         from tools import hia_selfhost_signed_cases as signed

@@ -216,6 +216,8 @@ class HIAAgentService:
             self.hosted_scalar.check_selection()
         from .hia_candidate_budget_native import selected_candidate_budget, NativeCandidateBudgetStore
         from .hia_slot_ledger_native import selected_slot_ledger, NativeSlotLedgerStore
+        from .hia_slot_result_native import selected_slot_result
+        self._slot_result = selected_slot_result()
         candidate_budget_image = selected_candidate_budget()
         slot_ledger_image = selected_slot_ledger()
         self.catalog, self.catalog_sha256 = catalog()
@@ -671,6 +673,7 @@ class HIAAgentService:
             cold_start += ["import explicit primitive v8 Core with scalar exports; emit a canonical object",
                 "verify encoding by rerunning the same operator-pinned producer",
                 "retain the object and producer-bound build receipt; this profile does not support shared evaluation or adoption"]
+        selfhost_delivery_only = self.producer is not None and not self._selfhost_execution()
         self.manifest = self.store.json({"schema": "hepta.hia.agent.manifest.v1",
             "status": "implemented_bounded_profiles", "catalog_sha256": self.catalog_sha256,
             "installation": self.identities, "profiles": self.profiles,
@@ -680,9 +683,11 @@ class HIAAgentService:
             "cold_start_learning_or_net_benefit_proved": False,
             "consumer_api": ("unexecuted Typed ELF artifact only; no slot or execution consumer is enabled" if self.typed_workspace is not None
                              else "separate external object consumer; this profile offers no slot execution" if self.hosted_scalar is not None
+                             else "unexecuted selfhost artifact only; no slot or execution consumer is enabled" if selfhost_delivery_only
                              else "HIAAgentService.acquire_slot/invoke_lease/release_slot"),
             "initial_slot": ("unavailable in the compile-only Typed workspace profile" if self.typed_workspace is not None
                              else "unavailable in the hosted ARM64 object profile" if self.hosted_scalar is not None
+                              else "unavailable in the selected selfhost delivery profile" if selfhost_delivery_only
                              else "expected 0/0 retains the evaluation baseline at generation 0; candidate starts generation 1"),
             "unknown_external_costs": "null and incomplete, never inferred as zero"}, "discovery")
 
@@ -2718,6 +2723,8 @@ class HIAAgentService:
 
     def _slot_status_snapshot(self, slot):
         if self._slot_ledger is not None:
+            if self._slot_result is not None:
+                return self._slot_ledger.snapshot_result_observation(slot)
             return self._slot_ledger.snapshot_observation(slot)
         snapshot, present = self._reference_slot_snapshot_with_presence(slot)
         return snapshot, present, None
@@ -2725,8 +2732,14 @@ class HIAAgentService:
     def _hia_slot_status(self, args):
         # The same read transaction captures row presence and any native entry
         # receipt; a second query must not reinterpret an earlier snapshot.
-        snapshot, present, ledger_observation = self._observe_slot(
+        observed = self._observe_slot(
             args["target_slot"], self._slot_status_snapshot)
+        if self._slot_result is not None:
+            return self._slot_result.render(self, args, observed)
+        return self._reference_slot_status_result(args, observed)
+
+    def _reference_slot_status_result(self, args, observed):
+        snapshot, present, ledger_observation = observed
         keys(snapshot, ("target_slot", "current", "active_artifact", "context",
                         "in_flight_leases", "snapshot_is_adoption_authority"),
              label="slot observation")

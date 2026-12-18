@@ -79,18 +79,24 @@ First run the existing strict cold replay and current-source owner qualification
 The strict entry retains the original 180-second cold limit and 3-second cleanup,
 checks the full nested qualification and matching source closure, rebuilds the
 four original fixed owners, and runs all five workspace cases. It has no
-development fallback. Then run the separate development reproduction:
+development fallback. Reproduce the complete modular owners from that same
+matching current-source cold report:
 
-    python -I -B experiments/hia_compiler_owners_modular/run_chain.py \
-      --development-compiler /absolute/new/source-workspace/owners-build/compiler.image.bin \
+    python -I -B experiments/hia_compiler_owners_modular/run_cold_chain.py \
+      --cold-report /absolute/new/cold.json \
       --output /absolute/new/modular-chain
 
-Only the exact 627,843-byte B3 with SHA-256
-515c38463d19e40c88f136b70386902d5dfc9b6cc7ca8ddd2f18bee7a702aa3a is admitted.
+This separate entry binds the complete original cold report and nested checks,
+all three actual B1/B2/B3 images, the current source inventory, and the four
+guarded seed outputs. Its compiler comes from those matching bytes; no additional
+compiler hash is allowed by a whitelist. The original run_chain.py development
+entry remains available only for the exact historical 627,843-byte compiler with
+SHA-256 515c38463d19e40c88f136b70386902d5dfc9b6cc7ca8ddd2f18bee7a702aa3a.
+It cannot select a different current compiler or grant a failed run cold status.
 Read the SHA-256 of the newly produced chain.json and owners-build/build-report.json
 and pass those exact digests to the behavior command:
 
-    python -I -B experiments/hia_compiler_owners_modular/run_behavior.py \
+    python -I -B experiments/hia_compiler_owners_modular/run_cold_behavior.py \
       --chain /absolute/new/modular-chain \
       --chain-report-sha256 <new-chain-report-sha256> \
       --original-owners-build /absolute/new/source-workspace/owners-build \
@@ -108,3 +114,101 @@ remain bounded development qualifications after the separate strict cold.
 They are not included inside its 180-second budget, do not prove all-input
 machine refinement or whole-product native replacement, and do not permit
 removing the retained implementation.
+
+## Fixed authoring input
+
+The independent complete-owner generator retains the original V5 HIA bytes and
+all four original owner pins. fixed_v5_authoring.json records only the historic
+read_value_name authoring fragment from revision 8d2c2a8; the ordinary compiler
+keeps its later 32-bit state-reader correction. The generator binds the complete
+fragment asset by SHA256, rebuilds every V5 function, and requires byte identity
+with the original fixed HIA source before applying its two operation extensions.
+Other authoring drift is still refused. The fragment and its source controls are
+included in the complete-owner source snapshot. No original V5 source, owner pin,
+capacity, execution budget, or default profile is changed.
+
+## Separate recursive and bool-result successor profile
+
+The additional recursive object preserves every original function, frame probe,
+resource-origin check and caller-owned result slot. Only its explicit profile
+admits ordinary non-tail self calls and mutual call SCCs. A second explicit
+extension admits bool results through the existing canonical bool normalizer;
+its matching frontend carries that result type across module imports. The
+original V5 sources, refusal behavior and fixed owner selection remain unchanged.
+
+The current merged authoring reproduces the complete recursive object, recursive
+bool object and bool frontend byte for byte, including their checked-in metadata.
+The ordinary compiler's corrected state reader is retained; these separate
+generators use the same narrowly frozen V5 authoring input described above.
+
+The successor driver starts from the independently admitted current-cold G3
+chain and first produces all four G0 owners from the complete current sources,
+with four modules per owner. G0 produces G1, G1 produces G2, and G2 produces G3.
+The three same-profile successors must have identical images, callable entries
+and linked payloads:
+
+    python -I -B experiments/hia_compiler_owners_modular/run_recursive_bool_chain.py \
+      --baseline-chain /absolute/new/modular-chain \
+      --baseline-report-sha256 <new-chain-report-sha256> \
+      --output /absolute/new/recursive-bool-chain
+
+The v2 qualification requests sixteen fresh four-module compilations: 40 actual
+calls for G0 and 120 for G1/G2/G3, all under the unchanged per-owner 20/10/3 bounds.
+The original baseline selection has generation marker -1; every produced owner
+from G0 onward is bound to its current source, workspace and original process
+receipt. G0 is recorded separately and is not a fixed-point successor. Source
+generation and complete baseline admission have separate end-to-end timing in
+the report. The new merged tree still requires its own actual 160-call run and
+final G3 behavior qualification. No ordinary selector changes.
+
+The earlier exact `33450334cb5ba4626d6327db50b0597efa3b9561` run remains a
+failed 120-call qualification: all native calls succeeded, but its first object
+image differed from the next two. Every module packet and wire document matched;
+only `module-001.o` changed. Its sole self-call, `emit_bytes` / `f72`, was emitted
+by the original V5 seed as six staged-slot copies and a tail JMP (89 bytes), and
+by the recursive backend as a normal CALL with a probed frame and a return
+(49 bytes). All other 18,510 machine instructions and all 170 relocation records
+matched after the exact 40-byte shift. The source operations, short-capacity
+prefix writes and eventual trap were retained. This explains the cross-profile
+bootstrap difference; it does not prove identical stack consumption or per-call
+memory safety. The retained diagnostic report is SHA-256
+`dd4ee64ec37dbd00aff2dadb8059cbb1b23c1d47461128b0cae6832c39c22b7b`.
+The v2 driver requires a fresh complete G0 and three genuinely equal successors;
+it does not relabel that earlier failure.
+
+Two separate behavior commands consume the actual final four images. Both first
+re-admit the original current-cold chain and reconcile all sixteen recursive/bool
+bootstrap and generation receipts, selected predecessor bytes, guarded mutable files and
+complete linked outputs. The first repeats the original finite workspace,
+arithmetic and refusal matrix with the new G3 owners:
+
+    python -I -B experiments/hia_compiler_owners_modular/run_recursive_bool_baseline.py \
+      --baseline-chain /absolute/new/modular-chain \
+      --baseline-report-sha256 <new-original-chain-report-sha256> \
+      --generations /absolute/new/recursive-bool-chain \
+      --generations-report-sha256 <new-recursive-bool-chain-report-sha256> \
+      --original-owners-build /absolute/new/source-workspace/owners-build \
+      --original-owners-build-sha256 <new-owner-build-report-sha256> \
+      --output /absolute/new/recursive-bool-baseline
+
+The second retains the four complete self/mutual u64/u32 probe families and adds
+self/mutual bool results across imported calls. All six retain caller locals,
+swapped mutable borrows and a source read after each recursive call. Each uses
+25 normal inputs with independent full-buffer byte oracles and a separately
+owned deep-recursion failure. The physical probe invocation class and original
+stack probes are unchanged. Original V5 errors 29, 59 and 56, and current object
+errors 16, 25, 23 and 36, remain explicit refusal controls:
+
+    python -I -B experiments/hia_compiler_owners_modular/run_recursive_bool_behavior.py \
+      --baseline-chain /absolute/new/modular-chain \
+      --baseline-report-sha256 <new-original-chain-report-sha256> \
+      --generations /absolute/new/recursive-bool-chain \
+      --generations-report-sha256 <new-recursive-bool-chain-report-sha256> \
+      --original-owners-build /absolute/new/source-workspace/owners-build \
+      --original-owners-build-sha256 <new-owner-build-report-sha256> \
+      --output /absolute/new/recursive-bool-behavior
+
+The source probes pass complete Core and four-module SCC partition checks; the
+four older source documents are unchanged. These new G3 behavior commands still
+require actual native runs. A bounded deep-recursion process failure provides
+no all-input termination or per-call memory-safety proof.

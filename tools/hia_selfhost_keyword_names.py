@@ -267,8 +267,7 @@ def qualification_phase(request_path):
               "reference","ordinary_reference"}
     if set(request["inputs"])!=required or set(request["component_images"])!=set(SOURCE_PATHS):
         raise ValueError("component names phase input inventory differs")
-    native.validate_contract()
-    before=current_sources()
+    _, before=native.validated_snapshot()
     if native._phase_manifest_digest(before)!=request["source_manifest_sha256"]:
         raise ValueError("component names source identity differs")
     data=native._read_phase_inputs(request["inputs"])

@@ -117,6 +117,8 @@ class AgentSelfhostSharedTests(unittest.TestCase):
         self.assertEqual(backend["max_exports"], 1)
         self.assertFalse(backend["evaluate_supported"])
         self.assertFalse(backend["adopt_supported"])
+        self.assertIn("no slot or execution consumer", self.session.manifest["consumer_api"])
+        self.assertIn("unavailable", self.session.manifest["initial_slot"])
         self.assertTrue(backend["fresh_independent_proof_before_publication"])
         self.assertEqual(validation["independent_native_refinement"]["method"], METHOD)
         example = self.session.read_json(self.session.manifest["resources"]["examples"])

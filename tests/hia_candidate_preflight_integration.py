@@ -22,6 +22,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -31,19 +32,41 @@ RUNTIME_REVISION = "9f60a30530f47925f4f6ae495660a1d68bb6947d"
 RUNTIME_CHECKOUT = None
 
 WORKER = '''from hashlib import sha256
+import argparse
 import json
 from pathlib import Path
-from .hia_agent_contract import DISCOVERY_FILES
+from . import hia_agent_contract as contract
+parser = argparse.ArgumentParser()
+parser.add_argument('--installation-manifest', action='store_true', required=True)
+for flag in ('native-helpers-manifest', 'expected-native-helpers-sha256',
+             'selfhost-compiler-manifest', 'selfhost-compiler-sha256',
+             'selfhost-delivery-profile', 'selfhost-execution-profile'):
+    parser.add_argument('--' + flag)
+args = parser.parse_args()
+selection = {key: value for key, value in vars(args).items()
+             if key != 'installation_manifest' and value is not None}
 root = Path(__file__).resolve().parents[1]
 entries = {str(p.relative_to(root)): sha256(p.read_bytes()).hexdigest()
            for p in sorted((root / "hepta").rglob("*.py"))}
-for name in DISCOVERY_FILES:
+for name in contract.DISCOVERY_FILES:
     p = root / "docs" / name
     entries[str(p.relative_to(root))] = sha256(p.read_bytes()).hexdigest()
+for group in ('NATIVE_SOURCE_FILES', 'SOURCE_BUILD_FILES', 'COMPILER_BUILD_FILES',
+        'SCALAR_LEAF_BUILD_FILES', 'PUBLICATION_BUILD_FILES', 'BACKEND_BUILD_FILES',
+        'EMITTER_BUILD_FILES', 'BYTE_WRAPPER_BUILD_FILES', 'MACHINE_OBJECT_BUILD_FILES',
+        'EXECUTION_OBSERVATION_BUILD_FILES', 'CONTINUATION_BUILD_FILES', 'OBJECT_VALIDATION_FILES'):
+    for name in getattr(contract, group, ()):
+        entries[name] = sha256((root / name).read_bytes()).hexdigest()
 wire = json.dumps(entries, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
-print(json.dumps({"worker_sha256": sha256(wire).hexdigest(),
-    "backend_sha256": sha256((root / "hepta/hia_program_native.py").read_bytes()).hexdigest(),
-    "catalog_sha256": entries["docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json"]}))
+backend = (root / "hepta/hia_program_native.py").read_bytes()
+if selection:
+    backend += json.dumps(selection, sort_keys=True, separators=(",", ":")).encode()
+pins = {"worker_sha256": sha256(wire).hexdigest(), "backend_sha256": sha256(backend).hexdigest(),
+        "catalog_sha256": entries["docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json"]}
+if args.native_helpers_manifest is not None:
+    pins['native_helpers_sha256'] = args.expected_native_helpers_sha256
+# This protocol fixture never loads a producer or helper executable.
+print(json.dumps(pins))
 '''
 
 
@@ -122,6 +145,24 @@ class CandidateIntegration(unittest.TestCase):
         return preflight.prepare(self.source, self.revision, RUNTIME_REVISION,
                                  self.config_file, Path(sys.executable), **kwargs)
 
+    def select_leaf_profile(self, *, helpers=False):
+        # The subprocess fixture checks argv/identity flow only. These inert
+        # manifests deliberately do not qualify a real producer executable.
+        manifest = self.write(self.root / "leaf.json", preflight.json_bytes({
+            "schema": "hepta.hia.native-scalar-leaf-producer.v1",
+            "profile": "hepta.hia.native-pure-u8-leaf-producer.x86_64.v1",
+            "target": "x86_64-unknown-linux-gnu", "output_profile": "elf-relocatable"}))
+        selection = {"selfhost_compiler_manifest": str(manifest),
+            "selfhost_compiler_sha256": preflight.sha256(manifest.read_bytes()),
+            "selfhost_delivery_profile": "selfhost-scalar-leaf-v1",
+            "selfhost_execution_profile": "selfhost-scalar-leaf-execution-v1"}
+        if helpers:
+            bundle = self.write(self.root / "helpers.json", preflight.json_bytes({"schema": "hepta.hia.native-helpers.v1"}))
+            selection.update(native_helpers_manifest=str(bundle), native_helpers_sha256=preflight.sha256(bundle.read_bytes()))
+        self.configuration["hia_worker"].update(selection)
+        self.write(self.config_file, preflight.json_bytes(self.configuration))
+        return selection
+
     def retained_candidate(self):
         candidate, raw_config = self.prepare()
         directory = self.root / "candidate"
@@ -151,6 +192,80 @@ class CandidateIntegration(unittest.TestCase):
         self.assertEqual(config["unrelated_existing_policy"], self.configuration["unrelated_existing_policy"])
         self.assertEqual(preflight.decode(self.config_file.read_bytes()), self.configuration)
         self.assertNotIn(self.secret, preflight.json_bytes(candidate).decode())
+        self.assertEqual(candidate["schema"], preflight.SCHEMA)
+        self.assertNotIn("worker_selection", candidate)
+
+    def test_selected_profile_roundtrip_binds_exact_options_and_helper_pin(self):
+        selection = self.select_leaf_profile(helpers=True)
+        candidate, directory, digest = self.retained_candidate()
+        self.assertEqual(candidate["schema"], preflight.SELECTED_SCHEMA)
+        self.assertEqual(candidate["worker_selection"], {"schema": preflight.SELECTION_SCHEMA, "options": selection})
+        loaded, _, _ = preflight.load_candidate(directory / "candidate.json", digest,
+                                                directory / "runtime-config.json")
+        self.assertEqual(loaded, candidate)
+        pins = preflight.installed_pins(self.source, Path(sys.executable), selection=selection)
+        self.assertEqual(candidate["source_pair"]["installation"], pins)
+        self.assertEqual(pins["native_helpers_sha256"], selection["native_helpers_sha256"])
+        default = preflight.installed_pins(self.source, Path(sys.executable))
+        self.assertNotEqual(default["backend_sha256"], pins["backend_sha256"])
+        with self.assertRaises(ValueError):
+            preflight.verify_captures(candidate, {"tools": self.tools}, default, self.contract)
+
+    def test_selected_manifest_changed_after_prepare_is_not_reused(self):
+        selection = self.select_leaf_profile()
+        _, directory, digest = self.retained_candidate()
+        Path(selection["selfhost_compiler_manifest"]).write_bytes(b'{}\n')
+        with self.assertRaisesRegex(ValueError, "SHA256"):
+            preflight.load_candidate(directory / "candidate.json", digest, directory / "runtime-config.json")
+
+    def test_measured_cwd_and_interpreter_must_be_the_configured_worker(self):
+        for field in ("working_directory", "python_executable"):
+            with self.subTest(field=field):
+                config = copy.deepcopy(self.configuration)
+                config["hia_worker"][field] += "-different"
+                self.write(self.config_file, preflight.json_bytes(config))
+                with mock.patch.object(preflight, "installed_pins") as manifest:
+                    with self.assertRaisesRegex(ValueError, "must match the configured worker"):
+                        self.prepare()
+                    manifest.assert_not_called()
+
+    def test_native_build_resources_bind_the_manifest_and_exact_git_bytes(self):
+        relative = "examples/hia_bootstrap/source_fixture.hepta"
+        asset = self.write(self.source / relative, b"fn fixture() -> u8 { return 1; }\n")
+        contract = self.source / "hepta/hia_agent_contract.py"
+        self.write(contract, contract.read_bytes() + ("NATIVE_SOURCE_FILES = (" + repr(relative) + ",)\n").encode())
+        self.git("add", ".")
+        self.git("-c", "user.name=Protocol fixture", "-c", "user.email=fixture@example.invalid",
+                 "commit", "--quiet", "-m", "bind native fixture resource")
+        self.revision = self.git("rev-parse", "HEAD").strip()
+        candidate, _ = self.prepare()
+        self.assertEqual(candidate["worker_source_files"][relative], preflight.sha256(asset.read_bytes()))
+        self.git("update-index", "--assume-unchanged", relative)
+        asset.write_bytes(b"changed retained native source\n")
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        with self.assertRaisesRegex(ValueError, "actual worker files"):
+            self.prepare()
+
+    def test_object_validator_resource_binds_manifest_and_exact_git_bytes_without_execution(self):
+        relative = "tools/check_hia_arm64_scalar_object.py"
+        asset = self.write(self.source / relative,
+            b'raise RuntimeError("inventory fixture must never execute")\n')
+        contract = self.source / "hepta/hia_agent_contract.py"
+        self.write(contract, contract.read_bytes()
+                   + ("OBJECT_VALIDATION_FILES = (" + repr(relative) + ",)\n").encode())
+        self.git("add", ".")
+        self.git("-c", "user.name=Protocol fixture", "-c", "user.email=fixture@example.invalid",
+                 "commit", "--quiet", "-m", "bind object validator fixture resource")
+        self.revision = self.git("rev-parse", "HEAD").strip()
+        candidate, _ = self.prepare()
+        self.assertEqual(candidate["worker_source_files"][relative], preflight.sha256(asset.read_bytes()))
+        self.assertEqual(candidate["source_pair"]["installation"],
+                         preflight.installed_pins(self.source, Path(sys.executable)))
+        self.git("update-index", "--assume-unchanged", relative)
+        asset.write_bytes(b"changed retained object validator\n")
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        with self.assertRaisesRegex(ValueError, "actual worker files"):
+            self.prepare()
 
     def test_valid_ignored_worker_cache_is_rejected_without_execution(self):
         source = self.source / "hepta/hia_agent_worker.py"
@@ -297,6 +412,20 @@ class CandidateIntegration(unittest.TestCase):
         self.assertEqual(report["evidence"]["origin"], "operator_supplied_captures")
         self.assertNotIn(self.secret, stdout.getvalue())
 
+    def test_selected_cli_capture_keeps_v2_and_does_not_claim_deployment(self):
+        self.select_leaf_profile(helpers=True)
+        candidate, directory, digest = self.retained_candidate()
+        self.write(self.root / "native-tools.json", preflight.json_bytes({"tools": self.tools}))
+        self.write(self.root / "worker-manifest.json", preflight.json_bytes(candidate["source_pair"]["installation"]))
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            status = preflight.main(self.verify_args(directory, digest, self.root / "verified-v2"))
+        self.assertEqual(status, 0)
+        report = json.loads(stdout.getvalue())
+        self.assertEqual(report["schema"], "hepta.hia.candidate-preflight.v2")
+        self.assertFalse(report["production_deployed"])
+        self.assertFalse(report["entrypoint_observed"])
+
     def stdio_fixture(self, pins, *, pending=False, corrupt=False):
         manifest = preflight.canonical({"schema": "hepta.hia.agent.manifest.v1", "installation": pins})
         ref = {"id": "fixture-manifest", "sha256": preflight.sha256(manifest),
@@ -343,6 +472,15 @@ for line in sys.stdin:
         calls = [item["request"]["params"]["name"] for item in preflight.decode(files["stdio-transcript.json"])
                  if item["request"]["method"] == "tools/call"]
         self.assertEqual(calls, ["hia_describe", "hia_read"])
+
+    def test_selected_stdio_capture_preserves_the_four_pin_contract(self):
+        self.select_leaf_profile(helpers=True)
+        candidate, directory, _ = self.retained_candidate()
+        pins = candidate["source_pair"]["installation"]
+        binary = self.stdio_fixture(pins)
+        _, files, _ = preflight.probe(candidate, directory / "runtime-config.json", binary,
+                                    preflight.sha256(binary.read_bytes()), self.contract, timeout=3)
+        self.assertEqual(preflight.decode(files["worker-manifest.json"]), pins)
 
     def test_wrong_binary_pin_is_rejected_before_start(self):
         candidate, directory, _ = self.retained_candidate()

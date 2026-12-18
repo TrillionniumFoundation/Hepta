@@ -59,6 +59,25 @@ class HIAPreflightTests(unittest.TestCase):
             with self.subTest(text=text[:60]), self.assertRaisesRegex(ValueError, 'duplicate'):
                 self.admit(text)
 
+    def test_literal_and_escaped_keys_keep_the_same_decoded_meaning(self):
+        spellings = (
+            ('a', '"a"', r'"\u0061"'),
+            ('a b', '"a b"', r'"a\u0020b"'),
+            ('Ω', '"Ω"', r'"\u03a9"'),
+            ('𐐷', '"𐐷"', r'"\ud801\udc37"'),
+            ('/', '"/"', r'"\/"'),
+            ('a"b', r'"a\"b"', r'"a\u0022b"'),
+            ('a\\b', r'"a\\b"', r'"a\u005cb"'),
+        )
+        for expected, literal, escaped in spellings:
+            for token in (literal, escaped):
+                wire = '{' + token + ': {"": 7}}'
+                with self.subTest(key=expected, token=token):
+                    self.admit(wire)
+                    self.assertEqual(json.loads(wire), {expected: {'': 7}})
+            with self.subTest(duplicate=expected), self.assertRaisesRegex(ValueError, 'duplicate'):
+                self.admit('{' + literal + ': 1,' + escaped + ': 2}')
+
     def test_invalid_grammar_and_float_rejection(self):
         for text in ('', '{', '[', '[1,]', '{"k":1,}', '[,]',
                      '{"k" 1}', '01', '-01', '-0.5', '1e2', 'NaN',

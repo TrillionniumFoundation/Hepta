@@ -1,0 +1,48 @@
+# HIA candidate preflight profiles
+
+`tools/hia_candidate_preflight.py` prepares a private, source-bound runtime configuration and checks discovery captures or an actual isolated stdio discovery probe. It does not install a worker, change a live configuration, restart a service, add a gateway permission, emit code or adopt a candidate.
+
+## Legacy and selected candidates
+
+A configuration without optional worker selectors retains `hepta.hia.unified-candidate.v1` and the exact three-field installation identity: `worker_sha256`, `backend_sha256` and `catalog_sha256`. Its pin validator still refuses arbitrary metadata or additional fields.
+
+An explicitly selected worker uses `hepta.hia.unified-candidate.v2`. Its `worker_selection` record has exactly `schema: "hepta.hia.worker-selection.v1"` and an `options` object containing the selected fields below. The record, complete worker profile, complete configuration and source pair are separately bound by the candidate's retained identities.
+
+| Selection | Required fields and combinations |
+| --- | --- |
+| Native helper bundle | `native_helpers_manifest` and `native_helpers_sha256` together |
+| Selfhost object compiler | `selfhost_compiler_manifest` and `selfhost_compiler_sha256` together |
+| Scalar shared delivery | Compiler pair plus `selfhost_delivery_profile: "selfhost-scalar-shared-v1"` |
+| Scalar shared execution | Shared delivery plus `selfhost_execution_profile: "selfhost-scalar-shared-execution-v1"` |
+| Native scalar leaf delivery | Compiler pair plus `selfhost_delivery_profile: "selfhost-scalar-leaf-v1"` |
+| Native scalar leaf execution | Leaf delivery plus `selfhost_execution_profile: "selfhost-scalar-leaf-execution-v1"` |
+
+Null values, partial pairs, unknown fields, unknown versions and crossed delivery/execution profiles are refused. The selected manifest paths must fit the existing host's read policy, avoid protected roots and remain outside mutable worker state. Host execution/write requirements, state/source separation, source-root checks and resource limits remain mandatory.
+
+For the object/shared producer, the compiler manifest must identify `hepta.hia.program-selfhost-compiler.v1`, its matching x86-64 profile and ELF output. The leaf selector requires `hepta.hia.native-scalar-leaf-producer.v1`, its matching leaf profile and ELF relocatable output. Helper manifest versions v1, v2 and v3 are recognized. The worker remains responsible for the full selected manifest, executable, source, cold-report and composition checks; the preflight does not substitute a partial manifest check for those requirements.
+
+## Measured identities and command selection
+
+Preparation first checks the configured authority and paths. The measured checkout and Python executable must equal the configured working directory and executable. Only the worker's fixed manifest entry point is invoked, with the selected fields translated to its existing fixed argv options. No state root or request-execution argument is added to that command.
+
+The actual worker installation manifest is still a flat identity object; it does not acquire producer/version metadata from this preflight. Selection of a compiler/delivery/execution profile is bound through the actual backend identity and the explicit candidate/configuration record. Only an explicitly selected native helper bundle permits the fourth manifest field, `native_helpers_sha256`, and its value must equal the selected bundle pin. The absence, mismatch or unexpected presence of that field is refused.
+
+Preparation replaces only the three measured source pins in the private configuration copy. It does not guess or silently replace a helper or compiler manifest pin. Loading a v2 candidate rechecks the selected manifest invocation and pins, so a prepared record cannot silently reuse a changed selected installation. Captured and probed manifests follow the same three- or four-pin rule. A v2 capture/probe report uses `hepta.hia.candidate-preflight.v2`; v1 reports retain their existing schema. Consumers that only accept v1 must continue to refuse the new schema until separately updated and reviewed.
+
+## Independent worker inventory
+
+The preflight hashes production Python modules, the pinned contract's literal `DISCOVERY_FILES`, and its explicitly recognized native/build-resource collections. It does not import or execute inventory expressions. Resource paths, total counts and duplicates are checked; every measured source/resource is also compared with the selected Git commit's original blob bytes. Packaged `hepta/_data` assets are not counted as Python modules.
+
+The recognized collections include the explicit `OBJECT_VALIDATION_FILES` literal introduced by the ARM64 object profiles. Its validator script is measured as source data and compared with its Git blob; inventory collection does not execute it. A source control compares the recognized collection names with the actual installation-manifest resource loop.
+
+ARM64 `hosted_scalar_object_*` selections remain unsupported by this preflight version. They are refused as unknown profile fields; adding their source resources to the worker inventory does not authorize an ARM producer, supplied-object proof or target execution.
+
+Older source fixtures containing only `DISCOVERY_FILES` retain that inventory. A future unrecognized resource collection cannot be silently qualified: if it contributes to the actual worker manifest, the independently measured worker hash no longer matches.
+
+## Evidence limits
+
+Unit tests exercise selection pairing, schema versions, paths, fixed argv and pin rejection. Cross-repository integration uses the selected Runtime's real contract/snapshot helpers, with committed inert worker and MCP protocol fixtures. Those fixtures do not qualify native producer execution, an installed endpoint, a hardware platform or deployment.
+
+A real default-worker manifest comparison additionally checks the production source/resource inventory. Native helper and selfhost installation still require their own actual selected manifest, complete runtime/worker qualification and installed entrypoint evidence. Empty isolated stores do not prove compatibility with old production contexts, leases, operations or rollback state.
+
+This version admits the existing x86-64 object/shared/leaf selectors only. A broader ARM producer or another target-selection field needs its own explicit version, source pair and acceptance evidence; unknown selector fields remain refused.

@@ -145,19 +145,20 @@ def refusals():
 
 def independent_reference():
     from hepta.hia_agent_assembly import assemble_program
-    from hepta.hia_program import execute_program,HIAProgramRejected
+    from hepta.hia_program import HIAProgramRejected
     from tools.hia_selfhost_loans import reference_source
+    from tools.hia_selfhost_references import _execute_reference_assembly
     from hepta.hia_program_runtime import HIAProgramTrap
     accepted,traps=[],[]
     for case in cases():
-        result=execute_program(assemble_program(reference_source(case)),"reference_entry",[])
+        result=_execute_reference_assembly(reference_source(case),"reference_entry",[])
         expected=[0,*bytes.fromhex(case["expected_hex"])]
         if result.get("status")!="returned" or result["values"]!=expected:
             raise AssertionError({"case":case["id"],"actual":result,"expected":expected})
         accepted.append({**case,"reference_result":result})
     for case in trap_cases():
         try:
-            result=execute_program(assemble_program(reference_source(case)),"reference_entry",[])
+            result=_execute_reference_assembly(reference_source(case),"reference_entry",[])
         except HIAProgramTrap as exc:
             result=exc.report
         if result.get("status")!="trapped" or result.get("error",{}).get("code")!=case["expected_code"]:

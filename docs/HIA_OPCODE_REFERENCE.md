@@ -70,3 +70,75 @@ Core v8 adds explicit `return_loans` contracts. Core v9 adds four fixed-width `u
 The v9 word operations accept unaligned byte offsets and explicit little/big endian order. They check `offset <= length` and `8 <= length - offset` using the complete 64-bit unsigned offset before any byte access. A failing store writes no bytes. Borrow permissions and distinct mutable-root rules are unchanged; these operations do not create pointers, loans, or payload allocations.
 
 Query the complete version-specific JSON with `hia catalog --schema hepta.hia.program.v9`. The catalog includes terminators, conditional effects, resource transitions, trap descriptions and exact scope limitations.
+
+## Core JSON authoring
+
+The catalog's `authoring.object_fields` describes the existing primitive document, function, typed value, block, instruction and branch-arm fields. `out` is an array of named typed values, not a list of type names. Entry block parameters repeat the exact function signature. Empty `args`, `out` and `attrs` fields remain explicit.
+
+`authoring.example_core` is a complete program for the exact requested Core schema. `authoring.example_assembly` is present as text only for the existing v6/v7/v8/v9 assembly targets and is null for v1-v5. These examples still require whole-program admission and the selected backend's separate checks.
+
+The following v8 example corresponds to the sum example in `HIA_AGENT_ASSEMBLY.md`:
+
+```json
+{
+  "schema": "hepta.hia.program.v8",
+  "module": "sum_core",
+  "functions": [
+    {
+      "name": "sum",
+      "params": [
+        {
+          "name": "a",
+          "type": "u32"
+        },
+        {
+          "name": "b",
+          "type": "u32"
+        }
+      ],
+      "returns": [
+        "u32"
+      ],
+      "effects": [],
+      "entry": "entry",
+      "blocks": [
+        {
+          "id": "entry",
+          "params": [
+            {
+              "name": "a",
+              "type": "u32"
+            },
+            {
+              "name": "b",
+              "type": "u32"
+            }
+          ],
+          "ops": [
+            {
+              "op": "int.add.wrap",
+              "args": [
+                "a",
+                "b"
+              ],
+              "out": [
+                {
+                  "name": "answer",
+                  "type": "u32"
+                }
+              ],
+              "attrs": {}
+            }
+          ],
+          "term": {
+            "op": "ret",
+            "values": [
+              "answer"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
+```

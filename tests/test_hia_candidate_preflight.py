@@ -6,6 +6,7 @@ checkout, native binary, network endpoint or SSH account.
 """
 from __future__ import annotations
 
+import ast
 import copy
 import json
 import os
@@ -164,7 +165,180 @@ class ProfileBoundary(unittest.TestCase):
                     preflight.validate_pins(invalid)
 
 
+def compiler_selection(delivery=None, execution=None):
+    value = {"selfhost_compiler_manifest": "/srv/compiler/manifest.json",
+             "selfhost_compiler_sha256": "4" * 64}
+    if delivery is not None:
+        value["selfhost_delivery_profile"] = delivery
+    if execution is not None:
+        value["selfhost_execution_profile"] = execution
+    return value
+
+
+class SelectedProfileBoundary(unittest.TestCase):
+    def test_explicit_object_shared_and_leaf_profiles_keep_exact_source_pins(self):
+        selections = [compiler_selection()]
+        for delivery, execution in preflight.DELIVERY_EXECUTION.items():
+            selections.extend([compiler_selection(delivery), compiler_selection(delivery, execution)])
+        for selection in selections:
+            with self.subTest(selection=selection):
+                value = config()
+                value["hia_worker"].update(selection)
+                before = copy.deepcopy(value)
+                profile = preflight.validate_config(value, PINS)
+                self.assertEqual(preflight.profile_selection(profile), selection)
+                self.assertEqual(value, before)
+
+    def test_helper_pin_is_required_only_for_the_explicit_paired_selection(self):
+        selection = {"native_helpers_manifest": "/srv/helpers/bundle.json", "native_helpers_sha256": "5" * 64}
+        pins = {**PINS, "native_helpers_sha256": selection["native_helpers_sha256"]}
+        value = config()
+        value["hia_worker"].update(selection)
+        self.assertEqual(preflight.validate_pins(pins, selection=selection), pins)
+        self.assertEqual(preflight.validate_config(value, pins)["native_helpers_sha256"], "5" * 64)
+        for observed, selected in ((pins, {}), (PINS, selection),
+                ({**pins, "native_helpers_sha256": "6" * 64}, selection),
+                ({**pins, "producer": "leaf"}, selection)):
+            with self.subTest(observed=observed, selected=selected), self.assertRaises(ValueError):
+                preflight.validate_pins(observed, selection=selected)
+
+    def test_partial_null_unknown_and_cross_version_selections_are_rejected(self):
+        invalid = [{key: None} for key in preflight.SELECTION_FIELDS]
+        invalid.extend([{key: value} for key, value in compiler_selection().items()])
+        invalid.extend([
+            {"native_helpers_manifest": "/srv/helpers/bundle.json"},
+            {"native_helpers_sha256": "5" * 64},
+            compiler_selection("selfhost-scalar-leaf-v2"),
+            compiler_selection("selfhost-scalar-leaf-v1", "selfhost-scalar-shared-execution-v1"),
+            compiler_selection("selfhost-scalar-shared-v1", "selfhost-scalar-leaf-execution-v1"),
+            compiler_selection(execution="selfhost-scalar-leaf-execution-v1"),
+            {**compiler_selection(), "selfhost_compiler_sha256": "A" * 64},
+            {**compiler_selection(), "selfhost_compiler_manifest": "/srv/../compiler.json"},
+            {**compiler_selection(), "arbitrary_command": "anything"},
+        ])
+        for selection in invalid:
+            with self.subTest(selection=selection), self.assertRaises(ValueError):
+                preflight.validate_selection(selection)
+
+    def test_selected_manifests_cannot_escape_read_policy_or_overlap_state(self):
+        for prefix in ("native_helpers", "selfhost_compiler"):
+            for path in ("/ungranted/manifest.json", "/srv/private/manifest.json", "/srv/state/hia/manifest.json"):
+                with self.subTest(prefix=prefix, path=path):
+                    value = config()
+                    value["hia_worker"].update({prefix + "_manifest": path, prefix + "_sha256": "4" * 64})
+                    pins = {**PINS, **({"native_helpers_sha256": "4" * 64} if prefix == "native_helpers" else {})}
+                    with self.assertRaisesRegex(ValueError, "outside protected roots and mutable state"):
+                        preflight.validate_config(value, pins)
+
+    def test_versioned_candidate_cannot_downgrade_or_implicitly_add_selection(self):
+        record = {"schema": preflight.SELECTION_SCHEMA, "options": compiler_selection()}
+        candidate = {"schema": preflight.SELECTED_SCHEMA, "worker_selection": record}
+        self.assertEqual(preflight.candidate_selection(candidate), compiler_selection())
+        self.assertEqual(preflight.candidate_selection({"schema": preflight.SCHEMA}), {})
+        for value in ({"schema": preflight.SCHEMA, "worker_selection": record},
+                {"schema": preflight.SELECTED_SCHEMA},
+                {"schema": preflight.SELECTED_SCHEMA, "worker_selection": {**record, "extra": True}},
+                {"schema": preflight.SELECTED_SCHEMA, "worker_selection": {**record, "schema": "future"}},
+                {"schema": preflight.SELECTED_SCHEMA, "worker_selection": {**record, "options": {}}}):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                preflight.candidate_selection(value)
+
+    def test_manifest_command_uses_exact_fixed_selection_without_request_execution(self):
+        selection = compiler_selection("selfhost-scalar-leaf-v1", "selfhost-scalar-leaf-execution-v1")
+        leaf = {"schema": "hepta.hia.native-scalar-leaf-producer.v1",
+                "profile": "hepta.hia.native-pure-u8-leaf-producer.x86_64.v1",
+                "target": "x86_64-unknown-linux-gnu", "output_profile": "elf-relocatable"}
+        completed = subprocess.CompletedProcess([], 0, preflight.json_bytes(PINS), b"")
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(preflight, "read_json", return_value=(leaf, {})) as read, \
+                mock.patch.object(preflight.subprocess, "run", return_value=completed) as run:
+            root = Path(directory)
+            result = preflight.installed_pins(root, Path("/usr/bin/python3"), selection=selection)
+        self.assertEqual(result, PINS)
+        self.assertEqual(run.call_args.args[0], ["/usr/bin/python3", "-B", "-E", "-s", "-m",
+            "hepta.hia_agent_worker", "--installation-manifest", "--selfhost-compiler-manifest",
+            selection["selfhost_compiler_manifest"], "--selfhost-compiler-sha256", "4" * 64,
+            "--selfhost-delivery-profile", "selfhost-scalar-leaf-v1",
+            "--selfhost-execution-profile", "selfhost-scalar-leaf-execution-v1"])
+        self.assertEqual(run.call_args.kwargs, {"cwd": root, "capture_output": True, "timeout": 60})
+        self.assertEqual(read.call_count, 2)
+        self.assertEqual(read.call_args.args[-1], "4" * 64)
+
+    def test_wrong_manifest_version_or_producer_is_refused_before_subprocess(self):
+        leaf = {"schema": "hepta.hia.native-scalar-leaf-producer.v1",
+                "profile": "hepta.hia.native-pure-u8-leaf-producer.x86_64.v1",
+                "target": "x86_64-unknown-linux-gnu", "output_profile": "elf-relocatable"}
+        for key in leaf:
+            with self.subTest(key=key), tempfile.TemporaryDirectory() as directory, \
+                    mock.patch.object(preflight, "read_json", return_value=({**leaf, key: "unsupported"}, {})), \
+                    mock.patch.object(preflight.subprocess, "run") as run:
+                with self.assertRaisesRegex(ValueError, "version/profile"):
+                    preflight.installed_pins(Path(directory), Path("/usr/bin/python3"),
+                        selection=compiler_selection("selfhost-scalar-leaf-v1"))
+                run.assert_not_called()
+
+
 class InputBoundary(unittest.TestCase):
+    def test_current_worker_resource_loop_is_covered_by_literal_inventory(self):
+        source = (preflight.ROOT / "hepta/hia_agent_contract.py").read_bytes()
+        module = ast.parse(source)
+        manifest = next(node for node in module.body
+                        if isinstance(node, ast.FunctionDef) and node.name == "installation_manifest")
+        loops = [node for node in ast.walk(manifest)
+                 if isinstance(node, ast.For) and isinstance(node.target, ast.Name)
+                 and node.target.id == "native_source"]
+        self.assertEqual(len(loops), 1)
+        self.assertIsInstance(loops[0].iter, ast.Tuple)
+        names = []
+        for item in loops[0].iter.elts:
+            self.assertIsInstance(item, ast.Starred)
+            self.assertIsInstance(item.value, ast.Name)
+            names.append(item.value.id)
+        self.assertEqual(tuple(names), preflight.RESOURCE_GROUPS)
+        declarations = {target.id: ast.literal_eval(node.value)
+                        for node in module.body if isinstance(node, ast.Assign)
+                        for target in node.targets
+                        if isinstance(target, ast.Name) and target.id in names}
+        expected = tuple(path for name in names for path in declarations[name])
+        self.assertEqual(preflight.resource_documents(source), expected)
+        self.assertIn("tools/check_hia_arm64_scalar_object.py", expected)
+
+    def test_current_arm64_worker_selectors_remain_explicitly_unsupported(self):
+        worker = ast.parse((preflight.ROOT / "hepta/hia_agent_worker.py").read_bytes())
+        flags = [node.args[0].value for node in ast.walk(worker)
+                 if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                 and node.func.attr == "add_argument" and node.args
+                 and isinstance(node.args[0], ast.Constant)
+                 and isinstance(node.args[0].value, str)
+                 and node.args[0].value.startswith("--hosted-scalar-object-")]
+        self.assertTrue(flags)
+        for flag in flags:
+            field = flag[2:].replace("-", "_")
+            with self.subTest(field=field):
+                self.assertNotIn(field, preflight.SELECTION_FIELDS)
+                with self.assertRaisesRegex(ValueError, "unknown fields"):
+                    preflight.validate_selection({field: "unqualified-selection"})
+                value = config()
+                value["hia_worker"][field] = "unqualified-selection"
+                with self.assertRaisesRegex(ValueError, "unknown fields"):
+                    preflight.validate_config(value, PINS)
+
+    def test_resource_inventory_reads_all_known_literal_groups_without_imports(self):
+        source = b"NATIVE_SOURCE_FILES = ('examples/hia_bootstrap/native.hepta',)\nPUBLICATION_BUILD_FILES = ('tools/generate_native.py', 'tools/native.S')\nBACKEND_BUILD_FILES = ('docs/NATIVE_ABI.json',)\n"
+        self.assertEqual(set(preflight.resource_documents(source)), {
+            "examples/hia_bootstrap/native.hepta", "tools/generate_native.py", "tools/native.S", "docs/NATIVE_ABI.json"})
+        self.assertEqual(preflight.resource_documents(b"DISCOVERY_FILES = ()"), ())
+
+    def test_resource_inventory_refuses_expressions_duplicate_paths_and_unsafe_paths(self):
+        for source in (b"NATIVE_SOURCE_FILES = compute_resources()",
+                b"NATIVE_SOURCE_FILES = ('../outside.hepta',)",
+                b"NATIVE_SOURCE_FILES = ('/tmp/outside.hepta',)",
+                b"NATIVE_SOURCE_FILES = ('hepta/unlisted.py',)",
+                b"NATIVE_SOURCE_FILES = ('examples/hia_bootstrap/a.hepta',)\nSOURCE_BUILD_FILES = ('examples/hia_bootstrap/a.hepta',)",
+                b"NATIVE_SOURCE_FILES = ()\nNATIVE_SOURCE_FILES = ()"):
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                preflight.resource_documents(source)
+
     def test_discovery_inventory_includes_new_pinned_guidance(self):
         names = (*sorted(preflight.REQUIRED_WORKER_DOCS), "HIA_AGENT_MACRO_POLICY.md")
         source = ("DISCOVERY_FILES = " + repr(names)).encode()

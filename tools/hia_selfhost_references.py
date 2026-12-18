@@ -20,7 +20,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 if __package__ in {None, ""}:
     sys.path.insert(0, str(ROOT))
-from tools.hia_selfhost_contract import CONTRACT_PATH, file_digests, validate_contract
+from tools.hia_selfhost_contract import CONTRACT_PATH, file_digests, validated_snapshot
 
 BUILDERS = {
     "exports": ("tools.qualify_hia_selfhost_exports", "independent_reference"),
@@ -62,6 +62,30 @@ def snapshot():
     return {**file_digests(), CONTRACT_PATH: sha256((ROOT / CONTRACT_PATH).read_bytes()).hexdigest()}
 
 
+def _execute_reference_assembly(source, function, arguments):
+    """Construct syntax, then let the unchanged VM admit this invocation.
+
+    This private fixture path never grants or reuses verified authority. The
+    public VM fully verifies every fresh construction document before running
+    it, including inputs expected to trap. On a refusal, the public assembler
+    still owns the original syntax/Core diagnostic; a valid Core program keeps
+    its original VM input/runtime error instead. No second execution occurs.
+    """
+    from hepta.hia_agent_assembly import _parse_assembly_document, assemble_program
+    from hepta.hia_program import HIAProgramRejected, execute_program
+
+    document = _parse_assembly_document(source)
+    try:
+        return execute_program(document, function, arguments)
+    except HIAProgramRejected as exc:
+        failure = exc
+    # Keep the original assembler diagnostic and exception cause for invalid
+    # Core without making valid fixtures pay for two complete verifications.
+    # Outside the except block, a valid Core's VM error gains no extra context.
+    assemble_program(source)
+    raise failure
+
+
 def validate_envelope(report, family, identity, profile=CLASSIC):
     schema = profile_schema(profile)
     if (type(report) is not dict or report.get("schema") != schema
@@ -79,16 +103,16 @@ def produce(family, profile=CLASSIC):
     schema = profile_schema(profile)
     if family not in BUILDERS:
         raise ValueError("unknown independent reference family")
-    validate_contract()
-    identity = digest(snapshot())
+    _, before = validated_snapshot()
+    identity = digest(before)
     started = time.monotonic_ns()
     module, symbol = (("tools.hia_selfhost_keyword_names", "independent_reference")
                       if profile == KEYWORD_MODULES and family == "names" else BUILDERS[family])
     builder = getattr(importlib.import_module(module), symbol)
     reference = (builder((ROOT / "examples/hia_bootstrap/bytesum.hepta").read_bytes())
                  if family == "core" else builder())
-    validate_contract()
-    if digest(snapshot()) != identity:
+    _, after = validated_snapshot()
+    if digest(after) != identity:
         raise ValueError("independent reference source changed during execution")
     report = {"schema": schema, "family": family, "before_B0": True,
               "source_manifest_sha256": identity, "reference_sha256": digest(reference),

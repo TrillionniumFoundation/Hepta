@@ -10,12 +10,15 @@ import json
 from pathlib import Path
 from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
     MAX_FUNCTIONS, MAX_BLOCKS, MAX_RELOCATIONS, RELOCATION_UPPER_BOUND, CORE_BYTES_UPPER_BOUND)
+from tools.hia_mcp_author_closure import SOURCE_FILES as MCP_AUTHOR_SOURCE_FILES
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'tools/hia_authoring_return_tails.py',
+    'tests/test_hia_authoring_return_tails.py',
     'tools/hia_selfhost_failure_evidence.py',
     'tests/test_hia_selfhost_failure_evidence.py',
     'docs/HIA_SELFHOST_COLD_FAILURE_EVIDENCE.md',
@@ -41,6 +44,18 @@ SOURCE_FILES = (
     'tests/test_hia_returned_loan_budgets.py',
     'tests/test_hia_incremental_v8.py',
     'tests/test_hia_rust_bulk_vm.py',
+    'examples/hia_bootstrap/core_loan_module_object.hepta',
+    'tests/test_hia_core_loan_module_object_native.py',
+    'tools/build_hia_core_loan_module_object.py',
+    'tools/generate_hia_core_loan_module_object.py',
+    'tools/generate_hia_core_loan_module_linker.py',
+    'examples/hia_bootstrap/core_loan_module_linker.hepta',
+    'tools/build_hia_core_loan_module_linker.py',
+    'tests/test_hia_core_loan_module_linker_native.py',
+    'docs/HIA_CORE_LOAN_MODULE_LINKER.md',
+    'tools/qualify_hia_core_loan_modules.py',
+    'docs/HIA_CORE_LOAN_MODULE_OBJECT.md',
+    '.github/workflows/hia-core.yml',
     'docs/HIA_AGENT_SELFHOST_SCALAR_LEAF_V1.md',
     'tests/test_hia_agent_native_scalar_leaf.py',
     'docs/HIA_NATIVE_SCALAR_LEAF_V1.md',
@@ -50,7 +65,19 @@ SOURCE_FILES = (
     'tools/build_hia_scalar_leaf_native.py',
     'tests/test_hia_scalar_leaf_native.py',
     'tests/test_hia_scalar_leaf_frame_native.py',
+    'docs/HIA_NATIVE_SCALAR_LEAF_IMMEDIATES_V2.md',
+    'examples/hia_bootstrap/scalar_leaf_immediates_native.hepta',
+    'tools/generate_hia_scalar_leaf_immediates_native.py',
+    'tools/hia_scalar_leaf_immediates_policy.py',
+    'tools/build_hia_scalar_leaf_immediates_native.py',
+    'tests/test_hia_scalar_leaf_immediates_native.py',
+    'tools/hia_arm64_scalar_subjects.py',
+    'tests/test_hia_arm64_scalar_subjects.py',
     'docs/HIA_SELFHOST_KEYWORD_MODULES_V1.md',
+    'docs/HIA_KEYWORD_COMPILER_PRODUCER_V2.md',
+    'tools/hia_keyword_compiler_admission.py',
+    'tests/test_hia_keyword_compiler_producer.py',
+    'tests/test_hia_keyword_compiler_producer_native.py',
     'examples/hia_bootstrap/selfhost_keyword_table.hepta',
     'examples/hia_bootstrap/selfhost_keyword_core.hepta',
     'examples/hia_bootstrap/selfhost_keyword_bundle_packer.hepta',
@@ -64,6 +91,11 @@ SOURCE_FILES = (
     'tools/hia_selfhost_keyword_names.py',
     'tests/test_hia_selfhost_keyword_modules.py',
     'tests/test_hia_selfhost_keyword_delivery.py',
+    'docs/HIA_ARM64_LINKED_FUNCTION_V1.md',
+    'tools/check_hia_arm64_linked_function.py',
+    'tests/test_hia_arm64_final_image.py',
+    'tests/test_hia_arm64_linked_validation.py',
+    'tests/fixtures/hia_arm64_linked_retained.json.gz',
     'docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md',
     'tools/check_hia_arm64_scalar_object.py',
     'tests/test_hia_arm64_object_validation.py',
@@ -369,6 +401,11 @@ SOURCE_FILES = (
     'tests/test_hia_slot_ledger_native.py',
     'tests/test_hia_slot_ledger_native_integration.py',
     'docs/HIA_SLOT_LEDGER_NATIVE.md',
+    'tools/generate_hia_slot_result.py',
+    'tools/build_hia_slot_result.py',
+    'examples/hia_bootstrap/slot_status_result.hepta',
+    'tests/test_hia_slot_result_native.py',
+    'docs/HIA_SLOT_RESULT_NATIVE.md',
     'docs/HIA_JSON_PREFLIGHT_NATIVE.md',
     'tools/generate_hia_worker_request.py',
     'examples/hia_bootstrap/worker_request.hepta',
@@ -392,6 +429,22 @@ SOURCE_FILES = (
     'tests/test_hia_release_selection.py',
     'tests/test_hia_release_selection_review.py',
     'docs/HIA_RELEASE_SELECTION_NATIVE.md',
+    'docs/HIA_INSTALLED_RELEASE_SOURCE_RESTORATION_A205.json',
+    'docs/audit/evidence/installed-release-source-a205/HELPER_CONTROLS.json',
+    'docs/audit/evidence/installed-release-source-a205/JOURNAL_CONTROLS.json',
+    'docs/audit/evidence/installed-release-source-a205/ORIGINAL_FIFO_CONTROL.json',
+    'examples/hia_bootstrap/installed_release_ledger.hepta',
+    'tests/fixtures/hia_installed_release/README.md',
+    'tests/fixtures/hia_installed_release/prepared_worker_release_subject.json',
+    'tools/build_hia_installed_release_ledger_candidate.py',
+    'tools/generate_hia_installed_release_ledger.py',
+    'tools/hia_installed_release_ledger_helper.py',
+    'tools/qualify_hia_installed_release_ledger.py',
+    'tools/qualify_hia_installed_release_ledger_helper.py',
+    'tools/build_hia_installed_release_ledger.py',
+    'tests/test_hia_installed_release_source.py',
+    'tests/test_hia_installed_release_gate.py',
+    'docs/HIA_INSTALLED_RELEASE_SOURCE_INTEGRATION.md',
     'tools/generate_hia_retirement_state.py',
     'tools/build_hia_retirement_state.py',
     'tools/hia_retirement_open_syscalls.S',
@@ -651,6 +704,7 @@ SOURCE_FILES = (
     'docs/HIA_SELF_HOSTING_CORE.md',
     'tests/test_hia_selfhost.py',
     'tests/test_hia_selfhost_contract.py',
+    'tests/test_hia_selfhost_source_snapshot.py',
     'tests/test_hia_selfhost_process_owner.py',
     'tests/test_hia_selfhost_owned_flow.py',
     'tests/test_hia_selfhost_chain.py',
@@ -967,7 +1021,22 @@ SOURCE_FILES = (
     'tools/hia_aarch64_main_fixtures.py',
     'tools/qualify_hia_aarch64_main.py',
     'docs/HIA_DIRECT_AARCH64_MAIN.md',
+    'tests/test_hia_arm64_pie_validation.py',
+    'tests/fixtures/arm64_pie_android_case.json',
+    'docs/HIA_COMPLETE_PIPELINE_SOURCE_OBJECT_V1.md',
+    'tests/test_hia_complete_pipeline_source.py',
+    'tools/hia_scalar_record_pipeline_child.py',
+    'tools/package_hia_scalar_record_pipeline.py',
+    'docs/HIA_SCALAR_RECORD_PIPELINE_SOURCE_V1.md',
+    'tests/test_hia_scalar_record_pipeline_source.py',
 )
+
+
+SOURCE_FILES = (*SOURCE_FILES,
+    *(name for name in MCP_AUTHOR_SOURCE_FILES if not name.startswith('hepta/')),
+    'docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json',
+    'docs/HIA_MCP_CURRENT_AUTHORS_V1.md',
+    'tests/test_hia_mcp_author_closure.py')
 
 
 def bootstrap_source_files(root=ROOT):
@@ -988,18 +1057,57 @@ def bootstrap_source_files(root=ROOT):
     }))
 
 
-def file_digests(root=ROOT):
+def _source_paths(root):
     root = Path(root)
     # Include the complete Python seed package, not a hand-maintained subset
     # that can omit a transitively imported checker or native ABI dependency.
-    paths = sorted(set(bootstrap_source_files(root)) | {
+    return sorted(set(bootstrap_source_files(root)) | {
         p.relative_to(root).as_posix() for p in (root / "hepta").rglob("*.py")
     })
+
+
+def file_digests(root=ROOT):
+    root = Path(root)
+    paths = _source_paths(root)
     return {path: sha256((root / path).read_bytes()).hexdigest() for path in paths}
+
+
+def _source_metadata(root):
+    """Re-enumerate members; metadata only checks stability during this scan."""
+    result = {}
+    for name in _source_paths(root):
+        info = (root / name).stat()
+        result[name] = (info.st_dev, info.st_ino, info.st_mode, info.st_size,
+                        info.st_mtime_ns, info.st_ctime_ns)
+    return result
 
 
 def support_contract(root=ROOT):
     return {
+        'native_scalar_leaf_immediates': {
+            'profile': 'hepta.hia.native-pure-u8-leaf-producer.x86_64.v2',
+            'source': 'examples/hia_bootstrap/scalar_leaf_immediates_native.hepta',
+            'target': 'x86_64-unknown-linux-gnu',
+            'wire_magic': 'HIALFV02',
+            'manifest_schema': 'hepta.hia.native-scalar-leaf-producer.v2',
+            'selection': 'separate explicit API and v2 operator manifest; v1 unchanged',
+            'plan_schema': 'hepta.hia.scalar-leaf-plan.v2',
+            'scalar_instruction_profile': 'hia.safe-core.pure-u8-scalar-leaf.immediate-alu.v1',
+            'constant_forms': ['materialize64', 'embedded_only'],
+            'operation_forms': ['register', 'rhs_simm8', 'rhs_simm32'],
+            'immediate_operations': ['int.add.wrap', 'int.sub.wrap', 'bit.and', 'bit.or', 'bit.xor'],
+            'signed_immediate_literal_ranges': {'rhs_simm8': [0, 127], 'rhs_simm32': [0, 255]},
+            'maximum_operations': 64, 'output_bytes': 4096, 'workspace_bytes': 4096,
+            'native_owners': ['frame and form admission', 'inclusive register lifetimes',
+                              'all embedded-constant uses', 'instruction and ELF bytes'],
+            'hosted_owners': ['public Core admission', 'explicit-plan serialization',
+                              'source and executable custody', 'build and installation'],
+            'independent_final_byte_proof_required_before_execution': True,
+            'plan_search_or_register_allocation': False,
+            'mcp_profile_added_or_default_changed': False,
+            'support_declaration_is_execution_evidence': False,
+            'whole_compiler_soundness_or_performance_superiority_proved': False,
+        },
         'native_inherited_fd_transfer': {
             'profile': 'hia.inherited-fd-transfer.v1-linux-x86_64',
             'source': 'examples/hia_bootstrap/fd_transfer_policy.hepta',
@@ -1022,6 +1130,168 @@ def support_contract(root=ROOT):
             'required_test_modules': ['tests.test_hia_fd_transfer'],
             'support_declaration_is_execution_evidence': False,
         },
+        'native_keyword_compiler_producer': {
+            'compiler_family': 'keyword-modules-v1',
+            'manifest_schema': 'hepta.hia.program-selfhost-compiler.v2',
+            'backend': 'selfhost',
+            'profile': 'hepta.hia.program.selfhost-elf-linux-x86_64.v1',
+            'builder': 'tools/build_hia_core_json_cli.py',
+            'selection_option': '--keyword-qualification',
+            'output_profile': 'elf',
+            'admission': 'completed matching-source cold predecessor plus keyword owned qualification',
+            'compiler_is_complete_initialized_B3_bundle': True,
+            'bare_semantic_image_admitted': False,
+            'classic_predecessor_and_keyword_bundle_identities_separate': True,
+            'keyword_and_Core_JSON_packers_have_separate_identities': True,
+            'runtime_consumer_replays_qualification': False,
+            'runtime_operator_pin_is_correctness_proof': False,
+            'compiler_limits_changed': False, 'classic_v1_contract_changed': False,
+            'classic_fallback': False, 'Typed_execution_changed': False,
+            'default_backend_changed': False, 'production_activated': False,
+            'whole_worker_self_hosted': False, 'all_input_refinement_proved': False,
+            'required_test_modules': ['tests.test_hia_keyword_compiler_producer',
+                                      'tests.test_hia_keyword_compiler_producer_native'],
+            'support_declaration_is_execution_evidence': False,
+        },
+        'native_core_loan_module_objects': {'all_input_refinement_proved': False,
+         'authoring_tail_sharing': 'complete alpha-equivalent non-entry return blocks; Core checked before and after',
+         'builder': 'tools.build_hia_core_loan_module_object.build',
+         'call_relocation': 'R_X86_64_PLT32 with E8 and addend -4',
+         'chain_support': False,
+         'cross_module_owned_or_loan_results': False,
+         'declared_effect_bits': {'alloc': 1, 'read': 2, 'trap': 8, 'write': 4},
+         'default_or_MCP_changed': False,
+         'elf_flags': 'HCL1',
+         'explicit_manifest_source_image_custody': True,
+         'export_record_u64_words': 2,
+         'global_function_wrapper_bytes': 13,
+         'header_u64_words': 8,
+         'host_instruction_or_relocation_emission': False,
+         'import_record_u64_words': 22,
+         'imported_body_stubs': False,
+         'internal_ABI': 'RDI points to 16-byte argument slots; RSI points to result slots',
+         'internal_symbol_prefix': '.hia_core_loan_v1.',
+         'matching_complete_source_cold_required': True,
+         'maximum_SSA_values_per_function': 2048,
+         'maximum_block_parameters': 16,
+         'maximum_blocks': 1536,
+         'maximum_blocks_per_function': 256,
+         'maximum_declared_effect_mask': 15,
+         'maximum_function_records_including_imports': 128,
+         'maximum_instructions_per_object': 8192,
+         'maximum_output_bytes': 1048576,
+         'maximum_parameters': 16,
+         'maximum_relocations': 12000,
+         'maximum_source_bytes': 1048576,
+         'maximum_typed_symbol_bytes': 128,
+         'minimum_workspace_bytes': 1048576,
+         'module_private_owned_buffers': True,
+         'original_Core_call_CFG_loan_and_owner_kernel_retained': True,
+         'owned_allocator_lowering': 'existing native mmap/munmap',
+         'parameter_types': ['u64',
+                             'usize',
+                             'u32',
+                             'u8',
+                             'bool',
+                             'readbuf',
+                             'mutbuf',
+                             'u16',
+                             'i64',
+                             'isize',
+                             'i32',
+                             'i8',
+                             'i16'],
+         'profile': 'hia.core-loan-module-slots.v1-linux-x86_64',
+         'required_post_cold_test_modules': ['tests.test_hia_core_loan_module_object_native'],
+         'result_types': ['void',
+                          'u64',
+                          'usize',
+                          'u32',
+                          'u8',
+                          'bool',
+                          'u16',
+                          'i64',
+                          'isize',
+                          'i32',
+                          'i8',
+                          'i16'],
+         'source': 'examples/hia_bootstrap/core_loan_module_object.hepta',
+         'source_schema': 'hepta.hia.core-loan-module-object-native.v1',
+         'support_declaration_is_execution_evidence': False,
+         'target': 'Linux x86-64 ELF64 ET_REL',
+         'whole_output_preserved_on_refusal': True,
+         'wire_magic': 'HIACOLN1',
+         'wire_version': 1,
+         'workspace_bytes_used': 1048576},
+        'native_core_loan_module_linker': {'all_declared_imports_resolved': True,
+         'all_input_refinement_proved': False,
+         'builder': 'tools.build_hia_core_loan_module_linker.build',
+         'callable_OS_entry': 'UD2; caller-owned loan authority is not invented',
+         'callable_descriptor_magic': 'HIACLAB1',
+         'callable_wire_magic': 'HIACLLN1',
+         'complete_type_result_effect_identity_checked': True,
+         'default_or_MCP_changed': False,
+         'descriptor_bytes': 256,
+         'elf_flags': 'HCL1',
+         'explicit_manifest_source_image_custody': True,
+         'global_wrapper_bytes': 13,
+         'header_u64_words': 4,
+         'host_ELF_linker_used': False,
+         'host_instruction_or_relocation_emission': False,
+         'input_bytes': 8388608,
+         'internal_ABI': 'RDI argument slots and RSI result slots, stride16',
+         'matching_complete_source_cold_required': True,
+         'maximum_objects': 64,
+         'maximum_parameters': 16,
+         'maximum_typed_symbol_bytes': 128,
+         'module_dependency_graph_acyclic': True,
+         'native_execution_is_security_sandboxed': False,
+         'one_module_per_object': True,
+         'output_bytes': 8388608,
+         'profile': 'hia.core-loan-scalar-linker.v1-linux-x86_64',
+         'relocation': 'R_X86_64_PLT32 with E8 and addend -4; nonoverlapping and representable',
+         'required_post_cold_test_modules': ['tests.test_hia_core_loan_module_linker_native'],
+         'source': 'examples/hia_bootstrap/core_loan_module_linker.hepta',
+         'source_schema': 'hepta.hia.core-loan-module-linker-native.v1',
+         'stdio_EINTR_and_partial_writes': True,
+         'stdio_descriptor_magic': 'HIACLSB1',
+         'stdio_direct_syscall_entry': True,
+         'stdio_exit_codes': {'0': 'success',
+                              '2': 'invalid entry input',
+                              '3': 'input/output capacity',
+                              '4': 'mmap/read/write error',
+                              '64': 'extra argv'},
+         'stdio_overflow_byte_probe': True,
+         'stdio_private_regions': 3,
+         'stdio_region_bytes': 1048576,
+         'stdio_signature': {'parameters': ['readbuf', 'mutbuf', 'mutbuf'], 'result': 'u32'},
+         'stdio_wire_magic': 'HIACLSN1',
+         'strong_functions_only': True,
+         'support_declaration_is_execution_evidence': False,
+         'symbol_prefix': '.hia_core_loan_v1.',
+         'typed_object_profile': 'hia.core-loan-module-slots.v1-linux-x86_64',
+         'unique_module_namespaces': True,
+         'weak_ABS_COMMON_and_mutable_sections_refused': True,
+         'wire_version': 1,
+         'workspace_bytes': 16777216},
+        'native_core_loan_modules_post_cold': {'after_completed_matching_cold': True,
+         'cleanup_wall_limit_seconds': 3,
+         'cold_started_recursively': False,
+         'complete_source_manifest_rechecked': True,
+         'entry': 'tools.qualify_hia_core_loan_modules',
+         'fresh_isolated_python_without_site_and_bytecode': True,
+         'minimum_original_nested_checks': 5149,
+         'original_gates_unchanged': True,
+         'prototype_selectors_refused': True,
+         'qualification_wall_limit_seconds': 180,
+         'required_environment': ['HEPTA_HIA_CORE_LOAN_OBJECT_COLD_REPORT',
+                                  'HEPTA_HIA_CORE_LOAN_OBJECT_FIXTURE_EVIDENCE',
+                                  'HEPTA_HIA_CORE_LOAN_LINKER_COLD_REPORT',
+                                  'HEPTA_HIA_CORE_LOAN_LINKER_FIXTURE_EVIDENCE'],
+         'required_modules': ['tests.test_hia_core_loan_module_object_native',
+                              'tests.test_hia_core_loan_module_linker_native'],
+         'skips_or_expected_failures_admitted': False,
+         'support_declaration_is_execution_evidence': False},
         'native_typed_scalar_module_objects': {
             'profile': 'hia.scalar-module-slots.v1-linux-x86_64',
             'source': 'examples/hia_bootstrap/scalar_module_object.hepta',
@@ -1518,11 +1788,12 @@ def support_contract(root=ROOT):
         'native_worker_helper_bundle': {
             'implementation': 'hepta/hia_native_helpers.py',
             'schema': 'hepta.hia.native-helpers.v1',
-            'supported_single_image_selectors': 24,
+            'supported_single_image_selectors': 25,
             'current_journal_schema': 'hepta.hia.agent-journal-native.v2',
             'execution_budget_schema': 'hepta.hia.execution-budget-native.v1',
             'candidate_budget_schema': 'hepta.hia.candidate-budget-native.v1',
             'slot_ledger_schema': 'hepta.hia.slot-ledger-native.v1',
+            'slot_result_schema': 'hepta.hia.slot-result-native.v1',
             'retirement_state_schema': 'hepta.hia.retirement-state-native.v1',
             'selection': 'operator-pinned explicit bundle; every ambient manifest refuses',
             'custody': 'whole bundle, child manifests, packaged sources and executable bytes',
@@ -1569,6 +1840,21 @@ def support_contract(root=ROOT):
             'whole_service_and_SQLite_replaced': False,
             'required_test_modules': ['tests.test_hia_agent_slot_status'],
             'support_declaration_is_execution_evidence': False,
+        },
+        'native_slot_result': {
+            'source': 'examples/hia_bootstrap/slot_status_result.hepta',
+            'selection': 'explicit HEPTA_HIA_SLOT_RESULT_MANIFEST with native slot ledger',
+            'schema': 'hepta.hia.slot-result-native.v1',
+            'native_policy': ['snapshot fields and canonical u64 values',
+                'original opcode-2 receipt correspondence', 'receipt SHA256', 'complete result JSON'],
+            'custody': 'same read snapshot, original receipt bytes, ledger owner and SQLite connection',
+            'foreign_observation_success_allowed': False,
+            'hosted_result_fallback_allowed': False,
+            'request_replay_owner': 'original request journal; no repeated slot query on replay',
+            'host_boundaries': ['SQLite', 'JSON object transport', 'immutable image admission'],
+            'required_test_modules': ['tests.test_hia_slot_result_native'],
+            'default_native_selection': False,
+            'whole_service_and_SQLite_replaced': False,
         },
         'native_slot_ledger': {
             'source': 'examples/hia_bootstrap/slot_ledger.hepta',
@@ -2412,11 +2698,37 @@ def support_contract(root=ROOT):
     }
 
 
-def validate_contract(root=ROOT):
+def _validated_contract_capture(root):
     root = Path(root)
-    path = root / CONTRACT_PATH
-    declared = json.loads(path.read_text())
+    raw = (root / CONTRACT_PATH).read_bytes()
+    declared = json.loads(raw.decode("utf-8"))
     expected = support_contract(root)
     if declared != expected:
         raise ValueError("Selfhost-Core support contract differs from the current source closure")
-    return declared
+    return declared, expected, raw
+
+
+def validate_contract(root=ROOT):
+    return _validated_contract_capture(root)[0]
+
+
+def validated_snapshot(root=ROOT):
+    """Validate and bind one actual source observation without a second scan.
+
+    The manifest uses the freshly read actual files, never a caller-supplied
+    map or cached declaration. Its contract hash binds the same raw bytes
+    which were parsed and compared with the complete generated contract.
+    Member and metadata observations reject changes during the content scan;
+    the exact contract bytes are checked again before returning. Callers must
+    still capture before and after independently. This is a checked inventory,
+    not an atomic filesystem snapshot or protection from a hostile same UID.
+    """
+    root = Path(root)
+    before = _source_metadata(root)
+    declared, expected, raw = _validated_contract_capture(root)
+    if _source_metadata(root) != before:
+        raise ValueError("Selfhost-Core source changed while validating its snapshot")
+    if (root / CONTRACT_PATH).read_bytes() != raw:
+        raise ValueError("Selfhost-Core support contract bytes changed while validating its snapshot")
+    return declared, {**expected["source_identity"]["files"],
+                      CONTRACT_PATH: sha256(raw).hexdigest()}
