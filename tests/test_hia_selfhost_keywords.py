@@ -54,7 +54,29 @@ class SelfhostKeywordTests(unittest.TestCase):
                                      expected.get(value, 0))
 
     def test_known_unknown_long_nul_and_offset_inputs_match_the_independent_vm(self):
-        reference = independent_reference()
+        from unittest.mock import patch
+        from hepta import hia_program_runtime as runtime
+        from tools.hia_selfhost_references import digest
+        verify = runtime.verify_program
+        admissions = []
+
+        def fresh_admission(document):
+            self.assertIs(type(document), dict)
+            checked = verify(document)
+            admissions.append(checked.sha256)
+            return checked
+
+        with patch.object(runtime, "verify_program", side_effect=fresh_admission):
+            reference = independent_reference()
+        # The complete payload was independently captured before changing the
+        # fixture path at 60fa2402. Preserve every original source, input, result,
+        # step/resource observation, batch order and native-bank input byte.
+        self.assertEqual(digest(reference),
+            "3eee4fd7d718d6cb9cd057c578f0870ec49889812c5dc703bacd3d8bafb12fc4")
+        long_cases = sum(len(bytes.fromhex(row["source_hex"])) > 32
+                         for row in reference["keyword_cases"])
+        self.assertEqual(len(admissions), len(reference["reference_batches"])
+                         + long_cases + len(reference["cases"]))
         self.assertEqual(len(reference["keyword_cases"]), 2 * (3 * len(W) + 6))
         observations=[item for bank in reference["cases"] for item in bank["input_cases"]]
         self.assertEqual({item["id"] for item in observations},{item["id"] for item in reference["keyword_cases"]})

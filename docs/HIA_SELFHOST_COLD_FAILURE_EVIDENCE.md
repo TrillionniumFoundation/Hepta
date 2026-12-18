@@ -90,3 +90,27 @@ behavior, refusal to overwrite, exact and exceeded size boundaries, aggregate
 capture limits, explicit log slices, malformed/missing records, fixed path
 selection, and symlink/FIFO refusal. It invokes no HIA artifact, compiler,
 solver, or full cold qualification. The ordinary source CI gate includes it.
+
+## Preserve keyword references while removing duplicate admission
+
+The keyword reference fixture keeps only immutable assembly source text for its
+batch wrappers. Each invocation parses a fresh construction document and passes
+it to the unchanged public Core VM, which performs its complete verification
+before execution. The existing `_execute_reference_assembly` path preserves the
+public assembler's syntax/Core refusal on invalid input and the VM's original
+entry/runtime refusal on valid Core. No verified program or admission result is
+reused between invocations.
+
+The full independent payload captured at
+`60fa2402cde1de0e086be68bc691d043c96ac1b3` has SHA-256
+`3eee4fd7d718d6cb9cd057c578f0870ec49889812c5dc703bacd3d8bafb12fc4`.
+The existing keyword test checks that complete payload, including all 630 input
+cases, 40 scalar batches, 22 native banks, original source bytes, canonical
+program hashes, results, steps and resource observations. It also observes a
+fresh public VM admission for every batch, long input and native bank. The
+separate fixture-boundary tests preserve the original traps and refusal order.
+
+This change removes repeated fixture verification before VM verification. The
+full cold inventory, two reference workers, 180-second deadline and native
+qualification remain required. A matching reference payload alone does not
+qualify a cold replay or authorize the use of a partially generated compiler.
