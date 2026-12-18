@@ -195,6 +195,7 @@ def run_bounded(
     stdout_limit: int = 32_000_000, stderr_limit: int = 1_000_000,
     stdin_limit: int = 1_000_000,
     env: dict[str, str] | None = None,
+    _deadline: float | None = None,
 ) -> CaptureResult:
     """Run a real tool with wall-time/byte budgets and descendant cleanup.
 
@@ -216,6 +217,13 @@ def run_bounded(
                    (stdout_limit, stderr_limit, stdin_limit))):
         raise CaptureRejected("E_CAPTURE_BUDGET",
                               "Capture limits must be nonnegative integer bytes and finite time in (0,3600]s")
+    # An internal composing owner may shorten this invocation with its original
+    # absolute monotonic deadline. The public/default relative path is unchanged.
+    if _deadline is not None:
+        if type(_deadline) not in (int, float) or not math.isfinite(_deadline):
+            raise CaptureRejected("E_CAPTURE_BUDGET", "A finite absolute deadline is required")
+        if time.monotonic() >= _deadline:
+            raise CaptureRejected("E_CAPTURE_TIMEOUT", "The composing owner deadline expired before launch")
     launch_environment = {}
     if env is not None:
         if os.name != "posix" or sys.platform != "linux" or _DARWIN:
@@ -254,6 +262,8 @@ def run_bounded(
         input_file.write(payload)
         input_file.seek(0)
         job = None
+        if _deadline is not None and time.monotonic() >= _deadline:
+            raise CaptureRejected("E_CAPTURE_TIMEOUT", "The composing owner deadline expired during preparation")
         try:
             if os.name == "nt":
                 from .windows_capture import launch
@@ -273,6 +283,8 @@ def run_bounded(
         except OSError as exc:
             raise CaptureRejected("E_CAPTURE_EXEC", "Compiler launch failed: " + str(exc)) from exc
         deadline = time.monotonic() + timeout
+        if _deadline is not None:
+            deadline = min(deadline, _deadline)
         failure = None
         interruption = None
         cleanup_attempted = False
@@ -298,6 +310,8 @@ def run_bounded(
             error_file.seek(0)
             raw_stdout = _read_final(output_file, stdout_limit)
             raw_stderr = _read_final(error_file, stderr_limit)
+            if _deadline is not None and time.monotonic() >= _deadline:
+                raise CaptureRejected("E_CAPTURE_TIMEOUT", "The composing owner deadline expired before capture completion")
             return CaptureResult(
                 _compiler_returncode(proc, job), _decode(raw_stdout, "stdout"),
                 _decode(raw_stderr, "stderr"), raw_stdout, raw_stderr,
