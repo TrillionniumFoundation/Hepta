@@ -12,7 +12,8 @@ own source root for each generation. The matcher remains a fixed HIA equality
 check over the digest of those bytes. It does not accept a caller-selected
 catalog or an old digest as a fallback. The capture is checked again after
 program construction, document construction and assembly round trip, before
-publication. Changed bytes, replaced inodes, symbolic links and shared inodes
+publication, with a final catalog capture and complete output readback after
+the write and before reporting success. Changed bytes, replaced inodes, symbolic links and shared inodes
 are rejected. No import-time catalog digest is cached.
 
 The complete original author was replayed. Replaying the new author changes
@@ -30,15 +31,21 @@ native result owner. These must still reject. The test saves its actual input
 and returned result or refusal code. The original two-process ordinary Worker
 test remains unchanged.
 
-Eight new source controls and the original 16 source controls passed the
+Ten new source controls and the original 16 source controls passed the
 repository's complete, nonempty, zero-skip/xfail test runner. They include
 successive catalogs in one process, full-byte rather than JSON-value identity,
-real file replacement during authoring, and late mutation before publication.
+real file replacement during authoring, late mutation before publication,
+and catalog/output changes during the actual source write. The two publication
+controls first failed against the initial fix; their original failure remains
+in `publication-r1-counterexample.stderr`. The first 24-control source receipt
+also remains unchanged, and the final 26-control run is recorded separately.
+These checks do not make concurrent file publication atomic.
 These source controls execute no HIA image. The fixed-source native test has
 not yet run: the changed source requires a new complete current-source cold
 qualification. The original failing `d434` run is not relabeled or inherited.
 
-The support contract was regenerated with its original generator. Merging
+The new controls are selected by the existing Core source workflow and included
+in its source inventory. The support contract was regenerated with its original generator. Merging
 this change with a different current catalog requires replaying this author
 and the current source/MCP contracts again, followed by the actual cold and
 native gates on that exact merged source.

@@ -131,6 +131,36 @@ class SlotResultCatalogSourceTests(unittest.TestCase):
                     author.main()
             self.assertEqual(output.read_bytes(), retained)
 
+    def test_catalog_replacement_during_source_write_cannot_report_success(self):
+        with self.catalog(b'{}') as (root, path):
+            output = root / 'examples/hia_bootstrap/slot_status_result.hepta'
+            output.parent.mkdir(parents=True)
+            write = Path.write_bytes
+            def changed(target, raw):
+                result = write(target, raw)
+                if target == output:
+                    replacement = path.with_name('replacement.json')
+                    write(replacement, b'{"changed":true}')
+                    replacement.replace(path)
+                return result
+            with patch.object(Path, 'write_bytes', changed):
+                with self.assertRaisesRegex(ValueError, 'changed during source publication'):
+                    author.main()
+
+    def test_changed_published_source_cannot_report_success(self):
+        with self.catalog(b'{}') as (root, _):
+            output = root / 'examples/hia_bootstrap/slot_status_result.hepta'
+            output.parent.mkdir(parents=True)
+            write = Path.write_bytes
+            def changed(target, raw):
+                result = write(target, raw)
+                if target == output:
+                    write(target, b'changed publication bytes\n')
+                return result
+            with patch.object(Path, 'write_bytes', changed):
+                with self.assertRaisesRegex(ValueError, 'changed during source publication'):
+                    author.main()
+
 
 if __name__ == '__main__':
     unittest.main()

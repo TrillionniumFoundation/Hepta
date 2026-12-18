@@ -1853,6 +1853,7 @@
     ],
     "hosted_result_fallback_allowed": false,
     "native_policy": [
+      "generation-time complete catalog SHA256 equality",
       "snapshot fields and canonical u64 values",
       "original opcode-2 receipt correspondence",
       "receipt SHA256",
@@ -1860,7 +1861,8 @@
     ],
     "request_replay_owner": "original request journal; no repeated slot query on replay",
     "required_test_modules": [
-      "tests.test_hia_slot_result_native"
+      "tests.test_hia_slot_result_native",
+      "tests.test_hia_slot_result_catalog"
     ],
     "schema": "hepta.hia.slot-result-native.v1",
     "selection": "explicit HEPTA_HIA_SLOT_RESULT_MANIFEST with native slot ledger",
@@ -2254,7 +2256,7 @@
       "stdin/stdout descriptor contracts"
     ],
     "files": {
-      ".github/workflows/hia-core.yml": "8a0892d079e758bbf8078de97cc7e81e3be7204ed588372894630a24b53a3ba0",
+      ".github/workflows/hia-core.yml": "61dc639dc685597597d3c307a45c3ad3f7dc182c3fbaaac6730e0e9436019c8e",
       ".github/workflows/hia-formal.yml": "d348713c6b2bb710896c8a38ed89b4812173be833b9f53f4a85453493909054a",
       ".github/workflows/hia-ndu-feedback.yml": "97807c4266faf651b7d9e8467521d36e4119a1a3a5dd80a90e8045d3bbe36d94",
       "MANIFEST.in": "51a8777567efad635454c5ac2ffd3ce8fae9d7a5c20522b2d4819f813508885b",
@@ -3356,6 +3358,7 @@
       "tests/test_hia_sha256_stream_native.py": "72e8804c5ee5a5c3c1902b98bd47664fe480f865332d18c1aea5f994dc74ea9c",
       "tests/test_hia_slot_ledger_native.py": "cfd2224fa96ef8c6a08a5aeb44f9d7576bf7fbaa611813ee0233edac7d5dcef8",
       "tests/test_hia_slot_ledger_native_integration.py": "606f6d357609f41e0ef7acb92ebc6c52b547294447ee5caeefd86c72d2d89f27",
+      "tests/test_hia_slot_result_catalog.py": "c3667e3e8e9edd43e204ea2741f653281f89de0c85ad6e9db10f5252c3434e7a",
       "tests/test_hia_slot_result_native.py": "ac47907145bc25f56c1c233cc466453bbe484ac0846a66c5a0c431a573b5d6ba",
       "tests/test_hia_source_build.py": "4cdf0b755c6fca229323e064bb923f29bc5973d51976605ca4e03791e7da9c71",
       "tests/test_hia_source_build_entrypoint.py": "f76f919d97c431ee93b00319b9dbf5c3bb4c897eba9828882ca58188933e53bd",
@@ -3653,7 +3656,7 @@
       "tools/generate_hia_sha256.py": "dd0e18170833b4e40f0719b69f015bcbf5683c5208213e61fc835faba7892b3a",
       "tools/generate_hia_sha256_stream.py": "0b42f61c751ccfbad5d12add1b197b0de5e6b7b6c0c25151d99b7ff1d2d752d0",
       "tools/generate_hia_slot_ledger.py": "f332a44d0673702014783cc633d38f5eebc20c5674a748a39d7fe15825b36643",
-      "tools/generate_hia_slot_result.py": "decf6299b200f438b3d3260b27b4f8017a428a2ecc21fdf6acbf8eb53ccb1a62",
+      "tools/generate_hia_slot_result.py": "443f1fe62cd2266017e12838563d412dafaba58304b254cd88c2cbde8d980063",
       "tools/generate_hia_source_build.py": "f619f86f681f6992c649f097934464d6e34803550fbb95fe87039dc060defb5c",
       "tools/generate_hia_task_helpers.py": "51469279a772408bae8a6b29c78abdf643acd8ffff475c85dc6cdb961a2559e9",
       "tools/generate_hia_worker_config_json.py": "71ff9e10ba2ef924a7923a5cf3e200407b951880540f7032e44f161c649c839e",
@@ -3734,7 +3737,7 @@
       "tools/hia_selfhost_cli.py": "bad278f878746841f284a290bcaef473b309b4eb13ef126f81e7de0c88c6d02f",
       "tools/hia_selfhost_cli_child.py": "4dbd920f7ce5feea3468dd519b22fcaec24637333659c3522969f8bee304752c",
       "tools/hia_selfhost_compiler_observation.py": "942a546780e401048511f0da768ac28ff154a5b92413f70cec728899afb1f758",
-      "tools/hia_selfhost_contract.py": "c1cfedbf1ba441c5d916a141aef5b9c39bb833f444587d9e3a531fd035fa771a",
+      "tools/hia_selfhost_contract.py": "2b6180715f5aba567b109c19da49df6d4ea5a82dd1123e0928c5d879e864b579",
       "tools/hia_selfhost_effects.py": "f4b0724bc8aa756e5a2e640bc25e7fd25bd8541512835cef6e161df519bf0a6d",
       "tools/hia_selfhost_exports.py": "d429d405c30cdfda9c9ed8141591c9803cf2a5670459d7eecf34e85230537382",
       "tools/hia_selfhost_exports_cases.py": "c5cc5b4aeefcdb639b34c103fb057a6a167ee48080e9ff0f024b1c6cf7a8687c",

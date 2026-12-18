@@ -392,9 +392,8 @@ LITERALS = {
 def pin(raw):
     return {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
 
-def catalog_input():
-    """Capture the current complete catalog, without an import-time digest."""
-    path = ROOT / CATALOG_PATH
+def _source_input(path):
+    """Read one unchanged regular source object without following a symlink."""
     identity = lambda value: tuple(getattr(value, name) for name in (
         'st_dev', 'st_ino', 'st_mode', 'st_nlink', 'st_size', 'st_mtime_ns', 'st_ctime_ns'))
     flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
@@ -407,6 +406,10 @@ def catalog_input():
                 or identity(path.lstat()) != identity(before)):
             raise ValueError('slot result catalog changed while captured')
     return raw, identity(before)
+
+def catalog_input():
+    """Capture the current complete catalog, without an import-time digest."""
+    return _source_input(ROOT / CATALOG_PATH)
 
 def source_program():
     from tools.generate_hia_agent_journal import matcher, literal, journal_data_source
@@ -469,6 +472,8 @@ def main():
         raise ValueError('slot result catalog changed before source publication')
     path = ROOT / 'examples/hia_bootstrap/slot_status_result.hepta'
     path.write_bytes(raw)
+    if _source_input(path)[0] != raw or catalog_input() != catalog:
+        raise ValueError('slot result catalog or output changed during source publication')
     print(path.name, len(raw))
 
 
