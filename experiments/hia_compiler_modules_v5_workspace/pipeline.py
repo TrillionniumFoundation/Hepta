@@ -60,6 +60,17 @@ def expected_packet(module_wire, magic):
 
 def compile_in_owner(raw, entry, images, folder, transport, observations, events):
     """Called only inside the dedicated bounded owner, after source/owner admission."""
+    return _compile_with_owner_factory(raw, entry, folder, transport, observations, events,
+        lambda: {role: OwnedFlatCompiler(folder, role, image, observations) for role, image in images})
+
+
+def _compile_with_owner_factory(raw, entry, folder, transport, observations, events, owner_factory):
+    """Private composition for already-admitted fixed experimental owner lineages.
+
+    The ordinary entry above still constructs only the four original pinned owners.
+    The separate owner-selfhosting experiment supplies its own closed source and
+    original-output admission before this helper may construct successor owners.
+    """
     started = time.monotonic_ns()
     try:
         captured = capture_workspace(raw, entry=entry)
@@ -67,7 +78,7 @@ def compile_in_owner(raw, entry, images, folder, transport, observations, events
         raise CompilationRefused("workspace_admission", str(error)) from error
     events.append({"phase": "workspace_captured", "monotonic_ns": time.monotonic_ns(),
                    "workspace_sha256": digest(raw), "next_native_sequence": len(observations)})
-    native = {role: OwnedFlatCompiler(folder, role, image, observations) for role, image in images}
+    native = owner_factory()
     if set(native) != {"graph", "frontend", "object", "linker"}:
         raise ValueError("four distinct selected owners required")
     save(folder / "graph.facts.bin", captured.facts)
