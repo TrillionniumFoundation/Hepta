@@ -26,6 +26,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 if __package__ in (None, ""):
     sys.path.insert(0, str(ROOT))
+from tools.run_hia_unittest_gate import complete_result
 from hepta import hia_installed_release_ledger_protocol as p
 from hepta.hia_installed_release_ledger_native import (
     NativeInstalledReleaseLedger, LedgerRefusal,
@@ -553,12 +554,16 @@ def qualify(image, image_sha256, source, source_sha256, output):
     stream=io.StringIO()
     started=time.monotonic()
     suite=unittest.defaultTestLoader.loadTestsFromTestCase(NativeLedgerControls)
+    expected=suite.countTestCases()
     result=unittest.TextTestRunner(stream=stream,verbosity=2,resultclass=RecordedResult).run(suite)
     elapsed=time.monotonic()-started
     exact_after=image.read_bytes()==raw and source.read_bytes()==original_source
     report={"schema":"hepta.hia.installed-release-ledger-finite-controls.v1",
-            "status":"PASS" if result.wasSuccessful() and not result.skipped and exact_after else "FAILED",
+            "status":"PASS" if complete_result(result,expected) and exact_after else "FAILED",
+            "tests_expected":expected,"complete":expected>0 and result.testsRun==expected,
             "tests_run":result.testsRun,"failures":len(result.failures),"errors":len(result.errors),
+            "expected_failures":len(result.expectedFailures),
+            "unexpected_successes":len(result.unexpectedSuccesses),
             "skipped":len(result.skipped),"elapsed_seconds":elapsed,
             "image_sha256":image_sha256,"image_bytes":len(raw),"source_sha256":source_sha256,
             "complete_input_bytes_unchanged":exact_after,
