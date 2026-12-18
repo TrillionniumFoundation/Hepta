@@ -30,7 +30,7 @@ THEOREMS = frozenset({
     "actual_prefix_safe", "actual_access_exclusive", "actual_all_local_resources_discharged",
 })
 ALLOWED_AXIOMS = frozenset({"propext", "Quot.sound", "Classical.choice"})
-CASES = tuple(ROOT / ("formal/borrow_trace_cases/" + name + ".core.json")
+CASES = tuple(ROOT / ("formal/borrow_trace_cases/" + name + ".hepta")
               for name in ("shared_siblings", "nested_reborrow", "parallel_roots"))
 SOURCE_FILES = tuple(sorted({
     *("hepta/" + name for name in CORE_ADMISSION_SOURCE_FILES),

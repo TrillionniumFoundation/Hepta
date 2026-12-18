@@ -64,9 +64,9 @@ theorems applied to the concrete generated traces.
 
 | Program | Instructions | Combination exercised |
 | --- | ---: | --- |
-| `shared_siblings.core.json` | 11 | Two read loans from one owner, accesses through both, loan termination and owner drop. |
-| `nested_reborrow.core.json` | 21 | Three nested mutable loans, two simultaneous read children, transitive ancestry, and restored mutable access after each child is ended. |
-| `parallel_roots.core.json` | 13 | Mutable loans to two distinct owners, accesses and complete independent resource discharge. |
+| `shared_siblings.hepta` | 11 | Two read loans from one owner, accesses through both, loan termination and owner drop. |
+| `nested_reborrow.hepta` | 21 | Three nested mutable loans, two simultaneous read children, transitive ancestry, and restored mutable access after each child is ended. |
+| `parallel_roots.hepta` | 13 | Mutable loans to two distinct owners, accesses and complete independent resource discharge. |
 
 The Python tests also execute these normal programs through the actual Core
 interpreter. Each returns 7 with zero live owners, local loans and bytes. These
@@ -87,7 +87,7 @@ python -B tools/qualify_hia_capability_trace.py \
   --output-directory /absolute/path/to/new-borrow-evidence
 ```
 
-An explicit `--core /absolute/path/to/program.core.json` can be repeated for up
+An explicit `--core /absolute/path/to/program.hepta` can be repeated for up
 to sixteen selected source programs. The output directory must be new.
 The ordinary formal workflow runs the tests and qualifier using its existing
 pinned Lean installation and retains the evidence on success or failure.

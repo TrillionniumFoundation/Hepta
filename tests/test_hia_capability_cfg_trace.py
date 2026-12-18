@@ -16,7 +16,7 @@ from tools.qualify_hia_capability_trace import SOURCE_FILES as STRAIGHT_SOURCES
 
 
 def case_path(name):
-    return next(path for path in CASES if path.name == name + ".core.json")
+    return next(path for path in CASES if path.name == name + ".hepta")
 
 
 class ActualCfgBorrowTraceTests(unittest.TestCase):

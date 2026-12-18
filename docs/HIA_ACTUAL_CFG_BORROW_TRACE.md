@@ -76,8 +76,8 @@ because its target was previously visited.
 
 | Example | Blocks | Instructions | Edges | Purpose |
 | --- | ---: | ---: | ---: | --- |
-| `diamond_shared.core.json` | 4 | 10 | 4 | Two read loans follow both branches and rejoin with the same complete resource graph. |
-| `loop_reborrow.core.json` | 4 | 18 | 4 | An owner and mutable loan cross a loop; each body creates two shared children, ends them, restores mutable access and returns to the original header resource state. |
+| `diamond_shared.hepta` | 4 | 10 | 4 | Two read loans follow both branches and rejoin with the same complete resource graph. |
+| `loop_reborrow.hepta` | 4 | 18 | 4 | An owner and mutable loan cross a loop; each body creates two shared children, ends them, restores mutable access and returns to the original header resource state. |
 
 The tests execute both diamond choices and loop counts 0, 1 and 3 using the
 real Core interpreter. Both diamond paths return 0; each selected loop

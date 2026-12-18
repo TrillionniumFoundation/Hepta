@@ -22,7 +22,7 @@ SCHEMA = "hepta.hia.actual-checker-cfg-borrow-qualification.v1"
 SOURCE_FILES = tuple(sorted(set(STRAIGHT_SOURCES) | {
     "tools/hia_capability_cfg_trace.py", "tools/qualify_hia_capability_cfg_trace.py",
 }))
-CASES = tuple(ROOT / ("formal/cfg_borrow_trace_cases/" + name + ".core.json")
+CASES = tuple(ROOT / ("formal/cfg_borrow_trace_cases/" + name + ".hepta")
               for name in ("diamond_shared", "loop_reborrow"))
 THEOREMS = frozenset({
     "actual_cfg_prefix_safe", "actual_cfg_edges_refine", "actual_cfg_access_exclusive",
