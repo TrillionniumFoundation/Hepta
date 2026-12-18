@@ -424,7 +424,9 @@ tool('hia_evaluate',
       'selfhost-scalar-shared-execution-v1 repeats independent supplied-byte proof before each '
       'sealed-image load and observes complete RAX plus the full live RX bytes before and after '
       'calls within the original child/native budgets. Unselected selfhost shared delivery '
-      'continues to refuse evaluation.',
+      'continues to refuse evaluation. The separately selected scalar-call-loaded-execution-v1 '
+      'applies original scalar-call SMT before loading and before/after complete RX observation '
+      'in each owned child. No retained proof skips future same-child validation.',
      obj(common(request_key=IDENT, baseline_artifact=ARTIFACT, candidate_artifact=ARTIFACT,
                 build_receipt=ARTIFACT, verification_receipts=array(ARTIFACT, 16, 1))),
      obj({'baseline_artifact': ARTIFACT, 'candidate_artifact': ARTIFACT,
@@ -435,10 +437,12 @@ tool('hia_evaluate',
                           'budget_exceeded', 'cancelled', 'inconclusive'),
           'measurements': ARTIFACT, 'full_cost_ledger': ARTIFACT,
           'adopted': {'const': False},
+          'scalar_call_execution_profile': enum('scalar-call-loaded-execution-v1'),
           'selfhost_execution_profile': enum('selfhost-scalar-shared-execution-v1', 'selfhost-scalar-leaf-execution-v1')},
          required=['baseline_artifact', 'candidate_artifact', 'evaluation_receipt', 'report_complete',
                    'planned_workload_complete', 'termination_confirmed', 'outcome', 'measurements',
-                   'full_cost_ledger', 'adopted']))
+                   'full_cost_ledger', 'adopted'],
+         **{'not': {'required': ['selfhost_execution_profile', 'scalar_call_execution_profile']}}))
 
 tool('hia_adopt',
      'Conditionally adopt the Agent-selected retained candidate for future calls. The server '
@@ -448,16 +452,20 @@ tool('hia_adopt',
      'recovery; a stale current version requires a fresh decision, not unconditional retry. '
       'The separate selfhost-scalar-shared-execution-v1 selection requires both immutable '
       'execution subjects and their completed evaluation evidence; adoption itself executes '
-      'no program, and every future lease load repeats fresh proof and live-byte binding.',
+      'no program, and every future lease load repeats fresh proof and live-byte binding. '
+      'The explicit scalar-call-loaded-execution-v1 retains the same two-subject requirement '
+      'and fresh future execution checks for its finite unsigned nontrapping call DAG.',
      obj(common(request_key=IDENT, target_slot=IDENT, expected_current=CURRENT,
                 candidate_artifact=ARTIFACT, evaluation_receipt=ARTIFACT,
                 verification_receipts=array(ARTIFACT, 16, 1))),
      obj({'target_slot': IDENT, 'previous': CURRENT, 'current': CURRENT,
           'active_artifact': ARTIFACT, 'adoption_receipt': ARTIFACT,
           'future_calls_only': {'const': True},
+          'scalar_call_execution_profile': enum('scalar-call-loaded-execution-v1'),
           'selfhost_execution_profile': enum('selfhost-scalar-shared-execution-v1', 'selfhost-scalar-leaf-execution-v1')},
          required=['target_slot', 'previous', 'current', 'active_artifact', 'adoption_receipt',
-                   'future_calls_only']))
+                   'future_calls_only'],
+         **{'not': {'required': ['selfhost_execution_profile', 'scalar_call_execution_profile']}}))
 
 tool('hia_rollback',
      'Conditionally restore a retained compatible generation for future calls after checking '
@@ -1192,6 +1200,29 @@ for field in ('complete_pipeline_source_profile', 'complete_pipeline_source_root
     bad = copy.deepcopy(samples['hia_emit'])
     bad[field] = '/caller/cannot/select'
     validate_case('hia_emit', 'inputSchema', bad, False, 'emit.pipeline_reject_caller_' + field)
+
+# Execution selection remains administrator configuration. Response profiles
+# cannot claim both independently selected execution modes at once.
+for name in ('hia_evaluate', 'hia_adopt'):
+    bad = copy.deepcopy(samples[name])
+    bad['scalar_call_execution_profile'] = 'scalar-call-loaded-execution-v1'
+    validate_case(name, 'inputSchema', bad, False, name + '.reject_caller_scalar_call_execution')
+    result = ({'baseline_artifact': ref, 'candidate_artifact': ref, 'evaluation_receipt': ref,
+        'report_complete': True, 'planned_workload_complete': True, 'termination_confirmed': True,
+        'outcome': 'unchanged', 'measurements': ref, 'full_cost_ledger': ref, 'adopted': False}
+        if name == 'hia_evaluate' else {'target_slot': 'fixture:slot',
+        'previous': {'generation': '0', 'epoch': '0'}, 'current': {'generation': '1', 'epoch': '1'},
+        'active_artifact': ref, 'adoption_receipt': ref, 'future_calls_only': True})
+    result['scalar_call_execution_profile'] = 'scalar-call-loaded-execution-v1'
+    response = {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'fixture:call-execution',
+                'status': 'completed', 'result': result}
+    validate_case(name, 'outputSchema', response, True, name + '.scalar_call_execution_result')
+    bad = copy.deepcopy(response)
+    bad['result']['scalar_call_execution_profile'] = 'unissued-profile'
+    validate_case(name, 'outputSchema', bad, False, name + '.reject_unknown_scalar_call_execution')
+    bad = copy.deepcopy(response)
+    bad['result']['selfhost_execution_profile'] = 'selfhost-scalar-shared-execution-v1'
+    validate_case(name, 'outputSchema', bad, False, name + '.reject_mixed_execution_profiles')
 
 report = {
     'schema': 'hepta.hia.agent-native-contract-schema-check.v1',

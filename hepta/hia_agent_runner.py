@@ -66,6 +66,9 @@ def _execution_module(mode):
     from . import hia_agent_selfhost_execution as scalar
     if mode == scalar.MODE:
         return scalar
+    if mode == "scalar-call-loaded-execution":
+        from . import hia_agent_scalar_call_execution as calls
+        return calls
     if mode == "selfhost-scalar-leaf-execution":
         from . import hia_agent_leaf_execution as leaf
         return leaf
@@ -190,11 +193,13 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
             snapshots.append({"case": index, "buffers": observed})
         if _execution_inputs is not None:
             from .hia_safe_core import ARTIFACT_OBLIGATIONS
-            for index, (name, _expected) in enumerate(ARTIFACT_OBLIGATIONS):
-                path = Path(request["execution_query_directory"]) / f"{index:02d}-{name}.smt2"
+            names = (execution.query_names() if _mode == "scalar-call-loaded-execution" else
+                     tuple(f"{index:02d}-{name}.smt2" for index, (name, _expected) in enumerate(ARTIFACT_OBLIGATIONS)))
+            for name in names:
+                path = Path(request["execution_query_directory"]) / name
                 if path.exists():
                     data = stable_read(path, 16 * 1024 * 1024)
-                    execution_queries.append({"name": path.name, "sha256": sha256(data).hexdigest(), "data": data})
+                    execution_queries.append({"name": name, "sha256": sha256(data).hexdigest(), "data": data})
     report = None
     if len(stdout) > 2 * 1024 * 1024 or len(stderr) > 65536:
         status = "invalid_report"
@@ -246,6 +251,8 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
         result["captured_buffers"] = captured
     if _execution_inputs is not None:
         result["_execution_queries"] = execution_queries
+    if _mode == "scalar-call-loaded-execution":
+        result["_execution_process_output"] = {"stdout": stdout, "stderr": stderr}
     return result
 
 

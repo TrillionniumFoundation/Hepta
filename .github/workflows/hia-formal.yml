@@ -134,6 +134,20 @@ jobs:
           mkdir "$HIA_AGENT_SCALAR_CALL_EVIDENCE"
           python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_scalar_call_proof \
             2>&1 | tee "$HIA_AGENT_SCALAR_CALL_EVIDENCE/test.log"
+      - name: Exercise explicit scalar-call proof, RX and actual Worker execution
+        env:
+          HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          HIA_SCALAR_CALL_CONTROL_EVIDENCE: ${{ runner.temp }}/hia-agent-scalar-call-execution/controls-originals
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/hia-agent-scalar-call-execution"
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_scalar_call_execution tests.test_hia_agent_execution_request_binding.ExecutionRequestBindingSourceTests \
+            2>&1 | tee "$RUNNER_TEMP/hia-agent-scalar-call-execution/controls.log"
+          for case in repeated depth4; do
+            python -B tools/qualify_hia_agent_scalar_call_execution.py \
+              --expected-head "$HIA_EXPECTED_HEAD" --case "$case" \
+              --output "$RUNNER_TEMP/hia-agent-scalar-call-execution/$case"
+          done
       - name: Bind fresh model checks to actual loaded executable bytes
         env:
           HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -166,3 +180,4 @@ jobs:
             ${{ runner.temp }}/hia-arm64-object-validation/
             ${{ runner.temp }}/hia-arm64-agent-object-proof/
             ${{ runner.temp }}/hia-agent-scalar-calls/
+            ${{ runner.temp }}/hia-agent-scalar-call-execution/

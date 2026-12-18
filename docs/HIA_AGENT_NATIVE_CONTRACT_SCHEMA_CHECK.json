@@ -1,16 +1,16 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "4a5af01c70c6b7ff4161b9c359698aa60c591b4f34b0904aaffcd9528c398abf",
+  "catalog_sha256": "ebe67b7bc4c853efd66c2e33a22a927ffd84b0779bc5d80fee450500fd82d106",
   "document_sha256": "344ce2d9ca5c5ce4f99fd8d2a770a7c155ef836132db69b25f9e7baea15d4f24",
-  "generator_sha256": "38ab7dbabbbe715cdafeec7639d962eefdc36b37ffeb00057396cd8e9d636c92",
+  "generator_sha256": "04aa7d5bfb6c953f76d2c9dca49232757a19618458cb6824041c809b6e1fe85a",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
     "status": "not_run"
   },
   "tool_count": 12,
   "schema_count": 24,
-  "check_count": 344,
+  "check_count": 352,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -1704,6 +1704,46 @@
     },
     {
       "case": "emit.pipeline_reject_caller_complete_pipeline_source_cold_report_sha256",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_evaluate.reject_caller_scalar_call_execution",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_evaluate.scalar_call_execution_result",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_evaluate.reject_unknown_scalar_call_execution",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_evaluate.reject_mixed_execution_profiles",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_adopt.reject_caller_scalar_call_execution",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_adopt.scalar_call_execution_result",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_adopt.reject_unknown_scalar_call_execution",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_adopt.reject_mixed_execution_profiles",
       "passed": true,
       "expected": "reject"
     }

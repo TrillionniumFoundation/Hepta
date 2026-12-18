@@ -136,10 +136,25 @@ class HIAAgentService:
                 or (self._selfhost_leaf()
                 and self.producer.execution_profile == SELFHOST_SCALAR_LEAF_EXECUTION))
 
+    def _checked_execution(self):
+        return self.scalar_call_execution is not None or self._selfhost_execution()
+
+    def _execution_field(self):
+        return "scalar_call_execution_profile" if self.scalar_call_execution is not None else "selfhost_execution_profile"
+
     def _execution_profile(self):
-        return self.producer.execution_profile if self._selfhost_execution() else None
+        return self.scalar_call_execution if self.scalar_call_execution is not None else (self.producer.execution_profile if self._selfhost_execution() else None)
+
+    def _build_implementation_identity(self):
+        if self.scalar_call_execution is not None:
+            from .hia_program_native import _implementation_hash
+            return _implementation_hash()
+        return self.identities["backend_sha256"]
 
     def _execution_owner(self):
+        if self.scalar_call_execution is not None:
+            from . import hia_agent_scalar_call_execution
+            return hia_agent_scalar_call_execution
         if self._selfhost_leaf():
             from . import hia_agent_leaf_execution
             return hia_agent_leaf_execution
@@ -210,17 +225,21 @@ class HIAAgentService:
             binding["complete_pipeline_source_backend"] = self.identities["backend_sha256"]
         elif self.typed_workspace is not None:
             binding["typed_workspace_backend"] = self.identities["backend_sha256"]
+        elif self.scalar_call_execution is not None:
+            binding["scalar_call_execution_backend"] = self.identities["backend_sha256"]
         elif self._selfhost_execution():
             binding["selfhost_execution_backend"] = self.identities["backend_sha256"]
         return binding
 
     def _check_journal_replay_identity(self):
-        if (self.complete_pipeline_source is not None or self.hosted_scalar is not None or self.typed_workspace is not None or self._selfhost_execution()) and installation_manifest() != self.identities:
+        if (self.complete_pipeline_source is not None or self.hosted_scalar is not None or self.typed_workspace is not None or self._checked_execution()) and installation_manifest() != self.identities:
             reject("E_HIA_IMPLEMENTATION_STALE", "installed selected producer changed before retained replay")
 
     def __init__(self, state_root, *, artifact_roots=()):
         from .hia_compiler_producer import selected_compiler_producer
         self.producer = selected_compiler_producer()
+        from .hia_scalar_call_execution_scope import selected_scalar_call_execution
+        self.scalar_call_execution = selected_scalar_call_execution()
         self.hosted_scalar = selected_hosted_scalar_producer()
         self.typed_workspace = selected_typed_workspace_producer()
         self.complete_pipeline_source = selected_complete_pipeline_producer()
@@ -542,6 +561,22 @@ class HIAAgentService:
                 no_failure_fallback=True, target_execution_enabled=False)
             bodies["plan"].update(supported_schemas=[], choices="unsupported by the complete source pipeline")
             bodies["validation"].update(proof_result_schema=PROOF_SCHEMA, proved_meaning=PROVED_MEANING)
+        if self.scalar_call_execution is not None:
+            from .hia_safe_core import SCALAR_CALL_OPERATIONS, SCALAR_CALL_LIMITS
+            bodies["backend"].pop("borrowed_byte_snapshots")
+            bodies["target"].update(abi="SysV AMD64 LP64 unsigned scalar call DAG; complete RAX observed; no foreign buffers")
+            bodies["plan"].update(supported_schemas=[], choices="explicit plans are outside the selected scalar-call execution profile")
+            bodies["backend"].update(execution_profile=self.scalar_call_execution,
+                output_kinds=["shared"], codegen_kinds=["canonical"],
+                core_schemas=["hepta.hia.program.v8", "hepta.hia.program.v9"], max_exports=1,
+                opcodes=sorted((SCALAR_CALL_OPERATIONS - {"int.add.checked", "int.sub.checked"}) | {"call"}),
+                external_abi="at most six unsigned scalar/bool arguments and one unsigned scalar/bool result; full RAX",
+                max_stack_frame_bytes=SCALAR_CALL_LIMITS["stack_bytes"], limits=dict(SCALAR_CALL_LIMITS),
+                execution_scope="primitive v8/v9; two to four reachable unsigned scalar functions; single-block acyclic calls; no trap effects",
+                execution_authority="operator selection plus fresh original SMT and complete RX observations in each owned child",
+                future_calls="each lease repeats all original proof obligations before load and before/after calls within the unchanged native cap",
+                retained_receipt_authorizes_execution=False,
+                full_rax_observed=True, foreign_buffer_exports=False)
         self.profiles, self.profile_artifacts = {}, {}
         for name, body in bodies.items():
             ref, artifact = self.store.profile("hia-" + name + "-v1", body)
@@ -569,6 +604,7 @@ class HIAAgentService:
                                ("proof_contract_guide", "HIA_AGENT_PROOF_RESULTS.md"),
                                ("machine_validation_guide", "HIA_SAFE_CORE_MACHINE_VALIDATION.md"),
                                ("scalar_call_validation_guide", "HIA_SAFE_CORE_SCALAR_CALLS_V1.md"),
+                               ("scalar_call_execution_guide", "HIA_AGENT_SCALAR_CALL_EXECUTION_V1.md"),
                                ("buffer_lifecycle_guide", "HIA_AGENT_BUFFER_LIFECYCLE.md"),
                                ("macro_policy_guide", "HIA_AGENT_MACRO_POLICY.md"),
                                ("byte_bootstrap_guide", "HIA_DIRECT_BYTE_BOOTSTRAP.md"),
@@ -611,6 +647,9 @@ class HIAAgentService:
             examples["target_executed"] = False
         elif self.typed_workspace is not None:
             from .hia_typed_workspace_agent import discovery_examples
+            examples = discovery_examples()
+        elif self.scalar_call_execution is not None:
+            from .hia_agent_scalar_call_service import discovery_examples
             examples = discovery_examples()
         else:
             examples = self._examples("hepta.hia.program.v8" if self.producer is not None or
@@ -705,6 +744,12 @@ class HIAAgentService:
                 ("evaluate/adopt only with qualifying evidence; each future lease repeats proof/load/RAX checks"
                  if self._selfhost_execution() else "delivery alone does not enable evaluate/adopt/lease execution"),
                 "retain missing model/discovery costs as null; strict net-benefit policy still requires complete costs"]
+        elif self.scalar_call_execution is not None:
+            cold_start += ["read scalar_call_execution_guide and the issued explicit backend execution profile",
+                "import finite nontrapping unsigned scalar-call Core; emit canonical shared images with immutable execution subjects",
+                "verify exact lowering_refinement through validation_scalar_calls; receipts do not authorize a future load",
+                "evaluate both images within the original owner and aggregate budget; each child proves before loading and observes complete RX before/after calls",
+                "adopt with exact retained evidence and expected generation/epoch; every future lease repeats fresh proof and observation"]
         elif self.producer is None:
             cold_start += ["emit using canonical lowering or a checked explicit machine plan",
                 "verify actual encoding and, when admitted, independent native refinement",
@@ -826,7 +871,20 @@ class HIAAgentService:
                     "/subject/build_receipt": "hia_emit.result.build_receipt from that same candidate/context build"},
                 "scope": "Encoding rederivation and independent native refinement are distinct checks; the latter requires the discovered shared-only Safe Core profile."},
         }
-        if self.hosted_scalar is not None:
+        if self.scalar_call_execution is not None:
+            examples = {
+                "core_admission": {"arguments": {**common, "request_key": "replace-example-call-core-key",
+                    "subject": {"kind": "core"}, "claims": ["core_admission"]},
+                    "bindings": dict(bindings), "scope": "Original Core admission; no machine claim."},
+                "scalar_call_refinement": {"arguments": {**common, "request_key": "replace-example-call-proof-key",
+                    "validation_profile": self.profiles["validation_scalar_calls"],
+                    "subject": {"kind": "native_artifact", "backend_profile": self.profiles["backend"],
+                        "native_artifact": artifact("native"), "build_receipt": artifact("build-receipt")},
+                    "claims": ["lowering_refinement"]},
+                    "bindings": {**bindings, "/subject/native_artifact": "hia_emit.result.native_artifact",
+                        "/subject/build_receipt": "hia_emit.result.build_receipt from the same build"},
+                    "scope": "Fresh supplied-byte scalar-call model check. Evaluation and each future lease still repeat proof and whole RX observation in their owned child."}}
+        elif self.hosted_scalar is not None:
             examples = {"core_admission": {
                 "arguments": {**common, "request_key": "replace-example-core-admission-request-key",
                     "subject": {"kind": "core"}, "claims": ["core_admission"]},
@@ -1131,6 +1189,7 @@ class HIAAgentService:
                         self.resources["self_hosting_core_support"], self.profile_artifacts["validation"],
                         self.resources["machine_validation_guide"], self.resources["proof_contract_guide"],
                         self.resources["scalar_call_validation"], self.resources["scalar_call_validation_guide"],
+                        self.resources["scalar_call_execution_guide"],
                         self.resources["buffer_lifecycle_guide"], self.resources["typed_scalar_modules_guide"]],
             "examples": [self.resources["examples"], self.resources["verification_examples"]],
             "diagnostics": [self.resources["diagnostics"]],
@@ -2004,6 +2063,11 @@ class HIAAgentService:
         for ref in args["verification_receipts"]:
             self._verification(ref, args["context"], args["candidate"])
         codegen, plan = args["codegen"], None
+        if self.scalar_call_execution is not None:
+            from .hia_agent_scalar_call_execution import admit_program
+            admit_program(program)
+            if codegen["kind"] != "canonical" or args["output_kind"] != "shared" or context.get("foreign_buffer_exports", []):
+                reject("E_HIA_EXECUTION_PROFILE", "scalar-call execution requires canonical nontrapping shared scalar output", "codegen")
         if self.hosted_scalar is not None and (codegen["kind"] != "canonical" or args["output_kind"] != "object"):
             reject("E_HIA_HOSTED_SCALAR_PROFILE", "the selected hosted ARM64 producer accepts canonical objects only", "codegen")
         if self._selfhost_leaf():
@@ -2045,12 +2109,13 @@ class HIAAgentService:
             metadata.update(producer=native_build["producer"], **self._hosted_scalar_fields())
         if self._scalar_delivery():
             metadata["delivery_profile"] = self.producer.delivery_profile
-        if self._selfhost_execution():
+        if self._checked_execution():
             SUBJECT_SCHEMA = self._execution_owner().SUBJECT_SCHEMA
             metadata["execution_profile"] = self._execution_profile()
             subject = {"schema": SUBJECT_SCHEMA, **metadata, "input_sha256": program.input_sha256,
                 "final_image_sha256": sha256(data).hexdigest(), "native_build": native_build}
-            metadata["execution_subject"] = self.store.json(subject, "selfhost-execution-subject")
+            metadata["execution_subject"] = self.store.json(subject, ("scalar-call-execution-subject"
+                if self.scalar_call_execution is not None else "selfhost-execution-subject"))
         artifact = self.store.put(data, "native", metadata)
         receipt = self.store.json({"schema": (self.hosted_scalar.receipt_schema if self.hosted_scalar is not None
                                              else "hepta.hia.agent.build.v1" if self.producer is None
@@ -2128,7 +2193,7 @@ class HIAAgentService:
                 or record.get("object_sha256") != built.get("object_sha256")
                 or built.get("core_sha256") != program.sha256
                 or built.get("input_sha256") != program.input_sha256
-                or built.get("implementation_sha256") != self.identities["backend_sha256"]
+                or built.get("implementation_sha256") != self._build_implementation_identity()
                 or built.get("kind") != record["output_kind"]
                 or built.get("foreign_buffer_exports") != record.get("foreign_buffer_exports", [])
                 or built.get("artifact_sha256") != sha256(data).hexdigest()):
@@ -2177,6 +2242,9 @@ class HIAAgentService:
         return object_bytes
 
     def _execution_inputs(self, artifact, context=None):
+        if self.scalar_call_execution is not None:
+            from .hia_agent_scalar_call_service import execution_inputs
+            return execution_inputs(self, artifact, context)
         if self._selfhost_leaf():
             from .hia_agent_leaf_service import execution_inputs
             return execution_inputs(self, artifact, context)
@@ -2210,6 +2278,9 @@ class HIAAgentService:
         return inputs
 
     def _run_selfhost_execution(self, data, signatures, cases, *, execution_inputs, **options):
+        if self.scalar_call_execution is not None:
+            from .hia_agent_scalar_call_service import run_execution
+            return run_execution(self, data, signatures, cases, execution_inputs=execution_inputs, **options)
         if self._selfhost_leaf():
             from .hia_agent_leaf_service import run_execution
             return run_execution(self, data, signatures, cases, execution_inputs=execution_inputs, **options)
@@ -2229,6 +2300,9 @@ class HIAAgentService:
         return outcome
 
     def _check_execution_evaluation(self, evaluation, context):
+        if self.scalar_call_execution is not None:
+            from .hia_agent_scalar_call_service import check_execution_evaluation
+            return check_execution_evaluation(self, evaluation, context)
         if self._selfhost_leaf():
             from .hia_agent_leaf_service import check_execution_evaluation
             return check_execution_evaluation(self, evaluation, context)
@@ -2640,8 +2714,8 @@ class HIAAgentService:
         candidate_bytes, candidate_meta, candidate_program = self._native(args["candidate_artifact"], args["context"])
         built = self._build_receipt(args["build_receipt"], args["context"], args["candidate_artifact"])
         execution_inputs = ({label: self._execution_inputs(args[label + "_artifact"], args["context"])
-                             for label in ("baseline", "candidate")} if self._selfhost_execution() else {})
-        execution_fields = ({"selfhost_execution_profile": self._execution_profile(),
+                             for label in ("baseline", "candidate")} if self._checked_execution() else {})
+        execution_fields = ({self._execution_field(): self._execution_profile(),
             "execution_subjects": {label: value["subject_ref"] for label, value in execution_inputs.items()}}
             if execution_inputs else {})
         if baseline_meta["output_kind"] != "shared" or candidate_meta["output_kind"] != "shared":
@@ -2811,7 +2885,7 @@ class HIAAgentService:
             "evaluation_receipt": receipt, "report_complete": True, "planned_workload_complete": complete,
             "termination_confirmed": True, "outcome": outcome, "measurements": measurements,
             "full_cost_ledger": ledger, "adopted": False,
-            **({"selfhost_execution_profile": self._execution_profile()} if execution_inputs else {})}
+            **({self._execution_field(): self._execution_profile()} if execution_inputs else {})}
 
     def _slot_snapshot(self, slot):
         if self._slot_ledger is not None:
@@ -2931,7 +3005,7 @@ class HIAAgentService:
                 or evaluation["installation"] != self.identities):
             reject("E_HIA_RECEIPT_BINDING", "evaluation does not authorize this candidate/context", "adoption")
         self._build_receipt(evaluation["build_receipt"], args["context"], args["candidate_artifact"])
-        if self._selfhost_execution():
+        if self._checked_execution():
             self._check_execution_evaluation(evaluation, context)
         objective = self._required_claims(context, args["candidate_artifact"], args["verification_receipts"], evaluation["baseline_core_sha256"])
         if self._slot_ledger is not None:
@@ -2960,11 +3034,11 @@ class HIAAgentService:
             "evaluation_receipt": args["evaluation_receipt"], "verification_receipts": args["verification_receipts"],
             "future_calls_only": True, "in_flight_versions_retained": True,
             "consumer_api": "acquire_slot -> invoke_lease -> release_slot",
-            **({"selfhost_execution_profile": self._execution_profile(),
-                "execution_subjects": evaluation["execution_subjects"]} if self._selfhost_execution() else {})}, "adoption-receipt")
+            **({self._execution_field(): self._execution_profile(),
+                "execution_subjects": evaluation["execution_subjects"]} if self._checked_execution() else {})}, "adoption-receipt")
         return {"target_slot": args["target_slot"], "previous": snapshot["current"], "current": current,
                 "active_artifact": args["candidate_artifact"], "adoption_receipt": receipt, "future_calls_only": True,
-                **({"selfhost_execution_profile": self._execution_profile()} if self._selfhost_execution() else {})}
+                **({self._execution_field(): self._execution_profile()} if self._checked_execution() else {})}
 
     def _reference_adoption_evaluation(self, evaluation, objective):
         if (not evaluation["report_complete"] or not evaluation["planned_workload_complete"]
@@ -3093,9 +3167,9 @@ class HIAAgentService:
         arguments = decode_data(wire(list(arguments) if type(arguments) is tuple else arguments))
         validate_arguments(signature, arguments)
         context = self._context(metadata["context"])
-        runner = self._run_selfhost_execution if self._selfhost_execution() else run_native_batch
+        runner = self._run_selfhost_execution if self._checked_execution() else run_native_batch
         selected = ({"execution_inputs": self._execution_inputs(lease["artifact"], metadata["context"])}
-                    if self._selfhost_execution() else {})
+                    if self._checked_execution() else {})
         result = runner(data, metadata["signatures"], [{"function": function, "arguments": arguments}],
             timeout_ms=context["budget"]["max_native_wall_ms"],
             memory_bytes=uint64(context["budget"]["max_memory_bytes"], "max_memory_bytes"),
@@ -3107,8 +3181,9 @@ class HIAAgentService:
                 "lease": lease["id"], "generation": lease["generation"], "artifact": lease["artifact"],
                 "function": function, "argument": captured["argument"], "termination_confirmed": True})})
         external = {"buffers": buffers} if signature.get("abi") else {}
-        if self._selfhost_execution():
-            external.update(selfhost_execution_profile=self._execution_profile(),
+        if self._checked_execution():
+            external.update({self._execution_field(): self._execution_profile()})
+            external.update(
                 execution_receipt=self.store.json({"schema": "hepta.hia.agent.lease-execution.v1",
                     "lease": lease, "function": function, "arguments": arguments, "outcome": result,
                     "budget_scope": "one future invocation; proof, load, ABI probes and call share the existing native call cap"},

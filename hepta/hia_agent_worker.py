@@ -34,6 +34,8 @@ def main(argv=None):
                         choices=("module-built-classic-object-development-v1",))
     parser.add_argument("--selfhost-delivery-profile")
     parser.add_argument("--selfhost-execution-profile")
+    from .hia_scalar_call_execution_scope import PROFILE as SCALAR_CALL_EXECUTION, scalar_call_execution_scope
+    parser.add_argument("--scalar-call-execution-profile", choices=(SCALAR_CALL_EXECUTION,))
     from .hia_hosted_scalar_producer import (
         PROFILES, PROOF_PROFILE, NATIVE_OWNER_PROFILE, CORE_NATIVE_OWNER_PROFILE,
         JSON_CORE_NATIVE_OWNER_PROFILE, CORE_NATIVE_OWNER_PROFILES,
@@ -101,6 +103,15 @@ def main(argv=None):
         pipeline_fields = (args.complete_pipeline_source_profile, args.complete_pipeline_source_root,
             args.complete_pipeline_source_manifest, args.complete_pipeline_source_manifest_sha256,
             args.complete_pipeline_source_cold_report, args.complete_pipeline_source_cold_report_sha256)
+        if args.scalar_call_execution_profile is not None:
+            other = (args.native_helpers_manifest, args.expected_native_helpers_sha256,
+                args.selfhost_compiler_manifest, args.selfhost_compiler_sha256, args.selfhost_module_profile,
+                args.selfhost_delivery_profile, args.selfhost_execution_profile,
+                args.hosted_scalar_object_profile, args.hosted_scalar_object_proof_profile) + owner_fields + core_fields + json_fields + packet_fields + typed_fields + pipeline_fields
+            if any(value is not None for value in other):
+                raise ValueError("scalar-call execution selection is exclusive with other producers and helpers")
+            with scalar_call_execution_scope(args.scalar_call_execution_profile):
+                return _reference_run(parser, args)
         if any(value is not None for value in pipeline_fields):
             from pathlib import Path
             if not all(type(value) is str and value for value in pipeline_fields):

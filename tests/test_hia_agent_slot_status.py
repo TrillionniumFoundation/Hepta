@@ -355,6 +355,27 @@ class SlotStatusSourceTests(SlotStatusCases, unittest.TestCase):
                                  ["complete_pipeline_source_profile", "target_triple", "object_format"])
                 self.assertNotIn("complete_pipeline_source_profile", branch["else"]["properties"])
                 tool["outputSchema"]["properties"]["result"] = branch["else"]
+        # The scalar-call execution extension changes only these two output
+        # fields, exact exclusivity clauses and exact appended descriptions.
+        # Assert each allowed addition before restoring the complete old tool
+        # objects. The historical whole-object hash below remains unchanged.
+        execution_suffixes = {
+            "hia_evaluate": " The separately selected scalar-call-loaded-execution-v1 applies original scalar-call SMT before loading and before/after complete RX observation in each owned child. No retained proof skips future same-child validation.",
+            "hia_adopt": " The explicit scalar-call-loaded-execution-v1 retains the same two-subject requirement and fresh future execution checks for its finite unsigned nontrapping call DAG.",
+        }
+        for tool in original_tools:
+            if tool["name"] not in execution_suffixes:
+                continue
+            suffix = execution_suffixes[tool["name"]]
+            self.assertTrue(tool["description"].endswith(suffix))
+            self.assertEqual(tool["description"].count(suffix), 1)
+            tool["description"] = tool["description"][:-len(suffix)]
+            result = tool["outputSchema"]["properties"]["result"]
+            self.assertEqual(result["properties"].pop("scalar_call_execution_profile"),
+                             {"type": "string", "enum": ["scalar-call-loaded-execution-v1"]})
+            self.assertNotIn("scalar_call_execution_profile", result["required"])
+            self.assertEqual(result.pop("not"),
+                             {"required": ["selfhost_execution_profile", "scalar_call_execution_profile"]})
         verify = next(tool for tool in original_tools if tool["name"] == "hia_verify")
         result = verify["outputSchema"]["properties"]["result"]
         method_paths = (
