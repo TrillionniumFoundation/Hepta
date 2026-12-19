@@ -1,0 +1,34 @@
+name: HIA original v95 Store reproduction
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  original-v95-store:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Select the current external qualification driver
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Select the exact historical Store and compiler source
+        uses: actions/checkout@v4
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: 27549d17f7603646caacb91298291e1c3ff8c7e7
+          path: historical-v95
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Reproduce original cold compiler Store bytes and transactions
+        run: >-
+          python -I -S -B tools/qualify_hia_native_store_historical.py
+          --historical-root "$GITHUB_WORKSPACE/historical-v95"
+          --output "$RUNNER_TEMP/hia-store-historical-v95"
+      - name: Retain complete original v95 source build and runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-store-historical-v95
+          path: ${{ runner.temp }}/hia-store-historical-v95

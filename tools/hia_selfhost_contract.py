@@ -1054,6 +1054,10 @@ SOURCE_FILES = (
 
 SOURCE_FILES = (*SOURCE_FILES,
     *NATIVE_STORE_SOURCE_FILES,
+    'tools/build_hia_native_store_current.py',
+    'tools/qualify_hia_native_store_current.py',
+    'tests/test_hia_native_store_current_source.py',
+    'docs/HIA_NATIVE_STORE_CURRENT_ABI.md',
     'tools/hia_capability_trace.py',
     'tools/qualify_hia_capability_trace.py',
     'tests/test_hia_capability_trace.py',
