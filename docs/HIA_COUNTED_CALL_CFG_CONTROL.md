@@ -152,8 +152,9 @@ resource values use the independent original call certificates. General
 Python projection/evaluator refinement, heap success and policy capacity
 remain unproved. Existing finite VM observations and all their original
 negative controls remain required. Those observed event streams retain their
-existing `Trace`/`Execution` witnesses; exporting them as witnesses of the new
-metered `Complete` relation remains separate work.
+existing `Trace`/`Execution` witnesses and also supply the finite `Complete`
+witnesses described below. This finite connection does not discharge the
+general implementation-refinement obligation.
 
 ### Original interpreter frames and finite kernel witnesses
 
@@ -203,6 +204,83 @@ observations do not establish execution speed or optimization benefit.
 CPython, imported helpers and the surrounding process remain in the source
 qualification's trusted base; the observer is not an isolation boundary.
 
+### Actual finite events to metered Complete
+
+`hia_counted_observed_complete.py` exports the same four original normal
+observations into the source-bound `HiaCountedMeteredControl.Complete`
+relation. It reads the recorded scalar environment before and after each
+instruction. It emits the concrete word-operation proof or the exact
+declared-output footprint, executes the reflected leaf body in the recorded
+callee environment, and checks simultaneous call arguments and returned
+scalar projections. Header proofs use the recorded Boolean branch. Each
+positive iteration uses the actual body and backedge; the false branch uses
+the actual finish block.
+
+The witness's tick indices come from differences between original event
+positions. Every original event belongs to exactly one root entry, root
+operation/terminator, or leaf entry/body/return. The leaf-call constructor
+must account for the caller operation and all leaf events before the next
+caller event. The root `Complete` constructor adds its original invocation
+and setup terminator. The generated bridge inventory records each event,
+SSA slot, total-environment completion, binding and proof declaration, and
+refuses omitted or reused events. Actual tick totals are not replaced with
+the source-derived formula.
+
+The Lean environment is a total function, while a VM block has only its
+currently defined SSA variables. `HiaCountedObservedComplete.lean` supplies
+six small theorems for a finite list plus an explicit fallback. Defined
+scalar slots contain their actual recorded natural values; Boolean values
+use zero or one. Resource slots use an explicitly opaque zero projection.
+The root's undefined slots initially use zero. A simultaneous call or CFG
+transfer changes the destination's unbound fallback to the source's slot
+zero, as required by the existing `transfer` definition. This can be
+nonzero: the first header after setup inherits the public count from source
+slot zero. Filling that tail arbitrarily with zero would not establish the
+existing full-environment relation.
+
+Within a block, SSA output slots extend the observed prefix. The table
+lemmas prove that all other slots, including the infinite tail, remain
+unchanged. Every concrete word result must equal the recorded appended
+value. Simultaneous binding equalities check the complete finite argument
+list and the fallback. The exporter currently requires natural-valued
+recorded scalars below `2^64`; it does not silently encode negative or
+floating-point scalar values.
+
+For each of the four executions, Lean constructs a finite `Complete`
+witness and applies the already proved parameterized theorem to that same
+witness. Four additional diagnostics jointly establish the four Completes,
+their `Execution` witnesses, cycle/tick equalities, and the corresponding
+static resource Walk and normal resource discharge. The resource Walk is
+still a static capability proof. Projecting resource values to zero does
+not establish concrete loan identities, heap behavior or arbitrary return
+permutations.
+
+The additional `scalar_return_complete.hepta` control returns the actual
+nonzero `u8` loaded by a leaf together with its two returned loans. It uses
+ordinary Core admission, the same four counts, and the same normal and
+one-tick-short VM invocations. Its base and period remain 15 and 19. This
+ensures that the returned-scalar obligation has a nonzero observed value;
+the original two resource cases remain unchanged.
+
+Six additional kernel controls alter one concrete boundary: a call interval
+loses one leaf-entry/return tick; a leaf scalar argument changes; an unbound
+transfer tail is incorrectly zeroed; a subtraction result changes; the
+observed scalar return changes from 19 to 20; or the root entry tick is
+omitted. Each control retains the complete positive proof prefix through
+the selected declaration, and every emitted error must lie in that changed
+declaration. The scalar-return mutation updates the corresponding arbitrary
+output footprint consistently so that its rejection must come from the
+return binding. These controls do not replace any original positive or
+negative gate.
+
+This is a finite, kernel-checked bridge from retained observations to the
+normal scalar/call projection. The observer, exporter, admitted source
+mapping and host remain trusted. `original_vm_to_metered_complete_refinement_proved`
+and general evaluator/heap refinement claims remain false. The new finite
+witness claim is reported separately. The observations do not establish
+all-input completion, arithmetic semantics for opaque operations, wall time
+or native ABI behavior.
+
 ## Qualification and scope
 
 Both original resource cases and their nine resource theorem diagnostics
@@ -219,6 +297,15 @@ mutation must fail at its finite witness, and the changed tick total must fail
 at its finite `Execution` declaration. The changed leaf length must fail at
 `actual_metered_costs_checked`, and the invalid unbounded transition must fail
 at `missing_range_counterexample`. All use the unchanged 60-second per-process limit.
+
+After those original gates, all three finite Complete cases require the
+original 49 theorem diagnostics plus the six table lemmas and four finite
+Complete diagnostics, with the same standard-axiom allowlist and no proof
+placeholders. Both complete proof files and every negative-control prefix
+retain the original two MiB proof limit; the original one MiB checker-output
+limit and 60-second process timeout are unchanged. The source identity now
+includes the finite bridge model, exporter, qualifier, tests and additional
+Core control. A failure in any added gate keeps the overall qualifier failed.
 
 The replay binds the exact clean commit, full required source set, original
 Core bytes, generated proof bytes, actual Lean executable, support-file hashes
@@ -237,3 +324,8 @@ the Python source projection and complete evaluator still require a general
 refinement proof. Whole-language soundness and native ABI behavior remain
 separate obligations. Its receipt grants no execution, adoption,
 installation or deployment authority.
+
+The additional same-run physical buffer/loan development is documented in
+[HIA_OBSERVED_RESOURCE_HEAP.md](HIA_OBSERVED_RESOURCE_HEAP.md). It separately
+checks selected actual byte/loan transitions and admitted-resource checkpoint
+renamings, retaining the general evaluator/heap refinement boundary above.

@@ -15,6 +15,8 @@ from tools.hia_counted_call_cfg import PROFILE, MODEL_PATH, THEOREMS, capture, r
 from tools import hia_counted_control_bindings as bindings
 from tools import hia_counted_metered_control as metered
 from tools import hia_counted_vm_observation as vm_control
+from tools import qualify_hia_observed_complete as observed_complete
+from tools import qualify_hia_observed_heap as observed_heap
 from tools.hia_capability_trace import canonical, identity, require, selected_reference_checker
 from tools.qualify_hia_capability_call_cfg_trace import (
     CASES, SOURCE_FILES as RESOURCE_SOURCES, theorem_dependencies as resource_dependencies,
@@ -24,6 +26,8 @@ from tools.qualify_hia_capability_trace import (
 )
 
 SOURCE_FILES = tuple(sorted(set(RESOURCE_SOURCES) | {
+    *observed_complete.SOURCE_FILES,
+    *observed_heap.SOURCE_FILES,
     MODEL_PATH, "tools/hia_counted_call_cfg.py", "tools/qualify_hia_counted_call_cfg.py",
     bindings.MODEL_PATH, "tools/hia_counted_control_bindings.py",
     metered.MODEL_PATH, "tools/hia_counted_metered_control.py",
@@ -41,10 +45,15 @@ LIMITS = [
     "Execution describes complete normal cycles. Its existence is not allocation success or successful concrete heap/call execution.",
     "The reflected metered normal execution includes simultaneous call arguments/returns, each noncalling leaf body, the actual finish block and every entry/operation/terminator tick. With the admitted scalar bindings and original range premise, the same run refines Execution and supplies the resource Walk cycle count.",
     "Metered normal-call premises remain scalar projections of normally completed operations; resource-bearing values and heap behavior still require their independent semantics. A concrete out-of-range wrapping subtraction is refused by Step.",
-    "Original finite VM event streams still produce their existing Trace/Execution witnesses; they are not yet exported as witnesses of the new metered Complete relation.",
+    "The original four finite VM samples per case also produce metered Complete witnesses using recorded scalar states and actual event intervals, then the same witness supplies Execution, exact ticks and the static resource Walk. This is not general evaluator refinement.",
+    "Complete environments retain every defined scalar, project resource slots to opaque zero and carry an explicit unbound tail from source slot zero through calls and CFG transfers. No concrete loan identity or heap refinement follows from this scalar completion.",
+    "An additional original-checker-admitted case returns a nonzero scalar together with two loans. Separate kernel controls refuse changed call ticks, leaf argument, return scalar, subtraction output, unbound transfer tail and root-entry count; both original cases, all six original refusals and the 60-second kernel budget remain mandatory.",
     "Tick formulas include caller operations/terminators and all leaf entry/body/return events. Original CPython frames supply finite VM observations without replacing evaluator methods.",
     "Finite original VM observations check scalar output footprints, concrete counter operations, simultaneous CFG edges and nested call intervals. Lean checks their observed counter traces, normal Execution witnesses and exact observed tick totals against the source-derived base/period; this is not general evaluator refinement or a performance measurement.",
     "Resource Walk composition preserves Closed/Unique/Compatible and discharges the observed normal-return resources.",
+    "Additional closed scalar-entry observations retain physical Owner/View identities, actual parents, mutable bits, liveness and every owned byte; constructor timing and actual counters are reconciled without filling an unobserved value.",
+    "For all original 0/1/3/17 inputs in both original cases and the scalar-return case, one physical observation supplies both Complete and a selected byte/loan Walk. The kernel checks concrete byte reads/writes, pre-state access/lifetime guards, every caller checkpoint's injective identity renaming, and independent call argument/return bindings.",
+    "Selected resource/heap Step and arbitrary Walk preservation are parameterized mathematical theorems. Their finite VM witnesses do not prove the Python extractor/evaluator, general heap refinement, traps, chains, external resource entries, native memory or an ABI.",
     "The model permits input counts below 2^64; real evaluator policy caps can refuse a large count before normal completion.",
     "Heap bytes, traps, call-frame capacity, wall time, native ABI and whole Python/runtime refinement remain separate obligations.",
     "This receipt grants no execution, adoption, installation or deployment authority.",
@@ -123,6 +132,12 @@ def qualify(lean, output_directory, *, expected_head=None):
             "normal_metered_calls_and_loops_refine_execution_kernel_checked": False,
             "same_normal_metered_run_ticks_and_resource_return_composed": False,
             "original_vm_to_metered_complete_refinement_proved": False,
+            "finite_original_vm_to_complete_witnesses_kernel_checked": False,
+            "same_observed_complete_execution_ticks_and_static_resource_walk": False,
+            "finite_original_vm_bytes_and_loan_states_kernel_checked": False,
+            "selected_resource_heap_walk_preservation_kernel_checked": False,
+            "same_run_complete_and_observed_heap_kernel_checked": False,
+            "actual_returned_loan_identities_kernel_checked": False,
             "python_implementation_refinement_proved": False, "heap_or_allocation_success_proved": False,
             "native_execution_or_wall_time_proved": False, "receipt_authorizes_execution": False}}
     write_json(output / "report.json", report)
@@ -308,6 +323,13 @@ def qualify(lean, output_directory, *, expected_head=None):
         report["broken_metered_input_range"] = {"proof": range_identity, "process": range_process_identity,
             "range_obligation_lines": {"start_inclusive": range_start, "stop_exclusive": range_stop},
             "observed_error_lines": range_errors, "rejected_at_range_counterexample": True}
+        report["observed_complete"] = observed_complete.qualify(
+            executable, output, [capture(raw) for raw in originals], observed_cases, proofs, retained,
+            retain_bytes=retain_bytes, retain_json=retain_json, dependencies=dependencies,
+            vm_observations=vm_observations)
+        report["observed_heap"] = observed_heap.qualify(
+            executable, output, [capture(raw) for raw in originals], retained,
+            retain_bytes=retain_bytes, retain_json=retain_json, dependencies=dependencies)
         require({name: file_digest(ROOT / name) for name in SOURCE_FILES} == sources
                 and checkout_identity(expected_head, required_sources=SOURCE_FILES) == checkout,
                 "counted checker/model/runtime source changed during replay")
@@ -323,7 +345,13 @@ def qualify(lean, output_directory, *, expected_head=None):
             finite_observed_counter_traces_kernel_checked=True,
             finite_observed_execution_ticks_kernel_checked=True,
             normal_metered_calls_and_loops_refine_execution_kernel_checked=True,
-            same_normal_metered_run_ticks_and_resource_return_composed=True)
+            same_normal_metered_run_ticks_and_resource_return_composed=True,
+            finite_original_vm_to_complete_witnesses_kernel_checked=True,
+            same_observed_complete_execution_ticks_and_static_resource_walk=True,
+            finite_original_vm_bytes_and_loan_states_kernel_checked=True,
+            selected_resource_heap_walk_preservation_kernel_checked=True,
+            same_run_complete_and_observed_heap_kernel_checked=True,
+            actual_returned_loan_identities_kernel_checked=True)
         report.update(ok=True, status="passed" if expected_head is not None else "development_kernel_checked",
                       broken_decrement_rejected_at_step_rank=True,
                       broken_backedge_rejected_at_binding_obligation=True,
