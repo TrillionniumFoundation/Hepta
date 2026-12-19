@@ -1,0 +1,200 @@
+"""Qualify observed counted control and resource paths with the original kernel gate."""
+from __future__ import annotations
+import argparse
+import json
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(ROOT))
+
+from tools.hia_counted_call_cfg import PROFILE, MODEL_PATH, THEOREMS, capture, render
+from tools.hia_capability_trace import identity, require, selected_reference_checker
+from tools.qualify_hia_capability_call_cfg_trace import (
+    CASES, SOURCE_FILES as RESOURCE_SOURCES, theorem_dependencies as resource_dependencies,
+)
+from tools.qualify_hia_capability_trace import (
+    file_digest, write_json, checkout_identity, support_identity, run_lean, ALLOWED_AXIOMS,
+)
+
+SOURCE_FILES = tuple(sorted(set(RESOURCE_SOURCES) | {
+    MODEL_PATH, "tools/hia_counted_call_cfg.py", "tools/qualify_hia_counted_call_cfg.py",
+    "tests/test_hia_counted_call_cfg.py",
+    *(str(path.relative_to(ROOT)) for path in (ROOT / "hepta").rglob("*.py")),
+    *(str(path.relative_to(ROOT)) for path in CASES),
+}))
+LIMITS = [
+    "Primitive v8 setup/header/body/finish CFG, public usize counter, exact positive comparison, preserved zero/unit, noncalling returned-loan leaves.",
+    "Original Core admission, expanded-body checks and complete resource observer remain mandatory; no acceptance rule or syntax changes.",
+    "Python checks actual SSA operands and simultaneous edge bindings. Its universal refinement is not proved.",
+    "Lean proves decreasing positive counters, bounded prefixes, exact complete cycle counts and absence of infinite positive cycles in the selected model.",
+    "Execution describes complete normal cycles. Its existence is not allocation success or successful concrete heap/call execution.",
+    "Tick formulas include caller operations/terminators and all leaf entry/body/return events. Finite VM observations are separate evidence.",
+    "Resource Walk composition preserves Closed/Unique/Compatible and discharges the observed normal-return resources.",
+    "The model permits input counts below 2^64; real evaluator policy caps can refuse a large count before normal completion.",
+    "Heap bytes, traps, call-frame capacity, wall time, native ABI and whole Python/runtime refinement remain separate obligations.",
+    "This receipt grants no execution, adoption, installation or deployment authority.",
+]
+
+
+def retain_bytes(path, raw, retained):
+    path.write_bytes(raw)
+    retained[path] = raw
+    return identity(raw)
+
+
+def retain_json(path, value, retained):
+    return retain_bytes(path, (json.dumps(value, indent=2, sort_keys=True) + "\n").encode("utf-8"), retained)
+
+
+def retained_inventory(output, retained):
+    for path, expected in retained.items():
+        require(path.read_bytes() == expected, "retained qualification evidence changed: " + path.name)
+    return {str(path.relative_to(output)): identity(expected) for path, expected in retained.items()}
+
+
+def dependencies(log):
+    prefix = "HiaActualCountedLoopControl"
+    found = re.findall(r"^'" + prefix + r"\.([^']+)' depends on axioms: \[([^\]]*)\]$", log, re.M)
+    found += [(name, "") for name in re.findall(
+        r"^'" + prefix + r"\.([^']+)' does not depend on any axioms$", log, re.M)]
+    require(len(found) == len(THEOREMS) and {name for name, _ in found} == THEOREMS,
+            "counted theorem dependency inventory differs")
+    result = {name: [p.strip() for p in values.split(",") if p.strip()] for name, values in found}
+    require(all(set(values) <= ALLOWED_AXIOMS for values in result.values()), "unexpected counted theorem axioms")
+    require("error:" not in log and "sorryAx" not in log, "counted proof contains errors or placeholders")
+    return result
+
+
+def vm_observations(raw, observation):
+    from hepta.hia_program_runtime import execute_program, HIAProgramBudgetExceeded
+    document = json.loads(observation["resource_trace"]["canonical_core_text"])
+    function = next(fn for fn in document["functions"] if fn["name"] == observation["resource_trace"]["function"])
+    require(all(p["type"] in {"usize", "u8"} for p in function["params"]),
+            "fixed VM sampling requires explicit usize/u8 parameters")
+    results = []
+    for count in (0, 1, 3, 17):
+        arguments = [19 if p["type"] == "u8" else 0 for p in function["params"]]
+        arguments[observation["control"]["counter_argument_index"]] = count
+        ticks = observation["ticks"]["base"] + count * observation["ticks"]["period"]
+        normal = execute_program(raw, function["name"], arguments, max_steps=ticks)
+        require(normal["status"] == "returned" and normal["steps"] == ticks,
+                "actual normal VM events differ from the source-derived count")
+        try:
+            execute_program(raw, function["name"], arguments, max_steps=ticks - 1)
+        except HIAProgramBudgetExceeded as error:
+            short = error.report
+        else:
+            raise ValueError("one-tick-short original VM budget unexpectedly returned")
+        require(short["status"] == "budget_exceeded" and short["error"]["code"] == "steps"
+                and short["steps"] == ticks, "short-budget VM observation differs")
+        results.append({"arguments": arguments, "predicted_ticks": ticks,
+                        "normal": normal, "one_tick_short": short})
+    return results
+
+
+def qualify(lean, output_directory, *, expected_head=None):
+    output = Path(output_directory).absolute()
+    output.mkdir(parents=True, exist_ok=False)
+    report = {"schema": "hepta.hia.counted-call-cfg-qualification.v1", "profile": PROFILE,
+        "expected_head": expected_head, "ok": False, "status": "started", "cases": [], "limits": LIMITS,
+        "claims": {"source_bound_counter_model_kernel_checked": False,
+            "normal_control_and_resource_paths_composed": False, "actual_finite_vm_tick_observations_passed": False,
+            "python_implementation_refinement_proved": False, "heap_or_allocation_success_proved": False,
+            "native_execution_or_wall_time_proved": False, "receipt_authorizes_execution": False}}
+    write_json(output / "report.json", report)
+    try:
+        selected_reference_checker()
+        sources = {name: file_digest(ROOT / name) for name in SOURCE_FILES}
+        checkout = checkout_identity(expected_head, required_sources=SOURCE_FILES)
+        executable = Path(lean).resolve(strict=True)
+        lock = json.loads((ROOT / "formal/toolchain-lock.json").read_bytes())
+        binary = file_digest(executable)
+        require(binary == lock["lean_binary_sha256"], "counted profile requires the pinned Lean binary")
+        support = support_identity(executable)
+        retained = {}
+        retain_json(output / "lean-support-files.json", support, retained)
+        report.update(source_identity=sources, source_checkout=checkout,
+            lean={"path": str(executable), "binary_sha256": binary, "support_files": len(support),
+                  "support_manifest_sha256": file_digest(output / "lean-support-files.json")},
+            python={"executable": sys.executable, "sha256": file_digest(sys.executable), "version": sys.version})
+        originals, proofs = [], []
+        for index, path in enumerate(CASES):
+            raw = path.read_bytes()
+            originals.append(raw)
+            observation = capture(raw)
+            proof = render(observation)
+            proofs.append(proof)
+            directory = output / ("case_" + str(index))
+            directory.mkdir()
+            retain_bytes(directory / "source.hepta", raw, retained)
+            observation_identity = retain_json(directory / "observation.json", observation, retained)
+            vm_identity = retain_json(directory / "actual-vm-observations.json", vm_observations(raw, observation), retained)
+            proof_path = directory / "counted-control.lean"
+            proof_identity = retain_bytes(proof_path, proof.encode("utf-8"), retained)
+            process = run_lean(executable, proof_path)
+            process_identity = retain_json(directory / "process.json", process, retained)
+            retain_bytes(directory / "stdout.txt", process["stdout"].encode("utf-8"), retained)
+            retain_bytes(directory / "stderr.txt", process["stderr"].encode("utf-8"), retained)
+            require(process["returncode"] == 0 and not process["timed_out"], "Lean rejected counted control/resource proof")
+            log = process["stdout"] + process["stderr"]
+            report["cases"].append({"source": identity(raw), "function": observation["resource_trace"]["function"],
+                "ticks": observation["ticks"], "resource_theorems": resource_dependencies(log),
+                "counted_theorems": dependencies(log), "proof_sha256": proof_identity["sha256"],
+                "process_sha256": process_identity["sha256"],
+                "observation_sha256": observation_identity["sha256"],
+                "actual_vm_observations_sha256": vm_identity["sha256"], "kernel_checked": True})
+            retained_inventory(output, retained)
+            write_json(output / "report.json", report)
+        original = proofs[0]
+        needle = "after = (before - 1) % modulus"
+        require(original.count(needle) == 1, "reviewed decrement mutation site differs")
+        broken = original.replace(needle, "after = before")
+        mutation = output / "broken-decrement.lean"
+        mutation_identity = retain_bytes(mutation, broken.encode("utf-8"), retained)
+        process = run_lean(executable, mutation)
+        mutation_process_identity = retain_json(output / "broken-decrement-process.json", process, retained)
+        lines = broken.splitlines()
+        start = next(i for i, line in enumerate(lines, 1) if line.startswith("theorem step_rank "))
+        stop = next(i for i, line in enumerate(lines, 1) if line.startswith("theorem step_bounded "))
+        error_lines = [int(line) for line in re.findall(r":(\d+):\d+: error:", process["stdout"] + process["stderr"])]
+        require(process["returncode"] not in (None, 0) and not process["timed_out"]
+                and any(start <= line < stop for line in error_lines), "broken decrement was not rejected at step_rank")
+        report["broken_decrement"] = {"proof": mutation_identity, "process": mutation_process_identity,
+            "step_rank_lines": {"start_inclusive": start, "stop_exclusive": stop},
+            "observed_error_lines": error_lines, "rejected_at_step_rank": True}
+        require({name: file_digest(ROOT / name) for name in SOURCE_FILES} == sources
+                and checkout_identity(expected_head, required_sources=SOURCE_FILES) == checkout,
+                "counted checker/model/runtime source changed during replay")
+        require([path.read_bytes() for path in CASES] == originals, "counted source inputs changed during replay")
+        require(file_digest(executable) == binary and support_identity(executable) == support,
+                "Lean executable or support changed during counted replay")
+        selected_reference_checker()
+        report["retained_files"] = retained_inventory(output, retained)
+        report["claims"].update(source_bound_counter_model_kernel_checked=True,
+            normal_control_and_resource_paths_composed=True, actual_finite_vm_tick_observations_passed=True)
+        report.update(ok=True, status="passed" if expected_head is not None else "development_kernel_checked",
+                      broken_decrement_rejected_at_step_rank=True)
+    except Exception as error:
+        report.update(status="failed", error={"type": type(error).__name__, "message": str(error)})
+        write_json(output / "report.json", report)
+        raise
+    write_json(output / "report.json", report)
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lean", required=True)
+    parser.add_argument("--output-directory", required=True)
+    parser.add_argument("--expected-head", required=True)
+    args = parser.parse_args()
+    result = qualify(args.lean, args.output_directory, expected_head=args.expected_head)
+    print(json.dumps({"ok": result["ok"], "profile": PROFILE, "cases": len(result["cases"]),
+                      "expected_head": args.expected_head}, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

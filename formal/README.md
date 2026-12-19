@@ -5,9 +5,10 @@ executable proof inputs, not a claim that the complete HIA implementation is ver
 `HIA formal and final machine bytes` workflow replays these exact files on
 every pushed or proposed head, checks every theorem's axiom dependencies,
 and retains the kernel's positive and deliberately broken-model output.
-The five additional Lean sources under `selected/` belong to a separately
-qualified source-to-model profile described below; they are not silently
-included in the top-level nine-model inventory.
+Five Lean sources under `selected/` belong to the separately qualified
+named-SSA source-to-model profile described below. `HiaCountedLoopControl.lean`
+belongs to the additional counted call/CFG control profile. These sources
+are separate from the top-level nine-model inventory.
 
 ## Current model inventory
 
@@ -98,6 +99,15 @@ and 34/40 source-file byte identities were checked for consistency. This is
 readback of the original CI proof evidence, not a new local Lean invocation.
 
 ## Reproduce the kernel checks
+
+The [counted call/CFG control profile](../docs/HIA_COUNTED_CALL_CFG_CONTROL.md)
+checks the actual positive comparison, unit subtraction and simultaneous
+scalar edge bindings of admitted returned-loan loops. Its independent kernel
+replay combines decreasing counters and exact normal event formulas with the
+existing resource graph. The original resource, selected-SSA and top-level
+model gates remain required. Complete normal control cycles, finite actual VM
+observations, heap execution and general implementation refinement have
+separate scopes in its report.
 
 The private installer authenticates the complete official Lean 4.19.0 archive
 against `toolchain-lock.json` before extraction and installs the checker,
