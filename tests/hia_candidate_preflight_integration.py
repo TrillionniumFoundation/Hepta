@@ -40,7 +40,10 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--installation-manifest', action='store_true', required=True)
 for flag in ('native-helpers-manifest', 'expected-native-helpers-sha256',
              'selfhost-compiler-manifest', 'selfhost-compiler-sha256',
-             'selfhost-delivery-profile', 'selfhost-execution-profile'):
+             'selfhost-delivery-profile', 'selfhost-execution-profile',
+             'complete-pipeline-source-profile', 'complete-pipeline-source-root',
+             'complete-pipeline-source-manifest', 'complete-pipeline-source-manifest-sha256',
+             'complete-pipeline-source-cold-report', 'complete-pipeline-source-cold-report-sha256'):
     parser.add_argument('--' + flag)
 args = parser.parse_args()
 selection = {key: value for key, value in vars(args).items()
@@ -94,6 +97,10 @@ class CandidateIntegration(unittest.TestCase):
             "hepta/hia_program_native.py": b"NATIVE_FIXTURE = True\n",
             "hepta/hia_agent_contract.py": ("DISCOVERY_FILES = " + repr(docs) + "\n").encode(),
             "tools/hia_agent_native_transport.py": (ROOT / preflight.TRANSPORT).read_bytes(),
+            preflight.PIPELINE_LAUNCHER: (
+                "from pathlib import Path\nimport runpy, sys\n"
+                "sys.path.insert(0, str(Path(__file__).resolve().parents[1]))\n"
+                "runpy.run_module('hepta.hia_agent_worker', run_name='__main__')\n").encode(),
             **{"docs/" + name: (catalog if name.endswith(".json") else b"Fixture guidance\n") for name in docs},
         }
         for path, raw in files.items():
@@ -173,6 +180,23 @@ class CandidateIntegration(unittest.TestCase):
         self.write(self.config_file, preflight.json_bytes(self.configuration))
         return selection
 
+    def select_complete_pipeline(self):
+        # Inert transport records: only the real source Worker may establish
+        # matching source/cold/executable custody. This fixture grants none.
+        cold = self.write(self.root / "pipeline-cold.json", preflight.json_bytes({
+            "schema": "hepta.hia.selfhost-cold-replay.v1", "status": "COLD_SELFHOST_REPLAY_PASS",
+            "profile": "inert-protocol-fixture", "returncode": 0}))
+        cold_sha256 = preflight.sha256(cold.read_bytes())
+        manifest = self.write(self.root / "pipeline/build.json", preflight.json_bytes({
+            "schema": "hepta.hia.core-workspace-pipeline-build.v2", "status": "NATIVE_WORKSPACE_PIPELINE_BUILT",
+            "profile": "inert-protocol-fixture", "executable_path": "hia-workspace-compile",
+            "cold_report_sha256": cold_sha256}))
+        selection = dict(zip(preflight.PIPELINE_FIELDS, (preflight.PIPELINE_PROFILE, str(self.source),
+            str(manifest), preflight.sha256(manifest.read_bytes()), str(cold), cold_sha256)))
+        self.configuration["hia_worker"].update(selection)
+        self.write(self.config_file, preflight.json_bytes(self.configuration))
+        return selection
+
     def retained_candidate(self):
         candidate, raw_config = self.prepare()
         directory = self.root / "candidate"
@@ -227,6 +251,77 @@ class CandidateIntegration(unittest.TestCase):
         Path(selection["selfhost_compiler_manifest"]).write_bytes(b'{}\n')
         with self.assertRaisesRegex(ValueError, "SHA256"):
             preflight.load_candidate(directory / "candidate.json", digest, directory / "runtime-config.json")
+
+    def test_complete_pipeline_v3_roundtrip_preserves_original_policy_and_three_pins(self):
+        selection = self.select_complete_pipeline()
+        original = copy.deepcopy(self.configuration)
+        candidate, directory, digest = self.retained_candidate()
+        self.assertEqual(candidate["schema"], preflight.PIPELINE_SCHEMA)
+        self.assertEqual(candidate["worker_selection"], {"schema": preflight.PIPELINE_SELECTION_SCHEMA, "options": selection})
+        self.assertEqual(candidate["pipeline_launcher_sha256"],
+                         preflight.sha256((self.source / preflight.PIPELINE_LAUNCHER).read_bytes()))
+        self.assertEqual(set(candidate["source_pair"]["installation"]), preflight.PINS)
+        self.assertEqual(preflight.decode(self.config_file.read_bytes()), original)
+        loaded, _, _ = preflight.load_candidate(directory / "candidate.json", digest, directory / "runtime-config.json")
+        self.assertEqual(loaded, candidate)
+        default = preflight.installed_pins(self.source, Path(sys.executable))
+        with self.assertRaisesRegex(ValueError, "differs from the selected source pair"):
+            preflight.verify_captures(candidate, {"tools": self.tools}, default, self.contract)
+        self.assertFalse((self.root / "state").exists())
+
+    def test_complete_pipeline_rechecks_both_originals_when_loading(self):
+        selection = self.select_complete_pipeline()
+        _, directory, digest = self.retained_candidate()
+        for field in ("complete_pipeline_source_manifest", "complete_pipeline_source_cold_report"):
+            path = Path(selection[field])
+            raw = path.read_bytes()
+            path.write_bytes(b'{}\n')
+            try:
+                with self.subTest(field=field), self.assertRaisesRegex(ValueError, "SHA256"):
+                    preflight.load_candidate(directory / "candidate.json", digest, directory / "runtime-config.json")
+            finally:
+                path.write_bytes(raw)
+
+    def test_complete_pipeline_launcher_must_match_source_commit_before_prepare_and_load(self):
+        self.select_complete_pipeline()
+        _, directory, digest = self.retained_candidate()
+        self.git("update-index", "--assume-unchanged", preflight.PIPELINE_LAUNCHER)
+        (self.source / preflight.PIPELINE_LAUNCHER).write_bytes(b'raise RuntimeError("changed launcher")\n')
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        with mock.patch.object(preflight, "installed_pins") as worker:
+            with self.assertRaisesRegex(ValueError, "launcher differs"):
+                self.prepare()
+            with self.assertRaisesRegex(ValueError, "SHA256"):
+                preflight.load_candidate(directory / "candidate.json", digest, directory / "runtime-config.json")
+            worker.assert_not_called()
+
+    def test_complete_pipeline_tools_cache_after_prepare_is_not_reused(self):
+        self.select_complete_pipeline()
+        _, directory, digest = self.retained_candidate()
+        (self.source / "tools/__pycache__").mkdir()
+        self.assertEqual(self.git("status", "--porcelain", "--untracked-files=all"), "")
+        with self.assertRaisesRegex(ValueError, "cache or binary shadow"):
+            preflight.load_candidate(directory / "candidate.json", digest, directory / "runtime-config.json")
+
+    def test_complete_pipeline_schema_only_records_cannot_qualify_the_actual_worker(self):
+        selection = self.select_complete_pipeline()
+        selection["complete_pipeline_source_root"] = str(ROOT)
+        observations = []
+        original_run = subprocess.run
+
+        def observe(*args, **kwargs):
+            result = original_run(*args, **kwargs)
+            observations.append(result)
+            return result
+
+        with mock.patch.object(preflight.subprocess, "run", side_effect=observe):
+            with self.assertRaisesRegex(ValueError, "installation-manifest command failed"):
+                preflight.installed_pins(ROOT, Path(sys.executable), selection=selection)
+        self.assertEqual(len(observations), 1)
+        self.assertEqual(observations[0].returncode, 2)
+        self.assertEqual(observations[0].stdout, b"")
+        self.assertIn(b"complete pipeline", observations[0].stderr)
+        self.assertFalse((self.root / "state").exists())
 
     def test_v4_protocol_roundtrip_preserves_inventory_and_rechecks_capsule_bytes(self):
         selection = self.select_artifact_helpers()
@@ -489,6 +584,21 @@ class CandidateIntegration(unittest.TestCase):
         self.assertFalse(report["production_deployed"])
         self.assertFalse(report["entrypoint_observed"])
 
+    def test_complete_pipeline_cli_capture_uses_v3_without_native_qualification_claims(self):
+        self.select_complete_pipeline()
+        candidate, directory, digest = self.retained_candidate()
+        self.write(self.root / "native-tools.json", preflight.json_bytes({"tools": self.tools}))
+        self.write(self.root / "worker-manifest.json", preflight.json_bytes(candidate["source_pair"]["installation"]))
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            status = preflight.main(self.verify_args(directory, digest, self.root / "verified-v3"))
+        self.assertEqual(status, 0)
+        report = json.loads(stdout.getvalue())
+        self.assertEqual(report["schema"], "hepta.hia.candidate-preflight.v3")
+        self.assertFalse(report["production_deployed"])
+        self.assertFalse(report["entrypoint_observed"])
+        self.assertFalse(report["binary_build_provenance_attested"])
+
     def stdio_fixture(self, pins, *, pending=False, corrupt=False):
         manifest = preflight.canonical({"schema": "hepta.hia.agent.manifest.v1", "installation": pins})
         ref = {"id": "fixture-manifest", "sha256": preflight.sha256(manifest),
@@ -544,6 +654,21 @@ for line in sys.stdin:
         _, files, _ = preflight.probe(candidate, directory / "runtime-config.json", binary,
                                     preflight.sha256(binary.read_bytes()), self.contract, timeout=3)
         self.assertEqual(preflight.decode(files["worker-manifest.json"]), pins)
+
+    def test_complete_pipeline_stdio_probe_preserves_pins_and_original_pending_owner(self):
+        self.select_complete_pipeline()
+        candidate, directory, _ = self.retained_candidate()
+        pins = candidate["source_pair"]["installation"]
+        binary = self.stdio_fixture(pins)
+        _, files, _ = preflight.probe(candidate, directory / "runtime-config.json", binary,
+                                    preflight.sha256(binary.read_bytes()), self.contract, timeout=3)
+        self.assertEqual(preflight.decode(files["worker-manifest.json"]), pins)
+        pending = self.stdio_fixture(pins, pending=True)
+        with self.assertRaises(preflight.IncompleteProbe) as raised:
+            preflight.probe(candidate, directory / "runtime-config.json", pending,
+                            preflight.sha256(pending.read_bytes()), self.contract, timeout=1)
+        self.assertEqual(raised.exception.recovery["response"]["operation"]["job_id"], "original-job")
+        self.assertEqual(raised.exception.recovery["retry_action"], "observe_original")
 
     def test_wrong_binary_pin_is_rejected_before_start(self):
         candidate, directory, _ = self.retained_candidate()

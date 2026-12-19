@@ -308,6 +308,147 @@ class SelectedProfileBoundary(unittest.TestCase):
                 self.assertTrue(all(call.args[-1] == "5" * 64 for call in read.call_args_list))
 
 
+def pipeline_selection(root="/srv/source"):
+    return {
+        "complete_pipeline_source_profile": "hepta.hia.agent.complete-pipeline-source-object.v1",
+        "complete_pipeline_source_root": root,
+        "complete_pipeline_source_manifest": "/srv/pipeline/build.json",
+        "complete_pipeline_source_manifest_sha256": "4" * 64,
+        "complete_pipeline_source_cold_report": "/srv/pipeline/cold.json",
+        "complete_pipeline_source_cold_report_sha256": "5" * 64,
+    }
+
+
+def pipeline_records():
+    # Shallow transport records, not source/cold/native qualification evidence.
+    cold = {"schema": "hepta.hia.selfhost-cold-replay.v1", "status": "COLD_SELFHOST_REPLAY_PASS",
+            "profile": "inert-protocol-fixture", "returncode": 0}
+    manifest = {"schema": "hepta.hia.core-workspace-pipeline-build.v2", "status": "NATIVE_WORKSPACE_PIPELINE_BUILT",
+                "profile": cold["profile"], "executable_path": "hia-workspace-compile", "cold_report_sha256": "5" * 64}
+    return manifest, cold
+
+
+class CompletePipelineBoundary(unittest.TestCase):
+    def test_all_six_fields_are_required_and_exclusive(self):
+        selection = pipeline_selection()
+        self.assertEqual(tuple(selection), preflight.PIPELINE_FIELDS)
+        self.assertEqual(preflight.validate_selection(selection), selection)
+        for mask in range(1, 63):
+            partial = {key: selection[key] for n, key in enumerate(selection) if mask & (1 << n)}
+            with self.subTest(mask=mask), self.assertRaisesRegex(ValueError, "all six fields"):
+                preflight.validate_selection(partial)
+        for field in preflight.SELECTION_FIELDS - set(preflight.PIPELINE_FIELDS):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "exclusively"):
+                preflight.validate_selection({**selection, field: "unexpected-selection"})
+        for field in selection:
+            for value in (None, ""):
+                with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                    preflight.validate_selection({**selection, field: value})
+
+    def test_profile_paths_hashes_and_distinct_originals_are_checked(self):
+        selection = pipeline_selection()
+        changes = {"complete_pipeline_source_profile": "complete-pipeline-default",
+                   "complete_pipeline_source_root": "relative",
+                   "complete_pipeline_source_manifest": "/srv/../build.json",
+                   "complete_pipeline_source_manifest_sha256": "A" * 64,
+                   "complete_pipeline_source_cold_report": selection["complete_pipeline_source_manifest"],
+                   "complete_pipeline_source_cold_report_sha256": "f" * 63}
+        for field, value in changes.items():
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                preflight.validate_selection({**selection, field: value})
+
+    def test_v3_is_required_without_widening_v1_or_v2(self):
+        options = pipeline_selection()
+        record = {"schema": preflight.PIPELINE_SELECTION_SCHEMA, "options": options}
+        candidate = {"schema": preflight.PIPELINE_SCHEMA, "worker_selection": record}
+        self.assertEqual(preflight.candidate_selection(candidate), options)
+        for schema, selection_schema, selected in (
+                (preflight.SCHEMA, preflight.PIPELINE_SELECTION_SCHEMA, options),
+                (preflight.SELECTED_SCHEMA, preflight.SELECTION_SCHEMA, options),
+                (preflight.SELECTED_SCHEMA, preflight.PIPELINE_SELECTION_SCHEMA, options),
+                (preflight.PIPELINE_SCHEMA, preflight.SELECTION_SCHEMA, options),
+                (preflight.PIPELINE_SCHEMA, preflight.PIPELINE_SELECTION_SCHEMA, compiler_selection()),
+                (preflight.PIPELINE_SCHEMA, preflight.PIPELINE_SELECTION_SCHEMA, {})):
+            with self.subTest(schema=schema, selection_schema=selection_schema, selected=selected), self.assertRaises(ValueError):
+                preflight.candidate_selection({"schema": schema,
+                    "worker_selection": {"schema": selection_schema, "options": selected}})
+
+    def test_policy_covers_originals_and_both_fixed_executables(self):
+        value = config()
+        value["hia_worker"].update(pipeline_selection())
+        self.assertEqual(preflight.profile_selection(preflight.validate_config(value, PINS)), pipeline_selection())
+        for path in ("/srv/source", "/srv/source/" + preflight.PIPELINE_LAUNCHER,
+                     "/srv/pipeline/build.json", "/srv/pipeline/cold.json", "/srv/pipeline/hia-workspace-compile"):
+            changed = copy.deepcopy(value)
+            changed["hosts"]["worker"]["protected_path_prefixes"] = [path]
+            with self.subTest(protected=path), self.assertRaisesRegex(ValueError, "policy|permitted installation"):
+                preflight.validate_config(changed, PINS)
+        changed = copy.deepcopy(value)
+        changed["hosts"]["worker"]["allowed_read_path_prefixes"] = [
+            "/usr/bin", "/srv/source", "/srv/state", "/srv/inputs",
+            "/srv/pipeline/build.json", "/srv/pipeline/cold.json"]
+        with self.assertRaisesRegex(ValueError, "permitted installation"):
+            preflight.validate_config(changed, PINS)
+        for field, path in (("complete_pipeline_source_root", "/srv/source/other"),
+                            ("complete_pipeline_source_manifest", "/srv/state/hia/build.json"),
+                            ("complete_pipeline_source_cold_report", "/srv/state/hia/cold.json")):
+            changed = copy.deepcopy(value)
+            changed["hia_worker"][field] = path
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "worker root|permitted installation"):
+                preflight.validate_config(changed, PINS)
+
+    def test_manifest_command_matches_the_isolated_source_entry_and_rechecks_both_records(self):
+        records = pipeline_records()
+        for code, observed, error in ((0, PINS, None), (2, PINS, "installation-manifest command failed"),
+                (0, {**PINS, "native_helpers_sha256": "6" * 64}, "complete worker/backend/catalog")):
+            with self.subTest(code=code, observed=observed), tempfile.TemporaryDirectory() as directory, \
+                    mock.patch.object(preflight, "read_json", side_effect=[(record, {}) for record in records * 2]) as read, \
+                    mock.patch.object(preflight.subprocess, "run", return_value=
+                        subprocess.CompletedProcess([], code, preflight.json_bytes(observed), b"")) as run:
+                root = Path(directory)
+                selected = pipeline_selection(str(root))
+                if error is None:
+                    self.assertEqual(preflight.installed_pins(root, Path("/usr/bin/python3"), selection=selected), PINS)
+                else:
+                    with self.assertRaisesRegex(ValueError, error):
+                        preflight.installed_pins(root, Path("/usr/bin/python3"), selection=selected)
+                self.assertEqual(run.call_args.args[0], ["/usr/bin/python3", "-I", "-B", str(root / preflight.PIPELINE_LAUNCHER),
+                    *[part for field in preflight.PIPELINE_FIELDS for part in ("--" + field.replace("_", "-"), selected[field])],
+                    "--installation-manifest"])
+                self.assertEqual(run.call_args.kwargs, {"cwd": root, "capture_output": True, "timeout": 60})
+                self.assertEqual([call.args[-1] for call in read.call_args_list], ["4" * 64, "5" * 64] * (1 if code else 2))
+
+    def test_manifest_version_or_cold_binding_failure_precedes_subprocess(self):
+        manifest, cold = pipeline_records()
+        variants = [(0, "schema", "future"), (0, "executable_path", "arbitrary-program"),
+                    (0, "cold_report_sha256", "6" * 64), (0, "profile", "different"),
+                    (1, "schema", "future"), (1, "status", "STARTED"), (1, "returncode", False)]
+        for index, field, value in variants:
+            records = [copy.deepcopy(manifest), copy.deepcopy(cold)]
+            records[index][field] = value
+            with self.subTest(index=index, field=field), tempfile.TemporaryDirectory() as directory, \
+                    mock.patch.object(preflight, "read_json", side_effect=[(record, {}) for record in records]), \
+                    mock.patch.object(preflight.subprocess, "run") as run:
+                with self.assertRaisesRegex(ValueError, "versions or binding"):
+                    preflight.installed_pins(Path(directory), Path("/usr/bin/python3"),
+                        selection=pipeline_selection(directory))
+                run.assert_not_called()
+
+    def test_wrong_source_root_and_tools_cache_cannot_start_the_launcher(self):
+        for cache in (None, "__pycache__", "builder.pyc", "builder.so"):
+            with self.subTest(cache=cache), tempfile.TemporaryDirectory() as directory, \
+                    mock.patch.object(preflight.subprocess, "run") as run:
+                root = Path(directory)
+                if cache is not None:
+                    (root / "tools").mkdir()
+                    path = root / "tools" / cache
+                    path.mkdir() if cache == "__pycache__" else path.write_bytes(b"unselected-cache")
+                selection = pipeline_selection(str(root) if cache else "/srv/different-source")
+                with self.assertRaisesRegex(ValueError, "measured worker source|cache or binary shadow"):
+                    preflight.installed_pins(root, Path("/usr/bin/python3"), selection=selection)
+                run.assert_not_called()
+
+
 class InputBoundary(unittest.TestCase):
     def test_current_worker_resource_loop_is_covered_by_literal_inventory(self):
         source = (preflight.ROOT / "hepta/hia_agent_contract.py").read_bytes()

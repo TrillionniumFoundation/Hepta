@@ -29,10 +29,19 @@ ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = "hepta.hia.unified-candidate.v1"
 SELECTED_SCHEMA = "hepta.hia.unified-candidate.v2"
 SELECTION_SCHEMA = "hepta.hia.worker-selection.v1"
+PIPELINE_SCHEMA = "hepta.hia.unified-candidate.v3"
+PIPELINE_SELECTION_SCHEMA = "hepta.hia.worker-selection.v2"
+PIPELINE_PROFILE = "hepta.hia.agent.complete-pipeline-source-object.v1"
+PIPELINE_LAUNCHER = "tools/run_hia_complete_pipeline_source_worker.py"
+PIPELINE_FIELDS = (
+    "complete_pipeline_source_profile", "complete_pipeline_source_root",
+    "complete_pipeline_source_manifest", "complete_pipeline_source_manifest_sha256",
+    "complete_pipeline_source_cold_report", "complete_pipeline_source_cold_report_sha256",
+)
 PINS = frozenset({"worker_sha256", "backend_sha256", "catalog_sha256"})
 SELECTION_FIELDS = frozenset({"native_helpers_manifest", "native_helpers_sha256",
     "selfhost_compiler_manifest", "selfhost_compiler_sha256",
-    "selfhost_delivery_profile", "selfhost_execution_profile"})
+    "selfhost_delivery_profile", "selfhost_execution_profile", *PIPELINE_FIELDS})
 DELIVERY_EXECUTION = {
     "selfhost-scalar-shared-v1": "selfhost-scalar-shared-execution-v1",
     "selfhost-scalar-leaf-v1": "selfhost-scalar-leaf-execution-v1",
@@ -135,6 +144,15 @@ def validate_selection(value):
     if (type(value) is not dict or set(value) - SELECTION_FIELDS
             or any(type(item) is not str for item in value.values())):
         raise ValueError("worker selection has unknown fields or non-string values")
+    if set(value).intersection(PIPELINE_FIELDS):
+        if set(value) != set(PIPELINE_FIELDS) or any(not item for item in value.values()):
+            raise ValueError("complete pipeline requires all six fields exclusively")
+        if value["complete_pipeline_source_profile"] != PIPELINE_PROFILE:
+            raise ValueError("unsupported complete pipeline source profile")
+        if (any(not normal_path(value[key]) for key in (PIPELINE_FIELDS[1], PIPELINE_FIELDS[2], PIPELINE_FIELDS[4]))
+                or any(not re.fullmatch(r"[0-9a-f]{64}", value[key]) for key in (PIPELINE_FIELDS[3], PIPELINE_FIELDS[5]))
+                or value[PIPELINE_FIELDS[2]] == value[PIPELINE_FIELDS[4]]):
+            raise ValueError("complete pipeline requires normal paths and distinct independently pinned originals")
     for prefix in ("native_helpers", "selfhost_compiler"):
         path, digest = prefix + "_manifest", prefix + "_sha256"
         if (path in value) != (digest in value):
@@ -160,11 +178,15 @@ def candidate_selection(candidate):
     if candidate.get("schema") == SCHEMA and "worker_selection" not in candidate:
         return {}
     value = candidate.get("worker_selection")
-    if (candidate.get("schema") != SELECTED_SCHEMA or type(value) is not dict
-            or set(value) != {"schema", "options"} or value["schema"] != SELECTION_SCHEMA
+    expected = {SELECTED_SCHEMA: SELECTION_SCHEMA, PIPELINE_SCHEMA: PIPELINE_SELECTION_SCHEMA}.get(candidate.get("schema"))
+    if (expected is None or type(value) is not dict
+            or set(value) != {"schema", "options"} or value["schema"] != expected
             or not value["options"]):
         raise ValueError("unsupported candidate worker selection schema")
-    return validate_selection(value["options"])
+    selection = validate_selection(value["options"])
+    if ("complete_pipeline_source_profile" in selection) != (candidate["schema"] == PIPELINE_SCHEMA):
+        raise ValueError("complete pipeline selection requires its v3 candidate and v2 selection schema")
+    return selection
 
 
 def validate_pins(value, *, selection=None):
@@ -319,16 +341,19 @@ def worker_matches_commit(root, revision, entries):
                for path, value in blobs.items())
 
 
-def require_uncached_worker_source(root):
+def require_uncached_worker_source(root, *, pipeline=False):
     """A Git-clean source tree can still contain executable ignored caches.
 
     This is an admission check of a trusted local checkout, not protection
     against a concurrent privileged writer or a source-only runtime loader.
     """
     root = absolute_path(root)
-    for path in (root / "hepta").rglob("*"):
-        if path.name == "__pycache__" or path.suffix.lower() in {".pyc", ".pyo", ".so", ".pyd"}:
-            raise ValueError("worker source contains a bytecode cache or binary shadow module; use a fresh source checkout")
+    for directory in ("hepta", "tools") if pipeline else ("hepta",):
+        for path in (root / directory).rglob("*"):
+            if pipeline and path.is_symlink():
+                raise ValueError("complete pipeline source cannot contain symbolic links")
+            if path.name == "__pycache__" or path.suffix.lower() in {".pyc", ".pyo", ".so", ".pyd"}:
+                raise ValueError("worker source contains a bytecode cache or binary shadow module; use a fresh source checkout")
 
 
 def validate_selected_manifests(selection):
@@ -351,15 +376,41 @@ def validate_selected_manifests(selection):
             if (tuple(value.get(key) for key in ("schema", "profile", "output_profile")) != expected
                     or value.get("target") != "x86_64-unknown-linux-gnu"):
                 raise ValueError("compiler manifest version/profile differs from selected producer")
+    if "complete_pipeline_source_profile" in selection:
+        manifest, _ = read_json(Path(selection[PIPELINE_FIELDS[2]]), "selected complete pipeline manifest",
+                                selection[PIPELINE_FIELDS[3]])
+        cold, _ = read_json(Path(selection[PIPELINE_FIELDS[4]]), "selected complete pipeline cold report",
+                            selection[PIPELINE_FIELDS[5]])
+        if (type(manifest) is not dict or type(cold) is not dict
+                or manifest.get("schema") != "hepta.hia.core-workspace-pipeline-build.v2"
+                or manifest.get("status") != "NATIVE_WORKSPACE_PIPELINE_BUILT"
+                or manifest.get("executable_path") != "hia-workspace-compile"
+                or manifest.get("cold_report_sha256") != selection[PIPELINE_FIELDS[5]]
+                or type(manifest.get("profile")) is not str or not manifest["profile"]
+                or manifest["profile"] != cold.get("profile")
+                or cold.get("schema") != "hepta.hia.selfhost-cold-replay.v1"
+                or cold.get("status") != "COLD_SELFHOST_REPLAY_PASS"
+                or type(cold.get("returncode")) is not int or cold["returncode"] != 0):
+            raise ValueError("complete pipeline manifest/cold versions or binding differ")
 
 
 def installed_pins(root, python, *, selection=None):
     """Run only the installed worker's non-mutating manifest entry point."""
     require_uncached_worker_source(root)
     selection = validate_selection({} if selection is None else selection)
+    pipeline = "complete_pipeline_source_profile" in selection
+    if pipeline:
+        require_uncached_worker_source(root, pipeline=True)
+    if pipeline and selection["complete_pipeline_source_root"] != str(absolute_path(root)):
+        raise ValueError("complete pipeline root must equal the measured worker source")
     validate_selected_manifests(selection)
-    args = [str(absolute_path(python)), "-B", "-E", "-s", "-m", "hepta.hia_agent_worker",
-            "--installation-manifest"]
+    if pipeline:
+        args = [str(absolute_path(python)), "-I", "-B", str(absolute_path(root) / PIPELINE_LAUNCHER),
+                *[part for field in PIPELINE_FIELDS for part in ("--" + field.replace("_", "-"), selection[field])],
+                "--installation-manifest"]
+    else:
+        args = [str(absolute_path(python)), "-B", "-E", "-s", "-m", "hepta.hia_agent_worker",
+                "--installation-manifest"]
     for field, flag in (
             ("native_helpers_manifest", "--native-helpers-manifest"),
             ("native_helpers_sha256", "--expected-native-helpers-sha256"),
@@ -438,6 +489,18 @@ def validate_config(config, pins):
             if (not inside(path, host.get("allowed_read_path_prefixes", []))
                     or inside(path, host.get("protected_path_prefixes", [])) or inside(path, [state])):
                 raise ValueError("selected manifest must be readable outside protected roots and mutable state")
+    if "complete_pipeline_source_profile" in selection:
+        root = selection["complete_pipeline_source_root"]
+        if root != source:
+            raise ValueError("complete pipeline source root must equal its configured worker root")
+        manifest = selection["complete_pipeline_source_manifest"]
+        paths = (root, root + "/" + PIPELINE_LAUNCHER, manifest,
+                 selection["complete_pipeline_source_cold_report"],
+                 str(PurePosixPath(manifest).parent / "hia-workspace-compile"))
+        for path in paths:
+            if (not normal_path(path) or not inside(path, host.get("allowed_read_path_prefixes", []))
+                    or inside(path, host.get("protected_path_prefixes", [])) or inside(path, [state])):
+                raise ValueError("complete pipeline originals and fixed executables require permitted installation paths outside mutable state")
     cwd_roots = host.get("allowed_cwd_prefixes", [])
     if cwd_roots and not inside(source, cwd_roots):
         raise ValueError("HIA installation exceeds its host execution roots")
@@ -459,6 +522,13 @@ def prepare(hepta_root, hepta_revision, runtime_revision, config_path, python,
             or profile["python_executable"] != str(absolute_path(python))):
         raise ValueError("measured source and interpreter must match the configured worker")
     selection = profile_selection(profile)
+    launcher_sha256, launcher_matches = None, True
+    if "complete_pipeline_source_profile" in selection:
+        launcher, _ = snapshot(hepta_root / PIPELINE_LAUNCHER, "complete pipeline source launcher")
+        launcher_sha256 = sha256(launcher)
+        launcher_matches = blob_sha(launcher) == git(hepta_root, "rev-parse", hepta_revision + ":" + PIPELINE_LAUNCHER).strip()
+        if not launcher_matches and not allow_dirty:
+            raise ValueError("complete pipeline launcher differs from the selected source commit")
     entries = worker_inventory(hepta_root)
     exact_worker = worker_matches_commit(hepta_root, hepta_revision, entries)
     if not exact_worker and not allow_dirty:
@@ -484,13 +554,15 @@ def prepare(hepta_root, hepta_revision, runtime_revision, config_path, python,
             or identities["hepta"] != source_identity(hepta_root, hepta_revision, allow_dirty=allow_dirty)
             or identities["runtime"] != source_identity(runtime_root, runtime_revision)):
         raise ValueError("source changed during candidate preparation")
+    if launcher_sha256 is not None:
+        read_pinned(hepta_root / PIPELINE_LAUNCHER, launcher_sha256, "complete pipeline launcher after preparation")
     configuration = json_bytes(config)
     pair = {"hepta_commit": hepta_revision, "runtime_commit": runtime_revision, "installation": pins}
     candidate = {
-        "schema": SELECTED_SCHEMA if selection else SCHEMA,
+        "schema": PIPELINE_SCHEMA if launcher_sha256 is not None else SELECTED_SCHEMA if selection else SCHEMA,
         "source_pair": pair, "source_pair_sha256": sha256(canonical(pair)),
         "source": identities,
-        "source_qualified": exact_worker and transport_matches and all(item["clean"] for item in identities.values()),
+        "source_qualified": exact_worker and transport_matches and launcher_matches and all(item["clean"] for item in identities.values()),
         "worker_matches_commit": exact_worker,
         "worker_source_files": entries, "transport_sha256": sha256(transport),
         "preflight_tool_sha256": snapshot(Path(__file__), "preflight tool")[1]["sha256"],
@@ -501,13 +573,16 @@ def prepare(hepta_root, hepta_revision, runtime_revision, config_path, python,
         "pin_scope": "Installed source/build-resource bytes and explicit producer/helper selection; interpreter, OS and binary build provenance are not attested",
     }
     if selection:
-        candidate["worker_selection"] = {"schema": SELECTION_SCHEMA, "options": selection}
+        candidate["worker_selection"] = {"schema": PIPELINE_SELECTION_SCHEMA if launcher_sha256 is not None else SELECTION_SCHEMA,
+                                         "options": selection}
+    if launcher_sha256 is not None:
+        candidate["pipeline_launcher_sha256"] = launcher_sha256
     return candidate, configuration
 
 
 def load_candidate(path, expected, config_path):
     candidate, metadata = read_json(path, "unified candidate", expected)
-    if type(candidate) is not dict or candidate.get("schema") not in {SCHEMA, SELECTED_SCHEMA}:
+    if type(candidate) is not dict or candidate.get("schema") not in {SCHEMA, SELECTED_SCHEMA, PIPELINE_SCHEMA}:
         raise ValueError("unsupported unified candidate schema")
     selection = candidate_selection(candidate)
     if candidate.get("source_qualified") is not True:
@@ -546,6 +621,11 @@ def load_candidate(path, expected, config_path):
         raise ValueError("worker profile identity is inconsistent")
     if profile_selection(profile) != selection or profile["working_directory"] != str(hepta_root):
         raise ValueError("candidate selection differs from the configured worker")
+    if "complete_pipeline_source_profile" in selection:
+        launcher, _ = read_pinned(hepta_root / PIPELINE_LAUNCHER, candidate["pipeline_launcher_sha256"],
+                                  "complete pipeline source launcher")
+        if blob_sha(launcher) != git(hepta_root, "rev-parse", pair["hepta_commit"] + ":" + PIPELINE_LAUNCHER).strip():
+            raise ValueError("complete pipeline launcher differs from the selected source commit")
     if selection and installed_pins(hepta_root, Path(profile["python_executable"]), selection=selection) != pins:
         raise ValueError("selected worker installation changed after preparation")
     return candidate, metadata, config_metadata
@@ -747,8 +827,9 @@ def main(argv=None):
                 evidence = {"origin": "actual_configured_stdio_mcp", "runtime_binary": binary_metadata,
                             "captures": {path: sha256(raw) for path, raw in files.items()}}
             load_candidate(args.candidate, args.candidate_sha256, args.config)
-            result = {"schema": ("hepta.hia.candidate-preflight.v2" if candidate["schema"] == SELECTED_SCHEMA
-                                 else "hepta.hia.candidate-preflight.v1"), "status": "passed",
+            result = {"schema": {SCHEMA: "hepta.hia.candidate-preflight.v1",
+                                  SELECTED_SCHEMA: "hepta.hia.candidate-preflight.v2",
+                                  PIPELINE_SCHEMA: "hepta.hia.candidate-preflight.v3"}[candidate["schema"]], "status": "passed",
                       "source_pair_sha256": candidate["source_pair_sha256"],
                       "candidate_sha256": metadata["sha256"],
                       "configuration_sha256": config_metadata["sha256"],

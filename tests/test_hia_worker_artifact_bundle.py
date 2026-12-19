@@ -410,7 +410,10 @@ raise SystemExit(status)
         flags = ["--native-helpers-manifest", str(self.bundle), "--expected-native-helpers-sha256", self.pin]
         flags = (["--installation-manifest"] if request is None else [
             "--state-root", str(self.root / "state"), "--request-json-stdin"]) + flags
-        prefix = ["/usr/bin/strace", "-ff", "-s", "256", "-o", str(capture) + ".trace",
+        # Observe the same successful publication syscalls without stopping on
+        # every source-custody read. The separate kernel fault-injection controls
+        # retain their original tracer and rejection-event observations.
+        prefix = ["/usr/bin/strace", "--seccomp-bpf", "-ff", "-s", "256", "-o", str(capture) + ".trace",
             "-e", "trace=process,memfd_create,fcntl,fsync,linkat,unlinkat,write"] if trace else []
         python_flags = ["-I", "-S", "-B"] if installed is not None else ["-B", "-E", "-s"]
         env = {**self.clean_env, "HIA_V4_CALLS": str(capture) + ".calls.jsonl", **(extra_env or {})}

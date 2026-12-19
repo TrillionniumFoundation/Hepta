@@ -31,6 +31,29 @@ Preparation replaces only the three measured source pins in the private configur
 
 The v4 capsule uses this same native-helper pair and fixed manifest command. The actual worker must accept its complete artifact/source custody before returning all four installation pins. A schema-only capsule, a failed worker command, a changed capsule or a missing/mismatched helper pin cannot qualify a candidate. This version recognition adds no producer selector, request-execution argument or service activation.
 
+## Complete source pipeline candidate v3
+
+The existing Runtime/Worker profile `hepta.hia.agent.complete-pipeline-source-object.v1` uses `hepta.hia.unified-candidate.v3`, a `worker_selection` record with `schema: "hepta.hia.worker-selection.v2"`, and a `hepta.hia.candidate-preflight.v3` report. The earlier v1 and v2 candidate contracts retain their existing behavior. A v2 record cannot carry the complete pipeline selection, and v3 cannot carry the earlier helper/selfhost selections. Consumers that only support v1/v2 must reject v3 until explicitly updated.
+
+All six administrator fields are required together:
+
+| Field | Existing producer requirement |
+| --- | --- |
+| `complete_pipeline_source_profile` | Exactly `hepta.hia.agent.complete-pipeline-source-object.v1` |
+| `complete_pipeline_source_root` | The actual configured and measured worker source directory |
+| `complete_pipeline_source_manifest` | Original complete pipeline build manifest |
+| `complete_pipeline_source_manifest_sha256` | Exact lowercase SHA-256 of that manifest |
+| `complete_pipeline_source_cold_report` | Distinct original matching-source cold report |
+| `complete_pipeline_source_cold_report_sha256` | Independent exact lowercase SHA-256 of that report |
+
+This selection excludes all other helper, producer and execution selectors. Path policy covers the source root, its fixed `tools/run_hia_complete_pipeline_source_worker.py` launcher, both original records, and the fixed `hia-workspace-compile` sibling of the build manifest. Each must be permitted by the existing host read policy, outside protected paths and mutable worker state. The manifest does not supply an arbitrary executable or launcher path.
+
+The manifest observation uses the same isolated source entry as Runtime: the configured Python executable, `-I -B`, the fixed launcher and the six explicit flags, followed by `--installation-manifest`. It retains the existing 60-second manifest timeout and adds no state root or request argument. The build/cold records are independently pinned and rechecked around the subprocess. Their version/status checks only route the selection; the real Worker still checks the exact current source closure, full original cold checks, component identities, executable bytes and live producer ownership before returning its three installation pins.
+
+Preparation additionally compares the fixed launcher bytes with the selected Git blob and retains `pipeline_launcher_sha256`. Loading v3 rechecks those bytes and the selected commit before invoking the Worker again. This separate pin leaves the existing Worker inventory/hash algorithm unchanged. The complete source route also refuses ignored bytecode caches, native shadow modules and symbolic links in its `hepta/` and `tools/` source trees. The earlier routes retain their original source checks.
+
+The profile retains its existing compile-only Core-to-object scope. This preflight does not enable evaluation, adoption, rollback, a new target, a new public MCP input field, or a different process owner. An incomplete discovery operation retains its original owner and `observe_original` recovery. The separate actual complete-pipeline MCP and object-consumer gates remain necessary for native delivery and use evidence; a v3 preflight pass is not that qualification.
+
 ## Independent worker inventory
 
 The preflight hashes production Python modules, the pinned contract's literal `DISCOVERY_FILES`, and its explicitly recognized native/build-resource collections. It does not import or execute inventory expressions. Resource paths, total counts and duplicates are checked; every measured source/resource is also compared with the selected Git commit's original blob bytes. Packaged `hepta/_data` assets are not counted as Python modules.
@@ -47,4 +70,4 @@ Unit tests exercise selection pairing, schema versions, paths, fixed argv and pi
 
 A real default-worker manifest comparison additionally checks the production source/resource inventory. Native helper and selfhost installation still require their own actual selected manifest, complete runtime/worker qualification and installed entrypoint evidence. Empty isolated stores do not prove compatibility with old production contexts, leases, operations or rollback state.
 
-This version admits the existing x86-64 object/shared/leaf selectors only. A broader ARM producer or another target-selection field needs its own explicit version, source pair and acceptance evidence; unknown selector fields remain refused.
+The admitted selections are the existing x86-64 object/shared/leaf routes and the separately versioned complete source pipeline object route above. A broader ARM producer or another target-selection field needs its own explicit version, source pair and acceptance evidence; unknown selector fields remain refused.
