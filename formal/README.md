@@ -109,7 +109,11 @@ existing resource graph. Its reflected scalar binding checker now has a Lean
 soundness proof: accepted original constants, operation output slots and
 simultaneous edge arguments connect normally completed cycles and the zero
 exit to the actual input count. The original resource, selected-SSA and top-level
-model gates remain required. Complete normal control cycles, finite actual VM
+model gates remain required. A bounded CPython observer reads the original
+invocation frames without replacing evaluator methods; each finite trace is
+checked against its original instructions, simultaneous edges and nested call
+intervals, and its actual counter sequence supplies a Lean witness. These
+observations must match independent ordinary executions. Complete normal control cycles, finite actual VM
 observations, heap execution and general implementation refinement have
 separate scopes in its report.
 

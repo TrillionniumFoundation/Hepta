@@ -122,7 +122,8 @@ class CountedCallCfgTests(unittest.TestCase):
             "tools/hia_capability_call_cfg_trace.py", "formal/HiaCapabilityCallCfg.lean",
             "formal/selected/HiaCountedLoopControl.lean", "tools/hia_counted_call_cfg.py",
             "formal/selected/HiaCountedControlBindings.lean", "tools/hia_counted_control_bindings.py",
-            "tools/qualify_hia_counted_call_cfg.py", "tests/test_hia_counted_call_cfg.py"} <= set(SOURCE_FILES))
+            "tools/qualify_hia_counted_call_cfg.py", "tests/test_hia_counted_call_cfg.py",
+            "tools/hia_counted_vm_observation.py", "tests/test_hia_counted_vm_observation.py"} <= set(SOURCE_FILES))
 
     def test_control_projection_keeps_actual_word_operands_and_simultaneous_edges(self):
         for path in CASES:

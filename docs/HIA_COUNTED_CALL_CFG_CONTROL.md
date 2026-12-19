@@ -109,16 +109,55 @@ second invocation with one fewer allowed tick must raise the original
 additional actual returned-loan call. They refuse accepted Core whose
 comparison, unit, decrement or backedge bindings cannot support this measure.
 
+### Original interpreter frames and finite kernel witnesses
+
+For the same four counts, a second normal invocation installs a bounded
+CPython profile hook around the original public `execute_program`. The hook
+reads the original `invoke` frame at each existing entry, operation and
+terminator `tick` call. It records source callsites, function/frame identities,
+depth, scalar arguments, live scalar registers, instruction positions and
+the original global step counter. Before and after execution, compilation of
+the retained source bytes must match the loaded VM method/function code,
+globals, closure and defaults; compilation does not execute that source.
+It replaces no evaluator method. An existing
+profile or trace hook is refused, and the new hook is removed even when the
+ordinary evaluator raises its original budget failure.
+
+The retained event stream must account for every original tick. Its validator
+reobserves the original Core through the current checker, checks each declared
+scalar type and output footprint, and evaluates the reflected `usize`
+constant, wrapping subtraction and comparison semantics. It follows the
+actual Boolean branch and simultaneous block-argument map, and checks that
+each callee occupies exactly the interval following its original call event.
+Scalar call arguments and returns must agree with their caller bindings.
+The observed public result must equal the independent ordinary invocation.
+
+The actual header counters then supply four finite Lean `Trace` witnesses
+per case, with exactly the original 0, 1, 3 and 17 counts in that order.
+The public value types, result summary, word width and report scope are checked
+as well. Two additional theorem
+diagnostics establish these observed decreasing traces and their completed
+cycle counts. The qualifier retains every observation and generated witness;
+changing a witnessed transition from `3 → 2` to `3 → 3` must fail at the
+finite witness in the original Lean kernel. This adds a direct check between
+these concrete interpreter executions and the counter relation. General
+evaluator refinement, all-input execution success and heap semantics remain
+separate proof obligations. Profile instrumentation has overhead, so these
+observations do not establish execution speed or optimization benefit.
+CPython, imported helpers and the surrounding process remain in the source
+qualification's trusted base; the observer is not an isolation boundary.
+
 ## Qualification and scope
 
 Both original resource cases and their nine resource theorem diagnostics
 remain mandatory. Each case also requires the original six counter theorem
 diagnostics, five concrete binding/composition diagnostics and ten generic
-binding-model diagnostics, with exactly the expected identities and original
+binding-model diagnostics and two finite observed-VM diagnostics, with exactly the expected identities and original
 standard-axiom allowlist. A deliberately changed model that leaves the counter
 unchanged must be rejected by Lean at `step_rank`. A second mutation returns
 the unchanged incoming counter on the actual reflected backedge; the kernel
-must reject it at `actual_control_bindings_checked`. Both use the unchanged
+must reject it at `actual_control_bindings_checked`. The observed transition
+mutation must fail at its finite witness. All use the unchanged
 60-second per-process limit.
 
 The replay binds the exact clean commit, full required source set, original

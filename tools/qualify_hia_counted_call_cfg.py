@@ -12,7 +12,8 @@ if __package__ in {None, ""}:
 
 from tools.hia_counted_call_cfg import PROFILE, MODEL_PATH, THEOREMS, capture, render
 from tools import hia_counted_control_bindings as bindings
-from tools.hia_capability_trace import identity, require, selected_reference_checker
+from tools import hia_counted_vm_observation as vm_control
+from tools.hia_capability_trace import canonical, identity, require, selected_reference_checker
 from tools.qualify_hia_capability_call_cfg_trace import (
     CASES, SOURCE_FILES as RESOURCE_SOURCES, theorem_dependencies as resource_dependencies,
 )
@@ -23,7 +24,8 @@ from tools.qualify_hia_capability_trace import (
 SOURCE_FILES = tuple(sorted(set(RESOURCE_SOURCES) | {
     MODEL_PATH, "tools/hia_counted_call_cfg.py", "tools/qualify_hia_counted_call_cfg.py",
     bindings.MODEL_PATH, "tools/hia_counted_control_bindings.py",
-    "tests/test_hia_counted_call_cfg.py",
+    "tests/test_hia_counted_call_cfg.py", "tools/hia_counted_vm_observation.py",
+    "tests/test_hia_counted_vm_observation.py",
     *(str(path.relative_to(ROOT)) for path in (ROOT / "hepta").rglob("*.py")),
     *(str(path.relative_to(ROOT)) for path in CASES),
 }))
@@ -34,7 +36,8 @@ LIMITS = [
     "The scalar projection allows other normally completed operations to change their declared outputs. Heap/call success and universal Python exporter/evaluator refinement remain separate obligations.",
     "Lean proves decreasing positive counters, bounded prefixes, exact complete cycle counts and absence of infinite positive cycles in the selected model.",
     "Execution describes complete normal cycles. Its existence is not allocation success or successful concrete heap/call execution.",
-    "Tick formulas include caller operations/terminators and all leaf entry/body/return events. Finite VM observations are separate evidence.",
+    "Tick formulas include caller operations/terminators and all leaf entry/body/return events. Original CPython frames supply finite VM observations without replacing evaluator methods.",
+    "Finite original VM observations check scalar output footprints, concrete counter operations, simultaneous CFG edges and nested call intervals. Lean checks their observed counter traces; this is not general evaluator refinement or a performance measurement.",
     "Resource Walk composition preserves Closed/Unique/Compatible and discharges the observed normal-return resources.",
     "The model permits input counts below 2^64; real evaluator policy caps can refuse a large count before normal completion.",
     "Heap bytes, traps, call-frame capacity, wall time, native ABI and whole Python/runtime refinement remain separate obligations.",
@@ -84,6 +87,9 @@ def vm_observations(raw, observation):
         normal = execute_program(raw, function["name"], arguments, max_steps=ticks)
         require(normal["status"] == "returned" and normal["steps"] == ticks,
                 "actual normal VM events differ from the source-derived count")
+        observed = vm_control.observe(raw, observation, arguments, max_steps=ticks)
+        require(canonical(observed["result"]) == canonical(normal),
+                "observed original VM differs from the ordinary public execution")
         try:
             execute_program(raw, function["name"], arguments, max_steps=ticks - 1)
         except HIAProgramBudgetExceeded as error:
@@ -93,7 +99,7 @@ def vm_observations(raw, observation):
         require(short["status"] == "budget_exceeded" and short["error"]["code"] == "steps"
                 and short["steps"] == ticks, "short-budget VM observation differs")
         results.append({"arguments": arguments, "predicted_ticks": ticks,
-                        "normal": normal, "one_tick_short": short})
+                        "normal": normal, "one_tick_short": short, "original_frame_observation": observed})
     return results
 
 
@@ -105,6 +111,8 @@ def qualify(lean, output_directory, *, expected_head=None):
         "claims": {"source_bound_counter_model_kernel_checked": False,
             "reflected_normal_control_binding_soundness_kernel_checked": False,
             "normal_control_and_resource_paths_composed": False, "actual_finite_vm_tick_observations_passed": False,
+            "original_vm_scalar_operations_edges_and_calls_observed": False,
+            "finite_observed_counter_traces_kernel_checked": False,
             "python_implementation_refinement_proved": False, "heap_or_allocation_success_proved": False,
             "native_execution_or_wall_time_proved": False, "receipt_authorizes_execution": False}}
     write_json(output / "report.json", report)
@@ -128,13 +136,15 @@ def qualify(lean, output_directory, *, expected_head=None):
             raw = path.read_bytes()
             originals.append(raw)
             observation = capture(raw)
-            proof = render(observation)
+            vm_rows = vm_observations(raw, observation)
+            proof = render(observation) + "\n" + vm_control.render(
+                observation, [row["original_frame_observation"] for row in vm_rows])
             proofs.append(proof)
             directory = output / ("case_" + str(index))
             directory.mkdir()
             retain_bytes(directory / "source.hepta", raw, retained)
             observation_identity = retain_json(directory / "observation.json", observation, retained)
-            vm_identity = retain_json(directory / "actual-vm-observations.json", vm_observations(raw, observation), retained)
+            vm_identity = retain_json(directory / "actual-vm-observations.json", vm_rows, retained)
             proof_path = directory / "counted-control.lean"
             proof_identity = retain_bytes(proof_path, proof.encode("utf-8"), retained)
             process = run_lean(executable, proof_path)
@@ -147,6 +157,8 @@ def qualify(lean, output_directory, *, expected_head=None):
                 "ticks": observation["ticks"], "resource_theorems": resource_dependencies(log),
                 "counted_theorems": dependencies(log), "proof_sha256": proof_identity["sha256"],
                 "binding_theorems": dependencies(log, prefix="HiaCountedControlBindings", expected=bindings.MODEL_THEOREMS),
+                "observed_vm_theorems": dependencies(log, prefix="HiaObservedVmCountedControl",
+                                                    expected=vm_control.MODEL_THEOREMS),
                 "process_sha256": process_identity["sha256"],
                 "observation_sha256": observation_identity["sha256"],
                 "actual_vm_observations_sha256": vm_identity["sha256"], "kernel_checked": True})
@@ -196,6 +208,24 @@ def qualify(lean, output_directory, *, expected_head=None):
         report["broken_backedge_binding"] = {"proof": binding_identity, "process": binding_process_identity,
             "binding_obligation_lines": {"start_inclusive": binding_start, "stop_exclusive": binding_stop},
             "observed_error_lines": binding_errors, "rejected_at_binding_obligation": True}
+        witness_lines = original.splitlines()
+        witness_line = next(i for i, line in enumerate(witness_lines) if line.startswith("theorem sample_2 : "))
+        step = "Step 18446744073709551616 3 2"
+        require(witness_lines[witness_line].count(step) == 1, "original observed counter witness mutation differs")
+        witness_lines[witness_line] = witness_lines[witness_line].replace(step, "Step 18446744073709551616 3 3")
+        changed_witness = "\n".join(witness_lines) + "\n"
+        witness_path = output / "broken-observed-counter.lean"
+        witness_identity = retain_bytes(witness_path, changed_witness.encode("utf-8"), retained)
+        witness_process = run_lean(executable, witness_path)
+        witness_process_identity = retain_json(output / "broken-observed-counter-process.json", witness_process, retained)
+        witness_errors = [int(line) for line in re.findall(
+            r":(\d+):\d+: error:", witness_process["stdout"] + witness_process["stderr"])]
+        require(witness_process["returncode"] not in (None, 0) and not witness_process["timed_out"]
+                and witness_line + 1 in witness_errors,
+                "unchanged observed counter was not rejected at its actual finite witness")
+        report["broken_observed_counter"] = {"proof": witness_identity, "process": witness_process_identity,
+            "witness_line": witness_line + 1, "observed_error_lines": witness_errors,
+            "rejected_at_finite_witness": True}
         require({name: file_digest(ROOT / name) for name in SOURCE_FILES} == sources
                 and checkout_identity(expected_head, required_sources=SOURCE_FILES) == checkout,
                 "counted checker/model/runtime source changed during replay")
@@ -206,10 +236,13 @@ def qualify(lean, output_directory, *, expected_head=None):
         report["retained_files"] = retained_inventory(output, retained)
         report["claims"].update(source_bound_counter_model_kernel_checked=True,
             reflected_normal_control_binding_soundness_kernel_checked=True,
-            normal_control_and_resource_paths_composed=True, actual_finite_vm_tick_observations_passed=True)
+            normal_control_and_resource_paths_composed=True, actual_finite_vm_tick_observations_passed=True,
+            original_vm_scalar_operations_edges_and_calls_observed=True,
+            finite_observed_counter_traces_kernel_checked=True)
         report.update(ok=True, status="passed" if expected_head is not None else "development_kernel_checked",
                       broken_decrement_rejected_at_step_rank=True,
-                      broken_backedge_rejected_at_binding_obligation=True)
+                      broken_backedge_rejected_at_binding_obligation=True,
+                      broken_observed_counter_rejected_at_finite_witness=True)
     except Exception as error:
         report.update(status="failed", error={"type": type(error).__name__, "message": str(error)})
         write_json(output / "report.json", report)
