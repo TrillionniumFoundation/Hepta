@@ -12,6 +12,7 @@ from tools.hia_capability_trace import ROOT, canonical, identity, require
 from tools.hia_capability_call_cfg_trace import capture as capture_resources
 from tools.hia_capability_call_cfg_trace import render as render_resources
 from tools import hia_counted_control_bindings as bindings
+from tools import hia_counted_metered_control as metered
 
 PROFILE = "reference-core-v8-counted-call-cfg-control-v2"
 MODEL_PATH = "formal/selected/HiaCountedLoopControl.lean"
@@ -22,6 +23,7 @@ THEOREMS = frozenset({
     "actual_normal_tick_count", "actual_normal_control_and_resource_return",
     "actual_control_bindings_checked", "actual_bound_cycle_refines", "actual_bound_exit_zero",
     "actual_bound_complete_cycle_count", "actual_bound_control_and_resource_return",
+    *metered.ACTUAL_THEOREMS,
 })
 
 
@@ -164,6 +166,8 @@ def capture(raw):
         "native_execution_or_wall_time_proved": False, "receipt_authorizes_execution": False,
     }
     observation["control_projection"] = bindings.capture(document, observation["control"], function["name"])
+    observation["metered_projection"] = metered.capture(
+        document, observation["control"], function["name"], observation["control_projection"], source_ticks=observation["ticks"])
     return observation
 
 
@@ -180,6 +184,7 @@ def render(observation):
         model = model.replace(imported, "")
     resource, control, ticks = (observation[key] for key in ("resource_trace", "control", "ticks"))
     lines = ["import Lean.Elab.Tactic.Omega", render_resources(resource), model, bindings.model_source(),
+             metered.model_source(),
              "namespace HiaActualCountedLoopControl",
              "open HiaCapabilityCallCfg HiaActualCallCfgBorrowTrace HiaCountedLoopControl"]
     ordinals = {block["id"]: index for index, block in enumerate(resource["blocks"])}
@@ -233,9 +238,12 @@ def render(observation):
     ]
     lines += bindings.program_lines(observation["control_projection"])
     lines += bindings.final_theorems(modulus, graph_cost, node(entry), final, prefix, cycle, suffix)
+    lines += metered.program_lines(observation["metered_projection"], ticks["base"], ticks["period"])
+    lines += metered.final_theorems(modulus, base, period, graph_cost, node(entry), final, prefix, cycle, suffix)
     lines += ["end HiaActualCountedLoopControl"]
     lines += ["#print axioms HiaActualCountedLoopControl." + name for name in sorted(THEOREMS)]
     lines += ["#print axioms HiaCountedControlBindings." + name for name in sorted(bindings.MODEL_THEOREMS)]
+    lines += ["#print axioms HiaCountedMeteredControl." + name for name in sorted(metered.MODEL_THEOREMS)]
     result = "\n".join(lines) + "\n"
     require(len(result.encode()) <= 2 << 20, "counted proof exceeds the original two MiB bound")
     return result

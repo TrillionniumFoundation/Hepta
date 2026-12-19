@@ -9,6 +9,7 @@ from hepta.hia_program import verify_program
 from hepta.hia_program_runtime import execute_program, HIAProgramBudgetExceeded
 from tools.hia_counted_call_cfg import capture, render
 from tools import hia_counted_control_bindings as bindings
+from tools import hia_counted_metered_control as metered
 from tools.qualify_hia_capability_call_cfg_trace import CASES
 from tools.qualify_hia_counted_call_cfg import (
     SOURCE_FILES, THEOREMS, dependencies, retain_bytes, retain_json, retained_inventory,
@@ -71,6 +72,9 @@ class CountedCallCfgTests(unittest.TestCase):
         obs = capture(raw(doc))
         self.assertEqual((obs["ticks"]["base"], obs["ticks"]["period"]), (15, 30))
         self.assertEqual(len(obs["ticks"]["called_leaves"]), 2)
+        modeled_calls = [row for row in obs["metered_projection"]["program"]["body"] if row["kind"] == "call"]
+        self.assertEqual(len(modeled_calls), 2)
+        self.assertEqual([len(row["body"]) for row in modeled_calls], [6, 6])
         result = execute_program(raw(doc), doc["exports"][0], [3, 19], max_steps=105)
         self.assertEqual(result["steps"], 105)
 
@@ -100,7 +104,11 @@ class CountedCallCfgTests(unittest.TestCase):
             lambda d: d["control"].__setitem__("word_bits", 32),
             lambda d: d["resource_paths"]["cycle"].pop(), lambda d: d.__setitem__("kernel_checked", True),
             lambda d: d["control_projection"]["program"]["backArguments"].__setitem__(2, 2),
-            lambda d: d["control_projection"]["program"]["body"][-1].__setitem__("kind", "other")]
+            lambda d: d["control_projection"]["program"]["body"][-1].__setitem__("kind", "other"),
+            lambda d: d["metered_projection"]["program"]["body"][0]["arguments"].__setitem__(0, 3),
+            lambda d: d["metered_projection"]["program"]["body"][0]["returns"].reverse(),
+            lambda d: d["metered_projection"]["program"]["finishArguments"].reverse(),
+            lambda d: d["metered_projection"]["program"]["body"][0]["body"].pop()]
         for mutate in mutations:
             changed = copy.deepcopy(source)
             mutate(changed)
@@ -123,6 +131,7 @@ class CountedCallCfgTests(unittest.TestCase):
             "formal/selected/HiaCountedLoopControl.lean", "tools/hia_counted_call_cfg.py",
             "formal/selected/HiaCountedControlBindings.lean", "tools/hia_counted_control_bindings.py",
             "tools/qualify_hia_counted_call_cfg.py", "tests/test_hia_counted_call_cfg.py",
+            "formal/selected/HiaCountedMeteredControl.lean", "tools/hia_counted_metered_control.py",
             "tools/hia_counted_vm_observation.py", "tests/test_hia_counted_vm_observation.py"} <= set(SOURCE_FILES))
 
     def test_control_projection_keeps_actual_word_operands_and_simultaneous_edges(self):
@@ -145,6 +154,42 @@ class CountedCallCfgTests(unittest.TestCase):
                     if source["op"] == "call":
                         self.assertEqual(row["kind"], "other")
                         self.assertTrue(row["outputs"])
+
+    def test_metered_projection_retains_original_leaf_arguments_returns_and_finish(self):
+        for path in CASES:
+            source = path.read_bytes()
+            observed = capture(source)
+            document = json.loads(observed["resource_trace"]["canonical_core_text"])
+            functions = {function["name"]: function for function in document["functions"]}
+            caller = functions[observed["resource_trace"]["function"]]
+            blocks = {item["id"]: item for item in caller["blocks"]}
+            projection, control = observed["control_projection"], observed["control"]
+            program = observed["metered_projection"]["program"]
+            for role in ("setup", "header", "body", "finish"):
+                original = blocks[control[role]]
+                self.assertEqual(len(program[role]), len(original["ops"]))
+                slots = projection["ssa_slots"][original["id"]]
+                for row, instruction in zip(program[role], original["ops"], strict=True):
+                    if instruction["op"] != "call":
+                        self.assertEqual(row["kind"], "scalar")
+                        self.assertEqual(row["scalar"]["source_instruction"], instruction)
+                        self.assertEqual(metered.operation_ticks(row), 1)
+                        continue
+                    self.assertEqual(row["kind"], "call")
+                    leaf = functions[instruction["attrs"]["function"]]
+                    self.assertEqual(row["source_leaf"], leaf)
+                    self.assertEqual(row["arguments"], [slots[name] for name in instruction["args"]])
+                    self.assertEqual(row["outputs"], [slots[value["name"]] for value in instruction["out"]])
+                    self.assertEqual([item["source_instruction"] for item in row["body"]],
+                                     leaf["blocks"][0]["ops"])
+                    self.assertEqual(row["returns"], [row["callee_slots"][name]
+                                     for name in leaf["blocks"][0]["term"]["values"]])
+                    self.assertEqual(metered.operation_ticks(row), 3 + len(leaf["blocks"][0]["ops"]))
+            header = blocks[control["header"]]
+            self.assertEqual(program["finishArguments"],
+                             [projection["ssa_slots"][header["id"]][name]
+                              for name in header["term"]["else"]["args"]])
+            self.assertFalse(observed["metered_projection"]["python_projection_or_evaluator_refinement_proved"])
 
     def test_binding_diagnostic_inventory_and_safe_natural_rendering(self):
         rows = ["'HiaCountedControlBindings." + name + "' depends on axioms: [propext, Quot.sound]"

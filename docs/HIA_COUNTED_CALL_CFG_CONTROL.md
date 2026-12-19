@@ -109,6 +109,52 @@ second invocation with one fewer allowed tick must raise the original
 additional actual returned-loan call. They refuse accepted Core whose
 comparison, unit, decrement or backedge bindings cannot support this measure.
 
+## Parameterized normal call and loop accounting
+
+`HiaCountedMeteredControl.lean` connects one normally completed reflected
+execution to the counter model. Its instruction relation counts the original
+caller instruction, then each noncalling leaf's entry, body operations and
+return. Leaf arguments and returned scalar projections use simultaneous
+bindings. The same relation includes setup, both actual branch conditions,
+the backedge map, the false edge, the finish block and root entry. It retains
+both the number of completed cycles and the total tick count as indices.
+
+The source observer reflects the original leaf body and its actual argument
+and return slots, including multiple returned loans and repeated call
+occurrences. It reuses the existing scalar-operation projection and checks
+that erasing metered caller instructions gives the already accepted scalar
+control program. A separate concrete Lean obligation computes the base and
+period from the reflected instructions and leaves, and compares them with
+the original source event formula.
+
+Eleven generic kernel-checked theorems establish erasure, instruction costs,
+loop refinement, complete cycle counts and complete execution costs. Under
+the original accepted scalar bindings and public input bound, the same
+normal metered execution yields an `Execution` witness with its own tick
+index. The source-specific composition uses that execution's cycle count
+for the original resource graph, proving the exact tick formula and normal
+resource discharge together. It does not choose a separate abstract
+execution with a predicted number of ticks.
+
+The range premise remains explicit. For example, modulo two, subtraction
+of one from three wraps to zero, while the bounded `Step` relation rejects
+that transition. A kernel-checked counterexample records this boundary.
+The qualifier changes the counterexample to assert the invalid transition
+and requires Lean to reject it. Another negative control adds one operation
+to the reflected leaf while preserving the original declared base and
+period; Lean must reject the concrete cost obligation.
+
+These are parameterized statements about the normal reflected relation,
+not finite VM samples promoted to a general evaluator theorem. Operations
+outside the selected word semantics still expose only their declared scalar
+output footprint. Normal leaf and heap-operation completion is a premise;
+resource values use the independent original call certificates. General
+Python projection/evaluator refinement, heap success and policy capacity
+remain unproved. Existing finite VM observations and all their original
+negative controls remain required. Those observed event streams retain their
+existing `Trace`/`Execution` witnesses; exporting them as witnesses of the new
+metered `Complete` relation remains separate work.
+
 ### Original interpreter frames and finite kernel witnesses
 
 For the same four counts, a second normal invocation installs a bounded
@@ -162,14 +208,17 @@ qualification's trusted base; the observer is not an isolation boundary.
 Both original resource cases and their nine resource theorem diagnostics
 remain mandatory. Each case also requires the original six counter theorem
 diagnostics, five concrete binding/composition diagnostics and ten generic
-binding-model diagnostics and four finite observed-VM diagnostics, with exactly the expected identities and original
+binding-model diagnostics, four concrete metered execution/composition diagnostics,
+eleven generic metered-model diagnostics and four finite observed-VM diagnostics,
+with exactly the expected identities and original
 standard-axiom allowlist. A deliberately changed model that leaves the counter
 unchanged must be rejected by Lean at `step_rank`. A second mutation returns
 the unchanged incoming counter on the actual reflected backedge; the kernel
 must reject it at `actual_control_bindings_checked`. The observed transition
 mutation must fail at its finite witness, and the changed tick total must fail
-at its finite `Execution` declaration. All use the unchanged
-60-second per-process limit.
+at its finite `Execution` declaration. The changed leaf length must fail at
+`actual_metered_costs_checked`, and the invalid unbounded transition must fail
+at `missing_range_counterexample`. All use the unchanged 60-second per-process limit.
 
 The replay binds the exact clean commit, full required source set, original
 Core bytes, generated proof bytes, actual Lean executable, support-file hashes

@@ -1,6 +1,7 @@
 """Qualify observed counted control and resource paths with the original kernel gate."""
 from __future__ import annotations
 import argparse
+import copy
 import json
 from pathlib import Path
 import re
@@ -12,6 +13,7 @@ if __package__ in {None, ""}:
 
 from tools.hia_counted_call_cfg import PROFILE, MODEL_PATH, THEOREMS, capture, render
 from tools import hia_counted_control_bindings as bindings
+from tools import hia_counted_metered_control as metered
 from tools import hia_counted_vm_observation as vm_control
 from tools.hia_capability_trace import canonical, identity, require, selected_reference_checker
 from tools.qualify_hia_capability_call_cfg_trace import (
@@ -24,6 +26,7 @@ from tools.qualify_hia_capability_trace import (
 SOURCE_FILES = tuple(sorted(set(RESOURCE_SOURCES) | {
     MODEL_PATH, "tools/hia_counted_call_cfg.py", "tools/qualify_hia_counted_call_cfg.py",
     bindings.MODEL_PATH, "tools/hia_counted_control_bindings.py",
+    metered.MODEL_PATH, "tools/hia_counted_metered_control.py",
     "tests/test_hia_counted_call_cfg.py", "tools/hia_counted_vm_observation.py",
     "tests/test_hia_counted_vm_observation.py",
     *(str(path.relative_to(ROOT)) for path in (ROOT / "hepta").rglob("*.py")),
@@ -36,6 +39,9 @@ LIMITS = [
     "The scalar projection allows other normally completed operations to change their declared outputs. Heap/call success and universal Python exporter/evaluator refinement remain separate obligations.",
     "Lean proves decreasing positive counters, bounded prefixes, exact complete cycle counts and absence of infinite positive cycles in the selected model.",
     "Execution describes complete normal cycles. Its existence is not allocation success or successful concrete heap/call execution.",
+    "The reflected metered normal execution includes simultaneous call arguments/returns, each noncalling leaf body, the actual finish block and every entry/operation/terminator tick. With the admitted scalar bindings and original range premise, the same run refines Execution and supplies the resource Walk cycle count.",
+    "Metered normal-call premises remain scalar projections of normally completed operations; resource-bearing values and heap behavior still require their independent semantics. A concrete out-of-range wrapping subtraction is refused by Step.",
+    "Original finite VM event streams still produce their existing Trace/Execution witnesses; they are not yet exported as witnesses of the new metered Complete relation.",
     "Tick formulas include caller operations/terminators and all leaf entry/body/return events. Original CPython frames supply finite VM observations without replacing evaluator methods.",
     "Finite original VM observations check scalar output footprints, concrete counter operations, simultaneous CFG edges and nested call intervals. Lean checks their observed counter traces, normal Execution witnesses and exact observed tick totals against the source-derived base/period; this is not general evaluator refinement or a performance measurement.",
     "Resource Walk composition preserves Closed/Unique/Compatible and discharges the observed normal-return resources.",
@@ -114,6 +120,9 @@ def qualify(lean, output_directory, *, expected_head=None):
             "original_vm_scalar_operations_edges_and_calls_observed": False,
             "finite_observed_counter_traces_kernel_checked": False,
             "finite_observed_execution_ticks_kernel_checked": False,
+            "normal_metered_calls_and_loops_refine_execution_kernel_checked": False,
+            "same_normal_metered_run_ticks_and_resource_return_composed": False,
+            "original_vm_to_metered_complete_refinement_proved": False,
             "python_implementation_refinement_proved": False, "heap_or_allocation_success_proved": False,
             "native_execution_or_wall_time_proved": False, "receipt_authorizes_execution": False}}
     write_json(output / "report.json", report)
@@ -159,6 +168,7 @@ def qualify(lean, output_directory, *, expected_head=None):
                 "ticks": observation["ticks"], "resource_theorems": resource_dependencies(log),
                 "counted_theorems": dependencies(log), "proof_sha256": proof_identity["sha256"],
                 "binding_theorems": dependencies(log, prefix="HiaCountedControlBindings", expected=bindings.MODEL_THEOREMS),
+                "metered_theorems": dependencies(log, prefix="HiaCountedMeteredControl", expected=metered.MODEL_THEOREMS),
                 "observed_vm_theorems": dependencies(log, prefix="HiaObservedVmCountedControl",
                                                     expected=vm_control.MODEL_THEOREMS),
                 "process_sha256": process_identity["sha256"],
@@ -254,6 +264,50 @@ def qualify(lean, output_directory, *, expected_head=None):
             "witness_line": execution_line + 1, "observed_error_lines": execution_errors,
             "original_observed_ticks": actual_ticks, "changed_ticks": actual_ticks + 1,
             "rejected_at_finite_execution_witness": True}
+        original_call = next(row for row in first_observation["metered_projection"]["program"]["body"]
+                             if row["kind"] == "call")
+        extra_leaf_operation = copy.deepcopy(original_call)
+        extra_leaf_operation["body"].append({"kind": "other", "outputs": []})
+        original_call_term = metered.operation(original_call)
+        require(original.count(original_call_term) == 1, "reviewed metered call cost mutation site differs")
+        changed_leaf_cost = original.replace(original_call_term, metered.operation(extra_leaf_operation))
+        leaf_path = output / "broken-metered-leaf-cost.lean"
+        leaf_identity = retain_bytes(leaf_path, changed_leaf_cost.encode("utf-8"), retained)
+        leaf_process = run_lean(executable, leaf_path)
+        leaf_process_identity = retain_json(output / "broken-metered-leaf-cost-process.json", leaf_process, retained)
+        leaf_lines = changed_leaf_cost.splitlines()
+        leaf_start = next(i for i, line in enumerate(leaf_lines, 1)
+                          if line.startswith("theorem actual_metered_costs_checked "))
+        leaf_stop = next(i for i, line in enumerate(leaf_lines, 1)
+                         if line.startswith("theorem actual_bound_metered_execution "))
+        leaf_errors = [int(line) for line in re.findall(
+            r":(\d+):\d+: error:", leaf_process["stdout"] + leaf_process["stderr"])]
+        require(leaf_process["returncode"] not in (None, 0) and not leaf_process["timed_out"]
+                and any(leaf_start <= line < leaf_stop for line in leaf_errors),
+                "changed leaf operation cost was not rejected at the actual metered cost obligation")
+        report["broken_metered_leaf_cost"] = {"proof": leaf_identity, "process": leaf_process_identity,
+            "cost_obligation_lines": {"start_inclusive": leaf_start, "stop_exclusive": leaf_stop},
+            "observed_error_lines": leaf_errors, "rejected_at_metered_cost_obligation": True}
+        range_site = "wrapSub 2 3 1 = 0 ∧ ¬ HiaCountedLoopControl.Step 2 3 0"
+        require(original.count(range_site) == 1, "reviewed missing-range counterexample site differs")
+        changed_range = original.replace(range_site, range_site.replace("¬ ", ""))
+        range_path = output / "broken-metered-input-range.lean"
+        range_identity = retain_bytes(range_path, changed_range.encode("utf-8"), retained)
+        range_process = run_lean(executable, range_path)
+        range_process_identity = retain_json(output / "broken-metered-input-range-process.json", range_process, retained)
+        range_lines = changed_range.splitlines()
+        range_start = next(i for i, line in enumerate(range_lines, 1)
+                           if line.startswith("theorem missing_range_counterexample "))
+        range_stop = next(i for i, line in enumerate(range_lines, 1)
+                          if i > range_start and line == "end HiaCountedMeteredControl")
+        range_errors = [int(line) for line in re.findall(
+            r":(\d+):\d+: error:", range_process["stdout"] + range_process["stderr"])]
+        require(range_process["returncode"] not in (None, 0) and not range_process["timed_out"]
+                and any(range_start <= line < range_stop for line in range_errors),
+                "out-of-range wrapping subtraction was not refused at the original range counterexample")
+        report["broken_metered_input_range"] = {"proof": range_identity, "process": range_process_identity,
+            "range_obligation_lines": {"start_inclusive": range_start, "stop_exclusive": range_stop},
+            "observed_error_lines": range_errors, "rejected_at_range_counterexample": True}
         require({name: file_digest(ROOT / name) for name in SOURCE_FILES} == sources
                 and checkout_identity(expected_head, required_sources=SOURCE_FILES) == checkout,
                 "counted checker/model/runtime source changed during replay")
@@ -267,12 +321,16 @@ def qualify(lean, output_directory, *, expected_head=None):
             normal_control_and_resource_paths_composed=True, actual_finite_vm_tick_observations_passed=True,
             original_vm_scalar_operations_edges_and_calls_observed=True,
             finite_observed_counter_traces_kernel_checked=True,
-            finite_observed_execution_ticks_kernel_checked=True)
+            finite_observed_execution_ticks_kernel_checked=True,
+            normal_metered_calls_and_loops_refine_execution_kernel_checked=True,
+            same_normal_metered_run_ticks_and_resource_return_composed=True)
         report.update(ok=True, status="passed" if expected_head is not None else "development_kernel_checked",
                       broken_decrement_rejected_at_step_rank=True,
                       broken_backedge_rejected_at_binding_obligation=True,
                       broken_observed_counter_rejected_at_finite_witness=True,
-                      broken_observed_ticks_rejected_at_finite_execution_witness=True)
+                      broken_observed_ticks_rejected_at_finite_execution_witness=True,
+                      broken_metered_leaf_cost_rejected_at_cost_obligation=True,
+                      broken_metered_input_range_rejected_at_counterexample=True)
     except Exception as error:
         report.update(status="failed", error={"type": type(error).__name__, "message": str(error)})
         write_json(output / "report.json", report)

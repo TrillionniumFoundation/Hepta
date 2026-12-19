@@ -19,6 +19,25 @@ MODEL_THEOREMS = frozenset({
 })
 
 
+def operations(block, slots, kinds):
+    result = []
+    for index, op in enumerate(block["ops"]):
+        outputs = [slots[value["name"]] for value in op["out"]]
+        row = {"source_operation": index, "source_instruction": op, "kind": "other", "outputs": outputs}
+        if (op["op"] == "const" and len(op["out"]) == 1 and op["out"][0]["type"] == "usize"
+                and op["args"] == [] and set(op["attrs"]) == {"value"}
+                and type(op["attrs"]["value"]) is int and 0 <= op["attrs"]["value"] < 1 << 64):
+            row.update(kind="literal", destination=outputs[0], value=op["attrs"]["value"])
+        elif (op["op"] in {"int.sub.wrap", "compare.lt"} and op["attrs"] == {}
+                and len(op["args"]) == 2 and all(kinds[arg] == "usize" for arg in op["args"])
+                and len(op["out"]) == 1
+                and op["out"][0]["type"] == ("usize" if op["op"] == "int.sub.wrap" else "bool")):
+            row.update(kind="subtract" if op["op"] == "int.sub.wrap" else "less",
+                       destination=outputs[0], left=slots[op["args"][0]], right=slots[op["args"][1]])
+        result.append(row)
+    return result
+
+
 def capture(document, control, function_name):
     function = next(fn for fn in document["functions"] if fn["name"] == function_name)
     blocks = {block["id"]: block for block in function["blocks"]}
@@ -29,25 +48,6 @@ def capture(document, control, function_name):
         require(len({v["name"] for v in values}) == len(values), "scalar projection needs unique SSA slots")
         names[name] = {value["name"]: index for index, value in enumerate(values)}
         types[name] = {value["name"]: value["type"] for value in values}
-
-    def operations(block):
-        slots, kinds = names[block["id"]], types[block["id"]]
-        result = []
-        for index, op in enumerate(block["ops"]):
-            outputs = [slots[value["name"]] for value in op["out"]]
-            row = {"source_operation": index, "source_instruction": op, "kind": "other", "outputs": outputs}
-            if (op["op"] == "const" and len(op["out"]) == 1 and op["out"][0]["type"] == "usize"
-                    and op["args"] == [] and set(op["attrs"]) == {"value"}
-                    and type(op["attrs"]["value"]) is int and 0 <= op["attrs"]["value"] < 1 << 64):
-                row.update(kind="literal", destination=outputs[0], value=op["attrs"]["value"])
-            elif (op["op"] in {"int.sub.wrap", "compare.lt"} and op["attrs"] == {}
-                    and len(op["args"]) == 2 and all(kinds[arg] == "usize" for arg in op["args"])
-                    and len(op["out"]) == 1
-                    and op["out"][0]["type"] == ("usize" if op["op"] == "int.sub.wrap" else "bool")):
-                row.update(kind="subtract" if op["op"] == "int.sub.wrap" else "less",
-                           destination=outputs[0], left=slots[op["args"][0]], right=slots[op["args"][1]])
-            result.append(row)
-        return result
 
     setup, header, body, finish = (blocks[control[name]] for name in ("setup", "header", "body", "finish"))
     setup_slots, header_slots, body_slots = (names[block["id"]] for block in (setup, header, body))
@@ -62,7 +62,9 @@ def capture(document, control, function_name):
         "headerArity": len(header["params"]), "bodyArity": len(body["params"]),
         "counter": header_slots[control["header_counter"]], "zero": header_slots[control["header_zero"]],
         "one": header_slots[control["header_one"]], "condition": header_slots[header["term"]["cond"]],
-        "setup": operations(setup), "header": operations(header), "body": operations(body),
+        "setup": operations(setup, setup_slots, types[setup["id"]]),
+        "header": operations(header, header_slots, types[header["id"]]),
+        "body": operations(body, body_slots, types[body["id"]]),
         "setupArguments": [setup_slots[arg] for arg in setup["term"]["args"]],
         "forwardArguments": [header_slots[arg] for arg in header["term"]["then"]["args"]],
         "backArguments": [body_slots[arg] for arg in body["term"]["args"]],
