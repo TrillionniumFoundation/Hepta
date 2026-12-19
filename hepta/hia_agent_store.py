@@ -368,11 +368,17 @@ class AgentStore:
             self.db.execute("BEGIN IMMEDIATE")
             try:
                 yield
-            except BaseException:
-                self.db.execute("ROLLBACK")
-                raise
-            else:
                 self.db.execute("COMMIT")
+            except BaseException as error:
+                # A failed COMMIT can leave the original transaction open.
+                # If COMMIT completed before its acknowledgement was lost,
+                # retain that durable state instead of issuing a new effect.
+                if self.db.in_transaction:
+                    try:
+                        self.db.execute("ROLLBACK")
+                    except BaseException as failure:
+                        error.add_note("AgentStore transaction rollback failed: " + type(failure).__name__)
+                raise
 
     def close(self):
         self.execution_budgets.close()

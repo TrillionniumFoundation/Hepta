@@ -964,6 +964,7 @@ class HIAAgentService:
         started = time.monotonic_ns()
         request_id = "unadmitted-" + uuid.uuid4().hex
         key, reserved, context_id, response = None, False, None, None
+        request_failed = False
         try:
             # Snapshot before inspecting any mutable producer dictionaries.
             arguments = decode_data(wire(arguments))
@@ -1064,9 +1065,19 @@ class HIAAgentService:
                             "status": "completed", "result": result}
                 validate(response, self.tools[tool]["outputSchema"], "result")
         except (ValueError, TypeError, OSError, OverflowError, RecursionError, sqlite3.Error) as exc:
-            response = self._error(request_id, exc)
+            try:
+                response = self._error(request_id, exc)
+            except BaseException:
+                request_failed = True
+                raise
+        except BaseException:
+            # The response can already exist when an asynchronous exception
+            # rolls back its slot effect or terminal SQL update. Preserve the
+            # original durable intent; never finalize that uncommitted result.
+            request_failed = True
+            raise
         finally:
-            if response is not None:
+            if not request_failed and response is not None:
                 # Preserve every attempted request, including malformed, slower,
                 # timed-out and rejected candidates; exact replay costs no effect.
                 self.store.db.execute("INSERT INTO costs (context_id,tool,request_id,wall_ns,status,details) VALUES (?,?,?,?,?,?)",
