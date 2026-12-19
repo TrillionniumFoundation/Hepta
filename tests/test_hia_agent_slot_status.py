@@ -330,7 +330,7 @@ class SlotStatusSourceTests(SlotStatusCases, unittest.TestCase):
     def test_original_tool_objects_and_private_ordinal_are_preserved(self):
         from hepta.hia_agent_journal_native import TOOLS
         catalog = json.loads((ROOT / "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json").read_bytes())
-        self.assertEqual(len(catalog["tools"]), 12)
+        self.assertEqual(len(catalog["tools"]), 15)
         original_tools = deepcopy(catalog["tools"][:11])
         # The source-object extension has an explicit selected branch. Restore
         # only its complete original else and exact appended descriptions so
@@ -392,7 +392,8 @@ class SlotStatusSourceTests(SlotStatusCases, unittest.TestCase):
             methods.remove(method)
         self.assertEqual(sha256(canonical(original_tools)).hexdigest(),
                          ORIGINAL_TOOL_OBJECTS_SHA256)
-        self.assertEqual(TOOLS[11:], ("hia_resource_read", "hia_slot_status"))
+        self.assertEqual(TOOLS[11:13], ("hia_resource_read", "hia_slot_status"))
+        self.assertEqual(TOOLS[13:], ("hia_slot_acquire", "hia_slot_invoke", "hia_slot_release"))
         self.assertEqual(tuple(row["name"] for row in catalog["tools"]),
                          tuple(name for name in TOOLS if name != "hia_resource_read"))
 

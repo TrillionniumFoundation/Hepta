@@ -181,6 +181,76 @@ class NativeObserverTests(unittest.TestCase):
             with self.assertRaises(ValueError):frame(*values)
 
 
+    def _historical_pipe_execute(self, request, *, timeout=20, arguments=(), output_fd=None):
+        """Test-only original pipe control; the same exact HIA-emitted ELF."""
+        import subprocess
+        from tools.hia_selfhost_native_observer import _sealed_input
+        with _sealed_input(self.executable.read_bytes(), 'hia-observer-pipe-control') as descriptor:
+            return subprocess.run(['/proc/self/fd/' + str(descriptor), *arguments],
+                input=request, cwd=self.root, capture_output=True, timeout=timeout,
+                pass_fds=(descriptor,) if output_fd is None else (descriptor, output_fd),
+                env={'PATH':'/usr/bin:/bin','LANG':'C.UTF-8','LC_ALL':'C.UTF-8','TZ':'UTC'})
+
+    def test_memfd_stream_full_bytes_match_historical_pipe_at_frame_boundaries(self):
+        # The full 64-bit return is preserved, including the ABI-status half.
+        code = bytes.fromhex('48 b8 2a 00 00 00 ef be ad de c3')
+        for source, capacity, workspace, fill in (
+                (b'', 0, 0, 0),
+                (b'A\0\xff' * 137, 257, 1032, 90),
+                (bytes(range(256)) * 4096, 1 << 20, 1 << 20, 255)):
+            with self.subTest(source_bytes=len(source), capacity=capacity, workspace=workspace):
+                request = frame(code, source, capacity, workspace, fill)
+                actual = execute(self.executable.read_bytes(), request, cwd=self.root)
+                old = self._historical_pipe_execute(request)
+                self.assertEqual((actual.returncode, actual.stderr), (old.returncode, old.stderr))
+                self.assertEqual(actual.returncode, 0)
+                # Only native elapsed nanoseconds differ between fresh calls.
+                self.assertEqual(actual.stdout[:16], old.stdout[:16])
+                self.assertEqual(actual.stdout[24:], old.stdout[24:])
+                self.assertEqual(len(actual.stdout), 24 + len(source) + capacity + workspace)
+                self.assertEqual(actual.stdout[24:24 + len(source)], source)
+                self.assertEqual(actual.stdout[24 + len(source):24 + len(source) + capacity],
+                    b'\xa5' * capacity)
+                self.assertEqual(actual.stdout[24 + len(source) + capacity:], bytes([fill]) * workspace)
+
+    def test_memfd_stream_failures_and_unexpected_stdout_match_original_pipe(self):
+        prefix_code = bytes.fromhex(
+            '48 89 f2 48 89 fe bf 01 00 00 00 b8 01 00 00 00 0f 05 b8 2a 00 00 00 c3')
+        for request, arguments in (
+                (b'bad frame', ()),
+                (frame(b'\xc3', b'', 0, 0, 0), ('unexpected',)),
+                (frame(b'\x0f\x0b', b'', 0, 0, 0), ()),
+                (frame(prefix_code, b'injected-prefix', 3, 8, 90), ())):
+            with self.subTest(request_sha256=__import__('hashlib').sha256(request).hexdigest()):
+                actual = execute(self.executable.read_bytes(), request, cwd=self.root, arguments=arguments)
+                old = self._historical_pipe_execute(request, arguments=arguments)
+                self.assertEqual((actual.returncode, actual.stderr), (old.returncode, old.stderr))
+                if actual.returncode:
+                    self.assertEqual(actual.stdout, old.stdout)
+                else:
+                    header = len(b'injected-prefix')
+                    self.assertTrue(actual.stdout.startswith(b'injected-prefixHIAOBR02'))
+                    self.assertEqual(actual.stdout[:header + 16], old.stdout[:header + 16])
+                    self.assertEqual(actual.stdout[header + 24:], old.stdout[header + 24:])
+
+    def test_memfd_timeout_preserves_real_prefix_without_accepting_partial_response(self):
+        import subprocess
+        # Real child writes to stdout then loops. The same 20-second default
+        # remains in production; this targeted timeout witness uses 0.5 s.
+        code = bytes.fromhex(
+            '48 89 f2 48 89 fe bf 01 00 00 00 b8 01 00 00 00 0f 05 eb fe')
+        request = frame(code, b'actual-timeout-prefix', 0, 0, 0)
+        before = len(list(Path('/proc/self/fd').iterdir()))
+        for call in (
+                lambda: execute(self.executable.read_bytes(), request, cwd=self.root, timeout=0.5),
+                lambda: self._historical_pipe_execute(request, timeout=0.5)):
+            with self.assertRaises(subprocess.TimeoutExpired) as raised:
+                call()
+            self.assertEqual(raised.exception.stdout, b'actual-timeout-prefix')
+            self.assertIn(raised.exception.stderr, (None, b''))
+        self.assertEqual(len(list(Path('/proc/self/fd').iterdir())), before)
+
+
 class NativeObserverFrameSourceTests(unittest.TestCase):
     """Wire and prelaunch controls; no native image is executed here."""
 
@@ -509,6 +579,137 @@ class NativeObserverFrameSourceTests(unittest.TestCase):
                     child.assert_called_once()
                     self.assertFalse((root / (current["label"] + ".receipt.json")).exists())
                     self.assertTrue((root / (current["label"] + ".request.json")).is_file())
+
+
+@unittest.skipUnless(platform.system() == 'Linux', 'Linux memfd capture required')
+class NativeObserverStreamCaptureTests(unittest.TestCase):
+    """Kernel descriptor and fault controls; mocks do not execute a native image."""
+
+    def test_exact_input_seals_and_descriptor_lifetime(self):
+        import fcntl, os
+        from tools.hia_selfhost_native_observer import _sealed_input
+        for data in (b'', b'\0XYZ\xff', bytes(range(256)) * 4096):
+            with self.subTest(bytes=len(data)):
+                with _sealed_input(data, 'hia-stream-test-input') as descriptor:
+                    self.assertEqual(os.fstat(descriptor).st_size, len(data))
+                    self.assertEqual(os.pread(descriptor, len(data), 0), data)
+                    self.assertEqual(os.lseek(descriptor, 0, os.SEEK_CUR), 0)
+                    self.assertEqual(fcntl.fcntl(descriptor, getattr(fcntl, 'F_GET_SEALS', 1034)) & 15, 15)
+                    for change in (lambda: os.write(descriptor, b'X'),
+                                   lambda: os.ftruncate(descriptor, len(data) + 1)):
+                        with self.assertRaises(OSError):
+                            change()
+                with self.assertRaises(OSError):
+                    os.fstat(descriptor)
+
+    def test_stdout_capture_uses_actual_extent_and_preserves_all_bytes(self):
+        import fcntl, os
+        from tools.hia_selfhost_native_observer import _sealed_stdout
+        for data in (b'', b'unexpected-prefix', bytes(range(256)) * 4096 + b'last-byte'):
+            descriptor = os.memfd_create('hia-stream-test-output', os.MFD_ALLOW_SEALING)
+            try:
+                self.assertEqual(os.fstat(descriptor).st_size, 0)
+                at = 0
+                while at < len(data):
+                    written = os.write(descriptor, data[at:at + 4093])
+                    self.assertGreater(written, 0)
+                    at += written
+                self.assertEqual(_sealed_stdout(descriptor), data)
+                self.assertEqual(os.fstat(descriptor).st_size, len(data))
+                self.assertEqual(fcntl.fcntl(descriptor, getattr(fcntl, 'F_GET_SEALS', 1034)) & 15, 15)
+                with self.assertRaises(OSError):
+                    os.write(descriptor, b'cannot append after observation')
+            finally:
+                os.close(descriptor)
+
+    def test_execute_keeps_exact_inputs_and_borrowed_capture_until_child_completion(self):
+        import fcntl, os, subprocess
+        from unittest.mock import patch
+        from tools import hia_selfhost_native_observer as observer
+        image, request, output, stderr = b'exact-image', b'exact-request', b'actual-response\0\xff', b'whole stderr'
+        descriptors = []
+        borrowed = os.memfd_create('hia-stream-borrowed-output', os.MFD_ALLOW_SEALING)
+        try:
+            def completed(argv, **kwargs):
+                image_fd = int(argv[0].rsplit('/', 1)[1])
+                descriptors.extend((image_fd, kwargs['stdin'], kwargs['stdout']))
+                self.assertEqual(os.pread(image_fd, len(image), 0), image)
+                self.assertEqual(os.read(kwargs['stdin'], len(request) + 1), request)
+                for descriptor in (image_fd, kwargs['stdin']):
+                    self.assertEqual(fcntl.fcntl(descriptor, getattr(fcntl, 'F_GET_SEALS', 1034)) & 15, 15)
+                self.assertEqual(os.fstat(kwargs['stdout']).st_size, 0)
+                self.assertEqual(kwargs['pass_fds'], (image_fd, borrowed))
+                self.assertEqual(kwargs['timeout'], 20)
+                self.assertEqual(kwargs['stderr'], subprocess.PIPE)
+                self.assertNotIn('input', kwargs)
+                self.assertNotIn('capture_output', kwargs)
+                self.assertEqual(kwargs['env'], {'PATH':'/usr/bin:/bin','LANG':'C.UTF-8','LC_ALL':'C.UTF-8','TZ':'UTC'})
+                os.write(kwargs['stdout'], output)
+                os.pwrite(borrowed, b'live shared byte', 0)
+                return subprocess.CompletedProcess(argv, 7, None, stderr)
+            with patch.object(observer.subprocess, 'run', side_effect=completed) as run:
+                result = observer.execute(image, request, cwd='/', output_fd=borrowed)
+            run.assert_called_once()
+            self.assertEqual((result.returncode, result.stdout, result.stderr), (7, output, stderr))
+            for descriptor in descriptors:
+                with self.assertRaises(OSError):
+                    os.fstat(descriptor)
+            self.assertEqual(os.pread(borrowed, 64, 0), b'live shared byte')
+        finally:
+            os.close(borrowed)
+
+    def test_timeout_captures_exact_partial_stdout_and_preserves_original_exception(self):
+        import os, subprocess
+        from unittest.mock import patch
+        from tools import hia_selfhost_native_observer as observer
+        exception = subprocess.TimeoutExpired(['fixture-only'], 20, stderr=b'partial stderr')
+        descriptors = []
+        def timeout(argv, **kwargs):
+            descriptors.extend((int(argv[0].rsplit('/', 1)[1]), kwargs['stdin'], kwargs['stdout']))
+            os.write(kwargs['stdout'], b'partial\0native\xffstdout')
+            raise exception
+        with patch.object(observer.subprocess, 'run', side_effect=timeout):
+            with self.assertRaises(subprocess.TimeoutExpired) as raised:
+                observer.execute(b'image', b'input', cwd='/')
+        self.assertIs(raised.exception, exception)
+        self.assertEqual(exception.stdout, b'partial\0native\xffstdout')
+        self.assertEqual(exception.stderr, b'partial stderr')
+        for descriptor in descriptors:
+            with self.assertRaises(OSError):
+                os.fstat(descriptor)
+
+    def test_launch_failure_and_truncated_capture_fail_closed_without_descriptor_leaks(self):
+        import os, subprocess
+        from unittest.mock import patch
+        from tools import hia_selfhost_native_observer as observer
+        before = len(list(Path('/proc/self/fd').iterdir()))
+        with patch.object(observer.subprocess, 'run', side_effect=OSError('fixture launch failed')):
+            with self.assertRaisesRegex(OSError, 'fixture launch failed'):
+                observer.execute(b'image', b'input', cwd='/')
+        self.assertEqual(len(list(Path('/proc/self/fd').iterdir())), before)
+        def completed(argv, **kwargs):
+            os.write(kwargs['stdout'], b'must be retained')
+            return subprocess.CompletedProcess(argv, 0, None, b'')
+        with patch.object(observer.subprocess, 'run', side_effect=completed), \
+                patch.object(observer.os, 'pread', return_value=b''):
+            with self.assertRaisesRegex(OSError, 'short sealed observer stdout read'):
+                observer.execute(b'image', b'input', cwd='/')
+        self.assertEqual(len(list(Path('/proc/self/fd').iterdir())), before)
+
+    def test_partial_input_writes_are_completed_and_zero_write_is_refused(self):
+        import os
+        from unittest.mock import patch
+        from tools import hia_selfhost_native_observer as observer
+        actual_write = os.write
+        before = len(list(Path('/proc/self/fd').iterdir()))
+        with patch.object(observer.os, 'write', side_effect=lambda fd, data: actual_write(fd, data[:2])):
+            with observer._sealed_input(b'ABCDEFG', 'hia-short-write-test') as descriptor:
+                self.assertEqual(os.read(descriptor, 8), b'ABCDEFG')
+        with patch.object(observer.os, 'write', return_value=0):
+            with self.assertRaisesRegex(OSError, 'short immutable observer input write'):
+                with observer._sealed_input(b'ABC', 'hia-zero-write-test'):
+                    self.fail('an incomplete immutable input was exposed')
+        self.assertEqual(len(list(Path('/proc/self/fd').iterdir())), before)
 
 
 if __name__=='__main__':

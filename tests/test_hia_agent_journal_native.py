@@ -378,7 +378,9 @@ class JournalNativeTests(unittest.TestCase):
         self.assertEqual(session.finish(result).response, independent_wire(result))
 
     def test_ack_order_conflict_unknown_and_special_verification_replay(self):
-        for tool in ('hia_artifact', 'hia_verify', 'hia_adopt'):
+        for tool in ('hia_artifact', 'hia_verify', 'hia_adopt', 'hia_rollback',
+                     'hia_slot_acquire', 'hia_slot_invoke', 'hia_slot_release'):
+            atomic = tool in {'hia_adopt', 'hia_rollback', 'hia_slot_acquire', 'hia_slot_release'}
             raw = independent_wire({'tool': tool, 'arguments': {'request_key': 'phase'}})
             session = self.image.session()
             with self.assertRaises(RuntimeError):
@@ -390,9 +392,9 @@ class JournalNativeTests(unittest.TestCase):
             self.assertEqual(session.reserved().action, CONTINUE)
             with self.assertRaises(RuntimeError):
                 session.reserved()
-            self.assertEqual(session.effect().action, ATOMIC if tool == 'hia_adopt' else CONTINUE)
+            self.assertEqual(session.effect().action, ATOMIC if atomic else CONTINUE)
             response = {'status': 'completed', 'result': {'z': -0.0, 'a': 1.25}}
-            if tool == 'hia_adopt':
+            if atomic:
                 instruction = session.inline(response)
                 self.assertEqual((instruction.action, instruction.flags), (JOURNAL, 2))
                 self.assertEqual(instruction.response, independent_wire(response))
@@ -400,7 +402,7 @@ class JournalNativeTests(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     session.committed_inline()
             final = session.finish(response)
-            self.assertEqual(final.flags, 1 if tool == 'hia_adopt' else 3)
+            self.assertEqual(final.flags, 1 if atomic else 3)
             self.assertEqual(final.cost_details, b'{"error":null,"replayed":false}')
             with self.assertRaises(RuntimeError):
                 session.finish(response)
@@ -419,6 +421,74 @@ class JournalNativeTests(unittest.TestCase):
                 self.assertEqual(list(value), ['z', 'status', 'a'])
                 self.assertEqual(decision.action, VERIFY_REPLAY if tool == 'hia_verify' and status == 'completed' else REPLAY)
                 self.assertEqual(other.finish(None).flags, 0)
+
+    def test_versioned_consumers_use_selected_journal_and_original_lease_rows(self):
+        # This composes the actual native journal with real SQLite lease effects.
+        # Native artifact admission and the child outcome are explicit stubs;
+        # actual borrowed-byte execution is covered by SlotConsumerNativeTests.
+        from hepta.hia_agent_buffers import PROFILE
+        context = {'id': 'consumer-context', 'sha256': '1' * 64}
+        artifact = {'id': 'consumer-native', 'sha256': '2' * 64,
+                    'uri': 'hia://artifacts/consumer-native'}
+        metadata = {'context': context, 'output_kind': 'shared', 'signatures': {
+            'copy_bytes': {'params': ['readbuf', 'mutbuf'], 'returns': ['u32'],
+                           'abi': PROFILE, 'max_buffer_bytes': 4096}}}
+        with self.selected():
+            service = HIAAgentService(self.case / 'consumer-state')
+            self.addCleanup(service.close)
+            with service.store.transaction():
+                service.store.db.execute('INSERT INTO slots VALUES (?,?,?,?,?)',
+                    ('consumer-slot', context['id'], '1', '1', 'consumer-test-abi'))
+                service.store.db.execute('INSERT INTO versions VALUES (?,?,?)',
+                    ('consumer-slot', '1', wire(artifact).decode()))
+            common = {'catalog_sha256': service.catalog_sha256,
+                      'consumer_schema': 'hepta.hia.slot-consumer.v1'}
+            acquisition = {**common, 'request_key': 'acquire', 'context': context,
+                'target_slot': 'consumer-slot',
+                'expected_current': {'generation': '1', 'epoch': '1'},
+                'expected_artifact': artifact}
+
+            def admitted(ref, selected_context=None):
+                self.assertEqual(ref, artifact)
+                self.assertIn(selected_context, (None, context))
+                return b'EXPLICIT_OWNER_TEST_STUB', metadata, None
+
+            with patch.object(service, '_context', return_value={}), patch.object(
+                    service, '_budget', return_value=None), patch.object(
+                    service, '_native', side_effect=admitted):
+                acquired = service.call('hia_slot_acquire', acquisition)
+                self.assertEqual(acquired['status'], 'completed', acquired)
+                lease = acquired['result']['lease']
+                with patch.object(service, '_hia_slot_acquire',
+                                  side_effect=AssertionError('native replay reacquired')):
+                    self.assertEqual(service.call('hia_slot_acquire', acquisition), acquired)
+                self.assertEqual(service.store.db.execute(
+                    'SELECT COUNT(*) FROM leases').fetchone()[0], 1)
+                invocation = {**common, 'request_key': 'invoke', 'context': context,
+                    'lease': lease, 'function': 'copy_bytes',
+                    'arguments': [{'bytes_hex': '01'}, {'bytes_hex': '00'}]}
+                outcome = {'status': 'returned', 'values': [0],
+                    'generation': lease['generation'], 'artifact': artifact,
+                    'termination_confirmed': True, 'buffers': []}
+                with patch.object(service, 'invoke_lease', return_value=outcome) as child:
+                    invoked = service.call('hia_slot_invoke', invocation)
+                    self.assertEqual(invoked['status'], 'completed', invoked)
+                    self.assertEqual(child.call_count, 1)
+                with patch.object(service, 'invoke_lease',
+                                  side_effect=AssertionError('native replay reinvoked')):
+                    self.assertEqual(service.call('hia_slot_invoke', invocation), invoked)
+                release = {**common, 'request_key': 'release', 'lease': lease}
+                released = service.call('hia_slot_release', release)
+                self.assertEqual(released['status'], 'completed', released)
+                self.assertEqual(service.store.db.execute(
+                    'SELECT active FROM leases WHERE id=?', (lease['id'],)).fetchone()[0], 0)
+                with patch.object(service, '_hia_slot_release',
+                                  side_effect=AssertionError('native replay rereleased')):
+                    self.assertEqual(service.call('hia_slot_release', release), released)
+                refused = service.call('hia_slot_invoke',
+                    {**invocation, 'request_key': 'invoke-after-release'})
+                self.assertEqual(refused['error']['code'], 'E_HIA_LEASE')
+                self.assertFalse(service.store.db.in_transaction)
 
     def test_exact_reference_errors_rows_and_arbitrary_precision_clock_TEXT(self):
         services = [HIAAgentService(self.case / name) for name in ('reference', 'native')]

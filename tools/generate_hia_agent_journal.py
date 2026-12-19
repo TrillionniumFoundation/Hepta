@@ -24,7 +24,8 @@ SOURCE_PATH = 'examples/hia_bootstrap/agent_journal.hepta'
 PRIVATE_BYTES = 32768
 TOOLS = ('hia_describe', 'hia_artifact', 'hia_read', 'hia_context',
          'hia_inspect', 'hia_candidate', 'hia_verify', 'hia_emit',
-         'hia_evaluate', 'hia_adopt', 'hia_rollback', 'hia_resource_read', 'hia_slot_status')
+         'hia_evaluate', 'hia_adopt', 'hia_rollback', 'hia_resource_read', 'hia_slot_status',
+         'hia_slot_acquire', 'hia_slot_invoke', 'hia_slot_release')
 MAGIC = int.from_bytes(b'HIAJRN02', 'little')
 
 ENTRY = r'''
@@ -402,7 +403,7 @@ def prepare(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
     if code == 12:
         put(w, p + 8, 7)
         return instruction(w, 7)
-    put(w, p + 32, choose(code == 10 or code == 11, 1, 0))
+    put(w, p + 32, choose(code == 10 or code == 11 or code == 14 or code == 16, 1, 0))
     key = field(w, arguments, 3)
     if key != 18446744073709551615:
         record = 64 + key * 56

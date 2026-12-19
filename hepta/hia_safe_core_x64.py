@@ -27,11 +27,12 @@ class Instruction:
     size: int
 
 
-def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False):
+def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, cl_shift_forms=False):
     """Decode complete bytes, including unreachable code, with exact boundaries."""
     require(type(data) is bytes and 0 < len(data) <= 65536, "machine text budget exceeded")
     require(type(selfhost_scalar_forms) is bool, "explicit instruction profile required")
     require(type(word_memory_forms) is bool, "explicit word-memory instruction profile required")
+    require(type(cl_shift_forms) is bool, "explicit CL-shift instruction selection required")
     result, pc = {}, 0
     while pc < len(data):
         begin, rex = pc, None
@@ -156,6 +157,11 @@ def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False):
                     "unreviewed immediate ALU instruction")
             immediate = int.from_bytes(take(4 if opcode == 0x81 else 1), "little", signed=True)
             op, args = "immediate_alu", ({0: "add", 1: "or", 4: "and", 5: "sub", 6: "xor", 7: "cmp"}[group], rm, immediate)
+        elif cl_shift_forms and opcode == 0xd3:
+            mode, reg, rm, disp, group = modrm()
+            require(wide and mode == 3 and high_r == 0 and group in (4, 5),
+                    "only 64-bit register SHL/SHR by CL is admitted")
+            op, args = ("shl_cl" if group == 4 else "shr_cl"), (rm,)
         elif opcode == 0xc1:
             mode, reg, rm, disp, group = modrm()
             count = take(1)[0]
@@ -201,10 +207,10 @@ class Executor:
     """Symbolically execute exact decoded bytes under an explicit caller contract."""
 
     def __init__(self, theory, binding, words, loan, *, selfhost_scalar_forms=False,
-                 word_memory_forms=False, acyclic_scalar_calls=False):
+                 word_memory_forms=False, acyclic_scalar_calls=False, cl_shift_forms=False):
         self.t, self.z, self.ctx = theory, theory.z, theory.ctx
         self.code = decode(binding["text"], selfhost_scalar_forms=selfhost_scalar_forms,
-                           word_memory_forms=word_memory_forms)
+                           word_memory_forms=word_memory_forms, cl_shift_forms=cl_shift_forms)
         self.word_memory_forms = word_memory_forms
         require(type(acyclic_scalar_calls) is bool, "explicit scalar-call instruction profile required")
         self.acyclic_scalar_calls = acyclic_scalar_calls
@@ -395,6 +401,22 @@ class Executor:
                         state.flags = {"zf": regs[register] == 0,
                                        "cf": z.Extract(64 - count if op == "shl" else count - 1,
                                                        64 - count if op == "shl" else count - 1, old) == 1}
+                elif op in ("shl_cl", "shr_cl"):
+                    register = args[0]
+                    # Read both operands before writing: RCX may also be the
+                    # destination. REX.W uses CL[5:0], not the full RCX value.
+                    old, count = regs[register], regs[1] & self.value(63)
+                    zero = count == 0
+                    result = old << count if op == "shl_cl" else z.LShR(old, count)
+                    bit = self.value(64) - count if op == "shl_cl" else count - self.value(1)
+                    carry = (z.LShR(old, bit) & self.value(1)) == 1
+                    old_zf, old_cf = state.flags["zf"], state.flags["cf"]
+                    regs[register] = z.simplify(result)
+                    # For zero count neither observable flag changes. The
+                    # out-of-range carry expression is unobserved on that arm.
+                    # OF/SF/PF/AF readers remain outside this closed decoder.
+                    state.flags = {"zf": z.simplify(z.If(zero, old_zf, result == 0)),
+                                   "cf": z.simplify(z.If(zero, old_cf, carry))}
                 elif op == "setcc":
                     condition, register = args
                     regs[register] = z.simplify((regs[register] & self.value(~255)) |

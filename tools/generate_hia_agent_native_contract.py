@@ -96,11 +96,15 @@ def tool(name, description, inputs, result, readonly=False):
                   'inputSchema': {'$schema': DIALECT, **inputs},
                   'outputSchema': result_schema(result),
                   'annotations': {'readOnlyHint': readonly,
-                                  'destructiveHint': name in {'hia_adopt', 'hia_rollback'},
+                                  'destructiveHint': name in {'hia_adopt', 'hia_rollback',
+                                                             'hia_slot_acquire', 'hia_slot_invoke',
+                                                             'hia_slot_release'},
                                   'idempotentHint': True,
                                   'openWorldHint': name in {'hia_context', 'hia_artifact',
                                                            'hia_emit', 'hia_evaluate',
-                                                           'hia_adopt', 'hia_rollback'}}})
+                                                           'hia_adopt', 'hia_rollback',
+                                                           'hia_slot_acquire', 'hia_slot_invoke',
+                                                           'hia_slot_release'}}})
 
 
 tool('hia_describe',
@@ -609,6 +613,62 @@ _PIPELINE_SOURCE_DESCRIPTIONS = {
 for name, suffix in _PIPELINE_SOURCE_DESCRIPTIONS.items():
     next(item for item in tools if item['name'] == name)['description'] += suffix
 
+# Versioned consumers extend the same generated catalog and retained owner.
+# The wire version is not an execution or proof profile. Schema validation is
+# limited to wire shapes; original service/provider binding checks stay separate.
+CONSUMER_SCHEMA = {'const': 'hepta.hia.slot-consumer.v1'}
+CONSUMER_SCOPE = {'const': 'original_request'}
+CONSUMER_LEASE = obj({'id': IDENT, 'slot': IDENT, 'generation': DECIMAL_U64, 'artifact': ARTIFACT})
+CONSUMER_SNAPSHOT = {'oneOf': [
+    obj({'bytes_hex': {'type': 'string', 'pattern': '^(?:[0-9a-f]{2})*$', 'maxLength': 2097152}}),
+    obj({'byte_length': {'type': 'integer', 'minimum': 0, 'maximum': 1048576},
+         'fill_byte': {'type': 'integer', 'minimum': 0, 'maximum': 255}}),
+]}
+CONSUMER_CAPTURE = obj({
+    'argument': {'type': 'integer', 'minimum': 0, 'maximum': 7},
+    'kind': {'enum': ['readbuf', 'mutbuf']},
+    'byte_length': {'type': 'integer', 'minimum': 0, 'maximum': 1048576},
+    'sha256': SHA, 'artifact': ARTIFACT,
+})
+
+tool('hia_slot_acquire',
+     "Conditionally acquire one generation lease from the already adopted slot using the original request journal and slot ledger. consumer_schema versions this owned-byte consumer wire contract, not an execution or proof profile. expected_current and the full expected_artifact descriptor must match one original SQL transaction; the artifact must belong to the supplied admitted context and installed implementation. The same request_key and arguments replay the exact original lease, including after later release; lease_active_at_acquisition is historical and grants no renewed authority. A running original intent is observed as unknown and is never reacquired. Compile-only profiles retain their original refusal. This operation executes no program and bypasses no build, proof, evaluation or adoption gate.",
+     obj({'catalog_sha256': SHA, 'request_key': IDENT, 'consumer_schema': CONSUMER_SCHEMA,
+          'context': CONTEXT, 'target_slot': IDENT, 'expected_current': CURRENT,
+          'expected_artifact': ARTIFACT}),
+     obj({'consumer_schema': CONSUMER_SCHEMA, 'observation_scope': CONSUMER_SCOPE,
+          'current_at_acquisition': CURRENT, 'lease': CONSUMER_LEASE,
+          'lease_active_at_acquisition': {'const': True}}))
+
+tool('hia_slot_invoke',
+     "Invoke one original active generation lease through HIAAgentService.invoke_lease and its existing owned child. This v1 wire accepts only 1..8 owned readbuf/mutbuf snapshots and a retained ABI returning one u32; each snapshot stays within the existing 1 MiB and frozen export bounds. No address, pointer, path or alias capability is accepted. Context, retained artifact, selected execution profile and existing fresh native checks remain authoritative. Same-key replay returns original observations and immutable captured-byte artifacts without invoking again. A missing terminal confirmation or interrupted response preserves the original running intent, so retry observes the original attempt. A completed tool response records a confirmed invocation observation; its inner status may be a trap, refusal or budget stop. The observation receipt retains the original execution fields and exact request digest. This dispatch adds no machine-refinement or termination proof and does not extend the Safe Core leaf domain.",
+     obj({'catalog_sha256': SHA, 'request_key': IDENT, 'consumer_schema': CONSUMER_SCHEMA,
+          'context': CONTEXT, 'lease': CONSUMER_LEASE, 'function': IDENT,
+          'arguments': array(CONSUMER_SNAPSHOT, 8, 1)}),
+     obj({'consumer_schema': CONSUMER_SCHEMA, 'observation_scope': CONSUMER_SCOPE,
+          'lease': CONSUMER_LEASE, 'function': IDENT,
+          'status': {'enum': ['returned', 'trapped', 'budget_exceeded', 'faulted',
+                              'invalid_report', 'abi_rejected', 'unproved']},
+          'values': {'type': 'array', 'items': {'type': 'integer', 'minimum': 0, 'maximum': 4294967295},
+                     'maxItems': 1},
+          'termination_confirmed': {'const': True},
+          'buffers': {'type': 'array', 'items': CONSUMER_CAPTURE, 'maxItems': 8},
+          'observation_receipt': ARTIFACT},
+         oneOf=[
+             {'properties': {'status': {'const': 'returned'}, 'values': {'minItems': 1, 'maxItems': 1}}},
+             {'properties': {'status': {'enum': ['trapped', 'budget_exceeded', 'faulted',
+                                                'invalid_report', 'abi_rejected', 'unproved']},
+                             'values': {'maxItems': 0}}},
+         ]))
+
+tool('hia_slot_release',
+     "Release the exact original lease descriptor through the existing slot ledger, atomically with its original cached response. Repeating the same request_key replays that historical release without a second effect. A changed or already released lease under a fresh key is refused. Release does not change the current generation, delete retained artifacts, reverse an invocation or assert child quiescence. It uses the original release admission and does not require a still-unexpired optimization context. No new loader, journal, state directory or execution profile is created.",
+     obj({'catalog_sha256': SHA, 'request_key': IDENT, 'consumer_schema': CONSUMER_SCHEMA,
+          'lease': CONSUMER_LEASE}),
+     obj({'consumer_schema': CONSUMER_SCHEMA, 'observation_scope': CONSUMER_SCOPE,
+          'lease': CONSUMER_LEASE, 'released': {'const': True},
+          'generation': DECIMAL_U64, 'artifact_retained': {'const': True}}))
+
 catalog = {
     'schema': 'hepta.hia.agent-native-tool-catalog.v1',
     'status': 'implemented_candidate_contract',
@@ -689,6 +749,19 @@ samples = {
     'hia_rollback': {**cmn, 'request_key': 'fixture:request', 'target_slot': 'fixture:slot',
                      'expected_current': {'generation': '2', 'epoch': '3'},
                      'retained_generation': '1', 'reason': 'fixture only'},
+    'hia_slot_acquire': {'catalog_sha256': 'd' * 64, 'request_key': 'fixture:acquire',
+                         'consumer_schema': 'hepta.hia.slot-consumer.v1', 'context': context,
+                         'target_slot': 'fixture:slot',
+                         'expected_current': {'generation': '1', 'epoch': '2'}, 'expected_artifact': ref},
+    'hia_slot_invoke': {'catalog_sha256': 'd' * 64, 'request_key': 'fixture:invoke',
+                        'consumer_schema': 'hepta.hia.slot-consumer.v1', 'context': context,
+                        'lease': {'id': 'fixture:lease', 'slot': 'fixture:slot', 'generation': '1', 'artifact': ref},
+                        'function': 'f0', 'arguments': [
+                            {'bytes_hex': '0001ff'}, {'byte_length': 3, 'fill_byte': 0},
+                            {'byte_length': 64, 'fill_byte': 165}]},
+    'hia_slot_release': {'catalog_sha256': 'd' * 64, 'request_key': 'fixture:release',
+                         'consumer_schema': 'hepta.hia.slot-consumer.v1',
+                         'lease': {'id': 'fixture:lease', 'slot': 'fixture:slot', 'generation': '1', 'artifact': ref}},
 }
 
 
@@ -1223,6 +1296,126 @@ for name in ('hia_evaluate', 'hia_adopt'):
     bad = copy.deepcopy(response)
     bad['result']['selfhost_execution_profile'] = 'selfhost-scalar-shared-execution-v1'
     validate_case(name, 'outputSchema', bad, False, name + '.reject_mixed_execution_profiles')
+
+# Owned-byte consumer wire fixtures. These assert schema shapes only: exact
+# lease/context/artifact bindings, u64 parsing and active-lease admission remain
+# authoritative service/provider checks, not inferred from JSON Schema.
+consumer_lease = copy.deepcopy(samples['hia_slot_invoke']['lease'])
+consumer_results = {
+    'hia_slot_acquire': {
+        'consumer_schema': 'hepta.hia.slot-consumer.v1', 'observation_scope': 'original_request',
+        'current_at_acquisition': {'generation': '1', 'epoch': '2'},
+        'lease': consumer_lease, 'lease_active_at_acquisition': True},
+    'hia_slot_invoke': {
+        'consumer_schema': 'hepta.hia.slot-consumer.v1', 'observation_scope': 'original_request',
+        'lease': consumer_lease, 'function': 'f0', 'status': 'returned', 'values': [0],
+        'termination_confirmed': True, 'buffers': [
+            {'argument': 0, 'kind': 'readbuf', 'byte_length': 3, 'sha256': 'a' * 64, 'artifact': ref},
+            {'argument': 1, 'kind': 'mutbuf', 'byte_length': 3, 'sha256': 'a' * 64, 'artifact': ref},
+            {'argument': 2, 'kind': 'mutbuf', 'byte_length': 64, 'sha256': 'a' * 64, 'artifact': ref}],
+        'observation_receipt': ref},
+    'hia_slot_release': {
+        'consumer_schema': 'hepta.hia.slot-consumer.v1', 'observation_scope': 'original_request',
+        'lease': consumer_lease, 'released': True, 'generation': '1', 'artifact_retained': True},
+}
+consumer_responses = {}
+consumer_error = {'code': 'E_FIXTURE', 'phase': 'execution', 'message': 'schema fixture only',
+                  'retry_action': 'observe_original', 'details_artifact': None}
+consumer_operation = {'host': 'fixture-host', 'job_id': 'fixture-original',
+                      'request_sha256': 'd' * 64, 'report_artifact': None}
+for name, result in consumer_results.items():
+    response = {'contract_version': 'hepta.hia.agent-native.v1',
+                'request_id': 'fixture:consumer', 'status': 'completed', 'result': result}
+    consumer_responses[name] = response
+    validate_case(name, 'outputSchema', response, True, name + '.consumer_completed_shape')
+    for field in by_name[name]['inputSchema']['required']:
+        bad = copy.deepcopy(samples[name])
+        del bad[field]
+        validate_case(name, 'inputSchema', bad, False, name + '.consumer_request_requires_' + field)
+    for field in by_name[name]['outputSchema']['properties']['result']['required']:
+        bad = copy.deepcopy(response)
+        del bad['result'][field]
+        validate_case(name, 'outputSchema', bad, False, name + '.consumer_result_requires_' + field)
+    for field in ('pointer', 'path', 'execution_profile'):
+        bad = copy.deepcopy(samples[name])
+        bad[field] = 'caller-cannot-select'
+        validate_case(name, 'inputSchema', bad, False, name + '.consumer_no_caller_' + field)
+    bad = copy.deepcopy(samples[name])
+    bad['consumer_schema'] = 'hepta.hia.slot-consumer.v0'
+    validate_case(name, 'inputSchema', bad, False, name + '.consumer_request_version')
+    bad = copy.deepcopy(response)
+    bad['result']['consumer_schema'] = 'hepta.hia.slot-consumer.v0'
+    validate_case(name, 'outputSchema', bad, False, name + '.consumer_result_version')
+    bad = copy.deepcopy(response)
+    bad['result']['observation_scope'] = 'current_live_authority'
+    validate_case(name, 'outputSchema', bad, False, name + '.consumer_not_liveness_claim')
+    bad = copy.deepcopy(response)
+    bad['result']['native_pointer'] = 1
+    validate_case(name, 'outputSchema', bad, False, name + '.consumer_no_result_pointer')
+    for status in ('accepted', 'unknown', 'rejected'):
+        pending = {'contract_version': 'hepta.hia.agent-native.v1',
+                   'request_id': 'fixture:consumer', 'status': status}
+        if status in ('accepted', 'unknown'):
+            pending['operation'] = consumer_operation
+        if status in ('unknown', 'rejected'):
+            pending['error'] = consumer_error
+        validate_case(name, 'outputSchema', pending, True, name + '.consumer_' + status + '_shape')
+
+for name in ('hia_slot_invoke', 'hia_slot_release'):
+    for field in CONSUMER_LEASE['required']:
+        bad = copy.deepcopy(samples[name])
+        del bad['lease'][field]
+        validate_case(name, 'inputSchema', bad, False, name + '.consumer_full_lease_requires_' + field)
+    bad = copy.deepcopy(samples[name])
+    del bad['lease']['artifact']['uri']
+    validate_case(name, 'inputSchema', bad, False, name + '.consumer_lease_requires_artifact_uri')
+for field in ('generation', 'epoch'):
+    for value in ('-1', '01', 1, ''):
+        bad = copy.deepcopy(samples['hia_slot_acquire'])
+        bad['expected_current'][field] = value
+        validate_case('hia_slot_acquire', 'inputSchema', bad, False,
+                      'consumer.version_string_' + field + '_' + repr(value))
+
+for label, snapshot in (
+        ('pointer', {'pointer': 1}), ('path', {'path': '/caller/not-authority'}),
+        ('mixed', {'bytes_hex': '00', 'byte_length': 1, 'fill_byte': 0}),
+        ('odd_hex', {'bytes_hex': '0'}), ('upper_hex', {'bytes_hex': 'FF'}),
+        ('negative_length', {'byte_length': -1, 'fill_byte': 0}),
+        ('oversized_length', {'byte_length': 1048577, 'fill_byte': 0}),
+        ('fractional_length', {'byte_length': 1.5, 'fill_byte': 0}),
+        ('oversized_fill', {'byte_length': 1, 'fill_byte': 256}),
+        ('alias', {'byte_length': 1, 'fill_byte': 0, 'alias': 1})):
+    bad = copy.deepcopy(samples['hia_slot_invoke'])
+    bad['arguments'] = [snapshot]
+    validate_case('hia_slot_invoke', 'inputSchema', bad, False, 'consumer.snapshot_no_' + label)
+for count, expected in ((0, False), (8, True), (9, False)):
+    request = copy.deepcopy(samples['hia_slot_invoke'])
+    request['arguments'] = [{'byte_length': 0, 'fill_byte': 0}] * count
+    validate_case('hia_slot_invoke', 'inputSchema', request, expected,
+                  'consumer.snapshot_argument_count_' + str(count))
+for label, values, expected in (
+        ('zero', [0], True), ('nonzero_refusal_code', [7], True),
+        ('maximum_u32', [4294967295], True), ('packed_high_word', [4294967296], False),
+        ('negative', [-1], False), ('fractional', [0.5], False),
+        ('null', [None], False), ('missing', [], False), ('extra', [0, 0], False)):
+    response = copy.deepcopy(consumer_responses['hia_slot_invoke'])
+    response['result']['values'] = values
+    validate_case('hia_slot_invoke', 'outputSchema', response, expected,
+                  'consumer.returned_value_' + label)
+for status in ('trapped', 'budget_exceeded', 'faulted', 'invalid_report', 'abi_rejected', 'unproved'):
+    response = copy.deepcopy(consumer_responses['hia_slot_invoke'])
+    response['result']['status'], response['result']['values'] = status, []
+    validate_case('hia_slot_invoke', 'outputSchema', response, True, 'consumer.native_' + status)
+    response['result']['values'] = [0]
+    validate_case('hia_slot_invoke', 'outputSchema', response, False,
+                  'consumer.native_' + status + '_cannot_return_low_word')
+for name, field in (('hia_slot_acquire', 'lease_active_at_acquisition'),
+                    ('hia_slot_invoke', 'termination_confirmed'),
+                    ('hia_slot_release', 'released'), ('hia_slot_release', 'artifact_retained')):
+    bad = copy.deepcopy(consumer_responses[name])
+    bad['result'][field] = False
+    validate_case(name, 'outputSchema', bad, False, 'consumer.required_flag_' + field)
+
 
 report = {
     'schema': 'hepta.hia.agent-native-contract-schema-check.v1',

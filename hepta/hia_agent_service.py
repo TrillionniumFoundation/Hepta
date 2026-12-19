@@ -784,7 +784,9 @@ class HIAAgentService:
                              else "unexecuted Typed ELF artifact only; no slot or execution consumer is enabled" if self.typed_workspace is not None
                              else "separate external object consumer; this profile offers no slot execution" if self.hosted_scalar is not None
                              else "unexecuted selfhost artifact only; no slot or execution consumer is enabled" if selfhost_delivery_only
-                             else "HIAAgentService.acquire_slot/invoke_lease/release_slot"),
+                             else "HIAAgentService.acquire_slot/invoke_lease/release_slot; "
+                                  "hepta.hia.slot-consumer.v1 tools hia_slot_acquire/hia_slot_invoke/hia_slot_release "
+                                  "retain the original same-key request and lease; owned byte snapshots only"),
             "initial_slot": ("unavailable in the complete pipeline source object profile" if self.complete_pipeline_source is not None
                              else "unavailable in the compile-only Typed workspace profile" if self.typed_workspace is not None
                              else "unavailable in the hosted ARM64 object profile" if self.hosted_scalar is not None
@@ -1049,7 +1051,7 @@ class HIAAgentService:
                     self._budget(context, candidate=tool == "hia_candidate")
             # Slot effect and exact response journal commit together. A crash
             # cannot leave a changed slot with a replayable uncommitted result.
-            if tool in {"hia_adopt", "hia_rollback"}:
+            if tool in {"hia_adopt", "hia_rollback", "hia_slot_acquire", "hia_slot_release"}:
                 with self.store.transaction():
                     result = getattr(self, "_" + tool)(arguments)
                     response = {"contract_version": VERSION, "request_id": request_id,
@@ -3124,13 +3126,76 @@ class HIAAgentService:
             (current["generation"], current["epoch"], args["context"]["id"], args["target_slot"]))
         return current, artifact
 
+
+    def _hia_slot_acquire(self, args):
+        """Conditionally acquire and journal one original generation lease."""
+        self._reject_hosted_execution()
+        if self._scalar_delivery() and not self._selfhost_execution():
+            reject("E_HIA_EXECUTION_PROFILE", "this selfhost delivery profile does not enable slot consumers", "execution")
+        snapshot = self._conditional_slot(args)
+        if snapshot["active_artifact"] != args["expected_artifact"]:
+            reject("E_HIA_RECEIPT_BINDING", "observed slot artifact differs from the requested retained descriptor")
+        self._native(args["expected_artifact"], args["context"])
+        lease = self._acquire_slot_in_transaction(args["target_slot"])
+        return {"consumer_schema": "hepta.hia.slot-consumer.v1",
+                "observation_scope": "original_request",
+                "current_at_acquisition": snapshot["current"], "lease": lease,
+                "lease_active_at_acquisition": True}
+
+    def _hia_slot_invoke(self, args):
+        """Dispatch owned snapshots through the retained original lease runner."""
+        self._reject_hosted_execution()
+        if self._scalar_delivery() and not self._selfhost_execution():
+            reject("E_HIA_EXECUTION_PROFILE", "this selfhost delivery profile does not enable slot consumers", "execution")
+        from .hia_agent_buffers import PROFILE as BUFFER_PROFILE, validate_arguments
+        from .hia_native_byte_abi import LOANS, MAX_RANGES
+        lease = self._lease(args["lease"])
+        _data, metadata, _program = self._native(lease["artifact"], args["context"])
+        signature = metadata["signatures"].get(args["function"])
+        if (signature is None or signature.get("abi") != BUFFER_PROFILE
+                or signature.get("returns") != ["u32"]
+                or not 1 <= len(signature.get("params", ())) <= MAX_RANGES
+                or any(value not in LOANS for value in signature["params"])):
+            reject("E_HIA_ABI", "slot consumer v1 requires the existing owned byte snapshot ABI with one u32 result")
+        validate_arguments(signature, args["arguments"])
+        observed = self.invoke_lease(lease, args["function"], args["arguments"])
+        if observed.get("termination_confirmed") is not True:
+            # Preserve the original running intent. A transport retry must
+            # observe that attempt, not turn an unconfirmed child into a new one.
+            raise RuntimeError("E_HIA_INVOCATION_UNCONFIRMED: original lease invocation has no confirmed terminal result")
+        receipt = self.store.json({"schema": "hepta.hia.agent.slot-consumer-observation.v1",
+            "consumer_schema": "hepta.hia.slot-consumer.v1", "context": args["context"],
+            "request_digest": digest(self._journal_request_binding("hia_slot_invoke", args)),
+            "lease": lease, "function": args["function"],
+            "arguments_sha256": digest(args["arguments"]), "invocation": observed},
+            "slot-consumer-observation")
+        return {"consumer_schema": "hepta.hia.slot-consumer.v1",
+                "observation_scope": "original_request", "lease": lease,
+                "function": args["function"], "status": observed["status"],
+                "values": observed.get("values", []),
+                "termination_confirmed": True, "buffers": observed.get("buffers", []),
+                "observation_receipt": receipt}
+
+    def _hia_slot_release(self, args):
+        """Retire the same lease and cache the response in its original owner."""
+        self._reject_hosted_execution()
+        lease = self._lease(args["lease"])
+        released = self._release_slot_in_transaction(lease)
+        return {"consumer_schema": "hepta.hia.slot-consumer.v1",
+                "observation_scope": "original_request", "lease": lease, **released}
+
     def acquire_slot(self, target_slot):
         """Pin the observed active generation for a real future native call."""
         self._reject_hosted_execution()
         with self.store.transaction():
-            if self._slot_ledger is not None:
-                return self._slot_ledger.acquire(target_slot, self._slot_snapshot, self._native)
-            return self._reference_slot_acquire(target_slot)
+            return self._acquire_slot_in_transaction(target_slot)
+
+    def _acquire_slot_in_transaction(self, target_slot):
+        if not self.store.db.in_transaction:
+            raise RuntimeError("slot acquisition requires the original owner transaction")
+        if self._slot_ledger is not None:
+            return self._slot_ledger.acquire(target_slot, self._slot_snapshot, self._native)
+        return self._reference_slot_acquire(target_slot)
 
     def _reference_slot_acquire(self, target_slot):
         snapshot = self._slot_snapshot(target_slot)
@@ -3212,9 +3277,14 @@ class HIAAgentService:
     def release_slot(self, lease):
         self._reject_hosted_execution()
         with self.store.transaction():
-            if self._slot_ledger is not None:
-                return self._slot_ledger.release(lease)
-            return self._reference_slot_release(lease)
+            return self._release_slot_in_transaction(lease)
+
+    def _release_slot_in_transaction(self, lease):
+        if not self.store.db.in_transaction:
+            raise RuntimeError("slot release requires the original owner transaction")
+        if self._slot_ledger is not None:
+            return self._slot_ledger.release(lease)
+        return self._reference_slot_release(lease)
 
     def _reference_slot_release(self, lease):
         lease = self._lease(lease)

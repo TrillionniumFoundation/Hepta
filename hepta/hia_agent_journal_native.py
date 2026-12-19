@@ -32,7 +32,8 @@ NONE, CONTINUE, LOOKUP, RESERVE, CACHE, REPLAY, VERIFY_REPLAY, ALIAS, ATOMIC, JO
 COST_WRITE, JOURNAL_WRITE = 1, 2
 TOOLS = ('hia_describe', 'hia_artifact', 'hia_read', 'hia_context', 'hia_inspect',
          'hia_candidate', 'hia_verify', 'hia_emit', 'hia_evaluate',
-         'hia_adopt', 'hia_rollback', 'hia_resource_read', 'hia_slot_status')
+         'hia_adopt', 'hia_rollback', 'hia_resource_read', 'hia_slot_status',
+         'hia_slot_acquire', 'hia_slot_invoke', 'hia_slot_release')
 
 
 def buffer_sizes(size):

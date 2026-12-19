@@ -19,6 +19,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 PACKER = ROOT/'examples/hia_bootstrap/native_observer_packer.hepta'
 LIMIT = 1 << 20
+HOST_STREAM_TRANSPORT = 'sealed-memfd-stdin-and-post-exit-stdout-v1'
 WORKSPACE_FIELDS = (0,8,16,24,40,48,56,64,72,80,88,96,104,112,224,248,1024)
 
 
@@ -106,25 +107,80 @@ def frame(image, source, capacity, workspace_size, workspace_fill, output_fd=Non
         (1<<64)-1 if output_fd is None else output_fd)+image+source
 
 
-def execute(executable_bytes, request, *, cwd, timeout=20, arguments=(), output_fd=None):
-    """Exec exact sealed bytes, with binary stdin/stdout; never interpret them."""
-    fd = os.memfd_create('hia-native-observer', os.MFD_ALLOW_SEALING)
+@contextmanager
+def _sealed_input(data, name):
+    """Own one exact, immutable memfd until its sole child has exited."""
+    descriptor = os.memfd_create(name, os.MFD_ALLOW_SEALING | os.MFD_CLOEXEC)
     try:
-        view = memoryview(executable_bytes)
-        while view:
-            written = os.write(fd, view)
+        remaining = memoryview(data)
+        while remaining:
+            written = os.write(descriptor, remaining)
             if written <= 0:
-                raise OSError('short observer image write')
-            view = view[written:]
-        fcntl.fcntl(fd, getattr(fcntl,'F_ADD_SEALS',1033), 15)
-        if fcntl.fcntl(fd, getattr(fcntl,'F_GET_SEALS',1034)) & 15 != 15:
-            raise OSError('observer image sealing failed')
-        return subprocess.run(['/proc/self/fd/'+str(fd), *arguments], input=request,
-            cwd=cwd, capture_output=True, timeout=timeout, pass_fds=(fd,) if output_fd is None else (fd,output_fd),
-            env={'PATH':'/usr/bin:/bin','LANG':'C.UTF-8','LC_ALL':'C.UTF-8','TZ':'UTC'})
+                raise OSError('short immutable observer input write')
+            remaining = remaining[written:]
+        fcntl.fcntl(descriptor, getattr(fcntl, 'F_ADD_SEALS', 1033), 15)
+        if fcntl.fcntl(descriptor, getattr(fcntl, 'F_GET_SEALS', 1034)) & 15 != 15:
+            raise OSError('observer input sealing failed')
+        os.lseek(descriptor, 0, os.SEEK_SET)
+        yield descriptor
     finally:
-        os.close(fd)
+        os.close(descriptor)
 
+
+def _sealed_stdout(descriptor):
+    """Capture every actual output byte after run() has reaped this child.
+
+    Never preallocate the file: st_size is the child's actual written extent.
+    The unchanged native observer enforces its original 16 MiB RLIMIT_FSIZE;
+    a normal frame has at most 24 + 3 * LIMIT response bytes. Unexpected
+    prefixes, short responses and failure bytes are returned in full for the
+    existing protocol validator; this helper neither trims nor accepts them.
+    """
+    fcntl.fcntl(descriptor, getattr(fcntl, 'F_ADD_SEALS', 1033), 15)
+    if fcntl.fcntl(descriptor, getattr(fcntl, 'F_GET_SEALS', 1034)) & 15 != 15:
+        raise OSError('observer stdout sealing failed')
+    before = os.fstat(descriptor)
+    chunks, at = [], 0
+    while at < before.st_size:
+        chunk = os.pread(descriptor, min(LIMIT, before.st_size - at), at)
+        if not chunk:
+            raise OSError('short sealed observer stdout read')
+        chunks.append(chunk)
+        at += len(chunk)
+    after = os.fstat(descriptor)
+    if (after.st_dev, after.st_ino, after.st_size) != (before.st_dev, before.st_ino, before.st_size):
+        raise OSError('sealed observer stdout identity changed')
+    return b''.join(chunks)
+
+
+def execute(executable_bytes, request, *, cwd, timeout=20, arguments=(), output_fd=None):
+    """Exec the same fresh ELF with exact byte streams on held memfds.
+
+    Request/response framing and child limits are unchanged. Passing complete
+    streams through regular descriptors removes Python's per-pipe-chunk relay;
+    it does not cache executions, reuse a child or omit any response bytes.
+    The caller's optional trap-output descriptor remains borrowed.
+    """
+    with _sealed_input(executable_bytes, 'hia-native-observer') as image_fd, \
+            _sealed_input(request, 'hia-native-request') as request_fd:
+        response_fd = os.memfd_create('hia-native-response', os.MFD_ALLOW_SEALING | os.MFD_CLOEXEC)
+        try:
+            try:
+                process = subprocess.run(['/proc/self/fd/' + str(image_fd), *arguments],
+                    stdin=request_fd, stdout=response_fd, stderr=subprocess.PIPE,
+                    cwd=cwd, timeout=timeout,
+                    pass_fds=(image_fd,) if output_fd is None else (image_fd, output_fd),
+                    env={'PATH': '/usr/bin:/bin', 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', 'TZ': 'UTC'})
+            except subprocess.TimeoutExpired as error:
+                # subprocess.run kills and waits before raising on this POSIX
+                # path. Preserve the exact partial native stdout for invoke's
+                # existing timeout artifact, just as its pipe path did.
+                error.output = _sealed_stdout(response_fd)
+                raise
+            return subprocess.CompletedProcess(process.args, process.returncode,
+                _sealed_stdout(response_fd), process.stderr)
+        finally:
+            os.close(response_fd)
 
 @contextmanager
 def shared_output(initial, enabled):
@@ -175,6 +231,7 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
         output_path = directory/(label+'.output.bin')
         input_path.write_bytes(source)
         request = {'format':'flat-x86-64', 'transport':'HIA-emitted-static-ELF-observer-v2',
+            'host_stream_transport':HOST_STREAM_TRANSPORT,
             'image':str(image.resolve()), 'image_sha256':digest(image_bytes),
             'source':str(input_path.resolve()), 'source_sha256':digest(source),
             'capacity':capacity, 'workspace_size':workspace_size, 'workspace_fill':workspace_fill,
@@ -257,7 +314,8 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
         result.update(case=label,input_sha256=request['source_sha256'],input_bytes=len(source),
             artifact_sha256=request['image_sha256'],format='flat-x86-64',runner_sha256=request['observer_sha256'],
             wall_elapsed_ns=time.monotonic_ns()-began,transport=request['transport'],
-            fresh_native_exec=True,successor_process_reuse=False)
+            fresh_native_exec=True,successor_process_reuse=False,
+            host_stream_transport=request['host_stream_transport'])
         if observer.read_bytes()!=executable or image.read_bytes()!=image_bytes or input_path.read_bytes()!=source:
             raise AssertionError('native observer or immutable inputs changed')
         (directory/(label+'.stdout.log')).write_text(json.dumps(result,sort_keys=True)+'\n')

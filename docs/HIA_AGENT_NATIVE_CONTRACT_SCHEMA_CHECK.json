@@ -1,16 +1,16 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "ebe67b7bc4c853efd66c2e33a22a927ffd84b0779bc5d80fee450500fd82d106",
-  "document_sha256": "344ce2d9ca5c5ce4f99fd8d2a770a7c155ef836132db69b25f9e7baea15d4f24",
-  "generator_sha256": "04aa7d5bfb6c953f76d2c9dca49232757a19618458cb6824041c809b6e1fe85a",
+  "catalog_sha256": "c91937bd696b76a604185bf67895ce429048e8cb8b9196c1724dbc179b74ffcf",
+  "document_sha256": "15a0e409b272a924c45287c6dc19622d187254ee5e7dfb8d935a689b6ea21816",
+  "generator_sha256": "9115e2fc55f1b59f44b310c86d4dbd3f2a3a279477b0230968038018c5a49edc",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
     "status": "not_run"
   },
-  "tool_count": 12,
-  "schema_count": 24,
-  "check_count": 352,
+  "tool_count": 15,
+  "schema_count": 30,
+  "check_count": 491,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -106,6 +106,30 @@
     },
     {
       "case": "hia_slot_status.outputSchema.well_formed",
+      "passed": true
+    },
+    {
+      "case": "hia_slot_acquire.inputSchema.well_formed",
+      "passed": true
+    },
+    {
+      "case": "hia_slot_acquire.outputSchema.well_formed",
+      "passed": true
+    },
+    {
+      "case": "hia_slot_invoke.inputSchema.well_formed",
+      "passed": true
+    },
+    {
+      "case": "hia_slot_invoke.outputSchema.well_formed",
+      "passed": true
+    },
+    {
+      "case": "hia_slot_release.inputSchema.well_formed",
+      "passed": true
+    },
+    {
+      "case": "hia_slot_release.outputSchema.well_formed",
       "passed": true
     },
     {
@@ -225,6 +249,36 @@
     },
     {
       "case": "hia_rollback.reject_unknown_argument",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_acquire.positive_request",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_slot_acquire.reject_unknown_argument",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.positive_request",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_slot_invoke.reject_unknown_argument",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.positive_request",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_slot_release.reject_unknown_argument",
       "passed": true,
       "expected": "reject"
     },
@@ -1744,6 +1798,641 @@
     },
     {
       "case": "hia_adopt.reject_mixed_execution_profiles",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_completed_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_request_requires_catalog_sha256",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_request_requires_request_key",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_request_requires_consumer_schema",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_request_requires_context",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_request_requires_target_slot",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_request_requires_expected_current",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_request_requires_expected_artifact",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_result_requires_consumer_schema",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_result_requires_observation_scope",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_result_requires_current_at_acquisition",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_result_requires_lease",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_result_requires_lease_active_at_acquisition",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_no_caller_pointer",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_no_caller_path",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_no_caller_execution_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_request_version",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_result_version",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_not_liveness_claim",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_no_result_pointer",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_accepted_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_unknown_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_slot_acquire.consumer_rejected_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_completed_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_request_requires_catalog_sha256",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_request_requires_request_key",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_request_requires_consumer_schema",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_request_requires_context",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_request_requires_lease",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_request_requires_function",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_request_requires_arguments",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_result_requires_consumer_schema",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_result_requires_observation_scope",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_result_requires_lease",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_result_requires_function",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_result_requires_status",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_result_requires_values",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_result_requires_termination_confirmed",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_result_requires_buffers",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_result_requires_observation_receipt",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_no_caller_pointer",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_no_caller_path",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_no_caller_execution_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_request_version",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_result_version",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_not_liveness_claim",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_no_result_pointer",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_accepted_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_unknown_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_rejected_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_slot_release.consumer_completed_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_slot_release.consumer_request_requires_catalog_sha256",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.consumer_request_requires_request_key",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.consumer_request_requires_consumer_schema",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.consumer_request_requires_lease",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.consumer_result_requires_consumer_schema",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.consumer_result_requires_observation_scope",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.consumer_result_requires_lease",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.consumer_result_requires_released",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.consumer_result_requires_generation",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.consumer_result_requires_artifact_retained",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.consumer_no_caller_pointer",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.consumer_no_caller_path",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.consumer_no_caller_execution_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.consumer_request_version",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.consumer_result_version",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.consumer_not_liveness_claim",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.consumer_no_result_pointer",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.consumer_accepted_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_slot_release.consumer_unknown_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_slot_release.consumer_rejected_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_full_lease_requires_id",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_full_lease_requires_slot",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_full_lease_requires_generation",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_full_lease_requires_artifact",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_invoke.consumer_lease_requires_artifact_uri",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.consumer_full_lease_requires_id",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.consumer_full_lease_requires_slot",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.consumer_full_lease_requires_generation",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.consumer_full_lease_requires_artifact",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_slot_release.consumer_lease_requires_artifact_uri",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.version_string_generation_'-1'",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.version_string_generation_'01'",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.version_string_generation_1",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.version_string_generation_''",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.version_string_epoch_'-1'",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.version_string_epoch_'01'",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.version_string_epoch_1",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.version_string_epoch_''",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.snapshot_no_pointer",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.snapshot_no_path",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.snapshot_no_mixed",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.snapshot_no_odd_hex",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.snapshot_no_upper_hex",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.snapshot_no_negative_length",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.snapshot_no_oversized_length",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.snapshot_no_fractional_length",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.snapshot_no_oversized_fill",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.snapshot_no_alias",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.snapshot_argument_count_0",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.snapshot_argument_count_8",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "consumer.snapshot_argument_count_9",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.returned_value_zero",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "consumer.returned_value_nonzero_refusal_code",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "consumer.returned_value_maximum_u32",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "consumer.returned_value_packed_high_word",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.returned_value_negative",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.returned_value_fractional",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.returned_value_null",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.returned_value_missing",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.returned_value_extra",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.native_trapped",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "consumer.native_trapped_cannot_return_low_word",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.native_budget_exceeded",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "consumer.native_budget_exceeded_cannot_return_low_word",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.native_faulted",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "consumer.native_faulted_cannot_return_low_word",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.native_invalid_report",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "consumer.native_invalid_report_cannot_return_low_word",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.native_abi_rejected",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "consumer.native_abi_rejected_cannot_return_low_word",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.native_unproved",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "consumer.native_unproved_cannot_return_low_word",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.required_flag_lease_active_at_acquisition",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.required_flag_termination_confirmed",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.required_flag_released",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "consumer.required_flag_artifact_retained",
       "passed": true,
       "expected": "reject"
     }

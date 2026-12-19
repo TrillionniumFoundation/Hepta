@@ -173,6 +173,10 @@ arguments and results, independently of the negotiated MCP protocol version.
 | `hia_evaluate` | Compare an immutable baseline/candidate pair under the frozen workload and budget |
 | `hia_adopt` | Conditionally install the Agent-selected candidate for future calls |
 | `hia_rollback` | Conditionally restore a retained compatible generation for future calls |
+| `hia_slot_status` | Observe one original consistent slot snapshot without acquiring authority |
+| `hia_slot_acquire` | Conditionally retain an already adopted generation under one original request key |
+| `hia_slot_invoke` | Invoke the retained lease using owned byte snapshots and capture its original outcome |
+| `hia_slot_release` | Release that exact lease through the original ledger and cached response |
 
 Large sources, patches, plans and results use immutable artifact references with
 digests, not arbitrary shell command strings or unbounded inline responses.
@@ -483,7 +487,7 @@ campaign are separate historical evidence.
 ## 12. Catalog validation scope
 
 The accompanying catalog contains self-contained JSON Schemas for the
-twelve tools. It can be validated without running a backend or native program.
+fifteen tools. It can be validated without running a backend or native program.
 Schema validation establishes only the consistency of these wire definitions.
 It does not implement retained artifact lookup, hashing, authorization, semantic
 validation, direct code generation, runtime registration or native execution.
@@ -533,8 +537,8 @@ observe executable slots.
 
 The native journal preserves original public tool ordinals 1 through 11 and
 private hia_resource_read at ordinal 12. hia_slot_status uses ordinal 13.
-The public catalog contains twelve tools; the private resource alias is not
-advertised. Historical catalogs and their retained owner identities are not
+The public catalog contains fifteen tools; the private resource alias is not
+advertised. The versioned consumers below append ordinals 14 through 16. Historical catalogs and their retained owner identities are not
 rewritten by this extension.
 
 ### Slot observation provenance
@@ -574,3 +578,52 @@ machine-code behavior. `is_formal_proof` and
 lease or grants adoption rights. Read-only applies to slots, retained versions,
 leases and other domain authority: normal durable request and cost journal
 writes still occur.
+
+## Versioned consumers of retained slots
+
+The three consumers use the existing request journal, slot ledger and native
+invocation owner. Their required consumer_schema is
+hepta.hia.slot-consumer.v1. This versions the application wire format; it
+does not select a compiler, execution profile, independent machine proof or
+new persistence namespace.
+
+hia_slot_acquire requires the admitted context, the exact target slot,
+generation and epoch, and the full expected artifact descriptor. Acquisition
+and its cached response share one original SQL transaction. An exact-key replay
+returns the original lease, even if that lease was subsequently released;
+lease_active_at_acquisition is a historical observation, not current liveness.
+A running original intent remains unknown and cannot acquire a replacement.
+
+hia_slot_invoke accepts the exact original lease and context, an existing
+function, and one to eight owned byte snapshots. A snapshot is either lowercase
+even-length bytes_hex or byte_length with fill_byte. Addresses, filesystem
+paths and alias handles are outside this contract. The retained signature must
+use the existing readbuf/mutbuf ABI and return one Core u32. Each buffer remains
+within the original 1 MiB ABI bound and its frozen export allowance. Transport
+and selected consumers may impose stricter aggregate bounds.
+
+A completed tool response is an observation with confirmed child termination.
+Its inner status still distinguishes returned, trapped, budget_exceeded,
+faulted, invalid_report, abi_rejected and unproved. Only returned carries one
+u32, which may be a nonzero program refusal. The original borrowed-byte runner
+checks the high 32 ABI-status bits before exposing the low 32 Core bits; an ABI
+refusal cannot be interpreted as a zero Core result. Immutable buffer artifacts
+and the observation receipt retain the full original request and invocation
+binding. An unconfirmed invocation preserves the original running request;
+recovery observes the same key and bytes rather than dispatching another call.
+
+hia_slot_release atomically retires the exact original lease and caches its
+release observation. It preserves the original release admission without
+requiring an unexpired optimization context. The operation neither changes
+the current generation nor removes retained artifacts, reverses a past call,
+or proves child quiescence. Repeating its original key observes that release;
+a fresh key does not reactivate the lease.
+
+Native journal ordinals remain 1 through 11 for the original public family,
+12 for private hia_resource_read and 13 for hia_slot_status. Acquire, invoke
+and release append ordinals 14, 15 and 16. Acquire and release use the existing
+atomic-effect phase; invocation keeps the original running-intent boundary.
+The original catalog generator authors all fifteen tools and validates all
+thirty schemas, including three positive consumer input fixtures and explicit
+refusal/status fixtures. These design-time checks establish no native execution,
+independent refinement, end-to-end model gain or production admission.

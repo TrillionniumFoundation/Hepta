@@ -395,6 +395,8 @@ SOURCE_FILES = (
     'tools/qualify_hia_agent_journal_callers.py',
     'examples/hia_bootstrap/agent_journal.hepta',
     'tests/test_hia_agent_journal_native.py',
+    'tests/test_hia_agent_atomic_request_recovery.py',
+    'tests/test_hia_agent_slot_consumer.py',
     'docs/HIA_AGENT_JOURNAL_NATIVE.md',
     'tools/generate_hia_execution_budget.py',
     'tools/build_hia_execution_budget.py',
