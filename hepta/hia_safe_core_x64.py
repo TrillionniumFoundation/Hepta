@@ -207,8 +207,15 @@ class Executor:
     """Symbolically execute exact decoded bytes under an explicit caller contract."""
 
     def __init__(self, theory, binding, words, loan, *, selfhost_scalar_forms=False,
-                 word_memory_forms=False, acyclic_scalar_calls=False, cl_shift_forms=False):
+                 word_memory_forms=False, acyclic_scalar_calls=False, cl_shift_forms=False,
+                 window_regions=None):
         self.t, self.z, self.ctx = theory, theory.z, theory.ctx
+        if window_regions is not None:
+            from .hia_safe_core_window_regions import WindowRegions
+            require(type(window_regions) is WindowRegions and loan is None,
+                    "three-region memory requires its exact descriptor and no legacy loan")
+            words = window_regions.bind_words(theory, words)
+        self.window_regions = window_regions
         self.code = decode(binding["text"], selfhost_scalar_forms=selfhost_scalar_forms,
                            word_memory_forms=word_memory_forms, cl_shift_forms=cl_shift_forms)
         self.word_memory_forms = word_memory_forms
@@ -227,6 +234,8 @@ class Executor:
         self.sp = self.z.BitVec("initial_rsp", 64, ctx=self.ctx)
         self.codebase = self.z.BitVec("loaded_text_base", 64, ctx=self.ctx)
         self.return_address = self.z.BitVec("caller_return_address", 64, ctx=self.ctx)
+        self.window_region_assumptions = (() if window_regions is None else
+                                          window_regions.caller_assumptions(self.sp))
         self.initial[4] = self.sp
         for reg, value in zip((7, 6, 2, 1, 8, 9), words):
             self.initial[reg] = value
@@ -283,6 +292,22 @@ class Executor:
                 result.append(state.stack.get(at, self.unknown_stack[at]))
             return self.z.Concat(*reversed(result)) if size > 1 else result[0]
         sizes = (1, 8) if self.word_memory_forms else (1,)
+        if self.window_regions is not None:
+            if size not in sizes:
+                self.faults.append(state.path)
+                state.path = self.z.BoolVal(False, ctx=self.ctx)
+                return self.z.BitVecVal(0, size * 8, ctx=self.ctx)
+            allowed = self.window_regions.access_allowed(address, size, write=write)
+            self.faults.append(self.z.And(state.path, self.z.Not(allowed)))
+            state.path = self.z.simplify(self.z.And(state.path, allowed))
+            if write:
+                for index in range(size):
+                    state.memory = self.z.Store(state.memory, address + self.value(index),
+                                               self.z.Extract(8 * index + 7, 8 * index, value))
+                return None
+            values = [self.z.Select(state.memory, address + self.value(index))
+                      for index in range(size)]
+            return self.z.Concat(*reversed(values)) if size > 1 else values[0]
         if self.loan is None or size not in sizes or (write and self.loan[2] != "mutbuf"):
             self.faults.append(state.path)
             state.path = self.z.BoolVal(False, ctx=self.ctx)

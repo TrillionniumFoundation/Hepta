@@ -384,6 +384,7 @@ class _Theory:
         self.deadline = self.started + timeout_ms / 1000
         self.memory = z.Array("initial_caller_bytes", z.BitVecSort(64, self.ctx), z.BitVecSort(8, self.ctx))
         self.inputs, self.words, self.loan = {}, [], None
+        self._window_core_reference = None
 
     def check_time(self):
         require(time.monotonic() < self.deadline, "total validation deadline exhausted")
@@ -394,7 +395,17 @@ class _Theory:
     def normalized(self, value, typ):
         return self.z.simplify(value & self.bv((1 << self.widths[typ]) - 1))
 
+    def window_arguments(self, document, regions):
+        """Explicit internal binding; public single-loan profiles do not call this."""
+        from .hia_safe_core_window_reference import WindowCoreReference
+        reference = WindowCoreReference.bind(self, document, regions)
+        self.inputs, self.words = reference.inputs(), reference.words
+        self._window_core_reference = reference
+        return reference
+
     def arguments(self, fn):
+        require(self._window_core_reference is None,
+                "legacy arguments cannot replace an explicit window binding")
         for param in fn["params"]:
             name, typ = param["name"], param["type"]
             first = self.z.BitVec("abi_word_" + str(len(self.words)), 64, ctx=self.ctx)
@@ -407,7 +418,11 @@ class _Theory:
             else:
                 self.inputs[name] = self.normalized(first, typ)
 
-    def reference(self, fn, blocks, extent):
+    def reference(self, fn, blocks, extent, *, window_reference=None):
+        require(window_reference is self._window_core_reference,
+                "the explicit retained window reference must be supplied")
+        if window_reference is not None:
+            fn, blocks = window_reference.bind_reference(self, fn, blocks, extent)
         z = self.z
         outcomes, path = [], z.BoolVal(True, ctx=self.ctx)
 
@@ -415,13 +430,16 @@ class _Theory:
             outcomes.append(dict(kind=kind, path=z.simplify(path), memory=memory,
                                  value=self.bv(0) if value is None else value))
 
-        if self.loan is not None:
+        if window_reference is not None:
+            outcomes, path = window_reference.wrapper_prefix(self.memory)
+        elif self.loan is not None:
             pointer, length, typ = self.loan
             for code, bad in ((1, z.UGT(length, extent)), (2, z.And(length != 0, pointer == 0)),
                               (3, z.And(length != 0, z.ULT(pointer + length, pointer)))):
                 outcome("return", z.And(path, bad), self.memory, self.bv(code << 32))
                 path = z.simplify(z.And(path, z.Not(bad)))
-        pending = [(fn["entry"], dict(self.inputs), self.memory, path)]
+        inputs = self.inputs if window_reference is None else window_reference.inputs()
+        pending = [(fn["entry"], dict(inputs), self.memory, path)]
         paths = 0
         while pending:
             ident, env, memory, path = pending.pop()
@@ -464,6 +482,14 @@ class _Theory:
                     value = z.If(relation, self.bv(1), self.bv(0))
                 elif name == "select":
                     value = z.If(args[0] != 0, args[1], args[2])
+                elif window_reference is not None and name in window_reference.memory_operations:
+                    value, next_memory, access_trap = window_reference.operation(name, args, memory)
+                    if access_trap is not None:
+                        # An abort retains the pre-access Array. Only the
+                        # surviving body path consumes the symbolic post-state.
+                        outcome("abort", z.And(path, access_trap), memory)
+                        path = z.simplify(z.And(path, z.Not(access_trap)))
+                    memory = next_memory
                 elif name == "buffer.len":
                     value = args[0][1]
                 elif name in WORD_MEMORY:
