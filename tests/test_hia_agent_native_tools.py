@@ -225,6 +225,64 @@ print(json.dumps(service.call("hia_artifact",json.loads(sys.argv[4]))),flush=Tru
 
 
 class CandidateAndVerificationTests(AgentToolCase):
+    def test_core_rejection_phase_is_independent_of_import_representation(self):
+        from hepta.hia_agent_assembly import render_assembly
+
+        session = self.session
+        session.freeze(exhaustive_u8_workload())
+        valid = add_program()
+        valid["schema"] = "hepta.hia.program.v8"
+        assembly = render_assembly(valid)
+        invalid = deepcopy(valid)
+        invalid["functions"][0]["returns"] = ["u32"]
+        sources = (("core-json", invalid),
+                   ("hia-asm.v1", assembly.replace("-> (u8)", "-> (u32)")))
+        for form, content in sources:
+            with self.subTest(format=form):
+                source = session.artifact(content)
+                args = session.arguments(change={"kind": "import", "format": form,
+                                                 "source": source})
+                response = self.reject("hia_candidate", args)
+                self.assertEqual(response["error"]["code"], "E_HIA_TYPE")
+                self.assertEqual(response["error"]["phase"], "core_verification")
+                self.assertEqual(response["error"]["message"],
+                                 "E_HIA_TYPE: return type/arity mismatch")
+                self.assertEqual(self.service.call("hia_candidate", args), response)
+                repaired = session.artifact(valid if form == "core-json" else assembly)
+                changed = deepcopy(args)
+                changed["change"]["source"] = repaired
+                conflict = self.reject("hia_candidate", changed)
+                self.assertEqual(conflict["error"]["code"], "E_HIA_REQUEST_CONFLICT")
+                result = self.client.result("hia_candidate", session.arguments(change={
+                    "kind": "import", "format": form, "source": repaired}))
+                self.assertTrue(result["core_admitted"])
+
+        malformed = session.artifact(assembly.replace("ret(answer)", "ret("))
+        syntax = self.reject("hia_candidate", session.arguments(change={
+            "kind": "import", "format": "hia-asm.v1", "source": malformed}))
+        self.assertEqual(syntax["error"]["code"], "E_HIA_ASSEMBLY")
+        self.assertEqual(syntax["error"]["phase"], "syntax")
+        schema = self.reject("hia_candidate", session.arguments(change={
+            "kind": "import", "format": "unsupported", "source": malformed}))
+        self.assertEqual(schema["error"]["code"], "E_HIA_SCHEMA")
+        self.assertEqual(schema["error"]["phase"], "admission")
+
+    def test_core_import_preserves_an_explicit_checker_phase(self):
+        from hepta.hia_program import HIAProgramRejected
+
+        session = self.session
+        session.freeze(exhaustive_u8_workload())
+        source = session.artifact(add_program())
+        for phase in ("target", "representation"):
+            with self.subTest(phase=phase):
+                failure = HIAProgramRejected("selected profile refused", "E_HIA_PROFILE")
+                failure.phase = phase
+                with patch("hepta.hia_agent_service.verify_program", side_effect=failure):
+                    response = self.reject("hia_candidate", session.arguments(change={
+                        "kind": "import", "format": "core-json", "source": source}))
+                self.assertEqual(response["error"]["code"], "E_HIA_PROFILE")
+                self.assertEqual(response["error"]["phase"], phase)
+
     def test_invalid_candidate_is_repaired_with_an_explicit_new_request(self):
         session = self.session
         session.freeze(exhaustive_u8_workload())

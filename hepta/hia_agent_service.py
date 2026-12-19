@@ -25,7 +25,7 @@ from .hia_agent_contract import (VERSION, ROOT, COST_POLICY_SCHEMA, OBJECTIVE_SC
     catalog, installation_manifest, validate)
 from .hia_agent_store import (AgentRejected, AgentStore, capture_path, digest, keys,
     reject, uint64, wire, decode_data, _agent_resource_path)
-from .hia_program import verify_program
+from .hia_program import HIAProgramRejected, verify_program
 from .hia_program_tools import decode_json
 from .hia_proof_contract import (PROOF_SCHEMA, PROVED_MEANING, proof_subject, proof_result,
     assumptions_document, proof_contract_description, SAFE_CORE_METHOD, SAFE_CORE_DOMAIN,
@@ -53,15 +53,26 @@ def _admit_raw_core_artifact(raw, ref, caller):
     from .hia_native_helpers import (
         core_json_arm64_composition_selected, raw_core_artifact_intake_scope,
     )
+
+    def admit_program(value):
+        try:
+            return verify_program(value)
+        except HIAProgramRejected as exc:
+            # Match assembly imports at this verification boundary only. The
+            # same exception class also represents runtime and proof failures.
+            if not hasattr(exc, "phase"):
+                exc.phase = "core_verification"
+            raise
+
     if not core_json_arm64_composition_selected():
-        return verify_program(decode_json(raw)), None
+        return admit_program(decode_json(raw)), None
     with raw_core_artifact_intake_scope(raw, artifact_ref=ref, caller=caller) as intake:
         # Keep the editing/API 128-depth gate first. Do not retry a failed
         # native parse through the hosted parser to obtain a different message.
         with intake.phase("edit_decode"):
             decode_json(raw)
         with intake.phase("core_verify"):
-            checked = verify_program(raw)
+            checked = admit_program(raw)
         observation = intake.finish(
             checked.canonical_bytes, primitive_document=checked.structured_bytes is None)
     return checked, observation

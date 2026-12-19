@@ -341,7 +341,8 @@ def validate_selected_manifests(selection):
         if type(value) is not dict:
             raise ValueError("selected producer manifest must be an object")
         if prefix == "native_helpers":
-            if value.get("schema") not in {"hepta.hia.native-helpers.v1", "hepta.hia.native-helpers.v2", "hepta.hia.native-helpers.v3"}:
+            if value.get("schema") not in {"hepta.hia.native-helpers.v1", "hepta.hia.native-helpers.v2",
+                    "hepta.hia.native-helpers.v3", "hepta.hia.native-helpers.v4"}:
                 raise ValueError("unsupported native helper manifest version")
         else:
             leaf = selection.get("selfhost_delivery_profile") == "selfhost-scalar-leaf-v1"

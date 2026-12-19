@@ -277,6 +277,36 @@ class SelectedProfileBoundary(unittest.TestCase):
                         selection=compiler_selection("selfhost-scalar-leaf-v1"))
                 run.assert_not_called()
 
+    def test_v4_helper_keeps_fixed_manifest_argv_and_complete_pin_checks(self):
+        selection = {"native_helpers_manifest": "/srv/helpers/artifacts-v4.json",
+                     "native_helpers_sha256": "5" * 64}
+        pins = {**PINS, "native_helpers_sha256": "5" * 64}
+        outcomes = (
+            (0, pins, None),
+            (2, pins, "installation-manifest command failed"),
+            (0, PINS, "complete worker/backend/catalog"),
+            (0, {**pins, "native_helpers_sha256": "6" * 64}, "differs from its explicit selection"),
+        )
+        for code, observed, error in outcomes:
+            with self.subTest(code=code, observed=observed), tempfile.TemporaryDirectory() as directory, \
+                    mock.patch.object(preflight, "read_json", return_value=(
+                        {"schema": "hepta.hia.native-helpers.v4"}, {})) as read, \
+                    mock.patch.object(preflight.subprocess, "run", return_value=
+                        subprocess.CompletedProcess([], code, preflight.json_bytes(observed), b"")) as run:
+                root = Path(directory)
+                if error is None:
+                    self.assertEqual(preflight.installed_pins(root, Path("/usr/bin/python3"),
+                        selection=selection), pins)
+                else:
+                    with self.assertRaisesRegex(ValueError, error):
+                        preflight.installed_pins(root, Path("/usr/bin/python3"), selection=selection)
+                self.assertEqual(run.call_args.args[0], ["/usr/bin/python3", "-B", "-E", "-s", "-m",
+                    "hepta.hia_agent_worker", "--installation-manifest", "--native-helpers-manifest",
+                    selection["native_helpers_manifest"], "--expected-native-helpers-sha256", "5" * 64])
+                self.assertEqual(run.call_args.kwargs, {"cwd": root, "capture_output": True, "timeout": 60})
+                self.assertEqual(read.call_count, 1 if code else 2)
+                self.assertTrue(all(call.args[-1] == "5" * 64 for call in read.call_args_list))
+
 
 class InputBoundary(unittest.TestCase):
     def test_current_worker_resource_loop_is_covered_by_literal_inventory(self):

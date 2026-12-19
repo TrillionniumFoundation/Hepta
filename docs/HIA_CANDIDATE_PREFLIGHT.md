@@ -19,7 +19,7 @@ An explicitly selected worker uses `hepta.hia.unified-candidate.v2`. Its `worker
 
 Null values, partial pairs, unknown fields, unknown versions and crossed delivery/execution profiles are refused. The selected manifest paths must fit the existing host's read policy, avoid protected roots and remain outside mutable worker state. Host execution/write requirements, state/source separation, source-root checks and resource limits remain mandatory.
 
-For the object/shared producer, the compiler manifest must identify `hepta.hia.program-selfhost-compiler.v1`, its matching x86-64 profile and ELF output. The leaf selector requires `hepta.hia.native-scalar-leaf-producer.v1`, its matching leaf profile and ELF relocatable output. Helper manifest versions v1, v2 and v3 are recognized. The worker remains responsible for the full selected manifest, executable, source, cold-report and composition checks; the preflight does not substitute a partial manifest check for those requirements.
+For the object/shared producer, the compiler manifest must identify `hepta.hia.program-selfhost-compiler.v1`, its matching x86-64 profile and ELF output. The leaf selector requires `hepta.hia.native-scalar-leaf-producer.v1`, its matching leaf profile and ELF relocatable output. Helper manifest versions v1, v2, v3 and the v4 artifact-custody capsule are recognized. The worker remains responsible for the full selected manifest, executable, source, cold-report and composition checks; the preflight does not substitute a partial manifest check for those requirements.
 
 ## Measured identities and command selection
 
@@ -28,6 +28,8 @@ Preparation first checks the configured authority and paths. The measured checko
 The actual worker installation manifest is still a flat identity object; it does not acquire producer/version metadata from this preflight. Selection of a compiler/delivery/execution profile is bound through the actual backend identity and the explicit candidate/configuration record. Only an explicitly selected native helper bundle permits the fourth manifest field, `native_helpers_sha256`, and its value must equal the selected bundle pin. The absence, mismatch or unexpected presence of that field is refused.
 
 Preparation replaces only the three measured source pins in the private configuration copy. It does not guess or silently replace a helper or compiler manifest pin. Loading a v2 candidate rechecks the selected manifest invocation and pins, so a prepared record cannot silently reuse a changed selected installation. Captured and probed manifests follow the same three- or four-pin rule. A v2 capture/probe report uses `hepta.hia.candidate-preflight.v2`; v1 reports retain their existing schema. Consumers that only accept v1 must continue to refuse the new schema until separately updated and reviewed.
+
+The v4 capsule uses this same native-helper pair and fixed manifest command. The actual worker must accept its complete artifact/source custody before returning all four installation pins. A schema-only capsule, a failed worker command, a changed capsule or a missing/mismatched helper pin cannot qualify a candidate. This version recognition adds no producer selector, request-execution argument or service activation.
 
 ## Independent worker inventory
 

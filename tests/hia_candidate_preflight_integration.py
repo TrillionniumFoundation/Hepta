@@ -163,6 +163,16 @@ class CandidateIntegration(unittest.TestCase):
         self.write(self.config_file, preflight.json_bytes(self.configuration))
         return selection
 
+    def select_artifact_helpers(self, schema="hepta.hia.native-helpers.v4"):
+        # Schema-only protocol input: the fixture Worker never maps native
+        # code. The actual Worker refusal is exercised separately below.
+        bundle = self.write(self.root / "artifacts-v4.json", preflight.json_bytes({"schema": schema}))
+        selection = {"native_helpers_manifest": str(bundle),
+                     "native_helpers_sha256": preflight.sha256(bundle.read_bytes())}
+        self.configuration["hia_worker"].update(selection)
+        self.write(self.config_file, preflight.json_bytes(self.configuration))
+        return selection
+
     def retained_candidate(self):
         candidate, raw_config = self.prepare()
         directory = self.root / "candidate"
@@ -217,6 +227,59 @@ class CandidateIntegration(unittest.TestCase):
         Path(selection["selfhost_compiler_manifest"]).write_bytes(b'{}\n')
         with self.assertRaisesRegex(ValueError, "SHA256"):
             preflight.load_candidate(directory / "candidate.json", digest, directory / "runtime-config.json")
+
+    def test_v4_protocol_roundtrip_preserves_inventory_and_rechecks_capsule_bytes(self):
+        selection = self.select_artifact_helpers()
+        candidate, directory, digest = self.retained_candidate()
+        self.assertEqual(candidate["schema"], preflight.SELECTED_SCHEMA)
+        self.assertEqual(candidate["worker_selection"], {"schema": preflight.SELECTION_SCHEMA, "options": selection})
+        self.assertEqual(candidate["worker_source_files"], preflight.worker_inventory(self.source))
+        pins = preflight.installed_pins(self.source, Path(sys.executable), selection=selection)
+        self.assertEqual(candidate["source_pair"]["installation"], pins)
+        self.assertEqual(pins["native_helpers_sha256"], selection["native_helpers_sha256"])
+        self.assertEqual(pins["worker_sha256"], preflight.sha256(preflight.canonical(candidate["worker_source_files"])))
+        loaded, _, _ = preflight.load_candidate(directory / "candidate.json", digest,
+                                                directory / "runtime-config.json")
+        self.assertEqual(loaded, candidate)
+        self.assertFalse((self.root / "state").exists())
+        Path(selection["native_helpers_manifest"]).write_bytes(b'{}\n')
+        with self.assertRaisesRegex(ValueError, "SHA256"):
+            preflight.load_candidate(directory / "candidate.json", digest, directory / "runtime-config.json")
+
+    def test_wrong_v4_pin_and_unknown_helper_versions_refuse_before_worker(self):
+        for schema, wrong_pin, message in (
+                ("hepta.hia.native-helpers.v4", True, "SHA256"),
+                ("hepta.hia.native-helpers.v5", False, "unsupported native helper manifest version"),
+                ("unreviewed", False, "unsupported native helper manifest version")):
+            with self.subTest(schema=schema, wrong_pin=wrong_pin):
+                selection = self.select_artifact_helpers(schema)
+                if wrong_pin:
+                    selection["native_helpers_sha256"] = "0" * 64
+                with mock.patch.object(preflight.subprocess, "run") as run:
+                    with self.assertRaisesRegex(ValueError, message):
+                        preflight.installed_pins(self.source, Path(sys.executable), selection=selection)
+                    run.assert_not_called()
+
+    def test_v4_schema_acceptance_still_reaches_actual_worker_capsule_refusal(self):
+        selection = self.select_artifact_helpers()
+        observations = []
+        original_run = subprocess.run
+
+        def observe(*args, **kwargs):
+            result = original_run(*args, **kwargs)
+            observations.append(result)
+            return result
+
+        # The actual product Worker must reject this schema-only capsule. This
+        # invokes only manifest admission, not a request or a native image.
+        with mock.patch.object(preflight.subprocess, "run", side_effect=observe):
+            with self.assertRaisesRegex(ValueError, "installation-manifest command failed"):
+                preflight.installed_pins(ROOT, Path(sys.executable), selection=selection)
+        self.assertEqual(len(observations), 1)
+        self.assertEqual(observations[0].returncode, 2)
+        self.assertEqual(observations[0].stdout, b"")
+        self.assertIn(b"unsupported native artifact worker capsule", observations[0].stderr)
+        self.assertFalse((self.root / "state").exists())
 
     def test_measured_cwd_and_interpreter_must_be_the_configured_worker(self):
         for field in ("working_directory", "python_executable"):
