@@ -8,6 +8,7 @@ import unittest
 from hepta.hia_program import verify_program
 from hepta.hia_program_runtime import execute_program, HIAProgramBudgetExceeded
 from tools.hia_counted_call_cfg import capture, render
+from tools import hia_counted_control_bindings as bindings
 from tools.qualify_hia_capability_call_cfg_trace import CASES
 from tools.qualify_hia_counted_call_cfg import (
     SOURCE_FILES, THEOREMS, dependencies, retain_bytes, retain_json, retained_inventory,
@@ -97,7 +98,9 @@ class CountedCallCfgTests(unittest.TestCase):
         source = capture(CASES[0].read_bytes())
         mutations = [lambda d: d["ticks"].__setitem__("period", 1),
             lambda d: d["control"].__setitem__("word_bits", 32),
-            lambda d: d["resource_paths"]["cycle"].pop(), lambda d: d.__setitem__("kernel_checked", True)]
+            lambda d: d["resource_paths"]["cycle"].pop(), lambda d: d.__setitem__("kernel_checked", True),
+            lambda d: d["control_projection"]["program"]["backArguments"].__setitem__(2, 2),
+            lambda d: d["control_projection"]["program"]["body"][-1].__setitem__("kind", "other")]
         for mutate in mutations:
             changed = copy.deepcopy(source)
             mutate(changed)
@@ -118,7 +121,42 @@ class CountedCallCfgTests(unittest.TestCase):
         self.assertTrue({"hepta/hia_program_runtime.py", "hepta/hia_program.py", "hepta/hia_opcodes.py",
             "tools/hia_capability_call_cfg_trace.py", "formal/HiaCapabilityCallCfg.lean",
             "formal/selected/HiaCountedLoopControl.lean", "tools/hia_counted_call_cfg.py",
+            "formal/selected/HiaCountedControlBindings.lean", "tools/hia_counted_control_bindings.py",
             "tools/qualify_hia_counted_call_cfg.py", "tests/test_hia_counted_call_cfg.py"} <= set(SOURCE_FILES))
+
+    def test_control_projection_keeps_actual_word_operands_and_simultaneous_edges(self):
+        for path in CASES:
+            observation = capture(path.read_bytes())
+            projection, control = observation["control_projection"], observation["control"]
+            program, slots = projection["program"], projection["ssa_slots"]
+            self.assertEqual(program["counter"], slots[control["header"]][control["header_counter"]])
+            self.assertEqual(program["backArguments"][program["counter"]],
+                             slots[control["body"]][control["backedge_counter"]])
+            decrement = program["body"][control["decrement_operation"]]
+            self.assertEqual((decrement["kind"], decrement["left"], decrement["right"]),
+                             ("subtract", slots[control["body"]][control["body_counter"]],
+                              slots[control["body"]][control["body_one"]]))
+            self.assertEqual(program["header"][0]["kind"], "less")
+            for role in ("setup", "header", "body"):
+                for row in program[role]:
+                    source = row["source_instruction"]
+                    self.assertEqual(row["outputs"], [slots[control[role]][v["name"]] for v in source["out"]])
+                    if source["op"] == "call":
+                        self.assertEqual(row["kind"], "other")
+                        self.assertTrue(row["outputs"])
+
+    def test_binding_diagnostic_inventory_and_safe_natural_rendering(self):
+        rows = ["'HiaCountedControlBindings." + name + "' depends on axioms: [propext, Quot.sound]"
+                for name in sorted(bindings.MODEL_THEOREMS)]
+        self.assertEqual(set(dependencies("\n".join(rows), prefix="HiaCountedControlBindings",
+                                          expected=bindings.MODEL_THEOREMS)), bindings.MODEL_THEOREMS)
+        for wrong in (True, -1, 1 << 64, "0\nrun_tac", 0.0):
+            with self.assertRaises(ValueError): bindings.natural(wrong)
+        for changed in (rows[:-1], rows + [rows[0]],
+                        [row.replace("Quot.sound", "unreviewedAuthority") for row in rows]):
+            with self.assertRaises(ValueError):
+                dependencies("\n".join(changed), prefix="HiaCountedControlBindings",
+                             expected=bindings.MODEL_THEOREMS)
 
     def test_retained_observations_and_negative_originals_reject_later_mutation(self):
         with tempfile.TemporaryDirectory() as temporary:

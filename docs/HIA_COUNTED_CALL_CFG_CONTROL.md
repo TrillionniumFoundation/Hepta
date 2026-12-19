@@ -6,6 +6,11 @@ checks its scalar bindings, and composes the resulting normal cycle count
 with the previously checked resource paths. Core admission and source syntax
 remain unchanged.
 
+Version 2 also reflects the actual scalar instructions, their output slots
+and simultaneous edge arguments into Lean. The kernel checks the binding
+obligations and proves that every normal execution of this accepted scalar
+projection follows the decreasing counter relation.
+
 ```sh
 python -B tools/run_hia_unittest_gate.py tests.test_hia_counted_call_cfg
 python -B tools/qualify_hia_counted_call_cfg.py \
@@ -35,6 +40,39 @@ Every call is in the body and invokes an actually checked, noncalling
 single-block returned-loan leaf. The inherited observer retains each local
 callee operation, returned-loan contract, expanded caller operation and
 original CFG transfer. All original resource-profile bounds remain in force.
+
+## Kernel-checked scalar bindings
+
+`HiaCountedControlBindings.lean` gives word constants, wrapping subtraction
+and unsigned comparison explicit semantics. Other normally completed
+instructions may choose arbitrary values for their declared outputs while
+preserving other scalar slots. This includes the scalar projection of a
+returned-loan call: the separate resource proof checks its actual body,
+borrowed parameter context and returned capabilities.
+
+The exporter assigns slots to the original block parameters and operation
+outputs. Each reflected row retains its original Core instruction and source
+position. Transfers read all source arguments from the preceding environment,
+then bind the new block's parameter slots simultaneously. No source identifier
+is emitted as Lean code.
+
+The accepted binding obligation checks seven symbolic results plus the
+original four block identities, edge targets and parameter arities:
+
+| Point | Required expression in the preceding inputs |
+| --- | --- |
+| Setup counter | The actual public counter parameter |
+| Setup zero and unit | Literal zero and literal one |
+| Header branch condition | Unsigned zero-slot less than counter-slot |
+| Complete backedge counter | Wrapping subtraction of counter-slot and unit-slot |
+| Complete backedge zero and unit | The same preceding zero and unit slots |
+
+Ten generic theorems prove the symbolic evaluator sound for this normal
+scalar projection, establish the initial invariant, preserve it across the
+actual reflected cycle, and show that the false exit branch has counter zero.
+Their composition proves that any complete normal setup/cycle/exit execution
+performs exactly the public input's number of cycles. The resource theorem
+uses that same cycle count in its repeated observed resource path.
 
 ## Decreasing measure and complete normal cycles
 
@@ -74,10 +112,14 @@ comparison, unit, decrement or backedge bindings cannot support this measure.
 ## Qualification and scope
 
 Both original resource cases and their nine resource theorem diagnostics
-remain mandatory. Six additional final theorem diagnostics must have exactly
-the expected identities and original standard-axiom allowlist. A deliberately
-changed model that leaves the counter unchanged must be rejected by Lean at
-`step_rank`, within the unchanged 60-second per-process limit.
+remain mandatory. Each case also requires the original six counter theorem
+diagnostics, five concrete binding/composition diagnostics and ten generic
+binding-model diagnostics, with exactly the expected identities and original
+standard-axiom allowlist. A deliberately changed model that leaves the counter
+unchanged must be rejected by Lean at `step_rank`. A second mutation returns
+the unchanged incoming counter on the actual reflected backedge; the kernel
+must reject it at `actual_control_bindings_checked`. Both use the unchanged
+60-second per-process limit.
 
 The replay binds the exact clean commit, full required source set, original
 Core bytes, generated proof bytes, actual Lean executable, support-file hashes
@@ -85,12 +127,14 @@ and original VM observations before and after execution. A null expected head
 is explicitly development evidence. Rendering reobserves the complete original
 Core before accepting retained control, cost or path records.
 
-The scalar `Execution` relation describes complete normal cycles. Its
-existence does not prove allocation success, nontrapping heap execution or
-sufficient runtime call capacity. The actual VM's finite policy limit can
+The scalar projection and `Execution` relation describe normally completed
+operations and cycles. Their theorems are conditional on normal operation
+completion; allocation success, nontrapping heap execution and sufficient
+runtime call capacity need their own evidence. The actual VM's finite policy limit can
 reject a large input even though the mathematical counter decreases. Tick
 events are distinct from CPU time, native instructions, stack bytes and OS
-scheduling. The source observer and Python implementation still require a
-general refinement proof; this profile does not establish whole-language
-soundness or native ABI behavior. Its receipt grants no execution, adoption,
+scheduling. The reflected scalar program now has a proved binding checker;
+the Python source projection and complete evaluator still require a general
+refinement proof. Whole-language soundness and native ABI behavior remain
+separate obligations. Its receipt grants no execution, adoption,
 installation or deployment authority.

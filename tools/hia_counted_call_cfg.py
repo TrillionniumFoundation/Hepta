@@ -11,14 +11,17 @@ import json
 from tools.hia_capability_trace import ROOT, canonical, identity, require
 from tools.hia_capability_call_cfg_trace import capture as capture_resources
 from tools.hia_capability_call_cfg_trace import render as render_resources
+from tools import hia_counted_control_bindings as bindings
 
-PROFILE = "reference-core-v8-counted-call-cfg-control-v1"
+PROFILE = "reference-core-v8-counted-call-cfg-control-v2"
 MODEL_PATH = "formal/selected/HiaCountedLoopControl.lean"
 MODEL_SHA256 = "0132ea66ec3fad30717f4f1d87b0c82dabf6ec4ccb105ca7b4ce6d1d7d9ffeeb"
 THEOREMS = frozenset({
     "actual_positive_counter_decreases", "actual_counter_prefix_bounded",
     "actual_completed_cycle_count", "actual_no_infinite_positive_cycles",
     "actual_normal_tick_count", "actual_normal_control_and_resource_return",
+    "actual_control_bindings_checked", "actual_bound_cycle_refines", "actual_bound_exit_zero",
+    "actual_bound_complete_cycle_count", "actual_bound_control_and_resource_return",
 })
 
 
@@ -143,7 +146,7 @@ def capture(raw):
     suffix = _path(resource, blocks, [header["id"], finish["id"]], final_operations=True)
     require([finish["id"], len(finish["ops"])] in resource["normal_returns"],
             "counter exit must end at an observed discharged normal return")
-    return {
+    observation = {
         "schema": "hepta.hia.counted-call-cfg-observation.v1", "profile": PROFILE,
         "raw_core_text": raw.decode("utf-8"), "source": identity(raw), "resource_trace": resource,
         "control": {"setup": setup["id"], "header": header["id"], "body": body["id"],
@@ -160,6 +163,8 @@ def capture(raw):
         "normal_heap_execution_or_allocation_success_proved": False,
         "native_execution_or_wall_time_proved": False, "receipt_authorizes_execution": False,
     }
+    observation["control_projection"] = bindings.capture(document, observation["control"], function["name"])
+    return observation
 
 
 def render(observation):
@@ -174,7 +179,7 @@ def render(observation):
         require(model.count(imported) == 1, "counted control model import differs")
         model = model.replace(imported, "")
     resource, control, ticks = (observation[key] for key in ("resource_trace", "control", "ticks"))
-    lines = ["import Lean.Elab.Tactic.Omega", render_resources(resource), model,
+    lines = ["import Lean.Elab.Tactic.Omega", render_resources(resource), model, bindings.model_source(),
              "namespace HiaActualCountedLoopControl",
              "open HiaCapabilityCallCfg HiaActualCallCfgBorrowTrace HiaCountedLoopControl"]
     ordinals = {block["id"]: index for index, block in enumerate(resource["blocks"])}
@@ -225,9 +230,12 @@ def render(observation):
         "  refine ⟨normal_execution_exists bounded, walk, ?_, ?_⟩",
         "  · exact walk_safe actual_call_cfg_transitions_refine walk initial_safe",
         "  · rfl",
-        "end HiaActualCountedLoopControl",
     ]
+    lines += bindings.program_lines(observation["control_projection"])
+    lines += bindings.final_theorems(modulus, graph_cost, node(entry), final, prefix, cycle, suffix)
+    lines += ["end HiaActualCountedLoopControl"]
     lines += ["#print axioms HiaActualCountedLoopControl." + name for name in sorted(THEOREMS)]
+    lines += ["#print axioms HiaCountedControlBindings." + name for name in sorted(bindings.MODEL_THEOREMS)]
     result = "\n".join(lines) + "\n"
     require(len(result.encode()) <= 2 << 20, "counted proof exceeds the original two MiB bound")
     return result

@@ -7,7 +7,8 @@ every pushed or proposed head, checks every theorem's axiom dependencies,
 and retains the kernel's positive and deliberately broken-model output.
 Five Lean sources under `selected/` belong to the separately qualified
 named-SSA source-to-model profile described below. `HiaCountedLoopControl.lean`
-belongs to the additional counted call/CFG control profile. These sources
+and `HiaCountedControlBindings.lean` belong to the additional counted call/CFG
+control profile. These sources
 are separate from the top-level nine-model inventory.
 
 ## Current model inventory
@@ -104,7 +105,10 @@ The [counted call/CFG control profile](../docs/HIA_COUNTED_CALL_CFG_CONTROL.md)
 checks the actual positive comparison, unit subtraction and simultaneous
 scalar edge bindings of admitted returned-loan loops. Its independent kernel
 replay combines decreasing counters and exact normal event formulas with the
-existing resource graph. The original resource, selected-SSA and top-level
+existing resource graph. Its reflected scalar binding checker now has a Lean
+soundness proof: accepted original constants, operation output slots and
+simultaneous edge arguments connect normally completed cycles and the zero
+exit to the actual input count. The original resource, selected-SSA and top-level
 model gates remain required. Complete normal control cycles, finite actual VM
 observations, heap execution and general implementation refinement have
 separate scopes in its report.

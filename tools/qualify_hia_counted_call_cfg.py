@@ -11,6 +11,7 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(ROOT))
 
 from tools.hia_counted_call_cfg import PROFILE, MODEL_PATH, THEOREMS, capture, render
+from tools import hia_counted_control_bindings as bindings
 from tools.hia_capability_trace import identity, require, selected_reference_checker
 from tools.qualify_hia_capability_call_cfg_trace import (
     CASES, SOURCE_FILES as RESOURCE_SOURCES, theorem_dependencies as resource_dependencies,
@@ -21,6 +22,7 @@ from tools.qualify_hia_capability_trace import (
 
 SOURCE_FILES = tuple(sorted(set(RESOURCE_SOURCES) | {
     MODEL_PATH, "tools/hia_counted_call_cfg.py", "tools/qualify_hia_counted_call_cfg.py",
+    bindings.MODEL_PATH, "tools/hia_counted_control_bindings.py",
     "tests/test_hia_counted_call_cfg.py",
     *(str(path.relative_to(ROOT)) for path in (ROOT / "hepta").rglob("*.py")),
     *(str(path.relative_to(ROOT)) for path in CASES),
@@ -28,7 +30,8 @@ SOURCE_FILES = tuple(sorted(set(RESOURCE_SOURCES) | {
 LIMITS = [
     "Primitive v8 setup/header/body/finish CFG, public usize counter, exact positive comparison, preserved zero/unit, noncalling returned-loan leaves.",
     "Original Core admission, expanded-body checks and complete resource observer remain mandatory; no acceptance rule or syntax changes.",
-    "Python checks actual SSA operands and simultaneous edge bindings. Its universal refinement is not proved.",
+    "Lean checks the reflected constants, scalar operations, declared output sets and simultaneous edges; its accepted normal control projection refines the counter model.",
+    "The scalar projection allows other normally completed operations to change their declared outputs. Heap/call success and universal Python exporter/evaluator refinement remain separate obligations.",
     "Lean proves decreasing positive counters, bounded prefixes, exact complete cycle counts and absence of infinite positive cycles in the selected model.",
     "Execution describes complete normal cycles. Its existence is not allocation success or successful concrete heap/call execution.",
     "Tick formulas include caller operations/terminators and all leaf entry/body/return events. Finite VM observations are separate evidence.",
@@ -55,12 +58,11 @@ def retained_inventory(output, retained):
     return {str(path.relative_to(output)): identity(expected) for path, expected in retained.items()}
 
 
-def dependencies(log):
-    prefix = "HiaActualCountedLoopControl"
+def dependencies(log, *, prefix="HiaActualCountedLoopControl", expected=THEOREMS):
     found = re.findall(r"^'" + prefix + r"\.([^']+)' depends on axioms: \[([^\]]*)\]$", log, re.M)
     found += [(name, "") for name in re.findall(
         r"^'" + prefix + r"\.([^']+)' does not depend on any axioms$", log, re.M)]
-    require(len(found) == len(THEOREMS) and {name for name, _ in found} == THEOREMS,
+    require(len(found) == len(expected) and {name for name, _ in found} == expected,
             "counted theorem dependency inventory differs")
     result = {name: [p.strip() for p in values.split(",") if p.strip()] for name, values in found}
     require(all(set(values) <= ALLOWED_AXIOMS for values in result.values()), "unexpected counted theorem axioms")
@@ -101,6 +103,7 @@ def qualify(lean, output_directory, *, expected_head=None):
     report = {"schema": "hepta.hia.counted-call-cfg-qualification.v1", "profile": PROFILE,
         "expected_head": expected_head, "ok": False, "status": "started", "cases": [], "limits": LIMITS,
         "claims": {"source_bound_counter_model_kernel_checked": False,
+            "reflected_normal_control_binding_soundness_kernel_checked": False,
             "normal_control_and_resource_paths_composed": False, "actual_finite_vm_tick_observations_passed": False,
             "python_implementation_refinement_proved": False, "heap_or_allocation_success_proved": False,
             "native_execution_or_wall_time_proved": False, "receipt_authorizes_execution": False}}
@@ -143,6 +146,7 @@ def qualify(lean, output_directory, *, expected_head=None):
             report["cases"].append({"source": identity(raw), "function": observation["resource_trace"]["function"],
                 "ticks": observation["ticks"], "resource_theorems": resource_dependencies(log),
                 "counted_theorems": dependencies(log), "proof_sha256": proof_identity["sha256"],
+                "binding_theorems": dependencies(log, prefix="HiaCountedControlBindings", expected=bindings.MODEL_THEOREMS),
                 "process_sha256": process_identity["sha256"],
                 "observation_sha256": observation_identity["sha256"],
                 "actual_vm_observations_sha256": vm_identity["sha256"], "kernel_checked": True})
@@ -165,6 +169,33 @@ def qualify(lean, output_directory, *, expected_head=None):
         report["broken_decrement"] = {"proof": mutation_identity, "process": mutation_process_identity,
             "step_rank_lines": {"start_inclusive": start, "stop_exclusive": stop},
             "observed_error_lines": error_lines, "rejected_at_step_rank": True}
+        first_observation = capture(originals[0])
+        projection = first_observation["control_projection"]
+        program = projection["program"]
+        back_arguments = list(program["backArguments"])
+        back_arguments[program["counter"]] = projection["ssa_slots"][first_observation["control"]["body"]][
+            first_observation["control"]["body_counter"]]
+        require(back_arguments != program["backArguments"], "reviewed backedge mutation did not change its value")
+        original_line = "  backArguments := " + bindings.naturals(program["backArguments"])
+        require(original.count(original_line) == 1, "reviewed original reflected backedge differs")
+        changed_binding = original.replace(original_line, "  backArguments := " + bindings.naturals(back_arguments))
+        binding_mutation = output / "broken-backedge-binding.lean"
+        binding_identity = retain_bytes(binding_mutation, changed_binding.encode("utf-8"), retained)
+        binding_process = run_lean(executable, binding_mutation)
+        binding_process_identity = retain_json(output / "broken-backedge-binding-process.json", binding_process, retained)
+        binding_lines = changed_binding.splitlines()
+        binding_start = next(i for i, line in enumerate(binding_lines, 1)
+                             if line.startswith("theorem actual_control_bindings_checked "))
+        binding_stop = next(i for i, line in enumerate(binding_lines, 1)
+                            if line.startswith("theorem actual_bound_cycle_refines "))
+        binding_errors = [int(line) for line in re.findall(
+            r":(\d+):\d+: error:", binding_process["stdout"] + binding_process["stderr"])]
+        require(binding_process["returncode"] not in (None, 0) and not binding_process["timed_out"]
+                and any(binding_start <= line < binding_stop for line in binding_errors),
+                "unchanged-counter backedge was not rejected at the reflected binding obligation")
+        report["broken_backedge_binding"] = {"proof": binding_identity, "process": binding_process_identity,
+            "binding_obligation_lines": {"start_inclusive": binding_start, "stop_exclusive": binding_stop},
+            "observed_error_lines": binding_errors, "rejected_at_binding_obligation": True}
         require({name: file_digest(ROOT / name) for name in SOURCE_FILES} == sources
                 and checkout_identity(expected_head, required_sources=SOURCE_FILES) == checkout,
                 "counted checker/model/runtime source changed during replay")
@@ -174,9 +205,11 @@ def qualify(lean, output_directory, *, expected_head=None):
         selected_reference_checker()
         report["retained_files"] = retained_inventory(output, retained)
         report["claims"].update(source_bound_counter_model_kernel_checked=True,
+            reflected_normal_control_binding_soundness_kernel_checked=True,
             normal_control_and_resource_paths_composed=True, actual_finite_vm_tick_observations_passed=True)
         report.update(ok=True, status="passed" if expected_head is not None else "development_kernel_checked",
-                      broken_decrement_rejected_at_step_rank=True)
+                      broken_decrement_rejected_at_step_rank=True,
+                      broken_backedge_rejected_at_binding_obligation=True)
     except Exception as error:
         report.update(status="failed", error={"type": type(error).__name__, "message": str(error)})
         write_json(output / "report.json", report)
