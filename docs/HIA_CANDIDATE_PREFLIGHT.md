@@ -66,6 +66,38 @@ Older source fixtures containing only `DISCOVERY_FILES` retain that inventory. A
 
 ## Evidence limits
 
+### Complete discovery-resource observation
+
+`probe --read-discovery-resources` additionally reads every reference in the
+exact live manifest's `profile_manifests` and `resources` maps. The ordinary
+probe keeps its existing manifest-only behavior when this option is absent.
+The additional observation uses the same configured stdio MCP client and
+`hia_read`; it does not select another Worker or install a producer.
+
+Each page must retain the complete issued artifact reference and UTF-8 encoding.
+The probe follows the returned cursor, refuses repeated cursors and empty
+nonterminal pages, and checks SHA-256 over the complete concatenated bytes.
+Profile digests must match the manifest's profile table; any declared catalog
+or implementation identity in their contents must match that same installation.
+Exact reference aliases share one read while retaining all declared names.
+Conflicting IDs or URIs, absent or empty resource/profile maps and mismatched
+profile names fail before observation.
+
+The operation is bounded to 64 declared references, 512 total pages, 65,536 bytes
+per page and eight MiB of complete resource bytes. These are probe bounds, not a
+change to the server's artifact or producer limits. An accepted or unknown read
+returns its exact original arguments, cursor, response and durable owner through
+the existing `observe_original` recovery record. The probe never creates a
+replacement request or converts an incomplete observation into a pass.
+
+The new `discovery-resources.json` output uses
+`hepta.hia.discovery-resource-observation.v1`. It retains each original page,
+all resource references, total byte/page counts and the exact manifest artifact
+identity. The existing preflight report binds this file through its capture
+digest. Its scope is the resources and profiles issued by that manifest; it
+does not recursively follow links inside documents or qualify compiler
+execution, installation activation, device behavior or an old state migration.
+
 Unit tests exercise selection pairing, schema versions, paths, fixed argv and pin rejection. Cross-repository integration uses the selected Runtime's real contract/snapshot helpers, with committed inert worker and MCP protocol fixtures. Those fixtures do not qualify native producer execution, an installed endpoint, a hardware platform or deployment.
 
 A real default-worker manifest comparison additionally checks the production source/resource inventory. Native helper and selfhost installation still require their own actual selected manifest, complete runtime/worker qualification and installed entrypoint evidence. Empty isolated stores do not prove compatibility with old production contexts, leases, operations or rollback state.

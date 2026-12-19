@@ -58,6 +58,9 @@ TRANSPORT = "tools/hia_agent_native_transport.py"
 OWNER_TOOLS = frozenset({"host_list", "effective_config", "process_start", "process_status",
                          "process_read", "process_wait", "process_cancel"})
 MAX_JSON_BYTES = 8 * 1024 * 1024
+MAX_DISCOVERY_RESOURCES = 64
+MAX_DISCOVERY_PAGES = 512
+DISCOVERY_PAGE_BYTES = 65536
 _runtime_root = None
 # Loaded only after the explicitly selected runtime commit is checked. The
 # runtime's contract/snapshot policy is reused, not copied into the language.
@@ -668,7 +671,102 @@ class IncompleteProbe(ValueError):
                          "retry_action": "observe_original"}
 
 
-def probe(candidate, config_path, binary, binary_sha256, full_contract, *, timeout=60):
+def discovery_resources(client, manifest, catalog_sha256):
+    """Read only the manifest's issued resources, retaining exact original pages.
+
+    This is a finite discovery observation, not an evaluation of referenced
+    programs. An incomplete read keeps its original arguments and owner; the
+    caller must observe it instead of issuing a replacement request.
+    """
+    if (type(manifest) is not dict or manifest.get("schema") != "hepta.hia.agent.manifest.v1"
+            or manifest.get("catalog_sha256") != catalog_sha256):
+        raise ValueError("discovery resource manifest differs from the selected catalog")
+    profiles = manifest.get("profiles")
+    groups = {name: manifest.get(name) for name in ("profile_manifests", "resources")}
+    if (type(profiles) is not dict or not profiles
+            or any(type(group) is not dict or not group for group in groups.values())
+            or set(profiles) != set(groups["profile_manifests"])
+            or sum(len(group) for group in groups.values()) > MAX_DISCOVERY_RESOURCES):
+        raise ValueError("complete bounded discovery resource and profile maps required")
+    selected, aliases = {}, {}
+    for group_name, group in groups.items():
+        for name, ref in group.items():
+            if (type(name) is not str or not name or len(name) > 128
+                    or type(ref) is not dict or set(ref) != {"id", "sha256", "uri"}
+                    or any(type(ref[key]) is not str or not ref[key] or len(ref[key]) > 4096
+                           for key in ("id", "uri"))
+                    or type(ref["sha256"]) is not str
+                    or not re.fullmatch(r"[0-9a-f]{64}", ref["sha256"])
+                    or not ref["uri"].startswith("hia://artifacts/")):
+                raise ValueError("discovery resource requires a complete issued artifact reference")
+            if group_name == "profile_manifests":
+                profile = profiles[name]
+                if (type(profile) is not dict or set(profile) != {"id", "sha256"}
+                        or type(profile["id"]) is not str or not profile["id"]
+                        or profile["sha256"] != ref["sha256"]):
+                    raise ValueError("discovery profile differs from its retained resource")
+            key = canonical(ref).decode("utf-8")
+            for identity in ("id", "uri"):
+                alias = (identity, ref[identity])
+                if alias in aliases and aliases[alias] != key:
+                    raise ValueError("discovery resources conflict on an artifact identity")
+                aliases[alias] = key
+            record = selected.setdefault(key, {"artifact": copy.deepcopy(ref), "names": []})
+            record["names"].append(group_name + "/" + name)
+    total_bytes, total_pages, records = 0, 0, []
+    for record in selected.values():
+        ref, cursor, seen, chunks, pages = record["artifact"], None, set(), [], []
+        while True:
+            if total_pages >= MAX_DISCOVERY_PAGES:
+                raise ValueError("discovery resources exceed the total page bound")
+            args = {"catalog_sha256": catalog_sha256, "artifact": ref, "max_bytes": DISCOVERY_PAGE_BYTES}
+            if cursor is not None:
+                args["cursor"] = cursor
+            response = client.call("hia_read", args)
+            if type(response) is not dict or response.get("status") != "completed":
+                raise IncompleteProbe("hia_read", args, response)
+            page = response.get("result")
+            if (type(page) is not dict or page.get("artifact") != ref
+                    or page.get("encoding") != "utf8" or type(page.get("content")) is not str
+                    or "next_cursor" not in page):
+                raise ValueError("discovery resource page is incomplete or bound to another artifact")
+            raw = page["content"].encode("utf-8")
+            total_bytes += len(raw)
+            total_pages += 1
+            if len(raw) > DISCOVERY_PAGE_BYTES or total_bytes > MAX_JSON_BYTES:
+                raise ValueError("discovery resources exceed the page or total byte bound")
+            next_cursor = page["next_cursor"]
+            if next_cursor is not None:
+                if (type(next_cursor) is not str or not next_cursor or len(next_cursor) > 4096
+                        or next_cursor in seen or not raw):
+                    raise ValueError("discovery resource cursor does not make bounded progress")
+                seen.add(next_cursor)
+            pages.append({"arguments": copy.deepcopy(args), "response": copy.deepcopy(response)})
+            chunks.append(raw)
+            if next_cursor is None:
+                break
+            cursor = next_cursor
+        data = b"".join(chunks)
+        if sha256(data) != ref["sha256"]:
+            raise ValueError("complete discovery resource bytes differ from their retained identity")
+        if any(name.startswith("profile_manifests/") for name in record["names"]):
+            value = decode(data)
+            if (type(value) is not dict
+                    or ("catalog_sha256" in value and value["catalog_sha256"] != catalog_sha256)
+                    or ("implementation" in value and value["implementation"] != manifest.get("installation"))):
+                raise ValueError("discovery profile content differs from the selected installation")
+        records.append({**record, "bytes": len(data), "page_count": len(pages), "pages": pages})
+    return {"schema": "hepta.hia.discovery-resource-observation.v1", "status": "completed",
+            "catalog_sha256": catalog_sha256, "installation": copy.deepcopy(manifest.get("installation")),
+            "manifest_canonical_sha256": sha256(canonical(manifest)), "resource_count": len(records),
+            "reference_count": sum(len(record["names"]) for record in records),
+            "total_bytes": total_bytes, "total_pages": total_pages, "resources": records,
+            "scope": "all profile_manifests and resources issued in this exact manifest",
+            "execution_observed": False, "production_deployed": False}
+
+
+def probe(candidate, config_path, binary, binary_sha256, full_contract, *, timeout=60,
+          read_discovery_resources=False):
     """Discover through one configured stdio server and its existing owner."""
     hepta_root = Path(candidate["source"]["hepta"]["root"])
     # Reuse the already-qualified HIA client instead of introducing another
@@ -711,11 +809,20 @@ def probe(candidate, config_path, binary, binary_sha256, full_contract, *, timeo
             raise ValueError("live HIA manifest schema is unsupported")
         worker_manifest = validate_pins(manifest.get("installation"), selection=selection)
         checks = verify_captures(candidate, tools, worker_manifest, full_contract)
+        resources = discovery_resources(client, manifest, pins["catalog_sha256"]) if read_discovery_resources else None
+        if resources is not None:
+            # Bind the observation to the exact retained manifest bytes rather
+            # than relying on a reserialized JSON identity.
+            resources["manifest"] = copy.deepcopy(ref)
+            resources["manifest_sha256"] = sha256(raw)
         transcript = client.protocol_records
     read_pinned(binary, binary_sha256, "runtime binary after probe", 512 * 1024 * 1024)
-    return checks, {"native-tools.json": json_bytes(tools),
-                    "worker-manifest.json": json_bytes(worker_manifest),
-                    "stdio-transcript.json": json_bytes(transcript)}, binary_metadata
+    files = {"native-tools.json": json_bytes(tools),
+             "worker-manifest.json": json_bytes(worker_manifest),
+             "stdio-transcript.json": json_bytes(transcript)}
+    if resources is not None:
+        files["discovery-resources.json"] = json_bytes(resources)
+    return checks, files, binary_metadata
 
 
 def publish(directory, files):
@@ -789,6 +896,8 @@ def main(argv=None):
             item.add_argument("--runtime-binary-sha256", required=True)
             item.add_argument("--timeout-seconds", type=int, default=60, choices=range(1, 3601),
                               metavar="1..3600")
+            item.add_argument("--read-discovery-resources", action="store_true",
+                              help="read every issued manifest resource and profile with complete digest checks")
     args = parser.parse_args(argv)
     try:
         if args.command == "prepare":
@@ -823,7 +932,8 @@ def main(argv=None):
                             "origin": "operator_supplied_captures"}
             else:
                 checks, files, binary_metadata = probe(candidate, args.config, args.runtime_binary,
-                    args.runtime_binary_sha256, contract, timeout=args.timeout_seconds)
+                    args.runtime_binary_sha256, contract, timeout=args.timeout_seconds,
+                    read_discovery_resources=args.read_discovery_resources)
                 evidence = {"origin": "actual_configured_stdio_mcp", "runtime_binary": binary_metadata,
                             "captures": {path: sha256(raw) for path, raw in files.items()}}
             load_candidate(args.candidate, args.candidate_sha256, args.config)

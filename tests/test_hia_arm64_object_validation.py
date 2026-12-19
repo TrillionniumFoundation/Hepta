@@ -19,7 +19,9 @@ import z3
 from hepta import hia_arm64_object_validation as validation
 from hepta.clang_capture import CaptureFailure, CaptureRejected, run_bounded
 from hepta.hia_arm64_object_format import Arm64ObjectUnsupported, bind_arm64_scalar_object
-from hepta.hia_arm64_object_machine import decode_arm64_scalar
+from hepta.hia_arm64_object_machine import (
+    _stack_fault_normalization, decode_arm64_scalar, execute_arm64_scalar,
+)
 from hepta.hia_arm64_scalar import emit_macos_arm64_scalar_object
 from hepta.hia_android_arm64_scalar import emit_android_arm64_scalar_object
 from hepta.hia_machine_aarch64_elf import write_elf_object
@@ -151,8 +153,70 @@ class Arm64SuppliedObjectValidationTests(unittest.TestCase):
         self.assert_validated(result)
         self.assertEqual(result["machine"]["frame_bytes"], 560)
         self.assertEqual(result["machine"]["stack_bytes"], 576)
+        accesses = result["machine"]["memory_accesses"]
+        self.assertEqual(min(row["offset"] for row in accesses), -576)
+        self.assertEqual(max(row["offset"] for row in accesses), -8)
+        self.assertEqual(result["machine"]["stack_fault_normalization"]["actual_decoded_accesses_checked"],
+                         len(accesses))
         too_many = scalar_document("u8", count=6, operations=65, name="scalar")
         self.assertEqual(self.validate(too_many, obj, TARGETS[1])["status"], "unsupported")
+
+    def test_stack_normalization_identity_covers_all_sp_and_admitted_distances(self):
+        context = z3.Context()
+        sp = z3.BitVec("entry_sp", 64, ctx=context)
+        normalized, counterexample, _ = _stack_fault_normalization(
+            [{"offset": -576, "bytes": 8}, {"offset": -8, "bytes": 8}],
+            z3, context, sp, lambda: None)
+        solver = z3.Solver(ctx=context)
+        solver.set(timeout=15000)
+        # No caller assumptions: both SP and the helper's distance are free.
+        solver.add(counterexample)
+        self.assertEqual(solver.check(), z3.unsat)
+        for unsafe_sp in (0, 8, 575, 577):
+            concrete = z3.substitute(normalized, (sp, z3.BitVecVal(unsafe_sp, 64, ctx=context)))
+            self.assertTrue(z3.is_true(z3.simplify(concrete)))
+
+    def test_actual_stack_faults_and_normalization_keep_alignment_and_wrap_failures(self):
+        context = z3.Context()
+        sp = z3.BitVec("entry_sp", 64, ctx=context)
+        initial = tuple(z3.BitVec("entry_x" + str(i), 64, ctx=context) for i in range(31))
+        machine = execute_arm64_scalar(struct.pack("<5I", *(ENTRY + EXIT)),
+                                        z3, context, initial, sp, lambda: None)
+        for value, fault in ((0, True), (8, True), (575, True), (577, True),
+                             (576, False), (592, False), ((1 << 64) - 16, False)):
+            with self.subTest(sp=value):
+                replacement = (sp, z3.BitVecVal(value, 64, ctx=context))
+                for name in ("memory_fault", "normalized_memory_fault"):
+                    observed = z3.simplify(z3.substitute(machine[name], replacement))
+                    self.assertEqual(z3.is_true(observed), fault)
+                    self.assertTrue(z3.is_true(observed) or z3.is_false(observed))
+
+    def test_normalization_checks_every_decoded_access_domain(self):
+        context = z3.Context()
+        sp = z3.BitVec("entry_sp", 64, ctx=context)
+        for row in ({"offset": -584, "bytes": 8}, {"offset": 0, "bytes": 8},
+                    {"offset": -9, "bytes": 8}, {"offset": -16, "bytes": 16}):
+            with self.subTest(access=row), self.assertRaisesRegex(
+                    Arm64ObjectUnsupported, "word-normalization domain"):
+                _stack_fault_normalization([{"offset": -16, "bytes": 8}, row],
+                                            z3, context, sp, lambda: None)
+
+    def test_normalization_counterexample_remains_a_required_memory_obligation(self):
+        original = validation.execute_arm64_scalar
+
+        def changed(*args, **kwargs):
+            model = original(*args, **kwargs)
+            model["memory_fault_normalization_counterexample"] = z3.BoolVal(True, ctx=args[2])
+            return model
+
+        with patch.object(validation, "execute_arm64_scalar", changed):
+            result = self.validate(identity_core(), raw_object(ENTRY + EXIT, TARGETS[1]), TARGETS[1])
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["status"], "unknown")
+        self.assertEqual([row["result"] for row in result["obligations"]], ["sat", "sat"])
+        self.assertEqual(result["error"]["message"], "stack_accesses_within_owned_initialized_frame")
+        self.assertEqual(result["error"]["type"], "StackFaultNormalizationNotEstablished")
+        self.assertTrue(result["obligations"][-1]["stack_normalization_witness"]["identity_counterexample"])
 
     def test_unknown_text_padding_and_additional_object_bytes_are_not_ignored(self):
         for target in TARGETS:

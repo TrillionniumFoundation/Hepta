@@ -71,6 +71,35 @@ class _Address:
     offset: int
 
 
+def _stack_fault_normalization(accesses, z, context, initial_sp, check_deadline):
+    """Retain a fresh universal check of the stack-word normalization.
+
+    Every decoded access is an eight-byte word at SP-d, where d is an aligned
+    constant in [8, 576]. Over *all* 64-bit SP values, the original lower/upper
+    bound, wrap and alignment faults equal SP < 576 or SP % 8 != 0. The returned
+    counterexample formula checks that identity for an arbitrary d; it must be
+    UNSAT in the same memory obligation as the normalized actual-access fault.
+    No caller alignment or nonwrapping assumption is used in the identity.
+    """
+    require(bool(accesses), "stack normalization requires actual decoded accesses")
+    for access in accesses:
+        check_deadline()
+        offset = access["offset"]
+        require(type(offset) is int and -576 <= offset <= -8 and offset % 8 == 0
+                and type(access["bytes"]) is int and access["bytes"] == 8,
+                "decoded stack access is outside the word-normalization domain")
+    bv = lambda value: z.BitVecVal(value, 64, ctx=context)
+    normalized = z.Or(z.ULT(initial_sp, bv(576)), initial_sp & bv(7) != bv(0))
+    distance = z.BitVec("stack_word_distance", 64, ctx=context)
+    domain = z.And(z.UGE(distance, bv(8)), z.ULE(distance, bv(576)),
+                   distance & bv(7) == bv(0))
+    address = initial_sp - distance
+    end = address + bv(8)
+    original = z.Or(z.ULT(address, initial_sp - bv(576)), z.UGT(end, initial_sp),
+                    z.ULT(end, address), address & bv(7) != bv(0))
+    return normalized, z.And(domain, original != normalized), distance
+
+
 def execute_arm64_scalar(text, z, context, initial, initial_sp, check_deadline):
     """Consume decoded supplied words; no producer layout is reconstructed."""
     code = decode_arm64_scalar(text)
@@ -182,8 +211,13 @@ def execute_arm64_scalar(text, z, context, initial, initial_sp, check_deadline):
         end = address + bv(access["bytes"])
         memory_faults.extend((z.ULT(address, initial_sp - bv(576)), z.UGT(end, initial_sp),
                               z.ULT(end, address), address & bv(7) != bv(0)))
+    normalized_memory_fault, normalization_counterexample, distance = _stack_fault_normalization(
+        accesses, z, context, initial_sp, check_deadline)
     return {"result": registers[0], "abi_fault": abi_fault,
             "memory_fault": z.Or(*memory_faults),
+            "normalized_memory_fault": normalized_memory_fault,
+            "memory_fault_normalization_counterexample": normalization_counterexample,
+            "stack_word_distance": distance,
             "termination_fault": z.Or(registers[code[-1].arguments[0]] != initial[30],
                 z.BoolVal(executed_offsets != list(range(0, len(text), 4)), ctx=context)),
             "decoded": code, "frame_bytes": frame, "stack_bytes": frame + 16,

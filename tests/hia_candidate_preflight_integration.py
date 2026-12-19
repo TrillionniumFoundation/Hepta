@@ -599,8 +599,22 @@ class CandidateIntegration(unittest.TestCase):
         self.assertFalse(report["entrypoint_observed"])
         self.assertFalse(report["binary_build_provenance_attested"])
 
-    def stdio_fixture(self, pins, *, pending=False, corrupt=False):
-        manifest = preflight.canonical({"schema": "hepta.hia.agent.manifest.v1", "installation": pins})
+    def stdio_fixture(self, pins, *, pending=False, corrupt=False, resources=False):
+        value = {"schema": "hepta.hia.agent.manifest.v1", "installation": pins}
+        documents = {}
+        if resources:
+            profile = preflight.canonical({"schema": "fixture-profile", "implementation": pins,
+                                           "catalog_sha256": pins["catalog_sha256"]}).decode()
+            guide = "A complete protocol-fixture discovery resource.\n" * 2000
+            profile_ref = {"id": "fixture-profile", "sha256": preflight.sha256(profile.encode()),
+                           "uri": "hia://artifacts/fixture-profile"}
+            guide_ref = {"id": "fixture-guide", "sha256": preflight.sha256(guide.encode()),
+                         "uri": "hia://artifacts/fixture-guide"}
+            documents = {profile_ref["id"]: profile, guide_ref["id"]: guide}
+            value.update(catalog_sha256=pins["catalog_sha256"],
+                         profiles={"backend": {"id": "fixture-backend", "sha256": profile_ref["sha256"]}},
+                         profile_manifests={"backend": profile_ref}, resources={"guide": guide_ref})
+        manifest = preflight.canonical(value)
         ref = {"id": "fixture-manifest", "sha256": preflight.sha256(manifest),
                "uri": "hia://artifacts/fixture-manifest"}
         if corrupt:
@@ -613,6 +627,7 @@ tools = {self.tools!r}
 ref = {ref!r}
 pins = {pins!r}
 manifest = {manifest.decode()!r}
+documents = {documents!r}
 for line in sys.stdin:
     request = json.loads(line)
     if "id" not in request: continue
@@ -624,6 +639,14 @@ for line in sys.stdin:
         name = request["params"]["name"]
         payload = ({{"catalog_sha256":pins["catalog_sha256"],"manifest":ref}}
             if name == "hia_describe" else {{"artifact":ref,"encoding":"utf8","content":manifest,"next_cursor":None}})
+        if name == "hia_read" and request["params"]["arguments"]["artifact"]["id"] in documents:
+            args = request["params"]["arguments"]
+            text = documents[args["artifact"]["id"]]
+            offset = int(args.get("cursor", "0"))
+            content = text[offset:offset + args["max_bytes"]]
+            end = offset + len(content)
+            payload = {{"artifact": args["artifact"], "encoding": "utf8", "content": content,
+                       "next_cursor": str(end) if end < len(text) else None}}
         domain = {{"contract_version":"hepta.hia.agent-native.v1","request_id":"fixture",
                    "status":"completed","result":payload}}
         if {pending!r}:
@@ -645,6 +668,24 @@ for line in sys.stdin:
         calls = [item["request"]["params"]["name"] for item in preflight.decode(files["stdio-transcript.json"])
                  if item["request"]["method"] == "tools/call"]
         self.assertEqual(calls, ["hia_describe", "hia_read"])
+
+    def test_stdio_probe_option_reads_complete_profiles_and_paginated_resources(self):
+        candidate, directory, _ = self.retained_candidate()
+        pins = candidate["source_pair"]["installation"]
+        binary = self.stdio_fixture(pins, resources=True)
+        checks, files, _ = preflight.probe(candidate, directory / "runtime-config.json", binary,
+            preflight.sha256(binary.read_bytes()), self.contract, timeout=3, read_discovery_resources=True)
+        report = preflight.decode(files["discovery-resources.json"])
+        self.assertEqual(report["status"], "completed")
+        self.assertEqual(report["resource_count"], 2)
+        self.assertEqual(report["total_pages"], 3)
+        self.assertEqual(report["installation"], pins)
+        self.assertEqual(report["manifest"]["sha256"], report["manifest_sha256"])
+        self.assertEqual(checks["hia_tool_count"], 12)
+        self.assertFalse(report["execution_observed"])
+        calls = [item["request"]["params"]["name"] for item in preflight.decode(files["stdio-transcript.json"])
+                 if item["request"]["method"] == "tools/call"]
+        self.assertEqual(calls, ["hia_describe"] + ["hia_read"] * 4)
 
     def test_selected_stdio_capture_preserves_the_four_pin_contract(self):
         self.select_leaf_profile(helpers=True)

@@ -255,12 +255,20 @@ def _validate(source, object_bytes, target, budget, query_directory):
             "instructions_executed": machine["instructions_executed"],
             "frame_bytes": machine["frame_bytes"], "stack_bytes": machine["stack_bytes"],
             "memory_accesses": machine["memory_accesses"],
+            "stack_fault_normalization": {
+                "schema": "hepta.hia.arm64-stack-word-normalization.v1",
+                "actual_decoded_accesses_checked": len(machine["memory_accesses"]),
+                "word_bytes": 8, "distance_min": 8, "distance_max": 576,
+                "equivalence_counterexample_in_memory_obligation": True,
+                "equivalence_uses_caller_preconditions": False},
             "modeled_integer_contract": ["x0 full zero-extended result", "x18", "x19-x29", "SP", "restored LR"],
             "body_frame_record_access_forbidden": True, "full_text_consumed": True,
             "entry_argument_high_bits_arbitrary": True}
         obligations = (
             ("caller_precondition_is_satisfiable", assumptions, "sat"),
-            ("stack_accesses_within_owned_initialized_frame", z.And(assumptions, machine["memory_fault"]), "unsat"),
+            ("stack_accesses_within_owned_initialized_frame", z.Or(
+                machine["memory_fault_normalization_counterexample"],
+                z.And(assumptions, machine["normalized_memory_fault"])), "unsat"),
             ("integer_callee_state_and_sp_preserved", z.And(assumptions, machine["abi_fault"]), "unsat"),
             ("complete_straight_line_returns_to_restored_lr", z.And(assumptions, machine["termination_fault"]), "unsat"),
             ("full_x0_equals_zero_extended_core_result", z.And(assumptions, machine["result"] != expected), "unsat"),
@@ -301,11 +309,21 @@ def _validate(source, object_bytes, target, budget, query_directory):
                 if wanted == "unsat":
                     row["witness"].update(expected_x0=model.eval(expected, model_completion=True).as_long(),
                                           actual_x0=model.eval(machine["result"], model_completion=True).as_long())
+                    if name == "stack_accesses_within_owned_initialized_frame":
+                        row["stack_normalization_witness"] = {
+                            "distance": model.eval(machine["stack_word_distance"], model_completion=True).as_long(),
+                            "identity_counterexample": z.is_true(model.eval(
+                                machine["memory_fault_normalization_counterexample"], model_completion=True)),
+                            "normalized_memory_fault": z.is_true(model.eval(
+                                machine["normalized_memory_fault"], model_completion=True))}
             progress()
             budget.check()
             if str(outcome) != wanted:
-                result.update(status="refuted" if outcome == z.sat and wanted == "unsat" else "unknown",
-                              error={"type": "ObligationNotEstablished", "message": name})
+                normalization_failed = row.get("stack_normalization_witness", {}).get("identity_counterexample") is True
+                result.update(status=("refuted" if outcome == z.sat and wanted == "unsat"
+                                      and not normalization_failed else "unknown"),
+                              error={"type": ("StackFaultNormalizationNotEstablished" if normalization_failed
+                                               else "ObligationNotEstablished"), "message": name})
                 break
         result["solver_after"] = _solver_identity(z, budget)
         result["checker_after"] = _checker_identity(budget)

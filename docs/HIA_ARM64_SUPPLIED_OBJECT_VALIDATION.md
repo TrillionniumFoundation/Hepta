@@ -96,6 +96,44 @@ query records the structural path and restored-LR model; it is not a separate
 hardware termination theorem. All original queries, expected answers, actual
 answers, durations, unknown reasons and available witnesses are retained.
 
+### Stack-fault normalization checked on every validation
+
+The decoder retains every actual access and checks each concrete distance
+`d = -offset`: eight-byte words require `8 <= d <= 576` and `d % 8 == 0`.
+These bounds follow from the decoded frame-record operations and the original
+local-frame checks. They do not change the admitted instructions or frame size.
+
+Let `s` be the arbitrary 64-bit entry SP, with all additions and subtractions
+below interpreted modulo `2^64`. The original fault for one word is
+
+```text
+a = s - d; e = a + 8
+F(s,d) = (a <u s - 576) or (e >u s) or (e <u a) or (a & 7 != 0)
+N(s)   = (s <u 576) or (s & 7 != 0)
+```
+
+For every admitted distance, `F(s,d) = N(s)` for **all** SP values, including
+underflowing and unaligned values. The second obligation now searches for either
+an error in that identity at an arbitrary admitted symbolic distance, or the
+normalized stack fault under the unchanged caller precondition `A(s)`:
+
+```text
+(8 <=u d <=u 576 and d & 7 == 0 and F(s,d) != N(s))
+or (A(s) and N(s))
+```
+
+An UNSAT answer therefore re-establishes both the normalization identity and
+the original actual-access property during the current validation. The identity
+branch has no caller precondition. Every actual access is checked against its
+distance domain before this query is made; the full access record, initialization
+checks, original per-access fault expression and decoded instruction count remain
+available in the machine model. This avoids solving a large disjunction of
+equivalent 64-bit offset comparisons at maximum frame size. There are still five
+obligations, one shared deadline and the same pinned solver. An unknown answer or
+a normalization counterexample prevents acceptance. An identity counterexample
+is recorded as a validator-normalization failure with status `unknown`, including
+its symbolic distance; it is not reported as a refutation of the supplied Core.
+
 The source controls include a five-instruction u64 identity object with no
 local slots, which the canonical ARM producer does not emit. Its acceptance
 tests the consumer's semantic reasoning rather than byte equality. The same
