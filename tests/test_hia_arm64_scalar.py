@@ -234,6 +234,125 @@ class MacOSArm64ScalarSourceTests(unittest.TestCase):
 
 
 
+class DarwinMappingObservationSourceTests(unittest.TestCase):
+    """Mutated observation controls; these synthetic rows never qualify a Mac."""
+
+    def setUp(self):
+        from tools.qualify_hia_macos_arm64_scalar import validate_observer
+        self.validate = validate_observer
+        self.workload = [{"cases": [{"expected": value}]} for value in (7, 9)]
+        self.texts = [bytes.fromhex("c0035fd6"), bytes.fromhex("c0035fd6")]
+
+    def rows(self):
+        result = []
+        for phase in ("before", "after"):
+            for index, code in enumerate(self.texts):
+                result += [
+                    ["mapping", str(index), phase, str(4100 + index * 4), "4096",
+                     "4096", "4096", "5", "7", "0", "1", "0", "1"],
+                    ["text", str(index), phase, code.hex()],
+                ]
+            if phase == "before":
+                for index, value in enumerate((7, 9)):
+                    registers = [value, 0x8000, 0x8000,
+                                 *[0x13579bdf24680000 | i for i in range(19, 30)],
+                                 0x1234, 0x1234]
+                    result.append(["case", str(index), f"{value:016x}",
+                                   *[f"{word:016x}" for word in registers]])
+        return result
+
+    def check(self, rows):
+        return self.validate("\n".join(" ".join(row) for row in rows) + "\n",
+                             self.workload, self.texts, True)
+
+    def test_reports_actual_darwin_fields_without_page_privacy_claim(self):
+        result = self.check(self.rows())
+        self.assertTrue(result["mac_loaded_mapping_permissions_observed"])
+        mapping = result["mac_mapping_observation"]
+        self.assertTrue(mapping["complete_function_ranges"])
+        self.assertTrue(mapping["current_read_execute_nonwritable"])
+        self.assertTrue(mapping["basic_shared_false"])
+        self.assertEqual(mapping["inheritance"], "VM_INHERIT_COPY")
+        self.assertTrue(mapping["region_identity_equal_before_after"])
+        self.assertTrue(mapping["maximum_protection_can_include_write"])
+        self.assertFalse(mapping["physical_page_exclusivity_proved"])
+        self.assertFalse(mapping["linux_proc_maps_private_equivalence_claimed"])
+        self.assertEqual(mapping["records"]["before"][0]["object_offset"], 0)
+        self.assertEqual(mapping["records"]["before"][0]["extended_share_mode_name"], "SM_COW")
+
+    def test_refuses_wrong_actual_permissions_sharing_inheritance_or_range(self):
+        mutations = [(3, "0"), (3, "4101"), (4, "0"), (5, "4108"),
+                     (6, "0"), (6, "4"), (7, "3"), (7, "7"),
+                     (8, "1"), (8, "15"), (9, "1"), (10, "0"),
+                     (10, "2"), (12, "0"), (12, "9"),
+                     (3, str(1 << 64)), (6, str((1 << 64) - 1)),
+                     (11, "-1"), (11, "00"), (11, "+0")]
+        for column, value in mutations:
+            with self.subTest(column=column, value=value):
+                rows = self.rows()
+                for row in rows:
+                    if row[:2] == ["mapping", "0"]:
+                        row[column] = value
+                with self.assertRaises(ValueError):
+                    self.check(rows)
+
+    def test_refuses_changed_region_identity_even_when_both_ranges_are_rx(self):
+        for column, value in [(3, "4104"), (4, "8192"), (5, "4092"),
+                              (6, "8192"), (8, "5"), (11, "4096")]:
+            with self.subTest(column=column):
+                rows = self.rows()
+                next(row for row in rows if row[:3] == ["mapping", "0", "after"])[column] = value
+                with self.assertRaisesRegex(ValueError, "same actual Mach region"):
+                    self.check(rows)
+
+    def test_keeps_dynamic_extended_object_sharing_as_a_separate_fact(self):
+        rows = self.rows()
+        next(row for row in rows if row[:3] == ["mapping", "0", "after"])[12] = "4"
+        mapping = self.check(rows)["mac_mapping_observation"]
+        self.assertEqual(mapping["records"]["before"][0]["extended_share_mode_name"], "SM_COW")
+        self.assertEqual(mapping["records"]["after"][0]["extended_share_mode_name"], "SM_SHARED")
+        self.assertTrue(mapping["basic_shared_false"])
+        self.assertFalse(mapping["physical_page_exclusivity_proved"])
+
+    def test_refuses_legacy_missing_duplicate_or_reordered_observations(self):
+        original = self.rows()
+        variants = []
+        legacy = deepcopy(original)
+        for row in legacy:
+            if row[0] == "mapping":
+                del row[9:]
+        variants.append(legacy)
+        variants.append(original[1:])
+        variants.append(original + [original[0]])
+        swapped = deepcopy(original)
+        swapped[0], swapped[1] = swapped[1], swapped[0]
+        variants.append(swapped)
+        moved = deepcopy(original)
+        moved.insert(0, moved.pop(6))
+        variants.append(moved)
+        swapped_cases = deepcopy(original)
+        swapped_cases[4], swapped_cases[5] = swapped_cases[5], swapped_cases[4]
+        variants.append(swapped_cases)
+        for index, rows in enumerate(variants):
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                self.check(rows)
+
+    def test_refuses_changed_loaded_bytes_and_noncanonical_register_output(self):
+        for row_index, column, value in [(1, 3, "c0035fd7"), (1, 3, "C0035FD6"),
+                                          (4, 2, "7"), (4, 3, "-000000000000007"),
+                                          (4, 4, "0000000000008001")]:
+            rows = self.rows()
+            rows[row_index][column] = value
+            with self.subTest(row=row_index, column=column), self.assertRaises(ValueError):
+                self.check(rows)
+
+    def test_linux_reference_does_not_acquire_mach_observation_claims(self):
+        output = "case 0 0000000000000007\ncase 1 0000000000000009\n"
+        result = self.validate(output, self.workload, [b"", b""], False)
+        self.assertFalse(result["mac_loaded_mapping_permissions_observed"])
+        self.assertIsNone(result["mac_mapping_observation"])
+
+
 class CoreObjectTargetDispatchSourceTests(unittest.TestCase):
     """Public explicit dispatch emits real objects without executing ARM code."""
 

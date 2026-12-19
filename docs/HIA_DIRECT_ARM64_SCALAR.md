@@ -123,6 +123,45 @@ linking and 20 seconds for execution. The existing Darwin guardian-backed
 capture is retained, including its Python 3.13+ waitid requirement. No
 detached-descendant containment or general machine-code safety is asserted.
 
+### Darwin mapping facts in qualification v2
+
+The original v1 observer already used `mach_vm_region` to check that each
+whole function lay in a current read/execute, nonwritable region, before and
+after the calls. Qualification v2 retains that check and records the additional
+Darwin facts needed to describe the mapping precisely. It reads
+`VM_REGION_BASIC_INFO_64` and `VM_REGION_EXTENDED_INFO` from the actual running
+process for each function in each phase. Both calls must return their complete
+SDK-defined structures and the same region extent and current protection.
+The whole function must fit in that observed region; a split region is refused.
+
+The basic entry must report `shared == 0` and `inheritance == VM_INHERIT_COPY`.
+The parser binds the function address, loaded image base, region address and
+size, current and maximum protection, basic shared flag, inheritance and
+object offset across the before/after observations. It also requires the
+complete original order: each mapping and text observation, all calls, then
+each mapping and text observation again. Missing, reordered, duplicate,
+legacy-format or changed-region observations refuse qualification.
+
+These are platform-specific observations. The basic entry's shared flag and
+copy inheritance do not prove exclusive ownership of physical pages. Darwin's
+extended `share_mode` describes backing objects/pages and can change with VM
+internals; both actual values and their SDK names are retained separately.
+They are not substituted for the basic shared flag or asserted equivalent to
+Linux `/proc/self/maps` private mappings. The report therefore uses the
+structured `mac_mapping_observation` fields and explicitly leaves physical-page
+exclusivity and Linux private-mapping equivalence unproved. Current protection
+must be RX; a maximum protection that also permits write is reported, so the
+result does not imply that permission can never be changed later. Inheritance
+is an observed kernel attribute; this qualification does not perform a fork.
+
+The API fields and constants are defined by Apple's
+[vm_region.h](https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/mach/vm_region.h)
+and [vm_inherit.h](https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/mach/vm_inherit.h).
+Actual qualification compiles against the selected installed SDK. Source
+controls mutate complete synthetic observations to test refusal boundaries;
+they cannot establish native execution. Existing v1 raw reports retain their
+original schema and scope and are not upgraded to v2 by reinterpretation.
+
 Prepare fixtures once, then transfer those exact files and use distinct fresh
 output directories with the two explicit modes:
 

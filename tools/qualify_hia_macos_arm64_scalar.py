@@ -17,6 +17,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import struct
 import sys
@@ -247,6 +248,7 @@ def validate_observer(output, workload, texts, mac):
     require(len(case_lines) == len(expected), "complete case output")
     for index, (row, value) in enumerate(zip(case_lines, expected)):
         require(len(row) == (19 if mac else 3) and row[:2] == ["case", str(index)]
+                and all(re.fullmatch(r"[0-9a-f]{16}", word) for word in row[2:])
                 and int(row[2], 16) == value, "actual normalized scalar return")
         if mac:
             observation = [int(word, 16) for word in row[3:]]
@@ -258,27 +260,76 @@ def validate_observer(output, workload, texts, mac):
     text_lines = [line.split() for line in lines if line.startswith("text ")]
     mapping_lines = [line.split() for line in lines if line.startswith("mapping ")]
     require(len(lines) == len(case_lines) + len(text_lines) + len(mapping_lines), "no unparsed observer output")
+    mapping_observation = None
     if mac:
+        require(len(workload) == len(texts) and texts and all(texts), "whole target text inventory")
         require(len(text_lines) == len(texts) * 2 and len(mapping_lines) == len(texts) * 2,
                 "complete pre/post loaded-code observations")
+        ordered, before, records = [], [], {"before": [], "after": []}
+        fields = ("function_address", "image_base", "region_start", "region_size",
+                  "protection", "max_protection", "basic_shared", "inheritance",
+                  "object_offset", "extended_share_mode")
+        share_modes = {1: "SM_COW", 2: "SM_PRIVATE", 3: "SM_EMPTY", 4: "SM_SHARED",
+                       5: "SM_TRUESHARED", 6: "SM_PRIVATE_ALIASED",
+                       7: "SM_SHARED_ALIASED", 8: "SM_LARGE_PAGE"}
         for phase in ("before", "after"):
             for index, code in enumerate(texts):
                 rows = [row for row in text_lines if row[1:3] == [str(index), phase]]
-                require(len(rows) == 1 and len(rows[0]) == 4 and bytes.fromhex(rows[0][3]) == code,
+                require(len(rows) == 1 and rows[0] == ["text", str(index), phase, code.hex()],
                         "exact loaded bytes before and after calls")
                 mappings = [row for row in mapping_lines if row[1:3] == [str(index), phase]]
-                require(len(mappings) == 1 and len(mappings[0]) == 9, "one mapping observation")
-                _, _, _, pointer, base, start, size, prot, maximum = mappings[0]
-                pointer, base, start, size, prot, maximum = map(int, (pointer, base, start, size, prot, maximum))
-                require(base > 0 and start <= pointer and pointer + len(code) <= start + size
-                        and prot == 5 and maximum & prot == prot, "actual RX loaded-code mapping")
+                require(len(mappings) == 1 and len(mappings[0]) == 13, "one complete Mach mapping observation")
+                values = mappings[0][3:]
+                require(all(re.fullmatch(r"0|[1-9][0-9]*", word) and len(word) <= 20 for word in values),
+                        "canonical bounded Mach mapping integers")
+                values = tuple(map(int, values))
+                require(all(value < 1 << 64 for value in values), "64-bit Mach mapping facts")
+                pointer, base, start, size, prot, maximum, shared, inheritance, offset, share_mode = values
+                require(base > 0 and pointer > 0 and start > 0 and size > 0
+                        and pointer % 4 == 0 and pointer + len(code) < 1 << 64
+                        and start + size < 1 << 64 and start <= pointer
+                        and pointer + len(code) <= start + size
+                        and prot == 5 and maximum in (5, 7), "actual whole RX loaded-code mapping")
+                require(shared == 0 and inheritance == 1,
+                        "actual nonshared Mach entry and VM_INHERIT_COPY")
+                require(share_mode in share_modes, "known observed Darwin extended share mode")
+                # The extended share mode describes backing objects/pages and
+                # can change as VM internals change. Entry identity below binds
+                # the address/range/protections/shared flag/inheritance/offset.
+                identity = values[:-1]
+                if phase == "before":
+                    before.append(identity)
+                else:
+                    require(identity == before[index], "same actual Mach region before and after calls")
+                record = {"target_index": index, **dict(zip(fields, values)),
+                          "extended_share_mode_name": share_modes[share_mode]}
+                records[phase].append(record)
+                ordered.extend((mappings[0], rows[0]))
+            if phase == "before":
+                ordered.extend(case_lines)
+        require([line.split() for line in lines] == ordered,
+                "exact mappings/text before, calls, mappings/text after observation order")
+        mapping_observation = {
+            "api": "mach_vm_region: VM_REGION_BASIC_INFO_64 and VM_REGION_EXTENDED_INFO",
+            "complete_function_ranges": True, "current_read_execute_nonwritable": True,
+            "basic_shared_false": True, "inheritance": "VM_INHERIT_COPY",
+            "region_identity_equal_before_after": True,
+            "region_identity_fields": list(fields[:-1]),
+            "extended_share_mode_scope": "Darwin backing-object/page sharing fact; recorded in each phase",
+            "physical_page_exclusivity_proved": False,
+            "linux_proc_maps_private_equivalence_claimed": False,
+            "maximum_protection_can_include_write": any(r["max_protection"] & 2 for r in records["before"]),
+            "records": records,
+        }
     else:
         require(not text_lines and not mapping_lines, "Linux reference does not claim Mac byte custody")
     return {"cases": len(expected), "programs": len(workload),
             "all_expected_results": True, "mac_integer_abi_observed": mac,
             "mac_observed_registers": ["x0", "x18", *["x" + str(i) for i in range(19, 30)], "sp"] if mac else [],
             "fp_simd_registers_observed": False, "whole_abi_formally_proved": False,
-            "mac_actual_loaded_bytes_equal_before_after": mac}
+            "mac_actual_loaded_bytes_equal_before_after": mac,
+            "mac_loaded_mapping_permissions_observed": mac,
+            "mac_mapping_observation": mapping_observation}
 
 
 def main(argv=None):
@@ -321,7 +372,7 @@ def main(argv=None):
     require(not retained_mode or sys.dont_write_bytecode, "retained consumer requires Python -B")
     require(not args.output.resolve().is_relative_to(source), "keep evidence outside source tree")
     args.output.mkdir(parents=True, exist_ok=False)
-    report = {"schema": "hepta.hia.macos-arm64-scalar-native-qualification.v1",
+    report = {"schema": "hepta.hia.macos-arm64-scalar-native-qualification.v2",
               "status": "STARTED", "mode": args.mode, "python": sys.version,
               "platform": platform.platform(), "source_root": str(source), "commands": [],
               "self_hosted": False, "refinement_proof": False, "whole_release_qualified": False,
