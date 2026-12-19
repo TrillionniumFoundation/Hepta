@@ -23,7 +23,7 @@ FIXED_AUTHORING_SHA256 = "bbd3276ef079fed7440995fd012f9951d6acc117a24c30895337de
 
 
 def fixed_source_program(v5):
-    """Freeze only the fixed V5 name reader; keep the ordinary compiler current."""
+    """Restore fixed V5 authoring boundaries; keep the ordinary compiler current."""
     raw = (HERE / "fixed_v5_authoring.json").read_bytes()
     if sha256(raw).hexdigest() != FIXED_AUTHORING_SHA256:
         raise ValueError("fixed V5 authoring fragment identity differs")
@@ -40,6 +40,35 @@ def fixed_source_program(v5):
         if source.count(current) != 1:
             raise ValueError("one current V5 authoring function required")
         source = source.replace(current, fragment.rstrip("\n"), 1)
+
+    # The fixed V5 producer predates the two equivalent unsigned byte-range
+    # rewrites in identifier. Restore only those known predicates for this
+    # historical authoring path, not the whole current function. The final
+    # complete-source byte/hash comparison still rejects all other drift.
+    definitions = {node.name: node for node in ast.parse(source).body}
+    node = definitions.get("identifier")
+    if not isinstance(node, ast.FunctionDef):
+        raise ValueError("one current V5 identifier function required")
+    current = ast.get_source_segment(source, node)
+    if source.count(current) != 1:
+        raise ValueError("one current V5 identifier function required")
+    ranges = (
+        ("if ((c | 32) - 97) < 26 or c == 95:",
+         "if (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or c == 95:"),
+        ("if i != 0 and (c - 48) < 10:",
+         "if i != 0 and c >= 48 and c <= 57:"),
+    )
+    original = all(current.count(old) == 1 and current.count(new) == 0
+                   for new, old in ranges)
+    optimized = all(current.count(new) == 1 and current.count(old) == 0
+                    for new, old in ranges)
+    if not original and not optimized:
+        raise ValueError("original V5 authoring no longer reproduces the fixed source")
+    if optimized:
+        restored = current
+        for new, old in ranges:
+            restored = restored.replace(new, old, 1)
+        source = source.replace(current, restored, 1)
     return source
 
 
