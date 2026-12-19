@@ -1,4 +1,4 @@
-"""Actual hosted ARM object production through the eleven-tool Agent boundary.
+"""Actual hosted ARM object production through the versioned Agent boundary.
 
 These source controls emit and inspect real objects. They do not execute ARM
 instructions, run an SMT solver, qualify a device, or invent a native receipt.
@@ -89,7 +89,7 @@ class HostedScalarProducerTests(unittest.TestCase):
         for profile, target, fmt in ((MACOS_PROFILE, "arm64-apple-macos13", "MACHO64"),
                                      (ANDROID_PROFILE, "aarch64-linux-android", "ELF64")):
             with self.subTest(profile=profile), self.selected(profile) as (service, session):
-                self.assertEqual(len(service.tools), 12)
+                self.assertEqual(len(service.tools), 15)
                 backend = session.read_json(session.manifest["profile_manifests"]["backend"])
                 target_body = session.read_json(session.manifest["profile_manifests"]["target"])
                 validation = session.read_json(session.manifest["profile_manifests"]["validation"])
@@ -406,14 +406,14 @@ class HostedScalarProducerTests(unittest.TestCase):
                 arguments = self.emit_arguments(session, candidate, receipt)
                 arguments["hosted_scalar_object_" + name] = "caller-must-not-select"
                 self.assertEqual(self.refuse(service, "hia_emit", arguments)["error"]["code"], "E_HIA_SCHEMA")
-            self.assertEqual(len(service.tools), 12)
+            self.assertEqual(len(service.tools), 15)
 
     def test_bootstrap_from_public_discovery_without_a_client_catalog_checkout(self):
         from tests.test_hia_agent_tool_discovery import DiscoveredClient
         for profile in PROFILES:
             with self.subTest(profile=profile), self.selected(profile) as (service, _):
                 client = DiscoveredClient(service.call)
-                self.assertEqual(len(client.tools), 12)
+                self.assertEqual(len(client.tools), 15)
                 example = json.loads(client.read(client.manifest["resources"]["examples"]))
                 frozen = client.call("hia_context", client.arguments(
                     compiler_profile=client.profiles["compiler"], target_profile=client.profiles["target"],
