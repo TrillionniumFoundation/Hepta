@@ -133,7 +133,9 @@ class ToolDiscoveryTests(unittest.TestCase):
         self.assertEqual(client.manifest["resources"]["tool_catalog"]["sha256"],
                          client.catalog_sha256)
         self.assertEqual(client.manifest["consumer_api"],
-                         "HIAAgentService.acquire_slot/invoke_lease/release_slot")
+                         "HIAAgentService.acquire_slot/invoke_lease/release_slot; "
+                         "hepta.hia.slot-consumer.v1 tools hia_slot_acquire/hia_slot_invoke/hia_slot_release "
+                         "retain the original same-key request and lease; owned byte snapshots only")
         self.assertIn("expected 0/0", client.manifest["initial_slot"])
         catalog_reads = [record for record in client.records if record["tool"] == "hia_read"
             and record["arguments"]["artifact"] == client.manifest["resources"]["tool_catalog"]]
