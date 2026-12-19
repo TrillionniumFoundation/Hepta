@@ -134,12 +134,22 @@ The observed public result must equal the independent ordinary invocation.
 
 The actual header counters then supply four finite Lean `Trace` witnesses
 per case, with exactly the original 0, 1, 3 and 17 counts in that order.
+The same observed transitions also construct four `Execution` witnesses.
+Each witness includes the source-derived base and cycle cost and the actual
+number of retained VM events. Its final tick index is read from the original
+observation, rather than filled with the predicted formula. The kernel checks
+every cycle constructor and its final event total, then applies
+`execution_ticks` to obtain the exact source-bound formula for that execution.
 The public value types, result summary, word width and report scope are checked
-as well. Two additional theorem
+as well. Four additional theorem
 diagnostics establish these observed decreasing traces and their completed
-cycle counts. The qualifier retains every observation and generated witness;
+cycle counts, normal executions and exact tick formulas. The qualifier retains
+every observation and generated witness;
 changing a witnessed transition from `3 → 2` to `3 → 3` must fail at the
-finite witness in the original Lean kernel. This adds a direct check between
+finite witness in the original Lean kernel. A separate negative control changes
+only the observed tick index of the three-cycle `Execution` witness by one,
+preserving its source costs and all transition proof terms; Lean must reject
+the changed declaration. This adds a direct check between
 these concrete interpreter executions and the counter relation. General
 evaluator refinement, all-input execution success and heap semantics remain
 separate proof obligations. Profile instrumentation has overhead, so these
@@ -152,12 +162,13 @@ qualification's trusted base; the observer is not an isolation boundary.
 Both original resource cases and their nine resource theorem diagnostics
 remain mandatory. Each case also requires the original six counter theorem
 diagnostics, five concrete binding/composition diagnostics and ten generic
-binding-model diagnostics and two finite observed-VM diagnostics, with exactly the expected identities and original
+binding-model diagnostics and four finite observed-VM diagnostics, with exactly the expected identities and original
 standard-axiom allowlist. A deliberately changed model that leaves the counter
 unchanged must be rejected by Lean at `step_rank`. A second mutation returns
 the unchanged incoming counter on the actual reflected backedge; the kernel
 must reject it at `actual_control_bindings_checked`. The observed transition
-mutation must fail at its finite witness. All use the unchanged
+mutation must fail at its finite witness, and the changed tick total must fail
+at its finite `Execution` declaration. All use the unchanged
 60-second per-process limit.
 
 The replay binds the exact clean commit, full required source set, original

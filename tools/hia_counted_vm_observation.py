@@ -18,7 +18,10 @@ SCHEMA = "hepta.hia.counted-original-vm-observation.v1"
 MAX_EVENTS = 16384
 MAX_FRAMES = 512
 MAX_BYTES = 8 << 20
-MODEL_THEOREMS = frozenset({"observed_counter_traces", "observed_complete_cycle_counts"})
+MODEL_THEOREMS = frozenset({
+    "observed_counter_traces", "observed_complete_cycle_counts",
+    "observed_execution_traces", "observed_execution_tick_counts",
+})
 
 
 def _default_value(node):
@@ -371,11 +374,12 @@ def validate(source, observation):
 
 
 def render(source, observations):
-    """Build finite Lean witnesses from the actual observed header counters."""
+    """Bind original counter traces and exact observed ticks to normal executions."""
     require(type(observations) is list and len(observations) == 4,
             "the original four normal VM samples are required")
     lines = ["namespace HiaObservedVmCountedControl", "open HiaCountedLoopControl"]
     names, propositions, counts = [], [], []
+    execution_names, executions, tick_counts = [], [], []
     for index, observation in enumerate(observations):
         summary = validate(source, observation)
         require(summary == observation["control_summary"], "retained VM control summary changed")
@@ -390,10 +394,27 @@ def render(source, observations):
         names.append(name)
         propositions.append(proposition)
         counts.append(f"{count} = {values[0]}")
+        base, period = source["ticks"]["base"], source["ticks"]["period"]
+        ticks = summary["actual_ticks"]
+        execution_name = name + "_execution"
+        execution = f"Execution {1 << 64} {base} {period} {values[0]} {ticks}"
+        execution_proof = "Execution.finish"
+        for before, after in reversed(list(zip(values, values[1:]))):
+            execution_proof = (
+                f"Execution.cycle (by unfold Step; decide : Step {1 << 64} {before} {after}) "
+                f"({execution_proof})")
+        lines += [f"theorem {execution_name} : {execution} := {execution_proof}"]
+        execution_names.append(execution_name)
+        executions.append(execution)
+        tick_counts.append(f"{ticks} = {base} + {values[0]} * {period}")
     lines += ["theorem observed_counter_traces : " + " ∧ ".join(propositions) + " :=",
               "  ⟨" + ", ".join(names) + "⟩",
               "theorem observed_complete_cycle_counts : " + " ∧ ".join(counts) + " :=",
               "  ⟨" + ", ".join("completed_iterations " + name for name in names) + "⟩",
+              "theorem observed_execution_traces : " + " ∧ ".join(executions) + " :=",
+              "  ⟨" + ", ".join(execution_names) + "⟩",
+              "theorem observed_execution_tick_counts : " + " ∧ ".join(tick_counts) + " :=",
+              "  ⟨" + ", ".join("execution_ticks " + name for name in execution_names) + "⟩",
               "end HiaObservedVmCountedControl"]
     lines += ["#print axioms HiaObservedVmCountedControl." + name for name in sorted(MODEL_THEOREMS)]
     return "\n".join(lines) + "\n"

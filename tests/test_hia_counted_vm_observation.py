@@ -157,6 +157,11 @@ class CountedVmObservationTests(unittest.TestCase):
         self.assertIn("Step 18446744073709551616 3 2", rendered)
         self.assertIn("Trace 18446744073709551616 17 17 0", rendered)
         self.assertIn("completed_iterations sample_3", rendered)
+        self.assertIn("Execution 18446744073709551616 15 19 3 72", rendered)
+        self.assertIn("Execution 18446744073709551616 15 19 0 15 := Execution.finish", rendered)
+        self.assertIn("338 = 15 + 17 * 19", rendered)
+        self.assertIn("execution_ticks sample_3_execution", rendered)
+        self.assertEqual(len(vm.MODEL_THEOREMS), 4)
         with self.assertRaisesRegex(ValueError, "sample counts or order"):
             vm.render(self.source, [self.observation] * 4)
         with self.assertRaisesRegex(ValueError, "sample counts or order"):
@@ -164,6 +169,24 @@ class CountedVmObservationTests(unittest.TestCase):
         observations[-1]["control_summary"]["complete_cycles"] = 16
         with self.assertRaisesRegex(ValueError, "control summary"):
             vm.render(self.source, observations)
+
+    def test_kernel_execution_data_uses_original_ticks_for_both_resource_cases(self):
+        for index, path in enumerate(CASES):
+            raw = path.read_bytes()
+            source = capture(raw)
+            observations = []
+            for count in (0, 1, 3, 17):
+                arguments = [count, 19] if index == 0 else [count]
+                budget = source["ticks"]["base"] + count * source["ticks"]["period"]
+                observations.append(vm.observe(raw, source, arguments, max_steps=budget))
+            rendered = vm.render(source, observations)
+            for observation in observations:
+                actual = observation["result"]["steps"]
+                count = observation["control_summary"]["header_counters"][0]
+                self.assertIn(f" {count} {actual} := Execution.", rendered)
+            observations[2]["control_summary"]["actual_ticks"] += 1
+            with self.assertRaisesRegex(ValueError, "control summary"):
+                vm.render(source, observations)
 
 
 if __name__ == "__main__":

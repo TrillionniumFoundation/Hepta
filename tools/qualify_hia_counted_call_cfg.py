@@ -37,7 +37,7 @@ LIMITS = [
     "Lean proves decreasing positive counters, bounded prefixes, exact complete cycle counts and absence of infinite positive cycles in the selected model.",
     "Execution describes complete normal cycles. Its existence is not allocation success or successful concrete heap/call execution.",
     "Tick formulas include caller operations/terminators and all leaf entry/body/return events. Original CPython frames supply finite VM observations without replacing evaluator methods.",
-    "Finite original VM observations check scalar output footprints, concrete counter operations, simultaneous CFG edges and nested call intervals. Lean checks their observed counter traces; this is not general evaluator refinement or a performance measurement.",
+    "Finite original VM observations check scalar output footprints, concrete counter operations, simultaneous CFG edges and nested call intervals. Lean checks their observed counter traces, normal Execution witnesses and exact observed tick totals against the source-derived base/period; this is not general evaluator refinement or a performance measurement.",
     "Resource Walk composition preserves Closed/Unique/Compatible and discharges the observed normal-return resources.",
     "The model permits input counts below 2^64; real evaluator policy caps can refuse a large count before normal completion.",
     "Heap bytes, traps, call-frame capacity, wall time, native ABI and whole Python/runtime refinement remain separate obligations.",
@@ -113,6 +113,7 @@ def qualify(lean, output_directory, *, expected_head=None):
             "normal_control_and_resource_paths_composed": False, "actual_finite_vm_tick_observations_passed": False,
             "original_vm_scalar_operations_edges_and_calls_observed": False,
             "finite_observed_counter_traces_kernel_checked": False,
+            "finite_observed_execution_ticks_kernel_checked": False,
             "python_implementation_refinement_proved": False, "heap_or_allocation_success_proved": False,
             "native_execution_or_wall_time_proved": False, "receipt_authorizes_execution": False}}
     write_json(output / "report.json", report)
@@ -131,12 +132,13 @@ def qualify(lean, output_directory, *, expected_head=None):
             lean={"path": str(executable), "binary_sha256": binary, "support_files": len(support),
                   "support_manifest_sha256": file_digest(output / "lean-support-files.json")},
             python={"executable": sys.executable, "sha256": file_digest(sys.executable), "version": sys.version})
-        originals, proofs = [], []
+        originals, proofs, observed_cases = [], [], []
         for index, path in enumerate(CASES):
             raw = path.read_bytes()
             originals.append(raw)
             observation = capture(raw)
             vm_rows = vm_observations(raw, observation)
+            observed_cases.append(vm_rows)
             proof = render(observation) + "\n" + vm_control.render(
                 observation, [row["original_frame_observation"] for row in vm_rows])
             proofs.append(proof)
@@ -226,6 +228,32 @@ def qualify(lean, output_directory, *, expected_head=None):
         report["broken_observed_counter"] = {"proof": witness_identity, "process": witness_process_identity,
             "witness_line": witness_line + 1, "observed_error_lines": witness_errors,
             "rejected_at_finite_witness": True}
+        execution_lines = original.splitlines()
+        execution_line = next(i for i, line in enumerate(execution_lines)
+                              if line.startswith("theorem sample_2_execution : "))
+        first_vm = observed_cases[0][2]["original_frame_observation"]
+        actual_ticks = first_vm["control_summary"]["actual_ticks"]
+        base, period = first_observation["ticks"]["base"], first_observation["ticks"]["period"]
+        execution_type = f"Execution {1 << 64} {base} {period} 3 {actual_ticks}"
+        require(execution_lines[execution_line].count(execution_type) == 1,
+                "original observed execution witness mutation differs")
+        execution_lines[execution_line] = execution_lines[execution_line].replace(
+            execution_type, f"Execution {1 << 64} {base} {period} 3 {actual_ticks + 1}")
+        changed_execution = "\n".join(execution_lines) + "\n"
+        execution_path = output / "broken-observed-ticks.lean"
+        execution_identity = retain_bytes(execution_path, changed_execution.encode("utf-8"), retained)
+        execution_process = run_lean(executable, execution_path)
+        execution_process_identity = retain_json(
+            output / "broken-observed-ticks-process.json", execution_process, retained)
+        execution_errors = [int(line) for line in re.findall(
+            r":(\d+):\d+: error:", execution_process["stdout"] + execution_process["stderr"])]
+        require(execution_process["returncode"] not in (None, 0) and not execution_process["timed_out"]
+                and execution_line + 1 in execution_errors,
+                "wrong observed tick total was not rejected at its actual execution witness")
+        report["broken_observed_ticks"] = {"proof": execution_identity, "process": execution_process_identity,
+            "witness_line": execution_line + 1, "observed_error_lines": execution_errors,
+            "original_observed_ticks": actual_ticks, "changed_ticks": actual_ticks + 1,
+            "rejected_at_finite_execution_witness": True}
         require({name: file_digest(ROOT / name) for name in SOURCE_FILES} == sources
                 and checkout_identity(expected_head, required_sources=SOURCE_FILES) == checkout,
                 "counted checker/model/runtime source changed during replay")
@@ -238,11 +266,13 @@ def qualify(lean, output_directory, *, expected_head=None):
             reflected_normal_control_binding_soundness_kernel_checked=True,
             normal_control_and_resource_paths_composed=True, actual_finite_vm_tick_observations_passed=True,
             original_vm_scalar_operations_edges_and_calls_observed=True,
-            finite_observed_counter_traces_kernel_checked=True)
+            finite_observed_counter_traces_kernel_checked=True,
+            finite_observed_execution_ticks_kernel_checked=True)
         report.update(ok=True, status="passed" if expected_head is not None else "development_kernel_checked",
                       broken_decrement_rejected_at_step_rank=True,
                       broken_backedge_rejected_at_binding_obligation=True,
-                      broken_observed_counter_rejected_at_finite_witness=True)
+                      broken_observed_counter_rejected_at_finite_witness=True,
+                      broken_observed_ticks_rejected_at_finite_execution_witness=True)
     except Exception as error:
         report.update(status="failed", error={"type": type(error).__name__, "message": str(error)})
         write_json(output / "report.json", report)
