@@ -21,6 +21,8 @@ SELFHOST_SCALAR_SHARED_DELIVERY = "selfhost-scalar-shared-v1"
 SELFHOST_SCALAR_SHARED_EXECUTION = "selfhost-scalar-shared-execution-v1"
 SELFHOST_SCALAR_LEAF_DELIVERY = "selfhost-scalar-leaf-v1"
 SELFHOST_SCALAR_LEAF_EXECUTION = "selfhost-scalar-leaf-execution-v1"
+SELFHOST_SCALAR_LEAF_REUSE_DELIVERY = "selfhost-scalar-leaf-reuse-v3"
+SELFHOST_SCALAR_LEAF_REUSE_EXECUTION = "selfhost-scalar-leaf-reuse-execution-v3"
 
 
 def _wire(value):
@@ -169,6 +171,10 @@ def compiler_producer_scope(manifest=None, manifest_sha256=None, *, delivery_pro
         raise ValueError("a compiler producer is already selected in this worker scope")
     if manifest is None:
         producer = None
+    elif delivery_profile == SELFHOST_SCALAR_LEAF_REUSE_DELIVERY:
+        from .hia_compiler_leaf_reuse_producer import SelfhostLeafReuseProducer
+        producer = SelfhostLeafReuseProducer(manifest, manifest_sha256,
+            delivery_profile=delivery_profile, execution_profile=execution_profile)
     elif delivery_profile == SELFHOST_SCALAR_LEAF_DELIVERY:
         from .hia_compiler_leaf_producer import SelfhostLeafProducer
         producer = SelfhostLeafProducer(manifest, manifest_sha256,
