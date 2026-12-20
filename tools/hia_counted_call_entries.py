@@ -2,6 +2,8 @@
 
 The event table, anchors, actions, call inventory and all prior proofs are reused.
 Python selects witnesses; the kernel checks event/frame/partition/State equalities.
+The generic segment theorem consumes those same checked entry/return witnesses;
+its induction is independent of the number of calls or loop iterations.
 """
 from __future__ import annotations
 from hashlib import sha256
@@ -12,18 +14,21 @@ from tools import hia_counted_memory_events as memory
 from tools import hia_counted_resource_witness as witness
 
 MODEL_PATH = "formal/selected/HiaObservedCallEntries.lean"
-MODEL_SHA256 = "b0584856d08d6622c33cc6a84e8c321234fb61127c778fe2f9201d5fb8ae35db"
-MODEL_THEOREMS = frozenset({"entry_nil", "entry_cons", "entry_before_endpoint"})
-THEOREMS = frozenset({"observed_bound_call_entries"})
+MODEL_SHA256 = "4777ee4c3acdec6465604e6b79b22a54f84b7cba147ffedd6f648f6615ea8531"
+MODEL_THEOREMS = frozenset({"entry_nil", "entry_cons", "entry_before_endpoint",
+    "walk_append", "cut_append", "walk_split", "walk_between_prefixes",
+    "all_entries_member", "entry_return_segment", "every_call_segment"})
+THEOREMS = frozenset({"observed_bound_call_entries", "observed_call_segments"})
 SCHEMA = "hepta.hia.observed-call-entry-prefixes.v1"
 
 def model_source():
     raw = (ROOT / MODEL_PATH).read_bytes()
     require(sha256(raw).hexdigest() == MODEL_SHA256, "reviewed call-entry model changed")
     source = raw.decode()
-    imported = "import HiaObservedCallBindings\n"
-    require(source.count(imported) == 1, "call-entry dependency import changed")
-    return source.replace(imported, "")
+    for imported in ("import HiaObservedCallBindings\n", "import HiaObservedHeapDeterminism\n"):
+        require(source.count(imported) == 1, "call-entry dependency import changed")
+        source = source.replace(imported, "")
+    return source
 
 
 def sample(observation, physical, returned, binding):
@@ -117,6 +122,7 @@ def render(samples):
         "open HiaObservedCallEntries HiaActualObservedHeap HiaActualReturnedLoans HiaActualMemoryEvents",
         "attribute [local irreducible] AllEntries"]
     declarations, propositions, terms = [], [], []
+    segment_propositions, segment_terms = [], []
     for row in samples:
         group = "e" + str(row["index"])
         relation, calls = row["proposition"].rsplit(" ", 1)
@@ -128,13 +134,26 @@ def render(samples):
         term = "entry_nil"
         for call in reversed(row["calls"]):
             term = f"p{call['sample_index']}_{call['ordinal']} ({term})"
-        terms.append(term)
+        entry_name = f"sample_{row['index']}_entries"
+        declarations += [f"theorem {entry_name} : {group} {calls} :=", "  " + term]
+        terms.append(entry_name)
+        segment = row["proposition"].replace("AllEntries ", "EveryCallSegment ", 1)
+        segment_name = f"sample_{row['index']}_call_segment"
+        declarations += [f"theorem {segment_name} : {segment} :=",
+            f"  every_call_segment HiaActualObservedHeap.sample_{row['index']}_initial_safe {entry_name}",
+            f"    HiaActualReturnedLoans.sample_{row['index']}_returned_coupled",
+            f"    HiaActualCallEndpoints.sample_{row['index']}_endpoints"]
+        segment_propositions.append(segment)
+        segment_terms.append(segment_name)
     lines = ["theorem observed_bound_call_entries : " + " ∧ ".join(propositions) + " :=",
         "  " + ("⟨" + ", ".join(terms) + "⟩" if len(terms) > 1 else terms[0])]
+    lines += ["theorem observed_call_segments : " + " ∧ ".join(segment_propositions) + " :=",
+        "  " + ("⟨" + ", ".join(segment_terms) + "⟩" if len(segment_terms) > 1 else segment_terms[0])]
     body = header + declarations + lines + ["end HiaActualCallEntries"]
     for name in sorted(MODEL_THEOREMS):
         body.append("#print axioms HiaObservedCallEntries." + name)
-    body.append("#print axioms HiaActualCallEntries.observed_bound_call_entries")
+    for name in sorted(THEOREMS):
+        body.append("#print axioms HiaActualCallEntries." + name)
     return "\n".join(body) + "\n"
 
 
@@ -157,6 +176,9 @@ def export(source, observations, complete_manifest, heap_manifest, memory_manife
         "same_bound_before_whole_state_obligations_emitted": True,
         "call_event_callee_entry_frame_and_action_partition_obligations_emitted": True,
         "original_return_endpoint_order_obligations_emitted": True,
+        "generic_walk_segment_induction_applied_to_original_calls": True,
+        "same_bound_state_to_return_exact_action_segment_emitted": True,
+        "call_segment_safety_derived_from_original_safe_initial": True,
         "no_new_ticks_or_physical_actions": True, "general_checker_or_exporter_refinement_proved": False,
         "general_evaluator_or_abi_refinement_proved": False, "receipt_authorizes_execution": False}
     require(len(canonical(manifest).encode()) <= 8 << 20, "call-entry manifest exceeds original observation bound")

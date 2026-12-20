@@ -41,6 +41,47 @@ complete proof. A State may recur at more than one call; reachability alone
 therefore does not establish entry identity. The event, callee-frame and
 anchor-partition checks distinguish those calls.
 
+## Generic entry-to-return action segments
+
+The same model now proves a decomposition for every finite physical `Walk`.
+`walk_split` splits an arbitrary trace at any action cut, and `walk_append`
+composes arbitrary consecutive traces. `walk_between_prefixes` combines two
+prefixes of one action list: if their initial capabilities are unique and the
+cuts are ordered, the shorter prefix's actual endpoint executes precisely
+`(actions.take stop).drop start` to the longer prefix's endpoint. The proof
+uses induction on `Walk` and the existing deterministic endpoint theorem;
+it does not assume that the two independently supplied endpoints coincide.
+
+`entry_return_segment` applies that result to an original `Entry` and a valid
+return `Endpoint` for the same call. Its `CallSegment` conclusion retains the
+original entry event, full before State, accepted contract layout and
+input/output physical-name maps. It proves the exact interval Walk, the
+strictly ordered in-range cuts, the interval length `stop - start`, and the
+original `CallReturns` contract. Before-state safety follows from the
+original initial-to-entry Walk; after-state safety follows from the newly
+derived interval Walk. Neither conclusion is assumed as a call-segment
+premise.
+
+`every_call_segment` quantifies over arbitrary action and call lists. It
+requires the same `AllEntries`, `AllCalls` and `AllEndpoints` inventories and
+an initially safe heap. The proof is independent of the number of loop
+iterations or the number of returned loans. It does not introduce a loop,
+call or borrowing rule beyond the existing selected physical relation.
+
+The real observation exporter applies this single generic theorem to each
+original sample and emits `observed_call_segments` beside
+`observed_bound_call_entries`. It reuses the original initial-safety,
+entry-constructor, returned-call and endpoint proofs. Python does not build
+or accept a replacement local execution. In particular, a repeated caller
+State still requires this call's checked event/frame identity, and the
+existing five entry refusal controls remain mandatory.
+
+This is a general theorem about the selected `Walk` relation with finite
+applications to the actual exported runs. It is not a general correspondence
+proof for Python execution, native instruction execution or arbitrary source
+calls. The original finite bridge and all its extraction trust boundaries
+remain explicit.
+
 ## Checked composition and source size
 
 The existing returned-loan bridge already proves the original full-list
@@ -68,7 +109,7 @@ irreducibility hint preserves `AllEntries` composition through its checked
 constructors.
 
 The whole preceding integrated proof remains an exact byte prefix. The
-complete file, including the unchanged call-entry model and all constructor
+complete file, including the exact current call-entry model and all constructor
 terms, remains under the original two-MiB bound. The existing cold-module
 replay accounts for every original byte and shares one 60-second deadline
 and one-MiB output allowance across a complete case. Each model is compiled

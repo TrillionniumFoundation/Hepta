@@ -63,13 +63,47 @@ artifact mechanism, preserving all 126 functions, 1520 blocks and 8057
 operations. Its native object uses the eight existing implicit scalar exports;
 the positive input does not add an export list or remove any function body.
 The gate re-emits that complete object and checks fresh worker request replay.
-The ordinary scalar ABI still refuses an explicit borrowed `f0` export, which
-is a separate negative control. A workload referring to the same compiler's
+The original Core interface refuses an explicit borrowed `f0` export during
+candidate import, before any producer call; this is a separate negative
+control. A workload referring to the same compiler's
 existing `f66` helper supplies context structure only; no generated object is
 invoked and this gate does not claim execution of the compiler entry.
 Its observations are local process evidence; Rust MCP/SSH requires its own
 separate gate. `run_admission_controls.py` checks actual installation mutations
 without mapping or executing any target image.
+
+## Real MCP observation
+
+`run_mcp_qualification.py` observes both complete subjects through the actual
+Rust MCP controller and its SSH-owned worker. It retains path-capture bytes,
+native object and encoding receipts, original controller replay and fresh
+worker replay. It does not invoke either generated object.
+
+The caller must supply all four new object observations from the matching
+successful local worker gate:
+
+| Required argument | Actual local artifact |
+| --- | --- |
+| `--expected-word-object-sha256` | SHA256 of `candidate.o` |
+| `--expected-word-object-bytes` | Byte length of `candidate.o` |
+| `--expected-complete-object-sha256` | SHA256 of `complete-compiler.o` |
+| `--expected-complete-object-bytes` | Byte length of `complete-compiler.o` |
+
+The observer also requires the exact public Runtime and Hepta commits, the
+actual Runtime executable, and the new installation manifest and its SHA256.
+Historical object sizes, copied PASS reports and local object pins do not
+provide MCP qualification.
+
+Choose one explicit environment. `existing-dev-ssh-v1` requires
+`--existing-dev-root` and `--existing-dev-ssh-target` for an already working,
+same-user loopback SSH connection under the Runtime fixture's existing policy.
+It does not alter SSH authentication or service configuration.
+`github-disposable-ssh-v1` requires `--allow-disposable-sshd` and the original
+actual GitHub-hosted runner environment. The two environment selections have
+separate prerequisites and cannot be combined. The original 180-second MCP,
+120-second worker and 45-second installation-discovery bounds remain intact.
+At this source publication the real MCP gate is pending execution; its own
+completed report on the exact new sources is required.
 
 This remains an explicit repository development installation. Host Python
 still owns whole-Core admission, partitioning, framing checks, source custody,

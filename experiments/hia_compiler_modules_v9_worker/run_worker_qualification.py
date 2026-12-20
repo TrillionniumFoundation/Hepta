@@ -85,13 +85,14 @@ def complete_compiler_case(client, inputs, output, producer):
             artifact_profile=session.profiles['artifact'], source={'kind':'path', 'path':str(path),
                 'expected_sha256':policy.digest(raw), 'max_bytes':8 << 20}))['artifact']
         policy.require(artifact['sha256'] == policy.digest(raw), 'captured compiler artifact differs')
-        imported = client.result('hia_candidate', session.arguments(change={
-            'kind':'import', 'format':'core-json', 'source':artifact}))
-        policy.require(imported['core_admitted'] is True and imported['adopted'] is False,
-                       'complete compiler import did not retain Core-only authority')
-        return imported['candidate'], artifact
+        return artifact
 
-    candidate, artifact = capture('complete-current-v9', checked.canonical_bytes)
+    artifact = capture('complete-current-v9', checked.canonical_bytes)
+    imported = client.result('hia_candidate', session.arguments(change={
+        'kind':'import', 'format':'core-json', 'source':artifact}))
+    policy.require(imported['core_admitted'] is True and imported['adopted'] is False,
+                   'complete compiler import did not retain Core-only authority')
+    candidate = imported['candidate']
     policy.require(candidate['sha256'] == checked.sha256,
                    'ordinary worker did not retain every complete compiler function body')
     admitted = session.verify(candidate)
@@ -124,16 +125,13 @@ def complete_compiler_case(client, inputs, output, producer):
     borrowed = deepcopy(document)
     borrowed['exports'] = ['f0']
     policy.require(borrowed['functions'] == document['functions'], 'borrowed control changed compiler bodies')
-    borrowed_candidate, borrowed_artifact = capture('complete-current-v9-borrowed-export', wire(borrowed))
-    borrowed_admission = session.verify(borrowed_candidate)
-    policy.require(borrowed_admission['checks'][0]['status'] == 'proved', 'borrowed-export Core control is invalid')
-    refused = client.call('hia_emit', session.arguments(candidate=borrowed_candidate,
-        backend_profile=session.backend, output_kind='object',
-        codegen={'kind':'canonical', 'lowering_profile':session.profiles['lowering']},
-        verification_receipts=[borrowed_admission['verification_receipt']]), expected_status='rejected')
-    policy.require(refused['error']['code'] == 'E_HIA_SELFHOST_PROFILE'
-        and 'export is outside the selfhost scalar ABI: f0' in refused['error']['message'],
-        'borrowed compiler entry was not refused at the original scalar ABI boundary')
+    borrowed_artifact = capture('complete-current-v9-borrowed-export', wire(borrowed))
+    refused = client.call('hia_candidate', session.arguments(change={
+        'kind':'import', 'format':'core-json', 'source':borrowed_artifact}), expected_status='rejected')
+    policy.require(refused['error']['code'] == 'E_HIA_TYPE'
+        and refused['error']['phase'] == 'core_verification'
+        and refused['error']['message'] == 'E_HIA_TYPE: public exports cannot carry resource descriptors',
+        'borrowed compiler entry was not refused at the original Core import boundary')
     return {'source_sha256':policy.digest(source), 'canonical_core_sha256':checked.sha256,
         'canonical_core_bytes':len(checked.canonical_bytes), 'functions':counts[0],
         'blocks':counts[1], 'operations':counts[2], 'source_artifact':artifact, 'candidate':candidate,
@@ -144,7 +142,7 @@ def complete_compiler_case(client, inputs, output, producer):
         'context_workload_only':True, 'context_helper':'f66', 'context_helper_VM_steps':context_oracle['steps'],
         'native_target_executions':0, 'full_compiler_execution_claimed':False,
         'compiler_entry_f0_exported':False, 'borrowed_control_source_artifact':borrowed_artifact,
-        'borrowed_export_refusal':refused}
+        'borrowed_export_refusal_tool':'hia_candidate', 'borrowed_export_refusal':refused}
 
 
 def run(manifest, pin, output):

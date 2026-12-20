@@ -66,6 +66,15 @@ jobs:
             --expected-head "$HIA_EXPECTED_HEAD" \
             --lean "$RUNNER_TEMP/hia-proof-checker/lean-4.19.0-linux/bin/lean" \
             --output-directory "$RUNNER_TEMP/hia-actual-call-borrow-traces"
+      - name: Derive returned-loan safety from actual pre-call and return witnesses
+        env:
+          HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          python -B tools/qualify_hia_call_return_composition.py \
+            --expected-head "$HIA_EXPECTED_HEAD" \
+            --lean "$RUNNER_TEMP/hia-proof-checker/lean-4.19.0-linux/bin/lean" \
+            --output-directory "$RUNNER_TEMP/hia-call-return-composition"
       - name: Compose actual returned-loan calls with cyclic caller CFG invariants
         env:
           HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -216,6 +225,7 @@ jobs:
             ${{ runner.temp }}/hia-actual-borrow-traces/
             ${{ runner.temp }}/hia-actual-cfg-borrow-traces/
             ${{ runner.temp }}/hia-actual-call-borrow-traces/
+            ${{ runner.temp }}/hia-call-return-composition/
             ${{ runner.temp }}/hia-actual-call-cfg-borrow-traces/
             ${{ runner.temp }}/hia-counted-call-cfg/
             ${{ runner.temp }}/hia-proof-checker/installation.json

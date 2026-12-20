@@ -1,0 +1,724 @@
+#!/usr/bin/env python3
+"""Observe the current v9 module compiler over real Rust MCP and SSH.
+
+This additional experiment does not replace the existing complete pair gate.
+It requires a fresh source-bound module installation and one explicit SSH
+environment: the original disposable GitHub runner or a separately selected
+existing same-user loopback connection. No generated object is invoked.
+"""
+from __future__ import annotations
+
+import argparse
+from copy import deepcopy
+from hashlib import sha1, sha256
+import importlib.util
+import json
+import os
+from pathlib import Path
+import pwd
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import time
+import traceback
+
+FIXTURE_PATH = 'tests/hia_native_helper_mcp_integration.py'
+OBSERVER_PATH = 'experiments/hia_compiler_modules_v9_worker/run_mcp_qualification.py'
+CATALOG_SHA256 = '6b6800f9033d8f1e54438b241be86f747f9cb2597258a14fbc478f0eec5b5e18'
+PROFILE = 'module-built-classic-v9-object-development-v1'
+COMPLETE_CORE_BYTES = 1170914
+COMPLETE_CORE_SHA256 = '9f64aa36469582c5dd8671c5f54d63aee9cd5ce52025a2577914eeeef7b5539e'
+COMPLETE_EXPORTS = ('f32', 'f66', 'f67', 'f92', 'f96', 'f97', 'f98', 'f99')
+GITHUB_ENVIRONMENT = 'github-disposable-ssh-v1'
+EXISTING_DEV_ENVIRONMENT = 'existing-dev-ssh-v1'
+
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+def load_fixture(runtime_source, expected):
+    require(re.fullmatch(r'[0-9a-f]{40}', expected) is not None, 'full Runtime commit required')
+    git = ['git', '--no-replace-objects', '-C', str(runtime_source)]
+    require(subprocess.check_output([*git, 'rev-parse', 'HEAD'], text=True, timeout=15).strip() == expected,
+            'Runtime checkout differs from the selected commit')
+    path = runtime_source / FIXTURE_PATH
+    require(path.resolve(strict=True) == path and path.is_file(), 'ordinary selected fixture required')
+    raw = path.read_bytes()
+    require(raw == subprocess.check_output([*git, 'show', expected + ':' + FIXTURE_PATH], timeout=15),
+            'Runtime fixture differs from selected Git bytes')
+    spec = importlib.util.spec_from_file_location('module_worker_runtime_fixture', path)
+    helper = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(helper)
+    return helper, sha256(raw).hexdigest()
+
+
+def experiment_import_inventory(root):
+    """Also bind the namespace-package imports used by this new producer."""
+    git = ['git', '--no-replace-objects', '-C', str(root)]
+    entries = subprocess.check_output([*git, 'ls-tree', '-r', '-z', 'HEAD', '--', 'experiments'])
+    tracked = {}
+    for row in entries.split(b'\0'):
+        if not row:
+            continue
+        metadata, name = row.split(b'\t', 1)
+        mode, kind, blob = metadata.split(b' ')
+        if kind == b'blob' and name.endswith(b'.py'):
+            require(mode in (b'100644', b'100755'), 'ordinary tracked experiment source required')
+            tracked[name.decode()] = blob.decode()
+    directory = root / 'experiments'
+    require(directory.is_dir() and not directory.is_symlink(), 'ordinary experiment namespace required')
+    actual, pins = {}, {}
+    for path in directory.rglob('*'):
+        require(not path.is_symlink(), 'experiment import symlink refused')
+        if path.is_dir():
+            continue
+        require(path.suffix.lower() not in ('.pyc', '.pyo', '.so', '.pyd'),
+                'compiled experiment import shadow refused')
+        if path.suffix == '.py':
+            raw = path.read_bytes()
+            name = path.relative_to(root).as_posix()
+            actual[name] = sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+            pins[name] = sha256(raw).hexdigest()
+    require(actual == tracked, 'experiment import source differs from exact Git tree')
+    encoded = json.dumps(pins, sort_keys=True, separators=(',', ':')).encode()
+    return {'files': len(pins), 'source_sha256': sha256(encoded).hexdigest()}
+
+
+def selected_profile(session, policy, manifest_pin):
+    compiler = session.read_json(session.manifest['profile_manifests']['compiler'])
+    backend = session.read_json(session.manifest['profile_manifests']['backend'])
+    producer = compiler.get('producer')
+    require(type(producer) is dict and policy.same_json(producer, backend.get('producer'))
+            and compiler.get('backend') == 'hia-selfhost'
+            and producer['module_installation']['profile'] == policy.PROFILE
+            and producer['module_installation']['manifest_sha256'] == manifest_pin
+            and producer['module_installation']['qualification'] == 'development'
+            and producer['compiler_cold_report_sha256'] is None
+            and producer['module_installation']['scope']['full_cold_qualification_passed'] is False
+            and producer['module_installation']['scope']['ordinary_cold_gate_replaced'] is False
+            and backend.get('output_kinds') == ['object']
+            and backend.get('core_schemas') == ['hepta.hia.program.v8', 'hepta.hia.program.v9']
+            and all(backend.get(name) is False for name in ('evaluate_supported', 'adopt_supported',
+                'rollback_supported', 'slot_status_supported', 'slot_invocation_supported')),
+            'issued profiles do not bind the selected development object-only installation')
+    return {'compiler': compiler, 'backend': backend, 'producer': producer}
+
+
+def environment_workspace(args, environment, support):
+    """A new v9 scene; reuse existing SSH policy without inheriting its gates."""
+    if args.environment_profile == GITHUB_ENVIRONMENT:
+        require(args.existing_dev_root is None and args.existing_dev_ssh_target is None,
+                'existing dev fields require their explicit environment profile')
+        require(args.allow_disposable_sshd and environment.get('GITHUB_ACTIONS') == 'true'
+                and environment.get('RUNNER_ENVIRONMENT') == 'github-hosted',
+                'only the explicitly authorized disposable GitHub-hosted SSH fixture is admitted')
+        return Path(environment['RUNNER_TEMP']).resolve()
+    require(args.environment_profile == EXISTING_DEV_ENVIRONMENT
+            and not args.allow_disposable_sshd and args.existing_dev_root is not None
+            and type(args.existing_dev_ssh_target) is str,
+            'existing dev profile requires its own root and SSH target without disposable setup')
+    require(not any(key.startswith(('HEPTA_HIA_', 'HIA_TRANSPORT_')) for key in environment),
+            'existing dev v9 qualification requires explicit selection without inherited producer overrides')
+    root = args.existing_dev_root
+    require(root.is_absolute() and root.resolve(strict=True) == root and root.is_dir(),
+            'existing dev root must be an existing canonical directory')
+    observed = root.stat()
+    user = pwd.getpwuid(os.getuid())
+    require(user.pw_uid != 0 and observed.st_uid == user.pw_uid
+            and stat.S_IMODE(observed.st_mode) & 0o022 == 0,
+            'existing dev root must belong to the current non-root user without other writers')
+    support.existing_dev_target(args.existing_dev_ssh_target, user.pw_name)
+    return root
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ('runtime', 'runtime-source', 'hepta', 'manifest', 'output'):
+        parser.add_argument('--' + name, type=Path, required=True)
+    for name in ('runtime-source', 'hepta-source', 'manifest-sha256'):
+        parser.add_argument('--expected-' + name, required=True)
+    for name in ('word', 'complete'):
+        parser.add_argument('--expected-' + name + '-object-sha256', required=True)
+        parser.add_argument('--expected-' + name + '-object-bytes', type=int, required=True)
+    parser.add_argument('--allow-disposable-sshd', action='store_true')
+    parser.add_argument('--environment-profile', choices=(GITHUB_ENVIRONMENT, EXISTING_DEV_ENVIRONMENT),
+                        default=GITHUB_ENVIRONMENT)
+    parser.add_argument('--existing-dev-ssh-target')
+    parser.add_argument('--existing-dev-root', type=Path)
+    args = parser.parse_args(argv)
+    require(sys.flags.isolated == 1 and sys.dont_write_bytecode is True and not sys.flags.optimize,
+            'unoptimized Python -I -B required')
+    expected_objects = {}
+    for name in ('word', 'complete'):
+        pin = getattr(args, 'expected_' + name + '_object_sha256')
+        size = getattr(args, 'expected_' + name + '_object_bytes')
+        require(re.fullmatch(r'[0-9a-f]{64}', pin) is not None and 0 < size <= 1 << 20,
+                'exact new local-gate object SHA256 and bounded size required: ' + name)
+        expected_objects[name] = {'sha256': pin, 'bytes': size}
+    require(sys.platform == 'linux' and os.uname().machine == 'x86_64', 'Linux x86_64 required')
+    os.umask(0o077)
+    runtime, runtime_source, hepta, manifest = (path.resolve(strict=True) for path in
+        (args.runtime, args.runtime_source, args.hepta, args.manifest))
+    require(Path(__file__).resolve(strict=True) == hepta / OBSERVER_PATH,
+            'observer must belong to the exact selected Hepta source checkout')
+    helper, fixture_sha = load_fixture(runtime_source, args.expected_runtime_source)
+    workspace = environment_workspace(args, os.environ, helper)
+    output = args.output.resolve()
+    require(output.is_relative_to(workspace), 'explicit selected qualification workspace required')
+    output.mkdir(mode=0o700)
+    private = output.with_name(output.name + '.private')
+    private.mkdir(mode=0o700)
+    state_root, inputs = private / 'worker-state', output / 'inputs'
+    inputs.mkdir(mode=0o700)
+    report = {'schema': 'hepta.runtime.current-v9-module-mcp.v1', 'status': 'STARTED',
+        'environment_profile': args.environment_profile,
+        'environment_observation': {'GITHUB_ACTIONS': os.environ.get('GITHUB_ACTIONS'),
+                                    'RUNNER_ENVIRONMENT': os.environ.get('RUNNER_ENVIRONMENT')},
+        'checks': {}, 'transport_sessions': [], 'owner_observations': {},
+        'scope': {'additional_to_original_pair_gate': True, 'original_checks_replaced': False,
+            'transport': 'actual Rust stdio MCP to SSH-owned installed Python HIA worker',
+            'selected_profile': PROFILE, 'development_only': True, 'object_only': True,
+            'cold_report_sha256': None, 'full_cold_qualification_passed': False,
+            'generated_object_invocations': 0, 'independent_refinement_proved': False,
+            'fresh_replay_is_new_codegen': False,
+            'fresh_replay_reruns_encoding_checker_or_solver': False,
+            'fresh_replay_requalifies_foreign_backend_receipts': False,
+            'default_profile_changed': False, 'production_deployed': False,
+            'copied_state_grants_execution_authority': False,
+            'existing_common_or_typed_qualification_inherited': False,
+            'existing_ssh_authentication_or_service_changes': (
+                False if args.environment_profile == EXISTING_DEV_ENVIRONMENT else None)},
+        'expected_object_observations': expected_objects,
+        'expected_objects_must_come_from_new_local_gate': True,
+        'expected_object_pins_are_not_mcp_qualification': True,
+        'subjects': {},
+        'client_sha256': sha256(Path(__file__).read_bytes()).hexdigest(),
+        'reused_runtime_fixture_sha256': fixture_sha}
+    (output / 'client.as-executed.py').write_bytes(Path(__file__).read_bytes())
+    journal = (output / 'calls.jsonl').open('xb')
+    ssh = transport = client = None
+    active_config = None
+    cleanup_errors = []
+    started = time.monotonic_ns()
+    if args.environment_profile == EXISTING_DEV_ENVIRONMENT:
+        # Reject ambient selections above; do not clear or repair existing SSH
+        # or producer environment to manufacture a passing prerequisite.
+        env = dict(os.environ)
+    else:
+        env = helper.clean_environment()
+        env['PYTHONDONTWRITEBYTECODE'] = '1'
+
+    def save():
+        report['elapsed_ns'] = str(time.monotonic_ns() - started)
+        if client is not None:
+            report['calls'] = client.records
+        helper.write_json(output / 'report.json', report)
+
+    def check_sources():
+        require([helper.source_import_inventory(root) for root in (hepta, runtime_source)]
+                == report['python_source_imports'], 'selected Python import bytes changed')
+        require(experiment_import_inventory(hepta) == report['experiment_imports'],
+                'selected experiment import bytes changed')
+        if args.environment_profile == EXISTING_DEV_ENVIRONMENT and ssh is not None:
+            ssh.check_selection()
+
+    def close_transport():
+        nonlocal transport
+        if transport is not None:
+            active = transport
+            observed = {'initialize': active.initialized, 'protocol': active.protocol_records,
+                'stderr': active.stderr(), 'controller_state': active_config['state_dir'],
+                'pid': active.process.pid}
+            report['transport_sessions'].append(observed)
+            try:
+                active.close()
+            finally:
+                observed['returncode'] = active.process.poll()
+                transport = None
+                save()
+            require(observed['returncode'] == 0, 'Rust MCP controller did not exit normally with zero status')
+
+    def open_transport(config, name):
+        nonlocal active_config, transport
+        check_sources()
+        path = output / name
+        helper.write_json(path, config)
+        active_config = config
+        from tools.hia_agent_native_transport import MCPStdio
+        transport = MCPStdio([str(runtime), 'mcp', '--path', str(output), '--runtime-config', str(path)],
+                             cwd=runtime_source, env=ssh.env, timeout=180)
+
+    def checked_call(tool, arguments):
+        check_sources()
+        response = transport.call(tool, arguments)
+        check_sources()
+        return response
+
+    def keep_worker(label, call):
+        value = helper.retain_selected_worker_report(transport, active_config, call,
+            report['installation'], output, journal, directory_name='owner-' + label)
+        report['owner_observations'][label] = value
+        save()
+        return value
+
+    def capture_source(session, label, core_bytes):
+        """Retain real source bytes without granting candidate admission."""
+        require(type(core_bytes) is bytes and 0 < len(core_bytes) <= 8 << 20,
+                'Core input must remain within the original path artifact bound')
+        path = inputs / (label + '.json')
+        with path.open('xb') as stream:
+            stream.write(core_bytes)
+            stream.flush()
+            os.fsync(stream.fileno())
+        require(policy._read(path, 8 << 20).raw == core_bytes, 'original Core input file changed')
+        artifact = client.result('hia_artifact', session.arguments(context=False,
+            artifact_profile=session.profiles['artifact'], source={'kind': 'path', 'path': str(path),
+                'expected_sha256': sha256(core_bytes).hexdigest(), 'max_bytes': 8 << 20}))['artifact']
+        keep_worker(label + '-source-capture', deepcopy(client.records[-1]))
+        require(artifact['sha256'] == sha256(core_bytes).hexdigest(),
+                'actual path capture differs from the complete original Core')
+        require(policy._read(path, 8 << 20).raw == core_bytes, 'captured source file changed')
+        return artifact
+
+    def capture_candidate(session, label, core_bytes):
+        """Use the original path artifact boundary for both complete subjects."""
+        artifact = capture_source(session, label, core_bytes)
+        imported = client.result('hia_candidate', session.arguments(change={
+            'kind': 'import', 'format': 'core-json', 'source': artifact}))
+        keep_worker(label + '-import', deepcopy(client.records[-1]))
+        require(imported['core_admitted'] is True and imported['adopted'] is False,
+                'ordinary worker import changed its Core-only authority')
+        candidate = imported['candidate']
+        require(candidate['sha256'] == sha256(core_bytes).hexdigest()
+                and session.read(candidate) == core_bytes,
+                'ordinary worker did not retain every original Core byte')
+        require(policy._read(inputs / (label + '.json'), 8 << 20).raw == core_bytes,
+                'captured Core input changed after import')
+        return candidate, artifact
+
+    def emit_subject(label, checked, workload, source_observation):
+        session = Session(client, prefix='current-v9-module-mcp/' + label + '/' + args.expected_hepta_source[:12])
+        require(session.manifest['installation'] == pins,
+                'actual subject discovery lost the selected worker identities')
+        selected = selected_profile(session, policy, args.expected_manifest_sha256)
+        require(policy.same_json(selected, report['selected_profile']),
+                'subject discovery changed the selected module producer')
+        document = checked.as_dict()
+        require(document['schema'] == 'hepta.hia.program.v9' and checked.structured_bytes is None,
+                'actual subject must be complete primitive v9 Core')
+        exports = document.get('exports', sorted(checked.scalar_entrypoints))
+        core_bytes = checked.canonical_bytes
+        expected_object = expected_objects[label]
+        observed = {'source': source_observation, 'canonical_core_sha256': checked.sha256,
+            'canonical_core_bytes': len(core_bytes), 'exports': exports,
+            'explicit_exports_in_original_input': 'exports' in document,
+            'expected_object': expected_object, 'generated_object_invocations': 0}
+        report['subjects'][label] = observed
+        session.freeze(workload)
+        candidate, artifact = capture_candidate(session, label, core_bytes)
+        observed.update(candidate=candidate, source_artifact=artifact,
+                        original_core_bytes_retained=True)
+        admitted = session.verify(candidate)
+        require(len(admitted['checks']) == 1 and admitted['checks'][0]['status'] == 'proved',
+                'whole original Core admission failed: ' + label)
+        keep_worker(label + '-core-admission', deepcopy(client.records[-1]))
+        arguments = session.arguments(candidate=candidate, backend_profile=session.backend,
+            output_kind='object', codegen={'kind': 'canonical', 'lowering_profile': session.profiles['lowering']},
+            verification_receipts=[admitted['verification_receipt']])
+        response = client.call('hia_emit', arguments)
+        original_call = deepcopy(client.records[-1])
+        emitted = response['result']
+        first_owner = keep_worker(label + '-emission-original', original_call)
+        build_raw = session.read(emitted['build_receipt'])
+        built = json.loads(build_raw)
+        object_bytes = session.read(emitted['native_artifact'])
+        receipt = built['native_build']['producer_receipt']
+        producer = selected['producer']
+        compiler_wire = wire({**document, 'exports': exports})
+        require(built['output_kind'] == 'object' and emitted['codegen_backend'] == 'hia-selfhost'
+                and all(emitted.get(field) is False for field in ('llvm_codegen_used',
+                    'external_assembler_used', 'linker_used', 'native_execution_observed', 'adopted'))
+                and built['candidate'] == candidate
+                and built['core_sha256'] == built['native_build']['core_sha256']
+                    == receipt['core_sha256'] == checked.sha256 == sha256(core_bytes).hexdigest()
+                and receipt['compiler_wire_sha256'] == sha256(compiler_wire).hexdigest()
+                and receipt['exports'] == exports
+                and policy.same_json(receipt['module_installation'], producer['module_installation'])
+                and receipt['capture']['execution'] == 'sealed-memfd-exec'
+                and receipt['capture']['leader_reaped'] is True
+                and type(receipt['capture']['returncode']) is int and receipt['capture']['returncode'] == 0
+                and len(object_bytes) == receipt['artifact_bytes'] == expected_object['bytes']
+                and sha256(object_bytes).hexdigest() == emitted['native_artifact']['sha256']
+                    == receipt['artifact_sha256'] == expected_object['sha256'],
+                'actual subject lacks its complete source-bound sealed module receipt: ' + label)
+        with (output / (label + '.o')).open('xb') as stream:
+            stream.write(object_bytes)
+        with (output / (label + '-build-receipt.json')).open('xb') as stream:
+            stream.write(build_raw)
+        observed.update(admission=admitted, emission=emitted, build_receipt=built,
+            original_worker_id=first_owner['owner']['id'], object_bytes=len(object_bytes),
+            object_sha256=sha256(object_bytes).hexdigest(), compiler_wire_sha256=sha256(compiler_wire).hexdigest())
+        encoded = session.encoding(candidate, emitted)
+        keep_worker(label + '-encoding', deepcopy(client.records[-1]))
+        require(len(encoded['checks']) == 1 and encoded['checks'][0]['status'] == 'proved',
+                'complete encoding re-emission failed: ' + label)
+        evidence = session.read_json(encoded['checks'][0]['evidence_artifact'])
+        repeated = evidence['native_build']['producer_receipt']
+        require(evidence['method'] == 'complete_native_rederivation' and evidence['bytes_equal'] is True
+                and evidence['object_identity_equal'] is True
+                and repeated['core_sha256'] == checked.sha256
+                and repeated['compiler_wire_sha256'] == sha256(compiler_wire).hexdigest()
+                and repeated['artifact_sha256'] == expected_object['sha256']
+                and policy.same_json(repeated['module_installation'], producer['module_installation']),
+                'encoding evidence differs from the complete original subject: ' + label)
+        observed['encoding'] = {'result': encoded, 'evidence': evidence}
+        report['checks'][label + '_complete_core_and_object_native_reemission'] = True
+        save()
+        return {'session': session, 'checked': checked, 'core_bytes': core_bytes,
+            'candidate': candidate, 'artifact': artifact, 'admitted': admitted, 'arguments': arguments,
+            'response': response, 'emitted': emitted, 'first_owner': first_owner,
+            'build_raw': build_raw, 'built': built, 'object_bytes': object_bytes, 'encoded': encoded}
+
+    def replay_subjects(subjects, original_jobs, *, fresh_worker):
+        for label, subject in subjects.items():
+            response = client.call('hia_emit', subject['arguments'])
+            replay_call = deepcopy(client.records[-1])
+            require(response == subject['response'], 'replay changed the original tool response: ' + label)
+            if not fresh_worker:
+                require(helper.job_ids(transport, journal) == original_jobs,
+                        'controller restart launched a replacement worker: ' + label)
+            phase = 'fresh-worker' if fresh_worker else 'controller-restart'
+            replay = keep_worker(label + '-emission-' + phase, replay_call)
+            first = subject['first_owner']
+            require(replay['worker'] == first['worker']
+                    and replay['worker']['request_sha256'] == first['worker']['request_sha256'],
+                    'replay changed the complete original worker receipt: ' + label)
+            if fresh_worker:
+                require(replay['owner']['id'] != first['owner']['id'],
+                        'fresh replay lacks a distinct actual SSH worker: ' + label)
+            else:
+                require(replay['owner']['id'] == first['owner']['id'],
+                        'controller restart lost its exact original owner: ' + label)
+            report['subjects'][label][phase.replace('-', '_')] = {
+                'owner_id': replay['owner']['id'], 'original_owner_id': first['owner']['id'],
+                'exact_worker_receipt_equal': True, 'exact_response_equal': True,
+                'new_codegen_claimed': False}
+            report['checks'][label + '_' + phase.replace('-', '_') + '_original_receipt'] = True
+        if not fresh_worker:
+            require(helper.job_ids(transport, journal) == original_jobs,
+                    'controller restart changed the original owner inventory')
+        else:
+            for label, subject in subjects.items():
+                retained = subject['session'].read(subject['emitted']['build_receipt'])
+                require(retained == subject['build_raw'],
+                        'fresh worker changed the original retained build receipt bytes: ' + label)
+                report['subjects'][label]['fresh_worker']['retained_build_receipt_bytes_equal'] = True
+        save()
+
+    def retain_completed_inventory():
+        """Settle the original controller before selecting a fresh owner state."""
+        rows = []
+        for ident in helper.job_ids(transport, journal):
+            status = helper.generic_call(transport, 'process_status',
+                {'host': 'loopback', 'job_id': ident}, journal)
+            require(status.get('job_id') == ident and status.get('state') == 'succeeded'
+                    and type(status.get('exit_code')) is int and status['exit_code'] == 0
+                    and status.get('terminal_publication_confirmed') is True,
+                    'original controller inventory has an unsettled worker: ' + ident)
+            rows.append(status)
+        report['original_controller_terminal_jobs'] = rows
+        save()
+
+    try:
+        save()
+        report['sources'] = {'runtime': helper.source_identity(runtime_source, args.expected_runtime_source),
+                            'hepta': helper.source_identity(hepta, args.expected_hepta_source)}
+        report['runtime_binary_sha256'] = helper.digest(runtime)
+        report['python_source_imports'] = helper.prepare_source_imports(
+            [hepta, runtime_source], private / 'qualification-import-cache')
+        report['experiment_imports'] = experiment_import_inventory(hepta)
+        sys.path.insert(0, str(hepta))
+        from hepta import hia_module_compiler_v9_producer as policy
+        from tools.hia_agent_native_qualification import ToolClient, Session
+        from hepta.hia_agent_assembly import assemble_program
+        from hepta.hia_program import execute_program, verify_program
+        from hepta.hia_agent_store import wire
+        from tools.hia_word_memory_cases import owned_program, expected
+        from tools.hia_selfhost_process_owner import run_owned
+        selection = policy.ModuleV9Selection(manifest, args.expected_manifest_sha256)
+        report['module_selection'] = selection.identity()
+        command = [sys.executable, '-B', '-E', '-s', '-m', 'hepta.hia_agent_worker',
+            '--selfhost-module-profile', PROFILE, '--selfhost-compiler-manifest', str(manifest),
+            '--selfhost-compiler-sha256', args.expected_manifest_sha256, '--installation-manifest']
+        # run_owned retains its exact environment in the request capsule. Do
+        # not copy the CI runner/controller environment into that artifact.
+        installation_env = {'PATH': os.defpath, 'TMPDIR': str(private),
+                            'PYTHONDONTWRITEBYTECODE': '1'}
+        installed = run_owned(command, cwd=hepta, env=installation_env,
+            stdout_path=output / 'installation.stdout.json', stderr_path=output / 'installation.stderr.raw',
+            receipt_path=output / 'installation-owner.json', qualification_seconds=45)
+        report['installation_owner'] = installed
+        require(type(installed.get('returncode')) is int and installed['returncode'] == 0
+                and installed['timed_out'] is False and installed['exit_observed_before_deadline'] is True
+                and installed['cleanup']['complete'] is True and installed['cleanup']['observed_echild'] is True
+                and installed['cleanup']['leader_reaped'] is True
+                and installed['cleanup']['remaining_direct_children'] == [] and installed['cleanup']['errors'] == [],
+                'installation discovery lacks normal completion under its original owned budget')
+        require((output / 'installation.stderr.raw').read_bytes() == b'', 'installation discovery stderr differs')
+        pins = json.loads((output / 'installation.stdout.json').read_bytes())
+        require(set(pins) == {'worker_sha256', 'backend_sha256', 'catalog_sha256'}
+                and all(re.fullmatch(r'[0-9a-f]{64}', value) for value in pins.values()),
+                'installation did not return exact current identities')
+        catalog_path = hepta / 'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json'
+        require(pins['catalog_sha256'] == CATALOG_SHA256 == helper.digest(catalog_path)
+                == helper.digest(runtime_source / 'src/mcp/hia_tool_catalog.json'), 'wire catalogs differ')
+        report['installation'] = pins
+        if args.environment_profile == EXISTING_DEV_ENVIRONMENT:
+            ssh = helper.ExistingDevSSH(private, output, env, target=args.existing_dev_ssh_target)
+        else:
+            ssh = helper.DisposableSSH(private, output, env)
+        ssh.start()
+        if args.environment_profile == EXISTING_DEV_ENVIRONMENT:
+            report['checks']['existing_same_user_host_and_resource_properties_observed'] = True
+        config = {'state_dir': str(private / 'controller-state'),
+            'controller_workspace_roots': [str(output)], 'hosts': {'loopback': {
+                'execution_mode': 'operator', 'ssh_target': ssh.target, 'platform': 'linux',
+                'remote_state_dir': str(private / 'owner-state'), 'allow_execute': True,
+                'allow_write': True, 'allow_job_network': True, 'allow_detached_fallback': False,
+                'allowed_read_path_prefixes': [str(hepta), str(output), str(private), str(manifest.parent),
+                                                str(Path(sys.executable).parent), '/usr/bin'],
+                'allowed_write_path_prefixes': [str(private), str(output)]}},
+            'hia_worker': {'host': 'loopback', 'python_executable': sys.executable,
+                'working_directory': str(hepta), 'state_root': str(state_root),
+                'artifact_roots': [str(inputs)], **pins, 'timeout_seconds': 120,
+                'memory_max_bytes': 1073741824, 'selfhost_module_profile': PROFILE,
+                'selfhost_compiler_manifest': str(manifest),
+                'selfhost_compiler_sha256': args.expected_manifest_sha256}}
+        open_transport(config, 'runtime-config.json')
+        report['tools_list'] = transport.list_tools()
+        expected_tools = {tool['name'] for tool in json.loads(catalog_path.read_bytes())['tools']}
+        require(len(expected_tools) == 12 and expected_tools <= {tool['name'] for tool in report['tools_list']},
+                'actual Rust tools/list omitted the unchanged HIA catalog')
+        client = ToolClient(checked_call, catalog_path=catalog_path,
+                            journal=lambda event: helper.record(journal, event))
+        session = Session(client, prefix='current-v9-module-mcp/' + args.expected_hepta_source[:12])
+        require(session.manifest['installation'] == pins, 'actual discovery lost selected worker identities')
+        report['discovery'] = session.discovery
+        report['selected_profile'] = selected_profile(session, policy, args.expected_manifest_sha256)
+        report['checks']['real_mcp_ssh_discovery_binds_development_module'] = True
+        word_checked = verify_program(owned_program())
+        word_workload = {'schema': 'hepta.hia.agent.workload.v1', 'warmup_iterations': 0,
+            'repetitions': 1, 'cases': [{'function': mode + '_' + order,
+                'arguments': [17, 1, 0x12345678, 8],
+                'expected': {'status': 'returned',
+                    'values': [expected(mode, order, 17, 1, 0x12345678, 8)]}}
+                for mode in ('load', 'store') for order in ('le', 'be')]}
+        complete_source = policy._read(hepta / 'examples/hia_bootstrap/selfhost.hepta',
+                                       policy.SOURCE_FILE_LIMIT).raw
+        require(sha256(complete_source).hexdigest() == policy.SOURCE_SHA,
+                'current complete selfhost source differs from the selected profile')
+        complete_checked = assemble_program(complete_source)
+        complete_document = complete_checked.as_dict()
+        counts = (len(complete_document['functions']),
+            sum(len(function['blocks']) for function in complete_document['functions']),
+            sum(len(block['ops']) for function in complete_document['functions'] for block in function['blocks']))
+        require(counts == (126, 1520, 8057) and 'exports' not in complete_document
+                and len(complete_checked.canonical_bytes) == COMPLETE_CORE_BYTES
+                and complete_checked.sha256 == COMPLETE_CORE_SHA256
+                and tuple(sorted(complete_checked.scalar_entrypoints)) == COMPLETE_EXPORTS,
+                'complete original compiler bodies, canonical bytes or implicit scalar exports differ')
+        context_oracle = execute_program(complete_checked, 'f66', [0])
+        require(context_oracle['status'] == 'returned' and context_oracle['values'] == [0]
+                and type(context_oracle['steps']) is int and context_oracle['steps'] == 10,
+                'the complete compiler context-only VM helper differs')
+        complete_workload = {'schema': 'hepta.hia.agent.workload.v1', 'warmup_iterations': 0,
+            'repetitions': 1, 'cases': [{'function': 'f66', 'arguments': [0],
+                'expected': {'status': 'returned', 'values': context_oracle['values']}}]}
+        subjects = {}
+        subjects['word'] = emit_subject('word', word_checked, word_workload,
+            {'kind': 'complete_owned_word_program', 'author': 'tools/hia_word_memory_cases.py',
+             'author_sha256': helper.digest(hepta / 'tools/hia_word_memory_cases.py'),
+             'operations': ['buffer.load.u64.le', 'buffer.load.u64.be',
+                            'buffer.store.u64.le', 'buffer.store.u64.be'],
+             'workload_is_context_only': True, 'generated_object_invocations': 0})
+        subjects['complete'] = emit_subject('complete', complete_checked, complete_workload,
+            {'kind': 'complete_original_selfhost_core', 'path': 'examples/hia_bootstrap/selfhost.hepta',
+             'source_sha256': sha256(complete_source).hexdigest(), 'source_bytes': len(complete_source),
+             'functions': counts[0], 'blocks': counts[1], 'operations': counts[2],
+             'all_original_function_bodies_retained': True,
+             'context_helper': 'f66', 'context_helper_arguments': [0],
+             'context_helper_vm_values': context_oracle['values'],
+             'context_helper_vm_steps': context_oracle['steps'], 'workload_is_context_only': True,
+             'compiler_entry_f0_exported': False, 'full_compiler_target_execution_claimed': False,
+             'generated_object_invocations': 0})
+        report['checks']['both_complete_original_subjects_use_path_capture'] = True
+        original_jobs = helper.job_ids(transport, journal)
+        close_transport()
+        open_transport(config, 'runtime-config-restart.json')
+        replay_subjects(subjects, original_jobs, fresh_worker=False)
+        retain_completed_inventory()
+        close_transport()
+        fresh = deepcopy(config)
+        fresh['state_dir'] = str(private / 'fresh-controller-state')
+        fresh['hosts']['loopback']['remote_state_dir'] = str(private / 'fresh-owner-state')
+        require(fresh['hia_worker'] == config['hia_worker'], 'fresh worker changed selected authority')
+        open_transport(fresh, 'runtime-config-fresh-worker.json')
+        replay_subjects(subjects, original_jobs, fresh_worker=True)
+        # Preserve the original shared/profile/execution refusals on the real
+        # word-memory subject. The complete compiler has its own f0 ABI control.
+        word = subjects['word']
+        session, arguments = word['session'], word['arguments']
+        emitted, admitted, encoded = word['emitted'], word['admitted'], word['encoded']
+        rejected = {}
+        shared_args = deepcopy(arguments)
+        shared_args.update(request_key=session.key('shared-refusal'), output_kind='shared')
+        rejected['shared'] = client.call('hia_emit', shared_args, expected_status='rejected')
+        require(rejected['shared']['error']['code'] == 'E_HIA_SELFHOST_PROFILE', 'shared refusal reason differs')
+        keep_worker('shared-refusal', deepcopy(client.records[-1]))
+        wrong = deepcopy(arguments)
+        wrong['request_key'] = session.key('unissued-backend')
+        wrong['backend_profile']['sha256'] = '0' * 64
+        rejected['unissued_backend'] = client.call('hia_emit', wrong, expected_status='rejected')
+        require(rejected['unissued_backend']['error']['code'] == 'E_HIA_PROFILE', 'unissued profile refusal differs')
+        keep_worker('unissued-backend-refusal', deepcopy(client.records[-1]))
+        evaluate = session.arguments(baseline_artifact=emitted['native_artifact'],
+            candidate_artifact=emitted['native_artifact'], build_receipt=emitted['build_receipt'],
+            verification_receipts=[admitted['verification_receipt'], encoded['verification_receipt']])
+        rejected['object_execution'] = client.call('hia_evaluate', evaluate, expected_status='rejected')
+        require(rejected['object_execution']['error']['code'] == 'E_HIA_MODULE_V9_PROFILE',
+                'object-only execution restriction failed for an unrelated reason')
+        keep_worker('object-execution-refusal', deepcopy(client.records[-1]))
+        effect_controls = {
+            'hia_slot_status': session.arguments(context=False, target_slot='v9-object-only'),
+            'hia_rollback': session.arguments(target_slot='v9-object-only',
+                expected_current={'generation': '0', 'epoch': '0'}, retained_generation='0', reason='object-only control'),
+            'hia_adopt': session.arguments(target_slot='v9-object-only',
+                expected_current={'generation': '0', 'epoch': '0'},
+                candidate_artifact=emitted['native_artifact'], evaluation_receipt=admitted['verification_receipt'],
+                verification_receipts=[admitted['verification_receipt']]),
+        }
+        for tool, control in effect_controls.items():
+            refused = client.call(tool, control, expected_status='rejected')
+            require(refused['error']['code'] == 'E_HIA_MODULE_V9_PROFILE',
+                    'current v9 effect restriction failed at a different boundary: ' + tool)
+            keep_worker(tool + '-object-only-refusal', deepcopy(client.records[-1]))
+            rejected[tool] = refused
+        complete = subjects['complete']
+        complete_session = complete['session']
+        borrowed_document = deepcopy(complete['checked'].as_dict())
+        borrowed_document['exports'] = ['f0']
+        require(borrowed_document['functions'] == complete_document['functions'],
+                'f0 ABI control changed any complete compiler function body')
+        borrowed_bytes = wire(borrowed_document)
+        borrowed_artifact = capture_source(complete_session, 'complete-borrowed-export', borrowed_bytes)
+        borrowed_arguments = complete_session.arguments(change={
+            'kind': 'import', 'format': 'core-json', 'source': borrowed_artifact})
+        refused = client.call('hia_candidate', borrowed_arguments, expected_status='rejected')
+        require(refused['error']['code'] == 'E_HIA_TYPE'
+                and refused['error']['phase'] == 'core_verification'
+                and refused['error']['message'] == 'E_HIA_TYPE: public exports cannot carry resource descriptors'
+                and 'result' not in refused,
+                'complete f0 export was not refused at the original Core import boundary')
+        keep_worker('complete-borrowed-export-refusal', deepcopy(client.records[-1]))
+        report['subjects']['complete']['borrowed_export_control'] = {
+            'source_artifact': borrowed_artifact, 'source_sha256': sha256(borrowed_bytes).hexdigest(),
+            'all_original_function_bodies_retained': True, 'candidate_created': False,
+            'core_admitted': False, 'emit_attempted': False, 'refusal': refused,
+            'compiler_entry_f0_external_abi_qualified': False}
+        report['rejections'] = rejected
+        report['checks']['shared_unissued_profile_and_object_execution_refused'] = True
+        report['checks']['adoption_rollback_and_slot_access_refused_before_effects'] = True
+        report['checks']['complete_f0_resource_export_refused_by_original_core'] = True
+
+        injected = deepcopy(arguments)
+        injected['request_key'] = session.key('public-admin-injection')
+        injected['selfhost_module_profile'] = PROFILE
+        before = helper.job_ids(transport, journal)
+        check_sources()
+        try:
+            result = transport.rpc('tools/call', {'name': 'hia_emit', 'arguments': injected})
+        except Exception as exc:
+            records = transport.protocol_records
+            require(records and records[-1]['request']['params'] == {'name': 'hia_emit', 'arguments': injected}
+                    and type(records[-1]['response'].get('error')) is dict,
+                    'admin injection ended without an explicit original MCP error response')
+            report['admin_field_refusal'] = {'protocol': deepcopy(records[-1]), 'exception': str(exc)}
+        else:
+            require(result.get('isError') is True, 'public tool arguments selected administrator authority')
+            report['admin_field_refusal'] = {'result': result}
+        check_sources()
+        require(helper.job_ids(transport, journal) == before, 'invalid public admin field launched an SSH job')
+        report['checks']['public_tool_cannot_select_admin_profile_or_launch_worker'] = True
+        selection.check()
+        require(policy.same_json(selection.identity(), report['module_selection']), 'installation identity changed')
+        report['sources_after'] = {'runtime': helper.source_identity(runtime_source, args.expected_runtime_source),
+                                  'hepta': helper.source_identity(hepta, args.expected_hepta_source)}
+        require(report['sources_after'] == report['sources'], 'product source identities changed')
+        report['checks']['exact_sources_and_installation_unchanged'] = True
+        report['status'] = 'PASS'
+    except BaseException as exc:
+        report['status'] = 'HOLD'
+        report['error'] = {'type': type(exc).__name__, 'message': str(exc), 'traceback': traceback.format_exc()}
+    finally:
+        if transport is not None:
+            try:
+                owned = helper.job_ids(transport, journal)
+                report['final_owned_jobs'] = []
+                for ident in owned:
+                    status = helper.generic_call(transport, 'process_status', {'host': 'loopback', 'job_id': ident}, journal)
+                    require(status.get('job_id') == ident, 'owned inventory returned a different job identity')
+                    if status.get('terminal_publication_confirmed') is not True:
+                        report['status'] = 'HOLD'
+                        helper.generic_call(transport, 'process_cancel', {'host': 'loopback', 'job_id': ident}, journal)
+                        status = helper.generic_call(transport, 'process_wait',
+                            {'host': 'loopback', 'job_id': ident, 'timeout_seconds': 30}, journal)
+                        require(status.get('job_id') == ident, 'owned wait returned a different job identity')
+                    if status.get('terminal_publication_confirmed') is not True:
+                        cleanup_errors.append('original owned job termination unconfirmed: ' + ident)
+                    if report['status'] == 'PASS':
+                        require(status.get('state') == 'succeeded' and type(status.get('exit_code')) is int
+                                and status['exit_code'] == 0,
+                                'completed tool inventory includes an unsuccessful original worker')
+                    report['final_owned_jobs'].append(status)
+                if report['status'] != 'PASS' and client is not None:
+                    failed = {row['response']['operation']['job_id'] for row in client.records
+                        if row.get('response', {}).get('status') in {'unknown', 'accepted'}
+                        and isinstance(row['response'].get('operation'), dict)
+                        and row['response']['operation'].get('host') == 'loopback'
+                        and isinstance(row['response']['operation'].get('job_id'), str)}
+                    report['failed_worker_outputs'] = []
+                    for ident in sorted(failed):
+                        require(ident in owned, 'failed response refers to a foreign controller job')
+                        report['failed_worker_outputs'].append(helper.retain_failed_worker_output(
+                            transport, ident, output, journal, directory_name='failed-worker-' + ident))
+            except Exception as exc:
+                cleanup_errors.append('owned job reconciliation: ' + str(exc))
+        try:
+            close_transport()
+        except Exception as exc:
+            cleanup_errors.append('MCP: ' + str(exc))
+        if not cleanup_errors and state_root.exists():
+            try:
+                shutil.copytree(state_root, output / 'closed-worker-state')
+            except Exception as exc:
+                cleanup_errors.append('closed diagnostic state snapshot: ' + str(exc))
+        if ssh is not None:
+            try:
+                cleanup_errors.extend(ssh.close())
+            except Exception as exc:
+                cleanup_errors.append('SSH: ' + str(exc))
+        report['cleanup_errors'] = cleanup_errors
+        if cleanup_errors:
+            report['status'] = 'HOLD'
+        save()
+        journal.close()
+    print(json.dumps({'status': report['status'], 'checks': report['checks'], 'output': str(output / 'report.json')}))
+    return 0 if report['status'] == 'PASS' else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
