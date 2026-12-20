@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import struct
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -20,6 +21,20 @@ from hepta.hia_machine_elf import write_elf_object
 from hepta.hia_machine_x64 import Code
 from tests.test_hia_agent_entry import fixture
 from tests.test_hia_program_selfhost import _test_executable
+
+
+def _module_finalization_fixture(manifest, pin, identity):
+    """Control module metadata while retaining the real selected build path.
+
+    This is a publication-transaction fixture, not admission or qualification
+    of a module compiler installation. The ordinary compiler pin stays real.
+    """
+    from hepta.hia_compiler_producer import SelfhostProducer
+    from hepta.hia_module_compiler_producer import ModuleProducer
+    producer = object.__new__(ModuleProducer)
+    SelfhostProducer.__init__(producer, manifest, pin)
+    producer.module_selection = SimpleNamespace(check=lambda: None, identity=identity)
+    return producer
 
 
 class SelfhostWholeDeadlineTests(unittest.TestCase):
@@ -160,6 +175,82 @@ class SelfhostWholeDeadlineTests(unittest.TestCase):
         self.assertTrue(result["capture"]["leader_reaped"])
         self.assertEqual(result["capture"]["returncode"], 0)
         self.assertFalse(result["claims"]["whole_native_delivery_qualified"])
+
+    def producer_build(self, producer):
+        return producer.build(self.program, self.output, kind="object",
+            machine_plan=None, timeout_seconds=1)
+
+    def test_producer_final_selection_failure_withdraws_published_object(self):
+        from hepta.hia_compiler_producer import SelfhostProducer
+        producer = SelfhostProducer(self.manifest, self.pin)
+        check = producer.selection.check
+        def selected():
+            check()
+            if self.output.exists():
+                raise native.SelfhostBuildRejected("E_HIA_SELFHOST_STALE",
+                    "controlled producer completion refusal")
+        with patch.object(producer.selection, "check", selected):
+            with self.assertRaises(native.SelfhostBuildRejected) as caught:
+                self.producer_build(producer)
+        self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_STALE")
+        self.assertFalse(self.output.exists())
+
+    def test_module_final_identity_failure_withdraws_published_object(self):
+        def identity():
+            self.assertEqual(self.output.read_bytes(), self.object_bytes)
+            raise native.SelfhostBuildRejected("E_HIA_MODULE_INSTALLATION",
+                "controlled module completion refusal")
+        producer = _module_finalization_fixture(self.manifest, self.pin, identity)
+        with self.assertRaises(native.SelfhostBuildRejected) as caught:
+            self.producer_build(producer)
+        self.assertEqual(caught.exception.code, "E_HIA_MODULE_INSTALLATION")
+        self.assertFalse(self.output.exists())
+
+    def test_module_final_identity_cost_uses_original_deadline_and_rolls_back(self):
+        def identity():
+            self.assertEqual(self.output.read_bytes(), self.object_bytes)
+            self.clock[0] += 2
+            return {"fixture": "module-completion-identity"}
+        producer = _module_finalization_fixture(self.manifest, self.pin, identity)
+        with patch.object(native.time, "monotonic", side_effect=lambda: self.clock[0]):
+            self.assert_deadline(lambda: self.producer_build(producer))
+
+    def test_module_preparation_cannot_launch_after_original_deadline(self):
+        producer = _module_finalization_fixture(self.manifest, self.pin,
+            lambda: {"fixture": "module-completion-identity"})
+        def delayed_check():
+            self.clock[0] += 2
+        producer.module_selection.check = delayed_check
+        with (patch.object(native.time, "monotonic", side_effect=lambda: self.clock[0]),
+              patch.object(native, "_run", side_effect=AssertionError("late compiler launch"))):
+            self.assert_deadline(lambda: self.producer_build(producer))
+
+    def test_module_final_identity_is_retained_before_success(self):
+        identity = {"fixture": "module-completion-identity"}
+        calls = []
+        def observed():
+            self.assertEqual(self.output.read_bytes(), self.object_bytes)
+            calls.append("identity")
+            return dict(identity)
+        producer = _module_finalization_fixture(self.manifest, self.pin, observed)
+        result = self.producer_build(producer)
+        self.assertEqual(result["module_installation"], identity)
+        self.assertEqual(calls, ["identity"])
+        self.assertEqual(self.output.read_bytes(), self.object_bytes)
+        self.assertTrue(result["capture"]["leader_reaped"])
+        self.assertFalse(result["claims"]["whole_native_delivery_qualified"])
+
+    def test_failed_module_completion_preserves_a_replaced_output(self):
+        replacement = b"independent output after original link was removed"
+        def identity():
+            self.output.unlink()
+            self.output.write_bytes(replacement)
+            raise native.SelfhostBuildRejected("E_HIA_MODULE_INSTALLATION",
+                "controlled completion refusal with a separate output inode")
+        producer = _module_finalization_fixture(self.manifest, self.pin, identity)
+        with self.assertRaises(native.SelfhostBuildRejected):
+            self.producer_build(producer)
+        self.assertEqual(self.output.read_bytes(), replacement)
 
 
 if __name__ == "__main__":
