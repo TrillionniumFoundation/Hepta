@@ -1,0 +1,865 @@
+{
+  "schema": "hepta.hcsn.projection-boundary-readout-subset.abi.v1",
+  "status": "SOURCE_ONLY_NOT_ASSEMBLED_OR_EXECUTED",
+  "source_base": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "commit": "f182aaaa421da387ec551d69462214c6b8a7c44b",
+    "tree": "8e0cc2df595d921232e3a1fdf474a2298272993d",
+    "explicit_schema": "hepta.hia.program.v11",
+    "default_schema_unchanged": "hepta.hia.program.v9"
+  },
+  "source": {
+    "path": "examples/hia_f64/hcsn_projection_boundary_readout_v1.hepta",
+    "bytes": 65197,
+    "sha256": "afa62257687a3afab38f6a3ee86e6cdb187a02ac609d43e871937cb783f5cc64",
+    "git_blob": "c1e0184ab7e51f5e63603d082a929a7abab59ded"
+  },
+  "entry": {
+    "function": "f0",
+    "parameters": [
+      "readbuf",
+      "mutbuf",
+      "mutbuf"
+    ],
+    "returns": [
+      "u32"
+    ],
+    "effects": [
+      "read",
+      "write",
+      "trap"
+    ],
+    "owners": "three distinct original borrowed input/output/scratch owners; no alias relaxation"
+  },
+  "model": {
+    "wire_bytes": 1526,
+    "magic": "HCSNQ001",
+    "parameters_offset": 198,
+    "parameters_bytes": 1328,
+    "count": 166,
+    "scalar": "finite F64 little endian",
+    "groups": [
+      {
+        "name": "input_projection",
+        "start": 0,
+        "count": 20,
+        "shape": [
+          4,
+          5
+        ],
+        "order": "cell-major then input"
+      },
+      {
+        "name": "drive_bias",
+        "start": 20,
+        "count": 8,
+        "shape": [
+          8
+        ]
+      },
+      {
+        "name": "raw_gain",
+        "start": 28,
+        "count": 16,
+        "shape": [
+          8,
+          2
+        ],
+        "host_relation": "softplus for Call,Risk respectively"
+      },
+      {
+        "name": "self_boundary",
+        "start": 44,
+        "count": 8,
+        "shape": [
+          8
+        ]
+      },
+      {
+        "name": "lower_boundary",
+        "start": 52,
+        "count": 16,
+        "shape": [
+          4,
+          4
+        ],
+        "order": "target cells4..7, lower cells0..3"
+      },
+      {
+        "name": "raw_initial_boundary",
+        "start": 68,
+        "count": 8,
+        "shape": [
+          8
+        ],
+        "host_relation": "stable sigmoid"
+      },
+      {
+        "name": "readout_weight",
+        "start": 76,
+        "count": 80,
+        "shape": [
+          8,
+          10
+        ],
+        "order": "feature-major"
+      },
+      {
+        "name": "readout_bias",
+        "start": 156,
+        "count": 10,
+        "shape": [
+          10
+        ]
+      }
+    ]
+  },
+  "frames": [
+    {
+      "operation": 1,
+      "name": "projection_drive",
+      "input_bytes": 5592,
+      "output_bytes": 320,
+      "scratch_bytes": 320,
+      "input": [
+        {
+          "name": "magic",
+          "byte_offset": 0,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "u64le",
+          "source": "ASCII HCQX011\\0"
+        },
+        {
+          "name": "operation",
+          "byte_offset": 8,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "u64le",
+          "source": "1..5"
+        },
+        {
+          "name": "version",
+          "byte_offset": 16,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "u64le",
+          "source": "1"
+        },
+        {
+          "name": "reserved",
+          "byte_offset": 24,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "u64le",
+          "source": "0"
+        },
+        {
+          "name": "parameters",
+          "byte_offset": 32,
+          "bytes": 1328,
+          "count": 166,
+          "scalar": "finite-f64le",
+          "source": "unchanged HCSNQ001 bytes198..1526 after original codec validation"
+        },
+        {
+          "name": "old_state",
+          "byte_offset": 1360,
+          "bytes": 3200,
+          "count": 400,
+          "scalar": "finite-f64le",
+          "source": "State400"
+        },
+        {
+          "name": "input",
+          "byte_offset": 4560,
+          "bytes": 40,
+          "count": 5,
+          "scalar": "finite-f64le",
+          "source": "external normalized input; no transform"
+        },
+        {
+          "name": "fields.k",
+          "byte_offset": 4600,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "finite-f64le",
+          "source": "original PhaseFields.k"
+        },
+        {
+          "name": "fields.call_scale",
+          "byte_offset": 4608,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "finite-f64le",
+          "source": "original call_scale"
+        },
+        {
+          "name": "fields.call",
+          "byte_offset": 4616,
+          "bytes": 320,
+          "count": 40,
+          "scalar": "finite-f64le",
+          "source": "original call[40]"
+        },
+        {
+          "name": "fields.psi",
+          "byte_offset": 4936,
+          "bytes": 320,
+          "count": 40,
+          "scalar": "finite-f64le",
+          "source": "original psi[40]"
+        },
+        {
+          "name": "fields.waiting",
+          "byte_offset": 5256,
+          "bytes": 64,
+          "count": 8,
+          "scalar": "finite-f64le",
+          "source": "original waiting[8]"
+        },
+        {
+          "name": "fields.delta",
+          "byte_offset": 5320,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "finite-f64le",
+          "source": "original delta"
+        },
+        {
+          "name": "fields.missing",
+          "byte_offset": 5328,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "finite-f64le",
+          "source": "original missing"
+        },
+        {
+          "name": "gains",
+          "byte_offset": 5336,
+          "bytes": 128,
+          "count": 16,
+          "scalar": "finite-f64le",
+          "source": "host softplus(parameters[28+2*c+channel])"
+        },
+        {
+          "name": "hit",
+          "byte_offset": 5464,
+          "bytes": 64,
+          "count": 8,
+          "scalar": "finite-f64le",
+          "source": "host exp(RNE((-k)*(RESET-b)))"
+        },
+        {
+          "name": "expm1_value",
+          "byte_offset": 5528,
+          "bytes": 64,
+          "count": 8,
+          "scalar": "finite-f64le",
+          "source": "host expm1(same argument), never hit-1"
+        }
+      ],
+      "output": [
+        {
+          "name": "exp_argument",
+          "byte_offset": 0,
+          "bytes": 64,
+          "count": 8,
+          "scalar": "finite-f64le",
+          "source": "RNE((-k)*(RESET-b))"
+        },
+        {
+          "name": "normalized_old_boundary",
+          "byte_offset": 64,
+          "bytes": 64,
+          "count": 8,
+          "scalar": "finite-f64le",
+          "source": "2*(b-LOW)/SPAN-1"
+        },
+        {
+          "name": "observations",
+          "byte_offset": 128,
+          "bytes": 128,
+          "count": 16,
+          "scalar": "finite-f64le",
+          "source": "cell-major Call,Risk"
+        },
+        {
+          "name": "drive",
+          "byte_offset": 256,
+          "bytes": 64,
+          "count": 8,
+          "scalar": "finite-f64le",
+          "source": "original bias/input/feedback/self/lower order"
+        }
+      ]
+    },
+    {
+      "operation": 2,
+      "name": "target_to_law_frame",
+      "input_bytes": 3360,
+      "output_bytes": 3296,
+      "scratch_bytes": 3296,
+      "input": [
+        {
+          "name": "magic",
+          "byte_offset": 0,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "u64le",
+          "source": "ASCII HCQX011\\0"
+        },
+        {
+          "name": "operation",
+          "byte_offset": 8,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "u64le",
+          "source": "1..5"
+        },
+        {
+          "name": "version",
+          "byte_offset": 16,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "u64le",
+          "source": "1"
+        },
+        {
+          "name": "reserved",
+          "byte_offset": 24,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "u64le",
+          "source": "0"
+        },
+        {
+          "name": "old_state",
+          "byte_offset": 32,
+          "bytes": 3200,
+          "count": 400,
+          "scalar": "finite-f64le",
+          "source": "same state as projection"
+        },
+        {
+          "name": "drive",
+          "byte_offset": 3232,
+          "bytes": 64,
+          "count": 8,
+          "scalar": "finite-f64le",
+          "source": "projection output256..320, finite checked; sigmoid relationship external"
+        },
+        {
+          "name": "sigmoid_drive",
+          "byte_offset": 3296,
+          "bytes": 64,
+          "count": 8,
+          "scalar": "finite-f64le",
+          "source": "host original stable sigmoid(drive),0<=p<=1"
+        }
+      ],
+      "output": [
+        {
+          "name": "original_law_header",
+          "byte_offset": 0,
+          "bytes": 32,
+          "count": 4,
+          "scalar": "u64le",
+          "source": "HLQ011\\0\\0,400,8,1"
+        },
+        {
+          "name": "old_state",
+          "byte_offset": 32,
+          "bytes": 3200,
+          "count": 400,
+          "scalar": "finite-f64le",
+          "source": "unchanged full state bytes"
+        },
+        {
+          "name": "velocity",
+          "byte_offset": 3232,
+          "bytes": 64,
+          "count": 8,
+          "scalar": "finite-f64le",
+          "source": "1.5*(LOW+SPAN*p-b)"
+        }
+      ]
+    },
+    {
+      "operation": 3,
+      "name": "sequence_accumulate",
+      "input_bytes": 3416,
+      "output_bytes": 120,
+      "scratch_bytes": 120,
+      "input": [
+        {
+          "name": "magic",
+          "byte_offset": 0,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "u64le",
+          "source": "ASCII HCQX011\\0"
+        },
+        {
+          "name": "operation",
+          "byte_offset": 8,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "u64le",
+          "source": "1..5"
+        },
+        {
+          "name": "version",
+          "byte_offset": 16,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "u64le",
+          "source": "1"
+        },
+        {
+          "name": "reserved",
+          "byte_offset": 24,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "u64le",
+          "source": "0"
+        },
+        {
+          "name": "old_context",
+          "byte_offset": 32,
+          "bytes": 120,
+          "count": 15,
+          "scalar": "mixed",
+          "source": "Context120"
+        },
+        {
+          "name": "successful_law_output",
+          "byte_offset": 152,
+          "bytes": 3264,
+          "count": 408,
+          "scalar": "finite-f64le",
+          "source": "entire successful State400+events8"
+        }
+      ],
+      "output": [
+        {
+          "name": "new_context",
+          "byte_offset": 0,
+          "bytes": 120,
+          "count": 15,
+          "scalar": "mixed",
+          "source": "count+original sums/diagnostics"
+        }
+      ]
+    },
+    {
+      "operation": 4,
+      "name": "features_to_original_readout",
+      "input_bytes": 4680,
+      "output_bytes": 1424,
+      "scratch_bytes": 1424,
+      "input": [
+        {
+          "name": "magic",
+          "byte_offset": 0,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "u64le",
+          "source": "ASCII HCQX011\\0"
+        },
+        {
+          "name": "operation",
+          "byte_offset": 8,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "u64le",
+          "source": "1..5"
+        },
+        {
+          "name": "version",
+          "byte_offset": 16,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "u64le",
+          "source": "1"
+        },
+        {
+          "name": "reserved",
+          "byte_offset": 24,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "u64le",
+          "source": "0"
+        },
+        {
+          "name": "parameters",
+          "byte_offset": 32,
+          "bytes": 1328,
+          "count": 166,
+          "scalar": "finite-f64le",
+          "source": "unchanged HCSNQ001 bytes198..1526 after original codec validation"
+        },
+        {
+          "name": "final_context",
+          "byte_offset": 1360,
+          "bytes": 120,
+          "count": 15,
+          "scalar": "mixed",
+          "source": "count1..16384"
+        },
+        {
+          "name": "final_state",
+          "byte_offset": 1480,
+          "bytes": 3200,
+          "count": 400,
+          "scalar": "finite-f64le",
+          "source": "last successful State400"
+        }
+      ],
+      "output": [
+        {
+          "name": "original_HF10_header",
+          "byte_offset": 0,
+          "bytes": 32,
+          "count": 4,
+          "scalar": "u64le",
+          "source": "808535624,166,8,10"
+        },
+        {
+          "name": "parameters",
+          "byte_offset": 32,
+          "bytes": 1328,
+          "count": 166,
+          "scalar": "finite-f64le",
+          "source": "same original166 parameters"
+        },
+        {
+          "name": "mean_features",
+          "byte_offset": 1360,
+          "bytes": 32,
+          "count": 4,
+          "scalar": "finite-f64le",
+          "source": "accumulated/count"
+        },
+        {
+          "name": "final_features",
+          "byte_offset": 1392,
+          "bytes": 32,
+          "count": 4,
+          "scalar": "finite-f64le",
+          "source": "normalized last boundary[4..8]"
+        }
+      ]
+    },
+    {
+      "operation": 5,
+      "name": "initial_state",
+      "input_bytes": 1424,
+      "output_bytes": 3200,
+      "scratch_bytes": 3584,
+      "input": [
+        {
+          "name": "magic",
+          "byte_offset": 0,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "u64le",
+          "source": "ASCII HCQX011\\0"
+        },
+        {
+          "name": "operation",
+          "byte_offset": 8,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "u64le",
+          "source": "1..5"
+        },
+        {
+          "name": "version",
+          "byte_offset": 16,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "u64le",
+          "source": "1"
+        },
+        {
+          "name": "reserved",
+          "byte_offset": 24,
+          "bytes": 8,
+          "count": 1,
+          "scalar": "u64le",
+          "source": "0"
+        },
+        {
+          "name": "parameters",
+          "byte_offset": 32,
+          "bytes": 1328,
+          "count": 166,
+          "scalar": "finite-f64le",
+          "source": "unchanged HCSNQ001 bytes198..1526 after original codec validation"
+        },
+        {
+          "name": "sigmoid_initial",
+          "byte_offset": 1360,
+          "bytes": 64,
+          "count": 8,
+          "scalar": "finite-f64le",
+          "source": "host original sigmoid(parameters[68+c]),0<=p<=1"
+        }
+      ],
+      "output": [
+        {
+          "name": "initial_state",
+          "byte_offset": 0,
+          "bytes": 3200,
+          "count": 400,
+          "scalar": "finite-f64le",
+          "source": "LOW+SPAN*p, original B3, zero age/escape"
+        }
+      ]
+    }
+  ],
+  "context": [
+    {
+      "name": "count",
+      "byte_offset": 0,
+      "bytes": 8,
+      "count": 1,
+      "scalar": "u64le",
+      "source": "0..16384"
+    },
+    {
+      "name": "accumulated",
+      "byte_offset": 8,
+      "bytes": 32,
+      "count": 4,
+      "scalar": "finite-f64le",
+      "source": "sum of normalized POST-step boundary4..7"
+    },
+    {
+      "name": "event_count",
+      "byte_offset": 40,
+      "bytes": 64,
+      "count": 8,
+      "scalar": "finite-f64le",
+      "source": "original events, excludes escape/release"
+    },
+    {
+      "name": "maximum_mass_error",
+      "byte_offset": 104,
+      "bytes": 8,
+      "count": 1,
+      "scalar": "finite-f64le",
+      "source": "POST-step per-cell abs(mass-1) max"
+    },
+    {
+      "name": "minimum_probability",
+      "byte_offset": 112,
+      "bytes": 8,
+      "count": 1,
+      "scalar": "finite-f64le",
+      "source": "POST-step active/age min, excludes escape"
+    }
+  ],
+  "layout_check": [
+    {
+      "operation": 1,
+      "io": "input",
+      "bytes": 5592,
+      "complete_no_overlap": true
+    },
+    {
+      "operation": 1,
+      "io": "output",
+      "bytes": 320,
+      "complete_no_overlap": true
+    },
+    {
+      "operation": 2,
+      "io": "input",
+      "bytes": 3360,
+      "complete_no_overlap": true
+    },
+    {
+      "operation": 2,
+      "io": "output",
+      "bytes": 3296,
+      "complete_no_overlap": true
+    },
+    {
+      "operation": 3,
+      "io": "input",
+      "bytes": 3416,
+      "complete_no_overlap": true
+    },
+    {
+      "operation": 3,
+      "io": "output",
+      "bytes": 120,
+      "complete_no_overlap": true
+    },
+    {
+      "operation": 4,
+      "io": "input",
+      "bytes": 4680,
+      "complete_no_overlap": true
+    },
+    {
+      "operation": 4,
+      "io": "output",
+      "bytes": 1424,
+      "complete_no_overlap": true
+    },
+    {
+      "operation": 5,
+      "io": "input",
+      "bytes": 1424,
+      "complete_no_overlap": true
+    },
+    {
+      "operation": 5,
+      "io": "output",
+      "bytes": 3200,
+      "complete_no_overlap": true
+    }
+  ],
+  "state": {
+    "words": 400,
+    "bytes": 3200,
+    "fields": [
+      {
+        "name": "boundary",
+        "word_offset": 0,
+        "count": 8,
+        "index": "c"
+      },
+      {
+        "name": "active",
+        "word_offset": 8,
+        "count": 320,
+        "index": "8+40*c+j"
+      },
+      {
+        "name": "age",
+        "word_offset": 328,
+        "count": 64,
+        "index": "328+8*c+a"
+      },
+      {
+        "name": "escape",
+        "word_offset": 392,
+        "count": 8,
+        "index": "392+c"
+      }
+    ]
+  },
+  "unchanged_components": {
+    "state": {
+      "path": "examples/hia_f64/hcsn_law_step_v1.hepta",
+      "bytes": 32966,
+      "sha256": "fbb4b1b5dd50af107fee783090be09e6c415086203ae64978aed3b3211f690ca",
+      "git_blob": "ee42879a78f388563caf5df5d3a9920c9e5ae70c",
+      "functions": 5,
+      "blocks": 61,
+      "operations": 682,
+      "input_bytes": 3296,
+      "output_bytes": 3264,
+      "scratch_bytes": 3584
+    },
+    "readout": {
+      "path": "examples/hia_f64/hcsn_readout_v1.hepta",
+      "bytes": 30432,
+      "sha256": "0c40f6162e04e87026531630f2105def59f0f031d260c5374dfd599125f1f76e",
+      "git_blob": "7dde6ef54838451ab77c89d0c61f1af4ac816f8a",
+      "input_bytes": 1424,
+      "output_bytes": 80,
+      "scratch_bytes": 0,
+      "parameters": "full original166, active readout90 parameters76..165",
+      "order": "bias first, feature-major separate checked RNE multiply/add"
+    }
+  },
+  "copied_helpers": {
+    "f_le": {
+      "bytes": 1248,
+      "sha256": "a379b2800f75e2c214779e464c953109f854c9cbc1559dd1cf3677999f47d9eb",
+      "git_blob": "366d31e2bf234a0e74b566d00f1c810ac3e8c25f",
+      "copied_without_text_change": true
+    },
+    "f_validate": {
+      "bytes": 5458,
+      "sha256": "b1a2958abc0e8b3d71890c54ad37091ec732dabf97cda8f015f30698e4966cc9",
+      "git_blob": "9e7ad47eb78ed41fcac794601f813076b4cd82b8",
+      "copied_without_text_change": true
+    },
+    "f_deposit": {
+      "bytes": 7284,
+      "sha256": "8eeef78211882b4fcbcbf769f13a3951e1f0905a843844c991169cee279eafe4",
+      "git_blob": "0009c55dc21ad8bd259315fde996581e168e64f6",
+      "copied_without_text_change": true
+    }
+  },
+  "return_status": {
+    "0": "complete operation output",
+    "1": "exact input/output/scratch extent mismatch",
+    "2": "bad magic/version/reserved/operation",
+    "3": "original state boundary rejected",
+    "4": "original state probability/mass rejected",
+    "8": "original B3 helper rejected",
+    "10": "host input domain rejected",
+    "11": "nonpositive phase amplitude denominator",
+    "12": "context count/initializer rejected"
+  },
+  "trap": "original checked finite F64 and integer/buffer traps; no output publish occurs before final scratch copy",
+  "finite_domain": {
+    "all_words": "every declared F64 is scanned or loaded by checked finite bitcast; original raw166 included even where operation does not use each parameter",
+    "fields": "k>0; call_scale>0; delta,missing,waiting and hit in [0,1]; expm1 in [-1,0]; gains>0",
+    "sigmoid": "each supplied initial/drive sigmoid in [0,1]",
+    "original_state": "unchanged helper tolerances: boundary/component2e-14 and mass1e-9",
+    "sequence": "count0..16384; append requires oldcount<=16383; readout requires count>=1",
+    "intermediates": "all operation results finite; no FMA/reassociation or saturating fallback"
+  },
+  "binding_requirements": [
+    "Host fields must be the original PhaseFields for the fixed constants, not merely domain-valid numbers.",
+    "Host gains must be original softplus of this same model's raw gains; initial sigmoid must use this model's raw initial boundaries.",
+    "Each supplied hit/expm1 pair must be for the same old-state argument reported by mode1; expm1 must not be replaced by hit-1.",
+    "Each supplied drive sigmoid must be for the same successful mode1 drive output and same old state.",
+    "Every law and context/readout frame must use the successful previous operation output, exact model bytes and ordered input sequence.",
+    "Failed/unknown calls do not produce accepted continuation frames; the byte adapter does not authenticate receipts."
+  ],
+  "composition": [
+    "mode5 initial_state",
+    "zero initialized Context120",
+    "for each of1..16384 external normalized input5: mode1 -> host sigmoid -> mode2 -> unchanged State kernel -> mode3",
+    "mode4 -> unchanged HF10 readout"
+  ],
+  "host_precomputed_not_native": [
+    "PhaseFields k/call_scale/call/psi/waiting/delta/missing",
+    "16 softplus gains",
+    "8 initial sigmoids",
+    "per-step8exp and8expm1 values",
+    "per-step8drive sigmoids"
+  ],
+  "not_provided": [
+    "native exp/expm1/log1p kernels for all required domains",
+    "full166-native producer or complete-model equivalence claim",
+    "production owner/session/authority/receipt integration",
+    "NDU/Q/Belief policy semantics beyond the original Call/Risk State model",
+    "original assembler/Core/VM/native or performance qualification"
+  ],
+  "counts": {
+    "functions": 15,
+    "blocks": 134,
+    "operations": 1343,
+    "max_function_ssa": 227,
+    "max_block_args": 10,
+    "maximum_private_results": 3,
+    "static_source_counts_only": true
+  },
+  "signed_zero": "raw words copied exactly; specified arithmetic uses RNE with sign-bit negation. Diagnostic max/min equality selects the first operand; Rust diagnostic signed-zero bit equivalence is not claimed.",
+  "publication": "ordinary error/trap before final copy leaves output sentinel unchanged; scratch may change; not a crash-atomic or malicious backend guarantee",
+  "original_selfhost_tuple_limit": {
+    "maximum_results": 3,
+    "source": "tools/hia_selfhost_multi_results.py:read_result_types",
+    "compiler_unchanged": true
+  }
+}
