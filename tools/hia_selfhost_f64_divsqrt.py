@@ -49,7 +49,10 @@ def f64_operation(o:mutbuf, w:mutbuf, op:u64, n:u64, a:u64, b:u64, at:u64, bt:u6
             f64_finite(o, w)
         return 0
     unary = op == @f64.sqrt.rne.checked@
-    if (op != @f64.add.rne.checked@ and op != @f64.mul.rne.checked@ and op != @f64.div.rne.checked@ and op != @f64.sqrt.rne.checked@) or n != choose(unary, 1, 2) or at != 17 or (unary == False and bt != 17) or t != 17 or (op >= @f64.div.rne.checked@ and schema != 11):
+    # This total scalar select has no reads, writes or traps. Keep it outside
+    # the refusal expression so the original lowerer uses pure boolean ops.
+    operand_count = choose(unary, 1, 2)
+    if (op != @f64.add.rne.checked@ and op != @f64.mul.rne.checked@ and op != @f64.div.rne.checked@ and op != @f64.sqrt.rne.checked@) or n != operand_count or at != 17 or (unary == False and bt != 17) or t != 17 or (op >= @f64.div.rne.checked@ and schema != 11):
         return fail(w, 34)
     load_var(o, w, 0, a, 0)
     load_var(o, w, 1, choose(unary, a, b), 0)
