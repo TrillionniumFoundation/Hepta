@@ -158,6 +158,45 @@ class CoreArm64CompositionNativeTests(unittest.TestCase):
               patch.object(container.NativeArm64ObjectContainer, "wrap", actual_wrap)):
             yield calls, admissions
 
+    def test_native_counted_proof_inputs_use_fresh_ordinary_admissions(self):
+        from tools import hia_native_counted_admission as bridge
+        from tools.qualify_hia_counted_call_cfg import CASES
+        from tools.qualify_hia_observed_complete import SCALAR_RETURN_CASE
+        records = []
+        with self.observe_entries() as (calls, admissions):
+            for path in (*CASES, SCALAR_RETURN_CASE):
+                raw = path.read_bytes()
+                trace, observed = bridge.capture(raw, self.owner_fields)
+                self.assert_observation(observed["native_admission_observation"],
+                                        trace["resource_trace"]["canonical_core_text"].encode())
+                self.assertEqual(observed["raw_core_text"].encode(), raw)
+                self.assertTrue(observed["proof_input_binding"]["exact_original_and_canonical_bytes_equal"])
+                self.assertFalse(observed["kernel_checked"])
+                self.assertFalse(observed["native_checker_general_refinement_proved"])
+                self.assertFalse(observed["receipt_authorizes_execution"])
+                records.append(observed)
+        self.assertEqual(calls, Counter(core=3))
+        self.assertTrue(all(row["status"] == "admitted" for row in admissions))
+        self.assertEqual(len({row["native_admission_observation"]["observation_scope"]
+                              for row in records}), 3)
+        self.assertFalse(helpers.native_helpers_scope_active())
+        self.write_record("native-counted-proof-inputs.json", {"cases": records,
+            "actual_native_core_entries": 3, "lowering_or_container_entries": 0,
+            "kernel_qualification_still_required": True})
+
+    def test_native_counted_refusal_cannot_enter_reference_preparation(self):
+        from tools import hia_native_counted_admission as bridge
+        bad = scalar_document()
+        bad["functions"][0]["blocks"][0]["term"] = {"op": "ret", "values": ["missing"]}
+        with self.observe_entries() as (calls, admissions), patch.object(
+                bridge.counted, "capture", side_effect=AssertionError("reference fallback")) as prepare:
+            with self.assertRaises(core_policy.HIAProgramRejected):
+                bridge.capture(wire(bad), self.owner_fields)
+        prepare.assert_not_called()
+        self.assertEqual(calls, Counter(core=1))
+        self.assertEqual(admissions[0]["status"], "refused")
+        self.assertFalse(helpers.native_helpers_scope_active())
+
     @contextmanager
     def selected_mcp(self, label, target, *, proof_enabled=False, version=2):
         from hepta.hia_agent_service import HIAAgentService
