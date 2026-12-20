@@ -50,7 +50,7 @@ def program_shape(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     functions = field(w, 0, K_functions)
     if kind(w, functions) != 5 or count(w, functions) == 0 or count(w, functions) > 1024:
         return FORMAT
-    flags = choose(version >= 7, 1, 0) | choose(version >= 8, 2, 0)
+    flags = choose(version >= 7, 1, 0) | choose(version >= 8, 2, 0) | choose(version >= 10, 4, 0)
     fn = child(w, functions)
     index = 1
     while fn != NONE:
@@ -125,7 +125,7 @@ def source_program():
     body=[*root.body,header,*nodes[1:]]
     text=ast.unparse(ast.fix_missing_locations(ast.Module(body=body,type_ignores=[])))+'\n'
     text+='def schema_version(w:mutbuf, node:u64) -> u64:\n'
-    for version in range(1,10):
+    for version in range(1,11):
         text+='    if text_is(w, node, '+', '.join(map(str,packed('hepta.hia.program.v'+str(version))))+') != 0:\n        return '+str(version)+'\n'
     return text+'    return 0\n'
 

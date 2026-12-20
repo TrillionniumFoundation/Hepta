@@ -13,6 +13,9 @@ from tools.generate_hia_selfhost import Builder, compact_authoring_cfg, total_sc
 ERRORS={'FORMAT':0xfffffffb,'TYPE':0xfffffff9,'LOAN':0xfffffff8,'OPCODE':0xfffffff0,
         'LIMIT':0xfffffffe,'ABI':0xfffffffd,'NONE':(1<<64)-1}
 GROUPS=('integer','scalar','equality','owner','bytes','view','mutable_source')
+# Preserve type IDs 1..16; f64 is 17. Reserve 24..30 for rule groups,
+# keeping '=operand' at 32 and leaving no collision with the new type.
+GROUP_BASE=24
 
 SOURCE=r'''
 def instruction_policy(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
@@ -87,7 +90,7 @@ def matches(s:readbuf, node:u64, args:u64, rule:u64) -> u64:
     if rule >= 32:
         other = element(s, args, rule - 32)
         return same_text(s, node, other)
-    if rule >= 17:
+    if rule >= 24:
         return group(typ, rule)
     return choose(typ == rule, 1, 0)
 
@@ -261,7 +264,7 @@ def rules(values):
     def code(rule):
         rule=rule.removeprefix('declared:')
         if rule.startswith('='):return 32+int(rule[1:])
-        return 17+GROUPS.index(rule) if rule in GROUPS else TYPES.index(rule)+1
+        return GROUP_BASE+GROUPS.index(rule) if rule in GROUPS else TYPES.index(rule)+1
     return sum(code(rule)<<(i*8) for i,rule in enumerate(values)) | len(values)<<56
 
 
@@ -292,7 +295,7 @@ def source_program():
             +'\n'.join([*body,tail])+'\n')
     text=SOURCE.replace('    DISPATCH\n    return OPCODE',
                         '    return opcode_policy_0(s, op, args, out, attrs, version)')
-    for name,words in [('type_id',TYPES),('schema_version',tuple('hepta.hia.program.v'+str(v) for v in range(1,10))),
+    for name,words in [('type_id',TYPES),('schema_version',tuple('hepta.hia.program.v'+str(v) for v in range(1,11))),
                        ('attribute_name',('value','mode','function')),('cast_mode',('checked','wrap'))]:
         text+='\ndef '+name+'(s:readbuf, node:u64) -> u64:\n'
         for i,word in enumerate(words):text+='    if text_is(s, node, '+packed(word)+') != 0:\n        return '+str(i+1)+'\n'
@@ -300,7 +303,7 @@ def source_program():
     text+='\ndef group(typ:u64, rule:u64) -> u64:\n'
     for i,name in enumerate(GROUPS):
         ids=[TYPES.index(v)+1 for v in sorted(_GROUPS[name])]
-        text+='    if rule == '+str(i+17)+':\n        return choose('+(' or '.join('typ == '+str(v) for v in ids))+', 1, 0)\n'
+        text+='    if rule == '+str(i+GROUP_BASE)+':\n        return choose('+(' or '.join('typ == '+str(v) for v in ids))+', 1, 0)\n'
     text+='    return 0\n\ndef width(typ:u64) -> u64:\n'
     for i,typ in enumerate(TYPES[:10]):text+='    if typ == '+str(i+1)+':\n        return '+str(64 if typ in {'isize','usize'} else int(typ[1:]))+'\n'
     text+='    return 0\n'

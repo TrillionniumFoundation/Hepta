@@ -1,0 +1,176 @@
+name: Explicit finite-F64 original CLI qualification
+
+on:
+  push:
+    branches:
+      - 'research/typed-finite-f64-v124-5177'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: finite-f64-original-cli-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  finite-f64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHON_COLORS: '0'
+      NO_COLOR: '1'
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Select an external evidence directory
+        run: |
+          set -euo pipefail
+          printf 'F64_EVIDENCE=%s/hia-finite-f64\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - name: Install unchanged original native CI prerequisites
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/hia-llvm.asc" https://apt.llvm.org/llvm-snapshot.gpg.key
+          fingerprint=$(gpg --show-keys --with-colons "$RUNNER_TEMP/hia-llvm.asc" | awk -F: '$1 == "fpr" { print $10; exit }')
+          test "$fingerprint" = 6084F3CF814B57C1CF12EFD515CF4D18AF4F7421
+          sudo install -m 0644 "$RUNNER_TEMP/hia-llvm.asc" /usr/share/keyrings/hia-llvm.asc
+          printf '%s\n' 'deb [arch=amd64 signed-by=/usr/share/keyrings/hia-llvm.asc] https://apt.llvm.org/noble/ llvm-toolchain-noble-20 main' | sudo tee /etc/apt/sources.list.d/hia-llvm20.list
+          sudo apt-get update
+          sudo apt-get install -y binutils gcc clang-20 libclang-rt-20-dev strace
+          test -x /usr/lib/llvm-20/bin/clang
+          test "$(readlink -f /usr/lib/llvm-20/bin/clang)" = "$(readlink -f /usr/bin/clang-20)"
+          printf 'CLANG=/usr/bin/clang-20\nHEPTA_CLANG=/usr/bin/clang-20\nHEPTA_TEST_CLANG=/usr/bin/clang-20\n' >> "$GITHUB_ENV"
+          printf '%s\n' /usr/lib/llvm-20/bin >> "$GITHUB_PATH"
+          python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+      - name: Record the complete checkout and exact CI environment
+        run: |
+          set -euo pipefail
+          python -B tools/hia_f64_ci_observe.py initialize --evidence "$F64_EVIDENCE"
+          cat > "$F64_EVIDENCE/run-original.sh" <<'SH'
+          run_original() {
+            local name="$1" seconds="$2"
+            shift 2
+            local directory="$F64_EVIDENCE/commands/$name"
+            mkdir "$directory"
+            printf '%s\0' "$@" > "$directory/argv.nul"
+            local code=0
+            (
+              local old_as old_cpu
+              old_as=$(ulimit -Sv) || exit 1
+              old_cpu=$(ulimit -St) || exit 1
+              if [ "$old_as" = unlimited ] || [ "$old_as" -gt 2097152 ]; then
+                ulimit -Sv 2097152 || exit 1
+              fi
+              if [ "$old_cpu" = unlimited ] || [ "$old_cpu" -gt "$F64_CPU_CAP" ]; then
+                ulimit -St "$F64_CPU_CAP" || exit 1
+              fi
+              exec /usr/bin/time -q -f '%U %S %e %M %x' -o "$directory/time.txt" \
+                timeout --signal=TERM --kill-after=3s "${seconds}s" "$@"
+            ) > "$directory/stdout.log" 2> "$directory/stderr.log" || code=$?
+            printf '%s\n' "$code" > "$directory/returncode.txt"
+            printf 'Original command %s: exit %s\n' "$name" "$code"
+            return "$code"
+          }
+          SH
+      - name: Original phase A
+        timeout-minutes: 3
+        env:
+          F64_CPU_CAP: '25'
+        run: |
+          set -euo pipefail
+          source "$F64_EVIDENCE/run-original.sh"
+          python -B tools/hia_f64_ci_observe.py phase-start --phase A --evidence "$F64_EVIDENCE"
+          run_original A2 80 python '-B' '-m' 'tools.generate_hia_selfhost_f64' '--check' '--report' "$F64_EVIDENCE/author.check.json"
+          run_original A3 10 python '-B' '-m' 'tools.generate_hia_f64_readout' '--check'
+          python -B tools/hia_f64_ci_observe.py phase-after --phase A --evidence "$F64_EVIDENCE"
+      - name: Original phase B
+        timeout-minutes: 6
+        env:
+          F64_CPU_CAP: '220'
+        run: |
+          set -euo pipefail
+          source "$F64_EVIDENCE/run-original.sh"
+          python -B tools/hia_f64_ci_observe.py phase-start --phase B --evidence "$F64_EVIDENCE"
+          run_original B1 60 python '-B' '-m' 'tools.generate_hia_function_shape'
+          run_original B2 60 python '-B' '-m' 'tools.generate_hia_program_shape'
+          run_original B3 60 python '-B' '-m' 'tools.generate_hia_instruction_policy'
+          run_original B4 90 python '-B' '-m' 'tools.generate_hia_core_admission'
+          run_original B5 15 python '-B' '-m' 'tools.generate_hia_catalog'
+          run_original B6 15 python '-B' '-m' 'tools.generate_hia_catalog' '--check'
+          run_original B7 60 python '-B' '-m' 'tools.generate_hia_selfhost'
+          run_original B8 90 python '-B' '-m' 'tools.generate_hia_selfhost_keyword_modules' '--check' '--report' "$F64_EVIDENCE/classic-keyword.check.json"
+          run_original B9 30 python '-B' '-m' 'tools.generate_hia_selfhost_contract'
+          run_original B10 30 python '-B' '-m' 'tools.generate_hia_selfhost_contract' '--check'
+          python -B tools/hia_f64_ci_observe.py phase-after --phase B --evidence "$F64_EVIDENCE"
+      - name: Original phase C
+        timeout-minutes: 5
+        env:
+          F64_CPU_CAP: '160'
+        run: |
+          set -euo pipefail
+          source "$F64_EVIDENCE/run-original.sh"
+          python -B tools/hia_f64_ci_observe.py phase-start --phase C --evidence "$F64_EVIDENCE"
+          run_original C 280 python '-B' 'tools/run_hia_unittest_gate.py' 'tests.test_hia_finite_f64' 'tests.test_hia_core_lowering_native.CoreLoweringSourceTests' 'tests.test_hia_opcode_catalog' 'tests.test_hia_schema_unification' 'tests.test_hia_schema_collision' 'tests.test_hia_schema_binding_audit'
+          python -B tools/hia_f64_ci_observe.py phase-after --phase C --evidence "$F64_EVIDENCE"
+      - name: Original phase D
+        timeout-minutes: 3
+        env:
+          F64_CPU_CAP: '80'
+        run: |
+          set -euo pipefail
+          source "$F64_EVIDENCE/run-original.sh"
+          python -B tools/hia_f64_ci_observe.py phase-start --phase D --evidence "$F64_EVIDENCE"
+          run_original D 160 python '-B' 'tools/run_hia_unittest_gate.py' 'tests.test_hia_finite_f64_native'
+          python -B tools/hia_f64_ci_observe.py phase-after --phase D --evidence "$F64_EVIDENCE"
+      - name: Original phase E
+        timeout-minutes: 4
+        env:
+          F64_CPU_CAP: '420'
+        run: |
+          set -euo pipefail
+          source "$F64_EVIDENCE/run-original.sh"
+          python -B tools/hia_f64_ci_observe.py phase-start --phase E --evidence "$F64_EVIDENCE"
+          run_original E 210 python '-B' 'tools/replay_hia_selfhost_cold.py' '--output' "$F64_EVIDENCE/cold.json"
+          python -B tools/hia_f64_ci_observe.py phase-after --phase E --evidence "$F64_EVIDENCE"
+      - name: Original phase F
+        timeout-minutes: 5
+        env:
+          F64_CPU_CAP: '160'
+        run: |
+          set -euo pipefail
+          source "$F64_EVIDENCE/run-original.sh"
+          python -B tools/hia_f64_ci_observe.py phase-start --phase F --evidence "$F64_EVIDENCE"
+          run_original F 280 python '-B' 'tools/build_hia_selfhost_f64.py' '--output' "$F64_EVIDENCE/f64-build" '--compiler' "$F64_EVIDENCE/cold.cold/qualification.evidence/B3.image.bin" '--cold-report' "$F64_EVIDENCE/cold.json"
+          python -B tools/hia_f64_ci_observe.py phase-after --phase F --evidence "$F64_EVIDENCE"
+      - name: Original phase G
+        timeout-minutes: 5
+        env:
+          F64_CPU_CAP: '160'
+        run: |
+          set -euo pipefail
+          source "$F64_EVIDENCE/run-original.sh"
+          python -B tools/hia_f64_ci_observe.py phase-start --phase G --evidence "$F64_EVIDENCE"
+          run_original G 280 python '-B' 'tools/qualify_hia_finite_f64.py' '--compiler-build' "$F64_EVIDENCE/f64-build/build.json" '--output' "$F64_EVIDENCE/f64-qualification"
+          python -B tools/hia_f64_ci_observe.py phase-after --phase G --evidence "$F64_EVIDENCE"
+      - name: Retain complete or failed original evidence without rerunning commands
+        if: always()
+        run: |
+          set -euo pipefail
+          test -d "$F64_EVIDENCE"
+          python -B tools/hia_f64_ci_observe.py finish --evidence "$F64_EVIDENCE"
+      - name: Upload original streams, generated files and native reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-finite-f64-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-finite-f64
+          if-no-files-found: error
+          retention-days: 7
+          include-hidden-files: true

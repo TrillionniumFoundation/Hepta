@@ -64,7 +64,7 @@ def value(w:mutbuf, o:mutbuf, name:u64) -> u64:
     if get(o, rec(o, result)) != get(o, 56):
         put(o, 0, SSA)
         return NONE
-    if value_type(w, result) > 12 and get(o, rec(o, result) + 8) == 0:
+    if (value_type(w, result) >= 13 and value_type(w, result) <= 16) and get(o, rec(o, result) + 8) == 0:
         put(o, 0, RESOURCE)
         return NONE
     return result
@@ -237,7 +237,7 @@ def local_types(s:readbuf, w:mutbuf, o:mutbuf, ins:u64, a:u64, r:u64, policy:u64
 def rule_match(w:mutbuf, o:mutbuf, ins:u64, typ:u64, rule:u64) -> u64:
     if rule >= 32:
         return choose(typ == value_type(w, argument(w, o, ins, rule - 32)), 1, 0)
-    if rule >= 17:
+    if rule >= 24:
         return type_group(typ, rule)
     return choose(typ == rule, 1, 0)
 
@@ -399,7 +399,7 @@ def call_instruction(w:mutbuf, o:mutbuf, ins:u64) -> u64:
                 return 0
         # A later result of this call must see every earlier returned loan.
         # Otherwise two exclusive results for one actual root can be admitted.
-        if typ > 12:
+        if (typ >= 13 and typ <= 16):
             append_live(o, actual)
         i = i + 1
     return 0
@@ -412,7 +412,7 @@ def check_block(s:readbuf, w:mutbuf, o:mutbuf, block:u64) -> u64:
     while parameter != NONE:
         name = definition(w, o, field(w, parameter, K_name))
         put(o, rec(o, name), get(o, 56))
-        if value_type(w, name) > 12:
+        if (value_type(w, name) >= 13 and value_type(w, name) <= 16):
             at = rec(o, name)
             new_cap(o, name, get(o, at + 48), get(o, at + 56), get(o, at + 64), get(o, at + 72))
             append_live(o, name)
@@ -433,7 +433,7 @@ def check_block(s:readbuf, w:mutbuf, o:mutbuf, block:u64) -> u64:
             name = definition(w, o, field(w, out, K_name))
             put(o, rec(o, name), get(o, 56))
             # Calls already publish resources incrementally during admission.
-            if value_type(w, name) > 12 and text_is(w, field(w, ins, K_op), L_call) == 0:
+            if (value_type(w, name) >= 13 and value_type(w, name) <= 16) and text_is(w, field(w, ins, K_op), L_call) == 0:
                 append_live(o, name)
             out = next_node(w, out)
         ins = next_node(w, ins)
@@ -488,7 +488,7 @@ def finish_return(w:mutbuf, o:mutbuf, term:u64) -> u64:
     i = 0
     while i < count(w, values):
         name = definition(w, o, item(w, values, i))
-        if value_type(w, name) >= 15:
+        if (value_type(w, name) == 15 or value_type(w, name) == 16):
             if get(o, rec(o, name) + 96) == mark:
                 put(o, 0, LOAN)
                 return 0
@@ -497,7 +497,7 @@ def finish_return(w:mutbuf, o:mutbuf, term:u64) -> u64:
     i = 0
     while i < count(w, values):
         name = definition(w, o, item(w, values, i))
-        if value_type(w, name) >= 15:
+        if (value_type(w, name) == 15 or value_type(w, name) == 16):
             origin = item(w, field(w, fn, K_return_loans), i)
             parent = cap(o, name, 24)
             direct = cap(o, name, 32) != 0
@@ -514,7 +514,7 @@ def finish_return(w:mutbuf, o:mutbuf, term:u64) -> u64:
     i = 0
     while i < count(w, values):
         name = definition(w, o, item(w, values, i))
-        if value_type(w, name) >= 15:
+        if (value_type(w, name) == 15 or value_type(w, name) == 16):
             put(o, rec(o, name) + 8, 0)
         i = i + 1
     mark = get(o, 112)
@@ -561,7 +561,7 @@ def function_body(s:readbuf, w:mutbuf, o:mutbuf, fn:u64) -> u64:
     track = 0
     result = child(w, field(w, fn, K_returns))
     while result != NONE:
-        if type_id(w, result) >= 15:
+        if (type_id(w, result) == 15 or type_id(w, result) == 16):
             track = 1
         result = next_node(w, result)
     parameter = child(w, field(w, fn, K_params))
@@ -569,13 +569,13 @@ def function_body(s:readbuf, w:mutbuf, o:mutbuf, fn:u64) -> u64:
         name = field(w, parameter, K_name)
         definition_id = definition(w, o, name)
         typ = type_id(w, field(w, parameter, K_type))
-        if typ > 12:
+        if (typ >= 13 and typ <= 16):
             at = rec(o, definition_id)
             put(o, at + 48, definition_id)
             put(o, at + 56, NONE)
-            put(o, at + 64, choose(typ >= 15, 1, 0))
+            put(o, at + 64, choose((typ == 15 or typ == 16), 1, 0))
             origin = NONE
-            if track != 0 and typ >= 15:
+            if track != 0 and (typ == 15 or typ == 16):
                 origin = name
             put(o, at + 72, origin)
         parameter = next_node(w, parameter)
@@ -629,7 +629,7 @@ def transfer(w:mutbuf, o:mutbuf, edge:u64, queue:u64, last:u64) -> u64:
     i = 0
     while i < count(w, args):
         name = definition(w, o, item(w, args, i))
-        if value_type(w, name) > 12:
+        if (value_type(w, name) >= 13 and value_type(w, name) <= 16):
             at = rec(o, name)
             if get(o, at + 80) == stamp:
                 put(o, 0, RESOURCE)
@@ -647,7 +647,7 @@ def transfer(w:mutbuf, o:mutbuf, edge:u64, queue:u64, last:u64) -> u64:
     i = 0
     while i < count(w, args):
         name = definition(w, o, item(w, args, i))
-        if value_type(w, name) > 12:
+        if (value_type(w, name) >= 13 and value_type(w, name) <= 16):
             root = cap(o, name, 16)
             parent = cap(o, name, 24)
             if get(o, rec(o, root) + 80) != stamp:

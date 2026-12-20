@@ -11,7 +11,7 @@ from hashlib import sha256
 import json
 from types import MappingProxyType
 
-from .hia_schema import LATEST_CORE_SCHEMA, PRIMITIVE_PROFILES
+from .hia_schema import LATEST_CORE_SCHEMA, PRIMITIVE_PROFILES, supports_feature
 
 WIDTHS = MappingProxyType({**{f"{s}{n}": n for s in ("i", "u") for n in (8, 16, 32, 64)},
                           "isize": 64, "usize": 64})
@@ -20,6 +20,9 @@ OWNERS = frozenset({"buffer", "chain"})
 BYTE_RESOURCES = frozenset({"buffer", "readbuf", "mutbuf"})
 RESOURCES = BYTE_RESOURCES | OWNERS
 TYPES = SCALARS | RESOURCES
+# Deliberately absent from SCALARS: no f64 JSON literals, integer casts,
+# generic comparisons/selects, public C arguments or borrowed-ABI widening.
+F64_TYPES = frozenset({"f64"})
 EFFECTS = frozenset({"alloc", "read", "write", "trap"})
 WORD_LOADS = MappingProxyType({"buffer.load.u64.le": "little", "buffer.load.u64.be": "big"})
 WORD_STORES = MappingProxyType({"buffer.store.u64.le": "little", "buffer.store.u64.be": "big"})
@@ -204,6 +207,19 @@ def _table():
         rows.append(OpcodeSpec(name, ("mutbuf", "usize", "u64"), (),
             effects=("write", "trap"), traps=("bounds",), since=9,
             guards=("write:0",), semantic_rule=f"check_complete_range_before_u64_{order}_store"))
+    rows += [
+        OpcodeSpec("f64.from_bits.checked", ("u64",), ("f64",),
+            effects=("trap",), traps=("overflow",), since=10,
+            semantic_rule="finite_binary64_bit_reinterpretation"),
+        OpcodeSpec("f64.to_bits", ("f64",), ("u64",), since=10,
+            semantic_rule="exact_binary64_bit_reinterpretation"),
+        OpcodeSpec("f64.add.rne.checked", ("f64", "f64"), ("f64",),
+            effects=("trap",), traps=("overflow",), since=10,
+            semantic_rule="finite_binary64_add_rne_gradual_underflow"),
+        OpcodeSpec("f64.mul.rne.checked", ("f64", "f64"), ("f64",),
+            effects=("trap",), traps=("overflow",), since=10,
+            semantic_rule="finite_binary64_mul_rne_gradual_underflow_no_fma"),
+    ]
     assert len({row.name for row in rows}) == len(rows)
     return MappingProxyType({row.name: row for row in rows})
 
@@ -281,7 +297,7 @@ def _authoring_metadata(schema: str, version: int) -> dict:
     }
     assembly_supported = schema in {
         "hepta.hia.program.v6", "hepta.hia.program.v7", "hepta.hia.program.v8",
-        "hepta.hia.program.v9"}
+        "hepta.hia.program.v9", "hepta.hia.program.v10"}
     assembly = ("hia-asm.v1 " + schema + " sum_core\n"
                 "fn sum(a:u32,b:u32) -> (u32) effects() entry(entry)\n"
                 "block entry(a:u32,b:u32)\n"
@@ -320,6 +336,8 @@ def opcode_catalog(schema: str | None = None) -> dict:
     version = list(PRIMITIVE_PROFILES).index(schema) + 1
     rows = [asdict(spec) for spec in OPCODES.values() if spec.since <= version]
     visible_types = TYPES - ({"chain"} if version < 7 else set())
+    if supports_feature(schema, "finite_f64"):
+        visible_types |= F64_TYPES
     result = {"schema": "hepta.hia.opcode-catalog.v1", "core_schema": schema,
         "profile": PRIMITIVE_PROFILES[schema], "word_bits": 64,
         "types": sorted(visible_types),
@@ -349,12 +367,13 @@ def render_opcode_reference() -> str:
         fmt = lambda values: "callee interface" if values is None else ", ".join(values) or "—"
         rows.append(f"| `{spec.name}` | v{spec.since} | {fmt(spec.operands)} | {fmt(spec.results)} | {fmt(spec.attributes)} | {fmt(spec.effects)} | {fmt(spec.guards)} |")
     rows += ["", "`int.cast` additionally requires `trap` in checked mode. `call` propagates all callee effects. Traps abort; normal/error-as-value returns must balance ownership. VM fuel, call depth, native stack, payload and allocator overhead are separate budgets.", "",
-        "Core v8 adds explicit `return_loans` contracts. Core v9 adds four fixed-width `u64` buffer operations. Assembly v1 accepts explicit primitive v6/v7/v8/v9 and preserves return origins. Historical schemas retain their own opcode inventories; no profile is guessed.", "",
+        "Core v8 adds explicit `return_loans` contracts. Core v9 adds four fixed-width `u64` buffer operations. Assembly v1 accepts explicit primitive v6/v7/v8/v9 and opt-in v10, preserving return origins. Historical schemas retain their own opcode inventories; no profile is guessed.", "",
         "The v9 word operations accept unaligned byte offsets and explicit little/big endian order. They check `offset <= length` and `8 <= length - offset` using the complete 64-bit unsigned offset before any byte access. A failing store writes no bytes. Borrow permissions and distinct mutable-root rules are unchanged; these operations do not create pointers, loans, or payload allocations.", "",
+        "Opt-in v10 adds finite `f64` bit reinterpretation and separate RNE add/mul. It adds no public floating C ABI, host-float literal, integer cast, generic comparison or fused multiply-add. Native x86-64 requires compatible MXCSR controls and preserves their exact prior flags. The explicit finite keyword compiler has a separate qualification; LLVM/AArch64, classic Core-lowering selection and default hosted selfhost selection do not gain v10 by catalog inclusion.", "",
         "Query the complete version-specific JSON with `hia catalog --schema hepta.hia.program.v9`. The catalog includes terminators, conditional effects, resource transitions, trap descriptions and exact scope limitations.", "",
         "## Core JSON authoring", "",
         "The catalog's `authoring.object_fields` describes the existing primitive document, function, typed value, block, instruction and branch-arm fields. `out` is an array of named typed values, not a list of type names. Entry block parameters repeat the exact function signature. Empty `args`, `out` and `attrs` fields remain explicit.", "",
-        "`authoring.example_core` is a complete program for the exact requested Core schema. `authoring.example_assembly` is present as text only for the existing v6/v7/v8/v9 assembly targets and is null for v1-v5. These examples still require whole-program admission and the selected backend's separate checks.", "",
+        "`authoring.example_core` is a complete program for the exact requested Core schema. `authoring.example_assembly` is present as text for the v6/v7/v8/v9 and explicitly selected v10 assembly targets and is null for v1-v5. These examples still require whole-program admission and the selected backend's separate checks.", "",
         "The following v8 example corresponds to the sum example in `HIA_AGENT_ASSEMBLY.md`:", "", "```json",
         json.dumps(opcode_catalog("hepta.hia.program.v8")["authoring"]["example_core"], indent=2), "```", ""]
     return "\n".join(rows)

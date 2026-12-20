@@ -34,7 +34,7 @@ from .hia_schema import (
     SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, profile_for_schema, supports_feature,
 )
 from .hia_opcodes import (
-    BYTE_RESOURCES, EFFECTS, OWNERS, RESOURCES, SCALARS, TRAP_CODES, TYPES, WIDTHS,
+    BYTE_RESOURCES, EFFECTS, F64_TYPES, OWNERS, RESOURCES, SCALARS, TRAP_CODES, TYPES, WIDTHS,
     TERMINATORS, OpcodeRejected, check_instruction, opcode_spec,
     scalar_value_valid as _catalog_scalar_value_valid,
 )
@@ -73,8 +73,9 @@ def _ident(value, where):
     return value
 
 
-def _type(value):
-    if type(value) is not str or value not in TYPES:
+def _type(value, *, finite_f64=False):
+    allowed = TYPES | (F64_TYPES if finite_f64 else set())
+    if type(value) is not str or value not in allowed:
         _reject("type is outside the closed primitive profile", "E_HIA_TYPE")
     return value
 
@@ -459,14 +460,14 @@ class VerifiedProgram:
                            "preemptive_or_async_cancellation_supported": False}}
 
 
-def _parameters(value, where):
+def _parameters(value, where, *, finite_f64=False):
     if type(value) is not list:
         _reject(f"{where}: expected parameter list", "E_HIA_FORMAT")
     seen = set()
     for param in value:
         _keys(param, {"name", "type"}, where)
         name = _ident(param["name"], where)
-        _type(param["type"])
+        _type(param["type"], finite_f64=finite_f64)
         if name in seen:
             _reject(f"{where}: duplicate parameter {name}", "E_HIA_SSA")
         seen.add(name)
@@ -510,17 +511,19 @@ def _edges(term):
     _reject("unknown terminator", "E_HIA_CFG")
 
 
-def _function_shape(fn, *, recursive_chain=False, parameter_loan_returns=False):
+def _function_shape(fn, *, recursive_chain=False, parameter_loan_returns=False, finite_f64=False):
     from .hia_function_shape_native import selected_function_shape
     selected=selected_function_shape(fn,recursive_chain=recursive_chain,
-                                     parameter_loan_returns=parameter_loan_returns)
+                                     parameter_loan_returns=parameter_loan_returns,
+                                     finite_f64=finite_f64)
     if selected is not None:
         return selected
     return _reference_function_shape(fn,recursive_chain=recursive_chain,
-                                     parameter_loan_returns=parameter_loan_returns)
+                                     parameter_loan_returns=parameter_loan_returns,
+                                     finite_f64=finite_f64)
 
 
-def _reference_function_shape(fn, *, recursive_chain=False, parameter_loan_returns=False):
+def _reference_function_shape(fn, *, recursive_chain=False, parameter_loan_returns=False, finite_f64=False):
     fields = {"name", "params", "returns", "effects", "entry", "blocks"}
     if parameter_loan_returns and type(fn) is dict and "return_loans" in fn:
         fields.add("return_loans")
@@ -528,11 +531,11 @@ def _reference_function_shape(fn, *, recursive_chain=False, parameter_loan_retur
     name = _ident(fn["name"], "function")
     if name in _RESERVED_FUNCTIONS:
         _reject("function collides with native runtime symbol", "E_HIA_NAME")
-    _parameters(fn["params"], "function parameters")
+    _parameters(fn["params"], "function parameters", finite_f64=finite_f64)
     if type(fn["returns"]) is not list:
         _reject("returns must be a list", "E_HIA_TYPE")
     for typ in fn["returns"]:
-        _type(typ)
+        _type(typ, finite_f64=finite_f64)
         if typ in {"readbuf", "mutbuf"} and not parameter_loan_returns:
             _reject("call loans require the v8 parameter-return contract", "E_HIA_LOAN")
     if parameter_loan_returns:
@@ -561,7 +564,7 @@ def _reference_function_shape(fn, *, recursive_chain=False, parameter_loan_retur
         if ident in by_id:
             _reject("duplicate block", "E_HIA_CFG")
         by_id[ident] = block
-        params = _parameters(block["params"], "block parameters")
+        params = _parameters(block["params"], "block parameters", finite_f64=finite_f64)
         if type(block["ops"]) is not list:
             _reject("block operations must be a list", "E_HIA_FORMAT")
         current = [p["name"] for p in params]
@@ -570,7 +573,7 @@ def _reference_function_shape(fn, *, recursive_chain=False, parameter_loan_retur
             if type(instruction["op"]) is not str:
                 _reject("opcode must be text", "E_HIA_FORMAT")
             _names(instruction["args"], "instruction arguments")
-            outputs = _parameters(instruction["out"], "instruction outputs")
+            outputs = _parameters(instruction["out"], "instruction outputs", finite_f64=finite_f64)
             if type(instruction["attrs"]) is not dict:
                 _reject("instruction attributes must be an object", "E_HIA_FORMAT")
             current.extend(p["name"] for p in outputs)
@@ -858,7 +861,8 @@ def _reference_primitive_structure(data):
     functions, block_maps = {}, {}
     for fn in data["functions"]:
         blocks = _function_shape(fn, recursive_chain=supports_feature(data["schema"], "recursive_chain"),
-                                 parameter_loan_returns=supports_feature(data["schema"], "parameter_loan_returns"))
+                                 parameter_loan_returns=supports_feature(data["schema"], "parameter_loan_returns"),
+                                 finite_f64=supports_feature(data["schema"], "finite_f64"))
         if fn["name"] in functions:
             _reject("duplicate function", "E_HIA_NAME")
         functions[fn["name"]], block_maps[fn["name"]] = fn, blocks

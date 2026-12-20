@@ -12,7 +12,7 @@ from tools.generate_hia_json_decode import source_program as decoder_source
 from tools.generate_hia_selfhost import Builder, compact_authoring_cfg, total_scalar_functions
 
 TYPES = ('i8','i16','i32','i64','u8','u16','u32','u64','isize','usize',
-         'bool','unit','buffer','chain','readbuf','mutbuf')
+         'bool','unit','buffer','chain','readbuf','mutbuf','f64')
 ERRORS = {'FORMAT': 0xfffffffb, 'NAME': 0xfffffffa, 'TYPE': 0xfffffff9,
           'LOAN': 0xfffffff8, 'EFFECT': 0xfffffff7, 'CFG': 0xfffffff6,
           'SSA': 0xfffffff5}
@@ -22,7 +22,7 @@ def function_shape(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if length(w) < 128 or length(o) < 128:
         return 4294967293
     flags = get(w, 40)
-    if flags > 3:
+    if flags > 7:
         return 4294967293
     put(o, 48, 262144)
     put(o, 56, 64)
@@ -66,8 +66,10 @@ def function_shape(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         if typ == 0:
             return TYPE
         if typ == T_chain:
-            put(o, 24, 1)
-        if typ >= T_readbuf and (flags & 2) == 0:
+            put(o, 24, get(o, 24) | 1)
+        if typ == T_f64:
+            put(o, 24, get(o, 24) | 2)
+        if (typ == T_readbuf or typ == T_mutbuf) and (flags & 2) == 0:
             return LOAN
         item = next_node(w, item)
     if (flags & 2) != 0:
@@ -78,7 +80,7 @@ def function_shape(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         origin = child(w, origins)
         while item != NONE:
             typ = type_id(w, item)
-            if typ < T_readbuf:
+            if typ != T_readbuf and typ != T_mutbuf:
                 if origin != NONE and kind(w, origin) != 0:
                     return LOAN
             else:
@@ -200,7 +202,9 @@ def function_shape(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         first = first + 1
     if last != count(w, blocks):
         return CFG
-    if (flags & 1) == 0 and get(o, 24) != 0:
+    if (flags & 1) == 0 and (get(o, 24) & 1) != 0:
+        return TYPE
+    if (flags & 4) == 0 and (get(o, 24) & 2) != 0:
         return TYPE
     return 0
 
@@ -223,7 +227,9 @@ def parameters(w:mutbuf, o:mutbuf, array:u64, namespace:u64) -> u64:
         if typ == 0:
             return TYPE
         if typ == T_chain:
-            put(o, 24, 1)
+            put(o, 24, get(o, 24) | 1)
+        if typ == T_f64:
+            put(o, 24, get(o, 24) | 2)
         if symbol(w, o, name, namespace, 1, typ) != NONE:
             return SSA
         item = next_node(w, item)

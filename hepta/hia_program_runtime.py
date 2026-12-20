@@ -219,6 +219,20 @@ class _Machine:
         result = []
         if op == "const":
             result = [attrs["value"]]
+        elif op in {"f64.from_bits.checked", "f64.to_bits",
+                    "f64.add.rne.checked", "f64.mul.rne.checked"}:
+            from .hia_f64_reference import F64Trap, finite_bits, add_bits, mul_bits
+            try:
+                if op == "f64.add.rne.checked":
+                    result = [add_bits(args[0], args[1])]
+                elif op == "f64.mul.rne.checked":
+                    result = [mul_bits(args[0], args[1])]
+                else:
+                    result = [finite_bits(args[0])]
+            except F64Trap as exc:
+                # Keep the historical execution-observer trap inventory. A
+                # v10 word outside the finite domain is an arithmetic overflow.
+                raise HIAProgramTrap("overflow", "finite f64 domain: " + exc.code) from exc
         elif op in {f"int.{a}.{m}" for a in ("add", "sub", "mul") for m in ("checked", "wrap")}:
             a, b = args
             kind = op.split(".")[1]

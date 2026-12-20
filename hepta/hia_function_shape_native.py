@@ -40,15 +40,15 @@ def scratch_sizes(size):
 
 
 class NativeFunctionShape(NativeHiaJsonImage):
-    def status(self,wire,*,recursive_chain=False,parameter_loan_returns=False):
-        if type(wire) is not bytes or type(recursive_chain) is not bool or type(parameter_loan_returns) is not bool:
+    def status(self,wire,*,recursive_chain=False,parameter_loan_returns=False,finite_f64=False):
+        if type(wire) is not bytes or type(recursive_chain) is not bool or type(parameter_loan_returns) is not bool or type(finite_f64) is not bool:
             raise TypeError('exact JSON bytes and explicit boolean schema features required')
         if len(wire)>MAX_BYTES:return 0xfffffffe
         state_size,arena_size=scratch_sizes(len(wire))
         source=ctypes.create_string_buffer(wire,max(1,len(wire)))
         state=ctypes.create_string_buffer(state_size)
         arena=ctypes.create_string_buffer(arena_size)
-        struct.pack_into('<Q',arena,40,int(recursive_chain)+2*int(parameter_loan_returns))
+        struct.pack_into('<Q',arena,40,int(recursive_chain)+2*int(parameter_loan_returns)+4*int(finite_f64))
         result=self._entry(source,len(wire),state,state_size,arena,arena_size)
         if result not in {0,0xfffffffd,*ERROR_CODES}:raise RuntimeError('invalid native shape result')
         return result
@@ -64,7 +64,7 @@ def installed_function_shape(path):
     return _installed_json_image(path,SOURCE,SCHEMA,NativeFunctionShape)
 
 
-def selected_function_shape(fn,*,recursive_chain=False,parameter_loan_returns=False):
+def selected_function_shape(fn,*,recursive_chain=False,parameter_loan_returns=False,finite_f64=False):
     """Return None when unselected; selected refusal never calls old policy.
 
     The existing bounded exact-JSON snapshot is a HOST transport boundary.
@@ -78,6 +78,7 @@ def selected_function_shape(fn,*,recursive_chain=False,parameter_loan_returns=Fa
     snapshot=_bounded_detached_snapshot(fn)
     _structure(snapshot)
     raw=json.dumps(snapshot,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode('utf-8')
-    image.admit(raw,recursive_chain=recursive_chain,parameter_loan_returns=parameter_loan_returns)
+    image.admit(raw,recursive_chain=recursive_chain,parameter_loan_returns=parameter_loan_returns,
+                finite_f64=finite_f64)
     # Materialize only after native admission. This is not a second resolver.
     return {block['id']:block for block in snapshot['blocks']}

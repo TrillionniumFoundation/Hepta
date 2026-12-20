@@ -4,6 +4,7 @@ The emitter owns instruction selection, stack locations, control-flow fixups,
 the internal calling convention, C entry wrappers and relocatable ELF output.
 Only shared-library linkage invokes an external tool, on an already generated
 object. Core v1-v9 operations keep the existing verifier and abort semantics.
+Explicit v10 adds finite binary64 operations under a checked MXCSR environment.
 This finite backend is not self-hosted and makes no refinement/performance claim.
 """
 from __future__ import annotations
@@ -33,6 +34,8 @@ from .hia_opcodes import WORD_LOADS, WORD_STORES, WORD_MEMORY
 
 TARGET = "x86_64-unknown-linux-gnu"
 PROFILE = "hepta.hia.program.direct-linux-x86_64.v1"
+PROFILE_F64 = "hepta.hia.program.direct-linux-x86_64-finite-f64-rne.v10"
+BYTE_PROFILE_F64 = "hepta.hia.program.direct-linux-x86_64-borrowed-finite-f64-rne.v10"
 MAX_TEXT_BYTES = 16 * 1024 * 1024
 MAX_ARTIFACT_BYTES = 64 * 1024 * 1024
 MAX_FRAME_BYTES = 64 * 1024
@@ -42,11 +45,11 @@ IMPORTS = frozenset({"abort", "calloc", "malloc", "free", "memset", "memcpy", "m
 # They may remain private Core function names, never external entrypoints.
 _LOADER_HOOKS = frozenset({"_init", "_fini", "__gmon_start__", "__cxa_finalize", "__dso_handle",
                           "_ITM_registerTMCloneTable", "_ITM_deregisterTMCloneTable"})
-CORE_SCHEMAS = frozenset(f"hepta.hia.program.v{v}" for v in range(1, 10))
+CORE_SCHEMAS = frozenset(f"hepta.hia.program.v{v}" for v in range(1, 11))
 WIDTHS = {**{f"{s}{n}": n for s in ("i", "u") for n in (8, 16, 32, 64)},
           "isize": 64, "usize": 64}
 BYTE_RESOURCES = frozenset({"buffer", "readbuf", "mutbuf"})
-_TYPES = frozenset(WIDTHS) | BYTE_RESOURCES | {"bool", "unit", "chain"}
+_TYPES = frozenset(WIDTHS) | BYTE_RESOURCES | {"bool", "unit", "chain", "f64"}
 SUPPORTED_OPCODES = frozenset({
     "const", "int.cast", "int.neg.checked", "select", "bool.not", "bool.and", "bool.or",
     "bit.and", "bit.or", "bit.xor", "bit.not",
@@ -59,7 +62,9 @@ SUPPORTED_OPCODES = frozenset({
     "buffer.fill", "buffer.copy", "buffer.move_within", "buffer.swap",
     "buffer.copy_range", "buffer.fill_range", "call",
     "chain.empty", "chain.try_push", "chain.pop", "chain.is_empty", "chain.head_read", "chain.head_mut",
-}) | WORD_MEMORY
+}) | WORD_MEMORY | frozenset({
+    "f64.from_bits.checked", "f64.to_bits", "f64.add.rne.checked", "f64.mul.rne.checked",
+})
 _ARG_REGS = ("rdi", "rsi", "rdx", "rcx", "r8", "r9")
 
 
@@ -84,6 +89,7 @@ def _implementation_hash():
     root = Path(__file__).parent
     for name in (
         "hia_schema.py", "hia_program.py", "hia_capability_flow.py", "hia_opcodes.py",
+        "hia_f64_reference.py",
         "hia_json_preflight.py", "hia_program_composite.py", "hia_program_native.py",
         "hia_machine_x64.py", "hia_machine_encoding_native.py",
         "hia_machine_state_native.py", "hia_machine_instructions_native.py", "hia_machine_plan_native.py",
@@ -206,8 +212,14 @@ class _Function:
         if cls is _Function:
             from .hia_core_lowering_selection import selected_core_lowering
             owner = selected_core_lowering(globals())
+            finite_f64 = parent.document.get("schema") == "hepta.hia.program.v10"
             if owner is not None:
+                if finite_f64:
+                    _reject("the selected classic Core lowering owner has no finite-F64 profile",
+                            "E_HIA_PROGRAM_TARGET")
                 return object.__new__(owner.function_class(cls))
+            if finite_f64:
+                return object.__new__(_FiniteF64Function)
         return object.__new__(cls)
 
     def __init__(self, parent, fn, index):
@@ -647,6 +659,52 @@ class _Function:
         self.parent.frames.append((self.fn["name"], self.frame))
 
 
+class _FiniteF64Function(_Function):
+    """Explicit v10 direct lowering; the frozen v8/v9 Function stays exact.
+
+    A selected classic HIA lowering owner refuses v10 in the constructor.
+    The separate keyword finite compiler has its own source-bound build and
+    native qualification; no classic continuation bundle inherits F64 support.
+    """
+    def operation(self, ins):
+        c = self.c
+        op, args = ins["op"], ins["args"]
+        out = [v["name"] for v in ins["out"]]
+        if op == "f64.from_bits.checked":
+            self.load(args[0])
+            c.mov_rr("rcx", "rax"); c.shift_imm("shr", "rcx", 52)
+            c.alu_imm("and", "rcx", 2047)
+            self.compare_imm("rcx", 2047); self.fail_if("e")
+            self.store(out[0])
+        elif op == "f64.to_bits":
+            self.copy(args[0], out[0])
+        elif op in {"f64.add.rne.checked", "f64.mul.rne.checked"}:
+            self.load(args[0]); self.load(args[1], "rcx")
+            # Use four bytes of the original 32-byte private temporary slot.
+            # No extra stack reservation can exceed the unchanged frame cap.
+            # stmxcsr [rbp+disp32]; mov edx,[rbp+disp32]; and edx,0xffc0;
+            # cmp edx,0x1f80 requires masked RNE with gradual underflow.
+            slot = self.temporary.to_bytes(4, "little", signed=True)
+            c.emit(bytes((15, 174, 157)) + slot + bytes((139, 149)) + slot
+                   + bytes((129, 226, 192, 255, 0, 0, 129, 250, 128, 31, 0, 0)))
+            self.fail_if("ne")
+            # movq xmm0,rax; movq xmm1,rcx; one scalar binary64 operation.
+            c.emit(bytes((102, 72, 15, 110, 192, 102, 72, 15, 110, 201)))
+            if op == "f64.add.rne.checked":
+                c.emit(bytes((242, 15, 88, 193)))
+            else:
+                c.emit(bytes((242, 15, 89, 193)))
+            # movq rax,xmm0; ldmxcsr [rbp+disp32] restores exact old flags.
+            # No reassociation, x87 precision or fused multiply-add is used.
+            c.emit(bytes((102, 72, 15, 126, 192, 15, 174, 149)) + slot)
+            c.mov_rr("rcx", "rax"); c.shift_imm("shr", "rcx", 52)
+            c.alu_imm("and", "rcx", 2047)
+            self.compare_imm("rcx", 2047); self.fail_if("e")
+            self.store(out[0])
+        else:
+            super().operation(ins)
+
+
 class _Emitter:
     def __new__(cls, document, allowed_exports, block_order=None, foreign_buffer_exports=(), machine_plan=None):
         if cls is _Emitter:
@@ -803,6 +861,8 @@ def _emit_program_machine_with_encoding(program, *, target=TARGET, machine_plan=
         _reject("verified program identity changed", "E_HIA_PROGRAM_ORIGIN")
     from .hia_native_byte_abi import normalize_exports, PROFILE as BYTE_PROFILE
     byte_exports = normalize_exports(foreign_buffer_exports, checked)
+    if checked.as_dict()["schema"] == "hepta.hia.program.v10" and machine_plan is not None:
+        _reject("finite-F64 v10 has no qualified machine-plan extension", "E_HIA_MACHINE_PLAN")
     plan = None if machine_plan is None else validate_block_layout_plan(checked, machine_plan)
     plan_hash = None if plan is None else sha256(json.dumps(
         plan, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
@@ -815,8 +875,11 @@ def _emit_program_machine_with_encoding(program, *, target=TARGET, machine_plan=
     _inspect_object(obj, exports)
     if _implementation_hash() != before:
         _reject("verifier/emitter changed during generation", "E_HIA_PROGRAM_STALE")
+    profile = BYTE_PROFILE if byte_exports else PROFILE
+    if checked.as_dict()["schema"] == "hepta.hia.program.v10":
+        profile = BYTE_PROFILE_F64 if byte_exports else PROFILE_F64
     return HIAProgramMachine(obj, text, sha256(obj).hexdigest(), checked.sha256,
-                             before, exports, BYTE_PROFILE if byte_exports else PROFILE, target, checked.input_sha256,
+                             before, exports, profile, target, checked.input_sha256,
                              tuple(emitter.frames), plan_hash, byte_exports)
 
 
@@ -1014,7 +1077,10 @@ def compile_program_machine(image, *, program, output, kind="shared", linker="cc
                 "linker, loader, libc and host hardware are trusted; native execution has no VM step/heap/call quotas"] +
                 (["foreign caller supplies live, correctly sized allocations for the synchronous call",
                   "mutable foreign ranges are exclusive and read-only ranges are not concurrently mutated",
-                  "numeric guards do not prove allocation provenance or pointer liveness"] if image.foreign_buffer_exports else []),
+                  "numeric guards do not prove allocation provenance or pointer liveness"] if image.foreign_buffer_exports else []) +
+                (["finite f64 arithmetic requires SSE2, MXCSR RNE with all exceptions masked and DAZ/FTZ clear; incompatible controls abort",
+                  "each f64 add/mul restores the exact prior MXCSR; underflow is gradual; no FMA or reassociation"]
+                 if image.profile in {PROFILE_F64, BYTE_PROFILE_F64} else []),
             "claims": {"standalone_core_reverified": True, "direct_machine_code": True,
                 "llvm_ir_used": False, "llvm_codegen_used": False, "assembler_used": False,
                 "source_ast_required": False, "rust_reference_required": False,
