@@ -15,6 +15,13 @@ from tools import hia_counted_observed_heap as heap
 
 MODEL_PATH = "formal/selected/HiaObservedMemoryEvents.lean"
 MODEL_SHA256 = "add67b3ae7017f054479b379050036ee59ca961beb051317a062420e7133b439"
+WALK_MODEL_PATH = "formal/selected/HiaObservedMemoryWalk.lean"
+WALK_MODEL_SHA256 = "711715fcc0bfb322f04855d3b82ef8c87684db113285f03faa786ba4d3c1c065"
+WALK_MODEL_THEOREMS = frozenset({
+    "take_succ_of_lookup", "take_append_at_length", "take_take_next", "prefix_of_next_take",
+    "anchored_of_coupled", "anchored_of_prefix_equation", "all_anchored_append",
+    "all_anchored_member", "every_memory_event_anchored", "anchored_before_safe", "anchored_after_safe",
+})
 MODEL_THEOREMS = frozenset({
     "resource_table_append_none", "step_scalar", "step_resources", "step_physical", "step_safe",
     "physical_read_value_bound", "physical_read_preserves", "physical_store_value_bound",
@@ -27,7 +34,8 @@ MODEL_THEOREMS = frozenset({
     "all_append_of_true", "all_coupled_append", "append_equal",
 })
 THEOREMS = frozenset({"observed_memory_trace_alignment", "observed_memory_events_coupled",
-                      "observed_memory_operand_bounds", "observed_complete_walk_memory"})
+                      "observed_memory_operand_bounds", "observed_complete_walk_memory",
+                      "observed_memory_walk_anchors"})
 SCHEMA = "hepta.hia.observed-memory-event-coupling.v1"
 
 
@@ -39,6 +47,15 @@ def model_source():
         require(source.count(imported) == 1, "memory-event model import differs")
         source = source.replace(imported, "")
     return source
+
+
+def walk_model_source():
+    raw = (ROOT / WALK_MODEL_PATH).read_bytes()
+    require(sha256(raw).hexdigest() == WALK_MODEL_SHA256, "reviewed physical-prefix model changed")
+    source = raw.decode()
+    imported = "import HiaObservedMemoryEvents\n"
+    require(source.count(imported) == 1, "physical-prefix model import differs")
+    return source.replace(imported, "")
 
 
 def _resources(values):
@@ -83,21 +100,45 @@ class _Chunks:
         lines += [f"def {name} : List {kind} := {self.prefixes[-1]}",
                   f"theorem {name}_length : {name}.length = {self.offsets[-1]} := {self.prefixes[-1]}_length"]
 
+    def _prepare_lookups(self):
+        if self.lookups:
+            return
+        # Each lemma is checked with an abstract index, before any concrete
+        # lookup can cause the elaborator to normalize the whole long list.
+        # Later lookups use these named lemmas. The original prefix equations
+        # stay transparent to the kernel and are unfolded explicitly here.
+        for i, block in enumerate(self.blocks):
+            before, after = self.prefixes[i], self.prefixes[i + 1]
+            if i:
+                self.lines += [f"theorem {after}_lookup_left {{index : Nat}} {{value : {self.kind}}}",
+                    f"    (found : {before}[index]? = some value) : {after}[index]? = some value := by",
+                    f"  unfold {after}", "  exact E.lookup_append_left_of_some found"]
+            self.lines += [f"theorem {after}_lookup_right {{index : Nat}} {{value : {self.kind}}}",
+                f"    (found : {block}[index]? = some value) : {after}[{self.offsets[i]} + index]? = some value := by",
+                f"  unfold {after}",
+                f"  exact E.lookup_append_right_of_length {before}_length found"]
+        # Bridge the final alias with an abstract index as well. Otherwise a
+        # concrete goal using the alias must still be compared with the last
+        # prefix before the first lookup lemma can apply.
+        self.lines += [f"theorem {self.name}_lookup {{index : Nat}} {{value : {self.kind}}}",
+            f"    (found : {self.prefixes[-1]}[index]? = some value) : {self.name}[index]? = some value := found",
+            "attribute [local irreducible] " + " ".join(self.prefixes)]
+
     def at(self, index):
         require(type(index) is int and 0 <= index < self.offsets[-1], "chunk lookup is outside the original list")
         if index not in self.lookups:
+            self._prepare_lookups()
             chunk = next(i for i in range(len(self.blocks)) if self.offsets[i] <= index < self.offsets[i + 1])
             local = index - self.offsets[chunk]
             name = self.name + "_at_" + str(index)
-            self.lines += [f"theorem {name} : {self.name}[{index}]? = some ({self.values[chunk][local]}) := by"]
+            self.lines += [f"theorem {name} : {self.name}[{index}]? = some ({self.values[chunk][local]}) := by",
+                           f"  apply {self.name}_lookup"]
             # Flat tactic syntax still constructs the original append proof;
             # deeply nested applications can overflow the parser's own stack
             # before the kernel has an opportunity to check the term.
             for later in reversed(range(chunk + 1, len(self.blocks))):
-                self.lines += [f"  apply E.lookup_append_left_of_some (before := {self.prefixes[later]}) "
-                               f"(after := {self.blocks[later]})"]
-            self.lines += [f"  exact E.lookup_append_right_of_length (before := {self.prefixes[chunk]}) "
-                           f"(after := {self.blocks[chunk]}) (index := {local}) {self.prefixes[chunk]}_length rfl"]
+                self.lines += [f"  apply {self.prefixes[later + 1]}_lookup_left"]
+            self.lines += [f"  exact {self.prefixes[chunk + 1]}_lookup_right (index := {local}) rfl"]
             self.lookups[index] = name
         return self.lookups[index]
 
@@ -289,6 +330,41 @@ class _Sample:
             fits, primitive = next_fit, next_primitive
         return primitive, fits
 
+    def physical_prefixes(self):
+        """Bind each existing Walk prefix to its index in the final actions.
+
+        Lengths and descending take equalities are named once. They reuse
+        the original snoc definitions and Walk witnesses, without reducing
+        every complete history separately or trusting a Python list index.
+        """
+        effects = self.physical["effects"]
+        require(effects and len(effects) == len(self.anchors), "physical prefix count differs")
+        original = lambda index: f"HiaActualObservedHeap.{self.stem}_actions_{index}"
+        length = lambda index: self.stem + "_action_length_" + str(index)
+        self.initial = "HiaActualObservedHeap." + effects[0]["before_name"]
+        self.action_prefix_proofs = {i: self.stem + "_walk_prefix_" + str(i)
+                                    for i in range(len(effects) + 1)}
+        # The event/action composition already marked the chunk boundaries.
+        # Lean rejects setting an already-irreducible declaration again; add
+        # only the remaining original prefixes, without weakening validation.
+        marked = set(self.action_chunks.offsets)
+        remaining = [original(i) for i in range(len(effects) + 1) if i not in marked]
+        if remaining:
+            self.lines += ["attribute [local irreducible] " + " ".join(remaining)]
+        self.lines += [f"theorem {length(0)} : {original(0)}.length = 0 := by",
+            f"  unfold {original(0)}", "  rfl"]
+        for index, effect in enumerate(effects):
+            self.lines += [f"theorem {length(index + 1)} : {original(index + 1)}.length = {index + 1} := by",
+                f"  unfold {original(index + 1)}",
+                f"  exact E.length_append_of_eq {length(index)} rfl"]
+        end = len(effects)
+        self.lines += [f"theorem {self.action_prefix_proofs[end]} : {self.actions}.take {end} = {self.actions} :=",
+            f"  (congrArg (fun count => {self.actions}.take count) {length(end)}.symm).trans List.take_length"]
+        for index in reversed(range(end)):
+            self.lines += [f"theorem {self.action_prefix_proofs[index]} : {self.actions}.take {index} = {original(index)} :=",
+                f"  W.prefix_of_next_take {length(index)}",
+                f"    ({self.action_prefix_proofs[index + 1]}.trans (by unfold {original(index + 1)}; rfl))"]
+
     def memory(self, row, effect_index):
         event = self.vm["events"][row["event"]]
         op = self.byte_operation(event)
@@ -335,6 +411,9 @@ class _Sample:
             f"theorem {name}_coupled : E.Occurrence.Valid {1 << 64} {self.stem}_events {self.stem}_anchors {self.actions} {name} := by",
             f"  refine ⟨{source_lookup}, {anchor_lookup}, ?_, " + name + "_step⟩",
             f"  rw [{self.stem}_actions_equal]", f"  exact {action_lookup}.trans rfl"]
+        self.lines += [f"theorem {name}_anchored : W.PhysicalAnchored {self.initial} {self.actions} {name} :=",
+            f"  W.anchored_of_prefix_equation {name}_coupled {self.action_prefix_proofs[effect_index]}.symm",
+            f"    HiaActualObservedHeap.{self.stem}_walk_{effect_index}"]
         if op["kind"] == "load":
             bound = f"{name}_after.scalar {op['value']} < 256"
             evidence = (f"E.load_value_bound {name}_step (H.walk_safe "
@@ -350,6 +429,9 @@ class _Sample:
             "before_snapshot": row["before"], "after_snapshot": row["after"],
             "physical_action": physical["action"], "physical_step_proof": physical["proof"],
             "step_proof": name + "_step", "coupled_proof": name + "_coupled",
+            "physical_anchor_proof": name + "_anchored",
+            "physical_prefix_equality": self.action_prefix_proofs[effect_index],
+            "physical_prefix_walk": "HiaActualObservedHeap." + self.stem + "_walk_" + str(effect_index),
             "step_proof_reused_from": reused,
             "bound_proof": name + "_value_bound", "bound_proposition": bound})
 
@@ -358,6 +440,7 @@ class _Sample:
         return self.render_memory()
 
     def render_memory(self):
+        self.physical_prefixes()
         for index, row in enumerate(self.observation["effects"]):
             if row["kind"] == "operation":
                 self.memory(row, index)
@@ -373,28 +456,40 @@ class _Sample:
         records = _Chunks(self.lines, self.stem + "_memory", "E.Occurrence",
                           [[row["name"] for row in block] for block in blocks])
         mapped, coupled = self.stem + "_memory_map_prefix_0", self.stem + "_memory_coupled_prefix_0"
+        anchored = self.stem + "_memory_anchored_prefix_0"
         predicate = f"E.AllCoupled {1 << 64} {self.stem}_events {self.stem}_anchors {self.actions}"
+        anchor_predicate = f"W.AllAnchored {self.initial} {self.actions}"
         self.lines += [f"theorem {mapped} : {records.prefixes[0]}.map E.Occurrence.event = {self.memory_ids.prefixes[0]} := rfl",
-                       f"theorem {coupled} : {predicate} {records.prefixes[0]} := True.intro"]
+                       f"theorem {coupled} : {predicate} {records.prefixes[0]} := True.intro",
+                       f"theorem {anchored} : {anchor_predicate} {records.prefixes[0]} := True.intro"]
         for i, block in enumerate(blocks):
             local_map = self.stem + "_memory_map_chunk_" + str(i)
             next_map = self.stem + "_memory_map_prefix_" + str(i + 1)
             local_coupled = self.stem + "_memory_coupled_chunk_" + str(i)
             next_coupled = self.stem + "_memory_coupled_prefix_" + str(i + 1)
+            local_anchored = self.stem + "_memory_anchored_chunk_" + str(i)
+            next_anchored = self.stem + "_memory_anchored_prefix_" + str(i + 1)
             checked = "⟨" + ", ".join(row["coupled_proof"] for row in block) + ", True.intro⟩" if block else "True.intro"
+            checked_anchors = "⟨" + ", ".join(row["physical_anchor_proof"] for row in block) + ", True.intro⟩" if block else "True.intro"
             self.lines += [f"theorem {local_map} : {records.blocks[i]}.map E.Occurrence.event = {self.memory_ids.blocks[i]} := rfl",
                 f"theorem {next_map} : {records.prefixes[i + 1]}.map E.Occurrence.event = {self.memory_ids.prefixes[i + 1]} :=",
                 f"  List.map_append.trans (E.append_equal {mapped} {local_map})",
                 f"theorem {local_coupled} : {predicate} {records.blocks[i]} := {checked}",
-                f"theorem {next_coupled} : {predicate} {records.prefixes[i + 1]} := E.all_coupled_append {coupled} {local_coupled}"]
+                f"theorem {next_coupled} : {predicate} {records.prefixes[i + 1]} := E.all_coupled_append {coupled} {local_coupled}",
+                f"theorem {local_anchored} : {anchor_predicate} {records.blocks[i]} := {checked_anchors}",
+                f"theorem {next_anchored} : {anchor_predicate} {records.prefixes[i + 1]} := W.all_anchored_append {anchored} {local_anchored}"]
             mapped, coupled = next_map, next_coupled
+            anchored = next_anchored
         self.lines += [f"theorem {self.stem}_memory_covered : E.Covered {self.stem}_events {self.stem}_memory :=",
                        f"  {mapped}.trans {self.memory_scan_proof}.symm",
-            f"theorem {self.stem}_memory_coupled : {predicate} {self.stem}_memory := {coupled}"]
+            f"theorem {self.stem}_memory_coupled : {predicate} {self.stem}_memory := {coupled}",
+            f"theorem {self.stem}_memory_anchored : {anchor_predicate} {self.stem}_memory := {anchored}"]
         return {"index": self.index, "events": self.events, "anchors": self.anchors, "memory": self.records,
             "walk_actions": self.actions, "trace_alignment_proof": self.stem + "_trace_aligned",
             "source_memory_event_coverage_proof": self.stem + "_memory_covered",
             "all_coupled_proof": self.stem + "_memory_coupled",
+            "all_anchored_proof": self.stem + "_memory_anchored",
+            "physical_initial_state": self.initial,
             "checked_list_composition": {"event_chunk_size": 32,
                 "event_chunks": [len(block) for block in self.event_chunks.values],
                 "physical_effect_chunks": [len(block) for block in self.action_chunks.values],
@@ -413,7 +508,8 @@ def export(source, observations, complete_manifest, heap_manifest):
     require(canonical(complete_manifest) == canonical(regenerated_complete), "Complete memory input manifest changed")
     regenerated_heap = heap.export(source, observations, complete_manifest=complete_manifest)[1]
     require(canonical(heap_manifest) == canonical(regenerated_heap), "physical memory input manifest changed")
-    lines = [model_source(), "namespace HiaActualMemoryEvents"]
+    lines = [model_source(), walk_model_source(), "namespace HiaActualMemoryEvents",
+             "open HiaObservedMemoryEvents HiaObservedMemoryWalk HiaActualObservedHeap"]
     samples, groups, shared = [], {name: [] for name in THEOREMS}, {"steps": {}}
     pending = []
     # Check every event/anchor table before elaborating the byte-state witnesses.
@@ -432,9 +528,11 @@ def export(source, observations, complete_manifest, heap_manifest):
         aligned = f"E.TraceAligned {stem}_events {stem}_anchors {sample.actions}"
         coupled = (f"E.Covered {stem}_events {stem}_memory ∧ "
             f"E.AllCoupled {1 << 64} {stem}_events {stem}_anchors {sample.actions} {stem}_memory")
+        anchored = f"W.AllAnchored {sample.initial} {sample.actions} {stem}_memory"
         groups["observed_memory_trace_alignment"].append((aligned, stem + "_trace_aligned"))
         groups["observed_memory_events_coupled"].append((coupled,
             f"⟨{stem}_memory_covered, {stem}_memory_coupled⟩"))
+        groups["observed_memory_walk_anchors"].append((anchored, stem + "_memory_anchored"))
         for row in sample.records:
             groups["observed_memory_operand_bounds"].append((row["bound_proposition"], row["bound_proof"]))
         completed = ("HiaCountedMeteredControl.Complete HiaActualCountedLoopControl.observedMeteredProgram "
@@ -443,22 +541,30 @@ def export(source, observations, complete_manifest, heap_manifest):
         walked = (f"H.Walk HiaActualObservedHeap.{physical['effects'][0]['before_name']} {sample.actions} "
                   f"HiaActualObservedHeap.{physical['effects'][-1]['after_name']}")
         proposition = (completed + " ∧ " + walked + f" ∧ {stem}_events.length = {scalar['actual_ticks']} ∧ "
-                       + aligned + " ∧ " + coupled)
+                       + aligned + " ∧ " + coupled + " ∧ " + anchored)
         groups["observed_complete_walk_memory"].append((proposition,
             f"⟨HiaObservedVmComplete.{stem}_complete, HiaActualObservedHeap.{physical['walk_proof']}, "
-            f"{stem}_event_count, {stem}_trace_aligned, {stem}_memory_covered, {stem}_memory_coupled⟩"))
+            f"{stem}_event_count, {stem}_trace_aligned, {stem}_memory_covered, {stem}_memory_coupled, {stem}_memory_anchored⟩"))
     for name, group in sorted(groups.items()):
         heap._checked_group(lines, name, group)
     lines += ["end HiaActualMemoryEvents"]
     lines += ["#print axioms HiaObservedMemoryEvents." + name for name in sorted(MODEL_THEOREMS)]
+    lines += ["#print axioms HiaObservedMemoryWalk." + name for name in sorted(WALK_MODEL_THEOREMS)]
     lines += ["#print axioms HiaActualMemoryEvents." + name for name in sorted(THEOREMS)]
-    proof = ("\n".join(lines) + "\n").replace("E.", "HiaObservedMemoryEvents.").replace("H.", "HiaObservedResourceHeap.")
+    # Namespace resolution keeps the exact original constants while avoiding
+    # repeated long qualifiers in the bounded certificate source. Public
+    # manifest names and the complete axiom audit remain fully qualified.
+    proof = ("\n".join(lines) + "\n").replace("E.", "").replace("W.", "").replace("H.", "HiaObservedResourceHeap.")
+    start, end = proof.index("namespace HiaActualMemoryEvents\n"), proof.index("end HiaActualMemoryEvents\n")
+    proof = proof[:start] + proof[start:end].replace("HiaActualObservedHeap.", "") + proof[end:]
     require(len(proof.encode()) <= 2 << 20, "memory coupling proof exceeds the original two MiB bound")
     manifest = {"schema": SCHEMA, "source": source["source"], "model": identity((ROOT / MODEL_PATH).read_bytes()),
+        "physical_prefix_model": identity((ROOT / WALK_MODEL_PATH).read_bytes()),
         "samples": samples, "finite_theorems": sorted(THEOREMS),
         "scalar_operands_use_existing_complete_environments": True,
         "resource_slots_are_optional_actual_identities": True, "source_events_and_physical_actions_coupled": True,
         "all_original_memory_events_covered": True, "kernel_checked": False,
+        "same_walk_prefix_obligations_explicit": True,
         "general_evaluator_or_heap_refinement_proved": False, "receipt_authorizes_execution": False}
     require(len(canonical(manifest).encode()) <= 8 << 20, "memory coupling manifest exceeds original observation bound")
     return proof, manifest

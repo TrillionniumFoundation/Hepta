@@ -138,7 +138,7 @@ def negative_controls(original_proof, original_manifest, scalar_proof, scalar_ma
 
 
 def qualify(lean, output, sources, observed_cases, original_proofs, retained, *,
-            retain_bytes, retain_json, dependencies, vm_observations):
+            retain_bytes, retain_json, dependencies, vm_observations, overall_deadline=None):
     require(len(sources) == len(observed_cases) == len(original_proofs) == 2,
             "both original counted qualification cases are mandatory")
     directory = output / "observed-complete"
@@ -166,7 +166,7 @@ def qualify(lean, output, sources, observed_cases, original_proofs, retained, *,
         bridge = retain_json(case / "bridge.json", manifest, retained)
         proof_path = case / "observed-complete.lean"
         proof_fact = retain_bytes(proof_path, proof.encode(), retained)
-        process = run_lean(lean, proof_path)
+        process = run_lean(lean, proof_path, deadline=overall_deadline)
         process_fact = retain_json(case / "process.json", process, retained)
         require(process["returncode"] == 0 and not process["timed_out"],
                 "original kernel refused the actual finite Complete witness: " + label)
@@ -188,7 +188,7 @@ def qualify(lean, output, sources, observed_cases, original_proofs, retained, *,
                 "finite Complete refusal exceeds the original two MiB proof budget")
         path = directory / (control["label"] + ".lean")
         proof = retain_bytes(path, control["source"].encode(), retained)
-        process = run_lean(lean, path)
+        process = run_lean(lean, path, deadline=overall_deadline)
         process_fact = retain_json(directory / (control["label"] + "-process.json"), process, retained)
         error_lines = [int(line) for line in re.findall(
             r":(\d+):\d+: error:", process["stdout"] + process["stderr"])]

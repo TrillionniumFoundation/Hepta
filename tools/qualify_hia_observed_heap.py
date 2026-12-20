@@ -13,15 +13,24 @@ from tools import hia_counted_observed_complete as complete
 from tools import hia_counted_resource_observation as physical
 from tools import hia_counted_observed_heap as heap
 from tools import hia_counted_memory_events as memory
+from tools import hia_lean_module_replay as modules
 from tools import qualify_hia_memory_events as memory_controls
 from tools.qualify_hia_observed_complete import SCALAR_RETURN_CASE
 from tools.qualify_hia_capability_trace import run_lean
 
-SOURCE_FILES = (heap.MODEL_PATH, "tools/hia_counted_resource_observation.py",
+MODEL_SOURCES = (
+    "formal/HiaCapabilityRenaming.lean", "formal/HiaCapabilityLifecycle.lean",
+    "formal/HiaCapabilityBorrow.lean", "formal/HiaCapabilityCalls.lean", "formal/HiaCapabilityCallCfg.lean",
+    "formal/selected/HiaCountedLoopControl.lean", "formal/selected/HiaCountedControlBindings.lean",
+    "formal/selected/HiaCountedMeteredControl.lean", "formal/selected/HiaCountedObservedComplete.lean",
+    heap.MODEL_PATH, memory.MODEL_PATH, memory.WALK_MODEL_PATH,
+)
+SOURCE_FILES = (*MODEL_SOURCES, "tools/hia_counted_resource_observation.py",
     "tools/hia_counted_resource_witness.py", "tools/hia_counted_observed_heap.py",
     "tools/qualify_hia_observed_heap.py", "tests/test_hia_counted_resource_observation.py",
-    memory.MODEL_PATH, "tools/hia_counted_memory_events.py", "tools/qualify_hia_memory_events.py",
-    "tests/test_hia_counted_memory_events.py")
+    memory.MODEL_PATH, memory.WALK_MODEL_PATH, "tools/hia_counted_memory_events.py", "tools/qualify_hia_memory_events.py",
+    "tests/test_hia_counted_memory_events.py", "tools/hia_lean_module_replay.py",
+    "tests/test_hia_lean_module_replay.py")
 
 def _prefix(proof, name):
     lines = proof.splitlines()
@@ -108,13 +117,22 @@ def negative_controls(proof, manifest):
              "declaration_start": start + 1, "declaration_stop_exclusive": stop + 1, "mutation": mutation}
             for label, lines, start, stop, mutation in controls]
 
-def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, dependencies):
+def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, dependencies,
+            overall_deadline, kernel_sha256, support):
     require(len(sources) == 2, "both original counted source cases remain mandatory")
     directory = output / "observed-heap"; directory.mkdir()
     all_sources = list(sources) + [capture(SCALAR_RETURN_CASE.read_bytes())]
     result = {"schema": "hepta.hia.observed-heap-qualification.v1", "cases": [], "negative_controls": [],
         "general_evaluator_refinement_proved": False, "general_heap_refinement_proved": False,
         "native_execution_or_abi_refinement_proved": False, "receipt_authorizes_execution": False}
+    # Compile only the exact reviewed model sources in a new private directory.
+    # Each complete finite source remains the denominator; its declarations
+    # and original axiom queries share one deadline and one output allowance.
+    models = [modules.Model((ROOT / name).stem, ROOT / name, modules.digest((ROOT / name).read_bytes()))
+              for name in MODEL_SOURCES]
+    kernel_modules = modules.ColdModules(lean, directory / "kernel-modules", models,
+        expected_kernel_sha256=kernel_sha256, support=support, overall_deadline=overall_deadline)
+    result["cold_models"] = kernel_modules.cold_compile()
     original_observations, original_complete_manifests = [], []
     for index, source in enumerate(all_sources):
         label = "case_" + str(index) if index < 2 else "scalar_return"
@@ -165,7 +183,7 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
         complete_fact = retain_json(case / "complete-bridge.json", scalar_manifest, retained)
         heap_fact = retain_json(case / "physical-bridge.json", physical_manifest, retained)
         memory_fact = retain_json(case / "memory-event-bridge.json", memory_manifest, retained)
-        start = time.monotonic(); process = run_lean(lean, path); elapsed = time.monotonic() - start
+        start = time.monotonic(); process = kernel_modules.check_case(path); elapsed = time.monotonic() - start
         process_fact = retain_json(case / "process.json", process, retained)
         require(process["returncode"] == 0 and not process["timed_out"], "same-run original kernel refused physical heap witness: " + label)
         log = process["stdout"] + process["stderr"]
@@ -176,6 +194,7 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
             "finite_physical_theorems": dependencies(log, prefix="HiaActualObservedHeap",
                 expected=heap.THEOREMS | {"observed_same_run_complete_and_heap"}),
             "memory_event_model_theorems": dependencies(log, prefix="HiaObservedMemoryEvents", expected=memory.MODEL_THEOREMS),
+            "memory_walk_model_theorems": dependencies(log, prefix="HiaObservedMemoryWalk", expected=memory.WALK_MODEL_THEOREMS),
             "finite_memory_coupling_theorems": dependencies(log, prefix="HiaActualMemoryEvents", expected=memory.THEOREMS),
             "kernel_checked": True})
         retain_json(directory / "progress.json", result, retained)
@@ -188,7 +207,7 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
     path = directory / "physical-refusal-positive-basis.lean"
     basis_fact = retain_bytes(path, basis.encode(), retained)
     basis_bridge = retain_json(directory / "physical-refusal-positive-basis.json", basis_manifest, retained)
-    process = run_lean(lean, path)
+    process = run_lean(lean, path, deadline=overall_deadline)
     process_fact = retain_json(directory / "physical-refusal-positive-basis-process.json", process, retained)
     require(process["returncode"] == 0 and not process["timed_out"], "original kernel refused the physical negative-control positive basis")
     log = process["stdout"] + process["stderr"]
@@ -199,7 +218,7 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
         require(len(control["source"].encode()) <= 2 << 20, "physical refusal exceeds the original proof byte budget")
         path = directory / (control["label"] + ".lean")
         proof_fact = retain_bytes(path, control["source"].encode(), retained)
-        process = run_lean(lean, path)
+        process = run_lean(lean, path, deadline=overall_deadline)
         process_fact = retain_json(directory / (control["label"] + "-process.json"), process, retained)
         errors = [int(line) for line in re.findall(r":(\d+):\d+: error:", process["stdout"] + process["stderr"])]
         require(process["returncode"] not in (None, 0) and not process["timed_out"] and errors and all(
@@ -213,12 +232,19 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
     result["memory_event_refusal_controls"] = memory_controls.qualify_negatives(
         lean, directory / "memory-refusals", all_sources[0], original_observations[0],
         original_complete_manifests[0], retained,
-        retain_bytes=retain_bytes, retain_json=retain_json, dependencies=dependencies)
+        retain_bytes=retain_bytes, retain_json=retain_json, dependencies=dependencies,
+        overall_deadline=overall_deadline)
+    kernel_modules._unchanged()
+    for path in sorted(kernel_modules.directory.rglob("*")):
+        if path.is_file():
+            retained[path] = path.read_bytes()
+    require(time.monotonic() <= overall_deadline, "original whole counted gate deadline expired")
     result.update(finite_original_vm_bytes_and_loan_states_kernel_checked=True,
                   selected_resource_heap_walk_preservation_kernel_checked=True,
                   same_run_complete_and_observed_heap_kernel_checked=True,
                   actual_returned_loan_identities_kernel_checked=True,
                   caller_checker_checkpoints_injectively_match_actual_resources=True,
                   all_original_buffer_load_store_events_kernel_coupled=True,
+                  every_memory_event_anchored_to_same_physical_walk=True,
                   complete_scalar_slots_and_physical_walk_indices_kernel_coupled=True)
     return result

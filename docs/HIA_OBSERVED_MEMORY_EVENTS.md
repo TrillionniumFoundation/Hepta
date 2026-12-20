@@ -136,6 +136,21 @@ reports, “all original memory events” means exactly these load/store events;
 allocation, borrowing, ending loans and dropping owners retain their
 existing physical `Walk` obligations.
 
+`HiaObservedMemoryWalk.PhysicalAnchored` additionally connects an occurrence's
+before- and after-states to the exact prefixes of the same final physical
+action list. The exporter uses the original `walk_i` witness and proves that
+its action list is the final list's `take i`. Named length equations and a
+descending sequence of prefix equations reuse each original snoc definition
+once. The checked memory step then derives the corresponding `take (i + 1)`
+after-prefix. This prevents a separately valid physical step from standing
+in for the states at another position in the selected Walk.
+
+`AllAnchored` is composed over the same ordered memory occurrences and is
+included in the finite `Complete`/`Walk` conclusion. The generic
+`every_memory_event_anchored` theorem combines it with exact event coverage
+and `AllCoupled`. These are explicit generated obligations; their presence
+does not make the exporter or general VM implementation a proved refinement.
+
 ## Observation representation checks
 
 The physical validator now rejects Boolean representations in every
@@ -162,11 +177,32 @@ ordinary public result must match, and the original one-tick-short failure
 must still occur with the same report. All old positive and negative
 controls remain mandatory.
 
-The per-source proof budget remains two MiB. Every original Lean invocation
-retains its 60-second deadline and one-MiB combined output bound. The
+The per-source proof budget remains two MiB. Each original finite case
+retains one 60-second deadline and one-MiB combined output bound. Splitting
+its declarations into modules does not reset either case budget. The
 workflow's 15-minute limit is unchanged. Model and support-file hashes,
 theorem inventories, allowed axioms, actual process outcomes and source
 identity before and after are retained.
+
+The complete same-run proof is now replayed through freshly compiled Lean
+modules. The original complete source remains the size-bound denominator.
+Only exact model bodies, original imports and original axiom queries are
+relocated; every other byte belongs to an ordered interval ending at a
+complete declaration. Namespace openings and local attributes are restored
+at each interval boundary. The final audit checks every original query
+exactly once and rejects any unexpected axiom or placeholder.
+
+The twelve fixed model modules are compiled in a new private directory by
+the pinned kernel, without a persistent module cache. Their source and
+compiled hashes, all finite-unit hashes and all kernel process results are
+retained. The imported model inventory must equal the exact model bodies
+present once each in the original complete source; extra available models
+cannot silently expand the proof context. Cold compilation counts toward
+the single whole-gate deadline.
+All units and the final audit of each finite case share one 60-second and
+one-MiB budget. Original refusal sources still run directly through the
+original kernel runner, with its deadline limited by the same remaining
+whole-gate budget. A timeout or a late zero exit cannot become a pass.
 
 Long-list obligations use checked append composition over groups of at most
 32 original events. Every event, physical action, anchor and byte occurrence
@@ -177,7 +213,7 @@ The action-list equality is proved from the actual existing `Walk` action
 definitions, with an explicit equation for every original append.
 
 The generated proof uses local reducibility hints on action-prefix
-boundaries to keep the elaborator from expanding the entire historical
+names to keep the elaborator from expanding the entire historical
 append chain while inferring each intermediate equality. The proof unfolds
 each required original definition explicitly. Those definitions and their
 equations remain subject to kernel checking, and the hints end with the
@@ -194,7 +230,8 @@ recorded by identity.
 
 The new refusal controls change a store's value slot, a load's index slot,
 an actual resource slot, a source load-result slot, an event's effect index,
-or claim coverage with a list omitting its first original byte event. The
+claim coverage with a list omitting its first original byte event, or replace
+the original physical Walk prefix with the following prefix. The
 coverage control retains the original source table and all previously
 checked append and lookup equations. Each control retains
 the checked positive prefix through the changed declaration. A control is

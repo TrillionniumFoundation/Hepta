@@ -16,4 +16,6 @@ The initial combined dependency/model check timed out at 60 seconds; the first s
 
 ## Integration state
 
-This commit verifies the generic companion model. The finite source exporter must still supply the exact original `walk_i` and prefix-equality obligations for every memory occurrence, retain all original cases, and pass the full original qualification gate. The combined finite case-0 stack overflow remains open. This model does not prove general evaluator, checker, ABI, or machine-code refinement and grants no execution authority.
+The finite exporter now supplies the exact original `walk_i` and a named equality from the same final action list to that prefix for every memory occurrence. Length equalities and descending take equalities are shared across the sample. `AllAnchored` is included in the finite `Complete`/`Walk` conclusion, and a new refusal control substitutes the next physical Walk prefix while retaining the original occurrence and action list. All original cases and refusal controls remain mandatory.
+
+The complete finite qualification is still required. A full case-0 diagnostic has passed a fresh modular replay, including all original declarations and 120 axiom queries within the shared original case budget. That diagnostic does not substitute for the three-case qualification, its refusal controls, or the original exact-head CI gate. This model does not prove general evaluator, checker, ABI, or machine-code refinement and grants no execution authority.
