@@ -54,8 +54,9 @@ LIMITS = [
     "Additional closed scalar-entry observations retain physical Owner/View identities, actual parents, mutable bits, liveness and every owned byte; constructor timing and actual counters are reconciled without filling an unobserved value.",
     "For all original 0/1/3/17 inputs in both original cases and the scalar-return case, one physical observation supplies both Complete and a selected byte/loan Walk. The kernel checks concrete byte reads/writes, pre-state access/lifetime guards, every caller checkpoint's injective identity renaming, and independent call argument/return bindings.",
     "Selected resource/heap Step and arbitrary Walk preservation are parameterized mathematical theorems. Their finite VM witnesses do not prove the Python extractor/evaluator, general heap refinement, traps, chains, external resource entries, native memory or an ABI.",
+    "The same twelve original observations also bind every buffer.load/store event to its existing Complete scalar environments, actual Option-valued resource slots and exact physical Walk action index. Kernel-checked ordered coverage excludes omitted byte events; source/event extraction remains an implementation trust boundary.",
     "The model permits input counts below 2^64; real evaluator policy caps can refuse a large count before normal completion.",
-    "Heap bytes, traps, call-frame capacity, wall time, native ABI and whole Python/runtime refinement remain separate obligations.",
+    "General heap-byte correspondence, traps, call-frame capacity, wall time, native ABI and whole Python/runtime refinement remain separate obligations.",
     "This receipt grants no execution, adoption, installation or deployment authority.",
 ]
 
@@ -138,6 +139,8 @@ def qualify(lean, output_directory, *, expected_head=None):
             "selected_resource_heap_walk_preservation_kernel_checked": False,
             "same_run_complete_and_observed_heap_kernel_checked": False,
             "actual_returned_loan_identities_kernel_checked": False,
+            "all_original_buffer_load_store_events_kernel_coupled": False,
+            "complete_scalar_slots_and_physical_walk_indices_kernel_coupled": False,
             "python_implementation_refinement_proved": False, "heap_or_allocation_success_proved": False,
             "native_execution_or_wall_time_proved": False, "receipt_authorizes_execution": False}}
     write_json(output / "report.json", report)
@@ -351,7 +354,9 @@ def qualify(lean, output_directory, *, expected_head=None):
             finite_original_vm_bytes_and_loan_states_kernel_checked=True,
             selected_resource_heap_walk_preservation_kernel_checked=True,
             same_run_complete_and_observed_heap_kernel_checked=True,
-            actual_returned_loan_identities_kernel_checked=True)
+            actual_returned_loan_identities_kernel_checked=True,
+            all_original_buffer_load_store_events_kernel_coupled=True,
+            complete_scalar_slots_and_physical_walk_indices_kernel_coupled=True)
         report.update(ok=True, status="passed" if expected_head is not None else "development_kernel_checked",
                       broken_decrement_rejected_at_step_rank=True,
                       broken_backedge_rejected_at_binding_obligation=True,

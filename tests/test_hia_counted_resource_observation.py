@@ -87,6 +87,48 @@ class OriginalPhysicalObservationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "scalar type"):
             validate(self.source, bad)
 
+    def test_secondary_references_cannot_use_equal_json_booleans(self):
+        forwarded = next(i for i, r in enumerate(self.observed["effects"]) if r["kind"] == "forwarded_return")
+        owner_snapshot = next(i for i, s in enumerate(self.observed["snapshots"]) if s["owner_registry"])
+        resource_snapshot = next(i for i, s in enumerate(self.observed["snapshots"])
+                                 if s["frames"][0]["environment"])
+        resource_name = next(iter(self.observed["snapshots"][resource_snapshot]["frames"][0]["environment"]))
+        paths = [
+            ("effects", 0, "frame"), ("effects", 0, "event"),
+            ("effects", 0, "operation"), ("effects", 0, "effect_start"),
+            ("effects", forwarded, "return_slot"), ("returns", 0, "frame"),
+            ("snapshots", 0, "frames", 0, "frame"),
+            ("snapshots", owner_snapshot, "owner_registry", 0, "ident"),
+            ("snapshots", owner_snapshot, "owner_registry", 0, "resource"),
+            ("snapshots", resource_snapshot, "frames", 0, "environment", resource_name),
+        ]
+        for path in paths:
+            with self.subTest(path=path):
+                bad = deepcopy(self.observed); container = bad
+                for key in path[:-1]:
+                    container = container[key]
+                original = container[path[-1]]
+                self.assertIs(type(original), int)
+                self.assertIn(original, (0, 1))
+                container[path[-1]] = bool(original)
+                self.assertEqual(original, container[path[-1]])
+                with self.assertRaisesRegex(ValueError, "exact physical reference"):
+                    validate(self.source, bad)
+
+    def test_primitive_effect_index_is_original_creation_order(self):
+        bad = deepcopy(self.observed); bad["effects"][0]["effect_start"] = 1
+        with self.assertRaisesRegex(ValueError, "actual creation order"):
+            validate(self.source, bad)
+
+    def test_operation_result_boolean_cannot_alias_an_observed_integer(self):
+        bad = deepcopy(self.observed)
+        row = next(r for r in bad["effects"] if r.get("kind") == "operation"
+                   and r["instruction"]["op"] == "const" and r["results"] == [{"scalar": 1}])
+        self.assertIs(type(row["results"][0]["scalar"]), int)
+        row["results"][0]["scalar"] = True
+        with self.assertRaisesRegex(ValueError, "scalar type"):
+            validate(self.source, bad)
+
     def _same_failure(self, raw, source, steps, expected):
         failures = []
         for run in (lambda: runtime.execute_program(raw, source["resource_trace"]["function"], [1, 19], max_steps=steps),

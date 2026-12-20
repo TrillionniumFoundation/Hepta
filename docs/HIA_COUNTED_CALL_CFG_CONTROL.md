@@ -281,6 +281,13 @@ witness claim is reported separately. The observations do not establish
 all-input completion, arithmetic semantics for opaque operations, wall time
 or native ABI behavior.
 
+The [observed memory-event extension](HIA_OBSERVED_MEMORY_EVENTS.md) separately
+couples every selected actual `buffer.load` and `buffer.store` to these same
+finite Complete environments and the same physical heap Walk. Resource
+identities use an independent Option-valued slot table, preserving this
+model's opaque resource zeros. The event/operand link remains finite and
+does not discharge general evaluator refinement.
+
 ## Qualification and scope
 
 Both original resource cases and their nine resource theorem diagnostics

@@ -20,6 +20,87 @@ def _natural(value):
     require(type(value) is int and value >= 0, "observed natural is not an exact nonnegative integer")
     return value
 
+def _reference(value, limit, field):
+    require(type(value) is int and 0 <= value < limit,
+            "exact physical reference required: " + field)
+
+def _encoded(values, objects, field):
+    require(type(values) is list, "physical encoded value list differs: " + field)
+    for value in values:
+        require(type(value) is dict and set(value) in ({"resource"}, {"scalar"}),
+                "physical encoded value shape differs: " + field)
+        if "resource" in value:
+            _reference(value["resource"], len(objects), field + ".resource")
+        else:
+            require(type(value["scalar"]) in (int, bool), "physical scalar representation differs: " + field)
+
+def _reference_shapes(snapshots, effects, calls, returns, frames, events):
+    """Reject bool/int aliases before equality or list-index comparisons.
+
+    These checks describe the observer's retained JSON, not a changed VM
+    acceptance rule. The source-specific scalar/resource type checks below
+    remain mandatory; this pass only makes every secondary reference exact.
+    """
+    for snap in snapshots:
+        require(type(snap) is dict and set(snap) == {
+            "objects", "owner_registry", "counters", "frames", "step_counter"},
+            "physical snapshot shape differs")
+        objects = snap["objects"]
+        require(type(objects) is list and type(snap["owner_registry"]) is list
+                and type(snap["frames"]) is list and type(snap["counters"]) is dict,
+                "physical snapshot inventories differ")
+        for owner in snap["owner_registry"]:
+            require(type(owner) is dict and set(owner) == {"ident", "resource"},
+                    "owner registry entry shape differs")
+            _reference(owner["ident"], len(objects) + 1, "owner_registry.ident")
+            require(owner["ident"] > 0, "owner registry identity is not positive")
+            _reference(owner["resource"], len(objects), "owner_registry.resource")
+        for frame in snap["frames"]:
+            require(type(frame) is dict and set(frame) == {
+                "frame", "function", "block", "environment", "scalars", "arguments"},
+                "physical frame shape differs")
+            _reference(frame["frame"], len(frames), "snapshot.frame")
+            require(type(frame["function"]) is str and
+                    (frame["block"] is None or type(frame["block"]) is str)
+                    and type(frame["environment"]) is dict and type(frame["scalars"]) is dict
+                    and all(type(name) is str for name in frame["environment"] | frame["scalars"]),
+                    "physical frame environment shape differs")
+            for value in frame["environment"].values():
+                _reference(value, len(objects), "snapshot.environment")
+            _encoded(frame["arguments"], objects, "snapshot.arguments")
+    for row in effects + calls:
+        require(type(row) is dict, "physical effect shape differs")
+        for field, limit in (("event", len(events)), ("frame", len(frames)),
+                             ("before", len(snapshots)), ("after", len(snapshots))):
+            _reference(row.get(field), limit, "effect." + field)
+        before, after = snapshots[row["before"]]["objects"], snapshots[row["after"]]["objects"]
+        if row.get("kind") == "forwarded_return":
+            require(set(row) == {"kind", "event", "frame", "return_slot", "source_line",
+                                "return_values_before", "before", "resource", "after"},
+                    "forwarded return shape differs")
+            _encoded(row["return_values_before"], before, "forwarded.values")
+            _reference(row["return_slot"], len(row["return_values_before"]), "forwarded.return_slot")
+            _reference(row["resource"], len(after), "forwarded.resource")
+            _natural(row["source_line"])
+        else:
+            fields = {"event", "frame", "block", "operation", "instruction", "arguments",
+                      "before", "effect_start", "results", "after"}
+            expected = fields | ({"kind"} if row.get("kind") == "operation" else {"effect_stop"})
+            require(set(row) == expected and type(row["block"]) is str,
+                    "physical operation shape differs")
+            _reference(row["operation"], scalar.MAX_EVENTS, "effect.operation")
+            _reference(row["effect_start"], len(effects) + 1, "effect.effect_start")
+            if "effect_stop" in row:
+                _reference(row["effect_stop"], len(effects) + 1, "call.effect_stop")
+            _encoded(row["arguments"], before, "effect.arguments")
+            _encoded(row["results"], after, "effect.results")
+    for row in returns:
+        require(type(row) is dict and set(row) == {"frame", "event", "values", "snapshot"},
+                "physical return shape differs")
+        for field, limit in (("frame", len(frames)), ("event", len(events)), ("snapshot", len(snapshots))):
+            _reference(row[field], limit, "return." + field)
+        _encoded(row["values"], snapshots[row["snapshot"]]["objects"], "return.values")
+
 def _full(frame):
     require(not (set(frame["environment"]) & set(frame["scalars"])), "resource/scalar environment overlap")
     return {n: {"resource": v} for n, v in frame["environment"].items()} | {
@@ -192,6 +273,9 @@ def _frames(vm, functions, snapshots, effects, calls, returned, ticks, operation
         entry, ret = ticks[lane[0]["index"]], returned[fid]
         require(ret["event"] == lane[-1]["index"] and lane[-1]["role"] == "terminator",
                 "normal physical return lacks the actual final terminator")
+        require(len(ret["values"]) == len(fn["returns"]), "physical return type arity differs")
+        for typ, value in zip(fn["returns"], ret["values"], strict=True):
+            _typed(value, typ, snapshots[ret["snapshot"]]["objects"])
         spans[fid] = (entry, ret["snapshot"])
         require(entry <= ret["snapshot"], "physical frame span is reversed")
         arguments = ([{"scalar": v} for v in vm["arguments"]] if fid == 0
@@ -211,6 +295,9 @@ def _frames(vm, functions, snapshots, effects, calls, returned, ticks, operation
                 anchors[fid][ticks[event["index"]]] = (current, deepcopy(environment), arguments)
                 require(row["arguments"] == [environment[n] for n in ins["args"]],
                         "actual arguments differ from simultaneous resource/scalar bindings")
+                types = scalar._types(block)
+                for name, value in zip(ins["args"], row["arguments"], strict=True):
+                    _typed(value, types[name], snapshots[row["before"]]["objects"])
                 require(snapshots[row["before"]]["step_counter"] == event["index"] + 1,
                         "physical operation lacks its original tick")
                 if ins["op"] in {"loan.end", "owner.drop"}:
@@ -231,6 +318,8 @@ def _frames(vm, functions, snapshots, effects, calls, returned, ticks, operation
                     require(row in effects and snapshots[row["after"]]["step_counter"] == event["index"] + 1,
                             "primitive resource operation gained an unaccounted tick")
                 require(len(row["results"]) == len(ins["out"]), "physical/scalar result arity differs")
+                for out, value in zip(ins["out"], row["results"], strict=True):
+                    _typed(value, out["type"], snapshots[row["after"]]["objects"])
                 environment.update({out["name"]: v for out, v in zip(ins["out"], row["results"], strict=True)})
                 anchors[fid][row["after"]] = (current, deepcopy(environment), arguments)
                 cursor += 1
@@ -254,6 +343,8 @@ def _frames(vm, functions, snapshots, effects, calls, returned, ticks, operation
                         require(row["event"] == event["index"] and row["return_values_before"] == values
                                 and created["parent"] == parent["resource"] and created["mutable"] == (typ == "mutbuf")
                                 and created["active"] is True, "forwarded-return actual origin/permission differs")
+                        for actual_type, value in zip(fn["returns"], row["return_values_before"], strict=True):
+                            _typed(value, actual_type, snapshots[row["before"]]["objects"])
                         values[slot] = {"resource": row["resource"]}
                     else:
                         require(slot not in by_slot, "already-derived returned view was forwarded again")
@@ -317,6 +408,7 @@ def validate(source, observation):
     require(all(type(v) is list for v in (snapshots, effects, calls, returns, ticks))
             and len(ticks) == len(events) and snapshots and len(effects) <= scalar.MAX_EVENTS,
             "physical event inventory differs")
+    _reference_shapes(snapshots, effects, calls, returns, frames, events)
     referenced = set()
     def snapshot(index):
         require(type(index) is int and 0 <= index < len(snapshots), "physical snapshot reference is out of range")
@@ -361,6 +453,9 @@ def validate(source, observation):
     require(referenced == set(range(len(snapshots))), "physical observation has extra unbound snapshots")
     _objects(vm, snapshots, changes, {r["after"] for r in effects if r["kind"] == "forwarded_return"})
     _frames(vm, functions, snapshots, effects, calls, returned, ticks, operations, forwarded)
+    for index, row in enumerate(effects):
+        if row["kind"] == "operation":
+            require(row["effect_start"] == index, "primitive effect index differs from actual creation order")
     require(returned[0]["values"] == [{"scalar": v} for v in vm["result"]["values"]]
             and project(snapshots[0]) == project(snapshots[-1]) == {"caps": [], "heap": []},
             "normal scalar entry/return did not have an empty actual resource boundary")

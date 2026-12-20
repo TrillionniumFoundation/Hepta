@@ -114,10 +114,13 @@ The physical Walk counts primitive effects, including post-return construction;
 it does not count VM ticks. `Complete` counts every original entry, operation
 and terminator. Their conjunction is tied to the same retained scalar observation
 identity, while the original static resource graph remains independently checked.
-This is currently an observation/event-index binding plus a `Complete ∧ Walk`
-conjunction. The Python validator couples byte operands to actual scalar frame
-values. A Lean-level event-to-physical-step index map and explicit equality of
-load/store operands with the Complete environments remain a separate next step.
+This physical layer provides an observation/event-index binding plus a
+`Complete ∧ Walk` conjunction. The additional
+[memory-event layer](HIA_OBSERVED_MEMORY_EVENTS.md) couples every observed
+`buffer.load`/`buffer.store` to the same Complete scalar environments, actual
+resource slots and physical action indices in Lean. It also checks ordered
+coverage of those source events. This finite extension does not establish a
+general Python evaluator or heap implementation refinement.
 
 ## Qualification and original limits
 
@@ -127,7 +130,8 @@ all original inputs `0,1,3,17` in both original cases and the scalar-return case
 Each result must equal ordinary unobserved execution. Observed and ordinary
 one-tick-short runs must preserve the same original failure and resource report.
 
-Each case's single proof contains all four Complete and physical witnesses.
+Each case's single proof contains all four Complete and physical witnesses,
+plus their source-bound memory-event couplings.
 The original 60-second kernel timeout, 2 MiB proof bound, 1 MiB output bound,
 observation limits and workflow timeout remain unchanged. Shared intermediate
 proofs reduce duplicate elaboration; no input or event is omitted.
