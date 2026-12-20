@@ -224,3 +224,43 @@ jobs:
             ${{ runner.temp }}/hia-arm64-agent-object-proof/
             ${{ runner.temp }}/hia-agent-scalar-calls/
             ${{ runner.temp }}/hia-agent-scalar-call-execution/
+
+  selected-heap-models:
+    name: Cold selected heap models and semantic controls
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install original pinned verification prerequisites
+        run: |
+          set -eu
+          sudo apt-get update
+          sudo apt-get install -y binutils zstd
+          python -m pip install z3-solver==4.15.4.0 jsonschema==4.26.0
+          python -B tools/install_hia_proof_checker.py --destination "$RUNNER_TEMP/hia-heap-proof-checker"
+      - name: Check selected heap source and inventory controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selected_heap_models
+      - name: Cold replay every selected heap theorem and semantic mutation
+        env:
+          HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python -B tools/qualify_hia_selected_heap_models.py \
+            --expected-head "$HIA_EXPECTED_HEAD" \
+            --lean "$RUNNER_TEMP/hia-heap-proof-checker/lean-4.19.0-linux/bin/lean" \
+            --output-directory "$RUNNER_TEMP/hia-selected-heap-models"
+      - name: Retain exact-head heap proof and rejection evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-selected-heap-models-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/hia-selected-heap-models/
+            ${{ runner.temp }}/hia-heap-proof-checker/installation.json
+
