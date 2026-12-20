@@ -88,6 +88,8 @@ jobs:
           tests.test_hia_scalar_leaf_reuse.ScalarLeafReuseAdmissionTests
           tests.test_hia_scalar_abi_timing.ScalarABITimingSourceTests
           tests.test_hia_scalar_abi_reuse_timing.ScalarABIReuseTimingSourceTests
+      - name: Actual native scalar producer timing provenance controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_native_leaf_reuse_timing.NativeLeafReuseTimingSourceTests
       - name: Explicit v8 leaf original identity and projection refusal controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_v8_leaf_translation.V8LeafSourceTests
       - name: Explicit execution request identity source controls
