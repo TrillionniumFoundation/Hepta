@@ -106,13 +106,16 @@ def entry_term(call):
     definitions = " ".join("HiaActualObservedHeap." + stem + "_actions_" + str(i)
                            for i in reversed(range(cut + 1, first + 1)))
     selected = "HiaActualReturnedLoans." + stem + "_returned_call_" + str(ordinal)
+    length = f"HiaActualReturnedLoans.r{index}l{prior}"
+    for _ in range(cut - prior):
+        length = f"(len_step {length} rfl)"
     return (f"theorem p{index}_{ordinal} {{rest}} : e{index} rest → e{index} ({selected} :: rest) :=\n"
         f"  entry_cons (call := {selected}) {event} {cut}\n"
         f"    ⟨Eq.mpr (congrArg (fun n => {cut} ≤ n) l{index}) (by decide), by decide +kernel, by decide⟩\n"
         f"    HiaActualReturnContracts.{stem}_call_{ordinal}_contracts_reflected\n"
         f"    HiaActualCallBindings.{stem}_call_{ordinal}_resource_bound\n"
         f"    ((HiaObservedReturnedLoans.prefix_of_append_take (before := HiaActualObservedHeap.{stem}_actions_{cut})\n"
-        f"      (suffix := List.drop {cut - prior} HiaActualReturnedLoans.r{index}s{prior}) (by decide +kernel)\n"
+        f"      (suffix := List.drop {cut - prior} HiaActualReturnedLoans.r{index}s{prior}) {length}\n"
         f"      (Eq.trans HiaActualReturnedLoans.r{index}p{first} (by unfold {definitions}; simp only [List.append_assoc]; rfl))).symm)\n"
         f"    HiaActualObservedHeap.{stem}_walk_{cut}")
 
@@ -121,6 +124,8 @@ def render(samples):
     header = [model_source(), "namespace HiaActualCallEntries",
         "open HiaObservedCallEntries HiaActualObservedHeap HiaActualReturnedLoans HiaActualMemoryEvents",
         "attribute [local irreducible] AllEntries"]
+    if any(row["calls"] for row in samples):
+        header.append("abbrev len_step := @HiaObservedMemoryEvents.length_append_of_eq HiaObservedResourceHeap.Action")
     declarations, propositions, terms = [], [], []
     segment_propositions, segment_terms = [], []
     for row in samples:
