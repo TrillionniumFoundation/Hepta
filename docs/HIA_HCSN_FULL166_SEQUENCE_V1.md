@@ -1,10 +1,12 @@
 # HCSN166 single-call sequence: source and equivalence contract
 
-Status: SOURCE_ONLY. The constructor has emitted complete HIA text and a local
-source audit has checked its names, SSA, calls, edges and the new straight-line
-owner lifetimes. The original assembler, Core verifier, VM, finite compiler,
-native child, original golden tests and trained-model tests have not executed
-this module. No previous component result is reassigned to this new program.
+Status: SOURCE_ONLY owned-ELF profile correction. The original 17-method VM
+suite passed for the preceding module body in the v164 development run. The
+v165 full166 native compilation refused its flat output profile at the first
+owned-buffer type (workspace error64); it produced zero sequence observations.
+This revision changes the explicit module label to selfhost_elf and uses the
+existing checked ELF/link/linked-selfhost path. Its new VM/native observations
+are pending. No preceding compiler or component result is a full166 acceptance.
 
 ## 1. Fixed meaning and source dependencies
 
@@ -182,9 +184,15 @@ the unchanged component, copies the result back into internal caller scratch,
 ends all local loans and drops every local owner.
 
 The component arguments have distinct actual owner roots. No alias exception,
-foreign-pointer rule or capability relaxation is added. The direct v11 native
-backend inherits the original allocation/free lowering and checked integer
-casts; their source support is documented, not newly qualified.
+foreign-pointer rule or capability relaxation is added. The source header now
+explicitly selects selfhost_elf. The original native compiler emits an ELF64
+relocatable object whose closed external imports are calloc and free. The
+existing owned-object inspector checks its sections, symbols and relocations;
+the existing observed ld helper links it using -shared, -z defs, -z noexecstack,
+-z relro, -z now and --build-id=none. The original sealed-memfd native child
+loads the resulting shared image as linked-selfhost and calls the same f0
+three-range borrowed ABI. Flat-mode owned types remain refused with error64.
+This selects existing support; it does not newly prove native refinement.
 
 A wrapper copies only into caller scratch before returning its original
 status. If that status is nonzero, the new entry maps it as 256*stage+status
@@ -246,14 +254,28 @@ outputs against the independent existing component word references, checks
 trace/omit consistency, complete input preservation, owner cleanup, all
 checkpoint rejection classes, all11 literal constants, nonfinite parameters
 and inputs, underflow gain zero class, exact extents, numeric/allocator aborts,
-and the original native extent boundary. It has not run.
+and the original native extent boundary. The preceding module body passed
+these 17 methods in v164. The new explicit module assertion and profile header
+must be checked again; those new observations are still pending.
 
-The native comparator uses original require_build, protected snapshots,
+The native comparator retains original require_build, protected snapshots,
 compile_stage, invoke and SIGILL handling. One compile plus33 fixed full
-sequence/refusal calls gives34 retained observations if complete. It compares
-all successful output bytes, retains all failure buffers, and performs source/
-compiler custody checks. It is a source-only proposed comparison, not an
-additional resource allocation or achieved qualification.
+sequence/refusal calls gives34 retained native observations if complete. One
+separate observed linker process is also required and recorded; it is not
+counted as a native sequence call. Compile output is compile-full166-sequence.o;
+the linked image is full166-sequence.so. RESULT.json records both full pins,
+the closed-object inspection and the original link receipt. Each case uses
+image_format=linked-selfhost, preserving the original 20-second child deadline,
+10-second child CPU limit, 256MiB address limit and 1MiB per-range ABI.
+Object/image bytes are checked again after the cases.
+
+The comparator checks all successful output bytes and preserves all 33
+unchanged cases, failure buffers and source/compiler custody. Its protected
+v11 compiler source map excludes these integration-only files. A previous
+unchanged build can therefore be consumed only after original require_build
+and require_cold revalidate their complete source maps and immutable files.
+This does not transfer the old full-tree/CI status to this new source revision.
+The original golden/trained and paired-producer gates remain separate.
 
 Actual source-text construction happened once after the constructor was
 privately frozen and read back. Local source audit:50 functions,371 blocks,
@@ -261,5 +283,7 @@ privately frozen and read back. Local source audit:50 functions,371 blocks,
 The limits128/1536/8192, original per-function2048 SSA and16 edge arguments
 were not changed. This local audit is not the authoritative Core verifier.
 
-No H process, provider operation, source generator rerun, model evaluation,
-Python AST/import, VM/native invocation or ref update was used in this work.
+This profile correction is source-only. It uses no new H process, provider,
+Python AST/import, VM/native invocation, model evaluation or ref update.
+Its constructor text is rebuilt and compared independently without executing
+the emitted HIA. No compiler gate or numerical limit is changed.

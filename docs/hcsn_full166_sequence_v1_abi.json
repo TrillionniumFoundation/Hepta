@@ -2,14 +2,14 @@
   "schema": "hepta.hcsn.full166-sequence-abi.v1",
   "status": "SOURCE_ONLY",
   "source": {
-    "bytes": 216017,
-    "sha256": "733e40d475a8fe8ab52cc87da811a57d4e31b8683054b6d34d2fb7f6d1083612",
-    "git_blob": "08ee097a748aa61c7aa496d570a455df2d9e8914"
+    "bytes": 216005,
+    "sha256": "5174c5ac16826397e67f704aba52413002cbaae8f19267cf7b7f1b354564c719",
+    "git_blob": "8b41ad385b514f9e0a37034d71d8814f64236fd0"
   },
   "constructor": {
-    "bytes": 21833,
-    "sha256": "d8c5a5e00af09d03c594c61ea7c65174ee3f8a8ec29773ed0a7b4e3b76831360",
-    "git_blob": "c33fccd424544bb2281d1c9fbafc151ed622503b"
+    "bytes": 21821,
+    "sha256": "872a7c3d63ddf6436db8fd0efe85494ee1f9d6afac0b569fddf1a44a2f666bd8",
+    "git_blob": "d8aa662e619dc95070754a030bd9dcae4f3dbf9d"
   },
   "core_schema": "hepta.hia.program.v11",
   "foreign_entry": {
@@ -463,5 +463,26 @@
   ],
   "authoritative_assembler_verifier_or_native_run": false,
   "original_golden_or_trained_pass": false,
-  "paired_or_NDU_acceptance": false
+  "paired_or_NDU_acceptance": false,
+  "native_execution": {
+    "explicit_module": "selfhost_elf",
+    "compile_output": "ELF64-ET_REL",
+    "execution_image_format": "linked-selfhost",
+    "external_symbols": [
+      "calloc",
+      "free"
+    ],
+    "object_inspector": "tools/qualify_hia_selfhost_owned_elf.py:inspect_owned_object",
+    "linker_helper": "tools/qualify_hia_selfhost.py:observe_native_tool",
+    "child": "tools/hia_selfhost_child.py",
+    "native_compile_calls": 1,
+    "native_sequence_calls": 33,
+    "linker_process_calls": 1,
+    "original_child_wall_seconds": 20,
+    "original_child_cpu_seconds": 10,
+    "original_child_address_bytes": 268435456,
+    "original_range_bytes": 1048576,
+    "flat_owned_type_refusal_unchanged": true,
+    "observations_pending": true
+  }
 }

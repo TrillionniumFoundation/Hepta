@@ -337,7 +337,7 @@ const prefixGroups=[
 }
 
 const typed=ps=>ps.map(p=>p.name+":"+p.type).join(",");
-const lines=["hia-asm.v1 hepta.hia.program.v11 hcsn_full166_sequence_v1"];
+const lines=["hia-asm.v1 hepta.hia.program.v11 selfhost_elf"];
 for(const f of [functions.find(f=>f.name==="f0"),...functions.filter(f=>f.name!=="f0")]){
  lines.push("fn "+f.name+"("+typed(f.entryParams)+") -> ("+f.returns.join(",")+") effects("+f.effects.join(",")+") entry(b0)");
  for(const b of f.blocks){

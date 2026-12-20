@@ -20,6 +20,7 @@ if __package__ in {None,""}:
 
 from hepta.hia_agent_assembly import assemble_program
 from tools import qualify_hia_finite_f64_divsqrt as original
+from tools.qualify_hia_selfhost_owned_elf import inspect_owned_object
 from tools.hia_hcsn_sequence_reference import (
     OUTPUT_FIXED,SCRATCH_FIXED,frame,sizes,reference_sequence,integration_fixture,
 )
@@ -136,22 +137,42 @@ def qualify(build_path,output):
     source=original.read_regular(SOURCE)
     output.mkdir(mode=0o700,parents=False,exist_ok=False)
     observations,custody_errors=[],[]
+    obj=image=None
+    object_before=image_before=None
+    owned_elf={"object":None,"inspection":None,"link":None,"linked_image":None}
     failure,stage=None,"host-admission"
     cpu_start,wall_start=time.process_time_ns(),time.monotonic_ns()
     try:
         checked=assemble_program(source)
-        if checked.as_dict().get("schema")!="hepta.hia.program.v11":
-            raise AssertionError("explicit v11 combined source")
+        if (checked.as_dict().get("schema")!="hepta.hia.program.v11"
+                or checked.as_dict().get("module")!="selfhost_elf"):
+            raise AssertionError("explicit v11 owned ELF combined source")
         stage="one-original-native-compile"
-        image,receipt=native.compile_stage(
-            output,"compile-full166-sequence",compiler,source)
+        obj,receipt=native.compile_stage(
+            output,"compile-full166-sequence",compiler,source,output_extension=".o")
         observations.append({"kind":"compile","native":receipt,
                              "core_sha256":checked.sha256})
+        stage="inspect-original-owned-ELF"
+        object_before=original.read_regular(obj)
+        owned_elf["object"]={"path":str(obj),"bytes":len(object_before),
+                             "sha256":digest(object_before)}
+        owned_elf["inspection"]=inspect_owned_object(object_before)
+        stage="link-original-owned-ELF"
+        image=output/"full166-sequence.so"
+        owned_elf["link"]=native.observe_native_tool(
+            output,"link-full166-sequence","ld",
+            ["-m","elf_x86_64","-shared","-z","defs","-z","noexecstack",
+             "-z","relro","-z","now","--build-id=none",obj,"-lc","-o",image])
+        image_before=original.read_regular(image)
+        owned_elf["linked_image"]={"path":str(image),"bytes":len(image_before),
+                                   "sha256":digest(image_before),
+                                   "format":"linked-selfhost"}
         for item in cases():
             stage=item["name"]
             initial=b"\xa5"*item["capacity"]
             record,actual=native.invoke(
                 output,item["name"],image,item["payload"],
+                image_format="linked-selfhost",
                 capacity=item["capacity"],workspace_size=item["scratch"],
                 output_initial=initial,observe_trap_writes=item["status"]=="sigill")
             comparison=None
@@ -199,6 +220,18 @@ def qualify(build_path,output):
             except BaseException as error:
                 custody_errors.append({"item":name,"reason":type(error).__name__,
                                        "message":str(error)[:1024]})
+        for name,path,expected in (
+            ("owned-ELF-object",obj,object_before),
+            ("linked-sequence-image",image,image_before),
+        ):
+            if expected is None:
+                continue
+            try:
+                if original.read_regular(path)!=expected:
+                    custody_errors.append({"item":name,"reason":"changed"})
+            except BaseException as error:
+                custody_errors.append({"item":name,"reason":type(error).__name__,
+                                       "message":str(error)[:1024]})
         accepted=failure is None and not custody_errors
         result={
             "schema":SCHEMA,
@@ -209,6 +242,12 @@ def qualify(build_path,output):
             "build_profile":build_record.get("profile"),"observations":observations,
             "failure":failure,"custody_errors":custody_errors,"planned_counts":PLANNED,
             "compile_calls_if_complete":1,"sequence_calls_if_complete":33,
+            "linker_calls_if_complete":1,
+            "explicit_module_profile":"selfhost_elf",
+            "compiled_output_format":"ELF64-ET_REL",
+            "execution_image_format":"linked-selfhost",
+            "allocator_contract":"original closed calloc/free ELF profile",
+            "owned_elf":owned_elf,
             "self_cpu_ns_observed":time.process_time_ns()-cpu_start,
             "wall_ns_observed":time.monotonic_ns()-wall_start,
             "cpu_scope":"self only; child costs remain original receipts and outer owner",

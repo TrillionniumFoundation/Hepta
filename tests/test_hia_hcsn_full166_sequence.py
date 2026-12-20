@@ -222,6 +222,7 @@ class HcsnFull166SequenceTests(unittest.TestCase):
     def test_original_core_checks_complete_combined_program(self):
         document = self.checked.as_dict()
         self.assertEqual(document["schema"],"hepta.hia.program.v11")
+        self.assertEqual(document["module"],"selfhost_elf")
         self.assertEqual(document["functions"][0]["name"],"f0")
         self.assertEqual(len(document["functions"]),50)
         blocks = sum(len(f["blocks"]) for f in document["functions"])
