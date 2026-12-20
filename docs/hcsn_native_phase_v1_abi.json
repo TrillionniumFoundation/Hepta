@@ -1,0 +1,313 @@
+{
+  "schema": "hepta.hcsn.native-phase-abi.v1",
+  "status": "SOURCE_ONLY",
+  "program": "hcsn_phase_cache_boundary_v1",
+  "core_schema": "hepta.hia.program.v11",
+  "borrowed_entry": {
+    "name": "f0",
+    "arguments": [
+      "readbuf",
+      "mutbuf",
+      "mutbuf"
+    ],
+    "returns": [
+      "u32"
+    ],
+    "effects": [
+      "read",
+      "write",
+      "trap"
+    ],
+    "implicit_borrowed_entry": true,
+    "scalar_export_added": false
+  },
+  "header": {
+    "bytes": 32,
+    "fields": [
+      {
+        "offset": 0,
+        "type": "u64le",
+        "value_ascii_with_nul": "HCNP011\\0"
+      },
+      {
+        "offset": 8,
+        "type": "u64le",
+        "value": "operation 1 or 2"
+      },
+      {
+        "offset": 16,
+        "type": "u64le",
+        "value": 1
+      },
+      {
+        "offset": 24,
+        "type": "u64le",
+        "value": 0
+      }
+    ]
+  },
+  "modes": [
+    {
+      "operation": 1,
+      "name": "phase_cache",
+      "input_bytes": 32,
+      "output_bytes": 736,
+      "scratch_bytes": 736,
+      "parameters_read": 0,
+      "scalar_expm1_evaluations": 50,
+      "layout": [
+        [
+          "k",
+          0,
+          8
+        ],
+        [
+          "call_scale",
+          8,
+          8
+        ],
+        [
+          "call",
+          16,
+          320
+        ],
+        [
+          "psi",
+          336,
+          320
+        ],
+        [
+          "waiting",
+          656,
+          64
+        ],
+        [
+          "delta",
+          720,
+          8
+        ],
+        [
+          "missing",
+          728,
+          8
+        ]
+      ],
+      "use_frequency": "once per fixed source/profile cache; not rebuilt each step"
+    },
+    {
+      "operation": 2,
+      "name": "boundary_pairs",
+      "input_bytes": 3240,
+      "output_bytes": 192,
+      "scratch_bytes": 192,
+      "input_layout": [
+        [
+          "complete old State400",
+          32,
+          3200
+        ],
+        [
+          "same native cache k",
+          3232,
+          8
+        ]
+      ],
+      "output_layout": [
+        [
+          "arguments",
+          0,
+          64
+        ],
+        [
+          "hit",
+          64,
+          64
+        ],
+        [
+          "expm1_value",
+          128,
+          64
+        ]
+      ],
+      "scalar_expm1_evaluations": 8,
+      "fixed_kappa_recomputed": true,
+      "full_original_state_validation": true,
+      "cache_k_bit_equality": true
+    }
+  ],
+  "errors": {
+    "1": "exact extent mismatch",
+    "2": "magic/operation/version/reserved mismatch",
+    "3": "unchanged State boundary guard",
+    "4": "unchanged State nonnegativity/mass guard",
+    "10": "phase scale not positive or supplied k word differs from fixed native kappa",
+    "traps": "original finite operation/domain/overflow traps; no source fallback"
+  },
+  "publication": {
+    "output": "one full scratch-to-output copy after complete success",
+    "scratch_on_failure": "may contain partial computation",
+    "input": "never written",
+    "borrowed_alias_provenance": "unchanged original ABI checker responsibility"
+  },
+  "projection_mapping": {
+    "existing_input_bytes": 5592,
+    "copy_cache": {
+      "source_offset": 0,
+      "destination_offset": 4600,
+      "bytes": 736
+    },
+    "copy_hit": {
+      "source_offset": 64,
+      "destination_offset": 5464,
+      "bytes": 64
+    },
+    "copy_expm1": {
+      "source_offset": 128,
+      "destination_offset": 5528,
+      "bytes": 64
+    },
+    "require_argument_output_equality": {
+      "boundary_offset": 0,
+      "projection_offset": 0,
+      "bytes": 64
+    },
+    "parameter_words_and_host_gains_unchanged": true
+  },
+  "semantics": {
+    "local_expm1_absolute_bound": "2^-46 unchanged",
+    "cache_real_formula_absolute_bound": "2^-40 conditional separate RNE",
+    "boundary_real_formula_absolute_bound": "2^-45 conditional separate RNE",
+    "Rust_libm_word_identity": false,
+    "complete_model": false,
+    "remaining_hosted": [
+      "16 softplus gains",
+      "8 initial sigmoids",
+      "8 finite-drive sigmoids per step"
+    ],
+    "receipt_authentication_implemented": false
+  },
+  "source_counts": {
+    "schema": "hepta.hcsn.phase-cache.syntax-local-graph.v1",
+    "status": "SOURCE_SPELLING_AND_LOCAL_GRAPH_MATCH",
+    "module": "hcsn_phase_cache_boundary_v1",
+    "functions": 8,
+    "blocks": 55,
+    "operations": 485,
+    "max_function_ssa": 154,
+    "max_block_args": 7,
+    "call_sites": 19,
+    "closed_local_read_loans": 2,
+    "rows": [
+      {
+        "name": "f0",
+        "blocks": 10,
+        "ops": 49,
+        "ssa": 75,
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "required_effects": [
+          "read",
+          "trap",
+          "write"
+        ]
+      },
+      {
+        "name": "f_kappa",
+        "blocks": 1,
+        "ops": 17,
+        "ssa": 17,
+        "effects": [
+          "trap"
+        ],
+        "required_effects": [
+          "trap"
+        ]
+      },
+      {
+        "name": "f_phase_cache",
+        "blocks": 9,
+        "ops": 127,
+        "ssa": 152,
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "required_effects": [
+          "read",
+          "trap",
+          "write"
+        ]
+      },
+      {
+        "name": "f_boundary_pairs",
+        "blocks": 8,
+        "ops": 62,
+        "ssa": 80,
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "required_effects": [
+          "read",
+          "trap",
+          "write"
+        ]
+      },
+      {
+        "name": "f_le",
+        "blocks": 1,
+        "ops": 33,
+        "ssa": 35,
+        "effects": [],
+        "required_effects": []
+      },
+      {
+        "name": "f_validate",
+        "blocks": 14,
+        "ops": 100,
+        "ssa": 154,
+        "effects": [
+          "read",
+          "trap"
+        ],
+        "required_effects": [
+          "read",
+          "trap"
+        ]
+      },
+      {
+        "name": "f_expm1",
+        "blocks": 11,
+        "ops": 83,
+        "ssa": 99,
+        "effects": [
+          "trap"
+        ],
+        "required_effects": [
+          "trap"
+        ]
+      },
+      {
+        "name": "f_expm1_clip",
+        "blocks": 1,
+        "ops": 14,
+        "ssa": 15,
+        "effects": [
+          "trap"
+        ],
+        "required_effects": [
+          "trap"
+        ]
+      }
+    ],
+    "original_assembler_run": false,
+    "original_Core_verifier_run": false,
+    "VM_or_native_or_model_run": false,
+    "unsupported_authority_inference": false
+  }
+}
