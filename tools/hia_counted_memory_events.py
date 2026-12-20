@@ -283,33 +283,22 @@ class _Sample:
         chunks = self.action_chunks
         original = lambda index: f"HiaActualObservedHeap.{self.stem}_actions_{index}"
         equalities = [self.stem + "_original_actions_prefix_0"]
-        # These are the original transparent, kernel-checked definitions.
-        # Local elaborator hints stop inference from expanding the complete
-        # snoc history at each append. Each required definition is unfolded
-        # explicitly below; no new axiom or evaluator/recursion option is used.
+        # The original transparent action definitions remain the subject.
+        # The general fold theorem replaces only private construction lemmas;
+        # each real action is still unfolded and checked at its chunk boundary.
         boundaries = list(dict.fromkeys(chunks.offsets))
         self.lines += ["attribute [local irreducible] " + " ".join(original(i) for i in boundaries),
                        f"theorem {equalities[0]} : {original(0)} = {chunks.prefixes[0]} := by",
                        f"  unfold {original(0)}", "  rfl"]
         for i, values in enumerate(chunks.values):
-            start = chunks.offsets[i]
-            local = chunks.blocks[i] + "_local_0"
-            previous = local + "_original"
-            self.lines += [f"def {local} : List H.Action := []",
-                f"theorem {previous} : {original(start)} = {original(start)} ++ {local} := (List.append_nil _).symm"]
-            for j, value in enumerate(values):
-                next_local = chunks.blocks[i] + "_local_" + str(j + 1)
-                next_proof = next_local + "_original"
-                self.lines += [f"def {next_local} : List H.Action := {local} ++ [{value}]",
-                    f"theorem {next_proof} : {original(start + j + 1)} = {original(start)} ++ {next_local} := by",
-                    f"  unfold {original(start + j + 1)}",
-                    f"  exact (congrArg (fun values : List H.Action => values ++ [{value}]) {previous}).trans",
-                    f"    (List.append_assoc {original(start)} {local} [{value}])"]
-                local, previous = next_local, next_proof
+            start, stop = chunks.offsets[i], chunks.offsets[i + 1]
             split = chunks.blocks[i] + "_original"
+            self.lines += [f"theorem {split} : {original(stop)} = {original(start)} ++ {chunks.blocks[i]} := by"]
+            if values:
+                self.lines += ["  unfold " + " ".join(original(j) for j in reversed(range(start + 1, stop + 1)))]
+            self.lines += [f"  exact action_fold_append {original(start)} {chunks.blocks[i]}"]
             name = self.stem + "_original_actions_prefix_" + str(i + 1)
-            self.lines += [f"theorem {split} : {original(chunks.offsets[i + 1])} = {original(start)} ++ {chunks.blocks[i]} := {previous}",
-                f"theorem {name} : {original(chunks.offsets[i + 1])} = {chunks.prefixes[i + 1]} :=",
+            self.lines += [f"theorem {name} : {original(stop)} = {chunks.prefixes[i + 1]} :=",
                 f"  {split}.trans (congrArg (fun values : List H.Action => values ++ {chunks.blocks[i]}) {equalities[-1]})"]
             equalities.append(name)
         self.lines += [f"theorem {self.stem}_actions_equal : {self.actions} = {chunks.name} := {equalities[-1]}"]
@@ -547,7 +536,13 @@ def export(source, observations, complete_manifest, heap_manifest):
     require(canonical(heap_manifest) == canonical(regenerated_heap), "physical memory input manifest changed")
     lines = [model_source(), walk_model_source(), determinism_model_source(), endpoint_model_source(),
              "namespace HiaActualMemoryEvents",
-             "open HiaObservedMemoryEvents HiaObservedMemoryWalk HiaObservedMemoryEndpoints HiaActualObservedHeap"]
+              "open HiaObservedMemoryEvents HiaObservedMemoryWalk HiaObservedMemoryEndpoints HiaActualObservedHeap",
+              "theorem action_fold_append (before segment : List H.Action) :",
+              "    segment.foldl (fun acc action => acc ++ [action]) before = before ++ segment := by",
+              "  induction segment generalizing before with",
+              "  | nil => exact (List.append_nil before).symm",
+              "  | cons action rest ih =>",
+              "      exact (ih (before ++ [action])).trans (List.append_assoc before [action] rest)"]
     samples, groups, shared = [], {name: [] for name in THEOREMS}, {"steps": {}}
     pending = []
     # Check every event/anchor table before elaborating the byte-state witnesses.
