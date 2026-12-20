@@ -29,6 +29,7 @@ from tools.hia_selfhost_contract import (CONTRACT_PATH, file_digests, validate_c
                                          validated_snapshot)
 from tools.hia_selfhost_cases import (backward_bytesum_source, backward_chain_source,
                                      call_graph_invalid_sources, recursion_refusals)
+from tools.hia_selfhost_names import profile_source
 SOURCE = ROOT / "examples/hia_bootstrap/selfhost.hepta"
 SAMPLE = ROOT / "examples/hia_bootstrap/bytesum.hepta"
 CHILD = ROOT / "tools/hia_selfhost_child.py"
@@ -440,8 +441,7 @@ def observe_native_tool(directory, label, tool_name, arguments):
 def qualify_elf_outputs(directory, compilers, sample, checks):
     observations = []
     def object_source(source):
-        return source.replace(b"hepta.hia.program.v8 selfhost\n",
-                              b"hepta.hia.program.v8 selfhost_elf\n", 1)
+        return profile_source(source, "selfhost_elf")
     for label, compiler, own_source in compilers:
         for subject, source, flat in (("compiler", own_source, compiler),
                                      ("bytesum", sample, directory / (label + "-bytesum.image.bin"))):

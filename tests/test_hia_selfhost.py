@@ -163,7 +163,7 @@ end
 
     def test_private_scanner_words_preserve_full_value_and_zero_high_bytes_in_Core_VM(self):
         import ast
-        from tools.generate_hia_selfhost import Builder, source_program
+        from tools.generate_hia_selfhost import AUTHORING_SCHEMA, Builder, source_program
         from tools.hia_selfhost_bulk import Body
         from hepta.hia_program import execute_program
         nodes=[n for n in ast.parse(source_program()).body
@@ -175,7 +175,7 @@ end
             b=Builder(n,names,signatures);b.statements(n.body)
             functions.append(dict(name=names[n.name],params=[b.param(v) for v in b.params],
                 returns=[b.returns],effects=['read','write','trap'],entry='b0',blocks=b.blocks))
-        tail=render_assembly(dict(schema='hepta.hia.program.v8',module='scanner_words',functions=functions)).split('\n',1)[1]
+        tail=render_assembly(dict(schema=AUTHORING_SCHEMA,module='scanner_words',functions=functions)).split('\n',1)[1]
         values=(0,1,255,256,65535,65536,(1<<20)-1,1<<20,1<<24,(1<<32)-1)
         for at in (0,8,24,40,56,80,88,96,104,112,120,136,224,240,248):
             for value in values:
@@ -188,7 +188,7 @@ end
                 wide=b.value('u64','call',[view,b.const('u64',at)],{'function':names['get']})
                 high=[b.value('u8','buffer.load',[view,b.const('usize',at+i)]) for i in range(4,8)]
                 b.effect('loan.end',[view]);b.effect('owner.drop',[owner])
-                source=('hia-asm.v1 hepta.hia.program.v8 scanner_words\n'
+                source=('hia-asm.v1 '+AUTHORING_SCHEMA+' scanner_words\n'
                     'fn reference_entry() -> (u64,u64,u8,u8,u8,u8) effects(alloc,read,write,trap) entry(b0)\n'
                     'block b0()\n'+b.text()+'  ret('+','.join([narrow,wide,*high])+')\nend\n'+tail)
                 result=execute_program(assemble_program(source),'reference_entry',[])
@@ -355,7 +355,7 @@ end
 
     def test_value_intern_full_word_writes_match_bounded_reads_in_Core_VM(self):
         import ast
-        from tools.generate_hia_selfhost import Builder,source_program
+        from tools.generate_hia_selfhost import AUTHORING_SCHEMA,Builder,source_program
         from tools.hia_selfhost_bulk import Body
         from hepta.hia_program import execute_program
         nodes=[n for n in ast.parse(source_program()).body
@@ -367,7 +367,7 @@ end
             b=Builder(node,names,signatures);b.statements(node.body)
             functions.append(dict(name=names[node.name],params=[b.param(v) for v in b.params],
                 returns=[b.returns],effects=['read','write','trap'],entry='b0',blocks=b.blocks))
-        tail=render_assembly(dict(schema='hepta.hia.program.v8',module='intern_words',
+        tail=render_assembly(dict(schema=AUTHORING_SCHEMA,module='intern_words',
                                  functions=functions)).split('\n',1)[1]
         domains=((472,(0,1,255,65535,65536,(1<<32)-1)),
                  (456,(0,1,65535,(1<<20)-1,1<<20)),
@@ -388,7 +388,7 @@ end
                     wide=b.value('u64','call',[view,b.const('u64',at)],{'function':names['get']})
                     high=[b.value('u8','buffer.load',[view,b.const('usize',at+i)]) for i in range(4,8)]
                     b.effect('loan.end',[view]);b.effect('owner.drop',[owner])
-                    source=('hia-asm.v1 hepta.hia.program.v8 intern_words\n'
+                    source=('hia-asm.v1 '+AUTHORING_SCHEMA+' intern_words\n'
                         'fn reference_entry() -> (u64,u64,u8,u8,u8,u8) effects(alloc,read,write,trap) entry(b0)\n'
                         'block b0()\n'+b.text()+'  ret('+','.join([narrow,wide,*high])+')\nend\n'+tail)
                     result=execute_program(assemble_program(source),'reference_entry',[])

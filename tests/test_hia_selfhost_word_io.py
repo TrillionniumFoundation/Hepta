@@ -6,7 +6,7 @@ from pathlib import Path
 import signal
 import tempfile
 import unittest
-from tools.generate_hia_selfhost import (source_program, Builder, compact_authoring_cfg,
+from tools.generate_hia_selfhost import (AUTHORING_SCHEMA, source_program, Builder, compact_authoring_cfg,
     total_scalar_functions)
 from hepta.hia_agent_assembly import assemble_program, render_assembly
 
@@ -33,7 +33,7 @@ def document():
         b = Builder(n,names,sigs,total_scalar_functions(nodes)); b.statements(n.body)
         functions.append({'name':names[n.name], 'params':[b.param(p) for p in b.params],
             'returns':[b.returns], 'effects':['read','write','trap'], 'entry':'b0','blocks':b.blocks})
-    return compact_authoring_cfg({'schema':'hepta.hia.program.v8','module':'word_io','functions':functions})
+    return compact_authoring_cfg({'schema':AUTHORING_SCHEMA,'module':'word_io','functions':functions})
 
 
 def reference(command, capacity, workspace):

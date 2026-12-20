@@ -93,6 +93,12 @@ three components from the current authoring source and checks every unchanged
 capacity again; it does not import the old generated semantic image or its
 qualification.
 
+The current semantic component shares the compiler's Core v9 private word-I/O
+implementation. Its complete writes and reads use native little-endian word
+operations; short writes retain the original partial-write trap order. The
+initializer and packer are regenerated under the same explicit source schema.
+Input programs still retain their declared v8 or v9 admission rules.
+
 The old 584 keyword instructions are not the net saving: lookup and guards
 consume part of it. Indirection also has runtime costs; this is not evidence
 that compilation is faster. The 128-function ceiling remains. This first module

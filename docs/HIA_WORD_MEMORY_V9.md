@@ -35,12 +35,22 @@ for each word operation as one VM operation with no allocation. Values loaded
 from memory remain unknown scalar facts in static allocation analysis; reading
 a word does not provide authority for a derived allocation bound.
 
-The selfhost compiler accepts v8 and v9 assembly. Its own source remains v8 so
-that the previously pinned v8 compiler can build the new compiler. The schema
+The selfhost compiler accepts v8 and v9 assembly. Its own source now uses v9
+little-endian word operations for private workspace reads and complete writes.
+A predecessor must therefore already implement v9. Short private writes keep
+the original low-to-high byte prefix before the first bounds trap; the public
+v9 store operation itself still checks the complete eight-byte range before
+writing. The private four-byte state helpers are unchanged. The schema
 word occupies workspace bytes `[1048568, 1048576)`, the final word of the
 existing 1 MiB workspace. This is disjoint from both the export table and the
 modern immutable-keyword table. Source, output, workspace, function, block and instruction limits are
 unchanged. The new source must satisfy the existing 8,192-instruction limit.
+
+The separate scalar, helper, borrowed, write, CFG and HCL1 module-object
+authors retain their existing v8 input profiles and byte-based HIA helpers.
+They select that authoring template explicitly; their generated source bytes
+remain unchanged. This does not add v9 module-object grammar or runtime
+fallback. The v4/v5 experimental object authors retain the same boundary.
 
 The selected native instruction, program-shape and complete Core-admission
 policies recognize v9 and keep their exact type, effect and live-loan checks.

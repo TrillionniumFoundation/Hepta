@@ -136,7 +136,8 @@ class CoreJsonCliNativeTests(unittest.TestCase):
         echo['module']='selfhost_exec'
         echo_assembly=render_assembly(echo).encode()
         assert vm_export_render(echo,2)==(len(echo_assembly),echo_assembly)
-        cls.exec_sources = [s.replace(b'v8 selfhost\n',b'v8 selfhost_exec\n',1)
+        from tools.hia_selfhost_names import profile_source
+        cls.exec_sources = [profile_source(s, 'selfhost_exec')
                             for s in (cls.original,cls.modified)]
         cls.exec_wires = [json.dumps(assemble_program(s).as_dict(),separators=(',',':')).encode()
                           for s in cls.exec_sources]

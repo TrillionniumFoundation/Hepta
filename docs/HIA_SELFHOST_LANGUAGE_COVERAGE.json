@@ -2394,15 +2394,24 @@
       "anonymous_rw_mapping_bytes": 3145728,
       "arbitrary_path_opening": false,
       "atomic_output_publication": false,
+      "dumpability": {
+        "failure_exit_code": 4,
+        "global_crash_handler_changed": false,
+        "require": "PR_GET_DUMPABLE=0",
+        "scope": "ordinary selfhost_exec and keyword-bundle ELF after exec, before input mapping or reads",
+        "set": "PR_SET_DUMPABLE=0"
+      },
       "exit_codes": {
         "capacity": 3,
         "invalid_source": 2,
         "io_or_mmap_failure": 4,
+        "process_policy_failure": 4,
         "success": 0,
         "unexpected_argument": 64
       },
       "interface": "no arguments; source from stdin; compiled bytes to stdout",
       "kernel_dependencies": [
+        "prctl",
         "mmap",
         "munmap",
         "read",
@@ -2427,7 +2436,8 @@
       "alignment": "unaligned byte-buffer offsets accepted",
       "area": "fixed_width_byte_memory",
       "bounds": "offset <= length and 8 <= length - offset before pointer arithmetic or any byte access",
-      "compiler_source_uses_word_ops": false,
+      "compiler_private_word_io": "v9 little-endian reads and complete writes; short writes retain original byte prefixes before bounds trap; private 32-bit helpers unchanged",
+      "compiler_source_uses_word_ops": true,
       "effects": {
         "load": [
           "read",
@@ -5477,13 +5487,13 @@
   "source": {
     "authoring_map": {
       "path": "tools/generate_hia_selfhost.py",
-      "sha256": "e79abd9476cf9f1a331ee5779658651846483901099870aa00209d09bdb14af6"
+      "sha256": "46ec42b4a400628d05f3058c2826a3cfa77f5a20ab66f74025584a1b07f1c5ce"
     },
     "compiler": {
       "path": "examples/hia_bootstrap/selfhost.hepta",
-      "sha256": "0f2f35cba7617193addf33b8a105908d370e873d395ac72a3e6ecfb245bed2da"
+      "sha256": "30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35"
     },
-    "semantic_support_sha256": "cf4a5ee4cf38335fdb383f2d36ccf24ce32034c72b2188d1e64a76d64e25a6b7",
+    "semantic_support_sha256": "422a80360c8e19c1dd5e34b1d008391c25c752afe98b6a905c3006a8768c8e63",
     "support_projection_omits": [
       "source_identity"
     ]
@@ -5495,7 +5505,7 @@
         "hepta.hia.program.v9"
       ],
       "block_names": "unique ASCII [A-Za-z_][A-Za-z_0-9]{0,127}; 256 declarations per function; declared entry at any source position; Core __hia_ prefix rejected",
-      "compiler_source_core": "hepta.hia.program.v8",
+      "compiler_source_core": "hepta.hia.program.v9",
       "core": "hepta.hia.program.v8",
       "effect_clauses": "any ordered duplicate-free subset of alloc,read,write,trap, including effects()",
       "executable_module": "selfhost_exec",
