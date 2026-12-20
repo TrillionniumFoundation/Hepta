@@ -97,6 +97,11 @@ jobs:
           done
           git diff --exit-code
       - run: python -B tools/check_hia_core_only.py
+      - name: Generated language capability and compiler capacity consistency
+        run: |
+          set -eu
+          python -I -B tools/generate_hia_capability_registry.py --check
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_capability_registry tests.test_hia_assembly_diagnostics
       - run: python -B tools/generate_hia_selfhost_contract.py --check
       - name: Owned compiler completion notification and capture controls
         run: >-

@@ -303,6 +303,7 @@ class HIAAgentService:
 
     def _profiles(self):
         from .hia_program_native import TARGET, PROFILE, SUPPORTED_OPCODES, CORE_SCHEMAS, IMPORTS
+        from .hia_capability_registry import capability_registry
         from .hia_schema import schema_registry
         from .hia_safe_core import ARTIFACT_PROFILE, LIMITS
         common = {"implementation": self.identities, "catalog_sha256": self.catalog_sha256}
@@ -612,6 +613,7 @@ class HIAAgentService:
         self.resources = {
             "tool_catalog": self.store.put(catalog_bytes, "discovery"),
             "schema_registry": self.store.json(schema_registry(), "discovery"),
+            "capability_registry": self.store.json(capability_registry(), "discovery"),
             "workload_schema": self.store.json(TYPED_COMPILE_WORKLOAD_SCHEMA if (self.complete_pipeline_source is not None or self.typed_workspace is not None)
                                                 else WORKLOAD_SCHEMA, "discovery"),
             "objective_schema": self.store.json(OBJECTIVE_SCHEMA, "discovery"),
@@ -686,7 +688,7 @@ class HIAAgentService:
                 "E_HIA_REQUEST_CONFLICT": "same key belongs to different arguments", "E_HIA_REQUEST_UNKNOWN": "observe the original runtime job; never relaunch",
                 "E_HIA_ARTIFACT_IDENTITY": "use the complete issued reference", "E_HIA_MACHINE_PLAN": "read plan_schema and supply only checked Core-bound machine choices",
                 "E_HIA_CLAIM_REQUIRED": "requested acceptance proof has no exact qualifying retained receipt",
-                "E_HIA_COMPLETE_PIPELINE_PROFILE": "read issued backend and examples; only primitive-v8 Core, Core admission and complete-pipeline object delivery are available",
+                "E_HIA_COMPLETE_PIPELINE_PROFILE": "read issued backend and examples; only explicit primitive-v8/v9 Core, Core admission and complete-pipeline object delivery are available",
                 "E_HIA_PROFILE": ("use the issued complete pipeline source profile; no Agent manifest or local root is accepted" if self.complete_pipeline_source is not None else
                                   "use the issued Typed workspace profile and read typed_workspace_elf_guide; component profile strings are not backend references"
                                   if self.typed_workspace is not None else
@@ -702,7 +704,7 @@ class HIAAgentService:
         if self.complete_pipeline_source is not None:
             cold_start = [
                 "read the complete tool_catalog, issued profiles and examples; the operator alone chooses source export, pipeline and cold originals",
-                "retain primitive-v8 Core JSON and compile-only-workload.v1 naming one scalar export",
+                "retain explicit primitive-v8/v9 Core JSON and compile-only-workload.v1 naming one scalar export",
                 "freeze baseline_program=null, artifact_bytes/Core-admission objective and explicit costs",
                 "import core-json; the service retains original Core, closed workspace, source context and complete source/cold/manifest/executable originals",
                 "verify only core_admission; this does not execute the pipeline or prove machine refinement",
@@ -1214,7 +1216,8 @@ class HIAAgentService:
         section = args["section"]
         resources = {
             "manifest": [self.manifest, self.resources["tool_catalog"]],
-            "language": [self.resources["schema_registry"], self.resources["assembly_grammar"], self.resources["core_language"], language_ref],
+            "language": [self.resources["schema_registry"], self.resources["capability_registry"],
+                         self.resources["assembly_grammar"], self.resources["core_language"], language_ref],
             "backend": [self.profile_artifacts["backend"], self.profile_artifacts["lowering"], self.profile_artifacts["target"],
                         self.resources["byte_bootstrap_guide"], self.resources["self_hosting_core_guide"],
                         self.resources["self_hosting_core_support"], self.profile_artifacts["validation"],

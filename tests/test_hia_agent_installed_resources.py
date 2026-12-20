@@ -9,6 +9,8 @@ RESOURCES=(tuple('docs/'+n for n in DISCOVERY_FILES)+NATIVE_SOURCE_FILES+SOURCE_
 # Source-distribution test inputs and standalone guides are not installed
 # Agent resources and must not expand production discovery or _data roles.
 SDIST_SUPPORT_FILES=(
+    'docs/HIA_CAPABILITY_REGISTRY.json',
+    'docs/HIA_CAPABILITY_REGISTRY.md',
     'tests/fixtures/hia_compiler_rename_reference.json.gz',
     'tests/fixtures/hia_selfhost_original_afe63724.hepta',
     'docs/HIA_NATIVE_SCALAR_LEAF_V1.md',

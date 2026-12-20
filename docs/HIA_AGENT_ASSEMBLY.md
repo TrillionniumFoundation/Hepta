@@ -98,7 +98,7 @@ The entry block repeats the function parameters in names, types and order.
 checkout or installed package, including their byte hashes. The command
 `hia catalog --schema hepta.hia.program.v8` supplies the exact-version object
 fields and this complete example. Core JSON examples are versioned independently
-of the existing v6/v7/v8 assembly targets; discovery does not grant admission or a
+of the existing v6/v7/v8/v9 assembly targets; discovery does not grant admission or a
 native execution ABI.
 
 Use `assemble_program` and `render_assembly` from the actual local module for the
@@ -136,6 +136,106 @@ rejection, changed arguments require their proper new identity. After acceptance
 or an unknown outcome, observe the original operation rather than inventing a
 new key to replay it. Profile, worker, source and catalog identities are distinct;
 copy their actual returned values and administrator pins.
+
+## Hosted structured diagnostics and exact source edits
+
+`diagnose_assembly(source)` and default `hia check-assembly` keep the existing
+`hepta.hia.assembly-diagnostic.v1` result and error strings. Hosted Python
+callers can opt into `diagnose_assembly_detailed(source)` for
+`hepta.hia.assembly-diagnostic.v2`. Both run the same parser and complete Core
+verifier; neither creates a native artifact or a safety certificate.
+
+The ordinary hosted CLI exposes the same opt-in interfaces:
+
+```bash
+python -m hepta capabilities
+python -m hepta check-assembly program.hepta --diagnostic-version v2
+python -m hepta check-assembly program.hepta --edit-request edit.json
+```
+
+`hia capabilities` publishes the exact commands, result schemas, request schema
+and bounds at `authoring.assembly_tools`. The detailed diagnostic and edit options
+are mutually exclusive. The default and explicit `--diagnostic-version v1`
+produce the original report. Diagnostic checks exit 0 on acceptance and 1 on
+rejection; malformed CLI arguments, unreadable inputs or rejected edit requests
+exit 2. A successful edit exits 0 and prints the checked source and result JSON.
+It does not write the input, an output file or a native artifact.
+
+```python
+from hepta.hia_agent_assembly import (
+    diagnose_assembly_detailed, apply_assembly_edit,
+)
+
+report = diagnose_assembly_detailed(source)
+# For an observed syntax error, choose the replacement explicitly.
+span = report["diagnostic"]["source_span"]
+edited = apply_assembly_edit(
+    source,
+    expected_source_sha256=report["source_sha256"],
+    start_byte=span["start_byte"],
+    end_byte=span["end_byte"],
+    replacement=explicit_replacement,
+)
+checked_source = edited["source"]
+```
+
+For `--edit-request`, serialize exactly this request object as JSON, using the
+actual report and the caller's explicit replacement:
+
+```python
+request = {
+    "schema": "hepta.hia.assembly-edit-request.v1",
+    "expected_source_sha256": report["source_sha256"],
+    "start_byte": span["start_byte"],
+    "end_byte": span["end_byte"],
+    "replacement": explicit_replacement,
+}
+```
+
+Callers must first check `accepted`, `diagnostic.phase` and whether a span is
+present. A successful report has `diagnostic: null`. Input encoding or source
+budget failures can lack a source hash or span. The example above applies to
+a syntax report that actually contains both; it does not select a repair.
+
+| v2 diagnostic field | Contract |
+| --- | --- |
+| `code`, `message`, `phase` | Original refusal identity and text; `syntax` or `core_verification` |
+| `source_span` | Half-open `start_byte`/`end_byte` offsets in the exact UTF-8 source, plus 1-based start/end lines and columns |
+| `line`, `column` | Start of that span when available; columns count Unicode code points, with a tab counting as one |
+| `location_precision` | `token`, `field`, `line` or `eof`; JSON errors currently identify the attribute field, not a guessed JSON token |
+| `context` | Parser-observed function, block, result value(s) and field; unknown names are `null`, and an unknown result list is empty |
+| `expected`, `actual` | Known syntax expectation and the exact selected source text; an insertion point has empty actual text |
+
+Byte offsets include original CRLF line endings, indentation and Unicode
+encoding. They must not be treated as character indices. `source_sha256` binds
+all original source bytes, including trailing whitespace. A single known result
+is also available as `context.value`; multiple named results use
+`context.values`. Context describes parsed syntax, not inferred types or loans.
+
+Core semantic errors retain their original error code/message and have no
+invented span, function, expected/actual type or borrow origin. Those fields
+require future location-bearing observations from the Core checker. The source
+parser cannot reliably recover them from a cross-block error string. This v2
+interface does not claim that missing semantic diagnostic work is complete.
+
+`apply_assembly_edit` is a pure hosted API. The caller supplies the original
+source, its exact expected hash, an ordered UTF-8 byte span, and explicit UTF-8
+replacement text. A changed snapshot, invalid span or incomplete code point is
+rejected. Bytes outside the selected interval are preserved exactly. The
+candidate must pass the full source bounds, parser and whole-program verifier
+before a `hepta.hia.assembly-edit.v1` result returns its source and Core hash.
+Failed edits return no edited document and write no file. The API does not infer
+renames, schema changes, casts, cleanup or resource origins; it does not claim
+that an otherwise valid edit preserves the caller's functional specification.
+
+These APIs and CLI opt-ins belong to the Python host bridge. The existing
+15-action inventory, default argument namespace and legacy help bytes remain
+unchanged; the new options are documented in capabilities and this source-bound
+document. When `HEPTA_HIA_CLI_MANIFEST` selects the frozen native CLI profile,
+that parser retains ownership and rejects these unsupported options without a
+hosted fallback. No native stdio command, MCP tool, deployment authorization or
+selfhosting claim is added. Existing MCP Core edit operations retain their
+independent snapshot and admission rules.
 
 ## Native and host boundaries
 

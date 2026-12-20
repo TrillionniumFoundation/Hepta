@@ -92,7 +92,7 @@ def create_candidate(service, args):
     context = _context(service, args["context"])
     change = args["change"]
     if change["kind"] != "import" or change.get("format") != "core-json":
-        reject("E_HIA_COMPLETE_PIPELINE_PROFILE", "this pipeline imports explicit primitive-v8 Core JSON only")
+        reject("E_HIA_COMPLETE_PIPELINE_PROFILE", "this pipeline imports explicit primitive-v8/v9 Core JSON only")
     raw, _ = service.store.get(change["source"], kind="input")
     admission = _admit(service, raw, context)
     producer = check_current(service, context)
@@ -440,7 +440,7 @@ def profile_bodies(service, common):
         "backend": {**common, "schema": "hepta.hia.agent.backend-profile.v1",
             "profile": PROFILE, "target": TARGET, "producer": producer,
             "source_scope": SOURCE_SCOPE, "source_export_required": True, "installed_worker_alias": False,
-            "core_schemas": ["hepta.hia.program.v8"], "candidate_import_format": "core-json",
+            "core_schemas": producer["core_schemas"], "candidate_import_format": "core-json",
             "workload_schema": "hepta.hia.agent.compile-only-workload.v1",
             "workspace_modules": 1, "imports": [], "output_kinds": ["object"], "object_format": "elf",
             "codegen_kinds": ["canonical"], "machine_plans": False, "foreign_buffer_exports": False,

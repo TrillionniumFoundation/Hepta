@@ -1,7 +1,7 @@
 """Explicit source-export Core -> complete native workspace -> ELF object.
 
 This seam is not an Agent selector or an installed-package backend. It admits
-one primitive-v8 Core with the ordinary hosted verifier, frames one closed
+one primitive-v8/v9 Core with the ordinary hosted verifier, frames one closed
 workspace and uses the existing pinned four-stage pipeline. The generated
 object is never loaded or executed. Source and manifest pins are identities,
 not proofs of compiler correctness or complete language support.
@@ -25,11 +25,12 @@ from .hia_producer_scope_state import COMPILER_PRODUCER, HOSTED_SCALAR_PRODUCER
 from .hia_program import SCALARS, verify_program
 from .hia_program_tools import bounded_json_wire
 from .hia_program_selfhost import IMPORTS, SelfhostBuildRejected, TARGET, _path
-from .hia_schema import SCHEMA_V8
+from .hia_schema import SCHEMA_V8, SCHEMA_V9
 from .object_symbols import inspect_object_symbols
 
 PROFILE = "hepta.hia.core.complete-pipeline-source-object.v1"
 CONTEXT_SCHEMA = "hepta.hia.core.complete-pipeline-source-context.v1"
+CORE_SCHEMAS = (SCHEMA_V8, SCHEMA_V9)
 MAX_SECONDS = 20.0
 MAX_CONTEXT_BYTES = 65536
 ROOT = Path(__file__).resolve().parents[1]
@@ -147,10 +148,10 @@ def _frame_core(document, root, deadline):
     checked = verify_program(document)
     _remaining(deadline)
     value = checked.as_dict()
-    if (checked.structured_bytes is not None or value.get("schema") != SCHEMA_V8
+    if (checked.structured_bytes is not None or value.get("schema") not in CORE_SCHEMAS
             or set(value) not in ({"schema", "module", "functions"},
                                   {"schema", "module", "functions", "exports"})):
-        _reject("E_HIA_SELFHOST_PROFILE", "only explicit primitive-v8 Core is admitted")
+        _reject("E_HIA_SELFHOST_PROFILE", "only explicit primitive-v8 or primitive-v9 Core is admitted")
     # Preserve the caller's already admitted explicit export sequence.  Only
     # an implicit scalar inventory receives the existing canonical sort.
     exports = list(value["exports"]) if "exports" in value else sorted(checked.scalar_entrypoints)
@@ -174,7 +175,7 @@ def _frame_core(document, root, deadline):
     digest = sha256(canonical).hexdigest()
     context = {
         "schema": CONTEXT_SCHEMA, "profile": PROFILE, "target": TARGET,
-        "source_root": str(root), "core_schema": SCHEMA_V8,
+        "source_root": str(root), "core_schema": core["schema"],
         "verified_input_sha256": digest, "canonical_core_sha256": digest,
         "canonical_core_bytes": len(canonical),
         "workspace_sha256": sha256(wire).hexdigest(), "workspace_bytes": len(wire),
@@ -209,12 +210,13 @@ def _admit_context(raw, wire, sources, deadline):
     if type(value) is not dict or set(value) != _CONTEXT_FIELDS:
         _reject("E_HIA_SELFHOST_PROFILE", "closed source wrapper context required")
     fixed = {"schema": CONTEXT_SCHEMA, "profile": PROFILE, "target": TARGET,
-             "core_schema": SCHEMA_V8, "loaded_source_paths": list(LOADED_SOURCE_PATHS)}
+             "loaded_source_paths": list(LOADED_SOURCE_PATHS)}
     if any(type(value[key]) is not type(item) or value[key] != item
            for key, item in fixed.items()):
         _reject("E_HIA_SELFHOST_PROFILE", "source wrapper profile or loaded-source inventory differs")
     exports = value["exports"]
-    if (type(value["source_root"]) is not str
+    if (type(value["core_schema"]) is not str or value["core_schema"] not in CORE_SCHEMAS
+            or type(value["source_root"]) is not str
             or type(exports) is not list or not 1 <= len(exports) <= 128
             or any(type(name) is not str
                    or re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]{0,127}", name) is None

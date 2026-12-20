@@ -614,7 +614,7 @@ for name in ('hia_verify', 'hia_emit'):
                        'then': selected, 'else': original}]
 
 _PIPELINE_SOURCE_DESCRIPTIONS = {
-    'hia_candidate': ' A separate operator-pinned complete-pipeline source profile imports primitive-v8 core-json only and retains one closed workspace with the exact source, cold report, pipeline manifest and executable originals. No tool argument selects these paths or grants execution authority.',
+    'hia_candidate': ' A separate operator-pinned complete-pipeline source profile imports explicit primitive-v8/v9 core-json and preserves the input schema in one closed workspace with the exact source, cold report, pipeline manifest and executable originals. No tool argument selects these paths or grants execution authority.',
     'hia_verify': ' The complete-pipeline source object profile supports only Core admission with a core subject and no base. This performs no native entry and proves no machine refinement.',
     'hia_emit': ' The complete-pipeline source object profile calls build_core_pipeline_object under its unchanged public deadline, returning hia-native-complete-pipeline-source for an unexecuted canonical object. Both original output files and all inner limitations survive in the outer build receipt. Inner capture metadata is retained without inventing stderr bodies. Replay does not recompile; evaluate, adopt and rollback remain unsupported.',
 }

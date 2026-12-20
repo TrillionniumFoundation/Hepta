@@ -8,7 +8,7 @@ from unittest import mock
 
 from hepta.hia_program import verify_program
 from hepta.hia_program_tools import (HIAEditRejected, MAX_AGENT_JSON_DEPTH, MAX_INPUT_BYTES, PATCH_SCHEMA,
-                                     apply_program_patch, bounded_json_wire)
+                                     _bounded_json_string_size, apply_program_patch, bounded_json_wire)
 from hepta.hia_edit_query import apply_edit, prepare_edit
 from hepta.hia_edit_batch import apply_batch, prepare_batch
 from tests.test_hia_edit_query import fixture
@@ -112,6 +112,31 @@ class BoundedAgentJSONTests(unittest.TestCase):
                     with self.assertRaises(HIAEditRejected):
                         bounded_json_wire(value, len(expected) - 1,
                                           ensure_ascii=ascii_mode)
+
+    def test_string_fragment_size_matches_encoder_at_ascii_and_unicode_boundaries(self):
+        strings = ("", *(chr(point) for point in range(128)),
+                   "".join(chr(point) for point in range(32, 127)),
+                   "hepta/hia_complete_pipeline_producer.py", "a7" * 32,
+                   "\u0080\u07ff\u0800\ud7ff\ue000\uffff\U00010000\U0010ffff")
+        for ascii_mode in (True, False):
+            for string in strings:
+                expected = len(json.dumps(string, ensure_ascii=ascii_mode).encode("utf-8"))
+                with self.subTest(ascii_mode=ascii_mode, value=string):
+                    self.assertEqual(_bounded_json_string_size(string, expected, ascii_mode),
+                                     expected)
+                    with self.assertRaisesRegex(HIAEditRejected, "string exceeds byte budget"):
+                        _bounded_json_string_size(string, expected - 1, ascii_mode)
+
+    def test_string_fragment_keeps_initial_size_gate_and_surrogate_rejection(self):
+        for ascii_mode in (True, False):
+            for string in ("", "plain", "\ud800", "a\udfff"):
+                with self.subTest(ascii_mode=ascii_mode, value=string):
+                    with self.assertRaisesRegex(HIAEditRejected, "string exceeds byte budget"):
+                        _bounded_json_string_size(string, len(string) + 1, ascii_mode)
+            for string in ("\ud800", "a\udfff"):
+                with self.subTest(ascii_mode=ascii_mode, value=string):
+                    with self.assertRaisesRegex(HIAEditRejected, "unpaired Unicode surrogate"):
+                        _bounded_json_string_size(string, 64, ascii_mode)
 
     def test_inprocess_patch_is_bounded_without_changing_patch_semantics(self):
         original = fixture()

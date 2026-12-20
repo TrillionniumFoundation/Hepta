@@ -47,9 +47,29 @@ service.
 
 ### Compiler capacity and actual module behavior
 
-The classic monolithic compiler has **126 functions, 1,515 blocks and 8,141
-operations**, under per-image limits of 128 / 1,536 / 8,192. The keyword variant
-has 126 / 1,504 / 7,699. Those are per-image limits.
+<!-- BEGIN GENERATED HIA CAPACITY -->
+Generated from the admitted compiler sources by
+`python tools/generate_hia_capability_registry.py`. Per-image structural
+limits are **128 functions / 1,536 blocks /
+8,192 operations**, with 1,048,576 source bytes.
+Operations count Core instructions and exclude block terminators.
+
+| Compiler source image | Functions | Blocks | Operations | Source bytes | Remaining functions / blocks / operations |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `core_json_cli_packer.hepta` | 4 | 30 | 359 | 17,710 | 124 / 1,506 / 7,833 |
+| `core_json_frontend.hepta` | 40 | 600 | 2,714 | 168,602 | 88 / 936 / 5,478 |
+| `selfhost.hepta` | 126 | 1,515 | 8,135 | 471,029 | 2 / 21 / 57 |
+| `selfhost_keyword_bundle_packer.hepta` | 10 | 49 | 748 | 36,034 | 118 / 1,487 / 7,444 |
+| `selfhost_keyword_core.hepta` | 126 | 1,504 | 7,693 | 454,360 | 2 / 32 / 499 |
+| `selfhost_keyword_table.hepta` | 8 | 13 | 1,713 | 74,163 | 120 / 1,523 / 6,479 |
+
+These measurements establish source size and structural headroom. Native
+build success, fixed points and installed activation require their own
+source-bound acceptance. Module workspaces have separate profiles and limits.
+The [generated registry](HIA_CAPABILITY_REGISTRY.md) also keeps language,
+assembly, build, module, Agent-plan and proof scopes separate; exact source
+hashes and measurements are in [its JSON inventory](HIA_CAPABILITY_REGISTRY.json).
+<!-- END GENERATED HIA CAPACITY -->
 
 The [complete v5 compiler](../experiments/hia_compiler_modules_v5/README.md)
 retains all 126 original function bodies across four modules and reproduces the
