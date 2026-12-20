@@ -12,6 +12,7 @@ from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
     MAX_FUNCTIONS, MAX_BLOCKS, MAX_RELOCATIONS, RELOCATION_UPPER_BOUND, CORE_BYTES_UPPER_BOUND)
 from tools.hia_mcp_author_closure import SOURCE_FILES as MCP_AUTHOR_SOURCE_FILES
 from tools.hia_native_store_contract import SOURCE_FILES as NATIVE_STORE_SOURCE_FILES
+from hepta.hia_current_module_sources import DIRECTORIES as CURRENT_MODULE_DIRECTORIES, EXTRA as CURRENT_MODULE_FILES
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
@@ -1126,7 +1127,9 @@ def bootstrap_source_files(root=ROOT):
     rust_sources = [*shadow.glob("*.rs")]
     for directory in ("src", "tests", "benches", "examples"):
         rust_sources.extend((shadow / directory).rglob("*.rs"))
-    return tuple(sorted(set(SOURCE_FILES) | {
+    current_module_sources = {path.relative_to(root).as_posix()
+        for name in CURRENT_MODULE_DIRECTORIES for path in (root / name).rglob("*.py")}
+    return tuple(sorted(set(SOURCE_FILES) | set(CURRENT_MODULE_FILES) | current_module_sources | {
         p.relative_to(root).as_posix() for p in rust_sources
     } | {
         (shadow / name).relative_to(root).as_posix() for name in ("Cargo.toml", "Cargo.lock")

@@ -1,0 +1,332 @@
+"""Exercise the actual pinned module worker once per tool request.
+
+This local owned-process observation is neither Rust MCP nor SSH. It reuses the
+public tool-only client while each call execs the ordinary installed worker.
+"""
+from __future__ import annotations
+import argparse
+from copy import deepcopy
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from hepta.hia_agent_store import wire
+from hepta import hia_module_compiler_v9_producer as policy
+from tools.hia_agent_native_qualification import ToolClient, Session
+from tools.hia_word_memory_cases import owned_program, expected
+from tools.hia_selfhost_process_owner import run_owned
+
+
+def write(path, raw):
+    with path.open('xb') as stream:
+        stream.write(raw)
+        stream.flush()
+        os.fsync(stream.fileno())
+
+
+def write_json(path, value):
+    write(path, policy.canonical(value))
+
+
+def worker_child(config_path, config_sha256, input_path, input_sha256):
+    """Only connect a pinned input file to stdin, then exec the stock worker."""
+    policy.require(sys.flags.isolated and sys.dont_write_bytecode, 'native installation invariant failed: sys.flags.isolated and sys.dont_write_bytecode')
+    raw = config_path.read_bytes()
+    if len(raw) > 65536 or sha256(raw).hexdigest() != config_sha256:
+        raise ValueError('child configuration changed')
+    config = json.loads(raw)
+    if (sha256(Path(__file__).read_bytes()).hexdigest() != config['harness_sha256']
+            or config['working_directory'] != str(ROOT)
+            or config['argv'][:5] != [sys.executable, '-B', '-E', '-s', '-m']
+            or config['argv'][5] != 'hepta.hia_agent_worker'):
+        raise ValueError('child must exec the original installed worker entry')
+    data = input_path.read_bytes()
+    if len(data) > 8 * 1024 * 1024 or sha256(data).hexdigest() != input_sha256:
+        raise ValueError('worker input changed')
+    with input_path.open('rb') as stream:
+        if stream.read() != data:
+            raise ValueError('worker input changed before exec')
+        stream.seek(0)
+        os.dup2(stream.fileno(), 0)
+        os.chdir(ROOT)
+        os.execve(sys.executable, config['argv'], {'PATH': os.defpath})
+
+
+def complete_compiler_case(client, inputs, output, producer):
+    from hepta.hia_agent_assembly import assemble_program
+    from hepta.hia_program import execute_program
+    source = policy._read(ROOT / 'examples/hia_bootstrap/selfhost.hepta', policy.SOURCE_FILE_LIMIT).raw
+    policy.require(policy.digest(source) == policy.SOURCE_SHA, 'complete current compiler source differs')
+    checked = assemble_program(source)
+    document = checked.as_dict()
+    counts = (len(document['functions']), sum(len(f['blocks']) for f in document['functions']),
+        sum(len(b['ops']) for f in document['functions'] for b in f['blocks']))
+    policy.require(counts == (126, 1520, 8057) and 'exports' not in document,
+                   'complete compiler bodies or implicit exports changed')
+    exports = sorted(checked.scalar_entrypoints)
+    policy.require(exports == ['f32','f66','f67','f92','f96','f97','f98','f99'],
+                   'complete compiler implicit scalar exports differ')
+    context_oracle = execute_program(checked, 'f66', [0])
+    policy.require(context_oracle['status'] == 'returned' and context_oracle['values'] == [0],
+                   'the complete compiler context helper differs')
+    session = Session(client, prefix='current-v9-complete-compiler')
+    session.freeze({'schema':'hepta.hia.agent.workload.v1', 'warmup_iterations':0,
+        'repetitions':1, 'cases':[{'function':'f66', 'arguments':[0],
+            'expected':{'status':'returned', 'values':context_oracle['values']}}]})
+
+    def capture(label, raw):
+        path = inputs / (label + '.json')
+        write(path, raw)
+        artifact = client.result('hia_artifact', session.arguments(context=False,
+            artifact_profile=session.profiles['artifact'], source={'kind':'path', 'path':str(path),
+                'expected_sha256':policy.digest(raw), 'max_bytes':8 << 20}))['artifact']
+        policy.require(artifact['sha256'] == policy.digest(raw), 'captured compiler artifact differs')
+        imported = client.result('hia_candidate', session.arguments(change={
+            'kind':'import', 'format':'core-json', 'source':artifact}))
+        policy.require(imported['core_admitted'] is True and imported['adopted'] is False,
+                       'complete compiler import did not retain Core-only authority')
+        return imported['candidate'], artifact
+
+    candidate, artifact = capture('complete-current-v9', checked.canonical_bytes)
+    policy.require(candidate['sha256'] == checked.sha256,
+                   'ordinary worker did not retain every complete compiler function body')
+    admitted = session.verify(candidate)
+    policy.require(admitted['checks'][0]['status'] == 'proved', 'complete compiler Core admission failed')
+    arguments = session.arguments(candidate=candidate, backend_profile=session.backend,
+        output_kind='object', codegen={'kind':'canonical', 'lowering_profile':session.profiles['lowering']},
+        verification_receipts=[admitted['verification_receipt']])
+    response = client.call('hia_emit', arguments)
+    emitted = response['result']
+    encoded = session.encoding(candidate, emitted)
+    policy.require(len(encoded['checks']) == 1 and encoded['checks'][0]['status'] == 'proved',
+                   'complete compiler encoding re-emission failed')
+    replayed = client.call('hia_emit', arguments)
+    policy.require(replayed == response, 'complete compiler fresh worker request replay differs')
+    build = session.read_json(emitted['build_receipt'])
+    data = session.read(emitted['native_artifact'])
+    receipt = build['native_build']['producer_receipt']
+    compiler_wire = wire({**document, 'exports':exports})
+    policy.require(emitted['codegen_backend'] == 'hia-selfhost' and emitted['linker_used'] is False
+        and build['output_kind'] == 'object' and receipt['core_sha256'] == checked.sha256
+        and receipt['compiler_wire_sha256'] == policy.digest(compiler_wire)
+        and receipt['exports'] == exports and receipt['module_installation'] == producer['module_installation']
+        and receipt['capture']['execution'] == 'sealed-memfd-exec'
+        and receipt['capture']['leader_reaped'] is True
+        and receipt['artifact_sha256'] == policy.digest(data) == emitted['native_artifact']['sha256'],
+        'complete compiler object lacks its exact source-bound native producer receipt')
+    write(output / 'complete-compiler.o', data)
+    write_json(output / 'complete-compiler-build.json', build)
+    write_json(output / 'complete-compiler-encoding.json', encoded)
+    borrowed = deepcopy(document)
+    borrowed['exports'] = ['f0']
+    policy.require(borrowed['functions'] == document['functions'], 'borrowed control changed compiler bodies')
+    borrowed_candidate, borrowed_artifact = capture('complete-current-v9-borrowed-export', wire(borrowed))
+    borrowed_admission = session.verify(borrowed_candidate)
+    policy.require(borrowed_admission['checks'][0]['status'] == 'proved', 'borrowed-export Core control is invalid')
+    refused = client.call('hia_emit', session.arguments(candidate=borrowed_candidate,
+        backend_profile=session.backend, output_kind='object',
+        codegen={'kind':'canonical', 'lowering_profile':session.profiles['lowering']},
+        verification_receipts=[borrowed_admission['verification_receipt']]), expected_status='rejected')
+    policy.require(refused['error']['code'] == 'E_HIA_SELFHOST_PROFILE'
+        and 'export is outside the selfhost scalar ABI: f0' in refused['error']['message'],
+        'borrowed compiler entry was not refused at the original scalar ABI boundary')
+    return {'source_sha256':policy.digest(source), 'canonical_core_sha256':checked.sha256,
+        'canonical_core_bytes':len(checked.canonical_bytes), 'functions':counts[0],
+        'blocks':counts[1], 'operations':counts[2], 'source_artifact':artifact, 'candidate':candidate,
+        'all_original_function_bodies_retained':True, 'explicit_exports_added_to_positive_input':False,
+        'implicit_scalar_exports':exports, 'complete_compiler_object_emitted':True,
+        'object_bytes':len(data), 'object_sha256':policy.digest(data), 'emission':emitted,
+        'encoding':encoded, 'fresh_worker_request_replay_equal':True,
+        'context_workload_only':True, 'context_helper':'f66', 'context_helper_VM_steps':context_oracle['steps'],
+        'native_target_executions':0, 'full_compiler_execution_claimed':False,
+        'compiler_entry_f0_exported':False, 'borrowed_control_source_artifact':borrowed_artifact,
+        'borrowed_export_refusal':refused}
+
+
+def run(manifest, pin, output):
+    output.mkdir(mode=0o700, parents=True, exist_ok=False)
+    inputs = output / 'inputs'
+    inputs.mkdir(mode=0o700)
+    selection = policy.ModuleV9Selection(manifest, pin)
+    source_map_sha = policy.digest(policy.capture_sources()[0])
+    report = {'schema': 'hepta.audit.current-v9-module-installed-worker-local.v1',
+        'status': 'PENDING', 'checks': {}, 'worker_calls': [], 'tool_calls': [],
+        'manifest_sha256': pin, 'source_map_sha256': source_map_sha,
+        'harness_sha256': sha256(Path(__file__).read_bytes()).hexdigest(),
+        'scope': {'actual_installed_worker': True, 'rust_mcp_exercised': False,
+            'ssh_exercised': False, 'generated_object_invocations': 0,
+            'full_cold_qualification_passed': False, 'default_selected': False,
+            'object_only': True, 'copied_state_restores_physical_custody': False,
+            'local_worker_owner_seconds': 45, 'frozen_context_total_wall_ms': 600000,
+            'frozen_context_native_wall_ms': 10000,
+            'native_compiler_uses_remaining_context_deadline': True,
+            'cleanup_seconds': 3}}
+    base_argv = [sys.executable, '-B', '-E', '-s', '-m', 'hepta.hia_agent_worker',
+        '--artifact-root', str(inputs),
+        '--selfhost-module-profile', policy.WORKER_PROFILE,
+        '--selfhost-compiler-manifest', str(manifest),
+        '--selfhost-compiler-sha256', pin]
+    def require(name, value):
+        report['checks'][name] = bool(value)
+        if not value:
+            raise AssertionError(name)
+    def invoke(name, extra_argv, data):
+        index = len(report['worker_calls'])
+        directory = output / ('worker-%03d' % index)
+        directory.mkdir(mode=0o700)
+        argv = base_argv + extra_argv
+        config = {'harness_sha256': report['harness_sha256'],
+            'working_directory': str(ROOT), 'argv': argv}
+        config_path, input_path = directory/'config.json', directory/'stdin.bin'
+        write_json(config_path, config)
+        write(input_path, data)
+        owner = run_owned([sys.executable, '-I', '-B', str(Path(__file__).resolve()),
+            '--worker-child', str(config_path), '--config-sha256', sha256(config_path.read_bytes()).hexdigest(),
+            '--input', str(input_path), '--input-sha256', sha256(data).hexdigest()],
+            cwd=ROOT, env={'PATH': os.defpath}, stdout_path=directory/'stdout.raw',
+            stderr_path=directory/'stderr.raw', receipt_path=directory/'owner.json',
+            qualification_seconds=45)
+        row = {'name': name, 'directory': directory.name, 'argv': argv,
+            'stdin_sha256': sha256(data).hexdigest(), 'owner': owner,
+            'stdout_sha256': sha256((directory/'stdout.raw').read_bytes()).hexdigest(),
+            'stderr_sha256': sha256((directory/'stderr.raw').read_bytes()).hexdigest()}
+        report['worker_calls'].append(row)
+        policy.require(type(owner.get('returncode')) is int and owner['returncode'] == 0 and (owner.get('timed_out') is False) and (owner.get('exit_observed_before_deadline') is True) and (owner['cleanup']['complete'] is True) and (owner['cleanup']['observed_echild'] is True) and (owner['cleanup']['leader_reaped'] is True) and (owner['cleanup']['remaining_direct_children'] == []) and (owner['cleanup']['errors'] == []), "native installation invariant failed: type(owner.get('returncode')) is int and owner['returncode'] == 0 and (owner.get('timed_out') is False) and (owner.get('exit_observed_before_deadline'")
+        return json.loads((directory/'stdout.raw').read_bytes())
+    try:
+        identities = invoke('installation-manifest', ['--installation-manifest'], b'')
+        expected_catalog = sha256((ROOT/'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json').read_bytes()).hexdigest()
+        require('new worker exposes current catalog', identities['catalog_sha256'] == expected_catalog)
+        profile = {'schema':'hepta.audit.local-owned-module-worker-profile.v1',
+            'installation': identities, 'module_manifest_sha256':pin,
+            'state_root':str(output/'agent-state'), 'profile':policy.WORKER_PROFILE}
+        profile_sha = sha256(wire(profile)).hexdigest()
+        report['installation'], report['local_observer_profile'] = identities, profile
+        def call(tool, arguments):
+            body = {'schema':'hia-agent-worker-request-v1', 'tool':tool,
+                'arguments':deepcopy(arguments), 'profile_sha256':profile_sha,
+                'catalog_sha256':identities['catalog_sha256']}
+            request = {**body, 'request_sha256':sha256(wire(body)).hexdigest()}
+            flags = ['--state-root',str(output/'agent-state'),'--request-json-stdin']
+            for field in ('worker','backend','catalog'):
+                flags.extend(['--expected-'+field+'-sha256',identities[field+'_sha256']])
+            reply = invoke(tool, flags, wire(request))
+            for field in ('tool','request_sha256','profile_sha256','catalog_sha256'):
+                policy.require(reply[field] == request[field], 'native installation invariant failed: reply[field] == request[field]')
+            for field in ('worker_sha256','backend_sha256'):
+                policy.require(reply[field] == identities[field], 'native installation invariant failed: reply[field] == identities[field]')
+            policy.require(reply['schema'] == 'hia-agent-worker-report-v1' and reply['complete'] is True, "native installation invariant failed: reply['schema'] == 'hia-agent-worker-report-v1' and reply['complete'] is True")
+            return reply['response']
+        client=ToolClient(call, catalog_path=ROOT/'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json')
+        session=Session(client,prefix='current-v9-module-installed-worker')
+        compiler=session.read_json(session.manifest['profile_manifests']['compiler'])
+        backend=session.read_json(session.manifest['profile_manifests']['backend'])
+        producer=compiler['producer']
+        require('issued profiles bind new module installation', compiler['backend']=='hia-selfhost'
+            and producer==backend['producer']
+            and producer['module_installation']['profile']==policy.PROFILE
+            and producer['module_installation']['manifest_sha256']==pin
+            and producer['compiler_cold_report_sha256'] is None
+            and producer['module_installation']['qualification']=='development'
+            and backend['output_kinds']==['object'] and backend['core_schemas']==['hepta.hia.program.v8', 'hepta.hia.program.v9'])
+        report['issued_profiles']={'compiler':compiler,'backend':backend,'manifest':session.manifest}
+        document=owned_program()
+        workload={'schema':'hepta.hia.agent.workload.v1','warmup_iterations':0,
+            'repetitions':1,'cases':[{'function':mode+'_'+order, 'arguments':[17,1,0x12345678,8],
+                'expected':{'status':'returned','values':[expected(mode,order,17,1,0x12345678,8)]}}
+                for mode in ('load','store') for order in ('le','be')]}
+        session.freeze(workload)
+        candidate=session.import_program(document)
+        admitted=session.verify(candidate)
+        require('actual worker admits whole Core', admitted['checks'][0]['status']=='proved')
+        arguments=session.arguments(candidate=candidate,backend_profile=session.backend,
+            output_kind='object',codegen={'kind':'canonical','lowering_profile':session.profiles['lowering']},
+            verification_receipts=[admitted['verification_receipt']])
+        emitted_response=client.call('hia_emit',arguments)
+        emitted=emitted_response['result']
+        encoded=session.encoding(candidate,emitted)
+        require('actual worker encoding re-emission is proved', encoded['checks'][0]['status']=='proved')
+        fresh_response=client.call('hia_emit',arguments)
+        require('fresh worker returns original request receipt', fresh_response==emitted_response)
+        built=session.read_json(emitted['build_receipt'])
+        object_bytes=session.read(emitted['native_artifact'])
+        write(output/'candidate.o',object_bytes)
+        write_json(output/'build-receipt.json',built)
+        write_json(output/'encoding-result.json',encoded)
+        raw=built['native_build']['producer_receipt']
+        require('native compiler receipt binds sealed module executable',
+            raw['module_installation']==producer['module_installation']
+            and raw['capture']['execution']=='sealed-memfd-exec'
+            and raw['capture']['leader_reaped'] is True
+            and sha256(object_bytes).hexdigest()==emitted['native_artifact']['sha256'])
+        denied=dict(session.arguments(candidate=candidate,backend_profile=session.backend,
+            output_kind='shared',codegen={'kind':'canonical','lowering_profile':session.profiles['lowering']},
+            verification_receipts=[admitted['verification_receipt']]))
+        shared=client.call('hia_emit',denied,expected_status='rejected')
+        report['shared_refusal']=shared
+        require('shared output still denied', shared['status']=='rejected')
+        injected=deepcopy(arguments)
+        injected['request_key']=session.key('injected-admin-profile')
+        injected['selfhost_module_profile']=policy.WORKER_PROFILE
+        injected_response=call('hia_emit',injected)
+        report['public_admin_field_refusal']=injected_response
+        require('tool cannot select administrator profile', injected_response['status']=='rejected')
+        changed=deepcopy(arguments)
+        changed['request_key']=session.key('unissued-backend')
+        changed['backend_profile']['sha256']='0'*64
+        wrong=client.call('hia_emit',changed,expected_status='rejected')
+        report['unissued_profile_refusal']=wrong
+        require('unissued backend profile denied', wrong['status']=='rejected')
+        refusals = {
+            'hia_slot_status': session.arguments(context=False, target_slot='v9-object-only'),
+            'hia_rollback': session.arguments(target_slot='v9-object-only',
+                expected_current={'generation':'0','epoch':'0'}, retained_generation='0', reason='object-only control'),
+            'hia_evaluate': session.arguments(baseline_artifact=emitted['native_artifact'],
+                candidate_artifact=emitted['native_artifact'], build_receipt=emitted['build_receipt'],
+                verification_receipts=[admitted['verification_receipt']]),
+            'hia_adopt': session.arguments(target_slot='v9-object-only', expected_current={'generation':'0','epoch':'0'},
+                candidate_artifact=emitted['native_artifact'], evaluation_receipt=admitted['verification_receipt'],
+                verification_receipts=[admitted['verification_receipt']]),
+        }
+        report['execution_refusals'] = {}
+        for tool, refused_arguments in refusals.items():
+            response = client.call(tool, refused_arguments, expected_status='rejected')
+            report['execution_refusals'][tool] = response
+            require(tool + ' remains unavailable to object-only module profile',
+                    response['error']['code'] == 'E_HIA_MODULE_V9_PROFILE')
+        report['complete_compiler'] = complete_compiler_case(client, inputs, output, producer)
+        require('complete original compiler passes ordinary object import and native re-emission',
+                report['complete_compiler']['complete_compiler_object_emitted']
+                and report['complete_compiler']['fresh_worker_request_replay_equal'])
+        selection.check()
+        require('all current source pins unchanged', policy.digest(policy.capture_sources()[0])==source_map_sha)
+        report['tool_calls']=client.records
+        report['status']='ACTUAL_INSTALLED_CURRENT_V9_MODULE_WORKER_TOOL_PATH_PASS'
+    except BaseException as exc:
+        report.update(status='FAIL',error={'type':type(exc).__name__,'message':str(exc)})
+        raise
+    finally:
+        write_json(output/'report.json',report)
+        print(json.dumps({'status':report['status'],'checks':len(report['checks']),
+            'worker_processes':len(report['worker_calls']),'rust_mcp_exercised':False,
+            'ssh_exercised':False,'generated_object_invocations':0}),flush=True)
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--worker-child',type=Path)
+    parser.add_argument('--config-sha256')
+    parser.add_argument('--input',type=Path)
+    parser.add_argument('--input-sha256')
+    parser.add_argument('--manifest',type=Path)
+    parser.add_argument('--manifest-sha256')
+    parser.add_argument('--output',type=Path)
+    a=parser.parse_args()
+    if a.worker_child:
+        worker_child(a.worker_child,a.config_sha256,a.input,a.input_sha256)
+    else:
+        run(a.manifest.resolve(),a.manifest_sha256,a.output.resolve())
