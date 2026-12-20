@@ -97,6 +97,12 @@ positive observations.
 
 ## Scope that remains outside this proof
 
+The additional [accepted return contract bridge](HIA_OBSERVED_RETURN_CONTRACTS.md)
+links these physical contracts to the original static `ReturnValid` witnesses.
+It retains formal parameter positions even when two actual arguments alias.
+That finite link is checked in the same original qualification and leaves the
+general implementation scope below unchanged.
+
 Parsing and acceptance of Core, observation collection, extraction of the
 accepted return term and reflection into Lean remain executable Python
 components. The finite statements do not prove a general refinement of that
