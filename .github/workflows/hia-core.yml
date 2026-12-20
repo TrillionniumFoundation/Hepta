@@ -80,6 +80,12 @@ jobs:
           tests.test_hia_discovery_resource_probe
           tests.test_hia_arm64_scalar_subjects
           tests.test_hia_scalar_leaf_immediates_native.NativeImmediateSourceTests
+      - name: Explicit scalar leaf reuse admission and fixed timing source controls
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_scalar_leaf_reuse.ScalarLeafReuseAdmissionTests
+          tests.test_hia_scalar_abi_timing.ScalarABITimingSourceTests
+          tests.test_hia_scalar_abi_reuse_timing.ScalarABIReuseTimingSourceTests
       - name: Explicit v8 leaf original identity and projection refusal controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_v8_leaf_translation.V8LeafSourceTests
       - name: Explicit execution request identity source controls
