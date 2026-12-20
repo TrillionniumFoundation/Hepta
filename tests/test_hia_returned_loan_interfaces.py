@@ -1,4 +1,4 @@
-"""Actual v8 loan contracts must survive every Agent interface boundary."""
+"""Returned-loan contracts must survive every supported Agent interface."""
 from copy import deepcopy
 import unittest
 
@@ -14,7 +14,7 @@ from hepta.hia_translation_validation import validate_translation
 from tests.test_hia_program import b, c, f, i, m, ret
 
 
-def choose_loan():
+def choose_loan(version=8):
     helper = f("pick", [("left", "readbuf"), ("right", "readbuf")], ["readbuf"], [], [
         b("entry", [("left", "readbuf"), ("right", "readbuf")],
           [c("marker", "u8", 1)], ret("left"))])
@@ -34,7 +34,7 @@ def choose_loan():
             i("owner.drop", ["right_owner"])]
     main = f("entrypoint", [], ["u8"], ["alloc", "read", "write", "trap"], [b("entry", [], ops, ret("answer"))])
     document = m(main, helper)
-    document["schema"] = "hepta.hia.program.v8"
+    document["schema"] = "hepta.hia.program.v" + str(version)
     document["exports"] = ["entrypoint"]
     return document
 
@@ -61,6 +61,78 @@ def migration(source, schema="hepta.hia.patch.v2", policy="migrate"):
 
 
 class ReturnedLoanInterfaceTests(unittest.TestCase):
+    def test_v9_all_edit_views_keep_origins_and_execute(self):
+        source = choose_loan(9)
+        checked = verify_program(source)
+        view = inspect_program(checked)
+        self.assertEqual(view["schema"], "hepta.hia.inspect.v2")
+        self.assertEqual([fn["return_loans"] for fn in view["functions"]], [[None], ["left"]])
+        query = prepare_edit(checked, **select())
+        self.assertEqual(query["schema"], "hepta.hia.edit-query.v3")
+        self.assertEqual(query["context"]["callees"][0]["return_loans"], ["left"])
+        self.assertIn('"return_loans":["left"]', render_edit_context(query))
+        helper = prepare_edit(checked, **select("marker", "pick"))
+        self.assertIn('return_loans["left"]', render_edit_context(helper))
+        batch_query = prepare_batch(checked, [select(), select("right_byte")])
+        self.assertEqual(batch_query["schema"], "hepta.hia.edit-batch-query.v3")
+        self.assertEqual(render_batch_context(batch_query).count('"return_loans":["left"]'), 1)
+        single, receipt = apply_edit(checked, query, {"attrs": {"value": 31}})
+        self.assertEqual(receipt["edit_query"]["schema"], "hepta.hia.edit-query.v3")
+        batch, receipt = apply_batch(checked, batch_query, {"edits": [
+            {"site": 0, "changes": {"attrs": {"value": 47}}},
+            {"site": 1, "changes": {"attrs": {"value": 61}}}]})
+        self.assertEqual(receipt["edit_batch"]["schema"], "hepta.hia.edit-batch-query.v3")
+        for candidate, expected in ((single, 31), (batch, 47)):
+            self.assertEqual(candidate.as_dict()["schema"], "hepta.hia.program.v9")
+            self.assertEqual(candidate.as_dict()["functions"][1]["return_loans"], ["left"])
+            result = execute_program(candidate, "entrypoint", [])
+            self.assertEqual(result["result"], expected)
+            self.assertEqual(result["resources"]["live_owners"], 0)
+            self.assertEqual(result["resources"]["live_local_loans"], 0)
+        view["functions"][1]["return_loans"][0] = "right"
+        self.assertEqual(checked.as_dict()["functions"][1]["return_loans"], ["left"])
+        self.assertEqual(execute_program(source, "entrypoint", [])["result"], 17)
+
+    def test_v9_word_memory_edit_keeps_returned_loan_context(self):
+        source = choose_loan(9)
+        main = source["functions"][0]
+        main["returns"] = ["u64"]
+        for operation in main["blocks"][0]["ops"]:
+            if operation["op"] == "const":
+                name = operation["out"][0]["name"]
+                if name == "size":
+                    operation["attrs"]["value"] = 8
+                elif name in ("left_byte", "right_byte"):
+                    operation["out"][0]["type"] = "u64"
+            elif operation["op"] == "buffer.store":
+                operation["op"] = "buffer.store.u64.le"
+            elif operation["op"] == "buffer.load":
+                operation["op"] = "buffer.load.u64.le"
+                operation["out"][0]["type"] = "u64"
+        checked = verify_program(source)
+        query = prepare_edit(checked, **select())
+        self.assertEqual(query["context"]["callees"][0]["return_loans"], ["left"])
+        self.assertIn('buffer.store.u64.le', render_edit_context(query))
+        value = 0x0123456789ABCDEF
+        candidate, receipt = apply_edit(checked, query, {"attrs": {"value": value}})
+        self.assertEqual(receipt["edit_query"]["schema"], "hepta.hia.edit-query.v3")
+        result = execute_program(candidate, "entrypoint", [])
+        self.assertEqual(result["result"], value)
+        self.assertEqual(result["resources"]["live_owners"], 0)
+        self.assertEqual(result["resources"]["live_local_loans"], 0)
+
+    def test_v9_implicit_scalar_contract_uses_return_aware_protocols(self):
+        source = scalar(9)
+        selection = select("seven", "scalar")
+        query = prepare_edit(source, **selection)
+        self.assertEqual(inspect_program(source)["functions"][0]["return_loans"], [None])
+        self.assertEqual(query["schema"], "hepta.hia.edit-query.v3")
+        self.assertEqual(query["context"]["function"]["return_loans"], [None])
+        self.assertIn('return_loans[null]', render_edit_context(query))
+        batch = prepare_batch(source, [selection])
+        self.assertEqual(batch["schema"], "hepta.hia.edit-batch-query.v3")
+        self.assertIn('return_loans[null]', render_batch_context(batch))
+
     def test_inspection_has_versioned_normalized_contracts(self):
         source = choose_loan()
         view = inspect_program(source)
