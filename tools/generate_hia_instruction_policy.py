@@ -295,7 +295,7 @@ def source_program():
             +'\n'.join([*body,tail])+'\n')
     text=SOURCE.replace('    DISPATCH\n    return OPCODE',
                         '    return opcode_policy_0(s, op, args, out, attrs, version)')
-    for name,words in [('type_id',TYPES),('schema_version',tuple('hepta.hia.program.v'+str(v) for v in range(1,11))),
+    for name,words in [('type_id',TYPES),('schema_version',tuple('hepta.hia.program.v'+str(v) for v in range(1,12))),
                        ('attribute_name',('value','mode','function')),('cast_mode',('checked','wrap'))]:
         text+='\ndef '+name+'(s:readbuf, node:u64) -> u64:\n'
         for i,word in enumerate(words):text+='    if text_is(s, node, '+packed(word)+') != 0:\n        return '+str(i+1)+'\n'

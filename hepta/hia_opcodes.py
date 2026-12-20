@@ -219,6 +219,12 @@ def _table():
         OpcodeSpec("f64.mul.rne.checked", ("f64", "f64"), ("f64",),
             effects=("trap",), traps=("overflow",), since=10,
             semantic_rule="finite_binary64_mul_rne_gradual_underflow_no_fma"),
+        OpcodeSpec("f64.div.rne.checked", ("f64", "f64"), ("f64",),
+            effects=("trap",), traps=("overflow",), since=11,
+            semantic_rule="finite_binary64_div_rne_gradual_underflow_nonfinite_traps"),
+        OpcodeSpec("f64.sqrt.rne.checked", ("f64",), ("f64",),
+            effects=("trap",), traps=("overflow",), since=11,
+            semantic_rule="finite_binary64_sqrt_rne_negative_zero_retained_nonfinite_traps"),
     ]
     assert len({row.name for row in rows}) == len(rows)
     return MappingProxyType({row.name: row for row in rows})
@@ -297,7 +303,7 @@ def _authoring_metadata(schema: str, version: int) -> dict:
     }
     assembly_supported = schema in {
         "hepta.hia.program.v6", "hepta.hia.program.v7", "hepta.hia.program.v8",
-        "hepta.hia.program.v9", "hepta.hia.program.v10"}
+        "hepta.hia.program.v9", "hepta.hia.program.v10", "hepta.hia.program.v11"}
     assembly = ("hia-asm.v1 " + schema + " sum_core\n"
                 "fn sum(a:u32,b:u32) -> (u32) effects() entry(entry)\n"
                 "block entry(a:u32,b:u32)\n"
@@ -369,11 +375,11 @@ def render_opcode_reference() -> str:
     rows += ["", "`int.cast` additionally requires `trap` in checked mode. `call` propagates all callee effects. Traps abort; normal/error-as-value returns must balance ownership. VM fuel, call depth, native stack, payload and allocator overhead are separate budgets.", "",
         "Core v8 adds explicit `return_loans` contracts. Core v9 adds four fixed-width `u64` buffer operations. Assembly v1 accepts explicit primitive v6/v7/v8/v9 and opt-in v10, preserving return origins. Historical schemas retain their own opcode inventories; no profile is guessed.", "",
         "The v9 word operations accept unaligned byte offsets and explicit little/big endian order. They check `offset <= length` and `8 <= length - offset` using the complete 64-bit unsigned offset before any byte access. A failing store writes no bytes. Borrow permissions and distinct mutable-root rules are unchanged; these operations do not create pointers, loans, or payload allocations.", "",
-        "Opt-in v10 adds finite `f64` bit reinterpretation and separate RNE add/mul. It adds no public floating C ABI, host-float literal, integer cast, generic comparison or fused multiply-add. Native x86-64 requires compatible MXCSR controls and preserves their exact prior flags. The explicit finite keyword compiler has a separate qualification; LLVM/AArch64, classic Core-lowering selection and default hosted selfhost selection do not gain v10 by catalog inclusion.", "",
+        "Opt-in v10 adds finite `f64` bit reinterpretation and separate RNE add/mul. Explicit v11 further adds checked RNE div/sqrt. Neither adds a public floating C ABI, host-float literal, integer cast, generic comparison or fused multiply-add. Native x86-64 requires compatible MXCSR controls and preserves their exact prior flags. Each explicit finite keyword compiler has a separate qualification; LLVM/AArch64, classic Core-lowering selection and default hosted selfhost selection do not gain finite arithmetic by catalog inclusion.", "",
         "Query the complete version-specific JSON with `hia catalog --schema hepta.hia.program.v9`. The catalog includes terminators, conditional effects, resource transitions, trap descriptions and exact scope limitations.", "",
         "## Core JSON authoring", "",
         "The catalog's `authoring.object_fields` describes the existing primitive document, function, typed value, block, instruction and branch-arm fields. `out` is an array of named typed values, not a list of type names. Entry block parameters repeat the exact function signature. Empty `args`, `out` and `attrs` fields remain explicit.", "",
-        "`authoring.example_core` is a complete program for the exact requested Core schema. `authoring.example_assembly` is present as text for the v6/v7/v8/v9 and explicitly selected v10 assembly targets and is null for v1-v5. These examples still require whole-program admission and the selected backend's separate checks.", "",
+        "`authoring.example_core` is a complete program for the exact requested Core schema. `authoring.example_assembly` is present as text for the v6/v7/v8/v9 and explicitly selected v10/v11 assembly targets and is null for v1-v5. These examples still require whole-program admission and the selected backend's separate checks.", "",
         "The following v8 example corresponds to the sum example in `HIA_AGENT_ASSEMBLY.md`:", "", "```json",
         json.dumps(opcode_catalog("hepta.hia.program.v8")["authoring"]["example_core"], indent=2), "```", ""]
     return "\n".join(rows)

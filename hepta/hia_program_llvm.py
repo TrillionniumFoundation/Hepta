@@ -891,8 +891,8 @@ def emit_program_llvm(program, *, target=TARGET, layout="canonical"):
     verified = _verified(program)
     from .hia_program import SCHEMA, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9
     document = verified.as_dict()
-    if document["schema"] == "hepta.hia.program.v10":
-        _reject("finite f64 v10 requires the explicit direct x86-64 backend", "E_HIA_PROGRAM_PROFILE")
+    if document["schema"] in {"hepta.hia.program.v10", "hepta.hia.program.v11"}:
+        _reject("finite f64 v10/v11 requires the explicit direct x86-64 backend", "E_HIA_PROGRAM_PROFILE")
     emitter = _Emitter(document, target, verified.scalar_entrypoints, layout=layout)
     text = emitter.render()
     if not text.isascii() or len(text.encode()) > MAX_LLVM_BYTES:

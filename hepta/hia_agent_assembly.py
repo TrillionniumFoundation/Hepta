@@ -15,11 +15,11 @@ import re
 from .hia_json_preflight import preflight_hia_json
 from .hia_program import HIAProgramRejected, VerifiedProgram, verify_program
 from .hia_program_tools import HIAEditRejected, decode_json
-from .hia_schema import SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, supports_feature
+from .hia_schema import SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, supports_feature
 
 ASSEMBLY_SCHEMA = "hepta.hia.agent-assembly.v1"
 WIRE_HEADER = "hia-asm.v1"
-CORE_SCHEMAS = frozenset({SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10})
+CORE_SCHEMAS = frozenset({SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11})
 MAX_SOURCE_BYTES = 1024 * 1024
 MAX_LINES = 16384
 MAX_LINE_BYTES = 16384
@@ -176,7 +176,7 @@ def _parse_assembly_document(source: str | bytes) -> dict:
         if document is None:
             match = _HEADER.fullmatch(line)
             if match is None or match[1] not in CORE_SCHEMAS:
-                _reject("expected hia-asm.v1, explicit primitive v6/v7/v8/v9/v10 schema, and module", line=number)
+                _reject("expected hia-asm.v1, explicit primitive v6/v7/v8/v9/v10/v11 schema, and module", line=number)
             document = {"schema": match[1], "module": match[2], "functions": []}
             continue
         if function is None:

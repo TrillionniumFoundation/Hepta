@@ -174,3 +174,91 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           include-hidden-files: true
+
+  finite-f64-v11:
+    needs: finite-f64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHON_COLORS: '0'
+      NO_COLOR: '1'
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Select separate v11 evidence and predecessor paths
+        run: |
+          set -euo pipefail
+          printf 'F64_EVIDENCE=%s/hia-finite-f64-v11\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+          printf 'F64_PREDECESSOR=%s/hia-finite-f64-v10-artifact\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - name: Install direct SSE2 control prerequisites
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y binutils gcc
+          python -m pip install jsonschema==4.26.0
+      - name: Download this attempt's original A through G artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: hia-finite-f64-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-finite-f64-v10-artifact
+      - name: Verify the exact predecessor and restore its eight generated sources
+        run: |
+          set -euo pipefail
+          python -B tools/hia_f64_v11_ci_observe.py initialize \
+            --evidence "$F64_EVIDENCE" --predecessor "$F64_PREDECESSOR"
+      - name: Explicit v11 author capacity and original-backend controls
+        timeout-minutes: 11
+        env:
+          F64_CPU_CAP: '200'
+        run: |
+          set -euo pipefail
+          source "$F64_PREDECESSOR/run-original.sh"
+          python -B tools/hia_f64_v11_ci_observe.py phase-start --phase H --evidence "$F64_EVIDENCE"
+          run_original H1 90 python '-B' '-m' 'tools.generate_hia_selfhost_f64_divsqrt' '--report' "$F64_EVIDENCE/author.generate.json"
+          run_original H2 15 python '-B' '-m' 'tools.generate_hia_catalog' '--include-v11'
+          run_original H3 15 python '-B' '-m' 'tools.generate_hia_catalog' '--include-v11' '--check'
+          run_original H4 280 python '-B' 'tools/run_hia_unittest_gate.py' 'tests.test_hia_finite_f64_divsqrt' 'tests.test_hia_hcsn_law_step'
+          run_original H5 160 python '-B' 'tools/run_hia_unittest_gate.py' 'tests.test_hia_finite_f64_divsqrt_native'
+          python -B tools/hia_f64_v11_ci_observe.py phase-after --phase H --evidence "$F64_EVIDENCE"
+      - name: Build v11 through this attempt's original cold compiler
+        timeout-minutes: 5
+        env:
+          F64_CPU_CAP: '160'
+        run: |
+          set -euo pipefail
+          source "$F64_PREDECESSOR/run-original.sh"
+          python -B tools/hia_f64_v11_ci_observe.py phase-start --phase I --evidence "$F64_EVIDENCE"
+          run_original I 280 python '-B' 'tools/build_hia_selfhost_f64_divsqrt.py' '--output' "$F64_EVIDENCE/v11-build" '--compiler' "$F64_PREDECESSOR/cold.cold/qualification.evidence/B3.image.bin" '--cold-report' "$F64_PREDECESSOR/cold.json"
+          python -B tools/hia_f64_v11_ci_observe.py phase-after --phase I --evidence "$F64_EVIDENCE"
+      - name: Observe all original 63 and 33 additional v11 native cases
+        timeout-minutes: 5
+        env:
+          F64_CPU_CAP: '160'
+        run: |
+          set -euo pipefail
+          source "$F64_PREDECESSOR/run-original.sh"
+          python -B tools/hia_f64_v11_ci_observe.py phase-start --phase J --evidence "$F64_EVIDENCE"
+          run_original J 280 python '-B' 'tools/qualify_hia_finite_f64_divsqrt.py' '--compiler-build' "$F64_EVIDENCE/v11-build/build.json" '--output' "$F64_EVIDENCE/v11-qualification"
+          python -B tools/hia_f64_v11_ci_observe.py phase-after --phase J --evidence "$F64_EVIDENCE"
+      - name: Retain complete or failed v11 evidence without replay
+        if: always()
+        run: |
+          set -euo pipefail
+          test -d "$F64_EVIDENCE"
+          python -B tools/hia_f64_v11_ci_observe.py finish --evidence "$F64_EVIDENCE"
+      - name: Upload v11 source, capacity, streams and all native receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-finite-f64-v11-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-finite-f64-v11
+          if-no-files-found: error
+          retention-days: 7
+          include-hidden-files: true

@@ -27,9 +27,11 @@ _ALLOCATOR_OPS = frozenset({"buffer.new", "buffer.try_new", "owner.drop"})
 _V8_SCHEMA = "hepta.hia.program.v8"
 _V9_SCHEMA = "hepta.hia.program.v9"
 _V10_SCHEMA = "hepta.hia.program.v10"
+_V11_SCHEMA = "hepta.hia.program.v11"
 _V10_F64_OPS = frozenset({
     "f64.from_bits.checked", "f64.to_bits", "f64.add.rne.checked", "f64.mul.rne.checked",
 })
+_V11_F64_OPS = _V10_F64_OPS | frozenset({"f64.div.rne.checked", "f64.sqrt.rne.checked"})
 _V7_SCHEMA = "hepta.hia.program.v7"
 _V8_BYTE_TYPES = frozenset({
     "i8", "i16", "i32", "i64", "isize", "u8", "u16", "u32", "u64", "usize",
@@ -75,7 +77,7 @@ def _audit_resource_profile(document: dict, *, schema: str, allow_chain: bool,
     if word_memory:
         operations |= _V9_WORD_OPS
     if finite_f64:
-        operations |= _V10_F64_OPS
+        operations |= _V11_F64_OPS if schema == _V11_SCHEMA else _V10_F64_OPS
     for fn in document["functions"]:
         declared = [p["type"] for p in fn["params"]] + fn["returns"]
         for block in fn["blocks"]:
@@ -103,14 +105,16 @@ def _audit_v9_resource_profile(document: dict, *, allow_chain: bool) -> None:
                             word_memory=True)
 
 
-def _audit_v10_f64_profile(document: dict) -> None:
+def _audit_v10_f64_profile(document: dict, *, schema=_V10_SCHEMA) -> None:
     """Narrow v10 domain: no owned buffers/chains and no allocator operation.
 
     Each finite F64 operation is one VM tick and no HIA payload allocation.
     The exact dyadic reference has bounded integer intermediates; this does
     not make a CPU, RSS, Python allocator, native-stack or MXCSR certificate.
     """
-    _audit_resource_profile(document, schema=_V10_SCHEMA, allow_chain=False,
+    if schema not in {_V10_SCHEMA, _V11_SCHEMA}:
+        _reject("E_HIA_BUDGET_PROFILE", "unknown finite arithmetic schema")
+    _audit_resource_profile(document, schema=schema, allow_chain=False,
                             word_memory=True, finite_f64=True)
     for fn in document["functions"]:
         declared = [p["type"] for p in fn["params"]] + fn["returns"]
@@ -230,11 +234,11 @@ def qualify_vm_call_depth(program, *, max_call_depth: int) -> dict:
     checked = verify_program(program)
     document = checked.as_dict()
     # Keep exact admitted ISA identities; a future version must be audited.
-    finite_f64 = document["schema"] == _V10_SCHEMA
-    word_memory = document["schema"] in {_V9_SCHEMA, _V10_SCHEMA}
-    returned_loans = document["schema"] in {_V8_SCHEMA, _V9_SCHEMA, _V10_SCHEMA}
+    finite_f64 = document["schema"] in {_V10_SCHEMA, _V11_SCHEMA}
+    word_memory = document["schema"] in {_V9_SCHEMA, _V10_SCHEMA, _V11_SCHEMA}
+    returned_loans = document["schema"] in {_V8_SCHEMA, _V9_SCHEMA, _V10_SCHEMA, _V11_SCHEMA}
     if finite_f64:
-        _audit_v10_f64_profile(document)
+        _audit_v10_f64_profile(document, schema=document["schema"])
     elif word_memory:
         _audit_v9_resource_profile(document, allow_chain=True)
     elif returned_loans:
@@ -295,6 +299,9 @@ def qualify_vm_call_depth(program, *, max_call_depth: int) -> dict:
         report["schema"] = "hepta.hia.vm-call-depth-budget.v4"
         report["profile"] = "allocation-free-finite-f64-synchronous-frames-v10"
         report["claims"]["finite_f64_adds_synchronous_frames"] = False
+        if document["schema"] == _V11_SCHEMA:
+            report["schema"] = "hepta.hia.vm-call-depth-budget.v5"
+            report["profile"] = "allocation-free-finite-f64-div-sqrt-synchronous-frames-v11"
     raw = json.dumps(report, sort_keys=True, separators=(",", ":"),
                      ensure_ascii=False, allow_nan=False).encode("utf-8")
     report["sha256"] = sha256(raw).hexdigest()
@@ -320,12 +327,12 @@ def analyze_static_budget(program, *, max_allocator_interactions=None,
     _limit(max_live_heap_bytes, "max_live_heap_bytes")
     checked = verify_program(program)
     document = checked.as_dict()
-    finite_f64 = document["schema"] == _V10_SCHEMA
-    word_memory = document["schema"] in {_V9_SCHEMA, _V10_SCHEMA}
-    returned_loans = document["schema"] in {_V8_SCHEMA, _V9_SCHEMA, _V10_SCHEMA}
+    finite_f64 = document["schema"] in {_V10_SCHEMA, _V11_SCHEMA}
+    word_memory = document["schema"] in {_V9_SCHEMA, _V10_SCHEMA, _V11_SCHEMA}
+    returned_loans = document["schema"] in {_V8_SCHEMA, _V9_SCHEMA, _V10_SCHEMA, _V11_SCHEMA}
     byte_v7 = document["schema"] == _V7_SCHEMA
     if finite_f64:
-        _audit_v10_f64_profile(document)
+        _audit_v10_f64_profile(document, schema=document["schema"])
     elif word_memory:
         _audit_v9_resource_profile(document, allow_chain=False)
     elif returned_loans:
@@ -406,6 +413,9 @@ def analyze_static_budget(program, *, max_allocator_interactions=None,
         result["profile"] = "acyclic-allocation-free-finite-f64-v10"
         result["claims"]["finite_f64_allocates_hia_payload"] = False
         result["claims"]["all_owned_heap_resources_excluded"] = True
+        if document["schema"] == _V11_SCHEMA:
+            result["schema"] = "hepta.hia.static-budget.v6"
+            result["profile"] = "acyclic-allocation-free-finite-f64-div-sqrt-v11"
     if max_live_heap_bytes is not None:
         result["limits"]["max_live_heap_bytes"] = max_live_heap_bytes
         result["claims"]["requested_live_payload_bytes_upper_bounded"] = True
@@ -452,7 +462,7 @@ def qualify_bounded_resources(program, *, limits: dict) -> dict:
     checked = verify_program(program)
     document = checked.as_dict()
     if (checked.structured_bytes is not None
-            or document["schema"] not in _ALLOWED_CORE_SCHEMAS | {_V8_SCHEMA, _V9_SCHEMA, _V10_SCHEMA}):
+            or document["schema"] not in _ALLOWED_CORE_SCHEMAS | {_V8_SCHEMA, _V9_SCHEMA, _V10_SCHEMA, _V11_SCHEMA}):
         _reject("E_HIA_BUDGET_PROFILE",
                 "bounded resources require explicit primitive v1..v6, byte-only v8/v9 or allocation-free f64 v10 Core")
     exports = document.get("exports")
@@ -511,6 +521,9 @@ def qualify_bounded_resources(program, *, limits: dict) -> dict:
     if document["schema"] == _V10_SCHEMA:
         report["schema"] = "hepta.hia.bounded-resources.v2"
         report["profile"] = "explicit-scalar-exports-acyclic-allocation-free-f64-v10"
+    if document["schema"] == _V11_SCHEMA:
+        report["schema"] = "hepta.hia.bounded-resources.v3"
+        report["profile"] = "explicit-scalar-exports-acyclic-allocation-free-f64-div-sqrt-v11"
     raw = json.dumps(report, sort_keys=True, separators=(",", ":"),
                      ensure_ascii=False, allow_nan=False).encode("utf-8")
     report["sha256"] = sha256(raw).hexdigest()

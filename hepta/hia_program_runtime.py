@@ -220,13 +220,18 @@ class _Machine:
         if op == "const":
             result = [attrs["value"]]
         elif op in {"f64.from_bits.checked", "f64.to_bits",
-                    "f64.add.rne.checked", "f64.mul.rne.checked"}:
-            from .hia_f64_reference import F64Trap, finite_bits, add_bits, mul_bits
+                    "f64.add.rne.checked", "f64.mul.rne.checked",
+                    "f64.div.rne.checked", "f64.sqrt.rne.checked"}:
+            from .hia_f64_reference import F64Trap, finite_bits, add_bits, mul_bits, div_bits, sqrt_bits
             try:
                 if op == "f64.add.rne.checked":
                     result = [add_bits(args[0], args[1])]
                 elif op == "f64.mul.rne.checked":
                     result = [mul_bits(args[0], args[1])]
+                elif op == "f64.div.rne.checked":
+                    result = [div_bits(args[0], args[1])]
+                elif op == "f64.sqrt.rne.checked":
+                    result = [sqrt_bits(args[0])]
                 else:
                     result = [finite_bits(args[0])]
             except F64Trap as exc:
