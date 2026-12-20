@@ -92,3 +92,9 @@ state of the complete physical action prefix. Arbitrary nested calls,
 recursion, external entry resources, traps, native machine calls, loading
 and ABI behavior remain outside the selected theorem. The corresponding
 general-refinement flags stay false. Evidence grants no execution authority.
+
+The separately checked [call-return endpoint bridge](HIA_OBSERVED_CALL_ENDPOINTS.md)
+adds that complete-State equality for every retained call with forwarded
+returns. It composes the original `Walk`, the same `CallReturns`, and this
+accepted-contract reflection without widening the general implementation
+refinement claims above.
