@@ -50,6 +50,23 @@ class _Bindings:
         self.layouts = {row["name"]: row for row in layouts}
         require(len(self.layouts) == len(layouts), "accepted resource layouts are not unique")
         self.lines = []
+        self.frame_proofs = {}
+
+    def frame_proof(self, layout, context):
+        """Reduce the accepted static frame once, for arbitrary name functions."""
+        name = layout["name"] + "_frame_names_equal"
+        frame = tuple(cap["name"] for cap in context["frame"])
+        if name not in self.frame_proofs:
+            self.frame_proofs[name] = frame
+            inputs = "[" + ", ".join("inputNames " + str(n) for n in frame) + "]"
+            outputs = "[" + ", ".join("outputNames " + str(n) for n in frame) + "]"
+            self.lines += [f"theorem {name} (inputNames outputNames : Nat → Nat)",
+                f"    (same : {inputs} = {outputs}) :",
+                f"    {layout['name']}.accepted.context.frame.map (fun c => inputNames c.name) =",
+                f"    {layout['name']}.accepted.context.frame.map (fun c => outputNames c.name) := by",
+                "  exact same"]
+        require(self.frame_proofs[name] == frame, "accepted layout changed its preserved frame")
+        return name
 
     def sample(self, observation, physical, returned, accepted, endpoint):
         index, calls = physical["index"], []
@@ -95,11 +112,13 @@ class _Bindings:
             original = binding["name"]
             input_names, output_names = before["proof"] + "_names", after["proof"] + "_names"
             body = "call_" + str(layout["block_index"]) + "_" + str(layout["context_index"]) + "_body"
+            frame = self.frame_proof(layout, context)
             self.lines += [f"theorem {name} : Bound {layout['name']}",
                 f"    {original}_callee_arguments {original}_caller_results {before_state} {after_state}",
                 f"    {input_names} {output_names} := by",
                 f"  exact ⟨{before['proof']}_injective, {after['proof']}_injective,",
-                f"    {before['proof']}_permutation, {after['proof']}_permutation, rfl, rfl, rfl, {body}⟩"]
+                f"    {before['proof']}_permutation, {after['proof']}_permutation, rfl, rfl, "
+                f"{frame} {input_names} {output_names} (by decide), {body}⟩"]
             calls.append({"name": call["name"], "binding_proof": name, "layout": layout["name"],
                 "reflection_proof": declaration["reflection_proof"], "source_body_proof": body,
                 "event": event, "callee_frame": binding["callee_frame"], "returned_event": call["event"],

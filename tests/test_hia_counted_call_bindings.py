@@ -45,6 +45,23 @@ class CallResourceBindingTests(unittest.TestCase):
         self.assertEqual(sum(s["resource_return_slots"] for s in self.manifest["samples"]), 42)
         self.assertFalse(self.manifest["general_checker_or_exporter_refinement_proved"])
 
+    def test_one_static_frame_bridge_retains_every_actual_name_pair(self):
+        self.assertEqual(self.proof.count("theorem declared_2_0_frame_names_equal "), 1)
+        self.assertIn("(same : [inputNames 5, inputNames 4] = [outputNames 5, outputNames 4])", self.proof)
+        for sample in self.manifest["samples"]:
+            for call in sample["calls"]:
+                self.assertIn(call["layout"] + "_frame_names_equal " + call["input_names"] + " "
+                              + call["output_names"] + " (by decide), " + call["source_body_proof"] + "⟩",
+                              self.proof)
+
+    def test_empty_call_sample_does_not_add_a_frame_obligation(self):
+        binding = bindings._Bindings(self.source, self.contracts["layouts"])
+        sample = binding.sample(self.observations[0], self.heap["samples"][0], self.returned["samples"][0],
+                                self.contracts["samples"][0], self.endpoints["samples"][0])
+        self.assertEqual(sample["calls"], [])
+        self.assertEqual(binding.frame_proofs, {})
+        self.assertFalse(any("_frame_names_equal" in line for line in binding.lines))
+
     def test_permuting_equal_permission_results_does_not_permute_their_slots(self):
         changed = deepcopy(self.heap["samples"][1]); call = self.manifest["samples"][1]["calls"][0]
         after = next(row for row in changed["checkpoints"] if row["proof"] == call["after_checkpoint"]["proof"])
