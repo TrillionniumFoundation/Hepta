@@ -11,8 +11,11 @@ RESOURCES=(tuple('docs/'+n for n in DISCOVERY_FILES)+NATIVE_SOURCE_FILES+SOURCE_
 SDIST_SUPPORT_FILES=(
     'tests/fixtures/hia_compiler_rename_reference.json.gz',
     'tests/fixtures/hia_selfhost_original_afe63724.hepta',
+    'docs/HIA_CAPABILITY_REGISTRY.json',
+    'docs/HIA_CAPABILITY_REGISTRY.md',
     'docs/HIA_NATIVE_SCALAR_LEAF_V1.md',
     'docs/HIA_NATIVE_SCALAR_LEAF_IMMEDIATES_V2.md',
+    'docs/HIA_NATIVE_SCALAR_LEAF_REUSE_V3.md',
     'docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md',
     'docs/HIA_ARM64_LINKED_FUNCTION_V1.md',
     'tests/fixtures/hia_arm64_linked_retained.json.gz',
@@ -145,6 +148,7 @@ class AgentInstalledResourceSourceTests(unittest.TestCase):
         self.assertEqual(SCALAR_LEAF_BUILD_FILES,(
             'examples/hia_bootstrap/scalar_leaf_native.hepta',
             'examples/hia_bootstrap/scalar_leaf_immediates_native.hepta',
+            'examples/hia_bootstrap/scalar_leaf_reuse_native.hepta',
         ))
         self.assertTrue(set(SCALAR_LEAF_BUILD_FILES).isdisjoint((*NATIVE_SOURCE_FILES,*SOURCE_BUILD_FILES,*COMPILER_BUILD_FILES)))
         self.assertTrue(set(COMPILER_BUILD_FILES).isdisjoint(

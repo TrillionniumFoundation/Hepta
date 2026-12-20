@@ -137,6 +137,7 @@ COMPILER_BUILD_FILES = (
 SCALAR_LEAF_BUILD_FILES = (
     'examples/hia_bootstrap/scalar_leaf_native.hepta',
     'examples/hia_bootstrap/scalar_leaf_immediates_native.hepta',
+    'examples/hia_bootstrap/scalar_leaf_reuse_native.hepta',
 )
 
 # Complete multi-image backend source and typed ABI resources.

@@ -73,13 +73,14 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_final_image
       - name: Explicit ARM64 object proof selection and non-solving custody controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls tests.test_hia_arm64_pie_validation.Arm64PieSourceTests
-      - name: Explicit candidate selections, retained ARM64 bytes and native leaf v2 source controls
+      - name: Explicit candidate selections, retained ARM64 bytes and native leaf v2/v3 source controls
         run: >-
           python -B tools/run_hia_unittest_gate.py
           tests.test_hia_candidate_preflight
           tests.test_hia_discovery_resource_probe
           tests.test_hia_arm64_scalar_subjects
           tests.test_hia_scalar_leaf_immediates_native.NativeImmediateSourceTests
+          tests.test_hia_scalar_leaf_reuse_native.NativeReuseSourceTests
       - name: Explicit scalar leaf reuse admission and fixed timing source controls
         run: >-
           python -B tools/run_hia_unittest_gate.py
@@ -567,11 +568,13 @@ jobs:
         env:
           HEPTA_HIA_SOURCE_BUILD_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_LEAF_V2_EVIDENCE: ${{ runner.temp }}/hia-leaf-v2-fixture
+          HEPTA_HIA_LEAF_V3_EVIDENCE: ${{ runner.temp }}/hia-leaf-v3-fixture
         run: >-
           python -B tools/run_hia_unittest_gate.py
           tests.test_hia_scalar_leaf_native
           tests.test_hia_scalar_leaf_frame_native
           tests.test_hia_scalar_leaf_immediates_native
+          tests.test_hia_scalar_leaf_reuse_native
           tests.test_hia_agent_native_scalar_leaf
       - name: Native applications and actual Core memory controls
         run: |

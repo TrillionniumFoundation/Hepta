@@ -1818,6 +1818,80 @@
     "wire_magic": "HIALFV02",
     "workspace_bytes": 4096
   },
+  "native_scalar_leaf_reuse": {
+    "abi_registers": {
+      "parameter": "rdi",
+      "result": "rax"
+    },
+    "constant_forms": [
+      "materialize64",
+      "embedded_only"
+    ],
+    "final_full_rax_mask": 255,
+    "hosted_owners": [
+      "public Core admission",
+      "explicit-plan representation serialization",
+      "source and executable custody",
+      "build and installation"
+    ],
+    "immediate_operations": [
+      "int.add.wrap",
+      "int.sub.wrap",
+      "bit.and",
+      "bit.or",
+      "bit.xor"
+    ],
+    "independent_final_byte_proof_required_before_execution": true,
+    "manifest_schema": "hepta.hia.native-scalar-leaf-producer.v3",
+    "maximum_operations": 64,
+    "mcp_profile_added_or_default_changed": false,
+    "native_owners": [
+      "frame, exact ABI and form admission",
+      "complete last-use scan",
+      "explicit dying-LHS and lifetime endpoint admission",
+      "all embedded-constant uses",
+      "instruction and ELF bytes"
+    ],
+    "operand_reuse": [
+      "copy_lhs",
+      "reuse_dying_lhs"
+    ],
+    "operation_forms": [
+      "register",
+      "rhs_simm8",
+      "rhs_simm32"
+    ],
+    "output_bytes": 4096,
+    "plan_schema": "hepta.hia.scalar-leaf-plan.v3",
+    "plan_search_or_register_allocation": false,
+    "profile": "hepta.hia.native-pure-u8-leaf-producer.x86_64.v3",
+    "reuse_condition": "destination equals LHS register and this operation is its actual last use",
+    "scalar_instruction_profile": "hia.safe-core.pure-u8-scalar-leaf.abi-reuse.v1",
+    "selection": "separate explicit API and v3 operator manifest; v1/v2 unchanged",
+    "signed_immediate_literal_ranges": {
+      "rhs_simm32": [
+        0,
+        255
+      ],
+      "rhs_simm8": [
+        0,
+        127
+      ]
+    },
+    "source": "examples/hia_bootstrap/scalar_leaf_reuse_native.hepta",
+    "support_declaration_is_execution_evidence": false,
+    "target": "x86_64-unknown-linux-gnu",
+    "value_registers": [
+      "rax",
+      "rdx",
+      "rdi",
+      "r8",
+      "r9"
+    ],
+    "whole_compiler_soundness_or_performance_superiority_proved": false,
+    "wire_magic": "HIALFV03",
+    "workspace_bytes": 4096
+  },
   "native_slot_ledger": {
     "acquire_and_release_transactions": "original local-consumer transactions",
     "adoption_and_rollback_transaction": "same original connection as the request effect and completed response",
@@ -2256,10 +2330,10 @@
       "stdin/stdout descriptor contracts"
     ],
     "files": {
-      ".github/workflows/hia-core.yml": "e69bffc5412bf886749fbf4226d0268b4e49a93ae1e429fc4e25b54d5bd7aa10",
+      ".github/workflows/hia-core.yml": "393f48020a0420ae519e07bbbb90a100483558719fbe33f1fa0584e23a1a0fc0",
       ".github/workflows/hia-formal.yml": "3a5a8e14a55097bcab1c35a751b0a9ea58313fb39f628b501e29040df2a09b3b",
       ".github/workflows/hia-ndu-feedback.yml": "97807c4266faf651b7d9e8467521d36e4119a1a3a5dd80a90e8045d3bbe36d94",
-      "MANIFEST.in": "95a4c3a83f5ecc37fff0c30aeb7e552a01ee0cf19f2d7d79b42ef64bdb92bf3c",
+      "MANIFEST.in": "00c216ed3057c9213556f1b2661eaeaa699dab6e0bb5fab0ba225741e5ac6d11",
       "README.md": "3196bec42036326655912e2cc6a94e3770e9da33f6d99460e6f109b1181ff2a7",
       "benchmarks/hia_agent_repository_maintenance/PROTOCOL.json": "a868c12fb48821aaa3335115253e30c2835ffb22a66a2234ef242af23a6e9a67",
       "benchmarks/hia_scalar_abi_reuse/PROTOCOL.json": "0667ca0b06cbc21ff4e34995a98611872ddb911e7598e6aabcc75c6910317109",
@@ -2368,7 +2442,7 @@
       "docs/HIA_MACHINE_PLAN_NATIVE.md": "5ce6289e56b278545ceb6ce59affcb4c9e23da3408c7895a27b4f4d967636702",
       "docs/HIA_MACHINE_STATE_NATIVE.md": "af874924686da7f5629fc484d00ef28101b4887d53be40c7056f7d0ea94f402c",
       "docs/HIA_MCP_CURRENT_AUTHORS_V1.md": "358aa5d2c892b65c12f40281c00cf7379b08f34584ac3b63cb653230b981597f",
-      "docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json": "f8100d89afdd807707c32a7777a16064501bec4e96146a2b916c97ae46a5c209",
+      "docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json": "3ec412bdc693cca154e981d39ba0f12694b46229f7c874df54a3bf1464b848cf",
       "docs/HIA_NATIVE_BYTE_ABI_OBSERVER.md": "2105b8a01fc6bb42536ef7b9e5c95d4274f79e4b44cf6cbc476f94c1da45c7ed",
       "docs/HIA_NATIVE_CLI_CONTROL_RECOVERY_20261111.md": "fb6fd97dd8394698452cab0b7d47d8a254a7846a0ec2e0c5e62b775e5f698982",
       "docs/HIA_NATIVE_CONTINUATION_ABI.json": "8a40d54ce0294f129794d03b8fefd0f60dbb526d524dbcef08bcc041ec43556a",
@@ -2377,6 +2451,7 @@
       "docs/HIA_NATIVE_HELPER_WORKER.md": "252e4474c02235cc2e65146d2eff57ef85fe2406656564616e3ca1def63d879c",
       "docs/HIA_NATIVE_INSTALLED_SOURCE_BINDINGS.md": "0077c191e7ca2dd7cfddcc09fbffbc6f44c5ddd50ad4fecaed2e44f12ae04d21",
       "docs/HIA_NATIVE_SCALAR_LEAF_IMMEDIATES_V2.md": "225cf79108072901c9568ffd3145878ed201059833ea35943950fa9765c4d5b4",
+      "docs/HIA_NATIVE_SCALAR_LEAF_REUSE_V3.md": "ccc39172917f42ce72e644906a109e94ee479797cc29fa775e57e7c7f08a57cf",
       "docs/HIA_NATIVE_SCALAR_LEAF_V1.md": "cfb6cf5a55046eb3467193182d5632e6559b9cb9cda6489303f89da3d37cf269",
       "docs/HIA_NATIVE_SOURCE_BUILD.md": "091193507e43d33292cd5a6ca62e8ee176eabd320950a5d7f8f84d667e579255",
       "docs/HIA_NATIVE_STORE_CURRENT.md": "b963e1d8eb8ab24a19c5733bb289d4950aaf030a9a37a5e0215514fb65a1f01d",
@@ -2404,7 +2479,7 @@
       "docs/HIA_SCALAR_RECORD_PIPELINE_SOURCE_V1.md": "c0dc0f4541b8f10ed5e478d508b28950987a791f9588e07d8027ee5339bb6def",
       "docs/HIA_SELFHOST_COLD_FAILURE_EVIDENCE.md": "edf37656eda4c298e0547e5365a42be55e7424121c3d940e7fcb3f3a108cc067",
       "docs/HIA_SELFHOST_KEYWORD_MODULES_V1.md": "cbe07118f463ce9beb0519fce41942de0f0220d2877072cc904d8fbcbaf32f7a",
-      "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json": "09a9b3f363c3e9fa0bd234dd6b118e07fc8baa0a4ff1f248f187b91a8ce1ddf5",
+      "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json": "b7c0ca44f9d4575ddac4fe9ff6215181909d178d8e9696d5d1de13f72d57ece4",
       "docs/HIA_SELFHOST_OWNED_EXEC.md": "f3d3a4be8a4af2b00f959aeb0d85be3a6bc82d3f58711c5ac7a921c019199be9",
       "docs/HIA_SELFHOST_SCALAR_SHARED_V1.md": "4642e6e3de881c17f3a400629f11df21ace932d1308dfeb93c8c61a6ac334c65",
       "docs/HIA_SELF_HOSTING_CORE.md": "b1d4114cb30e6923c4ae697e9e7b2c60801c3986a81a667b29673ee0238a4007",
@@ -2688,6 +2763,7 @@
       "examples/hia_bootstrap/scalar_helper_module_object.hepta": "f6dbb33714161ed426c61c2fa9a038d3c5d564244268d18728f77a403956a358",
       "examples/hia_bootstrap/scalar_leaf_immediates_native.hepta": "387f9b0926230dadfbfcbcce74dadb2f2483686e0b773964db4c2f113e91d2c3",
       "examples/hia_bootstrap/scalar_leaf_native.hepta": "c1b6c962cce3d4cf3e1c393bdc167365020947597ea7cf4c2c96619b914f3d6a",
+      "examples/hia_bootstrap/scalar_leaf_reuse_native.hepta": "f85c83ee161b93d5510331cf8ec32b32d29a19687bb196ee8d3250b822441491",
       "examples/hia_bootstrap/scalar_module_object.hepta": "719f45ae43ffade84f94c86e496e9fa2db2b22394838b726d703d8ed210473a6",
       "examples/hia_bootstrap/selfhost.hepta": "0f2f35cba7617193addf33b8a105908d370e873d395ac72a3e6ecfb245bed2da",
       "examples/hia_bootstrap/selfhost_keyword_bundle_packer.hepta": "c855f54dccfc891d584afe075eaa2ee49258ae8605bad1c42039f056c40378c0",
@@ -2762,7 +2838,7 @@
       "hepta/hia_agent_binary64_native.py": "a753fcd6ecc58cf9517715a41c350d3ef0d1361b56aaf7d74007f914d58adcb1",
       "hepta/hia_agent_buffers.py": "e71239529e0900c2efed0cbeecfacb308690de2b46bdcef4f7b122d3bf5695b3",
       "hepta/hia_agent_candidate_native.py": "a61452a75d55b9b155d6fbe91b78b8060b2fd1c44187af2fbb384f6f0daa43e1",
-      "hepta/hia_agent_contract.py": "5079770e4f078d8c9053b7b7ceba871127376d1957649a3af0936030e5848b05",
+      "hepta/hia_agent_contract.py": "5cb0ac6bc625afad9c25f877bae749a11aa570de692f661ca7a1e8ebf63598c2",
       "hepta/hia_agent_data_json_native.py": "1a1539bd66536aa118ce36ae817d17a716a6a2cde60a05d1524c5b42271bf505",
       "hepta/hia_agent_exec.py": "05ff21ed82659d6830450e1d000dbbd7f72f5baf65b5d3b0725638fcb864b93b",
       "hepta/hia_agent_identity_native.py": "3756a7d6e524ac7455746431c22d380921d373981eebf18e3f3657f9794fa1fc",
@@ -2995,6 +3071,8 @@
       "hepta/hia_scalar_leaf_native.py": "63dfe567c38d6a52f936d9faa724383ecd39bfeab3d5045ffdac8196d2836a43",
       "hepta/hia_scalar_leaf_native_shared.py": "e2870c65129451ba5d228004a5f88a78ac727d8e90adcb2cfbd1ef35073879be",
       "hepta/hia_scalar_leaf_protocol.py": "c87d5fb7ddb0eaab6f72d0f4bb52b1d3343610afac6bbe0f9a88fd8a798afbc1",
+      "hepta/hia_scalar_leaf_reuse_native.py": "6dd22814a0fea140906236b639dbcf9eba183e8700027c436b7dfeaa0ad4fb8f",
+      "hepta/hia_scalar_leaf_reuse_protocol.py": "d64226f65df13da2afd9ab336b3f7cdadc046a692bc8c3526eecb999472cb092",
       "hepta/hia_scalar_lowering_check.py": "ce622a85751a8108babf2eda2286eb7ca5fb9ac3b3ebee06cd5552fea59e181b",
       "hepta/hia_scalar_module_object_native.py": "f99dda3a5b4c0a9f62f5e8ff6a4db254a97a844f6b855c89afcad1a7e395d39a",
       "hepta/hia_scalar_modules.py": "6ace9384a161c756bbaa6412964d4078ce6c7ce35bc5c69f5a70ce573bfc016b",
@@ -3127,7 +3205,7 @@
       "tests/test_hia_agent_hosted_scalar_producer.py": "5c6c348b4c5251d68c58b5ae3b29fed939f0bd8a03e1e1c9588aa06cc00f060a",
       "tests/test_hia_agent_identity_native.py": "c1897d3aa30e86860453a8cd6e145fc1f2ac6e7576e78f53dce659110d5aa6da",
       "tests/test_hia_agent_identity_source_binding.py": "889a761ff859ea8416960d73d5b2ac3482468a599fdfd30006a24d094b6d9db9",
-      "tests/test_hia_agent_installed_resources.py": "27876bd396dba7adcbc020de2cf4544cbf872e850084f1671be0b1587ab00888",
+      "tests/test_hia_agent_installed_resources.py": "617af0b19b550352c81c549bd0c3ece4ec2418af720fc1d9a2c35544cc2260a6",
       "tests/test_hia_agent_journal_native.py": "bd028fc7637ea5892f3d2bcdf096a333a7d5aaddcee0c1ec06531812df4b3207",
       "tests/test_hia_agent_macro_policy.py": "a110e45d6cae89919d2ac05d69e6d6b6cf1062cfe9f4ea3afddd41f5be9ff38e",
       "tests/test_hia_agent_native_lease_snapshot.py": "476e49225ad1b2215f08323079f3521b5b9dbcdb33edc8b619013f426643e823",
@@ -3355,6 +3433,7 @@
       "tests/test_hia_scalar_leaf_immediates_native.py": "65456a207519bbe3f9240ad63e461fd7f9993c7ed7e0e8db0709fd9b26250d55",
       "tests/test_hia_scalar_leaf_native.py": "61d7f3e635340322bded513ecf8913dc8d66a7e3d29bb2ecd27439f6829f7fc1",
       "tests/test_hia_scalar_leaf_reuse.py": "ce006603f2a793f81f994f6a2da8693488afabc3ccf4717c50e9b6335ee76883",
+      "tests/test_hia_scalar_leaf_reuse_native.py": "500174ef0ab5e1dc13d4f3bf6694a899f9a45536ce04b8ea1423555b1b4eb26b",
       "tests/test_hia_scalar_modules_native.py": "7abe99e54bfec93b65676f54f1fedc301131a39e301fefbdeac65cb15c539288",
       "tests/test_hia_scalar_record_pipeline_source.py": "7d9dce1f5c6c935b5018a926c113f42cace4483bff90601046febac757074b11",
       "tests/test_hia_selfhost.py": "e0a4b86a5762799fe2b3867c1c4ddb71afb4b1f93130ef3a1283a8af8c1e61bb",
@@ -3504,6 +3583,7 @@
       "tools/build_hia_scalar_helper_module_object.py": "d86a63a400196436d0324b7f7bc8c3bdb80f587990e539c10f9a0ea5006c472f",
       "tools/build_hia_scalar_leaf_immediates_native.py": "fc2e6d666da3d536e913b839e78b040deac091fd4a735533e69b4a180630168a",
       "tools/build_hia_scalar_leaf_native.py": "d824e6b79017eb7b5406ffce2919018b04f3f2859d15e1acdba52462374aaf61",
+      "tools/build_hia_scalar_leaf_reuse_native.py": "50fa5de94b57a56a1df9af306f63a8ae08233ac570531c2b4ee535a02706182b",
       "tools/build_hia_scalar_module_object.py": "f7c3d6ff685487f2492bc127dd544aec7e661a609ec939dd691bd11e9be81bd2",
       "tools/build_hia_selfhost_keyword_bundle.py": "ba3d2aafe0e222fa9de39ed64523fb38dadc0fae95b0cccde78d6c823c687a71",
       "tools/build_hia_sha256.py": "71cab14350e2c6d46a2724f97e7a44ed7ab76ef0049ae189a975080f8b06e04c",
@@ -3687,6 +3767,7 @@
       "tools/generate_hia_scalar_helper_module_object.py": "72bb87e879b90f854f015d55d1ab964c8a059cca7210ce633479ead9b95ad49b",
       "tools/generate_hia_scalar_leaf_immediates_native.py": "7dce63760a6114ccd72980c59877ee85bc20b82a218bab247b84ed12b8920d34",
       "tools/generate_hia_scalar_leaf_native.py": "37dbb70ef1945d671549e8172414d3f61a59d22083b9d2f727c0832220be042a",
+      "tools/generate_hia_scalar_leaf_reuse_native.py": "d8cb3c980f99f1f1c683122d19d3dc0e153943eedc45f17735b3c2899e24113c",
       "tools/generate_hia_scalar_module_object.py": "6929a228666a38ef98ce77039702d847b9af31dee8e84c8f329a5e4e219127e9",
       "tools/generate_hia_selfhost.py": "e79abd9476cf9f1a331ee5779658651846483901099870aa00209d09bdb14af6",
       "tools/generate_hia_selfhost_contract.py": "fa752ad75b91575419f6a389049f17a171abbb3647e2a4a0ad0bd334dd7ba980",
@@ -3760,6 +3841,7 @@
       "tools/hia_retirement_open_syscalls.S": "eac7e813128cd17f941467023d6c43c64650c094cb2d9a6aa56f05d75449a763",
       "tools/hia_scalar_leaf_immediates_policy.py": "d1d2ca36929ed114500607322d78562e4f1f4b87b9a628e227c5b8e0ff649cde",
       "tools/hia_scalar_leaf_native_policy.py": "f5631a47b88afd00bf48f51067d5193e0eb9fdccccb517ac45e69d85e136c41a",
+      "tools/hia_scalar_leaf_reuse_policy.py": "3677df70ee416f84690e3bf0ec737d864089575d03c596f7a27fe707c43d1c56",
       "tools/hia_scalar_record_pipeline_child.py": "717de1af612b441811410704a87b6b34989844553b9639ee763e29ec11b15d42",
       "tools/hia_selfhost_batch.py": "fc01acd708ce1cdbdf1a4798cab6af5e4d6338f32a8b1efecbe232f4c5104aed",
       "tools/hia_selfhost_bulk.py": "076a2cd18fe0594957523343ff862a2a355a32cc417958eedca4f964ea23b661",
@@ -3775,7 +3857,7 @@
       "tools/hia_selfhost_cli.py": "bad278f878746841f284a290bcaef473b309b4eb13ef126f81e7de0c88c6d02f",
       "tools/hia_selfhost_cli_child.py": "4dbd920f7ce5feea3468dd519b22fcaec24637333659c3522969f8bee304752c",
       "tools/hia_selfhost_compiler_observation.py": "942a546780e401048511f0da768ac28ff154a5b92413f70cec728899afb1f758",
-      "tools/hia_selfhost_contract.py": "0b436bdf78e42b055af14699840757df129dd328ccabd4c11223ef454c54b61c",
+      "tools/hia_selfhost_contract.py": "b89882a55f9944ca92d0cbbd91106479056067435af856ccddd414c93b756e05",
       "tools/hia_selfhost_effects.py": "f4b0724bc8aa756e5a2e640bc25e7fd25bd8541512835cef6e161df519bf0a6d",
       "tools/hia_selfhost_exports.py": "d429d405c30cdfda9c9ed8141591c9803cf2a5670459d7eecf34e85230537382",
       "tools/hia_selfhost_exports_cases.py": "c5cc5b4aeefcdb639b34c103fb057a6a167ee48080e9ff0f024b1c6cf7a8687c",
