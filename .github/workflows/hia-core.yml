@@ -138,6 +138,8 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_program_selfhost_deadline
       - name: Macro planning identity, final budget and campaign replay controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_macro_policy tests.test_hia_macro_strong_control tests.test_hia_macro_campaign
+      - name: Scalar stop decision roundtrip and refusal controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_scalar_stop_qualification.Source
       - name: Explicit compiler-source decision threading and independent semantics
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_authoring_cfg tests.test_hia_authoring_cfg_cli tests.test_hia_authoring_cfg_review
       - name: Core source and independent reference controls
