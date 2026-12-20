@@ -14,6 +14,8 @@ from tools import hia_counted_resource_observation as physical
 from tools import hia_counted_observed_heap as heap
 from tools import hia_counted_memory_events as memory
 from tools import qualify_hia_memory_events as memory_controls
+from tools import hia_counted_return_events as return_events
+from tools import qualify_hia_return_events as return_controls
 from tools.qualify_hia_observed_complete import SCALAR_RETURN_CASE
 from tools.qualify_hia_capability_trace import run_lean
 
@@ -21,7 +23,9 @@ SOURCE_FILES = (heap.MODEL_PATH, "tools/hia_counted_resource_observation.py",
     "tools/hia_counted_resource_witness.py", "tools/hia_counted_observed_heap.py",
     "tools/qualify_hia_observed_heap.py", "tests/test_hia_counted_resource_observation.py",
     memory.MODEL_PATH, "tools/hia_counted_memory_events.py", "tools/qualify_hia_memory_events.py",
-    "tests/test_hia_counted_memory_events.py")
+    "tests/test_hia_counted_memory_events.py", return_events.MODEL_PATH, return_events.WALK_MODEL_PATH,
+    "tools/hia_counted_return_events.py", "tools/qualify_hia_return_events.py",
+    "tests/test_hia_counted_return_events.py")
 
 def _prefix(proof, name):
     lines = proof.splitlines()
@@ -156,27 +160,33 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
         scalar_proof, scalar_manifest = complete.export(source, scalar)
         physical_proof, physical_manifest = heap.export(source, observations, complete_manifest=scalar_manifest)
         memory_proof, memory_manifest = memory.export(source, observations, scalar_manifest, physical_manifest)
+        return_proof, return_manifest = return_events.export(source, observations, scalar_manifest, physical_manifest, memory_manifest)
         original_complete_manifests.append(scalar_manifest)
         proof = (render(source) + "\n" + vm.render(source, scalar) + "\n" + scalar_proof + "\n"
-                 + physical_proof + "\n" + memory_proof)
+                 + physical_proof + "\n" + memory_proof + "\n" + return_proof)
         require(len(proof.encode()) <= 2 << 20, "same-run heap proof exceeds the original two MiB bound")
         path = case / "same-run-complete-and-heap.lean"
         proof_fact = retain_bytes(path, proof.encode(), retained)
         complete_fact = retain_json(case / "complete-bridge.json", scalar_manifest, retained)
         heap_fact = retain_json(case / "physical-bridge.json", physical_manifest, retained)
         memory_fact = retain_json(case / "memory-event-bridge.json", memory_manifest, retained)
+        return_fact = retain_json(case / "returned-loan-bridge.json", return_manifest, retained)
         start = time.monotonic(); process = run_lean(lean, path); elapsed = time.monotonic() - start
         process_fact = retain_json(case / "process.json", process, retained)
         require(process["returncode"] == 0 and not process["timed_out"], "same-run original kernel refused physical heap witness: " + label)
         log = process["stdout"] + process["stderr"]
         result["cases"].append({"label": label, "source": source["source"], "actual_runs": facts,
-            "complete_bridge": complete_fact, "physical_bridge": heap_fact, "memory_event_bridge": memory_fact, "proof": proof_fact,
+            "complete_bridge": complete_fact, "physical_bridge": heap_fact, "memory_event_bridge": memory_fact,
+            "returned_loan_bridge": return_fact, "proof": proof_fact,
             "process": process_fact, "kernel_seconds": elapsed,
             "resource_heap_model_theorems": dependencies(log, prefix="HiaObservedResourceHeap", expected=heap.MODEL_THEOREMS),
             "finite_physical_theorems": dependencies(log, prefix="HiaActualObservedHeap",
                 expected=heap.THEOREMS | {"observed_same_run_complete_and_heap"}),
             "memory_event_model_theorems": dependencies(log, prefix="HiaObservedMemoryEvents", expected=memory.MODEL_THEOREMS),
             "finite_memory_coupling_theorems": dependencies(log, prefix="HiaActualMemoryEvents", expected=memory.THEOREMS),
+            "physical_prefix_model_theorems": dependencies(log, prefix="HiaObservedMemoryWalk", expected=return_events.WALK_MODEL_THEOREMS),
+            "returned_loan_model_theorems": dependencies(log, prefix="HiaObservedReturnedLoans", expected=return_events.MODEL_THEOREMS),
+            "finite_returned_loan_coupling_theorems": dependencies(log, prefix="HiaActualReturnedLoans", expected=return_events.THEOREMS),
             "kernel_checked": True})
         retain_json(directory / "progress.json", result, retained)
 
@@ -214,11 +224,17 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
         lean, directory / "memory-refusals", all_sources[0], original_observations[0],
         original_complete_manifests[0], retained,
         retain_bytes=retain_bytes, retain_json=retain_json, dependencies=dependencies)
+    result["returned_loan_refusal_controls"] = return_controls.qualify_negatives(
+        lean, directory / "returned-loan-refusals", all_sources[0], original_observations[0],
+        original_complete_manifests[0], retained,
+        retain_bytes=retain_bytes, retain_json=retain_json, dependencies=dependencies)
     result.update(finite_original_vm_bytes_and_loan_states_kernel_checked=True,
                   selected_resource_heap_walk_preservation_kernel_checked=True,
                   same_run_complete_and_observed_heap_kernel_checked=True,
                   actual_returned_loan_identities_kernel_checked=True,
                   caller_checker_checkpoints_injectively_match_actual_resources=True,
                   all_original_buffer_load_store_events_kernel_coupled=True,
-                  complete_scalar_slots_and_physical_walk_indices_kernel_coupled=True)
+                  complete_scalar_slots_and_physical_walk_indices_kernel_coupled=True,
+                  all_original_forwarded_returns_kernel_coupled=True,
+                  returned_loan_origins_actions_and_single_slot_updates_kernel_coupled=True)
     return result

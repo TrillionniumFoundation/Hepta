@@ -112,6 +112,13 @@ slot range. Its complete origin, permission, construction timing and physical
 meaning still depend on the preceding resource observer, validator and
 heap-walk proof. `TraceAligned` alone is not a theorem of return semantics.
 
+The additional finite relation in
+[`HIA_OBSERVED_RETURNED_LOANS.md`](HIA_OBSERVED_RETURNED_LOANS.md) checks these
+forwarded-return boundaries in the same full qualification proof. It binds
+the accepted origin slot, actual parent, mutable/read borrow action, physical
+prefix and sequential single-slot return-value update. The original
+`TraceAligned` relation and all byte-event obligations remain unchanged.
+
 Each `Coupled` occurrence additionally requires:
 
 - The source event at its original tick index has the specified byte
