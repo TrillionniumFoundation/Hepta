@@ -3,12 +3,15 @@ from __future__ import annotations
 
 import argparse
 import ast
-from contextlib import ExitStack, redirect_stderr, redirect_stdout
+import base64
+import csv
+from contextlib import ExitStack, contextmanager, redirect_stderr, redirect_stdout
 import ctypes
 from hashlib import sha256
 import io
 import json
 import os
+import platform
 from pathlib import Path
 import shutil
 import stat
@@ -16,6 +19,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import threading
 from types import SimpleNamespace
 import unittest
 import zipfile
@@ -1157,6 +1161,282 @@ print(json.dumps({"schema":"hepta.hia.cli-installed-execution.v1",
 
 def _q(buffer, offset):
     return struct.unpack_from("<Q", buffer, offset)[0]
+
+
+class HostDefaultCliTests(unittest.TestCase):
+    """Host routing only; imported implementations are real, native execution is prohibited."""
+    PROFILES = (((3, 12, 14), 312), ((3, 14, 4), 314), ((3, 14, 10), 31410))
+
+    def setUp(self):
+        from hepta import hia_default_native, hia_default_native_pin
+        from hepta import hia_native_helpers, hia_cli_native, hia_json_preflight_native
+        self.defaults, self.pin = hia_default_native, hia_default_native_pin
+        self.helpers, self.native = hia_native_helpers, hia_cli_native
+        self.temporary = tempfile.TemporaryDirectory(prefix="hia-cli-host-routing-")
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        package = self.root / "hepta"
+        package.mkdir()
+        (package / "hia_default_native_pin.py").write_bytes(self.defaults.render_pin(None))
+        anchor = package / "hia_default_native.py"
+        anchor.write_bytes(Path(self.defaults.__file__).read_bytes())
+        self.context = ExitStack()
+        self.addCleanup(self.context.close)
+        self.context.enter_context(self.clean_environment())
+        self.context.enter_context(self.ordinary_locale())
+        # Change only package-location and pin-data inputs. No Hepta module,
+        # dispatch, capture, manifest-parser or RECORD implementation is replaced.
+        self.context.enter_context(patch.object(self.defaults, "__file__", str(anchor)))
+        self.context.enter_context(patch.object(self.pin, "RELEASE_PIN", None))
+        self.loads = self.context.enter_context(patch.object(
+            self.native, "_load_manifest",
+            side_effect=AssertionError("host routing tests prohibit native image loading")))
+        self.image_init = self.context.enter_context(patch.object(
+            hia_json_preflight_native.NativeHiaJsonImage, "__init__",
+            side_effect=AssertionError("host routing tests prohibit native image construction")))
+
+    def tearDown(self):
+        self.loads.assert_not_called()
+        self.image_init.assert_not_called()
+
+    @contextmanager
+    def observed_version(self, value, implementation="cpython"):
+        # Runtime observations only; this does not qualify three real interpreters.
+        facts = dict(vars(sys.implementation))
+        facts["name"] = implementation
+        with patch.object(sys, "version_info", value), patch.object(
+                sys, "implementation", SimpleNamespace(**facts)):
+            yield
+
+    @contextmanager
+    def clean_environment(self, **values):
+        replacements = dict(ENVIRONMENT)
+        replacements.update(values)
+        keys = set(replacements) | {name for name in os.environ if name.startswith("HEPTA_HIA_")}
+        absent = object()
+        previous = {name: os.environ.get(name, absent) for name in keys}
+        try:
+            for name in keys:
+                if name in replacements:
+                    os.environ[name] = replacements[name]
+                else:
+                    os.environ.pop(name, None)
+            yield
+        finally:
+            for name, value in previous.items():
+                if value is absent:
+                    os.environ.pop(name, None)
+                else:
+                    os.environ[name] = value
+
+    @contextmanager
+    def ordinary_locale(self):
+        import gettext
+        saved = gettext.textdomain()
+        domain = "hia-host-unit-empty-domain"
+        old_binding = gettext.bindtextdomain(domain)
+        with tempfile.TemporaryDirectory(prefix="hia-host-unit-locale-") as folder:
+            gettext.textdomain(domain)
+            gettext.bindtextdomain(domain, folder)
+            try:
+                with patch.object(argparse, "_", gettext.gettext), patch.object(
+                        argparse, "ngettext", gettext.ngettext):
+                    yield
+            finally:
+                gettext.textdomain(saved)
+                gettext.bindtextdomain(domain, old_binding)
+
+    @contextmanager
+    def corrupt_pin(self):
+        path = self.root / "hepta/hia_default_native_pin.py"
+        before = path.read_bytes()
+        path.write_bytes(before + b"# intentional data-corruption fixture\n")
+        try:
+            yield
+        finally:
+            path.write_bytes(before)
+
+    @contextmanager
+    def package_pin(self, manifest_raw, expected):
+        """Real legacy pin/RECORD data for rejection routing, never qualification.
+
+        Unused declaration fields are syntactic fixture values. No cold report,
+        source closure, native image, wheel build or release is represented as valid.
+        """
+        if (platform.system() != "Linux" or platform.machine() != "x86_64"
+                or ctypes.sizeof(ctypes.c_void_p) != 8):
+            raise unittest.SkipTest("legacy candidate custody requires Linux x86-64")
+        package = self.root / "hepta"
+        pin_path = package / "hia_default_native_pin.py"
+        before = pin_path.read_bytes()
+        data = package / "_data"
+        dist = self.root / ("hia_core-" + cli.__version__ + ".dist-info")
+        if data.exists() or dist.exists():
+            raise AssertionError("fixture must begin without installed resources")
+        manifest_path = package / self.defaults.CLI_BUNDLE_RESOURCE
+        manifest_path.parent.mkdir(parents=True)
+        manifest_path.write_bytes(manifest_raw)
+        bundle_path = package / self.defaults.BUNDLE_RESOURCE
+        bundle_path.parent.mkdir(parents=True)
+        bundle_raw = b"{}\n"
+        bundle_path.write_bytes(bundle_raw)
+        value = (self.defaults.PIN_SCHEMA, self.defaults.TARGET, self.defaults.BUNDLE_RESOURCE,
+                 sha256(bundle_raw).hexdigest(), self.defaults.SCOPES[0],
+                 "a" * 64, "b" * 64, "c" * 64, expected)
+        declaration = self.defaults.render_pin(value)
+        pin_path.write_bytes(declaration)
+        dist.mkdir()
+        def row(name, raw):
+            digest = base64.urlsafe_b64encode(sha256(raw).digest()).rstrip(b"=").decode()
+            return [name, "sha256=" + digest, str(len(raw))]
+        with (dist / "RECORD").open("w", newline="") as stream:
+            csv.writer(stream).writerows([
+                row("hepta/hia_default_native_pin.py", declaration),
+                row("hepta/" + self.defaults.BUNDLE_RESOURCE, bundle_raw),
+            ])
+        try:
+            with patch.object(self.pin, "RELEASE_PIN", value):
+                yield manifest_path
+        finally:
+            pin_path.write_bytes(before)
+            shutil.rmtree(data)
+            shutil.rmtree(dist)
+
+    def call_outcome(self, function, argv):
+        output, errors = io.StringIO(), io.StringIO()
+        with redirect_stdout(output), redirect_stderr(errors):
+            try:
+                result = ("return", function(argv))
+            except SystemExit as error:
+                result = ("exit", error.code)
+        return result, output.getvalue(), errors.getvalue()
+
+    def test_profile_observations_and_unsupported_refusal(self):
+        self.assertIs(self.native.native_cli_profile, self.defaults.native_cli_profile)
+        for version, profile in self.PROFILES:
+            with self.subTest(version=version), self.observed_version(version):
+                self.assertEqual(self.defaults.native_cli_profile(), profile)
+                self.assertEqual(self.native._runtime_profile(), profile)
+        for version, implementation in (
+                ((3, 12, 3), "cpython"), ((3, 11, 0), "cpython"),
+                ((3, 15, 0), "cpython"), ((3, 12, 14), "pypy")):
+            with self.subTest(version=version, implementation=implementation):
+                with self.observed_version(version, implementation):
+                    self.assertIsNone(self.defaults.native_cli_profile())
+                    with self.assertRaisesRegex(RuntimeError, "pinned CPython"):
+                        self.native._runtime_profile()
+
+    def test_portable_none_with_no_native_resources(self):
+        self.assertIsNone(self.pin.RELEASE_PIN)
+        self.assertFalse((self.root / "hepta/_data").exists())
+        for version, _ in self.PROFILES:
+            with self.subTest(version=version), self.observed_version(version):
+                self.assertIsNone(self.defaults._capture_package())
+                self.assertIsNone(self.defaults.default_cli())
+
+    def test_unsupported_profile_does_not_capture_pin(self):
+        with self.corrupt_pin(), self.observed_version((3, 12, 3)):
+            self.assertIsNone(self.defaults.default_cli())
+        with self.corrupt_pin(), self.observed_version((3, 12, 14)):
+            with self.assertRaisesRegex(ValueError, "portable native-default pin"):
+                self.defaults.default_cli()
+
+    def test_worker_owner_and_construction_lock_do_not_capture_pin(self):
+        for version, _ in self.PROFILES:
+            with self.subTest(version=version), self.observed_version(version):
+                with self.corrupt_pin(), patch.object(
+                        self.helpers, "_SCOPE_OWNER", (os.getpid(), threading.get_ident())):
+                    self.assertTrue(self.helpers.native_helpers_scope_active())
+                    self.assertIsNone(self.defaults.default_cli())
+                with self.corrupt_pin(), self.helpers._SCOPE_LOCK:
+                    self.assertTrue(self.helpers.native_helpers_scope_active())
+                    self.assertIsNone(self.defaults.default_cli())
+
+    def test_other_operator_selection_does_not_capture_pin(self):
+        for version, _ in self.PROFILES:
+            for value in ("", "/deliberately/missing.json"):
+                with self.subTest(version=version, value=value):
+                    with self.observed_version(version), self.corrupt_pin():
+                        with self.clean_environment(HEPTA_HIA_UNIT_MANIFEST=value):
+                            self.assertIsNone(self.defaults.default_cli())
+
+    def test_custom_argparse_text_does_not_capture_pin(self):
+        for version, _ in self.PROFILES:
+            with self.subTest(version=version), self.observed_version(version):
+                with self.corrupt_pin(), patch.object(
+                        argparse, "_", lambda message: "custom " + message):
+                    self.assertIsNone(self.defaults.default_cli())
+                with self.corrupt_pin(), patch.object(
+                        argparse, "ngettext", lambda one, many, number: one):
+                    self.assertIsNone(self.defaults.default_cli())
+
+    def test_actual_gettext_catalog_does_not_capture_pin(self):
+        import gettext
+        domain = gettext.textdomain()
+        binding = gettext.bindtextdomain(domain)
+        for version, _ in self.PROFILES:
+            with self.subTest(version=version), self.observed_version(version):
+                with tempfile.TemporaryDirectory(prefix="hia-host-unit-mo-") as folder:
+                    catalog = Path(folder) / "zz/LC_MESSAGES" / (domain + ".mo")
+                    catalog.parent.mkdir(parents=True)
+                    catalog.write_bytes(struct.pack("<7I", 0x950412DE, 0, 0, 28, 28, 0, 0))
+                    gettext.bindtextdomain(domain, folder)
+                    try:
+                        with self.clean_environment(LANGUAGE="zz"), self.corrupt_pin():
+                            self.assertEqual(gettext.find(domain, folder), str(catalog))
+                            self.assertIsNone(self.defaults.default_cli())
+                    finally:
+                        gettext.bindtextdomain(domain, binding)
+
+    def test_outer_mismatch_precedes_missing_child_and_images(self):
+        with tempfile.TemporaryDirectory(prefix="hia-host-unit-manifest-") as folder:
+            path = Path(folder) / "manifest.json"
+            raw = json.dumps({
+                "schema": self.native.SCHEMA,
+                "control_manifest": "missing-control.json",
+                "control_manifest_sha256": "1" * 64,
+                "format_manifest": "missing-format.json",
+                "format_manifest_sha256": "2" * 64,
+            }).encode()
+            path.write_bytes(raw)
+            with self.assertRaisesRegex(ValueError, "bundle identity mismatch"):
+                self.native.installed_cli(path, expected_sha256="0" * 64)
+            for keywords in ({}, {"expected_sha256": None},
+                             {"expected_sha256": sha256(raw).hexdigest()}):
+                with self.subTest(keywords=keywords):
+                    with self.assertRaises(FileNotFoundError):
+                        self.native.installed_cli(path, **keywords)
+
+    def test_malformed_outer_pin_precedes_path_read(self):
+        missing = self.root / "missing-manifest.json"
+        for value in ("", "0" * 63, "F" * 64, 0, False):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "bundle SHA256"):
+                    self.native.installed_cli(missing, expected_sha256=value)
+
+    def test_explicit_cli_wins_over_default_candidate(self):
+        with self.observed_version((3, 12, 14)):
+            with self.package_pin(b"not-json\n", "0" * 64):
+                with tempfile.TemporaryDirectory(prefix="hia-host-unit-explicit-") as folder:
+                    explicit = Path(folder) / "manifest.json"
+                    explicit.write_bytes(b"{}\n")
+                    with self.clean_environment(HEPTA_HIA_CLI_MANIFEST=str(explicit)):
+                        with self.assertRaisesRegex(ValueError, "invalid native CLI bundle"):
+                            cli.hia_main(["--version"])
+
+    def test_package_cli_consumes_outer_pin_and_failure_never_falls_back(self):
+        for version, _ in self.PROFILES:
+            with self.subTest(version=version), self.observed_version(version):
+                with self.package_pin(b"not-json\n", "0" * 64):
+                    with self.assertRaisesRegex(ValueError, "bundle identity mismatch"):
+                        cli.hia_main(["--version"])
+
+    def test_reference_route_preserves_help_and_version(self):
+        for version, _ in self.PROFILES:
+            with self.subTest(version=version), self.observed_version(version):
+                for argv in (["--version"], ["--help"]):
+                    self.assertEqual(self.call_outcome(cli.hia_main, argv),
+                                     self.call_outcome(cli._reference_hia_main, argv))
 
 
 if __name__ == "__main__":
