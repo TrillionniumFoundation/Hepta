@@ -1,0 +1,467 @@
+{
+  "schema": "hepta.hcsn.full166-sequence-abi.v1",
+  "status": "SOURCE_ONLY",
+  "source": {
+    "bytes": 216017,
+    "sha256": "733e40d475a8fe8ab52cc87da811a57d4e31b8683054b6d34d2fb7f6d1083612",
+    "git_blob": "08ee097a748aa61c7aa496d570a455df2d9e8914"
+  },
+  "constructor": {
+    "bytes": 21833,
+    "sha256": "d8c5a5e00af09d03c594c61ea7c65174ee3f8a8ec29773ed0a7b4e3b76831360",
+    "git_blob": "c33fccd424544bb2281d1c9fbafc151ed622503b"
+  },
+  "core_schema": "hepta.hia.program.v11",
+  "foreign_entry": {
+    "name": "f0",
+    "parameters": [
+      "readbuf",
+      "mutbuf",
+      "mutbuf"
+    ],
+    "returns": [
+      "u32"
+    ],
+    "effects": [
+      "alloc",
+      "read",
+      "write",
+      "trap"
+    ],
+    "existing_byte_abi": "hepta.hia.program.direct-linux-x86_64-borrowed-bytes.v1",
+    "maximum_extent": 1048576,
+    "default_schema_changed": false
+  },
+  "input": {
+    "magic_hex": "4843534630313100",
+    "version_u64_le": 1,
+    "length_offset": 16,
+    "retain_flag_offset": 24,
+    "checkpoint_offset": 32,
+    "checkpoint_bytes": 1526,
+    "checkpoint_prefix_hex": "4843534e51303031000000010000000100000007000000a600000001000800040005000a00280008000000000000e0bf000000000000d03f000000000000e03f000000000000f03f9a9999999999c93f9a9999999999b93fcdccccccccccdcbf9a9999999999a9bf000000000000f83f00000000000000409a9999999999a93f000200040005000000140001000800010000000800020008000200000010000100180001000000180001000800010000000800020008000a000000500001000a00010000000a",
+    "raw_parameter_offset": 230,
+    "raw_parameters": 166,
+    "first_row_offset": 1558,
+    "row_words": 5,
+    "row_bytes": 40,
+    "sequence_steps": {
+      "minimum": 1,
+      "maximum": 16384
+    },
+    "exact_bytes": "1558 + 40*N",
+    "host_precomputed_phase_gains_or_sigmoids": false
+  },
+  "output": {
+    "magic_hex": "4843534f30313100",
+    "version": 1,
+    "length_offset": 16,
+    "retain_flag_offset": 24,
+    "exact_bytes": "3456 + 3584*N*retain",
+    "fixed": [
+      [
+        "state",
+        32,
+        400
+      ],
+      [
+        "features",
+        3232,
+        8
+      ],
+      [
+        "logits",
+        3296,
+        10
+      ],
+      [
+        "event_count",
+        3376,
+        8
+      ],
+      [
+        "maximum_mass_error",
+        3440,
+        1
+      ],
+      [
+        "minimum_probability",
+        3448,
+        1
+      ]
+    ],
+    "trace": {
+      "offset": 3456,
+      "record_bytes": 3584,
+      "fields": [
+        [
+          "state",
+          0,
+          400
+        ],
+        [
+          "observations",
+          3200,
+          16
+        ],
+        [
+          "drive",
+          3328,
+          8
+        ],
+        [
+          "target",
+          3392,
+          8
+        ],
+        [
+          "velocity",
+          3456,
+          8
+        ],
+        [
+          "events",
+          3520,
+          8
+        ]
+      ],
+      "all_steps_retained": true
+    }
+  },
+  "scratch": {
+    "exact_bytes": "16384 + 3584*N*retain",
+    "offsets": {
+      "STATE": 0,
+      "CACHE": 3200,
+      "GAINS": 3936,
+      "CONTEXT": 4064,
+      "PROJECTION": 4184,
+      "BOUNDARY": 4504,
+      "LAW_INPUT": 4696,
+      "LAW_OUTPUT": 7992,
+      "READOUT_INPUT": 11256,
+      "LOGITS": 12680,
+      "FINAL": 12760,
+      "TARGET": 16216,
+      "SCRATCH_FIXED": 16384,
+      "TRACE_BYTES": 3584,
+      "PARAMETER_INPUT": 230,
+      "ROWS_INPUT": 1558,
+      "OUTPUT_FIXED": 3456
+    },
+    "caller_owning_range": true
+  },
+  "native_extent_domain": {
+    "omit_maximum_N": 16384,
+    "retain_maximum_N": 288,
+    "retain_at_289": "rejected by unchanged original per-range native ABI; no widening",
+    "source_Core_sequence_maximum_N": 16384
+  },
+  "original_checkpoint_groups": [
+    {
+      "name": "magic",
+      "offset": 0,
+      "size": 8,
+      "code": 3
+    },
+    {
+      "name": "version",
+      "offset": 8,
+      "size": 4,
+      "code": 4
+    },
+    {
+      "name": "scalar",
+      "offset": 12,
+      "size": 4,
+      "code": 5
+    },
+    {
+      "name": "counts",
+      "offset": 16,
+      "size": 8,
+      "code": 6
+    },
+    {
+      "name": "topology",
+      "offset": 24,
+      "size": 4,
+      "code": 7
+    },
+    {
+      "name": "dimensions",
+      "offset": 28,
+      "size": 12,
+      "code": 8
+    },
+    {
+      "name": "constants",
+      "offset": 40,
+      "size": 88,
+      "code": 9
+    },
+    {
+      "name": "shapes",
+      "offset": 128,
+      "size": 70,
+      "code": 8
+    }
+  ],
+  "statuses": {
+    "OK": 0,
+    "FRAME_EXTENT": 1,
+    "FRAME_HEADER": 2,
+    "CHECKPOINT_MAGIC": 3,
+    "CHECKPOINT_VERSION": 4,
+    "CHECKPOINT_SCALAR": 5,
+    "CHECKPOINT_PARAMETER_COUNT": 6,
+    "CHECKPOINT_TOPOLOGY": 7,
+    "CHECKPOINT_SHAPE": 8,
+    "CHECKPOINT_CONSTANTS": 9,
+    "NONFINITE_PARAMETER": 10,
+    "NONPOSITIVE_GAIN": 11,
+    "INVALID_INPUT": 12
+  },
+  "component_status_map": "256*stage_index + original_nonzero_component_status",
+  "component_stages": [
+    {
+      "name": "cache",
+      "stage": 1,
+      "fn": "q_cache",
+      "callee": "ph_f0",
+      "input": 32,
+      "output": 736,
+      "work": 736,
+      "destination": 3200
+    },
+    {
+      "name": "initial",
+      "stage": 2,
+      "fn": "q_initial",
+      "callee": "p_f0",
+      "input": 1424,
+      "output": 3200,
+      "work": 3584,
+      "destination": 0
+    },
+    {
+      "name": "boundary",
+      "stage": 3,
+      "fn": "q_boundary",
+      "callee": "ph_f0",
+      "input": 3240,
+      "output": 192,
+      "work": 192,
+      "destination": 4504
+    },
+    {
+      "name": "projection",
+      "stage": 4,
+      "fn": "q_projection",
+      "callee": "p_f0",
+      "input": 5592,
+      "output": 320,
+      "work": 320,
+      "destination": 4184
+    },
+    {
+      "name": "velocity",
+      "stage": 5,
+      "fn": "q_velocity",
+      "callee": "p_f0",
+      "input": 3360,
+      "output": 3296,
+      "work": 3296,
+      "destination": 4696
+    },
+    {
+      "name": "law",
+      "stage": 6,
+      "fn": "q_law",
+      "callee": "s_f0",
+      "input": 3296,
+      "output": 3264,
+      "work": 3584,
+      "destination": 7992
+    },
+    {
+      "name": "accumulate",
+      "stage": 7,
+      "fn": "q_accumulate",
+      "callee": "p_f0",
+      "input": 3416,
+      "output": 120,
+      "work": 120,
+      "destination": 4064
+    },
+    {
+      "name": "features",
+      "stage": 8,
+      "fn": "q_features",
+      "callee": "p_f0",
+      "input": 4680,
+      "output": 1424,
+      "work": 1424,
+      "destination": 11256
+    },
+    {
+      "name": "readout",
+      "stage": 9,
+      "fn": "q_readout",
+      "callee": "r_f0",
+      "input": 1424,
+      "output": 80,
+      "work": 0,
+      "destination": 12680
+    }
+  ],
+  "failures": {
+    "ordinary_refusal_public_output_unchanged": true,
+    "caller_scratch_may_change": true,
+    "traps_are_original_aborts": true,
+    "abort_cleanup_not_claimed": true,
+    "publication_not_atomic_against_asynchronous_kill": true
+  },
+  "allocation": {
+    "owners_success": "12+15*N",
+    "nonempty_allocations_success": "11+15*N",
+    "peak_live_payload_bytes": 10144,
+    "cumulative_payload_bytes": "18744+33608*N",
+    "zero_readout_scratch_owner_retained": true,
+    "all_local_owners_and_loans_close_on_ordinary_return": true,
+    "allocator_stack_caller_and_runtime_overheads_excluded": true
+  },
+  "parameter_map": [
+    {
+      "words": [
+        0,
+        19
+      ],
+      "role": "lower input projections",
+      "count": 20
+    },
+    {
+      "words": [
+        20,
+        27
+      ],
+      "role": "drive bias",
+      "count": 8
+    },
+    {
+      "words": [
+        28,
+        43
+      ],
+      "role": "raw Call/Risk gains",
+      "count": 16
+    },
+    {
+      "words": [
+        44,
+        51
+      ],
+      "role": "self feedback",
+      "count": 8
+    },
+    {
+      "words": [
+        52,
+        67
+      ],
+      "role": "old lower-boundary feedback to upper cells",
+      "count": 16
+    },
+    {
+      "words": [
+        68,
+        75
+      ],
+      "role": "raw initial boundary sigmoid",
+      "count": 8
+    },
+    {
+      "words": [
+        76,
+        155
+      ],
+      "role": "feature-major readout",
+      "count": 80
+    },
+    {
+      "words": [
+        156,
+        165
+      ],
+      "role": "readout bias",
+      "count": 10
+    }
+  ],
+  "local_source_counts": {
+    "functions": 50,
+    "blocks": 371,
+    "operations": 4706,
+    "max_function_ssa": 744,
+    "max_block_args": 10
+  },
+  "component_reuse": [
+    {
+      "component": "projection",
+      "functions": 15,
+      "all_function_bodies_inverse_equal": true,
+      "body_bytes": 65128,
+      "original": {
+        "bytes": 65197,
+        "sha256": "afa62257687a3afab38f6a3ee86e6cdb187a02ac609d43e871937cb783f5cc64",
+        "git_blob": "c1e0184ab7e51f5e63603d082a929a7abab59ded"
+      }
+    },
+    {
+      "component": "state",
+      "functions": 5,
+      "all_function_bodies_inverse_equal": true,
+      "body_bytes": 32916,
+      "original": {
+        "bytes": 32966,
+        "sha256": "fbb4b1b5dd50af107fee783090be09e6c415086203ae64978aed3b3211f690ca",
+        "git_blob": "ee42879a78f388563caf5df5d3a9920c9e5ae70c"
+      }
+    },
+    {
+      "component": "readout",
+      "functions": 1,
+      "all_function_bodies_inverse_equal": true,
+      "body_bytes": 30379,
+      "original": {
+        "bytes": 30432,
+        "sha256": "0c40f6162e04e87026531630f2105def59f0f031d260c5374dfd599125f1f76e",
+        "git_blob": "7dde6ef54838451ab77c89d0c61f1af4ac816f8a"
+      }
+    },
+    {
+      "component": "phase",
+      "functions": 8,
+      "all_function_bodies_inverse_equal": true,
+      "body_bytes": 23493,
+      "original": {
+        "bytes": 23555,
+        "sha256": "8d38239502a1ab32518e52dffec2439266ebdae9457596677b07b57db30c69ed",
+        "git_blob": "d1cc0db43cdf5b79f49cbbd5bfc16e638741908f"
+      }
+    },
+    {
+      "component": "nonlinear",
+      "functions": 7,
+      "all_function_bodies_inverse_equal": true,
+      "body_bytes": 16936,
+      "original": {
+        "bytes": 16994,
+        "sha256": "807b3e6ea6434a2fec31f78410d06a09908373d88d1b9984d9fcf859b2b51ec1",
+        "git_blob": "ccb3fc854eeb35b0c80dfa92ee65139cb8ae0bba"
+      }
+    }
+  ],
+  "authoritative_assembler_verifier_or_native_run": false,
+  "original_golden_or_trained_pass": false,
+  "paired_or_NDU_acceptance": false
+}

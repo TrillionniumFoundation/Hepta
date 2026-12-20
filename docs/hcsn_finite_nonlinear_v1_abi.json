@@ -1,0 +1,261 @@
+{
+  "schema": "hepta.hcsn-finite-nonlinear-abi.v1",
+  "status": "SOURCE_ONLY_NOT_VM_OR_NATIVE_QUALIFIED",
+  "source_base": {
+    "hepta_commit": "21c0ee046bbad0644045cd7c2e2bf02499709567",
+    "hepta_tree": "eed03a6ce5c6d7023493c6ae877849e0269ab878",
+    "no_assumed_new_public_head": true,
+    "dependency_locator_phase11_source_kit": "a5aff46c56ec96439339696bb2e6331793b2749c",
+    "required_existing_additive_paths": [
+      "examples/hia_f64/expm1_negative2_v1.hepta",
+      "tools/hia_expm1_negative2_reference.py"
+    ]
+  },
+  "language": "hepta.hia.program.v11",
+  "entry": "f0",
+  "parameters": [
+    "readbuf",
+    "mutbuf",
+    "mutbuf"
+  ],
+  "returns": [
+    "u32"
+  ],
+  "effects": [
+    "read",
+    "write",
+    "trap"
+  ],
+  "exports": [],
+  "extents": {
+    "input": 40,
+    "output": 8,
+    "scratch": 8
+  },
+  "input_fields": [
+    {
+      "offset": 0,
+      "bytes": 8,
+      "type": "literal bytes",
+      "value_hex": "48434e4c30313100"
+    },
+    {
+      "offset": 8,
+      "bytes": 8,
+      "type": "u64 little endian",
+      "value": "operation1..4"
+    },
+    {
+      "offset": 16,
+      "bytes": 8,
+      "type": "u64 little endian",
+      "value": "1"
+    },
+    {
+      "offset": 24,
+      "bytes": 8,
+      "type": "u64 little endian",
+      "value": "0"
+    },
+    {
+      "offset": 32,
+      "bytes": 8,
+      "type": "raw finite binary64 little endian",
+      "value": "input scalar"
+    }
+  ],
+  "output_fields": [
+    {
+      "offset": 0,
+      "bytes": 8,
+      "type": "finite binary64 little endian"
+    }
+  ],
+  "operations": [
+    {
+      "id": 1,
+      "name": "exp_neg_abs",
+      "domain": "all finite input words, either zero",
+      "private_function": "f_exp_neg_abs",
+      "real_target": "exp(-abs(raw))",
+      "uniform_absolute_bound": "129*2^-53",
+      "mixed_bound": "[528895*2^-53/(1-528895*2^-53)]*exp(-abs(raw))+5*2^-1075"
+    },
+    {
+      "id": 2,
+      "name": "log1p_unit",
+      "domain": "finite[0,1], either signed zero",
+      "private_function": "f_log1p_unit",
+      "real_target": "log(1+z)",
+      "uniform_absolute_bound": "2^-46"
+    },
+    {
+      "id": 3,
+      "name": "softplus",
+      "domain": "all finite input words, either zero",
+      "private_function": "f_softplus",
+      "real_target": "max(x,0)+log(1+exp(-abs(x)))",
+      "uniform_absolute_bound": "2^-44",
+      "strict_original_positive_gain_check": "retained downstream; scalar zero remains possible and rejects as NonpositiveGain"
+    },
+    {
+      "id": 4,
+      "name": "sigmoid",
+      "domain": "all finite input words, either zero",
+      "private_function": "f_sigmoid",
+      "real_target": "x>=0?1/(1+exp(-abs(x))):exp(-abs(x))/(1+exp(-abs(x)))",
+      "uniform_absolute_bound": "2^-45"
+    }
+  ],
+  "refusals": {
+    "extent": 1,
+    "header_or_operation": 2,
+    "log1p_finite_domain": 3,
+    "success": 0,
+    "nonfinite": "original checked conversion trap",
+    "private_illegal_domain": "trap user"
+  },
+  "publication": {
+    "input_written": false,
+    "checks_before_scratch_write": true,
+    "success": "one8-byte scratch store then complete buffer.copy under closed read loan",
+    "refusal_output_unchanged": true,
+    "refusal_scratch_unchanged": true,
+    "original_native_shared_scratch_observation": "not added; VM fixture checks scratch directly"
+  },
+  "cutoffs": {
+    "exp_zero_first_magnitude": "0x40874910d52d3052",
+    "last_positive_magnitude": "0x40874910d52d3051",
+    "strict_log_tiny_max": "0x3c90000000000000",
+    "positive_softplus_sigmoid_shortcut_min": "0x4044000000000000",
+    "below_cut_zero_clamp": "0x0000000000000001"
+  },
+  "source_capacity_observation": {
+    "schema": "hepta.hcsn.phase-cache.syntax-local-graph.v1",
+    "status": "SOURCE_SPELLING_AND_LOCAL_GRAPH_MATCH",
+    "module": "hcsn_finite_nonlinear_v1",
+    "functions": 7,
+    "blocks": 50,
+    "operations": 351,
+    "max_function_ssa": 111,
+    "max_block_args": 4,
+    "call_sites": 10,
+    "closed_local_read_loans": 1,
+    "rows": [
+      {
+        "name": "f0",
+        "blocks": 15,
+        "ops": 74,
+        "ssa": 111,
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "required_effects": [
+          "read",
+          "trap",
+          "write"
+        ]
+      },
+      {
+        "name": "f_exp_neg_abs",
+        "blocks": 10,
+        "ops": 38,
+        "ssa": 52,
+        "effects": [
+          "trap"
+        ],
+        "required_effects": [
+          "trap"
+        ]
+      },
+      {
+        "name": "f_log1p_unit",
+        "blocks": 5,
+        "ops": 102,
+        "ssa": 107,
+        "effects": [
+          "trap"
+        ],
+        "required_effects": [
+          "trap"
+        ]
+      },
+      {
+        "name": "f_softplus",
+        "blocks": 5,
+        "ops": 16,
+        "ssa": 23,
+        "effects": [
+          "trap"
+        ],
+        "required_effects": [
+          "trap"
+        ]
+      },
+      {
+        "name": "f_sigmoid",
+        "blocks": 3,
+        "ops": 24,
+        "ssa": 28,
+        "effects": [
+          "trap"
+        ],
+        "required_effects": [
+          "trap"
+        ]
+      },
+      {
+        "name": "f_expm1_legacy",
+        "blocks": 11,
+        "ops": 83,
+        "ssa": 99,
+        "effects": [
+          "trap"
+        ],
+        "required_effects": [
+          "trap"
+        ]
+      },
+      {
+        "name": "f_expm1_clip",
+        "blocks": 1,
+        "ops": 14,
+        "ssa": 15,
+        "effects": [
+          "trap"
+        ],
+        "required_effects": [
+          "trap"
+        ]
+      }
+    ],
+    "original_assembler_run": false,
+    "original_Core_verifier_run": false,
+    "VM_or_native_or_model_run": false,
+    "unsupported_authority_inference": false
+  },
+  "finite_primitive_requirements": [
+    "separate f64.add.rne.checked",
+    "separate f64.mul.rne.checked",
+    "f64.div.rne.checked",
+    "finite bit conversions",
+    "existing integer comparisons/control/borrowed buffers"
+  ],
+  "full166_mapping": {
+    "raw_gain_indices": "28+2*cell+channel;cell0..7/channel0..1,16softplus calls, original strict positive gate retained",
+    "initial_indices": "68+cell;cell0..7,8sigmoid calls",
+    "step": "8finite drive sigmoids per step, after original finite-drive guard",
+    "unchanged_other_parameters": "0..27,44..67,76..165 remain existing State/projection/readout inputs",
+    "full166_native_loop": "not supplied or qualified by scalar component"
+  },
+  "claims": {
+    "global_correct_rounding": false,
+    "Rust_libm_bit_identity": false,
+    "whole_model_error_propagation": false,
+    "original_golden_pass": false,
+    "default_authority_change": false,
+    "HIA_VM_or_native_executed": false
+  }
+}
