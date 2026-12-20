@@ -42,6 +42,10 @@ their own declared result positions.
 The before-checkpoint premise concerns capabilities. It does not by itself
 assert a new theorem about arbitrary call-entry heaps. The existing physical
 Walk and full return-State endpoint obligations remain unchanged.
+The additional [call-entry bridge](HIA_OBSERVED_CALL_ENTRIES.md) uses this
+same `Bound.before` in an original full-State prefix witness and checks the
+call/entry events, callee identity, complete anchor partition and ordering
+before the existing return endpoint. Its scope remains finite observations.
 
 `aligned_slot`, `bound_parameter` and `bound_result` derive the indexed slot
 equalities. `bound_checkpoints` yields the two existing checkpoint
