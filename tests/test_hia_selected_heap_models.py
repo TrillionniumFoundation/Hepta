@@ -22,10 +22,10 @@ class SelectedHeapModelTests(unittest.TestCase):
             shutil.copyfile(ROOT / name, target)
         return root
 
-    def test_all_eleven_models_and_191_theorems_have_one_external_import(self):
+    def test_all_twelve_models_and_195_theorems_have_one_external_import(self):
         source, names, files = assemble_models()
-        self.assertEqual(len(files), 11)
-        self.assertEqual(len(names), 191)
+        self.assertEqual(len(files), 12)
+        self.assertEqual(len(names), 195)
         self.assertEqual(len(set(names)), len(names))
         self.assertEqual(source.count("#print axioms "), len(names))
         self.assertEqual([line for line in source.splitlines() if line.startswith("import ")],
@@ -33,6 +33,7 @@ class SelectedHeapModelTests(unittest.TestCase):
         self.assertIn("HiaObservedMemoryWalk.every_memory_event_anchored", names)
         self.assertIn("HiaObservedHeapDeterminism.anchored_after_is_only_endpoint", names)
         self.assertIn("HiaObservedResourceHeap.walk_safe", names)
+        self.assertIn("HiaObservedMemoryEndpoints.every_memory_event_endpoint_uniqueness", names)
         self.assertIn("HiaCapabilityCallCfg.repeat_cycle", names)
 
     def test_missing_or_modified_selected_model_cannot_reuse_old_qualification(self):
@@ -65,8 +66,8 @@ class SelectedHeapModelTests(unittest.TestCase):
     def test_semantic_controls_change_only_the_selected_guard_and_prefix(self):
         source, _, _ = assemble_models()
         controls = mutations(source)
-        self.assertEqual(len(controls), 2)
-        first, second = controls
+        self.assertEqual(len(controls), 3)
+        first, second, third = controls
         self.assertEqual(first[1], source.replace(
             "caps.all (fun child => decide (child.parent ≠ some c.name))", "true"))
         self.assertEqual(second[1], source.replace(
@@ -74,8 +75,12 @@ class SelectedHeapModelTests(unittest.TestCase):
             "before_prefix : HiaObservedResourceHeap.Walk initial (actions.take (occurrence.effect + 1))"))
         self.assertEqual(first[2], "HiaObservedResourceHeap.access_of_check")
         self.assertEqual(second[2], "HiaObservedMemoryWalk.anchored_of_coupled")
+        self.assertEqual(third[1], source.replace(
+            "Walk initial (actions.take occurrence.effect) observed → observed = occurrence.before.physical",
+            "Walk initial (actions.take (occurrence.effect + 1)) observed → observed = occurrence.before.physical"))
+        self.assertEqual(third[2], "HiaObservedMemoryEndpoints.endpoint_uniqueness_of_anchored")
         for _, changed, _ in controls:
-            self.assertEqual(changed.count("#print axioms "), 191)
+            self.assertEqual(changed.count("#print axioms "), 195)
         with self.assertRaisesRegex(ValueError, "mutation site"):
             mutations(source.replace("before_prefix :", "different_prefix :"))
 

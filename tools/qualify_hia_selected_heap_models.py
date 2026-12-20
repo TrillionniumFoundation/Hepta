@@ -1,7 +1,7 @@
 """Cold replay of the selected physical heap, prefix and determinism models.
 
 All reviewed dependencies are expanded into one source file. No project .olean
-cache is imported. Every declared theorem is audited, with two real semantic
+cache is imported. Every declared theorem is audited, with three real semantic
 mutations and the original kernel limits. Finite observation gates are separate.
 """
 from __future__ import annotations
@@ -48,6 +48,8 @@ MODELS = (
      "711715fcc0bfb322f04855d3b82ef8c87684db113285f03faa786ba4d3c1c065"),
     ("HiaObservedHeapDeterminism", "formal/selected/HiaObservedHeapDeterminism.lean", ("HiaObservedMemoryWalk",),
      "f086f438eb8909bc529da3d8b6ba91be51e8e9c6dcae1c001f13f50e073d1838"),
+    ("HiaObservedMemoryEndpoints", "formal/selected/HiaObservedMemoryEndpoints.lean", ("HiaObservedHeapDeterminism",),
+     "97ad9cfa7a5547528b608b015196061ee7def7d684bb4b58691ea93efd489f22"),
 )
 DRIVERS = (
     "tools/qualify_hia_selected_heap_models.py", "tools/qualify_hia_formal_inventory.py",
@@ -58,6 +60,7 @@ CLAIMS = {
     "all_selected_heap_dependency_models_cold_replayed": True,
     "every_declared_theorem_axiom_inventory_checked": True,
     "physical_prefix_and_determinism_models_checked": True,
+    "all_anchored_endpoint_uniqueness_theorems_checked": True,
     "guard_and_prefix_semantic_mutations_rejected": True,
     "original_finite_observation_gate_qualified": False,
     "all_repository_formal_models_qualified": False,
@@ -167,12 +170,17 @@ def mutations(text):
     guard = "caps.all (fun child => decide (child.parent ≠ some c.name))"
     prefix = "before_prefix : HiaObservedResourceHeap.Walk initial (actions.take occurrence.effect)"
     shifted = "before_prefix : HiaObservedResourceHeap.Walk initial (actions.take (occurrence.effect + 1))"
-    require(text.count(guard) == 1 and text.count(prefix) == 1, "heap model mutation site changed")
+    unique_before = "Walk initial (actions.take occurrence.effect) observed → observed = occurrence.before.physical"
+    unique_after = "Walk initial (actions.take (occurrence.effect + 1)) observed → observed = occurrence.before.physical"
+    require(text.count(guard) == 1 and text.count(prefix) == 1 and text.count(unique_before) == 1,
+            "heap model mutation site changed")
     return (
         ("suspended_parent_guard_removed", text.replace(guard, "true"),
          "HiaObservedResourceHeap.access_of_check"),
         ("before_prefix_shifted_one_step", text.replace(prefix, shifted),
          "HiaObservedMemoryWalk.anchored_of_coupled"),
+        ("unique_before_endpoint_shifted_one_step", text.replace(unique_before, unique_after),
+         "HiaObservedMemoryEndpoints.endpoint_uniqueness_of_anchored"),
     )
 
 
