@@ -225,14 +225,13 @@ def capture_default_bundle():
 
 
 def _package_cli():
-    from .hia_cli_native import installed_cli
-
     captured = _capture_package()
     if captured is None:
         return None
     directory, value, pins = captured
     if len(value) < 9:
         return None
+    from .hia_cli_native import installed_cli
     from .hia_native_helpers import _read
     selected = installed_cli(directory / CLI_BUNDLE_RESOURCE, expected_sha256=value[8])
     if any(_read(snapshot.path, limit) != snapshot for snapshot, limit in pins):
@@ -240,25 +239,34 @@ def _package_cli():
     return selected
 
 
-def default_cli():
-    from .hia_cli_native import native_cli_profile
+def native_cli_profile():
+    """Observe a supported presentation profile without importing native images."""
+    import sys
 
-    profile = native_cli_profile()
-    if profile is None:
+    if sys.implementation.name != "cpython":
         return None
-    if profile == 3123:
-        import argparse
-        import gettext
-        from . import hia_native_helpers as helpers
+    profiles = {(3, 12, 14): 312, (3, 14, 4): 314, (3, 14, 10): 31410}
+    return profiles.get(tuple(sys.version_info[:3]))
 
-        # This interpreter's packaged parser owns ordinary English argv. A
-        # worker must keep its own images, and argparse owns translated text.
-        if helpers._SCOPE_OWNER is not None:
-            return None
-        domain = gettext.textdomain()
-        if (argparse._ is not gettext.gettext or argparse.ngettext is not gettext.ngettext
-                or gettext.find(domain, gettext.bindtextdomain(domain)) is not None):
-            return None
+
+def default_cli():
+    if native_cli_profile() is None:
+        return None
+    import argparse
+    import gettext
+    from .hia_native_helpers import native_helpers_scope_active
+
+    # Package defaults never supplement an operator selection or a worker's
+    # images. Every supported presentation profile owns ordinary English argv;
+    # customized or translated argparse text retains its reference route.
+    if (native_helpers_scope_active()
+            or any(key.startswith('HEPTA_HIA_') and key.endswith('_MANIFEST')
+                   for key in os.environ)):
+        return None
+    domain = gettext.textdomain()
+    if (argparse._ is not gettext.gettext or argparse.ngettext is not gettext.ngettext
+            or gettext.find(domain, gettext.bindtextdomain(domain)) is not None):
+        return None
     return _package_cli()
 
 
