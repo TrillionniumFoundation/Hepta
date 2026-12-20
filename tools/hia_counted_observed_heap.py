@@ -180,9 +180,17 @@ class _Sample:
             injection = f"(HiaActualCallCfgBorrowTrace.swapName_injective {a} {b} _ _ {injection})"
         self.lines += [f"def {name}_names : Nat → Nat := fun n => {expression}",
             f"theorem {name}_injective : Injective {name}_names := by",
-            "  intro a b equal", f"  exact {injection}",
+            "  intro a b equal", f"  exact {injection}"]
+        permutation = "by decide"
+        if any(position in (c["caller_operation"], c["caller_operation"] + 1) for c in block["contexts"]):
+            # Call Bound witnesses reuse this exact checked permutation. Other
+            # checkpoints retain their original inline proof and byte cost.
+            permutation = name + "_permutation"
+            self.lines += [f"theorem {permutation} :",
+                f"    ({accepted}.map (rename {name}_names)).Perm {physical}.caps := by decide"]
+        self.lines += [
             f"theorem {name} : H.Checkpoint {accepted} {physical}.caps := by",
-            f"  exact ⟨{name}_names, {name}_injective, by decide⟩"]
+            f"  exact ⟨{name}_names, {name}_injective, {permutation}⟩"]
         record = {"proof": name, "accepted": accepted, "physical": physical, "signature": signature,
             "observed_anchors": [{"event": event, "snapshot": snapshot_index}],
             "name_map": sorted(names.items()), "renaming_swaps": swaps}

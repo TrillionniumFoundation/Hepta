@@ -99,7 +99,7 @@ class _Bindings:
                 f"    {original}_callee_arguments {original}_caller_results {before_state} {after_state}",
                 f"    {input_names} {output_names} := by",
                 f"  exact ⟨{before['proof']}_injective, {after['proof']}_injective,",
-                f"    by decide, by decide, rfl, rfl, rfl, {body}⟩"]
+                f"    {before['proof']}_permutation, {after['proof']}_permutation, rfl, rfl, rfl, {body}⟩"]
             calls.append({"name": call["name"], "binding_proof": name, "layout": layout["name"],
                 "reflection_proof": declaration["reflection_proof"], "source_body_proof": body,
                 "event": event, "callee_frame": binding["callee_frame"], "returned_event": call["event"],
