@@ -98,7 +98,7 @@ def route_inventory():
                  "entry":"hepta.hia_core_api.build_core",
                  "same_standalone_core":True,
                  "selection":"explicit hosted source-export API or hia build; complete pipeline manifest and SHA256 required",
-                 "input":"primitive Core v8; closed workspace; scalar exports",
+                 "input":"primitive Core v8/v9; closed workspace; scalar exports",
                  "required_options":["manifest","manifest_sha256"],
                  "output_contract":"new directory containing core.o and workspace.receipt.json",
                  "source_export_only":True,"hosted_admission_and_publication":True,

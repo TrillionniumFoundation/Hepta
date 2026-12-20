@@ -423,6 +423,39 @@ class CompletePipelineAgentSourceTests(unittest.TestCase):
             service._budget(context)
         self.process_guard.assert_not_called()
 
+    def test_v9_word_candidate_uses_issued_profile_and_retains_schema_on_replay(self):
+        with self.selected_service() as (service, selected, fixture):
+            description = selected.description()
+            backend, _ = service.store.get_json(service.profile_artifacts["backend"])
+            expected_schemas = ["hepta.hia.program.v8", "hepta.hia.program.v9"]
+            self.assertEqual(description["core_schemas"], expected_schemas)
+            self.assertEqual(backend["core_schemas"], expected_schemas)
+            requests = self.requests(service, document=public_controls._word_program(),
+                                     total_wall_ms=120000)
+            calls = []
+            with patch.object(custody, "_run", side_effect=self.observed_process(fixture, calls)):
+                emitted = self.call(service, "hia_emit", requests.emit_args)
+                self.assertEqual(len(calls), 1)
+                record, _ = service.store.get_json(emitted["result"]["build_receipt"], kind="build-receipt")
+                context = record["producer_receipt"]["source_export"]["context"]
+                self.assertEqual(context["core_schema"], "hepta.hia.program.v9")
+                self.assertEqual(context["canonical_core_sha256"], verify_program(requests.raw).sha256)
+                self.assertEqual(json.loads(calls[0]["wire"])["modules"][0]["core"]["schema"],
+                                 "hepta.hia.program.v9")
+                service.close()
+                restarted = HIAAgentService(fixture.directory / "state", artifact_roots=(fixture.directory,))
+                try:
+                    for name, args, response in (
+                        ("hia_candidate", requests.candidate_args, requests.candidate_response),
+                        ("hia_verify", requests.verify_args, requests.verify_response),
+                        ("hia_emit", requests.emit_args, emitted),
+                    ):
+                        self.assertEqual(self.call(restarted, name, args), response)
+                    self.assertEqual(len(calls), 1)
+                finally:
+                    restarted.close()
+        self.process_guard.assert_not_called()
+
     @contextmanager
     def pipeline_rejection(self, code, message, *, phase="admission"):
         with self.assertRaises(AgentRejected) as caught:
@@ -861,6 +894,50 @@ class CompletePipelineAgentNativeTests(unittest.TestCase):
             self.assertNotIn("source_control_observation", capture)
             self.assertTrue(object_raw.startswith(b"\x7fELF\x02\x01\x01"))
             self.assertEqual(sum(item["native_compiler_exec_count"] for item in observations), 1)
+
+            word_document = public_controls._word_program()
+            word_core = artifact("v9-core", word_document)
+            word_candidate_args = {**candidate_args, "request_key": "native-v9-candidate",
+                "change": {"kind": "import", "format": "core-json", "source": word_core}}
+            word_candidate_response = call("v9-candidate", "hia_candidate", word_candidate_args)
+            word_candidate = word_candidate_response["result"]["candidate"]
+            word_verify_args = {**verify_args, "request_key": "native-v9-verify", "candidate": word_candidate}
+            word_verified = call("v9-verify", "hia_verify", word_verify_args)
+            word_emit_args = {**emit_args, "request_key": "native-v9-emit", "candidate": word_candidate,
+                "verification_receipts": [word_verified["result"]["verification_receipt"]]}
+            word_emitted = call("v9-emit", "hia_emit", word_emit_args, compiler_entries=1)
+            for label, tool, arguments, original in (
+                    ("v9-candidate-replay", "hia_candidate", word_candidate_args, word_candidate_response),
+                    ("v9-verify-replay", "hia_verify", word_verify_args, word_verified),
+                    ("v9-emit-replay", "hia_emit", word_emit_args, word_emitted)):
+                self.assertEqual(call(label, tool, arguments), original)
+            store = AgentStore(state)
+            try:
+                word_retained, _ = store.get_json(word_emitted["result"]["build_receipt"], kind="build-receipt")
+                word_object, _ = store.get(word_emitted["result"]["native_artifact"], kind="native")
+                word_receipt_raw, _ = store.get(word_retained["producer_receipt_artifact"],
+                                                 kind="complete-pipeline-build-raw")
+            finally:
+                store.close()
+            word_receipt = decode_data(word_receipt_raw)
+            self.assertEqual(word_retained["producer_receipt"], word_receipt)
+            self.assertEqual(word_receipt["manifest_sha256"], manifest_pin)
+            self.assertEqual(word_receipt["operator_manifest"], json.loads(manifest_raw))
+            self.assertEqual(word_receipt["source_export"]["context"]["core_schema"], "hepta.hia.program.v9")
+            self.assertEqual(word_receipt["source_export"]["context"]["canonical_core_sha256"],
+                             verify_program(word_document).sha256)
+            self.assertEqual(word_receipt["binary_inventory"],
+                             {"defined": ["main"], "undefined": ["calloc", "free"]})
+            word_capture = word_receipt["capture"]
+            self.assertEqual(word_capture["returncode"], 0)
+            self.assertEqual(word_capture["execution"], "sealed-memfd-exec")
+            self.assertEqual(word_capture["stdout_sha256"], sha256(word_object).hexdigest())
+            self.assertEqual(word_capture["runtime_executable_dependencies"], [])
+            self.assertTrue(all(word_capture[name] is True for name in (
+                "stdout_complete", "stderr_complete", "leader_reaped")))
+            self.assertNotIn("source_control_observation", word_capture)
+            self.assertFalse(word_receipt["source_export"]["generated_object_executed"])
+            self.assertEqual(sum(item["native_compiler_exec_count"] for item in observations), 2)
             self.assertEqual(len({item["pid"] for item in observations}), len(observations))
             self.assertEqual(builder.current_sources(), sources)
             for path, raw in ((cold, cold_raw), (nested_path, nested_raw), (compiler, compiler_raw),
@@ -868,13 +945,20 @@ class CompletePipelineAgentNativeTests(unittest.TestCase):
                 self.assertEqual(path.read_bytes(), raw)
             _write(evidence / "core.o", object_raw)
             _write(evidence / "workspace.receipt.json", receipt_raw)
+            _write(evidence / "v9-word.core.json", _canonical(word_document))
+            _write(evidence / "v9-word.o", word_object)
+            _write(evidence / "v9-word.workspace.receipt.json", word_receipt_raw)
             result.update(status="ACTUAL_NATIVE_AGENT_OBJECT_AND_RESTART_REPLAY_PASS",
                           identities=identities, manifest_sha256=manifest_pin,
                           executable_sha256=sha256(executable_raw).hexdigest(),
                           object_sha256=sha256(object_raw).hexdigest(),
                           receipt_sha256=sha256(receipt_raw).hexdigest(),
-                          compiler_exec_count=1, fresh_worker_replays=3,
-                          capture=capture)
+                          compiler_exec_count=2, fresh_worker_replays=6,
+                          capture=capture,
+                          word_memory_v9={"core_schema": "hepta.hia.program.v9",
+                              "object_sha256": sha256(word_object).hexdigest(),
+                              "receipt_sha256": sha256(word_receipt_raw).hexdigest(),
+                              "capture": word_capture, "generated_object_executed": False})
             preserve_result()
         except BaseException as error:
             result.update(status="FAILURE", error_type=type(error).__name__, error=str(error))

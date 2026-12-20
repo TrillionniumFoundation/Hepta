@@ -122,10 +122,10 @@ def build_profiles():
     profiles[COMPLETE_PIPELINE_BACKEND] = {
         "profile": complete.PROFILE, "target": complete.TARGET,
         "isa": "x86-64", "format": "ELF64", "producer": "hia-native-complete-pipeline",
-        "core_schemas": [complete.SCHEMA_V8], "composite_schemas": [],
+        "core_schemas": list(complete.CORE_SCHEMAS), "composite_schemas": [],
         "kinds": ["object"], "self_hosted_compiler": True,
         "compiler_host": "Linux x86-64 LP64",
-        "input_scope": "primitive Core v8; closed workspace; preserved private functions",
+        "input_scope": "primitive Core v8/v9; closed workspace; preserved private functions",
         "support_contract": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
         "source_contract": "docs/HIA_COMPLETE_PIPELINE_SOURCE_OBJECT_V1.md",
         "selection": "explicit operator-pinned complete pipeline manifest",
@@ -318,7 +318,7 @@ def build_core_pipeline_object(program, output_directory, *, source_root, manife
                                manifest_sha256, timeout_seconds=20,
                                target="x86_64-unknown-linux-gnu", kind="object",
                                linker=None, machine_plan=None, foreign_buffer_exports=()):
-    """Explicit source-export primitive-v8 object build with full workspace receipt.
+    """Explicit source-export primitive-v8/v9 object build with full workspace receipt.
 
     output_directory must be new; success retains core.o and the complete
     workspace.receipt.json. The ordinary build entry selects this same producer

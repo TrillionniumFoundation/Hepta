@@ -172,6 +172,11 @@ with patch.dict(os.environ,{'COLUMNS':'80','LINES':'24','PYTHON_COLORS':'0','TER
  session=owner.prepare(pipeline+['--selfhost-manifest','build.json','--selfhost-manifest-sha256','a'*64],cli)
  assert session.kind==0 and session.namespace.backend=='complete-pipeline-source-object'
  assert session.namespace.selfhost_manifest=='build.json' and session.namespace.selfhost_manifest_sha256=='a'*64
+ for options in (['--diagnostic-version','v2'],['--edit-request','edit.json']):
+  session=owner.prepare(['check-assembly','source.hepta',*options],cli)
+  assert session.kind==3 and session.exit_code==2
+  first,second=owner.format_result(session)
+  assert 'unrecognized arguments: '+ ' '.join(options) in first+second
  assert owner.driver_error('snow 雪 "quoted"\n')==json.dumps({'ok':False,'status':'error','diagnostics':[{'code':'E_DRIVER','message':'snow 雪 "quoted"\n','phase':'driver'}]},ensure_ascii=False,indent=2,sort_keys=True)
 print(json.dumps({'control_calls':control.calls,'formatter_calls':formatter.calls,'native_image_loaded':False}))
 '''
@@ -179,8 +184,8 @@ print(json.dumps({'control_calls':control.calls,'formatter_calls':formatter.call
                                  capture_output=True, timeout=60)
         self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
         report = json.loads(process.stdout)
-        self.assertEqual(report["control_calls"], 3)
-        self.assertEqual(report["formatter_calls"], 6)
+        self.assertEqual(report["control_calls"], 5)
+        self.assertEqual(report["formatter_calls"], 10)
         self.assertIs(report["native_image_loaded"], False)
 
 

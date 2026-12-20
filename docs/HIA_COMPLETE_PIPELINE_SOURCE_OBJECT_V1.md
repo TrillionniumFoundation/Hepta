@@ -81,7 +81,7 @@ hia build input.core.json \
 ```
 
 Both ordinary entries bind the source root to the exact export containing the
-loaded Hepta package. They keep the independent manifest pin, primitive-v8
+loaded Hepta package. They keep the independent manifest pin, explicit primitive-v8/v9
 admission, source/loaded-module checks and complete two-file publication.
 A source export and a newly qualified matching-source complete pipeline bundle
 are required; selecting this backend never repairs or builds that bundle.
@@ -90,7 +90,8 @@ are required; selecting this backend never repairs or builds that bundle.
 Only Linux x86-64 ELF64 relocatable objects are admitted. A different target,
 shared output, linker, machine plan, foreign-buffer export or another observed
 producer/helper selection refuses. The ordinary hosted verifier checks
-primitive Core v8. Composite/structured inputs do not become a new native
+primitive Core v8 or v9 and preserves the exact input schema in the workspace
+and source receipt. Composite/structured inputs do not become a new native
 language profile. The unchanged compiler retains its own operation, function,
 block, byte and arena limits; hosted admission does not imply native acceptance.
 
@@ -103,6 +104,14 @@ processing continues to perform its independent mandatory primitive admission.
 Explicit Core export order is preserved in the workspace and receipt context;
 only an implicit scalar inventory is sorted. All functions remain in the input
 order, and duplicate explicit exports still fail ordinary Core admission.
+
+The v9 addition exposes the word-memory instructions already accepted by the
+same native workspace materializer, admission owner, frontend and compiler.
+It retains the v8 route and its scalar external ABI. Internal functions may
+use admitted byte-buffer loans and v9 word loads/stores; a caller must still
+submit the explicit v9 schema. The wrapper never upgrades a v8 document or
+rewrites its operations. This does not add caller-partitioned workspaces to
+the API or change the installed module-compiler selector.
 
 ## Time, identities and output acceptance
 
@@ -178,7 +187,9 @@ ordinary API/CLI dispatch, complete-receipt retention and inherited-scope refusa
 closed selection and pins; actual Core framing/detachment; hosted refusals and
 framing limits; source origin/authority; original capture and object inventory
 before publication; deadline/rollback; first-cause/partial-capture preservation;
-unchanged legacy receipts/caps; and explicit export order without mutation.
+unchanged legacy receipts/caps; explicit export order without mutation; and
+both v9 word-memory byte orders through the ordinary API with private calls
+and the exact schema retained.
 
 They explicitly substitute the process edge and authority lookup. Actual
 hosted Core verification, byte-only object parsing, bounded file operations and
@@ -221,3 +232,10 @@ object bytes and independently retained full receipts, records each original
 capture in `native-result.json`, and preserves the source/manifest/compiler
 identity rechecks. It has no skip or stale-cold fallback. Adding this check is
 not itself a passing current-revision native qualification.
+
+The v9 cases use the same loan-carrying private-call fixture as the Source
+controls. Each case compares ordinary API and CLI object bytes with an actual
+direct invocation of the existing complete native workspace pipeline, and
+retains the versioned workspace, original captures and complete receipts.
+The outputs remain unexecuted objects; this gate does not claim their runtime
+semantics or full machine refinement.

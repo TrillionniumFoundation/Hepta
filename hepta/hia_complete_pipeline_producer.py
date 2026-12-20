@@ -211,12 +211,13 @@ class CompletePipelineProducer:
                 "hia-workspace-compile": executable.raw, "source-manifest.json": self._source_raw}
 
     def description(self):
+        from .hia_complete_pipeline_source import CORE_SCHEMAS
         binding = self.source_binding()
         return {
             "schema": IDENTITY_SCHEMA, "profile": PROFILE, "codegen_backend": self.codegen_backend,
             "administrator_selected": True, "source_export_required": True,
             "source_scope": SOURCE_SCOPE, "installed_worker_alias": False,
-            "candidate_format": "core-json", "core_schemas": ["hepta.hia.program.v8"],
+            "candidate_format": "core-json", "core_schemas": list(CORE_SCHEMAS),
             "workspace_modules": 1, "output_kinds": ["object"],
             "source_binding": binding, "compile_only": True,
             "evaluate_supported": False, "adopt_supported": False, "rollback_supported": False,

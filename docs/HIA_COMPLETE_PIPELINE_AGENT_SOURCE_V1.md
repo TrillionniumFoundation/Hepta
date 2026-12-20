@@ -46,7 +46,12 @@ entry name. Its objective requests artifact-byte accounting and
 core_admission only.
 
 hia_candidate accepts only import with format core-json: explicit primitive
-Core v8, one closed workspace module and the existing scalar export ABI.
+Core v8 or v9, one closed workspace module and the existing scalar export ABI.
+The issued backend profile lists both exact schemas. A v9 input preserves its
+version through whole-Core admission, workspace framing and the source receipt;
+internal word-memory operations do not grant a foreign-buffer export or a
+new execution capability. Older Core schemas and implicit upgrades remain
+outside this route.
 It retains the original input, canonical Core, workspace, source context,
 source binding, source manifest, cold report, operator manifest and complete
 compiler executable. Composite/nominal input remains rejected even when
@@ -99,8 +104,11 @@ logic. Only the bottom process edge is controlled; data-only ELF and cold
 fixtures are explicitly labelled Source observations. These controls cover
 the real public API call path, original-byte custody, restart replay,
 structured-domain refusal, missing/cross-context receipts, failure rollback
-and preparation-budget exhaustion. Each independent retained-build refusal
-uses a fresh service and the unchanged 120-second context. Exact rejection
+and preparation-budget exhaustion. The v9 Source case uses the same explicit
+word-memory/private-call fixture as the ordinary API native gate, retains the
+exact schema and replays after service restart without another compiler call.
+Each independent retained-build refusal uses a fresh service and the unchanged
+120-second context. Exact rejection
 codes, phases and messages prevent deadline exhaustion from satisfying a
 different refusal control. Emission performs the original full positive
 receipt consumption; the separate restart/readback control checks that
@@ -118,11 +126,14 @@ The separate `CompletePipelineAgentNativeTests` entry requires the final
 matching-source cold report and a new evidence directory. It builds the real
 complete compiler bundle, launches the fixed worker with `-I -B`, and sends
 discovery, artifact, context, candidate, verify and emit requests. Every request
-uses a fresh worker process. Three additional fresh workers replay the original
-candidate, verification and emission requests and must return the exact retained
-responses. `strace` observes one actual sealed-descriptor compiler execution
-during emission and zero during all three replays. The original process traces,
-requests, responses, object and inner receipt are retained. No process edge is
+uses a fresh worker process. The original v8 case and the v9 word-memory case
+each replay candidate, verification and emission through three additional
+fresh workers and must return the exact retained responses. `strace` observes
+one actual sealed-descriptor compiler execution for each case during emission
+and zero during all six replays. The v9 object retains its original schema,
+private loan-carrying call and the unchanged `calloc`/`free` import allowance.
+The original process traces, requests, responses, objects and inner receipts
+are retained. No process edge is
 mocked in this native entry, and missing cold inputs or tracing support fail the
 gate instead of skipping it.
 

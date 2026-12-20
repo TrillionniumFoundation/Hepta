@@ -18,6 +18,8 @@ def agent_capabilities():
     """Describe the Core-only hosted entry, not whole native closure."""
     from hashlib import sha256
     from .hia_json_preflight_native import _source_resource_path
+    from .hia_capability_registry import capability_registry
+    from .hia_agent_assembly import assembly_tool_capabilities
     from .hia_schema import LATEST_CORE_SCHEMA
     documents = {}
     for name, resource in (("assembly_grammar", "docs/HIA_AGENT_ASSEMBLY.md"),
@@ -35,7 +37,9 @@ def agent_capabilities():
         "inputs": ["standalone-hia-json", "explicit-hia-assembly"],
         "authoring": {"core_schema": LATEST_CORE_SCHEMA,
                       "catalog_command": ["hia", "catalog", "--schema", LATEST_CORE_SCHEMA],
-                      "documents": documents},
+                      "documents": documents,
+                      "assembly_tools": assembly_tool_capabilities(),
+                      "registry": capability_registry()},
         "build": {"backend": "native", "kind": "object",
                   "target": BUILD_TARGETS[0], "fallback": False,
                   "target_choices": list(BUILD_TARGETS),
@@ -115,6 +119,15 @@ def _reference_hia_main(argv=None):
         if action in {"capabilities", "catalog"}: continue
         command = actions.add_parser(action)
         command.add_argument("input", help="Explicit HIA assembly or standalone Core JSON")
+        if action == "check-assembly":
+            # Hosted opt-ins are discovered through `hia capabilities` and the
+            # source-bound grammar document. Keep the existing help/namespace
+            # shape identical to the independently frozen native CLI profile.
+            hosted = command.add_mutually_exclusive_group()
+            hosted.add_argument("--diagnostic-version", choices=("v1", "v2"),
+                                default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+            hosted.add_argument("--edit-request", default=argparse.SUPPRESS,
+                                help=argparse.SUPPRESS)
         if action in {"import-assembly", "render-assembly", "normalize", "build", "patch", "edit-query", "edit-apply", "edit-batch-query", "edit-batch-apply"}:
             command.add_argument("--output", "-o", required=action=="build")
         if action=="build":
@@ -159,7 +172,15 @@ def _reference_hia_main(argv=None):
             from .hia_agent_assembly import assemble_program, render_assembly, diagnose_assembly
             raw = read_bounded(args.input)
             if args.hia_action == 'check-assembly':
-                result = diagnose_assembly(raw)
+                if hasattr(args, "edit_request"):
+                    from .hia_agent_assembly import apply_assembly_edit_request
+                    request = decode_json(read_bounded(args.edit_request))
+                    result = apply_assembly_edit_request(raw, request)
+                elif getattr(args, "diagnostic_version", "v1") == "v2":
+                    from .hia_agent_assembly import diagnose_assembly_detailed
+                    result = diagnose_assembly_detailed(raw)
+                else:
+                    result = diagnose_assembly(raw)
                 output_json(result)
                 return 0 if result['accepted'] else 1
             if args.hia_action == 'import-assembly':

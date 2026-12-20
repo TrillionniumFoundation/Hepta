@@ -32,6 +32,7 @@ from hepta.hia_program import VerifiedProgram, verify_program
 from hepta.hia_schema import SCHEMA_V8
 from tools import compile_hia_core_workspace as pipeline
 from tools import build_hia_core_workspace_pipeline as builder
+from tools.hia_word_memory_cases import acyclic_program, instruction, param
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -67,6 +68,29 @@ def _program():
     }
 
 
+def _word_program(order="le"):
+    """The same v9 word-memory input reaches Source and actual Native gates."""
+    document = acyclic_program()
+    document["module"] = "source_export_word_memory"
+    document["exports"] = ["main"]
+    entry = document["functions"][0]
+    entry["name"] = "main"
+    ops = entry["blocks"][0]["ops"]
+    ops[5]["op"] = "buffer.store.u64." + order
+    ops[6]["op"] = "buffer.load.u64." + ("be" if order == "le" else "le")
+    params = [param("view", "mutbuf"), param("offset", "usize"), param("value", "u64")]
+    helper = {"name": "word_pair", "params": params, "returns": ["u64"],
+              "effects": ["read", "write", "trap"], "entry": "entry",
+              "blocks": [{"id": "entry", "params": copy.deepcopy(params),
+                          "ops": copy.deepcopy(ops[5:7]),
+                          "term": {"op": "ret", "values": ["result"]}}]}
+    entry["blocks"][0]["ops"] = ops[:5] + [
+        instruction("call", ["view", "offset", "value"], [("result", "u64")],
+                    function="word_pair")] + ops[7:]
+    document["functions"].extend((helper, _program()["functions"][-1]))
+    return document
+
+
 def _object(export="main", imported=None):
     # This is a relocatable data fixture, not native generation or execution.
     text = b"\xc3" if imported is None else b"\xe8\0\0\0\0\xc3"
@@ -91,7 +115,7 @@ def _capture(wire, obj):
     }
 
 
-def _fixture(folder, *, now=100.0):
+def _fixture(folder, *, now=100.0, document=None):
     root = Path(folder).resolve()
     parent = root / "out"
     parent.mkdir(mode=0o700)
@@ -121,7 +145,7 @@ def _fixture(folder, *, now=100.0):
     manifest.write_bytes((json.dumps(metadata, sort_keys=True) + "\n").encode())
     manifest.chmod(0o600)
     deadline = now + 20.0
-    wire, context = source._frame_core(_program(), ROOT, deadline)
+    wire, context = source._frame_core(_program() if document is None else document, ROOT, deadline)
     return SimpleNamespace(root=root, output=parent / "result", code=code,
                            executable=executable, sources=sources, metadata=metadata,
                            manifest=manifest, pin=sha256(manifest.read_bytes()).hexdigest(),
@@ -377,6 +401,38 @@ class CompletePipelineSourceTests(unittest.TestCase):
         self.assertEqual(source._frame_core(checked, ROOT, deadline), (wire, raw_context))
         self.process_guard.assert_not_called()
 
+    def test_v9_word_core_reaches_ordinary_api_with_exact_schema_and_private_calls(self):
+        profiles = api.build_profiles()
+        self.assertEqual(profiles[api.COMPLETE_PIPELINE_BACKEND]["core_schemas"],
+                         ["hepta.hia.program.v8", "hepta.hia.program.v9"])
+        for order in ("le", "be"):
+            document = _word_program(order)
+            checked = verify_program(document)
+            with self.subTest(order=order), patch.object(time, "monotonic", return_value=100.0), \
+                    tempfile.TemporaryDirectory(prefix="hia-pipeline-word-source-") as temporary:
+                fixture = _fixture(temporary, document=document)
+                capture = _capture(fixture.wire, fixture.obj)
+                with patch.object(builder, "current_sources", return_value=fixture.sources), \
+                        patch.object(custody, "_run", return_value=(fixture.obj, capture)) as run:
+                    result = api.build_core(checked, fixture.output,
+                        backend=api.COMPLETE_PIPELINE_BACKEND,
+                        manifest=fixture.manifest, manifest_sha256=fixture.pin)
+                workspace = json.loads(run.call_args.args[1])
+                module = workspace["modules"][0]
+                self.assertEqual(module["core"]["schema"], "hepta.hia.program.v9")
+                self.assertEqual(module["core"]["functions"], document["functions"])
+                self.assertEqual((module["imports"], module["exports"]), ([], ["main"]))
+                receipt = json.loads(Path(result["receipt"]).read_bytes())
+                context = receipt["source_export"]["context"]
+                self.assertEqual(context, json.loads(fixture.context))
+                self.assertEqual(context["core_schema"], "hepta.hia.program.v9")
+                self.assertEqual(context["canonical_core_sha256"], checked.sha256)
+                self.assertEqual(receipt["capture"], capture)
+                self.assertFalse(receipt["source_export"]["generated_object_executed"])
+                self.assertEqual(run.call_count, 1)
+                self.assertEqual(run.call_args.kwargs["deadline"], 120.0)
+        self.process_guard.assert_not_called()
+
     def test_explicit_export_order_survives_whole_core_framing_and_context(self):
         document = _program()
         document["exports"] = ["main", "helper"]
@@ -406,6 +462,9 @@ class CompletePipelineSourceTests(unittest.TestCase):
         old = _program()
         old["schema"] = "hepta.hia.program.v7"
         invalid.append(old)
+        old_word = _word_program()
+        old_word["schema"] = SCHEMA_V8
+        invalid.append(old_word)
         unknown = _program()
         unknown["unknown"] = 0
         invalid.append(unknown)
@@ -677,6 +736,70 @@ class CompletePipelineSourceTests(unittest.TestCase):
 class CompletePipelineNativeTests(unittest.TestCase):
     """Explicit integration entry; never included by the Source class selector."""
 
+    def _word_memory_ordinary_routes(self, evidence, manifest, manifest_pin):
+        """Compare real v9 API/CLI output with the same native workspace owner."""
+        observations = {}
+        for order in ("le", "be"):
+            checked = verify_program(_word_program(order))
+            wire, context_raw = source._frame_core(checked, ROOT, time.monotonic() + 20)
+            context = json.loads(context_raw)
+            prefix = "v9-word-" + order
+            input_path = evidence / (prefix + ".core.json")
+            input_path.write_bytes(checked.canonical_bytes)
+            (evidence / (prefix + ".workspace.json")).write_bytes(wire)
+            (evidence / (prefix + ".context.json")).write_bytes(context_raw)
+            baseline = pipeline.compile_pipeline(wire, manifest, evidence / (prefix + "-native"))
+            object_raw = baseline.read_bytes()
+            baseline_receipt = (baseline.parent / "workspace.receipt.json").read_bytes()
+            routes = {}
+            for route in ("api", "cli"):
+                output_directory = evidence / (prefix + "-" + route)
+                if route == "api":
+                    dispatch = api.build_core(checked, output_directory,
+                        backend=api.COMPLETE_PIPELINE_BACKEND,
+                        manifest=manifest, manifest_sha256=manifest_pin)
+                else:
+                    output, errors = io.StringIO(), io.StringIO()
+                    with redirect_stdout(output), redirect_stderr(errors):
+                        code = cli.hia_main(["build", str(input_path),
+                            "--backend", api.COMPLETE_PIPELINE_BACKEND,
+                            "--output", str(output_directory),
+                            "--selfhost-manifest", str(manifest),
+                            "--selfhost-manifest-sha256", manifest_pin])
+                    self.assertEqual(code, 0, errors.getvalue() + output.getvalue())
+                    dispatch = json.loads(output.getvalue())
+                self.assertTrue(dispatch["ok"])
+                actual = Path(dispatch["output"]).read_bytes()
+                receipt_raw = Path(dispatch["receipt"]).read_bytes()
+                receipt = json.loads(receipt_raw)
+                self.assertEqual(actual, object_raw)
+                self.assertEqual(receipt["manifest_sha256"], manifest_pin)
+                self.assertEqual(receipt["source_export"]["context"], context)
+                self.assertEqual(context["core_schema"], "hepta.hia.program.v9")
+                self.assertEqual(receipt["workspace_sha256"], sha256(wire).hexdigest())
+                self.assertEqual(receipt["binary_inventory"],
+                                 {"defined": ["main"], "undefined": ["calloc", "free"]})
+                capture = receipt["capture"]
+                self.assertEqual(capture["returncode"], 0)
+                self.assertEqual(capture["stdin_sha256"], sha256(wire).hexdigest())
+                self.assertEqual(capture["stdout_sha256"], sha256(actual).hexdigest())
+                self.assertEqual(capture["execution"], "sealed-memfd-exec")
+                self.assertTrue(all(capture[name] is True for name in (
+                    "stdout_complete", "stderr_complete", "leader_reaped")))
+                self.assertNotIn("source_control_observation", capture)
+                self.assertFalse(receipt["source_export"]["generated_object_executed"])
+                routes[route] = {"dispatch": dispatch, "capture": capture,
+                                 "object_sha256": sha256(actual).hexdigest(),
+                                 "receipt_sha256": sha256(receipt_raw).hexdigest()}
+            observations[order] = {
+                "core_schema": context["core_schema"], "core_sha256": checked.sha256,
+                "workspace_sha256": sha256(wire).hexdigest(),
+                "native_workspace_object_sha256": sha256(object_raw).hexdigest(),
+                "native_workspace_receipt_sha256": sha256(baseline_receipt).hexdigest(),
+                "ordinary_api_and_cli": routes, "generated_object_executed": False,
+            }
+        return observations
+
     def test_actual_cold_bound_public_object_and_complete_capture(self):
         cold_name = os.environ.get("HEPTA_HIA_CORE_MODULE_GRAPH_COLD_REPORT")
         evidence_name = os.environ.get("HEPTA_HIA_COMPLETE_PIPELINE_SOURCE_EVIDENCE")
@@ -790,6 +913,7 @@ class CompletePipelineNativeTests(unittest.TestCase):
                     "receipt_sha256": sha256(ordinary_receipt_raw).hexdigest(),
                     "capture": ordinary_receipt["capture"],
                 }
+            word_memory_routes = self._word_memory_ordinary_routes(evidence, manifest, manifest_pin)
             self.assertEqual(manifest.read_bytes(), manifest_raw)
             self.assertEqual(executable.read_bytes(), executable_raw)
             self.assertEqual(cold.read_bytes(), cold_raw)
@@ -802,7 +926,8 @@ class CompletePipelineNativeTests(unittest.TestCase):
                           executable_sha256=executable_pin,
                           object_sha256=sha256(object_raw).hexdigest(),
                           receipt_sha256=sha256(receipt_raw).hexdigest(),
-                          capture=capture, ordinary_api_and_cli=ordinary_routes)
+                          capture=capture, ordinary_api_and_cli=ordinary_routes,
+                          word_memory_v9=word_memory_routes)
             result_path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
         except BaseException as error:
             result.update(status="FAILURE", error_type=type(error).__name__, error=str(error))
