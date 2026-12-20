@@ -176,6 +176,13 @@ ELF/CLI qualification likewise distinguishes semantic components from complete
 bundles: linked and syscall executable bundles really compile all three sources,
 then freshly produced HIA packers recompose them.
 
+The syscall executable bundle retains the ordinary `selfhost_exec` entry's
+post-exec process policy: set `PR_SET_DUMPABLE=0`, require `PR_GET_DUMPABLE=0`,
+and use the existing OS-error exit 4 if either check fails. This occurs before
+input mapping or reads. The two complete entry prefixes are independently
+compared after fixing only their load extents and call destinations; actual
+native observations keep the original CLI, trap and cleanup limits.
+
 Independent reference preparation uses the closed keyword-modules-v1 profile
 of tools/hia_selfhost_references.py. Its single fresh names worker verifies all
 106 ordinary cases and 40 refusals through the original Core/VM boundaries and

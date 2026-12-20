@@ -1,12 +1,81 @@
 """Independent references and structural refusals for the native filter entry."""
 from __future__ import annotations
 
+import ast
+from pathlib import Path
+import platform
 import struct
+import tempfile
 import unittest
 
 from hepta.hia_agent_assembly import assemble_program
 from tools.qualify_hia_selfhost_cli import (CAPACITY, independent_reference,
-    inspect_executable, limit_source, output_capacity_source, padded_source)
+    execute, inspect_executable, limit_source, output_capacity_source, padded_source)
+
+
+def executable_entry_fixture():
+    """Run the actual authoring functions in Core, then append a GET-only oracle.
+
+    This is a finite native entry regression, not a self-hosting qualification.
+    The privileged byte views only observe the existing Core emitter ABI.
+    """
+    from hepta.hia_agent_assembly import render_assembly
+    from hepta.hia_program_runtime import _Machine, _Owner, _View
+    from tools.generate_hia_selfhost import Builder, source_program
+
+    all_nodes = {node.name: node for node in ast.parse(source_program()).body
+                 if isinstance(node, ast.FunctionDef)}
+    needed = {"cli_begin", "cli_finish", "emit_bytes"}
+    pending = list(needed)
+    while pending:
+        for node in ast.walk(all_nodes[pending.pop()]):
+            if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                    and node.func.id in all_nodes and node.func.id not in needed):
+                needed.add(node.func.id)
+                pending.append(node.func.id)
+    nodes = [all_nodes[name] for name in sorted(needed)]
+    names = {node.name: "f" + str(i) for i, node in enumerate(nodes)}
+    signatures = {node.name: ([arg.annotation.id for arg in node.args.args],
+                             node.returns.id) for node in nodes}
+    functions = []
+    for node in nodes:
+        builder = Builder(node, names, signatures)
+        builder.statements(node.body)
+        functions.append(dict(name=names[node.name],
+            params=[builder.param(value) for value in builder.params],
+            returns=[builder.returns], effects=["read", "write", "trap"],
+            entry="b0", blocks=builder.blocks))
+    program = assemble_program(render_assembly(dict(schema="hepta.hia.program.v8",
+        module="executable_entry_oracle", functions=functions)))
+    checked = {fn["name"]: fn for fn in program.as_dict()["functions"]}
+    machine = _Machine(program, 1_000_000, 16 << 20, None, 256)
+    output = _Owner(-1, bytearray(1024))
+    workspace = _Owner(-2, bytearray(1024))
+    views = [_View(output, True), _View(workspace, True)]
+
+    # Linux x86-64 prctl(PR_GET_DUMPABLE, 0, 0, 0, 0); ret. This body
+    # never clears dumpability. Its result is the CLI's output byte count.
+    oracle = bytes.fromhex("b8 9d 00 00 00 bf 03 00 00 00 31 f6 31 d2"
+                           " 45 31 d2 45 31 c0 0f 05 c3")
+    exports_sentinel = bytes(range(16))
+    workspace.data[640:656] = exports_sentinel
+    sizes = []
+    for phase in (1, 2):
+        workspace.data[48:64] = phase.to_bytes(8, "little") + bytes(8)
+        assert machine.invoke(checked[names["cli_begin"]], views) == [0]
+        body_offset = int.from_bytes(workspace.data[448:456], "little")
+        for start in range(0, len(oracle), 8):
+            chunk = oracle[start:start + 8]
+            assert machine.invoke(checked[names["emit_bytes"]],
+                views + [int.from_bytes(chunk, "little"), len(chunk)]) == [0]
+        assert machine.invoke(checked[names["cli_finish"]], views) == [0]
+        sizes.append(int.from_bytes(workspace.data[56:64], "little"))
+        assert workspace.data[640:656] == exports_sentinel
+    assert sizes[0] == sizes[1]
+    image = bytes(output.data[:sizes[1]])
+    assert image[body_offset:] == oracle
+    inspect_executable(image)
+    return image, body_offset
 
 
 class SelfhostExecutableSourceTests(unittest.TestCase):
@@ -50,6 +119,56 @@ class SelfhostExecutableSourceTests(unittest.TestCase):
         for changed in (raw[:175], raw[:-1], raw + b"\0", header_only):
             with self.assertRaises(ValueError):
                 inspect_executable(changed)
+
+
+@unittest.skipUnless(platform.system() == "Linux"
+    and platform.machine().lower() in ("x86_64", "amd64"),
+    "Linux x86-64 kernel ELF execution required")
+class SelfhostExecutableDumpabilityTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.image, cls.body_offset = executable_entry_fixture()
+
+    def run_image(self, image, expected_code):
+        with tempfile.TemporaryDirectory(prefix="hia-cli-dumpability-") as name:
+            root = Path(name)
+            executable = root / "entry.elf"
+            executable.write_bytes(image)
+            executable.chmod(0o700)
+            receipt, output = execute(root, "run", executable, b"", empty_path=True)
+            self.assertEqual(receipt["returncode"], expected_code, receipt)
+            self.assertEqual(receipt["status"], "OWNED_PROCESS_COMPLETED"
+                if expected_code == 0 else "QUALIFICATION_FAILED", receipt)
+            self.assertTrue(receipt["cleanup"]["complete"], receipt)
+            self.assertFalse(receipt["timed_out"], receipt)
+            self.assertEqual(receipt["stderr_hex"], "", receipt)
+            self.assertEqual(output, b"")
+
+    def test_generated_entry_clears_dumpability_after_actual_kernel_exec(self):
+        self.run_image(self.image, 0)
+
+    def test_keyword_delivery_uses_the_same_actual_executable_entry(self):
+        from tools.hia_selfhost_keyword_delivery import executable_template
+        template, holes = executable_template()
+        self.assertEqual(set(holes), {"bundle"})
+        self.assertEqual(len(template), self.body_offset)
+        prefix = bytearray(template)
+        struct.pack_into("<QQ", prefix, 96, len(self.image), len(self.image))
+        struct.pack_into("<i", prefix, holes["bundle"],
+                         self.body_offset - holes["bundle"] - 4)
+        self.assertEqual(bytes(prefix), self.image[:self.body_offset])
+
+    def test_set_and_get_failures_take_existing_os_error_exit(self):
+        for option in (4, 3):
+            with self.subTest(option=option):
+                prefix = bytes.fromhex("b8 9d 00 00 00 bf")
+                instruction = prefix + option.to_bytes(4, "little")
+                entry = self.image[:self.body_offset]
+                self.assertEqual(entry.count(instruction), 1)
+                at = entry.index(instruction) + len(prefix)
+                changed = bytearray(self.image)
+                changed[at:at + 4] = (0x7fffffff).to_bytes(4, "little")
+                self.run_image(bytes(changed), 4)
 
 
 if __name__ == "__main__":

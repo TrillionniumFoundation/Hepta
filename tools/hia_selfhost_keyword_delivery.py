@@ -43,6 +43,11 @@ def executable_template():
 
     emit("48 83 3c 24 01")
     branch("0f 85", "usage")
+    emit("b8 9d 00 00 00 bf 04 00 00 00 31 f6 31 d2 45 31 d2 45 31 c0"
+         " 0f 05 48 85 c0")
+    branch("0f 85", "io")
+    emit("b8 9d 00 00 00 bf 03 00 00 00 0f 05 48 85 c0")
+    branch("0f 85", "io")
     emit("31 ff be 00 00 30 00 ba 03 00 00 00 41 ba 22 00 00 00"
          " 49 c7 c0 ff ff ff ff 45 31 c9 b8 09 00 00 00 0f 05 48 3d 01 f0 ff ff")
     branch("0f 83", "io")

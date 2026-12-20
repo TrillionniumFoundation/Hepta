@@ -1113,6 +1113,14 @@ wall deadline. Clearing dumpability changes neither the UD2 signal nor output
 observation and does not turn these loaders into security sandboxes. The parent
 worker, system crash-handler settings and other processes are not changed.
 
+The ordinary `selfhost_exec` and keyword-bundle ELF entries also set
+`PR_SET_DUMPABLE=0` and require `PR_GET_DUMPABLE=0` before mapping or reading input.
+Clearing dumpability only in the disposable Python setup does not suffice:
+an ordinary Linux exec resets it. Both native syscall failures use the existing
+OS-error exit code 4 without calling the program or publishing output. The
+emitted entries retain the original buffer ABI, real UD2 traps, and existing
+qualification and cleanup deadlines.
+
 This closes scalar type admission within the fixed numeric-name profile, not
 whole HIA selfhosting. Arbitrary identifiers/modules/linking, composites,
 resource-bearing returned values, general runtime/build/CLI and service rewrites

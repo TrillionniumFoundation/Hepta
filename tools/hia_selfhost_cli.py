@@ -5,6 +5,8 @@ own ELF headers, entry, calls and branches in HIA; no runtime assembler, libc,
 dynamic loader, Python compiler or host source translation is involved.
 The bounded filter reads stdin, calls the existing buffer ABI, and writes the
 returned output prefix to stdout. It never opens an arbitrary filesystem path.
+After kernel exec, its own entry clears and reads back Linux dumpability before
+mapping or reading input. Failure follows the existing OS-error exit (4).
 """
 from __future__ import annotations
 
@@ -31,6 +33,11 @@ SOURCE = r'''
 def cli_begin(o:mutbuf, w:mutbuf) -> u64:
 ''' + _header() + _bytes("48 83 3c 24 01") + r'''
     put(w, 512, owned_branch(o, w, 133))
+''' + _bytes("b8 9d 00 00 00 bf 04 00 00 00 31 f6 31 d2 45 31 d2 45 31 c0"
+             " 0f 05 48 85 c0") + r'''
+    dumpable_set_failed = owned_branch(o, w, 133)
+''' + _bytes("b8 9d 00 00 00 bf 03 00 00 00 0f 05 48 85 c0") + r'''
+    dumpable_get_failed = owned_branch(o, w, 133)
 ''' + _bytes("31 ff be 00 00 30 00 ba 03 00 00 00 41 ba 22 00 00 00"
              " 49 c7 c0 ff ff ff ff 45 31 c9 b8 09 00 00 00 0f 05 48 3d 01 f0 ff ff") + r'''
     put(w, 520, owned_branch(o, w, 131))
@@ -79,6 +86,8 @@ def cli_begin(o:mutbuf, w:mutbuf) -> u64:
     owned_patch(o, w, get(w, 520))
     owned_patch(o, w, get(w, 528))
     owned_patch(o, w, get(w, 592))
+    owned_patch(o, w, dumpable_set_failed)
+    owned_patch(o, w, dumpable_get_failed)
 ''' + _bytes("bf 04 00 00 00") + r'''
     put(w, 624, owned_branch(o, w, 0))
     owned_patch(o, w, get(w, 512))

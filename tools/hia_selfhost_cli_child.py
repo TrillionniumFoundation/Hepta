@@ -48,7 +48,9 @@ def main():
         fd = os.open("/dev/full", os.O_WRONLY | os.O_NOFOLLOW)
         os.dup2(fd, 1)
         os.close(fd)
-    # No crash-collector activation or global setting changes.
+    # Protect this disposable setup process. An ordinary exec resets dumpability;
+    # the generated ELF entry must clear and confirm it again after exec.
+    # No global crash-handler setting is changed.
     libc = ctypes.CDLL(None, use_errno=True)
     if libc.prctl(4, 0, 0, 0, 0) or libc.prctl(3, 0, 0, 0, 0) != 0:
         raise RuntimeError("CLI child dumpability setup failed")
