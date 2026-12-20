@@ -481,6 +481,23 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
                            timeout_seconds=30, target=TARGET, kind="object",
                            machine_plan=None, foreign_buffer_exports=()):
     """Compile an explicit bounded v8/v9 scalar object without the Python emitter."""
+    return _build_program_selfhost(document, output, manifest=manifest,
+        manifest_sha256=manifest_sha256, timeout_seconds=timeout_seconds,
+        target=target, kind=kind, machine_plan=machine_plan,
+        foreign_buffer_exports=foreign_buffer_exports)
+
+
+def _build_program_selfhost(document, output, *, manifest, manifest_sha256,
+                            timeout_seconds=30, target=TARGET, kind="object",
+                            machine_plan=None, foreign_buffer_exports=(),
+                            _deadline=None, _finalize_receipt=None):
+    """Keep selected-producer completion inside the owned publication transaction.
+
+    The public build interface does not accept these internal hooks. A selected
+    producer can bind its original deadline and finish its receipt while the
+    staging link and output directory still belong to this build. A failure
+    there must withdraw this build's link just like a failed final readback.
+    """
     if (target != TARGET or kind != "object" or machine_plan is not None
             or foreign_buffer_exports):
         _reject("E_HIA_SELFHOST_PROFILE", "selfhost supports canonical scalar ELF objects only")
@@ -491,6 +508,10 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
     # full timeout to the child after preparation used to grant a fresh budget;
     # inspection and publication could then accept an arbitrarily late result.
     deadline = time.monotonic() + timeout_seconds
+    if _deadline is not None:
+        if type(_deadline) not in (int, float) or not math.isfinite(_deadline):
+            _reject("E_HIA_SELFHOST_BUDGET", "producer deadline must be finite")
+        deadline = min(deadline, _deadline)
 
     def remaining():
         budget = deadline - time.monotonic()
@@ -561,6 +582,33 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
                     verify_published(stage, destination, data)
                     directory.check()
                     remaining()
+                    result = {"schema": "hepta.hia.program.selfhost-native.v1", "ok": True,
+                        "status": "native_emitted_not_executed", "profile": PROFILE,
+                        "target": TARGET, "kind": "object", "output": str(destination),
+                        "input_sha256": program.input_sha256, "core_sha256": program.sha256,
+                        "compiler_wire_sha256": sha256(wire).hexdigest(),
+                        "compiler_manifest_sha256": selection.sha256,
+                        "compiler_executable_sha256": selection.value["executable_sha256"],
+                        "compiler_source_sha256": selection.value["source_sha256"],
+                        "compiler_cold_report_sha256": selection.value["cold_report_sha256"],
+                        "compiler_provenance": compiler_provenance(selection.value),
+                        "artifact_sha256": publication["sha256"], "artifact_bytes": publication["bytes"],
+                        "object_sha256": sha256(data).hexdigest(), "exports": exports,
+                        "binary_inventory": {name: sorted(values) for name, values in symbols.items()},
+                        "capture": capture, "kernel_executable_seals": seals,
+                        "claims": {"native_representation_and_codegen": True,
+                            "python_emitter_used": False, "external_linker_used": False,
+                            "fallback_used": False, "compiler_executed": True,
+                            "generated_program_executed": False, "hosted_cli_and_publication": True,
+                            "operator_pin_is_correctness_proof": False,
+                            "whole_native_delivery_qualified": False, "production_activated": False}}
+                    if _finalize_receipt is not None:
+                        _finalize_receipt(result)
+                    # Producer checks and receipt construction consume the same
+                    # budget and cannot leave a success object after refusal.
+                    selection.check()
+                    directory.check()
+                    remaining()
                 except BaseException:
                     withdraw_own_link(stage, captured_destination)
                     raise
@@ -568,23 +616,4 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
             os.close(fd)
     finally:
         directory.close()
-    return {"schema": "hepta.hia.program.selfhost-native.v1", "ok": True,
-            "status": "native_emitted_not_executed", "profile": PROFILE,
-            "target": TARGET, "kind": "object", "output": str(destination),
-            "input_sha256": program.input_sha256, "core_sha256": program.sha256,
-            "compiler_wire_sha256": sha256(wire).hexdigest(),
-            "compiler_manifest_sha256": selection.sha256,
-            "compiler_executable_sha256": selection.value["executable_sha256"],
-            "compiler_source_sha256": selection.value["source_sha256"],
-            "compiler_cold_report_sha256": selection.value["cold_report_sha256"],
-            "compiler_provenance": compiler_provenance(selection.value),
-            "artifact_sha256": publication["sha256"], "artifact_bytes": publication["bytes"],
-            "object_sha256": sha256(data).hexdigest(), "exports": exports,
-            "binary_inventory": {name: sorted(values) for name, values in symbols.items()},
-            "capture": capture, "kernel_executable_seals": seals,
-            "claims": {"native_representation_and_codegen": True,
-                "python_emitter_used": False, "external_linker_used": False,
-                "fallback_used": False, "compiler_executed": True,
-                "generated_program_executed": False, "hosted_cli_and_publication": True,
-                "operator_pin_is_correctness_proof": False,
-                "whole_native_delivery_qualified": False, "production_activated": False}}
+    return result

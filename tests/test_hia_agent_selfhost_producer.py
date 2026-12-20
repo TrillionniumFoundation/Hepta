@@ -55,7 +55,7 @@ class CompilerProducerConfigurationTests(unittest.TestCase):
             service.producer = producer
             service.store = SimpleNamespace(root=root)
             with (patch.object(producer, 'description', side_effect=forbidden),
-                  patch('hepta.hia_compiler_producer.build_program_selfhost',
+                  patch('hepta.hia_compiler_producer._build_program_selfhost',
                         side_effect=forbidden),
                   patch('hepta.hia_agent_service.tempfile.TemporaryDirectory',
                         side_effect=forbidden)):

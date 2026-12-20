@@ -380,6 +380,50 @@ class SelfhostBuildNativeTests(unittest.TestCase):
         result = subprocess.run([str(executable)], capture_output=True, timeout=5)
         self.assertEqual((result.returncode, result.stdout, result.stderr), (0, b"", b""))
 
+    def test_actual_native_producer_completion_failure_rolls_back_object(self):
+        from hepta.hia_compiler_producer import SelfhostProducer
+        output = self.root / "producer-completion.o"
+        producer = SelfhostProducer(self.manifest, self.pin)
+        check = producer.selection.check
+        completed = []
+        def selected():
+            check()
+            if output.exists():
+                completed.append(output.read_bytes())
+                raise native.SelfhostBuildRejected("E_HIA_SELFHOST_STALE",
+                    "controlled refusal after actual native compilation")
+        with (patch.object(producer.selection, "check", selected),
+              patch("hepta.hia_program_native._Emitter.render", side_effect=AssertionError("Python emitter")),
+              patch("hepta.hia_machine_elf.write_elf_object", side_effect=AssertionError("Python ELF"))):
+            with self.assertRaises(native.SelfhostBuildRejected) as caught:
+                producer.build(self.program, output, kind="object", machine_plan=None,
+                               timeout_seconds=30)
+        self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_STALE")
+        self.assertEqual(len(completed), 1)
+        self.assertTrue(completed[0].startswith(b"\x7fELF"))
+        self.assertFalse(output.exists())
+
+    def test_actual_native_module_completion_failure_rolls_back_object(self):
+        from tests.test_hia_program_selfhost_deadline import _module_finalization_fixture
+        output = self.root / "module-completion.o"
+        completed = []
+        def identity():
+            completed.append(output.read_bytes())
+            raise native.SelfhostBuildRejected("E_HIA_MODULE_INSTALLATION",
+                "controlled module identity refusal after actual native compilation")
+        # Only the additional module identity is controlled. The ordinary HIA
+        # compiler actually runs; this is not a module-installation qualification.
+        producer = _module_finalization_fixture(self.manifest, self.pin, identity)
+        with (patch("hepta.hia_program_native._Emitter.render", side_effect=AssertionError("Python emitter")),
+              patch("hepta.hia_machine_elf.write_elf_object", side_effect=AssertionError("Python ELF"))):
+            with self.assertRaises(native.SelfhostBuildRejected) as caught:
+                producer.build(self.program, output, kind="object", machine_plan=None,
+                               timeout_seconds=30)
+        self.assertEqual(caught.exception.code, "E_HIA_MODULE_INSTALLATION")
+        self.assertEqual(len(completed), 1)
+        self.assertTrue(completed[0].startswith(b"\x7fELF"))
+        self.assertFalse(output.exists())
+
     def test_explicit_export_subset_and_new_path_publication(self):
         value = {**self.program, "exports": ["calculate"]}
         result = self.build(value)

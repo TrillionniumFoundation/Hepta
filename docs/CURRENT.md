@@ -1,6 +1,6 @@
 # HIA: current implementation and acceptance
 
-## Integrated source and remaining migration — 2026-12-18
+## Integrated source and remaining migration — 2026-12-19
 
 The current integration joins the complete module-compiler development with the
 v9 language and twelve-tool Runtime adapter. The repository contains a working
@@ -11,9 +11,41 @@ ownership remains an active migration.
 | --- | --- | --- |
 | Core and direct backends | Typed assembly/Core, explicit effects and resource rules, direct x86-64 ELF emission, and separately declared ARM64 object profiles | Complete target-specific calling, resource, OS and device semantics |
 | Native compiler | Original 126-function compiler self-generations and modified-source fixed points; complete four-module v5 compiler; each complete backend owner reproduced through its own four-module graph for three generations, with G3 behavior exercised | Ordinary installed selection of the modular owners, broader compiler/target domains and retirement of host admission/custody duties |
-| Explicit module workspace | Caller-supplied modules, HIA graph/frontend/object/linker chain, complete Core admission, exact native-output publication bindings, source-matched cold owner reconstruction, and a separately selected finite Typed Agent/worker compile-only route | Complete-compiler module ingress through ordinary MCP, automatic partitioning and retirement of host admission/custody duties |
+| Explicit module workspace | Caller-supplied modules, HIA graph/frontend/object/linker chain, complete Core admission, exact native-output publication bindings, source-matched cold owner reconstruction, a complete-pipeline source-export API/CLI/Agent route, and a separately selected finite Typed Agent/worker compile-only route | Complete-compiler multi-module ingress through the ordinary Agent, installed owner selection, automatic partitioning and retirement of host admission/custody duties |
 | Agent service | Current source catalog has twelve tools including coherent slot status; selected native journal, ledger, helper and byte-proof paths | Complete HIA request service, durable storage, transport and deployment ownership |
 | Runtime | Current Rust adapter, native helper contracts, exact Hepta pairing, launch-unknown preservation and dynamic descriptor preparation | Replacement of remaining Rust/Python owners and current installation/restart/upgrade qualification |
+
+### Current product ingress and observed source pairs
+
+`complete-pipeline-source-object` is an implemented API/CLI route. The separately
+configured six-owner Agent route performs ordinary candidate admission, Core
+verification and native object emission from an exact source export. It retains
+the generated object, cold report and complete source-bound receipt. Its input is
+a standalone primitive Core program framed as one closed module; automatic
+partitioning and general complete-compiler multi-module Agent input remain
+separate work. The supported target is Linux x86-64 and the result is an
+unexecuted object. Evaluation, adoption, rollback and slot execution are not
+part of this compile-only profile. See the
+[source API/CLI contract](HIA_COMPLETE_PIPELINE_SOURCE_OBJECT_V1.md) and
+[Agent source contract](HIA_COMPLETE_PIPELINE_AGENT_SOURCE_V1.md).
+
+The observed Runtime `818d86257d05f859e81ceff25f2f86e8f78e9d4c` /
+Hepta `2d69147fba56a459417a461ac4fb9e2bdcd40bf3` pair passed its
+[explicit product integration](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/50556647387)
+and [audited product integration](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/50556647399)
+routes. These include ordinary MCP production of objects and the original
+native consumer lifecycle. The native Worker report still identifies hosted
+Python ownership of JSON and journal behavior. These results belong to that
+source pair and do not activate a later installed Runtime.
+
+For Hepta `e3ff51605c1bb3cdfce11f734d9b73096b1fa20b`, the
+[formal/final-byte workflow](https://github.com/TrillionniumFoundation/Hepta/actions/runs/50559015028)
+and [selected-proof workflow](https://github.com/TrillionniumFoundation/Hepta/actions/runs/50559015080)
+passed. Its [Core workflow](https://github.com/TrillionniumFoundation/Hepta/actions/runs/50559015101)
+has a successful source job and an independently running native matrix; the
+complete matrix was not yet a successful terminal observation when this status
+was updated. Source checks and completed native substeps are retained with their
+own source identities.
 
 ### Integrated histories
 
@@ -98,9 +130,10 @@ selection and produces an unexecuted ELF through the ordinary service/worker.
 Its installed API and worker paths are exercised in the exact-main CI job.
 This finite scalar-module profile is distinct from the complete v5 compiler
 workspace: it requires a zero-argument scalar public entry and enables neither
-evaluation/adoption/slot use nor a final-machine proof. Extending that real
-ingress to the complete compiler-owner profile remains work; module input is
-not absent from the current product.
+evaluation/adoption/slot use nor a final-machine proof. The complete-pipeline
+source-export Agent route above provides a different, single-closed-module
+object profile. General complete-compiler workspace input and installed owner
+selection still require their own implementation and qualification.
 
 ### Cold startup and source identity
 
@@ -139,12 +172,17 @@ Ordinary `native` emission is a Python-hosted direct encoder. Explicit
 published domains. Python generators, source admission/custody, process control,
 SQLite-backed state and Runtime transport still own material product behavior.
 
-Runtime's frozen compact native route registered 39 of its original 136 declared
-handlers, while the current Rust public tool surface has 137. The frozen native
-public HIA service remains an eleven-tool service; its existing ordinal 12 is
-resource reading. Adding a twelfth frontend route requires a coordinated service,
-SDK, schema, catalog and actual slot-observation owner upgrade. Source
-registration alone cannot activate that replacement.
+Runtime's current default compact native build registers 39 of its frozen 136
+declared handlers; the other 97 are unregistered in that graph. Its source
+registration gate reports `whole_runtime_replaced = false`,
+`production_activated = false` and `old_stack_removal_qualified = false`.
+The inspected Runtime `818d862` source separately declares 138 Rust public tool
+methods; the 136-name native target is a frozen migration inventory. The retained
+native public HIA service uses eleven tools and keeps ordinal 12 for resource
+reading. A distinct twelve-tool service and slot-observation owners exist; their
+integration into the outer public graph and the complete current native build
+still need qualification. Adding a route name alone does not establish that
+service integration or replace its state and transport owners.
 
 The common Mac/Android scalar fixtures, direct ARM objects and finite native
 checks retain their specific target domains. Complete ARM compiler selfhosting,
@@ -156,10 +194,11 @@ mobile application lifecycle, Windows and GPU/NPU execution are separate work.
    preserving their source, profile and subsequent-generation bindings. Repeat
    the source-matched cold, modular-generation and behavior gates when those
    implementation sources change.
-2. Extend and qualify ordinary installed/API/MCP ingress for the complete compiler
-   workspace using source-matched owners and the same catalog bytes. Preserve
-   the existing finite Typed compile-only route and its distinct profile; the
-   recorded CI cold rebuild is not installed service activation.
+2. Qualify installation of the implemented complete-pipeline source-export
+   API/CLI/Agent route, and extend complete-compiler multi-module ingress using
+   source-matched owners and the same catalog bytes. Preserve the existing
+   finite Typed compile-only route and its distinct profile; the recorded CI
+   cold rebuild is not installed service activation.
 3. Complete HIA ownership of Runtime request/state/transport paths, then run
    native slot leases, adoption, rollback and restart recovery end to end.
 4. Validate clean installation, upgrade and rollback on every declared device

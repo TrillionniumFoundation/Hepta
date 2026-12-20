@@ -9,11 +9,13 @@ from __future__ import annotations
 from contextlib import contextmanager
 from hashlib import sha256
 import json
+import math
 from pathlib import Path
 import time
 
 from .hia_program_selfhost import (PROFILE, KEYWORD_SCHEMA, TARGET, _Selection,
-                                   build_program_selfhost, compiler_provenance)
+                                   _build_program_selfhost, compiler_provenance,
+                                   SelfhostBuildRejected)
 
 from .hia_producer_scope_state import COMPILER_PRODUCER as _ACTIVE
 IDENTITY_SCHEMA = "hepta.hia.agent.compiler-producer.v1"
@@ -93,17 +95,29 @@ class SelfhostProducer:
 
     def build(self, program, output, *, kind, machine_plan, timeout_seconds,
               foreign_buffer_exports=()):
+        if (type(timeout_seconds) not in (int, float) or not math.isfinite(timeout_seconds)
+                or not 0 < timeout_seconds <= 3600):
+            raise SelfhostBuildRejected("E_HIA_SELFHOST_BUDGET",
+                "compilation deadline must be finite and in (0,3600] seconds")
         deadline = time.monotonic() + timeout_seconds
         program = require_agent_selfhost_core(program)
-        self.selection.check()
-        result = build_program_selfhost(program, output, manifest=self.manifest,
+        self._prepare_build()
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise SelfhostBuildRejected("E_HIA_SELFHOST_TIMEOUT",
+                "producer exhausted its original compilation budget")
+        return _build_program_selfhost(program, output, manifest=self.manifest,
             manifest_sha256=self.selection.sha256, kind=kind, machine_plan=machine_plan,
-            foreign_buffer_exports=foreign_buffer_exports, timeout_seconds=deadline - time.monotonic())
+            foreign_buffer_exports=foreign_buffer_exports, timeout_seconds=remaining,
+            _deadline=deadline, _finalize_receipt=self._finalize_build)
+
+    def _prepare_build(self):
+        """Check the selected producer before native compilation starts."""
         self.selection.check()
-        if time.monotonic() >= deadline:
-            from .hia_program_selfhost import SelfhostBuildRejected
-            raise SelfhostBuildRejected("E_HIA_SELFHOST_TIMEOUT", "producer exhausted its original compilation budget")
-        return result
+
+    def _finalize_build(self, result):
+        """Finish producer checks while the builder can still withdraw its output."""
+        self.selection.check()
 
     def check_receipt(self, receipt, program, data):
         """Check the retained producer observation against the exact subject."""
