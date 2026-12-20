@@ -224,6 +224,9 @@ def validate(source, observation):
     if type(source) is dict and source.get("profile") == "reference-core-v8-nested-counted-call-cfg-control-v1":
         from tools.hia_nested_counted_call_cfg import validate_source
         validate_source(source)
+    elif type(source) is dict and source.get("profile") == "reference-core-v8-balanced-branch-callee-counted-call-cfg-control-v1":
+        from tools.hia_branch_callee_call_cfg import validate_source
+        validate_source(source)
     elif type(source) is dict and source.get("profile") == "reference-core-v8-linear-callee-counted-call-cfg-control-v1":
         from tools.hia_linear_callee_call_cfg import validate_source
         validate_source(source)
