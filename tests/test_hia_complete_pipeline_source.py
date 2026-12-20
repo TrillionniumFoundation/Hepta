@@ -8,6 +8,7 @@ establish native compiler correctness, a successful native build or MCP access.
 from contextlib import ExitStack, redirect_stderr, redirect_stdout
 import builtins
 import copy
+import importlib
 import io
 from hashlib import sha256
 import json
@@ -105,6 +106,11 @@ def _fixture(folder, *, now=100.0):
     # The data-only writer lazily imports product helpers. Finish it before
     # freezing the actual loaded-source authority for this fixture.
     obj = _object()
+    # Complete the ordinary CLI's lazy source imports before freezing
+    # this fixture authority. These imports do not select or execute
+    # a package-owned native CLI; the portable pin is source data.
+    for name in ("hepta.hia_default_native", "hepta.hia_default_native_pin"):
+        importlib.import_module(name)
     # Only the authority lookup is controlled. Loaded product origins and
     # their file hashes are real; the five native source rows are unit data.
     paths = source._loaded_source_binding(ROOT)
@@ -250,6 +256,9 @@ class CompletePipelineSourceTests(unittest.TestCase):
                 self.assertEqual(receipt["capture"], capture)
                 self.assertEqual(receipt["operator_manifest"], fixture.metadata)
                 self.assertEqual(receipt["source_export"]["context"], json.loads(fixture.context))
+                for name in ("hepta/hia_default_native.py", "hepta/hia_default_native_pin.py"):
+                    self.assertEqual(receipt["source_export"]["loaded_source_sha256"][name],
+                                     sha256((ROOT / name).read_bytes()).hexdigest())
                 self.assertEqual(receipt["output_sha256"], sha256(fixture.obj).hexdigest())
                 for flag in ("generated_object_executed", "Agent_MCP_integrated", "installed_worker_qualified"):
                     self.assertFalse(result[flag])
@@ -449,10 +458,14 @@ class CompletePipelineSourceTests(unittest.TestCase):
                     source._loaded_source_binding(ROOT)
             valid_paths = source._loaded_source_binding(ROOT)
             self.assertTrue(set(source.LOADED_SOURCE_PATHS) <= set(valid_paths))
-            missing = dict(fixture.sources)
-            missing.pop("hepta/hia_complete_pipeline_source.py")
-            with self.assertRaises(custody.SelfhostBuildRejected):
-                source._admit_context(fixture.context, fixture.wire, missing, 120.0)
+            for name in ("hepta/hia_complete_pipeline_source.py",
+                         "hepta/hia_default_native.py", "hepta/hia_default_native_pin.py"):
+                missing = dict(fixture.sources)
+                missing.pop(name)
+                with self.subTest(missing_source=name), \
+                        self.assertRaises(custody.SelfhostBuildRejected) as caught:
+                    source._admit_context(fixture.context, fixture.wire, missing, 120.0)
+                self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_SOURCE")
             value = json.loads(fixture.context)
             value["function_count"] = False
             malformed = (json.dumps(value, sort_keys=True, separators=(",", ":"))).encode()
