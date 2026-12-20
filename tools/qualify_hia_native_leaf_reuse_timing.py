@@ -92,7 +92,8 @@ def check_native_selection(selection):
     common.require(admitted == selection["source_closure"],
                    "native producer cold evidence differs from current complete source")
     producer = producer_module.SelfhostLeafReuseProducer(
-        selection["manifest"]["path"], selection["manifest"]["sha256"])
+        selection["manifest"]["path"], selection["manifest"]["sha256"],
+        delivery_profile=producer_module.DELIVERY)
     common.require(producer.description() == selection["description"],
                    "registered native producer executable or source changed")
     return producer
@@ -130,7 +131,8 @@ def prepare_native_producer(api, output, configuration, compiler, cold_report, d
     manifest_pin = common.file_hash(manifest)
     common.require(build.get("producer_manifest_sha256") == manifest_pin,
                    "native build manifest pin differs")
-    producer = producer_module.SelfhostLeafReuseProducer(manifest, manifest_pin)
+    producer = producer_module.SelfhostLeafReuseProducer(
+        manifest, manifest_pin, delivery_profile=producer_module.DELIVERY)
     selection = {"schema": SCHEMA + ".native-producer", **inputs,
                  "manifest": {"path": str(manifest), "sha256": manifest_pin},
                  "build_receipt": {"path": str(build_path), "sha256": common.file_hash(build_path)},

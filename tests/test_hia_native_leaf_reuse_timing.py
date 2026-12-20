@@ -70,6 +70,55 @@ class NativeLeafReuseTimingSourceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unknown native timing"):
             runner.leaf_plan("unselected", checked, self.api)
 
+    def test_both_selection_entries_call_actual_constructor_with_explicit_delivery(self):
+        preflight, producer_module, _ = runner.native_modules()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); output = root / "evidence"
+            output.mkdir(); (output / "commands").mkdir()
+            compiler, cold = root / "compiler.bin", root / "cold.json"
+            compiler.write_bytes(b"source-control compiler; never executed")
+            cold.write_bytes(b"source-control cold; not qualification evidence")
+            source_map = {"source-control-only": "a" * 64}
+            constructor_calls = []
+
+            def selection_fixture(manifest, pin):
+                self.assertEqual(runner.common.file_hash(manifest), pin)
+                constructor_calls.append((str(manifest), pin))
+                return SimpleNamespace(sha256=pin, check=lambda: None, value={
+                    "executable_sha256": "b" * 64, "image_sha256": "c" * 64,
+                    "source_sha256": source_map, "compiler_sha256": runner.common.file_hash(compiler),
+                    "cold_report_sha256": runner.common.file_hash(cold)})
+
+            def build_fixture(api, argv, command_directory, name, timeout, deadline):
+                self.assertEqual(name, "native-producer-build")
+                self.assertEqual(timeout, 60)
+                self.assertIn(str(runner.ROOT / "tools/build_hia_scalar_leaf_reuse_native.py"), argv)
+                producer_dir = output / "producer"; producer_dir.mkdir()
+                manifest = producer_dir / "producer-manifest.json"
+                manifest.write_bytes(b"source-control selection; never native")
+                runner.common.save(producer_dir / "build.json", {
+                    "schema": "hepta.hia.native-scalar-leaf-producer-build.v3",
+                    "status": "BUILT_FROM_MATCHING_COLD_COMPILER",
+                    "compiler_sha256": runner.common.file_hash(compiler),
+                    "cold_report_sha256": runner.common.file_hash(cold),
+                    "producer_manifest_sha256": runner.common.file_hash(manifest),
+                    "claims": {"native_instruction_and_elf_producer": True, "python_emitter_used": False,
+                        "python_register_allocator_used": False, "external_linker_used": False}})
+
+            # Keep the real class and its keyword-only API. Only external bytes
+            # and native construction are fixtures, so omitting DELIVERY fails.
+            with patch.object(preflight, "admit_cold_build", return_value=source_map), \
+                 patch.object(producer_module, "_Selection", side_effect=selection_fixture), \
+                 patch.object(runner.common, "command", side_effect=build_fixture):
+                selected = runner.prepare_native_producer(self.api, output, runner.protocol(),
+                    compiler, cold, time.monotonic() + 60)
+                actual = runner.check_native_selection(selected)
+                self.assertIs(type(actual), producer_module.SelfhostLeafReuseProducer)
+                self.assertEqual(actual.delivery_profile, producer_module.DELIVERY)
+                self.assertIsNone(actual.execution_profile)
+                self.assertEqual(selected["description"]["delivery_profile"], producer_module.DELIVERY)
+                self.assertEqual(len(constructor_calls), 3)
+
     def _native_fixture(self, *, rejected_claim=None, failure=None):
         selection = {"manifest": {"path": "/source-control-only/manifest.json", "sha256": "a" * 64},
                      "description": {"source_control_fixture": True}}
