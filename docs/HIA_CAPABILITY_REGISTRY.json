@@ -162,7 +162,7 @@
     "admission_entry": "hepta.hia_program.verify_program",
     "agent_tools": {
       "catalog_schema": "hepta.hia.agent-native-tool-catalog.v1",
-      "catalog_sha256": "6303e21c8af22e5bbb339754e396f5cde62f4c8fef719f56b5f7241e49038b41",
+      "catalog_sha256": "0a5897f6b31fed8cb45fba045573061c74b1da3bc63ec40ac9eb0c60f0bfdb56",
       "count": 12,
       "names": [
         "hia_describe",
@@ -2956,6 +2956,15 @@
           "retained_object_required": true,
           "whole_language_refinement": false
         },
+        "independent_selfhost_scalar_leaf_reuse_refinement": {
+          "domain": "hia.agent.selfhost-pure-u8-scalar-leaf-reuse-shared.x86_64.v3: exact retained primitive v8 Core/object/final ELF; one pure u8 argument/result and one straight-line Core block, zero imports/relocations. Explicit ABI/reuse instruction policy, all-input complete-RAX refinement, modeled stack bounds and SysV preservation under the declared caller, loader, Python-model and solver assumptions.",
+          "method": "independent_selfhost_scalar_leaf_reuse_validation",
+          "producer_reemission_used": false,
+          "profile": "hia.agent.selfhost-pure-u8-scalar-leaf-reuse-shared.x86_64.v3",
+          "proof_grants_execution_or_adoption": false,
+          "retained_object_required": true,
+          "whole_language_refinement": false
+        },
         "independent_selfhost_scalar_refinement": {
           "domain": "hia.agent.selfhost-pure-u8-scalar-shared.x86_64.v1: exact retained primitive v8 Core/object/final ELF; one pure u8 argument/result and one straight-line Core block, zero imports/relocations. All-input complete-RAX refinement, modeled stack bounds and SysV preservation under the declared caller, loader, Python-model and solver assumptions.",
           "execution_or_adoption_enabled": false,
@@ -3076,6 +3085,11 @@
           "property": "For the exact retained selfhost scalar leaf object and final ELF, the independent Core/x86/ELF models establish complete-RAX results for arbitrary input high bits, modeled memory bounds, SysV saved state and termination within the declared pure u8 wrapperless leaf profile. No imported-call, execution or adoption authority is granted."
         },
         {
+          "checker": "hepta.hia_safe_core.validate_safe_core_artifact",
+          "method": "independent_selfhost_scalar_leaf_reuse_validation",
+          "property": "For the exact retained selfhost scalar leaf object and final ELF, the independent Core/x86/ELF models establish complete-RAX results for arbitrary input high bits, modeled memory bounds, SysV saved state and termination within the declared pure u8 wrapperless leaf profile. No imported-call, execution or adoption authority is granted."
+        },
+        {
           "checker": "hepta.hia_arm64_object_validation._validate",
           "method": "arm64-scalar-supplied-object-smt-v1",
           "property": "The identified independent Core/A64/object models establish full zero-extended x0 equivalence, modeled private-stack bounds/initialization, saved integer state and normal return for this exact supplied unsigned scalar object under the explicit caller assumptions."
@@ -3176,6 +3190,18 @@
           "method": "independent_selfhost_scalar_leaf_validation",
           "producer_reemission_used": false,
           "profile": "hia.agent.selfhost-pure-u8-scalar-leaf-shared.x86_64.v1",
+          "proof_grants_execution_or_adoption": false,
+          "property": "For the exact retained selfhost scalar leaf object and final ELF, the independent Core/x86/ELF models establish complete-RAX results for arbitrary input high bits, modeled memory bounds, SysV saved state and termination within the declared pure u8 wrapperless leaf profile. No imported-call, execution or adoption authority is granted.",
+          "retained_object_required": true,
+          "whole_language_refinement": false
+        },
+        {
+          "checker": "hepta.hia_safe_core.validate_safe_core_artifact",
+          "contract_entry": "independent_selfhost_scalar_leaf_reuse_refinement",
+          "domain": "hia.agent.selfhost-pure-u8-scalar-leaf-reuse-shared.x86_64.v3: exact retained primitive v8 Core/object/final ELF; one pure u8 argument/result and one straight-line Core block, zero imports/relocations. Explicit ABI/reuse instruction policy, all-input complete-RAX refinement, modeled stack bounds and SysV preservation under the declared caller, loader, Python-model and solver assumptions.",
+          "method": "independent_selfhost_scalar_leaf_reuse_validation",
+          "producer_reemission_used": false,
+          "profile": "hia.agent.selfhost-pure-u8-scalar-leaf-reuse-shared.x86_64.v3",
           "proof_grants_execution_or_adoption": false,
           "property": "For the exact retained selfhost scalar leaf object and final ELF, the independent Core/x86/ELF models establish complete-RAX results for arbitrary input high bits, modeled memory bounds, SysV saved state and termination within the declared pure u8 wrapperless leaf profile. No imported-call, execution or adoption authority is granted.",
           "retained_object_required": true,

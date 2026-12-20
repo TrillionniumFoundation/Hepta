@@ -27,6 +27,7 @@ DISCOVERY_FILES = (
     "HIA_AGENT_BUFFER_LIFECYCLE.md",
     "HIA_AGENT_SELFHOST_SHARED_V1.md",
     "HIA_AGENT_SELFHOST_SCALAR_LEAF_V1.md",
+    "HIA_AGENT_SELFHOST_SCALAR_LEAF_REUSE_V3.md",
     "HIA_AGENT_ARM64_OBJECT_V1.md",
     "HIA_AGENT_ARM64_OBJECT_PROOF_V1.md",
     "HIA_ARM64_NATIVE_ENCODING.md",
@@ -137,6 +138,7 @@ COMPILER_BUILD_FILES = (
 SCALAR_LEAF_BUILD_FILES = (
     'examples/hia_bootstrap/scalar_leaf_native.hepta',
     'examples/hia_bootstrap/scalar_leaf_immediates_native.hepta',
+    'examples/hia_bootstrap/scalar_leaf_reuse_native.hepta',
 )
 
 # Complete multi-image backend source and typed ABI resources.
@@ -592,4 +594,22 @@ SCALAR_LEAF_PLAN_SCHEMA = obj({
     "core_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "value_registers": {"type": "object", "minProperties": 1, "maxProperties": 65,
         "additionalProperties": {"enum": ["r8", "r9", "rdx"]}},
+})
+
+
+# A separate operator-selected v3 plan, never an extension of the v1 schema.
+# Exact SSA/form key coverage and liveness remain native producer obligations.
+SCALAR_LEAF_REUSE_PLAN_SCHEMA = obj({
+    "schema": {"const": "hepta.hia.scalar-leaf-plan.v3"},
+    "profile": {"const": "hepta.hia.pure-u8-sysv-leaf.x86_64.v3"},
+    "core_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "value_registers": {"type": "object", "minProperties": 1, "maxProperties": 65,
+        "additionalProperties": {"enum": ["r8", "r9", "rdx", "rdi", "rax"]}},
+    "constant_forms": {"type": "object", "maxProperties": 64,
+        "additionalProperties": {"enum": ["materialize64", "embedded_only"]}},
+    "operation_forms": {"type": "object", "maxProperties": 64,
+        "additionalProperties": {"enum": ["register", "rhs_simm8", "rhs_simm32"]}},
+    "operand_reuse": {"type": "object", "maxProperties": 64,
+        "additionalProperties": {"enum": ["copy_lhs", "reuse_dying_lhs"]}},
+    "abi_registers": obj({"parameter": {"const": "rdi"}, "result": {"const": "rax"}}),
 })

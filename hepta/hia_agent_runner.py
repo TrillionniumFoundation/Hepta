@@ -62,13 +62,16 @@ def _child_setup(parent_pid, memory_bytes, cpu_seconds, *, observe_own_memory=Fa
 
 
 def _execution_module(mode):
-    """Select only the two administrator-enabled finite execution owners."""
+    """Select only the explicitly listed finite execution owners."""
     from . import hia_agent_selfhost_execution as scalar
     if mode == scalar.MODE:
         return scalar
     if mode == "scalar-call-loaded-execution":
         from . import hia_agent_scalar_call_execution as calls
         return calls
+    if mode == "selfhost-scalar-leaf-reuse-execution":
+        from . import hia_agent_leaf_reuse_execution as reuse
+        return reuse
     if mode == "selfhost-scalar-leaf-execution":
         from . import hia_agent_leaf_execution as leaf
         return leaf
@@ -212,7 +215,9 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
     else:
         try:
             report = json.loads(stdout)
-            if (type(report) is not dict or report.get("schema") != "hepta.hia.agent." + _mode + "-observation.v1"
+            expected_report_schema = (execution.REPORT_SCHEMA if execution is not None else
+                                      "hepta.hia.agent." + _mode + "-observation.v1")
+            if (type(report) is not dict or report.get("schema") != expected_report_schema
                     or report.get("artifact_sha256") != artifact_hash
                     or report.get("planned_cases") != len(cases)
                     or report.get("repetitions") != repetitions

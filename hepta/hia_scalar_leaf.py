@@ -28,8 +28,12 @@ PROFILE = "hepta.hia.pure-u8-sysv-leaf.x86_64.v1"
 PLAN_SCHEMA_V2 = "hepta.hia.scalar-leaf-plan.v2"
 PROFILE_V2 = "hepta.hia.pure-u8-sysv-leaf.x86_64.v2"
 INSTRUCTION_PROFILE_V2 = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.v1"
+PLAN_SCHEMA_V3 = "hepta.hia.scalar-leaf-plan.v3"
+PROFILE_V3 = "hepta.hia.pure-u8-sysv-leaf.x86_64.v3"
+INSTRUCTION_PROFILE_V3 = "hia.safe-core.pure-u8-scalar-leaf.abi-reuse.v1"
 TARGET = "x86_64-unknown-linux-gnu"
 VALUE_REGISTERS = ("r8", "r9", "rdx")
+VALUE_REGISTERS_V3 = (*VALUE_REGISTERS, "rdi", "rax")
 OPERATIONS = frozenset({"const", "int.add.wrap", "int.sub.wrap", "int.mul.wrap",
                         "bit.and", "bit.or", "bit.xor", "bit.not"})
 _IMMEDIATE_ACTIONS = {"int.add.wrap": "add", "int.sub.wrap": "sub",
@@ -100,6 +104,8 @@ def _plan(checked, supplied, block):
     except HIAProgramRejected as exc:
         raise ScalarLeafRejected("E_HIA_SCALAR_LEAF: bounded plain JSON plan required") from exc
     require(type(plan) is dict, "leaf plan must be a plain JSON object")
+    if plan.get("schema") == PLAN_SCHEMA_V3:
+        return _reuse_plan(checked, plan, block)
     version2 = plan.get("schema") == PLAN_SCHEMA_V2
     fields = {"schema", "profile", "core_sha256", "value_registers"}
     if version2:
@@ -130,7 +136,64 @@ def _plan(checked, supplied, block):
     return plan
 
 
-def _instruction_choices(plan, block):
+def _reuse_plan(checked, plan, block):
+    """Check explicit destructive choices at the read-before-write boundary.
+
+    The only shared lifetime endpoint allowed is an operation's dying LHS
+    and its own output. A RHS-only alias would be overwritten by copy_lhs.
+    Embedded constants retain complete conservative lifetime assignments.
+    """
+    require(set(plan) == {"schema", "profile", "core_sha256", "value_registers",
+                          "constant_forms", "operation_forms", "operand_reuse", "abi_registers"},
+            "v3 leaf plan has missing or unreviewed fields")
+    require(plan["profile"] == PROFILE_V3 and plan["core_sha256"] == checked.sha256,
+            "v3 leaf plan profile or Core identity differs")
+    require(type(plan["abi_registers"]) is dict and
+            plan["abi_registers"] == {"parameter": "rdi", "result": "rax"},
+            "v3 requires the explicit u8 SysV rdi parameter and rax result bindings")
+    definitions = {op["out"][0]["name"]: (position, op)
+                   for position, op in enumerate(block["ops"], 1)}
+    starts = {p["name"]: 0 for p in block["params"]}
+    starts.update({name: position for name, (position, _) in definitions.items()})
+    mapping = plan["value_registers"]
+    require(type(mapping) is dict and set(mapping) == set(starts) and
+            all(type(reg) is str and reg in VALUE_REGISTERS_V3 for reg in mapping.values()),
+            "v3 requires every SSA definition to select r8/r9/rdx/rdi/rax")
+    ends = dict(starts)
+    for position, op in enumerate(block["ops"], 1):
+        for value in op["args"]:
+            ends[value] = position
+    ends[block["term"]["values"][0]] = len(block["ops"]) + 1
+    reuse = plan["operand_reuse"]
+    nonconstants = {name for name, (_, op) in definitions.items() if op["op"] != "const"}
+    require(type(reuse) is dict and set(reuse) == nonconstants and
+            all(type(form) is str and form in {"copy_lhs", "reuse_dying_lhs"}
+                for form in reuse.values()),
+            "v3 requires an explicit copy_lhs or reuse_dying_lhs for every nonconstant")
+    for output, form in reuse.items():
+        position, op = definitions[output]
+        lhs = op["args"][0]
+        if form == "reuse_dying_lhs":
+            require(mapping[output] == mapping[lhs] and ends[lhs] == position,
+                    "v3 destructive reuse requires the same register and the LHS's final use")
+        else:
+            require(mapping[output] != mapping[lhs],
+                    "v3 copy_lhs requires a distinct destination; same-register reuse must be explicit")
+    for reg in VALUE_REGISTERS_V3:
+        intervals = sorted((starts[value], ends[value], value) for value in starts if mapping[value] == reg)
+        for left, right in zip(intervals, intervals[1:]):
+            if left[1] < right[0]:
+                continue
+            output = right[2]
+            allowed = (left[1] == right[0] and output in nonconstants and
+                       reuse[output] == "reuse_dying_lhs" and
+                       definitions[output][1]["args"][0] == left[2])
+            require(allowed, "v3 interfering SSA definitions share " + reg)
+    _instruction_choices(plan, block, version="v3")
+    return plan
+
+
+def _instruction_choices(plan, block, *, version="v2"):
     """Admit explicit forms only; never infer a profitable rewrite or alias."""
     definitions = {op["out"][0]["name"]: op for op in block["ops"]}
     constants = {name: op["attrs"]["value"] for name, op in definitions.items() if op["op"] == "const"}
@@ -138,11 +201,11 @@ def _instruction_choices(plan, block):
     require(type(constant_forms) is dict and set(constant_forms) == set(constants) and
             all(type(form) is str and form in {"materialize64", "embedded_only"}
                 for form in constant_forms.values()),
-            "v2 requires an explicit form for every constant")
+            version + " requires an explicit form for every constant")
     require(type(operation_forms) is dict and set(operation_forms) == set(definitions) - set(constants) and
             all(type(form) is str and form in {"register", "rhs_simm8", "rhs_simm32"}
                 for form in operation_forms.values()),
-            "v2 requires an explicit form for every nonconstant operation")
+            version + " requires an explicit form for every nonconstant operation")
     for name, form in operation_forms.items():
         if form == "register":
             continue
@@ -186,20 +249,25 @@ def emit_scalar_leaf(program, *, machine_plan):
     identity = _implementation_hash()
     registers = plan["value_registers"]
     version2 = plan["schema"] == PLAN_SCHEMA_V2
+    version3 = plan["schema"] == PLAN_SCHEMA_V3
+    instruction_choices = version2 or version3
     constants = {op["out"][0]["name"]: op["attrs"]["value"] for op in block["ops"] if op["op"] == "const"}
     code = Code()
-    code.mov_rr(registers[fn["params"][0]["name"]], "rdi")
+    incoming = registers[fn["params"][0]["name"]]
+    if not version3 or incoming != plan["abi_registers"]["parameter"]:
+        code.mov_rr(incoming, "rdi")
     binary = {"int.add.wrap": code.add, "int.sub.wrap": code.sub,
               "int.mul.wrap": code.imul, "bit.and": code.and_, "bit.or": code.or_, "bit.xor": code.xor}
     for op in block["ops"]:
         output = op["out"][0]["name"]
         destination = registers[output]
         if op["op"] == "const":
-            if not version2 or plan["constant_forms"][output] == "materialize64":
+            if not instruction_choices or plan["constant_forms"][output] == "materialize64":
                 code.mov_imm(destination, op["attrs"]["value"])
         else:
-            code.mov_rr(destination, registers[op["args"][0]])
-            form = plan["operation_forms"][output] if version2 else "register"
+            if not version3 or plan["operand_reuse"][output] == "copy_lhs":
+                code.mov_rr(destination, registers[op["args"][0]])
+            form = plan["operation_forms"][output] if instruction_choices else "register"
             if form != "register":
                 immediate = Code(alu_immediate="imm8_if_exact" if form == "rhs_simm8" else "imm32")
                 immediate.alu_imm(_IMMEDIATE_ACTIONS[op["op"]], destination, constants[op["args"][1]])
@@ -210,7 +278,9 @@ def emit_scalar_leaf(program, *, machine_plan):
                 code.bitnot(destination)
             else:
                 binary[op["op"]](destination, registers[op["args"][1]])
-    code.mov_rr("rax", registers[block["term"]["values"][0]])
+    returned = registers[block["term"]["values"][0]]
+    if not version3 or returned != plan["abi_registers"]["result"]:
+        code.mov_rr("rax", returned)
     code.alu_imm("and", "rax", 255)
     code.ret()
     text, relocations = code.finalize()
@@ -220,8 +290,10 @@ def emit_scalar_leaf(program, *, machine_plan):
     require(identity == _implementation_hash(), "leaf producer source changed during emission")
     return ScalarLeafMachine(obj, text, checked.sha256, checked.input_sha256,
                              json.dumps(plan, sort_keys=True, separators=(",", ":")).encode("utf-8"),
-                             identity, fn["name"], profile=PROFILE_V2 if version2 else PROFILE,
-                             scalar_instruction_profile=INSTRUCTION_PROFILE_V2 if version2 else None)
+                             identity, fn["name"],
+                             profile=PROFILE_V3 if version3 else PROFILE_V2 if version2 else PROFILE,
+                             scalar_instruction_profile=(INSTRUCTION_PROFILE_V3 if version3 else
+                                                         INSTRUCTION_PROFILE_V2 if version2 else None))
 
 
 def build_verified_scalar_leaf(program, output, *, machine_plan, linker="ld", timeout_ms=15000,
@@ -298,7 +370,8 @@ def build_verified_scalar_leaf(program, output, *, machine_plan, linker="ld", ti
         except BaseException:
             withdraw_own_link(candidate, destination)
             raise
-    report = {"schema": "hepta.hia.scalar-leaf-build.v2" if image.scalar_instruction_profile else
+    report = {"schema": "hepta.hia.scalar-leaf-build.v3" if image.profile == PROFILE_V3 else
+                        "hepta.hia.scalar-leaf-build.v2" if image.scalar_instruction_profile else
                         "hepta.hia.scalar-leaf-build.v1", "ok": True, "profile": image.profile,
             "status": "smt_validated_not_executed", "output": str(destination), "target": TARGET,
             "core_sha256": checked.sha256, "input_sha256": checked.input_sha256,
@@ -317,4 +390,7 @@ def build_verified_scalar_leaf(program, output, *, machine_plan, linker="ld", ti
     if image.scalar_instruction_profile is not None:
         report["scalar_instruction_profile"] = image.scalar_instruction_profile
         report["claims"]["explicit_complete_instruction_plan"] = True
+    if image.profile == PROFILE_V3:
+        report["claims"].update(explicit_complete_operand_reuse_plan=True,
+                                explicit_sysv_parameter_and_result_bindings=True)
     return report

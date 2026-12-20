@@ -93,6 +93,8 @@ jobs:
       - name: Explicit v8 leaf projection with original-input counterexample replay
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_v8_leaf_translation.V8LeafSmtTests
       - name: Verify exact final machine bytes and fail-closed proof controls
+        env:
+          HEPTA_HIA_LEAF_REUSE_EVIDENCE: ${{ runner.temp }}/hia-scalar-leaf-reuse
         run: >-
           python -B tools/run_hia_unittest_gate.py
           tests.test_hia_formal_inventory
@@ -105,6 +107,7 @@ jobs:
           tests.test_hia_safe_core_loaded
           tests.test_hia_scalar_leaf
           tests.test_hia_scalar_leaf_immediates
+          tests.test_hia_scalar_leaf_reuse
           tests.test_hia_selfhost_scalar_shared
       - name: Explicit v9 borrowed word-memory supplied-ELF semantics
         env:
@@ -213,6 +216,7 @@ jobs:
             ${{ runner.temp }}/hia-counted-call-cfg/
             ${{ runner.temp }}/hia-proof-checker/installation.json
             ${{ runner.temp }}/hia-safe-core-loaded/
+            ${{ runner.temp }}/hia-scalar-leaf-reuse/
             ${{ runner.temp }}/hia-scalar-calls-loaded/
             ${{ runner.temp }}/hia-scalar-calls-loaded-controls/
             ${{ runner.temp }}/hia-safe-core-word-memory/

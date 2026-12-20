@@ -42,6 +42,8 @@ ARTIFACT_PROFILE_V3 = "hia.safe-core.unsigned-acyclic-single-borrow-word64.suppl
 LEAF_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.supplied-elf.x86_64.v1"
 LEAF_IMMEDIATE_POLICY = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.v1"
 LEAF_IMMEDIATE_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.supplied-elf.x86_64.v1"
+LEAF_ABI_REUSE_POLICY = "hia.safe-core.pure-u8-scalar-leaf.abi-reuse.v1"
+LEAF_ABI_REUSE_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.abi-reuse.supplied-elf.x86_64.v1"
 SELFHOST_SCALAR_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-selfhost-scalar.supplied-elf.x86_64.v1"
 SCALAR_CALL_LAYOUT = "hia.scalar-calls.elf.v1"
 SCALAR_CALL_ARTIFACT_PROFILE = "hia.safe-core.unsigned-straight-line-acyclic-calls.supplied-elf.x86_64.v1"
@@ -424,10 +426,14 @@ def _leaf_machine_profile(machine, binding, *, scalar_instruction_profile=None):
             rows[-2][1].op == "immediate_alu" and rows[-2][1].args == ("and", 0, 255),
             "leaf machine must normalize full RAX once immediately before RET")
     destinations, sources = {0, 1, 2, 8, 9}, {0, 1, 2, 7, 8, 9}
+    if scalar_instruction_profile == LEAF_ABI_REUSE_POLICY:
+        # RDI is caller-clobbered in this explicit profile. The independent
+        # decoder/executor retains its existing register instruction semantics.
+        destinations = destinations | {7}
     for pc, instruction in rows[:-2]:
         op, args = instruction.op, instruction.args
         if op == "immediate_alu":
-            require(scalar_instruction_profile == LEAF_IMMEDIATE_POLICY,
+            require(scalar_instruction_profile in {LEAF_IMMEDIATE_POLICY, LEAF_ABI_REUSE_POLICY},
                     "body immediate ALU requires its explicit scalar instruction policy")
             require(type(args) is tuple and len(args) == 3 and type(args[0]) is str and
                     args[0] in {"add", "sub", "and", "or", "xor"} and
@@ -644,7 +650,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                                 HIA_SOURCE_U32_SCALAR_CALL_LAYOUT},
             "unknown supplied-artifact layout")
     require(scalar_instruction_profile is None or type(scalar_instruction_profile) is str and
-            scalar_instruction_profile == LEAF_IMMEDIATE_POLICY,
+            scalar_instruction_profile in {LEAF_IMMEDIATE_POLICY, LEAF_ABI_REUSE_POLICY},
             "unknown scalar instruction policy")
     require(scalar_instruction_profile is None or artifact_layout == LEAF_LAYOUT,
             "a scalar instruction policy requires the explicit leaf layout")
@@ -682,7 +688,9 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                     "selfhost scalar proof requires explicit primitive Core v8")
             artifact_profile = SELFHOST_SCALAR_ARTIFACT_PROFILE
         else:
-            artifact_profile = (LEAF_IMMEDIATE_ARTIFACT_PROFILE if scalar_instruction_profile is not None
+            artifact_profile = (LEAF_ABI_REUSE_ARTIFACT_PROFILE
+                                if scalar_instruction_profile == LEAF_ABI_REUSE_POLICY else
+                                LEAF_IMMEDIATE_ARTIFACT_PROFILE if scalar_instruction_profile is not None
                                 else LEAF_ARTIFACT_PROFILE)
     identity = _checker_source_identity()
     checker_identity = identity
