@@ -386,6 +386,14 @@ class HIAAgentService:
             if self._module_object_only():
                 bodies["backend"].update(evaluate_supported=False, adopt_supported=False,
                     rollback_supported=False, slot_status_supported=False, slot_invocation_supported=False)
+            if getattr(self.producer, "native_core_admission", False):
+                bodies["backend"].update(native_core_admission=True,
+                    primitive_core_declaration_and_body_policy_owner="HIA",
+                    hosted_primitive_core_declaration_and_body_policy=False,
+                    hosted_boundaries=producer["native_core_installation"]["scope"]["hosted_boundaries"])
+                bodies["validation"]["core_admission"] = (
+                    "actual selected HIA whole primitive Core admission; strict decoding, snapshots, "
+                    "normalization and VerifiedProgram custody remain hosted")
             bodies["lowering"].update(
                 rules="explicit operator-pinned bounded selfhost compiler; canonical object only",
                 producer=producer, inspection="unsupported")
@@ -986,6 +994,11 @@ class HIAAgentService:
                 selected_complete_pipeline_producer() is not self.complete_pipeline_source):
             return self._error("unadmitted-" + uuid.uuid4().hex,
                 AgentRejected("E_HIA_PROFILE", "compiler producer scope differs from this service"))
+        if self.producer is not None and getattr(self.producer, "native_core_admission", False):
+            try:
+                self.producer.check_selection()
+            except ValueError as error:
+                return self._error("unadmitted-" + uuid.uuid4().hex, error)
         if self.hosted_scalar is not None:
             try:
                 self.hosted_scalar.check_selection()
@@ -1776,6 +1789,12 @@ class HIAAgentService:
                         evidence.update(core_admission_owner="HIA",
                             core_admission_observation=observation,
                             observation_semantics="completed native admission during this verification; durable replay retains this original observation")
+                if self.producer is not None and getattr(self.producer, "native_core_admission", False):
+                    observation = self.producer.core_admission_evidence(program)
+                    domain = ("Exact canonical Core accepted by selected HIA whole primitive Core policy; "
+                              "host decoding and custody remain; no behavior or machine-refinement claim")
+                    evidence.update(core_admission_owner="HIA", module_native_core_admission=observation,
+                        observation_semantics="completed HIA entry for this exact canonical Core; durable replay retains the original observation")
             elif claim == "behavior_equivalence":
                 if original is None:
                     reject("E_HIA_SUBJECT", "behavior equivalence requires a base program", "verification")
@@ -1939,6 +1958,11 @@ class HIAAgentService:
                 self.hosted_scalar.check_core_admission_evidence(evidence, program)
                 self._check_raw_intake(evidence.get("raw_core_intake_observation"),
                                        original_raw, program, record["candidate"])
+            if (check["claim"] == "core_admission" and self.producer is not None
+                    and getattr(self.producer, "native_core_admission", False)):
+                self.producer.check_core_admission_evidence(evidence, program)
+            elif "module_native_core_admission" in evidence:
+                reject("E_HIA_RECEIPT_BINDING", "native module Core evidence requires its original selected composition", "verification")
             if evidence.get("method") == "independent_scalar_call_core_equivalence":
                 if self.scalar_call_execution is None or original is None:
                     reject("E_HIA_PROOF_SCOPE", "scalar Core equivalence requires its original execution selection and base", "verification")

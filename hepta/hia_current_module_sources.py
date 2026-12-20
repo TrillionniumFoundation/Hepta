@@ -24,4 +24,5 @@ EXTRA = (
     "experiments/hia_compiler_modules_v9_worker/README.md",
     "tests/hia_borrowed_cfg_owned_adapter.py",
     "tests/test_hia_module_compiler_v9_producer.py",
+    "tests/test_hia_module_compiler_v9_core_producer.py",
 )

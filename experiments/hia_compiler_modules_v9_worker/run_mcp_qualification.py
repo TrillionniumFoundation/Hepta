@@ -28,6 +28,7 @@ FIXTURE_PATH = 'tests/hia_native_helper_mcp_integration.py'
 OBSERVER_PATH = 'experiments/hia_compiler_modules_v9_worker/run_mcp_qualification.py'
 CATALOG_SHA256 = '6b6800f9033d8f1e54438b241be86f747f9cb2597258a14fbc478f0eec5b5e18'
 PROFILE = 'module-built-classic-v9-object-development-v1'
+NATIVE_CORE_PROFILE = 'module-built-classic-v9-native-core-object-development-v1'
 COMPLETE_CORE_BYTES = 1170914
 COMPLETE_CORE_SHA256 = '9f64aa36469582c5dd8671c5f54d63aee9cd5ce52025a2577914eeeef7b5539e'
 COMPLETE_EXPORTS = ('f32', 'f66', 'f67', 'f92', 'f96', 'f97', 'f98', 'f99')
@@ -88,7 +89,7 @@ def experiment_import_inventory(root):
     return {'files': len(pins), 'source_sha256': sha256(encoded).hexdigest()}
 
 
-def selected_profile(session, policy, manifest_pin):
+def selected_profile(session, policy, manifest_pin, composition=None):
     compiler = session.read_json(session.manifest['profile_manifests']['compiler'])
     backend = session.read_json(session.manifest['profile_manifests']['backend'])
     producer = compiler.get('producer')
@@ -105,7 +106,57 @@ def selected_profile(session, policy, manifest_pin):
             and all(backend.get(name) is False for name in ('evaluate_supported', 'adopt_supported',
                 'rollback_supported', 'slot_status_supported', 'slot_invocation_supported')),
             'issued profiles do not bind the selected development object-only installation')
+    if composition is not None:
+        require(policy.same_json(producer.get('native_core_installation'), composition)
+                and policy.same_json(producer['module_installation'], composition['module_installation'])
+                and backend.get('native_core_admission') is True
+                and backend.get('primitive_core_declaration_and_body_policy_owner') == 'HIA'
+                and backend.get('hosted_primitive_core_declaration_and_body_policy') is False
+                and backend.get('hosted_boundaries') == composition['scope']['hosted_boundaries'],
+                'issued profiles do not bind the selected native Core composition')
     return {'compiler': compiler, 'backend': backend, 'producer': producer}
+
+
+def operator_worker_pins(pins, composition):
+    """Translate the actual installed helper identity into the module-only field."""
+    fields = {'worker_sha256', 'backend_sha256', 'catalog_sha256'}
+    expected = fields | ({'native_helpers_sha256'} if composition is not None else set())
+    require(type(pins) is dict and set(pins) == expected
+            and all(type(value) is str and re.fullmatch(r'[0-9a-f]{64}', value)
+                    for value in pins.values()),
+            'installation did not return exact current identities')
+    if composition is None:
+        return dict(pins)
+    require(pins['native_helpers_sha256'] == composition['native_helpers_sha256'],
+            'installed Core helper differs from the selected composition')
+    return {**{name: pins[name] for name in fields},
+            'selfhost_module_native_helpers_sha256': pins['native_helpers_sha256']}
+
+
+def native_core_observations(session, admitted, built, encoded, program, composition):
+    """Bind the actual verification, emission and fresh encoding observations."""
+    from hepta.hia_module_compiler_v9_core_producer import validate_observation
+    evidence = session.read_json(admitted['checks'][0]['evidence_artifact'])
+    require(evidence.get('core_admission_owner') == 'HIA'
+            and evidence.get('core_sha256') == program.sha256
+            and evidence.get('input_sha256') == program.input_sha256
+            and evidence.get('canonical_bytes') == str(len(program.canonical_bytes)),
+            'ordinary MCP verification lacks the complete original Core input')
+    verified = evidence.get('module_native_core_admission')
+    original = built['native_build']['producer_receipt']
+    repeated = encoded['native_build']['producer_receipt']
+    validate_observation(verified, program, composition)
+    for receipt in (original, repeated):
+        require(receipt.get('native_core_installation') == composition,
+                'ordinary MCP compilation belongs to another native Core composition')
+        validate_observation(receipt.get('native_core_admission'), program, composition)
+    emitted = original['native_core_admission']
+    rederived = repeated['native_core_admission']
+    require((emitted['observation_scope'], emitted['invocation'])
+            != (rederived['observation_scope'], rederived['invocation']),
+            'fresh encoding rederivation reused an old native Core observation')
+    return {'verification_evidence': evidence, 'emission': emitted, 'encoding': rederived,
+            'retained_replay_is_new_native_execution': False}
 
 
 def environment_workspace(args, environment, support):
@@ -144,6 +195,7 @@ def main(argv=None):
     for name in ('word', 'complete'):
         parser.add_argument('--expected-' + name + '-object-sha256', required=True)
         parser.add_argument('--expected-' + name + '-object-bytes', type=int, required=True)
+    parser.add_argument('--worker-profile', choices=(PROFILE, NATIVE_CORE_PROFILE), default=PROFILE)
     parser.add_argument('--allow-disposable-sshd', action='store_true')
     parser.add_argument('--environment-profile', choices=(GITHUB_ENVIRONMENT, EXISTING_DEV_ENVIRONMENT),
                         default=GITHUB_ENVIRONMENT)
@@ -181,7 +233,7 @@ def main(argv=None):
         'checks': {}, 'transport_sessions': [], 'owner_observations': {},
         'scope': {'additional_to_original_pair_gate': True, 'original_checks_replaced': False,
             'transport': 'actual Rust stdio MCP to SSH-owned installed Python HIA worker',
-            'selected_profile': PROFILE, 'development_only': True, 'object_only': True,
+            'selected_profile': args.worker_profile, 'development_only': True, 'object_only': True,
             'cold_report_sha256': None, 'full_cold_qualification_passed': False,
             'generated_object_invocations': 0, 'independent_refinement_proved': False,
             'fresh_replay_is_new_codegen': False,
@@ -304,7 +356,7 @@ def main(argv=None):
         session = Session(client, prefix='current-v9-module-mcp/' + label + '/' + args.expected_hepta_source[:12])
         require(session.manifest['installation'] == pins,
                 'actual subject discovery lost the selected worker identities')
-        selected = selected_profile(session, policy, args.expected_manifest_sha256)
+        selected = selected_profile(session, policy, module_pin, composition)
         require(policy.same_json(selected, report['selected_profile']),
                 'subject discovery changed the selected module producer')
         document = checked.as_dict()
@@ -376,6 +428,10 @@ def main(argv=None):
                 and policy.same_json(repeated['module_installation'], producer['module_installation']),
                 'encoding evidence differs from the complete original subject: ' + label)
         observed['encoding'] = {'result': encoded, 'evidence': evidence}
+        if composition is not None:
+            observed['native_core_observations'] = native_core_observations(
+                session, admitted, built, evidence, checked, composition)
+            report['checks'][label + '_actual_hia_core_verification_emission_and_encoding'] = True
         report['checks'][label + '_complete_core_and_object_native_reemission'] = True
         save()
         return {'session': session, 'checked': checked, 'core_bytes': core_bytes,
@@ -449,10 +505,19 @@ def main(argv=None):
         from hepta.hia_agent_store import wire
         from tools.hia_word_memory_cases import owned_program, expected
         from tools.hia_selfhost_process_owner import run_owned
-        selection = policy.ModuleV9Selection(manifest, args.expected_manifest_sha256)
-        report['module_selection'] = selection.identity()
+        composition = None
+        if args.worker_profile == NATIVE_CORE_PROFILE:
+            from hepta import hia_module_compiler_v9_core_producer as core_policy
+            selection = core_policy.ModuleV9CoreSelection(manifest, args.expected_manifest_sha256)
+            composition = selection.identity()
+            module_selection = selection.module_selection
+            report['native_core_selection'] = composition
+        else:
+            selection = module_selection = policy.ModuleV9Selection(manifest, args.expected_manifest_sha256)
+        module_pin = module_selection.sha256
+        report['module_selection'] = module_selection.identity()
         command = [sys.executable, '-B', '-E', '-s', '-m', 'hepta.hia_agent_worker',
-            '--selfhost-module-profile', PROFILE, '--selfhost-compiler-manifest', str(manifest),
+            '--selfhost-module-profile', args.worker_profile, '--selfhost-compiler-manifest', str(manifest),
             '--selfhost-compiler-sha256', args.expected_manifest_sha256, '--installation-manifest']
         # run_owned retains its exact environment in the request capsule. Do
         # not copy the CI runner/controller environment into that artifact.
@@ -470,9 +535,7 @@ def main(argv=None):
                 'installation discovery lacks normal completion under its original owned budget')
         require((output / 'installation.stderr.raw').read_bytes() == b'', 'installation discovery stderr differs')
         pins = json.loads((output / 'installation.stdout.json').read_bytes())
-        require(set(pins) == {'worker_sha256', 'backend_sha256', 'catalog_sha256'}
-                and all(re.fullmatch(r'[0-9a-f]{64}', value) for value in pins.values()),
-                'installation did not return exact current identities')
+        operator_pins = operator_worker_pins(pins, composition)
         catalog_path = hepta / 'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json'
         require(pins['catalog_sha256'] == CATALOG_SHA256 == helper.digest(catalog_path)
                 == helper.digest(runtime_source / 'src/mcp/hia_tool_catalog.json'), 'wire catalogs differ')
@@ -494,8 +557,8 @@ def main(argv=None):
                 'allowed_write_path_prefixes': [str(private), str(output)]}},
             'hia_worker': {'host': 'loopback', 'python_executable': sys.executable,
                 'working_directory': str(hepta), 'state_root': str(state_root),
-                'artifact_roots': [str(inputs)], **pins, 'timeout_seconds': 120,
-                'memory_max_bytes': 1073741824, 'selfhost_module_profile': PROFILE,
+                'artifact_roots': [str(inputs)], **operator_pins, 'timeout_seconds': 120,
+                'memory_max_bytes': 1073741824, 'selfhost_module_profile': args.worker_profile,
                 'selfhost_compiler_manifest': str(manifest),
                 'selfhost_compiler_sha256': args.expected_manifest_sha256}}
         open_transport(config, 'runtime-config.json')
@@ -508,8 +571,10 @@ def main(argv=None):
         session = Session(client, prefix='current-v9-module-mcp/' + args.expected_hepta_source[:12])
         require(session.manifest['installation'] == pins, 'actual discovery lost selected worker identities')
         report['discovery'] = session.discovery
-        report['selected_profile'] = selected_profile(session, policy, args.expected_manifest_sha256)
+        report['selected_profile'] = selected_profile(session, policy, module_pin, composition)
         report['checks']['real_mcp_ssh_discovery_binds_development_module'] = True
+        if composition is not None:
+            report['checks']['real_mcp_ssh_discovery_binds_internal_native_core_helper'] = True
         word_checked = verify_program(owned_program())
         word_workload = {'schema': 'hepta.hia.agent.workload.v1', 'warmup_iterations': 0,
             'repetitions': 1, 'cases': [{'function': mode + '_' + order,
@@ -636,7 +701,7 @@ def main(argv=None):
 
         injected = deepcopy(arguments)
         injected['request_key'] = session.key('public-admin-injection')
-        injected['selfhost_module_profile'] = PROFILE
+        injected['selfhost_module_profile'] = args.worker_profile
         before = helper.job_ids(transport, journal)
         check_sources()
         try:
@@ -654,7 +719,9 @@ def main(argv=None):
         require(helper.job_ids(transport, journal) == before, 'invalid public admin field launched an SSH job')
         report['checks']['public_tool_cannot_select_admin_profile_or_launch_worker'] = True
         selection.check()
-        require(policy.same_json(selection.identity(), report['module_selection']), 'installation identity changed')
+        require(policy.same_json(selection.identity(),
+                report['native_core_selection'] if composition is not None else report['module_selection']),
+                'installation identity changed')
         report['sources_after'] = {'runtime': helper.source_identity(runtime_source, args.expected_runtime_source),
                                   'hepta': helper.source_identity(hepta, args.expected_hepta_source)}
         require(report['sources_after'] == report['sources'], 'product source identities changed')

@@ -56,7 +56,27 @@ def worker_child(config_path, config_sha256, input_path, input_sha256):
         os.execve(sys.executable, config['argv'], {'PATH': os.defpath})
 
 
-def complete_compiler_case(client, inputs, output, producer):
+def core_observations(session, admitted, build_receipt, program, composition):
+    """Read the actual native observations issued by ordinary worker calls."""
+    from hepta.hia_module_compiler_v9_core_producer import validate_observation
+    evidence = session.read_json(admitted['checks'][0]['evidence_artifact'])
+    observation = evidence.get('module_native_core_admission')
+    validate_observation(observation, program, composition)
+    policy.require(evidence.get('core_admission_owner') == 'HIA'
+        and evidence.get('core_sha256') == program.sha256
+        and evidence.get('input_sha256') == program.input_sha256
+        and evidence.get('canonical_bytes') == str(len(program.canonical_bytes)),
+        'ordinary verification lacks this complete canonical Core observation')
+    receipt = build_receipt['native_build']['producer_receipt']
+    policy.require(receipt.get('native_core_installation') == composition,
+        'ordinary emission belongs to another native Core composition')
+    validate_observation(receipt.get('native_core_admission'), program, composition)
+    return {'verification_evidence': evidence,
+        'compiler_observation': receipt['native_core_admission'],
+        'retained_replay_is_new_native_execution': False}
+
+
+def complete_compiler_case(client, inputs, output, producer, *, composition=None):
     from hepta.hia_agent_assembly import assemble_program
     from hepta.hia_program import execute_program
     source = policy._read(ROOT / 'examples/hia_bootstrap/selfhost.hepta', policy.SOURCE_FILE_LIMIT).raw
@@ -122,6 +142,8 @@ def complete_compiler_case(client, inputs, output, producer):
     write(output / 'complete-compiler.o', data)
     write_json(output / 'complete-compiler-build.json', build)
     write_json(output / 'complete-compiler-encoding.json', encoded)
+    observations = (None if composition is None else
+        core_observations(session, admitted, build, checked, composition))
     borrowed = deepcopy(document)
     borrowed['exports'] = ['f0']
     policy.require(borrowed['functions'] == document['functions'], 'borrowed control changed compiler bodies')
@@ -142,16 +164,25 @@ def complete_compiler_case(client, inputs, output, producer):
         'context_workload_only':True, 'context_helper':'f66', 'context_helper_VM_steps':context_oracle['steps'],
         'native_target_executions':0, 'full_compiler_execution_claimed':False,
         'compiler_entry_f0_exported':False, 'borrowed_control_source_artifact':borrowed_artifact,
-        'borrowed_export_refusal_tool':'hia_candidate', 'borrowed_export_refusal':refused}
+        'borrowed_export_refusal_tool':'hia_candidate', 'borrowed_export_refusal':refused,
+        **({'native_core_observations':observations} if composition is not None else {})}
 
 
-def run(manifest, pin, output):
+def run(manifest, pin, output, *, native_core=False):
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
     inputs = output / 'inputs'
     inputs.mkdir(mode=0o700)
-    selection = policy.ModuleV9Selection(manifest, pin)
-    source_map_sha = policy.digest(policy.capture_sources()[0])
-    report = {'schema': 'hepta.audit.current-v9-module-installed-worker-local.v1',
+    if native_core:
+        from hepta import hia_module_compiler_v9_core_producer as selected_policy
+        selection = selected_policy.ModuleV9CoreSelection(manifest, pin)
+        module_pin, composition = selection.module_selection.sha256, selection.identity()
+    else:
+        selected_policy = policy
+        selection = policy.ModuleV9Selection(manifest, pin)
+        module_pin, composition = pin, None
+    source_map_sha = policy.digest(selected_policy.capture_sources()[0])
+    report = {'schema': ('hepta.audit.current-v9-module-native-core-installed-worker-local.v1'
+            if native_core else 'hepta.audit.current-v9-module-installed-worker-local.v1'),
         'status': 'PENDING', 'checks': {}, 'worker_calls': [], 'tool_calls': [],
         'manifest_sha256': pin, 'source_map_sha256': source_map_sha,
         'harness_sha256': sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -165,7 +196,7 @@ def run(manifest, pin, output):
             'cleanup_seconds': 3}}
     base_argv = [sys.executable, '-B', '-E', '-s', '-m', 'hepta.hia_agent_worker',
         '--artifact-root', str(inputs),
-        '--selfhost-module-profile', policy.WORKER_PROFILE,
+        '--selfhost-module-profile', selected_policy.WORKER_PROFILE,
         '--selfhost-compiler-manifest', str(manifest),
         '--selfhost-compiler-sha256', pin]
     def require(name, value):
@@ -199,9 +230,13 @@ def run(manifest, pin, output):
         identities = invoke('installation-manifest', ['--installation-manifest'], b'')
         expected_catalog = sha256((ROOT/'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json').read_bytes()).hexdigest()
         require('new worker exposes current catalog', identities['catalog_sha256'] == expected_catalog)
+        if native_core:
+            require('worker reports the actual sole Core helper bundle',
+                identities.get('native_helpers_sha256') == selection.helper_sha256)
+            report['native_core_installation'] = composition
         profile = {'schema':'hepta.audit.local-owned-module-worker-profile.v1',
             'installation': identities, 'module_manifest_sha256':pin,
-            'state_root':str(output/'agent-state'), 'profile':policy.WORKER_PROFILE}
+            'state_root':str(output/'agent-state'), 'profile':selected_policy.WORKER_PROFILE}
         profile_sha = sha256(wire(profile)).hexdigest()
         report['installation'], report['local_observer_profile'] = identities, profile
         def call(tool, arguments):
@@ -217,6 +252,9 @@ def run(manifest, pin, output):
                 policy.require(reply[field] == request[field], 'native installation invariant failed: reply[field] == request[field]')
             for field in ('worker_sha256','backend_sha256'):
                 policy.require(reply[field] == identities[field], 'native installation invariant failed: reply[field] == identities[field]')
+            if native_core:
+                policy.require(reply.get('native_helpers_sha256') == selection.helper_sha256,
+                    'ordinary worker response lacks its actual composed Core helper identity')
             policy.require(reply['schema'] == 'hia-agent-worker-report-v1' and reply['complete'] is True, "native installation invariant failed: reply['schema'] == 'hia-agent-worker-report-v1' and reply['complete'] is True")
             return reply['response']
         client=ToolClient(call, catalog_path=ROOT/'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json')
@@ -227,10 +265,17 @@ def run(manifest, pin, output):
         require('issued profiles bind new module installation', compiler['backend']=='hia-selfhost'
             and producer==backend['producer']
             and producer['module_installation']['profile']==policy.PROFILE
-            and producer['module_installation']['manifest_sha256']==pin
+            and producer['module_installation']['manifest_sha256']==module_pin
             and producer['compiler_cold_report_sha256'] is None
             and producer['module_installation']['qualification']=='development'
             and backend['output_kinds']==['object'] and backend['core_schemas']==['hepta.hia.program.v8', 'hepta.hia.program.v9'])
+        if native_core:
+            require('issued profiles bind HIA Core policy and remaining host boundaries',
+                producer.get('native_core_installation') == composition
+                and backend.get('native_core_admission') is True
+                and backend.get('primitive_core_declaration_and_body_policy_owner') == 'HIA'
+                and backend.get('hosted_primitive_core_declaration_and_body_policy') is False
+                and backend.get('hosted_boundaries') == composition['scope']['hosted_boundaries'])
         report['issued_profiles']={'compiler':compiler,'backend':backend,'manifest':session.manifest}
         document=owned_program()
         workload={'schema':'hepta.hia.agent.workload.v1','warmup_iterations':0,
@@ -261,6 +306,10 @@ def run(manifest, pin, output):
             and raw['capture']['execution']=='sealed-memfd-exec'
             and raw['capture']['leader_reaped'] is True
             and sha256(object_bytes).hexdigest()==emitted['native_artifact']['sha256'])
+        if native_core:
+            from hepta.hia_program import verify_program
+            report['word_native_core_observations'] = core_observations(
+                session, admitted, built, verify_program(document), composition)
         denied=dict(session.arguments(candidate=candidate,backend_profile=session.backend,
             output_kind='shared',codegen={'kind':'canonical','lowering_profile':session.profiles['lowering']},
             verification_receipts=[admitted['verification_receipt']]))
@@ -269,7 +318,7 @@ def run(manifest, pin, output):
         require('shared output still denied', shared['status']=='rejected')
         injected=deepcopy(arguments)
         injected['request_key']=session.key('injected-admin-profile')
-        injected['selfhost_module_profile']=policy.WORKER_PROFILE
+        injected['selfhost_module_profile']=selected_policy.WORKER_PROFILE
         injected_response=call('hia_emit',injected)
         report['public_admin_field_refusal']=injected_response
         require('tool cannot select administrator profile', injected_response['status']=='rejected')
@@ -296,14 +345,16 @@ def run(manifest, pin, output):
             report['execution_refusals'][tool] = response
             require(tool + ' remains unavailable to object-only module profile',
                     response['error']['code'] == 'E_HIA_MODULE_V9_PROFILE')
-        report['complete_compiler'] = complete_compiler_case(client, inputs, output, producer)
+        report['complete_compiler'] = complete_compiler_case(client, inputs, output, producer,
+            composition=composition)
         require('complete original compiler passes ordinary object import and native re-emission',
                 report['complete_compiler']['complete_compiler_object_emitted']
                 and report['complete_compiler']['fresh_worker_request_replay_equal'])
         selection.check()
-        require('all current source pins unchanged', policy.digest(policy.capture_sources()[0])==source_map_sha)
+        require('all current source pins unchanged', policy.digest(selected_policy.capture_sources()[0])==source_map_sha)
         report['tool_calls']=client.records
-        report['status']='ACTUAL_INSTALLED_CURRENT_V9_MODULE_WORKER_TOOL_PATH_PASS'
+        report['status']=('ACTUAL_INSTALLED_CURRENT_V9_MODULE_NATIVE_CORE_WORKER_TOOL_PATH_PASS'
+            if native_core else 'ACTUAL_INSTALLED_CURRENT_V9_MODULE_WORKER_TOOL_PATH_PASS')
     except BaseException as exc:
         report.update(status='FAIL',error={'type':type(exc).__name__,'message':str(exc)})
         raise
@@ -323,8 +374,10 @@ if __name__=='__main__':
     parser.add_argument('--manifest',type=Path)
     parser.add_argument('--manifest-sha256')
     parser.add_argument('--output',type=Path)
+    parser.add_argument('--native-core',action='store_true',
+        help='select only the separately pinned current v9 module + HIA Core composition')
     a=parser.parse_args()
     if a.worker_child:
         worker_child(a.worker_child,a.config_sha256,a.input,a.input_sha256)
     else:
-        run(a.manifest.resolve(),a.manifest_sha256,a.output.resolve())
+        run(a.manifest.resolve(),a.manifest_sha256,a.output.resolve(),native_core=a.native_core)
