@@ -2394,15 +2394,24 @@
       "anonymous_rw_mapping_bytes": 3145728,
       "arbitrary_path_opening": false,
       "atomic_output_publication": false,
+      "dumpability": {
+        "failure_exit_code": 4,
+        "global_crash_handler_changed": false,
+        "require": "PR_GET_DUMPABLE=0",
+        "scope": "ordinary selfhost_exec and keyword-bundle ELF after exec, before input mapping or reads",
+        "set": "PR_SET_DUMPABLE=0"
+      },
       "exit_codes": {
         "capacity": 3,
         "invalid_source": 2,
         "io_or_mmap_failure": 4,
+        "process_policy_failure": 4,
         "success": 0,
         "unexpected_argument": 64
       },
       "interface": "no arguments; source from stdin; compiled bytes to stdout",
       "kernel_dependencies": [
+        "prctl",
         "mmap",
         "munmap",
         "read",
@@ -5481,9 +5490,9 @@
     },
     "compiler": {
       "path": "examples/hia_bootstrap/selfhost.hepta",
-      "sha256": "0f2f35cba7617193addf33b8a105908d370e873d395ac72a3e6ecfb245bed2da"
+      "sha256": "34cc397f629e793cf95c5ce86fafdeee02791424b65d8aff8c3028d63ae98cab"
     },
-    "semantic_support_sha256": "cf4a5ee4cf38335fdb383f2d36ccf24ce32034c72b2188d1e64a76d64e25a6b7",
+    "semantic_support_sha256": "546128d83a799e484462756c9c21879866807b0d9b2dfd26195f6fe9845b8d78",
     "support_projection_omits": [
       "source_identity"
     ]
