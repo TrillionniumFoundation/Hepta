@@ -11,7 +11,7 @@ from tools import hia_counted_memory_events as memory
 from tools.qualify_hia_capability_trace import run_lean
 
 BASIS_THEOREMS = frozenset({"sample_0_trace_aligned", "sample_0_memory_covered", "sample_0_memory_coupled",
-                           "sample_0_memory_anchored"})
+                           "sample_0_memory_anchored", "sample_0_memory_endpoints_unique"})
 
 
 def _declaration(proof, name, kind="theorem"):
@@ -55,11 +55,14 @@ def positive_basis(source, observations, complete_manifest):
     blocks.sort()
     head = scalar_proof[:scalar_proof.index("def sample_0_state_")]
     local_scalar = head + "\n".join(raw for _, _, raw in blocks) + "end HiaObservedVmComplete\n"
-    local_memory = "\n".join([memory.model_source(), memory.walk_model_source(), "namespace HiaActualMemoryEvents", *sample.lines,
+    local_memory = "\n".join([memory.model_source(), memory.walk_model_source(), memory.determinism_model_source(),
+                                memory.endpoint_model_source(), "namespace HiaActualMemoryEvents", *sample.lines,
                                 "end HiaActualMemoryEvents"]) + "\n"
-    local_memory = local_memory.replace("E.", "HiaObservedMemoryEvents.").replace("W.", "HiaObservedMemoryWalk.").replace("H.", "HiaObservedResourceHeap.")
+    local_memory = local_memory.replace("E.", "HiaObservedMemoryEvents.").replace("W.", "HiaObservedMemoryWalk.").replace("U.", "HiaObservedMemoryEndpoints.").replace("H.", "HiaObservedResourceHeap.")
     local_memory += "\n".join("#print axioms HiaObservedMemoryEvents." + name for name in sorted(memory.MODEL_THEOREMS)) + "\n"
     local_memory += "\n".join("#print axioms HiaObservedMemoryWalk." + name for name in sorted(memory.WALK_MODEL_THEOREMS)) + "\n"
+    local_memory += "\n".join("#print axioms HiaObservedHeapDeterminism." + name for name in sorted(memory.DETERMINISM_MODEL_THEOREMS)) + "\n"
+    local_memory += "\n".join("#print axioms HiaObservedMemoryEndpoints." + name for name in sorted(memory.ENDPOINT_MODEL_THEOREMS)) + "\n"
     local_memory += "\n".join("#print axioms HiaActualMemoryEvents." + name for name in sorted(BASIS_THEOREMS)) + "\n"
     proof = render(source) + "\n" + local_scalar + "\n" + physical_proof + "\n" + local_memory
     require(len(proof.encode()) <= 2 << 20, "memory refusal basis exceeds original proof byte budget")
@@ -169,6 +172,8 @@ def qualify_negatives(lean, directory, source, observations, complete_manifest, 
     result = {"positive_basis": {"proof": proof_fact, "basis": basis_fact, "process": process_fact,
         "model_theorems": dependencies(log, prefix="HiaObservedMemoryEvents", expected=memory.MODEL_THEOREMS),
         "physical_prefix_model_theorems": dependencies(log, prefix="HiaObservedMemoryWalk", expected=memory.WALK_MODEL_THEOREMS),
+        "heap_determinism_model_theorems": dependencies(log, prefix="HiaObservedHeapDeterminism", expected=memory.DETERMINISM_MODEL_THEOREMS),
+        "memory_endpoint_model_theorems": dependencies(log, prefix="HiaObservedMemoryEndpoints", expected=memory.ENDPOINT_MODEL_THEOREMS),
         "local_basis_theorems": dependencies(log, prefix="HiaActualMemoryEvents", expected=BASIS_THEOREMS)},
         "negative_controls": [], "complete_program_claimed_by_local_basis": False}
     for control in negative_controls(proof, basis, complete_manifest):

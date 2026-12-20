@@ -17,6 +17,19 @@ MODEL_PATH = "formal/selected/HiaObservedMemoryEvents.lean"
 MODEL_SHA256 = "add67b3ae7017f054479b379050036ee59ca961beb051317a062420e7133b439"
 WALK_MODEL_PATH = "formal/selected/HiaObservedMemoryWalk.lean"
 WALK_MODEL_SHA256 = "711715fcc0bfb322f04855d3b82ef8c87684db113285f03faa786ba4d3c1c065"
+DETERMINISM_MODEL_PATH = "formal/selected/HiaObservedHeapDeterminism.lean"
+DETERMINISM_MODEL_SHA256 = "f086f438eb8909bc529da3d8b6ba91be51e8e9c6dcae1c001f13f50e073d1838"
+ENDPOINT_MODEL_PATH = "formal/selected/HiaObservedMemoryEndpoints.lean"
+ENDPOINT_MODEL_SHA256 = "97ad9cfa7a5547528b608b015196061ee7def7d684bb4b58691ea93efd489f22"
+DETERMINISM_MODEL_THEOREMS = frozenset({
+    "check_fresh_iff", "check_free_iff", "check_access_iff", "step_deterministic_by_action",
+    "step_deterministic", "snoc_injective", "walk_deterministic_by_actions", "walk_deterministic",
+    "anchored_before_is_only_endpoint", "anchored_after_is_only_endpoint",
+})
+ENDPOINT_MODEL_THEOREMS = frozenset({
+    "endpoint_uniqueness_of_anchored", "endpoint_uniqueness_of_all_anchored",
+    "endpoint_uniqueness_from_safe_initial", "every_memory_event_endpoint_uniqueness",
+})
 WALK_MODEL_THEOREMS = frozenset({
     "take_succ_of_lookup", "take_append_at_length", "take_take_next", "prefix_of_next_take",
     "anchored_of_coupled", "anchored_of_prefix_equation", "all_anchored_append",
@@ -35,7 +48,7 @@ MODEL_THEOREMS = frozenset({
 })
 THEOREMS = frozenset({"observed_memory_trace_alignment", "observed_memory_events_coupled",
                       "observed_memory_operand_bounds", "observed_complete_walk_memory",
-                      "observed_memory_walk_anchors"})
+                      "observed_memory_walk_anchors", "observed_memory_unique_walk_endpoints"})
 SCHEMA = "hepta.hia.observed-memory-event-coupling.v1"
 
 
@@ -55,6 +68,24 @@ def walk_model_source():
     source = raw.decode()
     imported = "import HiaObservedMemoryEvents\n"
     require(source.count(imported) == 1, "physical-prefix model import differs")
+    return source.replace(imported, "")
+
+
+def determinism_model_source():
+    raw = (ROOT / DETERMINISM_MODEL_PATH).read_bytes()
+    require(sha256(raw).hexdigest() == DETERMINISM_MODEL_SHA256, "reviewed heap determinism model changed")
+    source = raw.decode()
+    imported = "import HiaObservedMemoryWalk\n"
+    require(source.count(imported) == 1, "heap determinism model import differs")
+    return source.replace(imported, "")
+
+
+def endpoint_model_source():
+    raw = (ROOT / ENDPOINT_MODEL_PATH).read_bytes()
+    require(sha256(raw).hexdigest() == ENDPOINT_MODEL_SHA256, "reviewed memory endpoint model changed")
+    source = raw.decode()
+    imported = "import HiaObservedHeapDeterminism\n"
+    require(source.count(imported) == 1, "memory endpoint model import differs")
     return source.replace(imported, "")
 
 
@@ -484,11 +515,17 @@ class _Sample:
                        f"  {mapped}.trans {self.memory_scan_proof}.symm",
             f"theorem {self.stem}_memory_coupled : {predicate} {self.stem}_memory := {coupled}",
             f"theorem {self.stem}_memory_anchored : {anchor_predicate} {self.stem}_memory := {anchored}"]
+        self.lines += [f"theorem {self.stem}_memory_endpoints_unique :",
+            f"    ∀ occurrence ∈ {self.stem}_memory, U.EndpointUniqueness {self.initial} {self.actions} occurrence :=",
+            f"  U.endpoint_uniqueness_from_safe_initial HiaActualObservedHeap.{self.stem}_initial_safe",
+            f"    {self.stem}_memory_anchored"]
         return {"index": self.index, "events": self.events, "anchors": self.anchors, "memory": self.records,
             "walk_actions": self.actions, "trace_alignment_proof": self.stem + "_trace_aligned",
             "source_memory_event_coverage_proof": self.stem + "_memory_covered",
             "all_coupled_proof": self.stem + "_memory_coupled",
             "all_anchored_proof": self.stem + "_memory_anchored",
+            "all_endpoints_unique_proof": self.stem + "_memory_endpoints_unique",
+            "physical_initial_safe_proof": "HiaActualObservedHeap." + self.stem + "_initial_safe",
             "physical_initial_state": self.initial,
             "checked_list_composition": {"event_chunk_size": 32,
                 "event_chunks": [len(block) for block in self.event_chunks.values],
@@ -508,8 +545,9 @@ def export(source, observations, complete_manifest, heap_manifest):
     require(canonical(complete_manifest) == canonical(regenerated_complete), "Complete memory input manifest changed")
     regenerated_heap = heap.export(source, observations, complete_manifest=complete_manifest)[1]
     require(canonical(heap_manifest) == canonical(regenerated_heap), "physical memory input manifest changed")
-    lines = [model_source(), walk_model_source(), "namespace HiaActualMemoryEvents",
-             "open HiaObservedMemoryEvents HiaObservedMemoryWalk HiaActualObservedHeap"]
+    lines = [model_source(), walk_model_source(), determinism_model_source(), endpoint_model_source(),
+             "namespace HiaActualMemoryEvents",
+             "open HiaObservedMemoryEvents HiaObservedMemoryWalk HiaObservedMemoryEndpoints HiaActualObservedHeap"]
     samples, groups, shared = [], {name: [] for name in THEOREMS}, {"steps": {}}
     pending = []
     # Check every event/anchor table before elaborating the byte-state witnesses.
@@ -533,6 +571,9 @@ def export(source, observations, complete_manifest, heap_manifest):
         groups["observed_memory_events_coupled"].append((coupled,
             f"⟨{stem}_memory_covered, {stem}_memory_coupled⟩"))
         groups["observed_memory_walk_anchors"].append((anchored, stem + "_memory_anchored"))
+        unique_endpoints = (f"∀ occurrence ∈ {stem}_memory, "
+            f"U.EndpointUniqueness {sample.initial} {sample.actions} occurrence")
+        groups["observed_memory_unique_walk_endpoints"].append((unique_endpoints, stem + "_memory_endpoints_unique"))
         for row in sample.records:
             groups["observed_memory_operand_bounds"].append((row["bound_proposition"], row["bound_proof"]))
         completed = ("HiaCountedMeteredControl.Complete HiaActualCountedLoopControl.observedMeteredProgram "
@@ -550,21 +591,26 @@ def export(source, observations, complete_manifest, heap_manifest):
     lines += ["end HiaActualMemoryEvents"]
     lines += ["#print axioms HiaObservedMemoryEvents." + name for name in sorted(MODEL_THEOREMS)]
     lines += ["#print axioms HiaObservedMemoryWalk." + name for name in sorted(WALK_MODEL_THEOREMS)]
+    lines += ["#print axioms HiaObservedHeapDeterminism." + name for name in sorted(DETERMINISM_MODEL_THEOREMS)]
+    lines += ["#print axioms HiaObservedMemoryEndpoints." + name for name in sorted(ENDPOINT_MODEL_THEOREMS)]
     lines += ["#print axioms HiaActualMemoryEvents." + name for name in sorted(THEOREMS)]
     # Namespace resolution keeps the exact original constants while avoiding
     # repeated long qualifiers in the bounded certificate source. Public
     # manifest names and the complete axiom audit remain fully qualified.
-    proof = ("\n".join(lines) + "\n").replace("E.", "").replace("W.", "").replace("H.", "HiaObservedResourceHeap.")
+    proof = ("\n".join(lines) + "\n").replace("E.", "").replace("W.", "").replace("U.", "").replace("H.", "HiaObservedResourceHeap.")
     start, end = proof.index("namespace HiaActualMemoryEvents\n"), proof.index("end HiaActualMemoryEvents\n")
     proof = proof[:start] + proof[start:end].replace("HiaActualObservedHeap.", "") + proof[end:]
     require(len(proof.encode()) <= 2 << 20, "memory coupling proof exceeds the original two MiB bound")
     manifest = {"schema": SCHEMA, "source": source["source"], "model": identity((ROOT / MODEL_PATH).read_bytes()),
         "physical_prefix_model": identity((ROOT / WALK_MODEL_PATH).read_bytes()),
+        "heap_determinism_model": identity((ROOT / DETERMINISM_MODEL_PATH).read_bytes()),
+        "memory_endpoint_model": identity((ROOT / ENDPOINT_MODEL_PATH).read_bytes()),
         "samples": samples, "finite_theorems": sorted(THEOREMS),
         "scalar_operands_use_existing_complete_environments": True,
         "resource_slots_are_optional_actual_identities": True, "source_events_and_physical_actions_coupled": True,
         "all_original_memory_events_covered": True, "kernel_checked": False,
         "same_walk_prefix_obligations_explicit": True,
+        "same_walk_endpoint_uniqueness_obligations_explicit": True,
         "general_evaluator_or_heap_refinement_proved": False, "receipt_authorizes_execution": False}
     require(len(canonical(manifest).encode()) <= 8 << 20, "memory coupling manifest exceeds original observation bound")
     return proof, manifest

@@ -151,6 +151,25 @@ included in the finite `Complete`/`Walk` conclusion. The generic
 and `AllCoupled`. These are explicit generated obligations; their presence
 does not make the exporter or general VM implementation a proved refinement.
 
+`HiaObservedMemoryEndpoints.EndpointUniqueness` strengthens that same physical
+prefix result. It retains both prefix `Walk` witnesses and proves that any
+`Walk` from the same initial state through either exact prefix has the same
+recorded endpoint. The selected heap relation is deterministic when initial
+capability names are unique. The producer obtains that premise from the
+existing `sample_i_initial_safe` proof, using `safe.1.2.1`; it adds no new
+execution premise or second observation.
+
+Each `sample_i_memory_endpoints_unique` theorem applies
+`endpoint_uniqueness_from_safe_initial` to that initial safety proof and the
+same `sample_i_memory_anchored` list. The finite
+`observed_memory_unique_walk_endpoints` theorem collects the member-wise
+conclusion for all four original samples. Exact `Covered` event equality and
+`AllCoupled` remain mandatory, so the generic
+`every_memory_event_endpoint_uniqueness` theorem also transports the conclusion
+to each original load/store event. The manifest records both original input
+proof names and the aggregate. As before, its emitted obligations require a
+successful kernel run before qualification.
+
 ## Observation representation checks
 
 The physical validator now rejects Boolean representations in every
@@ -192,7 +211,7 @@ complete declaration. Namespace openings and local attributes are restored
 at each interval boundary. The final audit checks every original query
 exactly once and rejects any unexpected axiom or placeholder.
 
-The twelve fixed model modules are compiled in a new private directory by
+The fourteen fixed model modules are compiled in a new private directory by
 the pinned kernel, without a persistent module cache. Their source and
 compiled hashes, all finite-unit hashes and all kernel process results are
 retained. The imported model inventory must equal the exact model bodies
@@ -203,6 +222,9 @@ All units and the final audit of each finite case share one 60-second and
 one-MiB budget. Original refusal sources still run directly through the
 original kernel runner, with its deadline limited by the same remaining
 whole-gate budget. A timeout or a late zero exit cannot become a pass.
+The final audit preserves all 120 original queries and adds the ten heap
+determinism theorems, four endpoint theorems and one finite endpoint aggregate,
+for 135 queries per complete source case.
 
 Long-list obligations use checked append composition over groups of at most
 32 original events. Every event, physical action, anchor and byte occurrence

@@ -24,6 +24,7 @@ MODEL_SOURCES = (
     "formal/selected/HiaCountedLoopControl.lean", "formal/selected/HiaCountedControlBindings.lean",
     "formal/selected/HiaCountedMeteredControl.lean", "formal/selected/HiaCountedObservedComplete.lean",
     heap.MODEL_PATH, memory.MODEL_PATH, memory.WALK_MODEL_PATH,
+    memory.DETERMINISM_MODEL_PATH, memory.ENDPOINT_MODEL_PATH,
 )
 SOURCE_FILES = (*MODEL_SOURCES, "tools/hia_counted_resource_observation.py",
     "tools/hia_counted_resource_witness.py", "tools/hia_counted_observed_heap.py",
@@ -195,6 +196,8 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
                 expected=heap.THEOREMS | {"observed_same_run_complete_and_heap"}),
             "memory_event_model_theorems": dependencies(log, prefix="HiaObservedMemoryEvents", expected=memory.MODEL_THEOREMS),
             "memory_walk_model_theorems": dependencies(log, prefix="HiaObservedMemoryWalk", expected=memory.WALK_MODEL_THEOREMS),
+            "heap_determinism_model_theorems": dependencies(log, prefix="HiaObservedHeapDeterminism", expected=memory.DETERMINISM_MODEL_THEOREMS),
+            "memory_endpoint_model_theorems": dependencies(log, prefix="HiaObservedMemoryEndpoints", expected=memory.ENDPOINT_MODEL_THEOREMS),
             "finite_memory_coupling_theorems": dependencies(log, prefix="HiaActualMemoryEvents", expected=memory.THEOREMS),
             "kernel_checked": True})
         retain_json(directory / "progress.json", result, retained)
@@ -246,5 +249,6 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
                   caller_checker_checkpoints_injectively_match_actual_resources=True,
                   all_original_buffer_load_store_events_kernel_coupled=True,
                   every_memory_event_anchored_to_same_physical_walk=True,
+                  every_memory_event_has_unique_physical_prefix_endpoints=True,
                   complete_scalar_slots_and_physical_walk_indices_kernel_coupled=True)
     return result

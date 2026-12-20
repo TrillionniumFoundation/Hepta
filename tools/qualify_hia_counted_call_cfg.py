@@ -146,6 +146,7 @@ def qualify(lean, output_directory, *, expected_head=None):
             "actual_returned_loan_identities_kernel_checked": False,
             "all_original_buffer_load_store_events_kernel_coupled": False,
             "every_memory_event_anchored_to_same_physical_walk": False,
+            "every_memory_event_has_unique_physical_prefix_endpoints": False,
             "complete_scalar_slots_and_physical_walk_indices_kernel_coupled": False,
             "python_implementation_refinement_proved": False, "heap_or_allocation_success_proved": False,
             "native_execution_or_wall_time_proved": False, "receipt_authorizes_execution": False}}
@@ -365,6 +366,7 @@ def qualify(lean, output_directory, *, expected_head=None):
             actual_returned_loan_identities_kernel_checked=True,
             all_original_buffer_load_store_events_kernel_coupled=True,
             every_memory_event_anchored_to_same_physical_walk=True,
+            every_memory_event_has_unique_physical_prefix_endpoints=True,
             complete_scalar_slots_and_physical_walk_indices_kernel_coupled=True)
         report.update(ok=True, status="passed" if expected_head is not None else "development_kernel_checked",
                       elapsed_seconds=time.monotonic() - started,
