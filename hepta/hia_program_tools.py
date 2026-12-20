@@ -28,6 +28,7 @@ MAX_AGENT_JSON_DEPTH = 128
 MAX_AGENT_JSON_NODES = 262144
 PATCH_SCHEMA = "hepta.hia.patch.v1"
 PATCH_SCHEMA_V2 = "hepta.hia.patch.v2"
+_JSON_PLAIN_ASCII = re.compile(r'[\x20-\x21\x23-\x5b\x5d-\x7e]*')
 
 
 class HIAEditRejected(ValueError):
@@ -110,6 +111,11 @@ def _bounded_json_string_size(value: str, maximum: int, ensure_ascii: bool) -> i
     """
     if len(value) + 2 > maximum:
         _reject("JSON string exceeds byte budget before encoding")
+    # These exact strings need no escaping in either JSON mode. Keep all
+    # other strings on the width/Unicode checks below, and leave encoding
+    # and its cumulative budget to the existing streamed serializer.
+    if type(value) is str and _JSON_PLAIN_ASCII.fullmatch(value) is not None:
+        return len(value) + 2
     size = 2  # enclosing JSON quotes
     for char in value:
         point = ord(char)
