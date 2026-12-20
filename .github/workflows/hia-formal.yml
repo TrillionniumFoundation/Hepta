@@ -352,3 +352,46 @@ jobs:
             ${{ runner.temp }}/hia-linear-callee-memory-events/
             ${{ runner.temp }}/hia-linear-callee-proof-checker/installation.json
 
+
+
+  branch-callee-observed-calls:
+    name: Original balanced branch callee edges, loans and memory events
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install the original pinned proof checker
+        run: |
+          set -eu
+          sudo apt-get update
+          sudo apt-get install -y zstd
+          python -B tools/install_hia_proof_checker.py --destination "$RUNNER_TEMP/hia-branch-callee-proof-checker"
+      - name: Check original balanced branch callee event and frame boundaries
+        run: |
+          python -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_branch_callee_observation \
+            tests.test_hia_branch_callee_complete
+      - name: Check all twelve balanced branch callee executions and concrete refusal boundaries
+        env:
+          HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python -B tools/qualify_hia_branch_callee_memory_events.py \
+            --expected-head "$HIA_EXPECTED_HEAD" \
+            --lean "$RUNNER_TEMP/hia-branch-callee-proof-checker/lean-4.19.0-linux/bin/lean" \
+            --output-directory "$RUNNER_TEMP/hia-branch-callee-memory-events"
+      - name: Retain exact-head balanced branch callee proofs and rejection evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-branch-callee-memory-events-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/hia-branch-callee-memory-events/
+            ${{ runner.temp }}/hia-branch-callee-proof-checker/installation.json
+
