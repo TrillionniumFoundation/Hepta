@@ -20,6 +20,8 @@ from tools import hia_counted_return_contracts as return_contracts
 from tools import qualify_hia_return_contracts as contract_controls
 from tools import hia_counted_call_endpoints as call_endpoints
 from tools import qualify_hia_call_endpoints as endpoint_controls
+from tools import hia_counted_call_bindings as call_bindings
+from tools import qualify_hia_call_bindings as binding_controls
 from tools.qualify_hia_observed_complete import SCALAR_RETURN_CASE
 from tools.qualify_hia_capability_trace import run_lean
 
@@ -33,7 +35,9 @@ SOURCE_FILES = (heap.MODEL_PATH, "tools/hia_counted_resource_observation.py",
     "tools/hia_counted_return_contracts.py", "tools/qualify_hia_return_contracts.py",
     "tests/test_hia_counted_return_contracts.py", call_endpoints.MODEL_PATH,
     "tools/hia_counted_call_endpoints.py", "tools/qualify_hia_call_endpoints.py",
-    "tests/test_hia_counted_call_endpoints.py")
+    "tests/test_hia_counted_call_endpoints.py", call_bindings.MODEL_PATH,
+    "tools/hia_counted_call_bindings.py", "tools/qualify_hia_call_bindings.py",
+    "tests/test_hia_counted_call_bindings.py")
 
 def _prefix(proof, name):
     lines = proof.splitlines()
@@ -173,9 +177,12 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
             source, observations, scalar_manifest, physical_manifest, memory_manifest, return_manifest)
         endpoint_proof, endpoint_manifest = call_endpoints.export(
             source, observations, scalar_manifest, physical_manifest, memory_manifest, return_manifest, contract_manifest)
+        binding_proof, binding_manifest = call_bindings.export(source, observations, scalar_manifest,
+            physical_manifest, memory_manifest, return_manifest, contract_manifest, endpoint_manifest)
         original_complete_manifests.append(scalar_manifest)
         proof = (render(source) + "\n" + vm.render(source, scalar) + "\n" + scalar_proof + "\n"
-                 + physical_proof + "\n" + memory_proof + "\n" + return_proof + "\n" + contract_proof + "\n" + endpoint_proof)
+                 + physical_proof + "\n" + memory_proof + "\n" + return_proof + "\n" + contract_proof + "\n" + endpoint_proof
+                 + "\n" + binding_proof)
         require(len(proof.encode()) <= 2 << 20, "same-run heap proof exceeds the original two MiB bound")
         path = case / "same-run-complete-and-heap.lean"
         proof_fact = retain_bytes(path, proof.encode(), retained)
@@ -185,6 +192,7 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
         return_fact = retain_json(case / "returned-loan-bridge.json", return_manifest, retained)
         contract_fact = retain_json(case / "accepted-return-contract-bridge.json", contract_manifest, retained)
         endpoint_fact = retain_json(case / "call-return-endpoint-bridge.json", endpoint_manifest, retained)
+        binding_fact = retain_json(case / "call-resource-binding-bridge.json", binding_manifest, retained)
         start = time.monotonic(); process = run_lean(lean, path); elapsed = time.monotonic() - start
         process_fact = retain_json(case / "process.json", process, retained)
         require(process["returncode"] == 0 and not process["timed_out"], "same-run original kernel refused physical heap witness: " + label)
@@ -192,7 +200,7 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
         result["cases"].append({"label": label, "source": source["source"], "actual_runs": facts,
             "complete_bridge": complete_fact, "physical_bridge": heap_fact, "memory_event_bridge": memory_fact,
             "returned_loan_bridge": return_fact, "accepted_return_contract_bridge": contract_fact,
-            "call_return_endpoint_bridge": endpoint_fact, "proof": proof_fact,
+            "call_return_endpoint_bridge": endpoint_fact, "call_resource_binding_bridge": binding_fact, "proof": proof_fact,
             "process": process_fact, "kernel_seconds": elapsed,
             "resource_heap_model_theorems": dependencies(log, prefix="HiaObservedResourceHeap", expected=heap.MODEL_THEOREMS),
             "finite_physical_theorems": dependencies(log, prefix="HiaActualObservedHeap",
@@ -206,6 +214,8 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
             "finite_accepted_return_contract_theorems": dependencies(log, prefix="HiaActualReturnContracts", expected=return_contracts.THEOREMS),
             "call_return_endpoint_model_theorems": dependencies(log, prefix="HiaObservedCallEndpoints", expected=call_endpoints.MODEL_THEOREMS),
             "finite_call_return_endpoint_theorems": dependencies(log, prefix="HiaActualCallEndpoints", expected=call_endpoints.THEOREMS),
+            "call_resource_binding_model_theorems": dependencies(log, prefix="HiaObservedCallBindings", expected=call_bindings.MODEL_THEOREMS),
+            "finite_call_resource_binding_theorems": dependencies(log, prefix="HiaActualCallBindings", expected=call_bindings.THEOREMS),
             "kernel_checked": True})
         retain_json(directory / "progress.json", result, retained)
 
@@ -255,6 +265,10 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
         lean, directory / "call-return-endpoint-refusals", all_sources[0], original_observations[0],
         original_complete_manifests[0], retained,
         retain_bytes=retain_bytes, retain_json=retain_json, dependencies=dependencies)
+    result["call_resource_binding_refusal_controls"] = binding_controls.qualify_negatives(
+        lean, directory / "call-resource-binding-refusals", all_sources[0], original_observations[0],
+        original_complete_manifests[0], retained,
+        retain_bytes=retain_bytes, retain_json=retain_json, dependencies=dependencies)
     result.update(finite_original_vm_bytes_and_loan_states_kernel_checked=True,
                   selected_resource_heap_walk_preservation_kernel_checked=True,
                   same_run_complete_and_observed_heap_kernel_checked=True,
@@ -265,5 +279,6 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
                   all_original_forwarded_returns_kernel_coupled=True,
                   returned_loan_origins_actions_and_single_slot_updates_kernel_coupled=True,
                   finite_accepted_return_contract_slots_and_origins_kernel_reflected=True,
-                  finite_call_after_full_states_at_original_return_prefixes_kernel_checked=True)
+                  finite_call_after_full_states_at_original_return_prefixes_kernel_checked=True,
+                  finite_accepted_parameter_and_result_resource_ids_kernel_bound=True)
     return result

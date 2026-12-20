@@ -111,3 +111,9 @@ external entry resources, traps, native machine calls, executable loading
 and ABI behavior remain outside its claim. The corresponding general
 refinement flags stay false. Evidence grants no execution authority and
 does not change any host, worker or filesystem permission.
+
+The separate [resource-slot binding bridge](HIA_OBSERVED_CALL_BINDINGS.md)
+uses the existing checkpoint renamings to connect accepted parameter and
+result names to their actual resource IDs. Its finite conclusions retain
+the complete endpoint State and the original accepted-return conclusions
+described here; general checker and evaluator refinement remain separate.
