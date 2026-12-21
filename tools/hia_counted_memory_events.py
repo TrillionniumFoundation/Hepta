@@ -50,6 +50,14 @@ THEOREMS = frozenset({"observed_memory_trace_alignment", "observed_memory_events
                       "observed_memory_operand_bounds", "observed_complete_walk_memory",
                       "observed_memory_walk_anchors", "observed_memory_unique_walk_endpoints"})
 SCHEMA = "hepta.hia.observed-memory-event-coupling.v1"
+ACTION_FOLD_APPEND_LINES = (
+    "theorem action_fold_append (before segment : List H.Action) :",
+    "    segment.foldl (fun acc action => acc ++ [action]) before = before ++ segment := by",
+    "  induction segment generalizing before with",
+    "  | nil => exact (List.append_nil before).symm",
+    "  | cons action rest ih =>",
+    "      exact (ih (before ++ [action])).trans (List.append_assoc before [action] rest)",
+)
 
 
 def model_source():
@@ -537,12 +545,7 @@ def export(source, observations, complete_manifest, heap_manifest):
     lines = [model_source(), walk_model_source(), determinism_model_source(), endpoint_model_source(),
              "namespace HiaActualMemoryEvents",
               "open HiaObservedMemoryEvents HiaObservedMemoryWalk HiaObservedMemoryEndpoints HiaActualObservedHeap",
-              "theorem action_fold_append (before segment : List H.Action) :",
-              "    segment.foldl (fun acc action => acc ++ [action]) before = before ++ segment := by",
-              "  induction segment generalizing before with",
-              "  | nil => exact (List.append_nil before).symm",
-              "  | cons action rest ih =>",
-              "      exact (ih (before ++ [action])).trans (List.append_assoc before [action] rest)"]
+              *ACTION_FOLD_APPEND_LINES]
     samples, groups, shared = [], {name: [] for name in THEOREMS}, {"steps": {}}
     pending = []
     # Check every event/anchor table before elaborating the byte-state witnesses.

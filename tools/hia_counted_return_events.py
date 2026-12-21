@@ -39,6 +39,14 @@ WALK_MODEL_THEOREMS = frozenset({
 })
 THEOREMS = frozenset({"observed_returned_loans_coupled", "observed_complete_walk_memory_returns"})
 SCHEMA = "hepta.hia.observed-returned-loan-coupling.v1"
+FOLD_APPEND_LINES = (
+    "theorem fold_append (before segment : List H.Action) :",
+    "    segment.foldl (fun acc action => acc ++ [action]) before = before ++ segment := by",
+    "  induction segment generalizing before with",
+    "  | nil => exact (List.append_nil before).symm",
+    "  | cons action rest ih =>",
+    "      exact (ih (before ++ [action])).trans (List.append_assoc before [action] rest)",
+)
 
 
 def model_source():
@@ -259,14 +267,7 @@ def export(source, observations, complete_manifest, heap_manifest, memory_manife
             "all four original observations remain mandatory for returned-loan coupling")
     regenerated = memory.export(source, observations, complete_manifest, heap_manifest)[1]
     require(canonical(regenerated) == canonical(memory_manifest), "returned-loan memory input manifest changed")
-    lines = [
-        "theorem fold_append (before segment : List H.Action) :",
-        "    segment.foldl (fun acc action => acc ++ [action]) before = before ++ segment := by",
-        "  induction segment generalizing before with",
-        "  | nil => exact (List.append_nil before).symm",
-        "  | cons action rest ih =>",
-        "      exact (ih (before ++ [action])).trans (List.append_assoc before [action] rest)",
-    ]
+    lines = list(FOLD_APPEND_LINES)
     samples, groups = [], {name: [] for name in THEOREMS}
     for i, (observed, scalar, physical, coupled) in enumerate(zip(
             observations, complete_manifest["samples"], heap_manifest["samples"], memory_manifest["samples"], strict=True)):
