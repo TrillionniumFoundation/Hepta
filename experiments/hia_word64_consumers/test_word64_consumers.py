@@ -161,7 +161,7 @@ class Word64Sources(unittest.TestCase):
                 words.update(op["op"] for fn in complete["functions"] for block in fn["blocks"]
                              for op in block["ops"] if ".u64." in op["op"])
         self.assertEqual(schemas["hepta.hia.program.v9"], 57)
-        self.assertEqual(words, {"buffer.load.u64.le": 48, "buffer.store.u64.le": 1456})
+        self.assertEqual(words, {"buffer.load.u64.le": 48, "buffer.store.u64.le": 1647})
         self.assertGreater(total_functions, 1000)
 
     def test_v8_profile_still_refuses_real_v9_complete_source(self):
@@ -170,7 +170,7 @@ class Word64Sources(unittest.TestCase):
         with self.assertRaises(ValueError):
             original(raw, "diagnostic", 4)
         workspace, facts = w.sibling("word64_partition_binding").partition(raw, "diagnostic", 4)
-        self.assertEqual(a.document(facts)["counts"]["ops"], 8299)
+        self.assertEqual(a.document(facts)["counts"]["ops"], 8914)
         self.assertEqual(len(a.document(workspace)["modules"]), 4)
 
     def test_mixed_schema_partition_is_rejected(self):

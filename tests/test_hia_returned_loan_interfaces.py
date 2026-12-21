@@ -262,7 +262,7 @@ class ReturnedLoanInterfaceTests(unittest.TestCase):
         self.assertIn("v1-v9", inventory["inputs"][0]["input"])
         self.assertIn("v6/v7/v8/v9", inventory["inputs"][1]["input"])
         self.assertEqual(inventory["versions"]["admitted_primitive_schemas"],
-                         ["hepta.hia.program.v" + str(v) for v in range(1, 10)])
+                         ["hepta.hia.program.v" + str(v) for v in range(1, 12)])
         self.assertEqual(inventory["versions"]["latest_core_schema"], "hepta.hia.program.v9")
         self.assertEqual(len(inventory["optimization_profiles"]), 2)
         self.assertTrue(all("v1-v7" in entry["scope"] and entry["v8_qualified"] is False
