@@ -1,6 +1,6 @@
 # Returned-loan contracts in Agent interfaces
 
-Primitive Core v8 binds each borrowed result to an original loan parameter with
+Primitive Core v8 and v9 bind each borrowed result to an original loan parameter with
 `return_loans`. This relationship is part of the function interface: identical
 parameter and return types can still select a different caller-owned resource.
 Whole-module admission does not prove that this interface change preserves
@@ -8,15 +8,20 @@ caller behavior.
 
 | Admitted Core | Local query | Atomic batch | Inspection |
 | --- | --- | --- | --- |
-| Primitive v1–v7; current composite normalization | `hepta.hia.edit-query.v2` | `hepta.hia.edit-batch-query.v2` | `hepta.hia.inspect.v1` |
-| Primitive v8 | `hepta.hia.edit-query.v3` | `hepta.hia.edit-batch-query.v3` | `hepta.hia.inspect.v2` |
+| Primitive v1–v7; composite v1–v3 normalization | `hepta.hia.edit-query.v2` | `hepta.hia.edit-batch-query.v2` | `hepta.hia.inspect.v1` |
+| Primitive v8/v9; composite v4 normalization | `hepta.hia.edit-query.v3` | `hepta.hia.edit-batch-query.v3` | `hepta.hia.inspect.v2` |
 
-Every displayed v8 function and callee signature includes an arity-matched
+Every displayed v8/v9 function and callee signature includes an arity-matched
 `return_loans`. Scalar and owner results use `null`; loan results name input
 loan parameters. Omitted all-null annotations are displayed explicitly.
 Function headers, callee views and deduplicated batch signatures retain this
 contract. Renderers reject missing, malformed, unbound or permission-escalating
 contracts, and batch rendering rejects conflicting signatures.
+
+Inspection and editing select this protocol through the canonical
+`parameter_loan_returns` feature, including v9 fixed-width memory programs.
+Clients retaining a v9 query from an older producer must prepare a fresh query
+so its function and callee contracts are present in the displayed context.
 
 Presentation has only the supplied view: a structurally plausible forged
 origin cannot be distinguished from a real origin without the source. Applying
@@ -36,13 +41,19 @@ all-null annotation has one interface meaning.
 
 ## Independent proof and Rust boundaries
 
-The existing acyclic scalar and compositional optimization proof profiles are
-qualified only for primitive v1–v7. They return `unknown` for v8, including an
-unchanged scalar-only v8 module, before solver or resource-skeleton admission.
-An older proof receipt cannot qualify new returned-loan semantics. Their
-original different CFG, resource and call boundaries remain intact. The route
-inventory derives the current admitted primitive range from the version
-registry while stating the separate proof range explicitly.
+The selected-function acyclic scalar checker retains its primitive v1–v7
+boundary. Compositional optimization declares three separate profiles: the
+original primitive v1–v7 resource CFG, explicit primitive v8/v9 scalar CFG
+with acyclic calls, and explicit primitive v8/v9 resource relations. The last
+profile checks scalar rewrites while retaining exact formal returned-loan
+origins, CFG edges and ordered resource/call barriers. Its v9 word operations
+also replay complete u64 range, endian and failed-store heap relations.
+A changed returned-loan origin or resource operation is not a scalar rewrite;
+an older receipt cannot qualify either new profile. Agent consumption binds
+the exact model to the admitted programs and keeps native refinement and
+termination unproved. See [the resource relation and its replay tests](HIA_V89_COMPOSITIONAL_OPTIMIZATION.md)
+for the full boundary. The route inventory obtains these separate declarations
+from the same registry.
 
 The separately implemented Rust owned executor uses one independently checked
 Machine and selects its execution profile from the actual primitive input:

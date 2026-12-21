@@ -649,6 +649,7 @@ class HIAAgentService:
                                ("language_registry_guide", "HIA_LANGUAGE_REGISTRY.md"),
                                ("module_interfaces_guide", "HIA_MODULE_INTERFACES.md"),
                                ("scalar_cfg_optimization_guide", "HIA_SCALAR_CFG_OPTIMIZATION_V8_V9.md"),
+                               ("resource_cfg_optimization_guide", "HIA_V89_COMPOSITIONAL_OPTIMIZATION.md"),
                                ("machine_plan_guide", "HIA_AGENT_MACHINE_PLANS.md"),
                                ("proof_contract_guide", "HIA_AGENT_PROOF_RESULTS.md"),
                                ("machine_validation_guide", "HIA_SAFE_CORE_MACHINE_VALIDATION.md"),
@@ -1270,7 +1271,8 @@ class HIAAgentService:
             "language": [self.resources["schema_registry"], self.resources["assembly_grammar"],
                          self.resources["core_language"], language_ref, self.resources["language_registry"],
                          self.resources["language_registry_guide"], self.resources["module_interfaces_guide"],
-                         self.resources["scalar_cfg_optimization_guide"]],
+                         self.resources["scalar_cfg_optimization_guide"],
+                         self.resources["resource_cfg_optimization_guide"]],
             "backend": [self.profile_artifacts["backend"], self.profile_artifacts["lowering"], self.profile_artifacts["target"],
                         self.resources["byte_bootstrap_guide"], self.resources["self_hosting_core_guide"],
                         self.resources["self_hosting_core_support"], self.profile_artifacts["validation"],
@@ -1996,6 +1998,21 @@ class HIAAgentService:
                 rebind_programs(evidence, original, program)
                 if self._remaining_ms(context_record) <= 0:
                     reject("E_HIA_BUDGET", "context expired while rebinding scalar Core equivalence", "verification")
+            if (evidence.get("schema") == "hepta.hia.optimization-verification.v1"
+                    and evidence.get("status") == "verified"
+                    and evidence.get("profile") == "hia.optimization.scalar-resource-relations.v8-v9.v1"):
+                from .hia_optimization import _optimization_core_profile, _skeleton
+                try:
+                    selection = {"base": _optimization_core_profile(original),
+                                 "candidate": _optimization_core_profile(program)}
+                    bound = (selection == evidence.get("core_profile_selection")
+                             and selection["base"]["resource_model"] == evidence.get("resource_model")
+                             and selection["candidate"]["resource_model"] == evidence.get("resource_model")
+                             and _skeleton(original.as_dict()) == _skeleton(program.as_dict()))
+                except (AttributeError, KeyError, ValueError):
+                    bound = False
+                if not bound:
+                    reject("E_HIA_PROOF_SCOPE", "retained modern resource relation differs from the exact admitted programs", "verification")
             assumptions, _ = self.store.get_json(check["assumptions_artifact"], kind="verification-assumptions")
             if evidence.get("method") in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD,
                                          "arm64-scalar-supplied-object-smt-v1"}:

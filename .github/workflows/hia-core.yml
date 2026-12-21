@@ -31,6 +31,8 @@ jobs:
           python -I -B experiments/hia_compiler_modules_v5_workspace/test_source_owner_admission.py
       - name: Core loan authoring behavior and original capacity controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_authoring_return_tails
+      - name: Core v9 returned-loan inspection and Agent editing interfaces
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_v9_interface_context
       - name: Complete current-cold generation input and no-fallback controls
         run: python -B tools/run_hia_unittest_gate.py experiments.hia_compiler_owners_modular.test_cold_chain_inputs
       - name: Complete recursive bootstrap and actual predecessor custody controls
@@ -154,6 +156,7 @@ jobs:
               'tests.test_hia_core_module_graph_native.CoreModuleGraphSourceTests',
               'tests.test_hia_source_head_identity',
               'tests.test_hia_optimization_source_inventory',
+              'tests.test_hia_optimization_v89.OptimizationResourceSourceTests',
               'tests.test_hia_agent_schema_literals',
               'tests.test_hia_integrated_workflow',
               'tests.test_hia_safe_core_snapshot',
@@ -324,6 +327,16 @@ jobs:
           printf 'CLANG=/usr/bin/clang-20\nHEPTA_CLANG=/usr/bin/clang-20\nHEPTA_TEST_CLANG=/usr/bin/clang-20\n' >> "$GITHUB_ENV"
           printf '%s\n' /usr/lib/llvm-20/bin >> "$GITHUB_PATH"
       - run: python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+      - name: Replay scalar and modern resource optimization with actual Agent and native consumers
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_optimization
+          tests.test_hia_optimization_v89
+          tests.test_hia_optimization_resource_agent
+          tests.test_hia_optimization_scalar_agent
+          tests.test_hia_optimization_scalar_cfg
+          tests.test_hia_optimization_scalar_llvm
+          tests.test_hia_returned_loan_interfaces
       - name: Explicit module contracts through the native graph and direct objects
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_interface.NativeModuleInterfaceTests
       - name: Check frozen caller inventories before native qualification

@@ -46,7 +46,8 @@ class OptimizationSourceInventoryTests(unittest.TestCase):
 
     def test_admission_and_solver_reader_comments_change_both_identities(self):
         for name in ("hia_json_decode.py", "hia_core_admission_native.py",
-                     "hia_core_admission_sources.py", "hia_program_llvm.py"):
+                     "hia_core_admission_sources.py", "hia_program_llvm.py",
+                     "hia_optimization_models.py"):
             with self.subTest(source=name), self.source_copy() as root:
                 before = (optimization.checker_identity(), guarded.guarded_checker_identity())
                 path = root / name

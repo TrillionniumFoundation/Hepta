@@ -680,15 +680,17 @@ class EquivalenceBudgetTests(unittest.TestCase):
                     calls.append(program)
                     return result
 
-                report = {"status": "unknown", "reason": "observer makes no equivalence claim"}
+                report = {"status": "unknown", "reason": "observer makes no equivalence claim",
+                          "domain": "Controlled fallback budget observation; no equivalence claim"}
                 with patch.object(VerifiedProgram, "as_dict", new=spend_preparation), \
                      patch("hepta.hia_optimization.verify_optimization", return_value=report) as fallback:
-                    status, _, evidence = self.equivalence(timeout_ms, original=original, revised=revised)
+                    status, domain, evidence = self.equivalence(timeout_ms, original=original, revised=revised)
                 self.assertEqual(status, "unknown")
                 if expected_ms:
                     fallback.assert_called_once()
                     self.assertEqual(fallback.call_args.args[2]["timeout_ms"], expected_ms)
                     self.assertIs(evidence, report)
+                    self.assertEqual(domain, report["domain"])
                 else:
                     fallback.assert_not_called()
                     self.assertFalse(evidence["deadline_met"])
@@ -697,7 +699,8 @@ class EquivalenceBudgetTests(unittest.TestCase):
         from hepta.hia_program import verify_program
         original = verify_program(add_program(typ="u32"))
         revised = verify_program(add_program(optimized=True, typ="u32"))
-        report = {"status": "unknown", "reason": "observer makes no equivalence claim"}
+        report = {"status": "unknown", "reason": "observer makes no equivalence claim",
+                  "domain": "Controlled fallback budget observation; no equivalence claim"}
         report["verification_sha256"] = sha256(json_bytes(report)).hexdigest()
         retained = deepcopy(report)
 

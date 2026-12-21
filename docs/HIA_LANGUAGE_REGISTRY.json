@@ -1155,9 +1155,103 @@
       "v8_qualified": true,
       "v9_qualified": true,
       "vm_budget_stop_equivalence_proved": false
+    },
+    {
+      "backend_refinement_proved": false,
+      "calls": {
+        "all_callee_bodies_checked": true,
+        "finite_call_prefix_relation": true,
+        "ordered_skeleton_preserved": true,
+        "parameter_returned_loans_supported": true,
+        "recursive": true
+      },
+      "cfg": {
+        "loops_supported": true,
+        "shape_preserved": true,
+        "simultaneous_edges_checked": true,
+        "termination_proved": false
+      },
+      "checker": "hepta.hia_optimization.verify_optimization",
+      "core_schemas": [
+        "hepta.hia.program.v8",
+        "hepta.hia.program.v9"
+      ],
+      "effects": [
+        "alloc",
+        "read",
+        "trap",
+        "write"
+      ],
+      "model": "hepta.hia_optimization_models",
+      "other_outcomes": [
+        "rejected",
+        "unknown",
+        "timeout"
+      ],
+      "performance_proved": false,
+      "profile": "hia.optimization.scalar-resource-relations.v8-v9.v1",
+      "receipt_grants_admission": false,
+      "resource_or_call_rewrites": false,
+      "resource_types": [
+        "buffer",
+        "chain",
+        "mutbuf",
+        "readbuf"
+      ],
+      "return_loans": "exact formal-origin contracts and corresponding resource graphs preserved",
+      "scalar_operations": [
+        "bit.and",
+        "bit.not",
+        "bit.or",
+        "bit.xor",
+        "bool.and",
+        "bool.not",
+        "bool.or",
+        "compare.eq",
+        "compare.ge",
+        "compare.gt",
+        "compare.le",
+        "compare.lt",
+        "compare.ne",
+        "const",
+        "int.add.checked",
+        "int.add.wrap",
+        "int.cast",
+        "int.div.checked",
+        "int.mul.checked",
+        "int.mul.wrap",
+        "int.neg.checked",
+        "int.rem.checked",
+        "int.shl.checked",
+        "int.shr.checked",
+        "int.sub.checked",
+        "int.sub.wrap",
+        "select"
+      ],
+      "scalar_types": [
+        "bool",
+        "i16",
+        "i32",
+        "i64",
+        "i8",
+        "isize",
+        "u16",
+        "u32",
+        "u64",
+        "u8",
+        "unit",
+        "usize"
+      ],
+      "scope": "explicit primitive v8/v9; unchanged CFG, returned-loan contracts and closed resource/call barriers; scalar rewrites only",
+      "selection": "explicit hosted API or Agent structural equivalence fallback",
+      "success": "verified",
+      "v8_qualified": true,
+      "v9_qualified": true,
+      "vm_budget_stop_equivalence_proved": false,
+      "word_memory": "complete unsigned-u64 bounds, endian byte relation and atomic failed stores replayed"
     }
   ],
-  "registry_sha256": "f72ea706e3e574d2722e8c600e7cb19ce66e877bb365e38ecfd8fc4bd732b420",
+  "registry_sha256": "f13f9f9a52793751212254cd186da0696eb458ff89c3ee048927650adc0afb54",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",

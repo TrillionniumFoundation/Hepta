@@ -50,6 +50,7 @@ Object generation and local-device execution have separate qualification. ARM ob
 | --- | --- | --- |
 | hia.optimization.scalar-effects.v1-v7.v1 | v1, v2, v3, v4, v5, v6, v7 | primitive v1-v7; whole module; unchanged CFG, interfaces and ordered resource/call skeleton |
 | hia.optimization.scalar-cfg.v8-v9.v1 | v8, v9 | explicit primitive v8/v9; scalar-only functions and CFG; checked/wrapping integer semantics; unchanged acyclic scalar calls |
+| hia.optimization.scalar-resource-relations.v8-v9.v1 | v8, v9 | explicit primitive v8/v9; unchanged CFG, returned-loan contracts and closed resource/call barriers; scalar rewrites only |
 
 ## Module interfaces
 

@@ -6,7 +6,7 @@ encoding proves equal arguments and equal first-trap outcomes for *all* scalar
 inputs; scalar outputs of the barrier are shared symbolic values. This permits
 loops and resource programs without pretending to solve arbitrary equivalence.
 Primitive v8/v9 uses a separate scalar-only profile with checked call DAGs.
-Modern returned loans and word memory remain outside that profile.
+Modern returned loans and word memory use a separate closed resource relation.
 The encoder and Z3 are trusted components, not a proof of the whole compiler.
 Serialized receipts are evidence only. Native admission rechecks actual bytes.
 """
@@ -20,6 +20,9 @@ import tempfile
 import time
 
 from .hia_core_admission_sources import CORE_ADMISSION_SOURCE_FILES
+from .hia_optimization_models import (
+    expected_new_native_profile, resource_model, word_model_obligations,
+)
 from .hia_program import SCALARS, WIDTHS, HIAProgramRejected, verify_program
 
 
@@ -38,7 +41,7 @@ DEFAULT_POLICY = {"schema": POLICY_SCHEMA, "target": "x86_64-unknown-linux-gnu",
                   "timeout_ms": 5000, "max_scalar_operations": 4096,
                   "max_obligations": 1024, "preconditions": []}
 CHECKER_SOURCE_FILES = tuple(sorted({
-    *CORE_ADMISSION_SOURCE_FILES, "hia_optimization.py", "hia_program_runtime.py",
+    *CORE_ADMISSION_SOURCE_FILES, "hia_optimization.py", "hia_optimization_models.py", "hia_program_runtime.py",
     "hia_bounded_memory.py", "hia_program_llvm.py",
 }))
 
@@ -50,6 +53,7 @@ class OptimizationRejected(ValueError):
 SCALAR_CFG_CORE_SCHEMAS = frozenset({"hepta.hia.program.v8", "hepta.hia.program.v9"})
 RESOURCE_CFG_PROFILE = "hia.optimization.scalar-effects.v1-v7.v1"
 SCALAR_CFG_PROFILE = "hia.optimization.scalar-cfg.v8-v9.v1"
+RESOURCE_V89_PROFILE = "hia.optimization.scalar-resource-relations.v8-v9.v1"
 SCALAR_CFG_TYPES = frozenset({f"{sign}{bits}" for sign in ("i", "u")
                               for bits in (8, 16, 32, 64)}) | {"usize", "isize", "bool", "unit"}
 
@@ -91,6 +95,19 @@ def optimization_profiles():
                    "parameter_returned_loans_supported": False},
          "return_loans": "all result contracts are null; no resource-bearing interfaces or local values",
          "v8_qualified": True, "v9_qualified": True},
+        {**common, "profile": RESOURCE_V89_PROFILE,
+         "core_schemas": sorted(SCALAR_CFG_CORE_SCHEMAS),
+         "scope": "explicit primitive v8/v9; unchanged CFG, returned-loan contracts and closed resource/call barriers; scalar rewrites only",
+         "effects": ["alloc", "read", "trap", "write"],
+         "resource_types": ["buffer", "chain", "mutbuf", "readbuf"],
+         "calls": {"ordered_skeleton_preserved": True,
+                   "parameter_returned_loans_supported": True,
+                   "all_callee_bodies_checked": True,
+                   "recursive": True, "finite_call_prefix_relation": True},
+         "return_loans": "exact formal-origin contracts and corresponding resource graphs preserved",
+         "word_memory": "complete unsigned-u64 bounds, endian byte relation and atomic failed stores replayed",
+         "model": "hepta.hia_optimization_models",
+         "v8_qualified": True, "v9_qualified": True},
     ]
     return json.loads(_wire(rows))
 
@@ -101,7 +118,7 @@ def _scalar_cfg_profile(checked):
     The unchanged scalar opcodes have explicit bit-vector/first-trap semantics
     in _Encoder. A call is a barrier, with its callee proved before its callers
     by the acyclic graph. No word-memory or returned-loan operation is hidden
-    behind a barrier in this profile. Resource v8/v9 programs remain unqualified.
+    behind a barrier in this profile. Resource v8/v9 uses its separate relation.
     """
     document = checked.as_dict()
     if checked.structured_bytes is not None:
@@ -168,8 +185,24 @@ def _optimization_core_profile(checked):
     if document["schema"] in QUALIFIED_CORE_SCHEMAS:
         return {"profile": RESOURCE_CFG_PROFILE, "core_schema": document["schema"]}
     if document["schema"] in SCALAR_CFG_CORE_SCHEMAS:
+        resource_values = sum(typ not in SCALAR_CFG_TYPES
+            for fn in document["functions"]
+            for typ in ([p["type"] for p in fn["params"]] + fn["returns"]
+                        + [p["type"] for block in fn["blocks"] for p in block["params"]]
+                        + [p["type"] for block in fn["blocks"] for op in block["ops"] for p in op["out"]]))
+        resource_operations = any(op["op"] not in PURE and op["op"] != "call"
+                                  for fn in document["functions"] for block in fn["blocks"] for op in block["ops"])
+        if resource_values or resource_operations:
+            if checked.structured_bytes is not None:
+                raise OptimizationRejected("modern resource relation requires explicit primitive Core")
+            try:
+                model = resource_model(document, PURE)
+            except ValueError as exc:
+                raise OptimizationRejected(str(exc)) from exc
+            return {"profile": RESOURCE_V89_PROFILE, "core_schema": document["schema"],
+                    "resource_values": resource_values, "resource_model": model}
         return _scalar_cfg_profile(checked)
-    raise OptimizationRejected("Core schema outside the qualified primitive v1-v7 resource or v8/v9 scalar-CFG profiles")
+    raise OptimizationRejected("Core schema outside the qualified primitive v1-v7 resource or v8/v9 scalar/resource profiles")
 
 
 def _wire(value):
@@ -390,7 +423,7 @@ def verify_optimization(base, candidate, policy=None):
     policy = _policy(policy)
     report = {"schema": SCHEMA, "status": "unknown", "target": policy["target"],
               "policy": policy, "policy_sha256": _digest(policy), "checker_sha256": checker_identity(),
-              "preconditions": [], "obligations": [], "resource_delta": {},
+              "preconditions": [], "obligations": [], "model_obligations": [], "resource_delta": {},
               "profile": None, "core_profile_selection": None,
               "domain": "Structural Core equivalence; no qualified input profile has been established",
               "structural_preconditions": ["both inputs pass canonical core admission",
@@ -428,6 +461,10 @@ def verify_optimization(base, candidate, policy=None):
                             if row["profile"] == report["profile"])
     if _skeleton(left) != _skeleton(right):
         return finish("unknown", "CFG, interface, ordered effects or resource operations differ")
+    if report["profile"] == RESOURCE_V89_PROFILE:
+        if profiles[0]["resource_model"] != profiles[1]["resource_model"]:
+            return finish("unknown", "resource or returned-loan model differs")
+        report["resource_model"] = profiles[0]["resource_model"]
     report["resource_delta"] = {"ordered_resource_operations_preserved": True,
                                 "before": _resource_inventory(left), "after": _resource_inventory(right),
                                 "allocation_failure_sequence_preserved_under_core_model": False,
@@ -453,6 +490,33 @@ def verify_optimization(base, candidate, policy=None):
     # and empty disjunctions. No process-global solver lock is assumed.
     context = z3.Context()
     deadline = started + policy["timeout_ms"] * 1_000_000
+    # New word relations are replayed under the same per-request solver,
+    # deadline and obligation limit as the scalar segments.
+    word_operations = report.get("resource_model", {}).get("word_operations", [])
+    for name, mismatch in word_model_obligations(z3, context, word_operations):
+        if len(report["model_obligations"]) >= policy["max_obligations"]:
+            return finish("unknown", "proof-obligation budget exceeded")
+        remaining = (deadline - time.monotonic_ns()) // 1_000_000
+        if remaining <= 0:
+            return finish("timeout", "verification deadline exhausted in word model")
+        solver = z3.Solver(ctx=context)
+        solver.add(mismatch)
+        smt = solver.to_smt2()
+        solver.set(timeout=int(remaining))
+        outcome = solver.check()
+        obligation = {"model": name, "result": str(outcome),
+                      "smt2_sha256": sha256(smt.encode()).hexdigest(), "smt2": smt}
+        report["model_obligations"].append(obligation)
+        if time.monotonic_ns() >= deadline:
+            return finish("timeout", "verification deadline exhausted while solving word model")
+        if outcome != z3.unsat:
+            if outcome == z3.sat:
+                obligation["counterexample"] = {str(k): str(solver.model()[k])
+                                                for k in solver.model().decls()}
+            else:
+                obligation["reason_unknown"] = solver.reason_unknown()
+            return finish("timeout" if outcome == z3.unknown and "timeout" in solver.reason_unknown()
+                          else "unknown", "word-memory model relation not established")
     function_pairs = list(zip(left["functions"], right["functions"]))
     if report["profile"] == SCALAR_CFG_PROFILE:
         by_name = {lf["name"]: (lf, rf) for lf, rf in function_pairs}
@@ -465,7 +529,7 @@ def verify_optimization(base, candidate, policy=None):
                       for p in lb["params"] if p["type"] in SCALARS}
             le, re = _Encoder(z3, inputs, context), _Encoder(z3, inputs, context)
             for si, ((ls, barrier), (rs, _)) in enumerate(zip(_segments(lb), _segments(rb))):
-                if len(report["obligations"]) >= policy["max_obligations"]:
+                if len(report["obligations"]) + len(report["model_obligations"]) >= policy["max_obligations"]:
                     return finish("unknown", "proof-obligation budget exceeded")
                 remaining = (deadline - time.monotonic_ns()) // 1_000_000
                 if remaining <= 0:
@@ -539,6 +603,12 @@ def verify_optimization(base, candidate, policy=None):
                                 returned_loan_optimization_proved=False,
                                 word_memory_optimization_proved=False,
                                 termination_proved=False)
+    elif report["profile"] == RESOURCE_V89_PROFILE:
+        report["claims"].update(returned_loan_contracts_preserved=True,
+                                closed_barrier_models_checked=True,
+                                word_memory_model_relations_checked=bool(report["model_obligations"]),
+                                resource_operation_rewrites_proved=False,
+                                termination_proved=False)
     report["resource_delta"].update(allocation_failure_sequence_preserved_under_core_model=True,
                                     resource_trace_equivalence_checked=True,
                                     peak_live_bytes_change_under_core_model=0)
@@ -607,6 +677,11 @@ def build_optimized_native(base, candidate, output, *, policy=None, clang="clang
     with tempfile.TemporaryDirectory(prefix=".hia-optimized-", dir=destination.parent) as temporary:
         stage = Path(temporary) / ("verified.so" if kind == "shared" else "verified.o")
         native = build_program_native(program, stage, clang=clang, kind=kind, target=verified["target"])
+        expected_profile = expected_new_native_profile(program.as_dict()["schema"], verified["target"])
+        if (native["core_sha256"] != verified["candidate_sha256"]
+                or native["target"] != verified["target"] or native["kind"] != kind
+                or expected_profile is not None and native["profile"] != expected_profile):
+            raise OptimizationRejected("E_HIA_OPT_BACKEND: native Core/target/profile relation differs")
         data = _read_artifact(stage)
         if sha256(data).hexdigest() != native["artifact_sha256"]:
             raise OptimizationRejected("E_HIA_OPT_ARTIFACT: staged native bytes changed")

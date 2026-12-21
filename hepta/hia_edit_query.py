@@ -14,6 +14,7 @@ from hashlib import sha256
 import json
 
 from .hia_program import _ident, verify_program
+from .hia_schema import supports_feature
 from .hia_program_tools import (HIAEditRejected, PATCH_SCHEMA, apply_program_patch,
                                   bounded_json_wire, decode_json, function_signature)
 
@@ -243,7 +244,7 @@ def prepare_edit(document, *, function, block, output, fields):
     if any(type(x) is not str for x in (function, block, output)):
         _reject("function, block and output identities must be strings")
     data = original.as_dict()
-    include_return_loans = data["schema"] == "hepta.hia.program.v8"
+    include_return_loans = supports_feature(data["schema"], "parameter_loan_returns")
     matches = [fn for fn in data["functions"] if fn["name"] == function]
     if len(matches) != 1:
         _reject("function not found")

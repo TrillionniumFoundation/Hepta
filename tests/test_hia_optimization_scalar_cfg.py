@@ -253,14 +253,16 @@ class ModernScalarOptimizationTests(unittest.TestCase):
             changed["functions"][2]["blocks"][0]["ops"][0]["op"] = "int.sub.checked"
             self.assertEqual(verify_optimization(original, changed)["status"], "rejected")
 
-    def test_valid_resource_loan_word_memory_and_recursive_programs_remain_outside(self):
+    def test_resource_relations_are_separate_and_scalar_recursion_remains_outside(self):
+        from hepta.hia_optimization import RESOURCE_V89_PROFILE
         for version in (8, 9):
             for document in (modern(resource_program(), version), modern(choose_loan(), version)):
                 verify_program(document)
                 proof = verify_optimization(document, document)
-                self.assertEqual(proof["status"], "unknown")
-                self.assertIn("modern scalar-CFG profile", proof["reason"])
-                self.assertEqual(proof["resource_delta"], {})
+                self.assertEqual(proof["status"], "verified", proof)
+                self.assertEqual(proof["profile"], RESOURCE_V89_PROFILE)
+                self.assertNotEqual(proof["profile"], SCALAR_CFG_PROFILE)
+                self.assertFalse(proof["claims"]["resource_operation_rewrites_proved"])
             recursive = modern(m(f("calculate", [("a", "u32")], ["u32"], [], [
                 b("entry", [("a", "u32")], [
                     i("call", ["a"], [("r", "u32")], function="calculate")], ret("r"))])), version)
@@ -277,7 +279,10 @@ class ModernScalarOptimizationTests(unittest.TestCase):
                 i("loan.end", ["view"]), i("owner.drop", ["owner"]),
             ], ret("result"))])), 9)
         self.assertEqual(observe(word, "word", [])[1], [123])
-        self.assertEqual(verify_optimization(word, word)["status"], "unknown")
+        proof = verify_optimization(word, word)
+        self.assertEqual(proof["status"], "verified", proof)
+        self.assertEqual(proof["profile"], RESOURCE_V89_PROFILE)
+        self.assertTrue(proof["claims"]["word_memory_model_relations_checked"])
 
     def test_versions_effects_and_return_contracts_are_checked_before_proof(self):
         self.assertEqual(verify_optimization(affine(8), affine(9))["status"], "unknown")

@@ -1,6 +1,6 @@
 # Primitive v8/v9 scalar CFG optimization
 
-The explicit profile hia.optimization.scalar-cfg.v8-v9.v1 extends the compositional optimizer to admitted primitive v8/v9 scalar programs. It does not qualify returned loans, resource-bearing values or v9 word-memory operations. The existing primitive v1-v7 resource profile and LLVM build entry remain separate.
+The explicit profile hia.optimization.scalar-cfg.v8-v9.v1 extends the compositional optimizer to admitted primitive v8/v9 scalar programs. It does not qualify returned loans, resource-bearing values or v9 word-memory operations. Those use the separate [modern resource relation](HIA_V89_COMPOSITIONAL_OPTIMIZATION.md); the existing primitive v1-v7 resource profile and LLVM build entry also remain separate.
 
 ## Actual admission
 
@@ -13,7 +13,7 @@ Both inputs first pass verify_program. The new profile checks the actual bodies:
 - Every callee body must be present and the call graph must be acyclic. Obligations are ordered from callees to callers.
 - Signatures, CFG edges, block parameters and ordered call sites remain identical between the two inputs.
 
-This is semantic admission, not a schema whitelist. A valid Core program outside this profile produces unknown. Core rejection produces rejected. Neither result authorizes an optimized build.
+This is semantic admission, not a schema whitelist. The dispatcher can select the separate modern resource relation when actual resource state is present. A valid Core program outside every declared profile produces unknown. Core rejection produces rejected. Neither result authorizes an optimized build.
 
 ## What is checked
 
@@ -43,8 +43,8 @@ The trusted base includes Core admission, the symbolic encoder, pinned solver an
 
 ## Functional checks
 
-tests/test_hia_optimization_scalar_cfg.py covers v8/v9 rewrites, signedness, overflow/traps, simultaneous loop edges, all-callee checking, unsupported resource/loan/recursive scopes, direct object/shared bindings and optional independent final-image validation. Native execution uses only small pure arithmetic examples.
+tests/test_hia_optimization_scalar_cfg.py covers v8/v9 rewrites, signedness, overflow/traps, simultaneous loop edges, all-callee checking, distinct resource admission and unsupported scalar recursion, direct object/shared bindings and optional independent final-image validation. This suite's native execution uses small pure arithmetic examples.
 
-tests/test_hia_optimization_scalar_agent.py exercises real Agent storage, proof consumption and assumptions for modern scalar programs, calls and loops. Returned-loan interface tests retain rejection controls for valid resource-bearing v8/v9 programs.
+tests/test_hia_optimization_scalar_agent.py exercises real Agent storage, proof consumption and assumptions for modern scalar programs, calls and loops. Returned-loan interface tests keep the scalar/resource profiles separate; the resource suite additionally exercises actual loans and word memory.
 
 These tests support the enumerated behavior. They are not whole-language safety, universal performance or cross-platform execution proofs.

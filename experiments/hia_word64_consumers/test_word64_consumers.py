@@ -161,7 +161,10 @@ class Word64Sources(unittest.TestCase):
                 words.update(op["op"] for fn in complete["functions"] for block in fn["blocks"]
                              for op in block["ops"] if ".u64." in op["op"])
         self.assertEqual(schemas["hepta.hia.program.v9"], 57)
-        self.assertEqual(words, {"buffer.load.u64.le": 48, "buffer.store.u64.le": 1456})
+        # The explicit assembly-v2 import enum adds three stored table words
+        # in mcp_input_diagnostic/f34. Every complete body is still compared
+        # above; keep the exact reviewed aggregate rather than a lower bound.
+        self.assertEqual(words, {"buffer.load.u64.le": 48, "buffer.store.u64.le": 1459})
         self.assertGreater(total_functions, 1000)
 
     def test_v8_profile_still_refuses_real_v9_complete_source(self):
@@ -170,7 +173,10 @@ class Word64Sources(unittest.TestCase):
         with self.assertRaises(ValueError):
             original(raw, "diagnostic", 4)
         workspace, facts = w.sibling("word64_partition_binding").partition(raw, "diagnostic", 4)
-        self.assertEqual(a.document(facts)["counts"]["ops"], 8299)
+        # Regenerated catalog tables f32/f33/f34 contain 898/873/575 ops
+        # (previously 899/870/564): the assembly-v2 enum changes the total
+        # by thirteen while the original four-module partition stays exact.
+        self.assertEqual(a.document(facts)["counts"]["ops"], 8312)
         self.assertEqual(len(a.document(workspace)["modules"]), 4)
 
     def test_mixed_schema_partition_is_rejected(self):
