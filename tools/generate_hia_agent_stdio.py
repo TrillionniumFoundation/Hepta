@@ -12,6 +12,7 @@ from pathlib import Path
 import struct
 
 from hepta.hia_agent_assembly import render_assembly
+from hepta.hia_schema import PRIMITIVE_PROFILES
 from tools.generate_hia_selfhost import Builder, compact_authoring_cfg, total_scalar_functions
 from tools.generate_hia_core_json_cli import (
     LIMIT, WIRE_LIMIT, OUTPUT_OFFSET, OUTPUT_BYTES, ARENA_OFFSET, ARENA_BYTES, MAPPING_BYTES,
@@ -38,16 +39,96 @@ def capabilities_bytes():
 VERIFIED = b'{"schema":"hepta.hia.agent-stdio.v1","status":"verified","machine_code_published":false}\n'
 
 
-def writes(payload):
+def writes(payload, *, offset=0):
     text = ''
-    for at in range(0, len(payload), 8):
-        chunk = payload[at:at+8]
+    for i in range(0, len(payload), 8):
+        at = offset + i
+        chunk = payload[i:i + 8]
         if len(chunk) == 8:
             text += f'    put_word(o, {at}, {int.from_bytes(chunk, "little")})\n'
         else:
             for j, byte in enumerate(chunk):
                 text += f'    store(o, {at+j}, {byte})\n'
     return text
+
+
+def pack_catalog_recipes(documents):
+    """Pack versioned wire recipes followed by deduplicated immutable JSON pieces."""
+    recipes = []
+    pieces = {}
+    data = bytearray()
+    for document in documents:
+        recipe = []
+        for piece in document:
+            if piece not in pieces:
+                pieces[piece] = len(data)
+                data.extend(piece)
+            recipe.append((pieces[piece], len(piece)))
+        recipes.append(recipe)
+    header = bytearray(struct.pack('<I', 12 * len(recipes) + 8 * sum(map(len, recipes)) + 4))
+    entries = bytearray()
+    for recipe in recipes:
+        header.extend(struct.pack('<III', len(entries), len(recipe), sum(size for _, size in recipe)))
+        for offset, size in recipe:
+            entries.extend(struct.pack('<II', offset, size))
+    return bytes(header + entries + data)
+
+def catalog_source(*, recipes=None):
+    schemas = tuple(PRIMITIVE_PROFILES)
+    # The currently declared catalog ids are consecutive ASCII versions.
+    prefix = b'hepta.hia.program.v'
+    assert tuple(schema.encode('ascii') for schema in schemas) == tuple(
+        prefix + bytes((49 + index,)) for index in range(len(schemas)))
+    assert 0 < len(schemas) <= 9
+    recipes = len(schemas) if recipes is None else recipes
+    if not len(schemas) <= recipes:
+        raise ValueError('unsupported native catalog recipe table')
+    header_size = 4 + 12 * recipes
+    output = [f'''def catalog(s:readbuf, o:mutbuf, version:u64) -> u32:
+    total = length(s)
+    if version == 0 or version > {recipes} or total < {header_size}:
+        return 4294967295
+    base = catalog_u32(s, 0)
+    if base < {header_size} or base > total:
+        return 4294967295
+    row = 4 + (version - 1) * 12
+    recipe = {header_size} + catalog_u32(s, row)
+    count = catalog_u32(s, row + 4)
+    size = catalog_u32(s, row + 8)
+    if recipe > base or count == 0 or count * 8 > base - recipe or size == 0:
+        return 4294967295
+    if size > length(o):
+        return 4294967294
+    out = 0
+    i = 0
+    while i < count:
+        at = recipe + i * 8
+        start = base + catalog_u32(s, at)
+        n = catalog_u32(s, at + 4)
+        if start > total or n > total - start or n > size - out:
+            return 4294967295
+        j = 0
+        while j < n:
+            store(o, out + j, byte(s, start + j))
+            j = j + 1
+        out = out + n
+        i = i + 1
+    if out != size:
+        return 4294967295
+    return size
+
+def catalog_u32(s:readbuf, at:u64) -> u64:
+    return byte(s, at) | (byte(s, at + 1) << 8) | (byte(s, at + 2) << 16) | (byte(s, at + 3) << 24)
+''']
+    output.append('\ndef schema_version(s:readbuf, at:u64) -> u64:\n')
+    output.append(f'    if length(s) < at or length(s) - at != {len(prefix) + 1}:\n'
+                  '        return 0\n')
+    for index, byte in enumerate(prefix):
+        output.append(f'    if byte(s, at + {index}) != {byte}:\n        return 0\n')
+    output.append(f'    digit = byte(s, at + {len(prefix)})\n'
+                  f'    if digit < 49 or digit > {48 + len(schemas)}:\n        return 0\n'
+                  '    return digit - 48\n')
+    return ''.join(output)
 
 
 def dispatcher_source():
