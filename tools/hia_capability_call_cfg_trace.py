@@ -13,7 +13,7 @@ from tools.hia_capability_trace import (
     selected_reference_checker, cap,
 )
 from tools.hia_capability_call_trace import (
-    declarations, same_capabilities, call_model_sources, cap_list, pair_list, parameter, _finite_safe,
+    declarations, same_capabilities, call_model_sources, cap_list, pair_list, parameter, _finite_safe, _forall_mem_proof,
 )
 from tools.hia_capability_cfg_trace import CFG_OPERATIONS, AUXILIARY, extending_swaps, instruction_lines
 
@@ -514,12 +514,36 @@ def chain_expression(initial, proofs):
 
 
 def finite_predicate(name, values, typ, predicate, theorem, proofs):
-    lines = ["def " + name + " : List " + typ + " := [" + ", ".join(values) + "]",
-             "theorem " + theorem + " : ∀ value ∈ " + name + ", " + predicate + " value := by",
-             "  intro value member",
-             "  simp only [" + name + ", List.mem_cons, List.mem_nil_iff, or_false] at member",
-             "  rcases member with " + " | ".join("rfl" for _ in values)]
-    return lines + ["  · exact " + proof for proof in proofs]
+    require(len(values) == len(proofs), "finite predicate proof inventory differs")
+    return ["def " + name + " : List " + typ + " := [" + ", ".join(values) + "]",
+            "theorem " + theorem + " : ∀ value ∈ " + name + ", " + predicate + " value := by",
+            "  exact " + _forall_mem_proof(proofs)]
+
+
+def _closed_list_proof(caps):
+    """Keep every concrete root and parent witness in the kernel proof term."""
+    positions = {value["name"]: index for index, value in enumerate(caps)}
+    require(len(positions) == len(caps), "closed capability names must be unique")
+    members = []
+    for index in range(len(caps)):
+        proof = "List.mem_cons.mpr (Or.inl rfl)"
+        for _ in range(index):
+            proof = "List.mem_cons.mpr (Or.inr (" + proof + "))"
+        members.append("(" + proof + ")")
+    proofs = []
+    for value in caps:
+        require(value["root"] in positions, "closed capability root is absent")
+        index = positions[value["root"]]
+        root = "⟨" + cap(caps[index]) + ", " + members[index] + ", rfl⟩"
+        if value["parent"] is None:
+            parent = "(by intro p same; cases same)"
+        else:
+            require(value["parent"] in positions, "closed capability parent is absent")
+            index = positions[value["parent"]]
+            parent = ("(by intro p same; cases same; exact ⟨" + cap(caps[index]) +
+                      ", " + members[index] + ", rfl⟩)")
+        proofs.append("⟨" + root + ", " + parent + "⟩")
+    return _forall_mem_proof(proofs)
 
 
 def render(trace):
@@ -584,8 +608,8 @@ def render(trace):
             lines += ["theorem " + name + " : Transfer " + before + " " + after + " := by",
                       "  refine ⟨(fun _ => true), " + label + "_rename, ?_, " + label + "_injective, ?_⟩",
                       "  · constructor", "    · intro c member localCap", "      rfl",
-                      "    · simp [Closed, project, " + before + "]",
-                      "  · simp [project, rename, " + label + "_rename, swapName, " + before + ", " + after + "]"]
+                      "    · exact " + _closed_list_proof(edge["before" if kind == "original" else "expanded_before"]),
+                      "  · rfl"]
             edge_values.append("(" + before + ", " + after + ")")
             edge_theorems.append(name)
             if kind == "original":
@@ -690,10 +714,8 @@ def render(trace):
                   "theorem graph_member_" + str(index) + " : (" + before + ", " + after + ") ∈ observedGraph :=",
                   "  " + membership]
     lines += ["theorem actual_call_cfg_transitions_refine : GraphValid observedGraph := by",
-              "  intro edge member",
-              "  simp only [observedGraph, List.mem_cons, List.mem_nil_iff, or_false] at member",
-              "  rcases member with " + " | ".join("rfl" for _ in trace["transitions"])]
-    lines += ["  · exact flow_" + str(index) for index in range(len(trace["transitions"]))]
+              "  exact " + _forall_mem_proof(["flow_" + str(index)
+                  for index in range(len(trace["transitions"]))])]
     initial = node([trace["entry"], 0])
     lines += ["theorem initial_safe : Safe " + initial + ".caps := by",
               "  simp [Safe, " + initial + ", " + source(trace["entry"], 0) + ", Closed, Unique, Compatible]"]
