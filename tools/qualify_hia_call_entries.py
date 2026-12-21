@@ -165,6 +165,9 @@ def original_module_error_lines(process, raw):
         if not observed:
             continue
         require(not unit["audit"], "entry refusal failed in the final axiom audit")
+        audit_start = unit.get("axiom_audit_start_line")
+        require(audit_start is None or all(line < audit_start for line in observed),
+                "entry refusal failed in the appended axiom audit")
         start, stop = unit["start"], unit["stop"]
         require(modules.digest(raw[start:stop]) == unit["original_sha256"], "entry refusal unit region changed")
         header_lines = len(process["model_regions"]) + int(index > 0)
@@ -203,7 +206,7 @@ def qualify_negatives(lean, directory, source, observations, complete_manifest, 
         path = directory / (control["label"] + ".lean")
         fact = retain_bytes(path, control["source"].encode(), retained)
         if control["label"] == "other-call-entry-with-same-reachable-state":
-            process = kernel_modules.check_case(path)
+            process = kernel_modules.check_case(path, append_audit=True)
             errors, locations = original_module_error_lines(process, path.read_bytes())
         else:
             process = run_lean(lean, path, deadline=overall_deadline)

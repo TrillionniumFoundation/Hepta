@@ -410,7 +410,7 @@ class ColdModules:
             write_json(self.directory / "cold-models.json", self.report)
         return self.report
 
-    def check_case(self, source_path, *, boundaries=None, unit_bytes=512 * 1024):
+    def check_case(self, source_path, *, boundaries=None, unit_bytes=512 * 1024, append_audit=False):
         started = time.monotonic(); deadline = min(started + CASE_SECONDS, self.overall_deadline)
         require(self.report["status"] == "PASS", "all fixed models must first pass a fresh cold build")
         self._unchanged()
@@ -432,15 +432,27 @@ class ColdModules:
             "planned_declaration_units": len(plan["units"]),
             "source_admission_seconds": admission_seconds,
             "deadline_constraint": "whole_gate" if deadline == self.overall_deadline else "case"}
+        # The synchronous last declaration unit can also run every original
+        # axiom query, avoiding a new process that reloads the complete chain.
+        # This changes neither the query inventory nor any shared admission,
+        # deadline, output or dependency check. Separate replay stays available.
+        append_audit = bool(append_audit and plan["units"])
+        result["audit_mode"] = "last_declaration_unit" if append_audit else "separate_unit"
+        audit_text = "".join(q["text"] for q in plan["queries"])
+        units = plan["units"] if append_audit else plan["units"] + [None]
         used, previous = 0, None
         try:
-            for index, unit in enumerate(plan["units"] + [None]):
+            for index, unit in enumerate(units):
                 name = "HiaReplayUnit" + str(index)
                 header = imports + ("import " + previous + "\n" if previous else "")
+                includes_audit = unit is None or (append_audit and index == len(units) - 1)
                 if unit is None:
-                    payload = (header + "".join(q["text"] for q in plan["queries"])).encode()
+                    payload = header.encode()
                 else:
                     payload = (header + _preamble(unit["before"])).encode() + unit["body"] + _closings(unit["after"]).encode()
+                audit_start_line = payload.count(b"\n") + 1 if includes_audit else None
+                if includes_audit:
+                    payload += audit_text.encode()
                 require(len(payload) <= MAX_SOURCE, "rendered declaration unit exceeds the original source bound")
                 source = case / (name + ".lean"); source.write_bytes(payload); target = source.with_suffix(".olean")
                 remaining = max(0.0, deadline - time.monotonic())
@@ -448,6 +460,7 @@ class ColdModules:
                 used += process["captured_output_bytes"]
                 result["stdout"] += process["stdout"]; result["stderr"] += process["stderr"]
                 row = {"name": name, "audit": unit is None, "source_sha256": digest(payload),
+                       "includes_axiom_audit": includes_audit, "axiom_audit_start_line": audit_start_line,
                        "source_bytes": len(payload), "process": process,
                        "case_seconds_remaining_at_start": remaining}
                 if unit is not None:
