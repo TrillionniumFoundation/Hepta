@@ -50,6 +50,22 @@ def _archive_sha256(descriptor,path,links,expected):
     _archive_snapshot(descriptor,path,links,before)
     return result.hexdigest()
 
+def _stream_sha256(stream):
+    """Hash every byte through EOF while retaining one bounded payload chunk."""
+    result=sha256()
+    while True:
+        chunk=stream.read(1024*1024)
+        if not chunk:break
+        result.update(chunk)
+        del chunk
+    return result.hexdigest()
+
+
+def _file_sha256(path):
+    with path.open('rb') as stream:
+        return _stream_sha256(stream)
+
+
 def verify_archive(path):
     with zipfile.ZipFile(path) as archive:
         names=archive.namelist()
@@ -65,7 +81,9 @@ def verify_archive(path):
             if not 0<=info.file_size<=MAX_FILE_BYTES or info.file_size!=row['bytes']:raise ValueError('archive member capacity')
             total+=info.file_size
             if total>MAX_TOTAL_BYTES:raise ValueError('archive total capacity')
-            if digest(archive.read(name))!=row['sha256']:raise ValueError('archive member digest')
+            with archive.open(name) as stream:
+                member_sha256=_stream_sha256(stream)
+            if member_sha256!=row['sha256']:raise ValueError('archive member digest')
             if (info.external_attr>>16)&0o777 != row['mode']:raise ValueError('archive member mode')
         if total!=manifest['unpacked_bytes']:raise ValueError('archive total mismatch')
         return manifest
@@ -134,7 +152,7 @@ def archive_completed_stage(directory, token):
         # Check every original before retiring any one original.
         for name,row in inventory.items():
             path=directory/name
-            if identity(path.lstat())!=identities[name] or digest(path.read_bytes())!=row['sha256']:raise ValueError('stage changed before seal')
+            if identity(path.lstat())!=identities[name] or _file_sha256(path)!=row['sha256']:raise ValueError('stage changed before seal')
         _archive_snapshot(held,temporary,1,verified)
         os.link(temporary,destination)
         parent=os.open(directory.parent,os.O_RDONLY|os.O_DIRECTORY)

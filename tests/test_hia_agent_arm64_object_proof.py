@@ -15,6 +15,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from tests.hia_owned_manifest_environment import owned_manifest_environment
 
 from jsonschema import Draft202012Validator
 
@@ -134,7 +135,7 @@ class AgentArm64ProofControls(ProofCase):
             with hosted_scalar_producer_scope(proof_profile=PROOF_PROFILE):
                 self.fail("proof without target was admitted")
         key = "HEPTA_HIA_WORKER_REPORT_MANIFEST"
-        with patch.dict(os.environ, {key: "operator-owned-selection"}):
+        with owned_manifest_environment(os.environ, {key: "operator-owned-selection"}):
             with self.assertRaises(ValueError):
                 with hosted_scalar_producer_scope(MACOS_PROFILE, proof_profile=PROOF_PROFILE):
                     self.fail("selected helper was bypassed")

@@ -5,9 +5,11 @@ executed. These tests exercise actual hosted Core admission, framing, object
 structure/symbol parsing, bounded file custody and publication. They do not
 establish native compiler correctness, a successful native build or MCP access.
 """
-from contextlib import ExitStack, redirect_stderr, redirect_stdout
+from collections.abc import Mapping, MutableMapping
+from contextlib import ExitStack, contextmanager, redirect_stderr, redirect_stdout
 import builtins
 import copy
+import importlib
 import io
 from hashlib import sha256
 import json
@@ -34,6 +36,40 @@ from tools import compile_hia_core_workspace as pipeline
 from tools import build_hia_core_workspace_pipeline as builder
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _owns_manifest_selector(key):
+    return (type(key) is str and key.startswith("HEPTA_HIA_")
+            and key.endswith("_MANIFEST"))
+
+
+@contextmanager
+def _owned_manifest_environment(environment, updates=None):
+    """Temporarily replace only this test's manifest selectors.
+
+    Iteration observes key names. Values are read only after ownership is
+    established; unrelated entries are never copied, cleared or restored.
+    Validate every update key before reading any update value or changing
+    the environment, including when entering a nested scope.
+    """
+    update_keys = () if updates is None else tuple(updates)
+    if any(not _owns_manifest_selector(key) for key in update_keys):
+        raise ValueError("only owned HIA manifest selectors may be updated")
+    replacements = {key: updates[key] for key in update_keys}
+    owned_keys = tuple(key for key in environment if _owns_manifest_selector(key))
+    saved = {key: environment[key] for key in owned_keys}
+    try:
+        for key in owned_keys:
+            del environment[key]
+        for key, value in replacements.items():
+            environment[key] = value
+        yield
+    finally:
+        current_owned = tuple(key for key in environment if _owns_manifest_selector(key))
+        for key in current_owned:
+            del environment[key]
+        for key, value in saved.items():
+            environment[key] = value
 
 
 def _parameter(name):
@@ -105,6 +141,11 @@ def _fixture(folder, *, now=100.0):
     # The data-only writer lazily imports product helpers. Finish it before
     # freezing the actual loaded-source authority for this fixture.
     obj = _object()
+    # Complete the ordinary CLI's lazy source imports before freezing
+    # this fixture authority. These imports do not select or execute
+    # a package-owned native CLI; the portable pin is source data.
+    for name in ("hepta.hia_default_native", "hepta.hia_default_native_pin"):
+        importlib.import_module(name)
     # Only the authority lookup is controlled. Loaded product origins and
     # their file hashes are real; the five native source rows are unit data.
     paths = source._loaded_source_binding(ROOT)
@@ -139,9 +180,7 @@ class CompletePipelineSourceTests(unittest.TestCase):
     def setUp(self):
         self.stack = ExitStack()
         self.addCleanup(self.stack.close)
-        environment = {key: value for key, value in os.environ.items()
-                       if not (key.startswith("HEPTA_HIA_") and key.endswith("_MANIFEST"))}
-        self.stack.enter_context(patch.dict(os.environ, environment, clear=True))
+        self.stack.enter_context(_owned_manifest_environment(os.environ))
         self.process_guard = self.stack.enter_context(
             patch.object(custody, "_run", side_effect=AssertionError(
                 "an unconfigured real process edge is forbidden in Source controls")))
@@ -250,6 +289,9 @@ class CompletePipelineSourceTests(unittest.TestCase):
                 self.assertEqual(receipt["capture"], capture)
                 self.assertEqual(receipt["operator_manifest"], fixture.metadata)
                 self.assertEqual(receipt["source_export"]["context"], json.loads(fixture.context))
+                for name in ("hepta/hia_default_native.py", "hepta/hia_default_native_pin.py"):
+                    self.assertEqual(receipt["source_export"]["loaded_source_sha256"][name],
+                                     sha256((ROOT / name).read_bytes()).hexdigest())
                 self.assertEqual(receipt["output_sha256"], sha256(fixture.obj).hexdigest())
                 for flag in ("generated_object_executed", "Agent_MCP_integrated", "installed_worker_qualified"):
                     self.assertFalse(result[flag])
@@ -333,7 +375,7 @@ class CompletePipelineSourceTests(unittest.TestCase):
                 with self.subTest(values=repr(values)), self.assertRaises((ValueError, TypeError)):
                     api.build_core_pipeline_object(_program(), "/not-created/result", **(base | values))
             for selector in ("HEPTA_HIA_JSON_DECODE_MANIFEST", "HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST"):
-                with self.subTest(selector=selector), patch.dict(os.environ, {selector: ""}):
+                with self.subTest(selector=selector), _owned_manifest_environment(os.environ, {selector: ""}):
                     with self.assertRaises(custody.SelfhostBuildRejected):
                         api.build_core_pipeline_object(_program(), "/not-created/result", **base)
             token = source.COMPILER_PRODUCER.set(object())
@@ -347,6 +389,138 @@ class CompletePipelineSourceTests(unittest.TestCase):
                     api.build_core_pipeline_object(_program(), "/not-created/result", **base)
         prepare.assert_not_called()
         self.process_guard.assert_not_called()
+
+
+        # This is synthetic mapping data, never the process environment.
+        # Poison unrelated value access and whole-table operations so the
+        # selector scope cannot regress to dict/patch.dict snapshots.
+        first = "HEPTA_HIA_FIRST_MANIFEST"
+        second = "HEPTA_HIA_SECOND_MANIFEST"
+        added = "HEPTA_HIA_ADDED_MANIFEST"
+        body = "HEPTA_HIA_BODY_MANIFEST"
+        unrelated = "UNOWNED_SENTINEL"
+        owned = {first, second, added, body}
+
+        class GuardedEnvironment(MutableMapping):
+            def __init__(self):
+                self._data = {first: "saved-first", second: "saved-second",
+                              unrelated: object()}
+                self.accesses = []
+                self.iterations = 0
+                self.unowned_reads = 0
+                self.unowned_writes = 0
+                self.clear_calls = 0
+                self.copy_calls = 0
+
+            def __getitem__(self, key):
+                if key not in owned:
+                    self.unowned_reads += 1
+                    raise AssertionError("unowned value read")
+                self.accesses.append(("read", key))
+                return self._data[key]
+
+            def __setitem__(self, key, value):
+                if key not in owned:
+                    self.unowned_writes += 1
+                    raise AssertionError("unowned value write")
+                self.accesses.append(("write", key))
+                self._data[key] = value
+
+            def __delitem__(self, key):
+                if key not in owned:
+                    self.unowned_writes += 1
+                    raise AssertionError("unowned value delete")
+                self.accesses.append(("delete", key))
+                del self._data[key]
+
+            def __iter__(self):
+                self.iterations += 1
+                return iter(self._data)
+
+            def __len__(self):
+                return len(self._data)
+
+            def clear(self):
+                self.clear_calls += 1
+                raise AssertionError("whole-table clear")
+
+            def copy(self):
+                self.copy_calls += 1
+                raise AssertionError("whole-table snapshot")
+
+        class UnreadableUpdates(Mapping):
+            def __init__(self, keys):
+                self._keys = keys
+                self.value_reads = 0
+
+            def __iter__(self):
+                return iter(self._keys)
+
+            def __len__(self):
+                return len(self._keys)
+
+            def __getitem__(self, key):
+                self.value_reads += 1
+                raise AssertionError("values read before all keys are admitted")
+
+        environment = GuardedEnvironment()
+        with _owned_manifest_environment(environment):
+            self.assertEqual(set(environment), {unrelated})
+        self.assertEqual(set(environment), {first, second, unrelated})
+        self.assertEqual(environment[first], "saved-first")
+        self.assertEqual(environment[second], "saved-second")
+        with self.assertRaisesRegex(RuntimeError, "synthetic scope body"):
+            with _owned_manifest_environment(environment, {first: "selected", added: ""}):
+                self.assertEqual(set(environment), {first, added, unrelated})
+                self.assertEqual(environment[first], "selected")
+                self.assertEqual(environment[added], "")
+                with _owned_manifest_environment(environment, {second: "nested"}):
+                    self.assertEqual(set(environment), {second, unrelated})
+                    self.assertEqual(environment[second], "nested")
+                self.assertEqual(set(environment), {first, added, unrelated})
+                self.assertEqual(environment[first], "selected")
+                self.assertEqual(environment[added], "")
+                environment[body] = "temporary body selector"
+                raise RuntimeError("synthetic scope body")
+        self.assertEqual(set(environment), {first, second, unrelated})
+        self.assertEqual(environment[first], "saved-first")
+        self.assertEqual(environment[second], "saved-second")
+        for invalid in (unrelated, "CODEX_SANDBOX_SENTINEL",
+                        "HEPTA_HIA_PROBE_MANIFEST_EXTRA", "OTHER_HIA_PROBE_MANIFEST", "", 0):
+            updates = UnreadableUpdates((first, invalid))
+            previous_accesses = list(environment.accesses)
+            previous_iterations = environment.iterations
+            with self.subTest(unowned_update=invalid), self.assertRaises(ValueError):
+                with _owned_manifest_environment(environment, updates):
+                    self.fail("unowned update entered the selector scope")
+            self.assertEqual(updates.value_reads, 0)
+            self.assertEqual(environment.accesses, previous_accesses)
+            self.assertEqual(environment.iterations, previous_iterations)
+        self.assertEqual(environment.unowned_reads, 0)
+        self.assertEqual(environment.unowned_writes, 0)
+        self.assertEqual(environment.clear_calls, 0)
+        self.assertEqual(environment.copy_calls, 0)
+
+        # Exercise the real product enumeration with only synthetic slots.
+        # Replacing this module attribute never replaces real os.environ.
+        from hepta import hia_native_helpers
+        production_environment = GuardedEnvironment()
+        production_environment[added] = ""
+        before_access_count = len(production_environment.accesses)
+        expected_owned = {first: "saved-first", second: "saved-second", added: ""}
+        with patch.object(hia_native_helpers, "os",
+                          SimpleNamespace(environ=production_environment)):
+            actual_owned = hia_native_helpers._manifest_environment()
+        self.assertEqual(actual_owned, expected_owned)
+        self.assertEqual(set(production_environment), {first, second, added, unrelated})
+        self.assertEqual({key: production_environment[key] for key in expected_owned},
+                         expected_owned)
+        self.assertTrue(all(operation == "read" for operation, _key in
+                            production_environment.accesses[before_access_count:]))
+        self.assertEqual(production_environment.unowned_reads, 0)
+        self.assertEqual(production_environment.unowned_writes, 0)
+        self.assertEqual(production_environment.clear_calls, 0)
+        self.assertEqual(production_environment.copy_calls, 0)
 
     def test_actual_core_admission_preserves_closed_single_module_and_detaches(self):
         document = _program()
@@ -449,10 +623,14 @@ class CompletePipelineSourceTests(unittest.TestCase):
                     source._loaded_source_binding(ROOT)
             valid_paths = source._loaded_source_binding(ROOT)
             self.assertTrue(set(source.LOADED_SOURCE_PATHS) <= set(valid_paths))
-            missing = dict(fixture.sources)
-            missing.pop("hepta/hia_complete_pipeline_source.py")
-            with self.assertRaises(custody.SelfhostBuildRejected):
-                source._admit_context(fixture.context, fixture.wire, missing, 120.0)
+            for name in ("hepta/hia_complete_pipeline_source.py",
+                         "hepta/hia_default_native.py", "hepta/hia_default_native_pin.py"):
+                missing = dict(fixture.sources)
+                missing.pop(name)
+                with self.subTest(missing_source=name), \
+                        self.assertRaises(custody.SelfhostBuildRejected) as caught:
+                    source._admit_context(fixture.context, fixture.wire, missing, 120.0)
+                self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_SOURCE")
             value = json.loads(fixture.context)
             value["function_count"] = False
             malformed = (json.dumps(value, sort_keys=True, separators=(",", ":"))).encode()

@@ -791,6 +791,21 @@ def emit_program_machine(program, *, target=TARGET, machine_plan=None, foreign_b
             foreign_buffer_exports=foreign_buffer_exports)
 
 
+def _emission_scalar_entrypoints(checked, document):
+    """Reuse only the local default decoder result, never a selected owner.
+
+    Any active Core binding, including a non-JSON or broken one, and any
+    explicit decoder selector keeps the public property's original decode and
+    owner checks. Do not probe an owner here or move its refusal boundary.
+    """
+    from . import hia_native_helpers
+    if (hia_native_helpers._CORE_ARM64_BINDING is not None
+            or os.environ.get("HEPTA_HIA_JSON_DECODE_MANIFEST")):
+        return checked.scalar_entrypoints
+    from .hia_program import _scalar_entrypoints_from_document
+    return _scalar_entrypoints_from_document(document)
+
+
 def _emit_program_machine_with_encoding(program, *, target=TARGET, machine_plan=None, foreign_buffer_exports=()):
     """Recheck immutable Core and emit deterministic native object bytes."""
     from .hia_program import VerifiedProgram, verify_program
@@ -806,7 +821,8 @@ def _emit_program_machine_with_encoding(program, *, target=TARGET, machine_plan=
     plan = None if machine_plan is None else validate_block_layout_plan(checked, machine_plan)
     plan_hash = None if plan is None else sha256(json.dumps(
         plan, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
-    emitter = _Emitter(checked.as_dict(), checked.scalar_entrypoints,
+    document = checked.as_dict()
+    emitter = _Emitter(document, _emission_scalar_entrypoints(checked, document),
                        None if plan is None else plan["block_order"], byte_exports, plan)
     text, obj = emitter.render()
     if len(obj) > MAX_ARTIFACT_BYTES:

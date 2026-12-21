@@ -10,6 +10,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest import mock
+from tests.hia_owned_manifest_environment import owned_manifest_environment
 
 from tools import hia_mcp_author_closure as authors
 from tools import qualify_hia_mcp_author_closure as admission
@@ -39,7 +40,7 @@ class CurrentMcpAuthorSourceTests(unittest.TestCase):
         self.assertNotIn(http, authors.ROLE_PATHS.values())
 
     def test_ambient_native_selection_is_rejected(self):
-        with mock.patch.dict(os.environ, {'HEPTA_HIA_JSON_PREFLIGHT_MANIFEST': 'unused'}):
+        with owned_manifest_environment(os.environ, {'HEPTA_HIA_JSON_PREFLIGHT_MANIFEST': 'unused'}):
             with self.assertRaisesRegex(ValueError, 'native selection'):
                 admission.capture(ROOT, {})
 

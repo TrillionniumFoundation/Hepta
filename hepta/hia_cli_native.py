@@ -23,6 +23,7 @@ import subprocess
 import sys
 from types import SimpleNamespace
 
+from .hia_default_native import native_cli_profile
 from .hia_json_preflight_native import (
     NativeHiaJsonImage, _load_manifest, _source_resource_path, _unique_manifest_pairs,
 )
@@ -93,11 +94,10 @@ def _frame(arguments, version, environment, profile, columns, color_terminal, ig
 
 
 def _runtime_profile():
-    observed = tuple(sys.version_info[:3])
-    profiles = {(3, 12, 14): 312, (3, 14, 4): 314, (3, 14, 10): 31410}
-    if sys.implementation.name != "cpython" or observed not in profiles:
+    profile = native_cli_profile()
+    if profile is None:
         raise RuntimeError("selected native CLI requires its pinned CPython 3.12.14, 3.14.4 or 3.14.10 profile")
-    return profiles[observed]
+    return profile
 
 
 def _terminal_columns():
@@ -573,18 +573,25 @@ def _relative_path(value):
             and all(part not in ("", ".", "..") for part in value.split("/")))
 
 
-def installed_cli(manifest_path):
+def installed_cli(manifest_path, *, expected_sha256=None):
     """Bind both sources and exact child manifests; selected failures never fall back.
 
     Warm cache entries retain their original immutable image mapping. They
     do not reread a previously admitted disk image on every command. Source
-    and manifest bytes are rebound on every explicit selection.
+    and manifest bytes are rebound on every selection. A package-owned default
+    also binds its outer manifest before any child image can be loaded.
     """
+    if expected_sha256 is not None and (
+            type(expected_sha256) is not str or len(expected_sha256) != 64
+            or any(char not in "0123456789abcdef" for char in expected_sha256)):
+        raise ValueError("invalid native CLI bundle SHA256")
     path = Path(manifest_path).resolve(strict=True)
     with path.open("rb") as stream:
         raw = stream.read(8193)
     if len(raw) > 8192:
         raise ValueError("native CLI bundle exceeds manifest extent")
+    if expected_sha256 is not None and sha256(raw).hexdigest() != expected_sha256:
+        raise ValueError("native CLI bundle identity mismatch")
     bundle = json.JSONDecoder(object_pairs_hook=_unique_manifest_pairs).decode(raw.decode("utf-8"))
     keys = {"schema", "control_manifest", "control_manifest_sha256",
             "format_manifest", "format_manifest_sha256"}

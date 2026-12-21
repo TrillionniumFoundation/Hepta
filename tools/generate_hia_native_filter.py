@@ -59,17 +59,34 @@ def template(*, output_bytes=OUTPUT_BYTES, workspace_bytes=WORKSPACE_BYTES):
     return head+code,176+hole
 
 
-def source_program(*, output_bytes=OUTPUT_BYTES, workspace_bytes=WORKSPACE_BYTES, magic=MAGIC):
-    prefix,hole=template(output_bytes=output_bytes,workspace_bytes=workspace_bytes)
+def source_program(*, output_bytes=OUTPUT_BYTES, workspace_bytes=WORKSPACE_BYTES, magic=MAGIC,
+                   image_template=None, private_entry=False):
+    if image_template:
+        prefix,calls=image_template
+    else:
+        prefix,hole=template(output_bytes=output_bytes,workspace_bytes=workspace_bytes)
+        calls=(hole,)
+    if private_entry and len(calls) != 2:
+        raise ValueError('private entry packing needs a single image with two calls')
+    header=24 if private_entry else 16
+    minimum=header+len(calls)
     text=f'''def pack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
-    if length(s) < 17 or length(s) > 1048576:
+    if length(s) < {minimum} or length(s) > 1048576:
         return 4294967295
     if uint(s, 0, 8) != {magic}:
         return 4294967295
     image = uint(s, 8, 8)
-    if image != length(s) - 16:
+'''
+    if private_entry:
+        text+='''    entry = uint(s, 16, 8)
+    if image != length(s) - 24 or entry == 0 or entry >= image:
         return 4294967295
-    size = {len(prefix)} + image
+'''
+    else:
+        text+='''    if image != length(s) - 16:
+        return 4294967295
+'''
+    text+=f'''    size = {len(prefix)} + image
     if size > 1048576 or length(o) < size:
         return 4294967294
 '''
@@ -77,8 +94,11 @@ def source_program(*, output_bytes=OUTPUT_BYTES, workspace_bytes=WORKSPACE_BYTES
         chunk=prefix[at:at+8];text+=f'    write(o, {at}, {int.from_bytes(chunk,"little")}, {len(chunk)})\n'
     text+=f'''    write(o, 96, size, 8)
     write(o, 104, size, 8)
-    write(o, {hole}, {len(prefix)-hole-4}, 4)
-    copy_bytes(s, o, 16, {len(prefix)}, image)
+    write(o, {calls[0]}, {len(prefix)-calls[0]-4}, 4)
+'''
+    if private_entry:
+        text+=f'    write(o, {calls[1]}, {len(prefix)-calls[1]-4} + entry, 4)\n'
+    text+=f'''    copy_bytes(s, o, {header}, {len(prefix)}, image)
     return size
 '''
     # Exact ordinary Core helper bodies, never a host-side payload copier.
@@ -86,8 +106,10 @@ def source_program(*, output_bytes=OUTPUT_BYTES, workspace_bytes=WORKSPACE_BYTES
     return text
 
 
-def document(*, output_bytes=OUTPUT_BYTES, workspace_bytes=WORKSPACE_BYTES, magic=MAGIC, module='native_filter_packer'):
-    nodes=ast.parse(source_program(output_bytes=output_bytes,workspace_bytes=workspace_bytes,magic=magic)).body
+def document(*, output_bytes=OUTPUT_BYTES, workspace_bytes=WORKSPACE_BYTES, magic=MAGIC, module='native_filter_packer',
+             image_template=None, private_entry=False):
+    nodes=ast.parse(source_program(output_bytes=output_bytes,workspace_bytes=workspace_bytes,magic=magic,
+                                   image_template=image_template,private_entry=private_entry)).body
     names={n.name:'f'+str(i) for i,n in enumerate(nodes)}
     sigs={n.name:([a.annotation.id for a in n.args.args],n.returns.id) for n in nodes}
     fns=[]
@@ -96,6 +118,16 @@ def document(*, output_bytes=OUTPUT_BYTES, workspace_bytes=WORKSPACE_BYTES, magi
         fns.append({'name':names[n.name],'params':[b.param(p) for p in b.params],'returns':[b.returns],
                     'effects':['read','write','trap'],'entry':'b0','blocks':b.blocks})
     return compact_authoring_cfg({'schema':'hepta.hia.program.v8','module':module,'functions':fns})
+
+
+def elf_header():
+    from tools.hia_native_adapter_binding import elf_header as adapter_elf_header
+    return adapter_elf_header()
+
+
+def bind_adapter(packer, source, adapter, holes):
+    from tools.hia_native_adapter_binding import bind_adapter as attach_binding
+    return attach_binding(packer, source, adapter, holes)
 
 
 def main():

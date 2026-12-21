@@ -9,6 +9,10 @@ import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
+import sys
+
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from tools.build_hia_json_preflight import ROOT, admit_cold_build, current_sources
 from tools.qualify_hia_selfhost import compile_stage

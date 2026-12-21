@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from tests.hia_owned_manifest_environment import owned_manifest_environment
 from hepta.hia_core_api import build_core
 from hepta.hia_machine_aarch64_direct import A64Code
 from hepta.hia_program import verify_program
@@ -75,7 +76,7 @@ class AArch64MainProfileTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "unused.o"
             for selector in selectors:
-                with self.subTest(selector=selector), patch.dict(os.environ, {selector: "selected"}):
+                with self.subTest(selector=selector), owned_manifest_environment(os.environ, {selector: "selected"}):
                     with patch("hepta.hia_program.verify_program",
                                side_effect=AssertionError("unselected Core owner invoked")) as admission:
                         with self.assertRaisesRegex(HIAProgramAArch64DirectRejected,

@@ -15,6 +15,7 @@ import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
+from tests.hia_owned_manifest_environment import owned_manifest_environment
 
 from hepta.hia_android_arm64_scalar import (
     PROFILE, TARGET, AndroidArm64ScalarRejected, android_arm64_scalar_object_profile,
@@ -46,12 +47,9 @@ FROZEN_MAC = {
 
 class AndroidArm64ScalarSourceTests(unittest.TestCase):
     def setUp(self):
-        self.environment = patch.dict(os.environ, {
-            k: v for k, v in os.environ.items()
-            if not (k.startswith("HEPTA_HIA_") and k.endswith("_MANIFEST"))
-        }, clear=True)
-        self.environment.start()
-        self.addCleanup(self.environment.stop)
+        self.environment = owned_manifest_environment(os.environ, replace_owned=True)
+        self.environment.__enter__()
+        self.addCleanup(self.environment.__exit__, None, None, None)
         temporary = tempfile.TemporaryDirectory(prefix="android-scalar-source-")
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name).resolve()
@@ -126,7 +124,7 @@ class AndroidArm64ScalarSourceTests(unittest.TestCase):
                 emit_android_arm64_scalar_object(checked, **keyword)
         with self.assertRaises(AndroidArm64ScalarRejected):
             emit_android_arm64_scalar_object(scalar_document())
-        with patch.dict(os.environ, {"HEPTA_HIA_CORE_ADMISSION_MANIFEST": "/unused/selection.json"}):
+        with owned_manifest_environment(os.environ, {"HEPTA_HIA_CORE_ADMISSION_MANIFEST": "/unused/selection.json"}):
             with self.assertRaises(AndroidArm64ScalarRejected):
                 emit_android_arm64_scalar_object(checked)
 

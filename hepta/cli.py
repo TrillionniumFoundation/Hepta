@@ -261,6 +261,10 @@ def hia_main(argv=None):
     if selected is not None:
         from .hia_cli_native import installed_cli
         return installed_cli(selected).run(argv, sys.modules[__name__])
+    from .hia_default_native import default_cli
+    packaged = default_cli()
+    if packaged is not None:
+        return packaged.run(argv, sys.modules[__name__])
     return _reference_hia_main(argv)
 
 main = hia_main
