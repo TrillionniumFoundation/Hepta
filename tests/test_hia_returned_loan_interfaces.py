@@ -1,10 +1,10 @@
-"""Returned-loan contracts must survive every supported Agent interface."""
+"""Actual v8 loan contracts must survive every Agent interface boundary."""
 from copy import deepcopy
 import unittest
 
 from hepta.hia_edit_batch import apply_batch, prepare_batch, render_batch_context
 from hepta.hia_edit_query import apply_edit, prepare_edit, render_edit_context
-from hepta.hia_optimization import verify_optimization
+from hepta.hia_optimization import RESOURCE_CFG_PROFILE, RESOURCE_V89_PROFILE, SCALAR_CFG_PROFILE, verify_optimization
 from hepta.hia_patch_impact import analyze_patch_impact
 from hepta.hia_program import verify_program
 from hepta.hia_program_runtime import execute_program
@@ -310,21 +310,24 @@ class ReturnedLoanInterfaceTests(unittest.TestCase):
                 render_edit_context(query)
                 render_batch_context(batch)
 
-    def test_v8_and_v9_do_not_inherit_existing_optimization_proof_qualification(self):
-        sources = []
+    def test_v8_and_v9_scalar_profile_does_not_qualify_returned_loans(self):
         for version in (8, 9):
-            for source in (scalar(), choose_loan()):
-                source["schema"] = "hepta.hia.program.v" + str(version)
-                sources.append(source)
-        for source in sources:
+            source = scalar(version)
             compositional = verify_optimization(source, source)
-            selected = validate_translation(source, source, function=source["functions"][0]["name"])
-            self.assertEqual(compositional["status"], "unknown")
-            self.assertIn("v1-v7", compositional["reason"])
-            self.assertEqual(compositional["resource_delta"], {})
-            self.assertEqual(selected["status"], "unknown")
-            self.assertEqual(selected["reason"], "core_schema_outside_qualified_v1_v7_profile")
-        # Actual pinned Z3 is required for these positive controls, not mocked.
+            self.assertEqual(compositional["status"], "verified", compositional)
+            self.assertEqual(compositional["profile"], SCALAR_CFG_PROFILE)
+            self.assertEqual(compositional["core_profile_selection"]["base"]["returned_loans"], 0)
+            resource = choose_loan()
+            resource["schema"] = "hepta.hia.program.v" + str(version)
+            related = verify_optimization(resource, resource)
+            self.assertEqual(related["status"], "verified", related)
+            self.assertEqual(related["profile"], RESOURCE_V89_PROFILE)
+            self.assertTrue(related["claims"]["returned_loan_contracts_preserved"])
+            self.assertFalse(related["claims"]["resource_operation_rewrites_proved"])
+            for program in (source, resource):
+                selected = validate_translation(program, program, function=program["functions"][0]["name"])
+                self.assertEqual(selected["status"], "unknown")
+                self.assertEqual(selected["reason"], "core_schema_outside_qualified_v1_v7_profile")
         self.assertEqual(verify_optimization(scalar(7), scalar(7))["status"], "verified")
         self.assertEqual(validate_translation(scalar(7), scalar(7))["status"], "proved")
 
@@ -336,9 +339,19 @@ class ReturnedLoanInterfaceTests(unittest.TestCase):
         self.assertEqual(inventory["versions"]["admitted_primitive_schemas"],
                          ["hepta.hia.program.v" + str(v) for v in range(1, 10)])
         self.assertEqual(inventory["versions"]["latest_core_schema"], "hepta.hia.program.v9")
-        self.assertEqual(len(inventory["optimization_profiles"]), 2)
-        self.assertTrue(all("v1-v7" in entry["scope"] and entry["v8_qualified"] is False
-                            for entry in inventory["optimization_profiles"]))
+        self.assertEqual(len(inventory["optimization_profiles"]), 4)
+        profiles = {entry["profile"]: entry for entry in inventory["optimization_profiles"]
+                    if "profile" in entry}
+        self.assertFalse(profiles[RESOURCE_CFG_PROFILE]["v8_qualified"])
+        modern = profiles[SCALAR_CFG_PROFILE]
+        self.assertTrue(modern["v8_qualified"] and modern["v9_qualified"])
+        self.assertEqual(modern["resource_types"], [])
+        self.assertFalse(modern["calls"]["parameter_returned_loans_supported"])
+        resources = profiles[RESOURCE_V89_PROFILE]
+        self.assertTrue(resources["calls"]["parameter_returned_loans_supported"])
+        self.assertFalse(resources["resource_or_call_rewrites"])
+        self.assertEqual(sum(entry["v8_qualified"] is True
+                             for entry in inventory["optimization_profiles"]), 2)
 
 
 if __name__ == "__main__":

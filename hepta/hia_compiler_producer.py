@@ -48,6 +48,8 @@ def require_agent_selfhost_core(program):
 class SelfhostProducer:
     kind = "selfhost"
     codegen_backend = "hia-selfhost"
+    core_schemas = ("hepta.hia.program.v8",)
+    require_core = staticmethod(require_agent_selfhost_core)
 
     def __init__(self, manifest, manifest_sha256, *, delivery_profile=None, execution_profile=None):
         if delivery_profile is not None and (type(delivery_profile) is not str or
@@ -94,7 +96,7 @@ class SelfhostProducer:
     def build(self, program, output, *, kind, machine_plan, timeout_seconds,
               foreign_buffer_exports=()):
         deadline = time.monotonic() + timeout_seconds
-        program = require_agent_selfhost_core(program)
+        program = self.require_core(program)
         self.selection.check()
         result = build_program_selfhost(program, output, manifest=self.manifest,
             manifest_sha256=self.selection.sha256, kind=kind, machine_plan=machine_plan,
@@ -108,7 +110,7 @@ class SelfhostProducer:
     def check_receipt(self, receipt, program, data):
         """Check the retained producer observation against the exact subject."""
         from .hia_agent_store import reject
-        program = require_agent_selfhost_core(program)
+        program = self.require_core(program)
         selected = self.description()
         value = program.as_dict()
         # Preserve the explicit Core wire order in both build and replay.

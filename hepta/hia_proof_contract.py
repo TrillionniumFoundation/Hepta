@@ -244,6 +244,7 @@ def _method(claim, status, subject, evidence, *, arm64_budget=None):
             _require(status == "unknown", "exhausted verification budget cannot prove equivalence")
             return method
         if evidence.get("schema") == "hepta.hia.optimization-verification.v1":
+            from .hia_optimization import RESOURCE_V89_PROFILE, SCALAR_CFG_PROFILE, optimization_profiles
             mapping = {"verified": "proved", "rejected": "refuted",
                        "unknown": "unknown", "timeout": "unknown"}
             _require(status == mapping.get(evidence.get("status"))
@@ -251,6 +252,17 @@ def _method(claim, status, subject, evidence, *, arm64_budget=None):
                      and evidence.get("candidate_sha256") == core,
                      "compositional checker conclusion or program binding differs")
             if status == "proved":
+                profiles = {row["profile"]: row for row in optimization_profiles()}
+                chosen = evidence.get("profile")
+                selection = evidence.get("core_profile_selection")
+                _require(type(chosen) is str and chosen in profiles
+                         and type(selection) is dict
+                         and all(type(selection.get(side)) is dict
+                                 and selection[side].get("profile") == chosen
+                                 and selection[side].get("core_schema") in profiles[chosen]["core_schemas"]
+                                 for side in ("base", "candidate"))
+                         and selection["base"]["core_schema"] == selection["candidate"]["core_schema"],
+                         "compositional proof lacks matching qualified Core profile admissions")
                 _require(type(evidence.get("checker_sha256")) is str
                          and type(evidence.get("solver")) is dict
                          and type(evidence.get("claims")) is dict
@@ -258,8 +270,57 @@ def _method(claim, status, subject, evidence, *, arm64_budget=None):
                          and type(evidence.get("resource_delta")) is dict
                          and evidence["resource_delta"].get("resource_trace_equivalence_checked") is True
                          and type(evidence.get("obligations")) is list
+                         and len(evidence["obligations"]) > 0
                          and all(type(item) is dict and item.get("result") == "unsat" for item in evidence["obligations"]),
                          "compositional proof lacks its identified solver or discharged obligations")
+                if chosen == SCALAR_CFG_PROFILE:
+                    for side in ("base", "candidate"):
+                        admitted = selection[side]
+                        order, graph = admitted.get("callee_order"), admitted.get("call_graph")
+                        _require(type(admitted.get("resource_values")) is int
+                                 and admitted["resource_values"] == 0
+                                 and type(admitted.get("returned_loans")) is int
+                                 and admitted["returned_loans"] == 0
+                                 and type(order) is list and all(type(name) is str for name in order)
+                                 and type(graph) is dict and set(order) == set(graph)
+                                 and len(order) == len(graph),
+                                 "modern scalar proof lacks its resource-free call admission")
+                    _require(evidence["claims"].get("scalar_only_cfg_composition_checked") is True
+                             and evidence["claims"].get("acyclic_scalar_call_composition_checked") is True
+                             and evidence["claims"].get("returned_loan_optimization_proved") is False
+                             and evidence["claims"].get("word_memory_optimization_proved") is False,
+                             "modern scalar proof claims differ from its admitted scope")
+                elif chosen == RESOURCE_V89_PROFILE:
+                    from .hia_optimization_models import (
+                        BARRIER_RULES, MODEL_SCHEMA, WORD_OPS, word_model_obligation_names,
+                    )
+                    model = evidence.get("resource_model")
+                    _require(type(model) is dict and model.get("schema") == MODEL_SCHEMA
+                             and model.get("core_schema") == selection["base"]["core_schema"]
+                             and all(selection[side].get("resource_model") == model
+                                     for side in ("base", "candidate"))
+                             and type(model.get("barriers")) is dict
+                             and all(name in BARRIER_RULES and BARRIER_RULES[name] == rule
+                                     for name, rule in model["barriers"].items())
+                             and type(model.get("returned_loan_contracts")) is list
+                             and len(model["returned_loan_contracts"]) > 0
+                             and model.get("resource_rewrites_supported") is False
+                             and model.get("implementation_refinement_proved") is False
+                             and model.get("word_operations") == sorted(set(model["barriers"]) & WORD_OPS),
+                             "modern resource proof lacks its matching closed barrier relation")
+                    queries = evidence.get("model_obligations")
+                    _require(type(queries) is list
+                             and all(type(row) is dict and row.get("result") == "unsat" for row in queries)
+                             and [row.get("model") for row in queries] == word_model_obligation_names(model["word_operations"])
+                             and evidence["claims"].get("closed_barrier_models_checked") is True
+                             and evidence["claims"].get("returned_loan_contracts_preserved") is True
+                             and evidence["claims"].get("resource_operation_rewrites_proved") is False
+                             and evidence["claims"].get("backend_refinement_proved") is False
+                             and evidence["claims"].get("native_execution_qualified") is False
+                             and evidence["claims"].get("whole_language_soundness_proved") is False
+                             and evidence["claims"].get("termination_proved") is False
+                             and evidence["claims"].get("word_memory_model_relations_checked") is bool(queries),
+                             "modern resource proof lacks its discharged word/loan obligations")
             return "compositional_scalar_effect"
         _require(False, "unrecognized behavioral equivalence evidence")
     if claim == "lowering_refinement":
@@ -332,8 +393,37 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
     if method == "finite_domain":
         assumptions.append(_item("complete_finite_domain", "The input domain is the complete declared-width domain of the checked pure scalar acyclic functions, limited to 12 input bits and 4096 enumerated cases; the reference interpreter defines the observations."))
     if method == "compositional_scalar_effect":
+        from .hia_optimization import RESOURCE_CFG_PROFILE, RESOURCE_V89_PROFILE, SCALAR_CFG_PROFILE
+        chosen = evidence.get("profile")
+        if chosen == SCALAR_CFG_PROFILE:
+            structural = ("The explicit primitive Core v8/v9 scalar profile requires scalar-only "
+                          "typed functions and CFG values, null returned-loan contracts and only trap "
+                          "effects. It preserves signatures, CFG edges and ordered calls, and checks "
+                          "every body in an acyclic call graph from callees to callers. Returned loans "
+                          "and word memory are outside this proof.")
+            obligations.append(_item("scalar_cfg_termination", "Loop block correspondence and an acyclic call graph do not prove loop termination, VM budget-stop equivalence or native stack/resource bounds."))
+        elif chosen == RESOURCE_CFG_PROFILE:
+            structural = ("The qualified primitive Core v1-v7 profile requires identical signatures, "
+                          "CFG edges and ordered resource/call operations; corresponding effects "
+                          "share the same modeled state.")
+        elif chosen == RESOURCE_V89_PROFILE:
+            from .hia_optimization import optimization_profiles
+            scope = next(row["scope"] for row in optimization_profiles() if row["profile"] == chosen)
+            _require(domain == evidence.get("domain") == scope,
+                     "modern resource equivalence domain differs from its exact profile")
+            structural = ("The explicit primitive Core v8/v9 resource relation preserves exact signatures, "
+                          "CFG edges, formal returned-loan origins and the closed ordered resource/call "
+                          "skeleton. Corresponding owner roots, bytes, loan graphs and allocation outcomes "
+                          "are coupled. Word operations additionally replay complete unsigned-u64 bounds, "
+                          "byte-order and failed-store heap relations; resource operations are not rewritten.")
+            obligations.extend([
+                _item("resource_model_implementation", "The array/loan relation and finite model checks do not prove the whole Core verifier, heap implementation or native backend correct."),
+                _item("resource_cfg_termination", "Correspondence of finite CFG/call prefixes does not prove termination, VM budget-stop equivalence or native stack bounds."),
+            ])
+        else:
+            structural = "No qualified structural Core profile has been admitted; no structural equivalence conclusion is established."
         assumptions.extend([
-            _item("structural_correspondence", "The qualified primitive Core v1-v7 profile requires identical signatures, CFG edges and ordered resource/call operations; corresponding effects share the same modeled state."),
+            _item("structural_correspondence", structural),
             _item("identified_smt_solver", "When solving is performed, the identified pinned Z3 binding and native library correctly decide the retained bit-vector obligations."),
         ])
         obligations.append(_item("vm_tick_preservation", "VM instruction tick counts and native execution costs are not equivalence observables in this structural profile."))

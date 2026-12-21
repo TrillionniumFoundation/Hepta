@@ -174,6 +174,13 @@ hash_finish:
  mov eax,107
  syscall
  mov [rbp+WORK+64],rax
+ /* HIA alone admits the numeric directory capability. Clone the held root
+  * through openat so the borrowed descriptor and its offset stay untouched. */
+ cmp QWORD PTR [rbp+WORK+160],1
+ jne root_path
+ mov r14,[rbp+WORK+168]
+ jmp root_done
+root_path:
  /* Traverse the operator path one component at a time, refusing all symlinks. */
  mov edi,-100
  lea rsi,[rip+slash]
@@ -222,11 +229,14 @@ root_done:
  test rax,rax
  js identity_exit
  mov [rbp+WORK+120],rax
+ cmp QWORD PTR [rbp+WORK+160],1
+ je root_cloned
  mov rdi,r14
  mov eax,3
  syscall
  test rax,rax
  js io_exit
+root_cloned:
  mov r14,[rbp+WORK+120]
  stat_current r14d
  gate 5

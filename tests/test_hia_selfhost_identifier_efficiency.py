@@ -9,7 +9,7 @@ import unittest
 
 from hepta.hia_agent_assembly import assemble_program, render_assembly
 from tools.generate_hia_selfhost import (
-    Builder, compact_authoring_cfg, fold_authoring_constants, source_program,
+    AUTHORING_SCHEMA, Builder, compact_authoring_cfg, fold_authoring_constants, source_program,
 )
 
 # Exact pre-optimization routine after the existing private-state lowering.
@@ -60,7 +60,7 @@ def sources():
                 returns=[builder.returns], effects=["read", "write", "trap"],
                 entry="b0", blocks=builder.blocks,
             ))
-        document = dict(schema="hepta.hia.program.v8",
+        document = dict(schema=AUTHORING_SCHEMA,
                         module="identifier_probe", functions=functions)
         result[label] = render_assembly(
             fold_authoring_constants(compact_authoring_cfg(document))

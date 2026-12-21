@@ -363,3 +363,41 @@ def build_scalar_record_pipeline_object(program, output_directory, *, source_roo
     return _build_scalar_record_pipeline_object(program, output_directory,
         source_root=source_root, manifest=manifest, manifest_sha256=manifest_sha256,
         deadline=deadline, target=target, kind=kind)
+
+
+
+
+def build_optimized_core_direct(base, candidate, output, **options):
+    """Prove Core equivalence and bind an explicit direct x86-64 object/shared build."""
+    from .hia_optimization import build_optimized_direct
+    return build_optimized_direct(base, candidate, output, **options)
+
+
+def describe_module_interface(program, *, exports, targets):
+    """Describe module-visible signatures of a closed admitted primitive Core."""
+    from .hia_module_interface import describe_module_interface as describe
+    return describe(program, exports=exports, targets=targets)
+
+
+def validate_module_interface(program, interface):
+    """Check a closed module contract against its actual admitted Core bodies."""
+    from .hia_module_interface import validate_module_interface as validate
+    return validate(program, interface)
+
+
+def adapt_workspace_interfaces(workspace, *, native, target):
+    """Explicitly infer versioned interfaces through the existing native graph."""
+    from .hia_module_interface import adapt_workspace_interfaces as adapt
+    return adapt(workspace, native=native, target=target)
+
+
+def link_module_workspace(workspace, *, native, target):
+    """Validate typed module contracts and return the whole admitted linked Core."""
+    from .hia_module_interface import link_module_workspace as link
+    return link(workspace, native=native, target=target)
+
+
+def build_module_workspace(workspace, output, *, native, target, **options):
+    """Build the exact interface-checked linked Core with the direct backend."""
+    from .hia_module_interface import build_module_workspace as build
+    return build(workspace, output, native=native, target=target, **options)

@@ -52,13 +52,15 @@ MAX_BLOCKS = 4096
 class HIAProgramRejected(ValueError):
     """Malformed, unsupported or statically unsafe standalone core."""
 
-    def __init__(self, message, code="E_HIA_PROGRAM"):
+    def __init__(self, message, code="E_HIA_PROGRAM", *, location=None, related_values=()):
         self.code = code
+        self.location = dict(location) if location is not None else None
+        self.related_values = tuple(related_values)
         super().__init__(f"{code}: {message}")
 
 
-def _reject(message, code="E_HIA_PROGRAM"):
-    raise HIAProgramRejected(message, code)
+def _reject(message, code="E_HIA_PROGRAM", *, location=None, related_values=()):
+    raise HIAProgramRejected(message, code, location=location, related_values=related_values)
 
 
 def _keys(value, fields, where):
@@ -576,7 +578,9 @@ def _reference_function_shape(fn, *, recursive_chain=False, parameter_loan_retur
             current.extend(p["name"] for p in outputs)
         for value in current:
             if value in definitions:
-                _reject(f"SSA value {value} is defined more than once", "E_HIA_SSA")
+                _reject(f"SSA value {value} is defined more than once", "E_HIA_SSA",
+                        location={"function": name, "block": ident, "value": value,
+                                  "kind": "duplicate_definition"}, related_values=(value,))
             definitions.add(value)
         _edges(block["term"])
     if fn["entry"] not in by_id or by_id[fn["entry"]]["params"] != fn["params"]:
@@ -653,14 +657,16 @@ class _BlockCheck:
         if self.value(name) not in OWNERS:
             _reject("operation requires an owner", "E_HIA_TYPE")
         if any(cap.root == name and other != name for other, cap in self.caps.items()):
-            _reject("owner moved/dropped/returned while borrowed", "E_HIA_LOAN")
+            _reject("owner moved/dropped/returned while borrowed", "E_HIA_LOAN",
+                    related_values=tuple(other for other, cap in self.caps.items() if cap.root == name))
 
     def access(self, name, mutable=False):
         typ = self.value(name)
         if typ not in ({"mutbuf"} if mutable else {"readbuf", "mutbuf"}):
             _reject("memory access requires appropriate view", "E_HIA_TYPE")
         if self.children(name):
-            _reject("parent view is suspended until child loans end", "E_HIA_LOAN")
+            _reject("parent view is suspended until child loans end", "E_HIA_LOAN",
+                    related_values=(name, *self.children(name)))
 
     def borrow(self, source, output, mutable, *, chain_head=False):
         typ = self.value(source)
@@ -672,7 +678,9 @@ class _BlockCheck:
         others = [cap for name, cap in self.caps.items()
                   if cap.root == root and name not in allowed_ancestors]
         if mutable and others or not mutable and any(c.typ == "mutbuf" for c in others):
-            _reject("conflicting live borrow", "E_HIA_LOAN")
+            _reject("conflicting live borrow", "E_HIA_LOAN",
+                    related_values=(source, *(name for name, cap in self.caps.items()
+                        if cap.root == root and name not in allowed_ancestors)))
         self.caps[output] = _Capability("mutbuf" if mutable else "readbuf", root, source,
                                         origin=self.caps[source].origin)
 
@@ -857,8 +865,13 @@ def _reference_primitive_structure(data):
         _reject("invalid function inventory", "E_HIA_FORMAT")
     functions, block_maps = {}, {}
     for fn in data["functions"]:
-        blocks = _function_shape(fn, recursive_chain=supports_feature(data["schema"], "recursive_chain"),
-                                 parameter_loan_returns=supports_feature(data["schema"], "parameter_loan_returns"))
+        try:
+            blocks = _function_shape(fn, recursive_chain=supports_feature(data["schema"], "recursive_chain"),
+                                     parameter_loan_returns=supports_feature(data["schema"], "parameter_loan_returns"))
+        except HIAProgramRejected as exc:
+            if exc.location is None and type(fn) is dict and type(fn.get("name")) is str:
+                exc.location = {"function": fn["name"], "kind": "function"}
+            raise
         if fn["name"] in functions:
             _reject("duplicate function", "E_HIA_NAME")
         functions[fn["name"]], block_maps[fn["name"]] = fn, blocks
@@ -913,17 +926,30 @@ def _verify_function(schema, fn, blocks, interfaces):
         processed.add(ident)
         block = blocks[ident]
         check = _BlockCheck(fn, block, incoming[ident], interfaces, schema=schema)
-        for ins in block["ops"]:
-            check.instruction(ins)
-        check.finish()
-        for edge in _edges(block["term"]):
-            target = edge["target"]
-            state = check.transfer(edge, blocks[target])
-            if target in incoming and incoming[target] != state:
-                _reject("predecessors disagree on loan origins/permissions", "E_HIA_LOAN")
-            if target not in incoming:
-                incoming[target] = state
-                pending.append(target)
+        for operation, ins in enumerate(block["ops"]):
+            try:
+                check.instruction(ins)
+            except HIAProgramRejected as exc:
+                if exc.location is None:
+                    exc.location = {"function": fn["name"], "block": ident,
+                                    "operation": operation, "kind": "instruction"}
+                if not exc.related_values:
+                    exc.related_values = tuple(ins["args"])
+                raise
+        try:
+            check.finish()
+            for edge in _edges(block["term"]):
+                target = edge["target"]
+                state = check.transfer(edge, blocks[target])
+                if target in incoming and incoming[target] != state:
+                    _reject("predecessors disagree on loan origins/permissions", "E_HIA_LOAN")
+                if target not in incoming:
+                    incoming[target] = state
+                    pending.append(target)
+        except HIAProgramRejected as exc:
+            if exc.location is None:
+                exc.location = {"function": fn["name"], "block": ident, "kind": "terminator"}
+            raise
     if processed != set(blocks):
         _reject("not all blocks were checked", "E_HIA_CFG")
 

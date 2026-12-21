@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 from . import __version__
+from .hia_diagnostics import driver_error_document, name_cli_diagnostic
 from .hia_core_api import BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP, PINNED_BUILD_BACKENDS, build_profiles
 HIA_AGENT_ACTIONS = ("capabilities", "catalog", "import-assembly", "render-assembly", "check-assembly", "verify", "inspect", "normalize", "build", "patch", "impact", "edit-query", "edit-apply", "edit-batch-query", "edit-batch-apply")
 
@@ -19,6 +20,7 @@ def agent_capabilities():
     from hashlib import sha256
     from .hia_json_preflight_native import _source_resource_path
     from .hia_schema import LATEST_CORE_SCHEMA
+    from .hia_language_registry import language_registry
     documents = {}
     for name, resource in (("assembly_grammar", "docs/HIA_AGENT_ASSEMBLY.md"),
                            ("core_language", "docs/HIA_PROGRAM.md")):
@@ -33,6 +35,7 @@ def agent_capabilities():
         "high_level_hepta": "removed",
         "high_level_source_required": False,
         "inputs": ["standalone-hia-json", "explicit-hia-assembly"],
+        "language_registry": language_registry(),
         "authoring": {"core_schema": LATEST_CORE_SCHEMA,
                       "catalog_command": ["hia", "catalog", "--schema", LATEST_CORE_SCHEMA],
                       "documents": documents},
@@ -71,17 +74,13 @@ def output_json(value):
     print(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True))
 
 def _admit_program_input(raw: bytes):
-    """Select the declared input grammar once; each parser keeps its full checks."""
-    from .hia_agent_assembly import WIRE_HEADER, assemble_program
+    """Select the declared input grammar once; each parser keeps its checks."""
+    from .hia_agent_assembly import probe_assembly_header, assemble_program
     from .hia_program import verify_program
-    header = WIRE_HEADER.encode("ascii")
-    source = raw.lstrip(b" \t\r\n")
-    if source.startswith(header):
-        declared = source.decode("utf-8")
-        # The existing assembly header uses Unicode \s; retain its separators.
-        if len(declared) == len(WIRE_HEADER) or declared[len(WIRE_HEADER)].isspace():
-            return assemble_program(raw)
+    if probe_assembly_header(raw)["assembly_marked"]:
+        return assemble_program(raw)
     return verify_program(raw)
+
 
 def publish_json_view(value, destination):
     """No-replace publication of a checked, non-executable agent JSON view."""
@@ -159,7 +158,7 @@ def _reference_hia_main(argv=None):
             from .hia_agent_assembly import assemble_program, render_assembly, diagnose_assembly
             raw = read_bounded(args.input)
             if args.hia_action == 'check-assembly':
-                result = diagnose_assembly(raw)
+                result = name_cli_diagnostic(diagnose_assembly(raw), args)
                 output_json(result)
                 return 0 if result['accepted'] else 1
             if args.hia_action == 'import-assembly':
@@ -253,7 +252,7 @@ def _reference_hia_main(argv=None):
 
         raise ValueError("unsupported HIA action")
     except (OSError, ValueError, UnicodeError, subprocess.SubprocessError) as error:
-        output_json({"ok":False,"status":"error","diagnostics":[{"code":"E_DRIVER","message":str(error),"phase":"driver"}]})
+        output_json(driver_error_document(error, args))
         return 2
 
 def hia_main(argv=None):

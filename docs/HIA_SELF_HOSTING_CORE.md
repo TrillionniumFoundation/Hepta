@@ -1,7 +1,7 @@
 # HIA fixed-Core native self-hosting
 
 This is a real, deliberately bounded self-hosting compiler for a fixed subset of
-`hia-asm.v1` / `hepta.hia.program.v8`. The complete compiler is
+`hia-asm.v1` / primitive Core v8 and v9. The complete compiler is
 `examples/hia_bootstrap/selfhost.hepta`. Its scanner, parser, semantic verifier,
 control-flow checker, x86-64 encoder and relocation writer are HIA functions.
 It accepts that entire source file as ordinary input bytes and produces the next
@@ -1456,9 +1456,12 @@ relative-call bound is now11522 (128wrappers+8192instructions+2*1536blocks+
 existing6947840 canonical-Core byte bound includes the complete assembly payload
 and fixed header; export-name bytes are part of that payload, not a new budget.
 
-Word helper byte accesses are unrolled in their original low-to-high order;
-failed accesses retain prior byte stores rather than acquiring a new all-eight
-precheck. Independent VM and native controls cover little-endian high bits,
+The compiler's own source uses the admitted Core v9 little-endian word
+operations for private full-word reads and complete writes. A short write uses
+the original low-to-high byte behavior, retaining prior stores before its first
+bounds trap. The explicit offset comparison prevents a wrapped range from
+entering the full-word path. The private 32-bit state helpers are unchanged.
+Independent VM and native controls cover little-endian high bits,
 misalignment, zero/short/full buffers, final valid positions, partial writes and
 maximum-u64 invalid offsets. This change reduces compiler execution work without
 raising source/output/workspace/operation limits or the180-second cold deadline.

@@ -134,12 +134,12 @@ def compiler_word_cases():
     from tools.generate_hia_selfhost import document as compiler_document
     compiler,names=compiler_document()
     helpers=[copy.deepcopy(f) for f in compiler['functions'] if f['name'] in (names['get'],names['put'])]
-    helper_wire=assembly({'schema':'hepta.hia.program.v8','module':'selfhost','functions':helpers})
+    helper_wire=assembly({'schema':compiler['schema'],'module':'selfhost','functions':helpers})
     helper_wire=helper_wire[helper_wire.index(b'fn '):]
-    header=b'''hia-asm.v1 hepta.hia.program.v8 selfhost
+    header=('hia-asm.v1 '+compiler['schema']+''' selfhost
 fn f0(s:readbuf,o:mutbuf,w:mutbuf) -> (u32) effects(read,write,trap) entry(start)
 block start(s:readbuf,o:mutbuf,w:mutbuf)
-'''
+''').encode()
     layouts=[(0,n) for n in range(9)]+[(1,8),(1,9),(8,15),(8,16),((1<<64)-1,8)]
     value=0x0123456789abcdef;rows=[]
     for kind in ('get','put'):

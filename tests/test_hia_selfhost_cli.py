@@ -21,7 +21,7 @@ def executable_entry_fixture():
     """
     from hepta.hia_agent_assembly import render_assembly
     from hepta.hia_program_runtime import _Machine, _Owner, _View
-    from tools.generate_hia_selfhost import Builder, source_program
+    from tools.generate_hia_selfhost import AUTHORING_SCHEMA, Builder, source_program
 
     all_nodes = {node.name: node for node in ast.parse(source_program()).body
                  if isinstance(node, ast.FunctionDef)}
@@ -45,7 +45,7 @@ def executable_entry_fixture():
             params=[builder.param(value) for value in builder.params],
             returns=[builder.returns], effects=["read", "write", "trap"],
             entry="b0", blocks=builder.blocks))
-    program = assemble_program(render_assembly(dict(schema="hepta.hia.program.v8",
+    program = assemble_program(render_assembly(dict(schema=AUTHORING_SCHEMA,
         module="executable_entry_oracle", functions=functions)))
     checked = {fn["name"]: fn for fn in program.as_dict()["functions"]}
     machine = _Machine(program, 1_000_000, 16 << 20, None, 256)

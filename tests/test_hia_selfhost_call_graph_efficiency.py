@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from tools.generate_hia_selfhost import Builder, source_program, compact_authoring_cfg
+from tools.generate_hia_selfhost import AUTHORING_SCHEMA, Builder, source_program, compact_authoring_cfg
 from hepta.hia_agent_assembly import render_assembly, assemble_program
 
 # Exact pre-optimization Core authoring routine; not a new graph oracle.
@@ -30,7 +30,7 @@ def sources():
             builder=Builder(node,names,signatures);builder.statements(node.body)
             functions.append(dict(name=names[node.name],params=[builder.param(p) for p in builder.params],
                 returns=[builder.returns],effects=['read','write','trap'],entry='b0',blocks=builder.blocks))
-        doc=dict(schema='hepta.hia.program.v8',module='graph_probe',functions=functions)
+        doc=dict(schema=AUTHORING_SCHEMA,module='graph_probe',functions=functions)
         result[label]=render_assembly(compact_authoring_cfg(doc)).encode()
     return result
 

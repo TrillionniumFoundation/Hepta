@@ -6,6 +6,7 @@ class RouteRejected(ValueError):
     pass
 
 def route_inventory():
+    from .hia_optimization import optimization_profiles
     # Discovery is a detached description, never admission or a proof receipt.
     # Core schema support and proof support have different domains. Removing a
     # source frontend must not erase the v8/v9 admission / v1-v7 proof boundary.
@@ -28,11 +29,7 @@ def route_inventory():
                  "selection":"explicit hosted API, not an installed CLI action",
                  "success":"proved", "other_outcomes":["disproved","unknown"],
                  "resource_or_call_rewrites":False, "receipt_grants_admission":False, "v8_qualified":False},
-                {"checker":"hepta.hia_optimization.verify_optimization",
-                 "scope":"primitive v1-v7; whole module; unchanged CFG, interfaces and ordered resource/call skeleton",
-                 "selection":"explicit hosted API, not an installed CLI action",
-                 "success":"verified", "other_outcomes":["rejected","unknown","timeout"],
-                 "resource_or_call_rewrites":False, "receipt_grants_admission":False, "v8_qualified":False}],
+                *optimization_profiles()],
             "authority":"hepta.hia_program.verify_program", "implicit_fallback_allowed":False,
             "backends":[
                 {"backend":"direct-machine","entry":"hepta.hia_program_native.build_program_machine",

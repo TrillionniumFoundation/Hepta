@@ -54,7 +54,7 @@ class JournalSourceTests(unittest.TestCase):
         self.assertIsInstance(tree.body[0], ast.FunctionDef)
         self.assertEqual(tree.body[0].name, '_reference_call')
         # The retained object receipt is data, not selection of a native owner.
-        # Admit its field only at the exact existing receipt-validation call.
+        # Admit each field only in its selected, completed emission branch.
         expected = ast.parse(
             "self._build_inputs(result['build_receipt'], arguments['context'], "
             "result['native_artifact'])", mode='eval').body
@@ -62,8 +62,30 @@ class JournalSourceTests(unittest.TestCase):
         calls = [node for node in ast.walk(tree)
                  if isinstance(node, ast.Call)
                  and ast.dump(node, include_attributes=False) == expected_shape]
-        self.assertEqual(len(calls), 1, 'exact retained object receipt binding required')
-        receipt_field = calls[0].args[2].slice
+        self.assertEqual(len(calls), 2, 'exact retained object receipt bindings required')
+        selected_calls = []
+        for label, condition, statement in (
+            ('current-module',
+             "self._module_object_only() and tool == 'hia_emit' and cached.get('status') == 'completed'",
+             "retained = self._build_inputs(result['build_receipt'], arguments['context'], "
+             "result['native_artifact'])[0]"),
+            ('hosted-scalar',
+             "self.hosted_scalar is not None and tool == 'hia_emit' and cached.get('status') == 'completed'",
+             "self._build_inputs(result['build_receipt'], arguments['context'], "
+             "result['native_artifact'])"),
+        ):
+            condition_shape = ast.dump(ast.parse(condition, mode='eval').body,
+                                       include_attributes=False)
+            branches = [node for node in ast.walk(tree) if isinstance(node, ast.If)
+                        and ast.dump(node.test, include_attributes=False) == condition_shape]
+            self.assertEqual(len(branches), 1, label + ' completed emission required')
+            statement_shape = ast.dump(ast.parse(statement).body[0], include_attributes=False)
+            bindings = [node for node in branches[0].body
+                        if ast.dump(node, include_attributes=False) == statement_shape]
+            self.assertEqual(len(bindings), 1, label + ' exact retained read required')
+            selected_calls.extend(node for node in ast.walk(bindings[0]) if node in calls)
+        self.assertCountEqual(selected_calls, calls)
+        receipt_fields = [call.args[2].slice for call in selected_calls]
         # Typed replay reads retained bytes through a separately bound reader.
         # Its data field is allowed only in the complete selected-emission shape.
         typed_expected = ast.parse(
@@ -120,7 +142,7 @@ class JournalSourceTests(unittest.TestCase):
         self.assertEqual(pipeline_names, [pipeline_nodes[0].body[1].value.func],
                          'one unshadowed complete-pipeline replay call is required')
         for node in ast.walk(tree):
-            if node is receipt_field or node is typed_receipt_field:
+            if node in receipt_fields or node is typed_receipt_field:
                 continue
             for _, value in ast.iter_fields(node):
                 strings = ([value] if isinstance(value, str) else
@@ -173,13 +195,31 @@ class JournalSourceTests(unittest.TestCase):
             tree.body[0].body.extend(ast.parse(statement).body)
             return ast.unparse(tree)
 
-        def changed_call(change):
+        def changed_call(change, index=0):
             tree = ast.parse(source)
             calls = [node for node in ast.walk(tree)
                      if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
                      and node.func.attr == '_build_inputs']
-            self.assertEqual(len(calls), 1)
-            change(calls[0])
+            self.assertEqual(len(calls), 2)
+            change(calls[index])
+            return ast.unparse(tree)
+
+        def misplaced_receipt_read(index):
+            tree = ast.parse(source)
+            calls = [node for node in ast.walk(tree)
+                     if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                     and node.func.attr == '_build_inputs']
+            self.assertEqual(len(calls), 2)
+            statements = [node for node in ast.walk(tree)
+                          if isinstance(node, (ast.Assign, ast.Expr))
+                          and calls[index] in ast.walk(node)]
+            self.assertEqual(len(statements), 1)
+            statement = statements[0]
+            parents = [node for node in ast.walk(tree) if isinstance(node, ast.If)
+                       and statement in node.body]
+            self.assertEqual(len(parents), 1)
+            parents[0].body.remove(statement)
+            tree.body[0].body.append(statement)
             return ast.unparse(tree)
 
         def changed_typed(kind, change):
@@ -234,6 +274,20 @@ class JournalSourceTests(unittest.TestCase):
                 lambda call: setattr(call.func, 'attr', '_native_build_inputs')),
             'extra-receipt-argument': changed_call(
                 lambda call: call.args.append(ast.Constant(value=None))),
+            'wrong-second-receipt-container': changed_call(
+                lambda call: setattr(call.args[2].value, 'id', 'other_result'), 1),
+            'wrong-second-receipt-argument': changed_call(
+                lambda call: call.args.reverse(), 1),
+            'wrong-second-receipt-callee': changed_call(
+                lambda call: setattr(call.func, 'attr', '_other_build_inputs'), 1),
+            'extra-second-receipt-argument': changed_call(
+                lambda call: call.args.append(ast.Constant(value=None)), 1),
+            'misplaced-first-receipt-read': misplaced_receipt_read(0),
+            'misplaced-second-receipt-read': misplaced_receipt_read(1),
+            'wrong-module-replay-owner': source.replace(
+                'self._module_object_only()', 'self._other_module_object_only()'),
+            'wrong-scalar-replay-owner': source.replace(
+                'self.hosted_scalar is not None', 'self.other_hosted_scalar is not None'),
             'duplicate-typed-read': appended(
                 "retained = read_build(self, result['build_receipt'], arguments['context'], "
                 "result['native_artifact'], arguments['candidate'])[0]"),

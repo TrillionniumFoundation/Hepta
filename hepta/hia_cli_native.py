@@ -247,6 +247,7 @@ class CliSession:
         self.pending = False
         self.domain_failure = False
         self.handles = [None]
+        self.message_diagnostics = {}
         self.common = {}
         try:
             source = ctypes.create_string_buffer(raw, max(1, len(raw)))
@@ -377,7 +378,8 @@ class CliSession:
         elif operation == 5:
             result = self.common["assemble_program"](value(a))
         elif operation == 6:
-            result = self.common["diagnose_assembly"](value(a))
+            from .hia_diagnostics import name_cli_diagnostic
+            result = name_cli_diagnostic(self.common["diagnose_assembly"](value(a)), self.namespace)
         elif operation == 7:
             result = self.common["render_assembly"](value(a))
         elif operation == 8:
@@ -461,9 +463,23 @@ class CliSession:
         elif operation == 31:
             return int(value(a).get("ok") is True), 0, 0
         elif operation == 32:
-            result = str(value(a))
+            error = value(a)
+            result = str(error)
+            from .hia_program import HIAProgramRejected
+            if isinstance(error, HIAProgramRejected):
+                from .hia_diagnostics import cli_source_name, program_diagnostic
+                handle = register(result)
+                self.message_diagnostics[handle] = program_diagnostic(
+                    error, source_name=cli_source_name(self.namespace))
+                return handle, 0, 0
         elif operation == 33:
             result = self.owner.driver_error(value(a))
+            if a in self.message_diagnostics:
+                # Keep the existing native control/formatter wire. Bind this
+                # retained diagnostic to the exact string handle it requested.
+                document = json.loads(result)
+                document["diagnostics"] = [self.message_diagnostics.pop(a)]
+                result = json.dumps(document, ensure_ascii=False, indent=2, sort_keys=True)
         elif operation == 34:
             print(value(a))
             return zero

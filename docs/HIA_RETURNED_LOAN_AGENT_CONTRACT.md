@@ -41,13 +41,19 @@ all-null annotation has one interface meaning.
 
 ## Independent proof and Rust boundaries
 
-The existing acyclic scalar and compositional optimization proof profiles are
-qualified only for primitive v1–v7. They return `unknown` for v8/v9, including an
-unchanged scalar-only module, before solver or resource-skeleton admission.
-An older proof receipt cannot qualify new returned-loan semantics. Their
-original different CFG, resource and call boundaries remain intact. The route
-inventory derives the current admitted primitive range from the version
-registry while stating the separate proof range explicitly.
+The selected-function acyclic scalar checker retains its primitive v1–v7
+boundary. Compositional optimization declares three separate profiles: the
+original primitive v1–v7 resource CFG, explicit primitive v8/v9 scalar CFG
+with acyclic calls, and explicit primitive v8/v9 resource relations. The last
+profile checks scalar rewrites while retaining exact formal returned-loan
+origins, CFG edges and ordered resource/call barriers. Its v9 word operations
+also replay complete u64 range, endian and failed-store heap relations.
+A changed returned-loan origin or resource operation is not a scalar rewrite;
+an older receipt cannot qualify either new profile. Agent consumption binds
+the exact model to the admitted programs and keeps native refinement and
+termination unproved. See [the resource relation and its replay tests](HIA_V89_COMPOSITIONAL_OPTIMIZATION.md)
+for the full boundary. The route inventory obtains these separate declarations
+from the same registry.
 
 The separately implemented Rust owned executor uses one independently checked
 Machine and selects its execution profile from the actual primitive input:

@@ -373,7 +373,7 @@ def module_operation''')
 
 
 def source_program():
-    original = base.source_program()
+    original = base.source_program(byte_word_io=True)
     definitions = {node.name: node for node in ast.parse(original).body}
     retained = prior.REUSED + ('select_scalar', 'bulk_range_guard')
     if len(retained) != len(set(retained)):

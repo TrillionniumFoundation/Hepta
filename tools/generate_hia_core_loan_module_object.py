@@ -316,7 +316,7 @@ def chain_instruction(o:mutbuf,w:mutbuf,op:u64,n:u64,a:u64,at:u64) -> u64:
 '''
 
 def source_program():
-    original=base.source_program()
+    original=base.source_program(byte_word_io=True)
     original_nodes=ast.parse(original).body
     definitions={node.name:ast.get_source_segment(original,node) for node in original_nodes}
     # New profile refuses chains explicitly; all old profiles remain untouched.
