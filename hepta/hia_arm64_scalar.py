@@ -73,8 +73,8 @@ def _require_hosted_selection():
         _reject("this hosted profile does not accept the native Core ARM64 composition")
     # Do not silently bypass or reinterpret an operator-selected native owner.
     # The selected-input/runtime binding from the old branch is not ported.
-    selected = sorted(key for key, value in os.environ.items()
-                      if key.startswith("HEPTA_HIA_") and key.endswith("_MANIFEST") and value)
+    selected = sorted(key for key in os.environ
+                      if key.startswith("HEPTA_HIA_") and key.endswith("_MANIFEST") and os.environ[key])
     if selected:
         _reject("this hosted profile does not accept native helper selections: " + ", ".join(selected))
 

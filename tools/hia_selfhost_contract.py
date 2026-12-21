@@ -1112,7 +1112,9 @@ SOURCE_FILES = (*SOURCE_FILES,
     *(name for name in MCP_AUTHOR_SOURCE_FILES if not name.startswith('hepta/')),
     'docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json',
     'docs/HIA_MCP_CURRENT_AUTHORS_V1.md',
-    'tests/test_hia_mcp_author_closure.py')
+    'tests/test_hia_mcp_author_closure.py',
+    'tests/hia_owned_manifest_environment.py',
+    'tests/test_hia_hosted_selector_environment.py')
 
 
 def bootstrap_source_files(root=ROOT):

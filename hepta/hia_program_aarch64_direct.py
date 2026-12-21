@@ -604,8 +604,8 @@ class _Emitter:
 def _reject_native_helper_selections():
     """Reject unselected native owners before invoking Core admission."""
     import os
-    selected = sorted(key for key, value in os.environ.items()
-                      if key.startswith("HEPTA_HIA_") and key.endswith("_MANIFEST") and value)
+    selected = sorted(key for key in os.environ
+                      if key.startswith("HEPTA_HIA_") and key.endswith("_MANIFEST") and os.environ[key])
     if selected:
         _reject("this hosted profile does not accept native helper selections: " + ", ".join(selected))
 

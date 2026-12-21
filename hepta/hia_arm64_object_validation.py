@@ -108,8 +108,8 @@ def capture_regular(path, limit, budget, *, retain=False):
 
 
 def _selection():
-    selected = sorted(key for key, value in os.environ.items()
-                      if key.startswith("HEPTA_HIA_") and key.endswith("_MANIFEST") and value)
+    selected = sorted(key for key in os.environ
+                      if key.startswith("HEPTA_HIA_") and key.endswith("_MANIFEST") and os.environ[key])
     require(not selected and not native_helpers_identity(),
             "this independent hosted validator does not accept selected native helpers")
 

@@ -12,6 +12,7 @@ import struct
 import tempfile
 import unittest
 from unittest.mock import patch
+from tests.hia_owned_manifest_environment import owned_manifest_environment
 
 from hepta.hia_arm64_scalar import (
     PROFILE, TARGET, MacOSArm64ScalarRejected, build_macos_arm64_scalar_object,
@@ -44,12 +45,9 @@ def scalar_document(typ="u8", *, count=1, operations=6, name="macos_scalar"):
 
 class MacOSArm64ScalarSourceTests(unittest.TestCase):
     def setUp(self):
-        self.environment = patch.dict(os.environ, {
-            k: v for k, v in os.environ.items()
-            if not (k.startswith("HEPTA_HIA_") and k.endswith("_MANIFEST"))
-        }, clear=True)
-        self.environment.start()
-        self.addCleanup(self.environment.stop)
+        self.environment = owned_manifest_environment(os.environ, replace_owned=True)
+        self.environment.__enter__()
+        self.addCleanup(self.environment.__exit__, None, None, None)
         self.temporary = tempfile.TemporaryDirectory(prefix="macos-scalar-source-")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name).resolve()
@@ -152,7 +150,7 @@ class MacOSArm64ScalarSourceTests(unittest.TestCase):
             emit_macos_arm64_scalar_object(checked, foreign_buffer_exports=[])
         with self.assertRaises(MacOSArm64ScalarRejected):
             emit_macos_arm64_scalar_object(scalar_document())
-        with patch.dict(os.environ, {"HEPTA_HIA_CORE_ADMISSION_MANIFEST": "/unused/selected.json"}):
+        with owned_manifest_environment(os.environ, {"HEPTA_HIA_CORE_ADMISSION_MANIFEST": "/unused/selected.json"}):
             with self.assertRaises(MacOSArm64ScalarRejected):
                 emit_macos_arm64_scalar_object(checked)
 
@@ -372,12 +370,9 @@ class CoreObjectTargetDispatchSourceTests(unittest.TestCase):
         )
 
     def setUp(self):
-        self.environment = patch.dict(os.environ, {
-            k: v for k, v in os.environ.items()
-            if not (k.startswith("HEPTA_HIA_") and k.endswith("_MANIFEST"))
-        }, clear=True)
-        self.environment.start()
-        self.addCleanup(self.environment.stop)
+        self.environment = owned_manifest_environment(os.environ, replace_owned=True)
+        self.environment.__enter__()
+        self.addCleanup(self.environment.__exit__, None, None, None)
         temporary = tempfile.TemporaryDirectory(prefix="core-target-dispatch-")
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name).resolve()
@@ -483,7 +478,7 @@ class CoreObjectTargetDispatchSourceTests(unittest.TestCase):
             for selector in ("HEPTA_HIA_CLI_MANIFEST", "HEPTA_HIA_CORE_ADMISSION_MANIFEST",
                              "HEPTA_HIA_JSON_WIRE_MANIFEST"):
                 with self.subTest(backend=backend, selector=selector), \
-                        patch.dict(os.environ, {selector: "/unused/operator-selection.json"}), \
+                        owned_manifest_environment(os.environ, {selector: "/unused/operator-selection.json"}), \
                         patch.object(macos_scalar, "verify_program",
                                      side_effect=AssertionError("selected ARM helper read input")), \
                         patch.object(android_scalar, "verify_program",
