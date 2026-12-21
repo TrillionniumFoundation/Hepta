@@ -10,7 +10,8 @@ from tools import hia_counted_observed_heap as heap
 from tools import hia_counted_memory_events as memory
 from tools.qualify_hia_capability_trace import run_lean
 
-BASIS_THEOREMS = frozenset({"sample_0_trace_aligned", "sample_0_memory_covered", "sample_0_memory_coupled"})
+BASIS_THEOREMS = frozenset({"sample_0_trace_aligned", "sample_0_memory_covered", "sample_0_memory_coupled",
+                           "sample_0_memory_anchored", "sample_0_memory_endpoints_unique"})
 
 
 def _declaration(proof, name, kind="theorem"):
@@ -54,10 +55,14 @@ def positive_basis(source, observations, complete_manifest):
     blocks.sort()
     head = scalar_proof[:scalar_proof.index("def sample_0_state_")]
     local_scalar = head + "\n".join(raw for _, _, raw in blocks) + "end HiaObservedVmComplete\n"
-    local_memory = "\n".join([memory.model_source(), "namespace HiaActualMemoryEvents", *sample.lines,
+    local_memory = "\n".join([memory.model_source(), memory.walk_model_source(), memory.determinism_model_source(),
+                                memory.endpoint_model_source(), "namespace HiaActualMemoryEvents", *sample.lines,
                                 "end HiaActualMemoryEvents"]) + "\n"
-    local_memory = local_memory.replace("E.", "HiaObservedMemoryEvents.").replace("H.", "HiaObservedResourceHeap.")
+    local_memory = local_memory.replace("E.", "HiaObservedMemoryEvents.").replace("W.", "HiaObservedMemoryWalk.").replace("U.", "HiaObservedMemoryEndpoints.").replace("H.", "HiaObservedResourceHeap.")
     local_memory += "\n".join("#print axioms HiaObservedMemoryEvents." + name for name in sorted(memory.MODEL_THEOREMS)) + "\n"
+    local_memory += "\n".join("#print axioms HiaObservedMemoryWalk." + name for name in sorted(memory.WALK_MODEL_THEOREMS)) + "\n"
+    local_memory += "\n".join("#print axioms HiaObservedHeapDeterminism." + name for name in sorted(memory.DETERMINISM_MODEL_THEOREMS)) + "\n"
+    local_memory += "\n".join("#print axioms HiaObservedMemoryEndpoints." + name for name in sorted(memory.ENDPOINT_MODEL_THEOREMS)) + "\n"
     local_memory += "\n".join("#print axioms HiaActualMemoryEvents." + name for name in sorted(BASIS_THEOREMS)) + "\n"
     proof = render(source) + "\n" + local_scalar + "\n" + physical_proof + "\n" + local_memory
     require(len(proof.encode()) <= 2 << 20, "memory refusal basis exceeds original proof byte budget")
@@ -136,31 +141,46 @@ def negative_controls(proof, basis, complete_manifest):
     lines[start] = lines[start].replace("sample_0_memory :=", changed + " :=", 1)
     controls.append(("omitted-original-memory-event", lines, start, stop,
         {"omitted_event": rows[0]["event"], "original_source_event_list_retained": True}))
+
+    lines, start, stop = _prefix(proof, store["physical_anchor_proof"])
+    original_walk = store["physical_prefix_walk"]
+    changed_walk = original_walk.rsplit("_", 1)[0] + "_" + str(store["effect"] + 1)
+    candidates = [i for i in range(start, stop) if original_walk in lines[i]]
+    require(len(candidates) == 1 and lines[candidates[0]].count(original_walk) == 1,
+            "physical prefix control does not identify one original Walk witness")
+    lines[candidates[0]] = lines[candidates[0]].replace(original_walk, changed_walk)
+    controls.append(("changed-physical-prefix-index", lines, start, stop,
+        {"event": store["event"], "effect": store["effect"],
+         "original_walk": original_walk, "changed_walk": changed_walk,
+         "original_occurrence_and_final_walk_actions_retained": True}))
     return [{"label": label, "source": "\n".join(lines) + "\nend HiaActualMemoryEvents\n",
              "declaration_start": start + 1, "declaration_stop_exclusive": stop + 1, "mutation": mutation}
             for label, lines, start, stop, mutation in controls]
 
 
 def qualify_negatives(lean, directory, source, observations, complete_manifest, retained,
-                      *, retain_bytes, retain_json, dependencies):
+                      *, retain_bytes, retain_json, dependencies, overall_deadline=None):
     directory.mkdir()
     proof, basis = positive_basis(source, observations, complete_manifest)
     path = directory / "memory-refusal-positive-basis.lean"
     proof_fact = retain_bytes(path, proof.encode(), retained)
     basis_fact = retain_json(directory / "memory-refusal-positive-basis.json", basis, retained)
-    process = run_lean(lean, path)
+    process = run_lean(lean, path, deadline=overall_deadline)
     process_fact = retain_json(directory / "memory-refusal-positive-basis-process.json", process, retained)
     require(process["returncode"] == 0 and not process["timed_out"], "original kernel refused local memory positive basis")
     log = process["stdout"] + process["stderr"]
     result = {"positive_basis": {"proof": proof_fact, "basis": basis_fact, "process": process_fact,
         "model_theorems": dependencies(log, prefix="HiaObservedMemoryEvents", expected=memory.MODEL_THEOREMS),
+        "physical_prefix_model_theorems": dependencies(log, prefix="HiaObservedMemoryWalk", expected=memory.WALK_MODEL_THEOREMS),
+        "heap_determinism_model_theorems": dependencies(log, prefix="HiaObservedHeapDeterminism", expected=memory.DETERMINISM_MODEL_THEOREMS),
+        "memory_endpoint_model_theorems": dependencies(log, prefix="HiaObservedMemoryEndpoints", expected=memory.ENDPOINT_MODEL_THEOREMS),
         "local_basis_theorems": dependencies(log, prefix="HiaActualMemoryEvents", expected=BASIS_THEOREMS)},
         "negative_controls": [], "complete_program_claimed_by_local_basis": False}
     for control in negative_controls(proof, basis, complete_manifest):
         require(len(control["source"].encode()) <= 2 << 20, "memory refusal exceeds original proof byte budget")
         path = directory / (control["label"] + ".lean")
         fact = retain_bytes(path, control["source"].encode(), retained)
-        process = run_lean(lean, path)
+        process = run_lean(lean, path, deadline=overall_deadline)
         process_fact = retain_json(directory / (control["label"] + "-process.json"), process, retained)
         errors = [int(line) for line in re.findall(r":(\d+):\d+: error:", process["stdout"] + process["stderr"])]
         require(process["returncode"] not in (None, 0) and not process["timed_out"] and errors and all(

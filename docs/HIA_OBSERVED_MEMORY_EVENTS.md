@@ -112,6 +112,13 @@ slot range. Its complete origin, permission, construction timing and physical
 meaning still depend on the preceding resource observer, validator and
 heap-walk proof. `TraceAligned` alone is not a theorem of return semantics.
 
+The additional finite relation in
+[`HIA_OBSERVED_RETURNED_LOANS.md`](HIA_OBSERVED_RETURNED_LOANS.md) checks these
+forwarded-return boundaries in the same full qualification proof. It binds
+the accepted origin slot, actual parent, mutable/read borrow action, physical
+prefix and sequential single-slot return-value update. The original
+`TraceAligned` relation and all byte-event obligations remain unchanged.
+
 Each `Coupled` occurrence additionally requires:
 
 - The source event at its original tick index has the specified byte
@@ -135,6 +142,40 @@ these facts to give a coupled occurrence for each such source event. In
 reports, “all original memory events” means exactly these load/store events;
 allocation, borrowing, ending loans and dropping owners retain their
 existing physical `Walk` obligations.
+
+`HiaObservedMemoryWalk.PhysicalAnchored` additionally connects an occurrence's
+before- and after-states to the exact prefixes of the same final physical
+action list. The exporter uses the original `walk_i` witness and proves that
+its action list is the final list's `take i`. Named length equations and a
+descending sequence of prefix equations reuse each original snoc definition
+once. The checked memory step then derives the corresponding `take (i + 1)`
+after-prefix. This prevents a separately valid physical step from standing
+in for the states at another position in the selected Walk.
+
+`AllAnchored` is composed over the same ordered memory occurrences and is
+included in the finite `Complete`/`Walk` conclusion. The generic
+`every_memory_event_anchored` theorem combines it with exact event coverage
+and `AllCoupled`. These are explicit generated obligations; their presence
+does not make the exporter or general VM implementation a proved refinement.
+
+`HiaObservedMemoryEndpoints.EndpointUniqueness` strengthens that same physical
+prefix result. It retains both prefix `Walk` witnesses and proves that any
+`Walk` from the same initial state through either exact prefix has the same
+recorded endpoint. The selected heap relation is deterministic when initial
+capability names are unique. The producer obtains that premise from the
+existing `sample_i_initial_safe` proof, using `safe.1.2.1`; it adds no new
+execution premise or second observation.
+
+Each `sample_i_memory_endpoints_unique` theorem applies
+`endpoint_uniqueness_from_safe_initial` to that initial safety proof and the
+same `sample_i_memory_anchored` list. The finite
+`observed_memory_unique_walk_endpoints` theorem collects the member-wise
+conclusion for all four original samples. Exact `Covered` event equality and
+`AllCoupled` remain mandatory, so the generic
+`every_memory_event_endpoint_uniqueness` theorem also transports the conclusion
+to each original load/store event. The manifest records both original input
+proof names and the aggregate. As before, its emitted obligations require a
+successful kernel run before qualification.
 
 ## Observation representation checks
 
@@ -162,11 +203,35 @@ ordinary public result must match, and the original one-tick-short failure
 must still occur with the same report. All old positive and negative
 controls remain mandatory.
 
-The per-source proof budget remains two MiB. Every original Lean invocation
-retains its 60-second deadline and one-MiB combined output bound. The
+The per-source proof budget remains two MiB. Each original finite case
+retains one 60-second deadline and one-MiB combined output bound. Splitting
+its declarations into modules does not reset either case budget. The
 workflow's 15-minute limit is unchanged. Model and support-file hashes,
 theorem inventories, allowed axioms, actual process outcomes and source
 identity before and after are retained.
+
+The complete same-run proof is now replayed through freshly compiled Lean
+modules. The original complete source remains the size-bound denominator.
+Only exact model bodies, original imports and original axiom queries are
+relocated; every other byte belongs to an ordered interval ending at a
+complete declaration. Namespace openings and local attributes are restored
+at each interval boundary. The final audit checks every original query
+exactly once and rejects any unexpected axiom or placeholder.
+
+The fourteen fixed model modules are compiled in a new private directory by
+the pinned kernel, without a persistent module cache. Their source and
+compiled hashes, all finite-unit hashes and all kernel process results are
+retained. The imported model inventory must equal the exact model bodies
+present once each in the original complete source; extra available models
+cannot silently expand the proof context. Cold compilation counts toward
+the single whole-gate deadline.
+All units and the final audit of each finite case share one 60-second and
+one-MiB budget. Original refusal sources still run directly through the
+original kernel runner, with its deadline limited by the same remaining
+whole-gate budget. A timeout or a late zero exit cannot become a pass.
+The final audit preserves all 120 original queries and adds the ten heap
+determinism theorems, four endpoint theorems and one finite endpoint aggregate,
+for 135 queries per complete source case.
 
 Long-list obligations use checked append composition over groups of at most
 32 original events. Every event, physical action, anchor and byte occurrence
@@ -177,21 +242,12 @@ The action-list equality is proved from the actual existing `Walk` action
 definitions, with an explicit equation for every original append.
 
 The generated proof uses local reducibility hints on action-prefix
-boundaries to keep the elaborator from expanding the entire historical
+names to keep the elaborator from expanding the entire historical
 append chain while inferring each intermediate equality. The proof unfolds
 each required original definition explicitly. Those definitions and their
 equations remain subject to kernel checking, and the hints end with the
 generated namespace. The original recursion-depth, heartbeat, wall-time and
 byte limits remain unchanged.
-
-The memory declarations are submitted to Lean's ordinary command elaborator
-in groups of at most 16 commands. The fixed `hia_memory_batch` elaborator
-passes each original syntax node, in order, to
-`Lean.Elab.Command.elabCommand`. Every original declaration and final axiom
-query stays explicit in the same proof file. This prevents Lean 4.19's
-recursive top-level command processing from exhausting its native stack on
-the combined certificate. It does not replace proof checking, add axioms,
-reuse an unchecked compiled module, or change a resource limit.
 
 An additional local control basis uses the original one-cycle observation
 from the mandatory positives. It preserves exact existing scalar `Env` and
@@ -203,7 +259,8 @@ recorded by identity.
 
 The new refusal controls change a store's value slot, a load's index slot,
 an actual resource slot, a source load-result slot, an event's effect index,
-or claim coverage with a list omitting its first original byte event. The
+claim coverage with a list omitting its first original byte event, or replace
+the original physical Walk prefix with the following prefix. The
 coverage control retains the original source table and all previously
 checked append and lookup equations. Each control retains
 the checked positive prefix through the changed declaration. A control is

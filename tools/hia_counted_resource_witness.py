@@ -267,6 +267,11 @@ def _objects(vm, snapshots, primitive_changes, constructor_after):
 def _frames(vm, functions, snapshots, effects, calls, returned, ticks, operations, forwarded):
     frames, events = vm["frames"], vm["events"]
     anchors, spans = {}, {}
+    descendants = {frame["id"]: {frame["id"]} for frame in frames}
+    # scalar.validate already checked exact parent identities, depth, call sites,
+    # complete intervals and strict parent-before-child frame order.
+    for frame in reversed(frames[1:]):
+        descendants[frame["parent"]].update(descendants[frame["id"]])
     for frame in frames:
         fid = frame["id"]; fn = functions[frame["function"]]
         lane = [e for e in events if e["frame"] == fid]
@@ -311,9 +316,11 @@ def _frames(vm, functions, snapshots, effects, calls, returned, ticks, operation
                             "actual call changed its child's physical/scalar returns")
                     inside = [i for i, effect in enumerate(effects)
                               if row["before"] < effect["before"] < effect["after"] < row["after"]]
+                    child_effects = [i for i, effect in enumerate(effects)
+                                     if effect["frame"] in descendants[child["id"]]]
                     require(inside == list(range(row["effect_start"], row["effect_stop"]))
-                            and all(effects[i]["frame"] == child["id"] for i in inside),
-                            "actual leaf-call effect span is incomplete or belongs to another frame")
+                            and inside == child_effects,
+                            "actual call effect span is incomplete or belongs to another frame tree")
                 else:
                     require(row in effects and snapshots[row["after"]]["step_counter"] == event["index"] + 1,
                             "primitive resource operation gained an unaccounted tick")

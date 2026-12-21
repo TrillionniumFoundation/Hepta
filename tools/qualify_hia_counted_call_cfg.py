@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 if __package__ in {None, ""}:
@@ -55,6 +56,7 @@ LIMITS = [
     "For all original 0/1/3/17 inputs in both original cases and the scalar-return case, one physical observation supplies both Complete and a selected byte/loan Walk. The kernel checks concrete byte reads/writes, pre-state access/lifetime guards, every caller checkpoint's injective identity renaming, and independent call argument/return bindings.",
     "Selected resource/heap Step and arbitrary Walk preservation are parameterized mathematical theorems. Their finite VM witnesses do not prove the Python extractor/evaluator, general heap refinement, traps, chains, external resource entries, native memory or an ABI.",
     "The same twelve original observations also bind every buffer.load/store event to its existing Complete scalar environments, actual Option-valued resource slots and exact physical Walk action index. Kernel-checked ordered coverage excludes omitted byte events; source/event extraction remains an implementation trust boundary.",
+    "The complete same-run sources are checked through freshly compiled source-bound modules. Every original declaration and axiom query is retained, each finite case shares one 60-second/one-MiB allowance, and all cold-model cost counts toward the unchanged 900-second whole gate.",
     "The model permits input counts below 2^64; real evaluator policy caps can refuse a large count before normal completion.",
     "General heap-byte correspondence, traps, call-frame capacity, wall time, native ABI and whole Python/runtime refinement remain separate obligations.",
     "This receipt grants no execution, adoption, installation or deployment authority.",
@@ -120,10 +122,13 @@ def vm_observations(raw, observation):
 
 
 def qualify(lean, output_directory, *, expected_head=None):
+    started = time.monotonic()
+    overall_deadline = started + 900
     output = Path(output_directory).absolute()
     output.mkdir(parents=True, exist_ok=False)
     report = {"schema": "hepta.hia.counted-call-cfg-qualification.v1", "profile": PROFILE,
         "expected_head": expected_head, "ok": False, "status": "started", "cases": [], "limits": LIMITS,
+        "whole_gate_seconds": 900,
         "claims": {"source_bound_counter_model_kernel_checked": False,
             "reflected_normal_control_binding_soundness_kernel_checked": False,
             "normal_control_and_resource_paths_composed": False, "actual_finite_vm_tick_observations_passed": False,
@@ -140,6 +145,8 @@ def qualify(lean, output_directory, *, expected_head=None):
             "same_run_complete_and_observed_heap_kernel_checked": False,
             "actual_returned_loan_identities_kernel_checked": False,
             "all_original_buffer_load_store_events_kernel_coupled": False,
+            "every_memory_event_anchored_to_same_physical_walk": False,
+            "every_memory_event_has_unique_physical_prefix_endpoints": False,
             "complete_scalar_slots_and_physical_walk_indices_kernel_coupled": False,
             "python_implementation_refinement_proved": False, "heap_or_allocation_success_proved": False,
             "native_execution_or_wall_time_proved": False, "receipt_authorizes_execution": False}}
@@ -176,7 +183,7 @@ def qualify(lean, output_directory, *, expected_head=None):
             vm_identity = retain_json(directory / "actual-vm-observations.json", vm_rows, retained)
             proof_path = directory / "counted-control.lean"
             proof_identity = retain_bytes(proof_path, proof.encode("utf-8"), retained)
-            process = run_lean(executable, proof_path)
+            process = run_lean(executable, proof_path, deadline=overall_deadline)
             process_identity = retain_json(directory / "process.json", process, retained)
             retain_bytes(directory / "stdout.txt", process["stdout"].encode("utf-8"), retained)
             retain_bytes(directory / "stderr.txt", process["stderr"].encode("utf-8"), retained)
@@ -200,7 +207,7 @@ def qualify(lean, output_directory, *, expected_head=None):
         broken = original.replace(needle, "after = before")
         mutation = output / "broken-decrement.lean"
         mutation_identity = retain_bytes(mutation, broken.encode("utf-8"), retained)
-        process = run_lean(executable, mutation)
+        process = run_lean(executable, mutation, deadline=overall_deadline)
         mutation_process_identity = retain_json(output / "broken-decrement-process.json", process, retained)
         lines = broken.splitlines()
         start = next(i for i, line in enumerate(lines, 1) if line.startswith("theorem step_rank "))
@@ -223,7 +230,7 @@ def qualify(lean, output_directory, *, expected_head=None):
         changed_binding = original.replace(original_line, "  backArguments := " + bindings.naturals(back_arguments))
         binding_mutation = output / "broken-backedge-binding.lean"
         binding_identity = retain_bytes(binding_mutation, changed_binding.encode("utf-8"), retained)
-        binding_process = run_lean(executable, binding_mutation)
+        binding_process = run_lean(executable, binding_mutation, deadline=overall_deadline)
         binding_process_identity = retain_json(output / "broken-backedge-binding-process.json", binding_process, retained)
         binding_lines = changed_binding.splitlines()
         binding_start = next(i for i, line in enumerate(binding_lines, 1)
@@ -246,7 +253,7 @@ def qualify(lean, output_directory, *, expected_head=None):
         changed_witness = "\n".join(witness_lines) + "\n"
         witness_path = output / "broken-observed-counter.lean"
         witness_identity = retain_bytes(witness_path, changed_witness.encode("utf-8"), retained)
-        witness_process = run_lean(executable, witness_path)
+        witness_process = run_lean(executable, witness_path, deadline=overall_deadline)
         witness_process_identity = retain_json(output / "broken-observed-counter-process.json", witness_process, retained)
         witness_errors = [int(line) for line in re.findall(
             r":(\d+):\d+: error:", witness_process["stdout"] + witness_process["stderr"])]
@@ -270,7 +277,7 @@ def qualify(lean, output_directory, *, expected_head=None):
         changed_execution = "\n".join(execution_lines) + "\n"
         execution_path = output / "broken-observed-ticks.lean"
         execution_identity = retain_bytes(execution_path, changed_execution.encode("utf-8"), retained)
-        execution_process = run_lean(executable, execution_path)
+        execution_process = run_lean(executable, execution_path, deadline=overall_deadline)
         execution_process_identity = retain_json(
             output / "broken-observed-ticks-process.json", execution_process, retained)
         execution_errors = [int(line) for line in re.findall(
@@ -291,7 +298,7 @@ def qualify(lean, output_directory, *, expected_head=None):
         changed_leaf_cost = original.replace(original_call_term, metered.operation(extra_leaf_operation))
         leaf_path = output / "broken-metered-leaf-cost.lean"
         leaf_identity = retain_bytes(leaf_path, changed_leaf_cost.encode("utf-8"), retained)
-        leaf_process = run_lean(executable, leaf_path)
+        leaf_process = run_lean(executable, leaf_path, deadline=overall_deadline)
         leaf_process_identity = retain_json(output / "broken-metered-leaf-cost-process.json", leaf_process, retained)
         leaf_lines = changed_leaf_cost.splitlines()
         leaf_start = next(i for i, line in enumerate(leaf_lines, 1)
@@ -311,7 +318,7 @@ def qualify(lean, output_directory, *, expected_head=None):
         changed_range = original.replace(range_site, range_site.replace("¬ ", ""))
         range_path = output / "broken-metered-input-range.lean"
         range_identity = retain_bytes(range_path, changed_range.encode("utf-8"), retained)
-        range_process = run_lean(executable, range_path)
+        range_process = run_lean(executable, range_path, deadline=overall_deadline)
         range_process_identity = retain_json(output / "broken-metered-input-range-process.json", range_process, retained)
         range_lines = changed_range.splitlines()
         range_start = next(i for i, line in enumerate(range_lines, 1)
@@ -329,10 +336,11 @@ def qualify(lean, output_directory, *, expected_head=None):
         report["observed_complete"] = observed_complete.qualify(
             executable, output, [capture(raw) for raw in originals], observed_cases, proofs, retained,
             retain_bytes=retain_bytes, retain_json=retain_json, dependencies=dependencies,
-            vm_observations=vm_observations)
+            vm_observations=vm_observations, overall_deadline=overall_deadline)
         report["observed_heap"] = observed_heap.qualify(
             executable, output, [capture(raw) for raw in originals], retained,
-            retain_bytes=retain_bytes, retain_json=retain_json, dependencies=dependencies)
+            retain_bytes=retain_bytes, retain_json=retain_json, dependencies=dependencies,
+            overall_deadline=overall_deadline, kernel_sha256=binary, support=support)
         require({name: file_digest(ROOT / name) for name in SOURCE_FILES} == sources
                 and checkout_identity(expected_head, required_sources=SOURCE_FILES) == checkout,
                 "counted checker/model/runtime source changed during replay")
@@ -341,6 +349,7 @@ def qualify(lean, output_directory, *, expected_head=None):
                 "Lean executable or support changed during counted replay")
         selected_reference_checker()
         report["retained_files"] = retained_inventory(output, retained)
+        require(time.monotonic() <= overall_deadline, "original whole counted gate deadline expired")
         report["claims"].update(source_bound_counter_model_kernel_checked=True,
             reflected_normal_control_binding_soundness_kernel_checked=True,
             normal_control_and_resource_paths_composed=True, actual_finite_vm_tick_observations_passed=True,
@@ -356,8 +365,11 @@ def qualify(lean, output_directory, *, expected_head=None):
             same_run_complete_and_observed_heap_kernel_checked=True,
             actual_returned_loan_identities_kernel_checked=True,
             all_original_buffer_load_store_events_kernel_coupled=True,
+            every_memory_event_anchored_to_same_physical_walk=True,
+            every_memory_event_has_unique_physical_prefix_endpoints=True,
             complete_scalar_slots_and_physical_walk_indices_kernel_coupled=True)
         report.update(ok=True, status="passed" if expected_head is not None else "development_kernel_checked",
+                      elapsed_seconds=time.monotonic() - started,
                       broken_decrement_rejected_at_step_rank=True,
                       broken_backedge_rejected_at_binding_obligation=True,
                       broken_observed_counter_rejected_at_finite_witness=True,
@@ -365,7 +377,8 @@ def qualify(lean, output_directory, *, expected_head=None):
                       broken_metered_leaf_cost_rejected_at_cost_obligation=True,
                       broken_metered_input_range_rejected_at_counterexample=True)
     except Exception as error:
-        report.update(status="failed", error={"type": type(error).__name__, "message": str(error)})
+        report.update(status="failed", elapsed_seconds=time.monotonic() - started,
+                      error={"type": type(error).__name__, "message": str(error)})
         write_json(output / "report.json", report)
         raise
     write_json(output / "report.json", report)

@@ -221,10 +221,20 @@ def validate(source, observation):
     """Check complete observed events against their original instructions/edges."""
     import json
     from hepta import hia_program_runtime as runtime
-    from tools.hia_counted_call_cfg import capture
-    require(type(source) is dict and type(source.get("raw_core_text")) is str
-            and canonical(source) == canonical(capture(source["raw_core_text"].encode("utf-8"))),
-            "counted source observations no longer match the original checker")
+    if type(source) is dict and source.get("profile") == "reference-core-v8-nested-counted-call-cfg-control-v1":
+        from tools.hia_nested_counted_call_cfg import validate_source
+        validate_source(source)
+    elif type(source) is dict and source.get("profile") == "reference-core-v8-balanced-branch-callee-counted-call-cfg-control-v1":
+        from tools.hia_branch_callee_call_cfg import validate_source
+        validate_source(source)
+    elif type(source) is dict and source.get("profile") == "reference-core-v8-linear-callee-counted-call-cfg-control-v1":
+        from tools.hia_linear_callee_call_cfg import validate_source
+        validate_source(source)
+    else:
+        from tools.hia_counted_call_cfg import capture
+        require(type(source) is dict and type(source.get("raw_core_text")) is str
+                and canonical(source) == canonical(capture(source["raw_core_text"].encode("utf-8"))),
+                "counted source observations no longer match the original checker")
     require(observation.get("schema") == SCHEMA and observation.get("source") == source["source"]
             and observation.get("function") == source["resource_trace"]["function"]
             and observation.get("normal_execution_only") is True

@@ -14,6 +14,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 if __package__ in {None, ""}:
@@ -107,21 +108,26 @@ def theorem_dependencies(log):
     return result
 
 
-def run_lean(executable, source):
+def run_lean(executable, source, *, deadline=None):
     environment = dict(os.environ)
     environment.pop("LEAN_PATH", None)
     environment.pop("LEAN_SRC_PATH", None)
     environment["LEAN_SYSROOT"] = str(executable.parent.parent)
     command = [str(executable), str(source)]
+    seconds = 60 if deadline is None else min(60, deadline - time.monotonic())
+    if seconds <= 0:
+        return {"returncode": None, "timed_out": True, "stdout": "", "stderr": "", "command": command}
     try:
         completed = subprocess.run(command, cwd=source.parent, env=environment,
-                                   capture_output=True, text=True, timeout=60)
+                                   capture_output=True, text=True, timeout=seconds)
         result = {"returncode": completed.returncode, "timed_out": False,
                   "stdout": completed.stdout, "stderr": completed.stderr}
     except subprocess.TimeoutExpired as error:
         decode = lambda value: value.decode("utf-8", "replace") if isinstance(value, bytes) else value or ""
         result = {"returncode": None, "timed_out": True,
                   "stdout": decode(error.stdout), "stderr": decode(error.stderr)}
+    if deadline is not None and time.monotonic() > deadline:
+        result.update(returncode=None, timed_out=True)
     require(len(result["stdout"].encode()) + len(result["stderr"].encode()) <= 1 << 20,
             "Lean output budget exceeded")
     result["command"] = command

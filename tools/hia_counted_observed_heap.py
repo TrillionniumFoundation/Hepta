@@ -267,6 +267,28 @@ class _Sample:
                 "call_bindings": self.call_bindings,
                 "walk_proof": previous, "original_observation": identity(canonical(self.observation).encode())}
 
+def _checked_group(lines, name, group):
+    """Keep the original right-associated proposition with bounded syntax.
+
+    Each named suffix unfolds to the same remaining claims in the same order.
+    Only parser nesting is reduced; the original kernel checks every witness.
+    """
+    following = None
+    if len(group) > 8:
+        for offset in reversed(range(0, len(group), 8)):
+            part = group[offset:offset + 8] + ([] if following is None else [following])
+            claim, checked = name + "_claim_" + str(offset), name + "_checked_" + str(offset)
+            lines += ["def " + claim + " : Prop := " + " ∧ ".join("(" + kind + ")" for kind, _ in part),
+                      "theorem " + checked + " : " + claim + " :=",
+                      "  " + (part[0][1] if len(part) == 1 else "⟨" + ", ".join(proof for _, proof in part) + "⟩")]
+            following = claim, checked
+        lines += ["theorem " + name + " : " + following[0] + " := " + following[1]]
+    else:
+        proposition = " ∧ ".join("(" + kind + ")" for kind, _ in group) or "True"
+        proof = ("⟨" + ", ".join(value for _, value in group) + "⟩") if len(group) > 1 else group[0][1] if group else "True.intro"
+        lines += [f"theorem {name} : {proposition} :=", "  " + proof]
+
+
 def export(source, observations, *, complete_manifest=None):
     require(type(observations) is list and observations, "original physical observations are required")
     lines = [model_source(), "namespace HiaActualObservedHeap",
@@ -307,9 +329,7 @@ def export(source, observations, *, complete_manifest=None):
             groups["observed_same_run_complete_and_heap"].append((complete_type + " ∧ " + walk_type,
                 f"⟨HiaObservedVmComplete.sample_{index}_complete, {walk_proof}⟩"))
     for name, group in sorted(groups.items()):
-        proposition = " ∧ ".join("(" + kind + ")" for kind, _ in group) or "True"
-        proof = ("⟨" + ", ".join(value for _, value in group) + "⟩") if len(group) > 1 else group[0][1] if group else "True.intro"
-        lines += [f"theorem {name} : {proposition} :=", "  " + proof]
+        _checked_group(lines, name, group)
     lines += ["end HiaActualObservedHeap"]
     for theorem in sorted(MODEL_THEOREMS):
         lines.append("#print axioms HiaObservedResourceHeap." + theorem)

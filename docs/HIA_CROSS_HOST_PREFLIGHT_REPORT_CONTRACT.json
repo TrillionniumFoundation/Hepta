@@ -1,0 +1,283 @@
+{
+  "capture": {
+    "additional_properties": false,
+    "captures": [
+      "discovery-resources.json",
+      "native-tools.json",
+      "stdio-transcript.json",
+      "worker-manifest.json"
+    ],
+    "failed_or_incomplete_capture_is_never_acceptable": true,
+    "false_fields": [
+      "remote_source_verified",
+      "source_qualified",
+      "binary_build_provenance_attested",
+      "outer_owner_terminal_attested",
+      "production_deployed"
+    ],
+    "filename": "capture.json",
+    "required_fields": [
+      "binary_build_provenance_attested",
+      "candidate_sha256",
+      "captures",
+      "checks",
+      "close",
+      "configuration_sha256",
+      "controller_process",
+      "entrypoint_observed",
+      "full_contract_file_sha256",
+      "limits",
+      "local_identity",
+      "local_source_config_binary_unchanged",
+      "observer_sha256",
+      "original_preflight_sha256",
+      "outer_owner_terminal_attested",
+      "platform",
+      "production_deployed",
+      "remote_source",
+      "remote_source_verified",
+      "requires_remote_join",
+      "runtime_binary",
+      "schema",
+      "source_pair_sha256",
+      "source_qualified",
+      "status",
+      "transport_sha256"
+    ],
+    "schema": "hepta.hia.cross-host-controller-capture.v1",
+    "status": "captured",
+    "true_fields": [
+      "requires_remote_join",
+      "entrypoint_observed",
+      "local_source_config_binary_unchanged"
+    ]
+  },
+  "consumer_integration": {
+    "default_existing_qualify_branch_unchanged": true,
+    "explicit_non_claims": [
+      "production_deployed",
+      "installation_approved",
+      "binary_build_provenance_attested by capture/join",
+      "outer-owner terminal attested by its own running tool",
+      "whole Worker native",
+      "full platform or FP/SIMD ABI qualification"
+    ],
+    "new_mode_must_be_explicit": true,
+    "required_external_evidence": [
+      "original source-qualified v3 candidate and exact isolated probe config",
+      "independently reviewed whole-server contract and baseline contract",
+      "same-source native Mac full gate review and exact final binary",
+      "capture.json and all four exact capture files",
+      "cross-host.json and original verify JSON/stdout companions",
+      "actual capture-host original durable controller/request/stdin/exit/stdout/stderr records",
+      "actual source-host original durable controller/request/stdin/exit/stdout/stderr records",
+      "original owner timeout/nice/env/host/target/namespace binding and request_digest reproduced from original client parameters, including omitted nice=null",
+      "both original owner terminals exit0/complete/durable/nonce/request matching, no cancellation, no timeout, no truncated or missing logs",
+      "existing before-profile/legacy-observation restrictions and exact non-HIA policy equality",
+      "separate live-state/inflight recovery and maintenance admission; no inheritance from source or discovery receipt"
+    ],
+    "same_source_binding": [
+      "runtime commit/tree",
+      "hepta commit/tree",
+      "candidate/config/pair SHA",
+      "observer SHA",
+      "original preflight SHA and transport SHA",
+      "capture and source-role original-owner receipt SHA",
+      "whole-contract SHA",
+      "final Mac binary SHA and original build-gate receipt SHA"
+    ],
+    "schema_alone_grants_no_authority": true
+  },
+  "join": {
+    "additional_properties": false,
+    "false_fields": [
+      "binary_build_provenance_attested",
+      "outer_owner_terminal_attested",
+      "installation_approved",
+      "production_deployed"
+    ],
+    "filename": "cross-host.json",
+    "original_verify_json_and_stdout_decode_to_identical_original_document": true,
+    "original_verify_scope": "operator_supplied_captures",
+    "required_companion_files": {
+      "original-verify-stdout.json": "original_verify_stdout_sha256",
+      "original-verify.json": "original_verify_sha256"
+    },
+    "required_fields": [
+      "binary_build_provenance_attested",
+      "candidate_sha256",
+      "capture_sha256",
+      "captures",
+      "checks",
+      "close",
+      "configuration_sha256",
+      "controller_entrypoint_observed",
+      "controller_local_identity",
+      "controller_platform",
+      "controller_process",
+      "full_contract_file_sha256",
+      "installation_approved",
+      "limits",
+      "observer_sha256",
+      "original_preflight_sha256",
+      "original_verify_argv",
+      "original_verify_scope",
+      "original_verify_sha256",
+      "original_verify_stdout_sha256",
+      "outer_owner_terminal_attested",
+      "production_deployed",
+      "remote_source",
+      "remote_source_verified_before_and_after",
+      "resources",
+      "runtime_binary",
+      "runtime_replay_policy_sha256",
+      "schema",
+      "source_pair",
+      "source_pair_sha256",
+      "status"
+    ],
+    "schema": "hepta.hia.cross-host-source-observation.v1",
+    "status": "joined",
+    "true_fields": [
+      "remote_source_verified_before_and_after",
+      "controller_entrypoint_observed"
+    ]
+  },
+  "join_reverification": [
+    "original load_candidate before and after at original remote roots",
+    "original main verify with retained exact argv, original output bytes and original operator_supplied_captures origin",
+    "exact source-pinned Runtime mac_runtime_upgrade_policy.original_native_tools",
+    "exact source-pinned Runtime mac_runtime_upgrade_policy.original_manifest_and_pages",
+    "exact source-pinned Runtime mac_runtime_upgrade_policy.discovery",
+    "complete four-file captures, original manifest refs, every page and cursor, source and config SHA before/after",
+    "controller invocation and independent binary SHA, observed normal original EOF, same observer tool SHA across roles",
+    "only original initialize/tools-list/manifest-describe/issued-resource-read requests; no execution or mutation calls"
+  ],
+  "nested": {
+    "binary": {
+      "additional_properties": false,
+      "bytes": "positive int",
+      "ctime_ns": "nonnegative int",
+      "device": "nonnegative int",
+      "inode": "nonnegative int",
+      "link_count": 1,
+      "mode": "POSIX permission int, executable and not group/other writable",
+      "mtime_ns": "nonnegative int",
+      "path": "actual absolute native executable path on controller",
+      "required_fields": [
+        "bytes",
+        "ctime_ns",
+        "device",
+        "inode",
+        "link_count",
+        "mode",
+        "mtime_ns",
+        "path",
+        "sha256",
+        "uid"
+      ],
+      "sha256": "independently selected native executable SHA256",
+      "uid": "nonnegative int; capture bootstrap requires current uid or root"
+    },
+    "checks": {
+      "hia_tool_count": 12,
+      "required_fields": [
+        "tool_count",
+        "hia_tool_count",
+        "whole_server_catalog_sha256",
+        "hia_catalog_sha256"
+      ],
+      "tool_count": "must equal independently reviewed complete owner+HIA contract"
+    },
+    "close": {
+      "initial_budget_seconds": 10,
+      "normal_close_duration_seconds": "finite 0..10; includes actual stdout EOF. Original terminate/kill cleanup makes capture unacceptable.",
+      "normal_exit": true,
+      "required_fields": [
+        "initial_budget_seconds",
+        "waits",
+        "stdout_eof",
+        "unconsumed_non_whitespace_bytes",
+        "normal_exit",
+        "unconsumed_bytes",
+        "unconsumed_sha256",
+        "normal_close_duration_seconds"
+      ],
+      "stdout_eof": true,
+      "unconsumed_non_whitespace_bytes": 0,
+      "waits": "exactly one original process.wait(timeout=10), timed_out=false, exit_code=0, finite duration"
+    },
+    "controller_process": {
+      "argv": [
+        "actual binary path",
+        "mcp",
+        "--runtime-config",
+        "actual pinned controller config path"
+      ],
+      "cwd": "actual local Runtime checkout root",
+      "pid": "actual started MCP subprocess PID, not the installed service PID",
+      "required_fields": [
+        "argv",
+        "cwd",
+        "pid"
+      ]
+    },
+    "limits": {
+      "initial_eof_seconds": 10,
+      "mcp_request_seconds": 60,
+      "resource_page_bytes": 65536,
+      "resource_pages": 512,
+      "resource_references": 64,
+      "resource_total_bytes": 8388608
+    },
+    "limits_note": "mcp_request_seconds is original CLI 1..3600 with default60; all other bounds fixed. Outer durable-owner deadline is separately retained, never renewed here.",
+    "local_identity": {
+      "required_fields": [
+        "sources",
+        "worker_inventory_sha256",
+        "configuration_sha256",
+        "worker_profile_sha256",
+        "transport_sha256"
+      ],
+      "sources": {
+        "changes": [],
+        "clean": true,
+        "commit_and_tree": "exact Git identities matching the source pair and original source-host trees",
+        "each_source_fields": [
+          "root",
+          "commit",
+          "tree",
+          "clean",
+          "changes"
+        ],
+        "required_fields": [
+          "hepta",
+          "runtime"
+        ],
+        "root": "absolute local Git root, never rewritten to original remote root"
+      }
+    },
+    "platform": {
+      "required_fields": [
+        "system",
+        "machine"
+      ],
+      "values": "actual platform.system() and platform.machine(); Mac consumer must require Darwin/arm64 explicitly"
+    },
+    "remote_source": "original candidate.source bytes as JSON values; original root/commit/clean/changes unchanged",
+    "resources": {
+      "max_reference_count": 64,
+      "max_total_bytes": 8388608,
+      "max_total_pages": 512,
+      "required_fields": [
+        "resource_count",
+        "reference_count",
+        "total_pages",
+        "total_bytes"
+      ]
+    }
+  },
+  "original_preflight_unchanged_sha256": "9e505ef39697fb3f27e05e01e6f363a567c3f0bf90c363e3aaee771741ce709e",
+  "schema": "hepta.hia.cross-host-report-contract.v1",
+  "status": "implementation_contract_pending_tests_and_review"
+}

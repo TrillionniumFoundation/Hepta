@@ -1,0 +1,47 @@
+name: HIA cross-host preflight role controls
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  cross-host-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Hepta controls
+        uses: actions/checkout@v4
+        with:
+          path: hepta-source
+          persist-credentials: false
+      - name: Checkout the fixed Runtime contract and replay policy
+        uses: actions/checkout@v4
+        with:
+          repository: TrillionniumFoundation/hepta-runtime
+          ref: 39a230c0a6db3e6beb67bfb8ac4a153d3ba7a1d5
+          path: runtime-source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Install the existing schema comparison dependency
+        run: python -m pip install jsonschema==4.26.0
+      - name: Run complete capture and join role controls
+        working-directory: hepta-source
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir "$RUNNER_TEMP/hia-cross-host-preflight"
+          python -I -B tests/hia_cross_host_preflight_integration.py \
+            --runtime-checkout "$GITHUB_WORKSPACE/runtime-source" \
+            --runtime-revision 39a230c0a6db3e6beb67bfb8ac4a153d3ba7a1d5 \
+            --report "$RUNNER_TEMP/hia-cross-host-preflight/controls-report.json" \
+            2>&1 | tee "$RUNNER_TEMP/hia-cross-host-preflight/controls.log"
+      - name: Preserve the original control result and log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-cross-host-preflight-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-cross-host-preflight
+          if-no-files-found: error
+          retention-days: 7

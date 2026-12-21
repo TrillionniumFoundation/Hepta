@@ -1,0 +1,761 @@
+{
+  "schema": "hepta.hia.program.v8",
+  "module": "actual_call_cfg_mutable",
+  "functions": [
+    {
+      "name": "swapped_leaf_inner",
+      "params": [
+        {
+          "name": "left",
+          "type": "mutbuf"
+        },
+        {
+          "name": "right",
+          "type": "mutbuf"
+        },
+        {
+          "name": "index",
+          "type": "usize"
+        },
+        {
+          "name": "byte",
+          "type": "u8"
+        }
+      ],
+      "returns": [
+        "mutbuf",
+        "mutbuf"
+      ],
+      "effects": [
+        "write",
+        "trap"
+      ],
+      "entry": "entry",
+      "blocks": [
+        {
+          "id": "entry",
+          "params": [
+            {
+              "name": "left",
+              "type": "mutbuf"
+            },
+            {
+              "name": "right",
+              "type": "mutbuf"
+            },
+            {
+              "name": "index",
+              "type": "usize"
+            },
+            {
+              "name": "byte",
+              "type": "u8"
+            }
+          ],
+          "ops": [
+            {
+              "op": "borrow.mut",
+              "args": [
+                "left"
+              ],
+              "out": [
+                {
+                  "name": "temporary",
+                  "type": "mutbuf"
+                }
+              ],
+              "attrs": {}
+            },
+            {
+              "op": "buffer.store",
+              "args": [
+                "temporary",
+                "index",
+                "byte"
+              ],
+              "out": [],
+              "attrs": {}
+            },
+            {
+              "op": "loan.end",
+              "args": [
+                "temporary"
+              ],
+              "out": [],
+              "attrs": {}
+            },
+            {
+              "op": "borrow.mut",
+              "args": [
+                "left"
+              ],
+              "out": [
+                {
+                  "name": "left_result",
+                  "type": "mutbuf"
+                }
+              ],
+              "attrs": {}
+            }
+          ],
+          "term": {
+            "op": "ret",
+            "values": [
+              "right",
+              "left_result"
+            ]
+          }
+        }
+      ],
+      "return_loans": [
+        "right",
+        "left"
+      ]
+    },
+    {
+      "name": "swapped_leaf",
+      "params": [
+        {
+          "name": "left",
+          "type": "mutbuf"
+        },
+        {
+          "name": "right",
+          "type": "mutbuf"
+        },
+        {
+          "name": "index",
+          "type": "usize"
+        },
+        {
+          "name": "byte",
+          "type": "u8"
+        }
+      ],
+      "returns": [
+        "mutbuf",
+        "mutbuf"
+      ],
+      "effects": [
+        "write",
+        "trap"
+      ],
+      "entry": "entry",
+      "blocks": [
+        {
+          "id": "entry",
+          "params": [
+            {
+              "name": "left",
+              "type": "mutbuf"
+            },
+            {
+              "name": "right",
+              "type": "mutbuf"
+            },
+            {
+              "name": "index",
+              "type": "usize"
+            },
+            {
+              "name": "byte",
+              "type": "u8"
+            }
+          ],
+          "ops": [
+            {
+              "op": "call",
+              "args": [
+                "left",
+                "right",
+                "index",
+                "byte"
+              ],
+              "out": [
+                {
+                  "name": "returned_0",
+                  "type": "mutbuf"
+                },
+                {
+                  "name": "returned_1",
+                  "type": "mutbuf"
+                }
+              ],
+              "attrs": {
+                "function": "swapped_leaf_inner"
+              }
+            }
+          ],
+          "term": {
+            "op": "ret",
+            "values": [
+              "returned_0",
+              "returned_1"
+            ]
+          }
+        }
+      ],
+      "return_loans": [
+        "right",
+        "left"
+      ]
+    },
+    {
+      "name": "loop_mutable_returns",
+      "params": [
+        {
+          "name": "count",
+          "type": "usize"
+        }
+      ],
+      "returns": [
+        "u8"
+      ],
+      "effects": [
+        "alloc",
+        "read",
+        "write",
+        "trap"
+      ],
+      "entry": "entry",
+      "blocks": [
+        {
+          "id": "entry",
+          "params": [
+            {
+              "name": "count",
+              "type": "usize"
+            }
+          ],
+          "ops": [
+            {
+              "op": "const",
+              "args": [],
+              "out": [
+                {
+                  "name": "e_size",
+                  "type": "usize"
+                }
+              ],
+              "attrs": {
+                "value": 1
+              }
+            },
+            {
+              "op": "const",
+              "args": [],
+              "out": [
+                {
+                  "name": "e_index",
+                  "type": "usize"
+                }
+              ],
+              "attrs": {
+                "value": 0
+              }
+            },
+            {
+              "op": "const",
+              "args": [],
+              "out": [
+                {
+                  "name": "e_one",
+                  "type": "usize"
+                }
+              ],
+              "attrs": {
+                "value": 1
+              }
+            },
+            {
+              "op": "const",
+              "args": [],
+              "out": [
+                {
+                  "name": "e_zero",
+                  "type": "usize"
+                }
+              ],
+              "attrs": {
+                "value": 0
+              }
+            },
+            {
+              "op": "const",
+              "args": [],
+              "out": [
+                {
+                  "name": "e_initial",
+                  "type": "u8"
+                }
+              ],
+              "attrs": {
+                "value": 9
+              }
+            },
+            {
+              "op": "const",
+              "args": [],
+              "out": [
+                {
+                  "name": "e_forty_three",
+                  "type": "u8"
+                }
+              ],
+              "attrs": {
+                "value": 43
+              }
+            },
+            {
+              "op": "const",
+              "args": [],
+              "out": [
+                {
+                  "name": "e_seventy_one",
+                  "type": "u8"
+                }
+              ],
+              "attrs": {
+                "value": 71
+              }
+            },
+            {
+              "op": "buffer.new",
+              "args": [
+                "e_size"
+              ],
+              "out": [
+                {
+                  "name": "e_left_owner",
+                  "type": "buffer"
+                }
+              ],
+              "attrs": {}
+            },
+            {
+              "op": "borrow.mut",
+              "args": [
+                "e_left_owner"
+              ],
+              "out": [
+                {
+                  "name": "e_left",
+                  "type": "mutbuf"
+                }
+              ],
+              "attrs": {}
+            },
+            {
+              "op": "buffer.store",
+              "args": [
+                "e_left",
+                "e_index",
+                "e_initial"
+              ],
+              "out": [],
+              "attrs": {}
+            },
+            {
+              "op": "buffer.new",
+              "args": [
+                "e_size"
+              ],
+              "out": [
+                {
+                  "name": "e_right_owner",
+                  "type": "buffer"
+                }
+              ],
+              "attrs": {}
+            },
+            {
+              "op": "borrow.mut",
+              "args": [
+                "e_right_owner"
+              ],
+              "out": [
+                {
+                  "name": "e_right",
+                  "type": "mutbuf"
+                }
+              ],
+              "attrs": {}
+            },
+            {
+              "op": "buffer.store",
+              "args": [
+                "e_right",
+                "e_index",
+                "e_initial"
+              ],
+              "out": [],
+              "attrs": {}
+            }
+          ],
+          "term": {
+            "op": "jump",
+            "target": "header",
+            "args": [
+              "e_left_owner",
+              "e_left",
+              "e_right_owner",
+              "e_right",
+              "count",
+              "e_index",
+              "e_one",
+              "e_zero",
+              "e_initial",
+              "e_forty_three",
+              "e_seventy_one"
+            ]
+          }
+        },
+        {
+          "id": "header",
+          "params": [
+            {
+              "name": "h_left_owner",
+              "type": "buffer"
+            },
+            {
+              "name": "h_left",
+              "type": "mutbuf"
+            },
+            {
+              "name": "h_right_owner",
+              "type": "buffer"
+            },
+            {
+              "name": "h_right",
+              "type": "mutbuf"
+            },
+            {
+              "name": "h_remaining",
+              "type": "usize"
+            },
+            {
+              "name": "h_index",
+              "type": "usize"
+            },
+            {
+              "name": "h_one",
+              "type": "usize"
+            },
+            {
+              "name": "h_zero",
+              "type": "usize"
+            },
+            {
+              "name": "h_initial",
+              "type": "u8"
+            },
+            {
+              "name": "h_forty_three",
+              "type": "u8"
+            },
+            {
+              "name": "h_seventy_one",
+              "type": "u8"
+            }
+          ],
+          "ops": [
+            {
+              "op": "compare.lt",
+              "args": [
+                "h_zero",
+                "h_remaining"
+              ],
+              "out": [
+                {
+                  "name": "h_more",
+                  "type": "bool"
+                }
+              ],
+              "attrs": {}
+            }
+          ],
+          "term": {
+            "op": "branch",
+            "cond": "h_more",
+            "then": {
+              "target": "body",
+              "args": [
+                "h_left_owner",
+                "h_left",
+                "h_right_owner",
+                "h_right",
+                "h_remaining",
+                "h_index",
+                "h_one",
+                "h_zero",
+                "h_initial",
+                "h_forty_three",
+                "h_seventy_one"
+              ]
+            },
+            "else": {
+              "target": "finish",
+              "args": [
+                "h_left_owner",
+                "h_left",
+                "h_right_owner",
+                "h_right",
+                "h_index"
+              ]
+            }
+          }
+        },
+        {
+          "id": "body",
+          "params": [
+            {
+              "name": "b_left_owner",
+              "type": "buffer"
+            },
+            {
+              "name": "b_left",
+              "type": "mutbuf"
+            },
+            {
+              "name": "b_right_owner",
+              "type": "buffer"
+            },
+            {
+              "name": "b_right",
+              "type": "mutbuf"
+            },
+            {
+              "name": "b_remaining",
+              "type": "usize"
+            },
+            {
+              "name": "b_index",
+              "type": "usize"
+            },
+            {
+              "name": "b_one",
+              "type": "usize"
+            },
+            {
+              "name": "b_zero",
+              "type": "usize"
+            },
+            {
+              "name": "b_initial",
+              "type": "u8"
+            },
+            {
+              "name": "b_forty_three",
+              "type": "u8"
+            },
+            {
+              "name": "b_seventy_one",
+              "type": "u8"
+            }
+          ],
+          "ops": [
+            {
+              "op": "call",
+              "args": [
+                "b_left",
+                "b_right",
+                "b_index",
+                "b_initial"
+              ],
+              "out": [
+                {
+                  "name": "b_from_right",
+                  "type": "mutbuf"
+                },
+                {
+                  "name": "b_from_left",
+                  "type": "mutbuf"
+                }
+              ],
+              "attrs": {
+                "function": "swapped_leaf"
+              }
+            },
+            {
+              "op": "buffer.store",
+              "args": [
+                "b_from_right",
+                "b_index",
+                "b_forty_three"
+              ],
+              "out": [],
+              "attrs": {}
+            },
+            {
+              "op": "buffer.store",
+              "args": [
+                "b_from_left",
+                "b_index",
+                "b_seventy_one"
+              ],
+              "out": [],
+              "attrs": {}
+            },
+            {
+              "op": "loan.end",
+              "args": [
+                "b_from_left"
+              ],
+              "out": [],
+              "attrs": {}
+            },
+            {
+              "op": "loan.end",
+              "args": [
+                "b_from_right"
+              ],
+              "out": [],
+              "attrs": {}
+            },
+            {
+              "op": "int.sub.wrap",
+              "args": [
+                "b_remaining",
+                "b_one"
+              ],
+              "out": [
+                {
+                  "name": "b_remaining_next",
+                  "type": "usize"
+                }
+              ],
+              "attrs": {}
+            }
+          ],
+          "term": {
+            "op": "jump",
+            "target": "header",
+            "args": [
+              "b_left_owner",
+              "b_left",
+              "b_right_owner",
+              "b_right",
+              "b_remaining_next",
+              "b_index",
+              "b_one",
+              "b_zero",
+              "b_initial",
+              "b_forty_three",
+              "b_seventy_one"
+            ]
+          }
+        },
+        {
+          "id": "finish",
+          "params": [
+            {
+              "name": "f_left_owner",
+              "type": "buffer"
+            },
+            {
+              "name": "f_left",
+              "type": "mutbuf"
+            },
+            {
+              "name": "f_right_owner",
+              "type": "buffer"
+            },
+            {
+              "name": "f_right",
+              "type": "mutbuf"
+            },
+            {
+              "name": "f_index",
+              "type": "usize"
+            }
+          ],
+          "ops": [
+            {
+              "op": "buffer.load",
+              "args": [
+                "f_left",
+                "f_index"
+              ],
+              "out": [
+                {
+                  "name": "f_left_byte",
+                  "type": "u8"
+                }
+              ],
+              "attrs": {}
+            },
+            {
+              "op": "buffer.load",
+              "args": [
+                "f_right",
+                "f_index"
+              ],
+              "out": [
+                {
+                  "name": "f_right_byte",
+                  "type": "u8"
+                }
+              ],
+              "attrs": {}
+            },
+            {
+              "op": "loan.end",
+              "args": [
+                "f_right"
+              ],
+              "out": [],
+              "attrs": {}
+            },
+            {
+              "op": "loan.end",
+              "args": [
+                "f_left"
+              ],
+              "out": [],
+              "attrs": {}
+            },
+            {
+              "op": "owner.drop",
+              "args": [
+                "f_right_owner"
+              ],
+              "out": [],
+              "attrs": {}
+            },
+            {
+              "op": "owner.drop",
+              "args": [
+                "f_left_owner"
+              ],
+              "out": [],
+              "attrs": {}
+            },
+            {
+              "op": "int.sub.wrap",
+              "args": [
+                "f_left_byte",
+                "f_right_byte"
+              ],
+              "out": [
+                {
+                  "name": "f_answer",
+                  "type": "u8"
+                }
+              ],
+              "attrs": {}
+            }
+          ],
+          "term": {
+            "op": "ret",
+            "values": [
+              "f_answer"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "exports": [
+    "loop_mutable_returns"
+  ]
+}
