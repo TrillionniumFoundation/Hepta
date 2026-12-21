@@ -35,7 +35,9 @@ def _snapshot_source_fixture():
         shadow.mkdir(parents=True)
         for name in ("Cargo.toml", "Cargo.lock"):
             (shadow / name).write_bytes((ROOT / "rust/hia-core-shadow" / name).read_bytes())
-        with patch.object(contract, "SOURCE_FILES", ("tools/helper.py",)):
+        with (patch.object(contract, "SOURCE_FILES", ("tools/helper.py",)),
+              patch.object(contract, "CURRENT_MODULE_FILES", ()),
+              patch.object(contract, "CURRENT_MODULE_DIRECTORIES", ("hepta", "tools"))):
             # Raw contract whitespace is deliberately distinct from the
             # generator's default. Its exact bytes must bind the snapshot.
             raw = json.dumps(contract.support_contract(root), sort_keys=True).encode() + b"\r\n"
@@ -356,8 +358,7 @@ class SelfhostContractTests(unittest.TestCase):
         declared = validate_contract()["source_identity"]["files"]
         # The public freeze reads its own explicit inventory. A newly declared
         # selfhost helper must be present there before a release can be locked.
-        self.assertEqual(set(BOOTSTRAP_FILES) - {CONTRACT_PATH},
-                         {name for name in declared if not name.startswith("hepta/")})
+        self.assertEqual(set(BOOTSTRAP_FILES) - {CONTRACT_PATH}, set(declared))
 
     def test_contract_binds_support_and_complete_seed_source_closure(self):
         contract = validate_contract()
