@@ -182,7 +182,7 @@ def pinned_scheduling(manifest_path, kind, namespace):
 
 
 def _manifest_environment():
-    return {key: value for key, value in os.environ.items()
+    return {key: os.environ[key] for key in os.environ
             if key.startswith("HEPTA_HIA_") and key.endswith("_MANIFEST")}
 
 
