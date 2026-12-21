@@ -56,10 +56,13 @@ class ControllerInstallToolsKernelTests(unittest.TestCase):
         from tools.qualify_hia_selfhost import compile_stage, invoke
         cls.temporary = tempfile.TemporaryDirectory(prefix='hia-controller-install-tools-')
         cls.folder = Path(cls.temporary.name)
-        cls.build = build(cls.folder / 'build')
+        # A retained test destination still requires the original fresh build;
+        # build() refuses an existing output instead of reusing prior products.
+        build_output = Path(os.environ.get('HIA_TEST_CONTROLLER_INSTALL_TOOLS_OUTPUT', str(cls.folder / 'build')))
+        cls.build = build(build_output)
         cls.app = Path(cls.build['products']['hia-release']['path'])
         cls.pack = Path(cls.build['products']['hia-directory-package-build']['path'])
-        compiled = cls.folder / 'build/compiled'
+        compiled = build_output / 'compiled'
         compiler = compiled / 'B2.image.bin'
         images = {}
         for name in ('release_selection_policy', 'release_selection_packer'):

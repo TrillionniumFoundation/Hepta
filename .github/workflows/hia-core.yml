@@ -1331,7 +1331,12 @@ jobs:
           HEPTA_HIA_RELEASE_SELECTION_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_RELEASE_SELECTION_OBSERVATIONS: ${{ runner.temp }}/hia-release-selection
       - name: Native controller installation tools and directory capability controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_controller_install_tools.ControllerInstallToolsKernelTests
+        run: |
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_controller_install_tools.ControllerInstallToolsKernelTests
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_subprocess
+        env:
+          HIA_TEST_CONTROLLER_INSTALL_TOOLS_OUTPUT: ${{ runner.temp }}/hia-controller-install-tools
+          HIA_TEST_SUBPROCESS_EXE: ${{ runner.temp }}/hia-controller-install-tools/packed/hia-subprocess
       - name: Native retained retirement and real resource release controls
         run: |
           python -B - <<'PYRETIREMENT'
