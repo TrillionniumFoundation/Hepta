@@ -327,11 +327,61 @@ class SlotStatusCases:
 
 
 class SlotStatusSourceTests(SlotStatusCases, unittest.TestCase):
+    def _restore_legacy_verify_input(self, tool):
+        """Project only the pinned equivalent input schema for historical checks."""
+        tool = deepcopy(tool)
+        if tool["name"] != "hia_verify":
+            return tool
+        # Canonical JSON preserves JSON types: false is not the integer zero.
+        # Check every field before hiding this one representation-only change.
+        self.assertEqual(sha256(canonical(tool["inputSchema"])).hexdigest(),
+                         "c961fadbcae82134db7c8a24f60b2fc64f19e2f752c8428e2289007053dd526f")
+        raw = (ROOT / "tests/fixtures/hia_verify_input_legacy.schema.json").read_bytes()
+        self.assertEqual(len(raw), 20106)
+        self.assertEqual(sha256(raw).hexdigest(),
+                         "420ebc3b1b75ebfd139595c26e899d0de4587cf1344023976667a88ca96d2e97")
+        tool["inputSchema"] = json.loads(raw)
+        return tool
+
+    def test_history_input_projection_refuses_constraint_drift(self):
+        catalog = json.loads((ROOT / "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json").read_bytes())
+        original = next(tool for tool in catalog["tools"] if tool["name"] == "hia_verify")
+        before = canonical(original)
+        restored = self._restore_legacy_verify_input(original)
+        self.assertEqual(canonical(original), before)
+        self.assertIsNot(restored, original)
+        variants = []
+        bad = deepcopy(original)
+        bad["inputSchema"]["required"].remove("base_program")
+        variants.append(("required", bad))
+        bad = deepcopy(original)
+        bad["inputSchema"]["oneOf"][0]["properties"]["claims"]["items"]["enum"].append("unknown")
+        variants.append(("claims", bad))
+        bad = deepcopy(original)
+        bad["inputSchema"]["additionalProperties"] = 0
+        variants.append(("boolean_type", bad))
+        for field, bad in variants:
+            with self.subTest(field=field), self.assertRaises(AssertionError):
+                self._restore_legacy_verify_input(bad)
+        self.assertEqual(canonical(original), before)
+
+    def test_history_input_projection_refuses_changed_legacy_bytes(self):
+        catalog = json.loads((ROOT / "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json").read_bytes())
+        original = next(tool for tool in catalog["tools"] if tool["name"] == "hia_verify")
+        raw = (ROOT / "tests/fixtures/hia_verify_input_legacy.schema.json").read_bytes()
+        self.assertTrue(raw.endswith(b"\n"))
+        for label, changed in (("extra_byte", raw + b"\n"),
+                               ("same_length_whitespace", raw[:-1] + b" ")):
+            with self.subTest(change=label), patch.object(Path, "read_bytes", return_value=changed):
+                with self.assertRaises(AssertionError):
+                    self._restore_legacy_verify_input(original)
+
     def test_original_tool_objects_and_private_ordinal_are_preserved(self):
         from hepta.hia_agent_journal_native import TOOLS
         catalog = json.loads((ROOT / "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json").read_bytes())
         self.assertEqual(len(catalog["tools"]), 12)
-        original_tools = deepcopy(catalog["tools"][:11])
+        original_tools = [self._restore_legacy_verify_input(tool)
+                          for tool in catalog["tools"][:11]]
         # The source-object extension has an explicit selected branch. Restore
         # only its complete original else and exact appended descriptions so
         # the same historical object hash still guards all default contracts.

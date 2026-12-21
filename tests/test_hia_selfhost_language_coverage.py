@@ -1311,7 +1311,11 @@ class SelfhostLanguageSourceTests(unittest.TestCase):
         self.assertEqual(set(manifest["input_opcodes_by_output"]["selfhost_exec"]),
                          set(INPUT_OPCODES) | set(ELF_OWNED_OPCODES))
         self.assertIn("select", manifest["input_opcodes"])
-        self.assertEqual(manifest["general_core_opcode_count"], 54)
+        self.assertEqual(manifest["general_core_opcode_count"], 60)
+        self.assertEqual(manifest["general_core_opcodes_outside_profile"], [
+            "f64.add.rne.checked", "f64.div.rne.checked", "f64.from_bits.checked",
+            "f64.mul.rne.checked", "f64.sqrt.rne.checked", "f64.to_bits",
+        ])
         self.assertFalse(manifest["claims"]["whole_HIA_language_self_hosted"])
         self.assertFalse(manifest["claims"]["compiler_correctness_formally_proved"])
 
