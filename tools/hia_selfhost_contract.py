@@ -32,6 +32,7 @@ SOURCE_FILES = (
     'tests/test_hia_module_interface.py',
     'tests/test_hia_optimization_scalar_cfg.py',
     'tests/test_hia_optimization_scalar_agent.py',
+    'tests/test_hia_optimization_scalar_llvm.py',
     'tools/qualify_hia_selfhost_u32_move.py',
     'tests/test_hia_selfhost_u32_move.py',
     'tools/qualify_hia_source_u32_arithmetic.py',

@@ -31,8 +31,25 @@ def locate_diagnostic(error, locations, source_name):
         matching = [row for row in matching if row.get("block") == context["block"]]
     kind = context.get("kind")
     if kind == "duplicate_definition":
-        candidates = [row for row in matching if row["kind"] == "value_definition"
-                      and row.get("value") == context.get("value")]
+        # The checker stops at the first repeated SSA definition. A later
+        # third definition must not move that refusal forward in the source.
+        # Function parameters describe the entry signature, not an additional
+        # block definition; (*) does introduce the corresponding block values.
+        # Use structural function paths so a repeated function spelling cannot
+        # join two independent definition inventories.
+        seen_functions, candidates = set(), []
+        for row in locations:
+            if (row["kind"] not in {"value_definition", "expanded_value_definition"}
+                    or row.get("function") != context.get("function")
+                    or row.get("value") != context.get("value")):
+                continue
+            function_path, separator, _ = row["path"].partition("/blocks/")
+            if not separator:
+                continue
+            if function_path in seen_functions and row.get("block") == context.get("block"):
+                candidates = [row]
+                break
+            seen_functions.add(function_path)
     elif kind == "instruction":
         suffix = "/ops/" + str(context["operation"])
         candidates = [row for row in matching if row["kind"] == kind and row["path"].endswith(suffix)]
@@ -40,10 +57,17 @@ def locate_diagnostic(error, locations, source_name):
         candidates = [row for row in matching if row["kind"] == kind]
     if not candidates:
         return {"core_location": deepcopy(context)}
-    primary = candidates[-1] if kind == "duplicate_definition" else candidates[0]
+    primary = candidates[0]
     related_names = set(getattr(error, "related_values", ()))
-    related = [deepcopy(row) for row in locations
-               if row["kind"] == "value_definition" and row.get("value") in related_names
+    related_locations = locations
+    related_kinds = {"value_definition"}
+    if kind == "duplicate_definition":
+        function_path = primary["path"].split("/blocks/", 1)[0] + "/"
+        related_locations = [row for row in locations[:locations.index(primary)]
+                             if row["path"].startswith(function_path)]
+        related_kinds.add("expanded_value_definition")
+    related = [deepcopy(row) for row in related_locations
+               if row["kind"] in related_kinds and row.get("value") in related_names
                and row.get("function") == context.get("function") and row != primary]
     return {"source_name": _source_name(source_name), "line": primary["line"],
             "column": primary["column"], "span": deepcopy(primary),

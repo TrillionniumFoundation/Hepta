@@ -24,7 +24,7 @@ jobs:
         run: >-
           python -B tools/run_hia_unittest_gate.py
           tests.test_hia_optimization_scalar_cfg
-          tests.test_hia_optimization_agent
+          tests.test_hia_optimization_scalar_agent
       - name: Replay every retained abstract model and its axiom dependencies
         env:
           HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}

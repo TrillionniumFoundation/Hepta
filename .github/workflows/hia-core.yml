@@ -330,13 +330,14 @@ jobs:
         run: python -B tools/check_hia_caller_inventory.py --report "$RUNNER_TEMP/hia-caller-inventory.json"
       - name: Complete agent tool discovery and independent native proof requests
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_tool_discovery
-      - name: Original build and execution deadlines
+      - name: Original build, execution deadlines and optimized LLVM consumers
         run: |
           python -B - <<'PY'
           import unittest
           names = (
               'tests.test_hia_program_native',
               'tests.test_hia_program_native_review',
+              'tests.test_hia_optimization_scalar_llvm',
               'tests.test_hia_agent_runner_deadline',
               'tests.test_hia_agent_runner_sealed',
               'tests.test_hia_agent_native_transport_pagination',

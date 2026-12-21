@@ -70,6 +70,86 @@ end
         self.assertEqual(diagnostic["line"],6)
         self.assertTrue(any(r.get("value")=="reader" and r["line"]==5 for r in diagnostic["related"]))
 
+    def test_repeated_definition_points_to_first_refused_definition_not_later_copies(self):
+        source = """hia-asm.v1 hepta.hia.program.v9 repeated
+fn f(x:u8) -> (u8) effects() entry(start)
+block start(x:u8)
+  duplicate:u8 = const() {"value":1}
+  duplicate:u8 = const() {"value":2}
+  duplicate:u8 = const() {"value":3}
+  ret(duplicate)
+end
+"""
+        for wire in (source, source.replace("hia-asm.v1", "hia-asm.v2").replace("\n", "\r\n")):
+            with self.subTest(header=wire.splitlines()[0]):
+                diagnostic = diagnose_assembly(wire)["diagnostic"]
+                self.assertEqual(diagnostic["code"], "E_HIA_SSA")
+                self.assertEqual(diagnostic["line"], 5)
+                self.assertEqual(diagnostic["span"]["path"], "/functions/0/blocks/0/ops/1/out/0")
+                self.assertEqual([row["line"] for row in diagnostic["related"]], [4])
+                raw = wire.encode()
+                span = diagnostic["span"]
+                self.assertEqual(raw[span["byte_start"]:span["byte_end"]], b"duplicate")
+
+    def test_duplicate_definition_keeps_block_and_expanded_entry_origins(self):
+        sources = (
+            ("""hia-asm.v2 hepta.hia.program.v9 repeated_entry
+fn f(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  x:u8 = const 1
+  x:u8 = const 2
+  ret(x)
+end
+""", 4, "/functions/0/blocks/0/ops/0/out/0", {2, 3}),
+            ("""hia-asm.v2 hepta.hia.program.v9 repeated_block
+fn f(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  duplicate:u8 = const 1
+  jump next(duplicate)
+block next(duplicate:u8)
+  duplicate:u8 = const 2
+  ret(duplicate)
+end
+""", 6, "/functions/0/blocks/1/params/0", {4}),
+            ("""hia-asm.v2 hepta.hia.program.v9 repeated_expansion
+fn f(x:u8) -> (u8) effects() entry(start)
+block earlier(y:u8)
+  x:u8 = const 1
+  jump start(x)
+block start(*)
+  ret(x)
+end
+""", 6, "/functions/0/blocks/1/params/0", {2, 4}),
+        )
+        for source, line, path, origins in sources:
+            with self.subTest(path=path):
+                diagnostic = diagnose_assembly(source)["diagnostic"]
+                self.assertEqual(diagnostic["code"], "E_HIA_SSA")
+                self.assertEqual(diagnostic["line"], line)
+                self.assertEqual(diagnostic["span"]["path"], path)
+                self.assertEqual({row["line"] for row in diagnostic["related"]}, origins)
+
+    def test_repeated_function_spelling_does_not_merge_definition_inventories(self):
+        source = """hia-asm.v2 hepta.hia.program.v9 repeated_function
+fn f(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  duplicate:u8 = const 1
+  ret(duplicate)
+end
+fn f(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  duplicate:u8 = const 2
+  duplicate:u8 = const 3
+  duplicate:u8 = const 4
+  ret(duplicate)
+end
+"""
+        diagnostic = diagnose_assembly(source)["diagnostic"]
+        self.assertEqual(diagnostic["code"], "E_HIA_SSA")
+        self.assertEqual(diagnostic["line"], 10)
+        self.assertEqual(diagnostic["span"]["path"], "/functions/1/blocks/0/ops/1/out/0")
+        self.assertEqual([row["line"] for row in diagnostic["related"]], [9])
+
 
     def test_complete_large_map_pages_include_wire_overhead(self):
         from hepta.hia_agent_store import wire
