@@ -203,16 +203,16 @@ theorem swapName_injective (a b : Nat) : Injective (swapName a b) := by
 def instruction_lines(row, before, after, previous, following, prefix):
     lines, current = [], previous
     by_name = {c["name"]: c for c in row["before"]}
-    # All states are retained literal lists. Reduce bounded quantifiers using
-    # only the list rules, then let the kernel check the finite proposition.
-    # General simp otherwise revisits every imported capability theorem for
-    # each static instruction in a composed physical witness.
-    finite = ", List.forall_mem_cons, List.forall_mem_nil]; decide"
+    # Introduce each retained list element explicitly. The kernel still
+    # checks every closed head condition; no simplifier traversal is needed.
+    finite = "(List.forall_mem_nil _)"
+    for _ in row["before"]:
+        finite = "(List.forall_mem_cons.mpr ⟨by decide, " + finite + "⟩)"
     for n, access in enumerate(row["accesses"]):
         name = prefix + "_access_" + str(n)
         lines += ["theorem " + name + " : Access " + before + " " + cap(by_name[access["name"]]) +
                   " " + str(access["write"]).lower() + " := by",
-                  "  simp only [Access, Childless, " + before + finite]
+                  "  exact ⟨by decide, by decide, " + finite + "⟩"]
         current = "(" + MODEL + "Trace.instruction " + current + " (" + MODEL + "Step.access " + name + "))"
     transition = row["transition"]
     if transition == "none":
@@ -223,7 +223,7 @@ def instruction_lines(row, before, after, previous, following, prefix):
     if transition == "allocate":
         lines += ["  exact",
                   "    (" + MODEL + "Step.allocate (caps := " + before + ") (name := " + str(row["output"]) +
-                  ") (kind := 0) (by simp only [Fresh, " + before + finite + ") (by decide))"]
+                  ") (kind := 0) " + finite + " (by decide))"]
     elif transition == "borrow":
         source = by_name[row["source"]]
         kind = 3 if row["mutable"] else 2
@@ -232,14 +232,13 @@ def instruction_lines(row, before, after, previous, following, prefix):
                   "  exact",
                   "    (" + MODEL + "Step." + ("borrowMut" if row["mutable"] else "borrowRead") +
                   " (caps := " + before + ") (source := " + cap(source) + ") (name := " +
-                  str(row["output"]) + ") (by decide) (by simp only [Fresh, " +
-                  before + finite + ") (by decide) guard)"]
+                  str(row["output"]) + ") (by decide) " + finite + " (by decide) guard)"]
     else:
         extra = " (by decide) (by decide)" if transition == "drop_owner" else ""
         lines += ["  exact",
                   "    (" + MODEL + "Step." + ("dropOwner" if transition == "drop_owner" else "endLoan") +
                   " (caps := " + before + ") (c := " + cap(by_name[row["source"]]) + ") (by decide)" +
-                  " (by decide) (by decide)" + extra + " (by simp only [Unreferenced, " + before + finite + "))"]
+                  " (by decide) (by decide)" + extra + " " + finite + ")"]
     return lines + ["theorem " + following + " : " + MODEL + "Trace [] " + after + " :=",
                     "  " + MODEL + "Trace.instruction " + current + " " + step]
 
