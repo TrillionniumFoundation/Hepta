@@ -18,6 +18,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -87,6 +88,59 @@ def caller_context_arguments(service, prefix, retain_json):
 
 
 class TypedWorkspaceAgentSourceTests(unittest.TestCase):
+    def test_core_error_boundary_reuses_details_without_manufacturing_graph_context(self):
+        from hepta.hia_core_module_graph_image import CoreModuleRejected
+        from hepta.hia_program import HIAProgramRejected
+        from tests.test_hia_rejection_diagnostics import actual_core_refusal, core_refusal_documents
+        # Source transport control: observe the producer's error boundary only.
+        # No native Typed owner is selected or invoked by this fixture.
+        core_error = actual_core_refusal(dict(core_refusal_documents())["loan"])
+        raw = b'{"source_transport_fixture":"workspace"}'
+        with tempfile.TemporaryDirectory(prefix='hia-typed-error-source-') as folder, \
+                helpers.native_helpers_scope(), no_target_processes(), \
+                patch.object(ModuleImageSelection, '__init__',
+                             side_effect=AssertionError('Typed image mapping reached')):
+            service = HIAAgentService(Path(folder) / 'state')
+            try:
+                source = service.store.put(raw, 'input')
+                request = {'context': profile_reference(), 'change': {
+                    'kind': 'import', 'format': 'core-workspace-json.v1', 'source': source}}
+                for failure in (core_error, CoreModuleRejected('source graph refusal'),
+                                ValueError('source selection refusal')):
+                    calls = []
+
+                    def refused(actual, *, entry):
+                        calls.append((actual, entry))
+                        raise failure
+
+                    producer = SimpleNamespace(admit_workspace=refused)
+                    with self.subTest(error=type(failure).__name__), \
+                            patch.object(bridge, '_context',
+                                         return_value={'typed_workspace_entry': 'entry'}), \
+                            patch.object(bridge, 'check_current', return_value=producer):
+                        with self.assertRaises(type(failure)) as caught:
+                            bridge.create_candidate(service, request)
+                        self.assertIs(caught.exception, failure)
+                        self.assertEqual(calls, [(raw, 'entry')])
+                        response = service._error('typed-source-error', failure)
+                        contract.validate(response, service.tools['hia_candidate']['outputSchema'])
+                        self.assertEqual(response['error']['phase'], 'admission')
+                        self.assertEqual(response['error']['message'], str(failure))
+                        if isinstance(failure, HIAProgramRejected):
+                            self.assertEqual(response['error']['code'], failure.code)
+                            details, _ = service.store.get_json(response['error']['details_artifact'])
+                            self.assertEqual(details['source_artifact'], source)
+                            self.assertEqual(details['source_format'], 'core-workspace-json.v1')
+                            self.assertEqual(details['diagnostic']['core_location'], failure.location)
+                            self.assertEqual(details['diagnostic']['core_related_values'], list(failure.related_values))
+                            self.assertIsNone(details['diagnostic']['span'])
+                        else:
+                            self.assertEqual(response['error']['code'], 'E_HIA_REJECTED')
+                            self.assertIsNone(response['error']['details_artifact'])
+                            self.assertFalse(hasattr(failure, 'pending_core_diagnostic'))
+            finally:
+                service.close()
+
     def test_partial_or_mixed_worker_selection_is_rejected_before_any_scope(self):
         values = (PROFILE, '/not-opened/graph.json', 'a' * 64,
                   '/not-opened/object.json', 'b' * 64,

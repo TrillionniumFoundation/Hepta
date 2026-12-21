@@ -181,6 +181,27 @@ or an unknown outcome, observe the original operation rather than inventing a
 new key to replay it. Profile, worker, source and catalog identities are distinct;
 copy their actual returned values and administrator pins.
 
+### Core JSON rejection details
+
+An ordinary Core JSON verification refusal uses the existing
+`error.details_artifact` reference. Read it with `hia_read`. Its
+`hepta.hia.core-diagnostic.v1` document binds the original source artifact, bytes
+and digest; `diagnostic.core_location` retains the checker's structural context.
+No JSON line/column parser is implied. The existing `related` field continues to
+contain source spans, while `diagnostic.core_related_values` contains reported
+value names. The top-level `core_related_values` record gives the inline count,
+total count, completeness and immutable page references. Pages use
+`hepta.hia.core-diagnostic-values.v1` and preserve the original value order.
+
+The existing 16-item inline and 256 KiB page/index bounds apply. An excessively
+long rejected identifier has an explicitly marked display prefix; the original
+input remains available through its source artifact. No admitted Core digest or
+execution authority is issued by a refusal. Top-level error codes, phases,
+request replay and the tool catalog remain unchanged. Complete and Typed
+producers reuse this publisher only for an existing `HIAProgramRejected` from
+their Core boundary; graph and selection errors without that context retain
+their previous behavior.
+
 ## Native and host boundaries
 
 The selfhosted compiler admits a documented bounded assembly profile. The native
