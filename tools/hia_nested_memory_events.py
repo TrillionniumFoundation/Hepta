@@ -105,7 +105,8 @@ def export(source, observations, complete_manifest, heap_manifest):
     require(canonical(heap_manifest) == canonical(regenerated_heap), "physical memory input manifest changed")
     lines = [model_source(), walk_model_source(), determinism_model_source(), endpoint_model_source(),
              "namespace HiaActualMemoryEvents",
-             "open HiaObservedMemoryEvents HiaObservedMemoryWalk HiaObservedMemoryEndpoints HiaActualObservedHeap"]
+             "open HiaObservedMemoryEvents HiaObservedMemoryWalk HiaObservedMemoryEndpoints HiaActualObservedHeap",
+             *memory.ACTION_FOLD_APPEND_LINES]
     samples, groups, shared = [], {name: [] for name in THEOREMS}, {"steps": {}}
     pending = []
     # Check every event/anchor table before elaborating the byte-state witnesses.

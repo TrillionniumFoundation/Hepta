@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 
 from tools.hia_capability_trace import canonical, identity, require
+from tools.hia_counted_memory_events import ACTION_FOLD_APPEND_LINES
 from tools import hia_counted_control_bindings as bindings
 from tools import hia_linear_callee_observed_complete as complete
 from tools import hia_linear_callee_observed_heap as heap
@@ -141,7 +142,8 @@ def positive_basis(source, observations, complete_manifest, full_scalar_proof):
         "end HiaActualObservedHeap"]) + "\n"
     local_physical = local_physical.replace("H.", "HiaObservedResourceHeap.")
     local_memory = "\n".join([memory.model_source(), memory.walk_model_source(), memory.determinism_model_source(),
-        memory.endpoint_model_source(), "namespace HiaActualMemoryEvents", *sample.lines,
+        memory.endpoint_model_source(), "namespace HiaActualMemoryEvents",
+        *ACTION_FOLD_APPEND_LINES, *sample.lines,
         "end HiaActualMemoryEvents"]) + "\n"
     local_memory = local_memory.replace("E.", "HiaObservedMemoryEvents.").replace(
         "W.", "HiaObservedMemoryWalk.").replace("U.", "HiaObservedMemoryEndpoints.").replace(
