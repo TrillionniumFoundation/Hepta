@@ -1146,6 +1146,9 @@ SOURCE_FILES = (*SOURCE_FILES,
     'tools/generate_hia_worker_proof_scope.py',
     'tools/hia_emit_metadata_layout.py',
     'tools/hia_retained_proof_method.py',
+    'examples/hia_bootstrap/owned_reference_cli_packer.hepta',
+    'tests/test_hia_owned_reference_cli_source.py',
+    'tools/hia_owned_reference_syscalls.S',
     'tests/test_hia_evaluate_reference_wire_source.py',
     'tests/test_hia_agent_discovery_source.py',)
 
