@@ -169,6 +169,7 @@ class SharedCaseBudget(unittest.TestCase):
             calls = []
             def process(command, cwd, environment, deadline, budget):
                 calls.append((deadline, budget))
+                self.assertEqual(command[3], "-DElab.async=false")
                 raw = Path(command[-1]).read_text()
                 out = "".join("'" + name + "' does not depend on any axioms\n"
                     for name in __import__("re").findall(r"^#print axioms (\S+)$", raw, __import__("re").M))
@@ -224,7 +225,7 @@ class OriginalKernelDeadline(unittest.TestCase):
              patch.object(original_kernel.subprocess, "run", return_value=completed) as child:
             result = original_kernel.run_lean(Path("/fixed/bin/lean"), Path("/case.lean"), deadline=105)
         self.assertEqual(child.call_args.kwargs["timeout"], 5)
-        self.assertEqual(result["command"], ["/fixed/bin/lean", "/case.lean"])
+        self.assertEqual(result["command"], ["/fixed/bin/lean", "-DElab.async=false", "/case.lean"])
         self.assertEqual(result["returncode"], 0)
         self.assertFalse(result["timed_out"])
 

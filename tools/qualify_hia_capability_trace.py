@@ -113,7 +113,9 @@ def run_lean(executable, source, *, deadline=None):
     environment.pop("LEAN_PATH", None)
     environment.pop("LEAN_SRC_PATH", None)
     environment["LEAN_SYSROOT"] = str(executable.parent.parent)
-    command = [str(executable), str(source)]
+    # Synchronous elaboration still kernel-checks every declaration and axiom query.
+    # It avoids hundreds of short proof tasks competing inside a bounded CPU job.
+    command = [str(executable), "-DElab.async=false", str(source)]
     seconds = 60 if deadline is None else min(60, deadline - time.monotonic())
     if seconds <= 0:
         return {"returncode": None, "timed_out": True, "stdout": "", "stderr": "", "command": command}
