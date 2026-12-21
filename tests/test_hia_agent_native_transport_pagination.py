@@ -21,8 +21,10 @@ SPEC.loader.exec_module(transport)
 
 SERVER = r'''
 import json,sys,time
+from hashlib import sha256
 mode = sys.argv[1]
 count = 0
+owners = {}
 for line in sys.stdin:
     request = json.loads(line)
     if "id" not in request:
@@ -41,6 +43,49 @@ for line in sys.stdin:
         value = {"contract_version":"hepta.hia.agent-native.v1",
                  "status":"accepted" if count == 1 and mode != "first-timeout" else "completed",
                  "operation":{"host":"worker","job_id":"original-job"}}
+        if mode.startswith("unknown-"):
+            original = json.dumps(request["params"], sort_keys=True, separators=(",", ":"))
+            if original not in owners:
+                owners[original] = "original-job" if not owners else "replacement-job"
+            digest = sha256(original.encode()).hexdigest()
+            value = {"contract_version":"hepta.hia.agent-native.v1",
+                     "request_id":"hia_" + digest, "status":"unknown",
+                     "operation":{"host":"worker", "job_id":owners[original],
+                                  "request_sha256":digest, "report_artifact":None},
+                     "error":{"code":"HIA_OPERATION_UNKNOWN", "phase":"runtime_observation",
+                              "retry_action":"observe_original"}}
+            if mode == "unknown-late-complete" and count > 1:
+                time.sleep(0.25)
+            if mode == "unknown-closed-stream" and count > 1:
+                break
+            if count > 1 and mode in ("unknown-complete", "unknown-late-complete"):
+                value = {"contract_version":"hepta.hia.agent-native.v1",
+                         "request_id":"original-domain-result", "status":"completed",
+                         "result":{"owner_count":len(owners), "original_arguments":request["params"]["arguments"]}}
+            elif count > 1 and mode == "unknown-accepted":
+                value["status"] = "accepted"
+                del value["error"]
+            elif count > 1 and mode.startswith("unknown-drift-"):
+                field = mode[len("unknown-drift-"):]
+                if field == "contract":
+                    value["contract_version"] = "changed-contract"
+                elif field == "request_sha256":
+                    value["operation"][field] = "b" * 64
+                    value["request_id"] = "hia_" + "b" * 64
+                else:
+                    value["operation"][field] = "changed-" + field
+            elif mode == "unknown-unbound":
+                del value["operation"]["request_sha256"]
+            elif mode == "unknown-wrong-request-id":
+                value["request_id"] = "unbound"
+            elif mode == "unknown-wrong-phase":
+                value["error"]["phase"] = "other_phase"
+            elif mode == "unknown-wrong-action":
+                value["error"]["retry_action"] = "allocate_new_key"
+            elif mode.startswith("unknown-error-"):
+                value["error"]["code"] = mode[len("unknown-error-"):]
+            elif mode == "unknown-other-error-after" and count > 1:
+                value["error"]["code"] = "HIA_REPORT_INVALID"
         result = {"structuredContent":value}
     else:
         count += 1
@@ -162,6 +207,158 @@ class NativeDiscoveryPaginationTests(unittest.TestCase):
         with patch.object(transport, "MAX_CATALOG_BYTES", 20):
             with self.assertRaises(transport.QualificationFailure):
                 self.client(pages).list_tools()
+
+
+class NativeUnknownObservationTests(unittest.TestCase):
+    """Real stdio protocol controls; durable owner execution is tested by Runtime."""
+
+    server = NativeDiscoveryPaginationTests.server
+
+    def calls(self, client):
+        return [row for row in client.protocol_records
+                if row["request"]["method"] == "tools/call"]
+
+    def test_unknown_original_owner_can_complete_without_a_new_execution(self):
+        arguments = {"request_key":"same-original-key", "payload":{"value":7}}
+        with self.server("unknown-complete") as client:
+            result = client.call("hia_emit", arguments)
+            rows = self.calls(client)
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(result["result"], {"owner_count":1, "original_arguments":arguments})
+        self.assertEqual(len(rows), 2)
+        self.assertEqual([row["request"]["params"] for row in rows],
+                         [{"name":"hia_emit", "arguments":arguments}] * 2)
+        self.assertEqual(rows[0]["response"]["result"]["structuredContent"]["status"], "unknown")
+
+    def test_unknown_and_later_accepted_remain_unknown_at_original_deadline(self):
+        for mode in ("unknown-persist", "unknown-accepted"):
+            with self.subTest(mode=mode), self.server(mode, timeout=0.16) as client:
+                started = time.monotonic()
+                result = client.call("hia_emit", {"request_key":"same"})
+                elapsed = time.monotonic() - started
+                rows = self.calls(client)
+            self.assertLess(elapsed, 0.5)
+            self.assertEqual(result["status"], "unknown")
+            self.assertEqual(result["operation"]["job_id"], "original-job")
+            self.assertGreaterEqual(len(rows), 2)
+            self.assertTrue(all(row["request"]["params"] == rows[0]["request"]["params"]
+                                for row in rows))
+
+    def test_late_completion_or_closed_stream_keeps_original_unknown(self):
+        for mode in ("unknown-late-complete", "unknown-closed-stream"):
+            with self.subTest(mode=mode), self.server(mode, timeout=0.12) as client:
+                result = client.call("hia_emit", {"request_key":"same"})
+                first = self.calls(client)[0]["response"]["result"]["structuredContent"]
+            self.assertEqual(result, first)
+            self.assertEqual(result["status"], "unknown")
+
+    def test_original_job_request_host_and_contract_cannot_drift(self):
+        for field in ("job_id", "request_sha256", "host", "contract"):
+            with self.subTest(field=field), self.server("unknown-drift-" + field) as client:
+                with self.assertRaisesRegex(transport.MCPTransportFailure, "original operation") as caught:
+                    client.call("hia_emit", {"request_key":"same"})
+                rows = self.calls(client)
+            self.assertEqual(len(rows), 2)
+            first = rows[0]["response"]["result"]["structuredContent"]["operation"]
+            self.assertEqual(caught.exception.original_operation,
+                             {key:first[key] for key in ("host", "job_id", "request_sha256")})
+
+    def test_unbound_unknown_and_other_errors_do_not_repeat(self):
+        modes = ("unknown-unbound", "unknown-wrong-request-id", "unknown-wrong-phase",
+                 "unknown-wrong-action", "unknown-error-HIA_REPORT_INVALID",
+                 "unknown-error-HIA_WORKER_TERMINATED", "unknown-error-HIA_OBSERVATION_UNAVAILABLE")
+        for mode in modes:
+            with self.subTest(mode=mode), self.server(mode) as client:
+                result = client.call("hia_emit", {"request_key":"same"})
+                rows = self.calls(client)
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(result, rows[0]["response"]["result"]["structuredContent"])
+            self.assertEqual(result["status"], "unknown")
+
+    def test_other_error_after_unknown_is_returned_without_further_observation(self):
+        with self.server("unknown-other-error-after") as client:
+            result = client.call("hia_emit", {"request_key":"same"})
+            rows = self.calls(client)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(result["error"]["code"], "HIA_REPORT_INVALID")
+
+    def unknown(self):
+        digest = "a" * 64
+        return {"contract_version":"hepta.hia.agent-native.v1", "request_id":"hia_" + digest,
+                "status":"unknown", "operation":{"host":"worker", "job_id":"original-job",
+                "request_sha256":digest}, "error":{"code":"HIA_OPERATION_UNKNOWN",
+                "phase":"runtime_observation", "retry_action":"observe_original"}}
+
+    def test_caller_mutation_cannot_change_the_original_json_call(self):
+        client = object.__new__(transport.MCPStdio)
+        client.timeout = 1
+        arguments = {"request_key":"same", "nested":{"value":7}}
+        calls = []
+        def rpc(method, params, *, deadline):
+            calls.append(json.loads(json.dumps(params)))
+            if len(calls) == 1:
+                arguments["request_key"] = "changed-key"
+                arguments["nested"]["value"] = 9
+                return {"structuredContent":self.unknown()}
+            return {"structuredContent":{"contract_version":"hepta.hia.agent-native.v1",
+                    "status":"completed", "result":{"original":True}}}
+        client.rpc = rpc
+        self.assertEqual(client.call("hia_emit", arguments)["status"], "completed")
+        self.assertEqual(calls, [{"name":"hia_emit", "arguments":{
+            "request_key":"same", "nested":{"value":7}}}] * 2)
+
+    def test_an_unbound_previous_pending_result_cannot_authorize_unknown_replay(self):
+        client = object.__new__(transport.MCPStdio)
+        client.timeout = 1
+        replies = [{"contract_version":"hepta.hia.agent-native.v1", "status":"accepted"},
+                   self.unknown()]
+        calls = []
+        def rpc(*args, **kwargs):
+            calls.append((args, kwargs))
+            return {"structuredContent":replies[len(calls)-1]}
+        client.rpc = rpc
+        self.assertEqual(client.call("hia_emit", {"request_key":"same"}), replies[-1])
+        self.assertEqual(len(calls), 2)
+
+    def test_unknown_observations_share_one_deadline(self):
+        client = object.__new__(transport.MCPStdio)
+        client.timeout = 0.13
+        clock, deadlines = [0.0], []
+        def rpc(method, params, *, deadline):
+            deadlines.append(deadline)
+            clock[0] += 0.01
+            return {"structuredContent":self.unknown()}
+        def sleep(seconds):
+            clock[0] += seconds
+        client.rpc = rpc
+        with patch.object(transport, "time", SimpleNamespace(monotonic=lambda:clock[0], sleep=sleep)):
+            result = client.call("hia_emit", {"request_key":"same"})
+        self.assertEqual(result, self.unknown())
+        self.assertEqual(deadlines, [0.13] * 3)
+        self.assertAlmostEqual(clock[0], 0.13)
+
+    def test_domain_decode_cannot_admit_a_late_completion_after_unknown(self):
+        client = object.__new__(transport.MCPStdio)
+        client.timeout = 1
+        clock, calls = [0.0], []
+        def rpc(method, params, *, deadline):
+            calls.append(deadline)
+            return {"structuredContent":self.unknown() if len(calls) == 1 else {
+                "contract_version":"hepta.hia.agent-native.v1", "status":"completed"}}
+        original = client._domain_result
+        def decode(result):
+            value = original(result)
+            if value["status"] == "completed":
+                clock[0] = 2.0
+            return value
+        def sleep(seconds):
+            clock[0] += seconds
+        client.rpc = rpc
+        client._domain_result = decode
+        with patch.object(transport, "time", SimpleNamespace(monotonic=lambda:clock[0], sleep=sleep)):
+            result = client.call("hia_emit", {"request_key":"same"})
+        self.assertEqual(result, self.unknown())
+        self.assertEqual(calls, [1.0, 1.0])
 
 
 WRITE_SERVER = r'''
