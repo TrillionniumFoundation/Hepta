@@ -286,6 +286,59 @@ theorem all_append_of_true {α : Type} {predicate : α → Bool} {before after :
   rw [List.all_append, first, second]
   rfl
 
+/- Bounded chunk checks are lifted to the original full event list. The
+    lower bound prevents truncated Nat subtraction from selecting another event. -/
+def fitsChunk (offset : Nat) (events : List Event) (anchor : Anchor) : Bool :=
+  decide (offset ≤ anchor.event) &&
+    fits events ⟨anchor.event - offset, anchor.frame, anchor.phase⟩
+
+theorem fits_chunk_before_offset {offset : Nat} {events : List Event} {anchor : Anchor}
+    (before : anchor.event < offset) : fitsChunk offset events anchor = false := by
+  simp [fitsChunk, Nat.not_le_of_gt before]
+
+theorem fits_chunk_after_end {offset : Nat} {events : List Event} {anchor : Anchor}
+    (after : offset + events.length ≤ anchor.event) : fitsChunk offset events anchor = false := by
+  have bound : events.length ≤ anchor.event - offset := by omega
+  simp [fitsChunk, fits, List.getElem?_eq_none bound]
+
+theorem fits_append_left {before after : List Event} {anchor : Anchor}
+    (checked : fits before anchor = true) :
+    fits (before ++ after) anchor = true := by
+  cases found : before[anchor.event]? with
+  | none => simp [fits, found] at checked
+  | some event =>
+    have lifted : (before ++ after)[anchor.event]? = some event :=
+      lookup_append_left_of_some found
+    simpa only [fits, found, lifted] using checked
+
+theorem fits_from_chunk {before events : List Event} {offset : Nat} {anchor : Anchor}
+    (length : before.length = offset)
+    (checked : fitsChunk offset events anchor = true) :
+    fits (before ++ events) anchor = true := by
+  obtain ⟨bounded, localFit⟩ := Bool.and_eq_true_iff.mp checked
+  have lower : offset ≤ anchor.event := of_decide_eq_true bounded
+  cases found : events[anchor.event - offset]? with
+  | none => simp [fits, found] at localFit
+  | some event =>
+    have lifted := lookup_append_right_of_length length found
+    have position : offset + (anchor.event - offset) = anchor.event :=
+      Nat.add_sub_of_le lower
+    rw [position] at lifted
+    simpa only [fits, found, lifted] using localFit
+
+theorem all_fits_append_left {before after : List Event} {anchors : List Anchor}
+    (checked : anchors.all (fits before) = true) :
+    anchors.all (fits (before ++ after)) = true :=
+  List.all_eq_true.mpr (fun _ member =>
+    fits_append_left (List.all_eq_true.mp checked _ member))
+
+theorem all_fits_from_chunk {before events : List Event} {offset : Nat} {anchors : List Anchor}
+    (length : before.length = offset)
+    (checked : anchors.all (fitsChunk offset events) = true) :
+    anchors.all (fits (before ++ events)) = true :=
+  List.all_eq_true.mpr (fun _ member =>
+    fits_from_chunk length (List.all_eq_true.mp checked _ member))
+
 theorem coupled_in_range {modulus events anchors actions event effect frame block position op before after}
     (coupled : Coupled modulus events anchors actions event effect frame block position op before after) :
     event < events.length ∧ effect < anchors.length ∧ effect < actions.length := by
