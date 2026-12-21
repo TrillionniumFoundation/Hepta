@@ -39,6 +39,14 @@ WALK_MODEL_THEOREMS = frozenset({
 })
 THEOREMS = frozenset({"observed_returned_loans_coupled", "observed_complete_walk_memory_returns"})
 SCHEMA = "hepta.hia.observed-returned-loan-coupling.v1"
+FOLD_APPEND_LINES = (
+    "theorem fold_append (before segment : List H.Action) :",
+    "    segment.foldl (fun acc action => acc ++ [action]) before = before ++ segment := by",
+    "  induction segment generalizing before with",
+    "  | nil => exact (List.append_nil before).symm",
+    "  | cons action rest ih =>",
+    "      exact (ih (before ++ [action])).trans (List.append_assoc before [action] rest)",
+)
 
 
 def model_source():
@@ -139,7 +147,7 @@ class _Sample:
             self.lines += [f"def {segment} : List H.Action := [{values}]",
                 f"theorem {segment}_eq : {original(stop)} = {original(start)} ++ {segment} := by",
                 "  unfold " + " ".join(original(i) for i in reversed(range(start + 1, stop + 1))),
-                "  simp only [List.append_assoc]; rfl",
+                f"  exact fold_append {original(start)} {segment}",
                 f"theorem {length(stop)} : {original(stop)}.length = {stop} := by",
                 f"  rw [{segment}_eq]; exact E.length_append_of_eq {length(start)} rfl"]
         self.lines += [f"theorem {prefix(total)} : {self.actions}.take {total} = {original(total)} := by",
@@ -259,7 +267,8 @@ def export(source, observations, complete_manifest, heap_manifest, memory_manife
             "all four original observations remain mandatory for returned-loan coupling")
     regenerated = memory.export(source, observations, complete_manifest, heap_manifest)[1]
     require(canonical(regenerated) == canonical(memory_manifest), "returned-loan memory input manifest changed")
-    lines, samples, groups = [], [], {name: [] for name in THEOREMS}
+    lines = list(FOLD_APPEND_LINES)
+    samples, groups = [], {name: [] for name in THEOREMS}
     for i, (observed, scalar, physical, coupled) in enumerate(zip(
             observations, complete_manifest["samples"], heap_manifest["samples"], memory_manifest["samples"], strict=True)):
         sample = _Sample(source, observed, physical, coupled, i)

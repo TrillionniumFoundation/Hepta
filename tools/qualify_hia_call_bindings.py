@@ -65,6 +65,7 @@ def negative_controls(proof, basis):
     lines, start, stop = _prefix(proof, call["binding_proof"])
     names, injective = "swapped_return_names", "swapped_return_names_injective"
     old_injective = call["after_checkpoint"]["proof"] + "_injective"
+    old_permutation = call["after_checkpoint"]["proof"] + "_permutation"
     declarations = [
         f"def {names} : Nat → Nat := fun n => swapName {a} {b} ({call['output_names']} n)",
         f"theorem {injective} : HiaCapabilityRenaming.Injective {names} := by",
@@ -74,9 +75,18 @@ def negative_controls(proof, basis):
         f"    {call['layout']}.accepted.callerAfter {call['after_state']}.caps :=",
         f"  ⟨{names}, {injective}, by decide⟩"]
     require(lines[start + 2].count(call["output_names"]) == 1
-            and lines[start + 3].count(old_injective) == 1, "output-name control lost its binding operands")
+            and lines[start + 3].count(old_injective) == 1
+            and lines[start + 4].count(old_permutation) == 1
+            and lines[start + 4].count(call["output_names"]) == 1,
+            "output-name control lost its binding operands")
     lines[start + 2] = lines[start + 2].replace(call["output_names"], names, 1)
     lines[start + 3] = lines[start + 3].replace(old_injective, injective, 1)
+    # The changed names still permute the same physical frame. Recheck that
+    # fact before refusing their incorrect result-slot alignment.
+    lines[start + 4] = lines[start + 4].replace(old_permutation, "by decide", 1)
+    # Recheck preserved frame identities under the changed names as well. The
+    # result-slot alignment must remain the only changed failing premise.
+    lines[start + 4] = lines[start + 4].replace(call["output_names"], names, 1)
     lines[start:start] = declarations
     add("swapped-output-names-with-valid-checkpoint", lines, start + len(declarations), stop + len(declarations),
         {"swapped_physical_results": ids, "original_output_names": call["output_names"],

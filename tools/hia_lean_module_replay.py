@@ -387,7 +387,7 @@ class ColdModules:
                 source = self.model_directory / (model.name + ".lean")
                 source.write_bytes(self.model_sources[model.name])
                 target = source.with_suffix(".olean")
-                process = _run([str(self.executable), "-o", str(target), str(source)], self.model_directory,
+                process = _run([str(self.executable), "-o", str(target), "-DElab.async=false", str(source)], self.model_directory,
                     self._environment([self.model_directory]), min(time.monotonic() + CASE_SECONDS, self.overall_deadline),
                     MAX_OUTPUT - used)
                 used += process["captured_output_bytes"]
@@ -444,7 +444,7 @@ class ColdModules:
                 require(len(payload) <= MAX_SOURCE, "rendered declaration unit exceeds the original source bound")
                 source = case / (name + ".lean"); source.write_bytes(payload); target = source.with_suffix(".olean")
                 remaining = max(0.0, deadline - time.monotonic())
-                process = _run([str(self.executable), "-o", str(target), str(source)], case, environment, deadline, MAX_OUTPUT - used)
+                process = _run([str(self.executable), "-o", str(target), "-DElab.async=false", str(source)], case, environment, deadline, MAX_OUTPUT - used)
                 used += process["captured_output_bytes"]
                 result["stdout"] += process["stdout"]; result["stderr"] += process["stderr"]
                 row = {"name": name, "audit": unit is None, "source_sha256": digest(payload),

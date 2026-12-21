@@ -331,14 +331,20 @@ def parameter(value):
     return "⟨" + str(value["formal"]) + ", " + str(value["kind"]) + ", " + cap(value["actual"]) + "⟩"
 
 
+def _forall_mem_proof(proofs):
+    """Construct every finite-list obligation without repeated tactic expansion."""
+    result = "(List.forall_mem_nil _)"
+    for proof in reversed(proofs):
+        result = "(List.forall_mem_cons.mpr ⟨" + proof + ", " + result + "⟩)"
+    return result
+
+
 def _finite_safe(name, states, proofs):
-    lines = ["def " + name + "States : List (List Capability) := [" + ", ".join(states) + "]",
-             "theorem " + name + "_prefix_safe : ∀ caps ∈ " + name + "States,",
-             "    Closed caps ∧ Unique caps ∧ Compatible caps := by",
-             "  intro caps member",
-             "  simp only [" + name + "States, List.mem_cons, List.mem_nil_iff, or_false] at member",
-             "  rcases member with " + " | ".join("rfl" for _ in states)]
-    return lines + ["  · exact " + proof for proof in proofs]
+    require(len(states) == len(proofs), "finite capability proof inventory differs")
+    return ["def " + name + "States : List (List Capability) := [" + ", ".join(states) + "]",
+            "theorem " + name + "_prefix_safe : ∀ caps ∈ " + name + "States,",
+            "    Closed caps ∧ Unique caps ∧ Compatible caps := by",
+            "  exact " + _forall_mem_proof(proofs)]
 
 
 def render(trace):
@@ -447,10 +453,7 @@ def render(trace):
     ):
         lines += ["def " + inventory + " : List " + typ + " := [" + ", ".join(prefix + str(n) for n in range(count)) + "]",
                   "theorem " + theorem + " : ∀ value ∈ " + inventory + ", " + predicate + " value := by",
-                  "  intro value member",
-                  "  simp only [" + inventory + ", List.mem_cons, List.mem_nil_iff, or_false] at member",
-                  "  rcases member with " + " | ".join("rfl" for _ in range(count))]
-        lines += ["  · exact " + prefix + str(n) + "_valid" for n in range(count)]
+                  "  exact " + _forall_mem_proof([prefix + str(n) + "_valid" for n in range(count)])]
     lines += ["def callerDeclarationIds : List Nat := [" + ", ".join(map(str, trace["caller_names"].values())) + "]",
               "def expandedDeclarationIds : List Nat := [" + ", ".join(map(str, trace["expanded_names"].values())) + "]",
               "theorem actual_call_declaration_ids_unique : callerDeclarationIds.Nodup ∧ expandedDeclarationIds.Nodup := by decide",

@@ -20,7 +20,7 @@ def positive_basis(source, observations, complete_manifest):
     record = sample.render()
     added = returns._qualified("\n".join([returns.model_source(),
         "namespace HiaActualReturnedLoans", "open HiaActualObservedHeap HiaActualMemoryEvents",
-        *sample.lines, "end HiaActualReturnedLoans"])) + "\n"
+        *returns.FOLD_APPEND_LINES, *sample.lines, "end HiaActualReturnedLoans"])) + "\n"
     for namespace, names in (("HiaObservedReturnedLoans", returns.MODEL_THEOREMS),
             ("HiaActualReturnedLoans", BASIS_THEOREMS)):
         added += "\n".join("#print axioms " + namespace + "." + name for name in sorted(names)) + "\n"

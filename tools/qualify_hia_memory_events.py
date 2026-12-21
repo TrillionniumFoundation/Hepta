@@ -56,7 +56,8 @@ def positive_basis(source, observations, complete_manifest):
     head = scalar_proof[:scalar_proof.index("def sample_0_state_")]
     local_scalar = head + "\n".join(raw for _, _, raw in blocks) + "end HiaObservedVmComplete\n"
     local_memory = "\n".join([memory.model_source(), memory.walk_model_source(), memory.determinism_model_source(),
-                                memory.endpoint_model_source(), "namespace HiaActualMemoryEvents", *sample.lines,
+                                memory.endpoint_model_source(), "namespace HiaActualMemoryEvents",
+                                *memory.ACTION_FOLD_APPEND_LINES, *sample.lines,
                                 "end HiaActualMemoryEvents"]) + "\n"
     local_memory = local_memory.replace("E.", "HiaObservedMemoryEvents.").replace("W.", "HiaObservedMemoryWalk.").replace("U.", "HiaObservedMemoryEndpoints.").replace("H.", "HiaObservedResourceHeap.")
     local_memory += "\n".join("#print axioms HiaObservedMemoryEvents." + name for name in sorted(memory.MODEL_THEOREMS)) + "\n"

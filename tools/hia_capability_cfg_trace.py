@@ -203,38 +203,42 @@ theorem swapName_injective (a b : Nat) : Injective (swapName a b) := by
 def instruction_lines(row, before, after, previous, following, prefix):
     lines, current = [], previous
     by_name = {c["name"]: c for c in row["before"]}
+    # Introduce each retained list element explicitly. The kernel still
+    # checks every closed head condition; no simplifier traversal is needed.
+    finite = "(List.forall_mem_nil _)"
+    for _ in row["before"]:
+        finite = "(List.forall_mem_cons.mpr ⟨by decide, " + finite + "⟩)"
     for n, access in enumerate(row["accesses"]):
         name = prefix + "_access_" + str(n)
         lines += ["theorem " + name + " : Access " + before + " " + cap(by_name[access["name"]]) +
                   " " + str(access["write"]).lower() + " := by",
-                  "  simp [Access, Childless, " + before + "]"]
+                  "  exact ⟨by decide, by decide, " + finite + "⟩"]
         current = "(" + MODEL + "Trace.instruction " + current + " (" + MODEL + "Step.access " + name + "))"
     transition = row["transition"]
     if transition == "none":
         return lines + ["theorem " + following + " : " + MODEL + "Trace [] " + after + " := by",
-                        "  simpa [" + before + ", " + after + "] using " + current]
+                        "  exact " + current]
     step = prefix + "_step"
     lines.append("theorem " + step + " : " + MODEL + "Step " + before + " " + after + " := by")
     if transition == "allocate":
-        lines += ["  simpa [" + before + ", " + after + ", owner] using",
+        lines += ["  exact",
                   "    (" + MODEL + "Step.allocate (caps := " + before + ") (name := " + str(row["output"]) +
-                  ") (kind := 0) (by simp [Fresh, " + before + "]) (by decide))"]
+                  ") (kind := 0) " + finite + " (by decide))"]
     elif transition == "borrow":
         source = by_name[row["source"]]
         kind = 3 if row["mutable"] else 2
         lines += ["  have guard : BorrowGuard " + before + " " + cap(source) + " " + str(kind) +
                   " := " + guard_proof(row["before"], source, kind, before),
-                  "  simpa [" + before + ", " + after + ", loan] using",
+                  "  exact",
                   "    (" + MODEL + "Step." + ("borrowMut" if row["mutable"] else "borrowRead") +
                   " (caps := " + before + ") (source := " + cap(source) + ") (name := " +
-                  str(row["output"]) + ") (by simp [" + before + "]) (by simp [Fresh, " +
-                  before + "]) (by decide) guard)"]
+                  str(row["output"]) + ") (by decide) " + finite + " (by decide) guard)"]
     else:
         extra = " (by decide) (by decide)" if transition == "drop_owner" else ""
-        lines += ["  simpa [" + before + ", " + after + ", erase] using",
+        lines += ["  exact",
                   "    (" + MODEL + "Step." + ("dropOwner" if transition == "drop_owner" else "endLoan") +
-                  " (caps := " + before + ") (c := " + cap(by_name[row["source"]]) + ") (by simp [" +
-                  before + "]) (by decide) (by decide)" + extra + " (by simp [Unreferenced, " + before + "]))"]
+                  " (caps := " + before + ") (c := " + cap(by_name[row["source"]]) + ") (by decide)" +
+                  " (by decide) (by decide)" + extra + " " + finite + ")"]
     return lines + ["theorem " + following + " : " + MODEL + "Trace [] " + after + " :=",
                     "  " + MODEL + "Trace.instruction " + current + " " + step]
 

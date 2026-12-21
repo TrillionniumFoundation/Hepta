@@ -185,7 +185,7 @@ def _run_lean(executable, path):
     environment.pop("LEAN_PATH", None)
     environment.pop("LEAN_SRC_PATH", None)
     environment["LEAN_SYSROOT"] = str(executable.parent.parent)
-    result = subprocess.run([str(executable), str(path)], cwd=path.parent, env=environment,
+    result = subprocess.run([str(executable), "-DElab.async=false", str(path)], cwd=path.parent, env=environment,
                             capture_output=True, text=True, timeout=60)
     require(len(result.stdout) + len(result.stderr) <= 1048576, "Lean output budget exceeded")
     return {"returncode": result.returncode, "stdout": result.stdout, "stderr": result.stderr,

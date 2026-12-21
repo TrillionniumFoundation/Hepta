@@ -1,0 +1,1058 @@
+{
+  "schema": "hepta.hia.controller-source-recovery.v1",
+  "base_commit": "d8c8bffb4f47933208fabf2b8a80e5adf826e4ea",
+  "base_tree": "c5ff68a2d18ccc6f1d3b1cc53dd7c913b3ab9fa3",
+  "original_controller_commit": "a0d6c384250da3d19dccc235c46e303cb98a553d",
+  "controller_member_count": 19,
+  "filter_count": 10,
+  "native_filter_components_verified": 7,
+  "remaining_stateful_members": 8,
+  "catalog": {
+    "path": "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+    "bytes": 451039,
+    "sha256": "6b6800f9033d8f1e54438b241be86f747f9cb2597258a14fbc478f0eec5b5e18"
+  },
+  "source_changes": [
+    {
+      "path": "examples/hia_bootstrap/agent_schema.hepta",
+      "bytes": 383410,
+      "sha256": "24524463d1937d037e79ac3dfe2143ed9704eb3156a2eb004a272150dd74452d",
+      "blob": "77758fffcb6128fba0eb5031977a442129762c88",
+      "old_blob": null
+    },
+    {
+      "path": "examples/hia_bootstrap/agent_verify_response_schema.hepta",
+      "bytes": 448580,
+      "sha256": "4c0e93b29542b12145022333abe97c4c17ad616638011d34383277ebfa8cfc5c",
+      "blob": "6efea0cf9553d69a0bb875fd9db0a8578c9fdfed",
+      "old_blob": null
+    },
+    {
+      "path": "examples/hia_bootstrap/controller_stdio_packer.hepta",
+      "bytes": 44825,
+      "sha256": "d70a99f3586335b5a37a4d676c285fa38c48739c47f42c32b5fe72160d7a7d74",
+      "blob": "22f2a3d30e8daaed51f33924db25c8330732343d",
+      "old_blob": null
+    },
+    {
+      "path": "examples/hia_bootstrap/mcp_negotiation.hepta",
+      "bytes": 174011,
+      "sha256": "5866f755de4c829fe00706b420b55035356d6eccb336b5f4e49c95d18759a710",
+      "blob": "b1851d544296c861f376fc7aa1abd7d15b2a0251",
+      "old_blob": null
+    },
+    {
+      "path": "examples/hia_bootstrap/mcp_reply_wire.hepta",
+      "bytes": 123355,
+      "sha256": "28e11dd62b6d37d3bcaa013156636b568077379e02a0442e133c6cad62f491e9",
+      "blob": "8d5fd20359a071fc551621c7831f2776f4747b1d",
+      "old_blob": null
+    },
+    {
+      "path": "examples/hia_bootstrap/mcp_request_route.hepta",
+      "bytes": 151263,
+      "sha256": "52836401d28219bb60c648ca3f0c5794efeb70356eb79248f17086cb279f1baf",
+      "blob": "13115073aafdf0a0f1b59151a7e7a61e84042ebc",
+      "old_blob": null
+    },
+    {
+      "path": "examples/hia_bootstrap/mcp_resource_uri.hepta",
+      "bytes": 7526,
+      "sha256": "6c248b30aaa4e25c9a1ec4a0e5b84fe95242aec74eab87c2bbab3eb0aade20a3",
+      "blob": "be608c0a18ac540f69c6b14f8ffa8df2ec1e008b",
+      "old_blob": null
+    },
+    {
+      "path": "examples/hia_bootstrap/mcp_terminal_admission.hepta",
+      "bytes": 209288,
+      "sha256": "1e8a69ebdb61029d736f61d3e3b5768f35269332b8afda99d1e5f87391f2f381",
+      "blob": "07c8ae023bf642857e6fe5f68c7d98ceec48845c",
+      "old_blob": null
+    },
+    {
+      "path": "tests/fixtures/hia_controller_stdio_prefixes.json",
+      "bytes": 6279,
+      "sha256": "ecc8705899027cf7629a711077f30b532984abf4a27e3c599d92c515becd1073",
+      "blob": "9059a3eaf5fbc54aa33d31bfcc8b32bea26a73b7",
+      "old_blob": null
+    },
+    {
+      "path": "tests/hia_controller_stdio_fixture.py",
+      "bytes": 879,
+      "sha256": "0f024ddb3813aa3b41b836da0f08433408fe34c88ac9a6c7bc0486ae0f4f1506",
+      "blob": "a9cd3777ec49cf5440c203099b9c620eb63d241a",
+      "old_blob": null
+    },
+    {
+      "path": "tests/test_hia_controller_stdio_transport.py",
+      "bytes": 9030,
+      "sha256": "c256472f99950a2d056b692161211c00ab6bfe227845dadda0362f970dd57330",
+      "blob": "831bd1e8d3c62aedf887a256c27f1fcdf7526917",
+      "old_blob": null
+    },
+    {
+      "path": "tests/test_hia_job_terminal_receipt.py",
+      "bytes": 2714,
+      "sha256": "0eb57d34d6a9d2b91448cda9691334651bbd888cfcdc128fc83d1c3183eb5e0e",
+      "blob": "6af4a69b9c251d35a38cfe25e202544f21a70ccd",
+      "old_blob": null
+    },
+    {
+      "path": "tests/test_hia_mcp_catalog_native.py",
+      "bytes": 4293,
+      "sha256": "c4d9d3f85b415850a4969b6cead7362982745ae8489ecc6fc448ff805ad30973",
+      "blob": "fe2bb1d3fbb75ae71035a808d3929a64efac6480",
+      "old_blob": null
+    },
+    {
+      "path": "tests/test_hia_mcp_negotiation_native.py",
+      "bytes": 4687,
+      "sha256": "cadd4bc285fc811684fa0213cc273d1f4ab1973f2d582178f5e74ff92a04f13b",
+      "blob": "a1796c6e273cc4d73e194324595130b10ef64c4c",
+      "old_blob": null
+    },
+    {
+      "path": "tests/test_hia_mcp_reply_native.py",
+      "bytes": 3607,
+      "sha256": "04f7491530c7221323e0114c3581c304639d3bf67d3de3c8dd96624fff2411ce",
+      "blob": "8bcce0aab733af700931a69a08862fb4d736a384",
+      "old_blob": null
+    },
+    {
+      "path": "tests/test_hia_mcp_request_native.py",
+      "bytes": 8481,
+      "sha256": "66fabc53bd7d20cc4754b9c953542fab5d62a95506e4f816e916d4e0648e1d24",
+      "blob": "22357fe67ec0ce6d90a0bac8ca88792c9cb1966a",
+      "old_blob": null
+    },
+    {
+      "path": "tests/test_hia_mcp_terminal_native.py",
+      "bytes": 11625,
+      "sha256": "6e6113e6bc48e9052864d20d42b4adf6b81e6197b8541c878b1d259a70a6c111",
+      "blob": "48ff41542be9dea9738459a55590e72be7b777a5",
+      "old_blob": null
+    },
+    {
+      "path": "tests/test_hia_mcp_uri_native.py",
+      "bytes": 3204,
+      "sha256": "dcfe0ab6acbaf3614818ce831df48ebdf3b1b1c86d3fc8b1bb173193598037f0",
+      "blob": "178ecfac8a7df3bc8ef6bbe8a47a9e826f65351b",
+      "old_blob": null
+    },
+    {
+      "path": "tools/generate_hia_controller_stdio_packer.py",
+      "bytes": 7241,
+      "sha256": "09a288dcdc039ea1812cc8735ca55062533182f506cdb45a8f284a423fef5410",
+      "blob": "b9d704adb514badfbb4d7aed368f1eb892e3c4e2",
+      "old_blob": null
+    },
+    {
+      "path": "tools/generate_hia_mcp_terminal.py",
+      "bytes": 13805,
+      "sha256": "5e6163925e31e01c393047e78bc4bdef5402ba791cd41c7e124d9c87e6f6a6b7",
+      "blob": "b37ab8267078729076ec0803f5b1749ec014286c",
+      "old_blob": null
+    },
+    {
+      "path": "tools/generate_hia_mcp_uri.py",
+      "bytes": 2418,
+      "sha256": "7c6859b6d3ea08c3a62deb25b888ff3fe3c91a921b7abc9f6d5943c92501ad37",
+      "blob": "20d0fc8cc734fbc9b8c9ecf6e612beb0edbabfb2",
+      "old_blob": null
+    },
+    {
+      "path": "tools/qualify_hia_controller_stdio.py",
+      "bytes": 14523,
+      "sha256": "5490ef878911b4cb23a152f6cc1368ca54fb434b453897a12c908099d0bd2485",
+      "blob": "344a4e4ee54f3e549906b4035dc870aec712e987",
+      "old_blob": null
+    }
+  ],
+  "original_recovered_blobs": {
+    "examples/hia_bootstrap/agent_schema.hepta": "6c4b204f3da67a80288e43188fe50f9a2fb09558",
+    "examples/hia_bootstrap/agent_verify_response_schema.hepta": "ce5466000bf2e7ea630aa98101e8f85bcb9f83f8",
+    "examples/hia_bootstrap/mcp_negotiation.hepta": "7a45def97f9ce426edc9574dd50d2276fdfabb72",
+    "examples/hia_bootstrap/mcp_reply_wire.hepta": "703045c10cc3fb28dfc3307a3eb15538de90802b",
+    "examples/hia_bootstrap/mcp_request_route.hepta": "191283a4d2f3194704151cd3248084bc0ec6cf41",
+    "examples/hia_bootstrap/mcp_resource_uri.hepta": "be608c0a18ac540f69c6b14f8ffa8df2ec1e008b",
+    "examples/hia_bootstrap/mcp_terminal_admission.hepta": "fbab8745bf812e52997307e01abf4da77b6f159b",
+    "tests/test_hia_job_terminal_receipt.py": "64e94d59b0973e29b80d9b6a9c210f7c152dce03",
+    "tests/test_hia_mcp_catalog_native.py": "fe2bb1d3fbb75ae71035a808d3929a64efac6480",
+    "tests/test_hia_mcp_negotiation_native.py": "a1796c6e273cc4d73e194324595130b10ef64c4c",
+    "tests/test_hia_mcp_reply_native.py": "8bcce0aab733af700931a69a08862fb4d736a384",
+    "tests/test_hia_mcp_request_native.py": "c33b270f59a238194a03024bd691af2541d4d0c1",
+    "tests/test_hia_mcp_terminal_native.py": "8b3dc9f2e4bede8c306dd6e25732fe279a762688",
+    "tests/test_hia_mcp_uri_native.py": "178ecfac8a7df3bc8ef6bbe8a47a9e826f65351b",
+    "tools/generate_hia_mcp_terminal.py": "f134d0c3740fbe43e916c2973204a47b89d2214f",
+    "tools/generate_hia_mcp_uri.py": "20d0fc8cc734fbc9b8c9ecf6e612beb0edbabfb2"
+  },
+  "original_full_stdio_author": {
+    "path": "tools/generate_hia_mcp_stdio_packer.py",
+    "blob": "f89e13e550acce93cc4a9ff1b7114ee3763b6240"
+  },
+  "original_stdio_modes": [
+    0,
+    1,
+    2,
+    3,
+    6
+  ],
+  "current_sources": [
+    {
+      "author": "tools.generate_hia_mcp_request",
+      "profile": null,
+      "path": "examples/hia_bootstrap/mcp_request_route.hepta",
+      "bytes": 151263,
+      "sha256": "52836401d28219bb60c648ca3f0c5794efeb70356eb79248f17086cb279f1baf",
+      "blob": "13115073aafdf0a0f1b59151a7e7a61e84042ebc",
+      "seconds": 0.8350487489988154
+    },
+    {
+      "author": "tools.generate_hia_mcp_reply",
+      "profile": null,
+      "path": "examples/hia_bootstrap/mcp_reply_wire.hepta",
+      "bytes": 123355,
+      "sha256": "28e11dd62b6d37d3bcaa013156636b568077379e02a0442e133c6cad62f491e9",
+      "blob": "8d5fd20359a071fc551621c7831f2776f4747b1d",
+      "seconds": 0.5881013859998347
+    },
+    {
+      "author": "tools.generate_hia_mcp_negotiation",
+      "profile": null,
+      "path": "examples/hia_bootstrap/mcp_negotiation.hepta",
+      "bytes": 174011,
+      "sha256": "5866f755de4c829fe00706b420b55035356d6eccb336b5f4e49c95d18759a710",
+      "blob": "b1851d544296c861f376fc7aa1abd7d15b2a0251",
+      "seconds": 0.8512157010009105
+    },
+    {
+      "author": "tools.generate_hia_mcp_catalog",
+      "profile": null,
+      "path": "examples/hia_bootstrap/mcp_catalog_wire.hepta",
+      "bytes": 140569,
+      "sha256": "ac37402323cc1ff67db14db206eadf9109adec3f1a60e479f78b124479d12709",
+      "blob": "1ed8c27a6f8963508ddc272c58cc54943a1fcc7a",
+      "seconds": 0.624013033000665
+    },
+    {
+      "author": "tools.generate_hia_mcp_terminal",
+      "profile": null,
+      "path": "examples/hia_bootstrap/mcp_terminal_admission.hepta",
+      "bytes": 209288,
+      "sha256": "1e8a69ebdb61029d736f61d3e3b5768f35269332b8afda99d1e5f87391f2f381",
+      "blob": "07c8ae023bf642857e6fe5f68c7d98ceec48845c",
+      "seconds": 0.9940671580006892
+    },
+    {
+      "author": "tools.generate_hia_mcp_uri",
+      "profile": null,
+      "path": "examples/hia_bootstrap/mcp_resource_uri.hepta",
+      "bytes": 7526,
+      "sha256": "6c248b30aaa4e25c9a1ec4a0e5b84fe95242aec74eab87c2bbab3eb0aade20a3",
+      "blob": "be608c0a18ac540f69c6b14f8ffa8df2ec1e008b",
+      "seconds": 0.03153778599880752
+    },
+    {
+      "author": "tools.generate_hia_job_terminal_receipt",
+      "profile": null,
+      "path": "examples/hia_bootstrap/job_terminal_receipt.hepta",
+      "bytes": 113484,
+      "sha256": "5ae1e067a6bc2f648c8d4ed0baf32200461f479dab65d485172001f578ab6688",
+      "blob": "92b09d277747bd4a5c012a0c01eebb46f0ae5b87",
+      "seconds": 0.6446780509995733
+    },
+    {
+      "author": "tools.generate_hia_agent_schema",
+      "profile": "input",
+      "path": "examples/hia_bootstrap/agent_schema.hepta",
+      "bytes": 383410,
+      "sha256": "24524463d1937d037e79ac3dfe2143ed9704eb3156a2eb004a272150dd74452d",
+      "blob": "77758fffcb6128fba0eb5031977a442129762c88",
+      "seconds": 2.0565968709997833
+    },
+    {
+      "author": "tools.generate_hia_agent_schema",
+      "profile": "response",
+      "path": "examples/hia_bootstrap/agent_response_schema.hepta",
+      "bytes": 569261,
+      "sha256": "dc2bd52a49f4a33a3d2ada29ced559e50689131c851791976b9e126a1da88b5a",
+      "blob": "6d696bceab984546abd44abab994c8b9664ef8d0",
+      "seconds": 3.1170629570005985
+    },
+    {
+      "author": "tools.generate_hia_agent_schema",
+      "profile": "verify",
+      "path": "examples/hia_bootstrap/agent_verify_response_schema.hepta",
+      "bytes": 448580,
+      "sha256": "4c0e93b29542b12145022333abe97c4c17ad616638011d34383277ebfa8cfc5c",
+      "blob": "6efea0cf9553d69a0bb875fd9db0a8578c9fdfed",
+      "seconds": 2.4185385310011043
+    }
+  ],
+  "current_source_routes": [
+    {
+      "path": "examples/hia_bootstrap/agent_response_schema.hepta",
+      "schema": "hepta.runtime.current-service-source-route.v2",
+      "producer_path": "recursive-bool-g3",
+      "reasons": [
+        "functions",
+        "blocks_total",
+        "instructions"
+      ],
+      "original_counts": {
+        "functions": 186,
+        "blocks_total": 2401,
+        "instructions": 9446
+      },
+      "opcodes": [
+        "bit.and",
+        "bit.or",
+        "bit.xor",
+        "bool.and",
+        "bool.or",
+        "buffer.len",
+        "buffer.load",
+        "buffer.store",
+        "call",
+        "compare.eq",
+        "compare.ge",
+        "compare.gt",
+        "compare.le",
+        "compare.lt",
+        "compare.ne",
+        "const",
+        "int.add.wrap",
+        "int.cast",
+        "int.mul.wrap",
+        "int.shl.checked",
+        "int.shr.checked",
+        "int.sub.wrap",
+        "select"
+      ],
+      "recursive_functions": [],
+      "producer_selected_before_native_execution": true,
+      "failure_fallback_allowed": false,
+      "limits": {
+        "functions": 128,
+        "blocks_total": 1536,
+        "instructions": 8192,
+        "source_bytes": 1048576,
+        "output_capacity_bytes": 1048576,
+        "workspace_required_bytes": 1048576,
+        "blocks_per_function": 256,
+        "parameters_or_arguments": 16,
+        "ssa_names_per_function": 2048,
+        "function_results": 3,
+        "instruction_results": 3
+      }
+    },
+    {
+      "path": "examples/hia_bootstrap/agent_schema.hepta",
+      "schema": "hepta.runtime.current-service-source-route.v2",
+      "producer_path": "recursive-bool-g3",
+      "reasons": [
+        "blocks_total"
+      ],
+      "original_counts": {
+        "functions": 126,
+        "blocks_total": 1588,
+        "instructions": 6352
+      },
+      "opcodes": [
+        "bit.and",
+        "bit.or",
+        "bit.xor",
+        "bool.and",
+        "bool.or",
+        "buffer.len",
+        "buffer.load",
+        "buffer.store",
+        "call",
+        "compare.eq",
+        "compare.ge",
+        "compare.gt",
+        "compare.le",
+        "compare.lt",
+        "compare.ne",
+        "const",
+        "int.add.wrap",
+        "int.cast",
+        "int.mul.wrap",
+        "int.shl.checked",
+        "int.shr.checked",
+        "int.sub.wrap",
+        "select"
+      ],
+      "recursive_functions": [],
+      "producer_selected_before_native_execution": true,
+      "failure_fallback_allowed": false,
+      "limits": {
+        "functions": 128,
+        "blocks_total": 1536,
+        "instructions": 8192,
+        "source_bytes": 1048576,
+        "output_capacity_bytes": 1048576,
+        "workspace_required_bytes": 1048576,
+        "blocks_per_function": 256,
+        "parameters_or_arguments": 16,
+        "ssa_names_per_function": 2048,
+        "function_results": 3,
+        "instruction_results": 3
+      }
+    },
+    {
+      "path": "examples/hia_bootstrap/agent_verify_response_schema.hepta",
+      "schema": "hepta.runtime.current-service-source-route.v2",
+      "producer_path": "recursive-bool-g3",
+      "reasons": [
+        "functions",
+        "blocks_total"
+      ],
+      "original_counts": {
+        "functions": 166,
+        "blocks_total": 1863,
+        "instructions": 7684
+      },
+      "opcodes": [
+        "bit.and",
+        "bit.or",
+        "bit.xor",
+        "bool.and",
+        "bool.or",
+        "buffer.len",
+        "buffer.load",
+        "buffer.store",
+        "call",
+        "compare.eq",
+        "compare.ge",
+        "compare.gt",
+        "compare.le",
+        "compare.lt",
+        "compare.ne",
+        "const",
+        "int.add.wrap",
+        "int.cast",
+        "int.mul.wrap",
+        "int.shl.checked",
+        "int.shr.checked",
+        "int.sub.wrap",
+        "select"
+      ],
+      "recursive_functions": [],
+      "producer_selected_before_native_execution": true,
+      "failure_fallback_allowed": false,
+      "limits": {
+        "functions": 128,
+        "blocks_total": 1536,
+        "instructions": 8192,
+        "source_bytes": 1048576,
+        "output_capacity_bytes": 1048576,
+        "workspace_required_bytes": 1048576,
+        "blocks_per_function": 256,
+        "parameters_or_arguments": 16,
+        "ssa_names_per_function": 2048,
+        "function_results": 3,
+        "instruction_results": 3
+      }
+    },
+    {
+      "path": "examples/hia_bootstrap/controller_stdio_packer.hepta",
+      "schema": "hepta.runtime.current-service-source-route.v2",
+      "producer_path": "cold-b3",
+      "reasons": [],
+      "original_counts": {
+        "functions": 10,
+        "blocks_total": 62,
+        "instructions": 945
+      },
+      "opcodes": [
+        "bit.and",
+        "bit.or",
+        "buffer.len",
+        "buffer.load",
+        "buffer.store",
+        "call",
+        "compare.eq",
+        "compare.gt",
+        "compare.lt",
+        "compare.ne",
+        "const",
+        "int.add.wrap",
+        "int.cast",
+        "int.mul.wrap",
+        "int.shl.checked",
+        "int.shr.checked",
+        "int.sub.wrap"
+      ],
+      "recursive_functions": [],
+      "producer_selected_before_native_execution": true,
+      "failure_fallback_allowed": false,
+      "limits": {
+        "functions": 128,
+        "blocks_total": 1536,
+        "instructions": 8192,
+        "source_bytes": 1048576,
+        "output_capacity_bytes": 1048576,
+        "workspace_required_bytes": 1048576,
+        "blocks_per_function": 256,
+        "parameters_or_arguments": 16,
+        "ssa_names_per_function": 2048,
+        "function_results": 3,
+        "instruction_results": 3
+      }
+    },
+    {
+      "path": "examples/hia_bootstrap/job_terminal_receipt.hepta",
+      "schema": "hepta.runtime.current-service-source-route.v2",
+      "producer_path": "cold-b3",
+      "reasons": [],
+      "original_counts": {
+        "functions": 25,
+        "blocks_total": 416,
+        "instructions": 1873
+      },
+      "opcodes": [
+        "bit.and",
+        "bit.or",
+        "bit.xor",
+        "bool.and",
+        "bool.or",
+        "buffer.len",
+        "buffer.load",
+        "buffer.store",
+        "call",
+        "compare.eq",
+        "compare.ge",
+        "compare.gt",
+        "compare.le",
+        "compare.lt",
+        "compare.ne",
+        "const",
+        "int.add.wrap",
+        "int.cast",
+        "int.mul.wrap",
+        "int.shl.checked",
+        "int.shr.checked",
+        "int.sub.wrap",
+        "select"
+      ],
+      "recursive_functions": [],
+      "producer_selected_before_native_execution": true,
+      "failure_fallback_allowed": false,
+      "limits": {
+        "functions": 128,
+        "blocks_total": 1536,
+        "instructions": 8192,
+        "source_bytes": 1048576,
+        "output_capacity_bytes": 1048576,
+        "workspace_required_bytes": 1048576,
+        "blocks_per_function": 256,
+        "parameters_or_arguments": 16,
+        "ssa_names_per_function": 2048,
+        "function_results": 3,
+        "instruction_results": 3
+      }
+    },
+    {
+      "path": "examples/hia_bootstrap/mcp_catalog_wire.hepta",
+      "schema": "hepta.runtime.current-service-source-route.v2",
+      "producer_path": "cold-b3",
+      "reasons": [],
+      "original_counts": {
+        "functions": 29,
+        "blocks_total": 520,
+        "instructions": 2328
+      },
+      "opcodes": [
+        "bit.and",
+        "bit.or",
+        "bit.xor",
+        "bool.and",
+        "bool.or",
+        "buffer.len",
+        "buffer.load",
+        "buffer.store",
+        "call",
+        "compare.eq",
+        "compare.ge",
+        "compare.gt",
+        "compare.le",
+        "compare.lt",
+        "compare.ne",
+        "const",
+        "int.add.wrap",
+        "int.cast",
+        "int.mul.wrap",
+        "int.shl.checked",
+        "int.shr.checked",
+        "int.sub.wrap",
+        "select"
+      ],
+      "recursive_functions": [],
+      "producer_selected_before_native_execution": true,
+      "failure_fallback_allowed": false,
+      "limits": {
+        "functions": 128,
+        "blocks_total": 1536,
+        "instructions": 8192,
+        "source_bytes": 1048576,
+        "output_capacity_bytes": 1048576,
+        "workspace_required_bytes": 1048576,
+        "blocks_per_function": 256,
+        "parameters_or_arguments": 16,
+        "ssa_names_per_function": 2048,
+        "function_results": 3,
+        "instruction_results": 3
+      }
+    },
+    {
+      "path": "examples/hia_bootstrap/mcp_negotiation.hepta",
+      "schema": "hepta.runtime.current-service-source-route.v2",
+      "producer_path": "cold-b3",
+      "reasons": [],
+      "original_counts": {
+        "functions": 32,
+        "blocks_total": 700,
+        "instructions": 2685
+      },
+      "opcodes": [
+        "bit.and",
+        "bit.or",
+        "bit.xor",
+        "bool.and",
+        "bool.or",
+        "buffer.len",
+        "buffer.load",
+        "buffer.store",
+        "call",
+        "compare.eq",
+        "compare.ge",
+        "compare.gt",
+        "compare.le",
+        "compare.lt",
+        "compare.ne",
+        "const",
+        "int.add.wrap",
+        "int.cast",
+        "int.mul.wrap",
+        "int.shl.checked",
+        "int.shr.checked",
+        "int.sub.wrap",
+        "select"
+      ],
+      "recursive_functions": [],
+      "producer_selected_before_native_execution": true,
+      "failure_fallback_allowed": false,
+      "limits": {
+        "functions": 128,
+        "blocks_total": 1536,
+        "instructions": 8192,
+        "source_bytes": 1048576,
+        "output_capacity_bytes": 1048576,
+        "workspace_required_bytes": 1048576,
+        "blocks_per_function": 256,
+        "parameters_or_arguments": 16,
+        "ssa_names_per_function": 2048,
+        "function_results": 3,
+        "instruction_results": 3
+      }
+    },
+    {
+      "path": "examples/hia_bootstrap/mcp_reply_wire.hepta",
+      "schema": "hepta.runtime.current-service-source-route.v2",
+      "producer_path": "cold-b3",
+      "reasons": [],
+      "original_counts": {
+        "functions": 27,
+        "blocks_total": 420,
+        "instructions": 2119
+      },
+      "opcodes": [
+        "bit.and",
+        "bit.or",
+        "bit.xor",
+        "bool.and",
+        "bool.or",
+        "buffer.len",
+        "buffer.load",
+        "buffer.store",
+        "call",
+        "compare.eq",
+        "compare.ge",
+        "compare.gt",
+        "compare.le",
+        "compare.lt",
+        "compare.ne",
+        "const",
+        "int.add.wrap",
+        "int.cast",
+        "int.mul.wrap",
+        "int.shl.checked",
+        "int.shr.checked",
+        "int.sub.wrap",
+        "select"
+      ],
+      "recursive_functions": [],
+      "producer_selected_before_native_execution": true,
+      "failure_fallback_allowed": false,
+      "limits": {
+        "functions": 128,
+        "blocks_total": 1536,
+        "instructions": 8192,
+        "source_bytes": 1048576,
+        "output_capacity_bytes": 1048576,
+        "workspace_required_bytes": 1048576,
+        "blocks_per_function": 256,
+        "parameters_or_arguments": 16,
+        "ssa_names_per_function": 2048,
+        "function_results": 3,
+        "instruction_results": 3
+      }
+    },
+    {
+      "path": "examples/hia_bootstrap/mcp_request_route.hepta",
+      "schema": "hepta.runtime.current-service-source-route.v2",
+      "producer_path": "cold-b3",
+      "reasons": [],
+      "original_counts": {
+        "functions": 25,
+        "blocks_total": 576,
+        "instructions": 2321
+      },
+      "opcodes": [
+        "bit.and",
+        "bit.or",
+        "bit.xor",
+        "bool.and",
+        "bool.or",
+        "buffer.len",
+        "buffer.load",
+        "buffer.store",
+        "call",
+        "compare.eq",
+        "compare.ge",
+        "compare.gt",
+        "compare.le",
+        "compare.lt",
+        "compare.ne",
+        "const",
+        "int.add.wrap",
+        "int.cast",
+        "int.mul.wrap",
+        "int.shl.checked",
+        "int.shr.checked",
+        "int.sub.wrap",
+        "select"
+      ],
+      "recursive_functions": [],
+      "producer_selected_before_native_execution": true,
+      "failure_fallback_allowed": false,
+      "limits": {
+        "functions": 128,
+        "blocks_total": 1536,
+        "instructions": 8192,
+        "source_bytes": 1048576,
+        "output_capacity_bytes": 1048576,
+        "workspace_required_bytes": 1048576,
+        "blocks_per_function": 256,
+        "parameters_or_arguments": 16,
+        "ssa_names_per_function": 2048,
+        "function_results": 3,
+        "instruction_results": 3
+      }
+    },
+    {
+      "path": "examples/hia_bootstrap/mcp_resource_uri.hepta",
+      "schema": "hepta.runtime.current-service-source-route.v2",
+      "producer_path": "cold-b3",
+      "reasons": [],
+      "original_counts": {
+        "functions": 4,
+        "blocks_total": 34,
+        "instructions": 110
+      },
+      "opcodes": [
+        "bit.and",
+        "bit.or",
+        "bool.and",
+        "bool.or",
+        "buffer.len",
+        "buffer.load",
+        "buffer.store",
+        "call",
+        "compare.eq",
+        "compare.ge",
+        "compare.gt",
+        "compare.le",
+        "compare.lt",
+        "compare.ne",
+        "const",
+        "int.add.wrap",
+        "int.cast",
+        "int.mul.wrap",
+        "int.shl.checked",
+        "int.shr.checked",
+        "int.sub.wrap",
+        "select"
+      ],
+      "recursive_functions": [],
+      "producer_selected_before_native_execution": true,
+      "failure_fallback_allowed": false,
+      "limits": {
+        "functions": 128,
+        "blocks_total": 1536,
+        "instructions": 8192,
+        "source_bytes": 1048576,
+        "output_capacity_bytes": 1048576,
+        "workspace_required_bytes": 1048576,
+        "blocks_per_function": 256,
+        "parameters_or_arguments": 16,
+        "ssa_names_per_function": 2048,
+        "function_results": 3,
+        "instruction_results": 3
+      }
+    },
+    {
+      "path": "examples/hia_bootstrap/mcp_terminal_admission.hepta",
+      "schema": "hepta.runtime.current-service-source-route.v2",
+      "producer_path": "cold-b3",
+      "reasons": [],
+      "original_counts": {
+        "functions": 38,
+        "blocks_total": 944,
+        "instructions": 3198
+      },
+      "opcodes": [
+        "bit.and",
+        "bit.or",
+        "bit.xor",
+        "bool.and",
+        "bool.or",
+        "buffer.len",
+        "buffer.load",
+        "buffer.store",
+        "call",
+        "compare.eq",
+        "compare.ge",
+        "compare.gt",
+        "compare.le",
+        "compare.lt",
+        "compare.ne",
+        "const",
+        "int.add.wrap",
+        "int.cast",
+        "int.mul.wrap",
+        "int.shl.checked",
+        "int.shr.checked",
+        "int.sub.wrap",
+        "select"
+      ],
+      "recursive_functions": [],
+      "producer_selected_before_native_execution": true,
+      "failure_fallback_allowed": false,
+      "limits": {
+        "functions": 128,
+        "blocks_total": 1536,
+        "instructions": 8192,
+        "source_bytes": 1048576,
+        "output_capacity_bytes": 1048576,
+        "workspace_required_bytes": 1048576,
+        "blocks_per_function": 256,
+        "parameters_or_arguments": 16,
+        "ssa_names_per_function": 2048,
+        "function_results": 3,
+        "instruction_results": 3
+      }
+    }
+  ],
+  "role_sources": {
+    "mcp-request": "mcp_request_route",
+    "mcp-reply": "mcp_reply_wire",
+    "mcp-terminal": "mcp_terminal_admission",
+    "mcp-negotiation": "mcp_negotiation",
+    "mcp-catalog": "mcp_catalog_wire",
+    "mcp-uri": "mcp_resource_uri",
+    "job-terminal-receipt": "job_terminal_receipt",
+    "mcp-input-schema": "agent_schema",
+    "mcp-response-schema": "agent_response_schema",
+    "mcp-proof-schema": "agent_verify_response_schema"
+  },
+  "verification": {
+    "source_and_transport_tests": {
+      "tests": 12,
+      "successful": true,
+      "seconds": 2.2350625399994897,
+      "failures": [],
+      "errors": [],
+      "skips": []
+    },
+    "functional": {
+      "report": "qualified-seven-controller-r3/REPORT.json",
+      "bytes": 472023,
+      "sha256": "8a7a575b165e0dbcee52e2f1913bdb1aa85e9d5bba1fcd502ec033b95cc0fb1d",
+      "complete": true,
+      "tests": 26,
+      "seconds": 57.86149303499951,
+      "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+      "compiler": {
+        "bytes": 628815,
+        "sha256": "b2cbc184621285bcff401cbe89236a5c5148866bdc762d1f6f4f82615ccce619"
+      },
+      "source_counts": {
+        "mcp_request_route": {
+          "functions": 25,
+          "blocks_total": 576,
+          "instructions": 2321
+        },
+        "mcp_reply_wire": {
+          "functions": 27,
+          "blocks_total": 420,
+          "instructions": 2119
+        },
+        "mcp_terminal_admission": {
+          "functions": 38,
+          "blocks_total": 944,
+          "instructions": 3198
+        },
+        "mcp_negotiation": {
+          "functions": 32,
+          "blocks_total": 700,
+          "instructions": 2685
+        },
+        "mcp_catalog_wire": {
+          "functions": 29,
+          "blocks_total": 520,
+          "instructions": 2328
+        },
+        "mcp_resource_uri": {
+          "functions": 4,
+          "blocks_total": 34,
+          "instructions": 110
+        },
+        "job_terminal_receipt": {
+          "functions": 25,
+          "blocks_total": 416,
+          "instructions": 1873
+        },
+        "agent_schema": {
+          "functions": 126,
+          "blocks_total": 1588,
+          "instructions": 6352
+        },
+        "agent_response_schema": {
+          "functions": 186,
+          "blocks_total": 2401,
+          "instructions": 9446
+        },
+        "agent_verify_response_schema": {
+          "functions": 166,
+          "blocks_total": 1863,
+          "instructions": 7684
+        },
+        "controller_stdio_packer": {
+          "functions": 10,
+          "blocks_total": 62,
+          "instructions": 945
+        },
+        "selfhost": {
+          "functions": 126,
+          "blocks_total": 1515,
+          "instructions": 8152
+        }
+      },
+      "public_elf_calls": 681,
+      "original_private_uri_calls": 525,
+      "source_inputs_count": 240,
+      "elf_products": {
+        "mcp-request": {
+          "bytes": 203250,
+          "sha256": "123cabbd5b2affca5c34ec88067d7cba527e6afd93478217b69e81e55f9b1aae",
+          "mode": 0,
+          "source": "mcp_request_route",
+          "flat_image_pin": {
+            "bytes": 202746,
+            "sha256": "a6f49a841684a8c8004bbb8f097f6c7247bc7bd3dd4a1495d99acafcdfcfd843"
+          }
+        },
+        "mcp-reply": {
+          "bytes": 150317,
+          "sha256": "1b7bb96df3409a6b401fb989524b34e3f91dfccc09e23d0be8a94ea7ca86c958",
+          "mode": 1,
+          "source": "mcp_reply_wire",
+          "flat_image_pin": {
+            "bytes": 149803,
+            "sha256": "295ea76f3434383faac6c7d8dae84ad13cd7ac6b82af265fe5a2f4c9ed328ad4"
+          }
+        },
+        "mcp-terminal": {
+          "bytes": 270908,
+          "sha256": "27d3d93ed8c49cb2ed41f75a09254fd79a475fd92b0a80a2eb133590683bd737",
+          "mode": 1,
+          "source": "mcp_terminal_admission",
+          "flat_image_pin": {
+            "bytes": 270394,
+            "sha256": "8454106d4d83c0bf8e3ef258f4b43c84b6fe842e23c0d09274a3f804c7054b02"
+          }
+        },
+        "mcp-negotiation": {
+          "bytes": 233773,
+          "sha256": "05099810046e293766bfa74bd3b4fd6e6af983dbe97749f4c9cd766a99a9fbaa",
+          "mode": 2,
+          "source": "mcp_negotiation",
+          "flat_image_pin": {
+            "bytes": 233269,
+            "sha256": "85eed6cdcfe1532d4818bc73ed19f76e2c4cd82a3810c6f9ce8f4f4ee61963eb"
+          }
+        },
+        "mcp-catalog": {
+          "bytes": 177091,
+          "sha256": "136a881bb4252ab36b928774be55d543c9d0be9d92dc6b4a9e5c906b74871135",
+          "mode": 1,
+          "source": "mcp_catalog_wire",
+          "flat_image_pin": {
+            "bytes": 176577,
+            "sha256": "bd3c50263b81ba4b121bf81b7126aeb581bd91b9edead27816210e0b55844c19"
+          }
+        },
+        "mcp-uri": {
+          "bytes": 11838,
+          "sha256": "dda2c24fe18662023acc648b74297b9c1b61d79ab770d88c9dbb62a7daeb7e3b",
+          "mode": 3,
+          "source": "mcp_resource_uri",
+          "flat_image_pin": {
+            "bytes": 11334,
+            "sha256": "16cedcf4bfa37b6ecfa1815d2318be4574cbae1013cbc0c66dfe95e23cc40ebd"
+          }
+        },
+        "job-terminal-receipt": {
+          "bytes": 143729,
+          "sha256": "5153cbee151698dd5da5fce91ca15b6bf0ffc87d41c2c72ff2e3696d4c8dd45f",
+          "mode": 1,
+          "source": "job_terminal_receipt",
+          "flat_image_pin": {
+            "bytes": 143215,
+            "sha256": "bf25b510e00a911755dc18672d9d13ea9b8694a79e54e560e2299c961350c32a"
+          }
+        }
+      },
+      "expected_failures": [],
+      "unexpected_successes": []
+    }
+  },
+  "retained_failed_attempts": [
+    {
+      "attempt": "qualified-seven-controller-r1",
+      "result": "failed",
+      "report": {
+        "bytes": 252410,
+        "sha256": "0f42fcd725b19e97d05e18d02ea86d7e000728acf3b190492e790a953530736f"
+      },
+      "cause": "The first harness applied the private mutable-buffer expectation to the public sealed-stdin URI executable. The executable emits status only on semantic refusal. R2 separately runs unchanged original private-buffer tests and the complete public URI input domain."
+    }
+  ],
+  "full_cold_chain_qualified": false,
+  "g3_qualified": false,
+  "whole_controller_qualified": false,
+  "production_activated": false,
+  "legacy_removal_allowed": false
+}
