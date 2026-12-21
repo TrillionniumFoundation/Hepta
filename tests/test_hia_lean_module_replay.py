@@ -400,6 +400,174 @@ class SharedCaseBudget(unittest.TestCase):
             kernel.assert_not_called()
 
 
+    def _add_extra_model(self, context):
+        other = (b"import HiaMiniBase\nnamespace HiaMiniOther\n"
+                 b"def value : Nat := 2\nend HiaMiniOther\n")
+        path = context.directory / "other.lean"
+        path.write_bytes(other)
+        context.model_sources["HiaMiniOther"] = other
+        context.models.append(replay.Model("HiaMiniOther", path, replay.digest(other)))
+        return other
+
+    def test_explicit_subset_keeps_original_bytes_queries_and_shared_budget(self):
+        with tempfile.TemporaryDirectory() as directory:
+            context, source = self.make_context(directory)
+            self._add_extra_model(context)
+            context.overall_deadline = time.monotonic() + 10
+            calls = []
+            def process(command, cwd, environment, deadline, budget):
+                raw = Path(command[-1]).read_text()
+                calls.append((deadline, budget, raw))
+                self.assertIn("import HiaMiniBase\n", raw)
+                self.assertNotIn("import HiaMiniOther\n", raw)
+                out = "".join("'" + name + "' does not depend on any axioms\n"
+                    for name in __import__("re").findall(r"^#print axioms (\S+)$", raw, __import__("re").M))
+                Path(command[2]).write_bytes(b"checked")
+                return {"returncode": 0, "timed_out": False, "output_limit_exceeded": False,
+                    "output_decode_error": False, "child_reaped": True, "stdout": out, "stderr": "",
+                    "captured_output_bytes": len(out.encode()), "command": command}
+            with patch.object(replay, "_run") as kernel, self.assertRaisesRegex(ValueError, "model inventory"):
+                context.check_case(source)
+            kernel.assert_not_called()
+            with patch.object(replay, "_run", side_effect=process):
+                result = context.check_case(source, required_models=("HiaMiniBase",),
+                                            unit_bytes=200, append_audit=True)
+            self.assertEqual(result["status"], "PASS")
+            self.assertEqual(result["required_models"], ["HiaMiniBase"])
+            self.assertEqual(result["source_sha256"], replay.digest(SOURCE))
+            self.assertEqual(result["source_bytes"], len(SOURCE))
+            self.assertTrue(result["all_original_bytes_accounted_for"])
+            self.assertTrue(result["axiom_audit_complete"])
+            self.assertEqual({deadline for deadline, _, _ in calls}, {context.overall_deadline})
+            self.assertTrue(all(0 < budget <= replay.MAX_OUTPUT for _, budget, _ in calls))
+            plan = replay.plan_case(SOURCE, context.model_sources, unit_bytes=200)
+            self.assertEqual(result["axiom_inventory"], [q["name"] for q in plan["queries"]])
+            self.assertTrue(calls[-1][2].endswith("".join(q["text"] for q in plan["queries"])))
+
+    def test_explicit_subset_refuses_unknown_reordered_duplicate_or_unclosed_inventory(self):
+        inventories = [(), "HiaMiniBase", ("HiaUnknown",),
+                       ("HiaMiniBase", "HiaMiniBase"), ("HiaMiniOther", "HiaMiniBase"),
+                       ("HiaMiniOther",)]
+        for required in inventories:
+            with self.subTest(required=required), tempfile.TemporaryDirectory() as directory:
+                context, source = self.make_context(directory)
+                other = self._add_extra_model(context)
+                source.write_bytes(SOURCE + other)
+                with patch.object(replay, "_run") as kernel, self.assertRaisesRegex(ValueError, "model inventory"):
+                    context.check_case(source, required_models=required)
+                kernel.assert_not_called()
+
+    def test_explicit_subset_cannot_restore_missing_or_changed_model_from_compiled_copy(self):
+        body = replay.inline_model(MODEL)
+        for changed in (b"", body.replace(b"namespace ", b"namespace HiaChanged", 1)):
+            with self.subTest(missing=not changed), tempfile.TemporaryDirectory() as directory:
+                context, source = self.make_context(directory)
+                self._add_extra_model(context)
+                source.write_bytes(SOURCE.replace(body, changed))
+                with patch.object(replay, "_run") as kernel, self.assertRaises(ValueError):
+                    context.check_case(source, required_models=("HiaMiniBase",))
+                kernel.assert_not_called()
+
+    def test_subset_anonymous_refusal_maps_only_its_original_declaration(self):
+        obligation = "example : (0 : Nat) = 1 := by decide"
+        raw = SOURCE + ("\nnamespace HiaMiniRefusal\n" + obligation + "\nend HiaMiniRefusal\n").encode()
+        with tempfile.TemporaryDirectory() as directory:
+            context, source = self.make_context(directory)
+            self._add_extra_model(context)
+            source.write_bytes(raw)
+            def process(command, cwd, environment, deadline, budget):
+                payload = Path(command[-1]).read_text()
+                self.assertNotIn("import HiaMiniOther\n", payload)
+                line = payload.splitlines().index(obligation) + 1
+                log = str(command[-1]) + ":" + str(line) + ":1: error: tactic 'decide' found proposition is false\n"
+                return {"returncode": 1, "timed_out": False, "output_limit_exceeded": False,
+                    "output_decode_error": False, "child_reaped": True, "stdout": log, "stderr": "",
+                    "captured_output_bytes": len(log.encode()), "command": command}
+            with patch.object(replay, "_run", side_effect=process):
+                result = context.check_case(source, required_models=("HiaMiniBase",),
+                                            unit_bytes=replay.MAX_SOURCE, append_audit=True)
+            self.assertEqual(result["status"], "FAILED")
+            self.assertEqual(result["returncode"], 1)
+            self.assertFalse(result["timed_out"])
+            self.assertFalse(result.get("axiom_audit_complete", False))
+            errors, locations = replay.original_module_error_lines(result, raw)
+            self.assertEqual(errors, [raw.decode().splitlines().index(obligation) + 1])
+            self.assertEqual(locations[0]["original_line"], errors[0])
+            self.assertEqual(len(result["model_regions"]), 1)
+
+
+
+    def _recorded_module_refusal(self, directory):
+        context, source = self.make_context(directory)
+        self._add_extra_model(context)
+        obligation = "example : (0 : Nat) = 1 := by decide"
+        raw = SOURCE + ("\nnamespace HiaMiniRefusal\n" + obligation + "\nend HiaMiniRefusal\n").encode()
+        source.write_bytes(raw)
+        def process(command, *args):
+            payload = Path(command[-1]).read_text()
+            line = payload.splitlines().index(obligation) + 1
+            out = str(command[-1]) + ":" + str(line) + ":1: error: tactic 'decide' found proposition is false\n"
+            out += "".join("'" + name + "' does not depend on any axioms\n"
+                for name in __import__("re").findall(r"^#print axioms (\S+)$", payload, __import__("re").M))
+            return {"returncode": 1, "timed_out": False, "output_limit_exceeded": False,
+                "output_decode_error": False, "child_reaped": True, "stdout": out, "stderr": "",
+                "captured_output_bytes": len(out.encode()), "command": command}
+        with patch.object(replay, "_run", side_effect=process):
+            result = context.check_case(source, required_models=("HiaMiniBase",),
+                                        unit_bytes=replay.MAX_SOURCE, append_audit=True)
+        return raw, result
+
+    def test_refusal_requires_real_exit_without_output_decode_timeout_or_retirement_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            raw, valid = self._recorded_module_refusal(directory)
+            errors, locations = replay.original_module_refusal_lines(valid, raw)
+            self.assertEqual(len(errors), 1)
+            self.assertEqual(len(locations), 1)
+            for field, changed in (("status", "PASS"), ("returncode", None), ("returncode", 0),
+                                   ("timed_out", True), ("output_limit_exceeded", True),
+                                   ("output_decode_error", True), ("failure_kind", "child_not_reaped")):
+                with self.subTest(field=field, changed=changed), self.assertRaisesRegex(ValueError, "bounded kernel refusal"):
+                    replay.original_module_refusal_lines(valid | {field: changed}, raw)
+            changed = json.loads(json.dumps(valid))
+            changed["units"][0]["process"]["child_reaped"] = False
+            with self.assertRaisesRegex(ValueError, "bounded kernel refusal"):
+                replay.original_module_refusal_lines(changed, raw)
+
+    def test_refusal_cannot_skip_duplicate_rename_or_weaken_original_axiom_queries(self):
+        with tempfile.TemporaryDirectory() as directory:
+            raw, valid = self._recorded_module_refusal(directory)
+            error, queries = valid["stdout"].split("\n", 1)
+            corruptions = {
+                "missing": lambda text: "".join(text.splitlines(keepends=True)[1:]),
+                "duplicate": lambda text: text + text.splitlines(keepends=True)[0],
+                "renamed": lambda text: text.replace("HiaMiniTrace.value", "HiaMiniTrace.renamed", 1),
+                "forbidden": lambda text: text.replace("does not depend on any axioms",
+                                                       "depends on axioms: [HiaUnreviewed.assumption]", 1),
+                "sorry": lambda text: text.replace("does not depend on any axioms",
+                                                   "depends on axioms: [sorryAx]", 1),
+            }
+            for label, corrupt in corruptions.items():
+                with self.subTest(label=label):
+                    changed = json.loads(json.dumps(valid))
+                    changed["stdout"] = error + "\n" + corrupt(queries)
+                    changed["units"][0]["process"]["stdout"] = changed["stdout"]
+                    with self.assertRaisesRegex(ValueError, "axiom inventory|unexpected axiom"):
+                        replay.original_module_refusal_lines(changed, raw)
+
+    def test_refusal_cannot_use_relocated_audit_error_as_an_original_obligation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            raw, valid = self._recorded_module_refusal(directory)
+            unit = valid["units"][0]
+            changed = json.loads(json.dumps(valid))
+            error, queries = valid["stdout"].split("\n", 1)
+            prefix = error.rsplit(":", 4)[0]
+            changed["stdout"] = prefix + ":" + str(unit["axiom_audit_start_line"]) + ":1: error: type mismatch\n" + queries
+            changed["units"][0]["process"]["stdout"] = changed["stdout"]
+            with self.assertRaisesRegex(ValueError, "appended axiom audit"):
+                replay.original_module_refusal_lines(changed, raw)
+
+
+
 class OriginalKernelDeadline(unittest.TestCase):
     def test_expired_whole_gate_starts_no_kernel(self):
         with patch.object(original_kernel.time, "monotonic", return_value=21), \

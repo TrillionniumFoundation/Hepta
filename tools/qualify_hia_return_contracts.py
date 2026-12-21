@@ -1,12 +1,13 @@
 """Original-kernel controls for accepted static to physical return contracts."""
 from __future__ import annotations
-import re
 
 from tools.hia_capability_trace import canonical, identity, require
 from tools import hia_counted_return_contracts as contracts
 from tools import qualify_hia_return_events as returned_controls
 from tools import qualify_hia_memory_events as memory_controls
-from tools.qualify_hia_capability_trace import run_lean
+from tools.hia_lean_module_replay import original_module_refusal_lines
+
+REPLAY_MODELS = (*returned_controls.REPLAY_MODELS, "HiaObservedReturnContracts")
 
 BASIS_THEOREMS = frozenset({"sample_0_contracts_declared", "sample_0_contracts_accepted"})
 
@@ -97,15 +98,16 @@ def negative_controls(proof, basis):
 
 
 def qualify_negatives(lean, directory, source, observations, complete_manifest, retained,
-                      *, retain_bytes, retain_json, dependencies, overall_deadline):
+                      *, retain_bytes, retain_json, dependencies, overall_deadline, kernel_modules):
+    require(kernel_modules.overall_deadline == overall_deadline, "refusal replay whole-gate deadline differs")
     directory.mkdir()
     proof, basis = positive_basis(source, observations, complete_manifest)
     path = directory / "contract-refusal-positive-basis.lean"
     proof_fact = retain_bytes(path, proof.encode(), retained)
     basis_fact = retain_json(directory / "contract-refusal-positive-basis.json", basis, retained)
-    process = run_lean(lean, path, deadline=overall_deadline)
+    process = kernel_modules.check_case(path, required_models=REPLAY_MODELS, append_audit=True)
     process_fact = retain_json(directory / "contract-refusal-positive-basis-process.json", process, retained)
-    require(process["returncode"] == 0 and not process["timed_out"], "original kernel refused accepted-return positive basis")
+    require(process["returncode"] == 0 and not process["timed_out"] and process["status"] == "PASS" and process.get("axiom_audit_complete", False), "original kernel refused accepted-return positive basis")
     log = process["stdout"] + process["stderr"]
     result = {"positive_basis": {"proof": proof_fact, "basis": basis_fact, "process": process_fact,
         "model_theorems": dependencies(log, prefix="HiaObservedReturnContracts", expected=contracts.MODEL_THEOREMS),
@@ -115,14 +117,16 @@ def qualify_negatives(lean, directory, source, observations, complete_manifest, 
         require(len(control["source"].encode()) <= 2 << 20, "accepted-return refusal exceeds original proof byte budget")
         path = directory / (control["label"] + ".lean")
         fact = retain_bytes(path, control["source"].encode(), retained)
-        process = run_lean(lean, path, deadline=overall_deadline)
+        process = kernel_modules.check_case(path, required_models=REPLAY_MODELS, append_audit=True)
         process_fact = retain_json(directory / (control["label"] + "-process.json"), process, retained)
-        errors = [int(line) for line in re.findall(r":(\d+):\d+: error:", process["stdout"] + process["stderr"])]
+        errors, locations = original_module_refusal_lines(process, path.read_bytes())
         require(process["returncode"] not in (None, 0) and not process["timed_out"] and errors and all(
             control["declaration_start"] <= line < control["declaration_stop_exclusive"] for line in errors),
             "original kernel did not refuse changed accepted-return binding: " + control["label"])
         result["negative_controls"].append({k: v for k, v in control.items() if k != "source"} |
             {"proof": fact, "process": process_fact, "observed_error_lines": errors,
+              "replay_unit_error_locations": locations,
+              "original_axiom_queries_checked": True,
              "original_kernel_rejected_at_changed_boundary": True,
              "original_positive_prefix_retained_through_changed_declaration": True})
         retain_json(directory / "progress.json", result, retained)
