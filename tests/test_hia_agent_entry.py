@@ -134,13 +134,18 @@ class AgentEntryTests(unittest.TestCase):
                          self.accepted("edit-query", self.source, *arguments))
 
     def test_assembly_admission_rejects_unknown_versions_and_invalid_core(self):
-        from hepta.hia_agent_assembly import render_assembly
+        from hepta.hia_agent_assembly import diagnose_assembly, render_assembly
         text = render_assembly(fixture())
         source = self.root / "invalid.json"
         output = self.root / "invalid.o"
-        for changed in (text.replace("hia-asm.v1", "hia-asm.v999", 1),
-                        text.replace("int.add.wrap(x,one)", "int.add.wrap(x,missing)", 1),
-                        text.replace('{"value":1}', '{"value":4294967296}', 1)):
+        cases = (
+            (text.replace("hia-asm.v1", "hia-asm.v999", 1), "E_HIA_ASSEMBLY", "syntax", 1, 1),
+            (text.replace("int.add.wrap(x,one)", "int.add.wrap(x,missing)", 1),
+             "E_HIA_SSA", "core_verification", 5, 3),
+            (text.replace('{"value":1}', '{"value":4294967296}', 1),
+             "E_HIA_TYPE", "core_verification", 4, 3),
+        )
+        for changed, code, phase, line, column in cases:
             with self.subTest(source=changed):
                 self.assertNotEqual(changed, text)
                 source.write_text(changed)
@@ -148,7 +153,12 @@ class AgentEntryTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 2, (result.stdout, result.stderr))
                 report = json.loads(result.stdout)
                 self.assertFalse(report["ok"])
-                self.assertEqual(report["diagnostics"][0]["code"], "E_DRIVER")
+                diagnostic = report["diagnostics"][0]
+                self.assertEqual(diagnostic["code"], code)
+                self.assertEqual(diagnostic["phase"], phase)
+                self.assertEqual((diagnostic["line"], diagnostic["column"]), (line, column))
+                self.assertEqual(diagnostic["source_name"], str(source))
+                self.assertEqual(diagnostic, diagnose_assembly(changed, source_name=str(source))["diagnostic"])
                 self.assertFalse(output.exists())
 
     def test_local_edit_executes_changed_result_and_preserves_caller(self):

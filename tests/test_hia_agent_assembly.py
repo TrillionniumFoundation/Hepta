@@ -132,7 +132,9 @@ class HIAAgentAssemblyTests(unittest.TestCase):
         self.assertFalse(diagnostic["accepted"])
         self.assertEqual(diagnostic["diagnostic"]["code"], "E_HIA_SSA")
         self.assertEqual(diagnostic["diagnostic"]["phase"], "core_verification")
-        self.assertIsNone(diagnostic["diagnostic"]["line"])
+        self.assertEqual(diagnostic["diagnostic"]["line"], 6)
+        self.assertEqual(diagnostic["diagnostic"]["column"], 3)
+        self.assertTrue(any(row["line"] == 5 for row in diagnostic["diagnostic"]["related"]))
 
     def test_unknown_header_historical_and_nominal_profiles_reject(self):
         for schema in ("hepta.hia.program.v2", "hepta.hia.composite.v1", "hepta.hia.program.v99"):

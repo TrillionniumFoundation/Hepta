@@ -642,8 +642,13 @@ class HIAAgentService:
                 SCALAR_LEAF_PLAN_SCHEMA if self._selfhost_leaf() else PLAN_SCHEMA, "discovery"),
             "proof_contract": self.store.json(proof_contract_description(), "discovery"),
         }
+        from .hia_language_registry import language_registry
+        self.resources["language_registry"] = self.store.json(language_registry(), "discovery")
         for name, filename in (("assembly_grammar", "HIA_AGENT_ASSEMBLY.md"),
                                ("core_language", "HIA_PROGRAM.md"),
+                               ("language_registry_guide", "HIA_LANGUAGE_REGISTRY.md"),
+                               ("module_interfaces_guide", "HIA_MODULE_INTERFACES.md"),
+                               ("scalar_cfg_optimization_guide", "HIA_SCALAR_CFG_OPTIMIZATION_V8_V9.md"),
                                ("machine_plan_guide", "HIA_AGENT_MACHINE_PLANS.md"),
                                ("proof_contract_guide", "HIA_AGENT_PROOF_RESULTS.md"),
                                ("machine_validation_guide", "HIA_SAFE_CORE_MACHINE_VALIDATION.md"),
@@ -980,6 +985,11 @@ class HIAAgentService:
             # A failed CAS rolls back its effect transaction first. Publish the
             # diagnostic afterwards so its issued reference remains readable.
             details = self.store.json(exc.pending_slot_snapshot, "slot-snapshot")
+        elif getattr(exc, "pending_assembly_diagnostic", None) is not None:
+            # Publish after the failed candidate transaction rolls back. The
+            # existing details reference is readable and durably replayable.
+            from .hia_diagnostics import publish_assembly_rejection
+            details = publish_assembly_rejection(self.store, exc.pending_assembly_diagnostic)
         return {"contract_version": VERSION, "request_id": request_id, "status": "rejected",
             "error": {"code": code[:128], "phase": getattr(exc, "phase", "admission"),
                 "message": str(exc)[:4096] or type(exc).__name__,
@@ -1257,7 +1267,10 @@ class HIAAgentService:
         section = args["section"]
         resources = {
             "manifest": [self.manifest, self.resources["tool_catalog"]],
-            "language": [self.resources["schema_registry"], self.resources["assembly_grammar"], self.resources["core_language"], language_ref],
+            "language": [self.resources["schema_registry"], self.resources["assembly_grammar"],
+                         self.resources["core_language"], language_ref, self.resources["language_registry"],
+                         self.resources["language_registry_guide"], self.resources["module_interfaces_guide"],
+                         self.resources["scalar_cfg_optimization_guide"]],
             "backend": [self.profile_artifacts["backend"], self.profile_artifacts["lowering"], self.profile_artifacts["target"],
                         self.resources["byte_bootstrap_guide"], self.resources["self_hosting_core_guide"],
                         self.resources["self_hosting_core_support"], self.profile_artifacts["validation"],
@@ -1498,19 +1511,32 @@ class HIAAgentService:
             return create_candidate(self, args)
         if args["change"].get("format") == "core-workspace-json.v1":
             reject("E_HIA_TYPED_WORKSPACE_PROFILE", "workspace imports require the explicit Typed producer")
-        from .hia_agent_assembly import assemble_program
+        from .hia_agent_assembly import HIAAssemblyRejected, assemble_program_with_map, declared_assembly_header
         from .hia_program_tools import apply_program_patch
         change, base, native_payloads = args["change"], None, None
         raw_intake = None
+        assembly_mapping = None
         if change["kind"] == "import":
             data, _ = self.store.get(change["source"])
-            if change["format"] == "hia-asm.v1":
-                program = assemble_program(data)
+            if change["format"] in {"hia-asm.v1", "hia-asm.v2"}:
+                if declared_assembly_header(data) != change["format"]:
+                    reject("E_HIA_ASSEMBLY_FORMAT", "declared assembly format differs from its source header")
+                try:
+                    program, assembly_mapping = assemble_program_with_map(
+                        data, source_name=change["source"]["uri"])
+                except HIAAssemblyRejected as exc:
+                    from .hia_diagnostics import assembly_rejection
+                    exc.pending_assembly_diagnostic = assembly_rejection(
+                        exc, source_artifact=change["source"])
+                    raise
             else:
                 program, raw_intake = _admit_raw_core_artifact(
                     data, change["source"], "agent_candidate_import")
             diagnostics = {"schema": "hepta.hia.agent.candidate-diagnostics.v1", "whole_program_checked": True,
                            "input_sha256": program.input_sha256, "core_sha256": program.sha256}
+            if assembly_mapping is not None:
+                from .hia_source_map import publish_source_map
+                diagnostics["source_map"] = publish_source_map(self.store, assembly_mapping)
         else:
             base = change["base_program"]
             selected = os.environ.get('HEPTA_HIA_CORE_PATCH_MANIFEST')
@@ -1698,7 +1724,7 @@ class HIAAgentService:
             # Retain the checker's exact report and digest instead of changing
             # its conclusion to disguise a late result as timely evidence.
             return exhausted(checker_report=report)
-        return status, "Existing compositional v1-v7 scalar/effect/trap verifier with identical CFG/interface/ordered effects", report
+        return status, report["domain"], report
 
     def _subject(self, args, program):
         subject = args["subject"]

@@ -144,6 +144,38 @@ class BoundedProcess(unittest.TestCase):
         kill.assert_called_once_with(child.pid, replay.signal.SIGKILL)
 
 
+class PinnedSupport(unittest.TestCase):
+    def test_every_scan_rechecks_exact_bytes_even_when_file_metadata_is_restored(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            kernel, support, compiled = (root / name for name in ("lean", "support.olean", "model.olean"))
+            original = b"pinned content\n" * (1 << 15)
+            for path in (kernel, support, compiled):
+                path.write_bytes(original)
+            context = object.__new__(replay.ColdModules)
+            context.executable = kernel
+            context.sysroot = context.directory = root
+            context.kernel_sha256 = replay.digest(original)
+            context.support = {support.name: replay.digest(original)}
+            context.compiled = {compiled.name: replay.digest(original)}
+            context.models = ()
+            context._unchanged()
+            for path, message in ((kernel, "Lean binary changed"),
+                                  (support, "pinned Lean support changed"),
+                                  (compiled, "cold compiled module changed")):
+                with self.subTest(path=path.name):
+                    before = path.stat()
+                    with path.open("r+b") as stream:
+                        stream.write(b"X")
+                    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+                    self.assertEqual(path.stat().st_size, before.st_size)
+                    self.assertEqual(path.stat().st_mtime_ns, before.st_mtime_ns)
+                    with self.assertRaisesRegex(ValueError, message):
+                        context._unchanged()
+                    path.write_bytes(original)
+                    context._unchanged()
+
+
 class SharedCaseBudget(unittest.TestCase):
     def make_context(self, directory):
         context = object.__new__(replay.ColdModules)
@@ -184,6 +216,30 @@ class SharedCaseBudget(unittest.TestCase):
             self.assertEqual([budget for _, budget in calls],
                              [replay.MAX_OUTPUT - 11 * i for i in range(len(calls))])
             self.assertTrue(result["units"][-1]["audit"])
+            self.assertEqual(result["deadline_constraint"], "whole_gate")
+            remaining = [row["case_seconds_remaining_at_start"] for row in result["units"]]
+            self.assertTrue(all(0 < later <= earlier <= 10 for earlier, later in zip(remaining, remaining[1:])))
+
+    def test_unit_timeout_and_kernel_rejection_remain_distinct_failed_results(self):
+        for returncode, timed_out, kind in ((None, True, "case_deadline"),
+                                             (1, False, "kernel_exit")):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as directory:
+                context, source = self.make_context(directory)
+                def process(command, *args):
+                    return {"returncode": returncode, "timed_out": timed_out,
+                        "output_limit_exceeded": False, "output_decode_error": False,
+                        "child_reaped": True, "stdout": "", "stderr": "",
+                        "captured_output_bytes": 0, "elapsed_seconds": 0.01, "command": command}
+                with patch.object(replay, "_run", side_effect=process) as kernel:
+                    result = context.check_case(source, unit_bytes=200)
+                kernel.assert_called_once()
+                self.assertEqual(result["status"], "FAILED")
+                self.assertEqual(result["failure_kind"], kind)
+                self.assertEqual(result["failed_unit"], "HiaReplayUnit0")
+                self.assertFalse(result.get("axiom_audit_complete", False))
+                self.assertEqual(result["kernel_seconds"], 0.01)
+                recorded = json.loads((Path(directory) / "case_0/process.json").read_text())
+                self.assertEqual(recorded["failure_kind"], kind)
 
     def test_missing_final_axiom_audit_persists_failure(self):
         with tempfile.TemporaryDirectory() as directory:
