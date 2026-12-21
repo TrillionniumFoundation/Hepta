@@ -188,6 +188,67 @@ class ReferenceFixturePreservationTests(unittest.TestCase):
 
 
 class AssemblyConstructionBoundaryTests(unittest.TestCase):
+    def test_complete_batch_documents_match_the_original_d761_bytes(self):
+        from tools import hia_selfhost_signed_cases as signed
+        from tools import hia_selfhost_scalar_casts as casts
+        # Captured before adding per-invocation syntax metadata. These cover
+        # every source, input case, output, offset, SSA name and original order.
+        for builder, count, expected in (
+            (signed.cases, 52, '73b21072cc4284bc22d03a6cba2e99e04632e8329399504b414ada6f4662e577'),
+            (casts.cases, 58, '42546edd23e4e9bf38884d5e4f077f119e3b7f06de9d3ebdfbe678614ee26d2e'),
+        ):
+            with self.subTest(builder=builder.__module__):
+                rows = builder()
+                raw = json.dumps(rows, sort_keys=True, separators=(',', ':'),
+                                 ensure_ascii=False, allow_nan=False).encode()
+                self.assertEqual(len(rows), count)
+                self.assertEqual(sha256(raw).hexdigest(), expected)
+
+    def test_detached_compiler_document_keeps_the_same_roundtrip_and_admission(self):
+        from tests.test_hia_agent_assembly import SOURCE
+        source = SOURCE.replace('exports(total)\n', '').encode()
+        mapping = {'total': 'renamed'}
+        original = assembly.assemble_program(source)
+        expected = names._construct_renamed_compiler(source, mapping)
+        before = original.canonical_bytes
+        with patch.object(assembly, 'verify_program',
+                          side_effect=AssertionError('fixture granted Core authority')):
+            actual = names._construct_renamed_compiler_document(original.as_dict(), mapping)
+        self.assertEqual(actual, expected)
+        self.assertEqual(original.canonical_bytes, before)
+        self.assertEqual(original.as_dict()['functions'][0]['name'], 'total')
+        self.assertEqual(assembly.assemble_program(actual).as_dict()['functions'][0]['name'], 'renamed')
+        invalid = original.as_dict()
+        invalid['functions'][0]['blocks'][0]['ops'][-1]['attrs']['unknown'] = True
+        with patch.object(assembly, 'verify_program',
+                          side_effect=AssertionError('fixture granted Core authority')):
+            refused = names._construct_renamed_compiler_document(invalid, mapping)
+        with self.assertRaises(assembly.HIAProgramRejected):
+            assembly.assemble_program(refused)
+
+    def test_batch_layout_still_rejects_shared_or_nonconstant_byte_indices(self):
+        from tools.hia_selfhost_batch import batch_cases
+        from tools import hia_selfhost_signed_cases as signed
+        case = signed.unbatched_cases()[0]
+        for mode in ('shared', 'nonconstant'):
+            document = assembly._parse_assembly_document(case['source'])
+            operations = document['functions'][0]['blocks'][0]['ops']
+            load = next(op for op in operations if op['op'] == 'buffer.load')
+            if mode == 'shared':
+                duplicate = deepcopy(load)
+                duplicate['out'][0]['name'] = 'v2000'
+                operations.append(duplicate)
+            else:
+                index = load['args'][1]
+                defining = next(op for op in operations
+                                if any(out['name'] == index for out in op['out']))
+                defining.update(op='int.add.wrap', args=[index, index], attrs={})
+            changed = {**case, 'source': assembly._render_assembly_document(document)}
+            with self.subTest(mode=mode), self.assertRaisesRegex(
+                    ValueError, 'unshared constant usize'), patch.object(
+                    assembly, 'verify_program', side_effect=AssertionError('fixture admitted Core')):
+                batch_cases([changed, changed])
+
     def test_batch_copies_preserve_wrapper_bytes_and_detach_mutated_containers(self):
         from tools.hia_selfhost_batch import batch_cases
         source = '''hia-asm.v1 hepta.hia.program.v8 batch_copy
