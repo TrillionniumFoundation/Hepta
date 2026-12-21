@@ -23,6 +23,7 @@ BUILDER_SCRIPTS = (
     'build_hia_artifact_publication.py',
     'build_hia_candidate_budget.py',
     'build_hia_capability_renaming.py',
+    'build_hia_cli_native.py',
     'build_hia_composite_constructor.py',
     'build_hia_composite_functions.py',
     'build_hia_composite_outer.py',
