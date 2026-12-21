@@ -12,6 +12,72 @@ def Located (events : List Event) (anchors : List Anchor) (call : Call) (event c
   (anchors.take cut).all (fun a => decide (a.event < event)) &&
   (anchors.drop cut).all (fun a => decide (event ≤ a.event))
 
+/- Checked partition composition reuses the original ordered anchor chunks.
+   It establishes the unchanged Located predicate over every original anchor. -/
+def Partition (anchors : List Anchor) (event cut : Nat) : Prop :=
+  (anchors.take cut).all (fun a => decide (a.event < event)) = true ∧
+  (anchors.drop cut).all (fun a => decide (event ≤ a.event)) = true
+
+theorem partition_right {before after : List Anchor} {count event cut : Nat}
+    (length : before.length = count)
+    (left : before.all (fun a => decide (a.event < event)) = true)
+    (right : Partition after event cut) :
+    Partition (before ++ after) event (count + cut) := by
+  unfold Partition at *
+  rw [← length, List.take_append, List.drop_append, List.all_append, left,
+      right.1, right.2]
+  exact ⟨rfl, rfl⟩
+
+theorem partition_left {before after : List Anchor} {count event cut : Nat}
+    (length : before.length = count) (bounded : cut ≤ count)
+    (left : Partition before event cut)
+    (right : after.all (fun a => decide (event ≤ a.event)) = true) :
+    Partition (before ++ after) event cut := by
+  unfold Partition at *
+  have small : cut ≤ before.length := by rw [length]; exact bounded
+  rw [List.take_append_of_le_length small, List.drop_append_of_le_length small,
+      List.all_append, left.1, left.2, right]
+  exact ⟨rfl, rfl⟩
+
+theorem located_parts {events : List Event} {anchors : List Anchor}
+    {call : Call} {event cut caller block position : Nat}
+    (invocation : events[event]? = some ⟨caller, .call block position⟩)
+    (entry : events[event + 1]? = some ⟨call.site.frame, .entry⟩)
+    (returned : event + 1 < call.site.event)
+    (parts : Partition anchors event cut) :
+    Located events anchors call event cut = true := by
+  simp only [Located, invocation, entry, Option.some.injEq, Event.mk.injEq,
+    and_self, true_and, returned, decide_true, Bool.true_and, parts.1, parts.2]
+
+def PartitionChunks (event cut : Nat) : List (List Anchor) → Bool
+  | [] => true
+  | first :: rest =>
+    ((first.take cut).all (fun a => decide (a.event < event)) &&
+      (first.drop cut).all (fun a => decide (event ≤ a.event))) &&
+      PartitionChunks event (cut - first.length) rest
+
+theorem partition_chunks {chunks : List (List Anchor)} {event cut : Nat}
+    (checked : PartitionChunks event cut chunks = true) :
+    Partition chunks.flatten event cut := by
+  induction chunks generalizing cut with
+  | nil => simp [Partition]
+  | cons first rest ih =>
+    obtain ⟨localCheck, tailCheck⟩ := Bool.and_eq_true_iff.mp checked
+    have firstPart : Partition first event cut := Bool.and_eq_true_iff.mp localCheck
+    have tailPart := ih tailCheck
+    by_cases inside : cut ≤ first.length
+    · have zero : cut - first.length = 0 := Nat.sub_eq_zero_of_le inside
+      rw [zero] at tailPart
+      exact partition_left rfl inside firstPart tailPart.2
+    · have beyond : first.length ≤ cut := Nat.le_of_lt (Nat.lt_of_not_ge inside)
+      have complete : first.all (fun a => decide (a.event < event)) = true := by
+        have before := firstPart.1
+        rw [List.take_of_length_le beyond] at before
+        exact before
+      have result := partition_right (count := first.length) rfl complete tailPart
+      rw [Nat.add_sub_of_le beyond] at result
+      exact result
+
 def Entry (initial : State) (events : List Event) (anchors : List Anchor)
     (actions : List Action) (call : Call) (event cut : Nat) : Prop :=
   cut ≤ actions.length ∧ Located events anchors call event cut = true ∧
@@ -175,3 +241,4 @@ theorem every_call_segment {initial events anchors actions calls}
     (HiaObservedReturnedLoans.all_calls_member returned member) endpoint
 
 end HiaObservedCallEntries
+
