@@ -168,11 +168,13 @@ def diagnostic_finish(w:mutbuf, o:mutbuf, status:u64) -> u64:
 
 CORE_HELPERS = r'''
 def diagnostic_children(w:mutbuf, o:mutbuf, definition:u64) -> u64:
-    diagnostic_related(w, o, definition)
     i = 0
     while i < get(o, 64):
         other = live_item(o, i)
-        if active(o, other) != 0 and cap(o, other, 24) == definition:
+        # The live table contains initialized definition records, even after
+        # their loans end. Read only that record; a parent is not dereferenced.
+        matching = choose(cap(o, other, 24) == definition, 1, 0)
+        if active(o, other) & matching != 0:
             diagnostic_related(w, o, other)
         i = i + 1
     return 0
@@ -183,6 +185,19 @@ def diagnostic_root_loans(w:mutbuf, o:mutbuf, definition:u64) -> u64:
     while i < get(o, 64):
         other = live_item(o, i)
         if other != definition and active(o, other) != 0 and cap(o, other, 16) == cap(o, definition, 16):
+            diagnostic_related(w, o, other)
+        i = i + 1
+    return 0
+
+def diagnostic_missing_edge(w:mutbuf, o:mutbuf, stamp:u64) -> u64:
+    i = 0
+    while i < get(o, 64):
+        other = live_item(o, i)
+        # Both fields belong to this initialized definition record. Integer
+        # masks retain the full predicate without extra short-circuit blocks.
+        missing = choose(cap(o, other, 32) == 0, 1, 0)
+        missing = missing & choose(get(o, rec(o, other) + 80) != stamp, 1, 0)
+        if active(o, other) & missing != 0:
             diagnostic_related(w, o, other)
         i = i + 1
     return 0
@@ -197,10 +212,20 @@ def instrument_diagnostics(nodes, *, function_only=False, core=False):
     original_name = nodes[0].name
     shape_names = {'function_shape', 'check_function'}
     none = (1 << 64) - 1
+    branch_contexts = {
+        (function, ast.dump(ast.parse(condition, mode='eval').body)): context
+        for function, condition, context in (
+            ('guards', 'kind == 2', 'end_local_loan'),
+            ('transfer',
+             'active(o, name) != 0 and cap(o, name, 32) == 0 and get(o, rec(o, name) + 80) != stamp',
+             'missing_edge'),
+        )
+    }
 
     class Observe(ast.NodeTransformer):
         def __init__(self, name):
             self.name = name
+            self.refusal_context = None
 
         def visit_Call(self, node):
             node = self.generic_visit(node)
@@ -248,7 +273,17 @@ def instrument_diagnostics(nodes, *, function_only=False, core=False):
             return node
 
         def visit_If(self, node):
-            node = self.generic_visit(node)
+            # Select the observation at its original authoring branch. No
+            # duplicated runtime policy test is needed to identify that branch.
+            previous = self.refusal_context
+            context = branch_contexts.get((self.name, ast.dump(node.test)))
+            if context is not None:
+                assert not node.orelse
+                self.refusal_context = context
+            try:
+                node = self.generic_visit(node)
+            finally:
+                self.refusal_context = previous
             calls = [v for v in ast.walk(node.test) if isinstance(v, ast.Call) and isinstance(v.func, ast.Name) and v.func.id == 'symbol']
             for call in calls:
                 if len(call.args) != 6 or not isinstance(call.args[4], ast.Constant) or call.args[4].value != 1:
@@ -288,17 +323,33 @@ def instrument_diagnostics(nodes, *, function_only=False, core=False):
                 if code == 0xfffffff8:
                     extra += '\ndiagnostic_related(w, o, other)'
             elif self.name == 'access':
-                extra = 'diagnostic_children(w, o, definition)' if code == 0xfffffff8 else 'diagnostic_related(w, o, definition)'
+                extra = 'diagnostic_related(w, o, definition)'
+                if code == 0xfffffff8:
+                    extra += '\ndiagnostic_children(w, o, definition)'
             elif self.name == 'borrow':
                 extra = 'diagnostic_root_loans(w, o, source)'
             elif self.name == 'guards':
-                extra = 'diagnostic_root_loans(w, o, name)'
-            elif self.name == 'finish_return' and code in {0xfffffff8, 0xffffffee, 0xffffffef}:
+                if self.refusal_context == 'end_local_loan':
+                    extra = ('if cap(o, name, 32) == 0:\n'
+                             '    diagnostic_related(w, o, name)\n'
+                             '    diagnostic_children(w, o, name)\n'
+                             'else:\n'
+                             '    diagnostic_arguments(w, o, ins)')
+                else:
+                    extra = 'diagnostic_arguments(w, o, ins)'
+            elif self.name == 'finish_return' and code == 0xffffffee:
+                extra = ('diagnostic_related(w, o, name)\n'
+                         'diagnostic_related_name(w, o, origin)\n'
+                         'diagnostic_related(w, o, parent)\n'
+                         'diagnostic_children(w, o, name)')
+            elif self.name == 'finish_return' and code in {0xfffffff8, 0xffffffef}:
                 extra = 'diagnostic_root_loans(w, o, name)'
             elif self.name in {'local_types', 'instruction', 'call_instruction'}:
                 extra = 'diagnostic_arguments(w, o, ins)'
             elif self.name == 'transfer' and code == 0xffffffef:
-                extra = 'diagnostic_root_loans(w, o, name)'
+                extra = ('diagnostic_missing_edge(w, o, stamp)'
+                         if self.refusal_context == 'missing_edge'
+                         else 'diagnostic_root_loans(w, o, name)')
             return [*_statements(extra), node] if extra else node
 
     for node in nodes:

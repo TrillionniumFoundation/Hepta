@@ -1064,6 +1064,8 @@ SOURCE_FILES = (
     'examples/hia_bootstrap/core_admission.hepta',
     'tools/build_hia_core_admission.py',
     'tests/test_hia_core_admission_native.py',
+    'tools/hia_native_diagnostic_codegen.py',
+    'tests/test_hia_native_structural_diagnostics.py',
     'tests/test_hia_capability_flow.py',
     'docs/HIA_CORE_ADMISSION_NATIVE.md',
     'tools/generate_hia_agent_binary64_format.py',
