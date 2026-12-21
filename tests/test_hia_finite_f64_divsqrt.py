@@ -99,9 +99,56 @@ class FiniteF64DivSqrtTests(unittest.TestCase):
                          "hepta.hia.vm-call-depth-budget.v5")
         self.assertEqual(analyze_static_budget(doc, max_live_heap_bytes=0)["schema"],
                          "hepta.hia.static-budget.v6")
-        self.assertEqual(qualify_bounded_resources(doc, limits={"max_allocator_interactions": 0,
-            "max_vm_ticks": 64, "max_call_depth": 4, "max_live_heap_bytes": 0})["schema"],
-            "hepta.hia.bounded-resources.v3")
+        limits = {"max_allocator_interactions": 0,
+                  "max_vm_ticks": 64, "max_call_depth": 4, "max_live_heap_bytes": 0}
+        composed = qualify_bounded_resources(doc, limits=limits)
+        self.assertEqual(composed["schema"], "hepta.hia.bounded-resources.v3")
+        self.assertEqual(composed["limits"], limits)
+        self.assertEqual({row["function"]: row["max_live_heap_bytes"]
+                          for row in composed["exports"]}, {"div": 0, "sqrt": 0})
+        events = analyze_static_budget(doc, max_live_heap_bytes=0)
+        event_rows = {row["function"]: row for row in events["functions"]}
+        for row in composed["exports"]:
+            for key in ("max_allocator_interactions", "max_vm_ticks", "max_call_depth",
+                        "max_live_heap_bytes"):
+                self.assertEqual(row[key], event_rows[row["function"]][key])
+        self.assertFalse(composed["claims"]["process_rss_or_native_stack_bytes_bounded"])
+        self.assertFalse(composed["claims"]["source_to_core_or_native_backend_refinement_proved"])
+
+        # The composed finite profile must not widen the standalone legacy heap
+        # analyzer, hide an uncalled owner, or ignore a caller's smaller budget.
+        from hepta.hia_heap_bound import HIAHeapBoundRejected, analyze_constant_live_heap
+        from hepta.hia_static_budget import HIAStaticBudgetRejected
+        with self.assertRaises(HIAHeapBoundRejected):
+            analyze_constant_live_heap(doc)
+        with self.assertRaises(HIAStaticBudgetRejected) as raised:
+            qualify_bounded_resources(doc, limits={**limits, "max_vm_ticks": 1})
+        self.assertEqual(raised.exception.code, "E_HIA_BUDGET_EXCEEDED")
+        for bad_limit in (False, -1):
+            with self.subTest(payload_limit=bad_limit), self.assertRaises(HIAStaticBudgetRejected) as raised:
+                qualify_bounded_resources(doc, limits={**limits, "max_live_heap_bytes": bad_limit})
+            self.assertEqual(raised.exception.code, "E_HIA_BUDGET_POLICY")
+
+        hidden_functions = (
+            f("hidden_owner", [("owner", "buffer")], ["buffer"], [], [
+                b("entry", [("owner", "buffer")], [], ret("owner"))]),
+            f("hidden_allocator", [], [], ["alloc", "trap"], [
+                b("entry", [], [
+                    i("const", out=[("size", "usize")], value=0),
+                    i("buffer.new", ["size"], [("owner", "buffer")]),
+                    i("owner.drop", ["owner"]),
+                ], ret())]),
+        )
+        for hidden in hidden_functions:
+            forbidden = deepcopy(doc)
+            forbidden["functions"].append(hidden)
+            verify_program(forbidden)  # valid Core is still outside this profile
+            with self.subTest(hidden=hidden["name"]), self.assertRaises(HIAStaticBudgetRejected) as raised:
+                qualify_bounded_resources(forbidden, limits=limits)
+            self.assertEqual(raised.exception.code, "E_HIA_BUDGET_PROFILE")
+        future = deepcopy(doc); future["schema"] = "hepta.hia.program.v12"
+        with self.assertRaises(HIAProgramRejected):
+            qualify_bounded_resources(future, limits=limits)
 
     def test_fixed_division_bits_and_domain_refusal(self):
         for a, z, expected in DIV_CASES:
