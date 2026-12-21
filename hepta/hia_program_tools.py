@@ -17,6 +17,7 @@ import tempfile
 from .artifact_publication import publish_verified
 from .hia_json_preflight import preflight_hia_json
 from .hia_json_decode import decode_hia_json
+from .hia_schema import supports_feature
 
 MAX_INPUT_BYTES = 8 * 1024 * 1024
 MAX_EDITS = 64
@@ -286,14 +287,15 @@ def inspect_program(document):
     from .hia_program import verify_program
     verified = verify_program(document)
     data = verified.as_dict()
+    include_return_loans = supports_feature(data["schema"], "parameter_loan_returns")
     return {
-        "schema": ("hepta.hia.inspect.v2" if data["schema"] == "hepta.hia.program.v8"
+        "schema": ("hepta.hia.inspect.v2" if include_return_loans
                    else "hepta.hia.inspect.v1"), "ok": True,
         "program_sha256": verified.sha256, "module": data["module"],
         "input_sha256": getattr(verified, "input_sha256", verified.sha256),
         "normalization": getattr(verified, "normalization_report", None),
         "functions": [{
-            **function_signature(fn, include_return_loans=data["schema"] == "hepta.hia.program.v8"),
+            **function_signature(fn, include_return_loans=include_return_loans),
             "blocks": [{"id": block["id"], "params": block["params"],
                         "operations": [{"index": index, **operation}
                                        for index, operation in enumerate(block["ops"])],
