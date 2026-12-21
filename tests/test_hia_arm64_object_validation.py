@@ -14,6 +14,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from tests.hia_owned_manifest_environment import owned_manifest_environment
+
 import z3
 
 from hepta import hia_arm64_object_validation as validation
@@ -266,7 +268,7 @@ class Arm64SuppliedObjectValidationTests(unittest.TestCase):
         invalid = identity_core()
         invalid["functions"][0]["blocks"][0]["term"]["values"] = ["not_defined"]
         self.assertEqual(self.validate(invalid, obj, TARGETS[1])["status"], "rejected")
-        with patch.dict(os.environ, {"HEPTA_HIA_CORE_ADMISSION_MANIFEST": "/operator-selected/not-read"}):
+        with owned_manifest_environment(os.environ, {"HEPTA_HIA_CORE_ADMISSION_MANIFEST": "/operator-selected/not-read"}):
             result = self.validate(identity_core(), obj, TARGETS[1])
             self.assertEqual(result["status"], "unsupported")
             self.assertEqual(os.environ["HEPTA_HIA_CORE_ADMISSION_MANIFEST"], "/operator-selected/not-read")
@@ -380,7 +382,7 @@ print('consumer import closure has no machine producer')
     def test_command_inherits_native_helper_selection_and_refuses_it(self):
         source, obj = self._command_inputs()
         selected = str(self.root / "selected-helper-not-opened.json")
-        with patch.dict(os.environ, {"HEPTA_HIA_CORE_ADMISSION_MANIFEST": selected}):
+        with owned_manifest_environment(os.environ, {"HEPTA_HIA_CORE_ADMISSION_MANIFEST": selected}):
             result = command.check(source, obj, self.root / "selected", target=TARGETS[1])
             self.assertEqual(os.environ["HEPTA_HIA_CORE_ADMISSION_MANIFEST"], selected)
         self.assertFalse(result["ok"])
