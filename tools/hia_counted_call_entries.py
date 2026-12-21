@@ -14,10 +14,11 @@ from tools import hia_counted_memory_events as memory
 from tools import hia_counted_resource_witness as witness
 
 MODEL_PATH = "formal/selected/HiaObservedCallEntries.lean"
-MODEL_SHA256 = "4777ee4c3acdec6465604e6b79b22a54f84b7cba147ffedd6f648f6615ea8531"
+MODEL_SHA256 = "e1600697440d5ff1c40ad9daab399fffbae31673ccfd44fe6049b2b80da9c802"
 MODEL_THEOREMS = frozenset({"entry_nil", "entry_cons", "entry_before_endpoint",
     "walk_append", "cut_append", "walk_split", "walk_between_prefixes",
-    "all_entries_member", "entry_return_segment", "every_call_segment"})
+    "all_entries_member", "entry_return_segment", "every_call_segment",
+    "partition_left", "partition_right", "located_parts", "partition_chunks"})
 THEOREMS = frozenset({"observed_bound_call_entries", "observed_call_segments"})
 SCHEMA = "hepta.hia.observed-call-entry-prefixes.v1"
 
@@ -99,25 +100,68 @@ def sample(observation, physical, returned, binding):
         "original_observation": identity(canonical(observation).encode())}
 
 
+def _event_lookup(index, event, chunks):
+    """Use the original memory layer's checked short-list lookup lemmas."""
+    stem = "sample_" + str(index) + "_events"
+    chunk, local = divmod(event, 32)
+    require(0 <= chunk < chunks, "call-entry event lies outside original chunks")
+    proof = f"({stem}_prefix_{chunk + 1}_lookup_right (index := {local}) rfl)"
+    for later in range(chunk + 1, chunks):
+        proof = f"({stem}_prefix_{later + 1}_lookup_left {proof})"
+    return f"({stem}_lookup {proof})"
+
+
+def location_terms(row):
+    """Compose every original anchor, without reducing its long append prefix.
+
+    The memory exporter groups by 32 original events. An ordinary equality
+    binds these existing named chunks to the full original anchor list, and
+    partition_chunks checks both sides of every call cut over all its members.
+    No anchor literal, state, observation or admission obligation is replaced.
+    """
+    if not row["calls"]:
+        return []
+    index = row["index"]
+    count = (row["original_event_count"] + 31) // 32
+    stem = "sample_" + str(index)
+    table = "a" + str(index)
+    lines = [f"def {table} : List (List HiaObservedMemoryEvents.Anchor) := [" +
+             ", ".join(f"{stem}_anchors_chunk_{i}" for i in range(count)) + "]",
+             f"theorem {table}_eq : {stem}_anchors = {table}.flatten := by",
+             f"  unfold {stem}_anchors " + " ".join(
+                 f"{stem}_anchors_prefix_{i}" for i in reversed(range(count + 1))) + " " + table,
+             "  simp only [List.flatten_cons, List.flatten_nil, List.append_assoc, List.nil_append, List.append_nil]",
+             "attribute [local irreducible] " + " ".join(
+                 f"{stem}_events_prefix_{i}" for i in range(count + 1))]
+    for call in row["calls"]:
+        ordinal, event, cut = (call[key] for key in ("ordinal", "event", "cut"))
+        selected = f"{stem}_returned_call_{ordinal}"
+        lines += [f"theorem q{index}_{ordinal} : Located {stem}_events {stem}_anchors {selected} {event} {cut} = true := by",
+            f"  apply located_parts {_event_lookup(index, event, count)} {_event_lookup(index, event + 1, count)} (by decide)",
+            f"  rw [{table}_eq]",
+            f"  exact partition_chunks (event := {event}) (cut := {cut}) (by decide +kernel)"]
+    return lines
+
+
 def entry_term(call):
     index, ordinal, event, cut, first, prior = (call[key] for key in
         ("sample_index", "ordinal", "event", "cut", "first_forward", "segment_start"))
     stem = "sample_" + str(index)
-    definitions = " ".join("HiaActualObservedHeap." + stem + "_actions_" + str(i)
+    definitions = " ".join(stem + "_actions_" + str(i)
                            for i in reversed(range(cut + 1, first + 1)))
-    selected = "HiaActualReturnedLoans." + stem + "_returned_call_" + str(ordinal)
-    length = f"HiaActualReturnedLoans.r{index}l{prior}"
+    selected = stem + "_returned_call_" + str(ordinal)
+    length = f"r{index}l{prior}"
     for _ in range(cut - prior):
         length = f"(len_step {length} rfl)"
     return (f"theorem p{index}_{ordinal} {{rest}} : e{index} rest → e{index} ({selected} :: rest) :=\n"
         f"  entry_cons (call := {selected}) {event} {cut}\n"
-        f"    ⟨Eq.mpr (congrArg (fun n => {cut} ≤ n) l{index}) (by decide), by decide +kernel, by decide⟩\n"
+        f"    ⟨Eq.mpr (congrArg (fun n => {cut} ≤ n) l{index}) (by decide), q{index}_{ordinal}, by decide⟩\n"
         f"    HiaActualReturnContracts.{stem}_call_{ordinal}_contracts_reflected\n"
         f"    HiaActualCallBindings.{stem}_call_{ordinal}_resource_bound\n"
-        f"    ((HiaObservedReturnedLoans.prefix_of_append_take (before := HiaActualObservedHeap.{stem}_actions_{cut})\n"
-        f"      (suffix := List.drop {cut - prior} HiaActualReturnedLoans.r{index}s{prior}) {length}\n"
-        f"      (Eq.trans HiaActualReturnedLoans.r{index}p{first} (by unfold {definitions}; simp only [List.append_assoc]; rfl))).symm)\n"
-        f"    HiaActualObservedHeap.{stem}_walk_{cut}")
+        f"    ((HiaObservedReturnedLoans.prefix_of_append_take (before := {stem}_actions_{cut})\n"
+        f"      (suffix := List.drop {cut - prior} r{index}s{prior}) {length}\n"
+        f"      (Eq.trans r{index}p{first} (by unfold {definitions}; simp only [List.append_assoc]; rfl))).symm)\n"
+        f"    {stem}_walk_{cut}")
 
 
 def render(samples):
@@ -134,6 +178,7 @@ def render(samples):
         declarations.append(f"abbrev {group} := {relation}")
         if row["calls"]:
             declarations.append(f"abbrev l{row['index']} := r{row['index']}l{row['original_action_count']}")
+        declarations.extend(location_terms(row))
         declarations.extend(entry_term(call) for call in row["calls"])
         propositions.append(group + " " + calls)
         term = "entry_nil"
