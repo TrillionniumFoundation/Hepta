@@ -54,9 +54,10 @@ def interpreted(raw,chain=False,loans=False):
 class FunctionShapeSourceTests(unittest.TestCase):
     def test_generated_source_catalog_and_independent_VM(self):
         from tools.generate_hia_function_shape import document,TYPES
-        from hepta.hia_opcodes import TYPES as catalog
+        from hepta.hia_opcodes import TYPES as catalog,F64_TYPES
         from hepta.hia_agent_assembly import render_assembly
-        self.assertEqual(set(TYPES),catalog)
+        self.assertEqual(set(TYPES),catalog | F64_TYPES)
+        self.assertNotIn('f64',catalog)
         self.assertEqual(render_assembly(document()),SOURCE.read_text())
         # Expected decisions authored without the host _function_shape oracle.
         self.assertEqual(interpreted(VALID),0)

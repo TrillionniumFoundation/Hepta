@@ -320,7 +320,7 @@ class CoreArm64CompositionSourceTests(unittest.TestCase):
                            if name != "hia_slot_status"}
         self.assertEqual(len(original_inputs), 11)
         self.assertEqual(sha256(canonical(original_inputs)).hexdigest(),
-                         "b0ac42f38b9ec81cb55e95fc1f7ae3c4c61482494ee9ac815b3a710b1f9e815b")
+                         "8218b16b50110b4e712f13c337ded5a337e3885d03e1b32ed5006fb4fba97b35")
         caller_bytes = canonical(inputs).decode()
         for field in FIELDS:
             self.assertNotIn(field.replace("-", "_"), caller_bytes)

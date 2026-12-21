@@ -76,8 +76,9 @@ class InstructionPolicySourceTests(unittest.TestCase):
 
     def test_full_catalog_schema_and_groups_not_compiler_opcode_subset(self):
         from tools.generate_hia_instruction_policy import GROUPS,TYPES,source_program
-        from hepta.hia_opcodes import TYPES as ACTUAL_TYPES
-        self.assertEqual(len(OPCODES),54);self.assertEqual(set(TYPES),ACTUAL_TYPES)
+        from hepta.hia_opcodes import TYPES as ACTUAL_TYPES,F64_TYPES
+        self.assertEqual(len(OPCODES),60);self.assertEqual(set(TYPES),ACTUAL_TYPES | F64_TYPES)
+        self.assertNotIn('f64',ACTUAL_TYPES)
         self.assertEqual(set(GROUPS),set(_GROUPS));self.assertIn('return local_check',source_program())
 
 
@@ -116,15 +117,16 @@ class InstructionPolicyNativeTests(unittest.TestCase):
     def test_every_opcode_every_version_all_arity_and_type_mutations(self):
         for spec in OPCODES.values():
             args,out,attrs=example(spec)
-            for version in range(1,10):self.compare(spec.name,args,out,attrs,version)
+            for version in range(1,12):self.compare(spec.name,args,out,attrs,version)
+            mutation_version=max(8,spec.since) if spec.since>=10 else 8
             for group in ('args','out'):
                 for replacement in ([],['u32']*8):
-                    self.compare(spec.name,replacement if group=='args' else args,replacement if group=='out' else out,attrs)
+                    self.compare(spec.name,replacement if group=='args' else args,replacement if group=='out' else out,attrs,mutation_version)
                 values=args if group=='args' else out
                 for index in range(len(values)):
-                    for typ in ('i8','u64','bool','unit','buffer','readbuf','mutbuf','chain','unknown'):
+                    for typ in ('i8','u64','bool','unit','buffer','readbuf','mutbuf','chain','f64','unknown'):
                         changed=values[:];changed[index]=typ
-                        self.compare(spec.name,changed if group=='args' else args,changed if group=='out' else out,attrs)
+                        self.compare(spec.name,changed if group=='args' else args,changed if group=='out' else out,attrs,mutation_version)
 
     def test_v9_word_signatures_preserve_exact_types_attributes_and_prior_versions(self):
         for name in ('buffer.load.u64.le','buffer.load.u64.be',
@@ -155,8 +157,9 @@ class InstructionPolicyNativeTests(unittest.TestCase):
     def test_exact_attributes_cast_modes_and_error_precedence(self):
         for spec in OPCODES.values():
             args,out,attrs=example(spec)
-            for changed in (None,False,[],dict(attrs,unknown=0),{'bad':0},{1:0}):self.compare(spec.name,args,out,changed)
-            self.compare(spec.name,args+['unknown'],out,{'bad':0})
+            mutation_version=max(8,spec.since) if spec.since>=10 else 8
+            for changed in (None,False,[],dict(attrs,unknown=0),{'bad':0},{1:0}):self.compare(spec.name,args,out,changed,mutation_version)
+            self.compare(spec.name,args+['unknown'],out,{'bad':0},mutation_version)
         for mode in ('checked','wrap','other',None,False,1,1.0,[],{}):self.compare('int.cast',['i64'],['u8'],{'mode':mode})
         for name in ('unknown','',None,42):self.compare(name,[],[],{'bad':0})
         for version in (0,9):self.compare('const',[],['u32'],{'extra':None},version)

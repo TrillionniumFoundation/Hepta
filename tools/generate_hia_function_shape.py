@@ -54,7 +54,7 @@ def function_shape(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if identifier(w, name) == 0 or runtime_name(w, name) != 0:
         return NAME
     params = field(w, 0, K_params)
-    error = parameters(w, o, params, 1)
+    error = parameters(w, o, params, 1, flags)
     if error != 0:
         return error
     returns = field(w, 0, K_returns)
@@ -63,7 +63,7 @@ def function_shape(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     item = child(w, returns)
     while item != NONE:
         typ = type_id(w, item)
-        if typ == 0:
+        if typ == 0 or (typ == T_f64 and (flags & 4) == 0):
             return TYPE
         if typ == T_chain:
             put(o, 24, get(o, 24) | 1)
@@ -125,7 +125,7 @@ def function_shape(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         put(o, base + index * 32 + 8, NONE)
         put(o, base + index * 32 + 16, NONE)
         put(o, base + index * 32 + 24, 0)
-        error = parameters(w, o, field(w, block, K_params), fresh(o))
+        error = parameters(w, o, field(w, block, K_params), fresh(o), flags)
         if error != 0:
             return error
         ops = field(w, block, K_ops)
@@ -140,7 +140,7 @@ def function_shape(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
             error = names(w, field(w, ins, K_args))
             if error != 0:
                 return error
-            error = parameters(w, o, field(w, ins, K_out), fresh(o))
+            error = parameters(w, o, field(w, ins, K_out), fresh(o), flags)
             if error != 0:
                 return error
             if kind(w, field(w, ins, K_attrs)) != 6:
@@ -213,7 +213,7 @@ def fresh(o:mutbuf) -> u64:
     put(o, 8, result + 1)
     return result
 
-def parameters(w:mutbuf, o:mutbuf, array:u64, namespace:u64) -> u64:
+def parameters(w:mutbuf, o:mutbuf, array:u64, namespace:u64, flags:u64) -> u64:
     if kind(w, array) != 5:
         return FORMAT
     item = child(w, array)
@@ -224,7 +224,7 @@ def parameters(w:mutbuf, o:mutbuf, array:u64, namespace:u64) -> u64:
         if identifier(w, name) == 0:
             return NAME
         typ = type_id(w, field(w, item, K_type))
-        if typ == 0:
+        if typ == 0 or (typ == T_f64 and (flags & 4) == 0):
             return TYPE
         if typ == T_chain:
             put(o, 24, get(o, 24) | 1)
