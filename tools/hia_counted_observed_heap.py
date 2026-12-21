@@ -54,6 +54,29 @@ def _action(value):
         return f"(.{'endLoan' if kind == 'end' else 'dropOwner'} {value['source']})"
     return f"(.{'readByte' if kind == 'read' else 'writeByte'} {value['source']} {value['index']} {value['value']})"
 
+def _permutation_term(actual, order):
+    """Construct the full-list reordering for an arbitrary rename function."""
+    require(sorted(order) == list(range(len(actual))), "checkpoint permutation is not a bijection")
+    atoms = ["(rename names " + cap(c) + ")" for c in actual]
+    listing = lambda indices: "[" + ", ".join(atoms[i] for i in indices) + "]"
+
+    def build(before, after):
+        if before == after:
+            return "(List.Perm.refl " + listing(before) + ")"
+        first = after[0]
+        position = before.index(first)
+        remaining = before[:position] + before[position + 1:]
+        tail = build(remaining, after[1:])
+        cons = "(List.Perm.cons " + atoms[first] + " " + tail + ")"
+        if position == 0:
+            return cons
+        middle = ("(List.perm_middle (a := " + atoms[first] + ") (l₁ := " +
+                  listing(before[:position]) + ") (l₂ := " + listing(before[position + 1:]) + "))")
+        return "(List.Perm.trans " + middle + " " + cons + ")"
+
+    return build(list(range(len(actual))), list(order))
+
+
 class _Sample:
     def __init__(self, source, observation, index, shared):
         self.source, self.observation, self.index = source, observation, index
@@ -148,6 +171,26 @@ class _Sample:
                            "action_lean": literal})
         self.shared["steps"][key] = theorem
 
+    def checkpoint_permutation(self, accepted, actual, renamed, physical):
+        # Match full capability values, retaining each occurrence exactly once.
+        require(len(actual) == len(renamed) == len(physical), "checkpoint permutation arity differs")
+        unused, order = list(range(len(actual))), []
+        for value in physical:
+            match = next((i for i in unused if renamed[i] == value), None)
+            require(match is not None, "checkpoint permutation lost a full capability")
+            unused.remove(match); order.append(match)
+        require(not unused, "checkpoint permutation omitted a capability")
+        shapes = self.shared.setdefault("permutation_shapes", {})
+        key = (accepted, canonical(actual), tuple(order))
+        if key not in shapes:
+            name = "checkpoint_permutation_shape_" + str(len(shapes))
+            shapes[key] = name
+            target = "[" + ", ".join("(rename names " + cap(actual[i]) + ")" for i in order) + "]"
+            self.lines += [f"theorem {name} (names : Nat → Nat) :",
+                f"    ({accepted}.map (rename names)).Perm {target} :=",
+                "  " + _permutation_term(actual, order)]
+        return shapes[key]
+
     def checkpoint(self, snapshot_index, block, position, event):
         snap = self.observation["snapshots"][snapshot_index]
         physical = self.state(witness.project(snap))
@@ -181,13 +224,14 @@ class _Sample:
         self.lines += [f"def {name}_names : Nat → Nat := fun n => {expression}",
             f"theorem {name}_injective : Injective {name}_names := by",
             "  intro a b equal", f"  exact {injection}"]
-        permutation = "by decide"
+        shape = self.checkpoint_permutation(accepted, actual, renamed, witness.project(snap)["caps"])
+        checked_permutation = f"{shape} {name}_names"
+        permutation = checked_permutation
         if any(position in (c["caller_operation"], c["caller_operation"] + 1) for c in block["contexts"]):
-            # Call Bound witnesses reuse this exact checked permutation. Other
-            # checkpoints retain their original inline proof and byte cost.
+            # Call Bound witnesses reuse this exact checked permutation.
             permutation = name + "_permutation"
             self.lines += [f"theorem {permutation} :",
-                f"    ({accepted}.map (rename {name}_names)).Perm {physical}.caps := by decide"]
+                f"    ({accepted}.map (rename {name}_names)).Perm {physical}.caps := {checked_permutation}"]
         self.lines += [
             f"theorem {name} : H.Checkpoint {accepted} {physical}.caps := by",
             f"  exact ⟨{name}_names, {name}_injective, {permutation}⟩"]
