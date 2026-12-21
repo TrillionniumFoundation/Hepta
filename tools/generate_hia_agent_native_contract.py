@@ -209,6 +209,41 @@ NATIVE_SUBJECT = obj({'kind': {'const': 'native_artifact'}, 'backend_profile': P
                       'native_artifact': ARTIFACT, 'build_receipt': ARTIFACT})
 VERIFY_SUBJECT = {'oneOf': [CORE_SUBJECT, CANONICAL_SUBJECT, PLAN_SUBJECT, NATIVE_SUBJECT]}
 
+def verify_input_schema():
+    """Expose complete, disjoint parameter objects without weakening validation.
+
+    These are the same three implications as the previous conditional schema:
+    equivalence needs a full base Artifact; refinement needs a non-Core
+    subject; encoding needs a native subject. Each union member repeats every
+    argument, so a renderer selecting oneOf before root properties still sees
+    the closed object shape. This grants no execution or proof authority.
+    """
+    claim_names = ('core_admission', 'behavior_equivalence',
+                   'lowering_refinement', 'encoding_check')
+    original_shape = obj(common(
+        request_key=IDENT, candidate=ARTIFACT, base_program=nullable(ARTIFACT),
+        validation_profile=PROFILE, subject=VERIFY_SUBJECT,
+        claims={**array(enum(*claim_names), 4, 1), 'uniqueItems': True}))
+    subject_groups = (
+        (CORE_SUBJECT, ('core_admission',)),
+        ({'oneOf': [CANONICAL_SUBJECT, PLAN_SUBJECT]},
+         ('core_admission', 'lowering_refinement')),
+        (NATIVE_SUBJECT, ('core_admission', 'lowering_refinement', 'encoding_check')),
+    )
+    alternatives = []
+    for subject, permitted in subject_groups:
+        for has_base in (False, True):
+            properties = copy.deepcopy(original_shape['properties'])
+            properties['base_program'] = copy.deepcopy(ARTIFACT) if has_base else {'type': 'null'}
+            properties['subject'] = copy.deepcopy(subject)
+            allowed = tuple(name for name in claim_names
+                            if name in permitted or
+                            (has_base and name == 'behavior_equivalence'))
+            properties['claims']['items'] = enum(*allowed)
+            alternatives.append(obj(properties))
+    return {**original_shape, 'oneOf': alternatives}
+
+
 INSTALLATION = obj({'worker_sha256': SHA, 'backend_sha256': SHA, 'catalog_sha256': SHA,
                     'native_helpers_sha256': SHA},
                    ['worker_sha256', 'backend_sha256', 'catalog_sha256'])
@@ -312,18 +347,7 @@ tool('hia_verify',
      'It binds an actual fresh graph/whole-Core observation to the original workspace, canonical '
      'candidate and three installed owners. This does not expand the v1-v7 translation proof '
      'profile, prove cross-module machine behavior or enable encoding, equivalence or refinement.',
-     obj(common(request_key=IDENT, candidate=ARTIFACT, base_program=nullable(ARTIFACT),
-                validation_profile=PROFILE, subject=VERIFY_SUBJECT,
-                claims={**array(enum('core_admission', 'behavior_equivalence', 'lowering_refinement',
-                                     'encoding_check'), 4, 1), 'uniqueItems': True}),
-         **{'allOf': [
-             {'if': {'properties': {'claims': {'contains': {'const': 'behavior_equivalence'}}}},
-              'then': {'properties': {'base_program': ARTIFACT}}},
-             {'if': {'properties': {'claims': {'contains': {'const': 'lowering_refinement'}}}},
-              'then': {'properties': {'subject': {'oneOf': [CANONICAL_SUBJECT, PLAN_SUBJECT, NATIVE_SUBJECT]}}}},
-             {'if': {'properties': {'claims': {'contains': {'const': 'encoding_check'}}}},
-              'then': {'properties': {'subject': NATIVE_SUBJECT}}},
-         ]}),
+     verify_input_schema(),
      obj({'candidate': ARTIFACT, 'subject': VERIFY_SUBJECT, 'verification_receipt': ARTIFACT,
           'checks': array(VERIFICATION, 16, 1), 'adopted': {'const': False}, **ARM_PROOF_FIELDS, **ARM_OWNER_FIELD},
          required=['candidate', 'subject', 'verification_receipt', 'checks', 'adopted'],
