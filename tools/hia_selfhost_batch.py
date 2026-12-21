@@ -14,16 +14,19 @@ import json
 def batch_cases(cases, maximum=12):
     from hepta.hia_agent_assembly import (_parse_assembly_document,
                                          _render_assembly_document)
-    groups, documents = defaultdict(list), {}
+    groups, documents, layouts = defaultdict(list), {}, {}
     for case in cases:
         source = case["source"]
         if source not in documents:
             # These are mutable syntax fixtures, not admitted programs. The
             # final wrapper is independently assembled and executed below the
             # caller's reference boundary before any native compiler is built.
-            documents[source] = _parse_assembly_document(source.encode())
-        document = documents[source]
-        helper_key = sha256(json.dumps(document["functions"][1:],sort_keys=True).encode()).hexdigest()[:12]
+            document = _parse_assembly_document(source.encode())
+            instructions = document["functions"][0]["blocks"][0]["ops"]
+            helper_key = sha256(json.dumps(document["functions"][1:],sort_keys=True).encode()).hexdigest()[:12]
+            documents[source] = (document, helper_key,
+                sum(len(op["out"]) for op in instructions), len(instructions))
+        document, helper_key, _, _ = documents[source]
         groups[case.get("batch_group",case["program"]) + "-" + helper_key].append(case)
     result = []
     for name, group in groups.items():
@@ -32,45 +35,58 @@ def batch_cases(cases, maximum=12):
         while start<len(group):
             chunk=[];definitions=4;instructions_count=1
             for case in group[start:start+maximum]:
-                entry=documents[case["source"]]["functions"][0]
-                local_ops=entry["blocks"][0]["ops"]
-                additional=sum(len(op["out"]) for op in local_ops)
-                if definitions+additional>2048 or instructions_count+len(local_ops)>8192:
+                _, _, additional, count = documents[case["source"]]
+                if definitions+additional>2048 or instructions_count+count>8192:
                     break
-                chunk.append(case);definitions+=additional;instructions_count+=len(local_ops)
+                chunk.append(case);definitions+=additional;instructions_count+=count
             if not chunk:raise ValueError("one witness exceeds the unchanged native profile capacity")
             chunks.append(chunk);start+=len(chunk)
         for batch_index,chunk in enumerate(chunks):
-            original = documents[chunk[0]["source"]]
+            original = documents[chunk[0]["source"]][0]
             fn = original["functions"][0]
             ops,serial,source_base,output_base = [],3,0,0
             constants = {}
             for case in chunk:
-                document = documents[case["source"]]
+                document = documents[case["source"]][0]
                 entry = document["functions"][0]
                 if len(entry["blocks"]) != 1 or entry["params"] != fn["params"] or entry["returns"] != ["u32"]:
                     raise ValueError("batching requires a compatible straight-line public entry")
                 if document["functions"][1:] != original["functions"][1:] or entry["effects"] != fn["effects"]:
                     raise ValueError("batching cannot change helper or effect identity")
                 instructions = entry["blocks"][0]["ops"]
-                offsets = {}
-                for op in instructions:
-                    if op["op"] == "buffer.load": offsets[op["args"][1]] = "input"
-                    if op["op"] == "buffer.store": offsets[op["args"][1]] = "output"
-                definitions = {p["name"]:op for op in instructions for p in op["out"]}
-                for index in offsets:
-                    defining = definitions[index]
-                    uses = [op for op in instructions if index in op["args"]]
-                    if defining["op"] != "const" or defining["out"][0]["type"] != "usize" or len(uses) != 1:
-                        raise ValueError("fixture buffer indices must be unshared constant usize values")
+                if case["source"] not in layouts:
+                    # This metadata belongs only to this call's fresh syntax
+                    # documents. It is not an admitted Core or a VM result.
+                    offsets, uses = {}, defaultdict(int)
+                    for op in instructions:
+                        if op["op"] == "buffer.load": offsets[op["args"][1]] = "input"
+                        if op["op"] == "buffer.store": offsets[op["args"][1]] = "output"
+                        for argument in set(op["args"]): uses[argument] += 1
+                    definitions = {p["name"]:op for op in instructions for p in op["out"]}
+                    for index in offsets:
+                        defining = definitions[index]
+                        if defining["op"] != "const" or defining["out"][0]["type"] != "usize" or uses[index] != 1:
+                            raise ValueError("fixture buffer indices must be unshared constant usize values")
+                    instruction_layouts = []
+                    for op in instructions:
+                        # JSON scalars are immutable; nested unknown attributes
+                        # still need independent copies and full later admission.
+                        shallow = all(type(value) in (str, int, float, bool, type(None))
+                                      for value in op["attrs"].values())
+                        key = None
+                        if op["op"] == "const" and len(op["out"]) == 1 and op["out"][0]["name"] not in offsets:
+                            key = (op["out"][0]["type"], json.dumps(op["attrs"],sort_keys=True))
+                        instruction_layouts.append((shallow, key))
+                    layouts[case["source"]] = offsets, instruction_layouts
+                offsets, instruction_layouts = layouts[case["source"]]
                 names={"v0":"v0","v1":"v1","v2":"v2"}
-                for instruction in instructions:
+                for instruction, (shallow, key) in zip(instructions, instruction_layouts):
                     # The parser gives outputs only immutable name/type text.
                     # Detach the containers we rename, retain a full copy of
                     # arbitrary attributes, and build fresh arguments once.
                     op=instruction.copy()
                     op["out"]=[output.copy() for output in instruction["out"]]
-                    op["attrs"]=deepcopy(instruction["attrs"])
+                    op["attrs"]=instruction["attrs"].copy() if shallow else deepcopy(instruction["attrs"])
                     op["args"]=[names[v] for v in instruction["args"]]
                     for old,out in zip(instruction["out"],op["out"]):
                         fresh="v"+str(serial);serial+=1
@@ -78,7 +94,8 @@ def batch_cases(cases, maximum=12):
                         if old["name"] in offsets:
                             op["attrs"]["value"] += source_base if offsets[old["name"]]=="input" else output_base
                     if op["op"] == "const" and len(op["out"]) == 1:
-                        key = (op["out"][0]["type"], json.dumps(op["attrs"],sort_keys=True))
+                        if key is None:
+                            key = (op["out"][0]["type"], json.dumps(op["attrs"],sort_keys=True))
                         if key in constants:
                             names[instruction["out"][0]["name"]] = constants[key]
                             serial -= 1

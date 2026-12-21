@@ -412,11 +412,21 @@ def _construct_renamed_compiler(source, function_mapping):
     admitting intermediate spelling documents that are never executed.
     The public renamed_compiler keeps its original admission boundaries.
     """
+    from hepta.hia_agent_assembly import _parse_assembly_document
+    return _construct_renamed_compiler_document(_parse_assembly_document(source), function_mapping)
+
+
+def _construct_renamed_compiler_document(doc, function_mapping):
+    """Consume a fresh detached document without granting Core authority.
+
+    independent_reference already admits the canonical compiler. Its detached
+    document avoids parsing that same source again; the exact renderer round
+    trip and the resulting compiler's independent admission remain unchanged.
+    """
     import json
     from hepta.hia_agent_assembly import (
         HIAAssemblyRejected, _parse_assembly_document, _render_assembly_document,
     )
-    doc = _parse_assembly_document(source)
     _rename_function_document(doc, function_mapping)
     _rename_value_document(doc, None)
     _rename_block_document(doc, None)
@@ -755,7 +765,7 @@ def independent_reference():
     alpha = {}
     for label, source in (('original', canonical), ('modified', mutate_compiler(canonical))):
         canonical_core = assemble_program(source)
-        renamed = _construct_renamed_compiler(source, mapping)
+        renamed = _construct_renamed_compiler_document(canonical_core.as_dict(), mapping)
         alpha[label] = {'source': renamed.decode(), 'core_sha256': assemble_program(renamed).sha256,
             'canonical_core_sha256': canonical_core.sha256}
     return {'before_B0': True, 'cases': rows, 'refusals': rejected, 'alpha_compiler': alpha,

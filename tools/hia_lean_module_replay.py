@@ -25,6 +25,11 @@ MAX_OUTPUT = 1 << 20
 STANDARD_IMPORTS = frozenset({"Lean.Elab.Tactic.Omega"})
 ALLOWED_AXIOMS = frozenset({"propext", "Quot.sound", "Classical.choice"})
 NAME = r"[A-Za-z_][A-Za-z_0-9]*(?:\.[A-Za-z_][A-Za-z_0-9]*)*"
+_CODE_MARKERS = re.compile(rb'/-|--|"')
+_COMMENT_MARKERS = re.compile(rb"/-|-/")
+_STRING_MARKERS = re.compile(rb'["\\]')
+_BLANK_NON_NEWLINES = bytes(10 if value == 10 else 32 for value in range(256))
+_DELIMITER_MARKERS = re.compile(r"[()\[\]{}⟨⟩⦃⦄]")
 
 
 def require(value, message):
@@ -58,38 +63,34 @@ class Model:
 def _visible(raw):
     """Blank nested comments and string contents without moving byte offsets."""
     data = bytearray(raw)
-    depth, quoted, escaped, line_comment, index = 0, False, False, False, 0
+    index = 0
     while index < len(raw):
-        byte, pair = raw[index], raw[index:index + 2]
-        if line_comment:
-            if byte == 10:
-                line_comment = False
-            else:
-                data[index] = 32
-        elif depth:
-            if pair == b"/-":
-                depth += 1; data[index:index + 2] = b"  "; index += 1
-            elif pair == b"-/":
-                depth -= 1; data[index:index + 2] = b"  "; index += 1
-            elif byte != 10:
-                data[index] = 32
-        elif quoted:
-            if byte != 10:
-                data[index] = 32
-            if escaped:
-                escaped = False
-            elif byte == 92:
-                escaped = True
-            elif byte == 34:
-                quoted = False
-        elif pair == b"--":
-            line_comment = True; data[index:index + 2] = b"  "; index += 1
-        elif pair == b"/-":
-            depth = 1; data[index:index + 2] = b"  "; index += 1
-        elif byte == 34:
-            quoted = True; data[index] = 32
-        index += 1
-    require(not depth and not quoted, "unterminated comment or string in complete Lean source")
+        marker = _CODE_MARKERS.search(raw, index)
+        if marker is None:
+            break
+        start, token = marker.start(), marker.group()
+        stop = marker.end()
+        if token == b"--":
+            newline = raw.find(b"\n", stop)
+            stop = len(raw) if newline < 0 else newline
+        elif token == b"/-":
+            depth = 1
+            while depth:
+                nested = _COMMENT_MARKERS.search(raw, stop)
+                require(nested is not None, "unterminated comment or string in complete Lean source")
+                depth += 1 if nested.group() == b"/-" else -1
+                stop = nested.end()
+        else:
+            while True:
+                quoted = _STRING_MARKERS.search(raw, stop)
+                require(quoted is not None, "unterminated comment or string in complete Lean source")
+                stop = quoted.end()
+                if quoted.group() == b'"':
+                    break
+                # One escaped byte, including a newline, cannot end a string.
+                stop += 1
+        data[start:stop] = raw[start:stop].translate(_BLANK_NON_NEWLINES)
+        index = stop
     return bytes(data)
 
 
@@ -127,7 +128,7 @@ def _snapshot(frames):
 
 def _delimiters(text, stack):
     pairs = {"(": ")", "[": "]", "{": "}", "⟨": "⟩", "⦃": "⦄"}
-    for char in text:
+    for char in _DELIMITER_MARKERS.findall(text):
         if char in pairs:
             stack.append(pairs[char])
         elif char in pairs.values():
@@ -410,7 +411,7 @@ class ColdModules:
             write_json(self.directory / "cold-models.json", self.report)
         return self.report
 
-    def check_case(self, source_path, *, boundaries=None, unit_bytes=512 * 1024):
+    def check_case(self, source_path, *, boundaries=None, unit_bytes=512 * 1024, append_audit=False):
         started = time.monotonic(); deadline = min(started + CASE_SECONDS, self.overall_deadline)
         require(self.report["status"] == "PASS", "all fixed models must first pass a fresh cold build")
         self._unchanged()
@@ -432,15 +433,27 @@ class ColdModules:
             "planned_declaration_units": len(plan["units"]),
             "source_admission_seconds": admission_seconds,
             "deadline_constraint": "whole_gate" if deadline == self.overall_deadline else "case"}
+        # The synchronous last declaration unit can also run every original
+        # axiom query, avoiding a new process that reloads the complete chain.
+        # This changes neither the query inventory nor any shared admission,
+        # deadline, output or dependency check. Separate replay stays available.
+        append_audit = bool(append_audit and plan["units"])
+        result["audit_mode"] = "last_declaration_unit" if append_audit else "separate_unit"
+        audit_text = "".join(q["text"] for q in plan["queries"])
+        units = plan["units"] if append_audit else plan["units"] + [None]
         used, previous = 0, None
         try:
-            for index, unit in enumerate(plan["units"] + [None]):
+            for index, unit in enumerate(units):
                 name = "HiaReplayUnit" + str(index)
                 header = imports + ("import " + previous + "\n" if previous else "")
+                includes_audit = unit is None or (append_audit and index == len(units) - 1)
                 if unit is None:
-                    payload = (header + "".join(q["text"] for q in plan["queries"])).encode()
+                    payload = header.encode()
                 else:
                     payload = (header + _preamble(unit["before"])).encode() + unit["body"] + _closings(unit["after"]).encode()
+                audit_start_line = payload.count(b"\n") + 1 if includes_audit else None
+                if includes_audit:
+                    payload += audit_text.encode()
                 require(len(payload) <= MAX_SOURCE, "rendered declaration unit exceeds the original source bound")
                 source = case / (name + ".lean"); source.write_bytes(payload); target = source.with_suffix(".olean")
                 remaining = max(0.0, deadline - time.monotonic())
@@ -448,6 +461,7 @@ class ColdModules:
                 used += process["captured_output_bytes"]
                 result["stdout"] += process["stdout"]; result["stderr"] += process["stderr"]
                 row = {"name": name, "audit": unit is None, "source_sha256": digest(payload),
+                       "includes_axiom_audit": includes_audit, "axiom_audit_start_line": audit_start_line,
                        "source_bytes": len(payload), "process": process,
                        "case_seconds_remaining_at_start": remaining}
                 if unit is not None:

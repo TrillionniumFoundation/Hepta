@@ -110,6 +110,20 @@ multiversion preparation also have ABI/profile restrictions and LLVM coupling.
 They require explicit extension rather than a claim that an MCP wrapper alone
 completes the integration.
 
+Current implementation note: the preceding paragraph records the pinned
+historical base. The installed structural optimizer now declares three
+profiles: `hia.optimization.scalar-effects.v1-v7.v1`,
+`hia.optimization.scalar-cfg.v8-v9.v1` and
+`hia.optimization.scalar-resource-relations.v8-v9.v1`. Their positive scope and
+unproved obligations are documented in the
+[current proof-result guide](HIA_AGENT_PROOF_RESULTS.md#what-each-existing-method-establishes).
+The [modern scalar CFG guide](HIA_SCALAR_CFG_OPTIMIZATION_V8_V9.md) and
+[modern resource relation guide](HIA_V89_COMPOSITIONAL_OPTIMIZATION.md) describe
+their separate admissions and native-build bindings. These additions preserve
+the selected-function scalar checker's v1-v7 boundary and do not turn a
+compositional Core result or exact artifact binding into general backend
+refinement, native execution qualification or deployment authority.
+
 Runtime integration should use the existing `src/mcp/server.rs` router and typed
 request conventions, plus the existing runtime provider, operation/job and
 artifact mechanisms. Registering a new tool must also update any reviewed cloud

@@ -90,27 +90,6 @@ jobs:
             --expected-head "$HIA_EXPECTED_HEAD" \
             --lean "$RUNNER_TEMP/hia-proof-checker/lean-4.19.0-linux/bin/lean" \
             --output-directory "$RUNNER_TEMP/hia-actual-call-cfg-borrow-traces"
-      - name: Check counted loop control and exact normal VM event formulas
-        env:
-          HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: |
-          set -eu
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_counted_call_cfg
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_counted_vm_observation
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_counted_observed_complete
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_counted_resource_observation
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_counted_memory_events
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_counted_return_events
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_counted_return_contracts
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_counted_call_endpoints
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_counted_call_bindings
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_counted_call_entries
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_native_counted_admission
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_lean_module_replay
-          python -B tools/qualify_hia_counted_call_cfg.py \
-            --expected-head "$HIA_EXPECTED_HEAD" \
-            --lean "$RUNNER_TEMP/hia-proof-checker/lean-4.19.0-linux/bin/lean" \
-            --output-directory "$RUNNER_TEMP/hia-counted-call-cfg"
       - name: Explicit v8 leaf projection with original-input counterexample replay
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_v8_leaf_translation.V8LeafSmtTests
       - name: Verify exact final machine bytes and fail-closed proof controls
@@ -232,7 +211,6 @@ jobs:
             ${{ runner.temp }}/hia-actual-call-borrow-traces/
             ${{ runner.temp }}/hia-call-return-composition/
             ${{ runner.temp }}/hia-actual-call-cfg-borrow-traces/
-            ${{ runner.temp }}/hia-counted-call-cfg/
             ${{ runner.temp }}/hia-proof-checker/installation.json
             ${{ runner.temp }}/hia-safe-core-loaded/
             ${{ runner.temp }}/hia-scalar-calls-loaded/
@@ -246,6 +224,58 @@ jobs:
             ${{ runner.temp }}/hia-arm64-agent-object-proof/
             ${{ runner.temp }}/hia-agent-scalar-calls/
             ${{ runner.temp }}/hia-agent-scalar-call-execution/
+
+  counted-observed-calls:
+    name: Original counted loop events and complete call relations
+    runs-on: ubuntu-latest
+    # The qualification keeps its original 900-second total and 60-second case
+    # budgets. This outer allowance also covers setup, source controls and upload.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install pinned verification prerequisites
+        run: |
+          set -eu
+          sudo apt-get update
+          sudo apt-get install -y binutils zstd
+          python -m pip install z3-solver==4.15.4.0 jsonschema==4.26.0
+          python -B tools/install_hia_proof_checker.py --destination "$RUNNER_TEMP/hia-proof-checker"
+      - name: Check counted loop control and exact normal VM event formulas
+        env:
+          HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_counted_call_cfg
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_counted_vm_observation
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_counted_observed_complete
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_counted_resource_observation
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_counted_memory_events
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_counted_return_events
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_counted_return_contracts
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_counted_call_endpoints
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_counted_call_bindings
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_counted_call_entries
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_native_counted_admission
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_lean_module_replay
+          python -B tools/qualify_hia_counted_call_cfg.py \
+            --expected-head "$HIA_EXPECTED_HEAD" \
+            --lean "$RUNNER_TEMP/hia-proof-checker/lean-4.19.0-linux/bin/lean" \
+            --output-directory "$RUNNER_TEMP/hia-counted-call-cfg"
+      - name: Retain exact-head counted proof and rejection evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-counted-call-cfg-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/hia-counted-call-cfg/
+            ${{ runner.temp }}/hia-proof-checker/installation.json
 
   selected-heap-models:
     name: Cold selected heap models and semantic controls

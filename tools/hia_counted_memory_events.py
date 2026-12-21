@@ -14,7 +14,7 @@ from tools import hia_counted_observed_complete as complete
 from tools import hia_counted_observed_heap as heap
 
 MODEL_PATH = "formal/selected/HiaObservedMemoryEvents.lean"
-MODEL_SHA256 = "add67b3ae7017f054479b379050036ee59ca961beb051317a062420e7133b439"
+MODEL_SHA256 = "9b5a17452881d37cce2c498c72389ec98ca696472df92dd4649c3f0644f61aaa"
 WALK_MODEL_PATH = "formal/selected/HiaObservedMemoryWalk.lean"
 WALK_MODEL_SHA256 = "711715fcc0bfb322f04855d3b82ef8c87684db113285f03faa786ba4d3c1c065"
 DETERMINISM_MODEL_PATH = "formal/selected/HiaObservedHeapDeterminism.lean"
@@ -45,6 +45,8 @@ MODEL_THEOREMS = frozenset({
     "primitive_events_append", "primitive_anchors_append", "length_append_of_eq",
     "lookup_append_left_of_some", "lookup_append_right_of_length", "all_cons_of_true",
     "all_append_of_true", "all_coupled_append", "append_equal",
+    "fits_append_left", "fits_from_chunk", "all_fits_append_left", "all_fits_from_chunk",
+    "fits_chunk_before_offset", "fits_chunk_after_end",
 })
 THEOREMS = frozenset({"observed_memory_trace_alignment", "observed_memory_events_coupled",
                       "observed_memory_operand_bounds", "observed_complete_walk_memory",
@@ -127,6 +129,7 @@ class _Chunks:
         self.blocks = [name + "_chunk_" + str(i) for i in range(len(blocks))]
         self.prefixes = [name + "_prefix_" + str(i) for i in range(len(blocks) + 1)]
         self.offsets, self.lookups = [0], {}
+        self.lookups_prepared = False
         lines += [f"def {self.prefixes[0]} : List {kind} := []",
                   f"theorem {self.prefixes[0]}_length : {self.prefixes[0]}.length = 0 := rfl"]
         for i, values in enumerate(blocks):
@@ -140,8 +143,9 @@ class _Chunks:
                   f"theorem {name}_length : {name}.length = {self.offsets[-1]} := {self.prefixes[-1]}_length"]
 
     def _prepare_lookups(self):
-        if self.lookups:
+        if self.lookups_prepared:
             return
+        self.lookups_prepared = True
         # Each lemma is checked with an abstract index, before any concrete
         # lookup can cause the elaborator to normalize the whole long list.
         # Later lookups use these named lemmas. The original prefix equations
@@ -328,28 +332,42 @@ class _Sample:
 
     def anchor_scan(self, blocks):
         anchors, ids = self.anchor_chunks, self.primitive_ids
+        events = self.event_chunks
+        # All original anchors are checked once against their original short
+        # event chunk. Generic append lemmas lift the complete checked chunk
+        # to the original event table, with a kernel-checked offset bound.
+        for i, block in enumerate(events.blocks):
+            before, after = events.prefixes[i:i + 2]
+            self.lines += [
+                f"theorem {after}_all_fits {{anchors : List E.Anchor}}",
+                f"    (checked : anchors.all (E.fits {before}) = true) :",
+                f"    anchors.all (E.fits {after}) = true := by",
+                f"  unfold {after}", "  exact E.all_fits_append_left checked",
+                f"theorem {after}_chunk_fits {{anchors : List E.Anchor}}",
+                f"    (checked : anchors.all (E.fitsChunk {events.offsets[i]} {block}) = true) :",
+                f"    anchors.all (E.fits {after}) = true := by",
+                f"  unfold {after}", f"  exact E.all_fits_from_chunk {before}_length checked"]
+        self.lines += [f"theorem {events.name}_all_fits {{anchors : List E.Anchor}}",
+            f"    (checked : anchors.all (E.fits {events.prefixes[-1]}) = true) :",
+            f"    anchors.all (E.fits {events.name}) = true := checked"]
+        # Later byte and call consumers use these same checked lookup bridges,
+        # including a source program whose anchors contain no byte operation.
+        events._prepare_lookups()
         primitive = self.stem + "_anchor_primitives_prefix_0"
         fits = self.stem + "_anchor_fits_prefix_0"
         predicate = "(E.fits " + self.event_chunks.name + ")"
         self.lines += [f"theorem {primitive} : E.primitiveAnchors {anchors.prefixes[0]} = {ids.prefixes[0]} := rfl",
                        f"theorem {fits} : {anchors.prefixes[0]}.all {predicate} = true := rfl"]
-        for i, block in enumerate(blocks):
-            fitted = []
-            for index in block:
-                row = self.anchors[index]
-                event_proof = self.event_chunks.at(row["event"])
-                name = self.stem + "_anchor_fits_" + str(index)
-                literal = f"⟨{row['event']}, {row['frame']}, {row['phase_lean']}⟩"
-                self.lines += [f"theorem {name} : E.fits {self.event_chunks.name} {literal} = true :=",
-                               f"  E.fits_from_lookup {event_proof} rfl"]
-                fitted.append(name)
+        for i, _ in enumerate(blocks):
             local_fit = self.stem + "_anchor_fits_chunk_" + str(i)
             next_fit = self.stem + "_anchor_fits_prefix_" + str(i + 1)
             local_primitive = self.stem + "_anchor_primitives_chunk_" + str(i)
             next_primitive = self.stem + "_anchor_primitives_prefix_" + str(i + 1)
             self.lines += [f"theorem {local_fit} : {anchors.blocks[i]}.all {predicate} = true := by"]
-            self.lines += ["  apply E.all_cons_of_true " + proof for proof in fitted]
-            self.lines += ["  rfl",
+            self.lines.append(f"  apply {events.name}_all_fits")
+            self.lines += [f"  apply {events.prefixes[later + 1]}_all_fits"
+                           for later in reversed(range(i + 1, len(events.blocks)))]
+            self.lines += [f"  exact {events.prefixes[i + 1]}_chunk_fits rfl",
                 f"theorem {next_fit} : {anchors.prefixes[i + 1]}.all {predicate} = true := E.all_append_of_true {fits} {local_fit}",
                 f"theorem {local_primitive} : E.primitiveAnchors {anchors.blocks[i]} = {ids.blocks[i]} := rfl",
                 f"theorem {next_primitive} : E.primitiveAnchors {anchors.prefixes[i + 1]} = {ids.prefixes[i + 1]} :=",

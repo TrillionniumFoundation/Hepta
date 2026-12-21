@@ -86,6 +86,41 @@ class Planning(unittest.TestCase):
         with self.assertRaises(ValueError):
             replay.plan_case(source, {"HiaMiniBase": MODEL}, boundaries=[0, source.index(b"theorem fake"), len(source)])
 
+    def test_lexical_mask_keeps_byte_offsets_newlines_and_visible_unicode(self):
+        parts = [
+            ("namespace Hiaθ\n".encode(), False),
+            (b'/- outer " /- nested\n-- ignored -/ end -/', True),
+            (b"\ndef expected := ", False),
+            (b'"escaped \\" quote -- /- text\\\ncontinued"', True),
+            ("\n⟨⦃value⦄⟩ ".encode(), False),
+            (b'-- line /- " never opened\n', True),
+            (b"theorem final : True := by trivial\n", False),
+            (b"-- terminal comment", True),
+        ]
+        original = b"".join(raw for raw, _ in parts)
+        expected = b"".join(bytes(10 if byte == 10 else 32 for byte in raw)
+                            if hidden else raw for raw, hidden in parts)
+        self.assertEqual(replay._visible(original), expected)
+        self.assertEqual(len(expected), len(original))
+        self.assertEqual([i for i, byte in enumerate(expected) if byte == 10],
+                         [i for i, byte in enumerate(original) if byte == 10])
+
+    def test_unclosed_nested_comments_and_escaped_strings_are_refused(self):
+        for raw in (b"/-", b"/- outer /- nested -/", b'"', b'"escaped\\',
+                    b'"escaped\\"', b'/- " -/ "unterminated', b'-- ignored\n/-'):
+            with self.subTest(raw=raw), self.assertRaisesRegex(ValueError, "unterminated comment or string"):
+                replay._visible(raw)
+
+    def test_multiline_delimiter_stack_preserves_all_unicode_pairs(self):
+        stack = []
+        replay._delimiters("unchanged (words {⟨⦃ [", stack)
+        self.assertEqual(stack, [")", "}", "⟩", "⦄", "]"])
+        replay._delimiters("] unrelated ⦄⟩ })", stack)
+        self.assertEqual(stack, [])
+        for text in (")", "(]", "⟨⦄", "{)"):
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, "unbalanced finite declaration"):
+                replay._delimiters(text, [])
+
 
 class BoundedProcess(unittest.TestCase):
     def call(self, code, *, budget=64, seconds=5):
@@ -220,6 +255,105 @@ class SharedCaseBudget(unittest.TestCase):
             self.assertEqual(result["deadline_constraint"], "whole_gate")
             remaining = [row["case_seconds_remaining_at_start"] for row in result["units"]]
             self.assertTrue(all(0 < later <= earlier <= 10 for earlier, later in zip(remaining, remaining[1:])))
+
+
+    def test_appended_audit_preserves_original_queries_and_shared_limits(self):
+        with tempfile.TemporaryDirectory() as directory:
+            context, source = self.make_context(directory)
+            context.overall_deadline = time.monotonic() + 10
+            plan = replay.plan_case(SOURCE, context.model_sources, unit_bytes=200)
+            calls = []
+            def process(command, cwd, environment, deadline, budget):
+                raw = Path(command[-1]).read_text()
+                calls.append((deadline, budget, raw))
+                self.assertEqual(command[3], "-DElab.async=false")
+                out = "".join("'" + name + "' does not depend on any axioms\n"
+                    for name in __import__("re").findall(r"^#print axioms (\S+)$", raw, __import__("re").M))
+                Path(command[2]).write_bytes(b"checked")
+                return {"returncode": 0, "timed_out": False, "output_limit_exceeded": False,
+                    "output_decode_error": False, "child_reaped": True, "stdout": out, "stderr": "",
+                    "captured_output_bytes": 11, "command": command}
+            with patch.object(replay, "_run", side_effect=process):
+                result = context.check_case(source, unit_bytes=200, append_audit=True)
+            self.assertEqual(result["status"], "PASS")
+            self.assertTrue(result["axiom_audit_complete"])
+            self.assertEqual(result["audit_mode"], "last_declaration_unit")
+            self.assertEqual(result["source_sha256"], replay.digest(SOURCE))
+            self.assertEqual(result["source_bytes"], len(SOURCE))
+            self.assertTrue(result["all_original_bytes_accounted_for"])
+            self.assertEqual(len(calls), len(plan["units"]))
+            self.assertEqual({deadline for deadline, _, _ in calls}, {context.overall_deadline})
+            self.assertEqual([budget for _, budget, _ in calls],
+                             [replay.MAX_OUTPUT - 11 * i for i in range(len(calls))])
+            original_queries = "".join(q["text"] for q in plan["queries"])
+            self.assertTrue(calls[-1][2].endswith(original_queries))
+            self.assertEqual([row["includes_axiom_audit"] for row in result["units"]],
+                             [False] * (len(calls) - 1) + [True])
+            self.assertTrue(all(not row["audit"] for row in result["units"]))
+            self.assertTrue(all("#print axioms" not in raw for _, _, raw in calls[:-1]))
+            for query in plan["queries"]:
+                self.assertEqual(calls[-1][2].count(query["text"]), 1)
+            last = result["units"][-1]
+            self.assertEqual(calls[-1][2].splitlines()[last["axiom_audit_start_line"] - 1],
+                             plan["queries"][0]["text"].rstrip("\n"))
+            self.assertEqual([(row["start"], row["stop"], row["original_sha256"]) for row in result["units"]],
+                             [(row["start"], row["stop"], row["original_sha256"]) for row in plan["units"]])
+
+    def test_both_audit_modes_reject_incomplete_or_invalid_dependency_records(self):
+        corruptions = {
+            "missing": lambda text: "".join(text.splitlines(keepends=True)[1:]),
+            "duplicate": lambda text: text + text.splitlines(keepends=True)[0],
+            "renamed": lambda text: text.replace("HiaMiniTrace.value", "HiaMiniTrace.renamed", 1),
+            "forbidden": lambda text: text.replace("does not depend on any axioms",
+                                                   "depends on axioms: [HiaUnreviewed.assumption]", 1),
+            "sorry": lambda text: text.replace("does not depend on any axioms",
+                                               "depends on axioms: [sorryAx]", 1),
+        }
+        for appended in (False, True):
+            for label, corrupt in corruptions.items():
+                with self.subTest(append_audit=appended, corruption=label), tempfile.TemporaryDirectory() as directory:
+                    context, source = self.make_context(directory)
+                    def process(command, *args):
+                        raw = Path(command[-1]).read_text()
+                        out = "".join("'" + name + "' does not depend on any axioms\n"
+                            for name in __import__("re").findall(r"^#print axioms (\S+)$", raw, __import__("re").M))
+                        if out:
+                            out = corrupt(out)
+                        Path(command[2]).write_bytes(b"checked")
+                        return {"returncode": 0, "timed_out": False, "output_limit_exceeded": False,
+                            "output_decode_error": False, "child_reaped": True, "stdout": out, "stderr": "",
+                            "captured_output_bytes": len(out.encode()), "command": command}
+                    with patch.object(replay, "_run", side_effect=process), self.assertRaises(ValueError):
+                        context.check_case(source, unit_bytes=200, append_audit=appended)
+                    recorded = json.loads((Path(directory) / "case_0/process.json").read_text())
+                    self.assertEqual(recorded["status"], "FAILED")
+                    self.assertIsNone(recorded["returncode"])
+                    self.assertFalse(recorded.get("axiom_audit_complete", False))
+
+    def test_appended_query_error_cannot_count_as_original_declaration_refusal(self):
+        from tools.qualify_hia_call_entries import original_module_error_lines
+        for kind, marker in (("declaration", "theorem final : expected = 1 := value"),
+                             ("appended_audit", "#print axioms HiaMiniTrace.value")):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as directory:
+                context, source = self.make_context(directory)
+                def process(command, *args):
+                    lines = Path(command[-1]).read_text().splitlines()
+                    line = lines.index(marker) + 1
+                    return {"returncode": 1, "timed_out": False, "output_limit_exceeded": False,
+                        "output_decode_error": False, "child_reaped": True,
+                        "stdout": str(command[-1]) + ":" + str(line) + ":1: error: type mismatch\n",
+                        "stderr": "", "captured_output_bytes": 80, "command": command}
+                with patch.object(replay, "_run", side_effect=process):
+                    result = context.check_case(source, unit_bytes=replay.MAX_SOURCE, append_audit=True)
+                self.assertEqual(result["status"], "FAILED")
+                self.assertFalse(result.get("axiom_audit_complete", False))
+                if kind == "appended_audit":
+                    with self.assertRaisesRegex(ValueError, "appended axiom audit"):
+                        original_module_error_lines(result, SOURCE)
+                else:
+                    errors, locations = original_module_error_lines(result, SOURCE)
+                    self.assertEqual(errors, [SOURCE.decode().splitlines().index(marker) + 1])
+                    self.assertEqual(len(locations), 1)
 
     def test_unit_timeout_and_kernel_rejection_remain_distinct_failed_results(self):
         for returncode, timed_out, kind in ((None, True, "case_deadline"),

@@ -1,6 +1,7 @@
 """Call entry must use the original event and complete physical action prefix."""
 from copy import deepcopy
 from pathlib import Path
+import re
 import sys
 import unittest
 
@@ -65,6 +66,55 @@ class CallEntryTests(unittest.TestCase):
         for row in self.manifest["samples"]:
             for call in row["calls"]:
                 self.assertEqual(self.proof.count(entries.entry_term(call)), 1)
+
+    def test_location_tables_retain_every_original_memory_chunk_in_order(self):
+        tables = {int(index): values.split(", ") for index, values in re.findall(
+            r"^def a(\d+) : List \(List HiaObservedMemoryEvents.Anchor\) := \[(.*)\]$",
+            self.proof, re.M)}
+        expected_indices = {row["index"] for row in self.manifest["samples"] if row["calls"]}
+        self.assertEqual(set(tables), expected_indices)
+        for row in self.memory["samples"]:
+            index = row["index"]
+            if index not in expected_indices:
+                continue
+            composition = row["checked_list_composition"]
+            self.assertEqual(sum(composition["event_chunks"]),
+                             self.manifest["samples"][index]["original_event_count"])
+            self.assertEqual(sum(composition["physical_effect_chunks"]),
+                             self.manifest["samples"][index]["original_action_count"])
+            self.assertEqual(tables[index], [f"sample_{index}_anchors_chunk_{chunk}"
+                for chunk in range(len(composition["physical_effect_chunks"]))])
+            self.assertIn(f"theorem a{index}_eq : sample_{index}_anchors = a{index}.flatten", self.proof)
+
+    def test_original_call_and_callee_entry_cross_a_memory_chunk_boundary(self):
+        crossed = []
+        for row in self.manifest["samples"]:
+            size = self.memory["samples"][row["index"]]["checked_list_composition"]["event_chunk_size"]
+            for call in row["calls"]:
+                chunk, offset = divmod(call["event"], size)
+                if offset + 1 != size:
+                    continue
+                crossed.append((row["index"], call["ordinal"]))
+                proof = "\n".join(entries.location_terms(row))
+                self.assertIn(f"sample_{row['index']}_events_prefix_{chunk + 1}_lookup_right (index := {offset}) rfl", proof)
+                self.assertIn(f"sample_{row['index']}_events_prefix_{chunk + 2}_lookup_right (index := 0) rfl", proof)
+        self.assertEqual(crossed, [(2, 1), (3, 1)])
+
+    def test_anchor_chunk_refusals_keep_the_entire_checked_positive_prefix(self):
+        from tools.qualify_hia_call_entries import negative_controls
+        controls = negative_controls(self.proof, {"sample": self.manifest["samples"][1],
+            "binding_basis": {"endpoint_basis": {"physical_sample": self.heap["samples"][1]}}})
+        self.assertEqual([row["label"] for row in controls], [
+            "changed-entry-event-index", "changed-entry-action-cut", "changed-before-heap-with-valid-binding",
+            "omitted-original-call-entry", "omitted-original-anchor-chunk", "reordered-original-anchor-chunks"])
+        for control, indices in zip(controls[-2:], ([1], [1, 0]), strict=True):
+            self.assertTrue(control["source"].startswith(self.proof))
+            self.assertEqual(control["mutation"]["original_chunk_indices"], [0, 1])
+            self.assertEqual(control["mutation"]["changed_chunk_indices"], indices)
+            target = "\n".join(control["source"].splitlines()[
+                control["declaration_start"] - 1:control["declaration_stop_exclusive"] - 1])
+            self.assertTrue(target.startswith("example : sample_1_anchors ="))
+            self.assertEqual(len(target.splitlines()), 2)
 
     def test_changed_entry_event_cannot_reuse_a_binding(self):
         changed = deepcopy(self.bindings["samples"][1]); changed["calls"][0]["event"] += 1
