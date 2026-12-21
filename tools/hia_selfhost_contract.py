@@ -129,6 +129,8 @@ SOURCE_FILES = (
     'docs/HIA_AGENT_ARM64_OBJECT_V1.md',
     'tests/test_hia_agent_hosted_scalar_producer.py',
     'tools/generate_hia_agent_native_contract.py',
+    'tests/test_hia_verify_input_schema.py',
+    'tests/fixtures/hia_verify_input_legacy.schema.json',
     'docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json',
     'tests/test_hia_android_arm64_scalar.py',
     'tools/qualify_hia_android_arm64_scalar.py',

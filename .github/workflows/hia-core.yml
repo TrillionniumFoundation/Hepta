@@ -10,6 +10,8 @@ jobs:
           python-version: '3.14.10'
       - name: Install independent schema comparison dependency
         run: python -m pip install jsonschema==4.26.0
+      - name: Explicit verify request shape and legacy acceptance equivalence
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_verify_input_schema
       - name: HCSN projection boundary and readout VM component controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_hcsn_projection_subset
       - name: Frozen caller inventory controls without native execution

@@ -144,7 +144,13 @@ class ToolDiscoveryTests(unittest.TestCase):
             for field in ("inputSchema", "outputSchema"):
                 Draft202012Validator.check_schema(tool[field])
         verify = client.tools["hia_verify"]["inputSchema"]
-        self.assertEqual(len(verify["allOf"]), 3)
+        self.assertNotIn("allOf", verify)
+        self.assertEqual(len(verify["oneOf"]), 6)
+        for branch in verify["oneOf"]:
+            self.assertEqual(branch["type"], "object")
+            self.assertEqual(branch["required"], verify["required"])
+            self.assertEqual(set(branch["properties"]), set(verify["properties"]))
+            self.assertFalse(branch["additionalProperties"])
         self.assertEqual(len(verify["properties"]["subject"]["oneOf"]), 4)
         response = client.call("hia_describe", {"section": "examples"})["result"]
         self.assertIn(client.manifest["resources"]["verification_examples"], response["resources"])
