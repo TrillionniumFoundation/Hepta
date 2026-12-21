@@ -16,6 +16,8 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests
       - name: Closed compiler workspace observation source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_compiler_observation.CompilerFunctionObservationSourceTests
+      - name: Explicit v95 owned-reference source and data controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_owned_reference_v95_observation.OwnedReferenceV95ObservationSourceTests
       - name: Original v95 Store source Core and protocol controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_native_store_source tests.test_hia_store_v95_compiler
       - name: Separate keyword-module source and workspace controls

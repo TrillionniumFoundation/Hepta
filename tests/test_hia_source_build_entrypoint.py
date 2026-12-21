@@ -50,6 +50,7 @@ BUILDER_SCRIPTS = (
     'build_hia_ndu_dynamic_bridge.py',
     'build_hia_ndu_value_bridge.py',
     'build_hia_nominal_json.py',
+    'build_hia_owned_reference_cli.py',
     'build_hia_program_shape.py',
     'build_hia_raw_model_bridge.py',
     'build_hia_recursive_ndu_bridge.py',

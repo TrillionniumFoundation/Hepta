@@ -163,9 +163,15 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
     # Validate before creating a file descriptor or serializing large buffers.
     _validate_frame_parameters(image_bytes,source,capacity,workspace_size,workspace_fill)
     if compiler_observation is not None:
-        from tools.hia_selfhost_compiler_observation import validate_capture
+        from tools.hia_selfhost_compiler_observation import FunctionObservation, validate_capture
+        if type(compiler_observation) is not FunctionObservation:
+            from tools.hia_owned_reference_compiler_observation import validate_capture
         validate_capture(compiler_observation, image_bytes, source,
                          'flat-x86-64', capacity, workspace_size)
+        if type(compiler_observation) is not FunctionObservation and (
+                image.resolve(strict=True) != compiler_observation.selection.image_path
+                or type(workspace_fill) is not int or workspace_fill != 0):
+            raise ValueError('v95 observation requires actual admitted G3 and a zeroed full workspace')
     initial = b'\xa5'*capacity if output_initial is None else output_initial
     if not isinstance(initial,bytes) or len(initial)!=capacity:
         raise ValueError('output preimage must match the capacity')

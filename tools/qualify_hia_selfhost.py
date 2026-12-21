@@ -138,7 +138,9 @@ def invoke(directory, label, image, source, *, image_format="flat-x86-64",
     if compiler_observation is not None:
         from tools.hia_selfhost_compiler_observation import FunctionObservation, validate_selection
         if type(compiler_observation) is not FunctionObservation:
-            raise ValueError("compiler observation requires a captured fixed layout")
+            from tools.hia_owned_reference_compiler_observation import V95FunctionObservation
+            if type(compiler_observation) is not V95FunctionObservation:
+                raise ValueError("compiler observation requires a captured fixed layout")
         validate_selection(True, image_format, capacity, workspace_size)
     if NATIVE_OBSERVER is not None and image_format == 'flat-x86-64':
         from tools.hia_selfhost_native_observer import invoke as observe_native
@@ -163,9 +165,15 @@ def invoke(directory, label, image, source, *, image_format="flat-x86-64",
     if observe_trap_writes:
         request["observe_trap_writes"] = True
     if compiler_observation is not None:
-        from tools.hia_selfhost_compiler_observation import validate_capture
+        from tools.hia_selfhost_compiler_observation import FunctionObservation, validate_capture
+        if type(compiler_observation) is not FunctionObservation:
+            from tools.hia_owned_reference_compiler_observation import validate_capture
         validate_capture(compiler_observation, image.read_bytes(), source,
                          image_format, capacity, workspace_size)
+        if type(compiler_observation) is not FunctionObservation and (
+                image.resolve(strict=True) != compiler_observation.selection.image_path
+                or type(workspace_fill) is not int or workspace_fill != 0):
+            raise ValueError("v95 observation requires actual admitted G3 and a zeroed full workspace")
         request["compiler_function_observation"] = compiler_observation.request
     request_path.write_text(json.dumps(request, sort_keys=True) + "\n")
     started = time.monotonic_ns()
@@ -203,14 +211,26 @@ def invoke(directory, label, image, source, *, image_format="flat-x86-64",
 
 
 def compile_stage(directory, label, image, source, *, image_format="flat-x86-64", workspace_fill=0,
-                  output_extension=".image.bin", compiler_function_observation=False):
+                  output_extension=".image.bin", compiler_function_observation=False,
+                  owned_reference_v95_compiler=None):
     observation = None
+    if owned_reference_v95_compiler is not None:
+        if compiler_function_observation is not False:
+            raise ValueError("compiler observation profiles are mutually exclusive")
+        from tools.hia_owned_reference_compiler_observation import validate_selection as validate_v95
+        validate_v95(owned_reference_v95_compiler, image_format, CAPACITY, CAPACITY)
+        if (Path(image).resolve(strict=True) != owned_reference_v95_compiler.image_path
+                or type(workspace_fill) is not int or workspace_fill != 0):
+            raise ValueError("v95 observation requires actual admitted G3 and a zeroed full workspace")
     if compiler_function_observation is not False:
         from tools.hia_selfhost_compiler_observation import capture, validate_selection
         validate_selection(compiler_function_observation, image_format, CAPACITY, CAPACITY)
     compiler_bytes = Path(image).read_bytes()
     if compiler_function_observation:
         observation = capture(compiler_bytes, source)
+    if owned_reference_v95_compiler is not None:
+        from tools.hia_owned_reference_compiler_observation import capture as capture_v95
+        observation = capture_v95(owned_reference_v95_compiler, compiler_bytes, source, image_format)
     options = {} if observation is None else {"compiler_observation": observation}
     result, output = invoke(directory, label, image, source, image_format=image_format,
                             workspace_fill=workspace_fill, **options)
@@ -234,6 +254,8 @@ def compile_stage(directory, label, image, source, *, image_format="flat-x86-64"
         raise AssertionError({"compile_failed": label, "receipt": result})
     if observation is not None:
         from tools.hia_selfhost_compiler_observation import verify
+        if owned_reference_v95_compiler is not None:
+            from tools.hia_owned_reference_compiler_observation import verify
         result["compiler_function_observation"] = verify(directory, label, observation, result, source, output)
     size = result["core_u32"]
     produced = output[:size]
