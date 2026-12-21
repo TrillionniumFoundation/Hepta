@@ -22,10 +22,18 @@ class SelectedHeapModelTests(unittest.TestCase):
             shutil.copyfile(ROOT / name, target)
         return root
 
-    def test_all_twelve_models_and_195_theorems_have_one_external_import(self):
+    def test_all_twelve_models_and_201_theorems_have_one_external_import(self):
         source, names, files = assemble_models()
         self.assertEqual(len(files), 12)
-        self.assertEqual(len(names), 195)
+        self.assertEqual(len(names), 201)
+        self.assertTrue({
+            "HiaObservedMemoryEvents.fits_chunk_before_offset",
+            "HiaObservedMemoryEvents.fits_chunk_after_end",
+            "HiaObservedMemoryEvents.fits_append_left",
+            "HiaObservedMemoryEvents.fits_from_chunk",
+            "HiaObservedMemoryEvents.all_fits_append_left",
+            "HiaObservedMemoryEvents.all_fits_from_chunk",
+        } <= set(names))
         self.assertEqual(len(set(names)), len(names))
         self.assertEqual(source.count("#print axioms "), len(names))
         self.assertEqual([line for line in source.splitlines() if line.startswith("import ")],
@@ -80,7 +88,7 @@ class SelectedHeapModelTests(unittest.TestCase):
             "Walk initial (actions.take (occurrence.effect + 1)) observed → observed = occurrence.before.physical"))
         self.assertEqual(third[2], "HiaObservedMemoryEndpoints.endpoint_uniqueness_of_anchored")
         for _, changed, _ in controls:
-            self.assertEqual(changed.count("#print axioms "), 195)
+            self.assertEqual(changed.count("#print axioms "), 201)
         with self.assertRaisesRegex(ValueError, "mutation site"):
             mutations(source.replace("before_prefix :", "different_prefix :"))
 

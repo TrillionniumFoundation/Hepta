@@ -27,6 +27,7 @@ from tests.test_hia_agent_native_tools import AgentToolCase
 from tests import test_hia_cli_native as native_cli_tests
 entry_outcome = native_cli_tests.entry_outcome
 from tests.test_hia_program import b, c, f, i, m, ret
+from tests.test_hia_source_map import duplicate_function_source
 
 
 def invalid_scalar_source(version=1, *, many=False, syntax=False):
@@ -82,6 +83,30 @@ def checked_span(test, source, diagnostic, line):
 
 
 class AssemblyRejectionDiagnosticTests(unittest.TestCase):
+    def test_same_named_function_refusals_keep_sdk_positions_through_hosted_cli(self):
+        with tempfile.TemporaryDirectory(prefix="hia-repeated-function-refusal-") as temporary:
+            for version in (1, 2):
+                for invalid_type in (False, True):
+                    source, line = duplicate_function_source(version, invalid_type=invalid_type)
+                    path = Path(temporary) / "repeated.hia"
+                    path.write_bytes(source)
+                    expected = sdk_diagnostic(source, str(path))
+                    self.assertEqual(expected["code"], "E_HIA_TYPE" if invalid_type else "E_HIA_NAME")
+                    checked_span(self, source, expected, line)
+                    self.assertEqual(expected["span"]["path"], "/functions/1")
+                    for assemble in (assemble_program, assemble_program_with_map):
+                        with self.assertRaises(HIAAssemblyRejected) as caught:
+                            assemble(source, source_name=str(path))
+                        self.assertEqual(program_diagnostic(caught.exception), expected)
+                    for action in ("check-assembly", "import-assembly", "verify"):
+                        output = io.StringIO()
+                        with redirect_stdout(output):
+                            code = cli._reference_hia_main([action, str(path)])
+                        result = json.loads(output.getvalue())
+                        self.assertEqual(code, 1 if action == "check-assembly" else 2)
+                        actual = result["diagnostic"] if action == "check-assembly" else result["diagnostics"][0]
+                        self.assertEqual(actual, expected)
+
     def test_header_probe_preserves_json_and_v1_comment_rules(self):
         from tests.test_hia_agent_entry import fixture
         document = fixture()
@@ -266,6 +291,17 @@ class AgentRejectionDiagnosticTests(AgentToolCase):
             self.assertEqual(details["diagnostic"], expected)
             self.assertTrue(details["related_locations"]["complete"])
             checked_span(self, source, details["diagnostic"], line)
+
+    def test_same_named_function_refusal_keeps_structural_positions_in_agent_details(self):
+        for version in (1, 2):
+            for invalid_type in (False, True):
+                source, line = duplicate_function_source(version, invalid_type=invalid_type)
+                result, details, expected = self.rejected_import(source, version)
+                self.assertEqual(result["error"]["code"], "E_HIA_TYPE" if invalid_type else "E_HIA_NAME")
+                self.assertEqual(details["diagnostic"], expected)
+                checked_span(self, source, details["diagnostic"], line)
+                self.assertEqual(details["diagnostic"]["span"]["path"], "/functions/1")
+                self.assertTrue(details["related_locations"]["complete"])
 
     def test_all_related_locations_survive_bounded_artifact_pages(self):
         source, _ = invalid_scalar_source(2, many=True)

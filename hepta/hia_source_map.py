@@ -26,7 +26,12 @@ def locate_diagnostic(error, locations, source_name):
     context = getattr(error, "location", None)
     if not context:
         return {}
-    matching = [row for row in locations if row.get("function") == context.get("function")]
+    function_locations = [row for row in locations if row.get("function") == context.get("function")]
+    if "function_index" in context:
+        function_path = "/functions/" + str(context["function_index"])
+        function_locations = [row for row in function_locations
+                              if row["path"] == function_path or row["path"].startswith(function_path + "/")]
+    matching = function_locations
     if "block" in context:
         matching = [row for row in matching if row.get("block") == context["block"]]
     kind = context.get("kind")
@@ -38,7 +43,7 @@ def locate_diagnostic(error, locations, source_name):
         # Use structural function paths so a repeated function spelling cannot
         # join two independent definition inventories.
         seen_functions, candidates = set(), []
-        for row in locations:
+        for row in function_locations:
             if (row["kind"] not in {"value_definition", "expanded_value_definition"}
                     or row.get("function") != context.get("function")
                     or row.get("value") != context.get("value")):
@@ -53,13 +58,15 @@ def locate_diagnostic(error, locations, source_name):
     elif kind == "instruction":
         suffix = "/ops/" + str(context["operation"])
         candidates = [row for row in matching if row["kind"] == kind and row["path"].endswith(suffix)]
+    elif kind == "duplicate_function":
+        candidates = [row for row in matching if row["kind"] == "function"]
     else:
         candidates = [row for row in matching if row["kind"] == kind]
     if not candidates:
         return {"core_location": deepcopy(context)}
     primary = candidates[0]
     related_names = set(getattr(error, "related_values", ()))
-    related_locations = locations
+    related_locations = function_locations
     related_kinds = {"value_definition"}
     if kind == "duplicate_definition":
         function_path = primary["path"].split("/blocks/", 1)[0] + "/"
@@ -69,6 +76,11 @@ def locate_diagnostic(error, locations, source_name):
     related = [deepcopy(row) for row in related_locations
                if row["kind"] in related_kinds and row.get("value") in related_names
                and row.get("function") == context.get("function") and row != primary]
+    if kind == "duplicate_function":
+        previous_path = "/functions/" + str(context["previous_function_index"])
+        related = [deepcopy(row) for row in locations
+                   if row["kind"] == "function" and row["path"] == previous_path
+                   and row.get("function") == context.get("function")]
     return {"source_name": _source_name(source_name), "line": primary["line"],
             "column": primary["column"], "span": deepcopy(primary),
             "related": related, "core_location": deepcopy(context)}

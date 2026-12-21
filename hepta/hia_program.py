@@ -863,18 +863,26 @@ def _reference_primitive_structure(data):
     _ident(data["module"], "module")
     if type(data["functions"]) is not list or not 1 <= len(data["functions"]) <= MAX_FUNCTIONS:
         _reject("invalid function inventory", "E_HIA_FORMAT")
-    functions, block_maps = {}, {}
-    for fn in data["functions"]:
+    functions, block_maps, function_positions = {}, {}, {}
+    for function_index, fn in enumerate(data["functions"]):
         try:
             blocks = _function_shape(fn, recursive_chain=supports_feature(data["schema"], "recursive_chain"),
                                      parameter_loan_returns=supports_feature(data["schema"], "parameter_loan_returns"))
         except HIAProgramRejected as exc:
             if exc.location is None and type(fn) is dict and type(fn.get("name")) is str:
                 exc.location = {"function": fn["name"], "kind": "function"}
+            if exc.location is not None:
+                # Names need not be unique until this shape pass succeeds.
+                # Keep the actual declaration identity on an earlier refusal.
+                exc.location["function_index"] = function_index
             raise
         if fn["name"] in functions:
-            _reject("duplicate function", "E_HIA_NAME")
+            _reject("duplicate function", "E_HIA_NAME", location={
+                "function": fn["name"], "kind": "duplicate_function",
+                "function_index": function_index,
+                "previous_function_index": function_positions[fn["name"]]})
         functions[fn["name"]], block_maps[fn["name"]] = fn, blocks
+        function_positions[fn["name"]] = function_index
     if "exports" in data:
         _names(data["exports"], "explicit scalar exports")
         if len(data["exports"]) != len(set(data["exports"])):

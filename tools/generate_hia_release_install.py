@@ -133,6 +133,42 @@ def arguments(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if op == 0:
         return 16
     root = 24 + a
+    if root_arguments(s, o, w, root, b) != 0:
+        return 16
+    i = 0
+    while i < 64:
+        v = byte(s, root + b + i)
+        if unhex(v) > 15:
+            return 16
+        store(w, 768 + i, v)
+        i = i + 1
+    store(w, 832, 0)
+    put(w, 8, op)
+    put(w, 88, b)
+    return op
+
+def root_arguments(s:readbuf, o:mutbuf, w:mutbuf, root:u64, b:u64) -> u64:
+    put(w, 160, 0)
+    put(w, 168, 0)
+    if b >= 3 and uint(s, root, 3) == 3826790:
+        if b < 4 or b > 13 or byte(s, root + 3) == 48:
+            return 16
+        descriptor = 0
+        i = 3
+        while i < b:
+            digit = byte(s, root + i)
+            if digit < 48 or digit > 57:
+                return 16
+            descriptor = descriptor * 10 + digit - 48
+            if descriptor > 2147483647:
+                return 16
+            i = i + 1
+        if descriptor < 3:
+            return 16
+        put(w, 160, 1)
+        put(w, 168, descriptor)
+        store(o, 0, 0)
+        return 0
     if byte(s, root) != 47:
         return 16
     store(o, 0, 0)
@@ -154,17 +190,7 @@ def arguments(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         if component(s, root + begin, b - begin) == 0:
             return 16
     store(o, b, 0)
-    i = 0
-    while i < 64:
-        v = byte(s, root + b + i)
-        if unhex(v) > 15:
-            return 16
-        store(w, 768 + i, v)
-        i = i + 1
-    store(w, 832, 0)
-    put(w, 8, op)
-    put(w, 88, b)
-    return op
+    return 0
 
 def component(s:readbuf, at:u64, size:u64) -> u64:
     if size == 0 or size > 255:
@@ -471,10 +497,10 @@ def policy_source():
     return source
 
 
-def template():
+def template(adapter='hia_release_install_syscalls.S'):
     with tempfile.TemporaryDirectory(prefix='hia-release-template-') as folder:
         obj, raw = Path(folder)/'adapter.o', Path(folder)/'adapter.bin'
-        subprocess.run(['as', '--64', str(ROOT/'tools/hia_release_install_syscalls.S'), '-o', str(obj)],
+        subprocess.run(['as', '--64', str(ROOT/'tools'/adapter), '-o', str(obj)],
                        check=True, capture_output=True)
         subprocess.run(['objcopy', '-O', 'binary', '-j', '.text', str(obj), str(raw)],
                        check=True, capture_output=True)
@@ -493,9 +519,9 @@ def template():
                         ('policy_initial_hole','policy_hole','sha_hole')}
 
 
-def packer_source():
+def packer_source(adapter='hia_release_install_syscalls.S'):
     from tools.generate_hia_native_filter import LINK_SOURCE
-    prefix, holes = template()
+    prefix, holes = template(adapter)
     source = f'''def pack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if length(s) < 26 or length(s) > 1048576:
         return 4294967295
@@ -523,7 +549,9 @@ def packer_source():
 
 
 def main():
-    for name, source in [('release_install_policy', policy_source()), ('release_install_packer', packer_source())]:
+    for name, source in [('release_install_policy', policy_source()),
+                         ('release_install_packer', packer_source()),
+                         ('release_directory_packer', packer_source('hia_release_directory_syscalls.S'))]:
         path = ROOT/'examples/hia_bootstrap'/f'{name}.hepta'
         path.write_text(render_assembly(document(source, name)))
         print(path.name, path.stat().st_size)

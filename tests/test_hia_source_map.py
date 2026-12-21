@@ -15,7 +15,48 @@ end
 """
 
 
+def duplicate_function_source(version=2, *, invalid_type=False):
+    """Keep two original declarations distinct despite their repeated name."""
+    declaration = ("fn calculate(x:u8) -> (u8) effects() entry(start)\n"
+                   "block start(x:u8)\n  ret(x)\nend\n")
+    second = declaration.replace("x:u8", "x:UNKNOWN", 1) if invalid_type else declaration
+    prefix = "# 原始函数位置\n" if version == 2 else ""
+    source = prefix + "hia-asm.v" + str(version) + " hepta.hia.program.v9 repeated\n" + declaration + second
+    return source.replace("\n", "\r\n").encode(), 6 + (version == 2)
+
+
 class SourceMapTests(unittest.TestCase):
+    def test_second_same_named_function_shape_error_has_its_original_structural_position(self):
+        for version in (1, 2):
+            with self.subTest(version=version):
+                source, line = duplicate_function_source(version, invalid_type=True)
+                diagnostic = diagnose_assembly(source)["diagnostic"]
+                self.assertEqual(diagnostic["code"], "E_HIA_TYPE")
+                self.assertEqual(diagnostic["line"], line)
+                self.assertEqual(diagnostic["span"]["path"], "/functions/1")
+                self.assertEqual(diagnostic["core_location"]["function_index"], 1)
+                self.assertEqual(diagnostic["related"], [])
+                span = diagnostic["span"]
+                self.assertIn(b"x:UNKNOWN", source[span["byte_start"]:span["byte_end"]])
+
+    def test_duplicate_function_points_to_first_repetition_and_original_declaration(self):
+        for version in (1, 2):
+            with self.subTest(version=version):
+                source, line = duplicate_function_source(version)
+                # A later malformed declaration must not displace the first
+                # repeated function, which the checker already refuses.
+                source += b"fn calculate(x:UNKNOWN) -> (u8) effects() entry(start)\r\nblock start(x:UNKNOWN)\r\n  ret(x)\r\nend\r\n"
+                diagnostic = diagnose_assembly(source)["diagnostic"]
+                self.assertEqual(diagnostic["code"], "E_HIA_NAME")
+                self.assertEqual(diagnostic["line"], line)
+                self.assertEqual(diagnostic["span"]["path"], "/functions/1")
+                self.assertEqual(diagnostic["core_location"]["function_index"], 1)
+                self.assertEqual([row["path"] for row in diagnostic["related"]], ["/functions/0"])
+                self.assertEqual([row["line"] for row in diagnostic["related"]], [line - 4])
+                for span in [diagnostic["span"], *diagnostic["related"]]:
+                    self.assertEqual(source[span["byte_start"]:span["byte_end"]],
+                                     b"fn calculate(x:u8) -> (u8) effects() entry(start)")
+
     def test_all_ids_and_value_uses_bind_exact_original_utf8_crlf(self):
         raw = SOURCE.replace("\n","\r\n").encode()
         core, mapping = assemble_program_with_map(raw,source_name="source.hepta")
