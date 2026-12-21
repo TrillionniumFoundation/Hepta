@@ -35,7 +35,12 @@ def locate_diagnostic(error, locations, source_name):
     if "block" in context:
         matching = [row for row in matching if row.get("block") == context["block"]]
     kind = context.get("kind")
-    if kind == "duplicate_definition":
+    definition_prefix = None
+    if kind == "duplicate_definition" and "definition_list" in context and "function_index" in context:
+        definition_prefix = "/functions/" + str(context["function_index"]) + context["definition_list"] + "/"
+        path = definition_prefix + str(context["definition_index"])
+        candidates = [row for row in matching if row["kind"] == "value_definition" and row["path"] == path]
+    elif kind == "duplicate_definition":
         # The checker stops at the first repeated SSA definition. A later
         # third definition must not move that refusal forward in the source.
         # Function parameters describe the entry signature, not an additional
@@ -60,6 +65,9 @@ def locate_diagnostic(error, locations, source_name):
         candidates = [row for row in matching if row["kind"] == kind and row["path"].endswith(suffix)]
     elif kind == "duplicate_function":
         candidates = [row for row in matching if row["kind"] == "function"]
+    elif kind == "duplicate_block" and "function_index" in context:
+        path = "/functions/" + str(context["function_index"]) + "/blocks/" + str(context["block_index"])
+        candidates = [row for row in matching if row["kind"] == "block" and row["path"] == path]
     else:
         candidates = [row for row in matching if row["kind"] == kind]
     if not candidates:
@@ -68,7 +76,7 @@ def locate_diagnostic(error, locations, source_name):
     related_names = set(getattr(error, "related_values", ()))
     related_locations = function_locations
     related_kinds = {"value_definition"}
-    if kind == "duplicate_definition":
+    if kind == "duplicate_definition" and definition_prefix is None:
         function_path = primary["path"].split("/blocks/", 1)[0] + "/"
         related_locations = [row for row in locations[:locations.index(primary)]
                              if row["path"].startswith(function_path)]
@@ -76,11 +84,19 @@ def locate_diagnostic(error, locations, source_name):
     related = [deepcopy(row) for row in related_locations
                if row["kind"] in related_kinds and row.get("value") in related_names
                and row.get("function") == context.get("function") and row != primary]
-    if kind == "duplicate_function":
+    if definition_prefix is not None:
+        previous_path = definition_prefix + str(context["previous_definition_index"])
+        related = [deepcopy(row) for row in function_locations
+                   if row["kind"] == "value_definition" and row["path"] == previous_path]
+    elif kind == "duplicate_function":
         previous_path = "/functions/" + str(context["previous_function_index"])
         related = [deepcopy(row) for row in locations
                    if row["kind"] == "function" and row["path"] == previous_path
                    and row.get("function") == context.get("function")]
+    elif kind == "duplicate_block" and "function_index" in context:
+        previous_path = "/functions/" + str(context["function_index"]) + "/blocks/" + str(context["previous_block_index"])
+        related = [deepcopy(row) for row in function_locations
+                   if row["kind"] == "block" and row["path"] == previous_path]
     return {"source_name": _source_name(source_name), "line": primary["line"],
             "column": primary["column"], "span": deepcopy(primary),
             "related": related, "core_location": deepcopy(context)}

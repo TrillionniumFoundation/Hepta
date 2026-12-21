@@ -129,6 +129,27 @@ class BoundedAgentJSONTests(unittest.TestCase):
                                               ensure_ascii=ascii_mode)
                         encoder.assert_not_called()
 
+    def test_large_ascii_escape_pages_keep_exact_preflight_budget(self):
+        alphabet = "".join(chr(point) for point in range(128))
+        for ascii_mode in (True, False):
+            for length in (511, 512, 513, 65536):
+                values = (alphabet * ((length + 127) // 128),
+                          '\x00' * length, ('"\\\n' * length))
+                for value in values:
+                    value = value[:length]
+                    expected = json.dumps(value, ensure_ascii=ascii_mode,
+                                          allow_nan=False).encode("utf-8")
+                    with self.subTest(ascii_mode=ascii_mode, length=length,
+                                      prefix=value[:8]):
+                        self.assertEqual(bounded_json_wire(value, len(expected),
+                                                          ensure_ascii=ascii_mode), expected)
+                        with mock.patch("hepta.hia_program_tools.json.JSONEncoder.iterencode",
+                                        side_effect=AssertionError("encoder must not be called")) as encoder:
+                            with self.assertRaisesRegex(HIAEditRejected, "string exceeds byte budget"):
+                                bounded_json_wire(value, len(expected) - 1,
+                                                  ensure_ascii=ascii_mode)
+                            encoder.assert_not_called()
+
     def test_inprocess_patch_is_bounded_without_changing_patch_semantics(self):
         original = fixture()
         snapshot = verify_program(original)

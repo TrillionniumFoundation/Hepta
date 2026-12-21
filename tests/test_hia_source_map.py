@@ -25,7 +25,109 @@ def duplicate_function_source(version=2, *, invalid_type=False):
     return source.replace("\n", "\r\n").encode(), 6 + (version == 2)
 
 
+def structural_refusal_sources(version=2):
+    """Actual earlier shape refusals, with distinct structural definitions."""
+    cases = (
+        ("block", "E_HIA_CFG", 7, "/blocks/2", ["/blocks/1"],
+         "fn calculate(x:u8) -> (u8) effects() entry(start)\n"
+         "block start(x:u8)\n  jump next(x)\n"
+         "block next(y:u8)\n  ret(y)\n"
+         "block next(z:UNKNOWN)\n  ret(z)\nend\n"),
+        ("formals", "E_HIA_SSA", 2, "/params/1", ["/params/0"],
+         "fn calculate(x:u8,x:u8) -> (u8) effects() entry(start)\n"
+         "block start(x:u8,x:u8)\n  ret(x)\nend\n"),
+        ("block-values", "E_HIA_SSA", 5, "/blocks/1/params/1", ["/blocks/1/params/0"],
+         "fn calculate(x:u8) -> (u8) effects() entry(start)\n"
+         "block start(x:u8)\n  jump next(x,x)\n"
+         "block next(y:u8,y:u8)\n  ret(y)\nend\n"),
+        ("outputs", "E_HIA_SSA", 4, "/blocks/0/ops/0/out/1", ["/blocks/0/ops/0/out/0"],
+         "fn calculate(x:u8) -> (u8) effects() entry(start)\n"
+         "block start(x:u8)\n  y:u8,y:u8 = const() {\"value\":1}\n  ret(y)\nend\n"),
+        ("shape-order", "E_HIA_SSA", 6, "/blocks/0/ops/2/out/1", ["/blocks/0/ops/2/out/0"],
+         "fn calculate(x:u8) -> (u8) effects() entry(start)\n"
+         "block start(x:u8)\n  a:u8 = const() {\"value\":1}\n"
+         "  a:u8 = const() {\"value\":2}\n  z:u8,z:u8 = const() {\"value\":3}\n  ret(z)\nend\n"),
+    )
+    prefix = "# 原始定义位置\n" if version == 2 else ""
+    for label, code, line, path, related, body in cases:
+        source = prefix + "hia-asm.v" + str(version) + " hepta.hia.program.v9 repeated\n" + body
+        yield {"label": label, "code": code, "line": line + (version == 2),
+               "path": "/functions/0" + path,
+               "related": ["/functions/0" + item for item in related],
+               "source": source.replace("\n", "\r\n").encode()}
+
+
+def loan_refusal_sources(version=2):
+    """Only capabilities known to the refusing checker belong in related spans."""
+    cases = (
+        ("parent-end", "E_HIA_LOAN", 7, {"parent", "child"},
+         "fn calculate(n:usize) -> () effects(alloc,trap) entry(start)\n"
+         "block start(n:usize)\n  owner:buffer = buffer.new(n)\n"
+         "  parent:mutbuf = borrow.mut(owner)\n  child:readbuf = borrow.read(parent)\n"
+         "  _ = loan.end(parent)\n  ret()\nend\n"),
+        ("wrong-return", "E_HIA_LOAN", 4, {"left", "right"},
+         "fn calculate(left:readbuf,right:readbuf,spare:readbuf) -> (readbuf) effects() entry(start) return_loans([\"left\"])\n"
+         "block start(left:readbuf,right:readbuf,spare:readbuf)\n  ret(right)\nend\n"),
+        ("live-return", "E_HIA_RESOURCE", 8, {"owner", "reader"},
+         "fn calculate(n:usize) -> () effects(alloc,trap) entry(start)\n"
+         "block start(n:usize)\n  owner:buffer = buffer.new(n)\n"
+         "  reader:readbuf = borrow.read(owner)\n  consumed:buffer = buffer.new(n)\n"
+         "  _ = owner.drop(consumed)\n  ret()\nend\n"),
+        ("dropped-edge", "E_HIA_RESOURCE", 6, {"reader"},
+         "fn calculate(n:usize) -> () effects(alloc,trap) entry(start)\n"
+         "block start(n:usize)\n  owner:buffer = buffer.new(n)\n"
+         "  reader:readbuf = borrow.read(owner)\n  jump next(owner)\n"
+         "block next(moved:buffer)\n  _ = owner.drop(moved)\n  ret()\nend\n"),
+    )
+    prefix = "# 原始借用位置\n" if version == 2 else ""
+    for label, code, line, values, body in cases:
+        source = prefix + "hia-asm.v" + str(version) + " hepta.hia.program.v9 loans\n" + body
+        yield {"label": label, "code": code, "line": line + (version == 2),
+               "values": values, "source": source.replace("\n", "\r\n").encode()}
+
+
 class SourceMapTests(unittest.TestCase):
+    def test_duplicate_block_and_parameter_definitions_keep_exact_structural_positions(self):
+        for version in (1, 2):
+            for case in structural_refusal_sources(version):
+                with self.subTest(version=version, case=case["label"]):
+                    diagnostic = diagnose_assembly(case["source"])["diagnostic"]
+                    self.assertEqual(diagnostic["code"], case["code"])
+                    self.assertEqual(diagnostic["line"], case["line"])
+                    self.assertEqual(diagnostic["span"]["path"], case["path"])
+                    self.assertEqual([row["path"] for row in diagnostic["related"]], case["related"])
+                    for span in [diagnostic["span"], *diagnostic["related"]]:
+                        token = case["source"][span["byte_start"]:span["byte_end"]].decode()
+                        line = case["source"].decode().splitlines()[span["line"] - 1]
+                        self.assertEqual(token, line[span["column"] - 1:span["end_column"] - 1])
+                        if case["label"] != "block":
+                            self.assertEqual(token, "x" if case["label"] == "formals" else
+                                             "z" if case["label"] == "shape-order" else "y")
+
+    def test_loan_related_spans_retain_actual_children_origins_and_unreleased_values(self):
+        for version in (1, 2):
+            for case in loan_refusal_sources(version):
+                with self.subTest(version=version, case=case["label"]):
+                    diagnostic = diagnose_assembly(case["source"])["diagnostic"]
+                    self.assertEqual(diagnostic["code"], case["code"])
+                    self.assertEqual(diagnostic["line"], case["line"])
+                    self.assertEqual({row.get("value") for row in diagnostic["related"]}, case["values"])
+                    for span in diagnostic["related"]:
+                        self.assertEqual(case["source"][span["byte_start"]:span["byte_end"]].decode(), span["value"])
+
+    def test_local_duplicate_positions_do_not_join_same_named_functions(self):
+        first = (b"fn calculate(x:u8) -> (u8) effects() entry(start)\r\n"
+                 b"block start(x:u8)\r\n  ret(x)\r\nend\r\n")
+        for case in structural_refusal_sources(1):
+            with self.subTest(case=case["label"]):
+                header, body = case["source"].split(b"\r\n", 1)
+                diagnostic = diagnose_assembly(header + b"\r\n" + first + body)["diagnostic"]
+                self.assertEqual(diagnostic["code"], case["code"])
+                self.assertEqual(diagnostic["line"], case["line"] + 4)
+                self.assertEqual(diagnostic["span"]["path"], case["path"].replace("/functions/0", "/functions/1"))
+                self.assertEqual([row["path"] for row in diagnostic["related"]],
+                                 [path.replace("/functions/0", "/functions/1") for path in case["related"]])
+
     def test_second_same_named_function_shape_error_has_its_original_structural_position(self):
         for version in (1, 2):
             with self.subTest(version=version):

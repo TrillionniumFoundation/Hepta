@@ -27,7 +27,9 @@ from tests.test_hia_agent_native_tools import AgentToolCase
 from tests import test_hia_cli_native as native_cli_tests
 entry_outcome = native_cli_tests.entry_outcome
 from tests.test_hia_program import b, c, f, i, m, ret
-from tests.test_hia_source_map import duplicate_function_source
+from tests.test_hia_source_map import (
+    duplicate_function_source, loan_refusal_sources, structural_refusal_sources,
+)
 
 
 def invalid_scalar_source(version=1, *, many=False, syntax=False):
@@ -83,6 +85,25 @@ def checked_span(test, source, diagnostic, line):
 
 
 class AssemblyRejectionDiagnosticTests(unittest.TestCase):
+    def test_block_value_and_loan_refusals_preserve_exact_sdk_details_in_cli(self):
+        with tempfile.TemporaryDirectory(prefix="hia-local-definition-refusal-") as temporary:
+            path = Path(temporary) / "refused.hia"
+            for version in (1, 2):
+                for case in [*structural_refusal_sources(version), *loan_refusal_sources(version)]:
+                    with self.subTest(version=version, case=case["label"]):
+                        path.write_bytes(case["source"])
+                        expected = sdk_diagnostic(case["source"], str(path))
+                        self.assertEqual(expected["code"], case["code"])
+                        checked_span(self, case["source"], expected, case["line"])
+                        for action in ("check-assembly", "import-assembly", "verify"):
+                            output = io.StringIO()
+                            with redirect_stdout(output):
+                                code = cli._reference_hia_main([action, str(path)])
+                            result = json.loads(output.getvalue())
+                            self.assertEqual(code, 1 if action == "check-assembly" else 2)
+                            actual = result["diagnostic"] if action == "check-assembly" else result["diagnostics"][0]
+                            self.assertEqual(actual, expected)
+
     def test_same_named_function_refusals_keep_sdk_positions_through_hosted_cli(self):
         with tempfile.TemporaryDirectory(prefix="hia-repeated-function-refusal-") as temporary:
             for version in (1, 2):
@@ -291,6 +312,17 @@ class AgentRejectionDiagnosticTests(AgentToolCase):
             self.assertEqual(details["diagnostic"], expected)
             self.assertTrue(details["related_locations"]["complete"])
             checked_span(self, source, details["diagnostic"], line)
+
+    def test_block_value_and_loan_refusal_details_keep_all_original_positions(self):
+        for version in (1, 2):
+            for case in [*structural_refusal_sources(version), *loan_refusal_sources(version)]:
+                with self.subTest(version=version, case=case["label"]):
+                    result, details, expected = self.rejected_import(case["source"], version)
+                    self.assertEqual(result["error"]["code"], case["code"])
+                    self.assertEqual(details["diagnostic"], expected)
+                    checked_span(self, case["source"], details["diagnostic"], case["line"])
+                    self.assertEqual(details["related_locations"]["total_count"], len(expected["related"]))
+                    self.assertTrue(details["related_locations"]["complete"])
 
     def test_same_named_function_refusal_keeps_structural_positions_in_agent_details(self):
         for version in (1, 2):
