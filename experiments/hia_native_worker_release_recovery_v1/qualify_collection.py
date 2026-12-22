@@ -41,7 +41,7 @@ AUTHOR_FILES = ("__init__.py", "collection_contract.py", "qualify_collection.py"
 def capture_author():
     result = {}
     for name in AUTHOR_FILES:
-        raw = (HERE / name).read_bytes()
+        raw = admission.read_regular(HERE / name)
         expected = {"bytes": len(raw), "mode": "100644",
                     "git_blob": sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()}
         if admission.capture(HERE, name, expected) != raw:
@@ -155,7 +155,7 @@ def qualify(output, compiler):
         captured = admission.capture_component(historical, manifest)
         report["component_sources"] = {n: admission.pin(raw) for n, raw in captured.items()}
         compiler = Path(compiler).resolve(strict=True)
-        compiler_raw = compiler.read_bytes()
+        compiler_raw = admission.read_regular(compiler, max_bytes=B3_BYTES)
         if (len(compiler_raw) != B3_BYTES or sha256(compiler_raw).hexdigest() != B3_SHA256
                 or before[B3_SOURCE] != {"bytes": B3_SOURCE_BYTES, "sha256": B3_SOURCE_SHA256}):
             raise admission.SourceRefused("compiler or original source is outside the frozen Core7f B3 pair")
@@ -171,7 +171,7 @@ def qualify(output, compiler):
         report["author_sources_after"] = author_after
         if (after != before or admission.capture_component(historical, manifest) != captured
                 or author_after != author_before or admission.load_manifest()[1] != manifest_raw
-                or compiler.read_bytes() != compiler_raw):
+                or admission.read_regular(compiler, max_bytes=B3_BYTES) != compiler_raw):
             raise admission.SourceRefused("captured source or compiler changed during qualification")
         report["passed"] = True
         return report

@@ -48,6 +48,51 @@ def identity(value):
             value.st_mtime_ns, value.st_ctime_ns)
 
 
+def read_regular(path, *, max_bytes=2 << 20):
+    """Take a bounded regular-file snapshot before a caller checks its pins.
+
+    This is transport only. It does not supply source authority or replace the
+    caller's exact digest, schema, mode or captured-source checks.
+    """
+    if type(max_bytes) is not int or max_bytes < 0:
+        raise SourceRefused("invalid preliminary read bound")
+    path = Path(path)
+    descriptors = []
+    try:
+        directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        descriptors.append(directory)
+        before_path = os.stat(path.name, dir_fd=directory, follow_symlinks=False)
+        if (not stat.S_ISREG(before_path.st_mode) or before_path.st_nlink != 1
+                or not 0 <= before_path.st_size <= max_bytes):
+            raise SourceRefused("preliminary input is not a bounded single-link regular file")
+        descriptor = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                             dir_fd=directory)
+        descriptors.append(descriptor)
+        before = os.fstat(descriptor)
+        if identity(before_path) != identity(before) or not stat.S_ISREG(before.st_mode):
+            raise SourceRefused("preliminary input identity changed before reading")
+        chunks = []
+        remaining = before.st_size + 1
+        while remaining:
+            chunk = os.read(descriptor, min(remaining, 1 << 20))
+            if not chunk:
+                break
+            chunks.append(chunk)
+            remaining -= len(chunk)
+        raw = b"".join(chunks)
+        after = os.fstat(descriptor)
+        after_path = os.stat(path.name, dir_fd=directory, follow_symlinks=False)
+        if (identity(before) != identity(after) or identity(after) != identity(after_path)
+                or len(raw) != before.st_size):
+            raise SourceRefused("preliminary input changed during reading")
+        return raw
+    except OSError as exc:
+        raise SourceRefused("preliminary input could not be read: " + str(exc)) from exc
+    finally:
+        for descriptor in reversed(descriptors):
+            os.close(descriptor)
+
+
 def capture(root, name, expected):
     """Read the declared single-link regular object through pinned directories."""
     parts = relative_parts(name)
@@ -109,7 +154,7 @@ def pin(raw):
 
 
 def load_manifest(path=ROOT / "SOURCE_PINS.json"):
-    raw = Path(path).read_bytes()
+    raw = read_regular(path)
     value = json.loads(raw, object_pairs_hook=unique_object)
     if (value.get("schema") != "hepta.hia.native-worker-source-recovery.v1"
             or value.get("core") != {"commit": CORE_COMMIT, "tree": CORE_TREE}
