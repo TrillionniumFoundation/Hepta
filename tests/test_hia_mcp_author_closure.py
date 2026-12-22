@@ -76,6 +76,8 @@ class CurrentMcpAuthorSourceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / 'source'
             path.write_bytes(b'abc')
+            path.chmod(0o644)
+            self.assertEqual(admission.read_regular(path), b'abc')
             os.link(path, Path(temporary) / 'alias')
             with self.assertRaisesRegex(ValueError, 'source file custody'):
                 admission.read_regular(path)
@@ -92,6 +94,8 @@ class CurrentMcpAuthorSourceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / 'source'
             path.write_bytes(b'abcd')
+            path.chmod(0o644)
+            self.assertEqual(admission.read_regular(path), b'abcd')
             with self.assertRaisesRegex(ValueError, 'source file custody'):
                 admission.read_regular(path, limit=3)
 
@@ -100,9 +104,13 @@ class CurrentMcpAuthorSourceTests(unittest.TestCase):
             root = Path(temporary)
             path = root / 'source.json'
             path.write_bytes(b'{}')
+            path.chmod(0o644)
+            self.assertEqual(admission.read_regular(path), b'{}')
             captured, stamps = {'source.json': b'{}'}, {'source.json': admission.source_stamp(path)}
             replacement = root / 'replacement'
             replacement.write_bytes(b'{}')
+            replacement.chmod(0o644)
+            self.assertEqual(admission.read_regular(replacement), b'{}')
             replacement.replace(path)
             with self.assertRaisesRegex(ValueError, 'custody changed'):
                 admission.recheck(root, captured, stamps)
