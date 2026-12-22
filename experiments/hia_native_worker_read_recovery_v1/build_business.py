@@ -262,6 +262,21 @@ def packed_relation(role, prefix, declaration, images):
     return packer, packet, bytes(expected)
 
 
+def retain_report(output, report, primary, errors):
+    """Publication failure cannot replace an earlier execution or cleanup cause."""
+    failures = list(errors)
+    try:
+        save(output / 'BUILD.json', canonical(report))
+    except BaseException as exc:
+        failures.append(('report-retention', exc))
+    if failures:
+        detail = '; '.join(stage + ': ' + repr(exc) for stage, exc in failures)
+        if primary is not None:
+            primary.add_note('Business component cleanup/source observations: ' + detail)
+        else:
+            raise admission.SourceRefused(detail) from failures[0][1]
+
+
 def build(core_root, compiler, output):
     core_root, compiler, output = (Path(p).absolute() for p in (core_root, compiler, output))
     require(core_root == ROOT, 'business component requires its own current source tree')
@@ -444,13 +459,7 @@ def build(core_root, compiler, output):
             cleanup_errors=[{'stage': stage, 'error': repr(exc)} for stage, exc in errors])
         if errors:
             report['passed'] = False
-        save(output / 'BUILD.json', canonical(report))
-        if errors:
-            detail = '; '.join(stage + ': ' + repr(exc) for stage, exc in errors)
-            if primary is not None:
-                primary.add_note('Business component cleanup/source observations: ' + detail)
-            else:
-                raise admission.SourceRefused(detail) from errors[0][1]
+        retain_report(output, report, primary, errors)
     return report
 
 

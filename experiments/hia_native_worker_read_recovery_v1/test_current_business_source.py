@@ -224,5 +224,54 @@ print(json.dumps(report, sort_keys=True))
             self.assertTrue(any('evidence retention failed' in note for note in original.__notes__))
 
 
+class CurrentBusinessBuildCleanupSourceControls(unittest.TestCase):
+    def test_actual_build_double_failure_preserves_primary_after_all_mapping_cleanup(self):
+        from experiments.hia_native_worker_read_recovery_v1 import build_business as build
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            compiler = root / 'fixture-compiler-never-executed'
+            compiler.write_bytes(b'not a native image')
+            original = subprocess.TimeoutExpired(['source-child'], 30, output=b'out', stderr=b'err')
+            retained = []
+            closed = []
+            close = build.NativeStages.close
+            save = build.save
+
+            def observed_close(stages):
+                close(stages)
+                closed.append({'calls': len(stages.calls), 'attempts': len(stages.attempts)})
+
+            def fail_final_report(path, raw, mode=0o600):
+                if path.name == 'BUILD.json':
+                    retained.append(json.loads(raw))
+                    raise OSError(28, 'source control evidence volume full')
+                return save(path, raw, mode)
+
+            with mock.patch.object(build, 'B3_BYTES', compiler.stat().st_size), \
+                 mock.patch.object(build, 'B3_SHA256', author.admission.pin(compiler.read_bytes())['sha256']), \
+                 mock.patch.object(build, 'run_child', side_effect=original) as child, \
+                 mock.patch.object(build, 'imported_sources', return_value={}), \
+                 mock.patch.object(build.NativeStages, 'close', observed_close), \
+                 mock.patch.object(build, 'save', side_effect=fail_final_report):
+                with self.assertRaises(subprocess.TimeoutExpired) as observed:
+                    build.build(ROOT, compiler, root / 'build')
+            self.assertIs(observed.exception, original)
+            child.assert_called_once()
+            self.assertEqual(closed, [{'calls': 0, 'attempts': 0}])
+            self.assertEqual(len(retained), 1)
+            report = retained[0]
+            self.assertFalse(report['passed'])
+            self.assertTrue(report['mappings_closed'] and report['source_after'])
+            self.assertEqual(report['cleanup_errors'], [])
+            self.assertEqual(report['native_compile_or_pack_calls'], 0)
+            self.assertTrue(all(report[key] is False for key in profile.FALSE_BOUNDARIES))
+            self.assertTrue(any('report-retention' in note for note in original.__notes__))
+            publication_error = OSError(28, 'source control evidence volume full')
+            with mock.patch.object(build, 'save', side_effect=publication_error):
+                with self.assertRaises(author.admission.SourceRefused) as observed:
+                    build.retain_report(root, {'passed': False}, None, [])
+            self.assertIs(observed.exception.__cause__, publication_error)
+
+
 if __name__ == '__main__':
     unittest.main()
