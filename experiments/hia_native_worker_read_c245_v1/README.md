@@ -165,3 +165,38 @@ source or evidence-retention failure is rejected. The original timeout/partial
 stream and cleanup exception controls remain in force. This component does not
 invoke or impersonate a fresh cold campaign, and its installation/public/release
 qualification flags remain false.
+
+## Artifact and carrier component selectors
+
+`build_artifact.py` selects `c245-native-read-artifact-development-v1`.
+The complete current implementation and the original publication policy,
+packer, streaming digest and syscall adapter are captured before execution.
+The original bounded host author uses captured copies of its four fixed GNU
+tools and must reproduce the checked-in HIA and complete adapter bytes. Its
+eight host-tool calls retain the original 20-second wall, 10-second CPU and
+3-second cleanup limits. All four HIA compiler/packer calls, the full ELF
+relation and all 10 publication plus nine Store kernel methods remain required.
+The development image fixture does not impersonate a cold campaign.
+
+`build_carrier.py` selects `c245-native-read-carrier-development-v1`.
+Its new manifest names the c245 implementation and also binds the unchanged
+retained template manifest. All 15 historical sources, nine full HIA programs,
+five adapter bindings, four flow names and 19 ordered roles must agree with
+that original template. The source plan is parsed again by the current Core;
+the old manifest supplies no native qualification. All 14 compiler/packer
+calls, 10 packer refusals and six real entry refusals keep their original
+limits, complete buffer/receipt checks and cleanup requirements. The carrier
+continues to require its original sealed-input ABI; this builder does not
+adapt ordinary pipes to it.
+
+```sh
+python3 -B -m experiments.hia_native_worker_read_c245_v1.build_artifact --core-source-root /absolute/current-checkout --compiler /absolute/retained-B3.flat --output /absolute/new-artifact-build
+python3 -B -m experiments.hia_native_worker_read_c245_v1.build_carrier --core-source-root /absolute/current-checkout --compiler /absolute/retained-B3.flat --output /absolute/new-carrier-build
+```
+
+Both selectors retain the actual compiler images, every intermediate result,
+the complete final ELF, full original control output, and source identities
+before and after. Their installation, ordinary Worker, public provider and
+whole-release flags remain false. Only fresh reports from all five c245
+producers may be consumed by a separately bound c245 inventory; the a9
+inventory and all original receipts remain unchanged.
