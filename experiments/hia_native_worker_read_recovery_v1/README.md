@@ -114,3 +114,27 @@ The successor request component binds 225 exact Core 7f inputs (the complete exi
 `request_author.py` performs source construction and complete Core rechecks only. It emits no native entry and grants no cold, installed Worker, public provider, subject publication or recovery qualification. Actual executable construction and native controls are separate steps.
 
 The request profile is explicitly legacy Core7f, not the final release pair. Its original input-schema fixture predates the single hia_candidate format-enum extension for hia-asm.v2. The source author preserves that original file and requires an exact inverse: removing only that one literal from the captured Core7f catalog reproduces the original catalog bytes and the complete original HIA schema. It then generates the Core7f schema from its complete catalog, with all 12 callers and every other field retained. The response schema must still reproduce its original source byte for byte. Neither the fixture nor its old qualification is relabelled. The newer final catalog's module-workspace-json.v1 extension and actual native relation require a separate explicit current profile and fresh evidence.
+# Explicit current Core request profile
+
+`current_profile.py` separately binds all 4388 source objects of Core
+`a9f94bafdc63e455cbf3b521e4bfc84aaa417e0c`, including their Git modes and
+complete tree. Its catalog is the 451356-byte `b23e18a1...` source with
+`module-workspace-json.v1`. The original Core7f source and observations remain
+under their explicit legacy identities.
+
+`current_request_author.py` regenerates all five complete HIA programs for
+eight request/schema/terminal roles from 225 current inputs and three exact
+retained generation templates. It records the legacy input fixture as a
+different source; it does not relabel that fixture as the current schema.
+
+`build_request.py --core-source-root CORE --compiler B3 --output NEW_DIRECTORY`
+builds these five programs and eight complete ELF transports using the
+original bounded compiler calls. Each actual predecessor, source, output,
+full output buffer, transport prefix and embedded image is checked. It then
+executes the unchanged original terminal check and explicit current-role
+controls, including the current module format and refusal of a legacy catalog.
+
+This is an explicit retained-development-B3 component route. It creates no
+fresh cold campaign, installed subject, ordinary MCP provider, release or
+recovery qualification. Those boundaries stay false in every component report.
+
