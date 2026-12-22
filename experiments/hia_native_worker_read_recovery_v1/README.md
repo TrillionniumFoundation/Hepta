@@ -1,0 +1,37 @@
+# Current retained-read Worker authors
+
+This explicit development profile recovers five complete business HIA programs
+against Core 7f157455a5de6775fee9a9decb638f284bc83958. They provide eight role
+bindings in the original nineteen-role retained-read Worker composition.
+
+The source author captures the complete 4,298-file Core boundary through the
+unchanged source inventory, then imports only 56 declared current inputs and
+eight separately pinned historical inputs. The historical files remain under
+this experiment. Current Core source files are not replaced.
+
+The private retained-read Journal uses its original envelope and ordinal ABI.
+The current Core catalog has one additional public tool, hia_slot_status.
+The adaptation requires exactly this extension, retains the old internal
+hia_resource_read ordinal, and binds the complete current twelve-tool catalog.
+All other original Journal author functions are checked unchanged by source
+controls. A different catalog, ordinal order, added tool, or changed guard is
+refused. Unsupported business operations remain a later provider admission
+obligation; this source profile does not select a provider.
+
+Run in a fresh interpreter from this candidate checkout, which includes the
+Core 7f tree and the separately pinned ce2 source-inventory dependency:
+
+    python -B experiments/hia_native_worker_read_recovery_v1/current_author.py \
+      --core-source-root /absolute/ReadCandidate --output /absolute/new-author-output
+
+Source controls:
+
+    HIA_READ_CORE_SOURCE_ROOT=/absolute/ReadCandidate python -B -m unittest -v \
+      experiments.hia_native_worker_read_recovery_v1.test_source
+
+The output includes complete canonical HIA bytes and the exact author, catalog,
+import, source, and compatibility relation. It does not issue a native build,
+cold receipt, Worker subject, normal MCP qualification, activation, or recovery
+qualification. Native business request entry, Store delivery, remaining role
+adapters, source-bound installation, and the explicit Runtime native argv
+variant are still separate requirements.
