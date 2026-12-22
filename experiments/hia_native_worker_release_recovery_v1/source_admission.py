@@ -70,7 +70,9 @@ def capture(root, name, expected):
                 or stat.S_IMODE(before_path.st_mode) != mode or before_path.st_nlink != 1
                 or before_path.st_size != expected["bytes"]):
             raise SourceRefused("source type, extent, links or mode differs: " + name)
-        descriptor = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW, dir_fd=directory)
+        # A regular leaf can be replaced after stat; never wait for a FIFO peer.
+        descriptor = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                             dir_fd=directory)
         descriptors.append(descriptor)
         before = os.fstat(descriptor)
         if (identity(before_path) != identity(before) or not stat.S_ISREG(before.st_mode)

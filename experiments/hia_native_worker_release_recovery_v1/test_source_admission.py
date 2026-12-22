@@ -4,6 +4,8 @@ from hashlib import sha1
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -104,6 +106,52 @@ class RecoverySourceControls(unittest.TestCase):
             with mock.patch.object(admission.os, "open", side_effect=guarded_open):
                 with self.assertRaises(admission.SourceRefused):
                     admission.capture(root, "input.hepta", expected(b""))
+
+    def test_fifo_replacement_after_stat_is_a_bounded_refusal(self):
+        # The file is regular when capture checks it. Replacing it immediately
+        # before the real open must reach the original identity refusal, rather
+        # than waiting for a FIFO writer that does not exist.
+        script = r'''
+import importlib.util
+import os
+from pathlib import Path
+import sys
+
+spec = importlib.util.spec_from_file_location("capture_control", sys.argv[1])
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+folder = sys.argv[2]
+root = Path(folder)
+path = root / "input.hepta"
+path.write_bytes(b"")
+path.chmod(0o644)
+original_open = os.open
+def replaced_open(name, flags, *args, **kwargs):
+    if name == path.name:
+        path.unlink()
+        os.mkfifo(path, mode=0o644)
+    return original_open(name, flags, *args, **kwargs)
+module.os.open = replaced_open
+try:
+    module.capture(root, path.name, {
+        "bytes": 0, "mode": "100644",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    })
+except module.SourceRefused as exc:
+    assert "source identity, extent, links or mode differs" in str(exc)
+    print("SOURCE_REFUSED")
+else:
+    raise AssertionError("a replaced source must not be admitted")
+'''
+        with tempfile.TemporaryDirectory(prefix="hia-source-capture-") as folder:
+            result = subprocess.run(
+                [sys.executable, "-I", "-B", "-c", script,
+                 str(Path(admission.__file__)), folder],
+                capture_output=True, text=True, timeout=2, check=False)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.stdout, "SOURCE_REFUSED\n")
+        self.assertEqual(result.stderr, "")
+
     def test_file_and_parent_symlinks_are_not_source_admission(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
