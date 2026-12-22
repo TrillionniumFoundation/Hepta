@@ -292,7 +292,10 @@ def installation_manifest():
     if pipeline is not None:
         if producer is not None:
             raise ValueError("complete pipeline source identity cannot mix other producers")
-        pipeline.check_selection()
+        # Encoding can consult ambient native helper selectors. Refuse mixed
+        # routing and stale owners first; backend_identity below performs the
+        # full fresh source/original check after encoding. No result is cached.
+        pipeline.check_identity_preparation()
         producer = pipeline
     worker_sha256 = sha256(wire(entries)).hexdigest()
     from .hia_scalar_call_execution_scope import selected_scalar_call_execution, backend_identity
