@@ -138,3 +138,31 @@ This is an explicit retained-development-B3 component route. It creates no
 fresh cold campaign, installed subject, ordinary MCP provider, release or
 recovery qualification. Those boundaries stay false in every component report.
 
+## Explicit bounded schema modules
+
+The original direct attempt on `49b6df766d47aabbfb615404e636a9cf52aff4ae`
+compiled the full Worker request program and then refused the complete current
+input schema. Its 1588 blocks exceed the unchanged 1536-block classic module
+limit. The response schema also has 186 functions and 2401 blocks, beyond the
+unchanged 128-function and 1536-block limits. That failed attempt is retained;
+its subsequent packer and request/terminal controls did not run.
+
+`schema_modules.py` uses the existing explicit SCC partition and current four
+HIA owners. Both schemas retain every original function body, call, effect and
+unreachable function. The exact current HIA source and all twelve caller
+schemas remain unchanged. Each schema is split into four modules: the input
+modules require at most 62 function records including imports and 502 blocks;
+the response modules require at most 94 records and 800 blocks. The original
+128-record, 1536-block, 8192-operation and per-function bounds remain enforced.
+
+The existing HIA graph, frontend, object and linker perform ten actual native
+calls for each schema within one original wall20/CPU10/cleanup3 owner. The
+parent reconciles all guarded mutable files and actual native products after
+ECHILD. The existing HIA bridge packer adds the original 99-byte classic ABI
+bridge, with the full linked image and actual entry offset checked. The
+retained B3 compiler and every ordinary packer call keep their original limits.
+This path adds eighteen classic compile/pack stages and twenty module-owner
+calls to the component inventory; all must actually complete before the
+unchanged request and terminal controls can pass. Source controls alone do not
+qualify these native stages or the complete nineteen-role Worker.
+

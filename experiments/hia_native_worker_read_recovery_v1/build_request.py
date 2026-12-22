@@ -33,6 +33,7 @@ DRIVERS = (
     'current_profile.py', 'CURRENT_CORE_PINS.json', 'request_author.py',
     'REQUEST_SOURCE_PINS.json', 'current_author.py', 'build_store.py',
     'build_stdio.py', 'compile_programs.py', 'qualify_components.py',
+    'schema_modules.py',
 )
 CONTROL_FILES = ('hepta/hia_worker_request_native.py', 'tests/test_hia_worker_terminal_runtime.py')
 PROGRAM_PINS = {
@@ -141,6 +142,8 @@ def packed_relation(role, prefix, declaration, image):
 
 def build(core_root, compiler, output):
     core_root, compiler, output = (Path(p).absolute() for p in (core_root, compiler, output))
+    from experiments.hia_native_worker_read_recovery_v1 import schema_modules
+    require(core_root == schema_modules.ROOT, 'current request builder requires its own exact source root')
     baseline, baseline_raw = profile.load_manifest()
     before = profile.capture_core(core_root, baseline)
     compiler_raw = admission.read_regular(compiler, max_bytes=B3_BYTES)
@@ -167,6 +170,7 @@ def build(core_root, compiler, output):
     retained = {}
     log = None
     executables, compiled, packets = {}, {}, {}
+    schema_records = {}
     try:
         authored = output / 'authored'
         child = subprocess.run([sys.executable, '-B', '-m',
@@ -187,12 +191,20 @@ def build(core_root, compiler, output):
         directory.mkdir(mode=0o700)
         targets.mkdir(mode=0o700)
         report['phase'] = 'compile-complete-programs'
+        module_output = output / 'schema-modules'
+        bridge, module_owners = schema_modules.prepare_owners(module_output, compiler, stages, baseline)
+        report['schema_module_owners'] = module_owners
         for name in author.PROGRAMS:
             path = authored / (name + '.hepta')
             source = admission.read_regular(path)
             expected = {key: author_report['programs'][name][key] for key in ('bytes', 'sha256')}
             require(admission.pin(source) == expected, 'current authored source changed')
-            compiled[name], _ = stages.compile(directory, name, compiler, source)
+            if name in schema_modules.SCHEMAS:
+                schema_records[name] = {}
+                compiled[name] = schema_modules.build_schema(module_output, name, source,
+                    bridge, stages, schema_records[name])
+            else:
+                compiled[name], _ = stages.compile(directory, name, compiler, source)
             retained[path] = source
         report['phase'] = 'pack-complete-executables'
         from tools.qualify_hia_selfhost_cli import inspect_executable
@@ -215,7 +227,10 @@ def build(core_root, compiler, output):
             executables[role] = {'path': str(target), 'image': admission.pin(raw),
                 'program': author.ROLE_PROGRAMS[role], 'flat_image': admission.pin(body),
                 'prefix': declaration, 'inspection': inspection}
-        require(len(stages.calls) == 13, 'current request compile/pack inventory differs')
+        require(len(stages.calls) == 18 and set(schema_records) == set(schema_modules.SCHEMAS)
+                and all(row.get('passed') is True and row.get('native_calls') == 10
+                        for row in schema_records.values()),
+                'current request compile/module/pack inventory differs')
         report['native_executables'] = executables
         report['phase'] = 'bounded-native-controls'
         from experiments.hia_native_worker_read_recovery_v1.qualify_components import CallLog, GuardedEntry
@@ -254,6 +269,7 @@ def build(core_root, compiler, output):
         failures = []
         try:
             stages.recheck()
+            schema_modules.recheck_components(output / 'schema-modules', schema_records)
             for path, raw in retained.items():
                 require(admission.read_regular(path) == raw, 'retained request source/output changed')
             require(profile.capture_core(core_root, baseline) == before, 'complete current Core changed')
@@ -280,6 +296,8 @@ def build(core_root, compiler, output):
             report['mappings_closed'] = False
             failures.append(('mapping-close', exc))
         report.update(native_compile_or_pack_calls=len(stages.calls), native_calls=stages.calls,
+            schema_modules=schema_records,
+            native_module_owner_calls=sum(row.get('native_calls', 0) for row in schema_records.values()),
             native_stage_attempts=stages.attempts, native_executables=executables,
             complete_core_source_files=len(before), complete_core_snapshot=admission.pin(canonical(before)),
             elapsed_seconds=time.monotonic() - started,
