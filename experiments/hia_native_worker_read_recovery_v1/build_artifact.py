@@ -21,6 +21,7 @@ import unittest
 
 from experiments.hia_native_worker_release_recovery_v1 import source_admission as admission
 from experiments.hia_native_worker_read_recovery_v1 import current_profile as current
+from experiments.hia_native_worker_read_recovery_v1.artifact_host_build import author_template
 from experiments.hia_native_worker_read_recovery_v1.build_store import NativeStages, save
 from experiments.hia_native_worker_read_recovery_v1.compile_programs import (
     B3_BYTES, B3_SHA256, B3_SOURCE, B3_SOURCE_PIN,
@@ -62,7 +63,7 @@ STORE_KERNEL_TESTS = (
 )
 FAMILIES = {"publication": (CONTROL, "ArtifactPublicationKernelTests", KERNEL_TESTS),
             "store": (STORE_CONTROL, "AgentArtifactStoreKernelTests", STORE_KERNEL_TESTS)}
-DRIVERS = ("__init__.py", "build_artifact.py", "build_store.py", "compile_programs.py",
+DRIVERS = ("__init__.py", "build_artifact.py", "artifact_host_build.py", "build_store.py", "compile_programs.py",
            "current_author.py", "current_profile.py", "CURRENT_CORE_PINS.json")
 require, canonical = current.require, current.canonical
 
@@ -149,6 +150,21 @@ def kernel_controls(executable, raw, output, family="publication"):
     return report
 
 
+def retain_report(output, report, primary, errors):
+    """Keep the primary build failure when final evidence retention also fails."""
+    failures = list(errors)
+    try:
+        save(output / "BUILD.json", canonical(report))
+    except BaseException as exc:
+        failures.append(("report-retention", exc))
+    if failures:
+        detail = "; ".join(stage + ": " + repr(exc) for stage, exc in failures)
+        if primary is not None:
+            primary.add_note("Artifact component cleanup/source observations: " + detail)
+        else:
+            raise admission.SourceRefused(detail) from failures[0][1]
+
+
 def build(core_root, compiler, output):
     core_root, compiler, output = (Path(p).absolute() for p in (core_root, compiler, output))
     require(core_root == ROOT, "artifact component requires its own current source tree")
@@ -175,13 +191,12 @@ def build(core_root, compiler, output):
     started, primary = time.monotonic(), None
     retained = {}
     try:
-        from tools.generate_hia_artifact_publication import document, packer_source, template
-        from hepta.hia_agent_assembly import render_assembly
         from tools.qualify_hia_selfhost_cli import inspect_executable
-        require(render_assembly(document()).encode() == selected[HIA[0]]
-                and render_assembly(document(packer_source(), "artifact_publication_packer")).encode()
-                    == selected[HIA[1]], "original artifact author no longer reproduces current HIA")
-        prefix, holes = template()
+        prefix, holes, authored, author_report = author_template(output / "host-author")
+        require(authored["policy.hepta"] == selected[HIA[0]]
+                and authored["packer.hepta"] == selected[HIA[1]],
+                "original artifact author no longer reproduces current HIA")
+        report["host_build_owner"] = author_report
         report["adapter_template"] = {**admission.pin(prefix), "holes": holes}
         report["phase"] = "native-build"
         images = {}
@@ -241,13 +256,7 @@ def build(core_root, compiler, output):
             cleanup_errors=[{"stage": name, "error": repr(exc)} for name, exc in failures])
         if failures:
             report["passed"] = False
-        save(output / "BUILD.json", canonical(report))
-        if failures:
-            detail = "; ".join(name + ": " + repr(exc) for name, exc in failures)
-            if primary is not None:
-                primary.add_note(detail)
-            else:
-                raise admission.SourceRefused(detail) from failures[0][1]
+        retain_report(output, report, primary, failures)
     return report
 
 
