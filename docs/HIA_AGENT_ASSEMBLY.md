@@ -165,7 +165,9 @@ schema or a producer-selected ABI.
 Discover current catalog/profile identities and references with `hia_describe`.
 Retain authored text with `hia_artifact` using the schema's UTF-8 source form.
 For `hia_candidate`, use the returned complete artifact reference with explicit
-`hia-asm.v1` import format. Artifact retention and verified Core admission are
+`hia-asm.v2` import format for v2 authoring, or `hia-asm.v1` for canonical v1
+source. The declared import format must match the source header. The paired
+Runtime catalog must advertise that same input format. Artifact retention and verified Core admission are
 separate operations. Core JSON import likewise uses an artifact reference and
 its explicit format; an inline object is not a replacement for that contract.
 
@@ -197,3 +199,24 @@ The installed package carries this actual discovery document as a source-bound
 resource. Missing resources or an altered administrator source identity must not
 fall back to cwd, HOME or a different checkout. A passing representation test or
 finite native witness is not general native-only delivery or production approval.
+
+## Twelve-tool v2 qualification
+
+`tools/hia_agent_native_qualification.py --source-format hia-asm.v2` authors a
+baseline and an explicit wrapping-arithmetic simplification in v2 syntax. The
+same public tools import, inspect, verify, emit, evaluate, adopt and roll back
+those candidates, then check the keyed `hia_slot_status` snapshot against the
+restored baseline. The client preserves each declared v2 import; it does not
+silently substitute a Core-JSON input.
+
+The default command uses the local service for domain testing. Supplying an
+explicit `--mcp-command-json` selects the actual Runtime transport. The paired
+Runtime integration observer's `--assembly-v2` scene additionally checks import
+and slot-snapshot replay after restarting its real Rust controller, without a
+replacement worker job. Every result belongs to that exact source pair.
+
+This scripted integration checks language and tool interoperability. It does
+not claim a model-training result or an automatically profitable optimization
+policy. For an explicitly installed checked execution owner, the separate
+[bounded checked release profile](HIA_CHECKED_RELEASE.md) binds the stronger
+proof-and-load acceptance requirements.

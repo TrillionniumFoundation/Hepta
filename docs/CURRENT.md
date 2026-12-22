@@ -7,6 +7,21 @@ v9 language and twelve-tool Runtime adapter. The repository contains a working
 direct machine-code language and bounded HIA selfhosting. Whole-product HIA
 ownership remains an active migration.
 
+The current acceptance surface now exposes `hia-checked-release-v1` through
+ordinary discovery and objective artifacts. It requires Core admission, exact
+baseline equivalence and independent final-byte refinement under an installed
+checked execution owner; adoption retains the original proof, process and
+loaded-byte observations. See [bounded checked release](HIA_CHECKED_RELEASE.md).
+The v2 qualification client separately exercises all twelve tools with explicit
+`hia-asm.v2` source, including rollback and the keyed slot snapshot.
+
+Source-contract recovery was published in
+[`10a5caa`](https://github.com/TrillionniumFoundation/Hepta/commit/10a5caa6190cdc7022d2d337bbb3ef03f2027004).
+Its independent local source-only cold run passed source admission but reached
+the unchanged 180-second deadline under CPython 3.13.5 before completing all
+phases. The generated B/M images from that incomplete run are not qualified
+seeds. Current source, native, cold and joint MCP outcomes remain separate gates.
+
 | Layer | Implemented and observed | Remaining acceptance |
 | --- | --- | --- |
 | Core and direct backends | Typed assembly/Core, explicit effects and resource rules, direct x86-64 ELF emission, and separately declared ARM64 object profiles | Complete target-specific calling, resource, OS and device semantics |
