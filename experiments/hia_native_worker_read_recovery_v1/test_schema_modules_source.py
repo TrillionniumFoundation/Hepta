@@ -3,6 +3,8 @@ import copy
 import json
 from pathlib import Path
 import struct
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -171,6 +173,44 @@ class CurrentSchemaModuleSourceControls(unittest.TestCase):
             (folder / 'unexpected.bin').write_bytes(b'new')
             with self.assertRaises(ValueError):
                 m.recheck_components(root, records)
+
+    def test_isolated_owner_bootstrap_binds_actual_package_initializers(self):
+        code = '''import json, sys, tempfile
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from experiments.hia_native_worker_read_recovery_v1 import schema_modules as m
+baseline, _ = m.current.load_manifest()
+frozen = m.extensions()
+with tempfile.TemporaryDirectory() as directory:
+    m.dependencies(Path(directory))
+    loaded = m.current_imports(baseline, frozen)
+    packages = ("experiments/hia_native_worker_read_recovery_v1/__init__.py",
+                "experiments/hia_native_worker_release_recovery_v1/__init__.py")
+    refusals = []
+    for path in packages:
+        assert loaded[path] == frozen[path]
+        for mode in ("missing", "changed"):
+            changed = dict(frozen)
+            if mode == "missing":
+                del changed[path]
+            else:
+                changed[path] = {"bytes": frozen[path]["bytes"], "sha256": "0" * 64}
+            try:
+                m.current_imports(baseline, changed)
+            except m.admission.SourceRefused:
+                refusals.append([path, mode])
+            else:
+                raise AssertionError("unbound package initializer accepted")
+    print(json.dumps({"packages": {p: loaded[p] for p in packages}, "refusals": refusals}))
+'''
+        completed = subprocess.run([sys.executable, "-I", "-B", "-c", code, str(m.ROOT)],
+                                   capture_output=True, check=True, timeout=10)
+        self.assertEqual(completed.stderr, b"")
+        result = json.loads(completed.stdout)
+        self.assertEqual(len(result["packages"]), 2)
+        self.assertEqual(len(result["refusals"]), 4)
+        for path, pin in result["packages"].items():
+            self.assertEqual(pin, m.extensions()[path])
 
 if __name__ == "__main__":
     unittest.main()

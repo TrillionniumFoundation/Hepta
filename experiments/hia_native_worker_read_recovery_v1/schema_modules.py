@@ -29,9 +29,11 @@ NATIVE = "hepta.hia.current-read-schema-module-native.v1"
 PARTS, LIMIT = 4, 1 << 20
 BRIDGE_SOURCE = "experiments/hia_compiler_modules_v5_install/bridge_packer.hepta"
 EXTENSIONS = (
+    "experiments/hia_native_worker_read_recovery_v1/__init__.py",
     "experiments/hia_native_worker_read_recovery_v1/schema_modules.py",
     "experiments/hia_native_worker_read_recovery_v1/current_profile.py",
     "experiments/hia_native_worker_read_recovery_v1/CURRENT_CORE_PINS.json",
+    "experiments/hia_native_worker_release_recovery_v1/__init__.py",
     "experiments/hia_native_worker_release_recovery_v1/source_admission.py",
 )
 SCHEMAS = {
@@ -148,7 +150,8 @@ def current_imports(baseline, frozen_extensions):
             if relative in baseline["core_files"]:
                 raw = admission.capture(ROOT, relative, baseline["core_files"][relative])
             else:
-                require(relative in frozen_extensions, "import outside exact schema source domain")
+                require(relative in frozen_extensions,
+                        "import outside exact schema source domain: " + relative)
                 raw = read(path)
                 require(admission.pin(raw) == frozen_extensions[relative], "schema extension changed")
             result[relative] = admission.pin(raw)
@@ -376,7 +379,7 @@ def build_schema(output, name, source, bridge, stages, record):
             stdout_path=folder / "child.stdout.raw", stderr_path=folder / "child.stderr.raw",
             receipt_path=folder / "owner.json", qualification_seconds=20, cleanup_seconds=3)
         record["owner"] = owner
-        require(policy.completed_owner(owner), "original schema owner deadline or cleanup failed")
+        require(policy.completed_owner(owner), "original schema owner did not complete successfully")
         owner_raw = read(folder / "owner.json", 4 << 20)
         saved_owner = json.loads(owner_raw, object_pairs_hook=admission.unique_object)
         require(digest(owner_raw) == owner["receipt_sha256"]
