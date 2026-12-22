@@ -143,6 +143,56 @@ class CurrentRequestTerminalImportSourceControls(unittest.TestCase):
 
 
 class CurrentRequestIsolatedImportSourceControls(unittest.TestCase):
+    def test_all_actual_import_side_effects_stay_in_private_preflight_directory(self):
+        baseline, _ = build.profile.load_manifest()
+        captured = build.capture_controls()
+        script = '''import json,os,pathlib,sys
+root=pathlib.Path(sys.argv[1]);sys.path.insert(0,str(root))
+value=json.loads(sys.stdin.buffer.read(65537))
+private=pathlib.Path(value['directory'])/'source-import-module-workspace'
+mutations=[]
+def observe(event,args):
+ if event in ('subprocess.Popen','os.system','os.exec','os.posix_spawn','os.fork','mmap.__new__'):
+  raise RuntimeError('source-only import attempted target/process execution: '+event)
+ if event=='open':
+  flags=args[2]
+  if not isinstance(flags,int) or not flags&(os.O_WRONLY|os.O_RDWR|os.O_CREAT|os.O_TRUNC|os.O_APPEND):return
+  paths=(args[0],)
+ elif event in ('os.mkdir','os.remove','os.rmdir','os.chmod','os.chown','os.truncate','os.utime'):
+  paths=(args[0],)
+ elif event in ('os.rename','os.link','os.symlink'):
+  paths=args[:2]
+ else:return
+ observed=[]
+ for path in paths:
+  if not isinstance(path,(str,bytes)):raise RuntimeError('unbound descriptor mutation')
+  resolved=pathlib.Path(os.fsdecode(path)).absolute().resolve()
+  if not resolved.is_relative_to(private.resolve()):raise RuntimeError('import mutated outside private directory: '+str(resolved))
+  observed.append(str(resolved))
+ mutations.append({'event':event,'paths':observed})
+ if len(mutations)>256:raise RuntimeError('unbounded import side effects')
+sys.addaudithook(observe)
+from experiments.hia_native_worker_read_recovery_v1 import request_imports
+report=request_imports.check(value)
+print(json.dumps({'report':report,'mutations':mutations},sort_keys=True))
+'''
+        with tempfile.TemporaryDirectory() as temporary:
+            value = imports.request(baseline, captured, Path(temporary))
+            child = subprocess.run([sys.executable, '-I', '-B', '-c', script, str(imports.ROOT)],
+                input=build.canonical(value), capture_output=True, cwd=imports.ROOT,
+                env={'PATH': '', 'PYTHONDONTWRITEBYTECODE': '1'}, timeout=30, check=False)
+            self.assertEqual(child.returncode, 0, child.stderr.decode())
+            self.assertEqual(child.stderr, b'')
+            observed = json.loads(child.stdout)
+            self.assertTrue(observed['report']['passed'])
+            self.assertEqual(observed['report']['native_target_entries'], 0)
+            self.assertTrue(observed['report']['native_build_directory_unchanged'])
+            self.assertGreater(len(observed['mutations']), 0)
+            private = Path(temporary) / 'source-import-module-workspace'
+            self.assertTrue(all(Path(path).is_relative_to(private)
+                for event in observed['mutations'] for path in event['paths']))
+            self.assertFalse((Path(temporary) / 'schema-modules').exists())
+
     def test_every_selected_public_entry_is_an_exact_source_member(self):
         baseline, _ = build.profile.load_manifest()
         for name in imports.ENTRY_MODULES:
@@ -207,6 +257,28 @@ class CurrentRequestIsolatedImportSourceControls(unittest.TestCase):
                 if stderr.exists():
                     exc.add_note('Original preflight stderr: ' + stderr.read_text()[:8192])
                 raise
+            self.assertFalse((Path(temporary) / 'schema-modules').exists())
+            self.assertTrue((Path(temporary) / 'source-import-module-workspace').is_dir())
+            self.assertTrue(report['native_build_directory_unchanged'])
+            # Execute the real next source/ownership boundary, stopping at its
+            # first compiler call. No native image is supplied or executed.
+            from experiments.hia_native_worker_read_recovery_v1 import schema_modules
+
+            class ReachedFirstCompilerCall(Exception):
+                pass
+
+            class SourceOnlyBoundary:
+                calls = 0
+
+                def compile(self, *_args, **_kwargs):
+                    self.calls += 1
+                    raise ReachedFirstCompilerCall
+
+            boundary = SourceOnlyBoundary()
+            with self.assertRaises(ReachedFirstCompilerCall):
+                schema_modules.prepare_owners(Path(temporary) / 'schema-modules',
+                                              Path('/unexecuted-compiler'), boundary, baseline)
+            self.assertEqual(boundary.calls, 1)
         self.assertEqual(report['native_target_entries'], 0)
         self.assertEqual(report['complete_core_source_files'], 4388)
         self.assertEqual(set(report['role_programs']), set(build.author.ROLE_PROGRAMS))

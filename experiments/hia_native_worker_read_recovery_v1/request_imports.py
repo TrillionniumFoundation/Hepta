@@ -97,8 +97,17 @@ def check(value):
     require(callable(modules['tools.qualify_hia_selfhost'].compile_stage),
             'original bounded compiler entry is absent')
     schema = modules['experiments.hia_native_worker_read_recovery_v1.schema_modules']
+    directory = Path(value['directory'])
+    require(directory.is_dir() and directory.resolve(strict=True) == directory,
+            'private import preflight directory differs')
+    native_directory = directory / 'schema-modules'
+    require(not native_directory.exists() and not native_directory.is_symlink(),
+            'native compilation directory already exists before source imports')
+    # workspace_v5 creates its configured directory during import. Its source
+    # preflight workspace must never precreate the later native owner's path.
+    preflight_directory = directory / 'source-import-module-workspace'
     policy, selection, observer, pipeline, products, transport = schema.dependencies(
-        Path(value['directory']) / 'schema-modules')
+        preflight_directory)
     require(callable(policy.completed_owner) and policy.completed_owner({}) is False
             and callable(selection.capture_file)
             and callable(observer.reconcile_mutable_files)
@@ -122,10 +131,14 @@ def check(value):
             'request import source changed')
     loaded_after = schema.current_imports(baseline, frozen)
     require(loaded_after == loaded_before, 'request import closure changed during recheck')
+    require(not native_directory.exists() and not native_directory.is_symlink(),
+            'source imports changed the native compilation directory')
     return {'schema': SCHEMA, 'passed': True, 'core': current.CORE,
             'catalog': current.CATALOG, 'request': admission.pin(canonical(value)),
             'complete_core_source_files': len(before), 'entry_modules': list(ENTRY_MODULES),
             'loaded_repository_sources': loaded_after,
+            'source_import_directory': str(preflight_directory),
+            'native_build_directory_unchanged': True,
             'historical_controls': value['historical_controls'],
             'role_programs': build.author.ROLE_PROGRAMS, 'native_target_entries': 0,
             'source_after': True, **{key: False for key in current.FALSE_BOUNDARIES}}
@@ -175,6 +188,8 @@ def run_preflight(baseline, controls, output):
             and report.get('core') == current.CORE and report.get('catalog') == current.CATALOG
             and report.get('request') == admission.pin(raw)
             and report.get('entry_modules') == list(ENTRY_MODULES)
+            and report.get('source_import_directory') == str(output / 'source-import-module-workspace')
+            and report.get('native_build_directory_unchanged') is True
             and report.get('historical_controls') == captured['historical_controls']
             and type(report.get('native_target_entries')) is int
             and report['native_target_entries'] == 0
