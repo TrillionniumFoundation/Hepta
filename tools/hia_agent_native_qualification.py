@@ -103,6 +103,36 @@ def branch_program():
         ]}]}
 
 
+def add_assembly_v2(*, optimized=False, redundant_additions=0):
+    """Author the qualification subject with explicit v2 conveniences.
+
+    This is input authored by the client, before any HIA tool is called. The
+    tool boundary still owns parsing, normalization, admission and emission.
+    """
+    if type(redundant_additions) is not int or not 0 <= redundant_additions <= 128:
+        raise ValueError("qualification redundancy must be an integer in 0..128")
+    lines = ["hia-asm.v2 hepta.hia.program.v8 agent_qualification",
+             "# Explicit wrapping arithmetic, typed constants and entry parameters.",
+             "fn transform(x:u8) -> (u8) effects() entry(entry)",
+             "block entry(*)"]
+    if optimized:
+        lines.append("  increment:u8 = const 7")
+    else:
+        lines.extend(("  left:u8 = const 6", "  right:u8 = const 1",
+                      "  increment:u8 = int.add.wrap(left,right)"))
+    initial = "initial_answer" if redundant_additions else "answer"
+    lines.append(f"  {initial}:u8 = int.add.wrap(x,increment)")
+    if redundant_additions:
+        lines.append("  zero:u8 = const 0")
+        previous = initial
+        for index in range(redundant_additions):
+            following = "answer" if index + 1 == redundant_additions else f"same_value_{index}"
+            lines.append(f"  {following}:u8 = int.add.wrap({previous},zero)")
+            previous = following
+    lines.extend(("  ret(answer)", "end", ""))
+    return "\n".join(lines)
+
+
 def exhaustive_u8_workload(increment=7):
     return {"schema": "hepta.hia.agent.workload.v1", "cases": [
         {"function": "transform", "arguments": [x],
@@ -300,11 +330,18 @@ class Session:
             build_receipt=candidate["build_receipt"], verification_receipts=list(receipts)))
 
 
-def scripted_loop(session, *, target_slot="qualification"):
-    """Exercise the 11 tools on an explicit client-selected Core simplification."""
+def scripted_loop(session, *, target_slot="qualification", source_format="core-json"):
+    """Exercise a client-selected simplification through the declared intake.
+
+    The original Core-JSON scene is retained. The v2 scene additionally checks
+    the twelfth tool's keyed slot snapshot after the same real rollback.
+    """
     if not isinstance(target_slot, str) or not re.fullmatch(
             r"[A-Za-z0-9][A-Za-z0-9_.:/-]{0,191}", target_slot):
         raise ValueError("a bounded HIA target slot is required")
+    if source_format not in ("core-json", "hia-asm.v2"):
+        raise ValueError("qualification source format must be core-json or hia-asm.v2")
+    author = add_assembly_v2 if source_format == "hia-asm.v2" else add_program
     objective = {"schema": "hepta.hia.agent.objective.v1", "metric": "artifact_bytes",
         "required_claims": ["core_admission", "behavior_equivalence", "encoding_check"],
         "allow_unchanged": True, "min_improvement_ratio": 0.0}
@@ -313,9 +350,9 @@ def scripted_loop(session, *, target_slot="qualification"):
     # few instructions disappear. This explicit synthetic redundancy crosses a
     # page boundary, so the selected artifact_bytes metric measures real file
     # savings instead of silently substituting instruction/text size.
-    baseline = session.import_program(add_program(redundant_additions=128))
+    baseline = session.import_program(author(redundant_additions=128), format=source_format)
     session.freeze(exhaustive_u8_workload(), baseline=baseline, objective=objective)
-    candidate = session.import_program(add_program(optimized=True))
+    candidate = session.import_program(author(optimized=True), format=source_format)
     view = session.client.result("hia_inspect", session.arguments(mutable=False,
         program=baseline, view="summary"))
     session.read_json(view["view_artifact"])
@@ -345,11 +382,21 @@ def scripted_loop(session, *, target_slot="qualification"):
     rollback = session.client.result("hia_rollback", session.arguments(target_slot=target_slot,
         expected_current=adoption["current"], retained_generation=adoption["previous"]["generation"],
         reason="qualification restores retained baseline"))
-    return {"baseline": baseline, "candidate": candidate, "baseline_build": baseline_build,
+    result = {"baseline": baseline, "candidate": candidate, "baseline_build": baseline_build,
         "candidate_build": candidate_build, "evaluation": evaluation,
         "adoption": adoption, "stale_adoption": stale, "rollback": rollback,
         "measurements": session.read_json(evaluation["measurements"]),
         "full_cost_ledger": session.read_json(evaluation["full_cost_ledger"])}
+    if source_format == "hia-asm.v2":
+        snapshot = session.client.result("hia_slot_status", session.arguments(
+            context=False, target_slot=target_slot))
+        if (snapshot.get("present") is not True
+                or snapshot.get("current") != rollback["current"]
+                or snapshot.get("active_artifact") != baseline_build["native_artifact"]):
+            raise QualificationFailure("v2 slot snapshot did not retain the rolled-back baseline")
+        result["slot_status"] = snapshot
+        result["source_format"] = source_format
+    return result
 
 
 def main(argv=None):
@@ -360,6 +407,7 @@ def main(argv=None):
         help="Explicit campaign identity, bound to request keys and the adoption slot; reuse only to observe original requests")
     parser.add_argument("--mcp-command-json", help="Administrator-provided JSON argv for actual runtime")
     parser.add_argument("--cwd", type=Path, default=ROOT)
+    parser.add_argument("--source-format", choices=("core-json", "hia-asm.v2"), default="core-json")
     args = parser.parse_args(argv)
     try:
         binding = campaign_binding(args.campaign_id)
@@ -425,7 +473,7 @@ def main(argv=None):
             mode = "in_process_domain_service"
         report["mode"] = mode
         session = Session(client, prefix=binding["request_prefix"])
-        result = scripted_loop(session, target_slot=binding["target_slot"])
+        result = scripted_loop(session, target_slot=binding["target_slot"], source_format=args.source_format)
         report.update({"status": "passed", "mode": mode,
             "elapsed_ns": str(time.monotonic_ns() - started),
             "tool_names_observed": sorted({record["tool"] for record in client.records}),

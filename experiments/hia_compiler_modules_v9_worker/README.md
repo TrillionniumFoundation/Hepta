@@ -102,8 +102,14 @@ Choose one explicit environment. `existing-dev-ssh-v1` requires
 same-user loopback SSH connection under the Runtime fixture's existing policy.
 It does not alter SSH authentication or service configuration.
 `github-disposable-ssh-v1` requires `--allow-disposable-sshd` and the original
-actual GitHub-hosted runner environment. The two environment selections have
-separate prerequisites and cannot be combined. The original 180-second MCP,
+actual GitHub-hosted runner environment.
+`private-local-ssh-v1` requires `--allow-private-local-sshd` and
+`--private-local-root`, together with the paired Runtime's private loopback
+fixture. It records that fixture's source SHA256 and uses its private SSH
+configuration. Omit the existing-dev and disposable-sshd arguments for this
+selection. The three environment selections have separate prerequisites and
+cannot be combined; a private-local result retains its own environment identity
+and does not inherit the original GitHub qualification. The original 180-second MCP,
 120-second worker and 45-second installation-discovery bounds remain intact.
 At this source publication the real MCP gate is pending execution; its own
 completed report on the exact new sources is required.

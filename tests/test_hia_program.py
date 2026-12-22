@@ -305,6 +305,29 @@ class StaticRejectionTests(unittest.TestCase):
 
 
 class CanonicalInputAndCFGTests(unittest.TestCase):
+    def test_each_execution_rechecks_public_receipt_after_caller_replacement(self):
+        raw = verify_program(arithmetic()).canonical_bytes
+        forged = VerifiedProgram(raw)
+        self.assertEqual(execute_program(forged, "calculate", [8, 3])["result"], 11)
+        invalid = json.loads(raw)
+        invalid["functions"][0]["blocks"][0]["term"] = ret("absent")
+        # A public Python dataclass is not an authority even if a caller
+        # circumvents its convenience frozen setter after an earlier success.
+        object.__setattr__(forged, "canonical_bytes", json.dumps(invalid).encode())
+        with self.assertRaises(HIAProgramRejected) as caught:
+            execute_program(forged, "calculate", [8, 3])
+        self.assertEqual(caught.exception.code, "E_HIA_SSA")
+
+    def test_each_execution_captures_and_rechecks_current_mutable_core(self):
+        source = arithmetic()
+        self.assertEqual(execute_program(source, "calculate", [8, 3])["result"], 11)
+        source["functions"][0]["blocks"][0]["ops"][0]["op"] = "int.sub.checked"
+        self.assertEqual(execute_program(source, "calculate", [8, 3])["result"], 5)
+        source["functions"][0]["blocks"][0]["term"] = ret("absent")
+        with self.assertRaises(HIAProgramRejected) as caught:
+            execute_program(source, "calculate", [8, 3])
+        self.assertEqual(caught.exception.code, "E_HIA_SSA")
+
     def test_immutable_snapshot_and_rechecked_public_constructor(self):
         source = arithmetic()
         verified = verify_core(source)
