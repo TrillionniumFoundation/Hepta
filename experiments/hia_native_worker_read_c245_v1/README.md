@@ -58,3 +58,43 @@ programs and establish fresh producer/ELF/process/cleanup relationships. It must
 not accept a9 images or receipts as c245 native evidence. This source profile
 does not admit a cold build, ordinary Worker, installed Worker, public provider,
 release subject or recovery operation.
+
+## Request component selector
+
+`build_request.py` explicitly selects
+`c245-native-read-request-development-v1`. It admits the actual source replay
+through `schema_contract.py`, reruns the current request author, and uses the
+four original bounded native owners for each complete schema. The old a9
+builder and its source pins remain separate and unchanged. The builder requires
+a newly created output directory and the exact retained development B3 image;
+that image is an input, never a fresh cold-build receipt.
+
+```sh
+python3 -B -m experiments.hia_native_worker_read_c245_v1.build_request --core-source-root /absolute/current-checkout --compiler /absolute/retained-B3.flat --output /absolute/new-request-build
+```
+
+Before its first compiler call, a fresh isolated Python child imports all 18
+selected entries, captures their actual file origins, and exercises the source
+and ownership admission boundaries without executing a target. It must use a
+Python environment exposing the original transport's sealing constants; the
+builder does not substitute missing constants or fall back to another route.
+The original import and request-author process limits are 30 and 90 seconds.
+Each original compiler/module owner retains its 20-second wall, 10-second CPU
+and 3-second cleanup limits.
+
+The native stage inventory remains 18 compiler/packer calls plus 20 complete
+schema-module calls. Each of the eight final ELF files must equal its complete
+captured prefix and actual compiled body. The 15 original packer refusals, all
+30 retained role calls and all 42 original terminal calls remain mandatory. A
+further 12 response-schema calls check both v4 target formats: four accepted
+shapes, four unlisted-version refusals and four target/format mismatch refusals.
+These are finite data-schema fixtures; they grant no proof or execution
+authority. Native execution of these controls requires its own fresh report.
+
+Both original streams are retained on request-author failure, including partial
+timeout output. Evidence failures cannot replace a primary execution exception
+or turn a successful process with missing evidence into a successful build.
+Source rechecks and mapping cleanup precede the final report. The complete Core,
+retained author inputs and current driver bytes must remain unchanged. All cold,
+ordinary/public Worker, installed Worker, release and recovery qualifications
+remain false for this component selector.
