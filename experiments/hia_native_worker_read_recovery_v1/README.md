@@ -21,7 +21,7 @@ obligation; this source profile does not select a provider.
 Run in a fresh interpreter from this candidate checkout, which includes the
 Core 7f tree and the separately pinned ce2 source-inventory dependency:
 
-    python -B experiments/hia_native_worker_read_recovery_v1/current_author.py \
+    python -B -m experiments.hia_native_worker_read_recovery_v1.current_author \
       --core-source-root /absolute/ReadCandidate --output /absolute/new-author-output
 
 Source controls:
@@ -35,3 +35,14 @@ cold receipt, Worker subject, normal MCP qualification, activation, or recovery
 qualification. Native business request entry, Store delivery, remaining role
 adapters, source-bound installation, and the explicit Runtime native argv
 variant are still separate requirements.
+
+The retained development compiler can build these five generated programs:
+
+    python -B -m experiments.hia_native_worker_read_recovery_v1.compile_programs \
+      --core-source-root /absolute/ReadCandidate --compiler /absolute/B3.flat \
+      --output /absolute/new-component-output
+
+Each compilation keeps the original twenty-second compile-stage bound. The
+source-only author runs in a separate fresh interpreter with its own bounded
+invocation. The build records the exact retained B3 and current compiler source;
+it does not substitute a development image for a fresh cold campaign.
