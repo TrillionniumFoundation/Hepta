@@ -224,6 +224,12 @@ def check_proof_report(report, subject, directory, query_directory):
     require(actual_files == expected_files, "proof query directory has missing or extra evidence")
 
 
+def disassembly_argv(objdump, image):
+    # A Rust cdylib may retain unrelated runtime text. Keep the same bounded
+    # display for every arm; complete object/image bytes are retained below.
+    return [objdump, "-d", "--disassemble=affine", str(image)]
+
+
 def build_arm(directory, arm, expected_commit, linker):
     require(arm in ARMS[:4], "only the four fixed HIA candidates can be built")
     registration = document(read_file(directory, "REGISTRATION.json"))
@@ -489,7 +495,7 @@ def run(directory, expected_commit, tool_requests, cpu=None):
         subjects["driver"] = file_pin(directory, "driver")
         put(directory / "SUBJECTS.json", subjects, new=True)
         for arm in ARMS:
-            raw = command("disassembly_" + arm, [tools["objdump"], "-d", str(directory / (arm + ".so"))])
+            raw = command("disassembly_" + arm, disassembly_argv(tools["objdump"], directory / (arm + ".so")))
             (directory / (arm + ".disassembly.txt")).write_bytes(raw)
         original_affinity = os.sched_getaffinity(0)
         selected_cpu = max(original_affinity) if cpu is None else cpu
