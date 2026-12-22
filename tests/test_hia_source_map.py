@@ -87,6 +87,57 @@ def loan_refusal_sources(version=2):
                "values": values, "source": source.replace("\n", "\r\n").encode()}
 
 
+def returned_loan_span_sources():
+    """Valid returned-loan JSON tokens retain actual list indices and spelling."""
+    variants = (
+        ("escaped-first", r'["\u0070","q"]', ["p", "q"],
+         [br"\u0070", b"q"]),
+        ("null-before-and-between", r'[null,"\u0070",null,"q"]',
+         [None, "p", None, "q"], [b"null", br"\u0070", b"null", b"q"]),
+        ("both-escaped", r'["\u0070","\u0071"]', ["p", "q"],
+         [br"\u0070", br"\u0071"]),
+    )
+    for version in (1, 2):
+        for revision in (8, 9):
+            for label, spelling, origins, tokens in variants:
+                returns = ",".join("u8" if value is None else "readbuf" for value in origins)
+                values = ",".join("x" if value is None else value for value in origins)
+                params = "p:readbuf,q:readbuf,x:u8"
+                source = ("# 归还借用原始位置\n" if version == 2 else "")
+                source += (f"hia-asm.v{version} hepta.hia.program.v{revision} loan_spans\n"
+                           f"\tfn\u2003identity({params}) -> ({returns}) effects() entry(start) "
+                           f"return_loans({spelling})\n"
+                           f"block start({'*' if version == 2 else params})\n"
+                           f"  ret({values})\nend\n")
+                for ending in ("lf", "crlf", "eof"):
+                    text = source.replace("\n", "\r\n") if ending == "crlf" else source
+                    if ending == "eof":
+                        text = text.removesuffix("\n")
+                    yield {"label": (version, revision, label, ending),
+                           "source": text.encode("utf-8"),
+                           "origins": origins, "tokens": tokens}
+
+
+def returned_loan_refusal_sources():
+    """Escaped spellings do not admit invalid names or change loan authority."""
+    for case in returned_loan_span_sources():
+        version, revision, variant, ending = case["label"]
+        if variant != "escaped-first" or ending != "lf":
+            continue
+        source = case["source"]
+        for label, raw, code, phase in (
+                ("escaped-space", source.replace(br"\u0070", br"\u0020"),
+                 "E_HIA_ASSEMBLY", "syntax"),
+                ("unpaired-surrogate", source.replace(br"\u0070", br"\ud800"),
+                 "E_HIA_ASSEMBLY", "syntax"),
+                ("unknown-origin", source.replace(br"\u0070", br"\u007a"),
+                 "E_HIA_LOAN", "core_verification"),
+                ("wrong-return", source.replace(b"ret(p,q)", b"ret(q,p)"),
+                 "E_HIA_LOAN", "core_verification")):
+            yield {"label": (version, revision, label), "source": raw,
+                   "code": code, "phase": phase}
+
+
 class SourceMapTests(unittest.TestCase):
     def test_duplicate_block_and_parameter_definitions_keep_exact_structural_positions(self):
         for version in (1, 2):
@@ -115,6 +166,28 @@ class SourceMapTests(unittest.TestCase):
                     self.assertEqual({row.get("value") for row in diagnostic["related"]}, case["values"])
                     for span in diagnostic["related"]:
                         self.assertEqual(case["source"][span["byte_start"]:span["byte_end"]].decode(), span["value"])
+        for case in returned_loan_span_sources():
+            with self.subTest(returned_loan=case["label"]):
+                raw = case["source"]
+                checked, source_map = assemble_program_with_map(raw)
+                self.assertEqual(checked.canonical_bytes, assemble_program(raw).canonical_bytes)
+                rows = [row for row in source_map["nodes"] if row["kind"] == "returned_loan_origin"]
+                self.assertEqual([row["path"] for row in rows],
+                                 [f"/functions/0/return_loans/{i}" for i in range(len(case["origins"]))])
+                self.assertEqual([row.get("value") for row in rows], case["origins"])
+                self.assertEqual([raw[row["byte_start"]:row["byte_end"]] for row in rows], case["tokens"])
+                for row in rows:
+                    line = raw.decode("utf-8").split("\n")[row["line"] - 1]
+                    self.assertEqual(raw[row["byte_start"]:row["byte_end"]].decode("utf-8"),
+                                     line[row["column"] - 1:row["end_column"] - 1])
+        for case in returned_loan_refusal_sources():
+            with self.subTest(returned_loan_refusal=case["label"]):
+                report = diagnose_assembly(case["source"])
+                self.assertFalse(report["accepted"])
+                self.assertFalse(report["native_artifact_created"])
+                self.assertFalse(report["safety_certificate"])
+                self.assertEqual(report["diagnostic"]["code"], case["code"])
+                self.assertEqual(report["diagnostic"]["phase"], case["phase"])
 
     def test_local_duplicate_positions_do_not_join_same_named_functions(self):
         first = (b"fn calculate(x:u8) -> (u8) effects() entry(start)\r\n"
@@ -499,6 +572,20 @@ end
         self.assertIn("block_reference", kinds)
         self.assertIn("returned_loan_origin", kinds)
         self.assertTrue(mapping["complete"])
+        for case in returned_loan_span_sources():
+            with self.subTest(returned_loan=case["label"]):
+                raw = case["source"]
+                receipt = canonicalize_assembly(raw, include_provenance=True)
+                pairs = [row for row in receipt["normalization_provenance"]["nodes"]
+                         if row["kind"] == "returned_loan_origin"]
+                self.assertEqual([row["path"] for row in pairs],
+                                 [f"/functions/0/return_loans/{i}" for i in range(len(case["origins"]))])
+                self.assertEqual([row["source"].get("value") for row in pairs], case["origins"])
+                self.assertEqual([raw[row["source"]["byte_start"]:row["source"]["byte_end"]]
+                                  for row in pairs], case["tokens"])
+                self.assertEqual([row["canonical"].get("value") for row in pairs], case["origins"])
+                self.assertTrue(receipt["normalization_provenance"]["complete"])
+                self.assertFalse(receipt["normalization_provenance"]["mapping_grants_admission"])
 
     def test_missing_duplicate_changed_binding_and_inconsistent_positions_refuse(self):
         from hepta.hia_source_map import _normalization_provenance_document

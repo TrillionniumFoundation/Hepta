@@ -390,11 +390,29 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
             mark_parameters(function_path + "/params", match, 2)
             if match[6] is not None and locations is not None:
                 indent = len(raw) - len(raw.lstrip(" \t"))
-                for index, item in enumerate(re.finditer(rf'"({_NAME})"|null', match[6])):
-                    begin = indent + match.start(6) + item.start(1 if item[1] else 0)
-                    end = indent + match.start(6) + item.end(1 if item[1] else 0)
+                # The complete JSON list was admitted above. Walk its actual
+                # tokens so escaped names cannot disappear or shift later
+                # item indices. This constructs positions, not Core authority.
+                decoder = json.JSONDecoder()
+                cursor = match[6].index("[") + 1
+                for index, origin in enumerate(origins):
+                    while match[6][cursor].isspace():
+                        cursor += 1
+                    begin = cursor
+                    _, cursor = decoder.raw_decode(match[6], cursor)
+                    end = cursor
+                    if type(origin) is str:
+                        begin += 1
+                        end -= 1
                     mark(function_path + "/return_loans/" + str(index), "returned_loan_origin",
-                         value=item[1], start=begin, end=end)
+                         value=origin, start=indent + match.start(6) + begin,
+                         end=indent + match.start(6) + end)
+                    while match[6][cursor].isspace():
+                        cursor += 1
+                    if index + 1 < len(origins):
+                        if match[6][cursor] != ",":
+                            raise ValueError("admitted returned-loan list has no delimiter")
+                        cursor += 1
             continue
         if line == "end":
             if block is None or "term" not in block:

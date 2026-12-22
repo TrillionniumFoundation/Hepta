@@ -230,14 +230,19 @@ class AssemblyCoreNativeTests(unittest.TestCase):
         from hepta.hia_assembly_source_positions import decode_positions
         from tests.test_hia_source_map import (
             SOURCE as MAPPED, structural_refusal_sources, loan_refusal_sources,
-            duplicate_function_source)
+            duplicate_function_source, returned_loan_span_sources,
+            returned_loan_refusal_sources)
         sources = [V1.encode(), V2.encode(), MAPPED.replace('\n','\r\n').encode()]
+        sources += [case['source'] for case in returned_loan_span_sources()]
         refused = []
         for version in (1, 2):
             refused += [row['source'] for row in structural_refusal_sources(version)]
             refused += [row['source'] for row in loan_refusal_sources(version)]
             refused += [duplicate_function_source(version, invalid_type=invalid)[0]
                         for invalid in (False, True)]
+        escaped_refusals = list(returned_loan_refusal_sources())
+        refused += [case['source'] for case in escaped_refusals
+                    if case['phase'] == 'core_verification']
         for raw in sources + refused:
             with self.subTest(source=raw[:100]):
                 expected = []
@@ -251,6 +256,14 @@ class AssemblyCoreNativeTests(unittest.TestCase):
             for raw, expected in zip(refused, expected_diagnostics):
                 with self.subTest(source=raw[:100]):
                     self.assertEqual(diagnose_assembly(raw, source_name='original.hepta'), expected)
+            for case in escaped_refusals:
+                with self.subTest(escaped_refusal=case['label']):
+                    report = diagnose_assembly(case['source'])
+                    self.assertFalse(report['accepted'])
+                    self.assertFalse(report['native_artifact_created'])
+                    self.assertFalse(report['safety_certificate'])
+                    self.assertEqual(report['diagnostic']['code'], case['code'])
+                    self.assertEqual(report['diagnostic']['phase'], case['phase'])
 
     def test_ordinary_mcp_import_uses_pinned_native_frontend_and_exact_map(self):
         import subprocess
