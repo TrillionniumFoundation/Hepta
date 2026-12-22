@@ -594,10 +594,11 @@ from hepta import hia_native_helpers as helpers
 from hepta import hia_typed_workspace_agent as bridge
 from hepta import hia_typed_workspace_producer as producer
 from hepta import hia_scalar_modules as modules
+from hepta import hia_module_interface as module_interface
 from hepta import hia_scalar_module_object_native as images
 from hepta import hia_core_module_graph_image as graph_image
 from hepta import hia_producer_scope_state as scope_state
-loaded=(contract,worker,helpers,bridge,producer,modules,images,graph_image,scope_state)
+loaded=(contract,worker,helpers,bridge,producer,modules,module_interface,images,graph_image,scope_state)
 locations={}
 for module in loaded:
     path=Path(module.__file__).resolve(strict=True)
