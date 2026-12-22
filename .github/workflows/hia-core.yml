@@ -18,9 +18,11 @@ jobs:
       - name: Unified language registry and exact assembly source positions
         run: |
           python -B tools/generate_hia_language_registry.py --check
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_source_map tests.test_hia_assembly_v2 tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_workspace_agent.ModuleWorkspaceAgentSourceTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests tests.test_hia_safe_core_observability tests.test_hia_safe_core_partitions
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_source_map tests.test_hia_assembly_v2 tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_source_map.ModuleSourceMapSourceTests tests.test_hia_module_workspace_agent.ModuleWorkspaceAgentSourceTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests tests.test_hia_safe_core_observability tests.test_hia_safe_core_partitions
       - name: Frozen caller inventory controls without native execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory
+      - name: Explicit six-owner same-call Core JSON positions source controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_core_json_position_intake
       - name: Native observer immutable request source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests
       - name: Closed compiler workspace observation source controls
@@ -352,7 +354,7 @@ jobs:
           tests.test_hia_optimization_scalar_llvm
           tests.test_hia_returned_loan_interfaces
       - name: Explicit module contracts through the native graph and direct objects
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_interface.NativeModuleInterfaceTests
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_interface.NativeModuleInterfaceTests tests.test_hia_module_source_map.ModuleSourceMapNativeTests
       - name: Check frozen caller inventories before native qualification
         run: python -B tools/check_hia_caller_inventory.py --report "$RUNNER_TEMP/hia-caller-inventory.json"
       - name: Complete agent tool discovery and independent native proof requests
@@ -906,6 +908,11 @@ jobs:
         env:
           HEPTA_HIA_CORE_JSON_ARM64_COMPOSITION_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_CORE_JSON_ARM64_COMPOSITION_FIXTURE_EVIDENCE: ${{ runner.temp }}/core-json-arm64-composition-fixture
+      - name: Native six-owner same-call Core JSON positions and original v3 refusal boundaries
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_core_json_position_intake_native.CoreJsonPositionIntakeNativeTests
+        env:
+          HEPTA_HIA_CORE_JSON_ARM64_COMPOSITION_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_CORE_JSON_POSITION_INTAKE_EVIDENCE: ${{ runner.temp }}/core-json-position-intake-fixture
       - name: Native machine state and actual source-bound installed controls
         run: |
           python -B - <<'PYMACHINE'
@@ -1099,7 +1106,7 @@ jobs:
           suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests')
           expected = suite.countTestCases()
           result = unittest.TextTestRunner(verbosity=2).run(suite)
-          complete = result.testsRun == expected == 5
+          complete = result.testsRun == expected == 6
           clean = not (result.errors or result.failures or result.skipped or
                        result.expectedFailures or result.unexpectedSuccesses)
           raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
@@ -1428,6 +1435,7 @@ jobs:
           retention-days: 7
           include-hidden-files: true
           path: |
+            ${{ runner.temp }}/core-json-position-intake-fixture/
             ${{ runner.temp }}/byte-wrapper-callers/
             ${{ runner.temp }}/byte-wrapper-composed-callers/
             ${{ runner.temp }}/byte-wrapper-fixture/

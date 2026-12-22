@@ -68,7 +68,7 @@ jobs:
         suite=unittest.defaultTestLoader.loadTestsFromName('"'"'tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests'"'"')
         expected=suite.countTestCases()
         result=unittest.TextTestRunner(verbosity=2).run(suite)
-        complete=result.testsRun==expected==5
+        complete=result.testsRun==expected==6
         clean=not(result.errors or result.failures or result.skipped or result.expectedFailures or result.unexpectedSuccesses)
         raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)' > "$HIA_MODULE_MCP_EVIDENCE/typed-native.stdout.log" 2> "$HIA_MODULE_MCP_EVIDENCE/typed-native.stderr.log"
         hia_module_mcp_rc=$?

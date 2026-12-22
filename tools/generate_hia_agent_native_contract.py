@@ -279,8 +279,9 @@ ARM_OBJECT_PROOF = 'hepta.hia.arm64-scalar-supplied-object-semantics.v1'
 ARM_NATIVE_OWNER = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v1'
 ARM_CORE_NATIVE_OWNER = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v2'
 ARM_JSON_CORE_NATIVE_OWNER = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v3'
+ARM_POSITION_CORE_NATIVE_OWNER = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v4'
 ARM_OWNER_FIELD = {'hosted_scalar_object_owner_profile': enum(
-    ARM_NATIVE_OWNER, ARM_CORE_NATIVE_OWNER, ARM_JSON_CORE_NATIVE_OWNER)}
+    ARM_NATIVE_OWNER, ARM_CORE_NATIVE_OWNER, ARM_JSON_CORE_NATIVE_OWNER, ARM_POSITION_CORE_NATIVE_OWNER)}
 ARM_PROOF_FIELDS = {
     'hosted_scalar_object_proof_profile': {'const': ARM_OBJECT_PROOF},
     'target_triple': enum('arm64-apple-macos13', 'aarch64-linux-android'),
@@ -824,7 +825,11 @@ for name, target, fmt in ((HOSTED_MACOS, 'arm64-apple-macos13', 'MACHO64'),
         json_owner['result']['hosted_scalar_object_owner_profile'] = ARM_JSON_CORE_NATIVE_OWNER
         validate_case('hia_emit', 'outputSchema', json_owner, True,
                       'emit.json_core_native_owner_' + label + '_' + fmt)
-    for key, value in (('hosted_scalar_object_owner_profile', 'hepta.hia.program.arm64-scalar-hia-lowering-object.v4'),
+        positioned_owner = copy.deepcopy(json_owner)
+        positioned_owner['result']['hosted_scalar_object_owner_profile'] = ARM_POSITION_CORE_NATIVE_OWNER
+        validate_case('hia_emit', 'outputSchema', positioned_owner, True,
+                      'emit.position_core_native_owner_' + label + '_' + fmt)
+    for key, value in (('hosted_scalar_object_owner_profile', 'hepta.hia.program.arm64-scalar-hia-lowering-object.v5'),
                        ('codegen_backend', 'hia-direct'), ('linker_used', True),
                        ('native_execution_observed', True)):
         bad = copy.deepcopy(composed_owner)
@@ -961,18 +966,26 @@ for target, fmt in (('arm64-apple-macos13', 'MACHO64'), ('aarch64-linux-android'
         json_owner['result']['hosted_scalar_object_owner_profile'] = ARM_JSON_CORE_NATIVE_OWNER
         validate_case('hia_verify', 'outputSchema', json_owner, True,
                       'verify.json_core_native_owner_' + label + '_' + fmt)
+        positioned_owner = copy.deepcopy(json_owner)
+        positioned_owner['result']['hosted_scalar_object_owner_profile'] = ARM_POSITION_CORE_NATIVE_OWNER
+        validate_case('hia_verify', 'outputSchema', positioned_owner, True,
+                      'verify.position_core_native_owner_' + label + '_' + fmt)
     json_owner = copy.deepcopy(owner_proof)
     json_owner['result']['hosted_scalar_object_owner_profile'] = ARM_JSON_CORE_NATIVE_OWNER
     del json_owner['result']['hosted_scalar_object_proof_profile']
     validate_case('hia_verify', 'outputSchema', json_owner, False,
                   'verify.json_core_native_owner_' + fmt + '_cannot_imply_machine_proof')
+    positioned_owner = copy.deepcopy(json_owner)
+    positioned_owner['result']['hosted_scalar_object_owner_profile'] = ARM_POSITION_CORE_NATIVE_OWNER
+    validate_case('hia_verify', 'outputSchema', positioned_owner, False,
+                  'verify.position_core_native_owner_' + fmt + '_cannot_imply_machine_proof')
     composed = copy.deepcopy(owner_proof)
     composed['result']['hosted_scalar_object_owner_profile'] = ARM_CORE_NATIVE_OWNER
     del composed['result']['hosted_scalar_object_proof_profile']
     validate_case('hia_verify', 'outputSchema', composed, False,
                   'verify.core_native_owner_' + fmt + '_cannot_imply_machine_proof')
     composed = copy.deepcopy(owner_core)
-    composed['result']['hosted_scalar_object_owner_profile'] = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v4'
+    composed['result']['hosted_scalar_object_owner_profile'] = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v5'
     validate_case('hia_verify', 'outputSchema', composed, False,
                   'verify.core_native_owner_' + fmt + '_reject_unknown_version')
     for key in ('hosted_scalar_object_owner_profile', 'target_triple', 'object_format'):

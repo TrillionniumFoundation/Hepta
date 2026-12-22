@@ -38,6 +38,7 @@ from .hia_scalar_call_proof import (METHOD as SCALAR_CALL_METHOD,
     SERVICE_PROFILE as SCALAR_CALL_SERVICE_PROFILE, DOMAIN as SCALAR_CALL_DOMAIN)
 from .hia_hosted_scalar_producer import (
     selected_hosted_scalar_producer, JSON_CORE_NATIVE_OWNER_PROFILE,
+    JSON_CORE_NATIVE_OWNER_PROFILES, POSITION_CORE_NATIVE_OWNER_PROFILE,
 )
 from .hia_typed_workspace_producer import (
     selected_typed_workspace_producer, PROFILE as TYPED_WORKSPACE_PROFILE,
@@ -49,7 +50,7 @@ from .hia_complete_pipeline_producer import (
 )
 
 
-def _admit_raw_core_artifact(raw, ref, caller):
+def _admit_raw_core_artifact(raw, ref, caller, *, with_source_map=False):
     """Preserve the two original caller gates; retain bytes through Core decode."""
     from .hia_native_helpers import (
         core_json_arm64_composition_selected, raw_core_artifact_intake_scope,
@@ -68,7 +69,9 @@ def _admit_raw_core_artifact(raw, ref, caller):
             raise
 
     if not core_json_arm64_composition_selected():
-        return admit_program(decode_json(raw)), None
+        checked = admit_program(decode_json(raw))
+        return (checked, None, None) if with_source_map else (checked, None)
+    mapping_bytes = None
     with raw_core_artifact_intake_scope(raw, artifact_ref=ref, caller=caller) as intake:
         # Keep the editing/API 128-depth gate first. Do not retry a failed
         # native parse through the hosted parser to obtain a different message.
@@ -76,9 +79,13 @@ def _admit_raw_core_artifact(raw, ref, caller):
             decode_json(raw)
         with intake.phase("core_verify"):
             checked = admit_program(raw)
+        from .hia_core_json_intake_native import POSITION_PROFILE
+        if with_source_map and intake.binding.profile == POSITION_PROFILE:
+            mapping_bytes = intake.mapping_bytes(checked, raw, ref["uri"])
         observation = intake.finish(
             checked.canonical_bytes, primitive_document=checked.structured_bytes is None)
-    return checked, observation
+    return ((checked, observation, mapping_bytes) if with_source_map
+            else (checked, observation))
 
 
 def _now():
@@ -492,7 +499,7 @@ class HIAAgentService:
                     core_admission="actual selected HIA primitive Core admission followed by the finite hosted ARM64 target-domain check",
                     core_admission_observation="successful entry for this exact canonical Core and all three current owners; durable replay returns the original observation",
                     core_admission_is_machine_refinement=False)
-            if self.hosted_scalar.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+            if self.hosted_scalar.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES:
                 bodies["backend"].update(
                     hosted_admission_and_publication=False,
                     native_core_admission=True,
@@ -511,6 +518,11 @@ class HIAAgentService:
                     core_admission_observation="fresh canonical Core entry; separate original raw intake binds decoder/canonicalizer/Core completion to all six owners",
                     retained_raw_intake_is_not_parser_refinement_proof=True,
                     core_admission_is_machine_refinement=False)
+                if self.hosted_scalar.owner_profile == POSITION_CORE_NATIVE_OWNER_PROFILE:
+                    bodies["backend"].update(native_same_call_json_positions=True)
+                    bodies["lowering"].update(
+                        source_mapping="original Core submitted-decode arena; copied before the six-owner intake closes",
+                        source_mapping_replay=False, seventh_position_owner=False)
             if self._hosted_scalar_proof():
                 from .hia_arm64_object_proof import METHOD, PROFILE, SERVICE_PROFILE, DOMAIN
                 bodies["validation"].update(
@@ -756,7 +768,7 @@ class HIAAgentService:
                 "completed emit replay checks original content and current three-owner binding without reissuing object or linker entries",
                 "evaluation, adoption, rollback, slot invocation, arbitrary object inputs and ELF execution are refused"]
         elif self.hosted_scalar is not None:
-            if self.hosted_scalar.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+            if self.hosted_scalar.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES:
                 cold_start += [
                     "read native_arm64_owner_guide and retain all six selected native identities and their common compiler SHA256",
                     "raw Core artifacts enter the editing depth-128 decoder gate and the Core depth-64 decode/canonicalize/detach/admission chain; retain the exact input reference and original completion observation",
@@ -1201,7 +1213,7 @@ class HIAAgentService:
             reject("E_HIA_RECEIPT_BINDING", "raw Core intake belongs to an unselected producer")
 
     def _raw_intake_fields(self, observation, raw, program, ref):
-        if self.hosted_scalar is None or self.hosted_scalar.owner_profile != JSON_CORE_NATIVE_OWNER_PROFILE:
+        if self.hosted_scalar is None or self.hosted_scalar.owner_profile not in JSON_CORE_NATIVE_OWNER_PROFILES:
             if observation is not None:
                 reject("E_HIA_RECEIPT_BINDING", "raw Core intake belongs to an unselected producer")
             return {}
@@ -1210,7 +1222,7 @@ class HIAAgentService:
 
     def _raw_intake_budget(self, context):
         if (self.complete_pipeline_source is not None or self.typed_workspace is not None or self.hosted_scalar is not None
-                and self.hosted_scalar.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE):
+                and self.hosted_scalar.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES):
             self._budget(context)
 
 
@@ -1540,11 +1552,15 @@ class HIAAgentService:
                         exc, source_artifact=change["source"])
                     raise
             else:
-                program, raw_intake = _admit_raw_core_artifact(
-                    data, change["source"], "agent_candidate_import")
+                program, raw_intake, positioned_mapping = _admit_raw_core_artifact(
+                    data, change["source"], "agent_candidate_import", with_source_map=True)
+                if positioned_mapping is not None:
+                    # Immutable map bytes were copied before closing the native
+                    # intake. This decodes owned metadata, never submitted Core.
+                    assembly_mapping = json.loads(positioned_mapping)
             diagnostics = {"schema": "hepta.hia.agent.candidate-diagnostics.v1", "whole_program_checked": True,
                            "input_sha256": program.input_sha256, "core_sha256": program.sha256}
-            if change["format"] == "core-json":
+            if change["format"] == "core-json" and assembly_mapping is None:
                 from .hia_core_json_source_map import mapping_for_admitted_core, CoreSourceExpansionUnsupported
                 from .hia_json_source_positions import SourcePositionsUnavailable
                 try:
@@ -1576,7 +1592,7 @@ class HIAAgentService:
             diagnostics.update(self._raw_intake_fields(
                 raw_intake, data, program, change["source"]))
         # Assembly and patch paths do not inherit a base artifact's raw intake.
-        if self.hosted_scalar is not None and self.hosted_scalar.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+        if self.hosted_scalar is not None and self.hosted_scalar.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES:
             self._raw_intake_budget(self._context(args["context"]))
         candidate = self.store.put(native_payloads[0] if native_payloads is not None else program.canonical_bytes,
                                    "core", {"context": args["context"]})
@@ -2761,11 +2777,11 @@ class HIAAgentService:
                 compiler_sha256=actual["compiler_sha256"])
             if self.hosted_scalar.owner_profile in (
                     "hepta.hia.program.arm64-scalar-hia-lowering-object.v2",
-                    JSON_CORE_NATIVE_OWNER_PROFILE):
+                    *JSON_CORE_NATIVE_OWNER_PROFILES):
                 binding.update(
                     core_admission_identity=actual["core_admission_identity"],
                     original_core_admission_observation=actual["core_admission_observation"])
-            if self.hosted_scalar.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+            if self.hosted_scalar.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES:
                 binding.update(
                     json_decode_identity=actual["json_decode_identity"],
                     json_canonical_identity=actual["json_canonical_identity"],

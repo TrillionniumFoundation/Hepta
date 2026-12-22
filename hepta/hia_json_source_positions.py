@@ -86,12 +86,18 @@ class ReferenceJsonPositions:
 
 def source_positions(raw):
     """A broken explicit position owner fails; no post-native reference retry."""
+    from .hia_native_helpers import current_core_json_intake, core_json_arm64_composition_selected
+    from .hia_core_json_intake_native import POSITION_PROFILE
+    intake = current_core_json_intake()
+    if intake is not None and intake.binding.profile == POSITION_PROFILE:
+        # The original v4 decoder has already supplied these spans in this
+        # intake. This is neither an ambient selection nor a seventh image.
+        return intake.positions_for_raw(raw)
     manifest = os.environ.get(SELECTOR)
     if SELECTOR in os.environ:
         if not manifest:
             raise ValueError('native JSON source-position selector must not be empty')
         return installed_source_positions(manifest).positions(raw)
-    from .hia_native_helpers import current_core_json_intake, core_json_arm64_composition_selected
     if (current_core_json_intake() is not None
             or core_json_arm64_composition_selected()
             or 'HEPTA_HIA_JSON_DECODE_MANIFEST' in os.environ

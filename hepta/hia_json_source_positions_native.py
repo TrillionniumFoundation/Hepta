@@ -52,7 +52,7 @@ def arena_sizes(size, maximum, depth):
 class PositionedJson:
     """One original wire and native tree; positions never grant admission."""
 
-    def __init__(self, arena, wire):
+    def __init__(self, arena, wire, *, object_pairs_hook=None, parse_int=None):
         def invalid():
             raise ValueError('invalid HIA JSON source-position arena')
 
@@ -85,7 +85,8 @@ class PositionedJson:
                              kind, parent, sibling, start, length, key, key_size)
         legacy[legacy_base:] = arena[base:]
         try:
-            self.value = materialize(bytes(legacy), wire)
+            self.value = materialize(bytes(legacy), wire,
+                                     object_pairs_hook=object_pairs_hook, parse_int=parse_int)
             wire.decode('utf-8', 'strict')
         except (ValueError, UnicodeError, OverflowError, struct.error) as error:
             raise ValueError('invalid HIA JSON source-position arena') from error
@@ -181,29 +182,51 @@ class PositionedJson:
         return self.spans([path], keys=key)[0]
 
 
+def _native_position_arena(image, wire, *, max_nodes, max_depth, depth_limit):
+    """The fixed position ABI, shared by two explicitly distinct owner profiles."""
+    if depth_limit not in (64, 128) or type(depth_limit) is not int:
+        raise ValueError('unknown native JSON position depth profile')
+    # The explicit depth-128 profile fills the existing decoder role. Keep
+    # that role's refusal vocabulary while retaining the standalone owner's
+    # original depth-64 source-position diagnostics.
+    decoder_role = depth_limit == 128
+    if (type(wire) is not bytes or len(wire) > MAX_BYTES
+            or type(max_nodes) is not int or not 1 <= max_nodes <= MAX_NODES
+            or type(max_depth) is not int or not 0 <= max_depth <= depth_limit):
+        raise ValueError('outside native HIA JSON decoder profile' if decoder_role else
+                         'outside the HIA Core JSON source-position profile')
+    output_size, workspace_size = arena_sizes(len(wire), max_nodes, max_depth)
+    source = ctypes.create_string_buffer(wire, max(1, len(wire)))
+    output = ctypes.create_string_buffer(output_size)
+    workspace = ctypes.create_string_buffer(workspace_size)
+    struct.pack_into('<QQ', workspace, 48, max_nodes, max_depth)
+    result = image._entry(source, len(wire), output, output_size, workspace, workspace_size)
+    if result == 0xfffffffe:
+        raise OverflowError('HIA JSON exceeds node/depth budget before decoding' if decoder_role else
+                            'HIA JSON exceeds node/depth budget before source positions')
+    if result == 0xfffffffc:
+        raise ValueError('HIA JSON decoder: duplicate decoded object key' if decoder_role else
+                         'HIA JSON source positions: duplicate decoded object key')
+    if result == 0xffffffff:
+        raise ValueError('HIA JSON decoder: invalid JSON syntax or Unicode' if decoder_role else
+                         'HIA JSON source positions: invalid JSON syntax or Unicode')
+    if result == 0xfffffffd:
+        raise RuntimeError('native HIA JSON decoder rejected its scratch profile' if decoder_role else
+                           'native HIA JSON source positions rejected their scratch profile')
+    if not 64 <= result <= output_size:
+        raise RuntimeError('invalid native HIA JSON decoder return' if decoder_role else
+                           'invalid native HIA JSON source-position return')
+    return output.raw[:result]
+
+
 class NativeJsonSourcePositions(NativeHiaJsonImage):
     def arena(self, wire, *, max_nodes=MAX_NODES, max_depth=MAX_DEPTH):
         if (type(wire) is not bytes or len(wire) > MAX_BYTES
                 or type(max_nodes) is not int or not 1 <= max_nodes <= MAX_NODES
                 or type(max_depth) is not int or not 0 <= max_depth <= MAX_DEPTH):
             raise ValueError('outside the HIA Core JSON source-position profile')
-        output_size, workspace_size = arena_sizes(len(wire), max_nodes, max_depth)
-        source = ctypes.create_string_buffer(wire, max(1, len(wire)))
-        output = ctypes.create_string_buffer(output_size)
-        workspace = ctypes.create_string_buffer(workspace_size)
-        struct.pack_into('<QQ', workspace, 48, max_nodes, max_depth)
-        result = self._entry(source, len(wire), output, output_size, workspace, workspace_size)
-        if result == 0xfffffffe:
-            raise OverflowError('HIA JSON exceeds node/depth budget before source positions')
-        if result == 0xfffffffc:
-            raise ValueError('HIA JSON source positions: duplicate decoded object key')
-        if result == 0xffffffff:
-            raise ValueError('HIA JSON source positions: invalid JSON syntax or Unicode')
-        if result == 0xfffffffd:
-            raise RuntimeError('native HIA JSON source positions rejected their scratch profile')
-        if not 64 <= result <= output_size:
-            raise RuntimeError('invalid native HIA JSON source-position return')
-        return output.raw[:result]
+        return _native_position_arena(self, wire, max_nodes=max_nodes,
+                                      max_depth=max_depth, depth_limit=MAX_DEPTH)
 
     def positions(self, wire, *, max_nodes=MAX_NODES, max_depth=MAX_DEPTH):
         return PositionedJson(self.arena(wire, max_nodes=max_nodes, max_depth=max_depth), wire)

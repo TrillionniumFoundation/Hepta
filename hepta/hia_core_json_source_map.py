@@ -24,6 +24,8 @@ def core_source_map_profile():
             'sdk_entry': 'hepta.hia_core_api.verify_core_with_map',
             'cli_refusal_positions': True, 'mcp_import_map_artifact': True,
             'closed_six_owner_intake_map_replay_supported': False,
+            'same_call_six_owner_position_profile': 'hepta.hia.program.arm64-scalar-hia-lowering-object.v4',
+            'same_call_position_arena_requires_actual_admitted_program': True,
             'composite_expansion_origins_supported': False,
             'canonical_core_changed': False, 'mapping_grants_admission': False}
 
@@ -136,9 +138,16 @@ def mapping_for_admitted_core(checked, raw, source_name):
     from .hia_program import VerifiedProgram, verify_program
     if type(checked) is not VerifiedProgram or type(raw) is not bytes:
         raise TypeError('checked Core and immutable original JSON bytes are required')
-    from .hia_native_helpers import core_json_arm64_composition_selected
+    from .hia_native_helpers import core_json_arm64_composition_selected, current_core_json_intake
     from .hia_json_source_positions import SourcePositionsUnavailable
     if core_json_arm64_composition_selected():
+        from .hia_core_json_intake_native import POSITION_PROFILE
+        intake = current_core_json_intake()
+        if intake is not None and intake.binding.profile == POSITION_PROFILE:
+            # Only a live v4 same-call binding may supply mapping bytes. The
+            # decoder remains one of six owners; no raw replay occurs here.
+            import json
+            return json.loads(intake.mapping_bytes(checked, raw, source_name))
         # The original six-owner admission has one ordered input lifecycle.
         # A diagnostic must neither reopen it nor replay its submitted wire
         # through a host parser after the caller has completed that lifecycle.
@@ -152,6 +161,12 @@ def mapping_for_admitted_core(checked, raw, source_name):
     if (checked.canonical_bytes != replayed.canonical_bytes
             or checked.structured_bytes != replayed.structured_bytes):
         raise ValueError('source map Core differs from the admitted original JSON')
+    return _map_from_positions(checked, raw, source_name, positioned)
+
+
+def _map_from_positions(checked, raw, source_name, positioned):
+    if positioned.wire != raw or positioned.source_sha256 != sha256(raw).hexdigest():
+        raise ValueError('source-position arena differs from original Core JSON')
     locations = core_json_locations(positioned)
     return {'schema': 'hepta.hia.core-source-map.v1', 'source_format': 'core-json',
             'source_name': _source_name(source_name), 'source_sha256': sha256(raw).hexdigest(),

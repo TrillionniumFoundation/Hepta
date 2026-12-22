@@ -124,6 +124,14 @@ def core_rejection(error, raw, *, source_artifact, source_format="core-json"):
     if not isinstance(error, HIAProgramRejected) or type(raw) is not bytes:
         raise TypeError("a Core refusal and its immutable source bytes are required")
     bind_core_diagnostic(error, raw, source_artifact["uri"])
+    return _core_rejection_document(error, raw, source_artifact=source_artifact,
+                                    source_format=source_format)
+
+
+def _core_rejection_document(error, raw, *, source_artifact, source_format):
+    """Serialize an already bound source refusal with the shared display bounds."""
+    if not isinstance(error, HIAProgramRejected) or type(raw) is not bytes:
+        raise TypeError("a Core refusal and its immutable source bytes are required")
     result = assembly_rejection(error, source_artifact=source_artifact)
     result.update(schema="hepta.hia.core-diagnostic.v1", source_format=source_format,
                   source_sha256=sha256(raw).hexdigest(), source_bytes=len(raw))

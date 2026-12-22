@@ -105,6 +105,17 @@ def create_candidate(service, args):
                "the selected Typed producer admits only explicit workspace imports")
     raw, _ = service.store.get(change["source"], kind="input")
     original_raw, workspace_ref, interfaces = raw, change["source"], None
+    module_positions, mapping_observation = None, {}
+    if change["format"] == MODULE_FORMAT:
+        from .hia_module_source_map import typed_module_positions
+        try:
+            module_positions = typed_module_positions(original_raw)
+        except (ValueError, KeyError, OverflowError, OSError, RuntimeError) as failure:
+            # Position availability cannot replace the original graph/Core
+            # refusal, select another native owner, or change accepted Core.
+            mapping_observation["source_mapping"] = {
+                "status": "unavailable", "source_format": MODULE_FORMAT,
+                "reason": str(failure)[:4096]}
     try:
         if change["format"] == MODULE_FORMAT:
             program, graph, binding, raw, interfaces = producer.admit_module_workspace(
@@ -113,9 +124,15 @@ def create_candidate(service, args):
             program, graph, binding = producer.admit_workspace(
                 raw, entry=context["typed_workspace_entry"])
     except HIAProgramRejected as exc:
-        from .hia_diagnostics import core_rejection
-        exc.pending_core_diagnostic = core_rejection(
-            exc, original_raw, source_artifact=change["source"], source_format=change["format"])
+        if change["format"] == MODULE_FORMAT:
+            from .hia_module_source_map import module_rejection
+            exc.pending_core_diagnostic = module_rejection(
+                exc, original_raw, positioned=module_positions, source_artifact=change["source"],
+                target=TARGET, unavailable=mapping_observation.get("source_mapping", {}).get("reason"))
+        else:
+            from .hia_diagnostics import core_rejection
+            exc.pending_core_diagnostic = core_rejection(
+                exc, original_raw, source_artifact=change["source"], source_format=change["format"])
         raise
     binding = _json(binding)
     if binding != current_binding(service, context):
@@ -127,6 +144,12 @@ def create_candidate(service, args):
         if check_module_workspace_receipt(original_raw, program.canonical_bytes,
                                           graph, interfaces, target=TARGET) != raw:
             reject("E_HIA_RECEIPT_BINDING", "module contracts differ from the admitted workspace")
+        if module_positions is not None:
+            from .hia_module_source_map import _mapping_for_module_link
+            from .hia_source_map import publish_source_map
+            mapping = _mapping_for_module_link(program, interfaces, module_positions,
+                source_name=change["source"]["uri"], target=TARGET)
+            mapping_observation["source_map"] = publish_source_map(service.store, mapping)
         workspace_ref = service.store.put(raw, "input", {
             "context": args["context"], "module_workspace": change["source"],
             "installation": service.identities})
@@ -162,6 +185,7 @@ def create_candidate(service, args):
         "typed_workspace_binding": record_ref, "graph_receipt": graph_ref,
         "object_or_linker_called": False,
         "behavior_equivalence_proved": False, "target_executed": False,
+        **mapping_observation,
     }, "candidate-diagnostic")
     return {"candidate": candidate, "base_program": None,
             "diagnostics": diagnostic, "core_admitted": True,

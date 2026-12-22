@@ -40,7 +40,7 @@ def main(argv=None):
     parser.add_argument("--scalar-call-execution-profile", choices=(SCALAR_CALL_EXECUTION,))
     from .hia_hosted_scalar_producer import (
         PROFILES, PROOF_PROFILE, NATIVE_OWNER_PROFILE, CORE_NATIVE_OWNER_PROFILE,
-        JSON_CORE_NATIVE_OWNER_PROFILE, CORE_NATIVE_OWNER_PROFILES,
+        JSON_CORE_NATIVE_OWNER_PROFILE, JSON_CORE_NATIVE_OWNER_PROFILES, CORE_NATIVE_OWNER_PROFILES,
         hosted_scalar_producer_scope,
     )
     parser.add_argument("--hosted-scalar-object-profile", choices=PROFILES)
@@ -153,11 +153,11 @@ def main(argv=None):
             ) + owner_fields + core_fields + json_fields + packet_fields
             if any(value is not None for value in other_selections):
                 raise ValueError("typed workspace selection is exclusive with all other producer and helper selections")
-        if args.hosted_scalar_object_owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+        if args.hosted_scalar_object_owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES:
             if not all(type(value) is str and value for value in json_fields + packet_fields):
-                raise ValueError("native Core JSON ARM64 v3 requires all six JSON and packet manifest fields")
+                raise ValueError("native Core JSON ARM64 v3/v4 requires all six JSON and packet manifest fields")
         elif any(value is not None for value in json_fields + packet_fields):
-            raise ValueError("JSON and packet owner fields require the explicit native Core JSON ARM64 v3 profile")
+            raise ValueError("JSON and packet owner fields require the explicit native Core JSON ARM64 v3/v4 profile")
         if args.hosted_scalar_object_owner_profile in CORE_NATIVE_OWNER_PROFILES:
             if not all(type(value) is str and value for value in core_fields):
                 raise ValueError("native Core ARM64 v2 requires both Core admission manifest fields")
@@ -212,7 +212,7 @@ def main(argv=None):
                     if args.hosted_scalar_object_owner_profile == NATIVE_OWNER_PROFILE else None),
                 core_arm64_object_owner=(owner_fields + core_fields + (
                         json_fields + packet_fields
-                        if args.hosted_scalar_object_owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE else ())
+                        if args.hosted_scalar_object_owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES else ())
                     if args.hosted_scalar_object_owner_profile in CORE_NATIVE_OWNER_PROFILES else None),
                 typed_workspace_owner=(typed_fields if typed_selected else None)),
               compiler_scope,

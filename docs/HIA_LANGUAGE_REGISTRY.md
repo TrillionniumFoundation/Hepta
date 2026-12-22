@@ -49,6 +49,8 @@ The SDK, CLI refusals and ordinary MCP imports use original JSON byte spans. Fun
 | mcp_import_map_artifact | true |
 | native_position_owner | {"host": "linux-x86_64-lp64", "legacy_decoder_abi_changed": false, "max_depth": 64, "max_nodes": 262144, "max_source_bytes": 8388608, "reference_fallback_after_selection": false, "schema": "hepta.hia.json-source-positions-native.v1", "selector": "HEPTA_HIA_JSON_SOURCE_POSITIONS_MANIFEST", "source": "examples/hia_bootstrap/json_source_positions.hepta"} |
 | node_kinds | ["program", "module", "function", "block", "instruction", "terminator", "value_definition", "value_use"] |
+| same_call_position_arena_requires_actual_admitted_program | true |
+| same_call_six_owner_position_profile | "hepta.hia.program.arm64-scalar-hia-lowering-object.v4" |
 | sdk_entry | "hepta.hia_core_api.verify_core_with_map" |
 | source_format | "core-json" |
 
@@ -80,6 +82,32 @@ Explicit interface schema: hepta.hia.module-interface.v1. Workspace: hepta.hia.m
 The same native graph resolves imports. Declared parameter/result types, effects and returned-loan parameter positions are compared with the admitted linked Core. The wrapper deterministically expands to the existing workspace wire.
 
 Targets: x86_64-unknown-linux-gnu. The explicit Core API is available. The operator-selected Typed scalar MCP producer also accepts module-workspace-json.v1 for its explicit primitive-v8 scalar subset and unexecuted ELF output. See HIA_MODULE_INTERFACES.md.
+
+### Original module source positions
+
+The mapped SDK uses that same link invocation. Global function, block and value paths point to original wrapper tokens, with source namespaces and related loan positions.
+
+| Property | Implemented contract |
+| --- | --- |
+| canonical_core_changed | false |
+| closed_core_intake_supported | false |
+| function_ids | "linked Core array indexes and actual linked names" |
+| generated_module_name_has_single_source_token | false |
+| index_schema | "hepta.hia.module-source-map-index.v1" |
+| mapping_grants_admission | false |
+| max_wrapper_bytes | 8388608 |
+| max_wrapper_depth | 64 |
+| max_wrapper_nodes | 262144 |
+| mcp_additional_native_owner | false |
+| mcp_position_owner | "existing hosted bounded JSON preflight in the exclusive three-owner profile" |
+| mcp_typed_producer_map_enabled | true |
+| name_resolution | "the same existing native module graph invocation" |
+| node_kinds | ["program", "module", "function", "block", "instruction", "terminator", "value_definition", "value_use", "call_target"] |
+| related_loan_positions | true |
+| schema | "hepta.hia.module-source-map.v1" |
+| sdk_entry | "hepta.hia_core_api.link_module_workspace_with_map" |
+| source_format | "module-workspace-json.v1" |
+| source_paths | "original module wrapper JSON pointers" |
 
 ## Agent tools
 
