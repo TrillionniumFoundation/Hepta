@@ -49,6 +49,8 @@ The SDK, CLI refusals and ordinary MCP imports use original JSON byte spans. Fun
 | mcp_import_map_artifact | true |
 | native_position_owner | {"host": "linux-x86_64-lp64", "legacy_decoder_abi_changed": false, "max_depth": 64, "max_nodes": 262144, "max_source_bytes": 8388608, "reference_fallback_after_selection": false, "schema": "hepta.hia.json-source-positions-native.v1", "selector": "HEPTA_HIA_JSON_SOURCE_POSITIONS_MANIFEST", "source": "examples/hia_bootstrap/json_source_positions.hepta"} |
 | node_kinds | ["program", "module", "function", "block", "instruction", "terminator", "value_definition", "value_use"] |
+| same_call_position_arena_requires_actual_admitted_program | true |
+| same_call_six_owner_position_profile | "hepta.hia.program.arm64-scalar-hia-lowering-object.v4" |
 | sdk_entry | "hepta.hia_core_api.verify_core_with_map" |
 | source_format | "core-json" |
 

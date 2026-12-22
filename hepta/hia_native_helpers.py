@@ -525,15 +525,17 @@ class _CoreAdmissionCheckpoint:
 
 
 class _CoreArm64ObjectOwnerBinding:
-    """Closed v2 three-owner or explicit v3 six-owner composition."""
+    """Closed v2 three-owner or explicit v3/v4 six-owner composition."""
 
     PROFILE = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v2'
     JSON_PROFILE = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v3'
+    POSITION_PROFILE = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v4'
+    JSON_PROFILES = (JSON_PROFILE, POSITION_PROFILE)
 
     def __init__(self, selection):
         global _CORE_ARM64_BUILD
         json_profile = (type(selection) is tuple and bool(selection)
-                        and selection[0] == self.JSON_PROFILE)
+                        and selection[0] in self.JSON_PROFILES)
         if json_profile:
             if (len(selection) != 13
                     or any(type(value) is not str or not value for value in selection)
@@ -569,10 +571,15 @@ class _CoreArm64ObjectOwnerBinding:
             from . import hia_json_canonical_native as canonicalizer
             from . import hia_arm64_scalar_packet_native as packet
             from .hia_core_json_intake_native import (
-                CoreJsonDecoderSelection, CoreJsonCanonicalSelection,
+                CoreJsonDecoderSelection, CoreJsonCanonicalSelection, CoreJsonPositionDecoderSelection,
             )
+            decoder_selection, decoder_factory = CoreJsonDecoderSelection, decoder.NativeJsonDecoder
+            if self.profile == self.POSITION_PROFILE:
+                from . import hia_core_json_decode_positions_native as decoder
+                decoder_selection = CoreJsonPositionDecoderSelection
+                decoder_factory = decoder.NativeCoreJsonPositionDecoder
             roles += (
-                (decoder, CoreJsonDecoderSelection, decoder.NativeJsonDecoder,
+                (decoder, decoder_selection, decoder_factory,
                  paths[3], selection[8], 'decoder', 'json_decode_identity'),
                 (canonicalizer, CoreJsonCanonicalSelection, canonicalizer.NativeJsonCanonicalizer,
                  paths[4], selection[10], 'canonicalizer', 'json_canonical_identity'),
@@ -687,7 +694,7 @@ class _CoreArm64ObjectOwnerBinding:
 
     def json_image(self, role):
         self.check()
-        if self.profile != self.JSON_PROFILE or role not in ("json_decode", "json_canonical"):
+        if self.profile not in self.JSON_PROFILES or role not in ("json_decode", "json_canonical"):
             raise ValueError("a fixed JSON owner requires the explicit six-owner composition")
         expected_role, attribute = (("json_decode_identity", "decoder") if role == "json_decode"
                                     else ("json_canonical_identity", "canonicalizer"))
@@ -716,7 +723,7 @@ class _CoreArm64ObjectOwnerBinding:
 
 def core_json_arm64_composition_selected():
     if (_CORE_ARM64_BINDING is None
-            or _CORE_ARM64_BINDING.profile != _CoreArm64ObjectOwnerBinding.JSON_PROFILE):
+            or _CORE_ARM64_BINDING.profile not in _CoreArm64ObjectOwnerBinding.JSON_PROFILES):
         return False
     _check_scope_owner()
     _CORE_ARM64_BINDING.check()
@@ -733,6 +740,16 @@ def current_core_json_intake():
     return intake
 
 
+def note_core_json_verified_program(checked):
+    """Bind only the actual return of the same native semantic admission."""
+    if (_CORE_ARM64_BINDING is None
+            or _CORE_ARM64_BINDING.profile != _CoreArm64ObjectOwnerBinding.POSITION_PROFILE):
+        return
+    intake = current_core_json_intake()
+    if intake is not None:
+        intake.note_verified_program(checked)
+
+
 @contextmanager
 def raw_core_artifact_intake_scope(raw, *, artifact_ref, caller):
     if not core_json_arm64_composition_selected():
@@ -745,6 +762,9 @@ def raw_core_artifact_intake_scope(raw, *, artifact_ref, caller):
     if binding._json_intake_sequence > 0xffffffffffffffff:
         raise ValueError("raw Core intake observation sequence exhausted")
     from .hia_core_json_intake_native import RawCoreArtifactIntake
+    if binding.profile == _CoreArm64ObjectOwnerBinding.POSITION_PROFILE:
+        from .hia_core_json_source_map_intake import PositionedRawCoreArtifactIntake
+        RawCoreArtifactIntake = PositionedRawCoreArtifactIntake
     intake = RawCoreArtifactIntake(binding, raw, artifact_ref, caller,
                                    binding._json_intake_sequence)
     binding._json_intake = intake
