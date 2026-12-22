@@ -1,0 +1,19 @@
+{
+  "schema": "hepta.hia.agent.macro-prospective-protocol.v1",
+  "arms": ["fixed", "greedy", "ordinary", "ndu"],
+  "calibration_tasks": 2,
+  "heldout_tasks": 4,
+  "per_cell": {"wall_ns": 180000000000, "model_tokens": 32768, "max_provider_turns": 3, "max_candidates": 3, "native_wall_ms": 10000, "memory_bytes": 536870912},
+  "actions": ["stop", "algebraic_cancellation", "specification_reconstruction"],
+  "plans": "Every sequence of one through the remaining three search slots over both transformation classes; at most fourteen search plans plus stop. Execute only the chosen first action and replan from actual feedback.",
+  "forecast": {"search_wall_ns": 20000000000, "search_uncertainty_ns": 5000000000, "search_model_tokens": 8192, "transition_ns": 2000000, "transition_uncertainty_ns": 10000000, "undelivered_penalty_ns": 180000000000},
+  "forecast_fit": "Per class, include every settled earlier own-calibration and current-cell attempt, including failures. Reserve maximum observed wall and tokens, with uncertainty at least the registered prior. Success probability is the explicit Laplace ratio (successes+1)/(attempts+2); it is an estimate, not a calibrated guarantee. No future cell, hidden teacher or oracle answer enters a forecast.",
+  "objective": "Expected conservative remaining search and completion cost plus the registered undelivered-task penalty. The penalty is a declared decision tariff, never an observed expense. Worst disclosed wall/token reservation separately determines feasibility.",
+  "controllers": {"fixed": "Execute the registered cancellation/reconstruction/cancellation schedule while its full continuation fits, then stop; no extra opportunities or refunded costs.", "greedy": "Before quality is delivered, choose the feasible single action with least immediate conservative search cost; stop after a qualified candidate.", "ordinary": "Enumerate the same complete finite plan table, all future search/failure costs, feasibility and incumbent-first tie rule; execute its first action and replan.", "ndu": "Invoke the unchanged source-bound native scalar NDU evaluator on that identical complete table, then execute only its first action and replan."},
+  "quality": "The first actual quality-qualified proposal must preserve the ABI and all 256 u8 oracle results and strictly reduce the canonical shared file size; after stop it must be adopted, used and rolled back successfully. The unchanged baseline never completes the task.",
+  "decision_boundary": "Every prospective decision precedes its model search. A separate post-controller dispatch admission checks actual remaining wall/tokens and full selected reservation. All failed searches, controller calls, tool checks, native attempts and cleanup remain charged.",
+  "same_information": "All arms get the same public task, grammar, action menu, budget and forecast rule. They see only their own realized histories and calibration. Matched opportunity is not identical realized model responses or a causal effect of NDU.",
+  "execution_order": "Two calibration then four heldout tasks; deterministic arm rotation by task index. No task replacement, automatic retry, post-observation tuning or optional rerun.",
+  "measurement": {"unknown_usage_freezes_provider": true, "token_limit_is_terminal_audit_not_hard_midturn_cap": true, "all_failed_rounds_charged": true, "outer_setup_export_and_historical_build_reported_separately": true, "money": null, "provider_http_count": null},
+  "claims": {"economic_benefit_established": false, "p2_acceptance": "HOLD", "generalized_speedup_established": false, "ordinary_optimum_can_be_beaten_on_the_same_scalar_table": false, "historical_results_replaced": false}
+}

@@ -158,7 +158,15 @@ class CapturingSession(Session):
         while queue:
             item = queue.pop()
             if type(item) is dict:
-                if set(item) == {"id", "sha256", "uri"} and item["sha256"] not in self.captured:
+                # The public catalog also contains JSON Schema ``properties``
+                # objects with these exact three keys. Their values are schema
+                # dictionaries, not issued artifact-reference strings. Reading
+                # the catalog must not hash a schema dictionary or dispatch it
+                # as an artifact. Actual references still use the unchanged
+                # bounded reader and its complete issued-digest check.
+                if (set(item) == {"id", "sha256", "uri"}
+                        and all(type(item[key]) is str for key in ("id", "sha256", "uri"))
+                        and item["sha256"] not in self.captured):
                     raw = self.read(item)
                     try:
                         queue.append(_json(raw))
