@@ -49,11 +49,11 @@ def source_pin(raw):
 
 def capture_author():
     return {name: admission.pin(admission.capture(
-        HERE, name, source_pin((HERE / name).read_bytes()))) for name in AUTHOR_FILES}
+        HERE, name, source_pin(admission.read_regular(HERE / name)))) for name in AUTHOR_FILES}
 
 
 def load_inputs():
-    raw = (HERE / "SOURCE_PINS.json").read_bytes()
+    raw = admission.read_regular(HERE / "SOURCE_PINS.json")
     manifest = json.loads(raw, object_pairs_hook=admission.unique_object)
     if (manifest["core"] != {"commit": admission.CORE_COMMIT, "tree": admission.CORE_TREE}
             or manifest["historical"] != {"commit": admission.HISTORICAL_COMMIT,
@@ -61,8 +61,8 @@ def load_inputs():
             or manifest["whole_worker_release_qualified"] is not False
             or manifest["subject_publication_authorized"] is not False
             or manifest["dependency_source"] != {
-                "commit": "4bf5f110922b633f212d50807a5d1b125b503ebd",
-                "tree": "df9e24e3abe777752578fbe5d6d51ae44cf2b7fc"}):
+                "commit": "83450d4493d97ed06c53da65948ae2e55cb84e32",
+                "tree": "c6033fc943bb8cb445ca0d4a9a8b0c9b5c4406fb"}):
         raise admission.SourceRefused("installation component source boundary differs")
     dependencies = {name: admission.pin(admission.capture(admission.ROOT, name, expected))
                     for name, expected in manifest["dependency_files"].items()}
@@ -174,7 +174,7 @@ def qualify(output, compiler):
         before = admission.capture_core(CORE_ROOT, base_manifest)
         report["core_sources_before"] = before
         compiler = Path(compiler).resolve(strict=True)
-        compiler_raw = compiler.read_bytes()
+        compiler_raw = admission.read_regular(compiler, max_bytes=qualify_collection.B3_BYTES)
         if (admission.pin(compiler_raw) != {"bytes": qualify_collection.B3_BYTES,
                                            "sha256": qualify_collection.B3_SHA256}
                 or before[qualify_collection.B3_SOURCE] != {
@@ -315,7 +315,7 @@ def qualify(output, compiler):
                 or admission.load_manifest()[1] != base_raw
                 or admission.capture_component(admission.ROOT / "historical", base_manifest) != base_captured
                 or report["author_sources_after"] != author_before
-                or compiler.read_bytes() != compiler_raw
+                or admission.read_regular(compiler, max_bytes=qualify_collection.B3_BYTES) != compiler_raw
                 or any(admission.capture(source_view, n, source_pin(b)) != b for n, b in merged.items())
                 or (source_view / qualify_collection.B3_SOURCE).read_bytes() != compiler_source):
             raise admission.SourceRefused("installation component source changed")

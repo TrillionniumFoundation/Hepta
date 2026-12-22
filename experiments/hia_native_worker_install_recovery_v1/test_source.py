@@ -4,6 +4,8 @@ import importlib.util
 from pathlib import Path
 import struct
 import sys
+import subprocess
+import tempfile
 import unittest
 
 from experiments.hia_native_worker_install_recovery_v1 import qualify_owner as owner
@@ -11,6 +13,28 @@ from experiments.hia_native_worker_release_recovery_v1 import source_admission a
 
 
 class OwnerSourceControls(unittest.TestCase):
+    def test_actual_author_and_manifest_preliminary_reads_refuse_fifo(self):
+        script = r'''
+import os,sys
+from pathlib import Path
+sys.path.insert(0,sys.argv[1])
+from experiments.hia_native_worker_install_recovery_v1 import qualify_owner as q
+q.HERE=Path(sys.argv[2]);q.AUTHOR_FILES=("qualify_owner.py",)
+os.mkfifo(q.HERE/"qualify_owner.py");os.mkfifo(q.HERE/"SOURCE_PINS.json")
+for call in (q.capture_author,q.load_inputs):
+    try:call()
+    except q.admission.SourceRefused:pass
+    else:raise AssertionError("nonregular preliminary source accepted")
+print("REFUSED")
+'''
+        with tempfile.TemporaryDirectory(prefix="hia-owner-preliminary-") as directory:
+            result = subprocess.run([sys.executable, "-I", "-B", "-c", script,
+                                     str(Path(owner.__file__).resolve().parents[2]), directory],
+                                    capture_output=True, text=True, timeout=2)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.stdout, "REFUSED\n")
+        self.assertEqual(result.stderr, "")
+
     def test_all_original_sources_and_shared_helpers_are_exact(self):
         manifest, raw, captured, dependencies = owner.load_inputs()
         self.assertEqual(len(captured), 25)
