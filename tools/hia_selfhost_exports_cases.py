@@ -125,14 +125,45 @@ end
     return result
 
 
+def compiler_word_document():
+    """Lower the two actual word helpers with their original compiler names.
+
+    Source order, signatures, scalar-call classification and authoring passes
+    are the same as the complete compiler. Only the unused function bodies
+    are omitted. Both helpers receive the complete ordinary Core checks;
+    this construction never returns or caches verified execution authority.
+    """
+    import ast
+    from tools import generate_hia_selfhost as author
+    nodes = ast.parse(author.source_program()).body
+    names = author._source_function_names(nodes)
+    signatures = {node.name: ([arg.annotation.id for arg in node.args.args],
+                             node.returns.id) for node in nodes}
+    total_calls = author.total_scalar_functions(nodes)
+    selected = [node for node in nodes if node.name in ('get', 'put')]
+    if len(selected) != 2 or {node.name for node in selected} != {'get', 'put'}:
+        raise ValueError('the actual compiler must define both word helpers exactly once')
+    functions = []
+    for node in selected:
+        builder = author.Builder(node, names, signatures, total_calls)
+        builder.statements(node.body)
+        functions.append({'name': names[node.name],
+            'params': [builder.param(value) for value in builder.params],
+            'returns': [builder.returns], 'effects': ['read', 'write', 'trap'],
+            'entry': 'b0', 'blocks': builder.blocks})
+    document = {'schema': author.AUTHORING_SCHEMA, 'module': 'selfhost',
+                'functions': functions}
+    return author.fold_authoring_constants(author.compact_authoring_cfg(document)), names
+
+
 def compiler_word_cases():
     """Exercise the actual authored word helpers, including ordered partial writes.
 
     Not a separately reimplemented optimized algorithm: helper bodies below are
-    selected from the exact compiler document before any successor is executed.
+    lowered from the actual source with the same names and authoring passes
+    as the complete compiler before any successor is executed.
     """
-    from tools.generate_hia_selfhost import document as compiler_document
-    compiler,names=compiler_document()
+    compiler,names=compiler_word_document()
     helpers=[copy.deepcopy(f) for f in compiler['functions'] if f['name'] in (names['get'],names['put'])]
     helper_wire=assembly({'schema':compiler['schema'],'module':'selfhost','functions':helpers})
     helper_wire=helper_wire[helper_wire.index(b'fn '):]

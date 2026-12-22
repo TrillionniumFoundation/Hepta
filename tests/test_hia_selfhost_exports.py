@@ -15,6 +15,33 @@ from tools.qualify_hia_selfhost import build_seed,compile_stage,invoke,INVALID,N
 
 
 class ExportSourceTests(unittest.TestCase):
+    def test_word_helper_subset_matches_complete_authored_compiler(self):
+        from tools.generate_hia_selfhost import document as compiler_document
+        from tools.hia_selfhost_exports_cases import compiler_word_document
+        complete, names = compiler_document()
+        selected, selected_names = compiler_word_document()
+        expected = {**complete, 'functions': [function for function in complete['functions']
+            if function['name'] in (names['get'], names['put'])]}
+        self.assertEqual(selected_names, names)
+        self.assertEqual(selected, expected)
+        self.assertEqual(assembly(selected), assembly(expected))
+
+    def test_word_helper_construction_only_lowers_the_two_used_bodies(self):
+        from unittest.mock import patch
+        from tools import generate_hia_selfhost as author
+        from tools.hia_selfhost_exports_cases import compiler_word_document
+        lower = author.Builder.statements
+        visited = []
+        def record(builder, statements):
+            visited.append(builder.node.name)
+            return lower(builder, statements)
+        with patch.object(author, 'document', side_effect=AssertionError('unused whole compiler construction')):
+            with patch.object(author.Builder, 'statements', record):
+                selected, names = compiler_word_document()
+        self.assertEqual(set(visited), {'get', 'put'})
+        self.assertEqual({function['name'] for function in selected['functions']},
+                         {names['get'], names['put']})
+
     def test_independent_Core_interfaces_values_and_complete_private_checks(self):
         checked=assemble_program(assembly(document()))
         for count in range(17):
