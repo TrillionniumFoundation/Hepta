@@ -24,7 +24,7 @@ def qualify(directory, compiler):
     from tools.hia_selfhost_chain_cases import cases
     from tools.hia_selfhost_chain_flow_cases import cases as flow_cases, refusals, profile_refusal_ids, expanded_name_cases as flow_name_cases
     from tools.hia_selfhost_parameter_cases import cases as parameter_cases, refusals as parameter_refusals, expanded_name_cases as parameter_name_cases
-    from tools.hia_selfhost_owned_elf_cases import reference
+    from tools.hia_selfhost_owned_elf_cases import reference_with_program
     from tools.qualify_hia_selfhost_owned_elf import inspect_owned_object
     from tools.qualify_hia_selfhost import compile_stage, invoke, observe_native_tool, INVALID, NO_SPACE
     directory, compiler = Path(directory), Path(compiler)
@@ -39,7 +39,7 @@ def qualify(directory, compiler):
         for case in [*cases(), *flow_cases(), *parameter_cases(), *flow_name_cases(), *parameter_name_cases()]:
             label, source = case["id"], case["source"].encode()
             (directory / (label + ".hepta")).write_bytes(source)
-            ref = reference(case)
+            checked, ref = reference_with_program(case)
             obj, compilation = compile_stage(directory, label + "-object", compiler, source, output_extension=".o")
             inspection = inspect_owned_object(obj.read_bytes())
             tools = [observe_native_tool(directory, label + "-readelf", "readelf", ["-W", "-h", "-S", "-s", "-r", obj])]
@@ -50,7 +50,6 @@ def qualify(directory, compiler):
                 raise AssertionError(tools)
             observed, output = invoke(directory, label + "-run", linked, b"", image_format="linked-selfhost",
                 capacity=8, workspace_size=0, output_initial=bytes([0xa5] * 8), observe_trap_writes=True)
-            checked = assemble_program(source)
             direct_image = emit_program_machine(checked, foreign_buffer_exports=(("f0", 1 << 20),))
             direct = directory / (label + "-direct.so")
             direct_build = compile_program_machine(direct_image, program=checked, output=direct, linker="ld")

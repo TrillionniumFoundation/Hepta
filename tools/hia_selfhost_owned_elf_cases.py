@@ -95,7 +95,12 @@ def historical_refusals():
     }
 
 
-def reference(case):
+def reference_with_program(case):
+    """Return this case's admitted Core and fresh VM observation together.
+
+    The Core is local to this invocation. Native emission and publication still
+    perform their own full verification; no cross-case admission is cached.
+    """
     from hepta.hia_agent_assembly import assemble_program
     from hepta.hia_program_runtime import _Machine, _Owner, _View, HIAProgramTrap, HIAProgramBudgetExceeded
     checked = assemble_program(case["source"])
@@ -121,7 +126,11 @@ def reference(case):
     else:
         assert report["status"] == "returned" and report["result"] == case["expected_result"], report
     assert report["external_output_hex"] == case["expected_output_hex"], report
-    return report
+    return checked, report
+
+
+def reference(case):
+    return reference_with_program(case)[1]
 
 
 def expanded_name_cases():

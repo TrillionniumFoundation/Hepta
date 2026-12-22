@@ -170,5 +170,60 @@ uint64_t f0(const void *input, uint64_t input_len, unsigned char *output,
             self.assertEqual(counters.stat().st_size, child.STATS_BYTES)
 
 
+class ChainReferenceHandoffTests(unittest.TestCase):
+    def test_same_case_has_one_admission_and_a_fresh_machine_per_call(self):
+        from unittest import mock
+        from hepta import hia_agent_assembly, hia_program_runtime
+        from hepta.hia_program import VerifiedProgram
+        from tools.hia_selfhost_owned_elf_cases import reference_with_program
+
+        case = next(row for row in cases() if row["id"] == "empty-query-and-pop")
+        machines = []
+        original_machine = hia_program_runtime._Machine
+
+        def fresh_machine(*args, **kwargs):
+            machine = original_machine(*args, **kwargs)
+            machines.append(machine)
+            return machine
+
+        with mock.patch.object(hia_agent_assembly, "assemble_program",
+                               wraps=hia_agent_assembly.assemble_program) as assemble:
+            with mock.patch.object(hia_program_runtime, "_Machine", side_effect=fresh_machine):
+                first, first_report = reference_with_program(case)
+                second, second_report = reference_with_program(case)
+        self.assertEqual(assemble.call_count, 2)
+        self.assertEqual(len(machines), 2)
+        self.assertIsNot(machines[0], machines[1])
+        self.assertIsInstance(first, VerifiedProgram)
+        self.assertEqual(first.canonical_bytes, second.canonical_bytes)
+        self.assertEqual(first_report, second_report)
+        self.assertEqual(first_report["program_sha256"], first.sha256)
+        self.assertEqual(first_report["input_sha256"], first.input_sha256)
+        self.assertEqual(first_report["result"], 1)
+        self.assertEqual(first_report["external_output_hex"], "a5" * 8)
+        self.assertEqual(first_report["resources"]["live_chain_nodes"], 0)
+        self.assertEqual(reference(case), first_report)
+
+    def test_trap_and_budget_reports_keep_the_legacy_dictionary_api(self):
+        from hepta.hia_program import VerifiedProgram
+        from tools.hia_selfhost_owned_elf_cases import cases as owned_cases, reference_with_program
+
+        trap = next(row for row in cases() if row["id"] == "empty-head-read-0")
+        budget = next(row for row in owned_cases() if row.get("vm_budget_expected"))
+        for case, status, code in ((trap, "trapped", "bounds"),
+                                   (budget, "budget_exceeded", "heap")):
+            with self.subTest(case=case["id"]):
+                checked, report = reference_with_program(case)
+                self.assertIsInstance(checked, VerifiedProgram)
+                self.assertEqual(report["program_sha256"], checked.sha256)
+                self.assertEqual(report["status"], status)
+                self.assertEqual(report["error"]["code"], code)
+                self.assertEqual(report["external_output_hex"], case["expected_output_hex"])
+                legacy = reference(case)
+                self.assertIs(type(legacy), dict)
+                self.assertEqual(legacy, report)
+
+
+
 if __name__ == "__main__":
     unittest.main()
