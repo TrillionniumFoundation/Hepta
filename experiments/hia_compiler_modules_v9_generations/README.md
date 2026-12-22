@@ -31,7 +31,7 @@ and workspace is 16MiB. Every actual role capacity is retained in the report.
 Use explicit absolute canonical source paths and a fresh output directory
 outside the source checkout. Relative baseline roots, symlink aliases,
 noncanonical roots and output inside a source tree are rejected before mkdir.
-Run isolated, no-site, without bytecode writes or inherited HEPTA_/HIA_ selectors.
+Run this driver isolated, no-site, without bytecode writes or inherited HEPTA_/HIA_ selectors.
 
 Command shape:
 
@@ -108,7 +108,13 @@ native encoding re-emission, fresh worker replay, f0 resource-export refusal,
 shared/execution/adoption/rollback/slot refusals, 45-second process budget and
 original frozen context deadlines:
 
-    /usr/bin/python3 -I -S -B experiments/hia_compiler_modules_v9_generations/run_worker_qualification.py \
+Use an isolated configured Python environment with jsonschema available for
+this host observer. It checks its interpreter mode and Draft202012Validator
+dependency before creating observer output or dispatching any Worker call.
+The generation driver and native installation retain their no-site process
+protocol.
+
+    /absolute/observer-venv/bin/python -I -B experiments/hia_compiler_modules_v9_generations/run_worker_qualification.py \
       --manifest /absolute/new/m3-installation/installation-files/module-generation-manifest.json \
       --manifest-sha256 EXACT_M3_MANIFEST_SHA256 \
       --output /absolute/new/m3-worker-observation

@@ -10,6 +10,7 @@ import struct
 import sys
 import tempfile
 import unittest
+import venv
 from hepta import hia_module_compiler_v9_generation_producer as policy
 from hepta.hia_program_selfhost import SelfhostBuildRejected
 from experiments.hia_compiler_modules_v9_generations import run as generation
@@ -359,6 +360,49 @@ print(json.dumps({"identity": observed, "raw_porcelain": raw, "limits": limits,
                     "RLIMIT_AS": [256 << 20, 256 << 20], "RLIMIT_STACK": [8 << 20, 8 << 20]})
                 self.assertEqual((root / ".git/config").read_bytes(), config)
 
+
+
+
+    def test_real_worker_observer_entry_checks_mode_and_schema_dependency_before_dispatch(self):
+        installed = self.folder / "selected" / "installation-files"
+        installed.mkdir(parents=True)
+        manifest = installed / policy.MANIFEST_NAME
+        raw = b"{}\n"
+        manifest.write_bytes(raw)
+        manifest.chmod(0o600)
+        observer = policy.ROOT / "experiments/hia_compiler_modules_v9_generations/run_worker_qualification.py"
+        env = {"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C",
+               "PYTHONDONTWRITEBYTECODE": "1"}
+        def invoke(python, flags, label, extra_env=None):
+            output = self.folder / label
+            process = subprocess.run([str(python), *flags, str(observer),
+                "--manifest", str(manifest), "--manifest-sha256", sha256(raw).hexdigest(),
+                "--output", str(output)], cwd=self.folder, env={**env, **(extra_env or {})},
+                capture_output=True, text=True, timeout=20)
+            self.assertNotEqual(process.returncode, 0)
+            return process, output
+        # The actual configured dependency is imported before the deliberately
+        # invalid installation reaches the ordinary selector. No image or
+        # successful Worker observation is fabricated by this entry control.
+        process, output = invoke(sys.executable, ["-I", "-B"], "normal-site")
+        self.assertIn("closed explicit M3 development installation required", process.stderr)
+        self.assertEqual(sorted(p.name for p in output.iterdir()), ["inputs"])
+        self.assertEqual(list((output / "inputs").iterdir()), [])
+        empty = self.folder / "empty-observer-venv"
+        venv.EnvBuilder(with_pip=False, symlinks=True).create(empty)
+        cases = (
+            (sys.executable, ["-B"], "not-isolated", {}, "isolated normal-site no-bytecode observer"),
+            (sys.executable, ["-I", "-S", "-B"], "no-site", {}, "isolated normal-site no-bytecode observer"),
+            (sys.executable, ["-I", "-B"], "ambient", {"HIA_OBSERVER_CONTROL": "refuse"},
+             "isolated normal-site no-bytecode observer"),
+            (empty / "bin/python", ["-I", "-B"], "missing-jsonschema", {},
+             "jsonschema Draft202012Validator and its dependencies are required before any worker dispatch"),
+        )
+        for python, flags, label, extra_env, error in cases:
+            with self.subTest(label=label):
+                process, output = invoke(python, flags, label, extra_env)
+                self.assertIn(error, process.stderr)
+                self.assertFalse(output.exists())
 
 
 if __name__ == "__main__":
