@@ -15,7 +15,7 @@ import tempfile
 
 from .hia_agent_contract import installation_manifest
 from .hia_agent_store import decode_data, keys, reject, stable_read, wire
-from .hia_program import verify_program
+from .hia_program import HIAProgramRejected, verify_program
 from .hia_typed_workspace_producer import (
     PROFILE, INSTALLED_BINDING_SCHEMA, INSTALLED_BUILD_SCHEMA, SOURCE_SCOPE,
     MODULE_OBJECT_PROFILE, TARGET, selected_typed_workspace_producer,
@@ -102,8 +102,14 @@ def create_candidate(service, args):
         reject("E_HIA_TYPED_WORKSPACE_PROFILE",
                "the selected Typed producer admits only explicit workspace imports")
     raw, _ = service.store.get(change["source"], kind="input")
-    program, graph, binding = producer.admit_workspace(
-        raw, entry=context["typed_workspace_entry"])
+    try:
+        program, graph, binding = producer.admit_workspace(
+            raw, entry=context["typed_workspace_entry"])
+    except HIAProgramRejected as exc:
+        from .hia_diagnostics import core_rejection
+        exc.pending_core_diagnostic = core_rejection(
+            exc, raw, source_artifact=change["source"], source_format=change["format"])
+        raise
     binding = _json(binding)
     if binding != current_binding(service, context):
         reject("E_HIA_RECEIPT_BINDING", "Typed workspace admission installation differs")

@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import struct
 from .hia_json_preflight_native import NativeHiaJsonImage,_installed_json_image
+from .hia_core_diagnostic_protocol import diagnostic_scratch_bytes, decode_diagnostic
 
 from .hia_json_preflight_native import _source_resource_path
 
@@ -36,14 +37,14 @@ def scratch_sizes(size):
     # preflight stack even when submitted JSON is a one-node wrong-kind root.
     arena=max(128+(MAX_DEPTH+1)*32,64+bound*56+size)
     state=max(128+slots*24+MAX_BLOCKS*40,128+(MAX_DEPTH+1)*48)
-    return state,arena
+    return state+diagnostic_scratch_bytes(size),arena
 
 
 class NativeFunctionShape(NativeHiaJsonImage):
-    def status(self,wire,*,recursive_chain=False,parameter_loan_returns=False):
+    def _result(self,wire,*,recursive_chain=False,parameter_loan_returns=False):
         if type(wire) is not bytes or type(recursive_chain) is not bool or type(parameter_loan_returns) is not bool:
             raise TypeError('exact JSON bytes and explicit boolean schema features required')
-        if len(wire)>MAX_BYTES:return 0xfffffffe
+        if len(wire)>MAX_BYTES:return 0xfffffffe,None,()
         state_size,arena_size=scratch_sizes(len(wire))
         source=ctypes.create_string_buffer(wire,max(1,len(wire)))
         state=ctypes.create_string_buffer(state_size)
@@ -51,13 +52,19 @@ class NativeFunctionShape(NativeHiaJsonImage):
         struct.pack_into('<Q',arena,40,int(recursive_chain)+2*int(parameter_loan_returns))
         result=self._entry(source,len(wire),state,state_size,arena,arena_size)
         if result not in {0,0xfffffffd,*ERROR_CODES}:raise RuntimeError('invalid native shape result')
-        return result
+        if result==0xfffffffd:return result,None,()
+        location,related=decode_diagnostic(state,arena,len(wire),result,function_only=True)
+        return result,location,related
+
+    def status(self,wire,**features):
+        return self._result(wire,**features)[0]
 
     def admit(self,wire,**features):
         from .hia_program import HIAProgramRejected
-        result=self.status(wire,**features)
+        result,location,related=self._result(wire,**features)
         if result==0xfffffffd:raise RuntimeError('native shape scratch/ABI refusal')
-        if result:raise HIAProgramRejected('native function declaration/SSA/CFG rejected',ERROR_CODES[result])
+        if result:raise HIAProgramRejected('native function declaration/SSA/CFG rejected',ERROR_CODES[result],
+                                          location=location,related_values=related)
 
 
 def installed_function_shape(path):

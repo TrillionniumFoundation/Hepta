@@ -1128,7 +1128,7 @@ jobs:
           HEPTA_HIA_WORKER_ARTIFACT_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_WORKER_ARTIFACT_EVIDENCE: ${{ runner.temp }}/hia-worker-artifact
       - name: Native whole primitive Core admission and body resource flow
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_core_admission_native
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_core_admission_native tests.test_hia_native_structural_diagnostics
         env:
           HEPTA_HIA_CORE_ADMISSION_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
       - name: Standalone native complete Core admission CLI

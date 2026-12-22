@@ -62,6 +62,8 @@ def _admit_raw_core_artifact(raw, ref, caller):
             # same exception class also represents runtime and proof failures.
             if not hasattr(exc, "phase"):
                 exc.phase = "core_verification"
+            from .hia_diagnostics import core_rejection
+            exc.pending_core_diagnostic = core_rejection(exc, raw, source_artifact=ref)
             raise
 
     if not core_json_arm64_composition_selected():
@@ -991,6 +993,9 @@ class HIAAgentService:
             # existing details reference is readable and durably replayable.
             from .hia_diagnostics import publish_assembly_rejection
             details = publish_assembly_rejection(self.store, exc.pending_assembly_diagnostic)
+        elif getattr(exc, "pending_core_diagnostic", None) is not None:
+            from .hia_diagnostics import publish_assembly_rejection
+            details = publish_assembly_rejection(self.store, exc.pending_core_diagnostic)
         return {"contract_version": VERSION, "request_id": request_id, "status": "rejected",
             "error": {"code": code[:128], "phase": getattr(exc, "phase", "admission"),
                 "message": str(exc)[:4096] or type(exc).__name__,
