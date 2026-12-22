@@ -424,6 +424,12 @@ def link_module_workspace(workspace, *, native, target):
     return link(workspace, native=native, target=target)
 
 
+def link_module_workspace_with_map(raw, *, native, target, source_name="<memory>"):
+    """Link the original module wire once and map linked IDs to its JSON spans."""
+    from .hia_module_source_map import link_module_workspace_with_map as link
+    return link(raw, native=native, target=target, source_name=source_name)
+
+
 def build_module_workspace(workspace, output, *, native, target, **options):
     """Build the exact interface-checked linked Core with the direct backend."""
     from .hia_module_interface import build_module_workspace as build

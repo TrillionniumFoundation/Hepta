@@ -79,6 +79,7 @@ def _targets(targets):
 
 def module_interface_profile():
     """Describe this explicit API; discovery never admits an interface or image."""
+    from .hia_module_source_map import module_source_map_profile
     return {
         "profile": "hia.module-interface.native-graph.v1",
         "interface_schema": INTERFACE_SCHEMA, "workspace_schema": WORKSPACE_SCHEMA,
@@ -90,6 +91,7 @@ def module_interface_profile():
         "compatibility": "exact types, effect set and returned-loan positions",
         "adapter": "explicit deterministic wrapper-to-core-workspace.v1; old wire unchanged",
         "link_api": "hepta.hia_core_api.link_module_workspace",
+        "source_maps": module_source_map_profile(),
         "build_api": "hepta.hia_core_api.build_module_workspace",
         "build_backend": "native", "kinds": ["object", "shared"],
         "native_graph_required": True, "whole_linked_core_admission_required": True,
@@ -325,6 +327,11 @@ def link_module_workspace(workspace, *, native, target):
     """
     _target(target)
     legacy, required, raw = _adapt_typed(workspace, target)
+    return _link_adapted_workspace(legacy, required, raw, native=native, target=target)
+
+
+def _link_adapted_workspace(legacy, required, raw, *, native, target):
+    """One shared linking/admission path, also used by source-map callers."""
     document, checked, graph, targets = _resolve(legacy, native)
     actual, bindings = _resolved_interfaces(document, checked, graph, targets, target)
     for declared, observed in zip(required, actual):

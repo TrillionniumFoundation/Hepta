@@ -114,6 +114,14 @@ def render_language_reference():
         + modules["MCP_producer"]["input_format"]
         + " for its explicit primitive-v8 scalar subset and unexecuted ELF output. "
         "See HIA_MODULE_INTERFACES.md.",
+        "", "### Original module source positions", "",
+        "The mapped SDK uses that same link invocation. Global function, block and value "
+        "paths point to original wrapper tokens, with source namespaces and related loan positions.",
+        "", "| Property | Implemented contract |", "| --- | --- |"]
+    for key, value in modules["source_maps"].items():
+        encoded = json.dumps(value, ensure_ascii=False, sort_keys=True).replace("|", "\\|")
+        lines.append("| " + key + " | " + encoded + " |")
+    lines += [
         "", "## Agent tools", "",
         "Exact application schemas are generated in HIA_MCP_SCHEMA_PROJECTION.json. "
         "hia_describe exposes the registry as an immutable language resource.", "",

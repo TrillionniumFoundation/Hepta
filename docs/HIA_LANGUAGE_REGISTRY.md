@@ -81,6 +81,30 @@ The same native graph resolves imports. Declared parameter/result types, effects
 
 Targets: x86_64-unknown-linux-gnu. The explicit Core API is available. The operator-selected Typed scalar MCP producer also accepts module-workspace-json.v1 for its explicit primitive-v8 scalar subset and unexecuted ELF output. See HIA_MODULE_INTERFACES.md.
 
+### Original module source positions
+
+The mapped SDK uses that same link invocation. Global function, block and value paths point to original wrapper tokens, with source namespaces and related loan positions.
+
+| Property | Implemented contract |
+| --- | --- |
+| canonical_core_changed | false |
+| closed_core_intake_supported | false |
+| function_ids | "linked Core array indexes and actual linked names" |
+| generated_module_name_has_single_source_token | false |
+| index_schema | "hepta.hia.module-source-map-index.v1" |
+| mapping_grants_admission | false |
+| max_wrapper_bytes | 8388608 |
+| max_wrapper_depth | 64 |
+| max_wrapper_nodes | 262144 |
+| mcp_typed_producer_map_enabled | false |
+| name_resolution | "the same existing native module graph invocation" |
+| node_kinds | ["program", "module", "function", "block", "instruction", "terminator", "value_definition", "value_use", "call_target"] |
+| related_loan_positions | true |
+| schema | "hepta.hia.module-source-map.v1" |
+| sdk_entry | "hepta.hia_core_api.link_module_workspace_with_map" |
+| source_format | "module-workspace-json.v1" |
+| source_paths | "original module wrapper JSON pointers" |
+
 ## Agent tools
 
 Exact application schemas are generated in HIA_MCP_SCHEMA_PROJECTION.json. hia_describe exposes the registry as an immutable language resource.

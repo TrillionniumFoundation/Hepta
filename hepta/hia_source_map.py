@@ -126,7 +126,8 @@ def publish_source_map(store, mapping):
     pages, nodes = [], []
     limit = 256 * 1024
     schemas = {'hepta.hia.assembly-source-map.v1': 'hepta.hia.assembly-source-map',
-               'hepta.hia.core-source-map.v1': 'hepta.hia.core-source-map'}
+               'hepta.hia.core-source-map.v1': 'hepta.hia.core-source-map',
+               'hepta.hia.module-source-map.v1': 'hepta.hia.module-source-map'}
     if mapping.get('schema') not in schemas:
         raise ValueError('unknown source-map schema')
     schema = schemas[mapping['schema']]

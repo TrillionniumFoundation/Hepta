@@ -10,6 +10,7 @@ The lazy entries in hepta.hia_core_api are:
 - validate_module_interface(program, interface): compare an explicit contract with the actual admitted module.
 - adapt_workspace_interfaces(workspace, native=..., target=...): deterministically adapt the unchanged legacy workspace into a typed wrapper using the actual native graph's resolved providers.
 - link_module_workspace(workspace, native=..., target=...): validate wrapper contracts against the same native graph observation, materialize the linked Core through the original implementation and require whole-Core admission.
+- link_module_workspace_with_map(raw, native=..., target=..., source_name=...): accept immutable original wrapper bytes and return the same admitted Core and link receipt, plus original JSON source positions.
 - build_module_workspace(workspace, output, native=..., target=..., ...): build the exact admitted linked Core with the existing direct backend.
 
 The selected native graph is an explicit NativeCoreModuleGraph instance with its existing byte-identity checks. This layer does not infer a trusted native selection from an interface record.
@@ -57,3 +58,17 @@ NativeModuleInterfaceTests builds the unchanged HIA native module graph through 
 Native tests cover old/new wire equivalence, one observed graph run, namespace and import/export checks, target rejection before effects, actual call type/effect rejection, direct object/shared output and valid cross-module returned-loan behavior in v8 and v9. One optimized-Core alias test also needs pinned Z3 4.15.4. Native execution uses small arithmetic or correctly bounded borrowed-buffer examples. The current-cold Typed Agent tests separately exercise explicit module contracts through public requests and an installed one-request worker, including original source/projection retention, actual byte owners, refusal before emission and exact replay.
 
 These records are typed compatibility evidence, not executable authorization tokens, machine proofs or claims of absolute safety.
+
+## Original module source positions
+
+The mapped SDK shares the ordinary link implementation. It captures original immutable UTF-8 bytes, obtains positions through the explicitly selected position route and calls the existing module graph exactly once. The graph's original function inventory supplies the source module, source function and actual linked name. No second resolver reconstructs imports. The map binds the original wrapper, linked canonical Core, target and original native graph input, result and image.
+
+The `hepta.hia.module-source-map.v1` nodes retain global linked function indexes, block IDs, value definitions and uses, terminators and resolved call targets. Each node has the original wrapper JSON pointer, UTF-8 byte range, one-based Unicode line and column, namespace and source function where applicable. A renamed internal function still points to its original function-name token. A resolved call points to the original alias token while recording the actual linked target. The synthesized `core_workspace` module records all original namespace tokens rather than claiming one source spelling.
+
+Whole-Core refusals retain their original error code, message and structural context. When the same materialization has a source origin, the mapped SDK adds the exact original position and related loan definitions. It does not rerun the graph or verifier to manufacture a successful map after refusal. Syntax, graph or target failures keep their own rejection semantics; a failed location binding never replaces a Core error with acceptance.
+
+The shared source-map publisher supports complete module-map pages with a 256 KiB bound including JSON framing. Mapping leaves canonical Core and the ordinary link receipt unchanged. This mapped SDK does not add a native component to the existing three-owner Typed MCP profile; that producer's module-map publication remains separately scoped work.
+
+The explicit position profile bounds the complete wrapper to 8 MiB, 262144 JSON nodes and depth 64. These are original-input limits, including wrapper nesting. A selected closed six-owner Core intake is refused before any extra position owner or graph entry. Its ordinary Core source-position lifecycle is a separate profile.
+
+`ModuleSourceMapSourceTests` covers explicit selection refusal, detached discovery, changed origin/body rejection and complete bounded pagination. `ModuleSourceMapNativeTests` compiles and uses actual HIA graph and JSON-position images, checks one graph invocation per mapped link, original escaped-key/CRLF tokens, function-name collisions, primitive versions, returned loans and original SSA/loan refusals. These are functional native component observations, separate from cold build, installed Typed MCP and product qualification.
