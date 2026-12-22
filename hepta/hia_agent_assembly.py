@@ -469,6 +469,18 @@ def _native_assembly_selection():
     return selected
 
 
+def _native_assembly_renderer_selection():
+    if 'HEPTA_HIA_ASSEMBLY_RENDERER_MANIFEST' not in os.environ:
+        return None
+    from .hia_assembly_renderer_native import selected_renderer
+    selected = selected_renderer()
+    if MAX_SOURCE_BYTES != 1048576 or CORE_SCHEMAS != frozenset(
+            'hepta.hia.program.v'+str(v) for v in (6, 7, 8, 9)):
+        raise HIAAssemblyRejected('selected native renderer has a fixed representation profile',
+                                  'E_HIA_ASSEMBLY_PROFILE', phase='representation')
+    return selected
+
+
 def _assemble_native(source, source_name, frontend):
     from .hia_diagnostics import bind_assembly_diagnostic
     from .hia_source_map import _source_name, source_map_document
@@ -582,10 +594,16 @@ def render_assembly(document) -> str:
     if checked.structured_bytes is not None or data["schema"] not in CORE_SCHEMAS:
         raise HIAAssemblyRejected("render requires explicit primitive v6/v7/v8/v9 Core; use the existing adapter first",
                                   "E_HIA_ASSEMBLY_PROFILE", phase="representation")
-    rendered = _render_assembly_document(data)
+    native = _native_assembly_renderer_selection()
+    if native is None:
+        rendered = _render_assembly_document(data)
+    else:
+        rendered = native.render(checked.canonical_bytes).decode('utf-8')
     if assemble_program(rendered).canonical_bytes != checked.canonical_bytes:
         raise HIAAssemblyRejected("renderer changed canonical Core", "E_HIA_ASSEMBLY_ROUNDTRIP",
                                   phase="representation")
+    if native is not None and _native_assembly_renderer_selection() is not native:
+        raise ValueError('native assembly renderer changed during round-trip admission')
     return rendered
 
 

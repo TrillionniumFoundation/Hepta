@@ -35,7 +35,8 @@ def _import_formats(tools):
 
 def _capability_layers(data):
     """Project existing declarations; no schema grants the next layer's scope."""
-    from .hia_assembly_native_profile import native_assembly_frontend_profile, native_assembly_core_profile
+    from .hia_assembly_native_profile import (native_assembly_frontend_profile,
+        native_assembly_core_profile, native_assembly_renderer_profile)
     grammar, builds = data["grammar"], data["build_profiles"]
     return {
         "schema": CAPABILITIES_SCHEMA,
@@ -49,6 +50,7 @@ def _capability_layers(data):
                 "native_compiler_text_contract": grammar["selfhost_compiler_text_input"]},
             "native_stdio": native_assembly_frontend_profile(),
             "native_assembly_core": native_assembly_core_profile(),
+            "native_assembly_renderer": native_assembly_renderer_profile(),
             "core_json": {"source_formats": ["core-json"],
                 "primitive_core_schemas": [row["schema"] for row in data["versions"]["primitive"]],
                 "composite_schemas": [row["schema"] for row in data["versions"]["composite_versions"]],
@@ -102,8 +104,9 @@ def selected_capabilities(*, registry, bodies, profiles, profile_artifacts,
     declarations = {name: {key: value for key, value in body.items()
                           if key not in {"implementation", "catalog_sha256"}}
                     for name, body in bodies.items() if name.startswith("validation")}
-    from .hia_agent_assembly import _native_assembly_selection
+    from .hia_agent_assembly import _native_assembly_selection, _native_assembly_renderer_selection
     selected_assembly = _native_assembly_selection()
+    selected_renderer = _native_assembly_renderer_selection()
     native_assembly_used = (selected_assembly is not None
                            and bool(set(source_formats) & set(grammar['accepted_headers'])))
     return _json_value({
@@ -115,6 +118,12 @@ def selected_capabilities(*, registry, bodies, profiles, profile_artifacts,
                 if set(source_formats) & set(grammar["accepted_headers"]) else [],
             "assembly_parser_owner": "hia-native" if native_assembly_used else "hosted-python",
             "native_assembly_core_selected": native_assembly_used,
+            "assembly_renderer_owner": "hia-native" if selected_renderer is not None else "hosted-python",
+            "native_assembly_renderer_selected": selected_renderer is not None,
+            "native_assembly_renderer_binding": ({"source_sha256": selected_renderer.admitted_source_sha256,
+                "image_sha256": selected_renderer.image_sha256,
+                "manifest_sha256": selected_renderer.admitted_manifest_sha256}
+                if selected_renderer is not None else None),
             "assembly_source_positions_owner": "hia-native" if native_assembly_used else "hosted-python",
             "assembly_position_presentation_owner": "hosted-python",
             "native_assembly_binding": ({"source_sha256": selected_assembly.admitted_source_sha256,

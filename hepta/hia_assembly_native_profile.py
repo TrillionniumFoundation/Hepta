@@ -50,3 +50,17 @@ def native_assembly_core_profile():
             'semantic_authority': 'existing independent whole-program Core verifier',
             'whole_worker_self_hosted': False, 'all_input_refinement_proved': False,
             'default_selected': False}
+
+
+def native_assembly_renderer_profile():
+    return {'schema': 'hepta.hia.assembly-renderer-profile.v1',
+            'source': 'examples/hia_bootstrap/assembly_renderer.hepta',
+            'core_schemas': ['hepta.hia.program.v'+str(v) for v in (6,7,8,9)],
+            'output_format': 'hia-asm.v1',
+            'selector': 'HEPTA_HIA_ASSEMBLY_RENDERER_MANIFEST',
+            'selection': 'operator-pinned native helper bundle',
+            'renderer_owner': 'hia-native', 'host_target': 'x86_64-unknown-linux-gnu',
+            'core_input_byte_limit': 8388608, 'assembly_output_byte_limit': 1048576,
+            'semantic_authority': 'independent whole-program Core admission and exact round trip',
+            'machine_output_abi_granted': False, 'default_selected': False,
+            'whole_worker_self_hosted': False, 'all_input_refinement_proved': False}
