@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import base64
 from hashlib import sha256
+import importlib
 import json
 import os
 from pathlib import Path
@@ -35,6 +36,7 @@ MANIFEST_PIN={'bytes':8375,'sha256':'cc9418b951828da3aeb92c10a70e08e7407fdf667e7
 ENV={'PATH':'','LANG':'C','LC_ALL':'C','TZ':'UTC'}
 CAPACITY=8<<20
 FALSE_BOUNDARIES=current.FALSE_BOUNDARIES
+ENTRY_MODULES=('tools.hia_native_adapter_binding','tools.qualify_hia_selfhost_cli')
 EXTENSIONS=tuple(sorted(set(read_set.EXTENSIONS)|set(capsule.EXTENSIONS)|{
     'experiments/hia_native_worker_read_recovery_v1/qualify_current_read_worker.py',
     'experiments/hia_native_worker_read_recovery_v1/READ_WORKER_INPUTS.json',
@@ -75,6 +77,13 @@ def load_inputs():
                 value['physical_files'][name],'capsule/installed physical projection differs')
     return value,raw
 
+def entry_modules():
+    modules={name:importlib.import_module(name) for name in ENTRY_MODULES}
+    for name,module in modules.items():
+        require(getattr(module,'__file__',None)==str(ROOT/(name.replace('.','/')+'.py')),
+                'native Read public helper came from a foreign source: '+name)
+    return modules
+
 def snapshot():
     baseline,base_raw=current.load_manifest()
     before=current.capture_core(ROOT,baseline)
@@ -84,6 +93,7 @@ def snapshot():
     frozen={name:admission.pin(admission.read_regular(ROOT/name)) for name in EXTENSIONS}
     from tools import hia_selfhost_process_owner
     from hepta import hia_module_compiler_v9_producer
+    entry_modules()
     loaded=inventory.imported_sources(baseline,frozen)
     return baseline,base_raw,before,manifest,raw,frozen,loaded
 
@@ -102,6 +112,7 @@ def preflight():
         'complete_core_snapshot':admission.pin(canonical(state[2])),
         'role_names':state[3]['role_names'],'physical_files':27,'native_target_entries':0,
         'budgets':state[3]['budgets'],'loaded_repository_sources':state[6],
+        'entry_modules':list(ENTRY_MODULES),
         **{key:False for key in FALSE_BOUNDARIES}}
 
 def admit_capsule_report(proof,manifest):

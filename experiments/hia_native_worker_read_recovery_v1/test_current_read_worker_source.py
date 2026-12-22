@@ -19,6 +19,26 @@ class CurrentNativeReadWorkerSourceTests(unittest.TestCase):
         self.assertEqual(value['catalog'],q.current.CATALOG)
         self.assertTrue(all(value[k] is False for k in q.FALSE_BOUNDARIES))
 
+    def test_public_launcher_verification_preserves_frozen_import_set(self):
+        fixture=json.loads(q.admission.read_regular(q.HERE/'READ_WORKER_ORIGINAL_FIXTURES.json'))
+        row=fixture['original_files']['installed-hia-agent-read-launcher']
+        binary=zlib.decompress(base64.b64decode(row['data'],validate=True))
+        self.assertEqual(q.admission.pin(binary),{k:row[k] for k in ('bytes','sha256')})
+        state=q.snapshot()
+        authority=binary[q.capsule.launcher.HEADER_SIZE+q.capsule.launcher.PLATFORM['bytes']:]
+        with patch.object(q.subprocess,'run',side_effect=AssertionError('native forbidden')):
+            result=q.capsule.launcher.verify_launcher(binary,authority)
+            q.recheck_sources(state)
+        self.assertEqual(result['sha256'],row['sha256'])
+        self.assertEqual(q.inventory.imported_sources(state[0],state[5]),state[6])
+        for name in q.ENTRY_MODULES:
+            self.assertIn(name.replace('.','/')+'.py',state[6])
+
+    def test_public_helper_foreign_origin_is_rejected(self):
+        from types import SimpleNamespace
+        with patch.object(q.importlib,'import_module',return_value=SimpleNamespace(__file__='/foreign')):
+            with self.assertRaises(q.admission.SourceRefused):q.entry_modules()
+
     def test_current_manifest_and_finite_tool_boundary(self):
         value,raw=q.load_inputs()
         self.assertEqual(q.admission.pin(raw),q.MANIFEST_PIN)
@@ -33,8 +53,8 @@ class CurrentNativeReadWorkerSourceTests(unittest.TestCase):
 
     def test_original_f19_bytes_and_all_31_rows(self):
         raw=q.admission.read_regular(q.HERE/'READ_WORKER_ORIGINAL_FIXTURES.json')
-        self.assertEqual(q.admission.pin(raw),{'bytes':17932,
-            'sha256':'ccfbc7eb8e8743e11115d4fb7be268e180977ae795fe29ed426c7f6ce9d99fdd'})
+        self.assertEqual(q.admission.pin(raw),{'bytes':35166,
+            'sha256':'0f96a3160e3d6d85a8ff5321faaa5cb4b4375233e996dadda501bf96fb84a8fc'})
         fixture=json.loads(raw);manifest,_=q.load_inputs();decoded={}
         for name,row in fixture['original_files'].items():
             self.assertEqual(row['encoding'],'base64-zlib')
