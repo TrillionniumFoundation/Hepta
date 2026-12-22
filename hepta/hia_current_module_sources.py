@@ -8,7 +8,8 @@ DIRECTORIES = ("hepta", "tools", "experiments/hia_compiler_modules_v4",
     "experiments/hia_compiler_modules_v5", "experiments/hia_compiler_modules_v5_workspace",
     "experiments/hia_compiler_modules_v5_install", "experiments/hia_compiler_modules_v5_worker",
     "experiments/hia_compiler_owners_modular",
-    "experiments/hia_word64_consumers", "experiments/hia_compiler_modules_v9_worker")
+    "experiments/hia_word64_consumers", "experiments/hia_compiler_modules_v9_worker",
+    "experiments/hia_compiler_modules_v9_generations")
 
 EXTRA = (
     "examples/hia_bootstrap/selfhost.hepta",
@@ -22,6 +23,9 @@ EXTRA = (
     "experiments/hia_compiler_modules_v5/sources/compiler_module_v5_linker.hepta",
     "experiments/hia_compiler_modules_v5_install/bridge_packer.hepta",
     "experiments/hia_compiler_modules_v9_worker/README.md",
+    "experiments/hia_compiler_modules_v9_generations/README.md",
+    "tests/test_hia_module_compiler_v9_generations.py",
+    "tests/test_hia_module_compiler_v9_generation_installation.py",
     "tests/hia_borrowed_cfg_owned_adapter.py",
     "tests/test_hia_module_compiler_v9_producer.py",
     "tests/test_hia_module_compiler_v9_core_producer.py",

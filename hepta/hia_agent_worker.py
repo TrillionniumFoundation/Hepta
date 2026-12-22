@@ -33,7 +33,8 @@ def main(argv=None):
     parser.add_argument("--selfhost-module-profile",
                         choices=("module-built-classic-object-development-v1",
                                  "module-built-classic-v9-object-development-v1",
-                                 "module-built-classic-v9-native-core-object-development-v1"))
+                                 "module-built-classic-v9-native-core-object-development-v1",
+                                 "module-built-classic-v9-generational-object-development-v1"))
     parser.add_argument("--selfhost-delivery-profile")
     parser.add_argument("--selfhost-execution-profile")
     from .hia_scalar_call_execution_scope import PROFILE as SCALAR_CALL_EXECUTION, scalar_call_execution_scope
@@ -196,7 +197,9 @@ def main(argv=None):
             # Import the repository-only experiment only on explicit selection.
             # The default worker and its existing cold-qualified paths retain
             # their original selector and exact manifest admission.
-            if args.selfhost_module_profile == "module-built-classic-v9-object-development-v1":
+            if args.selfhost_module_profile == "module-built-classic-v9-generational-object-development-v1":
+                from .hia_module_compiler_v9_generation_producer import module_compiler_v9_generation_scope as module_compiler_scope
+            elif args.selfhost_module_profile == "module-built-classic-v9-object-development-v1":
                 from .hia_module_compiler_v9_producer import module_compiler_v9_scope as module_compiler_scope
             else:
                 from .hia_module_compiler_producer import module_compiler_scope

@@ -105,7 +105,7 @@ def reconcile_owned(directory, observations):
     reconcile_calls(directory, observations, selection)
 
 
-def install_native(folder, linked, classic, image, abi, take):
+def install_native(folder, linked, classic, image, abi, take, *, observe=None):
     from experiments.hia_compiler_modules_v5_install.generate_bridge import MAGIC, template
     from tools.generate_hia_core_json_cli import MAGIC as CLI_MAGIC
     from hepta.hia_program_selfhost import _inspect_executable
@@ -113,7 +113,10 @@ def install_native(folder, linked, classic, image, abi, take):
     observations, paired, images = [], {}, {}
 
     def invoke(engine, name, source, capacity=LIMIT, workspace=LIMIT):
+        started = time.monotonic_ns() if observe is not None else None
         row, out, work = engine.invoke(name, source, b"\xa5" * capacity, bytes(workspace))
+        if observe is not None:
+            observe(row, started, time.monotonic_ns())
         observations.append(row)
         return row, out, work
 
