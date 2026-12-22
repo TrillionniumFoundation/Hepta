@@ -180,14 +180,24 @@ class CurrentNativeReadWorkerSourceTests(unittest.TestCase):
         exec(compile(ast.Module(body=[plan,event],type_ignores=[]),'original-artifact-query-api','exec'),scope)
         self.assertEqual(scope['_query_plan'](2),(5,2,1,'artifacts',63))
         self.assertEqual(scope['_query_plan'](3),(6,3,1,'artifacts',63))
-        completions=[];at=0
+        completions=[];row_boundaries=[];at=0
         while at<len(raw):
             if raw[at:at+8]==b'HIATXR01':at+=80;continue
             self.assertEqual(raw[at:at+8],b'HIAQRF01')
             words=struct.unpack_from('<8s7Q',raw,at);size=words[5]
             if words[1]==4:completions.append((at,at+64,size))
+            if words[1] in (1,3):row_boundaries.append((at,words[1]))
             at+=64+size
         self.assertEqual(len(completions),2)
+        self.assertEqual(len(row_boundaries),4)
+        for frame,kind in row_boundaries:
+            changed=bytearray(raw)
+            if kind==1:struct.pack_into('<Q',changed,frame+32,1)
+            else:
+                struct.pack_into('<Q',changed,frame+40,1)
+                changed[frame+64:frame+64]=b'x'
+            with self.subTest(row_boundary=kind,frame=frame),self.assertRaises(q.admission.SourceRefused):
+                q.store_replies(bytes(changed),[27,27,3],values,0,queries=[2,3])
         for query,(frame,body,size) in zip((2,3),completions):
             self.assertEqual(size,416)
             self.assertEqual(struct.unpack_from('<4Q',raw,body+384),(query,63,1,1))

@@ -262,7 +262,7 @@ def store_replies(raw,kinds,expected_rows,receipts,*,queries):
             body=raw[at+64:at+64+size]
             require(reserved==0 and len(body)==size,'native Store frame extent differs')
             if kind==1:
-                require(current_row is None and table==1 and rowid>0
+                require(current_row is None and table==1 and rowid>0 and offset==0
                         and size==128 and body[:8]==b'HIAIXLF1','artifact row start differs')
                 current_row=(table,rowid,bytearray())
             elif kind==2:
@@ -271,7 +271,7 @@ def store_replies(raw,kinds,expected_rows,receipts,*,queries):
                 current_row[2].extend(body)
             elif kind==3:
                 require(current_row is not None and (table,rowid)==current_row[:2]
-                        and offset==len(current_row[2]),'artifact row end differs')
+                        and offset==len(current_row[2]) and size==0,'artifact row end differs')
                 row=bytes(current_row[2])
                 require(len(row)>=176 and struct.unpack_from('<8s3Q',row)==
                         (b'HIAROW01',1,1,6),'artifact physical row shape differs')
