@@ -19,6 +19,29 @@ replay succeeds and every replayed output is current. Stale output or an author
 failure returns nonzero; the report retains the stage arguments, exit status and
 complete stdout/stderr of every author that ran.
 
+Before creating a temporary replay directory or invoking any author, the entry
+reads the explicit `jsonschema==...` requirements from the actual
+`.github/workflows/hia-core.yml` pip-install commands and compares them with
+`importlib.metadata.version('jsonschema')` in the current Python environment.
+Missing, non-exact or conflicting CI pins, a missing distribution, or a different
+installed version are refused. Repeated identical pins are accepted. Use the
+CI-pinned environment to regenerate the report; changing its recorded version
+without rerunning the original author does not satisfy this check.
+
+This first gate also starts the same Python executable with `-P` and without
+the ambient `PYTHONPATH` that authors will replace. It imports jsonschema and
+checks the actual version and absolute module location. A successful parent
+lookup cannot hide a different dependency in the author interpreter. The
+probe has a ten-second deadline and rejects nonzero exit, stderr, oversized,
+partial or noncanonical responses.
+
+A second gate runs after the private stage is created, before any author. It
+uses the exact author environment and checks that dependency version and module
+identity still match the first gate. The stage and each script-style author's
+import directory must not contain a shadowing `jsonschema` module or package.
+Failure leaves all original source files unchanged. This second check is
+explicitly after temporary-directory creation; neither check runs an author.
+
 ## Original author order
 
 The entry first checks its explicit `CORE_AUTHORS` tuple against the actual

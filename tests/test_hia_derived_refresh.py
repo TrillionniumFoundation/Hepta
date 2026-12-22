@@ -1,4 +1,5 @@
 """Read-only derived checks, explicit author closure, and concurrent-edit refusals."""
+import importlib.metadata
 from pathlib import Path
 import shutil
 import tempfile
@@ -65,6 +66,8 @@ class DerivedSourceMaintenanceTests(unittest.TestCase):
             records.append({'stage': 'controlled-earlier-author', 'returncode': 0})
             raise ValueError('controlled later author failed')
         with (patch.object(refresh, 'check_author_domain'),
+              patch.object(refresh, 'check_ci_dependencies'),
+              patch.object(refresh, 'check_staged_ci_dependencies'),
               patch.object(refresh, 'run_stage', side_effect=fail_after_write)):
             with self.assertRaisesRegex(ValueError, 'controlled later author failed'):
                 refresh.refresh(self.root, check=False, records=[])
@@ -202,6 +205,172 @@ class DerivedSourceMaintenanceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'outside the source checkout'):
                 refresh.refresh(self.root, check=True, records=[])
         self.assertEqual(refresh.stamp(self.root), before)
+
+    def dependency_workflow(self, commands):
+        workflow = self.root / '.github/workflows/hia-core.yml'
+        workflow.parent.mkdir(parents=True, exist_ok=True)
+        workflow.write_text('\n'.join(commands) + '\nfor component in '
+                            + ' '.join(refresh.CORE_AUTHORS) + '; do\n'
+                            + '  python -B -m "tools.generate_hia_$component"\n'
+                            + 'done\n')
+        workflow.chmod(0o644)
+        return workflow
+
+    def test_current_ci_pin_matches_actual_jsonschema_distribution(self):
+        refresh.check_ci_dependencies(ROOT)
+
+    def test_real_distribution_mismatch_refuses_before_temporary_creation_or_author(self):
+        actual = importlib.metadata.version('jsonschema')
+        expected = '4.19.2' if actual != '4.19.2' else '4.26.0'
+        workflow = self.dependency_workflow([
+            '      - run: python -m pip install jsonschema==' + expected])
+        original = (workflow.read_bytes(), refresh.stamp(workflow))
+        for check in (True, False):
+            with self.subTest(check=check):
+                records = []
+                with (patch.object(refresh, 'capture',
+                                   side_effect=AssertionError('capture before dependency admission')) as capture,
+                      patch.object(refresh.tempfile, 'gettempdir',
+                                   side_effect=AssertionError('temporary probe before dependency admission')) as probe,
+                      patch.object(refresh.tempfile, 'TemporaryDirectory',
+                                   side_effect=AssertionError('temporary creation before dependency admission')) as temporary,
+                      patch.object(refresh, 'run_stage',
+                                   side_effect=AssertionError('author before dependency admission')) as replay):
+                    with self.assertRaisesRegex(ValueError, 'requires CI jsonschema==' + expected):
+                        refresh.refresh(self.root, check=check, records=records)
+                    capture.assert_not_called()
+                    probe.assert_not_called()
+                    temporary.assert_not_called()
+                    replay.assert_not_called()
+                self.assertEqual(records, [])
+                self.assertEqual((workflow.read_bytes(), refresh.stamp(workflow)), original)
+                self.assert_original()
+
+    def test_missing_jsonschema_refuses_before_temporary_creation_or_author(self):
+        self.dependency_workflow(['      - run: python -m pip install jsonschema==4.26.0'])
+        with (patch.object(refresh.importlib.metadata, 'version',
+                           side_effect=refresh.importlib.metadata.PackageNotFoundError('jsonschema')),
+              patch.object(refresh.tempfile, 'TemporaryDirectory') as temporary,
+              patch.object(refresh, 'run_stage') as replay):
+            with self.assertRaisesRegex(ValueError, 'distribution is missing'):
+                refresh.refresh(self.root, check=True, records=[])
+            temporary.assert_not_called()
+            replay.assert_not_called()
+        self.assert_original()
+
+    def test_ci_dependency_pin_requires_actual_unambiguous_exact_install(self):
+        cases = (
+            [],
+            ['# run: python -m pip install jsonschema==4.26.0'],
+            ['      - run: echo python -m pip install jsonschema==4.26.0'],
+            ['      - run: python -m pip install wheel # jsonschema==4.26.0'],
+            ['      - run: python -m pip install jsonschema'],
+            ['      - run: python -m pip install jsonschema>=4.26.0'],
+            ['      - run: python -m pip install jsonschema==4.26.0',
+             '      - run: python -m pip install jsonschema==4.19.2'],
+        )
+        for commands in cases:
+            with self.subTest(commands=commands):
+                self.dependency_workflow(commands)
+                with patch.object(refresh.importlib.metadata, 'version') as version:
+                    with self.assertRaisesRegex(ValueError, 'CI jsonschema'):
+                        refresh.check_ci_dependencies(self.root)
+                    version.assert_not_called()
+        self.assert_original()
+
+    def test_repeated_equal_ci_dependency_pins_admit_the_actual_version(self):
+        self.dependency_workflow([
+            '        run: python -m pip install jsonschema==4.26.0',
+            '      - run: python -m pip install wheel==0.46.3 jsonschema==4.26.0',
+        ])
+        with (patch.object(refresh.importlib.metadata, 'version', return_value='4.26.0') as version,
+              patch.object(refresh, 'dependency_probe')):
+            refresh.check_ci_dependencies(self.root)
+            version.assert_called_once_with('jsonschema')
+        self.assert_original()
+
+    def probe_response(self, version='4.26.0', module_file='/installed/jsonschema/__init__.py'):
+        return (refresh.json.dumps({'schema': 'hepta.hia.derived-dependency-probe.v1',
+            'version': version, 'module_file': module_file},
+            sort_keys=True, separators=(',', ':')) + '\n').encode()
+
+    def test_parent_metadata_match_does_not_admit_a_different_author_dependency(self):
+        self.dependency_workflow(['      - run: python -m pip install jsonschema==4.26.0'])
+        child = refresh.subprocess.CompletedProcess([], 0, self.probe_response('4.19.2'), b'')
+        with (patch.object(refresh.importlib.metadata, 'version', return_value='4.26.0'),
+              patch.dict(refresh.os.environ, {'PYTHONPATH': '/ambient/site-packages'}),
+              patch.object(refresh.subprocess, 'run', return_value=child) as probe,
+              patch.object(refresh.tempfile, 'TemporaryDirectory') as temporary,
+              patch.object(refresh, 'run_stage') as replay):
+            with self.assertRaisesRegex(ValueError, 'author Python requires CI jsonschema==4.26.0'):
+                refresh.refresh(self.root, check=True, records=[])
+            self.assertNotIn('PYTHONPATH', probe.call_args.kwargs['env'])
+            self.assertEqual(probe.call_args.args[0][:3], [refresh.sys.executable, '-P', '-B'])
+            self.assertEqual(probe.call_args.kwargs['timeout'], 10)
+            temporary.assert_not_called()
+            replay.assert_not_called()
+        self.assert_original()
+
+    def test_author_dependency_probe_rejects_failed_partial_or_malformed_responses(self):
+        good = self.probe_response()
+        cases = (
+            refresh.subprocess.CompletedProcess([], False, good, b''),
+            refresh.subprocess.CompletedProcess([], 1, good, b''),
+            refresh.subprocess.CompletedProcess([], 0, good, b'unexpected stderr'),
+            refresh.subprocess.CompletedProcess([], 0, b'', b''),
+            refresh.subprocess.CompletedProcess([], 0, b'x' * 8193, b''),
+            refresh.subprocess.CompletedProcess([], 0, b'not JSON\n', b''),
+            refresh.subprocess.CompletedProcess([], 0, good + good, b''),
+            refresh.subprocess.CompletedProcess([], 0, self.probe_response(module_file='relative/path'), b''),
+        )
+        for child in cases:
+            with self.subTest(child=child):
+                with patch.object(refresh.subprocess, 'run', return_value=child):
+                    with self.assertRaisesRegex(ValueError, 'dependency probe'):
+                        refresh.dependency_probe('4.26.0', {})
+        timeout = refresh.subprocess.TimeoutExpired(['probe'], 10, output=b'partial', stderr=b'error')
+        with patch.object(refresh.subprocess, 'run', side_effect=timeout):
+            with self.assertRaisesRegex(ValueError, '10-second deadline') as raised:
+                refresh.dependency_probe('4.26.0', {})
+            self.assertIs(raised.exception.__cause__, timeout)
+        self.assert_original()
+
+    def test_captured_source_cannot_shadow_schema_dependency_before_authors(self):
+        stage, _ = self.stage()
+        for relative in ('jsonschema.py', 'tools/jsonschema.py', 'tests/jsonschema/__init__.py'):
+            with self.subTest(relative=relative):
+                shadow = stage / relative
+                shadow.parent.mkdir(parents=True, exist_ok=True)
+                shadow.write_text("raise AssertionError('shadow dependency executed')\n")
+                with patch.object(refresh, 'dependency_probe') as probe:
+                    with self.assertRaisesRegex(ValueError, 'shadows the jsonschema dependency'):
+                        refresh.check_staged_ci_dependencies(stage, {'version': '4.26.0'})
+                    probe.assert_not_called()
+                shadow.unlink()
+                if relative.endswith('/__init__.py'):
+                    shadow.parent.rmdir()
+        self.assert_original()
+
+    def test_actual_staged_dependency_matches_the_admitted_python_installation(self):
+        expected = refresh.check_ci_dependencies(ROOT)
+        stage, _ = self.stage()
+        refresh.check_staged_ci_dependencies(stage, expected)
+        changed = {**expected, 'module_file': '/different-installation/jsonschema/__init__.py'}
+        with self.assertRaisesRegex(ValueError, 'dependency identity differs'):
+            refresh.check_staged_ci_dependencies(stage, changed)
+        self.assert_original()
+
+    def test_staged_dependency_failure_precedes_every_original_author(self):
+        with (patch.object(refresh, 'check_author_domain'),
+              patch.object(refresh, 'check_ci_dependencies'),
+              patch.object(refresh, 'check_staged_ci_dependencies',
+                           side_effect=ValueError('controlled staged dependency failure')) as staged,
+              patch.object(refresh, 'run_stage') as replay):
+            with self.assertRaisesRegex(ValueError, 'controlled staged dependency failure'):
+                refresh.refresh(self.root, check=False, records=[])
+            staged.assert_called_once()
+            replay.assert_not_called()
+        self.assert_original()
 
     def test_existing_report_alias_refuses_without_overwriting_source(self):
         report = self.root.parent / 'report.json'

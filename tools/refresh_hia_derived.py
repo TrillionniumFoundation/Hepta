@@ -8,10 +8,13 @@ This is source maintenance, not a native, formal, installation or release gate.
 from __future__ import annotations
 
 import argparse
+import importlib.metadata
+import importlib.machinery
 import json
 import os
 from pathlib import Path
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -162,6 +165,95 @@ def check_author_domain(root):
             'core author domain is empty or contains duplicates')
 
 
+def check_ci_dependencies(root):
+    workflow = regular_bytes(root / '.github/workflows/hia-core.yml').decode()
+    commands = re.findall(
+        r'(?m)^\s*(?:-\s+)?(?:run:\s*)?python -m pip install ([^\r\n]+)$', workflow)
+    pins = []
+    for command in commands:
+        for requirement in shlex.split(command, comments=True):
+            if re.match(r'(?i)^jsonschema(?:$|[^a-z0-9_-])', requirement):
+                pin = re.fullmatch(r'jsonschema==([0-9]+(?:\.[0-9]+)+)', requirement)
+                require(pin is not None, 'original CI jsonschema dependency must have an exact version pin')
+                pins.append(pin[1])
+    require(pins and len(set(pins)) == 1,
+            'original CI jsonschema version pin is missing or inconsistent')
+    expected = pins[0]
+    try:
+        actual = importlib.metadata.version('jsonschema')
+    except importlib.metadata.PackageNotFoundError as error:
+        raise ValueError('source refresh requires CI jsonschema==' + expected + '; distribution is missing') from error
+    require(actual == expected,
+            'source refresh requires CI jsonschema==' + expected + '; installed version is ' + actual)
+    # Authors replace PYTHONPATH with their captured source. Do not accept a
+    # dependency supplied only by the ambient path that they will discard.
+    environment = dict(os.environ)
+    environment.pop('PYTHONPATH', None)
+    return dependency_probe(expected, environment)
+
+
+DEPENDENCY_PROBE = '''import importlib.metadata, json, jsonschema
+print(json.dumps({'schema': 'hepta.hia.derived-dependency-probe.v1',
+                  'version': importlib.metadata.version('jsonschema'),
+                  'module_file': jsonschema.__file__},
+                 sort_keys=True, separators=(',', ':')))
+'''
+
+
+def dependency_probe(expected, environment, *, cwd=None):
+    try:
+        result = subprocess.run([sys.executable, '-P', '-B', '-c', DEPENDENCY_PROBE],
+            cwd=cwd, env=environment, stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=10, check=False)
+    except subprocess.TimeoutExpired as error:
+        raise ValueError('author dependency probe exceeded its 10-second deadline') from error
+    require(type(result.returncode) is int and result.returncode == 0
+            and type(result.stderr) is bytes and result.stderr == b''
+            and type(result.stdout) is bytes and 0 < len(result.stdout) <= 8192,
+            'author dependency probe did not complete with a bounded clean response')
+    try:
+        result_value = json.loads(result.stdout)
+    except (ValueError, UnicodeError) as error:
+        raise ValueError('author dependency probe returned invalid JSON') from error
+    require(type(result_value) is dict
+            and set(result_value) == {'schema', 'version', 'module_file'}
+            and result_value['schema'] == 'hepta.hia.derived-dependency-probe.v1'
+            and type(result_value['version']) is str
+            and type(result_value['module_file']) is str
+            and len(result_value['module_file']) <= 4096
+            and Path(result_value['module_file']).is_absolute()
+            and result.stdout == (json.dumps(result_value, sort_keys=True,
+                separators=(',', ':')) + '\n').encode(),
+            'author dependency probe response differs from its exact protocol')
+    require(result_value['version'] == expected,
+            'author Python requires CI jsonschema==' + expected
+            + '; resolved version is ' + result_value['version'])
+    return result_value
+
+
+def author_environment(stage):
+    require(os.pathsep not in str(stage), 'replay stage contains a Python path separator')
+    environment = dict(os.environ)
+    environment['PYTHONPATH'] = str(stage)
+    for key in ('TMPDIR', 'TEMP', 'TMP'):
+        environment[key] = str(stage.parent.parent)
+    return environment
+
+
+def check_staged_ci_dependencies(stage, expected):
+    # Script-style authors also prepend tools/ or tests/. The dependency must
+    # resolve from the admitted Python installation under every author form.
+    roots = {stage}
+    roots.update((stage / args[0]).parent for _label, args in commands()
+                 if args[0].endswith('.py'))
+    for root in roots:
+        for suffix in ('', *importlib.machinery.all_suffixes()):
+            require(not os.path.lexists(root / ('jsonschema' + suffix)),
+                    'captured author source shadows the jsonschema dependency')
+    actual = dependency_probe(expected['version'], author_environment(stage), cwd=stage)
+    require(actual == expected, 'captured author dependency identity differs from the preflight')
+
+
 def commands():
     yield 'catalog', ('tools/generate_hia_agent_native_contract.py',)
     for component in CORE_AUTHORS:
@@ -177,13 +269,10 @@ def run_stage(stage, records):
     require(os.pathsep not in str(stage), 'replay stage contains a Python path separator')
     # Normalize the admitted parent before invoking existing authors, including
     # ones which use the stdlib's temporary-directory discovery internally.
-    environment = dict(os.environ)
     # Script-style authors start with stage/tools or stage/tests on sys.path.
     # Resolve their package imports from this captured source, never an
     # unrelated checkout inherited through the operator's PYTHONPATH.
-    environment['PYTHONPATH'] = str(stage)
-    for key in ('TMPDIR', 'TEMP', 'TMP'):
-        environment[key] = str(stage.parent.parent)
+    environment = author_environment(stage)
     for label, args in commands():
         print('Replaying ' + label, file=sys.stderr, flush=True)
         started = time.monotonic()
@@ -263,6 +352,7 @@ def refresh(root, *, check, records):
     require(temporary_parent.is_dir() and not temporary_parent.is_relative_to(root),
             'temporary replay must be outside the source checkout')
     check_author_domain(root)
+    dependencies = check_ci_dependencies(root)
     require(not any(key.startswith('HEPTA_HIA_') and key.endswith('_MANIFEST') for key in os.environ),
             'source refresh does not select a native execution profile')
     rows = capture(root)
@@ -276,6 +366,7 @@ def refresh(root, *, check, records):
                 path.write_bytes(captured[0]); path.chmod(0o644)
         staged_stamps = {name: stamp(stage / name) if captured is not None else None
                          for name, captured in rows.items()}
+        check_staged_ci_dependencies(stage, dependencies)
         run_stage(stage, records)
         outputs = expected_outputs(stage, rows, staged_stamps)
         changed = publish(root, rows, outputs, check=check)
