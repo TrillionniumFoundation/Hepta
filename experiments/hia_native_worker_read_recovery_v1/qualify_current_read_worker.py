@@ -15,10 +15,14 @@ import json
 import os
 from pathlib import Path
 import resource
+import selectors
+import signal
 import stat
 import struct
 import subprocess
 import sys
+import time
+import traceback
 
 ROOT=Path(__file__).resolve().parents[2]
 if __package__ in (None,''):
@@ -32,13 +36,22 @@ from experiments.hia_native_worker_release_recovery_v1 import source_admission a
 HERE=Path(__file__).resolve().parent
 PROFILE='current-a9f-native-read-worker-development-v1'
 SCHEMA='hepta.hia.current-native-read-worker-development.v1'
-MANIFEST_PIN={'bytes': 9540, 'sha256': 'a6b17cfab3cab90706fd8461a3a0d4d1201884fba317eb900f4609ca58156e37'}
+MANIFEST_PIN={'bytes': 9998, 'sha256': '68335c2baa0ee1f8db993a5c6a0ce2f89e505e1bba00e08c2f55b1dfe3c27c16'}
 ENV={'PATH':'','LANG':'C','LC_ALL':'C','TZ':'UTC'}
 CAPACITY=8<<20
 FILE_BYTES=(64<<20)+4096
 BUDGETS={'wall_seconds':20,'cleanup_seconds':3,'native_process_seconds':3,
          'CPU_seconds':10,'address_bytes':2<<30,'output_bytes':CAPACITY,
          'file_bytes':FILE_BYTES}
+PROCESS_BOUNDARY={
+    'protocol':'same-owner-inherited-admission-fd-exec.v1',
+    'deadline_start':'before-pipe-allocation-and-fork',
+    'deadline_nanoseconds':3000000000,
+    'child_source_check':'complete-current-core-and-frozen-extensions-before-exec',
+    'child_call_check':'original-request-capsule-and-all-27-installed-members',
+    'stdio':'three-real-pipes',
+    'completion':'original-child-waitpid-and-pipe-eof-before-deadline',
+}
 FALSE_BOUNDARIES=current.FALSE_BOUNDARIES
 ENTRY_MODULES=('tools.hia_native_adapter_binding','tools.qualify_hia_selfhost_cli')
 EXTENSIONS=tuple(sorted(set(read_set.EXTENSIONS)|set(capsule.EXTENSIONS)|{
@@ -102,6 +115,7 @@ def load_inputs():
                 'absolute_capsule_path','lowercase_capsule_sha256']
             and value.get('budgets')==BUDGETS
             and all(type(item) is int for item in value['budgets'].values())
+            and value.get('process_boundary')==PROCESS_BOUNDARY
             and value.get('file_resource_contract')==file_resource_contract()
             and all(value.get(key) is False for key in (*FALSE_BOUNDARIES,
                 'python_store_used','python_worker_used','runtime_provider_integrated')),
@@ -363,7 +377,11 @@ def expected_command(folder,request):
     return [program,state,installed,cap,selected]
 
 def load_call(folder,pin):
-    state=snapshot();manifest=state[3]
+    return admit_call(folder,pin,snapshot())
+
+def admit_call(folder,pin,state):
+    """Recheck each live call object against an already captured source domain."""
+    manifest=state[3]
     raw=read_file(Path(folder)/'request.json',pin,0o400,1<<20)
     request=json.loads(raw,object_pairs_hook=admission.unique_object)
     require(canonical(request)==raw and type(request) is dict and set(request)=={
@@ -397,8 +415,8 @@ def load_call(folder,pin):
     argv=expected_command(folder,request)
     return state,request,raw,argv
 
-def exec_call(folder,pin):
-    state,request,raw,argv=load_call(folder,pin)
+def exec_admitted_call(folder,pin,admitted,*,boundary=None):
+    state,request,raw,argv=admitted
     fd=None;primary=None
     try:
         fd=read_set.acquire(Path(request['locations']['installed'])/request['tool'],
@@ -419,6 +437,16 @@ def exec_call(folder,pin):
             'program_close_on_exec':True,'stdin_pipe':True,'stdout_pipe':True,'stderr_pipe':True,
             'source_after':True,'native_target_entries':0,'resource_limits':limits,
             'resource_budgets':request['budgets']}
+        if boundary is not None:
+            now=time.monotonic_ns()
+            require(type(boundary) is dict and set(boundary)=={'started_ns','deadline_ns'}
+                    and all(type(value) is int for value in boundary.values())
+                    and boundary['deadline_ns']-boundary['started_ns']==3000000000
+                    and boundary['started_ns']<=now<boundary['deadline_ns'],
+                    'original native deadline expired before exec')
+            entry.update(process_protocol=PROCESS_BOUNDARY['protocol'],
+                process_boundary=boundary,entry_monotonic_ns=now,
+                native_pid=os.getpid(),source_admission_inherited=True)
         save(Path(folder)/'entry-ready.json',canonical(entry),0o400)
         os.execve(fd,argv,ENV)
         raise admission.SourceRefused('native exec unexpectedly returned')
@@ -432,6 +460,142 @@ def exec_call(folder,pin):
                 if primary is not None:primary.add_note('native image close: '+repr(exc))
                 else:raise
 
+def exec_call(folder,pin):
+    """Keep the original explicit standalone admission entry available."""
+    return exec_admitted_call(folder,pin,load_call(folder,pin))
+
+def fork_exec_call(folder,pin,admitted,boundary):
+    """The fork inherits only the parent's checked source memory, never trust in paths."""
+    fresh=admit_call(folder,pin,admitted[0])
+    require(fresh[1:]==admitted[1:],'native call changed across fork')
+    return exec_admitted_call(folder,pin,fresh,boundary=boundary)
+
+def close_child_descriptors():
+    # Match close_fds=True before opening the checked native image. The list's
+    # own transient proc descriptor may already have closed when it is visited.
+    names=os.listdir('/proc/self/fd')
+    require(all(name.isascii() and name.isdecimal() for name in names),
+            'original process descriptor inventory is not numeric')
+    for descriptor in sorted({int(name) for name in names}):
+        if descriptor>2:
+            try:os.close(descriptor)
+            except OSError as exc:
+                if exc.errno!=9:raise
+
+def forked_process(folder,pin,admitted,data,command,timing,streams):
+    """Use one original 3-second deadline for fork, checks, exec, I/O and wait.
+
+    The existing 20+3 process owner still owns this observer and every direct
+    or adopted descendant. This helper reaps only its own freshly forked child;
+    it cannot claim that the complete owner or a Worker release has finished.
+    """
+    started=time.monotonic_ns();deadline=started+3000000000
+    timing.update(started_ns=started,deadline_ns=deadline,parent_pid=os.getpid(),
+                  child_pid=None,child_reaped=False)
+    descriptors=set();selector=None;child=None;status=None;primary=None
+    buffers={'stdout':bytearray(),'stderr':bytearray()}
+    try:
+        require(type(data) is bytes and len(data)<=CAPACITY,
+                'bounded original pipe input required')
+        require(len(os.listdir('/proc/self/task'))==1,
+                'inherited native admission requires its single-thread owner')
+        pipes=[]
+        for _ in range(3):
+            pair=os.pipe2(os.O_CLOEXEC);descriptors.update(pair);pipes.append(pair)
+        if time.monotonic_ns()>=deadline:
+            raise subprocess.TimeoutExpired(command,3,output=b'',stderr=b'')
+        child=os.fork()
+        if child==0:
+            try:
+                os.dup2(pipes[0][0],0);os.dup2(pipes[1][1],1);os.dup2(pipes[2][1],2)
+                close_child_descriptors()
+                os.chdir(folder)
+                fork_exec_call(folder,pin,admitted,{'started_ns':started,'deadline_ns':deadline})
+                raise admission.SourceRefused('native fork entry unexpectedly returned')
+            except BaseException:
+                diagnostic=traceback.format_exc().encode('utf-8','backslashreplace')[:1<<16]
+                try:os.write(2,diagnostic)
+                except BaseException:pass
+            os._exit(1)
+        timing.update(child_pid=child,fork_returned_ns=time.monotonic_ns())
+        for descriptor in (pipes[0][0],pipes[1][1],pipes[2][1]):
+            os.close(descriptor);descriptors.remove(descriptor)
+        selector=selectors.DefaultSelector()
+        positions={pipes[0][1]:0}
+        for descriptor,kind,event in ((pipes[0][1],'stdin',selectors.EVENT_WRITE),
+                (pipes[1][0],'stdout',selectors.EVENT_READ),(pipes[2][0],'stderr',selectors.EVENT_READ)):
+            os.set_blocking(descriptor,False)
+            if kind=='stdin' and not data:
+                os.close(descriptor);descriptors.remove(descriptor)
+            else:selector.register(descriptor,event,kind)
+        while True:
+            if status is None:
+                pid,observed=os.waitpid(child,os.WNOHANG)
+                if pid:
+                    require(pid==child,'native wait returned a different child')
+                    status=observed;timing.update(child_reaped=True,wait_status=status,
+                        child_reaped_ns=time.monotonic_ns())
+            now=time.monotonic_ns()
+            if now>=deadline:
+                raise subprocess.TimeoutExpired(command,3,output=bytes(buffers['stdout']),
+                                                 stderr=bytes(buffers['stderr']))
+            if status is not None and not selector.get_map():break
+            # Poll child ownership even when no pipe event is available. The
+            # original absolute deadline remains the upper bound for every wait.
+            for key,_ in selector.select(min((deadline-now)/1e9,0.01)):
+                descriptor,kind=key.fd,key.data;closed=False
+                if kind=='stdin':
+                    try:
+                        at=positions[descriptor]
+                        written=os.write(descriptor,data[at:at+4096])
+                        positions[descriptor]=at+written
+                        closed=positions[descriptor]==len(data)
+                    except BrokenPipeError:closed=True
+                    except BlockingIOError:continue
+                else:
+                    try:part=os.read(descriptor,65536)
+                    except BlockingIOError:continue
+                    closed=not part
+                    if part:
+                        buffers[kind].extend(part)
+                        require(len(buffers[kind])<=(CAPACITY if kind=='stdout' else 1<<16),
+                                'native pipe output exceeds bound')
+                if closed:
+                    selector.unregister(descriptor);os.close(descriptor);descriptors.remove(descriptor)
+        timing['completed_ns']=time.monotonic_ns()
+        require(timing['completed_ns']<deadline,'original native deadline expired at completion')
+        return subprocess.CompletedProcess(command,os.waitstatus_to_exitcode(status),
+                                           bytes(buffers['stdout']),bytes(buffers['stderr']))
+    except BaseException as exc:
+        primary=exc
+        if isinstance(exc,subprocess.TimeoutExpired):
+            exc.output=bytes(buffers['stdout']);exc.stderr=bytes(buffers['stderr'])
+        raise
+    finally:
+        errors=[]
+        try:streams.update(stdout=bytes(buffers['stdout']),stderr=bytes(buffers['stderr']))
+        except BaseException as exc:errors.append(('partial-stream-retention',exc))
+        if child is not None and child>0 and status is None:
+            try:os.kill(child,signal.SIGKILL)
+            except ProcessLookupError:pass
+            except BaseException as exc:errors.append(('original-child-kill',exc))
+            try:
+                pid,status=os.waitpid(child,0)
+                require(pid==child,'native cleanup reaped a different child')
+                timing.update(child_reaped=True,wait_status=status,child_reaped_ns=time.monotonic_ns())
+            except BaseException as exc:errors.append(('original-child-wait',exc))
+        if selector is not None:
+            try:selector.close()
+            except BaseException as exc:errors.append(('pipe-selector-close',exc))
+        for descriptor in sorted(descriptors):
+            try:os.close(descriptor)
+            except BaseException as exc:errors.append(('pipe-close',exc))
+        timing['observer_finished_ns']=time.monotonic_ns()
+        if errors:
+            detail='; '.join(stage+': '+repr(exc) for stage,exc in errors)
+            if primary is not None:primary.add_note('native fork cleanup: '+detail)
+            else:raise admission.SourceRefused(detail) from errors[0][1]
+
 def retain_process(folder,record,stdout,stderr,primary):
     errors=[]
     for name,raw in (('native.stdout.bin',stdout),('native.stderr.bin',stderr),
@@ -444,17 +608,16 @@ def retain_process(folder,record,stdout,stderr,primary):
         else:raise admission.SourceRefused(detail) from errors[0][1]
 
 def observe_call(folder,pin):
-    state,request,raw,_=load_call(folder,pin)
+    admitted=load_call(folder,pin)
+    state,request,raw,argv=admitted
     data=read_file(Path(folder)/'input.bin',request['input'],0o400,CAPACITY)
-    argv=[sys.executable,'-I','-B',str(Path(__file__).resolve()),'--exec-call',str(folder),
-          '--request-sha256',pin['sha256'],'--request-bytes',str(pin['bytes'])]
-    record={'schema':SCHEMA+'.process','case':request['case'],'request':pin,
+    timing={};streams={}
+    record={'schema':SCHEMA+'.fork-process','case':request['case'],'request':pin,
         'command':argv,'timeout_seconds':3,'environment':ENV,'completed':False,
-        'timed_out':False,'returncode':None}
+        'timed_out':False,'returncode':None,'process_boundary':PROCESS_BOUNDARY,'timing':timing}
     primary=None;stdout=stderr=b''
     try:
-        result=subprocess.run(argv,input=data,capture_output=True,check=False,
-                              timeout=3,cwd=folder,env=ENV,close_fds=True)
+        result=forked_process(folder,pin,admitted,data,argv,timing,streams)
         stdout,stderr=result.stdout,result.stderr
         record.update(completed=True,returncode=result.returncode)
         require(len(stdout)<=CAPACITY and len(stderr)<=1<<16,'native pipe output exceeds bound')
@@ -469,10 +632,29 @@ def observe_call(folder,pin):
         raise
     except BaseException as exc:
         primary=exc;record['error']=repr(exc)
+        stdout=streams.get('stdout',stdout);stderr=streams.get('stderr',stderr)
         raise
     finally:
         record['stdout']=admission.pin(stdout);record['stderr']=admission.pin(stderr)
         retain_process(folder,record,stdout,stderr,primary)
+
+def admit_fork_timing(process,owner):
+    timing=process.get('timing')
+    require(type(timing) is dict and set(timing)=={'started_ns','deadline_ns','parent_pid',
+            'child_pid','child_reaped','fork_returned_ns','wait_status','child_reaped_ns',
+            'completed_ns','observer_finished_ns'}
+            and timing['child_reaped'] is True
+            and all(type(value) is int for key,value in timing.items() if key!='child_reaped')
+            and timing['deadline_ns']-timing['started_ns']==3000000000
+            and 0<timing['started_ns']<=timing['fork_returned_ns']<=timing['completed_ns']
+            and timing['started_ns']<=timing['child_reaped_ns']<=timing['completed_ns']
+            and timing['completed_ns']<timing['deadline_ns']
+            and timing['completed_ns']<=timing['observer_finished_ns']
+            and timing['parent_pid']==owner.get('qualification_pid')
+            and timing['child_pid']>0 and timing['child_pid']!=timing['parent_pid']
+            and os.waitstatus_to_exitcode(timing['wait_status'])==process['returncode'],
+            'native original-child deadline or reap relation differs')
+    return timing
 
 def owned_call(output,case,mode,tool,data,inputs,state,calls,*,digest=None):
     from tools.hia_selfhost_process_owner import run_owned
@@ -518,24 +700,33 @@ def owned_call(output,case,mode,tool,data,inputs,state,calls,*,digest=None):
     stderr=observed(folder/'native.stderr.bin',maximum=1<<16)
     process_raw=observed(folder/'native-process.json',maximum=1<<20)
     process=json.loads(process_raw,object_pairs_hook=admission.unique_object)
-    native_observer=[sys.executable,'-I','-B',str(Path(__file__).resolve()),'--exec-call',
-        str(folder),'--request-sha256',pin['sha256'],'--request-bytes',str(pin['bytes'])]
+    native_command=expected_command(folder,request)
     entry_raw=observed(folder/'entry-ready.json',0o400,1<<20)
     entry=json.loads(entry_raw,object_pairs_hook=admission.unique_object)
-    require(canonical(process)==process_raw and process.get('schema')==SCHEMA+'.process'
+    require(canonical(process)==process_raw and process.get('schema')==SCHEMA+'.fork-process'
             and process.get('case')==case and process.get('request')==pin
             and process.get('completed') is True and process.get('timed_out') is False
             and type(process.get('returncode')) is int and process.get('source_after') is True
             and process.get('timeout_seconds')==3 and process.get('environment')==ENV
-            and process.get('command')==native_observer
+            and process.get('command')==native_command
+            and process.get('process_boundary')==PROCESS_BOUNDARY
             and process.get('stdout')==admission.pin(stdout)
             and process.get('stderr')==admission.pin(stderr),
             'native process original full pipe result differs')
+    timing=admit_fork_timing(process,owner)
     require(canonical(entry)==entry_raw and entry.get('schema')==SCHEMA+'.entry'
             and entry.get('case')==case and entry.get('request')==pin
             and entry.get('program')==request['program'] and entry.get('input')==request['input']
             and entry.get('command')==expected_command(folder,request)
             and entry.get('environment')==ENV and entry.get('source_after') is True
+            and entry.get('process_protocol')==PROCESS_BOUNDARY['protocol']
+            and entry.get('process_boundary')=={key:timing[key] for key in ('started_ns','deadline_ns')}
+            and type(entry.get('entry_monotonic_ns')) is int
+            and timing['started_ns']<=entry['entry_monotonic_ns']<=timing['child_reaped_ns']
+            and entry['entry_monotonic_ns']<timing['deadline_ns']
+            and type(entry.get('native_pid')) is int
+            and entry['native_pid']==timing['child_pid']
+            and entry.get('source_admission_inherited') is True
             and all(entry.get(k) is True for k in
                     ('program_close_on_exec','stdin_pipe','stdout_pipe','stderr_pipe')),
             'actual native entry/stdio binding differs')

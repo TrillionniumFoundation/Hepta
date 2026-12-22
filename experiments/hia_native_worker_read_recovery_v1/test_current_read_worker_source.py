@@ -1,6 +1,6 @@
 """Source-only controls for the installed native Read observation owner."""
 from __future__ import annotations
-import ast,base64,json,os,struct,subprocess,sys,tempfile,unittest,zlib
+import ast,base64,json,os,signal,stat,struct,subprocess,sys,tempfile,time,unittest,zlib
 from hashlib import sha256
 from pathlib import Path
 from unittest.mock import patch
@@ -98,6 +98,9 @@ class CurrentNativeReadWorkerSourceTests(unittest.TestCase):
             lambda d:d['budgets'].update(file_bytes=8<<20),
             lambda d:d['budgets'].update(file_bytes=q.FILE_BYTES+1),
             lambda d:d['budgets'].update(file_bytes=float(q.FILE_BYTES)),
+            lambda d:d['process_boundary'].update(protocol='legacy-python-reload'),
+            lambda d:d['process_boundary'].update(deadline_start='after-exec'),
+            lambda d:d['process_boundary'].update(deadline_nanoseconds=3000000001),
             lambda d:d['file_resource_contract'].update(hard_bytes=q.FILE_BYTES+1),
             lambda d:d['file_resource_contract']['retained_sources'].pop(
                 q.capsule.launcher.PACKER),
@@ -369,13 +372,201 @@ class CurrentNativeReadWorkerSourceTests(unittest.TestCase):
         request={'case':'timeout','input':q.admission.pin(b'body')};kept=[]
         with patch.object(q,'load_call',return_value=(None,request,b'raw',[])), \
              patch.object(q,'read_file',return_value=b'body'), \
-             patch.object(q.subprocess,'run',side_effect=primary) as run, \
+             patch.object(q,'forked_process',side_effect=primary) as run, \
              patch.object(q,'retain_process',side_effect=lambda *args:kept.append(args)):
             with self.assertRaises(subprocess.TimeoutExpired) as caught:
                 q.observe_call(Path('/private'),q.admission.pin(b'raw'))
         self.assertIs(caught.exception,primary);self.assertEqual(run.call_count,1)
         self.assertEqual(kept[0][2:4],(b'out',b'err'));self.assertIs(kept[0][4],primary)
         self.assertTrue(kept[0][1]['timed_out']);self.assertFalse(kept[0][1]['completed'])
+
+    def test_observer_uses_one_parent_admission_and_actual_native_command(self):
+        request={'case':'source','input':q.admission.pin(b'body')}
+        admitted=(object(),request,b'raw',['/exact/native','argument']);kept=[]
+        def read(path,*_args):return b'body' if Path(path).name=='input.bin' else b'raw'
+        with patch.object(q,'load_call',return_value=admitted) as load, \
+             patch.object(q,'read_file',side_effect=read), \
+             patch.object(q,'forked_process',return_value=subprocess.CompletedProcess(
+                 admitted[3],0,b'out',b'')) as run, \
+             patch.object(q,'recheck_sources') as check, \
+             patch.object(q,'retain_process',side_effect=lambda *args:kept.append(args)):
+            q.observe_call(Path('/private'),q.admission.pin(b'raw'))
+        self.assertEqual(load.call_count,1);self.assertEqual(run.call_count,1)
+        self.assertIs(run.call_args.args[2],admitted)
+        self.assertEqual(run.call_args.args[3:5],(b'body',admitted[3]))
+        check.assert_called_once_with(admitted[0])
+        self.assertEqual(kept[0][1]['command'],admitted[3])
+        self.assertEqual(kept[0][1]['schema'],q.SCHEMA+'.fork-process')
+        self.assertEqual(kept[0][1]['process_boundary'],q.PROCESS_BOUNDARY)
+
+    def test_inherited_call_rechecks_live_request_before_exec(self):
+        admitted=(object(),{'case':'bound'},b'original',['/held/native'])
+        with patch.object(q,'admit_call',return_value=admitted) as fresh, \
+             patch.object(q,'exec_admitted_call',return_value='not executed') as execute:
+            value=q.fork_exec_call('/private',{},admitted,{'started_ns':1,'deadline_ns':3000000001})
+        self.assertEqual(value,'not executed')
+        fresh.assert_called_once_with('/private',{},admitted[0])
+        execute.assert_called_once_with('/private',{},admitted,
+            boundary={'started_ns':1,'deadline_ns':3000000001})
+        for changed in ((admitted[0],{'case':'different'},*admitted[2:]),
+                        (*admitted[:2],b'changed',admitted[3]),
+                        (*admitted[:3],['/substituted'])):
+            with patch.object(q,'admit_call',return_value=changed), \
+                 patch.object(q,'exec_admitted_call',side_effect=AssertionError('must not exec')):
+                with self.assertRaises(q.admission.SourceRefused):
+                    q.fork_exec_call('/private',{},admitted,{'started_ns':1,'deadline_ns':3000000001})
+
+    def test_inherited_preexec_keeps_full_source_check_and_closes_fd(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'held';path.write_bytes(b'held');fd=os.open(path,os.O_RDONLY)
+            real_fstat=os.fstat
+            from types import SimpleNamespace
+            def fstat(number):
+                return SimpleNamespace(st_mode=stat.S_IFIFO) if number in (0,1,2) else real_fstat(number)
+            request={'locations':{'installed':tmp},'tool':'hia-agent-read-launcher',
+                     'program':q.admission.pin(b'held')}
+            admitted=(object(),request,b'raw',['/held/native'])
+            primary=q.admission.SourceRefused('complete source changed')
+            with patch.object(q.read_set,'acquire',return_value=fd), \
+                 patch.object(q.os,'fstat',side_effect=fstat), \
+                 patch.object(q,'recheck_sources',side_effect=primary) as check, \
+                 patch.object(q,'apply_native_limits',side_effect=AssertionError('no exec preparation')):
+                with self.assertRaises(q.admission.SourceRefused) as caught:
+                    q.exec_admitted_call('/private',{},admitted,
+                        boundary={'started_ns':1,'deadline_ns':3000000001})
+            self.assertIs(caught.exception,primary);check.assert_called_once_with(admitted[0])
+            with self.assertRaises(OSError):os.fstat(fd)
+
+    def run_pipe_fixture(self,child,data=b'',*,streams=None):
+        timing={};streams={} if streams is None else streams
+        with tempfile.TemporaryDirectory() as tmp,patch.object(q,'fork_exec_call',side_effect=child):
+            result=q.forked_process(Path(tmp),{},None,data,['source-pipe-fixture'],timing,streams)
+        return result,timing,streams
+
+    def test_fork_real_pipes_full_binary_streams_and_no_inherited_extra_fd(self):
+        data=bytes(range(256))*512
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'extra';path.write_bytes(b'parent-only');extra=os.open(path,os.O_RDONLY)
+            os.set_inheritable(extra,True)
+            try:
+                def child(*_args):
+                    if not all(stat.S_ISFIFO(os.fstat(fd).st_mode) for fd in (0,1,2)):os._exit(20)
+                    try:os.fstat(extra)
+                    except OSError:pass
+                    else:os._exit(21)
+                    chunks=[]
+                    while True:
+                        part=os.read(0,4096)
+                        if not part:break
+                        chunks.append(part)
+                    result=b''.join(chunks)
+                    if result!=data:os._exit(22)
+                    pending=result[::-1]
+                    while pending:pending=pending[os.write(1,pending):]
+                    os.write(2,b'complete diagnostic\0');os._exit(0)
+                result,timing,streams=self.run_pipe_fixture(child,data)
+                self.assertEqual((result.returncode,result.stdout,result.stderr),
+                                 (0,data[::-1],b'complete diagnostic\0'))
+                self.assertEqual(streams,{'stdout':result.stdout,'stderr':result.stderr})
+                self.assertTrue(timing['child_reaped'])
+                self.assertEqual(timing['deadline_ns']-timing['started_ns'],3000000000)
+                self.assertLess(timing['completed_ns'],timing['deadline_ns'])
+                self.assertEqual(os.read(extra,64),b'parent-only')
+                with self.assertRaises(ChildProcessError):os.waitpid(timing['child_pid'],os.WNOHANG)
+            finally:os.close(extra)
+
+    def test_fork_deadline_starts_before_pipe_allocation(self):
+        descriptors=[];real_pipe=os.pipe2;clock=iter([100,3000000100])
+        def pipe(flags):
+            pair=real_pipe(flags);descriptors.extend(pair);return pair
+        timing={};streams={}
+        with patch.object(q.time,'monotonic_ns',side_effect=lambda:next(clock,3000000100)), \
+             patch.object(q.os,'pipe2',side_effect=pipe), \
+             patch.object(q.os,'fork',side_effect=AssertionError('deadline must reject before fork')) as fork:
+            with self.assertRaises(subprocess.TimeoutExpired) as caught:
+                q.forked_process('/private',{},None,b'',[],timing,streams)
+        self.assertEqual(caught.exception.timeout,3);fork.assert_not_called()
+        self.assertIsNone(timing['child_pid'])
+        for fd in descriptors:
+            with self.assertRaises(OSError):os.fstat(fd)
+
+    def test_fork_timeout_keeps_partial_bytes_and_reaps_original_child(self):
+        timing={};streams={}
+        def child(*_args):
+            os.write(1,b'partial-out\0');os.write(2,b'partial-err\xff')
+            while True:signal.pause()
+        with tempfile.TemporaryDirectory() as tmp,patch.object(q,'fork_exec_call',side_effect=child):
+            with self.assertRaises(subprocess.TimeoutExpired) as caught:
+                q.forked_process(Path(tmp),{},None,b'',[],timing,streams)
+        self.assertEqual(caught.exception.timeout,3)
+        self.assertEqual((caught.exception.stdout,caught.exception.stderr),
+                         (b'partial-out\0',b'partial-err\xff'))
+        self.assertEqual(streams,{'stdout':b'partial-out\0','stderr':b'partial-err\xff'})
+        self.assertTrue(timing['child_reaped'])
+        self.assertEqual(os.waitstatus_to_exitcode(timing['wait_status']),-signal.SIGKILL)
+        with self.assertRaises(ChildProcessError):os.waitpid(timing['child_pid'],os.WNOHANG)
+
+    def test_fork_nonzero_and_signal_exit_are_not_changed_to_success(self):
+        for signalled in (False,True):
+            def child(*_args):
+                os.write(1,b'retained')
+                if signalled:os.kill(os.getpid(),signal.SIGTERM)
+                os._exit(7)
+            result,timing,streams=self.run_pipe_fixture(child)
+            self.assertEqual(result.returncode,-signal.SIGTERM if signalled else 7)
+            self.assertEqual(result.stdout,b'retained');self.assertTrue(timing['child_reaped'])
+
+    def test_fork_pipe_and_fork_acquisition_failures_close_all_acquired_fds(self):
+        for fail_at in ('second-pipe','fork'):
+            descriptors=[];real_pipe=os.pipe2;primary=OSError(24,'EMFILE');timing={};streams={}
+            def pipe(flags):
+                if fail_at=='second-pipe' and descriptors:raise primary
+                pair=real_pipe(flags);descriptors.extend(pair);return pair
+            with patch.object(q.os,'pipe2',side_effect=pipe), \
+                 patch.object(q.os,'fork',side_effect=primary):
+                with self.assertRaises(OSError) as caught:
+                    q.forked_process('/private',{},None,b'',[],timing,streams)
+            self.assertIs(caught.exception,primary)
+            for fd in descriptors:
+                with self.assertRaises(OSError):os.fstat(fd)
+
+    def test_fork_output_overflow_retains_failure_bytes_and_closes_child(self):
+        timing={};streams={}
+        def child(*_args):
+            pending=b'e'*65537
+            while pending:pending=pending[os.write(2,pending):]
+            os._exit(0)
+        with tempfile.TemporaryDirectory() as tmp,patch.object(q,'fork_exec_call',side_effect=child):
+            with self.assertRaises(q.admission.SourceRefused):
+                q.forked_process(Path(tmp),{},None,b'',[],timing,streams)
+        self.assertEqual(streams['stderr'],b'e'*65537);self.assertTrue(timing['child_reaped'])
+        with self.assertRaises(ChildProcessError):os.waitpid(timing['child_pid'],os.WNOHANG)
+
+    def test_fork_retention_failure_keeps_primary_and_still_closes_fds(self):
+        class BrokenStreams(dict):
+            def update(self,**_kwargs):raise OSError(28,'ENOSPC')
+        descriptors=[];real_pipe=os.pipe2;primary=OSError(11,'EAGAIN')
+        def pipe(flags):
+            pair=real_pipe(flags);descriptors.extend(pair);return pair
+        with patch.object(q.os,'pipe2',side_effect=pipe),patch.object(q.os,'fork',side_effect=primary):
+            with self.assertRaises(OSError) as caught:
+                q.forked_process('/private',{},None,b'',[],{},BrokenStreams())
+        self.assertIs(caught.exception,primary);self.assertIn('ENOSPC',' '.join(primary.__notes__))
+        for fd in descriptors:
+            with self.assertRaises(OSError):os.fstat(fd)
+
+    def test_fork_deadline_and_wait_receipt_cannot_substitute_completion(self):
+        value={'returncode':0,'timing':{'started_ns':10,'deadline_ns':3000000010,
+            'parent_pid':101,'child_pid':102,'child_reaped':True,'fork_returned_ns':20,
+            'wait_status':0,'child_reaped_ns':30,'completed_ns':40,'observer_finished_ns':50}}
+        self.assertEqual(q.admit_fork_timing(value,{'qualification_pid':101}),value['timing'])
+        for change in (lambda t:t.update(started_ns=11),
+            lambda t:t.update(completed_ns=t['deadline_ns']),lambda t:t.update(child_reaped=False),
+            lambda t:t.update(child_pid=t['parent_pid']),lambda t:t.update(parent_pid=999),
+            lambda t:t.update(wait_status=7<<8),lambda t:t.update(child_pid=True),
+            lambda t:t.update(observer_finished_ns=39),lambda t:t.pop('fork_returned_ns')):
+            doc=json.loads(json.dumps(value));change(doc['timing'])
+            with self.assertRaises(ValueError):q.admit_fork_timing(doc,{'qualification_pid':101})
 
     def test_original_fd_closed_when_pipe_admission_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
