@@ -178,6 +178,110 @@ print(receipt["artifact_sha256"])
                                    kind="shared", target=target)
 
 class NativePlatformQualificationControls(unittest.TestCase):
+    @staticmethod
+    def _shared_scalar_inputs(root, scalar):
+        inputs = root / "fixtures"
+        inputs.mkdir()
+        for name, raw in scalar.fixture_files().items():
+            (inputs / name).write_bytes(raw)
+        names = ("hepta/hia_program.py", "hepta/clang_capture.py", "hepta/hia_program_native.py",
+                 "docs/HIA_SELFHOST_CORE_SUPPORT.json", "hepta/hia_program_aarch64_direct.py",
+                 "hepta/hia_machine_aarch64_direct.py", "hepta/hia_machine_aarch64_elf.py",
+                 "hepta/hia_native_aarch64_byte_abi.py")
+        manifest = root / "source-manifest.json"
+        manifest.write_bytes(scalar.canonical({name: scalar.file_hash(ROOT / name) for name in names}))
+        return inputs, manifest
+
+    def test_common_scalar_arm64_selects_actual_linux_objects_before_independent_linker(self):
+        """Source-only producer observation; no host or native execution qualification."""
+        from tools import qualify_hia_macos_arm64_scalar as scalar
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            inputs, manifest = self._shared_scalar_inputs(root, scalar)
+            output = root / "evidence"
+            forbidden = AssertionError("unselected producer or process")
+            with patch("sys.platform", "linux"), patch("platform.machine", return_value="aarch64"), \
+                 patch.object(scalar.shutil, "which", return_value=None), \
+                 patch("subprocess.Popen", side_effect=forbidden), \
+                 patch("hepta.hia_program_native.emit_program_machine", side_effect=forbidden), \
+                 patch("hepta.hia_arm64_scalar.emit_macos_arm64_scalar_object", side_effect=forbidden):
+                with self.assertRaisesRegex(ValueError, "ordinary pre-existing platform C compiler"):
+                    scalar.main(["--mode", "linux-aarch64-reference", "--fixtures", str(inputs),
+                                 "--source-root", str(ROOT), "--source-manifest", str(manifest),
+                                 "--output", str(output)])
+            report = json.loads((output / "summary.json").read_text())
+            self.assertEqual(report["status"], "FAIL")
+            self.assertEqual(report["commands"], [])
+            self.assertNotIn("observation", report)
+            self.assertFalse(report["self_hosted"])
+            self.assertFalse(report["whole_release_qualified"])
+            self.assertEqual(len(report["builds"]), 11)
+            self.assertEqual(sum(len(row["cases"]) for row in scalar.fixtures()), 868)
+            for fixture, built in zip(scalar.fixtures(), report["builds"]):
+                with self.subTest(program=fixture["name"]):
+                    self.assertEqual(built["target"], TARGET)
+                    self.assertEqual(built["profile"], PROFILE)
+                    self.assertEqual(built["exports"], [fixture["name"]])
+                    self.assertTrue(built["claims"]["direct_machine_code"])
+                    for claim in ("assembler_used", "llvm_codegen_used", "fallback_used"):
+                        self.assertFalse(built["claims"][claim])
+                    image = (output / (fixture["name"] + ".o")).read_bytes()
+                    self.assertEqual(struct.unpack_from("<H", image, 18)[0], 183)
+                    self.assertEqual(scalar.file_hash(output / (fixture["name"] + ".o")),
+                                     built["artifact_sha256"])
+            self.assertEqual({p.name: p.read_bytes() for p in inputs.iterdir()}, scalar.fixture_files())
+
+    def test_common_scalar_arm64_requires_its_selected_producer_source_binding(self):
+        from tools import qualify_hia_macos_arm64_scalar as scalar
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            inputs, manifest = self._shared_scalar_inputs(root, scalar)
+            selected = json.loads(manifest.read_bytes())
+            del selected["hepta/hia_program_aarch64_direct.py"]
+            manifest.write_bytes(scalar.canonical(selected))
+            output = root / "evidence"
+            with patch("sys.platform", "linux"), patch("platform.machine", return_value="aarch64"), \
+                 patch("hepta.hia_program_aarch64_direct.emit_program_aarch64_direct",
+                       side_effect=AssertionError("unbound producer executed")):
+                with self.assertRaisesRegex(ValueError, "manifest binds the explicit hosted Linux AArch64"):
+                    scalar.main(["--mode", "linux-aarch64-reference", "--fixtures", str(inputs),
+                                 "--source-root", str(ROOT), "--source-manifest", str(manifest),
+                                 "--output", str(output)])
+            self.assertEqual(list(output.glob("*.o")), [])
+            self.assertEqual(json.loads((output / "summary.json").read_text())["status"], "FAIL")
+
+    def test_common_scalar_arm64_wrong_host_refuses_before_output_or_tool_lookup(self):
+        from tools import qualify_hia_macos_arm64_scalar as scalar
+        from tools.hia_platform_evidence import require_host
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "uncreated"
+            for system, machine, system_name in (
+                    ("linux", "x86_64", "Linux"), ("darwin", "arm64", "Darwin"),
+                    ("win32", "ARM64", "Windows"), ("linux", "armv7l", "Linux")):
+                with self.subTest(system=system, machine=machine), \
+                     patch("sys.platform", system), patch("platform.machine", return_value=machine), \
+                     patch("platform.system", return_value=system_name), \
+                     patch.object(scalar.shutil, "which", side_effect=AssertionError("unadmitted tool lookup")):
+                    with self.assertRaisesRegex(ValueError, "actual matching native host"):
+                        scalar.main(["--mode", "linux-aarch64-reference", "--fixtures", str(root / "absent-fixtures"),
+                                     "--source-manifest", str(root / "absent-manifest"), "--output", str(output)])
+                    with self.assertRaisesRegex(ValueError, "actual native host differs"):
+                        require_host("linux-aarch64-reference")
+                    self.assertFalse(output.exists())
+
+    def test_common_scalar_arm64_host_selection_does_not_replace_resource_domain(self):
+        from tools.hia_platform_evidence import require_host
+        for machine in ("aarch64", "arm64"):
+            with self.subTest(machine=machine), patch("platform.system", return_value="Linux"), \
+                 patch("platform.machine", return_value=machine):
+                require_host("linux-aarch64-reference")
+                require_host("linux-aarch64-native")
+                with self.assertRaisesRegex(ValueError, "actual native host differs"):
+                    require_host("linux-x86_64-reference")
+                with self.assertRaisesRegex(ValueError, "actual native host differs"):
+                    require_host("macos-arm64-scalar-object-hosted")
+
     def test_native_wrong_host_refuses_before_output_or_tool_lookup(self):
         from tools.qualify_hia_aarch64_main import Gate
         from tools.hia_platform_evidence import require_host
