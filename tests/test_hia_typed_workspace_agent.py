@@ -18,6 +18,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -87,6 +88,59 @@ def caller_context_arguments(service, prefix, retain_json):
 
 
 class TypedWorkspaceAgentSourceTests(unittest.TestCase):
+    def test_core_error_boundary_reuses_details_without_manufacturing_graph_context(self):
+        from hepta.hia_core_module_graph_image import CoreModuleRejected
+        from hepta.hia_program import HIAProgramRejected
+        from tests.test_hia_rejection_diagnostics import actual_core_refusal, core_refusal_documents
+        # Source transport control: observe the producer's error boundary only.
+        # No native Typed owner is selected or invoked by this fixture.
+        core_error = actual_core_refusal(dict(core_refusal_documents())["loan"])
+        raw = b'{"source_transport_fixture":"workspace"}'
+        with tempfile.TemporaryDirectory(prefix='hia-typed-error-source-') as folder, \
+                helpers.native_helpers_scope(), no_target_processes(), \
+                patch.object(ModuleImageSelection, '__init__',
+                             side_effect=AssertionError('Typed image mapping reached')):
+            service = HIAAgentService(Path(folder) / 'state')
+            try:
+                source = service.store.put(raw, 'input')
+                request = {'context': profile_reference(), 'change': {
+                    'kind': 'import', 'format': 'core-workspace-json.v1', 'source': source}}
+                for failure in (core_error, CoreModuleRejected('source graph refusal'),
+                                ValueError('source selection refusal')):
+                    calls = []
+
+                    def refused(actual, *, entry):
+                        calls.append((actual, entry))
+                        raise failure
+
+                    producer = SimpleNamespace(admit_workspace=refused)
+                    with self.subTest(error=type(failure).__name__), \
+                            patch.object(bridge, '_context',
+                                         return_value={'typed_workspace_entry': 'entry'}), \
+                            patch.object(bridge, 'check_current', return_value=producer):
+                        with self.assertRaises(type(failure)) as caught:
+                            bridge.create_candidate(service, request)
+                        self.assertIs(caught.exception, failure)
+                        self.assertEqual(calls, [(raw, 'entry')])
+                        response = service._error('typed-source-error', failure)
+                        contract.validate(response, service.tools['hia_candidate']['outputSchema'])
+                        self.assertEqual(response['error']['phase'], 'admission')
+                        self.assertEqual(response['error']['message'], str(failure))
+                        if isinstance(failure, HIAProgramRejected):
+                            self.assertEqual(response['error']['code'], failure.code)
+                            details, _ = service.store.get_json(response['error']['details_artifact'])
+                            self.assertEqual(details['source_artifact'], source)
+                            self.assertEqual(details['source_format'], 'core-workspace-json.v1')
+                            self.assertEqual(details['diagnostic']['core_location'], failure.location)
+                            self.assertEqual(details['diagnostic']['core_related_values'], list(failure.related_values))
+                            self.assertIsNone(details['diagnostic']['span'])
+                        else:
+                            self.assertEqual(response['error']['code'], 'E_HIA_REJECTED')
+                            self.assertIsNone(response['error']['details_artifact'])
+                            self.assertFalse(hasattr(failure, 'pending_core_diagnostic'))
+            finally:
+                service.close()
+
     def test_partial_or_mixed_worker_selection_is_rejected_before_any_scope(self):
         values = (PROFILE, '/not-opened/graph.json', 'a' * 64,
                   '/not-opened/object.json', 'b' * 64,
@@ -372,6 +426,66 @@ class PublicAgentClient:
                 'codegen': {'kind': 'canonical', 'lowering_profile': self.profiles['lowering']},
                 'verification_receipts': [verification]}
 
+    def module_success(self, prefix):
+        from hepta.hia_module_interface import MCP_FORMAT, module_workspace_projection, TARGET
+        first_trace = len(self.trace)
+        self.discover()
+        self.case.assertIn(MCP_FORMAT, self.backend['candidate_import_formats'])
+        context = self.context('explicit-modules')
+        wrapper = self.examples['module_workspace']
+        original = self.retain_json('explicit-module-input', wrapper)
+        args = {'catalog_sha256': self.catalog_sha256, 'request_key': 'explicit-module-candidate',
+                'context': context, 'change': {'kind': 'import', 'format': MCP_FORMAT, 'source': original}}
+        response = self.call('hia_candidate', args, entries=(1, 0, 0))
+        result = response['result']
+        self.case.assertEqual(self.call('hia_candidate', args), response)
+        diagnostic = self.read_json(result['diagnostics'], 'explicit-module-diagnostic')
+        binding = self.read_json(diagnostic['typed_workspace_binding'], 'explicit-module-binding')
+        self.case.assertEqual(binding['schema'], bridge.MODULE_BINDING_SCHEMA)
+        self.case.assertEqual(binding['input_format'], MCP_FORMAT)
+        self.case.assertEqual(binding['module_workspace'], original)
+        self.case.assertEqual(binding['module_workspace_sha256'], original['sha256'])
+        self.case.assertEqual(self.read(original, 'explicit-module-original'), wire(wrapper))
+        projection = module_workspace_projection(wire(wrapper), target=TARGET)[0]
+        self.case.assertEqual(self.read(binding['workspace'], 'explicit-module-projection'), projection)
+        interface_report = self.read_json(binding['module_interface_receipt'], 'explicit-module-contracts')
+        self.case.assertEqual(interface_report['workspace_input_sha256'], original['sha256'])
+        self.case.assertEqual(interface_report['linked_core_sha256'], result['candidate']['sha256'])
+        self.case.assertTrue(interface_report['claims']['declared_module_contracts_checked'])
+        self.case.assertFalse(interface_report['claims']['backend_refinement_proved'])
+        legacy, _ref, canonical, _binding = self.candidate('same-legacy', context, self.examples['workspace'])
+        self.case.assertEqual(legacy['sha256'], result['candidate']['sha256'])
+        self.case.assertEqual(self.read(result['candidate'], 'explicit-module-core'), canonical)
+        receipt = self.verify('explicit-module', context, result['candidate'], binding)
+        emit = self.emit_arguments('explicit-module', context, result['candidate'], receipt)
+        produced = self.call('hia_emit', emit, entries=(2, 2, 1))
+        self.case.assertEqual(self.call('hia_emit', emit), produced)
+        build = self.read_json(produced['result']['build_receipt'], 'explicit-module-build')
+        self.case.assertEqual(build['module_workspace'], original)
+        self.case.assertEqual(build['module_interface_receipt'], binding['module_interface_receipt'])
+        self.case.assertEqual(build['producer_receipt']['workspace_sha256'], sha256(projection).hexdigest())
+        raw = self.read_json(build['raw_build_files'], 'explicit-module-build-files')
+        self.case.assertEqual(self.read(raw['files']['workspace.json']['artifact'], 'actual-workspace'), projection)
+        self.case.assertEqual(self.read(raw['files']['linked-core.json']['artifact'], 'actual-core'), canonical)
+        final = self.read(produced['result']['native_artifact'], 'actual-elf')
+        self.case.assertEqual(final, self.read(raw['files']['linked.elf']['artifact'], 'actual-elf-raw'))
+        self.case.assertFalse(build['machine_refinement_proved'])
+        self.case.assertFalse(build['native_execution_observed'])
+        used = {name: sum(row['typed_native_entries'][name] for row in self.trace[first_trace:])
+                for name in ('graph', 'module_object', 'linker')}
+        self.case.assertEqual(used, {'graph': 6, 'module_object': 2, 'linker': 1})
+        report = {'schema': 'hepta.audit.typed-module-workspace-public-flow.v1', 'status': 'PASS',
+                  'installation': self.installation, 'original_module_workspace': original,
+                  'legacy_workspace': binding['workspace'], 'context': context,
+                  'canonical_sha256': result['candidate']['sha256'],
+                  'module_interface_receipt': binding['module_interface_receipt'],
+                  'verification_receipt': receipt, 'build_receipt': produced['result']['build_receipt'],
+                  'executable_sha256': sha256(final).hexdigest(), 'typed_native_entries': used,
+                  'contract_values_inferred': False, 'generated_program_executed': False,
+                  'machine_refinement_proved': False, 'runtime_stdio_ssh_exercised': False}
+        record(self.output / (prefix + '-module-summary.json'), report)
+        return report
+
     def success(self, prefix):
         self.discover()
         context = self.context(prefix)
@@ -651,6 +765,39 @@ class TypedWorkspaceAgentNativeTests(unittest.TestCase):
             self.assertFalse(any(service.store.root.glob('typed-workspace-build-*')),
                              'successful raw retention should remove only its own temporary payload')
 
+    def test_explicit_module_contracts_bind_public_candidate_build_and_replay(self):
+        with self.service_client('explicit-module-service') as (_service, client, counts):
+            report = client.module_success('service')
+            self.assertEqual(report['typed_native_entries'], counts)
+
+    def test_module_contract_refusals_do_not_reach_byte_owners_or_infer_semantics(self):
+        from hepta.hia_module_interface import MCP_FORMAT
+        with self.service_client('explicit-module-refusals') as (_service, client, counts):
+            client.discover()
+            context = client.context('module-refusals')
+            original = client.examples['module_workspace']
+            cases = []
+            changed = json.loads(wire(original)); changed['target'] = 'aarch64-linux-android'
+            cases.append(('target', changed, 0))
+            changed = json.loads(wire(original)); del changed['modules'][0]['interface']['imports'][0]['effects']
+            cases.append(('missing-effects', changed, 0))
+            changed = json.loads(wire(original)); changed['modules'][0]['interface']['imports'][0]['params'] = ['u64']
+            cases.append(('signature', changed, 1))
+            changed = json.loads(wire(original)); changed['modules'][0]['interface']['imports'][0]['effects'] = ['trap']
+            cases.append(('effects', changed, 1))
+            changed = json.loads(wire(original)); changed['modules'][0]['interface']['imports'][0]['return_loans'] = [0]
+            cases.append(('loan-origin', changed, 0))
+            for name, changed, entries in cases:
+                with self.subTest(name=name):
+                    source = client.retain_json('module-refusal-input-' + name, changed)
+                    args = {'catalog_sha256': client.catalog_sha256, 'request_key': 'module-refusal-' + name,
+                            'context': context, 'change': {'kind': 'import', 'format': MCP_FORMAT, 'source': source}}
+                    refused = client.call('hia_candidate', args, entries=(entries, 0, 0), status='rejected')
+                    self.assertNotIn('result', refused)
+                    self.assertEqual(client.call('hia_candidate', args, status='rejected'), refused)
+            self.assertEqual(counts['module_object'], 0)
+            self.assertEqual(counts['linker'], 0)
+
     def test_service_rejects_foreign_receipts_execution_and_partial_publication(self):
         with self.service_client('service-refusals') as (service, client, counts):
             client.discover()
@@ -791,6 +938,7 @@ class TypedWorkspaceAgentNativeTests(unittest.TestCase):
             'hepta/hia_agent_contract.py', 'hepta/hia_typed_workspace_agent.py',
             'hepta/hia_typed_workspace_producer.py', 'hepta/hia_producer_scope_state.py',
             'hepta/hia_core_module_graph_image.py', 'hepta/hia_scalar_modules.py',
+            'hepta/hia_module_interface.py',
             'docs/HIA_AGENT_TYPED_WORKSPACE_ELF_V1.md',
         ]
         with tarfile.open(sdist, 'r:gz') as archive:
@@ -811,7 +959,7 @@ class TypedWorkspaceAgentNativeTests(unittest.TestCase):
         modules = {}
         for name in ('hia_agent_contract', 'hia_agent_worker', 'hia_native_helpers',
                      'hia_typed_workspace_agent', 'hia_typed_workspace_producer',
-                     'hia_scalar_modules', 'hia_scalar_module_object_native',
+                     'hia_scalar_modules', 'hia_module_interface', 'hia_scalar_module_object_native',
                      'hia_core_module_graph_image', 'hia_producer_scope_state'):
             raw = (ROOT / 'hepta' / (name + '.py')).read_bytes()
             modules['hepta.' + name] = {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
@@ -913,12 +1061,15 @@ class TypedWorkspaceAgentNativeTests(unittest.TestCase):
         client = PublicAgentClient(self, invoke, case / 'public-readback', installation)
         flow = client.success('installed')
         self.assertEqual(flow['typed_native_entries'], {'graph': 5, 'module_object': 2, 'linker': 1})
+        module_client = PublicAgentClient(self, invoke, case / 'public-module-readback', installation)
+        module_flow = module_client.module_success('installed')
         final_query, counts = run_worker([*selected_flags, '--installation-manifest'])
         self.assertEqual((final_query.returncode, final_query.stderr), (0, b''))
         self.assertEqual(json.loads(final_query.stdout), installation)
         self.assertEqual(counts, {'graph': 0, 'module_object': 0, 'linker': 0})
         record(case / 'installed-one-request-summary.json', {
             'schema': 'hepta.audit.typed-workspace-installed-one-request.v1',
+            'explicit_module_interface_flow': module_flow,
             'status': 'PASS', 'installation': installation,
             'default_installation': default_installation,
             'profile_sha256': profile_sha, 'profile_scope': operator_binding['scope'],

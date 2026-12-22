@@ -1,0 +1,110 @@
+# Focused module paths; the original complete native and formal workflows remain unchanged.
+name: HIA module MCP installed paths
+'on':
+- push
+- pull_request
+- workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  module-mcp:
+    runs-on: ubuntu-24.04
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.14.10
+    - name: Install qualified Clang 20 native execution prerequisites
+      run: |
+        set -euo pipefail
+        curl --fail --location --retry 3 --output "$RUNNER_TEMP/hia-llvm.asc" https://apt.llvm.org/llvm-snapshot.gpg.key
+        fingerprint=$(gpg --show-keys --with-colons "$RUNNER_TEMP/hia-llvm.asc" | awk -F: '$1 == "fpr" { print $10; exit }')
+        test "$fingerprint" = 6084F3CF814B57C1CF12EFD515CF4D18AF4F7421
+        sudo install -m 0644 "$RUNNER_TEMP/hia-llvm.asc" /usr/share/keyrings/hia-llvm.asc
+        printf '%s\n' 'deb [arch=amd64 signed-by=/usr/share/keyrings/hia-llvm.asc] https://apt.llvm.org/noble/ llvm-toolchain-noble-20 main' | sudo tee /etc/apt/sources.list.d/hia-llvm20.list
+        sudo apt-get update
+        sudo apt-get install -y binutils gcc clang-20 libclang-rt-20-dev strace
+        test -x /usr/lib/llvm-20/bin/clang
+        test "$(readlink -f /usr/lib/llvm-20/bin/clang)" = "$(readlink -f /usr/bin/clang-20)"
+        printf 'CLANG=/usr/bin/clang-20\nHEPTA_CLANG=/usr/bin/clang-20\nHEPTA_TEST_CLANG=/usr/bin/clang-20\n' >> "$GITHUB_ENV"
+        printf '%s\n' /usr/lib/llvm-20/bin >> "$GITHUB_PATH"
+    - run: python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+    - name: Bind actual source checkout
+      id: source-binding
+      run: |
+        set -euo pipefail
+        HIA_MODULE_MCP_EVIDENCE="$RUNNER_TEMP/hia-module-mcp"
+        printf 'HIA_MODULE_MCP_EVIDENCE=%s\n' "$HIA_MODULE_MCP_EVIDENCE" >> "$GITHUB_ENV"
+        mkdir "$HIA_MODULE_MCP_EVIDENCE"
+        test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+        git diff --exit-code HEAD
+        test -z "$(git status --porcelain=v1 --untracked-files=all)"
+        git rev-parse HEAD > "$HIA_MODULE_MCP_EVIDENCE/source-commit.txt"
+        git rev-parse "HEAD^{tree}" > "$HIA_MODULE_MCP_EVIDENCE/source-tree.txt"
+        git cat-file commit HEAD > "$HIA_MODULE_MCP_EVIDENCE/source-before.commit"
+        git ls-files --stage -z > "$HIA_MODULE_MCP_EVIDENCE/source-before.index"
+    - name: Original fresh cold with 180-second qualification and 3-second cleanup
+      run: |
+        set -euo pipefail
+        set +e
+        python -B tools/replay_hia_selfhost_cold.py --output "$HIA_MODULE_MCP_EVIDENCE/hia-cold.json" > "$HIA_MODULE_MCP_EVIDENCE/cold.stdout.log" 2> "$HIA_MODULE_MCP_EVIDENCE/cold.stderr.log"
+        hia_module_mcp_rc=$?
+        set -e
+        cat "$HIA_MODULE_MCP_EVIDENCE/cold.stdout.log"
+        cat "$HIA_MODULE_MCP_EVIDENCE/cold.stderr.log" >&2
+        exit "$hia_module_mcp_rc"
+    - name: All five original Typed Agent and installed worker controls
+      run: |
+        set -euo pipefail
+        set +e
+        python -B -c 'import unittest
+        suite=unittest.defaultTestLoader.loadTestsFromName('"'"'tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests'"'"')
+        expected=suite.countTestCases()
+        result=unittest.TextTestRunner(verbosity=2).run(suite)
+        complete=result.testsRun==expected==5
+        clean=not(result.errors or result.failures or result.skipped or result.expectedFailures or result.unexpectedSuccesses)
+        raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)' > "$HIA_MODULE_MCP_EVIDENCE/typed-native.stdout.log" 2> "$HIA_MODULE_MCP_EVIDENCE/typed-native.stderr.log"
+        hia_module_mcp_rc=$?
+        set -e
+        cat "$HIA_MODULE_MCP_EVIDENCE/typed-native.stdout.log"
+        cat "$HIA_MODULE_MCP_EVIDENCE/typed-native.stderr.log" >&2
+        exit "$hia_module_mcp_rc"
+      env:
+        HEPTA_HIA_TYPED_WORKSPACE_AGENT_COLD_REPORT: ${{ runner.temp }}/hia-module-mcp/hia-cold.json
+        HEPTA_HIA_TYPED_WORKSPACE_AGENT_FIXTURE_EVIDENCE: ${{ runner.temp }}/hia-module-mcp/typed-workspace-agent-fixture
+    - name: Original CompletePipeline restart replay under unchanged context budget
+      run: |
+        set -euo pipefail
+        set +e
+        python -B -c 'import unittest
+        suite=unittest.defaultTestLoader.loadTestsFromName('"'"'tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests.test_real_service_public_object_route_retains_originals_and_replays_after_restart'"'"')
+        expected=suite.countTestCases()
+        result=unittest.TextTestRunner(verbosity=2).run(suite)
+        complete=result.testsRun==expected==1
+        clean=not(result.errors or result.failures or result.skipped or result.expectedFailures or result.unexpectedSuccesses)
+        raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)' > "$HIA_MODULE_MCP_EVIDENCE/complete-replay.stdout.log" 2> "$HIA_MODULE_MCP_EVIDENCE/complete-replay.stderr.log"
+        hia_module_mcp_rc=$?
+        set -e
+        cat "$HIA_MODULE_MCP_EVIDENCE/complete-replay.stdout.log"
+        cat "$HIA_MODULE_MCP_EVIDENCE/complete-replay.stderr.log" >&2
+        exit "$hia_module_mcp_rc"
+    - name: Verify source after qualification
+      if: always() && steps.source-binding.outcome == 'success'
+      run: |
+        set -euo pipefail
+        git cat-file commit HEAD > "$HIA_MODULE_MCP_EVIDENCE/source-after.commit"
+        git ls-files --stage -z > "$HIA_MODULE_MCP_EVIDENCE/source-after.index"
+        cmp "$HIA_MODULE_MCP_EVIDENCE/source-before.commit" "$HIA_MODULE_MCP_EVIDENCE/source-after.commit"
+        cmp "$HIA_MODULE_MCP_EVIDENCE/source-before.index" "$HIA_MODULE_MCP_EVIDENCE/source-after.index"
+        git diff --exit-code HEAD
+        test -z "$(git status --porcelain=v1 --untracked-files=all)"
+    - name: Retain original cold native installed and replay evidence
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: hia-module-mcp-${{ github.sha }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/hia-module-mcp/
+        include-hidden-files: true
+        if-no-files-found: error

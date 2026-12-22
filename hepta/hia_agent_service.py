@@ -41,6 +41,7 @@ from .hia_hosted_scalar_producer import (
 )
 from .hia_typed_workspace_producer import (
     selected_typed_workspace_producer, PROFILE as TYPED_WORKSPACE_PROFILE,
+    INPUT_FORMATS as TYPED_WORKSPACE_INPUT_FORMATS,
 )
 
 from .hia_complete_pipeline_producer import (
@@ -62,6 +63,8 @@ def _admit_raw_core_artifact(raw, ref, caller):
             # same exception class also represents runtime and proof failures.
             if not hasattr(exc, "phase"):
                 exc.phase = "core_verification"
+            from .hia_diagnostics import core_rejection
+            exc.pending_core_diagnostic = core_rejection(exc, raw, source_artifact=ref)
             raise
 
     if not core_json_arm64_composition_selected():
@@ -533,6 +536,8 @@ class HIAAgentService:
                 "producer": producer, "core_schemas": ["hepta.hia.program.v8"],
                 "workspace_schema": "hepta.hia.core-workspace.v1",
                 "candidate_import_format": "core-workspace-json.v1",
+                "candidate_import_formats": list(TYPED_WORKSPACE_INPUT_FORMATS),
+                "module_interface_workspace_schema": "hepta.hia.module-workspace.v1",
                 "workload_schema": "hepta.hia.agent.compile-only-workload.v1",
                 "output_kinds": ["executable"], "object_format": "elf",
                 "codegen_kinds": ["canonical"], "runtime_imports": [],
@@ -991,6 +996,9 @@ class HIAAgentService:
             # existing details reference is readable and durably replayable.
             from .hia_diagnostics import publish_assembly_rejection
             details = publish_assembly_rejection(self.store, exc.pending_assembly_diagnostic)
+        elif getattr(exc, "pending_core_diagnostic", None) is not None:
+            from .hia_diagnostics import publish_assembly_rejection
+            details = publish_assembly_rejection(self.store, exc.pending_core_diagnostic)
         return {"contract_version": VERSION, "request_id": request_id, "status": "rejected",
             "error": {"code": code[:128], "phase": getattr(exc, "phase", "admission"),
                 "message": str(exc)[:4096] or type(exc).__name__,
@@ -1099,8 +1107,8 @@ class HIAAgentService:
                                     retained = candidate_inputs(self, result["candidate"],
                                         arguments["context"], fresh_admission=False)
                                     if (arguments["change"]["kind"] != "import"
-                                            or arguments["change"].get("format") != "core-workspace-json.v1"
-                                            or retained["record"]["workspace"] != arguments["change"]["source"]):
+                                            or arguments["change"].get("format") != retained["source_format"]
+                                            or retained["source_artifact"] != arguments["change"]["source"]):
                                         reject("E_HIA_RECEIPT_BINDING", "cached Typed candidate differs from its original workspace")
                                 elif tool == "hia_emit":
                                     if (result.get("candidate") != arguments["candidate"]
@@ -1511,7 +1519,7 @@ class HIAAgentService:
         if self.typed_workspace is not None:
             from .hia_typed_workspace_agent import create_candidate
             return create_candidate(self, args)
-        if args["change"].get("format") == "core-workspace-json.v1":
+        if args["change"].get("format") in TYPED_WORKSPACE_INPUT_FORMATS:
             reject("E_HIA_TYPED_WORKSPACE_PROFILE", "workspace imports require the explicit Typed producer")
         from .hia_agent_assembly import HIAAssemblyRejected, assemble_program_with_map, declared_assembly_header
         from .hia_program_tools import apply_program_patch

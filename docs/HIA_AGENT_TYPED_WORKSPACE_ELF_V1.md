@@ -93,8 +93,21 @@ These are content and identity checks under the existing service/database
 trust model. They do not claim protection against arbitrary privileged changes
 to that authority.
 
+For explicit consumer requirements, retain a hepta.hia.module-workspace.v1
+wrapper and select format=module-workspace-json.v1. Each module supplies its
+namespace, Core schema, targets, imports and exports; each signature supplies
+ordered params/results, effects and return_loans. The discovery examples include
+a complete two-module wrapper. Missing semantic fields are rejected.
+
+The selected graph resolves this wrapper's deterministic legacy projection once
+per admission. Declared contracts are compared with that actual graph and admitted
+Core before the existing finite scalar framing checks. The candidate's separate
+typed-module-workspace-binding.v1 retains the original wrapper, projected workspace
+and interface receipt. The same primitive-v8 scalar limits and compile-only
+operator selection apply to both input formats.
+
 The Typed route refuses assembly, raw standalone Core imports and patches.
-Other producers continue to reject the workspace format. To edit a workspace,
+Other producers continue to reject both workspace formats. To edit a workspace,
 retain the revised original bytes and create a new candidate under an appropriate
 fresh request key; never relabel a patched Core artifact as the old workspace.
 
@@ -104,10 +117,10 @@ It repeats the graph/Core admission and checks exact canonical equality.
 The receipt retains that actual observation and its original workspace binding.
 It invokes no module-object or linker entry.
 
-Core admission remains the existing checker predicate. This profile does not
-extend the old v1-v7 translation-validation whitelist, prove Typed cross-module
-semantics or final machine code, or turn a finite native control into a universal
-theorem. Encoding, equivalence, lowering-refinement and machine-plan requests
+Core admission establishes the existing admitted-program predicate. Optimization
+validation and final-byte refinement remain separate, explicitly selected proof
+profiles. The Typed compile-only route retains its own unchanged proof boundary.
+Encoding, equivalence, lowering-refinement and machine-plan requests
 are refused.
 
 ## Emit and consume original bytes

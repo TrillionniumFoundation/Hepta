@@ -15,6 +15,7 @@ import json
 import re
 
 from .hia_arm64_scalar import _package_source_snapshot
+from .hia_module_interface import MCP_FORMAT as MODULE_FORMAT, LEGACY_MCP_FORMAT
 from .hia_native_helpers import (
     native_helpers_identity, require_typed_workspace_composition,
     typed_workspace_composition_selected,
@@ -28,6 +29,7 @@ SOURCE_SCOPE = "installed-worker-and-three-typed-module-owners.v1"
 MODULE_OBJECT_PROFILE = "hia.scalar-module-slots.v1-linux-x86_64"
 TARGET = "x86_64-unknown-linux-gnu"
 MAX_WORKSPACE_BYTES = 8 << 20
+INPUT_FORMATS = (LEGACY_MCP_FORMAT, MODULE_FORMAT)
 _ACTIVE = ContextVar("hia_operator_typed_workspace_producer", default=None)
 
 
@@ -100,6 +102,8 @@ class TypedWorkspaceProducer:
             "codegen_backend": self.codegen_backend,
             "administrator_selected": True,
             "workspace_schema": "hepta.hia.core-workspace.v1",
+            "input_formats": list(INPUT_FORMATS),
+            "module_interface_workspace_schema": "hepta.hia.module-workspace.v1",
             "module_object_profile": MODULE_OBJECT_PROFILE,
             "source_scope": SOURCE_SCOPE,
             "target_triple": TARGET,
@@ -159,6 +163,14 @@ class TypedWorkspaceProducer:
             raw, destination, entry=entry, expected_canonical_core=expected_canonical_core)
         self._check_current_request(raw, entry)
         return path
+
+    def admit_module_workspace(self, raw: bytes, *, entry: str):
+        """Admit data contracts without changing the operator's fixed owners."""
+        self._check_current_request(raw, entry)
+        from .hia_scalar_modules import admit_installed_module_workspace
+        result = admit_installed_module_workspace(raw, entry=entry)
+        self._check_current_request(raw, entry)
+        return result
 
 
 def selected_typed_workspace_producer():
