@@ -140,6 +140,25 @@ class HIAPreflightTests(unittest.TestCase):
             with self.subTest(reason=reason):
                 self.assert_syntax_refusal_routes(wire, reason)
 
+    def test_object_field_scan_keeps_original_syntax_and_budget_priority(self):
+        cases = (
+            ('{"a" true}', 1, 0, ValueError, 'HIA JSON preflight: expected object colon'),
+            ('{"a":0,"a" true}', 2, 1, ValueError,
+             'HIA JSON preflight: duplicate decoded object key'),
+            (r'{"a" : "\ud800"}', 1, 0, OverflowError,
+             'HIA JSON exceeds node/depth budget before decoding'),
+            (r'{"a" : "\ud800"}', 2, 1, ValueError,
+             'HIA JSON preflight: unpaired high Unicode surrogate'),
+            ('{"a":t}', 2, 1, ValueError, 'HIA JSON preflight: expected JSON integer or literal'),
+            ('{"a":trueX}', 2, 1, ValueError, 'HIA JSON preflight: expected object separator/end'),
+            ('{"a":-٠}', 2, 1, ValueError, 'HIA JSON preflight: expected JSON integer or literal'),
+        )
+        for text, nodes, depth, error, message in cases:
+            for admit in (_preflight_hia_json_reference, preflight_hia_json):
+                with self.subTest(text=text, nodes=nodes, depth=depth), self.assertRaises(error) as caught:
+                    admit(text, max_nodes=nodes, max_depth=depth)
+                self.assertEqual(str(caught.exception), message)
+
     def test_randomized_grammar_and_budget_equivalence_to_stdlib(self):
         rng = random.Random(1776)
         def value(depth=0):

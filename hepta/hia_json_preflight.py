@@ -124,16 +124,21 @@ def _preflight_hia_json_reference(text: str, *, max_nodes: int, max_depth: int) 
         nonlocal index
         if index >= size:
             fail("missing JSON value")
-        for keyword in ("true", "false", "null"):
-            if text.startswith(keyword, index):
-                index += len(keyword)
-                return
-        if text[index] == '"':
+        first = text[index]
+        if first == '"':
             string_token()
             return
-        if text[index] == "-":
+        # The literal spellings have distinct first characters. Strings and
+        # integers need no three failed whole-prefix checks; incomplete
+        # literals still reach the same original integer/literal refusal.
+        keyword = ("true" if first == "t" else "false" if first == "f"
+                   else "null" if first == "n" else None)
+        if keyword is not None and text.startswith(keyword, index):
+            index += len(keyword)
+            return
+        if first == "-":
             index += 1
-        if index >= size or not text[index].isascii() or not text[index].isdigit():
+        if index >= size or not "0" <= text[index] <= "9":
             fail("expected JSON integer or literal")
         if text[index] == "0":
             index += 1
@@ -217,17 +222,18 @@ def _preflight_hia_json_reference(text: str, *, max_nodes: int, max_depth: int) 
                     if key in frame["keys"]:
                         fail("duplicate decoded object key")
                     frame["keys"].add(key)
-                    frame["state"] = "colon"
+                    # Consume this field's colon in the same frame visit.
+                    # Duplicate-key and Unicode checks remain before the
+                    # colon; value node/depth accounting remains on the next
+                    # value visit. No value tree or prior admission is reused.
+                    whitespace()
+                    if index >= size or text[index] != ":":
+                        fail("expected object colon")
+                    index += 1
+                    frame["state"] = "waiting"
+                    want_value = True
                 else:
                     fail("expected object field name")
-            elif state == "colon":
-                if ch != ":":
-                    fail("expected object colon")
-                index += 1
-                frame["state"] = "value"
-            elif state == "value":
-                frame["state"] = "waiting"
-                want_value = True
             elif state == "after":
                 if ch == ",":
                     index += 1

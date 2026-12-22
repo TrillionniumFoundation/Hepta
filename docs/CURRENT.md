@@ -22,6 +22,13 @@ the unchanged 180-second deadline under CPython 3.13.5 before completing all
 phases. The generated B/M images from that incomplete run are not qualified
 seeds. Current source, native, cold and joint MCP outcomes remain separate gates.
 
+The default JSON preflight now avoids repeated object-field scan states. A local
+CPython 3.12.16 A/B/B/A diagnostic of the complete exports reference measured
+about 15% lower mean process CPU time. Both versions retained 403 full Core
+verifications, all 281 scalar calls, 27 refusals and 28 compiler-word cases, with
+identical complete 520,109-byte JSON output. No verifier authority or owner
+budget changed; this diagnostic does not establish a cold or MCP pass.
+
 | Layer | Implemented and observed | Remaining acceptance |
 | --- | --- | --- |
 | Core and direct backends | Typed assembly/Core, explicit effects and resource rules, direct x86-64 ELF emission, and separately declared ARM64 object profiles | Complete target-specific calling, resource, OS and device semantics |
