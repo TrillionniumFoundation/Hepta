@@ -1,6 +1,7 @@
 """Additional c245 source-only controls; these execute no HIA image."""
 from __future__ import annotations
 from contextlib import ExitStack
+import ast
 import copy
 import errno
 import json
@@ -19,6 +20,39 @@ ROOT = request_imports.ROOT
 
 
 class RequestEvidenceSourceControls(unittest.TestCase):
+    def test_actual_current_author_keeps_response_and_verify_dispatch_separate(self):
+        from tools import generate_hia_agent_schema as generator
+        baseline, _ = build.profile.load_manifest()
+        raw = build.admission.capture(ROOT, "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+            baseline["core_files"]["docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json"])
+        generator_path = Path(generator.__file__).resolve()
+        self.assertEqual(generator_path, ROOT / "tools/generate_hia_agent_schema.py")
+        self.assertEqual(build.admission.read_regular(generator_path),
+            build.admission.capture(ROOT, "tools/generate_hia_agent_schema.py",
+                baseline["core_files"]["tools/generate_hia_agent_schema.py"]))
+        routes = {}
+        for profile in (selected.RESPONSE_OWNER_PROFILE, "verify"):
+            nodes = ast.parse(generator.source_program(raw, profile=profile)).body
+            dispatch = next(node for node in nodes if isinstance(node, ast.FunctionDef)
+                            and node.name == "dispatch_schema")
+            routes[profile] = tuple(node.test.comparators[0].value
+                for node in dispatch.body if isinstance(node, ast.If))
+            self.assertEqual(ast.dump(dispatch.body[-1]),
+                             ast.dump(ast.Return(value=ast.Constant(selected.UNSUPPORTED_RESPONSE_ROLE))))
+        tools = json.loads(raw)["tools"]
+        self.assertEqual(routes["response"], tuple(index for index, tool in enumerate(tools, 1)
+                         if tool["name"] != "hia_verify"))
+        self.assertNotIn(selected.INDEPENDENT_VERIFY_ORDINAL, routes["response"])
+        self.assertIn(selected.INDEPENDENT_VERIFY_ORDINAL, routes["verify"])
+        self.assertIn(selected.CURRENT_EMIT_ORDINAL, routes["response"])
+        self.assertNotIn(selected.CURRENT_EMIT_ORDINAL, routes["verify"])
+        for _label, ordinal, _value, expected in selected.schema_response_fixtures():
+            self.assertEqual(selected.native_response_expectation(ordinal, expected),
+                expected if ordinal in routes["response"] else selected.UNSUPPORTED_RESPONSE_ROLE)
+        for ordinal, expected in ((True, 0), (7, True), (8, 2), (0, 0), (13, 0)):
+            with self.subTest(ordinal=ordinal, expected=expected), self.assertRaises(build.admission.SourceRefused):
+                selected.native_response_expectation(ordinal, expected)
+
     def test_new_v4_shapes_and_original_target_constraints(self):
         from jsonschema import Draft202012Validator
         baseline, _ = build.profile.load_manifest()

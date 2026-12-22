@@ -17,8 +17,11 @@ captured 225-input request author, including the 219-source MCP author closure,
 and reproduces all five request programs. It also reruns the retained business
 authors with the current Journal and complete current catalog, producing five
 business programs and two transport packers. The complete response program must
-equal its current checked-in generated fixture. No output-schema field is
-dropped or projected back to a9.
+equal its current checked-in generated fixture. Its original `response` profile
+contains the eleven non-`hia_verify` tool routes; the separate `verify` profile
+owns `hia_verify`. This eight-role component set does not contain that separate
+owner. No field of the selected response schemas is dropped or projected back
+to a9.
 
 Both full schema programs use the existing explicit four-part SCC partition.
 The original binding verifies the complete function-body bijection, exact call
@@ -86,10 +89,17 @@ The native stage inventory remains 18 compiler/packer calls plus 20 complete
 schema-module calls. Each of the eight final ELF files must equal its complete
 captured prefix and actual compiled body. The 15 original packer refusals, all
 30 retained role calls and all 42 original terminal calls remain mandatory. A
-further 12 response-schema calls check both v4 target formats: four accepted
-shapes, four unlisted-version refusals and four target/format mismatch refusals.
-These are finite data-schema fixtures; they grant no proof or execution
-authority. Native execution of these controls requires its own fresh report.
+further 12 calls retain both v4 target-format fixture groups. Six exercise
+`hia_emit` through the selected response owner: two accepted shapes, two
+unlisted-version refusals and two target/format mismatch refusals. The six
+`hia_verify` fixtures must receive the original unsupported-role status
+`0xfffffffd`, because that tool belongs to the separate verify owner. These
+six refusals do not qualify its output schema. Source controls replay the
+actual current author's response and verify dispatch declarations and keep
+the full JSON Schema shape checks separate from native-owner availability.
+These finite fixtures grant no proof or execution authority. Native execution
+requires its own fresh report; the original de2 failure at the first incorrectly
+routed `hia_verify` fixture remains a failed qualification.
 
 Both original streams are retained on request-author failure, including partial
 timeout output. Evidence failures cannot replace a primary execution exception

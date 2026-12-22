@@ -15,7 +15,19 @@ from experiments.hia_native_worker_read_recovery_v1.request_controls import (
 )
 
 PROFILE = "hepta.hia.program.arm64-scalar-hia-lowering-object.v4"
+RESPONSE_OWNER_PROFILE = "response"
+INDEPENDENT_VERIFY_ORDINAL = 7
+CURRENT_EMIT_ORDINAL = 8
+UNSUPPORTED_RESPONSE_ROLE = 0xfffffffd
 require = current_profile.require
+
+
+def native_response_expectation(ordinal, schema_expected):
+    """Keep the original response/verify owner split explicit in these controls."""
+    require(type(ordinal) is int and ordinal in (INDEPENDENT_VERIFY_ORDINAL, CURRENT_EMIT_ORDINAL)
+            and type(schema_expected) is int and schema_expected in (0, 1),
+            "current response fixture is outside the declared two-tool scope")
+    return UNSUPPORTED_RESPONSE_ROLE if ordinal == INDEPENDENT_VERIFY_ORDINAL else schema_expected
 
 
 def schema_response_fixtures():
@@ -76,18 +88,26 @@ def role_controls(executables, log, catalog):
     item = executables["hia-agent-mcp-response-schema"]
     records = []
     for label, ordinal, value, expected in schema_response_fixtures():
+        native_expected = native_response_expectation(ordinal, expected)
         payload = struct.pack("<Q", ordinal) + catalog["sha256"].encode() + retained.wire(value)
         log.group = "c245-response-schema:" + label
         result, row = process_call(Path(item["path"]), item["image"], payload, log,
                                   sealed_input=True, arguments=())
         require((result.returncode, result.stdout, result.stderr)
-                == (0, struct.pack("<Q", expected), b""),
+                == (0, struct.pack("<Q", native_expected), b""),
                 "actual c245 response schema differs: " + label)
-        records.append({**row, "fixture": label, "expected": expected, "comparison_passed": True})
+        records.append({**row, "fixture": label, "schema_data_expected": expected,
+            "expected": native_expected, "owner_profile": RESPONSE_OWNER_PROFILE,
+            "schema_admission_available": ordinal == CURRENT_EMIT_ORDINAL,
+            "comparison_passed": True})
     require(len(records) == 12, "c245 response schema control inventory differs")
     return {**original, "retained_calls": original["calls"],
         "current_response_schema_calls": len(records),
+        "current_hia_emit_schema_calls": 6,
+        "independent_verify_owner_unavailable_calls": 6,
+        "hia_verify_output_schema_qualified": False,
         "calls": original["calls"] + len(records),
         "records": original["records"] + records,
-        "current_v4_response_schema_controls_passed": True,
+        "current_v4_hia_emit_schema_controls_passed": True,
+        "independent_verify_owner_refusals_passed": True,
         "schema_fixtures_grant_execution_authority": False}
