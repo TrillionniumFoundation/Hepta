@@ -1,0 +1,258 @@
+"""Source-only controls for the installed native Read observation owner."""
+from __future__ import annotations
+import ast,base64,json,os,struct,subprocess,sys,tempfile,unittest,zlib
+from hashlib import sha256
+from pathlib import Path
+from unittest.mock import patch
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT))
+from experiments.hia_native_worker_read_recovery_v1 import qualify_current_read_worker as q
+
+class CurrentNativeReadWorkerSourceTests(unittest.TestCase):
+    def test_complete_current_preflight_has_no_native_or_state_side_effect(self):
+        with patch.object(q.subprocess,'run',side_effect=AssertionError('native forbidden')), \
+             patch.object(Path,'mkdir',side_effect=AssertionError('mkdir forbidden')):
+            value=q.preflight()
+        self.assertTrue(value['passed'])
+        self.assertEqual((value['complete_core_source_files'],value['physical_files'],
+                          value['native_target_entries'],len(value['role_names'])),(4388,27,0,19))
+        self.assertEqual(value['catalog'],q.current.CATALOG)
+        self.assertTrue(all(value[k] is False for k in q.FALSE_BOUNDARIES))
+
+    def test_current_manifest_and_finite_tool_boundary(self):
+        value,raw=q.load_inputs()
+        self.assertEqual(q.admission.pin(raw),q.MANIFEST_PIN)
+        self.assertEqual(value['components']['read_set']['commit'],
+                         'f504f2f44062b46181e3e04c8faa86b9fc56d525')
+        self.assertEqual(value['components']['capsule']['commit'],
+                         'f19b9a349318458823119862a273abff73e258e4')
+        self.assertEqual(value['public_tools'],['hia_read'])
+        self.assertEqual(value['resource_tools'],['hia_resource_read'])
+        self.assertEqual([value['budgets'][k] for k in
+            ('wall_seconds','cleanup_seconds','native_process_seconds')],[20,3,3])
+
+    def test_original_f19_bytes_and_all_31_rows(self):
+        raw=q.admission.read_regular(q.HERE/'READ_WORKER_ORIGINAL_FIXTURES.json')
+        self.assertEqual(q.admission.pin(raw),{'bytes':17932,
+            'sha256':'ccfbc7eb8e8743e11115d4fb7be268e180977ae795fe29ed426c7f6ce9d99fdd'})
+        fixture=json.loads(raw);manifest,_=q.load_inputs();decoded={}
+        for name,row in fixture['original_files'].items():
+            self.assertEqual(row['encoding'],'base64-zlib')
+            data=zlib.decompress(base64.b64decode(row['data'],validate=True))
+            self.assertEqual(q.admission.pin(data),{k:row[k] for k in ('bytes','sha256')})
+            decoded[name]=data
+        self.assertEqual(q.admission.pin(decoded['BUILD.json']),manifest['components']['capsule']['report'])
+        self.assertEqual(q.admission.pin(decoded['native-identity.json']),manifest['native_identity'])
+        identity=json.loads(decoded['native-identity.json'])
+        self.assertEqual(q.capsule.wire(identity),decoded['native-identity.json'])
+        self.assertNotEqual(q.canonical(identity),decoded['native-identity.json'])
+        report=json.loads(decoded['BUILD.json'])
+        self.assertEqual(len(report['native_calls']),31)
+        q.admit_capsule_report(report,manifest)
+        for mutate in (
+            lambda d:d.update(native_calls=31),lambda d:d['native_calls'].pop(),
+            lambda d:d['native_calls'][0].update(guards_unchanged=False),
+            lambda d:d['native_calls'][20].update(returncode=1),
+            lambda d:d['native_calls'][1].update(ordinal=0),
+            lambda d:d['native_calls'][2].update(selected_sha256='0'*64)):
+            changed=json.loads(decoded['BUILD.json']);mutate(changed)
+            with self.assertRaises(q.admission.SourceRefused):q.admit_capsule_report(changed,manifest)
+
+    def test_complete_set_extent_does_not_widen_original_member_bound(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);raw=bytes((8<<20)+1);path=root/'collection.hiaset'
+            path.write_bytes(raw);path.chmod(0o400);pin=q.admission.pin(raw)
+            observed,identity=q.capture_original(root,'collection.hiaset',pin,0o400)
+            self.assertEqual(observed,raw)
+            self.assertEqual(identity,list(q.admission.identity(path.lstat())))
+            with self.assertRaises(q.admission.SourceRefused):
+                q.inventory.capture_file(root,'collection.hiaset',pin,0o400)
+            self.assertEqual(q.inventory.MAX_FILE,8<<20)
+
+    def test_semantic_manifest_drift_refuses_with_its_own_digest(self):
+        value,_=q.load_inputs();read=q.admission.read_regular
+        for mutation in (lambda d:d.update(profile='legacy'),
+            lambda d:d['public_tools'].append('hia_emit'),
+            lambda d:d['budgets'].update(native_process_seconds=30),
+            lambda d:d.update(ordinary_mcp_worker_qualified=True),
+            lambda d:d.update(python_store_used=True)):
+            doc=json.loads(q.canonical(value));mutation(doc);raw=q.canonical(doc)
+            def selected(path,*a,**kw):
+                return raw if Path(path)==q.HERE/'READ_WORKER_INPUTS.json' else read(path,*a,**kw)
+            with patch.object(q,'MANIFEST_PIN',q.admission.pin(raw)), \
+                 patch.object(q.admission,'read_regular',side_effect=selected):
+                with self.assertRaises(q.admission.SourceRefused):q.load_inputs()
+
+    def test_store_wire_is_byte_exact_to_original_direct_controls(self):
+        module=ast.parse((ROOT/'tests/test_hia_agent_store_runtime.py').read_text())
+        selected=[n for n in module.body if isinstance(n,ast.FunctionDef)
+                  and n.name in ('command','text_bindings')]
+        self.assertEqual(len(selected),2);scope={'struct':struct}
+        exec(compile(ast.Module(body=selected,type_ignores=[]),'original-store-controls','exec'),scope)
+        for values in [(),('id','0'*64,'hia://artifacts/id','input','{}','1'*64),
+                       (None,'escaped \\ " and 中文')]:
+            for table in (None,9):
+                magic=b'HIAQPA01' if table is None else b'HIAINS01'
+                self.assertEqual(q.text_bindings(magic,values,insert_table=table),
+                                 scope['text_bindings'](magic,values,insert_table=table))
+        for kind,target in ((27,1),(27,5),(27,6),(2,0),(3,0)):
+            self.assertEqual(q.command(1,kind,target,b'body'),scope['command'](1,kind,target,b'body'))
+
+    @staticmethod
+    def ack(request,kind,generation=0):
+        return struct.pack('<8s9Q',b'HIATXR01',1,request,kind,0,0,generation,0,0,0)
+
+    def test_actual_ready_shape_allows_only_generation_variation(self):
+        for generation in (0,1,1024):
+            result=q.store_replies(self.ack(0,0,generation)+self.ack(1,3),[3],[],0,queries=0)
+            self.assertTrue(result['startup_ready_observed'])
+        for offset in (8,16,24,32,40,56,64,72):
+            raw=bytearray(self.ack(0,0));struct.pack_into('<Q',raw,offset,2)
+            with self.subTest(offset=offset),self.assertRaises(q.admission.SourceRefused):
+                q.store_replies(bytes(raw),[],[],0,queries=0)
+
+    def test_artifact_rows_and_complete_query_boundary(self):
+        values=('id','0'*64,'hia://artifacts/id','input','{}','1'*64)
+        body=q.text_bindings(b'HIAROW01',values)
+        body=struct.pack('<8s3Q',b'HIAROW01',1,1,6)+body[32:]
+        def frame(kind,table,rowid,offset,payload):
+            return struct.pack('<8s7Q',b'HIAQRF01',kind,table,rowid,offset,len(payload),0,0)+payload
+        def output(table,finish=True):
+            header=b'HIAIXLF1'+bytes(120)
+            proof=bytearray(416);struct.pack_into('<Q',proof,384,9)
+            return (self.ack(0,0)+frame(1,table,1,0,header)+frame(2,table,1,0,body)+
+                frame(3,table,1,len(body),b'')+(frame(4,table,0,0,proof) if finish else b'')+
+                self.ack(1,27)+self.ack(2,3))
+        result=q.store_replies(output(1),[27,3],[values],0,queries=1)
+        self.assertEqual((result['artifact_rows'],result['query_completions']),(1,1))
+        for raw in (output(4),output(1,False),output(1)+b'x'):
+            with self.assertRaises(q.admission.SourceRefused):
+                q.store_replies(raw,[27,3],[values],0,queries=1)
+        with self.assertRaises(q.admission.SourceRefused):
+            q.store_replies(output(1),[27,3],[values],0,queries=2)
+
+    def request(self,mode='read',case='test'):
+        manifest,_=q.load_inputs()
+        tool={'read':'hia-agent-read-launcher','init':'hia-agent-store-init',
+              'put':'hia-artifact','get':'hia-artifact','store':'hia-agent-store'}[mode]
+        return {'mode':mode,'tool':tool,'case':case,'input':q.admission.pin(b''),
+            'digest':None,'capsule_sha256':manifest['capsule']['sha256'],
+            'locations':{'state':'/private/state','installed':'/private/installed',
+                         'capsule':'/private/capsule.bin'}}
+
+    def test_installed_entry_and_closed_argv_without_python_identity(self):
+        request=self.request()
+        self.assertEqual(q.expected_command('/evidence/call',request),
+            ['/private/installed/hia-agent-read-launcher','/private/state',
+             '/private/installed','/private/capsule.bin',request['capsule_sha256']])
+        request['tool']='hia-agent-store'
+        with self.assertRaises(q.admission.SourceRefused):q.expected_command('/x',request)
+        request=self.request();request['capsule_sha256']='f'*64
+        with self.assertRaises(q.admission.SourceRefused):q.expected_command('/x',request)
+        request=self.request(case='capsule-mismatch');request['capsule_sha256']='0'*64
+        self.assertEqual(q.expected_command('/x',request)[-1],'0'*64)
+        request=self.request('init')
+        self.assertEqual(q.expected_command('/x',request),
+            ['/private/installed/hia-agent-store-init','/private/state','store'])
+
+    def test_request_hash_preserves_nested_names_and_unicode(self):
+        operator={'profile':q.PROFILE,'native_identity':'fixed'}
+        args={'nested':{'request_sha256':'nested-value'},'text':'中文'}
+        request,raw=q.request_body('hia_read',args,operator)
+        independent={k:v for k,v in request.items() if k!='request_sha256'}
+        expected=json.dumps(independent,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()
+        self.assertEqual(request['request_sha256'],sha256(expected).hexdigest())
+        self.assertEqual(request['profile_sha256'],sha256(q.wire(operator)).hexdigest())
+        self.assertEqual(json.loads(raw),request)
+
+    def terminal_fixture(self):
+        request,_=q.request_body('hia_read',{}, {'profile':q.PROFILE})
+        bindings={'catalog_sha256':q.current.CATALOG['sha256'],
+                  'backend_sha256':'b'*64,'worker_sha256':'c'*64,'native_helpers_sha256':'d'*64}
+        value={'schema':'hia-agent-worker-report-v1','complete':True,'response':{
+            'contract_version':'hepta.hia.agent-native.v1','request_id':'request','status':'completed',
+            'result':{'artifact':{'id':'artifact'},'content':'hello','encoding':'utf8','next_cursor':None}},
+            **{k:request[k] for k in ('tool','request_sha256','profile_sha256','catalog_sha256')},
+            **bindings}
+        return value,request,bindings
+
+    def test_terminal_binds_all_native_domains_and_exact_request(self):
+        value,request,bindings=self.terminal_fixture()
+        _,response=q.terminal(q.wire(value),request,bindings)
+        self.assertEqual(q.completed_content(response,{'id':'artifact'}),(b'hello',None,'utf8'))
+        for key in ('tool','request_sha256','profile_sha256','catalog_sha256',
+                    'backend_sha256','worker_sha256','native_helpers_sha256','complete','schema'):
+            changed=dict(value);changed[key]=False if key=='complete' else 'different'
+            with self.subTest(key=key),self.assertRaises(q.admission.SourceRefused):
+                q.terminal(q.wire(changed),request,bindings)
+        changed=dict(value);changed['python_installation']=True
+        with self.assertRaises(q.admission.SourceRefused):q.terminal(q.wire(changed),request,bindings)
+
+    def test_binary_page_rejects_bad_base64_or_substituted_reference(self):
+        value,_,_=self.terminal_fixture();response=value['response']
+        response['result'].update(encoding='base64',content='AEhJQf8=')
+        self.assertEqual(q.completed_content(response,{'id':'artifact'})[0],b'\0HIA\xff')
+        with self.assertRaises(q.admission.SourceRefused):
+            q.completed_content(response,{'id':'different'})
+        response['result']['content']='not base64!'
+        with self.assertRaises(ValueError):q.completed_content(response,{'id':'artifact'})
+
+    def test_evidence_attempts_both_streams_and_keeps_original_failure(self):
+        primary=subprocess.TimeoutExpired(['native'],3,output=b'partial-out',stderr=b'partial-err')
+        attempts=[]
+        def failed(path,raw,*a):
+            attempts.append((Path(path).name,raw))
+            if Path(path).name!='native.stderr.bin':raise OSError(28,'ENOSPC')
+        with patch.object(q,'save',side_effect=failed):
+            q.retain_process(Path('/private'),{'timed_out':True},b'partial-out',b'partial-err',primary)
+        self.assertEqual([name for name,_ in attempts],
+                         ['native.stdout.bin','native.stderr.bin','native-process.json'])
+        self.assertIn('ENOSPC',' '.join(primary.__notes__))
+        with patch.object(q,'save',side_effect=OSError(28,'ENOSPC')):
+            with self.assertRaises(q.admission.SourceRefused):
+                q.retain_process('/private',{},b'',b'',None)
+
+    def test_timeout_keeps_original_partial_streams_without_reexecution(self):
+        primary=subprocess.TimeoutExpired(['native'],3,output=b'out',stderr=b'err')
+        request={'case':'timeout','input':q.admission.pin(b'body')};kept=[]
+        with patch.object(q,'load_call',return_value=(None,request,b'raw',[])), \
+             patch.object(q,'read_file',return_value=b'body'), \
+             patch.object(q.subprocess,'run',side_effect=primary) as run, \
+             patch.object(q,'retain_process',side_effect=lambda *args:kept.append(args)):
+            with self.assertRaises(subprocess.TimeoutExpired) as caught:
+                q.observe_call(Path('/private'),q.admission.pin(b'raw'))
+        self.assertIs(caught.exception,primary);self.assertEqual(run.call_count,1)
+        self.assertEqual(kept[0][2:4],(b'out',b'err'));self.assertIs(kept[0][4],primary)
+        self.assertTrue(kept[0][1]['timed_out']);self.assertFalse(kept[0][1]['completed'])
+
+    def test_original_fd_closed_when_pipe_admission_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'held';path.write_bytes(b'held')
+            fd=os.open(path,os.O_RDONLY);real=os.fstat
+            request={'locations':{'installed':tmp},'tool':'hia-agent-read-launcher',
+                     'program':q.admission.pin(b'held')}
+            def status(number):
+                return real(fd) if number in (0,1,2) else real(number)
+            with patch.object(q,'load_call',return_value=(None,request,b'',[])), \
+                 patch.object(q.read_set,'acquire',return_value=fd), \
+                 patch.object(q.os,'fstat',side_effect=status):
+                with self.assertRaises(q.admission.SourceRefused):
+                    q.exec_call('/private',q.admission.pin(b''))
+            with self.assertRaises(OSError):os.fstat(fd)
+
+    def test_existing_output_rejected_before_source_or_process(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);one=root/'one';two=root/'two';out=root/'out'
+            for p in (one,two,out):p.mkdir()
+            with patch.object(q,'snapshot',side_effect=AssertionError('source must not start')):
+                with self.assertRaises(q.admission.SourceRefused):
+                    q.build({'read_set':one,'capsule':two},out)
+
+    def test_state_observation_refuses_fifo_without_opening_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);os.mkfifo(root/'fifo')
+            with patch.object(q.admission,'read_regular',side_effect=AssertionError('FIFO read')):
+                with self.assertRaises(q.admission.SourceRefused):q.state_snapshot(root)
+
+if __name__=='__main__':
+    unittest.main(verbosity=2)
