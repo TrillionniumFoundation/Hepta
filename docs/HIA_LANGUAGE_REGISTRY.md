@@ -65,6 +65,9 @@ The same native graph resolves imports. Declared parameter/result types, effects
 
 Targets: x86_64-unknown-linux-gnu. The explicit Core API is available. This wrapper is not yet an MCP producer format. See HIA_MODULE_INTERFACES.md.
 
+Module operation object locations: hepta.hia_module_source_map.emit_module_workspace_machine_with_map.
+Original module locations are structural paths. Assembly spans name generated canonical text; observed offsets name actual ELF64 ET_REL instruction bytes. See HIA_MODULE_OBJECT_MAP.md.
+
 ## Agent tools
 
 Exact application schemas are generated in HIA_MCP_SCHEMA_PROJECTION.json. hia_describe exposes the registry as an immutable language resource.

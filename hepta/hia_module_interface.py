@@ -23,6 +23,7 @@ from .hia_schema import PRIMITIVE_SCHEMAS
 
 INTERFACE_SCHEMA = "hepta.hia.module-interface.v1"
 WORKSPACE_SCHEMA = "hepta.hia.module-workspace.v1"
+MODULE_OBJECT_MAP_SCHEMA = "hepta.hia.module-object-source-map.v1"
 TARGET = "x86_64-unknown-linux-gnu"
 TARGETS = frozenset({TARGET})
 _SIGNATURE = {"params", "results", "effects", "return_loans"}
@@ -96,6 +97,16 @@ def module_interface_profile():
             "schema": "hepta.hia.core-workspace-origin.v1",
             "structural_only": True, "source_byte_spans": False, "machine_locations": False,
             "native_graph_input_and_result_bound": True,
+        },
+        "object_source_map": {
+            "api": "hepta.hia_module_source_map.emit_module_workspace_machine_with_map",
+            "query_api": "hepta.hia_module_source_map.locate_module_object_instruction",
+            "schema": MODULE_OBJECT_MAP_SCHEMA, "targets": [TARGET],
+            "selection": "explicit API call", "default_enabled": False,
+            "source_locations": "module structural paths", "source_byte_spans": False,
+            "generated_assembly_spans": True, "machine_locations": True,
+            "location_domain": "ELF64 ET_REL section and object file offsets",
+            "loaded_addresses": False, "mapping_grants_admission": False,
         },
         "build_backend": "native", "kinds": ["object", "shared"],
         "native_graph_required": True, "whole_linked_core_admission_required": True,

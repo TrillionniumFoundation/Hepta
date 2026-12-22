@@ -95,6 +95,10 @@ def render_language_reference():
         "linked Core. The wrapper deterministically expands to the existing workspace wire.", "",
         "Targets: " + ", ".join(modules["targets"]) + ". The explicit Core API is "
         "available. This wrapper is not yet an MCP producer format. See HIA_MODULE_INTERFACES.md.",
+        "", "Module operation object locations: " + modules["object_source_map"]["api"] + ".",
+        "Original module locations are structural paths. Assembly spans name generated "
+        "canonical text; observed offsets name actual ELF64 ET_REL instruction bytes. "
+        "See HIA_MODULE_OBJECT_MAP.md.",
         "", "## Agent tools", "",
         "Exact application schemas are generated in HIA_MCP_SCHEMA_PROJECTION.json. "
         "hia_describe exposes the registry as an immutable language resource.", "",

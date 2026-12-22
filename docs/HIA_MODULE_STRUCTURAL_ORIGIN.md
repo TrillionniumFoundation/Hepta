@@ -63,8 +63,9 @@ their original errors and do not publish provenance.
 
 This is structural origin. `source_byte_spans` and `machine_locations` are
 false. It does not locate assembly/JSON tokens, trace composite normalization,
-emit code, or describe ELF/load addresses. A later machine map must join on
-the exact linked Core digest and paths. Loan operations keep their structural
+emit code, or describe ELF/load addresses. The separately selected module object map joins on
+the exact linked Core digest and paths. See HIA_MODULE_OBJECT_MAP.md for its
+actual ELF64 ET_REL operation ranges and generated assembly spans. Loan operations keep their structural
 paths without an inferred byte range.
 
 Nominal linking and package resolution retain their existing restrictions.
