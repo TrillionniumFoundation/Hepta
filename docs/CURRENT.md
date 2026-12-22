@@ -149,17 +149,31 @@ uses the same public object API through the existing twelve tools and a closed
 six-field administrator selection. This source-export route does not expose
 user module partitioning or grant evaluation, adoption, rollback or slot use.
 
-The ordinary worker also implements two explicit
-[current-v9 module compiler development installations](../experiments/hia_compiler_modules_v9_worker/README.md):
-`module-built-classic-v9-object-development-v1` and
-`module-built-classic-v9-native-core-object-development-v1`. Four HIA owners
-construct the complete current compiler; the second selection additionally
-uses the HIA whole primitive-Core admission owner. The complete 126-function
-compiler remains an object-production subject with its eight existing scalar
-exports; an explicit borrowed `f0` export is refused. The corresponding Rust
-MCP/SSH observer and worker gates exist, but each installed selection requires
-completed evidence for its exact final Hepta/Runtime pair. A source selector,
-old package or seed cold report does not supply that evidence.
+The ordinary worker implements three explicit
+[current-v9 module compiler development selections](../experiments/hia_compiler_modules_v9_worker/README.md):
+
+| Worker profile | Compiler and admission owners |
+| --- | --- |
+| `module-built-classic-v9-object-development-v1` | Four HIA owners construct the complete current compiler from the current M0 installation. |
+| `module-built-classic-v9-native-core-object-development-v1` | The same compiler installation is paired with the HIA whole primitive-Core admission owner. |
+| `module-built-classic-v9-generational-object-development-v1` | The installed M3 compiler comes from the original current-source M0→M3 generation chain and a separate atomic installation. |
+
+The [M3 installation](../experiments/hia_compiler_modules_v9_generations/README.md)
+binds its original baseline, all 19 generation records and 175 native calls,
+then separately observes the installation's 16 native calls and owned-process
+completion. Its ordinary Worker selection accepts the published
+`installation-files/module-generation-manifest.json` and exact digest.
+Interrupted installation and fresh recovery have separate retained outcomes.
+The original MCP observer has an explicit M3 branch that checks the complete
+selected lineage and rejects mixed producer/helper/execution selections.
+
+All three profiles keep the complete 126-function compiler as an
+object-production subject with its eight existing scalar exports; an explicit
+borrowed `f0` export is refused. The existing native-Core profile pairs its own
+original helper; an M3 native-Core composition requires a separate construction
+and selection. Each installed profile requires completed Worker and Rust
+MCP/SSH evidence for its exact final source pair. A source selector, old package
+or baseline cold report does not supply that evidence.
 
 The native-Core composition retains hosted decoding, bounded snapshots,
 normalization, `VerifiedProgram` custody, scratch allocation, process ownership,

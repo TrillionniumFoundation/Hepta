@@ -153,7 +153,7 @@ def valid_digest(value, length):
 
 def git_identity(root, *, clean=False, expected_head=None):
     def git(*args):
-        return subprocess.check_output(["git", "-C", str(root), *args], env=CLEAN_ENV, text=True).strip()
+        return subprocess.check_output(["git", "-c", "core.preloadIndex=false", "-C", str(root), *args], env=CLEAN_ENV, text=True).strip()
     value = {"root": str(root), "head": git("rev-parse", "HEAD"),
              "tree": git("rev-parse", "HEAD^{tree}"), "status": git("status", "--porcelain=v1")}
     if clean:

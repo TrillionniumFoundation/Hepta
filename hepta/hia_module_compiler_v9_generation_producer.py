@@ -147,7 +147,7 @@ def require_checkout(value, *, root=ROOT):
             all(c in "0123456789abcdef" for c in value["tree"]) and value["status"] == "",
             "exact original root and frozen checkout identity required")
     def git(*args):
-        return subprocess.check_output(["git", "-C", str(root), *args],
+        return subprocess.check_output(["git", "-c", "core.preloadIndex=false", "-C", str(root), *args],
             env={"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C"}, text=True).strip()
     require(git("rev-parse", "HEAD") == value["head"] and git("rev-parse", "HEAD^{tree}") == value["tree"] and
             git("status", "--porcelain=v1") == "", "current HEAD/tree/source differs despite any equal machine bytes")

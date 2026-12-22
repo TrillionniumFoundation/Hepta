@@ -1,11 +1,13 @@
 """Refusals for the explicit current-source generation installation boundary."""
 from __future__ import annotations
 import argparse
+import json
 from hashlib import sha256
 import os
 from pathlib import Path
 import subprocess
 import struct
+import sys
 import tempfile
 import unittest
 from hepta import hia_module_compiler_v9_generation_producer as policy
@@ -285,6 +287,77 @@ class GenerationInstallationBoundaryTests(unittest.TestCase):
         self.assertNotEqual(path.stat().st_ino, pin["identity"][1])
         with self.assertRaisesRegex(SelfhostBuildRejected, "source custody changed"):
             policy.check_implementation_pin(path, pin)
+
+
+
+    def test_owned_git_queries_preserve_full_status_under_native_limits(self):
+        root, _initial, git = self.checkout()
+        inventory = root / "tracked"
+        inventory.mkdir()
+        for index in range(4000):
+            (inventory / ("%04d.txt" % index)).write_bytes(b"tracked source\n")
+        git("add", "tracked")
+        git("commit", "-q", "-m", "bounded Git inventory")
+        identity = {"root": str(root), "head": git("rev-parse", "HEAD"),
+                    "tree": git("rev-parse", "HEAD^{tree}"), "status": ""}
+        config = (root / ".git/config").read_bytes()
+        code = r"""import json, pathlib, resource, subprocess, sys
+sys.path.insert(0, sys.argv[1])
+from hepta import hia_module_compiler_v9_generation_producer as policy
+from hepta.hia_program_selfhost import SelfhostBuildRejected
+from experiments.hia_compiler_modules_v9_generations import run as generation
+resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+resource.setrlimit(resource.RLIMIT_CPU, (10, 10))
+resource.setrlimit(resource.RLIMIT_AS, (256 << 20, 256 << 20))
+resource.setrlimit(resource.RLIMIT_STACK, (8 << 20, 8 << 20))
+root = pathlib.Path(sys.argv[2])
+expected = json.loads(sys.argv[3])
+observed = generation.git_identity(root)
+def refused(function, error):
+    try:
+        function()
+    except error:
+        return True
+    return False
+if observed["status"]:
+    assert refused(lambda: generation.git_identity(root, clean=True, expected_head=expected["head"]), ValueError)
+    assert refused(lambda: policy.require_checkout(expected, root=root), SelfhostBuildRejected)
+else:
+    assert generation.git_identity(root, clean=True, expected_head=expected["head"]) == expected
+    policy.require_checkout(expected, root=root)
+wrong_head = ("0" if expected["head"][0] != "0" else "1") + expected["head"][1:]
+wrong_tree = ("0" if expected["tree"][0] != "0" else "1") + expected["tree"][1:]
+assert refused(lambda: generation.git_identity(root, clean=True, expected_head=wrong_head), ValueError)
+assert refused(lambda: policy.require_checkout({**expected, "head": wrong_head}, root=root), SelfhostBuildRejected)
+assert refused(lambda: policy.require_checkout({**expected, "tree": wrong_tree}, root=root), SelfhostBuildRejected)
+raw = subprocess.check_output(["git", "-c", "core.preloadIndex=false", "-C", str(root),
+                               "status", "--porcelain=v1"], env=generation.CLEAN_ENV).decode()
+limits = {name: resource.getrlimit(getattr(resource, name)) for name in
+          ("RLIMIT_CORE", "RLIMIT_CPU", "RLIMIT_AS", "RLIMIT_STACK")}
+print(json.dumps({"identity": observed, "raw_porcelain": raw, "limits": limits,
+                  "wrong_head_and_tree_refused": True}))
+"""
+        env = {"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C",
+               "PYTHONDONTWRITEBYTECODE": "1"}
+        for dirty in (False, True):
+            if dirty:
+                (root / "source.py").write_text("value = 2\n")
+                (root / "untracked-control.txt").write_bytes(b"new input\n")
+            reference = subprocess.check_output(
+                ["git", "-C", str(root), "status", "--porcelain=v1"], env=env).decode()
+            result = subprocess.run([sys.executable, "-I", "-S", "-B", "-c", code,
+                str(policy.ROOT), str(root), json.dumps(identity)], env=env, cwd=self.folder,
+                capture_output=True, text=True, timeout=20)
+            with self.subTest(dirty=dirty):
+                self.assertEqual(result.returncode, 0, result.stderr)
+                value = json.loads(result.stdout)
+                self.assertEqual(value["identity"], {**identity, "status": reference.strip()})
+                self.assertEqual(value["raw_porcelain"], reference)
+                self.assertEqual(bool(reference), dirty)
+                self.assertTrue(value["wrong_head_and_tree_refused"])
+                self.assertEqual(value["limits"], {"RLIMIT_CORE": [0, 0], "RLIMIT_CPU": [10, 10],
+                    "RLIMIT_AS": [256 << 20, 256 << 20], "RLIMIT_STACK": [8 << 20, 8 << 20]})
+                self.assertEqual((root / ".git/config").read_bytes(), config)
 
 
 
