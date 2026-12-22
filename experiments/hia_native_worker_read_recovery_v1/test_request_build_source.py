@@ -131,6 +131,32 @@ class CurrentRequestBuildSourceControls(unittest.TestCase):
         with self.assertRaises(build.admission.SourceRefused):
             controls.response_recipe('hepta.hia.agent-native.v1', 'r-' + 'G' * 64, True)
 
+    def test_rejected_response_matches_full_current_schema_and_omissions_refuse(self):
+        from jsonschema import Draft202012Validator
+        from hepta.hia_agent_contract import VERSION
+        baseline, _ = build.profile.load_manifest()
+        root = HERE.parents[1]
+        name = 'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json'
+        raw = build.admission.capture(root, name, baseline['core_files'][name])
+        self.assertEqual(build.admission.pin(raw), build.profile.CATALOG)
+        tools = json.loads(raw)['tools']
+        tool = next(row for row in tools if row['name'] == 'hia_read')
+        self.assertEqual(tools.index(tool) + 1, 3)
+        schema = tool['outputSchema']
+        self.assertEqual(set(schema['properties']['error']['required']),
+                         {'code', 'phase', 'message', 'retry_action', 'details_artifact'})
+        validator = Draft202012Validator(schema)
+        value = controls.rejected_response(VERSION, 'r-' + 'a' * 64)
+        self.assertTrue(validator.is_valid(value))
+        old = {**value, 'error': {key: value['error'][key] for key in ('code', 'message')}}
+        old_errors = list(validator.iter_errors(old))
+        self.assertEqual({error.message for error in old_errors},
+            {repr(key) + ' is a required property' for key in ('phase', 'retry_action', 'details_artifact')})
+        for missing in value['error']:
+            omitted = {**value, 'error': {key: item for key, item in value['error'].items() if key != missing}}
+            with self.subTest(missing=missing):
+                self.assertFalse(validator.is_valid(omitted))
+
 
 if __name__ == '__main__':
     unittest.main()

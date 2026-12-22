@@ -47,6 +47,14 @@ def response_recipe(version, request_id, completed):
     return struct.pack('<Q8sQQ192s', 4300, b'HIAWRC01', len(raw), 0, raw)
 
 
+def rejected_response(version, request_id):
+    """Complete current error envelope; every error field is catalog-required."""
+    return {'contract_version': version, 'request_id': request_id, 'status': 'rejected',
+            'error': {'code': 'E_HIA_REQUEST_CONFLICT', 'phase': 'request',
+                      'message': 'existing request', 'retry_action': 'observe_original',
+                      'details_artifact': None}}
+
+
 def role_controls(executables, log, catalog):
     from hepta.hia_agent_contract import VERSION
     from experiments.hia_native_worker_read_recovery_v1.build_stdio import process_call
@@ -115,14 +123,20 @@ def role_controls(executables, log, catalog):
                 'status': 'completed', 'result': result}
     invoke('hia-worker-response', response_recipe(VERSION, request_id, True) + wire(result),
            struct.pack('<Q', len(wire(response))) + wire(response))
-    error = {'code': 'E_HIA_REQUEST_CONFLICT', 'message': 'existing request'}
-    rejected = {'contract_version': VERSION, 'request_id': request_id,
-                'status': 'rejected', 'error': error}
+    rejected = rejected_response(VERSION, request_id)
+    error = rejected['error']
     invoke('hia-worker-response', response_recipe(VERSION, request_id, False) + wire(error),
            struct.pack('<Q', len(wire(rejected))) + wire(rejected))
     schema('hia-agent-mcp-response-schema', 3, response, 0)
     schema('hia-agent-mcp-response-schema', 3, {**response, 'result': []}, 1)
     schema('hia-agent-mcp-response-schema', 3, rejected, 0)
+    # Retain the original incomplete response as an explicit negative. Each
+    # newly supplied field must also be independently required by native HIA.
+    incomplete = {key: error[key] for key in ('code', 'message')}
+    schema('hia-agent-mcp-response-schema', 3, {**rejected, 'error': incomplete}, 1)
+    for missing in ('phase', 'retry_action', 'details_artifact'):
+        schema('hia-agent-mcp-response-schema', 3,
+               {**rejected, 'error': {key: value for key, value in error.items() if key != missing}}, 1)
     require({row['role'] for row in records} == set(executables) - {'hia-worker-terminal'},
             'not every nonterminal current role was exercised')
     return {'calls': len(records), 'records': records, 'current_module_format_schema_passed': True,
