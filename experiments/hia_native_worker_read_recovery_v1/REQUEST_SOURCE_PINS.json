@@ -1,6 +1,6 @@
 {
   "schema": "hepta.hia.current-retained-read-request-authors.v1",
-  "profile": "retained-request-current-byte-helpers-development-v1",
+  "profile": "legacy-core7f-request-byte-helpers-development-v1",
   "core": {
     "commit": "7f157455a5de6775fee9a9decb638f284bc83958",
     "tree": "cafb54fb527cba1f9ede8460cfb034bbce9e6c0f"
@@ -1188,5 +1188,48 @@
   "subject_publication_authorized": false,
   "cold_qualified": false,
   "installed_worker_qualified": false,
-  "release_or_recovery_qualified": false
+  "release_or_recovery_qualified": false,
+  "input_schema_migration": {
+    "profile": "core7f-candidate-hia-asm-v2-enum-v1",
+    "json_path": [
+      "tools",
+      5,
+      "inputSchema",
+      "properties",
+      "change",
+      "oneOf",
+      0,
+      "properties",
+      "format",
+      "enum"
+    ],
+    "original_formats": [
+      "hia-asm.v1",
+      "core-json",
+      "core-workspace-json.v1"
+    ],
+    "current_formats": [
+      "hia-asm.v1",
+      "hia-asm.v2",
+      "core-json",
+      "core-workspace-json.v1"
+    ],
+    "original_catalog": {
+      "bytes": 451039,
+      "sha256": "6b6800f9033d8f1e54438b241be86f747f9cb2597258a14fbc478f0eec5b5e18"
+    },
+    "current_catalog": {
+      "bytes": 451075,
+      "sha256": "28673df88e8a1af7403b68c200f6c39df3f63bc9b3b491e349db07326395be2f"
+    },
+    "original_source": {
+      "bytes": 383410,
+      "sha256": "24524463d1937d037e79ac3dfe2143ed9704eb3156a2eb004a272150dd74452d"
+    },
+    "current_source": {
+      "bytes": 383646,
+      "sha256": "702f3e2ae7bc223e44e4212434588fcf597813f93205a6d3483d5e7b3f660f54"
+    }
+  },
+  "final_release_pair_qualified": false
 }

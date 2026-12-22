@@ -23,7 +23,7 @@ from experiments.hia_native_worker_read_recovery_v1 import current_author
 
 HERE = Path(__file__).resolve().parent
 SCHEMA = "hepta.hia.current-retained-read-request-authors.v1"
-PROFILE = "retained-request-current-byte-helpers-development-v1"
+PROFILE = "legacy-core7f-request-byte-helpers-development-v1"
 WORKER = "tools/generate_hia_worker_request.py"
 STDIO = "tools/generate_hia_mcp_stdio_packer.py"
 FILTER = "tools/generate_hia_native_filter.py"
@@ -58,7 +58,19 @@ FALSE_BOUNDARIES = (
     "whole_worker_release_qualified", "ordinary_mcp_worker_qualified",
     "subject_publication_authorized", "cold_qualified",
     "installed_worker_qualified", "release_or_recovery_qualified",
+    "final_release_pair_qualified",
 )
+INPUT_SCHEMA_MIGRATION = {
+    "profile": "core7f-candidate-hia-asm-v2-enum-v1",
+    "json_path": ["tools", 5, "inputSchema", "properties", "change", "oneOf", 0,
+                  "properties", "format", "enum"],
+    "original_formats": ["hia-asm.v1", "core-json", "core-workspace-json.v1"],
+    "current_formats": ["hia-asm.v1", "hia-asm.v2", "core-json", "core-workspace-json.v1"],
+    "original_catalog": {"bytes": 451039, "sha256": "6b6800f9033d8f1e54438b241be86f747f9cb2597258a14fbc478f0eec5b5e18"},
+    "current_catalog": {"bytes": 451075, "sha256": "28673df88e8a1af7403b68c200f6c39df3f63bc9b3b491e349db07326395be2f"},
+    "original_source": {"bytes": 383410, "sha256": "24524463d1937d037e79ac3dfe2143ed9704eb3156a2eb004a272150dd74452d"},
+    "current_source": {"bytes": 383646, "sha256": "702f3e2ae7bc223e44e4212434588fcf597813f93205a6d3483d5e7b3f660f54"},
+}
 ADAPTATIONS = (
     (b"format_program(), worker_hash_program(), terminal_frame_program(),",
      b"format_program(), hash_program(), terminal_frame_program(),"),
@@ -91,6 +103,29 @@ def named(raw, name):
 
 def ast_pin(node):
     return admission.pin(ast.dump(node, include_attributes=False).encode())
+
+
+def legacy_input_catalog(raw):
+    """Reverse exactly the one Core7f enum extension; preserve all old bytes."""
+    require(admission.pin(raw) == INPUT_SCHEMA_MIGRATION["current_catalog"],
+            "request schema catalog is not the exact Core7f source")
+    current = json.loads(raw, object_pairs_hook=admission.unique_object)
+    require(len(current["tools"]) == 12 and current["tools"][5]["name"] == "hia_candidate",
+            "schema migration caller inventory differs")
+    target = current
+    for part in INPUT_SCHEMA_MIGRATION["json_path"][:-1]:
+        target = target[part]
+    require(target["enum"] == INPUT_SCHEMA_MIGRATION["current_formats"],
+            "schema migration is not the one format extension")
+    target["enum"] = INPUT_SCHEMA_MIGRATION["original_formats"]
+    lines = raw.splitlines(keepends=True)
+    indexes = [i for i, line in enumerate(lines) if line.strip() == b'"hia-asm.v2",']
+    require(len(indexes) == 1, "schema migration literal is absent or ambiguous")
+    previous = b"".join(line for i, line in enumerate(lines) if i != indexes[0])
+    require(admission.pin(previous) == INPUT_SCHEMA_MIGRATION["original_catalog"]
+            and json.loads(previous, object_pairs_hook=admission.unique_object) == current,
+            "schema migration changed other fields or original bytes")
+    return previous
 
 
 def derive_worker_request(original):
@@ -210,6 +245,7 @@ def load_inputs(core_root):
             and manifest.get("programs") == list(PROGRAMS)
             and manifest.get("role_programs") == ROLE_PROGRAMS
             and manifest.get("role_modes") == ROLE_MODES
+            and manifest.get("input_schema_migration") == INPUT_SCHEMA_MIGRATION
             and tuple(manifest.get("historical_files", {})) == HISTORICAL
             and all(manifest.get(key) is False for key in FALSE_BOUNDARIES),
             "request role source profile differs")
@@ -286,6 +322,14 @@ def qualify(core_root, output):
                 "agent_schema": schema.document(catalog, profile="input"),
                 "agent_response_schema": schema.document(catalog, profile="response"),
             }
+            legacy_catalog = legacy_input_catalog(catalog)
+            legacy_schema = render_assembly(schema.document(legacy_catalog, profile="input")).encode()
+            require(legacy_schema == current["examples/hia_bootstrap/agent_schema.hepta"]
+                    and admission.pin(legacy_schema) == INPUT_SCHEMA_MIGRATION["original_source"],
+                    "single enum inverse does not reproduce the complete original input schema")
+            schema_migration = {**INPUT_SCHEMA_MIGRATION,
+                "complete_original_source_reproduced": True, "all_original_callers_preserved": 12,
+                "original_fixture_relabelled": False}
             native_filter, filter_asts = template_namespace(retained[FILTER], FILTER_FUNCTIONS,
                                                             extra={"LINK_SOURCE": link_helpers})
             require(native_filter["WORKER_FILTER_MAGIC"] == int.from_bytes(b"HIAWRF01", "little")
@@ -322,7 +366,10 @@ def qualify(core_root, output):
                 operations = {op["op"] for fn in canonical_document["functions"]
                               for block in fn["blocks"] for op in block["ops"]}
                 require(not operations.intersection(forbidden), "request word operations are not expanded")
-                if symbol in ("agent_schema", "agent_response_schema"):
+                if symbol == "agent_schema":
+                    require(admission.pin(encoded) == INPUT_SCHEMA_MIGRATION["current_source"],
+                            "Core7f registry input schema differs from the independently replayed source")
+                elif symbol == "agent_response_schema":
                     require(encoded == current["examples/hia_bootstrap/" + symbol + ".hepta"],
                             "schema does not reproduce its exact current Core source")
                 (output / (symbol + ".hepta")).write_bytes(encoded)
@@ -362,6 +409,7 @@ def qualify(core_root, output):
         "retained_source_inputs": {name: admission.pin(raw) for name, raw in retained.items()},
         "current_mcp_author_source_count": 219, "current_public_tool_count": 12,
         "catalog": admission.pin(current[current_author.CATALOG]), "request_adaptation": adaptation,
+        "input_schema_migration": schema_migration,
         "programs": programs, "role_programs": ROLE_PROGRAMS, "role_modes": ROLE_MODES,
         "role_prefixes": prefixes, "original_template_asts": template_asts,
         "loaded_author_sources": loaded, "opened_author_inputs": opened,

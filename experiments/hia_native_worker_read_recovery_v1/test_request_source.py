@@ -30,6 +30,7 @@ class RequestSourceControls(unittest.TestCase):
         self.assertEqual(manifest["role_programs"], author.ROLE_PROGRAMS)
         self.assertEqual(manifest["role_modes"], author.ROLE_MODES)
         self.assertEqual(manifest["programs"], list(author.PROGRAMS))
+        self.assertEqual(manifest["input_schema_migration"], author.INPUT_SCHEMA_MIGRATION)
         self.assertEqual(len(manifest["current_files"]), 225)
         self.assertEqual(set(author.ROLE_PROGRAMS), set(author.ROLE_MODES) | {"hia-worker-admit"})
         for name, pin in manifest["historical_files"].items():
@@ -156,6 +157,32 @@ class RequestSourceControls(unittest.TestCase):
         for suffix in (b"\nMAGIC = 0\n", b"\ndef template(mode): pass\n"):
             with self.assertRaises(author.admission.SourceRefused):
                 author.template_namespace(self.stdio_raw + suffix, author.STDIO_FUNCTIONS)
+
+    def test_current_schema_inverse_preserves_all_twelve_callers_and_every_other_field(self):
+        root = HERE.parents[1]
+        current_raw = author.admission.read_regular(root / author.current_author.CATALOG)
+        old_raw = author.legacy_input_catalog(current_raw)
+        old, current = json.loads(old_raw), json.loads(current_raw)
+        self.assertEqual(len(old["tools"]), 12)
+        self.assertEqual([v["name"] for v in old["tools"]], [v["name"] for v in current["tools"]])
+        target = old
+        for part in author.INPUT_SCHEMA_MIGRATION["json_path"][:-1]:
+            target = target[part]
+        self.assertEqual(target["enum"], author.INPUT_SCHEMA_MIGRATION["original_formats"])
+        target["enum"] = author.INPUT_SCHEMA_MIGRATION["current_formats"]
+        self.assertEqual(old, current)
+        self.assertEqual(author.admission.pin(old_raw), author.INPUT_SCHEMA_MIGRATION["original_catalog"])
+
+    def test_foreign_catalog_or_just_relabelled_old_catalog_is_refused(self):
+        root = HERE.parents[1]
+        raw = author.admission.read_regular(root / author.current_author.CATALOG)
+        old = author.legacy_input_catalog(raw)
+        cases = (old, raw + b" ", raw.replace(b'"hia-asm.v2"', b'"hia-asm.v3"'),
+                 raw.replace(b'"hia_describe"', b'"hia_destroy"'))
+        for changed in cases:
+            self.assertNotEqual(changed, raw)
+            with self.assertRaises(author.admission.SourceRefused):
+                author.legacy_input_catalog(changed)
 
 
 if __name__ == "__main__":
