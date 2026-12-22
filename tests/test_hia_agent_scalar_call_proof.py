@@ -252,6 +252,31 @@ class AgentScalarCallProofTests(AgentToolCase):
             result = self.proof(candidate, built)
         self.assertEqual(result["checks"][0]["status"], "unknown")
 
+    def test_publication_deadline_is_rechecked_after_retained_proof_consumption(self):
+        candidate, admitted, built = self.prepare()
+        for remaining, status in ((1, "proved"), (0, "unknown")):
+            with self.subTest(remaining=remaining):
+                with patch.object(self.service, "_remaining_ms", side_effect=[60000, 1, remaining]) as clock:
+                    result = self.proof(candidate, built)
+                self.assertEqual(clock.call_count, 3)
+                record, evidence = self.retained(result)
+                self.assertEqual(result["checks"][0]["status"], status)
+                self.assertEqual(record["checks"][0]["status"], status)
+                self.assertEqual(record["checks"][0]["checker"]["method"], METHOD)
+                self.assertIs(evidence["deadline_met"], remaining > 0)
+                self.assertEqual(len(evidence["queries"]), 5)
+                self.assertEqual([row["result"] for row in evidence["validation"]["obligations"]],
+                                 ["sat", "unsat", "unsat", "unsat", "unsat"])
+                if remaining == 0:
+                    self.assertEqual(evidence["reason"],
+                                     "the frozen context deadline expired before proof publication")
+                    with patch("hepta.hia_agent_runner.run_native_batch",
+                               side_effect=AssertionError("expired proof image executed")):
+                        self.reject("hia_evaluate", self.session.arguments(
+                            baseline_artifact=built["native_artifact"], candidate_artifact=built["native_artifact"],
+                            build_receipt=built["build_receipt"],
+                            verification_receipts=[admitted["verification_receipt"], result["verification_receipt"]]))
+
     def test_object_output_does_not_gain_shared_image_refinement(self):
         candidate, _admitted, built = self.prepare(kind="object")
         self.assertEqual(self.proof(candidate, built)["checks"][0]["status"], "unsupported")

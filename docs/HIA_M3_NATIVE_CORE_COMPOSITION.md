@@ -1,0 +1,121 @@
+# M3-produced native Core composition
+
+This opt-in development profile composes the complete installed M3 module
+compiler and the existing complete HIA Core admission program. It leaves the
+first three worker profiles distinct.
+
+## Identity and authority
+
+The worker profile is
+`module-built-classic-v9-generational-native-core-object-development-v1`.
+The outer schema is
+`hepta.audit.current-v9-generation-native-core-installation.v1`, with profile
+`hia.current-v9-generational-module-native-core-compiler-linux-x86_64.v1`.
+The selectable basename is
+`installation-files/module-generation-core-manifest.json`.
+
+The outer package references the original M3 manifest by canonical absolute
+path, exact SHA256 and all nine opened-file fields: device, inode, mode, uid,
+gid, link count, size, mtime_ns and ctime_ns. It retains the original M0 root
+and HEAD, unmodified nineteen-stage M0-to-M3 lineage, all 175 generation calls
+and the separate successful 16-call M3 installation. Exact stage names,
+predecessor admissions and original candidate prefix custody distinguish M3
+even when another generation produces equal machine bytes.
+
+The Core manifest uses the existing low-level
+`hepta.hia.core-admission-native.v1` schema. Its compiler_sha256 is the actual
+M3 linked image used by this new invocation. No cold-origin Core build receipt
+or prior M0 Core package is substituted. The helper bundle has exactly one
+selector, `HEPTA_HIA_CORE_ADMISSION_MANIFEST`, pinned to this Core manifest.
+
+Generated subject objects remain unexecuted. The complete 126-function compiler
+subject still follows the object import/emission path, with f0 resource exports
+refused. Executing the fixed compiler fixture to build the Core owner does not
+grant a tool caller permission to execute a generated target.
+
+## Actual compilation and custody
+
+`build_core_profile.py` consumes the actual M3 installation, its original
+generation directory and original installation backings. It reconciles all
+175 and 16 earlier calls before and after the new Core compilation. The new
+child unpacks the original M3 objects and linked descriptor, invokes the exact
+slot entry through the existing OwnedCompiler and compiles the complete
+`examples/hia_bootstrap/core_admission.hepta` input.
+
+Each attempt performs one actual compiler call. Output and workspace retain
+their original 1 MiB logical capacities, guards, disjoint live allocations and
+complete bytes. The observation includes the true returned u32, slot ABI,
+source immutability, compiler image identity and monotonic start/finish inside
+the original owner request window. Limits remain wall 20 seconds, CPU 10
+seconds, address space 256 MiB, stack 8 MiB and cleanup 3 seconds.
+
+The parent reads original mutable backings only after complete ECHILD cleanup.
+The returned prefix becomes the Core image; the full output tail must retain
+its original fill. Complete output/workspace hashes, identities and guards
+are checked. Original request, owner, result, source, image and backing files
+are pinned with all nine fields and rechecked by selection. A copied package
+can retain references to present originals; it never recreates their custody.
+
+Controlled interruption follows the actual compiler call and persisted native
+result. SIGTERM must be observed and cleanup completed. Its result stays HOLD
+with one reconciled call and no selectable manifest. Recovery uses a separate
+fresh output directory. Publication stages a closed inventory privately and
+performs one atomic rename after all owner, source, buffer, prefix and custody
+checks. A later failure retires the published directory.
+
+## Source and command sequence
+
+All new selectors, builders, control drivers, tests, this document and the
+complete Core owner belong to the shared source closure. Freeze a new clean
+candidate commit before constructing fresh M0. Earlier source or equal-byte
+products cannot qualify the new source.
+
+Use absolute paths, task-private TMPDIR, umask 022 and no ambient HEPTA_/HIA_
+variables. Native generation and installation keep isolated no-site Python:
+
+```sh
+python3 -I -S -B experiments/hia_compiler_modules_v9_generations/build_core_profile.py \
+  --module-manifest /absolute/m3/installation-files/module-generation-manifest.json \
+  --module-manifest-sha256 M3_PIN --expected-head EXACT_HEAD \
+  --output /absolute/core-interruption --interrupt-after-native
+
+python3 -I -S -B experiments/hia_compiler_modules_v9_generations/build_core_profile.py \
+  --module-manifest /absolute/m3/installation-files/module-generation-manifest.json \
+  --module-manifest-sha256 M3_PIN --expected-head EXACT_HEAD \
+  --output /absolute/core-recovery
+```
+
+The first command must exit 1 with the specific completed one-call interruption
+result and no publication. The second must exit 0 with
+`CURRENT_M3_NATIVE_CORE_COMPOSITION_PUBLISHED`, one independently reconciled
+Core compile and an exact manifest pin.
+
+Then invoke `run_core_controls.py` with the new manifest, its pin, the same
+HEAD and a fresh external output. Package mutations never map code. Three
+actual native cases reuse word/memory, complete compiler and f0 borrowed-export
+fixtures while forbidding hosted declaration/body verification. Every case
+keeps its own wall20/cleanup3 owner. A copied receipt or changed helper cannot
+authorize another admission.
+
+Finally use the configured jsonschema-capable observer interpreter with
+`-I -B` for `run_core_worker_qualification.py`. The actual host entry checks
+normal-site isolated mode and dependency availability before worker dispatch.
+It uses the original complete ordinary-worker object corpus with both explicit
+M3 and native Core selection. Its schema is
+`hepta.audit.current-v9-generation-native-core-installed-worker-local.v1`;
+success is
+`ACTUAL_INSTALLED_CURRENT_V9_GENERATION_NATIVE_CORE_WORKER_TOOL_PATH_PASS`.
+The first three report schemas remain distinct.
+
+## Qualification limits
+
+Source controls, original cold, fresh M0, nineteen generation stages, M3
+interruption/recovery, M3 ordinary Worker, Core interruption/recovery, actual
+Core controls and the combined ordinary Worker are separate required evidence.
+Rust and real MCP/SSH need an explicitly added fourth Runtime profile and
+their own matching-source evidence; they are not inherited.
+
+Implementation and pure controls alone do not claim a completed native run.
+Hosted strict decoding, snapshots, normalization, VerifiedProgram custody,
+allocation, process ownership, publication and worker journal remain. This
+development composition supplies no independent all-input refinement proof.

@@ -1935,7 +1935,7 @@ class HIAAgentService:
                 scoped = proof_result(claim=claim, status=status, domain=domain, subject=scoped_subject,
                     profile=args["validation_profile"], installation=self.identities, evidence=evidence,
                     arm64_budget=arm64_budget)
-            elif evidence.get("method") in {SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD,
+            elif evidence.get("method") in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD,
                     "arm64-scalar-supplied-object-smt-v1"} and status == "proved" and self._remaining_ms(context) <= 0:
                 status = "unknown"
                 evidence.update(outcome=status, deadline_met=False,
