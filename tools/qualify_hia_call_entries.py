@@ -1,12 +1,15 @@
 """Original-kernel controls for event-anchored whole-State call entry prefixes."""
 from __future__ import annotations
-import re
+
+from tools.qualify_hia_capability_trace import lean_failure_message
 
 from tools.hia_capability_trace import identity, require
 from tools import hia_counted_call_entries as entries
 from tools import qualify_hia_call_bindings as binding_controls
-from tools import hia_lean_module_replay as modules
-from tools.qualify_hia_capability_trace import run_lean, lean_failure_message
+from tools.hia_lean_module_replay import original_module_error_lines, original_module_refusal_lines
+
+
+REPLAY_MODELS = (*binding_controls.REPLAY_MODELS, "HiaObservedCallEntries")
 
 
 def positive_basis(source, observations, complete_manifest):
@@ -150,53 +153,17 @@ def cross_call_control(proof, manifest):
 
 
 
-def original_module_error_lines(process, raw):
-    """Map checked replay-unit errors back to the complete retained source.
-
-    A failure in an import, restored directive or generated closer is not an
-    original declaration failure. The complete source hash, original unit
-    regions and newline-preserving replay plan remain part of the evidence.
-    """
-    require(process["source_sha256"] == modules.digest(raw), "entry refusal source identity changed")
-    errors, locations = [], []
-    for index, unit in enumerate(process["units"]):
-        observed = [int(line) for line in re.findall(r":(\d+):\d+: error:",
-            unit["process"]["stdout"] + unit["process"]["stderr"])]
-        if not observed:
-            continue
-        require(not unit["audit"], "entry refusal failed in the final axiom audit")
-        audit_start = unit.get("axiom_audit_start_line")
-        require(audit_start is None or all(line < audit_start for line in observed),
-                "entry refusal failed in the appended axiom audit")
-        start, stop = unit["start"], unit["stop"]
-        require(modules.digest(raw[start:stop]) == unit["original_sha256"], "entry refusal unit region changed")
-        header_lines = len(process["model_regions"]) + int(index > 0)
-        header_lines += modules._preamble(unit["before"]).count("\n")
-        body_lines = raw[start:stop].count(b"\n")
-        first_original = raw[:start].count(b"\n")
-        for line in observed:
-            require(header_lines < line <= header_lines + body_lines,
-                    "entry refusal failed outside the original source region")
-            original = first_original + line - header_lines
-            errors.append(original)
-            locations.append({"unit": unit["name"], "unit_line": line,
-                "original_line": original, "original_start_byte": start,
-                "original_stop_byte": stop, "restored_header_lines": header_lines})
-    return errors, locations
-
-
 def qualify_negatives(lean, directory, source, observations, complete_manifest, retained,
-                      *, cross_call_basis, retain_bytes, retain_json, dependencies, overall_deadline,
-                      kernel_modules, kernel_prefix=None):
+                      *, cross_call_basis, retain_bytes, retain_json, dependencies, overall_deadline, kernel_modules):
+    require(kernel_modules.overall_deadline == overall_deadline, "refusal replay whole-gate deadline differs")
     directory.mkdir()
     proof, basis = positive_basis(source, observations, complete_manifest)
     path = directory / "entry-refusal-positive-basis.lean"
     proof_fact = retain_bytes(path, proof.encode(), retained)
     basis_fact = retain_json(directory / "entry-refusal-positive-basis.json", basis, retained)
-    process = kernel_prefix.check(path) if kernel_prefix else run_lean(lean, path, deadline=overall_deadline)
+    process = kernel_modules.check_case(path, required_models=REPLAY_MODELS, append_audit=True)
     process_fact = retain_json(directory / "entry-refusal-positive-basis-process.json", process, retained)
-    require(process["returncode"] == 0 and not process["timed_out"],
-            lean_failure_message(process, "original kernel refused call-entry positive basis"))
+    require(process["returncode"] == 0 and not process["timed_out"] and process["status"] == "PASS" and process.get("axiom_audit_complete", False), lean_failure_message(process, "original kernel refused call-entry positive basis"))
     log = process["stdout"] + process["stderr"]
     result = {"positive_basis": {"proof": proof_fact, "basis": basis_fact, "process": process_fact,
         "model_theorems": dependencies(log, prefix="HiaObservedCallEntries", expected=entries.MODEL_THEOREMS),
@@ -207,13 +174,8 @@ def qualify_negatives(lean, directory, source, observations, complete_manifest, 
         require(len(control["source"].encode()) <= 2 << 20, "call-entry refusal exceeds original proof byte budget")
         path = directory / (control["label"] + ".lean")
         fact = retain_bytes(path, control["source"].encode(), retained)
-        if control["label"] == "other-call-entry-with-same-reachable-state":
-            process = kernel_modules.check_case(path, append_audit=True)
-            errors, locations = original_module_error_lines(process, path.read_bytes())
-        else:
-            process = kernel_prefix.check(path) if kernel_prefix else run_lean(lean, path, deadline=overall_deadline)
-            errors = [int(line) for line in re.findall(r":(\d+):\d+: error:", process["stdout"] + process["stderr"])]
-            locations = []
+        process = kernel_modules.check_case(path, required_models=REPLAY_MODELS, append_audit=True)
+        errors, locations = original_module_refusal_lines(process, path.read_bytes())
         process_fact = retain_json(directory / (control["label"] + "-process.json"), process, retained)
         rejection_log = (process["stdout"] + process["stderr"]).lower()
         semantic_refusal = ("type mismatch" in rejection_log or
@@ -229,6 +191,7 @@ def qualify_negatives(lean, directory, source, observations, complete_manifest, 
         result["negative_controls"].append({k: v for k, v in control.items() if k != "source"} |
             {"proof": fact, "process": process_fact, "observed_error_lines": errors,
              "replay_unit_error_locations": locations,
+              "original_axiom_queries_checked": True,
              "original_kernel_rejected_at_changed_entry_boundary": True,
              "all_prior_positive_proofs_retained": True})
         retain_json(directory / "progress.json", result, retained)

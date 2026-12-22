@@ -1,8 +1,9 @@
 """Additional same-run physical heap/loan qualification inside the original gate."""
 from __future__ import annotations
+
+from tools.qualify_hia_capability_trace import lean_failure_message
 from copy import deepcopy
 import json
-import re
 import time
 
 from hepta import hia_program_runtime as runtime
@@ -26,8 +27,6 @@ from tools import qualify_hia_call_bindings as binding_controls
 from tools import hia_counted_call_entries as call_entries
 from tools import qualify_hia_call_entries as entry_controls
 from tools.qualify_hia_observed_complete import SCALAR_RETURN_CASE
-from tools.qualify_hia_capability_trace import lean_failure_message
-from tools.qualify_hia_refusal_prefix import CheckedPrefix
 
 MODEL_SOURCES = (
     "formal/HiaCapabilityRenaming.lean", "formal/HiaCapabilityLifecycle.lean",
@@ -39,13 +38,17 @@ MODEL_SOURCES = (
     return_events.MODEL_PATH, return_contracts.MODEL_PATH,
     call_endpoints.MODEL_PATH, call_bindings.MODEL_PATH, call_entries.MODEL_PATH,
 )
+PHYSICAL_REFUSAL_MODELS = (
+    "HiaCapabilityRenaming", "HiaCapabilityLifecycle", "HiaCapabilityBorrow",
+    "HiaCapabilityCalls", "HiaCapabilityCallCfg", "HiaCountedLoopControl",
+    "HiaCountedControlBindings", "HiaCountedMeteredControl", "HiaObservedResourceHeap",
+)
 SOURCE_FILES = (*MODEL_SOURCES, "tools/hia_counted_resource_observation.py",
     "tools/hia_counted_resource_witness.py", "tools/hia_counted_observed_heap.py",
     "tools/qualify_hia_observed_heap.py", "tests/test_hia_counted_resource_observation.py",
     memory.MODEL_PATH, memory.WALK_MODEL_PATH, "tools/hia_counted_memory_events.py", "tools/qualify_hia_memory_events.py",
     "tests/test_hia_counted_memory_events.py", "tools/hia_lean_module_replay.py",
-    "tests/test_hia_lean_module_replay.py", "tools/qualify_hia_refusal_prefix.py",
-    "tests/test_hia_refusal_prefix.py",
+    "tests/test_hia_lean_module_replay.py",
     "tools/hia_counted_return_events.py", "tools/qualify_hia_return_events.py",
     "tests/test_hia_counted_return_events.py",
     "tools/hia_counted_return_contracts.py", "tools/qualify_hia_return_contracts.py",
@@ -227,8 +230,8 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
         start = time.monotonic(); process = kernel_modules.check_case(path, append_audit=True); elapsed = time.monotonic() - start
         process_fact = retain_json(case / "process.json", process, retained)
         require(not process["timed_out"],
-                "same-run physical heap replay exhausted its shared case/whole-gate deadline: " + label)
-        require(process["returncode"] == 0 and not process["timed_out"], "same-run original kernel refused physical heap witness: " + label)
+                lean_failure_message(process, "same-run physical heap replay exhausted its shared case/whole-gate deadline: " + label))
+        require(process["returncode"] == 0 and not process["timed_out"] and process["status"] == "PASS" and process.get("axiom_audit_complete", False), lean_failure_message(process, "same-run original kernel refused physical heap witness: " + label))
         log = process["stdout"] + process["stderr"]
         result["cases"].append({"label": label, "source": source["source"], "actual_runs": facts,
             "complete_bridge": complete_fact, "physical_bridge": heap_fact, "memory_event_bridge": memory_fact,
@@ -258,14 +261,6 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
             "kernel_checked": True})
         retain_json(directory / "progress.json", result, retained)
 
-    # Every refusal retains this exact original counted proof. Compile that
-    # closed invariant prefix once in this run; all mutated suffixes still run
-    # separately, with unchanged original source lines and refusal predicates.
-    refusal_prefix = CheckedPrefix(lean, directory / "refusal-prefix", render(all_sources[0]).encode(),
-        kernel_modules.model_sources, overall_deadline=overall_deadline,
-        retain_bytes=retain_bytes, retain_json=retain_json, retained=retained)
-    result["refusal_prefix"] = refusal_prefix.manifest
-
     # A separately checked one-cycle basis isolates physical negative controls.
     # All twelve same-run positive samples above remain mandatory and unchanged.
     basis_added, basis_manifest = heap.export(all_sources[0], [original_observations[0][1]])
@@ -274,10 +269,9 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
     path = directory / "physical-refusal-positive-basis.lean"
     basis_fact = retain_bytes(path, basis.encode(), retained)
     basis_bridge = retain_json(directory / "physical-refusal-positive-basis.json", basis_manifest, retained)
-    process = refusal_prefix.check(path)
+    process = kernel_modules.check_case(path, required_models=PHYSICAL_REFUSAL_MODELS, append_audit=True)
     process_fact = retain_json(directory / "physical-refusal-positive-basis-process.json", process, retained)
-    require(process["returncode"] == 0 and not process["timed_out"],
-            lean_failure_message(process, "original kernel refused the physical negative-control positive basis"))
+    require(process["returncode"] == 0 and not process["timed_out"] and process["status"] == "PASS" and process.get("axiom_audit_complete", False), lean_failure_message(process, "original kernel refused the physical negative-control positive basis"))
     log = process["stdout"] + process["stderr"]
     result["negative_control_positive_basis"] = {"proof": basis_fact, "bridge": basis_bridge, "process": process_fact,
         "model_theorems": dependencies(log, prefix="HiaObservedResourceHeap", expected=heap.MODEL_THEOREMS),
@@ -286,14 +280,16 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
         require(len(control["source"].encode()) <= 2 << 20, "physical refusal exceeds the original proof byte budget")
         path = directory / (control["label"] + ".lean")
         proof_fact = retain_bytes(path, control["source"].encode(), retained)
-        process = refusal_prefix.check(path)
+        process = kernel_modules.check_case(path, required_models=PHYSICAL_REFUSAL_MODELS, append_audit=True)
         process_fact = retain_json(directory / (control["label"] + "-process.json"), process, retained)
-        errors = [int(line) for line in re.findall(r":(\d+):\d+: error:", process["stdout"] + process["stderr"])]
+        errors, locations = modules.original_module_refusal_lines(process, path.read_bytes())
         require(process["returncode"] not in (None, 0) and not process["timed_out"] and errors and all(
             control["declaration_start"] <= line < control["declaration_stop_exclusive"] for line in errors),
             lean_failure_message(process, "original kernel did not refuse the changed physical boundary: " + control["label"]))
         result["negative_controls"].append({k: v for k, v in control.items() if k != "source"} |
             {"proof": proof_fact, "process": process_fact, "observed_error_lines": errors,
+              "replay_unit_error_locations": locations,
+              "original_axiom_queries_checked": True,
              "original_kernel_rejected_at_changed_boundary": True,
              "complete_physical_positive_prefix_retained_through_changed_declaration": True})
         retain_json(directory / "progress.json", result, retained)
@@ -301,33 +297,32 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
         lean, directory / "memory-refusals", all_sources[0], original_observations[0],
         original_complete_manifests[0], retained,
         retain_bytes=retain_bytes, retain_json=retain_json, dependencies=dependencies,
-        overall_deadline=overall_deadline, kernel_prefix=refusal_prefix)
+        overall_deadline=overall_deadline, kernel_modules=kernel_modules)
     result["returned_loan_refusal_controls"] = return_controls.qualify_negatives(
         lean, directory / "returned-loan-refusals", all_sources[0], original_observations[0],
         original_complete_manifests[0], retained,
         retain_bytes=retain_bytes, retain_json=retain_json, dependencies=dependencies,
-        overall_deadline=overall_deadline, kernel_prefix=refusal_prefix)
+        overall_deadline=overall_deadline, kernel_modules=kernel_modules)
     result["accepted_return_contract_refusal_controls"] = contract_controls.qualify_negatives(
         lean, directory / "accepted-return-contract-refusals", all_sources[0], original_observations[0],
         original_complete_manifests[0], retained,
         retain_bytes=retain_bytes, retain_json=retain_json, dependencies=dependencies,
-        overall_deadline=overall_deadline, kernel_prefix=refusal_prefix)
+        overall_deadline=overall_deadline, kernel_modules=kernel_modules)
     result["call_return_endpoint_refusal_controls"] = endpoint_controls.qualify_negatives(
         lean, directory / "call-return-endpoint-refusals", all_sources[0], original_observations[0],
         original_complete_manifests[0], retained,
         retain_bytes=retain_bytes, retain_json=retain_json, dependencies=dependencies,
-        overall_deadline=overall_deadline, kernel_prefix=refusal_prefix)
+        overall_deadline=overall_deadline, kernel_modules=kernel_modules)
     result["call_resource_binding_refusal_controls"] = binding_controls.qualify_negatives(
         lean, directory / "call-resource-binding-refusals", all_sources[0], original_observations[0],
         original_complete_manifests[0], retained,
         retain_bytes=retain_bytes, retain_json=retain_json, dependencies=dependencies,
-        overall_deadline=overall_deadline, kernel_prefix=refusal_prefix)
+        overall_deadline=overall_deadline, kernel_modules=kernel_modules)
     result["call_entry_prefix_refusal_controls"] = entry_controls.qualify_negatives(
         lean, directory / "call-entry-prefix-refusals", all_sources[0], original_observations[0],
         original_complete_manifests[0], retained, cross_call_basis=original_entry_bases[0],
         retain_bytes=retain_bytes, retain_json=retain_json, dependencies=dependencies,
-        overall_deadline=overall_deadline, kernel_modules=kernel_modules, kernel_prefix=refusal_prefix)
-    refusal_prefix._unchanged()
+        overall_deadline=overall_deadline, kernel_modules=kernel_modules)
     kernel_modules._unchanged()
     for path in sorted(kernel_modules.directory.rglob("*")):
         if path.is_file():

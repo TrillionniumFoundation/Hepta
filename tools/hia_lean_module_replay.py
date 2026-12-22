@@ -180,7 +180,7 @@ def plan_case(raw, model_sources, *, boundaries=None, unit_bytes=512 * 1024):
         attribute = re.fullmatch(r"attribute \[local irreducible\] " + NAME + r"(?: " + NAME + r")*", text)
         query = re.fullmatch(r"#print axioms (" + NAME + r")", text)
         importing = re.fullmatch(r"import " + NAME + r"(?: " + NAME + r")*", text)
-        declaration = re.match(r"^(?:noncomputable )?(?:def|theorem|abbrev|structure|inductive)\s+", text)
+        declaration = re.match(r"^(?:(?:noncomputable )?(?:def|theorem|abbrev|structure|inductive)\s+|example(?:\s|:))", text)
         require(namespace or ending or opening or attribute or query or importing or declaration,
                 "unsupported top-level command in finite replay at byte " + str(offset))
         allowed.add(offset)
@@ -246,22 +246,95 @@ def _closings(context):
     return "".join("end " + name + "\n" for name, _ in reversed(context) if name is not None)
 
 
+
+def _audit_original_axioms(log, expected, *, allow_declaration_errors=False):
+    matches = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", log, re.M)
+    matches += [(name, "") for name in re.findall(r"^'([^']+)' does not depend on any axioms$", log, re.M)]
+    require(len(matches) == len(expected) and {name for name, _ in matches} == set(expected),
+            "complete original axiom inventory was not audited exactly once")
+    require(all({x.strip() for x in axioms.split(",") if x.strip()} <= ALLOWED_AXIOMS for _, axioms in matches)
+            and "sorryAx" not in log and (allow_declaration_errors or "error:" not in log),
+            "unexpected axiom or proof error")
+
+
+def original_module_error_lines(process, raw):
+    """Map checked replay-unit errors back to the complete retained source.
+
+    A failure in an import, restored directive or generated closer is not an
+    original declaration failure. The complete source hash, original unit
+    regions and newline-preserving replay plan remain part of the evidence.
+    """
+    require(process["source_sha256"] == digest(raw), "entry refusal source identity changed")
+    errors, locations = [], []
+    for index, unit in enumerate(process["units"]):
+        observed = [int(line) for line in re.findall(r":(\d+):\d+: error:",
+            unit["process"]["stdout"] + unit["process"]["stderr"])]
+        if not observed:
+            continue
+        require(not unit["audit"], "entry refusal failed in the final axiom audit")
+        audit_start = unit.get("axiom_audit_start_line")
+        require(audit_start is None or all(line < audit_start for line in observed),
+                "entry refusal failed in the appended axiom audit")
+        start, stop = unit["start"], unit["stop"]
+        require(digest(raw[start:stop]) == unit["original_sha256"], "entry refusal unit region changed")
+        header_lines = len(process["model_regions"]) + int(index > 0)
+        header_lines += _preamble(unit["before"]).count("\n")
+        body_lines = raw[start:stop].count(b"\n")
+        first_original = raw[:start].count(b"\n")
+        for line in observed:
+            require(header_lines < line <= header_lines + body_lines,
+                    "entry refusal failed outside the original source region")
+            original = first_original + line - header_lines
+            errors.append(original)
+            locations.append({"unit": unit["name"], "unit_line": line,
+                "original_line": original, "original_start_byte": start,
+                "original_stop_byte": stop, "restored_header_lines": header_lines})
+    return errors, locations
+
+
+
+
+def original_module_refusal_lines(process, raw):
+    """A bounded real kernel refusal, with every original query still audited."""
+    require(process["status"] == "FAILED" and process["returncode"] not in (None, 0)
+            and process["timed_out"] is False and process["output_limit_exceeded"] is False
+            and process["output_decode_error"] is False and process.get("failure_kind") == "kernel_exit"
+            and all(unit["process"].get("child_reaped") is True for unit in process["units"]),
+            "replay did not complete an original bounded kernel refusal"
+            + "; failure_kind=" + str(process.get("failure_kind"))
+            + "; failed_unit=" + str(process.get("failed_unit"))
+            + "; timed_out=" + str(process.get("timed_out"))
+            + "; elapsed_seconds=" + str(process.get("elapsed_seconds")))
+    errors, locations = original_module_error_lines(process, raw)
+    require(errors, "original kernel refusal has no retained declaration error")
+    _audit_original_axioms(process["stdout"] + process["stderr"], process["axiom_inventory"],
+                           allow_declaration_errors=True)
+    return errors, locations
+
+
 def _run(command, cwd, environment, deadline, output_budget):
     """Capture shared stdout/stderr bytes and retire this exact helper on failure."""
     started = time.monotonic()
     output = {"stdout": bytearray(), "stderr": bytearray()}
     result = {"command": command, "returncode": None, "timed_out": False,
               "output_limit_exceeded": False, "output_decode_error": False, "child_reaped": False,
-              "child_pid": None, "retirement_after_failure_seconds": 0.0}
+              "child_pid": None, "retirement_after_failure_seconds": 0.0,
+              "raw_returncode": None, "launched": False, "timeout_reason": None,
+              "phase": Path(command[-1]).stem if command[-1].endswith(".lean") else "kernel_process",
+              "started_monotonic": started, "deadline_monotonic": deadline,
+              "deadline_seconds_remaining_at_start": max(0.0, deadline - started),
+              "cleanup_reserve_seconds": 0.25}
     child = None
     try:
         require(output_budget >= 0, "negative remaining output allowance")
         if deadline - started <= 0.25:
             result["timed_out"] = True
+            result["timeout_reason"] = "insufficient_budget_before_launch"
             return result
         child = subprocess.Popen(command, cwd=cwd, env=environment, stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0, start_new_session=True)
         result["child_pid"] = child.pid
+        result["launched"] = True
         io_deadline = deadline - 0.25
         with selectors.DefaultSelector() as selected:
             for name in ("stdout", "stderr"):
@@ -270,10 +343,14 @@ def _run(command, cwd, environment, deadline, output_budget):
             while selected.get_map():
                 remaining = io_deadline - time.monotonic()
                 if remaining <= 0:
-                    result["timed_out"] = True; break
+                    result["timed_out"] = True
+                    result["timeout_reason"] = "io_deadline"
+                    break
                 for key, _ in selected.select(remaining):
                     if time.monotonic() >= io_deadline:
-                        result["timed_out"] = True; break
+                        result["timed_out"] = True
+                        result["timeout_reason"] = "io_deadline"
+                        break
                     allowance = output_budget - sum(map(len, output.values()))
                     try:
                         chunk = os.read(key.fd, min(65536, allowance + 1))
@@ -292,8 +369,11 @@ def _run(command, cwd, environment, deadline, output_budget):
                 child.wait(timeout=max(0.001, io_deadline - time.monotonic()))
                 result["timed_out"] = time.monotonic() >= io_deadline
                 result["returncode"] = None if result["timed_out"] else child.returncode
+                if result["timed_out"]:
+                    result["timeout_reason"] = "io_deadline_after_exit"
             except subprocess.TimeoutExpired:
                 result["timed_out"] = True
+                result["timeout_reason"] = "child_wait_deadline"
     finally:
         if child is not None:
             if child.returncode is None:
@@ -312,6 +392,7 @@ def _run(command, cwd, environment, deadline, output_budget):
                     # held original child after SIGKILL, without authorizing
                     # more Lean execution or accepting a late successful exit.
                     result.update(returncode=None, timed_out=True)
+                    result["timeout_reason"] = result["timeout_reason"] or "child_retirement_after_failure"
                     retirement_started = time.monotonic()
                     try:
                         child.wait(timeout=3.0)
@@ -319,6 +400,7 @@ def _run(command, cwd, environment, deadline, output_budget):
                         pass
                     result["retirement_after_failure_seconds"] = time.monotonic() - retirement_started
             result["child_reaped"] = child.returncode is not None
+            result["raw_returncode"] = child.returncode
             for stream in (child.stdout, child.stderr):
                 if stream is not None:
                     stream.close()
@@ -331,6 +413,7 @@ def _run(command, cwd, environment, deadline, output_budget):
                       elapsed_seconds=time.monotonic() - started)
         if time.monotonic() > deadline:
             result.update(returncode=None, timed_out=True)
+            result["timeout_reason"] = result["timeout_reason"] or "process_deadline_after_retirement_and_decode"
     return result
 
 
@@ -411,24 +494,41 @@ class ColdModules:
             write_json(self.directory / "cold-models.json", self.report)
         return self.report
 
-    def check_case(self, source_path, *, boundaries=None, unit_bytes=512 * 1024, append_audit=False):
+    def check_case(self, source_path, *, boundaries=None, unit_bytes=512 * 1024, append_audit=False,
+                   required_models=None):
         started = time.monotonic(); deadline = min(started + CASE_SECONDS, self.overall_deadline)
         require(self.report["status"] == "PASS", "all fixed models must first pass a fresh cold build")
         self._unchanged()
         source_path = Path(source_path).resolve(strict=True); raw = source_path.read_bytes()
         plan = plan_case(raw, self.model_sources, boundaries=boundaries, unit_bytes=unit_bytes)
-        require(len(plan["models"]) == len(self.models)
-                and {row["name"] for row in plan["models"]} == {model.name for model in self.models},
+        # Complete cases retain the entire fixed inventory by default. Local
+        # refusal bases name an explicit reviewed dependency-closed subset;
+        # the actual proof cannot silently choose a smaller inventory itself.
+        required = tuple(model.name for model in self.models) if required_models is None else required_models
+        require(type(required) in (tuple, list) and required and all(type(name) is str for name in required),
+                "an explicit nonempty model inventory is required")
+        require(tuple(required) == tuple(model.name for model in self.models if model.name in required),
+                "required model inventory is unknown, duplicated or reordered")
+        known = set(STANDARD_IMPORTS)
+        for name in required:
+            require(all(set(names) <= known for _, _, names in _imports(self.model_sources[name])),
+                    "required model inventory is not dependency-closed")
+            known.add(name)
+        require(len(plan["models"]) == len(required)
+                and {row["name"] for row in plan["models"]} == set(required),
                 "cold model inventory differs from exact bodies in the original complete proof")
         admission_seconds = time.monotonic() - started
         case = self.directory / ("case_" + str(self.case_index)); self.case_index += 1
         case.mkdir(mode=0o700)
         environment = self._environment([case, self.model_directory])
-        imports = "".join("import " + model.name + "\n" for model in self.models)
+        imports = "".join("import " + name + "\n" for name in required)
         result = {"returncode": 0, "timed_out": False, "output_limit_exceeded": False,
             "output_decode_error": False, "status": "STARTED", "stdout": "", "stderr": "", "units": [],
             "kernel_threads": 1,
+            "phase": source_path.stem,
+            "whole_gate_seconds_remaining_at_start": max(0.0, self.overall_deadline - started),
             "source_sha256": plan["source_sha256"], "source_bytes": len(raw), "original_case_seconds": CASE_SECONDS,
+            "required_models": list(required),
             "shared_deadline_monotonic": deadline, "all_original_bytes_accounted_for": True,
             "axiom_inventory": [q["name"] for q in plan["queries"]],
             "planned_declaration_units": len(plan["units"]),
@@ -459,6 +559,7 @@ class ColdModules:
                 source = case / (name + ".lean"); source.write_bytes(payload); target = source.with_suffix(".olean")
                 remaining = max(0.0, deadline - time.monotonic())
                 process = _run([str(self.executable), "-o", str(target), "-DElab.async=false", "-j1", str(source)], case, environment, deadline, MAX_OUTPUT - used)
+                process["deadline_constraint"] = result["deadline_constraint"]
                 used += process["captured_output_bytes"]
                 result["stdout"] += process["stdout"]; result["stderr"] += process["stderr"]
                 row = {"name": name, "audit": unit is None, "source_sha256": digest(payload),
@@ -490,13 +591,7 @@ class ColdModules:
             self._unchanged()
             result["final_integrity_seconds"] = time.monotonic() - integrity_started
             if result["returncode"] == 0 and not result["timed_out"] and not result["output_limit_exceeded"] and not result["output_decode_error"]:
-                expected = result["axiom_inventory"]; log = result["stdout"] + result["stderr"]
-                matches = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", log, re.M)
-                matches += [(name, "") for name in re.findall(r"^'([^']+)' does not depend on any axioms$", log, re.M)]
-                require(len(matches) == len(expected) and {name for name, _ in matches} == set(expected),
-                        "complete original axiom inventory was not audited exactly once")
-                require(all({x.strip() for x in axioms.split(",") if x.strip()} <= ALLOWED_AXIOMS for _, axioms in matches)
-                        and "sorryAx" not in log and "error:" not in log, "unexpected axiom or proof error")
+                _audit_original_axioms(result["stdout"] + result["stderr"], result["axiom_inventory"])
                 result["axiom_audit_complete"] = True
                 result["status"] = "PASS"
             else:

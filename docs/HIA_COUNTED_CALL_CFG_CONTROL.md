@@ -320,30 +320,42 @@ discovery, which can exceed a container's usable CPU allowance. The actual
 arguments and `kernel_threads=1` are retained in process evidence; no proof
 source, kernel obligation or negative control is removed by this setting.
 
-The overall qualification budget is 900 seconds. A kernel invocation receives
-the smaller of 60 seconds and the remaining overall allowance. Process evidence
-records the phase, elapsed time, starting overall allowance, effective timeout
-and a separate `raw_returncode`. A late process exit retains its observed raw
-code, but its qualification `returncode` remains null and `timed_out` remains
-true. Startup after the overall deadline, a per-process timeout and an exit
-after the overall deadline have distinct `timeout_reason` values. A timeout is
-never a successful negative control. The final report includes the available
-per-process timings even if qualification fails; these are not a native-code
-performance benchmark or complete accounting of Python/export work.
+The overall qualification budget is 900 seconds. A direct kernel invocation
+receives the smaller of 60 seconds and the remaining overall allowance. Its
+record includes phase, elapsed time, starting whole-gate allowance, effective
+timeout, observed `raw_returncode` and a specific `timeout_reason`.
 
-The local physical/memory/return/call refusal controls share the exact closed
-counted-render prefix of the first original source. A new private module is
-compiled from those original prefix bytes in each qualification run, with its
-complete axiom inventory checked. Every positive basis and negative source is
-still retained in full. Before and after each suffix check, the prefix source
-and compiled module hashes must match; changed prefix bytes cannot use that
-module. The replay replaces only the identical prefix with its import and
-blank lines, preserving every suffix byte and original error line number.
-The attached prefix axiom output is explicitly identified as output from the
-same-run prefix check. There is no persistent cache, no omitted negative
-control and no increase to the 900/60-second budgets. Cold compilation is
-charged to the overall budget. Existing complete same-run heap cases and the
-cross-call entry control still use their original complete module replay.
+A module-replay case records its phase, starting whole-gate allowance and
+whether its shared deadline is constrained by the case or whole gate. Each
+actual child records its own launch, effective deadline allowance, elapsed
+time, raw exit and timeout reason. Its unchanged 0.25-second I/O-to-retirement
+reserve remains inside that deadline. An aggregate containing several children
+has no single raw process exit; the original values remain in its unit records.
+
+A late process exit retains its observed raw code, while its qualification
+`returncode` remains null and `timed_out` remains true. Insufficient budget
+before launch, I/O expiration, child-wait expiration and late retirement or
+decoding are recorded at the layer that observes them. A timeout is never a
+successful negative control. The final report includes available process
+timings on failure; it does not treat them as a machine-code benchmark or as
+complete accounting of Python/export work.
+
+The counted gate selects fresh source-bound module replay for every local
+physical, memory, return and call refusal. Each family declares an explicit,
+ordered, dependency-closed model inventory. Complete cases retain the full
+inventory. The retained original proof must contain every selected model body
+byte for byte; a compiled copy cannot restore a missing or changed source.
+Every positive basis and negative source remains complete. Replay records map
+each error from its actual declaration unit to the original source location.
+An error in an import, restored directive, generated closer or appended axiom
+audit cannot satisfy the changed-declaration refusal condition.
+
+Each refusal requires a completed, reaped kernel process and every original
+axiom query exactly once under the original axiom allowlist. Output overflow,
+decode failures, incomplete retirement and timeouts keep the gate failed.
+Model compilation and all declaration units share the unchanged 900-second
+whole-gate and 60-second case budgets. This path retains the same original
+positive cases, negative controls and source-byte bounds.
 
 The replay binds the exact clean commit, full required source set, original
 Core bytes, generated proof bytes, actual Lean executable, support-file hashes
