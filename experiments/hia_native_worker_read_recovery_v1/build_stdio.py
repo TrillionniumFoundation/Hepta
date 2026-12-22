@@ -154,7 +154,12 @@ def standalone_controls(executables, business_images, log):
     require(len(action) >= 48, "retained effect omitted its complete action")
     invoke("hia-agent-read-effect", effect, struct.pack("<Q", len(action)) + action,
            sealed_input=False)
-    invoke("hia-agent-read-effect", effect[:39], b"", sealed_input=False, returncode=2)
+    # The retained reactor distinguishes malformed framing (2) from truncated
+    # pipe I/O (4); an empty stream is the original clean end-of-session (0).
+    invoke("hia-agent-read-effect", b"", b"", sealed_input=False)
+    invoke("hia-agent-read-effect", b"badmagic" + effect[8:], b"", sealed_input=False, returncode=2)
+    invoke("hia-agent-read-effect", effect[:39], b"", sealed_input=False, returncode=4)
+    invoke("hia-agent-read-effect", effect[:-1], b"", sealed_input=False, returncode=4)
 
     for generation in (0, 1, (1 << 40) + 5):
         ready = struct.pack("<8s9Q", b"HIATXR01", 1, 0, 0, 0, 0, generation, 0, 0, 0)
@@ -358,6 +363,10 @@ def build(core_root, component_build, compiler, output):
                        "store_transaction_with_real_engine_qualified": False,
                        "retained_read_full_transaction_qualified": False})
     finally:
+        # Retain completed compile/pack evidence even when a later control fails.
+        # Its presence never changes the independent overall passed flag.
+        report.update({"native_compiler_calls": len(compiled),
+                       "packer_compilations": compiled, "native_executables": executables})
         log.stream.close()
         for name, native in images.items():
             expected = business[name] if name in business else admission.read_regular(directory / (name + ".flat"))
