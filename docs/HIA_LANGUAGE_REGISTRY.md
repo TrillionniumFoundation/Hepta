@@ -31,6 +31,27 @@ Each selected checker admits its exact subject. A Core schema version does not i
 | v1_grammar_preserved | true |
 | v2_conveniences | ["hash comments outside strings", "entry block (*)", "typed const literal", "typed call callee(arguments)"] |
 
+## Original JSON Core positions
+
+The SDK, CLI refusals and ordinary MCP imports use original JSON byte spans. Function, block and value IDs retain their structural paths, including duplicate declarations and related loans. Mapping leaves canonical Core unchanged.
+
+| Property | Implemented contract |
+| --- | --- |
+| canonical_core_changed | false |
+| cli_refusal_positions | true |
+| closed_six_owner_intake_map_replay_supported | false |
+| composite_expansion_origins_supported | false |
+| core_schemas | ["hepta.hia.program.v1", "hepta.hia.program.v2", "hepta.hia.program.v3", "hepta.hia.program.v4", "hepta.hia.program.v5", "hepta.hia.program.v6", "hepta.hia.program.v7", "hepta.hia.program.v8", "hepta.hia.program.v9"] |
+| default_position_owner | "existing bounded reference JSON preflight" |
+| index_schema | "hepta.hia.core-source-map-index.v1" |
+| map_schema | "hepta.hia.core-source-map.v1" |
+| mapping_grants_admission | false |
+| mcp_import_map_artifact | true |
+| native_position_owner | {"host": "linux-x86_64-lp64", "legacy_decoder_abi_changed": false, "max_depth": 64, "max_nodes": 262144, "max_source_bytes": 8388608, "reference_fallback_after_selection": false, "schema": "hepta.hia.json-source-positions-native.v1", "selector": "HEPTA_HIA_JSON_SOURCE_POSITIONS_MANIFEST", "source": "examples/hia_bootstrap/json_source_positions.hepta"} |
+| node_kinds | ["program", "module", "function", "block", "instruction", "terminator", "value_definition", "value_use"] |
+| sdk_entry | "hepta.hia_core_api.verify_core_with_map" |
+| source_format | "core-json" |
+
 ## Build targets
 
 | Backend | Target | Core schemas | Output | Compiler owner |
@@ -58,7 +79,7 @@ Explicit interface schema: hepta.hia.module-interface.v1. Workspace: hepta.hia.m
 
 The same native graph resolves imports. Declared parameter/result types, effects and returned-loan parameter positions are compared with the admitted linked Core. The wrapper deterministically expands to the existing workspace wire.
 
-Targets: x86_64-unknown-linux-gnu. The explicit Core API is available. This wrapper is not yet an MCP producer format. See HIA_MODULE_INTERFACES.md.
+Targets: x86_64-unknown-linux-gnu. The explicit Core API is available. The operator-selected Typed scalar MCP producer also accepts module-workspace-json.v1 for its explicit primitive-v8 scalar subset and unexecuted ELF output. See HIA_MODULE_INTERFACES.md.
 
 ## Agent tools
 

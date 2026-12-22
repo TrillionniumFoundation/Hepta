@@ -76,10 +76,10 @@ def output_json(value):
 def _admit_program_input(raw: bytes):
     """Select the declared input grammar once; each parser keeps its checks."""
     from .hia_agent_assembly import probe_assembly_header, assemble_program
-    from .hia_program import verify_program
+    from .hia_core_api import verify_core
     if probe_assembly_header(raw)["assembly_marked"]:
         return assemble_program(raw)
-    return verify_program(raw)
+    return verify_core(raw)
 
 
 def publish_json_view(value, destination):
