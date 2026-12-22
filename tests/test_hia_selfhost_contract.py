@@ -309,7 +309,7 @@ class SelfhostContractTests(unittest.TestCase):
             directory = root / "phase"
             directory.mkdir()
             inputs = {}
-            for name in ("native_observer", "compiler", "source", "sample", "modified_source", "reference"):
+            for name in ("native_observer", "native_elf_observer", "compiler", "source", "sample", "modified_source", "reference"):
                 data = b"{}" if name == "reference" else b"source-only data; no machine code"
                 path = directory / name
                 path.write_bytes(data)
@@ -335,6 +335,7 @@ class SelfhostContractTests(unittest.TestCase):
             with patch.object(qualification, "validated_snapshot", lambda: contract.validated_snapshot(root)), \
                     patch.object(qualification, "source_manifest", final_snapshot), \
                     patch.object(qualification, "NATIVE_OBSERVER", None), \
+                    patch.object(qualification, "NATIVE_ELF_OBSERVER", None), \
                     patch.object(resources, "qualify_resources", source_only_phase):
                 with self.assertRaisesRegex(ValueError, "qualification phase source changed"):
                     qualification.qualification_phase(request)

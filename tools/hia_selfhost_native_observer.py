@@ -1,9 +1,10 @@
-"""Host supervision of the HIA-emitted syscall-only native byte-ABI observer.
+"""Host supervision of the HIA-emitted native byte-ABI observers.
 
 This is an explicit qualification transport, not a compiler, parser, production
 activation or security sandbox. Each call execs a new sealed immutable ELF and
-loads the supplied flat image RW-to-RX. Seed/shared-library loading retains the independent Python loader. Parent-owned
-size-sealed shared output preserves real writes after native traps. No child is reused.
+loads a flat image RW-to-RX, or lets glibc load exact sealed shared-ELF bytes.
+The independent Python loader remains available for generation and differential
+controls. Parent-owned size-sealed shared output preserves real writes after native traps. No child is reused.
 """
 from __future__ import annotations
 from contextlib import contextmanager
@@ -28,12 +29,16 @@ def digest(data):
 
 def independent_reference():
     """VM executes the actual HIA ELF packer, before any B0 is generated."""
+    from tools.generate_hia_native_observer import reference_image
+    return independent_packer_reference(PACKER, reference_image())
+
+
+def independent_packer_reference(packer, image):
+    """Construct immutable Core by width, then freshly verify/execute every VM window."""
     from hepta.hia_agent_assembly import assemble_program
     from hepta.hia_program import execute_program
-    from tools.generate_hia_native_observer import reference_image
-    image = reference_image()
     from tools.hia_selfhost_bulk import Body
-    packer_source = PACKER.read_bytes()
+    packer_source = Path(packer).read_bytes()
     packer_body = packer_source.decode().split('\n', 1)[1]
     observations, cores = [], {}
     # Only immutable Core construction is shared. execute_program still
@@ -70,7 +75,7 @@ def independent_reference():
             raise AssertionError('independent VM did not reproduce exact observer ELF window')
         observations.append({'begin': begin, 'end': end, 'vm_core_sha256': checked.sha256,
                              'vm_arguments': [begin], 'result': observed})
-    if PACKER.read_bytes() != packer_source:
+    if Path(packer).read_bytes() != packer_source:
         raise AssertionError('independent observer packer source changed')
     return {'before_B0': True, 'packer_source_sha256': digest(packer_source),
         'vm_windows': observations, 'expected_image_sha256': digest(image),
@@ -79,24 +84,31 @@ def independent_reference():
 
 
 def build(directory, compiler, reference):
+    return build_packer(directory, compiler, reference, PACKER, 'native-observer')
+
+
+def build_packer(directory, compiler, reference, packer_source, stem):
+    """Compile and execute the given HIA packer; compare all emitted bytes to its pre-B0 VM."""
+    if stem not in ('native-observer', 'native-elf-observer'):
+        raise ValueError('unknown fixed observer packer')
     from tools.qualify_hia_selfhost import compile_stage, invoke
     directory = Path(directory)
-    packer, compilation = compile_stage(directory, 'native-observer-packer', compiler, PACKER.read_bytes())
-    execution, output = invoke(directory, 'native-observer-emit', packer, b'')
+    packer, compilation = compile_stage(directory, stem+'-packer', compiler, Path(packer_source).read_bytes())
+    execution, output = invoke(directory, stem+'-emit', packer, b'')
     size = reference['expected_image_bytes']
     if (execution.get('status') != 'returned' or execution.get('abi_status') != 0
             or execution.get('core_u32') != size or not execution.get('source_unchanged')
             or digest(output[:size]) != reference['expected_image_sha256']):
         raise AssertionError('HIA packer output differs from independent VM')
-    executable = directory/'native-observer.elf'
+    executable = directory/(stem+'.elf')
     executable.write_bytes(output[:size])
     executable.chmod(0o700)
     receipt = {'compiler_sha256':digest(Path(compiler).read_bytes()),
-        'source_sha256':digest(PACKER.read_bytes()), 'executable_sha256':digest(output[:size]),
+        'source_sha256':digest(Path(packer_source).read_bytes()), 'executable_sha256':digest(output[:size]),
         'independent_reference_before_B0':reference['before_B0'],
         'native_compilation':compilation, 'native_emission':execution,
         'production_activated':False, 'whole_stack_rewritten_in_hia':False}
-    (directory/'native-observer-build.json').write_text(json.dumps(receipt,sort_keys=True,separators=(',', ':'))+'\n')
+    (directory/(stem+'-build.json')).write_text(json.dumps(receipt,sort_keys=True,separators=(',', ':'))+'\n')
     return executable, receipt
 
 
@@ -168,7 +180,15 @@ def read_capture(descriptor,capacity):
 
 
 def invoke(directory, label, observer, image, source, *, capacity, workspace_size, workspace_fill,
-           output_initial=None, observe_trap_writes=False, compiler_observation=None):
+           output_initial=None, observe_trap_writes=False, compiler_observation=None,
+           image_format="flat-x86-64"):
+    if image_format not in ('flat-x86-64', 'seed-shared', 'linked-selfhost'):
+        raise ValueError('unknown fixed observer image format')
+    if compiler_observation is not None and image_format != 'flat-x86-64':
+        raise ValueError('compiler workspace observation requires the original flat image')
+    shared_library = image_format != 'flat-x86-64'
+    transport = ('HIA-emitted-glibc-ELF-observer-v1' if shared_library
+                 else 'HIA-emitted-static-ELF-observer-v2')
     directory, image, observer = Path(directory), Path(image), Path(observer)
     image_bytes, executable = image.read_bytes(), observer.read_bytes()
     # Validate before creating a file descriptor or serializing large buffers.
@@ -185,7 +205,7 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
         input_path = directory/(label+'.input.bin')
         output_path = directory/(label+'.output.bin')
         input_path.write_bytes(source)
-        request = {'format':'flat-x86-64', 'transport':'HIA-emitted-static-ELF-observer-v2',
+        request = {'format':image_format, 'transport':transport,
             'image':str(image.resolve()), 'image_sha256':digest(image_bytes),
             'source':str(input_path.resolve()), 'source_sha256':digest(source),
             'capacity':capacity, 'workspace_size':workspace_size, 'workspace_fill':workspace_fill,
@@ -229,14 +249,14 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
                         if actual_source != source:
                             (directory/(label+'.modified-source.bin')).write_bytes(actual_source)
                         result = {'status':'returned','result_u64':returned,'abi_status':returned>>32,
-                            'return_encoding':'zero-extended-u32','core_u32':returned & 0xffffffff,
+                            'return_encoding':('packed-ABI-status-and-u32' if image_format == 'seed-shared' else 'zero-extended-u32'),'core_u32':returned & 0xffffffff,
                             'source_sha256':request['source_sha256'],'image_sha256':request['image_sha256'],
                             'output_sha256':digest(output),'source_unchanged':actual_source==source,
                             'output_unchanged':output==initial,
                             'workspace_header':{str(at):int.from_bytes(workspace[at:at+8],'little')
                                 for at in WORKSPACE_FIELDS if workspace_size>=at+8},
                             'native_elapsed_ns':elapsed,'forbidden_compiler_modules_loaded':[],
-                            'loader_operations':'HIA-emitted static ELF; sealed exec; RW-to-RX image; fixed ABI call',
+                            'loader_operations':('HIA-emitted ELF; sealed exec and image; glibc ELF relocation and symbol loader; fixed ABI call' if shared_library else 'HIA-emitted static ELF; sealed exec; RW-to-RX image; fixed ABI call'),
                             'limits':{'cpu_seconds':10,'address_bytes':256<<20,'core_dumpable':False,
                                 'stack_bytes':8<<20,'output_capacity':capacity,'workspace_bytes':workspace_size}}
                         if compiler_observation is not None:
@@ -266,7 +286,7 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
                 'observed_bytes':len(output),'unchanged':output==initial,
                 'capture_origin':'parent-owned size-sealed memfd, mapped by actual native child'}
         result.update(case=label,input_sha256=request['source_sha256'],input_bytes=len(source),
-            artifact_sha256=request['image_sha256'],format='flat-x86-64',runner_sha256=request['observer_sha256'],
+            artifact_sha256=request['image_sha256'],format=image_format,runner_sha256=request['observer_sha256'],
             wall_elapsed_ns=time.monotonic_ns()-began,transport=request['transport'],
             fresh_native_exec=True,successor_process_reuse=False)
         if observer.read_bytes()!=executable or image.read_bytes()!=image_bytes or input_path.read_bytes()!=source:

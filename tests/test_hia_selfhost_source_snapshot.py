@@ -181,7 +181,7 @@ class SourceSnapshotTests(unittest.TestCase):
     def phase_request(self):
         from tools import qualify_hia_selfhost as qualifier
         inputs = {}
-        for name in ("native_observer", "compiler", "source", "sample", "modified_source", "reference"):
+        for name in ("native_observer", "native_elf_observer", "compiler", "source", "sample", "modified_source", "reference"):
             path = self.root / ("input-" + name)
             raw = b"{}" if name == "reference" else name.encode()
             path.write_bytes(raw)
@@ -204,6 +204,7 @@ class SourceSnapshotTests(unittest.TestCase):
         with patch.object(qualifier, "validated_snapshot", side_effect=self.snapshot), \
                 patch.object(qualifier, "source_manifest", side_effect=self.manifest), \
                 patch.object(qualifier, "NATIVE_OBSERVER", None), \
+                patch.object(qualifier, "NATIVE_ELF_OBSERVER", None), \
                 patch.object(names, "qualify", side_effect=family):
             return qualifier.qualification_phase(request)
 
@@ -233,10 +234,12 @@ class SourceSnapshotTests(unittest.TestCase):
                     path.write_bytes(original)
 
     def test_phase_keeps_both_input_byte_checks(self):
-        request, document = self.phase_request()
-        path = Path(document["inputs"]["compiler"]["path"])
-        with self.assertRaisesRegex(ValueError, "phase input changed: compiler"):
-            self.run_phase(request, lambda: path.write_bytes(b"changed compiler input"))
+        for name in ("compiler", "native_elf_observer"):
+            with self.subTest(input=name):
+                request, document = self.phase_request()
+                path = Path(document["inputs"][name]["path"])
+                with self.assertRaisesRegex(ValueError, "phase input changed: " + name):
+                    self.run_phase(request, lambda: path.write_bytes(b"changed phase input"))
 
 
 class RepositorySourceSnapshotTests(unittest.TestCase):
