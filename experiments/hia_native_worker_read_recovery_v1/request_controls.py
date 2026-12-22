@@ -55,6 +55,43 @@ def rejected_response(version, request_id):
                       'details_artifact': None}}
 
 
+def terminal_modules(controls):
+    """Load both complete historical modules without ambient legacy imports.
+
+    The original adapter's late sealed-transport import resolves only to its
+    captured peer. Current JSON materialization and source resource helpers
+    remain current Core imports and are separately bound by the preflight.
+    """
+    names = ('hepta/hia_scalar_reference_native.py', 'hepta/hia_worker_request_native.py')
+    require(set(controls) == set(names) | {'tests/test_hia_worker_terminal_runtime.py'}
+            and all(type(controls[name]) is bytes for name in controls),
+            'complete original terminal dependency inventory differs')
+    original_import = builtins.__import__
+    scalar = types.ModuleType('_retained_terminal_scalar_controls')
+    scalar.__package__ = 'hepta'
+    scalar.__file__ = 'captured-original:' + names[0]
+    exec(compile(controls[names[0]], scalar.__file__, 'exec'), scalar.__dict__)
+
+    def importer(name, globals=None, locals=None, fromlist=(), level=0):
+        if ((level == 1 and name == 'hia_scalar_reference_native'
+                and globals is not None and globals.get('__package__') == 'hepta')
+                or (level == 0 and name == 'hepta.hia_scalar_reference_native')):
+            require(tuple(fromlist) == ('sealed_reference_bytes',),
+                    'original terminal sealed import boundary differs')
+            return scalar
+        return original_import(name, globals, locals, fromlist, level)
+
+    adapter = types.ModuleType('_retained_request_terminal_controls')
+    adapter.__package__ = 'hepta'
+    adapter.__file__ = 'captured-original:' + names[1]
+    adapter.__dict__['__builtins__'] = {**vars(builtins), '__import__': importer}
+    exec(compile(controls[names[1]], adapter.__file__, 'exec'), adapter.__dict__)
+    require(importer('hia_scalar_reference_native', adapter.__dict__, None,
+                     ('sealed_reference_bytes',), 1) is scalar,
+            'original terminal sealed peer was not loaded')
+    return adapter, scalar
+
+
 def role_controls(executables, log, catalog):
     from hepta.hia_agent_contract import VERSION
     from experiments.hia_native_worker_read_recovery_v1.build_stdio import process_call
@@ -224,11 +261,7 @@ def original_terminal_controls(executable, controls, output):
                 require(row['retained_descriptors_unchanged'] and row['executable_after'],
                         'original terminal process input or image changed')
 
-    adapter_source = controls['hepta/hia_worker_request_native.py']
-    adapter = types.ModuleType('_retained_request_terminal_controls')
-    adapter.__package__ = 'hepta'
-    adapter.__file__ = 'captured-original:hepta/hia_worker_request_native.py'
-    exec(compile(adapter_source, adapter.__file__, 'exec'), adapter.__dict__)
+    adapter, _scalar = terminal_modules(controls)
     adapter.subprocess = Recorder
     original_import = builtins.__import__
 

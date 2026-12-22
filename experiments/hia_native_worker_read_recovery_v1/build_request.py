@@ -33,9 +33,10 @@ DRIVERS = (
     'current_profile.py', 'CURRENT_CORE_PINS.json', 'request_author.py',
     'REQUEST_SOURCE_PINS.json', 'current_author.py', 'build_store.py',
     'build_stdio.py', 'compile_programs.py', 'qualify_components.py',
-    'schema_modules.py',
+    'schema_modules.py', 'request_imports.py',
 )
-CONTROL_FILES = ('hepta/hia_worker_request_native.py', 'tests/test_hia_worker_terminal_runtime.py')
+CONTROL_FILES = ('hepta/hia_scalar_reference_native.py', 'hepta/hia_worker_request_native.py',
+                 'tests/test_hia_worker_terminal_runtime.py')
 PROGRAM_PINS = {
     "agent_response_schema": {
         "bytes": 569261,
@@ -172,6 +173,10 @@ def build(core_root, compiler, output):
     executables, compiled, packets = {}, {}, {}
     schema_records = {}
     try:
+        from experiments.hia_native_worker_read_recovery_v1 import request_imports
+        report['phase'] = 'source-import-preflight'
+        report['source_import_preflight'] = request_imports.run_preflight(
+            baseline, controls, output)
         authored = output / 'authored'
         child = subprocess.run([sys.executable, '-B', '-m',
             'experiments.hia_native_worker_read_recovery_v1.current_request_author',
