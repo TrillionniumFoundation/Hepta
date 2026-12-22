@@ -1,9 +1,37 @@
 {
+  "abi_observer": {
+    "callee_saved": [
+      "rbx",
+      "rbp",
+      "r12",
+      "r13",
+      "r14",
+      "r15"
+    ],
+    "cpp_rust_high_return_bits_unspecified": true,
+    "full_rax_required_for_hia_only": true,
+    "high_words": [
+      "0",
+      "256",
+      "9223372036854775808",
+      "18446744073709551360"
+    ],
+    "other_state": [
+      "RSP restoration and pre-call alignment",
+      "clear DF",
+      "MXCSR control bits",
+      "x87 control word"
+    ],
+    "public_signature": "uint8_t affine(uint8_t)",
+    "raw_rows": 6144,
+    "scope": "finite additional register-state observations, not new ISA or compiler proof",
+    "timed_driver_modified": false
+  },
   "arms": [
     "hia_add_canonical",
     "hia_mul_canonical",
     "hia_mul_explicit_v3",
-    "hia_mul_explicit_v4",
+    "hia_mul_native_leaf",
     "cpp_o3_lto",
     "rust_o3_lto"
   ],
@@ -29,6 +57,14 @@
   ],
   "driver_unchanged": true,
   "files": {
+    "abi_capture.S": {
+      "bytes": 1557,
+      "sha256": "a43eb2483654da5c20ef0cbfff9e50d6e085e4558dcbf6b4ae6b6bb2c4403eb8"
+    },
+    "abi_observer.c": {
+      "bytes": 2037,
+      "sha256": "35de10f223ca26fd5874309de016d2603a63b7cc636ebfca2fdde008d6808170"
+    },
     "affine.cpp": {
       "bytes": 144,
       "copied_unchanged_from": "docs/evidence/hia-audit-20261206/affine-abi-benchmark/affine.cpp",
@@ -62,6 +98,14 @@
       "bytes": 583,
       "copied_unchanged_from": "docs/evidence/hia-audit-20261206/affine-abi-benchmark/hia_mul_explicit_v4.plan.json",
       "sha256": "01e39bac13d7d4fece552dd450fc1e77a3b29cdf07c748a0687639f97822cdc7"
+    },
+    "hia_mul_native_leaf.core.hepta": {
+      "bytes": 1911,
+      "sha256": "e3328f336256edfc51a253057607dc38fee1a8037b23425ff65796e129f329d4"
+    },
+    "hia_mul_native_leaf.plan.json": {
+      "bytes": 308,
+      "sha256": "992badb83c2f4490ffc62e8b4eca887df80561b4b72eb7d979f6e7c45a80a153"
     }
   },
   "historical_evidence": "docs/evidence/hia-audit-20261206/affine-abi-benchmark/",
@@ -69,8 +113,33 @@
   "historical_source_commit": "b01c3587d94d6d5383b11e138d0761c114bfb9bc",
   "history_preserved": true,
   "independent_call_overhead_measured": false,
+  "independent_post_measurement_proof_obligations": 20,
+  "independent_post_measurement_proof_processes": 4,
+  "native_leaf": {
+    "cold_cleanup_seconds": 3,
+    "compiler_budget_seconds": 180,
+    "core_version_projection": "separate v8+explicit exports identity; identical verified affine body and all 256 finite input results, not general v1-v8 equivalence",
+    "layout": "hia.safe-core.pure-u8-scalar-leaf.elf.x86_64.v1",
+    "mandatory_builder_proof_obligations": 5,
+    "plan_schema": "hepta.hia.scalar-leaf-plan.v1",
+    "predecessor_arm": "hia_mul_explicit_v4",
+    "predecessor_commit": "ae53bdf84e37a0bcd09f2686c1251719668db4e1",
+    "producer_builder": "tools/build_hia_scalar_leaf_native.py",
+    "same_source_cold_required": true,
+    "scope": "one explicit primitive-Core-v8, pure, single-block u8 affine function; r8/r9/rdx fixed plan; no calls, memory, imports, loops or adaptive plan search",
+    "shared_builder": "hepta.hia_scalar_leaf_native_shared.build_verified_native_scalar_leaf",
+    "slot": 3
+  },
   "net_kernel_time_identifiable": false,
-  "predeclared_hia_candidate": "hia_mul_explicit_v4",
+  "predecessor_observation": {
+    "commit": "ae53bdf84e37a0bcd09f2686c1251719668db4e1",
+    "conclusion": "HIA slower in that finite original campaign; original failure and negative measurement remain retained",
+    "original_archive_sha256": "cc3421d6cab650a0b8ac207baa85d1f2a24162cd097bc7d1c62e0f353628f96b",
+    "paired_cpp_median_ratio": 1.8610916522554966,
+    "paired_rust_median_ratio": 1.8614353426988355,
+    "predeclared_hia_v4_median_ns_per_call": 2.670017
+  },
+  "predeclared_hia_candidate": "hia_mul_native_leaf",
   "proof_timeout_ms": 15000,
   "rounds": 31,
   "rust_flags": [
@@ -87,7 +156,7 @@
     "-C",
     "target-cpu=x86-64"
   ],
-  "schema": "hepta.hia.direct-scalar-abi.protocol.v1",
+  "schema": "hepta.hia.direct-scalar-abi.protocol.v2",
   "semantic_domain": "uint8_t affine(uint8_t x) = (3*x+1) modulo 256; SysV AMD64 scalar C ABI",
   "semantic_inputs_per_arm": 256,
   "shuffle_seed": 764391,

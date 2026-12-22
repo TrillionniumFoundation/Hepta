@@ -1,7 +1,8 @@
 """Retain a fixed six-arm scalar ABI experiment and fail closed on bad evidence.
 
-The original affine driver, per-arm workload and four explicit HIA candidates
-are unchanged. This is a hosted direct-backend experiment, not a cold bootstrap,
+The original driver and workload are unchanged. The fourth predeclared slot is
+an explicit HIA-owned leaf successor, built from this source's cold compiler.
+The first three HIA arms remain hosted controls. This finite comparison is not
 an MCP qualification, a net-kernel timer, or a general language ranking.
 """
 from __future__ import annotations
@@ -29,10 +30,23 @@ INPUTS = ROOT / "benchmarks/hia_direct_scalar_abi"
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT))
 
-SCHEMA = "hepta.hia.direct-scalar-abi.campaign.v1"
+SCHEMA = "hepta.hia.direct-scalar-abi.campaign.v2"
+NATIVE_ARM = "hia_mul_native_leaf"
 ARMS = ("hia_add_canonical", "hia_mul_canonical", "hia_mul_explicit_v3",
-        "hia_mul_explicit_v4", "cpp_o3_lto", "rust_o3_lto")
-FORBIDDEN = ("hepta.hia_program_native", "hepta.hia_machine_x64", "hepta.hia_machine_elf")
+        NATIVE_ARM, "cpp_o3_lto", "rust_o3_lto")
+BASELINE_HIA_ARMS = (*ARMS[:3], "hia_mul_explicit_v4")
+LEAF_LAYOUT = "hia.safe-core.pure-u8-scalar-leaf.elf.x86_64.v1"
+LEAF_PROOF_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.supplied-elf.x86_64.v1"
+FORBIDDEN = ("hepta.hia_program_native", "hepta.hia_machine_x64", "hepta.hia_machine_elf",
+             "hepta.hia_scalar_leaf", "hepta.hia_scalar_leaf_native",
+             "hepta.hia_scalar_leaf_native_shared", "hepta.hia_compiler_leaf_producer")
+ABI_HIGH_WORDS = (0, 1 << 8, 1 << 63, (1 << 64) - 256)
+ABI_REGISTERS = dict(zip(("rbx", "rbp", "r12", "r13", "r14", "r15"),
+    (0x123456789abcdef0, 0x23456789abcdef01, 0x3456789abcdef012,
+     0x456789abcdef0123, 0x56789abcdef01234, 0x6789abcdef012345)))
+ABI_FIELDS = ("variant", "high_word", "input", "typed_result", "rax", *ABI_REGISTERS,
+              "rsp", "expected_rsp", "rflags", "mxcsr_before", "mxcsr_after",
+              "x87_cw_before", "x87_cw_after")
 OBLIGATIONS = (("caller_contract_nonvacuous", "sat"),
                ("machine_memory_access_bounds", "unsat"),
                ("sysv_stack_alignment_and_preservation", "unsat"),
@@ -101,7 +115,7 @@ def pinned_file(directory, pin):
 def protocol():
     raw = read_file(INPUTS, "PROTOCOL.json")
     value = document(raw)
-    require(value["schema"] == "hepta.hia.direct-scalar-abi.protocol.v1"
+    require(value["schema"] == "hepta.hia.direct-scalar-abi.protocol.v2"
             and value["arms"] == list(ARMS)
             and value["predeclared_hia_candidate"] == ARMS[3]
             and value["rounds"] == 31 and value["calls_per_arm_round"] == 2_000_000
@@ -110,7 +124,16 @@ def protocol():
             and value["command_timeout_seconds"] == 60 and value["proof_timeout_ms"] == 15000
             and value["driver_unchanged"] is True
             and value["independent_call_overhead_measured"] is False
-            and value["net_kernel_time_identifiable"] is False, "fixed original workload or scope changed")
+            and value["net_kernel_time_identifiable"] is False
+            and value["native_leaf"]["slot"] == 3
+            and value["native_leaf"]["predecessor_arm"] == "hia_mul_explicit_v4"
+            and value["native_leaf"]["layout"] == LEAF_LAYOUT
+            and value["native_leaf"]["mandatory_builder_proof_obligations"] == 5
+            and value["independent_post_measurement_proof_processes"] == 4
+            and value["independent_post_measurement_proof_obligations"] == 20
+            and value["abi_observer"]["high_words"] == [str(n) for n in ABI_HIGH_WORDS]
+            and value["abi_observer"]["raw_rows"] == 6144,
+            "fixed original workload or scope changed")
     for name, pin in value["files"].items():
         content = read_file(INPUTS, name)
         require(len(content) == pin["bytes"] and digest(content) == pin["sha256"], "protocol input changed: " + name)
@@ -133,6 +156,86 @@ def usage():
     return {"parent_cpu_ns": int((own.ru_utime + own.ru_stime) * 1e9),
             "children_cpu_ns": int((children.ru_utime + children.ru_stime) * 1e9),
             "parent_maxrss_kib": own.ru_maxrss, "children_maxrss_kib": children.ru_maxrss}
+
+
+def parse_abi_observations(raw):
+    reader = csv.DictReader(io.StringIO(raw.decode("ascii")))
+    require(reader.fieldnames == list(ABI_FIELDS), "unexpected ABI observation header")
+    rows = list(reader)
+    require(len(rows) == len(ARMS) * len(ABI_HIGH_WORDS) * 256, "incomplete ABI observations")
+    seen, high_returns = set(), {arm: 0 for arm in ARMS}
+    for item in rows:
+        require(set(item) == set(ABI_FIELDS) and all(type(value) is str and value.isascii()
+                and value.isdecimal() and (value == "0" or not value.startswith("0"))
+                for value in item.values()), "non-canonical ABI observation word")
+        row = {key: int(value) for key, value in item.items()}
+        require(all(value < 1 << 64 for value in row.values()), "ABI word exceeds 64 bits")
+        variant, high, x = row["variant"], row["high_word"], row["input"]
+        require(0 <= variant < 6 and high in ABI_HIGH_WORDS and 0 <= x < 256
+                and (variant, high, x) not in seen, "duplicate or unknown ABI input")
+        seen.add((variant, high, x))
+        expected = (3 * x + 1) & 255
+        require(row["typed_result"] == expected and row["rax"] & 255 == expected,
+                "public u8 input or return contract differs")
+        if variant < 4:
+            require(row["rax"] == expected, "HIA full-RAX normalization differs")
+        high_returns[ARMS[variant]] += int(row["rax"] > 255)
+        require(all(row[name] == value for name, value in ABI_REGISTERS.items()),
+                "SysV callee-saved register changed")
+        require(row["rsp"] == row["expected_rsp"] and row["rsp"] != 0 and row["rsp"] % 16 == 0,
+                "SysV return stack or caller alignment changed")
+        require(row["rflags"] & (1 << 10) == 0, "SysV direction flag is not clear on return")
+        require(row["mxcsr_before"] < 1 << 32 and row["mxcsr_after"] < 1 << 32
+                and (row["mxcsr_before"] ^ row["mxcsr_after"]) & 0xffc0 == 0,
+                "SysV MXCSR control bits changed")
+        require(row["x87_cw_before"] < 1 << 16 and row["x87_cw_before"] == row["x87_cw_after"],
+                "SysV x87 control word changed")
+    return {"typed_inputs_per_arm": 256, "raw_register_calls": len(rows),
+            "high_words": [str(n) for n in ABI_HIGH_WORDS], "low_u8_results_match": True,
+            "hia_full_rax_normalized": True, "callee_saved_and_return_stack_preserved": True,
+            "direction_flag_clear": True, "floating_point_control_preserved": True,
+            "observed_nonzero_return_high_bits": high_returns,
+            "cpp_rust_return_high_bits_required_zero": False,
+            "timing_driver_unchanged": True, "net_kernel_time_identifiable": False}
+
+
+def admit_registered_cold(directory, registration):
+    pins = registration.get("native_leaf_inputs")
+    require(type(pins) is dict and set(pins) == {"compiler", "cold_report"},
+            "this candidate requires its own completed cold inputs")
+    from tools.build_hia_json_preflight import admit_cold_build
+    return admit_cold_build(pinned_file(directory, pins["compiler"]),
+                            pinned_file(directory, pins["cold_report"]))
+
+
+def native_producer_pins(directory, registration):
+    """Check public-builder outputs; an operator pin alone is not a proof."""
+    admitted = admit_registered_cold(directory, registration)
+    root = directory / "native-producer"
+    from hepta.hia_scalar_leaf_native import _Selection, SOURCE_FILES
+    manifest_pin = file_pin(directory, "native-producer/producer-manifest.json")
+    selected = _Selection(root / "producer-manifest.json", manifest_pin["sha256"])
+    selected.check()
+    value = selected.value
+    cold = registration["native_leaf_inputs"]
+    expected = {"compiler_sha256": cold["compiler"]["sha256"],
+                "cold_report_sha256": cold["cold_report"]["sha256"],
+                "source_sha256": {name: admitted[name] for name in SOURCE_FILES}}
+    require(all(value.get(key) == expected_value for key, expected_value in expected.items()),
+            "native producer is not bound to the current cold compiler and source")
+    build = document(read_file(root, "build.json"))
+    require(build.get("schema") == "hepta.hia.native-scalar-leaf-producer-build.v1"
+            and build.get("status") == "BUILT_FROM_MATCHING_COLD_COMPILER"
+            and build.get("producer_manifest_sha256") == manifest_pin["sha256"]
+            and all(build.get(key) == expected_value for key, expected_value in expected.items()),
+            "original public producer build is incomplete or mismatched")
+    image = file_pin(directory, "native-producer/leaf-producer-flat.image.bin")
+    executable = file_pin(directory, "native-producer/" + value["executable_path"])
+    require(value["image_sha256"] == build["image_sha256"] == image["sha256"]
+            and value["executable_sha256"] == executable["sha256"]
+            and value["executable_bytes"] == executable["bytes"], "native producer bytes changed")
+    return {"manifest": manifest_pin, "build": file_pin(directory, "native-producer/build.json"),
+            "image": image, "executable": executable, **expected}
 
 
 def parse_measurements(raw):
@@ -184,6 +287,11 @@ def check_subject(directory, subject):
     checked = verify_program(document(contents["core"]))
     require(checked.sha256 == subject["canonical_core_sha256"] and checked.input_sha256 == subject["input_sha256"],
             "canonical Core identity differs from the measured subject")
+    core_name = (subject["label"] if subject["label"] == NATIVE_ARM else
+                 "hia_add_canonical" if subject["label"] == ARMS[0] else "hia_mul_canonical")
+    plan_raw = read_file(INPUTS, subject["label"] + ".plan.json") if subject["label"] in ARMS[2:4] else b"null\n"
+    require(contents["core"] == read_file(INPUTS, core_name + ".core.hepta")
+            and contents["plan"] == plan_raw, "subject differs from its predeclared Core or plan")
     return contents
 
 
@@ -196,6 +304,10 @@ def check_proof_report(report, subject, directory, query_directory):
     expected = {"core_sha256": subject["canonical_core_sha256"], "input_sha256": subject["input_sha256"],
                 "object_sha256": subject["object"]["sha256"], "final_image_sha256": subject["image"]["sha256"],
                 "entry_symbol": "affine", "foreign_buffer_exports": []}
+    if subject["label"] == NATIVE_ARM:
+        expected["artifact_layout"] = LEAF_LAYOUT
+        require(report.get("profile") == LEAF_PROOF_PROFILE,
+                "native leaf requires its independent whole-leaf profile")
     require(report.get("subject") == expected, "proof subject does not bind every measured input")
     require(report.get("core_sha256") == expected["core_sha256"] and report.get("input_sha256") == expected["input_sha256"]
             and report.get("function") == "affine" and report.get("foreign_buffer_exports") == [], "proof Core entry differs")
@@ -236,8 +348,8 @@ def build_arm(directory, arm, expected_commit, linker):
     before, _ = snapshot(expected_commit)
     require(before == registration["source"], "producer source changed after registration")
     from hepta.hia_program import verify_program
-    from hepta.hia_program_native import emit_program_machine, compile_program_machine
-    core_name = ("hia_add_canonical" if arm == ARMS[0] else "hia_mul_canonical") + ".core.hepta"
+    core_name = (arm if arm == NATIVE_ARM else "hia_add_canonical" if arm == ARMS[0]
+                 else "hia_mul_canonical") + ".core.hepta"
     core_raw = read_file(INPUTS, core_name)
     checked = verify_program(document(core_raw))
     plan_raw = read_file(INPUTS, arm + ".plan.json") if arm in ARMS[2:4] else b"null\n"
@@ -247,25 +359,90 @@ def build_arm(directory, arm, expected_commit, linker):
     row = {"status": "STARTED", "label": arm, "source": before, "commands": []}
     started = time.monotonic_ns()
     try:
-        machine = emit_program_machine(checked, machine_plan=plan)
-        (directory / (arm + ".o")).write_bytes(machine.object_bytes)
-        row["receipt"] = compile_program_machine(machine, program=checked, output=directory / (arm + ".so"),
-            kind="shared", linker=linker, machine_plan=plan, timeout_seconds=60, command_log=row["commands"])
+        if arm == NATIVE_ARM:
+            pins = native_producer_pins(directory, registration)
+            require(pins == document(read_file(directory, "NATIVE_PRODUCER.json")),
+                    "public native producer changed after registration")
+            from hepta.hia_scalar_leaf_native_shared import build_verified_native_scalar_leaf
+            from unittest.mock import patch
+            # These are observed tripwires in this bounded experiment; source
+            # custody and the native capture bind the actual producer separately.
+            with patch("hepta.hia_program_native.emit_program_machine",
+                       side_effect=AssertionError("hosted direct emitter forbidden for native arm")) as direct, \
+                 patch("hepta.hia_scalar_leaf.emit_scalar_leaf",
+                       side_effect=AssertionError("hosted leaf emitter forbidden for native arm")) as leaf, \
+                 patch("hepta.hia_machine_elf.write_elf_object",
+                       side_effect=AssertionError("hosted ELF emitter forbidden for native arm")) as elf:
+                row["receipt"] = build_verified_native_scalar_leaf(document(core_raw),
+                    directory / (arm + ".so"), machine_plan=plan,
+                    manifest=directory / pins["manifest"]["path"],
+                    manifest_sha256=pins["manifest"]["sha256"], linker=linker,
+                    timeout_seconds=60, timeout_ms=15000,
+                    query_directory=directory / (arm + ".builder.smt"), command_log=row["commands"])
+                row["hosted_entry_calls"] = {"direct": direct.call_count, "leaf": leaf.call_count, "elf": elf.call_count}
+            require(all(value == 0 for value in row["hosted_entry_calls"].values()),
+                    "hosted producer was used for the native leaf")
+            object_bytes = bytes.fromhex(row["receipt"]["object_bytes_hex"])
+            require(object_bytes.hex() == row["receipt"]["object_bytes_hex"],
+                    "public native object encoding is not canonical")
+        else:
+            from hepta.hia_program_native import emit_program_machine, compile_program_machine
+            machine = emit_program_machine(checked, machine_plan=plan)
+            object_bytes = machine.object_bytes
+            row["receipt"] = compile_program_machine(machine, program=checked,
+                output=directory / (arm + ".so"), kind="shared", linker=linker,
+                machine_plan=plan, timeout_seconds=60, command_log=row["commands"])
+        (directory / (arm + ".o")).write_bytes(object_bytes)
         row["subject"] = {"label": arm, "core": file_pin(directory, arm + ".core.json"),
                           "canonical_core_sha256": checked.sha256, "input_sha256": checked.input_sha256,
                           "object": file_pin(directory, arm + ".o"), "image": file_pin(directory, arm + ".so"),
                           "plan": file_pin(directory, arm + ".plan.json")}
         require(row["receipt"]["object_sha256"] == row["subject"]["object"]["sha256"]
                 and row["receipt"]["artifact_sha256"] == row["subject"]["image"]["sha256"], "producer receipt changed")
+        if arm == NATIVE_ARM:
+            check_proof_report(row["receipt"]["validation"], row["subject"], directory, arm + ".builder.smt")
         row["source_after"], _ = snapshot(expected_commit)
         require(row["source_after"] == before, "source changed during HIA build")
         row["status"] = "PASS"
     except BaseException as error:
         row.update(status="FAIL", error={"type": type(error).__name__, "message": str(error)})
+        if getattr(error, "validation", None) is not None:
+            row["partial_validation"] = error.validation
         raise
     finally:
         row["wall_ns"] = time.monotonic_ns() - started
         put(directory / (arm + ".build.json"), row, new=True)
+
+
+def check_native_build(directory, registration, subject):
+    pins = native_producer_pins(directory, registration)
+    require(pins == document(read_file(directory, "NATIVE_PRODUCER.json")), "retained native producer changed")
+    contents = check_subject(directory, subject)
+    row = document(read_file(directory, NATIVE_ARM + ".build.json"))
+    require(row.get("status") == "PASS" and row.get("label") == NATIVE_ARM
+            and row.get("subject") == subject and row.get("source") == registration["source"] == row.get("source_after")
+            and row.get("hosted_entry_calls") == {"direct": 0, "leaf": 0, "elf": 0},
+            "native leaf build observation is incomplete")
+    receipt = row["receipt"]
+    require(receipt.get("schema") == "hepta.hia.native-scalar-leaf-shared-build.v1"
+            and receipt.get("ok") is True and receipt.get("artifact_layout") == LEAF_LAYOUT
+            and receipt.get("object_sha256") == subject["object"]["sha256"]
+            and receipt.get("artifact_sha256") == subject["image"]["sha256"]
+            and receipt.get("object_bytes_hex") == contents["object"].hex()
+            and receipt.get("claims", {}).get("native_compiler_executed") is True
+            and receipt.get("claims", {}).get("python_emitter_used") is False
+            and receipt.get("claims", {}).get("fallback_used") is False,
+            "native producer receipt does not bind the measured bytes")
+    from hepta.hia_compiler_leaf_producer import SelfhostLeafProducer, DELIVERY
+    from hepta.hia_program import verify_program
+    producer = SelfhostLeafProducer(directory / pins["manifest"]["path"],
+                                   pins["manifest"]["sha256"], delivery_profile=DELIVERY)
+    require(receipt.get("producer") == producer.description(), "native producer identity changed")
+    producer.check_receipt(receipt["producer_receipt"], verify_program(document(contents["core"])),
+                           contents["object"], machine_plan=document(contents["plan"]))
+    check_proof_report(receipt["validation"], subject, directory, NATIVE_ARM + ".builder.smt")
+    return {"mandatory_builder_proof_obligations": 5, "native_capture_bound_to_actual_object": True,
+            "hosted_entry_calls": row["hosted_entry_calls"]}
 
 
 def prove_arm(directory, arm, expected_commit):
@@ -290,13 +467,15 @@ def prove_arm(directory, arm, expected_commit):
         require(subjects["protocol_sha256"] == registration["protocol_sha256"]
                 and set(subjects["arms"]) == set(ARMS), "measured subject set changed")
         subject = subjects["arms"][arm]
+        require(subject.get("label") == arm, "independent proof arm differs from measured slot")
         observation["subjects_sha256"] = digest(subjects_raw)
         observation["source"], _ = snapshot(expected_commit)
         require(observation["source"] == registration["source"], "proof source differs from registered source")
         contents = check_subject(directory, subject)
         from hepta.hia_safe_core import validate_safe_core_artifact
         report = validate_safe_core_artifact(document(contents["core"]), contents["object"], contents["image"],
-            timeout_ms=15000, query_directory=directory / (arm + ".smt"), profile_version=1)
+            timeout_ms=15000, query_directory=directory / (arm + ".smt"), profile_version=1,
+            artifact_layout=LEAF_LAYOUT if arm == NATIVE_ARM else None)
         observation["report"] = report
         check_proof_report(report, subject, directory, arm + ".smt")
         require(check_subject(directory, subject) == contents and read_file(directory, "SUBJECTS.json") == subjects_raw,
@@ -355,6 +534,7 @@ def verify(directory, expected_commit):
             "fixed measured candidate set changed")
     for arm in ARMS:
         subject = subjects["arms"][arm]
+        require(subject.get("label") == arm, "retained arm differs from its fixed slot")
         pinned_file(directory, subject["image"])
         if arm in ARMS[:4]:
             check_subject(directory, subject)
@@ -366,6 +546,11 @@ def verify(directory, expected_commit):
                     and proof.get("measured_inputs_unchanged") is True, "incomplete independent proof observation")
             check_proof_report(proof["report"], subject, directory, arm + ".smt")
     pinned_file(directory, subjects["driver"])
+    pinned_file(directory, subjects["abi_observer"])
+    require(parse_abi_observations(read_file(directory, "abi-observations.csv")) == report.get("abi_observations"),
+            "retained ABI observations changed")
+    require(check_native_build(directory, registration, subjects["arms"][NATIVE_ARM]) == report.get("native_leaf"),
+            "native leaf qualification observation changed")
     actual_summary = summarize_measurements(parse_measurements(read_file(directory, "measurements.csv")))
     require(actual_summary == report.get("measurements"), "derived measurements changed")
     return {"status": "VERIFIED", "source": source, "arms": list(ARMS), "rows": 186,
@@ -373,7 +558,7 @@ def verify(directory, expected_commit):
             "scope": "custody and complete original proof records; no new solver execution or language-wide conclusion"}
 
 
-def run(directory, expected_commit, tool_requests, cpu=None):
+def run(directory, expected_commit, tool_requests, cpu=None, *, compiler=None, cold_report=None):
     require(not directory.is_relative_to(ROOT), "campaign output must be outside the source tree")
     directory.mkdir(mode=0o700, parents=True, exist_ok=False)
     started, initial_usage = time.monotonic_ns(), usage()
@@ -384,7 +569,11 @@ def run(directory, expected_commit, tool_requests, cpu=None):
               "automated_model_calls": 0, "prior_agent_preparation_cost": None, "monetary_cost": None,
               "provider_usage": None, "deployment_cost": None, "energy": None,
               "all_costs_complete": False, "net_optimization_benefit_proved": False,
-              "scope": "hosted direct scalar ABI; not current-cold, ordinary MCP, or native compiler ownership",
+              "scope": "three hosted HIA controls and one matching-cold HIA-owned leaf; finite direct ABI only, no ordinary MCP claim",
+              "mandatory_builder_proof_obligations": 5,
+              "independent_post_measurement_proof_processes": 4,
+              "independent_post_measurement_proof_obligations": 20,
+              "cold_replayed_by_campaign": False,
               "independent_call_overhead_measured": False, "net_kernel_time_identifiable": False,
               "cost_scope": "outer wall/CPU includes every attempted automated phase; nested times must not be added; historical acquisition, agent/model and deployment costs are unknown"}
     original_affinity = None
@@ -447,6 +636,18 @@ def run(directory, expected_commit, tool_requests, cpu=None):
             (directory / "PROTOCOL.json").write_bytes(raw_protocol)
             registration = {"schema": SCHEMA, "source": source, "protocol_sha256": digest(raw_protocol),
                             "arms": list(ARMS), "tool_requests": tool_requests, "predeclared_hia_candidate": ARMS[3]}
+            require(compiler is not None and cold_report is not None,
+                    "explicit current-source cold compiler and report are required")
+            (directory / "native-inputs").mkdir()
+            pins = {}
+            for key, path, name in (("compiler", Path(compiler).absolute(), "compiler.bin"),
+                                    ("cold_report", Path(cold_report).absolute(), "cold-report.json")):
+                content = read_file(path.parent, path.name)
+                relative = "native-inputs/" + name
+                (directory / relative).write_bytes(content)
+                pins[key] = file_pin(directory, relative)
+            registration["native_leaf_inputs"] = pins
+            admit_registered_cold(directory, registration)
             put(directory / "REGISTRATION.json", registration, new=True)
             (directory / "commands").mkdir()
             for name in selected_protocol["files"]:
@@ -475,6 +676,12 @@ def run(directory, expected_commit, tool_requests, cpu=None):
         rust_binary = Path(sysroot) / "bin/rustc"
         require(rust_binary.is_file(), "effective rustc binary unavailable")
         report["tools"]["rustc"]["effective_binary"] = {"path": str(rust_binary), "sha256": digest(rust_binary.read_bytes())}
+        command("build_current_cold_native_leaf_producer", [sys.executable, "-I", "-B",
+            str(ROOT / "tools/build_hia_scalar_leaf_native.py"),
+            "--compiler", str(directory / registration["native_leaf_inputs"]["compiler"]["path"]),
+            "--cold-report", str(directory / registration["native_leaf_inputs"]["cold_report"]["path"]),
+            "--output", str(directory / "native-producer")])
+        put(directory / "NATIVE_PRODUCER.json", native_producer_pins(directory, registration), new=True)
         subjects = {"protocol_sha256": registration["protocol_sha256"], "arms": {}}
         for arm in ARMS[:4]:
             report["attempts"].append({"arm": arm, "status": "STARTED"})
@@ -493,7 +700,16 @@ def run(directory, expected_commit, tool_requests, cpu=None):
             report["attempts"][-1]["status"] = "PASS"
         command("build_driver", [tools["cc"], *selected_protocol["driver_flags"], str(directory / "driver.c"), "-ldl", "-o", str(directory / "driver")])
         subjects["driver"] = file_pin(directory, "driver")
+        command("build_abi_observer", [tools["cc"], *selected_protocol["driver_flags"],
+            str(directory / "abi_observer.c"), str(directory / "abi_capture.S"), "-ldl",
+            "-o", str(directory / "abi-observer")])
+        subjects["abi_observer"] = file_pin(directory, "abi-observer")
         put(directory / "SUBJECTS.json", subjects, new=True)
+        raw_abi = command("observe_all_six_public_abis", [str(directory / "abi-observer"),
+            *[str(directory / (arm + ".so")) for arm in ARMS]])
+        (directory / "abi-observations.csv").write_bytes(raw_abi)
+        report["abi_observations"] = parse_abi_observations(raw_abi)
+        report["native_leaf"] = check_native_build(directory, registration, subjects["arms"][NATIVE_ARM])
         for arm in ARMS:
             raw = command("disassembly_" + arm, disassembly_argv(tools["objdump"], directory / (arm + ".so")))
             (directory / (arm + ".disassembly.txt")).write_bytes(raw)
@@ -576,6 +792,8 @@ def main(argv=None):
             item.add_argument("--linker", required=True)
         if name == "run":
             item.add_argument("--cpu", type=int)
+            item.add_argument("--compiler", type=Path)
+            item.add_argument("--cold-report", type=Path)
             for tool, default in (("cxx", "g++"), ("rustc", "rustc"), ("cc", "cc"), ("ld", "ld"), ("objdump", "objdump")):
                 item.add_argument("--" + tool, default=default)
     args = parser.parse_args(argv)
@@ -583,7 +801,8 @@ def main(argv=None):
     try:
         require(not directory.is_symlink() and not directory.resolve().is_relative_to(ROOT), "ordinary external evidence directory required")
         if args.mode == "run":
-            result = run(directory, args.expected_commit, {name: getattr(args, name) for name in ("cxx", "rustc", "cc", "ld", "objdump")}, args.cpu)
+            result = run(directory, args.expected_commit, {name: getattr(args, name) for name in ("cxx", "rustc", "cc", "ld", "objdump")}, args.cpu,
+                         compiler=args.compiler, cold_report=args.cold_report)
             print(json.dumps({"status": result["status"], "directory": str(directory), "error": result.get("error")}))
             return 0 if result["status"] == "PASS" else 1
         if args.mode == "build":
