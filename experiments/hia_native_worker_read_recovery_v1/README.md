@@ -66,3 +66,22 @@ page reference uses the unchanged current `HIAAgentService._hia_read` body
 with an in-memory Store fixture solely for page semantics. It does not certify
 artifact authentication, durable Store execution, an installed service, a
 nineteen-role Worker or ordinary MCP/recovery.
+
+The next explicit component stage authors a seven-mode HIA ELF packer and
+reuses the complete original two-image Journal packer with the current Core
+author primitives. It builds the eight role executables from the five pinned
+business images, checks every fixed prefix and relative call, and exercises
+their real Linux child-process protocols with sealed executable descriptors.
+
+```sh
+python -B -m experiments.hia_native_worker_read_recovery_v1.build_stdio \
+  --core-source-root /absolute/current-Core-tree \
+  --component-build /absolute/five-component-build \
+  --compiler /absolute/retained-development-B3.flat \
+  --output /absolute/new-stdio-components
+```
+
+The transport scope does not enable the other historical stdio modes. This
+stage tests an initial read-effect transition and the missing-Store-descriptor
+refusal; it does not certify a complete transaction against a real Store.
+It still publishes no installed Worker subject or ordinary Runtime provider.
