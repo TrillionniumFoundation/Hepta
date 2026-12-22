@@ -61,49 +61,92 @@ def mapped_call(image, payload, capacity, workspace=b"", fill=0):
 
 
 def process_call(executable, expected, payload, log, *, sealed_input=True, arguments=()):
-    raw = admission.read_regular(executable)
-    require(admission.pin(raw) == expected, "component executable changed before launch")
-    program = sealed(raw, "hia-retained-read-component")
-    input_fd = sealed(payload, "hia-retained-read-input") if sealed_input else None
+    program = input_fd = None
+    raw = None
+    primary = None
+    observation_errors = []
     started = time.monotonic_ns()
     result = None
     row = {"role": executable.name, "image": expected, "arguments": list(arguments),
-           "input": log.keep(payload), "sealed_executable": True,
-           "sealed_input": sealed_input, "timeout_seconds": 5,
-           "timed_out": False}
+           "sealed_executable": True, "sealed_input": sealed_input,
+           "timeout_seconds": 5, "timed_out": False, "launch_attempted": False}
+    stage = "read-executable"
     try:
+        raw = admission.read_regular(executable)
+        require(admission.pin(raw) == expected, "component executable changed before launch")
+        stage = "seal-executable"
+        program = sealed(raw, "hia-retained-read-component")
+        if sealed_input:
+            stage = "seal-input"
+            input_fd = sealed(payload, "hia-retained-read-input")
+        stage = "retain-input"
+        row["input"] = log.keep(payload)
+        stage = "launch"
         parameters = {"stdin": input_fd} if sealed_input else {"input": payload}
+        row["launch_attempted"] = True
         result = subprocess.run(["/proc/self/fd/" + str(program), *arguments],
             pass_fds=(program,), env={"PATH": ""}, capture_output=True, timeout=5,
             check=False, **parameters)
+        stage = "retain-output"
         row.update({"returncode": result.returncode, "stdout": log.keep(result.stdout),
                     "stderr": log.keep(result.stderr)})
-    except subprocess.TimeoutExpired as exc:
-        row.update({"timed_out": True, "stdout": log.keep(exc.stdout or b""),
-                    "stderr": log.keep(exc.stderr or b"")})
-        raise
-    except OSError as exc:
-        row["launch_error"] = {"type": type(exc).__name__, "errno": exc.errno, "message": str(exc)}
+    except BaseException as exc:
+        primary = exc
+        row["failure_stage"] = stage
+        row["error"] = {"type": type(exc).__name__, "message": str(exc),
+                        "errno": getattr(exc, "errno", None)}
+        if isinstance(exc, subprocess.TimeoutExpired):
+            row["timed_out"] = True
+            for name, data in (("stdout", exc.stdout or b""), ("stderr", exc.stderr or b"")):
+                try:
+                    row[name] = log.keep(data)
+                except BaseException as failure:
+                    observation_errors.append((name + "-retention", failure))
         raise
     finally:
         row["elapsed_ns"] = time.monotonic_ns() - started
-        row["executable_seals_after"] = fcntl.fcntl(program, fcntl.F_GET_SEALS)
-        row["executable_bytes_after"] = admission.pin(os.pread(program, len(raw) + 1, 0))
-        if input_fd is not None:
-            row["input_seals_after"] = fcntl.fcntl(input_fd, fcntl.F_GET_SEALS)
-            row["input_bytes_after"] = admission.pin(os.pread(input_fd, len(payload) + 1, 0))
-            os.close(input_fd)
-        os.close(program)
-        with (log.output / "processes.jsonl").open("a", encoding="utf-8") as stream:
-            stream.write(json.dumps(row, sort_keys=True) + "\n")
-        require(row["executable_seals_after"] == SEALS
-                and row["executable_bytes_after"] == expected
-                and admission.read_regular(executable) == raw,
-                "executed component identity changed")
-        if input_fd is not None:
-            require(row["input_seals_after"] == SEALS
-                    and row["input_bytes_after"] == admission.pin(payload),
-                    "executed component input changed")
+        # Acquisition, observation and evidence failures all leave this scope
+        # through both original descriptors. No failed query can skip close.
+        for name, fd, expected_bytes in (("executable", program, raw),
+                                        ("input", input_fd, payload)):
+            if fd is None:
+                continue
+            try:
+                row[name + "_seals_after"] = fcntl.fcntl(fd, fcntl.F_GET_SEALS)
+                after = os.pread(fd, len(expected_bytes) + 1, 0)
+                row[name + "_bytes_after"] = admission.pin(after)
+                require(row[name + "_seals_after"] == SEALS and after == expected_bytes,
+                        "executed component " + name + " identity changed")
+            except BaseException as failure:
+                observation_errors.append((name + "-observation", failure))
+            finally:
+                try:
+                    os.close(fd)
+                    row[name + "_descriptor_closed"] = True
+                except BaseException as failure:
+                    row[name + "_descriptor_closed"] = False
+                    observation_errors.append((name + "-close", failure))
+        if raw is not None:
+            try:
+                require(admission.read_regular(executable) == raw,
+                        "executed component file identity changed")
+            except BaseException as failure:
+                observation_errors.append(("executable-file-observation", failure))
+        row["observation_errors"] = [{"stage": name, "type": type(exc).__name__,
+                                     "message": str(exc), "errno": getattr(exc, "errno", None)}
+                                    for name, exc in observation_errors]
+        try:
+            with (log.output / "processes.jsonl").open("a", encoding="utf-8") as stream:
+                stream.write(json.dumps(row, sort_keys=True) + "\n")
+        except BaseException as failure:
+            observation_errors.append(("process-evidence", failure))
+        if observation_errors:
+            details = "; ".join(name + ": " + repr(exc) for name, exc in observation_errors)
+            if primary is not None:
+                primary.add_note("Component cleanup/observation: " + details)
+            else:
+                raise admission.SourceRefused("Component cleanup/observation failed: " + details) \
+                    from observation_errors[0][1]
     return result, row
 
 
