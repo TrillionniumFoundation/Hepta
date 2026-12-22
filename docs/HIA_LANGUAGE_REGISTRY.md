@@ -58,7 +58,7 @@ Explicit interface schema: hepta.hia.module-interface.v1. Workspace: hepta.hia.m
 
 The same native graph resolves imports. Declared parameter/result types, effects and returned-loan parameter positions are compared with the admitted linked Core. The wrapper deterministically expands to the existing workspace wire.
 
-Targets: x86_64-unknown-linux-gnu. The explicit Core API is available. This wrapper is not yet an MCP producer format. See HIA_MODULE_INTERFACES.md.
+Targets: x86_64-unknown-linux-gnu. The explicit Core API is available. The operator-selected Typed scalar MCP producer also accepts module-workspace-json.v1 for its explicit primitive-v8 scalar subset and unexecuted ELF output. See HIA_MODULE_INTERFACES.md.
 
 ## Agent tools
 

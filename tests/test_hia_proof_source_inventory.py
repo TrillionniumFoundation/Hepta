@@ -46,6 +46,7 @@ COMMENT_TARGETS = (
     "hia_json_decode.py",
     "hia_core_admission_native.py",
     "hia_core_admission_sources.py",
+    "hia_core_diagnostic_protocol.py",
     "hia_loaded_source.py",
     "hia_native_admission_io.py",
     "hia_worker_artifact_bundle.py",

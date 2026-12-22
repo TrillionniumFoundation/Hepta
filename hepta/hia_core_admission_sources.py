@@ -33,6 +33,7 @@ CORE_ADMISSION_SOURCE_FILES = (
     "hia_composite_types_native.py",
     "hia_core_admission_native.py",
     "hia_core_admission_sources.py",
+    "hia_core_diagnostic_protocol.py",
     "hia_core_json_frontend_native.py",
     "hia_core_json_intake_native.py",
     "hia_core_module_graph_image.py",
