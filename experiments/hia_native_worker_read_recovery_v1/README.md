@@ -85,3 +85,24 @@ The transport scope does not enable the other historical stdio modes. This
 stage tests an initial read-effect transition and the missing-Store-descriptor
 refusal; it does not certify a complete transaction against a real Store.
 It still publishes no installed Worker subject or ordinary Runtime provider.
+
+
+## Explicit Store component development build
+
+The separate `build_store.py` path captures 69 current Core7f inputs. It retains
+the unchanged original 26-unit/four-module Store plan, initializer, migration
+batch and cost-sequence companions. The v95 compiler is rebuilt from its complete
+current-retained HIA source with B3 → G0 → G1 → G2 → G3; all three successors
+must match the original complete bytes. No historical compiler binary is read.
+
+Every native compiler/packer invocation retains and checks the original full
+request, child output, 1 MiB output buffer, exact predecessor and complete produced
+image under the original 20-second wall/10-second CPU limits. The three original
+direct Store test bodies are run unchanged with their original three-second
+process limits; all actual subprocess inputs, outputs and outcomes are retained.
+
+This is a distinct development build using the retained B3, with no cold report.
+It does not call or replace the existing cold-admission reader. The cold, native
+Store release, whole Worker, installed Worker, ordinary MCP and recovery flags
+remain false even if the component controls pass. At the initial publication,
+only source controls have run; the actual Store component result is pending.
