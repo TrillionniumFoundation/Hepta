@@ -32,6 +32,8 @@ ROOT = Path(__file__).resolve().parents[1]
 COLD = "HEPTA_HIA_CLI_COLD_REPORT"
 DEVELOPMENT = "HEPTA_HIA_CLI_DEVELOPMENT_MANIFEST"
 FIXTURE_EVIDENCE = "HEPTA_HIA_CLI_FIXTURE_EVIDENCE"
+SOURCE_BUILDER = "HEPTA_HIA_CLI_SOURCE_BUILDER_MANIFEST"
+SOURCE_BUILDER_SHA = "HEPTA_HIA_CLI_SOURCE_BUILDER_MANIFEST_SHA256"
 ENVIRONMENT = {"COLUMNS": "80", "LINES": "24", "TERM": "dumb",
                "PYTHON_COLORS": "0", "NO_COLOR": "", "FORCE_COLOR": ""}
 
@@ -136,6 +138,97 @@ class CliSourceTests(unittest.TestCase):
                 build(root / "output", root / "compiler", root / "cold")
             self.assertFalse((root / "output").exists())
 
+    def test_native_source_selection_is_complete_and_cold_only(self):
+        from tools.build_hia_cli_native import _build
+        with tempfile.TemporaryDirectory(prefix="hia-cli-selection-") as temporary:
+            root = Path(temporary)
+            pairs = ((root / "manifest.json", None), (None, "0" * 64),
+                     (root / "manifest.json", "0" * 64))
+            for index, pair in enumerate(pairs):
+                output = root / str(index)
+                with self.assertRaises(ValueError):
+                    _build(output, root / "missing-compiler",
+                           source_builder_manifest=pair[0],
+                           source_builder_manifest_sha256=pair[1])
+                self.assertFalse(output.exists())
+
+    def test_native_source_batch_requires_exact_source_and_member_order(self):
+        from tools.build_hia_cli_native import _cli_source_bundle, _cli_source_result
+        inputs = {"control": b"control source", "format": b"format source"}
+        images = {"control": b"control image", "format": b"format image"}
+        request = _cli_source_bundle(inputs)
+        self.assertEqual(request[:24], b"HIAREL01" + struct.pack("<2Q", 2, 0))
+        wire = bytearray(b"HIAREL01" + struct.pack("<2Q", 4, 0))
+        offsets = []
+        for name, source in inputs.items():
+            label = ("cli-" + name + ".hepta").encode("ascii")
+            for key, value in ((label, source), (label + b".bin", images[name])):
+                offsets.append(len(wire))
+                wire += struct.pack("<3Q", len(key), 0o400, len(value)) + key + value
+        good = bytes(wire)
+        self.assertEqual(_cli_source_result(good, inputs), images)
+        for length in range(len(good)):
+            with self.subTest(truncated=length), self.assertRaises(ValueError):
+                _cli_source_result(good[:length], inputs)
+        mutations = [good + b"\0", b"NOHEADER" + good[8:]]
+        for at in (8, 16):
+            changed = bytearray(good)
+            struct.pack_into("<Q", changed, at, 1)
+            mutations.append(bytes(changed))
+        for at in offsets:
+            for field, value in ((0, 0), (8, 0o600), (16, 0), (16, (1 << 20) + 1)):
+                changed = bytearray(good)
+                struct.pack_into("<Q", changed, at + field, value)
+                mutations.append(bytes(changed))
+        changed = bytearray(good)
+        changed[offsets[0] + 24 + len(b"cli-control.hepta")] ^= 1
+        mutations.append(bytes(changed))
+        for changed in mutations:
+            with self.subTest(mutated=len(changed)), self.assertRaises(ValueError):
+                _cli_source_result(changed, inputs)
+        for bad in ({}, {"format": inputs["format"], "control": inputs["control"]},
+                    {**inputs, "extra": b"extra"}, {"control": b"", "format": b"x"}):
+            with self.assertRaises(ValueError):
+                _cli_source_bundle(bad)
+
+    @unittest.skipUnless(sys.platform == "linux" and os.uname().machine == "x86_64",
+                         "sealed descriptor transport is Linux x86-64 only")
+    def test_native_source_failed_child_retains_bytes_and_never_publishes_images(self):
+        from tools.build_hia_cli_native import _native_cli_images
+        with tempfile.TemporaryDirectory(prefix="hia-cli-failed-batch-") as temporary:
+            root = Path(temporary)
+            manifest, image = root / "manifest.json", root / "image"
+            manifest.write_bytes(b"captured manifest")
+            image.write_bytes(b"captured image")
+            selection = {"manifest_path": manifest, "manifest": manifest.read_bytes(),
+                         "image_path": image, "image": image.read_bytes()}
+            failures = (subprocess.CompletedProcess(["sealed", "build"], 27, b"partial", b"failure"),
+                        subprocess.TimeoutExpired(["sealed", "build"], 20,
+                                                  output=b"partial timeout", stderr=b"timeout"))
+            for index, failure in enumerate(failures):
+                output = root / str(index)
+                output.mkdir()
+                if isinstance(failure, BaseException):
+                    mocked = patch("subprocess.run", side_effect=failure)
+                else:
+                    mocked = patch("subprocess.run", return_value=failure)
+                with mocked as run, self.assertRaises((ValueError, subprocess.TimeoutExpired)):
+                    _native_cli_images(output, selection, b"compiler",
+                                       {"control": b"control", "format": b"format"})
+                self.assertEqual(run.call_count, 1)
+                self.assertEqual(run.call_args.kwargs["timeout"], 20)
+                self.assertEqual(run.call_args.kwargs["env"], {"PATH": ""})
+                self.assertEqual(run.call_args.args[0][1:], ["build"])
+                evidence = output / "native-source-builder"
+                record = json.loads((evidence / "receipt.json").read_bytes())
+                self.assertEqual(record["status"], "FAILED")
+                self.assertIs(record["python_child_started"], False)
+                self.assertIs(record["selected_inputs_unchanged"], True)
+                self.assertEqual((evidence / "stdout.hiapack").read_bytes(),
+                                 failure.output if isinstance(failure, BaseException) else failure.stdout)
+                self.assertFalse((output / "control").exists())
+                self.assertFalse((output / "manifest.json").exists())
+
     def test_independent_core_vm_argument_and_error_formatter(self):
         script = r'''
 import ctypes,io,json,os,resource
@@ -188,6 +281,11 @@ class CliNativeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cold, development = os.environ.get(COLD), os.environ.get(DEVELOPMENT)
+        selected, selected_sha = os.environ.get(SOURCE_BUILDER), os.environ.get(SOURCE_BUILDER_SHA)
+        if (selected is None) != (selected_sha is None) or (selected is not None and not cold):
+            raise AssertionError("source-builder selection requires both manifest/SHA and the original cold report")
+        cls.source_builder = selected
+        cls.source_builder_sha = selected_sha
         if cold and development:
             raise AssertionError("development cannot override current cold selection")
         if not cold and not development:
@@ -206,8 +304,17 @@ class CliNativeTests(unittest.TestCase):
             outer = json.loads(Path(cold).read_bytes())
             nested = json.loads(Path(outer["nested_report"]).read_bytes())
             cls.compiler = Path(nested["generations"][-1]["produced_image"])
-            cls.manifest = build(cls.folder / "qualified", cls.compiler, Path(cold))
-            cls.scope = "MATCHING_SOURCE_COLD_BUILD"
+            if selected is None:
+                cls.manifest = build(cls.folder / "qualified", cls.compiler, Path(cold))
+                cls.scope = "MATCHING_SOURCE_COLD_BUILD"
+            else:
+                # This is the real batch, not a synthetic native receipt.
+                with patch("tools.build_hia_cli_native.compile_stage",
+                           side_effect=AssertionError("Python compiler child fallback entered")):
+                    cls.manifest = build(cls.folder / "qualified", cls.compiler, Path(cold),
+                                         source_builder_manifest=selected,
+                                         source_builder_manifest_sha256=selected_sha)
+                cls.scope = "MATCHING_SOURCE_COLD_NATIVE_SOURCE_BUILDER"
         else:
             cls.manifest = Path(development).resolve(strict=True)
             request = json.loads((cls.manifest.parent / "control/cli-control.request.json").read_bytes())
@@ -228,6 +335,45 @@ class CliNativeTests(unittest.TestCase):
         }, indent=2, sort_keys=True) + "\n")
         if cls.temporary is not None:
             cls.temporary.cleanup()
+
+    def test_actual_source_builder_pair_keeps_original_companion_images(self):
+        if self.source_builder is None:
+            self.assertFalse((self.manifest.parent / "native-source-builder").exists())
+            return
+        from tools.build_hia_cli_native import build
+        reference = build(self.folder / "ordinary-compiler-pair", self.compiler, Path(os.environ[COLD]))
+        compared = ["manifest.json"]
+        for name in ("control", "format"):
+            compared.extend((name + "/manifest.json", name + "/cli-" + name + ".image.bin"))
+        for name in compared:
+            self.assertEqual((self.manifest.parent / name).read_bytes(),
+                             (reference.parent / name).read_bytes(), name)
+        record = json.loads((self.manifest.parent / "build.json").read_bytes())
+        self.assertEqual(record["schema"], "hepta.hia.cli-native-build.v2")
+        self.assertEqual(record["python_compiler_children_started"], 0)
+        self.assertEqual(record["bootstrap_compile_transport"], "sealed-native-source-cli")
+        self.assertIs(record["whole_cli_native"], False)
+        batch = json.loads((self.manifest.parent / "native-source-builder/receipt.json").read_bytes())
+        self.assertEqual(batch["status"], "COMPILED_BOTH_ORIGINAL_CLI_SOURCES")
+        self.assertEqual(batch["returncode"], 0)
+        self.assertEqual(batch["wall_limit_seconds"], 20)
+        self.assertIs(batch["selected_inputs_unchanged"], True)
+        self.observations.append({"test": self.id(), "actual_both_producers_executed": True,
+                                  "exact_files_compared": compared, "batch": batch,
+                                  "whole_cli_native": False})
+
+    def test_selected_source_builder_pin_failure_has_no_compile_fallback(self):
+        if self.source_builder is None:
+            return
+        from tools.build_hia_cli_native import build
+        output = self.folder / "bad-source-builder-pin"
+        wrong = ("0" if self.source_builder_sha[0] != "0" else "1") + self.source_builder_sha[1:]
+        with patch("tools.build_hia_cli_native.compile_stage",
+                   side_effect=AssertionError("Python compiler child fallback entered")), self.assertRaises(ValueError):
+            build(output, self.compiler, Path(os.environ[COLD]),
+                  source_builder_manifest=self.source_builder,
+                  source_builder_manifest_sha256=wrong)
+        self.assertFalse(output.exists())
 
     def assert_parse_same(self, argv, variables=None):
         with patch.dict(os.environ, environment(variables), clear=True):
