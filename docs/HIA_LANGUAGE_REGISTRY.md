@@ -18,6 +18,8 @@ Each selected checker admits its exact subject. A Core schema version does not i
 | integer_overflow | "explicit opcode or cast mode" |
 | max_lines | 16384 |
 | max_source_bytes | 1048576 |
+| normalization_provenance_api | "hepta.hia_agent_assembly.canonicalize_assembly(include_provenance=True)" |
+| normalization_provenance_schema | "hepta.hia.assembly-normalization-provenance.v1" |
 | ownership_and_release | "explicit operations" |
 | parameter_types | "explicit" |
 | return_loans | "explicit formal-name/null origins in v8/v9" |

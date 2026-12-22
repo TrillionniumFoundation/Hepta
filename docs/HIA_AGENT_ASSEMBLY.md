@@ -36,6 +36,34 @@ byte equality, and binds both sources and the Core schema/digest in a migration
 receipt. It does not implicitly change a Core feature version. Future semantic
 migrations require a separately checked behavioral relation.
 
+
+The optional hosted call `canonicalize_assembly(source, source_name="input.hepta",
+include_provenance=True)` adds a `normalization_provenance` document with schema
+`hepta.hia.assembly-normalization-provenance.v1`. The default migration result
+keeps its existing fields. Both the original source and rendered canonical v1
+text are parsed and admitted; their canonical Core bytes must be identical.
+Each provenance row joins the two actual parser spans by its complete structural
+Core path. Repeated names and operands retain their separate indexed paths.
+
+The document binds the exact original UTF-8 bytes, canonical text, admitted Core
+and both complete parser maps by SHA-256. Its spans preserve the original CRLF
+and Unicode columns. An expanded entry parameter retains the original `(*)`
+span, its formal-definition `origin_path` and the exact formal source span;
+the other side identifies the explicit canonical parameter. Typed constants
+and short calls retain their actual literal or callee spans as
+`expanded_attributes`. Canonical calls also record the exact decoded JSON
+function member's original string-token span, including escaped spellings.
+Empty attribute objects carry no semantic attribute node; their spelling
+remains inside the mapped instruction span.
+
+The join requires the complete parser-node inventory derived from the admitted
+Core, unique paths, matching node identities, valid formal origins and exact
+UTF-8 byte/column bounds. Missing, duplicate or changed matches refuse with
+`E_HIA_ASSEMBLY_PROVENANCE`; a changed canonical Core refuses with the existing
+roundtrip error. No name search or inferred source position supplies a missing
+match. This provenance describes assembly normalization. It grants no admission,
+native instruction location, load mapping or execution authority.
+
 HIA_LANGUAGE_REGISTRY.json and HIA_LANGUAGE_REGISTRY.md are generated from the
 live grammar, opcode, target and proof declarations. HIA_MCP_SCHEMA_PROJECTION.json
 preserves the exact installed tool schemas.
