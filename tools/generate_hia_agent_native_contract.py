@@ -17,7 +17,7 @@ from jsonschema import Draft202012Validator, ValidationError
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from hepta.hia_language_registry import assembly_input_formats
+from hepta.hia_language_registry import assembly_input_formats, typed_workspace_input_formats
 
 ROOT = Path(__file__).resolve().parents[1] / 'docs'
 DIALECT = 'https://json-schema.org/draft/2020-12/schema'
@@ -183,7 +183,7 @@ tool('hia_inspect',
      obj({'program': ARTIFACT, 'view_artifact': ARTIFACT,
           'query_artifact': nullable(ARTIFACT), 'next_cursor': nullable(text(512))}), True)
 
-IMPORT = obj({'kind': {'const': 'import'}, 'format': enum(*assembly_input_formats(), 'core-json', 'core-workspace-json.v1'),
+IMPORT = obj({'kind': {'const': 'import'}, 'format': enum(*assembly_input_formats(), 'core-json', *typed_workspace_input_formats()),
               'source': ARTIFACT})
 PATCH = obj({'kind': {'const': 'patch'}, 'base_program': ARTIFACT,
              'patch_schema': enum('hepta.hia.patch.v1', 'hepta.hia.patch.v2'),
@@ -195,7 +195,10 @@ tool('hia_candidate',
      'interface policy. Recheck the whole resulting Core. Success means admission only; it does '
      'not prove equivalence, execute native code, or adopt the candidate. Reuse a request key '
      'only with identical arguments. An explicitly selected Typed workspace producer accepts '
-     'only core-workspace-json.v1 imports. It retains the original workspace separately from '
+     'core-workspace-json.v1 or explicit module-workspace-json.v1 imports. Module contracts '
+     'are checked against the same selected native graph and admitted Core. The original '
+     'wrapper, deterministic old-wire projection and contract receipt remain separately bound. '
+     'The producer retains the original workspace separately from '
      'canonical Core, binds the compile-only context entry and actual installed three-owner '
      'identity, and invokes no module-object or linker entry during admission. Other producers '
      'reject that format; patches do not carry authority to replace this binding.',
@@ -1040,6 +1043,12 @@ for key in ('assumptions_artifact', 'evidence_artifact'):
 typed_import = copy.deepcopy(samples['hia_candidate'])
 typed_import['change'] = {'kind': 'import', 'format': 'core-workspace-json.v1', 'source': ref}
 validate_case('hia_candidate', 'inputSchema', typed_import, True, 'candidate.typed_workspace_shape')
+module_import = copy.deepcopy(typed_import)
+module_import['change']['format'] = 'module-workspace-json.v1'
+validate_case('hia_candidate', 'inputSchema', module_import, True, 'candidate.module_workspace_shape')
+bad_module = copy.deepcopy(module_import)
+bad_module['change']['native'] = '/caller/cannot/select'
+validate_case('hia_candidate', 'inputSchema', bad_module, False, 'candidate.module_reject_caller_owner')
 bad = copy.deepcopy(typed_import)
 bad['change']['typed_scalar_workspace_graph_manifest'] = '/caller/cannot/select'
 validate_case('hia_candidate', 'inputSchema', bad, False, 'candidate.typed_reject_caller_owner')

@@ -212,22 +212,59 @@ class CompletePipelineAgentSourceTests(unittest.TestCase):
                 self.assertEqual(len(service.tools), 12)
                 schemas = {name: item["inputSchema"] for name, item in service.tools.items()}
                 from hepta.hia_language_registry import assembly_input_formats
-                # The catalog's one deliberate input change is the parser-owned
-                # v2 assembly format. Preserve all twelve original input schemas
-                # by projecting only that exact enum addition back out.
+                # Preserve all original schemas except the two explicit input
+                # formats. Each is removed individually before the historical
+                # byte digest; no other schema change is accepted by this check.
                 assembly_formats = assembly_input_formats()
                 self.assertEqual(assembly_formats, ["hia-asm.v1", "hia-asm.v2"])
                 formats = schemas["hia_candidate"]["properties"]["change"]["oneOf"][0]["properties"]["format"]
                 self.assertEqual(formats, {"type": "string", "enum": [
-                    *assembly_formats, "core-json", "core-workspace-json.v1"]})
+                    *assembly_formats, "core-json", "core-workspace-json.v1", "module-workspace-json.v1"]})
                 historical = deepcopy(schemas)
                 historical["hia_candidate"]["properties"]["change"]["oneOf"][0]["properties"]["format"]["enum"].remove(
                     "hia-asm.v2")
+                historical["hia_candidate"]["properties"]["change"]["oneOf"][0]["properties"]["format"]["enum"].remove(
+                    "module-workspace-json.v1")
                 self.assertEqual(sha256(_canonical(historical)).hexdigest(), INPUT_SCHEMAS_SHA256)
                 with self.assertRaises(AgentRejected):
                     bridge.check_current(service)
             finally:
                 service.close()
+        self.process_guard.assert_not_called()
+
+    def test_actual_core_refusals_keep_details_without_entering_the_pipeline_process(self):
+        from tests.test_hia_rejection_diagnostics import actual_core_refusal, core_refusal_documents
+        for name, document in core_refusal_documents():
+            with self.subTest(context=name), self.selected_service() as (service, selected, fixture):
+                expected = actual_core_refusal(document)
+                context = self.call(service, "hia_context", self.context_request(
+                    service, "core-details-" + name, entry="calculate"))["result"]["context"]
+                raw = _canonical(document)
+                source = service.store.put(raw, "input")
+                request = {"catalog_sha256": service.catalog_sha256,
+                    "request_key": "core-details-import-" + name, "context": context,
+                    "change": {"kind": "import", "format": "core-json", "source": source}}
+                response = self.call(service, "hia_candidate", request, status="rejected")
+                contract.validate(response, service.tools["hia_candidate"]["outputSchema"])
+                self.assertEqual(response["error"]["code"], expected.code)
+                self.assertEqual(response["error"]["message"], str(expected))
+                self.assertEqual(response["error"]["phase"], "admission")
+                reference = response["error"]["details_artifact"]
+                details, _ = service.store.get_json(reference)
+                readback = self.call(service, "hia_read", {
+                    "catalog_sha256": service.catalog_sha256, "artifact": reference,
+                    "max_bytes": 65536})
+                self.assertEqual(json.loads(readback["result"]["content"]), details)
+                self.assertEqual(details["schema"], "hepta.hia.core-diagnostic.v1")
+                self.assertEqual(details["source_artifact"], source)
+                self.assertEqual(details["diagnostic"]["core_location"], expected.location)
+                self.assertEqual(details["diagnostic"]["core_related_values"], list(expected.related_values))
+                self.assertIsNone(details["diagnostic"]["span"])
+                self.assertFalse(details["accepted"])
+                self.assertFalse(details["native_artifact_created"])
+                self.assertEqual(self.call(service, "hia_candidate", deepcopy(request),
+                                           status="rejected"), response)
+                self.assertEqual(service.store.get_json(reference)[0], details)
         self.process_guard.assert_not_called()
 
     def test_closed_operator_cli_and_actual_worker_forwarding_preserve_guards(self):

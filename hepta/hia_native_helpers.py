@@ -37,6 +37,7 @@ HELPERS = {
     "HEPTA_HIA_AGENT_SLICE_MANIFEST": ("hia_agent_slice_native", "NativeAgentSlice"),
     "HEPTA_HIA_JSON_PREFLIGHT_MANIFEST": ("hia_json_preflight_native", "NativeJsonPreflight"),
     "HEPTA_HIA_JSON_DECODE_MANIFEST": ("hia_json_decode_native", "NativeJsonDecoder"),
+    "HEPTA_HIA_JSON_SOURCE_POSITIONS_MANIFEST": ("hia_json_source_positions_native", "NativeJsonSourcePositions"),
     "HEPTA_HIA_JSON_CANONICAL_MANIFEST": ("hia_json_canonical_native", "NativeJsonCanonicalizer"),
     "HEPTA_HIA_SHA256_MANIFEST": ("hia_sha256_native", "NativeSha256"),
     "HEPTA_HIA_SHA256_STREAM_MANIFEST": ("hia_sha256_stream_native", "NativeSha256Stream"),

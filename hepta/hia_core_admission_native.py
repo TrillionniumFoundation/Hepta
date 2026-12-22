@@ -11,6 +11,7 @@ from pathlib import Path
 from .hia_json_preflight_native import NativeHiaJsonImage, _installed_json_image
 from .hia_function_shape_native import MAX_BYTES, MAX_NODES, scratch_sizes as declaration_sizes
 from .hia_program_shape_native import ERROR_CODES as DECLARATION_ERRORS, ERROR_MESSAGES
+from .hia_core_diagnostic_protocol import decode_diagnostic
 
 from .hia_json_preflight_native import _source_resource_path
 
@@ -30,11 +31,11 @@ def scratch_sizes(size):
 
 
 class NativeCoreAdmission(NativeHiaJsonImage):
-    def status(self, wire):
+    def _result(self, wire):
         if type(wire) is not bytes:
             raise TypeError('exact JSON bytes required')
         if len(wire) > MAX_BYTES:
-            return 0xfffffffe
+            return 0xfffffffe, None, ()
         state_size, arena_size = scratch_sizes(len(wire))
         source = ctypes.create_string_buffer(wire, max(1, len(wire)))
         state = ctypes.create_string_buffer(state_size)
@@ -42,16 +43,22 @@ class NativeCoreAdmission(NativeHiaJsonImage):
         result = self._entry(source, len(wire), state, state_size, arena, arena_size)
         if result not in {0, 0xfffffffd, *ERROR_CODES}:
             raise RuntimeError('invalid native whole Core admission result')
-        return result
+        if result == 0xfffffffd:
+            return result, None, ()
+        location, related = decode_diagnostic(state, arena, len(wire), result)
+        return result, location, related
+
+    def status(self, wire):
+        return self._result(wire)[0]
 
     def admit(self, wire):
         from .hia_program import HIAProgramRejected
-        result = self.status(wire)
+        result, location, related = self._result(wire)
         if result == 0xfffffffd:
             raise RuntimeError('native whole Core scratch/ABI refusal')
         if result:
             raise HIAProgramRejected(CORE_ERROR_MESSAGES.get(result, 'native primitive Core admission rejected'),
-                                     ERROR_CODES[result])
+                                     ERROR_CODES[result], location=location, related_values=related)
 
 
 def installed_core_admission(path):
