@@ -108,3 +108,37 @@ Source rechecks and mapping cleanup precede the final report. The complete Core,
 retained author inputs and current driver bytes must remain unchanged. All cold,
 ordinary/public Worker, installed Worker, release and recovery qualifications
 remain false for this component selector.
+
+## Business component selector and installation prerequisites
+
+`build_business.py` selects `c245-native-read-business-development-v1` and
+admits all seven complete programs from the actual e12 source replay. It runs
+the c245 business author again with explicit expected program pins. The new
+author report must bind all 4,396 implementation files, the complete current
+catalog, its captured current inputs and its own source bytes. An a9 author
+report or an unchecked program list is rejected before native compilation.
+
+```sh
+python3 -B -m experiments.hia_native_worker_read_c245_v1.build_business --core-source-root /absolute/current-checkout --compiler /absolute/retained-B3.flat --output /absolute/new-business-build
+```
+
+The original 15 compiler/packer calls produce eight full ELF files: the
+Journal, Journal cost/read-workflow, request/page/effect and Store ready/unique
+roles. Every ELF is compared with its complete captured prefix and actual
+compiled images. The original 23 mapped controls with 692 ABI calls, 43 stdio
+ABI calls and 27 standalone process controls remain mandatory, as do their
+existing per-call deadlines, full output retention and cleanup checks. The
+current `_hia_read` body is used only as an in-memory test oracle; it does not
+execute the product Read route. This selector grants no installed or ordinary
+Worker authority.
+
+The existing a9 `CURRENT_INVENTORY_INPUTS.json` binds five producer reports,
+26 physical files and 19 roles. It is not rewritten by either c245 builder.
+To install one c245 product, fresh c245 request and business outputs must be
+joined with Store, artifact and carrier outputs whose own complete source and
+execution relationships have been established in the same implementation
+domain. Only then can a new explicit inventory feed the original collection,
+installation, launcher/capsule and ordinary Read qualification chain. Equal
+input or ELF bytes alone do not transfer a9 qualification to c245. Returned
+loan and target support remain those of the existing language/interface
+profiles; this finite Read selector adds no module or proof authority.
