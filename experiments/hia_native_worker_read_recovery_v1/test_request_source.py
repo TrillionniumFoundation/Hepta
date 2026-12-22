@@ -37,19 +37,20 @@ class RequestSourceControls(unittest.TestCase):
         for key in author.FALSE_BOUNDARIES:
             self.assertIs(manifest[key], False)
 
-    def test_only_three_explicit_projections_change_and_inverse_is_exact(self):
+    def test_only_four_explicit_projections_change_and_inverse_is_exact(self):
         changed, relation = author.derive_worker_request(self.original)
         inverse = changed
         for before, after in reversed(author.ADAPTATIONS):
             inverse = inverse.replace(after, before)
         self.assertEqual(inverse, self.original)
-        self.assertEqual(relation["changed_declarations"], ["source_program", "document"])
+        self.assertEqual(relation["changed_declarations"],
+                         ["terminal_frame_program", "source_program", "document"])
         self.assertTrue(relation["word_memory_operations_expanded"])
         self.assertFalse(relation["header_only_migration"])
         original = ast.parse(self.original)
         derived = ast.parse(changed)
         for before, after in zip(original.body, derived.body, strict=True):
-            if isinstance(before, ast.FunctionDef) and before.name in ("source_program", "document"):
+            if isinstance(before, ast.FunctionDef) and before.name in ("terminal_frame_program", "source_program", "document"):
                 continue
             self.assertEqual(ast.dump(before, include_attributes=False),
                              ast.dump(after, include_attributes=False))
@@ -75,6 +76,19 @@ class RequestSourceControls(unittest.TestCase):
                    and any(isinstance(t, ast.Name) and t.id == name for t in n.targets)]
             self.assertEqual(ast.dump(old[0], include_attributes=False),
                              ast.dump(new[0], include_attributes=False))
+
+    def test_terminal_frame_word_expands_all_eight_original_bytes(self):
+        changed, _ = author.derive_worker_request(self.original)
+        node = author.named(changed, "terminal_frame_program")
+        values = [n.value for n in ast.walk(node) if isinstance(n, ast.Constant)
+                  and type(n.value) is str and "def frame_word" in n.value]
+        self.assertEqual(len(values), 1)
+        helper = author.named(values[0], "frame_word")
+        self.assertNotIn("word_load", ast.dump(helper))
+        loop = [n for n in helper.body if isinstance(n, ast.While)]
+        self.assertEqual(len(loop), 1)
+        self.assertEqual(ast.literal_eval(loop[0].test.comparators[0]), 8)
+        self.assertIn("byte(s, at + i)", ast.unparse(helper))
 
     def test_header_only_change_or_missing_expansion_marker_is_refused(self):
         for before, after in author.ADAPTATIONS:

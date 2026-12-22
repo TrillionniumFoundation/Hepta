@@ -1,7 +1,7 @@
 """Author eight explicit Worker request/schema/terminal native roles.
 
 The historical complete request policy retains all request/response modes.
-Its two v9 word helpers are replaced by the current, existing byte helpers,
+Its v9 word operations are replaced by the current, existing byte helpers,
 then every function is rebuilt as canonical v8 Core. No header-only migration,
 cold qualification, installed subject, public provider or hidden Python entry
 is created here.
@@ -62,6 +62,10 @@ FALSE_BOUNDARIES = (
 ADAPTATIONS = (
     (b"format_program(), worker_hash_program(), terminal_frame_program(),",
      b"format_program(), hash_program(), terminal_frame_program(),"),
+    (b"def frame_word(s:readbuf, at:u64) -> u64:\n    return word_load(s, at)",
+     b"def frame_word(s:readbuf, at:u64) -> u64:\n    value = 0\n    i = 0\n"
+     b"    while i < 8:\n        value = value | (byte(s, at + i) << (i * 8))\n"
+     b"        i = i + 1\n    return value"),
     (b"builder = WorkerRequestBuilder(node, names, signatures, total)",
      b"builder = Builder(node, names, signatures, total)"),
     (b"'schema': 'hepta.hia.program.v9', 'module': 'worker_request'",
@@ -91,7 +95,7 @@ def ast_pin(node):
 
 def derive_worker_request(original):
     """Select the existing byte helper and rebuild all original policy bodies."""
-    for name in ("source_program", "document", "hash_program", "worker_hash_program",
+    for name in ("source_program", "document", "terminal_frame_program", "hash_program", "worker_hash_program",
                  "WorkerRequestBuilder"):
         named(original, name)
     derived = original
@@ -104,13 +108,14 @@ def derive_worker_request(original):
     changed, retained = [], {}
     for old, new in zip(original_nodes, derived_nodes, strict=True):
         if ast.dump(old, include_attributes=False) != ast.dump(new, include_attributes=False):
-            require(isinstance(old, ast.FunctionDef) and old.name in ("source_program", "document")
+            require(isinstance(old, ast.FunctionDef) and old.name in ("source_program", "document", "terminal_frame_program")
                     and isinstance(new, ast.FunctionDef) and new.name == old.name,
                     "request author changed an original policy declaration")
             changed.append(old.name)
         elif isinstance(old, (ast.FunctionDef, ast.ClassDef)):
             retained[old.name] = ast_pin(old)
-    require(changed == ["source_program", "document"], "request author changed a different boundary")
+    require(changed == ["terminal_frame_program", "source_program", "document"],
+            "request author changed a different boundary")
     restored = derived
     for before, after in reversed(ADAPTATIONS):
         require(restored.count(after) == 1, "request author inverse boundary differs")
@@ -119,7 +124,7 @@ def derive_worker_request(original):
     return derived, {
         "profile": PROFILE, "original": admission.pin(original), "derived": admission.pin(derived),
         "original_schema": "hepta.hia.program.v9", "derived_schema": "hepta.hia.program.v8",
-        "changes": ["existing-byte-helper-selection", "current-Builder", "canonical-v8-Core"],
+        "changes": ["existing-byte-helper-selection", "current-byte-frame-word", "current-Builder", "canonical-v8-Core"],
         "changed_declarations": changed, "unchanged_declaration_asts": retained,
         "word_memory_operations_expanded": True, "header_only_migration": False,
     }
@@ -266,6 +271,13 @@ def qualify(core_root, output):
             request_source = worker.source_program()
             require("word_load(" not in request_source and "word_store(" not in request_source,
                     "request source still contains an unexpanded word operation")
+            frame_helper = copy.deepcopy(named(request_source, "frame_word"))
+            frame_helper.name = "read_word"
+            current_frame = named(core_helpers(), "read_word")
+            require(ast.dump(frame_helper, include_attributes=False)
+                    == ast.dump(current_frame, include_attributes=False),
+                    "terminal frame word differs from the exact current byte helper")
+            adaptation["current_frame_word_helper"] = ast_pin(current_frame)
             adaptation["current_byte_helper"] = admission.pin(worker.hash_program().encode())
             adaptation["current_byte_helper_author"] = admission.pin(current[WORKER])
             catalog = current[current_author.CATALOG]
