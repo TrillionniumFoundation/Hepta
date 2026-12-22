@@ -1,0 +1,96 @@
+{
+  "arms": [
+    "hia_add_canonical",
+    "hia_mul_canonical",
+    "hia_mul_explicit_v3",
+    "hia_mul_explicit_v4",
+    "cpp_o3_lto",
+    "rust_o3_lto"
+  ],
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 729412,
+  "calls_per_arm_round": 2000000,
+  "candidate_selection": "All six arms fixed before any campaign build or timing; no adaptive search or discarded failed attempts.",
+  "command_timeout_seconds": 60,
+  "cxx_flags": [
+    "-std=c++20",
+    "-O3",
+    "-flto",
+    "-march=x86-64",
+    "-mtune=generic",
+    "-fPIC",
+    "-shared",
+    "-fno-exceptions",
+    "-fno-rtti"
+  ],
+  "driver_flags": [
+    "-O3",
+    "-std=c11"
+  ],
+  "driver_unchanged": true,
+  "files": {
+    "affine.cpp": {
+      "bytes": 144,
+      "copied_unchanged_from": "docs/evidence/hia-audit-20261206/affine-abi-benchmark/affine.cpp",
+      "sha256": "a17e92cdf135da6a778d8804cf785e48f0a925d4bddf358ae9da174ac9183013"
+    },
+    "affine.rs": {
+      "bytes": 93,
+      "sha256": "d9387a9c8c91e40e8ca8278ac5d3925c4c48ca60bac69f7028684f9e5cdf25d8"
+    },
+    "driver.c": {
+      "bytes": 2108,
+      "copied_unchanged_from": "docs/evidence/hia-audit-20261206/affine-abi-benchmark/driver.c",
+      "sha256": "9d01b4484e558729691c646cd7d9444a4e9256c11e1943c67c753a80d59ee43f"
+    },
+    "hia_add_canonical.core.hepta": {
+      "bytes": 1895,
+      "copied_unchanged_from": "docs/evidence/hia-audit-20261206/affine-abi-benchmark/hia_add_canonical.core.json",
+      "sha256": "f6cc4774e91cbf47e3ed929380b98cb084fdef86bb74cb7bebc3790d95d701c9"
+    },
+    "hia_mul_canonical.core.hepta": {
+      "bytes": 1878,
+      "copied_unchanged_from": "docs/evidence/hia-audit-20261206/affine-abi-benchmark/hia_mul_canonical.core.json",
+      "sha256": "cd963b2a54406043eee0317450edb1a42431d83c81aca1f1aa68f6bede6e70bf"
+    },
+    "hia_mul_explicit_v3.plan.json": {
+      "bytes": 587,
+      "copied_unchanged_from": "docs/evidence/hia-audit-20261206/affine-abi-benchmark/hia_mul_explicit_v3.plan.json",
+      "sha256": "719c1576e2f852ea2ee4dc9b5ee3c3dfa4c97cceca4427f60010478ed862f634"
+    },
+    "hia_mul_explicit_v4.plan.json": {
+      "bytes": 583,
+      "copied_unchanged_from": "docs/evidence/hia-audit-20261206/affine-abi-benchmark/hia_mul_explicit_v4.plan.json",
+      "sha256": "01e39bac13d7d4fece552dd450fc1e77a3b29cdf07c748a0687639f97822cdc7"
+    }
+  },
+  "historical_evidence": "docs/evidence/hia-audit-20261206/affine-abi-benchmark/",
+  "historical_result": "Original four HIA arms took about 1.95\u20132.06 times the paired C++ median time; original files remain unchanged.",
+  "historical_source_commit": "b01c3587d94d6d5383b11e138d0761c114bfb9bc",
+  "history_preserved": true,
+  "independent_call_overhead_measured": false,
+  "net_kernel_time_identifiable": false,
+  "predeclared_hia_candidate": "hia_mul_explicit_v4",
+  "proof_timeout_ms": 15000,
+  "rounds": 31,
+  "rust_flags": [
+    "--edition=2021",
+    "--crate-type=cdylib",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "lto=fat",
+    "-C",
+    "codegen-units=1",
+    "-C",
+    "panic=abort",
+    "-C",
+    "target-cpu=x86-64"
+  ],
+  "schema": "hepta.hia.direct-scalar-abi.protocol.v1",
+  "semantic_domain": "uint8_t affine(uint8_t x) = (3*x+1) modulo 256; SysV AMD64 scalar C ABI",
+  "semantic_inputs_per_arm": 256,
+  "shuffle_seed": 764391,
+  "timing_observation": "dependent indirect ABI calls, loop and kernel together; no subtraction or whole-program inference",
+  "warmup_calls_per_arm_round": 200000
+}
