@@ -10,10 +10,15 @@ jobs:
           python-version: '3.14.10'
       - name: Install independent schema comparison dependency
         run: python -m pip install jsonschema==4.26.0
+      - name: Check current catalog against complete journal and slot result authors
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged
+          tests.test_hia_slot_result_native.SlotResultSourceTests.test_complete_original_author_regenerates_checked_in_source
       - name: Unified language registry and exact assembly source positions
         run: |
           python -B tools/generate_hia_language_registry.py --check
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_source_map tests.test_hia_assembly_v2 tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_workspace_agent.ModuleWorkspaceAgentSourceTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests tests.test_hia_safe_core_observability
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_source_map tests.test_hia_assembly_v2 tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_workspace_agent.ModuleWorkspaceAgentSourceTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests tests.test_hia_safe_core_observability tests.test_hia_safe_core_partitions
       - name: Frozen caller inventory controls without native execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory
       - name: Native observer immutable request source controls
@@ -328,6 +333,11 @@ jobs:
           printf 'CLANG=/usr/bin/clang-20\nHEPTA_CLANG=/usr/bin/clang-20\nHEPTA_TEST_CLANG=/usr/bin/clang-20\n' >> "$GITHUB_ENV"
           printf '%s\n' /usr/lib/llvm-20/bin >> "$GITHUB_PATH"
       - run: python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+      - name: Check current catalog against complete journal and slot result authors
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged
+          tests.test_hia_slot_result_native.SlotResultSourceTests.test_complete_original_author_regenerates_checked_in_source
       - name: Replay scalar and modern resource optimization with actual Agent and native consumers
         run: >-
           python -B tools/run_hia_unittest_gate.py

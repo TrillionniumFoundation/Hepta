@@ -1,0 +1,60 @@
+--- v1/PROTOCOL_FROZEN.json
++++ v2/PROTOCOL_FROZEN.json
+@@ -1,6 +1,6 @@
+ {
+   "claim_scope": "Trusted independent-model functional refinement for these exact bytes only, if complete. No kernel-checked checker soundness, full hardware ISA, global safety, model quality, live service integration or execution authority.",
+-  "event": "wsp0b80-risk-odd-v3-partition-real-reviewed-once-v1",
++  "event": "wsp0b80-risk-odd-v3-partition-real-reviewed-once-v2",
+   "excluded_work": {
+     "DP_calls": 0,
+     "VM_candidate_execution": 0,
+@@ -19,24 +19,26 @@
+     "colab_prior_request": "wsp0b80-twig-transformer-rebuild-compatible-v1",
+     "executable": "/home/qian/hepta-hia-release-321daf28-6d5c/venv/bin/python",
+     "h_cpu_quota_percent": 100,
+-    "h_idempotency_key": "wsp0b80-risk-odd-v3-partition-real-reviewed-once-v1",
++    "h_idempotency_key": "wsp0b80-risk-odd-v3-partition-real-reviewed-once-v2",
+     "h_memory_max_bytes": 1073741824,
+     "h_nice": 15,
+     "h_timeout_seconds": 100,
+     "host": "x230",
+-    "isolated_root": "/home/qian/.local/state/hepta-research/wsp0b80-checker-partition-real-v1",
++    "isolated_root": "/home/qian/.local/state/hepta-research/wsp0b80-checker-partition-real-v2",
+     "kaggle_metadata_job": "1a29bcd0531-d253-7892",
+     "python_flags": [
+       "-I",
+       "-B"
+     ],
+-    "route_reason": "Use already installed exact historical worker Python/Z3 binding and library for one <=60s proof. No dependency installation, no cloud or other runtime borrowing, no GPU."
++    "route_reason": "Use existing worker interpreter and exact historical Z3 binding/library bytes for one <=60s proof. Historical Python version matches; its binary hash was not recorded in old proof and is only newly pinned. No installation, no other runtime borrowing, no GPU."
+   },
+   "execution_authority_not_inferred_from_file_or_receipt": true,
+   "failure_policy": "Preserve the one job and all partial outputs. Reconcile UNKNOWN only by original identity. No time increase, new program variant or new key rerun.",
+   "historical_comparison": "New source base differs beyond partition from old live checker. Same artifact/solver is a separately identified engineering axis, not partition-only causal timing ablation.",
+-  "input_manifest_sha256": "415a093fc094302a28f41c813b2c712b63d9ee95b72a8d20708b3228e5dee024",
++  "input_manifest_sha256": "33eae421f519db4b1079a455609764dad30b3db76cd74c5b71946d6aa73a837b",
++  "preparation_revision": 2,
+   "preparation_scientific_calls": 0,
++  "prior_unexecuted_protocol_sha256": "09c6b9939557eb5a09c73c6634db0cbada06953fa2ef6320c0318edad8c5995f",
+   "resources": {
+     "address_space_bytes": 1073741824,
+     "all_output_completed_event_acceptance_bytes": 71303168,
+@@ -64,8 +66,17 @@
+     "library_sha256": "56d9977b9276bcb8cda9973a14058fcaa9f3bfee14ed57408b9faacd76d4d8f3",
+     "version": "4.15.4"
+   },
+-  "source_sha256": "a31baef2de116ffa43e7f765d8740cdeff05c57910e954a93770262406a03740",
++  "source_sha256": "81647fcbd39d6f799e12760b848fc7aa6a614d11301bda3227901a9797a362b1",
+   "state": "FROZEN_FOR_ROOT_REVIEW",
++  "stdlib_bootstrap": {
++    "after_bootstrap_only_pinned_libz3_dlopen_allowed": true,
++    "ctypes_files_manifest": "inputs/ctypes_profile.json",
++    "initialize_before_restrictive_dlopen_hook": true,
++    "no_target_elf_execution": true,
++    "pythonapi_must_be_current_process_handle_name_null": true,
++    "source_only_metadata_imported_ctypes": false,
++    "within_same_pid_budget_and_after_event_claim": true
++  },
+   "subject": {
+     "core_sha256": "f87133bcb454eeeabf5d05c2bef5e365edad71955392392652f4c14f579d67d2",
+     "entry_symbol": "wsp_risk_atom_odd_v1",

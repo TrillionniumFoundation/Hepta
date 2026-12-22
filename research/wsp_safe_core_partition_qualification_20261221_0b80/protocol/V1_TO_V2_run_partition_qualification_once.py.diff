@@ -1,0 +1,87 @@
+--- v1/run_partition_qualification_once.py
++++ v2/run_partition_qualification_once.py
+@@ -118,6 +118,33 @@
+         raise ValueError("actual cgroup CPUQuota is not 100 percent")
+     return {"version": 2, "memory_max_bytes": int(memory), "cpu_quota_us": quota,
+             "cpu_period_us": period, "cgroup": v2[0]}
++
++
++def initialize_stdlib_ctypes(profile):
++    """Initialize the pinned stdlib's process handle before the library gate.
++
++    CPython ctypes executes PyDLL(None) during import. This is not loading the
++    target ELF or Z3. Thereafter the installed hook only admits pinned libz3.
++    """
++    names = ("ctypes", "ctypes._endian", "_ctypes")
++    if any(name in sys.modules for name in names):
++        raise ValueError("stdlib ctypes unexpectedly preloaded")
++    if len(profile["files"]) != 3:
++        raise ValueError("ctypes metadata inventory")
++    for item in profile["files"]:
++        if file_pin(item["path"], 8 << 20) != {"bytes": item["bytes"], "sha256": item["sha256"]}:
++            raise ValueError("stdlib ctypes file identity mismatch")
++    import ctypes
++    for name, item in zip(names, profile["files"]):
++        module = sys.modules[name]
++        if str(Path(module.__file__).resolve(strict=True)) != item["path"]:
++            raise ValueError("stdlib ctypes imported origin mismatch")
++    if not isinstance(ctypes.pythonapi, ctypes.PyDLL) or ctypes.pythonapi._name is not None:
++        raise ValueError("stdlib current-process handle initialization mismatch")
++    return {"files": profile["files"], "initialization_completed": True,
++            "pythonapi_name": None, "initialization_before_restrictive_library_hook": True,
++            "loader_event_count_before_hook_not_claimed": True,
++            "target_artifact_loaded": False, "solver_imported": "z3" in sys.modules}
+ 
+ 
+ class Output:
+@@ -215,7 +242,8 @@
+         "actual_cgroup": actual_cgroup,
+     })
+     permitted_library = Path(profile["libraries"][0]["path"]).resolve(strict=True)
+-    audit = {"solver_library_loads": 0}
++    audit = {"solver_library_loads": 0, "stdlib_ctypes_initialization_attempts": 0,
++             "stdlib_ctypes_initializations_completed": 0}
+ 
+     def audit_hook(event, values):
+         if event in {"subprocess.Popen", "os.system", "os.fork", "os.forkpty", "os.posix_spawn"}:
+@@ -227,10 +255,17 @@
+                 raise RuntimeError("only the pinned solver library may be loaded")
+             audit["solver_library_loads"] += 1
+ 
+-    sys.addaudithook(audit_hook)
+-    sys.path.insert(0, str(root / "checker"))
+     invocation_count, report, failure, status = 0, None, None, "setup_failed"
+     try:
++        ctypes_profile = json.loads(regular_bytes(root / "inputs" / "ctypes_profile.json", 1 << 20))
++        audit["stdlib_ctypes_initialization_attempts"] += 1
++        initialized = initialize_stdlib_ctypes(ctypes_profile)
++        audit["stdlib_ctypes_initializations_completed"] += 1
++        if initialized["solver_imported"]:
++            raise ValueError("stdlib bootstrap must not import solver")
++        output.save("STDLIB_CTYPES_INITIALIZATION.json", initialized)
++        sys.addaudithook(audit_hook)
++        sys.path.insert(0, str(root / "checker"))
+         from hepta.hia_safe_core import SafeCoreRejected, validate_safe_core_artifact
+         if FORBIDDEN_MODULES.intersection(sys.modules):
+             raise RuntimeError("producer/runtime module unexpectedly imported")
+@@ -261,6 +296,9 @@
+         verify_manifest(root, manifest)
+         if observed_solver(profile) != solver_identity:
+             raise ValueError("post-validation solver identity changed")
++        for item in ctypes_profile["files"]:
++            if file_pin(item["path"], 8 << 20) != {"bytes": item["bytes"], "sha256": item["sha256"]}:
++                raise ValueError("post-validation stdlib ctypes identity changed")
+         if FORBIDDEN_MODULES.intersection(sys.modules):
+             raise RuntimeError("producer/runtime module unexpectedly imported")
+         if report is not None:
+@@ -295,7 +333,9 @@
+     counts = {"checker_invocations": invocation_count, "old_checker_invocations": 0,
+               "compiler_calls": 0, "candidate_native_executions": 0, "candidate_VM_executions": 0,
+               "model_forward_calls": 0, "DP_calls": 0, "fit_calls": 0,
+-              "solver_library_loads": audit["solver_library_loads"]}
++              "solver_library_loads": audit["solver_library_loads"],
++              "stdlib_ctypes_initialization_attempts": audit["stdlib_ctypes_initialization_attempts"],
++              "stdlib_ctypes_initializations_completed": audit["stdlib_ctypes_initializations_completed"]}
+     counts["completed_solver_queries"] = (sum(1 if "subobligations" not in r else len(r["subobligations"])
+                                              for r in report.get("obligations", [])) if report else None)
+     output.save("QUALIFICATION_RESULT.json", {

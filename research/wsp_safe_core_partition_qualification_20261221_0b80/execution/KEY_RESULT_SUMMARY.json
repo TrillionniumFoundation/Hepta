@@ -1,0 +1,135 @@
+{
+  "schema": "wsp.partition-real-key-summary.v2",
+  "validation_report_sha256": "dfcee2002fd84237cf5ed62cd4e4cdeb2031d3dc542d50b2cebee70d3128411d",
+  "checker_elapsed_seconds": 0.2856656180229038,
+  "model_counts": {
+    "core_terminal_paths": 2,
+    "decoded_instructions": 207,
+    "machine_terminal_paths": 3,
+    "maximum_observed_stack_bytes": 408,
+    "symbolic_machine_steps": 308
+  },
+  "top_obligations": [
+    {
+      "name": "caller_contract_nonvacuous",
+      "result": "sat",
+      "expected": "sat"
+    },
+    {
+      "name": "machine_memory_access_bounds",
+      "result": "unsat",
+      "expected": "unsat"
+    },
+    {
+      "name": "sysv_stack_alignment_and_preservation",
+      "result": "unsat",
+      "expected": "unsat"
+    },
+    {
+      "name": "all_inputs_reach_a_terminal_model_outcome",
+      "result": "unsat",
+      "expected": "unsat"
+    },
+    {
+      "name": "core_to_final_image_return_abort_and_caller_bytes",
+      "result": "unsat",
+      "expected": "unsat"
+    }
+  ],
+  "partition": {
+    "cells_pruned": 0,
+    "core_terminal_paths": 2,
+    "cross_product_cells": 6,
+    "limits": {
+      "aggregate_query_bytes": 67108864,
+      "core_terminal_paths": 32,
+      "cross_product_cells": 256,
+      "machine_terminal_paths": 32,
+      "structural_queries": 3
+    },
+    "machine_terminal_paths": 3,
+    "raw_abi_assumptions_unchanged": true,
+    "strategy": "terminal-cross-product.v1",
+    "structural_queries": 3,
+    "total_queries": 9
+  },
+  "subqueries": [
+    {
+      "name": "partition_domain_coverage",
+      "result": "unsat",
+      "expected": "unsat",
+      "elapsed_seconds": 0.0050452620489522815,
+      "reason_unknown": null,
+      "query_sha256": "eaa451de1ab4eceaf98f974362807947082835eca206a48a8193ecffd8f65969"
+    },
+    {
+      "name": "partition_core_paths_disjoint",
+      "result": "unsat",
+      "expected": "unsat",
+      "elapsed_seconds": 0.00017010100418701768,
+      "reason_unknown": null,
+      "query_sha256": "cf83be63ca49c466363ee480281fbef3ea9cc1aa5ee8240badb07541cfda2bb5"
+    },
+    {
+      "name": "partition_machine_paths_disjoint",
+      "result": "unsat",
+      "expected": "unsat",
+      "elapsed_seconds": 0.0005400489899329841,
+      "reason_unknown": null,
+      "query_sha256": "4fb177918c2c858313eef5ea074b5e513caaa3df2b145bdfd80e47c91ef1cb0d"
+    },
+    {
+      "name": "terminal_pair_00_00",
+      "result": "unsat",
+      "expected": "unsat",
+      "elapsed_seconds": 0.0038431150023825467,
+      "reason_unknown": null,
+      "query_sha256": "701fe88ce3aa7f7e186f13db09041722c4053fd83121b770da081306a0d15554"
+    },
+    {
+      "name": "terminal_pair_00_01",
+      "result": "unsat",
+      "expected": "unsat",
+      "elapsed_seconds": 0.010835566034074873,
+      "reason_unknown": null,
+      "query_sha256": "6ac3fd28b43ead6cf49eed0a43345b5d1a96cc919474a3239770f35ecd43bd41"
+    },
+    {
+      "name": "terminal_pair_00_02",
+      "result": "unsat",
+      "expected": "unsat",
+      "elapsed_seconds": 0.027301013993564993,
+      "reason_unknown": null,
+      "query_sha256": "5903d627e850b56458367cbfa62065ca1f640ac465b54a626a7626479639c7d0"
+    },
+    {
+      "name": "terminal_pair_01_00",
+      "result": "unsat",
+      "expected": "unsat",
+      "elapsed_seconds": 0.00019102799706161022,
+      "reason_unknown": null,
+      "query_sha256": "f420cc62cbc556101de741653c3038190e96fb33b53a95b9be49804643b26f85"
+    },
+    {
+      "name": "terminal_pair_01_01",
+      "result": "unsat",
+      "expected": "unsat",
+      "elapsed_seconds": 0.005994982027914375,
+      "reason_unknown": null,
+      "query_sha256": "5982d8b0a4686d10d50ec7b456a174fbf40996e22d0c9ea5d54cbba53b1480b1"
+    },
+    {
+      "name": "terminal_pair_01_02",
+      "result": "unsat",
+      "expected": "unsat",
+      "elapsed_seconds": 0.005964193027466536,
+      "reason_unknown": null,
+      "query_sha256": "4a09b7411d3412f1956bf7e5a52b4e5f08699ba7c651cc612d197288fb61108b"
+    }
+  ],
+  "all_recorded_source_identity_hashes_match": true,
+  "source_identity_files": 51,
+  "source_identity_not_historical_checker": true,
+  "native_execution_observed": false,
+  "model_quality_claimed": false
+}

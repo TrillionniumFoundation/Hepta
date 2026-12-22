@@ -45,6 +45,11 @@ jobs:
         git rev-parse "HEAD^{tree}" > "$HIA_MODULE_MCP_EVIDENCE/source-tree.txt"
         git cat-file commit HEAD > "$HIA_MODULE_MCP_EVIDENCE/source-before.commit"
         git ls-files --stage -z > "$HIA_MODULE_MCP_EVIDENCE/source-before.index"
+    - name: Check current catalog against complete journal and slot result authors
+      run: >-
+        python -B tools/run_hia_unittest_gate.py
+        tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged
+        tests.test_hia_slot_result_native.SlotResultSourceTests.test_complete_original_author_regenerates_checked_in_source
     - name: Original fresh cold with 180-second qualification and 3-second cleanup
       run: |
         set -euo pipefail
