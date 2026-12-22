@@ -29,6 +29,24 @@ def require(value, message):
         raise admission.SourceRefused(message)
 
 
+def validate_compilation(receipt, source, image):
+    """Bind each actual call to the B3 captured for this complete build."""
+    require(type(receipt) is dict
+            and receipt.get("artifact_sha256") == B3_SHA256
+            and receipt.get("image_sha256") == B3_SHA256
+            and receipt.get("format") == "flat-x86-64"
+            and receipt.get("status") == "returned"
+            and type(receipt.get("abi_status")) is int and receipt["abi_status"] == 0
+            and receipt.get("source_unchanged") is True
+            and receipt.get("forbidden_compiler_modules_loaded") == []
+            and type(receipt.get("input_bytes")) is int and receipt["input_bytes"] == len(source)
+            and receipt.get("input_sha256") == sha256(source).hexdigest()
+            and receipt.get("source_sha256") == sha256(source).hexdigest()
+            and type(receipt.get("produced_bytes")) is int and receipt["produced_bytes"] == len(image)
+            and receipt.get("produced_sha256") == sha256(image).hexdigest(),
+            "native compile receipt is not bound to the captured development B3 and source")
+
+
 def build(core_root, compiler, output):
     core_root, compiler, output = Path(core_root), Path(compiler), Path(output)
     manifest, manifest_raw, baseline, _, _ = current_author.load_inputs(core_root)
@@ -74,8 +92,7 @@ def build(core_root, compiler, output):
         require(admission.pin(source) == expected, "current read program changed before compilation")
         image, receipt = compile_stage(directory, name, compiler, source, output_extension=".flat")
         data = admission.read_regular(image)
-        require(sha256(data).hexdigest() == receipt["produced_sha256"],
-                "native compilation output differs from its execution receipt")
+        validate_compilation(receipt, source, data)
         compiled[name] = {"source": expected, "image_path": image.relative_to(output).as_posix(),
                           "image": admission.pin(data), "native_compile_receipt": receipt,
                           "original_compile_wall_limit_seconds": 20}

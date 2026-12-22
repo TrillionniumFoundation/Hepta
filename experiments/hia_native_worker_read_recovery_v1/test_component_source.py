@@ -108,6 +108,29 @@ class ComponentSourceControls(unittest.TestCase):
         with self.assertRaises(controls.admission.SourceRefused):
             controls.execute_nodes(ast.parse("import os").body, {}, "unexpected-import")
 
+    def test_producer_binds_every_native_call_to_the_captured_b3(self):
+        from hashlib import sha256
+        from experiments.hia_native_worker_read_recovery_v1.compile_programs import (
+            B3_SHA256, validate_compilation)
+        source, image = b"bounded source fixture", b"bounded output fixture"
+        receipt = {"artifact_sha256": B3_SHA256, "image_sha256": B3_SHA256,
+            "format": "flat-x86-64", "status": "returned", "abi_status": 0,
+            "source_unchanged": True, "forbidden_compiler_modules_loaded": [],
+            "input_bytes": len(source), "input_sha256": sha256(source).hexdigest(),
+            "source_sha256": sha256(source).hexdigest(), "produced_bytes": len(image),
+            "produced_sha256": sha256(image).hexdigest()}
+        validate_compilation(receipt, source, image)
+        for field, value in (("artifact_sha256", "0" * 64), ("image_sha256", "0" * 64),
+                ("source_sha256", "0" * 64), ("input_sha256", "0" * 64),
+                ("format", "foreign-compiler-format"), ("input_bytes", len(source) + 1),
+                ("produced_bytes", len(image) + 1), ("abi_status", False)):
+            with self.subTest(field=field):
+                with self.assertRaises(controls.admission.SourceRefused):
+                    validate_compilation({**receipt, field: value}, source, image)
+        with self.assertRaises(controls.admission.SourceRefused):
+            validate_compilation(receipt, source, image + b"x")
+
+
 
 if __name__ == "__main__":
     unittest.main()
