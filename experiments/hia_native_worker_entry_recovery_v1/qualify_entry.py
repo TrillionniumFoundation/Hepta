@@ -191,12 +191,14 @@ def qualify(output, compiler):
         target.chmod(0o644)
         boot = output / "entry-products"
         boot.mkdir(mode=0o700)
+        compiles = output / "compiles"
+        compiles.mkdir(mode=0o700)
         images = {}
         from tools.qualify_hia_selfhost import compile_stage
         for stem in PROGRAMS:
             logical = "examples/hia_bootstrap/" + stem + ".hepta"
             start = time.monotonic()
-            path, receipt = compile_stage(output / "compiles", stem, compiler, captured[logical],
+            path, receipt = compile_stage(compiles, stem, compiler, captured[logical],
                                           output_extension=".flat")
             raw = path.read_bytes()
             images[stem] = raw
