@@ -4693,34 +4693,49 @@ block b0(v0:mutbuf,v1:u64,v2:u64)
 end
 fn f39(v0:mutbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)
 block b0(v0:mutbuf,v1:u64)
-  v2:usize = int.cast(v1) {"mode":"wrap"}
-  v3:u8 = buffer.load(v0,v2)
-  v4:u64 = int.cast(v3) {"mode":"wrap"}
-  v5:u64 = const() {"value":1}
-  v6:u64 = int.add.wrap(v1,v5)
-  v7:usize = int.cast(v6) {"mode":"wrap"}
-  v8:u8 = buffer.load(v0,v7)
-  v9:u64 = int.cast(v8) {"mode":"wrap"}
-  v10:u64 = const() {"value":8}
-  v11:u64 = int.shl.checked(v9,v10)
-  v12:u64 = bit.or(v4,v11)
-  v13:u64 = const() {"value":2}
-  v14:u64 = int.add.wrap(v1,v13)
-  v15:usize = int.cast(v14) {"mode":"wrap"}
-  v16:u8 = buffer.load(v0,v15)
-  v17:u64 = int.cast(v16) {"mode":"wrap"}
-  v18:u64 = const() {"value":16}
-  v19:u64 = int.shl.checked(v17,v18)
-  v20:u64 = bit.or(v12,v19)
-  v21:u64 = const() {"value":3}
-  v22:u64 = int.add.wrap(v1,v21)
-  v23:usize = int.cast(v22) {"mode":"wrap"}
-  v24:u8 = buffer.load(v0,v23)
-  v25:u64 = int.cast(v24) {"mode":"wrap"}
-  v26:u64 = const() {"value":24}
-  v27:u64 = int.shl.checked(v25,v26)
-  v28:u64 = bit.or(v20,v27)
-  ret(v28)
+  v2:usize = buffer.len(v0)
+  v3:u64 = int.cast(v2) {"mode":"wrap"}
+  v4:bool = compare.le(v1,v3)
+  v5:u64 = const() {"value":8}
+  v6:u64 = int.sub.wrap(v3,v1)
+  v7:bool = compare.le(v5,v6)
+  v8:bool = bool.and(v4,v7)
+  branch v8 b1(v0,v1) b2(v0,v1)
+block b1(v9:mutbuf,v10:u64)
+  v15:usize = int.cast(v10) {"mode":"wrap"}
+  v16:u64 = buffer.load.u64.le(v9,v15)
+  v17:u64 = const() {"value":4294967295}
+  v18:u64 = bit.and(v16,v17)
+  ret(v18)
+block b2(v12:mutbuf,v13:u64)
+  v19:usize = int.cast(v13) {"mode":"wrap"}
+  v20:u8 = buffer.load(v12,v19)
+  v21:u64 = int.cast(v20) {"mode":"wrap"}
+  v22:u64 = const() {"value":1}
+  v23:u64 = int.add.wrap(v13,v22)
+  v24:usize = int.cast(v23) {"mode":"wrap"}
+  v25:u8 = buffer.load(v12,v24)
+  v26:u64 = int.cast(v25) {"mode":"wrap"}
+  v27:u64 = const() {"value":8}
+  v28:u64 = int.shl.checked(v26,v27)
+  v29:u64 = bit.or(v21,v28)
+  v30:u64 = const() {"value":2}
+  v31:u64 = int.add.wrap(v13,v30)
+  v32:usize = int.cast(v31) {"mode":"wrap"}
+  v33:u8 = buffer.load(v12,v32)
+  v34:u64 = int.cast(v33) {"mode":"wrap"}
+  v35:u64 = const() {"value":16}
+  v36:u64 = int.shl.checked(v34,v35)
+  v37:u64 = bit.or(v29,v36)
+  v38:u64 = const() {"value":3}
+  v39:u64 = int.add.wrap(v13,v38)
+  v40:usize = int.cast(v39) {"mode":"wrap"}
+  v41:u8 = buffer.load(v12,v40)
+  v42:u64 = int.cast(v41) {"mode":"wrap"}
+  v43:u64 = const() {"value":24}
+  v44:u64 = int.shl.checked(v42,v43)
+  v45:u64 = bit.or(v37,v44)
+  ret(v45)
 end
 fn f40(v0:mutbuf,v1:mutbuf) -> (u64) effects(read,write,trap) entry(b0)
 block b0(v0:mutbuf,v1:mutbuf)

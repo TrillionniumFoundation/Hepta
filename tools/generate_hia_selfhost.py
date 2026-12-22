@@ -1191,6 +1191,11 @@ def state_put32(w:mutbuf, at:u64, value:u64) -> u64:
     return 0
 
 def state_get32(w:mutbuf, at:u64) -> u64:
+    # Read a full admitted word only when every byte is within the view.
+    # The four-byte fallback preserves the original short-tail behavior.
+    size = length(w)
+    if at <= size and 8 <= size - at:
+        return load_word(w, at) & 4294967295
     value = byte(w, at)
     value = value | (byte(w, at + 1) << 8)
     value = value | (byte(w, at + 2) << 16)
@@ -1804,6 +1809,12 @@ def get(w:mutbuf, at:u64) -> u64:
     value = value | (byte(w, at + 5) << 40)
     value = value | (byte(w, at + 6) << 48)
     value = value | (byte(w, at + 7) << 56)
+    return value
+def state_get32(w:mutbuf, at:u64) -> u64:
+    value = byte(w, at)
+    value = value | (byte(w, at + 1) << 8)
+    value = value | (byte(w, at + 2) << 16)
+    value = value | (byte(w, at + 3) << 24)
     return value
 '''
 
