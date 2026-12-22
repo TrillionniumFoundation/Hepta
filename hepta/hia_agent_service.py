@@ -252,6 +252,9 @@ class HIAAgentService:
         return binding
 
     def _check_journal_replay_identity(self):
+        from .hia_native_helpers import native_helpers_identity
+        if native_helpers_identity().get("native_helpers_sha256") != self.identities.get("native_helpers_sha256"):
+            reject("E_HIA_IMPLEMENTATION_STALE", "native helper bundle differs before retained replay")
         if (self.complete_pipeline_source is not None or self.hosted_scalar is not None or self.typed_workspace is not None
                 or self._module_object_only() or self._checked_execution()) and installation_manifest() != self.identities:
             reject("E_HIA_IMPLEMENTATION_STALE", "installed selected producer changed before retained replay")
