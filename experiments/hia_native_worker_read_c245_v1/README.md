@@ -142,3 +142,26 @@ installation, launcher/capsule and ordinary Read qualification chain. Equal
 input or ELF bytes alone do not transfer a9 qualification to c245. Returned
 loan and target support remain those of the existing language/interface
 profiles; this finite Read selector adds no module or proof authority.
+
+## Store component selector
+
+`build_store.py` selects `c245-native-read-store-development-v1`. It first
+checks all 69 original Store inputs against the exact c245 implementation
+inventory. The retained source plan and helper code stay unchanged, including
+the 26 units, four module files, initializer, transaction companion and cost
+sequence. This exact input equality permits reuse of the original construction
+logic; it does not consume or relabel an older native receipt.
+
+```sh
+python3 -B -m experiments.hia_native_worker_read_c245_v1.build_store --core-source-root /absolute/current-checkout --compiler /absolute/retained-B3.flat --output /absolute/new-store-build
+```
+
+The selector performs all 49 original compiler/packer stages and all three
+direct runtime methods, retaining their 35 process calls and original limits.
+It captures the complete current source before and after, the original
+compiler lineage, every full intermediate result, the final module bytes and
+the actual imports of all 16 public helper entries. A foreign helper, changed
+source or evidence-retention failure is rejected. The original timeout/partial
+stream and cleanup exception controls remain in force. This component does not
+invoke or impersonate a fresh cold campaign, and its installation/public/release
+qualification flags remain false.
