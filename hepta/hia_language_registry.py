@@ -37,7 +37,7 @@ def language_registry():
     from .hia_core_json_source_map import core_source_map_profile
     from .hia_machine_plan import LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4
     from .hia_module_interface import module_interface_profile
-    from .hia_optimization import optimization_profiles
+    from .hia_optimization import optimization_profiles, optimized_direct_build_profile
     from .hia_schema import schema_registry
     from .hia_safe_core_discovery import scalar_call_validation_description
     tools = mcp_schema_projection()
@@ -47,6 +47,7 @@ def language_registry():
         "build_profiles": build_profiles(), "module_interfaces": module_interface_profile(),
         "core_source_maps": core_source_map_profile(),
         "optimization_profiles": optimization_profiles(),
+        "optimized_direct_build": optimized_direct_build_profile(),
         "machine_proof_profiles": [scalar_call_validation_description()],
         "machine_plans": {"separate_from_portable_core": True, "core_changes_implied": False,
             "target": "x86_64-unknown-linux-gnu",
@@ -102,6 +103,24 @@ def render_language_reference():
     for row in data["optimization_profiles"]:
         schemas = ", ".join(value.rsplit(".", 1)[-1] for value in row["core_schemas"])
         lines.append("| " + row["profile"] + " | " + schemas + " | " + row["scope"] + " |")
+    direct = data["optimized_direct_build"]
+    lines += ["", "## Optimized direct build selections", "",
+        "The explicit Python/SDK builder selects `machine_validation` from the same "
+        "closed declaration used by live discovery. Structural CFG/resource support "
+        "does not imply support in an independent final-image model. Every required "
+        "machine check binds the actual emitted object and final shared ELF before "
+        "publication; no build selection loads code or grants execution authority.", "",
+        "| Selection | Outputs | Independent final-image check required | Scope |",
+        "| --- | --- | --- | --- |"]
+    for row in direct["selections"]:
+        lines.append("| " + row["machine_validation"] + " | " + ", ".join(row["kinds"])
+                     + " | " + str(row["independent_final_image_check_required"]).lower()
+                     + " | " + row["scope"] + " |")
+    lines += ["", "Default: `" + direct["default"] + "`. API: `" + direct["python_api"]
+              + "`; SDK: `" + direct["sdk_api"] + "`. The scalar-call selection reuses "
+              "the existing call checker's exact v8/v9 scope, limits, five obligations "
+              "and source-bound description in HIA_LANGUAGE_REGISTRY.json. "
+              "See HIA_SCALAR_CFG_OPTIMIZATION_V8_V9.md and HIA_SAFE_CORE_SCALAR_CALLS_V1.md."]
     modules = data["module_interfaces"]
     lines += ["", "## Module interfaces", "",
         "Explicit interface schema: " + modules["interface_schema"] + ". Workspace: "

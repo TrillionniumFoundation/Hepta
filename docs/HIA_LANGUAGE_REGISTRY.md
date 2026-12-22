@@ -73,6 +73,18 @@ Object generation and local-device execution have separate qualification. ARM ob
 | hia.optimization.scalar-cfg.v8-v9.v1 | v8, v9 | explicit primitive v8/v9; scalar-only functions and CFG; checked/wrapping integer semantics; unchanged acyclic scalar calls |
 | hia.optimization.scalar-resource-relations.v8-v9.v1 | v8, v9 | explicit primitive v8/v9; unchanged CFG, returned-loan contracts and closed resource/call barriers; scalar rewrites only |
 
+## Optimized direct build selections
+
+The explicit Python/SDK builder selects `machine_validation` from the same closed declaration used by live discovery. Structural CFG/resource support does not imply support in an independent final-image model. Every required machine check binds the actual emitted object and final shared ELF before publication; no build selection loads code or grants execution authority.
+
+| Selection | Outputs | Independent final-image check required | Scope |
+| --- | --- | --- | --- |
+| none | object, shared | false | verified structural Core equivalence and exact direct build bindings; no independent machine model |
+| safe-core | shared | true | one explicit primitive unsigned/bool scalar function; acyclic CFG; no calls, signed values or borrowed/owned resources |
+| safe-core-scalar-calls | shared | true | two to four reachable explicit primitive v8/v9 unsigned/bool functions; one block/result per function; acyclic call graph; no resources |
+
+Default: `none`. API: `hepta.hia_optimization.build_optimized_direct`; SDK: `hepta.hia_core_api.build_optimized_core_direct`. The scalar-call selection reuses the existing call checker's exact v8/v9 scope, limits, five obligations and source-bound description in HIA_LANGUAGE_REGISTRY.json. See HIA_SCALAR_CFG_OPTIMIZATION_V8_V9.md and HIA_SAFE_CORE_SCALAR_CALLS_V1.md.
+
 ## Module interfaces
 
 Explicit interface schema: hepta.hia.module-interface.v1. Workspace: hepta.hia.module-workspace.v1.
