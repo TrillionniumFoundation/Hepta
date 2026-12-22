@@ -343,6 +343,8 @@ jobs:
           python -B tools/run_hia_unittest_gate.py
           tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged
           tests.test_hia_slot_result_native.SlotResultSourceTests.test_complete_original_author_regenerates_checked_in_source
+      - name: V2 twelve-tool cycle and bounded checked release acceptance
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_assembly_v2_cycle tests.test_hia_agent_checked_release
       - name: Replay scalar and modern resource optimization with actual Agent and native consumers
         run: >-
           python -B tools/run_hia_unittest_gate.py

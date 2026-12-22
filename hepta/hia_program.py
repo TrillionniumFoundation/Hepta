@@ -601,12 +601,17 @@ def _reference_function_shape(fn, *, recursive_chain=False, parameter_loan_retur
     for ident, block in by_id.items():
         graph[ident] = []
         for edge in _edges(block["term"]):
+            # These refusals belong to this original terminator, not the
+            # enclosing function header selected by the declaration fallback.
             if edge["target"] not in by_id:
-                _reject("jump to missing block", "E_HIA_CFG")
+                _reject("jump to missing block", "E_HIA_CFG", location={
+                    "function": name, "block": ident, "kind": "terminator"})
             if edge["target"] == fn["entry"]:
-                _reject("entry cannot have incoming CFG edges; use a loop header", "E_HIA_CFG")
+                _reject("entry cannot have incoming CFG edges; use a loop header", "E_HIA_CFG", location={
+                    "function": name, "block": ident, "kind": "terminator"})
             if len(edge["args"]) != len(by_id[edge["target"]]["params"]):
-                _reject("edge arity differs from block parameters", "E_HIA_CFG")
+                _reject("edge arity differs from block parameters", "E_HIA_CFG", location={
+                    "function": name, "block": ident, "kind": "terminator"})
             graph[ident].append(edge["target"])
     pending, reached = [fn["entry"]], set()
     while pending:

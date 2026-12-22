@@ -68,6 +68,8 @@ def assembly_language_profile():
         "canonical_core_authority": "hepta.hia_program.verify_program",
         "semantic_context_inference": False,
         "source_map_api": "hepta.hia_agent_assembly.assemble_program_with_map",
+        "normalization_provenance_api": "hepta.hia_agent_assembly.canonicalize_assembly(include_provenance=True)",
+        "normalization_provenance_schema": "hepta.hia.assembly-normalization-provenance.v1",
         "surface_rules": {
             "header": _HEADER.pattern, "function": _FUNCTION.pattern,
             "block": _BLOCK.pattern, "instruction": _INSTRUCTION.pattern,
@@ -253,6 +255,42 @@ def _attrs(value, line):
     return attrs
 
 
+
+def _json_member_string_span(text, member):
+    """Return the exact string contents of one already-admitted JSON member."""
+    decoder = json.JSONDecoder()
+    position = 0
+    while text[position].isspace():
+        position += 1
+    if text[position] != "{":
+        raise ValueError("admitted attributes are not an object")
+    position += 1
+    while True:
+        while position < len(text) and text[position].isspace():
+            position += 1
+        if text[position] == "}":
+            return None
+        key, position = decoder.raw_decode(text, position)
+        while text[position].isspace():
+            position += 1
+        if text[position] != ":":
+            raise ValueError("admitted attribute member has no separator")
+        position += 1
+        while text[position].isspace():
+            position += 1
+        start = position
+        value, position = decoder.raw_decode(text, position)
+        if key == member:
+            return (start + 1, position - 1) if type(value) is str else None
+        while text[position].isspace():
+            position += 1
+        if text[position] == "}":
+            return None
+        if text[position] != ",":
+            raise ValueError("admitted attribute member has no delimiter")
+        position += 1
+
+
 def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
     """Construct a fresh syntax document without granting Core authority.
 
@@ -417,6 +455,7 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
             operation_path = block_path + "/ops/" + str(len(block["ops"]) - 1)
             mark(operation_path, "instruction", match=match)
             mark_parameters(operation_path + "/out", match, 1)
+            mark(operation_path + "/attrs", "expanded_attributes", match=match, group=2)
         elif authoring and (match := _SHORT_CALL.fullmatch(line)):
             operations += 1
             if operations > MAX_OPERATIONS:
@@ -428,6 +467,7 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
             mark(operation_path, "instruction", match=match)
             mark_parameters(operation_path + "/out", match, 1)
             mark_names(operation_path + "/args", match, 3)
+            mark(operation_path + "/attrs", "expanded_attributes", match=match, group=2)
             mark(operation_path + "/attrs/function", "function_reference", match=match, group=2, value=match[2])
         elif match := _INSTRUCTION.fullmatch(line):
             operations += 1
@@ -440,8 +480,16 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
             mark(operation_path, "instruction", match=match)
             mark_parameters(operation_path + "/out", match, 1)
             mark_names(operation_path + "/args", match, 3)
-            if match[4] is not None:
+            attrs = block["ops"][-1]["attrs"]
+            if match[4] is not None and attrs:
                 mark(operation_path + "/attrs", "attributes", match=match, group=4)
+                if locations is not None and match[2] == "call" and type(attrs.get("function")) is str:
+                    span = _json_member_string_span(match[4], "function")
+                    if span is None:
+                        _reject("admitted call has no function string span", line=number)
+                    base = len(raw) - len(raw.lstrip(" \t")) + match.start(4)
+                    mark(operation_path + "/attrs/function", "function_reference",
+                         value=attrs["function"], start=base + span[0], end=base + span[1])
         else:
             _reject("expected typed instruction or explicit terminator", line=number)
         if "term" in block:
@@ -564,20 +612,40 @@ def assemble_program_with_map(source: str | bytes, *, source_name="<memory>"):
     return checked, source_map_document(raw, source_name, checked.sha256, locations)
 
 
-def canonicalize_assembly(source: str | bytes) -> dict:
-    """Format/migrate text to v1 while checking exact canonical Core identity."""
-    original = assemble_program(source)
+def canonicalize_assembly(source: str | bytes, *, source_name="<memory>",
+                          include_provenance=False) -> dict:
+    """Format to v1 with exact Core identity and optional parser provenance."""
+    if type(include_provenance) is not bool:
+        raise TypeError("include_provenance must be a bool")
+    if include_provenance:
+        original, original_mapping = assemble_program_with_map(source, source_name=source_name)
+    else:
+        original = assemble_program(source, source_name=source_name)
     text = render_assembly(original)
-    migrated = assemble_program(text)
+    if include_provenance:
+        migrated, canonical_mapping = assemble_program_with_map(text, source_name="<canonical>")
+    else:
+        migrated = assemble_program(text)
     if migrated.canonical_bytes != original.canonical_bytes:
         raise HIAAssemblyRejected("migration changed canonical Core", "E_HIA_ASSEMBLY_ROUNDTRIP")
     raw, _ = _source(source)
-    return {"schema": "hepta.hia.assembly-migration.v1", "source_header": declared_assembly_header(raw),
-            "canonical_header": WIRE_HEADER, "source_sha256": sha256(raw).hexdigest(),
-            "canonical_source_sha256": sha256(text.encode()).hexdigest(),
-            "core_sha256": original.sha256, "core_schema": original.as_dict()["schema"],
-            "canonical_core_bytes_equal": True, "implicit_core_version_upgrade": False,
-            "source": text}
+    result = {"schema": "hepta.hia.assembly-migration.v1", "source_header": declared_assembly_header(raw),
+              "canonical_header": WIRE_HEADER, "source_sha256": sha256(raw).hexdigest(),
+              "canonical_source_sha256": sha256(text.encode()).hexdigest(),
+              "core_sha256": original.sha256, "core_schema": original.as_dict()["schema"],
+              "canonical_core_bytes_equal": True, "implicit_core_version_upgrade": False,
+              "source": text}
+    if include_provenance:
+        from .hia_source_map import _normalization_provenance_document
+        try:
+            result["normalization_provenance"] = _normalization_provenance_document(
+                raw, text.encode("utf-8"), original, original_mapping, canonical_mapping,
+                authoring=result["source_header"] == AUTHORING_HEADER)
+        except ValueError as exc:
+            raise HIAAssemblyRejected(str(exc), "E_HIA_ASSEMBLY_PROVENANCE",
+                                      phase="representation") from exc
+    return result
+
 
 
 def diagnose_assembly(source: str | bytes, *, source_name="<memory>", include_source_map=False) -> dict:

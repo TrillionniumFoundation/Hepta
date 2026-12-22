@@ -659,6 +659,19 @@ class HIAAgentService:
                 SCALAR_LEAF_PLAN_SCHEMA if self._selfhost_leaf() else PLAN_SCHEMA, "discovery"),
             "proof_contract": self.store.json(proof_contract_description(), "discovery"),
         }
+        from .hia_assurance_profile import PROFILE as RELEASE_PROFILE, release_description, release_objective
+        release = release_description(installation=self.identities,
+            backend_profile=self.profiles["backend"], execution_profile=self._execution_profile(),
+            core_validation_profile=self.profiles["validation"],
+            native_validation_profile=self.profiles.get("validation_scalar_calls", self.profiles["validation"])
+                if self.scalar_call_execution is not None else self.profiles["validation"])
+        if self._checked_execution():
+            self.profiles["checked_release"], self.profile_artifacts["checked_release"] = self.store.profile(
+                RELEASE_PROFILE, release)
+            self.resources["checked_release"] = self.profile_artifacts["checked_release"]
+            self.resources["checked_release_objective"] = self.store.json(release_objective(), "discovery")
+        else:
+            self.resources["checked_release"] = self.store.json(release, "discovery")
         from .hia_language_registry import language_registry
         self.resources["language_registry"] = self.store.json(language_registry(), "discovery")
         for name, filename in (("assembly_grammar", "HIA_AGENT_ASSEMBLY.md"),
@@ -723,6 +736,8 @@ class HIAAgentService:
                                       self.hosted_scalar is not None else "hepta.hia.program.v6")
         if self.hosted_scalar is not None:
             examples["objective"]["required_claims"] = ["core_admission"]
+        if self._checked_execution():
+            examples["objective"] = release_objective()
         self.resources["examples"] = self.store.json(examples, "discovery")
         self.resources["verification_examples"] = self.store.json(self._verification_examples(), "discovery")
         self.resources["diagnostics"] = self.store.json({"schema": "hepta.hia.agent.diagnostics.v1",
@@ -844,6 +859,9 @@ class HIAAgentService:
                 "retain the object and producer-bound build receipt; this profile does not support shared evaluation or adoption"]
         if self._selfhost_execution():
             cold_start += ["if candidate canonical Core differs, prove behavior_equivalence against the actual baseline before evaluate/adopt; the selected checked execution requires this even when omitted from the objective"]
+        if self._checked_execution():
+            cold_start += ["read checked_release and use checked_release_objective as hia_context.objective for the bounded release gate; its context manifest records acceptance_profile",
+                "retain separate Core admission, exact baseline equivalence (including reflexivity), and exact native refinement receipts; a machine-plan preservation receipt cannot replace native refinement in this profile"]
         selfhost_delivery_only = self.producer is not None and not self._selfhost_execution()
         self.manifest = self.store.json({"schema": "hepta.hia.agent.manifest.v1",
             "status": "implemented_bounded_profiles", "catalog_sha256": self.catalog_sha256,
@@ -1244,6 +1262,13 @@ class HIAAgentService:
         if ((self.typed_workspace is None and typed is not None)
                 or self.typed_workspace is not None and typed != TYPED_WORKSPACE_PROFILE):
             reject("E_HIA_CONTEXT_STALE", "context Typed selection differs from the current service", "context")
+        release = context.get("acceptance_profile")
+        if release is not None:
+            from .hia_assurance_profile import has_release_claims
+            objective, _ = self.store.get_json(context["objective"])
+            if (not self._checked_execution() or release != self.profiles["checked_release"]
+                    or not has_release_claims(objective)):
+                reject("E_HIA_CONTEXT_STALE", "context checked release selection differs", "context")
         context["ref"] = ref
         return context
 
@@ -1308,6 +1333,10 @@ class HIAAgentService:
         }[section]
         if self.hosted_scalar is not None and section in {"backend", "examples", "plans"}:
             resources.append(self.resources["hosted_arm64_object_guide"])
+        if section in {"backend", "examples"}:
+            resources.append(self.resources["checked_release"])
+            if self._checked_execution():
+                resources.append(self.resources["checked_release_objective"])
         if section == "backend" and "validation_scalar_calls" in self.profile_artifacts:
             resources.append(self.profile_artifacts["validation_scalar_calls"])
         if self._hosted_scalar_proof() and section in {"backend", "examples"}:
@@ -1452,6 +1481,9 @@ class HIAAgentService:
             "target_observation": {"system": platform.system(), "machine": platform.machine(),
                 "cpu_count": os.cpu_count(), "observation_only": True},
             "resource_reservation_held": False, "context_is_execution_authority": False}
+        from .hia_assurance_profile import has_release_claims
+        if self._checked_execution() and has_release_claims(objective):
+            record["acceptance_profile"] = self.profiles["checked_release"]
         if self.hosted_scalar is not None:
             record["target_observation"].update(scope="worker host only; target hardware was not observed",
                                                  target_hardware_observed=False)
@@ -2855,7 +2887,8 @@ class HIAAgentService:
                         if subject["native_artifact"] != candidate_artifact:
                             continue
                         self._build_receipt(subject["build_receipt"], context["ref"], candidate_artifact)
-                    elif native["machine_plan"] is None or subject["kind"] != "agent_machine_plan" or subject["plan"] != native["codegen"]["plan"]:
+                    elif (context.get("acceptance_profile") is not None or native["machine_plan"] is None
+                            or subject["kind"] != "agent_machine_plan" or subject["plan"] != native["codegen"]["plan"]):
                         continue
                 qualified = True
             if not qualified:

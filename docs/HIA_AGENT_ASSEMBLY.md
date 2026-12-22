@@ -36,6 +36,34 @@ byte equality, and binds both sources and the Core schema/digest in a migration
 receipt. It does not implicitly change a Core feature version. Future semantic
 migrations require a separately checked behavioral relation.
 
+
+The optional hosted call `canonicalize_assembly(source, source_name="input.hepta",
+include_provenance=True)` adds a `normalization_provenance` document with schema
+`hepta.hia.assembly-normalization-provenance.v1`. The default migration result
+keeps its existing fields. Both the original source and rendered canonical v1
+text are parsed and admitted; their canonical Core bytes must be identical.
+Each provenance row joins the two actual parser spans by its complete structural
+Core path. Repeated names and operands retain their separate indexed paths.
+
+The document binds the exact original UTF-8 bytes, canonical text, admitted Core
+and both complete parser maps by SHA-256. Its spans preserve the original CRLF
+and Unicode columns. An expanded entry parameter retains the original `(*)`
+span, its formal-definition `origin_path` and the exact formal source span;
+the other side identifies the explicit canonical parameter. Typed constants
+and short calls retain their actual literal or callee spans as
+`expanded_attributes`. Canonical calls also record the exact decoded JSON
+function member's original string-token span, including escaped spellings.
+Empty attribute objects carry no semantic attribute node; their spelling
+remains inside the mapped instruction span.
+
+The join requires the complete parser-node inventory derived from the admitted
+Core, unique paths, matching node identities, valid formal origins and exact
+UTF-8 byte/column bounds. Missing, duplicate or changed matches refuse with
+`E_HIA_ASSEMBLY_PROVENANCE`; a changed canonical Core refuses with the existing
+roundtrip error. No name search or inferred source position supplies a missing
+match. This provenance describes assembly normalization. It grants no admission,
+native instruction location, load mapping or execution authority.
+
 HIA_LANGUAGE_REGISTRY.json and HIA_LANGUAGE_REGISTRY.md are generated from the
 live grammar, opcode, target and proof declarations. HIA_MCP_SCHEMA_PROJECTION.json
 preserves the exact installed tool schemas.
@@ -165,7 +193,9 @@ schema or a producer-selected ABI.
 Discover current catalog/profile identities and references with `hia_describe`.
 Retain authored text with `hia_artifact` using the schema's UTF-8 source form.
 For `hia_candidate`, use the returned complete artifact reference with explicit
-`hia-asm.v1` import format. Artifact retention and verified Core admission are
+`hia-asm.v2` import format for v2 authoring, or `hia-asm.v1` for canonical v1
+source. The declared import format must match the source header. The paired
+Runtime catalog must advertise that same input format. Artifact retention and verified Core admission are
 separate operations. Core JSON import likewise uses an artifact reference and
 its explicit format; an inline object is not a replacement for that contract.
 
@@ -222,3 +252,24 @@ The installed package carries this actual discovery document as a source-bound
 resource. Missing resources or an altered administrator source identity must not
 fall back to cwd, HOME or a different checkout. A passing representation test or
 finite native witness is not general native-only delivery or production approval.
+
+## Twelve-tool v2 qualification
+
+`tools/hia_agent_native_qualification.py --source-format hia-asm.v2` authors a
+baseline and an explicit wrapping-arithmetic simplification in v2 syntax. The
+same public tools import, inspect, verify, emit, evaluate, adopt and roll back
+those candidates, then check the keyed `hia_slot_status` snapshot against the
+restored baseline. The client preserves each declared v2 import; it does not
+silently substitute a Core-JSON input.
+
+The default command uses the local service for domain testing. Supplying an
+explicit `--mcp-command-json` selects the actual Runtime transport. The paired
+Runtime integration observer's `--assembly-v2` scene additionally checks import
+and slot-snapshot replay after restarting its real Rust controller, without a
+replacement worker job. Every result belongs to that exact source pair.
+
+This scripted integration checks language and tool interoperability. It does
+not claim a model-training result or an automatically profitable optimization
+policy. For an explicitly installed checked execution owner, the separate
+[bounded checked release profile](HIA_CHECKED_RELEASE.md) binds the stronger
+proof-and-load acceptance requirements.
