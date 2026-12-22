@@ -59,6 +59,8 @@ jobs:
           HIA_COMPILER_MODULE_V5_OUTPUT: ${{ runner.temp }}/hia-modular-source-regeneration/v5
       - name: Hosted macOS arm64 scalar object source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_scalar
+      - name: Direct scalar ABI evidence controls and finite native semantics
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_direct_scalar_abi
       - name: Regenerate complete recursive and boolean owner sources
         run: |
           set -euo pipefail
