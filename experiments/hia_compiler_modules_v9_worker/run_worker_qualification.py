@@ -169,11 +169,15 @@ def complete_compiler_case(client, inputs, output, producer, *, composition=None
 
 
 def run(manifest, pin, output, *, native_core=False, generational=False):
-    policy.require(not (native_core and generational), 'separate generation Core composition is not installed by this profile')
+    policy.require(type(native_core) is bool and type(generational) is bool, 'explicit ordinary worker profile flags required')
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
     inputs = output / 'inputs'
     inputs.mkdir(mode=0o700)
-    if native_core:
+    if native_core and generational:
+        from hepta import hia_module_compiler_v9_generation_core_producer as selected_policy
+        selection = selected_policy.ModuleV9GenerationCoreSelection(manifest, pin)
+        module_pin, composition = selection.module_selection.sha256, selection.identity()
+    elif native_core:
         from hepta import hia_module_compiler_v9_core_producer as selected_policy
         selection = selected_policy.ModuleV9CoreSelection(manifest, pin)
         module_pin, composition = selection.module_selection.sha256, selection.identity()
@@ -186,7 +190,8 @@ def run(manifest, pin, output, *, native_core=False, generational=False):
         selection = policy.ModuleV9Selection(manifest, pin)
         module_pin, composition = pin, None
     source_map_sha = policy.digest(selected_policy.capture_sources()[0])
-    report = {'schema': ('hepta.audit.current-v9-module-native-core-installed-worker-local.v1'
+    report = {'schema': ('hepta.audit.current-v9-generation-native-core-installed-worker-local.v1'
+            if native_core and generational else 'hepta.audit.current-v9-module-native-core-installed-worker-local.v1'
             if native_core else 'hepta.audit.current-v9-generation-installed-worker-local.v1'
             if generational else 'hepta.audit.current-v9-module-installed-worker-local.v1'),
         'status': 'PENDING', 'checks': {}, 'worker_calls': [], 'tool_calls': [],
@@ -270,7 +275,8 @@ def run(manifest, pin, output, *, native_core=False, generational=False):
         producer=compiler['producer']
         require('issued profiles bind new module installation', compiler['backend']=='hia-selfhost'
             and producer==backend['producer']
-            and producer['module_installation']['profile']==(policy.PROFILE if native_core else selected_policy.PROFILE)
+            and producer['module_installation']['profile']==(selected_policy.generation.PROFILE
+                if native_core and generational else policy.PROFILE if native_core else selected_policy.PROFILE)
             and producer['module_installation']['manifest_sha256']==module_pin
             and producer['compiler_cold_report_sha256'] is None
             and producer['module_installation']['qualification']=='development'
@@ -284,7 +290,8 @@ def run(manifest, pin, output, *, native_core=False, generational=False):
                 and backend.get('hosted_boundaries') == composition['scope']['hosted_boundaries'])
         report['issued_profiles']={'compiler':compiler,'backend':backend,'manifest':session.manifest}
         if generational:
-            report['generation_installation'] = selection.identity()
+            generation_selection = selection.module_selection if native_core else selection
+            report['generation_installation'] = generation_selection.identity()
             require('issued producer retains the exact completed M3 generation',
                 producer['module_installation'] == report['generation_installation']
                 and report['generation_installation']['generation']['generation'] == 3
@@ -365,7 +372,8 @@ def run(manifest, pin, output, *, native_core=False, generational=False):
         selection.check()
         require('all current source pins unchanged', policy.digest(selected_policy.capture_sources()[0])==source_map_sha)
         report['tool_calls']=client.records
-        report['status']=('ACTUAL_INSTALLED_CURRENT_V9_MODULE_NATIVE_CORE_WORKER_TOOL_PATH_PASS'
+        report['status']=('ACTUAL_INSTALLED_CURRENT_V9_GENERATION_NATIVE_CORE_WORKER_TOOL_PATH_PASS'
+            if native_core and generational else 'ACTUAL_INSTALLED_CURRENT_V9_MODULE_NATIVE_CORE_WORKER_TOOL_PATH_PASS'
             if native_core else 'ACTUAL_INSTALLED_CURRENT_V9_GENERATION_WORKER_TOOL_PATH_PASS'
             if generational else 'ACTUAL_INSTALLED_CURRENT_V9_MODULE_WORKER_TOOL_PATH_PASS')
     except BaseException as exc:

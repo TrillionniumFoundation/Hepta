@@ -32,6 +32,9 @@ PROFILE = 'module-built-classic-v9-object-development-v1'
 NATIVE_CORE_PROFILE = 'module-built-classic-v9-native-core-object-development-v1'
 GENERATION_PROFILE = 'module-built-classic-v9-generational-object-development-v1'
 GENERATION_INSTALLATION_PROFILE = 'hia.current-v9-generational-module-compiler-linux-x86_64.v1'
+GENERATION_NATIVE_CORE_PROFILE = 'module-built-classic-v9-generational-native-core-object-development-v1'
+GENERATION_NATIVE_CORE_INSTALLATION_PROFILE = 'hia.current-v9-generational-module-native-core-compiler-linux-x86_64.v1'
+GENERATION_NATIVE_CORE_SCHEMA = 'hepta.audit.current-v9-generation-native-core-installation.v1'
 COMPLETE_CORE_BYTES = 1170914
 COMPLETE_CORE_SHA256 = '9f64aa36469582c5dd8671c5f54d63aee9cd5ce52025a2577914eeeef7b5539e'
 COMPLETE_EXPORTS = ('f32', 'f66', 'f67', 'f92', 'f96', 'f97', 'f98', 'f99')
@@ -93,8 +96,32 @@ def experiment_import_inventory(root):
     return {'files': len(pins), 'source_sha256': sha256(encoded).hexdigest()}
 
 
-def selected_profile(session, policy, manifest_pin, composition=None, generation=None):
-    require(composition is None or generation is None, 'M3 and native Core are separate selections')
+def selected_profile(session, policy, manifest_pin, composition=None, generation=None, *, generation_core=False):
+    require(type(generation_core) is bool, 'explicit M3 native Core selection required')
+    if generation_core:
+        require(type(composition) is dict and type(generation) is dict
+                and composition.get('schema') == GENERATION_NATIVE_CORE_SCHEMA
+                and composition.get('profile') == GENERATION_NATIVE_CORE_INSTALLATION_PROFILE
+                and composition.get('qualification') == 'development'
+                and policy.same_json(composition.get('module_installation'), generation)
+                and type(composition.get('scope')) is dict
+                and type(composition.get('core_admission')) is dict
+                and type(generation.get('linked_image_sha256')) is str
+                and re.fullmatch(r'[0-9a-f]{64}', generation['linked_image_sha256']) is not None
+                and composition['core_admission'].get('compiler_sha256') == generation['linked_image_sha256'],
+                'explicit native Core composition does not bind its actual M3 compiler')
+        scope = composition['scope']
+        require(all(scope.get(name) is False for name in ('default_selected', 'release_qualified',
+                    'execution_authority', 'full_cold_qualification_inherited',
+                    'original_generation_records_rewritten'))
+                and all(type(scope.get(name)) is int and scope[name] == count for name, count in (
+                    ('native_core_helpers', 1), ('baseline_m0_native_build_calls', 38),
+                    ('generation_native_calls', 175), ('generation_installation_native_calls', 16),
+                    ('core_native_compile_calls', 1), ('worker_complete_compiler_object_executions', 0)))
+                and scope.get('output_kinds') == ['object'] and scope.get('codegen_kinds') == ['canonical'],
+                'M3 native Core composition changed its original lineage or object-only authority')
+    else:
+        require(composition is None or generation is None, 'M3 and native Core are separate selections')
     compiler = session.read_json(session.manifest['profile_manifests']['compiler'])
     backend = session.read_json(session.manifest['profile_manifests']['backend'])
     producer = compiler.get('producer')
@@ -123,7 +150,7 @@ def selected_profile(session, policy, manifest_pin, composition=None, generation
                 and generation['scope']['full_cold_qualification_inherited'] is False
                 and type(generation['scope']['worker_complete_compiler_object_executions']) is int
                 and generation['scope']['worker_complete_compiler_object_executions'] == 0
-                and producer.get('native_core_installation') is None,
+                and (generation_core or producer.get('native_core_installation') is None),
                 'issued profiles do not bind the exact selected M3 lineage and object-only installation')
     if composition is not None:
         require(policy.same_json(producer.get('native_core_installation'), composition)
@@ -178,33 +205,61 @@ def native_core_observations(session, admitted, built, encoded, program, composi
             'retained_replay_is_new_native_execution': False}
 
 
-def generation_selection_refusals(selection, manifest, pin, *, hepta, output, environment, run_owned, records):
+def generation_selection_refusals(selection, manifest, pin, *, hepta, output, environment, run_owned, records,
+                                 native_core=False):
     """Exercise the original worker CLI admission; these are not MCP successes."""
+    require(type(native_core) is bool, 'explicit generational refusal selection required')
     selection.check()
     changed_pin = ('1' if pin[0] == '0' else '0') + pin[1:]
-    cases = (
-        ('m3-with-m0-manifest', GENERATION_PROFILE,
-         selection.value['baseline_module_manifest'], selection.value['baseline_module_manifest_sha256'],
-         (), 'E_HIA_MODULE_GENERATION_INSTALLATION:'),
-        ('m0-with-m3-manifest', PROFILE, str(manifest), pin, (), 'E_HIA_MODULE_V9_INSTALLATION:'),
-        ('core-with-m3-manifest', NATIVE_CORE_PROFILE, str(manifest), pin, (), 'E_HIA_MODULE_V9_CORE_INSTALLATION:'),
-        ('m3-with-stale-pin', GENERATION_PROFILE, str(manifest), changed_pin,
-         (), 'E_HIA_MODULE_GENERATION_INSTALLATION:'),
-        ('m3-with-external-helper', GENERATION_PROFILE, str(manifest), pin,
-         ('--native-helpers-manifest', str(manifest), '--expected-native-helpers-sha256', pin),
-         'module compiler selection is exclusive with other producer, helper, delivery and execution selections'),
-        ('m3-with-execution', GENERATION_PROFILE, str(manifest), pin,
-         ('--selfhost-execution-profile', 'selfhost-scalar-shared-execution-v1'),
-         'module compiler selection is exclusive with other producer, helper, delivery and execution selections'),
-        ('m3-with-hosted-producer', GENERATION_PROFILE, str(manifest), pin,
-         ('--hosted-scalar-object-profile', 'hepta.hia.program.macos-arm64-scalar-object-hosted.v1'),
-         'hosted scalar object selection is exclusive with native helpers and selfhost selections'),
-    )
+    if native_core:
+        original = selection.module_selection
+        cases = (
+            ('m3-core-with-m3-manifest', GENERATION_NATIVE_CORE_PROFILE,
+             str(selection.module_path), original.sha256, (), 'E_HIA_MODULE_GENERATION_CORE_INSTALLATION:'),
+            ('m3-core-with-m0-manifest', GENERATION_NATIVE_CORE_PROFILE,
+             original.value['baseline_module_manifest'], original.value['baseline_module_manifest_sha256'],
+             (), 'E_HIA_MODULE_GENERATION_CORE_INSTALLATION:'),
+            ('m3-with-m3-core-manifest', GENERATION_PROFILE, str(manifest), pin,
+             (), 'E_HIA_MODULE_GENERATION_INSTALLATION:'),
+            ('m0-with-m3-core-manifest', PROFILE, str(manifest), pin, (), 'E_HIA_MODULE_V9_INSTALLATION:'),
+            ('core-with-m3-core-manifest', NATIVE_CORE_PROFILE, str(manifest), pin,
+             (), 'E_HIA_MODULE_V9_CORE_INSTALLATION:'),
+            ('m3-core-with-stale-pin', GENERATION_NATIVE_CORE_PROFILE, str(manifest), changed_pin,
+             (), 'E_HIA_MODULE_GENERATION_CORE_INSTALLATION:'),
+            ('m3-core-with-external-helper', GENERATION_NATIVE_CORE_PROFILE, str(manifest), pin,
+             ('--native-helpers-manifest', str(manifest), '--expected-native-helpers-sha256', pin),
+             'module compiler selection is exclusive with other producer, helper, delivery and execution selections'),
+            ('m3-core-with-execution', GENERATION_NATIVE_CORE_PROFILE, str(manifest), pin,
+             ('--selfhost-execution-profile', 'selfhost-scalar-shared-execution-v1'),
+             'module compiler selection is exclusive with other producer, helper, delivery and execution selections'),
+            ('m3-core-with-hosted-producer', GENERATION_NATIVE_CORE_PROFILE, str(manifest), pin,
+             ('--hosted-scalar-object-profile', 'hepta.hia.program.macos-arm64-scalar-object-hosted.v1'),
+             'hosted scalar object selection is exclusive with native helpers and selfhost selections'),
+        )
+    else:
+        cases = (
+            ('m3-with-m0-manifest', GENERATION_PROFILE,
+             selection.value['baseline_module_manifest'], selection.value['baseline_module_manifest_sha256'],
+             (), 'E_HIA_MODULE_GENERATION_INSTALLATION:'),
+            ('m0-with-m3-manifest', PROFILE, str(manifest), pin, (), 'E_HIA_MODULE_V9_INSTALLATION:'),
+            ('core-with-m3-manifest', NATIVE_CORE_PROFILE, str(manifest), pin, (), 'E_HIA_MODULE_V9_CORE_INSTALLATION:'),
+            ('m3-with-stale-pin', GENERATION_PROFILE, str(manifest), changed_pin,
+             (), 'E_HIA_MODULE_GENERATION_INSTALLATION:'),
+            ('m3-with-external-helper', GENERATION_PROFILE, str(manifest), pin,
+             ('--native-helpers-manifest', str(manifest), '--expected-native-helpers-sha256', pin),
+             'module compiler selection is exclusive with other producer, helper, delivery and execution selections'),
+            ('m3-with-execution', GENERATION_PROFILE, str(manifest), pin,
+             ('--selfhost-execution-profile', 'selfhost-scalar-shared-execution-v1'),
+             'module compiler selection is exclusive with other producer, helper, delivery and execution selections'),
+            ('m3-with-hosted-producer', GENERATION_PROFILE, str(manifest), pin,
+             ('--hosted-scalar-object-profile', 'hepta.hia.program.macos-arm64-scalar-object-hosted.v1'),
+             'hosted scalar object selection is exclusive with native helpers and selfhost selections'),
+        )
     for label, profile, path, digest, extras, reason in cases:
         command = [sys.executable, '-B', '-E', '-s', '-m', 'hepta.hia_agent_worker',
             '--selfhost-module-profile', profile, '--selfhost-compiler-manifest', path,
             '--selfhost-compiler-sha256', digest, '--installation-manifest', *extras]
-        prefix = output / ('generation-refusal-' + label)
+        prefix = output / (('generation-core-refusal-' if native_core else 'generation-refusal-') + label)
         stdout, stderr = prefix.with_suffix('.stdout.raw'), prefix.with_suffix('.stderr.raw')
         observed = run_owned(command, cwd=hepta, env=environment, stdout_path=stdout,
             stderr_path=stderr, receipt_path=prefix.with_suffix('.owner.json'), qualification_seconds=45)
@@ -264,7 +319,8 @@ def main(argv=None):
     for name in ('word', 'complete'):
         parser.add_argument('--expected-' + name + '-object-sha256', required=True)
         parser.add_argument('--expected-' + name + '-object-bytes', type=int, required=True)
-    parser.add_argument('--worker-profile', choices=(PROFILE, NATIVE_CORE_PROFILE, GENERATION_PROFILE), default=PROFILE)
+    parser.add_argument('--worker-profile', choices=(PROFILE, NATIVE_CORE_PROFILE, GENERATION_PROFILE,
+                        GENERATION_NATIVE_CORE_PROFILE), default=PROFILE)
     parser.add_argument('--allow-disposable-sshd', action='store_true')
     parser.add_argument('--environment-profile', choices=(GITHUB_ENVIRONMENT, EXISTING_DEV_ENVIRONMENT, PRIVATE_LOCAL_ENVIRONMENT),
                         default=GITHUB_ENVIRONMENT)
@@ -428,7 +484,8 @@ def main(argv=None):
         session = Session(client, prefix='current-v9-module-mcp/' + label + '/' + args.expected_hepta_source[:12])
         require(session.manifest['installation'] == pins,
                 'actual subject discovery lost the selected worker identities')
-        selected = selected_profile(session, policy, module_pin, composition, generation)
+        selected = selected_profile(session, policy, module_pin, composition, generation,
+                                    generation_core=generation_core)
         require(policy.same_json(selected, report['selected_profile']),
                 'subject discovery changed the selected module producer')
         document = checked.as_dict()
@@ -578,7 +635,19 @@ def main(argv=None):
         from tools.hia_word_memory_cases import owned_program, expected
         from tools.hia_selfhost_process_owner import run_owned
         composition = generation = None
-        if args.worker_profile == NATIVE_CORE_PROFILE:
+        generation_core = args.worker_profile == GENERATION_NATIVE_CORE_PROFILE
+        if generation_core:
+            from hepta import hia_module_compiler_v9_generation_core_producer as generation_core_policy
+            selection = generation_core_policy.ModuleV9GenerationCoreSelection(
+                manifest, args.expected_manifest_sha256)
+            composition = selection.identity()
+            module_selection = selection.module_selection
+            generation = module_selection.identity()
+            report['native_core_selection'] = composition
+            report['generation_selection'] = generation
+            report['scope'].update(generation=3, generational_native_core_composition_selected=True,
+                                   previous_generation_qualification_inherited=False)
+        elif args.worker_profile == NATIVE_CORE_PROFILE:
             from hepta import hia_module_compiler_v9_core_producer as core_policy
             selection = core_policy.ModuleV9CoreSelection(manifest, args.expected_manifest_sha256)
             composition = selection.identity()
@@ -624,8 +693,10 @@ def main(argv=None):
             report['generation_selection_refusals'] = {}
             generation_selection_refusals(selection, manifest, args.expected_manifest_sha256,
                 hepta=hepta, output=output, environment=installation_env, run_owned=run_owned,
-                records=report['generation_selection_refusals'])
-            report['checks']['m3_worker_manifest_profile_and_mixed_authority_refusals'] = True
+                records=report['generation_selection_refusals'], native_core=generation_core)
+            refusal_check = ('m3_native_core_worker_manifest_profile_and_mixed_authority_refusals'
+                             if generation_core else 'm3_worker_manifest_profile_and_mixed_authority_refusals')
+            report['checks'][refusal_check] = True
         if args.environment_profile == PRIVATE_LOCAL_ENVIRONMENT:
             ssh = helper.private_local_ssh_fixture(runtime_source, args.expected_runtime_source, private, output, env)
             report['private_local_ssh_fixture_sha256'] = ssh.source_sha256
@@ -663,12 +734,15 @@ def main(argv=None):
         session = Session(client, prefix='current-v9-module-mcp/' + args.expected_hepta_source[:12])
         require(session.manifest['installation'] == pins, 'actual discovery lost selected worker identities')
         report['discovery'] = session.discovery
-        report['selected_profile'] = selected_profile(session, policy, module_pin, composition, generation)
+        report['selected_profile'] = selected_profile(session, policy, module_pin, composition, generation,
+                                                      generation_core=generation_core)
         report['checks']['real_mcp_ssh_discovery_binds_development_module'] = True
         if generation is not None:
             report['checks']['real_mcp_ssh_discovery_binds_exact_M3_lineage'] = True
         if composition is not None:
             report['checks']['real_mcp_ssh_discovery_binds_internal_native_core_helper'] = True
+        if generation_core:
+            report['checks']['real_mcp_ssh_discovery_binds_actual_M3_native_core_compiler'] = True
         word_checked = verify_program(owned_program())
         word_workload = {'schema': 'hepta.hia.agent.workload.v1', 'warmup_iterations': 0,
             'repetitions': 1, 'cases': [{'function': mode + '_' + order,

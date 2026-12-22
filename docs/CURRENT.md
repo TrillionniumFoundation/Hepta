@@ -3,9 +3,11 @@
 ## Integrated source and remaining migration — 2026-12-22
 
 The current integration joins the complete module-compiler development with the
-v9 language and twelve-tool Runtime adapter. The repository contains a working
-direct machine-code language and bounded HIA selfhosting. Whole-product HIA
-ownership remains an active migration.
+v9 language and twelve-tool Runtime adapter. The published `cc9c4ec` Hepta /
+`529d2c1` Runtime pair has retained source, cold, installed-compiler, Worker and
+actual Rust MCP/SSH outcomes described below. The next explicit M3 native-Core
+composition is implemented, with fresh qualification of the combined source
+still required. Whole-product HIA ownership remains an active migration.
 
 The current acceptance surface now exposes `hia-checked-release-v1` through
 ordinary discovery and objective artifacts. It requires Core admission, exact
@@ -32,10 +34,51 @@ budget changed; this diagnostic does not establish a cold or MCP pass.
 | Layer | Implemented and observed | Remaining acceptance |
 | --- | --- | --- |
 | Core and direct backends | Typed assembly/Core, explicit effects and resource rules, direct x86-64 ELF emission, and separately declared ARM64 object profiles | Complete target-specific calling, resource, OS and device semantics |
-| Native compiler | Bounded classic/keyword compiler sources; retained original and modified-source self-generation histories; complete modular backend owners; explicit current-v9 module compiler and native-Core composition selectors in the ordinary worker | Final-source cold, worker and Rust MCP/SSH qualification of the explicit development installations; broader compiler/target domains and retirement of host admission/custody duties |
+| Native compiler | Bounded classic/keyword compiler sources; complete modular backend owners; actual fresh M0→M3 and separate M3 installation at the retained `cc9c4ec` source; three installed development profiles passed their Worker and Rust MCP/SSH gates | Fresh qualification of the new fourth M3 native-Core composition and its final source pair; broader compiler/target domains and retirement of host admission/custody duties |
 | Explicit module workspace | Caller-supplied Typed modules; HIA graph/frontend/object/linker chain; complete Core admission and native-output publication bindings; complete-pipeline source objects through API, CLI and Agent selection | General complete-compiler workspace ingress, automatic partitioning and retirement of host admission/custody duties; the complete-pipeline source selector currently frames one closed primitive-v8 module |
 | Agent service | Current source catalog has twelve tools including coherent slot status; selected native journal, ledger, helper and byte-proof paths | Complete HIA request service, durable storage, transport and deployment ownership |
-| Runtime | Current Rust adapter, native helper contracts, exact Hepta pairing, launch-unknown preservation and dynamic descriptor preparation | Replacement of remaining Rust/Python owners and current installation/restart/upgrade qualification |
+| Runtime | Rust adapter, native helper contracts, exact Hepta pairing, launch-unknown preservation and dynamic descriptor preparation; the published pair passed the default twelve-tool cycle and three explicit module-profile MCP/SSH scenarios, including their declared restart/replay checks | Fourth composition qualification against its exact paired Runtime; replacement of remaining Rust/Python owners and product-wide installation/restart/upgrade qualification |
+
+### Latest retained qualification pair
+
+The published pair is Hepta
+[`cc9c4ec0951037cf42123b6fa5330b38af5534c4`](https://github.com/TrillionniumFoundation/Hepta/commit/cc9c4ec0951037cf42123b6fa5330b38af5534c4)
+and Runtime
+[`529d2c1d53226b6670feed6e841ea777924a68cb`](https://github.com/TrillionniumFoundation/hepta-runtime/commit/529d2c1d53226b6670feed6e841ea777924a68cb).
+Their Hepta tree is `b13d111e44dbb60ce51dfbef68ec8a9246a2d3ce` and Runtime
+tree is `51312ddbd9379b400030df8b20738f6d89162603`.
+
+The exact Hepta source passed the unchanged source/cold/selected-proof gates
+and the native machine/module-map gates. Its separate fresh M3 chain completed
+38 M0 calls, 175 generation calls, a controlled 16-call installation interruption
+with complete cleanup and no publication, and a fresh 16-call recovery and
+atomic installation. The ordinary M3 Worker then processed the complete
+126-function compiler subject. The retained M3 closure is
+`cc9c4ec-closure-v1/closure-summary.json`, SHA-256
+`0a6356bb4119366393421c4f16f29b7940ae37b678cfcde05436e420c7128802`.
+
+The actual Rust stdio MCP → SSH-owned Worker runs on the same pair completed:
+
+| Scenario | Outcome | Checks passed | Observed wall seconds |
+| --- | --- | ---: | ---: |
+| Default twelve-tool cycle | PASS | 18 | 166.389 |
+| Current M0 module compiler | PASS | 14 | 138.367 |
+| Current M0 compiler with native Core | PASS | 17 | 327.482 |
+| Installed M3 compiler | PASS | 16 | 201.517 |
+
+All four owners returned normally with complete cleanup. Their retained index is
+`joint-529d-cc9-closure-v1/closure-summary.json`, SHA-256
+`844f50a8e06fcd06824003abab47d9b72ae6ac6e1db27f512a01f67e9f955b12`.
+The default success is the separate `final-mcp-529d-cc9-default-retry01`
+observation; the earlier default HOLD remains retained. The module-profile
+runs preserve object-only authority, the original resource-export refusal,
+and zero invocations of the generated complete-compiler object.
+
+These outcomes qualify their declared source pair, profiles and owned
+development environment. This combined source adds the fourth M3 native-Core
+selection and the scalar-call final publication deadline check; it requires
+new exact-source results. It inherits neither those native/MCP successes nor
+product-wide HIA ownership, deployment, upgrade or rollback qualification.
 
 ### Integrated histories
 
@@ -149,7 +192,7 @@ uses the same public object API through the existing twelve tools and a closed
 six-field administrator selection. This source-export route does not expose
 user module partitioning or grant evaluation, adoption, rollback or slot use.
 
-The ordinary worker implements three explicit
+The ordinary worker implements four explicit
 [current-v9 module compiler development selections](../experiments/hia_compiler_modules_v9_worker/README.md):
 
 | Worker profile | Compiler and admission owners |
@@ -157,6 +200,7 @@ The ordinary worker implements three explicit
 | `module-built-classic-v9-object-development-v1` | Four HIA owners construct the complete current compiler from the current M0 installation. |
 | `module-built-classic-v9-native-core-object-development-v1` | The same compiler installation is paired with the HIA whole primitive-Core admission owner. |
 | `module-built-classic-v9-generational-object-development-v1` | The installed M3 compiler comes from the original current-source M0→M3 generation chain and a separate atomic installation. |
+| `module-built-classic-v9-generational-native-core-object-development-v1` | The selected actual M3 compiler constructs a new whole primitive-Core admission image; a separate outer manifest binds this call and the original M3 lineage. Construction and selection are implemented; final-source native and MCP qualification are pending. |
 
 The [M3 installation](../experiments/hia_compiler_modules_v9_generations/README.md)
 binds its original baseline, all 19 generation records and 175 native calls,
@@ -167,13 +211,18 @@ Interrupted installation and fresh recovery have separate retained outcomes.
 The original MCP observer has an explicit M3 branch that checks the complete
 selected lineage and rejects mixed producer/helper/execution selections.
 
-All three profiles keep the complete 126-function compiler as an
+All four profiles keep the complete 126-function compiler as an
 object-production subject with its eight existing scalar exports; an explicit
-borrowed `f0` export is refused. The existing native-Core profile pairs its own
-original helper; an M3 native-Core composition requires a separate construction
-and selection. Each installed profile requires completed Worker and Rust
-MCP/SSH evidence for its exact final source pair. A source selector, old package
-or baseline cold report does not supply that evidence.
+borrowed `f0` export is refused. The original native-Core profile keeps its own
+original helper. The separate [M3 native-Core composition](HIA_M3_NATIVE_CORE_COMPOSITION.md)
+requires one actual M3 compilation of the complete admission source, retained
+full output/workspace and guards, owned-process completion and atomic
+publication. A controlled interruption and fresh recovery have independent
+outcomes. Its manifest binds the actual M3 compiler image and the original
+nine-field file custody; the original three selections are not upgraded
+implicitly. The fresh composition then requires native admission controls,
+ordinary Worker and Rust MCP/SSH evidence for its exact final source pair.
+The earlier three-profile qualification does not supply these new results.
 
 The native-Core composition retains hosted decoding, bounded snapshots,
 normalization, `VerifiedProgram` custody, scratch allocation, process ownership,
@@ -244,16 +293,18 @@ mobile application lifecycle, Windows and GPU/NPU execution are separate work.
 
 ## Completion gates
 
-1. Check the live language projections and complete support identity against the
-   final source tree, then qualify the explicit current-v9 module compiler and
-   native-Core composition. Preserve their source, profile and generation
-   bindings; repeat cold, modular-generation and behavior gates when those
-   implementation sources change.
-2. Complete the existing ordinary worker and Rust MCP/SSH qualification for the
-   exact Hepta/Runtime pair, then extend general complete-compiler workspace
-   ingress. Preserve the finite Typed route and the single-module source-object
-   route as distinct compile-only profiles. A cold rebuild or object receipt is
-   not installed service activation or target execution authority.
+1. Check the live language projections and complete support identity against each
+   final source tree. Qualify the new M3 native-Core composition from a fresh M0
+   in that exact source root, retaining the actual generation, installation,
+   controlled-interruption and recovery records. Repeat cold and selected-proof
+   gates for the combined source; earlier successful source identities remain
+   separate observations.
+2. Qualify all selected ordinary Worker and Rust MCP/SSH paths for the next exact
+   Hepta/Runtime pair, preserving the published pair's completed outcomes. Then
+   extend general complete-compiler workspace ingress. Preserve the finite Typed
+   route and the single-module source-object route as distinct compile-only
+   profiles. A cold rebuild or object receipt does not grant target execution
+   authority or establish product-wide deployment.
 3. Complete HIA ownership of Runtime request/state/transport paths, then run
    native slot leases, adoption, rollback and restart recovery end to end.
 4. Validate clean installation, upgrade and rollback on every declared device
