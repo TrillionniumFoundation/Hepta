@@ -174,27 +174,73 @@ class MCPStdio:
                     return value
         raise QualificationFailure("MCP tool returned no typed HIA envelope: " + json.dumps(result))
 
+    @staticmethod
+    def _pending_operation_identity(result):
+        operation = result.get("operation")
+        if (result.get("contract_version") != "hepta.hia.agent-native.v1"
+                or not isinstance(operation, dict)):
+            return None
+        host, job, digest = (operation.get(name)
+                             for name in ("host", "job_id", "request_sha256"))
+        if (not isinstance(host, str) or not host
+                or not isinstance(job, str) or not job
+                or not isinstance(digest, str) or len(digest) != 64
+                or any(character not in "0123456789abcdef" for character in digest)
+                or result.get("request_id") != "hia_" + digest):
+            return None
+        return result["contract_version"], host, job, digest
+
     def call(self, tool, arguments):
         deadline = time.monotonic() + self.timeout
-        accepted = None
+        # Freeze the original JSON call even if its caller later mutates a dict.
+        params = json.loads(json_bytes({"name": tool, "arguments": arguments}))
+        pending, unknown, identity = None, None, None
         while True:
-            if accepted is not None and time.monotonic() >= deadline:
-                return accepted
+            if pending is not None and time.monotonic() >= deadline:
+                return unknown if unknown is not None else pending
             try:
                 result = self._domain_result(self.rpc(
-                    "tools/call", {"name": tool, "arguments": arguments}, deadline=deadline))
+                    "tools/call", params, deadline=deadline))
+                if time.monotonic() >= deadline:
+                    raise TimeoutError("MCP tool response deadline expired; operation outcome is unknown")
             except (TimeoutError, MCPTransportFailure):
-                if accepted is None:
+                if pending is None:
                     raise
                 # A failed observation keeps the last original job handle;
                 # it grants neither completion nor a replacement request key.
-                return accepted
-            if result.get("status") != "accepted":
-                return result
-            accepted = result
+                return unknown if unknown is not None else pending
+            observed = self._pending_operation_identity(result)
+            status = result.get("status")
+            if identity is not None and (
+                    result.get("contract_version") != identity[0]
+                    or ((status in ("accepted", "unknown") or "operation" in result)
+                        and observed != identity)):
+                failure = MCPTransportFailure(
+                    "MCP observation changed the original operation; outcome is unknown")
+                failure.original_operation = dict(zip(
+                    ("host", "job_id", "request_sha256"), identity[1:]))
+                raise failure
+            if status != "accepted":
+                error = result.get("error")
+                if not (status == "unknown" and isinstance(error, dict)
+                        and error.get("code") == "HIA_OPERATION_UNKNOWN"
+                        and error.get("phase") == "runtime_observation"
+                        and error.get("retry_action") == "observe_original"
+                        and observed is not None
+                        and (pending is None or identity is not None)):
+                    # Completed domain envelopes omit operation. Runtime has
+                    # already checked this exact request, original job, fresh
+                    # terminal proof, and the complete bound Worker report.
+                    return result
+                # Only the same bound Runtime operation may be observed again.
+                # Later accepted replies cannot erase an unresolved unknown.
+                unknown = result
+            if pending is None:
+                identity = observed
+            pending = result
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                return accepted
+                return unknown if unknown is not None else pending
             time.sleep(min(0.05, remaining))
 
     def list_tools(self):
