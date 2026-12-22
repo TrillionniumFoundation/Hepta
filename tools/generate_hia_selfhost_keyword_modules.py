@@ -235,7 +235,7 @@ def lower(nodes,module):
                           "returns":[b.returns],"effects":["read","write","trap"],
                           "entry":"b0","blocks":b.blocks})
     return legacy.fold_authoring_constants(legacy.compact_authoring_cfg(
-        {"schema":"hepta.hia.program.v8","module":module,"functions":functions}))
+        {"schema":legacy.AUTHORING_SCHEMA,"module":module,"functions":functions}))
 
 
 def adapter_template():

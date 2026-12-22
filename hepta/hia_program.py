@@ -52,13 +52,15 @@ MAX_BLOCKS = 4096
 class HIAProgramRejected(ValueError):
     """Malformed, unsupported or statically unsafe standalone core."""
 
-    def __init__(self, message, code="E_HIA_PROGRAM"):
+    def __init__(self, message, code="E_HIA_PROGRAM", *, location=None, related_values=()):
         self.code = code
+        self.location = dict(location) if location is not None else None
+        self.related_values = tuple(related_values)
         super().__init__(f"{code}: {message}")
 
 
-def _reject(message, code="E_HIA_PROGRAM"):
-    raise HIAProgramRejected(message, code)
+def _reject(message, code="E_HIA_PROGRAM", *, location=None, related_values=()):
+    raise HIAProgramRejected(message, code, location=location, related_values=related_values)
 
 
 def _keys(value, fields, where):
@@ -459,17 +461,21 @@ class VerifiedProgram:
                            "preemptive_or_async_cancellation_supported": False}}
 
 
-def _parameters(value, where):
+def _parameters(value, where, *, location=None):
     if type(value) is not list:
         _reject(f"{where}: expected parameter list", "E_HIA_FORMAT")
-    seen = set()
-    for param in value:
+    seen = {}
+    for position, param in enumerate(value):
         _keys(param, {"name", "type"}, where)
         name = _ident(param["name"], where)
         _type(param["type"])
         if name in seen:
-            _reject(f"{where}: duplicate parameter {name}", "E_HIA_SSA")
-        seen.add(name)
+            context = None if location is None else {
+                **location, "kind": "duplicate_definition", "value": name,
+                "definition_index": position, "previous_definition_index": seen[name]}
+            _reject(f"{where}: duplicate parameter {name}", "E_HIA_SSA",
+                    location=context, related_values=(name,))
+        seen[name] = position
     return value
 
 
@@ -528,7 +534,8 @@ def _reference_function_shape(fn, *, recursive_chain=False, parameter_loan_retur
     name = _ident(fn["name"], "function")
     if name in _RESERVED_FUNCTIONS:
         _reject("function collides with native runtime symbol", "E_HIA_NAME")
-    _parameters(fn["params"], "function parameters")
+    _parameters(fn["params"], "function parameters",
+                location={"function": name, "definition_list": "/params"})
     if type(fn["returns"]) is not list:
         _reject("returns must be a list", "E_HIA_TYPE")
     for typ in fn["returns"]:
@@ -554,29 +561,38 @@ def _reference_function_shape(fn, *, recursive_chain=False, parameter_loan_retur
     _ident(fn["entry"], "entry")
     if type(fn["blocks"]) is not list or not 1 <= len(fn["blocks"]) <= MAX_BLOCKS:
         _reject("invalid block inventory", "E_HIA_CFG")
-    by_id, definitions = {}, set()
-    for block in fn["blocks"]:
+    by_id, definitions, block_positions = {}, set(), {}
+    for block_index, block in enumerate(fn["blocks"]):
         _keys(block, {"id", "params", "ops", "term"}, "block")
         ident = _ident(block["id"], "block id")
         if ident in by_id:
-            _reject("duplicate block", "E_HIA_CFG")
+            _reject("duplicate block", "E_HIA_CFG", location={
+                "function": name, "block": ident, "kind": "duplicate_block",
+                "block_index": block_index, "previous_block_index": block_positions[ident]})
         by_id[ident] = block
-        params = _parameters(block["params"], "block parameters")
+        block_positions[ident] = block_index
+        block_path = "/blocks/" + str(block_index)
+        params = _parameters(block["params"], "block parameters", location={
+            "function": name, "block": ident, "definition_list": block_path + "/params"})
         if type(block["ops"]) is not list:
             _reject("block operations must be a list", "E_HIA_FORMAT")
         current = [p["name"] for p in params]
-        for instruction in block["ops"]:
+        for operation, instruction in enumerate(block["ops"]):
             _keys(instruction, {"op", "args", "out", "attrs"}, "instruction")
             if type(instruction["op"]) is not str:
                 _reject("opcode must be text", "E_HIA_FORMAT")
             _names(instruction["args"], "instruction arguments")
-            outputs = _parameters(instruction["out"], "instruction outputs")
+            outputs = _parameters(instruction["out"], "instruction outputs", location={
+                "function": name, "block": ident,
+                "definition_list": block_path + "/ops/" + str(operation) + "/out"})
             if type(instruction["attrs"]) is not dict:
                 _reject("instruction attributes must be an object", "E_HIA_FORMAT")
             current.extend(p["name"] for p in outputs)
         for value in current:
             if value in definitions:
-                _reject(f"SSA value {value} is defined more than once", "E_HIA_SSA")
+                _reject(f"SSA value {value} is defined more than once", "E_HIA_SSA",
+                        location={"function": name, "block": ident, "value": value,
+                                  "kind": "duplicate_definition"}, related_values=(value,))
             definitions.add(value)
         _edges(block["term"])
     if fn["entry"] not in by_id or by_id[fn["entry"]]["params"] != fn["params"]:
@@ -653,14 +669,16 @@ class _BlockCheck:
         if self.value(name) not in OWNERS:
             _reject("operation requires an owner", "E_HIA_TYPE")
         if any(cap.root == name and other != name for other, cap in self.caps.items()):
-            _reject("owner moved/dropped/returned while borrowed", "E_HIA_LOAN")
+            _reject("owner moved/dropped/returned while borrowed", "E_HIA_LOAN",
+                    related_values=tuple(other for other, cap in self.caps.items() if cap.root == name))
 
     def access(self, name, mutable=False):
         typ = self.value(name)
         if typ not in ({"mutbuf"} if mutable else {"readbuf", "mutbuf"}):
             _reject("memory access requires appropriate view", "E_HIA_TYPE")
         if self.children(name):
-            _reject("parent view is suspended until child loans end", "E_HIA_LOAN")
+            _reject("parent view is suspended until child loans end", "E_HIA_LOAN",
+                    related_values=(name, *self.children(name)))
 
     def borrow(self, source, output, mutable, *, chain_head=False):
         typ = self.value(source)
@@ -672,7 +690,9 @@ class _BlockCheck:
         others = [cap for name, cap in self.caps.items()
                   if cap.root == root and name not in allowed_ancestors]
         if mutable and others or not mutable and any(c.typ == "mutbuf" for c in others):
-            _reject("conflicting live borrow", "E_HIA_LOAN")
+            _reject("conflicting live borrow", "E_HIA_LOAN",
+                    related_values=(source, *(name for name, cap in self.caps.items()
+                        if cap.root == root and name not in allowed_ancestors)))
         self.caps[output] = _Capability("mutbuf" if mutable else "readbuf", root, source,
                                         origin=self.caps[source].origin)
 
@@ -714,7 +734,8 @@ class _BlockCheck:
                 if self.caps[name].external:
                     _reject("callee cannot end its caller's loan", "E_HIA_LOAN")
                 if self.children(name):
-                    _reject("end child loans before their parent", "E_HIA_LOAN")
+                    _reject("end child loans before their parent", "E_HIA_LOAN",
+                            related_values=(name, *self.children(name)))
             else:
                 _reject("unsupported catalog resource guard", "E_HIA_OPCODE")
         if spec.resource_transition == "call":
@@ -788,7 +809,8 @@ class _BlockCheck:
             _reject("linear capability duplicated across an edge", "E_HIA_RESOURCE")
         required = {name for name, cap in self.caps.items() if not cap.external}
         if not required.issubset(resources):
-            _reject("edge drops a live owner or local loan", "E_HIA_RESOURCE")
+            _reject("edge drops a live owner or local loan", "E_HIA_RESOURCE",
+                    related_values=tuple(sorted(required.difference(resources))))
         remap = {a: p["name"] for a, p in zip(arguments, target["params"])
                  if p["type"] in RESOURCES}
         try:
@@ -815,7 +837,9 @@ class _BlockCheck:
                 parent = self.caps.get(cap.parent)
                 if (cap.origin != origin or self.children(name)
                         or not (cap.external or parent is not None and parent.external)):
-                    _reject("returned loan must be its declared parameter or a direct child", "E_HIA_LOAN")
+                    _reject("returned loan must be its declared parameter or a direct child", "E_HIA_LOAN",
+                            related_values=tuple(value for value in
+                                (name, origin, cap.parent, *self.children(name)) if value is not None))
             for name in loans:
                 del self.caps[name]
             owners = [n for n, t in zip(names, types) if t in OWNERS]
@@ -825,7 +849,8 @@ class _BlockCheck:
                 self.owner_free(name)
                 del self.caps[name]
             if any(not cap.external for cap in self.caps.values()):
-                _reject("return leaves live owner/local loan", "E_HIA_RESOURCE")
+                _reject("return leaves live owner/local loan", "E_HIA_RESOURCE",
+                        related_values=tuple(name for name, cap in self.caps.items() if not cap.external))
         elif term["op"] == "trap":
             self.required.add("trap")
         if not self.required.issubset(self.fn["effects"]):
@@ -855,13 +880,26 @@ def _reference_primitive_structure(data):
     _ident(data["module"], "module")
     if type(data["functions"]) is not list or not 1 <= len(data["functions"]) <= MAX_FUNCTIONS:
         _reject("invalid function inventory", "E_HIA_FORMAT")
-    functions, block_maps = {}, {}
-    for fn in data["functions"]:
-        blocks = _function_shape(fn, recursive_chain=supports_feature(data["schema"], "recursive_chain"),
-                                 parameter_loan_returns=supports_feature(data["schema"], "parameter_loan_returns"))
+    functions, block_maps, function_positions = {}, {}, {}
+    for function_index, fn in enumerate(data["functions"]):
+        try:
+            blocks = _function_shape(fn, recursive_chain=supports_feature(data["schema"], "recursive_chain"),
+                                     parameter_loan_returns=supports_feature(data["schema"], "parameter_loan_returns"))
+        except HIAProgramRejected as exc:
+            if exc.location is None and type(fn) is dict and type(fn.get("name")) is str:
+                exc.location = {"function": fn["name"], "kind": "function"}
+            if exc.location is not None:
+                # Names need not be unique until this shape pass succeeds.
+                # Keep the actual declaration identity on an earlier refusal.
+                exc.location["function_index"] = function_index
+            raise
         if fn["name"] in functions:
-            _reject("duplicate function", "E_HIA_NAME")
+            _reject("duplicate function", "E_HIA_NAME", location={
+                "function": fn["name"], "kind": "duplicate_function",
+                "function_index": function_index,
+                "previous_function_index": function_positions[fn["name"]]})
         functions[fn["name"]], block_maps[fn["name"]] = fn, blocks
+        function_positions[fn["name"]] = function_index
     if "exports" in data:
         _names(data["exports"], "explicit scalar exports")
         if len(data["exports"]) != len(set(data["exports"])):
@@ -913,17 +951,30 @@ def _verify_function(schema, fn, blocks, interfaces):
         processed.add(ident)
         block = blocks[ident]
         check = _BlockCheck(fn, block, incoming[ident], interfaces, schema=schema)
-        for ins in block["ops"]:
-            check.instruction(ins)
-        check.finish()
-        for edge in _edges(block["term"]):
-            target = edge["target"]
-            state = check.transfer(edge, blocks[target])
-            if target in incoming and incoming[target] != state:
-                _reject("predecessors disagree on loan origins/permissions", "E_HIA_LOAN")
-            if target not in incoming:
-                incoming[target] = state
-                pending.append(target)
+        for operation, ins in enumerate(block["ops"]):
+            try:
+                check.instruction(ins)
+            except HIAProgramRejected as exc:
+                if exc.location is None:
+                    exc.location = {"function": fn["name"], "block": ident,
+                                    "operation": operation, "kind": "instruction"}
+                if not exc.related_values:
+                    exc.related_values = tuple(ins["args"])
+                raise
+        try:
+            check.finish()
+            for edge in _edges(block["term"]):
+                target = edge["target"]
+                state = check.transfer(edge, blocks[target])
+                if target in incoming and incoming[target] != state:
+                    _reject("predecessors disagree on loan origins/permissions", "E_HIA_LOAN")
+                if target not in incoming:
+                    incoming[target] = state
+                    pending.append(target)
+        except HIAProgramRejected as exc:
+            if exc.location is None:
+                exc.location = {"function": fn["name"], "block": ident, "kind": "terminator"}
+            raise
     if processed != set(blocks):
         _reject("not all blocks were checked", "E_HIA_CFG")
 

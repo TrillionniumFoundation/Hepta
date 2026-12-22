@@ -111,6 +111,28 @@ def _bounded_json_string_size(value: str, maximum: int, ensure_ascii: bool) -> i
     """
     if len(value) + 2 > maximum:
         _reject("JSON string exceeds byte budget before encoding")
+    # Printable ASCII other than quotes/backslashes needs no JSON escaping.
+    # Scan this common case without building an encoded fragment.
+    if (type(value) is str and type(maximum) is int
+            and value.isascii() and value.isprintable()
+            and '"' not in value and "\\" not in value):
+        return len(value) + 2
+    # Large ASCII pages commonly contain JSON quotes, slashes and controls.
+    # Count their exact extra escape bytes in C, without allocating an encoded
+    # fragment. Small strings, Unicode and foreign option types keep the walk.
+    if (type(value) is str and type(maximum) is int and type(ensure_ascii) is bool
+            and len(value) >= 512 and value.isascii()):
+        size = len(value) + 2
+        for char in ('"', "\\", "\b", "\t", "\n", "\f", "\r"):
+            size += value.count(char)
+        for char in ('\x00\x01\x02\x03\x04\x05\x06\x07\x0b\x0e\x0f'
+                     '\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f'):
+            size += 5 * value.count(char)
+        if ensure_ascii:
+            size += 5 * value.count('\x7f')
+        if size > maximum:
+            _reject("JSON string exceeds byte budget before encoding")
+        return size
     size = 2  # enclosing JSON quotes
     for char in value:
         point = ord(char)

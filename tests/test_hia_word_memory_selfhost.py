@@ -15,7 +15,7 @@ import unittest
 from tools.build_hia_selfhost_keyword_bundle import (
     ROOT, SOURCE_PATHS, compile_components, pack_components,
 )
-from tools.qualify_hia_selfhost import SOURCE, build_seed, compile_stage, digest
+from tools.qualify_hia_selfhost import SOURCE, build_seed, compile_stage, digest, invoke
 from tools.qualify_hia_word_memory import qualify_raw, qualify_refusals
 
 
@@ -61,12 +61,33 @@ class WordMemorySelfhostTests(unittest.TestCase):
                 report["passed"] = True
                 (output / "report.json").write_text(json.dumps(report, indent=2) + "\n")
 
-    def test_keyword_compiler_preserves_v8_selfhost_image(self):
-        # v9 compilation above must not turn the compiler's own source into v9
-        # or change the established v8 emission/borrowed entry contract.
-        self.assertTrue(self.source.startswith(b"hia-asm.v1 hepta.hia.program.v8 "))
+    def test_keyword_compiler_reproduces_current_v9_selfhost_image(self):
+        # The compiler now uses word operations itself. Both native layouts
+        # must reproduce its complete current source, not an obsolete v8 tag.
+        self.assertTrue(self.source.startswith(b"hia-asm.v1 hepta.hia.program.v9 "))
         image, _ = compile_stage(self.directory, "classic-from-keyword", self.keyword, self.source)
         self.assertEqual(image.read_bytes(), self.classic.read_bytes())
+
+    def test_both_v9_compilers_preserve_v8_byte_program_behavior(self):
+        source = (ROOT / "examples/hia_bootstrap/bytesum.hepta").read_bytes()
+        self.assertTrue(source.startswith(b"hia-asm.v1 hepta.hia.program.v8 "))
+        images = []
+        data = bytes(range(256))
+        expected = 5381
+        for byte in data:
+            expected = ((expected * 33) & 0xffffffff) ^ byte
+        for label, compiler in (("classic", self.classic), ("keyword", self.keyword)):
+            with self.subTest(layout=label):
+                image, _ = compile_stage(self.directory, label + "-v8-bytesum", compiler, source)
+                images.append(image.read_bytes())
+                result, output = invoke(self.directory, label + "-v8-execution", image, data,
+                                        capacity=1, workspace_size=1)
+                self.assertEqual(result.get("status"), "returned", result)
+                self.assertEqual(result.get("abi_status"), 0, result)
+                self.assertEqual(result.get("core_u32"), expected, result)
+                self.assertIs(result.get("source_unchanged"), True)
+                self.assertEqual(output, bytes([expected & 0xff]))
+        self.assertEqual(images[0], images[1])
 
 
 if __name__ == "__main__":

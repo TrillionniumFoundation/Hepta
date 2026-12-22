@@ -1,0 +1,402 @@
+"""Real modern Core semantics, scalar-call composition and direct-byte builds.
+
+These are functional equivalence checks of admitted programs. Native execution
+uses only small pure arithmetic examples; trap outcomes are checked in Core or
+the independent final-byte model, never by aborting the test process.
+"""
+from copy import deepcopy
+import ctypes
+from hashlib import sha256
+from pathlib import Path
+import platform
+import shutil
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from hepta.hia_optimization import (
+    DEFAULT_POLICY, RESOURCE_CFG_PROFILE, SCALAR_CFG_PROFILE, OptimizationRejected,
+    _Encoder, build_optimized_direct, fold_constants, optimization_profiles,
+    verify_optimization,
+)
+from hepta.hia_program import WIDTHS, integer_range, verify_program
+from hepta.hia_program_runtime import HIAProgramTrap, execute_program
+from tests.test_hia_program import arithmetic, b, branch, c, f, i, jump, m, ret, resource_program
+from tests.test_hia_returned_loan_interfaces import choose_loan
+
+try:
+    import z3
+except ImportError:
+    z3 = None
+
+
+def modern(document, version):
+    document = deepcopy(document)
+    document["schema"] = "hepta.hia.program.v" + str(version)
+    for function in document["functions"]:
+        function.setdefault("return_loans", [None] * len(function["returns"]))
+    return document
+
+
+def affine(version=9, typ="u32"):
+    return modern(m(f("calculate", [("a", typ)], [typ], ["trap"], [
+        b("entry", [("a", typ)], [c("six", typ, 6), c("seven", typ, 7),
+            i("int.mul.checked", ["six", "seven"], [("product", typ)]),
+            i("int.add.wrap", ["a", "product"], [("r", typ)])], ret("r")),
+    ])), version)
+
+
+def observe(document, function, arguments):
+    try:
+        row = execute_program(document, function, arguments, max_steps=10000)
+        return row["status"], row["values"], row["resources"]
+    except HIAProgramTrap as error:
+        return "trapped", error.code, error.report["resources"]
+
+
+def scalar_calls(version):
+    mix = f("mix", [("x", "u32"), ("y", "u32")], ["u32"], ["trap"], [
+        b("entry", [("x", "u32"), ("y", "u32")], [
+            i("int.add.checked", ["x", "y"], [("sum", "u32")])], ret("sum"))])
+    pair = f("pair", [("a", "u32"), ("z", "u32")], ["u32", "u32"], ["trap"], [
+        b("entry", [("a", "u32"), ("z", "u32")], [
+            i("call", ["a", "z"], [("first", "u32")], function="mix"),
+            c("zero", "u32", 0),
+            i("call", ["z", "zero"], [("second", "u32")], function="mix"),
+        ], ret("first", "second"))])
+    run = f("calculate", [("a", "u32"), ("z", "u32")], ["u32"], ["trap"], [
+        b("entry", [("a", "u32"), ("z", "u32")], [
+            i("call", ["a", "z"], [("first", "u32"), ("second", "u32")], function="pair"),
+            i("int.sub.wrap", ["first", "second"], [("r", "u32")]),
+        ], ret("r"))])
+    document = modern(m(run, pair, mix), version)
+    document["exports"] = ["calculate"]
+    return document
+
+
+def swapping_loop(version):
+    return modern(m(f("swap", [("n", "u32"), ("a", "u32"), ("z", "u32")],
+        ["u32", "u32"], ["trap"], [
+            b("entry", [("n", "u32"), ("a", "u32"), ("z", "u32")], [],
+              jump("head", "n", "a", "z")),
+            b("head", [("count", "u32"), ("left", "u32"), ("right", "u32")], [
+                c("zero", "u32", 0), i("compare.ne", ["count", "zero"], [("more", "bool")])],
+                branch("more", ("body", "count", "left", "right"), ("done", "left", "right"))),
+            b("body", [("remaining", "u32"), ("old_left", "u32"), ("old_right", "u32")], [
+                c("one", "u32", 1), c("nothing", "u32", 0),
+                i("int.sub.checked", ["remaining", "one"], [("next", "u32")]),
+                i("int.add.wrap", ["old_right", "nothing"], [("new_left", "u32")]),
+                i("int.sub.wrap", ["old_left", "nothing"], [("new_right", "u32")]),
+            ], jump("head", "next", "new_left", "new_right")),
+            b("done", [("answer_left", "u32"), ("answer_right", "u32")], [],
+              ret("answer_left", "answer_right")),
+        ])), version)
+
+
+@unittest.skipUnless(z3 is not None, "pinned Z3 is required")
+class ModernScalarOptimizationTests(unittest.TestCase):
+    def test_changed_constant_programs_have_distinct_core_and_modern_scope(self):
+        for version in (8, 9):
+            with self.subTest(version=version):
+                original = affine(version)
+                candidate, proposal = fold_constants(original)
+                self.assertEqual(proposal["replacements"], 1)
+                proof = verify_optimization(original, candidate)
+                self.assertEqual(proof["status"], "verified", proof)
+                self.assertEqual(proof["profile"], SCALAR_CFG_PROFILE)
+                self.assertNotEqual(proof["base_sha256"], proof["candidate_sha256"])
+                self.assertIn("v8/v9", proof["domain"])
+                self.assertTrue(proof["claims"]["all_scalar_inputs_in_declared_widths"])
+                self.assertFalse(proof["claims"]["termination_proved"])
+                for argument in (0, 1, (1 << 32) - 43, (1 << 32) - 1):
+                    self.assertEqual(observe(original, "calculate", [argument]),
+                                     observe(candidate, "calculate", [argument]))
+
+    def test_signed_unsigned_checked_and_wrapping_semantics_at_all_widths(self):
+        for version in (8, 9):
+            for typ in WIDTHS:
+                with self.subTest(version=version, typ=typ):
+                    original = modern(arithmetic(typ=typ), version)
+                    candidate = deepcopy(original)
+                    candidate["functions"][0]["blocks"][0]["ops"][0]["args"].reverse()
+                    proof = verify_optimization(original, candidate)
+                    self.assertEqual(proof["status"], "verified", proof)
+                    lo, hi = integer_range(typ)
+                    for arguments in ((lo, 0), (hi, 0), (hi, 1), (lo, lo)):
+                        self.assertEqual(observe(original, "calculate", list(arguments)),
+                                         observe(candidate, "calculate", list(arguments)))
+                    wrapping = modern(arithmetic("int.add.wrap", typ), version)
+                    self.assertEqual(verify_optimization(original, wrapping)["status"], "rejected")
+
+    def test_division_and_overflow_keep_the_first_trap(self):
+        for version in (8, 9):
+            original = modern(m(f("calculate", [("a", "u8"), ("divisor", "u8")], ["u8"], ["trap"], [
+                b("entry", [("a", "u8"), ("divisor", "u8")], [
+                    c("one", "u8", 1),
+                    i("int.add.checked", ["a", "one"], [("sum", "u8")]),
+                    i("int.div.checked", ["a", "divisor"], [("r", "u8")]),
+                ], ret("r"))])), version)
+            candidate = deepcopy(original)
+            operations = candidate["functions"][0]["blocks"][0]["ops"]
+            operations[1], operations[2] = operations[2], operations[1]
+            self.assertEqual(observe(original, "calculate", [255, 0])[1], "overflow")
+            self.assertEqual(observe(candidate, "calculate", [255, 0])[1], "division_by_zero")
+            self.assertEqual(verify_optimization(original, candidate)["status"], "rejected")
+
+    def test_cast_encoder_matches_actual_modern_core_at_sign_and_width_boundaries(self):
+        cases = (("i8", "u8", (-128, -1, 0, 127)),
+                 ("u8", "i8", (0, 127, 128, 255)),
+                 ("i64", "u64", (-(1 << 63), -1, 0, (1 << 63) - 1)),
+                 ("u64", "i64", (0, (1 << 63) - 1, 1 << 63, (1 << 64) - 1)),
+                 ("isize", "u16", (-1, 0, 65535, 65536)),
+                 ("u64", "i16", (0, 32767, 32768, 65535, 65536, (1 << 64) - 1)))
+        for version in (8, 9):
+            for source, target, values in cases:
+                for mode in ("wrap", "checked"):
+                    instruction = i("int.cast", ["a"], [("r", target)], mode=mode)
+                    document = modern(m(f("calculate", [("a", source)], [target], ["trap"], [
+                        b("entry", [("a", source)], [instruction], ret("r"))])), version)
+                    checked = verify_program(document)
+                    for value in values:
+                        with self.subTest(version=version, source=source, target=target, mode=mode, value=value):
+                            encoder = _Encoder(z3, {"a": (z3.BitVecVal(value, WIDTHS[source]), source)})
+                            encoder.operation(instruction)
+                            trap = z3.simplify(encoder.trap).as_long()
+                            actual = observe(checked, "calculate", [value])
+                            self.assertEqual(trap != 0, actual[0] == "trapped")
+                            if trap:
+                                self.assertEqual(actual[1], "overflow")
+                            else:
+                                symbolic = z3.simplify(encoder.env["r"][0]).as_long()
+                                if target.startswith("i") and symbolic >= 1 << (WIDTHS[target] - 1):
+                                    symbolic -= 1 << WIDTHS[target]
+                                self.assertEqual(symbolic, actual[1][0])
+
+    def test_shift_rewrite_preserves_wrapping_bits_but_signed_rounding_matters(self):
+        for version in (8, 9):
+            for typ in ("u8", "i8", "u64", "isize"):
+                original = modern(m(f("calculate", [("a", typ)], [typ], ["trap"], [
+                    b("entry", [("a", typ)], [c("one", typ, 1),
+                        i("int.shl.checked", ["a", "one"], [("r", typ)])], ret("r"))])), version)
+                candidate = deepcopy(original)
+                candidate["functions"][0]["blocks"][0]["ops"][-1] = i("int.add.wrap", ["a", "a"], [("r", typ)])
+                self.assertEqual(verify_optimization(original, candidate)["status"], "verified")
+                for value in integer_range(typ):
+                    self.assertEqual(observe(original, "calculate", [value]),
+                                     observe(candidate, "calculate", [value]))
+            right = modern(m(f("calculate", [("a", "i8")], ["i8"], ["trap"], [
+                b("entry", [("a", "i8")], [c("one", "i8", 1), c("two", "i8", 2),
+                    i("int.shr.checked", ["a", "one"], [("r", "i8")])], ret("r"))])), version)
+            divided = deepcopy(right)
+            divided["functions"][0]["blocks"][0]["ops"][-1] = i("int.div.checked", ["a", "two"], [("r", "i8")])
+            self.assertEqual(observe(right, "calculate", [-3])[1], [-2])
+            self.assertEqual(observe(divided, "calculate", [-3])[1], [-1])
+            self.assertEqual(verify_optimization(right, divided)["status"], "rejected")
+
+    def test_boolean_and_unit_values_have_real_scalar_semantics(self):
+        for version in (8, 9):
+            original = modern(m(f("boolean", [("a", "bool"), ("z", "bool")], ["bool"], [], [
+                b("entry", [("a", "bool"), ("z", "bool")], [
+                    i("bool.and", ["a", "z"], [("r", "bool")])], ret("r"))])), version)
+            candidate = deepcopy(original)
+            candidate["functions"][0]["blocks"][0]["ops"][0]["args"].reverse()
+            self.assertEqual(verify_optimization(original, candidate)["status"], "verified")
+            for a in (False, True):
+                for z in (False, True):
+                    self.assertEqual(observe(original, "boolean", [a, z]),
+                                     observe(candidate, "boolean", [a, z]))
+            unit = modern(m(f("unit_value", [("choose", "bool")], ["unit"], [], [
+                b("entry", [("choose", "bool")], [c("left", "unit", None), c("right", "unit", None),
+                    i("select", ["choose", "left", "right"], [("r", "unit")])], ret("r"))])), version)
+            constant = deepcopy(unit)
+            constant["functions"][0]["blocks"][0]["ops"][-1] = c("r", "unit", None)
+            self.assertEqual(verify_optimization(unit, constant)["status"], "verified")
+            for choice in (False, True):
+                self.assertEqual(observe(unit, "unit_value", [choice]),
+                                 observe(constant, "unit_value", [choice]))
+
+    def test_loop_edges_bind_all_values_simultaneously(self):
+        for version in (8, 9):
+            original = swapping_loop(version)
+            candidate = deepcopy(original)
+            candidate["functions"][0]["blocks"][2]["ops"][3]["op"] = "int.sub.wrap"
+            proof = verify_optimization(original, candidate)
+            self.assertEqual(proof["status"], "verified", proof)
+            self.assertEqual(len(proof["obligations"]), 4)
+            self.assertFalse(proof["claims"]["termination_proved"])
+            for count in range(5):
+                actual = observe(candidate, "swap", [count, 17, 29])
+                self.assertEqual(actual[1], [29, 17] if count % 2 else [17, 29])
+                self.assertEqual(actual, observe(original, "swap", [count, 17, 29]))
+            changed = deepcopy(candidate)
+            changed["functions"][0]["blocks"][2]["ops"][3]["args"][0] = "old_left"
+            self.assertEqual(verify_optimization(original, changed)["status"], "rejected")
+            changed_edge = deepcopy(candidate)
+            changed_edge["functions"][0]["blocks"][2]["term"]["args"][-2:] = ["new_right", "new_left"]
+            self.assertEqual(verify_optimization(original, changed_edge)["status"], "unknown")
+
+    def test_callee_bodies_shared_calls_and_multiple_results_compose(self):
+        for version in (8, 9):
+            original = scalar_calls(version)
+            candidate = deepcopy(original)
+            candidate["functions"][2]["blocks"][0]["ops"][0]["args"].reverse()
+            proof = verify_optimization(original, candidate)
+            self.assertEqual(proof["status"], "verified", proof)
+            self.assertEqual(proof["core_profile_selection"]["base"]["callee_order"], ["mix", "pair", "calculate"])
+            self.assertEqual(proof["core_profile_selection"]["base"]["call_sites"], 3)
+            first_occurrence = list(dict.fromkeys(row["function"] for row in proof["obligations"]))
+            self.assertEqual(first_occurrence, ["mix", "pair", "calculate"])
+            for arguments in ([0, 0], [17, 29], [(1 << 32) - 1, 1]):
+                self.assertEqual(observe(original, "calculate", arguments),
+                                 observe(candidate, "calculate", arguments))
+            changed = deepcopy(original)
+            changed["functions"][2]["blocks"][0]["ops"][0]["op"] = "int.sub.checked"
+            self.assertEqual(verify_optimization(original, changed)["status"], "rejected")
+
+    def test_resource_relations_are_separate_and_scalar_recursion_remains_outside(self):
+        from hepta.hia_optimization import RESOURCE_V89_PROFILE
+        for version in (8, 9):
+            for document in (modern(resource_program(), version), modern(choose_loan(), version)):
+                verify_program(document)
+                proof = verify_optimization(document, document)
+                self.assertEqual(proof["status"], "verified", proof)
+                self.assertEqual(proof["profile"], RESOURCE_V89_PROFILE)
+                self.assertNotEqual(proof["profile"], SCALAR_CFG_PROFILE)
+                self.assertFalse(proof["claims"]["resource_operation_rewrites_proved"])
+            recursive = modern(m(f("calculate", [("a", "u32")], ["u32"], [], [
+                b("entry", [("a", "u32")], [
+                    i("call", ["a"], [("r", "u32")], function="calculate")], ret("r"))])), version)
+            verify_program(recursive)
+            proof = verify_optimization(recursive, recursive)
+            self.assertEqual(proof["status"], "unknown")
+            self.assertIn("acyclic scalar call graph", proof["reason"])
+        word = modern(m(f("word", [], ["u64"], ["alloc", "read", "write", "trap"], [
+            b("entry", [], [c("size", "usize", 8), c("index", "usize", 0), c("value", "u64", 123),
+                i("buffer.new", ["size"], [("owner", "buffer")]),
+                i("borrow.mut", ["owner"], [("view", "mutbuf")]),
+                i("buffer.store.u64.le", ["view", "index", "value"]),
+                i("buffer.load.u64.le", ["view", "index"], [("result", "u64")]),
+                i("loan.end", ["view"]), i("owner.drop", ["owner"]),
+            ], ret("result"))])), 9)
+        self.assertEqual(observe(word, "word", [])[1], [123])
+        proof = verify_optimization(word, word)
+        self.assertEqual(proof["status"], "verified", proof)
+        self.assertEqual(proof["profile"], RESOURCE_V89_PROFILE)
+        self.assertTrue(proof["claims"]["word_memory_model_relations_checked"])
+
+    def test_versions_effects_and_return_contracts_are_checked_before_proof(self):
+        self.assertEqual(verify_optimization(affine(8), affine(9))["status"], "unknown")
+        changed_effects = affine(9)
+        changed_effects["functions"][0]["effects"].append("read")
+        verify_program(changed_effects)
+        self.assertEqual(verify_optimization(changed_effects, changed_effects)["status"], "unknown")
+        invalid_loan = affine(9)
+        invalid_loan["functions"][0]["return_loans"] = ["a"]
+        self.assertEqual(verify_optimization(invalid_loan, invalid_loan)["status"], "rejected")
+        legacy = arithmetic()
+        self.assertEqual(verify_optimization(legacy, legacy)["profile"], RESOURCE_CFG_PROFILE)
+        metadata = {row["profile"]: row for row in optimization_profiles()}
+        self.assertEqual(metadata[SCALAR_CFG_PROFILE]["resource_types"], [])
+        self.assertEqual(metadata[SCALAR_CFG_PROFILE]["effects"], ["trap"])
+        self.assertTrue(metadata[SCALAR_CFG_PROFILE]["calls"]["acyclic"])
+
+    def test_solver_budget_is_still_required_for_modern_admission(self):
+        document = affine(9)
+        for change, expected in (({"timeout_ms": 0}, "timeout"),
+                                 ({"max_scalar_operations": 0}, "unknown"),
+                                 ({"max_obligations": 0}, "unknown")):
+            proof = verify_optimization(document, document, {**DEFAULT_POLICY, **change})
+            self.assertEqual(proof["status"], expected)
+            self.assertNotIn("scalar_only_cfg_composition_checked", proof["claims"])
+
+
+_NATIVE = (z3 is not None and platform.system() == "Linux"
+           and platform.machine().lower() in {"x86_64", "amd64"} and shutil.which("ld"))
+
+
+@unittest.skipUnless(_NATIVE, "Linux x86-64, GNU ld and pinned Z3 are required")
+class OptimizedDirectBuildTests(unittest.TestCase):
+    def test_object_build_uses_direct_encoder_and_exact_proved_core(self):
+        document = affine(9)
+        candidate, _ = fold_constants(document)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "result.o"
+            with patch("hepta.hia_program_llvm.build_program_native", side_effect=AssertionError("LLVM compilation")), \
+                 patch("hepta.hia_program_native._run_logged", side_effect=AssertionError("external command")):
+                report = build_optimized_direct(document, candidate, path)
+            self.assertEqual(path.read_bytes()[:4], b"\x7fELF")
+            self.assertEqual(report["native"]["core_sha256"], report["verification"]["candidate_sha256"])
+            self.assertEqual(report["binding"]["artifact_sha256"], sha256(path.read_bytes()).hexdigest())
+            self.assertEqual(report["binding"]["object_sha256"], report["binding"]["artifact_sha256"])
+            self.assertIsNone(report["native"]["toolchain"])
+            self.assertFalse(report["claims"]["llvm_codegen_used"])
+            self.assertFalse(report["claims"]["backend_refinement_proved"])
+            self.assertFalse(report["claims"]["independent_final_image_refinement_checked"])
+
+    def test_real_unsigned_images_get_independent_all_input_validation(self):
+        for version in (8, 9):
+            document = affine(version)
+            candidate, _ = fold_constants(document)
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "result.so"
+                report = build_optimized_direct(document, candidate, path, kind="shared",
+                                                machine_validation="safe-core")
+                self.assertTrue(report["claims"]["independent_final_image_refinement_checked"])
+                self.assertTrue(report["machine_validation"]["complete"])
+                self.assertEqual(report["machine_validation"]["status"], "smt_validated")
+                self.assertFalse(report["machine_validation"]["checker"]["producer_reemission_used"])
+                self.assertEqual(report["machine_validation"]["core_sha256"], report["verification"]["candidate_sha256"])
+                self.assertEqual(report["machine_validation"]["subject"]["object_sha256"],
+                                 report["binding"]["object_sha256"])
+                self.assertEqual(report["machine_validation"]["subject"]["final_image_sha256"],
+                                 report["binding"]["artifact_sha256"])
+                self.assertEqual(report["native"]["toolchain"]["role"], "link_generated_object_only")
+                self.assertEqual(report["binding"]["artifact_sha256"], sha256(path.read_bytes()).hexdigest())
+                function = ctypes.CDLL(str(path)).calculate
+                function.argtypes, function.restype = [ctypes.c_uint32], ctypes.c_uint32
+                for argument in (0, 1, (1 << 32) - 43, (1 << 32) - 1):
+                    self.assertEqual(function(argument), observe(document, "calculate", [argument])[1][0])
+
+    def test_signed_and_call_dag_direct_execution_keep_machine_proof_boundary(self):
+        programs = [(affine(9, "i32"), [ctypes.c_int32], ctypes.c_int32,
+                     [[-(1 << 31)], [-42], [0], [(1 << 31) - 1]]),
+                    (scalar_calls(8), [ctypes.c_uint32, ctypes.c_uint32], ctypes.c_uint32,
+                     [[0, 0], [17, 29], [123456, 7]])]
+        for document, parameters, result, arguments in programs:
+            candidate = deepcopy(document)
+            if len(document["functions"]) == 1:
+                candidate, _ = fold_constants(document)
+            else:
+                candidate["functions"][2]["blocks"][0]["ops"][0]["args"].reverse()
+            with tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "result.so"
+                report = build_optimized_direct(document, candidate, path, kind="shared")
+                self.assertIsNone(report["machine_validation"])
+                self.assertFalse(report["claims"]["backend_refinement_proved"])
+                function = ctypes.CDLL(str(path)).calculate
+                function.argtypes, function.restype = parameters, result
+                for args in arguments:
+                    self.assertEqual(function(*args), observe(document, "calculate", args)[1][0])
+
+    def test_required_machine_validation_and_failed_core_proof_never_publish(self):
+        with tempfile.TemporaryDirectory() as directory:
+            signed = affine(9, "i32")
+            candidate, _ = fold_constants(signed)
+            path = Path(directory) / "unsupported.so"
+            with self.assertRaisesRegex(OptimizationRejected, "final-image validation did not qualify"):
+                build_optimized_direct(signed, candidate, path, kind="shared", machine_validation="safe-core")
+            self.assertFalse(path.exists())
+            self.assertEqual(list(Path(directory).iterdir()), [])
+            changed = candidate.as_dict()
+            changed["functions"][0]["blocks"][0]["ops"][-1]["op"] = "int.sub.wrap"
+            with self.assertRaisesRegex(OptimizationRejected, "NOT_VERIFIED"):
+                build_optimized_direct(signed, changed, path, kind="shared")
+            self.assertFalse(path.exists())
+            with self.assertRaisesRegex(OptimizationRejected, "DIRECT_TARGET"):
+                build_optimized_direct(signed, candidate, path,
+                    policy={**DEFAULT_POLICY, "target": "aarch64-unknown-linux-gnu"})
+            self.assertFalse(path.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

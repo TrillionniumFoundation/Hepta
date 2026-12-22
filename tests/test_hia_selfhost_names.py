@@ -11,6 +11,21 @@ from tools.hia_selfhost_names import (cases, independent_reference, name_hash,
 
 
 class SelfhostFunctionNameTests(unittest.TestCase):
+    def test_output_profile_preserves_both_accepted_schemas_and_complete_body(self):
+        from tools.hia_selfhost_names import profile_source
+        body = b"fn marker()\n  v8 selfhost\nend\n"
+        for schema in (b"hepta.hia.program.v8", b"hepta.hia.program.v9"):
+            original = b"hia-asm.v1 " + schema + b" selfhost\n" + body
+            for label in ("selfhost_elf", "selfhost_exec", "Compiler_original"):
+                self.assertEqual(profile_source(original, label),
+                    b"hia-asm.v1 " + schema + b" " + label.encode() + b"\n" + body)
+        for header in (b"hia-asm.v1 hepta.hia.program.v7 selfhost",
+                       b"hia-asm.v1 hepta.hia.program.v90 selfhost",
+                       b"hia-asm.v1  hepta.hia.program.v9 selfhost",
+                       b"hia-asm.v1 hepta.hia.program.v9 selfhost extra"):
+            with self.subTest(header=header), self.assertRaises(ValueError):
+                profile_source(header + b"\n" + body, "selfhost_exec")
+
     def test_equal_hash_names_have_distinct_runtime_functions_and_results(self):
         self.assertEqual(name_hash('aaB'), name_hash('aba'))
         rows = [r for r in cases() if r['program'] == 'equal-hash-distinct-functions']

@@ -136,7 +136,8 @@ class CoreJsonCliNativeTests(unittest.TestCase):
         echo['module']='selfhost_exec'
         echo_assembly=render_assembly(echo).encode()
         assert vm_export_render(echo,2)==(len(echo_assembly),echo_assembly)
-        cls.exec_sources = [s.replace(b'v8 selfhost\n',b'v8 selfhost_exec\n',1)
+        from tools.hia_selfhost_names import profile_source
+        cls.exec_sources = [profile_source(s, 'selfhost_exec')
                             for s in (cls.original,cls.modified)]
         cls.exec_wires = [json.dumps(assemble_program(s).as_dict(),separators=(',',':')).encode()
                           for s in cls.exec_sources]
@@ -177,18 +178,17 @@ class CoreJsonCliNativeTests(unittest.TestCase):
         if status: self.assertEqual(result.stdout,b'')
         return result.stdout
 
-    def assert_selfhost_exec_trace(self, trace):
-        text = trace.read_text()
-        calls = re.findall(r'^([a-z0-9_]+)\(',text,re.MULTILINE)
-        self.assertEqual(set(calls),{'execve','prctl','mmap','read','write','exit'})
-        self.assertEqual(calls.count('execve'),1)
-        # The executable entry clears and reads back dumpability before mmap
-        # or input reads. Keep both successful policy calls mandatory.
-        self.assertEqual(calls[:3],['execve','prctl','prctl'])
-        policies = re.findall(r'^prctl\(.*$',text,re.MULTILINE)
-        self.assertEqual(len(policies),2)
-        self.assertRegex(policies[0],r'^prctl\(PR_SET_DUMPABLE, (?:SUID_DUMP_DISABLE|0)\)\s+= 0$')
-        self.assertRegex(policies[1],r'^prctl\(PR_GET_DUMPABLE\)\s+= 0(?: \(SUID_DUMP_DISABLE\))?$')
+    def assert_exec_trace(self, trace):
+        calls = re.findall(r'^([a-z0-9_]+)\(', trace, re.MULTILINE)
+        self.assertEqual(set(calls), {'execve', 'prctl', 'mmap', 'read', 'write', 'exit'})
+        self.assertEqual(calls.count('execve'), 1)
+        self.assertEqual(calls.count('prctl'), 2)
+        self.assertEqual(calls[:3], ['execve', 'prctl', 'prctl'])
+        controls = re.findall(r'^prctl\(.*$', trace, re.MULTILINE)
+        self.assertRegex(controls[0],
+            r'^prctl\(PR_SET_DUMPABLE, (?:SUID_DUMP_DISABLE|0)\)\s+= 0$')
+        self.assertRegex(controls[1],
+            r'^prctl\(PR_GET_DUMPABLE\)\s+= 0(?: \(SUID_DUMP_DISABLE\))?$')
 
     def test_native_packer_exact_layout_and_atomic_frame_refusals(self):
         for i,data in enumerate((b'',bytes(32),frame(b'',b'\xc3'),frame(b'\xc3',b''),
@@ -318,7 +318,7 @@ class CoreJsonCliNativeTests(unittest.TestCase):
                     'stdout_path':str(stdout),'returncode':process.returncode,'stderr_hex':process.stderr.hex()})
                 self.assertEqual((process.returncode,process.stderr),(0,b''))
                 if generation==2:
-                    self.assert_selfhost_exec_trace(trace)
+                    self.assert_exec_trace(trace.read_text())
                 generations.append(process.stdout)
             self.assertEqual(generations[1],generations[2])
             if index==0:self.assertEqual(generations[0],generations[1])
@@ -342,7 +342,7 @@ class CoreJsonCliNativeTests(unittest.TestCase):
         process=subprocess.run(['/usr/bin/strace','-qq','-o',str(trace),str(executable)],
             input=b'Z',capture_output=True,timeout=15)
         self.assertEqual((process.returncode,process.stdout,process.stderr),(0,b'Z',b''))
-        self.assert_selfhost_exec_trace(trace)
+        self.assert_exec_trace(trace.read_text())
         for profile in (0,1):self.run_cli(json.dumps(value).encode(),2,profile=profile)
         for candidate in (self.sample,{**value,'module':'selfhost_elf'},
                           {**value,'exports':[]},self.export_documents[0]):

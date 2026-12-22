@@ -43,7 +43,7 @@ MODELS = (
      "a48da5a34b71bbb1657adc79a28463a2a442c093daf93444a89206b9b37242a7"),
     ("HiaObservedMemoryEvents", "formal/selected/HiaObservedMemoryEvents.lean",
      ("HiaObservedResourceHeap", "HiaCountedControlBindings"),
-     "add67b3ae7017f054479b379050036ee59ca961beb051317a062420e7133b439"),
+     "9b5a17452881d37cce2c498c72389ec98ca696472df92dd4649c3f0644f61aaa"),
     ("HiaObservedMemoryWalk", "formal/selected/HiaObservedMemoryWalk.lean", ("HiaObservedMemoryEvents",),
      "711715fcc0bfb322f04855d3b82ef8c87684db113285f03faa786ba4d3c1c065"),
     ("HiaObservedHeapDeterminism", "formal/selected/HiaObservedHeapDeterminism.lean", ("HiaObservedMemoryWalk",),

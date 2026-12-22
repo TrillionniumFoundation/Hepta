@@ -61,5 +61,27 @@ class ObservedMemoryEventTests(unittest.TestCase):
                     memory.export(self.source, self.observations, self.complete, changed)
 
 
+class MemoryChunkCompositionTests(unittest.TestCase):
+    def test_explicit_lookup_preparation_and_later_consumers_share_one_bridge(self):
+        lines = []
+        chunks = memory._Chunks(lines, "events", "E.Event",
+            [["⟨0, .entry⟩"], ["⟨0, .primitive 0 0 none⟩"]])
+        chunks._prepare_lookups()
+        prepared = list(lines)
+        chunks._prepare_lookups()
+        self.assertEqual(lines, prepared)
+        self.assertEqual(chunks.at(1), "events_at_1")
+        self.assertEqual(lines[:len(prepared)], prepared)
+        self.assertEqual(sum(line.startswith("theorem events_prefix_1_lookup_right ")
+                             for line in lines), 1)
+        self.assertEqual(sum(line.startswith("theorem events_prefix_2_lookup_right ")
+                             for line in lines), 1)
+        self.assertEqual(sum(line.startswith("theorem events_lookup ")
+                             for line in lines), 1)
+        emitted = list(lines)
+        self.assertEqual(chunks.at(1), "events_at_1")
+        self.assertEqual(lines, emitted)
+
+
 if __name__ == "__main__":
     unittest.main()

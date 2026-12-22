@@ -7,6 +7,21 @@ The first defined function retains the existing public borrowed-buffer ABI.
 from __future__ import annotations
 
 
+def profile_source(source, profile):
+    """Change only a qualification source's module label, preserving schema.
+
+    The resulting complete source still passes the ordinary Core/native
+    admission at its caller. This is fixture construction, not acceptance.
+    """
+    first, rest = source.split(b"\n", 1)
+    fields = first.split(b" ")
+    if (len(fields) != 3 or fields[0] != b"hia-asm.v1"
+            or fields[1] not in (b"hepta.hia.program.v8", b"hepta.hia.program.v9")
+            or not fields[2]):
+        raise ValueError("unexpected source header for explicit output profile")
+    return b" ".join((*fields[:2], profile.encode("ascii"))) + b"\n" + rest
+
+
 def _reserved_source():
     text = "def reserved_function(s:readbuf, begin:u64, size:u64) -> u64:\n"
     for name in ("abort", "calloc", "malloc", "free", "memcpy", "memmove", "memset"):
@@ -397,11 +412,21 @@ def _construct_renamed_compiler(source, function_mapping):
     admitting intermediate spelling documents that are never executed.
     The public renamed_compiler keeps its original admission boundaries.
     """
+    from hepta.hia_agent_assembly import _parse_assembly_document
+    return _construct_renamed_compiler_document(_parse_assembly_document(source), function_mapping)
+
+
+def _construct_renamed_compiler_document(doc, function_mapping):
+    """Consume a fresh detached document without granting Core authority.
+
+    independent_reference already admits the canonical compiler. Its detached
+    document avoids parsing that same source again; the exact renderer round
+    trip and the resulting compiler's independent admission remain unchanged.
+    """
     import json
     from hepta.hia_agent_assembly import (
         HIAAssemblyRejected, _parse_assembly_document, _render_assembly_document,
     )
-    doc = _parse_assembly_document(source)
     _rename_function_document(doc, function_mapping)
     _rename_value_document(doc, None)
     _rename_block_document(doc, None)
@@ -740,7 +765,7 @@ def independent_reference():
     alpha = {}
     for label, source in (('original', canonical), ('modified', mutate_compiler(canonical))):
         canonical_core = assemble_program(source)
-        renamed = _construct_renamed_compiler(source, mapping)
+        renamed = _construct_renamed_compiler_document(canonical_core.as_dict(), mapping)
         alpha[label] = {'source': renamed.decode(), 'core_sha256': assemble_program(renamed).sha256,
             'canonical_core_sha256': canonical_core.sha256}
     return {'before_B0': True, 'cases': rows, 'refusals': rejected, 'alpha_compiler': alpha,
@@ -828,7 +853,7 @@ def qualify(directory, compiler, checks, reference, label):
         image, build = compile_stage(compilation, label + '-alpha-R' + str(generation), previous, alpha)
         checks[label + '-alpha-R' + str(generation)] = image.read_bytes() == compiler.read_bytes()
         observations.append(build); previous = image
-    executable_source = alpha.replace(b'v8 selfhost\n', b'v8 selfhost_exec\n', 1)
+    executable_source = profile_source(alpha, 'selfhost_exec')
     executable, build = compile_stage(compilation, label + '-alpha-E1', compiler,
         executable_source, output_extension='.elf')
     observations.append({**build, 'inspection': inspect_executable(executable.read_bytes())})
@@ -842,8 +867,7 @@ def qualify(directory, compiler, checks, reference, label):
     canonical = COMPILER.read_bytes()
     if label == 'modified':
         canonical = mutate_compiler(canonical)
-    module_source = canonical.replace(b'v8 selfhost\n',
-        b'v8 ' + ('Compiler_' + label).encode() + b'\n', 1)
+    module_source = profile_source(canonical, 'Compiler_' + label)
     previous = compiler
     for generation in (1, 2):
         image, build = compile_stage(compilation, label + '-module-R' + str(generation),
@@ -912,7 +936,7 @@ def qualify_entry_layout(directory, compilers):
         restored, receipt = compile_stage(directory, name + '-canonical', second, canonical)
         observations.append(receipt)
         checks[name + '-canonical-reproduction'] = restored.read_bytes() == Path(compiler).read_bytes()
-        executable_source = source.replace(b'v8 selfhost\n', b'v8 selfhost_exec\n', 1)
+        executable_source = profile_source(source, 'selfhost_exec')
         executable, receipt = compile_stage(directory, name + '-E1', second,
                                            executable_source, output_extension='.elf')
         observations.append({**receipt, 'inspection': inspect_executable(executable.read_bytes())})

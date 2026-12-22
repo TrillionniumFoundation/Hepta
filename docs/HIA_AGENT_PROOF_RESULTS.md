@@ -71,7 +71,9 @@ not merely a requested solver version.
 | Core admission | The installed whole-program verifier accepts the exact canonical Core bytes | Soundness of that verifier, behavior relative to a base, native behavior and all external execution assumptions |
 | Canonical Core identity | The exact admitted base and candidate bytes are identical; reflexivity under the same Core model | Model soundness, native execution and termination outside the stated profile |
 | Complete finite domain | All declared-width inputs in the supported pure scalar acyclic domain have equal return status, values, first trap and Core resource observations | Interpreter/model soundness and every native-level property; a partial enumeration is `unknown` |
-| Compositional scalar/effect checking | The pinned structural Core v1-v7 profile discharges all required scalar/effect/trap obligations with the identified solver | Checker/solver soundness, unsupported rewrites, native behavior and VM instruction-tick equality |
+| Compositional scalar/effect checking, primitive v1-v7 | `hia.optimization.scalar-effects.v1-v7.v1` checks scalar/effect/first-trap obligations while preserving whole-module interfaces, CFG and ordered resource/call barriers | Checker/solver soundness, unsupported rewrites, native behavior, termination and VM instruction-tick equality |
+| [Compositional scalar CFG checking, primitive v8/v9](HIA_SCALAR_CFG_OPTIMIZATION_V8_V9.md) | `hia.optimization.scalar-cfg.v8-v9.v1` checks declared-width scalar rewrites, first traps, simultaneous CFG transfers and every body in an unchanged acyclic scalar call graph; structural loops are supported | Checker/solver soundness, resource-bearing values and returned loans, call/CFG rewrites, native behavior, termination and VM instruction-tick equality |
+| [Compositional scalar/resource checking, primitive v8/v9](HIA_V89_COMPOSITIONAL_OPTIMIZATION.md) | `hia.optimization.scalar-resource-relations.v8-v9.v1` checks scalar rewrites under unchanged resource/call barriers and CFG, including exact returned-loan origins, related resource graphs, recursive finite call prefixes and v9 word-memory model obligations | Checker/solver and resource-model soundness, resource/interface rewrites, native behavior, termination and VM instruction-tick equality |
 | Independent scalar-call Core equivalence | Every common typed ABI input normally returns the same complete value in the two exact nontrapping primitive v8/v9 call closures | Checker/solver soundness, baseline specification authority, machine refinement and execution cost; only the explicitly selected scalar-call execution profile admits this method |
 | Explicit machine choices | The exact plan preserves the checked canonical CFG, value lifetimes and path effects relative to canonical lowering | Correctness of canonical lowering, encoder/relocations and actual hardware execution |
 | Canonical lowering refinement | This Agent profile returns `unsupported` | The requested Core-to-machine refinement has not been established |
@@ -86,6 +88,42 @@ invoked explicitly by `lowering_refinement` with a `native_artifact` subject.
 The request must name the exact artifact and its build receipt. Its method is
 `independent_safe_core_machine_validation`; canonical-lowering requests still
 return `unsupported`, and plan conclusions retain their conditional scope.
+
+### Compositional optimization profiles and backend boundaries
+
+The three compositional profiles are separate admissions selected from both
+actual verified programs. The [profile descriptions in the checker](../hepta/hia_optimization.py)
+retain the legacy primitive v1-v7 resource boundary; the
+[scalar CFG guide](HIA_SCALAR_CFG_OPTIMIZATION_V8_V9.md) and
+[resource relation guide](HIA_V89_COMPOSITIONAL_OPTIMIZATION.md) describe the two
+explicit primitive v8/v9 profiles. Changing a schema header or rewriting a
+retained receipt cannot qualify a different profile. Composite lowering is
+outside both modern profiles.
+
+The scalar CFG profile allows scalar trap effects and requires null
+returned-loan contracts and an acyclic call graph. Its scalar encodings check
+wrapping and checked overflow, signedness, casts and the first specified trap.
+The modern resource profile preserves the complete interfaces, formal loan
+origins, ordered effects and releases, and allocation-attempt order. Its call
+relation covers finite completed recursive call trees without assuming
+termination. Valid changes to a loan origin or resource barrier remain outside
+this scalar-rewrite relation; invalid programs fail ordinary Core admission.
+
+The v9 word-memory obligations establish the modeled full-u64 range, byte-order
+and failed-store relation for unchanged word operations. They are replayed
+within the same request budget and do not establish LLVM implementation or
+final-machine correctness. The LLVM build path binds the exact candidate,
+target, kind, profile and final bytes, with
+`backend_refinement_proved: false`. Its compiler, linker, loader and hardware
+assumptions remain explicit.
+
+The direct scalar build path separately offers
+`machine_validation="safe-core"` for a shared x86-64 artifact within the
+existing unsigned, acyclic, single-function final-ELF model. The default
+`machine_validation="none"` leaves that obligation open. Neither the direct
+build binding nor its optional narrow machine check broadens the Agent's
+independent-native-refinement domain below, or proves a general resource,
+recursive-call or whole-language backend relation.
 
 ## Requesting independent native refinement
 

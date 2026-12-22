@@ -19,6 +19,8 @@ from .hia_schema import SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, supports_fea
 
 ASSEMBLY_SCHEMA = "hepta.hia.agent-assembly.v1"
 WIRE_HEADER = "hia-asm.v1"
+AUTHORING_HEADER = "hia-asm.v2"
+WIRE_HEADERS = (WIRE_HEADER, AUTHORING_HEADER)
 CORE_SCHEMAS = frozenset({SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9})
 MAX_SOURCE_BYTES = 1024 * 1024
 MAX_LINES = 16384
@@ -32,13 +34,15 @@ MAX_ATTRIBUTE_DEPTH = 16
 
 _NAME = r"[A-Za-z_][A-Za-z_0-9]{0,127}"
 _OPCODE = r"[A-Za-z_][A-Za-z_0-9.]{0,127}"
-_HEADER = re.compile(rf"{re.escape(WIRE_HEADER)}\s+(\S+)\s+({_NAME})")
+_HEADER = re.compile(rf"(?:{re.escape(WIRE_HEADER)}|{re.escape(AUTHORING_HEADER)})\s+(\S+)\s+({_NAME})")
 _FUNCTION = re.compile(
     rf"fn\s+({_NAME})\(([^()]*)\)\s*->\s*\(([^()]*)\)"
     rf"\s+effects\(([^()]*)\)\s+entry\(({_NAME})\)"
     rf"(?:\s+return_loans\(([^()]*)\))?")
 _BLOCK = re.compile(rf"block\s+({_NAME})\(([^()]*)\)")
 _INSTRUCTION = re.compile(rf"([^=]+)\s*=\s*({_OPCODE})\(([^()]*)\)(?:\s+(.*))?")
+_SHORT_CONST = re.compile(r"([^=]+)\s*=\s*const\s+(-?[0-9]+|true|false|null)")
+_SHORT_CALL = re.compile(rf"([^=]+)\s*=\s*call\s+({_NAME})\(([^()]*)\)")
 _RETURN = re.compile(r"ret\(([^()]*)\)")
 _JUMP = re.compile(rf"jump\s+({_NAME})\(([^()]*)\)")
 _BRANCH = re.compile(rf"branch\s+({_NAME})\s+({_NAME})\(([^()]*)\)\s+({_NAME})\(([^()]*)\)")
@@ -46,11 +50,103 @@ _TRAP = re.compile(rf"trap\s+({_NAME})")
 _SOURCE_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufeff]")
 
 
+def assembly_language_profile():
+    """Detached syntax metadata; parser and Core checks retain authority."""
+    return {
+        "schema": "hepta.hia.assembly-language-profile.v1",
+        "canonical_header": WIRE_HEADER, "accepted_headers": list(WIRE_HEADERS),
+        "v1_grammar_preserved": True,
+        "v2_conveniences": ["hash comments outside strings", "entry block (*)", "typed const literal", "typed call callee(arguments)"],
+        "convenience_lowering": "deterministic syntax expansion to the same explicit Core",
+        "selfhost_compiler_text_input": "canonical hia-asm.v1 after public frontend admission",
+        "core_schemas": sorted(CORE_SCHEMAS), "parameter_types": "explicit",
+        "integer_overflow": "explicit opcode or cast mode",
+        "ownership_and_release": "explicit operations",
+        "effects": "explicit function declaration and checked call propagation",
+        "return_loans": "explicit formal-name/null origins in v8/v9",
+        "canonical_renderer": "hepta.hia_agent_assembly.render_assembly",
+        "canonical_core_authority": "hepta.hia_program.verify_program",
+        "semantic_context_inference": False,
+        "source_map_api": "hepta.hia_agent_assembly.assemble_program_with_map",
+        "surface_rules": {
+            "header": _HEADER.pattern, "function": _FUNCTION.pattern,
+            "block": _BLOCK.pattern, "instruction": _INSTRUCTION.pattern,
+            "return": _RETURN.pattern, "jump": _JUMP.pattern,
+            "branch": _BRANCH.pattern, "trap": _TRAP.pattern,
+            "v2_const": _SHORT_CONST.pattern, "v2_call": _SHORT_CALL.pattern},
+        "surface_rule_scope": "lexical recognizers; parser state and Core admission remain mandatory",
+        "syntax_limits": {"source_bytes": MAX_SOURCE_BYTES, "lines": MAX_LINES,
+            "line_bytes": MAX_LINE_BYTES, "functions": MAX_FUNCTIONS,
+            "blocks": MAX_BLOCKS, "operations": MAX_OPERATIONS,
+            "list_items": MAX_LIST_ITEMS, "attribute_depth": MAX_ATTRIBUTE_DEPTH},
+        "max_source_bytes": MAX_SOURCE_BYTES, "max_lines": MAX_LINES,
+    }
+
+
+def probe_assembly_header(source):
+    """Separate an explicit assembly marker from a recognized header version.
+
+    This selects a parser, not an admitted version. Unknown markers must reach
+    the assembly syntax refusal. Leading comments still qualify only for v2.
+    JSON retains its own input limits.
+    """
+    result = {"assembly_marked": False, "accepted_header": None}
+    raw = source.encode("utf-8") if type(source) is str else source
+    if type(raw) is not bytes:
+        return result
+    leading_comments = False
+    for row in raw.split(b"\n"):
+        row = row.strip(b" \t\r")
+        if not row:
+            continue
+        if row.startswith(b"#"):
+            leading_comments = True
+            continue
+        result["assembly_marked"] = row.startswith(b"hia-asm.")
+        for header in WIRE_HEADERS:
+            prefix = header.encode("ascii")
+            if row.startswith(prefix):
+                try:
+                    tail = row[len(prefix):].decode("utf-8")
+                except UnicodeError:
+                    return result
+                if (not tail or tail[0].isspace()) and not (leading_comments and header == WIRE_HEADER):
+                    result["accepted_header"] = header
+                    return result
+        return result
+    return result
+
+
+def declared_assembly_header(source):
+    """Return only a recognized version; unknown markers grant no admission."""
+    return probe_assembly_header(source)["accepted_header"]
+
+
+def _without_comment(line):
+    quoted = escaped = False
+    for index, char in enumerate(line):
+        if quoted:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                quoted = False
+        elif char == '"':
+            quoted = True
+        elif char == "#":
+            return line[:index].rstrip(" \t")
+    return line
+
+
 class HIAAssemblyRejected(HIAProgramRejected):
     """A bounded syntax/representation refusal or the original Core refusal."""
 
     def __init__(self, message, code="E_HIA_ASSEMBLY", *, line=None, phase="syntax"):
         self.line = line
+        self.column = None
+        self.source_span = None
+        self.related_locations = []
         self.phase = phase
         super().__init__((f"line {line}: " if line is not None else "") + message, code)
 
@@ -157,7 +253,7 @@ def _attrs(value, line):
     return attrs
 
 
-def _parse_assembly_document(source: str | bytes) -> dict:
+def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
     """Construct a fresh syntax document without granting Core authority.
 
     The same source, syntax and attribute bounds apply. The returned mutable
@@ -166,18 +262,61 @@ def _parse_assembly_document(source: str | bytes) -> dict:
     No parsed document, VerifiedProgram or admission result is cached.
     """
     _, lines = _source(source)
+    authoring = declared_assembly_header(source) == AUTHORING_HEADER
     document = None
     function = block = None
     blocks = operations = 0
+    byte_offset = 0
     for number, raw in enumerate(lines, 1):
         line = raw.removesuffix("\r").strip(" \t")
+        if authoring:
+            line = _without_comment(line)
+        line_offset = byte_offset
+        byte_offset += len(raw.encode("utf-8")) + 1
+
+        def mark(path, kind, *, match=None, group=0, value=None, start=None, end=None):
+            if locations is None:
+                return
+            indent = len(raw) - len(raw.lstrip(" \t"))
+            begin = indent + (match.start(group) if match is not None else 0) if start is None else start
+            finish = indent + (match.end(group) if match is not None else len(line)) if end is None else end
+            row = {"path": path, "kind": kind, "line": number, "column": begin + 1,
+                   "end_line": number, "end_column": finish + 1,
+                   "byte_start": line_offset + len(raw[:begin].encode("utf-8")),
+                   "byte_end": line_offset + len(raw[:finish].encode("utf-8"))}
+            if function is not None:
+                row["function"] = function["name"]
+            if block is not None:
+                row["block"] = block["id"]
+            if value is not None:
+                row["value"] = value
+            locations.append(row)
+
+        def mark_parameters(path, match, group):
+            if locations is None:
+                return
+            indent = len(raw) - len(raw.lstrip(" \t"))
+            for index, item in enumerate(re.finditer(rf"({_NAME})\s*:\s*({_NAME})", match[group])):
+                begin = indent + match.start(group) + item.start(1)
+                end = indent + match.start(group) + item.end(1)
+                mark(path + "/" + str(index), "value_definition", value=item[1], start=begin, end=end)
+
+        def mark_names(path, match, group):
+            if locations is None:
+                return
+            indent = len(raw) - len(raw.lstrip(" \t"))
+            for index, item in enumerate(re.finditer(_NAME, match[group])):
+                begin = indent + match.start(group) + item.start()
+                end = indent + match.start(group) + item.end()
+                mark(path + "/" + str(index), "value_use", value=item[0], start=begin, end=end)
         if not line:
             continue
         if document is None:
             match = _HEADER.fullmatch(line)
             if match is None or match[1] not in CORE_SCHEMAS:
-                _reject("expected hia-asm.v1, explicit primitive v6/v7/v8/v9 schema, and module", line=number)
+                _reject("expected explicit hia-asm.v1/v2, primitive v6/v7/v8/v9 schema, and module", line=number)
             document = {"schema": match[1], "module": match[2], "functions": []}
+            mark("/module", "module", match=match, group=2, value=match[2])
             continue
         if function is None:
             exports = re.fullmatch(r"exports\(([^()]*)\)", line)
@@ -185,6 +324,7 @@ def _parse_assembly_document(source: str | bytes) -> dict:
                 if "exports" in document or document["functions"]:
                     _reject("exports may occur once, before all functions", line=number)
                 document["exports"] = _names(exports[1], number)
+                mark("/exports", "exports", match=exports)
                 continue
             match = _FUNCTION.fullmatch(line)
             if match is None:
@@ -209,6 +349,16 @@ def _parse_assembly_document(source: str | bytes) -> dict:
                 function["return_loans"] = origins
             document["functions"].append(function)
             block = None
+            function_path = "/functions/" + str(len(document["functions"]) - 1)
+            mark(function_path, "function", match=match)
+            mark_parameters(function_path + "/params", match, 2)
+            if match[6] is not None and locations is not None:
+                indent = len(raw) - len(raw.lstrip(" \t"))
+                for index, item in enumerate(re.finditer(rf'"({_NAME})"|null', match[6])):
+                    begin = indent + match.start(6) + item.start(1 if item[1] else 0)
+                    end = indent + match.start(6) + item.end(1 if item[1] else 0)
+                    mark(function_path + "/return_loans/" + str(index), "returned_loan_origin",
+                         value=item[1], start=begin, end=end)
             continue
         if line == "end":
             if block is None or "term" not in block:
@@ -222,21 +372,63 @@ def _parse_assembly_document(source: str | bytes) -> dict:
             blocks += 1
             if blocks > MAX_BLOCKS:
                 _reject("block inventory exceeds budget", line=number, limit=True)
-            block = {"id": match[1], "params": _parameters(match[2], number), "ops": []}
+            abbreviated = authoring and match[2].strip() == "*"
+            if abbreviated and match[1] != function["entry"]:
+                _reject("(*) is permitted only on the explicitly named entry block", line=number)
+            params = [dict(p) for p in function["params"]] if abbreviated else _parameters(match[2], number)
+            block = {"id": match[1], "params": params, "ops": []}
             function["blocks"].append(block)
+            block_path = function_path + "/blocks/" + str(len(function["blocks"]) - 1)
+            mark(block_path, "block", match=match)
+            mark_parameters(block_path + "/params", match, 2)
+            if abbreviated:
+                for index, parameter in enumerate(params):
+                    mark(block_path + "/params/" + str(index), "expanded_value_definition",
+                         match=match, group=2, value=parameter["name"])
+                    if locations is not None:
+                        locations[-1]["origin_path"] = function_path + "/params/" + str(index)
             continue
         if block is None or "term" in block:
             _reject("expected block header or function end", line=number)
         if match := _RETURN.fullmatch(line):
             block["term"] = {"op": "ret", "values": _names(match[1], number)}
+            mark_names(block_path + "/term/values", match, 1)
         elif match := _JUMP.fullmatch(line):
             block["term"] = {"op": "jump", "target": match[1], "args": _names(match[2], number)}
+            mark(block_path + "/term/target", "block_reference", match=match, group=1, value=match[1])
+            mark_names(block_path + "/term/args", match, 2)
         elif match := _BRANCH.fullmatch(line):
             block["term"] = {"op": "branch", "cond": match[1],
                              "then": {"target": match[2], "args": _names(match[3], number)},
                              "else": {"target": match[4], "args": _names(match[5], number)}}
+            mark(block_path + "/term/cond", "value_use", match=match, group=1, value=match[1])
+            for arm, target_group, args_group in (("then", 2, 3), ("else", 4, 5)):
+                mark(block_path + "/term/" + arm + "/target", "block_reference",
+                     match=match, group=target_group, value=match[target_group])
+                mark_names(block_path + "/term/" + arm + "/args", match, args_group)
         elif match := _TRAP.fullmatch(line):
             block["term"] = {"op": "trap", "code": match[1]}
+        elif authoring and (match := _SHORT_CONST.fullmatch(line)):
+            operations += 1
+            if operations > MAX_OPERATIONS:
+                _reject("operation inventory exceeds budget", line=number, limit=True)
+            block["ops"].append({"op": "const", "args": [],
+                "out": _parameters(match[1], number), "attrs": _attrs('{"value":' + match[2] + '}', number)})
+            operation_path = block_path + "/ops/" + str(len(block["ops"]) - 1)
+            mark(operation_path, "instruction", match=match)
+            mark_parameters(operation_path + "/out", match, 1)
+        elif authoring and (match := _SHORT_CALL.fullmatch(line)):
+            operations += 1
+            if operations > MAX_OPERATIONS:
+                _reject("operation inventory exceeds budget", line=number, limit=True)
+            block["ops"].append({"op": "call", "args": _names(match[3], number),
+                "out": [] if match[1].strip() == "_" else _parameters(match[1], number),
+                "attrs": {"function": match[2]}})
+            operation_path = block_path + "/ops/" + str(len(block["ops"]) - 1)
+            mark(operation_path, "instruction", match=match)
+            mark_parameters(operation_path + "/out", match, 1)
+            mark_names(operation_path + "/args", match, 3)
+            mark(operation_path + "/attrs/function", "function_reference", match=match, group=2, value=match[2])
         elif match := _INSTRUCTION.fullmatch(line):
             operations += 1
             if operations > MAX_OPERATIONS:
@@ -244,29 +436,56 @@ def _parse_assembly_document(source: str | bytes) -> dict:
             block["ops"].append({"op": match[2], "args": _names(match[3], number),
                                  "out": [] if match[1].strip() == "_" else _parameters(match[1], number),
                                  "attrs": _attrs(match[4], number)})
+            operation_path = block_path + "/ops/" + str(len(block["ops"]) - 1)
+            mark(operation_path, "instruction", match=match)
+            mark_parameters(operation_path + "/out", match, 1)
+            mark_names(operation_path + "/args", match, 3)
+            if match[4] is not None:
+                mark(operation_path + "/attrs", "attributes", match=match, group=4)
         else:
             _reject("expected typed instruction or explicit terminator", line=number)
+        if "term" in block:
+            mark(block_path + "/term", "terminator", match=match)
     if document is None:
         _reject("missing assembly header")
     if function is not None:
         _reject("unterminated function; explicit end required", line=len(lines))
+    if authoring:
+        _source(_render_assembly_document(document))
     return document
 
 
-def assemble_program(source: str | bytes) -> VerifiedProgram:
-    """Translate explicit assembly to Core and reverify the entire program.
+def assemble_program(source: str | bytes, *, source_name="<memory>") -> VerifiedProgram:
+    """Translate assembly and preserve the original parser/Core refusal location."""
+    from .hia_diagnostics import bind_assembly_diagnostic
+    from .hia_source_map import _source_name
+    source_name = _source_name(source_name)
+    raw = None
+    try:
+        raw, _ = _source(source)
+        document = _parse_assembly_document(raw)
+        return _admit_assembly_document(document, raw, source_name=source_name)
+    except HIAAssemblyRejected as exc:
+        if getattr(exc, "source_name", None) is None:
+            bind_assembly_diagnostic(exc, raw, source_name)
+        raise
 
-    v6/v7/v8 are the text targets. Historical schemas require their existing
-    explicit adapters, and nominal layouts require their existing elaborator.
-    """
-    document = _parse_assembly_document(source)
+
+def _admit_assembly_document(document, source, locations=None, *, source_name="<memory>"):
+    """The shared admission boundary for ordinary and source-mapped assembly."""
     try:
         return verify_program(document)
     except HIAProgramRejected as exc:
-        # Core errors are kept as Core errors. An absent location is honest:
-        # assigning a guessed syntax line would misidentify cross-block errors.
-        raise HIAAssemblyRejected(str(exc).removeprefix(exc.code + ": "), exc.code,
-                                  phase="core_verification") from exc
+        from .hia_diagnostics import bind_assembly_diagnostic
+        failure = HIAAssemblyRejected(str(exc).removeprefix(exc.code + ": "), exc.code,
+                                      phase="core_verification")
+        failure.location = exc.location
+        failure.related_values = exc.related_values
+        if locations is None and exc.location is not None:
+            locations = []
+            _parse_assembly_document(source, locations=locations)
+        bind_assembly_diagnostic(failure, source, source_name, locations=locations)
+        raise failure from exc
 
 
 def _render_parameters(parameters):
@@ -328,20 +547,51 @@ def render_assembly(document) -> str:
     return rendered
 
 
-def diagnose_assembly(source: str | bytes) -> dict:
-    """Stable Agent diagnostic; accepted syntax/Core grants no native authority."""
-    result = {"schema": "hepta.hia.assembly-diagnostic.v1", "accepted": False,
-              "deployment_authority": False, "safety_certificate": False,
-              "native_artifact_created": False}
+def assemble_program_with_map(source: str | bytes, *, source_name="<memory>"):
+    """Return admitted Core and exact original spans, without changing Core."""
+    from .hia_diagnostics import bind_assembly_diagnostic
+    from .hia_source_map import _source_name, source_map_document
+    source_name = _source_name(source_name)
+    raw, locations = None, []
     try:
         raw, _ = _source(source)
-        result.update(source_sha256=sha256(raw).hexdigest(), source_bytes=len(raw))
-        checked = assemble_program(raw)
+        document = _parse_assembly_document(raw, locations=locations)
+        checked = _admit_assembly_document(document, raw, locations, source_name=source_name)
+    except HIAAssemblyRejected as exc:
+        if getattr(exc, "source_name", None) is None:
+            bind_assembly_diagnostic(exc, raw, source_name, locations=locations)
+        raise
+    return checked, source_map_document(raw, source_name, checked.sha256, locations)
+
+
+def canonicalize_assembly(source: str | bytes) -> dict:
+    """Format/migrate text to v1 while checking exact canonical Core identity."""
+    original = assemble_program(source)
+    text = render_assembly(original)
+    migrated = assemble_program(text)
+    if migrated.canonical_bytes != original.canonical_bytes:
+        raise HIAAssemblyRejected("migration changed canonical Core", "E_HIA_ASSEMBLY_ROUNDTRIP")
+    raw, _ = _source(source)
+    return {"schema": "hepta.hia.assembly-migration.v1", "source_header": declared_assembly_header(raw),
+            "canonical_header": WIRE_HEADER, "source_sha256": sha256(raw).hexdigest(),
+            "canonical_source_sha256": sha256(text.encode()).hexdigest(),
+            "core_sha256": original.sha256, "core_schema": original.as_dict()["schema"],
+            "canonical_core_bytes_equal": True, "implicit_core_version_upgrade": False,
+            "source": text}
+
+
+def diagnose_assembly(source: str | bytes, *, source_name="<memory>", include_source_map=False) -> dict:
+    """Stable source diagnostic; accepted syntax/Core grants no native authority."""
+    from .hia_diagnostics import assembly_rejection
+    try:
+        checked, mapping = assemble_program_with_map(source, source_name=source_name)
     except HIAProgramRejected as exc:
-        result["diagnostic"] = {"code": exc.code, "message": str(exc),
-                                "phase": getattr(exc, "phase", "core_verification"),
-                                "line": getattr(exc, "line", None)}
-        return result
-    result.update(accepted=True, core_sha256=checked.sha256,
-                  core_schema=checked.as_dict()["schema"], diagnostic=None)
+        return assembly_rejection(exc)
+    result = {"schema": "hepta.hia.assembly-diagnostic.v1", "accepted": True,
+              "deployment_authority": False, "safety_certificate": False,
+              "native_artifact_created": False, "diagnostic": None,
+              "source_sha256": mapping["source_sha256"], "source_bytes": mapping["source_bytes"],
+              "core_sha256": checked.sha256, "core_schema": checked.as_dict()["schema"]}
+    if include_source_map:
+        result["source_map"] = mapping
     return result

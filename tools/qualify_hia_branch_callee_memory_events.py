@@ -162,7 +162,8 @@ def qualify(lean, output_directory, *, expected_head=None):
             memory_proof, mm = memory.export(source, observations, cm, hm)
             proof = scalar_full + "\n" + physical_proof + "\n" + memory_proof
             require(len(proof.encode()) <= 2 << 20, "full branch callee case exceeds the original two MiB bound")
-            queries = _queries(proof); require(len(queries) == 228, "branch callee full theorem denominator changed")
+            # Keep the original 228 queries plus all six reviewed memory chunk lemmas.
+            queries = _queries(proof); require(len(queries) == 234, "branch callee full theorem denominator changed")
             proof_path = case / "same-run-branch-callee-chain.lean"
             proof_fact = retain_bytes(proof_path, proof.encode(), retained)
             cm_fact = retain_json(case / "complete-bridge.json", cm, retained)

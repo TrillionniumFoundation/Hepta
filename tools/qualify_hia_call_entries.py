@@ -93,6 +93,26 @@ def negative_controls(proof, basis):
     controls.append(_append_control("omitted-original-call-entry", proof, [],
         [f"example : {group} {stem}_returned_calls := entry_nil"],
         {"omitted_call": call["name"], "original_returned_call_inventory_unchanged": True}))
+
+    # The faster Located proof must still identify the complete ordered anchor
+    # table. Retain every positive declaration and change only this equality;
+    # a locally valid partition of a shorter/reordered table is insufficient.
+    chunks = list(range((sample["original_event_count"] + 31) // 32))
+    nonempty = sorted({row["event"] // 32 for row in physical["effects"]})
+    require(len(nonempty) >= 2, "anchor-chunk controls require two original nonempty chunks")
+    omitted = [index for index in chunks if index != nonempty[0]]
+    reordered = chunks.copy()
+    left, right = nonempty[:2]
+    reordered[left], reordered[right] = reordered[right], reordered[left]
+    for label, changed in (("omitted-original-anchor-chunk", omitted),
+                           ("reordered-original-anchor-chunks", reordered)):
+        values = ", ".join(f"{stem}_anchors_chunk_{index}" for index in changed)
+        target = [f"example : {stem}_anchors =",
+            f"    ([{values}] : List (List HiaObservedMemoryEvents.Anchor)).flatten := by decide +kernel"]
+        controls.append(_append_control(label, proof, [], target,
+            {"original_chunk_indices": chunks, "changed_chunk_indices": changed,
+             "original_event_anchor_action_tables_and_walk_unchanged": True,
+             "complete_original_anchor_equality_still_required": True}))
     return controls
 
 
@@ -145,6 +165,9 @@ def original_module_error_lines(process, raw):
         if not observed:
             continue
         require(not unit["audit"], "entry refusal failed in the final axiom audit")
+        audit_start = unit.get("axiom_audit_start_line")
+        require(audit_start is None or all(line < audit_start for line in observed),
+                "entry refusal failed in the appended axiom audit")
         start, stop = unit["start"], unit["stop"]
         require(modules.digest(raw[start:stop]) == unit["original_sha256"], "entry refusal unit region changed")
         header_lines = len(process["model_regions"]) + int(index > 0)
@@ -183,7 +206,7 @@ def qualify_negatives(lean, directory, source, observations, complete_manifest, 
         path = directory / (control["label"] + ".lean")
         fact = retain_bytes(path, control["source"].encode(), retained)
         if control["label"] == "other-call-entry-with-same-reachable-state":
-            process = kernel_modules.check_case(path)
+            process = kernel_modules.check_case(path, append_audit=True)
             errors, locations = original_module_error_lines(process, path.read_bytes())
         else:
             process = run_lean(lean, path, deadline=overall_deadline)

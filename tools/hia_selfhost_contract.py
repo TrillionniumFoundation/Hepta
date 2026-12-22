@@ -12,12 +12,31 @@ from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
     MAX_FUNCTIONS, MAX_BLOCKS, MAX_RELOCATIONS, RELOCATION_UPPER_BOUND, CORE_BYTES_UPPER_BOUND)
 from tools.hia_mcp_author_closure import SOURCE_FILES as MCP_AUTHOR_SOURCE_FILES
 from tools.hia_native_store_contract import SOURCE_FILES as NATIVE_STORE_SOURCE_FILES
+from hepta.hia_current_module_sources import DIRECTORIES as CURRENT_MODULE_DIRECTORIES, EXTRA as CURRENT_MODULE_FILES
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'tools/generate_hia_language_registry.py',
+    'docs/HIA_LANGUAGE_REGISTRY.json',
+    'docs/HIA_LANGUAGE_REGISTRY.md',
+    'docs/HIA_MCP_SCHEMA_PROJECTION.json',
+    'docs/HIA_MODULE_INTERFACES.md',
+    'docs/HIA_SCALAR_CFG_OPTIMIZATION_V8_V9.md',
+    'docs/HIA_V89_COMPOSITIONAL_OPTIMIZATION.md',
+    'tests/test_hia_optimization_v89.py',
+    'tests/test_hia_optimization_resource_agent.py',
+    'tests/test_hia_v9_interface_context.py',
+    'tests/test_hia_language_registry.py',
+    'tests/test_hia_source_map.py',
+    'tests/test_hia_rejection_diagnostics.py',
+    'tests/test_hia_assembly_v2.py',
+    'tests/test_hia_module_interface.py',
+    'tests/test_hia_optimization_scalar_cfg.py',
+    'tests/test_hia_optimization_scalar_agent.py',
+    'tests/test_hia_optimization_scalar_llvm.py',
     'tools/qualify_hia_selfhost_u32_move.py',
     'tests/test_hia_selfhost_u32_move.py',
     'tools/qualify_hia_source_u32_arithmetic.py',
@@ -445,6 +464,21 @@ SOURCE_FILES = (
     'tests/test_hia_worker_native_helpers.py',
     'docs/HIA_NATIVE_HELPER_WORKER.md',
     'docs/HIA_WORKER_REQUEST_NATIVE.md',
+    'tools/generate_hia_subprocess.py',
+    'tools/hia_subprocess_syscalls.S',
+    'examples/hia_bootstrap/subprocess.hepta',
+    'examples/hia_bootstrap/subprocess_packer.hepta',
+    'tools/hia_release_directory_syscalls.S',
+    'examples/hia_bootstrap/release_directory_policy.hepta',
+    'examples/hia_bootstrap/release_directory_packer.hepta',
+    'tools/build_hia_controller_install_tools.py',
+    'tools/hia_controller_source_compat.py',
+    'tools/hia_controller_policy_sources.py',
+    'tools/generate_hia_controller_install.py',
+    'tools/qualify_hia_controller_install.py',
+    'tools/qualify_hia_controller_install_refusals.py',
+    'tests/test_hia_controller_install_tools.py',
+    'docs/HIA_CONTROLLER_INSTALL_TOOLS.md',
     'tools/generate_hia_release_install.py',
     'tools/hia_release_install_syscalls.S',
     'tools/build_hia_release_install.py',
@@ -1126,7 +1160,9 @@ def bootstrap_source_files(root=ROOT):
     rust_sources = [*shadow.glob("*.rs")]
     for directory in ("src", "tests", "benches", "examples"):
         rust_sources.extend((shadow / directory).rglob("*.rs"))
-    return tuple(sorted(set(SOURCE_FILES) | {
+    current_module_sources = {path.relative_to(root).as_posix()
+        for name in CURRENT_MODULE_DIRECTORIES for path in (root / name).rglob("*.py")}
+    return tuple(sorted(set(SOURCE_FILES) | set(CURRENT_MODULE_FILES) | current_module_sources | {
         p.relative_to(root).as_posix() for p in rust_sources
     } | {
         (shadow / name).relative_to(root).as_posix() for name in ("Cargo.toml", "Cargo.lock")
@@ -2509,7 +2545,7 @@ def support_contract(root=ROOT):
         "target": {"triple": "x86_64-unknown-linux-gnu", "system": "Linux",
                    "isa": "x86-64", "endianness": "little", "pointer_bits": 64},
         "syntax": {"header": "hia-asm.v1", "core": "hepta.hia.program.v8",
-                   "compiler_source_core": "hepta.hia.program.v8",
+                   "compiler_source_core": "hepta.hia.program.v9",
                    "accepted_input_core": ["hepta.hia.program.v8", "hepta.hia.program.v9"],
                    "module": "ASCII [A-Za-z_][A-Za-z_0-9]{0,127}; Core __hia_ prefix rejected; ordinary module labels without explicit exports select flat output",
                    "object_module": "selfhost_elf", "executable_module": "selfhost_exec",
@@ -2640,7 +2676,8 @@ def support_contract(root=ROOT):
              "effects": {"load": ["read", "trap"], "store": ["write", "trap"]},
              "loans": "existing readable / exclusive writable loan guards; no alias or escape relaxation",
              "old_schema": "v8 and earlier reject all four operations",
-             "compiler_source_uses_word_ops": False,
+             "compiler_source_uses_word_ops": True,
+             "compiler_private_word_io": "v9 little-endian reads and complete writes; short writes retain original byte prefixes before bounds trap; private 32-bit helpers unchanged",
              "native_json_frontends_expanded": True,
              "native_json_frontend_scope": ["primitive Core JSON-to-assembly representation",
                  "ordinary pinned selfhost ELF object build with scalar exports",

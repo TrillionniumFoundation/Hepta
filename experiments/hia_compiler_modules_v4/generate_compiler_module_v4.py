@@ -387,7 +387,7 @@ def pseudo_source():
 
 
 def source_program():
-    original = base.source_program()
+    original = base.source_program(byte_word_io=True)
     original_nodes = ast.parse(original).body
     definitions = {node.name: node for node in original_nodes}
     retained = prior.REUSED + ('select_scalar',)

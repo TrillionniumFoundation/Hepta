@@ -5,12 +5,14 @@ resource/call operations. At every effect barrier an independent bit-vector
 encoding proves equal arguments and equal first-trap outcomes for *all* scalar
 inputs; scalar outputs of the barrier are shared symbolic values. This permits
 loops and resource programs without pretending to solve arbitrary equivalence.
+Primitive v8/v9 uses a separate scalar-only profile with checked call DAGs.
+Modern returned loans and word memory use a separate closed resource relation.
 The encoder and Z3 are trusted components, not a proof of the whole compiler.
 Serialized receipts are evidence only. Native admission rechecks actual bytes.
 """
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, deque
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -18,6 +20,9 @@ import tempfile
 import time
 
 from .hia_core_admission_sources import CORE_ADMISSION_SOURCE_FILES
+from .hia_optimization_models import (
+    expected_new_native_profile, resource_model, word_model_obligations,
+)
 from .hia_program import SCALARS, WIDTHS, HIAProgramRejected, verify_program
 
 
@@ -36,13 +41,168 @@ DEFAULT_POLICY = {"schema": POLICY_SCHEMA, "target": "x86_64-unknown-linux-gnu",
                   "timeout_ms": 5000, "max_scalar_operations": 4096,
                   "max_obligations": 1024, "preconditions": []}
 CHECKER_SOURCE_FILES = tuple(sorted({
-    *CORE_ADMISSION_SOURCE_FILES, "hia_optimization.py", "hia_program_runtime.py",
+    *CORE_ADMISSION_SOURCE_FILES, "hia_optimization.py", "hia_optimization_models.py", "hia_program_runtime.py",
     "hia_bounded_memory.py", "hia_program_llvm.py",
 }))
 
 
 class OptimizationRejected(ValueError):
     pass
+
+
+SCALAR_CFG_CORE_SCHEMAS = frozenset({"hepta.hia.program.v8", "hepta.hia.program.v9"})
+RESOURCE_CFG_PROFILE = "hia.optimization.scalar-effects.v1-v7.v1"
+SCALAR_CFG_PROFILE = "hia.optimization.scalar-cfg.v8-v9.v1"
+RESOURCE_V89_PROFILE = "hia.optimization.scalar-resource-relations.v8-v9.v1"
+SCALAR_CFG_TYPES = frozenset({f"{sign}{bits}" for sign in ("i", "u")
+                              for bits in (8, 16, 32, 64)}) | {"usize", "isize", "bool", "unit"}
+
+
+def optimization_profiles():
+    """Detached descriptions of the actual structural proof admissions.
+
+    The v8/v9 descriptor is not a blanket extension of the resource profile.
+    Both programs still pass Core admission and the profile checks below.
+    A description, retained report or backend target grants no proof authority.
+    """
+    common = {
+        "checker": "hepta.hia_optimization.verify_optimization",
+        "selection": "explicit hosted API or Agent structural equivalence fallback",
+        "success": "verified", "other_outcomes": ["rejected", "unknown", "timeout"],
+        "scalar_types": sorted(SCALAR_CFG_TYPES), "scalar_operations": sorted(PURE),
+        "cfg": {"shape_preserved": True, "simultaneous_edges_checked": True,
+                "loops_supported": True, "termination_proved": False},
+        "resource_or_call_rewrites": False, "receipt_grants_admission": False,
+        "backend_refinement_proved": False, "performance_proved": False,
+        "vm_budget_stop_equivalence_proved": False,
+    }
+    rows = [
+        {**common, "profile": RESOURCE_CFG_PROFILE,
+         "core_schemas": sorted(QUALIFIED_CORE_SCHEMAS),
+         "scope": "primitive v1-v7; whole module; unchanged CFG, interfaces and ordered resource/call skeleton",
+         "effects": ["alloc", "read", "trap", "write"],
+         "resource_types": ["buffer", "chain", "mutbuf", "readbuf"],
+         "calls": {"ordered_skeleton_preserved": True,
+                   "parameter_returned_loans_supported": False},
+         "return_loans": "not present in primitive v1-v7",
+         "v8_qualified": False, "v9_qualified": False},
+        {**common, "profile": SCALAR_CFG_PROFILE,
+         "core_schemas": sorted(SCALAR_CFG_CORE_SCHEMAS),
+         "scope": "explicit primitive v8/v9; scalar-only functions and CFG; checked/wrapping integer semantics; unchanged acyclic scalar calls",
+         "effects": ["trap"], "resource_types": [],
+         "calls": {"ordered_skeleton_preserved": True, "acyclic": True,
+                   "scalar_only": True, "all_callee_bodies_checked": True,
+                   "parameter_returned_loans_supported": False},
+         "return_loans": "all result contracts are null; no resource-bearing interfaces or local values",
+         "v8_qualified": True, "v9_qualified": True},
+        {**common, "profile": RESOURCE_V89_PROFILE,
+         "core_schemas": sorted(SCALAR_CFG_CORE_SCHEMAS),
+         "scope": "explicit primitive v8/v9; unchanged CFG, returned-loan contracts and closed resource/call barriers; scalar rewrites only",
+         "effects": ["alloc", "read", "trap", "write"],
+         "resource_types": ["buffer", "chain", "mutbuf", "readbuf"],
+         "calls": {"ordered_skeleton_preserved": True,
+                   "parameter_returned_loans_supported": True,
+                   "all_callee_bodies_checked": True,
+                   "recursive": True, "finite_call_prefix_relation": True},
+         "return_loans": "exact formal-origin contracts and corresponding resource graphs preserved",
+         "word_memory": "complete unsigned-u64 bounds, endian byte relation and atomic failed stores replayed",
+         "model": "hepta.hia_optimization_models",
+         "v8_qualified": True, "v9_qualified": True},
+    ]
+    return json.loads(_wire(rows))
+
+
+def _scalar_cfg_profile(checked):
+    """Admit actual modern scalar bodies, effects, loans and a closed call DAG.
+
+    The unchanged scalar opcodes have explicit bit-vector/first-trap semantics
+    in _Encoder. A call is a barrier, with its callee proved before its callers
+    by the acyclic graph. No word-memory or returned-loan operation is hidden
+    behind a barrier in this profile. Resource v8/v9 uses its separate relation.
+    """
+    document = checked.as_dict()
+    if checked.structured_bytes is not None:
+        raise OptimizationRejected("modern scalar-CFG proof requires explicit primitive v8/v9 Core; composite lowering is outside this profile")
+    graph, reverse, types = {}, {}, set()
+    counts = {"functions": len(document["functions"]), "blocks": 0,
+              "scalar_operations": 0, "call_sites": 0}
+    for fn in document["functions"]:
+        name = fn["name"]
+        interface = [p["type"] for p in fn["params"]] + fn["returns"]
+        if any(typ not in SCALAR_CFG_TYPES for typ in interface):
+            raise OptimizationRejected("modern scalar-CFG profile excludes resource-bearing function interfaces: " + name)
+        if fn.get("return_loans", [None] * len(fn["returns"])) != [None] * len(fn["returns"]):
+            raise OptimizationRejected("modern scalar-CFG profile requires null returned-loan contracts: " + name)
+        if set(fn["effects"]) - {"trap"}:
+            raise OptimizationRejected("modern scalar-CFG profile permits only scalar trap effects: " + name)
+        types.update(interface)
+        callees = set()
+        for block in fn["blocks"]:
+            counts["blocks"] += 1
+            local_types = [p["type"] for p in block["params"]]
+            if block["term"]["op"] not in {"ret", "jump", "branch", "trap"}:
+                raise OptimizationRejected("modern scalar-CFG profile excludes this terminator")
+            for op in block["ops"]:
+                local_types.extend(p["type"] for p in op["out"])
+                if op["op"] == "call":
+                    callees.add(op["attrs"]["function"])
+                    counts["call_sites"] += 1
+                elif op["op"] in PURE:
+                    counts["scalar_operations"] += 1
+                else:
+                    raise OptimizationRejected("modern scalar-CFG profile excludes operation " + op["op"])
+            if any(typ not in SCALAR_CFG_TYPES for typ in local_types):
+                raise OptimizationRejected("modern scalar-CFG profile excludes resource-bearing block/local values: " + name + "/" + block["id"])
+            types.update(local_types)
+        graph[name] = callees
+        reverse[name] = set()
+    for caller, callees in graph.items():
+        for callee in callees:
+            if callee not in graph:
+                raise OptimizationRejected("modern scalar-CFG profile requires every callee body")
+            reverse[callee].add(caller)
+    pending = {name: len(callees) for name, callees in graph.items()}
+    ready = deque(sorted(name for name, count in pending.items() if count == 0))
+    order = []
+    while ready:
+        callee = ready.popleft()
+        order.append(callee)
+        for caller in sorted(reverse[callee]):
+            pending[caller] -= 1
+            if pending[caller] == 0:
+                ready.append(caller)
+    if len(order) != len(graph):
+        raise OptimizationRejected("modern scalar-CFG profile requires an acyclic scalar call graph; recursive calls are outside this proof")
+    return {"profile": SCALAR_CFG_PROFILE, "core_schema": document["schema"],
+            **counts, "scalar_types": sorted(types), "effects": sorted({e for f in document["functions"] for e in f["effects"]}),
+            "resource_values": 0, "returned_loans": 0,
+            "call_graph": {name: sorted(graph[name]) for name in sorted(graph)},
+            "callee_order": order}
+
+
+def _optimization_core_profile(checked):
+    document = checked.as_dict()
+    if document["schema"] in QUALIFIED_CORE_SCHEMAS:
+        return {"profile": RESOURCE_CFG_PROFILE, "core_schema": document["schema"]}
+    if document["schema"] in SCALAR_CFG_CORE_SCHEMAS:
+        resource_values = sum(typ not in SCALAR_CFG_TYPES
+            for fn in document["functions"]
+            for typ in ([p["type"] for p in fn["params"]] + fn["returns"]
+                        + [p["type"] for block in fn["blocks"] for p in block["params"]]
+                        + [p["type"] for block in fn["blocks"] for op in block["ops"] for p in op["out"]]))
+        resource_operations = any(op["op"] not in PURE and op["op"] != "call"
+                                  for fn in document["functions"] for block in fn["blocks"] for op in block["ops"])
+        if resource_values or resource_operations:
+            if checked.structured_bytes is not None:
+                raise OptimizationRejected("modern resource relation requires explicit primitive Core")
+            try:
+                model = resource_model(document, PURE)
+            except ValueError as exc:
+                raise OptimizationRejected(str(exc)) from exc
+            return {"profile": RESOURCE_V89_PROFILE, "core_schema": document["schema"],
+                    "resource_values": resource_values, "resource_model": model}
+        return _scalar_cfg_profile(checked)
+    raise OptimizationRejected("Core schema outside the qualified primitive v1-v7 resource or v8/v9 scalar/resource profiles")
 
 
 def _wire(value):
@@ -263,7 +423,9 @@ def verify_optimization(base, candidate, policy=None):
     policy = _policy(policy)
     report = {"schema": SCHEMA, "status": "unknown", "target": policy["target"],
               "policy": policy, "policy_sha256": _digest(policy), "checker_sha256": checker_identity(),
-              "preconditions": [], "obligations": [], "resource_delta": {},
+              "preconditions": [], "obligations": [], "model_obligations": [], "resource_delta": {},
+              "profile": None, "core_profile_selection": None,
+              "domain": "Structural Core equivalence; no qualified input profile has been established",
               "structural_preconditions": ["both inputs pass canonical core admission",
                   "identical signatures, CFG edges and ordered resource/call operations",
                   "all scalar inputs in their declared finite widths; no asserted input assumptions"],
@@ -286,10 +448,23 @@ def verify_optimization(base, candidate, policy=None):
     report.update(base_sha256=original.sha256, candidate_sha256=revised.sha256,
                   base_input_sha256=original.input_sha256, candidate_input_sha256=revised.input_sha256)
     left, right = original.as_dict(), revised.as_dict()
-    if left["schema"] not in QUALIFIED_CORE_SCHEMAS or right["schema"] not in QUALIFIED_CORE_SCHEMAS:
-        return finish("unknown", "Core schema outside qualified primitive v1-v7 optimization profile")
+    try:
+        profiles = [_optimization_core_profile(p) for p in (original, revised)]
+    except OptimizationRejected as exc:
+        return finish("unknown", str(exc))
+    report["core_profile_selection"] = {"base": profiles[0], "candidate": profiles[1]}
+    if (profiles[0]["profile"] != profiles[1]["profile"]
+            or profiles[0]["core_schema"] != profiles[1]["core_schema"]):
+        return finish("unknown", "cross-schema or cross-profile optimization is not qualified")
+    report["profile"] = profiles[0]["profile"]
+    report["domain"] = next(row["scope"] for row in optimization_profiles()
+                            if row["profile"] == report["profile"])
     if _skeleton(left) != _skeleton(right):
         return finish("unknown", "CFG, interface, ordered effects or resource operations differ")
+    if report["profile"] == RESOURCE_V89_PROFILE:
+        if profiles[0]["resource_model"] != profiles[1]["resource_model"]:
+            return finish("unknown", "resource or returned-loan model differs")
+        report["resource_model"] = profiles[0]["resource_model"]
     report["resource_delta"] = {"ordered_resource_operations_preserved": True,
                                 "before": _resource_inventory(left), "after": _resource_inventory(right),
                                 "allocation_failure_sequence_preserved_under_core_model": False,
@@ -315,7 +490,38 @@ def verify_optimization(base, candidate, policy=None):
     # and empty disjunctions. No process-global solver lock is assumed.
     context = z3.Context()
     deadline = started + policy["timeout_ms"] * 1_000_000
-    for fi, (lf, rf) in enumerate(zip(left["functions"], right["functions"])):
+    # New word relations are replayed under the same per-request solver,
+    # deadline and obligation limit as the scalar segments.
+    word_operations = report.get("resource_model", {}).get("word_operations", [])
+    for name, mismatch in word_model_obligations(z3, context, word_operations):
+        if len(report["model_obligations"]) >= policy["max_obligations"]:
+            return finish("unknown", "proof-obligation budget exceeded")
+        remaining = (deadline - time.monotonic_ns()) // 1_000_000
+        if remaining <= 0:
+            return finish("timeout", "verification deadline exhausted in word model")
+        solver = z3.Solver(ctx=context)
+        solver.add(mismatch)
+        smt = solver.to_smt2()
+        solver.set(timeout=int(remaining))
+        outcome = solver.check()
+        obligation = {"model": name, "result": str(outcome),
+                      "smt2_sha256": sha256(smt.encode()).hexdigest(), "smt2": smt}
+        report["model_obligations"].append(obligation)
+        if time.monotonic_ns() >= deadline:
+            return finish("timeout", "verification deadline exhausted while solving word model")
+        if outcome != z3.unsat:
+            if outcome == z3.sat:
+                obligation["counterexample"] = {str(k): str(solver.model()[k])
+                                                for k in solver.model().decls()}
+            else:
+                obligation["reason_unknown"] = solver.reason_unknown()
+            return finish("timeout" if outcome == z3.unknown and "timeout" in solver.reason_unknown()
+                          else "unknown", "word-memory model relation not established")
+    function_pairs = list(zip(left["functions"], right["functions"]))
+    if report["profile"] == SCALAR_CFG_PROFILE:
+        by_name = {lf["name"]: (lf, rf) for lf, rf in function_pairs}
+        function_pairs = [by_name[name] for name in profiles[0]["callee_order"]]
+    for fi, (lf, rf) in enumerate(function_pairs):
         for bi, (lb, rb) in enumerate(zip(lf["blocks"], rf["blocks"])):
             # Separate namespaces prevent an adversarial parameter such as
             # 's0_value' from aliasing a later effect output named 'value'.
@@ -323,7 +529,7 @@ def verify_optimization(base, candidate, policy=None):
                       for p in lb["params"] if p["type"] in SCALARS}
             le, re = _Encoder(z3, inputs, context), _Encoder(z3, inputs, context)
             for si, ((ls, barrier), (rs, _)) in enumerate(zip(_segments(lb), _segments(rb))):
-                if len(report["obligations"]) >= policy["max_obligations"]:
+                if len(report["obligations"]) + len(report["model_obligations"]) >= policy["max_obligations"]:
                     return finish("unknown", "proof-obligation budget exceeded")
                 remaining = (deadline - time.monotonic_ns()) // 1_000_000
                 if remaining <= 0:
@@ -391,6 +597,18 @@ def verify_optimization(base, candidate, policy=None):
     report["claims"].update(core_scalar_effect_equivalence_checked=True,
                             all_scalar_inputs_in_declared_widths=True,
                             cfg_and_resource_protocol_preserved=True)
+    if report["profile"] == SCALAR_CFG_PROFILE:
+        report["claims"].update(scalar_only_cfg_composition_checked=True,
+                                acyclic_scalar_call_composition_checked=True,
+                                returned_loan_optimization_proved=False,
+                                word_memory_optimization_proved=False,
+                                termination_proved=False)
+    elif report["profile"] == RESOURCE_V89_PROFILE:
+        report["claims"].update(returned_loan_contracts_preserved=True,
+                                closed_barrier_models_checked=True,
+                                word_memory_model_relations_checked=bool(report["model_obligations"]),
+                                resource_operation_rewrites_proved=False,
+                                termination_proved=False)
     report["resource_delta"].update(allocation_failure_sequence_preserved_under_core_model=True,
                                     resource_trace_equivalence_checked=True,
                                     peak_live_bytes_change_under_core_model=0)
@@ -459,6 +677,11 @@ def build_optimized_native(base, candidate, output, *, policy=None, clang="clang
     with tempfile.TemporaryDirectory(prefix=".hia-optimized-", dir=destination.parent) as temporary:
         stage = Path(temporary) / ("verified.so" if kind == "shared" else "verified.o")
         native = build_program_native(program, stage, clang=clang, kind=kind, target=verified["target"])
+        expected_profile = expected_new_native_profile(program.as_dict()["schema"], verified["target"])
+        if (native["core_sha256"] != verified["candidate_sha256"]
+                or native["target"] != verified["target"] or native["kind"] != kind
+                or expected_profile is not None and native["profile"] != expected_profile):
+            raise OptimizationRejected("E_HIA_OPT_BACKEND: native Core/target/profile relation differs")
         data = _read_artifact(stage)
         if sha256(data).hexdigest() != native["artifact_sha256"]:
             raise OptimizationRejected("E_HIA_OPT_ARTIFACT: staged native bytes changed")
@@ -479,3 +702,142 @@ def build_optimized_native(base, candidate, output, *, policy=None, clang="clang
                                         "compiler": native["toolchain"]["sha256"], "target": native["target"]}),
             "claims": {"unverified_candidate_published": False, "final_artifact_bound": True,
                        "performance_qualified": False, "backend_refinement_proved": False}}
+
+
+
+def build_optimized_direct(base, candidate, output, *, policy=None, kind="object",
+                           linker="ld", machine_validation="none", timeout_seconds=60):
+    """Prove Core equivalence and publish exact direct x86-64 bytes.
+
+    The legacy LLVM builder above keeps its existing API. This explicit route
+    has no compiler/assembler fallback: HIA emits an ELF object and, for shared
+    output, the selected linker only links that object. Core equivalence alone
+    does not prove machine refinement. machine_validation='safe-core'
+    additionally requires the existing independent unsigned, acyclic,
+    single-function final-ELF model before publication. Unsupported machine
+    profiles and incomplete proofs fail, rather than dropping that requirement.
+    Neither route loads or executes the resulting artifact.
+    """
+    import math
+    started = time.monotonic()
+    if (type(timeout_seconds) not in (int, float)
+            or not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 300):
+        raise OptimizationRejected("E_HIA_OPT_DIRECT_BUDGET: total build deadline must be in (0,300] seconds")
+    deadline = started + timeout_seconds
+    if type(kind) is not str or kind not in {"object", "shared"}:
+        raise OptimizationRejected("E_HIA_OPT_DIRECT_KIND: object or shared output required")
+    if (type(machine_validation) is not str
+            or machine_validation not in {"none", "safe-core"}):
+        raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: explicit none or safe-core validation required")
+    if machine_validation == "safe-core" and kind != "shared":
+        raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: Safe Core requires a final shared ELF")
+    selected_policy = _policy(policy)
+    from .hia_program_native import (
+        TARGET, compile_program_machine, emit_program_machine, _implementation_hash,
+    )
+    if selected_policy["target"] != TARGET:
+        raise OptimizationRejected("E_HIA_OPT_DIRECT_TARGET: direct optimized build requires " + TARGET)
+    from .hia_program_llvm import _read_artifact
+    from .artifact_publication import publish_verified, verify_published, withdraw_own_link
+    from .native_tool_identity import digest_executable
+
+    def remaining():
+        seconds = deadline - time.monotonic()
+        if seconds <= 0:
+            raise OptimizationRejected("E_HIA_OPT_DIRECT_BUDGET: total build deadline exhausted")
+        return seconds
+
+    original, program = verify_program(base), verify_program(candidate)
+    verified = require_verified(original, program, selected_policy)
+    remaining()
+    destination = Path(output).absolute()
+    if destination.exists() or destination.is_symlink() or not destination.parent.is_dir():
+        raise OptimizationRejected("E_HIA_OPT_OUTPUT: new path in an existing directory required")
+    image = emit_program_machine(program, target=TARGET)
+    if (image.core_sha256 != verified["candidate_sha256"]
+            or image.input_sha256 != verified["candidate_input_sha256"]):
+        raise OptimizationRejected("E_HIA_OPT_DIRECT_BINDING: emitter input differs from proved candidate")
+    import z3
+
+    def recheck(native):
+        remaining()
+        if (checker_identity() != verified["checker_sha256"]
+                or _solver_identity(z3) != verified["solver"]
+                or _implementation_hash() != image.implementation_sha256):
+            raise OptimizationRejected("E_HIA_OPT_DIRECT_STALE: checker, solver or direct backend changed during build")
+        tool = native["toolchain"]
+        if tool is not None and digest_executable(Path(tool["path"])) != tool["sha256"]:
+            raise OptimizationRejected("E_HIA_OPT_DIRECT_STALE: linker changed during build")
+        if machine_proof is not None:
+            from .hia_safe_core import (
+                _checker_source_identity as machine_checker_identity,
+                _solver_identity as machine_solver_identity,
+            )
+            if (machine_checker_identity() != machine_proof["source_identity"]
+                    or machine_solver_identity(z3) != machine_proof["solver"]):
+                raise OptimizationRejected("E_HIA_OPT_DIRECT_STALE: final-image checker changed during publication")
+        remaining()
+
+    machine_proof = None
+    with tempfile.TemporaryDirectory(prefix=".hia-optimized-direct-", dir=destination.parent) as temporary:
+        stage = Path(temporary) / ("verified.so" if kind == "shared" else "verified.o")
+        native = compile_program_machine(image, program=program, output=stage, kind=kind,
+                                         linker=linker, timeout_seconds=remaining())
+        data = _read_artifact(stage)
+        if (sha256(data).hexdigest() != native["artifact_sha256"]
+                or native["object_sha256"] != image.sha256
+                or native["core_sha256"] != program.sha256
+                or native["implementation_sha256"] != image.implementation_sha256):
+            raise OptimizationRejected("E_HIA_OPT_DIRECT_BINDING: final direct artifact differs from the exact build")
+        if machine_validation == "safe-core":
+            from .hia_safe_core import validate_safe_core_artifact, SafeCoreRejected
+            milliseconds = min(60000, int(remaining() * 1000))
+            if milliseconds < 100:
+                raise OptimizationRejected("E_HIA_OPT_DIRECT_BUDGET: no final-image proof budget remains")
+            version = 3 if program.as_dict()["schema"] == "hepta.hia.program.v9" else 2
+            try:
+                machine_proof = validate_safe_core_artifact(
+                    program, image.object_bytes, data, profile_version=version,
+                    timeout_ms=milliseconds)
+            except SafeCoreRejected as exc:
+                raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: final-image validation did not qualify: " + str(exc)) from exc
+            if (machine_proof.get("ok") is not True or machine_proof.get("complete") is not True
+                    or machine_proof.get("status") != "smt_validated"):
+                raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: incomplete final-image validation")
+            subject = machine_proof.get("subject", {})
+            if (subject.get("core_sha256") != program.sha256
+                    or subject.get("input_sha256") != program.input_sha256
+                    or subject.get("object_sha256") != image.sha256
+                    or subject.get("final_image_sha256") != native["artifact_sha256"]
+                    or machine_proof.get("validation_mode") != "independent_supplied_bytes"
+                    or machine_proof.get("checker", {}).get("producer_reemission_used") is not False):
+                raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: final-image proof subject differs from this build")
+        recheck(native)
+        publish_verified(stage, destination, data)
+        try:
+            recheck(native)
+            verify_published(stage, destination, data)
+        except BaseException:
+            withdraw_own_link(stage, destination)
+            raise
+    native["output"] = str(destination)
+    binding = {"base_core_sha256": original.sha256, "base_input_sha256": original.input_sha256,
+               "candidate_core_sha256": program.sha256, "candidate_input_sha256": program.input_sha256,
+               "verification_sha256": verified["verification_sha256"], "profile": verified["profile"],
+               "target": TARGET, "kind": kind, "backend_implementation_sha256": image.implementation_sha256,
+               "object_sha256": image.sha256, "artifact_sha256": native["artifact_sha256"],
+               "linker_sha256": None if native["toolchain"] is None else native["toolchain"]["sha256"],
+               "machine_validation": machine_validation,
+               "machine_validation_sha256": None if machine_proof is None else _digest(machine_proof)}
+    return {"schema": "hepta.hia.optimized-direct-native.v1",
+            "status": "verified_core_direct_native_bound", "backend": "native",
+            "verification": verified, "native": native, "machine_validation": machine_proof,
+            "binding": binding, "binding_sha256": _digest(binding),
+            "elapsed_seconds": time.monotonic() - started,
+            "claims": {"core_equivalence_checked": True, "unverified_candidate_published": False,
+                       "final_artifact_bound": True, "direct_machine_code": True,
+                       "llvm_codegen_used": False, "assembler_used": False, "fallback_used": False,
+                       "independent_final_image_refinement_checked": machine_proof is not None,
+                       "backend_refinement_proved": False, "whole_language_soundness_proved": False,
+                       "native_execution_qualified": False, "loaded_bytes_bound": False,
+                       "performance_qualified": False}}

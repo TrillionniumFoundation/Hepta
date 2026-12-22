@@ -19,9 +19,14 @@ class SourceSnapshotTests(unittest.TestCase):
         self.root = Path(self.temporary.name)
         # A small real filesystem fixture uses the production inventory walker,
         # contract builder and validator. No fixture file is executed or imported.
-        inventory = patch.object(contract, "SOURCE_FILES", ("tools/seed.py",))
-        inventory.start()
-        self.addCleanup(inventory.stop)
+        for name, value in (
+            ("SOURCE_FILES", ("tools/seed.py",)),
+            ("CURRENT_MODULE_FILES", ()),
+            ("CURRENT_MODULE_DIRECTORIES", ("hepta", "tools")),
+        ):
+            inventory = patch.object(contract, name, value)
+            inventory.start()
+            self.addCleanup(inventory.stop)
         for name, raw in {
             "tools/seed.py": b"seed = 17\n",
             "hepta/__init__.py": b"",

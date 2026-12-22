@@ -17,16 +17,10 @@ from tools.qualify_hia_selfhost_cli import execute,inspect_executable,padded_sou
 from tools.build_hia_selfhost_keyword_bundle import frame,pack_components,inspect_bundle,current_sources
 from tools.generate_hia_selfhost_keyword_modules import SOURCE_PATHS
 from tools.hia_selfhost_cases import call_graph_invalid_sources,recursion_refusals
+from tools.hia_selfhost_names import profile_source
 
 def digest(raw):
     return sha256(raw).hexdigest()
-
-def profile_source(source,profile):
-    first,rest=source.split(b"\n",1)
-    fields=first.split(b" ")
-    if len(fields)!=3 or fields[:2]!=[b"hia-asm.v1",b"hepta.hia.program.v8"]:
-        raise ValueError("unexpected source header for explicit output profile")
-    return b" ".join((*fields[:2],profile.encode("ascii")))+b"\n"+rest
 
 def pack_delivery(directory,label,images,output_format):
     parts={k:v.read_bytes() for k,v in images.items()}

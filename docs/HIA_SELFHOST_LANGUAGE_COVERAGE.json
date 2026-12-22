@@ -2436,7 +2436,8 @@
       "alignment": "unaligned byte-buffer offsets accepted",
       "area": "fixed_width_byte_memory",
       "bounds": "offset <= length and 8 <= length - offset before pointer arithmetic or any byte access",
-      "compiler_source_uses_word_ops": false,
+      "compiler_private_word_io": "v9 little-endian reads and complete writes; short writes retain original byte prefixes before bounds trap; private 32-bit helpers unchanged",
+      "compiler_source_uses_word_ops": true,
       "effects": {
         "load": [
           "read",
@@ -5486,13 +5487,13 @@
   "source": {
     "authoring_map": {
       "path": "tools/generate_hia_selfhost.py",
-      "sha256": "e79abd9476cf9f1a331ee5779658651846483901099870aa00209d09bdb14af6"
+      "sha256": "46ec42b4a400628d05f3058c2826a3cfa77f5a20ab66f74025584a1b07f1c5ce"
     },
     "compiler": {
       "path": "examples/hia_bootstrap/selfhost.hepta",
-      "sha256": "34cc397f629e793cf95c5ce86fafdeee02791424b65d8aff8c3028d63ae98cab"
+      "sha256": "30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35"
     },
-    "semantic_support_sha256": "546128d83a799e484462756c9c21879866807b0d9b2dfd26195f6fe9845b8d78",
+    "semantic_support_sha256": "422a80360c8e19c1dd5e34b1d008391c25c752afe98b6a905c3006a8768c8e63",
     "support_projection_omits": [
       "source_identity"
     ]
@@ -5504,7 +5505,7 @@
         "hepta.hia.program.v9"
       ],
       "block_names": "unique ASCII [A-Za-z_][A-Za-z_0-9]{0,127}; 256 declarations per function; declared entry at any source position; Core __hia_ prefix rejected",
-      "compiler_source_core": "hepta.hia.program.v8",
+      "compiler_source_core": "hepta.hia.program.v9",
       "core": "hepta.hia.program.v8",
       "effect_clauses": "any ordered duplicate-free subset of alloc,read,write,trap, including effects()",
       "executable_module": "selfhost_exec",

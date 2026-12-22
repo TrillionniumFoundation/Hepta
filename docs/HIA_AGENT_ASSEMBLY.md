@@ -1,3 +1,47 @@
+# HIA assembly, canonical Core and source locations
+
+## Explicit v2 authoring
+
+The public frontend accepts explicit hia-asm.v1 and hia-asm.v2 for primitive
+Core v6/v7/v8/v9. Rendering always produces canonical v1 text and rechecks exact
+canonical Core byte equality. The v1 grammar keeps its existing meaning.
+
+The v2 header enables hash comments outside JSON strings, entry-block parameter
+copying with (*), typed constant literals (three:u8 = const 3), and typed direct
+calls (result:u8 = call helper(x)). Only the explicitly named entry block may
+copy parameters. Types, overflow modes, ownership changes, release operations,
+effects and returned-loan origins remain explicit. Original and expanded text
+both obey the existing finite byte and line limits.
+
+These conveniences use the hosted frontend. The native selfhost compiler
+continues to receive canonical v1 text after public admission.
+
+## Exact source maps and migration
+
+assemble_program_with_map returns admitted Core plus an independent source map
+binding original UTF-8 bytes and canonical Core. It records function/block IDs,
+operations, value definitions and uses, branch and short-call references, and
+returned-loan origins. Expanded parameters link to their formal definitions.
+Columns are one-based Unicode codepoints; UTF-8 byte offsets are zero-based and
+end-exclusive, preserving CRLF. Checker context provides exact error locations
+and related live borrows; diagnostic text is not parsed to guess a location.
+
+Ordinary Agent imports publish every map node through immutable bounded pages
+and expose the index in the candidate diagnostics artifact. The declared import
+format must match the source header. Selected Typed and complete producers keep
+their independently declared formats.
+
+canonicalize_assembly re-admits input and canonical text, requires exact Core
+byte equality, and binds both sources and the Core schema/digest in a migration
+receipt. It does not implicitly change a Core feature version. Future semantic
+migrations require a separately checked behavioral relation.
+
+HIA_LANGUAGE_REGISTRY.json and HIA_LANGUAGE_REGISTRY.md are generated from the
+live grammar, opcode, target and proof declarations. HIA_MCP_SCHEMA_PROJECTION.json
+preserves the exact installed tool schemas.
+
+## Canonical v1 assembly
+
 # Compact HIA assembly for Core and Agent authoring
 
 `hepta.hia_agent_assembly` provides a deterministic spelling of primitive HIA

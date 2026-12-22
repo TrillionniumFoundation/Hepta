@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import struct
 import sys
+from tools.hia_selfhost_names import profile_source
 
 ROOT = Path(__file__).resolve().parents[1]
 CAPACITY = 1 << 20
@@ -162,7 +163,7 @@ def qualify(directory, compiler, compiler_source, checks, reference, label):
         observations.append({"case": name, "native": receipt})
         return output
 
-    executable_source = compiler_source.replace(b"v8 selfhost\n", b"v8 selfhost_exec\n", 1)
+    executable_source = profile_source(compiler_source, "selfhost_exec")
     if executable_source == compiler_source:
         raise ValueError("compiler executable source header was not replaced")
     executable, receipt = compile_stage(directory, label + "-cli-E1-build", compiler,
@@ -178,7 +179,7 @@ def qualify(directory, compiler, compiler_source, checks, reference, label):
         previous = following
     if label == "original":
         from tools.qualify_hia_selfhost import mutate_compiler
-        modified = mutate_compiler(compiler_source).replace(b"v8 selfhost\n", b"v8 selfhost_exec\n", 1)
+        modified = profile_source(mutate_compiler(compiler_source), "selfhost_exec")
         modified_images = []
         predecessor = executable
         for generation in (1, 2, 3):

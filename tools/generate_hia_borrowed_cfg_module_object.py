@@ -334,7 +334,7 @@ def _extended_source():
 SOURCE = _extended_source()
 
 def source_program():
-    original = base.source_program()
+    original = base.source_program(byte_word_io=True)
     original_nodes = ast.parse(original).body
     definitions = {n.name: n for n in original_nodes}
     if len(definitions) != len(original_nodes) or not all(isinstance(n, ast.FunctionDef) for n in original_nodes):

@@ -6,6 +6,7 @@ This checks an interface design, never a live runtime or native backend.
 import argparse
 import importlib.metadata
 import subprocess
+import sys
 
 import copy
 import hashlib
@@ -14,6 +15,9 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, ValidationError
 
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from hepta.hia_language_registry import assembly_input_formats
 
 ROOT = Path(__file__).resolve().parents[1] / 'docs'
 DIALECT = 'https://json-schema.org/draft/2020-12/schema'
@@ -179,7 +183,7 @@ tool('hia_inspect',
      obj({'program': ARTIFACT, 'view_artifact': ARTIFACT,
           'query_artifact': nullable(ARTIFACT), 'next_cursor': nullable(text(512))}), True)
 
-IMPORT = obj({'kind': {'const': 'import'}, 'format': enum('hia-asm.v1', 'core-json', 'core-workspace-json.v1'),
+IMPORT = obj({'kind': {'const': 'import'}, 'format': enum(*assembly_input_formats(), 'core-json', 'core-workspace-json.v1'),
               'source': ARTIFACT})
 PATCH = obj({'kind': {'const': 'patch'}, 'base_program': ARTIFACT,
              'patch_schema': enum('hepta.hia.patch.v1', 'hepta.hia.patch.v2'),

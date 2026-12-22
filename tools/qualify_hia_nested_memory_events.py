@@ -161,7 +161,8 @@ def qualify(lean, output_directory, *, expected_head=None):
             memory_proof, mm = memory.export(source, observations, cm, hm)
             proof = scalar_full + "\n" + physical_proof + "\n" + memory_proof
             require(len(proof.encode()) <= 2 << 20, "full nested case exceeds the original two MiB bound")
-            queries = _queries(proof); require(len(queries) == 227, "nested full theorem denominator changed")
+            # Keep the original 227 queries plus all six reviewed memory chunk lemmas.
+            queries = _queries(proof); require(len(queries) == 233, "nested full theorem denominator changed")
             proof_path = case / "same-run-nested-chain.lean"
             proof_fact = retain_bytes(proof_path, proof.encode(), retained)
             cm_fact = retain_json(case / "complete-bridge.json", cm, retained)

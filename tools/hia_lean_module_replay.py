@@ -8,7 +8,7 @@ one 60-second deadline and one MiB of captured output across all its units.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from hashlib import sha256
+from hashlib import file_digest, sha256
 import json
 import os
 from pathlib import Path
@@ -25,6 +25,11 @@ MAX_OUTPUT = 1 << 20
 STANDARD_IMPORTS = frozenset({"Lean.Elab.Tactic.Omega"})
 ALLOWED_AXIOMS = frozenset({"propext", "Quot.sound", "Classical.choice"})
 NAME = r"[A-Za-z_][A-Za-z_0-9]*(?:\.[A-Za-z_][A-Za-z_0-9]*)*"
+_CODE_MARKERS = re.compile(rb'/-|--|"')
+_COMMENT_MARKERS = re.compile(rb"/-|-/")
+_STRING_MARKERS = re.compile(rb'["\\]')
+_BLANK_NON_NEWLINES = bytes(10 if value == 10 else 32 for value in range(256))
+_DELIMITER_MARKERS = re.compile(r"[()\[\]{}⟨⟩⦃⦄]")
 
 
 def require(value, message):
@@ -34,6 +39,14 @@ def require(value, message):
 
 def digest(raw):
     return sha256(raw).hexdigest()
+
+
+def _file_digest(path):
+    # Every check still reads and hashes every pinned byte. Stream the large
+    # support libraries rather than allocating a second whole-file copy for
+    # every model and case; no metadata or digest cache supplies admission.
+    with Path(path).open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
 
 
 def write_json(path, value):
@@ -50,38 +63,34 @@ class Model:
 def _visible(raw):
     """Blank nested comments and string contents without moving byte offsets."""
     data = bytearray(raw)
-    depth, quoted, escaped, line_comment, index = 0, False, False, False, 0
+    index = 0
     while index < len(raw):
-        byte, pair = raw[index], raw[index:index + 2]
-        if line_comment:
-            if byte == 10:
-                line_comment = False
-            else:
-                data[index] = 32
-        elif depth:
-            if pair == b"/-":
-                depth += 1; data[index:index + 2] = b"  "; index += 1
-            elif pair == b"-/":
-                depth -= 1; data[index:index + 2] = b"  "; index += 1
-            elif byte != 10:
-                data[index] = 32
-        elif quoted:
-            if byte != 10:
-                data[index] = 32
-            if escaped:
-                escaped = False
-            elif byte == 92:
-                escaped = True
-            elif byte == 34:
-                quoted = False
-        elif pair == b"--":
-            line_comment = True; data[index:index + 2] = b"  "; index += 1
-        elif pair == b"/-":
-            depth = 1; data[index:index + 2] = b"  "; index += 1
-        elif byte == 34:
-            quoted = True; data[index] = 32
-        index += 1
-    require(not depth and not quoted, "unterminated comment or string in complete Lean source")
+        marker = _CODE_MARKERS.search(raw, index)
+        if marker is None:
+            break
+        start, token = marker.start(), marker.group()
+        stop = marker.end()
+        if token == b"--":
+            newline = raw.find(b"\n", stop)
+            stop = len(raw) if newline < 0 else newline
+        elif token == b"/-":
+            depth = 1
+            while depth:
+                nested = _COMMENT_MARKERS.search(raw, stop)
+                require(nested is not None, "unterminated comment or string in complete Lean source")
+                depth += 1 if nested.group() == b"/-" else -1
+                stop = nested.end()
+        else:
+            while True:
+                quoted = _STRING_MARKERS.search(raw, stop)
+                require(quoted is not None, "unterminated comment or string in complete Lean source")
+                stop = quoted.end()
+                if quoted.group() == b'"':
+                    break
+                # One escaped byte, including a newline, cannot end a string.
+                stop += 1
+        data[start:stop] = raw[start:stop].translate(_BLANK_NON_NEWLINES)
+        index = stop
     return bytes(data)
 
 
@@ -119,7 +128,7 @@ def _snapshot(frames):
 
 def _delimiters(text, stack):
     pairs = {"(": ")", "[": "]", "{": "}", "⟨": "⟩", "⦃": "⦄"}
-    for char in text:
+    for char in _DELIMITER_MARKERS.findall(text):
         if char in pairs:
             stack.append(pairs[char])
         elif char in pairs.values():
@@ -331,7 +340,7 @@ class ColdModules:
         now = time.monotonic()
         require(now < overall_deadline <= now + GATE_SECONDS, "original absolute gate deadline required")
         self.executable = Path(executable).resolve(strict=True)
-        require(digest(self.executable.read_bytes()) == expected_kernel_sha256, "pinned Lean binary differs")
+        require(_file_digest(self.executable) == expected_kernel_sha256, "pinned Lean binary differs")
         self.kernel_sha256, self.support = expected_kernel_sha256, dict(support)
         require(self.support, "original pinned support manifest is required")
         self.sysroot = self.executable.parent.parent
@@ -360,15 +369,15 @@ class ColdModules:
         return environment
 
     def _unchanged(self):
-        require(digest(self.executable.read_bytes()) == self.kernel_sha256, "Lean binary changed")
+        require(_file_digest(self.executable) == self.kernel_sha256, "Lean binary changed")
         for relative, expected in self.support.items():
             path = Path(relative)
             require(not path.is_absolute() and ".." not in path.parts, "unsafe support manifest path")
-            require(digest((self.sysroot / path).read_bytes()) == expected, "pinned Lean support changed: " + relative)
+            require(_file_digest(self.sysroot / path) == expected, "pinned Lean support changed: " + relative)
         for model in self.models:
             require(Path(model.path).read_bytes() == self.model_sources[model.name], "reviewed model changed during replay")
         for relative, expected in self.compiled.items():
-            require(digest((self.directory / relative).read_bytes()) == expected, "cold compiled module changed")
+            require(_file_digest(self.directory / relative) == expected, "cold compiled module changed")
 
     def cold_compile(self):
         require(self.report["status"] == "STARTED", "cold model context cannot be rebuilt or reused")
@@ -389,7 +398,7 @@ class ColdModules:
                         and not process["output_limit_exceeded"] and not process["output_decode_error"],
                         "cold model kernel check failed: " + model.name)
                 require(source.read_bytes() == self.model_sources[model.name] and target.is_file(), "cold model artifact changed or absent")
-                key = str(target.relative_to(self.directory)); self.compiled[key] = digest(target.read_bytes())
+                key = str(target.relative_to(self.directory)); self.compiled[key] = _file_digest(target)
                 row["olean_sha256"] = self.compiled[key]
             self._unchanged()
             require(time.monotonic() < self.overall_deadline, "original overall gate deadline expired")
@@ -402,7 +411,7 @@ class ColdModules:
             write_json(self.directory / "cold-models.json", self.report)
         return self.report
 
-    def check_case(self, source_path, *, boundaries=None, unit_bytes=512 * 1024):
+    def check_case(self, source_path, *, boundaries=None, unit_bytes=512 * 1024, append_audit=False):
         started = time.monotonic(); deadline = min(started + CASE_SECONDS, self.overall_deadline)
         require(self.report["status"] == "PASS", "all fixed models must first pass a fresh cold build")
         self._unchanged()
@@ -411,6 +420,7 @@ class ColdModules:
         require(len(plan["models"]) == len(self.models)
                 and {row["name"] for row in plan["models"]} == {model.name for model in self.models},
                 "cold model inventory differs from exact bodies in the original complete proof")
+        admission_seconds = time.monotonic() - started
         case = self.directory / ("case_" + str(self.case_index)); self.case_index += 1
         case.mkdir(mode=0o700)
         environment = self._environment([case, self.model_directory])
@@ -418,22 +428,42 @@ class ColdModules:
         result = {"returncode": 0, "timed_out": False, "output_limit_exceeded": False,
             "output_decode_error": False, "status": "STARTED", "stdout": "", "stderr": "", "units": [],
             "source_sha256": plan["source_sha256"], "source_bytes": len(raw), "original_case_seconds": CASE_SECONDS,
-            "shared_deadline_monotonic": deadline, "all_original_bytes_accounted_for": True, "axiom_inventory": [q["name"] for q in plan["queries"]]}
+            "shared_deadline_monotonic": deadline, "all_original_bytes_accounted_for": True,
+            "axiom_inventory": [q["name"] for q in plan["queries"]],
+            "planned_declaration_units": len(plan["units"]),
+            "source_admission_seconds": admission_seconds,
+            "deadline_constraint": "whole_gate" if deadline == self.overall_deadline else "case"}
+        # The synchronous last declaration unit can also run every original
+        # axiom query, avoiding a new process that reloads the complete chain.
+        # This changes neither the query inventory nor any shared admission,
+        # deadline, output or dependency check. Separate replay stays available.
+        append_audit = bool(append_audit and plan["units"])
+        result["audit_mode"] = "last_declaration_unit" if append_audit else "separate_unit"
+        audit_text = "".join(q["text"] for q in plan["queries"])
+        units = plan["units"] if append_audit else plan["units"] + [None]
         used, previous = 0, None
         try:
-            for index, unit in enumerate(plan["units"] + [None]):
+            for index, unit in enumerate(units):
                 name = "HiaReplayUnit" + str(index)
                 header = imports + ("import " + previous + "\n" if previous else "")
+                includes_audit = unit is None or (append_audit and index == len(units) - 1)
                 if unit is None:
-                    payload = (header + "".join(q["text"] for q in plan["queries"])).encode()
+                    payload = header.encode()
                 else:
                     payload = (header + _preamble(unit["before"])).encode() + unit["body"] + _closings(unit["after"]).encode()
+                audit_start_line = payload.count(b"\n") + 1 if includes_audit else None
+                if includes_audit:
+                    payload += audit_text.encode()
                 require(len(payload) <= MAX_SOURCE, "rendered declaration unit exceeds the original source bound")
                 source = case / (name + ".lean"); source.write_bytes(payload); target = source.with_suffix(".olean")
+                remaining = max(0.0, deadline - time.monotonic())
                 process = _run([str(self.executable), "-o", str(target), "-DElab.async=false", str(source)], case, environment, deadline, MAX_OUTPUT - used)
                 used += process["captured_output_bytes"]
                 result["stdout"] += process["stdout"]; result["stderr"] += process["stderr"]
-                row = {"name": name, "audit": unit is None, "source_sha256": digest(payload), "source_bytes": len(payload), "process": process}
+                row = {"name": name, "audit": unit is None, "source_sha256": digest(payload),
+                       "includes_axiom_audit": includes_audit, "axiom_audit_start_line": audit_start_line,
+                       "source_bytes": len(payload), "process": process,
+                       "case_seconds_remaining_at_start": remaining}
                 if unit is not None:
                     row.update(start=unit["start"], stop=unit["stop"], original_sha256=unit["original_sha256"],
                                before=unit["before"], after=unit["after"])
@@ -442,15 +472,22 @@ class ColdModules:
                 if process["returncode"] != 0 or process["timed_out"] or process["output_limit_exceeded"] or process["output_decode_error"] or not process["child_reaped"]:
                     result.update(returncode=process["returncode"], timed_out=process["timed_out"],
                                   output_limit_exceeded=process["output_limit_exceeded"],
-                                  output_decode_error=process["output_decode_error"])
+                                  output_decode_error=process["output_decode_error"], failed_unit=name,
+                                  failure_kind=("case_deadline" if process["timed_out"] else
+                                                "output_limit" if process["output_limit_exceeded"] else
+                                                "output_decode" if process["output_decode_error"] else
+                                                "child_not_reaped" if not process["child_reaped"] else
+                                                "kernel_exit"))
                     if not process["child_reaped"]:
                         result["returncode"] = None
                     break
                 require(target.is_file(), "checked unit did not produce its compiled module")
-                row["olean_sha256"] = digest(target.read_bytes())
+                row["olean_sha256"] = _file_digest(target)
                 self.compiled[str(target.relative_to(self.directory))] = row["olean_sha256"]
                 previous = name
+            integrity_started = time.monotonic()
             self._unchanged()
+            result["final_integrity_seconds"] = time.monotonic() - integrity_started
             if result["returncode"] == 0 and not result["timed_out"] and not result["output_limit_exceeded"] and not result["output_decode_error"]:
                 expected = result["axiom_inventory"]; log = result["stdout"] + result["stderr"]
                 matches = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", log, re.M)
@@ -468,8 +505,10 @@ class ColdModules:
             raise
         finally:
             result.update(elapsed_seconds=time.monotonic() - started, captured_output_bytes=used,
-                          model_regions=plan["models"], command=[row["process"]["command"] for row in result["units"]])
+                          model_regions=plan["models"], command=[row["process"]["command"] for row in result["units"]],
+                          kernel_seconds=sum(row["process"].get("elapsed_seconds", 0.0) for row in result["units"]))
             if time.monotonic() > deadline:
                 result.update(returncode=None, timed_out=True, status="FAILED")
+                result.setdefault("failure_kind", "case_deadline")
             write_json(case / "process.json", result)
         return result

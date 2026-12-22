@@ -222,8 +222,10 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
         endpoint_fact = retain_json(case / "call-return-endpoint-bridge.json", endpoint_manifest, retained)
         binding_fact = retain_json(case / "call-resource-binding-bridge.json", binding_manifest, retained)
         entry_fact = retain_json(case / "call-entry-prefix-bridge.json", entry_manifest, retained)
-        start = time.monotonic(); process = kernel_modules.check_case(path); elapsed = time.monotonic() - start
+        start = time.monotonic(); process = kernel_modules.check_case(path, append_audit=True); elapsed = time.monotonic() - start
         process_fact = retain_json(case / "process.json", process, retained)
+        require(not process["timed_out"],
+                "same-run physical heap replay exhausted its shared case/whole-gate deadline: " + label)
         require(process["returncode"] == 0 and not process["timed_out"], "same-run original kernel refused physical heap witness: " + label)
         log = process["stdout"] + process["stderr"]
         result["cases"].append({"label": label, "source": source["source"], "actual_runs": facts,

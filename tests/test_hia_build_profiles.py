@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 from hepta.cli import _admit_program_input, agent_capabilities, hia_main
 from hepta.hia_core_api import BUILD_BACKENDS, build_core, build_profiles
-from hepta.hia_agent_assembly import assemble_program, render_assembly
+from hepta.hia_agent_assembly import HIAAssemblyRejected, assemble_program, render_assembly
 from hepta.hia_opcodes import opcode_catalog, render_opcode_reference
 from hepta.hia_program import verify_program
 from hepta.hia_schema import PRIMITIVE_PROFILES, SCHEMA_V8, schema_registry
@@ -259,8 +259,13 @@ class BuildProfileTests(unittest.TestCase):
         self.assertEqual(_admit_program_input(assembly.encode()).as_dict(), document)
         with patch("hepta.hia_agent_assembly.assemble_program", side_effect=AssertionError("guessed assembly")):
             self.assertEqual(_admit_program_input(json.dumps(document).encode()).as_dict(), document)
-            with self.assertRaises(ValueError):
+        # An explicit assembly marker selects its parser even when the version
+        # is unknown. The real syntax refusal must never retry the JSON parser.
+        with patch("hepta.hia_program.verify_program", side_effect=AssertionError("retried JSON")):
+            with self.assertRaises(HIAAssemblyRejected) as caught:
                 _admit_program_input(b"hia-asm.v10 hepta.hia.program.v8 unrelated\n")
+        self.assertEqual((caught.exception.code, caught.exception.phase, caught.exception.line),
+                         ("E_HIA_ASSEMBLY", "syntax", 1))
 
     def test_selfhost_descriptor_keeps_required_pins_and_missing_pins_publish_nothing(self):
         row = build_profiles()["selfhost"]
