@@ -240,6 +240,7 @@ def snapshot():
     frozen={name:admission.pin(admission.read_regular(ROOT/name)) for name in EXTENSIONS}
     from tools import hia_selfhost_process_owner
     from hepta import hia_module_compiler_v9_producer
+    word_launcher.preload()
     loaded=inventory.imported_sources(baseline,frozen)
     return baseline,base_raw,before,manifest,raw,frozen,loaded
 

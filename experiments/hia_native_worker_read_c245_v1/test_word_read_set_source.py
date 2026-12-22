@@ -387,5 +387,31 @@ class WordReadSetSourceTests(unittest.TestCase):
                 subject.admit_word_launcher(report, manifest, candidate)
 
 
+
+    def test_fresh_full_launcher_admission_preserves_complete_import_snapshot(self):
+        code=("import sys;from pathlib import Path;from unittest.mock import patch;"
+              "sys.path.insert(0,"+repr(str(subject.ROOT))+");"
+              "from experiments.hia_native_worker_read_c245_v1 import install_word_read_set as s;"
+              "from experiments.hia_native_worker_read_c245_v1.test_word_read_set_source import WordReadSetSourceTests;"
+              "report,manifest,binary=WordReadSetSourceTests().word_fixture()\n"
+              "with patch('subprocess.Popen',side_effect=AssertionError('native launch')), "
+              "patch('os.execve',side_effect=AssertionError('native exec')):\n"
+              " state=s.snapshot()\n"
+              " s.admit_word_launcher(report,manifest,binary)\n"
+              " s.recheck_sources(state)\n"
+              " assert s.inventory.imported_sources(state[0],state[5])==state[6]\n"
+              " assert all(name in state[6] for name in ('tools/hia_native_adapter_binding.py','tools/qualify_hia_selfhost_cli.py'))\n"
+              "print('fresh complete launcher admission retained its original import set')\n")
+        run=subprocess.run([sys.executable,'-I','-B','-c',code],cwd=subject.ROOT,
+                           env=subject.ENV,capture_output=True,timeout=30)
+        self.assertEqual(run.returncode,0,run.stderr.decode())
+        self.assertEqual(run.stdout,b'fresh complete launcher admission retained its original import set\n')
+
+    def test_word_public_entry_foreign_origin_is_refused_before_snapshot(self):
+        from types import SimpleNamespace
+        with patch.object(subject.word_launcher.original.importlib,'import_module',
+                          return_value=SimpleNamespace(__file__='/foreign')):
+            with self.assertRaises(admission.SourceRefused):subject.snapshot()
+
 if __name__=='__main__':
     unittest.main()
