@@ -106,3 +106,9 @@ It does not call or replace the existing cold-admission reader. The cold, native
 Store release, whole Worker, installed Worker, ordinary MCP and recovery flags
 remain false even if the component controls pass. At the initial publication,
 only source controls have run; the actual Store component result is pending.
+
+## Request, schema and terminal source component
+
+The successor request component binds 225 exact Core 7f inputs (the complete existing 219-input current MCP author domain, read-author dependencies and named extra sources) and three explicitly retained historical author/template files. It constructs the complete Worker request policy and both current catalog-bound schema programs. The request author selects the existing byte-wise helpers and the current Builder, preserving every original policy declaration; the resulting program is checked as canonical v8 Core. This is an explicit expansion of the two word helpers, not a header-only migration. Its eight role bindings use only six stdio modes plus the independent original worker-admission filter. The prior seven-mode profile remains unchanged.
+
+`request_author.py` performs source construction and complete Core rechecks only. It emits no native entry and grants no cold, installed Worker, public provider, subject publication or recovery qualification. Actual executable construction and native controls are separate steps.
