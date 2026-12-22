@@ -57,6 +57,7 @@ class SelfhostKeywordTests(unittest.TestCase):
         from unittest.mock import patch
         from hepta import hia_program_runtime as runtime
         from tools.hia_selfhost_references import digest
+        from tools import hia_selfhost_keywords as keywords
         verify = runtime.verify_program
         admissions = []
 
@@ -66,7 +67,10 @@ class SelfhostKeywordTests(unittest.TestCase):
             admissions.append(checked.sha256)
             return checked
 
-        with patch.object(runtime, "verify_program", side_effect=fresh_admission):
+        # Keep the entire original 16-case evidence format and literal digest.
+        # The current default is independently exercised by the wide-batch test.
+        with patch.object(runtime, "verify_program", side_effect=fresh_admission), \
+                patch.object(keywords, "_REFERENCE_BATCH_CASES", 16):
             reference = independent_reference()
         # The complete payload was independently captured before changing the
         # fixture path at 60fa2402. Preserve every original source, input, result,
@@ -238,6 +242,114 @@ class SelfhostKeywordTests(unittest.TestCase):
         for word in ("", "x" * 33, "f\0n", "汉"):
             with self.subTest(word=word), self.assertRaises((ValueError, UnicodeError)):
                 keyword_source({word: 1})
+
+
+class KeywordReferenceBatchTests(unittest.TestCase):
+    def test_wide_batches_keep_every_input_and_fresh_complete_vm_admission(self):
+        from unittest.mock import patch
+        from hepta import hia_agent_assembly as assembly
+        from hepta import hia_program_runtime as runtime
+        from tools import hia_selfhost_keywords as keywords
+        expected_cases = keywords.cases()
+        groups = {}
+        for case in expected_cases:
+            groups.setdefault(case["program"], []).append(case)
+        expected_order, short_ids = [], []
+        for group in groups.values():
+            short = [case for case in group if len(bytes.fromhex(case["source_hex"])) <= 32]
+            long = [case for case in group if len(bytes.fromhex(case["source_hex"])) > 32]
+            expected_order.extend(case["id"] for case in [*short, *long])
+            short_ids.extend(case["id"] for case in short)
+        expected_by_id = {case["id"]: case for case in expected_cases}
+        documents, machines = [], []
+        verify, machine_type = runtime.verify_program, runtime._Machine
+
+        def fresh_admission(document):
+            self.assertIs(type(document), dict)
+            self.assertTrue(all(document is not prior for prior in documents))
+            documents.append(document)
+            return verify(document)
+
+        def fresh_machine(checked, max_steps, max_heap_bytes, allocation_fail_at, max_call_depth):
+            self.assertEqual((max_steps, max_heap_bytes, allocation_fail_at, max_call_depth),
+                             (1_000_000, 16 << 20, None, 256))
+            machine = machine_type(checked, max_steps, max_heap_bytes, allocation_fail_at, max_call_depth)
+            machines.append(machine)
+            return machine
+
+        with patch.object(runtime, "verify_program", side_effect=fresh_admission), \
+                patch.object(runtime, "_Machine", side_effect=fresh_machine):
+            reference = keywords.independent_reference()
+        self.assertEqual([row["id"] for row in reference["keyword_cases"]], expected_order)
+        self.assertEqual(len(reference["keyword_cases"]), len(expected_by_id))
+        for row in reference["keyword_cases"]:
+            expected = expected_by_id[row["id"]]
+            for key, value in expected.items():
+                if key != "source":
+                    self.assertEqual(row[key], value)
+            self.assertEqual(row["reference_result"]["values"], [expected["expected_result"], 165])
+
+        batches = reference["reference_batches"]
+        self.assertEqual([name for batch in batches for name in batch["case_ids"]], short_ids)
+        self.assertTrue(any(len(batch["case_ids"]) == 48 for batch in batches))
+        batch_documents = [document for document in documents
+                           if any(fn["name"] == "reference_batch" for fn in document["functions"])]
+        self.assertEqual(len(batch_documents), len(batches))
+        for document, batch in zip(batch_documents, batches):
+            function = next(fn for fn in document["functions"] if fn["name"] == "reference_batch")
+            count = len(batch["case_ids"])
+            self.assertLessEqual(count, 48)
+            self.assertEqual(len(function["params"]), 5 * count)
+            self.assertEqual(function["blocks"][0]["params"], function["params"])
+            self.assertEqual(function["returns"], ["u32", "u8"] * count)
+            self.assertLessEqual(len(function["params"]), assembly.MAX_LIST_ITEMS)
+            self.assertLessEqual(len(function["returns"]), assembly.MAX_LIST_ITEMS)
+            arguments, outputs = [], []
+            for name in batch["case_ids"]:
+                case = expected_by_id[name]
+                data = bytes.fromhex(case["source_hex"])
+                padded = data.ljust(32, b"\0")
+                arguments.extend([int.from_bytes(padded[i:i + 8], "little") for i in range(0, 32, 8)]
+                                 + [len(data)])
+                outputs.extend([case["expected_result"], 165])
+            self.assertEqual(batch["arguments"], arguments)
+            self.assertEqual(batch["result"]["values"], outputs)
+            self.assertEqual(batch["result"]["status"], "returned")
+            self.assertLessEqual(batch["result"]["steps"], 1_000_000)
+
+        bank_inputs = [case for bank in reference["cases"] for case in bank["input_cases"]]
+        self.assertEqual([case["id"] for case in bank_inputs], expected_order)
+        for bank in reference["cases"]:
+            self.assertLessEqual(len(bank["input_cases"]), 31)
+            original = [expected_by_id[case["id"]] for case in bank["input_cases"]]
+            source = b"".join(len(bytes.fromhex(case["source_hex"])).to_bytes(2, "little")
+                              + bytes.fromhex(case["source_hex"]) for case in original)
+            output = b"".join(case["expected_result"].to_bytes(8, "little") for case in original)
+            self.assertEqual(bank["source_hex"], source.hex())
+            self.assertEqual(bank["initial_hex"], (b"\xa5" * len(output)).hex())
+            self.assertEqual(bank["expected_hex"], output.hex())
+            self.assertEqual(bank["reference_result"]["values"], [0, *output])
+        long_count = sum(len(bytes.fromhex(case["source_hex"])) > 32 for case in expected_cases)
+        self.assertEqual(len(documents), len(batches) + long_count + len(reference["cases"]))
+        self.assertEqual(len(machines), len(documents))
+        self.assertEqual(len({id(machine) for machine in machines}), len(machines))
+        for machine in machines:
+            self.assertFalse(machine.owners)
+            self.assertFalse(machine.chains)
+            self.assertEqual(machine.loans_started, machine.loans_ended)
+        self.assertTrue(reference["before_B0"])
+        self.assertFalse(reference["all_input_correctness_proved"])
+
+    def test_oversized_batch_still_rejects_at_the_unchanged_assembly_boundary(self):
+        from unittest.mock import patch
+        from hepta.hia_agent_assembly import HIAAssemblyRejected
+        from hepta import hia_program_runtime as runtime
+        from tools import hia_selfhost_keywords as keywords
+        with patch.object(keywords, "_REFERENCE_BATCH_CASES", 52), \
+                patch.object(runtime, "verify_program", wraps=runtime.verify_program) as admission:
+            with self.assertRaisesRegex(HIAAssemblyRejected, "list exceeds item budget"):
+                keywords.independent_reference()
+        admission.assert_not_called()
 
 
 if __name__ == "__main__":

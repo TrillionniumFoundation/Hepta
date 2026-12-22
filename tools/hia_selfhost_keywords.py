@@ -91,6 +91,11 @@ def cases():
     return rows
 
 
+# Five scalar parameters and two results per case keep the widest batch
+# within the unchanged 256-item assembly boundary (240 inputs, 96 results).
+_REFERENCE_BATCH_CASES = 48
+
+
 def independent_reference():
     from tools.hia_selfhost_loans import reference_source
     from tools.hia_selfhost_references import _execute_reference_assembly
@@ -99,8 +104,8 @@ def independent_reference():
         groups.setdefault(case["program"], []).append(case)
     for program, group in groups.items():
         short = [c for c in group if len(bytes.fromhex(c["source_hex"])) <= 32]
-        for start in range(0, len(short), 16):
-            chunk = short[start:start+16]
+        for start in range(0, len(short), _REFERENCE_BATCH_CASES):
+            chunk = short[start:start+_REFERENCE_BATCH_CASES]
             key = (program, len(chunk))
             if key not in harnesses:
                 params = []
