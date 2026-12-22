@@ -1184,6 +1184,13 @@ def get(w:mutbuf, at:u64) -> u64:
     return load_word(w, at)
 
 def state_put32(w:mutbuf, at:u64, value:u64) -> u64:
+    # Preserve the neighboring four bytes while replacing the admitted low word.
+    # Short views retain every original prefix write before a bounds trap.
+    size = length(w)
+    if at <= size and 8 <= size - at:
+        neighbor = load_word(w, at) & 18446744069414584320
+        store_word(w, at, neighbor | (value & 4294967295))
+        return 0
     store(w, at, value & 255)
     store(w, at + 1, (value >> 8) & 255)
     store(w, at + 2, (value >> 16) & 255)
@@ -1816,6 +1823,13 @@ def state_get32(w:mutbuf, at:u64) -> u64:
     value = value | (byte(w, at + 2) << 16)
     value = value | (byte(w, at + 3) << 24)
     return value
+
+def state_put32(w:mutbuf, at:u64, value:u64) -> u64:
+    store(w, at, value & 255)
+    store(w, at + 1, (value >> 8) & 255)
+    store(w, at + 2, (value >> 16) & 255)
+    store(w, at + 3, (value >> 24) & 255)
+    return 0
 '''
 
 
