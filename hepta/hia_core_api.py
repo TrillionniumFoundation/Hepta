@@ -391,10 +391,10 @@ def adapt_workspace_interfaces(workspace, *, native, target):
     return adapt(workspace, native=native, target=target)
 
 
-def link_module_workspace(workspace, *, native, target):
-    """Validate typed module contracts and return the whole admitted linked Core."""
+def link_module_workspace(workspace, *, native, target, include_provenance=False):
+    """Link admitted Core, optionally retaining the same materialization's structural origins."""
     from .hia_module_interface import link_module_workspace as link
-    return link(workspace, native=native, target=target)
+    return link(workspace, native=native, target=target, include_provenance=include_provenance)
 
 
 def build_module_workspace(workspace, output, *, native, target, **options):

@@ -981,6 +981,17 @@
     "max_source_bytes": 1048576,
     "normalization_provenance_api": "hepta.hia_agent_assembly.canonicalize_assembly(include_provenance=True)",
     "normalization_provenance_schema": "hepta.hia.assembly-normalization-provenance.v1",
+    "object_source_map_api": "hepta.hia_program_native.emit_assembly_machine_with_map",
+    "object_source_map_schema": "hepta.hia.assembly-object-source-map.v1",
+    "object_source_map_scope": {
+      "composite_inputs": false,
+      "instruction_ranges_only": true,
+      "loaded_addresses": false,
+      "module_inputs": false,
+      "object_type": "ELF ET_REL",
+      "source_kind": "primitive assembly",
+      "target": "x86_64-unknown-linux-gnu"
+    },
     "ownership_and_release": "explicit operations",
     "parameter_types": "explicit",
     "return_loans": "explicit formal-name/null origins in v8/v9",
@@ -1348,6 +1359,23 @@
     "namespace": "existing ASCII Core module identifiers; native graph resolves names",
     "native_graph_required": true,
     "nominal_type_linking": false,
+    "object_source_map": {
+      "api": "hepta.hia_module_source_map.emit_module_workspace_machine_with_map",
+      "default_enabled": false,
+      "generated_assembly_spans": true,
+      "loaded_addresses": false,
+      "location_domain": "ELF64 ET_REL section and object file offsets",
+      "machine_locations": true,
+      "mapping_grants_admission": false,
+      "query_api": "hepta.hia_module_source_map.locate_module_object_instruction",
+      "schema": "hepta.hia.module-object-source-map.v1",
+      "selection": "explicit API call",
+      "source_byte_spans": false,
+      "source_locations": "module structural paths",
+      "targets": [
+        "x86_64-unknown-linux-gnu"
+      ]
+    },
     "package_filesystem_resolution": false,
     "primitive_types": [
       "bool",
@@ -1375,6 +1403,17 @@
       "results",
       "return_loans"
     ],
+    "structural_origin": {
+      "api": "hepta.hia_core_api.link_module_workspace",
+      "default_enabled": false,
+      "legacy_api": "hepta.hia_core_module_graph_native.link_workspace",
+      "machine_locations": false,
+      "native_graph_input_and_result_bound": true,
+      "schema": "hepta.hia.core-workspace-origin.v1",
+      "selection": "include_provenance=True",
+      "source_byte_spans": false,
+      "structural_only": true
+    },
     "targets": [
       "x86_64-unknown-linux-gnu"
     ],
@@ -1656,7 +1695,7 @@
       "word_memory": "complete unsigned-u64 bounds, endian byte relation and atomic failed stores replayed"
     }
   ],
-  "registry_sha256": "9bf66b6cdba308605ef31b84622d3245c6b2f66954e27cf7f34855c74c1da99d",
+  "registry_sha256": "f7444c21a3eab3a18a440071a7a9e20e319dd26f29d1ab0882b7102c155dfc04",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",

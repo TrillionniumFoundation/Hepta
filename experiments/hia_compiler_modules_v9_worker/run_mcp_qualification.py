@@ -660,12 +660,16 @@ def main(argv=None):
         rejected['shared'] = client.call('hia_emit', shared_args, expected_status='rejected')
         require(rejected['shared']['error']['code'] == 'E_HIA_SELFHOST_PROFILE', 'shared refusal reason differs')
         keep_worker('shared-refusal', deepcopy(client.records[-1]))
-        wrong = deepcopy(arguments)
-        wrong['request_key'] = session.key('unissued-backend')
-        wrong['backend_profile']['sha256'] = '0' * 64
-        rejected['unissued_backend'] = client.call('hia_emit', wrong, expected_status='rejected')
+        rejected['unissued_backend'] = client.call('hia_describe', {
+            'section': 'backend', 'backend_profile': 'hia.unissued-module-backend.v1'}, expected_status='rejected')
         require(rejected['unissued_backend']['error']['code'] == 'E_HIA_PROFILE', 'unissued profile refusal differs')
         keep_worker('unissued-backend-refusal', deepcopy(client.records[-1]))
+        wrong = deepcopy(arguments)
+        wrong['request_key'] = session.key('stale-backend')
+        wrong['backend_profile']['sha256'] = '0' * 64
+        rejected['stale_backend'] = client.call('hia_emit', wrong, expected_status='rejected')
+        require(rejected['stale_backend']['error']['code'] == 'E_HIA_PROFILE_STALE', 'stale profile refusal differs')
+        keep_worker('stale-backend-refusal', deepcopy(client.records[-1]))
         evaluate = session.arguments(baseline_artifact=emitted['native_artifact'],
             candidate_artifact=emitted['native_artifact'], build_receipt=emitted['build_receipt'],
             verification_receipts=[admitted['verification_receipt'], encoded['verification_receipt']])

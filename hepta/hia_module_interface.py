@@ -23,6 +23,7 @@ from .hia_schema import PRIMITIVE_SCHEMAS
 
 INTERFACE_SCHEMA = "hepta.hia.module-interface.v1"
 WORKSPACE_SCHEMA = "hepta.hia.module-workspace.v1"
+MODULE_OBJECT_MAP_SCHEMA = "hepta.hia.module-object-source-map.v1"
 TARGET = "x86_64-unknown-linux-gnu"
 TARGETS = frozenset({TARGET})
 _SIGNATURE = {"params", "results", "effects", "return_loans"}
@@ -89,6 +90,24 @@ def module_interface_profile():
         "adapter": "explicit deterministic wrapper-to-core-workspace.v1; old wire unchanged",
         "link_api": "hepta.hia_core_api.link_module_workspace",
         "build_api": "hepta.hia_core_api.build_module_workspace",
+        "structural_origin": {
+            "api": "hepta.hia_core_api.link_module_workspace",
+            "legacy_api": "hepta.hia_core_module_graph_native.link_workspace",
+            "selection": "include_provenance=True", "default_enabled": False,
+            "schema": "hepta.hia.core-workspace-origin.v1",
+            "structural_only": True, "source_byte_spans": False, "machine_locations": False,
+            "native_graph_input_and_result_bound": True,
+        },
+        "object_source_map": {
+            "api": "hepta.hia_module_source_map.emit_module_workspace_machine_with_map",
+            "query_api": "hepta.hia_module_source_map.locate_module_object_instruction",
+            "schema": MODULE_OBJECT_MAP_SCHEMA, "targets": [TARGET],
+            "selection": "explicit API call", "default_enabled": False,
+            "source_locations": "module structural paths", "source_byte_spans": False,
+            "generated_assembly_spans": True, "machine_locations": True,
+            "location_domain": "ELF64 ET_REL section and object file offsets",
+            "loaded_addresses": False, "mapping_grants_admission": False,
+        },
         "build_backend": "native", "kinds": ["object", "shared"],
         "native_graph_required": True, "whole_linked_core_admission_required": True,
         "hosted_contract_comparison": True, "nominal_type_linking": False,
@@ -210,10 +229,11 @@ class _GraphObservation:
         return self.result
 
 
-def _resolve(workspace, native):
+def _resolve(workspace, native, *, include_provenance=False):
     document, _ = _freeze(workspace)
     observation = _GraphObservation(native)
-    checked, receipt = _link_legacy_workspace(document, native=observation)
+    options = {"include_provenance": True} if include_provenance else {}
+    checked, receipt = _link_legacy_workspace(document, native=observation, **options)
     # The original linker has already checked every count, target index,
     # public export and result-header field and admitted the complete Core.
     _, nm, _, ni, *_ = struct.unpack_from("<10Q", observation.packet)
@@ -306,16 +326,18 @@ def _adapt_typed(workspace, target):
     return {"schema": LEGACY_WORKSPACE_SCHEMA, "entry": value["entry"], "modules": modules}, interfaces, raw
 
 
-def link_module_workspace(workspace, *, native, target):
+def link_module_workspace(workspace, *, native, target, include_provenance=False):
     """Link exact typed contracts through the existing native graph and Core.
 
     All target declarations are checked before executing the graph. Supplied
     interfaces are compared with the resolved admitted functions of that one
     invocation, including unused imports and module-visible private ABI loans.
     """
+    _require(type(include_provenance) is bool, "include_provenance must be a bool")
     _target(target)
     legacy, required, raw = _adapt_typed(workspace, target)
-    document, checked, graph, targets = _resolve(legacy, native)
+    document, checked, graph, targets = _resolve(
+        legacy, native, include_provenance=include_provenance)
     actual, bindings = _resolved_interfaces(document, checked, graph, targets, target)
     for declared, observed in zip(required, actual):
         for section in ("imports", "exports"):
@@ -339,6 +361,13 @@ def link_module_workspace(workspace, *, native, target):
                          "old_workspace_wire_changed": False, "fallback_used": False,
                          "backend_refinement_proved": False, "execution_authority_granted": False,
                          "MCP_available": False, "whole_language_self_hosted": False}}
+    if include_provenance:
+        origin = graph.pop("structural_origin")
+        # Projection preserves the Core arrays, but its JSON input is different.
+        report["structural_origin"] = {
+            **origin, "source_schema": WORKSPACE_SCHEMA,
+            "workspace_input_sha256": sha256(raw).hexdigest(),
+        }
     return checked, report
 
 

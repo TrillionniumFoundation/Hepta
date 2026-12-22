@@ -70,6 +70,13 @@ def assembly_language_profile():
         "source_map_api": "hepta.hia_agent_assembly.assemble_program_with_map",
         "normalization_provenance_api": "hepta.hia_agent_assembly.canonicalize_assembly(include_provenance=True)",
         "normalization_provenance_schema": "hepta.hia.assembly-normalization-provenance.v1",
+        "object_source_map_api": "hepta.hia_program_native.emit_assembly_machine_with_map",
+        "object_source_map_schema": "hepta.hia.assembly-object-source-map.v1",
+        "object_source_map_scope": {
+            "target": "x86_64-unknown-linux-gnu", "object_type": "ELF ET_REL",
+            "source_kind": "primitive assembly", "instruction_ranges_only": True,
+            "module_inputs": False, "composite_inputs": False, "loaded_addresses": False,
+        },
         "surface_rules": {
             "header": _HEADER.pattern, "function": _FUNCTION.pattern,
             "block": _BLOCK.pattern, "instruction": _INSTRUCTION.pattern,
