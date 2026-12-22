@@ -133,7 +133,7 @@ jobs:
       - name: Macro planning identity, final budget and campaign replay controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_macro_policy tests.test_hia_macro_strong_control tests.test_hia_macro_campaign tests.test_hia_macro_prospective
       - name: Frozen CLI metadata and original provider refusal controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_macro_frozen_cli_profile tests.test_hia_macro_exec_adapter tests.test_hia_macro_multistep tests.test_hia_macro_codex_provider
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_macro_frozen_cli_profile tests.test_hia_macro_exec_adapter tests.test_hia_macro_multistep tests.test_hia_macro_codex_provider tests.test_hia_macro_effective_feature_preflight
       - name: Prospective original-byte ledger replay without provider or native execution
         run: python -I -S -B review-evidence/hia-macro-prospective-20261221-9eb1/replay.py
       - name: Explicit compiler-source decision threading and independent semantics
