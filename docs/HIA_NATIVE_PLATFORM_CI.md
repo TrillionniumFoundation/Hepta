@@ -7,12 +7,13 @@ replace the Core/formal gates or change their limits.
 | Job | Actual required host | Existing execution domain |
 | --- | --- | --- |
 | Linux scalar reference | Linux x86-64 | Eleven portable scalar programs, 868 logical calls |
+| Linux AArch64 scalar reference | Linux AArch64 | The same 22 fixture files and 868 logical calls through the existing direct Linux AArch64 object backend |
 | Mac scalar observer | Darwin ARM64 | The same 22 fixture files; actual Mach-O execution, complete integer return, x18/x19–x29/SP and linked/loaded text observations |
 | Linux AArch64 native | Linux AArch64 | All 34 independent encoding controls and the existing 467-call resource, call, scalar and borrowed-byte workload; direct ELF invocation |
 
 The Linux scalar job freezes the fixtures once and uploads those exact files.
-The Mac job downloads that same-run artifact. Both existing qualifiers check
-each file against the frozen canonical fixture bytes. The workflow checks out
+The Mac and Linux AArch64 scalar jobs download that same-run artifact. All scalar
+qualifiers check each file against the frozen canonical fixture bytes. The workflow checks out
 the event commit on every host. `tools/hia_platform_evidence.py` independently
 compares every tracked source file and mode with that commit's Git tree before
 and after execution, and retains the complete SHA-256 map.
@@ -31,6 +32,15 @@ creating its output or resolving tools. It never resolves or runs QEMU, and a
 native failure does not fall back to emulation. Both modes retain the same
 per-command limits, source programs, independent expected outputs and allocator
 counters. Native evidence has a separate report schema and execution marker.
+
+The separate `linux-aarch64-reference` scalar mode uses the existing
+`aarch64-unknown-linux-gnu` direct object producer and the independent ordinary C
+caller on an actual Linux AArch64 host. It preserves the original 180-second
+outer scalar limit, 30-second observer build and 20-second execution limit.
+It observes the same finite functional domain as the x64 reference. It does not
+claim the Mac observer's loaded-byte or integer-register observations. The
+original 467-case AArch64 resource/ABI gate and its 34 encoding controls continue
+as a separate unchanged job; these two domains must remain distinct in reports.
 
 ## Evidence and boundaries
 

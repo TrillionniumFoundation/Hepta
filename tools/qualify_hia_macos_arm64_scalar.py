@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Finite same-Core Linux reference and macOS arm64 scalar qualification.
+"""Finite same-Core Linux x64/AArch64 and macOS arm64 scalar qualification.
 
 This is an explicit native test, not an installation permit, selfhost route,
 refinement proof, or benchmark. Source controls may import fixtures without
@@ -25,7 +25,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 MODES = ("linux-x86_64-reference", "macos-arm64-scalar-object-hosted",
-         "macos-arm64-scalar-object-retained-six-owner")
+         "macos-arm64-scalar-object-retained-six-owner", "linux-aarch64-reference")
 RETAINED_WHOLE_SECONDS = 90
 CTYPE = {"u8": "uint8_t", "u32": "uint32_t", "u64": "uint64_t"}
 
@@ -364,12 +364,19 @@ def main(argv=None):
             and bool(args.retained_subjects_sha256) == retained_mode
             and bool(args.source_tree) == retained_mode
             and bool(args.sdk_path) == retained_mode, "exact retained-subject mode and pins")
-    mac = args.mode != MODES[0]
-    require((sys.platform == "darwin" and platform.machine() == "arm64") if mac
-            else (sys.platform == "linux" and platform.machine() == "x86_64"), "actual matching native host")
+    mac = args.mode in (MODES[1], MODES[2])
+    linux_aarch64 = args.mode == MODES[3]
+    if linux_aarch64:
+        native_host = sys.platform == "linux" and platform.machine().lower() in {"aarch64", "arm64"}
+    else:
+        native_host = ((sys.platform == "darwin" and platform.machine() == "arm64") if mac
+                       else (sys.platform == "linux" and platform.machine() == "x86_64"))
+    require(native_host, "actual matching native host")
     source = args.source_root.resolve()
     require(not retained_mode or source == ROOT, "retained consumer must use its actual source root")
     require(not retained_mode or sys.dont_write_bytecode, "retained consumer requires Python -B")
+    require(not linux_aarch64 or (source == ROOT and sys.dont_write_bytecode),
+            "Linux AArch64 reference requires its actual source root and Python -B")
     require(not args.output.resolve().is_relative_to(source), "keep evidence outside source tree")
     args.output.mkdir(parents=True, exist_ok=False)
     report = {"schema": "hepta.hia.macos-arm64-scalar-native-qualification.v2",
@@ -448,6 +455,13 @@ def main(argv=None):
             from hepta.hia_arm64_scalar import build_macos_arm64_scalar_object as build, emit_macos_arm64_scalar_object as emit
             require("hepta/hia_arm64_scalar.py" in source_manifest
                     and "hepta/hia_machine_aarch64_macho.py" in source_manifest, "manifest binds new hosted producer")
+        elif linux_aarch64:
+            from hepta.hia_program_aarch64_direct import (
+                build_program_aarch64_direct as build, emit_program_aarch64_direct as emit)
+            require(all(name in source_manifest for name in (
+                "hepta/hia_program_aarch64_direct.py", "hepta/hia_machine_aarch64_direct.py",
+                "hepta/hia_machine_aarch64_elf.py", "hepta/hia_native_aarch64_byte_abi.py")),
+                "manifest binds the explicit hosted Linux AArch64 producer")
         else:
             from hepta.hia_program_native import build_program_machine as build, emit_program_machine as emit
         require(not any(k.startswith("HEPTA_HIA_") and k.endswith("_MANIFEST") and v

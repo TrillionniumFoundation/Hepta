@@ -19,7 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from hepta.clang_capture import run_bounded
 
-MODES = ("linux-x86_64-reference", "macos-arm64-scalar-object-hosted", "linux-aarch64-native")
+MODES = ("linux-x86_64-reference", "macos-arm64-scalar-object-hosted", "linux-aarch64-native",
+         "linux-aarch64-reference")
 
 
 def canonical(value):
@@ -68,7 +69,8 @@ def require_host(mode):
     actual = platform.system(), platform.machine().lower()
     expected = {MODES[0]: ("Linux", {"x86_64", "amd64"}),
                 MODES[1]: ("Darwin", {"arm64"}),
-                MODES[2]: ("Linux", {"aarch64", "arm64"})}[mode]
+                MODES[2]: ("Linux", {"aarch64", "arm64"}),
+                MODES[3]: ("Linux", {"aarch64", "arm64"})}[mode]
     if actual[0] != expected[0] or actual[1] not in expected[1]:
         raise ValueError("actual native host differs from explicit qualification mode")
 
