@@ -4,7 +4,8 @@
 This additional experiment does not replace the existing complete pair gate.
 It requires a fresh source-bound module installation and one explicit SSH
 environment: the original disposable GitHub runner or a separately selected
-existing same-user loopback connection. No generated object is invoked.
+existing same-user loopback connection, or an explicitly selected private
+rootless loopback daemon. No generated object is invoked.
 """
 from __future__ import annotations
 
@@ -34,6 +35,7 @@ COMPLETE_CORE_SHA256 = '9f64aa36469582c5dd8671c5f54d63aee9cd5ce52025a2577914eeee
 COMPLETE_EXPORTS = ('f32', 'f66', 'f67', 'f92', 'f96', 'f97', 'f98', 'f99')
 GITHUB_ENVIRONMENT = 'github-disposable-ssh-v1'
 EXISTING_DEV_ENVIRONMENT = 'existing-dev-ssh-v1'
+PRIVATE_LOCAL_ENVIRONMENT = 'private-local-ssh-v1'
 
 
 def require(condition, message):
@@ -161,6 +163,11 @@ def native_core_observations(session, admitted, built, encoded, program, composi
 
 def environment_workspace(args, environment, support):
     """A new v9 scene; reuse existing SSH policy without inheriting its gates."""
+    if args.environment_profile == PRIVATE_LOCAL_ENVIRONMENT:
+        return support.private_local_workspace(args, environment)
+    require(not getattr(args, 'allow_private_local_sshd', False)
+            and getattr(args, 'private_local_root', None) is None,
+            'private local fields require their explicit environment profile')
     if args.environment_profile == GITHUB_ENVIRONMENT:
         require(args.existing_dev_root is None and args.existing_dev_ssh_target is None,
                 'existing dev fields require their explicit environment profile')
@@ -197,10 +204,12 @@ def main(argv=None):
         parser.add_argument('--expected-' + name + '-object-bytes', type=int, required=True)
     parser.add_argument('--worker-profile', choices=(PROFILE, NATIVE_CORE_PROFILE), default=PROFILE)
     parser.add_argument('--allow-disposable-sshd', action='store_true')
-    parser.add_argument('--environment-profile', choices=(GITHUB_ENVIRONMENT, EXISTING_DEV_ENVIRONMENT),
+    parser.add_argument('--environment-profile', choices=(GITHUB_ENVIRONMENT, EXISTING_DEV_ENVIRONMENT, PRIVATE_LOCAL_ENVIRONMENT),
                         default=GITHUB_ENVIRONMENT)
     parser.add_argument('--existing-dev-ssh-target')
     parser.add_argument('--existing-dev-root', type=Path)
+    parser.add_argument('--allow-private-local-sshd', action='store_true')
+    parser.add_argument('--private-local-root', type=Path)
     args = parser.parse_args(argv)
     require(sys.flags.isolated == 1 and sys.dont_write_bytecode is True and not sys.flags.optimize,
             'unoptimized Python -I -B required')
@@ -243,7 +252,8 @@ def main(argv=None):
             'copied_state_grants_execution_authority': False,
             'existing_common_or_typed_qualification_inherited': False,
             'existing_ssh_authentication_or_service_changes': (
-                False if args.environment_profile == EXISTING_DEV_ENVIRONMENT else None)},
+                False if args.environment_profile in (EXISTING_DEV_ENVIRONMENT, PRIVATE_LOCAL_ENVIRONMENT) else None),
+            'original_github_qualification_inherited': False},
         'expected_object_observations': expected_objects,
         'expected_objects_must_come_from_new_local_gate': True,
         'expected_object_pins_are_not_mcp_qualification': True,
@@ -275,7 +285,7 @@ def main(argv=None):
                 == report['python_source_imports'], 'selected Python import bytes changed')
         require(experiment_import_inventory(hepta) == report['experiment_imports'],
                 'selected experiment import bytes changed')
-        if args.environment_profile == EXISTING_DEV_ENVIRONMENT and ssh is not None:
+        if args.environment_profile in (EXISTING_DEV_ENVIRONMENT, PRIVATE_LOCAL_ENVIRONMENT) and ssh is not None:
             ssh.check_selection()
 
     def close_transport():
@@ -540,7 +550,10 @@ def main(argv=None):
         require(pins['catalog_sha256'] == CATALOG_SHA256 == helper.digest(catalog_path)
                 == helper.digest(runtime_source / 'src/mcp/hia_tool_catalog.json'), 'wire catalogs differ')
         report['installation'] = pins
-        if args.environment_profile == EXISTING_DEV_ENVIRONMENT:
+        if args.environment_profile == PRIVATE_LOCAL_ENVIRONMENT:
+            ssh = helper.private_local_ssh_fixture(runtime_source, args.expected_runtime_source, private, output, env)
+            report['private_local_ssh_fixture_sha256'] = ssh.source_sha256
+        elif args.environment_profile == EXISTING_DEV_ENVIRONMENT:
             ssh = helper.ExistingDevSSH(private, output, env, target=args.existing_dev_ssh_target)
         else:
             ssh = helper.DisposableSSH(private, output, env)
@@ -561,6 +574,9 @@ def main(argv=None):
                 'memory_max_bytes': 1073741824, 'selfhost_module_profile': args.worker_profile,
                 'selfhost_compiler_manifest': str(manifest),
                 'selfhost_compiler_sha256': args.expected_manifest_sha256}}
+        if args.environment_profile == PRIVATE_LOCAL_ENVIRONMENT:
+            config['hosts']['loopback']['ssh_config_file'] = str(ssh.ssh_config_file)
+            report['checks']['private_same_user_host_and_resource_properties_observed'] = True
         open_transport(config, 'runtime-config.json')
         report['tools_list'] = transport.list_tools()
         expected_tools = {tool['name'] for tool in json.loads(catalog_path.read_bytes())['tools']}
