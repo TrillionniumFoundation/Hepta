@@ -57,6 +57,69 @@ RESOURCE_V89_PROFILE = "hia.optimization.scalar-resource-relations.v8-v9.v1"
 SCALAR_CFG_TYPES = frozenset({f"{sign}{bits}" for sign in ("i", "u")
                               for bits in (8, 16, 32, 64)}) | {"usize", "isize", "bool", "unit"}
 
+# The builder and every discovery projection select from this same closed
+# declaration. A structural proof's wider domain never selects a machine model.
+_DIRECT_MACHINE_VALIDATION_CHOICES = (
+    ("none", ("object", "shared"), None),
+    ("safe-core", ("shared",), "single-function"),
+    ("safe-core-scalar-calls", ("shared",), "scalar-calls"),
+)
+
+
+def optimized_direct_build_profile():
+    """Describe explicit build selections without compiling or proving a subject."""
+    from .hia_safe_core import (
+        ARTIFACT_PROFILE_V2, ARTIFACT_PROFILE_V3, LIMITS,
+        SCALAR_CALL_OPERATIONS, WIDTHS_V2,
+    )
+    from .hia_safe_core_discovery import scalar_call_validation_description
+    calls = scalar_call_validation_description()
+    selections = []
+    for selector, kinds, model in _DIRECT_MACHINE_VALIDATION_CHOICES:
+        row = {"machine_validation": selector, "kinds": list(kinds),
+               "independent_final_image_check_required": model is not None,
+               "unsupported_required_model_prevents_publication": model is not None}
+        if model is None:
+            row.update(scope="verified structural Core equivalence and exact direct build bindings; no independent machine model",
+                       model=None)
+        elif model == "single-function":
+            row.update(scope="one explicit primitive unsigned/bool scalar function; acyclic CFG; no calls, signed values or borrowed/owned resources",
+                model={"checker": "hepta.hia_safe_core.validate_safe_core_artifact",
+                    "selection_by_core_schema": {
+                        **{"hepta.hia.program.v" + str(version): {"profile_version": 2}
+                           for version in range(1, 9)},
+                        "hepta.hia.program.v9": {"profile_version": 3}},
+                    "artifact_profiles": [ARTIFACT_PROFILE_V2, ARTIFACT_PROFILE_V3],
+                    "value_types": sorted(WIDTHS_V2), "limits": dict(LIMITS),
+                    "scalar_operations": sorted(SCALAR_CALL_OPERATIONS),
+                    "allowed_declared_effects": ["read", "trap", "write"],
+                    "borrowed_ranges_exposed_by_builder": 0,
+                    "foreign_buffer_exports": [],
+                    "loops_supported": False, "recursive_calls_supported": False,
+                    "whole_language_soundness_proved": False})
+        elif model == "scalar-calls":
+            # Reuse the independent checker's existing exact call scope, limits,
+            # obligations and source identity instead of copying a wider CFG scope.
+            row.update(scope="two to four reachable explicit primitive v8/v9 unsigned/bool functions; one block/result per function; acyclic call graph; no resources",
+                       model=calls)
+        else:
+            raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: undeclared machine model")
+        selections.append(row)
+    return json.loads(_wire({
+        "schema": "hepta.hia.optimized-direct-build-profile.v1",
+        "python_api": "hepta.hia_optimization.build_optimized_direct",
+        "sdk_api": "hepta.hia_core_api.build_optimized_core_direct",
+        "target": "x86_64-unknown-linux-gnu", "selector": "machine_validation",
+        "default": "none", "selections": selections,
+        "core_equivalence_required_before_emission": True,
+        "structural_profile_implies_machine_support": False,
+        "selection_by_program_shape": False,
+        "receipt_grants_admission": False, "receipt_grants_execution": False,
+        "backend_refinement_proved": False, "whole_language_soundness_proved": False,
+        "native_execution_qualified": False, "loaded_bytes_bound": False,
+        "performance_proved": False, "fallback_used": False,
+    }))
+
 
 def optimization_profiles():
     """Detached descriptions of the actual structural proof admissions.
@@ -75,6 +138,12 @@ def optimization_profiles():
         "resource_or_call_rewrites": False, "receipt_grants_admission": False,
         "backend_refinement_proved": False, "performance_proved": False,
         "vm_budget_stop_equivalence_proved": False,
+        "direct_build_machine_validation": {
+            "option": "machine_validation",
+            "choices": [row[0] for row in _DIRECT_MACHINE_VALIDATION_CHOICES],
+            "discovery": "hepta.hia_optimization.optimized_direct_build_profile",
+            "structural_profile_implies_machine_support": False,
+        },
     }
     rows = [
         {**common, "profile": RESOURCE_CFG_PROFILE,
@@ -714,9 +783,11 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
     output, the selected linker only links that object. Core equivalence alone
     does not prove machine refinement. machine_validation='safe-core'
     additionally requires the existing independent unsigned, acyclic,
-    single-function final-ELF model before publication. Unsupported machine
-    profiles and incomplete proofs fail, rather than dropping that requirement.
-    Neither route loads or executes the resulting artifact.
+    single-function final-ELF model before publication. The separate explicit
+    'safe-core-scalar-calls' selection uses the existing two-to-four unsigned,
+    straight-line call-DAG model. Unsupported machine profiles and incomplete
+    proofs fail, rather than dropping that requirement. No selection loads or
+    executes the resulting artifact.
     """
     import math
     started = time.monotonic()
@@ -726,10 +797,13 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
     deadline = started + timeout_seconds
     if type(kind) is not str or kind not in {"object", "shared"}:
         raise OptimizationRejected("E_HIA_OPT_DIRECT_KIND: object or shared output required")
-    if (type(machine_validation) is not str
-            or machine_validation not in {"none", "safe-core"}):
-        raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: explicit none or safe-core validation required")
-    if machine_validation == "safe-core" and kind != "shared":
+    selection = next((row for row in _DIRECT_MACHINE_VALIDATION_CHOICES
+                      if type(machine_validation) is str and row[0] == machine_validation), None)
+    if selection is None:
+        raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: explicit none, safe-core or safe-core-scalar-calls validation required")
+    if selection[2] not in {None, "single-function", "scalar-calls"}:
+        raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: undeclared machine model")
+    if kind not in selection[1]:
         raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: Safe Core requires a final shared ELF")
     selected_policy = _policy(policy)
     from .hia_program_native import (
@@ -789,16 +863,22 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
                 or native["core_sha256"] != program.sha256
                 or native["implementation_sha256"] != image.implementation_sha256):
             raise OptimizationRejected("E_HIA_OPT_DIRECT_BINDING: final direct artifact differs from the exact build")
-        if machine_validation == "safe-core":
-            from .hia_safe_core import validate_safe_core_artifact, SafeCoreRejected
+        if selection[2] is not None:
+            from .hia_safe_core import (
+                ARTIFACT_OBLIGATIONS, SCALAR_CALL_ARTIFACT_PROFILE, SCALAR_CALL_LAYOUT,
+                SCALAR_CALL_LIMITS, validate_safe_core_artifact, SafeCoreRejected,
+            )
             milliseconds = min(60000, int(remaining() * 1000))
             if milliseconds < 100:
                 raise OptimizationRejected("E_HIA_OPT_DIRECT_BUDGET: no final-image proof budget remains")
-            version = 3 if program.as_dict()["schema"] == "hepta.hia.program.v9" else 2
+            call_profile = selection[2] == "scalar-calls"
+            document = program.as_dict()
+            version = 2 if call_profile else 3 if document["schema"] == "hepta.hia.program.v9" else 2
+            options = {"artifact_layout": SCALAR_CALL_LAYOUT} if call_profile else {}
             try:
                 machine_proof = validate_safe_core_artifact(
                     program, image.object_bytes, data, profile_version=version,
-                    timeout_ms=milliseconds)
+                    timeout_ms=milliseconds, **options)
             except SafeCoreRejected as exc:
                 raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: final-image validation did not qualify: " + str(exc)) from exc
             if (machine_proof.get("ok") is not True or machine_proof.get("complete") is not True
@@ -812,6 +892,25 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
                     or machine_proof.get("validation_mode") != "independent_supplied_bytes"
                     or machine_proof.get("checker", {}).get("producer_reemission_used") is not False):
                 raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: final-image proof subject differs from this build")
+            if call_profile:
+                calls = machine_proof.get("scalar_call_profile")
+                exports = document.get("exports")
+                rows = machine_proof.get("obligations")
+                if (machine_proof.get("profile") != SCALAR_CALL_ARTIFACT_PROFILE
+                        or machine_proof.get("artifact_input_profile") != SCALAR_CALL_ARTIFACT_PROFILE
+                        or machine_proof.get("core_schema") != document["schema"]
+                        or machine_proof.get("limits") != SCALAR_CALL_LIMITS
+                        or subject.get("artifact_layout") != SCALAR_CALL_LAYOUT
+                        or subject.get("foreign_buffer_exports") != []
+                        or type(exports) is not list or len(exports) != 1
+                        or subject.get("entry_symbol") != exports[0]
+                        or type(calls) is not dict or calls.get("entry") != exports[0]
+                        or calls.get("functions") != [fn["name"] for fn in document["functions"]]
+                        or not 2 <= len(document["functions"]) <= 4
+                        or type(rows) is not list or not all(type(row) is dict for row in rows)
+                        or tuple((row.get("name"), row.get("result"), row.get("expected")) for row in rows)
+                            != tuple((name, expected, expected) for name, expected in ARTIFACT_OBLIGATIONS)):
+                    raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: scalar-call scope or obligation inventory differs")
         recheck(native)
         publish_verified(stage, destination, data)
         try:

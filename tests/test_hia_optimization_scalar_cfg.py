@@ -74,6 +74,22 @@ def scalar_calls(version):
     return document
 
 
+def foldable_scalar_calls(version=9, typ="u32"):
+    params = [("x", typ)]
+    helper = f("helper", params, [typ], [], [b("entry", params, [
+        c("six", typ, 6), c("seven", typ, 7),
+        i("int.mul.wrap", ["six", "seven"], [("constant", typ)]),
+        i("int.add.wrap", ["x", "constant"], [("v", typ)]),
+    ], ret("v"))])
+    entry = f("entry", params, [typ], [], [b("entry", params, [
+        i("call", ["x"], [("first", typ)], function="helper"),
+        i("call", ["first"], [("v", typ)], function="helper"),
+    ], ret("v"))])
+    document = modern(m(entry, helper), version)
+    document["exports"] = ["entry"]
+    return document
+
+
 def swapping_loop(version):
     return modern(m(f("swap", [("n", "u32"), ("a", "u32"), ("z", "u32")],
         ["u32", "u32"], ["trap"], [
@@ -396,6 +412,215 @@ class OptimizedDirectBuildTests(unittest.TestCase):
                 build_optimized_direct(signed, candidate, path,
                     policy={**DEFAULT_POLICY, "target": "aarch64-unknown-linux-gnu"})
             self.assertFalse(path.exists())
+
+
+@unittest.skipUnless(_NATIVE, "Linux x86-64, GNU ld and pinned Z3 are required")
+class OptimizedDirectScalarCallBuildTests(unittest.TestCase):
+    def test_explicit_call_profile_binds_actual_v8_v9_images_and_live_calls(self):
+        import _ctypes
+        import os
+        from contextlib import ExitStack
+        from hepta.hia_core_api import build_optimized_core_direct
+        from hepta.hia_native_differential import _pin_native_artifact
+        from hepta.hia_program_native import compile_program_machine
+        from hepta.hia_safe_core import ARTIFACT_OBLIGATIONS, SCALAR_CALL_ARTIFACT_PROFILE, SCALAR_CALL_LAYOUT
+        from hepta.hia_safe_core_loaded import validate_loaded_scalar_call_artifact
+        for version in (8, 9):
+            document = foldable_scalar_calls(version)
+            candidate, changes = fold_constants(document)
+            self.assertEqual(changes["replacements"], 1)
+            actual = {}
+            def compile_actual(image, **options):
+                actual["object"] = image.object_bytes
+                return compile_program_machine(image, **options)
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "calls.so"
+                with patch("hepta.hia_program_native.compile_program_machine", side_effect=compile_actual):
+                    report = build_optimized_core_direct(document, candidate, path, kind="shared",
+                        machine_validation="safe-core-scalar-calls")
+                proof = report["machine_validation"]
+                self.assertNotEqual(report["verification"]["base_sha256"], candidate.sha256)
+                self.assertEqual(report["binding"]["machine_validation"], "safe-core-scalar-calls")
+                self.assertEqual(proof["profile"], SCALAR_CALL_ARTIFACT_PROFILE)
+                self.assertEqual(proof["subject"]["artifact_layout"], SCALAR_CALL_LAYOUT)
+                self.assertEqual(proof["subject"]["core_sha256"], candidate.sha256)
+                self.assertEqual(proof["subject"]["input_sha256"], candidate.input_sha256)
+                self.assertEqual(proof["subject"]["object_sha256"], sha256(actual["object"]).hexdigest())
+                self.assertEqual(proof["subject"]["final_image_sha256"], sha256(path.read_bytes()).hexdigest())
+                self.assertEqual([(row["name"], row["result"]) for row in proof["obligations"]],
+                                 list(ARTIFACT_OBLIGATIONS))
+                self.assertFalse(proof["checker"]["producer_reemission_used"])
+                self.assertTrue(report["claims"]["independent_final_image_refinement_checked"])
+                for claim in ("backend_refinement_proved", "whole_language_soundness_proved",
+                              "native_execution_qualified", "loaded_bytes_bound", "fallback_used"):
+                    self.assertFalse(report["claims"][claim])
+                final, _, fd = _pin_native_artifact(path)
+                with ExitStack() as custody:
+                    custody.callback(os.close, fd)
+                    library = ctypes.CDLL("/proc/self/fd/" + str(fd), mode=os.RTLD_LOCAL | os.RTLD_NOW)
+                    custody.callback(_ctypes.dlclose, library._handle)
+                    function = library.entry
+                    function.argtypes, function.restype = [ctypes.c_uint64], ctypes.c_uint64
+                    try:
+                        before = validate_loaded_scalar_call_artifact(candidate, actual["object"], final, fd, function)
+                        self.assertEqual(before["subject"], proof["subject"])
+                        for argument in (0, 1, (1 << 32) - 85, (1 << 32) - 43, (1 << 32) - 1):
+                            expected = observe(document, "entry", [argument])[1][0]
+                            self.assertEqual(function(argument), expected)
+                            self.assertEqual(function(argument | 0xffffffff00000000), expected)
+                        after = validate_loaded_scalar_call_artifact(candidate, actual["object"], final, fd, function)
+                        self.assertEqual(before["loaded_binding"], after["loaded_binding"])
+                        self.assertTrue(after["loaded_binding"]["exact_live_executable_bytes_observed"])
+                    finally:
+                        del function
+                        del library.entry
+                with self.assertRaises(OSError):
+                    os.fstat(fd)
+
+    def test_four_functions_use_the_original_bounded_call_model(self):
+        from tests.test_hia_safe_core_calls import depth_document
+        document = depth_document(4)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "depth.so"
+            report = build_optimized_direct(document, document, path, kind="shared",
+                machine_validation="safe-core-scalar-calls")
+            self.assertEqual(report["machine_validation"]["scalar_call_profile"]["functions"],
+                             ["fn0", "fn1", "fn2", "fn3"])
+            self.assertEqual(report["machine_validation"]["scalar_call_profile"]["expanded_calls"], 3)
+
+    def test_default_and_single_function_modes_do_not_silently_select_calls(self):
+        original = foldable_scalar_calls()
+        candidate, _ = fold_constants(original)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "default.so"
+            report = build_optimized_direct(original, candidate, path, kind="shared")
+            self.assertIsNone(report["machine_validation"])
+            self.assertEqual(report["binding"]["machine_validation"], "none")
+            path.unlink()
+            with self.assertRaisesRegex(OptimizationRejected, "exactly one primitive function"):
+                build_optimized_direct(original, candidate, path, kind="shared",
+                    machine_validation="safe-core")
+            self.assertEqual(list(Path(directory).iterdir()), [])
+            for mode, kind in (("safe-core-scalar-calls", "object"), (True, "shared"),
+                               ("scalar-calls", "shared")):
+                with self.subTest(mode=mode, kind=kind), \
+                        patch("hepta.hia_program_native.emit_program_machine",
+                              side_effect=AssertionError("invalid selection reached emission")), \
+                        self.assertRaises(OptimizationRejected):
+                    build_optimized_direct(original, candidate, path, kind=kind, machine_validation=mode)
+                self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_outside_original_call_domain_refuses_without_publication(self):
+        from tests.test_hia_safe_core_calls import depth_document
+        branching = foldable_scalar_calls()
+        branching["functions"][1] = f("helper", [("x", "u32")], ["u32"], [], [
+            b("entry", [("x", "u32")], [c("yes", "bool", True)],
+              branch("yes", ("left", "x"), ("right", "x"))),
+            b("left", [("a", "u32")], [], ret("a")),
+            b("right", [("z", "u32")], [], ret("z")),
+        ])
+        looping = foldable_scalar_calls()
+        looping["functions"][1]["blocks"] = [
+            b("entry", [("x", "u32")], [], jump("head", "x")),
+            b("head", [("n", "u32")], [c("zero", "u32", 0),
+              i("compare.eq", ["n", "zero"], [("done", "bool")])],
+              branch("done", ("exit", "n"), ("step", "n"))),
+            b("step", [("remaining", "u32")], [c("one", "u32", 1),
+              i("int.sub.wrap", ["remaining", "one"], [("next", "u32")])], jump("head", "next")),
+            b("exit", [("result", "u32")], [], ret("result")),
+        ]
+        documents = [affine(9), foldable_scalar_calls(9, "i32"), branching,
+                     looping, scalar_calls(8), depth_document(5)]
+        for document in documents:
+            proof = verify_optimization(document, document)
+            self.assertEqual(proof["status"], "verified", proof)
+            with self.subTest(module=document["module"]), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "refused.so"
+                with self.assertRaisesRegex(OptimizationRejected, "final-image validation did not qualify"):
+                    build_optimized_direct(document, document, path, kind="shared",
+                        machine_validation="safe-core-scalar-calls")
+                self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_wrong_profile_subject_and_obligations_never_publish(self):
+        from hepta.hia_safe_core import validate_safe_core_artifact
+        original = foldable_scalar_calls()
+        candidate, _ = fold_constants(original)
+        def profile(report): report["profile"] = "a-different-valid-profile"
+        def layout(report): report["subject"]["artifact_layout"] = "a-different-layout"
+        def functions(report): report["scalar_call_profile"]["functions"].reverse()
+        def missing(report): report["obligations"].pop()
+        def unknown(report): report["obligations"][-1]["result"] = "unknown"
+        def incomplete(report): report["complete"] = False
+        for mutation in (profile, layout, functions, missing, unknown, incomplete):
+            def validate_then_change(*args, **options):
+                report = validate_safe_core_artifact(*args, **options)
+                mutation(report)
+                return report
+            with self.subTest(change=mutation.__name__), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "wrong-proof.so"
+                with patch("hepta.hia_safe_core.validate_safe_core_artifact", side_effect=validate_then_change), \
+                        self.assertRaisesRegex(OptimizationRejected, "DIRECT_PROOF"):
+                    build_optimized_direct(original, candidate, path, kind="shared",
+                        machine_validation="safe-core-scalar-calls")
+                self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_changed_final_bytes_with_a_matching_claimed_digest_still_refuse(self):
+        from hepta.hia_program_native import compile_program_machine
+        from hepta.hia_safe_core_elf import _ELF, SafeCoreELFRejected
+        original = foldable_scalar_calls()
+        candidate, _ = fold_constants(original)
+        def compile_then_change(image, **options):
+            report = compile_program_machine(image, **options)
+            path = Path(options["output"])
+            final = bytearray(path.read_bytes())
+            text = _ELF(bytes(final), 3).section(".text")
+            final[text["offset"] + text["size"] - 1] ^= 1
+            path.write_bytes(final)
+            report["artifact_sha256"] = sha256(final).hexdigest()
+            return report
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "changed.so"
+            with patch("hepta.hia_program_native.compile_program_machine", side_effect=compile_then_change), \
+                    self.assertRaises(SafeCoreELFRejected):
+                build_optimized_direct(original, candidate, path, kind="shared",
+                    machine_validation="safe-core-scalar-calls")
+            self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_late_original_model_proof_keeps_the_absolute_build_deadline(self):
+        import time
+        from hepta.hia_safe_core import validate_safe_core_artifact
+        monotonic = time.monotonic
+        late = False
+        def clock(): return monotonic() + (61 if late else 0)
+        def validate_then_expire(*args, **options):
+            nonlocal late
+            report = validate_safe_core_artifact(*args, **options)
+            late = True
+            return report
+        original = foldable_scalar_calls()
+        candidate, _ = fold_constants(original)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "late.so"
+            with patch("hepta.hia_optimization.time.monotonic", side_effect=clock), \
+                    patch("hepta.hia_safe_core.validate_safe_core_artifact", side_effect=validate_then_expire), \
+                    patch("hepta.artifact_publication.publish_verified", side_effect=AssertionError("late publication")), \
+                    self.assertRaisesRegex(OptimizationRejected, "DIRECT_BUDGET"):
+                build_optimized_direct(original, candidate, path, kind="shared",
+                    machine_validation="safe-core-scalar-calls", timeout_seconds=60)
+            self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_a_changed_callee_cannot_reach_emission(self):
+        original = foldable_scalar_calls()
+        candidate, _ = fold_constants(original)
+        changed = candidate.as_dict()
+        changed["functions"][1]["blocks"][0]["ops"][2]["attrs"]["value"] = 43
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "changed-callee.so"
+            with patch("hepta.hia_program_native.emit_program_machine", side_effect=AssertionError("unproved emission")), \
+                    self.assertRaisesRegex(OptimizationRejected, "NOT_VERIFIED"):
+                build_optimized_direct(original, changed, path, kind="shared",
+                    machine_validation="safe-core-scalar-calls")
+            self.assertEqual(list(Path(directory).iterdir()), [])
 
 
 if __name__ == "__main__":
