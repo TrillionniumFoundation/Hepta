@@ -11,7 +11,6 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       PYTHONDONTWRITEBYTECODE: '1'
-      HIA_MODULE_MCP_EVIDENCE: ${{ runner.temp }}/hia-module-mcp
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-python@v5
@@ -36,6 +35,8 @@ jobs:
       id: source-binding
       run: |
         set -euo pipefail
+        HIA_MODULE_MCP_EVIDENCE="$RUNNER_TEMP/hia-module-mcp"
+        printf 'HIA_MODULE_MCP_EVIDENCE=%s\n' "$HIA_MODULE_MCP_EVIDENCE" >> "$GITHUB_ENV"
         mkdir "$HIA_MODULE_MCP_EVIDENCE"
         test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
         git diff --exit-code HEAD
