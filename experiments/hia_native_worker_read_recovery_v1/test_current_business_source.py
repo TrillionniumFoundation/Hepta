@@ -1,0 +1,228 @@
+"""Actual current business author outputs, source domains and closed modes."""
+import copy
+import json
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+from experiments.hia_native_worker_read_recovery_v1 import current_business_author as author
+from experiments.hia_native_worker_read_recovery_v1 import current_profile as profile
+from experiments.hia_native_worker_read_recovery_v1 import qualify_components as legacy
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class CurrentBusinessAuthorSourceControls(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.temporary = tempfile.TemporaryDirectory(prefix='current-business-source-controls-')
+        cls.addClassCleanup(cls.temporary.cleanup)
+        cls.output = Path(cls.temporary.name) / 'authored'
+        result = subprocess.run([sys.executable, '-B', '-m',
+            'experiments.hia_native_worker_read_recovery_v1.current_business_author',
+            '--core-source-root', str(ROOT), '--output', str(cls.output)],
+            cwd=ROOT, env={'PATH': '', 'PYTHONDONTWRITEBYTECODE': '1'},
+            capture_output=True, timeout=90, check=False)
+        if result.returncode:
+            raise AssertionError(result.stderr.decode())
+        cls.report = json.loads((cls.output / 'REPORT.json').read_bytes())
+
+    def test_current_and_retained_source_domains_and_no_native_authority(self):
+        report = self.report
+        self.assertEqual(report['core'], profile.CORE)
+        self.assertEqual(report['catalog'], profile.CATALOG)
+        self.assertEqual(report['complete_core_source_files'], 4388)
+        self.assertEqual(len(report['current_author_inputs']), 225)
+        self.assertEqual(report['current_mcp_author_source_count'], 219)
+        self.assertEqual(len(report['retained_author_inputs']), 10)
+        self.assertEqual(len(report['request_profile_dependencies']), 3)
+        self.assertEqual(report['native_target_entries'], 0)
+        self.assertTrue(report['source_after'])
+        self.assertTrue(all(report[key] is False for key in profile.FALSE_BOUNDARIES))
+        relation = report['journal_compatibility']
+        self.assertEqual(relation['catalog'], profile.CATALOG)
+        self.assertEqual(relation['current_tools'], relation['original_tools'] + ['hia_slot_status'])
+        self.assertEqual(relation['original_tools'][11], 'hia_resource_read')
+        self.assertEqual(len(relation['public_tools']), 12)
+
+    def test_complete_seven_programs_fit_original_flat_limits(self):
+        from hepta.hia_agent_assembly import assemble_program, render_assembly
+        self.assertEqual(set(self.report['programs']), set(author.PROGRAM_PINS))
+        for name, expected in author.PROGRAM_PINS.items():
+            raw = (self.output / (name + '.hepta')).read_bytes()
+            with self.subTest(program=name):
+                self.assertEqual(author.admission.pin(raw), {key: expected[key] for key in ('bytes', 'sha256')})
+                document = assemble_program(raw).as_dict()
+                self.assertEqual(render_assembly(document).encode(), raw)
+                self.assertEqual(document['schema'], 'hepta.hia.program.v8')
+                functions = document['functions']
+                blocks = [block for function in functions for block in function['blocks']]
+                self.assertLessEqual(len(functions), 128)
+                self.assertLessEqual(len(blocks), 1536)
+                self.assertLessEqual(sum(len(block['ops']) for block in blocks), 8192)
+                self.assertTrue(all(len(function['blocks']) <= 256 for function in functions))
+        for name in author.business.PROGRAMS:
+            current = self.report['programs'][name]
+            old = legacy.PROGRAM_PINS[name]['source']
+            if name == 'agent_journal':
+                self.assertNotEqual(current['sha256'], old['sha256'])
+            else:
+                self.assertEqual({key: current[key] for key in ('bytes', 'sha256')}, old)
+
+    def test_all_eight_role_prefixes_have_the_original_closed_mode_and_images(self):
+        prefixes = self.report['role_prefixes']
+        self.assertEqual(set(prefixes), set(author.business.ROLE_PROGRAMS))
+        self.assertEqual(self.report['role_modes'], author.stdio.ROLE_MODES)
+        self.assertEqual(set(self.report['role_modes'].values()), {4, 16, 17, 21, 23, 24, 25})
+        for role, row in prefixes.items():
+            raw = (self.output / 'prefixes' / (role + '.bin')).read_bytes()
+            self.assertEqual(author.admission.pin(raw), row['prefix'])
+            self.assertEqual(raw[:7], b'\x7fELF\x02\x01\x01')
+            if role == author.stdio.JOURNAL_ROLE:
+                self.assertEqual(row['mode'], 'journal-two-image-v1')
+                self.assertEqual(row['images'], ['agent_journal', 'agent_journal_transport'])
+                self.assertEqual(len(row['calls']), 2)
+            else:
+                self.assertEqual(row['mode'], author.stdio.ROLE_MODES[role])
+                self.assertEqual(row['images'], [author.business.ROLE_PROGRAMS[role]])
+                self.assertEqual(len(row['calls']), 1)
+            self.assertEqual(len(set(row['calls'])), len(row['calls']))
+            for hole in row['calls']:
+                self.assertTrue(176 <= hole <= len(raw) - 4)
+                self.assertIn(raw[hole - 1], (0xe8, 0xe9))
+                self.assertEqual(raw[hole:hole + 4], bytes(4))
+
+    def test_current_build_rejects_foreign_author_catalog_source_and_qualification(self):
+        from experiments.hia_native_worker_read_recovery_v1 import build_business as build
+        baseline, _ = profile.load_manifest()
+        before = profile.capture_core(ROOT, baseline)
+        drivers = {name: author.admission.read_regular(author.HERE / name) for name in build.DRIVERS}
+        build.admit_author(self.report, drivers, before)
+        changes = [('core', {'commit': '0' * 40, 'tree': '0' * 40}),
+                   ('catalog', {'bytes': 1, 'sha256': '0' * 64}),
+                   ('native_target_entries', True), ('source_after', False),
+                   ('whole_worker_release_qualified', True),
+                   ('current_author_inputs', {}), ('driver_sources', {})]
+        for key, value in changes:
+            report = copy.deepcopy(self.report)
+            report[key] = value
+            with self.subTest(field=key), self.assertRaises(author.admission.SourceRefused):
+                build.admit_author(report, drivers, before)
+        report = copy.deepcopy(self.report)
+        report['programs']['agent_journal']['sha256'] = legacy.PROGRAM_PINS['agent_journal']['source']['sha256']
+        with self.assertRaises(author.admission.SourceRefused):
+            build.admit_author(report, drivers, before)
+
+    def test_complete_native_prefix_relation_and_closed_frame_rejections(self):
+        from experiments.hia_native_worker_read_recovery_v1 import build_business as build
+        images = {name: bytes([index + 1]) * (19 + index)
+                  for index, name in enumerate(author.business.PROGRAMS)}
+        for role, row in self.report['role_prefixes'].items():
+            prefix = (self.output / 'prefixes' / (role + '.bin')).read_bytes()
+            packer, packet, image = build.packed_relation(role, prefix, row, images)
+            payload = b''.join(images[name] for name in row['images'])
+            self.assertEqual(image[len(prefix):], payload)
+            self.assertEqual(struct.unpack_from('<2Q', image, 96), (len(image), len(image)))
+            offset = len(prefix)
+            unchanged = bytearray(image[:len(prefix)])
+            unchanged[96:112] = prefix[96:112]
+            for hole, name in zip(row['calls'], row['images']):
+                self.assertEqual(hole + 4 + struct.unpack_from('<i', image, hole)[0], offset)
+                unchanged[hole:hole + 4] = prefix[hole:hole + 4]
+                offset += len(images[name])
+            self.assertEqual(bytes(unchanged), prefix)
+            if role == author.stdio.JOURNAL_ROLE:
+                self.assertEqual(packer, 'agent_journal_stdio_packer')
+                self.assertEqual(packet, struct.pack('<8s2Q', b'HIAJPK01',
+                    *[len(images[name]) for name in row['images']]) + payload)
+            else:
+                self.assertEqual(packer, 'retained_read_stdio_packer')
+                self.assertEqual(packet, struct.pack('<8sQ', b'HIAMCPK1', row['mode']) + payload)
+            for field, bad in (('mode', 5), ('calls', [{}]), ('calls', [True]),
+                               ('calls', [-1]), ('images', ['agent_journal', 'agent_read_page'])):
+                mutated = copy.deepcopy(row)
+                mutated[field] = bad
+                with self.subTest(role=role, field=field, bad=bad), self.assertRaises(author.admission.SourceRefused):
+                    build.packed_relation(role, prefix, mutated, images)
+            with self.assertRaises(author.admission.SourceRefused):
+                build.packed_relation(role, prefix + b'\x00', row, images)
+
+    def test_all_actual_business_imports_and_public_control_entries_have_no_side_effects(self):
+        script = r'''
+import json, os, pathlib, sys
+sys.path.insert(0, sys.argv[1])
+attempts = []
+mutating = {'os.mkdir', 'os.remove', 'os.rmdir', 'os.rename', 'os.link', 'os.symlink',
+            'os.chmod', 'os.chown', 'os.truncate', 'os.utime', 'subprocess.Popen',
+            'os.system', 'os.exec', 'os.posix_spawn', 'os.fork', 'mmap.__new__'}
+def audit(event, args):
+    forbidden = event in mutating
+    if event == 'open':
+        flags = args[2]
+        forbidden = type(flags) is int and bool(flags & (
+            os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND))
+    if forbidden:
+        attempts.append(event)
+        raise RuntimeError('source-only business preflight attempted ' + event)
+sys.addaudithook(audit)
+from experiments.hia_native_worker_read_recovery_v1 import build_business
+report = build_business.preflight()
+assert attempts == []
+print(json.dumps(report, sort_keys=True))
+'''
+        child = subprocess.run([sys.executable, '-I', '-B', '-c', script, str(ROOT)], cwd=ROOT,
+            env={'PATH': '', 'PYTHONDONTWRITEBYTECODE': '1'}, capture_output=True, timeout=30, check=False)
+        self.assertEqual(child.returncode, 0, child.stderr.decode())
+        value = json.loads(child.stdout)
+        self.assertTrue(value['passed'] and value['source_after'])
+        self.assertEqual(value['native_target_entries'], 0)
+        self.assertEqual(value['complete_core_source_files'], 4388)
+        self.assertEqual(value['original_tests_constructed'], 23)
+        self.assertEqual(value['core'], profile.CORE)
+        self.assertEqual(value['catalog'], profile.CATALOG)
+
+    def test_bounded_source_child_retains_original_partial_streams_without_retry(self):
+        from experiments.hia_native_worker_read_recovery_v1 import build_business as build
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            original = subprocess.TimeoutExpired(['source-child'], 30, output=b'partial out\x00', stderr=b'partial err\xff')
+            with mock.patch.object(build.subprocess, 'run', side_effect=original) as run:
+                with self.assertRaises(subprocess.TimeoutExpired) as observed:
+                    build.run_child(['/source-child'], output, 'source-import-preflight', 30)
+            self.assertIs(observed.exception, original)
+            run.assert_called_once()
+            self.assertEqual((output / 'source-import-preflight.stdout').read_bytes(), original.stdout)
+            self.assertEqual((output / 'source-import-preflight.stderr').read_bytes(), original.stderr)
+            request = json.loads((output / 'source-import-preflight.request.json').read_bytes())
+            receipt = json.loads((output / 'source-import-preflight.process.json').read_bytes())
+            self.assertEqual(request['timeout_seconds'], 30)
+            self.assertTrue(receipt['timed_out'] and receipt['launched'])
+            self.assertIsNone(receipt['returncode'])
+
+    def test_evidence_failure_keeps_original_child_cause_and_attempts_other_streams(self):
+        from experiments.hia_native_worker_read_recovery_v1 import build_business as build
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            original = subprocess.TimeoutExpired(['source-child'], 30, output=b'out', stderr=b'err')
+            save = build.save
+
+            def fail_one(path, raw, mode=0o600):
+                if path.name == 'source-import-preflight.stdout':
+                    raise OSError('retained evidence test refusal')
+                return save(path, raw, mode)
+
+            with mock.patch.object(build.subprocess, 'run', side_effect=original), mock.patch.object(build, 'save', side_effect=fail_one):
+                with self.assertRaises(subprocess.TimeoutExpired) as observed:
+                    build.run_child(['/source-child'], output, 'source-import-preflight', 30)
+            self.assertIs(observed.exception, original)
+            self.assertEqual((output / 'source-import-preflight.stderr').read_bytes(), b'err')
+            self.assertTrue((output / 'source-import-preflight.process.json').is_file())
+            self.assertTrue(any('evidence retention failed' in note for note in original.__notes__))
+
+
+if __name__ == '__main__':
+    unittest.main()
