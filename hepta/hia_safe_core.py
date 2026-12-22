@@ -830,7 +830,8 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     for index, (name, violation, expected) in enumerate(obligations):
         check_deadline()
         solver = z.Solver(ctx=t.ctx)
-        solver.set(timeout=max(1, int((t.deadline - time.monotonic()) * 1000)))
+        solver_timeout_ms = max(1, int((t.deadline - time.monotonic()) * 1000))
+        solver.set(timeout=solver_timeout_ms)
         solver.add(*(assumptions if index < len(ARTIFACT_OBLIGATIONS) else [startup_domain]), violation)
         query_bytes = (solver.sexpr() + "\n(check-sat)\n").encode()
         require(len(query_bytes) <= 16 * 1024 * 1024, "SMT query byte budget exceeded")
@@ -841,8 +842,13 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                 stream.write(query_bytes)
         started = time.monotonic()
         result = str(solver.check())
+        elapsed_seconds = time.monotonic() - started
+        # Preserve the solver diagnostic before the shared deadline gate can
+        # reject the run. This records an UNKNOWN; it does not make it pass.
+        reason_unknown = solver.reason_unknown() if result == "unknown" else None
         reports.append({"name": name, "result": result, "expected": expected,
-                        "query_sha256": query_hash, "elapsed_seconds": time.monotonic() - started})
+                        "query_sha256": query_hash, "elapsed_seconds": elapsed_seconds,
+                        "solver_timeout_ms": solver_timeout_ms, "reason_unknown": reason_unknown})
         if retained is not None:
             reports[-1]["query_file"] = filename
             (retained / (filename + ".result.json")).write_text(json.dumps(reports[-1], indent=2) + "\n")
@@ -858,7 +864,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                     counterexample.update({symbol: model.eval(z.BitVec(symbol, 64, ctx=t.ctx),
                                                               model_completion=True).as_long()
                                            for symbol in ("static_initial_rsp", "static_callee_result_rax")})
-            raise SafeCoreRejected(name + ": " + result + (" (" + solver.reason_unknown() + ")" if result == "unknown" else ""),
+            raise SafeCoreRejected(name + ": " + result + (" (" + reason_unknown + ")" if result == "unknown" else ""),
                                    counterexample=counterexample,
                                    validation=report("refuted" if counterexample is not None else "unknown", complete=False))
     require(identity == _checker_source_identity() and solver_identity == _solver_identity(z),
