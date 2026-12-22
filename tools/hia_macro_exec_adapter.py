@@ -49,6 +49,13 @@ FROZEN_0172_FEATURES_BYTES = 14843
 FROZEN_0172_FEATURES_COUNT = 226
 FROZEN_0172_REMOVED = ('plugin_discovery_prefetch', 'code_mode_host_grpc')
 
+# A new, explicit path. Historical v3/v4 receipts are still checked by their
+# original rules; neither is relabelled as an effective-feature observation.
+EFFECTIVE_PROFILE = 'codex-requested-effective-v5'
+EFFECTIVE_SCHEMA = 'hepta.hia.explicit-codex-launch-config.v5'
+FEATURE_PREFLIGHT_SECONDS = 12
+FEATURE_TABLE_MAX_BYTES = 65536
+
 
 def frozen_cli_profile(version_raw, feature_raw):
     """Admit exact metadata bytes only; this does not invoke/qualify a model."""
@@ -107,10 +114,191 @@ def frozen_config_receipt(config):
         if key not in {'version_stdout_utf8', 'features_stdout_utf8'}}
 
 
+def requested_feature_states():
+    return {**{name: False for name in DISABLED_FEATURES},
+        **{name: True for name in ENABLED_DEPENDENCIES}, 'skip_host_skill_discovery': True}
+
+
+def parse_feature_table(raw):
+    """Parse all rows; missing, duplicate and malformed entries are not false."""
+    if type(raw) is not bytes or not 0 < len(raw) <= FEATURE_TABLE_MAX_BYTES:
+        raise ValueError('complete bounded feature table bytes required')
+    registry = {}
+    for index, line in enumerate(raw.decode('utf-8').splitlines(), 1):
+        row = re.fullmatch(r'([a-z][a-z0-9_.]*)[ \t]+([ -~]+?)[ \t]+(true|false)', line)
+        if row is None or not row[2].strip() or row[1] in registry:
+            raise ValueError('malformed or duplicate feature row: ' + str(index))
+        registry[row[1]] = {'stage': row[2].strip(), 'enabled': row[3] == 'true'}
+    if not registry or len(registry) > 512:
+        raise ValueError('feature registry count outside bound')
+    return registry
+
+
+def assess_feature_tables(default_raw, effective_raw, *, baseline_profile='v3'):
+    """Compare metadata only, without running a CLI or claiming isolation."""
+    if baseline_profile not in {'v3', FROZEN_0172_PROFILE}:
+        raise ValueError('explicit baseline metadata profile required')
+    baseline, effective = parse_feature_table(default_raw), parse_feature_table(effective_raw)
+    required = requested_feature_states()
+    removed = set(FROZEN_0172_REMOVED) if baseline_profile == FROZEN_0172_PROFILE else set()
+    missing_required = sorted(set(required) - set(effective))
+    missing_registered = sorted(set(baseline) - set(effective))
+    unknown = sorted(set(effective) - set(baseline))
+    missing_baseline_required = sorted(set(required) - set(baseline))
+    unavailable = sorted(name for name in required if name in baseline
+        and baseline[name]['stage'] == 'removed' and name not in removed)
+    stages, states = [], []
+    for name in sorted(set(baseline) & set(effective)):
+        if baseline[name]['stage'] != effective[name]['stage']:
+            stages.append({'feature': name, 'registered': baseline[name]['stage'],
+                'observed': effective[name]['stage']})
+        wanted = required.get(name, baseline[name]['enabled'])
+        if effective[name]['enabled'] is not wanted:
+            states.append({'feature': name, 'requested': wanted, 'observed': effective[name]['enabled'],
+                'basis': 'required restriction/dependency' if name in required else 'registered unchanged feature'})
+    failures = (missing_required, missing_registered, unknown, missing_baseline_required,
+        unavailable, stages, states)
+    return {'schema': 'hepta.hia.requested-effective-feature-assessment.v1',
+        'status': 'REFUSED' if any(failures) else 'ADMITTED_METADATA',
+        'baseline_profile': baseline_profile,
+        'registered_table_sha256': hashlib.sha256(default_raw).hexdigest(),
+        'effective_table_sha256': hashlib.sha256(effective_raw).hexdigest(),
+        'registered_feature_count': len(baseline), 'effective_feature_count': len(effective),
+        'requested_feature_states': required, 'missing_required_features': missing_required,
+        'missing_registered_features': missing_registered, 'unknown_effective_features': unknown,
+        'missing_registered_required_features': missing_baseline_required,
+        'unavailable_required_features': unavailable, 'stage_mismatches': stages,
+        'state_mismatches': states, 'metadata_admission_only': True,
+        'provider_compatibility_qualified': False, 'complete_capability_isolation_attested': False,
+        'model_calls': 0}
+
+
+def feature_metadata_command(cli, kind):
+    """Keep every original restriction, even when a CLI rejects the syntax."""
+    if kind == 'version':
+        return [cli, '--version']
+    if kind == 'default':
+        return [cli, 'features', 'list', '--ignore-user-config', '--color', 'never']
+    if kind != 'effective':
+        raise ValueError('unknown metadata command')
+    policy = {'schema': 'hepta.hia.explicit-codex-launch-config.v3',
+        'disabled_features': list(DISABLED_FEATURES), 'enabled_dependencies': list(ENABLED_DEPENDENCIES),
+        'registered_startup_warnings': [EXACT_SKIP_SKILL_WARNING]}
+    return [cli, 'features', 'list'] + restrictions(policy)
+
+
+def _same_typed_json(left, right):
+    encode = lambda value: json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False)
+    return encode(left) == encode(right)
+
+
+def assess_effective_preflight(config):
+    """Recompute admission from the retained, owned preparation observations."""
+    if config.get('schema') != EFFECTIVE_SCHEMA:
+        raise ValueError('explicit effective-feature v5 schema required')
+    preflight = config.get('effective_feature_preflight')
+    if (type(preflight) is not dict or preflight.get('schema') != 'hepta.hia.effective-feature-preflight.v1'
+            or preflight.get('baseline_profile') not in {'v3', FROZEN_0172_PROFILE}
+            or type(preflight.get('registered_version_stdout_utf8')) is not str
+            or type(preflight.get('registered_features_stdout_utf8')) is not str
+            or type(preflight.get('observations')) is not dict
+            or set(preflight['observations']) != {'version', 'default', 'effective'}):
+        raise ValueError('complete effective-feature preflight originals required')
+    version_raw = preflight['registered_version_stdout_utf8'].encode('utf-8')
+    default_raw = preflight['registered_features_stdout_utf8'].encode('utf-8')
+    if not re.fullmatch(rb'codex-cli [0-9]+\.[0-9]+\.[0-9]+(?:[.a-zA-Z0-9+-]*)\n', version_raw):
+        raise ValueError('explicit CLI version bytes required')
+    parse_feature_table(default_raw)
+    if preflight['baseline_profile'] == FROZEN_0172_PROFILE:
+        frozen_cli_profile(version_raw, default_raw)
+    model = config.get('model')
+    if (type(model) is not str or not 1 <= len(model) <= 128 or model.strip() != model
+            or not model or model.startswith('-')):
+        raise ValueError('effective v5 explicit model selector required')
+    if type(config.get('max_rounds')) is not int or config['max_rounds'] != 3:
+        raise ValueError('effective v5 original three-round bound required')
+    problems, raw = [], {}
+    for label in ('real_cli', 'host_dependency_identity'):
+        value = config.get(label)
+        if (type(value) is not dict or set(value) != {'path', 'bytes', 'sha256'}
+                or type(value['path']) is not str or not Path(value['path']).is_absolute()
+                or type(value['bytes']) is not int or not 0 < value['bytes'] <= 512 * 1024 * 1024
+                or type(value['sha256']) is not str or not re.fullmatch('[0-9a-f]{64}', value['sha256'])):
+            raise ValueError('exact effective-preflight executable identity required')
+        for phase in ('identities_before', 'identities_after'):
+            observed = preflight.get(phase)
+            if type(observed) is not dict or not _same_typed_json(observed.get(label), value):
+                problems.append(phase + ':' + label)
+    cwd = preflight.get('cwd')
+    if type(cwd) is not str or not Path(cwd).is_absolute():
+        raise ValueError('explicit preflight cwd required')
+    for kind in ('version', 'default', 'effective'):
+        observation = preflight['observations'][kind]
+        if (type(observation) is not dict or set(observation) != {'process', 'stdout_utf8', 'stderr_utf8'}
+                or type(observation['stdout_utf8']) is not str or type(observation['stderr_utf8']) is not str):
+            raise ValueError('complete original metadata process/streams required')
+        raw[kind] = observation['stdout_utf8'].encode('utf-8')
+        stderr = observation['stderr_utf8'].encode('utf-8')
+        if len(raw[kind]) > FEATURE_TABLE_MAX_BYTES or len(stderr) > FEATURE_TABLE_MAX_BYTES:
+            raise ValueError('metadata original stream bound exceeded')
+        process = observation['process']
+        if type(process) is not dict:
+            raise ValueError('original metadata process required')
+        checks = {'argv': feature_metadata_command(config['real_cli']['path'], kind),
+            'cwd': cwd, 'status': 'exited', 'returncode': 0,
+            'wall_limit_seconds': FEATURE_PREFLIGHT_SECONDS, 'leader_reaped': True,
+            'streams_complete': True, 'cleanup_confirmed': True,
+            'ownership_confirmed': True, 'ownership_uncertain': False}
+        for field, expected in checks.items():
+            if not _same_typed_json(process.get(field), expected):
+                problems.append(kind + ':process:' + field)
+        if type(process.get('wall_ns')) is not int or not 0 <= process['wall_ns'] <= FEATURE_PREFLIGHT_SECONDS * 10**9:
+            problems.append(kind + ':process:wall_ns')
+        if stderr:
+            problems.append(kind + ':nonempty_stderr')
+        files = process.get('files')
+        if type(files) is not dict:
+            raise ValueError('original metadata stream identities required')
+        for name, value in (('stdout.raw', raw[kind]), ('stderr.raw', stderr), ('stdin.raw', b'')):
+            original = files.get(name)
+            if (type(original) is not dict or type(original.get('bytes')) is not int
+                    or original['bytes'] != len(value)
+                    or original.get('path') != str(Path(cwd).parent / ('metadata-' + kind) / name)
+                    or original.get('sha256') != hashlib.sha256(value).hexdigest()):
+                problems.append(kind + ':original:' + name)
+    if raw['version'] != version_raw:
+        problems.append('registered_cli_version_bytes')
+    if raw['default'] != default_raw:
+        problems.append('registered_complete_feature_bytes')
+    if config.get('feature_list_sha256') != hashlib.sha256(default_raw).hexdigest():
+        problems.append('registered_complete_feature_sha256')
+    try:
+        tables = assess_feature_tables(default_raw, raw['effective'],
+            baseline_profile=preflight['baseline_profile'])
+    except (ValueError, UnicodeError) as exc:
+        tables = {'status': 'REFUSED', 'parse_error': str(exc)}
+    return {'schema': 'hepta.hia.effective-feature-admission.v1', 'profile': EFFECTIVE_PROFILE,
+        'status': 'REFUSED' if problems or tables['status'] != 'ADMITTED_METADATA' else 'ADMITTED_METADATA',
+        'observation_problems': problems, 'features': tables,
+        'preflight_sha256': hashlib.sha256(json.dumps(preflight, sort_keys=True,
+            separators=(',', ':'), allow_nan=False).encode('utf-8')).hexdigest(),
+        'metadata_admission_only': True, 'provider_compatibility_qualified': False,
+        'complete_capability_isolation_attested': False, 'model_calls': 0}
+
+
+def effective_config_receipt(config):
+    expected = assess_effective_preflight(config)
+    if not _same_typed_json(config.get('effective_feature_admission'), expected):
+        raise ValueError('effective-feature admission receipt differs from originals')
+    if expected['status'] != 'ADMITTED_METADATA':
+        raise ValueError('requested/effective feature preflight refused')
+    return expected
+
+
 def restrictions(config):
     legacy = config.get('schema') == 'hepta.hia.explicit-codex-launch-config.v2'
     if not legacy and config.get('schema') not in {
-            'hepta.hia.explicit-codex-launch-config.v3', FROZEN_0172_SCHEMA}:
+            'hepta.hia.explicit-codex-launch-config.v3', FROZEN_0172_SCHEMA, EFFECTIVE_SCHEMA}:
         raise ValueError('explicit launch policy version required')
     expected = LEGACY_DISABLED_FEATURES if legacy else DISABLED_FEATURES
     if config['disabled_features'] != list(expected):
@@ -120,6 +308,8 @@ def restrictions(config):
         raise ValueError('registered host dependency or exact startup warning differs')
     if config.get('schema') == FROZEN_0172_SCHEMA:
         frozen_config_receipt(config)
+    if config.get('schema') == EFFECTIVE_SCHEMA:
+        effective_config_receipt(config)
     argv = ['--ignore-user-config','--color','never']
     settings = ['approval_policy="never"','mcp_servers={}','plugins={}',
         'web_search="disabled"','project_doc_max_bytes=0','features.skip_host_skill_discovery=true']
@@ -134,6 +324,8 @@ def restrictions(config):
 def adapt(arguments, cwd, config):
     if config.get('schema') == FROZEN_0172_SCHEMA:
         frozen_config_receipt(config)
+    if config.get('schema') == EFFECTIVE_SCHEMA:
+        effective_config_receipt(config)
     prefix = ['exec','--json','--ephemeral','--sandbox','read-only','--skip-git-repo-check','--output-schema']
     if (len(arguments) != 17 or arguments[:7] != prefix or arguments[8] != '-c'
             or arguments[10] != '-c' or arguments[12:14] != ['-c','model_reasoning_effort="low"']
@@ -176,7 +368,7 @@ def checked_bytes(path, expected_sha256, *, maximum):
 
 
 def execute(config):
-    if config.get('schema') not in {'hepta.hia.explicit-codex-launch-config.v3', FROZEN_0172_SCHEMA}:
+    if config.get('schema') not in {'hepta.hia.explicit-codex-launch-config.v3', FROZEN_0172_SCHEMA, EFFECTIVE_SCHEMA}:
         raise ValueError('legacy v2 restriction policy is retained only for original-byte verification')
     start = time.monotonic_ns()
     cwd = Path.cwd().resolve()
@@ -210,6 +402,10 @@ def execute(config):
         'model_identity_scope':'requested selector; no response identity or weights attestation'}
     if config.get('schema') == FROZEN_0172_SCHEMA:
         receipt['registered_frozen_cli_profile'] = frozen_config_receipt(config)
+    if config.get('schema') == EFFECTIVE_SCHEMA:
+        receipt['registered_effective_feature_preflight'] = effective_config_receipt(config)
+        receipt['effective_config_scope'] = ('exact preparation-time metadata under the same requested flags; '
+            'rechecked executable identities and receipt before exec, not a live tool inventory or isolation proof')
     descriptor = os.open(root/'LAUNCH-ADAPTER.json',os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
     with os.fdopen(descriptor,'w') as stream:
         json.dump(receipt,stream,sort_keys=True,indent=2)
