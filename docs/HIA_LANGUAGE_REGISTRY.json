@@ -864,6 +864,28 @@
         "whole_worker_self_hosted": false,
         "workspace_bytes": 65536
       },
+      "native_assembly_renderer": {
+        "all_input_refinement_proved": false,
+        "assembly_output_byte_limit": 1048576,
+        "core_input_byte_limit": 8388608,
+        "core_schemas": [
+          "hepta.hia.program.v6",
+          "hepta.hia.program.v7",
+          "hepta.hia.program.v8",
+          "hepta.hia.program.v9"
+        ],
+        "default_selected": false,
+        "host_target": "x86_64-unknown-linux-gnu",
+        "machine_output_abi_granted": false,
+        "output_format": "hia-asm.v1",
+        "renderer_owner": "hia-native",
+        "schema": "hepta.hia.assembly-renderer-profile.v1",
+        "selection": "operator-pinned native helper bundle",
+        "selector": "HEPTA_HIA_ASSEMBLY_RENDERER_MANIFEST",
+        "semantic_authority": "independent whole-program Core admission and exact round trip",
+        "source": "examples/hia_bootstrap/assembly_renderer.hepta",
+        "whole_worker_self_hosted": false
+      },
       "native_stdio": {
         "build_api": "tools.build_hia_agent_stdio.build",
         "commands": [
@@ -1057,7 +1079,7 @@
           "hia_json_preflight_native.py": "d5c3cefcaf95d90369bb77f1b96bf0cfde2579831ee9c1224e0d695768e50dff",
           "hia_loaded_source.py": "5a87d223045d7d1f0042b0ccccbd1e38bb5f5619c5fa15115246a01406cc6781",
           "hia_native_admission_io.py": "0fd10458b236c0732a5ff797bf1d1696b81ff5e45900c7006a38c244192d7f67",
-          "hia_native_helpers.py": "bbf64c99a10e82c034e4cc44c317dea97e361fec1910e871cfb16e2a4c8c56a3",
+          "hia_native_helpers.py": "e1ceb96fbef4d94fffefa3c7b153e2940c569c0c274422a9a062f3fbb8ae7350",
           "hia_opcodes.py": "89b65445d62f2b2c1476a8b70bb7dddf432aedba9bc021793c66cdcb5e705a75",
           "hia_producer_scope_state.py": "f942b2f4b37ab925e95c7bbf82ee93277dbee1ff56d303ad429438d5ec05c939",
           "hia_program.py": "cc20b8547c7bad1cb32cd9517cd318377f47207e98c674fca50d9bb41df815cd",
@@ -1630,7 +1652,7 @@
       "word_memory": "complete unsigned-u64 bounds, endian byte relation and atomic failed stores replayed"
     }
   ],
-  "registry_sha256": "32f53646af56e4bf189dfb7e83b3aabbdb90872ea0de7b5dfddcc5426d445615",
+  "registry_sha256": "d09d1b75a935845f2e27a17dac3487165a93c6986ac2e3e5898f20e89d7d908d",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",
