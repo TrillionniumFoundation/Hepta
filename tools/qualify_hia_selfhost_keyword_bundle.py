@@ -29,6 +29,7 @@ from tools.hia_selfhost_keyword_cases import qualify_initialization
 from tools.hia_selfhost_process_owner import run_owned
 from tools.hia_selfhost_references import build_references
 from tools.hia_selfhost_native_observer import independent_reference as observer_reference,build as build_observer
+from tools.hia_selfhost_elf_observer import independent_reference as elf_observer_reference,build as build_elf_observer
 
 PROFILE="selfhost-keyword-modules-v1-linux-x86_64"
 FAMILIES=legacy.QUALIFICATION_FAMILIES
@@ -373,6 +374,9 @@ def worker(request_path):
     independent_observer=observer_reference()
     (directory/"independent-native-observer-reference.json").write_text(
         json.dumps(independent_observer,sort_keys=True,indent=2)+"\n")
+    independent_elf_observer=elf_observer_reference()
+    (directory/"independent-native-elf-observer-reference.json").write_text(
+        json.dumps(independent_elf_observer,sort_keys=True,indent=2)+"\n")
     original_generations=[]
     previous=compiler
     for label in ("B1","B2","B3"):
@@ -404,6 +408,10 @@ def worker(request_path):
         r["inspection"]["adapter_bytes"]==len(prefix) for r in (*original_generations,*modified_generations))
     observer,observer_build=build_observer(directory,original_bundle,independent_observer)
     legacy.NATIVE_OBSERVER=observer
+    elf_observer,elf_observer_build=build_elf_observer(directory,original_bundle,independent_elf_observer)
+    legacy.NATIVE_ELF_OBSERVER=elf_observer
+    checks["native_elf_observer_exact_HIA_emission"]=(
+        digest(elf_observer.read_bytes())==independent_elf_observer["expected_image_sha256"])
     core=core_controls(directory,(("original",original_bundle),("modified",modified_bundle)),
                        sources["semantic"],original_images["semantic"],checks)
     init_checks={}
@@ -447,6 +455,7 @@ def worker(request_path):
         "independent_references_before_first_component_generation":True,
         "independent_reference_profile":"keyword-modules-v1",
         "independent_reference_receipts":reference_receipts,"native_observer":observer_build,
+        "native_elf_observer":elf_observer_build,"native_elf_observer_reference":independent_elf_observer,
         "component_names_reference":pin(names_reference_path),
         "family_profiles":{"unchanged":16,"component_aware_names":1,"component_aware_elf_cli":2},
         "core_controls":core,"initialization":initialization,

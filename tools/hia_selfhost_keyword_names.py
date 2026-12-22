@@ -263,7 +263,7 @@ def qualification_phase(request_path):
             or request["schema"]!=REQUEST_SCHEMA or request["family"]!="names"
             or request["compiler_label"] not in {"original","modified"}):
         raise ValueError("unknown component names phase request")
-    required={"native_observer","compiler","source","sample","modified_source",
+    required={"native_observer","native_elf_observer","compiler","source","sample","modified_source",
               "reference","ordinary_reference"}
     if set(request["inputs"])!=required or set(request["component_images"])!=set(SOURCE_PATHS):
         raise ValueError("component names phase input inventory differs")
@@ -289,6 +289,7 @@ def qualification_phase(request_path):
            for key,raw in sources.items()):
         raise ValueError("name-only fixtures belong to a different component source")
     native.NATIVE_OBSERVER=Path(request["inputs"]["native_observer"]["path"])
+    native.NATIVE_ELF_OBSERVER=Path(request["inputs"]["native_elf_observer"]["path"])
     compiler=Path(request["inputs"]["compiler"]["path"])
     components={key:Path(identity["path"]) for key,identity in request["component_images"].items()}
     checks={label+"-complete-original-names-fixture-inventory":True}
