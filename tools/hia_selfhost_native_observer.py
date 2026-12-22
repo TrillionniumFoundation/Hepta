@@ -33,38 +33,49 @@ def independent_reference():
     from tools.generate_hia_native_observer import reference_image
     image = reference_image()
     from tools.hia_selfhost_bulk import Body
-    observations = []
-    # The Core ABI has a bounded return list. Observe disjoint windows from
-    # fresh executions, covering EVERY byte without hashes standing for data.
-    for begin in range(0,len(image),128):
-        end = min(begin+128,len(image))
-        body = Body(0); owners=[]; views=[]
-        for count in (0,len(image),0):
-            owner=body.value('buffer','buffer.new',[body.const('usize',count)])
-            view=body.value('mutbuf','borrow.mut',[owner])
-            owners.append(owner);views.append(view)
-        body.effect('buffer.fill',[views[1],body.const('u8',165)])
-        body.effect('loan.end',[views[0]])
-        views[0]=body.value('readbuf','borrow.read',[owners[0]])
-        result=body.value('u32','call',views,{'function':'f0'})
-        values=[result]+[body.value('u8','buffer.load',[views[1],body.const('usize',at)])
-                        for at in range(begin,end)]
-        for view in views:body.effect('loan.end',[view])
-        for owner in owners:body.effect('owner.drop',[owner])
-        returns=','.join(['u32']+['u8']*(end-begin))
-        wrapper=('hia-asm.v1 hepta.hia.program.v8 observer_reference\n'
-            +'fn reference_entry() -> ('+returns+') effects(alloc,read,write,trap) entry(b0)\n'
-            +'block b0()\n'+body.text()+'  ret('+','.join(values)+')\nend\n'
-            +PACKER.read_text().split('\n',1)[1])
-        checked=assemble_program(wrapper.encode())
-        observed=execute_program(checked,'reference_entry',[])
-        if observed.get('status')!='returned' or observed['values']!=[len(image),*image[begin:end]]:
+    packer_source = PACKER.read_bytes()
+    packer_body = packer_source.decode().split('\n', 1)[1]
+    observations, cores = [], {}
+    # Only immutable Core construction is shared. execute_program still
+    # re-verifies the Core and creates a fresh VM and owned buffers per window.
+    for begin in range(0, len(image), 128):
+        end = min(begin + 128, len(image))
+        width = end - begin
+        if width not in cores:
+            # v0 is the public usize offset; Body starts after that SSA value.
+            body = Body(1); owners = []; views = []
+            for count in (0, len(image), 0):
+                owner = body.value('buffer', 'buffer.new', [body.const('usize', count)])
+                view = body.value('mutbuf', 'borrow.mut', [owner])
+                owners.append(owner); views.append(view)
+            body.effect('buffer.fill', [views[1], body.const('u8', 165)])
+            body.effect('loan.end', [views[0]])
+            views[0] = body.value('readbuf', 'borrow.read', [owners[0]])
+            result = body.value('u32', 'call', views, {'function': 'f0'})
+            values = [result]
+            for offset in range(width):
+                at = body.value('usize', 'int.add.checked', ['v0', body.const('usize', offset)])
+                values.append(body.value('u8', 'buffer.load', [views[1], at]))
+            for view in views: body.effect('loan.end', [view])
+            for owner in owners: body.effect('owner.drop', [owner])
+            returns = ','.join(['u32'] + ['u8'] * width)
+            wrapper = ('hia-asm.v1 hepta.hia.program.v8 observer_reference\n'
+                + 'fn reference_entry(v0:usize) -> (' + returns + ') effects(alloc,read,write,trap) entry(b0)\n'
+                + 'block b0(v0:usize)\n' + body.text() + '  ret(' + ','.join(values) + ')\nend\n'
+                + packer_body)
+            cores[width] = assemble_program(wrapper.encode())
+        checked = cores[width]
+        observed = execute_program(checked, 'reference_entry', [begin])
+        if observed.get('status') != 'returned' or observed['values'] != [len(image), *image[begin:end]]:
             raise AssertionError('independent VM did not reproduce exact observer ELF window')
-        observations.append({'begin':begin,'end':end,'vm_core_sha256':checked.sha256,'result':observed})
-    return {'before_B0':True, 'packer_source_sha256':digest(PACKER.read_bytes()),
-        'vm_windows':observations, 'expected_image_sha256':digest(image),
-        'expected_image_bytes':len(image), 'every_output_byte_compared':True,
-        'whole_stack_rewritten_in_hia':False, 'all_input_equivalence_proved':False}
+        observations.append({'begin': begin, 'end': end, 'vm_core_sha256': checked.sha256,
+                             'vm_arguments': [begin], 'result': observed})
+    if PACKER.read_bytes() != packer_source:
+        raise AssertionError('independent observer packer source changed')
+    return {'before_B0': True, 'packer_source_sha256': digest(packer_source),
+        'vm_windows': observations, 'expected_image_sha256': digest(image),
+        'expected_image_bytes': len(image), 'every_output_byte_compared': True,
+        'whole_stack_rewritten_in_hia': False, 'all_input_equivalence_proved': False}
 
 
 def build(directory, compiler, reference):

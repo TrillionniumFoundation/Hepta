@@ -511,5 +511,80 @@ class NativeObserverFrameSourceTests(unittest.TestCase):
                     self.assertTrue((root / (current["label"] + ".request.json")).is_file())
 
 
+class NativeObserverReferenceCoreTests(unittest.TestCase):
+    """Run the real packer and VM; only count construction and fresh machines."""
+
+    def test_two_core_shapes_keep_all_bytes_and_fresh_machines(self):
+        from unittest.mock import patch
+        from hepta import hia_agent_assembly as assembly
+        from hepta import hia_program as program
+        from hepta import hia_program_runtime as runtime
+        from tools.generate_hia_native_observer import reference_image
+
+        image = reference_image()
+        machines = []
+        original_machine = runtime._Machine
+
+        def fresh_machine(*args, **kwargs):
+            machine = original_machine(*args, **kwargs)
+            machines.append(machine)
+            return machine
+
+        with patch.object(assembly, 'assemble_program', wraps=assembly.assemble_program) as assemble, \
+             patch.object(program, 'execute_program', wraps=program.execute_program) as execute_vm, \
+             patch.object(runtime, '_Machine', side_effect=fresh_machine):
+            reference = independent_reference()
+        windows = reference['vm_windows']
+        expected = [(begin, min(begin + 128, len(image))) for begin in range(0, len(image), 128)]
+        self.assertEqual([(row['begin'], row['end']) for row in windows], expected)
+        self.assertEqual(assemble.call_count, len({end - begin for begin, end in expected}))
+        self.assertLessEqual(assemble.call_count, 2)
+        self.assertEqual(execute_vm.call_count, len(expected))
+        self.assertEqual(len(machines), len(expected))
+        self.assertEqual(len({id(machine) for machine in machines}), len(expected))
+        by_width = {}
+        observed_bytes = []
+        for row, call, (begin, end), machine in zip(windows, execute_vm.call_args_list, expected, machines):
+            self.assertEqual(call.args[1:], ('reference_entry', [begin]))
+            self.assertEqual(row['vm_arguments'], [begin])
+            self.assertEqual(row['vm_core_sha256'], call.args[0].sha256)
+            previous = by_width.setdefault(end - begin, call.args[0])
+            self.assertIs(previous, call.args[0])
+            self.assertEqual(row['result']['status'], 'returned')
+            self.assertEqual(row['result']['values'], [len(image), *image[begin:end]])
+            self.assertFalse(machine.owners)
+            self.assertFalse(machine.chains)
+            self.assertEqual(machine.loans_started, machine.loans_ended)
+            observed_bytes.extend(row['result']['values'][1:])
+        self.assertEqual(bytes(observed_bytes), image)
+        self.assertTrue(reference['before_B0'])
+
+    def test_cached_core_refuses_late_packer_source_change(self):
+        from unittest.mock import patch
+        from hepta import hia_program as program
+        from tools import hia_selfhost_native_observer as observer
+
+        original_execute = program.execute_program
+        with tempfile.TemporaryDirectory(prefix='hia-observer-reference-core-') as directory:
+            packer = Path(directory) / 'packer.hepta'
+            original = observer.PACKER.read_bytes()
+            packer.write_bytes(original)
+            changed = False
+
+            def execute_and_change(*args, **kwargs):
+                nonlocal changed
+                result = original_execute(*args, **kwargs)
+                if not changed:
+                    packer.write_bytes(original + b'\n')
+                    changed = True
+                return result
+
+            with patch.object(observer, 'PACKER', packer), \
+                 patch.object(program, 'execute_program', side_effect=execute_and_change):
+                with self.assertRaisesRegex(AssertionError, '^independent observer packer source changed$'):
+                    observer.independent_reference()
+            self.assertTrue(changed)
+
+
 if __name__=='__main__':
     unittest.main()
