@@ -8,6 +8,8 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
 from experiments.hia_native_worker_read_recovery_v1 import qualify_current_read_worker as q
 
+FIXTURE_PIN={'bytes': 38320, 'sha256': '9d38e91745aa8b7d60141ba7984a8f0569801508398739b41c08d153d50e8d62'}
+
 class CurrentNativeReadWorkerSourceTests(unittest.TestCase):
     def test_complete_current_preflight_has_no_native_or_state_side_effect(self):
         with patch.object(q.subprocess,'run',side_effect=AssertionError('native forbidden')), \
@@ -53,8 +55,7 @@ class CurrentNativeReadWorkerSourceTests(unittest.TestCase):
 
     def test_original_f19_bytes_and_all_31_rows(self):
         raw=q.admission.read_regular(q.HERE/'READ_WORKER_ORIGINAL_FIXTURES.json')
-        self.assertEqual(q.admission.pin(raw),{'bytes':36492,
-            'sha256':'3f017c965fbe419948c5e49ec3014c359bb9d8cff67c80ee3905cfe87eefaa86'})
+        self.assertEqual(q.admission.pin(raw),FIXTURE_PIN)
         fixture=json.loads(raw);manifest,_=q.load_inputs();decoded={}
         for name,row in fixture['original_files'].items():
             self.assertEqual(row['encoding'],'base64-zlib')
@@ -94,6 +95,14 @@ class CurrentNativeReadWorkerSourceTests(unittest.TestCase):
         for mutation in (lambda d:d.update(profile='legacy'),
             lambda d:d['public_tools'].append('hia_emit'),
             lambda d:d['budgets'].update(native_process_seconds=30),
+            lambda d:d['budgets'].update(file_bytes=8<<20),
+            lambda d:d['budgets'].update(file_bytes=q.FILE_BYTES+1),
+            lambda d:d['budgets'].update(file_bytes=float(q.FILE_BYTES)),
+            lambda d:d['file_resource_contract'].update(hard_bytes=q.FILE_BYTES+1),
+            lambda d:d['file_resource_contract']['retained_sources'].pop(
+                q.capsule.launcher.PACKER),
+            lambda d:d['file_resource_contract']['retained_sources'][
+                q.capsule.launcher.PACKER].update(sha256='0'*64),
             lambda d:d.update(ordinary_mcp_worker_qualified=True),
             lambda d:d.update(python_store_used=True)):
             doc=json.loads(q.canonical(value));mutation(doc);raw=q.canonical(doc)
@@ -102,6 +111,65 @@ class CurrentNativeReadWorkerSourceTests(unittest.TestCase):
             with patch.object(q,'MANIFEST_PIN',q.admission.pin(raw)), \
                  patch.object(q.admission,'read_regular',side_effect=selected):
                 with self.assertRaises(q.admission.SourceRefused):q.load_inputs()
+
+    def test_original_launcher_file_contract_is_distinct_from_pipe_bound(self):
+        manifest,_=q.load_inputs()
+        self.assertEqual(manifest['budgets']['file_bytes'],67112960)
+        self.assertEqual(manifest['budgets']['output_bytes'],8388608)
+        self.assertEqual(manifest['file_resource_contract'],q.file_resource_contract())
+        fixture=json.loads(q.admission.read_regular(q.HERE/'READ_WORKER_ORIGINAL_FIXTURES.json'))
+        def decoded(name):
+            row=fixture['original_files'][name]
+            data=zlib.decompress(base64.b64decode(row['data'],validate=True))
+            self.assertEqual(q.admission.pin(data),{k:row[k] for k in ('bytes','sha256')})
+            return row,data
+        _,image=decoded('installed-hia-agent-read-launcher')
+        platform=image[q.capsule.launcher.HEADER_SIZE:][:q.capsule.launcher.PLATFORM['bytes']]
+        self.assertEqual(q.admission.pin(platform),q.capsule.launcher.PLATFORM)
+        self.assertEqual(platform[0x10db:0x10e4],b'\x48\xc7\x44\x24\x20'+struct.pack('<I',q.FILE_BYTES))
+        self.assertEqual(platform[0x10e9:0x10f2],b'\x48\xc7\x44\x24\x28'+struct.pack('<I',q.FILE_BYTES))
+        self.assertEqual(platform[0x10e4:0x10e9],b'\xb8\xa0\x00\x00\x00')
+        self.assertEqual(platform[0x10f2:0x10f7],b'\x6a\x01\x5f\x0f\x05')
+        row,limits=decoded('trace-r2.child-limits.json')
+        self.assertEqual(row['producer'],'fe39662885a5f4fc8703e045bac2a704a874a028')
+        self.assertEqual(row['original_diagnostic_job'],'1a29dc3ef24-d253-a4ec')
+        actual=json.loads(limits)
+        self.assertEqual(actual['after_observer']['FSIZE'],[q.CAPACITY,q.CAPACITY])
+        row,refusal=decoded('trace-r2.file-limit-failure.txt')
+        self.assertEqual(row['original_complete_file'],{'bytes':1205613,
+            'sha256':'89cf524cb129c5f3f1d0bca8cf2205b42ce7074f9aa563fb935b042bb4c16d86'})
+        self.assertEqual(row['selected_lines'],[1539,1547])
+        self.assertIn(b'setrlimit(RLIMIT_FSIZE, {rlim_cur=65540*1024, rlim_max=65540*1024}) = -1 EPERM',refusal)
+        self.assertIn(b'WIFEXITED(s) && WEXITSTATUS(s) == 4',refusal)
+        self.assertLess(actual['after_observer']['FSIZE'][1],q.FILE_BYTES)
+
+    def test_native_resources_apply_original_file_limit_and_preserve_other_bounds(self):
+        names=('CORE','CPU','AS','STACK','FSIZE','NOFILE')
+        limits={getattr(q.resource,'RLIMIT_'+name):(-1,-1) for name in names}
+        limits[q.resource.RLIMIT_NOFILE]=(1024,1048576);calls=[]
+        def apply(number,pair):
+            calls.append((number,pair));limits[number]=pair
+        with patch.object(q.resource,'getrlimit',side_effect=lambda number:limits[number]), \
+             patch.object(q.resource,'setrlimit',side_effect=apply):
+            actual=q.apply_native_limits(dict(q.BUDGETS))
+        self.assertEqual(actual,{'CORE':[0,0],'CPU':[10,10],'AS':[2<<30,2<<30],
+            'STACK':[8<<20,8<<20],'FSIZE':[67112960,67112960],'NOFILE':[1024,1048576]})
+        self.assertEqual(len(calls),5)
+        self.assertNotIn(q.resource.RLIMIT_NOFILE,[number for number,_ in calls])
+        self.assertEqual([q.BUDGETS[k] for k in ('wall_seconds','cleanup_seconds',
+            'native_process_seconds','output_bytes')],[20,3,3,8<<20])
+
+    def test_resource_budget_substitution_or_application_failure_is_not_retried(self):
+        for key in q.BUDGETS:
+            changed=dict(q.BUDGETS);changed[key]+=1
+            with self.subTest(field=key), \
+                 patch.object(q.resource,'setrlimit',side_effect=AssertionError('no limit change')):
+                with self.assertRaises(q.admission.SourceRefused):q.apply_native_limits(changed)
+        primary=ValueError('inherited hard file limit cannot be raised')
+        with patch.object(q.resource,'getrlimit',return_value=(1024,1048576)), \
+             patch.object(q.resource,'setrlimit',side_effect=primary) as apply:
+            with self.assertRaises(ValueError) as caught:q.apply_native_limits(dict(q.BUDGETS))
+        self.assertIs(caught.exception,primary);self.assertEqual(apply.call_count,1)
 
     def test_store_wire_is_byte_exact_to_original_direct_controls(self):
         module=ast.parse((ROOT/'tests/test_hia_agent_store_runtime.py').read_text())

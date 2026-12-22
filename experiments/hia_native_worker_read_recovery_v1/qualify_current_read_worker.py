@@ -32,9 +32,13 @@ from experiments.hia_native_worker_release_recovery_v1 import source_admission a
 HERE=Path(__file__).resolve().parent
 PROFILE='current-a9f-native-read-worker-development-v1'
 SCHEMA='hepta.hia.current-native-read-worker-development.v1'
-MANIFEST_PIN={'bytes':8375,'sha256':'cc9418b951828da3aeb92c10a70e08e7407fdf667e7569c6a436d6ebcd83e991'}
+MANIFEST_PIN={'bytes': 9540, 'sha256': 'a6b17cfab3cab90706fd8461a3a0d4d1201884fba317eb900f4609ca58156e37'}
 ENV={'PATH':'','LANG':'C','LC_ALL':'C','TZ':'UTC'}
 CAPACITY=8<<20
+FILE_BYTES=(64<<20)+4096
+BUDGETS={'wall_seconds':20,'cleanup_seconds':3,'native_process_seconds':3,
+         'CPU_seconds':10,'address_bytes':2<<30,'output_bytes':CAPACITY,
+         'file_bytes':FILE_BYTES}
 FALSE_BOUNDARIES=current.FALSE_BOUNDARIES
 ENTRY_MODULES=('tools.hia_native_adapter_binding','tools.qualify_hia_selfhost_cli')
 EXTENSIONS=tuple(sorted(set(read_set.EXTENSIONS)|set(capsule.EXTENSIONS)|{
@@ -47,6 +51,36 @@ save,observed,read_file=read_set.save,read_set.observed,read_set.read_file
 
 def wire(value):
     return json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()
+
+def file_resource_contract():
+    """Bind the original launcher and stored-Read file limit to their sources."""
+    launcher=capsule.launcher
+    launcher_inputs,_=launcher.load_inputs()
+    carrier_inputs,_=launcher.carrier.load_inputs()
+    selected={launcher.PACKER:launcher_inputs['retained_files'][launcher.PACKER]}
+    for role in ('read-store','read-external'):
+        name='examples/hia_bootstrap/release_stage_read_adapters/'+role+'.S'
+        selected[name]=carrier_inputs['retained_files'][name]
+    sources={name:{**pin,**admission.pin(admission.capture(launcher.HISTORICAL,name,pin))}
+             for name,pin in selected.items()}
+    return {'resource':'RLIMIT_FSIZE','soft_bytes':FILE_BYTES,'hard_bytes':FILE_BYTES,
+            'launcher_platform':launcher.PLATFORM,'retained_sources':sources}
+
+def apply_native_limits(budgets):
+    require(type(budgets) is dict and budgets==BUDGETS
+            and all(type(value) is int for value in budgets.values()),
+            'native Read resource budget differs')
+    nofile=resource.getrlimit(resource.RLIMIT_NOFILE)
+    limits={'CORE':(0,0),'CPU':(budgets['CPU_seconds'],)*2,
+            'AS':(budgets['address_bytes'],)*2,'STACK':(8<<20,)*2,
+            'FSIZE':(budgets['file_bytes'],)*2}
+    for name,pair in limits.items():
+        resource.setrlimit(getattr(resource,'RLIMIT_'+name),pair)
+    observed={name:list(resource.getrlimit(getattr(resource,'RLIMIT_'+name)))
+              for name in (*limits,'NOFILE')}
+    require(all(observed[name]==list(pair) for name,pair in limits.items())
+            and observed['NOFILE']==list(nofile),'native Read applied resource limits differ')
+    return observed
 
 def load_inputs():
     raw=admission.read_regular(HERE/'READ_WORKER_INPUTS.json')
@@ -66,9 +100,9 @@ def load_inputs():
             and value.get('resource_tools')==['hia_resource_read']
             and value.get('outer_argv')==['launcher','absolute_state_root','absolute_installed_root',
                 'absolute_capsule_path','lowercase_capsule_sha256']
-            and value.get('budgets')=={'wall_seconds':20,'cleanup_seconds':3,
-                'native_process_seconds':3,'CPU_seconds':10,'address_bytes':2<<30,
-                'output_bytes':CAPACITY}
+            and value.get('budgets')==BUDGETS
+            and all(type(item) is int for item in value['budgets'].values())
+            and value.get('file_resource_contract')==file_resource_contract()
             and all(value.get(key) is False for key in (*FALSE_BOUNDARIES,
                 'python_store_used','python_worker_used','runtime_provider_integrated')),
             'closed native Read domain differs')
@@ -378,17 +412,14 @@ def exec_call(folder,pin):
         recheck_sources(state)
         require(read_file(Path(folder)/'request.json',pin,0o400,1<<20)==raw,
                 'native call changed before exec')
+        limits=apply_native_limits(request['budgets'])
         entry={'schema':SCHEMA+'.entry','case':request['case'],'request':pin,
             'program':request['program'],'input':request['input'],'command':argv,
             'environment':ENV,'program_identity':list(admission.identity(os.fstat(fd))),
             'program_close_on_exec':True,'stdin_pipe':True,'stdout_pipe':True,'stderr_pipe':True,
-            'source_after':True,'native_target_entries':0}
+            'source_after':True,'native_target_entries':0,'resource_limits':limits,
+            'resource_budgets':request['budgets']}
         save(Path(folder)/'entry-ready.json',canonical(entry),0o400)
-        resource.setrlimit(resource.RLIMIT_CORE,(0,0))
-        resource.setrlimit(resource.RLIMIT_CPU,(10,10))
-        resource.setrlimit(resource.RLIMIT_AS,(2<<30,2<<30))
-        resource.setrlimit(resource.RLIMIT_STACK,(8<<20,8<<20))
-        resource.setrlimit(resource.RLIMIT_FSIZE,(CAPACITY,CAPACITY))
         os.execve(fd,argv,ENV)
         raise admission.SourceRefused('native exec unexpectedly returned')
     except BaseException as exc:
