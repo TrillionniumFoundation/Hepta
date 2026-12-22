@@ -243,5 +243,50 @@ class GenerationInstallationBoundaryTests(unittest.TestCase):
                         policy.check_product_capacities(changed, role)
 
 
+    def implementation_fixture(self):
+        from experiments.hia_compiler_modules_v5_workspace.owner_selection import capture_file
+        path = self.folder / "implementation.py"
+        path.write_bytes(b"value = 'stable'\n")
+        path.chmod(0o600)
+        return path, generation.file_pin(capture_file(path, policy.LIMIT))
+
+    def test_original_generation_implementation_pin_round_trips(self):
+        path, pin = self.implementation_fixture()
+        self.assertEqual(len(pin["identity"]), 9)
+        self.assertEqual(pin["identity"][4], path.stat().st_gid)
+        self.assertEqual(policy.check_implementation_pin(path, pin), path.read_bytes())
+
+    def test_original_generation_pin_rejects_legacy_eight_field_identity(self):
+        path, pin = self.implementation_fixture()
+        legacy = policy.module._read(path, policy.LIMIT)
+        self.assertEqual(len(legacy.identity), 8)
+        changed = {**pin, "identity": list(legacy.identity)}
+        with self.assertRaisesRegex(SelfhostBuildRejected, "artifact pin differs"):
+            policy.check_implementation_pin(path, changed)
+
+    def test_original_generation_pin_rejects_every_custody_field_change(self):
+        path, pin = self.implementation_fixture()
+        fields = ("dev", "ino", "mode", "uid", "gid", "nlink", "size", "mtime_ns", "ctime_ns")
+        for index, field in enumerate(fields):
+            changed = {**pin, "identity": list(pin["identity"])}
+            changed["identity"][index] += 1
+            with self.subTest(field=field):
+                with self.assertRaises(SelfhostBuildRejected):
+                    policy.check_implementation_pin(path, changed)
+
+    def test_original_generation_pin_rejects_byte_equal_inode_replacement(self):
+        path, pin = self.implementation_fixture()
+        raw = path.read_bytes()
+        replacement = self.folder / "replacement.py"
+        replacement.write_bytes(raw)
+        replacement.chmod(0o600)
+        os.replace(replacement, path)
+        self.assertEqual(path.read_bytes(), raw)
+        self.assertNotEqual(path.stat().st_ino, pin["identity"][1])
+        with self.assertRaisesRegex(SelfhostBuildRejected, "source custody changed"):
+            policy.check_implementation_pin(path, pin)
+
+
+
 if __name__ == "__main__":
     unittest.main()

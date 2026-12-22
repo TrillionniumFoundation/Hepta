@@ -198,6 +198,16 @@ def pin_matches(pin, raw):
     return tuple(identity[:2])
 
 
+def check_implementation_pin(path, pin):
+    """Match the generation owner's complete nine-field opened-file identity."""
+    from experiments.hia_compiler_modules_v5_workspace.owner_selection import capture_file
+    item = capture_file(path, LIMIT)
+    pin_matches(pin, item.raw)
+    require(pin["identity"] == list(item.identity), "original implementation source custody changed")
+    item.recheck()
+    return item.raw
+
+
 def call_interval(row, request):
     require(type(row) is dict and type(row.get("native_started_ns")) is int and
             type(row.get("native_finished_ns")) is int and
@@ -336,10 +346,7 @@ def validate_generation(files, baseline, generation_root, source_map):
             set(implementation["files"]) == set(IMPLEMENTATION_FILES),
             "generation implementation must be frozen in this same original checkout")
     for name, pin in implementation["files"].items():
-        item = module._read(ROOT / name, module.SOURCE_FILE_LIMIT)
-        raw = item.raw
-        pin_matches(pin, raw)
-        require(pin["identity"] == list(item.identity), "original implementation source custody changed")
+        raw = check_implementation_pin(ROOT / name, pin)
         require(same(source_map.get(name), {"bytes": len(raw), "sha256": digest(raw)}),
                 "generation driver implementation source differs")
     seed_names = ("compiled.linked", *(f"module-{i:03d}.o" for i in range(4)), "cold-compiler.image.bin")
