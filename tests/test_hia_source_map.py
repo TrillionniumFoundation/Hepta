@@ -339,5 +339,65 @@ end
         self.assertTrue(index["complete"])
         self.assertLessEqual(len(store.documents[reference["id"]]), 256 * 1024)
 
+    def test_plain_and_mapped_syntax_keep_fresh_equal_documents(self):
+        from hepta.hia_agent_assembly import _parse_assembly_document
+        samples = (
+            SOURCE,
+            SOURCE.replace("\n", "\r\n").encode(),
+            "hia-asm.v1 hepta.hia.program.v9 exits\n"
+            "fn stop(x:bool) -> () effects(trap) entry(first)\n"
+            "block first(x:bool)\n  branch x left() right()\n"
+            "block left()\n  jump done()\n"
+            "block right()\n  trap overflow\n"
+            "block done()\n  ret()\nend\n",
+        )
+        for source in samples:
+            with self.subTest(source=str(source)[:60]):
+                locations = []
+                plain = _parse_assembly_document(source)
+                mapped = _parse_assembly_document(source, locations=locations)
+                self.assertEqual(plain, mapped)
+                self.assertIsNot(plain, mapped)
+                self.assertTrue(locations)
+                raw = source.encode() if isinstance(source, str) else source
+                lines = raw.decode().split("\n")
+                for span in locations:
+                    self.assertEqual(raw[span["byte_start"]:span["byte_end"]].decode(),
+                                     lines[span["line"] - 1][span["column"] - 1:span["end_column"] - 1])
+                # Each syntax document remains detached, even before any Core
+                # authority is requested. Mapping is not a parsed-document cache.
+                plain["functions"][0]["name"] = "changed_by_caller"
+                self.assertEqual(_parse_assembly_document(source), mapped)
+
+    def test_plain_core_refusals_rebuild_the_same_complete_original_locations(self):
+        from unittest.mock import patch
+        from hepta import hia_agent_assembly as assembly
+        from hepta.hia_program import HIAProgramRejected
+        from hepta.hia_diagnostics import assembly_rejection
+        sources = (
+            SOURCE.replace("result:u8 = int.add.wrap", "result:bool = int.add.wrap"),
+            SOURCE.replace("result:u8 = int.add.wrap", "result:u8 = not.a.real.op"),
+        )
+        verifier = assembly.verify_program
+        admitted_inputs = []
+
+        def fresh_verify(document):
+            admitted_inputs.append(document)
+            return verifier(document)
+
+        with patch.object(assembly, "verify_program", side_effect=fresh_verify):
+            for source in sources:
+                observations = []
+                for operation in (assembly.assemble_program, assembly.assemble_program_with_map):
+                    with self.assertRaises(HIAProgramRejected) as caught:
+                        operation(source, source_name="原始.hepta")
+                    observations.append(assembly_rejection(caught.exception))
+                self.assertEqual(observations[0], observations[1])
+                self.assertEqual(observations[0]["diagnostic"]["phase"], "core_verification")
+                self.assertEqual(observations[0]["diagnostic"]["line"], 6)
+        self.assertEqual(len(admitted_inputs), 4)
+        self.assertEqual(len({id(value) for value in admitted_inputs}), 4)
+
+
 if __name__ == "__main__":
     unittest.main()
