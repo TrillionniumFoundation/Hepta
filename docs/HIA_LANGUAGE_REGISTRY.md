@@ -20,6 +20,9 @@ Each selected checker admits its exact subject. A Core schema version does not i
 | max_source_bytes | 1048576 |
 | normalization_provenance_api | "hepta.hia_agent_assembly.canonicalize_assembly(include_provenance=True)" |
 | normalization_provenance_schema | "hepta.hia.assembly-normalization-provenance.v1" |
+| object_source_map_api | "hepta.hia_program_native.emit_assembly_machine_with_map" |
+| object_source_map_schema | "hepta.hia.assembly-object-source-map.v1" |
+| object_source_map_scope | {"composite_inputs": false, "instruction_ranges_only": true, "loaded_addresses": false, "module_inputs": false, "object_type": "ELF ET_REL", "source_kind": "primitive assembly", "target": "x86_64-unknown-linux-gnu"} |
 | ownership_and_release | "explicit operations" |
 | parameter_types | "explicit" |
 | return_loans | "explicit formal-name/null origins in v8/v9" |
@@ -122,6 +125,9 @@ The mapped SDK uses that same link invocation. Global function, block and value 
 | sdk_entry | "hepta.hia_core_api.link_module_workspace_with_map" |
 | source_format | "module-workspace-json.v1" |
 | source_paths | "original module wrapper JSON pointers" |
+
+Module operation object locations: hepta.hia_module_source_map.emit_module_workspace_machine_with_map.
+Original module locations are structural paths. Assembly spans name generated canonical text; observed offsets name actual ELF64 ET_REL instruction bytes. See HIA_MODULE_OBJECT_MAP.md.
 
 ## Agent tools
 

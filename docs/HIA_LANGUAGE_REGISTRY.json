@@ -632,6 +632,17 @@
     "max_source_bytes": 1048576,
     "normalization_provenance_api": "hepta.hia_agent_assembly.canonicalize_assembly(include_provenance=True)",
     "normalization_provenance_schema": "hepta.hia.assembly-normalization-provenance.v1",
+    "object_source_map_api": "hepta.hia_program_native.emit_assembly_machine_with_map",
+    "object_source_map_schema": "hepta.hia.assembly-object-source-map.v1",
+    "object_source_map_scope": {
+      "composite_inputs": false,
+      "instruction_ranges_only": true,
+      "loaded_addresses": false,
+      "module_inputs": false,
+      "object_type": "ELF ET_REL",
+      "source_kind": "primitive assembly",
+      "target": "x86_64-unknown-linux-gnu"
+    },
     "ownership_and_release": "explicit operations",
     "parameter_types": "explicit",
     "return_loans": "explicit formal-name/null origins in v8/v9",
@@ -721,7 +732,7 @@
           "hia_composite_outer_native.py": "acd0e3907035abf0df884746a06c0998a361182a54edc100de2f743b55f0fe37",
           "hia_composite_types_native.py": "18a7ad425674355559db78186a7bf4d993e0aff6a6e3fc45e4988ee4847905fb",
           "hia_core_admission_native.py": "639cd8bcd92c5c68dff23172596752651bba517427bbdbaa3b0e00bc019e8d17",
-          "hia_core_admission_sources.py": "997a8ec3834ad4f3042f92c4b94eb41f2b6024414ba4a9d08e3c3b1037d0a838",
+          "hia_core_admission_sources.py": "53ee902e48f4f71c8fb915753a5c5101d095f7d3a6d0324ebd6a8a3b4cd4a3fb",
           "hia_core_diagnostic_protocol.py": "fbd59070cf7fe5742e2833067641b8e1fff4e3467cca6635af270c590dd393c9",
           "hia_core_json_decode_positions_native.py": "cf4078859a4ce0c91179a67078015f7cc4885af0ed500080555449600512e7fc",
           "hia_core_json_frontend_native.py": "0096940b5354d0c846535b189fff70392ec2f71f853139fc51dffd00b0160beb",
@@ -759,11 +770,12 @@
           "hia_schema.py": "5fcd97ac08de8ab618f047a47388e15c543c0ec7ac109cb9666eedae670e067d",
           "hia_sha256_native.py": "0f7fd574dfcc886e559c594eccb8f2aec163154a3c61080aabe9a93332a02013",
           "hia_sha256_stream_native.py": "95557ec0f9fb9d027290213d9b7e269a4feef7c2f5c8e90348e83db5b060b2ab",
-          "hia_source_map.py": "12cf6a2b60f4929136a30163795fb9bc6fc1ca96aa266aeca2a347a4e61e246c",
+          "hia_source_map.py": "2b44c4a124289d7bc8f6bf1c6107b4515680a8361a4f11c5dfdd06f3f4997ddd",
           "hia_task_helpers_native.py": "9dc0223190e45f08f93eb01c914eed3e73d2c4d2fb2a79f4efde1b19b72f9da7",
           "hia_worker_artifact_bundle.py": "614108bb085405e266d2df3dbd097b1f92101c48b3966dc1053f383bf4131440",
           "hia_worker_bundle.py": "a32cee8164ac6b3cd9062fa6e637a37dcb3a34e11b0047015c3d6af3098384dc",
-          "hia_worker_scheduling_bundle.py": "112e10ed38deb987743103e5e6d2807df6a4db6b84009b0406fe9cd97890db3c"
+          "hia_worker_scheduling_bundle.py": "112e10ed38deb987743103e5e6d2807df6a4db6b84009b0406fe9cd97890db3c",
+          "object_structure.py": "4fb0b3d962e4b7f6ba508257bf605f4403d402e4f3d7e05cffa084b91651f5a8"
         }
       },
       "excluded": [
@@ -1017,6 +1029,25 @@
     "namespace": "existing ASCII Core module identifiers; native graph resolves names",
     "native_graph_required": true,
     "nominal_type_linking": false,
+    "object_source_map": {
+      "MCP_available": false,
+      "api": "hepta.hia_module_source_map.emit_module_workspace_machine_with_map",
+      "closed_core_intake_supported": false,
+      "default_enabled": false,
+      "generated_assembly_spans": true,
+      "loaded_addresses": false,
+      "location_domain": "ELF64 ET_REL section and object file offsets",
+      "machine_locations": true,
+      "mapping_grants_admission": false,
+      "query_api": "hepta.hia_module_source_map.locate_module_object_instruction",
+      "schema": "hepta.hia.module-object-source-map.v1",
+      "selection": "explicit API call",
+      "source_byte_spans": false,
+      "source_locations": "module structural paths",
+      "targets": [
+        "x86_64-unknown-linux-gnu"
+      ]
+    },
     "package_filesystem_resolution": false,
     "primitive_types": [
       "bool",
@@ -1074,6 +1105,17 @@
       "sdk_entry": "hepta.hia_core_api.link_module_workspace_with_map",
       "source_format": "module-workspace-json.v1",
       "source_paths": "original module wrapper JSON pointers"
+    },
+    "structural_origin": {
+      "api": "hepta.hia_core_api.link_module_workspace",
+      "default_enabled": false,
+      "legacy_api": "hepta.hia_core_module_graph_native.link_workspace",
+      "machine_locations": false,
+      "native_graph_input_and_result_bound": true,
+      "schema": "hepta.hia.core-workspace-origin.v1",
+      "selection": "include_provenance=True",
+      "source_byte_spans": false,
+      "structural_only": true
     },
     "targets": [
       "x86_64-unknown-linux-gnu"
@@ -1553,7 +1595,7 @@
               "hia_composite_outer_native.py": "acd0e3907035abf0df884746a06c0998a361182a54edc100de2f743b55f0fe37",
               "hia_composite_types_native.py": "18a7ad425674355559db78186a7bf4d993e0aff6a6e3fc45e4988ee4847905fb",
               "hia_core_admission_native.py": "639cd8bcd92c5c68dff23172596752651bba517427bbdbaa3b0e00bc019e8d17",
-              "hia_core_admission_sources.py": "997a8ec3834ad4f3042f92c4b94eb41f2b6024414ba4a9d08e3c3b1037d0a838",
+              "hia_core_admission_sources.py": "53ee902e48f4f71c8fb915753a5c5101d095f7d3a6d0324ebd6a8a3b4cd4a3fb",
               "hia_core_diagnostic_protocol.py": "fbd59070cf7fe5742e2833067641b8e1fff4e3467cca6635af270c590dd393c9",
               "hia_core_json_decode_positions_native.py": "cf4078859a4ce0c91179a67078015f7cc4885af0ed500080555449600512e7fc",
               "hia_core_json_frontend_native.py": "0096940b5354d0c846535b189fff70392ec2f71f853139fc51dffd00b0160beb",
@@ -1591,11 +1633,12 @@
               "hia_schema.py": "5fcd97ac08de8ab618f047a47388e15c543c0ec7ac109cb9666eedae670e067d",
               "hia_sha256_native.py": "0f7fd574dfcc886e559c594eccb8f2aec163154a3c61080aabe9a93332a02013",
               "hia_sha256_stream_native.py": "95557ec0f9fb9d027290213d9b7e269a4feef7c2f5c8e90348e83db5b060b2ab",
-              "hia_source_map.py": "12cf6a2b60f4929136a30163795fb9bc6fc1ca96aa266aeca2a347a4e61e246c",
+              "hia_source_map.py": "2b44c4a124289d7bc8f6bf1c6107b4515680a8361a4f11c5dfdd06f3f4997ddd",
               "hia_task_helpers_native.py": "9dc0223190e45f08f93eb01c914eed3e73d2c4d2fb2a79f4efde1b19b72f9da7",
               "hia_worker_artifact_bundle.py": "614108bb085405e266d2df3dbd097b1f92101c48b3966dc1053f383bf4131440",
               "hia_worker_bundle.py": "a32cee8164ac6b3cd9062fa6e637a37dcb3a34e11b0047015c3d6af3098384dc",
-              "hia_worker_scheduling_bundle.py": "112e10ed38deb987743103e5e6d2807df6a4db6b84009b0406fe9cd97890db3c"
+              "hia_worker_scheduling_bundle.py": "112e10ed38deb987743103e5e6d2807df6a4db6b84009b0406fe9cd97890db3c",
+              "object_structure.py": "4fb0b3d962e4b7f6ba508257bf605f4403d402e4f3d7e05cffa084b91651f5a8"
             }
           },
           "excluded": [
@@ -1782,7 +1825,7 @@
     "target": "x86_64-unknown-linux-gnu",
     "whole_language_soundness_proved": false
   },
-  "registry_sha256": "33f05087019155d76b08aa71b431c43b70dac03a0fb801fc109453c902a0ce0f",
+  "registry_sha256": "fda52dbdf2f299123ba6b0694fd5bfaee796a09f6c6b44fee108acddc232b8e4",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",

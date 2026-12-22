@@ -18,7 +18,7 @@ jobs:
       - name: Unified language registry and exact assembly source positions
         run: |
           python -B tools/generate_hia_language_registry.py --check
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_source_map tests.test_hia_assembly_v2 tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_source_map.ModuleSourceMapSourceTests tests.test_hia_module_workspace_agent.ModuleWorkspaceAgentSourceTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests tests.test_hia_safe_core_observability tests.test_hia_safe_core_partitions
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_source_map tests.test_hia_assembly_v2 tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_source_map.ModuleSourceMapSourceTests tests.test_hia_module_workspace_agent.ModuleWorkspaceAgentSourceTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests tests.test_hia_safe_core_observability tests.test_hia_safe_core_partitions tests.test_hia_machine_source_map.MachineSourceMapTests tests.test_hia_module_origin.StructuralOriginSelectionTests tests.test_hia_module_machine_map.ModuleMapSelectionTests tests.test_hia_module_mapping_interaction.ModuleMappingInteractionSourceTests
       - name: Frozen caller inventory controls without native execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory
       - name: Explicit six-owner same-call Core JSON positions source controls
@@ -356,7 +356,7 @@ jobs:
           tests.test_hia_optimization_scalar_llvm
           tests.test_hia_returned_loan_interfaces
       - name: Explicit module contracts through the native graph and direct objects
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_interface.NativeModuleInterfaceTests tests.test_hia_module_source_map.ModuleSourceMapNativeTests
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_interface.NativeModuleInterfaceTests tests.test_hia_module_source_map.ModuleSourceMapNativeTests tests.test_hia_module_origin.NativeStructuralOriginTests tests.test_hia_module_machine_map.NativeModuleMachineMapTests tests.test_hia_module_mapping_interaction.ModuleMappingInteractionNativeTests
       - name: Check frozen caller inventories before native qualification
         run: python -B tools/check_hia_caller_inventory.py --report "$RUNNER_TEMP/hia-caller-inventory.json"
       - name: Complete agent tool discovery and independent native proof requests
@@ -784,6 +784,10 @@ jobs:
         env:
           HEPTA_HIA_CORE_LOWERING_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_CORE_LOWERING_FIXTURE_EVIDENCE: ${{ runner.temp }}/core-lowering-fixture
+      - name: Actual instruction positions with the same cold-built Core lowering
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_machine_source_map.MachineSourceMapNativeTests tests.test_hia_module_machine_map.NativeLoweringModuleMapTests
+        env:
+          HEPTA_HIA_CORE_LOWERING_DEVELOPMENT_MANIFEST: ${{ runner.temp }}/core-lowering-fixture/qualified/manifest.json
       - name: Actual original machine and Core callers with complete HIA Function control
         run: python -B tools/qualify_hia_core_lowering_callers.py --cold-report "$RUNNER_TEMP/hia-cold.json" --evidence "$RUNNER_TEMP/core-lowering-callers"
       - name: Native machine plan and actual source-bound installed controls

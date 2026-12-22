@@ -50,6 +50,7 @@ COMMENT_TARGETS = (
     "hia_loaded_source.py",
     "hia_native_admission_io.py",
     "hia_worker_artifact_bundle.py",
+    "object_structure.py",
 )
 
 

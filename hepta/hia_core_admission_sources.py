@@ -67,4 +67,5 @@ CORE_ADMISSION_SOURCE_FILES = (
     "hia_worker_artifact_bundle.py",
     "hia_worker_bundle.py",
     "hia_worker_scheduling_bundle.py",
+    "object_structure.py",
 )
