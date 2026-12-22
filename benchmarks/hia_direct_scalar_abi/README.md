@@ -57,10 +57,17 @@ rejects producer imports, checks all five required solver obligations, binds
 every retained SMT query/result, and verifies unchanged inputs and source.
 
 `RESULT.json`, `REGISTRATION.json`, `SUBJECTS.json`, full source manifests,
-command streams, all machine objects/images, build receipts, full disassemblies,
+command streams, all machine objects/images, build receipts, entry disassemblies,
 CSV rows and original proof queries/results are retained. `SEALED.json` binds
 the complete evidence inventory. The `verify` command checks custody and the
 original complete proof records; it does not claim to rerun the solver.
+
+Every displayed disassembly selects the exported `affine` symbol with the same
+`objdump --disassemble=affine` option. A full Rust cdylib listing can exceed the
+fixed 4 MiB command-output limit because it includes unrelated runtime code.
+The bounded listing changes no machine code or workload. Complete object and
+final-image bytes remain retained and supplied to the independent HIA checker;
+the entry listing alone is not a whole-image semantic proof.
 
 Automated wall and parent/child CPU costs include all attempted phases, not just
 the chosen arm or timed loop. Nested phase times must not be added to the outer

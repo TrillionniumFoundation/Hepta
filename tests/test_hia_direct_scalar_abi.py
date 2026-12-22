@@ -188,11 +188,12 @@ class DirectScalarABIControls(unittest.TestCase):
 
     def test_actual_four_current_direct_images_match_all_u8_inputs(self):
         code = r'''
-import ctypes,json,pathlib,sys,tempfile
+import ctypes,json,pathlib,re,sys,tempfile
 sys.path.insert(0,sys.argv[1])
 from hepta.hia_program import verify_program
 from hepta.hia_program_native import emit_program_machine,compile_program_machine
-from tools.qualify_hia_direct_scalar_abi import ARMS,INPUTS,document
+from hepta.clang_capture import run_bounded
+from tools.qualify_hia_direct_scalar_abi import ARMS,INPUTS,document,disassembly_argv
 with tempfile.TemporaryDirectory() as temporary:
     root=pathlib.Path(temporary)
     for index,arm in enumerate(ARMS[:4]):
@@ -206,12 +207,23 @@ with tempfile.TemporaryDirectory() as temporary:
         function.argtypes=[ctypes.c_uint8];function.restype=ctypes.c_uint8
         for x in range(256):
             if function(x)!=(3*x+1)&255: raise ValueError('actual ABI semantics differ')
-print(json.dumps({'arms':4,'actual_calls':1024,'timing_comparison_performed':False}))
+        listing=run_bounded(disassembly_argv('objdump',output),timeout=60)
+        if listing.returncode!=0: raise ValueError('bounded entry disassembly failed')
+        labels=re.findall(r'^[0-9a-f]+ <([^>]+)>:',listing.stdout,re.M)
+        if labels!=['affine']: raise ValueError('entry display contains missing or unrelated code')
+        if index==0:
+            full=run_bounded(['objdump','-d',str(output)],timeout=60)
+            full_labels=re.findall(r'^[0-9a-f]+ <([^>]+)>:',full.stdout,re.M)
+            if full.returncode!=0 or 'affine' not in full_labels or len(full_labels)<=1:
+                raise ValueError('full-library positive control lacks unrelated code')
+print(json.dumps({'arms':4,'actual_calls':1024,'entry_disassembly_checks':4,
+                  'full_disassembly_positive_control':True,'timing_comparison_performed':False}))
 '''
         from hepta.clang_capture import run_bounded
         result = run_bounded([sys.executable, "-I", "-B", "-c", code, str(q.ROOT)], timeout=60)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(json.loads(result.stdout), {"arms": 4, "actual_calls": 1024, "timing_comparison_performed": False})
+        self.assertEqual(json.loads(result.stdout), {"arms": 4, "actual_calls": 1024, "entry_disassembly_checks": 4,
+            "full_disassembly_positive_control": True, "timing_comparison_performed": False})
 
 
 if __name__ == "__main__":
