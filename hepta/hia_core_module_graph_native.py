@@ -28,6 +28,10 @@ def keys(value, expected):
         raise CoreModuleRejected('invalid Core workspace framing')
 
 def encode_workspace(value):
+    return _encode_workspace(value)
+
+
+def _encode_workspace(value, *, function_origins=None):
     # Capture a bounded immutable JSON value once, before traversing caller data.
     if type(value) in (str, bytes) and len(value) > MAX_BYTES:
         raise CoreModuleRejected('Core workspace exceeds 8 MiB')
@@ -66,12 +70,14 @@ def encode_workspace(value):
                 or type(module['exports']) is not list):
             raise CoreModuleRejected('invalid Core module inventories')
         modules.append((*name(core['module']), len(functions), len(core['functions'])))
-        for fn in core['functions']:
+        for local_fi, fn in enumerate(core['functions']):
             if type(fn) is not dict or type(fn.get('blocks')) is not list:
                 raise CoreModuleRejected('invalid Core function framing')
             fi = len(functions)
             functions.append((mi, *name(fn.get('name')), 0))
             definitions.append(fn)
+            if function_origins is not None:
+                function_origins.append((mi, local_fi))
             for bi, block in enumerate(fn['blocks']):
                 if type(block) is not dict or type(block.get('ops')) is not list:
                     raise CoreModuleRejected('invalid Core block framing')
@@ -102,10 +108,51 @@ def encode_workspace(value):
     return bytes(wire), doc, definitions, callsites, raw
 
 
+def _function_source_path(origin):
+    module_index, local_function_index = origin
+    return f"/modules/{module_index}/core/functions/{local_function_index}"
+
+
+def _materialize_with_origins(definitions, function_origins, linked_names):
+    """Record structure while copied input nodes enter the linked document."""
+    linked, nodes = [], []
+    inventory = {"functions": 0, "blocks": 0, "operations": 0, "terminators": 0}
+
+    def record(kind, source_path, linked_path):
+        nodes.append({"kind": kind, "source_path": source_path, "linked_path": linked_path})
+
+    for fi, (original, origin) in enumerate(zip(definitions, function_origins, strict=True)):
+        source_path = _function_source_path(origin)
+        linked_path = f"/functions/{fi}"
+        function = {key: [] if key == "blocks" else copy.deepcopy(value)
+                    for key, value in original.items()}
+        function["name"] = linked_names[fi]
+        linked.append(function)
+        record("function", source_path, linked_path)
+        inventory["functions"] += 1
+        for bi, original_block in enumerate(original["blocks"]):
+            source_block = f"{source_path}/blocks/{bi}"
+            linked_block = f"{linked_path}/blocks/{bi}"
+            block = {key: [] if key == "ops" else copy.deepcopy(value)
+                     for key, value in original_block.items()}
+            function["blocks"].append(block)
+            record("block", source_block, linked_block)
+            inventory["blocks"] += 1
+            for oi, operation in enumerate(original_block["ops"]):
+                block["ops"].append(copy.deepcopy(operation))
+                record("operation", f"{source_block}/ops/{oi}", f"{linked_block}/ops/{oi}")
+                inventory["operations"] += 1
+            # Missing or malformed terminators retain their original Core refusal.
+            if "term" in original_block:
+                record("terminator", source_block + "/term", linked_block + "/term")
+                inventory["terminators"] += 1
+    return linked, nodes, inventory
+
+
 def installed_module_graph(path):
     return _installed_json_image(path, SOURCE, SCHEMA, NativeCoreModuleGraph)
 
-def link_workspace(document, *, native):
+def link_workspace(document, *, native, include_provenance=False):
     """Compose every declared function, resolving names only through HIA.
 
     Module exports are import visibility, not ABI exports. Only entry-module
@@ -113,8 +160,18 @@ def link_workspace(document, *, native):
     resource loans. The ordinary whole-Core verifier still checks all resources,
     effects, types, recursion and returned-loan interfaces after substitution.
     """
-    wire, doc, definitions, callsites, source_raw = encode_workspace(document)
+    if type(include_provenance) is not bool:
+        raise CoreModuleRejected("include_provenance must be a bool")
+    function_origins = [] if include_provenance else None
+    if include_provenance:
+        wire, doc, definitions, callsites, source_raw = _encode_workspace(
+            document, function_origins=function_origins)
+        selected_image = native.image_sha256
+    else:
+        wire, doc, definitions, callsites, source_raw = encode_workspace(document)
     result = native.run(wire)
+    if include_provenance and native.image_sha256 != selected_image:
+        raise CoreModuleRejected("native module graph identity changed during materialization")
     _, nm, nf, ni, nc, nx, *_ = struct.unpack_from('<10Q', wire)
     size = 64 + 8 * (nm + ni + nc + nx)
     if len(result) != size:
@@ -146,14 +203,27 @@ def link_workspace(document, *, native):
         name = 'f' + str(suffix)
         used_names.add(name)
         linked_names.append(name)
-    linked = copy.deepcopy(definitions)
-    for fi, fn in enumerate(linked): fn['name'] = linked_names[fi]
-    for (fi, bi, oi), target in zip(callsites, targets[ni:]):
+    if include_provenance:
+        linked, origin_nodes, inventory = _materialize_with_origins(
+            definitions, function_origins, linked_names)
+        origin_calls = []
+    else:
+        linked = copy.deepcopy(definitions)
+        for fi, fn in enumerate(linked): fn['name'] = linked_names[fi]
+    for call_index, ((fi, bi, oi), target) in enumerate(zip(callsites, targets[ni:])):
         linked[fi]['blocks'][bi]['ops'][oi]['attrs']['function'] = linked_names[target]
+        if include_provenance:
+            origin_calls.append({
+                "native_call_index": call_index, "native_target_function_index": target,
+                "source_path": f"{_function_source_path(function_origins[fi])}/blocks/{bi}/ops/{oi}",
+                "linked_path": f"/functions/{fi}/blocks/{bi}/ops/{oi}",
+                "provider_source_path": _function_source_path(function_origins[target]),
+                "provider_linked_path": f"/functions/{target}",
+            })
     public = [linked_names[t] for t in public_indexes]
     candidate = {'schema': doc['modules'][0]['core']['schema'], 'module': 'core_workspace', 'functions': linked, 'exports': public}
     verified = verify_program(candidate)
-    return verified, {
+    receipt = {
         'schema': 'hepta.hia.core-workspace-link.v1', 'status': 'VERIFIED_UNPUBLISHED',
         'workspace_sha256': sha256(source_raw).hexdigest(), 'linked_core_sha256': verified.sha256,
         'module_order': list(order), 'entry_module_index': entry, 'native_image_sha256': native.image_sha256,
@@ -166,3 +236,25 @@ def link_workspace(document, *, native):
         'nominal_type_linking_package_filesystem_locks_native_install': 'OPEN',
         'whole_native_workspace_qualified': False, 'production_activated': False,
     }
+    if include_provenance:
+        # The map becomes observable only after whole-Core admission succeeds.
+        expected_nodes = sum(inventory.values())
+        if (inventory["functions"] != nf or inventory["blocks"] != inventory["terminators"]
+                or len(origin_nodes) != expected_nodes or len(origin_calls) != nc):
+            raise CoreModuleRejected("incomplete module materialization origin inventory")
+        receipt["structural_origin"] = {
+            "schema": "hepta.hia.core-workspace-origin.v1",
+            "source_schema": doc["schema"], "workspace_input_sha256": sha256(source_raw).hexdigest(),
+            "materialization_workspace_schema": doc["schema"],
+            "materialization_workspace_sha256": sha256(source_raw).hexdigest(),
+            "linked_core_sha256": verified.sha256,
+            "native_graph_input_sha256": sha256(wire).hexdigest(),
+            "native_graph_result_sha256": sha256(result).hexdigest(),
+            "native_image_sha256": selected_image,
+            "inventory": {**inventory, "call_sites": nc, "nodes": expected_nodes},
+            "nodes": origin_nodes, "calls": origin_calls,
+            "claims": {"complete_structural_inventory": True, "whole_core_admission_checked": True,
+                       "source_byte_spans": False, "machine_locations": False,
+                       "second_name_resolution": False},
+        }
+    return verified, receipt
