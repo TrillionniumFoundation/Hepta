@@ -51,7 +51,7 @@ def programs():
             b=Builder(n,names,signatures);b.statements(n.body)
             functions.append(dict(name=names[n.name],params=[b.param(v) for v in b.params],
                 returns=[b.returns],effects=['read','write','trap'],entry='b0',blocks=b.blocks))
-        doc=dict(schema='hepta.hia.program.v8',module='emitter_words',functions=functions)
+        doc=dict(schema='hepta.hia.program.v9',module='emitter_words',functions=functions)
         source=render_assembly(doc).encode();assemble_program(source);result[variant]=source
     return result
 
@@ -90,7 +90,7 @@ def vm_source(source,row):
     values=[result]+[b.value('u8','buffer.load',[views[1],b.const('usize',i)]) for i in range(row['capacity'])]
     for view in views:b.effect('loan.end',[view])
     for owner in owners:b.effect('owner.drop',[owner])
-    return ('hia-asm.v1 hepta.hia.program.v8 emitter_reference\nfn reference_entry() -> ('
+    return ('hia-asm.v1 hepta.hia.program.v9 emitter_reference\nfn reference_entry() -> ('
         +','.join(['u32']+['u8']*row['capacity'])+') effects(alloc,read,write,trap) entry(b0)\nblock b0()\n'
         +b.text()+'  ret('+','.join(values)+')\nend\n'+source.decode().split('\n',1)[1]).encode()
 
