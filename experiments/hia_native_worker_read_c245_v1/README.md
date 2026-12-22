@@ -200,3 +200,25 @@ before and after. Their installation, ordinary Worker, public provider and
 whole-release flags remain false. Only fresh reports from all five c245
 producers may be consumed by a separately bound c245 inventory; the a9
 inventory and all original receipts remain unchanged.
+
+## Launcher component selector
+
+`build_current_launcher.py` selects
+`c245-retained-read-launcher-development-v1`. Its current manifest binds the
+original 2,871-byte template manifest separately. The three retained sources,
+two canonical HIA programs, 6,192-byte Linux transport, five outer arguments
+and 19 ordered role descriptors remain exactly those of that original
+template. The current Core parses the retained programs again before any
+native call; a different template, canonical Core, role order or capability
+claim is rejected.
+
+```sh
+python3 -B -m experiments.hia_native_worker_read_c245_v1.build_current_launcher --core-source-root /absolute/current-checkout --compiler /absolute/retained-B3.flat --output /absolute/new-launcher-build
+```
+
+All three compiler/packer calls construct a fresh launcher from the compiled
+capsule authority and unchanged transport. The complete ELF header, transport
+and authority bytes must match. All five original packer refusals and seven
+real argument/path/pin refusals retain their original limits and full output
+checks. This component does not issue a capsule, load the complete role set,
+or confer installation, ordinary Worker, public provider or release authority.
