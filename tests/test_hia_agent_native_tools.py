@@ -436,10 +436,11 @@ class CandidateAndVerificationTests(AgentToolCase):
             budget={"max_total_wall_ms": fixture_wall_ms, "max_native_wall_ms": 1000})
         original = session.import_program(add_program(redundant_additions=128))
         candidate = session.import_program(add_program(optimized=True))
-        deadline = datetime.fromisoformat(frozen["sampled_at"]).timestamp() + fixture_wall_ms / 1000
         context_row = self.service.store.db.execute("SELECT created_ns FROM contexts WHERE id=?",
             (session.context["id"],)).fetchone()
         context_deadline_ns = int(context_row["created_ns"]) + fixture_wall_ms * 1_000_000
+        # The service uses created_ns; sampled_at precedes context admission.
+        deadline = context_deadline_ns / 1_000_000_000
         wall_reads, entered_verification, searches = [], [], []
         real_time_ns = time.time_ns
         subject = self.service._subject
@@ -477,7 +478,7 @@ class CandidateAndVerificationTests(AgentToolCase):
              patch.object(self.service, "_subject", side_effect=wait_after_subject), \
              patch.object(self.service, "_behavior_equivalence", side_effect=observe_equivalence):
             response = self.client.call("hia_verify", arguments)
-        # Preserve the old absolute bound: 0.75s from deadline minus 0.100s.
+        # Bound completion by the same stored context deadline used above.
         self.assertLess(time.time(), deadline + 0.650)
         self.assertEqual(entered_verification, [True])
         self.assertEqual(len(searches), 1)
