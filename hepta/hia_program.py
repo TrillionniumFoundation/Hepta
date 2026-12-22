@@ -1008,7 +1008,10 @@ def verify_program(program) -> VerifiedProgram:
     from .hia_core_admission_native import selected_core_structure
     selected = selected_core_structure(data, raw)
     if selected is not None:
-        return VerifiedProgram(raw)
+        checked = VerifiedProgram(raw)
+        from .hia_native_helpers import note_core_json_verified_program
+        note_core_json_verified_program(checked)
+        return checked
     functions, block_maps = _primitive_structure(data)
     interfaces = _function_interfaces(functions)
     for fn in functions.values():

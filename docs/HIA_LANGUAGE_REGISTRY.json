@@ -564,6 +564,53 @@
       "whole_native_delivery_qualified": false
     }
   },
+  "core_source_maps": {
+    "canonical_core_changed": false,
+    "cli_refusal_positions": true,
+    "closed_six_owner_intake_map_replay_supported": false,
+    "composite_expansion_origins_supported": false,
+    "core_schemas": [
+      "hepta.hia.program.v1",
+      "hepta.hia.program.v2",
+      "hepta.hia.program.v3",
+      "hepta.hia.program.v4",
+      "hepta.hia.program.v5",
+      "hepta.hia.program.v6",
+      "hepta.hia.program.v7",
+      "hepta.hia.program.v8",
+      "hepta.hia.program.v9"
+    ],
+    "default_position_owner": "existing bounded reference JSON preflight",
+    "index_schema": "hepta.hia.core-source-map-index.v1",
+    "map_schema": "hepta.hia.core-source-map.v1",
+    "mapping_grants_admission": false,
+    "mcp_import_map_artifact": true,
+    "native_position_owner": {
+      "host": "linux-x86_64-lp64",
+      "legacy_decoder_abi_changed": false,
+      "max_depth": 64,
+      "max_nodes": 262144,
+      "max_source_bytes": 8388608,
+      "reference_fallback_after_selection": false,
+      "schema": "hepta.hia.json-source-positions-native.v1",
+      "selector": "HEPTA_HIA_JSON_SOURCE_POSITIONS_MANIFEST",
+      "source": "examples/hia_bootstrap/json_source_positions.hepta"
+    },
+    "node_kinds": [
+      "program",
+      "module",
+      "function",
+      "block",
+      "instruction",
+      "terminator",
+      "value_definition",
+      "value_use"
+    ],
+    "same_call_position_arena_requires_actual_admitted_program": true,
+    "same_call_six_owner_position_profile": "hepta.hia.program.arm64-scalar-hia-lowering-object.v4",
+    "sdk_entry": "hepta.hia_core_api.verify_core_with_map",
+    "source_format": "core-json"
+  },
   "grammar": {
     "accepted_headers": [
       "hia-asm.v1",
@@ -671,29 +718,36 @@
           "hia_composite_functions_native.py": "5937cfc67acb33e74775bb5bb96ed4d735cc282a0dbd8afdcb178fdd83de8d1d",
           "hia_composite_outer_native.py": "acd0e3907035abf0df884746a06c0998a361182a54edc100de2f743b55f0fe37",
           "hia_composite_types_native.py": "18a7ad425674355559db78186a7bf4d993e0aff6a6e3fc45e4988ee4847905fb",
-          "hia_core_admission_native.py": "e0d795bda755a5b4895ccfb37eec1de19a6db9b5077432c04660bb8162e71f82",
-          "hia_core_admission_sources.py": "7c4342c63ac876b8229117c581ccff9f578d9a206effe2cd0666a40dc452dbab",
+          "hia_core_admission_native.py": "639cd8bcd92c5c68dff23172596752651bba517427bbdbaa3b0e00bc019e8d17",
+          "hia_core_admission_sources.py": "997a8ec3834ad4f3042f92c4b94eb41f2b6024414ba4a9d08e3c3b1037d0a838",
+          "hia_core_diagnostic_protocol.py": "fbd59070cf7fe5742e2833067641b8e1fff4e3467cca6635af270c590dd393c9",
+          "hia_core_json_decode_positions_native.py": "cf4078859a4ce0c91179a67078015f7cc4885af0ed500080555449600512e7fc",
           "hia_core_json_frontend_native.py": "0096940b5354d0c846535b189fff70392ec2f71f853139fc51dffd00b0160beb",
-          "hia_core_json_intake_native.py": "0f2928c207f21323c8c8422debce61341e47d001d0c312530ed6e14db0717270",
+          "hia_core_json_intake_native.py": "b4ee4d7428203bdfb5d207473cde877248d7b6eedc586c7f1fa8a2b0a73d4ff4",
+          "hia_core_json_source_map.py": "e3b15173683f393c92b7a9ee836acfb0153ed470e657927f685bd568649384ce",
+          "hia_core_json_source_map_intake.py": "401e3088240009b997d24d8132b6f341dbc5c31702136c32069ebd19a1713a4b",
           "hia_core_module_graph_image.py": "8441b6562181755529a60f4784a84c544935c6ceb6b4d0ceb1733a7bbc6d5359",
-          "hia_function_shape_native.py": "c13520b9aa18f0fb52167e0d35f4cf67e5c57cf5b3156c881847141eb32b3bed",
+          "hia_function_shape_native.py": "856ed1419f1109d7cdb542875c640c3b0294879e52c7b64b606b53d75b26b6b7",
           "hia_instruction_policy_native.py": "73e771f4819199849f2d6148ec9d6e6c1ad9e90c847e6f95c7f32214e5e30e23",
           "hia_json_canonical_native.py": "002480a3af657bc6d28668d742a2f94425686db294b724ccbd9fe283b503357d",
           "hia_json_decode.py": "0f122e34ed779ed7eb1e2ed43e3cba18c0e6ff342c47a2d7c83cab5e8aec2e7e",
           "hia_json_decode_native.py": "5ed167e86808547e48e0d4cf75b97d678e421dda7f388adb2bdf82b7e7e4dbca",
-          "hia_json_preflight.py": "f5bf0be4745de22d4aff15918d3a4fc72a4f419b2171899ad9ebba0e0919252b",
+          "hia_json_preflight.py": "1ba6b21e65bdd5ac21cd509d6bcccacc55d810ccf0769b70bff21bbf04fd32dc",
           "hia_json_preflight_native.py": "d5c3cefcaf95d90369bb77f1b96bf0cfde2579831ee9c1224e0d695768e50dff",
+          "hia_json_source_positions.py": "8f2b15846da6a81efa3d5a4d4eeec4668f5702c82f2f0933b037d4aef377f767",
+          "hia_json_source_positions_native.py": "9fcd1f6e68cf14b4c6ea25ec06292807d7663f6a35958cce2d73ef74cc6e767d",
           "hia_loaded_source.py": "5a87d223045d7d1f0042b0ccccbd1e38bb5f5619c5fa15115246a01406cc6781",
           "hia_native_admission_io.py": "0fd10458b236c0732a5ff797bf1d1696b81ff5e45900c7006a38c244192d7f67",
-          "hia_native_helpers.py": "a1b47e412c05969824f1688fdc6711515225195a064128b863685286e1064824",
+          "hia_native_helpers.py": "44a862d543594822da8e99ce996644ad783c4d94665ed7afb73ac8b83be077f4",
           "hia_opcodes.py": "89b65445d62f2b2c1476a8b70bb7dddf432aedba9bc021793c66cdcb5e705a75",
           "hia_producer_scope_state.py": "f942b2f4b37ab925e95c7bbf82ee93277dbee1ff56d303ad429438d5ec05c939",
-          "hia_program.py": "cc20b8547c7bad1cb32cd9517cd318377f47207e98c674fca50d9bb41df815cd",
+          "hia_program.py": "c583ffc67f72aedb6f2a7aadf159616ac90ada8750041b514b56593d077d94c9",
           "hia_program_composite.py": "cc5ab4c8dc68214e8868aab30405820c3662572de63952dec5f1fd1aaf180951",
-          "hia_program_shape_native.py": "e69825796cea37b008f585d589f597cd40efa74e42ba4d8ea6dfecb8a1cffb0a",
-          "hia_safe_core.py": "8e0c20fa8a8b824321936a5ae0a4bfd4f271b25b37e6201143b187112c29ad89",
+          "hia_program_shape_native.py": "65931e7865e007a0785be2cfaf009a75f046f794482d14f77b19f017bea77feb",
+          "hia_safe_core.py": "fbe0eaafdbfb7a7e17d0460105d8db07f55dbeb7d594a320dcb6b824f9e51b78",
           "hia_safe_core_elf.py": "f3388eb091a0d8bc15caac3eed450d4aa57dc787c04dae6d0119662124b5f257",
           "hia_safe_core_leaf_elf.py": "57e177e703756efbe72d02f197c74625d28ac50347e04e29b90a5a59226ea657",
+          "hia_safe_core_partitions.py": "402e96f818070b4851875636a0c2282047e333bfea474c00051ad7ecb9e12f8a",
           "hia_safe_core_selfhost_elf.py": "77ee378ef0ae40c5e92c9dea59692625683eb34be9e40f23894069262822c0a9",
           "hia_safe_core_source_calls_elf.py": "fb175d5cdcdbd7c212a3cc7e84543fa8d77887a12093ad22953871eeb25820b5",
           "hia_safe_core_static_elf.py": "d02a5bb5f7e33b44701b972c13ebfd4711bd8757cefcd64c744e8f069b1c225f",
@@ -703,6 +757,7 @@
           "hia_schema.py": "5fcd97ac08de8ab618f047a47388e15c543c0ec7ac109cb9666eedae670e067d",
           "hia_sha256_native.py": "0f7fd574dfcc886e559c594eccb8f2aec163154a3c61080aabe9a93332a02013",
           "hia_sha256_stream_native.py": "95557ec0f9fb9d027290213d9b7e269a4feef7c2f5c8e90348e83db5b060b2ab",
+          "hia_source_map.py": "eb9d965dd8d36ab672479db824dcb53e196a6e177973b3fbf4ed4f76b015bdbf",
           "hia_task_helpers_native.py": "9dc0223190e45f08f93eb01c914eed3e73d2c4d2fb2a79f4efde1b19b72f9da7",
           "hia_worker_artifact_bundle.py": "614108bb085405e266d2df3dbd097b1f92101c48b3966dc1053f383bf4131440",
           "hia_worker_bundle.py": "a32cee8164ac6b3cd9062fa6e637a37dcb3a34e11b0047015c3d6af3098384dc",
@@ -888,7 +943,7 @@
   "mcp": {
     "active_profile_selection": "read the issued hia_describe manifest",
     "catalog_schema": "hepta.hia.agent-native-tool-catalog.v1",
-    "catalog_sha256": "28673df88e8a1af7403b68c200f6c39df3f63bc9b3b491e349db07326395be2f",
+    "catalog_sha256": "6762588b7fc910a444726ec6fe83855372ae4983ab1ddc14f53d67791d91af7b",
     "schema_projection": "hepta.hia_language_registry.mcp_schema_projection",
     "tool_names": [
       "hia_describe",
@@ -907,7 +962,24 @@
     "transport": "MCP, negotiated by existing hepta-runtime rmcp transport"
   },
   "module_interfaces": {
-    "MCP_available": false,
+    "MCP_available": true,
+    "MCP_producer": {
+      "core_schemas": [
+        "hepta.hia.program.v8"
+      ],
+      "generated_program_executed": false,
+      "input_format": "module-workspace-json.v1",
+      "interface_check_owner": "hosted exact contracts over the selected HIA graph observation",
+      "kinds": [
+        "executable"
+      ],
+      "operator_selection_required": true,
+      "profile": "hepta.hia.agent.typed-scalar-workspace-elf.v1",
+      "resource_modules_supported": false,
+      "targets": [
+        "x86_64-unknown-linux-gnu"
+      ]
+    },
     "adapter": "explicit deterministic wrapper-to-core-workspace.v1; old wire unchanged",
     "backend_refinement_proved": false,
     "build_api": "hepta.hia_core_api.build_module_workspace",
@@ -970,6 +1042,37 @@
       "results",
       "return_loans"
     ],
+    "source_maps": {
+      "canonical_core_changed": false,
+      "closed_core_intake_supported": false,
+      "function_ids": "linked Core array indexes and actual linked names",
+      "generated_module_name_has_single_source_token": false,
+      "index_schema": "hepta.hia.module-source-map-index.v1",
+      "mapping_grants_admission": false,
+      "max_wrapper_bytes": 8388608,
+      "max_wrapper_depth": 64,
+      "max_wrapper_nodes": 262144,
+      "mcp_additional_native_owner": false,
+      "mcp_position_owner": "existing hosted bounded JSON preflight in the exclusive three-owner profile",
+      "mcp_typed_producer_map_enabled": true,
+      "name_resolution": "the same existing native module graph invocation",
+      "node_kinds": [
+        "program",
+        "module",
+        "function",
+        "block",
+        "instruction",
+        "terminator",
+        "value_definition",
+        "value_use",
+        "call_target"
+      ],
+      "related_loan_positions": true,
+      "schema": "hepta.hia.module-source-map.v1",
+      "sdk_entry": "hepta.hia_core_api.link_module_workspace_with_map",
+      "source_format": "module-workspace-json.v1",
+      "source_paths": "original module wrapper JSON pointers"
+    },
     "targets": [
       "x86_64-unknown-linux-gnu"
     ],
@@ -1251,7 +1354,7 @@
       "word_memory": "complete unsigned-u64 bounds, endian byte relation and atomic failed stores replayed"
     }
   ],
-  "registry_sha256": "88d352d80aeccc04cfe3ca2a3e1eb154b0092d26a6b1c1a9ea4c4c29e6ddcc01",
+  "registry_sha256": "d4aa11992ebb37c764073cd7f0058f2acaa2a3383177d6eb0651d7058cd68155",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",

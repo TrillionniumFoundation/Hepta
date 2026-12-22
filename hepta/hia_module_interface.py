@@ -23,6 +23,8 @@ from .hia_schema import PRIMITIVE_SCHEMAS
 
 INTERFACE_SCHEMA = "hepta.hia.module-interface.v1"
 WORKSPACE_SCHEMA = "hepta.hia.module-workspace.v1"
+MCP_FORMAT = "module-workspace-json.v1"
+LEGACY_MCP_FORMAT = "core-workspace-json.v1"
 TARGET = "x86_64-unknown-linux-gnu"
 TARGETS = frozenset({TARGET})
 _SIGNATURE = {"params", "results", "effects", "return_loans"}
@@ -77,6 +79,7 @@ def _targets(targets):
 
 def module_interface_profile():
     """Describe this explicit API; discovery never admits an interface or image."""
+    from .hia_module_source_map import module_source_map_profile
     return {
         "profile": "hia.module-interface.native-graph.v1",
         "interface_schema": INTERFACE_SCHEMA, "workspace_schema": WORKSPACE_SCHEMA,
@@ -88,11 +91,20 @@ def module_interface_profile():
         "compatibility": "exact types, effect set and returned-loan positions",
         "adapter": "explicit deterministic wrapper-to-core-workspace.v1; old wire unchanged",
         "link_api": "hepta.hia_core_api.link_module_workspace",
+        "source_maps": module_source_map_profile(),
         "build_api": "hepta.hia_core_api.build_module_workspace",
         "build_backend": "native", "kinds": ["object", "shared"],
         "native_graph_required": True, "whole_linked_core_admission_required": True,
         "hosted_contract_comparison": True, "nominal_type_linking": False,
-        "package_filesystem_resolution": False, "MCP_available": False,
+        "package_filesystem_resolution": False, "MCP_available": True,
+        "MCP_producer": {
+            "profile": "hepta.hia.agent.typed-scalar-workspace-elf.v1",
+            "input_format": MCP_FORMAT, "core_schemas": ["hepta.hia.program.v8"],
+            "targets": [TARGET], "kinds": ["executable"],
+            "operator_selection_required": True, "resource_modules_supported": False,
+            "generated_program_executed": False,
+            "interface_check_owner": "hosted exact contracts over the selected HIA graph observation",
+        },
         "existing_typed_producer_format_changed": False,
         "interface_record_grants_execution_authority": False,
         "backend_refinement_proved": False, "whole_language_self_hosted": False,
@@ -315,6 +327,11 @@ def link_module_workspace(workspace, *, native, target):
     """
     _target(target)
     legacy, required, raw = _adapt_typed(workspace, target)
+    return _link_adapted_workspace(legacy, required, raw, native=native, target=target)
+
+
+def _link_adapted_workspace(legacy, required, raw, *, native, target):
+    """One shared linking/admission path, also used by source-map callers."""
     document, checked, graph, targets = _resolve(legacy, native)
     actual, bindings = _resolved_interfaces(document, checked, graph, targets, target)
     for declared, observed in zip(required, actual):
@@ -340,6 +357,70 @@ def link_module_workspace(workspace, *, native, target):
                          "backend_refinement_proved": False, "execution_authority_granted": False,
                          "MCP_available": False, "whole_language_self_hosted": False}}
     return checked, report
+
+
+def module_workspace_projection(workspace, *, target):
+    """Project explicit wrapper data; this does not admit its contracts."""
+    legacy, interfaces, raw = _adapt_typed(workspace, _target(target))
+    return _wire(legacy), interfaces, raw
+
+
+def check_module_workspace_receipt(workspace, canonical, graph, report, *, target):
+    """Check retained original evidence without invoking a native owner.
+
+    The Agent retains the report as its own immutable artifact. These checks
+    do not authenticate arbitrary reports or create a fresh native observation.
+    """
+    legacy, required, raw = _adapt_typed(workspace, _target(target))
+    legacy_raw = _wire(legacy)
+    checked = verify_program(canonical)
+    _require(checked.canonical_bytes == canonical, "retained module Core is not canonical")
+    _keys(report, {"schema", "status", "target", "workspace_schema", "workspace_input_sha256",
+                   "interface_sha256", "legacy_workspace_sha256", "linked_core_sha256",
+                   "interfaces", "imports", "graph", "claims"}, "module link receipt")
+    observed_graph = report["graph"]
+    _require(type(observed_graph) is dict and type(graph) is dict,
+             "module graph receipt must be an object")
+    graph_hashes = {"native_graph_input_sha256", "native_graph_result_sha256"}
+    _require(set(observed_graph) == set(graph) | graph_hashes
+             and {k: v for k, v in observed_graph.items() if k not in graph_hashes} == graph,
+             "module receipt differs from the retained original graph")
+    from .hia_core_module_graph_native import encode_workspace
+    packet, _, _, _, _ = encode_workspace(legacy_raw)
+    _require(observed_graph["native_graph_input_sha256"] == sha256(packet).hexdigest(),
+             "module graph input differs from the deterministic wrapper projection")
+    result_hash = observed_graph["native_graph_result_sha256"]
+    _require(type(result_hash) is str and len(result_hash) == 64
+             and all(c in "0123456789abcdef" for c in result_hash), "invalid original graph result hash")
+    imports = report["imports"]
+    expected_imports = sum(len(module["imports"]) for module in legacy["modules"])
+    _require(type(imports) is list and len(imports) == expected_imports,
+             "module receipt import inventory differs")
+    targets = []
+    function_count = len(checked.as_dict()["functions"])
+    for row in imports:
+        _require(type(row) is dict and type(row.get("native_function_index")) is int
+                 and 0 <= row["native_function_index"] < function_count,
+                 "invalid retained native import index")
+        targets.append(row["native_function_index"])
+    actual, bindings = _resolved_interfaces(legacy, checked, observed_graph, targets, target)
+    _require(actual == required and bindings == imports,
+             "retained module contracts differ from the original admitted functions", "E_HIA_MODULE_CONTRACT")
+    expected = {"schema": "hepta.hia.module-interface-link.v1", "status": "VERIFIED_UNPUBLISHED",
+                "target": target, "workspace_schema": WORKSPACE_SCHEMA,
+                "workspace_input_sha256": sha256(raw).hexdigest(),
+                "interface_sha256": sha256(_wire(required)).hexdigest(),
+                "legacy_workspace_sha256": sha256(legacy_raw).hexdigest(),
+                "linked_core_sha256": checked.sha256, "interfaces": required,
+                "imports": bindings, "graph": observed_graph,
+                "claims": {"native_graph_resolution_used": True, "whole_core_admission_checked": True,
+                           "declared_module_contracts_checked": True, "target_contracts_checked": True,
+                           "returned_loan_parameter_positions_checked": True,
+                           "old_workspace_wire_changed": False, "fallback_used": False,
+                           "backend_refinement_proved": False, "execution_authority_granted": False,
+                           "MCP_available": False, "whole_language_self_hosted": False}}
+    _require(report == expected, "retained module link receipt does not bind its exact inputs")
+    return legacy_raw
 
 
 def build_module_workspace(workspace, output, *, native, target, kind="object",

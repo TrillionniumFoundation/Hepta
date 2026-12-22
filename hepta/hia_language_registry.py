@@ -15,6 +15,12 @@ def assembly_input_formats():
     return list(assembly_language_profile()["accepted_headers"])
 
 
+def typed_workspace_input_formats():
+    """Explicit workspace formats accepted by the fixed Typed producer."""
+    from .hia_typed_workspace_producer import INPUT_FORMATS
+    return list(INPUT_FORMATS)
+
+
 def mcp_schema_projection():
     """Preserve every installed application schema and transport declaration."""
     from .hia_agent_contract import catalog
@@ -28,6 +34,7 @@ def language_registry():
     """Read declarations without compiling, solving or granting execution."""
     from .hia_agent_assembly import assembly_language_profile
     from .hia_core_api import build_profiles
+    from .hia_core_json_source_map import core_source_map_profile
     from .hia_machine_plan import LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4
     from .hia_module_interface import module_interface_profile
     from .hia_optimization import optimization_profiles
@@ -38,6 +45,7 @@ def language_registry():
         "schema": REGISTRY_SCHEMA, "language": "HIA",
         "grammar": assembly_language_profile(), "versions": schema_registry(),
         "build_profiles": build_profiles(), "module_interfaces": module_interface_profile(),
+        "core_source_maps": core_source_map_profile(),
         "optimization_profiles": optimization_profiles(),
         "machine_proof_profiles": [scalar_call_validation_description()],
         "machine_plans": {"separate_from_portable_core": True, "core_changes_implied": False,
@@ -72,6 +80,14 @@ def render_language_reference():
     for key, value in data["grammar"].items():
         encoded = json.dumps(value, ensure_ascii=False, sort_keys=True).replace("|", "\\|")
         lines.append("| " + key + " | " + encoded + " |")
+    lines += ["", "## Original JSON Core positions", "",
+        "The SDK, CLI refusals and ordinary MCP imports use original JSON byte spans. "
+        "Function, block and value IDs retain their structural paths, including duplicate "
+        "declarations and related loans. Mapping leaves canonical Core unchanged.", "",
+        "| Property | Implemented contract |", "| --- | --- |"]
+    for key, value in data["core_source_maps"].items():
+        encoded = json.dumps(value, ensure_ascii=False, sort_keys=True).replace("|", "\\|")
+        lines.append("| " + key + " | " + encoded + " |")
     lines += ["", "## Build targets", "",
         "| Backend | Target | Core schemas | Output | Compiler owner |",
         "| --- | --- | --- | --- | --- |"]
@@ -94,7 +110,18 @@ def render_language_reference():
         "effects and returned-loan parameter positions are compared with the admitted "
         "linked Core. The wrapper deterministically expands to the existing workspace wire.", "",
         "Targets: " + ", ".join(modules["targets"]) + ". The explicit Core API is "
-        "available. This wrapper is not yet an MCP producer format. See HIA_MODULE_INTERFACES.md.",
+        "available. The operator-selected Typed scalar MCP producer also accepts "
+        + modules["MCP_producer"]["input_format"]
+        + " for its explicit primitive-v8 scalar subset and unexecuted ELF output. "
+        "See HIA_MODULE_INTERFACES.md.",
+        "", "### Original module source positions", "",
+        "The mapped SDK uses that same link invocation. Global function, block and value "
+        "paths point to original wrapper tokens, with source namespaces and related loan positions.",
+        "", "| Property | Implemented contract |", "| --- | --- |"]
+    for key, value in modules["source_maps"].items():
+        encoded = json.dumps(value, ensure_ascii=False, sort_keys=True).replace("|", "\\|")
+        lines.append("| " + key + " | " + encoded + " |")
+    lines += [
         "", "## Agent tools", "",
         "Exact application schemas are generated in HIA_MCP_SCHEMA_PROJECTION.json. "
         "hia_describe exposes the registry as an immutable language resource.", "",

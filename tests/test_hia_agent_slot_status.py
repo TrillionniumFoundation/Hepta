@@ -332,13 +332,40 @@ class SlotStatusSourceTests(SlotStatusCases, unittest.TestCase):
         catalog = json.loads((ROOT / "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json").read_bytes())
         self.assertEqual(len(catalog["tools"]), 12)
         original_tools = deepcopy(catalog["tools"][:11])
-        # The v2 authoring extension changes exactly the ordinary import enum.
+        # The separately selected v4 position-aware ARM owner extends exactly
+        # the three retained/default result projections of these two tools.
+        # Check its complete enum before restoring the unchanged historical pin.
+        owner_profiles = [
+            "hepta.hia.program.arm64-scalar-hia-lowering-object.v" + str(version)
+            for version in (1, 2, 3, 4)
+        ]
+        for tool in original_tools:
+            if tool["name"] not in ("hia_verify", "hia_emit"):
+                continue
+            outer = tool["outputSchema"]["properties"]["result"]
+            legacy = outer["allOf"][0]["else"]
+            default = legacy["allOf"][0]["else"]
+            for result in (outer, legacy, default):
+                owner_enum = result["properties"]["hosted_scalar_object_owner_profile"]["enum"]
+                self.assertEqual(owner_enum, owner_profiles)
+                owner_enum.pop()
+        # The authoring extensions add two explicit ordinary import formats.
         # Preserve the historical whole-object hash after checking and removing
-        # this one declared addition; all other fields stay under the old pin.
+        # these declared additions; all other fields stay under the old pin.
         candidate = next(tool for tool in original_tools if tool["name"] == "hia_candidate")
         formats = candidate["inputSchema"]["properties"]["change"]["oneOf"][0]["properties"]["format"]["enum"]
-        self.assertEqual(formats, ["hia-asm.v1", "hia-asm.v2", "core-json", "core-workspace-json.v1"])
+        self.assertEqual(formats, ["hia-asm.v1", "hia-asm.v2", "core-json", "core-workspace-json.v1", "module-workspace-json.v1"])
         formats.remove("hia-asm.v2")
+        formats.remove("module-workspace-json.v1")
+        module_description = (
+            "core-workspace-json.v1 or explicit module-workspace-json.v1 imports. Module contracts "
+            "are checked against the same selected native graph and admitted Core. The original "
+            "wrapper, deterministic old-wire projection and contract receipt remain separately bound. "
+            "The producer"
+        )
+        self.assertEqual(candidate["description"].count(module_description), 1)
+        candidate["description"] = candidate["description"].replace(
+            module_description, "only core-workspace-json.v1 imports. It")
         # The source-object extension has an explicit selected branch. Restore
         # only its complete original else and exact appended descriptions so
         # the same historical object hash still guards all default contracts.

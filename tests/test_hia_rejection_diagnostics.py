@@ -23,6 +23,7 @@ from hepta.hia_agent_assembly import (
 )
 from hepta.hia_cli_native import CliSession
 from hepta.hia_diagnostics import program_diagnostic
+from hepta.hia_program import HIAProgramRejected, verify_program
 from tests.test_hia_agent_native_tools import AgentToolCase
 from tests import test_hia_cli_native as native_cli_tests
 entry_outcome = native_cli_tests.entry_outcome
@@ -30,6 +31,33 @@ from tests.test_hia_program import b, c, f, i, m, ret
 from tests.test_hia_source_map import (
     duplicate_function_source, loan_refusal_sources, structural_refusal_sources,
 )
+from tests.test_hia_typed_workspace_installed_pipeline import no_target_processes
+
+
+def core_refusal_documents():
+    function = f("calculate", [("x", "u8")], ["u8"], [], [
+        b("entry", [("x", "u8")], [], ret("x"))])
+    duplicate = m(function, deepcopy(function))
+    value = m(deepcopy(function))
+    value["functions"][0]["blocks"][0]["ops"] = [c("x", "u8", 1)]
+    loan = m(f("calculate", [("n", "usize")], [], ["alloc", "trap"], [
+        b("entry", [("n", "usize")], [
+            i("buffer.new", ["n"], [("owner", "buffer")]),
+            i("borrow.read", ["owner"], [("reader", "readbuf")]),
+            i("owner.drop", ["owner"], [])], ret())]))
+    for name, document in (("function", duplicate), ("value", value), ("loan", loan)):
+        document["schema"] = "hepta.hia.program.v9"
+        yield name, document
+
+
+def actual_core_refusal(document):
+    """Obtain the ordinary checker error; never emit or execute the fixture."""
+    with no_target_processes():
+        try:
+            verify_program(document)
+        except HIAProgramRejected as error:
+            return error
+    raise AssertionError("invalid Core fixture was accepted")
 
 
 def invalid_scalar_source(version=1, *, many=False, syntax=False):
@@ -280,6 +308,141 @@ class AssemblyRejectionDiagnosticTests(unittest.TestCase):
 
 
 class AgentRejectionDiagnosticTests(AgentToolCase):
+    def rejected_core_import(self, document):
+        expected = actual_core_refusal(document)
+        self.session.freeze({"schema": "hepta.hia.agent.workload.v1",
+            "cases": [{"function": "calculate", "arguments": [0]}],
+            "warmup_iterations": 0, "repetitions": 1})
+        raw = json.dumps(document, ensure_ascii=False, indent=2).encode()
+        artifact = self.service.store.put(raw, "input")
+        request = self.session.arguments(change={
+            "kind": "import", "format": "core-json", "source": artifact})
+        with no_target_processes():
+            result = self.client.call("hia_candidate", request, expected_status="rejected")
+        Draft202012Validator(self.client.tools["hia_candidate"]["outputSchema"]).validate(result)
+        self.assertEqual(set(result["error"]),
+                         {"code", "phase", "message", "retry_action", "details_artifact"})
+        self.assertEqual(result["error"]["code"], expected.code)
+        self.assertEqual(result["error"]["phase"], "core_verification")
+        self.assertEqual(result["error"]["message"], str(expected)[:4096])
+        self.assertEqual(result["error"]["retry_action"], "correct_input")
+        self.assertIsNotNone(result["error"]["details_artifact"])
+        details = self.session.read_json(result["error"]["details_artifact"])
+        self.assertEqual(details["schema"], "hepta.hia.core-diagnostic.v1")
+        self.assertEqual(details["source_format"], "core-json")
+        self.assertEqual(details["source_artifact"], artifact)
+        self.assertEqual(details["source_sha256"], sha256(raw).hexdigest())
+        self.assertEqual(details["source_bytes"], len(raw))
+        for field in ("accepted", "native_artifact_created", "deployment_authority", "safety_certificate"):
+            self.assertFalse(details[field])
+        self.assertNotIn("core_sha256", details)
+        diagnostic = details["diagnostic"]
+        self.assertEqual(diagnostic["source_name"], artifact["uri"])
+        self.assertEqual(diagnostic["source_sha256"], sha256(raw).hexdigest())
+        if expected.location is None:
+            for field in ("line", "column", "span"):
+                self.assertIsNone(diagnostic[field])
+            self.assertEqual(diagnostic["related"], [])
+        else:
+            self.assertEqual(diagnostic["source_mapping"]["status"], "located")
+            span = diagnostic["span"]
+            self.assertGreaterEqual(span["byte_start"], 0)
+            self.assertLessEqual(span["byte_end"], len(raw))
+            prefix = raw[:span["byte_start"]]
+            self.assertEqual(span["line"], prefix.count(b"\n") + 1)
+            self.assertEqual(span["column"], len(prefix.rsplit(b"\n", 1)[-1].decode()) + 1)
+            self.assertEqual(diagnostic["line"], span["line"])
+            self.assertEqual(diagnostic["column"], span["column"])
+            json.loads(raw[span["byte_start"]:span["byte_end"]])
+        related = list(diagnostic["related"])
+        for reference in details["related_locations"]["pages"]:
+            body = self.session.read(reference)
+            self.assertLessEqual(len(body), 256 * 1024)
+            page = json.loads(body)
+            self.assertEqual(page["source_sha256"], sha256(raw).hexdigest())
+            self.assertFalse(page["diagnostic_grants_admission"])
+            related.extend(page["related"])
+        self.assertEqual(details["related_locations"]["total_count"], len(related))
+        self.assertTrue(details["related_locations"]["complete"])
+        with no_target_processes():
+            replay = self.client.call("hia_candidate", deepcopy(request), expected_status="rejected")
+        self.assertEqual(replay, result)
+        self.assertEqual(self.session.read_json(replay["error"]["details_artifact"]), details)
+        return details, expected
+
+    def test_core_json_preserves_actual_function_value_and_loan_contexts(self):
+        for name, document in core_refusal_documents():
+            with self.subTest(context=name):
+                original = deepcopy(document)
+                details, expected = self.rejected_core_import(document)
+                self.assertEqual(details["diagnostic"]["core_location"], expected.location)
+                self.assertEqual(details["diagnostic"]["core_related_values"], list(expected.related_values))
+                self.assertEqual(document, original)
+                self.assertTrue(details["core_related_values"]["complete"])
+
+    def test_core_json_without_context_keeps_the_original_error_and_null_spans(self):
+        document = {"schema": "unknown", "module": "unsupported", "functions": []}
+        details, expected = self.rejected_core_import(document)
+        self.assertIsNone(expected.location)
+        self.assertIsNone(details["diagnostic"]["core_location"])
+        self.assertEqual(details["diagnostic"]["core_related_values"], [])
+        self.assertEqual(details["core_related_values"], {
+            "inline_count": 0, "total_count": 0, "pages": [], "complete": True})
+
+    def test_core_json_actual_live_resource_values_have_separate_bounded_pages(self):
+        names = ["owner_" + str(number) for number in range(64)]
+        document = m(f("calculate", [("n", "usize")], [], ["alloc", "trap"], [
+            b("entry", [("n", "usize")], [
+                i("buffer.new", ["n"], [(name, "buffer")]) for name in names], ret())]))
+        document["schema"] = "hepta.hia.program.v9"
+        details, expected = self.rejected_core_import(document)
+        self.assertEqual(set(expected.related_values), set(names))
+        self.assertEqual(details["core_related_values"]["inline_count"], 16)
+        rows = list(details["diagnostic"]["core_related_values"])
+        self.assertTrue(details["core_related_values"]["pages"])
+        for reference in details["core_related_values"]["pages"]:
+            raw = self.session.read(reference)
+            self.assertLessEqual(len(raw), 256 * 1024)
+            page = json.loads(raw)
+            self.assertEqual(page["schema"], "hepta.hia.core-diagnostic-values.v1")
+            self.assertEqual(page["source_sha256"], details["source_sha256"])
+            self.assertFalse(page["diagnostic_grants_admission"])
+            rows.extend(page["core_related_values"])
+        self.assertEqual(rows, list(expected.related_values))
+        self.assertEqual(details["core_related_values"]["total_count"], len(rows))
+
+    def test_core_json_long_rejected_name_has_an_explicit_bounded_display(self):
+        document = m(f("x" * 300000, [], [], [], [b("entry", [], [], ret())]))
+        document["schema"] = "hepta.hia.program.v9"
+        details, expected = self.rejected_core_import(document)
+        self.assertEqual(len(expected.location["function"]), 300000)
+        diagnostic = details["diagnostic"]
+        self.assertEqual(diagnostic["core_location"]["function"], "x" * 4096)
+        self.assertEqual(diagnostic["core_location_truncated_fields"], {"function": 300000})
+        self.assertLessEqual(len(json.dumps(details).encode()), 256 * 1024)
+
+    def test_core_value_serializer_preserves_order_across_multiple_pages(self):
+        from hepta.hia_diagnostics import core_rejection
+        # Transport fixture only; these names are not a Core-admission claim.
+        names = ["v" + str(number).zfill(4) + "_" + "x" * 120 for number in range(5000)]
+        error = HIAProgramRejected("value transport fixture", "E_HIA_RESOURCE",
+                                   location={"function": "example", "kind": "terminator"},
+                                   related_values=names)
+        raw = b"{}"
+        source = self.service.store.put(raw, "input")
+        error.pending_core_diagnostic = core_rejection(error, raw, source_artifact=source)
+        response = self.service._error("source-value-pages", error)
+        Draft202012Validator(self.client.tools["hia_candidate"]["outputSchema"]).validate(response)
+        details = self.session.read_json(response["error"]["details_artifact"])
+        self.assertGreaterEqual(len(details["core_related_values"]["pages"]), 2)
+        rows = list(details["diagnostic"]["core_related_values"])
+        for reference in details["core_related_values"]["pages"]:
+            body = self.session.read(reference)
+            self.assertLessEqual(len(body), 256 * 1024)
+            rows.extend(json.loads(body)["core_related_values"])
+        self.assertEqual(rows, names)
+        self.assertEqual(error.related_values, tuple(names))
+
     def rejected_import(self, source, version, *, arguments=None):
         self.session.freeze({"schema": "hepta.hia.agent.workload.v1",
             "cases": [{"function": "calculate", "arguments": arguments or [0]}],

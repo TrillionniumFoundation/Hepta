@@ -17,7 +17,7 @@ from jsonschema import Draft202012Validator, ValidationError
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from hepta.hia_language_registry import assembly_input_formats
+from hepta.hia_language_registry import assembly_input_formats, typed_workspace_input_formats
 
 ROOT = Path(__file__).resolve().parents[1] / 'docs'
 DIALECT = 'https://json-schema.org/draft/2020-12/schema'
@@ -183,7 +183,7 @@ tool('hia_inspect',
      obj({'program': ARTIFACT, 'view_artifact': ARTIFACT,
           'query_artifact': nullable(ARTIFACT), 'next_cursor': nullable(text(512))}), True)
 
-IMPORT = obj({'kind': {'const': 'import'}, 'format': enum(*assembly_input_formats(), 'core-json', 'core-workspace-json.v1'),
+IMPORT = obj({'kind': {'const': 'import'}, 'format': enum(*assembly_input_formats(), 'core-json', *typed_workspace_input_formats()),
               'source': ARTIFACT})
 PATCH = obj({'kind': {'const': 'patch'}, 'base_program': ARTIFACT,
              'patch_schema': enum('hepta.hia.patch.v1', 'hepta.hia.patch.v2'),
@@ -195,7 +195,10 @@ tool('hia_candidate',
      'interface policy. Recheck the whole resulting Core. Success means admission only; it does '
      'not prove equivalence, execute native code, or adopt the candidate. Reuse a request key '
      'only with identical arguments. An explicitly selected Typed workspace producer accepts '
-     'only core-workspace-json.v1 imports. It retains the original workspace separately from '
+     'core-workspace-json.v1 or explicit module-workspace-json.v1 imports. Module contracts '
+     'are checked against the same selected native graph and admitted Core. The original '
+     'wrapper, deterministic old-wire projection and contract receipt remain separately bound. '
+     'The producer retains the original workspace separately from '
      'canonical Core, binds the compile-only context entry and actual installed three-owner '
      'identity, and invokes no module-object or linker entry during admission. Other producers '
      'reject that format; patches do not carry authority to replace this binding.',
@@ -276,8 +279,9 @@ ARM_OBJECT_PROOF = 'hepta.hia.arm64-scalar-supplied-object-semantics.v1'
 ARM_NATIVE_OWNER = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v1'
 ARM_CORE_NATIVE_OWNER = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v2'
 ARM_JSON_CORE_NATIVE_OWNER = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v3'
+ARM_POSITION_CORE_NATIVE_OWNER = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v4'
 ARM_OWNER_FIELD = {'hosted_scalar_object_owner_profile': enum(
-    ARM_NATIVE_OWNER, ARM_CORE_NATIVE_OWNER, ARM_JSON_CORE_NATIVE_OWNER)}
+    ARM_NATIVE_OWNER, ARM_CORE_NATIVE_OWNER, ARM_JSON_CORE_NATIVE_OWNER, ARM_POSITION_CORE_NATIVE_OWNER)}
 ARM_PROOF_FIELDS = {
     'hosted_scalar_object_proof_profile': {'const': ARM_OBJECT_PROOF},
     'target_triple': enum('arm64-apple-macos13', 'aarch64-linux-android'),
@@ -821,7 +825,11 @@ for name, target, fmt in ((HOSTED_MACOS, 'arm64-apple-macos13', 'MACHO64'),
         json_owner['result']['hosted_scalar_object_owner_profile'] = ARM_JSON_CORE_NATIVE_OWNER
         validate_case('hia_emit', 'outputSchema', json_owner, True,
                       'emit.json_core_native_owner_' + label + '_' + fmt)
-    for key, value in (('hosted_scalar_object_owner_profile', 'hepta.hia.program.arm64-scalar-hia-lowering-object.v4'),
+        positioned_owner = copy.deepcopy(json_owner)
+        positioned_owner['result']['hosted_scalar_object_owner_profile'] = ARM_POSITION_CORE_NATIVE_OWNER
+        validate_case('hia_emit', 'outputSchema', positioned_owner, True,
+                      'emit.position_core_native_owner_' + label + '_' + fmt)
+    for key, value in (('hosted_scalar_object_owner_profile', 'hepta.hia.program.arm64-scalar-hia-lowering-object.v5'),
                        ('codegen_backend', 'hia-direct'), ('linker_used', True),
                        ('native_execution_observed', True)):
         bad = copy.deepcopy(composed_owner)
@@ -958,18 +966,26 @@ for target, fmt in (('arm64-apple-macos13', 'MACHO64'), ('aarch64-linux-android'
         json_owner['result']['hosted_scalar_object_owner_profile'] = ARM_JSON_CORE_NATIVE_OWNER
         validate_case('hia_verify', 'outputSchema', json_owner, True,
                       'verify.json_core_native_owner_' + label + '_' + fmt)
+        positioned_owner = copy.deepcopy(json_owner)
+        positioned_owner['result']['hosted_scalar_object_owner_profile'] = ARM_POSITION_CORE_NATIVE_OWNER
+        validate_case('hia_verify', 'outputSchema', positioned_owner, True,
+                      'verify.position_core_native_owner_' + label + '_' + fmt)
     json_owner = copy.deepcopy(owner_proof)
     json_owner['result']['hosted_scalar_object_owner_profile'] = ARM_JSON_CORE_NATIVE_OWNER
     del json_owner['result']['hosted_scalar_object_proof_profile']
     validate_case('hia_verify', 'outputSchema', json_owner, False,
                   'verify.json_core_native_owner_' + fmt + '_cannot_imply_machine_proof')
+    positioned_owner = copy.deepcopy(json_owner)
+    positioned_owner['result']['hosted_scalar_object_owner_profile'] = ARM_POSITION_CORE_NATIVE_OWNER
+    validate_case('hia_verify', 'outputSchema', positioned_owner, False,
+                  'verify.position_core_native_owner_' + fmt + '_cannot_imply_machine_proof')
     composed = copy.deepcopy(owner_proof)
     composed['result']['hosted_scalar_object_owner_profile'] = ARM_CORE_NATIVE_OWNER
     del composed['result']['hosted_scalar_object_proof_profile']
     validate_case('hia_verify', 'outputSchema', composed, False,
                   'verify.core_native_owner_' + fmt + '_cannot_imply_machine_proof')
     composed = copy.deepcopy(owner_core)
-    composed['result']['hosted_scalar_object_owner_profile'] = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v4'
+    composed['result']['hosted_scalar_object_owner_profile'] = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v5'
     validate_case('hia_verify', 'outputSchema', composed, False,
                   'verify.core_native_owner_' + fmt + '_reject_unknown_version')
     for key in ('hosted_scalar_object_owner_profile', 'target_triple', 'object_format'):
@@ -1040,6 +1056,12 @@ for key in ('assumptions_artifact', 'evidence_artifact'):
 typed_import = copy.deepcopy(samples['hia_candidate'])
 typed_import['change'] = {'kind': 'import', 'format': 'core-workspace-json.v1', 'source': ref}
 validate_case('hia_candidate', 'inputSchema', typed_import, True, 'candidate.typed_workspace_shape')
+module_import = copy.deepcopy(typed_import)
+module_import['change']['format'] = 'module-workspace-json.v1'
+validate_case('hia_candidate', 'inputSchema', module_import, True, 'candidate.module_workspace_shape')
+bad_module = copy.deepcopy(module_import)
+bad_module['change']['native'] = '/caller/cannot/select'
+validate_case('hia_candidate', 'inputSchema', bad_module, False, 'candidate.module_reject_caller_owner')
 bad = copy.deepcopy(typed_import)
 bad['change']['typed_scalar_workspace_graph_manifest'] = '/caller/cannot/select'
 validate_case('hia_candidate', 'inputSchema', bad, False, 'candidate.typed_reject_caller_owner')

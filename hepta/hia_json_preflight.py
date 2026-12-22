@@ -49,7 +49,8 @@ def preflight_hia_json(text: str, *, max_nodes: int, max_depth: int) -> None:
     _preflight_hia_json_reference(text, max_nodes=max_nodes, max_depth=max_depth)
 
 
-def _preflight_hia_json_reference(text: str, *, max_nodes: int, max_depth: int) -> None:
+def _preflight_hia_json_reference(text: str, *, max_nodes: int, max_depth: int,
+                                  _positions=None) -> None:
     """Enforce the same root-at-depth-zero value budget as HIA _structure.
 
     Keys are not structural nodes; array elements and object *values* are.
@@ -59,6 +60,8 @@ def _preflight_hia_json_reference(text: str, *, max_nodes: int, max_depth: int) 
     if (type(text) is not str or type(max_nodes) is not int or max_nodes < 1
             or type(max_depth) is not int or max_depth < 0):
         raise ValueError("invalid HIA JSON preflight input/budgets")
+    if _positions is not None and (type(_positions) is not list or _positions):
+        raise ValueError("position export requires an empty private list")
     size, index, nodes = len(text), 0, 0
     stack: list[dict] = []
     want_value, done = True, False
@@ -142,8 +145,10 @@ def _preflight_hia_json_reference(text: str, *, max_nodes: int, max_depth: int) 
         # We intentionally decline fractions/exponents: HIA never admits a
         # floating-point JSON node, and stdlib JSON decoding still follows.
 
-    def complete_value() -> None:
+    def complete_value(node=None) -> None:
         nonlocal done
+        if _positions is not None and node is not None:
+            _positions[node]["end"] = index
         if not stack:
             done = True
         elif stack[-1]["state"] != "waiting":
@@ -163,15 +168,28 @@ def _preflight_hia_json_reference(text: str, *, max_nodes: int, max_depth: int) 
             nodes += 1
             if nodes > max_nodes or len(stack) > max_depth:
                 raise OverflowError("HIA JSON exceeds node/depth budget before decoding")
+            value_node = None
+            if _positions is not None:
+                parent = stack[-1] if stack else None
+                value_node = len(_positions)
+                _positions.append({"parent": parent["node"] if parent else None,
+                    "kind": {"[": "array", "{": "object"}.get(text[index], "scalar"),
+                    "start": index, "end": None,
+                    "key": parent.get("key") if parent and parent["kind"] == "object" else None,
+                    "key_position": parent.get("key_position") if parent and parent["kind"] == "object" else None})
             if text[index] == "[":
                 index += 1
                 stack.append({"kind": "array", "state": "first"})
+                if _positions is not None:
+                    stack[-1]["node"] = value_node
             elif text[index] == "{":
                 index += 1
                 stack.append({"kind": "object", "state": "first", "keys": set()})
+                if _positions is not None:
+                    stack[-1]["node"] = value_node
             else:
                 atom()
-                complete_value()
+                complete_value(value_node)
             want_value = False
             continue
         if not stack:
@@ -183,8 +201,8 @@ def _preflight_hia_json_reference(text: str, *, max_nodes: int, max_depth: int) 
             if state in {"first", "element"}:
                 if state == "first" and ch == "]":
                     index += 1
-                    stack.pop()
-                    complete_value()
+                    finished = stack.pop()
+                    complete_value(finished.get("node"))
                 else:
                     frame["state"] = "waiting"
                     want_value = True
@@ -194,8 +212,8 @@ def _preflight_hia_json_reference(text: str, *, max_nodes: int, max_depth: int) 
                     frame["state"] = "element"
                 elif ch == "]":
                     index += 1
-                    stack.pop()
-                    complete_value()
+                    finished = stack.pop()
+                    complete_value(finished.get("node"))
                 else:
                     fail("expected array separator/end")
             else:
@@ -204,9 +222,10 @@ def _preflight_hia_json_reference(text: str, *, max_nodes: int, max_depth: int) 
             if state in {"first", "key"}:
                 if state == "first" and ch == "}":
                     index += 1
-                    stack.pop()
-                    complete_value()
+                    finished = stack.pop()
+                    complete_value(finished.get("node"))
                 elif ch == '"':
+                    key_start = index
                     token = string_token()
                     # The scanner has already checked the complete string,
                     # including controls and surrogates. Without an escape,
@@ -217,6 +236,9 @@ def _preflight_hia_json_reference(text: str, *, max_nodes: int, max_depth: int) 
                     if key in frame["keys"]:
                         fail("duplicate decoded object key")
                     frame["keys"].add(key)
+                    if _positions is not None:
+                        frame["key"] = key
+                        frame["key_position"] = (key_start, index)
                     frame["state"] = "colon"
                 else:
                     fail("expected object field name")
@@ -234,8 +256,8 @@ def _preflight_hia_json_reference(text: str, *, max_nodes: int, max_depth: int) 
                     frame["state"] = "key"
                 elif ch == "}":
                     index += 1
-                    stack.pop()
-                    complete_value()
+                    finished = stack.pop()
+                    complete_value(finished.get("node"))
                 else:
                     fail("expected object separator/end")
             else:

@@ -10,12 +10,19 @@ jobs:
           python-version: '3.14.10'
       - name: Install independent schema comparison dependency
         run: python -m pip install jsonschema==4.26.0
+      - name: Check current catalog against complete journal and slot result authors
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged
+          tests.test_hia_slot_result_native.SlotResultSourceTests.test_complete_original_author_regenerates_checked_in_source
       - name: Unified language registry and exact assembly source positions
         run: |
           python -B tools/generate_hia_language_registry.py --check
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_source_map tests.test_hia_assembly_v2 tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_source_map tests.test_hia_assembly_v2 tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_source_map.ModuleSourceMapSourceTests tests.test_hia_module_workspace_agent.ModuleWorkspaceAgentSourceTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests tests.test_hia_safe_core_observability tests.test_hia_safe_core_partitions
       - name: Frozen caller inventory controls without native execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory
+      - name: Explicit six-owner same-call Core JSON positions source controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_core_json_position_intake
       - name: Native observer immutable request source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests
       - name: Closed compiler workspace observation source controls
@@ -99,7 +106,7 @@ jobs:
       - name: Regenerate actual HIA sources
         run: |
           set -eu
-          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph scalar_module_object scalar_helper_module_object scalar_helper_module_frontend borrowed_module_object borrowed_module_frontend borrowed_module_linker borrowed_write_module_object borrowed_write_module_frontend borrowed_write_module_linker borrowed_cfg_module_object borrowed_cfg_module_frontend borrowed_cfg_module_linker core_loan_module_object core_loan_module_linker core_workspace_json core_workspace_json_cli agent_identity agent_slice elf_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost selfhost_keyword_modules agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli composite_types task_helpers composite_functions composite_constructor composite_outer worker_request subprocess release_install release_selection retirement_state installed_release_ledger agent_journal execution_budget candidate_budget source_build nominal_json slot_ledger slot_result cli_control cli_format json_wire worker_report machine_encoding arm64_encoding arm64_object_container arm64_scalar_packet machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation continuation fd_transfer; do
+          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph scalar_module_object scalar_helper_module_object scalar_helper_module_frontend borrowed_module_object borrowed_module_frontend borrowed_module_linker borrowed_write_module_object borrowed_write_module_frontend borrowed_write_module_linker borrowed_cfg_module_object borrowed_cfg_module_frontend borrowed_cfg_module_linker core_loan_module_object core_loan_module_linker core_workspace_json core_workspace_json_cli agent_identity agent_slice elf_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_source_positions json_canonical core_json_frontend selfhost selfhost_keyword_modules agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli composite_types task_helpers composite_functions composite_constructor composite_outer worker_request subprocess release_install release_selection retirement_state installed_release_ledger agent_journal execution_budget candidate_budget source_build nominal_json slot_ledger slot_result cli_control cli_format json_wire worker_report machine_encoding arm64_encoding arm64_object_container arm64_scalar_packet machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation continuation fd_transfer; do
             python -B -m "tools.generate_hia_$component"
           done
           git diff --exit-code
@@ -155,6 +162,7 @@ jobs:
               'tests.test_hia_capability_renaming_native.CapabilityRenamingSourceTests',
               'tests.test_hia_core_module_graph_native.CoreModuleGraphSourceTests',
               'tests.test_hia_source_head_identity',
+              'tests.test_hia_derived_refresh',
               'tests.test_hia_optimization_source_inventory',
               'tests.test_hia_optimization_v89.OptimizationResourceSourceTests',
               'tests.test_hia_agent_schema_literals',
@@ -190,6 +198,8 @@ jobs:
               'tests.test_hia_json_preflight',
               'tests.test_hia_json_preflight_native.JsonPreflightHiaSourceTests',
               'tests.test_hia_json_decode_native.JsonDecodeHiaSourceTests',
+              'tests.test_hia_json_source_positions.JsonSourcePositionSourceTests',
+              'tests.test_hia_core_json_source_map',
               'tests.test_hia_json_canonical_native.JsonCanonicalHiaSourceTests',
               'tests.test_hia_selfhost_exports.ExportSourceTests',
               'tests.test_hia_core_json_frontend_native.CoreJsonFrontendHiaSourceTests',
@@ -328,6 +338,11 @@ jobs:
           printf 'CLANG=/usr/bin/clang-20\nHEPTA_CLANG=/usr/bin/clang-20\nHEPTA_TEST_CLANG=/usr/bin/clang-20\n' >> "$GITHUB_ENV"
           printf '%s\n' /usr/lib/llvm-20/bin >> "$GITHUB_PATH"
       - run: python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+      - name: Check current catalog against complete journal and slot result authors
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged
+          tests.test_hia_slot_result_native.SlotResultSourceTests.test_complete_original_author_regenerates_checked_in_source
       - name: Replay scalar and modern resource optimization with actual Agent and native consumers
         run: >-
           python -B tools/run_hia_unittest_gate.py
@@ -339,7 +354,7 @@ jobs:
           tests.test_hia_optimization_scalar_llvm
           tests.test_hia_returned_loan_interfaces
       - name: Explicit module contracts through the native graph and direct objects
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_interface.NativeModuleInterfaceTests
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_interface.NativeModuleInterfaceTests tests.test_hia_module_source_map.ModuleSourceMapNativeTests
       - name: Check frozen caller inventories before native qualification
         run: python -B tools/check_hia_caller_inventory.py --report "$RUNNER_TEMP/hia-caller-inventory.json"
       - name: Complete agent tool discovery and independent native proof requests
@@ -584,6 +599,19 @@ jobs:
           tests.test_hia_scalar_leaf_frame_native
           tests.test_hia_scalar_leaf_immediates_native
           tests.test_hia_agent_native_scalar_leaf
+      - name: Native original JSON source positions and pinned helper controls
+        env:
+          HIA_SOURCE_POSITIONS_EVIDENCE_DIR: ${{ runner.temp }}/hia-json-source-positions
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_json_source_positions.JsonSourcePositionNativeTests
+      - name: Retain original JSON source-position observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-json-source-positions-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-json-source-positions
+          retention-days: 7
       - name: Native applications and actual Core memory controls
         run: |
           python -B - <<'PYTEST'
@@ -880,6 +908,11 @@ jobs:
         env:
           HEPTA_HIA_CORE_JSON_ARM64_COMPOSITION_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_CORE_JSON_ARM64_COMPOSITION_FIXTURE_EVIDENCE: ${{ runner.temp }}/core-json-arm64-composition-fixture
+      - name: Native six-owner same-call Core JSON positions and original v3 refusal boundaries
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_core_json_position_intake_native.CoreJsonPositionIntakeNativeTests
+        env:
+          HEPTA_HIA_CORE_JSON_ARM64_COMPOSITION_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_CORE_JSON_POSITION_INTAKE_EVIDENCE: ${{ runner.temp }}/core-json-position-intake-fixture
       - name: Native machine state and actual source-bound installed controls
         run: |
           python -B - <<'PYMACHINE'
@@ -1073,7 +1106,7 @@ jobs:
           suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests')
           expected = suite.countTestCases()
           result = unittest.TextTestRunner(verbosity=2).run(suite)
-          complete = result.testsRun == expected == 3
+          complete = result.testsRun == expected == 6
           clean = not (result.errors or result.failures or result.skipped or
                        result.expectedFailures or result.unexpectedSuccesses)
           raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
@@ -1128,7 +1161,7 @@ jobs:
           HEPTA_HIA_WORKER_ARTIFACT_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_WORKER_ARTIFACT_EVIDENCE: ${{ runner.temp }}/hia-worker-artifact
       - name: Native whole primitive Core admission and body resource flow
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_core_admission_native
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_core_admission_native tests.test_hia_native_structural_diagnostics
         env:
           HEPTA_HIA_CORE_ADMISSION_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
       - name: Standalone native complete Core admission CLI
@@ -1402,6 +1435,7 @@ jobs:
           retention-days: 7
           include-hidden-files: true
           path: |
+            ${{ runner.temp }}/core-json-position-intake-fixture/
             ${{ runner.temp }}/byte-wrapper-callers/
             ${{ runner.temp }}/byte-wrapper-composed-callers/
             ${{ runner.temp }}/byte-wrapper-fixture/

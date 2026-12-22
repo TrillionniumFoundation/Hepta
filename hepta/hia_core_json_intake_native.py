@@ -12,7 +12,10 @@ import json
 import re
 
 PROFILE = "hepta.hia.program.arm64-scalar-hia-lowering-object.v3"
+POSITION_PROFILE = "hepta.hia.program.arm64-scalar-hia-lowering-object.v4"
+JSON_PROFILES = (PROFILE, POSITION_PROFILE)
 OBSERVATION_SCHEMA = "hepta.hia.core-json-intake-observation.v1"
+POSITION_OBSERVATION_SCHEMA = "hepta.hia.core-json-intake-observation.v2"
 MAX_BYTES = 8 << 20
 MAX_NODES = 262144
 CALLERS = ("agent_program", "agent_candidate_import")
@@ -39,6 +42,7 @@ class _CoreJsonSelection:
 
     def __init__(self, role, manifest_path, expected_sha256):
         from . import hia_json_decode_native as decoder
+        from . import hia_core_json_decode_positions_native as position_decoder
         from . import hia_json_canonical_native as canonicalizer
         from .hia_native_helpers import (
             _decode, _digest, _path, _read,
@@ -48,6 +52,8 @@ class _CoreJsonSelection:
         roles = {
             "json_decode": (decoder, decoder.NativeJsonDecoder,
                             decoder.installed_decoder, "decoder"),
+            "json_decode_positions": (position_decoder, position_decoder.NativeCoreJsonPositionDecoder,
+                                      position_decoder.installed_decoder, "decoder"),
             "json_canonical": (canonicalizer, canonicalizer.NativeJsonCanonicalizer,
                                canonicalizer.installed_canonicalizer, "canonicalizer"),
         }
@@ -114,6 +120,10 @@ class CoreJsonCanonicalSelection(_CoreJsonSelection):
     def __init__(self, manifest_path, expected_sha256):
         super().__init__("json_canonical", manifest_path, expected_sha256)
 
+
+class CoreJsonPositionDecoderSelection(_CoreJsonSelection):
+    def __init__(self, manifest_path, expected_sha256):
+        super().__init__("json_decode_positions", manifest_path, expected_sha256)
 
 
 
@@ -301,14 +311,20 @@ def validate_json_intake_fields(observation, raw, canonical, artifact_ref, owner
     The caller also validates the embedded primitive admission with the existing
     Core admission validator. This metadata is not an independent parser proof.
     """
+    return _validate_json_intake_fields(observation, raw, canonical, artifact_ref, owners,
+                                       profile=PROFILE, schema=OBSERVATION_SCHEMA)
+
+
+def _validate_json_intake_fields(observation, raw, canonical, artifact_ref, owners,
+                               *, profile, schema):
     fields = {"schema", "owner_profile", "observation_scope", "invocation",
               "caller_kind", "original_artifact_reference", "raw_input_sha256",
               "raw_input_bytes", "canonical_core_sha256", "canonical_bytes",
               "stages", "completed_owner_calls_by_role",
               "core_admission_observation", "owner_binding"}
     if (type(observation) is not dict or set(observation) != fields
-            or observation["schema"] != OBSERVATION_SCHEMA
-            or observation["owner_profile"] != PROFILE
+            or observation["schema"] != schema
+            or observation["owner_profile"] != profile
             or type(raw) is not bytes or not 0 < len(raw) <= MAX_BYTES
             or type(canonical) is not bytes or not 0 < len(canonical) <= MAX_BYTES
             or type(observation["observation_scope"]) is not str
