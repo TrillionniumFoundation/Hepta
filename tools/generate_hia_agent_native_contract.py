@@ -24,7 +24,18 @@ DIALECT = 'https://json-schema.org/draft/2020-12/schema'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--runtime-checkout', type=Path,
                     help='Read the reviewed runtime catalog checker from its pinned Git object')
+parser.add_argument('--check', action='store_true',
+                    help='Replay every original schema check and compare both outputs without writing')
 options = parser.parse_args()
+stale_outputs = []
+
+
+def publish_or_check(path, raw):
+    if options.check:
+        if path.read_bytes() != raw:
+            stale_outputs.append(str(path))
+    else:
+        path.write_bytes(raw)
 
 
 def obj(properties, required=None, **extra):
@@ -663,7 +674,7 @@ catalog = {
 
 catalog_path = ROOT / 'HIA_AGENT_NATIVE_TOOL_CATALOG.json'
 catalog_bytes = (json.dumps(catalog, ensure_ascii=False, indent=2) + '\n').encode()
-catalog_path.write_bytes(catalog_bytes)
+publish_or_check(catalog_path, catalog_bytes)
 
 by_name = {t['name']: t for t in tools}
 checks = []
@@ -1299,5 +1310,8 @@ report = {
                'runtime_integration_tested': False, 'direct_native_execution_tested': False,
                'agent_cold_start_tested': False, 'net_optimization_gain_measured': False},
 }
-(ROOT / 'HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json').write_text(json.dumps(report, indent=2) + '\n')
+publish_or_check(ROOT / 'HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json',
+                 (json.dumps(report, indent=2) + '\n').encode())
+if stale_outputs:
+    raise SystemExit('current catalog author outputs differ: ' + ', '.join(stale_outputs))
 print(json.dumps({k: report[k] for k in ['catalog_sha256', 'tool_count', 'schema_count', 'check_count', 'claims']}))

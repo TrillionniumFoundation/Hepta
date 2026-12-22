@@ -8,10 +8,12 @@ DIRECTORIES = ("hepta", "tools", "experiments/hia_compiler_modules_v4",
     "experiments/hia_compiler_modules_v5", "experiments/hia_compiler_modules_v5_workspace",
     "experiments/hia_compiler_modules_v5_install", "experiments/hia_compiler_modules_v5_worker",
     "experiments/hia_compiler_owners_modular",
-    "experiments/hia_word64_consumers", "experiments/hia_compiler_modules_v9_worker")
+    "experiments/hia_word64_consumers", "experiments/hia_compiler_modules_v9_worker",
+    "experiments/hia_compiler_modules_v9_generations")
 
 EXTRA = (
     "examples/hia_bootstrap/selfhost.hepta",
+    "examples/hia_bootstrap/core_admission.hepta",
     "examples/hia_bootstrap/core_json_frontend.hepta",
     "examples/hia_bootstrap/core_json_cli_packer.hepta",
     "examples/hia_bootstrap/core_module_graph.hepta",
@@ -22,7 +24,14 @@ EXTRA = (
     "experiments/hia_compiler_modules_v5/sources/compiler_module_v5_linker.hepta",
     "experiments/hia_compiler_modules_v5_install/bridge_packer.hepta",
     "experiments/hia_compiler_modules_v9_worker/README.md",
+    "experiments/hia_compiler_modules_v9_generations/README.md",
+    "tests/test_hia_module_compiler_v9_generations.py",
+    "tests/test_hia_module_compiler_v9_generation_installation.py",
+    "tests/test_hia_module_mcp_generational.py",
+    "tests/test_hia_module_mcp_catalog.py",
     "tests/hia_borrowed_cfg_owned_adapter.py",
     "tests/test_hia_module_compiler_v9_producer.py",
     "tests/test_hia_module_compiler_v9_core_producer.py",
+    "tests/test_hia_module_compiler_v9_generation_core.py",
+    "docs/HIA_M3_NATIVE_CORE_COMPOSITION.md",
 )

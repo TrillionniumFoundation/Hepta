@@ -33,7 +33,9 @@ SOURCE_MAP_SCHEMA = "hepta.audit.current-v9-module-native-core-source-map.v1"
 BUILD_SCHEMA = "hepta.audit.current-v9-module-native-core-build.v1"
 OBSERVATION_SCHEMA = "hepta.hia.module-v9-native-core-observation.v1"
 CORE_SOURCE = "examples/hia_bootstrap/core_admission.hepta"
-CORE_SOURCE_SHA = "24feca81c641dadd527b09826e89d9f906386cadfdfe24d72ea5d4ccf5b5aab3"
+# Complete output of the current Core author, including its native diagnostics.
+# This binds new builds; it does not relabel an earlier Core compilation.
+CORE_SOURCE_SHA = "8cc5460de17b1f3a56cf2e74952fbc4100f9a499c9d8ed20a296eba4ede75d83"
 MODULE_FILES = tuple(sorted((*module.IMAGE_FILES, *module.RECORD_FILES,
                              "compiler-manifest.json", "module-manifest.json")))
 CORE_FILES = ("core-source-map.json", "core-helpers.json", "core-build-observation.json",

@@ -19,6 +19,10 @@ jobs:
         run: |
           python -B tools/generate_hia_language_registry.py --check
           python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_source_map tests.test_hia_assembly_v2 tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_source_map.ModuleSourceMapSourceTests tests.test_hia_module_workspace_agent.ModuleWorkspaceAgentSourceTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests tests.test_hia_safe_core_observability tests.test_hia_safe_core_partitions tests.test_hia_machine_source_map.MachineSourceMapTests tests.test_hia_module_origin.StructuralOriginSelectionTests tests.test_hia_module_machine_map.ModuleMapSelectionTests tests.test_hia_module_mapping_interaction.ModuleMappingInteractionSourceTests
+      - name: Current-source v9 generation admission controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generations tests.test_hia_module_compiler_v9_generation_installation tests.test_hia_module_mcp_generational tests.test_hia_module_mcp_catalog
+      - name: Actual M3 native Core composition source controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_core tests.test_hia_module_compiler_v9_core_producer
       - name: Frozen caller inventory controls without native execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory
       - name: Explicit six-owner same-call Core JSON positions source controls
@@ -345,6 +349,8 @@ jobs:
           tests.test_hia_slot_result_native.SlotResultSourceTests.test_complete_original_author_regenerates_checked_in_source
       - name: V2 twelve-tool cycle and bounded checked release acceptance
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_assembly_v2_cycle tests.test_hia_agent_checked_release
+      - name: Scalar-call proof consumption and final publication deadline
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_scalar_call_proof
       - name: Replay scalar and modern resource optimization with actual Agent and native consumers
         run: >-
           python -B tools/run_hia_unittest_gate.py
