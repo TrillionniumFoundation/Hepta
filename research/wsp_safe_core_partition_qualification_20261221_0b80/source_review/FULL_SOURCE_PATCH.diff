@@ -1,0 +1,537 @@
+--- a/hepta/hia_safe_core.py
++++ b/hepta/hia_safe_core.py
+@@ -30,6 +30,9 @@
+                                      bind_hia_source_static_calls_artifact,
+                                      static_startup_obligations)
+ from .hia_safe_core_x64 import Executor
++from .hia_safe_core_partitions import (STRATEGY as TERMINAL_PARTITION_STRATEGY,
++                                       LIMITS as TERMINAL_PARTITION_LIMITS,
++                                       PartitionUnsupported, build_plan as build_terminal_partition_plan)
+ 
+ 
+ SCHEMA = "hepta.hia.safe-core-machine-validation.v1"
+@@ -123,7 +126,7 @@
+      "reason": "A mathematical validation receipt does not authorize loading, execution or adoption."},
+ ]
+ CHECKER_SOURCE_FILES = (
+-    "hia_safe_core.py", "hia_safe_core_x64.py", "hia_safe_core_elf.py",
++    "hia_safe_core.py", "hia_safe_core_partitions.py", "hia_safe_core_x64.py", "hia_safe_core_elf.py",
+     "hia_safe_core_leaf_elf.py", "hia_safe_core_selfhost_elf.py",
+     "hia_safe_core_source_calls_elf.py", "hia_safe_core_static_elf.py",
+     "elf_shared_abi.py", *CORE_ADMISSION_SOURCE_FILES,
+@@ -627,7 +630,8 @@
+ 
+ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
+                                 foreign_buffer_exports=(), timeout_ms=15000, query_directory=None,
+-                                profile_version=1, artifact_layout=None, scalar_instruction_profile=None):
++                                profile_version=1, artifact_layout=None, scalar_instruction_profile=None,
++                                final_refinement_strategy=None):
+     """Independently check exact object/final ELF bytes, without importing an emitter.
+ 
+     Object text, symbols, relocations and loader state are decoded from the supplied
+@@ -638,6 +642,9 @@
+     require(type(object_bytes) is bytes and type(final_bytes) is bytes,
+             "object and final image must be immutable bytes, not mutable buffers or subclasses")
+     require(type(timeout_ms) is int and 100 <= timeout_ms <= 60000, "timeout must be 100..60000 milliseconds")
++    require(final_refinement_strategy is None or type(final_refinement_strategy) is str
++            and final_refinement_strategy == TERMINAL_PARTITION_STRATEGY,
++            "unsupported final refinement strategy")
+     require(artifact_layout is None or type(artifact_layout) is str and
+             artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT,
+                                 HIA_SOURCE_SCALAR_CALL_LAYOUT, HIA_SOURCE_STATIC_CALL_LAYOUT,
+@@ -761,6 +768,8 @@
+             subject["artifact_layout"] = artifact_layout
+         if scalar_instruction_profile is not None:
+             subject["scalar_instruction_profile"] = scalar_instruction_profile
++        if final_refinement_strategy is not None:
++            subject["final_refinement_strategy"] = final_refinement_strategy
+         claims = dict(CLAIMS) if complete else {}
+         if profile_version == 3 and complete:
+             claims.update(WORD_MEMORY_CLAIMS)
+@@ -800,6 +809,9 @@
+         checker = {"name": "hepta.hia_safe_core.validate_safe_core_artifact",
+                    "source_identity": checker_identity, "solver": solver_identity,
+                    "producer_reemission_used": False}
++        if final_refinement_strategy is not None:
++            checker["final_refinement_strategy"] = final_refinement_strategy
++            checker["final_partition_limits"] = dict(TERMINAL_PARTITION_LIMITS)
+         return {"schema": SCHEMA, "profile": artifact_profile, "ok": status == "smt_validated",
+                 "status": status, "complete": complete,
+                 "artifact_input_profile": artifact_profile,
+@@ -827,14 +839,23 @@
+             raise SafeCoreRejected("validation deadline expired; no completed proof",
+                                    validation=report("unknown", complete=False)) from exc
+ 
+-    for index, (name, violation, expected) in enumerate(obligations):
++    query_bytes_total = 0
++
++    def prove_query(index, name, violation, expected, query_assumptions, *,
++                    output_rows, aggregate=None, details=None):
++        nonlocal query_bytes_total
+         check_deadline()
+         solver = z.Solver(ctx=t.ctx)
+         solver_timeout_ms = max(1, int((t.deadline - time.monotonic()) * 1000))
+         solver.set(timeout=solver_timeout_ms)
+-        solver.add(*(assumptions if index < len(ARTIFACT_OBLIGATIONS) else [startup_domain]), violation)
++        solver.add(*query_assumptions, violation)
+         query_bytes = (solver.sexpr() + "\n(check-sat)\n").encode()
+         require(len(query_bytes) <= 16 * 1024 * 1024, "SMT query byte budget exceeded")
++        if final_refinement_strategy is not None:
++            if len(query_bytes) > TERMINAL_PARTITION_LIMITS["aggregate_query_bytes"] - query_bytes_total:
++                raise SafeCoreRejected("partition aggregate SMT query byte budget exceeded",
++                                       validation=report("unknown", complete=False))
++        query_bytes_total += len(query_bytes)
+         query_hash = sha256(query_bytes).hexdigest()
+         filename = f"{index:02d}-{name}.smt2"
+         if retained is not None:
+@@ -846,12 +867,21 @@
+         # Preserve the solver diagnostic before the shared deadline gate can
+         # reject the run. This records an UNKNOWN; it does not make it pass.
+         reason_unknown = solver.reason_unknown() if result == "unknown" else None
+-        reports.append({"name": name, "result": result, "expected": expected,
+-                        "query_sha256": query_hash, "elapsed_seconds": elapsed_seconds,
+-                        "solver_timeout_ms": solver_timeout_ms, "reason_unknown": reason_unknown})
++        row = {"name": name, "result": result, "expected": expected,
++               "query_sha256": query_hash, "elapsed_seconds": elapsed_seconds,
++               "solver_timeout_ms": solver_timeout_ms, "reason_unknown": reason_unknown}
++        if details is not None:
++            row.update(details)
++        output_rows.append(row)
++        if aggregate is not None:
++            aggregate["completed_subqueries"] = len(output_rows)
++            aggregate["elapsed_solver_seconds"] += elapsed_seconds
++            if result != expected:
++                aggregate.update(result=result, failed_subobligation=name,
++                                 reason_unknown=reason_unknown)
+         if retained is not None:
+-            reports[-1]["query_file"] = filename
+-            (retained / (filename + ".result.json")).write_text(json.dumps(reports[-1], indent=2) + "\n")
++            row["query_file"] = filename
++            (retained / (filename + ".result.json")).write_text(json.dumps(row, indent=2) + "\n")
+         check_deadline()
+         if result != expected:
+             counterexample = None
+@@ -867,6 +897,39 @@
+             raise SafeCoreRejected(name + ": " + result + (" (" + reason_unknown + ")" if result == "unknown" else ""),
+                                    counterexample=counterexample,
+                                    validation=report("refuted" if counterexample is not None else "unknown", complete=False))
++
++    for index, (name, violation, expected) in enumerate(obligations):
++        if final_refinement_strategy is not None and index == 4:
++            # The original five obligation names and all first four formulas
++            # remain unchanged. Only the final refinement proof is decomposed.
++            # The complete actual outcome lists from BOTH models are bound;
++            # no hand-written Core guard can omit a machine abort/fault path.
++            aggregate = {"name": name, "result": "unknown", "expected": expected,
++                         "strategy": final_refinement_strategy, "complete": False,
++                         "completed_subqueries": 0, "elapsed_solver_seconds": 0.0,
++                         "subobligations": []}
++            reports.append(aggregate)
++            try:
++                plan = build_terminal_partition_plan(t, reference, observed, check_time=check_deadline)
++            except PartitionUnsupported as exc:
++                aggregate["unsupported_reason"] = str(exc)
++                raise SafeCoreRejected("terminal partition unsupported: " + str(exc),
++                                       validation=report("unknown", complete=False)) from exc
++            aggregate["partition"] = plan.metadata()
++            for query in plan.queries:
++                prove_query(index, query.name, query.violation, "unsat",
++                            [*assumptions, query.guard], output_rows=aggregate["subobligations"],
++                            aggregate=aggregate,
++                            details={"parent_obligation": name, "core_path": query.core_path,
++                                     "machine_path": query.machine_path})
++            # No time budget resets: plan construction, all structural and
++            # per-cell queries, retention and final identity checks share t.
++            check_deadline()
++            aggregate.update(result="unsat", complete=True)
++        else:
++            prove_query(index, name, violation, expected,
++                        assumptions if index < len(ARTIFACT_OBLIGATIONS) else [startup_domain],
++                        output_rows=reports)
+     require(identity == _checker_source_identity() and solver_identity == _solver_identity(z),
+             "checker or solver source changed during validation")
+     check_deadline()
+--- /dev/null
++++ b/hepta/hia_safe_core_partitions.py
+@@ -0,0 +1,110 @@
++"""Bounded terminal-path partitions for optional independent refinement.
++
++This module builds formulas, never imports a solver or executes a candidate.
++The caller must prove coverage, both path-uniqueness obligations and EVERY
++Core x machine cell under its unchanged ABI assumptions and shared deadline.
++There is no user-supplied predicate, truncation, reachable-cell heuristic or
++replacement for the separate machine-memory and ABI-preservation checks.
++"""
++from __future__ import annotations
++
++from dataclasses import dataclass
++
++
++STRATEGY = "terminal-cross-product.v1"
++LIMITS = {
++    "core_terminal_paths": 32,
++    "machine_terminal_paths": 32,
++    "cross_product_cells": 256,
++    "structural_queries": 3,
++    "aggregate_query_bytes": 64 * 1024 * 1024,
++}
++
++
++class PartitionUnsupported(ValueError):
++    """The optional partition strategy cannot cover the entire supplied model."""
++
++
++@dataclass(frozen=True)
++class Query:
++    name: str
++    violation: object
++    guard: object
++    core_path: int | None = None
++    machine_path: int | None = None
++
++
++@dataclass(frozen=True)
++class Plan:
++    queries: tuple[Query, ...]
++    core_count: int
++    machine_count: int
++    cell_count: int
++
++    def metadata(self):
++        return {"strategy": STRATEGY, "core_terminal_paths": self.core_count,
++                "machine_terminal_paths": self.machine_count,
++                "cross_product_cells": self.cell_count,
++                "structural_queries": 3, "total_queries": len(self.queries),
++                "limits": dict(LIMITS), "cells_pruned": 0,
++                "raw_abi_assumptions_unchanged": True}
++
++
++def build_plan(theory, reference, observed, *, check_time):
++    """Partition the ACTUAL bounded Core and machine outcome inventories.
++
++    Empty inventories and excess bounds are unsupported, never silently
++    dropped. In normal use the original terminal-coverage obligation has
++    already passed before this function is reached. Abort outcomes remain in
++    both inventories. Machine faults are still checked by the original,
++    independent machine-memory and SysV obligations before this stage.
++
++    Coverage is independently queried over the generated cross-product.
++    Overlapping outcomes are rejected separately on each model, so a selected
++    outcome equals that model's original priority-merge semantics. Per-cell
++    checks compare full return words (except on mutual abort), abort kind and
++    the entire caller-memory array, including prior writes on abort paths.
++    """
++    z, ctx = theory.z, theory.ctx
++    counts = (len(reference), len(observed))
++    if (not 0 < counts[0] <= LIMITS["core_terminal_paths"]
++            or not 0 < counts[1] <= LIMITS["machine_terminal_paths"]
++            or counts[0] * counts[1] > LIMITS["cross_product_cells"]):
++        raise PartitionUnsupported("entire Core/machine terminal cross-product exceeds declared bounds")
++    for rows in (reference, observed):
++        for row in rows:
++            check_time()
++            if (type(row) is not dict or set(row) != {"kind", "path", "value", "memory"}
++                    or row["kind"] not in ("return", "abort")):
++                raise PartitionUnsupported("terminal outcome schema is unsupported")
++    false, true = z.BoolVal(False, ctx=ctx), z.BoolVal(True, ctx=ctx)
++    cells = []
++    guards = []
++    for i, core in enumerate(reference):
++        for j, machine in enumerate(observed):
++            check_time()
++            guard = z.And(core["path"], machine["path"])
++            violation = z.Or(
++                z.BoolVal((core["kind"] == "abort") != (machine["kind"] == "abort"), ctx=ctx),
++                z.And(z.BoolVal(core["kind"] != "abort", ctx=ctx),
++                      core["value"] != machine["value"]),
++                core["memory"] != machine["memory"])
++            guards.append(guard)
++            cells.append(Query(f"terminal_pair_{i:02d}_{j:02d}", violation, guard, i, j))
++
++    def overlap(rows):
++        pairs = []
++        for i in range(len(rows)):
++            for j in range(i):
++                check_time()
++                pairs.append(z.And(rows[i]["path"], rows[j]["path"]))
++        return z.Or(*pairs, false)
++
++    check_time()
++    structural = (
++        Query("partition_domain_coverage", z.Not(z.Or(*guards, false)), true),
++        Query("partition_core_paths_disjoint", overlap(reference), true),
++        Query("partition_machine_paths_disjoint", overlap(observed), true),
++    )
++    check_time()
++    return Plan(structural + tuple(cells), counts[0], counts[1], len(cells))
+--- /dev/null
++++ b/tests/test_hia_safe_core_partitions.py
+@@ -0,0 +1,268 @@
++"""Small finite-domain and mock orchestration checks: ZERO Z3/native calls.
++
++Six-bit raw ABI words with three-bit value normalization illustrate high-bit
++counterexamples. They do NOT prove the real 64-bit model or compile a program.
++Core/ELF/x86 constructors are explicit fixtures; orchestration is real code.
++"""
++from contextlib import ExitStack
++import json
++from pathlib import Path
++from types import SimpleNamespace
++import tempfile
++import unittest
++from unittest.mock import patch
++from hepta import hia_safe_core as subject
++from hepta import hia_safe_core_partitions as partitions
++
++DOMAIN = tuple(range(64))
++CONTROL_COUNTS = {"finite_satisfiability_checks": 0, "assignment_rows_checked": 0,
++                  "scalar_formula_comparisons": 0, "real_z3_calls": 0,
++                  "compiler_calls": 0, "native_calls": 0, "model_calls": 0}
++
++class Expr:
++    def __init__(self, values):
++        self.values = tuple(values)
++        assert len(self.values) == len(DOMAIN)
++    @staticmethod
++    def lift(value):
++        return value if isinstance(value, Expr) else Expr([value] * len(DOMAIN))
++    def binary(self, other, op):
++        return Expr(op(a, b) for a, b in zip(self.values, self.lift(other).values))
++    def __eq__(self, other): return self.binary(other, lambda a, b: a == b)
++    def __ne__(self, other): return self.binary(other, lambda a, b: a != b)
++    def __and__(self, other): return self.binary(other, lambda a, b: a & b)
++    def __add__(self, other): return self.binary(other, lambda a, b: a + b)
++    def __sub__(self, other): return self.binary(other, lambda a, b: a - b)
++    def __bool__(self): raise TypeError("finite symbolic expression used as Python bool")
++
++class FiniteZ:
++    @staticmethod
++    def BoolVal(value, **kwargs):
++        assert type(value) is bool
++        return Expr.lift(value)
++    @staticmethod
++    def And(*values):
++        v = [Expr.lift(x).values for x in values]
++        return Expr(all(x[i] for x in v) for i in range(len(DOMAIN)))
++    @staticmethod
++    def Or(*values):
++        v = [Expr.lift(x).values for x in values]
++        return Expr(any(x[i] for x in v) for i in range(len(DOMAIN)))
++    @staticmethod
++    def Not(value): return Expr(not v for v in Expr.lift(value).values)
++    @staticmethod
++    def UGE(a, b): return Expr.lift(a).binary(b, lambda x, y: x >= y)
++    @staticmethod
++    def ULE(a, b): return Expr.lift(a).binary(b, lambda x, y: x <= y)
++
++def outcome(kind="return", *, predicate=lambda x: True, value=lambda x: x & 7,
++            memory=lambda x: 0):
++    return {"kind": kind, "path": Expr(predicate(x) for x in DOMAIN),
++            "value": Expr(value(x) for x in DOMAIN), "memory": Expr(memory(x) for x in DOMAIN)}
++
++def oracle_merged(rows, index):
++    """Independent scalar priority-merge oracle, no partition-builder calls."""
++    covered, abort, value, memory = False, False, 0, 0
++    for row in rows:
++        if row["path"].values[index]:
++            covered = True
++            abort |= row["kind"] == "abort"
++            value, memory = row["value"].values[index], row["memory"].values[index]
++    return covered, abort, value, memory
++
++class Fixture:
++    def __init__(self, *, reference=None, observed=None, fault=False, abi_fault=False,
++                 overrides=None, seconds_per_check=0.0, expire_after=None, expire_in_plan=False):
++        self.reference = [outcome()] if reference is None else reference
++        self.observed = ([outcome(predicate=lambda x: x % 2 == 0), outcome(predicate=lambda x: x % 2 == 1)]
++                         if observed is None else observed)
++        self.clock = SimpleNamespace(seconds=0.0)
++        self.overrides, self.seconds_per_check = overrides or {}, seconds_per_check
++        self.expire_after, self.expire_in_plan = expire_after, expire_in_plan
++        self.solvers, self.z = [], FiniteZ()
++        owner = self
++        class Solver:
++            def __init__(self, **kwargs):
++                self.index, self.reason_calls, self.model_calls = len(owner.solvers), 0, 0
++                self.assertions, self.witness = (), None
++                owner.solvers.append(self)
++            def set(self, **settings): self.settings = settings
++            def add(self, *assertions): self.assertions = assertions
++            def sexpr(self): return "; finite fixture, not SMT model input\n(assert true)"
++            def check(self):
++                CONTROL_COUNTS["finite_satisfiability_checks"] += 1
++                CONTROL_COUNTS["assignment_rows_checked"] += len(DOMAIN)
++                owner.clock.seconds += owner.seconds_per_check
++                if self.index == owner.expire_after: owner.clock.seconds = 2.0
++                truth = owner.z.And(*self.assertions).values
++                self.witness = next((i for i, v in enumerate(truth) if v), None)
++                return owner.overrides.get(self.index, "sat" if self.witness is not None else "unsat")
++            def reason_unknown(self):
++                self.reason_calls += 1
++                return "finite-fixture-unknown"
++            def model(self):
++                self.model_calls += 1
++                assert self.witness is not None
++                return SimpleNamespace(eval=lambda value, **kwargs: SimpleNamespace(
++                    as_long=lambda: Expr.lift(value).values[self.witness]))
++        self.z.Solver = Solver
++        class Theory:
++            def __init__(self, z, timeout_ms, **kwargs):
++                self.z, self.ctx, self.started = z, None, owner.clock.seconds
++                self.deadline = self.started + timeout_ms / 1000
++                self.words, self.loan = [Expr(DOMAIN)], None
++            def check_time(self):
++                if owner.expire_in_plan and len(owner.solvers) == 4: owner.clock.seconds = self.deadline
++                subject.require(owner.clock.seconds < self.deadline, "total validation deadline exhausted")
++            def arguments(self, fn): pass
++            def reference(self, *args): return owner.reference
++            def merge(self, rows, **kwargs):
++                table = [oracle_merged(rows, i) for i in range(len(DOMAIN))]
++                return tuple(Expr(row[j] for row in table) for j in range(4))
++            def bv(self, value): return Expr.lift(value)
++        class Machine:
++            def __init__(self, *args, **kwargs):
++                self.sp, self.code = Expr.lift(32776), {0: "fixture-not-native"}
++                self.steps, self.minimum_stack_offset = 1, 0
++                self.faults = [Expr.lift(True)] if fault else []
++                self.abi_faults = [Expr.lift(True)] if abi_fault else []
++            def run(self): return owner.observed
++        self.theory, self.machine = Theory, Machine
++    def __enter__(self):
++        self.stack = ExitStack()
++        checked = SimpleNamespace(sha256="a" * 64, input_sha256="b" * 64,
++                                  as_dict=lambda: {"schema": "hepta.hia.program.v8"})
++        replacements = {"verify_program": lambda d: checked,
++            "_profile": lambda *a, **k: ({"name": "finite-fixture"}, {}),
++            "_checker_source_identity": lambda: {"fixture": "c" * 64},
++            "_solver_identity": lambda z: {"name": "finite-enumerator-not-Z3"},
++            "bind_final_artifact": lambda *a: {"binding": {}},
++            "_Theory": self.theory, "Executor": self.machine,
++            "time": SimpleNamespace(monotonic=lambda: self.clock.seconds)}
++        for name, value in replacements.items(): self.stack.enter_context(patch.object(subject, name, value))
++        original = subject.importlib.import_module
++        self.stack.enter_context(patch.object(subject.importlib, "import_module",
++            side_effect=lambda name: self.z if name == "z3" else original(name)))
++        return self
++    def __exit__(self, *args): return self.stack.__exit__(*args)
++    def validate(self, directory=None, *, strategy=partitions.STRATEGY):
++        return subject.validate_safe_core_artifact({}, b"fixture-object", b"fixture-final",
++            timeout_ms=2000, query_directory=directory, final_refinement_strategy=strategy)
++
++class PartitionFiniteDomainTests(unittest.TestCase):
++    def assert_formula_equivalence(self, reference, observed):
++        plan = partitions.build_plan(SimpleNamespace(z=FiniteZ(), ctx=None), reference, observed, check_time=lambda: None)
++        self.assertEqual(plan.cell_count, len(reference) * len(observed))
++        self.assertEqual(plan.metadata()["cells_pruned"], 0)
++        for i in range(len(DOMAIN)):
++            CONTROL_COUNTS["scalar_formula_comparisons"] += 1
++            r, m = oracle_merged(reference, i), oracle_merged(observed, i)
++            violation = r[1] != m[1] or (not r[1] and r[2] != m[2]) or r[3] != m[3]
++            self.assertEqual(sum(q.guard.values[i] for q in plan.queries[3:]), 1)
++            self.assertTrue(all(not q.violation.values[i] for q in plan.queries[:3]))
++            partition_violation = any(q.guard.values[i] and q.violation.values[i] for q in plan.queries[3:])
++            self.assertEqual(partition_violation, violation)
++    def test_raw_domain_and_independent_machine_partitions(self):
++        self.assert_formula_equivalence([outcome()], [outcome(predicate=lambda x: (x & 7) <= 2),
++            outcome(predicate=lambda x: 2 < (x & 7) <= 5), outcome(predicate=lambda x: (x & 7) > 5)])
++    def test_return_abort_and_all_caller_memory_observations(self):
++        r = [outcome(predicate=lambda x: (x & 7) < 6, memory=lambda x: x % 3),
++             outcome("abort", predicate=lambda x: (x & 7) >= 6, memory=lambda x: x % 3)]
++        for change in ("same", "return", "abort", "memory", "abort_memory"):
++            m = [outcome(predicate=lambda x: (x & 7) < 6,
++                         value=(lambda x: (x & 7) + 1) if change == "return" else lambda x: x & 7,
++                         memory=(lambda x: 4) if change == "memory" else lambda x: x % 3),
++                 outcome("return" if change == "abort" else "abort", predicate=lambda x: (x & 7) >= 6,
++                         memory=(lambda x: 4) if change == "abort_memory" else lambda x: x % 3)]
++            with self.subTest(change=change): self.assert_formula_equivalence(r, m)
++    def test_each_model_and_product_preconstruction_bounds(self):
++        for r, m in ((33, 1), (1, 33), (17, 16), (0, 1), (1, 0)):
++            with self.subTest(r=r, m=m), self.assertRaises(partitions.PartitionUnsupported):
++                partitions.build_plan(SimpleNamespace(z=FiniteZ(), ctx=None), [outcome()] * r,
++                                      [outcome()] * m, check_time=lambda: None)
++
++class PartitionValidatorControlTests(unittest.TestCase):
++    def test_default_retains_original_five_queries(self):
++        with Fixture() as f: result = f.validate(strategy=None)
++        self.assertEqual(len(f.solvers), 5)
++        self.assertEqual(tuple((r["name"], r["expected"]) for r in result["obligations"]), subject.ARTIFACT_OBLIGATIONS)
++        self.assertNotIn("final_refinement_strategy", result["subject"])
++    def test_partition_pass_original_inventory_and_shared_timeout(self):
++        with Fixture(seconds_per_check=0.125) as f: result = f.validate()
++        self.assertTrue(result["ok"])
++        self.assertEqual(tuple((r["name"], r["expected"]) for r in result["obligations"]), subject.ARTIFACT_OBLIGATIONS)
++        self.assertEqual(len(f.solvers), 9)
++        self.assertEqual([s.settings["timeout"] for s in f.solvers], [2000 - 125 * i for i in range(9)])
++        final = result["obligations"][-1]
++        self.assertEqual((final["partition"]["cross_product_cells"], final["complete"]), (2, True))
++        self.assertEqual([r["name"] for r in final["subobligations"][:3]],
++            ["partition_domain_coverage", "partition_core_paths_disjoint", "partition_machine_paths_disjoint"])
++    def test_memory_and_abi_faults_fail_before_partition(self):
++        for kwargs, index in (({"fault": True}, 1), ({"abi_fault": True}, 2)):
++            with self.subTest(kwargs=kwargs), Fixture(**kwargs) as f:
++                with self.assertRaises(subject.SafeCoreRejected) as caught: f.validate()
++            self.assertEqual(len(f.solvers), index + 1)
++            self.assertEqual(caught.exception.validation["obligations"][-1]["name"], subject.ARTIFACT_OBLIGATIONS[index][0])
++            self.assertFalse(caught.exception.validation["ok"])
++    def test_missing_core_or_machine_fails_original_coverage(self):
++        for kwargs in ({"reference": [outcome(predicate=lambda x: x < 32)]},
++                       {"observed": [outcome(predicate=lambda x: x < 32)]}):
++            with self.subTest(kwargs=kwargs), Fixture(**kwargs) as f:
++                with self.assertRaises(subject.SafeCoreRejected) as caught: f.validate()
++            self.assertEqual(len(f.solvers), 4)
++            self.assertEqual(caught.exception.counterexample["obligation"], "all_inputs_reach_a_terminal_model_outcome")
++    def test_overlaps_in_either_model_are_not_priority_selected(self):
++        for kwargs, failed in (({"reference": [outcome(), outcome()]}, "partition_core_paths_disjoint"),
++                               ({"observed": [outcome(), outcome()]}, "partition_machine_paths_disjoint")):
++            with self.subTest(failed=failed), Fixture(**kwargs) as f:
++                with self.assertRaises(subject.SafeCoreRejected) as caught: f.validate()
++            self.assertEqual(caught.exception.counterexample["obligation"], failed)
++            self.assertFalse(caught.exception.validation["complete"])
++    def test_raw_high_bits_not_assumed_zero(self):
++        with Fixture(observed=[outcome(value=lambda x: x)]) as f:
++            with self.assertRaises(subject.SafeCoreRejected) as caught: f.validate()
++        self.assertEqual(caught.exception.counterexample["abi_words"], [8])
++        self.assertEqual(caught.exception.counterexample["obligation"], "terminal_pair_00_00")
++    def test_machine_abort_and_memory_mismatch_refute_cell(self):
++        for machine in [outcome("abort"), outcome(memory=lambda x: 1)]:
++            with self.subTest(kind=machine["kind"]), Fixture(observed=[machine]) as f:
++                with self.assertRaises(subject.SafeCoreRejected) as caught: f.validate()
++            self.assertEqual(caught.exception.counterexample["obligation"], "terminal_pair_00_00")
++    def test_unknown_recorded_before_deadline_failure(self):
++        with tempfile.TemporaryDirectory(prefix="partition-controls-") as tmp:
++            directory = Path(tmp) / "queries"
++            with Fixture(overrides={4: "unknown"}, expire_after=4) as f:
++                with self.assertRaisesRegex(subject.SafeCoreRejected, "deadline expired") as caught: f.validate(directory)
++            result = caught.exception.validation
++            last = result["obligations"][-1]["subobligations"][-1]
++            self.assertEqual(last["reason_unknown"], "finite-fixture-unknown")
++            self.assertEqual(json.loads((directory / (last["query_file"] + ".result.json")).read_text()), last)
++            self.assertFalse(result["ok"])
++            self.assertEqual(len(f.solvers), 5)
++    def test_unknown_coverage_never_runs_cells(self):
++        with Fixture(overrides={4: "unknown"}) as f:
++            with self.assertRaisesRegex(subject.SafeCoreRejected, "finite-fixture-unknown") as caught: f.validate()
++        self.assertEqual(len(f.solvers), 5)
++        self.assertEqual(caught.exception.validation["claims"], {})
++    def test_late_unsat_cannot_pass(self):
++        with Fixture(expire_after=8) as f:
++            with self.assertRaisesRegex(subject.SafeCoreRejected, "deadline expired") as caught: f.validate()
++        self.assertEqual(caught.exception.validation["obligations"][-1]["subobligations"][-1]["result"], "unsat")
++        self.assertFalse(caught.exception.validation["complete"])
++    def test_plan_construction_uses_shared_deadline(self):
++        with Fixture(expire_in_plan=True) as f:
++            with self.assertRaisesRegex(subject.SafeCoreRejected, "deadline expired"): f.validate()
++        self.assertEqual(len(f.solvers), 4)
++    def test_oversize_cross_product_not_truncated(self):
++        disjoint = [outcome(predicate=lambda x, i=i: x == i) for i in range(64)]
++        with Fixture(reference=disjoint) as f:
++            with self.assertRaisesRegex(subject.SafeCoreRejected, "partition unsupported") as caught: f.validate()
++        self.assertEqual(len(f.solvers), 4)
++        self.assertIn("entire Core/machine", caught.exception.validation["obligations"][-1]["unsupported_reason"])
++    def test_aggregate_cap_rejects_before_extra_query(self):
++        with Fixture() as f, patch.dict(subject.TERMINAL_PARTITION_LIMITS, {"aggregate_query_bytes": 128}):
++            with self.assertRaisesRegex(subject.SafeCoreRejected, "aggregate SMT query byte budget") as caught: f.validate()
++        self.assertFalse(caught.exception.validation["ok"])
++        self.assertLess(len(f.solvers), 9)
++
++if __name__ == "__main__": unittest.main()

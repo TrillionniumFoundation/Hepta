@@ -30,6 +30,9 @@ from .hia_safe_core_static_elf import (HIA_SOURCE_STATIC_CALL_LAYOUT,
                                      bind_hia_source_static_calls_artifact,
                                      static_startup_obligations)
 from .hia_safe_core_x64 import Executor
+from .hia_safe_core_partitions import (STRATEGY as TERMINAL_PARTITION_STRATEGY,
+                                       LIMITS as TERMINAL_PARTITION_LIMITS,
+                                       PartitionUnsupported, build_plan as build_terminal_partition_plan)
 
 
 SCHEMA = "hepta.hia.safe-core-machine-validation.v1"
@@ -123,7 +126,7 @@ UNPROVED_OBLIGATIONS = [
      "reason": "A mathematical validation receipt does not authorize loading, execution or adoption."},
 ]
 CHECKER_SOURCE_FILES = (
-    "hia_safe_core.py", "hia_safe_core_x64.py", "hia_safe_core_elf.py",
+    "hia_safe_core.py", "hia_safe_core_partitions.py", "hia_safe_core_x64.py", "hia_safe_core_elf.py",
     "hia_safe_core_leaf_elf.py", "hia_safe_core_selfhost_elf.py",
     "hia_safe_core_source_calls_elf.py", "hia_safe_core_static_elf.py",
     "elf_shared_abi.py", *CORE_ADMISSION_SOURCE_FILES,
@@ -627,7 +630,8 @@ def validate_safe_core_image(document, image, final_bytes, *, timeout_ms=15000, 
 
 def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                                 foreign_buffer_exports=(), timeout_ms=15000, query_directory=None,
-                                profile_version=1, artifact_layout=None, scalar_instruction_profile=None):
+                                profile_version=1, artifact_layout=None, scalar_instruction_profile=None,
+                                final_refinement_strategy=None):
     """Independently check exact object/final ELF bytes, without importing an emitter.
 
     Object text, symbols, relocations and loader state are decoded from the supplied
@@ -638,6 +642,9 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     require(type(object_bytes) is bytes and type(final_bytes) is bytes,
             "object and final image must be immutable bytes, not mutable buffers or subclasses")
     require(type(timeout_ms) is int and 100 <= timeout_ms <= 60000, "timeout must be 100..60000 milliseconds")
+    require(final_refinement_strategy is None or type(final_refinement_strategy) is str
+            and final_refinement_strategy == TERMINAL_PARTITION_STRATEGY,
+            "unsupported final refinement strategy")
     require(artifact_layout is None or type(artifact_layout) is str and
             artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT,
                                 HIA_SOURCE_SCALAR_CALL_LAYOUT, HIA_SOURCE_STATIC_CALL_LAYOUT,
@@ -761,6 +768,8 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
             subject["artifact_layout"] = artifact_layout
         if scalar_instruction_profile is not None:
             subject["scalar_instruction_profile"] = scalar_instruction_profile
+        if final_refinement_strategy is not None:
+            subject["final_refinement_strategy"] = final_refinement_strategy
         claims = dict(CLAIMS) if complete else {}
         if profile_version == 3 and complete:
             claims.update(WORD_MEMORY_CLAIMS)
@@ -800,6 +809,9 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
         checker = {"name": "hepta.hia_safe_core.validate_safe_core_artifact",
                    "source_identity": checker_identity, "solver": solver_identity,
                    "producer_reemission_used": False}
+        if final_refinement_strategy is not None:
+            checker["final_refinement_strategy"] = final_refinement_strategy
+            checker["final_partition_limits"] = dict(TERMINAL_PARTITION_LIMITS)
         return {"schema": SCHEMA, "profile": artifact_profile, "ok": status == "smt_validated",
                 "status": status, "complete": complete,
                 "artifact_input_profile": artifact_profile,
@@ -827,13 +839,23 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
             raise SafeCoreRejected("validation deadline expired; no completed proof",
                                    validation=report("unknown", complete=False)) from exc
 
-    for index, (name, violation, expected) in enumerate(obligations):
+    query_bytes_total = 0
+
+    def prove_query(index, name, violation, expected, query_assumptions, *,
+                    output_rows, aggregate=None, details=None):
+        nonlocal query_bytes_total
         check_deadline()
         solver = z.Solver(ctx=t.ctx)
-        solver.set(timeout=max(1, int((t.deadline - time.monotonic()) * 1000)))
-        solver.add(*(assumptions if index < len(ARTIFACT_OBLIGATIONS) else [startup_domain]), violation)
+        solver_timeout_ms = max(1, int((t.deadline - time.monotonic()) * 1000))
+        solver.set(timeout=solver_timeout_ms)
+        solver.add(*query_assumptions, violation)
         query_bytes = (solver.sexpr() + "\n(check-sat)\n").encode()
         require(len(query_bytes) <= 16 * 1024 * 1024, "SMT query byte budget exceeded")
+        if final_refinement_strategy is not None:
+            if len(query_bytes) > TERMINAL_PARTITION_LIMITS["aggregate_query_bytes"] - query_bytes_total:
+                raise SafeCoreRejected("partition aggregate SMT query byte budget exceeded",
+                                       validation=report("unknown", complete=False))
+        query_bytes_total += len(query_bytes)
         query_hash = sha256(query_bytes).hexdigest()
         filename = f"{index:02d}-{name}.smt2"
         if retained is not None:
@@ -841,11 +863,25 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                 stream.write(query_bytes)
         started = time.monotonic()
         result = str(solver.check())
-        reports.append({"name": name, "result": result, "expected": expected,
-                        "query_sha256": query_hash, "elapsed_seconds": time.monotonic() - started})
+        elapsed_seconds = time.monotonic() - started
+        # Preserve the solver diagnostic before the shared deadline gate can
+        # reject the run. This records an UNKNOWN; it does not make it pass.
+        reason_unknown = solver.reason_unknown() if result == "unknown" else None
+        row = {"name": name, "result": result, "expected": expected,
+               "query_sha256": query_hash, "elapsed_seconds": elapsed_seconds,
+               "solver_timeout_ms": solver_timeout_ms, "reason_unknown": reason_unknown}
+        if details is not None:
+            row.update(details)
+        output_rows.append(row)
+        if aggregate is not None:
+            aggregate["completed_subqueries"] = len(output_rows)
+            aggregate["elapsed_solver_seconds"] += elapsed_seconds
+            if result != expected:
+                aggregate.update(result=result, failed_subobligation=name,
+                                 reason_unknown=reason_unknown)
         if retained is not None:
-            reports[-1]["query_file"] = filename
-            (retained / (filename + ".result.json")).write_text(json.dumps(reports[-1], indent=2) + "\n")
+            row["query_file"] = filename
+            (retained / (filename + ".result.json")).write_text(json.dumps(row, indent=2) + "\n")
         check_deadline()
         if result != expected:
             counterexample = None
@@ -858,9 +894,42 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                     counterexample.update({symbol: model.eval(z.BitVec(symbol, 64, ctx=t.ctx),
                                                               model_completion=True).as_long()
                                            for symbol in ("static_initial_rsp", "static_callee_result_rax")})
-            raise SafeCoreRejected(name + ": " + result + (" (" + solver.reason_unknown() + ")" if result == "unknown" else ""),
+            raise SafeCoreRejected(name + ": " + result + (" (" + reason_unknown + ")" if result == "unknown" else ""),
                                    counterexample=counterexample,
                                    validation=report("refuted" if counterexample is not None else "unknown", complete=False))
+
+    for index, (name, violation, expected) in enumerate(obligations):
+        if final_refinement_strategy is not None and index == 4:
+            # The original five obligation names and all first four formulas
+            # remain unchanged. Only the final refinement proof is decomposed.
+            # The complete actual outcome lists from BOTH models are bound;
+            # no hand-written Core guard can omit a machine abort/fault path.
+            aggregate = {"name": name, "result": "unknown", "expected": expected,
+                         "strategy": final_refinement_strategy, "complete": False,
+                         "completed_subqueries": 0, "elapsed_solver_seconds": 0.0,
+                         "subobligations": []}
+            reports.append(aggregate)
+            try:
+                plan = build_terminal_partition_plan(t, reference, observed, check_time=check_deadline)
+            except PartitionUnsupported as exc:
+                aggregate["unsupported_reason"] = str(exc)
+                raise SafeCoreRejected("terminal partition unsupported: " + str(exc),
+                                       validation=report("unknown", complete=False)) from exc
+            aggregate["partition"] = plan.metadata()
+            for query in plan.queries:
+                prove_query(index, query.name, query.violation, "unsat",
+                            [*assumptions, query.guard], output_rows=aggregate["subobligations"],
+                            aggregate=aggregate,
+                            details={"parent_obligation": name, "core_path": query.core_path,
+                                     "machine_path": query.machine_path})
+            # No time budget resets: plan construction, all structural and
+            # per-cell queries, retention and final identity checks share t.
+            check_deadline()
+            aggregate.update(result="unsat", complete=True)
+        else:
+            prove_query(index, name, violation, expected,
+                        assumptions if index < len(ARTIFACT_OBLIGATIONS) else [startup_domain],
+                        output_rows=reports)
     require(identity == _checker_source_identity() and solver_identity == _solver_identity(z),
             "checker or solver source changed during validation")
     check_deadline()
