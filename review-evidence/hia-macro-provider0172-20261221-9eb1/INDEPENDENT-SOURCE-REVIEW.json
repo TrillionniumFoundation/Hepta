@@ -1,0 +1,40 @@
+{
+  "schema": "hia-macro-frozen-v4-readonly-review.v1",
+  "base": "f8d41f3d3d7f13bdaa685bdcd4b6bb2e5c7e6786",
+  "files": {
+    "tools/hia_macro_exec_adapter.py": {
+      "bytes": 12755,
+      "sha256": "abc2dc0b39bcbd6bb427cd5a28dd1afc38bac1d25532324439573216aa16e54a"
+    },
+    "tools/prepare_hia_macro_launcher.py": {
+      "bytes": 5631,
+      "sha256": "72ee2faee82d84192bbc3cb40a1fed22f250b6b37ff1548ae19f38df332c0431"
+    },
+    "tools/hia_macro_multistep_provider.py": {
+      "bytes": 18242,
+      "sha256": "96979a5a39429de4f1b8fcd6f6fa125acdefac4778ef6208265571a3fe4e9088"
+    },
+    "tests/test_hia_macro_frozen_cli_profile.py": {
+      "bytes": 14151,
+      "sha256": "943781dd95fe072326012fad8276656e03779fb10688e131a4b5ae6cc6f8a334"
+    }
+  },
+  "unchanged_original_function_ast": {
+    "parse_stream": true,
+    "command": true,
+    "invoke": true,
+    "verify_receipt": true
+  },
+  "unchanged_original_validate_launch_final_predicate_ast": true,
+  "review_scope": "Read-only source review, no tests rerun, no CLI execution, no model call or provider qualification",
+  "blocking_findings_within_metadata_admission_scope": [],
+  "observations": [
+    "v4 exact bytes/length/hash and complete 226-row registry checks precede metadata admission",
+    "two removed features remain false and remain explicit original argv; no restriction deletion",
+    "explicit model and exact integer three-round bound are required",
+    "original v3 preparer continues to reject removed features by default",
+    "v4 metadata and receipt scalar types are exact, including bool versus int/float",
+    "existing complete argv, helper binary identities, original PID/group and original stream/parser receipt checks remain",
+    "metadata admission is explicitly not live CLI-output provenance, provider compatibility, model identity or total capability isolation"
+  ]
+}
