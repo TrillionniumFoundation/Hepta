@@ -11,13 +11,14 @@ import json
 import struct
 
 MAX_SOURCE_BYTES = 1 << 20
+POSITION_RECORD_SCHEMA = 'hepta.hia.assembly-position-record.v2'
 _MISSING = (1 << 64) - 1
 _RECORD = struct.Struct('<16Q')
 _KINDS = {
     1: 'module', 2: 'exports', 3: 'function', 4: 'block', 5: 'instruction',
     6: 'terminator', 7: 'value_definition', 8: 'value_use',
     9: 'function_reference', 10: 'block_reference', 11: 'returned_loan_origin',
-    12: 'expanded_value_definition', 13: 'attributes',
+    12: 'expanded_value_definition', 13: 'attributes', 14: 'expanded_attributes',
 }
 _FUNCTION = '/functions/{fn}'
 _BLOCK = _FUNCTION + '/blocks/{block}'
@@ -48,10 +49,11 @@ _PATHS = {
     24: (11, _FUNCTION + '/return_loans/{item}', ('fn', 'item')),
     25: (13, _OP + '/attrs', ('fn', 'block', 'op')),
     26: (12, _BLOCK + '/params/{item}', ('fn', 'block', 'item')),
+    27: (14, _OP + '/attrs', ('fn', 'block', 'op')),
 }
 _FLAGS = {
     1: (0,), 2: (1,), 3: (1,), 4: (1,), 5: (1,), 6: (1,),
-    7: (0,), 8: (0,), 9: (0,), 10: (0,), 11: (2, 3), 12: (0,), 13: (1,),
+    7: (0,), 8: (0,), 9: (0, 2), 10: (0,), 11: (2, 3), 12: (0,), 13: (1,), 14: (1,),
 }
 
 

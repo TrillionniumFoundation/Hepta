@@ -43,6 +43,8 @@ def native_assembly_core_profile():
             'selector': 'HEPTA_HIA_ASSEMBLY_CORE_MANIFEST', 'selection': 'operator-pinned native helper bundle',
             'syntax_owner': 'hia-native', 'source_positions_owner': 'hia-native',
             'position_record_bytes': 128, 'host_position_presentation': True,
+            'position_record_schema': 'hepta.hia.assembly-position-record.v2',
+            'normalization_provenance_schema': 'hepta.hia.assembly-normalization-provenance.v1',
             'host_target': 'x86_64-unknown-linux-gnu',
             'source_byte_limit': 1048576, 'core_output_byte_limit': 8388608,
             'workspace_bytes': 65536,

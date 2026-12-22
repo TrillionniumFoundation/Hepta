@@ -84,6 +84,26 @@ the existing source-map dictionaries using a single UTF-8 coordinate index.
 It does not parse assembly or grant semantic admission. Escaped returned-loan
 strings retain the actual native list index and the exact original span.
 
+The current position record protocol is explicitly
+`hepta.hia.assembly-position-record.v2`. It keeps the 128-byte little-endian
+layout and the existing path codes. Kind 14/path 27 records the attributes
+expanded from a v2 short constant or call. Function-reference records also
+permit the existing decoded-JSON value flag, retaining escaped member/value
+spelling in the original span. An explicit empty `{}` has no attributes node
+because it contributes no attribute to admitted Core; its instruction span
+still includes those original bytes. These additions change position metadata,
+not syntax, Core values, source limits or the compiler ABI.
+
+`canonicalize_assembly(source, source_name="input.hepta", include_provenance=True)`
+uses the selected parser and renderer for both original and canonical text.
+Its `hepta.hia.assembly-normalization-provenance.v1` document joins the complete
+admitted Core path inventory to both actual maps. Missing, duplicate or extra
+paths and inconsistent bindings refuse the provenance result. The host joins
+and presents records; the native parser produces their positions. The default
+migration result and the outer `hepta.hia.assembly-source-map.v1` fields stay
+unchanged. Native source/image/manifest pins must match this record producer;
+an older pinned image is not relabelled as the current producer.
+
 ## Qualification and scope
 
 The native tests compare checked-in assembly examples and the original public
@@ -103,6 +123,13 @@ failures. The 17 independent position-decoder controls run in the source job.
 The original eight-test native v2 gate remains separate and unchanged. A local
 `HEPTA_HIA_ASSEMBLY_CORE_DEVELOPMENT_COMPILER` selection is a development
 observation and does not constitute a fresh cold qualification.
+
+The eight original normalization controls from the fixed main source also run
+through both selected native images, with the host parser and renderer forbidden
+and actual native calls required in every test. They cover short-form expansion,
+escaped JSON call members, empty attributes, repeated values, loans, branches,
+complete mapping identities and the original malformed-map refusals. Their
+separate CI step requires its own matching current-source cold admission.
 
 This frontend replaces assembly syntax handling in the selected ordinary
 candidate path. Core verification, source-map presentation, artifact storage and

@@ -363,6 +363,7 @@ def instruction(s:readbuf, o:mutbuf, w:mutbuf, start:u64, end:u64) -> u64:
         copy(s, o, w, value, end)
         emit(o, w, L_close_term)
         store_word(w, 216, load_word(w, 216) + 16 + json_size(s, value, end))
+        mark(w, 14, 27, 0, value, end, 18446744073709551615, 18446744073709551615, 1)
     else:
         short_call = load_word(w, 16) == 2 and matches(s, rhs, end, L_call) == 1 and space(s, rhs + 4, end) > rhs + 4
         if short_call:
@@ -379,6 +380,7 @@ def instruction(s:readbuf, o:mutbuf, w:mutbuf, start:u64, end:u64) -> u64:
             emit(o, w, L_function_json)
             copy(s, o, w, name, open)
             emit(o, w, L_close_trap)
+            mark(w, 14, 27, 0, name, open, 18446744073709551615, 18446744073709551615, 1)
             mark(w, 9, 20, 0, name, open, name, open, 0)
         else:
             open = opcode_end(s, rhs, end)
@@ -406,10 +408,62 @@ def instruction(s:readbuf, o:mutbuf, w:mutbuf, start:u64, end:u64) -> u64:
                 canonical = json_size(s, at, end)
                 if canonical > 2:
                     store_word(w, 216, load_word(w, 216) + 1 + canonical)
-                mark(w, 13, 25, 0, at, end, 18446744073709551615, 18446744073709551615, 1)
+                    mark(w, 13, 25, 0, at, end, 18446744073709551615, 18446744073709551615, 1)
+                    if open - rhs == 4 and matches(s, rhs, open, L_call) == 1:
+                        call_function_position(s, w, at, end)
             append(o, w, 125)
     store_word(w, 40, count + 1)
     store_word(w, 104, load_word(w, 104) + 1)
+    return 0
+
+def call_function_position(s:readbuf, w:mutbuf, start:u64, end:u64) -> u64:
+    # The unchanged strict JSON preflight has already admitted this complete
+    # object. Walk decoded string boundaries in the original bytes; do not
+    # search a repeated spelling or recover a position from canonical output.
+    if load_word(w, 136) != 1:
+        return 0
+    at = start
+    depth = 0
+    while at < end:
+        ch = byte(s, at)
+        if ch == 34:
+            at = at + 1
+            count = 0
+            same = True
+            reading = True
+            while reading:
+                decoded = json_decoded(s, at, end)
+                ch = decoded & 4294967295
+                at = decoded >> 32
+                if ch == 1114112:
+                    reading = False
+                else:
+                    # Little-endian ASCII bytes of the exact key "function".
+                    if count >= 8 or ch != ((7957695015192261990 >> (count * 8)) & 255):
+                        same = False
+                    count = count + 1
+            if depth == 1 and same and count == 8:
+                colon = ascii_space(s, at, end)
+                if colon < end and byte(s, colon) == 58:
+                    value = ascii_space(s, colon + 1, end)
+                    if value < end and byte(s, value) == 34:
+                        begin = value + 1
+                        at = begin
+                        reading = True
+                        while reading:
+                            decoded = json_decoded(s, at, end)
+                            ch = decoded & 4294967295
+                            at = decoded >> 32
+                            if ch == 1114112:
+                                reading = False
+                        mark(w, 9, 20, 0, begin, at - 1, begin, at - 1, 2)
+                        return 0
+        else:
+            if ch == 123 or ch == 91:
+                depth = depth + 1
+            if ch == 125 or ch == 93:
+                depth = depth - 1
+            at = at + 1
     return 0
 
 def target(s:readbuf, o:mutbuf, w:mutbuf, start:u64, end:u64, role:u64) -> u64:
@@ -685,7 +739,7 @@ def mark(w:mutbuf, kind:u64, path:u64, item:u64, start:u64, end:u64, value_start
             store_word(w, at + 24, load_word(w, 96) - 1)
             store_word(w, at + 112, load_word(w, 176))
             store_word(w, at + 120, load_word(w, 184))
-    if path == 5 or path == 13 or path == 14 or path == 20 or path == 25:
+    if path == 5 or path == 13 or path == 14 or path == 20 or path == 25 or path == 27:
         store_word(w, at + 32, load_word(w, 104))
     store_word(w, 144, count + 1)
     return 0

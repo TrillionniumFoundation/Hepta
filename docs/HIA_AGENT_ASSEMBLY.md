@@ -1,5 +1,14 @@
 # HIA assembly, canonical Core and source locations
 
+The optional `canonicalize_assembly(source, source_name="input.hepta",
+include_provenance=True)` API returns complete original/canonical parser-map
+pairs under `hepta.hia.assembly-normalization-provenance.v1`. It preserves exact
+Core bytes and follows the installed parser/renderer selection. It does not
+infer ownership, grant execution or substitute a source map for Core admission.
+Selected native position producers use the explicitly declared
+`hepta.hia.assembly-position-record.v2` protocol described in
+`HIA_ASSEMBLY_CORE_NATIVE.md`; the default migration fields remain unchanged.
+
 ## Explicit v2 authoring
 
 The public frontend accepts explicit hia-asm.v1 and hia-asm.v2 for primitive

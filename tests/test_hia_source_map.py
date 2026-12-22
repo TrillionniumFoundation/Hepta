@@ -2,6 +2,7 @@
 from copy import deepcopy
 from hashlib import sha256
 import unittest
+from unittest.mock import patch
 from hepta.hia_agent_assembly import assemble_program, assemble_program_with_map, diagnose_assembly
 
 SOURCE = """# Original UTF-8 注释
@@ -338,6 +339,239 @@ end
         self.assertEqual(index["node_count"], len(rows))
         self.assertTrue(index["complete"])
         self.assertLessEqual(len(store.documents[reference["id"]]), 256 * 1024)
+
+NORMALIZATION_SOURCE = """# 原始 UTF-8 normalization source
+hia-asm.v2 hepta.hia.program.v9 normalization
+exports(transform)
+fn helper(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  three:u8 = const 3 # 精确常量位置
+  result:u8 = int.add.wrap(x,three)
+  ret(result)
+end
+fn transform(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  twice:u8 = int.add.wrap(x,x)
+  result:u8 = call helper(twice) # 精确调用位置
+  ret(result)
+end
+"""
+
+
+
+class NormalizationProvenanceTests(unittest.TestCase):
+    def captured(self, source=None):
+        from hepta.hia_agent_assembly import render_assembly
+        raw = (NORMALIZATION_SOURCE.replace("\n", "\r\n").encode("utf-8")
+               if source is None else source)
+        checked, original = assemble_program_with_map(raw, source_name="原文.hepta")
+        canonical_raw = render_assembly(checked).encode("utf-8")
+        migrated, canonical = assemble_program_with_map(
+            canonical_raw, source_name="<canonical>")
+        self.assertEqual(checked.canonical_bytes, migrated.canonical_bytes)
+        return raw, canonical_raw, checked, original, canonical
+
+    def test_default_migration_keeps_its_existing_result_and_core(self):
+        from hepta.hia_agent_assembly import canonicalize_assembly
+        default = canonicalize_assembly(NORMALIZATION_SOURCE)
+        mapped = canonicalize_assembly(NORMALIZATION_SOURCE, include_provenance=True)
+        self.assertNotIn("normalization_provenance", default)
+        self.assertEqual({key: value for key, value in mapped.items()
+                          if key != "normalization_provenance"}, default)
+        self.assertEqual(assemble_program(default["source"]).canonical_bytes,
+                         assemble_program(NORMALIZATION_SOURCE).canonical_bytes)
+        with self.assertRaises(TypeError):
+            canonicalize_assembly(NORMALIZATION_SOURCE, include_provenance=1)
+
+    def test_two_actual_parsers_bind_all_original_and_canonical_spans(self):
+        import json
+        from hepta.hia_agent_assembly import canonicalize_assembly
+        raw, canonical_raw, checked, original, canonical = self.captured()
+        receipt = canonicalize_assembly(raw, source_name="原文.hepta",
+                                        include_provenance=True)
+        mapping = receipt["normalization_provenance"]
+        self.assertEqual(mapping["schema"], "hepta.hia.assembly-normalization-provenance.v1")
+        self.assertEqual(mapping["source_sha256"], sha256(raw).hexdigest())
+        self.assertEqual(mapping["canonical_source_sha256"], sha256(canonical_raw).hexdigest())
+        self.assertEqual(mapping["source_bytes"], len(raw))
+        self.assertEqual(mapping["canonical_source_bytes"], len(canonical_raw))
+        self.assertEqual(mapping["core_sha256"], checked.sha256)
+        self.assertEqual(mapping["source_name"], "原文.hepta")
+        self.assertTrue(mapping["complete"])
+        self.assertFalse(mapping["mapping_grants_admission"])
+        self.assertEqual(mapping["node_count"], len(original["nodes"]))
+        for name, source_map in (("source_map_sha256", original),
+                                 ("canonical_source_map_sha256", canonical)):
+            wire = json.dumps(source_map, ensure_ascii=False, sort_keys=True,
+                              separators=(",", ":"), allow_nan=False).encode("utf-8")
+            self.assertEqual(mapping[name], sha256(wire).hexdigest())
+        self.assertEqual({row["path"] for row in mapping["nodes"]},
+                         {row["path"] for row in canonical["nodes"]})
+        for pair in mapping["nodes"]:
+            for side, content in (("source", raw), ("canonical", canonical_raw)):
+                span = pair[side]
+                line = content.decode("utf-8").split("\n")[span["line"] - 1]
+                self.assertEqual(content[span["byte_start"]:span["byte_end"]].decode(),
+                                 line[span["column"] - 1:span["end_column"] - 1])
+                self.assertEqual(span["path"], pair["path"])
+            if pair["source"]["kind"] == "expanded_value_definition":
+                origin = pair["source_origin"]
+                self.assertEqual(pair["source"]["origin_path"], origin["path"])
+                self.assertEqual(raw[pair["source"]["byte_start"]:pair["source"]["byte_end"]], b"*")
+                self.assertEqual(raw[origin["byte_start"]:origin["byte_end"]], b"x")
+                target = pair["canonical"]
+                self.assertEqual(canonical_raw[target["byte_start"]:target["byte_end"]], b"x")
+                self.assertEqual(origin["kind"], "value_definition")
+        constants = [row for row in mapping["nodes"]
+                     if row["source"]["kind"] == "expanded_attributes"]
+        self.assertEqual(len(constants), 2)
+        self.assertEqual({raw[row["source"]["byte_start"]:row["source"]["byte_end"]]
+                          for row in constants}, {b"3", b"helper"})
+        call = next(row for row in mapping["nodes"] if row["kind"] == "function_reference")
+        self.assertEqual(raw[call["source"]["byte_start"]:call["source"]["byte_end"]], b"helper")
+        self.assertEqual(canonical_raw[call["canonical"]["byte_start"]:call["canonical"]["byte_end"]], b"helper")
+
+    def test_repeated_values_match_structural_occurrences_without_text_search(self):
+        from hepta.hia_source_map import _normalization_provenance_document
+        raw, canonical_raw, checked, original, canonical = self.captured()
+        # The join must not depend on parser list order or repeated name spelling.
+        canonical["nodes"].reverse()
+        mapping = _normalization_provenance_document(
+            raw, canonical_raw, checked, original, canonical, authoring=True)
+        rows = {row["path"]: row for row in mapping["nodes"]}
+        base = "/functions/1/blocks/0/ops/0/args/"
+        left, right = rows[base + "0"], rows[base + "1"]
+        for side, content in (("source", raw), ("canonical", canonical_raw)):
+            self.assertNotEqual(left[side]["byte_start"], right[side]["byte_start"])
+            self.assertEqual(content[left[side]["byte_start"]:left[side]["byte_end"]], b"x")
+            self.assertEqual(content[right[side]["byte_start"]:right[side]["byte_end"]], b"x")
+        formal0, formal1 = rows["/functions/0/params/0"], rows["/functions/1/params/0"]
+        self.assertNotEqual(formal0["source"]["line"], formal1["source"]["line"])
+        saved = deepcopy(mapping)
+        original["nodes"].clear()
+        canonical["nodes"].clear()
+        self.assertEqual(mapping, saved)
+
+    def test_escaped_json_call_member_has_its_exact_string_token(self):
+        from hepta.hia_agent_assembly import canonicalize_assembly
+        source = NORMALIZATION_SOURCE.replace(
+            "call helper(twice)", r'call(twice) {"funct\u0069on":"hel\u0070er"}')
+        raw = source.replace("\n", "\r\n").encode("utf-8")
+        receipt = canonicalize_assembly(raw, include_provenance=True)
+        row = next(row for row in receipt["normalization_provenance"]["nodes"]
+                   if row["kind"] == "function_reference")
+        self.assertEqual(row["source"]["value"], "helper")
+        self.assertEqual(raw[row["source"]["byte_start"]:row["source"]["byte_end"]],
+                         br"hel\u0070er")
+        self.assertEqual(row["canonical"]["value"], "helper")
+
+    def test_empty_attribute_spelling_keeps_instruction_provenance_without_invented_token(self):
+        from hepta.hia_agent_assembly import canonicalize_assembly, render_assembly
+        source = render_assembly(assemble_program(NORMALIZATION_SOURCE))
+        source = source.replace("int.add.wrap(x,x)", "int.add.wrap(x,x) {}")
+        receipt = canonicalize_assembly(source, include_provenance=True)
+        paths = {row["path"]: row for row in receipt["normalization_provenance"]["nodes"]}
+        path = "/functions/1/blocks/0/ops/0"
+        self.assertNotIn(path + "/attrs", paths)
+        span = paths[path]["source"]
+        self.assertTrue(source.encode()[span["byte_start"]:span["byte_end"]].endswith(b" {}"))
+
+    def test_branches_and_returned_loan_origins_have_complete_structural_pairs(self):
+        from hepta.hia_agent_assembly import canonicalize_assembly
+        source = """hia-asm.v2 hepta.hia.program.v9 edges
+fn choose(flag:bool,x:u8) -> (u8) effects() entry(start)
+block start(*)
+  branch flag yes(x) no(x)
+block yes(left:u8)
+  jump done(left)
+block no(right:u8)
+  jump done(right)
+block done(answer:u8)
+  ret(answer)
+end
+fn identity(input:readbuf) -> (readbuf) effects() entry(start) return_loans(["input"])
+block start(*)
+  ret(input)
+end
+"""
+        mapping = canonicalize_assembly(source, include_provenance=True)["normalization_provenance"]
+        kinds = {row["kind"] for row in mapping["nodes"]}
+        self.assertIn("block_reference", kinds)
+        self.assertIn("returned_loan_origin", kinds)
+        self.assertTrue(mapping["complete"])
+
+    def test_missing_duplicate_changed_binding_and_inconsistent_positions_refuse(self):
+        from hepta.hia_source_map import _normalization_provenance_document
+
+        def missing(original, canonical):
+            canonical["nodes"].pop()
+
+        def missing_both(original, canonical):
+            original["nodes"].pop(0)
+            canonical["nodes"].pop(0)
+
+        def duplicate(original, canonical):
+            canonical["nodes"].append(deepcopy(canonical["nodes"][0]))
+
+        def wrong_value(original, canonical):
+            next(row for row in canonical["nodes"] if "value" in row)["value"] = "changed"
+
+        def wrong_kind(original, canonical):
+            canonical["nodes"][0]["kind"] = "instruction"
+
+        def wrong_origin(original, canonical):
+            next(row for row in original["nodes"] if "origin_path" in row)["origin_path"] = "/functions/1/params/0"
+
+        def wrong_position(original, canonical):
+            canonical["nodes"][0]["byte_start"] += 1
+
+        def wrong_core(original, canonical):
+            canonical["core_sha256"] = "0" * 64
+
+        def wrong_source(original, canonical):
+            original["source_sha256"] = "0" * 64
+
+        for mutation in (missing, missing_both, duplicate, wrong_value, wrong_kind,
+                         wrong_origin, wrong_position, wrong_core, wrong_source):
+            with self.subTest(mutation=mutation.__name__):
+                raw, canonical_raw, checked, original, canonical = self.captured()
+                mutation(original, canonical)
+                with self.assertRaises(ValueError):
+                    _normalization_provenance_document(
+                        raw, canonical_raw, checked, original, canonical, authoring=True)
+        for side in ("source", "canonical"):
+            with self.subTest(changed_bytes=side):
+                raw, canonical_raw, checked, original, canonical = self.captured()
+                if side == "source":
+                    raw += b" "
+                else:
+                    canonical_raw += b" "
+                with self.assertRaises(ValueError):
+                    _normalization_provenance_document(
+                        raw, canonical_raw, checked, original, canonical, authoring=True)
+
+    def test_canonicalizer_refuses_changed_core_or_missing_actual_parser_match(self):
+        from unittest.mock import patch
+        from hepta.hia_agent_assembly import canonicalize_assembly, HIAAssemblyRejected
+        original_parser = assemble_program_with_map
+
+        def missing_canonical(source, **options):
+            checked, mapping = original_parser(source, **options)
+            if options.get("source_name") == "<canonical>":
+                mapping["nodes"].pop()
+            return checked, mapping
+
+        with patch("hepta.hia_agent_assembly.assemble_program_with_map", side_effect=missing_canonical):
+            with self.assertRaises(HIAAssemblyRejected) as caught:
+                canonicalize_assembly(NORMALIZATION_SOURCE, include_provenance=True)
+            self.assertEqual(caught.exception.code, "E_HIA_ASSEMBLY_PROVENANCE")
+        replacement = canonicalize_assembly(NORMALIZATION_SOURCE)["source"].replace(
+            '{"value":3}', '{"value":4}')
+        with patch("hepta.hia_agent_assembly.render_assembly", return_value=replacement):
+            with self.assertRaises(HIAAssemblyRejected) as caught:
+                canonicalize_assembly(NORMALIZATION_SOURCE, include_provenance=True)
+            self.assertEqual(caught.exception.code, "E_HIA_ASSEMBLY_ROUNDTRIP")
+
 
 if __name__ == "__main__":
     unittest.main()

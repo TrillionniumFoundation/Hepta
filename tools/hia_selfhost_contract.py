@@ -45,6 +45,7 @@ SOURCE_FILES = (
     'tools/generate_hia_assembly_renderer.py',
     'tools/build_hia_assembly_renderer.py',
     'tests/test_hia_assembly_renderer_native.py',
+    'tests/test_hia_assembly_normalization_native.py',
     'docs/HIA_ASSEMBLY_RENDERER_NATIVE.md',
     'tests/test_hia_assembly_core_native.py',
     'tests/test_hia_assembly_source_positions.py',

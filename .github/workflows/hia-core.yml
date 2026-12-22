@@ -483,6 +483,40 @@ jobs:
         env:
           HEPTA_HIA_ASSEMBLY_RENDERER_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_ASSEMBLY_RENDERER_COLD_COMPILER: ${{ runner.temp }}/hia-cold.cold/qualification.evidence/B3.image.bin
+      - name: Current-cold native normalization provenance eight-test gate
+        run: |
+          python -B - <<'PYNATIVENORMALIZATION'
+          import os
+          from pathlib import Path
+          import unittest
+          from tools.build_hia_json_preflight import admit_cold_build, current_sources
+
+          cold = Path(os.environ['HEPTA_HIA_ASSEMBLY_RENDERER_COLD_REPORT'])
+          compiler = Path(os.environ['HEPTA_HIA_ASSEMBLY_RENDERER_COLD_COMPILER'])
+          cold_bytes, compiler_bytes = cold.read_bytes(), compiler.read_bytes()
+          sources = admit_cold_build(compiler_bytes, cold_bytes)
+          fixture = 'HEPTA_HIA_ASSEMBLY_RENDERER_DEVELOPMENT_COMPILER'
+          if fixture in os.environ:
+              raise ValueError('native assembly renderer CI cannot inherit a development compiler')
+          os.environ[fixture] = str(compiler)
+          try:
+              suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_assembly_normalization_native')
+              if suite.countTestCases() != 8:
+                  raise ValueError('native normalization gate requires all eight original normalization controls')
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+              passed = (result.testsRun == 8 and result.wasSuccessful()
+                        and not (result.errors or result.failures or result.skipped
+                                 or result.expectedFailures or result.unexpectedSuccesses))
+          finally:
+              del os.environ[fixture]
+          if (cold.read_bytes() != cold_bytes or compiler.read_bytes() != compiler_bytes
+                  or current_sources() != sources):
+              raise ValueError('native renderer cold/compiler/source custody changed during tests')
+          raise SystemExit(0 if passed else 1)
+          PYNATIVENORMALIZATION
+        env:
+          HEPTA_HIA_ASSEMBLY_RENDERER_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_ASSEMBLY_RENDERER_COLD_COMPILER: ${{ runner.temp }}/hia-cold.cold/qualification.evidence/B3.image.bin
       - name: Current-cold actual compiler workspace observation
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_compiler_observation.CompilerFunctionObservationNativeTests
         env:
