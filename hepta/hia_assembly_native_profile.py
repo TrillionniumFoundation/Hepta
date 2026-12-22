@@ -33,3 +33,20 @@ def native_assembly_frontend_profile():
         'installed_worker_handler': False,
         'whole_native_delivery_qualified': False,
     }
+
+
+def native_assembly_core_profile():
+    return {'schema': 'hepta.hia.assembly-core-profile.v1',
+            'source': 'examples/hia_bootstrap/assembly_core_frontend.hepta',
+            'source_formats': ['hia-asm.v1', 'hia-asm.v2'],
+            'core_schemas': ['hepta.hia.program.v'+str(v) for v in (6,7,8,9)],
+            'selector': 'HEPTA_HIA_ASSEMBLY_CORE_MANIFEST', 'selection': 'operator-pinned native helper bundle',
+            'syntax_owner': 'hia-native', 'source_positions_owner': 'hia-native',
+            'position_record_bytes': 128, 'host_position_presentation': True,
+            'host_target': 'x86_64-unknown-linux-gnu',
+            'source_byte_limit': 1048576, 'core_output_byte_limit': 8388608,
+            'workspace_bytes': 65536,
+            'position_workspace_bytes': '65536 + 128 * (source_bytes + 1)',
+            'semantic_authority': 'existing independent whole-program Core verifier',
+            'whole_worker_self_hosted': False, 'all_input_refinement_proved': False,
+            'default_selected': False}

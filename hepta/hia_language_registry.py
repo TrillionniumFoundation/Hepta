@@ -35,7 +35,7 @@ def _import_formats(tools):
 
 def _capability_layers(data):
     """Project existing declarations; no schema grants the next layer's scope."""
-    from .hia_assembly_native_profile import native_assembly_frontend_profile
+    from .hia_assembly_native_profile import native_assembly_frontend_profile, native_assembly_core_profile
     grammar, builds = data["grammar"], data["build_profiles"]
     return {
         "schema": CAPABILITIES_SCHEMA,
@@ -48,6 +48,7 @@ def _capability_layers(data):
                 "api": "hepta.hia_agent_assembly.assemble_program_with_map",
                 "native_compiler_text_contract": grammar["selfhost_compiler_text_input"]},
             "native_stdio": native_assembly_frontend_profile(),
+            "native_assembly_core": native_assembly_core_profile(),
             "core_json": {"source_formats": ["core-json"],
                 "primitive_core_schemas": [row["schema"] for row in data["versions"]["primitive"]],
                 "composite_schemas": [row["schema"] for row in data["versions"]["composite_versions"]],
@@ -101,6 +102,10 @@ def selected_capabilities(*, registry, bodies, profiles, profile_artifacts,
     declarations = {name: {key: value for key, value in body.items()
                           if key not in {"implementation", "catalog_sha256"}}
                     for name, body in bodies.items() if name.startswith("validation")}
+    from .hia_agent_assembly import _native_assembly_selection
+    selected_assembly = _native_assembly_selection()
+    native_assembly_used = (selected_assembly is not None
+                           and bool(set(source_formats) & set(grammar['accepted_headers'])))
     return _json_value({
         "schema": CAPABILITIES_SCHEMA, "selection": "this issued service manifest",
         "registry_sha256": registry["registry_sha256"],
@@ -108,7 +113,14 @@ def selected_capabilities(*, registry, bodies, profiles, profile_artifacts,
             "core_schemas": backend["core_schemas"],
             "assembly_core_schemas": sorted(set(backend["core_schemas"]) & set(grammar["core_schemas"]))
                 if set(source_formats) & set(grammar["accepted_headers"]) else [],
-            "assembly_parser_owner": "hosted-python",
+            "assembly_parser_owner": "hia-native" if native_assembly_used else "hosted-python",
+            "native_assembly_core_selected": native_assembly_used,
+            "assembly_source_positions_owner": "hia-native" if native_assembly_used else "hosted-python",
+            "assembly_position_presentation_owner": "hosted-python",
+            "native_assembly_binding": ({"source_sha256": selected_assembly.admitted_source_sha256,
+                "image_sha256": selected_assembly.image_sha256,
+                "manifest_sha256": selected_assembly.admitted_manifest_sha256}
+                if native_assembly_used else None),
             "native_stdio_frontend_selected": False,
             "canonical_assembly_format": grammar["canonical_header"],
             "native_compiler_text_contract": grammar["selfhost_compiler_text_input"],

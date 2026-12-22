@@ -74,6 +74,7 @@ NATIVE_SOURCE_FILES = (
     'examples/hia_bootstrap/agent_snapshot.hepta',
     'examples/hia_bootstrap/capability_renaming.hepta',
     'examples/hia_bootstrap/core_json_frontend.hepta',
+    'examples/hia_bootstrap/assembly_core_frontend.hepta',
     'examples/hia_bootstrap/core_module_graph.hepta',
     'examples/hia_bootstrap/scalar_module_object.hepta',
     'examples/hia_bootstrap/elf_static_linker.hepta',
