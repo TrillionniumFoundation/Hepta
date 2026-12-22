@@ -203,12 +203,16 @@ class HIAProgramMachine:
 
 class _Function:
     def __new__(cls, parent, fn, index):
+        selected_class = cls
         if cls is _Function:
             from .hia_core_lowering_selection import selected_core_lowering
             owner = selected_core_lowering(globals())
             if owner is not None:
-                return object.__new__(owner.function_class(cls))
-        return object.__new__(cls)
+                selected_class = owner.function_class(cls)
+            capture = getattr(parent, "_source_map_capture", None)
+            if capture is not None:
+                selected_class = capture.function_class(selected_class)
+        return object.__new__(selected_class)
 
     def __init__(self, parent, fn, index):
         self.parent, self.fn, self.index = parent, fn, index
@@ -776,6 +780,12 @@ def validate_block_layout_plan(program, machine_plan):
 
 def emit_program_machine(program, *, target=TARGET, machine_plan=None, foreign_buffer_exports=()):
     """Pin the selected HIA machine byte/state/instruction owners for one emit."""
+    return _emit_program_machine_scoped(program, target=target, machine_plan=machine_plan,
+                                        foreign_buffer_exports=foreign_buffer_exports)
+
+
+def _emit_program_machine_scoped(program, *, target=TARGET, machine_plan=None,
+                                 foreign_buffer_exports=(), source_capture=None):
     if target != TARGET:
         _reject("direct machine backend supports only x86_64 Linux", "E_HIA_PROGRAM_TARGET")
     from .hia_machine_x64 import native_encoding_scope
@@ -788,10 +798,54 @@ def emit_program_machine(program, *, target=TARGET, machine_plan=None, foreign_b
     with native_encoding_scope(), native_core_lowering_scope(globals()), native_core_emitter_scope(globals()), native_byte_wrapper_scope(vars(byte_abi)), native_machine_object_scope(vars(elf)):
         return _emit_program_machine_with_encoding(
             program, target=target, machine_plan=machine_plan,
-            foreign_buffer_exports=foreign_buffer_exports)
+            foreign_buffer_exports=foreign_buffer_exports, _source_capture=source_capture)
 
 
-def _emit_program_machine_with_encoding(program, *, target=TARGET, machine_plan=None, foreign_buffer_exports=()):
+def emit_assembly_machine_with_map(source, *, source_name="<memory>", target=TARGET, machine_plan=None):
+    """Emit primitive assembly and observe instruction ranges in that exact object.
+
+    The separate map grants no admission. It names ET_REL section/file offsets,
+    never linked or loaded addresses. Unsupported origins are not reconstructed.
+    """
+    from .hia_agent_assembly import assemble_program, canonicalize_assembly
+    from .hia_source_map import _MachineSourceCapture, MachineSourceMapRejected
+    normalized = canonicalize_assembly(source, source_name=source_name, include_provenance=True)
+    checked = assemble_program(normalized["source"], source_name="<canonical>")
+    if checked.sha256 != normalized["core_sha256"]:
+        raise MachineSourceMapRejected("machine source canonical parser changed the Core")
+    capture = _MachineSourceCapture(checked, normalized["normalization_provenance"])
+    try:
+        image = _emit_program_machine_scoped(checked, target=target,
+                                            machine_plan=machine_plan, source_capture=capture)
+        return image, capture.document(image)
+    finally:
+        capture.close()
+
+
+def locate_assembly_object_instruction(source, object_bytes, core_path, *,
+                                       source_name="<memory>", target=TARGET, machine_plan=None):
+    """Re-emit and compare actual bytes before returning one observed location."""
+    from copy import deepcopy
+    from .hia_source_map import MachineSourceMapRejected
+    if type(object_bytes) is not bytes or type(core_path) is not str:
+        raise MachineSourceMapRejected("immutable object bytes and a structural Core path are required")
+    image, mapping = emit_assembly_machine_with_map(
+        source, source_name=source_name, target=target, machine_plan=machine_plan)
+    if object_bytes != image.object_bytes:
+        raise MachineSourceMapRejected("object bytes differ from this source and machine plan")
+    rows = [row for row in mapping["nodes"] if row["path"] == core_path]
+    if len(rows) != 1 or rows[0]["status"] != "mapped":
+        raise MachineSourceMapRejected("source path has no observed instruction bytes in this profile")
+    return {"schema": "hepta.hia.assembly-object-source-location.v1",
+            "source_sha256": mapping["source_sha256"],
+            "canonical_source_sha256": mapping["canonical_source_sha256"],
+            "core_sha256": image.core_sha256, "object_sha256": image.sha256,
+            "machine_plan_sha256": image.machine_plan_sha256,
+            "node": deepcopy(rows[0]), "mapping_grants_admission": False}
+
+
+def _emit_program_machine_with_encoding(program, *, target=TARGET, machine_plan=None,
+                                         foreign_buffer_exports=(), _source_capture=None):
     """Recheck immutable Core and emit deterministic native object bytes."""
     from .hia_program import VerifiedProgram, verify_program
     before = _implementation_hash()
@@ -808,7 +862,15 @@ def _emit_program_machine_with_encoding(program, *, target=TARGET, machine_plan=
         plan, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
     emitter = _Emitter(checked.as_dict(), checked.scalar_entrypoints,
                        None if plan is None else plan["block_order"], byte_exports, plan)
-    text, obj = emitter.render()
+    try:
+        if _source_capture is not None:
+            _source_capture.bind(checked, emitter)
+        text, obj = emitter.render()
+        if _source_capture is not None:
+            _source_capture.capture_finalization(emitter, text, obj)
+    finally:
+        if _source_capture is not None:
+            _source_capture.detach(emitter)
     if len(obj) > MAX_ARTIFACT_BYTES:
         _reject("object exceeds artifact byte budget", "E_HIA_PROGRAM_LIMIT")
     exports = tuple(sorted(emitter.exports))

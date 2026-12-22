@@ -248,3 +248,41 @@ not claim a model-training result or an automatically profitable optimization
 policy. For an explicitly installed checked execution owner, the separate
 [bounded checked release profile](HIA_CHECKED_RELEASE.md) binds the stronger
 proof-and-load acceptance requirements.
+
+
+## Explicit instruction locations in x86 objects
+
+The hosted opt-in API
+`hepta.hia_program_native.emit_assembly_machine_with_map(source, ...)`
+returns the ordinary `HIAProgramMachine` together with a separate
+`hepta.hia.assembly-object-source-map.v1` document. The existing
+`emit_program_machine` API and emitted object bytes retain their behavior.
+
+This path accepts primitive v1/v2 assembly. It retains the original and canonical
+parser positions described above, then observes each real lowering invocation
+against the exact instruction object in that emitter's admitted Core. Temporary
+observers belong to one emitter instance; they do not replace global classes or
+native lowering decisions. Reordered functions and blocks retain their original
+structural paths. Positions come from actual byte cursors, not generated symbol
+names, repeated instruction text, or estimates of instruction sizes.
+
+Every nonempty instruction range names both a zero-based `.text` section offset
+and an offset into the actual ELF64 ET_REL file, with exclusive ends. The observer
+checks the final rel32 branch patches against the recorded slots and reads the
+produced ELF section table; the section bytes must exactly equal final emission.
+Source, canonical source, parser maps, normalization provenance, Core, machine
+plan, emitter implementation, text and object identities remain bound in the
+result. An object can still contain unresolved PLT32 relocation operands.
+
+An operation that emits no bytes, such as `loan.end`, has `status: no_code` and
+an empty location list. Prologues, terminators, padding, wrappers, trap stubs and
+individual non-instruction tokens receive no inferred source location.
+`locate_assembly_object_instruction(source, object_bytes, core_path, ...)`
+re-emits and compares the exact supplied object before returning a nonempty
+instruction range; changed source/plan/object bindings and unmapped paths refuse.
+
+This API does not recover composite or module origins from already lowered Core.
+It does not map shared-library offsets, virtual addresses or loaded addresses.
+Those domains require their own actual transformation and loader observations.
+The mapping grants no admission or execution authority and is not a backend
+refinement proof.
