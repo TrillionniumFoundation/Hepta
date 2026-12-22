@@ -15,6 +15,12 @@ def assembly_input_formats():
     return list(assembly_language_profile()["accepted_headers"])
 
 
+def typed_workspace_input_formats():
+    """Explicit workspace formats accepted by the fixed Typed producer."""
+    from .hia_typed_workspace_producer import INPUT_FORMATS
+    return list(INPUT_FORMATS)
+
+
 def mcp_schema_projection():
     """Preserve every installed application schema and transport declaration."""
     from .hia_agent_contract import catalog
@@ -94,7 +100,10 @@ def render_language_reference():
         "effects and returned-loan parameter positions are compared with the admitted "
         "linked Core. The wrapper deterministically expands to the existing workspace wire.", "",
         "Targets: " + ", ".join(modules["targets"]) + ". The explicit Core API is "
-        "available. This wrapper is not yet an MCP producer format. See HIA_MODULE_INTERFACES.md.",
+        "available. The operator-selected Typed scalar MCP producer also accepts "
+        + modules["MCP_producer"]["input_format"]
+        + " for its explicit primitive-v8 scalar subset and unexecuted ELF output. "
+        "See HIA_MODULE_INTERFACES.md.",
         "", "## Agent tools", "",
         "Exact application schemas are generated in HIA_MCP_SCHEMA_PROJECTION.json. "
         "hia_describe exposes the registry as an immutable language resource.", "",

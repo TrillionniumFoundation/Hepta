@@ -13,7 +13,7 @@ jobs:
       - name: Unified language registry and exact assembly source positions
         run: |
           python -B tools/generate_hia_language_registry.py --check
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_source_map tests.test_hia_assembly_v2 tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_source_map tests.test_hia_assembly_v2 tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_workspace_agent.ModuleWorkspaceAgentSourceTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests
       - name: Frozen caller inventory controls without native execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory
       - name: Native observer immutable request source controls
@@ -1073,7 +1073,7 @@ jobs:
           suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests')
           expected = suite.countTestCases()
           result = unittest.TextTestRunner(verbosity=2).run(suite)
-          complete = result.testsRun == expected == 3
+          complete = result.testsRun == expected == 5
           clean = not (result.errors or result.failures or result.skipped or
                        result.expectedFailures or result.unexpectedSuccesses)
           raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
