@@ -239,7 +239,9 @@ def text_bindings(magic,values,*,insert_table=None):
 
 def store_replies(raw,kinds,expected_rows,receipts,*,queries):
     """Observe the original Store frames; no response or readiness is supplied."""
-    at=0;acks=[];rows=[];current_row=None;receipt_count=0;query_count=0
+    require(type(queries) is list and all(type(plan) is int and plan in (2,3) for plan in queries),
+            'closed artifact ID/URI query plans required')
+    at=0;acks=[];rows=[];current_row=None;receipt_count=0;query_count=0;query_rows=0
     while at<len(raw):
         magic=raw[at:at+8]
         if magic==b'HIATXR01':
@@ -280,15 +282,18 @@ def store_replies(raw,kinds,expected_rows,receipts,*,queries):
                             'artifact text row extent differs')
                     values.append(row[start:start+length].decode());end+=length
                 require(end==len(row),'artifact row has a suffix')
-                rows.append(tuple(values));current_row=None
+                rows.append(tuple(values));current_row=None;query_rows+=1
             else:
                 require(kind==4 and current_row is None and size==416
-                        and struct.unpack_from('<Q',body,384)[0]==9,
+                        and query_count<len(queries) and query_rows==1
+                        and struct.unpack_from('<4Q',body,384)==
+                            (queries[query_count],63,1,query_rows),
                         'native Store query completion differs')
-                query_count+=1
+                query_count+=1;query_rows=0
             at+=64+size
     require(at==len(raw) and current_row is None and acks==[0,*kinds]
-            and rows==expected_rows and receipt_count==receipts and query_count==queries,
+            and rows==expected_rows and receipt_count==receipts
+            and query_count==len(queries) and query_rows==0,
             'complete native Store output differs')
     return {'acknowledgements':acks,'artifact_rows':len(rows),'commit_receipts':receipts,
             'query_completions':query_count,'bytes':len(raw),'startup_ready_observed':True}
@@ -621,11 +626,11 @@ def run_cases(output,inputs,state,report):
         text_bindings(b'HIAINS01',value,insert_table=9)) for index,value in enumerate(values))
     out,row=successful('store-seed-artifacts','store','hia-agent-store',
                        inserts+command(3,2))
-    row['store']=store_replies(out,[27,27,2],[],1,queries=0);row['passed']=True
+    row['store']=store_replies(out,[27,27,2],[],1,queries=[]);row['passed']=True
     lookup=(command(1,27,5,text_bindings(b'HIAQPA01',(values[0][0],)))+
             command(2,27,6,text_bindings(b'HIAQPA01',(values[1][2],)))+command(3,3))
     out,row=successful('store-reopen-artifacts','store','hia-agent-store',lookup)
-    row['store']=store_replies(out,[27,27,3],values,0,queries=2);row['passed']=True
+    row['store']=store_replies(out,[27,27,3],values,0,queries=[2,3]);row['passed']=True
     checks.append({'name':'native-artifacts-published-and-committed','passed':True,
                    'artifacts':references,'actual_rows':2})
     report['native_store_ready_observed']=True
@@ -702,7 +707,7 @@ def run_cases(output,inputs,state,report):
     checks.append({'name':'capsule-pin-refusal-before-state-effects','passed':True,
                    'native_returncode':code,'diagnostic':admission.pin(err)})
     out,row=successful('store-after-worker','store','hia-agent-store',lookup)
-    row['store']=store_replies(out,[27,27,3],values,0,queries=2);row['passed']=True
+    row['store']=store_replies(out,[27,27,3],values,0,queries=[2,3]);row['passed']=True
     save(output/'state-after-read.json',canonical(state_snapshot(output/'state')))
     require(all(row['passed'] is True for row in calls)
             and len(checks)==8,'finite native Read control inventory differs')

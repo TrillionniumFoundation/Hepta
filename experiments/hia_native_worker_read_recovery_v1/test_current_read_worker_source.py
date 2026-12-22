@@ -53,8 +53,8 @@ class CurrentNativeReadWorkerSourceTests(unittest.TestCase):
 
     def test_original_f19_bytes_and_all_31_rows(self):
         raw=q.admission.read_regular(q.HERE/'READ_WORKER_ORIGINAL_FIXTURES.json')
-        self.assertEqual(q.admission.pin(raw),{'bytes':35166,
-            'sha256':'0f96a3160e3d6d85a8ff5321faaa5cb4b4375233e996dadda501bf96fb84a8fc'})
+        self.assertEqual(q.admission.pin(raw),{'bytes':36492,
+            'sha256':'3f017c965fbe419948c5e49ec3014c359bb9d8cff67c80ee3905cfe87eefaa86'})
         fixture=json.loads(raw);manifest,_=q.load_inputs();decoded={}
         for name,row in fixture['original_files'].items():
             self.assertEqual(row['encoding'],'base64-zlib')
@@ -124,12 +124,12 @@ class CurrentNativeReadWorkerSourceTests(unittest.TestCase):
 
     def test_actual_ready_shape_allows_only_generation_variation(self):
         for generation in (0,1,1024):
-            result=q.store_replies(self.ack(0,0,generation)+self.ack(1,3),[3],[],0,queries=0)
+            result=q.store_replies(self.ack(0,0,generation)+self.ack(1,3),[3],[],0,queries=[])
             self.assertTrue(result['startup_ready_observed'])
         for offset in (8,16,24,32,40,56,64,72):
             raw=bytearray(self.ack(0,0));struct.pack_into('<Q',raw,offset,2)
             with self.subTest(offset=offset),self.assertRaises(q.admission.SourceRefused):
-                q.store_replies(bytes(raw),[],[],0,queries=0)
+                q.store_replies(bytes(raw),[],[],0,queries=[])
 
     def test_artifact_rows_and_complete_query_boundary(self):
         values=('id','0'*64,'hia://artifacts/id','input','{}','1'*64)
@@ -139,17 +139,71 @@ class CurrentNativeReadWorkerSourceTests(unittest.TestCase):
             return struct.pack('<8s7Q',b'HIAQRF01',kind,table,rowid,offset,len(payload),0,0)+payload
         def output(table,finish=True):
             header=b'HIAIXLF1'+bytes(120)
-            proof=bytearray(416);struct.pack_into('<Q',proof,384,9)
+            proof=bytearray(416);struct.pack_into('<4Q',proof,384,2,63,1,1)
             return (self.ack(0,0)+frame(1,table,1,0,header)+frame(2,table,1,0,body)+
                 frame(3,table,1,len(body),b'')+(frame(4,table,0,0,proof) if finish else b'')+
                 self.ack(1,27)+self.ack(2,3))
-        result=q.store_replies(output(1),[27,3],[values],0,queries=1)
+        result=q.store_replies(output(1),[27,3],[values],0,queries=[2])
         self.assertEqual((result['artifact_rows'],result['query_completions']),(1,1))
         for raw in (output(4),output(1,False),output(1)+b'x'):
             with self.assertRaises(q.admission.SourceRefused):
-                q.store_replies(raw,[27,3],[values],0,queries=1)
+                q.store_replies(raw,[27,3],[values],0,queries=[2])
         with self.assertRaises(q.admission.SourceRefused):
-            q.store_replies(output(1),[27,3],[values],0,queries=2)
+            q.store_replies(output(1),[27,3],[values],0,queries=[2,3])
+
+    def test_original_artifact_query_proofs_bind_id_uri_mask_and_counts(self):
+        fixture=json.loads(q.admission.read_regular(q.HERE/'READ_WORKER_ORIGINAL_FIXTURES.json'))
+        row=fixture['original_files']['store-reopen-artifacts.stdout.bin']
+        raw=zlib.decompress(base64.b64decode(row['data'],validate=True))
+        self.assertEqual(q.admission.pin(raw),{'bytes':2642,
+            'sha256':'6f28431c0f05cb070c2c6c8b3515e0dfbb07102afbcfc0359d98717d4688027c'})
+        self.assertEqual(row['producer'],'a198522250e1a2c9668bf517b546ee2c81d34a2f')
+        self.assertEqual(row['original_native_job'],'1a29da3da57-d253-a11e')
+        payloads={'text':b'Current native Read retained bytes.\n'*31,
+                  'binary':b'\0HIA\xff'+bytes(range(64))}
+        values=[]
+        for name,payload in payloads.items():
+            digest=sha256(payload).hexdigest()
+            values.append(('native-read-'+name,digest,'hia://artifacts/native-read-'+name,
+                'input','{}',sha256(q.wire({'sha256':digest,'kind':'input','metadata':{}})).hexdigest()))
+        result=q.store_replies(raw,[27,27,3],values,0,queries=[2,3])
+        self.assertEqual((result['artifact_rows'],result['query_completions']),(2,2))
+        original=ast.parse((q.HERE/'controls/hepta/hia_agent_store_native.py').read_bytes())
+        selects=next(node.value for node in original.body if isinstance(node,ast.Assign)
+                     and any(isinstance(t,ast.Name) and t.id=='_SELECTS' for t in node.targets))
+        plan=next(node for node in original.body if isinstance(node,ast.FunctionDef)
+                  and node.name=='_query_plan')
+        event=next(node for node in ast.walk(original) if isinstance(node,ast.FunctionDef)
+                   and node.name=='_reference_query_event')
+        event.decorator_list=[]
+        scope={'struct':struct,'_SELECTS':ast.literal_eval(selects)}
+        exec(compile(ast.Module(body=[plan,event],type_ignores=[]),'original-artifact-query-api','exec'),scope)
+        self.assertEqual(scope['_query_plan'](2),(5,2,1,'artifacts',63))
+        self.assertEqual(scope['_query_plan'](3),(6,3,1,'artifacts',63))
+        completions=[];at=0
+        while at<len(raw):
+            if raw[at:at+8]==b'HIATXR01':at+=80;continue
+            self.assertEqual(raw[at:at+8],b'HIAQRF01')
+            words=struct.unpack_from('<8s7Q',raw,at);size=words[5]
+            if words[1]==4:completions.append((at,at+64,size))
+            at+=64+size
+        self.assertEqual(len(completions),2)
+        for query,(frame,body,size) in zip((2,3),completions):
+            self.assertEqual(size,416)
+            self.assertEqual(struct.unpack_from('<4Q',raw,body+384),(query,63,1,1))
+            self.assertEqual(scope['_reference_query_event'](4,0,0,raw[body:body+size],
+                pending_id=0,pending_size=None,limit=1<<20,rows=1,unique=True,plan=query,mask=63),(4,1))
+            for offset,value in ((384,9),(384,5-query),(392,31),(400,0),(400,2),(408,0),(408,2)):
+                changed=bytearray(raw);struct.pack_into('<Q',changed,body+offset,value)
+                with self.subTest(query=query,offset=offset,value=value),self.assertRaises(q.admission.SourceRefused):
+                    q.store_replies(bytes(changed),[27,27,3],values,0,queries=[2,3])
+            for changed in (raw[:frame]+raw[body+size:],
+                            raw[:body+size]+raw[frame:body+size]+raw[body+size:]):
+                with self.assertRaises(q.admission.SourceRefused):
+                    q.store_replies(changed,[27,27,3],values,0,queries=[2,3])
+        for selected in (2,[9],[3,2],[2],[2,3,2],[True,3]):
+            with self.assertRaises(q.admission.SourceRefused):
+                q.store_replies(raw,[27,27,3],values,0,queries=selected)
 
     def request(self,mode='read',case='test'):
         manifest,_=q.load_inputs()
