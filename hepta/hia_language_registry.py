@@ -34,6 +34,7 @@ def language_registry():
     """Read declarations without compiling, solving or granting execution."""
     from .hia_agent_assembly import assembly_language_profile
     from .hia_core_api import build_profiles
+    from .hia_core_json_source_map import core_source_map_profile
     from .hia_machine_plan import LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4
     from .hia_module_interface import module_interface_profile
     from .hia_optimization import optimization_profiles
@@ -44,6 +45,7 @@ def language_registry():
         "schema": REGISTRY_SCHEMA, "language": "HIA",
         "grammar": assembly_language_profile(), "versions": schema_registry(),
         "build_profiles": build_profiles(), "module_interfaces": module_interface_profile(),
+        "core_source_maps": core_source_map_profile(),
         "optimization_profiles": optimization_profiles(),
         "machine_proof_profiles": [scalar_call_validation_description()],
         "machine_plans": {"separate_from_portable_core": True, "core_changes_implied": False,
@@ -76,6 +78,14 @@ def render_language_reference():
         "does not imply backend, proof, installation or execution qualification.", "",
         "## Assembly", "", "| Property | Implemented contract |", "| --- | --- |"]
     for key, value in data["grammar"].items():
+        encoded = json.dumps(value, ensure_ascii=False, sort_keys=True).replace("|", "\\|")
+        lines.append("| " + key + " | " + encoded + " |")
+    lines += ["", "## Original JSON Core positions", "",
+        "The SDK, CLI refusals and ordinary MCP imports use original JSON byte spans. "
+        "Function, block and value IDs retain their structural paths, including duplicate "
+        "declarations and related loans. Mapping leaves canonical Core unchanged.", "",
+        "| Property | Implemented contract |", "| --- | --- |"]
+    for key, value in data["core_source_maps"].items():
         encoded = json.dumps(value, ensure_ascii=False, sort_keys=True).replace("|", "\\|")
         lines.append("| " + key + " | " + encoded + " |")
     lines += ["", "## Build targets", "",

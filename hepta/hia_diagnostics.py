@@ -72,10 +72,37 @@ def program_diagnostic(error, *, source_name=None):
               "span": deepcopy(getattr(error, "source_span", None)),
               "related": deepcopy(getattr(error, "related_locations", [])),
               "core_location": deepcopy(getattr(error, "location", None))}
-    for key in ("source_sha256", "source_bytes"):
+    for key in ("source_sha256", "source_bytes", "source_mapping"):
         if hasattr(error, key):
-            result[key] = getattr(error, key)
+            result[key] = deepcopy(getattr(error, key))
     return result
+
+
+def bind_core_diagnostic(error, raw, source_name):
+    """Locate the actual checker context; a position failure never admits Core."""
+    if not isinstance(error, HIAProgramRejected) or type(raw) is not bytes:
+        raise TypeError("a Core refusal and its original bytes are required")
+    error.source_name = _source_name(source_name)
+    error.source_sha256, error.source_bytes = sha256(raw).hexdigest(), len(raw)
+    if not error.location or len(raw) > 8 * 1024 * 1024:
+        return error
+    from .hia_core_json_source_map import locate_core_diagnostic, CoreSourceExpansionUnsupported
+    from .hia_json_source_positions import SourcePositionsUnavailable
+    try:
+        located = locate_core_diagnostic(error, raw, source_name)
+    except (SourcePositionsUnavailable, CoreSourceExpansionUnsupported) as failure:
+        error.source_mapping = {"status": "unavailable", "reason": str(failure)[:4096]}
+    except (ValueError, KeyError, OverflowError, OSError, RuntimeError) as failure:
+        error.source_mapping = {"status": "failed", "reason": str(failure)[:4096]}
+    else:
+        if located.get("span") is not None:
+            error.line, error.column = located["line"], located["column"]
+            error.source_span = located["span"]
+            error.related_locations = located["related"]
+            error.source_mapping = {"status": "located", "source_format": "core-json"}
+        else:
+            error.source_mapping = {"status": "unlocated", "source_format": "core-json"}
+    return error
 
 
 def assembly_rejection(error, *, source_artifact=None):
@@ -93,9 +120,10 @@ def assembly_rejection(error, *, source_artifact=None):
 
 
 def core_rejection(error, raw, *, source_artifact, source_format="core-json"):
-    """Retain a Core refusal and original artifact without inventing JSON spans."""
+    """Retain a Core refusal and map its structural IDs to original JSON spans."""
     if not isinstance(error, HIAProgramRejected) or type(raw) is not bytes:
         raise TypeError("a Core refusal and its immutable source bytes are required")
+    bind_core_diagnostic(error, raw, source_artifact["uri"])
     result = assembly_rejection(error, source_artifact=source_artifact)
     result.update(schema="hepta.hia.core-diagnostic.v1", source_format=source_format,
                   source_sha256=sha256(raw).hexdigest(), source_bytes=len(raw))

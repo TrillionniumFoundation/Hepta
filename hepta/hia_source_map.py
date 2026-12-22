@@ -125,9 +125,14 @@ def publish_source_map(store, mapping):
     """Publish all spans with the complete JSON page inside its byte budget."""
     pages, nodes = [], []
     limit = 256 * 1024
+    schemas = {'hepta.hia.assembly-source-map.v1': 'hepta.hia.assembly-source-map',
+               'hepta.hia.core-source-map.v1': 'hepta.hia.core-source-map'}
+    if mapping.get('schema') not in schemas:
+        raise ValueError('unknown source-map schema')
+    schema = schemas[mapping['schema']]
 
     def document(rows):
-        return {"schema": "hepta.hia.assembly-source-map-page.v1",
+        return {"schema": schema + "-page.v1",
                 "source_sha256": mapping["source_sha256"],
                 "core_sha256": mapping["core_sha256"], "nodes": rows}
 
@@ -158,7 +163,7 @@ def publish_source_map(store, mapping):
     if nodes:
         pages.append(publish(nodes))
     index = {key: deepcopy(value) for key, value in mapping.items() if key != "nodes"}
-    index.update(schema="hepta.hia.assembly-source-map-index.v1", pages=pages,
+    index.update(schema=schema + "-index.v1", pages=pages,
                  node_count=len(mapping["nodes"]), complete=True)
     if wire_size(index) > limit:
         raise ValueError("source-map index exceeds its bounded artifact size")

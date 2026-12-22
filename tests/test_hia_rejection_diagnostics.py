@@ -339,11 +339,31 @@ class AgentRejectionDiagnosticTests(AgentToolCase):
         diagnostic = details["diagnostic"]
         self.assertEqual(diagnostic["source_name"], artifact["uri"])
         self.assertEqual(diagnostic["source_sha256"], sha256(raw).hexdigest())
-        for field in ("line", "column", "span"):
-            self.assertIsNone(diagnostic[field])
-        self.assertEqual(diagnostic["related"], [])
-        self.assertEqual(details["related_locations"], {
-            "inline_count": 0, "total_count": 0, "pages": [], "complete": True})
+        if expected.location is None:
+            for field in ("line", "column", "span"):
+                self.assertIsNone(diagnostic[field])
+            self.assertEqual(diagnostic["related"], [])
+        else:
+            self.assertEqual(diagnostic["source_mapping"]["status"], "located")
+            span = diagnostic["span"]
+            self.assertGreaterEqual(span["byte_start"], 0)
+            self.assertLessEqual(span["byte_end"], len(raw))
+            prefix = raw[:span["byte_start"]]
+            self.assertEqual(span["line"], prefix.count(b"\n") + 1)
+            self.assertEqual(span["column"], len(prefix.rsplit(b"\n", 1)[-1].decode()) + 1)
+            self.assertEqual(diagnostic["line"], span["line"])
+            self.assertEqual(diagnostic["column"], span["column"])
+            json.loads(raw[span["byte_start"]:span["byte_end"]])
+        related = list(diagnostic["related"])
+        for reference in details["related_locations"]["pages"]:
+            body = self.session.read(reference)
+            self.assertLessEqual(len(body), 256 * 1024)
+            page = json.loads(body)
+            self.assertEqual(page["source_sha256"], sha256(raw).hexdigest())
+            self.assertFalse(page["diagnostic_grants_admission"])
+            related.extend(page["related"])
+        self.assertEqual(details["related_locations"]["total_count"], len(related))
+        self.assertTrue(details["related_locations"]["complete"])
         with no_target_processes():
             replay = self.client.call("hia_candidate", deepcopy(request), expected_status="rejected")
         self.assertEqual(replay, result)

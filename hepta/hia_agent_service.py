@@ -1544,6 +1544,13 @@ class HIAAgentService:
                     data, change["source"], "agent_candidate_import")
             diagnostics = {"schema": "hepta.hia.agent.candidate-diagnostics.v1", "whole_program_checked": True,
                            "input_sha256": program.input_sha256, "core_sha256": program.sha256}
+            if change["format"] == "core-json":
+                from .hia_core_json_source_map import mapping_for_admitted_core, CoreSourceExpansionUnsupported
+                from .hia_json_source_positions import SourcePositionsUnavailable
+                try:
+                    assembly_mapping = mapping_for_admitted_core(program, data, change["source"]["uri"])
+                except (SourcePositionsUnavailable, CoreSourceExpansionUnsupported) as failure:
+                    diagnostics["source_mapping"] = {"status": "unavailable", "reason": str(failure)[:4096]}
             if assembly_mapping is not None:
                 from .hia_source_map import publish_source_map
                 diagnostics["source_map"] = publish_source_map(self.store, assembly_mapping)

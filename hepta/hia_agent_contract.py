@@ -43,6 +43,7 @@ DISCOVERY_FILES = (
     "HIA_BORROWED_CFG_MODULES_V3.md",
     "HIA_AGENT_TYPED_WORKSPACE_ELF_V1.md",
     "HIA_COMPLETE_PIPELINE_AGENT_SOURCE_V1.md",
+    "HIA_CORE_JSON_SOURCE_MAP.md",
 )
 
 
@@ -95,6 +96,7 @@ NATIVE_SOURCE_FILES = (
     'examples/hia_bootstrap/instruction_policy.hepta',
     'examples/hia_bootstrap/json_canonical.hepta',
     'examples/hia_bootstrap/json_decode.hepta',
+    'examples/hia_bootstrap/json_source_positions.hepta',
     'examples/hia_bootstrap/json_preflight.hepta',
     'examples/hia_bootstrap/program_shape.hepta',
     'examples/hia_bootstrap/sha256.hepta',
