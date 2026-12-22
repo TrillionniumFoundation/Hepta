@@ -743,7 +743,9 @@ class CompletePipelineAgentNativeTests(unittest.TestCase):
             def run_worker(label, options, raw=b"", *, compiler_entries=0):
                 prefix = evidence / (str(len(observations)).zfill(2) + "-" + label)
                 trace_path = prefix.with_suffix(".execve")
-                command = [tracer, "-f", "-qq", "-e", "trace=execve,execveat",
+                # Stop tracees only for the exec calls this observer checks.
+                # Source admission and the original worker/native limits stay intact.
+                command = [tracer, "-f", "--seccomp-bpf", "-qq", "-e", "trace=execve,execveat",
                            "-o", str(trace_path), *base, *options]
                 _write(prefix.with_suffix(".request.json"), raw)
                 started = time.monotonic()

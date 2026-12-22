@@ -79,13 +79,16 @@ def _observation_metadata(service, context_ref, source_ref):
 
 
 def _admit(service, raw, context):
-    producer = check_current(service, context)
+    # _seconds checks the current installation and budget immediately before
+    # admission. Keep that fresh check without a second adjacent source scan.
+    timeout_seconds = _seconds(service, context)
+    producer = service.complete_pipeline_source
     admission = producer.admit_core(raw, entry=context["complete_pipeline_source_entry"],
-                                   timeout_seconds=_seconds(service, context))
+                                   timeout_seconds=timeout_seconds)
     if type(admission) is not PipelineAdmission:
         reject("E_HIA_RECEIPT_BINDING", "complete immutable Core admission is required")
-    check_current(service, context)
-    return admission
+    producer = check_current(service, context)
+    return admission, producer
 
 
 def create_candidate(service, args):
@@ -94,8 +97,7 @@ def create_candidate(service, args):
     if change["kind"] != "import" or change.get("format") != "core-json":
         reject("E_HIA_COMPLETE_PIPELINE_PROFILE", "this pipeline imports explicit primitive-v8 Core JSON only")
     raw, _ = service.store.get(change["source"], kind="input")
-    admission = _admit(service, raw, context)
-    producer = check_current(service, context)
+    admission, producer = _admit(service, raw, context)
     bodies = {**producer.originals(), "workspace.json": admission.workspace_raw,
               "source-context.json": admission.context_raw, "source-binding.json": admission.source_binding_raw}
     metadata = _observation_metadata(service, args["context"], change["source"])
@@ -163,8 +165,7 @@ def candidate_inputs(service, candidate_ref, context_ref=None, *, fresh_admissio
         bodies[name] = body
     # Rebuild from original Core on every request/replay. Receipts are
     # comparisons, never admission authority. No native owner runs here.
-    admission = _admit(service, raw, context)
-    producer = check_current(service, context)
+    admission, producer = _admit(service, raw, context)
     expected = {**producer.originals(), "workspace.json": admission.workspace_raw,
                 "source-context.json": admission.context_raw, "source-binding.json": admission.source_binding_raw}
     if canonical != admission.canonical_core or bodies != expected:
