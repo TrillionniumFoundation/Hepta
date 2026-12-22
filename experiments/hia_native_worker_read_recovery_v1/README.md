@@ -46,3 +46,23 @@ Each compilation keeps the original twenty-second compile-stage bound. The
 source-only author runs in a separate fresh interpreter with its own bounded
 invocation. The build records the exact retained B3 and current compiler source;
 it does not substitute a development image for a fresh cold campaign.
+
+The component control runner retains every native input, output and scratch
+buffer by SHA256, plus the exact current Core read method and original control
+AST identities. It runs the three original mapped pager controls, all eleven
+original Store codec controls, and nine explicit read-plan, Journal-envelope
+and cost-acknowledgement controls. The native build's source and image identities
+must match the explicit five-program profile before any mapping is created.
+
+```sh
+python -B -m experiments.hia_native_worker_read_recovery_v1.qualify_components \
+  --core-source-root /absolute/current-Core-tree \
+  --build /absolute/five-component-build \
+  --output /absolute/new-component-controls
+```
+
+These controls do not run the other standalone/installed pager tests. Their
+page reference uses the unchanged current `HIAAgentService._hia_read` body
+with an in-memory Store fixture solely for page semantics. It does not certify
+artifact authentication, durable Store execution, an installed service, a
+nineteen-role Worker or ordinary MCP/recovery.
