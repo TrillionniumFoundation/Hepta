@@ -52,7 +52,7 @@ OPERATOR_FIELDS = (
     "complete_pipeline_source_manifest", "complete_pipeline_source_manifest_sha256",
     "complete_pipeline_source_cold_report", "complete_pipeline_source_cold_report_sha256",
 )
-INPUT_SCHEMAS_SHA256 = "e884d4386a44616cf52dec97f249dadee252200f43c6d73dfce486d357eb2c70"
+INPUT_SCHEMAS_SHA256 = "b9d6100a2745f1eacbb582a7ae83d8faa183296e1de6294e4030b73038ea0d10"
 
 
 def _canonical(value):

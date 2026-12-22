@@ -429,14 +429,17 @@ class CandidateAndVerificationTests(AgentToolCase):
 
     def test_equivalence_search_uses_remaining_frozen_context_budget(self):
         session = self.session
+        # Native journal admission shares this fixture budget. The verification
+        # search below must still receive only its final 100 ms window.
+        fixture_wall_ms = 10_000
         frozen = session.freeze(exhaustive_u8_workload(),
-            budget={"max_total_wall_ms": 3000, "max_native_wall_ms": 1000})
+            budget={"max_total_wall_ms": fixture_wall_ms, "max_native_wall_ms": 1000})
         original = session.import_program(add_program(redundant_additions=128))
         candidate = session.import_program(add_program(optimized=True))
-        deadline = datetime.fromisoformat(frozen["sampled_at"]).timestamp() + 3.0
+        deadline = datetime.fromisoformat(frozen["sampled_at"]).timestamp() + fixture_wall_ms / 1000
         context_row = self.service.store.db.execute("SELECT created_ns FROM contexts WHERE id=?",
             (session.context["id"],)).fetchone()
-        context_deadline_ns = int(context_row["created_ns"]) + 3_000_000_000
+        context_deadline_ns = int(context_row["created_ns"]) + fixture_wall_ms * 1_000_000
         wall_reads, entered_verification, searches = [], [], []
         real_time_ns = time.time_ns
         subject = self.service._subject
@@ -462,6 +465,7 @@ class CandidateAndVerificationTests(AgentToolCase):
             remaining_ms = max(0, (context_deadline_ns - wall_reads[-1]) // 1_000_000)
             self.assertEqual(timeout_ms, remaining_ms)
             self.assertGreater(timeout_ms, 0)
+            self.assertLessEqual(timeout_ms, 150)
             result = equivalence(base, revised, timeout_ms)
             searches.append(result)
             return result
