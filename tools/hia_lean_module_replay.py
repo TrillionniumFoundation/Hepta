@@ -358,7 +358,7 @@ class ColdModules:
         self.overall_deadline, self.compiled, self.case_index = overall_deadline, {}, 0
         self.report = {"schema": "hepta.hia.cold-lean-modules.v1", "kernel_sha256": self.kernel_sha256,
             "models": [], "status": "STARTED", "overall_deadline_monotonic": overall_deadline,
-            "persistent_cache_reused": False}
+            "persistent_cache_reused": False, "kernel_threads": 1}
         self._unchanged()
 
     def _environment(self, paths):
@@ -388,7 +388,7 @@ class ColdModules:
                 source = self.model_directory / (model.name + ".lean")
                 source.write_bytes(self.model_sources[model.name])
                 target = source.with_suffix(".olean")
-                process = _run([str(self.executable), "-o", str(target), "-DElab.async=false", str(source)], self.model_directory,
+                process = _run([str(self.executable), "-o", str(target), "-DElab.async=false", "-j1", str(source)], self.model_directory,
                     self._environment([self.model_directory]), min(time.monotonic() + CASE_SECONDS, self.overall_deadline),
                     MAX_OUTPUT - used)
                 used += process["captured_output_bytes"]
@@ -427,6 +427,7 @@ class ColdModules:
         imports = "".join("import " + model.name + "\n" for model in self.models)
         result = {"returncode": 0, "timed_out": False, "output_limit_exceeded": False,
             "output_decode_error": False, "status": "STARTED", "stdout": "", "stderr": "", "units": [],
+            "kernel_threads": 1,
             "source_sha256": plan["source_sha256"], "source_bytes": len(raw), "original_case_seconds": CASE_SECONDS,
             "shared_deadline_monotonic": deadline, "all_original_bytes_accounted_for": True,
             "axiom_inventory": [q["name"] for q in plan["queries"]],
@@ -457,7 +458,7 @@ class ColdModules:
                 require(len(payload) <= MAX_SOURCE, "rendered declaration unit exceeds the original source bound")
                 source = case / (name + ".lean"); source.write_bytes(payload); target = source.with_suffix(".olean")
                 remaining = max(0.0, deadline - time.monotonic())
-                process = _run([str(self.executable), "-o", str(target), "-DElab.async=false", str(source)], case, environment, deadline, MAX_OUTPUT - used)
+                process = _run([str(self.executable), "-o", str(target), "-DElab.async=false", "-j1", str(source)], case, environment, deadline, MAX_OUTPUT - used)
                 used += process["captured_output_bytes"]
                 result["stdout"] += process["stdout"]; result["stderr"] += process["stderr"]
                 row = {"name": name, "audit": unit is None, "source_sha256": digest(payload),

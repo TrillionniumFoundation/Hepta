@@ -314,6 +314,37 @@ limit and 60-second process timeout are unchanged. The source identity now
 includes the finite bridge model, exporter, qualifier, tests and additional
 Core control. A failure in any added gate keeps the overall qualifier failed.
 
+The checker uses explicit `-j1 -DElab.async=false` arguments for original and
+module-replay invocations. The single worker avoids depending on host CPU
+discovery, which can exceed a container's usable CPU allowance. The actual
+arguments and `kernel_threads=1` are retained in process evidence; no proof
+source, kernel obligation or negative control is removed by this setting.
+
+The overall qualification budget is 900 seconds. A kernel invocation receives
+the smaller of 60 seconds and the remaining overall allowance. Process evidence
+records the phase, elapsed time, starting overall allowance, effective timeout
+and a separate `raw_returncode`. A late process exit retains its observed raw
+code, but its qualification `returncode` remains null and `timed_out` remains
+true. Startup after the overall deadline, a per-process timeout and an exit
+after the overall deadline have distinct `timeout_reason` values. A timeout is
+never a successful negative control. The final report includes the available
+per-process timings even if qualification fails; these are not a native-code
+performance benchmark or complete accounting of Python/export work.
+
+The local physical/memory/return/call refusal controls share the exact closed
+counted-render prefix of the first original source. A new private module is
+compiled from those original prefix bytes in each qualification run, with its
+complete axiom inventory checked. Every positive basis and negative source is
+still retained in full. Before and after each suffix check, the prefix source
+and compiled module hashes must match; changed prefix bytes cannot use that
+module. The replay replaces only the identical prefix with its import and
+blank lines, preserving every suffix byte and original error line number.
+The attached prefix axiom output is explicitly identified as output from the
+same-run prefix check. There is no persistent cache, no omitted negative
+control and no increase to the 900/60-second budgets. Cold compilation is
+charged to the overall budget. Existing complete same-run heap cases and the
+cross-call entry control still use their original complete module replay.
+
 The replay binds the exact clean commit, full required source set, original
 Core bytes, generated proof bytes, actual Lean executable, support-file hashes
 and original VM observations before and after execution. A null expected head

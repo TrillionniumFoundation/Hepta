@@ -74,7 +74,7 @@ class StandaloneBuilderSourceBindingTests(unittest.TestCase):
                        | {admission_wrapper})
         for module in all_modules:
             sources.update(getattr(module, 'SOURCES', ()))
-            for field in ('SOURCE', 'PACKER', 'PACKER_SOURCE', 'DISPATCH', 'ADMISSION'):
+            for field in ('SOURCE', 'PACKER', 'PACKER_SOURCE', 'DISPATCH', 'ADMISSION', 'ASSEMBLY_FRONTEND'):
                 value = getattr(module, field, None)
                 if isinstance(value, Path):
                     sources.add(value.relative_to(module.ROOT).as_posix())
@@ -111,7 +111,7 @@ class StandaloneBuilderSourceBindingTests(unittest.TestCase):
         patch('tools.qualify_hia_selfhost.invoke', side_effect=self.pack).start()
         patch('tools.qualify_hia_selfhost_cli.inspect_executable', side_effect=self.inspect).start()
         for module in all_modules:
-            for field in ('SOURCE', 'PACKER', 'PACKER_SOURCE', 'DISPATCH', 'ADMISSION'):
+            for field in ('SOURCE', 'PACKER', 'PACKER_SOURCE', 'DISPATCH', 'ADMISSION', 'ASSEMBLY_FRONTEND'):
                 value = getattr(module, field, None)
                 if isinstance(value, Path):
                     patch.object(module, field, self.root / value.relative_to(module.ROOT)).start()

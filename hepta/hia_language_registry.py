@@ -3,6 +3,7 @@ from __future__ import annotations
 from hashlib import sha256
 import json
 REGISTRY_SCHEMA = "hepta.hia.language-registry.v1"
+CAPABILITIES_SCHEMA = "hepta.hia.capability-layers.v1"
 
 
 def _json_value(value):
@@ -24,6 +25,117 @@ def mcp_schema_projection():
         "tools": value["tools"], "transport": value["transport"]})
 
 
+def _import_formats(tools):
+    candidate = next(tool for tool in tools if tool["name"] == "hia_candidate")
+    alternatives = candidate["inputSchema"]["properties"]["change"]["oneOf"]
+    imported = next(row for row in alternatives
+                    if row["properties"]["kind"].get("const") == "import")
+    return list(imported["properties"]["format"]["enum"])
+
+
+def _capability_layers(data):
+    """Project existing declarations; no schema grants the next layer's scope."""
+    from .hia_assembly_native_profile import native_assembly_frontend_profile
+    grammar, builds = data["grammar"], data["build_profiles"]
+    return {
+        "schema": CAPABILITIES_SCHEMA,
+        "selection": "registry availability; read the issued manifest for the selected service",
+        "frontend": {
+            "assembly": {"source_formats": grammar["accepted_headers"],
+                "core_schemas": grammar["core_schemas"],
+                "canonical_output_format": grammar["canonical_header"],
+                "parser_owner": "hosted-python",
+                "api": "hepta.hia_agent_assembly.assemble_program_with_map",
+                "native_compiler_text_contract": grammar["selfhost_compiler_text_input"]},
+            "native_stdio": native_assembly_frontend_profile(),
+            "core_json": {"source_formats": ["core-json"],
+                "primitive_core_schemas": [row["schema"] for row in data["versions"]["primitive"]],
+                "composite_schemas": [row["schema"] for row in data["versions"]["composite_versions"]],
+                "admission_api": data["authority"]["core_admission"]},
+            "module_interfaces": {key: data["module_interfaces"][key] for key in (
+                "workspace_schema", "interface_schema", "core_schemas", "targets",
+                "link_api", "build_api", "MCP_available")},
+        },
+        "compiler": {name: {key: row[key] for key in (
+            "profile", "producer", "core_schemas", "assembly_core_schemas",
+            "self_hosted_compiler", "hosted_admission_and_publication",
+            "required_api_options", "whole_language_self_hosted")}
+            | {"compiler_host": row.get("compiler_host"),
+               "scope_reference": "#/build_profiles/" + name}
+            for name, row in builds.items()},
+        "backend": {name: {key: row[key] for key in (
+            "target", "isa", "format", "kinds", "direct_machine_code",
+            "external_linker_kinds", "native_execution_qualified",
+            "backend_refinement_proved", "whole_native_delivery_qualified")}
+            for name, row in builds.items()},
+        "proof": {
+            "scope": "only the separately listed checker profiles and their exact subjects",
+            "machine_profiles": [{"artifact_profile": row["artifact_profile"],
+                "core_schemas": row["scope"]["core_schemas"],
+                "subject": row["scope"]["proved_subject"],
+                "details_reference": "#/machine_proof_profiles/" + str(index)}
+                for index, row in enumerate(data["machine_proof_profiles"])],
+            "optimization_profiles_reference": "#/optimization_profiles",
+            "selected_agent_profiles": "issued manifest profile_manifests.validation and validation_*",
+            "schema_implies_proof": data["authority"]["schema_implies_backend_or_proof_support"],
+            "execution_authority_granted": False,
+        },
+        "machine_plans": dict(data["machine_plans"]),
+        "registry_grants_execution": data["authority"]["registry_grants_execution"],
+    }
+
+
+def selected_capabilities(*, registry, bodies, profiles, profile_artifacts,
+                          target_execution_permitted):
+    """Bind the layered discovery to the actual selected service profiles.
+
+    This is additive to manifest.v1. Existing profile references remain the
+    authority; no registry-wide language version enlarges a selected producer.
+    """
+    backend, grammar = bodies["backend"], registry["grammar"]
+    source_formats = ([backend["candidate_import_format"]]
+                      if "candidate_import_format" in backend
+                      else ["core-json", *grammar["accepted_headers"]])
+    if not set(source_formats) <= set(registry["mcp"]["candidate_import_formats"]):
+        raise RuntimeError("selected frontend formats differ from the MCP import contract")
+    declarations = {name: {key: value for key, value in body.items()
+                          if key not in {"implementation", "catalog_sha256"}}
+                    for name, body in bodies.items() if name.startswith("validation")}
+    return _json_value({
+        "schema": CAPABILITIES_SCHEMA, "selection": "this issued service manifest",
+        "registry_sha256": registry["registry_sha256"],
+        "frontend": {"source_formats": source_formats,
+            "core_schemas": backend["core_schemas"],
+            "assembly_core_schemas": sorted(set(backend["core_schemas"]) & set(grammar["core_schemas"]))
+                if set(source_formats) & set(grammar["accepted_headers"]) else [],
+            "assembly_parser_owner": "hosted-python",
+            "native_stdio_frontend_selected": False,
+            "canonical_assembly_format": grammar["canonical_header"],
+            "native_compiler_text_contract": grammar["selfhost_compiler_text_input"],
+            "core_admission": bodies["validation"]["core_admission"],
+            "module_interface_wrapper_available": registry["module_interfaces"]["MCP_available"]},
+        "compiler": {"profile": profiles["compiler"], "manifest": profile_artifacts["compiler"],
+            "backend": bodies["compiler"]["backend"],
+            "producer": bodies["compiler"].get("producer"),
+            "core_schemas": backend["core_schemas"], "worker_owner": "hosted-python",
+            "whole_worker_self_hosted": backend.get("whole_worker_self_hosted", False)},
+        "backend": {"profile": profiles["backend"], "manifest": profile_artifacts["backend"],
+            "target": bodies["target"]["triple"],
+            "output_kinds": backend.get("output_kinds", registry["build_profiles"]["native"]["kinds"]),
+            "core_schemas": backend["core_schemas"],
+            "machine_plan_schemas": bodies["plan"]["supported_schemas"],
+            "machine_plan_target": bodies["target"]["triple"]
+                if bodies["plan"]["supported_schemas"] else None,
+            "universal_refinement_proved": backend["universal_backend_refinement_proved"]},
+        "proof": {name: {"profile": profiles[name], "manifest": profile_artifacts[name],
+                         "declaration": body} for name, body in declarations.items()},
+        "execution": {"selected_profile_permits_target_execution": target_execution_permitted,
+            "discovery_executed_target": False, "execution_authority_granted": False,
+            "authority": "administrator selection and each operation's original admission gates",
+            "whole_native_delivery_qualified": backend.get("whole_native_delivery_qualified", False)},
+    })
+
+
 def language_registry():
     """Read declarations without compiling, solving or granting execution."""
     from .hia_agent_assembly import assembly_language_profile
@@ -34,9 +146,13 @@ def language_registry():
     from .hia_schema import schema_registry
     from .hia_safe_core_discovery import scalar_call_validation_description
     tools = mcp_schema_projection()
+    grammar = assembly_language_profile()
+    import_formats = _import_formats(tools["tools"])
+    if set(grammar["accepted_headers"]) != {name for name in import_formats if name.startswith("hia-asm.")}:
+        raise RuntimeError("public assembly formats differ from the MCP import contract")
     result = _json_value({
         "schema": REGISTRY_SCHEMA, "language": "HIA",
-        "grammar": assembly_language_profile(), "versions": schema_registry(),
+        "grammar": grammar, "versions": schema_registry(),
         "build_profiles": build_profiles(), "module_interfaces": module_interface_profile(),
         "optimization_profiles": optimization_profiles(),
         "machine_proof_profiles": [scalar_call_validation_description()],
@@ -46,6 +162,7 @@ def language_registry():
             "selector": "explicit machine_plan build option", "arm_register_plans_supported": False},
         "mcp": {"catalog_schema": tools["catalog_schema"], "catalog_sha256": tools["catalog_sha256"],
             "tool_names": [tool["name"] for tool in tools["tools"]],
+            "candidate_import_formats": import_formats,
             "schema_projection": "hepta.hia_language_registry.mcp_schema_projection",
             "transport": tools["transport"]["protocol"],
             "active_profile_selection": "read the issued hia_describe manifest"},
@@ -55,6 +172,7 @@ def language_registry():
             "proof_acceptance": "the explicitly selected checker and its exact subject",
             "registry_grants_admission": False, "registry_grants_execution": False,
             "schema_implies_backend_or_proof_support": False}})
+    result["capability_layers"] = _capability_layers(result)
     result["registry_sha256"] = sha256(json.dumps(
         result, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
     return result
@@ -68,9 +186,24 @@ def render_language_reference():
         "implementation declarations and regenerate this projection.", "",
         "Each selected checker admits its exact subject. A Core schema version "
         "does not imply backend, proof, installation or execution qualification.", "",
+        "The additive capability_layers declaration separates public source syntax, "
+        "compiler ownership, target emission and proof domains. The Agent manifest's "
+        "selected_capabilities binds those layers to its actual issued profiles. "
+        "Read their immutable profile manifests before proposing a build or execution.", "",
         "## Assembly", "", "| Property | Implemented contract |", "| --- | --- |"]
     for key, value in data["grammar"].items():
         encoded = json.dumps(value, ensure_ascii=False, sort_keys=True).replace("|", "\\|")
+        lines.append("| " + key + " | " + encoded + " |")
+    native = data["capability_layers"]["frontend"]["native_stdio"]
+    lines += ["", "## Separate native assembly frontend", "",
+        "The public assembly API above remains hosted. The explicit native stdio build "
+        "publishes a separate frontend; its presence does not select it in an installed "
+        "MCP worker. Its exact source and completed cold receipt must satisfy the builder.", "",
+        "| Property | Native stdio declaration |", "| --- | --- |"]
+    for key in ("profile", "source_formats", "core_schemas", "parser_owner", "host", "build_api",
+                "commands", "frame_magic", "image_count", "selection", "default_mcp_selected",
+                "installed_worker_handler", "whole_native_delivery_qualified"):
+        encoded = json.dumps(native[key], ensure_ascii=False, sort_keys=True).replace("|", "\\|")
         lines.append("| " + key + " | " + encoded + " |")
     lines += ["", "## Build targets", "",
         "| Backend | Target | Core schemas | Output | Compiler owner |",

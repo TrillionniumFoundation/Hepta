@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from hepta.hia_core_api import build_core
 from hepta.hia_machine_aarch64_direct import A64Code
 from hepta.hia_program import verify_program
@@ -175,6 +176,103 @@ print(receipt["artifact_sha256"])
                     with self.assertRaises(ValueError):
                         build_core(source, root/(backend+"-shared"), backend=backend,
                                    kind="shared", target=target)
+
+class NativePlatformQualificationControls(unittest.TestCase):
+    def test_native_wrong_host_refuses_before_output_or_tool_lookup(self):
+        from tools.qualify_hia_aarch64_main import Gate
+        from tools.hia_platform_evidence import require_host
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "uncreated"
+            for system, machine in (("Linux", "x86_64"), ("Darwin", "arm64"), ("Windows", "ARM64")):
+                with self.subTest(system=system, machine=machine), \
+                     patch("platform.system", return_value=system), \
+                     patch("platform.machine", return_value=machine), \
+                     patch.object(Gate, "tool", side_effect=AssertionError("tool lookup before host admission")):
+                    with self.assertRaisesRegex(ValueError, "actual Linux AArch64"):
+                        Gate(output, "clang", "ld.lld", "qemu-aarch64", execution="native")
+                    with self.assertRaisesRegex(ValueError, "actual native host differs"):
+                        require_host("linux-aarch64-native")
+                    self.assertFalse(output.exists())
+
+    def test_native_command_never_resolves_or_uses_emulator(self):
+        from tools.qualify_hia_aarch64_main import Gate
+        looked_up = []
+        def tool(name):
+            looked_up.append(name)
+            if "qemu" in name:
+                raise AssertionError("native path selected an emulator")
+            return sys.executable
+        with tempfile.TemporaryDirectory() as directory, \
+             patch("platform.system", return_value="Linux"), \
+             patch("platform.machine", return_value="aarch64"), \
+             patch.object(Gate, "tool", side_effect=tool):
+            gate = Gate(Path(directory) / "evidence", "clang", "ld.lld", "forbidden-qemu", execution="native")
+            self.assertEqual(looked_up, ["clang", "ld.lld"])
+            image = Path(directory) / "actual.elf"
+            self.assertEqual(gate.target_command(image), [str(image)])
+            self.assertIsNone(gate.qemu)
+            self.assertFalse(gate.report["native_runner_execution"])
+            self.assertFalse(gate.report["physical_device_execution"])
+
+    def test_default_emulated_contract_is_preserved(self):
+        from tools.qualify_hia_aarch64_main import Gate
+        with tempfile.TemporaryDirectory() as directory, patch.object(Gate, "tool", side_effect=lambda name: name):
+            gate = Gate(Path(directory) / "evidence", "clang", "ld.lld", "qemu-aarch64")
+            self.assertEqual(gate.report["schema"], "hepta.hia.aarch64-main-finite-emulated.v1")
+            self.assertEqual(gate.target_command(Path("sample.elf")), ["qemu-aarch64", "sample.elf"])
+
+    def test_original_capture_failure_retains_exact_bytes_and_exit(self):
+        from hepta.clang_capture import CaptureFailure, CaptureRejected
+        from tools.qualify_hia_aarch64_main import Gate
+        error = CaptureRejected("E_TEST_TIMEOUT", "original command timeout")
+        error.capture = CaptureFailure(("controlled",), -9, b"before\r\n\xff", b"failure\x00", 9, 8)
+        with tempfile.TemporaryDirectory() as directory, patch.object(Gate, "tool", return_value=sys.executable):
+            gate = Gate(Path(directory) / "evidence", "clang", "ld.lld", "qemu")
+            with patch("tools.qualify_hia_aarch64_main.run_bounded", side_effect=error):
+                with self.assertRaises(CaptureRejected) as caught:
+                    gate.run("controlled-timeout", ["controlled"], timeout=30)
+            self.assertIs(caught.exception, error)
+            self.assertEqual((gate.output / "000-controlled-timeout.stdout").read_bytes(), error.capture.stdout)
+            self.assertEqual((gate.output / "000-controlled-timeout.stderr").read_bytes(), error.capture.stderr)
+            report = json.loads((gate.output / "REPORT.json").read_text())
+            self.assertEqual(report["commands"][0]["returncode"], -9)
+            self.assertEqual(report["commands"][0]["timeout_seconds"], 30)
+            self.assertFalse(report["passed"])
+
+    def test_real_failed_child_is_retained_without_pass_or_fallback(self):
+        from tools.qualify_hia_aarch64_main import Gate
+        with tempfile.TemporaryDirectory() as directory, patch.object(Gate, "tool", return_value=sys.executable):
+            gate = Gate(Path(directory) / "evidence", "clang", "ld.lld", "qemu")
+            with self.assertRaisesRegex(ValueError, "controlled-child failed"):
+                gate.run("controlled-child", [sys.executable, "-B", "-c",
+                    "import os;os.write(1,b'original\\r\\n');os.write(2,b'failed\\n');raise SystemExit(7)"], timeout=10)
+            self.assertEqual((gate.output / "000-controlled-child.stdout").read_bytes(), b"original\r\n")
+            self.assertEqual(gate.report["commands"][0]["returncode"], 7)
+            self.assertEqual(len(gate.report["commands"]), 1)
+            self.assertFalse(gate.report["passed"])
+
+    def test_source_bytes_modes_and_symlinks_cannot_inherit_commit_identity(self):
+        from hashlib import sha1, sha256
+        from tools.hia_platform_evidence import checked_files
+        raw = b"reviewed source\n"
+        blob = sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+        entry = ("100644 blob " + blob + "\tsource.py\0").encode()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "source.py"
+            path.write_bytes(raw);path.chmod(0o644)
+            self.assertEqual(checked_files(root, entry), {"source.py": sha256(raw).hexdigest()})
+            path.write_bytes(raw + b"changed")
+            with self.assertRaisesRegex(ValueError, "differs from committed"):
+                checked_files(root, entry)
+            path.write_bytes(raw);path.chmod(0o755)
+            with self.assertRaisesRegex(ValueError, "bytes/mode"):
+                checked_files(root, entry)
+            target = root / "target.py";target.write_bytes(raw)
+            path.unlink();path.symlink_to(target)
+            with self.assertRaisesRegex(ValueError, "ordinary tracked source"):
+                checked_files(root, entry)
+
 
 if __name__ == "__main__":
     unittest.main()

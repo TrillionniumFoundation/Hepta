@@ -1,9 +1,11 @@
-"""Finite direct AArch64 main qualification using independent Clang and QEMU.
+"""Finite direct AArch64 qualification using Clang and an explicit execution mode.
 
 The HIA object producer runs in a fresh process with LLVM, x64 backends and
 external process creation forbidden. Clang compiles only the independent test
-caller and assembly reference. QEMU observation is explicitly emulated Linux
-execution, never physical Android/Mac hardware or a backend-refinement proof.
+caller and assembly reference. QEMU remains the default. Explicit native mode
+requires an actual Linux AArch64 host and directly executes the same ELF and
+frozen resource/ABI workloads. Neither mode qualifies Android/Mac hardware,
+an installed release, or backend refinement.
 """
 from __future__ import annotations
 import argparse
@@ -14,6 +16,7 @@ import platform
 import shutil
 import struct
 import sys
+import time
 import traceback
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -71,12 +74,21 @@ def elf_text_relocations(blob):
     return data(named[".text"]),relocations
 
 class Gate:
-    def __init__(self, output, clang, linker, qemu):
+    def __init__(self, output, clang, linker, qemu, execution="qemu"):
+        if execution not in {"qemu", "native"}:
+            raise ValueError("explicit qemu or native execution mode required")
+        if execution == "native" and (platform.system() != "Linux"
+                or platform.machine().lower() not in {"aarch64", "arm64"}):
+            raise ValueError("native execution requires actual Linux AArch64")
+        self.execution=execution
         self.output=Path(output).resolve()
         self.output.mkdir(parents=True,exist_ok=False)
-        self.clang=self.tool(clang); self.linker=self.tool(linker); self.qemu=self.tool(qemu)
-        self.report={"schema":"hepta.hia.aarch64-main-finite-emulated.v1",
+        self.clang=self.tool(clang); self.linker=self.tool(linker)
+        self.qemu=self.tool(qemu) if execution == "qemu" else None
+        self.report={"schema":("hepta.hia.aarch64-main-finite-emulated.v1" if execution == "qemu"
+                               else "hepta.hia.aarch64-main-finite-native.v1"),
                      "passed":False,"emulated_execution":False,"physical_device_execution":False,
+                     "execution_mode":execution,"native_runner_execution":False,
                      "self_hosted":False,"backend_refinement_proved":False,
                      "installed_release_qualified":False,"whole_language_soundness_proved":False,
                      "host":{"system":platform.system(),"machine":platform.machine(),
@@ -92,16 +104,32 @@ class Gate:
         (self.output/"REPORT.json").write_text(json.dumps(self.report,sort_keys=True,indent=2)+"\n")
     def run(self,label,argv,timeout=45):
         number=len(self.report["commands"])
-        result=run_bounded(argv,cwd=ROOT,timeout=timeout,stdout_limit=65536,stderr_limit=262144)
         stem=self.output/(str(number).zfill(3)+"-"+label)
-        stem.with_suffix(".stdout").write_bytes(result.raw_stdout)
-        stem.with_suffix(".stderr").write_bytes(result.raw_stderr)
-        row={"label":label,"argv":argv,"returncode":result.returncode,
-             "stdout_sha256":sha256(result.raw_stdout).hexdigest(),
-             "stderr_sha256":sha256(result.raw_stderr).hexdigest()}
-        self.report["commands"].append(row); self.save()
+        row={"label":label,"argv":argv,"timeout_seconds":timeout,"status":"STARTED"}
+        self.report["commands"].append(row);self.save()
+        started=time.monotonic();out=err=b""
+        try:
+            result=run_bounded(argv,cwd=ROOT,timeout=timeout,stdout_limit=65536,stderr_limit=262144)
+            out=result.raw_stdout if result.raw_stdout is not None else result.stdout.encode()
+            err=result.raw_stderr if result.raw_stderr is not None else result.stderr.encode()
+            row.update(status="COMPLETED",returncode=result.returncode)
+        except BaseException as error:
+            failure=getattr(error,"capture",None)
+            if failure is not None: out,err=failure.stdout,failure.stderr
+            row.update(status="REJECTED",error=type(error).__name__+": "+str(error),
+                       returncode=failure.returncode if failure is not None else None,
+                       capture_error=getattr(error,"capture_error",None))
+            raise
+        finally:
+            stem.with_suffix(".stdout").write_bytes(out)
+            stem.with_suffix(".stderr").write_bytes(err)
+            row.update(wall_seconds=time.monotonic()-started,
+                       stdout_sha256=sha256(out).hexdigest(),stderr_sha256=sha256(err).hexdigest())
+            self.save()
         if result.returncode: raise ValueError(label+" failed: "+result.stderr[-4000:])
         return result
+    def target_command(self, image):
+        return [str(image)] if self.execution == "native" else [self.qemu,str(image)]
     def encodings(self):
         from hepta.hia_machine_aarch64_direct import A64Code
         frozen=json.loads((ROOT/"tests/fixtures/hia_aarch64_main_encoding.json").read_text())
@@ -140,13 +168,19 @@ class Gate:
         self.run("link-"+name,[self.linker,"-m","aarch64linux","-static","-z","noexecstack",
             "-T",str(folder/"link.ld"),str(folder/"core.o"),str(folder/"caller.o"),
             "-o",str(folder/"program.elf")])
-        result=self.run("qemu-"+name,[self.qemu,str(folder/"program.elf")],timeout=30)
+        final_elf=folder/"program.elf"
+        final_sha256=sha256(final_elf.read_bytes()).hexdigest()
+        result=self.run(self.execution+"-"+name,self.target_command(final_elf),timeout=30)
         if result.stderr or result.stdout.splitlines()!=expected_lines:
             raise ValueError("actual AArch64 trace or resource counts differ: "+name)
-        row={"name":name,"passed":True,"execution":"qemu-aarch64 Linux user emulation",
+        if sha256(final_elf.read_bytes()).hexdigest()!=final_sha256:
+            raise ValueError("executed AArch64 ELF changed: "+name)
+        row={"name":name,"passed":True,
+             "execution":("qemu-aarch64 Linux user emulation" if self.execution == "qemu"
+                          else "native Linux AArch64 runner; direct ELF invocation"),
              "case_count":len(expected_lines)-1,"object":metadata,
              "caller_sha256":sha256(caller.encode()).hexdigest(),
-             "final_elf_sha256":sha256((folder/"program.elf").read_bytes()).hexdigest(),
+             "final_elf_sha256":final_sha256,"final_elf_stable_before_after":True,
              "observed_lines":result.stdout.splitlines()}
         self.report["scenarios"].append(row);self.save()
     def scenarios(self):
@@ -207,11 +241,13 @@ __attribute__((noreturn)) void _start(void) { hepta_exit((hepta_u32)smoke()); }
     def execute(self):
         self.report["tools"]={}
         for label,path in (("clang",self.clang),("linker",self.linker),("qemu",self.qemu)):
+            if path is None: continue
             version=self.run("version-"+label,[path,"--version"])
             self.report["tools"][label]={"path":path,"sha256":sha256(Path(path).read_bytes()).hexdigest(),
                                         "version":version.stdout.splitlines()[0]}
         self.encodings();self.scenarios();self.borrowed()
-        self.report.update(passed=True,emulated_execution=True,
+        self.report.update(passed=True,emulated_execution=self.execution == "qemu",
+                           native_runner_execution=self.execution == "native",
                            case_count=sum(row["case_count"] for row in self.report["scenarios"]))
         self.save();return self.report
 
@@ -221,13 +257,17 @@ def main():
     parser.add_argument("--clang",default="clang-20")
     parser.add_argument("--linker",default="ld.lld")
     parser.add_argument("--qemu",default="qemu-aarch64")
+    parser.add_argument("--execution",choices=("qemu","native"),default="qemu",
+                        help="native requires Linux AArch64 and never launches QEMU")
     args=parser.parse_args()
-    gate=Gate(args.output,args.clang,args.linker,args.qemu)
+    gate=Gate(args.output,args.clang,args.linker,args.qemu,execution=args.execution)
     try: report=gate.execute()
     except BaseException:
         gate.report["error"]=traceback.format_exc();gate.save();raise
     print(json.dumps({"passed":report["passed"],"encodings":len(report["encoding_cases"]),
                       "scenarios":len(report["scenarios"]),"cases":report["case_count"],
-                      "physical_device_execution":False,"output":str(gate.output)}))
+                      "physical_device_execution":False,"execution_mode":report["execution_mode"],
+                      "native_runner_execution":report["native_runner_execution"],
+                      "output":str(gate.output)}))
 if __name__=="__main__":
     main()

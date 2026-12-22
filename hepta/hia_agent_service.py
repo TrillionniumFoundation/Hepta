@@ -642,8 +642,9 @@ class HIAAgentService:
                 SCALAR_LEAF_PLAN_SCHEMA if self._selfhost_leaf() else PLAN_SCHEMA, "discovery"),
             "proof_contract": self.store.json(proof_contract_description(), "discovery"),
         }
-        from .hia_language_registry import language_registry
-        self.resources["language_registry"] = self.store.json(language_registry(), "discovery")
+        from .hia_language_registry import language_registry, selected_capabilities
+        registry = language_registry()
+        self.resources["language_registry"] = self.store.json(registry, "discovery")
         for name, filename in (("assembly_grammar", "HIA_AGENT_ASSEMBLY.md"),
                                ("core_language", "HIA_PROGRAM.md"),
                                ("language_registry_guide", "HIA_LANGUAGE_REGISTRY.md"),
@@ -832,6 +833,11 @@ class HIAAgentService:
             "status": "implemented_bounded_profiles", "catalog_sha256": self.catalog_sha256,
             "installation": self.identities, "profiles": self.profiles,
             "profile_manifests": self.profile_artifacts, "resources": self.resources,
+            "selected_capabilities": selected_capabilities(registry=registry, bodies=bodies,
+                profiles=self.profiles, profile_artifacts=self.profile_artifacts,
+                target_execution_permitted=not (self.complete_pipeline_source is not None
+                    or self.typed_workspace is not None or self.hosted_scalar is not None
+                    or selfhost_delivery_only)),
             "cold_start": cold_start,
             "execution_authority": "administrator-installed runtime provider, never supplied context",
             "cold_start_learning_or_net_benefit_proved": False,

@@ -8,7 +8,7 @@ from tools.hia_counted_call_cfg import render
 from tools import hia_counted_observed_complete as complete
 from tools import hia_counted_observed_heap as heap
 from tools import hia_counted_memory_events as memory
-from tools.qualify_hia_capability_trace import run_lean
+from tools.qualify_hia_capability_trace import run_lean, lean_failure_message
 
 BASIS_THEOREMS = frozenset({"sample_0_trace_aligned", "sample_0_memory_covered", "sample_0_memory_coupled",
                            "sample_0_memory_anchored", "sample_0_memory_endpoints_unique"})
@@ -160,15 +160,16 @@ def negative_controls(proof, basis, complete_manifest):
 
 
 def qualify_negatives(lean, directory, source, observations, complete_manifest, retained,
-                      *, retain_bytes, retain_json, dependencies, overall_deadline=None):
+                      *, retain_bytes, retain_json, dependencies, overall_deadline=None, kernel_prefix=None):
     directory.mkdir()
     proof, basis = positive_basis(source, observations, complete_manifest)
     path = directory / "memory-refusal-positive-basis.lean"
     proof_fact = retain_bytes(path, proof.encode(), retained)
     basis_fact = retain_json(directory / "memory-refusal-positive-basis.json", basis, retained)
-    process = run_lean(lean, path, deadline=overall_deadline)
+    process = kernel_prefix.check(path) if kernel_prefix else run_lean(lean, path, deadline=overall_deadline)
     process_fact = retain_json(directory / "memory-refusal-positive-basis-process.json", process, retained)
-    require(process["returncode"] == 0 and not process["timed_out"], "original kernel refused local memory positive basis")
+    require(process["returncode"] == 0 and not process["timed_out"],
+            lean_failure_message(process, "original kernel refused local memory positive basis"))
     log = process["stdout"] + process["stderr"]
     result = {"positive_basis": {"proof": proof_fact, "basis": basis_fact, "process": process_fact,
         "model_theorems": dependencies(log, prefix="HiaObservedMemoryEvents", expected=memory.MODEL_THEOREMS),
@@ -181,12 +182,12 @@ def qualify_negatives(lean, directory, source, observations, complete_manifest, 
         require(len(control["source"].encode()) <= 2 << 20, "memory refusal exceeds original proof byte budget")
         path = directory / (control["label"] + ".lean")
         fact = retain_bytes(path, control["source"].encode(), retained)
-        process = run_lean(lean, path, deadline=overall_deadline)
+        process = kernel_prefix.check(path) if kernel_prefix else run_lean(lean, path, deadline=overall_deadline)
         process_fact = retain_json(directory / (control["label"] + "-process.json"), process, retained)
         errors = [int(line) for line in re.findall(r":(\d+):\d+: error:", process["stdout"] + process["stderr"])]
         require(process["returncode"] not in (None, 0) and not process["timed_out"] and errors and all(
             control["declaration_start"] <= line < control["declaration_stop_exclusive"] for line in errors),
-            "original kernel did not refuse the changed memory/event boundary: " + control["label"])
+            lean_failure_message(process, "original kernel did not refuse the changed memory/event boundary: " + control["label"]))
         result["negative_controls"].append({k: v for k, v in control.items() if k != "source"} |
             {"proof": fact, "process": process_fact, "observed_error_lines": errors,
              "original_kernel_rejected_at_changed_boundary": True,

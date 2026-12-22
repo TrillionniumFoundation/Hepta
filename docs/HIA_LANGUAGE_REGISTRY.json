@@ -564,6 +564,349 @@
       "whole_native_delivery_qualified": false
     }
   },
+  "capability_layers": {
+    "backend": {
+      "aarch64-direct": {
+        "backend_refinement_proved": false,
+        "direct_machine_code": true,
+        "external_linker_kinds": [],
+        "format": "ELF64",
+        "isa": "AArch64",
+        "kinds": [
+          "object"
+        ],
+        "native_execution_qualified": false,
+        "target": "aarch64-unknown-linux-gnu",
+        "whole_native_delivery_qualified": false
+      },
+      "android-arm64-scalar-object-hosted": {
+        "backend_refinement_proved": false,
+        "direct_machine_code": true,
+        "external_linker_kinds": [],
+        "format": "ELF64",
+        "isa": "AArch64",
+        "kinds": [
+          "object"
+        ],
+        "native_execution_qualified": false,
+        "target": "aarch64-linux-android",
+        "whole_native_delivery_qualified": false
+      },
+      "complete-pipeline-source-object": {
+        "backend_refinement_proved": false,
+        "direct_machine_code": true,
+        "external_linker_kinds": [],
+        "format": "ELF64",
+        "isa": "x86-64",
+        "kinds": [
+          "object"
+        ],
+        "native_execution_qualified": false,
+        "target": "x86_64-unknown-linux-gnu",
+        "whole_native_delivery_qualified": false
+      },
+      "macos-arm64-scalar-object-hosted": {
+        "backend_refinement_proved": false,
+        "direct_machine_code": true,
+        "external_linker_kinds": [],
+        "format": "MACHO64",
+        "isa": "AArch64",
+        "kinds": [
+          "object"
+        ],
+        "native_execution_qualified": false,
+        "target": "arm64-apple-macos13",
+        "whole_native_delivery_qualified": false
+      },
+      "native": {
+        "backend_refinement_proved": false,
+        "direct_machine_code": true,
+        "external_linker_kinds": [
+          "shared"
+        ],
+        "format": "ELF64",
+        "isa": "x86-64",
+        "kinds": [
+          "object",
+          "shared"
+        ],
+        "native_execution_qualified": false,
+        "target": "x86_64-unknown-linux-gnu",
+        "whole_native_delivery_qualified": false
+      },
+      "selfhost": {
+        "backend_refinement_proved": false,
+        "direct_machine_code": true,
+        "external_linker_kinds": [],
+        "format": "ELF64",
+        "isa": "x86-64",
+        "kinds": [
+          "object"
+        ],
+        "native_execution_qualified": false,
+        "target": "x86_64-unknown-linux-gnu",
+        "whole_native_delivery_qualified": false
+      }
+    },
+    "compiler": {
+      "aarch64-direct": {
+        "assembly_core_schemas": [
+          "hepta.hia.program.v6",
+          "hepta.hia.program.v7",
+          "hepta.hia.program.v8"
+        ],
+        "compiler_host": null,
+        "core_schemas": [
+          "hepta.hia.program.v1",
+          "hepta.hia.program.v2",
+          "hepta.hia.program.v3",
+          "hepta.hia.program.v4",
+          "hepta.hia.program.v5",
+          "hepta.hia.program.v6",
+          "hepta.hia.program.v7",
+          "hepta.hia.program.v8"
+        ],
+        "hosted_admission_and_publication": true,
+        "producer": "hosted-python",
+        "profile": "hepta.hia.program.direct-linux-aarch64-main-reference.v1",
+        "required_api_options": [],
+        "scope_reference": "#/build_profiles/aarch64-direct",
+        "self_hosted_compiler": false,
+        "whole_language_self_hosted": false
+      },
+      "android-arm64-scalar-object-hosted": {
+        "assembly_core_schemas": [
+          "hepta.hia.program.v8"
+        ],
+        "compiler_host": null,
+        "core_schemas": [
+          "hepta.hia.program.v8"
+        ],
+        "hosted_admission_and_publication": true,
+        "producer": "hosted-python",
+        "profile": "hepta.hia.program.android-arm64-scalar-object-hosted.v1",
+        "required_api_options": [],
+        "scope_reference": "#/build_profiles/android-arm64-scalar-object-hosted",
+        "self_hosted_compiler": false,
+        "whole_language_self_hosted": false
+      },
+      "complete-pipeline-source-object": {
+        "assembly_core_schemas": [
+          "hepta.hia.program.v8"
+        ],
+        "compiler_host": "Linux x86-64 LP64",
+        "core_schemas": [
+          "hepta.hia.program.v8"
+        ],
+        "hosted_admission_and_publication": true,
+        "producer": "hia-native-complete-pipeline",
+        "profile": "hepta.hia.core.complete-pipeline-source-object.v1",
+        "required_api_options": [
+          "manifest",
+          "manifest_sha256"
+        ],
+        "scope_reference": "#/build_profiles/complete-pipeline-source-object",
+        "self_hosted_compiler": true,
+        "whole_language_self_hosted": false
+      },
+      "macos-arm64-scalar-object-hosted": {
+        "assembly_core_schemas": [
+          "hepta.hia.program.v8"
+        ],
+        "compiler_host": null,
+        "core_schemas": [
+          "hepta.hia.program.v8"
+        ],
+        "hosted_admission_and_publication": true,
+        "producer": "hosted-python",
+        "profile": "hepta.hia.program.macos-arm64-scalar-object-hosted.v1",
+        "required_api_options": [],
+        "scope_reference": "#/build_profiles/macos-arm64-scalar-object-hosted",
+        "self_hosted_compiler": false,
+        "whole_language_self_hosted": false
+      },
+      "native": {
+        "assembly_core_schemas": [
+          "hepta.hia.program.v6",
+          "hepta.hia.program.v7",
+          "hepta.hia.program.v8",
+          "hepta.hia.program.v9"
+        ],
+        "compiler_host": null,
+        "core_schemas": [
+          "hepta.hia.program.v1",
+          "hepta.hia.program.v2",
+          "hepta.hia.program.v3",
+          "hepta.hia.program.v4",
+          "hepta.hia.program.v5",
+          "hepta.hia.program.v6",
+          "hepta.hia.program.v7",
+          "hepta.hia.program.v8",
+          "hepta.hia.program.v9"
+        ],
+        "hosted_admission_and_publication": true,
+        "producer": "hosted-python",
+        "profile": "hepta.hia.program.direct-linux-x86_64.v1",
+        "required_api_options": [],
+        "scope_reference": "#/build_profiles/native",
+        "self_hosted_compiler": false,
+        "whole_language_self_hosted": false
+      },
+      "selfhost": {
+        "assembly_core_schemas": [
+          "hepta.hia.program.v8",
+          "hepta.hia.program.v9"
+        ],
+        "compiler_host": "Linux x86-64 LP64",
+        "core_schemas": [
+          "hepta.hia.program.v8",
+          "hepta.hia.program.v9"
+        ],
+        "hosted_admission_and_publication": true,
+        "producer": "hia-native",
+        "profile": "hepta.hia.program.selfhost-elf-linux-x86_64.v1",
+        "required_api_options": [
+          "manifest",
+          "manifest_sha256"
+        ],
+        "scope_reference": "#/build_profiles/selfhost",
+        "self_hosted_compiler": true,
+        "whole_language_self_hosted": false
+      }
+    },
+    "frontend": {
+      "assembly": {
+        "api": "hepta.hia_agent_assembly.assemble_program_with_map",
+        "canonical_output_format": "hia-asm.v1",
+        "core_schemas": [
+          "hepta.hia.program.v6",
+          "hepta.hia.program.v7",
+          "hepta.hia.program.v8",
+          "hepta.hia.program.v9"
+        ],
+        "native_compiler_text_contract": "canonical hia-asm.v1 after public frontend admission",
+        "parser_owner": "hosted-python",
+        "source_formats": [
+          "hia-asm.v1",
+          "hia-asm.v2"
+        ]
+      },
+      "core_json": {
+        "admission_api": "hepta.hia_program.verify_program",
+        "composite_schemas": [
+          "hepta.hia.composite.v1",
+          "hepta.hia.composite.v2",
+          "hepta.hia.composite.v3",
+          "hepta.hia.composite.v4"
+        ],
+        "primitive_core_schemas": [
+          "hepta.hia.program.v1",
+          "hepta.hia.program.v2",
+          "hepta.hia.program.v3",
+          "hepta.hia.program.v4",
+          "hepta.hia.program.v5",
+          "hepta.hia.program.v6",
+          "hepta.hia.program.v7",
+          "hepta.hia.program.v8",
+          "hepta.hia.program.v9"
+        ],
+        "source_formats": [
+          "core-json"
+        ]
+      },
+      "module_interfaces": {
+        "MCP_available": false,
+        "build_api": "hepta.hia_core_api.build_module_workspace",
+        "core_schemas": [
+          "hepta.hia.program.v1",
+          "hepta.hia.program.v2",
+          "hepta.hia.program.v3",
+          "hepta.hia.program.v4",
+          "hepta.hia.program.v5",
+          "hepta.hia.program.v6",
+          "hepta.hia.program.v7",
+          "hepta.hia.program.v8",
+          "hepta.hia.program.v9"
+        ],
+        "interface_schema": "hepta.hia.module-interface.v1",
+        "link_api": "hepta.hia_core_api.link_module_workspace",
+        "targets": [
+          "x86_64-unknown-linux-gnu"
+        ],
+        "workspace_schema": "hepta.hia.module-workspace.v1"
+      },
+      "native_stdio": {
+        "build_api": "tools.build_hia_agent_stdio.build",
+        "commands": [
+          "assemble",
+          "check-assembly"
+        ],
+        "core_schemas": [
+          "hepta.hia.program.v8",
+          "hepta.hia.program.v9"
+        ],
+        "default_mcp_selected": false,
+        "expanded_bytes_max": 1048576,
+        "frame_magic": "HIAAGNT2",
+        "host": "linux-x86_64",
+        "image_count": 4,
+        "installed_worker_handler": false,
+        "lowering": "explicit v2 conveniences to v1; no inferred semantics",
+        "parser_owner": "hia-native-separate-image",
+        "profile": "hepta.hia.assembly-v2-native.v1",
+        "runtime_python_required": false,
+        "selection": "explicit source build with completed matching cold receipt",
+        "semantic_admission": "mandatory bounded primitive v8/v9 native compiler",
+        "source": "examples/hia_bootstrap/assembly_v2_frontend.hepta",
+        "source_bytes_max": 1048576,
+        "source_formats": [
+          "hia-asm.v1",
+          "hia-asm.v2"
+        ],
+        "source_tree_build_required": true,
+        "v1_path": "unchanged bytes to existing native compiler",
+        "v2_line_bytes_max": 16384,
+        "v2_lines_max": 16384,
+        "v2_text": "valid UTF-8; no BOM or unsupported controls",
+        "v2_whitespace": "ASCII space/tab and LF/CRLF",
+        "whole_native_delivery_qualified": false
+      }
+    },
+    "machine_plans": {
+      "arm_register_plans_supported": false,
+      "core_changes_implied": false,
+      "schemas": [
+        "hepta.hia.agent.block-layout.v1",
+        "hepta.hia.agent.machine-plan.v2",
+        "hepta.hia.agent.machine-plan.v3",
+        "hepta.hia.agent.machine-plan.v4"
+      ],
+      "selector": "explicit machine_plan build option",
+      "separate_from_portable_core": true,
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    "proof": {
+      "execution_authority_granted": false,
+      "machine_profiles": [
+        {
+          "artifact_profile": "hia.safe-core.unsigned-straight-line-acyclic-calls.supplied-elf.x86_64.v1",
+          "core_schemas": [
+            "hepta.hia.program.v8",
+            "hepta.hia.program.v9"
+          ],
+          "details_reference": "#/machine_proof_profiles/0",
+          "subject": "complete exported invocation; no reusable external callee contract"
+        }
+      ],
+      "optimization_profiles_reference": "#/optimization_profiles",
+      "schema_implies_proof": false,
+      "scope": "only the separately listed checker profiles and their exact subjects",
+      "selected_agent_profiles": "issued manifest profile_manifests.validation and validation_*"
+    },
+    "registry_grants_execution": false,
+    "schema": "hepta.hia.capability-layers.v1",
+    "selection": "registry availability; read the issued manifest for the selected service"
+  },
   "grammar": {
     "accepted_headers": [
       "hia-asm.v1",
@@ -887,6 +1230,12 @@
   ],
   "mcp": {
     "active_profile_selection": "read the issued hia_describe manifest",
+    "candidate_import_formats": [
+      "hia-asm.v1",
+      "hia-asm.v2",
+      "core-json",
+      "core-workspace-json.v1"
+    ],
     "catalog_schema": "hepta.hia.agent-native-tool-catalog.v1",
     "catalog_sha256": "28673df88e8a1af7403b68c200f6c39df3f63bc9b3b491e349db07326395be2f",
     "schema_projection": "hepta.hia_language_registry.mcp_schema_projection",
@@ -1251,7 +1600,7 @@
       "word_memory": "complete unsigned-u64 bounds, endian byte relation and atomic failed stores replayed"
     }
   ],
-  "registry_sha256": "88d352d80aeccc04cfe3ca2a3e1eb154b0092d26a6b1c1a9ea4c4c29e6ddcc01",
+  "registry_sha256": "d5854844699f98b679978638f5b551910e72ac125817caae1056e2a24a8d9c10",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",

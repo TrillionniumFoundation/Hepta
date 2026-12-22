@@ -25,6 +25,8 @@ EXPECTED_CAPABILITY = {
     'input':'primitive-v8-v9-Core-JSON','input_bytes_max':8388608,
     'core_schemas':['hepta.hia.program.v8','hepta.hia.program.v9'],
     'assembly_input':'hia-asm.v1','assembly_input_bytes_max':1048576,
+    'assembly_inputs':['hia-asm.v1','hia-asm.v2'],
+    'assembly_v2_frontend':'hia-native-bounded-syntax-expansion',
     'compiler_bytes_max':1048576,'program_nodes_max':1048576,'json_depth_max':128,
     'target':'linux-x86_64','runtime_python_required':False,
     'edit_and_persistence_implemented':False,'whole_native_delivery_qualified':False,
@@ -37,7 +39,8 @@ def cap_bytes(profile=0):
                        sort_keys=True,separators=(',',':'))+'\n').encode()
 
 
-def vm_window(path, payload, *, workspace=b'', capacity=1, start=0, count=1):
+def vm_window(path, payload, *, workspace=b'', capacity=1, start=0, count=1,
+              schema='hepta.hia.program.v8'):
     """Hand-written owned-buffer observation; all views/owners are discharged."""
     from tools.hia_selfhost_bulk import Body
     body,owners,views=Body(0),[],[]
@@ -57,7 +60,7 @@ def vm_window(path, payload, *, workspace=b'', capacity=1, start=0, count=1):
             for i in range(start,start+count)]
     for view in views:body.effect('loan.end',[view])
     for owner in owners:body.effect('owner.drop',[owner])
-    text=('hia-asm.v1 hepta.hia.program.v8 agent_reference\nfn observe() -> (u32'
+    text=('hia-asm.v1 '+schema+' agent_reference\nfn observe() -> (u32'
           +',u8'*count+') effects(alloc,read,write,trap) entry(b0)\nblock b0()\n'
           +body.text()+'  ret('+','.join([result,*values])+')\nend\n'
           +path.read_text().split('\n',1)[1])
@@ -122,22 +125,23 @@ def dispatcher_reference():
         assert result==0xfffffffd and raw==b'\xa5'
 
 
-def packed_reference(dispatch=b'\xc3',frontend=b'\xc3',compiler=b'\xc3',profile=0):
+def packed_reference(dispatch=b'\xc3',frontend=b'\xc3',assembly_frontend=b'\xc3',compiler=b'\xc3',profile=0):
     prefix,holes=template()
-    raw=bytearray(prefix+dispatch+frontend+compiler)
+    raw=bytearray(prefix+dispatch+frontend+assembly_frontend+compiler)
     struct.pack_into('<QQ',raw,96,len(raw),len(raw))
     for name in ('profile_dispatch_initial','profile_dispatch_verified','profile_dispatch_assembly','profile_frontend'):
         struct.pack_into('<I',raw,holes[name],profile)
     for name,position in [('dispatch_initial',len(prefix)),('dispatch_verified',len(prefix)),
                           ('dispatch_assembly',len(prefix)),
                           ('frontend',len(prefix)+len(dispatch)),
-                          ('compiler',len(prefix)+len(dispatch)+len(frontend))]:
+                          ('assembly_frontend',len(prefix)+len(dispatch)+len(frontend)),
+                          ('compiler',len(prefix)+len(dispatch)+len(frontend)+len(assembly_frontend))]:
         struct.pack_into('<i',raw,holes[name],position-holes[name]-4)
     return bytes(raw)
 
 
 def packer_reference():
-    frame=struct.pack('<5Q',MAGIC,1,1,1,2)+b'\xc3'*3
+    frame=struct.pack('<6Q',MAGIC,1,1,1,1,2)+b'\xc3'*4
     expected=packed_reference(profile=2)
     assert expected[:16]==b'\x7fELF\x02\x01\x01'+bytes(9)
     assert struct.unpack_from('<HHIQQ',expected,16)==(2,62,1,0x4000b0,64)
@@ -148,7 +152,8 @@ def packer_reference():
         result,raw=vm_window(PACKER,frame,capacity=len(expected)+1,start=start,count=count)
         assert result==len(expected) and raw==(expected+b'\xa5')[start:start+count],(start,result)
     for source,capacity,status in [(frame[:-1],4,0xffffffff),(frame,4,0xfffffffe),
-                                   (struct.pack('<5Q',MAGIC,1,1,1,3)+b'\xc3'*3,4,0xffffffff)]:
+                                   (struct.pack('<6Q',MAGIC,1,1,1,1,3)+b'\xc3'*4,4,0xffffffff),
+                                   (struct.pack('<5Q',int.from_bytes(b'HIAAGNT1','little'),1,1,1,2)+b'\xc3'*3,4,0xffffffff)]:
         result,raw=vm_window(PACKER,source,capacity=capacity,count=capacity)
         assert result==status and raw==b'\xa5'*capacity
 

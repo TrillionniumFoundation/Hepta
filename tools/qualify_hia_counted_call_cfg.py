@@ -23,7 +23,7 @@ from tools.qualify_hia_capability_call_cfg_trace import (
     CASES, SOURCE_FILES as RESOURCE_SOURCES, theorem_dependencies as resource_dependencies,
 )
 from tools.qualify_hia_capability_trace import (
-    file_digest, write_json, checkout_identity, support_identity, run_lean, ALLOWED_AXIOMS,
+    file_digest, write_json, checkout_identity, support_identity, run_lean, ALLOWED_AXIOMS, lean_failure_message,
 )
 
 SOURCE_FILES = tuple(sorted(set(RESOURCE_SOURCES) | {
@@ -57,6 +57,7 @@ LIMITS = [
     "Selected resource/heap Step and arbitrary Walk preservation are parameterized mathematical theorems. Their finite VM witnesses do not prove the Python extractor/evaluator, general heap refinement, traps, chains, external resource entries, native memory or an ABI.",
     "The same twelve original observations also bind every buffer.load/store event to its existing Complete scalar environments, actual Option-valued resource slots and exact physical Walk action index. Kernel-checked ordered coverage excludes omitted byte events; source/event extraction remains an implementation trust boundary.",
     "The complete same-run sources are checked through freshly compiled source-bound modules. Every original declaration and axiom query is retained, each finite case shares one 60-second/one-MiB allowance, and all cold-model cost counts toward the unchanged 900-second whole gate.",
+    "The byte-identical closed counted prefix of local refusal sources is kernel-checked and compiled once per run. Each complete original source, prefix/module hash, unchanged suffix and original error line is retained; no persistent compiled cache supplies admission. Prefix compilation counts toward the same whole-gate budget.",
     "The model permits input counts below 2^64; real evaluator policy caps can refuse a large count before normal completion.",
     "General heap-byte correspondence, traps, call-frame capacity, wall time, native ABI and whole Python/runtime refinement remain separate obligations.",
     "This receipt grants no execution, adoption, installation or deployment authority.",
@@ -77,6 +78,31 @@ def retained_inventory(output, retained):
     for path, expected in retained.items():
         require(path.read_bytes() == expected, "retained qualification evidence changed: " + path.name)
     return {str(path.relative_to(output)): identity(expected) for path, expected in retained.items()}
+
+
+def kernel_process_timings(output, retained):
+    """Retain process diagnostics without counting duplicate evidence copies."""
+    rows, seen = [], set()
+    for path, raw in retained.items():
+        if path.suffix != ".json":
+            continue
+        value = json.loads(raw)
+        if not isinstance(value, dict) or "command" not in value or "elapsed_seconds" not in value:
+            continue
+        command = json.dumps(value["command"], sort_keys=True)
+        if command in seen:
+            continue
+        seen.add(command)
+        rows.append({"evidence": str(path.relative_to(output)),
+            "phase": value.get("phase", str(path.parent.relative_to(output))),
+            "elapsed_seconds": value["elapsed_seconds"], "kernel_seconds": value.get("kernel_seconds"),
+            "kernel_threads": value.get("kernel_threads"),
+            "returncode": value.get("returncode"), "raw_returncode": value.get("raw_returncode"),
+            "raw_returncode_recorded": "raw_returncode" in value,
+            "timed_out": value.get("timed_out"), "timeout_reason": value.get("timeout_reason"),
+            "whole_gate_seconds_remaining_at_start": value.get("whole_gate_seconds_remaining_at_start"),
+            "deadline_constraint": value.get("deadline_constraint")})
+    return rows
 
 
 def dependencies(log, *, prefix="HiaActualCountedLoopControl", expected=THEOREMS):
@@ -151,6 +177,7 @@ def qualify(lean, output_directory, *, expected_head=None):
             "python_implementation_refinement_proved": False, "heap_or_allocation_success_proved": False,
             "native_execution_or_wall_time_proved": False, "receipt_authorizes_execution": False}}
     write_json(output / "report.json", report)
+    retained = {}
     try:
         selected_reference_checker()
         sources = {name: file_digest(ROOT / name) for name in SOURCE_FILES}
@@ -160,7 +187,6 @@ def qualify(lean, output_directory, *, expected_head=None):
         binary = file_digest(executable)
         require(binary == lock["lean_binary_sha256"], "counted profile requires the pinned Lean binary")
         support = support_identity(executable)
-        retained = {}
         retain_json(output / "lean-support-files.json", support, retained)
         report.update(source_identity=sources, source_checkout=checkout,
             lean={"path": str(executable), "binary_sha256": binary, "support_files": len(support),
@@ -187,7 +213,8 @@ def qualify(lean, output_directory, *, expected_head=None):
             process_identity = retain_json(directory / "process.json", process, retained)
             retain_bytes(directory / "stdout.txt", process["stdout"].encode("utf-8"), retained)
             retain_bytes(directory / "stderr.txt", process["stderr"].encode("utf-8"), retained)
-            require(process["returncode"] == 0 and not process["timed_out"], "Lean rejected counted control/resource proof")
+            require(process["returncode"] == 0 and not process["timed_out"],
+                    lean_failure_message(process, "Lean rejected counted control/resource proof"))
             log = process["stdout"] + process["stderr"]
             report["cases"].append({"source": identity(raw), "function": observation["resource_trace"]["function"],
                 "ticks": observation["ticks"], "resource_theorems": resource_dependencies(log),
@@ -214,7 +241,8 @@ def qualify(lean, output_directory, *, expected_head=None):
         stop = next(i for i, line in enumerate(lines, 1) if line.startswith("theorem step_bounded "))
         error_lines = [int(line) for line in re.findall(r":(\d+):\d+: error:", process["stdout"] + process["stderr"])]
         require(process["returncode"] not in (None, 0) and not process["timed_out"]
-                and any(start <= line < stop for line in error_lines), "broken decrement was not rejected at step_rank")
+                and any(start <= line < stop for line in error_lines),
+                lean_failure_message(process, "broken decrement was not rejected at step_rank"))
         report["broken_decrement"] = {"proof": mutation_identity, "process": mutation_process_identity,
             "step_rank_lines": {"start_inclusive": start, "stop_exclusive": stop},
             "observed_error_lines": error_lines, "rejected_at_step_rank": True}
@@ -241,7 +269,7 @@ def qualify(lean, output_directory, *, expected_head=None):
             r":(\d+):\d+: error:", binding_process["stdout"] + binding_process["stderr"])]
         require(binding_process["returncode"] not in (None, 0) and not binding_process["timed_out"]
                 and any(binding_start <= line < binding_stop for line in binding_errors),
-                "unchanged-counter backedge was not rejected at the reflected binding obligation")
+                lean_failure_message(binding_process, "unchanged-counter backedge was not rejected at the reflected binding obligation"))
         report["broken_backedge_binding"] = {"proof": binding_identity, "process": binding_process_identity,
             "binding_obligation_lines": {"start_inclusive": binding_start, "stop_exclusive": binding_stop},
             "observed_error_lines": binding_errors, "rejected_at_binding_obligation": True}
@@ -259,7 +287,7 @@ def qualify(lean, output_directory, *, expected_head=None):
             r":(\d+):\d+: error:", witness_process["stdout"] + witness_process["stderr"])]
         require(witness_process["returncode"] not in (None, 0) and not witness_process["timed_out"]
                 and witness_line + 1 in witness_errors,
-                "unchanged observed counter was not rejected at its actual finite witness")
+                lean_failure_message(witness_process, "unchanged observed counter was not rejected at its actual finite witness"))
         report["broken_observed_counter"] = {"proof": witness_identity, "process": witness_process_identity,
             "witness_line": witness_line + 1, "observed_error_lines": witness_errors,
             "rejected_at_finite_witness": True}
@@ -284,7 +312,7 @@ def qualify(lean, output_directory, *, expected_head=None):
             r":(\d+):\d+: error:", execution_process["stdout"] + execution_process["stderr"])]
         require(execution_process["returncode"] not in (None, 0) and not execution_process["timed_out"]
                 and execution_line + 1 in execution_errors,
-                "wrong observed tick total was not rejected at its actual execution witness")
+                lean_failure_message(execution_process, "wrong observed tick total was not rejected at its actual execution witness"))
         report["broken_observed_ticks"] = {"proof": execution_identity, "process": execution_process_identity,
             "witness_line": execution_line + 1, "observed_error_lines": execution_errors,
             "original_observed_ticks": actual_ticks, "changed_ticks": actual_ticks + 1,
@@ -309,7 +337,7 @@ def qualify(lean, output_directory, *, expected_head=None):
             r":(\d+):\d+: error:", leaf_process["stdout"] + leaf_process["stderr"])]
         require(leaf_process["returncode"] not in (None, 0) and not leaf_process["timed_out"]
                 and any(leaf_start <= line < leaf_stop for line in leaf_errors),
-                "changed leaf operation cost was not rejected at the actual metered cost obligation")
+                lean_failure_message(leaf_process, "changed leaf operation cost was not rejected at the actual metered cost obligation"))
         report["broken_metered_leaf_cost"] = {"proof": leaf_identity, "process": leaf_process_identity,
             "cost_obligation_lines": {"start_inclusive": leaf_start, "stop_exclusive": leaf_stop},
             "observed_error_lines": leaf_errors, "rejected_at_metered_cost_obligation": True}
@@ -329,7 +357,7 @@ def qualify(lean, output_directory, *, expected_head=None):
             r":(\d+):\d+: error:", range_process["stdout"] + range_process["stderr"])]
         require(range_process["returncode"] not in (None, 0) and not range_process["timed_out"]
                 and any(range_start <= line < range_stop for line in range_errors),
-                "out-of-range wrapping subtraction was not refused at the original range counterexample")
+                lean_failure_message(range_process, "out-of-range wrapping subtraction was not refused at the original range counterexample"))
         report["broken_metered_input_range"] = {"proof": range_identity, "process": range_process_identity,
             "range_obligation_lines": {"start_inclusive": range_start, "stop_exclusive": range_stop},
             "observed_error_lines": range_errors, "rejected_at_range_counterexample": True}
@@ -378,9 +406,12 @@ def qualify(lean, output_directory, *, expected_head=None):
                       broken_metered_input_range_rejected_at_counterexample=True)
     except Exception as error:
         report.update(status="failed", elapsed_seconds=time.monotonic() - started,
+                      kernel_process_timings=kernel_process_timings(output, retained),
+                      whole_gate_deadline_exhausted=time.monotonic() > overall_deadline,
                       error={"type": type(error).__name__, "message": str(error)})
         write_json(output / "report.json", report)
         raise
+    report["kernel_process_timings"] = kernel_process_timings(output, retained)
     write_json(output / "report.json", report)
     return report
 

@@ -1,4 +1,5 @@
 """CLI and Agent discovery agree with the implementation declarations."""
+from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -13,6 +14,8 @@ from hepta.hia_language_registry import language_registry, mcp_schema_projection
 from hepta.hia_module_interface import module_interface_profile
 from hepta.hia_optimization import optimization_profiles
 from hepta.hia_routes import route_inventory
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class LanguageRegistryTests(unittest.TestCase):
@@ -36,6 +39,128 @@ class LanguageRegistryTests(unittest.TestCase):
         self.assertEqual(len(projected["tools"]), 12)
         projected["tools"].clear()
         self.assertEqual(len(mcp_schema_projection()["tools"]), 12)
+
+    def test_assembly_catalog_drift_refuses_discovery(self):
+        original = mcp_schema_projection()
+        for added in (False, True):
+            projection = deepcopy(original)
+            tool = next(row for row in projection["tools"] if row["name"] == "hia_candidate")
+            formats = tool["inputSchema"]["properties"]["change"]["oneOf"][0]["properties"]["format"]["enum"]
+            if added:
+                formats.append("hia-asm.v999")
+            else:
+                formats.remove("hia-asm.v2")
+            with self.subTest(added=added), patch(
+                    "hepta.hia_language_registry.mcp_schema_projection", return_value=projection):
+                with self.assertRaisesRegex(RuntimeError, "public assembly formats differ"):
+                    language_registry()
+
+    def test_layers_preserve_frontend_compiler_and_target_boundaries(self):
+        from hepta.hia_agent_assembly import assemble_program, render_assembly
+        from hepta.hia_assembly_native_profile import native_assembly_frontend_profile
+        source = ("hia-asm.v2 hepta.hia.program.v9 source_version\n"
+                  "fn identity(value:u8) -> (u8) effects() entry(start)\n"
+                  "block start(*)\nret(value)\nend\n")
+        canonical = render_assembly(assemble_program(source))
+        self.assertTrue(canonical.startswith("hia-asm.v1 hepta.hia.program.v9 "))
+        registry = language_registry()
+        layers = registry["capability_layers"]
+        self.assertIn("hia-asm.v2", layers["frontend"]["assembly"]["source_formats"])
+        self.assertEqual(layers["frontend"]["assembly"]["canonical_output_format"], "hia-asm.v1")
+        self.assertEqual(layers["frontend"]["native_stdio"], native_assembly_frontend_profile())
+        self.assertFalse(layers["frontend"]["native_stdio"]["default_mcp_selected"])
+        self.assertFalse(layers["frontend"]["native_stdio"]["installed_worker_handler"])
+        self.assertEqual(layers["compiler"]["selfhost"]["core_schemas"],
+                         registry["build_profiles"]["selfhost"]["core_schemas"])
+        self.assertTrue(layers["compiler"]["selfhost"]["hosted_admission_and_publication"])
+        self.assertFalse(layers["frontend"]["module_interfaces"]["MCP_available"])
+        self.assertFalse(layers["machine_plans"]["arm_register_plans_supported"])
+        for name, row in layers["backend"].items():
+            self.assertFalse(row["native_execution_qualified"], name)
+            self.assertFalse(row["backend_refinement_proved"], name)
+            if row["isa"] == "AArch64":
+                self.assertEqual(row["kinds"], ["object"])
+        proof = layers["proof"]["machine_profiles"][0]
+        self.assertEqual(proof["core_schemas"], registry["machine_proof_profiles"][0]["scope"]["core_schemas"])
+        self.assertFalse(layers["proof"]["schema_implies_proof"])
+
+    def test_selected_manifest_matches_real_default_and_arm_tool_boundaries(self):
+        from hepta.hia_hosted_scalar_producer import (
+            ANDROID_PROFILE, MACOS_PROFILE, hosted_scalar_producer_scope)
+        from hepta.hia_agent_store import AgentRejected
+        from tests.test_hia_agent_tool_discovery import DiscoveredClient
+        with tempfile.TemporaryDirectory(prefix="hia-selected-capabilities-") as folder:
+            for index, selected in enumerate((None, MACOS_PROFILE, ANDROID_PROFILE)):
+                with self.subTest(selected=selected), hosted_scalar_producer_scope(selected), \
+                     patch("subprocess.Popen", side_effect=AssertionError("discovery launched a process")):
+                    service = HIAAgentService(Path(folder) / str(index))
+                    try:
+                        client = DiscoveredClient(service.call, page_bytes=8192)
+                        manifest = client.manifest
+                        self.assertEqual(manifest["schema"], "hepta.hia.agent.manifest.v1")
+                        selected_caps = manifest["selected_capabilities"]
+                        self.assertFalse(selected_caps["frontend"]["native_stdio_frontend_selected"])
+                        for name in ("compiler", "backend"):
+                            self.assertEqual(selected_caps[name]["profile"], manifest["profiles"][name])
+                            self.assertEqual(selected_caps[name]["manifest"], manifest["profile_manifests"][name])
+                        backend = json.loads(client.read(manifest["profile_manifests"]["backend"]))
+                        self.assertEqual(selected_caps["backend"]["core_schemas"], backend["core_schemas"])
+                        for name, proof in selected_caps["proof"].items():
+                            actual = json.loads(client.read(proof["manifest"]))
+                            actual.pop("implementation", None)
+                            actual.pop("catalog_sha256", None)
+                            self.assertEqual(proof["declaration"], actual)
+                        self.assertEqual(selected_caps["execution"]["selected_profile_permits_target_execution"],
+                                         selected is None)
+                        self.assertFalse(selected_caps["execution"]["execution_authority_granted"])
+                        if selected is not None:
+                            self.assertEqual(selected_caps["backend"]["output_kinds"], ["object"])
+                            self.assertEqual(selected_caps["backend"]["machine_plan_schemas"], [])
+                            self.assertIsNone(selected_caps["backend"]["machine_plan_target"])
+                            self.assertEqual(selected_caps["proof"]["validation"]["declaration"]["supported_claims"],
+                                             ["core_admission"])
+                            observed = client.call("hia_slot_status", client.arguments(target_slot="uncreated"))["result"]
+                            self.assertFalse(observed["present"])
+                            self.assertFalse(observed["native_observation"]["execution_authority_granted"])
+                            with self.assertRaises(AgentRejected) as rejected:
+                                service.acquire_slot("uncreated")
+                            self.assertEqual(rejected.exception.code, "E_HIA_HOSTED_SCALAR_PROFILE")
+                    finally:
+                        service.close()
+
+    def test_generated_projection_and_current_capacity_are_fresh(self):
+        from tools.generate_hia_language_registry import outputs
+        for name, expected in outputs().items():
+            with self.subTest(path=name):
+                self.assertEqual((ROOT / name).read_text(encoding="utf-8"), expected,
+                                 "regenerate language/capacity projections after source changes")
+
+    def test_capacity_counts_current_source_and_preserves_surrounding_status(self):
+        from hepta.hia_program_selfhost import SOURCE_FILES, KEYWORD_COMPONENT_SOURCES
+        from tools.generate_hia_language_registry import (
+            CAPACITY_START, CAPACITY_END, update_compiler_capacity)
+        source = ("hia-asm.v1 hepta.hia.program.v8 sample\n"
+                  "fn identity(value:u8) -> (u8) effects() entry(start)\n"
+                  "block start(value:u8)\nret(value)\nend\n")
+        with tempfile.TemporaryDirectory(prefix="hia-capacity-source-") as folder:
+            root = Path(folder)
+            paths = (SOURCE_FILES[0], dict(KEYWORD_COMPONENT_SOURCES)["semantic"])
+            for name in paths:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(source, encoding="utf-8")
+            current = "before\n" + CAPACITY_START + "stale statistics" + CAPACITY_END + "\nafter\n"
+            first = update_compiler_capacity(current, root)
+            self.assertTrue(first.startswith("before\n"))
+            self.assertTrue(first.endswith("\nafter\n"))
+            self.assertIn("| 1 / 128 | 1 / 1,536 | 0 / 8,192 |", first)
+            (root / paths[0]).write_text(source.replace("ret(value)",
+                'unused:u8 = const() {"value":1}\nret(value)'), encoding="utf-8")
+            changed = update_compiler_capacity(first, root)
+            self.assertNotEqual(changed, first)
+            self.assertIn("| 1 / 128 | 1 / 1,536 | 1 / 8,192 |", changed)
+            with self.assertRaisesRegex(ValueError, "one compiler-capacity"):
+                update_compiler_capacity(current + CAPACITY_END, root)
 
     def test_actual_agent_describe_contains_exact_registry_bytes(self):
         with tempfile.TemporaryDirectory(prefix="hia-language-registry-") as folder:

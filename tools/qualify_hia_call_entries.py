@@ -6,7 +6,7 @@ from tools.hia_capability_trace import identity, require
 from tools import hia_counted_call_entries as entries
 from tools import qualify_hia_call_bindings as binding_controls
 from tools import hia_lean_module_replay as modules
-from tools.qualify_hia_capability_trace import run_lean
+from tools.qualify_hia_capability_trace import run_lean, lean_failure_message
 
 
 def positive_basis(source, observations, complete_manifest):
@@ -186,15 +186,17 @@ def original_module_error_lines(process, raw):
 
 
 def qualify_negatives(lean, directory, source, observations, complete_manifest, retained,
-                      *, cross_call_basis, retain_bytes, retain_json, dependencies, overall_deadline, kernel_modules):
+                      *, cross_call_basis, retain_bytes, retain_json, dependencies, overall_deadline,
+                      kernel_modules, kernel_prefix=None):
     directory.mkdir()
     proof, basis = positive_basis(source, observations, complete_manifest)
     path = directory / "entry-refusal-positive-basis.lean"
     proof_fact = retain_bytes(path, proof.encode(), retained)
     basis_fact = retain_json(directory / "entry-refusal-positive-basis.json", basis, retained)
-    process = run_lean(lean, path, deadline=overall_deadline)
+    process = kernel_prefix.check(path) if kernel_prefix else run_lean(lean, path, deadline=overall_deadline)
     process_fact = retain_json(directory / "entry-refusal-positive-basis-process.json", process, retained)
-    require(process["returncode"] == 0 and not process["timed_out"], "original kernel refused call-entry positive basis")
+    require(process["returncode"] == 0 and not process["timed_out"],
+            lean_failure_message(process, "original kernel refused call-entry positive basis"))
     log = process["stdout"] + process["stderr"]
     result = {"positive_basis": {"proof": proof_fact, "basis": basis_fact, "process": process_fact,
         "model_theorems": dependencies(log, prefix="HiaObservedCallEntries", expected=entries.MODEL_THEOREMS),
@@ -209,7 +211,7 @@ def qualify_negatives(lean, directory, source, observations, complete_manifest, 
             process = kernel_modules.check_case(path, append_audit=True)
             errors, locations = original_module_error_lines(process, path.read_bytes())
         else:
-            process = run_lean(lean, path, deadline=overall_deadline)
+            process = kernel_prefix.check(path) if kernel_prefix else run_lean(lean, path, deadline=overall_deadline)
             errors = [int(line) for line in re.findall(r":(\d+):\d+: error:", process["stdout"] + process["stderr"])]
             locations = []
         process_fact = retain_json(directory / (control["label"] + "-process.json"), process, retained)
@@ -223,7 +225,7 @@ def qualify_negatives(lean, directory, source, observations, complete_manifest, 
         require(process["returncode"] not in (None, 0) and not process["timed_out"] and errors and all(
             control["declaration_start"] <= line < control["declaration_stop_exclusive"] for line in errors)
             and semantic_refusal and not unrelated_failure,
-            "original kernel did not refuse changed call entry: " + control["label"])
+            lean_failure_message(process, "original kernel did not refuse changed call entry: " + control["label"]))
         result["negative_controls"].append({k: v for k, v in control.items() if k != "source"} |
             {"proof": fact, "process": process_fact, "observed_error_lines": errors,
              "replay_unit_error_locations": locations,

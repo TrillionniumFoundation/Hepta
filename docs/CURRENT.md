@@ -47,9 +47,16 @@ service.
 
 ### Compiler capacity and actual module behavior
 
-The classic monolithic compiler has **126 functions, 1,515 blocks and 8,141
-operations**, under per-image limits of 128 / 1,536 / 8,192. The keyword variant
-has 126 / 1,504 / 7,699. Those are per-image limits.
+<!-- BEGIN GENERATED HIA COMPILER CAPACITY -->
+This source inventory is generated from the current checked-in assembly; it is separate from the pinned historical execution observations below.
+
+| Source | Functions / limit | Blocks / limit | Operations / limit | Source SHA-256 |
+| --- | --- | --- | --- | --- |
+| [Classic compiler](../examples/hia_bootstrap/selfhost.hepta) | 126 / 128 | 1,520 / 1,536 | 8,057 / 8,192 | `30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35` |
+| [Keyword semantic compiler](../examples/hia_bootstrap/selfhost_keyword_core.hepta) | 126 / 128 | 1,509 / 1,536 | 7,615 / 8,192 | `d11de980c66837a99f2fd8328b7ba4ad505c31d08f0cab6a035e9b79cfd9a942` |
+
+Limits are per compiler image. Counts describe source capacity, not self-generation, compiler correctness or current installed qualification. Run `python tools/generate_hia_language_registry.py --check` to detect source/statistic drift.
+<!-- END GENERATED HIA COMPILER CAPACITY -->
 
 The [complete v5 compiler](../experiments/hia_compiler_modules_v5/README.md)
 retains all 126 original function bodies across four modules and reproduces the
@@ -140,9 +147,13 @@ published domains. Python generators, source admission/custody, process control,
 SQLite-backed state and Runtime transport still own material product behavior.
 
 Runtime's frozen compact native route registered 39 of its original 136 declared
-handlers, while the current Rust public tool surface has 137. The frozen native
-public HIA service remains an eleven-tool service; its existing ordinal 12 is
-resource reading. Adding a twelfth frontend route requires a coordinated service,
+handlers. These are historical snapshot counts, not a denominator for today's
+Rust public surface. Read the installed Runtime's tool discovery and its
+`hia/scripts/hia_native_compact_dispatch_registry.py --source .` registration
+report in that same Runtime checkout; source declarations, enabled tools and
+the frozen native subset are distinct inventories. The frozen native public HIA
+service remains an eleven-tool service; its existing ordinal 12 is resource
+reading. Adding a twelfth frontend route requires a coordinated service,
 SDK, schema, catalog and actual slot-observation owner upgrade. Source
 registration alone cannot activate that replacement.
 
