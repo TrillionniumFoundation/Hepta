@@ -46,8 +46,8 @@ CAPABILITIES = (
 AUTHOR_FILES = ("__init__.py", "qualify_entry.py")
 ENTRY_LAYOUT = {"prefix_bytes": 976, "pins": 824, "metadata": 952,
                 "holes": {"policy_hole": 428, "sha_hole": 797}}
-DEPENDENCY = {"commit": "11889f77e535b7c3dcab511726c649ded423d200",
-              "tree": "31559ea6c7a0029519b1e04611a703d8740865dc"}
+DEPENDENCY = {"commit": "09c160d340dfb22d5a37e307f4dbee1748cf02f6",
+              "tree": "53891d1dbe96f93a959501a536c0d21bb2f806c1"}
 
 
 def require(value, message):
@@ -57,11 +57,11 @@ def require(value, message):
 
 def capture_author():
     return {name: admission.pin(admission.capture(
-        HERE, name, owner.source_pin((HERE / name).read_bytes()))) for name in AUTHOR_FILES}
+        HERE, name, owner.source_pin(admission.read_regular(HERE / name)))) for name in AUTHOR_FILES}
 
 
 def load_inputs():
-    raw = (HERE / "SOURCE_PINS.json").read_bytes()
+    raw = admission.read_regular(HERE / "SOURCE_PINS.json")
     value = json.loads(raw, object_pairs_hook=admission.unique_object)
     require(value["core"] == {"commit": admission.CORE_COMMIT, "tree": admission.CORE_TREE}
             and value["historical"] == {"commit": admission.HISTORICAL_COMMIT,
@@ -160,7 +160,7 @@ def qualify(output, compiler):
         base, base_raw = admission.load_manifest()
         before = admission.capture_core(CORE_ROOT, base)
         compiler = Path(compiler).resolve(strict=True)
-        compiler_raw = compiler.read_bytes()
+        compiler_raw = admission.read_regular(compiler, max_bytes=current.B3_BYTES)
         require(admission.pin(compiler_raw) == {"bytes": current.B3_BYTES,
                                                "sha256": current.B3_SHA256},
                 "bound entry compiler differs from the exact Core7f B3")
@@ -406,7 +406,7 @@ def qualify(output, compiler):
         require(after == before and report["author_sources_after"] == authors
                 and load_inputs()[1:] == (manifest_raw, captured, dependencies)
                 and admission.load_manifest()[1] == base_raw
-                and compiler.read_bytes() == compiler_raw,
+                and admission.read_regular(compiler, max_bytes=current.B3_BYTES) == compiler_raw,
                 "bound entry construction source changed")
         for p, raw in captured.items():
             require(admission.capture(source_view, p, owner.source_pin(raw)) == raw,
