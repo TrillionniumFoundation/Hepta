@@ -457,6 +457,8 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
 
 def _native_assembly_selection():
     if 'HEPTA_HIA_ASSEMBLY_CORE_MANIFEST' not in os.environ:
+        from .hia_native_helpers import native_helpers_identity
+        native_helpers_identity()
         return None
     from .hia_assembly_core_native import selected_frontend
     selected = selected_frontend()
@@ -471,6 +473,8 @@ def _native_assembly_selection():
 
 def _native_assembly_renderer_selection():
     if 'HEPTA_HIA_ASSEMBLY_RENDERER_MANIFEST' not in os.environ:
+        from .hia_native_helpers import native_helpers_identity
+        native_helpers_identity()
         return None
     from .hia_assembly_renderer_native import selected_renderer
     selected = selected_renderer()

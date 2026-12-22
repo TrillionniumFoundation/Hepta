@@ -22,6 +22,8 @@ def installed_renderer(manifest_path: str) -> NativeAssemblyRenderer:
 def selected_renderer() -> NativeAssemblyRenderer | None:
     selected = os.environ.get(SELECTOR)
     if selected is None:
+        from .hia_native_helpers import native_helpers_identity
+        native_helpers_identity()
         return None
     if not selected:
         raise ValueError('native assembly renderer selector must not be empty')

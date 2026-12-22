@@ -14,6 +14,12 @@ the returned text and requires exact canonical Core equality. Both source and
 image custody are rechecked after that round trip. A native refusal does not
 fall back to the hosted renderer.
 
+The absence of a selector is checked against the active helper bundle before
+either public representation routing or direct helper selection returns an
+unselected result. Removing a previously bound parser or renderer selector
+therefore refuses the call, including in a legal single-helper bundle. A normal
+unselected call outside such a binding retains its hosted behavior.
+
 Selecting the parser and renderer together lets ordinary Agent discovery and
 candidate import use both HIA images. Source positions continue to come from
 the parser's native records. Registry discovery reports parser, renderer and

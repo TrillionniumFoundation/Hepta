@@ -50,7 +50,7 @@ class AssemblyRendererNativeTests(unittest.TestCase):
         cls.parser_image = parser.read_bytes()
 
     @contextmanager
-    def selected(self):
+    def selected(self, roles=('renderer', 'parser')):
         from hepta.hia_native_helpers import ABI, TARGET, SCHEMA as BUNDLE, native_helpers_scope
         from hepta.hia_assembly_core_native import SCHEMA as PARSER_SCHEMA, SELECTOR as PARSER_SELECTOR
         with tempfile.TemporaryDirectory(prefix='hia-assembly-presentation-pins-') as folder:
@@ -60,6 +60,8 @@ class AssemblyRendererNativeTests(unittest.TestCase):
                     ('renderer', SOURCE, self.image, SCHEMA, SELECTOR),
                     ('parser', ROOT/'examples/hia_bootstrap/assembly_core_frontend.hepta',
                      self.parser_image, PARSER_SCHEMA, PARSER_SELECTOR)):
+                if name not in roles:
+                    continue
                 (root/(name+'.bin')).write_bytes(image)
                 manifest = root/(name+'.json')
                 manifest.write_bytes(wire({'schema':schema,'source_sha256':sha256(source.read_bytes()).hexdigest(),
@@ -167,11 +169,37 @@ class AssemblyRendererNativeTests(unittest.TestCase):
 
     def test_unpinned_changed_and_wrong_round_trip_images_cannot_fall_back(self):
         core = assembly.assemble_program(V2)
+        from hepta.hia_assembly_core_native import SELECTOR as PARSER_SELECTOR, selected_frontend
+        from hepta.hia_assembly_renderer_native import selected_renderer
         for value, message in (('', 'must not be empty'),('/unread-renderer.json','pinned helper bundle')):
             with patch.dict(os.environ,{SELECTOR:value}), patch.object(assembly,
                     '_render_assembly_document',side_effect=AssertionError('host fallback')):
                 with self.assertRaisesRegex(ValueError,message):
                     assembly.render_assembly(core)
+        # Each helper is independently selectable. Removing its selector from
+        # an active bundle must fail before either hosted or native dispatch,
+        # including when no second selected helper can catch the stale scope.
+        routes = (
+            ('renderer', SELECTOR, lambda: assembly.render_assembly(core)),
+            ('renderer', SELECTOR, selected_renderer),
+            ('parser', PARSER_SELECTOR, lambda: assembly.assemble_program(V2)),
+            ('parser', PARSER_SELECTOR, lambda: assembly.assemble_program_with_map(V2)),
+            ('parser', PARSER_SELECTOR, selected_frontend),
+        )
+        for role, selector, route in routes:
+            with self.subTest(removed_selector=selector, route=route.__name__), self.selected((role,)):
+                self.assertIsNotNone(route())
+                with patch.dict(os.environ, {}), patch.object(assembly, '_parse_assembly_document',
+                        side_effect=AssertionError('host parser fallback after selector removal')), \
+                        patch.object(assembly, '_render_assembly_document',
+                        side_effect=AssertionError('host renderer fallback after selector removal')), \
+                        patch.object(NativeAssemblyCoreFrontend, 'render_with_positions',
+                        side_effect=AssertionError('native parser entered stale scope')), \
+                        patch.object(NativeAssemblyRenderer, 'render',
+                        side_effect=AssertionError('native renderer entered stale scope')):
+                    del os.environ[selector]
+                    with self.assertRaisesRegex(ValueError, 'selection changed'):
+                        route()
         original = NativeAssemblyRenderer.render
         def changed(renderer,raw,**kw):
             result = original(renderer,raw,**kw)
