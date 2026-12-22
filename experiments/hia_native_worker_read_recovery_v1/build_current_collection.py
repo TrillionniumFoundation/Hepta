@@ -16,6 +16,7 @@ import json
 import os
 from pathlib import Path
 import resource
+import stat
 import struct
 import subprocess
 import sys
@@ -161,13 +162,70 @@ def retain(path, report, primary, failures):
             raise admission.SourceRefused(detail) from errors[0][1]
 
 
+def system_tool_snapshot(path):
+    """Read an installed tool while preserving its actual stable hard-link count.
+
+    Only tool_identity calls this in the build. Source and fixture readers keep
+    their original single-link rule; no system object or link is modified.
+    """
+    path, descriptors, primary = Path(path), [], None
+    try:
+        directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        descriptors.append(directory)
+        named = os.stat(path.name, dir_fd=directory, follow_symlinks=False)
+        require(stat.S_ISREG(named.st_mode) and named.st_nlink > 0 and 0 < named.st_size <= 16 << 20,
+                'installed tool is not a bounded regular object')
+        fd = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
+                     dir_fd=directory)
+        descriptors.append(fd)
+        before = os.fstat(fd)
+        require(admission.identity(before) == admission.identity(named) and stat.S_ISREG(before.st_mode),
+                'installed tool changed before its descriptor was bound')
+        chunks, remaining = [], before.st_size + 1
+        while remaining:
+            chunk = os.read(fd, min(remaining, 1 << 20))
+            if not chunk:
+                break
+            chunks.append(chunk)
+            remaining -= len(chunk)
+        raw = b''.join(chunks)
+        after = os.fstat(fd)
+        named_after = os.stat(path.name, dir_fd=directory, follow_symlinks=False)
+        require(admission.identity(before) == admission.identity(after) == admission.identity(named_after)
+                and len(raw) == before.st_size, 'installed tool changed while reading')
+        identity = {'device': before.st_dev, 'inode': before.st_ino, 'mode': before.st_mode,
+                    'uid': before.st_uid, 'gid': before.st_gid, 'links': before.st_nlink,
+                    'bytes': before.st_size, 'mtime_ns': before.st_mtime_ns, 'ctime_ns': before.st_ctime_ns}
+        return raw, identity
+    except OSError as exc:
+        primary = admission.SourceRefused('installed tool snapshot failed: ' + str(exc))
+        raise primary from exc
+    except BaseException as exc:
+        primary = exc
+        raise
+    finally:
+        failures = []
+        for fd in reversed(descriptors):
+            try:
+                os.close(fd)
+            except BaseException as exc:
+                failures.append(exc)
+        if failures:
+            detail = 'installed tool descriptor cleanup: ' + '; '.join(map(repr, failures))
+            if primary is not None:
+                primary.add_note(detail)
+            else:
+                raise admission.SourceRefused(detail) from failures[0]
+
+
 def tool_identity(name):
     require(name in (*TOOLS, 'strace'), 'unselected collection host tool')
     selected = Path('/usr/bin') / name
     resolved = selected.resolve(strict=True)
-    raw = read(resolved, 16 << 20)
+    raw, identity = system_tool_snapshot(resolved)
     require(raw.startswith(b'\x7fELF') and os.access(resolved, os.X_OK), 'host tool is not an executable ELF')
-    return {'selected': str(selected), 'resolved': str(resolved), **admission.pin(raw)}, raw
+    require(selected.resolve(strict=True) == resolved, 'installed tool selection changed')
+    return {'selected': str(selected), 'resolved': str(resolved), 'stat': identity, **admission.pin(raw)}, raw
 
 
 def capture_tools(folder):

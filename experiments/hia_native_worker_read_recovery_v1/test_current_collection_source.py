@@ -315,6 +315,68 @@ print(json.dumps(build_current_collection.preflight(),sort_keys=True))
             with self.assertRaises(build.admission.SourceRefused):
                 build.recheck_records(recorder.folder, recorder.records)
 
+    def test_installed_tool_hardlinks_are_observed_without_relaxing_source_admission(self):
+        with tempfile.TemporaryDirectory(prefix='hia-current-collection-tool-links-') as temporary:
+            path = Path(temporary) / 'installed-tool'
+            raw = b'\x7fELFsource-only fixture; never executed'
+            path.write_bytes(raw)
+            os.link(path, path.with_name('installed-tool-alias'))
+            self.assertEqual(path.stat().st_nlink, 2)
+            with self.assertRaises(build.admission.SourceRefused):
+                build.read(path)
+            observed, identity = build.system_tool_snapshot(path)
+            self.assertEqual(observed, raw)
+            self.assertEqual(identity['links'], 2)
+            self.assertEqual(identity['inode'], path.stat().st_ino)
+            self.assertEqual(path.stat().st_nlink, 2)
+
+    def test_installed_tool_reader_refuses_fifo_symlink_and_replaced_leaf(self):
+        with tempfile.TemporaryDirectory(prefix='hia-current-collection-tool-type-') as temporary:
+            root = Path(temporary)
+            fifo = root / 'fifo'
+            os.mkfifo(fifo)
+            with self.assertRaises(build.admission.SourceRefused):
+                build.system_tool_snapshot(fifo)
+            path = root / 'tool'
+            path.write_bytes(b'fixture')
+            link = root / 'symlink'
+            link.symlink_to(path.name)
+            with self.assertRaises(build.admission.SourceRefused):
+                build.system_tool_snapshot(link)
+            original_open = os.open
+            opened = []
+            def replace(name, flags, *args, **kwargs):
+                if name == path.name:
+                    self.assertTrue(flags & os.O_NONBLOCK)
+                    path.unlink()
+                    os.mkfifo(path)
+                fd = original_open(name, flags, *args, **kwargs)
+                opened.append(fd)
+                return fd
+            with mock.patch.object(build.os, 'open', side_effect=replace):
+                with self.assertRaises(build.admission.SourceRefused):
+                    build.system_tool_snapshot(path)
+            for fd in opened:
+                with self.assertRaises(OSError):
+                    os.fstat(fd)
+
+    def test_installed_tool_reader_refuses_same_inode_change_during_read(self):
+        with tempfile.TemporaryDirectory(prefix='hia-current-collection-tool-change-') as temporary:
+            path = Path(temporary) / 'tool'
+            path.write_bytes(b'original')
+            original_read = os.read
+            changed = False
+            def mutate(fd, size):
+                nonlocal changed
+                raw = original_read(fd, size)
+                if not changed:
+                    changed = True
+                    path.write_bytes(b'mutation')
+                return raw
+            with mock.patch.object(build.os, 'read', side_effect=mutate):
+                with self.assertRaises(build.admission.SourceRefused):
+                    build.system_tool_snapshot(path)
+
 
 if __name__ == '__main__':
     unittest.main()
