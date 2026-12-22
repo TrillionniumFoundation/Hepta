@@ -467,24 +467,48 @@ def run_direct_tests(selected, output):
                       "completed": False, "timed_out": False}
             records.append(record)
             started = time.monotonic_ns()
+            primary, streams = None, None
             try:
                 result = original_subprocess.run(*args, **kwargs)
-                save(calls / (label + ".stdout.bin"), result.stdout)
-                save(calls / (label + ".stderr.bin"), result.stderr)
+                streams = (result.stdout, result.stderr)
                 record.update(completed=True, returncode=result.returncode,
                               stdout=admission.pin(result.stdout), stderr=admission.pin(result.stderr))
                 return result
             except subprocess.TimeoutExpired as exc:
-                save(calls / (label + ".stdout.bin"), exc.stdout or b"")
-                save(calls / (label + ".stderr.bin"), exc.stderr or b"")
+                primary = exc
+                streams = (exc.stdout or b"", exc.stderr or b"")
                 record.update(timed_out=True, error=repr(exc))
                 raise
             except BaseException as exc:
+                primary = exc
                 record["error"] = repr(exc)
                 raise
             finally:
                 record["elapsed_ns"] = time.monotonic_ns() - started
-                save(calls / (label + ".json"), canonical(record))
+                failures = []
+                if streams is not None:
+                    for suffix, raw in zip(("stdout", "stderr"), streams):
+                        record[suffix] = admission.pin(raw)
+                        try:
+                            save(calls / (label + "." + suffix + ".bin"), raw)
+                        except BaseException as exc:
+                            failures.append((suffix + "-retention", exc))
+                record["retention_complete"] = not failures
+                record["retention_errors"] = [
+                    {"stage": stage, "error": repr(exc)} for stage, exc in failures]
+                try:
+                    save(calls / (label + ".json"), canonical(record))
+                except BaseException as exc:
+                    record["retention_complete"] = False
+                    failures.append(("record-retention", exc))
+                    record["retention_errors"].append(
+                        {"stage": "record-retention", "error": repr(exc)})
+                if failures:
+                    detail = "; ".join(stage + ": " + repr(exc) for stage, exc in failures)
+                    if primary is not None:
+                        primary.add_note("Original Store process evidence: " + detail)
+                    else:
+                        raise admission.SourceRefused(detail) from failures[0][1]
 
     tests.subprocess = ProcessRecorder
     try:

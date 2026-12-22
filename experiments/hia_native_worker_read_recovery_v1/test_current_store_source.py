@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import types
 import unittest
 from unittest import mock
@@ -93,6 +94,108 @@ print(json.dumps(build_current_store.preflight(), sort_keys=True))
         with mock.patch.object(build.importlib, 'import_module', foreign):
             with self.assertRaises(build.admission.SourceRefused):
                 build.entry_modules()
+
+
+class StoreProcessEvidenceSourceControls(unittest.TestCase):
+    """Exercise the real nested recorder without executing a native image."""
+
+    def record_three(self, outcome, suffixes, expected):
+        from tests import test_hia_agent_store_runtime as original_tests
+        from tools import qualify_hia_native_store as qualifier
+        original = build.original
+        retained_save = original.save
+        calls, caught, attempted = [], [], []
+        sources = [outcome(index) for index in range(3)]
+
+        def process(*args, **kwargs):
+            calls.append((args, kwargs))
+            result = sources[len(calls) - 1]
+            if isinstance(result, BaseException):
+                raise result
+            return result
+
+        def failing_save(path, raw, *args, **kwargs):
+            attempted.append(path.name)
+            if path.parent.name == 'processes' and any(
+                    path.name.endswith(suffix) for suffix in suffixes):
+                raise OSError(28, 'injected evidence storage exhausted')
+            return retained_save(path, raw, *args, **kwargs)
+
+        def exercise():
+            try:
+                original_tests.subprocess.run(['/source-control/no-native'],
+                    input=b'original-request', timeout=3, capture_output=True,
+                    check=False, env={'PATH': ''})
+            except BaseException as exc:
+                caught.append(exc)
+                self.assertIsInstance(exc, expected)
+                index = len(caught) - 1
+                if isinstance(sources[index], BaseException):
+                    self.assertIs(exc, sources[index])
+                    self.assertTrue(any('Original Store process evidence:' in note
+                                        for note in exc.__notes__))
+                else:
+                    self.assertIsInstance(exc.__cause__, OSError)
+            else:
+                self.fail('failed evidence retention unexpectedly returned success')
+
+        def suite(*args):
+            self.assertEqual(args[:5], tuple(Path('original-' + str(i)) for i in range(5)))
+            return unittest.TestSuite(unittest.FunctionTestCase(exercise) for _ in range(3))
+
+        with tempfile.TemporaryDirectory(prefix='hia-store-process-evidence-source-') as temporary:
+            output = Path(temporary) / 'controls'
+            selected = tuple(Path('original-' + str(i)) for i in range(5))
+            transport = types.SimpleNamespace(run=process)
+            with mock.patch.object(original_tests, 'subprocess', transport), \
+                    mock.patch.object(qualifier, 'runtime_suite', suite), \
+                    mock.patch.object(original, 'save', failing_save):
+                report = original.run_direct_tests(selected, output)
+                self.assertIs(original_tests.subprocess, transport)
+            self.assertEqual(len(calls), 3)
+            self.assertEqual(len(caught), 3)
+            self.assertEqual(report['run'], 3)
+            self.assertEqual(report['errors'], 0)
+            self.assertEqual(report['failures'], 0)
+            self.assertEqual(report['process_calls'], 3)
+            for index, record in enumerate(report['process_records']):
+                label = 'call-' + str(index)
+                self.assertFalse(record['retention_complete'])
+                self.assertEqual(record['timeout_seconds'], 3)
+                self.assertIn(label + '.json', attempted)
+                if not isinstance(sources[index], OSError):
+                    for stream in ('stdout', 'stderr'):
+                        name = label + '.' + stream + '.bin'
+                        self.assertIn(name, attempted)
+                        if not any(name.endswith(suffix) for suffix in suffixes):
+                            raw = (output / 'processes' / name).read_bytes()
+                            self.assertEqual(raw, getattr(sources[index], stream))
+                            self.assertEqual(record[stream], build.admission.pin(raw))
+            return report
+
+    def test_timeout_keeps_original_exception_and_attempts_both_partial_streams(self):
+        def outcome(index):
+            return subprocess.TimeoutExpired(['/source-control/no-native'], 3,
+                output=b'partial stdout ' + bytes([index]), stderr=b'partial stderr')
+        report = self.record_three(outcome, ('.stdout.bin', '.json'), subprocess.TimeoutExpired)
+        self.assertTrue(all(row['timed_out'] and not row['completed']
+                            and len(row['retention_errors']) == 2
+                            for row in report['process_records']))
+
+    def test_completed_process_cannot_pass_when_stdout_retention_fails(self):
+        def outcome(index):
+            return subprocess.CompletedProcess(['/source-control/no-native'], 0,
+                stdout=b'complete stdout ' + bytes([index]), stderr=b'complete stderr')
+        report = self.record_three(outcome, ('.stdout.bin',), build.admission.SourceRefused)
+        self.assertTrue(all(row['completed'] and not row['timed_out'] and row['returncode'] == 0
+                            for row in report['process_records']))
+
+    def test_launch_error_survives_record_publication_failure(self):
+        report = self.record_three(lambda _: OSError(24, 'injected launch EMFILE'),
+                                   ('.json',), OSError)
+        self.assertTrue(all(not row['completed'] and not row['timed_out']
+                            and row['retention_errors'][0]['stage'] == 'record-retention'
+                            for row in report['process_records']))
 
 
 if __name__ == '__main__':
