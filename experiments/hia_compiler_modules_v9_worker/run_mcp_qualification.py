@@ -26,7 +26,7 @@ import traceback
 
 FIXTURE_PATH = 'tests/hia_native_helper_mcp_integration.py'
 OBSERVER_PATH = 'experiments/hia_compiler_modules_v9_worker/run_mcp_qualification.py'
-CATALOG_SHA256 = '6b6800f9033d8f1e54438b241be86f747f9cb2597258a14fbc478f0eec5b5e18'
+CATALOG_SHA256 = '28673df88e8a1af7403b68c200f6c39df3f63bc9b3b491e349db07326395be2f'
 PROFILE = 'module-built-classic-v9-object-development-v1'
 NATIVE_CORE_PROFILE = 'module-built-classic-v9-native-core-object-development-v1'
 COMPLETE_CORE_BYTES = 1170914

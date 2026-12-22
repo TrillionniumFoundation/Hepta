@@ -1,6 +1,6 @@
 # HIA: current implementation and acceptance
 
-## Integrated source and remaining migration — 2026-12-18
+## Integrated source and remaining migration — 2026-12-22
 
 The current integration joins the complete module-compiler development with the
 v9 language and twelve-tool Runtime adapter. The repository contains a working
@@ -10,8 +10,8 @@ ownership remains an active migration.
 | Layer | Implemented and observed | Remaining acceptance |
 | --- | --- | --- |
 | Core and direct backends | Typed assembly/Core, explicit effects and resource rules, direct x86-64 ELF emission, and separately declared ARM64 object profiles | Complete target-specific calling, resource, OS and device semantics |
-| Native compiler | Original 126-function compiler self-generations and modified-source fixed points; complete four-module v5 compiler; each complete backend owner reproduced through its own four-module graph for three generations, with G3 behavior exercised | Ordinary installed selection of the modular owners, broader compiler/target domains and retirement of host admission/custody duties |
-| Explicit module workspace | Caller-supplied modules, HIA graph/frontend/object/linker chain, complete Core admission, exact native-output publication bindings, source-matched cold owner reconstruction, and a separately selected finite Typed Agent/worker compile-only route | Complete-compiler module ingress through ordinary MCP, automatic partitioning and retirement of host admission/custody duties |
+| Native compiler | Bounded classic/keyword compiler sources; retained original and modified-source self-generation histories; complete modular backend owners; explicit current-v9 module compiler and native-Core composition selectors in the ordinary worker | Final-source cold, worker and Rust MCP/SSH qualification of the explicit development installations; broader compiler/target domains and retirement of host admission/custody duties |
+| Explicit module workspace | Caller-supplied Typed modules; HIA graph/frontend/object/linker chain; complete Core admission and native-output publication bindings; complete-pipeline source objects through API, CLI and Agent selection | General complete-compiler workspace ingress, automatic partitioning and retirement of host admission/custody duties; the complete-pipeline source selector currently frames one closed primitive-v8 module |
 | Agent service | Current source catalog has twelve tools including coherent slot status; selected native journal, ledger, helper and byte-proof paths | Complete HIA request service, durable storage, transport and deployment ownership |
 | Runtime | Current Rust adapter, native helper contracts, exact Hepta pairing, launch-unknown preservation and dynamic descriptor preparation | Replacement of remaining Rust/Python owners and current installation/restart/upgrade qualification |
 
@@ -47,9 +47,21 @@ service.
 
 ### Compiler capacity and actual module behavior
 
-The classic monolithic compiler has **126 functions, 1,515 blocks and 8,141
-operations**, under per-image limits of 128 / 1,536 / 8,192. The keyword variant
-has 126 / 1,504 / 7,699. Those are per-image limits.
+The current classic and keyword semantic sources both declare primitive Core
+v9. Actual assembly and whole-Core admission give the following counts:
+
+| Source | Functions | Blocks | Operations | Source bytes |
+| --- | ---: | ---: | ---: | ---: |
+| `examples/hia_bootstrap/selfhost.hepta` | 126 | 1,520 | 8,057 | 468,872 |
+| `examples/hia_bootstrap/selfhost_keyword_core.hepta` | 126 | 1,509 | 7,615 | 452,203 |
+| Per-image limit | 128 | 1,536 | 8,192 | 1,048,576 |
+
+The classic source therefore has room for two functions, sixteen blocks and
+135 operations. The keyword semantic source has room for two functions,
+twenty-seven blocks and 577 operations; its initializer and packer remain
+separate images. These are parsed source counts, not native-execution or
+compiler-correctness results. The older module experiments below retain their
+own original source counts and identities.
 
 The [complete v5 compiler](../experiments/hia_compiler_modules_v5/README.md)
 retains all 126 original function bodies across four modules and reproduces the
@@ -98,9 +110,40 @@ selection and produces an unexecuted ELF through the ordinary service/worker.
 Its installed API and worker paths are exercised in the exact-main CI job.
 This finite scalar-module profile is distinct from the complete v5 compiler
 workspace: it requires a zero-argument scalar public entry and enables neither
-evaluation/adoption/slot use nor a final-machine proof. Extending that real
-ingress to the complete compiler-owner profile remains work; module input is
-not absent from the current product.
+evaluation/adoption/slot use nor a final-machine proof.
+
+### Current explicit compiler entry points
+
+The ordinary `build_core` API and hosted `hia build` command expose six backend
+selections through the [live language registry](HIA_LANGUAGE_REGISTRY.md).
+The existing `selfhost` selection accepts classic v1 or explicitly selected
+keyword-module v2 manifests for bounded primitive-v8/v9 ELF objects. The
+[complete-pipeline source object](HIA_COMPLETE_PIPELINE_SOURCE_OBJECT_V1.md)
+selection uses the four native graph/frontend/object/linker stages. It accepts
+one closed primitive-v8 Core module with scalar exports and publishes an
+unexecuted object and its original workspace receipt. The separately configured
+[complete-pipeline Agent source route](HIA_COMPLETE_PIPELINE_AGENT_SOURCE_V1.md)
+uses the same public object API through the existing twelve tools and a closed
+six-field administrator selection. This source-export route does not expose
+user module partitioning or grant evaluation, adoption, rollback or slot use.
+
+The ordinary worker also implements two explicit
+[current-v9 module compiler development installations](../experiments/hia_compiler_modules_v9_worker/README.md):
+`module-built-classic-v9-object-development-v1` and
+`module-built-classic-v9-native-core-object-development-v1`. Four HIA owners
+construct the complete current compiler; the second selection additionally
+uses the HIA whole primitive-Core admission owner. The complete 126-function
+compiler remains an object-production subject with its eight existing scalar
+exports; an explicit borrowed `f0` export is refused. The corresponding Rust
+MCP/SSH observer and worker gates exist, but each installed selection requires
+completed evidence for its exact final Hepta/Runtime pair. A source selector,
+old package or seed cold report does not supply that evidence.
+
+The native-Core composition retains hosted decoding, bounded snapshots,
+normalization, `VerifiedProgram` custody, scratch allocation, process ownership,
+publication and the worker journal. General complete-compiler workspace input,
+native service ownership and product-wide installation/restart/upgrade remain
+separate completion gates.
 
 ### Cold startup and source identity
 
@@ -109,6 +152,18 @@ source export, no inherited compiler images, complete B/M generation chains,
 independent references and every declared qualification phase. The current
 loader preflight checks actual memfd sealing and procfd readback before costly
 reference or seed work; it maps and executes no candidate code.
+
+At audited main `329f2fa161091262ae6f24bff91256a66047e4f5`, the
+[source job](https://github.com/TrillionniumFoundation/Hepta/actions/runs/50969160990/job/157350020374)
+failed on language-registry drift, and the
+[native job](https://github.com/TrillionniumFoundation/Hepta/actions/runs/50969160990/job/157350020951)
+failed at the initial cold source-authority check. The checked-in support
+inventory retained the previous `hia_safe_core.py` digest and omitted the new
+`hia_safe_core_partitions.py` member. The cold failure preceded B0 and any native
+self-generation. The source repair regenerates the language/MCP projections
+first and the complete support identity second, using the original generators
+and their unchanged `--check` gates. Restored metadata consistency is admission
+to the next qualification, not a recorded cold or installed-service pass.
 
 The `6bff9280` source tree passed 16 targeted host/contract controls and the
 Core-only inventory. Its local CPython 3.12.16 cold attempt failed at 180.245
@@ -140,10 +195,11 @@ published domains. Python generators, source admission/custody, process control,
 SQLite-backed state and Runtime transport still own material product behavior.
 
 Runtime's frozen compact native route registered 39 of its original 136 declared
-handlers, while the current Rust public tool surface has 137. The frozen native
-public HIA service remains an eleven-tool service; its existing ordinal 12 is
-resource reading. Adding a twelfth frontend route requires a coordinated service,
-SDK, schema, catalog and actual slot-observation owner upgrade. Source
+handlers. These historical Runtime counts describe a broader surface than the
+current twelve-tool HIA catalog. The frozen native public HIA service remains
+an eleven-tool service; its existing ordinal 12 is resource reading. Replacing
+that frozen service with the current twelve-tool interface requires a coordinated
+service, SDK, schema, catalog and actual slot-observation owner upgrade. Source
 registration alone cannot activate that replacement.
 
 The common Mac/Android scalar fixtures, direct ARM objects and finite native
@@ -152,14 +208,16 @@ mobile application lifecycle, Windows and GPU/NPU execution are separate work.
 
 ## Completion gates
 
-1. Qualify explicit installed selection of the reproduced modular backend owners,
-   preserving their source, profile and subsequent-generation bindings. Repeat
-   the source-matched cold, modular-generation and behavior gates when those
+1. Check the live language projections and complete support identity against the
+   final source tree, then qualify the explicit current-v9 module compiler and
+   native-Core composition. Preserve their source, profile and generation
+   bindings; repeat cold, modular-generation and behavior gates when those
    implementation sources change.
-2. Extend and qualify ordinary installed/API/MCP ingress for the complete compiler
-   workspace using source-matched owners and the same catalog bytes. Preserve
-   the existing finite Typed compile-only route and its distinct profile; the
-   recorded CI cold rebuild is not installed service activation.
+2. Complete the existing ordinary worker and Rust MCP/SSH qualification for the
+   exact Hepta/Runtime pair, then extend general complete-compiler workspace
+   ingress. Preserve the finite Typed route and the single-module source-object
+   route as distinct compile-only profiles. A cold rebuild or object receipt is
+   not installed service activation or target execution authority.
 3. Complete HIA ownership of Runtime request/state/transport paths, then run
    native slot leases, adoption, rollback and restart recovery end to end.
 4. Validate clean installation, upgrade and rollback on every declared device
@@ -175,8 +233,12 @@ this file presents one current state rather than appending competing snapshots.
 ## Technical references
 
 - [Language and assembly](HIA_AGENT_ASSEMBLY.md)
+- [Live language and target registry](HIA_LANGUAGE_REGISTRY.md)
 - [Selfhost support and source inventory](HIA_SELFHOST_CORE_SUPPORT.json)
 - [Selfhost program construction](HIA_PROGRAM_SELFHOST_BUILD.md)
+- [Complete-pipeline source objects](HIA_COMPLETE_PIPELINE_SOURCE_OBJECT_V1.md)
+- [Complete-pipeline Agent source selection](HIA_COMPLETE_PIPELINE_AGENT_SOURCE_V1.md)
+- [Current-v9 module compiler and native-Core composition](../experiments/hia_compiler_modules_v9_worker/README.md)
 - [Agent tool catalog](HIA_AGENT_NATIVE_TOOL_CATALOG.json)
 - [Agent runtime contract](HIA_AGENT_NATIVE_RUNTIME_CONTRACT.md)
 - [Explicit scalar-call machine-byte checks](HIA_SAFE_CORE_SCALAR_CALLS_V1.md)
