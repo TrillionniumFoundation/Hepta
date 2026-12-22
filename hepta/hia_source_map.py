@@ -1,4 +1,4 @@
-"""Exact source spans produced by the assembly parser, separate from Core bytes."""
+"""Exact parser spans and observed object ranges, separate from Core bytes."""
 from __future__ import annotations
 from copy import deepcopy
 from hashlib import sha256
@@ -317,3 +317,329 @@ def _normalization_provenance_document(raw, canonical_raw, checked,
             "basis": "exact structural paths from original and canonical parser maps",
             "nodes": nodes, "node_count": len(nodes), "complete": True,
             "mapping_grants_admission": False}
+
+
+class MachineSourceMapRejected(ValueError):
+    """Actual source/emission/object observations cannot be joined exactly."""
+
+
+def _machine_json_bytes(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True,
+                      separators=(",", ":"), allow_nan=False).encode("utf-8")
+
+
+def _machine_elf_text(object_bytes, text_bytes):
+    """Read the actual ET_REL section table; never assume a text file offset."""
+    import struct
+    from .object_structure import qualified_object
+
+    def require(condition, message):
+        if not condition:
+            raise MachineSourceMapRejected(message)
+
+    require(type(object_bytes) is bytes and type(text_bytes) is bytes
+            and qualified_object(object_bytes, "ELF64", 62),
+            "machine source map requires a bounded x86-64 ELF64 ET_REL object")
+    header = struct.unpack_from("<16sHHIQQQIHHHHHH", object_bytes)
+    require(header[1:4] == (1, 62, 1) and header[4:6] == (0, 0)
+            and header[7:12] == (0, 64, 0, 0, 64),
+            "machine source map ELF header differs from the direct object profile")
+    shoff, count, strings_index = header[6], header[12], header[13]
+    require(0 < strings_index < count, "machine source map ELF section-name table is absent")
+    sections = [struct.unpack_from("<IIQQQQIIQQ", object_bytes, shoff + 64 * i)
+                for i in range(count)]
+    require(sections[0] == (0,) * 10, "machine source map ELF null section differs")
+    strings_row = sections[strings_index]
+    require(strings_row[1] == 3 and strings_row[4] >= 64
+            and strings_row[5] <= len(object_bytes) - strings_row[4],
+            "machine source map ELF section-name table is invalid")
+    strings = object_bytes[strings_row[4]:strings_row[4] + strings_row[5]]
+    names = []
+    occupied = [(0, 64), (shoff, shoff + count * 64)]
+    for index, row in enumerate(sections):
+        at = row[0]
+        require(at < len(strings), "machine source map ELF section name is out of bounds")
+        end = strings.find(b"\0", at)
+        require(end >= at, "machine source map ELF section name is unterminated")
+        try:
+            name = strings[at:end].decode("ascii")
+        except UnicodeError as exc:
+            raise MachineSourceMapRejected("machine source map ELF section name is not ASCII") from exc
+        names.append(name)
+        if index and row[5]:
+            require(row[1] != 8 and row[4] >= 64 and row[5] <= len(object_bytes) - row[4],
+                    "machine source map ELF section does not name actual file bytes")
+            occupied.append((row[4], row[4] + row[5]))
+    require(len(names) == len(set(names))
+            and set(names) == {"", ".text", ".rela.text", ".symtab", ".strtab",
+                              ".shstrtab", ".note.GNU-stack"},
+            "machine source map ELF section inventory differs from the direct profile")
+    occupied.sort()
+    require(all(left[1] <= right[0] for left, right in zip(occupied, occupied[1:])),
+            "machine source map ELF section/header file ranges overlap")
+    text_index = names.index(".text")
+    text = sections[text_index]
+    require(text[1:4] == (1, 6, 0) and text[8] in {16, 32, 64}
+            and text[4] % text[8] == 0 and text[5] == len(text_bytes)
+            and text_bytes and object_bytes[text[4]:text[4] + text[5]] == text_bytes,
+            "machine source map actual ELF text bytes differ from final emission")
+    require(all(i == text_index or not (row[2] & 4) for i, row in enumerate(sections)),
+            "machine source map object has another executable section")
+    rela = sections[names.index(".rela.text")]
+    require(rela[1] == 4 and rela[7] == text_index
+            and rela[6] == names.index(".symtab") and rela[9] == 24 and rela[5] % 24 == 0,
+            "machine source map relocation section differs")
+    relocations = []
+    for offset in range(rela[4], rela[4] + rela[5], 24):
+        position, info, addend = struct.unpack_from("<QQq", object_bytes, offset)
+        require(1 <= position <= len(text_bytes) - 4 and info & 0xffffffff == 4
+                and addend == -4 and text_bytes[position - 1] == 0xe8
+                and text_bytes[position:position + 4] == b"\0" * 4,
+                "machine source map relocation does not name an actual PLT32 placeholder")
+        relocations.append({"section_offset": position, "type": 4, "addend": addend})
+    require(all(right["section_offset"] - left["section_offset"] >= 5
+                for left, right in zip(relocations, relocations[1:])),
+            "machine source map relocation slots overlap or are unordered")
+    return {"index": text_index, "name": ".text", "file_offset": text[4],
+            "bytes": text[5], "alignment": text[8], "relocations": relocations}
+
+
+class _MachineSourceCapture:
+    """One emitter's structural identities and real operation-call byte spans.
+
+    Temporary derived Function classes belong only to this capture. No global
+    class, selected native owner, lowering method or encoder is replaced.
+    """
+
+    def __init__(self, checked, normalization):
+        if checked.structured_bytes is not None:
+            raise MachineSourceMapRejected("composite elaboration has no admitted source-origin map")
+        if (type(normalization) is not dict
+                or normalization.get("schema") != "hepta.hia.assembly-normalization-provenance.v1"
+                or normalization.get("core_sha256") != checked.sha256
+                or normalization.get("complete") is not True
+                or normalization.get("mapping_grants_admission") is not False):
+            raise MachineSourceMapRejected("machine source map normalization/Core binding differs")
+        self.checked = checked
+        self.normalization = deepcopy(normalization)
+        self.core_wire = _machine_json_bytes(checked.as_dict())
+        self.pairs = {}
+        for pair in self.normalization["nodes"]:
+            path = pair.get("path")
+            if path in self.pairs:
+                raise MachineSourceMapRejected("machine source map normalization path is duplicate")
+            self.pairs[path] = pair
+        self.emitter = self.code = None
+        self.expected = {}
+        self.paths = []
+        self.records = []
+        self.seen = set()
+        self.classes = {}
+        self.pending = self.failed = self.active = self.closed = False
+        self.final = None
+
+    def bind(self, checked, emitter):
+        if (self.closed or self.active or self.emitter is not None
+                or checked.canonical_bytes != self.checked.canonical_bytes
+                or _machine_json_bytes(emitter.document) != self.core_wire
+                or getattr(emitter, "_source_map_capture", None) is not None
+                or type(emitter.c.data) not in (bytes, bytearray) or len(emitter.c.data)):
+            raise MachineSourceMapRejected("machine source map cannot bind this emitter instance")
+        expected, paths = {}, []
+        for fi, function in enumerate(emitter.document["functions"]):
+            for bi, block in enumerate(function["blocks"]):
+                for oi, operation in enumerate(block["ops"]):
+                    path = f"/functions/{fi}/blocks/{bi}/ops/{oi}"
+                    pair = self.pairs.get(path)
+                    if (id(operation) in expected or pair is None or pair.get("kind") != "instruction"
+                            or pair["source"].get("path") != path
+                            or pair["canonical"].get("path") != path
+                            or pair["source"].get("kind") != "instruction"
+                            or pair["canonical"].get("kind") != "instruction"):
+                        raise MachineSourceMapRejected("machine source map operation lacks an exact parser path")
+                    expected[id(operation)] = (operation, function, fi, path)
+                    paths.append(path)
+        if set(paths) != {path for path, pair in self.pairs.items() if pair.get("kind") == "instruction"}:
+            raise MachineSourceMapRejected("machine source map parser/emitter operation inventories differ")
+        self.expected, self.paths = expected, paths
+        self.emitter, self.code, self.active = emitter, emitter.c, True
+        emitter._source_map_capture = self
+
+    def function_class(self, base):
+        if not self.active or self.closed:
+            raise MachineSourceMapRejected("machine source capture is not active")
+        previous = self.classes.get(base)
+        if previous is not None:
+            return previous
+        capture = self
+
+        class ObservedFunction(base):
+            def operation(self, instruction):
+                return capture.operation(self, instruction, super().operation)
+
+        self.classes[base] = ObservedFunction
+        return ObservedFunction
+
+    def operation(self, function, instruction, invoke):
+        expected = self.expected.get(id(instruction))
+        if (not self.active or self.closed or self.failed or self.pending
+                or expected is None or expected[0] is not instruction
+                or expected[1] is not function.fn or expected[2] != function.index
+                or function.parent is not self.emitter or function.c is not self.code
+                or expected[3] in self.seen):
+            self.failed = True
+            raise MachineSourceMapRejected("machine source operation identity is missing, duplicate or foreign")
+        self.pending = True
+        try:
+            data = self.code.data
+            if type(data) not in (bytes, bytearray):
+                raise MachineSourceMapRejected("machine source cursor is not backed by actual bytes")
+            begin = len(data)
+            if self.records and begin < self.records[-1]["end"]:
+                raise MachineSourceMapRejected("machine source emission moved an earlier cursor")
+            result = invoke(instruction)
+            data = self.code.data
+            if type(data) not in (bytes, bytearray) or not begin <= len(data) <= 16 * 1024 * 1024:
+                raise MachineSourceMapRejected("machine source emission cursor or extent differs")
+            end = len(data)
+            self.records.append({"path": expected[3], "begin": begin, "end": end,
+                                 "emitted": bytes(data[begin:end])})
+            self.seen.add(expected[3])
+            return result
+        except BaseException:
+            self.failed = True
+            raise
+        finally:
+            self.pending = False
+
+    def capture_finalization(self, emitter, text_bytes, object_bytes):
+        if (not self.active or self.failed or self.pending or emitter is not self.emitter
+                or emitter.c is not self.code or self.seen != set(self.paths)
+                or _machine_json_bytes(emitter.document) != self.core_wire):
+            raise MachineSourceMapRejected("machine source emission is incomplete or its Core changed")
+        if type(self.code.data) not in (bytes, bytearray):
+            raise MachineSourceMapRejected("machine source final cursor is not backed by bytes")
+        raw = bytes(self.code.data)
+        if type(text_bytes) is not bytes or len(raw) != len(text_bytes):
+            raise MachineSourceMapRejected("machine source finalization changed the emission extent")
+        if len(self.records) != len(self.paths) or {r["path"] for r in self.records} != set(self.paths):
+            raise MachineSourceMapRejected("machine source observed path inventory differs")
+        previous_end = 0
+        for row in self.records:
+            if (type(row["begin"]) is not int or type(row["end"]) is not int
+                    or not previous_end <= row["begin"] <= row["end"] <= len(raw)
+                    or raw[row["begin"]:row["end"]] != row["emitted"]):
+                raise MachineSourceMapRejected("machine source recorded bytes moved or changed")
+            previous_end = row["end"]
+        labels, fixups = self.code.labels, self.code.fixups
+        if (type(labels) is not dict or type(fixups) is not list
+                or any(type(name) is not str or type(at) is not int
+                       or not 0 <= at <= len(raw) for name, at in labels.items())):
+            raise MachineSourceMapRejected("machine source final label inventory differs")
+        resolved, previous_fixup_end, observed_fixups = bytearray(raw), 0, []
+        for row in fixups:
+            if type(row) not in (tuple, list) or len(row) != 2:
+                raise MachineSourceMapRejected("machine source rel32 fixup framing differs")
+            offset, target = row
+            if (type(offset) is not int or not 1 <= offset <= len(raw) - 4
+                    or type(target) is not str or target not in labels
+                    or raw[offset:offset + 4] != b"\0" * 4
+                    or not (raw[offset - 1] == 0xe9
+                            or (offset >= 2 and raw[offset - 2] == 0x0f
+                                and 0x80 <= raw[offset - 1] <= 0x8f))
+                    or offset < previous_fixup_end):
+                raise MachineSourceMapRejected("machine source rel32 fixup does not name a unique branch slot")
+            displacement = labels[target] - (offset + 4)
+            if not -(1 << 31) <= displacement < 1 << 31:
+                raise MachineSourceMapRejected("machine source rel32 displacement is out of bounds")
+            previous_fixup_end = offset + 4
+            resolved[offset:offset + 4] = displacement.to_bytes(4, "little", signed=True)
+            observed_fixups.append({"section_offset_start": offset, "section_offset_end": offset + 4,
+                                    "target_section_offset": labels[target],
+                                    "encoded_displacement": displacement})
+        if bytes(resolved) != text_bytes:
+            raise MachineSourceMapRejected("machine source final bytes changed outside the actual rel32 fixup slots")
+        section = _machine_elf_text(object_bytes, text_bytes)
+        relocations = self.code.relocations
+        if (type(relocations) is not list
+                or any(type(row) is not dict or set(row) != {"offset", "symbol", "type", "addend"}
+                       or type(row["symbol"]) is not str
+                       or any(type(row[key]) is not int for key in ("offset", "type", "addend"))
+                       for row in relocations)):
+            raise MachineSourceMapRejected("machine source observed relocation framing differs")
+        actual_relocations = sorted((row["offset"], row["type"], row["addend"])
+                                    for row in relocations)
+        if actual_relocations != [(row["section_offset"], row["type"], row["addend"])
+                                  for row in section["relocations"]]:
+            raise MachineSourceMapRejected("machine source actual ELF relocation inventory differs")
+        self.final = {"object_bytes": object_bytes, "text_bytes": text_bytes, "section": section,
+                      "fixups": observed_fixups,
+                      "label_table_sha256": sha256(_machine_json_bytes(labels)).hexdigest()}
+
+    def detach(self, emitter):
+        if getattr(emitter, "_source_map_capture", None) is self:
+            del emitter._source_map_capture
+        self.active = False
+
+    def document(self, image):
+        final = self.final
+        if (self.closed or self.active or self.failed or final is None
+                or image.object_bytes != final["object_bytes"] or image.text_bytes != final["text_bytes"]
+                or image.sha256 != sha256(final["object_bytes"]).hexdigest()
+                or image.core_sha256 != self.checked.sha256
+                or image.target != "x86_64-unknown-linux-gnu"):
+            raise MachineSourceMapRejected("machine source final image identity differs")
+        section = final["section"]
+        observed = {row["path"]: row for row in self.records}
+        nodes = []
+        for path in self.paths:
+            row, pair = observed[path], self.pairs[path]
+            locations = []
+            if row["begin"] != row["end"]:
+                locations.append({
+                    "domain": "elf64-et-rel-text-section-and-object-file",
+                    "section_index": section["index"], "section_name": ".text",
+                    "section_offset_start": row["begin"], "section_offset_end": row["end"],
+                    "object_file_offset_start": section["file_offset"] + row["begin"],
+                    "object_file_offset_end": section["file_offset"] + row["end"],
+                    "bytes_sha256": sha256(final["text_bytes"][row["begin"]:row["end"]]).hexdigest()})
+            nodes.append({"path": path, "kind": "instruction",
+                          "source": deepcopy(pair["source"]), "canonical": deepcopy(pair["canonical"]),
+                          "status": "mapped" if locations else "no_code", "locations": locations})
+        normalization = self.normalization
+        return {"schema": "hepta.hia.assembly-object-source-map.v1",
+                "source_name": normalization["source_name"],
+                "source_sha256": normalization["source_sha256"],
+                "canonical_source_sha256": normalization["canonical_source_sha256"],
+                "source_map_sha256": normalization["source_map_sha256"],
+                "canonical_source_map_sha256": normalization["canonical_source_map_sha256"],
+                "normalization_provenance_sha256": sha256(_machine_json_bytes(normalization)).hexdigest(),
+                "core_sha256": image.core_sha256, "input_sha256": image.input_sha256,
+                "object_sha256": image.sha256, "object_bytes": len(image.object_bytes),
+                "machine_text_sha256": sha256(image.text_bytes).hexdigest(),
+                "machine_text_bytes": len(image.text_bytes),
+                "implementation_sha256": image.implementation_sha256,
+                "machine_plan_sha256": image.machine_plan_sha256,
+                "target": image.target, "profile": image.profile,
+                "object_kind": "ELF64 ET_REL", "text_section": deepcopy(section),
+                "offsets": "zero-based; start inclusive and end exclusive",
+                "basis": "same-invocation operation identities and byte cursors, final rel32 patch checks, actual ELF sections",
+                "rel32_fixups": deepcopy(final["fixups"]),
+                "label_table_sha256": final["label_table_sha256"],
+                "emission_order": [row["path"] for row in self.records],
+                "nodes": nodes, "node_count": len(nodes), "operation_inventory_complete": True,
+                "unmapped": ["function prologues", "terminators", "alignment padding",
+                             "ABI wrappers", "trap stubs", "non-instruction source tokens"],
+                "unsupported": ["composite source origins", "module source origins",
+                                "shared-library offsets", "virtual addresses", "loaded addresses"],
+                "columns": normalization["columns"], "byte_offsets": normalization["byte_offsets"],
+                "all_machine_bytes_mapped": False, "relocations_resolved": False,
+                "mapping_grants_admission": False, "backend_refinement_proved": False}
+
+    def close(self):
+        if self.emitter is not None:
+            self.detach(self.emitter)
+        self.closed = True
+        self.classes.clear()
+        self.expected.clear()
+        self.emitter = self.code = None

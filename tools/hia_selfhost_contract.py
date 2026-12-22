@@ -32,6 +32,7 @@ SOURCE_FILES = (
     'tests/test_hia_v9_interface_context.py',
     'tests/test_hia_language_registry.py',
     'tests/test_hia_source_map.py',
+    'tests/test_hia_machine_source_map.py',
     'tests/test_hia_rejection_diagnostics.py',
     'tests/test_hia_assembly_v2.py',
     'tests/test_hia_assembly_v2_native.py',
