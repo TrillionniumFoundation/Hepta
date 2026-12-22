@@ -86,7 +86,67 @@ def loan_refusal_sources(version=2):
                "values": values, "source": source.replace("\n", "\r\n").encode()}
 
 
+def cfg_refusal_sources(version=2):
+    """Existing edge refusals must identify their own original terminator."""
+    cases = (
+        ("missing-target", "x:u8", "jump absent(x)", "jump to missing block"),
+        ("entry-before-arity", "x:u8", "jump start(x,x)",
+         "entry cannot have incoming CFG edges; use a loop header"),
+        ("edge-arity", "x:u8", "jump next(x,x)", "edge arity differs from block parameters"),
+        ("branch-else-target", "x:u8,flag:bool", "branch flag next(x) absent(x)",
+         "jump to missing block"),
+        ("branch-first-edge-priority", "x:u8,flag:bool", "branch flag next(x,x) start(x,flag)",
+         "edge arity differs from block parameters"),
+    )
+    prefix = "# 原始控制流位置\n" if version == 2 else ""
+    for label, params, term, message in cases:
+        source = (prefix + "hia-asm.v" + str(version) + " hepta.hia.program.v9 edges\n"
+                  "fn calculate(" + params + ") -> (u8) effects() entry(start)\n"
+                  "block start(" + ("*" if version == 2 else params) + ")\n"
+                  "  " + term + "\nblock next(y:u8)\n  ret(y)\nend\n")
+        yield {"label": label, "code": "E_HIA_CFG", "message": message,
+               "line": 4 + (version == 2), "path": "/functions/0/blocks/0/term",
+               "arguments": [0, True] if "flag" in params else [0],
+               "source": source.replace("\n", "\r\n").encode()}
+
+
 class SourceMapTests(unittest.TestCase):
+    def test_cfg_shape_refusals_select_original_terminators_and_keep_priority(self):
+        for version in (1, 2):
+            for case in cfg_refusal_sources(version):
+                for raw in (case["source"], case["source"].replace(b"\r\n", b"\n")):
+                    with self.subTest(version=version, case=case["label"], crlf=b"\r" in raw):
+                        diagnostic = diagnose_assembly(raw)["diagnostic"]
+                        self.assertEqual(diagnostic["code"], case["code"])
+                        self.assertEqual(diagnostic["message"], case["code"] + ": " + case["message"])
+                        self.assertEqual(diagnostic["line"], case["line"])
+                        self.assertEqual(diagnostic["span"]["path"], case["path"])
+                        self.assertEqual(diagnostic["source_sha256"], sha256(raw).hexdigest())
+                        self.assertEqual(diagnostic["related"], [])
+                        span = diagnostic["span"]
+                        self.assertEqual(raw[span["byte_start"]:span["byte_end"]].decode(),
+                                         raw.decode().splitlines()[case["line"] - 1].strip())
+
+    def test_cfg_shape_refusal_does_not_merge_same_named_functions(self):
+        first = (b"fn calculate(x:u8) -> (u8) effects() entry(start)\r\n"
+                 b"block start(x:u8)\r\n  ret(x)\r\nend\r\n")
+        for case in cfg_refusal_sources(1):
+            with self.subTest(case=case["label"]):
+                header, body = case["source"].split(b"\r\n", 1)
+                raw = header + b"\r\n" + first + body
+                diagnostic = diagnose_assembly(raw)["diagnostic"]
+                self.assertEqual(diagnostic["code"], case["code"])
+                self.assertEqual(diagnostic["line"], case["line"] + 4)
+                self.assertEqual(diagnostic["span"]["path"], "/functions/1/blocks/0/term")
+                self.assertEqual(diagnostic["core_location"]["function_index"], 1)
+
+    def test_earlier_shape_refusal_still_precedes_invalid_cfg_edge(self):
+        case = next(cfg_refusal_sources(2))
+        raw = case["source"].replace(b"next(y:u8)", b"next(y:UNKNOWN)")
+        diagnostic = diagnose_assembly(raw)["diagnostic"]
+        self.assertEqual(diagnostic["code"], "E_HIA_TYPE")
+        self.assertEqual(diagnostic["span"]["path"], "/functions/0")
+
     def test_duplicate_block_and_parameter_definitions_keep_exact_structural_positions(self):
         for version in (1, 2):
             for case in structural_refusal_sources(version):

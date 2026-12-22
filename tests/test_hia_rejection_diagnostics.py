@@ -28,7 +28,7 @@ from tests import test_hia_cli_native as native_cli_tests
 entry_outcome = native_cli_tests.entry_outcome
 from tests.test_hia_program import b, c, f, i, m, ret
 from tests.test_hia_source_map import (
-    duplicate_function_source, loan_refusal_sources, structural_refusal_sources,
+    cfg_refusal_sources, duplicate_function_source, loan_refusal_sources, structural_refusal_sources,
 )
 
 
@@ -85,6 +85,24 @@ def checked_span(test, source, diagnostic, line):
 
 
 class AssemblyRejectionDiagnosticTests(unittest.TestCase):
+    def test_cfg_refusals_keep_original_edge_positions_through_hosted_cli(self):
+        with tempfile.TemporaryDirectory(prefix="hia-cfg-refusal-") as temporary:
+            path = Path(temporary) / "refused.hia"
+            for version in (1, 2):
+                for case in cfg_refusal_sources(version):
+                    with self.subTest(version=version, case=case["label"]):
+                        path.write_bytes(case["source"])
+                        expected = sdk_diagnostic(case["source"], str(path))
+                        checked_span(self, case["source"], expected, case["line"])
+                        for action in ("check-assembly", "import-assembly", "verify"):
+                            output = io.StringIO()
+                            with redirect_stdout(output):
+                                code = cli._reference_hia_main([action, str(path)])
+                            result = json.loads(output.getvalue())
+                            self.assertEqual(code, 1 if action == "check-assembly" else 2)
+                            actual = result["diagnostic"] if action == "check-assembly" else result["diagnostics"][0]
+                            self.assertEqual(actual, expected)
+
     def test_block_value_and_loan_refusals_preserve_exact_sdk_details_in_cli(self):
         with tempfile.TemporaryDirectory(prefix="hia-local-definition-refusal-") as temporary:
             path = Path(temporary) / "refused.hia"
@@ -312,6 +330,18 @@ class AgentRejectionDiagnosticTests(AgentToolCase):
             self.assertEqual(details["diagnostic"], expected)
             self.assertTrue(details["related_locations"]["complete"])
             checked_span(self, source, details["diagnostic"], line)
+
+    def test_cfg_refusal_details_bind_original_source_and_replay_the_same_edge(self):
+        for version in (1, 2):
+            for case in cfg_refusal_sources(version):
+                with self.subTest(version=version, case=case["label"]):
+                    result, details, expected = self.rejected_import(
+                        case["source"], version, arguments=case["arguments"])
+                    self.assertEqual(result["error"]["code"], case["code"])
+                    self.assertEqual(details["diagnostic"], expected)
+                    self.assertEqual(expected["span"]["path"], case["path"])
+                    checked_span(self, case["source"], expected, case["line"])
+                    self.assertTrue(details["related_locations"]["complete"])
 
     def test_block_value_and_loan_refusal_details_keep_all_original_positions(self):
         for version in (1, 2):
