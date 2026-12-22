@@ -128,7 +128,7 @@ def build_seed(directory, source=None):
             relative = path.relative_to(ROOT).as_posix()
             module_files[relative] = digest(path.read_bytes())
     receipt["loaded_seed_modules"] = module_files
-    (Path(directory) / "B0.receipt.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
+    (Path(directory) / "B0.receipt.json").write_text(json.dumps(receipt, separators=(',', ':'), sort_keys=True) + "\n")
     return output, receipt
 
 
@@ -199,7 +199,7 @@ def invoke(directory, label, image, source, *, image_format="flat-x86-64",
             "initial_sha256": digest(initial), "observed_sha256": digest(output),
             "observed_bytes": len(output), "unchanged": output == initial,
         }
-    (directory / (label + ".receipt.json")).write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+    (directory / (label + ".receipt.json")).write_text(json.dumps(result, separators=(',', ':'), sort_keys=True) + "\n")
     return result, output
 
 
@@ -432,7 +432,7 @@ def observe_native_tool(directory, label, tool_name, arguments):
     receipt = {"command": command, "tool_sha256": before, "returncode": completed.returncode,
                "stdout_sha256": digest(completed.stdout), "stderr_sha256": digest(completed.stderr),
                "wall_elapsed_ns": time.monotonic_ns() - started}
-    (directory / (label + ".command.json")).write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
+    (directory / (label + ".command.json")).write_text(json.dumps(receipt, separators=(',', ':'), sort_keys=True) + "\n")
     if digest(path.read_bytes()) != before or completed.returncode:
         raise AssertionError({"native_tool_failed": label, "receipt": receipt})
     return receipt
@@ -679,7 +679,7 @@ def _seal_qualification_phase(phase_directory, archive_token, receipt_path, repo
     from tools.hia_evidence_archive import archive_completed_stage
     receipt["raw_artifacts"] = archive_completed_stage(phase_directory, archive_token)
     receipt["archive_completed_monotonic_ns"] = time.monotonic_ns()
-    receipt_path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
+    receipt_path.write_text(json.dumps(receipt, separators=(',', ':'), sort_keys=True) + "\n")
     return report, receipt
 
 
@@ -698,7 +698,7 @@ def _run_qualification_phase(directory, family, label, compiler, manifest_digest
                "inputs": _phase_inputs(directory, family, compiler, label),
                "source_manifest_sha256": manifest_digest}
     request_path, report_path = directory / (stem + ".request.json"), directory / (stem + ".json")
-    request_path.write_text(json.dumps(request, indent=2, sort_keys=True) + "\n")
+    request_path.write_text(json.dumps(request, separators=(',', ':'), sort_keys=True) + "\n")
     command = [sys.executable, "-I", "-S", "-B", str(Path(__file__).resolve()),
                "--phase-request", str(request_path), "--output", str(report_path)]
     started = time.monotonic_ns()
@@ -716,7 +716,7 @@ def _run_qualification_phase(directory, family, label, compiler, manifest_digest
                "completed_monotonic_ns": time.monotonic_ns(),
                "wall_elapsed_ns": time.monotonic_ns() - started,
                "report_sha256": digest(report_path.read_bytes()) if report_path.exists() else None}
-    (directory / (stem + ".process.json")).write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
+    (directory / (stem + ".process.json")).write_text(json.dumps(receipt, separators=(',', ':'), sort_keys=True) + "\n")
     if returncode or not report_path.exists():
         raise AssertionError({"qualification_phase_failed": stem, "receipt": receipt})
     report = json.loads(report_path.read_text())
@@ -774,7 +774,7 @@ def _collect_qualification_phases(directory, scheduled):
                  "completed": sum(row["state"] != "pending" for row in entries),
                  "exceptions": len(failures)}
         temporary = index_path.with_suffix(".json.tmp")
-        temporary.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n")
+        temporary.write_text(json.dumps(value, separators=(',', ':'), sort_keys=True) + "\n")
         temporary.replace(index_path)
 
     retain()
@@ -884,7 +884,7 @@ def qualify(output):
     from tools.hia_selfhost_native_observer import independent_reference as observer_reference, build as build_observer
     native_observer_reference = observer_reference()
     (directory / 'independent-native-observer-reference.json').write_text(
-        json.dumps(native_observer_reference,indent=2,sort_keys=True)+'\n')
+        json.dumps(native_observer_reference,separators=(',', ':'),sort_keys=True)+'\n')
     seed_started_monotonic_ns = time.monotonic_ns()
     seed, seed_receipt = build_seed(directory, source)
     stages = []

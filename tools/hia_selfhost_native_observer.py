@@ -96,7 +96,7 @@ def build(directory, compiler, reference):
         'independent_reference_before_B0':reference['before_B0'],
         'native_compilation':compilation, 'native_emission':execution,
         'production_activated':False, 'whole_stack_rewritten_in_hia':False}
-    (directory/'native-observer-build.json').write_text(json.dumps(receipt,sort_keys=True,indent=2)+'\n')
+    (directory/'native-observer-build.json').write_text(json.dumps(receipt,sort_keys=True,separators=(',', ':'))+'\n')
     return executable, receipt
 
 
@@ -273,5 +273,5 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
             raise AssertionError('native observer or immutable inputs changed')
         (directory/(label+'.stdout.log')).write_text(json.dumps(result,sort_keys=True)+'\n')
         (directory/(label+'.stderr.log')).write_bytes(stderr)
-        (directory/(label+'.receipt.json')).write_text(json.dumps(result,indent=2,sort_keys=True)+'\n')
+        (directory/(label+'.receipt.json')).write_text(json.dumps(result,separators=(',', ':'),sort_keys=True)+'\n')
         return result, output

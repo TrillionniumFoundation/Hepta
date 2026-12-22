@@ -101,7 +101,7 @@ def qualify(directory, compiler):
             "tools/hia_selfhost_chain_flow_cases.py",
             "tools/hia_selfhost_parameter_cases.py",
             "examples/hia_bootstrap/selfhost.hepta")}
-        (directory / "qualification.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+        (directory / "qualification.json").write_text(json.dumps(report, separators=(',', ':'), sort_keys=True) + "\n")
     return report
 
 

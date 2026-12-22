@@ -172,7 +172,7 @@ def invoke(directory, label, library, case, *, direct):
         report["output_hex"] = output_path.read_bytes().hex()
     if stats_path.exists():
         report["allocator"] = counters(stats_path)
-    (directory / (label + ".receipt.json")).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    (directory / (label + ".receipt.json")).write_text(json.dumps(report, separators=(',', ':'), sort_keys=True) + "\n")
     if digest(library.read_bytes()) != image_hash or digest(CHILD.read_bytes()) != child_hash:
         raise AssertionError("own fixture or test helper changed during invocation")
     return report
@@ -291,7 +291,7 @@ def qualify(directory, compiler):
         if changed:
             report["status"] = "FAIL"
             report["changed_source_files"] = changed
-        (directory / "qualification.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+        (directory / "qualification.json").write_text(json.dumps(report, separators=(',', ':'), sort_keys=True) + "\n")
         if changed:
             raise AssertionError("qualification source changed during the run: " + repr(changed))
     return report
