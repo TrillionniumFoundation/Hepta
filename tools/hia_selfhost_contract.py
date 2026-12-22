@@ -35,6 +35,8 @@ SOURCE_FILES = (
     'tests/test_hia_assembly_v2.py',
     'tests/test_hia_module_interface.py',
     'tests/test_hia_module_workspace_agent.py',
+    'tests/test_hia_safe_core_observability.py',
+    '.github/workflows/hia-module-mcp.yml',
     'tests/test_hia_optimization_scalar_cfg.py',
     'tests/test_hia_optimization_scalar_agent.py',
     'tests/test_hia_optimization_scalar_llvm.py',
