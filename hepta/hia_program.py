@@ -270,6 +270,7 @@ def _bounded_detached_snapshot(root):
     # No per-leaf (node, parent, slot, depth, leaving) tasks or reversed
     # enumerate lists are needed. Retaining each original container also
     # prevents its identity being recycled while it remains on the active path.
+    scalar_types = (str, int, bool)
     frames = []
     active = set()
     count, queued = 0, 1
@@ -290,6 +291,7 @@ def _bounded_detached_snapshot(root):
             if len(node) > available:
                 _reject("caller-owned tree exceeds queued-node budget", "E_HIA_LIMIT")
             children = []
+            scalar_only = True
             try:
                 if kind is dict:
                     for key, child in node.items():
@@ -299,6 +301,8 @@ def _bounded_detached_snapshot(root):
                             _reject("caller-owned dictionary grew past node budget",
                                     "E_HIA_LIMIT")
                         children.append((key, child))
+                        if scalar_only and type(child) not in scalar_types and child is not None:
+                            scalar_only = False
                     copy = {}
                 else:
                     for child in node:
@@ -306,19 +310,34 @@ def _bounded_detached_snapshot(root):
                             _reject("caller-owned list grew past node budget",
                                     "E_HIA_LIMIT")
                         children.append(child)
-                    copy = [None] * len(children)
+                        if scalar_only and type(child) not in scalar_types and child is not None:
+                            scalar_only = False
+                    copy = children if scalar_only else [None] * len(children)
             except RuntimeError as exc:
                 raise HIAProgramRejected(
                     "caller-owned tree mutated during bounded snapshot",
                     "E_HIA_FORMAT") from exc
+            if scalar_only:
+                # Captured exact built-in scalars are immutable. Account for
+                # every occurrence, including the child depth, before using
+                # this fresh capture directly. The ordinary traversal still
+                # handles mixed containers, unsupported nodes and cycles;
+                # _structure rechecks the complete detached result afterward.
+                if children and len(frames) + 1 > MAX_DEPTH:
+                    _reject("caller-owned tree exceeds snapshot budget", "E_HIA_LIMIT")
+                count += len(children)
+                if kind is dict:
+                    copy = dict(children)
+                active.remove(identity)
+            else:
+                queued += len(children)
+                frames.append((node, iter(children) if kind is dict else enumerate(children), copy))
             if parent is None:
                 result = copy
             else:
                 parent[slot] = copy
-            queued += len(children)
-            frames.append((node, iter(children) if kind is dict else enumerate(children), copy))
         else:
-            if kind not in (str, int, bool) and node is not None:
+            if kind not in scalar_types and node is not None:
                 _reject("unsupported caller-owned JSON node", "E_HIA_FORMAT")
             if parent is None:
                 result = node

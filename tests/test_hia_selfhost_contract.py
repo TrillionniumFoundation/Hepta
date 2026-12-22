@@ -7,7 +7,7 @@ import errno
 from hashlib import sha256
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import platform
 import shutil
 import tempfile
@@ -46,6 +46,71 @@ def _snapshot_source_fixture():
 
 
 class SelfhostContractTests(unittest.TestCase):
+    def test_relative_source_names_preserve_pathlib_lexical_semantics(self):
+        from tools.hia_selfhost_contract import _relative_source_names
+        cases = (
+            (PurePosixPath("."), PurePosixPath("hepta/seed.py")),
+            (PurePosixPath("."), PurePosixPath("/hepta/seed.py")),
+            (PurePosixPath("/"), PurePosixPath("/hepta/seed.py")),
+            (PurePosixPath("/work/source"), PurePosixPath("/work/source/hepta/seed.py")),
+            (PurePosixPath("/work/source"), PurePosixPath("/work/source-other/seed.py")),
+            (PurePosixPath("work/../source"), PurePosixPath("work/../source/hepta/seed.py")),
+            (PurePosixPath("work/../source"), PurePosixPath("source/hepta/seed.py")),
+            (PurePosixPath("work/source"), PurePosixPath("work/source")),
+            (PurePosixPath("//work/source"), PurePosixPath("//work/source/seed.py")),
+            (PureWindowsPath("C:/work/source"), PureWindowsPath("C:/work/source/hepta/seed.py")),
+            (PureWindowsPath("C:/work/source"), PureWindowsPath("c:/WORK/source/hepta/seed.py")),
+            (PureWindowsPath("C:/work/source"), PureWindowsPath("D:/work/source/seed.py")),
+            (PureWindowsPath("."), PureWindowsPath("C:/work/source/seed.py")),
+            (PureWindowsPath("C:"), PureWindowsPath("C:work/source/seed.py")),
+        )
+        for root, path in cases:
+            with self.subTest(root=str(root), path=str(path)):
+                try:
+                    expected = path.relative_to(root).as_posix()
+                except ValueError as error:
+                    with self.assertRaises(ValueError) as caught:
+                        list(_relative_source_names(root, (path,)))
+                    self.assertEqual(str(caught.exception), str(error))
+                else:
+                    self.assertEqual(list(_relative_source_names(root, (path,))), [expected])
+
+    def test_source_enumeration_reobserves_complete_python_and_rust_inventory(self):
+        from tools import hia_selfhost_contract as contract
+        with tempfile.TemporaryDirectory(prefix="hia-source-enumeration-") as temporary:
+            root = Path(temporary)
+            bootstrap = {
+                "tools/helper.py", "modules/extra.py", "modules/current/direct.py",
+                "modules/current/.hidden/nested.py", "rust/hia-core-shadow/build.rs",
+                "rust/hia-core-shadow/src/nested/main.rs",
+                "rust/hia-core-shadow/tests/integration.rs",
+                "rust/hia-core-shadow/benches/bench.rs",
+                "rust/hia-core-shadow/examples/example.rs",
+                "rust/hia-core-shadow/Cargo.toml", "rust/hia-core-shadow/Cargo.lock",
+            }
+            package = {"hepta/seed.py", "hepta/.hidden/nested.py"}
+            ignored = {"hepta/ignored.pyc", "rust/hia-core-shadow/target/generated/ignored.rs"}
+            for name in bootstrap | package | ignored:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(name.encode() + b"\n")
+            with (patch.object(contract, "SOURCE_FILES", ("tools/helper.py", "modules/current/direct.py")),
+                  patch.object(contract, "CURRENT_MODULE_FILES", ("modules/extra.py",)),
+                  patch.object(contract, "CURRENT_MODULE_DIRECTORIES", ("modules/current", "modules/current"))):
+                for source_root in (root, str(root), Path(os.path.relpath(root)), root / ".." / root.name):
+                    with self.subTest(root=str(source_root)):
+                        self.assertEqual(contract.bootstrap_source_files(source_root), tuple(sorted(bootstrap)))
+                        self.assertEqual(contract._source_paths(source_root), sorted(bootstrap | package))
+                additions = {"modules/current/late.py", "hepta/late.py", "rust/hia-core-shadow/tests/late.rs"}
+                for name in additions:
+                    (root / name).write_bytes(b"late source\n")
+                expected = bootstrap | package | additions
+                self.assertEqual(contract._source_paths(root), sorted(expected))
+                self.assertEqual(contract.file_digests(root), {
+                    name: sha256((root / name).read_bytes()).hexdigest() for name in sorted(expected)})
+                (root / "hepta/late.py").unlink()
+                self.assertEqual(contract._source_paths(root), sorted(expected - {"hepta/late.py"}))
+
     def _qualification_host_refused(self, changes, message):
         from tools import qualify_hia_selfhost as qualification
         with tempfile.TemporaryDirectory() as temporary, ExitStack() as stack:

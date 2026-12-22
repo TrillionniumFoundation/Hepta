@@ -256,5 +256,74 @@ class RepositorySourceSnapshotTests(unittest.TestCase):
         self.assertEqual(len(BUILDERS), 17)
 
 
+
+class DetachedJSONCaptureTests(unittest.TestCase):
+    def setUp(self):
+        from hepta import hia_program
+        self.core = hia_program
+
+    def test_scalar_containers_obey_exact_node_budget(self):
+        for original in ([10, 20, 30], {"a": 10, "b": 20, "c": 30}):
+            with self.subTest(kind=type(original).__name__):
+                with patch.object(self.core, "MAX_NODES", 4):
+                    copied = self.core._bounded_detached_snapshot(original)
+                    self.assertEqual(copied, original)
+                    self.assertIsNot(copied, original)
+                with patch.object(self.core, "MAX_NODES", 3):
+                    with self.assertRaisesRegex(self.core.HIAProgramRejected, "queued-node budget"):
+                        self.core._bounded_detached_snapshot(original)
+
+    def test_shared_values_count_each_occurrence_and_detach_each_path(self):
+        shared = {"values": [1, 2]}
+        original = [shared, shared]
+        with patch.object(self.core, "MAX_NODES", 9):
+            copied = self.core._bounded_detached_snapshot(original)
+        with patch.object(self.core, "MAX_NODES", 8):
+            with self.assertRaisesRegex(self.core.HIAProgramRejected, "queued-node budget"):
+                self.core._bounded_detached_snapshot(original)
+        self.assertEqual(copied, original)
+        self.assertIsNot(copied[0], copied[1])
+        self.assertIsNot(copied[0]["values"], copied[1]["values"])
+        shared["values"].append(3)
+        self.assertEqual(copied, [{"values": [1, 2]}, {"values": [1, 2]}])
+        copied[0]["values"].append(4)
+        self.assertEqual(copied[1]["values"], [1, 2])
+
+    def test_empty_container_and_scalar_child_depth_boundaries(self):
+        for maximum, accepted, refused in (
+            (0, ([], {}), ([None], {"value": None})),
+            (1, ([[]], {"value": {}}), ([[None]], {"value": {"child": None}})),
+        ):
+            with patch.object(self.core, "MAX_DEPTH", maximum):
+                for original in accepted:
+                    self.assertEqual(self.core._bounded_detached_snapshot(original), original)
+                for original in refused:
+                    with self.assertRaisesRegex(self.core.HIAProgramRejected, "snapshot budget"):
+                        self.core._bounded_detached_snapshot(original)
+
+    def test_mixed_invalid_nodes_and_cycles_keep_format_rejection(self):
+        class ScalarSubclass(int):
+            pass
+        for original in ([0, ScalarSubclass(1)], [0, 1.5], [0, (1, 2)], {"value": object()}):
+            with self.assertRaisesRegex(self.core.HIAProgramRejected, "unsupported caller-owned JSON node"):
+                self.core._bounded_detached_snapshot(original)
+        with self.assertRaisesRegex(self.core.HIAProgramRejected, "non-string caller-owned JSON key"):
+            self.core._bounded_detached_snapshot({0: "value"})
+        original = [0]
+        original.append(original)
+        with self.assertRaisesRegex(self.core.HIAProgramRejected, "cyclic caller-owned HIA tree"):
+            self.core._bounded_detached_snapshot(original)
+
+    def test_full_structure_still_checks_captured_scalar_bytes(self):
+        with patch.object(self.core, "MAX_BYTES", 9):
+            copied = self.core._bounded_detached_snapshot(["xxxxx"])
+            self.assertEqual(self.core._structure(copied), 9)
+            copied = self.core._bounded_detached_snapshot(["xxxxxx"])
+            with self.assertRaisesRegex(self.core.HIAProgramRejected, "byte budget"):
+                self.core._structure(copied)
+        copied = self.core._bounded_detached_snapshot(["\ud800"])
+        with self.assertRaisesRegex(self.core.HIAProgramRejected, "unpaired Unicode surrogate"):
+            self.core._structure(copied)
+
 if __name__ == "__main__":
     unittest.main()

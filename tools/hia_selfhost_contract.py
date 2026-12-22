@@ -1154,6 +1154,20 @@ SOURCE_FILES = (*SOURCE_FILES,
     'tests/test_hia_mcp_author_closure.py')
 
 
+def _relative_source_names(root, paths):
+    """Project lexical glob descendants without rebuilding each relative Path."""
+    root_parts = root.parts
+    depth, anchor = len(root_parts), root.anchor
+    for path in paths:
+        parts = path.parts
+        if path.anchor == anchor and parts[:depth] == root_parts:
+            yield "/".join(parts[depth:]) or "."
+        else:
+            # Preserve pathlib's semantics, including refusal outside the
+            # root and platform-specific case matching, for other inputs.
+            yield path.relative_to(root).as_posix()
+
+
 def bootstrap_source_files(root=ROOT):
     """One non-package closure for both support identity and release freezing."""
     root = Path(root)
@@ -1165,11 +1179,11 @@ def bootstrap_source_files(root=ROOT):
     rust_sources = [*shadow.glob("*.rs")]
     for directory in ("src", "tests", "benches", "examples"):
         rust_sources.extend((shadow / directory).rglob("*.rs"))
-    current_module_sources = {path.relative_to(root).as_posix()
-        for name in CURRENT_MODULE_DIRECTORIES for path in (root / name).rglob("*.py")}
-    return tuple(sorted(set(SOURCE_FILES) | set(CURRENT_MODULE_FILES) | current_module_sources | {
-        p.relative_to(root).as_posix() for p in rust_sources
-    } | {
+    current_module_sources = {path
+        for name in CURRENT_MODULE_DIRECTORIES
+        for path in _relative_source_names(root, (root / name).rglob("*.py"))}
+    return tuple(sorted(set(SOURCE_FILES) | set(CURRENT_MODULE_FILES) | current_module_sources |
+        set(_relative_source_names(root, rust_sources)) | {
         (shadow / name).relative_to(root).as_posix() for name in ("Cargo.toml", "Cargo.lock")
     }))
 
@@ -1178,9 +1192,8 @@ def _source_paths(root):
     root = Path(root)
     # Include the complete Python seed package, not a hand-maintained subset
     # that can omit a transitively imported checker or native ABI dependency.
-    return sorted(set(bootstrap_source_files(root)) | {
-        p.relative_to(root).as_posix() for p in (root / "hepta").rglob("*.py")
-    })
+    return sorted(set(bootstrap_source_files(root)) | set(
+        _relative_source_names(root, (root / "hepta").rglob("*.py"))))
 
 
 def file_digests(root=ROOT):
