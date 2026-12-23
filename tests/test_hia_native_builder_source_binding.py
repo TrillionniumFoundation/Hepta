@@ -41,7 +41,7 @@ class NativeBuilderSourceBindingTests(unittest.TestCase):
         ('build_hia_core_workspace_pipeline', 'build_candidate'),
     )
     SOURCE_STEMS = (
-        'json_preflight', 'agent_stdio_dispatch', 'agent_stdio_packer',
+        'json_preflight', 'agent_stdio_dispatch', 'agent_stdio_packer', 'assembly_v2_frontend',
         'core_json_frontend', 'core_json_cli_packer', 'elf_static_linker',
         'native_filter_packer', 'agent_snapshot_json', 'agent_snapshot_json_packer',
         'core_workspace_json', 'core_workspace_json_packer', 'core_workspace_facts',
@@ -112,7 +112,7 @@ class NativeBuilderSourceBindingTests(unittest.TestCase):
         result = []
         for module, native_stage in self.applications:
             original_root = module.ROOT
-            for field in ('SOURCE', 'PACKER', 'PACKER_SOURCE', 'DISPATCH'):
+            for field in ('SOURCE', 'PACKER', 'PACKER_SOURCE', 'DISPATCH', 'ASSEMBLY_FRONTEND'):
                 if hasattr(module, field):
                     path = getattr(module, field)
                     patch.object(module, field, self.root / path.relative_to(original_root)).start()

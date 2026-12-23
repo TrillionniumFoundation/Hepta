@@ -11,16 +11,23 @@ import threading
 from . import hia_installed_release_ledger_protocol as p
 from .hia_installed_release_ledger_native import NativeInstalledReleaseLedger
 from .hia_installed_release_journal import InstalledReleaseJournal, _wire, _owned, LedgerCustodyError
-from .hia_native_read_release_subject import journal_binding
+from .hia_native_read_release_subject import journal_binding, journal_binding_in_domain
 
 
 class NativeReadReleaseJournal(InstalledReleaseJournal):
     """A separate constructor; an old v1 journal is never reinterpreted."""
 
-    def __init__(self, root, subject_raw, authority_sha256, policy, *, create=False):
+    def __init__(self, root, subject_raw, authority_sha256, policy, *, create=False,
+                 declared_domain_raw=None, expected_domain_sha256=None):
         if type(policy) is not NativeInstalledReleaseLedger:
             raise TypeError("a captured native ledger policy is required")
-        binding=journal_binding(subject_raw)
+        if declared_domain_raw is None and expected_domain_sha256 is None:
+            binding=journal_binding(subject_raw)
+        elif declared_domain_raw is None or expected_domain_sha256 is None:
+            raise ValueError("paired independently pinned declared domain required")
+        else:
+            binding=journal_binding_in_domain(
+                subject_raw, declared_domain_raw, expected_domain_sha256)
         self.subject=binding.subject_sha256
         self.collection=binding.collection_sha256
         self.inventory=binding.inventory_sha256

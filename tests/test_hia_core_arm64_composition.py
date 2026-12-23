@@ -319,8 +319,8 @@ class CoreArm64CompositionSourceTests(unittest.TestCase):
         original_inputs = deepcopy({name: schema for name, schema in inputs.items()
                                     if name != "hia_slot_status"})
         self.assertEqual(len(original_inputs), 11)
-        # Remove only the two reviewed explicit authoring format spellings
-        # before checking the complete historical schemas;
+        # Project only the explicitly checked assembly-v2 and module-workspace
+        # spellings before checking the complete historical schemas;
         # owner paths, authority and every other caller input stay unchanged.
         formats = original_inputs["hia_candidate"]["properties"]["change"]["oneOf"][0]["properties"]["format"]["enum"]
         self.assertEqual(formats, ["hia-asm.v1", "hia-asm.v2", "core-json", "core-workspace-json.v1", "module-workspace-json.v1"])

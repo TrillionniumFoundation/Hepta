@@ -38,7 +38,8 @@ CORE_AUTHORS = (
     'agent_slice', 'elf_linker', 'native_filter', 'core_json_cli',
     'agent_stdio', 'agent_snapshot', 'agent_snapshot_json', 'agent_snapshot_json_cli',
     'sha256_stream', 'native_observer', 'sha256', 'json_preflight',
-    'json_decode', 'json_source_positions', 'json_canonical', 'core_json_frontend', 'selfhost',
+    'json_decode', 'json_source_positions', 'json_canonical', 'core_json_frontend',
+    'assembly_v2_frontend', 'assembly_core_frontend', 'assembly_renderer', 'selfhost',
     'selfhost_keyword_modules', 'agent_binary64', 'agent_data_json', 'instruction_policy',
     'program_shape', 'function_shape', 'artifact_publication', 'core_admission_cli',
     'core_admission', 'agent_binary64_format', 'core_patch', 'core_patch_cli',
@@ -55,6 +56,7 @@ CORE_AUTHORS = (
 )
 
 DERIVED_DOCUMENTS = frozenset((
+    'docs/CURRENT.md',
     'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json',
     'docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json',
     'docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json',
@@ -69,6 +71,10 @@ DERIVED_DOCUMENTS = frozenset((
     'docs/HIA_EXECUTION_OBSERVATION_ABI.json',
     'docs/HIA_MACHINE_OBJECT_ABI.json',
 ))
+DERIVED_INPUT_SECTIONS = {
+    'docs/CURRENT.md': (b'<!-- BEGIN GENERATED HIA COMPILER CAPACITY -->',
+                        b'<!-- END GENERATED HIA COMPILER CAPACITY -->'),
+}
 DERIVED_CODE = frozenset((
     'hepta/hia_composite_constructor_errors.py',
     'hepta/hia_composite_functions_errors.py',
@@ -104,6 +110,21 @@ def generated(name):
         name.startswith('examples/hia_bootstrap/') and name.endswith('.hepta'))
 
 
+def document_envelope(name, raw):
+    start, end = DERIVED_INPUT_SECTIONS[name]
+    require(raw.count(start) == 1 and raw.count(end) == 1
+            and raw.index(start) < raw.index(end),
+            'required generated-input section differs: ' + name)
+    return raw.split(start, 1)[0], raw.split(end, 1)[1]
+
+
+def check_generated_input(name, captured, raw):
+    if name in DERIVED_INPUT_SECTIONS:
+        require(captured is not None, 'required author input missing: ' + name)
+        require(document_envelope(name, captured[0]) == document_envelope(name, raw),
+                'author changed text outside its generated section: ' + name)
+
+
 def regular_bytes(path):
     # Same nonblocking, no-follow source-read contract used by the MCP author
     # qualifier. No permission changes or aliased input copies are admitted.
@@ -134,12 +155,15 @@ def capture(root):
     for name in input_paths(root):
         path = root / name
         if not path.exists():
-            require(generated(name), 'required author input missing: ' + name)
+            require(generated(name) and name not in DERIVED_INPUT_SECTIONS,
+                    'required author input missing: ' + name)
             rows[name] = None
             continue
         before = stamp(path)
         raw = regular_bytes(path)
         require(stamp(path) == before, 'source changed during capture: ' + name)
+        if name in DERIVED_INPUT_SECTIONS:
+            document_envelope(name, raw)
         rows[name] = (raw, before)
     return rows
 
@@ -293,6 +317,7 @@ def expected_outputs(stage, rows, staged_stamps):
     outputs = {}
     for name, captured in rows.items():
         raw = regular_bytes(stage / name)
+        check_generated_input(name, captured, raw)
         rewritten = stamp(stage / name) != staged_stamps[name]
         if rewritten and generated(name):
             outputs[name] = raw
@@ -306,6 +331,8 @@ def expected_outputs(stage, rows, staged_stamps):
 
 def publish(root, rows, outputs, *, check):
     recheck(root, rows)
+    for name, raw in outputs.items():
+        check_generated_input(name, rows[name], raw)
     changed = [name for name, raw in outputs.items() if rows[name] is None or raw != rows[name][0]]
     require(all(generated(name) for name in outputs), 'undeclared derived output')
     if not check:
@@ -406,3 +433,4 @@ def main():
 
 if __name__ == '__main__':
     raise SystemExit(main())
+

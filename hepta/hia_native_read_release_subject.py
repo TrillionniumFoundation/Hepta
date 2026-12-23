@@ -48,6 +48,20 @@ SUBJECT_FIELDS = {
     "collection", "installation", "roles", "capsule", "native_identity", "identity",
     "capsule_authority", "launcher_platform", "evidence", "limits",
 }
+DECLARED_PROFILE = "linux-x86_64-native-read-word-declared-operator-snapshot-v2"
+DECLARED_SELECTION_KIND = "operator-pinned-native-read-declared-v2"
+DECLARED_DOMAIN_SCHEMA = "hepta.hia.native-read-evidence-domain.v1"
+DECLARED_DOMAIN_PROFILE = "native-read-word-declared-source-domain-v1"
+DECLARED_SOURCE_PREFIX = "experiments/hia_native_worker_read_declared_v1/"
+MAX_DECLARED_DOMAIN_BYTES = 65536
+DECLARED_REPORT_CONTRACTS = {
+    "installation": ("hepta.hia.declared-word-read-set-install-development.v1",
+                     "declared-native-word-read-set-install-development-v1"),
+    "capsule": ("hepta.hia.declared-native-word-read-capsule.v1",
+                "declared-native-word-read-capsule-development-v1"),
+    "ordinary_read": ("hepta.hia.declared-word-read-worker-development.v1",
+                      "declared-native-word-read-worker-development-v1"),
+}
 
 
 # A component evidence domain is selected as one complete tuple. This
@@ -231,7 +245,69 @@ def _evidence_domain(source, evidence):
     raise ValueError("native Read complete evidence schema domain differs")
 
 
-def validate_subject(raw):
+def _validate_declared_domain(raw, expected_sha256):
+    """Admit only canonical declaration bytes under an independent expected pin."""
+    _pin(expected_sha256)
+    if type(raw) is not bytes or not 0 < len(raw) <= MAX_DECLARED_DOMAIN_BYTES:
+        raise ValueError("complete bounded native Read declaration bytes required")
+    if sha256(raw).hexdigest() != expected_sha256:
+        raise ValueError("native Read independently pinned declaration differs")
+
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise ValueError("duplicate native Read declaration field")
+            result[key] = value
+        return result
+
+    def invalid(_):
+        raise ValueError("non-finite native Read declaration number")
+
+    try:
+        domain = json.loads(raw, object_pairs_hook=pairs, parse_constant=invalid)
+    except (ValueError, UnicodeError, RecursionError) as error:
+        raise ValueError("complete native Read declaration JSON required") from error
+    _closed(domain, ("schema", "profile", "source_prefix", "source_files", "source", "evidence"), "declaration")
+    _uint(domain["source_files"], 100000, minimum=1)
+    if (canonical(domain) != raw or domain["schema"] != DECLARED_DOMAIN_SCHEMA
+            or domain["profile"] != DECLARED_DOMAIN_PROFILE
+            or domain["source_prefix"] != DECLARED_SOURCE_PREFIX):
+        raise ValueError("canonical native Read declared source protocol required")
+    source = _closed(domain["source"],
+        ("core", "core_snapshot", "retained_b3", "catalog", "source_profiles"), "declared source")
+    _git(source["core"])
+    for name, maximum in (("core_snapshot", 8 << 20), ("retained_b3", 1 << 20), ("catalog", 1 << 20)):
+        _digest(source[name], maximum)
+    _closed(source["source_profiles"], COMPONENTS, "declared producer closure")
+    for value in source["source_profiles"].values():
+        _git(value)
+    evidence = _closed(domain["evidence"], EVIDENCE_ORDER, "declared evidence")
+    for name in EVIDENCE_ORDER:
+        value = _closed(evidence[name], ("schema", "profile", "producer"), "declared evidence slot")
+        if (value["schema"], value["profile"]) != DECLARED_REPORT_CONTRACTS[name]:
+            raise ValueError("native Read declared report protocol differs")
+        _git(value["producer"])
+    return domain
+
+
+def _check_declared_subject(subject, domain, domain_raw, expected_sha256):
+    reference = _closed(subject["evidence_domain"], ("bytes", "sha256", "declaration"),
+                        "subject declaration reference")
+    _uint(reference["bytes"], MAX_DECLARED_DOMAIN_BYTES, minimum=1)
+    _pin(reference["sha256"])
+    if (reference["bytes"] != len(domain_raw) or reference["sha256"] != expected_sha256
+            or canonical(reference["declaration"]) != domain_raw):
+        raise ValueError("native Read subject differs from the independently captured declaration")
+    if canonical(subject["source"]) != canonical(domain["source"]):
+        raise ValueError("native Read complete declared source differs")
+    for name in EVIDENCE_ORDER:
+        value, expected = subject["evidence"][name], domain["evidence"][name]
+        if value["schema"] != expected["schema"] or canonical(value["producer"]) != canonical(expected["producer"]):
+            raise ValueError("native Read declared evidence source differs: " + name)
+
+
+def _validate_subject(raw, declared=None):
     """Validate data relationships only, without filesystem or current-catalog I/O."""
     if type(raw) is not bytes or not 0 < len(raw) <= 1 << 20:
         raise ValueError("complete bounded native Read subject bytes required")
@@ -248,9 +324,11 @@ def validate_subject(raw):
         raise ValueError("non-finite native Read subject number")
 
     subject = json.loads(raw, object_pairs_hook=pairs, parse_constant=invalid)
-    _closed(subject, SUBJECT_FIELDS, "subject")
-    if (canonical(subject) != raw or subject["schema"] != SCHEMA or subject["profile"] != PROFILE
-            or subject["selection_kind"] != "operator-pinned-native-read-v2"
+    _closed(subject, SUBJECT_FIELDS if declared is None else SUBJECT_FIELDS | {"evidence_domain"}, "subject")
+    profile = PROFILE if declared is None else DECLARED_PROFILE
+    selection = "operator-pinned-native-read-v2" if declared is None else DECLARED_SELECTION_KIND
+    if (canonical(subject) != raw or subject["schema"] != SCHEMA or subject["profile"] != profile
+            or subject["selection_kind"] != selection
             or subject["implementation"] != "native-hia-read" or subject["target"] != TARGET):
         raise ValueError("original canonical native Read v2 subject required")
     _closed(subject["limits"], LIMITS, "resource limits")
@@ -327,7 +405,10 @@ def validate_subject(raw):
         _git(value["producer"])
         _external(value["report"], 16 << 20)
         outside.append(value["report"])
-    _evidence_domain(source, evidence)
+    if declared is None:
+        _evidence_domain(source, evidence)
+    else:
+        _check_declared_subject(subject, *declared)
     for index, left in enumerate(outside):
         if _overlap(left["path"], root) or any(_overlap(left["path"], right["path"]) for right in outside[index + 1:]):
             raise ValueError("native Read immutable external inputs overlap")
@@ -339,6 +420,22 @@ def validate_subject(raw):
     return subject
 
 
+def validate_subject(raw):
+    """Retain the two original closed domains without a declared-domain fallback."""
+    return _validate_subject(raw)
+
+
+def validate_subject_in_domain(raw, domain_raw, expected_domain_sha256):
+    """Project the complete subject under separately captured operator declaration bytes.
+
+    The expected pin must come from independent operator configuration. Subject
+    fields and component reports cannot supply it. This pure validation does not
+    authenticate those reports, inspect installed files or authorize execution.
+    """
+    domain = _validate_declared_domain(domain_raw, expected_domain_sha256)
+    return _validate_subject(raw, (domain, domain_raw, expected_domain_sha256))
+
+
 @dataclass(frozen=True)
 class NativeReadJournalBinding:
     subject_sha256: str
@@ -348,5 +445,11 @@ class NativeReadJournalBinding:
 
 def journal_binding(raw):
     subject = validate_subject(raw)
+    return NativeReadJournalBinding(sha256(raw).hexdigest(), subject["collection"]["sha256"],
+                                    subject["installation"]["inventory_sha256"])
+
+
+def journal_binding_in_domain(raw, domain_raw, expected_domain_sha256):
+    subject = validate_subject_in_domain(raw, domain_raw, expected_domain_sha256)
     return NativeReadJournalBinding(sha256(raw).hexdigest(), subject["collection"]["sha256"],
                                     subject["installation"]["inventory_sha256"])

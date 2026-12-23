@@ -108,32 +108,64 @@ def theorem_dependencies(log):
     return result
 
 
-def run_lean(executable, source, *, deadline=None):
+def run_lean(executable, source, *, deadline=None, module_output=None, import_paths=()):
+    started = time.monotonic()
     environment = dict(os.environ)
     environment.pop("LEAN_PATH", None)
     environment.pop("LEAN_SRC_PATH", None)
     environment["LEAN_SYSROOT"] = str(executable.parent.parent)
-    # Synchronous elaboration still kernel-checks every declaration and axiom query.
-    # It avoids hundreds of short proof tasks competing inside a bounded CPU job.
-    command = [str(executable), "-DElab.async=false", str(source)]
-    seconds = 60 if deadline is None else min(60, deadline - time.monotonic())
+    if import_paths:
+        environment["LEAN_PATH"] = os.pathsep.join(str(path) for path in import_paths)
+    # Synchronous elaboration still kernel-checks every declaration and axiom
+    # query. Pin one worker too: host CPU discovery need not reflect the CPU
+    # allowance of this process, even when asynchronous elaboration is off.
+    command = [str(executable)]
+    if module_output is not None:
+        command += ["-o", str(module_output)]
+    command += ["-DElab.async=false", "-j1", str(source)]
+    remaining = None if deadline is None else deadline - started
+    seconds = 60 if remaining is None else min(60, remaining)
+    constraint = "whole_gate_deadline" if remaining is not None and remaining <= 60 else "case_timeout"
+    metrics = {"phase": source.stem, "started_monotonic": started, "kernel_threads": 1,
+               "whole_gate_seconds_remaining_at_start": remaining,
+               "timeout_seconds": max(0.0, seconds), "deadline_constraint": constraint}
     if seconds <= 0:
-        return {"returncode": None, "timed_out": True, "stdout": "", "stderr": "", "command": command}
+        return metrics | {"returncode": None, "raw_returncode": None, "timed_out": True,
+            "timeout_reason": "whole_gate_deadline_before_launch", "launched": False,
+            "elapsed_seconds": 0.0, "stdout": "", "stderr": "", "command": command}
     try:
         completed = subprocess.run(command, cwd=source.parent, env=environment,
                                    capture_output=True, text=True, timeout=seconds)
-        result = {"returncode": completed.returncode, "timed_out": False,
+        result = {"returncode": completed.returncode, "raw_returncode": completed.returncode,
+                  "timed_out": False, "timeout_reason": None,
                   "stdout": completed.stdout, "stderr": completed.stderr}
     except subprocess.TimeoutExpired as error:
         decode = lambda value: value.decode("utf-8", "replace") if isinstance(value, bytes) else value or ""
-        result = {"returncode": None, "timed_out": True,
+        result = {"returncode": None, "raw_returncode": None, "timed_out": True,
+                  "timeout_reason": constraint,
                   "stdout": decode(error.stdout), "stderr": decode(error.stderr)}
-    if deadline is not None and time.monotonic() > deadline:
-        result.update(returncode=None, timed_out=True)
+    finished = time.monotonic()
+    if deadline is not None and finished > deadline:
+        # Keep the observed exit status even when the deadline makes it unusable
+        # for qualification. A late zero exit is not an accepted proof, and a
+        # late nonzero exit is not an accepted negative control.
+        result.update(returncode=None, timed_out=True,
+                      timeout_reason="whole_gate_deadline" if result["timed_out"] else "whole_gate_deadline_after_exit")
     require(len(result["stdout"].encode()) + len(result["stderr"].encode()) <= 1 << 20,
             "Lean output budget exceeded")
-    result["command"] = command
+    result.update(metrics, command=command, launched=True, elapsed_seconds=finished - started)
     return result
+
+
+def lean_failure_message(process, message):
+    """Distinguish an unfinished check from a completed semantic refusal."""
+    if not process["timed_out"]:
+        return message
+    reason = process.get("timeout_reason", process.get("deadline_constraint", "kernel_timeout"))
+    return ("Lean qualification budget exhausted (" + reason + "): " + message
+            + "; phase=" + str(process.get("phase", process.get("failed_unit", "unknown")))
+            + "; elapsed_seconds=" + str(process.get("elapsed_seconds"))
+            + "; raw_returncode=" + str(process.get("raw_returncode")))
 
 
 def qualify(lean, output_directory, *, core_paths=CASES, expected_head=None):

@@ -207,6 +207,8 @@ class CurrentMcpAuthorSourceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / 'source'
             path.write_bytes(b'abc')
+            path.chmod(0o644)
+            self.assertEqual(admission.read_regular(path), b'abc')
             os.link(path, Path(temporary) / 'alias')
             with self.assertRaisesRegex(ValueError, 'source file custody'):
                 admission.read_regular(path)
@@ -223,6 +225,8 @@ class CurrentMcpAuthorSourceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / 'source'
             path.write_bytes(b'abcd')
+            path.chmod(0o644)
+            self.assertEqual(admission.read_regular(path), b'abcd')
             with self.assertRaisesRegex(ValueError, 'source file custody'):
                 admission.read_regular(path, limit=3)
 
@@ -231,12 +235,23 @@ class CurrentMcpAuthorSourceTests(unittest.TestCase):
             root = Path(temporary)
             path = root / 'source.json'
             path.write_bytes(b'{}')
-            captured, stamps = {'source.json': b'{}'}, {'source.json': admission.source_stamp(path)}
-            replacement = root / 'replacement'
-            replacement.write_bytes(b'{}')
-            replacement.replace(path)
-            with self.assertRaisesRegex(ValueError, 'custody changed'):
-                admission.recheck(root, captured, stamps)
+            path.chmod(0o644)
+            captured = {'source.json': admission.read_regular(path)}
+            stamps = {'source.json': admission.source_stamp(path)}
+            with path.open('rb') as original:
+                held = os.fstat(original.fileno())
+                self.assertEqual((held.st_dev, held.st_ino), stamps['source.json'][:2])
+                replacement = root / 'replacement'
+                replacement.write_bytes(b'{}')
+                replacement.chmod(0o644)
+                replacement.replace(path)
+                current = path.stat()
+                self.assertNotEqual((held.st_dev, held.st_ino),
+                                    (current.st_dev, current.st_ino))
+                self.assertEqual(original.read(), captured['source.json'])
+                self.assertEqual(admission.read_regular(path), captured['source.json'])
+                with self.assertRaisesRegex(ValueError, 'custody changed'):
+                    admission.recheck(root, captured, stamps)
 
     def test_unbound_python_module_is_rejected(self):
         loader = admission.CapturedAuthors(ROOT, {}, [])

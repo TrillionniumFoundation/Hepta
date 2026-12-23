@@ -29,6 +29,7 @@ CORE_ADMISSION_SOURCE_FILES = (
     "hia_composite_function_tokens.py",
     "hia_composite_functions_errors.py",
     "hia_composite_functions_native.py",
+    "hia_composite_origin.py",
     "hia_composite_outer_native.py",
     "hia_composite_types_native.py",
     "hia_core_admission_native.py",

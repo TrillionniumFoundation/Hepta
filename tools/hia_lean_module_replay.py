@@ -300,7 +300,11 @@ def original_module_refusal_lines(process, raw):
             and process["timed_out"] is False and process["output_limit_exceeded"] is False
             and process["output_decode_error"] is False and process.get("failure_kind") == "kernel_exit"
             and all(unit["process"].get("child_reaped") is True for unit in process["units"]),
-            "replay did not complete an original bounded kernel refusal")
+            "replay did not complete an original bounded kernel refusal"
+            + "; failure_kind=" + str(process.get("failure_kind"))
+            + "; failed_unit=" + str(process.get("failed_unit"))
+            + "; timed_out=" + str(process.get("timed_out"))
+            + "; elapsed_seconds=" + str(process.get("elapsed_seconds")))
     errors, locations = original_module_error_lines(process, raw)
     require(errors, "original kernel refusal has no retained declaration error")
     _audit_original_axioms(process["stdout"] + process["stderr"], process["axiom_inventory"],
@@ -314,16 +318,23 @@ def _run(command, cwd, environment, deadline, output_budget):
     output = {"stdout": bytearray(), "stderr": bytearray()}
     result = {"command": command, "returncode": None, "timed_out": False,
               "output_limit_exceeded": False, "output_decode_error": False, "child_reaped": False,
-              "child_pid": None, "retirement_after_failure_seconds": 0.0}
+              "child_pid": None, "retirement_after_failure_seconds": 0.0,
+              "raw_returncode": None, "launched": False, "timeout_reason": None,
+              "phase": Path(command[-1]).stem if command[-1].endswith(".lean") else "kernel_process",
+              "started_monotonic": started, "deadline_monotonic": deadline,
+              "deadline_seconds_remaining_at_start": max(0.0, deadline - started),
+              "cleanup_reserve_seconds": 0.25}
     child = None
     try:
         require(output_budget >= 0, "negative remaining output allowance")
         if deadline - started <= 0.25:
             result["timed_out"] = True
+            result["timeout_reason"] = "insufficient_budget_before_launch"
             return result
         child = subprocess.Popen(command, cwd=cwd, env=environment, stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0, start_new_session=True)
         result["child_pid"] = child.pid
+        result["launched"] = True
         io_deadline = deadline - 0.25
         with selectors.DefaultSelector() as selected:
             for name in ("stdout", "stderr"):
@@ -332,10 +343,14 @@ def _run(command, cwd, environment, deadline, output_budget):
             while selected.get_map():
                 remaining = io_deadline - time.monotonic()
                 if remaining <= 0:
-                    result["timed_out"] = True; break
+                    result["timed_out"] = True
+                    result["timeout_reason"] = "io_deadline"
+                    break
                 for key, _ in selected.select(remaining):
                     if time.monotonic() >= io_deadline:
-                        result["timed_out"] = True; break
+                        result["timed_out"] = True
+                        result["timeout_reason"] = "io_deadline"
+                        break
                     allowance = output_budget - sum(map(len, output.values()))
                     try:
                         chunk = os.read(key.fd, min(65536, allowance + 1))
@@ -354,8 +369,11 @@ def _run(command, cwd, environment, deadline, output_budget):
                 child.wait(timeout=max(0.001, io_deadline - time.monotonic()))
                 result["timed_out"] = time.monotonic() >= io_deadline
                 result["returncode"] = None if result["timed_out"] else child.returncode
+                if result["timed_out"]:
+                    result["timeout_reason"] = "io_deadline_after_exit"
             except subprocess.TimeoutExpired:
                 result["timed_out"] = True
+                result["timeout_reason"] = "child_wait_deadline"
     finally:
         if child is not None:
             if child.returncode is None:
@@ -374,6 +392,7 @@ def _run(command, cwd, environment, deadline, output_budget):
                     # held original child after SIGKILL, without authorizing
                     # more Lean execution or accepting a late successful exit.
                     result.update(returncode=None, timed_out=True)
+                    result["timeout_reason"] = result["timeout_reason"] or "child_retirement_after_failure"
                     retirement_started = time.monotonic()
                     try:
                         child.wait(timeout=3.0)
@@ -381,6 +400,7 @@ def _run(command, cwd, environment, deadline, output_budget):
                         pass
                     result["retirement_after_failure_seconds"] = time.monotonic() - retirement_started
             result["child_reaped"] = child.returncode is not None
+            result["raw_returncode"] = child.returncode
             for stream in (child.stdout, child.stderr):
                 if stream is not None:
                     stream.close()
@@ -393,6 +413,7 @@ def _run(command, cwd, environment, deadline, output_budget):
                       elapsed_seconds=time.monotonic() - started)
         if time.monotonic() > deadline:
             result.update(returncode=None, timed_out=True)
+            result["timeout_reason"] = result["timeout_reason"] or "process_deadline_after_retirement_and_decode"
     return result
 
 
@@ -420,7 +441,7 @@ class ColdModules:
         self.overall_deadline, self.compiled, self.case_index = overall_deadline, {}, 0
         self.report = {"schema": "hepta.hia.cold-lean-modules.v1", "kernel_sha256": self.kernel_sha256,
             "models": [], "status": "STARTED", "overall_deadline_monotonic": overall_deadline,
-            "persistent_cache_reused": False}
+            "persistent_cache_reused": False, "kernel_threads": 1}
         self._unchanged()
 
     def _environment(self, paths):
@@ -450,7 +471,7 @@ class ColdModules:
                 source = self.model_directory / (model.name + ".lean")
                 source.write_bytes(self.model_sources[model.name])
                 target = source.with_suffix(".olean")
-                process = _run([str(self.executable), "-o", str(target), "-DElab.async=false", str(source)], self.model_directory,
+                process = _run([str(self.executable), "-o", str(target), "-DElab.async=false", "-j1", str(source)], self.model_directory,
                     self._environment([self.model_directory]), min(time.monotonic() + CASE_SECONDS, self.overall_deadline),
                     MAX_OUTPUT - used)
                 used += process["captured_output_bytes"]
@@ -503,6 +524,9 @@ class ColdModules:
         imports = "".join("import " + name + "\n" for name in required)
         result = {"returncode": 0, "timed_out": False, "output_limit_exceeded": False,
             "output_decode_error": False, "status": "STARTED", "stdout": "", "stderr": "", "units": [],
+            "kernel_threads": 1,
+            "phase": source_path.stem,
+            "whole_gate_seconds_remaining_at_start": max(0.0, self.overall_deadline - started),
             "source_sha256": plan["source_sha256"], "source_bytes": len(raw), "original_case_seconds": CASE_SECONDS,
             "required_models": list(required),
             "shared_deadline_monotonic": deadline, "all_original_bytes_accounted_for": True,
@@ -534,7 +558,8 @@ class ColdModules:
                 require(len(payload) <= MAX_SOURCE, "rendered declaration unit exceeds the original source bound")
                 source = case / (name + ".lean"); source.write_bytes(payload); target = source.with_suffix(".olean")
                 remaining = max(0.0, deadline - time.monotonic())
-                process = _run([str(self.executable), "-o", str(target), "-DElab.async=false", str(source)], case, environment, deadline, MAX_OUTPUT - used)
+                process = _run([str(self.executable), "-o", str(target), "-DElab.async=false", "-j1", str(source)], case, environment, deadline, MAX_OUTPUT - used)
+                process["deadline_constraint"] = result["deadline_constraint"]
                 used += process["captured_output_bytes"]
                 result["stdout"] += process["stdout"]; result["stderr"] += process["stderr"]
                 row = {"name": name, "audit": unit is None, "source_sha256": digest(payload),

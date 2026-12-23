@@ -357,15 +357,23 @@ class SlotStatusSourceTests(SlotStatusCases, unittest.TestCase):
         self.assertEqual(formats, ["hia-asm.v1", "hia-asm.v2", "core-json", "core-workspace-json.v1", "module-workspace-json.v1"])
         formats.remove("hia-asm.v2")
         formats.remove("module-workspace-json.v1")
-        module_description = (
-            "core-workspace-json.v1 or explicit module-workspace-json.v1 imports. Module contracts "
-            "are checked against the same selected native graph and admitted Core. The original "
-            "wrapper, deterministic old-wire projection and contract receipt remain separately bound. "
-            "The producer"
-        )
-        self.assertEqual(candidate["description"].count(module_description), 1)
+        new_workspace_description = (
+            "An explicitly selected Typed workspace producer accepts "
+            "core-workspace-json.v1 or explicit module-workspace-json.v1 imports. The declared-module "
+            "form checks exact interfaces through the same native graph and retains its original wrapper "
+            "and deterministic legacy projection separately. It retains the original workspace separately from "
+            "canonical Core, binds the compile-only context entry and actual installed three-owner "
+            "identity, and invokes no module-object or linker entry during admission. Other producers "
+            "reject those formats; patches do not carry authority to replace this binding.")
+        original_workspace_description = (
+            "An explicitly selected Typed workspace producer accepts "
+            "only core-workspace-json.v1 imports. It retains the original workspace separately from "
+            "canonical Core, binds the compile-only context entry and actual installed three-owner "
+            "identity, and invokes no module-object or linker entry during admission. Other producers "
+            "reject that format; patches do not carry authority to replace this binding.")
+        self.assertEqual(candidate["description"].count(new_workspace_description), 1)
         candidate["description"] = candidate["description"].replace(
-            module_description, "only core-workspace-json.v1 imports. It")
+            new_workspace_description, original_workspace_description, 1)
         # The source-object extension has an explicit selected branch. Restore
         # only its complete original else and exact appended descriptions so
         # the same historical object hash still guards all default contracts.

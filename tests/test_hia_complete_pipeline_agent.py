@@ -21,6 +21,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from types import SimpleNamespace
 import unittest
@@ -212,9 +213,9 @@ class CompletePipelineAgentSourceTests(unittest.TestCase):
                 self.assertEqual(len(service.tools), 12)
                 schemas = {name: item["inputSchema"] for name, item in service.tools.items()}
                 from hepta.hia_language_registry import assembly_input_formats
-                # Preserve all original schemas except the two explicit input
-                # formats. Each is removed individually before the historical
-                # byte digest; no other schema change is accepted by this check.
+                # Check the complete current enum, then project only the reviewed
+                # assembly-v2 and module-workspace spellings back out. The
+                # historical hash continues to bind all twelve original schemas.
                 assembly_formats = assembly_input_formats()
                 self.assertEqual(assembly_formats, ["hia-asm.v1", "hia-asm.v2"])
                 formats = schemas["hia_candidate"]["properties"]["change"]["oneOf"][0]["properties"]["format"]
@@ -319,6 +320,89 @@ class CompletePipelineAgentSourceTests(unittest.TestCase):
                 self.assertEqual(self.call(service, "hia_candidate", deepcopy(request),
                                            status="rejected"), response)
                 self.assertEqual(service.store.get_json(reference)[0], details)
+        self.process_guard.assert_not_called()
+
+    def test_installation_identity_rejects_original_changes_during_worker_hash(self):
+        # The returned backend identity must bind fresh originals after worker
+        # identity encoding. An earlier successful check cannot authorize it.
+        for filename in ("build.json", "cold.json", "hia-workspace-compile"):
+            changed = []
+            with self.subTest(filename=filename):
+                with self.assertRaisesRegex(ValueError, "original input custody changed"):
+                    with self.selected_service() as (service, selected, fixture):
+                        self.assertEqual(contract.installation_manifest(), service.identities)
+                        original_wire = contract.wire
+
+                        def encode_then_change(entries):
+                            encoded = original_wire(entries)
+                            self.assertIn("hepta/hia_agent_worker.py", entries)
+                            with (fixture.directory / filename).open("ab") as stream:
+                                stream.write(b" ")
+                            changed.append(filename)
+                            return encoded
+
+                        with patch.object(contract, "wire", side_effect=encode_then_change):
+                            contract.installation_manifest()
+                        self.fail("changed original returned an installation identity")
+                self.assertEqual(changed, [filename])
+        self.process_guard.assert_not_called()
+
+    def test_installation_identity_rejects_late_helpers_before_encoding(self):
+        from hepta.hia_native_helpers import native_helpers_scope
+        selectors = ("HEPTA_HIA_JSON_WIRE_MANIFEST",
+                     "HEPTA_HIA_AGENT_BINARY64_FORMAT_MANIFEST")
+        with self.selected_service() as (service, selected, fixture):
+            for selector in selectors:
+                for value in ("/not-read/mixed-helper.json", ""):
+                    with self.subTest(selector=selector, value=value), \
+                            patch.dict(os.environ, {selector: value}), \
+                            patch.object(contract, "wire", side_effect=AssertionError(
+                                "mixed native selector reached encoding")) as encode:
+                        with self.assertRaises(custody.SelfhostBuildRejected) as caught:
+                            contract.installation_manifest()
+                        self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_PROFILE")
+                        encode.assert_not_called()
+            with native_helpers_scope(), \
+                    patch.object(contract, "wire", side_effect=AssertionError(
+                        "empty helper scope reached encoding")) as encode:
+                with self.assertRaises(custody.SelfhostBuildRejected) as caught:
+                    contract.installation_manifest()
+                self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_PROFILE")
+                encode.assert_not_called()
+            self.assertEqual(contract.installation_manifest(), service.identities)
+        self.process_guard.assert_not_called()
+
+    def test_installation_identity_rejects_expired_context_before_encoding(self):
+        with self.selected_service() as (service, selected, fixture):
+            captured = copy_context()
+        with patch.object(contract, "wire", side_effect=AssertionError(
+                "expired producer reached encoding")) as encode:
+            with self.assertRaisesRegex(ValueError, "lifetime"):
+                captured.run(contract.installation_manifest)
+            encode.assert_not_called()
+        self.process_guard.assert_not_called()
+
+    def test_installation_identity_rejects_other_thread_before_encoding(self):
+        with self.selected_service() as (service, selected, fixture):
+            captured = copy_context()
+            observed = []
+
+            def call_in_other_thread():
+                try:
+                    captured.run(contract.installation_manifest)
+                except BaseException as error:
+                    observed.append(error)
+
+            with patch.object(contract, "wire", side_effect=AssertionError(
+                    "another producer owner reached encoding")) as encode:
+                thread = threading.Thread(target=call_in_other_thread)
+                thread.start()
+                thread.join()
+                self.assertEqual(len(observed), 1)
+                self.assertIsInstance(observed[0], ValueError)
+                self.assertIn("process selection changed", str(observed[0]))
+                encode.assert_not_called()
+            self.assertEqual(contract.installation_manifest(), service.identities)
         self.process_guard.assert_not_called()
 
     def test_closed_operator_cli_and_actual_worker_forwarding_preserve_guards(self):

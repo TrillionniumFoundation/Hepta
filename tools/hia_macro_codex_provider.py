@@ -196,8 +196,13 @@ class CodexMacroProvider:
             "-c", "log_dir=" + json.dumps(str(output / "logs")),
             "-c", "model_reasoning_effort=" + json.dumps(self.reasoning_effort), "-m", self.model, "-"]
         events = MacroEvents(self.warnings)
+        prompt = prompt_bytes(request)
+        # Freeze before the first possible dispatch. A transport/read/save/parse
+        # exception must leave later task/arm calls blocked while original
+        # process observations and costs remain unsettled, as in the v2 owner.
+        self.blocked_reason = "original_provider_attempt_receipts_unsettled"
         process = run_owned(command, output / "cwd", output / "transport",
-            input_bytes=prompt_bytes(request), wall_seconds=remaining_wall_ns / 1_000_000_000, on_line=events.line)
+            input_bytes=prompt, wall_seconds=remaining_wall_ns / 1_000_000_000, on_line=events.line)
         raw = {name: _read_regular(output / "transport" / name,
             maximum=16 * 1024 * 1024 if name == "stdout.raw" else 4 * 1024 * 1024)
             for name in ("stdin.raw", "stdout.raw", "stderr.raw")}
@@ -219,6 +224,10 @@ class CodexMacroProvider:
             result["status"] = ("completed" if parsed["charged_model_tokens"] <= remaining_tokens
                 and process["wall_ns"] <= remaining_wall_ns else "over_budget")
             result["strong_ordinary_advice_observed"] = result["status"] == "completed"
+        if result["status"] == "completed":
+            self.blocked_reason = None
+        elif self.blocked_reason == "original_provider_attempt_receipts_unsettled":
+            self.blocked_reason = "original_provider_process_protocol_or_budget_not_qualified"
         return result
 
 

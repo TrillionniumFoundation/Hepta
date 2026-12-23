@@ -7,6 +7,7 @@ class RouteRejected(ValueError):
 
 def route_inventory():
     from .hia_optimization import optimization_profiles, optimized_direct_build_profile
+    from .hia_agent_assembly import assembly_language_profile
     # Discovery is a detached description, never admission or a proof receipt.
     # Core schema support and proof support have different domains. Removing a
     # source frontend must not erase the v8/v9 admission / v1-v7 proof boundary.
@@ -15,11 +16,17 @@ def route_inventory():
     versions["admitted_primitive_schemas"] = sorted(
         PRIMITIVE_SCHEMAS, key=lambda value: int(value.rsplit("v", 1)[1]))
     latest = versions["latest_core_schema"].rsplit(".", 1)[-1]
+    grammar = assembly_language_profile()
+    assembly_formats = list(grammar["accepted_headers"])
+    assembly_schemas = list(grammar["core_schemas"])
     inventory = {"schema":"hepta.hia.routes.v2", "inputs":[
                 {"route":"standalone-hia", "input":"primitive v1-" + latest + " / composite v1-v4",
                  "adapter":"hepta.hia_program.verify_program", "admission":"supported",
                  "origin_required":False},
-                {"route":"agent-assembly", "input":"hia-asm.v1 explicit primitive v6/v7/v8/v9",
+                {"route":"agent-assembly",
+                 "input":"/".join(assembly_formats) + " explicit primitive "
+                     + "/".join(schema.rsplit(".", 1)[-1] for schema in assembly_schemas),
+                 "source_formats":assembly_formats, "core_schemas":assembly_schemas,
                  "adapter":"hepta.hia_agent_assembly.assemble_program", "admission":"supported",
                  "origin_required":False, "implicit_schema_guessing":False}],
             "versions":versions,
@@ -137,3 +144,4 @@ def execute_route(route, payload, function, arguments, *, backend="interpreter",
         raise RouteRejected("E_HIA_ROUTE_BACKEND: no implicit fallback")
     from .hia_program_runtime import execute_program
     return execute_program(admit_route(route,payload),function,arguments,**limits)
+

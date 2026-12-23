@@ -88,6 +88,57 @@ def caller_context_arguments(service, prefix, retain_json):
 
 
 class TypedWorkspaceAgentSourceTests(unittest.TestCase):
+    def test_crossed_retained_wire_versions_refuse_before_original_graph_or_core_reads(self):
+        context_ref = profile_reference()
+        candidate_ref = named_reference()
+        installed = {'source-control': 'closed candidate/binding pairs'}
+        allowed = {
+            ('hepta.hia.agent.typed-workspace-candidate.v1',
+             'hepta.hia.agent.typed-workspace-binding.v1'),
+            ('hepta.hia.agent.typed-workspace-candidate.v1',
+             'hepta.hia.agent.typed-module-workspace-binding.v1'),
+            ('hepta.hia.agent.typed-workspace-candidate.v2',
+             'hepta.hia.agent.typed-workspace-binding.v2'),
+        }
+        candidates = ('hepta.hia.agent.typed-workspace-candidate.v1',
+                      'hepta.hia.agent.typed-workspace-candidate.v2')
+        bindings = ('hepta.hia.agent.typed-workspace-binding.v1',
+                    'hepta.hia.agent.typed-module-workspace-binding.v1',
+                    'hepta.hia.agent.typed-workspace-binding.v2', 'unknown-binding')
+        for candidate_schema in candidates:
+            for binding_schema in bindings:
+                if (candidate_schema, binding_schema) in allowed:
+                    continue
+                with self.subTest(candidate=candidate_schema, binding=binding_schema):
+                    calls = []
+
+                    def get(ref, *, kind):
+                        self.assertEqual((ref, kind), (candidate_ref, 'core'))
+                        calls.append(('candidate', kind))
+                        return b'not parsed before pair refusal', {
+                            'schema': candidate_schema, 'context': context_ref,
+                            'typed_workspace_binding': profile_reference(), 'installation': installed}
+
+                    def get_json(ref, *, kind):
+                        self.assertEqual((ref, kind), (profile_reference(), 'typed-workspace-binding'))
+                        calls.append(('binding', kind))
+                        return {'schema': binding_schema,
+                                'input_format': 'module-workspace-json.v1'}, {}
+
+                    service = SimpleNamespace(identities=installed,
+                                              store=SimpleNamespace(get=get, get_json=get_json))
+                    with (patch.object(bridge, 'check_current'),
+                          patch.object(bridge, '_context', return_value={}),
+                          patch.object(bridge, 'verify_program',
+                                       side_effect=AssertionError('Core parsing before pair refusal')) as verify):
+                        with self.assertRaises(AgentRejected) as denied:
+                            bridge.candidate_inputs(service, candidate_ref, context_ref,
+                                                    fresh_admission=False)
+                        self.assertEqual(denied.exception.code, 'E_HIA_RECEIPT_BINDING')
+                        verify.assert_not_called()
+                    self.assertEqual(calls, [('candidate', 'core'),
+                                             ('binding', 'typed-workspace-binding')])
+
     def test_core_error_boundary_reuses_details_without_manufacturing_graph_context(self):
         from hepta.hia_core_module_graph_image import CoreModuleRejected
         from hepta.hia_program import HIAProgramRejected
@@ -183,11 +234,12 @@ class TypedWorkspaceAgentSourceTests(unittest.TestCase):
             try:
                 self.assertIsNone(service.typed_workspace)
                 self.assertEqual(bridge.selection_fields(service), {})
-                with self.assertRaises(AgentRejected) as denied:
-                    service._hia_candidate({'change': {
-                        'kind': 'import', 'format': 'core-workspace-json.v1',
-                        'source': named_reference()}})
-                self.assertEqual(denied.exception.code, 'E_HIA_TYPED_WORKSPACE_PROFILE')
+                for input_format in producer_module.INPUT_FORMATS:
+                    with self.subTest(input_format=input_format), self.assertRaises(AgentRejected) as denied:
+                        service._hia_candidate({'change': {
+                            'kind': 'import', 'format': input_format,
+                            'source': named_reference()}})
+                    self.assertEqual(denied.exception.code, 'E_HIA_TYPED_WORKSPACE_PROFILE')
                 with self.assertRaises(AgentRejected) as denied:
                     service._hia_emit({'output_kind': 'executable'})
                 self.assertEqual(denied.exception.code, 'E_HIA_TYPED_WORKSPACE_PROFILE')
@@ -209,6 +261,9 @@ class TypedWorkspaceAgentSourceTests(unittest.TestCase):
                 'kind': 'import', 'format': 'core-workspace-json.v1',
                 'source': named_reference()}}
         contract.validate(candidate, tools['hia_candidate']['inputSchema'])
+        module_candidate = json.loads(wire(candidate))
+        module_candidate['change']['format'] = 'module-workspace-json.v1'
+        contract.validate(module_candidate, tools['hia_candidate']['inputSchema'])
         for field in FIELDS:
             for placement in ('outer', 'change'):
                 changed = json.loads(wire(candidate))
@@ -353,11 +408,11 @@ class PublicAgentClient:
         self.case.assertTrue(all(value is None for value in policy['external_costs'].values()))
         return context
 
-    def candidate(self, prefix, context, workspace):
+    def candidate(self, prefix, context, workspace, input_format='core-workspace-json.v1'):
         original = self.retain_json(prefix + '-workspace', workspace)
         args = {'catalog_sha256': self.catalog_sha256, 'request_key': prefix + '-candidate',
                 'context': context, 'change': {'kind': 'import',
-                    'format': 'core-workspace-json.v1', 'source': original}}
+                    'format': input_format, 'source': original}}
         response = self.call('hia_candidate', args, entries=(1, 0, 0))
         result = response['result']
         self.case.assertTrue(result['core_admitted'])
@@ -459,12 +514,12 @@ class PublicAgentClient:
         binding = self.read_json(diagnostic['typed_workspace_binding'], 'explicit-module-binding')
         self.case.assertEqual(binding['schema'], bridge.MODULE_BINDING_SCHEMA)
         self.case.assertEqual(binding['input_format'], MCP_FORMAT)
-        self.case.assertEqual(binding['module_workspace'], original)
-        self.case.assertEqual(binding['module_workspace_sha256'], original['sha256'])
+        self.case.assertEqual(binding['workspace'], original)
+        self.case.assertEqual(binding['workspace_sha256'], original['sha256'])
         self.case.assertEqual(self.read(original, 'explicit-module-original'), wire(wrapper))
         projection = module_workspace_projection(wire(wrapper), target=TARGET)[0]
-        self.case.assertEqual(self.read(binding['workspace'], 'explicit-module-projection'), projection)
-        interface_report = self.read_json(binding['module_interface_receipt'], 'explicit-module-contracts')
+        self.case.assertEqual(self.read(diagnostic['projected_workspace'], 'explicit-module-projection'), projection)
+        interface_report = self.read_json(binding['graph_receipt'], 'explicit-module-contracts')
         self.case.assertEqual(interface_report['workspace_input_sha256'], original['sha256'])
         self.case.assertEqual(interface_report['linked_core_sha256'], result['candidate']['sha256'])
         self.case.assertTrue(interface_report['claims']['declared_module_contracts_checked'])
@@ -488,11 +543,17 @@ class PublicAgentClient:
         produced = self.call('hia_emit', emit, entries=(2, 2, 1))
         self.case.assertEqual(self.call('hia_emit', emit), produced)
         build = self.read_json(produced['result']['build_receipt'], 'explicit-module-build')
-        self.case.assertEqual(build['module_workspace'], original)
-        self.case.assertEqual(build['module_interface_receipt'], binding['module_interface_receipt'])
+        self.case.assertEqual(build['workspace'], original)
+        self.case.assertEqual(build['schema'], bridge.MODULE_BUILD_SCHEMA)
+        self.case.assertEqual(build['producer_receipt']['module_workspace_sha256'], original['sha256'])
+        self.case.assertEqual(build['producer_receipt']['module_interface_receipt'], interface_report)
         self.case.assertEqual(build['producer_receipt']['workspace_sha256'], sha256(projection).hexdigest())
         raw = self.read_json(build['raw_build_files'], 'explicit-module-build-files')
         self.case.assertEqual(self.read(raw['files']['workspace.json']['artifact'], 'actual-workspace'), projection)
+        self.case.assertEqual(self.read(raw['files']['module-workspace.json']['artifact'],
+                                       'actual-module-workspace'), wire(wrapper))
+        self.case.assertEqual(self.read_json(raw['files']['module-interface.json']['artifact'],
+                                            'actual-module-interface'), interface_report)
         self.case.assertEqual(self.read(raw['files']['linked-core.json']['artifact'], 'actual-core'), canonical)
         final = self.read(produced['result']['native_artifact'], 'actual-elf')
         self.case.assertEqual(final, self.read(raw['files']['linked.elf']['artifact'], 'actual-elf-raw'))
@@ -503,9 +564,9 @@ class PublicAgentClient:
         self.case.assertEqual(used, {'graph': 6, 'module_object': 2, 'linker': 1})
         report = {'schema': 'hepta.audit.typed-module-workspace-public-flow.v1', 'status': 'PASS',
                   'installation': self.installation, 'original_module_workspace': original,
-                  'legacy_workspace': binding['workspace'], 'context': context,
+                  'legacy_workspace': diagnostic['projected_workspace'], 'context': context,
                   'canonical_sha256': result['candidate']['sha256'],
-                  'module_interface_receipt': binding['module_interface_receipt'],
+                  'module_interface_receipt': binding['graph_receipt'],
                   'source_map_artifact': diagnostic['source_map'],
                   'source_map_nodes': len(nodes),
                   'verification_receipt': receipt, 'build_receipt': produced['result']['build_receipt'],
@@ -562,11 +623,13 @@ class PublicAgentClient:
         record(self.output / (prefix + '-module-refusal-summary.json'), result)
         return result
 
-    def success(self, prefix):
+    def success(self, prefix, input_format='core-workspace-json.v1'):
         self.discover()
         context = self.context(prefix)
-        workspace = self.examples['workspace']
-        candidate, original, canonical, binding = self.candidate(prefix, context, workspace)
+        module_input = input_format == 'module-workspace-json.v1'
+        workspace = self.examples['module_workspace' if module_input else 'workspace']
+        candidate, original, canonical, binding = self.candidate(
+            prefix, context, workspace, input_format=input_format)
         verification = self.verify(prefix, context, candidate, binding)
         args = self.emit_arguments(prefix, context, candidate, verification)
         # One fresh graph for the consumed Core receipt, plus the builder's graph.
@@ -581,7 +644,9 @@ class PublicAgentClient:
                       'native_execution_observed', 'adopted'):
             self.case.assertFalse(result[field], field)
         receipt = self.read_json(result['build_receipt'], prefix + '-build')
-        self.case.assertEqual(receipt['schema'], 'hepta.hia.agent.build.typed-workspace-elf.v1')
+        self.case.assertEqual(receipt['schema'],
+            'hepta.hia.agent.build.typed-workspace-elf.v2' if module_input
+            else 'hepta.hia.agent.build.typed-workspace-elf.v1')
         self.case.assertEqual(receipt['verification_receipts'], [verification])
         self.case.assertFalse(receipt['machine_refinement_proved'])
         manifest = self.read_json(receipt['raw_build_files'], prefix + '-raw-build-files')
@@ -589,6 +654,8 @@ class PublicAgentClient:
         expected_names = {'workspace.json', 'linked-core.json', 'build.json', 'linked.elf',
                           'module-0.hepta', 'module-0.packet.bin', 'module-0.o',
                           'module-1.hepta', 'module-1.packet.bin', 'module-1.o'}
+        if module_input:
+            expected_names.update(('module-workspace.json', 'module-interface.json'))
         self.case.assertEqual(set(manifest['files']), expected_names)
         payload = {}
         for name, row in manifest['files'].items():
@@ -597,7 +664,17 @@ class PublicAgentClient:
             self.case.assertEqual(row['byte_length'], str(len(raw)))
             self.case.assertEqual(row['sha256'], sha256(raw).hexdigest())
             payload[name] = raw
-        self.case.assertEqual(payload['workspace.json'], wire(workspace))
+        if module_input:
+            expected_projection = json.dumps(self.examples['workspace'], sort_keys=True,
+                                             separators=(',', ':'), allow_nan=False).encode()
+            self.case.assertEqual(payload['workspace.json'], expected_projection)
+            self.case.assertEqual(payload['module-workspace.json'], wire(workspace))
+            original_interface = self.read_json(binding['graph_receipt'], prefix + '-module-interface')
+            self.case.assertEqual(json.loads(payload['module-interface.json']), original_interface)
+            self.case.assertEqual(original_interface['workspace_input_sha256'], original['sha256'])
+            self.case.assertEqual(original_interface['legacy_workspace_sha256'], sha256(expected_projection).hexdigest())
+        else:
+            self.case.assertEqual(payload['workspace.json'], wire(workspace))
         self.case.assertEqual(payload['linked-core.json'], canonical)
         native = self.read(result['native_artifact'], prefix + '-ELF')
         self.case.assertEqual(native, payload['linked.elf'])
@@ -606,7 +683,13 @@ class PublicAgentClient:
         self.case.assertEqual(receipt['producer_receipt'], actual_build)
         self.case.assertEqual(receipt['producer_receipt_artifact'],
                               manifest['files']['build.json']['artifact'])
-        self.case.assertEqual(actual_build['workspace_sha256'], original['sha256'])
+        self.case.assertEqual(actual_build['workspace_sha256'], sha256(payload['workspace.json']).hexdigest())
+        if module_input:
+            self.case.assertEqual(actual_build['schema'], 'hepta.hia.typed-scalar-module-installed-build.v2')
+            self.case.assertEqual(actual_build['module_workspace_sha256'], original['sha256'])
+            self.case.assertEqual(actual_build['module_interface_receipt'], original_interface)
+            self.case.assertEqual(actual_build['module_interface_receipt_sha256'],
+                                  sha256(payload['module-interface.json']).hexdigest())
         self.case.assertEqual(actual_build['core_sha256'], candidate['sha256'])
         self.case.assertEqual(actual_build['executable_sha256'], sha256(native).hexdigest())
         self.case.assertEqual(actual_build['native_entries'],
@@ -850,9 +933,59 @@ class TypedWorkspaceAgentNativeTests(unittest.TestCase):
                              'successful raw retention should remove only its own temporary payload')
 
     def test_explicit_module_contracts_bind_public_candidate_build_and_replay(self):
-        with self.service_client('explicit-module-service') as (_service, client, counts):
+        with self.service_client('explicit-module-service') as (service, client, counts):
             report = client.module_success('service')
             self.assertEqual(report['typed_native_entries'], counts)
+            build, _ = service.store.get_json(report['build_receipt'], kind='build-receipt')
+            canonical, metadata = service.store.get(build['candidate'], kind='core')
+            issued, _ = service.store.get_json(metadata['typed_workspace_binding'],
+                                               kind='typed-workspace-binding')
+            interface, _ = service.store.get_json(issued['graph_receipt'],
+                                                  kind='typed-workspace-graph')
+            plain_graph = {key: value for key, value in interface['graph'].items()
+                           if key not in ('native_graph_input_sha256', 'native_graph_result_sha256')}
+            context = report['context']
+            original, projected = report['original_module_workspace'], report['legacy_workspace']
+            retained_graph = service.store.json(plain_graph, 'typed-workspace-graph', {
+                'context': context, 'workspace': projected, 'installation': service.identities})
+            retained_interface = service.store.json(interface, 'typed-module-interface', {
+                'context': context, 'module_workspace': original, 'workspace': projected,
+                'installation': service.identities})
+            # Compatibility fixture made from this test's actual graph/Core
+            # observation. It is an explicitly retained v1 record, not a new
+            # public v1 issuance or a qualification inherited from another tree.
+            retained = {**issued, 'schema': bridge.RETAINED_MODULE_BINDING_SCHEMA,
+                        'workspace': projected, 'workspace_sha256': projected['sha256'],
+                        'module_workspace': original, 'module_workspace_sha256': original['sha256'],
+                        'module_interface_receipt': retained_interface, 'graph_receipt': retained_graph}
+            retained_ref = service.store.json(retained, 'typed-workspace-binding')
+            candidate = service.store.put(canonical, 'core', {
+                'schema': bridge.CANDIDATE_SCHEMA, 'context': context,
+                'typed_workspace_binding': retained_ref, 'installation': service.identities})
+            before = dict(counts)
+            info = bridge.candidate_inputs(service, candidate, context, fresh_admission=False)
+            self.assertEqual(counts, before)
+            self.assertEqual(info['binding_kind'], 'module.v1')
+            self.assertEqual(info['source_artifact'], original)
+            self.assertEqual(info['workspace_raw'],
+                             service.store.get(projected, kind='input')[0])
+            self.assertEqual(info['module_workspace_raw'],
+                             service.store.get(original, kind='input')[0])
+            self.assertEqual(info['module_interface_receipt'], interface)
+            self.assertEqual(bridge._build_input_format(info), 'core-workspace-json.v1')
+            fresh = bridge.candidate_inputs(service, candidate, context, fresh_admission=True)
+            self.assertEqual(fresh['canonical'], canonical)
+            self.assertEqual(fresh['fresh_graph_receipt'], plain_graph)
+            self.assertEqual(counts, {**before, 'graph': before['graph'] + 1})
+            record(client.output / 'retained-module-v1-read.json', {
+                'schema': 'hepta.audit.typed-retained-module-v1-read.v1',
+                'status': 'PASS', 'source_fixture_from_current_actual_graph': True,
+                'retained_candidate': candidate, 'retained_binding': retained_ref,
+                'original_module_workspace': original, 'projected_workspace': projected,
+                'canonical_sha256': sha256(canonical).hexdigest(),
+                'retained_read_native_entries': [0, 0, 0],
+                'fresh_read_native_entries': [1, 0, 0],
+                'public_v1_candidate_issued': False, 'target_executed': False})
 
     def test_actual_module_core_refusals_retain_original_locations_without_byte_owners(self):
         with self.service_client('explicit-module-mapped-refusals') as (_service, client, counts):
@@ -885,6 +1018,82 @@ class TypedWorkspaceAgentNativeTests(unittest.TestCase):
                     refused = client.call('hia_candidate', args, entries=(entries, 0, 0), status='rejected')
                     self.assertNotIn('result', refused)
                     self.assertEqual(client.call('hia_candidate', args, status='rejected'), refused)
+            self.assertEqual(counts['module_object'], 0)
+            self.assertEqual(counts['linker'], 0)
+
+    def test_declared_module_public_flow_retains_outer_projection_and_same_graph(self):
+        with self.service_client('module-interface-service') as (service, client, counts):
+            report = client.success('module-interface', input_format='module-workspace-json.v1')
+            self.assertEqual(report['typed_native_entries'],
+                             {'graph': 5, 'module_object': 2, 'linker': 1})
+            before = dict(counts)
+            build, _metadata = service.store.get_json(report['build_receipt'])
+            original, native, objects, program = bridge.read_build(
+                service, report['build_receipt'], report['context'],
+                build['native_artifact'], report['candidate'])
+            self.assertEqual(counts, before)
+            self.assertEqual(original['input_format'], 'module-workspace-json.v1')
+            self.assertEqual(len(objects), 2)
+            self.assertEqual(program.sha256, report['canonical_sha256'])
+            self.assertEqual(sha256(native).hexdigest(), report['executable_sha256'])
+
+    def test_declared_module_refusals_precede_object_entries_and_bind_original_format(self):
+        with self.service_client('module-interface-refusals') as (service, client, counts):
+            client.discover()
+            context = client.context('module-refusals')
+            wrapper = client.examples['module_workspace']
+            for field, value, code, entries in (
+                    ('target', 'aarch64-linux-android', 'E_HIA_MODULE_TARGET', (0, 0, 0)),
+                    ('params', ['u64'], 'E_HIA_MODULE_CONTRACT', (1, 0, 0)),
+                    ('effects', ['read'], 'E_HIA_MODULE_CONTRACT', (1, 0, 0)),
+                    ('return_loans', [0], 'E_HIA_MODULE_INTERFACE', (0, 0, 0))):
+                changed = json.loads(wire(wrapper))
+                if field == 'target':
+                    changed[field] = value
+                else:
+                    changed['modules'][0]['interface']['imports'][0][field] = value
+                raw = client.retain_json('wrong-' + field, changed)
+                denied = client.call('hia_candidate', {
+                    'catalog_sha256': client.catalog_sha256, 'request_key': 'wrong-' + field,
+                    'context': context, 'change': {'kind': 'import',
+                        'format': 'module-workspace-json.v1', 'source': raw}},
+                    status='rejected', entries=entries)
+                self.assertEqual(denied['error']['code'], code)
+            candidate, raw, canonical, binding = client.candidate(
+                'right-module', context, wrapper, input_format='module-workspace-json.v1')
+            original_info = bridge.candidate_inputs(service, candidate, context, fresh_admission=False)
+            self.assertEqual(original_info['input_format'], 'module-workspace-json.v1')
+            self.assertEqual(original_info['binding_kind'], 'module.v2')
+            original_interface = original_info['graph_receipt']
+            before = dict(counts)
+            for mutation in ('claims', 'imports', 'packet'):
+                changed_receipt = json.loads(wire(original_interface))
+                if mutation == 'claims':
+                    changed_receipt['claims']['backend_refinement_proved'] = True
+                elif mutation == 'imports':
+                    changed_receipt['imports'][0]['native_function_index'] = 1 << 20
+                else:
+                    changed_receipt['graph']['native_graph_input_sha256'] = '0' * 64
+                with self.subTest(retained_v2_receipt=mutation), self.assertRaises(AgentRejected) as denied:
+                    bridge._check_module_graph(changed_receipt, wire(wrapper), canonical,
+                                               binding['installed_binding'])
+                self.assertEqual(denied.exception.code, 'E_HIA_RECEIPT_BINDING')
+                self.assertEqual(counts, before)
+            # A new key cannot reinterpret the same raw wrapper as legacy wire.
+            denied = client.call('hia_candidate', {
+                'catalog_sha256': client.catalog_sha256, 'request_key': 'mislabel-module-as-legacy',
+                'context': context, 'change': {'kind': 'import',
+                    'format': 'core-workspace-json.v1', 'source': raw}}, status='rejected')
+            self.assertNotIn('result', denied)
+            # Cross-format/outer-source changes cannot borrow a retained receipt.
+            changed = json.loads(wire(wrapper))
+            changed['modules'][0]['core']['functions'][0]['blocks'][0]['ops'][0]['attrs']['value'] = 31
+            other, _raw, _core, _binding = client.candidate(
+                'different-module', context, changed, input_format='module-workspace-json.v1')
+            verification = client.verify('right-module', context, candidate, binding)
+            denied = client.call('hia_emit', client.emit_arguments(
+                'foreign-module-proof', context, other, verification), status='rejected')
+            self.assertEqual(denied['error']['code'], 'E_HIA_RECEIPT_BINDING')
             self.assertEqual(counts['module_object'], 0)
             self.assertEqual(counts['linker'], 0)
 
@@ -1158,6 +1367,10 @@ class TypedWorkspaceAgentNativeTests(unittest.TestCase):
         module_client = PublicAgentClient(self, invoke, case / 'public-module-readback', installation)
         module_flow = module_client.module_success('installed')
         module_refusals = module_client.module_refusal_mapping('installed')
+        declared_module_client = PublicAgentClient(self, invoke, case / 'module-public-readback', installation)
+        declared_module_flow = declared_module_client.success('installed-module', input_format='module-workspace-json.v1')
+        self.assertEqual(declared_module_flow['typed_native_entries'],
+                         {'graph': 5, 'module_object': 2, 'linker': 1})
         final_query, counts = run_worker([*selected_flags, '--installation-manifest'])
         self.assertEqual((final_query.returncode, final_query.stderr), (0, b''))
         self.assertEqual(json.loads(final_query.stdout), installation)
@@ -1175,4 +1388,4 @@ class TypedWorkspaceAgentNativeTests(unittest.TestCase):
             'actual_one_request_worker_exercised': True, 'fresh_process_per_request': True,
             'runtime_stdio_ssh_exercised': False, 'default_profile_changed': False,
             'target_executed': False, 'independent_machine_proof_executed': False,
-            'preserved_public_flow': flow})
+            'preserved_public_flow': flow, 'declared_module_public_flow': declared_module_flow})

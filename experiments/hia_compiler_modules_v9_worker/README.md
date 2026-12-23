@@ -242,6 +242,35 @@ during Core candidate admission. No generated target object is executed.
 
 ## Composition over actual Rust MCP and SSH
 
+### Frozen context lifetime and original refusals
+
+The MCP observer uses the original `Session.freeze` context budget of
+600,000 ms for each subject. The word-memory subject's shared-output, profile,
+execution, adoption, rollback and slot refusals now run immediately after its
+own successful import, verification, object emission and encoding check. The
+complete compiler's borrowed `f0` export refusal likewise runs immediately
+after that subject's successful full-object checks. Each refusal keeps its
+original arguments, exact error code and phase/message assertions.
+
+The observer then performs both original controller-restart and fresh-worker
+replays for both subjects, retaining the original responses, requests, owner
+inventories and build receipt bytes. Context-bound refusals therefore execute
+in their issuing controller while the context is live; unrelated whole-compiler
+work and transport restarts cannot extend or refresh a frozen context. No new
+context, deadline override, Worker limit change or generated-object execution
+is introduced. The public administrator-field injection check remains after
+the fresh-worker replay and must still launch no Worker.
+
+This ordering repairs the original `a888a961` Runtime
+[run 51182056684](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/51182056684)
+failure: its first shared-output refusal reused the word context after the
+complete-compiler and restart sequence. The service correctly returned
+`E_HIA_BUDGET` at `phase=context` before reaching the expected
+`E_HIA_SELFHOST_PROFILE` boundary. That original run remains HOLD. The successor
+must pass the complete original qualification at its own source identity;
+expired-context refusal is never accepted as a substitute for the original
+profile and effect controls.
+
 After the combined local worker gate succeeds, select the new profile
 explicitly in the same observer. Supply both object SHA256 values and byte
 lengths from that exact `--native-core` gate: `candidate.o` and

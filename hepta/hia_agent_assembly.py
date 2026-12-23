@@ -262,7 +262,6 @@ def _attrs(value, line):
     return attrs
 
 
-
 def _json_member_string_span(text, member):
     """Return the exact string contents of one already-admitted JSON member."""
     decoder = json.JSONDecoder()
@@ -296,7 +295,6 @@ def _json_member_string_span(text, member):
         if text[position] != ",":
             raise ValueError("admitted attribute member has no delimiter")
         position += 1
-
 
 def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
     """Construct a fresh syntax document without granting Core authority.
@@ -399,11 +397,29 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
             mark_parameters(function_path + "/params", match, 2)
             if match[6] is not None and locations is not None:
                 indent = len(raw) - len(raw.lstrip(" \t"))
-                for index, item in enumerate(re.finditer(rf'"({_NAME})"|null', match[6])):
-                    begin = indent + match.start(6) + item.start(1 if item[1] else 0)
-                    end = indent + match.start(6) + item.end(1 if item[1] else 0)
+                # The complete JSON list was admitted above. Walk its actual
+                # tokens so escaped names cannot disappear or shift later
+                # item indices. This constructs positions, not Core authority.
+                decoder = json.JSONDecoder()
+                cursor = match[6].index("[") + 1
+                for index, origin in enumerate(origins):
+                    while match[6][cursor].isspace():
+                        cursor += 1
+                    begin = cursor
+                    _, cursor = decoder.raw_decode(match[6], cursor)
+                    end = cursor
+                    if type(origin) is str:
+                        begin += 1
+                        end -= 1
                     mark(function_path + "/return_loans/" + str(index), "returned_loan_origin",
-                         value=item[1], start=begin, end=end)
+                         value=origin, start=indent + match.start(6) + begin,
+                         end=indent + match.start(6) + end)
+                    while match[6][cursor].isspace():
+                        cursor += 1
+                    if index + 1 < len(origins):
+                        if match[6][cursor] != ",":
+                            raise ValueError("admitted returned-loan list has no delimiter")
+                        cursor += 1
             continue
         if line == "end":
             if block is None or "term" not in block:
@@ -510,8 +526,66 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
     return document
 
 
+def _native_assembly_selection():
+    if 'HEPTA_HIA_ASSEMBLY_CORE_MANIFEST' not in os.environ:
+        from .hia_native_helpers import native_helpers_identity
+        native_helpers_identity()
+        return None
+    from .hia_assembly_core_native import selected_frontend
+    selected = selected_frontend()
+    if (MAX_SOURCE_BYTES, MAX_LINES, MAX_LINE_BYTES, MAX_FUNCTIONS, MAX_BLOCKS,
+            MAX_OPERATIONS, MAX_LIST_ITEMS, MAX_ATTRIBUTE_NODES, MAX_ATTRIBUTE_DEPTH) != (
+            1048576, 16384, 16384, 256, 4096, 16384, 256, 2048, 16) or CORE_SCHEMAS != frozenset(
+            'hepta.hia.program.v'+str(v) for v in (6, 7, 8, 9)):
+        raise HIAAssemblyRejected('selected native assembly frontend has fixed syntax budgets',
+                                  'E_HIA_ASSEMBLY_PROFILE')
+    return selected
+
+
+def _native_assembly_renderer_selection():
+    if 'HEPTA_HIA_ASSEMBLY_RENDERER_MANIFEST' not in os.environ:
+        from .hia_native_helpers import native_helpers_identity
+        native_helpers_identity()
+        return None
+    from .hia_assembly_renderer_native import selected_renderer
+    selected = selected_renderer()
+    if MAX_SOURCE_BYTES != 1048576 or CORE_SCHEMAS != frozenset(
+            'hepta.hia.program.v'+str(v) for v in (6, 7, 8, 9)):
+        raise HIAAssemblyRejected('selected native renderer has a fixed representation profile',
+                                  'E_HIA_ASSEMBLY_PROFILE', phase='representation')
+    return selected
+
+
+def _assemble_native(source, source_name, frontend):
+    from .hia_diagnostics import bind_assembly_diagnostic
+    from .hia_source_map import _source_name, source_map_document
+    from .hia_assembly_source_positions import decode_positions
+    source_name = _source_name(source_name)
+    raw = None
+    try:
+        if type(source) not in (str, bytes):
+            _reject('source must be UTF-8 text or bytes')
+        try:
+            raw = source.encode('utf-8') if type(source) is str else source
+        except UnicodeError as exc:
+            raise HIAAssemblyRejected('source is not valid UTF-8') from exc
+        wire, records = frontend.render_with_positions(raw)
+        locations = decode_positions(raw, records)
+        checked = _admit_assembly_document(wire, raw, locations, source_name=source_name)
+        if _native_assembly_selection() is not frontend:
+            raise ValueError('native assembly owner changed during admission')
+        return checked, source_map_document(raw, source_name, checked.sha256, locations)
+    except HIAAssemblyRejected as exc:
+        if getattr(exc, 'source_name', None) is None:
+            bind_assembly_diagnostic(exc, raw, source_name)
+        raise
+
+
 def assemble_program(source: str | bytes, *, source_name="<memory>") -> VerifiedProgram:
     """Translate assembly and preserve the original parser/Core refusal location."""
+    native = _native_assembly_selection()
+    if native is not None:
+        return _assemble_native(source, source_name, native)[0]
     from .hia_diagnostics import bind_assembly_diagnostic
     from .hia_source_map import _source_name
     source_name = _source_name(source_name)
@@ -595,15 +669,24 @@ def render_assembly(document) -> str:
     if checked.structured_bytes is not None or data["schema"] not in CORE_SCHEMAS:
         raise HIAAssemblyRejected("render requires explicit primitive v6/v7/v8/v9 Core; use the existing adapter first",
                                   "E_HIA_ASSEMBLY_PROFILE", phase="representation")
-    rendered = _render_assembly_document(data)
+    native = _native_assembly_renderer_selection()
+    if native is None:
+        rendered = _render_assembly_document(data)
+    else:
+        rendered = native.render(checked.canonical_bytes).decode('utf-8')
     if assemble_program(rendered).canonical_bytes != checked.canonical_bytes:
         raise HIAAssemblyRejected("renderer changed canonical Core", "E_HIA_ASSEMBLY_ROUNDTRIP",
                                   phase="representation")
+    if native is not None and _native_assembly_renderer_selection() is not native:
+        raise ValueError('native assembly renderer changed during round-trip admission')
     return rendered
 
 
 def assemble_program_with_map(source: str | bytes, *, source_name="<memory>"):
     """Return admitted Core and exact original spans, without changing Core."""
+    native = _native_assembly_selection()
+    if native is not None:
+        return _assemble_native(source, source_name, native)
     from .hia_diagnostics import bind_assembly_diagnostic
     from .hia_source_map import _source_name, source_map_document
     source_name = _source_name(source_name)
@@ -652,7 +735,6 @@ def canonicalize_assembly(source: str | bytes, *, source_name="<memory>",
             raise HIAAssemblyRejected(str(exc), "E_HIA_ASSEMBLY_PROVENANCE",
                                       phase="representation") from exc
     return result
-
 
 
 def diagnose_assembly(source: str | bytes, *, source_name="<memory>", include_source_map=False) -> dict:

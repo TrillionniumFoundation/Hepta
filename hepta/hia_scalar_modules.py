@@ -330,12 +330,17 @@ def _prepare_admitted_scalar_workspace(raw, entry, selections, checked, graph_re
         raw, checked, graph_receipt, helper_v2=helper_v2,
         native_frontend=selections[3] if native_render else None,
         selected_images=selections if native_render else (), native_packet=native_packet)
+    entry_bytes = _scalar_workspace_entry(linked, graph_receipt, entry)
+    return raw, checked, graph_receipt, frames, entry_bytes
+
+
+def _scalar_workspace_entry(linked, graph_receipt, entry):
     entry_bytes = _name_bytes(entry)
     public = graph_receipt['public_export_names']
     entry_fn = next((fn for fn in linked['functions'] if fn['name'] == entry), None)
     if entry not in public or entry_fn is None or entry_fn['params']:
         raise ValueError('existing native linker entry must be an explicit zero-argument scalar export')
-    return raw, checked, graph_receipt, frames, entry_bytes
+    return entry_bytes
 
 
 def _emit_scalar_module_workspace(frames, entry_bytes, selections, installed_scope=None):

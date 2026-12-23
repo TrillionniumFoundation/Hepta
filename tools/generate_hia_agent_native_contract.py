@@ -206,13 +206,12 @@ tool('hia_candidate',
      'interface policy. Recheck the whole resulting Core. Success means admission only; it does '
      'not prove equivalence, execute native code, or adopt the candidate. Reuse a request key '
      'only with identical arguments. An explicitly selected Typed workspace producer accepts '
-     'core-workspace-json.v1 or explicit module-workspace-json.v1 imports. Module contracts '
-     'are checked against the same selected native graph and admitted Core. The original '
-     'wrapper, deterministic old-wire projection and contract receipt remain separately bound. '
-     'The producer retains the original workspace separately from '
+     'core-workspace-json.v1 or explicit module-workspace-json.v1 imports. The declared-module '
+     'form checks exact interfaces through the same native graph and retains its original wrapper '
+     'and deterministic legacy projection separately. It retains the original workspace separately from '
      'canonical Core, binds the compile-only context entry and actual installed three-owner '
      'identity, and invokes no module-object or linker entry during admission. Other producers '
-     'reject that format; patches do not carry authority to replace this binding.',
+     'reject those formats; patches do not carry authority to replace this binding.',
      obj(common(request_key=IDENT, change={'oneOf': [IMPORT, PATCH]})),
      obj({'candidate': ARTIFACT, 'base_program': nullable(ARTIFACT),
           'diagnostics': ARTIFACT, 'core_admitted': {'const': True},

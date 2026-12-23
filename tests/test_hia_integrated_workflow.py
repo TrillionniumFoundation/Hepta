@@ -69,6 +69,91 @@ class CoreWorkflowContractTests(unittest.TestCase):
             '        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests',
             step('Native observer immutable request source controls'))
 
+    def test_native_assembly_v2_ci_binds_current_cold_and_all_eight_methods(self):
+        name = 'Current-cold native assembly v2 and exact eight-test gate'
+        source = script(name)
+        lines = step(name)
+        self.assertIn('          HEPTA_HIA_ASSEMBLY_V2_COLD_REPORT: ${{ runner.temp }}/hia-cold.json', lines)
+        self.assertIn('          HEPTA_HIA_ASSEMBLY_V2_COLD_COMPILER: ${{ runner.temp }}/hia-cold.cold/qualification.evidence/B3.image.bin', lines)
+        self.assertLess(source.index('sources = admit_cold_build(compiler_bytes, cold_bytes)'),
+                        source.index('os.environ[fixture] = str(compiler)'))
+        self.assertLess(source.index('os.environ[fixture] = str(compiler)'),
+                        source.index('passed = run_v2_tests()'))
+        self.assertLess(source.index('passed = run_v2_tests()'),
+                        source.index('current_sources() != sources'))
+        for guard in ('if fixture in os.environ:', 'cold.read_bytes() != cold_bytes',
+                      'compiler.read_bytes() != compiler_bytes'):
+            self.assertIn(guard, source)
+        workflow = WORKFLOW.read_text()
+        self.assertLess(workflow.index('tools/replay_hia_selfhost_cold.py --output'),
+                        workflow.index('      - name: ' + name))
+        components = script('Regenerate actual HIA sources').split('for component in ', 1)[1].split('; do', 1)[0].split()
+        self.assertEqual(components.count('assembly_v2_frontend'), 1)
+
+        from hepta.hia_assembly_native_profile import native_assembly_frontend_profile
+        from tools.hia_selfhost_contract import support_contract
+        profile = native_assembly_frontend_profile()
+        contract = support_contract()
+        owner = contract['agent_stdio_application']
+        self.assertIn(profile['source'], owner['sources'])
+        self.assertEqual(owner['assembly_frontend'], profile)
+        self.assertEqual(owner['assembly_input_formats'], ['hia-asm.v1', 'hia-asm.v2'])
+        self.assertEqual(owner['native_bundle_frame_magic'], 'HIAAGNT2')
+        self.assertEqual(owner['native_bundle_image_count'], 4)
+        self.assertEqual(owner['required_frontend_test_modules'], ['tests.test_hia_assembly_v2_native'])
+        self.assertEqual(owner['required_frontend_test_count'], 8)
+        self.assertEqual(contract['syntax']['header'], 'hia-asm.v1')
+        def flatten(suite):
+            for item in suite:
+                if isinstance(item, unittest.TestSuite):
+                    yield from flatten(item)
+                else:
+                    yield item.id()
+        loader = unittest.TestLoader()
+        loaded = list(flatten(loader.loadTestsFromName('tests.test_hia_assembly_v2_native')))
+        self.assertEqual(loader.errors, [])
+        prefix = 'tests.test_hia_assembly_v2_native.'
+        required = {prefix + 'AssemblyV2NativeSourceTests.test_checked_in_hia_source_and_independent_core_vm'}
+        required.update(prefix + 'AssemblyV2NativeTests.' + method for method in (
+            'test_all_conveniences_preserve_exact_core_and_native_machine_bytes',
+            'test_bounds_and_v1_wire_passthrough',
+            'test_four_image_native_agent_accepts_v2_without_host_tools',
+            'test_function_formals_and_all_literal_spellings',
+            'test_hash_and_escaped_quotes_inside_attribute_strings_are_unchanged',
+            'test_lexical_and_convenience_negative_controls',
+            'test_native_semantic_checker_still_refuses_undeclared_calls_and_bad_types',
+        ))
+        self.assertEqual(len(loaded), 8)
+        self.assertEqual(set(loaded), required)
+
+    def test_native_assembly_v2_exact_count_gate_rejects_every_incomplete_result(self):
+        source = script('Current-cold native assembly v2 and exact eight-test gate')
+        code = source.split("<<'PYASSEMBLYV2'\n", 1)[1].rsplit('\nPYASSEMBLYV2', 1)[0]
+        function = next(node for node in ast.parse(code).body
+                        if isinstance(node, ast.FunctionDef) and node.name == 'run_v2_tests')
+        clean = dict(testsRun=8, errors=[], failures=[], skipped=[],
+                     expectedFailures=[], unexpectedSuccesses=[])
+        cases = [('complete', 8, clean, True, 0),
+                 ('empty', 0, dict(clean, testsRun=0), True, 1),
+                 ('missing_method', 7, clean, True, 1),
+                 ('extra_method', 9, clean, True, 1),
+                 ('incomplete', 8, dict(clean, testsRun=7), True, 1),
+                 ('unsuccessful', 8, clean, False, 1)]
+        cases.extend((field, 8, dict(clean, **{field: ['observed anomaly']}), True, 1)
+                     for field in ('errors', 'failures', 'skipped',
+                                   'expectedFailures', 'unexpectedSuccesses'))
+        for label, count, fields, success, expected in cases:
+            with self.subTest(label=label):
+                fixture = ('import types\n'
+                    'result=types.SimpleNamespace(**' + repr(fields) + ',wasSuccessful=lambda: ' + repr(success) + ')\n'
+                    'suite=types.SimpleNamespace(countTestCases=lambda: ' + repr(count) + ')\n'
+                    'unittest=types.SimpleNamespace(TextTestRunner=lambda **kw:types.SimpleNamespace(run=lambda s:result),'
+                    'defaultTestLoader=types.SimpleNamespace(loadTestsFromName=lambda name:suite))\n')
+                result = subprocess.run([sys.executable, '-I', '-S', '-B', '-c',
+                    fixture + ast.unparse(function) + '\nraise SystemExit(0 if run_v2_tests() else 1)\n'],
+                    capture_output=True, timeout=10)
+                self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+
     def test_worker_request_ci_requires_complete_nonempty_execution_and_zero_anomalies(self):
         self._assert_complete_native_ci(
             'Native worker request admission and ordinary request continuity', 'PYREQUEST')

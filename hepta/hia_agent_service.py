@@ -277,6 +277,9 @@ class HIAAgentService:
         return binding
 
     def _check_journal_replay_identity(self):
+        from .hia_native_helpers import native_helpers_identity
+        if native_helpers_identity().get("native_helpers_sha256") != self.identities.get("native_helpers_sha256"):
+            reject("E_HIA_IMPLEMENTATION_STALE", "native helper bundle differs before retained replay")
         if (self.complete_pipeline_source is not None or self.hosted_scalar is not None or self.typed_workspace is not None
                 or self._module_object_only() or self._checked_execution()) and installation_manifest() != self.identities:
             reject("E_HIA_IMPLEMENTATION_STALE", "installed selected producer changed before retained replay")
@@ -574,8 +577,16 @@ class HIAAgentService:
                 "producer": producer, "core_schemas": ["hepta.hia.program.v8"],
                 "workspace_schema": "hepta.hia.core-workspace.v1",
                 "candidate_import_format": "core-workspace-json.v1",
-                "candidate_import_formats": list(TYPED_WORKSPACE_INPUT_FORMATS),
                 "module_interface_workspace_schema": "hepta.hia.module-workspace.v1",
+                "candidate_import_formats": producer["candidate_import_formats"],
+                "workspace_schemas": producer["workspace_schemas"],
+                "declared_module_interfaces": {
+                    "format": "module-workspace-json.v1",
+                    "schema": "hepta.hia.module-workspace.v1",
+                    "comparison": "exact ordered primitive types, effects and returned-loan positions from the same graph observation",
+                    "source_retention": "original wrapper, deterministic legacy projection, original interface receipt and complete Typed build files",
+                    "import_selects_owner": False,
+                    "adds_execution_authority": False},
                 "workload_schema": "hepta.hia.agent.compile-only-workload.v1",
                 "output_kinds": ["executable"], "object_format": "elf",
                 "codegen_kinds": ["canonical"], "runtime_imports": [],
@@ -698,8 +709,9 @@ class HIAAgentService:
             self.resources["checked_release_objective"] = self.store.json(release_objective(), "discovery")
         else:
             self.resources["checked_release"] = self.store.json(release, "discovery")
-        from .hia_language_registry import language_registry
-        self.resources["language_registry"] = self.store.json(language_registry(), "discovery")
+        from .hia_language_registry import language_registry, selected_capabilities
+        registry = language_registry()
+        self.resources["language_registry"] = self.store.json(registry, "discovery")
         for name, filename in (("assembly_grammar", "HIA_AGENT_ASSEMBLY.md"),
                                ("core_language", "HIA_PROGRAM.md"),
                                ("language_registry_guide", "HIA_LANGUAGE_REGISTRY.md"),
@@ -799,11 +811,12 @@ class HIAAgentService:
         elif self.typed_workspace is not None:
             cold_start = [
                 "read tool_catalog and typed_workspace_elf_guide; use only the issued compiler/target/backend/lowering/validation references",
-                "read examples; retain the original hepta.hia.core-workspace.v1 bytes as an input artifact",
+                "read examples; retain the original core-workspace.v1 or declared module-workspace.v1 bytes as an input artifact",
                 "retain compile-only-workload.v1 with a public zero-argument scalar function entry; workspace.entry names its module",
                 "retain an artifact_bytes/Core-admission objective and explicit cost policy; unknown external costs remain null",
                 "freeze a compile-only context with baseline_program=null; no cases, fake execution baseline or target execution is involved",
-                "import core-workspace-json.v1; the candidate is canonical Core plus separately retained service-issued workspace/entry/graph/installation metadata",
+                "import the matching core-workspace-json.v1 or module-workspace-json.v1 format; the candidate is canonical Core plus separately retained service-issued workspace/entry/graph/installation metadata",
+                "module-workspace-json.v1 checks declared contracts through that same graph; retain the original wrapper separately from its deterministic legacy projection",
                 "verify only Core admission with subject.kind=core and base_program=null; this is not Typed machine refinement or an extension of the old v1-v7 proof profile",
                 "emit output_kind=executable with canonical lowering and its exact Core receipt; keep all original module source/packet/object files, raw build.json and final ELF",
                 "completed emit replay checks original content and current three-owner binding without reissuing object or linker entries",
@@ -893,6 +906,11 @@ class HIAAgentService:
             "status": "implemented_bounded_profiles", "catalog_sha256": self.catalog_sha256,
             "installation": self.identities, "profiles": self.profiles,
             "profile_manifests": self.profile_artifacts, "resources": self.resources,
+            "selected_capabilities": selected_capabilities(registry=registry, bodies=bodies,
+                profiles=self.profiles, profile_artifacts=self.profile_artifacts,
+                target_execution_permitted=not (self.complete_pipeline_source is not None
+                    or self.typed_workspace is not None or self.hosted_scalar is not None
+                    or selfhost_delivery_only)),
             "cold_start": cold_start,
             "execution_authority": "administrator-installed runtime provider, never supplied context",
             "cold_start_learning_or_net_benefit_proved": False,
@@ -1163,7 +1181,7 @@ class HIAAgentService:
                                     retained = candidate_inputs(self, result["candidate"],
                                         arguments["context"], fresh_admission=False)
                                     if (arguments["change"]["kind"] != "import"
-                                            or arguments["change"].get("format") != retained["source_format"]
+                                            or arguments["change"].get("format") != retained["input_format"]
                                             or retained["source_artifact"] != arguments["change"]["source"]):
                                         reject("E_HIA_RECEIPT_BINDING", "cached Typed candidate differs from its original workspace")
                                 elif tool == "hia_emit":

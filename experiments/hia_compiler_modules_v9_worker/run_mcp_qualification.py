@@ -461,6 +461,80 @@ def environment_workspace(args, environment, support):
     return root
 
 
+def word_profile_refusals(subject, client, keep_worker, *, phase):
+    """Observe the original refusal group on one independently frozen context."""
+    require(phase in ('initial-context', 'fresh-worker'), 'explicit refusal phase required')
+    budget = subject['context_budget']
+    require(budget['max_total_wall_ms'] == 600000 and budget['max_native_wall_ms'] == 10000,
+            'refusal controls must retain the original frozen context budgets')
+    started = subject['context_started_ns']
+    require(type(started) is int and 0 <= time.monotonic_ns() - started < 600000 * 1000000,
+            'refusal controls require their original live context, never renewed expiry')
+    owners = []
+
+    def retain(label, call):
+        label = label if phase == 'initial-context' else 'fresh-worker-' + label
+        keep_worker(label, call)
+        owners.append(label)
+
+    session, arguments = subject['session'], subject['arguments']
+    emitted, admitted, encoded = subject['emitted'], subject['admitted'], subject['encoded']
+    rejected = {}
+    shared_args = deepcopy(arguments)
+    shared_args.update(request_key=session.key('shared-refusal'), output_kind='shared')
+    rejected['shared'] = client.call('hia_emit', shared_args, expected_status='rejected')
+    require(rejected['shared']['error']['code'] == 'E_HIA_SELFHOST_PROFILE', 'shared refusal reason differs')
+    retain('shared-refusal', deepcopy(client.records[-1]))
+    rejected['unissued_backend'] = client.call('hia_describe', {
+        'section': 'backend', 'backend_profile': 'hia.unissued-module-backend.v1'}, expected_status='rejected')
+    require(rejected['unissued_backend']['error']['code'] == 'E_HIA_PROFILE', 'unissued profile refusal differs')
+    retain('unissued-backend-refusal', deepcopy(client.records[-1]))
+    wrong = deepcopy(arguments)
+    wrong['request_key'] = session.key('stale-backend')
+    wrong['backend_profile']['sha256'] = '0' * 64
+    rejected['stale_backend'] = client.call('hia_emit', wrong, expected_status='rejected')
+    require(rejected['stale_backend']['error']['code'] == 'E_HIA_PROFILE_STALE', 'stale profile refusal differs')
+    retain('stale-backend-refusal', deepcopy(client.records[-1]))
+    evaluate = session.arguments(baseline_artifact=emitted['native_artifact'],
+        candidate_artifact=emitted['native_artifact'], build_receipt=emitted['build_receipt'],
+        verification_receipts=[admitted['verification_receipt'], encoded['verification_receipt']])
+    rejected['object_execution'] = client.call('hia_evaluate', evaluate, expected_status='rejected')
+    require(rejected['object_execution']['error']['code'] == 'E_HIA_MODULE_V9_PROFILE',
+            'object-only execution restriction failed for an unrelated reason')
+    retain('object-execution-refusal', deepcopy(client.records[-1]))
+    effect_controls = {
+        'hia_slot_status': session.arguments(context=False, target_slot='v9-object-only'),
+        'hia_rollback': session.arguments(target_slot='v9-object-only',
+            expected_current={'generation': '0', 'epoch': '0'}, retained_generation='0', reason='object-only control'),
+        'hia_adopt': session.arguments(target_slot='v9-object-only',
+            expected_current={'generation': '0', 'epoch': '0'},
+            candidate_artifact=emitted['native_artifact'], evaluation_receipt=admitted['verification_receipt'],
+            verification_receipts=[admitted['verification_receipt']]),
+    }
+    for tool, control in effect_controls.items():
+        refused = client.call(tool, control, expected_status='rejected')
+        require(refused['error']['code'] == 'E_HIA_MODULE_V9_PROFILE',
+                'current v9 effect restriction failed at a different boundary: ' + tool)
+        retain(tool + '-object-only-refusal', deepcopy(client.records[-1]))
+        rejected[tool] = refused
+
+    require(set(rejected) == {'shared', 'unissued_backend', 'stale_backend', 'object_execution',
+                             'hia_slot_status', 'hia_rollback', 'hia_adopt'}
+            and len(owners) == 7
+            and all(value.get('status') == 'rejected' and 'result' not in value
+                    for value in rejected.values()),
+            'the complete original refusal group must reject without successful results')
+    elapsed = time.monotonic_ns() - started
+    require(0 <= elapsed < 600000 * 1000000,
+            'refusal observations exceeded their original context lifetime')
+    return {'phase': phase, 'context': deepcopy(subject['session'].context),
+            'context_budget': deepcopy(budget), 'context_elapsed_ns': str(elapsed),
+            'canonical_core_sha256': subject['checked'].sha256,
+            'object_sha256': sha256(subject['object_bytes']).hexdigest(),
+            'owner_observation_labels': owners, 'rejections': rejected,
+            'old_context_renewed': False, 'generated_object_invocations': 0}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('runtime', 'runtime-source', 'hepta', 'manifest', 'output'):
@@ -636,7 +710,7 @@ def main(argv=None):
             report['subjects'][label]['import_result'] = imported
         return candidate, artifact
 
-    def emit_subject(label, checked, workload, source_observation):
+    def emit_subject(label, checked, workload, source_observation, *, original_object_label=None):
         session = Session(client, prefix='current-v9-module-mcp/' + label + '/' + args.expected_hepta_source[:12])
         require(session.manifest['installation'] == pins,
                 'actual subject discovery lost the selected worker identities')
@@ -649,13 +723,22 @@ def main(argv=None):
                 'actual subject must be complete primitive v9 Core')
         exports = document.get('exports', sorted(checked.scalar_entrypoints))
         core_bytes = checked.canonical_bytes
-        expected_object = expected_objects[label]
+        expected_object = expected_objects[label if original_object_label is None else original_object_label]
         observed = {'source': source_observation, 'canonical_core_sha256': checked.sha256,
             'canonical_core_bytes': len(core_bytes), 'exports': exports,
             'explicit_exports_in_original_input': 'exports' in document,
             'expected_object': expected_object, 'generated_object_invocations': 0}
         report['subjects'][label] = observed
-        session.freeze(workload)
+        context_started_ns = time.monotonic_ns()
+        frozen = session.freeze(workload)
+        context_manifest = session.read_json(frozen['manifest'])
+        require(frozen['context'] == session.context
+                and frozen['context']['sha256'] == frozen['manifest']['sha256']
+                and context_manifest['budget']['max_total_wall_ms'] == 600000
+                and context_manifest['budget']['max_native_wall_ms'] == 10000,
+                'subject must retain the original default context budget')
+        observed['context_creation'] = frozen
+        observed['context_budget'] = context_manifest['budget']
         candidate, artifact = capture_candidate(session, label, core_bytes)
         observed.update(candidate=candidate, source_artifact=artifact,
                         original_core_bytes_retained=True)
@@ -727,7 +810,8 @@ def main(argv=None):
         return {'session': session, 'checked': checked, 'core_bytes': core_bytes,
             'candidate': candidate, 'artifact': artifact, 'admitted': admitted, 'arguments': arguments,
             'response': response, 'emitted': emitted, 'first_owner': first_owner,
-            'build_raw': build_raw, 'built': built, 'object_bytes': object_bytes, 'encoded': encoded}
+            'build_raw': build_raw, 'built': built, 'object_bytes': object_bytes, 'encoded': encoded,
+            'context_started_ns': context_started_ns, 'context_budget': context_manifest['budget']}
 
     def replay_subjects(subjects, original_jobs, *, fresh_worker):
         for label, subject in subjects.items():
@@ -966,6 +1050,19 @@ def main(argv=None):
              'operations': ['buffer.load.u64.le', 'buffer.load.u64.be',
                             'buffer.store.u64.le', 'buffer.store.u64.be'],
              'workload_is_context_only': True, 'generated_object_invocations': 0})
+        # Run each subject's original refusal controls while its frozen context
+        # is live. Other subjects and restart replay do not extend that budget.
+        # Preserve the original shared/profile/execution refusals on the real
+        # word-memory subject. The complete compiler has its own f0 ABI control.
+        word = subjects['word']
+        session, arguments = word['session'], word['arguments']
+        initial_refusals = word_profile_refusals(word, client, keep_worker, phase='initial-context')
+        report['refusal_phases'] = {'initial_context': initial_refusals}
+        rejected = initial_refusals['rejections']
+        report['rejections'] = rejected
+        report['checks']['shared_unissued_profile_and_object_execution_refused'] = True
+        report['checks']['adoption_rollback_and_slot_access_refused_before_effects'] = True
+
         subjects['complete'] = emit_subject('complete', complete_checked, complete_workload,
             {'kind': 'complete_original_selfhost_core', 'path': 'examples/hia_bootstrap/selfhost.hepta',
              'source_sha256': sha256(complete_source).hexdigest(), 'source_bytes': len(complete_source),
@@ -976,62 +1073,6 @@ def main(argv=None):
              'context_helper_vm_steps': context_oracle['steps'], 'workload_is_context_only': True,
              'compiler_entry_f0_exported': False, 'full_compiler_target_execution_claimed': False,
              'generated_object_invocations': 0})
-        report['checks']['both_complete_original_subjects_use_path_capture'] = True
-        original_jobs = helper.job_ids(transport, journal)
-        close_transport()
-        open_transport(config, 'runtime-config-restart.json')
-        replay_subjects(subjects, original_jobs, fresh_worker=False)
-        retain_completed_inventory()
-        close_transport()
-        fresh = deepcopy(config)
-        fresh['state_dir'] = str(private / 'fresh-controller-state')
-        fresh['hosts']['loopback']['remote_state_dir'] = str(private / 'fresh-owner-state')
-        require(fresh['hia_worker'] == config['hia_worker'], 'fresh worker changed selected authority')
-        open_transport(fresh, 'runtime-config-fresh-worker.json')
-        replay_subjects(subjects, original_jobs, fresh_worker=True)
-        # Preserve the original shared/profile/execution refusals on the real
-        # word-memory subject. The complete compiler has its own f0 ABI control.
-        word = subjects['word']
-        session, arguments = word['session'], word['arguments']
-        emitted, admitted, encoded = word['emitted'], word['admitted'], word['encoded']
-        rejected = {}
-        shared_args = deepcopy(arguments)
-        shared_args.update(request_key=session.key('shared-refusal'), output_kind='shared')
-        rejected['shared'] = client.call('hia_emit', shared_args, expected_status='rejected')
-        require(rejected['shared']['error']['code'] == 'E_HIA_SELFHOST_PROFILE', 'shared refusal reason differs')
-        keep_worker('shared-refusal', deepcopy(client.records[-1]))
-        rejected['unissued_backend'] = client.call('hia_describe', {
-            'section': 'backend', 'backend_profile': 'hia.unissued-module-backend.v1'}, expected_status='rejected')
-        require(rejected['unissued_backend']['error']['code'] == 'E_HIA_PROFILE', 'unissued profile refusal differs')
-        keep_worker('unissued-backend-refusal', deepcopy(client.records[-1]))
-        wrong = deepcopy(arguments)
-        wrong['request_key'] = session.key('stale-backend')
-        wrong['backend_profile']['sha256'] = '0' * 64
-        rejected['stale_backend'] = client.call('hia_emit', wrong, expected_status='rejected')
-        require(rejected['stale_backend']['error']['code'] == 'E_HIA_PROFILE_STALE', 'stale profile refusal differs')
-        keep_worker('stale-backend-refusal', deepcopy(client.records[-1]))
-        evaluate = session.arguments(baseline_artifact=emitted['native_artifact'],
-            candidate_artifact=emitted['native_artifact'], build_receipt=emitted['build_receipt'],
-            verification_receipts=[admitted['verification_receipt'], encoded['verification_receipt']])
-        rejected['object_execution'] = client.call('hia_evaluate', evaluate, expected_status='rejected')
-        require(rejected['object_execution']['error']['code'] == 'E_HIA_MODULE_V9_PROFILE',
-                'object-only execution restriction failed for an unrelated reason')
-        keep_worker('object-execution-refusal', deepcopy(client.records[-1]))
-        effect_controls = {
-            'hia_slot_status': session.arguments(context=False, target_slot='v9-object-only'),
-            'hia_rollback': session.arguments(target_slot='v9-object-only',
-                expected_current={'generation': '0', 'epoch': '0'}, retained_generation='0', reason='object-only control'),
-            'hia_adopt': session.arguments(target_slot='v9-object-only',
-                expected_current={'generation': '0', 'epoch': '0'},
-                candidate_artifact=emitted['native_artifact'], evaluation_receipt=admitted['verification_receipt'],
-                verification_receipts=[admitted['verification_receipt']]),
-        }
-        for tool, control in effect_controls.items():
-            refused = client.call(tool, control, expected_status='rejected')
-            require(refused['error']['code'] == 'E_HIA_MODULE_V9_PROFILE',
-                    'current v9 effect restriction failed at a different boundary: ' + tool)
-            keep_worker(tool + '-object-only-refusal', deepcopy(client.records[-1]))
-            rejected[tool] = refused
         complete = subjects['complete']
         complete_session = complete['session']
         borrowed_document = deepcopy(complete['checked'].as_dict())
@@ -1054,11 +1095,51 @@ def main(argv=None):
             'all_original_function_bodies_retained': True, 'candidate_created': False,
             'core_admitted': False, 'emit_attempted': False, 'refusal': refused,
             'compiler_entry_f0_external_abi_qualified': False}
-        report['rejections'] = rejected
-        report['checks']['shared_unissued_profile_and_object_execution_refused'] = True
-        report['checks']['adoption_rollback_and_slot_access_refused_before_effects'] = True
         report['checks']['complete_f0_resource_export_refused_by_original_core'] = True
 
+        report['checks']['both_complete_original_subjects_use_path_capture'] = True
+        original_jobs = helper.job_ids(transport, journal)
+        close_transport()
+        open_transport(config, 'runtime-config-restart.json')
+        replay_subjects(subjects, original_jobs, fresh_worker=False)
+        retain_completed_inventory()
+        close_transport()
+        fresh = deepcopy(config)
+        fresh['state_dir'] = str(private / 'fresh-controller-state')
+        fresh['hosts']['loopback']['remote_state_dir'] = str(private / 'fresh-owner-state')
+        require(fresh['hia_worker'] == config['hia_worker'], 'fresh worker changed selected authority')
+        open_transport(fresh, 'runtime-config-fresh-worker.json')
+        replay_subjects(subjects, original_jobs, fresh_worker=True)
+
+        # Restart replay above still consumes the exact old requests and receipts.
+        # Prepare a distinct same-source word subject for fresh-owner refusals;
+        # neither old context is renewed and these new builds are not replay.
+        original_contexts = {label: deepcopy(subject['session'].context)
+                             for label, subject in subjects.items()}
+        fresh_word = emit_subject('word-fresh-refusals', word_checked, word_workload,
+            {**deepcopy(report['subjects']['word']['source']),
+             'qualification_phase': 'fresh-worker-refusal-preparation',
+             'independent_from_retained_replay': True}, original_object_label='word')
+        require(fresh_word['session'].context not in original_contexts.values()
+                and all(subject['session'].context == original_contexts[label]
+                        and subject['arguments']['context'] == original_contexts[label]
+                        for label, subject in subjects.items())
+                and fresh_word['core_bytes'] == word['core_bytes']
+                and fresh_word['object_bytes'] == word['object_bytes'],
+                'fresh refusal context must be independent and retain the exact original word subject')
+        fresh_refusals = word_profile_refusals(fresh_word, client, keep_worker, phase='fresh-worker')
+        require(fresh_refusals['context'] != initial_refusals['context']
+                and fresh_refusals['canonical_core_sha256'] == initial_refusals['canonical_core_sha256']
+                and fresh_refusals['object_sha256'] == initial_refusals['object_sha256']
+                and {key: value['error']['code'] for key, value in fresh_refusals['rejections'].items()}
+                    == {key: value['error']['code'] for key, value in initial_refusals['rejections'].items()},
+                'fresh worker must preserve every original live-context refusal boundary')
+        report['refusal_phases']['fresh_worker'] = fresh_refusals
+        report['checks']['fresh_worker_complete_original_refusal_group_observed'] = True
+        report['checks']['fresh_worker_refusals_preserve_old_contexts_and_original_limits'] = True
+        report['scope']['fresh_refusal_preparation_is_retained_replay'] = False
+        report['scope']['fresh_refusal_preparation_performed_new_object_codegen'] = True
+        save()
         injected = deepcopy(arguments)
         injected['request_key'] = session.key('public-admin-injection')
         injected['selfhost_module_profile'] = args.worker_profile

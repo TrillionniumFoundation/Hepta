@@ -47,9 +47,11 @@ explicitly after temporary-directory creation; neither check runs an author.
 The entry first checks its explicit `CORE_AUTHORS` tuple against the actual
 source-CI loop in `.github/workflows/hia-core.yml`. A missing, added, reordered or
 duplicated author requires an explicit update; it cannot silently escape this
-entry. The current tuple has 90 authors, including `json_source_positions`
-immediately after `json_decode`. This number is descriptive, not a permanent
-ceiling.
+entry. The current tuple has 93 authors, including `json_source_positions`
+immediately after `json_decode`, and `assembly_v2_frontend`,
+`assembly_core_frontend`, and `assembly_renderer` after `core_json_frontend`
+and before `selfhost`. These three existing authors rewrite their captured
+bootstrap HIA sources. This number is descriptive, not a permanent ceiling.
 
 | Order | Existing owner | Actual work |
 | --- | --- | --- |
@@ -61,7 +63,7 @@ ceiling.
 | 6 | The original language inventory generator | Regenerate the source-facing language support inventory. |
 | 7 | `generate_hia_selfhost_contract.py` | Regenerate the final selfhost source identity after all preceding outputs. |
 
-There are currently 96 author stages: the 90 Core authors and six surrounding
+There are currently 99 author stages: the 93 Core authors and six surrounding
 stages. Catalog-bound sources are emitted after the catalog. The full MCP replay
 runs after the legacy source loop because some current MCP authors compose these
 earlier products. Registry precedes language inventory. The selfhost identity is
@@ -96,6 +98,13 @@ rejected. A copied generated file is not evidence of replay: the entry requires
 the original author to rewrite that file in the private copy, and requires every
 declared derived document/adapter to be rewritten.
 
+`docs/CURRENT.md` is a required captured input as well as an output of the
+original registry author. Only its one compiler-capacity section is generated.
+The entry requires the original start/end markers in order and preserves all
+bytes before and after that section, including historical observations. A
+missing document, duplicated marker, changed manual text or concurrent inode
+replacement is refused; `--check` cannot create or repair the input document.
+
 `--check` never writes, removes or replaces source files. Missing generated
 files remain missing, and stale bytes remain stale. It reports the differences
 after successful replay and rechecks all captured source identities.
@@ -126,3 +135,4 @@ and the GNU assembler/object tools used by the existing MCP adapter author.
 It does not install tools, execute target images, run Lean, extend any budget or
 grant source admission, native execution, installation, recovery or release
 qualification. All such qualification fields in its report remain false.
+
