@@ -384,7 +384,7 @@ jobs:
       - name: Execute locked Rust shadow and v9 word-memory semantics
         run: cargo test --locked --manifest-path rust/hia-core-shadow/Cargo.toml
       - run: python -B tools/replay_hia_selfhost_cold.py --output "$RUNNER_TEMP/hia-cold.json"
-      - name: Current-cold native assembly v2 and exact eight-test gate
+      - name: Current-cold native assembly v2 and exact 24-test gate
         run: |
           python -B - <<'PYASSEMBLYV2'
           import os
@@ -395,7 +395,7 @@ jobs:
           def run_v2_tests():
               suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_assembly_v2_native')
               expected = suite.countTestCases()
-              if expected != 8:
+              if expected != 24:
                   return False
               result = unittest.TextTestRunner(verbosity=2).run(suite)
               complete = result.testsRun == expected

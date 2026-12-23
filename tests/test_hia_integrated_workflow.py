@@ -70,7 +70,7 @@ class CoreWorkflowContractTests(unittest.TestCase):
             step('Native observer immutable request source controls'))
 
     def test_native_assembly_v2_ci_binds_current_cold_and_all_eight_methods(self):
-        name = 'Current-cold native assembly v2 and exact eight-test gate'
+        name = 'Current-cold native assembly v2 and exact 24-test gate'
         source = script(name)
         lines = step(name)
         self.assertIn('          HEPTA_HIA_ASSEMBLY_V2_COLD_REPORT: ${{ runner.temp }}/hia-cold.json', lines)
@@ -101,7 +101,7 @@ class CoreWorkflowContractTests(unittest.TestCase):
         self.assertEqual(owner['native_bundle_frame_magic'], 'HIAAGNT2')
         self.assertEqual(owner['native_bundle_image_count'], 4)
         self.assertEqual(owner['required_frontend_test_modules'], ['tests.test_hia_assembly_v2_native'])
-        self.assertEqual(owner['required_frontend_test_count'], 8)
+        self.assertEqual(owner['required_frontend_test_count'], 24)
         self.assertEqual(contract['syntax']['header'], 'hia-asm.v1')
         def flatten(suite):
             for item in suite:
@@ -123,23 +123,41 @@ class CoreWorkflowContractTests(unittest.TestCase):
             'test_lexical_and_convenience_negative_controls',
             'test_native_semantic_checker_still_refuses_undeclared_calls_and_bad_types',
         ))
-        self.assertEqual(len(loaded), 8)
+        required.update(prefix + 'AssemblyV2EscapedWordSourceTests.' + method for method in (
+            'test_all_hex_bytes_decode_only_the_existing_ascii_name_alphabet',
+            'test_keys_callees_modes_and_loan_origins_keep_decoded_json_semantics',
+            'test_each_legal_ascii_character_preserves_json_value',
+            'test_double_backslash_and_escaped_quote_state_are_not_decoded',
+            'test_unsupported_and_invalid_escapes_remain_for_semantic_refusal',
+            'test_raw_controls_inside_strings_are_not_repaired',
+            'test_v1_passthrough_retains_every_original_byte',
+            'test_escaped_value_key_keeps_explicit_negative_zero_shape',
+            'test_negative_zero_does_not_accept_extra_duplicate_or_invalid_shape',
+            'test_quoted_word_requires_exact_length_and_closing_quote',
+            'test_escape_decoding_does_not_read_outside_declared_range',
+            'test_output_capacity_and_original_one_mib_ceiling_remain',
+            'test_positive_fixture_quoted_words_all_reach_plain_ascii',
+            'test_decoded_duplicate_keys_are_never_merged',
+            'test_unquoted_escape_is_not_promoted_to_an_identifier',
+            'test_decoded_names_are_not_truncated_to_the_identifier_bound',
+        ))
+        self.assertEqual(len(loaded), 24)
         self.assertEqual(set(loaded), required)
 
     def test_native_assembly_v2_exact_count_gate_rejects_every_incomplete_result(self):
-        source = script('Current-cold native assembly v2 and exact eight-test gate')
+        source = script('Current-cold native assembly v2 and exact 24-test gate')
         code = source.split("<<'PYASSEMBLYV2'\n", 1)[1].rsplit('\nPYASSEMBLYV2', 1)[0]
         function = next(node for node in ast.parse(code).body
                         if isinstance(node, ast.FunctionDef) and node.name == 'run_v2_tests')
-        clean = dict(testsRun=8, errors=[], failures=[], skipped=[],
+        clean = dict(testsRun=24, errors=[], failures=[], skipped=[],
                      expectedFailures=[], unexpectedSuccesses=[])
-        cases = [('complete', 8, clean, True, 0),
+        cases = [('complete', 24, clean, True, 0),
                  ('empty', 0, dict(clean, testsRun=0), True, 1),
-                 ('missing_method', 7, clean, True, 1),
-                 ('extra_method', 9, clean, True, 1),
-                 ('incomplete', 8, dict(clean, testsRun=7), True, 1),
-                 ('unsuccessful', 8, clean, False, 1)]
-        cases.extend((field, 8, dict(clean, **{field: ['observed anomaly']}), True, 1)
+                 ('missing_method', 23, clean, True, 1),
+                 ('extra_method', 25, clean, True, 1),
+                 ('incomplete', 24, dict(clean, testsRun=23), True, 1),
+                 ('unsuccessful', 24, clean, False, 1)]
+        cases.extend((field, 24, dict(clean, **{field: ['observed anomaly']}), True, 1)
                      for field in ('errors', 'failures', 'skipped',
                                    'expectedFailures', 'unexpectedSuccesses'))
         for label, count, fields, success, expected in cases:

@@ -75,3 +75,29 @@ semantic refusals. A four-image native executable runs with an empty `PATH` and
 produces the same machine bytes for equivalent v1/v2 programs. The fixture is
 explicitly development evidence; complete current-source cold and release
 qualification remain separate gates.
+
+
+## Equivalent quoted ASCII JSON words
+
+The separate v2 image normalizes a complete JSON `\u00XX` escape only when
+the decoded byte is an ASCII letter, digit or underscore. This is the existing
+identifier alphabet, including attribute keys, explicit call names, cast modes
+and `return_loans` origins. Normalization is inside quoted strings only and
+preserves JSON values; a doubled backslash remains a literal backslash. The
+original v1 path remains byte-for-byte passthrough.
+
+The downstream semantic compiler still owns first-character, length, reserved
+name, exact attribute, type, effect, ownership and loan checks. No arbitrary
+Unicode name, punctuation, control character or malformed escape is admitted
+by this normalization. Decoded duplicate keys remain duplicate tokens and must
+be rejected. Explicit `const() {"value":-0}` accepts equivalent escaped key
+spellings with the same exact-shape test; extra attributes, duplicates and
+invalid `-00` are not rewritten into valid programs.
+
+The original eight methods remain. Sixteen bounded author-byte fixture methods
+bring the strict module gate to 24 methods. The original four-image method also
+adds primitive v8/v9 positive and negative checks for these spellings, using the
+same compiler, current-source cold admission, 20-second per-command timeout,
+empty PATH, exact Core/machine-byte comparisons and rejection assertions.
+Source fixtures are not native acceptance or current-cold qualification. Both
+the generated source and the complete native gate require their own observations.

@@ -2561,7 +2561,7 @@ def support_contract(root=ROOT):
             "native_bundle_frame_magic": native_assembly_frontend_profile()["frame_magic"],
             "native_bundle_image_count": native_assembly_frontend_profile()["image_count"],
             "required_frontend_test_modules": ["tests.test_hia_assembly_v2_native"],
-            "required_frontend_test_count": 8,
+            "required_frontend_test_count": 24,
             "frontend_expansion_requires_native_semantic_compiler_acceptance": True,
             "commands": ["capabilities", "verify", "compile", "render-assembly", "assemble", "check-assembly"],
             "assembly_rendering_requires_native_semantic_compiler_acceptance": True,
