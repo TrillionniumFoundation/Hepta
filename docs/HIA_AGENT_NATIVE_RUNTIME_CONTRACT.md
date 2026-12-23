@@ -140,7 +140,20 @@ Pinned runtime references:
 ## 4. Discoverable context
 
 `hia_describe` returns a small manifest and immutable resource references. Further
-reads supply only the requested definitions and examples. The contract must
+reads supply only the requested definitions and examples. An optional
+`observation_key` requests one explicit read-only observation. It is a complete
+ASCII identifier of 1-192 characters (the first character is alphanumeric;
+remaining characters may also be `_ . : / -`, without whitespace). An identical
+retry observes the original owner and result; changing section, limits, cursor
+or other arguments under that key conflicts. A new key requests a new
+observation using the currently selected profile. The result echoes the key.
+Omitting it preserves legacy discovery identity and may replay an older result.
+The key neither changes effectful `request_key` semantics nor proves deployment
+freshness: compare returned installation/catalog identities with the intended
+source pair. Each distinct describe request needs its own key; artifact paging
+continues through `hia_read` and its issued cursor.
+
+The contract must
 include all of the following, without placing the entire repository in one prompt:
 
 - Core schema, grammar and catalog digests; operand/result rules, attributes,

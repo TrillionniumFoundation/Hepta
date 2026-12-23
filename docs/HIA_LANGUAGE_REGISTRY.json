@@ -835,6 +835,38 @@
         ],
         "workspace_schema": "hepta.hia.module-workspace.v1"
       },
+      "module_packages": {
+        "MCP_import_format": null,
+        "automatic_dependency_selection": false,
+        "backend_refinement_proved": false,
+        "build_api": "hepta.hia_module_package.build_locked_module_package",
+        "cli": "python -m hepta.hia_module_package",
+        "create_lock_api": "hepta.hia_module_package.create_module_package_lock",
+        "hardlinks_allowed": false,
+        "hosted_filesystem_adapter": true,
+        "link_api": "hepta.hia_module_package.link_locked_module_package",
+        "lock_schema": "hepta.hia.module-package-lock.v1",
+        "max_modules": 64,
+        "max_total_input_bytes": 8388608,
+        "native_graph_required": true,
+        "network_resolution": false,
+        "package_schema": "hepta.hia.module-package.v1",
+        "package_selects_native_image": false,
+        "profile": "hia.module-package.local-lock.v1",
+        "relative_paths_only": true,
+        "source_formats": [
+          "core-json",
+          "hia-asm.v1",
+          "hia-asm.v2"
+        ],
+        "symlinks_allowed": false,
+        "targets": [
+          "x86_64-unknown-linux-gnu"
+        ],
+        "whole_language_self_hosted": false,
+        "whole_linked_core_admission_required": true,
+        "workspace_schema": "hepta.hia.module-workspace.v1"
+      },
       "native_assembly_core": {
         "all_input_refinement_proved": false,
         "core_output_byte_limit": 8388608,
@@ -932,7 +964,8 @@
         "hepta.hia.agent.block-layout.v1",
         "hepta.hia.agent.machine-plan.v2",
         "hepta.hia.agent.machine-plan.v3",
-        "hepta.hia.agent.machine-plan.v4"
+        "hepta.hia.agent.machine-plan.v4",
+        "hepta.hia.agent.machine-plan.v5"
       ],
       "selector": "explicit machine_plan build option",
       "separate_from_portable_core": true,
@@ -1069,7 +1102,8 @@
       "hepta.hia.agent.block-layout.v1",
       "hepta.hia.agent.machine-plan.v2",
       "hepta.hia.agent.machine-plan.v3",
-      "hepta.hia.agent.machine-plan.v4"
+      "hepta.hia.agent.machine-plan.v4",
+      "hepta.hia.agent.machine-plan.v5"
     ],
     "selector": "explicit machine_plan build option",
     "separate_from_portable_core": true,
@@ -1338,7 +1372,7 @@
       "module-workspace-json.v1"
     ],
     "catalog_schema": "hepta.hia.agent-native-tool-catalog.v1",
-    "catalog_sha256": "82f8aeec4f6e9a6ad0362f73bbd6db9605ada4a9bb3804c9d9780ab4110f2957",
+    "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
     "schema_projection": "hepta.hia_language_registry.mcp_schema_projection",
     "tool_names": [
       "hia_describe",
@@ -1459,6 +1493,38 @@
       "source_byte_spans": false,
       "structural_only": true
     },
+    "targets": [
+      "x86_64-unknown-linux-gnu"
+    ],
+    "whole_language_self_hosted": false,
+    "whole_linked_core_admission_required": true,
+    "workspace_schema": "hepta.hia.module-workspace.v1"
+  },
+  "module_packages": {
+    "MCP_import_format": null,
+    "automatic_dependency_selection": false,
+    "backend_refinement_proved": false,
+    "build_api": "hepta.hia_module_package.build_locked_module_package",
+    "cli": "python -m hepta.hia_module_package",
+    "create_lock_api": "hepta.hia_module_package.create_module_package_lock",
+    "hardlinks_allowed": false,
+    "hosted_filesystem_adapter": true,
+    "link_api": "hepta.hia_module_package.link_locked_module_package",
+    "lock_schema": "hepta.hia.module-package-lock.v1",
+    "max_modules": 64,
+    "max_total_input_bytes": 8388608,
+    "native_graph_required": true,
+    "network_resolution": false,
+    "package_schema": "hepta.hia.module-package.v1",
+    "package_selects_native_image": false,
+    "profile": "hia.module-package.local-lock.v1",
+    "relative_paths_only": true,
+    "source_formats": [
+      "core-json",
+      "hia-asm.v1",
+      "hia-asm.v2"
+    ],
+    "symlinks_allowed": false,
     "targets": [
       "x86_64-unknown-linux-gnu"
     ],
@@ -1740,7 +1806,7 @@
       "word_memory": "complete unsigned-u64 bounds, endian byte relation and atomic failed stores replayed"
     }
   ],
-  "registry_sha256": "a3067ecad68ca6bf82467da64777829b16ccdf8853bc58f79046463e4950253e",
+  "registry_sha256": "06e91beef084a50106590b4698363ce8df6f04f50f262a981f4225d4430dd571",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",

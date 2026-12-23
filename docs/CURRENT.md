@@ -1,5 +1,32 @@
 # HIA: current implementation and acceptance
 
+## Language and contract integration — 2026-12-23
+
+Current source adds an explicit `hia_describe.observation_key`: identical retries
+retain the original observation, new keys request a new observation, and changed
+arguments under the same key conflict. The hosted service and HIA journal keep
+this namespace separate from effectful request keys. Runtime retains the prior
+catalog for original-owner recovery; a discovery result still needs its returned
+installation identities checked against the intended source pair.
+
+[Local module packages](HIA_MODULE_PACKAGES.md) now bind declared v1/v2 assembly
+or Core files, typed interfaces and their linked Core in a deterministic lock.
+The existing native graph resolves imports, complete Core admission is retained,
+and the package API/CLI produces actual direct objects and shared libraries.
+The filesystem/syntax adapter is hosted and does not grant a new MCP import
+format or select an executable graph on behalf of the operator.
+
+[Explicit machine-plan v5](HIA_AGENT_MACHINE_PLANS.md) removes unused stack slots
+only for independently checked register-assigned scalars. Auxiliary staging,
+callee saves, stack probing and ABI alignment remain in the frame. Default and
+v1-v4 object bytes are preserved; smaller frames do not establish a timing win.
+
+The paired integration must retain exact source, cold, selected native-owner and
+Rust MCP outcomes separately. Remaining work includes original-module text
+diagnostics, loaded-address source maps, broader nominal/target domains, the
+complete installed native service and measured NDU net benefit. Historical
+installation evidence below remains bound to its original source.
+
 ## Integrated source and remaining migration — 2026-12-22
 
 The current integration joins the complete module-compiler development with the

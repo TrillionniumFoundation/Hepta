@@ -57,7 +57,7 @@ class MachinePlanSourceTests(unittest.TestCase):
         from tools.generate_hia_machine_plan import document
         self.assertEqual(render_assembly(document()).encode(), SOURCE.read_bytes())
         for name, expected in (
-            ('validate_plan', 'ff1bb1d5728ada31db2b71ed33d74173e7637c5016e7077901ce1e03f2eae1b7'),
+            ('validate_plan', 'ecb3c47d0b0992ff411399d9e5364fdfba11fe4265ca03778bdf3b01edef6a0e'),
             ('register_assignment_witness', 'dee21ee89241cf783e56bea3ede51f7e399576e9421d3c237df8fac0e47075f0'),
         ):
             original = inspect.getsource(getattr(plans, '_reference_' + name)).replace(
@@ -109,6 +109,11 @@ class MachinePlanSourceTests(unittest.TestCase):
         self.assertEqual(entries[-1], 14)
         with self.assertRaisesRegex(plans.MachinePlanRejected, 'unreviewed function alignment'):
             owner.validate(checked, {**explicit_plan(checked), 'function_alignment': 7}, owner.witness)
+        compact = {**explicit_plan(checked, {'answer': {'x': 'r8'}}), 'schema': plans.MACHINE_V5}
+        self.assertEqual(owner.validate(checked, compact, owner.witness), compact)
+        unsafe = {**compact, 'value_registers': {'twice': {'x': 'r8'}}}
+        with self.assertRaisesRegex(plans.MachinePlanRejected, 'leaf opcode whitelist'):
+            owner.validate(checked, unsafe, owner.witness)
         self.assertEqual(observed(lambda: owner.witness(checked, {'unknown': {'x': 'rax'}})),
                          observed(lambda: plans._reference_register_assignment_witness(
                              checked, {'unknown': {'x': 'rax'}})))
@@ -169,7 +174,10 @@ class MachinePlanNativeTests(unittest.TestCase):
                 'move_immediate': 'movabs', 'alu_immediate': 'imm32', 'scalar_select': 'bad'}},
             {'value_registers': {'plus7': {'x': 'r12', 'seven': 'r12'}}},
         ]
-        for item in [None, [], {}, base, *({**base, **m} for m in mutations)]:
+        compact = {**base, 'schema': plans.MACHINE_V5}
+        compact_leaf = {**compact, 'value_registers': {'plus7': {'x': 'r8', 'seven': 'r9', 'answer': 'r12'}}}
+        for item in [None, [], {}, base, compact, compact_leaf,
+                     *({**base, **m} for m in mutations), *({**compact, **m} for m in mutations)]:
             with patch.dict(os.environ, {SELECTOR: ''}):
                 expected = observed(lambda: plans.validate_plan(self.program, deepcopy(item)))
             with self.selected():

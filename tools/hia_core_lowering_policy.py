@@ -51,7 +51,8 @@ class _Function:
             definitions = block["params"] + [out for op in block["ops"] for out in op["out"]]
             for value in definitions:
                 name, typ = value["name"], value["type"]
-                self.slots[name] = self.allocate(_words(typ))
+                if plan.get("schema") != "hepta.hia.agent.machine-plan.v5" or name not in self.value_registers:
+                    self.slots[name] = self.allocate(_words(typ))
                 self.types[name] = typ
         self.edge_words = max((sum(_words(p["type"]) for p in b["params"]) for b in fn["blocks"]), default=0)
         calls = [op for b in fn["blocks"] for op in b["ops"] if op["op"] == "call"]
@@ -63,8 +64,8 @@ class _Function:
         self.temporary = self.allocate(4)
         from .hia_machine_plan import VALUE_REGISTERS
         # Keep canonical staging/temporary locations disjoint from saved ABI
-        # registers. A selected SSA value lives only in its checked register;
-        # its canonical slot is reserved but no stale spill is ever read.
+        # registers. Selected scalars live only in their checked registers.
+        # v1-v4 reserve their old slots; explicit v5 omits those unused slots.
         self.saved_registers = {reg: self.allocate(1) for reg in VALUE_REGISTERS
                                 if reg in self.value_registers.values()}
         # v4 r8/r9 values are caller-clobbered and are never saved here. The

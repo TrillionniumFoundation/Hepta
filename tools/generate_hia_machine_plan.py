@@ -29,7 +29,8 @@ KEYS = ('schema', 'core_sha256', 'block_order', 'function_order',
         'functions', 'name', 'blocks', 'id', 'params', 'returns', 'ops', 'out',
         'type', 'args', 'term', 'op', 'values', 'cond', 'then', 'else')
 SCHEMAS = ('hepta.hia.agent.block-layout.v1', 'hepta.hia.agent.machine-plan.v2',
-           'hepta.hia.agent.machine-plan.v3', 'hepta.hia.agent.machine-plan.v4')
+           'hepta.hia.agent.machine-plan.v3', 'hepta.hia.agent.machine-plan.v4',
+           'hepta.hia.agent.machine-plan.v5')
 
 # Persistent private state begins at 64, validation frames at 4096 and copied
 # typed trees at 8192. Request slots 0..55 are the only host-written state.

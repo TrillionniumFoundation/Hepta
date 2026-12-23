@@ -111,15 +111,22 @@ tool('hia_describe',
      'Discover the exact HIA language and direct-backend contracts before authoring code. '
      'Read the compact manifest first, then request definitions/examples by section and cursor. '
      'Language support and qualified native target support are separate. Returned digests identify '
-     'retained contracts; they are not execution permissions.',
+     'retained contracts; they are not execution permissions. Use a new observation_key for an '
+     'explicit current observation; retry the same key with identical arguments to observe its '
+     'original result. Omitting the key preserves legacy discovery replay.',
      obj({'section': enum('manifest', 'language', 'backend', 'examples', 'diagnostics', 'plans'),
           'language_schema': text(128), 'backend_profile': text(192),
+          'observation_key': {**IDENT, 'description': 'One explicit read-only observation. '
+              'ASCII identifier, 1-192 characters; no whitespace. Reuse only for an identical retry.'},
           'cursor': text(512), 'max_bytes': {'type': 'integer', 'minimum': 512, 'maximum': 65536}},
          ['section']),
      obj({'catalog_sha256': SHA, 'manifest': ARTIFACT,
           'language_catalogs': array(PROFILE, 64), 'backend_profiles': array(PROFILE, 64),
           'artifact_profiles': array(PROFILE, 64),
-          'resources': array(ARTIFACT, 128), 'next_cursor': nullable(text(512))}), True)
+          'resources': array(ARTIFACT, 128), 'next_cursor': nullable(text(512)),
+          'observation_key': IDENT},
+         ['catalog_sha256', 'manifest', 'language_catalogs', 'backend_profiles',
+          'artifact_profiles', 'resources', 'next_cursor']), True)
 
 tool('hia_artifact',
      'Retain immutable input data for HIA tools, without compiling or executing it. Supply '
@@ -726,6 +733,19 @@ for name, sample in samples.items():
     validate_case(name, 'inputSchema', sample, True, name + '.positive_request')
     bad = {**sample, 'unchecked_shell_command': 'fixture only'}
     validate_case(name, 'inputSchema', bad, False, name + '.reject_unknown_argument')
+
+for key in ('fresh:manifest/1', 'a' * 192):
+    validate_case('hia_describe', 'inputSchema',
+                  {'section': 'manifest', 'observation_key': key}, True,
+                  'describe.explicit_observation_' + str(len(key)))
+for key in ('', 'a' * 193, 'a b', '\u96ea'):
+    validate_case('hia_describe', 'inputSchema',
+                  {'section': 'manifest', 'observation_key': key}, False,
+                  'describe.reject_observation_' + repr(key))
+bad = copy.deepcopy(samples['hia_adopt'])
+bad['observation_key'] = 'cannot-refresh-an-effect'
+validate_case('hia_adopt', 'inputSchema', bad, False,
+              'adopt.reject_discovery_observation_key')
 
 bad = copy.deepcopy(samples['hia_candidate'])
 bad['change']['base_program']['sha256'] = 'not-a-digest'

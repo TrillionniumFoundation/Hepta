@@ -555,7 +555,7 @@ BLOCK_PLAN_SCHEMA = obj({
 })
 
 # Artifact-referenced plans preserve the original eleven tool schemas. Discovery
-# publishes the original layout profile and the explicit v2/v3/v4 choices.
+# publishes the original layout profile and the explicit v2/v3/v4/v5 choices.
 MACHINE_PLAN_SCHEMA = obj({
     "schema": {"const": "hepta.hia.agent.machine-plan.v2"},
     "core_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
@@ -587,8 +587,12 @@ LEAF_REGISTER_PLAN_SCHEMA = obj({
         "additionalProperties": {"type": "object", "maxProperties": 65536,
             "additionalProperties": {"enum": ["rbx", "r12", "r13", "r14", "r15", "r8", "r9"]}}},
 })
+COMPACT_REGISTER_PLAN_SCHEMA = obj({
+    **LEAF_REGISTER_PLAN_SCHEMA["properties"],
+    "schema": {"const": "hepta.hia.agent.machine-plan.v5"},
+})
 PLAN_SCHEMA = {"oneOf": [BLOCK_PLAN_SCHEMA, MACHINE_PLAN_SCHEMA, VALUE_REGISTER_PLAN_SCHEMA,
-                         LEAF_REGISTER_PLAN_SCHEMA]}
+                         LEAF_REGISTER_PLAN_SCHEMA, COMPACT_REGISTER_PLAN_SCHEMA]}
 
 
 # Separate from the ordinary v1-v4 layout plans. Only the explicit native leaf
