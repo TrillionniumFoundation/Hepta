@@ -540,6 +540,79 @@ class CurrentDocumentMaintenanceTests(unittest.TestCase):
         self.assertEqual(self.path.read_bytes(), self.original)
 
 
+
+class CurrentAgentSchemaAuthorDomainTests(unittest.TestCase):
+    def test_complete_catalog_schema_author_and_all_five_outputs_are_admitted(self):
+        refresh.check_author_domain(ROOT)
+        commands = tuple(refresh.commands())
+        self.assertEqual(commands[:2], (
+            ('catalog', ('tools/generate_hia_agent_native_contract.py',)),
+            ('core:agent_schema', ('-m', 'tools.generate_hia_agent_schema')),
+        ))
+        paths = set(refresh.input_paths(ROOT))
+        self.assertIn('tools/generate_hia_agent_schema.py', paths)
+        for name in ('agent_schema', 'agent_response_schema', 'agent_verify_response_schema',
+                     'agent_payload_schema', 'agent_plan_schema'):
+            path = 'examples/hia_bootstrap/' + name + '.hepta'
+            self.assertIn(path, paths)
+            self.assertTrue(refresh.generated(path))
+
+    def test_omitted_or_reordered_schema_author_refuses_the_actual_ci_domain(self):
+        current = refresh.CORE_AUTHORS
+        self.assertEqual(current[0], 'agent_schema')
+        for authors in (current[1:], (*current[1:], current[0])):
+            with self.subTest(authors=authors), tempfile.TemporaryDirectory(
+                    prefix='hia-schema-author-domain-') as directory:
+                root = Path(directory)
+                workflow = root / '.github/workflows/hia-core.yml'
+                workflow.parent.mkdir(parents=True)
+                workflow.write_text('for component in ' + ' '.join(authors) + '; do\n'
+                                    '  python -B -m "tools.generate_hia_$component"\n'
+                                    'done\n')
+                workflow.chmod(0o644)
+                with self.assertRaisesRegex(ValueError, 'original CI author domain differs'):
+                    refresh.check_author_domain(root)
+
+
+class CurrentAgentSchemaCaptureDomainTests(unittest.TestCase):
+    def test_all_five_outputs_are_captured_when_the_bootstrap_inventory_omits_them(self):
+        expected = frozenset('examples/hia_bootstrap/' + name + '.hepta' for name in (
+            'agent_schema', 'agent_response_schema', 'agent_verify_response_schema',
+            'agent_payload_schema', 'agent_plan_schema'))
+        self.assertEqual(refresh.AGENT_SCHEMA_OUTPUTS, expected)
+        with tempfile.TemporaryDirectory(prefix='hia-schema-capture-domain-') as directory:
+            root = Path(directory)
+            with patch('tools.hia_selfhost_contract.bootstrap_source_files', return_value=()):
+                paths = set(refresh.input_paths(root))
+            self.assertTrue(expected <= paths)
+            self.assertNotIn('examples/hia_bootstrap/agent_schema_extra.hepta', paths)
+
+    def test_complete_schema_capture_replays_all_five_and_rejects_an_extra_output(self):
+        with tempfile.TemporaryDirectory(prefix='hia-schema-capture-output-') as directory:
+            stage = Path(directory)
+            rows = {}
+            stamps = {}
+            for name in sorted(refresh.AGENT_SCHEMA_OUTPUTS):
+                path = stage / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                raw = ('before:' + name + '\n').encode()
+                path.write_bytes(raw)
+                path.chmod(0o644)
+                stamps[name] = refresh.stamp(path)
+                rows[name] = (raw, stamps[name])
+            expected = {}
+            for name in sorted(rows):
+                expected[name] = ('after:' + name + '\n').encode()
+                (stage / name).write_bytes(expected[name])
+            with (patch.object(refresh, 'DERIVED_DOCUMENTS', frozenset()),
+                  patch.object(refresh, 'DERIVED_CODE', frozenset())):
+                self.assertEqual(refresh.expected_outputs(stage, rows, stamps), expected)
+                extra = stage / 'examples/hia_bootstrap/agent_schema_extra.hepta'
+                extra.write_bytes(b'undeclared output\n')
+                extra.chmod(0o644)
+                with self.assertRaisesRegex(ValueError, 'declared file domain'):
+                    refresh.expected_outputs(stage, rows, stamps)
+
 if __name__ == '__main__':
     unittest.main()
 

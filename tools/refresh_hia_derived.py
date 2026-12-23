@@ -29,6 +29,7 @@ TEST = 'tests/test_hia_derived_refresh.py'
 # The original source CI's explicit author domain is retained. The first check
 # refuses any mismatch, so an added CI author cannot silently escape this entry.
 CORE_AUTHORS = (
+    'agent_schema',
     'core_workspace_pipeline', 'core_workspace_facts', 'core_workspace_facts_cli', 'core_workspace_materialize',
     'core_workspace_cli', 'capability_renaming', 'core_module_graph', 'scalar_module_object',
     'scalar_helper_module_object', 'scalar_helper_module_frontend', 'borrowed_module_object', 'borrowed_module_frontend',
@@ -79,6 +80,13 @@ DERIVED_CODE = frozenset((
     'hepta/hia_composite_constructor_errors.py',
     'hepta/hia_composite_functions_errors.py',
     'tools/hia_mcp_request_audit_syscalls.S',
+))
+AGENT_SCHEMA_OUTPUTS = frozenset((
+    'examples/hia_bootstrap/agent_schema.hepta',
+    'examples/hia_bootstrap/agent_response_schema.hepta',
+    'examples/hia_bootstrap/agent_verify_response_schema.hepta',
+    'examples/hia_bootstrap/agent_payload_schema.hepta',
+    'examples/hia_bootstrap/agent_plan_schema.hepta',
 ))
 EXTRA_INPUTS = (SELF, DOC, TEST, 'docs/HIA_AGENT_NATIVE_RUNTIME_CONTRACT.md')
 
@@ -142,7 +150,8 @@ def stamp(path):
 def input_paths(root):
     from tools.hia_selfhost_contract import bootstrap_source_files, CONTRACT_PATH
     paths = (set(bootstrap_source_files(root)) | set(EXTRA_INPUTS)
-             | set(DERIVED_DOCUMENTS) | set(DERIVED_CODE) | {CONTRACT_PATH})
+             | set(DERIVED_DOCUMENTS) | set(DERIVED_CODE)
+             | set(AGENT_SCHEMA_OUTPUTS) | {CONTRACT_PATH})
     paths.update(path.relative_to(root).as_posix() for path in (root / 'hepta').rglob('*.py'))
     for name in ('tools/__init__.py', 'tests/__init__.py'):
         if (root / name).exists():

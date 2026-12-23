@@ -47,7 +47,9 @@ explicitly after temporary-directory creation; neither check runs an author.
 The entry first checks its explicit `CORE_AUTHORS` tuple against the actual
 source-CI loop in `.github/workflows/hia-core.yml`. A missing, added, reordered or
 duplicated author requires an explicit update; it cannot silently escape this
-entry. The current tuple has 93 authors, including `json_source_positions`
+entry. The current tuple has 94 authors. `agent_schema` runs immediately after the
+catalog and rewrites all five current input, response, verify, payload and plan
+schema sources. The remaining 93 authors retain their order, including `json_source_positions`
 immediately after `json_decode`, and `assembly_v2_frontend`,
 `assembly_core_frontend`, and `assembly_renderer` after `core_json_frontend`
 and before `selfhost`. These three existing authors rewrite their captured
@@ -63,7 +65,7 @@ bootstrap HIA sources. This number is descriptive, not a permanent ceiling.
 | 6 | The original language inventory generator | Regenerate the source-facing language support inventory. |
 | 7 | `generate_hia_selfhost_contract.py` | Regenerate the final selfhost source identity after all preceding outputs. |
 
-There are currently 99 author stages: the 93 Core authors and six surrounding
+There are currently 100 author stages: the 94 Core authors and six surrounding
 stages. Catalog-bound sources are emitted after the catalog. The full MCP replay
 runs after the legacy source loop because some current MCP authors compose these
 earlier products. Registry precedes language inventory. The selfhost identity is
@@ -129,6 +131,14 @@ experimental authors outside those domains keep their separate explicit
 qualification routes. Cross-repository Runtime projections must still be
 checked against their selected Runtime checkout; the default catalog report
 here remains reproducible without a Runtime checkout.
+
+The canonical catalog report records only its 380 local schema checks. Optional
+`--runtime-checkout` replay retains all three pinned Runtime checker cases in
+stdout and, with `--runtime-report /outside/checkout/replay.json`, in a separate
+new report. It cannot change the canonical files or overwrite an existing report.
+A Runtime checker refusal still fails the command; the external report is written
+only after all three checks succeed. Source CI preserves that invocation evidence
+as a separate artifact.
 
 The entry needs the original hosted author dependencies, including jsonschema
 and the GNU assembler/object tools used by the existing MCP adapter author.

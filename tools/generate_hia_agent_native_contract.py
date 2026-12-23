@@ -24,9 +24,18 @@ DIALECT = 'https://json-schema.org/draft/2020-12/schema'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--runtime-checkout', type=Path,
                     help='Read the reviewed runtime catalog checker from its pinned Git object')
+parser.add_argument('--runtime-report', type=Path,
+                    help='Create a separate external Runtime replay report outside this source tree')
 parser.add_argument('--check', action='store_true',
                     help='Replay every original schema check and compare both outputs without writing')
 options = parser.parse_args()
+if options.runtime_report is not None:
+    if options.runtime_checkout is None:
+        parser.error('--runtime-report requires --runtime-checkout')
+    if options.runtime_report.resolve().is_relative_to(ROOT.parent):
+        parser.error('--runtime-report must be outside this source tree')
+    if options.runtime_report.exists() or options.runtime_report.is_symlink():
+        parser.error('--runtime-report must be a new file')
 stale_outputs = []
 
 
@@ -1219,39 +1228,6 @@ for component, field, value in (('journal', 'tool_ordinal', 12), ('journal', 'st
     bad['result']['native_observation'][component][field] = value
     validate_case('hia_slot_status', 'outputSchema', bad, False, 'slot_status.no_foreign_' + component + '_' + field)
 
-runtime_check = {'status': 'not_run'}
-if options.runtime_checkout is not None:
-    runtime_commit = '02c390876d4681ddfb90bb9dd6269bbf4e6f6419'
-    runtime_path = 'deploy/mcp_tool_contract.py'
-    original = subprocess.run(
-        ['git', '-C', str(options.runtime_checkout), 'show', runtime_commit + ':' + runtime_path],
-        check=True, capture_output=True, timeout=10).stdout
-    namespace = {'__name__': 'hia_reviewed_runtime_tool_contract'}
-    exec(compile(original.decode('utf-8'), runtime_commit + ':' + runtime_path, 'exec'), namespace)
-    contract = namespace['ToolContract'](namespace['make_contract'](tools))
-    contract.verify(copy.deepcopy(tools))
-    checks.append({'case': 'runtime_catalog.reviewed_checker_accepts_catalog', 'passed': True})
-    missing_annotation = copy.deepcopy(tools)
-    del missing_annotation[0]['annotations']['openWorldHint']
-    try:
-        namespace['catalog'](missing_annotation)
-    except ValueError:
-        checks.append({'case': 'runtime_catalog.missing_annotation_rejected', 'passed': True})
-    else:
-        raise AssertionError('runtime checker accepted missing annotation')
-    changed = copy.deepcopy(tools)
-    changed[0]['description'] += ' fixture drift'
-    try:
-        contract.verify(changed)
-    except ValueError:
-        checks.append({'case': 'runtime_catalog.schema_drift_rejected', 'passed': True})
-    else:
-        raise AssertionError('runtime checker accepted catalog drift')
-    runtime_check = {'status': 'passed', 'source_commit': runtime_commit,
-                     'source_path': runtime_path,
-                     'source_sha256': hashlib.sha256(original).hexdigest(),
-                     'scope': 'Catalog shape/integrity only; no runtime tools registered'}
-
 # Closed complete-pipeline result branch and caller-selection refusal controls.
 pipeline_emit = copy.deepcopy(completed)
 pipeline_emit['result'].update(
@@ -1320,7 +1296,7 @@ report = {
     'document_sha256': hashlib.sha256((ROOT / 'HIA_AGENT_NATIVE_RUNTIME_CONTRACT.md').read_bytes()).hexdigest(),
     'generator_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
     'jsonschema_version': importlib.metadata.version('jsonschema'),
-    'runtime_catalog_check': runtime_check,
+    'runtime_catalog_check': {'status': 'not_run'},
     'tool_count': len(tools),
     'schema_count': len(tools) * 2,
     'check_count': len(checks),
@@ -1329,8 +1305,67 @@ report = {
                'runtime_integration_tested': False, 'direct_native_execution_tested': False,
                'agent_cold_start_tested': False, 'net_optimization_gain_measured': False},
 }
-publish_or_check(ROOT / 'HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json',
-                 (json.dumps(report, indent=2) + '\n').encode())
+canonical_report_bytes = (json.dumps(report, indent=2) + '\n').encode()
+publish_or_check(ROOT / 'HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json', canonical_report_bytes)
 if stale_outputs:
     raise SystemExit('current catalog author outputs differ: ' + ', '.join(stale_outputs))
-print(json.dumps({k: report[k] for k in ['catalog_sha256', 'tool_count', 'schema_count', 'check_count', 'claims']}))
+
+# External checker replay is evidence for this invocation, never a canonical
+# source artifact. Its original three checks still fail the command on refusal.
+runtime_checks = []
+runtime_check = {'status': 'not_run'}
+if options.runtime_checkout is not None:
+    runtime_commit = '02c390876d4681ddfb90bb9dd6269bbf4e6f6419'
+    runtime_path = 'deploy/mcp_tool_contract.py'
+    original = subprocess.run(
+        ['git', '-C', str(options.runtime_checkout), 'show', runtime_commit + ':' + runtime_path],
+        check=True, capture_output=True, timeout=10).stdout
+    namespace = {'__name__': 'hia_reviewed_runtime_tool_contract'}
+    exec(compile(original.decode('utf-8'), runtime_commit + ':' + runtime_path, 'exec'), namespace)
+    contract = namespace['ToolContract'](namespace['make_contract'](tools))
+    contract.verify(copy.deepcopy(tools))
+    runtime_checks.append({'case': 'runtime_catalog.reviewed_checker_accepts_catalog', 'passed': True})
+    missing_annotation = copy.deepcopy(tools)
+    del missing_annotation[0]['annotations']['openWorldHint']
+    try:
+        namespace['catalog'](missing_annotation)
+    except ValueError:
+        runtime_checks.append({'case': 'runtime_catalog.missing_annotation_rejected', 'passed': True})
+    else:
+        raise AssertionError('runtime checker accepted missing annotation')
+    changed = copy.deepcopy(tools)
+    changed[0]['description'] += ' fixture drift'
+    try:
+        contract.verify(changed)
+    except ValueError:
+        runtime_checks.append({'case': 'runtime_catalog.schema_drift_rejected', 'passed': True})
+    else:
+        raise AssertionError('runtime checker accepted catalog drift')
+    runtime_check = {'status': 'passed', 'source_commit': runtime_commit,
+                     'source_path': runtime_path,
+                     'source_sha256': hashlib.sha256(original).hexdigest(),
+                     'scope': 'Catalog shape/integrity only; no runtime tools registered'}
+
+summary = {k: report[k] for k in ['catalog_sha256', 'tool_count', 'schema_count', 'check_count', 'claims']}
+if options.runtime_checkout is not None:
+    runtime_report = {
+        'schema': 'hepta.hia.agent-native-runtime-catalog-replay.v1',
+        'scope': 'Pinned Runtime catalog checker replay only; no runtime tools registered',
+        'catalog_sha256': report['catalog_sha256'],
+        'canonical_report_sha256': hashlib.sha256(canonical_report_bytes).hexdigest(),
+        'generator_sha256': report['generator_sha256'],
+        'runtime_catalog_check': runtime_check,
+        'check_count': len(runtime_checks),
+        'checks': runtime_checks,
+        'claims': {
+            'runtime_catalog_checker_replayed': True,
+            'runtime_tools_registered': False,
+            'runtime_integration_tested': False,
+            'direct_native_execution_tested': False,
+        },
+    }
+    if options.runtime_report is not None:
+        with options.runtime_report.open('xb') as destination:
+            destination.write((json.dumps(runtime_report, indent=2) + '\n').encode())
+    summary['runtime_catalog_replay'] = runtime_report
+print(json.dumps(summary))
