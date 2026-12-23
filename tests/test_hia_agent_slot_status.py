@@ -431,6 +431,7 @@ class SlotStatusSourceTests(SlotStatusCases, unittest.TestCase):
 
     def test_typed_workspace_still_refuses_before_any_store_read(self):
         service = HIAAgentService.__new__(HIAAgentService)
+        service.word64_workspace = None
         service.typed_workspace = object()
         service.hosted_scalar = None
         service.complete_pipeline_source = None

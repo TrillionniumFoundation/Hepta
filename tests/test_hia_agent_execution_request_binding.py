@@ -28,6 +28,7 @@ def _independent_wire(value):
 
 def _service(*, backend="a" * 64, delivery=None, execution=None, hosted=False):
     service = object.__new__(HIAAgentService)
+    service.word64_workspace = None
     service.scalar_call_execution = None
     service.producer = (None if delivery is None and execution is None else
                         SimpleNamespace(delivery_profile=delivery, execution_profile=execution))
