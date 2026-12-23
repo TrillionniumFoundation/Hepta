@@ -174,6 +174,95 @@ def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry,
                 os.close(owned)
 
 
+def _exact_observation_value(observed, expected):
+    """JSON equality without bool/int or integer/float aliases."""
+    if type(observed) is not type(expected):
+        return False
+    if type(expected) is dict:
+        return observed.keys() == expected.keys() and all(
+            _exact_observation_value(observed[key], value) for key, value in expected.items())
+    if type(expected) is list:
+        return len(observed) == len(expected) and all(
+            _exact_observation_value(left, right) for left, right in zip(observed, expected))
+    return observed == expected
+
+
+def check_loaded_safe_core_observation(observed, object_bytes, final_bytes, export, *,
+                                      artifact_layout=None, scalar_call_functions=None):
+    """Consume a complete historical observation against the exact supplied bytes.
+
+    This does not observe a live mapping, authenticate a former child or grant
+    execution authority. The caller retains the original owned process evidence;
+    every future invocation still performs its fresh semantic and live checks.
+    Sealed device/inode values cannot be recovered from an already ended child.
+    They must remain complete, typed observations from that original owner.
+    """
+    require(type(observed) is dict, "retained loaded observation must be an object")
+    require(artifact_layout is None or type(artifact_layout) is str and
+            artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT,
+                                HIA_SOURCE_SCALAR_CALL_LAYOUT},
+            "unknown retained loaded-artifact layout")
+    if artifact_layout in {SCALAR_CALL_LAYOUT, HIA_SOURCE_SCALAR_CALL_LAYOUT}:
+        require(type(scalar_call_functions) is int and 2 <= scalar_call_functions <= 4,
+                "retained scalar-call layout requires its exact function count")
+        binder = (bind_hia_source_scalar_calls_artifact if artifact_layout == HIA_SOURCE_SCALAR_CALL_LAYOUT
+                  else bind_scalar_calls_artifact)
+        bound = binder(object_bytes, final_bytes, export, scalar_call_functions)
+    else:
+        require(scalar_call_functions is None, "retained function count requires a scalar-call layout")
+        binder = (bind_selfhost_scalar_artifact if artifact_layout == SELFHOST_SCALAR_LAYOUT else
+                  bind_scalar_leaf_artifact if artifact_layout == LEAF_LAYOUT else bind_final_artifact)
+        bound = binder(object_bytes, final_bytes, export)
+    binding = bound["binding"]
+    elf = _ELF(final_bytes, 3)
+    segments = [row for row in elf.segments if row["type"] == 1 and row["flags"] & 1]
+    require(len(segments) == 1, "retained image requires one checked executable segment")
+    segment = segments[0]
+    source = final_bytes[segment["offset"]:segment["offset"] + segment["filesz"]]
+    entry_offset = binding["linked_text_file_offset"] + binding["entry_offset"]
+    fixed = {"schema": "hepta.hia.safe-core-loaded-binding.v1", "image_binding": binding,
+        "loaded_executable_sha256": sha256(source).hexdigest(),
+        "loaded_executable_bytes": len(source), "entry_file_offset": entry_offset,
+        "exact_sealed_file_bytes_observed": True, "exact_live_executable_bytes_observed": True,
+        "semantic_validation_performed": False, "native_function_invoked": False,
+        "whole_language_soundness_proved": False, "serialized_evidence_is_authority": False}
+    if artifact_layout in {SCALAR_CALL_LAYOUT, HIA_SOURCE_SCALAR_CALL_LAYOUT}:
+        fixed.update(artifact_layout=artifact_layout, scalar_call_function_count=scalar_call_functions)
+    require(set(observed) == set(fixed) | {"loaded_mapping", "executable_ranges"} and
+            _exact_observation_value({key: observed[key] for key in fixed}, fixed),
+            "retained loaded observation lacks the exact complete executable bytes or scope")
+
+    def uint(value, *, positive=False):
+        return type(value) is int and (1 if positive else 0) <= value < 1 << 64
+
+    mapping = observed["loaded_mapping"]
+    mapping_fixed = {"schema": "hepta.native.loaded-symbol-identity.v1",
+        "file_bytes": len(final_bytes),
+        "symbols": {export: {"file_offset": entry_offset, "permissions": "r-xp"}},
+        "basis": "actual entry address in kernel executable mapping of the sealed descriptor",
+        "serialized_evidence_is_authority": False}
+    require(type(mapping) is dict and
+            set(mapping) == set(mapping_fixed) | {"device_major", "device_minor", "inode", "seals"} and
+            _exact_observation_value({key: mapping[key] for key in mapping_fixed}, mapping_fixed) and
+            uint(mapping["device_major"]) and uint(mapping["device_minor"]) and
+            uint(mapping["inode"]) and uint(mapping["seals"]) and mapping["seals"] & 15 == 15,
+            "retained sealed file identity, required seals or exact entry mapping differs")
+    ranges = observed["executable_ranges"]
+    require(type(ranges) is list and 0 < len(ranges) <= len(source),
+            "retained executable range inventory is empty or exceeds its byte extent")
+    cursor = 0
+    for row in ranges:
+        require(type(row) is dict and
+                set(row) == {"start_offset", "bytes", "file_offset", "permissions"} and
+                uint(row["start_offset"]) and uint(row["bytes"], positive=True) and uint(row["file_offset"]) and
+                row["start_offset"] == cursor and row["bytes"] <= len(source) - cursor and
+                row["file_offset"] == segment["offset"] + cursor and row["permissions"] == "r-xp",
+                "retained executable ranges have a gap, overlap, reorder or different file bytes")
+        cursor += row["bytes"]
+    require(cursor == len(source), "retained executable ranges do not cover the complete checked segment")
+    return True
+
+
 LOADED_CHECKER_SOURCE_FILES = (
     "hia_safe_core_loaded.py", "native_mapping_identity.py", "hia_safe_core_elf.py",
     "hia_safe_core_leaf_elf.py", "hia_safe_core_selfhost_elf.py", "elf_shared_abi.py",

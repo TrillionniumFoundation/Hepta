@@ -45,6 +45,7 @@ class ModuleMapSelectionTests(unittest.TestCase):
         self.assertTrue(entry["generated_assembly_spans"])
         self.assertFalse(profile["structural_origin"]["machine_locations"])
         self.assertTrue(profile["MCP_available"])
+        self.assertFalse(entry["MCP_available"])
         self.assertTrue(profile["MCP_import"]["compile_only"])
         self.assertEqual(entry["selection"], "explicit API call")
         # The declared workspace import is an MCP route; object-map selection

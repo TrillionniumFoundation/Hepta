@@ -315,6 +315,27 @@ class NativeLeafAgentTests(unittest.TestCase):
                 self.assertFalse(row["mismatch"])
             pids.add(report["worker_pid"])
         self.assertEqual(len(pids), 2)
+        # Consume malformed historical observations, never malformed images.
+        # Private receipt insertion is a consumer control, not public input.
+        from tests.test_hia_safe_core_loaded import incomplete_loaded_observations
+        original_binding = measured["native_runs"]["candidate"]["normal"]["report"]["loaded_before"]
+        original_evaluation = self.session.read_json(evaluation["evaluation_receipt"])
+        for name, binding in incomplete_loaded_observations(original_binding):
+            altered = deepcopy(measured)
+            for phase in ("loaded_before", "loaded_after"):
+                altered["native_runs"]["candidate"]["normal"]["report"][phase] = deepcopy(binding)
+            retained = deepcopy(original_evaluation)
+            retained["measurements"] = self.service.store.json(altered, "measurements")
+            ref = self.service.store.json(retained, "evaluation-receipt")
+            target_slot = "incomplete-live-" + name
+            with self.subTest(corruption=name), patch("hepta.hia_agent_runner.run_native_batch",
+                    side_effect=AssertionError("metadata refusal executed code")):
+                response = self.client.call("hia_adopt", self.session.arguments(target_slot=target_slot,
+                    expected_current={"generation": "0", "epoch": "0"},
+                    candidate_artifact=candidate["native_artifact"],
+                    evaluation_receipt=ref, verification_receipts=receipts), expected_status="rejected")
+                self.assertEqual(response["error"]["code"], "E_HIA_EXECUTION_BINDING")
+                self.assertIsNone(self.service._slot_snapshot(target_slot)["active_artifact"])
         with patch("hepta.hia_agent_runner.run_native_batch", side_effect=AssertionError("adoption executed code")):
             adopted = self.client.result("hia_adopt", self.session.arguments(target_slot="execution",
                 expected_current={"generation": "0", "epoch": "0"},

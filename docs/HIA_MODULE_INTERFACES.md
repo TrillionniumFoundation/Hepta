@@ -71,8 +71,11 @@ This installed route has the existing finite scalar limits: Linux x86-64,
 primitive v8 scalar bodies, up to 64 modules, and an explicit zero-argument
 scalar public entry. It does not extend that native object profile to the
 borrowed/resource operations accepted by the wider Core interface API.
-Package filesystem resolution, lockfiles, nominal cross-module types,
-additional target ABIs and mobile execution remain separate work.
+[Local package manifests and exact locks](HIA_MODULE_PACKAGES.md) capture a
+bounded project directory and deterministically emit this same module wrapper.
+They use an explicit local API; MCP imports still receive captured wrapper bytes.
+Nominal cross-module types, additional target ABIs, remote package distribution
+and mobile execution remain separate work.
 
 ## Functional checks and CI environments
 

@@ -199,6 +199,34 @@ class ActualReleaseTests(unittest.TestCase):
                 self.assertIn(response["error"]["code"], ("E_HIA_EXECUTION_BINDING", "E_HIA_PROOF_SCOPE"))
                 self.assert_no_slot(slot)
 
+    def test_incomplete_live_mapping_cannot_adopt_even_with_rebound_private_stream(self):
+        from hashlib import sha256
+        from hepta.hia_agent_store import wire
+        from tests.test_hia_safe_core_loaded import incomplete_loaded_observations
+        original = self.measurements["native_runs"]["candidate"]["normal"]["report"]
+        for name, binding in incomplete_loaded_observations(original["loaded_before"]["loaded_binding"]):
+            measurements = deepcopy(self.measurements)
+            normal = measurements["native_runs"]["candidate"]["normal"]
+            for phase in ("loaded_before", "loaded_after"):
+                normal["report"][phase]["loaded_binding"] = deepcopy(binding)
+            # Deliberately rebind the private stdout artifact as well, so the
+            # existing stream/hash check cannot mask a missing RX consumer.
+            # Public hia_artifact cannot issue either private receipt kind.
+            raw = wire(normal["report"]) + b"\n"
+            normal["stdout_sha256"] = sha256(raw).hexdigest()
+            normal["execution_process_output"]["stdout"] = self.service.store.put(
+                raw, "execution-process-stdout")
+            evaluation = deepcopy(self.evaluation_record)
+            evaluation["measurements"] = self.service.store.json(measurements, "measurements")
+            ref = self.service.store.json(evaluation, "evaluation-receipt")
+            slot = "checked-release-rx-" + name
+            with self.subTest(corruption=name), patch("subprocess.Popen",
+                    side_effect=AssertionError("metadata refusal started a child")):
+                response = self.client.call("hia_adopt",
+                    self.adopt_arguments(slot, evaluation=ref), expected_status="rejected")
+                self.assertEqual(response["error"]["code"], "E_HIA_EXECUTION_BINDING")
+                self.assert_no_slot(slot)
+
     def test_real_counterexample_cannot_be_replaced_by_sample_agreement(self):
         candidate = self.session.import_program(masked(self.source, 127))
         admitted = self.session.verify(candidate)

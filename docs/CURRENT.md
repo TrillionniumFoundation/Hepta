@@ -2,14 +2,29 @@
 
 ## Integrated source and remaining migration — 2026-12-22
 
-The current integration joins the complete module-compiler development with the
-v9 language and twelve-tool Runtime adapter. The published `cc9c4ec` Hepta /
-`529d2c1` Runtime pair has retained source, cold, installed-compiler, Worker and
-actual Rust MCP/SSH outcomes described below. The later `d0be133` source has
-separate local M3 native-Core construction and ordinary Worker outcomes. The
-next fifth selection adds private M3 JSON owners to that composition; its final
-source and joint qualification remain required. Whole-product HIA ownership
-remains an active migration.
+The current source combines the v9 language, twelve-tool Runtime adapter,
+explicit module interfaces, exact local package locks, and six finite
+module-compiler development selections. Accepted assembly and canonical Core
+have deterministic semantics; the Agent selects candidates and machine plans
+through explicit, checked interfaces.
+
+The complete-object selection derives its compiler from the ordinary Worker's
+complete compiler object and installs a separately observed executable
+composition. The original five module selections keep their own lineage and
+qualification requirements. A compiler construction is separate from ordinary
+Worker, MCP, installed-product and host-ownership completion.
+
+The [local package route](HIA_MODULE_PACKAGES.md) binds every declared file,
+exact dependency version, entry, target and emitted workspace to a lock.
+Resolution is `RESOLVED_UNADMITTED`; the selected native module graph supplies
+Core admission later. The selected Agent frontend advertises the same two
+workspace formats as its backend and producer.
+
+The published `cc9c4ec` Hepta / `529d2c1` Runtime pair and later
+`d0be133` observations below retain their original source identities.
+Every changed source pair requires fresh source, cold, selected proof, Worker
+and actual MCP results. Whole-product HIA ownership remains an active
+migration.
 
 The current acceptance surface now exposes `hia-checked-release-v1` through
 ordinary discovery and objective artifacts. It requires Core admission, exact
@@ -36,10 +51,10 @@ budget changed; this diagnostic does not establish a cold or MCP pass.
 | Layer | Implemented and observed | Remaining acceptance |
 | --- | --- | --- |
 | Core and direct backends | Typed assembly/Core, explicit effects and resource rules, direct x86-64 ELF emission, and separately declared ARM64 object profiles | Complete target-specific calling, resource, OS and device semantics |
-| Native compiler | Bounded classic/keyword compiler sources; complete modular backend owners; actual fresh M0→M3 and separate M3 installation at the retained `cc9c4ec` source; three development profiles passed their Worker and Rust MCP/SSH gates; the fourth M3 native-Core composition has separate local construction and Worker results at `d0be133` | Fresh qualification of the fifth private JSON/Core composition and the final source pair; broader compiler/target domains and retirement of host admission/custody duties |
-| Explicit module workspace | Caller-supplied Typed modules; HIA graph/frontend/object/linker chain; complete Core admission and native-output publication bindings; complete-pipeline source objects through API, CLI and Agent selection | General complete-compiler workspace ingress, automatic partitioning and retirement of host admission/custody duties; the complete-pipeline source selector currently frames one closed primitive-v8 module |
+| Native compiler | Bounded classic/keyword sources; complete modular backend owners; M0/M3 and native Core/JSON compositions; an explicit compiler installation derived from the complete ordinary-Worker compiler object | Fresh same-source qualification of each selected installation, interruption/recovery, ordinary Worker and MCP route; broader compiler/target domains and retirement of host admission/custody duties |
+| Explicit module workspace | Declared interfaces and deterministic workspace projection; exact local package resolution and lockfile checks; selected HIA graph/frontend/object/linker chain; complete-pipeline source objects through API, CLI and Agent selection | Same-source package-to-MCP qualification, broader nominal/resource and multi-target interfaces, general complete-compiler workspace ingress, and retirement of host admission/custody duties |
 | Agent service | Current source catalog has twelve tools including coherent slot status; selected native journal, ledger, helper and byte-proof paths | Complete HIA request service, durable storage, transport and deployment ownership |
-| Runtime | Rust adapter, native helper contracts, exact Hepta pairing, launch-unknown preservation and dynamic descriptor preparation; the published pair passed the default twelve-tool cycle and three explicit module-profile MCP/SSH scenarios, including their declared restart/replay checks | Fourth and fifth composition qualification against their exact paired Runtime; replacement of remaining Rust/Python owners and product-wide installation/restart/upgrade qualification |
+| Runtime | Rust adapter, exact Hepta pairing, launch-unknown preservation and explicit module selections; original workspace/module scenes plus an optional package/lock scene with separate original owners and shared budgets | Fresh full Rust/package/default twelve-tool and every selected profile result on the final source pair; product-wide installation/restart/upgrade acceptance and replacement of remaining Rust/Python owners |
 
 ### Service-owned execution scratch
 
@@ -102,10 +117,10 @@ complete-compiler object case. Its local index is
 `2835aa65d06435519cc9ed4d9fe788c05dfa3d1c465624c5a336a66cada88f08`.
 Those are separate local outcomes, not a fourth-profile Rust MCP pass.
 
-This candidate adds the fifth private JSON/Core selection. Its new source
-requires fresh construction, failure/recovery, ordinary Worker and joint MCP
-outcomes. It inherits neither prior native/MCP successes nor product-wide HIA
-ownership, deployment, upgrade or rollback qualification.
+The private JSON/Core and complete-object selections each require fresh
+construction, failure/recovery, ordinary Worker and joint MCP outcomes on the
+current source pair. Their source integration is separate from product-wide
+HIA ownership, deployment, upgrade and rollback qualification.
 
 ### Integrated histories
 
@@ -219,7 +234,7 @@ uses the same public object API through the existing twelve tools and a closed
 six-field administrator selection. This source-export route does not expose
 user module partitioning or grant evaluation, adoption, rollback or slot use.
 
-The ordinary worker implements five explicit
+The ordinary worker implements six explicit
 [current-v9 module compiler development selections](../experiments/hia_compiler_modules_v9_worker/README.md):
 
 | Worker profile | Compiler and admission owners |
@@ -229,6 +244,7 @@ The ordinary worker implements five explicit
 | `module-built-classic-v9-generational-object-development-v1` | The installed M3 compiler comes from the original current-source M0→M3 generation chain and a separate atomic installation. |
 | `module-built-classic-v9-generational-native-core-object-development-v1` | The selected actual M3 compiler constructs a new whole primitive-Core admission image; a separate outer manifest binds this call and the original M3 lineage. Local construction and Worker results are retained at `d0be133`; a changed source and joint MCP pair need their own qualification. |
 | `module-built-classic-v9-generational-native-json-core-object-development-v1` | Two new actual M3 compilations construct private JSON decoder/canonicalizer owners over the original M3 Core composition. Construction, private five-stage raw-artifact intake and selection are implemented; final-source native and MCP qualification are pending. |
+| `complete-object-regenerated-v9-object-development-v1` | An original ordinary-Worker complete compiler object supplies the private compiler image; retained object-regeneration and three-call installation observations bind the published executable. Its exact outer manifest is selected only after the original controller completes. |
 
 The [M3 installation](../experiments/hia_compiler_modules_v9_generations/README.md)
 binds its original baseline, all 19 generation records and 175 native calls,
@@ -239,7 +255,7 @@ Interrupted installation and fresh recovery have separate retained outcomes.
 The original MCP observer has an explicit M3 branch that checks the complete
 selected lineage and rejects mixed producer/helper/execution selections.
 
-All five profiles keep the complete 126-function compiler as an
+All six profiles keep the complete 126-function compiler as an
 object-production subject with its eight existing scalar exports; an explicit
 borrowed `f0` export is refused. The original native-Core profile keeps its own
 original helper. The separate [M3 native-Core composition](HIA_M3_NATIVE_CORE_COMPOSITION.md)
@@ -335,7 +351,7 @@ mobile application lifecycle, Windows and GPU/NPU execution are separate work.
 ## Completion gates
 
 1. Check the live language projections and complete support identity against each
-   final source tree. Qualify the new private M3 JSON/Core composition from a fresh M0
+   final source tree. Qualify the private M3 JSON/Core and complete-object compositions from a fresh M0
    in that exact source root, retaining the actual generation, installation,
    controlled-interruption and recovery records. Repeat cold and selected-proof
    gates for the combined source; earlier successful source identities remain
@@ -367,6 +383,8 @@ this file presents one current state rather than appending competing snapshots.
 - [Complete-pipeline source objects](HIA_COMPLETE_PIPELINE_SOURCE_OBJECT_V1.md)
 - [Complete-pipeline Agent source selection](HIA_COMPLETE_PIPELINE_AGENT_SOURCE_V1.md)
 - [Current-v9 module compiler and native-Core composition](../experiments/hia_compiler_modules_v9_worker/README.md)
+- [Complete compiler object regeneration and Worker installation](../experiments/hia_compiler_object_closure/README.md)
+- [Exact local module packages and lockfiles](HIA_MODULE_PACKAGES.md)
 - [Private M3 JSON and Core composition](HIA_M3_NATIVE_JSON_CORE_COMPOSITION.md)
 - [Agent tool catalog](HIA_AGENT_NATIVE_TOOL_CATALOG.json)
 - [Agent runtime contract](HIA_AGENT_NATIVE_RUNTIME_CONTRACT.md)

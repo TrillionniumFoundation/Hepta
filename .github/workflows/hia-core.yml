@@ -15,7 +15,7 @@ jobs:
       - name: Unified language registry and exact assembly source positions
         run: |
           python -B tools/generate_hia_language_registry.py --check
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_source_map tests.test_hia_machine_source_map.MachineSourceMapTests tests.test_hia_assembly_v2 tests.test_hia_assembly_source_positions tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_origin.StructuralOriginSelectionTests tests.test_hia_module_machine_map.ModuleMapSelectionTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_source_map tests.test_hia_machine_source_map.MachineSourceMapTests tests.test_hia_assembly_v2 tests.test_hia_assembly_source_positions tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_package.ModulePackageSourceTests tests.test_hia_module_origin.StructuralOriginSelectionTests tests.test_hia_module_machine_map.ModuleMapSelectionTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests
       - name: Composite structural origins and exact object locations
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_composite_source_origins
       - name: Current-source v9 generation admission controls
@@ -24,6 +24,8 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_core tests.test_hia_module_compiler_v9_core_producer
       - name: Private M3 JSON and Core composition source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_json
+      - name: Complete compiler object and original Worker owner controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_complete_compiler_object_closure tests.test_hia_complete_object_worker
       - name: Frozen caller inventory controls without native execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory
       - name: Native observer immutable request source controls
@@ -82,7 +84,10 @@ jobs:
       - name: Hosted Android arm64 scalar object source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_android_arm64_scalar
       - name: Hosted Linux AArch64 direct object and explicit platform source controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_aarch64_main
+          tests.test_hia_aarch64_machine_plan.AArch64LayoutSourceTests
       - name: Hosted ARM64 Agent object profiles without target execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_hosted_scalar_producer
       - name: Supplied AArch64 static linked-function byte relation controls
@@ -105,6 +110,8 @@ jobs:
         run: |
           set -eu
           python -B tools/generate_hia_agent_native_contract.py
+          python -B tools/check_hia_catalog_generated_sources.py
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged
           git diff --exit-code
       - name: Complete current catalog schema source replay
         run: |
@@ -359,7 +366,7 @@ jobs:
           tests.test_hia_optimization_scalar_llvm
           tests.test_hia_returned_loan_interfaces
       - name: Explicit module contracts through the native graph and direct objects
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_interface.NativeModuleInterfaceTests tests.test_hia_module_origin.NativeStructuralOriginTests tests.test_hia_module_machine_map.NativeModuleMachineMapTests
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_interface.NativeModuleInterfaceTests tests.test_hia_module_package.NativeModulePackageTests tests.test_hia_module_origin.NativeStructuralOriginTests tests.test_hia_module_machine_map.NativeModuleMachineMapTests
       - name: Check frozen caller inventories before native qualification
         run: python -B tools/check_hia_caller_inventory.py --report "$RUNNER_TEMP/hia-caller-inventory.json"
       - name: Complete agent tool discovery and independent native proof requests
@@ -933,6 +940,7 @@ jobs:
                        result.expectedFailures or result.unexpectedSuccesses)
           raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
           PYMACHINE
+          HEPTA_HIA_MACHINE_PLAN_FIXTURE_EVIDENCE="$RUNNER_TEMP/aarch64-machine-plan-fixture" python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_machine_plan.AArch64LayoutNativeTests
         env:
           HEPTA_HIA_MACHINE_PLAN_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_MACHINE_PLAN_FIXTURE_EVIDENCE: ${{ runner.temp }}/machine-plan-fixture
@@ -1640,6 +1648,7 @@ jobs:
             ${{ runner.temp }}/machine-plan-callers/
             ${{ runner.temp }}/machine-plan-callers.json
             ${{ runner.temp }}/machine-plan-fixture/
+            ${{ runner.temp }}/aarch64-machine-plan-fixture/
             ${{ runner.temp }}/machine-state-callers/
             ${{ runner.temp }}/machine-state-fixture/
             ${{ runner.temp }}/native-continuation-callers/
