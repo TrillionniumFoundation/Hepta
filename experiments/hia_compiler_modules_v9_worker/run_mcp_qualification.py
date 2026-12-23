@@ -778,29 +778,8 @@ def main(argv=None):
              'operations': ['buffer.load.u64.le', 'buffer.load.u64.be',
                             'buffer.store.u64.le', 'buffer.store.u64.be'],
              'workload_is_context_only': True, 'generated_object_invocations': 0})
-        subjects['complete'] = emit_subject('complete', complete_checked, complete_workload,
-            {'kind': 'complete_original_selfhost_core', 'path': 'examples/hia_bootstrap/selfhost.hepta',
-             'source_sha256': sha256(complete_source).hexdigest(), 'source_bytes': len(complete_source),
-             'functions': counts[0], 'blocks': counts[1], 'operations': counts[2],
-             'all_original_function_bodies_retained': True,
-             'context_helper': 'f66', 'context_helper_arguments': [0],
-             'context_helper_vm_values': context_oracle['values'],
-             'context_helper_vm_steps': context_oracle['steps'], 'workload_is_context_only': True,
-             'compiler_entry_f0_exported': False, 'full_compiler_target_execution_claimed': False,
-             'generated_object_invocations': 0})
-        report['checks']['both_complete_original_subjects_use_path_capture'] = True
-        original_jobs = helper.job_ids(transport, journal)
-        close_transport()
-        open_transport(config, 'runtime-config-restart.json')
-        replay_subjects(subjects, original_jobs, fresh_worker=False)
-        retain_completed_inventory()
-        close_transport()
-        fresh = deepcopy(config)
-        fresh['state_dir'] = str(private / 'fresh-controller-state')
-        fresh['hosts']['loopback']['remote_state_dir'] = str(private / 'fresh-owner-state')
-        require(fresh['hia_worker'] == config['hia_worker'], 'fresh worker changed selected authority')
-        open_transport(fresh, 'runtime-config-fresh-worker.json')
-        replay_subjects(subjects, original_jobs, fresh_worker=True)
+        # Run each subject's original refusal controls while its frozen context
+        # is live. Other subjects and restart replay do not extend that budget.
         # Preserve the original shared/profile/execution refusals on the real
         # word-memory subject. The complete compiler has its own f0 ABI control.
         word = subjects['word']
@@ -844,6 +823,20 @@ def main(argv=None):
                     'current v9 effect restriction failed at a different boundary: ' + tool)
             keep_worker(tool + '-object-only-refusal', deepcopy(client.records[-1]))
             rejected[tool] = refused
+        report['rejections'] = rejected
+        report['checks']['shared_unissued_profile_and_object_execution_refused'] = True
+        report['checks']['adoption_rollback_and_slot_access_refused_before_effects'] = True
+
+        subjects['complete'] = emit_subject('complete', complete_checked, complete_workload,
+            {'kind': 'complete_original_selfhost_core', 'path': 'examples/hia_bootstrap/selfhost.hepta',
+             'source_sha256': sha256(complete_source).hexdigest(), 'source_bytes': len(complete_source),
+             'functions': counts[0], 'blocks': counts[1], 'operations': counts[2],
+             'all_original_function_bodies_retained': True,
+             'context_helper': 'f66', 'context_helper_arguments': [0],
+             'context_helper_vm_values': context_oracle['values'],
+             'context_helper_vm_steps': context_oracle['steps'], 'workload_is_context_only': True,
+             'compiler_entry_f0_exported': False, 'full_compiler_target_execution_claimed': False,
+             'generated_object_invocations': 0})
         complete = subjects['complete']
         complete_session = complete['session']
         borrowed_document = deepcopy(complete['checked'].as_dict())
@@ -866,11 +859,21 @@ def main(argv=None):
             'all_original_function_bodies_retained': True, 'candidate_created': False,
             'core_admitted': False, 'emit_attempted': False, 'refusal': refused,
             'compiler_entry_f0_external_abi_qualified': False}
-        report['rejections'] = rejected
-        report['checks']['shared_unissued_profile_and_object_execution_refused'] = True
-        report['checks']['adoption_rollback_and_slot_access_refused_before_effects'] = True
         report['checks']['complete_f0_resource_export_refused_by_original_core'] = True
 
+        report['checks']['both_complete_original_subjects_use_path_capture'] = True
+        original_jobs = helper.job_ids(transport, journal)
+        close_transport()
+        open_transport(config, 'runtime-config-restart.json')
+        replay_subjects(subjects, original_jobs, fresh_worker=False)
+        retain_completed_inventory()
+        close_transport()
+        fresh = deepcopy(config)
+        fresh['state_dir'] = str(private / 'fresh-controller-state')
+        fresh['hosts']['loopback']['remote_state_dir'] = str(private / 'fresh-owner-state')
+        require(fresh['hia_worker'] == config['hia_worker'], 'fresh worker changed selected authority')
+        open_transport(fresh, 'runtime-config-fresh-worker.json')
+        replay_subjects(subjects, original_jobs, fresh_worker=True)
         injected = deepcopy(arguments)
         injected['request_key'] = session.key('public-admin-injection')
         injected['selfhost_module_profile'] = args.worker_profile
