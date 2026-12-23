@@ -1457,6 +1457,11 @@
           "hepta.hia.program.v8",
           "hepta.hia.program.v9"
         ],
+        "current_native_core_build_arguments": [
+          "--source-count-contract",
+          "module-and-cold-source-domains-v2"
+        ],
+        "current_native_core_build_source_count_contract": "module-and-cold-source-domains-v2",
         "default_selected": false,
         "execution_authority": false,
         "general_refinement_proved": false,
@@ -1466,6 +1471,39 @@
           "object"
         ],
         "native_core_admission": true,
+        "native_core_source_count_contracts": [
+          {
+            "cold_maximum_files": 2048,
+            "complete_cold_capture_required": true,
+            "generated_contract_files": 1,
+            "generated_contract_outside_cold_member_count": true,
+            "generated_contract_path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+            "maximum_manifest_bytes": 65536,
+            "maximum_source_file_bytes": 4194304,
+            "maximum_source_map_bytes": 1048576,
+            "module_maximum_files": 2048,
+            "schema": "hepta.audit.native-core-source-count.v1",
+            "selection": "cold-source-members-v1",
+            "source_declaration_is_qualification": false
+          },
+          {
+            "cold_bound": "complete_single_source_map_bytes",
+            "cold_membership": "same_validated_selfhost_source_identity",
+            "complete_cold_capture_required": true,
+            "generated_contract_files": 1,
+            "generated_contract_outside_cold_member_set": true,
+            "generated_contract_path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+            "maximum_manifest_bytes": 65536,
+            "maximum_source_file_bytes": 4194304,
+            "maximum_source_map_bytes": 1048576,
+            "module_and_cold_overlap": "exact_current_module_members_in_complete_capture",
+            "module_maximum_files": 2048,
+            "module_membership": "current_module_source_paths",
+            "schema": "hepta.audit.native-core-source-count.v2",
+            "selection": "module-and-cold-source-domains-v2",
+            "source_declaration_is_qualification": false
+          }
+        ],
         "native_json_intake": false,
         "producer_class": "ModuleV9CoreProducer",
         "producer_module": "hia_module_compiler_v9_core_producer",
@@ -2438,7 +2476,7 @@
     "target": "x86_64-unknown-linux-gnu",
     "whole_language_soundness_proved": false
   },
-  "registry_sha256": "c3aaba08fe943bcb23fe8406f59265b0e2e810f35c826eb7f530b713a790f451",
+  "registry_sha256": "bf2004bb5e6f156ba30610906f3aa5362cb084d1328b64037d0bea18e8da5733",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",

@@ -163,7 +163,11 @@ class ClosedCompositionTests(unittest.TestCase):
         self.assertEqual(policy.digest(original_output), policy.CORE_SOURCE_SHA)
         for producer in (policy.core_policy, policy):
             with self.subTest(producer=producer.__name__):
-                source_raw, captures = producer.capture_sources()
+                if producer is policy.core_policy:
+                    source_raw, captures = producer.capture_sources(
+                        source_count_contract=producer.SOURCE_COUNT_V2)
+                else:
+                    source_raw, captures = producer.capture_sources()
                 files = policy.decode(source_raw)["files"]
                 self.assertEqual(files[policy.CORE_SOURCE], {
                     "bytes": len(original_output), "sha256": policy.CORE_SOURCE_SHA})

@@ -103,8 +103,8 @@ def reject_observations(actual, checked, binding):
     return observed
 
 
-def source_identity(expected_head):
-    raw, captures = policy.capture_sources()
+def source_identity(expected_head, *, source_count_contract=policy.SOURCE_COUNT_V1):
+    raw, captures = policy.capture_sources(source_count_contract=source_count_contract)
     identity = checkout_identity(expected_head,
         required_sources=module._decode(raw)['files'])
     return identity, raw, captures
@@ -115,7 +115,8 @@ def native_case(args):
         'native control requires the original isolated owned interpreter')
     policy.require(not any(key.startswith('HEPTA_HIA_') for key in os.environ),
         'ambient native owner refused')
-    before, source_raw, _ = source_identity(args.expected_head)
+    before, source_raw, _ = source_identity(args.expected_head,
+        source_count_contract=args.source_count_contract)
     report = {'schema':'hepta.audit.current-v9-native-core-functional-case.v1',
         'case':args.native_case, 'head':args.expected_head, 'status':'PENDING',
         'manifest_sha256':args.manifest_sha256,
@@ -123,6 +124,8 @@ def native_case(args):
         'rust_mcp_exercised':False, 'ordinary_worker_exercised':False,
         'generated_object_invocations':0}
     with policy.module_compiler_v9_core_scope(args.manifest, args.manifest_sha256) as producer:
+        policy.require(policy.source_count_contract_for_manifest(producer.composition.value)
+            == args.source_count_contract, 'native control source-count contract differs from its manifest')
         binding = producer.composition.identity()
         with (patch('hepta.hia_program._primitive_structure',
                     side_effect=AssertionError('host declaration policy called')),
@@ -194,7 +197,8 @@ def native_case(args):
                     else:
                         raise AssertionError('borrowed compiler entry was accepted')
         producer.check_selection()
-    after, current, _ = source_identity(args.expected_head)
+    after, current, _ = source_identity(args.expected_head,
+        source_count_contract=args.source_count_contract)
     policy.require(after == before and current == source_raw, 'native Core functional source changed')
     report.update(status='ACTUAL_NATIVE_CORE_CASE_PASS', source_unchanged=True,
         source_map_sha256=policy.digest(source_raw))
@@ -290,8 +294,11 @@ def publish(directory, files, value):
 
 
 def run(args):
-    before, source_raw, _ = source_identity(args.expected_head)
+    before, source_raw, _ = source_identity(args.expected_head,
+        source_count_contract=args.source_count_contract)
     selection = policy.ModuleV9CoreSelection(args.manifest, args.manifest_sha256)
+    policy.require(policy.source_count_contract_for_manifest(selection.value)
+        == args.source_count_contract, 'control source-count contract differs from its manifest')
     policy.require(selection.module_selection.proof['head'] == args.expected_head,
         'composition belongs to another exact public head')
     args.output.mkdir(mode=0o700, parents=True, exist_ok=False)
@@ -335,7 +342,8 @@ def run(args):
             directory.mkdir(mode=0o700)
             owner = run_owned([sys.executable, '-I', '-B', str(Path(__file__).resolve()),
                 '--manifest', str(args.manifest), '--manifest-sha256', args.manifest_sha256,
-                '--expected-head', args.expected_head, '--output', str(directory), '--native-case', case],
+                '--expected-head', args.expected_head, '--output', str(directory), '--native-case', case,
+                '--source-count-contract', args.source_count_contract],
                 cwd=ROOT, env={'PATH':os.defpath}, stdout_path=directory / 'stdout.raw',
                 stderr_path=directory / 'stderr.raw', receipt_path=directory / 'owner.json',
                 qualification_seconds=20)
@@ -351,7 +359,8 @@ def run(args):
                 and result.get('source_unchanged') is True, 'native Core case result differs')
             row.update(result_sha256=policy.digest(raw), result=result)
         selection.check()
-        after, current, _ = source_identity(args.expected_head)
+        after, current, _ = source_identity(args.expected_head,
+            source_count_contract=args.source_count_contract)
         save(args.output / 'source-after.json', current)
         policy.require(after == before and current == source_raw, 'composition control source changed')
         report.update(status='ACTUAL_CURRENT_V9_NATIVE_CORE_CONTROLS_PASS',
@@ -364,7 +373,8 @@ def run(args):
         final_error = None
         if not (args.output / 'source-after.json').exists():
             try:
-                after, current, _ = source_identity(args.expected_head)
+                after, current, _ = source_identity(args.expected_head,
+                    source_count_contract=args.source_count_contract)
                 save(args.output / 'source-after.json', current)
                 report['source_checkout_after'] = after
                 report['source_unchanged'] = after == before and current == source_raw
@@ -390,6 +400,8 @@ if __name__ == '__main__':
     parser.add_argument('--expected-head', required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--native-case', choices=('words', 'complete', 'borrowed-export'))
+    parser.add_argument('--source-count-contract',
+        choices=(policy.SOURCE_COUNT_V1, policy.SOURCE_COUNT_V2), default=policy.SOURCE_COUNT_V1)
     args = parser.parse_args()
     args.manifest = args.manifest.resolve(strict=True)
     args.output = args.output.absolute()

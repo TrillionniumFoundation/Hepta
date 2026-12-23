@@ -44,7 +44,9 @@ class OuterSourceTests(unittest.TestCase):
                     self.assertLessEqual(len(definitions), 2048)
 
     def test_retained_lower_exact_and_bundle_indivisible(self):
-        original = inspect.getsource(_Elaborator._reference_lower).replace(
+        from tests.test_hia_composite_functions_native import retained_reference_body
+        original = retained_reference_body(
+            inspect.getsource(_Elaborator._reference_lower), '_reference_lower').replace(
             'def _reference_lower(', 'def lower(', 1)
         self.assertEqual(sha256(original.encode()).hexdigest(),
                          '3f49bdaabc0cd14e01e1d8f0eabb0559306e22cc66d8656cb5eb40ff1facfc89')

@@ -147,7 +147,19 @@ class LanguageRegistryTests(unittest.TestCase):
         self.assertEqual(layers["compiler"]["selfhost"]["core_schemas"],
                          registry["build_profiles"]["selfhost"]["core_schemas"])
         self.assertTrue(layers["compiler"]["selfhost"]["hosted_admission_and_publication"])
-        self.assertFalse(layers["frontend"]["module_interfaces"]["MCP_available"])
+        self.assertTrue(layers["frontend"]["module_interfaces"]["MCP_available"])
+        modules = registry["module_interfaces"]
+        producer = modules["MCP_producer"]
+        self.assertEqual(producer["profile"], "hepta.hia.agent.typed-scalar-workspace-elf.v1")
+        self.assertEqual(producer["input_format"], "module-workspace-json.v1")
+        self.assertEqual(producer["core_schemas"], ["hepta.hia.program.v8"])
+        self.assertEqual(producer["targets"], ["x86_64-unknown-linux-gnu"])
+        self.assertEqual(producer["kinds"], ["executable"])
+        self.assertTrue(producer["operator_selection_required"])
+        self.assertFalse(producer["resource_modules_supported"])
+        self.assertFalse(producer["generated_program_executed"])
+        self.assertTrue(modules["MCP_import"]["compile_only"])
+        self.assertFalse(modules["object_source_map"]["MCP_available"])
         self.assertFalse(layers["machine_plans"]["arm_register_plans_supported"])
         for name, row in layers["backend"].items():
             self.assertFalse(row["native_execution_qualified"], name)

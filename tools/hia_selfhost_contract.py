@@ -13,7 +13,9 @@ from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
     MAX_FUNCTIONS, MAX_BLOCKS, MAX_RELOCATIONS, RELOCATION_UPPER_BOUND, CORE_BYTES_UPPER_BOUND)
 from tools.hia_mcp_author_closure import SOURCE_FILES as MCP_AUTHOR_SOURCE_FILES
 from tools.hia_native_store_contract import SOURCE_FILES as NATIVE_STORE_SOURCE_FILES
-from hepta.hia_current_module_sources import DIRECTORIES as CURRENT_MODULE_DIRECTORIES, EXTRA as CURRENT_MODULE_FILES
+from hepta.hia_current_module_sources import (DIRECTORIES as CURRENT_MODULE_DIRECTORIES,
+    EXTRA as CURRENT_MODULE_FILES, module_native_core_source_count_contract,
+    MODULE_CORE_SOURCE_COUNT_V1, MODULE_CORE_SOURCE_COUNT_V2)
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
@@ -2850,6 +2852,13 @@ def support_contract(root=ROOT):
              "items": ["arbitrary external symbols and relocations", "resource-bearing public signatures",
                        "general linker", "additional ELF targets"]},
         ],
+        "native_core_composition_source_counts": {
+            "builder": "experiments/hia_compiler_modules_v9_worker/build_core_profile.py",
+            "current_build_arguments": ["--source-count-contract", MODULE_CORE_SOURCE_COUNT_V2],
+            "contracts": [module_native_core_source_count_contract(selection) for selection in
+                          (MODULE_CORE_SOURCE_COUNT_V1, MODULE_CORE_SOURCE_COUNT_V2)],
+            "native_build_budgets_changed": False,
+            "previous_native_qualification_inherited": False},
         "required_replay": {
             "generation_order": ["B0", "B1", "B2", "B3"],
             "fixed_point": "B1 == B2 == B3 bytes",

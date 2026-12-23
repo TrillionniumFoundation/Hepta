@@ -44,6 +44,40 @@ def absent(*args, **kwargs):
     raise AssertionError('a hosted nominal semantic owner was invoked')
 
 
+def retained_reference_body(source, name):
+    """Remove only reviewed origin hooks before checking the original oracle digest."""
+    patches = {
+        '_reference_function': (
+            ('                if capture is not None:\n                    current_sources.extend([ins] * len(declared_outputs))\n            for definition_index, name in enumerate(current):\n                if capture is not None:\n                    capture.at(current_sources[definition_index])\n', '            for name in current:\n'),
+            ('            if capture is not None:\n                capture.terminator(block, term, result[result_start:], term_operation_start)\n        if capture is not None:\n            capture.at(fn)\n', ''),
+            ('                if capture is not None:\n                    capture.at(ins)\n                operation_start = len(ops) if capture is not None else 0\n', ''),
+            ('            if capture is not None:\n                capture.at(term)\n            term_operation_start = len(ops) if capture is not None else 0\n', ''),
+            ('            if capture is not None:\n                capture.at(block)\n            result_start = len(result) if capture is not None else 0\n', ''),
+            ('        capture = getattr(self, "_origin_capture", None)\n        if capture is not None:\n            capture.at(fn)\n', ''),
+            ('                if capture is not None:\n                    capture.operation(ins, ops[operation_start:])\n', ''),
+            ('                    if capture is not None:\n                        capture.at(case_map[variant])\n', ''),
+            ('            current_sources = [block] * len(current) if capture is not None else None\n', ''),
+            ('                    if capture is not None:\n                        capture.at(case)\n', ''),
+            ('                    if capture is not None:\n                        capture.at(term)\n', ''),
+            ('                if capture is not None:\n                    capture.at(term)\n', ''),
+            ('                if capture is not None:\n                    capture.at(ins)\n', ''),
+            ('        if capture is not None:\n            capture.function(fn, lowered)\n', ''),
+            ('            if capture is not None:\n                capture.at(block)\n', ''),
+            ('        if capture is not None:\n            capture.at(fn)\n', ''),
+        ),
+        '_reference_lower': (
+            ('        capture = getattr(self, "_origin_capture", None)\n        if capture is not None:\n            capture.at(self.document)\n', ''),
+        ),
+    }
+    if name not in patches:
+        raise AssertionError('unreviewed reference method')
+    for observed, retained in patches[name]:
+        if source.count(observed) != 1:
+            raise AssertionError('source-origin hook differs from its reviewed boundary')
+        source = source.replace(observed, retained, 1)
+    return source
+
+
 class FunctionSourceTests(unittest.TestCase):
     def test_bootstrap_source_or_seed_change_cannot_relabel_the_compiled_input(self):
         from tests import hia_composite_function_fixture as fixture
@@ -262,6 +296,7 @@ class FunctionSourceTests(unittest.TestCase):
     def test_original_body_and_indivisible_bundle(self):
         from hepta.hia_composite_functions_native import NativeCompositeFunctions
         original = inspect.getsource(composite._Elaborator._reference_function)
+        original = retained_reference_body(original, '_reference_function')
         original = original.replace('def _reference_function(', 'def function(', 1).rstrip('\n') + '\n'
         self.assertEqual(sha256(original.encode()).hexdigest(),
             'b7336fb540911f220fef676d082c1a365d4712703ba5f08faeff3ac985913972')
