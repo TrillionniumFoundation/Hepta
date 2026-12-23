@@ -24,21 +24,21 @@ jobs:
           set -euo pipefail
           umask 077
           test "$GITHUB_REPOSITORY" = TrillionniumFoundation/Hepta
-          mkdir "$RUNNER_TEMP/hia-original-artifact-17623470778"
-          gh version > "$RUNNER_TEMP/hia-original-artifact-17623470778/gh-version.txt"
+          mkdir "$RUNNER_TEMP/hia-original-artifact-17634552089"
+          gh version > "$RUNNER_TEMP/hia-original-artifact-17634552089/gh-version.txt"
           timeout --signal=TERM --kill-after=3s 45s gh api \
-            repos/TrillionniumFoundation/Hepta/actions/artifacts/17623470778 \
-            > "$RUNNER_TEMP/hia-original-artifact-17623470778/original-metadata.json"
+            repos/TrillionniumFoundation/Hepta/actions/artifacts/17634552089 \
+            > "$RUNNER_TEMP/hia-original-artifact-17634552089/original-metadata.json"
           python3 -I -B - <<'PY'
           import json, os
           from pathlib import Path
-          root = Path(os.environ["RUNNER_TEMP"]) / "hia-original-artifact-17623470778"
+          root = Path(os.environ["RUNNER_TEMP"]) / "hia-original-artifact-17634552089"
           value = json.loads((root / "original-metadata.json").read_bytes())
           expected = {
-              "id": 17623470778,
-              "name": "hia-core-native-1cbf51308a23bee8e87995770292db3081282dac-1",
-              "size_in_bytes": 1393152710,
-              "digest": "sha256:2cf049cd6a2e9ca510e61caedc2e3fab0a610b0df2692629a1b6cf723b3b8058",
+              "id": 17634552089,
+              "name": "hia-core-native-39e48e07dcb4682b58b0c8c31f62298483ba0f8b-1",
+              "size_in_bytes": 1397680330,
+              "digest": "sha256:0e5d98c070d1c5efc64d8c85105ec94964b33121db6d146e942fbb1a0cad721b",
               "expired": False,
           }
           if any(type(value.get(key)) is not type(wanted) or value.get(key) != wanted
@@ -46,10 +46,10 @@ jobs:
               raise ValueError("original artifact identity or availability differs")
           run = value.get("workflow_run")
           expected_run = {
-              "id": 51211732402,
+              "id": 51247896286,
               "repository_id": 1432132756,
               "head_repository_id": 1432132756,
-              "head_sha": "1cbf51308a23bee8e87995770292db3081282dac",
+              "head_sha": "39e48e07dcb4682b58b0c8c31f62298483ba0f8b",
           }
           if type(run) is not dict or any(type(run.get(key)) is not type(wanted)
                                          or run.get(key) != wanted
@@ -60,8 +60,8 @@ jobs:
               sort_keys=True, indent=2) + "\n", encoding="utf-8")
           PY
           timeout --signal=TERM --kill-after=3s 360s gh api \
-            repos/TrillionniumFoundation/Hepta/actions/artifacts/17623470778/zip \
-            > "$RUNNER_TEMP/hia-original-artifact-17623470778/original.zip"
+            repos/TrillionniumFoundation/Hepta/actions/artifacts/17634552089/zip \
+            > "$RUNNER_TEMP/hia-original-artifact-17634552089/original.zip"
 
       - name: Verify and split unchanged original ZIP bytes
         shell: bash
@@ -114,11 +114,11 @@ jobs:
                   raise ValueError("original archive changed across retention")
               return rows
 
-          root = Path(os.environ["RUNNER_TEMP"]) / "hia-original-artifact-17623470778"
+          root = Path(os.environ["RUNNER_TEMP"]) / "hia-original-artifact-17634552089"
           selection_raw = (root / "selection.json").read_bytes()
           selection = json.loads(selection_raw)
-          expected_bytes = 1393152710
-          expected_sha256 = "2cf049cd6a2e9ca510e61caedc2e3fab0a610b0df2692629a1b6cf723b3b8058"
+          expected_bytes = 1397680330
+          expected_sha256 = "0e5d98c070d1c5efc64d8c85105ec94964b33121db6d146e942fbb1a0cad721b"
           part_bytes = 224 << 20
           rows = retain_parts(root / "original.zip", root / "parts",
                               expected_bytes, expected_sha256, part_bytes)
@@ -154,20 +154,20 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: hia-original-17623470778-index
+          name: hia-original-17634552089-index
           path: |
-            ${{ runner.temp }}/hia-original-artifact-17623470778/INDEX.json
-            ${{ runner.temp }}/hia-original-artifact-17623470778/original-metadata.json
-            ${{ runner.temp }}/hia-original-artifact-17623470778/selection.json
-            ${{ runner.temp }}/hia-original-artifact-17623470778/gh-version.txt
+            ${{ runner.temp }}/hia-original-artifact-17634552089/INDEX.json
+            ${{ runner.temp }}/hia-original-artifact-17634552089/original-metadata.json
+            ${{ runner.temp }}/hia-original-artifact-17634552089/selection.json
+            ${{ runner.temp }}/hia-original-artifact-17634552089/gh-version.txt
           retention-days: 7
           if-no-files-found: error
 
       - name: Retain unchanged original bytes part 000
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: hia-original-17623470778-part-000
-          path: ${{ runner.temp }}/hia-original-artifact-17623470778/parts/original.part-000
+          name: hia-original-17634552089-part-000
+          path: ${{ runner.temp }}/hia-original-artifact-17634552089/parts/original.part-000
           compression-level: 0
           retention-days: 7
           if-no-files-found: error
@@ -175,8 +175,8 @@ jobs:
       - name: Retain unchanged original bytes part 001
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: hia-original-17623470778-part-001
-          path: ${{ runner.temp }}/hia-original-artifact-17623470778/parts/original.part-001
+          name: hia-original-17634552089-part-001
+          path: ${{ runner.temp }}/hia-original-artifact-17634552089/parts/original.part-001
           compression-level: 0
           retention-days: 7
           if-no-files-found: error
@@ -184,8 +184,8 @@ jobs:
       - name: Retain unchanged original bytes part 002
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: hia-original-17623470778-part-002
-          path: ${{ runner.temp }}/hia-original-artifact-17623470778/parts/original.part-002
+          name: hia-original-17634552089-part-002
+          path: ${{ runner.temp }}/hia-original-artifact-17634552089/parts/original.part-002
           compression-level: 0
           retention-days: 7
           if-no-files-found: error
@@ -193,8 +193,8 @@ jobs:
       - name: Retain unchanged original bytes part 003
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: hia-original-17623470778-part-003
-          path: ${{ runner.temp }}/hia-original-artifact-17623470778/parts/original.part-003
+          name: hia-original-17634552089-part-003
+          path: ${{ runner.temp }}/hia-original-artifact-17634552089/parts/original.part-003
           compression-level: 0
           retention-days: 7
           if-no-files-found: error
@@ -202,8 +202,8 @@ jobs:
       - name: Retain unchanged original bytes part 004
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: hia-original-17623470778-part-004
-          path: ${{ runner.temp }}/hia-original-artifact-17623470778/parts/original.part-004
+          name: hia-original-17634552089-part-004
+          path: ${{ runner.temp }}/hia-original-artifact-17634552089/parts/original.part-004
           compression-level: 0
           retention-days: 7
           if-no-files-found: error
@@ -211,8 +211,8 @@ jobs:
       - name: Retain unchanged original bytes part 005
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: hia-original-17623470778-part-005
-          path: ${{ runner.temp }}/hia-original-artifact-17623470778/parts/original.part-005
+          name: hia-original-17634552089-part-005
+          path: ${{ runner.temp }}/hia-original-artifact-17634552089/parts/original.part-005
           compression-level: 0
           retention-days: 7
           if-no-files-found: error
