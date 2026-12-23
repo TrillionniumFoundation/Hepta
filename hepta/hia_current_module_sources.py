@@ -43,4 +43,6 @@ EXTRA = (
     "experiments/hia_compiler_object_closure/README.md",
     "tests/test_hia_complete_compiler_object_closure.py",
     "tests/test_hia_complete_object_worker.py",
+    "tests/test_hia_complete_object_core_json.py",
+    "docs/HIA_COMPLETE_OBJECT_NATIVE_JSON_CORE.md",
 )

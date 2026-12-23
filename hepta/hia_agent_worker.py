@@ -37,7 +37,8 @@ def main(argv=None):
                                  "module-built-classic-v9-generational-object-development-v1",
                                  "module-built-classic-v9-generational-native-core-object-development-v1",
                                  "module-built-classic-v9-generational-native-json-core-object-development-v1",
-                                 "complete-object-regenerated-v9-object-development-v1"))
+                                 "complete-object-regenerated-v9-object-development-v1",
+                                 "complete-object-regenerated-v9-native-json-core-object-development-v1"))
     parser.add_argument("--selfhost-delivery-profile")
     parser.add_argument("--selfhost-execution-profile")
     from .hia_scalar_call_execution_scope import PROFILE as SCALAR_CALL_EXECUTION, scalar_call_execution_scope
@@ -190,6 +191,11 @@ def main(argv=None):
             ) + owner_fields + core_fields + json_fields + packet_fields + typed_fields
             if any(value is not None for value in other_selections):
                 raise ValueError("module compiler selection is exclusive with other producer, helper, delivery and execution selections")
+            if args.selfhost_module_profile == "complete-object-regenerated-v9-native-json-core-object-development-v1":
+                from .hia_object_core_json_producer import complete_object_core_json_scope
+                with complete_object_core_json_scope(
+                        args.selfhost_compiler_manifest, args.selfhost_compiler_sha256):
+                    return _reference_run(parser, args)
             if args.selfhost_module_profile == "complete-object-regenerated-v9-object-development-v1":
                 from .hia_object_compiler_producer import complete_object_compiler_scope
                 with complete_object_compiler_scope(

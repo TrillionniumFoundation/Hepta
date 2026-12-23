@@ -30,6 +30,7 @@ OBSERVER_PATH = 'experiments/hia_compiler_modules_v9_worker/run_mcp_qualificatio
 CATALOG_SHA256 = '82f8aeec4f6e9a6ad0362f73bbd6db9605ada4a9bb3804c9d9780ab4110f2957'
 PROFILE = 'module-built-classic-v9-object-development-v1'
 COMPLETE_OBJECT_PROFILE = 'complete-object-regenerated-v9-object-development-v1'
+COMPLETE_OBJECT_JSON_CORE_PROFILE = 'complete-object-regenerated-v9-native-json-core-object-development-v1'
 NATIVE_CORE_PROFILE = 'module-built-classic-v9-native-core-object-development-v1'
 GENERATION_PROFILE = 'module-built-classic-v9-generational-object-development-v1'
 GENERATION_INSTALLATION_PROFILE = 'hia.current-v9-generational-module-compiler-linux-x86_64.v1'
@@ -168,7 +169,14 @@ def checked_json_composition(policy, composition, generation, selected):
 
 
 def selected_profile(session, policy, manifest_pin, composition=None, generation=None, *,
-                     generation_core=False, json_composition=None, object_composition=None):
+                     generation_core=False, json_composition=None, object_composition=None,
+                     object_core_json=False):
+    require(type(object_core_json) is bool, 'explicit object/Core/JSON selector required')
+    if object_core_json:
+        require(generation is None and generation_core is False and composition is not None
+                and policy.same_json(composition, json_composition) and object_composition is not None,
+                'object/Core/JSON selection is exclusive with the original M3 lineage')
+        return selected_object_core_json_profile(session, policy, manifest_pin, composition, object_composition)
     require(type(generation_core) is bool, 'explicit M3 native Core selection required')
     if object_composition is not None:
         require(composition is None and generation is None and json_composition is None and not generation_core,
@@ -264,6 +272,38 @@ def selected_profile(session, policy, manifest_pin, composition=None, generation
     return {'compiler': compiler, 'backend': backend, 'producer': producer}
 
 
+
+def selected_object_core_json_profile(session, policy, manifest_pin, composition, object_composition):
+    from hepta import hia_object_core_json_producer as selected
+    selected.check_identity(composition, object_composition)
+    compiler = session.read_json(session.manifest['profile_manifests']['compiler'])
+    backend = session.read_json(session.manifest['profile_manifests']['backend'])
+    producer = compiler.get('producer')
+    require(type(producer) is dict and policy.same_json(producer, backend.get('producer'))
+        and compiler.get('backend') == 'hia-selfhost'
+        and policy.same_json(producer.get('module_installation'), object_composition)
+        and object_composition.get('manifest_sha256') == manifest_pin
+        and object_composition.get('qualification') == 'development'
+        and producer.get('compiler_cold_report_sha256') is None
+        and producer.get('compiler_provenance', {}).get('compiler_sha256') == selected.object_install.OBJECT_IMAGE_SHA
+        and policy.same_json(producer.get('native_core_installation'), composition)
+        and policy.same_json(producer.get('native_json_installation'), composition)
+        and backend.get('output_kinds') == ['object']
+        and backend.get('core_schemas') == ['hepta.hia.program.v8', 'hepta.hia.program.v9']
+        and all(backend.get(name) is False for name in ('evaluate_supported', 'adopt_supported',
+            'rollback_supported', 'slot_status_supported', 'slot_invocation_supported'))
+        and backend.get('native_core_admission') is True
+        and backend.get('primitive_core_declaration_and_body_policy_owner') == 'HIA'
+        and backend.get('hosted_primitive_core_declaration_and_body_policy') is False
+        and backend.get('hosted_boundaries') == composition['scope']['hosted_boundaries']
+        and backend.get('native_raw_core_json_intake') is True
+        and backend.get('json_environment_selectors') is False
+        and backend.get('private_json_owner_descriptor_sha256') ==
+            composition['private_json_owner_descriptor_sha256'],
+        'issued profiles do not bind the exact complete-object compiler and three-owner installation')
+    return {'compiler': compiler, 'backend': backend, 'producer': producer}
+
+
 def operator_worker_pins(pins, composition):
     """Translate the actual installed helper identity into the module-only field."""
     fields = {'worker_sha256', 'backend_sha256', 'catalog_sha256'}
@@ -307,9 +347,13 @@ def native_core_observations(session, admitted, built, encoded, program, composi
 
 
 def native_json_observations(session, imported, admitted, built, encoded, program,
-                             candidate, artifact, composition):
+                             candidate, artifact, composition, *, object_core_json=False):
     """Consume retained original raw calls and the fresh encoding producer."""
-    from hepta.hia_module_core_json_intake import validate_intake
+    from hepta.hia_module_core_json_intake import validate_intake, PROFILE as M3_JSON_PROFILE, OBJECT_PROFILE
+    require(type(object_core_json) is bool, 'explicit raw observation profile required')
+    if object_core_json:
+        require(composition.get('profile') == OBJECT_PROFILE, 'wrong complete-object raw intake selection')
+    intake_profile = OBJECT_PROFILE if object_core_json else M3_JSON_PROFILE
     owners = composition['owner_binding']
     raw, original_raw = session.read(candidate), session.read(artifact)
     require(raw == program.canonical_bytes and original_raw == program.canonical_bytes,
@@ -323,7 +367,7 @@ def native_json_observations(session, imported, admitted, built, encoded, progra
     )
     result, calls = {}, set()
     for label, observed, source, reference, caller in observations:
-        validate_intake(observed, source, program.canonical_bytes, reference, owners)
+        validate_intake(observed, source, program.canonical_bytes, reference, owners, profile=intake_profile)
         require(observed['caller_kind'] == caller,
                 'private JSON observation lost its original artifact caller: ' + label)
         key = (observed['observation_scope'], observed['invocation'])
@@ -562,7 +606,8 @@ def main(argv=None):
         parser.add_argument('--expected-' + name + '-object-sha256', required=True)
         parser.add_argument('--expected-' + name + '-object-bytes', type=int, required=True)
     parser.add_argument('--worker-profile', choices=(PROFILE, NATIVE_CORE_PROFILE, GENERATION_PROFILE,
-                        GENERATION_NATIVE_CORE_PROFILE, GENERATION_NATIVE_JSON_CORE_PROFILE, COMPLETE_OBJECT_PROFILE), default=PROFILE)
+                        GENERATION_NATIVE_CORE_PROFILE, GENERATION_NATIVE_JSON_CORE_PROFILE, COMPLETE_OBJECT_PROFILE,
+                        COMPLETE_OBJECT_JSON_CORE_PROFILE), default=PROFILE)
     parser.add_argument('--allow-disposable-sshd', action='store_true')
     parser.add_argument('--environment-profile', choices=(GITHUB_ENVIRONMENT, EXISTING_DEV_ENVIRONMENT, PRIVATE_LOCAL_ENVIRONMENT),
                         default=GITHUB_ENVIRONMENT)
@@ -729,7 +774,8 @@ def main(argv=None):
         require(session.manifest['installation'] == pins,
                 'actual subject discovery lost the selected worker identities')
         selected = selected_profile(session, policy, module_pin, composition, generation,
-                                    generation_core=generation_core, json_composition=json_composition, object_composition=object_composition)
+                                    generation_core=generation_core, json_composition=json_composition, object_composition=object_composition,
+                                    object_core_json=object_core_json)
         require(policy.same_json(selected, report['selected_profile']),
                 'subject discovery changed the selected module producer')
         document = checked.as_dict()
@@ -817,7 +863,7 @@ def main(argv=None):
         if json_composition is not None:
             observed['native_json_observations'] = native_json_observations(session,
                 observed['import_result'], admitted, built, evidence, checked, candidate, artifact,
-                json_composition)
+                json_composition, object_core_json=object_core_json)
             report['checks'][label + '_actual_private_json_import_verification_emission_and_encoding_binding'] = True
         report['checks'][label + '_complete_core_and_object_native_reemission'] = True
         save()
@@ -894,9 +940,25 @@ def main(argv=None):
         from tools.hia_word_memory_cases import owned_program, expected
         from tools.hia_selfhost_process_owner import run_owned
         composition = generation = json_composition = object_composition = None
-        native_json = args.worker_profile == GENERATION_NATIVE_JSON_CORE_PROFILE
+        object_core_json = args.worker_profile == COMPLETE_OBJECT_JSON_CORE_PROFILE
+        native_json = args.worker_profile in (GENERATION_NATIVE_JSON_CORE_PROFILE, COMPLETE_OBJECT_JSON_CORE_PROFILE)
         generation_core = args.worker_profile in (GENERATION_NATIVE_CORE_PROFILE, GENERATION_NATIVE_JSON_CORE_PROFILE)
-        if native_json:
+        if object_core_json:
+            from hepta import hia_object_core_json_producer as object_json_policy
+            selection = object_json_policy.CompleteObjectCoreJsonSelection(manifest, args.expected_manifest_sha256)
+            composition = json_composition = selection.identity()
+            module_selection = selection.module_selection
+            object_composition = module_selection.identity()
+            object_json_policy.check_identity(composition, object_composition)
+            report['native_json_selection'] = json_composition
+            report['native_core_selection'] = composition
+            report['complete_object_compiler_selection'] = object_composition
+            report['scope'].update(complete_object_compiler_selected=True,
+                complete_object_native_json_core_selected=True,
+                complete_object_construction_native_calls=34, compiler_installation_native_calls=3,
+                core_native_compile_calls=1, json_native_compile_calls=2,
+                json_environment_selectors=False, previous_profile_qualification_inherited=False)
+        elif native_json:
             from hepta import hia_module_compiler_v9_generation_json_producer as json_policy
             selection = json_policy.ModuleV9GenerationJsonSelection(manifest, args.expected_manifest_sha256)
             composition = selection.core_selection.identity()
@@ -1018,7 +1080,8 @@ def main(argv=None):
         require(session.manifest['installation'] == pins, 'actual discovery lost selected worker identities')
         report['discovery'] = session.discovery
         report['selected_profile'] = selected_profile(session, policy, module_pin, composition, generation,
-                                                      generation_core=generation_core, json_composition=json_composition, object_composition=object_composition)
+                                                      generation_core=generation_core, json_composition=json_composition, object_composition=object_composition,
+                                    object_core_json=object_core_json)
         report['checks']['real_mcp_ssh_discovery_binds_development_module'] = True
         if object_composition is not None:
             report['checks']['real_mcp_ssh_discovery_binds_complete_object_compiler_lineage'] = True
