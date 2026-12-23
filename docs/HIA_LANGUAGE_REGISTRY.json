@@ -54,6 +54,25 @@
         "object"
       ],
       "llvm_codegen_used": false,
+      "machine_plan": {
+        "api_option": "machine_plan",
+        "cli_option": null,
+        "complete_function_and_block_permutations": true,
+        "default": null,
+        "function_alignment": [
+          4,
+          16,
+          32,
+          64
+        ],
+        "max_plan_bytes": 1048576,
+        "position_scope": "primitive function/block text-section offsets",
+        "register_assignment": false,
+        "schemas": [
+          "hepta.hia.agent.aarch64-machine-plan.v1"
+        ],
+        "scope": "layout only"
+      },
       "max_artifact_bytes": 67108864,
       "max_text_bytes": 16777216,
       "native_execution_qualified": false,
@@ -1018,6 +1037,25 @@
     "mapping_grants_admission": false,
     "mapping_grants_execution": false,
     "max_origin_bytes": 8388608,
+    "module_object_source_map": {
+      "MCP_available": false,
+      "api": "hepta.hia_core_api.emit_composite_module_workspace_machine_with_map",
+      "closed_composite_providers_only": true,
+      "default_enabled": false,
+      "generated_and_canonical_assembly_spans": true,
+      "loaded_addresses": false,
+      "location_domain": "ELF64 ET_REL section and object file offsets",
+      "mapping_grants_admission": false,
+      "mapping_grants_execution": false,
+      "query_api": "hepta.hia_core_api.locate_composite_module_object_instruction",
+      "schema": "hepta.hia.composite-module-object-source-map.v1",
+      "selection": "explicit original inputs by integer module index",
+      "source_byte_spans": false,
+      "targets": [
+        "x86_64-unknown-linux-gnu"
+      ],
+      "workspace_wire_changed": false
+    },
     "native_function_or_outer_origins": false,
     "nominal_cross_module_linking": false,
     "object_map_api": "hepta.hia_core_api.emit_composite_machine_with_map",
@@ -1155,7 +1193,7 @@
           "hia_composite_function_tokens.py": "d60f6e87242d85adbf752d7a3fdebc84bfb3949b0c0d11fb338ddfae679b6906",
           "hia_composite_functions_errors.py": "64324171706dc1f8646b124653327bd2d84b6d1ba5f110e7f4d356993a05f604",
           "hia_composite_functions_native.py": "5937cfc67acb33e74775bb5bb96ed4d735cc282a0dbd8afdcb178fdd83de8d1d",
-          "hia_composite_origin.py": "0b900877450320026fb15b8727f893d8be237da980466331c42ced9b065f556b",
+          "hia_composite_origin.py": "2388b658025d4ccfc626825e05ddecc9230968b53920db4ea2527596a0df0554",
           "hia_composite_outer_native.py": "acd0e3907035abf0df884746a06c0998a361182a54edc100de2f743b55f0fe37",
           "hia_composite_types_native.py": "18a7ad425674355559db78186a7bf4d993e0aff6a6e3fc45e4988ee4847905fb",
           "hia_core_admission_native.py": "0a815c2c82bcef64d7e26656cb4499df97e7f3d1edc142d9b8f522d4eb1e8624",
@@ -1830,7 +1868,7 @@
       "word_memory": "complete unsigned-u64 bounds, endian byte relation and atomic failed stores replayed"
     }
   ],
-  "registry_sha256": "acacca0997811429289caf53ee55bd42d906a9ad6790fb50c6880dadd896ff8b",
+  "registry_sha256": "61d66266e7489fc4a4e505b37c71d0f62f6ae983ddbc9e2749a4e46ac38dd124",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",

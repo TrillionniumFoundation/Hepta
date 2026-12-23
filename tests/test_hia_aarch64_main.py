@@ -1,4 +1,7 @@
 """Independent instruction bytes and explicit main AArch64 object selection."""
+from copy import deepcopy
+from dataclasses import replace
+from hashlib import sha256
 from pathlib import Path
 import json
 import struct
@@ -7,15 +10,19 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
-from hepta.hia_core_api import build_core
+from hepta.hia_core_api import build_core, build_profiles
+from hepta.hia_machine_plan_aarch64 import (
+    ALIGNMENTS, SCHEMA, TARGET as PLAN_TARGET, AArch64MachinePlanRejected, canonical)
 from hepta.hia_machine_aarch64_direct import A64Code
 from hepta.hia_program import verify_program
 from hepta.hia_program_aarch64_direct import (
-    emit_program_aarch64_direct, HIAProgramAArch64DirectRejected, TARGET, PROFILE)
+    _Emitter, compile_program_aarch64_direct, emit_program_aarch64_direct,
+    HIAProgramAArch64DirectRejected, TARGET, PROFILE)
 from hepta.object_symbols import inspect_object_symbols
 ROOT = Path(__file__).resolve().parents[1]
 SCALAR = ROOT/"examples/hia_safe_core/scalar_add.core.hepta"
 FROZEN = ROOT/"tests/fixtures/hia_aarch64_main_encoding.json"
+BASELINE = ROOT/"tests/fixtures/hia_aarch64_plan_baseline.json"
 
 class AArch64MainProfileTests(unittest.TestCase):
     def test_matches_independent_assembler_instructions_and_relocations(self):
@@ -376,6 +383,267 @@ class NativePlatformQualificationControls(unittest.TestCase):
             path.unlink();path.symlink_to(target)
             with self.assertRaisesRegex(ValueError, "ordinary tracked source"):
                 checked_files(root, entry)
+
+
+def plan_for(checked, *, reverse=True, alignment=64):
+    functions = checked.as_dict()["functions"]
+    return {"schema": SCHEMA, "target": PLAN_TARGET, "core_sha256": checked.sha256,
+            "function_order": [fn["name"] for fn in (reversed(functions) if reverse else functions)],
+            "block_order": {fn["name"]: [b["id"] for b in
+                            (reversed(fn["blocks"]) if reverse else fn["blocks"])] for fn in functions},
+            "function_alignment": alignment}
+
+
+def object_tables(image):
+    """Independent ordinary ELF table reader for these actual emitted objects."""
+    offset = struct.unpack_from("<Q", image, 40)[0]
+    width, count, names = struct.unpack_from("<HHH", image, 58)
+    assert width == 64
+    sections = [struct.unpack_from("<IIQQQQIIQQ", image, offset + i * width) for i in range(count)]
+    def data(row):
+        return image[row[4]:row[4] + row[5]]
+    def string(table, index):
+        return table[index:table.index(b"\0", index)].decode()
+    names_table = data(sections[names])
+    by_name = {string(names_table, row[0]): row for row in sections}
+    symbols = []
+    row = by_name[".symtab"]
+    strings = data(sections[row[6]])
+    for i in range(0, row[5], row[9]):
+        name, info, _, index, value, size = struct.unpack_from("<IBBHQQ", image, row[4] + i)
+        symbols.append({"name": string(strings, name), "info": info, "index": index,
+                        "offset": value, "bytes": size})
+    relocations = []
+    row = by_name[".rela.text"]
+    for i in range(0, row[5], row[9]):
+        site, info, addend = struct.unpack_from("<QQq", image, row[4] + i)
+        relocations.append((site, symbols[info >> 32]["name"], info & 0xffffffff, addend))
+    return data(by_name[".text"]), symbols, relocations
+
+
+class AArch64MachinePlanTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.baseline = json.loads(BASELINE.read_bytes())
+        cls.rows = cls.baseline["rows"]
+        cls.document = cls.rows[-1]["document"]
+
+    def setUp(self):
+        self.checked = verify_program(self.document)
+
+    def test_default_none_preserves_every_original_9078_object_and_text_byte(self):
+        self.assertEqual(self.baseline["source_commit"], "9078a0db3e129403629dd068b556f2c3d6b77dc2")
+        self.assertEqual(self.baseline["producer_blob"], "672ec975523655b231dc92efc588d10cfe2479fb")
+        self.assertEqual(len(self.rows), 12)
+        self.assertFalse(self.baseline["native_execution"])
+        for row in self.rows:
+            with self.subTest(name=row["name"]):
+                checked = verify_program(row["document"])
+                image = emit_program_aarch64_direct(checked)
+                self.assertEqual(image, emit_program_aarch64_direct(checked, machine_plan=None))
+                self.assertEqual(image.object_bytes, bytes.fromhex(row["object_hex"]))
+                self.assertEqual(image.text_bytes, bytes.fromhex(row["text_hex"]))
+                self.assertEqual(image.core_sha256, row["canonical_core_sha256"])
+                self.assertEqual(list(image.exports), row["exports"])
+                self.assertEqual(dict(image.function_frames), dict(row["function_frames"]))
+                self.assertIsNone(image.machine_plan_sha256)
+                self.assertIsNone(image.machine_plan_bytes)
+                self.assertIsNone(image.machine_layout_bytes)
+
+    def test_layout_binds_actual_object_functions_blocks_padding_and_frames(self):
+        for reverse in (False, True):
+            for alignment in sorted(ALIGNMENTS):
+                with self.subTest(reverse=reverse, alignment=alignment):
+                    plan = plan_for(self.checked, reverse=reverse, alignment=alignment)
+                    image = emit_program_aarch64_direct(self.checked, machine_plan=plan)
+                    self.assertEqual(image, emit_program_aarch64_direct(self.checked, machine_plan=deepcopy(plan)))
+                    self.assertEqual(image.machine_plan_bytes, canonical(plan))
+                    self.assertEqual(image.machine_plan_sha256, sha256(canonical(plan)).hexdigest())
+                    layout = json.loads(image.machine_layout_bytes)
+                    text, symbols, _ = object_tables(image.object_bytes)
+                    self.assertEqual(text, image.text_bytes)
+                    self.assertEqual(layout["text_sha256"], sha256(text).hexdigest())
+                    self.assertEqual(layout["object_sha256"], sha256(image.object_bytes).hexdigest())
+                    self.assertEqual(layout["core_sha256"], self.checked.sha256)
+                    self.assertEqual(layout["machine_plan_sha256"], image.machine_plan_sha256)
+                    self.assertEqual(layout["coordinate"], "text-section-relative-byte-offset")
+                    self.assertFalse(layout["source_byte_positions"])
+                    self.assertFalse(layout["operation_positions"])
+                    self.assertFalse(layout["linked_or_loaded_addresses"])
+                    emitted = {row["name"]: row for row in symbols if row["index"] and row["info"] & 15 == 2}
+                    self.assertEqual({r["symbol"] for r in layout["functions"]}, set(emitted))
+                    for row in layout["functions"]:
+                        self.assertEqual((row["offset"], row["bytes"]),
+                                         (emitted[row["symbol"]]["offset"], emitted[row["symbol"]]["bytes"]))
+                        self.assertEqual(row["offset"] % alignment, 0)
+                    parts = sorted([(r["offset"], r["bytes"]) for r in layout["functions"]]
+                                   + [(r["offset"], r["bytes"]) for r in layout["padding"]])
+                    end = 0
+                    for start, size in parts:
+                        self.assertEqual(start, end)
+                        end += size
+                    self.assertEqual(end, len(text))
+                    for row in layout["padding"]:
+                        self.assertEqual(text[row["offset"]:row["offset"] + row["bytes"]],
+                                         b"\x1f\x20\x03\xd5" * (row["bytes"] // 4))
+                    self.assertEqual([(row["function"], row["block"]) for row in layout["blocks"]],
+                                     [(name, block) for name in plan["function_order"] for block in plan["block_order"][name]])
+                    self.assertEqual(dict(image.function_frames), dict(self.rows[-1]["function_frames"]))
+
+    def test_padded_forward_backedges_and_internal_call26_retain_exact_targets(self):
+        directions = set()
+        for reverse in (False, True):
+            image = emit_program_aarch64_direct(self.checked, machine_plan=plan_for(self.checked, reverse=reverse))
+            layout = json.loads(image.machine_layout_bytes)
+            text, symbols, relocations = object_tables(image.object_bytes)
+            by_symbol = {row["name"]: row for row in symbols if row["index"]}
+            blocks = {(row["function"], row["block"]): row for row in layout["blocks"]}
+            for fn in self.document["functions"]:
+                for block in fn["blocks"]:
+                    span = blocks[fn["name"], block["id"]]
+                    transfers = set()
+                    for site in range(span["offset"], span["offset"] + span["bytes"], 4):
+                        word = struct.unpack_from("<I", text, site)[0]
+                        if word & 0xfc000000 == 0x14000000:
+                            value = word & 0x3ffffff
+                            signed = value - (1 << 26) if value & (1 << 25) else value
+                            target = site + signed * 4
+                            self.assertTrue(0 <= target < len(text))
+                            transfers.add(target)
+                    term = block["term"]
+                    targets = ([term["target"]] if term["op"] == "jump" else
+                               [term["then"]["target"], term["else"]["target"]] if term["op"] == "branch" else [])
+                    for target in targets:
+                        self.assertIn(blocks[fn["name"], target]["offset"], transfers)
+            for site, name, kind, addend in relocations:
+                self.assertEqual((kind, addend, struct.unpack_from("<I", text, site)[0]), (283, 0, 0x94000000))
+                if name in by_symbol:
+                    distance = by_symbol[name]["offset"] - site
+                    self.assertEqual(distance % 4, 0)
+                    self.assertTrue(-(1 << 27) <= distance < (1 << 27))
+                    directions.add(distance > 0)
+        self.assertEqual(directions, {False, True})
+
+    def test_plan_is_detached_before_emission_and_image_retains_only_immutable_bytes(self):
+        plan = plan_for(self.checked)
+        expected = deepcopy(plan)
+        original = _Emitter.render
+        def render(emitter):
+            plan["function_order"].clear()
+            plan["block_order"]["sum"].clear()
+            return original(emitter)
+        with patch.object(_Emitter, "render", render):
+            image = emit_program_aarch64_direct(self.checked, machine_plan=plan)
+        self.assertEqual(image.machine_plan_bytes, canonical(expected))
+        self.assertIs(type(image.machine_plan_bytes), bytes)
+        self.assertIs(type(image.machine_layout_bytes), bytes)
+        self.assertEqual(image, emit_program_aarch64_direct(self.checked, machine_plan=expected))
+
+    def test_wrong_target_core_schema_and_unknown_fields_are_refused_before_publication(self):
+        mutations = [
+            lambda p: p.update(target="arm64-apple-macos13"),
+            lambda p: p.update(target="x86_64-unknown-linux-gnu"),
+            lambda p: p.update(core_sha256="0" * 64),
+            lambda p: p.update(schema="hepta.hia.agent.machine-plan.v4"),
+            lambda p: p.update(scratch_registers={"x9": "x10"}),
+            lambda p: p.update(bytes="d503201f"),
+            lambda p: p.pop("target"),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory).resolve() / "refused.o"
+            for change in mutations:
+                plan = plan_for(self.checked); change(plan)
+                with self.subTest(plan=plan), self.assertRaises(AArch64MachinePlanRejected):
+                    build_core(self.document, output, backend="aarch64-direct", machine_plan=plan)
+                self.assertFalse(output.exists())
+
+    def test_complete_permutations_cannot_duplicate_omit_or_add_functions_or_blocks(self):
+        mutations = [
+            lambda p: p.update(function_order=["sum", "sum"]),
+            lambda p: p.update(function_order=["sum"]),
+            lambda p: p["function_order"].append("unknown"),
+            lambda p: p["block_order"].pop("invoke"),
+            lambda p: p["block_order"].update(unknown=[]),
+            lambda p: p["block_order"].update(sum=["entry", "loop", "step", "step"]),
+            lambda p: p["block_order"]["sum"].pop(),
+            lambda p: p["block_order"]["sum"].append("unknown"),
+            lambda p: p["block_order"].update(invoke="entry"),
+        ]
+        for change in mutations:
+            plan = plan_for(self.checked); change(plan)
+            with self.subTest(plan=plan), self.assertRaises(AArch64MachinePlanRejected):
+                emit_program_aarch64_direct(self.checked, machine_plan=plan)
+
+    def test_alignment_requires_exact_supported_integer(self):
+        for value in (False, True, 0, 1, 8, 128, -4, 16.0, "16", None):
+            plan = plan_for(self.checked); plan["function_alignment"] = value
+            with self.subTest(value=value), self.assertRaises(AArch64MachinePlanRejected):
+                emit_program_aarch64_direct(self.checked, machine_plan=plan)
+
+    def test_nonplain_nested_values_and_cycles_refuse_without_copy_hooks(self):
+        class HookList(list):
+            def __iter__(self):
+                raise AssertionError("caller iteration hook executed")
+            def __deepcopy__(self, memo):
+                raise AssertionError("caller copy hook executed")
+        plan = plan_for(self.checked); plan["function_order"] = HookList(plan["function_order"])
+        with self.assertRaises(AArch64MachinePlanRejected):
+            emit_program_aarch64_direct(self.checked, machine_plan=plan)
+        plan = plan_for(self.checked); plan["block_order"]["sum"] = plan
+        with self.assertRaises(AArch64MachinePlanRejected):
+            emit_program_aarch64_direct(self.checked, machine_plan=plan)
+
+    def test_publication_reverifies_whole_image_plan_and_layout_without_replacing_outputs(self):
+        image = emit_program_aarch64_direct(self.checked, machine_plan=plan_for(self.checked))
+        altered = [replace(image, machine_plan_sha256="0" * 64),
+                   replace(image, machine_layout_bytes=b"{}"),
+                   replace(image, object_bytes=image.object_bytes[:-1] + b"x"),
+                   replace(image, machine_plan_bytes=bytearray(image.machine_plan_bytes)),
+                   replace(image, machine_plan_bytes=image.machine_plan_bytes + b" ",
+                           machine_plan_sha256=sha256(image.machine_plan_bytes + b" ").hexdigest())]
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory).resolve() / "image.o"
+            for changed in altered:
+                with self.subTest(changed=changed.machine_plan_sha256), self.assertRaises(ValueError):
+                    compile_program_aarch64_direct(changed, program=self.checked, output=output)
+                self.assertFalse(output.exists())
+            receipt = compile_program_aarch64_direct(image, program=self.checked, output=output)
+            self.assertEqual(output.read_bytes(), image.object_bytes)
+            self.assertEqual(receipt["machine_plan"], json.loads(image.machine_plan_bytes))
+            self.assertEqual(receipt["machine_layout"], json.loads(image.machine_layout_bytes))
+            self.assertFalse(receipt["claims"]["native_execution_qualified"])
+            self.assertFalse(receipt["claims"]["backend_refinement_proved"])
+            with self.assertRaises(ValueError):
+                compile_program_aarch64_direct(image, program=self.checked, output=output)
+            self.assertEqual(output.read_bytes(), image.object_bytes)
+
+    def test_a64_plan_cannot_expand_other_target_or_shared_library_selection(self):
+        plan = plan_for(self.checked)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            for backend, options in (
+                    ("aarch64-direct", {"kind": "shared"}),
+                    ("aarch64-direct", {"target": "aarch64-linux-android"}),
+                    ("macos-arm64-scalar-object-hosted", {}),
+                    ("android-arm64-scalar-object-hosted", {})):
+                with self.subTest(backend=backend, options=options), self.assertRaises(ValueError):
+                    build_core(self.document, root / "refused.o", backend=backend,
+                               machine_plan=plan, **options)
+                self.assertEqual(list(root.iterdir()), [])
+
+    def test_discovery_adds_only_the_explicit_aarch64_plan_and_returns_detached_data(self):
+        profiles = build_profiles()
+        descriptor = profiles["aarch64-direct"].pop("machine_plan")
+        self.assertEqual(profiles, self.baseline["build_profiles"])
+        self.assertEqual(descriptor["schemas"], [SCHEMA])
+        self.assertEqual(descriptor["function_alignment"], sorted(ALIGNMENTS))
+        self.assertEqual(descriptor["api_option"], "machine_plan")
+        self.assertIsNone(descriptor["cli_option"])
+        self.assertIsNone(descriptor["default"])
+        self.assertFalse(descriptor["register_assignment"])
+        descriptor["schemas"].clear()
+        self.assertEqual(build_profiles()["aarch64-direct"]["machine_plan"]["schemas"], [SCHEMA])
+
 
 
 if __name__ == "__main__":
