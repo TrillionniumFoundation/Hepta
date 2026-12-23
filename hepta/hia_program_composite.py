@@ -640,6 +640,9 @@ class _Elaborator:
 
     def helper(self, typ, operation):
         key = (typ.key, operation)
+        capture = getattr(self, "_origin_capture", None)
+        if capture is not None:
+            capture.helper_request(key)
         if key in self.helper_names:
             return self.helper_names[key]
         from .hia_task_helpers_native import selected_task_helpers
@@ -654,6 +657,8 @@ class _Elaborator:
             self.helper_names[key] = result.name
         result.admit()
         self.helpers.append(result.helper)
+        if capture is not None:
+            capture.helper(key, self.helpers[-1])
         return result.name
 
 
@@ -764,19 +769,30 @@ class _Elaborator:
         blocks.append(failure)
         self.helpers.append({"name": name, "params": entry["params"], "returns": list(returns),
                              "effects": sorted(effects), "entry": entry["id"], "blocks": blocks})
+        capture = getattr(self, "_origin_capture", None)
+        if capture is not None:
+            capture.helper(key, self.helpers[-1])
         return name
 
     def function(self, fn):
         if self._native_function_session is not None:
+            if getattr(self, "_origin_capture", None) is not None:
+                from .hia_composite_origin import CompositeOriginRejected
+                raise CompositeOriginRejected("selected native function owner has no structural origin protocol")
             return self._native_function_session.function(fn)
         return self._reference_function(fn)
 
     def _reference_function(self, fn):
+        capture = getattr(self, "_origin_capture", None)
+        if capture is not None:
+            capture.at(fn)
         blocks = fn["blocks"]
         if type(blocks) is not list or not 1 <= len(blocks) <= MAX_BLOCKS:
             _reject("invalid nominal block inventory", "E_HIA_CFG")
         entries, signatures, flattened, environments, definitions = {}, {}, {}, {}, set()
         for block in blocks:
+            if capture is not None:
+                capture.at(block)
             _keys(block, {"id", "params", "ops", "term"}, "nominal block")
             ident = _name(block["id"], "block")
             if ident in entries:
@@ -789,7 +805,10 @@ class _Elaborator:
             if type(block["ops"]) is not list:
                 _reject("block operations must be a list", "E_HIA_FORMAT")
             current = [name for name, _ in params]
+            current_sources = [block] * len(current) if capture is not None else None
             for ins in block["ops"]:
+                if capture is not None:
+                    capture.at(ins)
                 _keys(ins, {"op", "args", "out", "attrs"}, "nominal instruction")
                 if type(ins["op"]) is not str or type(ins["attrs"]) is not dict:
                     _reject("invalid nominal instruction", "E_HIA_FORMAT")
@@ -801,15 +820,24 @@ class _Elaborator:
                 declared_outputs = self.parameters(ins["out"])
                 self.reserve_values(declared_outputs)
                 current.extend(name for name, _ in declared_outputs)
-            for name in current:
+                if capture is not None:
+                    current_sources.extend([ins] * len(declared_outputs))
+            for definition_index, name in enumerate(current):
+                if capture is not None:
+                    capture.at(current_sources[definition_index])
                 if name in definitions:
                     _reject("nominal SSA value defined twice", "E_HIA_SSA")
                 definitions.add(name)
+        if capture is not None:
+            capture.at(fn)
         _name(fn["entry"], "entry")
         if fn["entry"] not in entries or signatures[fn["entry"]] != self.signatures[fn["name"]][0]:
             _reject("nominal entry parameters differ from signature", "E_HIA_CFG")
         result = []
         for block in blocks:
+            if capture is not None:
+                capture.at(block)
+            result_start = len(result) if capture is not None else 0
             env = environments[block["id"]]
             ops = []
 
@@ -888,6 +916,9 @@ class _Elaborator:
                 return {"target": target, "args": list(implicit_names) + [x for n in raw["args"] for x in value(n).names]}
 
             for ins in block["ops"]:
+                if capture is not None:
+                    capture.at(ins)
+                operation_start = len(ops) if capture is not None else 0
                 op, args, attrs = ins["op"], ins["args"], ins["attrs"]
                 actual = [value(name) for name in args]
                 declared = self.parameters(ins["out"])
@@ -1100,7 +1131,12 @@ class _Elaborator:
                         env[name] = _Value(typ, (name,))
                     ops.append({"op": op, "args": [x for v in actual for x in v.names],
                                 "out": [_param(name, typ.key) for name, typ in declared], "attrs": attrs})
+                if capture is not None:
+                    capture.operation(ins, ops[operation_start:])
             term = block["term"]
+            if capture is not None:
+                capture.at(term)
+            term_operation_start = len(ops) if capture is not None else 0
             if type(term) is not dict or type(term.get("op")) is not str:
                 _reject("missing nominal terminator", "E_HIA_CFG")
             op = term["op"]
@@ -1141,6 +1177,8 @@ class _Elaborator:
                     _reject("match cases must be a list", "E_HIA_CFG")
                 case_map = {}
                 for case in cases:
+                    if capture is not None:
+                        capture.at(case)
                     _keys(case, {"variant", "target", "args"}, "match case")
                     variant = _name(case["variant"], "matched variant")
                     _names(case["args"], "match case arguments")
@@ -1149,6 +1187,8 @@ class _Elaborator:
                     case_map[variant] = case
                     if matched.typ.linear and term["value"] in case["args"]:
                         _reject("matched linear enum cannot also escape on its case edge", "E_HIA_RESOURCE")
+                if capture is not None:
+                    capture.at(term)
                 if set(case_map) != {v for v, _ in matched.typ.variants}:
                     _reject("enum match must be exhaustive", "E_HIA_CFG")
                 # All needed values travel through the decision blocks.  The
@@ -1169,8 +1209,12 @@ class _Elaborator:
                 for index, (variant, fields) in enumerate(matched.typ.variants):
                     width = sum(len(t.flat) for _, t in fields)
                     payload = matched.names[cursor:cursor + width]
+                    if capture is not None:
+                        capture.at(case_map[variant])
                     target = edge({"target": case_map[variant]["target"], "args": case_map[variant]["args"]},
                                   [t for _, t in fields], payload, [term["value"]])
+                    if capture is not None:
+                        capture.at(term)
                     arm_names = tuple(self.fresh() for _ in carry)
                     arm_map = dict(zip(carry, arm_names))
                     arm = {"id": self.fresh(), "params": [_param(n, t) for n, t in zip(arm_names, carry_types)],
@@ -1202,6 +1246,10 @@ class _Elaborator:
                     cursor += width
             else:
                 _reject("unknown nominal terminator", "E_HIA_CFG")
+            if capture is not None:
+                capture.terminator(block, term, result[result_start:], term_operation_start)
+        if capture is not None:
+            capture.at(fn)
         lowered = {"name": fn["name"], "params": flattened[fn["entry"]],
                    "returns": [p for t in self.signatures[fn["name"]][1] for p in t.flat],
                    "effects": fn["effects"], "entry": fn["entry"], "blocks": result}
@@ -1211,15 +1259,23 @@ class _Elaborator:
                 entry_values[origin[0]].names[origin[1]] if origin is not None else None
                 for typ, origin in zip(self.signatures[fn["name"]][1], self.return_origins[fn["name"]])
                 for _ in typ.flat]
+        if capture is not None:
+            capture.function(fn, lowered)
         return lowered
 
     def lower(self):
         from .hia_composite_outer_native import selected_composite_outer
         outer = selected_composite_outer()
+        if outer is not None and getattr(self, "_origin_capture", None) is not None:
+            from .hia_composite_origin import CompositeOriginRejected
+            raise CompositeOriginRejected("selected native outer owner has no structural origin protocol")
         return self._reference_lower() if outer is None else outer.lower(self)
     def _reference_lower(self):
         functions = [self.function(fn) for fn in self.document["functions"]]
         functions += self.helpers
+        capture = getattr(self, "_origin_capture", None)
+        if capture is not None:
+            capture.at(self.document)
         if len(functions) > MAX_FUNCTIONS or any(len(f["blocks"]) > MAX_BLOCKS for f in functions):
             _reject("elaborated program exceeds core inventory budget", "E_HIA_LIMIT")
         exports = sorted(name for name, (params, returns) in self.signatures.items()
@@ -1229,7 +1285,7 @@ class _Elaborator:
                 "exports": exports, "functions": functions}
 
 
-def elaborate_program(document, *, legacy=False):
+def elaborate_program(document, *, legacy=False, _origin_capture=None):
     """Elaborate a detached, structurally bounded document; caller rechecks core.
 
     The public verifier performs UTF-8/JSON/duplicate-field/depth/size checking
@@ -1239,6 +1295,7 @@ def elaborate_program(document, *, legacy=False):
     # Retain the partial owner even if __init__ raises after acquiring native
     # sessions. Private callers still own their sessions and partial state.
     owner = _Elaborator.__new__(_Elaborator)
+    owner._origin_capture = _origin_capture
     try:
         owner.__init__(document, legacy=legacy)
         return owner.lower()

@@ -564,6 +564,37 @@
       "whole_native_delivery_qualified": false
     }
   },
+  "composite_origins": {
+    "MCP_available": false,
+    "api": "hepta.hia_core_api.verify_composite_with_origin",
+    "function_and_outer_owner": "actual hosted reference elaborator",
+    "input_schemas": [
+      "hepta.hia.composite.v1",
+      "hepta.hia.composite.v2",
+      "hepta.hia.composite.v3",
+      "hepta.hia.composite.v4"
+    ],
+    "mapping_grants_admission": false,
+    "mapping_grants_execution": false,
+    "max_origin_bytes": 8388608,
+    "native_function_or_outer_origins": false,
+    "nominal_cross_module_linking": false,
+    "object_map_api": "hepta.hia_core_api.emit_composite_machine_with_map",
+    "object_map_schema": "hepta.hia.composite-object-source-map.v1",
+    "object_query_api": "hepta.hia_core_api.locate_composite_object_instruction",
+    "object_targets": [
+      "x86_64-unknown-linux-gnu"
+    ],
+    "schema": "hepta.hia.composite-elaboration-origin.v1",
+    "source_byte_spans": false,
+    "structural_kinds": [
+      "function",
+      "block",
+      "operation",
+      "terminator"
+    ],
+    "validation_api": "hepta.hia_core_api.validate_composite_origin"
+  },
   "grammar": {
     "accepted_headers": [
       "hia-asm.v1",
@@ -702,7 +733,7 @@
           "hia_opcodes.py": "89b65445d62f2b2c1476a8b70bb7dddf432aedba9bc021793c66cdcb5e705a75",
           "hia_producer_scope_state.py": "43e5a2a38bf8f812a9947ab226bb88357b35df3f9d3761ca07f2a8bf827e96f9",
           "hia_program.py": "be01d89f00518a23ebd229a6fa906fec9fac00607f4b451b501a37c8b61ede11",
-          "hia_program_composite.py": "cc5ab4c8dc68214e8868aab30405820c3662572de63952dec5f1fd1aaf180951",
+          "hia_program_composite.py": "937e76e8c77622120cb0851a1535198e04e28eb91dbb9d53a0650dc073d50a8c",
           "hia_program_shape_native.py": "e69825796cea37b008f585d589f597cd40efa74e42ba4d8ea6dfecb8a1cffb0a",
           "hia_safe_core.py": "fbe0eaafdbfb7a7e17d0460105d8db07f55dbeb7d594a320dcb6b824f9e51b78",
           "hia_safe_core_elf.py": "f3388eb091a0d8bc15caac3eed450d4aa57dc787c04dae6d0119662124b5f257",
@@ -1293,7 +1324,7 @@
       "word_memory": "complete unsigned-u64 bounds, endian byte relation and atomic failed stores replayed"
     }
   ],
-  "registry_sha256": "a88333df2ba01f4048b4969e32e606b14bf0233fc92c48417bfd57119e054f45",
+  "registry_sha256": "480bebac47af04f59c620705584352d2c58f387c1c5a06a0b16e2b9ecde3d40e",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",

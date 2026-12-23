@@ -379,6 +379,31 @@ def describe_module_interface(program, *, exports, targets):
     return describe(program, exports=exports, targets=targets)
 
 
+def verify_composite_with_origin(program):
+    """Admit an observed composite elaboration and return its structural sidecar."""
+    from .hia_composite_origin import verify_composite_with_origin as verify
+    return verify(program)
+
+
+def validate_composite_origin(program, origin):
+    """Re-elaborate and re-admit before accepting supplied origin metadata."""
+    from .hia_composite_origin import validate_composite_origin as validate
+    return validate(program, origin)
+
+
+def emit_composite_machine_with_map(program, *, target="x86_64-unknown-linux-gnu", machine_plan=None):
+    """Observe exact object ranges for the actual mapped composite expansion."""
+    from .hia_composite_source_map import emit_composite_machine_with_map as emit
+    return emit(program, target=target, machine_plan=machine_plan)
+
+
+def locate_composite_object_instruction(program, object_bytes, source_path, *,
+                                       target="x86_64-unknown-linux-gnu", machine_plan=None):
+    """Re-emit before returning all ranges for one original operation occurrence."""
+    from .hia_composite_source_map import locate_composite_object_instruction as locate
+    return locate(program, object_bytes, source_path, target=target, machine_plan=machine_plan)
+
+
 def validate_module_interface(program, interface):
     """Check a closed module contract against its actual admitted Core bodies."""
     from .hia_module_interface import validate_module_interface as validate

@@ -30,6 +30,7 @@ def language_registry():
     from .hia_core_api import build_profiles
     from .hia_machine_plan import LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4
     from .hia_module_interface import module_interface_profile
+    from .hia_composite_origin import composite_origin_profile
     from .hia_optimization import optimization_profiles
     from .hia_schema import schema_registry
     from .hia_safe_core_discovery import scalar_call_validation_description
@@ -38,6 +39,7 @@ def language_registry():
         "schema": REGISTRY_SCHEMA, "language": "HIA",
         "grammar": assembly_language_profile(), "versions": schema_registry(),
         "build_profiles": build_profiles(), "module_interfaces": module_interface_profile(),
+        "composite_origins": composite_origin_profile(),
         "optimization_profiles": optimization_profiles(),
         "machine_proof_profiles": [scalar_call_validation_description()],
         "machine_plans": {"separate_from_portable_core": True, "core_changes_implied": False,
@@ -99,6 +101,13 @@ def render_language_reference():
         "Original module locations are structural paths. Assembly spans name generated "
         "canonical text; observed offsets name actual ELF64 ET_REL instruction bytes. "
         "See HIA_MODULE_OBJECT_MAP.md.",
+        "", "## Composite structural origins", "",
+        "The opt-in actual hosted elaborator records complete function, block, operation "
+        "and terminator origins, including one-to-many expansions and synthetic helpers. "
+        "Original locations are JSON paths. Generated canonical assembly can join these "
+        "origins to observed ELF64 ET_REL instruction bytes. Selected native composite "
+        "function/outer owners without an origin protocol refuse mapping requests. "
+        "See HIA_COMPOSITE_ORIGINS.md.",
         "", "## Agent tools", "",
         "Exact application schemas are generated in HIA_MCP_SCHEMA_PROJECTION.json. "
         "hia_describe exposes the registry as an immutable language resource.", "",

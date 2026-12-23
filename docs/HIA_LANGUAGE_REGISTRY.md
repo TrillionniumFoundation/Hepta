@@ -68,6 +68,10 @@ Targets: x86_64-unknown-linux-gnu. The explicit Core API is available. This wrap
 Module operation object locations: hepta.hia_module_source_map.emit_module_workspace_machine_with_map.
 Original module locations are structural paths. Assembly spans name generated canonical text; observed offsets name actual ELF64 ET_REL instruction bytes. See HIA_MODULE_OBJECT_MAP.md.
 
+## Composite structural origins
+
+The opt-in actual hosted elaborator records complete function, block, operation and terminator origins, including one-to-many expansions and synthetic helpers. Original locations are JSON paths. Generated canonical assembly can join these origins to observed ELF64 ET_REL instruction bytes. Selected native composite function/outer owners without an origin protocol refuse mapping requests. See HIA_COMPOSITE_ORIGINS.md.
+
 ## Agent tools
 
 Exact application schemas are generated in HIA_MCP_SCHEMA_PROJECTION.json. hia_describe exposes the registry as an immutable language resource.

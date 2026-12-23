@@ -19,6 +19,8 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'tools/install_hia_proof_checker.py',
+    'tests/test_hia_proof_checker_download.py',
     'tools/generate_hia_language_registry.py',
     'docs/HIA_LANGUAGE_REGISTRY.json',
     'docs/HIA_LANGUAGE_REGISTRY.md',
@@ -26,6 +28,7 @@ SOURCE_FILES = (
     'docs/HIA_MODULE_INTERFACES.md',
     'docs/HIA_MODULE_STRUCTURAL_ORIGIN.md',
     'docs/HIA_MODULE_OBJECT_MAP.md',
+    'docs/HIA_COMPOSITE_ORIGINS.md',
     'docs/HIA_SCALAR_CFG_OPTIMIZATION_V8_V9.md',
     'docs/HIA_V89_COMPOSITIONAL_OPTIMIZATION.md',
     'tests/test_hia_optimization_v89.py',
@@ -39,6 +42,7 @@ SOURCE_FILES = (
     'tests/test_hia_module_interface.py',
     'tests/test_hia_module_origin.py',
     'tests/test_hia_module_machine_map.py',
+    'tests/test_hia_composite_source_origins.py',
     'tests/test_hia_optimization_scalar_cfg.py',
     'tests/test_hia_optimization_scalar_agent.py',
     'tests/test_hia_optimization_scalar_llvm.py',
