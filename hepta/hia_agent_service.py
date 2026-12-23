@@ -68,17 +68,32 @@ def _admit_raw_core_artifact(raw, ref, caller, *, with_source_map=False):
             exc.pending_core_diagnostic = core_rejection(exc, raw, source_artifact=ref)
             raise
 
-    if not core_json_arm64_composition_selected():
+    from .hia_producer_scope_state import MODULE_CORE_JSON_OWNER
+    module_owner = None
+    if MODULE_CORE_JSON_OWNER.get() is not None:
+        from .hia_module_core_json_intake import selected_owner
+        module_owner = selected_owner()
+        intake_scope = module_owner.raw_scope
+    elif core_json_arm64_composition_selected():
+        intake_scope = raw_core_artifact_intake_scope
+    else:
         checked = admit_program(decode_json(raw))
         return (checked, None, None) if with_source_map else (checked, None)
     mapping_bytes = None
-    with raw_core_artifact_intake_scope(raw, artifact_ref=ref, caller=caller) as intake:
+    with intake_scope(raw, artifact_ref=ref, caller=caller) as intake:
         # Keep the editing/API 128-depth gate first. Do not retry a failed
         # native parse through the hosted parser to obtain a different message.
         with intake.phase("edit_decode"):
-            decode_json(raw)
+            decoded = decode_json(raw)
+            submitted_schema = decoded.get("schema") if type(decoded) is dict else None
+            del decoded
         with intake.phase("core_verify"):
             checked = admit_program(raw)
+        if module_owner is not None:
+            from .hia_module_compiler_v9_producer import require
+            require(checked.structured_bytes is None and type(submitted_schema) is str
+                and submitted_schema in {"hepta.hia.program.v8", "hepta.hia.program.v9"},
+                "selected current-module producer requires explicit primitive Core v8 or v9")
         from .hia_core_json_intake_native import POSITION_PROFILE
         if with_source_map and intake.binding.profile == POSITION_PROFILE:
             mapping_bytes = intake.mapping_bytes(checked, raw, ref["uri"])
@@ -404,6 +419,17 @@ class HIAAgentService:
                 bodies["validation"]["core_admission"] = (
                     "actual selected HIA whole primitive Core admission; strict decoding, snapshots, "
                     "normalization and VerifiedProgram custody remain hosted")
+            if self._module_json_intake():
+                bodies["backend"].update(native_raw_core_json_intake=True,
+                    private_json_owner_descriptor_sha256=producer["native_json_installation"]["private_json_owner_descriptor_sha256"],
+                    json_environment_selectors=False,
+                    hosted_boundaries=producer["native_json_installation"]["scope"]["hosted_boundaries"])
+                bodies["validation"].update(
+                    core_admission="actual private raw-artifact HIA JSON decode/canonicalization and primitive Core entry; foreign objects, integer conversion and custody remain hosted",
+                    retained_raw_intake_is_not_parser_refinement_proof=True)
+                bodies["lowering"].update(raw_core_intake_callers=["agent_program", "agent_candidate_import"],
+                    raw_core_intake_limits={"bytes": 8388608, "nodes": 262144, "edit_depth": 128, "core_depth": 64},
+                    owner_selection_implies_admission_execution=False, raw_intake_does_not_inherit_public_dict_history=True)
             bodies["lowering"].update(
                 rules="explicit operator-pinned bounded selfhost compiler; canonical object only",
                 producer=producer, inspection="unsupported")
@@ -1224,13 +1250,21 @@ class HIAAgentService:
         program, observation = _admit_raw_core_artifact(data, ref, "agent_program")
         return (program, observation, data) if with_intake else program
 
+    def _module_json_intake(self):
+        return self.producer is not None and getattr(self.producer, "native_core_json_intake", False) is True
+
     def _check_raw_intake(self, observation, raw, program, ref):
-        if self.hosted_scalar is not None:
+        if self._module_json_intake():
+            self.producer.check_raw_core_intake(observation, raw, program, ref)
+        elif self.hosted_scalar is not None:
             self.hosted_scalar.check_raw_core_intake(observation, raw, program, ref)
         elif observation is not None:
             reject("E_HIA_RECEIPT_BINDING", "raw Core intake belongs to an unselected producer")
 
     def _raw_intake_fields(self, observation, raw, program, ref):
+        if self._module_json_intake():
+            self._check_raw_intake(observation, raw, program, ref)
+            return {"raw_core_intake_observation": observation}
         if self.hosted_scalar is None or self.hosted_scalar.owner_profile not in JSON_CORE_NATIVE_OWNER_PROFILES:
             if observation is not None:
                 reject("E_HIA_RECEIPT_BINDING", "raw Core intake belongs to an unselected producer")
@@ -1239,7 +1273,7 @@ class HIAAgentService:
         return {"raw_core_intake_observation": observation}
 
     def _raw_intake_budget(self, context):
-        if (self.complete_pipeline_source is not None or self.typed_workspace is not None or self.hosted_scalar is not None
+        if (self._module_json_intake() or self.complete_pipeline_source is not None or self.typed_workspace is not None or self.hosted_scalar is not None
                 and self.hosted_scalar.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES):
             self._budget(context)
 
@@ -1624,7 +1658,8 @@ class HIAAgentService:
             diagnostics.update(self._raw_intake_fields(
                 raw_intake, data, program, change["source"]))
         # Assembly and patch paths do not inherit a base artifact's raw intake.
-        if self.hosted_scalar is not None and self.hosted_scalar.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES:
+        if (self._module_json_intake() or self.hosted_scalar is not None
+                and self.hosted_scalar.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES):
             self._raw_intake_budget(self._context(args["context"]))
         candidate = self.store.put(native_payloads[0] if native_payloads is not None else program.canonical_bytes,
                                    "core", {"context": args["context"]})
@@ -2052,6 +2087,9 @@ class HIAAgentService:
             if (check["claim"] == "core_admission" and self.producer is not None
                     and getattr(self.producer, "native_core_admission", False)):
                 self.producer.check_core_admission_evidence(evidence, program)
+                if self._module_json_intake():
+                    self._check_raw_intake(evidence.get("raw_core_intake_observation"),
+                                           original_raw, program, record["candidate"])
             elif "module_native_core_admission" in evidence:
                 reject("E_HIA_RECEIPT_BINDING", "native module Core evidence requires its original selected composition", "verification")
             if evidence.get("method") == "independent_scalar_call_core_equivalence":
@@ -2448,6 +2486,10 @@ class HIAAgentService:
             self._check_raw_intake(record.get("raw_core_intake_observation"),
                                    original_raw, program, record["candidate"])
             expected_metadata.update(schema=self.hosted_scalar.object_schema, producer=producer)
+        if self._module_json_intake():
+            original_raw, _ = self.store.get(record["candidate"])
+            self._check_raw_intake(record.get("raw_core_intake_observation"),
+                                   original_raw, program, record["candidate"])
         if (object_metadata != expected_metadata or sha256(object_bytes).hexdigest() != record["object_sha256"]
                 or record["object_artifact"]["sha256"] != record["object_sha256"]
                 or record["output_kind"] == "object" and object_bytes != data):
@@ -2965,7 +3007,7 @@ class HIAAgentService:
         for label, program in (("baseline", baseline_program), ("candidate", candidate_program)):
             reference = run_reference_batch(program, workload["cases"], timeout_ms=remaining_total_ms(),
                 memory_bytes=uint64(context["budget"]["max_memory_bytes"], "max_memory_bytes"),
-                foreign_buffer_exports=exports)
+                foreign_buffer_exports=exports, _temporary_root=self.store.root)
             references[label] = reference
             if reference["status"] != "returned" or not reference["report"]["complete"]:
                 complete = False
@@ -3022,7 +3064,8 @@ class HIAAgentService:
                 return budget_claim.run(runner, data, metadata["signatures"], cases,
                     now=time.monotonic_ns(), total_ms=remaining_total_ms(),
                     warmup=int(warmup), repetitions=int(repetitions),
-                    memory_bytes=uint64(context["budget"]["max_memory_bytes"], "max_memory_bytes"), **selected)
+                    memory_bytes=uint64(context["budget"]["max_memory_bytes"], "max_memory_bytes"),
+                    _temporary_root=self.store.root, **selected)
 
             if normal:
                 outcome = run([case for _, case in normal], workload["warmup_iterations"], workload["repetitions"])
@@ -3396,7 +3439,7 @@ class HIAAgentService:
         result = runner(data, metadata["signatures"], [{"function": function, "arguments": arguments}],
             timeout_ms=context["budget"]["max_native_wall_ms"],
             memory_bytes=uint64(context["budget"]["max_memory_bytes"], "max_memory_bytes"),
-            capture_buffers=True, **selected)
+            capture_buffers=True, _temporary_root=self.store.root, **selected)
         buffers = []
         for captured in result.pop("captured_buffers", []):
             data = captured.pop("data")

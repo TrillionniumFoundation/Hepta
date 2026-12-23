@@ -31,6 +31,21 @@ byte. It does not execute programs. Every future lease repeats the fresh executi
 no old proof or receipt authorizes skipping it. Existing request-key owners, execution
 budget reservation, generation/epoch checks, in-flight leases and recovery are unchanged.
 
+Evaluation's native and reference runners, and every lease invocation, create
+their disposable execution directories under the service's owned state root.
+The parent must be a canonical directory owned by the current user and not
+writable by other users. This internal selection does not depend on an SSH
+process's ambient `TMPDIR`; it is not an Agent-supplied path or a new public
+tool option. Direct runner callers that omit the internal parent retain their
+existing temporary-directory behavior.
+
+Parent validation, allocation, complete query retention, child termination and
+cleanup remain inside the original execution deadline. Choosing owned storage
+does not reduce the proof/query set, increase memory or CPU bounds, or turn a
+partial write into success. The execution controls cover actual native and VM
+calls with an unusable ambient temporary parent, plus scalar evaluation and a
+reopened lease retaining all three original fifteen-query sets.
+
 The Python checker, source-to-model correspondence, loader, operating system, solver and
 hardware remain explicit assumptions. The result is finite-domain checked refinement and
 point observations of whole RX before/after calls, not a universal safety theorem or a

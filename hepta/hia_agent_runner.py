@@ -16,6 +16,7 @@ import os
 from pathlib import Path
 import resource
 import signal
+import stat
 import subprocess
 import sys
 import tempfile
@@ -75,9 +76,28 @@ def _execution_module(mode):
     return None
 
 
+def _execution_temporary_root(root):
+    """Accept only an explicit administrator-owned canonical directory."""
+    if root is None:
+        return None
+    try:
+        supplied = Path(root)
+        info = supplied.lstat()
+        if (not supplied.is_absolute() or not stat.S_ISDIR(info.st_mode)
+                or supplied.resolve(strict=True) != supplied
+                or info.st_uid != os.geteuid() or info.st_mode & 0o022):
+            raise ValueError("unsafe execution scratch parent")
+    except (OSError, TypeError, ValueError, RuntimeError):
+        reject("E_HIA_EXECUTION_STORAGE",
+               "execution scratch parent must be canonical, owned and not writable by other users",
+               "execution")
+    return supplied
+
+
 def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions=1,
                      timeout_ms=30000, memory_bytes=256 * 1024 * 1024, _mode="native",
-                     foreign_buffer_exports=(), capture_buffers=False, _execution_inputs=None):
+                     foreign_buffer_exports=(), capture_buffers=False, _execution_inputs=None,
+                     _temporary_root=None):
     if sys.platform != "linux" or not 64 * 1024 * 1024 <= memory_bytes <= 4 * 1024 * 1024 * 1024:
         reject("E_HIA_EXECUTION_PROFILE", "native execution requires Linux and 64 MiB..4 GiB address-space budget")
     if timeout_ms <= 0:
@@ -97,7 +117,8 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
     if capture_buffers and len(cases) != 1:
         reject("E_HIA_BUFFER_CAPTURE", "buffer capture requires one owned synchronous invocation")
     artifact_hash = sha256(artifact_bytes).hexdigest()
-    with tempfile.TemporaryDirectory(prefix="hia-agent-run-") as directory:
+    with tempfile.TemporaryDirectory(prefix="hia-agent-run-",
+                                     dir=_execution_temporary_root(_temporary_root)) as directory:
         artifact = Path(directory) / "program.so"
         with artifact.open("xb") as stream:
             stream.write(artifact_bytes)
@@ -256,10 +277,12 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
     return result
 
 
-def run_reference_batch(program, cases, *, timeout_ms, memory_bytes, foreign_buffer_exports=()):
+def run_reference_batch(program, cases, *, timeout_ms, memory_bytes, foreign_buffer_exports=(),
+                        _temporary_root=None):
     """Run the existing VM under the same disposable process/deadline owner."""
     return run_native_batch(program.canonical_bytes, {}, cases, timeout_ms=timeout_ms,
-                            memory_bytes=memory_bytes, _mode="reference", foreign_buffer_exports=foreign_buffer_exports)
+                            memory_bytes=memory_bytes, _mode="reference", foreign_buffer_exports=foreign_buffer_exports,
+                            _temporary_root=_temporary_root)
 
 
 @contextmanager

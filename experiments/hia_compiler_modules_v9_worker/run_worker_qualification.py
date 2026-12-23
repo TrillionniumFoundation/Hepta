@@ -76,7 +76,37 @@ def core_observations(session, admitted, build_receipt, program, composition):
         'retained_replay_is_new_native_execution': False}
 
 
-def complete_compiler_case(client, inputs, output, producer, *, composition=None):
+def json_observations(session, admitted, build_receipt, program, candidate, composition,
+                      *, imported=None, original_raw=None, original_ref=None):
+    """Consume the ordinary calls' retained raw-intake observations as issued."""
+    from hepta.hia_module_core_json_intake import validate_intake
+    owners = composition['owner_binding']
+    raw = session.read(candidate)
+    evidence = session.read_json(admitted['checks'][0]['evidence_artifact'])
+    verification = evidence.get('raw_core_intake_observation')
+    emission = build_receipt.get('raw_core_intake_observation')
+    for observation in (verification, emission):
+        validate_intake(observation, raw, program.canonical_bytes, candidate, owners)
+        policy.require(observation['caller_kind'] == 'agent_program',
+            'ordinary retained artifact did not use its original raw program caller')
+    receipt = build_receipt['native_build']['producer_receipt']
+    policy.require(receipt.get('native_json_installation') == composition,
+        'ordinary compiler receipt belongs to another private JSON composition')
+    result = {'verification_observation': verification, 'emission_observation': emission,
+        'retained_replay_is_new_native_execution': False, 'json_environment_selectors': False,
+        'private_json_owner_descriptor_sha256': composition['private_json_owner_descriptor_sha256'],
+        'owner_binding': owners}
+    if imported is not None:
+        diagnostics = session.read_json(imported['diagnostics'])
+        observation = diagnostics.get('raw_core_intake_observation')
+        validate_intake(observation, original_raw, program.canonical_bytes, original_ref, owners)
+        policy.require(observation['caller_kind'] == 'agent_candidate_import',
+            'ordinary Core import lost its original artifact caller')
+        result['import_observation'] = observation
+    return result
+
+
+def complete_compiler_case(client, inputs, output, producer, *, composition=None, json_composition=None):
     from hepta.hia_agent_assembly import assemble_program
     from hepta.hia_program import execute_program
     source = policy._read(ROOT / 'examples/hia_bootstrap/selfhost.hepta', policy.SOURCE_FILE_LIMIT).raw
@@ -144,6 +174,9 @@ def complete_compiler_case(client, inputs, output, producer, *, composition=None
     write_json(output / 'complete-compiler-encoding.json', encoded)
     observations = (None if composition is None else
         core_observations(session, admitted, build, checked, composition))
+    json_observed = (None if json_composition is None else json_observations(
+        session, admitted, build, checked, candidate, json_composition,
+        imported=imported, original_raw=checked.canonical_bytes, original_ref=artifact))
     borrowed = deepcopy(document)
     borrowed['exports'] = ['f0']
     policy.require(borrowed['functions'] == document['functions'], 'borrowed control changed compiler bodies')
@@ -165,15 +198,23 @@ def complete_compiler_case(client, inputs, output, producer, *, composition=None
         'native_target_executions':0, 'full_compiler_execution_claimed':False,
         'compiler_entry_f0_exported':False, 'borrowed_control_source_artifact':borrowed_artifact,
         'borrowed_export_refusal_tool':'hia_candidate', 'borrowed_export_refusal':refused,
-        **({'native_core_observations':observations} if composition is not None else {})}
+        **({'native_core_observations':observations} if composition is not None else {}),
+        **({'native_json_observations':json_observed} if json_composition is not None else {})}
 
 
-def run(manifest, pin, output, *, native_core=False, generational=False):
-    policy.require(type(native_core) is bool and type(generational) is bool, 'explicit ordinary worker profile flags required')
+def run(manifest, pin, output, *, native_core=False, generational=False, native_json=False):
+    policy.require(type(native_core) is bool and type(generational) is bool and type(native_json) is bool
+        and (not native_json or native_core and generational), 'explicit ordinary worker profile flags required')
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
     inputs = output / 'inputs'
     inputs.mkdir(mode=0o700)
-    if native_core and generational:
+    json_composition = None
+    if native_json:
+        from hepta import hia_module_compiler_v9_generation_json_producer as selected_policy
+        selection = selected_policy.ModuleV9GenerationJsonSelection(manifest, pin)
+        module_pin, composition = selection.module_selection.sha256, selection.core_selection.identity()
+        json_composition = selection.identity()
+    elif native_core and generational:
         from hepta import hia_module_compiler_v9_generation_core_producer as selected_policy
         selection = selected_policy.ModuleV9GenerationCoreSelection(manifest, pin)
         module_pin, composition = selection.module_selection.sha256, selection.identity()
@@ -190,7 +231,8 @@ def run(manifest, pin, output, *, native_core=False, generational=False):
         selection = policy.ModuleV9Selection(manifest, pin)
         module_pin, composition = pin, None
     source_map_sha = policy.digest(selected_policy.capture_sources()[0])
-    report = {'schema': ('hepta.audit.current-v9-generation-native-core-installed-worker-local.v1'
+    report = {'schema': ('hepta.audit.current-v9-generation-native-json-core-installed-worker-local.v1'
+            if native_json else 'hepta.audit.current-v9-generation-native-core-installed-worker-local.v1'
             if native_core and generational else 'hepta.audit.current-v9-module-native-core-installed-worker-local.v1'
             if native_core else 'hepta.audit.current-v9-generation-installed-worker-local.v1'
             if generational else 'hepta.audit.current-v9-module-installed-worker-local.v1'),
@@ -245,6 +287,8 @@ def run(manifest, pin, output, *, native_core=False, generational=False):
             require('worker reports the actual sole Core helper bundle',
                 identities.get('native_helpers_sha256') == selection.helper_sha256)
             report['native_core_installation'] = composition
+        if native_json:
+            report['native_json_installation'] = json_composition
         profile = {'schema':'hepta.audit.local-owned-module-worker-profile.v1',
             'installation': identities, 'module_manifest_sha256':pin,
             'state_root':str(output/'agent-state'), 'profile':selected_policy.WORKER_PROFILE}
@@ -287,7 +331,17 @@ def run(manifest, pin, output, *, native_core=False, generational=False):
                 and backend.get('native_core_admission') is True
                 and backend.get('primitive_core_declaration_and_body_policy_owner') == 'HIA'
                 and backend.get('hosted_primitive_core_declaration_and_body_policy') is False
-                and backend.get('hosted_boundaries') == composition['scope']['hosted_boundaries'])
+                and backend.get('hosted_boundaries') ==
+                    (json_composition if native_json else composition)['scope']['hosted_boundaries'])
+        if native_json:
+            require('issued profiles bind private JSON owners without ambient selectors',
+                producer.get('native_json_installation') == json_composition
+                and backend.get('native_raw_core_json_intake') is True
+                and backend.get('json_environment_selectors') is False
+                and backend.get('private_json_owner_descriptor_sha256') ==
+                    json_composition['private_json_owner_descriptor_sha256']
+                and json_composition['owner_binding']['compiler_sha256'] ==
+                    composition['core_admission']['compiler_sha256'])
         report['issued_profiles']={'compiler':compiler,'backend':backend,'manifest':session.manifest}
         if generational:
             generation_selection = selection.module_selection if native_core else selection
@@ -329,6 +383,9 @@ def run(manifest, pin, output, *, native_core=False, generational=False):
             from hepta.hia_program import verify_program
             report['word_native_core_observations'] = core_observations(
                 session, admitted, built, verify_program(document), composition)
+        if native_json:
+            report['word_native_json_observations'] = json_observations(
+                session, admitted, built, verify_program(document), candidate, json_composition)
         denied=dict(session.arguments(candidate=candidate,backend_profile=session.backend,
             output_kind='shared',codegen={'kind':'canonical','lowering_profile':session.profiles['lowering']},
             verification_receipts=[admitted['verification_receipt']]))
@@ -365,14 +422,15 @@ def run(manifest, pin, output, *, native_core=False, generational=False):
             require(tool + ' remains unavailable to object-only module profile',
                     response['error']['code'] == 'E_HIA_MODULE_V9_PROFILE')
         report['complete_compiler'] = complete_compiler_case(client, inputs, output, producer,
-            composition=composition)
+            composition=composition, json_composition=json_composition)
         require('complete original compiler passes ordinary object import and native re-emission',
                 report['complete_compiler']['complete_compiler_object_emitted']
                 and report['complete_compiler']['fresh_worker_request_replay_equal'])
         selection.check()
         require('all current source pins unchanged', policy.digest(selected_policy.capture_sources()[0])==source_map_sha)
         report['tool_calls']=client.records
-        report['status']=('ACTUAL_INSTALLED_CURRENT_V9_GENERATION_NATIVE_CORE_WORKER_TOOL_PATH_PASS'
+        report['status']=('ACTUAL_INSTALLED_CURRENT_V9_GENERATION_NATIVE_JSON_CORE_WORKER_TOOL_PATH_PASS'
+            if native_json else 'ACTUAL_INSTALLED_CURRENT_V9_GENERATION_NATIVE_CORE_WORKER_TOOL_PATH_PASS'
             if native_core and generational else 'ACTUAL_INSTALLED_CURRENT_V9_MODULE_NATIVE_CORE_WORKER_TOOL_PATH_PASS'
             if native_core else 'ACTUAL_INSTALLED_CURRENT_V9_GENERATION_WORKER_TOOL_PATH_PASS'
             if generational else 'ACTUAL_INSTALLED_CURRENT_V9_MODULE_WORKER_TOOL_PATH_PASS')

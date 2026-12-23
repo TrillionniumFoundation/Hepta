@@ -50,6 +50,7 @@ CORE_ADMISSION_SOURCE_FILES = (
     "hia_json_source_positions.py",
     "hia_json_source_positions_native.py",
     "hia_loaded_source.py",
+    "hia_module_core_json_intake.py",
     "hia_native_admission_io.py",
     "hia_native_helpers.py",
     "hia_opcodes.py",

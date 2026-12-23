@@ -74,9 +74,18 @@ def read_artifact(path, *, allow_empty=False):
 
 
 def capture_sources():
-    from tools.build_hia_json_preflight import current_sources
-    expected = current_sources()
-    require(type(expected) is dict and 0 < len(expected) <= module.MAX_SOURCE_FILES
+    from tools.hia_selfhost_contract import CONTRACT_PATH, validated_snapshot
+    contract, expected = validated_snapshot()
+    source_identity = contract.get("source_identity") if type(contract) is dict else None
+    cold_files = source_identity.get("files") if type(source_identity) is dict else None
+    # The original bound counts source members. The one fixed generated
+    # contract is separately bound by the same validated snapshot and remains
+    # in the complete capture, final map and every source recheck below.
+    require(type(cold_files) is dict and CONTRACT_PATH not in cold_files
+        and 0 < len(cold_files) <= module.MAX_SOURCE_FILES
+        and type(expected) is dict and set(expected) == set(cold_files) | {CONTRACT_PATH}
+        and all(expected[name] == pin for name, pin in cold_files.items())
+        and helpers._digest(expected[CONTRACT_PATH])
         and set(module.source_paths()) <= set(expected) and CORE_SOURCE in expected,
         "complete current compiler and Core source inventory required")
     captures, files = [], {}
@@ -263,17 +272,20 @@ class ModuleV9CoreSelection:
         for item in self.sources:
             require(module._read(item.path, SOURCE_FILE_LIMIT) == item, "Core composition source changed")
 
-    def identity(self):
-        self.check()
+    def _identity_fields(self, module_identity):
         return deepcopy({"schema": SCHEMA, "profile": PROFILE, "manifest_sha256": self.sha256,
             "source_map_sha256": self.value["source_map_sha256"],
-            "module_installation": self.module_selection.identity(),
+            "module_installation": module_identity,
             "native_helpers_sha256": self.helper_sha256,
             "core_admission": {"schema": core.SCHEMA,
                 "manifest_sha256": self.value["files"]["core-admission.manifest.json"]["sha256"],
                 "source_sha256": CORE_SOURCE_SHA, "image_sha256": self.core_manifest["image_sha256"],
                 "compiler_sha256": module.COLD_IMAGE_SHA},
             "qualification": "development", "scope": composition_scope()})
+
+    def identity(self):
+        self.check()
+        return self._identity_fields(self.module_selection.identity())
 
 
 def validate_observation(observation, program, binding):
@@ -299,7 +311,9 @@ class ModuleV9CoreProducer(module.ModuleV9Producer):
 
     def __init__(self, manifest, manifest_sha256):
         self.composition = ModuleV9CoreSelection(manifest, manifest_sha256)
-        super().__init__(self.composition.module_path, self.composition.module_selection.sha256)
+        self.module_selection = self.composition.module_selection
+        module.SelfhostProducer.__init__(self, self.module_selection.base_path,
+                                        self.module_selection.value["compiler_manifest_sha256"])
         self.binding = None
         self.core_image = None
         self.owner = (os.getpid(), threading.get_ident())
@@ -316,6 +330,8 @@ class ModuleV9CoreProducer(module.ModuleV9Producer):
     def check_selection(self):
         require(self.owner == (os.getpid(), threading.get_ident()) and self.binding is not None,
                 "native Core composition belongs to its original process and thread")
+        require(self.module_selection is self.composition.module_selection,
+                "native Core composition child selection changed")
         self.composition.check()
         self.binding.check()
         require(self.binding.selections == {core.SELECTOR: str(self.composition.core_manifest_path)}
@@ -328,8 +344,16 @@ class ModuleV9CoreProducer(module.ModuleV9Producer):
             "current mapped HIA Core owner differs from the captured composition")
 
     def description(self):
+        # The composition owns this exact child selection. Assemble its pure
+        # fields once between complete source, package and mapped-owner checks;
+        # do not re-admit the same child separately for each nested identity.
         self.check_selection()
-        return {**super().description(), "native_core_installation": self.composition.identity()}
+        value = module.SelfhostProducer.description(self)
+        module_identity = self.module_selection._identity_fields()
+        value["module_installation"] = module_identity
+        value["native_core_installation"] = self.composition._identity_fields(module_identity)
+        self.check_selection()
+        return value
 
     def core_admission_evidence(self, program):
         self.check_selection()

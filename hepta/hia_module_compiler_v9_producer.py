@@ -476,12 +476,15 @@ class ModuleV9Selection:
         for item, limit in self.snapshots:
             require(_read(item.path, limit) == item, "current-module selection changed during use")
 
-    def identity(self):
-        self.check()
+    def _identity_fields(self):
         return deepcopy({"schema": SCHEMA, "profile": PROFILE, "manifest_sha256": self.sha256,
             "source_map_sha256": self.value["source_map_sha256"], "compiler_source_sha256": SOURCE_SHA,
             "linked_payload_sha256": PAYLOAD_SHA, "linked_image_sha256": IMAGE_SHA,
             "qualification": "development", "scope": installation_scope()})
+
+    def identity(self):
+        self.check()
+        return self._identity_fields()
 
 
 class ModuleV9Producer(SelfhostProducer):

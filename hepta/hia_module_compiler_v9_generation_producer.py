@@ -628,13 +628,16 @@ class ModuleV9GenerationSelection:
                       "checkout": self.checkout}) == self._metadata_preimage, "generation metadata changed")
         check_snapshots(self.snapshots)
 
-    def identity(self):
-        self.check()
+    def _identity_fields(self):
         return deepcopy({"schema": SCHEMA, "profile": PROFILE, "manifest_sha256": self.sha256,
             "source_map_sha256": self.value["source_map_sha256"], "compiler_source_sha256": module.SOURCE_SHA,
             "linked_payload_sha256": module.PAYLOAD_SHA, "linked_image_sha256": module.IMAGE_SHA,
             "baseline_module_manifest_sha256": self.baseline.sha256, "generation": self.generation,
             "qualification": "development", "scope": scope()})
+
+    def identity(self):
+        self.check()
+        return self._identity_fields()
 
 
 class ModuleV9GenerationProducer(module.ModuleV9Producer):

@@ -33,6 +33,25 @@ The unchanged linker materializes function names and call targets. Whole linked-
 
 The adapter infers interfaces from actual providers and returns an explicit new document. Subsequent linking validates that document again. Changing a provider's returned-loan origin from parameter 0 to parameter 1 is rejected when the consumer retains the old contract. Updating both declarations only succeeds if the actual linked program is also valid.
 
+## Core refusal origins
+
+When whole-Core admission rejects an identified linked function, the original
+Core error code, message and generated-function location are retained. Its
+location also carries `workspace_origin`: the captured input module and local
+function indexes/names, and a JSON path to the identified function, block,
+instruction or terminator. The join uses the actual materialization inventory
+and checker context, including explicit indexes where available. It does not
+parse generated `fN` spellings or diagnostic text to infer a source location.
+
+`workspace_origin.inputs` retains each distinct captured workspace representation
+in outermost-input-first order, with its schema, complete byte count and SHA-256.
+Typed and legacy adapters preserve both original UTF-8/CRLF input bytes and their
+intermediate JSON identities. `program_diagnostic` also exposes the outermost
+input's `source_sha256` and `source_bytes`. Unknown checker context is preserved
+without inventing a location. These are structured JSON paths; no assembly line,
+machine instruction span, load address or admission authority is granted.
+Successful linked Core, native artifacts and success receipts are unchanged.
+
 ## Targets and side effects
 
 This version supports only x86_64-unknown-linux-gnu. An interface must list supported targets and the caller must choose a target explicitly. Unsupported targets are rejected before native graph invocation or output publication.

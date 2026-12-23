@@ -23,6 +23,8 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generations tests.test_hia_module_compiler_v9_generation_installation tests.test_hia_module_mcp_generational tests.test_hia_module_mcp_catalog
       - name: Actual M3 native Core composition source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_core tests.test_hia_module_compiler_v9_core_producer
+      - name: Private M3 JSON and Core composition source controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_json
       - name: Frozen caller inventory controls without native execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory
       - name: Explicit six-owner same-call Core JSON positions source controls
@@ -351,6 +353,8 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_assembly_v2_cycle tests.test_hia_agent_checked_release
       - name: Scalar-call proof consumption and final publication deadline
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_scalar_call_proof
+      - name: Service-owned execution scratch
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_runner_storage
       - name: Replay scalar and modern resource optimization with actual Agent and native consumers
         run: >-
           python -B tools/run_hia_unittest_gate.py
