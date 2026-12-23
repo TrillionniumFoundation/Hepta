@@ -15,9 +15,9 @@ import time
 
 from .hia_core_module_graph_native import (
     MAX_BYTES, WORKSPACE_SCHEMA as LEGACY_WORKSPACE_SCHEMA,
-    NativeCoreModuleGraph, link_workspace as _link_legacy_workspace,
+    NativeCoreModuleGraph, _bind_workspace_input, link_workspace as _link_legacy_workspace,
 )
-from .hia_program import EFFECTS, TYPES, _ident, verify_program
+from .hia_program import EFFECTS, TYPES, HIAProgramRejected, _ident, verify_program
 from .hia_program_tools import bounded_json_wire, decode_json
 from .hia_schema import PRIMITIVE_SCHEMAS
 
@@ -230,10 +230,14 @@ class _GraphObservation:
 
 
 def _resolve(workspace, native, *, include_provenance=False):
-    document, _ = _freeze(workspace)
+    document, raw = _freeze(workspace)
     observation = _GraphObservation(native)
     options = {"include_provenance": True} if include_provenance else {}
-    checked, receipt = _link_legacy_workspace(document, native=observation, **options)
+    try:
+        checked, receipt = _link_legacy_workspace(document, native=observation, **options)
+    except HIAProgramRejected as error:
+        _bind_workspace_input(error, raw, document['schema'])
+        raise
     # The original linker has already checked every count, target index,
     # public export and result-header field and admitted the complete Core.
     _, nm, _, ni, *_ = struct.unpack_from("<10Q", observation.packet)
@@ -336,8 +340,12 @@ def link_module_workspace(workspace, *, native, target, include_provenance=False
     _require(type(include_provenance) is bool, "include_provenance must be a bool")
     _target(target)
     legacy, required, raw = _adapt_typed(workspace, target)
-    document, checked, graph, targets = _resolve(
-        legacy, native, include_provenance=include_provenance)
+    try:
+        document, checked, graph, targets = _resolve(
+            legacy, native, include_provenance=include_provenance)
+    except HIAProgramRejected as error:
+        _bind_workspace_input(error, raw, WORKSPACE_SCHEMA)
+        raise
     actual, bindings = _resolved_interfaces(document, checked, graph, targets, target)
     for declared, observed in zip(required, actual):
         for section in ("imports", "exports"):

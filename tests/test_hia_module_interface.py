@@ -24,6 +24,7 @@ from hepta.hia_module_interface import (
 )
 from hepta.hia_program_runtime import execute_program
 from hepta.hia_program import HIAProgramRejected
+from hepta.hia_diagnostics import program_diagnostic
 from tests.test_hia_core_module_graph_native import project
 from tests.test_hia_program import b, f, m, ret
 from tests.test_hia_returned_loan_interfaces import choose_loan
@@ -124,6 +125,141 @@ class NativeModuleInterfaceTests(unittest.TestCase):
     def typed(self, document=None):
         return adapt_workspace_interfaces(project() if document is None else document,
                                            native=self.native, target=TARGET)[0]
+
+    def test_core_refusal_retains_original_workspace_provider_and_instruction(self):
+        ordinary = project()
+        reordered = deepcopy(ordinary)
+        reordered["modules"].reverse()
+        collision = deepcopy(ordinary)
+        collision["modules"][0]["core"]["functions"][0]["name"] = "f1"
+        collision["modules"][0]["exports"] = ["f1"]
+        nonzero = deepcopy(ordinary)
+        extra = deepcopy(nonzero["modules"][1]["core"]["functions"][0])
+        extra["name"] = "unused"
+        nonzero["modules"][1]["core"]["functions"].insert(0, extra)
+        for label, document, module_index, function_index, linked_name in (
+                ("ordinary", ordinary, 1, 0, "f1"), ("reordered", reordered, 0, 0, "f0"),
+                ("public-name-collision", collision, 1, 0, "f2"),
+                ("nonzero-local-function", nonzero, 1, 1, "f2")):
+            typed = self.typed(document)
+            for value in (document, typed):
+                value["modules"][module_index]["core"]["functions"][function_index]["blocks"][0]["ops"][1]["out"][0]["type"] = "u64"
+            for route, value in (("legacy", document), ("typed", typed)):
+                raw = json.dumps(value, indent=2, ensure_ascii=False).replace("\n", "\r\n").encode()
+                for provenance in (False, True):
+                    options = {"include_provenance": True} if provenance else {}
+                    with self.subTest(case=label, route=route, provenance=provenance), self.assertRaises(HIAProgramRejected) as caught:
+                        if route == "legacy":
+                            legacy_link(raw, native=self.native, **options)
+                        else:
+                            link_module_workspace(raw, native=self.native, target=TARGET, **options)
+                    error = caught.exception
+                    self.assertEqual(error.code, "E_HIA_TYPE")
+                    context = deepcopy(error.location)
+                    origin = context.pop("workspace_origin")
+                    self.assertEqual(context, {"function": linked_name, "block": "entry",
+                                               "operation": 1, "kind": "instruction"})
+                    self.assertEqual((origin["module_index"], origin["module"], origin["function_index"], origin["function"]),
+                                     (module_index, "lib", function_index, "work"))
+                    self.assertEqual(origin["path"],
+                                     f"/modules/{module_index}/core/functions/{function_index}/blocks/0/ops/1")
+                    self.assertEqual(origin["kind"], "instruction")
+                    self.assertFalse(origin["mapping_grants_admission"])
+                    self.assertEqual(origin["inputs"][0], {"schema": value["schema"],
+                                                          "sha256": sha256(raw).hexdigest(), "bytes": len(raw)})
+                    diagnostic = program_diagnostic(error)
+                    self.assertEqual(diagnostic["source_sha256"], sha256(raw).hexdigest())
+                    self.assertEqual(diagnostic["source_bytes"], len(raw))
+                    self.assertIsNone(diagnostic["span"])
+                    diagnostic["core_location"]["workspace_origin"]["inputs"].clear()
+                    self.assertTrue(error.location["workspace_origin"]["inputs"])
+
+    def test_refusal_preserves_original_utf8_and_each_actual_adapter_input(self):
+        legacy = project()
+        typed = self.typed(legacy)
+        for value in (legacy, typed):
+            value["modules"][1]["core"]["functions"][0]["blocks"][0]["ops"][0]["attrs"]["value"] = "汉"
+        utf8 = json.dumps(legacy, ensure_ascii=False, sort_keys=True,
+                          separators=(",", ":")).encode()
+        ascii_wire = json.dumps(legacy, ensure_ascii=True, sort_keys=True,
+                                separators=(",", ":")).encode()
+        self.assertNotEqual(utf8, ascii_wire)
+        def identity(raw, schema):
+            return {"schema": schema, "sha256": sha256(raw).hexdigest(), "bytes": len(raw)}
+        for route, source in (("legacy", legacy), ("adapter", legacy), ("typed", typed)):
+            raw = json.dumps(source, indent=2, ensure_ascii=False).replace("\n", "\r\n").encode()
+            for provenance in ((False,) if route == "adapter" else (False, True)):
+                options = {"include_provenance": True} if provenance else {}
+                with self.subTest(route=route, provenance=provenance), self.assertRaises(HIAProgramRejected) as caught:
+                    if route == "legacy":
+                        legacy_link(raw, native=self.native, **options)
+                    elif route == "adapter":
+                        adapt_workspace_interfaces(raw, native=self.native, target=TARGET)
+                    else:
+                        link_module_workspace(raw, native=self.native, target=TARGET, **options)
+                expected = [identity(raw, source["schema"])]
+                if route == "typed":
+                    expected.append(identity(utf8, legacy["schema"]))
+                if route != "legacy":
+                    expected.append(identity(ascii_wire, legacy["schema"]))
+                origin = caught.exception.location["workspace_origin"]
+                self.assertEqual(origin["inputs"], expected)
+                self.assertEqual(origin["path"], "/modules/1/core/functions/0/blocks/0/ops/0")
+                self.assertEqual(program_diagnostic(caught.exception)["source_sha256"], sha256(raw).hexdigest())
+
+    def test_refusal_origin_uses_the_detached_input_before_native_callback_mutation(self):
+        original_run = self.native.run
+        for provenance in (False, True):
+            document = project()
+            document["modules"][1]["core"]["functions"][0]["blocks"][0]["ops"][1]["out"][0]["type"] = "u64"
+            captured = json.dumps(document, ensure_ascii=True, sort_keys=True,
+                                  separators=(",", ":")).encode()
+            def mutate_caller(packet):
+                result = original_run(packet)
+                document["modules"][1]["core"]["module"] = "changed_after_capture"
+                document["modules"][1]["core"]["functions"][0]["name"] = "changed_after_capture"
+                return result
+            options = {"include_provenance": True} if provenance else {}
+            with self.subTest(provenance=provenance), patch.object(self.native, "run", side_effect=mutate_caller) as observed:
+                with self.assertRaises(HIAProgramRejected) as caught:
+                    legacy_link(document, native=self.native, **options)
+            self.assertEqual(observed.call_count, 1)
+            origin = caught.exception.location["workspace_origin"]
+            self.assertEqual((origin["module"], origin["function"]), ("lib", "work"))
+            self.assertEqual(origin["inputs"][0]["sha256"], sha256(captured).hexdigest())
+            self.assertEqual(caught.exception.source_sha256, sha256(captured).hexdigest())
+
+    def test_refusal_origin_keeps_earlier_shape_failure_before_later_instruction(self):
+        document = project()
+        document["modules"].reverse()
+        document["modules"][0]["core"]["functions"][0]["blocks"][0]["ops"][1]["out"][0]["type"] = "u64"
+        document["modules"][1]["core"]["functions"][0]["params"][0]["type"] = "invalid_type"
+        for provenance in (False, True):
+            options = {"include_provenance": True} if provenance else {}
+            with self.subTest(provenance=provenance), self.assertRaises(HIAProgramRejected) as caught:
+                legacy_link(document, native=self.native, **options)
+            self.assertEqual(caught.exception.code, "E_HIA_TYPE")
+            origin = caught.exception.location["workspace_origin"]
+            self.assertEqual((origin["module"], origin["function"]), ("app", "work"))
+            self.assertEqual(origin["path"], "/modules/1/core/functions/0")
+            self.assertEqual(origin["kind"], "function")
+
+    def test_refusal_origin_does_not_guess_from_text_or_invalid_checker_index(self):
+        for context in (None, {"function": "missing"},
+                        {"function": "work", "function_index": 1},
+                        {"function": "work", "function_index": True}):
+            for provenance in (False, True):
+                error = HIAProgramRejected("lib.work f1 mentioned only in refusal text", "E_HIA_TYPE",
+                                           location=context)
+                options = {"include_provenance": True} if provenance else {}
+                with self.subTest(context=context, provenance=provenance), patch(
+                        "hepta.hia_core_module_graph_native.verify_program", side_effect=error):
+                    with self.assertRaises(HIAProgramRejected) as caught:
+                        legacy_link(project(), native=self.native, **options)
+                self.assertIs(caught.exception, error)
+                self.assertEqual(error.location, context)
+                self.assertNotIn("source_sha256", program_diagnostic(error))
+
 
     def test_adapter_is_deterministic_preserves_old_wire_and_actual_linked_core(self):
         original = project(increment=7)

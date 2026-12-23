@@ -12,7 +12,7 @@ from hashlib import sha256
 from pathlib import Path
 import struct
 from .hia_json_preflight_native import NativeHiaJsonImage, _installed_json_image
-from .hia_program import verify_program
+from .hia_program import HIAProgramRejected, verify_program
 from .hia_program_tools import bounded_json_wire, decode_json
 from .hia_schema import PRIMITIVE_SCHEMAS
 
@@ -152,6 +152,68 @@ def _materialize_with_origins(definitions, function_origins, linked_names):
 def installed_module_graph(path):
     return _installed_json_image(path, SOURCE, SCHEMA, NativeCoreModuleGraph)
 
+
+def _bind_workspace_input(error, raw, schema):
+    """Retain each captured workspace input; these positions grant no admission."""
+    context = error.location
+    origin = context.get('workspace_origin') if type(context) is dict else None
+    if type(origin) is not dict or type(origin.get('inputs')) is not list:
+        return
+    identity = {'schema': schema, 'sha256': sha256(raw).hexdigest(), 'bytes': len(raw)}
+    if not origin['inputs'] or origin['inputs'][0] != identity:
+        origin['inputs'].insert(0, identity)
+    error.source_sha256, error.source_bytes = identity['sha256'], identity['bytes']
+
+
+def _locate_workspace_refusal(error, doc, raw, linked_names):
+    """Join an actual checker context to the captured source inventory."""
+    context = error.location
+    if type(context) is not dict or type(context.get('function')) is not str:
+        return
+    if 'function_index' in context:
+        index = context['function_index']
+        if type(index) is not int or not 0 <= index < len(linked_names) or linked_names[index] != context['function']:
+            return
+    else:
+        matches = [i for i, name in enumerate(linked_names) if name == context['function']]
+        if len(matches) != 1:
+            return
+        index = matches[0]
+    offset = 0
+    for module_index, module in enumerate(doc['modules']):
+        functions = module['core']['functions']
+        if index < offset + len(functions):
+            function_index = index - offset
+            function = functions[function_index]
+            break
+        offset += len(functions)
+    else:
+        return
+    path = '/modules/' + str(module_index) + '/core/functions/' + str(function_index)
+    origin = {'module_index': module_index, 'module': module['core']['module'],
+              'function_index': function_index, 'function': function['name'],
+              'path': path, 'kind': 'function', 'inputs': [], 'mapping_grants_admission': False}
+    blocks = function['blocks']
+    if 'block_index' in context:
+        block_index = context['block_index']
+        matches = ([block_index] if type(block_index) is int and 0 <= block_index < len(blocks)
+                   and blocks[block_index].get('id') == context.get('block') else [])
+    else:
+        matches = [i for i, block in enumerate(blocks) if block.get('id') == context.get('block')]
+    if len(matches) == 1 and 'block' in context:
+        block_index = matches[0]
+        block = blocks[block_index]
+        path += '/blocks/' + str(block_index)
+        origin.update(path=path, kind='block')
+        operation = context.get('operation')
+        if context.get('kind') == 'instruction' and type(operation) is int and 0 <= operation < len(block['ops']):
+            origin.update(path=path + '/ops/' + str(operation), kind='instruction')
+        elif context.get('kind') == 'terminator' and 'term' in block:
+            origin.update(path=path + '/term', kind='terminator')
+    error.location = {**context, 'workspace_origin': origin}
+    _bind_workspace_input(error, raw, doc['schema'])
+
+
 def link_workspace(document, *, native, include_provenance=False):
     """Compose every declared function, resolving names only through HIA.
 
@@ -222,7 +284,11 @@ def link_workspace(document, *, native, include_provenance=False):
             })
     public = [linked_names[t] for t in public_indexes]
     candidate = {'schema': doc['modules'][0]['core']['schema'], 'module': 'core_workspace', 'functions': linked, 'exports': public}
-    verified = verify_program(candidate)
+    try:
+        verified = verify_program(candidate)
+    except HIAProgramRejected as error:
+        _locate_workspace_refusal(error, doc, source_raw, linked_names)
+        raise
     receipt = {
         'schema': 'hepta.hia.core-workspace-link.v1', 'status': 'VERIFIED_UNPUBLISHED',
         'workspace_sha256': sha256(source_raw).hexdigest(), 'linked_core_sha256': verified.sha256,
