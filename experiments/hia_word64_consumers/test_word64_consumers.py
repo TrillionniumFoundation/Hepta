@@ -89,6 +89,64 @@ class Word64Sources(unittest.TestCase):
         self.assertEqual(protocol.TYPES, original.TYPES)
         self.assertEqual(protocol.EFFECTS, original.EFFECTS)
 
+    def test_word64_protocol_legacy_path_exports_the_same_package_objects(self):
+        from hepta import hia_word64_workspace_protocol as shared
+        legacy = w.sibling("word64_workspace_protocol")
+        self.assertEqual(Path(shared.__file__).resolve(), ROOT / "hepta/hia_word64_workspace_protocol.py")
+        self.assertEqual(Path(legacy.__file__).resolve(), HERE / "word64_workspace_protocol.py")
+        names = (
+            'deepcopy', 'dataclass', 'sha256', 'json',
+            're', 'struct', 'encode_workspace', 'RESULT',
+            'NONE', 'verify_program', 'PROFILE', 'INPUT_SCHEMA',
+            'CORE_SCHEMAS', 'MAX_WORKSPACE_BYTES', 'MAX_MODULES', 'MAX_FUNCTION_RECORDS',
+            'MAX_IMPORTS', 'MAX_EXPORTS', 'MAX_BLOCKS', 'MAX_OPERATIONS',
+            'MAX_FUNCTION_BLOCKS', 'MAX_PARAMETERS', 'MAX_FUNCTION_SSA', 'TYPES',
+            'EFFECTS', 'IDENT', 'PUBLIC_IDENT', 'WorkspaceRejected',
+            'require', 'wire', 'digest', 'name',
+            'parameters', 'function_budget', 'WorkspaceCapture', 'ModuleInput',
+            'WorkspacePlan', 'capture_workspace', 'bind_graph_result',
+        )
+        for name in names:
+            with self.subTest(name=name):
+                self.assertIs(getattr(legacy, name), getattr(shared, name))
+        for name in ("WorkspaceRejected", "WorkspaceCapture", "ModuleInput", "WorkspacePlan",
+                     "capture_workspace", "bind_graph_result"):
+            self.assertEqual(getattr(shared, name).__module__, "hepta.hia_word64_workspace_protocol")
+
+    def test_original_generator_binds_the_shared_package_protocol(self):
+        generator = w.sibling("generate_word64_workspace")
+        raw = (ROOT / generator.PACKAGE_PROTOCOL_PATH).read_bytes()
+        self.assertEqual(generator.package_protocol_source(), raw)
+        metadata = a.document(generator.documents()["word64_workspace_sources.json"])
+        self.assertEqual(metadata["package_protocol"], {
+            "path": "hepta/hia_word64_workspace_protocol.py",
+            "bytes": len(raw), "sha256": a.digest(raw)})
+        self.assertEqual(metadata["native_calls"], 0)
+        self.assertIs(metadata["default_profile_changed"], False)
+        self.assertIs(metadata["original_capacities_and_owner_budgets_changed"], False)
+
+    def test_shared_protocol_has_no_experiment_owner_or_native_dispatch(self):
+        import ast
+        raw = (ROOT / "hepta/hia_word64_workspace_protocol.py").read_text()
+        tree = ast.parse(raw)
+        self.assertEqual({node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}, {
+            "__future__", "copy", "dataclasses", "hashlib",
+            "hepta.hia_core_module_graph_native", "hepta.hia_program"})
+        self.assertEqual({alias.name for node in ast.walk(tree) if isinstance(node, ast.Import)
+                          for alias in node.names}, {"json", "re", "struct"})
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+                self.assertNotIn(node.func.attr, {
+                    "Popen", "exec_module", "load_library", "invoke", "emit_module", "link"})
+        binding = next(node for node in tree.body
+                       if isinstance(node, ast.FunctionDef) and node.name == "bind_graph_result")
+        calls = [node for node in ast.walk(binding) if isinstance(node, ast.Call)
+                 and isinstance(node.func, ast.Name)]
+        core = [node.lineno for node in calls if node.func.id == "verify_program"]
+        module = [node.lineno for node in calls if node.func.id == "ModuleInput"]
+        self.assertEqual(len(core), 1)
+        self.assertTrue(module and max(core) < min(module))
+
     def emitted(self, operation, version=9, phase=2):
         output = _Owner(1, bytearray(b"\xa5" * 256))
         workspace = _Owner(2, bytearray(1 << 20))

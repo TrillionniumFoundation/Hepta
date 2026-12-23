@@ -22,6 +22,28 @@ BASELINES = {
     "run_consumer.py": "1618c33e8b2639b6492d50f9cec2dfca6d043ac81c4d11eda30e2907babbce02",
 }
 HEADER = "# Derived by generate_word64_workspace.py; complete original checks retained.\n"
+PACKAGE_PROTOCOL_PATH = 'hepta/hia_word64_workspace_protocol.py'
+PROTOCOL_FACADE = '''"""Legacy experiment path for the package-owned word64 protocol.
+
+All original names refer to the same package objects. This module selects no
+native owner and grants no installed or MCP admission. Function and class
+__module__ names the package; this adapter keeps the experiment __file__.
+"""
+from __future__ import annotations
+
+from hepta.hia_word64_workspace_protocol import (
+    deepcopy, dataclass, sha256, json,
+    re, struct, encode_workspace, RESULT,
+    NONE, verify_program, PROFILE, INPUT_SCHEMA,
+    CORE_SCHEMAS, MAX_WORKSPACE_BYTES, MAX_MODULES, MAX_FUNCTION_RECORDS,
+    MAX_IMPORTS, MAX_EXPORTS, MAX_BLOCKS, MAX_OPERATIONS,
+    MAX_FUNCTION_BLOCKS, MAX_PARAMETERS, MAX_FUNCTION_SSA, TYPES,
+    EFFECTS, IDENT, PUBLIC_IDENT, WorkspaceRejected,
+    require, wire, digest, name,
+    parameters, function_budget, WorkspaceCapture, ModuleInput,
+    WorkspacePlan, capture_workspace, bind_graph_result,
+)
+'''
 
 
 def exact(source, before, after):
@@ -37,7 +59,7 @@ def baseline(name):
     return raw.decode()
 
 
-def documents():
+def package_protocol_source():
     protocol = baseline("bool_workspace_protocol.py")
     protocol = exact(protocol, 'PROFILE = "hia.explicit-recursive-bool-workspace.v1-linux-x86_64-development"',
         'PROFILE = "hia.explicit-recursive-bool-word64-workspace.v1-linux-x86_64-development"')
@@ -52,6 +74,11 @@ def documents():
         'verify_program({"schema": doc["modules"][0]["core"]["schema"], "module": "module_workspace_v5",')
     protocol = exact(protocol, '"hepta.audit.explicit-recursive-bool-workspace-binding.v1"',
         '"hepta.audit.explicit-recursive-bool-word64-workspace-binding.v1"')
+    return (HEADER + protocol).encode()
+
+
+def documents():
+    protocol = package_protocol_source()
     pipeline = exact(baseline("bool_pipeline.py"), "from .bool_workspace_protocol import ",
                      "from .word64_workspace_protocol import ")
     partition = exact(baseline("bool_consumer_partition.py"),
@@ -86,7 +113,7 @@ def documents():
     workspace, facts = partition_document(core, namespace=namespace, parts=parts)
     return wire(workspace), wire(facts)
 '''
-    result = {"word64_workspace_protocol.py": HEADER + protocol,
+    result = {"word64_workspace_protocol.py": HEADER + PROTOCOL_FACADE,
         "word64_pipeline.py": HEADER + pipeline, "word64_consumer_partition.py": HEADER + partition,
         "word64_products.py": HEADER + products, "word64_partition_binding.py": HEADER + binding}
     for name, source in result.items():
@@ -95,6 +122,8 @@ def documents():
         "original_sources_sha256": {BASE + name: value for name, value in BASELINES.items()},
         "derived_sources": {name: {"bytes": len(source.encode()), "sha256": sha256(source.encode()).hexdigest()}
                             for name, source in result.items()},
+        "package_protocol": {"path": PACKAGE_PROTOCOL_PATH, "bytes": len(protocol),
+                             "sha256": sha256(protocol).hexdigest()},
         "accepted_uniform_Core_schemas": ["hepta.hia.program.v8", "hepta.hia.program.v9"],
         "schema_promotions": False, "function_CFG_operation_changes": False,
         "whole_Core_admission_retained": True, "native_graph_binding_changed": False,
@@ -110,15 +139,18 @@ def main():
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     values = documents()
-    for name, raw in values.items():
-        path = HERE / name
+    package_raw = package_protocol_source()
+    outputs = [(ROOT / PACKAGE_PROTOCOL_PATH, package_raw)]
+    outputs.extend((HERE / name, raw) for name, raw in values.items())
+    for path, raw in outputs:
         if args.check:
             if path.read_bytes() != raw:
-                raise ValueError("derived word64 source differs: " + name)
+                raise ValueError("derived word64 source differs: " + str(path.relative_to(ROOT)))
         else:
             path.write_bytes(raw)
     print(json.dumps({"status": "WORD64_WORKSPACE_SOURCE_CHECKED" if args.check else "WORD64_WORKSPACE_SOURCE_GENERATED",
-                     "files": {name: sha256(raw).hexdigest() for name, raw in values.items()}}, sort_keys=True))
+                     "files": {**{name: sha256(raw).hexdigest() for name, raw in values.items()},
+                               PACKAGE_PROTOCOL_PATH: sha256(package_raw).hexdigest()}}, sort_keys=True))
 
 
 if __name__ == "__main__":
