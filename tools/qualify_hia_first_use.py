@@ -124,30 +124,61 @@ def check_registration(root):
 
 
 def capture(service, root, value):
-    queue, seen = [value], set()
+    # Discovery includes request templates whose literal references are
+    # explicitly unissued. Only the service's exact issued examples resource
+    # can give those literals that meaning; a caller's copied schema/flags or
+    # a matching digest cannot grant the same exception.
+    queue, seen, expanded = [(value, False)], set(), set()
+    reference_fields = {"id", "sha256", "uri"}
     while queue:
-        item = queue.pop()
+        item, example_literals = queue.pop()
         if type(item) is dict:
-            if set(item) == {"id", "sha256", "uri"} and type(item["uri"]) is str and item["uri"].startswith("hia://artifacts/"):
-                if item["sha256"] in seen:
+            # JSON Schema properties also have id/sha256/uri keys, but their
+            # values are schemas, not literal references. Retain malformed
+            # literal references for the store's exact identity/field checks.
+            reference = (reference_fields <= set(item)
+                and any(type(item[field]) is str for field in reference_fields))
+            reference = reference or (type(item.get("uri")) is str
+                and item["uri"].startswith("hia://artifacts/"))
+            if reference:
+                if (example_literals and set(item) == reference_fields
+                        and type(item["id"]) is str
+                        and re.fullmatch(r"unissued-example-[A-Za-z0-9][A-Za-z0-9_-]{0,63}", item["id"])
+                        and item["sha256"] == "0" * 64
+                        and item["uri"] == "hia://artifacts/" + item["id"]):
                     continue
-                data, _metadata = service.store.get(item)
+                # Authenticate every reference and its current bytes before
+                # content deduplication. A foreign id/uri must not borrow a
+                # digest that another issued reference has already visited.
+                example_resource = item == service.resources["verification_examples"]
+                data, _metadata = service.store.get(item, kind="discovery" if example_resource else None)
                 require(len(data) <= MAX_BYTES, "artifact capture limit exceeded")
+                expansion = (item["sha256"], example_resource)
+                if expansion in expanded:
+                    continue
                 target = root / "objects" / item["sha256"]
                 if target.exists():
                     require(_read_regular(target, MAX_BYTES) == data, "captured artifact changed")
                 else:
                     put(target, data)
                 seen.add(item["sha256"])
+                expanded.add(expansion)
                 if data.startswith((b"{", b"[")):
                     try:
-                        queue.append(decode_data(data))
+                        document = decode_data(data)
                     except (ValueError, UnicodeError):
                         pass
+                    else:
+                        examples = (example_resource and type(document) is dict
+                            and document.get("schema") == "hepta.hia.agent.verification-request-examples.v1"
+                            and document.get("tool") == "hia_verify"
+                            and document.get("example_references_issued") is False
+                            and document.get("execution_authority_granted") is False)
+                        queue.append((document, examples))
             else:
-                queue.extend(item.values())
+                queue.extend((child, example_literals) for child in item.values())
         elif type(item) is list:
-            queue.extend(item)
+            queue.extend((child, example_literals) for child in item)
         require(len(seen) <= 4096 and len(queue) <= 65536, "artifact graph bound exceeded")
     return sorted(seen)
 

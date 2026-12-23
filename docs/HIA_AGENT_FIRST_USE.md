@@ -83,6 +83,15 @@ operation interval remain in the trial, including failed attempts. File locks
 serialize the broker. Repeated domain calls still preserve their actual new
 observations; the underlying request key keeps the domain idempotency semantics.
 
+The broker retains the issued verification-example document exactly as returned.
+Its explicitly unissued `unissued-example-*` references with zero digests remain
+literal request templates inside that exact discovery resource; they are not
+artifacts to retrieve. Real references in the document, including its tool
+catalog, are still resolved and checked. Copying the document or its marker
+fields into an input artifact does not grant this exception. Every real artifact
+reference and its current bytes are checked before deduplicating captured
+content, so a foreign identity cannot borrow an already captured digest.
+
 A frozen allowance limits the number of dispatched calls and elapsed time from
 the first broker invocation. The elapsed interval includes gaps between tool
 calls, including Agent reasoning after the first call. Initial model startup and
@@ -116,7 +125,10 @@ oracle before the learner sees it.
 executes a real artifact, checks all 256 inputs and still requires `HOLD` and
 unknown model usage. Other controls reject changed inputs, foreign request keys,
 pending invocations, exhausted call budgets, modified sealed responses and
-post-judgement dispatch. These are harness checks, never model success counts.
+post-judgement dispatch. Discovery controls exercise every actual `hia_describe`
+section and read back the original example document; capture controls reject
+foreign or malformed references sharing a known digest, copied template markers
+and corrupted artifact bytes. These are harness checks, never model success counts.
 
 ## Shared fresh-session runner and input recovery
 
