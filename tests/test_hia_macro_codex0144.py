@@ -408,5 +408,126 @@ class CurrentOwnershipTests(unittest.TestCase):
 
 
 
+
+class PreparationDirectoryControls(unittest.TestCase):
+    """Real directory transitions; external CLI metadata is an authored fixture."""
+
+    def setUp(self):
+        import contextlib
+        from types import SimpleNamespace
+        from tools import prepare_hia_macro_codex0144 as prep
+        from tools.hia_agent_codex_transport import identity as actual_identity
+        self.prep = prep
+        self.temporary = tempfile.TemporaryDirectory(prefix="hia-current-preparation-")
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name).resolve()
+        self.metadata, self.campaign = self.root / "metadata", self.root / "campaign"
+        self.cli = self.root / "codex"
+        self.configured = self.root / "selected.toml"
+        self.configured.write_text('model = "gpt-6.1-sol"\nmodel_reasoning_effort = "xhigh"\nmodel_provider = "openai"\n')
+        self.stack = contextlib.ExitStack()
+        self.addCleanup(self.stack.close)
+        def native_identity(path):
+            path = Path(path)
+            if path == self.cli:
+                return {"path": str(path), "sha256": a.CLI_SHA256, "bytes": a.CLI_BYTES}
+            if path == self.cli.with_name("codex-code-mode-host"):
+                return {"path": str(path), "sha256": a.HOST_SHA256, "bytes": a.HOST_BYTES}
+            return actual_identity(path)
+        def metadata_command(argv, *, stdout, stderr, **kwargs):
+            raw = b"codex-cli 0.144.1\n" if argv[-1] == "--version" else FEATURES.read_bytes()
+            stdout.write(raw)
+            return SimpleNamespace(returncode=0)
+        self.stack.enter_context(patch.object(prep.platform, "machine", return_value="x86_64"))
+        self.stack.enter_context(patch.object(prep.sys, "platform", "linux"))
+        self.stack.enter_context(patch.object(prep, "identity", side_effect=native_identity))
+        self.stack.enter_context(patch.object(p, "identity", side_effect=native_identity))
+        self.run = self.stack.enter_context(patch.object(prep.subprocess, "run", side_effect=metadata_command))
+
+    def prepare(self, metadata=None, campaign=None):
+        return self.prep.prepare(metadata or self.metadata, self.cli,
+            campaign_root=campaign or self.campaign, model=a.MODEL, reasoning_effort=a.EFFORT,
+            task_ids=["task"], configured_model_file=self.configured)
+
+    def test_metadata_then_original_evidence_and_current_matrix_binding_without_directory_mock(self):
+        from tools import hia_macro_preproposal as boundary
+        from tools.qualify_hia_macro_campaign import Evidence
+        result = self.prepare()
+        self.assertEqual(result["model_calls"], 0)
+        self.assertFalse(self.campaign.exists())
+        binding_value = json.loads((self.metadata / "binding.json").read_bytes())
+        self.assertEqual(binding_value["configuration"]["campaign_root"], str(self.campaign))
+        evidence = Evidence(self.campaign)
+        provider = boundary.select_provider(binding_value["launcher"]["path"], a.MODEL,
+            binding_value, "codex-0.144.1")
+        self.assertEqual(boundary.provider_output_path(provider, {"task": {"id": "task"}},
+            {"generation": 1}, "ordinary", evidence), self.campaign / "provider-task-ordinary-1")
+        self.assertEqual(Path(binding_value["launcher"]["path"]).parent, self.metadata)
+        self.assertTrue(result["metadata_and_campaign_disjoint"])
+        self.assertFalse(result["future_campaign_created"])
+        for child in self.metadata.iterdir():
+            self.assertEqual(child.lstat().st_nlink, 1)
+            self.assertFalse(child.is_symlink())
+        with self.assertRaises(FileExistsError):
+            Evidence(self.campaign)
+        calls = self.run.call_count
+        with self.assertRaises(ValueError):
+            self.prepare(metadata=self.root / "metadata-again")
+        self.assertEqual(self.run.call_count, calls)
+
+    def test_same_future_and_metadata_directory_refused_before_metadata_commands(self):
+        with self.assertRaises(ValueError):
+            self.prepare(campaign=self.metadata)
+        self.run.assert_not_called()
+        self.assertFalse(self.metadata.exists())
+
+    def test_nested_metadata_and_future_directories_refused(self):
+        for metadata, campaign in ((self.metadata, self.metadata / "campaign"),
+                                   (self.campaign / "metadata", self.campaign)):
+            with self.subTest(metadata=metadata, campaign=campaign), self.assertRaises(ValueError):
+                self.prepare(metadata=metadata, campaign=campaign)
+        self.run.assert_not_called()
+
+    def test_existing_campaign_and_existing_metadata_are_not_resume_paths(self):
+        self.campaign.mkdir()
+        with self.assertRaises(ValueError):
+            self.prepare()
+        self.metadata.mkdir()
+        with self.assertRaises(ValueError):
+            self.prepare(campaign=self.root / "another-campaign")
+        self.run.assert_not_called()
+
+    def test_both_roots_keep_original_non_project_boundary(self):
+        project = self.root / "project"
+        project.mkdir()
+        (project / ".git").mkdir()
+        for metadata, campaign in ((project / "metadata", self.campaign),
+                                   (self.metadata, project / "campaign")):
+            with self.subTest(metadata=metadata, campaign=campaign), self.assertRaises(ValueError):
+                self.prepare(metadata=metadata, campaign=campaign)
+        self.run.assert_not_called()
+
+    def test_noncanonical_or_symlinked_physical_parent_refused(self):
+        alias = self.root / "alias"
+        alias.symlink_to(self.root, target_is_directory=True)
+        for campaign in (Path("relative-campaign"), self.root / "unused" / ".." / "campaign",
+                         alias / "campaign"):
+            with self.subTest(campaign=campaign), self.assertRaises(ValueError):
+                self.prepare(campaign=campaign)
+        self.run.assert_not_called()
+
+    def test_preparation_cli_requires_explicit_future_campaign(self):
+        import contextlib
+        import io
+        argv = ["prepare", "--output", str(self.metadata), "--cli", str(self.cli),
+            "--configured-model-file", str(self.configured), "--model", a.MODEL,
+            "--reasoning-effort", a.EFFORT, "--task-id", "task"]
+        with patch.object(sys, "argv", argv), contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as failure:
+                self.prep.main()
+        self.assertEqual(failure.exception.code, 2)
+        self.run.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -195,3 +195,26 @@ preparation and pre-proposal sources plus the reused transport, parser, request
 helpers and transport-limits document. It checks the same bytes before dispatch
 and after the original attempt. Source drift freezes later attempts and keeps
 spent known costs; this consistency check is not publisher authentication.
+
+## Metadata preparation and the first campaign
+
+The metadata output and future campaign are separate physical directories. Both
+must initially be absent, absolute and canonical, with existing parents and no
+Git ancestor. Neither may contain the other. Symlinked parent aliases and
+pre-existing roots are rejected before CLI metadata commands.
+
+Use `prepare_hia_macro_codex0144.py --output <new-metadata> --campaign-root
+<new-campaign>` with the existing explicit CLI/model/effort/task arguments.
+Preparation writes the single-link launcher and binding beneath the metadata
+root and leaves the future campaign absent. The original
+`hia_macro_preproposal.py ordinary --output <new-campaign>` entry then creates
+that campaign through the unchanged new-only `Evidence` owner, using
+`--launcher-binding <new-metadata>/binding.json` and the launcher path from that
+binding. Its existing matrix check binds the evidence root to the separately
+declared campaign. The metadata root is never removed or repurposed.
+
+Repeating preparation against an existing metadata or campaign root is refused.
+Repeating the original preproposal output is also refused by `Evidence`; there
+is no resume, replacement owner or automatic model retry. A successful
+metadata-plus-stop control is zero-model evidence only. It cannot establish
+provider authentication, model usage, a successful proposal or NDU benefit.

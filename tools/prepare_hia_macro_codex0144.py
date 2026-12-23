@@ -29,16 +29,36 @@ def write_new(path, raw, mode=0o600):
         os.fsync(stream.fileno())
 
 
-def prepare(output, cli, *, model, reasoning_effort, task_ids, configured_model_file):
+def preparation_roots(output, campaign_root):
+    """Separate metadata from the original new-only Evidence root.
+
+    Both paths are absent and canonical at admission. They are disjoint;
+    Evidence remains the campaign's sole creator. This is not a resume route.
+    """
+    output, campaign_root = Path(output), Path(campaign_root)
+    for name, path in (("metadata", output), ("campaign", campaign_root)):
+        if (not path.is_absolute() or ".." in path.parts
+                or path != path.resolve(strict=False) or os.path.lexists(path)
+                or not path.parent.is_dir()):
+            raise ValueError("new canonical absolute " + name + " root and existing physical parent required")
+        if any((parent / ".git").exists()
+                for parent in (path.parent, *path.parent.parents)):
+            raise ValueError("provider metadata or evidence cannot be placed beneath a project")
+    if (output == campaign_root or output in campaign_root.parents
+            or campaign_root in output.parents):
+        raise ValueError("metadata and future campaign roots must be physically disjoint")
+    return output, campaign_root
+
+
+def prepare(output, cli, *, campaign_root, model, reasoning_effort, task_ids, configured_model_file):
     if sys.platform != "linux" or platform.machine() != "x86_64" or not hasattr(os, "WNOWAIT"):
         raise ValueError("same-host Linux x86_64 owned transport is required")
     if model != adapter.MODEL or reasoning_effort != adapter.EFFORT:
         raise ValueError("the explicitly registered configured model/effort differs")
-    output, cli = Path(output), Path(cli)
-    if not output.is_absolute() or output.exists() or not cli.is_absolute():
-        raise ValueError("a new absolute campaign root and existing absolute native CLI are required")
-    if any((p / ".git").exists() for p in (output.parent, *output.parent.parents)):
-        raise ValueError("provider evidence cannot be placed beneath a project")
+    output, campaign_root = preparation_roots(output, campaign_root)
+    cli = Path(cli)
+    if not cli.is_absolute():
+        raise ValueError("existing absolute native CLI required")
     cli_info = identity(cli)
     host_info = identity(cli.with_name("codex-code-mode-host"))
     if (cli_info["sha256"] != adapter.CLI_SHA256 or cli_info["bytes"] != adapter.CLI_BYTES
@@ -66,7 +86,7 @@ def prepare(output, cli, *, model, reasoning_effort, task_ids, configured_model_
     config = {
         "schema": adapter.CONFIG_SCHEMA, "profile": adapter.PROFILE,
         "official_source_commit": adapter.SOURCE_COMMIT,
-        "campaign_root": str(output), "task_ids": task_ids,
+        "campaign_root": str(campaign_root), "task_ids": task_ids,
         "model": model, "reasoning_effort": reasoning_effort,
         "real_cli": cli_info, "host_dependency_identity": host_info,
         "disabled_features": list(adapter.DISABLED_FEATURES),
@@ -117,6 +137,8 @@ def prepare(output, cli, *, model, reasoning_effort, task_ids, configured_model_
     write_new(output / "binding.json", encoded(binding) + b"\n")
     result = {"schema": "hepta.hia.codex-0.144.1-preparation.v1",
         "status": "PREPARED_METADATA_ONLY", "profile": adapter.PROFILE, "model_calls": 0,
+        "metadata_root": str(output), "future_campaign_root": str(campaign_root),
+        "future_campaign_created": False, "metadata_and_campaign_disjoint": True,
         "configuration_file_sha256": sha256(raw_config).hexdigest(),
         "selected_settings": {"model": model, "model_reasoning_effort": reasoning_effort,
             "model_provider": "openai"},
@@ -130,14 +152,16 @@ def prepare(output, cli, *, model, reasoning_effort, task_ids, configured_model_
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--output", type=Path, required=True, help="new metadata directory")
+    p.add_argument("--campaign-root", type=Path, required=True,
+                   help="distinct absent directory that the original Evidence owner will create")
     p.add_argument("--cli", type=Path, required=True)
     p.add_argument("--configured-model-file", type=Path, required=True)
     p.add_argument("--model", required=True)
     p.add_argument("--reasoning-effort", required=True)
     p.add_argument("--task-id", action="append", required=True)
     args = p.parse_args()
-    print(json.dumps(prepare(args.output, args.cli, model=args.model,
+    print(json.dumps(prepare(args.output, args.cli, campaign_root=args.campaign_root, model=args.model,
         reasoning_effort=args.reasoning_effort, task_ids=args.task_id,
         configured_model_file=args.configured_model_file), sort_keys=True))
 
