@@ -1,6 +1,8 @@
 """Original-kernel controls for event-anchored whole-State call entry prefixes."""
 from __future__ import annotations
 
+from tools.qualify_hia_capability_trace import lean_failure_message
+
 from tools.hia_capability_trace import identity, require
 from tools import hia_counted_call_entries as entries
 from tools import qualify_hia_call_bindings as binding_controls
@@ -161,7 +163,7 @@ def qualify_negatives(lean, directory, source, observations, complete_manifest, 
     basis_fact = retain_json(directory / "entry-refusal-positive-basis.json", basis, retained)
     process = kernel_modules.check_case(path, required_models=REPLAY_MODELS, append_audit=True)
     process_fact = retain_json(directory / "entry-refusal-positive-basis-process.json", process, retained)
-    require(process["returncode"] == 0 and not process["timed_out"] and process["status"] == "PASS" and process.get("axiom_audit_complete", False), "original kernel refused call-entry positive basis")
+    require(process["returncode"] == 0 and not process["timed_out"] and process["status"] == "PASS" and process.get("axiom_audit_complete", False), lean_failure_message(process, "original kernel refused call-entry positive basis"))
     log = process["stdout"] + process["stderr"]
     result = {"positive_basis": {"proof": proof_fact, "basis": basis_fact, "process": process_fact,
         "model_theorems": dependencies(log, prefix="HiaObservedCallEntries", expected=entries.MODEL_THEOREMS),
@@ -185,7 +187,7 @@ def qualify_negatives(lean, directory, source, observations, complete_manifest, 
         require(process["returncode"] not in (None, 0) and not process["timed_out"] and errors and all(
             control["declaration_start"] <= line < control["declaration_stop_exclusive"] for line in errors)
             and semantic_refusal and not unrelated_failure,
-            "original kernel did not refuse changed call entry: " + control["label"])
+            lean_failure_message(process, "original kernel did not refuse changed call entry: " + control["label"]))
         result["negative_controls"].append({k: v for k, v in control.items() if k != "source"} |
             {"proof": fact, "process": process_fact, "observed_error_lines": errors,
              "replay_unit_error_locations": locations,

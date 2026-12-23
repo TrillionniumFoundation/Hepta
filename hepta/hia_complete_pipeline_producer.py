@@ -180,10 +180,21 @@ class CompletePipelineProducer:
     def codegen_backend(self):
         return "hia-native-complete-pipeline-source"
 
-    def check_selection(self):
+    def check_identity_preparation(self):
+        """Reject stale owners and mixed helper routing before identity encoding.
+
+        This does not attest source bytes or originals. backend_identity still
+        obtains a fresh complete check after the worker identity is encoded.
+        """
         if (not self._lifetime.live or self._owner != (os.getpid(), threading.get_ident())
-                or (_ACTIVE.get() is not None and _ACTIVE.get() is not self)
-                or _source_inputs(Path(self.source_root)) != self._source_raw):
+                or (_ACTIVE.get() is not None and _ACTIVE.get() is not self)):
+            raise ValueError("complete pipeline source, lifetime or process selection changed")
+        from . import hia_complete_pipeline_source as helper
+        helper._unselected()
+
+    def check_selection(self):
+        self.check_identity_preparation()
+        if _source_inputs(Path(self.source_root)) != self._source_raw:
             raise ValueError("complete pipeline source, lifetime or process selection changed")
         for original, maximum in self._snapshots:
             if _read(original.path, maximum) != original:

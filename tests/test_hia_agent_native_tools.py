@@ -166,6 +166,35 @@ class ArtifactContractTests(AgentToolCase):
         self.assertEqual(restarted.call("hia_artifact", args), first)
         restarted.close()
 
+        # A cached response is still tied to this service's helper selection.
+        # Stub only the identity observation, retaining the actual persisted
+        # request and public call path; no business effect may be reissued.
+        retained = [tuple(row) for row in self.service.store.db.execute(
+            "SELECT * FROM requests ORDER BY key")]
+        for expected, observed in ((None, "a" * 64), ("a" * 64, None),
+                                   ("a" * 64, "b" * 64)):
+            identities = dict(self.service.identities)
+            if expected is None:
+                identities.pop("native_helpers_sha256", None)
+            else:
+                identities["native_helpers_sha256"] = expected
+            current = {} if observed is None else {"native_helpers_sha256": observed}
+            with self.subTest(expected=expected, observed=observed), \
+                    patch.object(self.service, "identities", identities), \
+                    patch("hepta.hia_native_helpers.native_helpers_identity", return_value=current), \
+                    patch.object(self.service, "_hia_artifact", side_effect=AssertionError("reissued cached effect")):
+                refused = self.reject("hia_artifact", args)
+                self.assertEqual(refused["error"]["code"], "E_HIA_IMPLEMENTATION_STALE")
+        with patch.object(self.service, "identities", {
+                **self.service.identities, "native_helpers_sha256": "a" * 64}), \
+                patch("hepta.hia_native_helpers.native_helpers_identity",
+                      return_value={"native_helpers_sha256": "a" * 64}), \
+                patch.object(self.service, "_hia_artifact", side_effect=AssertionError("reissued stable cached effect")):
+            self.assertEqual(self.service.call("hia_artifact", args), first)
+        self.assertEqual(self.service.call("hia_artifact", args), first)
+        self.assertEqual([tuple(row) for row in self.service.store.db.execute(
+            "SELECT * FROM requests ORDER BY key")], retained)
+
     def test_unknown_fields_stale_catalog_and_profile_do_not_gain_admission(self):
         self.reject("hia_describe", {"section": "manifest", "verified": True})
         self.reject("hia_describe", {"section": "manifest", "max_bytes": 10 ** 400})

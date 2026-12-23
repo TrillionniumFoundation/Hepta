@@ -63,7 +63,9 @@ def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflig
           keyword_qualification: Path | None = None) -> Path:
     from tools.qualify_hia_selfhost import compile_stage
     from tools.hia_selfhost_contract import PROFILE
-    candidates = {'machine-plan': ('machine_plan', 'machine-plan'),
+    candidates = {'assembly-renderer': ('assembly_renderer', 'assembly-renderer'),
+                  'assembly-core': ('assembly_core_frontend', 'assembly-core'),
+                  'machine-plan': ('machine_plan', 'machine-plan'),
                   'machine-encoding': ('machine_encoding', 'machine-encoding'),
                   'arm64-encoding': ('arm64_encoding', 'arm64-encoding'),
                   'arm64-object-container': ('arm64_object_container', 'arm64-object-container'),
@@ -165,6 +167,9 @@ def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflig
         'hia_json_value_arena_implemented': candidate in ('decode', 'canonical'),
         'hia_json_canonical_wire_implemented': candidate == 'canonical',
         'hia_primitive_Core_representation_frontend': candidate == 'core-frontend',
+        'hia_assembly_Core_representation_frontend': candidate == 'assembly-core',
+        'hia_original_source_position_records': candidate == 'assembly-core',
+        'hia_primitive_Core_assembly_presentation': candidate == 'assembly-renderer',
         'hia_workspace_JSON_graph_and_Core_materialization': candidate == 'core-workspace-json',
         'foreign_object_bridge_is_python': candidate == 'decode',
         'whole_stack_rewritten_in_hia': False}

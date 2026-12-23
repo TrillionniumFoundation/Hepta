@@ -549,6 +549,15 @@ class JournalNativeTests(unittest.TestCase):
             self.assertEqual(response['request_id'], 'r-' + expected)
             self.assertEqual(rows(restarted)['costs'][-1][2], 'hia_read')
             self.assertEqual(len(rows(restarted)['requests']), len(snapshot['requests']))
+            retained = rows(restarted)['requests']
+            with patch.object(restarted, '_hia_artifact', side_effect=AssertionError('reissued retained effect')):
+                with patch('hepta.hia_native_helpers.native_helpers_identity',
+                           return_value={'native_helpers_sha256': 'c' * 64}):
+                    changed_binding = restarted.call('hia_artifact', args)
+                    self.assertEqual(changed_binding['status'], 'rejected', changed_binding)
+                    self.assertEqual(changed_binding['error']['code'], 'E_HIA_IMPLEMENTATION_STALE')
+                self.assertEqual(restarted.call('hia_artifact', args), first)
+            self.assertEqual(rows(restarted)['requests'], retained)
 
     def test_malformed_cached_response_never_reexecutes_or_rewrites_request(self):
         with self.selected():

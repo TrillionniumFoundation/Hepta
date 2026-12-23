@@ -136,6 +136,9 @@ class BoundedProcess(unittest.TestCase):
     def test_exact_limit_and_empty_output_are_allowed(self):
         result = self.call("import os; os.write(1,b'a'*40); os.write(2,b'b'*24)")
         self.assertEqual(result["returncode"], 0)
+        self.assertEqual(result["raw_returncode"], 0)
+        self.assertTrue(result["launched"])
+        self.assertIsNone(result["timeout_reason"])
         self.assertEqual(result["captured_output_bytes"], 64)
         self.assertFalse(result["output_limit_exceeded"])
         empty = self.call("pass", budget=0)
@@ -145,12 +148,36 @@ class BoundedProcess(unittest.TestCase):
         result = self.call("import os; os.write(2,b'\\xff')")
         self.assertTrue(result["output_decode_error"])
         self.assertIsNone(result["returncode"])
+        self.assertEqual(result["raw_returncode"], 0)
 
     def test_owned_timeout_is_reaped_within_original_deadline(self):
         result = self.call("import time; time.sleep(10)", seconds=1)
         self.assertTrue(result["timed_out"])
         self.assertTrue(result["child_reaped"])
         self.assertLess(result["elapsed_seconds"], 1.5)
+        self.assertIsNone(result["returncode"])
+        self.assertEqual(result["raw_returncode"], -replay.signal.SIGKILL)
+        self.assertEqual(result["timeout_reason"], "io_deadline")
+
+    def test_reserved_retirement_budget_prevents_launch_and_keeps_raw_exit_absent(self):
+        with patch.object(replay.subprocess, "Popen") as child:
+            result = self.call("raise AssertionError('must not run')", seconds=0.2)
+        child.assert_not_called()
+        self.assertFalse(result["launched"])
+        self.assertIsNone(result["raw_returncode"])
+        self.assertIsNone(result["returncode"])
+        self.assertTrue(result["timed_out"])
+        self.assertEqual(result["timeout_reason"], "insufficient_budget_before_launch")
+        self.assertLessEqual(result["deadline_seconds_remaining_at_start"], 0.2)
+        self.assertEqual(result["cleanup_reserve_seconds"], 0.25)
+
+    def test_real_nonzero_exit_keeps_original_status_and_raw_exit(self):
+        result = self.call("raise SystemExit(7)")
+        self.assertEqual(result["returncode"], 7)
+        self.assertEqual(result["raw_returncode"], 7)
+        self.assertTrue(result["child_reaped"])
+        self.assertFalse(result["timed_out"])
+        self.assertIsNone(result["timeout_reason"])
 
     def test_late_retirement_cannot_turn_timeout_into_success(self):
         child = Mock(pid=12345, returncode=None)
@@ -176,6 +203,8 @@ class BoundedProcess(unittest.TestCase):
         self.assertIsNone(result["returncode"])
         self.assertTrue(result["child_reaped"])
         self.assertEqual(result["child_pid"], child.pid)
+        self.assertEqual(result["raw_returncode"], 0)
+        self.assertEqual(result["timeout_reason"], "child_wait_deadline")
         kill.assert_called_once_with(child.pid, replay.signal.SIGKILL)
 
 
@@ -237,6 +266,7 @@ class SharedCaseBudget(unittest.TestCase):
             def process(command, cwd, environment, deadline, budget):
                 calls.append((deadline, budget))
                 self.assertEqual(command[3], "-DElab.async=false")
+                self.assertEqual(command[4], "-j1")
                 raw = Path(command[-1]).read_text()
                 out = "".join("'" + name + "' does not depend on any axioms\n"
                     for name in __import__("re").findall(r"^#print axioms (\S+)$", raw, __import__("re").M))
@@ -267,6 +297,7 @@ class SharedCaseBudget(unittest.TestCase):
                 raw = Path(command[-1]).read_text()
                 calls.append((deadline, budget, raw))
                 self.assertEqual(command[3], "-DElab.async=false")
+                self.assertEqual(command[4], "-j1")
                 out = "".join("'" + name + "' does not depend on any axioms\n"
                     for name in __import__("re").findall(r"^#print axioms (\S+)$", raw, __import__("re").M))
                 Path(command[2]).write_bytes(b"checked")
@@ -576,6 +607,9 @@ class OriginalKernelDeadline(unittest.TestCase):
         child.assert_not_called()
         self.assertTrue(result["timed_out"])
         self.assertIsNone(result["returncode"])
+        self.assertIsNone(result["raw_returncode"])
+        self.assertFalse(result["launched"])
+        self.assertEqual(result["timeout_reason"], "whole_gate_deadline_before_launch")
 
     def test_remaining_whole_budget_limits_original_invocation(self):
         completed = Mock(returncode=0, stdout="", stderr="")
@@ -583,9 +617,14 @@ class OriginalKernelDeadline(unittest.TestCase):
              patch.object(original_kernel.subprocess, "run", return_value=completed) as child:
             result = original_kernel.run_lean(Path("/fixed/bin/lean"), Path("/case.lean"), deadline=105)
         self.assertEqual(child.call_args.kwargs["timeout"], 5)
-        self.assertEqual(result["command"], ["/fixed/bin/lean", "-DElab.async=false", "/case.lean"])
+        self.assertEqual(result["command"], ["/fixed/bin/lean", "-DElab.async=false", "-j1", "/case.lean"])
+        self.assertEqual(result["kernel_threads"], 1)
         self.assertEqual(result["returncode"], 0)
         self.assertFalse(result["timed_out"])
+        self.assertEqual(result["raw_returncode"], 0)
+        self.assertEqual(result["whole_gate_seconds_remaining_at_start"], 5)
+        self.assertEqual(result["elapsed_seconds"], 1)
+        self.assertIsNone(result["timeout_reason"])
 
     def test_late_zero_exit_never_closes_expired_whole_gate(self):
         completed = Mock(returncode=0, stdout="", stderr="")
@@ -594,6 +633,43 @@ class OriginalKernelDeadline(unittest.TestCase):
             result = original_kernel.run_lean(Path("/fixed/bin/lean"), Path("/case.lean"), deadline=105)
         self.assertTrue(result["timed_out"])
         self.assertIsNone(result["returncode"])
+        self.assertEqual(result["raw_returncode"], 0)
+        self.assertEqual(result["timeout_reason"], "whole_gate_deadline_after_exit")
+
+    def test_late_nonzero_exit_is_not_a_completed_negative_control(self):
+        completed = Mock(returncode=1, stdout="case.lean:10:1: error: type mismatch", stderr="")
+        with patch.object(original_kernel.time, "monotonic", side_effect=[100, 106]), \
+             patch.object(original_kernel.subprocess, "run", return_value=completed):
+            result = original_kernel.run_lean(Path("/fixed/bin/lean"), Path("/case.lean"), deadline=105)
+        self.assertTrue(result["timed_out"])
+        self.assertIsNone(result["returncode"])
+        self.assertEqual(result["raw_returncode"], 1)
+        self.assertEqual(result["timeout_reason"], "whole_gate_deadline_after_exit")
+        self.assertIn("budget exhausted", original_kernel.lean_failure_message(result, "negative control"))
+
+    def test_case_and_whole_gate_process_timeouts_are_distinct(self):
+        for deadline, stopped, expected in ((200, 160, "case_timeout"), (105, 105.01, "whole_gate_deadline")):
+            with self.subTest(reason=expected), \
+                 patch.object(original_kernel.time, "monotonic", side_effect=[100, stopped]), \
+                 patch.object(original_kernel.subprocess, "run", side_effect=original_kernel.subprocess.TimeoutExpired(
+                     ["lean"], 5, output=b"unfinished", stderr=b"")):
+                result = original_kernel.run_lean(Path("/fixed/bin/lean"), Path("/case.lean"), deadline=deadline)
+            self.assertTrue(result["timed_out"])
+            self.assertIsNone(result["returncode"])
+            self.assertIsNone(result["raw_returncode"])
+            self.assertEqual(result["timeout_reason"], expected)
+            self.assertEqual(result["stdout"], "unfinished")
+
+    def test_completed_rejection_keeps_its_original_diagnostic(self):
+        completed = Mock(returncode=1, stdout="case.lean:10:1: error: type mismatch", stderr="")
+        with patch.object(original_kernel.time, "monotonic", side_effect=[100, 101]), \
+             patch.object(original_kernel.subprocess, "run", return_value=completed):
+            result = original_kernel.run_lean(Path("/fixed/bin/lean"), Path("/case.lean"), deadline=105)
+        self.assertEqual(result["returncode"], 1)
+        self.assertEqual(result["raw_returncode"], 1)
+        self.assertFalse(result["timed_out"])
+        self.assertEqual(original_kernel.lean_failure_message(result, "semantic boundary differs"),
+                         "semantic boundary differs")
 
 
 if __name__ == "__main__":

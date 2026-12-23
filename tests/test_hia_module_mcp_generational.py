@@ -661,5 +661,142 @@ class GenerationalPrivateJsonMcpObserverSourceTests(unittest.TestCase):
                     self.fifth_refusals(Path(directory), mutation=mutation)
 
 
+
+class McpRefusalLifetimeTests(unittest.TestCase):
+    """Refusal observations must keep their original context and fail closed."""
+
+    def subject(self, name):
+        class RefusalSession:
+            def __init__(self):
+                self.context = {'id': name, 'sha256': 'a' * 64}
+                self.sequence = 0
+
+            def key(self, label):
+                self.sequence += 1
+                return name + '/' + str(self.sequence) + '/' + label
+
+            def arguments(self, *, context=True, **fields):
+                result = {'catalog_sha256': 'b' * 64, 'request_key': self.key('call')}
+                if context:
+                    result['context'] = deepcopy(self.context)
+                result.update(fields)
+                return result
+
+        session = RefusalSession()
+        return {'session': session, 'arguments': session.arguments(
+                    candidate={'id': 'candidate', 'sha256': 'c' * 64},
+                    backend_profile={'id': 'backend', 'sha256': 'd' * 64},
+                    output_kind='object'),
+                'emitted': {'native_artifact': {'id': 'native', 'sha256': 'e' * 64},
+                            'build_receipt': {'id': 'build', 'sha256': 'f' * 64}},
+                'admitted': {'verification_receipt': {'id': 'core', 'sha256': '1' * 64}},
+                'encoded': {'verification_receipt': {'id': 'encoding', 'sha256': '2' * 64}},
+                'checked': SimpleNamespace(sha256='c' * 64), 'object_bytes': b'original-word-object',
+                'context_started_ns': 100,
+                'context_budget': {'max_total_wall_ms': 600000, 'max_native_wall_ms': 10000}}
+
+    def client(self, mutation=None):
+        class RefusalClient:
+            def __init__(self):
+                self.records = []
+
+            def call(self, tool, arguments, *, expected_status):
+                if tool == 'hia_emit':
+                    code = ('E_HIA_SELFHOST_PROFILE' if arguments.get('output_kind') == 'shared'
+                            else 'E_HIA_PROFILE_STALE')
+                elif tool == 'hia_describe':
+                    code = 'E_HIA_PROFILE'
+                else:
+                    code = 'E_HIA_MODULE_V9_PROFILE'
+                response = {'status': 'rejected', 'error': {'code': code}}
+                if mutation is not None:
+                    mutation(len(self.records), response)
+                self.records.append({'tool': tool, 'arguments': deepcopy(arguments),
+                                     'expected_status': expected_status, 'response': deepcopy(response)})
+                return response
+        return RefusalClient()
+
+    def observe(self, subject, client, *, phase='initial-context', times=(101, 102)):
+        from unittest.mock import patch
+        owners = []
+        with patch.object(observer.time, 'monotonic_ns', side_effect=times):
+            result = observer.word_profile_refusals(subject, client,
+                lambda label, call: owners.append((label, call)), phase=phase)
+        return result, owners
+
+    def test_both_phases_preserve_all_seven_original_refusal_requests(self):
+        initial, fresh = self.subject('old-context'), self.subject('fresh-context')
+        original = deepcopy(initial['arguments'])
+        reports = []
+        labels = []
+        for subject, phase in ((initial, 'initial-context'), (fresh, 'fresh-worker')):
+            client = self.client()
+            report, owners = self.observe(subject, client, phase=phase)
+            self.assertEqual([row['tool'] for row in client.records],
+                ['hia_emit', 'hia_describe', 'hia_emit', 'hia_evaluate',
+                 'hia_slot_status', 'hia_rollback', 'hia_adopt'])
+            self.assertEqual(len(report['rejections']), 7)
+            self.assertTrue(all(row['expected_status'] == 'rejected' for row in client.records))
+            self.assertNotIn('context', client.records[4]['arguments'])
+            for row in (client.records[0], *client.records[2:4], *client.records[5:]):
+                self.assertEqual(row['arguments']['context'], subject['session'].context)
+            self.assertFalse(report['old_context_renewed'])
+            self.assertEqual(report['generated_object_invocations'], 0)
+            self.assertEqual(report['context_budget']['max_total_wall_ms'], 600000)
+            reports.append(report)
+            labels.append({label for label, _ in owners})
+        self.assertNotEqual(reports[0]['context'], reports[1]['context'])
+        self.assertEqual(reports[0]['canonical_core_sha256'], reports[1]['canonical_core_sha256'])
+        self.assertEqual(reports[0]['object_sha256'], reports[1]['object_sha256'])
+        self.assertTrue(labels[0].isdisjoint(labels[1]))
+        self.assertEqual(initial['arguments'], original)
+        self.assertEqual(initial['session'].context['id'], 'old-context')
+
+    def test_any_wrong_refusal_reason_is_not_accepted_as_an_effect_control(self):
+        for changed in range(7):
+            with self.subTest(changed=changed):
+                def mutate(index, response):
+                    if index == changed:
+                        response['error']['code'] = 'E_HIA_BUDGET'
+                with self.assertRaisesRegex(RuntimeError, 'refusal|restriction'):
+                    self.observe(self.subject('live'), self.client(mutate))
+
+    def test_success_or_ambiguous_result_cannot_count_as_a_refusal(self):
+        for field, value in (('status', 'completed'), ('status', 'unknown'), ('result', {})):
+            for changed in range(7):
+                with self.subTest(field=field, changed=changed):
+                    def mutate(index, response):
+                        if index == changed:
+                            response[field] = value
+                    with self.assertRaisesRegex(RuntimeError, 'complete original refusal group'):
+                        self.observe(self.subject('live'), self.client(mutate))
+
+    def test_expired_context_refuses_before_any_control_and_is_never_renewed(self):
+        subject, client = self.subject('expired'), self.client()
+        with self.assertRaisesRegex(RuntimeError, 'original live context'):
+            self.observe(subject, client, times=(100 + 600000 * 1000000,))
+        self.assertEqual(client.records, [])
+        self.assertEqual(subject['context_started_ns'], 100)
+        self.assertEqual(subject['session'].context['id'], 'expired')
+
+    def test_context_expiry_during_controls_cannot_publish_a_passing_observation(self):
+        with self.assertRaisesRegex(RuntimeError, 'original context lifetime'):
+            self.observe(self.subject('expires'), self.client(),
+                         times=(101, 100 + 600000 * 1000000))
+
+    def test_original_limits_and_explicit_phase_are_required(self):
+        for key, value in (('max_total_wall_ms', 600001), ('max_total_wall_ms', 599999),
+                           ('max_native_wall_ms', 10001), ('max_native_wall_ms', 9999)):
+            subject, client = self.subject('live'), self.client()
+            subject['context_budget'][key] = value
+            with self.subTest(key=key, value=value), self.assertRaisesRegex(RuntimeError, 'original frozen'):
+                self.observe(subject, client)
+            self.assertEqual(client.records, [])
+        with self.assertRaisesRegex(RuntimeError, 'explicit refusal phase'):
+            self.observe(self.subject('live'), self.client(), phase='retained-replay')
+
+
+
+
 if __name__ == '__main__':
     unittest.main()

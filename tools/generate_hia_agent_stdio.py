@@ -1,4 +1,4 @@
-"""Author HIA command dispatch and a three-image native Agent ELF packer.
+"""Author HIA command dispatch and a four-image native Agent ELF packer.
 
 The literal ISA adapter is platform I/O/ABI glue. HIA selects commands, writes
 discovery/verification replies, validates Core and generates/links ELF bytes.
@@ -12,23 +12,27 @@ from pathlib import Path
 import struct
 
 from hepta.hia_agent_assembly import render_assembly
+from hepta.hia_assembly_native_profile import native_assembly_frontend_profile
 from tools.generate_hia_selfhost import Builder, compact_authoring_cfg, total_scalar_functions
 from tools.generate_hia_core_json_cli import (
     LIMIT, WIRE_LIMIT, OUTPUT_OFFSET, OUTPUT_BYTES, ARENA_OFFSET, ARENA_BYTES, MAPPING_BYTES,
 )
 
-MAGIC = int.from_bytes(b'HIAAGNT1', 'little')
+MAGIC = int.from_bytes(b'HIAAGNT2', 'little')
 MODE_OFFSET = WIRE_LIMIT + 16
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def capabilities_bytes():
+    assembly = native_assembly_frontend_profile()
     return (json.dumps({
         'schema': 'hepta.hia.agent-stdio.v1', 'implementation': 'hia-native',
         'operations': ['capabilities', 'verify', 'compile', 'render-assembly', 'assemble', 'check-assembly'], 'build_profile': 0,
         'input': 'primitive-v8-v9-Core-JSON', 'input_bytes_max': WIRE_LIMIT,
         'core_schemas': ['hepta.hia.program.v8', 'hepta.hia.program.v9'],
         'assembly_input': 'hia-asm.v1', 'assembly_input_bytes_max': LIMIT,
+        'assembly_inputs': assembly['source_formats'],
+        'assembly_v2_frontend': 'hia-native-bounded-syntax-expansion',
         'compiler_bytes_max': LIMIT, 'program_nodes_max': 1048576, 'json_depth_max': 128,
         'target': 'linux-x86_64', 'runtime_python_required': False,
         'edit_and_persistence_implemented': False, 'whole_native_delivery_qualified': False,
@@ -226,10 +230,18 @@ def template():
     emit('3d'); word(LIMIT); branch('0f 87', 'invalid')
     emit('41 89 c5'); branch('e9', 'compiler_input')
     label('assembly')
-    # Keep exactly the same disjoint compiler ABI regions. Copy admitted raw
-    # assembly into the frontend-output region without parsing or rewriting it.
-    emit('4c 89 e6 49 8d bc 24'); word(OUTPUT_OFFSET)
-    emit('4c 89 e9 fc f3 a4')
+    # A separate HIA image expands v2 and passes v1 through. It writes the
+    # same disjoint frontend-output region; no host parser handles these bytes.
+    emit('4c 89 e7 4c 89 ee 49 8d 94 24'); word(OUTPUT_OFFSET)
+    emit('b9'); word(LIMIT)
+    emit('4d 8d 84 24'); word(ARENA_OFFSET)
+    emit('41 b9'); word(ARENA_BYTES)
+    emit('e8'); hole('assembly_frontend')
+    emit('83 f8 fe'); branch('0f 84', 'space')
+    emit('83 f8 fd'); branch('0f 84', 'io')
+    emit('85 c0'); branch('0f 84', 'invalid')
+    emit('3d'); word(LIMIT); branch('0f 87', 'invalid')
+    emit('41 89 c5')
     label('compiler_input')
     emit('49 8d bc 24'); word(ARENA_OFFSET)
     emit('31 c0 b9'); word(LIMIT)
@@ -308,19 +320,20 @@ def template():
 def packer_source():
     prefix, holes = template()
     source = f'''def pack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
-    if length(s) < 40 or length(s) > 1048576:
+    if length(s) < 48 or length(s) > 1048576:
         return 4294967295
     if read_word(s, 0) != {MAGIC}:
         return 4294967295
     dispatch = read_word(s, 8)
     frontend = read_word(s, 16)
-    compiler = read_word(s, 24)
-    profile = read_word(s, 32)
-    if dispatch == 0 or frontend == 0 or compiler == 0 or dispatch > 1048576 or frontend > 1048576 or compiler > 1048576 or profile > 2:
+    assembly_frontend = read_word(s, 24)
+    compiler = read_word(s, 32)
+    profile = read_word(s, 40)
+    if dispatch == 0 or frontend == 0 or assembly_frontend == 0 or compiler == 0 or dispatch > 1048576 or frontend > 1048576 or assembly_frontend > 1048576 or compiler > 1048576 or profile > 2:
         return 4294967295
-    if length(s) != 40 + dispatch + frontend + compiler:
+    if length(s) != 48 + dispatch + frontend + assembly_frontend + compiler:
         return 4294967295
-    size = {len(prefix)} + dispatch + frontend + compiler
+    size = {len(prefix)} + dispatch + frontend + assembly_frontend + compiler
     if size > 1048576 or length(o) < size:
         return 4294967294
 '''
@@ -329,11 +342,12 @@ def packer_source():
     for name in ('profile_dispatch_initial','profile_dispatch_verified','profile_dispatch_assembly','profile_frontend'):
         source += f'    put_four(o, {holes[name]}, profile)\n'
     for name, offset in [('dispatch_initial','0'),('dispatch_verified','0'),('dispatch_assembly','0'),
-                         ('frontend','dispatch'),('compiler','dispatch + frontend')]:
+                         ('frontend','dispatch'),('assembly_frontend','dispatch + frontend'),
+                         ('compiler','dispatch + frontend + assembly_frontend')]:
         source += f'    put_four(o, {holes[name]}, {len(prefix)-holes[name]-4} + {offset})\n'
-    source += f'''    i = 40
+    source += f'''    i = 48
     while i < length(s):
-        store(o, {len(prefix)} + i - 40, byte(s, i))
+        store(o, {len(prefix)} + i - 48, byte(s, i))
         i = i + 1
     return size
 '''

@@ -15,7 +15,7 @@ from tools import hia_counted_observed_complete as complete
 from tools import hia_counted_vm_observation as vm
 from tools.hia_counted_call_cfg import capture, render
 from tools.qualify_hia_capability_call_cfg_trace import theorem_dependencies as resource_dependencies
-from tools.qualify_hia_capability_trace import run_lean
+from tools.qualify_hia_capability_trace import run_lean, lean_failure_message
 
 SCALAR_RETURN_CASE = ROOT / "tests/fixtures/hia_call_cfg/scalar_return_complete.hepta"
 SOURCE_FILES = (complete.MODEL_PATH, "tools/hia_counted_observed_complete.py",
@@ -169,7 +169,7 @@ def qualify(lean, output, sources, observed_cases, original_proofs, retained, *,
         process = run_lean(lean, proof_path, deadline=overall_deadline)
         process_fact = retain_json(case / "process.json", process, retained)
         require(process["returncode"] == 0 and not process["timed_out"],
-                "original kernel refused the actual finite Complete witness: " + label)
+                lean_failure_message(process, "original kernel refused the actual finite Complete witness: " + label))
         log = process["stdout"] + process["stderr"]
         result["cases"].append({"label": label, "source": source["source"], "bridge": bridge,
             "proof": proof_fact, "process": process_fact, "actual_vm_observations": observation,
@@ -194,7 +194,7 @@ def qualify(lean, output, sources, observed_cases, original_proofs, retained, *,
             r":(\d+):\d+: error:", process["stdout"] + process["stderr"])]
         require(process["returncode"] not in (None, 0) and not process["timed_out"] and error_lines and all(
             control["declaration_start"] <= line < control["declaration_stop_exclusive"] for line in error_lines),
-            "finite Complete mutation was not rejected at the changed boundary: " + control["label"])
+            lean_failure_message(process, "finite Complete mutation was not rejected at the changed boundary: " + control["label"]))
         result["negative_controls"].append({key: value for key, value in control.items() if key != "source"} |
             {"proof": proof, "process": process_fact, "observed_error_lines": error_lines,
              "original_kernel_rejected_at_changed_boundary": True,

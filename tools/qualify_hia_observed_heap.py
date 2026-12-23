@@ -1,5 +1,7 @@
 """Additional same-run physical heap/loan qualification inside the original gate."""
 from __future__ import annotations
+
+from tools.qualify_hia_capability_trace import lean_failure_message
 from copy import deepcopy
 import json
 import time
@@ -228,8 +230,8 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
         start = time.monotonic(); process = kernel_modules.check_case(path, append_audit=True); elapsed = time.monotonic() - start
         process_fact = retain_json(case / "process.json", process, retained)
         require(not process["timed_out"],
-                "same-run physical heap replay exhausted its shared case/whole-gate deadline: " + label)
-        require(process["returncode"] == 0 and not process["timed_out"] and process["status"] == "PASS" and process.get("axiom_audit_complete", False), "same-run original kernel refused physical heap witness: " + label)
+                lean_failure_message(process, "same-run physical heap replay exhausted its shared case/whole-gate deadline: " + label))
+        require(process["returncode"] == 0 and not process["timed_out"] and process["status"] == "PASS" and process.get("axiom_audit_complete", False), lean_failure_message(process, "same-run original kernel refused physical heap witness: " + label))
         log = process["stdout"] + process["stderr"]
         result["cases"].append({"label": label, "source": source["source"], "actual_runs": facts,
             "complete_bridge": complete_fact, "physical_bridge": heap_fact, "memory_event_bridge": memory_fact,
@@ -269,7 +271,7 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
     basis_bridge = retain_json(directory / "physical-refusal-positive-basis.json", basis_manifest, retained)
     process = kernel_modules.check_case(path, required_models=PHYSICAL_REFUSAL_MODELS, append_audit=True)
     process_fact = retain_json(directory / "physical-refusal-positive-basis-process.json", process, retained)
-    require(process["returncode"] == 0 and not process["timed_out"] and process["status"] == "PASS" and process.get("axiom_audit_complete", False), "original kernel refused the physical negative-control positive basis")
+    require(process["returncode"] == 0 and not process["timed_out"] and process["status"] == "PASS" and process.get("axiom_audit_complete", False), lean_failure_message(process, "original kernel refused the physical negative-control positive basis"))
     log = process["stdout"] + process["stderr"]
     result["negative_control_positive_basis"] = {"proof": basis_fact, "bridge": basis_bridge, "process": process_fact,
         "model_theorems": dependencies(log, prefix="HiaObservedResourceHeap", expected=heap.MODEL_THEOREMS),
@@ -283,7 +285,7 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
         errors, locations = modules.original_module_refusal_lines(process, path.read_bytes())
         require(process["returncode"] not in (None, 0) and not process["timed_out"] and errors and all(
             control["declaration_start"] <= line < control["declaration_stop_exclusive"] for line in errors),
-            "original kernel did not refuse the changed physical boundary: " + control["label"])
+            lean_failure_message(process, "original kernel did not refuse the changed physical boundary: " + control["label"]))
         result["negative_controls"].append({k: v for k, v in control.items() if k != "source"} |
             {"proof": proof_fact, "process": process_fact, "observed_error_lines": errors,
               "replay_unit_error_locations": locations,

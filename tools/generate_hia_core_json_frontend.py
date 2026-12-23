@@ -337,11 +337,12 @@ def packed(value):
     return [len(raw),*(int.from_bytes(raw[i:i+8],'little') for i in (0,8,16))]
 
 
-def source_program():
+def source_program(*, frontend_text=FRONTEND, literal_values=None):
     # Root first: the borrowed ABI entry is the frontend, not its JSON helper.
-    frontend=ast.parse(FRONTEND)
+    frontend=ast.parse(frontend_text)
     constants={'K_'+name:1<<i for i,name in enumerate(KEYS)}
-    literals={'L_'+name:packed(value) for name,value in LITERALS.items()}
+    literals={'L_'+name:packed(value) for name,value in
+              (LITERALS if literal_values is None else literal_values).items()}
     class Expand(ast.NodeTransformer):
         def visit_Call(self,node):
             node=self.generic_visit(node)
@@ -392,8 +393,8 @@ return 0
             '\n'.join(key_fn)+'\n'+helpers_text+'\n'+decoder_source())
 
 
-def document():
-    nodes=ast.parse(source_program()).body
+def document(*, frontend_text=FRONTEND, literal_values=None, module='core_json_frontend'):
+    nodes=ast.parse(source_program(frontend_text=frontend_text, literal_values=literal_values)).body
     names={node.name:'f'+str(i) for i,node in enumerate(nodes)}
     signatures={node.name:([a.annotation.id for a in node.args.args],node.returns.id) for node in nodes}
     total=total_scalar_functions(nodes)
@@ -403,7 +404,7 @@ def document():
         builder.statements(node.body)
         functions.append({'name':names[node.name],'params':[builder.param(v) for v in builder.params],
             'returns':[builder.returns],'effects':['read','write','trap'],'entry':'b0','blocks':builder.blocks})
-    return compact_authoring_cfg({'schema':'hepta.hia.program.v8','module':'core_json_frontend','functions':functions})
+    return compact_authoring_cfg({'schema':'hepta.hia.program.v8','module':module,'functions':functions})
 
 
 def main():
