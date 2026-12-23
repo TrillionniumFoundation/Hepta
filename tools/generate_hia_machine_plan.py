@@ -93,21 +93,7 @@ def machine_plan(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         put(w, 64, 4)
         return 4
     if command == 32:
-        if stage != 32 or validate(s, w) == 0 or tag(s, 0) != 5 or total(s, 0) != 2:
-            return ABI
-        at = get(w, 104)
-        if length(s) > length(w) - at:
-            return ABI
-        copy_in(s, w, at)
-        target = welement(w, at, 0)
-        abi = welement(w, at, 1)
-        plan = get(w, 80)
-        if aarch64_target_id(w, target) == 0 or same(w, field(w, plan, 28), target) == 0:
-            return ERROR + 23
-        if aarch64_abi_id(w, abi) == 0 or same(w, field(w, plan, 29), abi) == 0:
-            return ERROR + 24
-        put(w, 64, 4)
-        return 4
+        return aarch64_binding(s, w, stage)
     if command == 4:
         if stage != 4:
             return ABI
@@ -357,6 +343,25 @@ def machine_plan(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         put(w, 64, 99)
         return 99
     return ABI
+
+
+# Keep the entry dispatch inside the unchanged native 256-block limit.
+def aarch64_binding(s:readbuf, w:mutbuf, stage:u64) -> u32:
+    if stage != 32 or validate(s, w) == 0 or tag(s, 0) != 5 or total(s, 0) != 2:
+        return ABI
+    at = get(w, 104)
+    if length(s) > length(w) - at:
+        return ABI
+    copy_in(s, w, at)
+    target = welement(w, at, 0)
+    abi = welement(w, at, 1)
+    plan = get(w, 80)
+    if aarch64_target_id(w, target) == 0 or same(w, field(w, plan, 28), target) == 0:
+        return ERROR + 23
+    if aarch64_abi_id(w, abi) == 0 or same(w, field(w, plan, 29), abi) == 0:
+        return ERROR + 24
+    put(w, 64, 4)
+    return 4
 
 def next_row(w:mutbuf, o:mutbuf) -> u64:
     index = get(w, 256)

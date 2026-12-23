@@ -85,6 +85,21 @@ class AArch64LayoutSourceTests(unittest.TestCase):
                 self.assertIsNone(original.machine_plan_sha256)
                 self.assertIsNotNone(planned.machine_plan_sha256)
 
+    def test_generated_owner_fits_original_native_block_limits(self):
+        # The installed policy is compiled by the bounded native bootstrap.
+        # A hosted Core VM accepts larger functions and cannot establish this.
+        from hepta.hia_agent_assembly import assemble_program
+        source = (ROOT / "examples/hia_bootstrap/machine_plan.hepta").read_bytes()
+        policy = assemble_program(source).as_dict()
+        limits = json.loads((ROOT / "docs/HIA_SELFHOST_CORE_SUPPORT.json").read_bytes())["limits"]
+        self.assertEqual(limits["blocks_per_function"], 256)
+        self.assertLessEqual(len(policy["functions"]), limits["functions"])
+        self.assertLessEqual(sum(len(fn["blocks"]) for fn in policy["functions"]),
+                             limits["blocks_total"])
+        for fn in policy["functions"]:
+            with self.subTest(function=fn["name"]):
+                self.assertLessEqual(len(fn["blocks"]), limits["blocks_per_function"])
+
     def test_requested_permutations_and_alignment_reach_actual_elf_bytes(self):
         checked = verify_program(fixture()[0])
         document = checked.as_dict()
