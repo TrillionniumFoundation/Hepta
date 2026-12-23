@@ -28,6 +28,10 @@ MAX_GIT_PATH_BYTES = 512 * 1024
 GIT_COMMAND_SECONDS = 30
 
 
+class _GitCommandUnavailable(ValueError):
+    """A bounded local Git command completed with a nonzero exit status."""
+
+
 def relative_name(value):
     if (type(value) is not str or not value or len(value) > 4096
             or any(c in value for c in ("\\", ":", "\0"))
@@ -190,7 +194,7 @@ def _git_output(root, args, limit, input_bytes=None):
             if expired.is_set():
                 raise ValueError("Git evidence command exceeded its deadline")
             if returncode != 0:
-                raise ValueError("Git evidence command failed; revision or object is unavailable")
+                raise _GitCommandUnavailable("Git evidence command failed; revision or object is unavailable")
             return raw
         finally:
             timer.cancel()
@@ -257,19 +261,24 @@ def verify_git_rows(root, rows, revision):
     admitted = []
     if candidates:
         request = "".join(oid + "\n" for _, _, oid in candidates).encode("ascii")
-        info = _git_output(root, ["cat-file", "--batch-check"], len(candidates) * 128, request)
-        lines = info.splitlines()
-        if len(lines) != len(candidates):
-            raise ValueError("Incomplete historical Git object metadata")
-        for (name, row, oid), line in zip(candidates, lines):
-            parts = line.decode("ascii").split()
-            if (len(parts) != 3 or parts[0] != oid or parts[1] != "blob"
-                    or not parts[2].isdigit()):
-                failures.append({"path": name, "reason": "Historical Git blob metadata is unavailable"})
-            elif int(parts[2]) != row["bytes"]:
-                failures.append({"path": name, "reason": "Original size mismatch in selected Git commit"})
-            else:
-                admitted.append((name, row, oid))
+        try:
+            info = _git_output(root, ["cat-file", "--batch-check"], len(candidates) * 128, request)
+        except _GitCommandUnavailable:
+            failures.extend({"path": name, "reason": "Historical Git blob metadata is unavailable"}
+                            for name, _, _ in candidates)
+        else:
+            lines = info.splitlines()
+            if len(lines) != len(candidates):
+                raise ValueError("Incomplete historical Git object metadata")
+            for (name, row, oid), line in zip(candidates, lines):
+                parts = line.decode("ascii").split()
+                if (len(parts) != 3 or parts[0] != oid or parts[1] != "blob"
+                        or not parts[2].isdigit()):
+                    failures.append({"path": name, "reason": "Historical Git blob metadata is unavailable"})
+                elif int(parts[2]) != row["bytes"]:
+                    failures.append({"path": name, "reason": "Original size mismatch in selected Git commit"})
+                else:
+                    admitted.append((name, row, oid))
 
     if admitted:
         request = "".join(oid + "\n" for _, _, oid in admitted).encode("ascii")
