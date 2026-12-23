@@ -96,6 +96,33 @@ def decode_json(payload):
         raise HIAEditRejected("E_HIA_EDIT: invalid JSON") from exc
 
 
+def decode_json_reference(payload):
+    """Explicit bounded reference transport; no selected native JSON intake.
+
+    This representation-only entry shares the existing reference scanner,
+    duplicate-key hook and stdlib value decoder. It never selects a helper,
+    changes the process environment, grants Core admission or loads an image.
+    The ordinary decode_json entry retains its existing selection behavior.
+    """
+    if type(payload) is not bytes:
+        _reject("reference JSON input must be immutable bytes")
+    try:
+        if len(payload) > MAX_INPUT_BYTES:
+            _reject("JSON input exceeds byte limit")
+        source = payload.decode("utf-8")
+        from .hia_json_preflight import _preflight_hia_json_reference
+        _preflight_hia_json_reference(source, max_nodes=MAX_AGENT_JSON_NODES,
+                                     max_depth=MAX_AGENT_JSON_DEPTH)
+        return json.loads(source, object_pairs_hook=_pairs,
+                          parse_constant=lambda value: _reject("nonfinite JSON number"))
+    except HIAEditRejected:
+        raise
+    except OverflowError as exc:
+        raise HIAEditRejected("E_HIA_EDIT: JSON node/depth budget exceeded before decoding") from exc
+    except (ValueError, UnicodeError, RecursionError) as exc:
+        raise HIAEditRejected("E_HIA_EDIT: invalid reference JSON") from exc
+
+
 def _keys(value, expected, label):
     if type(value) is not dict or set(value) != set(expected):
         _reject(label + " requires exactly its declared fields; unknown or missing fields")

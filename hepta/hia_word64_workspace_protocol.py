@@ -15,7 +15,9 @@ import json
 import re
 import struct
 
-from hepta.hia_core_module_graph_native import encode_workspace, RESULT, NONE
+from hepta.hia_core_module_graph_native import (
+    encode_workspace, encode_workspace_reference, RESULT, NONE,
+)
 from hepta.hia_program import verify_program
 
 PROFILE = "hia.explicit-recursive-bool-word64-workspace.v1-linux-x86_64-development"
@@ -131,11 +133,13 @@ class WorkspacePlan:
     binding_json: bytes
 
 
-def capture_workspace(raw, *, entry):
+def capture_workspace(raw, *, entry, reference_json=False):
+    require(type(reference_json) is bool, "reference_json must be an explicit bool")
     require(type(raw) is bytes and 0 < len(raw) <= MAX_WORKSPACE_BYTES, "immutable workspace bytes required")
     require(type(entry) is str and PUBLIC_IDENT.fullmatch(entry) is not None,
             "entry must fit the existing one-to-64-byte public symbol profile")
-    facts, document, definitions, _callsites, frozen_raw = encode_workspace(raw)
+    encoder = encode_workspace_reference if reference_json else encode_workspace
+    facts, document, definitions, _callsites, frozen_raw = encoder(raw)
     require(frozen_raw == raw, "workspace transport changed original bytes")
     modules = document["modules"]
     require(1 <= len(modules) <= MAX_MODULES, "workspace exceeds unchanged 64-object linker capacity")

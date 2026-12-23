@@ -703,6 +703,7 @@ class HIAAgentService:
         registry = language_registry()
         self.resources["language_registry"] = self.store.json(registry, "discovery")
         for name, filename in (("assembly_grammar", "HIA_AGENT_ASSEMBLY.md"),
+                               ("installed_word64_workspace_guide", "HIA_AGENT_INSTALLED_WORD64_WORKSPACE_V1.md"),
                                ("core_language", "HIA_PROGRAM.md"),
                                ("language_registry_guide", "HIA_LANGUAGE_REGISTRY.md"),
                                ("module_interfaces_guide", "HIA_MODULE_INTERFACES.md"),
@@ -720,6 +721,70 @@ class HIAAgentService:
                                ("self_hosting_core_support", "HIA_SELFHOST_CORE_SUPPORT.json"),
                                ("typed_scalar_modules_guide", "HIA_TYPED_SCALAR_MODULES_V1.md")):
             self.resources[name] = self.store.put(_agent_resource_path("docs/" + filename).read_bytes(), "discovery")
+        # This describes an explicit upstream authoring API. Publishing these
+        # data never constructs a producer or widens this Worker's input format.
+        self.resources["assembly_workspace_authoring"] = self.store.json({
+            "schema": "hepta.hia.agent.assembly-workspace-authoring.v1",
+            "interface_kind": "explicit-upstream-python-api",
+            "python_api": {
+                "module": "hepta.hia_assembly_workspace_native",
+                "callable": "represent_assembly_workspace",
+                "module_input_class": "AssemblyModuleSource",
+                "result_class": "AssemblyWorkspaceRepresentation",
+                "refusal_class": "AssemblyWorkspaceRejected",
+                "required_keyword_arguments": [
+                    "entry_module", "entry", "target", "frontend", "expected_producer"],
+                "module_record_fields": [
+                    "namespace", "source_format", "core_schema", "source_name",
+                    "source", "imports_json", "exports_json"],
+            },
+            "input_source_formats": ["hia-asm.v1", "hia-asm.v2"],
+            "core_schemas": ["hepta.hia.program.v8", "hepta.hia.program.v9"],
+            "output_source_format": "core-workspace-json.v1",
+            "target": "x86_64-unknown-linux-gnu",
+            "intended_consumer_profile": "installed-module-m3-word64-workspace-elf-v1",
+            "producer": {
+                "class": "hepta.hia_assembly_core_native.NativeAssemblyCoreFrontend",
+                "operator_identity_fields": [
+                    "manifest_sha256", "source_sha256", "image_sha256"],
+                "requires_independently_installed_owner": True,
+                "source_data_selects_producer": False,
+                "discovery_selects_or_installs_producer": False,
+            },
+            "current_worker": {
+                "selected_word64_consumer": self.word64_workspace is not None,
+                "backend_profile": self.profiles["backend"],
+                "direct_v2_input_to_word64_worker": False,
+                "helper_exclusion_unchanged": True,
+            },
+            "continuation": {
+                "requires_explicit_installed_word64_consumer": True,
+                "candidate_import_format": "core-workspace-json.v1",
+                "required_original_tools": ["hia_candidate", "hia_verify", "hia_emit"],
+                "representation_result_is_Core_receipt": False,
+            },
+            "limits": {
+                "source_bytes_per_module": 1 << 20,
+                "native_Core_output_bytes_per_module": 8 << 20,
+                "retained_byte_fields": 64 << 20,
+                "aggregate_input_checked_before_visibility_decode": True,
+                "hard_process_memory_or_deadline": False,
+            },
+            "unsupported": [
+                "return_loans fields", "borrowed results",
+                "independent typed consumer import contracts", "alias renaming",
+                "mixed Core versions", "text-level target ABI exports",
+                "additional target ABIs", "automatic module partitioning"],
+            "claims": {
+                "available_as_new_MCP_tool": False,
+                "whole_Core_admission_granted": False,
+                "native_process_custody_proved": False,
+                "installed_Word64_profile_qualified_by_discovery": False,
+                "execution_authority_granted": False,
+                "default_selection_changed": False,
+            },
+            "guide": self.resources["installed_word64_workspace_guide"],
+        }, "discovery")
         from .hia_safe_core_discovery import scalar_call_validation_description
         self.resources["scalar_call_validation"] = self.store.json({
             **scalar_call_validation_description(agent_profile=self.profiles.get("validation_scalar_calls")),
@@ -906,6 +971,7 @@ class HIAAgentService:
         if self._checked_execution():
             cold_start += ["read checked_release and use checked_release_objective as hia_context.objective for the bounded release gate; its context manifest records acceptance_profile",
                 "retain separate Core admission, exact baseline equivalence (including reflexivity), and exact native refinement receipts; a machine-plan preservation receipt cannot replace native refinement in this profile"]
+        cold_start += ["read assembly_workspace_authoring and installed_word64_workspace_guide for the explicit upstream native v1/v2 Python API; use this Worker only with its issued candidate format and selected profile"]
         selfhost_delivery_only = self.producer is not None and not self._selfhost_execution()
         self.manifest = self.store.json({"schema": "hepta.hia.agent.manifest.v1",
             "status": "implemented_bounded_profiles", "catalog_sha256": self.catalog_sha256,
@@ -1410,6 +1476,9 @@ class HIAAgentService:
                       self.resources["machine_plan_guide"], self.resources["macro_policy"],
                       self.resources["macro_policy_guide"]],
         }[section]
+        if section in {"language", "backend", "examples"}:
+            resources.extend((self.resources["assembly_workspace_authoring"],
+                              self.resources["installed_word64_workspace_guide"]))
         if self.hosted_scalar is not None and section in {"backend", "examples", "plans"}:
             resources.append(self.resources["hosted_arm64_object_guide"])
         if section in {"backend", "examples"}:

@@ -115,6 +115,12 @@ def package_protocol_source():
         'verify_program({"schema": doc["modules"][0]["core"]["schema"], "module": "module_workspace_v5",')
     protocol = exact(protocol, '"hepta.audit.explicit-recursive-bool-workspace-binding.v1"',
         '"hepta.audit.explicit-recursive-bool-word64-workspace-binding.v1"')
+    protocol = exact(protocol, "from hepta.hia_core_module_graph_native import encode_workspace, RESULT, NONE\n",
+        "from hepta.hia_core_module_graph_native import (\n    encode_workspace, encode_workspace_reference, RESULT, NONE,\n)\n")
+    protocol = exact(protocol, "def capture_workspace(raw, *, entry):\n",
+        "def capture_workspace(raw, *, entry, reference_json=False):\n    require(type(reference_json) is bool, \"reference_json must be an explicit bool\")\n")
+    protocol = exact(protocol, "    facts, document, definitions, _callsites, frozen_raw = encode_workspace(raw)\n",
+        "    encoder = encode_workspace_reference if reference_json else encode_workspace\n    facts, document, definitions, _callsites, frozen_raw = encoder(raw)\n")
     return (HEADER + protocol).encode()
 
 

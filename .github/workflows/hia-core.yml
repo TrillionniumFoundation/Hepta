@@ -13,7 +13,7 @@ jobs:
       - name: Unified language registry and exact assembly source positions
         run: |
           python -B tools/generate_hia_language_registry.py --check
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_source_map tests.test_hia_machine_source_map.MachineSourceMapTests tests.test_hia_assembly_v2 tests.test_hia_assembly_source_positions tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_origin.StructuralOriginSelectionTests tests.test_hia_module_machine_map.ModuleMapSelectionTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_source_map tests.test_hia_machine_source_map.MachineSourceMapTests tests.test_hia_assembly_v2 tests.test_hia_assembly_workspace_native.AssemblyWorkspaceRepresentationTests tests.test_hia_assembly_source_positions tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_origin.StructuralOriginSelectionTests tests.test_hia_module_machine_map.ModuleMapSelectionTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests
       - name: Current-source v9 generation admission controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generations tests.test_hia_module_compiler_v9_generation_installation tests.test_hia_module_mcp_generational
       - name: Actual M3 native Core composition source controls
@@ -423,7 +423,7 @@ jobs:
         env:
           HEPTA_HIA_ASSEMBLY_V2_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_ASSEMBLY_V2_COLD_COMPILER: ${{ runner.temp }}/hia-cold.cold/qualification.evidence/B3.image.bin
-      - name: Current-cold native assembly Core and ordinary MCP ten-test gate
+      - name: Current-cold native assembly Core and ordinary MCP fourteen-test gate
         run: |
           python -B - <<'PYASSEMBLYCORE'
           import os
@@ -441,10 +441,10 @@ jobs:
           os.environ[fixture] = str(compiler)
           try:
               suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_assembly_core_native')
-              if suite.countTestCases() != 10:
-                  raise ValueError('native assembly Core gate requires all ten original tests')
+              if suite.countTestCases() != 14:
+                  raise ValueError('native assembly Core gate requires all ten original tests and four workspace controls')
               result = unittest.TextTestRunner(verbosity=2).run(suite)
-              passed = (result.testsRun == 10 and result.wasSuccessful()
+              passed = (result.testsRun == 14 and result.wasSuccessful()
                         and not (result.errors or result.failures or result.skipped
                                  or result.expectedFailures or result.unexpectedSuccesses))
           finally:
