@@ -230,6 +230,22 @@ def compile_in_owner(raw, entry, images, folder, transport, observations, events
 '''
 
 
+def _installed_graph_admission_source(pipeline):
+    """Copy the original graph prefix; keep full composition and its old defaults."""
+    signature = "def _compile_with_owner_factory(raw, entry, folder, transport, observations, events, owner_factory):"
+    if pipeline.count(signature) != 1 or pipeline.count("    objects, rows = [], []\n") != 1:
+        raise ValueError("fixed package composition anchors differ")
+    start = pipeline.index("    started = time.monotonic_ns()", pipeline.index(signature))
+    stop = pipeline.index("    objects, rows = [], []\n", start)
+    graph_body = pipeline[start:stop]
+    graph_body = exact(graph_body,
+        '    if set(native) != {"graph", "frontend", "object", "linker"}:\n        raise ValueError("four distinct selected owners required")',
+        '    if set(native) != {"graph"}:\n        raise ValueError("the independently selected graph owner is required")')
+    graph = "def _admit_graph_with_owner_factory(raw, entry, folder, observations, events, owner_factory):\n    \"\"\"Run only the original graph phase and whole-Core admission, without object or linker.\"\"\"\n" + graph_body + "    return {\"schema\": \"hepta.audit.explicit-workspace-graph-result.v1\",\n        \"status\": \"NATIVE_GRAPH_CORE_ADMITTED_UNEXECUTED\",\n        \"workspace_sha256\": digest(raw), \"graph_sequence\": graph_sequence,\n        \"graph\": json.loads(plan.binding_json), \"canonical_core_sha256\": digest(plan.canonical_core),\n        \"module_count\": len(plan.modules), \"started_ns\": started, \"completed_ns\": time.monotonic_ns(),\n        \"frontend_object_linker_called\": False, \"target_image_loaded\": False,\n        \"target_image_executed\": False, \"all_input_machine_refinement_proved\": False}\n\n\n"
+    pipeline = exact(pipeline, signature, graph + "def _compile_with_owner_factory(raw, entry, folder, transport, observations, events, owner_factory, *, expected_canonical_core=None):")
+    return exact(pipeline, "    objects, rows = [], []\n", "    if expected_canonical_core is not None:\n        if type(expected_canonical_core) is not bytes or plan.canonical_core != expected_canonical_core:\n            raise CompilationRefused(\"issued_core_binding\", \"fresh graph Core differs from the issued exact Core\")\n    objects, rows = [], []\n")
+
+
 def package_pipeline_source():
     """Derive package composition without importing legacy owner constructors."""
     pipeline = HEADER + exact(baseline("bool_pipeline.py"), "from .bool_workspace_protocol import ",
@@ -244,7 +260,7 @@ def package_pipeline_source():
         '')
     pipeline = exact(pipeline, '"""Private composition for already-admitted fixed experimental owner lineages.\n\n    The ordinary entry above still constructs only the four original pinned owners.\n    The separate owner-selfhosting experiment supplies its own closed source and\n    original-output admission before this helper may construct successor owners.\n    """',
         '"""Private composition for an independently admitted fixed owner lineage.\n\n    The caller must bind the four selected source/image roles and their original\n    records before supplying this factory, and reconcile each owned process and\n    its original mutable outputs before accepting a successful result. This\n    helper itself grants no installation, process or target-execution authority.\n    """')
-    return pipeline.encode()
+    return _installed_graph_admission_source(pipeline).encode()
 
 
 

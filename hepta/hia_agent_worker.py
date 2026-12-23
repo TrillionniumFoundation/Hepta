@@ -36,7 +36,8 @@ def main(argv=None):
                                  "module-built-classic-v9-native-core-object-development-v1",
                                  "module-built-classic-v9-generational-object-development-v1",
                                  "module-built-classic-v9-generational-native-core-object-development-v1",
-                                 "installed-module-m3-native-core-object-v1"))
+                                 "installed-module-m3-native-core-object-v1",
+                                 "installed-module-m3-word64-workspace-elf-v1"))
     parser.add_argument("--selfhost-delivery-profile")
     parser.add_argument("--selfhost-execution-profile")
     from .hia_scalar_call_execution_scope import PROFILE as SCALAR_CALL_EXECUTION, scalar_call_execution_scope
@@ -189,6 +190,11 @@ def main(argv=None):
             ) + owner_fields + core_fields + json_fields + packet_fields + typed_fields
             if any(value is not None for value in other_selections):
                 raise ValueError("module compiler selection is exclusive with other producer, helper, delivery and execution selections")
+            if args.selfhost_module_profile == "installed-module-m3-word64-workspace-elf-v1":
+                from .hia_installed_word64_workspace_selection import installed_word64_scope
+                with installed_word64_scope(args.selfhost_module_profile,
+                        args.selfhost_compiler_manifest, args.selfhost_compiler_sha256):
+                    return _reference_run(parser, args)
             if args.selfhost_module_profile == "installed-module-m3-native-core-object-v1":
                 from .hia_installed_m3_core_producer import installed_m3_core_scope
                 with installed_m3_core_scope(args.selfhost_compiler_manifest, args.selfhost_compiler_sha256):
@@ -310,12 +316,21 @@ def _reference_run(parser, args):
             if type(request["tool"]) is not str or len(request["tool"]) > 128:
                 raise AgentRejected("E_HIA_WORKER_TOOL", "invalid worker tool name")
         from .hia_agent_service import HIAAgentService
-        service = HIAAgentService(args.state_root, artifact_roots=args.artifact_root)
-        try:
-            service_entered = True
-            response = service.call(request["tool"], request["arguments"])
-        finally:
-            service.close()
+        from contextlib import nullcontext
+        from .hia_installed_word64_workspace_selection import (
+            selected_word64_workspace, worker_request_scope,
+        )
+        request_scope = (worker_request_scope(raw)
+                         if selected_word64_workspace() is not None else nullcontext())
+        # Preserve the admitted transport bytes through this one service lifetime.
+        # Public arguments and reconstructed JSON cannot issue this binding.
+        with request_scope:
+            service = HIAAgentService(args.state_root, artifact_roots=args.artifact_root)
+            try:
+                service_entered = True
+                response = service.call(request["tool"], request["arguments"])
+            finally:
+                service.close()
         after = installation_manifest()
         if after != identities:
             identities = after

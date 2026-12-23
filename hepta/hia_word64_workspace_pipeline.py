@@ -62,7 +62,54 @@ def expected_packet(module_wire, magic):
     return bytes(frame)
 
 
-def _compile_with_owner_factory(raw, entry, folder, transport, observations, events, owner_factory):
+def _admit_graph_with_owner_factory(raw, entry, folder, observations, events, owner_factory):
+    """Run only the original graph phase and whole-Core admission, without object or linker."""
+    started = time.monotonic_ns()
+    try:
+        captured = capture_workspace(raw, entry=entry)
+    except (ValueError, HIAProgramRejected) as error:
+        raise CompilationRefused("workspace_admission", str(error)) from error
+    events.append({"phase": "workspace_captured", "monotonic_ns": time.monotonic_ns(),
+                   "workspace_sha256": digest(raw), "next_native_sequence": len(observations)})
+    native = owner_factory()
+    if set(native) != {"graph"}:
+        raise ValueError("the independently selected graph owner is required")
+    save(folder / "graph.facts.bin", captured.facts)
+    _magic, nm, nf, ni, nc, nx, *_ = struct.unpack_from("<10Q", captured.facts)
+    result_size = 64 + 8 * (nm + ni + nc + nx)
+    state_size = result_size + 8 * (nf + nm)
+    graph_sequence = len(observations)
+    status, graph_result, _scratch = native["graph"].invoke(
+        captured.facts, bytes(result_size), bytes(state_size),
+        output_limit=result_size, workspace_limit=state_size)
+    if status in ERRORS:
+        raise CompilationRefused("native_graph", ERRORS[status], status)
+    if status != result_size:
+        raise RuntimeError("native graph returned a different full-width extent")
+    save(folder / "graph.result.bin", graph_result)
+    events.append({"phase": "native_graph_admitted", "monotonic_ns": time.monotonic_ns(),
+                   "native_sequence": graph_sequence, "result_sha256": digest(graph_result)})
+    try:
+        plan = bind_graph_result(captured, graph_result)
+    except HIAProgramRejected as error:
+        raise CompilationRefused("whole_core", str(error), getattr(error, "code", None)) from error
+    except (WorkspaceRejected, ValueError) as error:
+        raise CompilationRefused("graph_result_binding", str(error)) from error
+    events.append({"phase": "whole_core_admitted", "monotonic_ns": time.monotonic_ns(),
+                   "canonical_core_sha256": digest(plan.canonical_core),
+                   "next_native_sequence": len(observations)})
+    save(folder / "complete-core.json", plan.canonical_core)
+    save(folder / "workspace-binding.json", plan.binding_json)
+    return {"schema": "hepta.audit.explicit-workspace-graph-result.v1",
+        "status": "NATIVE_GRAPH_CORE_ADMITTED_UNEXECUTED",
+        "workspace_sha256": digest(raw), "graph_sequence": graph_sequence,
+        "graph": json.loads(plan.binding_json), "canonical_core_sha256": digest(plan.canonical_core),
+        "module_count": len(plan.modules), "started_ns": started, "completed_ns": time.monotonic_ns(),
+        "frontend_object_linker_called": False, "target_image_loaded": False,
+        "target_image_executed": False, "all_input_machine_refinement_proved": False}
+
+
+def _compile_with_owner_factory(raw, entry, folder, transport, observations, events, owner_factory, *, expected_canonical_core=None):
     """Private composition for an independently admitted fixed owner lineage.
 
     The caller must bind the four selected source/image roles and their original
@@ -106,6 +153,9 @@ def _compile_with_owner_factory(raw, entry, folder, transport, observations, eve
                    "next_native_sequence": len(observations)})
     save(folder / "complete-core.json", plan.canonical_core)
     save(folder / "workspace-binding.json", plan.binding_json)
+    if expected_canonical_core is not None:
+        if type(expected_canonical_core) is not bytes or plan.canonical_core != expected_canonical_core:
+            raise CompilationRefused("issued_core_binding", "fresh graph Core differs from the issued exact Core")
     objects, rows = [], []
     for ordinal, module in enumerate(plan.modules):
         stem = "module-" + str(ordinal).zfill(3)

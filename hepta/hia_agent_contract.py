@@ -310,6 +310,13 @@ def installation_manifest():
         # full fresh source/original check after encoding. No result is cached.
         pipeline.check_identity_preparation()
         producer = pipeline
+    from .hia_installed_word64_workspace_selection import selected_word64_workspace
+    word64 = selected_word64_workspace()
+    if word64 is not None:
+        if producer is not None:
+            raise ValueError("installed word64 workspace identity cannot mix other producers")
+        word64.check_selection()
+        producer = word64
     worker_sha256 = sha256(wire(entries)).hexdigest()
     from .hia_scalar_call_execution_scope import selected_scalar_call_execution, backend_identity
     scalar_execution = selected_scalar_call_execution()
