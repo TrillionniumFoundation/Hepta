@@ -142,6 +142,9 @@ class AgentInstalledResourceSourceTests(unittest.TestCase):
             'examples/hia_bootstrap/selfhost_keyword_table.hepta',
             'examples/hia_bootstrap/selfhost_keyword_core.hepta',
             'examples/hia_bootstrap/selfhost_keyword_bundle_packer.hepta',
+            'experiments/hia_compiler_owners_modular/frontend_bool_ops.hepta',
+            'experiments/hia_word64_consumers/word64_sources/object_recursive_bool_word64.hepta',
+            'experiments/hia_compiler_modules_v5/sources/compiler_module_v5_linker.hepta',
         ))
         self.assertEqual(SCALAR_LEAF_BUILD_FILES,(
             'examples/hia_bootstrap/scalar_leaf_native.hepta',
@@ -159,6 +162,21 @@ class AgentInstalledResourceSourceTests(unittest.TestCase):
         self.assertTrue(set(BACKEND_BUILD_FILES).isdisjoint(
             (*NATIVE_SOURCE_FILES,*SOURCE_BUILD_FILES,*COMPILER_BUILD_FILES,*PUBLICATION_BUILD_FILES)))
         self.assertLessEqual(set(BACKEND_BUILD_FILES),set(RESOURCES))
+
+    def test_all_current_word64_owner_sources_are_packaged_with_their_original_pins(self):
+        import ast
+        tree=ast.parse((ROOT/'hepta/hia_module_compiler_v9_producer.py').read_text())
+        declarations=[node for node in tree.body if isinstance(node,ast.Assign)
+                      and any(isinstance(target,ast.Name) and target.id=='OWNER_ROLES'
+                              for target in node.targets)]
+        self.assertEqual(len(declarations),1)
+        owners=ast.literal_eval(declarations[0].value)
+        self.assertEqual(set(owners),{'graph','frontend','object','linker'})
+        for role,(source,source_sha,_image_sha,_image_bytes) in owners.items():
+            with self.subTest(role=role):
+                self.assertIn(source,RESOURCES)
+                self.assertEqual(sha256((ROOT/source).read_bytes()).hexdigest(),source_sha)
+                self.assertIn(source,NATIVE_SOURCE_FILES if role=='graph' else COMPILER_BUILD_FILES)
 
     def test_actual_build_hook_uses_distinct_discovery_and_native_resource_paths(self):
         import ast
@@ -178,9 +196,9 @@ class AgentInstalledResourceSourceTests(unittest.TestCase):
             self.assertTrue((ROOT/name).is_file(),name)
 
     def test_every_actual_worker_asset_is_in_source_release_and_shared_identity(self):
-        from tools.hia_selfhost_contract import SOURCE_FILES,CONTRACT_PATH
+        from tools.hia_selfhost_contract import bootstrap_source_files,CONTRACT_PATH
         from tools.hia_release import BOOTSTRAP_FILES
-        for paths in ((*SOURCE_FILES,CONTRACT_PATH),BOOTSTRAP_FILES):
+        for paths in ((*bootstrap_source_files(ROOT),CONTRACT_PATH),BOOTSTRAP_FILES):
             self.assertLessEqual(set(RESOURCES),set(paths))
 
     def test_complete_source_binding_map_matches_each_actual_runtime_bridge(self):

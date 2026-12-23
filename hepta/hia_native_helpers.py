@@ -787,6 +787,112 @@ def require_core_arm64_composition(selection=None):
     return _CORE_ARM64_BINDING.identity()
 
 
+def _check_core_json_identity_preparation(selection, producer_selections):
+    """Check current v3 routing only, never attest bytes or cache a full check.
+
+    installation_manifest uses this before encoding. Its backend description
+    and final native_helpers_identity still perform their original fresh reads.
+    No constructor, public admission path or other owner profile uses this gate.
+    """
+    if (type(selection) is not tuple or len(selection) != 13
+            or any(type(value) is not str or not value for value in selection)
+            or selection[0] != _CoreArm64ObjectOwnerBinding.JSON_PROFILE
+            or any(not _digest(selection[index]) for index in (2, 4, 6, 8, 10, 12))
+            or type(producer_selections) is not tuple or len(producer_selections) != 6):
+        raise ValueError("native Core JSON identity preparation requires its exact thirteen fields")
+    binding = _CORE_ARM64_BINDING
+    owner = (os.getpid(), threading.get_ident())
+
+    def check_routing():
+        if (type(binding) is not _CoreArm64ObjectOwnerBinding
+                or _CORE_ARM64_BINDING is not binding
+                or type(getattr(binding, "owner", None)) is not tuple
+                or len(binding.owner) != 2 or any(type(value) is not int for value in binding.owner)
+                or owner != (os.getpid(), threading.get_ident()) or binding.owner != owner
+                or type(_SCOPE_OWNER) is not tuple
+                or any(type(value) is not int for value in _SCOPE_OWNER)
+                or _SCOPE_OWNER != owner or not _SCOPE_LOCK.locked()
+                or type(getattr(binding, "selection", None)) is not tuple
+                or any(type(value) is not str for value in binding.selection)
+                or binding.selection != selection
+                or type(getattr(binding, "profile", None)) is not str
+                or binding.profile != _CoreArm64ObjectOwnerBinding.JSON_PROFILE):
+            raise ValueError("native Core JSON identity preparation lost its current process, thread or binding")
+        if (_manifest_environment() or any(value is not None for value in (
+                _ACTIVE, _SCHEDULER_BUILD, _ARM64_OBJECT_BINDING, _ARM64_OBJECT_BUILD,
+                _CORE_ARM64_BUILD, _TYPED_WORKSPACE_BINDING, _TYPED_WORKSPACE_BUILD))):
+            raise ValueError("native Core JSON identity preparation cannot mix owner or construction state")
+
+    check_routing()
+    if (type(getattr(binding, "selections", None)) is not list or len(binding.selections) != 6
+            or type(getattr(binding, "images", None)) is not dict or len(binding.images) != 6
+            or type(getattr(binding, "_manifest_snapshots", None)) is not list
+            or len(binding._manifest_snapshots) != 6 or not _digest(getattr(binding, "compiler_sha256", None))
+            or type(getattr(binding, "_observation_scope", None)) is not str
+            or re.fullmatch("[0-9a-f]{32}", binding._observation_scope) is None
+            or any(type(getattr(binding, name, None)) is not int
+                   or not 0 <= getattr(binding, name) <= 0xffffffffffffffff
+                   for name in ("_admission_sequence", "_json_intake_sequence"))
+            or "_last_admission" not in binding.__dict__ or "_json_intake" not in binding.__dict__):
+        raise ValueError("native Core JSON identity preparation requires all six constructed owners")
+    from . import hia_core_admission_native as admission
+    from . import hia_arm64_scalar_lowering_native as lowering
+    from . import hia_arm64_object_container_native as container
+    from . import hia_json_decode_native as decoder
+    from . import hia_json_canonical_native as canonicalizer
+    from . import hia_arm64_scalar_packet_native as packet
+    from .hia_core_json_intake_native import CoreJsonDecoderSelection, CoreJsonCanonicalSelection
+    roles = (
+        ("core_admission_identity", admission.CoreAdmissionSelection, admission.NativeCoreAdmission, "admission", 5, admission.SCHEMA),
+        ("lowering_identity", lowering.Arm64ScalarLoweringSelection, lowering.NativeArm64ScalarLowering, "lowering", 1, lowering.SCHEMA),
+        ("container_identity", container.Arm64ObjectContainerSelection, container.NativeArm64ObjectContainer, "container", 3, container.SCHEMA),
+        ("json_decode_identity", CoreJsonDecoderSelection, decoder.NativeJsonDecoder, "decoder", 7, decoder.SCHEMA),
+        ("json_canonical_identity", CoreJsonCanonicalSelection, canonicalizer.NativeJsonCanonicalizer, "canonicalizer", 9, canonicalizer.SCHEMA),
+        ("packet_identity", packet.Arm64ScalarPacketSelection, packet.NativeArm64ScalarPacket, "packet", 11, packet.SCHEMA),
+    )
+    identity_fields = {"schema", "host", "manifest_path", "manifest_sha256", "source_sha256",
+                       "image_path", "image_sha256", "compiler_sha256"}
+    registered = []
+    for entry in binding.images.items():
+        key, image = entry
+        if (type(key) is not tuple or len(key) != 4
+                or any(type(value) is not str or not value for value in key[:3])):
+            raise ValueError("native Core JSON identity preparation requires exact registered image keys")
+        registered.append((key, image))
+    for index, (role, selected_type, image_type, attribute, field_index, schema) in enumerate(roles):
+        row = binding.selections[index]
+        if (type(row) is not tuple or len(row) != 2 or type(row[0]) is not str or row[0] != role
+                or type(row[1]) is not selected_type or type(producer_selections[index]) is not selected_type
+                or type(binding._manifest_snapshots[index]) is not _Snapshot):
+            raise ValueError("native Core JSON identity preparation requires its six concrete selections")
+        identities = []
+        for selected in (row[1], producer_selections[index]):
+            identity = getattr(selected, "identity", None)
+            if (type(identity) is not tuple or len(identity) != len(identity_fields)
+                    or any(type(item) is not tuple or len(item) != 2
+                           or any(type(value) is not str for value in item) for item in identity)
+                    or {item[0] for item in identity} != identity_fields):
+                raise ValueError("native Core JSON identity preparation requires exact selected identity fields")
+            identities.append(dict(identity))
+        identity = identities[0]
+        image = getattr(row[1], attribute, None)
+        if (identities[1] != identity or identity["manifest_path"] != str(_path(selection[field_index]))
+                or identity["manifest_sha256"] != selection[field_index + 1]
+                or identity["compiler_sha256"] != binding.compiler_sha256
+                or identity["schema"] != schema or identity["host"] != TARGET
+                or any(not _digest(identity[name]) for name in
+                       ("manifest_sha256", "source_sha256", "image_sha256", "compiler_sha256"))
+                or type(image) is not image_type or getattr(producer_selections[index], attribute, None) is not image
+                or not _digest(getattr(image, "image_sha256", None))
+                or image.image_sha256 != identity["image_sha256"]
+                or not _digest(getattr(image, "admitted_source_sha256", None))
+                or image.admitted_source_sha256 != identity["source_sha256"]
+                or sum(value is image and key[2] == identity["schema"] and key[3] is image_type
+                       for key, value in registered) != 1):
+            raise ValueError("native Core JSON identity preparation owners differ from their current binding")
+    check_routing()
+
+
 def begin_core_arm64_admission():
     require_core_arm64_composition()
     return _CORE_ARM64_BINDING.checkpoint()

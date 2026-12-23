@@ -130,11 +130,16 @@ SOURCE_BUILD_FILES = (
 
 # Additional Core JSON compiler build data, not source-builder repack roles or
 # loadable native-image adapters. Shared compiler/frontend inputs stay above.
+# Retain the current word64 owners as source data for installed source closure.
+# The shared graph owner is already present in NATIVE_SOURCE_FILES.
 COMPILER_BUILD_FILES = (
     'examples/hia_bootstrap/core_json_cli_packer.hepta',
     'examples/hia_bootstrap/selfhost_keyword_table.hepta',
     'examples/hia_bootstrap/selfhost_keyword_core.hepta',
     'examples/hia_bootstrap/selfhost_keyword_bundle_packer.hepta',
+    'experiments/hia_compiler_owners_modular/frontend_bool_ops.hepta',
+    'experiments/hia_word64_consumers/word64_sources/object_recursive_bool_word64.hepta',
+    'experiments/hia_compiler_modules_v5/sources/compiler_module_v5_linker.hepta',
 )
 
 # Independent library producer source; no runtime adapter or MCP activation.
@@ -274,12 +279,20 @@ def installation_manifest():
     from .hia_program_native import _implementation_hash
     from .hia_native_helpers import native_helpers_identity
     from .hia_compiler_producer import selected_compiler_producer
-    from .hia_hosted_scalar_producer import selected_hosted_scalar_producer
+    from .hia_hosted_scalar_producer import (
+        JSON_CORE_NATIVE_OWNER_PROFILE, selected_hosted_scalar_producer,
+    )
     from .hia_typed_workspace_producer import selected_typed_workspace_producer
     producer = selected_compiler_producer()
     hosted = selected_hosted_scalar_producer()
     if hosted is not None:
-        hosted.check_selection()
+        if type(hosted.owner_profile) is str and hosted.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+            # Only this explicit six-owner selection has the bounded routing
+            # preparation below. backend_identity still obtains description's
+            # complete fresh checks after identity encoding; nothing is cached.
+            hosted._check_identity_preparation()
+        else:
+            hosted.check_selection()
         producer = hosted
     typed = selected_typed_workspace_producer()
     if typed is not None:
