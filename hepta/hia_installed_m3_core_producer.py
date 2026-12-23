@@ -32,6 +32,8 @@ ADMISSION_SCHEMA = "hepta.hia.installed-m3-source-admission.v1"
 PREPARATION_SCHEMA = "hepta.hia.installed-m3-preparation.v1"
 MANIFEST_NAME = "installed-m3-manifest.json"
 TARGET = "linux-x86_64-lp64"
+# Original module records use the compiler target triple, not the installed ABI.
+ORIGINAL_MODULE_TARGET = "x86_64-unknown-linux-gnu"
 MAX_MANIFEST_BYTES = 1 << 20
 MAX_FILE_BYTES = 8 << 20
 MAX_PACKAGE_BYTES = 128 << 20
@@ -428,7 +430,7 @@ class _Payload:
         require(baseline.get("schema") == "hepta.audit.current-v9-module-worker-installation.v1"
             and generation.get("schema") == "hepta.audit.current-v9-generation-worker-installation.v1"
             and core.get("schema") == "hepta.audit.current-v9-generation-native-core-installation.v1"
-            and all(record.get("target") == TARGET and record.get("qualification") == "development"
+            and all(record.get("target") == ORIGINAL_MODULE_TARGET and record.get("qualification") == "development"
                     for record in (baseline, generation, core)), "wrong original M0/M3/Core source profile")
         require(generation.get("baseline_module_manifest_sha256") == files[ORIGINALS["baseline"]]["sha256"]
             and generation.get("compiler_manifest_sha256") == value["compiler"]["sha256"]

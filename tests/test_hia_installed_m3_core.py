@@ -187,7 +187,7 @@ class PortableFixture:
                 "manifest_sha256": digest(self.raw(self.components["core"]["manifest_path"]))}]}))
         self.checkout = {"root": str(self.source_root), "head": self.source["commit"], "tree": self.source["tree"], "status": ""}
         def original_manifest(group, schema, members, **extra):
-            record = {"schema": schema, "target": installed.TARGET, "qualification": "development",
+            record = {"schema": schema, "target": "x86_64-unknown-linux-gnu", "qualification": "development",
                 "files": {n: self.short_pin("originals/" + group + "/" + n) for n in members}, **extra}
             self.put(installed.ORIGINALS[group], wire(record))
             return record
@@ -278,6 +278,61 @@ class InstalledM3CustodyTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         self.fixture = PortableFixture(self.root)
+
+    def test_original_module_target_is_separate_from_installed_abi(self):
+        for role in ("baseline", "generation", "core"):
+            record = json.loads(self.fixture.raw(installed.ORIGINALS[role]))
+            self.assertEqual(record["target"], "x86_64-unknown-linux-gnu")
+            self.assertEqual(record["qualification"], "development")
+        self.assertEqual(self.fixture.manifest["target"], "linux-x86_64-lp64")
+        self.assertEqual(self.fixture.bundle["target"], "linux-x86_64-lp64")
+        with self.fixture.inert_adapters():
+            selected = self.fixture.selection()
+            selected.check()
+            identity = selected.identity()
+        self.assertEqual(identity["target"], "linux-x86_64-lp64")
+        self.assertFalse(identity["scope"]["installed_MCP_verified"])
+
+    def test_each_original_manifest_rejects_installed_abi_and_wrong_target(self):
+        missing = object()
+        for role in ("baseline", "generation", "core"):
+            name = installed.ORIGINALS[role]
+            original = self.fixture.raw(name)
+            for target in ("linux-x86_64-lp64", "aarch64-unknown-linux-gnu",
+                           "x86_64-unknown-linux-musl", True, 1, None, missing):
+                with self.subTest(role=role, target="missing" if target is missing else target):
+                    record = json.loads(original)
+                    if target is missing:
+                        record.pop("target")
+                    else:
+                        record["target"] = target
+                    self.fixture.put(name, wire(record))
+                    self.fixture.publish()
+                    try:
+                        with self.fixture.inert_adapters(), self.assertRaisesRegex(
+                                SelfhostBuildRejected, "wrong original M0/M3/Core source profile"):
+                            self.fixture.selection()
+                    finally:
+                        self.fixture.put(name, original)
+                        self.fixture.publish()
+        with self.fixture.inert_adapters():
+            self.fixture.selection().check()
+
+    def test_installed_manifest_and_helper_bundle_reject_original_module_target(self):
+        self.fixture.manifest["target"] = "x86_64-unknown-linux-gnu"
+        self.fixture.publish()
+        with self.fixture.inert_adapters(), self.assertRaisesRegex(
+                SelfhostBuildRejected, "closed explicit installed M3 development manifest required"):
+            self.fixture.selection()
+        self.fixture.manifest["target"] = "linux-x86_64-lp64"
+        bundle = json.loads(self.fixture.raw("native-helpers.json"))
+        bundle["target"] = "x86_64-unknown-linux-gnu"
+        self.fixture.put("native-helpers.json", wire(bundle))
+        self.fixture.manifest["native_helpers"]["sha256"] = digest(self.fixture.raw("native-helpers.json"))
+        self.fixture.publish()
+        with self.fixture.inert_adapters(), self.assertRaisesRegex(
+                SelfhostBuildRejected, "installed helper bundle is not the exact internal four-role composition"):
+            self.fixture.selection()
 
     def test_read_only_positive_has_separate_b3_m3_and_null_cli_cold(self):
         with self.fixture.inert_adapters():
