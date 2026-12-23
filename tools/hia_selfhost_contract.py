@@ -582,6 +582,8 @@ SOURCE_FILES = (
     'tests/test_hia_composite_function_protocol_audit.py',
     'tests/test_hia_composite_function_terms_native.py',
     'tests/test_hia_composite_functions_native.py',
+    'tests/hia_composite_reference_oracle.py',
+    'tests/fixtures/hia_composite_reference_321d.py.txt',
     'tests/test_hia_composite_public_lifecycle.py',
     'docs/HIA_COMPOSITE_FUNCTION_NATIVE_DESIGN.md',
     'tools/generate_hia_composite_types.py',
