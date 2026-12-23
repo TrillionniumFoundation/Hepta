@@ -17,7 +17,7 @@ jobs:
       - name: Current-source v9 generation admission controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generations tests.test_hia_module_compiler_v9_generation_installation tests.test_hia_module_mcp_generational
       - name: Actual M3 native Core composition source controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_core tests.test_hia_module_compiler_v9_core_producer tests.test_hia_compiler_stdin_custody tests.test_hia_module_core_observation
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_core tests.test_hia_module_compiler_v9_core_producer tests.test_hia_compiler_stdin_custody tests.test_hia_module_core_observation tests.test_hia_installed_m3_core
       - name: Frozen caller inventory controls without native execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory
       - name: Native observer immutable request source controls

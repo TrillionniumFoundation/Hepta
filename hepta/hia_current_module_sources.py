@@ -34,5 +34,6 @@ EXTRA = (
     "tests/test_hia_module_compiler_v9_generation_core.py",
     "tests/test_hia_compiler_stdin_custody.py",
     "tests/test_hia_module_core_observation.py",
+    "tests/test_hia_installed_m3_core.py",
     "docs/HIA_M3_NATIVE_CORE_COMPOSITION.md",
 )
