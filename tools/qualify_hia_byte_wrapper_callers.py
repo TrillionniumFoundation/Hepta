@@ -72,6 +72,10 @@ ORIGINAL_IDS = [
     "tests.test_hia_machine_leaf_registers.LeafRegisterValidationTests.test_entire_function_gate_rejects_calls_allocations_and_recursive_calls",
     "tests.test_hia_machine_leaf_registers.LeafRegisterValidationTests.test_r8_swap_scratch_resources_and_overlapping_lifetimes_are_refused",
     "tests.test_hia_machine_leaf_registers.LeafRegisterValidationTests.test_v4_is_opt_in_and_v3_keeps_its_register_boundary",
+    "tests.test_hia_agent_native_machine_choices.CompactFrameChoicesTests.test_discovery_and_original_receipt_bind_compacted_frames",
+    "tests.test_hia_agent_native_machine_choices.CompactFrameChoicesTests.test_explicit_layout_changes_bytes_preserves_observations_and_core_anchor",
+    "tests.test_hia_agent_native_machine_choices.CompactFrameChoicesTests.test_one_plan_receipt_cannot_authorize_different_layout",
+    "tests.test_hia_agent_native_machine_choices.CompactFrameChoicesTests.test_plan_with_duplicate_missing_unknown_blocks_and_machine_bytes_is_refused",
     "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_explicit_layout_changes_bytes_preserves_observations_and_core_anchor",
     "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_one_plan_receipt_cannot_authorize_different_layout",
     "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_plan_with_duplicate_missing_unknown_blocks_and_machine_bytes_is_refused",
@@ -240,7 +244,7 @@ def main():
         'public_control_mode_count': 2, 'abi_control_mode_count': 3,
         'private_fixture_modes': ['emit_wrapper.load'],
         'native_step_unit_index_basis': 'owner.images excludes literal pool; unit_index0 is byte_wrapper_000; bundle_image_index is unit_index+1; complete bundle index0 is byte_wrapper_pool.',
-        'component_denominator': 10, 'original_machine_denominator': 52,
+        'component_denominator': 10, 'original_machine_denominator': 56,
         'original_core_denominator': 55, 'original_methods_modified': False,
         'hosted_primitive_kinds': 18, 'byte_wrapper_control_still_hosted': False, 'object_runtime_and_ELF_wrapper_still_hosted': True,
         'default_activated': False, 'whole_native_claimed': False,
@@ -411,7 +415,7 @@ def main():
         with patch.object(NativeByteWrapper, 'invoke', invoke), patch.object(LoweringSession, 'step', step):
             for label, modules, count, expected_ids, guard_reference in (
                 ('component', COMPONENT_MODULES, 10, None, False),
-                ('original-machine', ORIGINAL_MODULES, 52, ORIGINAL_IDS, True),
+                ('original-machine', ORIGINAL_MODULES, 56, ORIGINAL_IDS, True),
                 ('original-core', CORE_MODULES, 55, CORE_IDS, True)):
                 if label not in expected_groups:
                     continue
