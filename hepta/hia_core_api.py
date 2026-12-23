@@ -426,3 +426,17 @@ def build_module_workspace(workspace, output, *, native, target, **options):
     """Build the exact interface-checked linked Core with the direct backend."""
     from .hia_module_interface import build_module_workspace as build
     return build(workspace, output, native=native, target=target, **options)
+
+
+def resolve_module_package(root, manifest, *, entry, target, lockfile=None):
+    """Capture exact local package inputs and emit an explicit module workspace."""
+    from .hia_module_package import resolve_module_package as resolve
+    return resolve(root, manifest, entry=entry, target=target, lockfile=lockfile)
+
+
+def link_module_package(root, manifest, *, entry, target, lockfile, native,
+                        include_provenance=False):
+    """Enforce the supplied lock before the existing native graph and Core checks."""
+    from .hia_module_package import link_module_package as link
+    return link(root, manifest, entry=entry, target=target, lockfile=lockfile,
+                native=native, include_provenance=include_provenance)

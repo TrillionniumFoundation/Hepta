@@ -816,6 +816,17 @@
       },
       "module_interfaces": {
         "MCP_available": true,
+        "MCP_import": {
+          "compile_only": true,
+          "format": "module-workspace-json.v1",
+          "max_modules": 64,
+          "native_entries_per_build": "one graph, one object per module, one linker",
+          "operator_selection_required": true,
+          "outer_wrapper_and_legacy_projection_retained": true,
+          "producer_profile": "hepta.hia.agent.typed-scalar-workspace-elf.v1",
+          "target": "x86_64-unknown-linux-gnu",
+          "whole_native_delivery_qualified": false
+        },
         "build_api": "hepta.hia_core_api.build_module_workspace",
         "core_schemas": [
           "hepta.hia.program.v1",
@@ -830,6 +841,30 @@
         ],
         "interface_schema": "hepta.hia.module-interface.v1",
         "link_api": "hepta.hia_core_api.link_module_workspace",
+        "local_package_resolution": {
+          "MCP_input_format": "module-workspace-json.v1",
+          "MCP_package_filesystem_access": false,
+          "execution_authority_granted": false,
+          "import_scope": "same package or explicitly declared direct dependency",
+          "interface_schema": "hepta.hia.module-interface.v1",
+          "link_api": "hepta.hia_module_package.link_module_package",
+          "lock_schema": "hepta.hia.module-package-lock.v1",
+          "max_modules": 64,
+          "max_packages": 64,
+          "max_source_bytes": 8388608,
+          "native_graph_resolution_required": true,
+          "nominal_type_linking": false,
+          "package_schema": "hepta.hia.module-package.v1",
+          "paths": "explicit root-relative POSIX paths; no implicit search or fetching",
+          "profile": "hia.module-package.local-locked.v1",
+          "resolve_api": "hepta.hia_module_package.resolve_module_package",
+          "targets": [
+            "x86_64-unknown-linux-gnu"
+          ],
+          "versions": "exact numeric major.minor.patch",
+          "workspace_schema": "hepta.hia.module-workspace.v1"
+        },
+        "package_filesystem_resolution": true,
         "targets": [
           "x86_64-unknown-linux-gnu"
         ],
@@ -1401,10 +1436,34 @@
     ],
     "legacy_workspace_schema": "hepta.hia.core-workspace.v1",
     "link_api": "hepta.hia_core_api.link_module_workspace",
+    "local_package_resolution": {
+      "MCP_input_format": "module-workspace-json.v1",
+      "MCP_package_filesystem_access": false,
+      "execution_authority_granted": false,
+      "import_scope": "same package or explicitly declared direct dependency",
+      "interface_schema": "hepta.hia.module-interface.v1",
+      "link_api": "hepta.hia_module_package.link_module_package",
+      "lock_schema": "hepta.hia.module-package-lock.v1",
+      "max_modules": 64,
+      "max_packages": 64,
+      "max_source_bytes": 8388608,
+      "native_graph_resolution_required": true,
+      "nominal_type_linking": false,
+      "package_schema": "hepta.hia.module-package.v1",
+      "paths": "explicit root-relative POSIX paths; no implicit search or fetching",
+      "profile": "hia.module-package.local-locked.v1",
+      "resolve_api": "hepta.hia_module_package.resolve_module_package",
+      "targets": [
+        "x86_64-unknown-linux-gnu"
+      ],
+      "versions": "exact numeric major.minor.patch",
+      "workspace_schema": "hepta.hia.module-workspace.v1"
+    },
     "namespace": "existing ASCII Core module identifiers; native graph resolves names",
     "native_graph_required": true,
     "nominal_type_linking": false,
     "object_source_map": {
+      "MCP_available": false,
       "api": "hepta.hia_module_source_map.emit_module_workspace_machine_with_map",
       "default_enabled": false,
       "generated_assembly_spans": true,
@@ -1421,7 +1480,7 @@
         "x86_64-unknown-linux-gnu"
       ]
     },
-    "package_filesystem_resolution": false,
+    "package_filesystem_resolution": true,
     "primitive_types": [
       "bool",
       "buffer",
@@ -1740,7 +1799,7 @@
       "word_memory": "complete unsigned-u64 bounds, endian byte relation and atomic failed stores replayed"
     }
   ],
-  "registry_sha256": "a3067ecad68ca6bf82467da64777829b16ccdf8853bc58f79046463e4950253e",
+  "registry_sha256": "6e13518be73c3618b7914ed112626b92b949a13a465296153685c83c80175f24",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",

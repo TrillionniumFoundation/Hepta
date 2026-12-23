@@ -43,7 +43,8 @@ class ModuleMapSelectionTests(unittest.TestCase):
         self.assertTrue(entry["machine_locations"])
         self.assertTrue(entry["generated_assembly_spans"])
         self.assertFalse(profile["structural_origin"]["machine_locations"])
-        self.assertFalse(profile["MCP_available"])
+        self.assertTrue(profile["MCP_available"])
+        self.assertFalse(entry["MCP_available"])
 
     def test_unsupported_target_and_mutable_query_bytes_refuse_before_native(self):
         native = Mock()
