@@ -113,6 +113,12 @@ def prepare_fixture(context, kind, source_path, consumer_folder, consumer_sha, b
     report = selection.capture_file(folders[0] / "report.json", 2 << 20)
     original_request = selection.capture_file(folders[0] / "request.json", 65536)
     consumer, request = a.document(report.raw), a.document(original_request.raw)
+    if b.word64().sibling("word64_frontend_admission").enabled(request):
+        frontend = Path(consumer["frontend_folder"])
+        a.require(frontend.is_absolute() and frontend.resolve(strict=True) == frontend
+            and frontend not in folders and all(frontend not in path.parents and path not in frontend.parents
+                for path in folders), "distinct admitted frontend evidence root required")
+        trees += (a.EvidenceTree(frontend, selection),)
     word_pins, word_caps = b.word64().snapshot(selection, observer)
     bridge_pins, bridge_caps = b.snapshot(selection, observer)
     driver_pins, driver_caps = snapshot(selection, observer)

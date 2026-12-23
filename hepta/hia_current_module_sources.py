@@ -24,6 +24,8 @@ EXTRA = (
     "experiments/hia_compiler_owners_modular/frontend_bool_ops.hepta",
     "experiments/hia_word64_consumers/word64_sources/object_recursive_bool_word64.hepta",
     "experiments/hia_word64_consumers/word64_sources/object_recursive_bool_word64.json",
+    "experiments/hia_word64_consumers/word64_sources/frontend_import_effects.hepta",
+    "experiments/hia_word64_consumers/word64_sources/frontend_import_effects.json",
     "experiments/hia_compiler_modules_v5/sources/compiler_module_v5_linker.hepta",
     "experiments/hia_compiler_modules_v5_install/bridge_packer.hepta",
     "experiments/hia_compiler_modules_v9_worker/README.md",

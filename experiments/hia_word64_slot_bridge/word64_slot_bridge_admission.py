@@ -81,7 +81,7 @@ def validate_target_origin(value, raw, target, observer):
     matches.update({key: value["consumer_" + key] for key in
                     ("source_sha256", "workspace_sha256", "partition_sha256", "selection_sha256")})
     a.require(a.digest(raw) == value["consumer_report_sha256"] and type(origin) is dict
-        and origin["schema"] == w.REPORT_SCHEMA and origin["status"] == w.STATUS
+        and origin["schema"] == w.report_schema(origin) and origin["status"] == w.STATUS
         and origin["source_root"] == value["source_root"] and origin["driver_root"] == str(w.HERE)
         and all(origin[key] == expected for key, expected in matches.items())
         and origin["budgets_per_owned_process"] == a.BUDGETS

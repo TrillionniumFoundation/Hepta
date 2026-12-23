@@ -361,6 +361,53 @@ class CurrentMcpPackageSources(unittest.TestCase):
                         with self.assertRaises(ValueError):
                             driver.retain_call_tree(folder, captures, original, selection)
 
+
+    def test_selected_frontend_retains_real_origin_bytes_and_inode(self):
+        # Custody-only files, never successful compiler or package evidence.
+        frontend = p.bridge().word64().sibling("word64_frontend_admission")
+        for mutation in ("bytes", "same-bytes-new-inode"):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp)
+                data = b"custody fixture only"
+                (folder / "report.json").write_bytes(data)
+                value = {"schema": frontend.REPORT_SCHEMA, "frontend_folder": str(folder),
+                    "frontend_report_sha256": n.digest(data)}
+                trees = {}
+                retained = p.retain_frontend_tree(value, trees, selection)
+                retained.recheck()
+                self.assertIs(p.retain_frontend_tree(value, trees, selection), retained)
+                if mutation == "bytes":
+                    (folder / "report.json").write_bytes(data + b" changed")
+                else:
+                    replacement = folder / "replacement"
+                    replacement.write_bytes(data)
+                    replacement.replace(folder / "report.json")
+                with self.assertRaises(ValueError):
+                    retained.recheck()
+                with self.assertRaises(ValueError):
+                    p.retain_frontend_tree(value, trees, selection)
+
+    def test_frontend_origin_cannot_hide_an_unknown_profile_or_overlap(self):
+        w = p.bridge().word64()
+        frontend = w.sibling("word64_frontend_admission")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "frontend"
+            folder.mkdir(mode=0o700)
+            data = b"custody fixture only"
+            (folder / "report.json").write_bytes(data)
+            value = {"schema": frontend.REPORT_SCHEMA, "frontend_folder": str(folder),
+                "frontend_report_sha256": n.digest(data)}
+            for bad in ({**value, "schema": "unknown"}, {**value, "schema": w.REPORT_SCHEMA},
+                    {**value, "frontend_report_sha256": "0" * 64},
+                    {**value, "frontend_folder": "relative"}):
+                with self.subTest(bad=bad), self.assertRaises(ValueError):
+                    p.retain_frontend_tree(bad, {}, selection)
+            ancestor = a.EvidenceTree(root, selection)
+            with self.assertRaises(ValueError):
+                p.retain_frontend_tree(value, {str(root): ancestor}, selection)
+            self.assertIsNone(p.retain_frontend_tree({"schema": w.REPORT_SCHEMA}, {}, selection))
+
     def test_child_uses_only_standard_library_and_unchanged_native_resource_calls(self):
         tree = ast.parse((HERE / "owned_package_packer.py").read_bytes())
         imports = {alias.name.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}

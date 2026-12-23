@@ -134,18 +134,25 @@ def target_group(prepared, name, folder):
     return {"declared": declared, "result": result}, tree
 
 
-def run(root, baseline, baseline_sha, generations, generations_sha, object_folder, object_sha, packer_folder, packer_sha, output):
+def run(root, baseline, baseline_sha, generations, generations_sha, object_folder, object_sha, packer_folder, packer_sha, output, *, frontend_folder=None, frontend_sha=None):
     p = admission_module()
     a, cases = p.current(), p.sibling("behavior_cases")
     a.require(sys.flags.isolated == 1 and sys.dont_write_bytecode, "isolated complete behavior driver required")
     root, output = root.resolve(strict=True), output.resolve()
     object_folder, packer_folder = object_folder.resolve(strict=True), packer_folder.resolve(strict=True)
+    a.require((frontend_folder is None) == (frontend_sha is None)
+        and (frontend_sha is None or a.check_digest(frontend_sha)), "explicit frontend folder and digest required together")
+    if frontend_folder is not None:
+        frontend_folder = Path(frontend_folder).resolve(strict=True)
     a.require(all(a.check_digest(value) for value in (baseline_sha, generations_sha, object_sha, packer_sha)),
               "all original predecessor report digests are required")
     original_folders = (root, HERE, a.HERE, p.bridge().HERE, p.bridge().word64().HERE,
         baseline.resolve(strict=True), generations.resolve(strict=True), object_folder, packer_folder)
     a.require(all(output != path and path not in output.parents and output not in path.parents for path in original_folders),
               "fresh behavior evidence must be outside every admitted source/predecessor directory")
+    if frontend_folder is not None:
+        a.require(output != frontend_folder and frontend_folder not in output.parents and output not in frontend_folder.parents,
+                  "fresh behavior output must be outside the explicit frontend origin")
     output.mkdir(parents=True, mode=0o700, exist_ok=False)
     started = time.monotonic_ns()
     context = a.CurrentG3(root, baseline, baseline_sha, generations, generations_sha, output)
@@ -186,6 +193,7 @@ def run(root, baseline, baseline_sha, generations, generations_sha, object_folde
                 "--generations", str(context.generations), "--generations-report-sha256", generations_sha]
             invoke_existing([sys.executable, "-I", "-B", str(p.bridge().word64().HERE / "run_word64_consumer.py"), *common,
                 "--object", str(object_folder), "--object-report-sha256", object_sha,
+                *([] if frontend_folder is None else ["--frontend", str(frontend_folder), "--frontend-report-sha256", frontend_sha]),
                 "--source", str(source.path), "--source-sha256", a.digest(source.raw), "--namespace", p.namespace(kind),
                 "--parts", str(facts["parts"]), "--output", str(stage / "consumer")], stage, "consumer")
             compile_report = selection.capture_file(stage / "consumer/report.json", 2 << 20)
@@ -246,6 +254,8 @@ def main():
     parser.add_argument("--generations-report-sha256")
     parser.add_argument("--object", type=Path)
     parser.add_argument("--object-report-sha256")
+    parser.add_argument("--frontend", type=Path)
+    parser.add_argument("--frontend-report-sha256")
     parser.add_argument("--packer", type=Path)
     parser.add_argument("--packer-report-sha256")
     parser.add_argument("--output", type=Path)
@@ -259,7 +269,8 @@ def main():
             args.generations_report_sha256, args.object, args.object_report_sha256, args.packer, args.packer_report_sha256, args.output)):
             parser.error("actual complete current predecessors, object and G3 slot packer with explicit digests required")
         result = run(args.compiler_root, args.baseline, args.baseline_report_sha256, args.generations,
-            args.generations_report_sha256, args.object, args.object_report_sha256, args.packer, args.packer_report_sha256, args.output)
+            args.generations_report_sha256, args.object, args.object_report_sha256, args.packer, args.packer_report_sha256, args.output,
+            frontend_folder=args.frontend, frontend_sha=args.frontend_report_sha256)
         print(json.dumps({"status": result["status"], "totals": result["totals"]}), flush=True)
 
 

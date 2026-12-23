@@ -2,8 +2,10 @@
 """Compile a complete v8/v9 source with current G3 and an admitted word64 object.
 
 All target functions, SCCs, operations, original capacities and physical output
-checks remain. Only the explicit object owner changes; graph, frontend and
-linker are the actual final recursive/bool G3 images. The target is unexecuted.
+checks remain. The original profile replaces only the object owner. Supplying
+both explicit frontend arguments selects the separately admitted import-effects
+frontend profile; graph/linker and the original G3 lineage stay unchanged.
+The target is unexecuted.
 """
 from __future__ import annotations
 import argparse
@@ -90,8 +92,8 @@ def child(compiler_root, request_path, expected_sha):
             and a.driver_snapshot(selection, observer)[0] == driver_raw
             and w.snapshot(selection, observer)[0] == word64_raw, "complete source inventories changed")
         observer.save(folder / "native-result.json", observer.canonical({
-            "schema": w.CHILD_SCHEMA, "status": status, "request_sha256": expected_sha,
-            **{key: value[key] for key in w.binding_fields()},
+            "schema": w.child_schema(value), "status": status, "request_sha256": expected_sha,
+            **{key: value[key] for key in w.binding_fields(value)},
             "completed_native_calls": len(observations), "observations": observations, "events": events,
             "result": result, "error": error, "retained_inputs_unchanged": True,
             "target_image_loaded": False, "target_image_executed": False}))
@@ -99,7 +101,8 @@ def child(compiler_root, request_path, expected_sha):
 
 
 def run(compiler_root, baseline, baseline_sha, generations, generations_sha,
-        object_folder, object_sha, source_path, source_sha, namespace, parts, output):
+        object_folder, object_sha, source_path, source_sha, namespace, parts, output, *,
+        frontend_folder=None, frontend_sha=None):
     started, parent_cpu = time.monotonic_ns(), time.process_time_ns()
     children_start = resource.getrusage(resource.RUSAGE_CHILDREN)
     w = admission_module()
@@ -111,7 +114,8 @@ def run(compiler_root, baseline, baseline_sha, generations, generations_sha,
     context = a.CurrentG3(root, baseline, baseline_sha, generations, generations_sha, output)
     observer, selection = context.observer, context.selection
     word64_pins, drivers = w.snapshot(selection, observer)
-    selected, files, original = w.prepare(context, object_folder, object_sha)
+    selected, files, original = w.prepare(context, object_folder, object_sha,
+        frontend_folder=frontend_folder, frontend_sha=frontend_sha)
     source = selection.capture_file(source_path.resolve(strict=True), a.LIMIT)
     a.require(a.check_digest(source_sha) and a.digest(source.raw) == source_sha, "complete v8/v9 source digest differs")
     analysis_wall, analysis_cpu = time.monotonic_ns(), time.process_time_ns()
@@ -119,7 +123,7 @@ def run(compiler_root, baseline, baseline_sha, generations, generations_sha,
     analysis_wall, analysis_cpu = time.monotonic_ns() - analysis_wall, time.process_time_ns() - analysis_cpu
     files.update({"word64-source-map.json": word64_pins,
                   "input.hepta": source.raw, "workspace.json": workspace, "partition.json": facts})
-    request = {"schema": w.REQUEST_SCHEMA, "source_root": str(root), "driver_root": str(HERE),
+    request = {"schema": w.request_schema(frontend_sha), "source_root": str(root), "driver_root": str(HERE),
         "current_driver_root": str(a.HERE), "source_map_sha256": a.digest(context.pins),
         "driver_source_map_sha256": a.digest(context.driver_pins), "word64_driver_source_map_sha256": a.digest(word64_pins),
         "corpus_sha256": a.digest(context.corpus), "selection_sha256": a.digest(selected),
@@ -129,14 +133,17 @@ def run(compiler_root, baseline, baseline_sha, generations, generations_sha,
         "baseline_chain_report_sha256": baseline_sha, "generations_report_sha256": generations_sha,
         "source_sha256": source_sha, "workspace_sha256": a.digest(workspace), "partition_sha256": a.digest(facts),
         "namespace": namespace, "parts": parts, "entry": "f0", "budgets": a.BUDGETS}
+    if frontend_sha is not None:
+        request.update(frontend_report_sha256=frontend_sha,
+            frontend_source_metadata_sha256=a.digest(files["frontend-source.json"]))
     w.validate_request(request, root)
     for name, raw in files.items():
         (output / name).parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         observer.save(output / name, raw)
     request_raw = observer.canonical(request)
     observer.save(output / "request.json", request_raw)
-    report = {"schema": w.REPORT_SCHEMA, "status": "HOLD", "source_root": str(root), "driver_root": str(HERE),
-        **{key: request[key] for key in w.binding_fields()},
+    report = {"schema": w.report_schema(request), "status": "HOLD", "source_root": str(root), "driver_root": str(HERE),
+        **{key: request[key] for key in w.binding_fields(request)},
         "baseline_folder": str(context.baseline), "generations_folder": str(context.generations),
         "object_folder": str(Path(object_folder).resolve(strict=True)), "request_sha256": a.digest(request_raw),
         "partition": a.document(facts), "budgets_per_owned_process": a.BUDGETS,
@@ -148,6 +155,8 @@ def run(compiler_root, baseline, baseline_sha, generations, generations_sha,
         "first_source_analysis": {"scope": "parent complete Core verification and SCC partition before original owner",
             "wall_ns": analysis_wall, "parent_CPU_ns": analysis_cpu, "source_sha256": source_sha,
             "source_bytes": len(source.raw), "workspace_bytes": len(workspace), "partition_bytes": len(facts)}}
+    if frontend_sha is not None:
+        report["frontend_folder"] = str(Path(frontend_folder).resolve(strict=True))
     try:
         from tools.hia_selfhost_process_owner import run_owned
         owner = run_owned([sys.executable, "-I", "-B", str(Path(__file__).resolve()),
@@ -207,6 +216,8 @@ def main():
     parser.add_argument("--generations-report-sha256")
     parser.add_argument("--object", type=Path)
     parser.add_argument("--object-report-sha256")
+    parser.add_argument("--frontend", type=Path)
+    parser.add_argument("--frontend-report-sha256")
     parser.add_argument("--source", type=Path)
     parser.add_argument("--source-sha256")
     parser.add_argument("--namespace", default="consumer")
@@ -224,7 +235,8 @@ def main():
             parser.error("complete baseline, current G3, object origin, source and explicit digests and fresh output required")
         result = run(args.compiler_root, args.baseline, args.baseline_report_sha256,
             args.generations, args.generations_report_sha256, args.object, args.object_report_sha256,
-            args.source, args.source_sha256, args.namespace, args.parts, args.output)
+            args.source, args.source_sha256, args.namespace, args.parts, args.output,
+            frontend_folder=args.frontend, frontend_sha=args.frontend_report_sha256)
         print(json.dumps({key: result[key] for key in ("status", "source_sha256", "completed_native_calls",
             "entry", "linked_image_sha256", "linked_payload_sha256")}, sort_keys=True), flush=True)
 

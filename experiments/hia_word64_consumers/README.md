@@ -228,3 +228,54 @@ address. It also rejects IFUNC, undefined and out-of-range symbols. It never
 calls the target entry. The original 20-second wall, 10-second CPU, 256-MiB
 address-space and three-second cleanup limits remain fixed. Original reports,
 requests, owners and raw streams are retained separately for both gates.
+
+## Optional complete frontend for import-effect subsets
+
+The default word64 consumer keeps the original recursive/bool frontend,
+including its requirement that every import declares all three effects.
+A complete word64 program can contain imported read-only or write-only
+functions. Such a program needs the separate
+`hia.explicit-current-G3-word64-import-effects-consumer.v1` profile.
+
+`generate_word64_frontend.py` derives a complete HIA frontend from the unchanged
+bool frontend. Only the metadata function's effect-result guard changes:
+it accepts the original decoder's eight masks (0, 2, 4, 6, 8, 10, 12, 14)
+and rejects its invalid-result sentinel. Duplicate, unknown, allocation,
+non-array and non-string effects still fail in that unchanged decoder.
+Every actual effect mask is encoded unchanged in the V5 packet. The original
+word64 object owner continues to enforce memory-operation effects and callee
+inclusion, and the public entry still requires the original full-effect ABI.
+
+Build this complete frontend from the same admitted original G3 lineage:
+
+```sh
+python3.14 -I -B experiments/hia_word64_consumers/build_word64_frontend.py \\
+  --compiler-root /absolute/frozen-compiler \\
+  --baseline /absolute/original-baseline \\
+  --baseline-report-sha256 BASELINE_REPORT_SHA256 \\
+  --generations /absolute/current-recursive-bool-generations \\
+  --generations-report-sha256 GENERATIONS_REPORT_SHA256 \\
+  --output /absolute/new-word64-frontend
+```
+
+Both `run_word64_consumer.py` and `run_word64_behavior.py` accept the explicit
+pair `--frontend /absolute/new-word64-frontend --frontend-report-sha256 DIGEST`.
+Omitting both preserves the old profile; providing only one is refused. The
+new profile binds the whole original frontend compilation, source, metadata,
+image, four-module partition, ten calls and owner termination. Every later
+consumer admission replays both actual object and frontend origins. A digest
+or an executable supplied without those complete original receipts is refused.
+
+The source controls run with
+`python3.14 -B tools/run_hia_unittest_gate.py experiments.hia_word64_consumers.test_word64_frontend`.
+The independent native regression runs with
+`python3.14 -I -B experiments/hia_word64_consumers/qualify_word64_frontend.py --compiler-root /absolute/Hepta --output /absolute/new-frontend-controls`.
+It builds HIA B1/B2 and both complete frontend images in four original compiler
+calls, then invokes each frontend on all 23 complete inputs. The first input
+reproduces the exact 8,157-byte third module that the finite word64 gate
+rejected. Every accepted output must equal the separately encoded complete
+packet, including each actual import-effect mask. The 46 frontend calls also
+retain the old frontend's mask-14-only behavior and signature refusals.
+Each process retains 20 wall / 10 CPU / 3 cleanup seconds and 256 MiB address
+space. These component controls do not replace the original 1,183-case target
+gate, complete G3 lineage, all-current consumer roster or service execution.
