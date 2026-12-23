@@ -234,6 +234,7 @@ def execute(request, final_bytes, *, memory_fd):
 def check_report(report, inputs, object_bytes, final_bytes, program, cases, queries, *, deadline_met):
     """Bind a confirmed child's observation; never reuse it to skip a future proof."""
     from .hia_safe_core import ARTIFACT_OBLIGATIONS
+    from .hia_safe_core_loaded import check_loaded_safe_core_observation, SafeCoreLoadedRejected
     from .hia_safe_core_leaf_elf import bind_scalar_leaf_artifact
     from .hia_selfhost_leaf_proof import consume_execution_validation
     require(type(report) is dict and report.get("schema") == REPORT_SCHEMA
@@ -275,6 +276,12 @@ def check_report(report, inputs, object_bytes, final_bytes, program, cases, quer
         and before.get("exact_live_executable_bytes_observed") is True
         and before.get("serialized_evidence_is_authority") is False,
         "execution report lacks matching sealed and complete live RX observations")
+    try:
+        for retained in (before, after):
+            check_loaded_safe_core_observation(retained, object_bytes, final_bytes,
+                next(iter(program.scalar_entrypoints)), artifact_layout=LEAF_LAYOUT)
+    except SafeCoreLoadedRejected as error:
+        require(False, str(error))
     require(len(queries) == len(ARTIFACT_OBLIGATIONS), "fresh execution proof query inventory differs")
     for index, query in enumerate(queries):
         obligation = validation["obligations"][index]

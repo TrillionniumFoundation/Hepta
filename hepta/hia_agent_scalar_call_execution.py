@@ -262,7 +262,8 @@ def execute(request, final_bytes, *, memory_fd):
 
 
 def check_report(report, inputs, object_bytes, final_bytes, program, cases, queries, *, deadline_met):
-    from .hia_safe_core import WIDTHS_V2
+    from .hia_safe_core import WIDTHS_V2, SCALAR_CALL_LAYOUT
+    from .hia_safe_core_loaded import check_loaded_safe_core_observation, SafeCoreLoadedRejected
     from .hia_agent_leaf_execution import _observed_u64
     from .hia_safe_core_loaded import _loaded_checker_source_identity
     require(type(report) is dict and report.get("schema") == REPORT_SCHEMA
@@ -307,6 +308,13 @@ def check_report(report, inputs, object_bytes, final_bytes, program, cases, quer
         and binding.get("exact_live_executable_bytes_observed") is True
         and binding.get("serialized_evidence_is_authority") is False,
         "scalar-call complete RX observation or mapping changed")
+    try:
+        for retained in (binding, after.get("loaded_binding")):
+            check_loaded_safe_core_observation(retained, object_bytes, final_bytes,
+                program.as_dict()["exports"][0], artifact_layout=SCALAR_CALL_LAYOUT,
+                scalar_call_functions=len(program.as_dict()["functions"]))
+    except SafeCoreLoadedRejected as error:
+        require(False, str(error))
     require(type(queries) is list and [q["name"] for q in queries] == list(query_names()),
             "scalar-call execution lacks all three original query inventories")
     for query, (phase, obligation) in zip(queries,
