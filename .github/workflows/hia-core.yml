@@ -402,6 +402,8 @@ jobs:
           git diff --exit-code -- rust/hia-core-shadow/Cargo.toml rust/hia-core-shadow/Cargo.lock
       - name: Execute locked Rust shadow and v9 word-memory semantics
         run: cargo test --locked --manifest-path rust/hia-core-shadow/Cargo.toml
+      - name: Owned process preparation, original deadlines and complete cleanup
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_process_owner
       - run: python -B tools/replay_hia_selfhost_cold.py --output "$RUNNER_TEMP/hia-cold.json"
       - name: Current-cold actual compiler workspace observation
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_compiler_observation.CompilerFunctionObservationNativeTests
