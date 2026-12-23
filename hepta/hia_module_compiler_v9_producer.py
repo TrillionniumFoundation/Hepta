@@ -53,8 +53,8 @@ OWNER_ROLES = {
         "193a6692827a454e1eeea004582503d36c694073ac21fa6fa286d3795c8a8e7a",
         "e2955dad49e0a8da783ac5cb6adfd7239527a2d6928185c76d0c8d39bd759bcb", 264727),
     "object": ("experiments/hia_word64_consumers/word64_sources/object_recursive_bool_word64.hepta",
-        "8a1fa7574fc6da1ea7dd8184dc93615d2854277ea7eae04df3b4e94ef88e7083",
-        "9698433ca0cfcb5ac37d4400789138c03f31c164171bc8c3f1bb0d0910ecc904", 442374),
+        "d65ae2f7986a52ad1e0ee4e7e07c705475209ac2e0834e2e3b3b361ddd561c75",
+        "0fd422ce3ef38df22cc59d65211ad26711f679da788e07ba4889874011959a64", 442562),
     "linker": ("experiments/hia_compiler_modules_v5/sources/compiler_module_v5_linker.hepta",
         "60f35b56c240f73c99957ad7bfad8b10b067b0c7cf0e34ce646f5332f67b7d16",
         "e2cddff198a4bbf3ef294e168a6c7e0fb3bb17991a78f54fadd41d02acb5582f", 150697)}
