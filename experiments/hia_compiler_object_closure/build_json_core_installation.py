@@ -35,6 +35,72 @@ def check_source(source, source_raw, snapshots, selected, captures):
         and fixture.validate_source(ROOT, source["head"]) == source, "complete current source closure changed")
 
 
+class _NativeInputs:
+    """Child-local inputs; the controller retains full historical admission.
+
+    This view cannot select a producer or publish an installation. It binds the
+    current manifest, complete object/image, baseline and source files without
+    retaining the separate 34-call historical backing a second time inside the
+    original 256 MiB native child.
+    """
+    def __init__(self, manifest, pin, source, source_raw):
+        from copy import deepcopy
+        from hepta.hia_module_compiler_v9_generation_producer import require_checkout
+        require_checkout(source)
+        require(isinstance(manifest, Path),
+                "explicit original object manifest path required")
+        require(manifest.is_absolute() and manifest.resolve(strict=True) == manifest
+            and manifest.name == objects.MANIFEST_NAME and manifest.parent.name == "installation-files"
+            and ROOT not in manifest.parents and module._digest(pin),
+            "canonical external object manifest and exact pin required")
+        self.captures = objects.Captures()
+        raw = self.captures.take(manifest, pin, module.MANIFEST_LIMIT)
+        value = module._decode(raw)
+        require(type(value) is dict and set(value) == objects.MANIFEST_KEYS
+            and value["schema"] == objects.SCHEMA and value["profile"] == objects.PROFILE
+            and value["target"] == module.TARGET and value["qualification"] == "development"
+            and policy.same(value["scope"], objects.scope())
+            and type(value["files"]) is dict and set(value["files"]) == set(objects.FILES)
+            and all(module._digest(value[key]) for key in ("source_map_sha256",
+                "baseline_module_manifest_sha256", "closure_result_sha256",
+                "worker_report_sha256", "compiler_manifest_sha256")),
+            "closed original object installation required in native child")
+        self.baseline = module.ModuleV9Selection(
+            value["baseline_module_manifest"], value["baseline_module_manifest_sha256"])
+        require(self.baseline.proof["head"] == source["head"]
+            and value["source_map_sha256"] == digest(source_raw),
+            "native input source and baseline differ")
+        files = {}
+        for name in objects.FILES:
+            data = self.captures.take(manifest.parent / name, maximum=LIMIT)
+            require(policy.same(value["files"][name], {"bytes": len(data), "sha256": digest(data)}),
+                    "current installed object file differs in native child: " + name)
+            files[name] = data
+        require(files["source-map.json"] == source_raw, "native current source roster differs")
+        self.base_path = manifest.parent / "compiler-manifest.json"
+        self.captures.take(self.base_path, value["compiler_manifest_sha256"], module.MANIFEST_LIMIT)
+        reference = self.captures.take(self.baseline.base_path.parent / "cold-compiler.image.bin",
+                                       module.COLD_IMAGE_SHA, LIMIT)
+        image, _binding = fixture.bind_object(files["complete-compiler.o"], reference)
+        require(image == files["object-compiler.image.bin"] and digest(image) == objects.OBJECT_IMAGE_SHA,
+                "whole original compiler object and installed image differ")
+        self.checkout, self.sha256 = deepcopy(source), pin
+        self._baseline = self.baseline
+        self._metadata = wire({"source": self.checkout, "manifest_sha256": self.sha256,
+                               "base_path": str(self.base_path)})
+        self.check()
+
+    def check(self):
+        from hepta.hia_module_compiler_v9_generation_producer import require_checkout
+        require(self.baseline is self._baseline
+            and wire({"source": self.checkout, "manifest_sha256": self.sha256,
+                      "base_path": str(self.base_path)}) == self._metadata,
+            "native input metadata changed")
+        require_checkout(self.checkout)
+        self.baseline.check()
+        self.captures.recheck()
+
+
 def child(args):
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     resource.setrlimit(resource.RLIMIT_CPU, (10, 10))
@@ -46,13 +112,16 @@ def child(args):
     captures = objects.Captures()
     request_raw = captures.take(folder / "request.json", args.request_sha256, 65536)
     request = module._decode(request_raw)
-    require(type(request) is dict and type(request.get("object_manifest")) is str
-        and module._digest(request.get("object_manifest_sha256"))
-        and type(request.get("interrupted")) is bool and type(request.get("inputs")) is dict,
+    require(type(request) is dict and set(request) == {"schema", "profile", "stage", "source",
+        "source_map_sha256", "object_manifest", "object_manifest_sha256", "compiler_image_sha256",
+        "inputs", "interrupted"} and request["schema"] == policy.BUILD_SCHEMA
+        and request["profile"] == policy.PROFILE and request["stage"] == args.stage
+        and type(request["object_manifest"]) is str and module._digest(request["object_manifest_sha256"])
+        and type(request["interrupted"]) is bool and type(request["inputs"]) is dict,
         "closed pinned original construction request required")
     manifest = Path(request["object_manifest"])
-    selected = objects.CompleteObjectSelection(manifest, request["object_manifest_sha256"])
     source_raw, snapshots = policy.capture_sources()
+    selected = _NativeInputs(manifest, request["object_manifest_sha256"], request["source"], source_raw)
     require(policy.same(request, policy.request_value(args.stage, selected, manifest, source_raw,
         request["inputs"], interrupted=request["interrupted"])), "exact original object compiler request required")
     values = {name: captures.take(folder / name, pin, LIMIT) for name, pin in request["inputs"].items()}

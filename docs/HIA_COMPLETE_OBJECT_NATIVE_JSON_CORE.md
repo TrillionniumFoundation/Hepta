@@ -33,6 +33,15 @@ full guarded output and workspace, full-width return, source and image hashes,
 original request and owner terminal receipt. Original physical custody is
 rechecked; a copied report does not restore it.
 
+The controller admits the complete historical closure before construction and
+rechecks its original custody after each native stage. The publishing parent
+performs that full admission again after the controller exits. Within the
+restricted native child, a bounded input view checks the current manifest and
+all installed file pins, binds the whole object to the fresh baseline and fixed
+image, and rechecks current sources and inputs after the call. This retains
+the complete historical admission boundary without keeping another copy of all
+historical guarded buffers in the 256-MiB child.
+
 Only the parent of the completed controller can publish the installation
 manifest. The controller may stage products but cannot publish that marker.
 An interrupted Core or JSON process, an interrupted prepared controller,

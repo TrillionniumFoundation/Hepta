@@ -401,5 +401,169 @@ class WorkerAndMCPProfileTests(unittest.TestCase):
                 selected.assert_not_called()
 
 
+
+class BoundedChildInputTests(unittest.TestCase):
+    """Exercise physical child input custody using explicitly nonexecutable bytes."""
+    @contextmanager
+    def fixture(self):
+        from hepta import hia_module_compiler_v9_generation_producer as generation_policy
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "source";source.mkdir()
+            folder = root / "native";folder.mkdir()
+            install = root / "installation-files";install.mkdir()
+            baseline_dir = root / "baseline";baseline_dir.mkdir()
+            checkout = {"root": str(source), "head": "1" * 40, "tree": "2" * 40, "status": ""}
+            image, reference, obj = b"nonexecutable complete image", b"reference", b"nonexecutable object"
+            files = {name: ("retained " + name).encode() for name in policy.object_install.FILES}
+            source_bytes = {}
+            for role, (prefix, name, _schema) in policy.ROLES.items():
+                path = source / name;path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(("original " + role).encode());source_bytes[role] = path.read_bytes()
+            snapshots = tuple(policy.module._read(source / row[1], policy.module.SOURCE_FILE_LIMIT)
+                              for row in policy.ROLES.values())
+            source_raw = policy.wire({"files": {
+                row[1]: {"bytes": len(source_bytes[role]), "sha256": policy.digest(source_bytes[role])}
+                for role, row in policy.ROLES.items()}})
+            files.update({"source-map.json": source_raw, "complete-compiler.o": obj,
+                          "object-compiler.image.bin": image})
+            for name, raw in files.items():
+                (install / name).write_bytes(raw)
+            compiler_manifest = b"nonexecutable compiler manifest"
+            (install / "compiler-manifest.json").write_bytes(compiler_manifest)
+            (baseline_dir / "cold-compiler.image.bin").write_bytes(reference)
+            baseline = SimpleNamespace(proof={"head": checkout["head"]},
+                base_path=baseline_dir / "compiler-manifest.json", check=lambda: None)
+            value = {"schema": policy.object_install.SCHEMA, "profile": policy.object_install.PROFILE,
+                "target": policy.module.TARGET, "qualification": "development",
+                "scope": policy.object_install.scope(), "source_map_sha256": policy.digest(source_raw),
+                "baseline_module_manifest": str(baseline_dir / "module-manifest.json"),
+                "baseline_module_manifest_sha256": "3" * 64, "closure_root": str(root / "history"),
+                "closure_result_sha256": "4" * 64, "worker_report": str(root / "worker.json"),
+                "worker_report_sha256": "5" * 64,
+                "compiler_manifest_sha256": policy.digest(compiler_manifest), "controller": {},
+                "files": {name: {"bytes": len(raw), "sha256": policy.digest(raw)}
+                          for name, raw in files.items()}}
+            manifest = install / policy.object_install.MANIFEST_NAME
+            manifest.write_bytes(policy.wire(value));pin = policy.digest(manifest.read_bytes())
+            prefix = policy.ROLES["core_admission"][0]
+            (folder / "object-compiler.image.bin").write_bytes(image)
+            (folder / (prefix + ".input.bin")).write_bytes(source_bytes["core_admission"])
+            captures = policy.object_install.Captures()
+            inputs = {name: builder.generation.file_pin(captures.selection.capture_file(folder / name, policy.LIMIT))
+                      for name in ("object-compiler.image.bin", prefix + ".input.bin")}
+            selected = SimpleNamespace(checkout=checkout, sha256=pin)
+            request = policy.request_value("core", selected, manifest, source_raw, inputs, interrupted=False)
+            request["compiler_image_sha256"] = policy.digest(image)
+            state = {"calls": [], "after_call": lambda: None}
+            class Image:
+                def __init__(self, raw, expected):
+                    self.raw = raw
+                    if raw != image or expected != policy.digest(image):
+                        raise ValueError("synthetic image binding differs")
+            class Compiler:
+                def __init__(self, directory, selected_image, raw):
+                    if directory != folder or selected_image.raw != image or raw != image:
+                        raise ValueError("synthetic compiler binding differs")
+                def invoke(self, name, raw, output, workspace):
+                    if name != policy.CALLS["core_admission"] or raw != source_bytes["core_admission"]:
+                        raise ValueError("synthetic source binding differs")
+                    state["calls"].append(name);state["after_call"]()
+                    return {"name": name, "core_u32": 1}, b"x" + output[1:], workspace
+            def require_checkout(actual):
+                if not policy.same(actual, checkout):
+                    raise ValueError("source checkout differs")
+            def bind_object(actual, cold):
+                if actual != obj or cold != reference:
+                    raise ValueError("whole original object binding differs")
+                return image, {}
+            with patch.object(builder, "ROOT", source), \
+                    patch.object(generation_policy, "require_checkout", side_effect=require_checkout), \
+                    patch.object(policy.module, "ModuleV9Selection", return_value=baseline), \
+                    patch.object(policy.module, "COLD_IMAGE_SHA", policy.digest(reference)), \
+                    patch.object(policy.object_install, "OBJECT_IMAGE_SHA", policy.digest(image)), \
+                    patch.object(policy.object_install, "CompleteObjectSelection",
+                                 side_effect=AssertionError("historical admission must stay in controller")), \
+                    patch.object(builder.fixture, "bind_object", side_effect=bind_object), \
+                    patch.object(policy, "capture_sources", return_value=(source_raw, snapshots)), \
+                    patch.object(builder.fixture, "validate_source", return_value=checkout), \
+                    patch.object(builder.generation, "bootstrap",
+                                 return_value=(None, None, None, None, None, Image, Compiler)), \
+                    patch.object(builder.resource, "setrlimit") as limits, \
+                    patch.object(Path, "cwd", return_value=folder):
+                yield SimpleNamespace(folder=folder, source=source, manifest=manifest, request=request,
+                    value=value, inputs=inputs, state=state, limits=limits, source_raw=source_raw,
+                    image_path=install / "object-compiler.image.bin",
+                    source_path=source / policy.ROLES["core_admission"][1])
+
+    def run_child(self, case, request=None):
+        request = case.request if request is None else request
+        raw = policy.wire(request)
+        (case.folder / "request.json").write_bytes(raw)
+        return builder.child(SimpleNamespace(output=case.folder, stage="core",
+            request_sha256=policy.digest(raw)))
+
+    def test_child_retains_original_limits_and_does_not_replay_full_history(self):
+        with self.fixture() as case:
+            self.run_child(case)
+            self.assertEqual(case.state["calls"], [policy.CALLS["core_admission"]])
+            self.assertIn(((builder.resource.RLIMIT_AS, (256 << 20, 256 << 20)), {}),
+                          [(call.args, call.kwargs) for call in case.limits.call_args_list])
+            self.assertIn(((builder.resource.RLIMIT_CPU, (10, 10)), {}),
+                          [(call.args, call.kwargs) for call in case.limits.call_args_list])
+            self.assertFalse((case.folder / "installation-files").exists())
+            self.assertIs(json.loads((case.folder / "native-result.json").read_bytes())["product_admitted"], False)
+
+    def test_closed_request_source_manifest_stage_and_pin_refuse_before_call(self):
+        for key, wrong in (("source", {"root": "/foreign"}), ("stage", "json"),
+                ("object_manifest_sha256", "0" * 64), ("compiler_image_sha256", "0" * 64),
+                ("source_map_sha256", "0" * 64), ("interrupted", 1), ("unissued", True)):
+            with self.subTest(field=key), self.fixture() as case:
+                request = deepcopy(case.request);request[key] = wrong
+                with self.assertRaises((ValueError, policy.module.SelfhostBuildRejected)):
+                    self.run_child(case, request)
+                self.assertEqual(case.state["calls"], [])
+                self.assertFalse((case.folder / "native-result.json").exists())
+
+    def test_current_manifest_and_both_installed_and_copied_images_refuse_before_call(self):
+        for name in ("manifest", "installed-image", "copied-image", "copied-source"):
+            with self.subTest(file=name), self.fixture() as case:
+                paths = {"manifest": case.manifest, "installed-image": case.image_path,
+                    "copied-image": case.folder / "object-compiler.image.bin",
+                    "copied-source": case.folder / (policy.ROLES["core_admission"][0] + ".input.bin")}
+                path = paths[name];path.write_bytes(path.read_bytes() + b"changed")
+                with self.assertRaises((ValueError, policy.module.SelfhostBuildRejected)):
+                    self.run_child(case)
+                self.assertEqual(case.state["calls"], [])
+                self.assertFalse((case.folder / "native-result.json").exists())
+
+    def test_post_call_input_source_and_current_manifest_changes_do_not_publish_success(self):
+        for name in ("manifest", "source", "copied-input", "installed-image"):
+            with self.subTest(file=name), self.fixture() as case:
+                paths = {"manifest": case.manifest, "source": case.source_path,
+                    "copied-input": case.folder / "object-compiler.image.bin",
+                    "installed-image": case.image_path}
+                path = paths[name]
+                def change():
+                    path.write_bytes(path.read_bytes() + b"changed after call")
+                case.state["after_call"] = change
+                with self.assertRaises((ValueError, policy.module.SelfhostBuildRejected)):
+                    self.run_child(case)
+                self.assertEqual(case.state["calls"], [policy.CALLS["core_admission"]])
+                self.assertFalse((case.folder / "native-result.json").exists())
+                self.assertFalse((case.folder / "installation-files").exists())
+
+    def test_equal_bytes_at_another_inode_do_not_restore_child_custody(self):
+        with self.fixture() as case:
+            path = case.image_path
+            def replace():
+                old = path.read_bytes();replacement = path.with_name("replacement.bin")
+                replacement.write_bytes(old);replacement.replace(path)
+            case.state["after_call"] = replace
+            with self.assertRaises((ValueError, policy.module.SelfhostBuildRejected)):
+                self.run_child(case)
+            self.assertFalse((case.folder / "native-result.json").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
