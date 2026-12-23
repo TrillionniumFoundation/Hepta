@@ -19,7 +19,7 @@ jobs:
           python -B tools/generate_hia_language_registry.py --check
           python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_round4_routes tests.test_hia_source_map tests.test_hia_machine_source_map.MachineSourceMapTests tests.test_hia_assembly_v2 tests.test_hia_assembly_source_positions tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_origin.StructuralOriginSelectionTests tests.test_hia_module_machine_map.ModuleMapSelectionTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests
       - name: Composite structural origins and exact object locations
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_composite_source_origins tests.test_hia_composite_module_source_map.CompositeModuleSelectionTests
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_composite_source_origins tests.test_hia_composite_module_source_map.CompositeModuleSelectionTests tests.test_hia_json_source_spans.JsonPositionsTests tests.test_hia_json_source_spans.CompositeOriginalTextTests
       - name: Current-source v9 generation admission controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generations tests.test_hia_module_compiler_v9_generation_installation tests.test_hia_module_mcp_generational
       - name: Actual M3 native Core composition source controls
@@ -382,7 +382,7 @@ jobs:
           tests.test_hia_optimization_scalar_llvm
           tests.test_hia_returned_loan_interfaces
       - name: Explicit module contracts through the native graph and direct objects
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_interface.NativeModuleInterfaceTests tests.test_hia_module_package tests.test_hia_module_package_diagnostics tests.test_hia_module_origin.NativeStructuralOriginTests tests.test_hia_module_machine_map.NativeModuleMachineMapTests tests.test_hia_composite_module_source_map.NativeCompositeModuleMapTests
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_interface.NativeModuleInterfaceTests tests.test_hia_module_package tests.test_hia_module_package_diagnostics tests.test_hia_module_origin.NativeStructuralOriginTests tests.test_hia_module_machine_map.NativeModuleMachineMapTests tests.test_hia_composite_module_source_map.NativeCompositeModuleMapTests tests.test_hia_json_source_spans.ModuleOriginalTextTests
       - name: Explicit scalar register slot compaction preserves ABI and traps
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_machine_compaction
       - name: Check frozen caller inventories before native qualification

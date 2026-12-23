@@ -16,6 +16,7 @@ from .hia_schema import COMPOSITE_SCHEMAS
 
 SCHEMA = "hepta.hia.composite-elaboration-origin.v1"
 OBJECT_SCHEMA = "hepta.hia.composite-object-source-map.v1"
+JSON_SOURCE_SPAN_SCHEMA = "hepta.hia.json-object-source-map.v1"
 TARGET = "x86_64-unknown-linux-gnu"
 _KINDS = ("function", "block", "operation", "terminator")
 
@@ -41,11 +42,30 @@ def _implementation():
     return sha256(_wire({p.name: sha256(p.read_bytes()).hexdigest() for p in paths})).hexdigest()
 
 
+def json_source_span_profile():
+    """Pure capability metadata within the existing Core admission import closure."""
+    return {
+        "schema": JSON_SOURCE_SPAN_SCHEMA, "targets": [TARGET], "default_enabled": False,
+        "apis": {
+            "composite": "hepta.hia_core_api.emit_composite_machine_with_source_spans",
+            "module": "hepta.hia_core_api.emit_module_workspace_machine_with_source_spans",
+            "composite-module": "hepta.hia_core_api.emit_composite_module_workspace_machine_with_source_spans",
+        },
+        "original_json_required": True, "dictionary_positions_available": False,
+        "source_byte_spans": True, "machine_locations": True,
+        "location_domain": "original JSON values to existing ELF64 ET_REL operation locations",
+        "max_source_bytes": MAX_BYTES, "max_total_source_bytes": 2 * MAX_BYTES,
+        "max_map_bytes": MAX_BYTES, "loaded_addresses": False, "MCP_available": False,
+        "mapping_grants_admission": False, "mapping_grants_execution": False,
+    }
+
+
 def composite_origin_profile():
     return {"schema": SCHEMA, "input_schemas": sorted(COMPOSITE_SCHEMAS),
             "api": "hepta.hia_core_api.verify_composite_with_origin",
             "validation_api": "hepta.hia_core_api.validate_composite_origin",
             "structural_kinds": list(_KINDS), "source_byte_spans": False,
+            "original_json_source_spans": json_source_span_profile(),
             "max_origin_bytes": MAX_BYTES,
             "function_and_outer_owner": "actual hosted reference elaborator",
             "native_function_or_outer_origins": False,
