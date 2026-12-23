@@ -27,7 +27,10 @@ import traceback
 
 FIXTURE_PATH = 'tests/hia_native_helper_mcp_integration.py'
 OBSERVER_PATH = 'experiments/hia_compiler_modules_v9_worker/run_mcp_qualification.py'
-CATALOG_SHA256 = '82f8aeec4f6e9a6ad0362f73bbd6db9605ada4a9bb3804c9d9780ab4110f2957'
+CATALOG_SCHEMA = 'hepta.hia.agent-native-tool-catalog.v1'
+CATALOG_TOOLS = frozenset(('hia_describe', 'hia_artifact', 'hia_read', 'hia_context',
+    'hia_inspect', 'hia_candidate', 'hia_verify', 'hia_emit', 'hia_evaluate',
+    'hia_adopt', 'hia_rollback', 'hia_slot_status'))
 PROFILE = 'module-built-classic-v9-object-development-v1'
 COMPLETE_OBJECT_PROFILE = 'complete-object-regenerated-v9-object-development-v1'
 COMPLETE_OBJECT_JSON_CORE_PROFILE = 'complete-object-regenerated-v9-native-json-core-object-development-v1'
@@ -51,6 +54,69 @@ PRIVATE_LOCAL_ENVIRONMENT = 'private-local-ssh-v1'
 def require(condition, message):
     if not condition:
         raise RuntimeError(message)
+
+
+def checked_wire_catalog(source_bytes, runtime_bytes, installed_sha256):
+    """Bind the selected source catalogs to the actual Worker discovery.
+
+    The caller has already checked both complete source trees against its exact
+    commit arguments. A second historical digest here would strand an otherwise
+    matching source pair whenever its catalog changes. Keep the byte equality,
+    Worker pin and twelve-tool schema family as independent requirements.
+    """
+    require(type(source_bytes) is bytes and source_bytes
+            and type(runtime_bytes) is bytes and source_bytes == runtime_bytes,
+            'wire catalogs differ between the selected source trees')
+    require(type(installed_sha256) is str and re.fullmatch(r'[0-9a-f]{64}', installed_sha256)
+            and sha256(source_bytes).hexdigest() == installed_sha256,
+            'wire catalog differs from the actual Worker installation')
+
+    def unique_members(pairs):
+        result = {}
+        for key, value in pairs:
+            require(key not in result, 'duplicate wire catalog member: ' + key)
+            result[key] = value
+        return result
+
+    def invalid_number(value):
+        raise RuntimeError('non-JSON wire catalog number: ' + value)
+
+    catalog = json.loads(source_bytes, object_pairs_hook=unique_members,
+                         parse_constant=invalid_number)
+    require(type(catalog) is dict and catalog.get('schema') == CATALOG_SCHEMA
+            and type(catalog.get('tools')) is list and len(catalog['tools']) == len(CATALOG_TOOLS),
+            'current twelve-tool wire catalog schema required')
+    names = []
+    for tool in catalog['tools']:
+        require(type(tool) is dict and type(tool.get('name')) is str
+                and type(tool.get('description')) is str and tool['description']
+                and type(tool.get('inputSchema')) is dict
+                and type(tool.get('outputSchema')) is dict,
+                'wire catalog tool definitions require complete input and output schemas')
+        names.append(tool['name'])
+    require(len(set(names)) == len(names) and set(names) == CATALOG_TOOLS,
+            'wire catalog tool names differ from the current default family')
+    return catalog
+
+
+def check_published_hia_schemas(catalog, published_tools):
+    """Require the live Rust MCP projection to retain every selected schema."""
+    require(type(published_tools) is list and all(type(tool) is dict
+            and type(tool.get('name')) is str for tool in published_tools),
+            'actual Rust tools/list must contain named tool objects')
+    hia_tools = [tool for tool in published_tools if tool['name'].startswith('hia_')]
+    names = [tool['name'] for tool in hia_tools]
+    require(len(names) == len(CATALOG_TOOLS) and set(names) == CATALOG_TOOLS,
+            'actual Rust tools/list omitted or duplicated the selected HIA catalog')
+    published = {tool['name']: tool for tool in hia_tools}
+    for tool in catalog['tools']:
+        for field in ('description', 'inputSchema', 'outputSchema'):
+            # Canonical JSON also distinguishes bool/int and int/float schema
+            # values, which Python container equality alone would conflate.
+            expected = json.dumps(tool[field], sort_keys=True, allow_nan=False)
+            actual = json.dumps(published[tool['name']].get(field), sort_keys=True, allow_nan=False)
+            require(actual == expected,
+                    'actual Rust tools/list changed ' + tool['name'] + '.' + field)
 
 
 def load_fixture(runtime_source, expected):
@@ -1030,8 +1096,13 @@ def main(argv=None):
         pins = json.loads((output / 'installation.stdout.json').read_bytes())
         operator_pins = operator_worker_pins(pins, composition)
         catalog_path = hepta / 'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json'
-        require(pins['catalog_sha256'] == CATALOG_SHA256 == helper.digest(catalog_path)
-                == helper.digest(runtime_source / 'src/mcp/hia_tool_catalog.json'), 'wire catalogs differ')
+        catalog_bytes = catalog_path.read_bytes()
+        catalog = checked_wire_catalog(catalog_bytes,
+            (runtime_source / 'src/mcp/hia_tool_catalog.json').read_bytes(), pins['catalog_sha256'])
+        report['wire_catalog'] = {'schema': catalog['schema'], 'bytes': len(catalog_bytes),
+            'sha256': pins['catalog_sha256'], 'tool_count': len(catalog['tools']),
+            'source': 'exact selected Hepta and Runtime source trees plus actual Worker discovery'}
+        report['checks']['exact_current_catalog_and_worker_binding'] = True
         report['installation'] = pins
         if generation is not None:
             report['generation_selection_refusals'] = {}
@@ -1071,9 +1142,8 @@ def main(argv=None):
             report['checks']['private_same_user_host_and_resource_properties_observed'] = True
         open_transport(config, 'runtime-config.json')
         report['tools_list'] = transport.list_tools()
-        expected_tools = {tool['name'] for tool in json.loads(catalog_path.read_bytes())['tools']}
-        require(len(expected_tools) == 12 and expected_tools <= {tool['name'] for tool in report['tools_list']},
-                'actual Rust tools/list omitted the unchanged HIA catalog')
+        check_published_hia_schemas(catalog, report['tools_list'])
+        report['checks']['actual_hia_tools_list_matches_source_schemas'] = True
         client = ToolClient(checked_call, catalog_path=catalog_path,
                             journal=lambda event: helper.record(journal, event))
         session = Session(client, prefix='current-v9-module-mcp/' + args.expected_hepta_source[:12])

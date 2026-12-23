@@ -124,6 +124,112 @@ class CoreCompositionWireTests(unittest.TestCase):
             COMPILER_PRODUCER.reset(token)
 
 
+
+class CoreCompositionSourceInventoryTests(unittest.TestCase):
+    @contextmanager
+    def inventory_fixture(self, count):
+        # Exercise capture policy with explicit source rows, not a native
+        # installation. The complete existing Core source retains its real pin.
+        core_raw = (policy.ROOT / policy.CORE_SOURCE).read_bytes()
+        self.assertEqual(policy.digest(core_raw), policy.CORE_SOURCE_SHA)
+        names = [policy.CORE_SOURCE, *(
+            'test-only-inventory/source-' + str(index).zfill(4) + '.py'
+            for index in range(count - 1))]
+        raw_by_name = {name: core_raw if name == policy.CORE_SOURCE else b'x'
+                       for name in names}
+        expected = {name: policy.digest(raw) for name, raw in raw_by_name.items()}
+        captures = {policy.ROOT / name: SimpleNamespace(
+            path=policy.ROOT / name, raw=raw, test_physical_identity=1)
+            for name, raw in raw_by_name.items()}
+
+        def read(path, limit):
+            self.assertEqual(limit, policy.SOURCE_FILE_LIMIT)
+            return captures[path]
+
+        with (patch('tools.build_hia_json_preflight.current_sources', return_value=expected),
+              patch.object(policy.module, 'source_paths', return_value=tuple(names[:2])),
+              patch.object(policy.module, '_read', side_effect=read) as reader,
+              patch.object(policy.core.NativeCoreAdmission, '__init__',
+                           side_effect=AssertionError('source capture cannot map an image'))):
+            yield expected, captures, reader
+
+    def test_current_complete_inventory_captures_every_original_cold_source(self):
+        from tools.build_hia_json_preflight import current_sources
+        expected = current_sources()
+        with patch.object(policy.core.NativeCoreAdmission, '__init__',
+                          side_effect=AssertionError('source capture cannot map an image')):
+            raw, captures = policy.capture_sources()
+        actual = policy.module._decode(raw)
+        self.assertEqual(actual['schema'], policy.SOURCE_MAP_SCHEMA)
+        self.assertEqual(actual['files'], {
+            item.path.relative_to(policy.ROOT).as_posix(): {
+                'bytes': len(item.raw), 'sha256': policy.digest(item.raw)}
+            for item in captures})
+        self.assertEqual({name: row['sha256'] for name, row in actual['files'].items()}, expected)
+        self.assertLessEqual(len(expected), policy.MAX_CORE_SOURCE_FILES)
+        self.assertLessEqual(len(raw), policy.LIMIT)
+        self.assertEqual(policy.module.MAX_SOURCE_FILES, 2048)
+        self.assertEqual((policy.LIMIT, policy.SOURCE_FILE_LIMIT), (1 << 20, 4 << 20))
+
+    def test_composition_accepts_its_explicit_boundary_without_changing_module_capacity(self):
+        self.assertEqual(policy.MAX_CORE_SOURCE_FILES, 4096)
+        self.assertGreater(policy.MAX_CORE_SOURCE_FILES, policy.module.MAX_SOURCE_FILES)
+        with self.inventory_fixture(policy.MAX_CORE_SOURCE_FILES) as (expected, _captures, reader):
+            raw, captures = policy.capture_sources()
+        self.assertEqual(len(captures), policy.MAX_CORE_SOURCE_FILES)
+        self.assertEqual(set(policy.module._decode(raw)['files']), set(expected))
+        self.assertEqual(reader.call_count, 2 * policy.MAX_CORE_SOURCE_FILES)
+        self.assertLessEqual(len(raw), policy.LIMIT)
+        self.assertEqual(policy.module.MAX_SOURCE_FILES, 2048)
+
+    def test_composition_overflow_is_refused_before_source_reads(self):
+        with self.inventory_fixture(policy.MAX_CORE_SOURCE_FILES + 1) as (_expected, _captures, reader):
+            with self.assertRaisesRegex(policy.SelfhostBuildRejected, 'complete current compiler and Core'):
+                policy.capture_sources()
+            reader.assert_not_called()
+
+    def test_missing_core_and_module_members_are_refused_before_source_reads(self):
+        for removed in (policy.CORE_SOURCE, 'test-only-inventory/source-0000.py'):
+            with self.subTest(removed=removed), self.inventory_fixture(3) as (expected, _captures, reader):
+                del expected[removed]
+                with self.assertRaisesRegex(policy.SelfhostBuildRejected, 'complete current compiler and Core'):
+                    policy.capture_sources()
+                reader.assert_not_called()
+
+    def test_changed_source_digest_is_still_refused(self):
+        with self.inventory_fixture(2) as (expected, _captures, _reader):
+            expected['test-only-inventory/source-0000.py'] = '0' * 64
+            with self.assertRaisesRegex(policy.SelfhostBuildRejected, 'current composition source differs'):
+                policy.capture_sources()
+
+    def test_same_bytes_with_changed_capture_identity_are_still_refused(self):
+        with self.inventory_fixture(2) as (_expected, captures, reader):
+            first = reader.side_effect
+            calls = 0
+            def changed_read(path, limit):
+                nonlocal calls
+                calls += 1
+                value = first(path, limit)
+                if calls > len(captures):
+                    return SimpleNamespace(path=value.path, raw=value.raw, test_physical_identity=2)
+                return value
+            reader.side_effect = changed_read
+            with self.assertRaisesRegex(policy.SelfhostBuildRejected, 'composition source changed during capture'):
+                policy.capture_sources()
+
+    def test_existing_serialized_map_byte_bound_is_still_enforced(self):
+        with self.inventory_fixture(2) as (expected, captures, _reader):
+            old = 'test-only-inventory/source-0000.py'
+            name = 'test-only-inventory/' + 'x' * policy.LIMIT
+            expected[name] = expected.pop(old)
+            item = captures.pop(policy.ROOT / old)
+            item.path = policy.ROOT / name
+            captures[item.path] = item
+            with patch.object(policy.module, 'source_paths', return_value=(policy.CORE_SOURCE, name)):
+                with self.assertRaisesRegex(policy.SelfhostBuildRejected, 'source map exceeds its original bound'):
+                    policy.capture_sources()
+
+
 class CoreDescriptionIdentityTests(unittest.TestCase):
     @contextmanager
     def metadata_fixture(self):

@@ -117,5 +117,39 @@ class LeafRegisterDiscoveryTests(existing.AgentToolCase):
         self.assertTrue(session.read(build["native_artifact"]).startswith(b"\x7fELF\x02\x01"))
 
 
+class CompactFrameChoicesTests(existing.MachinePlanTests):
+    """Use the original candidate/verify/emit/evaluate and receipt-refusal path."""
+
+    def prepare(self):
+        program, plan = super().prepare()
+        plan.update(schema="hepta.hia.agent.machine-plan.v5",
+                    function_order=["select_value"],
+                    scratch_registers={"r10": "r10", "r11": "r11"},
+                    instruction_selection={"move_immediate": "movabs", "alu_immediate": "imm32",
+                                           "scalar_select": "branch"},
+                    function_alignment=1,
+                    value_registers={"select_value": {"choose": "r12", "yes_value": "r12", "no_value": "r12"}})
+        return program, plan
+
+    def test_discovery_and_original_receipt_bind_compacted_frames(self):
+        discovery = self.client.result("hia_describe", {"section": "plans"})
+        profile = self.session.read_json(discovery["resources"][0])
+        self.assertIn("hepta.hia.agent.machine-plan.v5", profile["supported_schemas"])
+        self.assertIn("v5", profile["choices"])
+        program, plan = self.prepare()
+        _ref, checked = self.plan_verify(program, plan)
+        evidence = self.session.read_json(checked["checks"][0]["evidence_artifact"])
+        choices = {row["choice"]: row for row in evidence["choice_checks"]}
+        row = choices["register_slot_compaction"]["witness"]["functions"]["select_value"]
+        self.assertEqual(row["omitted_scalar_slots"], ["choose", "no_value", "yes_value"])
+        self.assertEqual(evidence["planned_frame_bytes"]["select_value"], row["planned_frame_bytes"])
+        self.assertLess(row["planned_frame_bytes"], row["reserved_frame_bytes"])
+        self.assertFalse(evidence["same_slots"])
+        self.assertFalse(evidence["same_frame_sizes"])
+        self.assertFalse(evidence["implicit_optimizer_used"])
+        assumptions = self.session.read_json(checked["checks"][0]["assumptions_artifact"])
+        self.assertFalse(assumptions["universal_core_to_machine_refinement_proved"])
+
+
 if __name__ == "__main__":
     unittest.main()

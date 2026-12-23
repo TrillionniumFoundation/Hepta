@@ -1,11 +1,12 @@
-"""Locked local package inputs for the existing explicit module workspace.
+"""Locked local module sources over the existing typed HIA native graph.
 
-This layer captures bounded files and exact package versions. Symbol resolution,
-Core admission and native execution retain their existing owners.
+This loader has no network resolver, search path, version solver or implicit
+imports. The operator supplies a directory and native graph. An ordered
+manifest names every source and contract; the graph still owns symbol
+resolution and the independent Core verifier still admits the linked result.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -13,349 +14,409 @@ import re
 import stat
 
 from .hia_module_interface import (
-    INTERFACE_SCHEMA, WORKSPACE_SCHEMA, TARGET, MAX_BYTES,
-    _adapt_typed, _target, link_module_workspace,
+    TARGET, WORKSPACE_SCHEMA, _build_linked_module, _interface,
+    _module_build_deadline, _target, link_module_workspace,
 )
 from .hia_program_tools import bounded_json_wire, decode_json
+from .hia_module_package_diagnostics import (
+    ORIGIN_SCHEMA as SOURCE_ORIGIN_SCHEMA,
+    bind_package_core_refusal, bind_package_parse_refusal, package_diagnostic,
+)
 
 PACKAGE_SCHEMA = "hepta.hia.module-package.v1"
 LOCK_SCHEMA = "hepta.hia.module-package-lock.v1"
-RESOLUTION_SCHEMA = "hepta.hia.module-package-resolution.v1"
-INTERFACE_PROFILE = "hia.module-interface.native-graph.v1"
-MAX_PACKAGES = 64
 MAX_MODULES = 64
-MAX_FILES = MAX_PACKAGES + 2 * MAX_MODULES
-MAX_DEPTH = 32
-_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,127}\Z")
-_VERSION = re.compile(r"(?:0|[1-9][0-9]{0,8})\.(?:0|[1-9][0-9]{0,8})\.(?:0|[1-9][0-9]{0,8})\Z")
-_DIGEST = re.compile(r"[0-9a-f]{64}\Z")
+MAX_BYTES = 8 << 20
+SOURCE_FORMATS = ("core-json", "hia-asm.v1", "hia-asm.v2")
+_SEGMENT = re.compile(r"[A-Za-z0-9_.-]{1,255}\Z", re.ASCII)
+_DIGEST = re.compile(r"[0-9a-f]{64}\Z", re.ASCII)
 
 
 class ModulePackageRejected(ValueError):
-    def __init__(self, message):
-        self.code = "E_HIA_MODULE_PACKAGE"
-        super().__init__(self.code + ": " + message)
+    def __init__(self, code, message):
+        self.code = code
+        super().__init__(code + ": " + message)
 
 
-def _require(value, message):
-    if not value:
-        raise ModulePackageRejected(message)
+def _require(condition, message, code="E_HIA_MODULE_PACKAGE"):
+    if not condition:
+        raise ModulePackageRejected(code, message)
 
 
-def _keys(value, expected, where):
+def _keys(value, expected, label):
     _require(type(value) is dict and set(value) == set(expected),
-             where + " requires exactly " + ", ".join(sorted(expected)))
+             label + " requires exactly " + ", ".join(sorted(expected)))
 
 
 def _wire(value):
     return bounded_json_wire(value, MAX_BYTES, ensure_ascii=False)
 
 
-def _document(raw, where):
-    _require(type(raw) is bytes and 0 < len(raw) <= MAX_BYTES, where + " requires bounded bytes")
-    try:
-        value = decode_json(raw)
-    except (ValueError, TypeError, UnicodeError, RecursionError) as error:
-        raise ModulePackageRejected(where + " is not strict JSON") from error
-    _require(type(value) is dict, where + " requires a JSON object")
-    return value
-
-
-def _name(value, where):
-    _require(type(value) is str and _NAME.fullmatch(value) is not None, where + " requires an ASCII identifier")
-    return value
-
-
-def _version(value):
-    _require(type(value) is str and _VERSION.fullmatch(value) is not None,
-             "an exact numeric major.minor.patch version is required")
-    return value
-
-
 def _path(value):
-    _require(type(value) is str and 0 < len(value.encode("utf-8")) <= 512
-             and "\\" not in value and not any(ord(c) < 32 or ord(c) == 127 for c in value),
-             "bounded root-relative POSIX source path required")
+    _require(type(value) is str and 0 < len(value) <= 4096,
+             "a bounded package-relative POSIX path is required", "E_HIA_MODULE_PACKAGE_PATH")
     parts = value.split("/")
-    _require(len(parts) <= MAX_DEPTH and all(p not in {"", ".", ".."} for p in parts),
-             "source paths must be canonical and cannot leave the explicit root")
-    return value
+    _require(len(parts) <= 32 and all(part not in {".", ".."} and _SEGMENT.fullmatch(part)
+                                    for part in parts),
+             "paths must contain only ordinary relative ASCII components", "E_HIA_MODULE_PACKAGE_PATH")
+    return parts
 
 
-def _digest(value):
-    _require(type(value) is str and _DIGEST.fullmatch(value) is not None, "lowercase SHA-256 required")
-    return value
+def _identity(info):
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink,
+            info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
 
-def _identity(value):
-    return (value.st_dev, value.st_ino, value.st_mode, value.st_nlink,
-            value.st_size, value.st_mtime_ns, value.st_ctime_ns)
-
-
-def _open_root(root):
-    path = Path(root)
-    _require(path.is_absolute() and all(p not in {".", ".."} for p in path.parts),
-             "an explicit absolute canonical source root is required")
-    _require(hasattr(os, "O_NOFOLLOW") and hasattr(os, "O_DIRECTORY")
-             and os.open in os.supports_dir_fd, "descriptor-relative no-follow reads are required")
-    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0)
-    descriptor = os.open(path.anchor, flags)
-    try:
-        for part in path.parts[1:]:
-            child = os.open(part, flags, dir_fd=descriptor)
-            os.close(descriptor)
-            descriptor = child
-        return descriptor
-    except BaseException:
-        os.close(descriptor)
-        raise
-
-
-class _FileReader:
-    """Pin one root descriptor and retain/recheck every original file."""
-
-    def __init__(self, root, expected):
-        self.root = _open_root(root)
-        self.expected = expected
-        self.captured = {}
+class _PackageDirectory:
+    """Read anchored regular files, never following any interior symlink."""
+    def __init__(self, directory):
+        self.path = Path(directory)
+        _require(self.path.is_absolute(), "package directory must be explicit and absolute",
+                 "E_HIA_MODULE_PACKAGE_PATH")
+        _require(all(hasattr(os, name) for name in ("O_NOFOLLOW", "O_DIRECTORY", "O_NONBLOCK"))
+                 and os.open in os.supports_dir_fd,
+                 "this package loader requires descriptor-relative no-follow reads",
+                 "E_HIA_MODULE_PACKAGE_PATH")
+        self.fd = None
+        self.files = {}
         self.total = 0
 
-    def close(self):
-        os.close(self.root)
+    def __enter__(self):
+        try:
+            self.fd = os.open(self.path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            self.root_identity = _identity(os.fstat(self.fd))[:2]
+        except OSError as error:
+            raise ModulePackageRejected("E_HIA_MODULE_PACKAGE_PATH",
+                                        "cannot open the selected ordinary directory") from error
+        return self
 
-    def _read(self, path, maximum):
-        directory = os.dup(self.root)
+    def __exit__(self, *_):
+        if self.fd is not None:
+            os.close(self.fd)
+            self.fd = None
+
+    def _read(self, relative):
+        parts = _path(relative)
+        folder = os.dup(self.fd)
         descriptor = None
         try:
-            parts = _path(path).split("/")
-            directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0)
-            for part in parts[:-1]:
-                child = os.open(part, directory_flags, dir_fd=directory)
-                os.close(directory)
-                directory = child
-            descriptor = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW
-                                 | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_CLOEXEC", 0),
-                                 dir_fd=directory)
+            for component in parts[:-1]:
+                following = os.open(component, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                                    dir_fd=folder)
+                os.close(folder)
+                folder = following
+            descriptor = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                                 dir_fd=folder)
             before = os.fstat(descriptor)
-            _require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1
-                     and 0 < before.st_size <= maximum, "source must be bounded, regular and single-link: " + path)
-            chunks, count = [], 0
-            while count <= before.st_size:
-                part = os.read(descriptor, min(1 << 20, before.st_size + 1 - count))
-                if not part:
+            _require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1,
+                     "package inputs must be regular files with one link: " + relative,
+                     "E_HIA_MODULE_PACKAGE_PATH")
+            _require(0 < before.st_size <= MAX_BYTES,
+                     "package input is empty or exceeds 8 MiB: " + relative,
+                     "E_HIA_MODULE_PACKAGE_LIMIT")
+            chunks, size = [], 0
+            while size <= MAX_BYTES:
+                chunk = os.read(descriptor, min(65536, MAX_BYTES + 1 - size))
+                if not chunk:
                     break
-                chunks.append(part)
-                count += len(part)
-            raw = b"".join(chunks)
+                chunks.append(chunk)
+                size += len(chunk)
             after = os.fstat(descriptor)
-            _require(_identity(before) == _identity(after) and len(raw) == before.st_size,
-                     "source changed during capture: " + path)
-            return raw, _identity(after)
+            _require(size <= MAX_BYTES and size == before.st_size
+                     and _identity(before) == _identity(after),
+                     "package input changed while being read: " + relative,
+                     "E_HIA_MODULE_PACKAGE_CHANGED")
+            return b"".join(chunks), _identity(before)
+        except OSError as error:
+            raise ModulePackageRejected("E_HIA_MODULE_PACKAGE_PATH",
+                                        "cannot read ordinary relative package input: " + relative) from error
         finally:
             if descriptor is not None:
                 os.close(descriptor)
-            os.close(directory)
+            os.close(folder)
 
-    def read(self, path):
-        path = _path(path)
-        if path in self.captured:
-            return self.captured[path][0]
-        _require(len(self.captured) < MAX_FILES, "source file count exceeds package profile")
-        if self.expected is not None:
-            _require(path in self.expected, "source is absent from the supplied lock: " + path)
-        raw, identity = self._read(path, MAX_BYTES - self.total)
-        if self.expected is not None:
-            expected = self.expected[path]
-            _require(len(raw) == expected["bytes"] and sha256(raw).hexdigest() == expected["sha256"],
-                     "original source bytes differ from the supplied lock: " + path)
+    def read(self, relative):
+        _path(relative)
+        _require(relative not in self.files, "duplicate package input path: " + relative,
+                 "E_HIA_MODULE_PACKAGE_PATH")
+        raw, identity = self._read(relative)
+        _require(all(identity[:2] != old[1][:2] for old in self.files.values()),
+                 "package inputs alias the same file", "E_HIA_MODULE_PACKAGE_PATH")
         self.total += len(raw)
-        self.captured[path] = (raw, identity)
+        _require(self.total <= MAX_BYTES, "total package input exceeds 8 MiB",
+                 "E_HIA_MODULE_PACKAGE_LIMIT")
+        self.files[relative] = raw, identity
         return raw
 
-    def recheck(self):
-        for path, (original, identity) in sorted(self.captured.items()):
-            raw, current = self._read(path, len(original))
-            _require(raw == original and current == identity, "source changed after capture: " + path)
+    def unchanged(self):
+        # The result is bound to retained bytes, not to a future filesystem
+        # state. Check this snapshot again before handing it to publication.
+        try:
+            selected = os.open(self.path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            try:
+                _require(_identity(os.fstat(selected))[:2] == self.root_identity,
+                         "selected package directory changed", "E_HIA_MODULE_PACKAGE_CHANGED")
+            finally:
+                os.close(selected)
+            for relative, expected in self.files.items():
+                _require(self._read(relative) == expected,
+                         "package input changed before admission completed: " + relative,
+                         "E_HIA_MODULE_PACKAGE_CHANGED")
+        except OSError as error:
+            raise ModulePackageRejected("E_HIA_MODULE_PACKAGE_CHANGED",
+                                        "selected package directory changed") from error
 
 
-@dataclass(frozen=True)
-class ModulePackageResolution:
-    workspace_bytes: bytes
-    lock_bytes: bytes
-    report_bytes: bytes
-    inputs: tuple[tuple[str, bytes], ...]
+def _source(raw, source_format, *, locations=None):
+    _require(type(source_format) is str and source_format in SOURCE_FORMATS,
+             "source format must explicitly name core-json, hia-asm.v1 or hia-asm.v2")
+    if source_format == "core-json":
+        core = decode_json(raw)
+    else:
+        from .hia_agent_assembly import _parse_assembly_document, declared_assembly_header
+        _require(declared_assembly_header(raw) == source_format,
+                 "assembly header differs from the declared source format")
+        # Open modules cannot be admitted alone: their calls deliberately name
+        # imports. Parse syntax now, then admit only the graph's entire Core.
+        core = _parse_assembly_document(raw, locations=locations)
+    _keys(core, {"schema", "module", "functions"}, "module source")
+    return core
 
 
-def _checked_lock(lockfile, manifest, entry, target):
-    if lockfile is None:
-        return None, None
-    value = _document(lockfile, "package lock")
-    _keys(value, {"schema", "root_manifest", "entry", "target", "interface_profile",
-                  "packages", "files", "workspace_sha256"}, "package lock")
-    _require(value["schema"] == LOCK_SCHEMA and value["root_manifest"] == manifest
-             and value["entry"] == entry and value["target"] == target
-             and value["interface_profile"] == INTERFACE_PROFILE,
-             "lock source, entry, target or interface profile differs from the request")
-    _digest(value["workspace_sha256"])
-    _require(type(value["packages"]) is list and 1 <= len(value["packages"]) <= MAX_PACKAGES,
-             "bounded locked package inventory required")
-    _require(type(value["files"]) is list and 1 <= len(value["files"]) <= MAX_FILES,
-             "bounded locked file inventory required")
-    expected, total = {}, 0
-    for row in value["files"]:
-        _keys(row, {"path", "bytes", "sha256"}, "locked file")
-        path = _path(row["path"])
-        _require(path not in expected and type(row["bytes"]) is int and 0 < row["bytes"] <= MAX_BYTES,
-                 "distinct locked files with bounded integer sizes required")
-        _digest(row["sha256"])
-        expected[path] = row
-        total += row["bytes"]
-    _require(list(expected) == sorted(expected) and manifest in expected and total <= MAX_BYTES,
-             "locked file inventory must be complete, sorted and within the original byte cap")
-    return value, expected
+def _load_package(directory, package_path, target):
+    raw = directory.read(package_path)
+    package_identity = {"path": package_path, "bytes": len(raw), "sha256": sha256(raw).hexdigest()}
+    package = decode_json(raw)
+    _keys(package, {"schema", "target", "entry", "modules"}, "module package")
+    _require(package["schema"] == PACKAGE_SCHEMA, "explicit module-package.v1 required")
+    _require(type(package["target"]) is str and package["target"] == target,
+             "package target differs from the explicit target", "E_HIA_MODULE_PACKAGE_TARGET")
+    modules = package["modules"]
+    _require(type(modules) is list and 1 <= len(modules) <= MAX_MODULES,
+             "a package requires 1..64 explicitly listed modules", "E_HIA_MODULE_PACKAGE_LIMIT")
+    paths, namespaces, contracts = set(), set(), []
+    for item in modules:
+        _keys(item, {"path", "format", "interface"}, "package module")
+        _path(item["path"])
+        _require(item["path"] != package_path and item["path"] not in paths,
+                 "module paths must be distinct from each other and the package manifest",
+                 "E_HIA_MODULE_PACKAGE_PATH")
+        paths.add(item["path"])
+        _require(type(item["format"]) is str and item["format"] in SOURCE_FORMATS,
+                 "module source format must be explicit")
+        contract = _interface(item["interface"])
+        _require(target in contract["targets"], "module excludes the selected target",
+                 "E_HIA_MODULE_PACKAGE_TARGET")
+        _require(contract["namespace"] not in namespaces, "duplicate module namespace",
+                 "E_HIA_MODULE_PACKAGE_NAMESPACE")
+        namespaces.add(contract["namespace"])
+        contracts.append(contract)
+    sources, typed, captures = [], [], []
+    for index, (item, contract) in enumerate(zip(modules, contracts, strict=True)):
+        source = directory.read(item["path"])
+        capture = {"path": item["path"], "format": item["format"], "raw": source, "locations": []}
+        try:
+            core = _source(source, item["format"], locations=capture["locations"])
+            _require(core["module"] == contract["namespace"] and core["schema"] == contract["core_schema"],
+                     "module source namespace/schema differs from its contract")
+        except ValueError as error:
+            bind_package_parse_refusal(error, capture, package=package_identity, module_index=index)
+            raise
+        sources.append({"path": item["path"], "format": item["format"],
+                        "namespace": contract["namespace"], "bytes": len(source),
+                        "sha256": sha256(source).hexdigest()})
+        typed.append({"core": core, "interface": contract})
+        capture["core"] = core
+        captures.append(capture)
+    workspace = {"schema": WORKSPACE_SCHEMA, "target": target, "entry": package["entry"],
+                 "modules": typed}
+    workspace_bytes = _wire(workspace)
+    snapshot = {"package": package_identity,
+                "target": target, "sources": sources,
+                "workspace_sha256": sha256(workspace_bytes).hexdigest()}
+    return workspace_bytes, snapshot, captures
 
 
-def resolve_module_package(root, manifest, *, entry, target, lockfile=None):
-    """Capture exact local packages; return the unchanged module-workspace wire.
+def _link_snapshot(workspace, snapshot, captures, *, native, target, include_provenance=False):
+    try:
+        return link_module_workspace(workspace, native=native, target=target,
+                                     include_provenance=include_provenance)
+    except ValueError as error:
+        bind_package_core_refusal(error, captures, workspace, package=snapshot["package"])
+        raise
 
-    All manifest paths are relative to the caller's single explicit root.
-    A supplied lock is enforced before parsing or following any changed file.
-    This function does not resolve symbols, admit Core or run a native owner.
+
+def _lock_document(value, target):
+    raw = value.encode("utf-8") if type(value) is str else value if type(value) is bytes else _wire(value)
+    _require(0 < len(raw) <= MAX_BYTES, "lock exceeds the package byte limit",
+             "E_HIA_MODULE_PACKAGE_LOCK")
+    lock = decode_json(raw)
+    _keys(lock, {"schema", "package", "target", "sources", "workspace_sha256", "linked_core_sha256"},
+          "package lock")
+    _require(lock["schema"] == LOCK_SCHEMA and type(lock["target"]) is str and lock["target"] == target,
+             "lock schema/target differs from the selected profile", "E_HIA_MODULE_PACKAGE_LOCK")
+    _keys(lock["package"], {"path", "bytes", "sha256"}, "locked package")
+    _require(type(lock["sources"]) is list and 1 <= len(lock["sources"]) <= MAX_MODULES,
+             "invalid locked source inventory", "E_HIA_MODULE_PACKAGE_LOCK")
+    for pin in [lock["package"], *lock["sources"]]:
+        if pin is not lock["package"]:
+            _keys(pin, {"path", "bytes", "sha256", "format", "namespace"}, "locked source")
+            _require(type(pin["format"]) is str and pin["format"] in SOURCE_FORMATS
+                     and type(pin["namespace"]) is str,
+                     "invalid locked source format/namespace", "E_HIA_MODULE_PACKAGE_LOCK")
+        _path(pin["path"])
+        _require(type(pin["bytes"]) is int and 0 < pin["bytes"] <= MAX_BYTES
+                 and type(pin["sha256"]) is str and _DIGEST.fullmatch(pin["sha256"]),
+                 "invalid locked source byte identity", "E_HIA_MODULE_PACKAGE_LOCK")
+    for field in ("workspace_sha256", "linked_core_sha256"):
+        _require(type(lock[field]) is str and _DIGEST.fullmatch(lock[field]),
+                 "invalid locked " + field, "E_HIA_MODULE_PACKAGE_LOCK")
+    return lock, raw
+
+
+def _receipt(lock, lock_input, interfaces):
+    return {"schema": "hepta.hia.module-package-link.v1", "status": "VERIFIED_PACKAGE_UNPUBLISHED",
+            "target": lock["target"], "package": lock["package"], "sources": lock["sources"],
+            "workspace_sha256": lock["workspace_sha256"], "linked_core_sha256": lock["linked_core_sha256"],
+            "lock_sha256": sha256(_wire(lock)).hexdigest(),
+            "lock_input_sha256": sha256(lock_input).hexdigest(), "interfaces": interfaces,
+            "claims": {"exact_source_bytes_locked": True, "local_explicit_dependencies_only": True,
+                       "source_snapshot_rechecked": True, "native_graph_resolution_used": True,
+                       "whole_core_admission_checked": True, "network_resolution_used": False,
+                       "package_selects_native_image": False, "execution_authority_granted": False,
+                       "backend_refinement_proved": False, "whole_language_self_hosted": False}}
+
+
+def create_module_package_lock(directory, package_path, *, native, target):
+    """Admit actual local sources and return their deterministic dependency lock.
+
+    The caller publishes the returned lock explicitly. This function does not
+    create or update files and never accepts a previously admitted Core cache.
     """
     _target(target)
-    manifest, entry = _path(manifest), _name(entry, "entry module")
-    locked, expected = _checked_lock(lockfile, manifest, entry, target)
-    reader = None
-    try:
-        reader = _FileReader(root, expected)
-        packages, visiting, names, ordered, modules, namespaces = {}, set(), {}, [], [], set()
-
-        def visit(path, required=None, depth=0):
-            _require(depth < MAX_DEPTH, "package dependency depth exceeds profile")
-            _require(path not in visiting, "package dependency cycle: " + path)
-            if path in packages:
-                package = packages[path]
-                _require(required is None or (package["name"], package["version"]) == required,
-                         "dependency identity differs from the already captured package")
-                return
-            _require(len(names) < MAX_PACKAGES, "package count exceeds profile")
-            original = reader.read(path)
-            value = _document(original, "package manifest")
-            _keys(value, {"schema", "name", "version", "modules", "dependencies"}, "package manifest")
-            _require(value["schema"] == PACKAGE_SCHEMA, "explicit module-package.v1 required")
-            name, version = _name(value["name"], "package name"), _version(value["version"])
-            _require(required is None or (name, version) == required, "declared dependency name/version differs")
-            _require(name not in names or names[name] == path, "one package name cannot select multiple providers")
-            names[name] = path
-            _require(type(value["dependencies"]) is list and len(value["dependencies"]) <= MAX_PACKAGES,
-                     "bounded explicit dependencies required")
-            _require(type(value["modules"]) is list and 1 <= len(value["modules"]) <= MAX_MODULES,
-                     "each package requires bounded explicit modules")
-            dependencies, dependency_names = [], set()
-            for row in value["dependencies"]:
-                _keys(row, {"name", "version", "manifest"}, "package dependency")
-                dependency_name = _name(row["name"], "dependency name")
-                _require(dependency_name not in dependency_names, "duplicate dependency name")
-                dependency_names.add(dependency_name)
-                dependencies.append({"name": dependency_name, "version": _version(row["version"]),
-                                     "manifest": _path(row["manifest"])})
-            dependencies.sort(key=lambda row: (row["name"], row["version"], row["manifest"]))
-            visiting.add(path)
-            for dependency in dependencies:
-                visit(dependency["manifest"], (dependency["name"], dependency["version"]), depth + 1)
-            package_modules = []
-            for row in value["modules"]:
-                _keys(row, {"core", "interface"}, "package module")
-                _require(len(modules) < MAX_MODULES, "combined module count exceeds package profile")
-                core_path, interface_path = _path(row["core"]), _path(row["interface"])
-                core_raw, interface_raw = reader.read(core_path), reader.read(interface_path)
-                core, interface = _document(core_raw, "module Core"), _document(interface_raw, "module interface")
-                namespace = _name(core.get("module"), "module namespace")
-                _require(namespace not in namespaces, "duplicate module namespace in package closure")
-                namespaces.add(namespace)
-                modules.append({"core": core, "interface": interface})
-                package_modules.append({"namespace": namespace, "core": core_path,
-                    "core_sha256": sha256(core_raw).hexdigest(), "interface": interface_path,
-                    "interface_sha256": sha256(interface_raw).hexdigest()})
-            record = {"name": name, "version": version, "manifest": path,
-                      "manifest_sha256": sha256(original).hexdigest(),
-                      "dependencies": dependencies, "modules": package_modules}
-            packages[path] = record
-            ordered.append(record)
-            visiting.remove(path)
-
-        visit(manifest)
-        _require(entry in namespaces, "entry module is absent from the package closure")
-        workspace = {"schema": WORKSPACE_SCHEMA, "target": target, "entry": entry, "modules": modules}
-        workspace_raw = _wire(workspace)
-        # Shape/declared target checks only. The existing native graph remains
-        # the only module-symbol resolver and whole-Core admission still follows.
-        _, interfaces, _ = _adapt_typed(workspace_raw, target)
-        # Package declarations constrain namespace availability only. The
-        # native graph still resolves each imported symbol and checks visibility.
-        owners = {item["namespace"]: package["name"]
-                  for package in ordered for item in package["modules"]}
-        direct = {package["name"]: {dependency["name"] for dependency in package["dependencies"]}
-                  for package in ordered}
-        for interface in interfaces:
-            consumer = owners[interface["namespace"]]
-            for imported in interface["imports"]:
-                provider = owners.get(imported["namespace"])
-                _require(provider is not None and
-                         (provider == consumer or provider in direct[consumer]),
-                         "import namespace is outside the package and its direct dependencies: "
-                         + interface["namespace"] + " -> " + imported["namespace"])
-        files = [{"path": path, "bytes": len(raw), "sha256": sha256(raw).hexdigest()}
-                 for path, (raw, _) in sorted(reader.captured.items())]
-        generated_lock = {"schema": LOCK_SCHEMA, "root_manifest": manifest, "entry": entry,
-            "target": target, "interface_profile": INTERFACE_PROFILE, "packages": ordered,
-            "files": files, "workspace_sha256": sha256(workspace_raw).hexdigest()}
-        if locked is not None:
-            _require(set(expected) == set(reader.captured), "supplied lock has unused or missing files")
-            _require(locked == generated_lock, "supplied lock differs from actual package resolution")
-        reader.recheck()
-        lock_raw = _wire(generated_lock)
-        report = {"schema": RESOLUTION_SCHEMA, "status": "RESOLVED_UNADMITTED",
-            "root_manifest": manifest, "target": target, "entry": entry,
-            "package_count": len(ordered), "module_count": len(modules),
-            "source_bytes": reader.total, "files": files,
-            "workspace_sha256": sha256(workspace_raw).hexdigest(),
-            "lock_sha256": sha256(lock_raw).hexdigest(),
-            "supplied_lock_sha256": None if lockfile is None else sha256(lockfile).hexdigest(),
-            "locked": locked is not None, "source_files_rechecked": True,
-            "direct_package_dependencies_checked": True,
-            "native_graph_invocations": 0, "whole_core_admission_checked": False,
-            "execution_authority_granted": False}
-        return ModulePackageResolution(workspace_raw, lock_raw, _wire(report),
-            tuple((path, raw) for path, (raw, _) in sorted(reader.captured.items())))
-    except OSError as error:
-        raise ModulePackageRejected("source capture failed: " + str(error)) from error
-    finally:
-        if reader is not None:
-            reader.close()
+    with _PackageDirectory(directory) as selected:
+        workspace, snapshot, captures = _load_package(selected, package_path, target)
+        checked, interfaces = _link_snapshot(workspace, snapshot, captures, native=native, target=target)
+        selected.unchanged()
+    lock = {"schema": LOCK_SCHEMA, **snapshot, "linked_core_sha256": checked.sha256}
+    receipt = _receipt(lock, _wire(lock), interfaces)
+    receipt["status"] = "VERIFIED_PACKAGE_LOCK_CREATED"
+    return lock, receipt
 
 
-def link_module_package(root, manifest, *, entry, target, lockfile, native, include_provenance=False):
-    """Require a complete lock, then call the existing native graph once."""
-    _require(type(lockfile) is bytes, "linking requires original explicit lock bytes")
-    resolved = resolve_module_package(root, manifest, entry=entry, target=target, lockfile=lockfile)
-    checked, report = link_module_workspace(resolved.workspace_bytes, native=native, target=target,
-                                            include_provenance=include_provenance)
-    report = {**report, "package_resolution": decode_json(resolved.report_bytes),
-              "package_lock_sha256": sha256(resolved.lock_bytes).hexdigest()}
-    return checked, report
+def link_locked_module_package(directory, lock, *, native, target, include_provenance=False):
+    """Reject changed inputs before the native graph, then re-admit the same Core."""
+    _target(target)
+    expected, raw = _lock_document(lock, target)
+    with _PackageDirectory(directory) as selected:
+        workspace, snapshot, captures = _load_package(selected, expected["package"]["path"], target)
+        for field, observed in snapshot.items():
+            _require(expected[field] == observed, "locked package differs in " + field,
+                     "E_HIA_MODULE_PACKAGE_LOCK")
+        checked, interfaces = _link_snapshot(
+            workspace, snapshot, captures, native=native, target=target, include_provenance=include_provenance)
+        _require(checked.sha256 == expected["linked_core_sha256"],
+                 "native graph/whole-Core result differs from the locked Core",
+                 "E_HIA_MODULE_PACKAGE_LOCK")
+        selected.unchanged()
+    return checked, _receipt(expected, raw, interfaces)
+
+
+def build_locked_module_package(directory, lock, output, *, native, target, kind="object",
+                                linker="ld", timeout_seconds=60):
+    """Build exactly one locked admitted snapshot with the existing direct backend."""
+    deadline = _module_build_deadline(target, kind, timeout_seconds)
+    checked, package = link_locked_module_package(directory, lock, native=native, target=target)
+    built = _build_linked_module(checked, package["interfaces"], output, target=target, kind=kind,
+                                 linker=linker, deadline=deadline)
+    return {"schema": "hepta.hia.module-package-build.v1", "status": "VERIFIED_PACKAGE_DIRECT_BUILD",
+            "target": target, "kind": kind, "package": package, "build": built,
+            "binding": {**built["binding"], "lock_sha256": package["lock_sha256"],
+                        "package_input_sha256": package["package"]["sha256"]},
+            "claims": {**built["claims"], "exact_source_bytes_locked": True,
+                       "local_explicit_dependencies_only": True, "network_resolution_used": False}}
 
 
 def module_package_profile():
-    return {"profile": "hia.module-package.local-locked.v1",
-            "package_schema": PACKAGE_SCHEMA, "lock_schema": LOCK_SCHEMA,
-            "workspace_schema": WORKSPACE_SCHEMA, "interface_schema": INTERFACE_SCHEMA,
-            "targets": [TARGET], "max_packages": MAX_PACKAGES, "max_modules": MAX_MODULES,
-            "max_source_bytes": MAX_BYTES, "versions": "exact numeric major.minor.patch",
-            "paths": "explicit root-relative POSIX paths; no implicit search or fetching",
-            "resolve_api": "hepta.hia_module_package.resolve_module_package",
-            "link_api": "hepta.hia_module_package.link_module_package",
-            "MCP_input_format": "module-workspace-json.v1",
-            "MCP_package_filesystem_access": False, "native_graph_resolution_required": True,
-            "import_scope": "same package or explicitly declared direct dependency",
-            "nominal_type_linking": False, "execution_authority_granted": False}
+    """Declare this opt-in hosted loader; discovery never opens package files."""
+    return {"profile": "hia.module-package.local-lock.v1", "package_schema": PACKAGE_SCHEMA,
+            "lock_schema": LOCK_SCHEMA, "workspace_schema": WORKSPACE_SCHEMA, "targets": [TARGET],
+            "source_formats": list(SOURCE_FORMATS), "max_modules": MAX_MODULES,
+            "max_total_input_bytes": MAX_BYTES, "relative_paths_only": True,
+            "symlinks_allowed": False, "hardlinks_allowed": False, "network_resolution": False,
+            "automatic_dependency_selection": False, "hosted_filesystem_adapter": True,
+            "native_graph_required": True, "whole_linked_core_admission_required": True,
+            "source_diagnostics": {
+                "origin_schema": SOURCE_ORIGIN_SCHEMA,
+                "api": "hepta.hia_module_package_diagnostics.package_diagnostic",
+                "original_assembly_spans": True, "original_utf8_and_crlf": True,
+                "core_json_structural_paths": True, "core_json_text_spans": False,
+                "semantic_locations_require_checked_workspace_origin": True,
+                "reparse_for_diagnostics": False, "error_message_location_inference": False,
+                "mapping_grants_admission": False,
+            },
+            "create_lock_api": "hepta.hia_module_package.create_module_package_lock",
+            "link_api": "hepta.hia_module_package.link_locked_module_package",
+            "build_api": "hepta.hia_module_package.build_locked_module_package",
+            "cli": "python -m hepta.hia_module_package", "MCP_import_format": None,
+            "package_selects_native_image": False, "backend_refinement_proved": False,
+            "whole_language_self_hosted": False}
+
+
+def main(argv=None):
+    import argparse
+    import json
+    import sys
+    from .hia_core_module_graph_native import installed_module_graph
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("lock", "check", "core", "build"))
+    parser.add_argument("--directory", required=True)
+    parser.add_argument("--package", default="hia.package.json")
+    parser.add_argument("--lock", default="hia.lock.json")
+    parser.add_argument("--target", default=TARGET, choices=(TARGET,))
+    parser.add_argument("--graph-manifest", required=True)
+    parser.add_argument("--graph-manifest-sha256", required=True,
+                        help="independently selected installed graph manifest identity")
+    parser.add_argument("--output")
+    parser.add_argument("--kind", choices=("object", "shared"), default="object")
+    parser.add_argument("--linker", default="ld")
+    parser.add_argument("--timeout-seconds", type=float, default=60)
+    args = parser.parse_args(argv)
+    if (args.action == "build") != (args.output is not None):
+        parser.error("--output is required only for build")
+    try:
+        _require(_DIGEST.fullmatch(args.graph_manifest_sha256) is not None,
+                 "graph manifest identity must be lowercase SHA-256")
+        native = installed_module_graph(args.graph_manifest)
+        _require(getattr(native, "admitted_manifest_sha256", None) == args.graph_manifest_sha256,
+                 "selected graph manifest differs from its explicit pin", "E_HIA_MODULE_PACKAGE_GRAPH")
+        directory = Path(args.directory).absolute()
+        if args.action == "lock":
+            result, _ = create_module_package_lock(directory, args.package, native=native, target=args.target)
+        else:
+            with _PackageDirectory(directory) as selected:
+                lock = selected.read(args.lock)
+                selected.unchanged()
+            if args.action == "build":
+                result = build_locked_module_package(
+                    directory, lock, args.output, native=native, target=args.target, kind=args.kind,
+                    linker=args.linker, timeout_seconds=args.timeout_seconds)
+            else:
+                checked, result = link_locked_module_package(directory, lock, native=native, target=args.target)
+                if args.action == "core":
+                    sys.stdout.buffer.write(checked.canonical_bytes + b"\n")
+                    return 0
+        print(json.dumps(result, sort_keys=True, indent=2, allow_nan=False))
+        return 0
+    except (ValueError, OSError) as error:
+        refused = {"status": "REJECTED", "code": getattr(error, "code", "E_HIA_MODULE_PACKAGE"),
+                   "message": str(error)}
+        diagnostic = package_diagnostic(error)
+        if diagnostic is not None:
+            refused["diagnostic"] = diagnostic
+        print(json.dumps(refused, sort_keys=True), file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

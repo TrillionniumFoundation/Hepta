@@ -12,10 +12,12 @@ jobs:
         run: python -m pip install jsonschema==4.26.0
       - name: Bounded pinned proof checker download controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_proof_checker_download
+      - name: Current discovery observation identity controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_discovery_observation
       - name: Unified language registry and exact assembly source positions
         run: |
           python -B tools/generate_hia_language_registry.py --check
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_source_map tests.test_hia_machine_source_map.MachineSourceMapTests tests.test_hia_assembly_v2 tests.test_hia_assembly_source_positions tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_package.ModulePackageSourceTests tests.test_hia_module_origin.StructuralOriginSelectionTests tests.test_hia_module_machine_map.ModuleMapSelectionTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_round4_routes tests.test_hia_source_map tests.test_hia_machine_source_map.MachineSourceMapTests tests.test_hia_assembly_v2 tests.test_hia_assembly_source_positions tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_package_resolution.ModulePackageSourceTests tests.test_hia_module_origin.StructuralOriginSelectionTests tests.test_hia_module_machine_map.ModuleMapSelectionTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests
       - name: Composite structural origins and exact object locations
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_composite_source_origins
       - name: Current-source v9 generation admission controls
@@ -106,10 +108,30 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_v8_leaf_translation.V8LeafSourceTests
       - name: Explicit execution request identity source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_execution_request_binding.ExecutionRequestBindingSourceTests
+      - name: Prepare the reviewed runtime catalog checker
+        run: |
+          set -euo pipefail
+          hia_runtime_catalog_checkout="$RUNNER_TEMP/hia-reviewed-runtime-catalog"
+          test ! -e "$hia_runtime_catalog_checkout"
+          git init "$hia_runtime_catalog_checkout"
+          git -C "$hia_runtime_catalog_checkout" fetch --depth=1 --no-tags https://github.com/TrillionniumFoundation/hepta-runtime.git 02c390876d4681ddfb90bb9dd6269bbf4e6f6419
+          git -C "$hia_runtime_catalog_checkout" checkout --detach FETCH_HEAD
+          python -B - "$hia_runtime_catalog_checkout" <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          import subprocess
+          import sys
+          checkout = Path(sys.argv[1])
+          commit = "02c390876d4681ddfb90bb9dd6269bbf4e6f6419"
+          head = subprocess.check_output(["git", "-C", str(checkout), "rev-parse", "HEAD"], text=True).strip()
+          original = subprocess.check_output(["git", "-C", str(checkout), "show", commit + ":deploy/mcp_tool_contract.py"])
+          if head != commit or sha256(original).hexdigest() != "e2b29f987d3aaa863d7bf6879d0d6a835a807c133c5c355b6a4e69bce9c3e216":
+              raise SystemExit("reviewed runtime catalog checker identity differs")
+          PY
       - name: Regenerate Agent catalog and schema fixtures
         run: |
           set -eu
-          python -B tools/generate_hia_agent_native_contract.py
+          python -B tools/generate_hia_agent_native_contract.py --runtime-checkout "$RUNNER_TEMP/hia-reviewed-runtime-catalog"
           python -B tools/check_hia_catalog_generated_sources.py
           python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged
           git diff --exit-code
@@ -152,7 +174,7 @@ jobs:
       - name: Original selfhost build deadline through publication
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_program_selfhost_deadline
       - name: Macro planning identity, final budget and campaign replay controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_macro_policy tests.test_hia_macro_strong_control tests.test_hia_macro_campaign
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_macro_preproposal tests.test_hia_agent_macro_policy tests.test_hia_macro_multistep tests.test_hia_macro_exec_adapter tests.test_hia_macro_strong_control tests.test_hia_macro_campaign tests.test_hia_macro_codex_provider tests.test_hia_macro_codex0144
       - name: Explicit compiler-source decision threading and independent semantics
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_authoring_cfg tests.test_hia_authoring_cfg_cli tests.test_hia_authoring_cfg_review
       - name: Core source and independent reference controls
@@ -198,6 +220,7 @@ jobs:
               'tests.test_hia_slot_result_catalog',
               'tests.test_hia_agent_selfhost_producer.CompilerProducerConfigurationTests',
               'tests.test_hia_build_profiles',
+              'tests.test_hia_build_machine_plan',
               'tests.test_hia_elf_linker.ElfLinkerSourceTests',
               'tests.test_hia_core_json_cli.CoreJsonCliSourceTests',
               'tests.test_hia_program_selfhost.SelfhostBuildSourceTests',
@@ -366,7 +389,9 @@ jobs:
           tests.test_hia_optimization_scalar_llvm
           tests.test_hia_returned_loan_interfaces
       - name: Explicit module contracts through the native graph and direct objects
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_interface.NativeModuleInterfaceTests tests.test_hia_module_package.NativeModulePackageTests tests.test_hia_module_origin.NativeStructuralOriginTests tests.test_hia_module_machine_map.NativeModuleMachineMapTests
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_interface.NativeModuleInterfaceTests tests.test_hia_module_package tests.test_hia_module_package_resolution.NativeModulePackageTests tests.test_hia_module_package_diagnostics tests.test_hia_module_origin.NativeStructuralOriginTests tests.test_hia_module_machine_map.NativeModuleMachineMapTests
+      - name: Explicit scalar register slot compaction preserves ABI and traps
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_machine_compaction
       - name: Check frozen caller inventories before native qualification
         run: python -B tools/check_hia_caller_inventory.py --report "$RUNNER_TEMP/hia-caller-inventory.json"
       - name: Complete agent tool discovery and independent native proof requests

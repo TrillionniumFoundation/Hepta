@@ -18,7 +18,7 @@ VERSION = "hepta.hia.agent-native.v1"
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG_PATH = _agent_resource_path("docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json")
 DISCOVERY_FILES = (
-    "HIA_LANGUAGE_REGISTRY.json", "HIA_LANGUAGE_REGISTRY.md", "HIA_MCP_SCHEMA_PROJECTION.json", "HIA_MODULE_INTERFACES.md", "HIA_SCALAR_CFG_OPTIMIZATION_V8_V9.md",
+    "HIA_LANGUAGE_REGISTRY.json", "HIA_LANGUAGE_REGISTRY.md", "HIA_MCP_SCHEMA_PROJECTION.json", "HIA_MODULE_INTERFACES.md", "HIA_MODULE_PACKAGES.md", "HIA_SCALAR_CFG_OPTIMIZATION_V8_V9.md",
     "HIA_V89_COMPOSITIONAL_OPTIMIZATION.md",
     "HIA_AGENT_NATIVE_TOOL_CATALOG.json", "HIA_AGENT_ASSEMBLY.md", "HIA_PROGRAM.md",
     "HIA_AGENT_MACHINE_PLANS.md", "HIA_AGENT_MACRO_POLICY.md", "HIA_DIRECT_BYTE_BOOTSTRAP.md",
@@ -555,7 +555,7 @@ BLOCK_PLAN_SCHEMA = obj({
 })
 
 # Artifact-referenced plans preserve the original eleven tool schemas. Discovery
-# publishes the original layout profile and the explicit v2/v3/v4 choices.
+# publishes the original layout profile and the explicit v2/v3/v4/v5 choices.
 MACHINE_PLAN_SCHEMA = obj({
     "schema": {"const": "hepta.hia.agent.machine-plan.v2"},
     "core_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
@@ -587,8 +587,12 @@ LEAF_REGISTER_PLAN_SCHEMA = obj({
         "additionalProperties": {"type": "object", "maxProperties": 65536,
             "additionalProperties": {"enum": ["rbx", "r12", "r13", "r14", "r15", "r8", "r9"]}}},
 })
+COMPACT_REGISTER_PLAN_SCHEMA = obj({
+    **LEAF_REGISTER_PLAN_SCHEMA["properties"],
+    "schema": {"const": "hepta.hia.agent.machine-plan.v5"},
+})
 PLAN_SCHEMA = {"oneOf": [BLOCK_PLAN_SCHEMA, MACHINE_PLAN_SCHEMA, VALUE_REGISTER_PLAN_SCHEMA,
-                         LEAF_REGISTER_PLAN_SCHEMA]}
+                         LEAF_REGISTER_PLAN_SCHEMA, COMPACT_REGISTER_PLAN_SCHEMA]}
 
 
 # Separate from the ordinary v1-v4 layout plans. Only the explicit native leaf

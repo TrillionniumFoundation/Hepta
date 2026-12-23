@@ -1,10 +1,12 @@
-"""Hermetic package snapshots and their unchanged native graph boundary."""
+"""Real local source closure, exact lock custody and direct machine delivery."""
 from copy import deepcopy
+import ctypes
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -12,494 +14,372 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from hepta.hia_module_interface import TARGET, ModuleInterfaceRejected, link_module_workspace
+from hepta.hia_core_module_graph_native import CoreModuleRejected, NativeCoreModuleGraph, SCHEMA, SOURCE
+from hepta.hia_module_interface import ModuleInterfaceRejected, TARGET, adapt_workspace_interfaces
 from hepta.hia_module_package import (
-    PACKAGE_SCHEMA, LOCK_SCHEMA, MAX_BYTES, ModulePackageRejected,
-    _FileReader, module_package_profile,
+    LOCK_SCHEMA, MAX_BYTES, PACKAGE_SCHEMA, ModulePackageRejected, build_locked_module_package,
+    create_module_package_lock, link_locked_module_package, module_package_profile,
 )
-from hepta.hia_typed_workspace_agent import discovery_examples
-from hepta.hia_core_api import link_module_package, resolve_module_package
+from hepta.hia_program import HIAProgramRejected, verify_program
+from tests.test_hia_core_module_graph_native import project
 
-
-def wire(value):
-    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
-
-
-def write(root, relative, value):
-    path = root / relative
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(value if type(value) is bytes else wire(value))
-    return path
-
-
-def fixture(root):
-    example = discovery_examples()["module_workspace"]
-    modules = deepcopy(example["modules"])
-    by_name = {m["core"]["module"]: m for m in modules}
-    entry = example["entry"]
-    entry_module = by_name.pop(entry)
-    library_name, library = next(iter(by_name.items()))
-    for name, item in ((entry, entry_module), (library_name, library)):
-        write(root, "src/" + name + ".core.json", item["core"])
-        write(root, "src/" + name + ".interface.json", item["interface"])
-    library_manifest = {"schema": PACKAGE_SCHEMA, "name": "library_pkg", "version": "1.2.3",
-        "modules": [{"core": "src/" + library_name + ".core.json",
-                     "interface": "src/" + library_name + ".interface.json"}], "dependencies": []}
-    root_manifest = {"schema": PACKAGE_SCHEMA, "name": "application_pkg", "version": "2.0.0",
-        "modules": [{"core": "src/" + entry + ".core.json",
-                     "interface": "src/" + entry + ".interface.json"}],
-        "dependencies": [{"name": "library_pkg", "version": "1.2.3", "manifest": "packages/library.json"}]}
-    write(root, "package.json", root_manifest)
-    write(root, "packages/library.json", library_manifest)
-    return entry, root_manifest, library_manifest
-
-
-class ModulePackageSourceTests(unittest.TestCase):
-    def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(prefix="hia-package-source-")
-        self.addCleanup(self.temporary.cleanup)
-        self.root = Path(self.temporary.name).resolve()
-        self.entry, self.manifest, self.library = fixture(self.root)
-
-    def resolve(self, **options):
-        return resolve_module_package(self.root, "package.json", entry=self.entry, target=TARGET, **options)
-
-    def test_lock_is_deterministic_relocatable_and_retains_original_bytes(self):
-        first = self.resolve()
-        locked = self.resolve(lockfile=first.lock_bytes)
-        self.assertEqual(first.workspace_bytes, locked.workspace_bytes)
-        self.assertEqual(first.lock_bytes, locked.lock_bytes)
-        lock = json.loads(first.lock_bytes)
-        report = json.loads(locked.report_bytes)
-        self.assertEqual(lock["schema"], LOCK_SCHEMA)
-        self.assertEqual([p["name"] for p in lock["packages"]], ["library_pkg", "application_pkg"])
-        self.assertTrue(report["locked"])
-        self.assertEqual(report["native_graph_invocations"], 0)
-        self.assertFalse(report["whole_core_admission_checked"])
-        self.assertFalse(report["execution_authority_granted"])
-        self.assertEqual(report["source_bytes"], sum(len(b) for _, b in first.inputs))
-        with tempfile.TemporaryDirectory(prefix="hia-package-relocated-") as folder:
-            other = Path(folder).resolve()
-            for path, raw in first.inputs:
-                write(other, path, raw)
-            moved = resolve_module_package(other, "package.json", entry=self.entry,
-                                            target=TARGET, lockfile=first.lock_bytes)
-            self.assertEqual(moved.lock_bytes, first.lock_bytes)
-            self.assertEqual(moved.workspace_bytes, first.workspace_bytes)
-
-    def test_utf8_paths_crlf_and_noncanonical_lock_spelling_are_retained(self):
-        old = self.root / self.manifest["modules"][0]["core"]
-        new = "src/核心.core.json"
-        raw = json.dumps(json.loads(old.read_bytes()), indent=2).replace("\n", "\r\n").encode() + b"\r\n"
-        write(self.root, new, raw)
-        self.manifest["modules"][0]["core"] = new
-        write(self.root, "package.json", self.manifest)
-        first = self.resolve()
-        pretty = json.dumps(json.loads(first.lock_bytes), indent=2).replace("\n", "\r\n").encode()
-        locked = self.resolve(lockfile=pretty)
-        self.assertEqual(dict(locked.inputs)[new], raw)
-        self.assertEqual(first.lock_bytes, locked.lock_bytes)
-        self.assertEqual(json.loads(locked.report_bytes)["supplied_lock_sha256"], sha256(pretty).hexdigest())
-
-    def test_stale_root_lock_is_refused_before_following_new_paths(self):
-        locked = self.resolve().lock_bytes
-        self.manifest["dependencies"][0]["manifest"] = "private/new.json"
-        write(self.root, "package.json", self.manifest)
-        observed = []
-        original = _FileReader._read
-        def spy(reader, path, maximum):
-            observed.append(path)
-            return original(reader, path, maximum)
-        with patch.object(_FileReader, "_read", spy), self.assertRaises(ModulePackageRejected):
-            self.resolve(lockfile=locked)
-        self.assertEqual(observed, ["package.json"])
-
-    def test_changed_source_or_interface_does_not_silently_refresh_lock(self):
-        first = self.resolve()
-        for path in (self.manifest["modules"][0]["core"], self.library["modules"][0]["interface"]):
-            original = (self.root / path).read_bytes()
-            write(self.root, path, original + b" ")
-            with self.subTest(path=path), self.assertRaises(ModulePackageRejected):
-                self.resolve(lockfile=first.lock_bytes)
-            write(self.root, path, original)
-
-    def test_rebound_file_digest_does_not_bypass_workspace_or_resolution_binding(self):
-        original = self.resolve()
-        lock = json.loads(original.lock_bytes)
-        path = self.manifest["modules"][0]["core"]
-        program = json.loads((self.root / path).read_bytes())
-        program["functions"][0]["name"] = "changed_entry"
-        raw = wire(program)
-        write(self.root, path, raw)
-        for row in lock["files"]:
-            if row["path"] == path:
-                row["bytes"], row["sha256"] = len(raw), sha256(raw).hexdigest()
-        with self.assertRaises(ModulePackageRejected):
-            self.resolve(lockfile=wire(lock))
-
-    def test_missing_extra_reordered_and_boolean_size_lock_entries_are_rejected(self):
-        original = json.loads(self.resolve().lock_bytes)
-        altered = []
-        value = deepcopy(original); value["files"].pop(); altered.append(value)
-        value = deepcopy(original); value["files"].reverse(); altered.append(value)
-        value = deepcopy(original); value["files"][0]["bytes"] = True; altered.append(value)
-        value = deepcopy(original); value["files"].append({"path":"unused.json","bytes":1,"sha256":"0"*64})
-        value["files"].sort(key=lambda row:row["path"]); altered.append(value)
-        value = deepcopy(original); value["packages"].reverse(); altered.append(value)
-        for value in altered:
-            with self.subTest(lock=value), self.assertRaises(ModulePackageRejected):
-                self.resolve(lockfile=wire(value))
-
-    def test_wrong_target_entry_and_profile_fail_before_source_open(self):
-        original = json.loads(self.resolve().lock_bytes)
-        for key, value in (("entry", "other"), ("target", "aarch64-unknown-linux-gnu"),
-                           ("interface_profile", "invented")):
-            changed = deepcopy(original); changed[key] = value
-            with self.subTest(key=key), patch("hepta.hia_module_package._open_root") as opened:
-                with self.assertRaises(ModulePackageRejected):
-                    self.resolve(lockfile=wire(changed))
-                opened.assert_not_called()
-        with patch("hepta.hia_module_package._open_root") as opened:
-            with self.assertRaises(ModuleInterfaceRejected):
-                resolve_module_package(self.root, "package.json", entry=self.entry,
-                                       target="aarch64-unknown-linux-gnu")
-            opened.assert_not_called()
-
-    def test_dependency_versions_duplicates_and_cycles_are_rejected(self):
-        original = deepcopy(self.manifest)
-        cases = []
-        changed = deepcopy(original); changed["dependencies"][0]["version"] = "1.2.4"; cases.append(changed)
-        changed = deepcopy(original); changed["dependencies"].append(deepcopy(changed["dependencies"][0])); cases.append(changed)
-        changed = deepcopy(original); changed["dependencies"][0] = {
-            "name":"application_pkg","version":"2.0.0","manifest":"package.json"}; cases.append(changed)
-        for changed in cases:
-            write(self.root, "package.json", changed)
-            with self.subTest(manifest=changed), self.assertRaises(ModulePackageRejected):
-                self.resolve()
-        write(self.root, "package.json", original)
-        changed_library = deepcopy(self.library)
-        changed_library["dependencies"] = [{"name":"application_pkg","version":"2.0.0","manifest":"package.json"}]
-        write(self.root, "packages/library.json", changed_library)
-        with self.assertRaisesRegex(ModulePackageRejected, "cycle"):
-            self.resolve()
-
-    def test_package_name_cannot_select_two_provider_paths(self):
-        write(self.root, "packages/other.json", self.library)
-        self.library["dependencies"] = [{"name":"library_pkg","version":"1.2.3","manifest":"packages/other.json"}]
-        write(self.root, "packages/library.json", self.library)
-        with self.assertRaisesRegex(ModulePackageRejected, "multiple providers"):
-            self.resolve()
-
-    def test_invalid_paths_versions_duplicate_namespaces_and_missing_entry(self):
-        for value in ("../package.json", "/package.json", "a//b", "./package.json", "a\\b", "a/\x00b"):
-            with self.subTest(path=value), self.assertRaises(ModulePackageRejected):
-                resolve_module_package(self.root, value, entry=self.entry, target=TARGET)
-        for version in ("latest", "^1.2.3", "01.2.3", "1.2", True):
-            changed = deepcopy(self.manifest); changed["version"] = version
-            write(self.root, "package.json", changed)
-            with self.subTest(version=version), self.assertRaises(ModulePackageRejected):
-                self.resolve()
-        write(self.root, "package.json", self.manifest)
-        with self.assertRaisesRegex(ModulePackageRejected, "entry module"):
-            resolve_module_package(self.root, "package.json", entry="absent", target=TARGET)
-        self.manifest["modules"] = deepcopy(self.library["modules"])
-        write(self.root, "package.json", self.manifest)
-        with self.assertRaisesRegex(ModulePackageRejected, "duplicate module namespace"):
-            self.resolve()
-
-    def test_duplicate_json_keys_and_unknown_fields_are_rejected(self):
-        write(self.root, "package.json", b'{"schema":"x","schema":"y"}')
-        with self.assertRaises(ModulePackageRejected):
-            self.resolve()
-        self.manifest["search_paths"] = ["unregistered"]
-        write(self.root, "package.json", self.manifest)
-        with self.assertRaises(ModulePackageRejected):
-            self.resolve()
-
-    def test_symlink_and_hardlink_files_are_refused(self):
-        path = self.root / self.manifest["modules"][0]["core"]
-        raw = path.read_bytes(); path.unlink()
-        write(self.root, "saved.json", raw)
-        path.symlink_to(self.root / "saved.json")
-        with self.assertRaises(ModulePackageRejected):
-            self.resolve()
-        path.unlink()
-        os.link(self.root / "saved.json", path)
-        with self.assertRaisesRegex(ModulePackageRejected, "single-link"):
-            self.resolve()
-
-    def test_symlink_directories_and_symlink_root_are_refused(self):
-        with tempfile.TemporaryDirectory(prefix="hia-package-link-") as outside:
-            alias = Path(outside).resolve() / "alias"
-            alias.symlink_to(self.root, target_is_directory=True)
-            with self.assertRaises(ModulePackageRejected):
-                resolve_module_package(alias, "package.json", entry=self.entry, target=TARGET)
-        actual = self.root / "actual-packages"
-        (self.root / "packages").rename(actual)
-        (self.root / "packages").symlink_to(actual, target_is_directory=True)
-        with self.assertRaises(ModulePackageRejected):
-            self.resolve()
-
-    def test_fifo_and_oversized_files_fail_without_streaming(self):
-        path = self.root / self.manifest["modules"][0]["core"]
-        path.unlink(); os.mkfifo(path)
-        with self.assertRaisesRegex(ModulePackageRejected, "regular"):
-            self.resolve()
-        path.unlink()
-        with path.open("wb") as stream:
-            stream.truncate(MAX_BYTES + 1)
-        with self.assertRaisesRegex(ModulePackageRejected, "bounded"):
-            self.resolve()
-
-    def test_file_replacement_after_capture_is_detected_even_for_equal_bytes(self):
-        source_path = self.manifest["modules"][0]["core"]
-        original = _FileReader.read
-        replaced = []
-        def swap(reader, path):
-            raw = original(reader, path)
-            if path == source_path and not replaced:
-                temporary = self.root / "replacement.json"
-                temporary.write_bytes(raw)
-                os.replace(temporary, self.root / path)
-                replaced.append(path)
-            return raw
-        with patch.object(_FileReader, "read", swap), self.assertRaisesRegex(ModulePackageRejected, "changed after capture"):
-            self.resolve()
-
-    def test_combined_module_cap_and_original_file_budget_remain_enforced(self):
-        self.manifest["modules"] = self.manifest["modules"] * 65
-        write(self.root, "package.json", self.manifest)
-        with self.assertRaises(ModulePackageRejected):
-            self.resolve()
-        write(self.root, "package.json", {**self.manifest, "modules": self.manifest["modules"][:1]})
-        with patch("hepta.hia_module_package.MAX_BYTES", 128), self.assertRaises(ModulePackageRejected):
-            self.resolve()
-
-    def test_package_metadata_does_not_admit_invalid_core_or_create_native_authority(self):
-        path = self.manifest["modules"][0]["core"]
-        core = json.loads((self.root / path).read_bytes())
-        core["functions"][0]["blocks"][0]["term"] = {"op":"unknown_instruction"}
-        write(self.root, path, core)
-        resolution = self.resolve()
-        self.assertEqual(json.loads(resolution.report_bytes)["status"], "RESOLVED_UNADMITTED")
-        self.assertFalse(module_package_profile()["execution_authority_granted"])
-        self.assertFalse(module_package_profile()["MCP_package_filesystem_access"])
-        with patch("hepta.hia_module_package.link_module_workspace") as native:
-            with self.assertRaises(ModulePackageRejected):
-                link_module_package(self.root, "package.json", entry=self.entry, target=TARGET,
-                                    lockfile=None, native=object())
-            native.assert_not_called()
-
-    def test_import_namespaces_require_own_or_direct_dependency_packages(self):
-        original_library_module = self.library["modules"][0]
-        aux_core = json.loads((self.root/original_library_module["core"]).read_bytes())
-        aux_interface = json.loads((self.root/original_library_module["interface"]).read_bytes())
-        aux_core["module"] = aux_interface["namespace"] = "auxiliary"
-        write(self.root, "src/aux.core.json", aux_core)
-        write(self.root, "src/aux.interface.json", aux_interface)
-        aux_manifest = {"schema":PACKAGE_SCHEMA,"name":"auxiliary_pkg","version":"1.0.0",
-                        "modules":[{"core":"src/aux.core.json","interface":"src/aux.interface.json"}],
-                        "dependencies":[]}
-        write(self.root, "packages/aux.json", aux_manifest)
-        dependency = {"name":"auxiliary_pkg","version":"1.0.0","manifest":"packages/aux.json"}
-        self.manifest["dependencies"].append(dependency)
-        write(self.root, "package.json", self.manifest)
-        library_interface = json.loads((self.root/original_library_module["interface"]).read_bytes())
-        export = deepcopy(aux_interface["exports"][0])
-        imported = {"alias":"unused_auxiliary","namespace":"auxiliary", **export}
-        library_interface["imports"].append(imported)
-        write(self.root, original_library_module["interface"], library_interface)
-        with self.assertRaisesRegex(ModulePackageRejected, "direct dependencies"):
-            self.resolve()
-        self.library["dependencies"].append(dependency)
-        write(self.root, "packages/library.json", self.library)
-        self.resolve()
-        self.manifest["dependencies"].remove(dependency)
-        write(self.root, "package.json", self.manifest)
-        root_interface_path = self.manifest["modules"][0]["interface"]
-        root_interface = json.loads((self.root/root_interface_path).read_bytes())
-        root_interface["imports"].append(imported)
-        write(self.root, root_interface_path, root_interface)
-        with self.assertRaisesRegex(ModulePackageRejected, "direct dependencies"):
-            self.resolve()
-        self.manifest["dependencies"].append(dependency)
-        write(self.root, "package.json", self.manifest)
-        self.resolve()
-
-    def test_same_package_namespace_imports_preserve_existing_graph_scope(self):
-        self.manifest["modules"].extend(self.library["modules"])
-        self.manifest["dependencies"] = []
-        write(self.root, "package.json", self.manifest)
-        resolved = self.resolve()
-        self.assertEqual(json.loads(resolved.report_bytes)["package_count"], 1)
-
-    def test_publication_refuses_output_directory_rebinding(self):
-        import stat
-        from tools import hia_module_package as cli
-        resolved, output = self.resolve(), self.root/"publish-output"
-        displaced = self.root/"displaced-output"
-        original, events = os.fsync, []
-        def swap(descriptor):
-            if not events and output.exists() and stat.S_ISREG(os.fstat(descriptor).st_mode):
-                output.rename(displaced)
-                output.mkdir()
-                events.append("rebound")
-            return original(descriptor)
-        with patch.object(cli.os, "fsync", swap), self.assertRaises((OSError, ModulePackageRejected)):
-            cli._publish(output, resolved, None)
-        self.assertEqual(events, ["rebound"])
-        self.assertFalse((output/"package-resolution.json").exists())
-        self.assertFalse((displaced/"package-resolution.json").exists())
-
-    def test_publication_stages_report_before_file_fsync_completion(self):
-        import errno
-        from tools import hia_module_package as cli
-        resolved, output = self.resolve(), self.root/"publish-output"
-        original, events = os.fsync, []
-        def fail_record(descriptor):
-            current = os.fstat(descriptor)
-            for name in ("package-resolution.json", ".package-resolution.pending"):
-                path = output/name
-                if path.exists() and (path.stat().st_dev, path.stat().st_ino) == (current.st_dev,current.st_ino):
-                    events.append("original record fsync failed")
-                    raise OSError(errno.EIO, "injected resolution fsync failure")
-            return original(descriptor)
-        with patch.object(cli.os, "fsync", fail_record), self.assertRaises(OSError):
-            cli._publish(output, resolved, None)
-        self.assertEqual(events, ["original record fsync failed"])
-        self.assertFalse((output/"package-resolution.json").exists())
-
-    def test_publication_directory_durability_failure_cannot_leave_success_record(self):
-        import errno
-        import stat
-        from tools import hia_module_package as cli
-        resolved, output = self.resolve(), self.root/"publish-output"
-        original, events = os.fsync, []
-        def fail_after_install(descriptor):
-            if (not events and stat.S_ISDIR(os.fstat(descriptor).st_mode)
-                    and (output/"package-resolution.json").exists()):
-                events.append("directory fsync failed")
-                raise OSError(errno.EIO, "injected directory fsync failure")
-            return original(descriptor)
-        with patch.object(cli.os, "fsync", fail_after_install), self.assertRaises(OSError):
-            cli._publish(output, resolved, None)
-        self.assertEqual(events, ["directory fsync failed"])
-        self.assertFalse((output/"package-resolution.json").exists())
-
-    def test_publication_checks_requested_path_again_after_record_install(self):
-        import stat
-        from tools import hia_module_package as cli
-        resolved, output = self.resolve(), self.root/"publish-output"
-        displaced = self.root/"late-displaced"
-        original, events = os.fsync, []
-        def late_swap(descriptor):
-            if (not events and stat.S_ISDIR(os.fstat(descriptor).st_mode)
-                    and (output/"package-resolution.json").exists()):
-                output.rename(displaced); output.mkdir(); events.append("late rebound")
-            return original(descriptor)
-        with patch.object(cli.os, "fsync", late_swap), self.assertRaises((OSError, ModulePackageRejected)):
-            cli._publish(output, resolved, None)
-        self.assertEqual(events, ["late rebound"])
-        self.assertFalse((displaced/"package-resolution.json").exists())
-
-    def test_publication_rereads_output_bytes_before_marking_completion(self):
-        from tools import hia_module_package as cli
-        resolved, output = self.resolve(), self.root/"publish-output"
-        original, events = os.fsync, []
-        def alter_workspace(descriptor):
-            result = original(descriptor)
-            path = output/"module-workspace.json"
-            if not events and path.exists() and path.stat().st_ino == os.fstat(descriptor).st_ino:
-                path.write_bytes(b" " * path.stat().st_size)
-                events.append("same-sized bytes changed")
-            return result
-        with patch.object(cli.os, "fsync", alter_workspace), self.assertRaises(ModulePackageRejected):
-            cli._publish(output, resolved, None)
-        self.assertEqual(events, ["same-sized bytes changed"])
-        self.assertFalse((output/"package-resolution.json").exists())
-
-    def test_cli_exports_exact_workspace_originals_and_never_replaces_output(self):
-        tool = Path(__file__).resolve().parents[1] / "tools/hia_module_package.py"
-        output = self.root / "new-output"
-        argv = [sys.executable, "-B", str(tool), "lock", "--root", str(self.root),
-                "--manifest", "package.json", "--entry", self.entry, "--target", TARGET,
-                "--output", str(output)]
-        first = subprocess.run(argv, capture_output=True, text=True, timeout=20)
-        self.assertEqual(first.returncode, 0, first.stderr)
-        expected = self.resolve()
-        self.assertEqual((output/"module-workspace.json").read_bytes(), expected.workspace_bytes)
-        saved = json.loads((output/"package-inputs.json").read_bytes())
-        self.assertEqual({r["path"]:bytes.fromhex(r["bytes_hex"]) for r in saved["files"]}, dict(expected.inputs))
-        second = subprocess.run(argv, capture_output=True, text=True, timeout=20)
-        self.assertEqual(second.returncode, 2)
-        self.assertEqual((output/"module-workspace.json").read_bytes(), expected.workspace_bytes)
-        resolved = self.root / "locked-output"
-        argv[3] = "resolve"
-        argv[-1] = str(resolved)
-        argv.extend(["--lock", str(output/"package-lock.json")])
-        final = subprocess.run(argv, capture_output=True, text=True, timeout=20)
-        self.assertEqual(final.returncode, 0, final.stderr)
-        self.assertEqual((resolved/"supplied-lock.json").read_bytes(), expected.lock_bytes)
-        self.assertTrue(json.loads((resolved/"package-resolution.json").read_bytes())["locked"])
-
-
+ROOT = Path(__file__).resolve().parents[1]
+APP_SOURCE = b"""hia-asm.v2 hepta.hia.program.v8 app
+# The unresolved use() import is checked only after native graph resolution.
+fn work(a:u32) -> (u32) effects() entry(entry)
+block entry(*)
+  result:u32 = call use(a)
+  ret(result)
+end
+"""
 _NATIVE = platform.system() == "Linux" and platform.machine() == "x86_64" and shutil.which("ld")
 
 
-@unittest.skipUnless(_NATIVE, "actual native module graph needs Linux x86-64 and ld")
+class ModulePackageDeclarationTests(unittest.TestCase):
+    def test_profile_is_local_explicit_and_does_not_select_an_image(self):
+        with patch("os.open", side_effect=AssertionError("discovery read a file")), \
+                patch("subprocess.Popen", side_effect=AssertionError("discovery launched a process")):
+            profile = module_package_profile()
+        self.assertEqual(profile["package_schema"], PACKAGE_SCHEMA)
+        self.assertEqual(profile["lock_schema"], LOCK_SCHEMA)
+        self.assertEqual(profile["max_modules"], 64)
+        for field in ("network_resolution", "automatic_dependency_selection", "package_selects_native_image",
+                      "symlinks_allowed", "hardlinks_allowed", "backend_refinement_proved"):
+            self.assertFalse(profile[field], field)
+        self.assertIsNone(profile["MCP_import_format"])
+        profile["source_formats"].clear()
+        self.assertEqual(len(module_package_profile()["source_formats"]), 3)
+
+
+@unittest.skipUnless(_NATIVE, "real native package tests require Linux x86-64 and ld")
 class NativeModulePackageTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         from tools.qualify_hia_selfhost import build_seed, compile_stage
-        from hepta.hia_core_module_graph_native import NativeCoreModuleGraph, SOURCE
-        cls.temporary = tempfile.TemporaryDirectory(prefix="hia-package-native-")
+        cls.temporary = tempfile.TemporaryDirectory(prefix="hia-module-package-graph-")
         folder = Path(cls.temporary.name)
         seed, _ = build_seed(folder)
-        image, cls.compiler_receipt = compile_stage(
-            folder, "package-graph", seed, SOURCE.read_bytes(), image_format="seed-shared")
-        raw = image.read_bytes()
-        cls.native = NativeCoreModuleGraph(raw, sha256(raw).hexdigest())
+        image, _ = compile_stage(folder, "package-graph", seed, SOURCE.read_bytes(), image_format="seed-shared")
+        image_bytes = image.read_bytes()
+        cls.native = NativeCoreModuleGraph(image_bytes, sha256(image_bytes).hexdigest())
+        cls.typed, _ = adapt_workspace_interfaces(project(), native=cls.native, target=TARGET)
+        cls.manifest = folder / "manifest.json"
+        cls.manifest.write_text(json.dumps({"schema": SCHEMA, "source_sha256": sha256(SOURCE.read_bytes()).hexdigest(),
+            "image_path": image.name, "image_sha256": cls.native.image_sha256,
+            "compiler_sha256": sha256(seed.read_bytes()).hexdigest()}))
+        cls.manifest_sha256 = sha256(cls.manifest.read_bytes()).hexdigest()
 
     @classmethod
     def tearDownClass(cls):
         cls.temporary.cleanup()
 
-    def test_real_native_graph_runs_once_for_locked_package_and_checks_real_core(self):
-        with tempfile.TemporaryDirectory(prefix="hia-locked-package-native-") as folder:
-            root = Path(folder).resolve()
-            entry, manifest, _ = fixture(root)
-            resolved = resolve_module_package(root, "package.json", entry=entry, target=TARGET)
-            with patch.object(self.native, "_entry", wraps=self.native._entry) as invocation:
-                checked, report = link_module_package(root, "package.json", entry=entry,
-                    target=TARGET, lockfile=resolved.lock_bytes, native=self.native, include_provenance=True)
-                self.assertEqual(invocation.call_count, 1)
-            direct, _ = link_module_workspace(resolved.workspace_bytes, native=self.native, target=TARGET)
-            self.assertEqual(checked.canonical_bytes, direct.canonical_bytes)
-            self.assertTrue(report["package_resolution"]["locked"])
-            self.assertEqual(report["package_lock_sha256"], sha256(resolved.lock_bytes).hexdigest())
-            self.assertIn("structural_origin", report)
-            self.assertFalse(report["claims"]["execution_authority_granted"])
-            source = root / manifest["modules"][0]["core"]
-            source.write_bytes(source.read_bytes() + b" ")
-            with patch.object(self.native, "_entry", wraps=self.native._entry) as invocation:
-                with self.assertRaises(ModulePackageRejected):
-                    link_module_package(root, "package.json", entry=entry,
-                        target=TARGET, lockfile=resolved.lock_bytes, native=self.native)
-                self.assertEqual(invocation.call_count, 0)
+    def package(self, directory):
+        root = Path(directory)
+        (root / "src").mkdir()
+        (root / "src/app.hepta").write_bytes(APP_SOURCE)
+        (root / "src/lib.json").write_text(json.dumps(self.typed["modules"][1]["core"], indent=2) + "\n")
+        package = {"schema": PACKAGE_SCHEMA, "target": TARGET, "entry": "app", "modules": [
+            {"path": "src/app.hepta", "format": "hia-asm.v2", "interface": deepcopy(self.typed["modules"][0]["interface"])},
+            {"path": "src/lib.json", "format": "core-json", "interface": deepcopy(self.typed["modules"][1]["interface"])},
+        ]}
+        self.write_package(root, package)
+        return package
 
-    def test_matching_new_lock_does_not_bypass_whole_core_admission(self):
-        from hepta.hia_program import HIAProgramRejected
-        with tempfile.TemporaryDirectory(prefix="hia-locked-invalid-core-") as folder:
-            root = Path(folder).resolve()
-            entry, manifest, _ = fixture(root)
-            source = root / manifest["modules"][0]["core"]
-            core = json.loads(source.read_bytes())
-            core["functions"][0]["blocks"][0]["term"] = {"op":"unknown_instruction"}
-            source.write_bytes(wire(core))
-            resolved = resolve_module_package(root, "package.json", entry=entry, target=TARGET)
+    def write_package(self, directory, package):
+        (Path(directory) / "hia.package.json").write_text(json.dumps(package, indent=2) + "\n")
+
+    def create(self, directory):
+        return create_module_package_lock(directory, "hia.package.json", native=self.native, target=TARGET)
+
+    def link(self, directory, lock, **options):
+        return link_locked_module_package(directory, lock, native=self.native, target=TARGET, **options)
+
+    def test_mixed_source_lock_builds_actual_object_and_callable_machine_code_once(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.package(root)
+            with patch.object(self.native, "run", wraps=self.native.run) as graph:
+                lock, created = self.create(root)
+                self.assertEqual(graph.call_count, 1)
+            self.assertEqual(created["status"], "VERIFIED_PACKAGE_LOCK_CREATED")
+            checked, linked = self.link(root, lock, include_provenance=True)
+            self.assertEqual(checked.sha256, lock["linked_core_sha256"])
+            self.assertEqual(linked["interfaces"]["graph"]["module_order"], [1, 0])
+            self.assertIn("structural_origin", linked["interfaces"])
+            for kind, suffix in (("object", "o"), ("shared", "so")):
+                output = root / ("actual." + suffix)
+                with patch.object(self.native, "run", wraps=self.native.run) as graph:
+                    receipt = build_locked_module_package(root, lock, output, native=self.native,
+                                                          target=TARGET, kind=kind)
+                    self.assertEqual(graph.call_count, 1, "building may not resolve imports a second time")
+                self.assertEqual(receipt["binding"]["linked_core_sha256"], lock["linked_core_sha256"])
+                self.assertEqual(receipt["binding"]["artifact_sha256"], sha256(output.read_bytes()).hexdigest())
+                self.assertTrue(receipt["claims"]["direct_machine_code"])
+                self.assertFalse(receipt["claims"]["llvm_codegen_used"])
+                self.assertFalse(receipt["claims"]["generated_program_executed"])
+                if kind == "shared":
+                    function = ctypes.CDLL(str(output)).work
+                    function.argtypes, function.restype = [ctypes.c_uint32], ctypes.c_uint32
+                    for value in (0, 1, 41, 0xFFFFFFFE, 0xFFFFFFFF):
+                        self.assertEqual(function(value), (value + 1) & 0xFFFFFFFF)
+
+    def test_lock_is_reproducible_after_relocation_and_all_explicit_source_formats_work(self):
+        from hepta.hia_agent_assembly import render_assembly
+        with tempfile.TemporaryDirectory() as first, tempfile.TemporaryDirectory() as second:
+            one, two = Path(first), Path(second)
+            package = self.package(one)
+            shutil.copytree(one, two, dirs_exist_ok=True)
+            first_lock, first_receipt = self.create(one)
+            second_lock, second_receipt = self.create(two)
+            self.assertEqual(first_lock, second_lock)
+            self.assertEqual(first_receipt["lock_sha256"], second_receipt["lock_sha256"])
+            self.assertEqual(self.link(two, first_lock)[0].sha256, first_lock["linked_core_sha256"])
+            package["modules"][1].update(path="src/lib.hepta", format="hia-asm.v1")
+            (two / "src/lib.hepta").write_text(render_assembly(self.typed["modules"][1]["core"]))
+            self.write_package(two, package)
+            changed_lock, _ = self.create(two)
+            self.assertNotEqual(changed_lock["workspace_sha256"], "0" * 64)
+            self.assertEqual(changed_lock["linked_core_sha256"], first_lock["linked_core_sha256"])
+            self.assertNotEqual(changed_lock["sources"], first_lock["sources"])
+
+    def test_documented_two_text_modules_admit_the_same_linked_core(self):
+        reference = (ROOT / "docs/HIA_MODULE_PACKAGES.md").read_text()
+        sources = re.findall(r"```text\n(.*?)```", reference, re.DOTALL)
+        package = json.loads(re.findall(r"```json\n(.*?)```", reference, re.DOTALL)[0])
+        self.assertEqual(len(sources), 2)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "src").mkdir()
+            for row, source in zip(package["modules"], sources, strict=True):
+                (root / row["path"]).write_text(source)
+            self.write_package(root, package)
+            lock, _ = self.create(root)
+            checked, _ = self.link(root, lock)
+            ordinary, _ = adapt_workspace_interfaces(project(), native=self.native, target=TARGET)
+            from hepta.hia_module_interface import link_module_workspace
+            self.assertEqual(checked.sha256, link_module_workspace(ordinary, native=self.native, target=TARGET)[0].sha256)
+
+    def test_actual_module_boundary_and_aggregate_byte_limit(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            package = self.package(root)
+            app, provider = package["modules"]
+            app["interface"]["imports"][0]["namespace"] = "provider_0"
+            package["modules"] = [app]
+            for index in range(63):
+                row = deepcopy(provider)
+                row["path"] = f"src/provider_{index}.json"
+                row["interface"]["namespace"] = f"provider_{index}"
+                core = deepcopy(self.typed["modules"][1]["core"])
+                core["module"] = row["interface"]["namespace"]
+                (root / row["path"]).write_text(json.dumps(core))
+                package["modules"].append(row)
+            self.write_package(root, package)
+            lock, _ = self.create(root)
+            self.assertEqual(len(lock["sources"]), 64)
+            package["modules"].append(deepcopy(provider))
+            self.write_package(root, package)
+            with patch.object(self.native, "run", side_effect=AssertionError("oversized inventory reached graph")), \
+                    self.assertRaisesRegex(ModulePackageRejected, "E_HIA_MODULE_PACKAGE_LIMIT"):
+                self.create(root)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.package(root)
+            source = root / "src/lib.json"
+            raw = source.read_bytes()
+            source.write_bytes(raw + b" " * (MAX_BYTES - len(raw)))
+            with patch.object(self.native, "run", side_effect=AssertionError("oversized source reached graph")), \
+                    self.assertRaisesRegex(ModulePackageRejected, "total package input exceeds"):
+                self.create(root)
+
+    def test_invalid_build_options_refuse_before_graph_and_outputs_do_not_replace_sources(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.package(root)
+            lock, _ = self.create(root)
+            for timeout in (0, -1, True, float("nan"), float("inf"), 301):
+                with self.subTest(timeout=timeout), \
+                        patch.object(self.native, "run", side_effect=AssertionError("invalid timeout reached graph")), \
+                        self.assertRaises(ModuleInterfaceRejected):
+                    build_locked_module_package(root, lock, root / "invalid.o", native=self.native,
+                                                target=TARGET, timeout_seconds=timeout)
+            source = root / "src/lib.json"
+            before = source.read_bytes()
+            with self.assertRaises(ValueError):
+                build_locked_module_package(root, lock, source, native=self.native, target=TARGET)
+            self.assertEqual(source.read_bytes(), before)
+
+    def test_source_and_manifest_byte_drift_refuse_before_graph_or_publication(self):
+        for path in ("src/app.hepta", "src/lib.json", "hia.package.json"):
+            with self.subTest(path=path), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                self.package(root)
+                lock, _ = self.create(root)
+                changed = root / path
+                changed.write_bytes(changed.read_bytes() + b"\n")
+                output = root / "must-not-exist.o"
+                with patch.object(self.native, "run", side_effect=AssertionError("changed input reached graph")), \
+                        patch("hepta.hia_program_native.emit_program_machine", side_effect=AssertionError("changed input emitted")), \
+                        self.assertRaisesRegex(ModulePackageRejected, "E_HIA_MODULE_PACKAGE_LOCK"):
+                    build_locked_module_package(root, lock, output, native=self.native, target=TARGET)
+                self.assertFalse(output.exists())
+
+    def test_forged_inventory_and_workspace_lock_refuse_before_native_graph(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.package(root)
+            lock, _ = self.create(root)
+            variants = []
+            changed = deepcopy(lock); changed["sources"].reverse(); variants.append(changed)
+            changed = deepcopy(lock); changed["sources"][0]["sha256"] = "0" * 64; variants.append(changed)
+            changed = deepcopy(lock); changed["sources"][0]["bytes"] = True; variants.append(changed)
+            changed = deepcopy(lock); changed["sources"][0]["namespace"] = "lib"; variants.append(changed)
+            changed = deepcopy(lock); changed["sources"][0]["format"] = "core-json"; variants.append(changed)
+            changed = deepcopy(lock); changed["workspace_sha256"] = "0" * 64; variants.append(changed)
+            changed = deepcopy(lock); changed["unknown"] = True; variants.append(changed)
+            changed = deepcopy(lock); changed["target"] = "aarch64-linux-android"; variants.append(changed)
+            with patch.object(self.native, "run", side_effect=AssertionError("forged lock reached graph")):
+                for index, changed in enumerate(variants):
+                    with self.subTest(index=index), self.assertRaises(ModulePackageRejected):
+                        self.link(root, changed)
+
+    def test_changed_linked_core_pin_refuses_before_direct_emission(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.package(root)
+            lock, _ = self.create(root)
+            lock["linked_core_sha256"] = "0" * 64
+            with patch.object(self.native, "run", wraps=self.native.run) as graph, \
+                    patch("hepta.hia_program_native.emit_program_machine", side_effect=AssertionError("wrong Core emitted")), \
+                    self.assertRaisesRegex(ModulePackageRejected, "locked Core"):
+                build_locked_module_package(root, lock, root / "wrong.o", native=self.native, target=TARGET)
+            self.assertEqual(graph.call_count, 1)
+            self.assertFalse((root / "wrong.o").exists())
+
+    def test_ambiguous_paths_names_formats_and_duplicate_json_fields_refuse_before_graph(self):
+        for path in ("/etc/passwd", "../outside.hepta", "src/../app.hepta", "./src/app.hepta",
+                     "src//app.hepta", "src\\app.hepta", "C:/app.hepta", "src/", "src/./app.hepta"):
+            with self.subTest(path=path), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                package = self.package(root)
+                package["modules"][0]["path"] = path
+                self.write_package(root, package)
+                with patch.object(self.native, "run", side_effect=AssertionError("bad path reached graph")), \
+                        self.assertRaisesRegex(ModulePackageRejected, "E_HIA_MODULE_PACKAGE_PATH"):
+                    self.create(root)
+        for case in ("duplicate-path", "manifest-path", "duplicate-namespace", "unknown-format", "wrong-header", "wrong-target"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                package = self.package(root)
+                if case == "duplicate-path": package["modules"][1]["path"] = package["modules"][0]["path"]
+                if case == "manifest-path": package["modules"][0]["path"] = "hia.package.json"
+                if case == "duplicate-namespace": package["modules"][1]["interface"]["namespace"] = "app"
+                if case == "unknown-format": package["modules"][0]["format"] = "infer-from-extension"
+                if case == "wrong-header": package["modules"][0]["format"] = "hia-asm.v1"
+                if case == "wrong-target": package["target"] = "aarch64-linux-android"
+                self.write_package(root, package)
+                with patch.object(self.native, "run", side_effect=AssertionError("ambiguous framing reached graph")), \
+                        self.assertRaises(ModulePackageRejected):
+                    self.create(root)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.package(root)
+            path = root / "hia.package.json"
+            path.write_bytes(path.read_bytes().replace(b'"entry": "app"', b'"entry": "app", "entry": "app"'))
+            with patch.object(self.native, "run", side_effect=AssertionError("duplicate JSON reached graph")), \
+                    self.assertRaisesRegex(ValueError, "duplicate"):
+                self.create(root)
+
+    def test_symlinks_hardlinks_nonregular_files_and_directory_symlinks_are_refused(self):
+        for case in ("file-symlink", "directory-symlink", "hardlink", "fifo"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                self.package(root)
+                source = root / "src/app.hepta"
+                if case == "directory-symlink":
+                    (root / "src").rename(root / "other")
+                    (root / "src").symlink_to("other", target_is_directory=True)
+                elif case == "hardlink":
+                    os.link(source, root / "alias.hepta")
+                else:
+                    source.rename(root / "other.hepta")
+                    if case == "file-symlink": source.symlink_to(root / "other.hepta")
+                    else: os.mkfifo(source)
+                with patch.object(self.native, "run", side_effect=AssertionError("unsafe file reached graph")), \
+                        self.assertRaisesRegex(ModulePackageRejected, "E_HIA_MODULE_PACKAGE_PATH"):
+                    self.create(root)
+
+    def test_actual_dependencies_visibility_cycles_and_declared_contracts_remain_checked(self):
+        cases = (("missing", CoreModuleRejected), ("private", CoreModuleRejected),
+                 ("cycle", CoreModuleRejected), ("effect", ModuleInterfaceRejected))
+        for case, error in cases:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                package = self.package(root)
+                app, lib = [item["interface"] for item in package["modules"]]
+                if case == "missing": app["imports"][0]["namespace"] = "missing"
+                if case == "private": lib["exports"] = []
+                if case == "cycle":
+                    backward = deepcopy(app["imports"][0])
+                    backward.update(alias="back", namespace="app")
+                    lib["imports"].append(backward)
+                if case == "effect": lib["exports"][0]["effects"] = ["read"]
+                self.write_package(root, package)
+                with self.assertRaises(error):
+                    self.create(root)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.package(root)
+            source = deepcopy(self.typed["modules"][1]["core"])
+            source["functions"][0]["blocks"][0]["ops"][1]["out"][0]["type"] = "u64"
+            (root / "src/lib.json").write_text(json.dumps(source))
             with self.assertRaises(HIAProgramRejected):
-                link_module_package(root, "package.json", entry=entry, target=TARGET,
-                    lockfile=resolved.lock_bytes, native=self.native)
+                self.create(root)
+
+    def test_source_mutation_during_actual_graph_refuses_before_publication(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.package(root)
+            lock, _ = self.create(root)
+            original = self.native.run
+            def changed(packet):
+                source = root / "src/app.hepta"
+                source.write_bytes(source.read_bytes() + b"\n")
+                return original(packet)
+            with patch.object(self.native, "run", side_effect=changed), \
+                    patch("hepta.hia_program_native.emit_program_machine", side_effect=AssertionError("raced source emitted")), \
+                    self.assertRaisesRegex(ModulePackageRejected, "E_HIA_MODULE_PACKAGE_CHANGED"):
+                build_locked_module_package(root, lock, root / "raced.o", native=self.native, target=TARGET)
+            self.assertFalse((root / "raced.o").exists())
+
+    def test_real_cli_lock_check_core_build_and_graph_identity_refusal(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.package(root)
+            common = [sys.executable, "-B", "-m", "hepta.hia_module_package",
+                      "--directory", str(root), "--graph-manifest", str(self.manifest),
+                      "--graph-manifest-sha256", self.manifest_sha256]
+            def command(action, *extra):
+                return subprocess.run([*common, action, *extra], cwd=ROOT, capture_output=True, timeout=30)
+            created = command("lock")
+            self.assertEqual(created.returncode, 0, created.stderr.decode())
+            lock = json.loads(created.stdout)
+            (root / "hia.lock.json").write_bytes(created.stdout)
+            checked = command("check")
+            self.assertEqual(checked.returncode, 0, checked.stderr.decode())
+            self.assertEqual(json.loads(checked.stdout)["linked_core_sha256"], lock["linked_core_sha256"])
+            core = command("core")
+            self.assertEqual(core.returncode, 0, core.stderr.decode())
+            self.assertEqual(verify_program(json.loads(core.stdout)).sha256, lock["linked_core_sha256"])
+            output = root / "cli.o"
+            built = command("build", "--output", str(output))
+            self.assertEqual(built.returncode, 0, built.stderr.decode())
+            self.assertEqual(json.loads(built.stdout)["binding"]["artifact_sha256"], sha256(output.read_bytes()).hexdigest())
+            common[-1] = "0" * 64
+            rejected = command("check")
+            self.assertEqual(rejected.returncode, 2)
+            self.assertEqual(json.loads(rejected.stderr)["code"], "E_HIA_MODULE_PACKAGE_GRAPH")
+            self.assertEqual(rejected.stdout, b"")
 
 
 if __name__ == "__main__":

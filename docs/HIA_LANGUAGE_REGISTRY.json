@@ -870,17 +870,17 @@
           "execution_authority_granted": false,
           "import_scope": "same package or explicitly declared direct dependency",
           "interface_schema": "hepta.hia.module-interface.v1",
-          "link_api": "hepta.hia_module_package.link_module_package",
-          "lock_schema": "hepta.hia.module-package-lock.v1",
+          "link_api": "hepta.hia_module_package_resolution.link_module_package",
+          "lock_schema": "hepta.hia.package-graph-lock.v1",
           "max_modules": 64,
           "max_packages": 64,
           "max_source_bytes": 8388608,
           "native_graph_resolution_required": true,
           "nominal_type_linking": false,
-          "package_schema": "hepta.hia.module-package.v1",
+          "package_schema": "hepta.hia.package-graph.v1",
           "paths": "explicit root-relative POSIX paths; no implicit search or fetching",
-          "profile": "hia.module-package.local-locked.v1",
-          "resolve_api": "hepta.hia_module_package.resolve_module_package",
+          "profile": "hia.package-graph.local-resolution.v1",
+          "resolve_api": "hepta.hia_module_package_resolution.resolve_module_package",
           "targets": [
             "x86_64-unknown-linux-gnu"
           ],
@@ -891,6 +891,50 @@
         "targets": [
           "x86_64-unknown-linux-gnu"
         ],
+        "workspace_schema": "hepta.hia.module-workspace.v1"
+      },
+      "module_packages": {
+        "MCP_import_format": null,
+        "automatic_dependency_selection": false,
+        "backend_refinement_proved": false,
+        "build_api": "hepta.hia_module_package.build_locked_module_package",
+        "cli": "python -m hepta.hia_module_package",
+        "create_lock_api": "hepta.hia_module_package.create_module_package_lock",
+        "hardlinks_allowed": false,
+        "hosted_filesystem_adapter": true,
+        "link_api": "hepta.hia_module_package.link_locked_module_package",
+        "lock_schema": "hepta.hia.module-package-lock.v1",
+        "max_modules": 64,
+        "max_total_input_bytes": 8388608,
+        "native_graph_required": true,
+        "network_resolution": false,
+        "package_schema": "hepta.hia.module-package.v1",
+        "package_selects_native_image": false,
+        "profile": "hia.module-package.local-lock.v1",
+        "relative_paths_only": true,
+        "source_diagnostics": {
+          "api": "hepta.hia_module_package_diagnostics.package_diagnostic",
+          "core_json_structural_paths": true,
+          "core_json_text_spans": false,
+          "error_message_location_inference": false,
+          "mapping_grants_admission": false,
+          "origin_schema": "hepta.hia.module-package-source-origin.v1",
+          "original_assembly_spans": true,
+          "original_utf8_and_crlf": true,
+          "reparse_for_diagnostics": false,
+          "semantic_locations_require_checked_workspace_origin": true
+        },
+        "source_formats": [
+          "core-json",
+          "hia-asm.v1",
+          "hia-asm.v2"
+        ],
+        "symlinks_allowed": false,
+        "targets": [
+          "x86_64-unknown-linux-gnu"
+        ],
+        "whole_language_self_hosted": false,
+        "whole_linked_core_admission_required": true,
         "workspace_schema": "hepta.hia.module-workspace.v1"
       },
       "native_assembly_core": {
@@ -990,7 +1034,8 @@
         "hepta.hia.agent.block-layout.v1",
         "hepta.hia.agent.machine-plan.v2",
         "hepta.hia.agent.machine-plan.v3",
-        "hepta.hia.agent.machine-plan.v4"
+        "hepta.hia.agent.machine-plan.v4",
+        "hepta.hia.agent.machine-plan.v5"
       ],
       "selected_service_authority": "issued selected_capabilities.backend.machine_plan_schemas and machine_plan_target",
       "selector": "explicit machine_plan build option",
@@ -1036,7 +1081,8 @@
             "hepta.hia.agent.block-layout.v1",
             "hepta.hia.agent.machine-plan.v2",
             "hepta.hia.agent.machine-plan.v3",
-            "hepta.hia.agent.machine-plan.v4"
+            "hepta.hia.agent.machine-plan.v4",
+            "hepta.hia.agent.machine-plan.v5"
           ],
           "scope_reference": "#/build_profiles/native",
           "target": "x86_64-unknown-linux-gnu"
@@ -1174,7 +1220,8 @@
       "hepta.hia.agent.block-layout.v1",
       "hepta.hia.agent.machine-plan.v2",
       "hepta.hia.agent.machine-plan.v3",
-      "hepta.hia.agent.machine-plan.v4"
+      "hepta.hia.agent.machine-plan.v4",
+      "hepta.hia.agent.machine-plan.v5"
     ],
     "selected_service_authority": "issued selected_capabilities.backend.machine_plan_schemas and machine_plan_target",
     "selector": "explicit machine_plan build option",
@@ -1220,7 +1267,8 @@
           "hepta.hia.agent.block-layout.v1",
           "hepta.hia.agent.machine-plan.v2",
           "hepta.hia.agent.machine-plan.v3",
-          "hepta.hia.agent.machine-plan.v4"
+          "hepta.hia.agent.machine-plan.v4",
+          "hepta.hia.agent.machine-plan.v5"
         ],
         "scope_reference": "#/build_profiles/native",
         "target": "x86_64-unknown-linux-gnu"
@@ -1490,7 +1538,7 @@
       "module-workspace-json.v1"
     ],
     "catalog_schema": "hepta.hia.agent-native-tool-catalog.v1",
-    "catalog_sha256": "82f8aeec4f6e9a6ad0362f73bbd6db9605ada4a9bb3804c9d9780ab4110f2957",
+    "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
     "schema_projection": "hepta.hia_language_registry.mcp_schema_projection",
     "tool_names": [
       "hia_describe",
@@ -1559,17 +1607,17 @@
       "execution_authority_granted": false,
       "import_scope": "same package or explicitly declared direct dependency",
       "interface_schema": "hepta.hia.module-interface.v1",
-      "link_api": "hepta.hia_module_package.link_module_package",
-      "lock_schema": "hepta.hia.module-package-lock.v1",
+      "link_api": "hepta.hia_module_package_resolution.link_module_package",
+      "lock_schema": "hepta.hia.package-graph-lock.v1",
       "max_modules": 64,
       "max_packages": 64,
       "max_source_bytes": 8388608,
       "native_graph_resolution_required": true,
       "nominal_type_linking": false,
-      "package_schema": "hepta.hia.module-package.v1",
+      "package_schema": "hepta.hia.package-graph.v1",
       "paths": "explicit root-relative POSIX paths; no implicit search or fetching",
-      "profile": "hia.module-package.local-locked.v1",
-      "resolve_api": "hepta.hia_module_package.resolve_module_package",
+      "profile": "hia.package-graph.local-resolution.v1",
+      "resolve_api": "hepta.hia_module_package_resolution.resolve_module_package",
       "targets": [
         "x86_64-unknown-linux-gnu"
       ],
@@ -1635,6 +1683,50 @@
       "source_byte_spans": false,
       "structural_only": true
     },
+    "targets": [
+      "x86_64-unknown-linux-gnu"
+    ],
+    "whole_language_self_hosted": false,
+    "whole_linked_core_admission_required": true,
+    "workspace_schema": "hepta.hia.module-workspace.v1"
+  },
+  "module_packages": {
+    "MCP_import_format": null,
+    "automatic_dependency_selection": false,
+    "backend_refinement_proved": false,
+    "build_api": "hepta.hia_module_package.build_locked_module_package",
+    "cli": "python -m hepta.hia_module_package",
+    "create_lock_api": "hepta.hia_module_package.create_module_package_lock",
+    "hardlinks_allowed": false,
+    "hosted_filesystem_adapter": true,
+    "link_api": "hepta.hia_module_package.link_locked_module_package",
+    "lock_schema": "hepta.hia.module-package-lock.v1",
+    "max_modules": 64,
+    "max_total_input_bytes": 8388608,
+    "native_graph_required": true,
+    "network_resolution": false,
+    "package_schema": "hepta.hia.module-package.v1",
+    "package_selects_native_image": false,
+    "profile": "hia.module-package.local-lock.v1",
+    "relative_paths_only": true,
+    "source_diagnostics": {
+      "api": "hepta.hia_module_package_diagnostics.package_diagnostic",
+      "core_json_structural_paths": true,
+      "core_json_text_spans": false,
+      "error_message_location_inference": false,
+      "mapping_grants_admission": false,
+      "origin_schema": "hepta.hia.module-package-source-origin.v1",
+      "original_assembly_spans": true,
+      "original_utf8_and_crlf": true,
+      "reparse_for_diagnostics": false,
+      "semantic_locations_require_checked_workspace_origin": true
+    },
+    "source_formats": [
+      "core-json",
+      "hia-asm.v1",
+      "hia-asm.v2"
+    ],
+    "symlinks_allowed": false,
     "targets": [
       "x86_64-unknown-linux-gnu"
     ],
@@ -1916,7 +2008,7 @@
       "word_memory": "complete unsigned-u64 bounds, endian byte relation and atomic failed stores replayed"
     }
   ],
-  "registry_sha256": "d635afd91211b75c2e143aae57ff0184d5ff33d5d89f29ec49e32e1cf72240a0",
+  "registry_sha256": "e3b2e51e8179620ead846d5f1caba9bc54f79584655392b6af07c7142168915b",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",

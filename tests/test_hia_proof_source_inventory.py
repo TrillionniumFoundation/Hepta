@@ -31,7 +31,10 @@ AVAILABLE = (platform.system() == "Linux"
 # classes remain in the inventory because pinned_image calls check_owner on an
 # existing binding; constructing that binding has a separate source contract.
 # The v4 artifact store is an independent consumer of that constructed binding.
+# Private JSON owner construction likewise selects and maps a captured producer
+# before Core admission. Its check_state and all later custody checks stay bound.
 IMPORT_BOUNDARIES = {
+    ("hia_module_core_json_intake.py", ("ModuleCoreJsonOwner", "__init__")),
     ("hia_program.py", ("execute_program",)),
     ("hia_opcodes.py", ("validate_execution_observation",)),
     ("hia_worker_artifact_bundle.py", ("ArtifactBundleInputs", "__init__")),
@@ -47,6 +50,7 @@ COMMENT_TARGETS = (
     "hia_core_admission_native.py",
     "hia_core_admission_sources.py",
     "hia_loaded_source.py",
+    "hia_module_core_json_intake.py",
     "hia_native_admission_io.py",
     "hia_worker_artifact_bundle.py",
 )
@@ -132,6 +136,31 @@ class CoreAdmissionSourceInventoryTests(unittest.TestCase):
                 with self.assertRaises(AssertionError):
                     self.assert_inventory(directory)
 
+
+    def test_private_json_owner_checks_and_neighbor_methods_keep_imports_bound(self):
+        for method in ("check_state", "__init___extra"):
+            with self.subTest(method=method), self.admission_source_copy() as directory:
+                path = directory / "hia_module_core_json_intake.py"
+                source = path.read_text()
+                if method == "check_state":
+                    needle = "    def check_state(self):\n"
+                    self.assertEqual(source.count(needle), 1)
+                    source = source.replace(needle, needle +
+                        "        from .hia_unlisted_checker_probe import value\n")
+                else:
+                    needle = "    def __init__(self, producer, *, profile=PROFILE):\n"
+                    self.assertEqual(source.count(needle), 1)
+                    source = source.replace(needle,
+                        "    def __init___extra(self):\n"
+                        "        from .hia_unlisted_checker_probe import value\n\n" + needle)
+                path.write_text(source)
+                (directory / "hia_unlisted_checker_probe.py").write_text("value = None\n")
+                visited, boundaries = self.relative_import_closure(directory)
+                self.assertIn("hia_unlisted_checker_probe.py", visited)
+                self.assertEqual(boundaries, IMPORT_BOUNDARIES)
+                with self.assertRaises(AssertionError):
+                    self.assert_inventory(directory)
+
     def test_active_v4_owner_is_checked_before_image_lookup(self):
         from hepta import hia_native_helpers as authority
         from hepta.hia_worker_artifact_bundle import NativeWorkerArtifactBinding
@@ -186,7 +215,16 @@ class ProofSourceInventoryTests(unittest.TestCase):
 
     @staticmethod
     def comment(path):
-        path.write_bytes(path.read_bytes() + b"\n# private source metadata consistency control\n")
+        raw = path.read_bytes()
+        if path.name == "hia_module_core_json_intake.py":
+            needle = b"    def __init__(self, producer, *, profile=PROFILE):\n"
+            if raw.count(needle) != 1:
+                raise AssertionError("the private owner constructor must remain unique")
+            raw = raw.replace(needle, needle +
+                b"        # private constructor source metadata consistency control\n")
+        else:
+            raw += b"\n# private source metadata consistency control\n"
+        path.write_bytes(raw)
 
     def test_comment_only_changes_update_both_source_identities(self):
         for target in COMMENT_TARGETS:

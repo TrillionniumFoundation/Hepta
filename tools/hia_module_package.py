@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create or enforce a local HIA package lock and export its module workspace."""
+"""Resolve an explicit HIA package graph and export its unadmitted module workspace."""
 from __future__ import annotations
 
 import argparse
@@ -15,7 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from hepta.hia_module_interface import ModuleInterfaceRejected
-from hepta.hia_module_package import (
+from hepta.hia_module_package_resolution import (
     ModulePackageRejected, _FileReader, _open_root, resolve_module_package,
 )
 
@@ -97,7 +97,7 @@ def _publish(output, resolved, original_lock):
                 finally:
                     os.close(descriptor)
 
-        originals = {"schema": "hepta.hia.module-package-inputs.v1",
+        originals = {"schema": "hepta.hia.package-graph-inputs.v1",
                      "files": [{"path": p, "bytes_hex": raw.hex(), "sha256": sha256(raw).hexdigest()}
                                for p, raw in resolved.inputs]}
         write("package-inputs.json", (json.dumps(originals, sort_keys=True, separators=(",", ":"))

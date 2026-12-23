@@ -33,6 +33,11 @@ SOURCE_FILES = (
     'docs/HIA_MODULE_PACKAGES.md',
     'tools/hia_module_package.py',
     'tests/test_hia_module_package.py',
+    'tests/test_hia_module_package_resolution.py',
+    'tests/test_hia_agent_checked_release.py',
+    'tests/test_hia_agent_selfhost_execution.py',
+    'tests/test_hia_proof_source_inventory.py',
+    'tests/test_hia_safe_core_loaded.py',
     'docs/HIA_MODULE_STRUCTURAL_ORIGIN.md',
     'docs/HIA_MODULE_OBJECT_MAP.md',
     'docs/HIA_COMPOSITE_ORIGINS.md',
@@ -705,6 +710,7 @@ SOURCE_FILES = (
     'docs/HIA_AGENT_ONLY_SCOPE.json',
     'tests/test_hia_agent_entry.py',
     'tests/test_hia_build_profiles.py',
+    'tests/test_hia_build_machine_plan.py',
     'tests/test_hia_macro_strong_control.py',
     'tests/test_hia_macro_campaign.py',
     'tools/qualify_hia_macro_campaign.py',
@@ -1196,7 +1202,14 @@ SOURCE_FILES = (*SOURCE_FILES,
     *(name for name in MCP_AUTHOR_SOURCE_FILES if not name.startswith('hepta/')),
     'docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json',
     'docs/HIA_MCP_CURRENT_AUTHORS_V1.md',
-    'tests/test_hia_mcp_author_closure.py')
+    'tests/test_hia_mcp_author_closure.py',
+    'docs/HIA_MODULE_PACKAGES.md',
+    'examples/hia_bootstrap/agent_payload_schema.hepta',
+    'examples/hia_bootstrap/agent_plan_schema.hepta',
+    'tests/test_hia_discovery_observation.py',
+    'tests/test_hia_machine_compaction.py',
+    'tests/test_hia_module_package.py',
+    'tests/test_hia_module_package_diagnostics.py')
 
 
 def bootstrap_source_files(root=ROOT):

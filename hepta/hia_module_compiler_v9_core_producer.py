@@ -44,6 +44,10 @@ CORE_FILES = ("core-source-map.json", "core-helpers.json", "core-build-observati
 FILES = tuple(sorted((*MODULE_FILES, *CORE_FILES)))
 EMPTY_FILES = frozenset({"core-admission.stderr.log"})
 LIMIT, SOURCE_FILE_LIMIT = module.LIMIT, module.SOURCE_FILE_LIMIT
+# The full cold/Core closure also retains sources outside the module compiler.
+# Keep its entry bound separate; the existing 1 MiB serialized map and 4 MiB
+# per-file limits still apply before any native owner can be selected.
+MAX_CORE_SOURCE_FILES = 4096
 canonical, same_json, digest = module.canonical, module.same_json, module.digest
 
 
@@ -74,7 +78,7 @@ def read_artifact(path, *, allow_empty=False):
 def capture_sources():
     from tools.build_hia_json_preflight import current_sources
     expected = current_sources()
-    require(type(expected) is dict and 0 < len(expected) <= module.MAX_SOURCE_FILES
+    require(type(expected) is dict and 0 < len(expected) <= MAX_CORE_SOURCE_FILES
         and set(module.source_paths()) <= set(expected) and CORE_SOURCE in expected,
         "complete current compiler and Core source inventory required")
     captures, files = [], {}

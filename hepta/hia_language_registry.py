@@ -33,6 +33,32 @@ def _import_formats(tools):
     return list(imported["properties"]["format"]["enum"])
 
 
+def _module_interface_declaration(import_formats):
+    """Bind discovery to the existing Typed producer's actual import route.
+
+    This is availability, not selection. No native owner is loaded or invoked.
+    """
+    from .hia_module_interface import module_interface_profile
+    from .hia_typed_workspace_producer import INPUT_FORMATS, PROFILE, TARGET
+    from .hia_typed_workspace_agent import MODULE_INPUT_FORMAT, MAX_MODULES
+    modules = module_interface_profile()
+    imported = modules.get("MCP_import")
+    expected = {
+        "format": MODULE_INPUT_FORMAT, "producer_profile": PROFILE,
+        "target": TARGET, "max_modules": MAX_MODULES,
+        "operator_selection_required": True, "compile_only": True,
+        "whole_native_delivery_qualified": False,
+    }
+    if (modules.get("MCP_available") is not True or type(imported) is not dict
+            or any(type(imported.get(key)) is not type(value) or imported[key] != value
+                   for key, value in expected.items())
+            or TARGET not in modules.get("targets", [])
+            or MODULE_INPUT_FORMAT not in INPUT_FORMATS
+            or not set(INPUT_FORMATS) <= set(import_formats)):
+        raise RuntimeError("module interface declaration differs from the Typed MCP producer")
+    return modules
+
+
 def _capability_layers(data):
     """Project existing declarations; no schema grants the next layer's scope."""
     from .hia_assembly_native_profile import (native_assembly_frontend_profile,
@@ -59,6 +85,7 @@ def _capability_layers(data):
                 "workspace_schema", "interface_schema", "core_schemas", "targets",
                 "link_api", "build_api", "MCP_available", "MCP_import",
                 "package_filesystem_resolution", "local_package_resolution")},
+            "module_packages": data["module_packages"],
         },
         "compiler": {name: {key: row[key] for key in (
             "profile", "producer", "core_schemas", "assembly_core_schemas",
@@ -174,24 +201,26 @@ def language_registry():
     """Read declarations without compiling, solving or granting execution."""
     from .hia_agent_assembly import assembly_language_profile
     from .hia_core_api import build_profiles
-    from .hia_machine_plan import LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4
-    from .hia_module_interface import module_interface_profile
+    from .hia_machine_plan import LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4, MACHINE_V5
     from .hia_composite_origin import composite_origin_profile
     from .hia_optimization import optimization_profiles
     from .hia_schema import schema_registry
     from .hia_safe_core_discovery import scalar_call_validation_description
+    from .hia_module_package import module_package_profile
     tools = mcp_schema_projection()
     grammar = assembly_language_profile()
     import_formats = _import_formats(tools["tools"])
     if set(grammar["accepted_headers"]) != {name for name in import_formats if name.startswith("hia-asm.")}:
         raise RuntimeError("public assembly formats differ from the MCP import contract")
+    modules = _module_interface_declaration(import_formats)
     builds = build_profiles()
-    x86_plan_schemas = [LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4]
+    x86_plan_schemas = [LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4, MACHINE_V5]
     arm = builds["aarch64-direct"]
     result = _json_value({
         "schema": REGISTRY_SCHEMA, "language": "HIA",
         "grammar": grammar, "versions": schema_registry(),
-        "build_profiles": builds, "module_interfaces": module_interface_profile(),
+        "build_profiles": builds, "module_interfaces": modules,
+        "module_packages": module_package_profile(),
         "composite_origins": composite_origin_profile(),
         "optimization_profiles": optimization_profiles(),
         "machine_proof_profiles": [scalar_call_validation_description()],
@@ -271,6 +300,8 @@ def render_language_reference():
         schemas = ", ".join(value.rsplit(".", 1)[-1] for value in row["core_schemas"])
         lines.append("| " + row["profile"] + " | " + schemas + " | " + row["scope"] + " |")
     modules = data["module_interfaces"]
+    module_import = modules["MCP_import"]
+    packages = data["module_packages"]
     lines += ["", "## Module interfaces", "",
         "Explicit interface schema: " + modules["interface_schema"] + ". Workspace: "
         + modules["workspace_schema"] + ".", "",
@@ -278,9 +309,11 @@ def render_language_reference():
         "effects and returned-loan parameter positions are compared with the admitted "
         "linked Core. The wrapper deterministically expands to the existing workspace wire.", "",
         "Targets: " + ", ".join(modules["targets"]) + ". The explicit Core API is "
-        "available. The explicit " + modules["MCP_import"]["producer_profile"]
-        + " producer accepts " + modules["MCP_import"]["format"]
-        + " after operator selection for compile-only builds. See HIA_MODULE_INTERFACES.md.",
+        "available. The explicitly selected `" + module_import["producer_profile"]
+        + "` MCP producer accepts `" + module_import["format"] + "` for compile-only "
+        "builds on `" + module_import["target"] + "`, with at most "
+        + str(module_import["max_modules"]) + " modules. This availability does not "
+        "select the producer or grant target execution. See HIA_MODULE_INTERFACES.md.",
         "", "Local packages use " + modules["local_package_resolution"]["package_schema"]
         + " and " + modules["local_package_resolution"]["lock_schema"]
         + ". Resolution captures exact root-relative files and direct dependencies before "
@@ -290,6 +323,22 @@ def render_language_reference():
         "Original module locations are structural paths. Assembly spans name generated "
         "canonical text; observed offsets name actual ELF64 ET_REL instruction bytes. "
         "See HIA_MODULE_OBJECT_MAP.md.",
+        "", "### Locked local source packages", "",
+        "The explicit `" + packages["cli"] + "` entry reads `" + packages["package_schema"]
+        + "` and creates or checks `" + packages["lock_schema"] + "`. It accepts "
+        + ", ".join(packages["source_formats"]) + " source files, at most "
+        + str(packages["max_modules"]) + " modules and "
+        + str(packages["max_total_input_bytes"]) + " total input bytes. Every dependency, "
+        "relative path and interface is explicit. Exact source bytes and the linked Core "
+        "are pinned; the existing native graph and whole-Core admission run again for "
+        "each checked build. Filesystem reads remain hosted. There is no network resolution, "
+        "automatic dependency selection or package-controlled executable selection. "
+        "This package manifest is not a new MCP import format. See HIA_MODULE_PACKAGES.md.",
+        "", "Package refusal origins use `" + packages["source_diagnostics"]["origin_schema"]
+        + "` through `" + packages["source_diagnostics"]["api"] + "`. Assembly positions "
+        "refer to original UTF-8/CRLF source bytes captured by the same parse. Semantic "
+        "locations require the actual graph/Core workspace origin; messages are not "
+        "interpreted as locations. Core JSON has structural paths without invented text spans.",
         "", "## Composite structural origins", "",
         "The opt-in actual hosted elaborator records complete function, block, operation "
         "and terminator origins, including one-to-many expansions and synthetic helpers. "
@@ -303,7 +352,10 @@ def render_language_reference():
         ", ".join(data["mcp"]["tool_names"]), "", "## Machine plans", "",
         "Portable Core contains no physical-register or layout selection. Explicit "
         "target-bound machine plans are checked separately. Current x86-64 register "
-        "plans are not reinterpreted as ARM plans.", "",
+        "plans are not reinterpreted as ARM plans. Explicit machine-plan.v5 removes "
+        "redundant stack slots for already validated scalar register assignments; "
+        "it does not infer assignments or add an automatic optimizer. Earlier plan "
+        "schemas retain their existing stack layout.", "",
         "The legacy target/schemas fields retain the x86 contract. target_profiles "
         "adds explicit discovery per target. Availability here does not enlarge an "
         "issued MCP service's selected machine_plan_schemas or machine_plan_target.", "",

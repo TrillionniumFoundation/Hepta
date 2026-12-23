@@ -404,6 +404,12 @@ def prepare(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         return instruction(w, 7)
     put(w, p + 32, choose(code == 10 or code == 11, 1, 0))
     key = field(w, arguments, 3)
+    observation = 0
+    if code == 1:
+        explicit = field(w, arguments, 9)
+        if explicit != 18446744073709551615:
+            key = explicit
+            observation = 1
     if key != 18446744073709551615:
         record = 64 + key * 56
         if get(w, record) == 4:
@@ -417,7 +423,10 @@ def prepare(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
                 index = index + 1
             if characters >= 1 and characters <= 192:
                 put(w, 56, 0)
-                key_prefix(o, w)
+                if observation == 1:
+                    observation_prefix(o, w)
+                else:
+                    key_prefix(o, w)
                 append_string(o, w, start, size)
                 key_tool(o, w)
                 record = 64 + tool * 56
@@ -712,9 +721,10 @@ def source_program():
         ENTRY.replace('MAGIC_VALUE', str(MAGIC)), catalog_program(),
         matcher('tool_code', TOOLS),
         matcher('field_code', ('tool', 'arguments', 'request_key', 'digest', 'status', 'state', 'error',
-                               'selfhost_execution_backend')),
+                               'selfhost_execution_backend', 'observation_key')),
         matcher('value_code', ('completed', 'rejected')),
         literal('key_prefix', b'{"key":'), literal('key_tool', b',"tool":'),
+        literal('observation_prefix', b'{"observation_key":'),
         literal('cost_prefix', b'{"error":'), literal('null_literal', b'null'),
         literal('cost_suffix', b',"replayed":false}'),
         restore, canonical_program(), journal_data_source(), diagnostic_program(),

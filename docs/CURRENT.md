@@ -1,9 +1,122 @@
 # HIA: current implementation and acceptance
 
+## Joint source and current qualification — 2026-12-22
+
+The current integration retains all seven explicit module-compiler Worker
+profiles, the twelve-tool Agent interface, the separate AArch64 layout plan and
+the explicit x86-64 v5 scalar register-slot plan. Exact-version dependency
+graphs and locked mixed-source packages have distinct schema identities and
+API entry points in [the package contract](HIA_MODULE_PACKAGES.md). Neither
+package path interprets the other's lock by guessing from its fields.
+
+After changing the language or Agent contract, run:
+
+```sh
+make regenerate-contracts PYTHON=python3 HIA_REVIEWED_RUNTIME_CHECKOUT=/path/to/reviewed-runtime
+```
+
+The reviewed Runtime checkout must be exactly
+`02c390876d4681ddfb90bb9dd6269bbf4e6f6419`; its original catalog checker is
+verified before use. The target invokes the original catalog, registry, schema,
+journal, slot-result and MCP authors in dependency order, refreshes the complete
+author source manifest and SUPPORT, and finishes with the unchanged `make source`
+checks. Native and installed-package qualification remain separate gates.
+
+The latest complete local native baseline is Hepta
+[`29392daefa5f2d95afc403a82910771b778d4604`](https://github.com/TrillionniumFoundation/Hepta/commit/29392daefa5f2d95afc403a82910771b778d4604),
+tree `f0db67661596779fcf859e49917735faa0f91db8`. Its retained outcomes are:
+
+| Exact-baseline gate | Completed observation |
+| --- | --- |
+| Source-only cold replay | Eleven checks completed in 66.821 seconds within the original 180-second limit. |
+| Complete compiler construction | The subject retained 126 functions, 1,520 blocks and 8,057 operations; 11 of the 34 recorded calls used the actual regenerated complete compiler. |
+| Seventh-profile installation | Three separate interruption controls and a fresh three-call installation completed; only the completed installation published its outer manifest. |
+| Seventh-profile ordinary Worker | All 18 checks passed with 75 owned invocations and 73 request/reply pairs. |
+| Original selected native/proof gates | All 90 tests passed with zero skips and unchanged tracked source bytes. |
+| macOS arm64 and Android arm64 scalar objects | Each physical target completed the same 11 programs and 868 cases, including actual linked/loaded function-byte and register observations. |
+
+The native-chain index is `native-chain-index-v1/index.json`, SHA-256
+`20771d535e1ea9bdea3d2c6583c45ff384d84761f1ba670064b9ce9e0d87f740`.
+The selected-gate result is
+`original-selected-gates-v1/result.json`, SHA-256
+`21f5153eb8148d3d3e374441a937632ee4ac96b11cba2e53d0d605ca9f295422`.
+These records retain the original owner budgets and source identity. The
+reported elapsed times describe qualification runs, not performance comparisons.
+
+Runtime
+[`46f189be4924a35e783d878195f05c68e3d08aba`](https://github.com/TrillionniumFoundation/hepta-runtime/commit/46f189be4924a35e783d878195f05c68e3d08aba)
+selects that exact baseline. Its 51 original source commands completed 1,552
+tests with zero skips. The actual locked release build and independent
+134-member package acceptance passed. The packaged Rust service then completed
+all 18 default twelve-tool MCP checks, including v2 assembly, native slot
+status, replay and restart. The seventh-profile Rust MCP/SSH/restart gate
+completed all 26 checks, including both complete original subjects, three native
+JSON/Core owners, controller restart and fresh-Worker replay. Both MCP runs used
+`existing-dev-ssh-v1`; the GitHub disposable environment and production activation
+retain their separate gates. The pair index is
+`mcp-pair-29392-46f-index-v1/index.json`, SHA-256
+`bb5b0a083dc43fae48a05e6f997d9161a9dd0138ad76e3f8c3979e4d47e1278d`.
+
+The Agent campaign capture fix at Hepta
+[`44153d4485077d4c6e102d2592ddb6d7db5bc6f2`](https://github.com/TrillionniumFoundation/Hepta/commit/44153d4485077d4c6e102d2592ddb6d7db5bc6f2)
+separates JSON Schema property maps from issued artifact references and checks
+complete reference identity before deduplicating successful reads. Its original
+eight-module control gate passed 222 tests with zero skips, followed by the
+original `make source` gate. The subsequent configured provider process started
+but returned revoked-login errors; no successful model inference or NDU benefit
+was obtained, and token use and cost remain unknown.
+The integrated Hepta source below has changed; its generated contracts, full
+source, cold, selected proof and native-profile gates must complete against
+its own final commit before it becomes a replacement qualification baseline.
+
+## Language and contract integration — retained upstream observations
+
+Current source adds an explicit `hia_describe.observation_key`: identical retries
+retain the original observation, new keys request a new observation, and changed
+arguments under the same key conflict. The hosted service and HIA journal keep
+this namespace separate from effectful request keys. Runtime retains the prior
+catalog for original-owner recovery; a discovery result still needs its returned
+installation identities checked against the intended source pair.
+
+[Local module packages](HIA_MODULE_PACKAGES.md) now bind declared v1/v2 assembly
+or Core files, typed interfaces and their linked Core in a deterministic lock.
+The existing native graph resolves imports, complete Core admission is retained,
+and the package API/CLI produces actual direct objects and shared libraries.
+The filesystem/syntax adapter is hosted and does not grant a new MCP import
+format or select an executable graph on behalf of the operator.
+
+[Explicit machine-plan v5](HIA_AGENT_MACHINE_PLANS.md) removes unused stack slots
+only for independently checked register-assigned scalars. Auxiliary staging,
+callee saves, stack probing and ABI alignment remain in the frame. Default and
+v1-v4 object bytes are preserved; smaller frames do not establish a timing win.
+
+Package refusals now follow checked workspace origins to original module files,
+with UTF-8 byte offsets, Unicode columns, CRLF and related borrow locations from
+the same parse. Core JSON retains structural paths. The package guide is shipped
+and exposed through ordinary Agent discovery.
+
+The first integration pair is Hepta `e0e9ee7109d73a438ac5d7e6865546dadefe2041`
+and Runtime `7dc805529577451f5fee190e068b6e9a7e3151ee`. That Hepta source
+completed fresh source-only cold replay in 66.33 seconds under the unchanged
+180-second limit: eleven checks passed and three generation hashes agreed.
+The native machine-plan, Core-lowering and journal owners passed 28 tests with
+no skips. Joint native-plan/native-lowering selection matched 462 calls across
+nine functions against the independent Core VM. The paired Runtime passed 170
+source-contract tests and actual default Worker identity observation. The
+subsequent module diagnostics and CI wiring passed 93 strict tests.
+
+The observations above belong to the exact source pair named there. Later
+revisions require their own source pair, cold report and execution evidence.
+Acceptance joins installed package resources, current-source cold and
+keyed-discovery/restart through actual Rust MCP. Full Rust, native platform and
+MCP outcomes remain separate recorded gates. Further work includes loaded-address
+source maps, broader nominal/target domains, complete native service ownership
+and measured NDU net benefit. Historical evidence below retains its source pins.
+
 ## Integrated source and remaining migration — 2026-12-22
 
 The current source combines the v9 language, twelve-tool Runtime adapter,
-explicit module interfaces, exact local package locks, and six finite
+explicit module interfaces, exact local package locks, and seven finite
 module-compiler development selections. Accepted assembly and canonical Core
 have deterministic semantics; the Agent selects candidates and machine plans
 through explicit, checked interfaces.
@@ -67,7 +180,7 @@ resource limits, proof queries and loaded-byte checks. No public path selector i
 introduced. Exact-source cold, selected-proof and paired MCP outcomes remain
 separate acceptance gates for this source change.
 
-### Latest retained qualification pair
+### Retained earlier qualification pair
 
 The published pair is Hepta
 [`cc9c4ec0951037cf42123b6fa5330b38af5534c4`](https://github.com/TrillionniumFoundation/Hepta/commit/cc9c4ec0951037cf42123b6fa5330b38af5534c4)
@@ -234,7 +347,7 @@ uses the same public object API through the existing twelve tools and a closed
 six-field administrator selection. This source-export route does not expose
 user module partitioning or grant evaluation, adoption, rollback or slot use.
 
-The ordinary worker implements six explicit
+The ordinary worker implements seven explicit
 [current-v9 module compiler development selections](../experiments/hia_compiler_modules_v9_worker/README.md):
 
 | Worker profile | Compiler and admission owners |
@@ -245,6 +358,7 @@ The ordinary worker implements six explicit
 | `module-built-classic-v9-generational-native-core-object-development-v1` | The selected actual M3 compiler constructs a new whole primitive-Core admission image; a separate outer manifest binds this call and the original M3 lineage. Local construction and Worker results are retained at `d0be133`; a changed source and joint MCP pair need their own qualification. |
 | `module-built-classic-v9-generational-native-json-core-object-development-v1` | Two new actual M3 compilations construct private JSON decoder/canonicalizer owners over the original M3 Core composition. Construction, private five-stage raw-artifact intake and selection are implemented; final-source native and MCP qualification are pending. |
 | `complete-object-regenerated-v9-object-development-v1` | An original ordinary-Worker complete compiler object supplies the private compiler image; retained object-regeneration and three-call installation observations bind the published executable. Its exact outer manifest is selected only after the original controller completes. |
+| `complete-object-regenerated-v9-native-json-core-object-development-v1` | The complete-object compiler constructs one new Core admission image and two private JSON images in three actual native calls. Its separately published outer manifest binds the original compiler installation, all three owners, their source maps and the completed controller. |
 
 The [M3 installation](../experiments/hia_compiler_modules_v9_generations/README.md)
 binds its original baseline, all 19 generation records and 175 native calls,
@@ -255,7 +369,7 @@ Interrupted installation and fresh recovery have separate retained outcomes.
 The original MCP observer has an explicit M3 branch that checks the complete
 selected lineage and rejects mixed producer/helper/execution selections.
 
-All six profiles keep the complete 126-function compiler as an
+All seven profiles keep the complete 126-function compiler as an
 object-production subject with its eight existing scalar exports; an explicit
 borrowed `f0` export is refused. The original native-Core profile keeps its own
 original helper. The separate [M3 native-Core composition](HIA_M3_NATIVE_CORE_COMPOSITION.md)
@@ -275,6 +389,13 @@ program admission. A successful primitive call binds three decoder completions,
 one canonicalizer completion and one Core completion in the original five-stage
 order. JSON owners never become Worker-wide environment selectors; retained
 observations, replay and failed calls cannot manufacture a new completion.
+
+The seventh [complete-object private JSON/Core composition](HIA_COMPLETE_OBJECT_NATIVE_JSON_CORE.md)
+uses the regenerated complete compiler for all three new owners. It retains the
+original compiler-object provenance and the same private raw-artifact routing
+boundaries. Installation includes independent Core, JSON and final-publication
+interruption controls; ordinary Worker and actual Rust MCP/SSH observations bind
+the selected complete installation separately.
 
 The original native-Core profiles retain hosted decoding and normalization.
 The fifth profile migrates those raw-artifact parsing/canonicalization calls;
@@ -386,6 +507,7 @@ this file presents one current state rather than appending competing snapshots.
 - [Complete compiler object regeneration and Worker installation](../experiments/hia_compiler_object_closure/README.md)
 - [Exact local module packages and lockfiles](HIA_MODULE_PACKAGES.md)
 - [Private M3 JSON and Core composition](HIA_M3_NATIVE_JSON_CORE_COMPOSITION.md)
+- [Complete-object private JSON and Core composition](HIA_COMPLETE_OBJECT_NATIVE_JSON_CORE.md)
 - [Agent tool catalog](HIA_AGENT_NATIVE_TOOL_CATALOG.json)
 - [Agent runtime contract](HIA_AGENT_NATIVE_RUNTIME_CONTRACT.md)
 - [Explicit scalar-call machine-byte checks](HIA_SAFE_CORE_SCALAR_CALLS_V1.md)

@@ -441,13 +441,32 @@ def build_module_workspace(workspace, output, *, native, target, **options):
 
 def resolve_module_package(root, manifest, *, entry, target, lockfile=None):
     """Capture exact local package inputs and emit an explicit module workspace."""
-    from .hia_module_package import resolve_module_package as resolve
+    from .hia_module_package_resolution import resolve_module_package as resolve
     return resolve(root, manifest, entry=entry, target=target, lockfile=lockfile)
 
 
 def link_module_package(root, manifest, *, entry, target, lockfile, native,
                         include_provenance=False):
     """Enforce the supplied lock before the existing native graph and Core checks."""
-    from .hia_module_package import link_module_package as link
+    from .hia_module_package_resolution import link_module_package as link
     return link(root, manifest, entry=entry, target=target, lockfile=lockfile,
                 native=native, include_provenance=include_provenance)
+
+
+def create_module_package_lock(directory, package_path, *, native, target):
+    """Capture exact declared module files and interfaces in an explicit lock."""
+    from .hia_module_package import create_module_package_lock as create
+    return create(directory, package_path, native=native, target=target)
+
+
+def link_locked_module_package(directory, lock, *, native, target, include_provenance=False):
+    """Recheck locked inputs and admit the complete linked Core before use."""
+    from .hia_module_package import link_locked_module_package as link
+    return link(directory, lock, native=native, target=target,
+                include_provenance=include_provenance)
+
+
+def build_locked_module_package(directory, lock, output, *, native, target, **options):
+    """Build the locked package through its independently selected graph owner."""
+    from .hia_module_package import build_locked_module_package as build
+    return build(directory, lock, output, native=native, target=target, **options)

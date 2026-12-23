@@ -113,6 +113,31 @@ class ExecutionRequestBindingNativeTests(unittest.TestCase):
     def tearDownClass(cls):
         cls.temp.cleanup()
 
+    def test_discovery_observation_has_a_distinct_native_owner(self):
+        from hepta.hia_agent_journal_native import LOOKUP, REFUSE
+        retained = None
+        for section in ("manifest", "backend"):
+            binding = {"tool": "hia_describe", "arguments": {
+                "section": section, "observation_key": "current-installation"}}
+            session = self.image.session()
+            self.assertEqual(session.prepare(_independent_wire(binding)).action, LOOKUP)
+            expected = sha256(b'{"observation_key":"current-installation","tool":"hia_describe"}').hexdigest()
+            self.assertEqual(session.key, expected)
+            self.assertEqual(session.request_digest, sha256(_independent_wire(binding)).hexdigest())
+            if retained is None:
+                retained = session.request_digest
+            else:
+                self.assertNotEqual(session.request_digest, retained)
+                step = session.lookup({"digest": retained, "state": "completed"})
+                self.assertEqual(step.action, REFUSE)
+                with self.assertRaises(AgentRejected) as rejected:
+                    session.raise_refusal()
+                self.assertEqual(rejected.exception.code, "E_HIA_REQUEST_CONFLICT")
+        other = self.image.session()
+        binding["arguments"]["observation_key"] = "another-observation"
+        self.assertEqual(other.prepare(_independent_wire(binding)).action, LOOKUP)
+        self.assertNotEqual(other.key, expected)
+
     def test_original_two_field_identity_is_unchanged(self):
         from hepta.hia_agent_journal_native import LOOKUP
         value = {"tool": "hia_evaluate", "arguments": {"request_key": "owner", "value": 1}}
