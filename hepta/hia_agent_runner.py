@@ -45,7 +45,8 @@ def _child_setup(parent_pid, memory_bytes, cpu_seconds, *, observe_own_memory=Fa
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     # Capture only our own read-only memory observation descriptor before
     # nondumpable procfs permissions become root-owned. No dump protection is
-    # relaxed, and ordinary native/reference modes do not retain this handle.
+    # relaxed. Explicit reference mode does not retain this handle; ordinary
+    # native mode uses it only to observe its own complete executable pages.
     memory_fd = (os.open("/proc/self/mem", os.O_RDONLY | os.O_CLOEXEC)
                  if observe_own_memory else None)
     # RLIMIT_CORE=0 alone does not suppress a piped Linux core_pattern handler.
@@ -157,7 +158,7 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
         parent_pid = os.getpid()
         proc = subprocess.Popen([sys.executable, "-B", "-E", "-s", "-m", "hepta.hia_agent_runner",
             str(parent_pid), str(memory_bytes), str(max(1, math.ceil(timeout_ms / 1000))),
-            *([_mode] if _execution_inputs is not None else [])],
+            *([_mode] if _execution_inputs is not None or _mode in {"native", "reference"} else [])],
             cwd=Path(__file__).resolve().parent.parent, stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
         timed_out = False
@@ -248,6 +249,10 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
                 for row, snapshot in zip(rows, snapshots):
                     if snapshot["buffers"] and row.get("buffers") != snapshot["buffers"]:
                         raise ValueError("native external byte report differs from owned post-exit snapshot")
+            if _mode == "native":
+                from .native_elf_loaded import check_loaded_image_observations
+                check_loaded_image_observations(report.get("loaded_before"), report.get("loaded_after"),
+                                                artifact_bytes, tuple(signatures), proc.pid)
             admitted = True
             if _execution_inputs is not None:
                 if report.get("worker_pid") != proc.pid:
@@ -260,7 +265,7 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
             status, report = "invalid_report", None
         else:
             status = "returned" if admitted else "unproved"
-    if _execution_inputs is not None and time.monotonic_ns() >= deadline:
+    if (_execution_inputs is not None or _mode == "native") and time.monotonic_ns() >= deadline:
         status = "budget_exceeded"
     result = {"status": status, "termination_confirmed": True, "started": True,
             "wall_ns": str(time.monotonic_ns() - started), "returncode": proc.returncode,
@@ -286,12 +291,13 @@ def run_reference_batch(program, cases, *, timeout_ms, memory_bytes, foreign_buf
 
 
 @contextmanager
-def _sealed_native_functions(data, signatures):
+def _sealed_native_functions(data, signatures, *, memory_fd=None, observations=None):
     """Keep the checked bytes and their actual loader entries under one owner."""
     import _ctypes
 
     from .hia_program_selfhost import _sealed_executable
     from .native_mapping_identity import NativeMappingRejected, verify_loaded_symbols
+    from .native_elf_loaded import observe_loaded_image
 
     with ExitStack() as custody:
         fd, _seals = _sealed_executable(data)
@@ -315,7 +321,15 @@ def _sealed_native_functions(data, signatures):
             # cache entry. Bind the actual functions to this sealed inode and
             # its nonwritable executable mapping before the first invocation.
             verify_loaded_symbols(fd, functions)
+            before = observe_loaded_image(data, fd, functions, memory_fd=memory_fd)
+            if observations is not None:
+                observations["before"] = before
             yield functions
+            after = observe_loaded_image(data, fd, functions, memory_fd=memory_fd)
+            if after != before:
+                raise NativeMappingRejected("E_NATIVE_MAPPING: loaded image changed across native calls")
+            if observations is not None:
+                observations["after"] = after
         finally:
             functions.clear()
             for name in signatures:
@@ -326,10 +340,10 @@ def _sealed_native_functions(data, signatures):
 def main():
     expected_mode = sys.argv[4] if len(sys.argv) == 5 else None
     selected = len(sys.argv) == 5 and _execution_module(expected_mode) is not None
-    if len(sys.argv) != 4 and not selected:
+    if len(sys.argv) != 4 and not selected and expected_mode not in {"native", "reference"}:
         return 2
     memory_fd = _child_setup(int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]),
-                             observe_own_memory=selected)
+                             observe_own_memory=expected_mode != "reference")
     try:
         return _run_request(memory_fd, expected_mode=expected_mode)
     finally:
@@ -343,7 +357,7 @@ def _run_request(memory_fd=None, *, expected_mode=None):
         return 2
     request = json.loads(raw)
     execution = _execution_module(request.get("mode"))
-    if (execution is not None) != (memory_fd is not None):
+    if (execution is not None or request.get("mode") == "native") and memory_fd is None:
         return 2
     if expected_mode is not None and request.get("mode") != expected_mode:
         return 2
@@ -381,7 +395,8 @@ def _run_request(memory_fd=None, *, expected_mode=None):
     validate_cases(request["signatures"], request["cases"])
     # An open ordinary inode can still be overwritten after its last hash.
     # Seal the already checked data; never reopen the publication path to run it.
-    with _sealed_native_functions(data, request["signatures"]) as functions:
+    loaded = {}
+    with _sealed_native_functions(data, request["signatures"], memory_fd=memory_fd, observations=loaded) as functions:
         observations, total_ns, calls = [], 0, 0
         for case_index, case in enumerate(request["cases"]):
             fn = functions[case["function"]]
@@ -448,7 +463,11 @@ def _run_request(memory_fd=None, *, expected_mode=None):
             "warmup": request["warmup"], "repetitions": request["repetitions"],
             "measured_calls": calls, "total_native_ns": str(total_ns),
             "observations": observations, "timing_scope": "ctypes call including FFI overhead; snapshot reset and complete-byte hashing outside call timing, inside subprocess wall cost"}
-        sys.stdout.buffer.write(wire(result) + b"\n")
+    result.update(loaded_before=loaded.get("before"), loaded_after=loaded.get("after"))
+    from .native_elf_loaded import check_loaded_image_observations
+    check_loaded_image_observations(result["loaded_before"], result["loaded_after"],
+                                    data, tuple(request["signatures"]), os.getpid())
+    sys.stdout.buffer.write(wire(result) + b"\n")
     return 0
 
 

@@ -1024,6 +1024,7 @@ SOURCE_FILES = (
     'tests/test_hia_native_child_limits.py',
     'tests/test_hia_native_cleanup.py',
     'tests/test_hia_native_mapping_identity.py',
+    'tests/test_hia_native_elf_loaded.py',
     'tests/test_hia_native_seccomp.py',
     'tests/test_hia_native_side_effects.py',
     'tests/test_hia_native_startup_isolation.py',
