@@ -10,9 +10,10 @@ from hepta.hia_program import execute_program, verify_program
 from hepta.hia_scalar_call_execution_scope import PROFILE
 from hepta.hia_compiler_producer import (
     SELFHOST_SCALAR_SHARED_DELIVERY, SELFHOST_SCALAR_SHARED_EXECUTION,
-    SELFHOST_SCALAR_LEAF_DELIVERY, SELFHOST_SCALAR_LEAF_EXECUTION)
+    SELFHOST_SCALAR_LEAF_DELIVERY, SELFHOST_SCALAR_LEAF_EXECUTION,
+    SELFHOST_SCALAR_LEAF_IMMEDIATES_DELIVERY, SELFHOST_SCALAR_LEAF_IMMEDIATES_EXECUTION)
 
-CHECKED_MODES = ("scalar-call", "selfhost-shared", "selfhost-leaf")
+CHECKED_MODES = ("scalar-call", "selfhost-shared", "selfhost-leaf", "selfhost-leaf-immediates")
 
 
 def programs():
@@ -59,7 +60,9 @@ class Fixture:
         self.scalar_call_execution = PROFILE if self.mode == "scalar-call" else None
         profiles = {
             "selfhost-shared": (SELFHOST_SCALAR_SHARED_DELIVERY, SELFHOST_SCALAR_SHARED_EXECUTION),
-            "selfhost-leaf": (SELFHOST_SCALAR_LEAF_DELIVERY, SELFHOST_SCALAR_LEAF_EXECUTION)}
+            "selfhost-leaf": (SELFHOST_SCALAR_LEAF_DELIVERY, SELFHOST_SCALAR_LEAF_EXECUTION),
+            "selfhost-leaf-immediates": (SELFHOST_SCALAR_LEAF_IMMEDIATES_DELIVERY,
+                                         SELFHOST_SCALAR_LEAF_IMMEDIATES_EXECUTION)}
         self.producer = (SimpleNamespace(delivery_profile=profiles[self.mode][0],
             execution_profile=profiles[self.mode][1]) if self.mode in profiles else None)
         self.identities = {"fixture": "source-only"}
@@ -104,6 +107,8 @@ class Fixture:
     def _reject_hosted_execution(self): pass
     _selfhost_shared = HIAAgentService._selfhost_shared
     _selfhost_leaf = HIAAgentService._selfhost_leaf
+    _selfhost_leaf_immediates = HIAAgentService._selfhost_leaf_immediates
+    _leaf_delivery = HIAAgentService._leaf_delivery
     _scalar_delivery = HIAAgentService._scalar_delivery
     _selfhost_execution = HIAAgentService._selfhost_execution
     _checked_execution = HIAAgentService._checked_execution
