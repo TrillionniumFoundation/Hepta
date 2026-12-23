@@ -991,7 +991,8 @@ class CompleteExportRefusalLifetimeTests(unittest.TestCase):
             args=SimpleNamespace(expected_hepta_source='349f0ad9f32931773cd39cd2d19b9b390abae6bf'),
             pins={}, selected_profile=lambda *args, **kwargs: {}, policy=POLICY,
             module_pin=PIN, composition=None, generation=None, generation_core=False,
-            json_composition=None, expected_objects={'complete': {}}, report=report,
+            json_composition=None, object_composition=None, object_core_json=False,
+            expected_objects={'complete': {}}, report=report,
             time=SimpleNamespace(monotonic_ns=lambda: 100), capture_candidate=capture_candidate)
         checked = SimpleNamespace(as_dict=lambda: deepcopy(document), structured_bytes=None,
             scalar_entrypoints={'f66'}, canonical_bytes=namespace['wire'](document), sha256=PIN)
