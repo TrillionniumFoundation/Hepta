@@ -1,5 +1,6 @@
 """Source controls for the explicit M3 observer boundary, without native qualification."""
 from copy import deepcopy
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
@@ -18,6 +19,88 @@ def same(left, right):
 
 POLICY = SimpleNamespace(PROFILE='hia.current-v9-module-compiler-linux-x86_64.v1', same_json=same)
 PIN = 'a' * 64
+
+
+class CurrentWireCatalogTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.source = (Path(__file__).resolve().parents[1]
+            / 'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json').read_bytes()
+        cls.pin = sha256(cls.source).hexdigest()
+        cls.catalog = json.loads(cls.source)
+
+    def check(self, source=None, runtime=None, pin=None):
+        return observer.checked_wire_catalog(
+            self.source if source is None else source,
+            self.source if runtime is None else runtime,
+            self.pin if pin is None else pin)
+
+    def encoded(self, value):
+        return json.dumps(value, sort_keys=True, separators=(',', ':')).encode()
+
+    def test_actual_selected_catalog_admits_without_a_second_historical_pin(self):
+        catalog = self.check()
+        self.assertEqual(catalog, self.catalog)
+        imported = next(tool for tool in catalog['tools'] if tool['name'] == 'hia_candidate')
+        alternatives = imported['inputSchema']['properties']['change']['oneOf']
+        formats = next(choice['properties']['format']['enum'] for choice in alternatives
+                       if choice['properties']['kind'].get('const') == 'import')
+        self.assertIn('core-json', formats)
+        self.assertIn('hia-asm.v2', formats)
+        observer.check_published_hia_schemas(catalog, deepcopy(catalog['tools']))
+
+    def test_stale_worker_and_different_runtime_bytes_remain_refused(self):
+        historical = '28673df88e8a1af7403b68c200f6c39df3f63bc9b3b491e349db07326395be2f'
+        for pin in (historical, '0' * 64, self.pin.upper(), None, True):
+            with self.subTest(pin=pin), self.assertRaisesRegex(RuntimeError, 'Worker installation'):
+                observer.checked_wire_catalog(self.source, self.source, pin)
+        with self.assertRaisesRegex(RuntimeError, 'source trees'):
+            self.check(runtime=self.source + b'\n')
+
+    def test_matching_digests_do_not_replace_catalog_schema_admission(self):
+        alternatives = []
+        wrong_schema = deepcopy(self.catalog)
+        wrong_schema['schema'] = 'unreviewed.catalog.v1'
+        alternatives.append(wrong_schema)
+        missing = deepcopy(self.catalog)
+        missing['tools'].pop()
+        alternatives.append(missing)
+        duplicate = deepcopy(self.catalog)
+        duplicate['tools'][-1] = deepcopy(duplicate['tools'][0])
+        alternatives.append(duplicate)
+        untyped = deepcopy(self.catalog)
+        untyped['tools'][0]['outputSchema'] = None
+        alternatives.append(untyped)
+        for catalog in alternatives:
+            raw = self.encoded(catalog)
+            with self.subTest(schema=catalog.get('schema')), self.assertRaises(RuntimeError):
+                observer.checked_wire_catalog(raw, raw, sha256(raw).hexdigest())
+
+    def test_duplicate_json_members_and_non_json_numbers_remain_refused(self):
+        duplicate = self.source.replace(b'"schema":', b'"schema":"ignored","schema":', 1)
+        nonfinite = self.source.replace(b'"schema":', b'"unreviewed":NaN,"schema":', 1)
+        for raw in (duplicate, nonfinite):
+            with self.subTest(raw_bytes=len(raw)), self.assertRaises(RuntimeError):
+                observer.checked_wire_catalog(raw, raw, sha256(raw).hexdigest())
+
+    def test_live_tools_must_publish_all_exact_input_and_output_schemas(self):
+        observer.check_published_hia_schemas(self.catalog,
+            [{'name': 'process_status'}, *deepcopy(self.catalog['tools'])])
+        for index in range(len(self.catalog['tools'])):
+            for field in ('description', 'inputSchema', 'outputSchema'):
+                published = deepcopy(self.catalog['tools'])
+                published[index][field] = 'drift' if field == 'description' else {'type': 'object'}
+                with self.subTest(index=index, field=field), self.assertRaisesRegex(
+                        RuntimeError, 'tools/list changed'):
+                    observer.check_published_hia_schemas(self.catalog, published)
+
+    def test_live_tool_names_cannot_hide_duplicates_or_unknown_hia_entries(self):
+        original = deepcopy(self.catalog['tools'])
+        for published in (original[:-1], [*original, original[0]],
+                          [*original, {'name': 'hia_unreviewed'}],
+                          [*original[:-1], original[0]]):
+            with self.subTest(count=len(published)), self.assertRaises(RuntimeError):
+                observer.check_published_hia_schemas(self.catalog, published)
 
 
 class Session:

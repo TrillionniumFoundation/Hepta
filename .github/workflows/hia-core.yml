@@ -15,7 +15,7 @@ jobs:
       - name: Unified language registry and exact assembly source positions
         run: |
           python -B tools/generate_hia_language_registry.py --check
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_source_map tests.test_hia_machine_source_map.MachineSourceMapTests tests.test_hia_assembly_v2 tests.test_hia_assembly_source_positions tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_origin.StructuralOriginSelectionTests tests.test_hia_module_machine_map.ModuleMapSelectionTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_round4_routes tests.test_hia_source_map tests.test_hia_machine_source_map.MachineSourceMapTests tests.test_hia_assembly_v2 tests.test_hia_assembly_source_positions tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_origin.StructuralOriginSelectionTests tests.test_hia_module_machine_map.ModuleMapSelectionTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests
       - name: Composite structural origins and exact object locations
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_composite_source_origins
       - name: Current-source v9 generation admission controls
@@ -191,6 +191,7 @@ jobs:
               'tests.test_hia_slot_result_catalog',
               'tests.test_hia_agent_selfhost_producer.CompilerProducerConfigurationTests',
               'tests.test_hia_build_profiles',
+              'tests.test_hia_build_machine_plan',
               'tests.test_hia_elf_linker.ElfLinkerSourceTests',
               'tests.test_hia_core_json_cli.CoreJsonCliSourceTests',
               'tests.test_hia_program_selfhost.SelfhostBuildSourceTests',

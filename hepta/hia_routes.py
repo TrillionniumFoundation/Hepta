@@ -7,6 +7,8 @@ class RouteRejected(ValueError):
 
 def route_inventory():
     from .hia_optimization import optimization_profiles
+    from .hia_agent_assembly import assembly_language_profile
+    from .hia_language_registry import assembly_input_formats
     # Discovery is a detached description, never admission or a proof receipt.
     # Core schema support and proof support have different domains. Removing a
     # source frontend must not erase the v8/v9 admission / v1-v7 proof boundary.
@@ -15,11 +17,14 @@ def route_inventory():
     versions["admitted_primitive_schemas"] = sorted(
         PRIMITIVE_SCHEMAS, key=lambda value: int(value.rsplit("v", 1)[1]))
     latest = versions["latest_core_schema"].rsplit(".", 1)[-1]
+    assembly_schemas = assembly_language_profile()["core_schemas"]
+    assembly_input = (" / ".join(assembly_input_formats()) + " explicit primitive "
+                      + "/".join(schema.rsplit(".", 1)[-1] for schema in assembly_schemas))
     inventory = {"schema":"hepta.hia.routes.v2", "inputs":[
                 {"route":"standalone-hia", "input":"primitive v1-" + latest + " / composite v1-v4",
                  "adapter":"hepta.hia_program.verify_program", "admission":"supported",
                  "origin_required":False},
-                {"route":"agent-assembly", "input":"hia-asm.v1 explicit primitive v6/v7/v8/v9",
+                {"route":"agent-assembly", "input":assembly_input,
                  "adapter":"hepta.hia_agent_assembly.assemble_program", "admission":"supported",
                  "origin_required":False, "implicit_schema_guessing":False}],
             "versions":versions,

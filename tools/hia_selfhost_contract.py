@@ -691,6 +691,7 @@ SOURCE_FILES = (
     'docs/HIA_AGENT_ONLY_SCOPE.json',
     'tests/test_hia_agent_entry.py',
     'tests/test_hia_build_profiles.py',
+    'tests/test_hia_build_machine_plan.py',
     'tests/test_hia_macro_strong_control.py',
     'tests/test_hia_macro_campaign.py',
     'tools/qualify_hia_macro_campaign.py',

@@ -14,6 +14,26 @@ existing bounded plain-JSON admission path: exact built-in data types, at most
 and cycles are rejected. Semantic checks and emission use that same snapshot;
 later changes to the caller's containers cannot change the accepted plan.
 
+## Ordinary build API
+
+The public Python API accepts the same explicit plan for the `native` backend:
+
+```python
+from hepta.hia_core_api import build_core
+
+receipt = build_core(core, "candidate.o", backend="native", kind="object",
+                     machine_plan=plan)
+```
+
+The plan is checked against the verified Core before direct object emission.
+Publication independently regenerates the expected object with that same plan,
+so a changed plan or different emitted object is refused before any artifact is
+published. The receipt binds the Core, machine plan, object and final artifact.
+Omitting `machine_plan` preserves the canonical object bytes. Object output
+uses no external assembler or linker; shared output retains the separately
+identified linker. Other backends and target profiles keep their existing
+explicit option admission and do not inherit the x86-64 plan language.
+
 ## Reviewed v2 choices
 
 `hepta.hia.agent.machine-plan.v2` requires every field below. Omitted choices

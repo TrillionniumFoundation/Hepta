@@ -1087,16 +1087,19 @@ def compile_program_machine(image, *, program, output, kind="shared", linker="cc
 
 
 def build_program_machine(document, output, *, kind="shared", linker="cc", target=TARGET,
-                          command_log=None, bounded_resource_limits=None, foreign_buffer_exports=()):
+                          command_log=None, bounded_resource_limits=None, foreign_buffer_exports=(),
+                          machine_plan=None):
+    """Build direct bytes with the same explicit checked plan at publication."""
     from .hia_program import verify_program
     program = verify_program(document)
     budget = None
     if bounded_resource_limits is not None:
         from .hia_static_budget import qualify_bounded_resources
         budget = qualify_bounded_resources(program, limits=bounded_resource_limits)
-    image = emit_program_machine(program, target=target, foreign_buffer_exports=foreign_buffer_exports)
+    image = emit_program_machine(program, target=target, machine_plan=machine_plan,
+                                 foreign_buffer_exports=foreign_buffer_exports)
     result = compile_program_machine(image, program=program, output=output, kind=kind,
-                                     linker=linker, command_log=command_log)
+                                     linker=linker, command_log=command_log, machine_plan=machine_plan)
     if budget is not None:
         result["bounded_resources"] = budget
     return result
