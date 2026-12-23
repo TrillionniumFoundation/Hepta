@@ -104,14 +104,22 @@ def provider_output_path(provider, request, state, mode, evidence):
             and task_id not in {".", ".."}, "bounded registered public task id required")
     binding = getattr(provider, "launcher_binding", None)
     if binding is not None:
-        require(type(binding) is dict and binding.get("schema") == "hepta.hia.explicit-codex-binding.v2",
-                "original explicit launcher binding required")
+        require(type(binding) is dict, "explicit launcher binding required")
         config = binding.get("configuration")
-        require(type(config) is dict
-                and config.get("schema") == "hepta.hia.explicit-codex-launch-config.v3"
-                and type(config.get("task_ids")) is list and task_id in config["task_ids"]
+        if binding.get("schema") == "hepta.hia.explicit-codex-binding.v2":
+            require(type(config) is dict
+                and config.get("schema") == "hepta.hia.explicit-codex-launch-config.v3",
+                "original explicit launcher policy differs")
+        else:
+            from tools.hia_macro_codex0144_exec_adapter import BINDING_SCHEMA, validate_config
+            from tools.hia_macro_codex0144_provider import CurrentStructuredProvider
+            require(binding.get("schema") == BINDING_SCHEMA
+                and isinstance(provider, CurrentStructuredProvider),
+                "explicit current provider required; no schema-based fallback")
+            validate_config(config)
+        require(type(config.get("task_ids")) is list and task_id in config["task_ids"]
                 and config.get("campaign_root") == str(evidence.root.absolute()),
-                "public task or evidence root differs from the original registered launcher")
+                "public task or evidence root differs from the selected registered launcher")
     return evidence.root / ("provider-" + task_id + "-" + mode + "-" + str(state["generation"]))
 
 
@@ -287,6 +295,23 @@ def dispatch_once(raw, *, mode, request, readiness, provider, evidence, bridge=N
     return finish(cursor)
 
 
+
+def select_provider(binary, model, binding, profile="legacy-v3"):
+    """Only an explicit profile selects the new current CLI contract."""
+    require(type(binding) is dict and type(binding.get("configuration")) is dict,
+            "bounded explicit launcher binding required")
+    config = binding["configuration"]
+    if profile == "legacy-v3":
+        require(binding.get("schema") == "hepta.hia.explicit-codex-binding.v2",
+                "legacy selector cannot fall through to a current provider")
+        return StructuredProvider(binary, model, warnings=config["registered_startup_warnings"],
+                                  launcher_binding=binding)
+    require(profile == "codex-0.144.1", "unknown provider contract")
+    from tools.hia_macro_codex0144_provider import CurrentStructuredProvider
+    return CurrentStructuredProvider(binary, model, warnings=config["registered_startup_warnings"],
+        reasoning_effort=config["reasoning_effort"], launcher_binding=binding)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("ordinary", "ndu"))
@@ -295,6 +320,7 @@ def main(argv=None):
     parser.add_argument("--codex", type=Path)
     parser.add_argument("--model")
     parser.add_argument("--launcher-binding", type=Path)
+    parser.add_argument("--provider-profile", choices=("legacy-v3", "codex-0.144.1"), default="legacy-v3")
     parser.add_argument("--native-binary", type=Path)
     parser.add_argument("--native-build-receipt", type=Path)
     args = parser.parse_args(argv)
@@ -307,8 +333,7 @@ def main(argv=None):
     if args.codex is not None:
         require(args.launcher_binding is not None, "new actual launches require original explicit launcher binding")
         binding = _decode(_read_input(args.launcher_binding))
-        warnings = binding["configuration"]["registered_startup_warnings"]
-        provider = StructuredProvider(args.codex, args.model, warnings=warnings, launcher_binding=binding)
+        provider = select_provider(args.codex, args.model, binding, args.provider_profile)
     evidence = Evidence(args.output)
     bridge = ({"binary": str(args.native_binary), "build_receipt": str(args.native_build_receipt)}
               if args.native_binary else None)
