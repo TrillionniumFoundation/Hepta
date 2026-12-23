@@ -74,9 +74,17 @@ def read_artifact(path, *, allow_empty=False):
 def capture_sources():
     from tools.build_hia_json_preflight import current_sources
     expected = current_sources()
-    require(type(expected) is dict and 0 < len(expected) <= module.MAX_SOURCE_FILES
+    require(type(expected) is dict and 0 < len(expected)
         and set(module.source_paths()) <= set(expected) and CORE_SOURCE in expected,
         "complete current compiler and Core source inventory required")
+    # The full cold contract contains sources outside the module selector.
+    # Its existing 1 MiB source-map limit is a separate admission boundary.
+    # Every captured size is at most SOURCE_FILE_LIMIT, so these maximum-size
+    # rows conservatively bound the exact final canonical map before reads.
+    require(len(canonical({"schema": SOURCE_MAP_SCHEMA, "files": {
+        name: {"bytes": SOURCE_FILE_LIMIT, "sha256": expected_sha}
+        for name, expected_sha in expected.items()}})) <= LIMIT,
+        "current Core source inventory exceeds its existing source-map byte bound")
     captures, files = [], {}
     for name, expected_sha in sorted(expected.items()):
         item = module._read(ROOT / name, SOURCE_FILE_LIMIT)
