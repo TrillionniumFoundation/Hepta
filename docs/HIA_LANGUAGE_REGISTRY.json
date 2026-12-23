@@ -54,10 +54,33 @@
         "object"
       ],
       "llvm_codegen_used": false,
+      "machine_plan": {
+        "abi_profiles": [
+          "hepta.hia.aapcs64.scalar.v1",
+          "hepta.hia.aapcs64.borrowed-bytes.v1"
+        ],
+        "choices": [
+          "block_order",
+          "function_order",
+          "function_alignment"
+        ],
+        "core_and_target_bound": true,
+        "function_alignments": [
+          4,
+          16,
+          32,
+          64
+        ],
+        "instruction_selection": false,
+        "native_owner_host": "Linux x86-64 LP64",
+        "native_owner_selector": "HEPTA_HIA_MACHINE_PLAN_MANIFEST",
+        "schema": "hepta.hia.agent.aarch64-layout.v1",
+        "value_registers": false
+      },
       "max_artifact_bytes": 67108864,
       "max_text_bytes": 16777216,
       "native_execution_qualified": false,
-      "native_helper_selection": "rejected",
+      "native_helper_selection": "explicit machine-plan owner only when an AArch64 plan is supplied",
       "opcodes": [
         "bit.and",
         "bit.not",
@@ -934,9 +957,56 @@
         "hepta.hia.agent.machine-plan.v3",
         "hepta.hia.agent.machine-plan.v4"
       ],
+      "selected_service_authority": "issued selected_capabilities.backend.machine_plan_schemas and machine_plan_target",
       "selector": "explicit machine_plan build option",
       "separate_from_portable_core": true,
-      "target": "x86_64-unknown-linux-gnu"
+      "target": "x86_64-unknown-linux-gnu",
+      "target_profiles": {
+        "aarch64-unknown-linux-gnu": {
+          "backend_profile": "hepta.hia.program.direct-linux-aarch64-main-reference.v1",
+          "build_profile": "aarch64-direct",
+          "plan": {
+            "abi_profiles": [
+              "hepta.hia.aapcs64.scalar.v1",
+              "hepta.hia.aapcs64.borrowed-bytes.v1"
+            ],
+            "choices": [
+              "block_order",
+              "function_order",
+              "function_alignment"
+            ],
+            "core_and_target_bound": true,
+            "function_alignments": [
+              4,
+              16,
+              32,
+              64
+            ],
+            "instruction_selection": false,
+            "native_owner_host": "Linux x86-64 LP64",
+            "native_owner_selector": "HEPTA_HIA_MACHINE_PLAN_MANIFEST",
+            "schema": "hepta.hia.agent.aarch64-layout.v1",
+            "value_registers": false
+          },
+          "schemas": [
+            "hepta.hia.agent.aarch64-layout.v1"
+          ],
+          "scope_reference": "#/build_profiles/aarch64-direct",
+          "target": "aarch64-unknown-linux-gnu"
+        },
+        "x86_64-unknown-linux-gnu": {
+          "backend_profile": "hepta.hia.program.direct-linux-x86_64.v1",
+          "build_profile": "native",
+          "schemas": [
+            "hepta.hia.agent.block-layout.v1",
+            "hepta.hia.agent.machine-plan.v2",
+            "hepta.hia.agent.machine-plan.v3",
+            "hepta.hia.agent.machine-plan.v4"
+          ],
+          "scope_reference": "#/build_profiles/native",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      }
     },
     "proof": {
       "execution_authority_granted": false,
@@ -1071,9 +1141,56 @@
       "hepta.hia.agent.machine-plan.v3",
       "hepta.hia.agent.machine-plan.v4"
     ],
+    "selected_service_authority": "issued selected_capabilities.backend.machine_plan_schemas and machine_plan_target",
     "selector": "explicit machine_plan build option",
     "separate_from_portable_core": true,
-    "target": "x86_64-unknown-linux-gnu"
+    "target": "x86_64-unknown-linux-gnu",
+    "target_profiles": {
+      "aarch64-unknown-linux-gnu": {
+        "backend_profile": "hepta.hia.program.direct-linux-aarch64-main-reference.v1",
+        "build_profile": "aarch64-direct",
+        "plan": {
+          "abi_profiles": [
+            "hepta.hia.aapcs64.scalar.v1",
+            "hepta.hia.aapcs64.borrowed-bytes.v1"
+          ],
+          "choices": [
+            "block_order",
+            "function_order",
+            "function_alignment"
+          ],
+          "core_and_target_bound": true,
+          "function_alignments": [
+            4,
+            16,
+            32,
+            64
+          ],
+          "instruction_selection": false,
+          "native_owner_host": "Linux x86-64 LP64",
+          "native_owner_selector": "HEPTA_HIA_MACHINE_PLAN_MANIFEST",
+          "schema": "hepta.hia.agent.aarch64-layout.v1",
+          "value_registers": false
+        },
+        "schemas": [
+          "hepta.hia.agent.aarch64-layout.v1"
+        ],
+        "scope_reference": "#/build_profiles/aarch64-direct",
+        "target": "aarch64-unknown-linux-gnu"
+      },
+      "x86_64-unknown-linux-gnu": {
+        "backend_profile": "hepta.hia.program.direct-linux-x86_64.v1",
+        "build_profile": "native",
+        "schemas": [
+          "hepta.hia.agent.block-layout.v1",
+          "hepta.hia.agent.machine-plan.v2",
+          "hepta.hia.agent.machine-plan.v3",
+          "hepta.hia.agent.machine-plan.v4"
+        ],
+        "scope_reference": "#/build_profiles/native",
+        "target": "x86_64-unknown-linux-gnu"
+      }
+    }
   },
   "machine_proof_profiles": [
     {
@@ -1740,7 +1857,7 @@
       "word_memory": "complete unsigned-u64 bounds, endian byte relation and atomic failed stores replayed"
     }
   ],
-  "registry_sha256": "a3067ecad68ca6bf82467da64777829b16ccdf8853bc58f79046463e4950253e",
+  "registry_sha256": "2de72b96a25eb5d60084ef7409233dcb2c6077b72644e17de9c30adc6605d7b7",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",

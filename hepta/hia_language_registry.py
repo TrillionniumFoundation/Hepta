@@ -172,17 +172,32 @@ def language_registry():
     import_formats = _import_formats(tools["tools"])
     if set(grammar["accepted_headers"]) != {name for name in import_formats if name.startswith("hia-asm.")}:
         raise RuntimeError("public assembly formats differ from the MCP import contract")
+    builds = build_profiles()
+    x86_plan_schemas = [LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4]
+    arm = builds["aarch64-direct"]
     result = _json_value({
         "schema": REGISTRY_SCHEMA, "language": "HIA",
         "grammar": grammar, "versions": schema_registry(),
-        "build_profiles": build_profiles(), "module_interfaces": module_interface_profile(),
+        "build_profiles": builds, "module_interfaces": module_interface_profile(),
         "composite_origins": composite_origin_profile(),
         "optimization_profiles": optimization_profiles(),
         "machine_proof_profiles": [scalar_call_validation_description()],
         "machine_plans": {"separate_from_portable_core": True, "core_changes_implied": False,
             "target": "x86_64-unknown-linux-gnu",
-            "schemas": [LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4],
-            "selector": "explicit machine_plan build option", "arm_register_plans_supported": False},
+            "schemas": x86_plan_schemas,
+            "selector": "explicit machine_plan build option", "arm_register_plans_supported": False,
+            "target_profiles": {
+                "x86_64-unknown-linux-gnu": {
+                    "target": "x86_64-unknown-linux-gnu", "schemas": x86_plan_schemas,
+                    "build_profile": "native", "backend_profile": builds["native"]["profile"],
+                    "scope_reference": "#/build_profiles/native"},
+                arm["target"]: {
+                    "target": arm["target"], "schemas": [arm["machine_plan"]["schema"]],
+                    "build_profile": "aarch64-direct", "backend_profile": arm["profile"],
+                    "scope_reference": "#/build_profiles/aarch64-direct",
+                    "plan": arm["machine_plan"]}},
+            "selected_service_authority":
+                "issued selected_capabilities.backend.machine_plan_schemas and machine_plan_target"},
         "mcp": {"catalog_schema": tools["catalog_schema"], "catalog_sha256": tools["catalog_sha256"],
             "tool_names": [tool["name"] for tool in tools["tools"]],
             "candidate_import_formats": import_formats,
@@ -268,5 +283,17 @@ def render_language_reference():
         ", ".join(data["mcp"]["tool_names"]), "", "## Machine plans", "",
         "Portable Core contains no physical-register or layout selection. Explicit "
         "target-bound machine plans are checked separately. Current x86-64 register "
-        "plans are not reinterpreted as ARM plans.", ""]
+        "plans are not reinterpreted as ARM plans.", "",
+        "The legacy target/schemas fields retain the x86 contract. target_profiles "
+        "adds explicit discovery per target. Availability here does not enlarge an "
+        "issued MCP service's selected machine_plan_schemas or machine_plan_target.", "",
+        "| Target | Plan schemas | Build profile |",
+        "| --- | --- | --- |"]
+    for target, row in sorted(data["machine_plans"]["target_profiles"].items()):
+        lines.append("| " + target + " | " + ", ".join(row["schemas"]) + " | "
+                     + row["build_profile"] + " |")
+    lines += ["", "The AArch64 plan binds Core, target and the actual scalar/borrowed ABI. "
+        "Its only choices are exact block/function orders and 4/16/32/64-byte function "
+        "alignment. ARM register and instruction-selection plans remain unsupported. "
+        "See HIA_AARCH64_MACHINE_PLANS_V1.md.", ""]
     return "\n".join(lines)

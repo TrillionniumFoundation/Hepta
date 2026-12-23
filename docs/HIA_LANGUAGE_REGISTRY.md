@@ -103,3 +103,12 @@ hia_describe, hia_artifact, hia_read, hia_context, hia_inspect, hia_candidate, h
 ## Machine plans
 
 Portable Core contains no physical-register or layout selection. Explicit target-bound machine plans are checked separately. Current x86-64 register plans are not reinterpreted as ARM plans.
+
+The legacy target/schemas fields retain the x86 contract. target_profiles adds explicit discovery per target. Availability here does not enlarge an issued MCP service's selected machine_plan_schemas or machine_plan_target.
+
+| Target | Plan schemas | Build profile |
+| --- | --- | --- |
+| aarch64-unknown-linux-gnu | hepta.hia.agent.aarch64-layout.v1 | aarch64-direct |
+| x86_64-unknown-linux-gnu | hepta.hia.agent.block-layout.v1, hepta.hia.agent.machine-plan.v2, hepta.hia.agent.machine-plan.v3, hepta.hia.agent.machine-plan.v4 | native |
+
+The AArch64 plan binds Core, target and the actual scalar/borrowed ABI. Its only choices are exact block/function orders and 4/16/32/64-byte function alignment. ARM register and instruction-selection plans remain unsupported. See HIA_AARCH64_MACHINE_PLANS_V1.md.

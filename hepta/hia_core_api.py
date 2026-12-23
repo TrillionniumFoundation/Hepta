@@ -97,7 +97,18 @@ def build_profiles():
             "opcodes": sorted(aarch64.SUPPORTED_OPCODES),
             "permitted_imports": sorted(aarch64.IMPORTS),
             "kinds": ["object"], "self_hosted_compiler": False,
-            "native_helper_selection": "rejected", "external_linker_kinds": [],
+            "native_helper_selection": "explicit machine-plan owner only when an AArch64 plan is supplied",
+            "external_linker_kinds": [],
+            "machine_plan": {
+                "schema": "hepta.hia.agent.aarch64-layout.v1",
+                "core_and_target_bound": True,
+                "abi_profiles": ["hepta.hia.aapcs64.scalar.v1", "hepta.hia.aapcs64.borrowed-bytes.v1"],
+                "choices": ["block_order", "function_order", "function_alignment"],
+                "function_alignments": [4, 16, 32, 64],
+                "instruction_selection": False, "value_registers": False,
+                "native_owner_selector": "HEPTA_HIA_MACHINE_PLAN_MANIFEST",
+                "native_owner_host": "Linux x86-64 LP64",
+            },
             "max_text_bytes": aarch64.MAX_TEXT_BYTES,
             "max_artifact_bytes": aarch64.MAX_ARTIFACT_BYTES,
         },
@@ -229,12 +240,12 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
     if backend == "aarch64-direct":
         if kind != "object" or linker is not None:
             raise ValueError("aarch64-direct accepts object emission without a linker")
-        unsupported = set(options) - {"target", "foreign_buffer_exports"}
+        unsupported = set(options) - {"target", "foreign_buffer_exports", "machine_plan"}
         if unsupported:
             raise ValueError("aarch64-direct does not accept build options: "
                              + ", ".join(sorted(unsupported)))
         from .hia_program_aarch64_direct import _reject_native_helper_selections
-        _reject_native_helper_selections()
+        _reject_native_helper_selections(machine_plan=options.get("machine_plan") is not None)
     elif backend in {"macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted"}:
         if kind != "object" or linker is not None:
             raise ValueError("hosted arm64 scalar routes accept object emission without a linker")

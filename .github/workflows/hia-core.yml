@@ -82,7 +82,10 @@ jobs:
       - name: Hosted Android arm64 scalar object source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_android_arm64_scalar
       - name: Hosted Linux AArch64 direct object and explicit platform source controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_aarch64_main
+          tests.test_hia_aarch64_machine_plan.AArch64LayoutSourceTests
       - name: Hosted ARM64 Agent object profiles without target execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_hosted_scalar_producer
       - name: Supplied AArch64 static linked-function byte relation controls
@@ -929,6 +932,7 @@ jobs:
                        result.expectedFailures or result.unexpectedSuccesses)
           raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
           PYMACHINE
+          HEPTA_HIA_MACHINE_PLAN_FIXTURE_EVIDENCE="$RUNNER_TEMP/aarch64-machine-plan-fixture" python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_machine_plan.AArch64LayoutNativeTests
         env:
           HEPTA_HIA_MACHINE_PLAN_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_MACHINE_PLAN_FIXTURE_EVIDENCE: ${{ runner.temp }}/machine-plan-fixture
@@ -1636,6 +1640,7 @@ jobs:
             ${{ runner.temp }}/machine-plan-callers/
             ${{ runner.temp }}/machine-plan-callers.json
             ${{ runner.temp }}/machine-plan-fixture/
+            ${{ runner.temp }}/aarch64-machine-plan-fixture/
             ${{ runner.temp }}/machine-state-callers/
             ${{ runner.temp }}/machine-state-fixture/
             ${{ runner.temp }}/native-continuation-callers/
