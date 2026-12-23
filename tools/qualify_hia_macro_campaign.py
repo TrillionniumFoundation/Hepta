@@ -154,20 +154,57 @@ class CapturingSession(Session):
         return raw
 
     def harvest(self, value):
-        queue = [value]
+        # Schema properties can have these keys with schema-valued members.
+        # Literal references still go through the original hia_read contract,
+        # including malformed references and repeats of already captured bytes.
+        # This traversal may encounter the same complete reference in both a
+        # request and its response, or once per retained read page. Reuse only
+        # its completed authentication in this traversal; a different id/URI or
+        # a later harvest must authenticate again even with the same digest.
+        queue, authenticated, expanded = [(value, False)], set(), set()
+        reference_fields = {"id", "sha256", "uri"}
+        examples_ref = self.manifest["resources"]["verification_examples"]
         while queue:
-            item = queue.pop()
+            item, example_literals = queue.pop()
             if type(item) is dict:
-                if set(item) == {"id", "sha256", "uri"} and item["sha256"] not in self.captured:
+                reference = (reference_fields <= set(item)
+                    and any(type(item[field]) is str for field in reference_fields))
+                reference = reference or (type(item.get("uri")) is str
+                    and item["uri"].startswith("hia://artifacts/"))
+                if reference:
+                    # Only this exact issued discovery resource gives its
+                    # explicitly unissued request-template literals meaning.
+                    # A caller's copied flags or digest grant no exception.
+                    if (example_literals and set(item) == reference_fields
+                            and type(item["id"]) is str
+                            and re.fullmatch(r"unissued-example-[A-Za-z0-9][A-Za-z0-9_-]{0,63}", item["id"])
+                            and item["sha256"] == "0" * 64
+                            and item["uri"] == "hia://artifacts/" + item["id"]):
+                        continue
+                    reference_key = wire(item)
+                    if reference_key in authenticated:
+                        continue
+                    example_resource = item == examples_ref
                     raw = self.read(item)
+                    authenticated.add(reference_key)
+                    expansion = (item["sha256"], example_resource)
+                    if expansion in expanded:
+                        continue
+                    expanded.add(expansion)
                     try:
-                        queue.append(_json(raw))
+                        document = _json(raw)
                     except CampaignRejected:
-                        pass  # Native artifacts are retained as original bytes.
+                        continue  # Retain native bytes without JSON expansion.
+                    examples = (example_resource and type(document) is dict
+                        and document.get("schema") == "hepta.hia.agent.verification-request-examples.v1"
+                        and document.get("tool") == "hia_verify"
+                        and document.get("example_references_issued") is False
+                        and document.get("execution_authority_granted") is False)
+                    queue.append((document, examples))
                 else:
-                    queue.extend(item.values())
+                    queue.extend((child, example_literals) for child in item.values())
             elif type(item) is list:
-                queue.extend(item)
+                queue.extend((child, example_literals) for child in item)
 
 
 class Journal:

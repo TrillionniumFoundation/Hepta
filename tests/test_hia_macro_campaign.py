@@ -260,5 +260,163 @@ class CampaignIntegrityTests(unittest.TestCase):
             verify_campaign(self.root)
 
 
+
+class CapturingSessionDiscoveryTests(unittest.TestCase):
+    """Exercise original domain calls; schemas cannot masquerade as references."""
+    def setUp(self):
+        from hepta.hia_agent_service import HIAAgentService
+        from tools.hia_agent_native_qualification import ToolClient
+        from tools.qualify_hia_macro_campaign import CapturingSession
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        root = Path(self.tmp.name)
+        self.service = HIAAgentService(root / "domain")
+        self.addCleanup(self.service.close)
+        self.client = ToolClient(self.service.call)
+        self.evidence = Evidence(root / "evidence")
+        self.session = CapturingSession(self.client, self.evidence, prefix="capture-discovery")
+
+    def assert_refused(self, value):
+        from jsonschema.exceptions import ValidationError
+        from tools.hia_agent_native_transport import QualificationFailure
+        with self.assertRaises((QualificationFailure, ValidationError)):
+            self.session.harvest(value)
+
+    def literals(self, value):
+        if type(value) is dict:
+            if (set(value) == {"id", "sha256", "uri"} and
+                    type(value["id"]) is str and value["id"].startswith("unissued-example-")):
+                yield value
+            for child in value.values():
+                yield from self.literals(child)
+        elif type(value) is list:
+            for child in value:
+                yield from self.literals(child)
+
+    def test_real_discovery_retains_every_issued_resource_without_a_model(self):
+        journal = Journal(self.evidence, "ordinary", "discovery", {"wall_ns": 180_000_000_000})
+        journal.client = self.client
+        journal.session = self.session
+        journal.run("discovery", "original discovery closure", lambda: self.session.discovery)
+        self.assertEqual(journal.entries[-1]["status"], "completed")
+        resources = list(self.session.manifest["resources"].values())
+        resources += self.session.discovery["resources"]
+        resources.append(self.session.discovery["manifest"])
+        self.assertTrue(resources)
+        for reference in resources:
+            self.assertIn(reference["sha256"], self.evidence.inventory)
+            raw = (self.evidence.root / "objects" / reference["sha256"]).read_bytes()
+            from hashlib import sha256
+            self.assertEqual(sha256(raw).hexdigest(), reference["sha256"])
+        self.assertTrue(all(record["tool"] in {"hia_describe", "hia_read"}
+                            for record in self.client.records))
+
+    def test_schema_properties_are_not_literal_references(self):
+        schema = {"properties": {"id": {"type": "string"},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "uri": {"type": "string", "format": "uri"}}}
+        before = len(self.client.records)
+        self.session.harvest(schema)
+        self.assertEqual(len(self.client.records), before)
+
+    def test_real_nested_reference_after_schema_is_still_read(self):
+        leaf = self.session.artifact({"payload": 7})
+        parent = self.session.artifact({"schema_properties": {
+            "id": {"type": "string"}, "sha256": {"type": "string"},
+            "uri": {"type": "string"}}, "child": leaf})
+        self.session.harvest(parent)
+        self.assertIn(leaf["sha256"], self.evidence.inventory)
+        self.assertIn(parent["sha256"], self.evidence.inventory)
+
+    def test_repeat_reference_is_authenticated_before_content_deduplication(self):
+        reference = self.session.artifact({"payload": 9})
+        before = len(self.client.records)
+        self.session.harvest([reference, reference])
+        reads = [row for row in self.client.records[before:] if row["tool"] == "hia_read"]
+        # Repeated identical literals in one traversal share their completed
+        # full-reference authentication, never just their supplied digest.
+        self.assertEqual(len(reads), 1)
+        self.assertEqual(reads[0]["arguments"]["artifact"], reference)
+        self.session.harvest(reference)
+        reads = [row for row in self.client.records[before:] if row["tool"] == "hia_read"]
+        self.assertEqual(len(reads), 2)  # a later harvest authenticates again
+        self.assertEqual(sum(key == reference["sha256"] for key in self.evidence.inventory), 1)
+
+    def test_captured_digest_cannot_authorize_foreign_id_uri_or_extra_fields(self):
+        reference = self.session.artifact({"payload": 11})
+        self.session.harvest(reference)
+        forged = [
+            {**reference, "id": "a-" + "0" * 32},
+            {**reference, "uri": "hia://artifacts/" + "0" * 32},
+            {**reference, "extra": "not an issued reference"},
+            {"uri": reference["uri"], "sha256": reference["sha256"]},
+        ]
+        for value in forged:
+            with self.subTest(value=value):
+                self.assert_refused(value)
+
+    def test_mixed_schema_and_literal_fields_fail_the_original_input_contract(self):
+        reference = self.session.artifact({"payload": 13})
+        for field, bad in (("sha256", {"type": "string"}), ("id", []), ("uri", None)):
+            with self.subTest(field=field):
+                self.assert_refused({**reference, field: bad})
+
+    def test_only_the_issued_verification_resource_authorizes_example_literals(self):
+        reference = self.session.manifest["resources"]["verification_examples"]
+        document = self.session.read_json(reference)
+        self.assertTrue(list(self.literals(document)))
+        self.session.harvest(reference)
+        self.assert_refused(document)
+
+    def test_copied_example_flags_cannot_authorize_a_user_artifact(self):
+        reference = self.session.manifest["resources"]["verification_examples"]
+        document = self.session.read_json(reference)
+        document["copied_by_caller"] = True
+        copied = self.session.artifact(document)
+        self.assertNotEqual(copied, reference)
+        self.assert_refused(copied)
+
+    def test_example_literal_exception_does_not_escape_to_other_artifacts(self):
+        reference = self.session.manifest["resources"]["verification_examples"]
+        document = self.session.read_json(reference)
+        literal = next(self.literals(document))
+        container = self.session.artifact({"child": literal})
+        self.assert_refused([reference, container])
+
+
+
+    def test_returned_reference_and_schema_changes_are_rejected(self):
+        reference = self.session.artifact({"payload": 17})
+        original = self.client._call
+        for mutation in ("identity", "schema"):
+            with self.subTest(mutation=mutation):
+                def corrupt(tool, arguments):
+                    response = deepcopy(original(tool, arguments))
+                    if tool == "hia_read":
+                        if mutation == "identity":
+                            response["result"]["artifact"]["uri"] = "hia://artifacts/" + "0" * 32
+                        else:
+                            response["result"]["content"] = {"type": "string"}
+                    return response
+                with patch.object(self.client, "_call", side_effect=corrupt):
+                    self.assert_refused(reference)
+
+
+
+    def test_distinct_reference_cannot_borrow_authentication_in_the_same_traversal(self):
+        reference = self.session.artifact({"payload": 19})
+        for field, value in (("id", "a-" + "0" * 32),
+                             ("uri", "hia://artifacts/" + "0" * 32),
+                             ("extra", "not an issued reference")):
+            forged = {**reference, field: value}
+            before = len(self.client.records)
+            # The traversal is a stack: authenticate the real reference first.
+            self.assert_refused([forged, reference])
+            reads = [row for row in self.client.records[before:] if row["tool"] == "hia_read"]
+            self.assertTrue(reads)
+            self.assertEqual(reads[0]["arguments"]["artifact"], reference)
+            self.assertEqual(reads[0]["response"]["status"], "completed")
+
+
 if __name__ == '__main__':
     unittest.main()
