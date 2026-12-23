@@ -9,7 +9,8 @@ DIRECTORIES = ("hepta", "tools", "experiments/hia_compiler_modules_v4",
     "experiments/hia_compiler_modules_v5_install", "experiments/hia_compiler_modules_v5_worker",
     "experiments/hia_compiler_owners_modular",
     "experiments/hia_word64_consumers", "experiments/hia_compiler_modules_v9_worker",
-    "experiments/hia_compiler_modules_v9_generations")
+    "experiments/hia_compiler_modules_v9_generations",
+    "experiments/hia_compiler_object_closure")
 
 EXTRA = (
     "examples/hia_bootstrap/selfhost.hepta",
@@ -38,4 +39,7 @@ EXTRA = (
     "tests/test_hia_module_compiler_v9_generation_json.py",
     "tests/test_hia_agent_runner_storage.py",
     "docs/HIA_M3_NATIVE_JSON_CORE_COMPOSITION.md",
+    "experiments/hia_compiler_object_closure/object_packer.hepta",
+    "experiments/hia_compiler_object_closure/README.md",
+    "tests/test_hia_complete_compiler_object_closure.py",
 )
