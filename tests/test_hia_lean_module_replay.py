@@ -672,7 +672,7 @@ class OriginalKernelDeadline(unittest.TestCase):
                          "semantic boundary differs")
 
 
-class CompleteHeapSingleUnit(unittest.TestCase):
+class CompleteHeapBoundedUnits(unittest.TestCase):
     """Inert scheduling controls; no Lean process or proof is executed here."""
 
     def positive_options(self):
@@ -697,8 +697,8 @@ class CompleteHeapSingleUnit(unittest.TestCase):
         for keyword in calls[0].keywords:
             if keyword.arg == "unit_bytes":
                 self.assertEqual(ast.dump(keyword.value),
-                                 ast.dump(ast.parse("modules.MAX_SOURCE", mode="eval").body))
-                options[keyword.arg] = replay.MAX_SOURCE
+                                 ast.dump(ast.parse("640 * 1024", mode="eval").body))
+                options[keyword.arg] = 640 * 1024
             else:
                 options[keyword.arg] = ast.literal_eval(keyword.value)
         return options
@@ -723,10 +723,10 @@ class CompleteHeapSingleUnit(unittest.TestCase):
                     "elapsed_seconds": 0.0, "command": command}
         return process
 
-    def test_only_complete_heap_positive_call_selects_one_original_bounded_unit(self):
+    def test_only_complete_heap_positive_call_selects_bounded_unit_target(self):
         import inspect
         self.assertEqual(self.positive_options(),
-                         {"unit_bytes": replay.MAX_SOURCE, "append_audit": True})
+                         {"unit_bytes": 640 * 1024, "append_audit": True})
         self.assertEqual(replay.MAX_SOURCE, 2 << 20)
         self.assertEqual(replay.MAX_OUTPUT, 1 << 20)
         self.assertEqual(replay.CASE_SECONDS, 60.0)
@@ -736,12 +736,22 @@ class CompleteHeapSingleUnit(unittest.TestCase):
                              512 * 1024)
 
     def test_selected_complete_case_keeps_all_source_queries_and_shared_limits(self):
-        padding = b"".join(b"/-" + b"p" * (170 * 1024) + b"-/\n"
+        padding = b"".join(b"/-" + b"p" * 220 + b"-/\n"
                            + ("def padding" + str(index) + " : Nat := 0\n").encode()
-                           for index in range(4))
+                           for index in range(6850))
         raw = SOURCE.replace(b"theorem final", padding + b"theorem final")
+        raw += b"".join(("#print axioms HiaMiniTrace.padding" + str(index) + "\n").encode()
+                        for index in range(202))
+        self.assertLessEqual(len(raw), replay.MAX_SOURCE)
         split = replay.plan_case(raw, {"HiaMiniBase": MODEL})
-        self.assertGreater(len(split["units"]), 1)
+        self.assertEqual(len(split["units"]), 4)
+        selected = replay.plan_case(raw, {"HiaMiniBase": MODEL},
+                                    unit_bytes=self.positive_options()["unit_bytes"])
+        self.assertEqual(len(selected["units"]), 3)
+        self.assertEqual(selected["models"], split["models"])
+        self.assertEqual(selected["queries"], split["queries"])
+        self.assertEqual(len(selected["queries"]), 205)
+        self.assertEqual(b"".join(raw[u["start"]:u["stop"]] for u in selected["units"]), raw)
         with tempfile.TemporaryDirectory() as directory:
             context, source = self.make_context(directory)
             source.write_bytes(raw)
@@ -749,8 +759,8 @@ class CompleteHeapSingleUnit(unittest.TestCase):
             with patch.object(replay, "_run", side_effect=self.fixture_process(calls)):
                 result = context.check_case(source, **self.positive_options())
             self.assertEqual(result["status"], "PASS")
-            self.assertEqual(len(calls), 1)
-            self.assertEqual(result["planned_declaration_units"], 1)
+            self.assertEqual(len(calls), 3)
+            self.assertEqual(result["planned_declaration_units"], 3)
             self.assertEqual(result["source_sha256"], replay.digest(raw))
             self.assertEqual(result["source_bytes"], len(raw))
             self.assertEqual(source.read_bytes(), raw)
@@ -759,23 +769,40 @@ class CompleteHeapSingleUnit(unittest.TestCase):
             self.assertEqual(result["axiom_inventory"], [q["name"] for q in split["queries"]])
             self.assertTrue(result["all_original_bytes_accounted_for"])
             self.assertTrue(result["axiom_audit_complete"])
-            payload = calls[0]["payload"]
             original_queries = "".join(q["text"] for q in split["queries"]).encode()
-            self.assertEqual(payload, b"import HiaMiniBase\n"
-                             + b"".join(unit["body"] for unit in split["units"])
-                             + original_queries)
-            self.assertLessEqual(len(payload), replay.MAX_SOURCE)
+            payloads = []
+            for index, (call, unit) in enumerate(zip(calls, selected["units"])):
+                header = "import HiaMiniBase\n"
+                if index:
+                    header += "import HiaReplayUnit" + str(index - 1) + "\n"
+                expected = (header + replay._preamble(unit["before"])).encode()
+                expected += unit["body"] + replay._closings(unit["after"]).encode()
+                if index == len(calls) - 1:
+                    expected += original_queries
+                payload = call["payload"]
+                payloads.append(payload)
+                self.assertEqual(payload, expected)
+                self.assertLessEqual(len(payload), replay.MAX_SOURCE)
+                self.assertEqual(call["command"][1], "-o")
+                self.assertEqual(Path(call["command"][2]), Path(call["command"][-1]).with_suffix(".olean"))
+                self.assertEqual(call["command"][3:5], ["-DElab.async=false", "-j1"])
+                self.assertEqual(call["budget"], replay.MAX_OUTPUT)
+                self.assertEqual(call["deadline"], result["shared_deadline_monotonic"])
+                self.assertIs(result["units"][index]["includes_axiom_audit"], index == len(calls) - 1)
+                self.assertEqual(result["units"][index]["source_sha256"], replay.digest(payload))
+                self.assertEqual(result["units"][index]["olean_sha256"],
+                                 replay.digest(b"inert fixture compiled-module placeholder"))
+            self.assertEqual(len(context.compiled), len(calls))
+            self.assertEqual(result["audit_mode"], "last_declaration_unit")
             for query in split["queries"]:
-                self.assertEqual(payload.count(query["text"].encode()), 1)
-            self.assertNotIn(b"import HiaReplayUnit", payload)
-            self.assertEqual(calls[0]["command"][3:5], ["-DElab.async=false", "-j1"])
-            self.assertEqual(calls[0]["budget"], replay.MAX_OUTPUT)
-            self.assertEqual(calls[0]["deadline"], result["shared_deadline_monotonic"])
+                self.assertEqual(sum(payload.count(query["text"].encode()) for payload in payloads), 1)
+                self.assertIn(query["text"].encode(), payloads[-1])
+            self.assertNotIn(b"import HiaReplayUnit", payloads[0])
             self.assertEqual(result["original_case_seconds"], 60.0)
             self.assertEqual(result["deadline_constraint"], "case")
 
 
-    def test_single_unit_keeps_all_original_axiom_refusals(self):
+    def test_bounded_selection_keeps_all_original_axiom_refusals(self):
         corruptions = {
             "missing": lambda text: "".join(text.splitlines(keepends=True)[1:]),
             "duplicate": lambda text: text + text.splitlines(keepends=True)[0],
@@ -797,7 +824,7 @@ class CompleteHeapSingleUnit(unittest.TestCase):
                 self.assertEqual(recorded["status"], "FAILED")
                 self.assertFalse(recorded.get("axiom_audit_complete", False))
 
-    def test_single_unit_cannot_treat_timeout_as_kernel_refusal(self):
+    def test_bounded_selection_cannot_treat_timeout_as_kernel_refusal(self):
         with tempfile.TemporaryDirectory() as directory:
             context, source = self.make_context(directory)
             failure = {"returncode": None, "raw_returncode": -9, "timed_out": True,
@@ -823,14 +850,15 @@ class CompleteHeapSingleUnit(unittest.TestCase):
             source.write_bytes(raw)
             with patch.object(replay, "_run") as process, \
                  self.assertRaisesRegex(ValueError, "rendered declaration unit exceeds"):
-                context.check_case(source, **self.positive_options())
+                # A grouping target cannot relax the independent rendered bound.
+                context.check_case(source, boundaries=[0, len(raw)], **self.positive_options())
             process.assert_not_called()
             self.assertEqual(source.read_bytes(), raw)
             recorded = json.loads((Path(directory) / "case_0/process.json").read_bytes())
             self.assertEqual(recorded["status"], "FAILED")
             self.assertEqual(recorded["units"], [])
 
-    def test_single_unit_cannot_restore_changed_or_absent_model_from_import(self):
+    def test_bounded_selection_cannot_restore_changed_or_absent_model_from_import(self):
         body = replay.inline_model(MODEL)
         for changed in (b"", body.replace(b"n + 1", b"n + 2")):
             with self.subTest(missing=not changed), tempfile.TemporaryDirectory() as directory:
@@ -864,7 +892,7 @@ class CompleteHeapSingleUnit(unittest.TestCase):
                  and node.value.func.attr == "check_case"]
         self.assertEqual(len(calls), 1)
         self.assertEqual(self.positive_options(),
-                         {"unit_bytes": replay.MAX_SOURCE, "append_audit": True})
+                         {"unit_bytes": 640 * 1024, "append_audit": True})
         guards = [node for node in loop.body if isinstance(node, ast.Expr)
                   and isinstance(node.value, ast.Call) and isinstance(node.value.func, ast.Name)
                   and node.value.func.id == "require"]
