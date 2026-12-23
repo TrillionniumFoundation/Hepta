@@ -98,18 +98,49 @@ def build_profiles():
             "opcodes": sorted(aarch64.SUPPORTED_OPCODES),
             "permitted_imports": sorted(aarch64.IMPORTS),
             "kinds": ["object"], "self_hosted_compiler": False,
-            "native_helper_selection": "rejected", "external_linker_kinds": [],
+            "native_helper_selection": "explicit machine-plan owner only for hepta.hia.agent.aarch64-layout.v1",
+            "external_linker_kinds": [],
+            "machine_plan": {
+                # The singular fields retain the existing ABI-bound contract.
+                "schema": "hepta.hia.agent.aarch64-layout.v1",
+                "schemas": ["hepta.hia.agent.aarch64-layout.v1", aarch64_plan.SCHEMA],
+                "core_and_target_bound": True,
+                "abi_profiles": ["hepta.hia.aapcs64.scalar.v1", "hepta.hia.aapcs64.borrowed-bytes.v1"],
+                "choices": ["block_order", "function_order", "function_alignment"],
+                "function_alignments": [4, 16, 32, 64],
+                "instruction_selection": False, "value_registers": False,
+                "native_owner_selector": "HEPTA_HIA_MACHINE_PLAN_MANIFEST",
+                "native_owner_host": "Linux x86-64 LP64",
+                "api_option": "machine_plan", "cli_option": None, "default": None,
+                "scope": "layout only", "register_assignment": False,
+                "function_alignment": sorted(aarch64_plan.ALIGNMENTS),
+                "schema_profiles": {
+                    "hepta.hia.agent.aarch64-layout.v1": {
+                        "complete_function_permutation": True,
+                        "block_order_required_for_all_functions": False,
+                        "complete_named_block_permutations": True,
+                        "explicit_abi_binding": True,
+                        "native_owner_selector": "HEPTA_HIA_MACHINE_PLAN_MANIFEST",
+                        "native_owner_host": "Linux x86-64 LP64",
+                        "native_owner_fallback": False,
+                        "captured_plan_bytes": False, "captured_layout": False,
+                    },
+                    aarch64_plan.SCHEMA: {
+                        "complete_function_permutation": True,
+                        "block_order_required_for_all_functions": True,
+                        "complete_named_block_permutations": True,
+                        "explicit_abi_binding": False,
+                        "abi_selection": "existing producer scalar or borrowed AAPCS64",
+                        "native_helper_selection": "rejected",
+                        "native_owner_selector": None,
+                        "captured_plan_bytes": True, "captured_layout": True,
+                        "max_plan_bytes": aarch64_plan.MAX_PLAN_BYTES,
+                        "position_scope": "primitive function/block text-section offsets",
+                    },
+                },
+            },
             "max_text_bytes": aarch64.MAX_TEXT_BYTES,
             "max_artifact_bytes": aarch64.MAX_ARTIFACT_BYTES,
-            "machine_plan": {
-                "schemas": [aarch64_plan.SCHEMA], "api_option": "machine_plan",
-                "cli_option": None, "default": None, "scope": "layout only",
-                "function_alignment": sorted(aarch64_plan.ALIGNMENTS),
-                "max_plan_bytes": aarch64_plan.MAX_PLAN_BYTES,
-                "complete_function_and_block_permutations": True,
-                "register_assignment": False,
-                "position_scope": "primitive function/block text-section offsets",
-            },
         },
     }
     for backend, producer in (
@@ -244,7 +275,7 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
             raise ValueError("aarch64-direct does not accept build options: "
                              + ", ".join(sorted(unsupported)))
         from .hia_program_aarch64_direct import _reject_native_helper_selections
-        _reject_native_helper_selections()
+        _reject_native_helper_selections(machine_plan=options.get("machine_plan") is not None)
     elif backend in {"macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted"}:
         if kind != "object" or linker is not None:
             raise ValueError("hosted arm64 scalar routes accept object emission without a linker")
@@ -454,6 +485,20 @@ def build_module_workspace(workspace, output, *, native, target, **options):
     """Build the exact interface-checked linked Core with the direct backend."""
     from .hia_module_interface import build_module_workspace as build
     return build(workspace, output, native=native, target=target, **options)
+
+
+def resolve_module_package(root, manifest, *, entry, target, lockfile=None):
+    """Capture exact local package inputs and emit an explicit module workspace."""
+    from .hia_module_package_resolution import resolve_module_package as resolve
+    return resolve(root, manifest, entry=entry, target=target, lockfile=lockfile)
+
+
+def link_module_package(root, manifest, *, entry, target, lockfile, native,
+                        include_provenance=False):
+    """Enforce the supplied lock before the existing native graph and Core checks."""
+    from .hia_module_package_resolution import link_module_package as link
+    return link(root, manifest, entry=entry, target=target, lockfile=lockfile,
+                native=native, include_provenance=include_provenance)
 
 
 def create_module_package_lock(directory, package_path, *, native, target):

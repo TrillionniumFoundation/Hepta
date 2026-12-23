@@ -2,7 +2,6 @@
 from hashlib import sha256
 import ctypes
 import gc
-import inspect
 import json
 from pathlib import Path
 import tempfile
@@ -44,11 +43,17 @@ class OuterSourceTests(unittest.TestCase):
                     self.assertLessEqual(len(definitions), 2048)
 
     def test_retained_lower_exact_and_bundle_indivisible(self):
-        original = inspect.getsource(_Elaborator._reference_lower).replace(
+        from tests.hia_composite_reference_oracle import reference_source
+        original = reference_source("_reference_lower").replace(
             'def _reference_lower(', 'def lower(', 1)
-        # f68f2419 added structural-origin observations to this retained owner.
-        # Keep the reviewed current body exact, including those observations.
         self.assertEqual(sha256(original.encode()).hexdigest(),
+                         '3f49bdaabc0cd14e01e1d8f0eabb0559306e22cc66d8656cb5eb40ff1facfc89')
+        # Both source contracts survive this merge: the historical oracle
+        # and the current structural-origin observation body.
+        import inspect
+        current = inspect.getsource(_Elaborator._reference_lower).replace(
+            'def _reference_lower(', 'def lower(', 1)
+        self.assertEqual(sha256(current.encode()).hexdigest(),
                          'e94a3deabf06d0cfb8c8c4774b022a7a8db6fa04c09862b17a27479597de8329')
         with self.assertRaisesRegex(ValueError, 'every kernel and dependency'):
             NativeCompositeOuter({'owner': object()}, types_source_sha256='0' * 64,

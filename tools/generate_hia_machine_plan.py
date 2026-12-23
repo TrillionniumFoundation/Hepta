@@ -27,10 +27,15 @@ KEYS = ('schema', 'core_sha256', 'block_order', 'function_order',
         'scratch_registers', 'instruction_selection', 'function_alignment',
         'value_registers', 'move_immediate', 'alu_immediate', 'scalar_select',
         'functions', 'name', 'blocks', 'id', 'params', 'returns', 'ops', 'out',
-        'type', 'args', 'term', 'op', 'values', 'cond', 'then', 'else')
+        'type', 'args', 'term', 'op', 'values', 'cond', 'then', 'else',
+        'target', 'abi')
 SCHEMAS = ('hepta.hia.agent.block-layout.v1', 'hepta.hia.agent.machine-plan.v2',
            'hepta.hia.agent.machine-plan.v3', 'hepta.hia.agent.machine-plan.v4',
-           'hepta.hia.agent.machine-plan.v5')
+           'hepta.hia.agent.machine-plan.v5',
+           'hepta.hia.agent.aarch64-layout.v1')
+
+# Schema ordinals are private to this generated transport; targets keep separate admission.
+ARM_LAYOUT = SCHEMAS.index('hepta.hia.agent.aarch64-layout.v1') + 1
 
 # Persistent private state begins at 64, validation frames at 4096 and copied
 # typed trees at 8192. Request slots 0..55 are the only host-written state.
@@ -44,15 +49,15 @@ def machine_plan(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         if stage != 0:
             return ABI
         mode = get(w, 8)
-        if mode > 1:
+        if mode > 2:
             return ABI
         if get(w, 16) != 6:
-            return ERROR + choose(mode == 0, 1, 16)
+            return ERROR + choose(mode == 1, 16, 1)
         put(w, 72, mode)
         put(w, 80, NONE)
         put(w, 104, 8192)
-        put(w, 64, choose(mode == 0, 1, 4))
-        return choose(mode == 0, 1, 4)
+        put(w, 64, choose(mode == 1, 4, 1))
+        return choose(mode == 1, 4, 1)
     if command == 1:
         if stage != 1:
             return ABI
@@ -64,7 +69,7 @@ def machine_plan(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         put(w, 80, 8192)
         put(w, 104, align8(8192 + length(s)))
         version = schema_id(w, field(w, 8192, 1))
-        if version == 0:
+        if version == 0 or (get(w, 72) == 2 and version != ARM_LAYOUT) or (get(w, 72) == 0 and version == ARM_LAYOUT):
             return ERROR + 3
         if plan_fields(w, 8192, version) == 0:
             return ERROR + 4
@@ -86,8 +91,13 @@ def machine_plan(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         copy_in(s, w, at)
         if same(w, field(w, get(w, 80), 2), at) == 0:
             return ERROR + 5
+        if get(w, 72) == 2:
+            put(w, 64, 32)
+            return 32
         put(w, 64, 4)
         return 4
+    if command == 32:
+        return aarch64_binding(s, w, stage)
     if command == 4:
         if stage != 4:
             return ABI
@@ -103,11 +113,11 @@ def machine_plan(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         if functions == NONE or wtag(w, functions) != 5:
             return ABI
         put(w, 112, functions)
-        if get(w, 72) == 0:
+        if get(w, 72) != 1:
             answer = plan_choices(w)
             if answer != 0:
                 return ERROR + answer
-            if get(w, 96) < 3:
+            if get(w, 96) < 3 or get(w, 96) == ARM_LAYOUT:
                 put(w, 64, 99)
                 return 99
             put(w, 64, 15)
@@ -338,6 +348,25 @@ def machine_plan(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         return 99
     return ABI
 
+
+# Keep the entry dispatch inside the unchanged native 256-block limit.
+def aarch64_binding(s:readbuf, w:mutbuf, stage:u64) -> u32:
+    if stage != 32 or validate(s, w) == 0 or tag(s, 0) != 5 or total(s, 0) != 2:
+        return ABI
+    at = get(w, 104)
+    if length(s) > length(w) - at:
+        return ABI
+    copy_in(s, w, at)
+    target = welement(w, at, 0)
+    abi = welement(w, at, 1)
+    plan = get(w, 80)
+    if aarch64_target_id(w, target) == 0 or same(w, field(w, plan, 28), target) == 0:
+        return ERROR + 23
+    if aarch64_abi_id(w, abi) == 0 or same(w, field(w, plan, 29), abi) == 0:
+        return ERROR + 24
+    put(w, 64, 4)
+    return 4
+
 def next_row(w:mutbuf, o:mutbuf) -> u64:
     index = get(w, 256)
     start = get(w, 344)
@@ -390,17 +419,19 @@ def plan_fields(w:mutbuf, plan:u64, version:u64) -> u64:
         expected = 127
     if version >= 3:
         expected = 255
+    if version == ARM_LAYOUT:
+        expected = 402653263
     mask = 0
     node = plan + 24
     index = 0
     while index < wtotal(w, plan):
         key = key_id(w, node)
-        if key == 0 or key > 8:
+        if key == 0 or key > choose(version == ARM_LAYOUT, 29, 8):
             return 0
         mask = mask | (1 << (key - 1))
         node = wend(w, wend(w, node))
         index = index + 1
-    return choose(mask == expected and wtotal(w, plan) == choose(version == 1, 3, choose(version == 2, 7, 8)), 1, 0)
+    return choose(mask == expected and wtotal(w, plan) == choose(version == 1, 3, choose(version == 2 or version == ARM_LAYOUT, 7, 8)), 1, 0)
 
 def plan_choices(w:mutbuf) -> u64:
     plan = get(w, 80)
@@ -424,6 +455,11 @@ def plan_choices(w:mutbuf) -> u64:
         return 0
     if permutation(w, field(w, plan, 4), get(w, 112), 13) == 0:
         return 9
+    if version == ARM_LAYOUT:
+        alignment = field(w, plan, 7)
+        if wtag(w, alignment) != 2 or aarch64_alignment_id(w, alignment) == 0:
+            return 14
+        return 0
     scratch = field(w, plan, 5)
     if wtag(w, scratch) != 6 or wtotal(w, scratch) != 2:
         return 10
@@ -884,12 +920,15 @@ def source_program():
             ('borrowed_type', ('readbuf', 'mutbuf'), 4), ('leaf_op_id', LEAF_OPS, 4),
             ('term_id', ('ret', 'jump', 'branch'), 4), ('scratch_id', ('r10', 'r11'), 4),
             ('move_id', ('movabs', 'mov32_if_exact'), 4), ('alu_id', ('imm32', 'imm8_if_exact'), 4),
-            ('select_id', ('branch', 'cmov_scalar'), 4), ('alignment_id', ('1', '16', '32', '64'), 2)):
+            ('select_id', ('branch', 'cmov_scalar'), 4), ('alignment_id', ('1', '16', '32', '64'), 2),
+            ('aarch64_alignment_id', ('4', '16', '32', '64'), 2),
+            ('aarch64_target_id', ('aarch64-unknown-linux-gnu',), 4),
+            ('aarch64_abi_id', ('hepta.hia.aapcs64.scalar.v1', 'hepta.hia.aapcs64.borrowed-bytes.v1'), 4)):
         source += '\ndef ' + name + '(w:mutbuf, node:u64) -> u64:\n'
         for i, word in enumerate(words, 1):
             source += '    if literal(w, node, ' + str(kind) + ', ' + packed(word) + ') != 0:\n        return ' + str(i) + '\n'
         source += '    return 0\n'
-    constants = {'NONE': NONE, 'ABI': ABI, 'ERROR': ERROR}
+    constants = {'NONE': NONE, 'ABI': ABI, 'ERROR': ERROR, 'ARM_LAYOUT': ARM_LAYOUT}
     class Expand(ast.NodeTransformer):
         def visit_Name(self, node):
             return ast.copy_location(ast.Constant(constants[node.id]), node) if node.id in constants else node

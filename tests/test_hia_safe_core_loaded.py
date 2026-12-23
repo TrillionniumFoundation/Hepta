@@ -23,6 +23,30 @@ AVAILABLE = (platform.system() == "Linux" and platform.machine().lower() in {"x8
              and shutil.which("ld") is not None and importlib.util.find_spec("z3") is not None)
 
 
+def incomplete_loaded_observations(original):
+    """Metadata-only omissions/corruptions; never pass these to a loader."""
+    from copy import deepcopy
+    for name in ("only_four_claim_fields", "wrong_executable_hash",
+                 "wrong_executable_size", "wrong_entry_offset",
+                 "missing_sealed_mapping", "empty_executable_ranges"):
+        observed = deepcopy(original)
+        if name == "only_four_claim_fields":
+            observed = {key: observed[key] for key in (
+                "image_binding", "exact_sealed_file_bytes_observed",
+                "exact_live_executable_bytes_observed", "serialized_evidence_is_authority")}
+        elif name == "wrong_executable_hash":
+            observed["loaded_executable_sha256"] = "0" * 64
+        elif name == "wrong_executable_size":
+            observed["loaded_executable_bytes"] += 1
+        elif name == "wrong_entry_offset":
+            observed["entry_file_offset"] += 1
+        elif name == "missing_sealed_mapping":
+            del observed["loaded_mapping"]
+        else:
+            observed["executable_ranges"] = []
+        yield name, observed
+
+
 @unittest.skipUnless(AVAILABLE, "qualified Linux x86-64, ld and pinned Z3 are required")
 class SafeCoreLoadedTests(unittest.TestCase):
     @classmethod
@@ -69,6 +93,112 @@ class SafeCoreLoadedTests(unittest.TestCase):
             self.assertEqual(report["loaded_mapping"]["inode"], os.fstat(descriptor).st_ino)
             for left, right in ((0, 0), (7, 2), (0xffffffff, 1), (0x80000000, 0xffffffff)):
                 self.assertEqual(function(left, right), (left + right) & 0xffffffff)
+
+    def test_retained_observation_rebinds_every_executable_and_file_field(self):
+        from copy import deepcopy
+        from hepta.hia_safe_core import SCALAR_CALL_LAYOUT
+        from hepta.hia_safe_core_loaded import check_loaded_safe_core_observation
+        with self.load() as (descriptor, function):
+            original = self.bind(descriptor, function)
+        # Consumption happens after the real mapping has closed. It checks a
+        # historical record and cannot pretend to observe or invoke that image.
+        def consume(observed, **options):
+            return check_loaded_safe_core_observation(
+                observed, self.image.object_bytes, self.data, "calculate", **options)
+        with patch("hepta.hia_safe_core_loaded.verify_loaded_symbols",
+                   side_effect=AssertionError("retained receipt observed a current mapping")):
+            self.assertTrue(consume(original))
+            for name, observed in incomplete_loaded_observations(original):
+                with self.subTest(corruption=name), self.assertRaises(SafeCoreLoadedRejected):
+                    consume(observed)
+            mutations = (
+                (("schema",), "unissued"),
+                (("semantic_validation_performed",), True),
+                (("native_function_invoked",), True),
+                (("whole_language_soundness_proved",), True),
+                (("serialized_evidence_is_authority",), True),
+                (("exact_live_executable_bytes_observed",), 1),
+                (("loaded_executable_bytes",), float(original["loaded_executable_bytes"])),
+                (("entry_file_offset",), float(original["entry_file_offset"])),
+                (("image_binding", "entry_offset"), float(original["image_binding"]["entry_offset"])),
+                (("loaded_mapping", "schema"), "unissued"),
+                (("loaded_mapping", "file_bytes"), float(len(self.data))),
+                (("loaded_mapping", "device_major"), False),
+                (("loaded_mapping", "device_minor"), -1),
+                (("loaded_mapping", "inode"), True),
+                (("loaded_mapping", "inode"), 1 << 64),
+                (("loaded_mapping", "seals"), original["loaded_mapping"]["seals"] & ~1),
+                (("loaded_mapping", "seals"), (1 << 64) + 15),
+                (("loaded_mapping", "serialized_evidence_is_authority"), True),
+                (("loaded_mapping", "symbols", "calculate", "file_offset"),
+                    float(original["entry_file_offset"])),
+                (("loaded_mapping", "symbols", "calculate", "permissions"), "rwxp"),
+            )
+            for path, value in mutations:
+                observed = deepcopy(original)
+                cursor = observed
+                for key in path[:-1]:
+                    cursor = cursor[key]
+                cursor[path[-1]] = value
+                with self.subTest(path=path, value=value), self.assertRaises(SafeCoreLoadedRejected):
+                    consume(observed)
+            for path in ((), ("image_binding",), ("loaded_mapping",),
+                         ("loaded_mapping", "symbols", "calculate")):
+                observed = deepcopy(original)
+                cursor = observed
+                for key in path:
+                    cursor = cursor[key]
+                cursor["unissued"] = True
+                with self.subTest(extra=path), self.assertRaises(SafeCoreLoadedRejected):
+                    consume(observed)
+            for options in ({"artifact_layout": "unissued"},
+                            {"scalar_call_functions": 2},
+                            {"artifact_layout": SCALAR_CALL_LAYOUT,
+                             "scalar_call_functions": True}):
+                with self.subTest(options=options), self.assertRaises(SafeCoreLoadedRejected):
+                    consume(original, **options)
+
+    def test_retained_ranges_require_typed_ordered_complete_file_coverage(self):
+        from copy import deepcopy
+        from hepta.hia_safe_core_loaded import check_loaded_safe_core_observation
+        with self.load() as (descriptor, function):
+            original = self.bind(descriptor, function)
+        start = original["executable_ranges"][0]["file_offset"]
+        size = original["loaded_executable_bytes"]
+        self.assertGreater(size, 2)
+        # Metadata-only partition controls; the real original above remains
+        # unchanged. Two adjacent ranges describe the same complete byte span.
+        split = deepcopy(original)
+        split["executable_ranges"] = [
+            {"start_offset": 0, "bytes": 1, "file_offset": start, "permissions": "r-xp"},
+            {"start_offset": 1, "bytes": size - 1, "file_offset": start + 1, "permissions": "r-xp"}]
+        def consume(observed):
+            return check_loaded_safe_core_observation(
+                observed, self.image.object_bytes, self.data, "calculate")
+        self.assertTrue(consume(split))
+        variants = []
+        observed = deepcopy(split)
+        observed["executable_ranges"].reverse()
+        variants.append(("reordered", observed))
+        observed = deepcopy(split)
+        observed["executable_ranges"].pop()
+        variants.append(("missing_tail", observed))
+        for key, value in (("start_offset", 0), ("start_offset", 2),
+                           ("file_offset", start), ("bytes", size),
+                           ("bytes", 0), ("bytes", True),
+                           ("bytes", float(size - 1)), ("permissions", "rwxp")):
+            observed = deepcopy(split)
+            observed["executable_ranges"][1][key] = value
+            variants.append((key + ":" + str(value), observed))
+        observed = deepcopy(split)
+        observed["executable_ranges"][0]["start_offset"] = False
+        variants.append(("bool_zero", observed))
+        observed = deepcopy(split)
+        observed["executable_ranges"][0]["extra"] = True
+        variants.append(("extra_range_field", observed))
+        for name, observed in variants:
+            with self.subTest(corruption=name), self.assertRaises(SafeCoreLoadedRejected):
+                consume(observed)
 
     def test_different_entry_within_same_sealed_rx_file_is_rejected(self):
         with self.load() as (descriptor, function):

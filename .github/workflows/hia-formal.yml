@@ -158,6 +158,14 @@ jobs:
           set -eu
           mkdir "$HEPTA_HIA_ARM64_VALIDATION_EVIDENCE"
           python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_object_validation tests.test_hia_arm64_pie_validation.Arm64PieSmtTests
+      - name: Android static owner source and refusal controls without target execution
+        env:
+          HEPTA_HIA_ARM64_STATIC_SOURCE_EVIDENCE: ${{ runner.temp }}/hia-arm64-static-owner-source/originals
+        run: |
+          set -euo pipefail
+          mkdir -p "$HEPTA_HIA_ARM64_STATIC_SOURCE_EVIDENCE"
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_static_execution \
+            2>&1 | tee "$RUNNER_TEMP/hia-arm64-static-owner-source/controls.log"
       - name: Explicit Agent ARM64 proof through the actual bounded public CLI
         env:
           HEPTA_HIA_ARM64_AGENT_PROOF_EVIDENCE: ${{ runner.temp }}/hia-arm64-agent-object-proof
@@ -221,6 +229,7 @@ jobs:
             ${{ runner.temp }}/hia-source-loaded-and-equivalence/
             ${{ runner.temp }}/hia-source-u32-calls/
             ${{ runner.temp }}/hia-arm64-object-validation/
+            ${{ runner.temp }}/hia-arm64-static-owner-source/
             ${{ runner.temp }}/hia-arm64-agent-object-proof/
             ${{ runner.temp }}/hia-agent-scalar-calls/
             ${{ runner.temp }}/hia-agent-scalar-call-execution/

@@ -87,6 +87,8 @@ The same native graph resolves imports. Declared parameter/result types, effects
 
 Targets: x86_64-unknown-linux-gnu. The explicit Core API is available. The explicitly selected `hepta.hia.agent.typed-scalar-workspace-elf.v1` MCP producer accepts `module-workspace-json.v1` for compile-only builds on `x86_64-unknown-linux-gnu`, with at most 64 modules. This availability does not select the producer or grant target execution. See HIA_MODULE_INTERFACES.md.
 
+Local packages use hepta.hia.package-graph.v1 and hepta.hia.package-graph-lock.v1. Resolution captures exact root-relative files and direct dependencies before the existing native graph and whole-Core admission. The exported workspace uses the selected MCP producer above; MCP does not read package paths. See HIA_MODULE_PACKAGES.md.
+
 Module operation object locations: hepta.hia_module_source_map.emit_module_workspace_machine_with_map.
 Original module locations are structural paths. Assembly spans name generated canonical text; observed offsets name actual ELF64 ET_REL instruction bytes. See HIA_MODULE_OBJECT_MAP.md.
 
@@ -109,3 +111,12 @@ hia_describe, hia_artifact, hia_read, hia_context, hia_inspect, hia_candidate, h
 ## Machine plans
 
 Portable Core contains no physical-register or layout selection. Explicit target-bound machine plans are checked separately. Current x86-64 register plans are not reinterpreted as ARM plans. Explicit machine-plan.v5 removes redundant stack slots for already validated scalar register assignments; it does not infer assignments or add an automatic optimizer. Earlier plan schemas retain their existing stack layout.
+
+The legacy target/schemas fields retain the x86 contract. target_profiles adds explicit discovery per target. Availability here does not enlarge an issued MCP service's selected machine_plan_schemas or machine_plan_target.
+
+| Target | Plan schemas | Build profile |
+| --- | --- | --- |
+| aarch64-unknown-linux-gnu | hepta.hia.agent.aarch64-layout.v1 | aarch64-direct |
+| x86_64-unknown-linux-gnu | hepta.hia.agent.block-layout.v1, hepta.hia.agent.machine-plan.v2, hepta.hia.agent.machine-plan.v3, hepta.hia.agent.machine-plan.v4, hepta.hia.agent.machine-plan.v5 | native |
+
+The AArch64 plan binds Core, target and the actual scalar/borrowed ABI. Its only choices are exact block/function orders and 4/16/32/64-byte function alignment. ARM register and instruction-selection plans remain unsupported. See HIA_AARCH64_MACHINE_PLANS_V1.md.

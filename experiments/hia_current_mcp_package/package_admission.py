@@ -177,9 +177,47 @@ def cases(spec, packet, expected):
             yield "empty-" + role, bytes(changed), capacity, 0xffffffff
 
 
+
+def retain_frontend_tree(consumer_report, trees, selection):
+    """Retain custody after full bridge/consumer admission; authorize no image."""
+    a, n, w = current(), native(), bridge().word64()
+    frontend = w.sibling("word64_frontend_admission")
+    n.require(type(consumer_report) is dict and consumer_report.get("schema") in
+        (w.REPORT_SCHEMA, frontend.REPORT_SCHEMA), "closed admitted consumer profile required")
+    if consumer_report["schema"] == w.REPORT_SCHEMA:
+        n.require("frontend_folder" not in consumer_report,
+                  "legacy consumer cannot introduce a frontend origin")
+        return None
+    value = consumer_report.get("frontend_folder")
+    expected = consumer_report.get("frontend_report_sha256")
+    n.require(absolute(value) and a.check_digest(expected), "explicit admitted frontend origin required")
+    folder = Path(value)
+    n.require(folder.resolve(strict=True) == folder, "canonical frontend origin required")
+    pinned = selection.capture_file(folder / "report.json", 2 << 20)
+    n.require(n.digest(pinned.raw) == expected, "actual frontend origin report changed")
+    for key in trees:
+        other = Path(key)
+        n.require(folder == other or (folder not in other.parents and other not in folder.parents),
+                  "frontend origin overlaps another retained evidence root")
+    if value not in trees:
+        trees[value] = a.EvidenceTree(folder, selection)
+    tree = trees[value]
+    pinned.recheck()
+    tree.recheck()
+    return tree
+
+
 def prepare(context, manifest_path, expected_sha):
+    # No prepared value leaves this function until the original full context
+    # and all retained captures pass the scope's closing boundary.
+    with current().prepare_admission(context) as admission:
+        prepared = _prepare(context, manifest_path, expected_sha, admission)
+    return prepared
+
+
+def _prepare(context, manifest_path, expected_sha, admission):
     b, a, n = bridge(), current(), native()
-    a.check_context(context)
+    a.check_context(context, admission=admission)
     observer, selection = context.observer, context.selection
     retained = selection.capture_file(Path(manifest_path), 1 << 20)
     n.require(a.check_digest(expected_sha) and n.digest(retained.raw) == expected_sha, "explicit MCP manifest digest differs")
@@ -211,7 +249,7 @@ def prepare(context, manifest_path, expected_sha):
             n.require(str(folder) not in trees, "overlapping package evidence directories")
             trees[str(folder)] = a.EvidenceTree(folder, selection)
         image, metadata, large_captures = b.admit_bridge(context, bridge_folder, row["bridge_report_sha256"],
-            consumer_folder, row["consumer_report_sha256"], packer_folder, value["slot_packer"]["report_sha256"])
+            consumer_folder, row["consumer_report_sha256"], packer_folder, value["slot_packer"]["report_sha256"], admission=admission)
         consumer_origin = selection.capture_file(consumer_folder / "report.json", 2 << 20)
         consumer_report = n.document(consumer_origin.raw)
         n.require(metadata["source_sha256"] == row["source_sha256"]
@@ -223,8 +261,11 @@ def prepare(context, manifest_path, expected_sha):
             and n.digest(consumer_origin.raw) == row["consumer_report_sha256"]
             and metadata["classic_entry_offset"] == 0 and n.digest(image) == metadata["image_sha256"]
             and 0 < len(image) <= a.LIMIT, "complete MCP role does not bind its actual current source/object: " + path)
+        frontend_tree = retain_frontend_tree(consumer_report, trees, selection)
         for item in large_captures:
-            item.recheck()
+            a.recheck_capture(context, item, admission)
+        if frontend_tree is not None:
+            frontend_tree.recheck()
         # Retain digest-and-inode trees after full independent admission. Do
         # not retain 62 copies of all 25 guarded ABI-conversion output pairs.
         trees[str(consumer_folder)].recheck()

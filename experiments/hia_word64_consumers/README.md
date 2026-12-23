@@ -15,13 +15,34 @@ lineage and source custody are retained and rechecked.
 
 ## Exact change
 
-The original 88 object functions retain their identities. Four functions change:
+The original 88 object functions retain their identities. Nine functions change.
 `compile` reads a v8/v9 header into unused bytes in the existing 1 MiB workspace;
 `module_instruction` admits the two word-load spellings;
-`module_value_operation` checks the existing resource origin, usize offset,
-u64 result and read/trap effects; and `borrowed_store_instruction` checks the
-existing mutable origin, usize offset, u64 value and write/trap effects. One
-compiler helper emits the four word operations. All other complete functions,
+`module_value_operation` checks word-load operands and also admits same-type
+unsigned `usize`, `u32` and `u8` comparisons through the existing unsigned
+comparison instruction sequence; and `borrowed_store_instruction` checks word
+stores. One compiler helper emits the four word operations.
+
+`module_frame` and `module_function` admit only subsets of the existing
+`read`, `write` and `trap` effects for internal functions and imports, including
+pure functions. Every memory operation still requires its original effects;
+every local or imported call still requires the callee's effects to be included
+in the caller's effects. Allocation and unknown effects remain refused. The
+public entry still requires `(readbuf, mutbuf, mutbuf) -> u32` and all three
+effects.
+
+`signature_resources`, `resource_block` and `resource_edge` allow a block to
+discard the signature's single readonly capability. Both mutable capabilities
+remain mandatory in their original order and retain their unique original
+formal origins on every predecessor edge. An absent readonly origin keeps the
+original invalid mapping, so subsequent use or reintroduction fails. This does
+not add general resource phi selection or mutable-capability disposal.
+
+Narrow comparison inputs retain the original load, cast, arithmetic and call
+normalization. Internal scalar parameters must come from actual typed calls;
+the public resource entry does not admit caller-supplied narrow scalar lanes.
+Bool still supports only equality and inequality, and the existing internal
+return-type restrictions remain unchanged. All other complete functions,
 including recursive calls, slot staging, normalization, frame probes,
 relocations and duplicate-alias checks, reproduce exactly.
 
@@ -64,6 +85,40 @@ HIA_COMPILER_MODULE_V5_OUTPUT=/absolute/new-authoring-scratch \
 python3.14 -B experiments/hia_word64_consumers/generate_word64_object.py --check
 python3.14 -B experiments/hia_word64_consumers/generate_word64_workspace.py --check
 ```
+
+## Native effect, type and resource controls
+
+The component qualifier executes the complete HIA compiler against 142
+admission cases: pure and known effect subsets, missing read/write/trap,
+callee effects exceeding the caller, imported effects, alloc/unknown effects,
+invalid memory operands, same-type unsigned comparisons, bool/resource
+refusals, and readonly capability loss across multiple predecessor edges.
+Eighteen unchanged cases compare complete object bytes to the reproduced
+original word64 compiler.
+
+It also executes 27 complete target groups with 1,378 boundary inputs.
+Zero, maximum values, both sides of the high bit and wrapping arithmetic
+exercise byte/word loads, casts, literals, typed parameters and u32 call
+results. The readonly cases retain both mutable backings and execute the
+compiled control flow. The target child checks exact sealed image bytes,
+complete private RX mappings, return values, descriptors and all guarded
+backings before and after each entry.
+
+```sh
+python3.14 -I -B experiments/hia_word64_consumers/qualify_word64_effects.py \
+  --compiler-root /absolute/Hepta \
+  --output /absolute/new-word64-native-controls
+```
+
+Only the initial B0 seed uses the host machine emitter. HIA produces B1/B2,
+both complete object compilers and all tested objects. This independent
+component gate uses the system GNU assembler/linker for a fixed two-pointer
+test adapter and mechanical ELF relocation; those tool bytes are recorded.
+It does not select that linker into the product. Each native owner retains
+20 wall / 10 CPU / 3 cleanup seconds, 256 MiB address space and an 8 MiB
+stack. Source controls and this component gate do not replace the complete
+CurrentG3, original finite-behavior, 62-source consumer, 25-call bridge,
+35-call packer or actual service gates below.
 
 ## Actual native acceptance sequence
 
@@ -120,9 +175,9 @@ python3.14 -I -B experiments/hia_word64_consumers/verify_word64_selfhost.py \
   --output /absolute/new-word64-fixed-point
 ```
 
-Then compile actual complete consumers, starting with the 8,299-operation input
-diagnostic source (including all 1,205 word stores) and the complete current MCP
-response schema. Retain every original function and the actual source digest:
+Then compile actual complete consumers, including the current input diagnostic
+and the complete MCP response schema. Derive their counts from the frozen
+source; retain every original function and the actual source digest:
 
 ```sh
 python3.14 -I -B experiments/hia_word64_consumers/run_word64_consumer.py \
@@ -154,3 +209,73 @@ or a complete HIA product. Native exact-byte, full-width-offset, short-buffer,
 no-partial-store, readonly/type/alias refusal, recursion/bool regression and
 complete service-family execution gates remain required before those claims
 or ordinary selection change.
+
+### Whole RX custody regression
+
+The independent `word64-native` CI job executes
+`qualify_word64_effects.py` with its complete 191 compiler calls, 142 admission
+cases, 18 legacy byte comparisons, 27 target groups and 1,378 native entries.
+It then passes that run's actual `report.json` to
+`qualify_word64_custody.py --compiler-root SOURCE --component-report REPORT
+--output FRESH_DIRECTORY`.
+
+The second gate binds the same physical source roster, original target compiler
+output, original target owner and all 64 u8-cast return observations. Its new
+owned child loads that run's complete sealed u8-cast ELF and checks all 18
+custody cases, including an actual private RX-page mutation past `p_filesz`,
+wrong device/inode/offset, extra executable aliases and a changed actual entry
+address. It also rejects IFUNC, undefined and out-of-range symbols. It never
+calls the target entry. The original 20-second wall, 10-second CPU, 256-MiB
+address-space and three-second cleanup limits remain fixed. Original reports,
+requests, owners and raw streams are retained separately for both gates.
+
+## Optional complete frontend for import-effect subsets
+
+The default word64 consumer keeps the original recursive/bool frontend,
+including its requirement that every import declares all three effects.
+A complete word64 program can contain imported read-only or write-only
+functions. Such a program needs the separate
+`hia.explicit-current-G3-word64-import-effects-consumer.v1` profile.
+
+`generate_word64_frontend.py` derives a complete HIA frontend from the unchanged
+bool frontend. Only the metadata function's effect-result guard changes:
+it accepts the original decoder's eight masks (0, 2, 4, 6, 8, 10, 12, 14)
+and rejects its invalid-result sentinel. Duplicate, unknown, allocation,
+non-array and non-string effects still fail in that unchanged decoder.
+Every actual effect mask is encoded unchanged in the V5 packet. The original
+word64 object owner continues to enforce memory-operation effects and callee
+inclusion, and the public entry still requires the original full-effect ABI.
+
+Build this complete frontend from the same admitted original G3 lineage:
+
+```sh
+python3.14 -I -B experiments/hia_word64_consumers/build_word64_frontend.py \\
+  --compiler-root /absolute/frozen-compiler \\
+  --baseline /absolute/original-baseline \\
+  --baseline-report-sha256 BASELINE_REPORT_SHA256 \\
+  --generations /absolute/current-recursive-bool-generations \\
+  --generations-report-sha256 GENERATIONS_REPORT_SHA256 \\
+  --output /absolute/new-word64-frontend
+```
+
+Both `run_word64_consumer.py` and `run_word64_behavior.py` accept the explicit
+pair `--frontend /absolute/new-word64-frontend --frontend-report-sha256 DIGEST`.
+Omitting both preserves the old profile; providing only one is refused. The
+new profile binds the whole original frontend compilation, source, metadata,
+image, four-module partition, ten calls and owner termination. Every later
+consumer admission replays both actual object and frontend origins. A digest
+or an executable supplied without those complete original receipts is refused.
+
+The source controls run with
+`python3.14 -B tools/run_hia_unittest_gate.py experiments.hia_word64_consumers.test_word64_frontend`.
+The independent native regression runs with
+`python3.14 -I -B experiments/hia_word64_consumers/qualify_word64_frontend.py --compiler-root /absolute/Hepta --output /absolute/new-frontend-controls`.
+It builds HIA B1/B2 and both complete frontend images in four original compiler
+calls, then invokes each frontend on all 23 complete inputs. The first input
+reproduces the exact 8,157-byte third module that the finite word64 gate
+rejected. Every accepted output must equal the separately encoded complete
+packet, including each actual import-effect mask. The 46 frontend calls also
+retain the old frontend's mask-14-only behavior and signature refusals.
+Each process retains 20 wall / 10 CPU / 3 cleanup seconds and 256 MiB address
+space. These component controls do not replace the original 1,183-case target
+gate, complete G3 lineage, all-current consumer roster or service execution.

@@ -83,7 +83,8 @@ def _capability_layers(data):
                 "admission_api": data["authority"]["core_admission"]},
             "module_interfaces": {key: data["module_interfaces"][key] for key in (
                 "workspace_schema", "interface_schema", "core_schemas", "targets",
-                "link_api", "build_api", "MCP_available")},
+                "link_api", "build_api", "MCP_available", "MCP_import",
+                "package_filesystem_resolution", "local_package_resolution")},
             "module_packages": data["module_packages"],
         },
         "compiler": {name: {key: row[key] for key in (
@@ -123,9 +124,19 @@ def selected_capabilities(*, registry, bodies, profiles, profile_artifacts,
     authority; no registry-wide language version enlarges a selected producer.
     """
     backend, grammar = bodies["backend"], registry["grammar"]
-    source_formats = ([backend["candidate_import_format"]]
-                      if "candidate_import_format" in backend
-                      else ["core-json", *grammar["accepted_headers"]])
+    if "candidate_import_formats" in backend:
+        source_formats = backend["candidate_import_formats"]
+        if (type(source_formats) is not list or not source_formats
+                or any(type(value) is not str for value in source_formats)
+                or len(set(source_formats)) != len(source_formats)
+                or ("candidate_import_format" in backend
+                    and backend["candidate_import_format"] not in source_formats)):
+            raise RuntimeError("selected frontend format declaration is inconsistent")
+        source_formats = list(source_formats)
+    else:
+        source_formats = ([backend["candidate_import_format"]]
+                          if "candidate_import_format" in backend
+                          else ["core-json", *grammar["accepted_headers"]])
     if not set(source_formats) <= set(registry["mcp"]["candidate_import_formats"]):
         raise RuntimeError("selected frontend formats differ from the MCP import contract")
     declarations = {name: {key: value for key, value in body.items()
@@ -161,7 +172,9 @@ def selected_capabilities(*, registry, bodies, profiles, profile_artifacts,
             "canonical_assembly_format": grammar["canonical_header"],
             "native_compiler_text_contract": grammar["selfhost_compiler_text_input"],
             "core_admission": bodies["validation"]["core_admission"],
-            "module_interface_wrapper_available": registry["module_interfaces"]["MCP_available"]},
+            "module_interface_wrapper_available": (
+                registry["module_interfaces"]["MCP_available"]
+                and registry["module_interfaces"]["MCP_import"]["format"] in source_formats)},
         "compiler": {"profile": profiles["compiler"], "manifest": profile_artifacts["compiler"],
             "backend": bodies["compiler"]["backend"],
             "producer": bodies["compiler"].get("producer"),
@@ -200,18 +213,33 @@ def language_registry():
     if set(grammar["accepted_headers"]) != {name for name in import_formats if name.startswith("hia-asm.")}:
         raise RuntimeError("public assembly formats differ from the MCP import contract")
     modules = _module_interface_declaration(import_formats)
+    builds = build_profiles()
+    x86_plan_schemas = [LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4, MACHINE_V5]
+    arm = builds["aarch64-direct"]
     result = _json_value({
         "schema": REGISTRY_SCHEMA, "language": "HIA",
         "grammar": grammar, "versions": schema_registry(),
-        "build_profiles": build_profiles(), "module_interfaces": modules,
+        "build_profiles": builds, "module_interfaces": modules,
         "module_packages": module_package_profile(),
         "composite_origins": composite_origin_profile(),
         "optimization_profiles": optimization_profiles(),
         "machine_proof_profiles": [scalar_call_validation_description()],
         "machine_plans": {"separate_from_portable_core": True, "core_changes_implied": False,
             "target": "x86_64-unknown-linux-gnu",
-            "schemas": [LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4, MACHINE_V5],
-            "selector": "explicit machine_plan build option", "arm_register_plans_supported": False},
+            "schemas": x86_plan_schemas,
+            "selector": "explicit machine_plan build option", "arm_register_plans_supported": False,
+            "target_profiles": {
+                "x86_64-unknown-linux-gnu": {
+                    "target": "x86_64-unknown-linux-gnu", "schemas": x86_plan_schemas,
+                    "build_profile": "native", "backend_profile": builds["native"]["profile"],
+                    "scope_reference": "#/build_profiles/native"},
+                arm["target"]: {
+                    "target": arm["target"], "schemas": [arm["machine_plan"]["schema"]],
+                    "build_profile": "aarch64-direct", "backend_profile": arm["profile"],
+                    "scope_reference": "#/build_profiles/aarch64-direct",
+                    "plan": arm["machine_plan"]}},
+            "selected_service_authority":
+                "issued selected_capabilities.backend.machine_plan_schemas and machine_plan_target"},
         "mcp": {"catalog_schema": tools["catalog_schema"], "catalog_sha256": tools["catalog_sha256"],
             "tool_names": [tool["name"] for tool in tools["tools"]],
             "candidate_import_formats": import_formats,
@@ -286,6 +314,11 @@ def render_language_reference():
         "builds on `" + module_import["target"] + "`, with at most "
         + str(module_import["max_modules"]) + " modules. This availability does not "
         "select the producer or grant target execution. See HIA_MODULE_INTERFACES.md.",
+        "", "Local packages use " + modules["local_package_resolution"]["package_schema"]
+        + " and " + modules["local_package_resolution"]["lock_schema"]
+        + ". Resolution captures exact root-relative files and direct dependencies before "
+        "the existing native graph and whole-Core admission. The exported workspace uses "
+        "the selected MCP producer above; MCP does not read package paths. See HIA_MODULE_PACKAGES.md.",
         "", "Module operation object locations: " + modules["object_source_map"]["api"] + ".",
         "Original module locations are structural paths. Assembly spans name generated "
         "canonical text; observed offsets name actual ELF64 ET_REL instruction bytes. "
@@ -322,5 +355,17 @@ def render_language_reference():
         "plans are not reinterpreted as ARM plans. Explicit machine-plan.v5 removes "
         "redundant stack slots for already validated scalar register assignments; "
         "it does not infer assignments or add an automatic optimizer. Earlier plan "
-        "schemas retain their existing stack layout.", ""]
+        "schemas retain their existing stack layout.", "",
+        "The legacy target/schemas fields retain the x86 contract. target_profiles "
+        "adds explicit discovery per target. Availability here does not enlarge an "
+        "issued MCP service's selected machine_plan_schemas or machine_plan_target.", "",
+        "| Target | Plan schemas | Build profile |",
+        "| --- | --- | --- |"]
+    for target, row in sorted(data["machine_plans"]["target_profiles"].items()):
+        lines.append("| " + target + " | " + ", ".join(row["schemas"]) + " | "
+                     + row["build_profile"] + " |")
+    lines += ["", "The AArch64 plan binds Core, target and the actual scalar/borrowed ABI. "
+        "Its only choices are exact block/function orders and 4/16/32/64-byte function "
+        "alignment. ARM register and instruction-selection plans remain unsupported. "
+        "See HIA_AARCH64_MACHINE_PLANS_V1.md.", ""]
     return "\n".join(lines)

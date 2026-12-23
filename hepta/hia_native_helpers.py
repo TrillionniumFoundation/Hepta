@@ -28,6 +28,7 @@ MAX_SOURCE_BYTES = 8 << 20
 # Only single-image contracts with the existing six-argument byte ABI.
 # Multi-image and external executable contracts need a separate custody closure.
 HELPERS = {
+    "HEPTA_HIA_AGENT_DESCRIBE_MANIFEST": ("hia_agent_describe_native", "NativeAgentDescribe"),
     "HEPTA_HIA_ASSEMBLY_RENDERER_MANIFEST": ("hia_assembly_renderer_native", "NativeAssemblyRenderer"),
     "HEPTA_HIA_ASSEMBLY_CORE_MANIFEST": ("hia_assembly_core_native", "NativeAssemblyCoreFrontend"),
     "HEPTA_HIA_WORKER_REQUEST_MANIFEST": ("hia_worker_request_native", "NativeWorkerRequest"),
@@ -238,6 +239,10 @@ class NativeHelpersBinding:
         if ("HEPTA_HIA_SLOT_RESULT_MANIFEST" in entries
                 and "HEPTA_HIA_SLOT_LEDGER_MANIFEST" not in entries):
             raise ValueError("native slot result requires its native ledger helper")
+        if ("HEPTA_HIA_AGENT_DESCRIBE_MANIFEST" in entries
+                and not {"HEPTA_HIA_WORKER_REQUEST_MANIFEST",
+                         "HEPTA_HIA_AGENT_JOURNAL_MANIFEST"} <= set(entries)):
+            raise ValueError("native describe requires its native request and journal helpers")
         patch_entry = entries.get("HEPTA_HIA_CORE_PATCH_MANIFEST")
         admission_entry = entries.get("HEPTA_HIA_CORE_ADMISSION_MANIFEST")
         if patch_entry is not None and (admission_entry is None

@@ -634,15 +634,53 @@ class AArch64MachinePlanTests(unittest.TestCase):
     def test_discovery_adds_only_the_explicit_aarch64_plan_and_returns_detached_data(self):
         profiles = build_profiles()
         descriptor = profiles["aarch64-direct"].pop("machine_plan")
-        self.assertEqual(profiles, self.baseline["build_profiles"])
-        self.assertEqual(descriptor["schemas"], [SCHEMA])
+        # The retained whole-profile baseline predates the independent,
+        # ABI-bound native policy. Project only that explicitly checked delta;
+        # every other backend and field still compares with the frozen bytes.
+        expected = deepcopy(self.baseline["build_profiles"])
+        self.assertEqual(expected["aarch64-direct"]["native_helper_selection"], "rejected")
+        expected["aarch64-direct"]["native_helper_selection"] = (
+            "explicit machine-plan owner only for hepta.hia.agent.aarch64-layout.v1")
+        self.assertEqual(profiles, expected)
+        legacy = "hepta.hia.agent.aarch64-layout.v1"
+        self.assertEqual(descriptor["schema"], legacy)
+        self.assertEqual(descriptor["schemas"], [legacy, SCHEMA])
+        self.assertEqual(descriptor["function_alignments"], sorted(ALIGNMENTS))
         self.assertEqual(descriptor["function_alignment"], sorted(ALIGNMENTS))
         self.assertEqual(descriptor["api_option"], "machine_plan")
         self.assertIsNone(descriptor["cli_option"])
         self.assertIsNone(descriptor["default"])
-        self.assertFalse(descriptor["register_assignment"])
+        for field in ("instruction_selection", "value_registers", "register_assignment"):
+            self.assertIs(descriptor[field], False)
+        self.assertEqual(descriptor["schema_profiles"], {
+            legacy: {
+                "complete_function_permutation": True,
+                "block_order_required_for_all_functions": False,
+                "complete_named_block_permutations": True,
+                "explicit_abi_binding": True,
+                "native_owner_selector": "HEPTA_HIA_MACHINE_PLAN_MANIFEST",
+                "native_owner_host": "Linux x86-64 LP64",
+                "native_owner_fallback": False,
+                "captured_plan_bytes": False, "captured_layout": False,
+            },
+            SCHEMA: {
+                "complete_function_permutation": True,
+                "block_order_required_for_all_functions": True,
+                "complete_named_block_permutations": True,
+                "explicit_abi_binding": False,
+                "abi_selection": "existing producer scalar or borrowed AAPCS64",
+                "native_helper_selection": "rejected",
+                "native_owner_selector": None,
+                "captured_plan_bytes": True, "captured_layout": True,
+                "max_plan_bytes": 1 << 20,
+                "position_scope": "primitive function/block text-section offsets",
+            },
+        })
         descriptor["schemas"].clear()
-        self.assertEqual(build_profiles()["aarch64-direct"]["machine_plan"]["schemas"], [SCHEMA])
+        descriptor["schema_profiles"][SCHEMA]["captured_layout"] = False
+        fresh = build_profiles()["aarch64-direct"]["machine_plan"]
+        self.assertEqual(fresh["schemas"], [legacy, SCHEMA])
+        self.assertTrue(fresh["schema_profiles"][SCHEMA]["captured_layout"])
 
 
 

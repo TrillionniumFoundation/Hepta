@@ -12,12 +12,17 @@ jobs:
         run: python -m pip install jsonschema==4.26.0
       - name: Bounded pinned proof checker download controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_proof_checker_download
+      - name: Explicit native immediate leaf Agent source boundaries
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_agent_native_scalar_leaf_immediates.ImmediateLeafContractTests
+          tests.test_hia_agent_native_scalar_leaf_immediates.LeafImmediatesSelectionTests
       - name: Current discovery observation identity controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_discovery_observation
       - name: Unified language registry and exact assembly source positions
         run: |
           python -B tools/generate_hia_language_registry.py --check
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_round4_routes tests.test_hia_source_map tests.test_hia_machine_source_map.MachineSourceMapTests tests.test_hia_assembly_v2 tests.test_hia_assembly_source_positions tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_origin.StructuralOriginSelectionTests tests.test_hia_module_machine_map.ModuleMapSelectionTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_round4_routes tests.test_hia_source_map tests.test_hia_machine_source_map.MachineSourceMapTests tests.test_hia_assembly_v2 tests.test_hia_assembly_source_positions tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_package_resolution.ModulePackageSourceTests tests.test_hia_module_origin.StructuralOriginSelectionTests tests.test_hia_module_machine_map.ModuleMapSelectionTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests
       - name: Composite structural origins and exact object locations
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_composite_source_origins tests.test_hia_composite_module_source_map.CompositeModuleSelectionTests
       - name: Current-source v9 generation admission controls
@@ -26,6 +31,8 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_core tests.test_hia_module_compiler_v9_core_producer
       - name: Private M3 JSON and Core composition source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_json
+      - name: Complete compiler object and original Worker owner controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_complete_compiler_object_closure tests.test_hia_complete_object_worker
       - name: Frozen caller inventory controls without native execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory
       - name: Native observer immutable request source controls
@@ -55,6 +62,8 @@ jobs:
         run: python -I -B experiments/hia_current_g3_consumers/test_current_consumer_bindings.py --compiler-root "$GITHUB_WORKSPACE"
       - name: Complete current word64 owner and MCP consumer source controls
         run: python -I -B experiments/hia_word64_consumers/test_word64_consumers.py --compiler-root "$GITHUB_WORKSPACE"
+      - name: Explicit word64 frontend import-effect source and origin controls
+        run: python -B tools/run_hia_unittest_gate.py experiments.hia_word64_consumers.test_word64_frontend
       - name: Complete word64 classic bridge source and custody controls
         run: python -I -B experiments/hia_word64_slot_bridge/test_word64_slot_bridge_bindings.py --compiler-root "$GITHUB_WORKSPACE"
       - name: Complete word64 target behavior source and oracle controls
@@ -83,8 +92,14 @@ jobs:
           HIA_COMPILER_MODULE_V5_OUTPUT: ${{ runner.temp }}/hia-recursive-source-regeneration/v5
       - name: Hosted Android arm64 scalar object source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_android_arm64_scalar
+      - name: Hosted ARM64 borrowed-buffer source and observer controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_borrowed
       - name: Hosted Linux AArch64 direct object and explicit platform source controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_aarch64_main
+          tests.test_hia_aarch64_machine_plan.AArch64LayoutSourceTests
+          tests.test_hia_aarch64_plan_interop.AArch64PlanInteroperabilityTests
       - name: Hosted ARM64 Agent object profiles without target execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_hosted_scalar_producer
       - name: Supplied AArch64 static linked-function byte relation controls
@@ -127,6 +142,8 @@ jobs:
         run: |
           set -eu
           python -B tools/generate_hia_agent_native_contract.py --runtime-checkout "$RUNNER_TEMP/hia-reviewed-runtime-catalog"
+          python -B tools/check_hia_catalog_generated_sources.py
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged
           git diff --exit-code
       - name: Complete current catalog schema source replay
         run: |
@@ -167,7 +184,7 @@ jobs:
       - name: Original selfhost build deadline through publication
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_program_selfhost_deadline
       - name: Macro planning identity, final budget and campaign replay controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_macro_policy tests.test_hia_macro_strong_control tests.test_hia_macro_campaign
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_macro_preproposal tests.test_hia_agent_macro_policy tests.test_hia_macro_multistep tests.test_hia_macro_exec_adapter tests.test_hia_macro_strong_control tests.test_hia_macro_campaign tests.test_hia_macro_codex_provider tests.test_hia_macro_codex0144
       - name: Explicit compiler-source decision threading and independent semantics
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_authoring_cfg tests.test_hia_authoring_cfg_cli tests.test_hia_authoring_cfg_review
       - name: Core source and independent reference controls
@@ -209,6 +226,8 @@ jobs:
               'tests.test_hia_agent_entry',
               'tests.test_hia_agent_slot_observation',
               'tests.test_hia_agent_slot_status.SlotStatusSourceTests',
+              'tests.test_hia_agent_describe_native.AgentDescribeSourceTests',
+              'tests.test_hia_agent_describe_native.AgentDescribeCustodyTests',
               'tests.test_hia_slot_result_native.SlotResultSourceTests',
               'tests.test_hia_slot_result_catalog',
               'tests.test_hia_agent_selfhost_producer.CompilerProducerConfigurationTests',
@@ -341,6 +360,76 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests
       - name: Native scalar-record source export controls in an isolated process
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_scalar_record_pipeline_source.ScalarRecordPipelineSourceTests
+  word64-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Install the original mechanical target adapter prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y binutils gcc
+      - name: Complete word64 effects, narrow types and resource-edge matrix
+        run: >-
+          python -I -B experiments/hia_word64_consumers/qualify_word64_effects.py
+          --compiler-root "$GITHUB_WORKSPACE"
+          --output "$RUNNER_TEMP/hia-word64-effects"
+      - name: Complete actual target RX custody controls
+        run: >-
+          python -I -B experiments/hia_word64_consumers/qualify_word64_custody.py
+          --compiler-root "$GITHUB_WORKSPACE"
+          --component-report "$RUNNER_TEMP/hia-word64-effects/report.json"
+          --output "$RUNNER_TEMP/hia-word64-custody"
+      - name: Complete original and explicit import-effect frontend native matrix
+        run: >-
+          python -I -B experiments/hia_word64_consumers/qualify_word64_frontend.py
+          --compiler-root "$GITHUB_WORKSPACE"
+          --output "$RUNNER_TEMP/hia-word64-frontend"
+      - name: Require every original matrix entry and custody control
+        run: |
+          python -B - <<'PYWORD64'
+          import json
+          import os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"])
+          matrix = json.loads((root / "hia-word64-effects/report.json").read_bytes())
+          custody = json.loads((root / "hia-word64-custody/report.json").read_bytes())
+          assert matrix["status"] == "WORD64_NATIVE_EFFECT_AND_TYPE_CONTROLS_PASSED"
+          assert matrix["source_unchanged"] is True
+          assert len(matrix["native_calls"]) == 191
+          assert len(matrix["checks"]) == 142 and all(row["passed"] is True for row in matrix["checks"])
+          assert sum(row["legacy_object_bytes_equal"] for row in matrix["checks"]) == 18
+          assert len(matrix["target_groups"]) == 27 and matrix["target_entries"] == 1378
+          assert all(row["passed"] is True for row in matrix["target_groups"])
+          assert custody["status"] == "WORD64_NATIVE_CUSTODY_CONTROLS_PASSED"
+          assert custody["source_and_inputs_unchanged"] is True
+          assert len(custody["checks"]) == 18 and all(row["status"] == "PASS" for row in custody["checks"])
+          assert custody["target_entries"] == 0
+          frontend = json.loads((root / "hia-word64-frontend/report.json").read_bytes())
+          assert frontend["status"] == "PASS" and frontend["source_unchanged"] is True
+          assert len(frontend["native_compile_calls"]) == 4
+          assert [row["profile"] for row in frontend["matrices"]] == ["legacy-bool", "import-effects"]
+          assert [row["native_calls"] for row in frontend["matrices"]] == [23, 23]
+          assert [row["accepted"] for row in frontend["matrices"]] == [1, 9]
+          PYWORD64
+      - name: Preserve original word64 matrix and custody evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-word64-native-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/hia-word64-effects/
+            ${{ runner.temp }}/hia-word64-custody/
+            ${{ runner.temp }}/hia-word64-frontend/
+
   native:
     runs-on: ubuntu-24.04
     env:
@@ -359,12 +448,17 @@ jobs:
           sudo install -m 0644 "$RUNNER_TEMP/hia-llvm.asc" /usr/share/keyrings/hia-llvm.asc
           printf '%s\n' 'deb [arch=amd64 signed-by=/usr/share/keyrings/hia-llvm.asc] https://apt.llvm.org/noble/ llvm-toolchain-noble-20 main' | sudo tee /etc/apt/sources.list.d/hia-llvm20.list
           sudo apt-get update
-          sudo apt-get install -y binutils gcc clang-20 libclang-rt-20-dev strace
+          sudo apt-get install -y binutils gcc clang-20 libclang-rt-20-dev lld-20 strace
           test -x /usr/lib/llvm-20/bin/clang
+          test -x /usr/bin/ld.lld-20
           test "$(readlink -f /usr/lib/llvm-20/bin/clang)" = "$(readlink -f /usr/bin/clang-20)"
           printf 'CLANG=/usr/bin/clang-20\nHEPTA_CLANG=/usr/bin/clang-20\nHEPTA_TEST_CLANG=/usr/bin/clang-20\n' >> "$GITHUB_ENV"
           printf '%s\n' /usr/lib/llvm-20/bin >> "$GITHUB_PATH"
       - run: python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+      - name: AArch64 layout interoperability through actual relocatable link
+        env:
+          HIA_AARCH64_PLAN_LINKER: /usr/bin/ld.lld-20
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_plan_interop.AArch64PlanLinkerTests
       - name: V2 twelve-tool cycle and bounded checked release acceptance
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_assembly_v2_cycle tests.test_hia_agent_checked_release
       - name: Scalar-call proof consumption and final publication deadline
@@ -382,7 +476,7 @@ jobs:
           tests.test_hia_optimization_scalar_llvm
           tests.test_hia_returned_loan_interfaces
       - name: Explicit module contracts through the native graph and direct objects
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_interface.NativeModuleInterfaceTests tests.test_hia_module_package tests.test_hia_module_package_diagnostics tests.test_hia_module_origin.NativeStructuralOriginTests tests.test_hia_module_machine_map.NativeModuleMachineMapTests tests.test_hia_composite_module_source_map.NativeCompositeModuleMapTests
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_interface.NativeModuleInterfaceTests tests.test_hia_module_package tests.test_hia_module_package_resolution.NativeModulePackageTests tests.test_hia_module_package_diagnostics tests.test_hia_module_origin.NativeStructuralOriginTests tests.test_hia_module_machine_map.NativeModuleMachineMapTests tests.test_hia_composite_module_source_map.NativeCompositeModuleMapTests
       - name: Explicit scalar register slot compaction preserves ABI and traps
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_machine_compaction
       - name: Check frozen caller inventories before native qualification
@@ -770,6 +864,7 @@ jobs:
           tests.test_hia_scalar_leaf_frame_native
           tests.test_hia_scalar_leaf_immediates_native
           tests.test_hia_agent_native_scalar_leaf
+          tests.test_hia_agent_native_scalar_leaf_immediates.NativeLeafImmediatesAgentTests
       - name: Native applications and actual Core memory controls
         run: |
           python -B - <<'PYTEST'
@@ -958,6 +1053,7 @@ jobs:
                        result.expectedFailures or result.unexpectedSuccesses)
           raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
           PYMACHINE
+          HEPTA_HIA_MACHINE_PLAN_FIXTURE_EVIDENCE="$RUNNER_TEMP/aarch64-machine-plan-fixture" python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_machine_plan.AArch64LayoutNativeTests
         env:
           HEPTA_HIA_MACHINE_PLAN_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_MACHINE_PLAN_FIXTURE_EVIDENCE: ${{ runner.temp }}/machine-plan-fixture
@@ -1460,6 +1556,11 @@ jobs:
         env:
           HEPTA_HIA_SLOT_STATUS_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_SLOT_STATUS_EVIDENCE: ${{ runner.temp }}/hia-slot-result
+      - name: Native describe body and original Worker restart replay
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_describe_worker_native.AgentDescribeNativeTests
+        env:
+          HEPTA_HIA_AGENT_DESCRIBE_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_AGENT_DESCRIBE_EVIDENCE: ${{ runner.temp }}/hia-agent-describe
       - name: Native slot versions leases and original Agent transactions
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_slot_ledger_native tests.test_hia_slot_ledger_native_integration
         env:
@@ -1665,6 +1766,7 @@ jobs:
             ${{ runner.temp }}/machine-plan-callers/
             ${{ runner.temp }}/machine-plan-callers.json
             ${{ runner.temp }}/machine-plan-fixture/
+            ${{ runner.temp }}/aarch64-machine-plan-fixture/
             ${{ runner.temp }}/machine-state-callers/
             ${{ runner.temp }}/machine-state-fixture/
             ${{ runner.temp }}/native-continuation-callers/

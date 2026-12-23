@@ -25,6 +25,11 @@ SOURCE_FILES = (
     "run_word64_consumer.py", "verify_word64_selfhost.py", "test_word64_consumers.py", "word64_admission.py",
     "word64_consumer_partition.py", "word64_partition_binding.py", "word64_pipeline.py",
     "word64_products.py", "word64_workspace_protocol.py", "word64_workspace_sources.json",
+    "word64_effect_cases.py", "word64_unsigned_cases.py", "word64_type_child.py",
+    "qualify_word64_effects.py", "qualify_word64_custody.py", "word64_custody_child.py",
+    "generate_word64_frontend.py", "build_word64_frontend.py", "word64_frontend_admission.py",
+    "word64_frontend_cases.py", "qualify_word64_frontend.py", "test_word64_frontend.py",
+    "word64_sources/frontend_import_effects.hepta", "word64_sources/frontend_import_effects.json",
     SOURCE_NAME, METADATA_NAME,
 )
 EXTRA_BINDINGS = ("word64_driver_source_map_sha256", "current_g3_selection_sha256",
@@ -112,16 +117,17 @@ def selection_bytes(original_raw, origin, origin_sha, source_sha, facts_sha, obs
     return observer.canonical(value)
 
 
-def prepare(context, object_folder, object_sha):
+def prepare(context, object_folder, object_sha, *, frontend_folder=None, frontend_sha=None, admission=None):
     a = current()
-    a.check_context(context)
+    a.check_context(context, admission=admission)
+    selection = a.admission_selection(context, admission)
     folder = Path(object_folder).resolve(strict=True)
-    image, _abi, retained = a.admit_consumer(context, folder, object_sha)
-    source, facts = current_source(context.selection)
-    report = context.selection.capture_file(folder / "report.json", 2 << 20)
-    request = context.selection.capture_file(folder / "request.json", 65536)
-    observed = context.selection.capture_file(folder / "native-result.json", 2 << 20)
-    original_input = context.selection.capture_file(folder / "input.hepta", a.LIMIT)
+    image, _abi, retained = a.admit_current_origin(context, folder, object_sha, admission)
+    source, facts = current_source(selection)
+    report = selection.capture_file(folder / "report.json", 2 << 20)
+    request = selection.capture_file(folder / "request.json", 65536)
+    observed = selection.capture_file(folder / "native-result.json", 2 << 20)
+    original_input = selection.capture_file(folder / "input.hepta", a.LIMIT)
     value = a.document(report.raw)
     a.require(a.digest(report.raw) == object_sha and original_input.raw == source.raw
         and value["source_sha256"] == a.digest(source.raw) and value["completed_native_calls"] == 10
@@ -129,38 +135,64 @@ def prepare(context, object_folder, object_sha):
         "word64 replacement must derive from its complete current source in four original modules")
     selected = selection_bytes(context.selected, value, object_sha, a.digest(source.raw),
                                a.digest(facts.raw), context.observer)
-    files = {"current-g3/" + name: raw for name, raw in context.handoff().items()}
-    files.update({name: context.images[name] for name in ("graph.selected.bin", "frontend.selected.bin", "linker.selected.bin")})
+    current_files = a.admission_handoff(context, admission)
+    files = {"current-g3/" + name: raw for name, raw in current_files.items()}
+    files.update({name: current_files[name] for name in ("graph.selected.bin", "frontend.selected.bin", "linker.selected.bin")})
     files.update({"selected-owners.json": selected, "object.selected.bin": image,
         "object-origin-report.json": report.raw, "object-origin-request.json": request.raw,
         "object-origin-native-result.json": observed.raw,
         "object-source.hepta": source.raw, "object-source.json": facts.raw})
-    return selected, files, (*retained, source, facts, report, request, observed, original_input)
+    original_captures = (*retained, source, facts, report, request, observed, original_input)
+    a.require((frontend_folder is None) == (frontend_sha is None),
+              "frontend folder and digest must be supplied together")
+    if frontend_folder is not None:
+        selected, extra, extra_captures = sibling("word64_frontend_admission").prepare(
+            context, frontend_folder, frontend_sha, selected, admission=admission)
+        files.update(extra)
+        original_captures += extra_captures
+    return selected, files, original_captures
 
 
-def binding_fields():
-    return (*current().BINDING_FIELDS, *EXTRA_BINDINGS)
+def binding_fields(value=None):
+    extra = sibling("word64_frontend_admission")
+    return (*current().BINDING_FIELDS, *EXTRA_BINDINGS, *(extra.BINDINGS if extra.enabled(value) else ()))
+
+
+def request_schema(frontend_sha):
+    return sibling("word64_frontend_admission").REQUEST_SCHEMA if frontend_sha is not None else REQUEST_SCHEMA
+
+
+def child_schema(request):
+    extra = sibling("word64_frontend_admission")
+    return extra.CHILD_SCHEMA if extra.enabled(request) else CHILD_SCHEMA
+
+
+def report_schema(request):
+    extra = sibling("word64_frontend_admission")
+    return extra.REPORT_SCHEMA if extra.enabled(request) else REPORT_SCHEMA
 
 
 def validate_request(value, root):
     a = current()
     keys = {"schema", "source_root", "driver_root", "current_driver_root", "entry", "namespace", "parts", "budgets",
-            *binding_fields()}
-    a.require(type(value) is dict and set(value) == keys and value["schema"] == REQUEST_SCHEMA
+            *binding_fields(value)}
+    extra = sibling("word64_frontend_admission")
+    a.require(type(value) is dict and set(value) == keys
+        and value["schema"] in (REQUEST_SCHEMA, extra.REQUEST_SCHEMA)
         and value["source_root"] == str(root) and value["driver_root"] == str(HERE)
         and value["current_driver_root"] == str(a.HERE) and value["entry"] == "f0"
         and value["budgets"] == a.BUDGETS and type(value["parts"]) is int and 2 <= value["parts"] <= 64
         and type(value["namespace"]) is str and re.fullmatch("[a-z][a-z0-9_]{0,47}", value["namespace"]) is not None
-        and all(a.check_digest(value[key]) for key in binding_fields()),
+        and all(a.check_digest(value[key]) for key in binding_fields(value)),
         "closed word64 consumer request/source/predecessor binding required")
 
 
 def validate_child(observed, request, request_raw):
     a = current()
-    a.require(type(observed) is dict and observed["schema"] == CHILD_SCHEMA
+    a.require(type(observed) is dict and observed["schema"] == child_schema(request)
         and observed["status"] == STATUS and observed["error"] is None
         and observed["request_sha256"] == a.digest(request_raw)
-        and all(observed[key] == request[key] for key in binding_fields())
+        and all(observed[key] == request[key] for key in binding_fields(request))
         and observed["retained_inputs_unchanged"] is True
         and observed["target_image_loaded"] is False and observed["target_image_executed"] is False
         and type(observed["completed_native_calls"]) is int
@@ -210,8 +242,12 @@ def read_selection(folder, request, observer, selection, chain):
     selected = take("selected-owners.json", 65536)
     expected = selection_bytes(original.raw, report, request["object_report_sha256"],
                                a.digest(source.raw), a.digest(facts.raw), observer)
+    extra = sibling("word64_frontend_admission")
+    if extra.enabled(request):
+        expected, extra_captures = extra.read_handoff(folder, request, expected, observer, selection)
+        captures.extend(extra_captures)
     a.require(selected.raw == expected and a.digest(expected) == request["selection_sha256"],
-              "only the independently admitted complete word64 object owner may change")
+              "only independently admitted complete word64 owners may change")
     original_by_role = {row["role"]: raw for row, raw in original_images}
     images = []
     for row in a.document(selected.raw)["owners"]:
@@ -220,7 +256,7 @@ def read_selection(folder, request, observer, selection, chain):
             and a.digest(item.raw) == row["image_sha256"] and row["kind"] == "modular_successor"
             and type(row["entry_offset"]) is int and 256 <= row["entry_offset"] <= len(item.raw) - 13,
             "selected word64 profile actual image or slot ABI differs")
-        if row["role"] != "object":
+        if row["role"] != "object" and not (extra.enabled(request) and row["role"] == "frontend"):
             a.require(item.raw == original_by_role[row["role"]], "original G3 owner bytes changed")
         images.append((row, item.raw))
     return images, (*captures, source, facts, *corpus_files, *original_files)
@@ -252,10 +288,10 @@ def context_bindings(request, context, selected, word64_pins, object_facts):
               "word64 request differs from the actual admitted original context")
 
 
-def admit_consumer(context, folder, expected_sha):
+def admit_consumer(context, folder, expected_sha, *, admission=None):
     """Re-admit actual complete v8/v9 compilation without loading the target."""
     a = current()
-    a.check_context(context)
+    a.check_context(context, admission=admission)
     a.require(a.check_digest(expected_sha), "explicit word64 consumer report digest required")
     folder = Path(folder).resolve(strict=True)
     observer, selection = context.observer, context.selection
@@ -271,11 +307,11 @@ def admit_consumer(context, folder, expected_sha):
     wanted, observed = a.document(request_file.raw), a.document(child_file.raw)
     validate_request(wanted, context.root)
     validate_child(observed, wanted, request_file.raw)
-    a.require(report["schema"] == REPORT_SCHEMA and report["status"] == STATUS
+    a.require(report["schema"] == report_schema(wanted) and report["status"] == STATUS
         and report["source_root"] == str(context.root) and report["driver_root"] == str(HERE)
         and report["child"] == observed and report["request_sha256"] == a.digest(request_file.raw)
         and report["native_report_sha256"] == a.digest(child_file.raw)
-        and all(report[key] == wanted[key] for key in binding_fields())
+        and all(report[key] == wanted[key] for key in binding_fields(wanted))
         and report["baseline_chain_report_sha256"] == context.baseline_sha
         and report["generations_report_sha256"] == context.generations_sha
         and report["budgets_per_owned_process"] == a.BUDGETS
@@ -287,7 +323,17 @@ def admit_consumer(context, folder, expected_sha):
     tail = [str(HERE / "run_word64_consumer.py"), "--compiler-root", str(context.root),
         "--child", str(folder / "request.json"), "--request-sha256", a.digest(request_file.raw)]
     captures.extend(a.bind_owner(folder, report["owner"], observer, selection, command_tail=tail))
-    selected, expected_files, origin_captures = prepare(context, report["object_folder"], wanted["object_report_sha256"])
+    frontend = sibling("word64_frontend_admission")
+    frontend_folder = report.get("frontend_folder") if frontend.enabled(wanted) else None
+    if frontend.enabled(wanted):
+        a.require(type(frontend_folder) is str and frontend_folder, "original frontend origin folder required")
+    else:
+        a.require("frontend_folder" not in report, "legacy profile cannot claim an unbound frontend")
+    selected, expected_files, origin_captures = prepare(context, report["object_folder"], wanted["object_report_sha256"],
+        frontend_folder=frontend_folder, frontend_sha=wanted.get("frontend_report_sha256"), admission=admission)
+    if frontend.enabled(wanted):
+        a.require(wanted["frontend_source_metadata_sha256"] == a.digest(expected_files["frontend-source.json"]),
+                  "frontend request metadata differs from the admitted source")
     captures.extend(origin_captures)
     pins, driver_captures = snapshot(selection, observer)
     captures.extend(driver_captures)
@@ -320,8 +366,8 @@ def admit_consumer(context, folder, expected_sha):
         and type(abi["callable_offset"]) is int and 256 <= abi["callable_offset"] <= len(image.raw) - 13,
         "word64 actual complete image, payload and slot ABI differ")
     for capture in captures:
-        capture.recheck()
-    context.recheck()
+        a.recheck_capture(context, capture, admission)
+    a.check_context(context, admission=admission)
     return image.raw, abi, (context, *captures)
 
 

@@ -245,6 +245,7 @@ PROOF_CHECKER = obj({
                    'independent_scalar_call_core_equivalence',
                    'independent_selfhost_scalar_shared_validation',
                    'independent_selfhost_scalar_leaf_validation',
+                   'independent_selfhost_scalar_leaf_immediates_validation',
                    'arm64-scalar-supplied-object-smt-v1'),
     'installation': INSTALLATION,
     'native_selection_sha256': SHA,
@@ -405,7 +406,7 @@ tool('hia_emit',
           'codegen_backend': enum('hia-direct', 'hia-selfhost', 'hia-native-arm64'), 'llvm_codegen_used': {'const': False},
           'external_assembler_used': {'const': False}, 'linker_used': {'type': 'boolean'},
           'native_execution_observed': {'const': False}, 'adopted': {'const': False},
-          'selfhost_delivery_profile': enum('selfhost-scalar-shared-v1', 'selfhost-scalar-leaf-v1'),
+          'selfhost_delivery_profile': enum('selfhost-scalar-shared-v1', 'selfhost-scalar-leaf-v1', 'selfhost-scalar-leaf-immediates-v2'),
           'hosted_scalar_object_profile': enum(HOSTED_MACOS, HOSTED_ANDROID),
           'hosted_scalar_object_proof_profile': {'const': ARM_OBJECT_PROOF}, **ARM_OWNER_FIELD,
           'target_triple': enum('arm64-apple-macos13', 'aarch64-linux-android'),
@@ -463,7 +464,7 @@ tool('hia_evaluate',
           'measurements': ARTIFACT, 'full_cost_ledger': ARTIFACT,
           'adopted': {'const': False},
           'scalar_call_execution_profile': enum('scalar-call-loaded-execution-v1'),
-          'selfhost_execution_profile': enum('selfhost-scalar-shared-execution-v1', 'selfhost-scalar-leaf-execution-v1')},
+          'selfhost_execution_profile': enum('selfhost-scalar-shared-execution-v1', 'selfhost-scalar-leaf-execution-v1', 'selfhost-scalar-leaf-immediates-execution-v2')},
          required=['baseline_artifact', 'candidate_artifact', 'evaluation_receipt', 'report_complete',
                    'planned_workload_complete', 'termination_confirmed', 'outcome', 'measurements',
                    'full_cost_ledger', 'adopted'],
@@ -487,7 +488,7 @@ tool('hia_adopt',
           'active_artifact': ARTIFACT, 'adoption_receipt': ARTIFACT,
           'future_calls_only': {'const': True},
           'scalar_call_execution_profile': enum('scalar-call-loaded-execution-v1'),
-          'selfhost_execution_profile': enum('selfhost-scalar-shared-execution-v1', 'selfhost-scalar-leaf-execution-v1')},
+          'selfhost_execution_profile': enum('selfhost-scalar-shared-execution-v1', 'selfhost-scalar-leaf-execution-v1', 'selfhost-scalar-leaf-immediates-execution-v2')},
          required=['target_slot', 'previous', 'current', 'active_artifact', 'adoption_receipt',
                    'future_calls_only'],
          **{'not': {'required': ['selfhost_execution_profile', 'scalar_call_execution_profile']}}))
@@ -1031,6 +1032,33 @@ validate_case('hia_verify', 'outputSchema', shared_scope, True, 'verify.selfhost
 leaf_scope = copy.deepcopy(scoped_response)
 leaf_scope['result']['checks'][0]['checker']['method'] = 'independent_selfhost_scalar_leaf_validation'
 validate_case('hia_verify', 'outputSchema', leaf_scope, True, 'verify.selfhost_leaf_method_shape')
+# Complete native-subject v2 wire shapes; these are not solver conclusions.
+leaf_immediates_scope = copy.deepcopy(scoped_response)
+leaf_immediates_native = {'kind': 'native_artifact', 'backend_profile': profile,
+                         'native_artifact': ref, 'build_receipt': ref}
+leaf_immediates_scope['result']['subject'] = leaf_immediates_native
+leaf_immediates_check = leaf_immediates_scope['result']['checks'][0]
+leaf_immediates_check['subject'].update(leaf_immediates_native)
+leaf_immediates_check['claim'] = leaf_immediates_check['property']['id'] = 'lowering_refinement'
+leaf_immediates_check['checker']['method'] = 'independent_selfhost_scalar_leaf_immediates_validation'
+for state in ('unknown', 'unsupported'):
+    leaf_immediates_check['status'] = state
+    validate_case('hia_verify', 'outputSchema', leaf_immediates_scope, True,
+                  'verify.selfhost_leaf_immediates_' + state + '_complete_shape')
+for method in ('independent_selfhost_scalar_leaf_v2_validation',
+               'independent_selfhost_scalar_leaf_immediates_validation.unknown', True):
+    bad = copy.deepcopy(leaf_immediates_scope)
+    bad['result']['checks'][0]['checker']['method'] = method
+    validate_case('hia_verify', 'outputSchema', bad, False,
+                  'verify.leaf_immediates_reject_method_' + str(method))
+for key, value in (('profile', 'hia.agent.selfhost-pure-u8-scalar-leaf-immediates-shared.x86_64.v2'),
+                   ('service_profile', 'hia.agent.selfhost-pure-u8-scalar-leaf-immediates-shared.x86_64.v2'),
+                   ('execution_authority_granted', True)):
+    bad = copy.deepcopy(leaf_immediates_scope)
+    bad['result']['checks'][0][key] = value
+    validate_case('hia_verify', 'outputSchema', bad, False,
+                  'verify.leaf_immediates_reject_unbound_' + key)
+
 shared_scope['result']['checks'][0]['checker']['method'] = 'unqualified_shared_method'
 validate_case('hia_verify', 'outputSchema', shared_scope, False, 'verify.reject_unknown_shared_method')
 bad = copy.deepcopy(scoped_response)

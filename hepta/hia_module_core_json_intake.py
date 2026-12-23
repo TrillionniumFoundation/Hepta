@@ -22,6 +22,8 @@ from .hia_core_json_intake_native import (
 from .hia_producer_scope_state import MODULE_CORE_JSON_OWNER, MODULE_CORE_JSON_INTAKE
 
 PROFILE = "hia.current-v9-generational-module-native-json-core-compiler-linux-x86_64.v1"
+OBJECT_PROFILE = "hia.complete-object-regenerated-native-json-core-compiler-linux-x86_64.v1"
+PROFILES = (PROFILE, OBJECT_PROFILE)
 OBSERVATION_SCHEMA = "hepta.hia.module-core-json-intake-observation.v1"
 ADMISSION_SCHEMA = "hepta.hia.module-core-json-admission-observation.v1"
 COUNTS = {"json_decode_identity": 3, "json_canonical_identity": 1,
@@ -92,9 +94,18 @@ class _Checkpoint:
 class ModuleCoreJsonOwner:
     """One process/thread's three fixed owners and fresh intake checkpoints."""
 
-    profile = PROFILE
+    profile = _profile = PROFILE
 
-    def __init__(self, producer):
+    def __init__(self, producer, *, profile=PROFILE):
+        _require(type(profile) is str and profile in PROFILES, "unknown private three-owner profile")
+        _require(producer.json_composition.value.get("profile") == profile,
+                 "private JSON owners require their exact admitted outer selection")
+        if profile == OBJECT_PROFILE:
+            from .hia_object_core_json_producer import CompleteObjectCoreJsonProducer, CompleteObjectCoreJsonSelection
+            _require(type(producer) is CompleteObjectCoreJsonProducer
+                and type(producer.json_composition) is CompleteObjectCoreJsonSelection,
+                "object JSON owners require their exact installed producer")
+        self.profile = self._profile = profile
         self.producer = producer
         self.owner = (os.getpid(), threading.get_ident())
         self._observation_scope = uuid4().hex
@@ -110,13 +121,17 @@ class ModuleCoreJsonOwner:
 
     def check_state(self):
         """Per-entry mapped/file checks; the caller also checks full selection."""
-        _require(self.owner == (os.getpid(), threading.get_ident()) and self.profile == PROFILE,
+        _require(self.owner == (os.getpid(), threading.get_ident())
+                 and type(self.profile) is str and self.profile in PROFILES and self.profile == self._profile,
                  "private JSON owners belong to their original process and thread")
         _require(not any(name in os.environ for name in JSON_SELECTORS),
                  "private JSON owners cannot publish or inherit ambient JSON selectors")
         _require(_wire(self._owners) == self._owner_bytes and tuple(self._roles.items()) == self._fixed_roles
             and self.producer.core_image is self._core_image,
             "private three-owner routing changed")
+        if self.profile == OBJECT_PROFILE:
+            _require(self.producer.json_composition.value.get("profile") == self.profile,
+                     "private object JSON selection changed profile")
         self.producer.binding.check()
         for owner in self._roles.values():
             owner.check()
@@ -210,8 +225,9 @@ class ModuleRawCoreArtifactIntake(RawCoreArtifactIntake):
     def check(self):
         self.binding.check()
         _require(not self.closed and self.binding._json_intake is self
-            and MODULE_CORE_JSON_INTAKE.get() is self and self.binding.profile == PROFILE,
-            "raw intake does not belong to its current private M3 composition")
+            and MODULE_CORE_JSON_INTAKE.get() is self
+            and type(self.binding.profile) is str and self.binding.profile in PROFILES,
+            "raw intake does not belong to its current private composition")
 
     def finish(self, canonical, *, primitive_document):
         self.check()
@@ -224,14 +240,15 @@ class ModuleRawCoreArtifactIntake(RawCoreArtifactIntake):
         _require(not self.overflow and canonical == self.canonical, "private raw canonical chain is incomplete")
         admission = self.binding.observation(canonical, self.checkpoint)
         _require(admission == self.admission, "private raw intake lost its same-call semantic entry")
-        value = {"schema": OBSERVATION_SCHEMA, "owner_profile": PROFILE,
+        value = {"schema": OBSERVATION_SCHEMA, "owner_profile": self.binding.profile,
             "observation_scope": self.scope, "invocation": self.invocation,
             "caller_kind": self.caller, "original_artifact_reference": self.artifact_ref,
             "raw_input_sha256": sha256(self.raw).hexdigest(), "raw_input_bytes": len(self.raw),
             "canonical_core_sha256": sha256(canonical).hexdigest(), "canonical_bytes": len(canonical),
             "stages": self.events, "completed_owner_calls_by_role": self.counts,
             "core_admission_observation": admission, "owner_binding": self.owners}
-        validate_intake(value, self.raw, canonical, self.artifact_ref, self.binding.identity())
+        validate_intake(value, self.raw, canonical, self.artifact_ref, self.binding.identity(),
+                        profile=self.binding.profile)
         self.finished = True
         return _copy(value)
 
@@ -250,13 +267,14 @@ def validate_admission(value, canonical, owners):
         "private Core observation differs from actual input or owners")
 
 
-def validate_intake(value, raw, canonical, artifact_ref, owners):
+def validate_intake(value, raw, canonical, artifact_ref, owners, *, profile=PROFILE):
     """Consume retained original fields without executing any owner."""
+    _require(type(profile) is str and profile in PROFILES, "unknown private three-owner profile")
     fields = {"schema", "owner_profile", "observation_scope", "invocation", "caller_kind",
         "original_artifact_reference", "raw_input_sha256", "raw_input_bytes", "canonical_core_sha256",
         "canonical_bytes", "stages", "completed_owner_calls_by_role", "core_admission_observation", "owner_binding"}
     _require(type(value) is dict and set(value) == fields and value["schema"] == OBSERVATION_SCHEMA
-        and value["owner_profile"] == PROFILE and type(raw) is bytes and 0 < len(raw) <= MAX_BYTES
+        and value["owner_profile"] == profile and type(raw) is bytes and 0 < len(raw) <= MAX_BYTES
         and type(canonical) is bytes and 0 < len(canonical) <= MAX_BYTES
         and type(value["observation_scope"]) is str and re.fullmatch("[0-9a-f]{32}", value["observation_scope"])
         and type(value["invocation"]) is int and 1 <= value["invocation"] <= 0xffffffffffffffff
@@ -314,10 +332,10 @@ def current_intake():
 
 
 @contextmanager
-def private_owner_scope(producer):
+def private_owner_scope(producer, *, profile=PROFILE):
     _require(MODULE_CORE_JSON_OWNER.get() is None and MODULE_CORE_JSON_INTAKE.get() is None,
              "private M3 JSON scope cannot nest")
-    owner = ModuleCoreJsonOwner(producer)
+    owner = ModuleCoreJsonOwner(producer, profile=profile)
     producer.json_owner = owner
     token = MODULE_CORE_JSON_OWNER.set(owner)
     try:

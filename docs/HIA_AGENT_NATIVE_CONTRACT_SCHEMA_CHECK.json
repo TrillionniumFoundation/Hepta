@@ -1,9 +1,9 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+  "catalog_sha256": "3e20dcf031f6ea9b3cd77b4843a285ea5b827938d0e53e89e6179e19ee706ecd",
   "document_sha256": "b4323ef1fe019c594d845b2aff30c954720b99eb82b07afad438558834f1cdab",
-  "generator_sha256": "640bde724b17653ff9665c7dfeae1d48e7bb45a4ad8c74047ba1f443f3bdae4b",
+  "generator_sha256": "c9f1c0d46ceb04f7b3a560ae0e96f2e3ecd51cd2347959ece8131863155e14d3",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
     "status": "passed",
@@ -14,7 +14,7 @@
   },
   "tool_count": 12,
   "schema_count": 24,
-  "check_count": 369,
+  "check_count": 377,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -1105,6 +1105,46 @@
       "case": "verify.selfhost_leaf_method_shape",
       "passed": true,
       "expected": "accept"
+    },
+    {
+      "case": "verify.selfhost_leaf_immediates_unknown_complete_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.selfhost_leaf_immediates_unsupported_complete_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.leaf_immediates_reject_method_independent_selfhost_scalar_leaf_v2_validation",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.leaf_immediates_reject_method_independent_selfhost_scalar_leaf_immediates_validation.unknown",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.leaf_immediates_reject_method_True",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.leaf_immediates_reject_unbound_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.leaf_immediates_reject_unbound_service_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.leaf_immediates_reject_unbound_execution_authority_granted",
+      "passed": true,
+      "expected": "reject"
     },
     {
       "case": "verify.reject_unknown_shared_method",

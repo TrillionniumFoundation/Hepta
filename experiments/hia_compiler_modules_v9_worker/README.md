@@ -10,6 +10,24 @@ The new outer profile does not inherit the historical G3 source lineage. HCC5
 module framing and the v5 slot ABI remain transport formats; the source and
 installation profile are separate v9 contracts.
 
+## Related current-source selections
+
+The [current entry-point table](../../docs/CURRENT.md#current-explicit-compiler-entry-points)
+lists all six explicit administrator-selected compiler profiles. This document
+describes the original M0 module compiler and its native Core composition.
+The [generation route](../hia_compiler_modules_v9_generations/README.md) retains
+the separate M3 construction and installation lineage.
+
+The `complete-object-regenerated-v9-object-development-v1` selection uses the
+ordinary Worker's complete compiler object to construct a private compiler
+installation. Its [construction and Worker procedure](../hia_compiler_object_closure/README.md)
+requires the original 49-owner Worker observation, the complete 34-call object
+closure, three installation calls, both interruption controls and fresh
+recovery. Its separate `run_object_worker_qualification.py` supplies the actual
+word and complete-compiler object observations to this directory's common
+`run_mcp_qualification.py`. Select the matching outer manifest and profile
+explicitly; its local Worker result and real Rust MCP result are separate gates.
+
 ## Build and consume
 
 Use a clean exact public checkout and a fresh report path. The original cold

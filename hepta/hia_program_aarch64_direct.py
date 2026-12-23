@@ -526,7 +526,7 @@ class _Emitter:
         self.serial = 0
 
     def ordered_blocks(self, fn):
-        if self.machine_plan is None:
+        if self.machine_plan is None or fn["name"] not in self.machine_plan["block_order"]:
             return fn["blocks"]
         blocks = {block["id"]: block for block in fn["blocks"]}
         return [blocks[name] for name in self.machine_plan["block_order"][fn["name"]]]
@@ -607,6 +607,7 @@ class _Emitter:
                     types.extend(p["type"] for p in instruction["out"])
             if any(typ not in _TYPES for typ in types):
                 _reject("type lacks a reviewed lowering", "E_HIA_PROGRAM_PROFILE")
+        alignment = 4 if self.machine_plan is None else self.machine_plan["function_alignment"]
         for fn in self.ordered_functions():
             self.align_function()
             _Function(self, fn, self.indices[fn["name"]]).render()
@@ -620,7 +621,9 @@ class _Emitter:
         if not 1 <= len(self.exports) <= 128:
             _reject("between 1 and 128 admitted entrypoints are required")
         text, relocations = self.c.finalize()
-        return text, write_elf_object(text, self.symbols, relocations)
+        return text, write_elf_object(text, self.symbols, relocations,
+                                      text_alignment=max(16, alignment))
+
 
     def layout(self, text, obj, core_sha256, plan_sha256):
         """Describe actual final text coordinates, including synthetic gaps.
@@ -697,16 +700,47 @@ class _Emitter:
             "linked_or_loaded_addresses": False})
 
 
-def _reject_native_helper_selections():
+_OWNED_LAYOUT_SCHEMA = "hepta.hia.agent.aarch64-layout.v1"
+_CAPTURED_LAYOUT_SCHEMA = "hepta.hia.agent.aarch64-machine-plan.v1"
+
+
+def _machine_plan_schema(plan):
+    """Select only an exact schema; never infer a policy from its other fields.
+
+    Unknown input remains a refusal after the original complete Core gate.
+    Only the ABI-bound layout schema may select the existing HIA policy owner.
+    """
+    if plan is None:
+        return None
+    if type(plan) is dict and type(plan.get("schema")) is str:
+        schema = plan["schema"]
+        if schema in {_OWNED_LAYOUT_SCHEMA, _CAPTURED_LAYOUT_SCHEMA}:
+            return schema
+    return ""
+
+
+def _reject_machine_plan_schema():
+    # Unknown schema belongs to both pre-existing public refusal families.
+    # This joins no acceptance sets and does not choose either validator.
+    from .hia_machine_plan import MachinePlanRejected
+    from .hia_machine_plan_aarch64 import AArch64MachinePlanRejected
+    class SchemaRejected(MachinePlanRejected, AArch64MachinePlanRejected):
+        pass
+    raise SchemaRejected("E_HIA_MACHINE_PLAN: unknown plan schema")
+
+
+def _reject_native_helper_selections(*, machine_plan=False):
     """Reject unselected native owners before invoking Core admission."""
     import os
     selected = sorted(key for key, value in os.environ.items()
                       if key.startswith("HEPTA_HIA_") and key.endswith("_MANIFEST") and value)
+    if machine_plan and "HEPTA_HIA_MACHINE_PLAN_MANIFEST" in selected:
+        selected.remove("HEPTA_HIA_MACHINE_PLAN_MANIFEST")
     if selected:
         _reject("this hosted profile does not accept native helper selections: " + ", ".join(selected))
 
 
-def _declared_source_identity():
+def _declared_source_identity(*, machine_plan=False):
     """Identify the current main source closure, not loaded-memory attestation.
 
     This hosted reference profile assumes a trusted fresh Python process.
@@ -715,8 +749,10 @@ def _declared_source_identity():
     """
     from pathlib import Path
     from .hia_core_admission_sources import CORE_ADMISSION_SOURCE_FILES
-    _reject_native_helper_selections()
-    files = sorted(set((*CORE_ADMISSION_SOURCE_FILES,
+    _reject_native_helper_selections(machine_plan=machine_plan)
+    plan_files = ("hia_aarch64_machine_plan.py", "hia_machine_plan.py",
+                  "hia_machine_plan_native.py") if machine_plan else ()
+    files = sorted(set((*CORE_ADMISSION_SOURCE_FILES, *plan_files,
         "hia_machine_aarch64_direct.py", "hia_machine_aarch64_elf.py",
         "hia_machine_plan_aarch64.py",
         "hia_program_aarch64_direct.py", "hia_native_aarch64_byte_abi.py",
@@ -726,9 +762,23 @@ def _declared_source_identity():
                  for name in files)
 
 
-def _implementation_identity():
-    return sha256(json.dumps(dict(_declared_source_identity()),
-        sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+def _plan_owner_identity(selected):
+    if not selected:
+        return None
+    from .hia_machine_plan import native_implementation_identity
+    return native_implementation_identity()
+
+
+def _custody_digest(source_identity, plan_owner):
+    raw = json.dumps(dict(source_identity), sort_keys=True, separators=(",", ":")).encode()
+    if plan_owner is not None:
+        raw += b"\0aarch64-machine-plan\0" + plan_owner
+    return sha256(raw).hexdigest()
+
+
+def _implementation_identity(*, machine_plan=False):
+    return _custody_digest(_declared_source_identity(machine_plan=machine_plan),
+                           _plan_owner_identity(machine_plan))
 
 
 def emit_program_aarch64_direct(program, *, target=TARGET, machine_plan=None,
@@ -743,19 +793,28 @@ def emit_program_aarch64_direct(program, *, target=TARGET, machine_plan=None,
         _reject("an immutable VerifiedProgram is required")
     if program.structured_bytes is not None:
         _reject("this profile requires explicit primitive Core; nominal lowering is a separate owner")
-    source_identity = _declared_source_identity()
-    before = sha256(json.dumps(dict(source_identity), sort_keys=True,
-                              separators=(",", ":")).encode()).hexdigest()
+    schema = _machine_plan_schema(machine_plan)
+    owned_plan = schema == _OWNED_LAYOUT_SCHEMA
+    source_identity = _declared_source_identity(machine_plan=owned_plan)
+    plan_owner = _plan_owner_identity(owned_plan)
+    before = _custody_digest(source_identity, plan_owner)
     checked = verify_program(program)
     if (checked.canonical_bytes != program.canonical_bytes
             or checked.input_sha256 != program.input_sha256):
         _reject("verified Core identity changed", "E_HIA_PROGRAM_ORIGIN")
+    if schema == "":
+        _reject_machine_plan_schema()
     plan, plan_bytes, plan_sha256 = None, None, None
-    if machine_plan is not None:
+    if schema == _CAPTURED_LAYOUT_SCHEMA:
         from .hia_machine_plan_aarch64 import validate_plan
         plan, plan_bytes = validate_plan(checked, machine_plan)
         plan_sha256 = sha256(plan_bytes).hexdigest()
     byte_exports = normalize_exports(foreign_buffer_exports, checked)
+    if owned_plan:
+        from .hia_aarch64_machine_plan import validate_aarch64_plan, SCALAR_ABI, BORROWED_ABI
+        plan = validate_aarch64_plan(checked, machine_plan, target=target,
+                                    abi=BORROWED_ABI if byte_exports else SCALAR_ABI)
+        plan_sha256 = sha256(json.dumps(plan, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     emitter = _Emitter(checked.as_dict(), checked.scalar_entrypoints, byte_exports, plan)
     text, obj = emitter.render()
     if len(obj) > MAX_ARTIFACT_BYTES:
@@ -765,8 +824,10 @@ def emit_program_aarch64_direct(program, *, target=TARGET, machine_plan=None,
     if (inventory.get("defined") != frozenset(exports)
             or not inventory.get("undefined", frozenset()) <= IMPORTS):
         _reject("AArch64 object import/export inventory differs from the closed ABI")
-    layout_bytes = None if plan is None else emitter.layout(text, obj, checked.sha256, plan_sha256)
-    if _declared_source_identity() != source_identity:
+    layout_bytes = (emitter.layout(text, obj, checked.sha256, plan_sha256)
+                    if schema == _CAPTURED_LAYOUT_SCHEMA else None)
+    if (_declared_source_identity(machine_plan=owned_plan) != source_identity
+            or _plan_owner_identity(owned_plan) != plan_owner):
         _reject("declared verifier/emitter source changed during emission", "E_HIA_PROGRAM_STALE")
     return HIAProgramAArch64Machine(obj, text, sha256(obj).hexdigest(), checked.sha256,
         before, exports, BYTE_PROFILE if byte_exports else PROFILE, target,
@@ -775,7 +836,8 @@ def emit_program_aarch64_direct(program, *, target=TARGET, machine_plan=None,
         machine_plan_bytes=plan_bytes, machine_layout_bytes=layout_bytes)
 
 
-def compile_program_aarch64_direct(image, *, program, output, kind="object", target=TARGET):
+def compile_program_aarch64_direct(image, *, program, output, kind="object", target=TARGET,
+                                    machine_plan=None):
     """Reverify the exact Core/image and publish a new relocatable A64 object.
 
     This profile does not link or execute an image. Local publication retains
@@ -791,13 +853,25 @@ def compile_program_aarch64_direct(image, *, program, output, kind="object", tar
                 "E_HIA_PROGRAM_TARGET")
     if type(image) is not HIAProgramAArch64Machine or image.target != target:
         _reject("an exact AArch64 machine image is required", "E_HIA_PROGRAM_ORIGIN")
-    plan = None
+    plan, captured = machine_plan, None
     if image.machine_plan_bytes is not None:
-        from .hia_machine_plan_aarch64 import captured_plan
-        plan = captured_plan(image.machine_plan_bytes, image.machine_plan_sha256)
+        from .hia_machine_plan_aarch64 import captured_plan, require
+        captured = captured_plan(image.machine_plan_bytes, image.machine_plan_sha256)
+        require(_machine_plan_schema(captured) == _CAPTURED_LAYOUT_SCHEMA,
+                "captured image requires the independent full-layout schema")
+        if plan is None:
+            plan = captured
+        else:
+            require(_machine_plan_schema(plan) == _CAPTURED_LAYOUT_SCHEMA,
+                    "explicit plan and captured image select different policies")
     if image != emit_program_aarch64_direct(program, target=target, machine_plan=plan,
                                           foreign_buffer_exports=image.foreign_buffer_exports):
         _reject("machine image differs from independently reverified Core", "E_HIA_PROGRAM_ORIGIN")
+    # The equality above binds any explicit argument. The receipt uses only the
+    # immutable image's detached plan, never a subsequently mutable caller dict.
+    if captured is not None:
+        plan = captured
+    owned_plan = _machine_plan_schema(plan) == _OWNED_LAYOUT_SCHEMA
     destination = Path(os.path.abspath(output))
     if (destination.exists() or destination.is_symlink() or not destination.parent.is_dir()
             or destination.parent.resolve() != destination.parent):
@@ -808,7 +882,7 @@ def compile_program_aarch64_direct(image, *, program, output, kind="object", tar
         _reject("AArch64 public ABI inventory changed", "E_HIA_PROGRAM_ORIGIN")
 
     def recheck():
-        if _implementation_identity() != image.implementation_sha256:
+        if _implementation_identity(machine_plan=owned_plan) != image.implementation_sha256:
             _reject("declared verifier/emitter source changed during publication", "E_HIA_PROGRAM_STALE")
 
     with tempfile.TemporaryDirectory(prefix=".hia-aarch64-", dir=destination.parent) as temporary:
@@ -872,6 +946,10 @@ def compile_program_aarch64_direct(image, *, program, output, kind="object", tar
         receipt.update(machine_plan=plan, machine_plan_sha256=image.machine_plan_sha256,
                        machine_plan_preservation_checks=preservation_checks(),
                        machine_layout=json.loads(image.machine_layout_bytes))
+    elif image.machine_plan_sha256 is not None:
+        from .hia_aarch64_machine_plan import preservation_checks
+        receipt.update(machine_plan_sha256=image.machine_plan_sha256,
+                       machine_plan_preservation_checks=preservation_checks(plan))
     return receipt
 
 
@@ -882,11 +960,12 @@ def build_program_aarch64_direct(document, output, *, kind="object", target=TARG
     if target != TARGET or kind != "object":
         _reject("direct AArch64 publication requires --kind object and the Linux AArch64 target",
                 "E_HIA_PROGRAM_TARGET")
-    _reject_native_helper_selections()
+    schema = _machine_plan_schema(machine_plan)
+    _reject_native_helper_selections(machine_plan=schema == _OWNED_LAYOUT_SCHEMA)
     from .hia_program import verify_program
     program = verify_program(document)
-    image = emit_program_aarch64_direct(program, target=target,
-                                       foreign_buffer_exports=foreign_buffer_exports,
-                                       machine_plan=machine_plan)
-    return compile_program_aarch64_direct(image, program=program, output=output, kind=kind, target=target)
+    image = emit_program_aarch64_direct(program, target=target, machine_plan=machine_plan,
+                                       foreign_buffer_exports=foreign_buffer_exports)
+    return compile_program_aarch64_direct(image, program=program, output=output, kind=kind, target=target,
+                                         machine_plan=machine_plan if schema == _OWNED_LAYOUT_SCHEMA else None)
 

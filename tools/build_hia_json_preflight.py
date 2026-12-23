@@ -85,6 +85,7 @@ def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflig
                   'borrowed-cfg-module-linker': ('borrowed_cfg_module_linker', 'borrowed-cfg-module-linker'),
                   'candidate-budget': ('candidate_budget', 'candidate-budget'),
                   'agent-journal': ('agent_journal', 'agent-journal'),
+                  'agent-describe': ('agent_describe', 'agent-describe'),
                   'execution-budget': ('execution_budget', 'execution-budget'),
                   'retirement-state': ('retirement_state', 'retirement-state'),
                   'worker-request': ('worker_request', 'worker-request'),

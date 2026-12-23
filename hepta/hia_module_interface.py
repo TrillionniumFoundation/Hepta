@@ -78,6 +78,7 @@ def _targets(targets):
 
 def module_interface_profile():
     """Describe this explicit API; discovery never admits an interface or image."""
+    from .hia_module_package_resolution import module_package_profile
     return {
         "profile": "hia.module-interface.native-graph.v1",
         "interface_schema": INTERFACE_SCHEMA, "workspace_schema": WORKSPACE_SCHEMA,
@@ -107,11 +108,14 @@ def module_interface_profile():
             "generated_assembly_spans": True, "machine_locations": True,
             "location_domain": "ELF64 ET_REL section and object file offsets",
             "loaded_addresses": False, "mapping_grants_admission": False,
+            "MCP_available": False,
         },
         "build_backend": "native", "kinds": ["object", "shared"],
         "native_graph_required": True, "whole_linked_core_admission_required": True,
         "hosted_contract_comparison": True, "nominal_type_linking": False,
-        "package_filesystem_resolution": False, "MCP_available": True,
+        "package_filesystem_resolution": True,
+        "local_package_resolution": module_package_profile(),
+        "MCP_available": True,
         "MCP_import": {
             "format": "module-workspace-json.v1",
             "producer_profile": "hepta.hia.agent.typed-scalar-workspace-elf.v1",

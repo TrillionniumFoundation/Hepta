@@ -61,7 +61,9 @@ Numeric guards cannot prove pointer provenance or physical liveness.
 
 The producer re-verifies the exact immutable Core and checks declared verifier,
 emitter and publication source hashes before/after construction and publication.
-Nonempty native-helper manifest selections are rejected. The source scope is
+The default hosted selection rejects nonempty native-helper manifests. The
+separate native policy-owner selection for the original layout schema is
+described below. The source scope is
 `main-declared-source-bytes.v1`: a trusted fresh CPython process and the
 relationship between loaded code and source files remain assumptions.
 These hashes are not a proof of Python/checker soundness, ISA refinement,
@@ -120,6 +122,28 @@ superiority, termination, whole-language safety or all-input backend refinement.
 Physical Mac and Android scalar qualifiers keep their own exact source/device
 binding and original acceptance budgets.
 ## Explicit AArch64 layout plans
+
+Two explicit layout schemas are available. Dispatch uses the exact `schema`
+field, and each schema retains its own validator and ownership contract.
+
+| Schema | ABI and block map | Admission owner | Publication |
+| --- | --- | --- | --- |
+| `hepta.hia.agent.aarch64-layout.v1` | Explicit scalar or borrowed-byte ABI; omitted block maps retain Core order | Hosted validation or the separately selected native HIA layout owner | Supply the matching plan explicitly |
+| `hepta.hia.agent.aarch64-machine-plan.v1` | Backend ABI selection; a complete block map for every function | Hosted validation | Uses the image's detached canonical plan when omitted |
+
+The first schema is specified in
+[HIA_AARCH64_MACHINE_PLANS_V1.md](HIA_AARCH64_MACHINE_PLANS_V1.md). Its selected
+HIA owner validates layout policy; the instruction emitter remains hosted
+Python. The second schema is specified below. Unknown schemas are rejected
+without retrying another schema. Neither route accepts fields from the other
+schema. Discovery exposes both `schema_profiles` while preserving the original
+singular compatibility descriptor.
+
+For both schemas, ELF `.text` alignment is at least 16 bytes and at least the
+requested function alignment. The independent interoperability gate links each
+plan after a four-byte prefix with an actual AArch64 relocatable linker and
+checks resulting function addresses for alignments 4, 16, 32 and 64. Those
+linker observations do not execute target instructions or qualify a device.
 
 The existing Python object API also accepts the independent
 `hepta.hia.agent.aarch64-machine-plan.v1` schema through its `machine_plan`

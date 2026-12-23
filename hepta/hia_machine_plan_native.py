@@ -49,6 +49,8 @@ MESSAGES = {
     19: 'caller-clobbered value registers require a leaf opcode whitelist; no calls, swap or allocation/bulk helpers',
     20: 'leaf registers require scalar/borrowed parameters and scalar returns',
     21: 'register assignment requires an existing integer or boolean SSA value',
+    23: 'plan belongs to a different AArch64 target',
+    24: 'plan belongs to a different AArch64 ABI',
 }
 
 
@@ -122,7 +124,7 @@ class _Session:
         if result - 0x80000000 in MESSAGES:
             raise MachinePlanRejected('E_HIA_MACHINE_PLAN: ' + MESSAGES[result - 0x80000000])
         if result not in (1, 3, 4, 6, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18,
-                          25, 26, 27, 28, 30, 31, 99, 118, 119):
+                          25, 26, 27, 28, 30, 31, 32, 99, 118, 119):
             raise RuntimeError('native machine-plan protocol/ABI refusal: ' + hex(result))
         return result
 
@@ -176,6 +178,31 @@ class NativeMachinePlan(NativeHiaJsonImage):
                 session.expect(session.step(5), 99)
             else:
                 session.expect(action, 99)
+            return frozen
+
+    def validate_aarch64(self, checked, plan, *, target, abi):
+        """Transport exact bindings; the HIA image decides the finite policy."""
+        from hepta.hia_program import HIAProgramRejected, _decode
+        with _Session(self) as session:
+            session.expect(session.step(0, b'', 2, _kind(plan)), 1)
+            try:
+                frozen, _ = _decode(plan)
+            except HIAProgramRejected as exc:
+                try:
+                    session.step(2)
+                except ValueError as translated:
+                    raise translated from exc
+                raise RuntimeError('native machine-plan failed to reject a failed capture')
+            wire = transport(frozen)
+            session.grow(8192 + len(wire) + 16384)
+            session.expect(session.step(1, wire), 3)
+            core_identity = transport(checked.sha256)
+            session.grow(session.word(104) + len(core_identity) + 16384)
+            session.expect(session.step(3, core_identity), 32)
+            bindings = transport([target, abi])
+            session.grow(session.word(104) + len(bindings) + 16384)
+            session.expect(session.step(32, bindings), 4)
+            session.expect(session.program(checked), 99)
             return frozen
 
     def witness(self, checked, assignments, *, allow_leaf_registers=False):

@@ -204,6 +204,62 @@ class RetainedGitEvidenceTests(unittest.TestCase):
         self.assertEqual(objects(), before)
 
 
+    def test_metadata_command_unavailable_keeps_all_rows_without_requesting_payload(self):
+        from unittest.mock import patch
+
+        run = evidence._git_output
+        commands = []
+
+        def unavailable(root, args, limit, input_bytes=None):
+            commands.append(args)
+            if args == ["cat-file", "--batch-check"]:
+                raise evidence._GitCommandUnavailable("bounded Git metadata command unavailable")
+            return run(root, args, limit, input_bytes)
+
+        with patch.object(evidence, "_git_output", side_effect=unavailable):
+            result = evidence.verify_git_rows(self.root, self.rows, self.first)
+        self.assertFalse(result["passed"])
+        self.assertEqual(result["files_checked"], 2)
+        self.assertEqual(result["bytes_checked"], 0)
+        self.assertEqual(result["failures"], [
+            {"path": row["path"], "reason": "Historical Git blob metadata is unavailable"}
+            for row in self.rows])
+        self.assertNotIn(["cat-file", "--batch"], commands)
+
+    def test_metadata_bounds_deadline_and_payload_errors_still_raise(self):
+        from unittest.mock import patch
+
+        run = evidence._git_output
+        failures = [
+            (["cat-file", "--batch-check"], ValueError("Git evidence output exceeds its admitted byte bound")),
+            (["cat-file", "--batch-check"], ValueError("Git evidence command exceeded its deadline")),
+            (["cat-file", "--batch-check"], subprocess.TimeoutExpired(["git", "cat-file"], 30)),
+            (["cat-file", "--batch"], evidence._GitCommandUnavailable("payload unavailable")),
+        ]
+        for failing_command, error in failures:
+            commands = []
+
+            def fail_at_stage(root, args, limit, input_bytes=None):
+                commands.append(args)
+                if args == failing_command:
+                    raise error
+                return run(root, args, limit, input_bytes)
+
+            with self.subTest(command=failing_command, error=type(error).__name__):
+                with patch.object(evidence, "_git_output", side_effect=fail_at_stage):
+                    with self.assertRaises(type(error)) as raised:
+                        evidence.verify_git_rows(self.root, self.rows, self.first)
+                self.assertIs(raised.exception, error)
+                if failing_command == ["cat-file", "--batch-check"]:
+                    self.assertNotIn(["cat-file", "--batch"], commands)
+
+    def test_actual_git_nonzero_is_distinct_from_output_overflow(self):
+        with self.assertRaises(evidence._GitCommandUnavailable):
+            evidence._git_output(self.root, ["cat-file", "--unknown-evidence-test-option"], 128)
+        with self.assertRaises(ValueError) as raised:
+            evidence._git_output(self.root, ["rev-parse", "HEAD"], 0)
+        self.assertIs(type(raised.exception), ValueError)
+        self.assertIn("byte bound", str(raised.exception))
 
 
 if __name__ == "__main__":
