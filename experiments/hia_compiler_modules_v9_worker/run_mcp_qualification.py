@@ -835,6 +835,29 @@ def main(argv=None):
             report['subjects'][label]['import_result'] = imported
         return candidate, artifact
 
+    def complete_resource_export_refusal(subject_session, document):
+        """Keep the original type control within the subject's frozen context."""
+        borrowed_document = deepcopy(document)
+        borrowed_document['exports'] = ['f0']
+        require(borrowed_document['functions'] == document['functions'],
+                'f0 ABI control changed any complete compiler function body')
+        borrowed_bytes = wire(borrowed_document)
+        borrowed_artifact = capture_source(subject_session, 'complete-borrowed-export', borrowed_bytes)
+        borrowed_arguments = subject_session.arguments(change={
+            'kind': 'import', 'format': 'core-json', 'source': borrowed_artifact})
+        refused = client.call('hia_candidate', borrowed_arguments, expected_status='rejected')
+        require(refused['error']['code'] == 'E_HIA_TYPE'
+                and refused['error']['phase'] == 'core_verification'
+                and refused['error']['message'] == 'E_HIA_TYPE: public exports cannot carry resource descriptors'
+                and 'result' not in refused,
+                'complete f0 export was not refused at the original Core import boundary')
+        keep_worker('complete-borrowed-export-refusal', deepcopy(client.records[-1]))
+        return {
+            'source_artifact': borrowed_artifact, 'source_sha256': sha256(borrowed_bytes).hexdigest(),
+            'all_original_function_bodies_retained': True, 'candidate_created': False,
+            'core_admitted': False, 'emit_attempted': False, 'refusal': refused,
+            'compiler_entry_f0_external_abi_qualified': False}
+
     def emit_subject(label, checked, workload, source_observation, *, original_object_label=None):
         session = Session(client, prefix='current-v9-module-mcp/' + label + '/' + args.expected_hepta_source[:12])
         require(session.manifest['installation'] == pins,
@@ -865,6 +888,11 @@ def main(argv=None):
                 'subject must retain the original default context budget')
         observed['context_creation'] = frozen
         observed['context_budget'] = context_manifest['budget']
+        if label == 'complete':
+            # This independent type refusal needs the original live context.
+            # Full artifact paging below is retained and never renews its budget.
+            observed['borrowed_export_control'] = complete_resource_export_refusal(session, document)
+            report['checks']['complete_f0_resource_export_refused_by_original_core'] = True
         candidate, artifact = capture_candidate(session, label, core_bytes)
         observed.update(candidate=candidate, source_artifact=artifact,
                         original_core_bytes_retained=True)
@@ -1221,30 +1249,6 @@ def main(argv=None):
              'context_helper_vm_steps': context_oracle['steps'], 'workload_is_context_only': True,
              'compiler_entry_f0_exported': False, 'full_compiler_target_execution_claimed': False,
              'generated_object_invocations': 0})
-        complete = subjects['complete']
-        complete_session = complete['session']
-        borrowed_document = deepcopy(complete['checked'].as_dict())
-        borrowed_document['exports'] = ['f0']
-        require(borrowed_document['functions'] == complete_document['functions'],
-                'f0 ABI control changed any complete compiler function body')
-        borrowed_bytes = wire(borrowed_document)
-        borrowed_artifact = capture_source(complete_session, 'complete-borrowed-export', borrowed_bytes)
-        borrowed_arguments = complete_session.arguments(change={
-            'kind': 'import', 'format': 'core-json', 'source': borrowed_artifact})
-        refused = client.call('hia_candidate', borrowed_arguments, expected_status='rejected')
-        require(refused['error']['code'] == 'E_HIA_TYPE'
-                and refused['error']['phase'] == 'core_verification'
-                and refused['error']['message'] == 'E_HIA_TYPE: public exports cannot carry resource descriptors'
-                and 'result' not in refused,
-                'complete f0 export was not refused at the original Core import boundary')
-        keep_worker('complete-borrowed-export-refusal', deepcopy(client.records[-1]))
-        report['subjects']['complete']['borrowed_export_control'] = {
-            'source_artifact': borrowed_artifact, 'source_sha256': sha256(borrowed_bytes).hexdigest(),
-            'all_original_function_bodies_retained': True, 'candidate_created': False,
-            'core_admitted': False, 'emit_attempted': False, 'refusal': refused,
-            'compiler_entry_f0_external_abi_qualified': False}
-        report['checks']['complete_f0_resource_export_refused_by_original_core'] = True
-
         report['checks']['both_complete_original_subjects_use_path_capture'] = True
         original_jobs = helper.job_ids(transport, journal)
         close_transport()

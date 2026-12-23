@@ -222,6 +222,15 @@ class CompletePipelineAgentSourceTests(unittest.TestCase):
                 self.assertEqual(formats, {"type": "string", "enum": [
                     *assembly_formats, "core-json", "core-workspace-json.v1", "module-workspace-json.v1"]})
                 historical = deepcopy(schemas)
+                # The keyed discovery extension adds only this optional input.
+                # Check it completely before applying the original historical hash.
+                describe = historical["hia_describe"]
+                self.assertNotIn("observation_key", describe.get("required", ()))
+                self.assertEqual(describe["properties"].pop("observation_key"), {
+                    "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,191}$",
+                    "description": "One explicit read-only observation. ASCII identifier, "
+                                   "1-192 characters; no whitespace. Reuse only for an identical retry.",
+                })
                 historical["hia_candidate"]["properties"]["change"]["oneOf"][0]["properties"]["format"]["enum"].remove(
                     "hia-asm.v2")
                 historical["hia_candidate"]["properties"]["change"]["oneOf"][0]["properties"]["format"]["enum"].remove(

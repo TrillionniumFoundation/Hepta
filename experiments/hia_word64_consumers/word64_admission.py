@@ -25,6 +25,8 @@ SOURCE_FILES = (
     "run_word64_consumer.py", "verify_word64_selfhost.py", "test_word64_consumers.py", "word64_admission.py",
     "word64_consumer_partition.py", "word64_partition_binding.py", "word64_pipeline.py",
     "word64_products.py", "word64_workspace_protocol.py", "word64_workspace_sources.json",
+    "word64_effect_cases.py", "word64_unsigned_cases.py", "word64_type_child.py",
+    "qualify_word64_effects.py", "qualify_word64_custody.py", "word64_custody_child.py",
     SOURCE_NAME, METADATA_NAME,
 )
 EXTRA_BINDINGS = ("word64_driver_source_map_sha256", "current_g3_selection_sha256",

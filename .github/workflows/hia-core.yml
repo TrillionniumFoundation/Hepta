@@ -218,6 +218,8 @@ jobs:
               'tests.test_hia_agent_entry',
               'tests.test_hia_agent_slot_observation',
               'tests.test_hia_agent_slot_status.SlotStatusSourceTests',
+              'tests.test_hia_agent_describe_native.AgentDescribeSourceTests',
+              'tests.test_hia_agent_describe_native.AgentDescribeCustodyTests',
               'tests.test_hia_slot_result_native.SlotResultSourceTests',
               'tests.test_hia_slot_result_catalog',
               'tests.test_hia_agent_selfhost_producer.CompilerProducerConfigurationTests',
@@ -350,6 +352,64 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests
       - name: Native scalar-record source export controls in an isolated process
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_scalar_record_pipeline_source.ScalarRecordPipelineSourceTests
+  word64-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Install the original mechanical target adapter prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y binutils gcc
+      - name: Complete word64 effects, narrow types and resource-edge matrix
+        run: >-
+          python -I -B experiments/hia_word64_consumers/qualify_word64_effects.py
+          --compiler-root "$GITHUB_WORKSPACE"
+          --output "$RUNNER_TEMP/hia-word64-effects"
+      - name: Complete actual target RX custody controls
+        run: >-
+          python -I -B experiments/hia_word64_consumers/qualify_word64_custody.py
+          --compiler-root "$GITHUB_WORKSPACE"
+          --component-report "$RUNNER_TEMP/hia-word64-effects/report.json"
+          --output "$RUNNER_TEMP/hia-word64-custody"
+      - name: Require every original matrix entry and custody control
+        run: |
+          python -B - <<'PYWORD64'
+          import json
+          import os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"])
+          matrix = json.loads((root / "hia-word64-effects/report.json").read_bytes())
+          custody = json.loads((root / "hia-word64-custody/report.json").read_bytes())
+          assert matrix["status"] == "WORD64_NATIVE_EFFECT_AND_TYPE_CONTROLS_PASSED"
+          assert matrix["source_unchanged"] is True
+          assert len(matrix["native_calls"]) == 191
+          assert len(matrix["checks"]) == 142 and all(row["passed"] is True for row in matrix["checks"])
+          assert sum(row["legacy_object_bytes_equal"] for row in matrix["checks"]) == 18
+          assert len(matrix["target_groups"]) == 27 and matrix["target_entries"] == 1378
+          assert all(row["passed"] is True for row in matrix["target_groups"])
+          assert custody["status"] == "WORD64_NATIVE_CUSTODY_CONTROLS_PASSED"
+          assert custody["source_and_inputs_unchanged"] is True
+          assert len(custody["checks"]) == 18 and all(row["status"] == "PASS" for row in custody["checks"])
+          assert custody["target_entries"] == 0
+          PYWORD64
+      - name: Preserve original word64 matrix and custody evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-word64-native-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/hia-word64-effects/
+            ${{ runner.temp }}/hia-word64-custody/
+
   native:
     runs-on: ubuntu-24.04
     env:
@@ -1470,6 +1530,11 @@ jobs:
         env:
           HEPTA_HIA_SLOT_STATUS_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_SLOT_STATUS_EVIDENCE: ${{ runner.temp }}/hia-slot-result
+      - name: Native describe body and original Worker restart replay
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_describe_worker_native.AgentDescribeNativeTests
+        env:
+          HEPTA_HIA_AGENT_DESCRIBE_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_AGENT_DESCRIBE_EVIDENCE: ${{ runner.temp }}/hia-agent-describe
       - name: Native slot versions leases and original Agent transactions
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_slot_ledger_native tests.test_hia_slot_ledger_native_integration
         env:

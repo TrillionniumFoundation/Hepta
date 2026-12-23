@@ -8,12 +8,21 @@
   },
   "all_input_machine_refinement_proved": false,
   "all_input_termination_proved": false,
+  "arbitrary_resource_phi_supported": false,
+  "blocks_may_discard_the_single_readbuf": true,
+  "bool_comparison_profile_unchanged": true,
   "changed_functions": {
     "borrowed_store_instruction": "f34",
     "compile": "f0",
+    "module_frame": "f4",
+    "module_function": "f7",
     "module_instruction": "f12",
-    "module_value_operation": "f22"
+    "module_value_operation": "f22",
+    "resource_block": "f29",
+    "resource_edge": "f30",
+    "signature_resources": "f24"
   },
+  "comparison_opcode_sequence_changed": false,
   "complete_width_checked_before_address_and_access": true,
   "counts": {
     "blocks": 1110,
@@ -21,9 +30,16 @@
     "max_block_params": 16,
     "max_function_blocks": 64,
     "max_function_ssa": 894,
-    "ops": 6063
+    "ops": 6053
   },
   "default_profile_changed": false,
+  "discarded_readbuf_reintroduction_refused": true,
+  "internal_effect_subsets_admitted": true,
+  "internal_effects": [
+    "read",
+    "write",
+    "trap"
+  ],
   "limits": {
     "blocks": 1536,
     "functions": 128,
@@ -32,8 +48,10 @@
     "max_function_ssa": 2048,
     "ops": 8192
   },
+  "mutable_block_resources_required_in_original_order": true,
   "native_calls": 0,
   "native_stack_page_probe_bytes": 4096,
+  "operation_and_callee_effect_inclusion_checks_retained": true,
   "profile": "hia.explicit-recursive-bool-word64-object.v1",
   "public_entry_parameters": [
     "readbuf",
@@ -43,17 +61,24 @@
   "public_entry_returns": [
     "u32"
   ],
+  "public_export_full_effect_mask_retained": true,
   "recursive_CALL_frame_storage_and_relocation_changed": false,
   "recursive_bool_owner_source_sha256": "61a5c75bf41033c446f92a40287138d1b9a297c6c6157e8cce132a308ee58c58",
   "resource_origin_duplicate_alias_and_exact_type_checks_retained": true,
   "schema": "hepta.audit.explicit-recursive-bool-word64-object-source.v1",
   "schema_state_offset": 1048568,
-  "source_bytes": 344485,
-  "source_sha256": "8a1fa7574fc6da1ea7dd8184dc93615d2854277ea7eae04df3b4e94ef88e7083",
+  "source_bytes": 344256,
+  "source_sha256": "d65ae2f7986a52ad1e0ee4e7e07c705475209ac2e0834e2e3b3b361ddd561c75",
   "stack_probe_implementation_changed": false,
   "target_CFG_or_operations_changed": false,
   "target_executions": 0,
   "target_helpers_or_frames_added": false,
+  "unsigned_comparison_types": [
+    "u64",
+    "usize",
+    "u32",
+    "u8"
+  ],
   "word_operations": [
     "buffer.load.u64.le",
     "buffer.load.u64.be",

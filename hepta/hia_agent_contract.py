@@ -62,6 +62,7 @@ NATIVE_SOURCE_FILES = (
     'examples/hia_bootstrap/candidate_budget.hepta',
     'examples/hia_bootstrap/slot_ledger.hepta',
     'examples/hia_bootstrap/slot_status_result.hepta',
+    'examples/hia_bootstrap/agent_describe.hepta',
     'examples/hia_bootstrap/nominal_json.hepta',
     'examples/hia_bootstrap/agent_journal.hepta',
     'examples/hia_bootstrap/execution_budget.hepta',

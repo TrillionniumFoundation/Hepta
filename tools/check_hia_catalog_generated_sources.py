@@ -24,8 +24,11 @@ def generated_sources():
     from tools import generate_hia_mcp_service as service
     from tools import generate_hia_mcp_service_bootstrap as bootstrap
     from tools import generate_hia_slot_result as slot
+    from tools import generate_hia_agent_describe as describe
 
     sources = {
+        "examples/hia_bootstrap/agent_describe.hepta":
+            render_assembly(describe.document()),
         "examples/hia_bootstrap/agent_journal.hepta":
             render_assembly(journal.document()),
         "examples/hia_bootstrap/slot_status_result.hepta":

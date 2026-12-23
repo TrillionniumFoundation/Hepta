@@ -304,6 +304,8 @@ class HIAAgentService:
         from .hia_candidate_budget_native import selected_candidate_budget, NativeCandidateBudgetStore
         from .hia_slot_ledger_native import selected_slot_ledger, NativeSlotLedgerStore
         from .hia_slot_result_native import selected_slot_result
+        from .hia_agent_describe_native import selected_agent_describe
+        self._agent_describe = selected_agent_describe()
         self._slot_result = selected_slot_result()
         candidate_budget_image = selected_candidate_budget()
         slot_ledger_image = selected_slot_ledger()
@@ -1397,6 +1399,15 @@ class HIAAgentService:
         return max(0, (deadline - time.time_ns()) // 1_000_000)
 
     def _hia_describe(self, args):
+        from .hia_agent_describe_native import selected_agent_describe
+        current = selected_agent_describe()
+        if current is not self._agent_describe:
+            reject("E_HIA_PROFILE", "native discovery owner changed during this service")
+        if current is not None:
+            return current.describe(self, args)
+        return self._reference_hia_describe(args)
+
+    def _reference_hia_describe(self, args):
         from .hia_opcodes import opcode_catalog
         if "cursor" in args:
             reject("E_HIA_CURSOR", "discovery has no further page for this bounded manifest")

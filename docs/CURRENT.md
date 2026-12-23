@@ -22,74 +22,126 @@ journal, slot-result and MCP authors in dependency order, refreshes the complete
 author source manifest and SUPPORT, and finishes with the unchanged `make source`
 checks. Native and installed-package qualification remain separate gates.
 
-The latest complete local native baseline is Hepta
-[`29392daefa5f2d95afc403a82910771b778d4604`](https://github.com/TrillionniumFoundation/Hepta/commit/29392daefa5f2d95afc403a82910771b778d4604),
-tree `f0db67661596779fcf859e49917735faa0f91db8`. Its retained outcomes are:
+## Integrated native-owner paths
 
-| Exact-baseline gate | Completed observation |
+The word64 compiler now admits the existing read/write/trap subsets on internal
+functions, normalized same-type unsigned comparisons, and loss of the unique
+readonly capability at checked CFG edges. The public resource entry and mutable
+origins retain their original checks. Its independent CI job runs all 191
+compiler invocations, 142 admission cases, 18 legacy object comparisons and
+1,378 target calls, followed by 18 complete RX custody controls. See the
+[word64 component contract](../experiments/hia_word64_consumers/README.md).
+
+The explicit [native describe owner](HIA_AGENT_DESCRIBE_NATIVE.md) constructs
+the six discovery sections in HIA through two bounded entries. The original
+opcode catalog and SQLite profile store remain named foreign operations.
+The complete source has 89 functions, 1,512 blocks and 6,672 instructions under
+the unchanged 128/1,536/8,192 limits. Unknown schema strings preserve the
+original catalog refusal; issued profile results remain in the nine-language
+domain. Selection requires matching native request, journal, report and wire
+owners. Its five actual stdio tests require a fresh matching cold result.
+
+The [Android static scalar execution owner](HIA_ANDROID_STATIC_SCALAR_EXECUTION.md)
+connects a supplied final ELF to fresh host-side proof and a separately owned
+Android READY/GO/DONE exchange. It binds the actual sealed descriptor, entry,
+complete mapped RX pages and private caller stack. Its explicit Android
+profile requires six seals and has the finite scalar scope declared in that
+contract. New combined-source cold, source, proof, native and installed-pair
+results are recorded separately from the earlier execution pair below.
+
+## Recorded exact-source qualifications
+
+The latest separately recorded local execution pair is Hepta
+[`0ec7ba19b8edb4fa73a63ab4729646efdf9bb942`](https://github.com/TrillionniumFoundation/Hepta/commit/0ec7ba19b8edb4fa73a63ab4729646efdf9bb942),
+tree `92c9a1d475664226c6f10a52e23536f08b03f609`, and Runtime
+[`623d0bb2ac525790d7bd53692188a55f0675b810`](https://github.com/TrillionniumFoundation/hepta-runtime/commit/623d0bb2ac525790d7bd53692188a55f0675b810),
+tree `df85839010ab0aa2bc0e2067805785f9235ecb9a`. Each result below retains
+its exact source, installed selection, original owner and resource limits.
+
+| Exact-pair gate | Completed observation |
 | --- | --- |
-| Source-only cold replay | Eleven checks completed in 66.821 seconds within the original 180-second limit. |
-| Complete compiler construction | The subject retained 126 functions, 1,520 blocks and 8,057 operations; 11 of the 34 recorded calls used the actual regenerated complete compiler. |
-| Seventh-profile installation | Three separate interruption controls and a fresh three-call installation completed; only the completed installation published its outer manifest. |
+| Source-only cold replay | All eleven checks passed on Linux under the original 180-second plus three-second cleanup bounds. |
+| Complete compiler construction and selected compositions | All six original local native-chain phases completed, including original interruption controls and fresh installation. The complete-object subject retained 126 functions, 1,520 blocks and 8,057 operations. |
 | Seventh-profile ordinary Worker | All 18 checks passed with 75 owned invocations and 73 request/reply pairs. |
 | Original selected native/proof gates | All 90 tests passed with zero skips and unchanged tracked source bytes. |
-| macOS arm64 and Android arm64 scalar objects | Each physical target completed the same 11 programs and 868 cases, including actual linked/loaded function-byte and register observations. |
+| Original Runtime exact-head Rust CI | The `623d0bb` push run completed successfully; its conditional prospective-merge job was skipped. |
+| Default Runtime release package | The original locked default-feature build and independent 134-member package acceptance passed; 86 packaging, client and recovery tests completed with zero skips. |
+| Default twelve-tool actual Rust MCP | All 18 original checks passed in 206.038 seconds, including v2 assembly, native slot status, replay and restart. |
+| Seventh-profile actual Rust MCP/SSH | All 26 original scenarios and two binding checks passed in 885.949 seconds, with 160 public HIA calls and complete cleanup. |
+| Physical macOS/Android borrowed buffers | Both targets completed the same five programs and 23 calls, binding actual function bytes, complete buffers/canaries, stack pointer and retained registers. |
+| Physical macOS scalar objects | All eleven programs and 868 cases matched the original Linux x86-64 and AArch64 fixture results. |
 
-The native-chain index is `native-chain-index-v1/index.json`, SHA-256
-`20771d535e1ea9bdea3d2c6583c45ff384d84761f1ba670064b9ce9e0d87f740`.
-The selected-gate result is
-`original-selected-gates-v1/result.json`, SHA-256
-`21f5153eb8148d3d3e374441a937632ee4ac96b11cba2e53d0d605ca9f295422`.
-These records retain the original owner budgets and source identity. The
-reported elapsed times describe qualification runs, not performance comparisons.
+The local six-phase native-chain index is
+`native-chain-v1/final-index-v1/index.json`, SHA-256
+`cd0dc6bf2677165d95a67bfed33f8988c73d7bbd1c735dd9076ef0d5283c1d32`.
+The default MCP report has SHA-256
+`33e6fcc9d79914aebf55be3073697fae5cfdfb03995387931a2c8a73ae4c856d`;
+its closed compact index is
+`evidence-default12-0ec-623-v1/compact.json`, SHA-256
+`ee85268fd4b23e623419f4a74c806ae14b0199496cc5c54de1e064cb85e15ed0`.
+The seventh-profile report has SHA-256
+`9fb75fd266842f13829b94e93fe20e170ed086c3e5bf27439dcf6694a4123101`;
+its closed compact index is `evidence-seventh-0ec-623-v1/compact.json`,
+SHA-256 `e81eb988f13a06432a4087d6a5ef20975755d5a12f957573453a2981fb079ad5`.
+Both MCP runs used `existing-dev-ssh-v1` and the actual default-feature
+29,343,544-byte Runtime binary, SHA-256
+`b9a1f2264e469c12034eea78fb699e46d6e25b45ce2d9a5d2315652866697301`.
+The reported wall times describe qualification runs, not performance comparisons.
 
-A separate hosted borrowed-buffer qualification is recorded at Hepta
-[`3b4cabac42bcbc3560eaa68094760c06ab2dc926`](https://github.com/TrillionniumFoundation/Hepta/commit/3b4cabac42bcbc3560eaa68094760c06ab2dc926).
-The same five programs and 23 finite calls completed on both physical macOS
-arm64 and Android arm64 targets. Each target ran one observer process containing
-those calls. Observations bind the exact source, emitted/linked/loaded function
-bytes, complete buffers and canaries, stack pointer and retained registers;
-both complete source inventories were unchanged before and after execution.
-The calls include checked extent, null, address-overflow and mutable-alias
-refusals. Live allocations and concurrency discipline remain caller preconditions.
+The `0ec7ba1` [source CI job](https://github.com/TrillionniumFoundation/Hepta/actions/runs/51311352765/job/158511056116)
+failed three historical catalog projection comparisons in its original
+889-test group. The complete-pipeline Agent group was not reached. The merged
+source preserves the old catalog assertions while explicitly projecting the
+new observation-key fields; 69 targeted controls and both generated-contract
+checks passed on integration tree `f311b6d4f352aa57406b3879560054e6c4efa883`.
+The combined source still requires
+its own complete source, cold, proof and native results.
 
-The [borrowed-byte profile](HIA_ARM64_BORROWED_BYTES_V1.md) is an explicit hosted
-API with direct Mach-O/ELF object emission; it is not an installed MCP selector
-or an ARM selfhosting claim. The unified physical receipt
-`ARM64_BORROWED_DUAL_PHYSICAL_3B4CAB.json` has SHA-256
-`f82895c809428fd3391906dbfd575961a4d9db52c4d57a88d8a251281c509891`.
-The original macOS summary has SHA-256
-`eedd31d69ff900c1996582813ba6987d6a67e9007200675ea6eb02c4060a925c`;
-the original Android summary has SHA-256
-`cead687f3765478032847d91bd82f9b5dcc96655d022badc58eb9da5af77765c`.
-These outcomes belong to `3b4cabac`; the integrated source requires fresh
-qualification under its own identity.
+A separate extra keyed-discovery observation exposed a Runtime `623d0bb`
+defect: changing section under the same observation key created another owner
+instead of conflicting. The original 18/28 results above remain separate from
+that failed extra observation. Runtime
+[`16ad34c82ff8cdb3313b5c5cda43f7f9931569a5`](https://github.com/TrillionniumFoundation/hepta-runtime/commit/16ad34c82ff8cdb3313b5c5cda43f7f9931569a5)
+uses the explicit observation key consistently for request preparation, owner
+lookup and frozen reconstruction, while retaining complete payload/profile
+digests. Its actual newly built default binary passed the extra fresh-state
+MCP observer: ten checks, six logical calls, two original owners and three
+normally completed controller sessions. Same-key section/profile changes
+conflicted without creating an owner, and restart returned the original complete
+result. The compact receipt has SHA-256
+`92738e02fb1ef350de5982f15f01920028088627322ea34607a30ead7c470e26`.
+The selected Rust run on `16ad34c` retained a diagnostic-text failure:
+the rejection used `observation_key`, while an original assertion required
+`observation key`. The follow-up
+[`48ffbf579da3324af9bfd76c9dcf015cfd5184f6`](https://github.com/TrillionniumFoundation/hepta-runtime/commit/48ffbf579da3324af9bfd76c9dcf015cfd5184f6)
+retains both spellings in the original rejection text. Its newly built default
+binary passed a separate ten-check keyed MCP run, including two original
+owners and three normally completed controller sessions; the actual report
+SHA-256 is `cea071aeddf7ac67a4cc53b12399d377a0c1ad59130366e69349775e4b9e6f65`.
+Full Rust and new package qualification remain separate. Old payload-keyed
+records are not reinterpreted under the corrected owner identity.
 
-Runtime
-[`46f189be4924a35e783d878195f05c68e3d08aba`](https://github.com/TrillionniumFoundation/hepta-runtime/commit/46f189be4924a35e783d878195f05c68e3d08aba)
-selects that exact baseline. Its 51 original source commands completed 1,552
-tests with zero skips. The actual locked release build and independent
-134-member package acceptance passed. The packaged Rust service then completed
-all 18 default twelve-tool MCP checks, including v2 assembly, native slot
-status, replay and restart. The seventh-profile Rust MCP/SSH/restart gate
-completed all 26 checks, including both complete original subjects, three native
-JSON/Core owners, controller restart and fresh-Worker replay. Both MCP runs used
-`existing-dev-ssh-v1`; the GitHub disposable environment and production activation
-retain their separate gates. The pair index is
-`mcp-pair-29392-46f-index-v1/index.json`, SHA-256
-`bb5b0a083dc43fae48a05e6f997d9161a9dd0138ad76e3f8c3979e4d47e1278d`.
+The physical borrowed-buffer result is
+`DUAL_PHYSICAL_0EC.json`, SHA-256
+`5ef8587fa91beb4b38f4bd8aa7e850d978afe5da891282cc9625b46a219eeb31`.
+The macOS scalar result has SHA-256
+`fa57a0a281d0850b6fa05a8c796b4d00d3504ddf8a37b87a654f3d7ac0937e40`.
+The [borrowed-byte profile](HIA_ARM64_BORROWED_BYTES_V1.md) remains an explicit
+hosted API with direct Mach-O/ELF emission. Live allocations and concurrency
+discipline are caller preconditions; these finite observations do not qualify
+ARM compiler selfhosting, a mobile application lifecycle or another source.
 
-The Agent campaign capture fix at Hepta
-[`44153d4485077d4c6e102d2592ddb6d7db5bc6f2`](https://github.com/TrillionniumFoundation/Hepta/commit/44153d4485077d4c6e102d2592ddb6d7db5bc6f2)
-separates JSON Schema property maps from issued artifact references and checks
-complete reference identity before deduplicating successful reads. Its original
-eight-module control gate passed 222 tests with zero skips, followed by the
-original `make source` gate. The subsequent configured provider process started
-but returned revoked-login errors; no successful model inference or NDU benefit
-was obtained, and token use and cost remain unknown.
-The integrated Hepta source below has changed; its generated contracts, full
-source, cold, selected proof and native-profile gates must complete against
-its own final commit before it becomes a replacement qualification baseline.
+The earlier `29392da` / `46f189b` pair and its original index identity remain
+documented in Git history. Three original durable jobs were read through the
+`623d0bb` controller with unchanged request/launch/exit and output files.
+Missing aggregate evidence was not reconstructed or counted as recovered.
+
+The Agent campaign capture fix separates JSON Schema property maps from issued
+artifact references and checks complete reference identity before deduplicating
+successful reads. Its configured provider process returned revoked-login errors;
+no successful model inference or NDU net benefit was obtained, and token use and
+cost remain unknown. Full Rust CI, each selected profile and production activation
+retain their own completion gates.
 
 ## Language and contract integration — retained upstream observations
 

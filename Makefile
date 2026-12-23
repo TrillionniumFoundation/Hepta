@@ -24,6 +24,7 @@ regenerate-contracts:
 	$(PYTHON) -B -m tools.generate_hia_agent_schema
 	$(PYTHON) -B -m tools.generate_hia_agent_journal
 	$(PYTHON) -B -m tools.generate_hia_slot_result
+	$(PYTHON) -B -m tools.generate_hia_agent_describe
 	$(PYTHON) -B -m tools.generate_hia_mcp_input_diagnostic
 	$(PYTHON) -B -m tools.generate_hia_mcp_service bootstrap
 	$(PYTHON) -B tools/qualify_hia_mcp_author_closure.py --update-contract

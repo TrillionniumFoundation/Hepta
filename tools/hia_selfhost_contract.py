@@ -9,6 +9,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from hepta.hia_assembly_native_profile import native_assembly_frontend_profile
+from hepta.hia_native_helpers import HELPERS as NATIVE_HELPERS
 from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
     MAX_FUNCTIONS, MAX_BLOCKS, MAX_RELOCATIONS, RELOCATION_UPPER_BOUND, CORE_BYTES_UPPER_BOUND)
 from tools.hia_mcp_author_closure import SOURCE_FILES as MCP_AUTHOR_SOURCE_FILES
@@ -175,6 +176,13 @@ SOURCE_FILES = (
     'tools/hia_selfhost_keyword_names.py',
     'tests/test_hia_selfhost_keyword_modules.py',
     'tests/test_hia_selfhost_keyword_delivery.py',
+    'docs/HIA_ANDROID_STATIC_SCALAR_EXECUTION.md',
+    'tools/qualify_hia_android_arm64_static_execution.py',
+    'tools/android_arm64_static_execution_owner.c',
+    'tools/android_arm64_static_execution_owner.S',
+    'tools/android_arm64_static_execution_owner.ld',
+    'tools/hia_arm64_static_execution_wire.h',
+    'tests/test_hia_arm64_static_execution.py',
     'docs/HIA_ARM64_LINKED_FUNCTION_V1.md',
     'tools/check_hia_arm64_linked_function.py',
     'tests/test_hia_arm64_final_image.py',
@@ -500,6 +508,12 @@ SOURCE_FILES = (
     'tests/test_hia_slot_ledger_native.py',
     'tests/test_hia_slot_ledger_native_integration.py',
     'docs/HIA_SLOT_LEDGER_NATIVE.md',
+    'tools/generate_hia_agent_describe.py',
+    'tools/build_hia_agent_describe.py',
+    'examples/hia_bootstrap/agent_describe.hepta',
+    'tests/test_hia_agent_describe_native.py',
+    'tests/test_hia_agent_describe_worker_native.py',
+    'docs/HIA_AGENT_DESCRIBE_NATIVE.md',
     'tools/generate_hia_slot_result.py',
     'tools/build_hia_slot_result.py',
     'examples/hia_bootstrap/slot_status_result.hepta',
@@ -1972,7 +1986,7 @@ def support_contract(root=ROOT):
         'native_worker_helper_bundle': {
             'implementation': 'hepta/hia_native_helpers.py',
             'schema': 'hepta.hia.native-helpers.v1',
-            'supported_single_image_selectors': 25,
+            'supported_single_image_selectors': len(NATIVE_HELPERS),
             'current_journal_schema': 'hepta.hia.agent-journal-native.v2',
             'execution_budget_schema': 'hepta.hia.execution-budget-native.v1',
             'candidate_budget_schema': 'hepta.hia.candidate-budget-native.v1',
@@ -2024,6 +2038,23 @@ def support_contract(root=ROOT):
             'whole_service_and_SQLite_replaced': False,
             'required_test_modules': ['tests.test_hia_agent_slot_status'],
             'support_declaration_is_execution_evidence': False,
+        },
+        'native_agent_describe': {
+            'source': 'examples/hia_bootstrap/agent_describe.hepta',
+            'schema': 'hepta.hia.agent-describe-native.v1',
+            'selection': 'explicit native describe with original request/report/wire/journal owners',
+            'native_policy': ['catalog, cursor, backend and language decision',
+                'issued language profile binding', 'complete ordered discovery result JSON'],
+            'foreign_operations': ['opcode_catalog', 'original AgentStore.profile'],
+            'custody': 'original Store/SQLite and immutable arguments, facts and selected image',
+            'request_replay_owner': 'original native journal; no repeated describe body on replay',
+            'hosted_handler_fallback_allowed': False,
+            'default_native_selection': False,
+            'whole_native_worker_release': False,
+            'all_input_equivalence_proved': False,
+            'support_declaration_is_execution_evidence': False,
+            'required_test_modules': ['tests.test_hia_agent_describe_native',
+                'tests.test_hia_agent_describe_worker_native'],
         },
         'native_slot_result': {
             'source': 'examples/hia_bootstrap/slot_status_result.hepta',

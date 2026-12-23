@@ -18,7 +18,9 @@ PROFILE = "hia.explicit-recursive-bool-word64-object.v1"
 SOURCE_NAME = "word64_sources/object_recursive_bool_word64.hepta"
 METADATA_NAME = "word64_sources/object_recursive_bool_word64.json"
 SCHEMA_STATE = (1 << 20) - 8
-CHANGED = ("compile", "module_instruction", "module_value_operation", "borrowed_store_instruction")
+CHANGED = ("compile", "module_frame", "module_function", "module_instruction",
+           "module_value_operation", "borrowed_store_instruction",
+           "signature_resources", "resource_block", "resource_edge")
 
 
 def original_source(v5, prior):
@@ -32,6 +34,34 @@ def original_source(v5, prior):
 
 
 def extend(source, v5, prior):
+    # The internal module interface admits exactly the existing read/write/trap
+    # subsets, including pure functions. Per-operation and call-site inclusion
+    # checks remain in the complete original emitter; public exports still
+    # require the original three-resource ABI and the full effect mask.
+    for name, old, new in (
+        ("module_frame", "if effects != 14:", "if (effects & 14) != effects:"),
+        ("module_function", "if effects != 14 or borrowed_signature(w, fb, count, rt) != 1:",
+         "if (effects & 14) != effects or borrowed_signature(w, fb, count, rt) != 1:"),
+    ):
+        body = prior.definition(source, name)
+        source = prior.set_definition(source, name, prior.replace_once(body, old, new))
+    # There is at most one readbuf formal. A block may discard it without
+    # inventing an origin or changing the required mutable-capability order.
+    # Absent readbuf slots keep the original all-ones marker; every later
+    # argument/use must still match resource_origin exactly.
+    mandatory = prior.definition(source, "signature_resources")
+    mandatory = prior.replace_once(mandatory, "if t == 6 or t == 7:", "if t == 7:")
+    source = prior.set_definition(source, "signature_resources", mandatory)
+    for name in ("resource_block", "resource_edge"):
+        body = prior.definition(source, name)
+        old = "get(w, fb + 48 + formal * 8) != 6 and get(w, fb + 48 + formal * 8) != 7"
+        body = prior.replace_once(body,
+            "            while formal < get(w, fb + 24) and " + old + ":",
+            "            while formal < get(w, fb + 24) and get(w, fb + 48 + formal * 8) != 7 and (get(w, fb + 48 + formal * 8) != 6 or t == 7):")
+        body = prior.replace_once(body,
+            "    while formal < get(w, fb + 24) and " + old + ":",
+            "    while formal < get(w, fb + 24) and get(w, fb + 48 + formal * 8) != 7:")
+        source = prior.set_definition(source, name, body)
     words = v5.base.W
     load_le, load_be = words["buffer.load.u64.le"], words["buffer.load.u64.be"]
     store_le, store_be = words["buffer.store.u64.le"], words["buffer.store.u64.be"]
@@ -62,6 +92,11 @@ def extend(source, v5, prior):
         return module_word_memory(o, w, op, a, b, 0)
 """
     operation = prior.replace_once(operation, anchor, load + anchor)
+    # The existing CMP/unsigned-SETcc sequence also applies to the normalized
+    # unsigned usize/u32/u8 lanes. Match types exactly; bool remains EQ/NE only.
+    operation = prior.replace_once(operation,
+        f"if at != 1 and (at != 5 or (op != {words['compare.eq']} and op != {words['compare.ne']})):",
+        f"if (at < 1 or at > 4) and (at != 5 or (op != {words['compare.eq']} and op != {words['compare.ne']})):")
     source = prior.set_definition(source, "module_value_operation", operation)
     store = prior.definition(source, "borrowed_store_instruction")
     store = prior.replace_once(store,
@@ -151,6 +186,17 @@ def document():
         "complete_width_checked_before_address_and_access": True,
         "target_helpers_or_frames_added": False, "target_CFG_or_operations_changed": False,
         "resource_origin_duplicate_alias_and_exact_type_checks_retained": True,
+        "internal_effects": ["read", "write", "trap"],
+        "internal_effect_subsets_admitted": True,
+        "operation_and_callee_effect_inclusion_checks_retained": True,
+        "public_export_full_effect_mask_retained": True,
+        "unsigned_comparison_types": ["u64", "usize", "u32", "u8"],
+        "comparison_opcode_sequence_changed": False,
+        "bool_comparison_profile_unchanged": True,
+        "blocks_may_discard_the_single_readbuf": True,
+        "mutable_block_resources_required_in_original_order": True,
+        "discarded_readbuf_reintroduction_refused": True,
+        "arbitrary_resource_phi_supported": False,
         "recursive_CALL_frame_storage_and_relocation_changed": False,
         "native_stack_page_probe_bytes": 4096, "stack_probe_implementation_changed": False,
         "public_entry_parameters": ["readbuf", "mutbuf", "mutbuf"], "public_entry_returns": ["u32"],
