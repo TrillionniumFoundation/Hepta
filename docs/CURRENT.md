@@ -139,21 +139,18 @@ service.
 
 ### Compiler capacity and actual module behavior
 
-The current classic and keyword semantic sources both declare primitive Core
-v9. Actual assembly and whole-Core admission give the following counts:
+<!-- BEGIN GENERATED HIA COMPILER CAPACITY -->
+This source inventory is generated from the current checked-in assembly; it is separate from the pinned historical execution observations below.
 
-| Source | Functions | Blocks | Operations | Source bytes |
-| --- | ---: | ---: | ---: | ---: |
-| `examples/hia_bootstrap/selfhost.hepta` | 126 | 1,520 | 8,057 | 468,872 |
-| `examples/hia_bootstrap/selfhost_keyword_core.hepta` | 126 | 1,509 | 7,615 | 452,203 |
-| Per-image limit | 128 | 1,536 | 8,192 | 1,048,576 |
+| Source | Functions / limit | Blocks / limit | Operations / limit | Source SHA-256 |
+| --- | --- | --- | --- | --- |
+| [Classic compiler](../examples/hia_bootstrap/selfhost.hepta) | 126 / 128 | 1,520 / 1,536 | 8,057 / 8,192 | `30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35` |
+| [Keyword semantic compiler](../examples/hia_bootstrap/selfhost_keyword_core.hepta) | 126 / 128 | 1,509 / 1,536 | 7,615 / 8,192 | `d11de980c66837a99f2fd8328b7ba4ad505c31d08f0cab6a035e9b79cfd9a942` |
 
-The classic source therefore has room for two functions, sixteen blocks and
-135 operations. The keyword semantic source has room for two functions,
-twenty-seven blocks and 577 operations; its initializer and packer remain
-separate images. These are parsed source counts, not native-execution or
-compiler-correctness results. The older module experiments below retain their
-own original source counts and identities.
+Limits are per compiler image. Counts describe source capacity, not self-generation, compiler correctness or current installed qualification. Run `python tools/generate_hia_language_registry.py --check` to detect source/statistic drift.
+<!-- END GENERATED HIA COMPILER CAPACITY -->
+
+Both current compiler sources declare primitive Core v9. The generated source counts above are separate from the older module experiments, which retain their own original source counts and identities.
 
 The [complete v5 compiler](../experiments/hia_compiler_modules_v5/README.md)
 retains all 126 original function bodies across four modules and reproduces the
@@ -318,11 +315,14 @@ published domains. Python generators, source admission/custody, process control,
 SQLite-backed state and Runtime transport still own material product behavior.
 
 Runtime's frozen compact native route registered 39 of its original 136 declared
-handlers. These historical Runtime counts describe a broader surface than the
-current twelve-tool HIA catalog. The frozen native public HIA service remains
-an eleven-tool service; its existing ordinal 12 is resource reading. Replacing
-that frozen service with the current twelve-tool interface requires a coordinated
-service, SDK, schema, catalog and actual slot-observation owner upgrade. Source
+handlers. These are historical snapshot counts, not a denominator for today's
+Rust public surface. Read the installed Runtime's tool discovery and its
+`hia/scripts/hia_native_compact_dispatch_registry.py --source .` registration
+report in that same Runtime checkout; source declarations, enabled tools and
+the frozen native subset are distinct inventories. The frozen native public HIA
+service remains an eleven-tool service; its existing ordinal 12 is resource
+reading. Adding a twelfth frontend route requires a coordinated service,
+SDK, schema, catalog and actual slot-observation owner upgrade. Source
 registration alone cannot activate that replacement.
 
 The common Mac/Android scalar fixtures, direct ARM objects and finite native

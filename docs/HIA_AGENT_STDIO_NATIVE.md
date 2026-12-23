@@ -23,7 +23,10 @@ python -B -m tools.build_hia_agent_stdio \
 
 The build/custody driver is still Python. Actual HIA code compiles the command
 dispatcher and ELF packer with the admitted native compiler; the packer writes
-ELF headers, patches three-image relative calls and copies the exact HIA images.
+ELF headers, patches four-image relative calls and copies the exact HIA images.
+The four images are the dispatcher, JSON frontend, independent assembly v2
+frontend, and existing semantic/resource compiler. The package frame is
+`HIAAGNT2`; the packer rejects the older three-image frame.
 The platform adapter is literal-ISA-authored syscall/ABI glue emitted by that
 HIA packer. It neither parses a payload nor substitutes a foreign compiler.
 
@@ -41,9 +44,13 @@ stdout. `render-assembly` publishes the native frontend assembly only after the
 mandatory native semantic/resource compiler accepts it. It publishes no machine
 code and cannot return an unchecked view of malformed, invalid SSA, leaking or
 unsupported programs. The exact original build profile is preserved; this is
-not a general Core renderer or a profile upgrade. `assemble` passes the submitted
-HIA assembly bytes directly to that same native semantic/resource compiler,
-without the JSON representation frontend or a source-language conversion.
+not a general Core renderer or a profile upgrade. `assemble` passes v1 bytes
+unchanged, or expands the four explicit v2 conveniences in a separate HIA
+frontend image before that same native semantic/resource compiler. The expansion
+supports comments outside strings, entry-block `(*)`, typed `const` literals and
+typed direct `call` syntax. This path uses neither Python nor the JSON
+representation frontend at runtime; [the native v2 profile](HIA_ASSEMBLY_V2_NATIVE.md)
+states its exact admitted domain and tests.
 `check-assembly` follows the same direct assembly admission and operator-selected
 output-profile check, then returns the verification JSON reply instead of any
 generated machine-code bytes. It neither bypasses resource checking nor executes
@@ -70,10 +77,10 @@ Input JSON for `verify`, `compile` and `render-assembly` remains bounded to
 8 MiB, 1,048,576 nodes and depth 128; there is no
 new JSON envelope subtracting from those budgets. The unchanged compiler
 source/output/workspace ceilings are 1 MiB. `assemble` and `check-assembly` read at most 1 MiB plus
-the one-byte oversize guard, reject excess bytes, and copy the unchanged
-input into the existing disjoint compiler source region. Commands never infer
-or convert the input language. Capabilities separately report
-`assembly_input_bytes_max`. The separate anonymous RW mapping
+the one-byte oversize guard, reject excess bytes, and write v1 bytes into the
+existing disjoint compiler source region. A v2 source explicitly selects syntax
+expansion; the normalized output has the same 1 MiB bound. Capabilities separately
+report `assembly_input_bytes_max` and `assembly_inputs`. The separate anonymous RW mapping
 has the same 88 MiB plus 8192 bytes transport budget as the JSON CLI; code is RX.
 The private command mode occupies bytes beyond the input's oversize-read guard,
 outside all frontend/compiler output and workspace regions.

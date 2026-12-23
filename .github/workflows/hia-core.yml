@@ -15,7 +15,7 @@ jobs:
       - name: Unified language registry and exact assembly source positions
         run: |
           python -B tools/generate_hia_language_registry.py --check
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_source_map tests.test_hia_machine_source_map.MachineSourceMapTests tests.test_hia_assembly_v2 tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_origin.StructuralOriginSelectionTests tests.test_hia_module_machine_map.ModuleMapSelectionTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_source_map tests.test_hia_machine_source_map.MachineSourceMapTests tests.test_hia_assembly_v2 tests.test_hia_assembly_source_positions tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_origin.StructuralOriginSelectionTests tests.test_hia_module_machine_map.ModuleMapSelectionTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests
       - name: Composite structural origins and exact object locations
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_composite_source_origins
       - name: Current-source v9 generation admission controls
@@ -109,7 +109,7 @@ jobs:
       - name: Regenerate actual HIA sources
         run: |
           set -eu
-          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph scalar_module_object scalar_helper_module_object scalar_helper_module_frontend borrowed_module_object borrowed_module_frontend borrowed_module_linker borrowed_write_module_object borrowed_write_module_frontend borrowed_write_module_linker borrowed_cfg_module_object borrowed_cfg_module_frontend borrowed_cfg_module_linker core_loan_module_object core_loan_module_linker core_workspace_json core_workspace_json_cli agent_identity agent_slice elf_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost selfhost_keyword_modules agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli composite_types task_helpers composite_functions composite_constructor composite_outer worker_request subprocess release_install release_selection retirement_state installed_release_ledger agent_journal execution_budget candidate_budget source_build nominal_json slot_ledger slot_result cli_control cli_format json_wire worker_report machine_encoding arm64_encoding arm64_object_container arm64_scalar_packet machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation continuation fd_transfer; do
+          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph scalar_module_object scalar_helper_module_object scalar_helper_module_frontend borrowed_module_object borrowed_module_frontend borrowed_module_linker borrowed_write_module_object borrowed_write_module_frontend borrowed_write_module_linker borrowed_cfg_module_object borrowed_cfg_module_frontend borrowed_cfg_module_linker core_loan_module_object core_loan_module_linker core_workspace_json core_workspace_json_cli agent_identity agent_slice elf_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend assembly_v2_frontend assembly_core_frontend assembly_renderer selfhost selfhost_keyword_modules agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli composite_types task_helpers composite_functions composite_constructor composite_outer worker_request subprocess release_install release_selection retirement_state installed_release_ledger agent_journal execution_budget candidate_budget source_build nominal_json slot_ledger slot_result cli_control cli_format json_wire worker_report machine_encoding arm64_encoding arm64_object_container arm64_scalar_packet machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation continuation fd_transfer; do
             python -B -m "tools.generate_hia_$component"
           done
           git diff --exit-code
@@ -392,6 +392,147 @@ jobs:
       - name: Execute locked Rust shadow and v9 word-memory semantics
         run: cargo test --locked --manifest-path rust/hia-core-shadow/Cargo.toml
       - run: python -B tools/replay_hia_selfhost_cold.py --output "$RUNNER_TEMP/hia-cold.json"
+      - name: Current-cold native assembly v2 and exact eight-test gate
+        run: |
+          python -B - <<'PYASSEMBLYV2'
+          import os
+          from pathlib import Path
+          import unittest
+          from tools.build_hia_json_preflight import admit_cold_build, current_sources
+
+          def run_v2_tests():
+              suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_assembly_v2_native')
+              expected = suite.countTestCases()
+              if expected != 8:
+                  return False
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+              complete = result.testsRun == expected
+              clean = not (result.errors or result.failures or result.skipped or
+                           result.expectedFailures or result.unexpectedSuccesses)
+              return complete and clean and result.wasSuccessful()
+
+          cold = Path(os.environ['HEPTA_HIA_ASSEMBLY_V2_COLD_REPORT'])
+          compiler = Path(os.environ['HEPTA_HIA_ASSEMBLY_V2_COLD_COMPILER'])
+          cold_bytes, compiler_bytes = cold.read_bytes(), compiler.read_bytes()
+          sources = admit_cold_build(compiler_bytes, cold_bytes)
+          fixture = 'HEPTA_HIA_ASSEMBLY_V2_DEVELOPMENT_COMPILER'
+          if fixture in os.environ:
+              raise ValueError('native-v2 CI cannot inherit a development compiler selection')
+          # Reuse only the test fixture transport after actual current-cold
+          # admission; the value cannot select an unrelated development image.
+          os.environ[fixture] = str(compiler)
+          passed = run_v2_tests()
+          del os.environ[fixture]
+          if (cold.read_bytes() != cold_bytes or compiler.read_bytes() != compiler_bytes
+                  or current_sources() != sources):
+              raise ValueError('native-v2 cold/compiler/source custody changed during tests')
+          raise SystemExit(0 if passed else 1)
+          PYASSEMBLYV2
+        env:
+          HEPTA_HIA_ASSEMBLY_V2_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_ASSEMBLY_V2_COLD_COMPILER: ${{ runner.temp }}/hia-cold.cold/qualification.evidence/B3.image.bin
+      - name: Current-cold native assembly Core and ordinary MCP ten-test gate
+        run: |
+          python -B - <<'PYASSEMBLYCORE'
+          import os
+          from pathlib import Path
+          import unittest
+          from tools.build_hia_json_preflight import admit_cold_build, current_sources
+
+          cold = Path(os.environ['HEPTA_HIA_ASSEMBLY_CORE_COLD_REPORT'])
+          compiler = Path(os.environ['HEPTA_HIA_ASSEMBLY_CORE_COLD_COMPILER'])
+          cold_bytes, compiler_bytes = cold.read_bytes(), compiler.read_bytes()
+          sources = admit_cold_build(compiler_bytes, cold_bytes)
+          fixture = 'HEPTA_HIA_ASSEMBLY_CORE_DEVELOPMENT_COMPILER'
+          if fixture in os.environ:
+              raise ValueError('native assembly Core CI cannot inherit a development compiler')
+          os.environ[fixture] = str(compiler)
+          try:
+              suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_assembly_core_native')
+              if suite.countTestCases() != 10:
+                  raise ValueError('native assembly Core gate requires all ten original tests')
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+              passed = (result.testsRun == 10 and result.wasSuccessful()
+                        and not (result.errors or result.failures or result.skipped
+                                 or result.expectedFailures or result.unexpectedSuccesses))
+          finally:
+              del os.environ[fixture]
+          if (cold.read_bytes() != cold_bytes or compiler.read_bytes() != compiler_bytes
+                  or current_sources() != sources):
+              raise ValueError('native assembly Core cold/compiler/source custody changed during tests')
+          raise SystemExit(0 if passed else 1)
+          PYASSEMBLYCORE
+        env:
+          HEPTA_HIA_ASSEMBLY_CORE_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_ASSEMBLY_CORE_COLD_COMPILER: ${{ runner.temp }}/hia-cold.cold/qualification.evidence/B3.image.bin
+      - name: Current-cold separate assembly renderer and native Agent seven-test gate
+        run: |
+          python -B - <<'PYASSEMBLYRENDERER'
+          import os
+          from pathlib import Path
+          import unittest
+          from tools.build_hia_json_preflight import admit_cold_build, current_sources
+
+          cold = Path(os.environ['HEPTA_HIA_ASSEMBLY_RENDERER_COLD_REPORT'])
+          compiler = Path(os.environ['HEPTA_HIA_ASSEMBLY_RENDERER_COLD_COMPILER'])
+          cold_bytes, compiler_bytes = cold.read_bytes(), compiler.read_bytes()
+          sources = admit_cold_build(compiler_bytes, cold_bytes)
+          fixture = 'HEPTA_HIA_ASSEMBLY_RENDERER_DEVELOPMENT_COMPILER'
+          if fixture in os.environ:
+              raise ValueError('native assembly renderer CI cannot inherit a development compiler')
+          os.environ[fixture] = str(compiler)
+          try:
+              suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_assembly_renderer_native')
+              if suite.countTestCases() != 7:
+                  raise ValueError('native assembly renderer gate requires all seven original controls')
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+              passed = (result.testsRun == 7 and result.wasSuccessful()
+                        and not (result.errors or result.failures or result.skipped
+                                 or result.expectedFailures or result.unexpectedSuccesses))
+          finally:
+              del os.environ[fixture]
+          if (cold.read_bytes() != cold_bytes or compiler.read_bytes() != compiler_bytes
+                  or current_sources() != sources):
+              raise ValueError('native renderer cold/compiler/source custody changed during tests')
+          raise SystemExit(0 if passed else 1)
+          PYASSEMBLYRENDERER
+        env:
+          HEPTA_HIA_ASSEMBLY_RENDERER_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_ASSEMBLY_RENDERER_COLD_COMPILER: ${{ runner.temp }}/hia-cold.cold/qualification.evidence/B3.image.bin
+      - name: Current-cold native normalization provenance eight-test gate
+        run: |
+          python -B - <<'PYNATIVENORMALIZATION'
+          import os
+          from pathlib import Path
+          import unittest
+          from tools.build_hia_json_preflight import admit_cold_build, current_sources
+
+          cold = Path(os.environ['HEPTA_HIA_ASSEMBLY_RENDERER_COLD_REPORT'])
+          compiler = Path(os.environ['HEPTA_HIA_ASSEMBLY_RENDERER_COLD_COMPILER'])
+          cold_bytes, compiler_bytes = cold.read_bytes(), compiler.read_bytes()
+          sources = admit_cold_build(compiler_bytes, cold_bytes)
+          fixture = 'HEPTA_HIA_ASSEMBLY_RENDERER_DEVELOPMENT_COMPILER'
+          if fixture in os.environ:
+              raise ValueError('native assembly renderer CI cannot inherit a development compiler')
+          os.environ[fixture] = str(compiler)
+          try:
+              suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_assembly_normalization_native')
+              if suite.countTestCases() != 8:
+                  raise ValueError('native normalization gate requires all eight original normalization controls')
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+              passed = (result.testsRun == 8 and result.wasSuccessful()
+                        and not (result.errors or result.failures or result.skipped
+                                 or result.expectedFailures or result.unexpectedSuccesses))
+          finally:
+              del os.environ[fixture]
+          if (cold.read_bytes() != cold_bytes or compiler.read_bytes() != compiler_bytes
+                  or current_sources() != sources):
+              raise ValueError('native renderer cold/compiler/source custody changed during tests')
+          raise SystemExit(0 if passed else 1)
+          PYNATIVENORMALIZATION
+        env:
+          HEPTA_HIA_ASSEMBLY_RENDERER_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_ASSEMBLY_RENDERER_COLD_COMPILER: ${{ runner.temp }}/hia-cold.cold/qualification.evidence/B3.image.bin
       - name: Current-cold actual compiler workspace observation
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_compiler_observation.CompilerFunctionObservationNativeTests
         env:

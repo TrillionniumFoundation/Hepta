@@ -24,6 +24,7 @@ SDIST_SUPPORT_FILES=(
 # An explicit source filename need not be the Python bridge's module name.
 SINGLE_SOURCE_BINDINGS={
     'slot_status_result':'hepta.hia_slot_result_native',
+    'assembly_core_frontend':'hepta.hia_assembly_core_native',
 }
 BUNDLED_SOURCE_BINDINGS={
     'borrowed_module_object':('hepta.hia_borrowed_module_native','borrowed-object'),

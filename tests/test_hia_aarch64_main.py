@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from hepta.hia_core_api import build_core
 from hepta.hia_machine_aarch64_direct import A64Code
 from hepta.hia_program import verify_program
@@ -175,6 +176,207 @@ print(receipt["artifact_sha256"])
                     with self.assertRaises(ValueError):
                         build_core(source, root/(backend+"-shared"), backend=backend,
                                    kind="shared", target=target)
+
+class NativePlatformQualificationControls(unittest.TestCase):
+    @staticmethod
+    def _shared_scalar_inputs(root, scalar):
+        inputs = root / "fixtures"
+        inputs.mkdir()
+        for name, raw in scalar.fixture_files().items():
+            (inputs / name).write_bytes(raw)
+        names = ("hepta/hia_program.py", "hepta/clang_capture.py", "hepta/hia_program_native.py",
+                 "docs/HIA_SELFHOST_CORE_SUPPORT.json", "hepta/hia_program_aarch64_direct.py",
+                 "hepta/hia_machine_aarch64_direct.py", "hepta/hia_machine_aarch64_elf.py",
+                 "hepta/hia_native_aarch64_byte_abi.py")
+        manifest = root / "source-manifest.json"
+        manifest.write_bytes(scalar.canonical({name: scalar.file_hash(ROOT / name) for name in names}))
+        return inputs, manifest
+
+    def test_common_scalar_arm64_selects_actual_linux_objects_before_independent_linker(self):
+        """Source-only producer observation; no host or native execution qualification."""
+        from tools import qualify_hia_macos_arm64_scalar as scalar
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            inputs, manifest = self._shared_scalar_inputs(root, scalar)
+            output = root / "evidence"
+            forbidden = AssertionError("unselected producer or process")
+            with patch("sys.platform", "linux"), patch("platform.machine", return_value="aarch64"), \
+                 patch.object(scalar.shutil, "which", return_value=None), \
+                 patch("subprocess.Popen", side_effect=forbidden), \
+                 patch("hepta.hia_program_native.emit_program_machine", side_effect=forbidden), \
+                 patch("hepta.hia_arm64_scalar.emit_macos_arm64_scalar_object", side_effect=forbidden):
+                with self.assertRaisesRegex(ValueError, "ordinary pre-existing platform C compiler"):
+                    scalar.main(["--mode", "linux-aarch64-reference", "--fixtures", str(inputs),
+                                 "--source-root", str(ROOT), "--source-manifest", str(manifest),
+                                 "--output", str(output)])
+            report = json.loads((output / "summary.json").read_text())
+            self.assertEqual(report["status"], "FAIL")
+            self.assertEqual(report["commands"], [])
+            self.assertNotIn("observation", report)
+            self.assertFalse(report["self_hosted"])
+            self.assertFalse(report["whole_release_qualified"])
+            self.assertEqual(len(report["builds"]), 11)
+            self.assertEqual(sum(len(row["cases"]) for row in scalar.fixtures()), 868)
+            for fixture, built in zip(scalar.fixtures(), report["builds"]):
+                with self.subTest(program=fixture["name"]):
+                    self.assertEqual(built["target"], TARGET)
+                    self.assertEqual(built["profile"], PROFILE)
+                    self.assertEqual(built["exports"], [fixture["name"]])
+                    self.assertTrue(built["claims"]["direct_machine_code"])
+                    for claim in ("assembler_used", "llvm_codegen_used", "fallback_used"):
+                        self.assertFalse(built["claims"][claim])
+                    image = (output / (fixture["name"] + ".o")).read_bytes()
+                    self.assertEqual(struct.unpack_from("<H", image, 18)[0], 183)
+                    self.assertEqual(scalar.file_hash(output / (fixture["name"] + ".o")),
+                                     built["artifact_sha256"])
+            self.assertEqual({p.name: p.read_bytes() for p in inputs.iterdir()}, scalar.fixture_files())
+
+    def test_common_scalar_arm64_requires_its_selected_producer_source_binding(self):
+        from tools import qualify_hia_macos_arm64_scalar as scalar
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            inputs, manifest = self._shared_scalar_inputs(root, scalar)
+            selected = json.loads(manifest.read_bytes())
+            del selected["hepta/hia_program_aarch64_direct.py"]
+            manifest.write_bytes(scalar.canonical(selected))
+            output = root / "evidence"
+            with patch("sys.platform", "linux"), patch("platform.machine", return_value="aarch64"), \
+                 patch("hepta.hia_program_aarch64_direct.emit_program_aarch64_direct",
+                       side_effect=AssertionError("unbound producer executed")):
+                with self.assertRaisesRegex(ValueError, "manifest binds the explicit hosted Linux AArch64"):
+                    scalar.main(["--mode", "linux-aarch64-reference", "--fixtures", str(inputs),
+                                 "--source-root", str(ROOT), "--source-manifest", str(manifest),
+                                 "--output", str(output)])
+            self.assertEqual(list(output.glob("*.o")), [])
+            self.assertEqual(json.loads((output / "summary.json").read_text())["status"], "FAIL")
+
+    def test_common_scalar_arm64_wrong_host_refuses_before_output_or_tool_lookup(self):
+        from tools import qualify_hia_macos_arm64_scalar as scalar
+        from tools.hia_platform_evidence import require_host
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "uncreated"
+            for system, machine, system_name in (
+                    ("linux", "x86_64", "Linux"), ("darwin", "arm64", "Darwin"),
+                    ("win32", "ARM64", "Windows"), ("linux", "armv7l", "Linux")):
+                with self.subTest(system=system, machine=machine), \
+                     patch("sys.platform", system), patch("platform.machine", return_value=machine), \
+                     patch("platform.system", return_value=system_name), \
+                     patch.object(scalar.shutil, "which", side_effect=AssertionError("unadmitted tool lookup")):
+                    with self.assertRaisesRegex(ValueError, "actual matching native host"):
+                        scalar.main(["--mode", "linux-aarch64-reference", "--fixtures", str(root / "absent-fixtures"),
+                                     "--source-manifest", str(root / "absent-manifest"), "--output", str(output)])
+                    with self.assertRaisesRegex(ValueError, "actual native host differs"):
+                        require_host("linux-aarch64-reference")
+                    self.assertFalse(output.exists())
+
+    def test_common_scalar_arm64_host_selection_does_not_replace_resource_domain(self):
+        from tools.hia_platform_evidence import require_host
+        for machine in ("aarch64", "arm64"):
+            with self.subTest(machine=machine), patch("platform.system", return_value="Linux"), \
+                 patch("platform.machine", return_value=machine):
+                require_host("linux-aarch64-reference")
+                require_host("linux-aarch64-native")
+                with self.assertRaisesRegex(ValueError, "actual native host differs"):
+                    require_host("linux-x86_64-reference")
+                with self.assertRaisesRegex(ValueError, "actual native host differs"):
+                    require_host("macos-arm64-scalar-object-hosted")
+
+    def test_native_wrong_host_refuses_before_output_or_tool_lookup(self):
+        from tools.qualify_hia_aarch64_main import Gate
+        from tools.hia_platform_evidence import require_host
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "uncreated"
+            for system, machine in (("Linux", "x86_64"), ("Darwin", "arm64"), ("Windows", "ARM64")):
+                with self.subTest(system=system, machine=machine), \
+                     patch("platform.system", return_value=system), \
+                     patch("platform.machine", return_value=machine), \
+                     patch.object(Gate, "tool", side_effect=AssertionError("tool lookup before host admission")):
+                    with self.assertRaisesRegex(ValueError, "actual Linux AArch64"):
+                        Gate(output, "clang", "ld.lld", "qemu-aarch64", execution="native")
+                    with self.assertRaisesRegex(ValueError, "actual native host differs"):
+                        require_host("linux-aarch64-native")
+                    self.assertFalse(output.exists())
+
+    def test_native_command_never_resolves_or_uses_emulator(self):
+        from tools.qualify_hia_aarch64_main import Gate
+        looked_up = []
+        def tool(name):
+            looked_up.append(name)
+            if "qemu" in name:
+                raise AssertionError("native path selected an emulator")
+            return sys.executable
+        with tempfile.TemporaryDirectory() as directory, \
+             patch("platform.system", return_value="Linux"), \
+             patch("platform.machine", return_value="aarch64"), \
+             patch.object(Gate, "tool", side_effect=tool):
+            gate = Gate(Path(directory) / "evidence", "clang", "ld.lld", "forbidden-qemu", execution="native")
+            self.assertEqual(looked_up, ["clang", "ld.lld"])
+            image = Path(directory) / "actual.elf"
+            self.assertEqual(gate.target_command(image), [str(image)])
+            self.assertIsNone(gate.qemu)
+            self.assertFalse(gate.report["native_runner_execution"])
+            self.assertFalse(gate.report["physical_device_execution"])
+
+    def test_default_emulated_contract_is_preserved(self):
+        from tools.qualify_hia_aarch64_main import Gate
+        with tempfile.TemporaryDirectory() as directory, patch.object(Gate, "tool", side_effect=lambda name: name):
+            gate = Gate(Path(directory) / "evidence", "clang", "ld.lld", "qemu-aarch64")
+            self.assertEqual(gate.report["schema"], "hepta.hia.aarch64-main-finite-emulated.v1")
+            self.assertEqual(gate.target_command(Path("sample.elf")), ["qemu-aarch64", "sample.elf"])
+
+    def test_original_capture_failure_retains_exact_bytes_and_exit(self):
+        from hepta.clang_capture import CaptureFailure, CaptureRejected
+        from tools.qualify_hia_aarch64_main import Gate
+        error = CaptureRejected("E_TEST_TIMEOUT", "original command timeout")
+        error.capture = CaptureFailure(("controlled",), -9, b"before\r\n\xff", b"failure\x00", 9, 8)
+        with tempfile.TemporaryDirectory() as directory, patch.object(Gate, "tool", return_value=sys.executable):
+            gate = Gate(Path(directory) / "evidence", "clang", "ld.lld", "qemu")
+            with patch("tools.qualify_hia_aarch64_main.run_bounded", side_effect=error):
+                with self.assertRaises(CaptureRejected) as caught:
+                    gate.run("controlled-timeout", ["controlled"], timeout=30)
+            self.assertIs(caught.exception, error)
+            self.assertEqual((gate.output / "000-controlled-timeout.stdout").read_bytes(), error.capture.stdout)
+            self.assertEqual((gate.output / "000-controlled-timeout.stderr").read_bytes(), error.capture.stderr)
+            report = json.loads((gate.output / "REPORT.json").read_text())
+            self.assertEqual(report["commands"][0]["returncode"], -9)
+            self.assertEqual(report["commands"][0]["timeout_seconds"], 30)
+            self.assertFalse(report["passed"])
+
+    def test_real_failed_child_is_retained_without_pass_or_fallback(self):
+        from tools.qualify_hia_aarch64_main import Gate
+        with tempfile.TemporaryDirectory() as directory, patch.object(Gate, "tool", return_value=sys.executable):
+            gate = Gate(Path(directory) / "evidence", "clang", "ld.lld", "qemu")
+            with self.assertRaisesRegex(ValueError, "controlled-child failed"):
+                gate.run("controlled-child", [sys.executable, "-B", "-c",
+                    "import os;os.write(1,b'original\\r\\n');os.write(2,b'failed\\n');raise SystemExit(7)"], timeout=10)
+            self.assertEqual((gate.output / "000-controlled-child.stdout").read_bytes(), b"original\r\n")
+            self.assertEqual(gate.report["commands"][0]["returncode"], 7)
+            self.assertEqual(len(gate.report["commands"]), 1)
+            self.assertFalse(gate.report["passed"])
+
+    def test_source_bytes_modes_and_symlinks_cannot_inherit_commit_identity(self):
+        from hashlib import sha1, sha256
+        from tools.hia_platform_evidence import checked_files
+        raw = b"reviewed source\n"
+        blob = sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+        entry = ("100644 blob " + blob + "\tsource.py\0").encode()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "source.py"
+            path.write_bytes(raw);path.chmod(0o644)
+            self.assertEqual(checked_files(root, entry), {"source.py": sha256(raw).hexdigest()})
+            path.write_bytes(raw + b"changed")
+            with self.assertRaisesRegex(ValueError, "differs from committed"):
+                checked_files(root, entry)
+            path.write_bytes(raw);path.chmod(0o755)
+            with self.assertRaisesRegex(ValueError, "bytes/mode"):
+                checked_files(root, entry)
+            target = root / "target.py";target.write_bytes(raw)
+            path.unlink();path.symlink_to(target)
+            with self.assertRaisesRegex(ValueError, "ordinary tracked source"):
+                checked_files(root, entry)
+
 
 if __name__ == "__main__":
     unittest.main()

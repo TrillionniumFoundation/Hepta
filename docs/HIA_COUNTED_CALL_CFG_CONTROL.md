@@ -314,6 +314,49 @@ limit and 60-second process timeout are unchanged. The source identity now
 includes the finite bridge model, exporter, qualifier, tests and additional
 Core control. A failure in any added gate keeps the overall qualifier failed.
 
+The checker uses explicit `-j1 -DElab.async=false` arguments for original and
+module-replay invocations. The single worker avoids depending on host CPU
+discovery, which can exceed a container's usable CPU allowance. The actual
+arguments and `kernel_threads=1` are retained in process evidence; no proof
+source, kernel obligation or negative control is removed by this setting.
+
+The overall qualification budget is 900 seconds. A direct kernel invocation
+receives the smaller of 60 seconds and the remaining overall allowance. Its
+record includes phase, elapsed time, starting whole-gate allowance, effective
+timeout, observed `raw_returncode` and a specific `timeout_reason`.
+
+A module-replay case records its phase, starting whole-gate allowance and
+whether its shared deadline is constrained by the case or whole gate. Each
+actual child records its own launch, effective deadline allowance, elapsed
+time, raw exit and timeout reason. Its unchanged 0.25-second I/O-to-retirement
+reserve remains inside that deadline. An aggregate containing several children
+has no single raw process exit; the original values remain in its unit records.
+
+A late process exit retains its observed raw code, while its qualification
+`returncode` remains null and `timed_out` remains true. Insufficient budget
+before launch, I/O expiration, child-wait expiration and late retirement or
+decoding are recorded at the layer that observes them. A timeout is never a
+successful negative control. The final report includes available process
+timings on failure; it does not treat them as a machine-code benchmark or as
+complete accounting of Python/export work.
+
+The counted gate selects fresh source-bound module replay for every local
+physical, memory, return and call refusal. Each family declares an explicit,
+ordered, dependency-closed model inventory. Complete cases retain the full
+inventory. The retained original proof must contain every selected model body
+byte for byte; a compiled copy cannot restore a missing or changed source.
+Every positive basis and negative source remains complete. Replay records map
+each error from its actual declaration unit to the original source location.
+An error in an import, restored directive, generated closer or appended axiom
+audit cannot satisfy the changed-declaration refusal condition.
+
+Each refusal requires a completed, reaped kernel process and every original
+axiom query exactly once under the original axiom allowlist. Output overflow,
+decode failures, incomplete retirement and timeouts keep the gate failed.
+Model compilation and all declaration units share the unchanged 900-second
+whole-gate and 60-second case budgets. This path retains the same original
+positive cases, negative controls and source-byte bounds.
+
 The replay binds the exact clean commit, full required source set, original
 Core bytes, generated proof bytes, actual Lean executable, support-file hashes
 and original VM observations before and after execution. A null expected head

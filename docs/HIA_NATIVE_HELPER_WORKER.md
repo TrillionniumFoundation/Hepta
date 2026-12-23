@@ -2,9 +2,10 @@
 
 The ordinary one-request worker can select existing HIA native kernels through
 one administrator-supplied bundle. The worker remains Python, and the ordinary
-eleven-tool service, SQLite transport, business methods and recovery owners
-remain present. This integration does not replace the ordinary fifteen CLI
-actions or convert the separate five-command native stdio protocol into them.
+service, SQLite transport, business methods and recovery owners remain present.
+The public tools are defined by the generated
+[Agent catalog](HIA_AGENT_NATIVE_TOOL_CATALOG.json). This integration retains
+the ordinary CLI actions and the separate native stdio protocol.
 
 Pass both arguments to `python -m hepta.hia_agent_worker`:
 
@@ -38,9 +39,9 @@ existing identities. Native selection is not enabled by default.
 The example digest is a placeholder. Actual admission requires lowercase
 64-character hexadecimal digests. Paths may be absolute or relative to the
 containing pinned manifest; parent traversal and control characters refuse.
-The exact allowlist is `HELPERS` in `hepta/hia_native_helpers.py`. Its twenty-four
-current single-image contracts include the original nineteen helper adapters
-and the current **agent-journal-native.v2**, **execution-budget-native.v1**,
+The exact allowlist and its current count come from `HELPERS` in
+`hepta/hia_native_helpers.py`. Its registered single-image contracts include
+the assembly parser and renderer, **agent-journal-native.v2**, **execution-budget-native.v1**,
 **candidate-budget-native.v1**, **retirement-state-native.v1** and
 **slot-ledger-native.v1** owners.
 A source test imports each
@@ -89,6 +90,13 @@ identity checks reread the entire bundle, manifests, sources and images. A
 post-effect drift produces `E_HIA_REQUEST_UNKNOWN` with `observe_original`;
 it cannot attest success or instruct an automatic new mutation. Scope exit
 restores the complete selector namespace, including initially empty values.
+
+Retained response replay rechecks the helper identity bound when the service
+was created. Adding, removing or replacing that binding refuses replay before
+returning the cached response; the original request record remains unchanged.
+With the original binding restored, an exact retry returns its original result
+without reissuing the business effect. The hosted and native journal routes use
+the same service identity check.
 
 The journal's HIA source binds the exact tool catalog bytes. Adding the optional
 bundle identity therefore regenerates the current journal's catalog constants;

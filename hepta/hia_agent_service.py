@@ -267,6 +267,9 @@ class HIAAgentService:
         return binding
 
     def _check_journal_replay_identity(self):
+        from .hia_native_helpers import native_helpers_identity
+        if native_helpers_identity().get("native_helpers_sha256") != self.identities.get("native_helpers_sha256"):
+            reject("E_HIA_IMPLEMENTATION_STALE", "native helper bundle differs before retained replay")
         if (self.complete_pipeline_source is not None or self.hosted_scalar is not None or self.typed_workspace is not None
                 or self._module_object_only() or self._checked_execution()) and installation_manifest() != self.identities:
             reject("E_HIA_IMPLEMENTATION_STALE", "installed selected producer changed before retained replay")
@@ -681,8 +684,9 @@ class HIAAgentService:
             self.resources["checked_release_objective"] = self.store.json(release_objective(), "discovery")
         else:
             self.resources["checked_release"] = self.store.json(release, "discovery")
-        from .hia_language_registry import language_registry
-        self.resources["language_registry"] = self.store.json(language_registry(), "discovery")
+        from .hia_language_registry import language_registry, selected_capabilities
+        registry = language_registry()
+        self.resources["language_registry"] = self.store.json(registry, "discovery")
         for name, filename in (("assembly_grammar", "HIA_AGENT_ASSEMBLY.md"),
                                ("core_language", "HIA_PROGRAM.md"),
                                ("language_registry_guide", "HIA_LANGUAGE_REGISTRY.md"),
@@ -876,6 +880,11 @@ class HIAAgentService:
             "status": "implemented_bounded_profiles", "catalog_sha256": self.catalog_sha256,
             "installation": self.identities, "profiles": self.profiles,
             "profile_manifests": self.profile_artifacts, "resources": self.resources,
+            "selected_capabilities": selected_capabilities(registry=registry, bodies=bodies,
+                profiles=self.profiles, profile_artifacts=self.profile_artifacts,
+                target_execution_permitted=not (self.complete_pipeline_source is not None
+                    or self.typed_workspace is not None or self.hosted_scalar is not None
+                    or selfhost_delivery_only)),
             "cold_start": cold_start,
             "execution_authority": "administrator-installed runtime provider, never supplied context",
             "cold_start_learning_or_net_benefit_proved": False,

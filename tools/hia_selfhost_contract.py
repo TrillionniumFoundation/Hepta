@@ -8,6 +8,7 @@ from __future__ import annotations
 from hashlib import sha256
 import json
 from pathlib import Path
+from hepta.hia_assembly_native_profile import native_assembly_frontend_profile
 from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
     MAX_FUNCTIONS, MAX_BLOCKS, MAX_RELOCATIONS, RELOCATION_UPPER_BOUND, CORE_BYTES_UPPER_BOUND)
 from tools.hia_mcp_author_closure import SOURCE_FILES as MCP_AUTHOR_SOURCE_FILES
@@ -39,6 +40,26 @@ SOURCE_FILES = (
     'tests/test_hia_machine_source_map.py',
     'tests/test_hia_rejection_diagnostics.py',
     'tests/test_hia_assembly_v2.py',
+    'tests/test_hia_assembly_v2_native.py',
+    'docs/HIA_ASSEMBLY_V2_NATIVE.md',
+    'examples/hia_bootstrap/assembly_v2_frontend.hepta',
+    'tools/generate_hia_assembly_v2_frontend.py',
+    'examples/hia_bootstrap/assembly_core_frontend.hepta',
+    'tools/generate_hia_assembly_core_frontend.py',
+    'tools/build_hia_assembly_core_frontend.py',
+    'examples/hia_bootstrap/assembly_renderer.hepta',
+    'tools/generate_hia_assembly_renderer.py',
+    'tools/build_hia_assembly_renderer.py',
+    'tests/test_hia_assembly_renderer_native.py',
+    'tests/test_hia_assembly_normalization_native.py',
+    'docs/HIA_ASSEMBLY_RENDERER_NATIVE.md',
+    'tests/test_hia_assembly_core_native.py',
+    'tests/test_hia_assembly_source_positions.py',
+    'docs/HIA_ASSEMBLY_CORE_NATIVE.md',
+    'tools/qualify_hia_refusal_prefix.py',
+    'tests/test_hia_refusal_prefix.py',
+    'docs/HIA_NATIVE_PLATFORM_CI.md',
+    '.github/workflows/hia-native-platforms.yml',
     'tests/test_hia_module_interface.py',
     'tests/test_hia_module_origin.py',
     'tests/test_hia_module_machine_map.py',
@@ -2537,7 +2558,15 @@ def support_contract(root=ROOT):
         },
         "agent_stdio_application": {
             "sources": ["examples/hia_bootstrap/agent_stdio_dispatch.hepta",
-                        "examples/hia_bootstrap/agent_stdio_packer.hepta"],
+                        "examples/hia_bootstrap/agent_stdio_packer.hepta",
+                        "examples/hia_bootstrap/assembly_v2_frontend.hepta"],
+            "assembly_frontend": native_assembly_frontend_profile(),
+            "assembly_input_formats": native_assembly_frontend_profile()["source_formats"],
+            "native_bundle_frame_magic": native_assembly_frontend_profile()["frame_magic"],
+            "native_bundle_image_count": native_assembly_frontend_profile()["image_count"],
+            "required_frontend_test_modules": ["tests.test_hia_assembly_v2_native"],
+            "required_frontend_test_count": 8,
+            "frontend_expansion_requires_native_semantic_compiler_acceptance": True,
             "commands": ["capabilities", "verify", "compile", "render-assembly", "assemble", "check-assembly"],
             "assembly_rendering_requires_native_semantic_compiler_acceptance": True,
             "direct_assembly_input_bytes": 1048576,
