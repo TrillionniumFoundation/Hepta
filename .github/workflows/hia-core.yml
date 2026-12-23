@@ -12,6 +12,11 @@ jobs:
         run: python -m pip install jsonschema==4.26.0
       - name: Bounded pinned proof checker download controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_proof_checker_download
+      - name: Explicit native immediate leaf Agent source boundaries
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_agent_native_scalar_leaf_immediates.ImmediateLeafContractTests
+          tests.test_hia_agent_native_scalar_leaf_immediates.LeafImmediatesSelectionTests
       - name: Current discovery observation identity controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_discovery_observation
       - name: Unified language registry and exact assembly source positions
@@ -859,6 +864,7 @@ jobs:
           tests.test_hia_scalar_leaf_frame_native
           tests.test_hia_scalar_leaf_immediates_native
           tests.test_hia_agent_native_scalar_leaf
+          tests.test_hia_agent_native_scalar_leaf_immediates.NativeLeafImmediatesAgentTests
       - name: Native applications and actual Core memory controls
         run: |
           python -B - <<'PYTEST'

@@ -33,8 +33,11 @@ from .hia_proof_contract import (PROOF_SCHEMA, PROVED_MEANING, proof_subject, pr
     SAFE_CORE_SERVICE_PROFILE, SELFHOST_SHARED_METHOD, SELFHOST_SHARED_SERVICE_PROFILE,
     SELFHOST_SHARED_DOMAIN)
 from .hia_compiler_producer import (SELFHOST_SCALAR_SHARED_DELIVERY, SELFHOST_SCALAR_SHARED_EXECUTION,
-    SELFHOST_SCALAR_LEAF_DELIVERY, SELFHOST_SCALAR_LEAF_EXECUTION)
+    SELFHOST_SCALAR_LEAF_DELIVERY, SELFHOST_SCALAR_LEAF_EXECUTION,
+    SELFHOST_SCALAR_LEAF_IMMEDIATES_DELIVERY, SELFHOST_SCALAR_LEAF_IMMEDIATES_EXECUTION)
 from .hia_selfhost_leaf_proof import METHOD as SELFHOST_LEAF_METHOD
+from .hia_selfhost_leaf_immediates_proof import METHOD as SELFHOST_LEAF_IMMEDIATES_METHOD
+from .hia_agent_contract import SCALAR_LEAF_IMMEDIATES_PLAN_SCHEMA
 from .hia_scalar_call_proof import (METHOD as SCALAR_CALL_METHOD,
     SERVICE_PROFILE as SCALAR_CALL_SERVICE_PROFILE, DOMAIN as SCALAR_CALL_DOMAIN)
 from .hia_hosted_scalar_producer import (
@@ -154,14 +157,32 @@ class HIAAgentService:
         return (self.producer is not None
                 and self.producer.delivery_profile == SELFHOST_SCALAR_LEAF_DELIVERY)
 
+    def _selfhost_leaf_immediates(self):
+        return (self.producer is not None
+                and self.producer.delivery_profile == SELFHOST_SCALAR_LEAF_IMMEDIATES_DELIVERY)
+
+    def _leaf_delivery(self):
+        return self._selfhost_leaf() or self._selfhost_leaf_immediates()
+
+    def _leaf_service(self):
+        if self._selfhost_leaf_immediates():
+            from . import hia_agent_leaf_immediates_service
+            return hia_agent_leaf_immediates_service
+        if self._selfhost_leaf():
+            from . import hia_agent_leaf_service
+            return hia_agent_leaf_service
+        reject("E_HIA_SELFHOST_PROFILE", "no exact native leaf delivery profile is selected")
+
     def _scalar_delivery(self):
-        return self._selfhost_shared() or self._selfhost_leaf()
+        return self._selfhost_shared() or self._leaf_delivery()
 
     def _selfhost_execution(self):
         return ((self._selfhost_shared()
                 and self.producer.execution_profile == SELFHOST_SCALAR_SHARED_EXECUTION)
                 or (self._selfhost_leaf()
-                and self.producer.execution_profile == SELFHOST_SCALAR_LEAF_EXECUTION))
+                and self.producer.execution_profile == SELFHOST_SCALAR_LEAF_EXECUTION)
+                or (self._selfhost_leaf_immediates()
+                and self.producer.execution_profile == SELFHOST_SCALAR_LEAF_IMMEDIATES_EXECUTION))
 
     def _checked_execution(self):
         return self.scalar_call_execution is not None or self._selfhost_execution()
@@ -182,6 +203,9 @@ class HIAAgentService:
         if self.scalar_call_execution is not None:
             from . import hia_agent_scalar_call_execution
             return hia_agent_scalar_call_execution
+        if self._selfhost_leaf_immediates():
+            from . import hia_agent_leaf_immediates_execution
+            return hia_agent_leaf_immediates_execution
         if self._selfhost_leaf():
             from . import hia_agent_leaf_execution
             return hia_agent_leaf_execution
@@ -468,8 +492,8 @@ class HIAAgentService:
                         execution_abi="complete u64 RAX; one logical u8 argument/result; no external buffers",
                         future_calls="each lease invocation repeats proof/load binding within its own existing native call cap")
                     bodies["validation"]["independent_native_refinement"]["evaluation_or_adoption_enabled"] = True
-        if self._selfhost_leaf():
-            from .hia_agent_leaf_service import profile_bodies
+        if self._leaf_delivery():
+            profile_bodies = self._leaf_service().profile_bodies
             profile_bodies(self, bodies)
         if self.hosted_scalar is not None:
             producer = self.hosted_scalar.description()
@@ -688,6 +712,7 @@ class HIAAgentService:
             "objective_schema": self.store.json(OBJECTIVE_SCHEMA, "discovery"),
             "cost_policy_schema": self.store.json(COST_POLICY_SCHEMA, "discovery"),
             "plan_schema": self.store.json(
+                SCALAR_LEAF_IMMEDIATES_PLAN_SCHEMA if self._selfhost_leaf_immediates() else
                 SCALAR_LEAF_PLAN_SCHEMA if self._selfhost_leaf() else PLAN_SCHEMA, "discovery"),
             "proof_contract": self.store.json(proof_contract_description(), "discovery"),
         }
@@ -733,7 +758,9 @@ class HIAAgentService:
             "agent_validation_profile_artifact": self.profile_artifacts.get("validation_scalar_calls"),
         }, "discovery")
         if self._scalar_delivery():
-            guide = ("docs/HIA_AGENT_SELFHOST_SCALAR_LEAF_V1.md" if self._selfhost_leaf()
+            guide = ("docs/HIA_AGENT_SELFHOST_SCALAR_LEAF_IMMEDIATES_V2.md"
+                     if self._selfhost_leaf_immediates() else
+                     "docs/HIA_AGENT_SELFHOST_SCALAR_LEAF_V1.md" if self._selfhost_leaf()
                      else "docs/HIA_AGENT_SELFHOST_SHARED_V1.md")
             self.resources["selfhost_shared_guide"] = self.store.put(
                 _agent_resource_path(guide).read_bytes(), "discovery")
@@ -852,10 +879,12 @@ class HIAAgentService:
                     "verify Core admission only; ARM encoding, equivalence and machine refinement are unsupported",
                     "emit a canonical object for the administrator-selected target; retain exact object and build receipt",
                     "this worker does not link or execute the target object; evaluation, adoption and rollback are unavailable"]
-        elif self._selfhost_leaf():
+        elif self._leaf_delivery():
             cold_start += [
                 "read selfhost_shared_guide and the separate scalar-leaf plan_schema",
-                "retain one explicit v1 register plan for each exact primitive-v8 pure-u8 Core",
+                ("retain one explicit v2 register/constant/operation plan for each exact primitive-v8 pure-u8 Core"
+                 if self._selfhost_leaf_immediates() else
+                 "retain one explicit v1 register plan for each exact primitive-v8 pure-u8 Core"),
                 "emit each shared image with codegen.kind=explicit_scalar_leaf and its issued plan artifact",
                 "verify exact emitted native refinement; native HIA plan admission is separate from final-byte proof",
                 ("evaluate/adopt only with qualifying evidence; each future lease repeats proof/load/RAX checks"
@@ -2079,7 +2108,7 @@ class HIAAgentService:
                 scoped = proof_result(claim=claim, status=status, domain=domain, subject=scoped_subject,
                     profile=args["validation_profile"], installation=self.identities, evidence=evidence,
                     arm64_budget=arm64_budget)
-            elif evidence.get("method") in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD,
+            elif evidence.get("method") in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD, SELFHOST_LEAF_IMMEDIATES_METHOD,
                     "arm64-scalar-supplied-object-smt-v1"} and status == "proved" and self._remaining_ms(context) <= 0:
                 status = "unknown"
                 evidence.update(outcome=status, deadline_met=False,
@@ -2202,7 +2231,7 @@ class HIAAgentService:
                 if not bound:
                     reject("E_HIA_PROOF_SCOPE", "retained modern resource relation differs from the exact admitted programs", "verification")
             assumptions, _ = self.store.get_json(check["assumptions_artifact"], kind="verification-assumptions")
-            if evidence.get("method") in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD,
+            if evidence.get("method") in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD, SELFHOST_LEAF_IMMEDIATES_METHOD,
                                          "arm64-scalar-supplied-object-smt-v1"}:
                 self._check_native_refinement_evidence(evidence, record["subject"], context, program,
                     scalar_calls=scalar_calls,
@@ -2257,8 +2286,8 @@ class HIAAgentService:
             reject("E_HIA_COMPLETE_PIPELINE_PROFILE", "complete pipeline requires its retained candidate; no direct-emitter fallback", "codegen")
         if self.typed_workspace is not None:
             reject("E_HIA_TYPED_WORKSPACE_PROFILE", "Typed compilation requires its retained original workspace; no direct-emitter fallback", "codegen")
-        if self._selfhost_leaf():
-            from .hia_agent_leaf_service import compile_leaf
+        if self._leaf_delivery():
+            compile_leaf = self._leaf_service().compile_leaf
             return compile_leaf(self, program, kind, machine_plan, timeout_ms,
                                 foreign_buffer_exports=foreign_buffer_exports)
         if timeout_ms <= 0:
@@ -2408,8 +2437,8 @@ class HIAAgentService:
                 reject("E_HIA_EXECUTION_PROFILE", "scalar-call execution requires canonical nontrapping shared scalar output", "codegen")
         if self.hosted_scalar is not None and (codegen["kind"] != "canonical" or args["output_kind"] != "object"):
             reject("E_HIA_HOSTED_SCALAR_PROFILE", "the selected hosted ARM64 producer accepts canonical objects only", "codegen")
-        if self._selfhost_leaf():
-            from .hia_agent_leaf_service import admit_emit
+        if self._leaf_delivery():
+            admit_emit = self._leaf_service().admit_emit
             plan = admit_emit(self, args, program)
         elif codegen["kind"] == "explicit_scalar_leaf":
             reject("E_HIA_SELFHOST_PROFILE", "explicit scalar leaf plans require the administrator's leaf profile", "codegen")
@@ -2510,14 +2539,14 @@ class HIAAgentService:
         object_bytes = self._validate_native_build(record, data, metadata, program)
         if self._selfhost_shared():
             self._check_selfhost_shared_build(ref, record, program, object_bytes, data)
-        elif self._selfhost_leaf():
-            from .hia_agent_leaf_service import check_shared_build
+        elif self._leaf_delivery():
+            check_shared_build = self._leaf_service().check_shared_build
             check_shared_build(self, ref, record, program, object_bytes, data)
         return record, data, object_bytes, program
 
     def _validate_native_build(self, record, data, metadata, program):
-        if self._selfhost_leaf():
-            from .hia_agent_leaf_service import validate_build
+        if self._leaf_delivery():
+            validate_build = self._leaf_service().validate_build
             return validate_build(self, record, data, metadata, program)
         """Validate exact immutable build inputs, without inventing a receipt."""
         if any(record.get(name) != value for name, value in metadata.items()):
@@ -2590,8 +2619,8 @@ class HIAAgentService:
         if self.scalar_call_execution is not None:
             from .hia_agent_scalar_call_service import execution_inputs
             return execution_inputs(self, artifact, context)
-        if self._selfhost_leaf():
-            from .hia_agent_leaf_service import execution_inputs
+        if self._leaf_delivery():
+            execution_inputs = self._leaf_service().execution_inputs
             return execution_inputs(self, artifact, context)
         """Recover either side's exact subject from its immutable native metadata."""
         from .hia_agent_selfhost_execution import (SUBJECT_SCHEMA, SUBJECT_KEYS, INPUT_SCHEMA,
@@ -2626,8 +2655,8 @@ class HIAAgentService:
         if self.scalar_call_execution is not None:
             from .hia_agent_scalar_call_service import run_execution
             return run_execution(self, data, signatures, cases, execution_inputs=execution_inputs, **options)
-        if self._selfhost_leaf():
-            from .hia_agent_leaf_service import run_execution
+        if self._leaf_delivery():
+            run_execution = self._leaf_service().run_execution
             return run_execution(self, data, signatures, cases, execution_inputs=execution_inputs, **options)
         from .hia_agent_runner import run_native_batch
         from .hia_agent_selfhost_execution import MODE
@@ -2648,8 +2677,8 @@ class HIAAgentService:
         if self.scalar_call_execution is not None:
             from .hia_agent_scalar_call_service import check_execution_evaluation
             return check_execution_evaluation(self, evaluation, context)
-        if self._selfhost_leaf():
-            from .hia_agent_leaf_service import check_execution_evaluation
+        if self._leaf_delivery():
+            check_execution_evaluation = self._leaf_service().check_execution_evaluation
             return check_execution_evaluation(self, evaluation, context)
         """Consume retained execution evidence; future loads always prove afresh."""
         from .hia_agent_selfhost_execution import check_report
@@ -2765,6 +2794,13 @@ class HIAAgentService:
             from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT
             binding.update(delivery_profile=SELFHOST_SCALAR_SHARED_DELIVERY,
                            artifact_layout=SELFHOST_SCALAR_LAYOUT)
+        elif built.get("delivery_profile") == SELFHOST_SCALAR_LEAF_IMMEDIATES_DELIVERY:
+            from .hia_safe_core_leaf_elf import LEAF_LAYOUT
+            from .hia_scalar_leaf_immediates_protocol import INSTRUCTION_PROFILE
+            binding.update(delivery_profile=SELFHOST_SCALAR_LEAF_IMMEDIATES_DELIVERY,
+                           artifact_layout=LEAF_LAYOUT,
+                           scalar_instruction_profile=INSTRUCTION_PROFILE,
+                           machine_plan_sha256=built["native_build"].get("machine_plan_sha256"))
         elif built.get("delivery_profile") == SELFHOST_SCALAR_LEAF_DELIVERY:
             from .hia_safe_core_leaf_elf import LEAF_LAYOUT
             binding.update(delivery_profile=SELFHOST_SCALAR_LEAF_DELIVERY,
@@ -2775,8 +2811,8 @@ class HIAAgentService:
     def _independent_native_refinement(self, args, program, context, *, arm64_budget=None):
         if self.hosted_scalar is not None:
             return self._arm64_object_refinement(args, program, context, budget=arm64_budget)
-        if self._selfhost_leaf():
-            from .hia_agent_leaf_service import independent_refinement
+        if self._leaf_delivery():
+            independent_refinement = self._leaf_service().independent_refinement
             return independent_refinement(self, args, program, context)
         from .hia_safe_core import (ARTIFACT_PROFILE, ARTIFACT_OBLIGATIONS, SafeCoreRejected,
             _profile, _checker_source_identity, validate_safe_core_artifact)
@@ -2878,8 +2914,8 @@ class HIAAgentService:
             binding, _, object_bytes = self._arm64_object_proof_inputs(subject, context, program)
             check_retained(self.store, evidence, binding, object_bytes, budget=arm64_budget)
             return
-        if self._selfhost_leaf():
-            from .hia_agent_leaf_service import check_native_refinement_evidence
+        if self._leaf_delivery():
+            check_native_refinement_evidence = self._leaf_service().check_native_refinement_evidence
             return check_native_refinement_evidence(self, evidence, subject, context, program)
         if subject.get("kind") != "native_artifact":
             reject("E_HIA_PROOF_SCOPE", "independent machine evidence requires its exact native subject", "verification")

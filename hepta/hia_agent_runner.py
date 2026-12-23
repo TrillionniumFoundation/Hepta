@@ -70,6 +70,9 @@ def _execution_module(mode):
     if mode == "scalar-call-loaded-execution":
         from . import hia_agent_scalar_call_execution as calls
         return calls
+    if mode == "selfhost-scalar-leaf-immediates-execution":
+        from . import hia_agent_leaf_immediates_execution as leaf_immediates
+        return leaf_immediates
     if mode == "selfhost-scalar-leaf-execution":
         from . import hia_agent_leaf_execution as leaf
         return leaf

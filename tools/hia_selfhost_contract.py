@@ -144,6 +144,8 @@ SOURCE_FILES = (
     '.github/workflows/hia-core.yml',
     'docs/HIA_AGENT_SELFHOST_SCALAR_LEAF_V1.md',
     'tests/test_hia_agent_native_scalar_leaf.py',
+    'docs/HIA_AGENT_SELFHOST_SCALAR_LEAF_IMMEDIATES_V2.md',
+    'tests/test_hia_agent_native_scalar_leaf_immediates.py',
     'docs/HIA_NATIVE_SCALAR_LEAF_V1.md',
     'examples/hia_bootstrap/scalar_leaf_native.hepta',
     'tools/generate_hia_scalar_leaf_native.py',

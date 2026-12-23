@@ -25,7 +25,7 @@ SCHEMA = "hepta.hia.unified-candidate.v4"
 PREFLIGHT_SCHEMA = "hepta.hia.candidate-preflight.v4"
 IMPLEMENTATION_SCHEMA = "hepta.hia.cross-host-preflight-implementation.v1"
 SUPPORT_SHA256 = "9e505ef39697fb3f27e05e01e6f363a567c3f0bf90c363e3aaee771741ce709e"
-EVIDENCE_SHA256 = "2160ac9fbb31a56cb9e3badc21d1d60ce98e95a200efc776fc53ae66f5af8846"
+EVIDENCE_SHA256 = "5f7ec347aa61c201570c4db254edfd6127da59727940fc71710da576c30d8486"
 OWNER_OBSERVATION_SECONDS = 180
 HERE = Path(__file__).resolve().parent
 
