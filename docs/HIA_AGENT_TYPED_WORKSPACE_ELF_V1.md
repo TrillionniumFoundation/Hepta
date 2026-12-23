@@ -3,7 +3,7 @@
 The explicit operator profile is
 **hepta.hia.agent.typed-scalar-workspace-elf.v1**.
 It connects the existing finite Typed graph, module-object and ELF-linker owners
-to the ordinary eleven-tool Agent interface. It produces an **unexecuted ELF**.
+to the ordinary twelve-tool Agent interface. It produces an **unexecuted ELF**.
 It does not enable evaluation, adoption, rollback, slot use or a machine-code
 proof. An installed profile and a source change are not qualification results;
 record qualification for the exact source, catalog, worker and owner identities.
@@ -55,7 +55,10 @@ or executed.
 ## Retain a compile-only context
 
 Use hia_artifact to retain the original UTF-8 workspace bytes. Its document
-schema is hepta.hia.core-workspace.v1; its entry selects a module.
+schema is hepta.hia.core-workspace.v1 or hepta.hia.module-workspace.v1;
+its entry selects a module. The declared module form additionally supplies
+namespace, target, ordered types, effects and returned-loan positions for each
+import/export. Use the matching explicit input format below.
 Retain these separate JSON artifacts:
 
 ~~~json
@@ -98,6 +101,20 @@ Other producers continue to reject the workspace format. To edit a workspace,
 retain the revised original bytes and create a new candidate under an appropriate
 fresh request key; never relabel a patched Core artifact as the old workspace.
 
+For declared module interfaces, use `format="module-workspace-json.v1"` and
+the original `hepta.hia.module-workspace.v1` input artifact. This selects the
+deterministic adapter inside the already selected producer; it cannot select
+an owner or grant execution authority. The native graph runs once per
+admission, and contracts are compared with that invocation's actual resolved
+functions. Unsupported targets are rejected before the graph; contract
+mismatches are rejected before either byte-producing owner.
+
+This form issues v2 candidate/binding/native/build records with an explicit
+input format. They cannot be substituted for the legacy v1 records. Raw
+whitespace changes also change the original wrapper identity even when the
+deterministic projection and canonical Core are equal. Candidate/emit replay
+retains the original wrapper and format.
+
 Use hia_verify with the exact candidate/context, base_program=null,
 subject={"kind":"core"} and claims=["core_admission"].
 It repeats the graph/Core admission and checks exact canonical equality.
@@ -132,8 +149,14 @@ hepta.hia.agent.build.typed-workspace-elf.v1. It retains:
   worker/backend/catalog binding;
 - the exact final ELF, entry, context, candidate and Core receipt references.
 
-The raw file inventory is bounded to 64 modules, 196 files and 64 MiB aggregate
-bytes. It is a multi-object receipt; no first object or archive is relabeled as
+The legacy raw inventory is bounded to 64 modules, 196 files and 64 MiB aggregate
+bytes. A declared-module build retains two additional files:
+`module-workspace.json` is the original wrapper and `module-interface.json` is
+the original completed interface observation. Its `workspace.json` is the
+exact deterministic legacy projection consumed by the graph and module
+framing. The v2 build record binds both source digests and that observation to
+the same Core, owners and final ELF. This inventory has at most 198 files and
+the same 64 MiB aggregate bound. It is a multi-object receipt; no first object or archive is relabeled as
 the complete build. Generated files are never executed by this route.
 
 A failed publication is not a successful build. Available raw bytes and a

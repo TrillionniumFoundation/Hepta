@@ -57,7 +57,22 @@ This version supports only x86_64-unknown-linux-gnu. An interface must list supp
 
 Build supports object and shared output through the existing direct backend. The receipt binds the exact linked Core, interfaces, native graph observation and artifact. It does not claim independent machine refinement or native execution authority.
 
-No package filesystem resolution, lockfile semantics, nominal cross-module type linking, arbitrary target ABI or mobile execution is introduced. These Core APIs are not exposed through a new MCP producer format. module_interface_profile() reports MCP_available=False and keeps the existing Typed format unchanged.
+The administrator-selected Typed workspace producer accepts the explicit
+`module-workspace-json.v1` MCP import. The caller retains the original
+`hepta.hia.module-workspace.v1` bytes and uses the matching format. Admission
+checks the declared interfaces against the same native graph invocation that
+materializes the canonical Core. A build retains the outer module document,
+the exact deterministic `core-workspace.v1` projection, the original interface
+receipt, all module source/packet/object bytes, and the unexecuted ELF.
+The existing `core-workspace-json.v1` input and its v1 receipts keep their
+original meaning. See [the installed Typed route](HIA_AGENT_TYPED_WORKSPACE_ELF_V1.md).
+
+This installed route has the existing finite scalar limits: Linux x86-64,
+primitive v8 scalar bodies, up to 64 modules, and an explicit zero-argument
+scalar public entry. It does not extend that native object profile to the
+borrowed/resource operations accepted by the wider Core interface API.
+Package filesystem resolution, lockfiles, nominal cross-module types,
+additional target ABIs and mobile execution remain separate work.
 
 ## Functional checks and CI environments
 

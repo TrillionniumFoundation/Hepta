@@ -28,6 +28,7 @@ SOURCE_SCOPE = "installed-worker-and-three-typed-module-owners.v1"
 MODULE_OBJECT_PROFILE = "hia.scalar-module-slots.v1-linux-x86_64"
 TARGET = "x86_64-unknown-linux-gnu"
 MAX_WORKSPACE_BYTES = 8 << 20
+INPUT_FORMATS = ("core-workspace-json.v1", "module-workspace-json.v1")
 _ACTIVE = ContextVar("hia_operator_typed_workspace_producer", default=None)
 
 
@@ -100,6 +101,8 @@ class TypedWorkspaceProducer:
             "codegen_backend": self.codegen_backend,
             "administrator_selected": True,
             "workspace_schema": "hepta.hia.core-workspace.v1",
+            "workspace_schemas": ["hepta.hia.core-workspace.v1", "hepta.hia.module-workspace.v1"],
+            "candidate_import_formats": list(INPUT_FORMATS),
             "module_object_profile": MODULE_OBJECT_PROFILE,
             "source_scope": SOURCE_SCOPE,
             "target_triple": TARGET,
@@ -140,22 +143,34 @@ class TypedWorkspaceProducer:
         if type(entry) is not str or not entry:
             raise ValueError("typed workspace requires an explicit entry symbol")
 
-    def admit_workspace(self, raw: bytes, *, entry: str):
+    def admit_workspace(self, raw: bytes, *, entry: str,
+                        input_format: str = "core-workspace-json.v1"):
         """Call the fixed graph/Core admission path, with no object or linker."""
         self._check_current_request(raw, entry)
-        from .hia_scalar_modules import admit_installed_scalar_workspace
-        result = admit_installed_scalar_workspace(raw, entry=entry)
+        if input_format == "core-workspace-json.v1":
+            from .hia_scalar_modules import admit_installed_scalar_workspace as admit
+        elif input_format == "module-workspace-json.v1":
+            from .hia_installed_module_workspace import admit_installed_module_workspace as admit
+        else:
+            raise ValueError("the Typed producer requires an explicit supported workspace format")
+        result = admit(raw, entry=entry)
         self._check_current_request(raw, entry)
         return result
 
     def build_workspace(self, raw: bytes, destination, *, entry: str,
-                        expected_canonical_core: bytes):
+                        expected_canonical_core: bytes,
+                        input_format: str = "core-workspace-json.v1"):
         """Build a new unexecuted ELF only after a fresh exact Core comparison."""
         self._check_current_request(raw, entry)
         if type(expected_canonical_core) is not bytes or not expected_canonical_core:
             raise ValueError("typed workspace build requires the original canonical Core bytes")
-        from .hia_scalar_modules import build_installed_scalar_workspace
-        path = build_installed_scalar_workspace(
+        if input_format == "core-workspace-json.v1":
+            from .hia_scalar_modules import build_installed_scalar_workspace as build
+        elif input_format == "module-workspace-json.v1":
+            from .hia_installed_module_workspace import build_installed_module_workspace as build
+        else:
+            raise ValueError("the Typed producer requires an explicit supported workspace format")
+        path = build(
             raw, destination, entry=entry, expected_canonical_core=expected_canonical_core)
         self._check_current_request(raw, entry)
         return path

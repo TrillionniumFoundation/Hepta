@@ -559,6 +559,15 @@ class HIAAgentService:
                 "producer": producer, "core_schemas": ["hepta.hia.program.v8"],
                 "workspace_schema": "hepta.hia.core-workspace.v1",
                 "candidate_import_format": "core-workspace-json.v1",
+                "candidate_import_formats": producer["candidate_import_formats"],
+                "workspace_schemas": producer["workspace_schemas"],
+                "declared_module_interfaces": {
+                    "format": "module-workspace-json.v1",
+                    "schema": "hepta.hia.module-workspace.v1",
+                    "comparison": "exact ordered primitive types, effects and returned-loan positions from the same graph observation",
+                    "source_retention": "original wrapper, deterministic legacy projection, original interface receipt and complete Typed build files",
+                    "import_selects_owner": False,
+                    "adds_execution_authority": False},
                 "workload_schema": "hepta.hia.agent.compile-only-workload.v1",
                 "output_kinds": ["executable"], "object_format": "elf",
                 "codegen_kinds": ["canonical"], "runtime_imports": [],
@@ -782,11 +791,12 @@ class HIAAgentService:
         elif self.typed_workspace is not None:
             cold_start = [
                 "read tool_catalog and typed_workspace_elf_guide; use only the issued compiler/target/backend/lowering/validation references",
-                "read examples; retain the original hepta.hia.core-workspace.v1 bytes as an input artifact",
+                "read examples; retain the original core-workspace.v1 or declared module-workspace.v1 bytes as an input artifact",
                 "retain compile-only-workload.v1 with a public zero-argument scalar function entry; workspace.entry names its module",
                 "retain an artifact_bytes/Core-admission objective and explicit cost policy; unknown external costs remain null",
                 "freeze a compile-only context with baseline_program=null; no cases, fake execution baseline or target execution is involved",
-                "import core-workspace-json.v1; the candidate is canonical Core plus separately retained service-issued workspace/entry/graph/installation metadata",
+                "import the matching core-workspace-json.v1 or module-workspace-json.v1 format; the candidate is canonical Core plus separately retained service-issued workspace/entry/graph/installation metadata",
+                "module-workspace-json.v1 checks declared contracts through that same graph; retain the original wrapper separately from its deterministic legacy projection",
                 "verify only Core admission with subject.kind=core and base_program=null; this is not Typed machine refinement or an extension of the old v1-v7 proof profile",
                 "emit output_kind=executable with canonical lowering and its exact Core receipt; keep all original module source/packet/object files, raw build.json and final ELF",
                 "completed emit replay checks original content and current three-owner binding without reissuing object or linker entries",
@@ -1143,7 +1153,7 @@ class HIAAgentService:
                                     retained = candidate_inputs(self, result["candidate"],
                                         arguments["context"], fresh_admission=False)
                                     if (arguments["change"]["kind"] != "import"
-                                            or arguments["change"].get("format") != "core-workspace-json.v1"
+                                            or arguments["change"].get("format") != retained["input_format"]
                                             or retained["record"]["workspace"] != arguments["change"]["source"]):
                                         reject("E_HIA_RECEIPT_BINDING", "cached Typed candidate differs from its original workspace")
                                 elif tool == "hia_emit":
@@ -1577,7 +1587,7 @@ class HIAAgentService:
         if self.typed_workspace is not None:
             from .hia_typed_workspace_agent import create_candidate
             return create_candidate(self, args)
-        if args["change"].get("format") == "core-workspace-json.v1":
+        if args["change"].get("format") in ("core-workspace-json.v1", "module-workspace-json.v1"):
             reject("E_HIA_TYPED_WORKSPACE_PROFILE", "workspace imports require the explicit Typed producer")
         from .hia_agent_assembly import HIAAssemblyRejected, assemble_program_with_map, declared_assembly_header
         from .hia_program_tools import apply_program_patch
