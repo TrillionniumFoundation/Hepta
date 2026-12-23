@@ -70,17 +70,18 @@ def selection_bytes(base, origin, origin_sha, source_sha, facts_sha, observer):
         "owners": [row if item["role"] == "frontend" else item for item in value["owners"]]})
 
 
-def prepare(context, folder, expected_sha, base):
+def prepare(context, folder, expected_sha, base, *, admission=None):
     a = word64().current()
-    a.check_context(context)
+    a.check_context(context, admission=admission)
+    selection = a.admission_selection(context, admission)
     a.require(folder is not None and a.check_digest(expected_sha), "explicit frontend origin and digest required")
     folder = Path(folder).resolve(strict=True)
-    image, _abi, retained = a.admit_consumer(context, folder, expected_sha)
-    source, facts = current_source(context.selection)
-    report = context.selection.capture_file(folder / "report.json", 2 << 20)
-    request = context.selection.capture_file(folder / "request.json", 65536)
-    child = context.selection.capture_file(folder / "native-result.json", 2 << 20)
-    input_file = context.selection.capture_file(folder / "input.hepta", a.LIMIT)
+    image, _abi, retained = a.admit_current_origin(context, folder, expected_sha, admission)
+    source, facts = current_source(selection)
+    report = selection.capture_file(folder / "report.json", 2 << 20)
+    request = selection.capture_file(folder / "request.json", 65536)
+    child = selection.capture_file(folder / "native-result.json", 2 << 20)
+    input_file = selection.capture_file(folder / "input.hepta", a.LIMIT)
     value, wanted = a.document(report.raw), a.document(request.raw)
     a.require(a.digest(report.raw) == expected_sha and input_file.raw == source.raw
         and value["source_sha256"] == a.digest(source.raw)

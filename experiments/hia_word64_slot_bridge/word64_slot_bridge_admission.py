@@ -103,14 +103,14 @@ def validate_target_origin(value, raw, target, observer):
         "word64 target handoff differs from the fully admitted original consumer")
 
 
-def prepare(context, consumer_folder, consumer_sha, packer_folder, packer_sha):
+def prepare(context, consumer_folder, consumer_sha, packer_folder, packer_sha, *, admission=None):
     """Admit both real products before constructing a bounded child request."""
     w, a = word64(), current()
-    a.check_context(context)
-    observer, selection = context.observer, context.selection
+    a.check_context(context, admission=admission)
+    observer, selection = context.observer, a.admission_selection(context, admission)
     consumer_folder, packer_folder = Path(consumer_folder).resolve(strict=True), Path(packer_folder).resolve(strict=True)
-    target, abi, target_captures = w.admit_consumer(context, consumer_folder, consumer_sha)
-    packer, packer_abi, packer_captures = a.admit_consumer(context, packer_folder, packer_sha)
+    target, abi, target_captures = w.admit_consumer(context, consumer_folder, consumer_sha, admission=admission)
+    packer, packer_abi, packer_captures = a.admit_current_origin(context, packer_folder, packer_sha, admission)
     origin = selection.capture_file(packer_folder / "report.json", 2 << 20)
     target_origin = selection.capture_file(consumer_folder / "report.json", 2 << 20)
     packer_input = selection.capture_file(packer_folder / "input.hepta", a.LIMIT)
@@ -208,11 +208,11 @@ def reconcile_packer(folder, observed, request, request_raw, packed, selected, p
     return count, tuple(captures)
 
 
-def admit_bridge(context, folder, expected_sha, consumer_folder, consumer_sha, packer_folder, packer_sha):
+def admit_bridge(context, folder, expected_sha, consumer_folder, consumer_sha, packer_folder, packer_sha, *, admission=None):
     """Independently admit actual classic bytes; this never executes the target."""
     a = current()
-    a.check_context(context)
-    prepared = prepare(context, consumer_folder, consumer_sha, packer_folder, packer_sha)
+    a.check_context(context, admission=admission)
+    prepared = prepare(context, consumer_folder, consumer_sha, packer_folder, packer_sha, admission=admission)
     observer, selection = context.observer, context.selection
     folder = Path(folder).resolve(strict=True)
     captures = [*prepared["captures"], a.EvidenceTree(folder, selection)]
@@ -266,8 +266,8 @@ def admit_bridge(context, folder, expected_sha, consumer_folder, consumer_sha, p
     a.require(report["owned_mutable_files_reconciled"] == count, "bridge original mutable count differs")
     captures.extend(mutable)
     for item in captures:
-        item.recheck()
-    context.recheck()
+        a.recheck_capture(context, item, admission)
+    a.check_context(context, admission=admission)
     metadata = {"classic_entry_offset": 0,
         "classic_parameters": ["pointer", "u64", "pointer", "u64", "pointer", "u64"],
         "original_f0_ABI": prepared["abi"], "source_sha256": request["consumer_source_sha256"],

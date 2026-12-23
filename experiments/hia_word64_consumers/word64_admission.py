@@ -117,16 +117,17 @@ def selection_bytes(original_raw, origin, origin_sha, source_sha, facts_sha, obs
     return observer.canonical(value)
 
 
-def prepare(context, object_folder, object_sha, *, frontend_folder=None, frontend_sha=None):
+def prepare(context, object_folder, object_sha, *, frontend_folder=None, frontend_sha=None, admission=None):
     a = current()
-    a.check_context(context)
+    a.check_context(context, admission=admission)
+    selection = a.admission_selection(context, admission)
     folder = Path(object_folder).resolve(strict=True)
-    image, _abi, retained = a.admit_consumer(context, folder, object_sha)
-    source, facts = current_source(context.selection)
-    report = context.selection.capture_file(folder / "report.json", 2 << 20)
-    request = context.selection.capture_file(folder / "request.json", 65536)
-    observed = context.selection.capture_file(folder / "native-result.json", 2 << 20)
-    original_input = context.selection.capture_file(folder / "input.hepta", a.LIMIT)
+    image, _abi, retained = a.admit_current_origin(context, folder, object_sha, admission)
+    source, facts = current_source(selection)
+    report = selection.capture_file(folder / "report.json", 2 << 20)
+    request = selection.capture_file(folder / "request.json", 65536)
+    observed = selection.capture_file(folder / "native-result.json", 2 << 20)
+    original_input = selection.capture_file(folder / "input.hepta", a.LIMIT)
     value = a.document(report.raw)
     a.require(a.digest(report.raw) == object_sha and original_input.raw == source.raw
         and value["source_sha256"] == a.digest(source.raw) and value["completed_native_calls"] == 10
@@ -134,8 +135,9 @@ def prepare(context, object_folder, object_sha, *, frontend_folder=None, fronten
         "word64 replacement must derive from its complete current source in four original modules")
     selected = selection_bytes(context.selected, value, object_sha, a.digest(source.raw),
                                a.digest(facts.raw), context.observer)
-    files = {"current-g3/" + name: raw for name, raw in context.handoff().items()}
-    files.update({name: context.images[name] for name in ("graph.selected.bin", "frontend.selected.bin", "linker.selected.bin")})
+    current_files = a.admission_handoff(context, admission)
+    files = {"current-g3/" + name: raw for name, raw in current_files.items()}
+    files.update({name: current_files[name] for name in ("graph.selected.bin", "frontend.selected.bin", "linker.selected.bin")})
     files.update({"selected-owners.json": selected, "object.selected.bin": image,
         "object-origin-report.json": report.raw, "object-origin-request.json": request.raw,
         "object-origin-native-result.json": observed.raw,
@@ -145,7 +147,7 @@ def prepare(context, object_folder, object_sha, *, frontend_folder=None, fronten
               "frontend folder and digest must be supplied together")
     if frontend_folder is not None:
         selected, extra, extra_captures = sibling("word64_frontend_admission").prepare(
-            context, frontend_folder, frontend_sha, selected)
+            context, frontend_folder, frontend_sha, selected, admission=admission)
         files.update(extra)
         original_captures += extra_captures
     return selected, files, original_captures
@@ -286,10 +288,10 @@ def context_bindings(request, context, selected, word64_pins, object_facts):
               "word64 request differs from the actual admitted original context")
 
 
-def admit_consumer(context, folder, expected_sha):
+def admit_consumer(context, folder, expected_sha, *, admission=None):
     """Re-admit actual complete v8/v9 compilation without loading the target."""
     a = current()
-    a.check_context(context)
+    a.check_context(context, admission=admission)
     a.require(a.check_digest(expected_sha), "explicit word64 consumer report digest required")
     folder = Path(folder).resolve(strict=True)
     observer, selection = context.observer, context.selection
@@ -328,7 +330,7 @@ def admit_consumer(context, folder, expected_sha):
     else:
         a.require("frontend_folder" not in report, "legacy profile cannot claim an unbound frontend")
     selected, expected_files, origin_captures = prepare(context, report["object_folder"], wanted["object_report_sha256"],
-        frontend_folder=frontend_folder, frontend_sha=wanted.get("frontend_report_sha256"))
+        frontend_folder=frontend_folder, frontend_sha=wanted.get("frontend_report_sha256"), admission=admission)
     if frontend.enabled(wanted):
         a.require(wanted["frontend_source_metadata_sha256"] == a.digest(expected_files["frontend-source.json"]),
                   "frontend request metadata differs from the admitted source")
@@ -364,8 +366,8 @@ def admit_consumer(context, folder, expected_sha):
         and type(abi["callable_offset"]) is int and 256 <= abi["callable_offset"] <= len(image.raw) - 13,
         "word64 actual complete image, payload and slot ABI differ")
     for capture in captures:
-        capture.recheck()
-    context.recheck()
+        a.recheck_capture(context, capture, admission)
+    a.check_context(context, admission=admission)
     return image.raw, abi, (context, *captures)
 
 

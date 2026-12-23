@@ -6,14 +6,18 @@ The actual receipt control launches one empty Python child under original 20/3.
 """
 from __future__ import annotations
 import argparse
+from contextlib import contextmanager
+import importlib.util
 import copy
 import json
 import os
 from pathlib import Path
 import sys
 import tempfile
+import threading
 import types
 import unittest
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
@@ -200,6 +204,266 @@ class CurrentConsumerBindings(unittest.TestCase):
             request_path.write_bytes(request_path.read_bytes() + b"\n")
             with self.assertRaises(ValueError):
                 a.bind_owner(folder, actual, observer, selection)
+
+
+    @contextmanager
+    def scope_fixture(self):
+        """Physical custody unit fixture, not a synthetic 160-call qualification."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            baseline, generations, origin = (root / name for name in ("baseline", "generations", "origin"))
+            for folder in (baseline, generations, origin):
+                folder.mkdir()
+                (folder / "report.json").write_bytes(b'{"status":"unit-control"}\n')
+            raw_path = baseline / "retained.bin"
+            raw_path.write_bytes(b"original retained bytes")
+            context = object.__new__(a.CurrentG3)
+            context.root, context.baseline, context.generations = ROOT, baseline, generations
+            context.baseline_sha, context.generations_sha = "1" * 64, "2" * 64
+            context.pins, context.driver_pins = b"source-unit-control", b"driver-unit-control"
+            context.corpus, context.selected = b"corpus-unit-control", b"selection-unit-control"
+            context.images = {"selected.bin": b"immutable unit-control image"}
+            context._bound_state = ("unit-control",)
+            context.observer = observer
+            for name in ("transport", "selection", "pipeline", "chain", "behavior"):
+                setattr(context, name, selection)
+            frozen = selection.capture_file(raw_path, 1024)
+            tree = a.EvidenceTree(baseline, selection)
+            context.captures = (frozen, tree)
+            whole_checks = []
+            def full_check(value):
+                self.assertIs(value, context)
+                whole_checks.append(None)
+                for item in value.captures:
+                    item.recheck()
+            with patch.object(a.CurrentG3, "recheck", full_check):
+                yield context, origin, raw_path, tree, whole_checks
+
+    def scoped_origin(self, context, origin, calls):
+        def original(value, folder, expected_sha):
+            self.assertIs(value, context)
+            calls.append((folder, expected_sha))
+            capture = selection.capture_file(folder / "report.json", 4096)
+            if expected_sha != a.digest(capture.raw):
+                raise ValueError("UNKNOWN or changed original origin")
+            return b"original admitted immutable image", {"parameters": ["readbuf"], "nested": {"count": 1}}, \
+                (context, capture, a.EvidenceTree(folder, selection))
+        return original
+
+    def test_scope_reuses_original_admission_but_copies_abi_and_handoff(self):
+        with self.scope_fixture() as (context, origin, raw_path, tree, whole):
+            calls = []
+            with patch.object(a, "admit_consumer", self.scoped_origin(context, origin, calls)):
+                with a.prepare_admission(context) as scope:
+                    sha = a.digest((origin / "report.json").read_bytes())
+                    first = a.admit_current_origin(context, origin, sha, scope)
+                    first[1]["nested"]["count"] = 99
+                    handoff = a.admission_handoff(context, scope)
+                    handoff["selected.bin"] = b"caller replacement"
+                    second = a.admit_current_origin(context, origin, sha, scope)
+                    self.assertEqual(second[1]["nested"]["count"], 1)
+                    self.assertEqual(a.admission_handoff(context, scope)["selected.bin"], context.images["selected.bin"])
+                    self.assertIs(first[0], second[0])
+                    self.assertEqual(len(calls), 1)
+                    self.assertIs(a.admission_selection(context, scope).capture_file(raw_path, 1024), context.captures[0])
+                self.assertEqual(len(whole), 2)
+
+    def test_scope_cache_hit_rejects_changed_original_bytes(self):
+        with self.scope_fixture() as (context, origin, raw_path, tree, whole):
+            calls = []
+            with patch.object(a, "admit_consumer", self.scoped_origin(context, origin, calls)):
+                with self.assertRaises(ValueError):
+                    with a.prepare_admission(context) as scope:
+                        sha = a.digest((origin / "report.json").read_bytes())
+                        a.admit_current_origin(context, origin, sha, scope)
+                        (origin / "report.json").write_bytes(b'{"status":"changed"}\n')
+                        a.admit_current_origin(context, origin, sha, scope)
+            self.assertEqual(len(calls), 1)
+            self.assertFalse(hasattr(context, "_preparation_admission"))
+
+    def test_scope_equal_bytes_new_inode_rejected_before_reuse(self):
+        with self.scope_fixture() as (context, origin, raw_path, tree, whole):
+            with self.assertRaises(ValueError):
+                with a.prepare_admission(context) as scope:
+                    reader = a.admission_selection(context, scope)
+                    reader.capture_file(raw_path, 1024)
+                    replacement = raw_path.with_name("replacement.bin")
+                    replacement.write_bytes(raw_path.read_bytes())
+                    os.replace(replacement, raw_path)
+                    reader.capture_file(raw_path, 1024)
+
+    def test_scope_unknown_original_is_not_cached_or_promoted(self):
+        with self.scope_fixture() as (context, origin, raw_path, tree, whole):
+            calls = []
+            with patch.object(a, "admit_consumer", self.scoped_origin(context, origin, calls)):
+                with a.prepare_admission(context) as scope:
+                    for _ in range(2):
+                        with self.assertRaisesRegex(ValueError, "UNKNOWN"):
+                            a.admit_current_origin(context, origin, "9" * 64, scope)
+                    self.assertEqual(scope.origins, {})
+                self.assertEqual(len(calls), 2)
+
+    def test_scope_changed_origin_identity_cannot_be_rebound_by_new_hash(self):
+        with self.scope_fixture() as (context, origin, raw_path, tree, whole):
+            calls = []
+            with patch.object(a, "admit_consumer", self.scoped_origin(context, origin, calls)):
+                with self.assertRaises(ValueError):
+                    with a.prepare_admission(context) as scope:
+                        path = origin / "report.json"
+                        a.admit_current_origin(context, origin, a.digest(path.read_bytes()), scope)
+                        path.write_bytes(b'{"status":"new self-consistent origin"}\n')
+                        a.admit_current_origin(context, origin, a.digest(path.read_bytes()), scope)
+            self.assertEqual(len(calls), 2)
+
+    def test_scope_does_not_transfer_authority_to_another_context_or_request(self):
+        with self.scope_fixture() as (context, origin, raw_path, tree, whole):
+            calls = []
+            with patch.object(a, "admit_consumer", self.scoped_origin(context, origin, calls)):
+                sha = a.digest((origin / "report.json").read_bytes())
+                with a.prepare_admission(context) as scope:
+                    a.admit_current_origin(context, origin, sha, scope)
+                    foreign = object.__new__(a.CurrentG3)
+                    foreign.__dict__.update(context.__dict__)
+                    with self.assertRaises(ValueError):
+                        a.admit_current_origin(foreign, origin, sha, scope)
+                with a.prepare_admission(context) as other:
+                    a.admit_current_origin(context, origin, sha, other)
+                self.assertEqual(len(calls), 2)
+
+    def test_scope_context_module_and_capture_replacements_refused(self):
+        with self.scope_fixture() as (context, origin, raw_path, tree, whole):
+            with a.prepare_admission(context) as scope:
+                for name in ("observer", "transport", "selection", "pipeline", "chain", "behavior",
+                             "root", "baseline", "generations", "pins", "captures", "_bound_state"):
+                    with self.subTest(name=name):
+                        old = getattr(context, name)
+                        setattr(context, name, object())
+                        with self.assertRaises(ValueError):
+                            a.check_context(context, admission=scope)
+                        setattr(context, name, old)
+                images = context.images
+                context.images = dict(images)
+                with self.assertRaises(ValueError):
+                    a.check_context(context, admission=scope)
+                context.images = images
+
+    def test_scope_mutable_tree_table_or_equal_row_replacement_refused(self):
+        with self.scope_fixture() as (context, origin, raw_path, tree, whole):
+            with a.prepare_admission(context) as scope:
+                files = tree.files
+                tree.files = dict(files)
+                with self.assertRaises(ValueError):
+                    a.check_context(context, admission=scope)
+                tree.files = files
+                name = next(iter(files));row = files[name]
+                files[name] = tuple(list(row))
+                with self.assertRaises(ValueError):
+                    a.check_context(context, admission=scope)
+                files[name] = row
+                files["invented.bin"] = row
+                with self.assertRaises(ValueError):
+                    a.check_context(context, admission=scope)
+                del files["invented.bin"]
+
+    def test_scope_source_module_registration_and_implementation_refused(self):
+        with self.scope_fixture() as (context, origin, raw_path, tree, whole):
+            with a.prepare_admission(context) as scope:
+                with patch.dict(sys.modules, {observer.__name__: types.ModuleType(observer.__name__)}):
+                    with self.assertRaises(ValueError):
+                        a.check_context(context, admission=scope)
+                with patch.object(observer, "__name__", "different_source_module"):
+                    with self.assertRaises(ValueError):
+                        a.check_context(context, admission=scope)
+                with patch.object(observer, "__file__", "/unadmitted/source.py"):
+                    with self.assertRaises(ValueError):
+                        a.check_context(context, admission=scope)
+                with patch.object(selection, "capture_file", lambda *args: None):
+                    with self.assertRaises(ValueError):
+                        a.check_context(context, admission=scope)
+                with patch.object(a, "admit_consumer", lambda *args: None):
+                    with self.assertRaises(ValueError):
+                        a.check_context(context, admission=scope)
+
+    def test_scope_unknown_capture_refused_without_invoking_its_recheck(self):
+        with self.scope_fixture() as (context, origin, raw_path, tree, whole):
+            with a.prepare_admission(context) as scope:
+                with self.assertRaisesRegex(ValueError, "UNKNOWN"):
+                    scope.retain((types.SimpleNamespace(recheck=lambda: self.fail("untrusted recheck")),))
+
+    def test_scope_current_byte_bound_and_exact_type_not_bypassed(self):
+        with self.scope_fixture() as (context, origin, raw_path, tree, whole):
+            with a.prepare_admission(context) as scope:
+                reader = a.admission_selection(context, scope)
+                for bound in (True, -1, 1):
+                    with self.subTest(bound=bound), self.assertRaises(ValueError):
+                        reader.capture_file(raw_path, bound)
+
+    def test_scope_no_nested_unentered_closed_or_serialized_authority(self):
+        with self.scope_fixture() as (context, origin, raw_path, tree, whole):
+            token = a.prepare_admission(context)
+            with self.assertRaises(ValueError):
+                a.check_context(context, admission=token)
+            with token:
+                with self.assertRaises(ValueError):
+                    with a.prepare_admission(context):
+                        self.fail("nested scope admitted")
+                with self.assertRaises(ValueError):
+                    a.check_context(context, admission=types.SimpleNamespace(state="active", context=context))
+            with self.assertRaises(ValueError):
+                a.check_context(context, admission=token)
+            with self.assertRaises(ValueError):
+                with token:
+                    self.fail("closed scope reused")
+
+    def test_scope_owner_thread_cannot_change(self):
+        with self.scope_fixture() as (context, origin, raw_path, tree, whole):
+            with a.prepare_admission(context) as scope:
+                results = []
+                def foreign():
+                    try:
+                        a.check_context(context, admission=scope)
+                    except ValueError:
+                        results.append("refused")
+                thread = threading.Thread(target=foreign)
+                thread.start();thread.join(timeout=3)
+                self.assertFalse(thread.is_alive())
+                self.assertEqual(results, ["refused"])
+
+    def test_scope_preserves_unscoped_full_rechecks(self):
+        with self.scope_fixture() as (context, origin, raw_path, tree, whole):
+            a.check_context(context);a.check_context(context)
+            self.assertEqual(len(whole), 2)
+            with a.prepare_admission(context) as scope:
+                for _ in range(4):
+                    a.check_context(context, admission=scope)
+                self.assertEqual(len(whole), 3)
+            self.assertEqual(len(whole), 4)
+            a.check_context(context)
+            self.assertEqual(len(whole), 5)
+
+    def test_scope_exception_closes_and_still_rechecks_physical_inputs(self):
+        with self.scope_fixture() as (context, origin, raw_path, tree, whole):
+            with self.assertRaisesRegex(RuntimeError, "original failure"):
+                with a.prepare_admission(context):
+                    raise RuntimeError("original failure")
+            self.assertEqual(len(whole), 2)
+            self.assertFalse(hasattr(context, "_preparation_admission"))
+
+    def test_package_close_failure_cannot_publish_prepared_result(self):
+        with self.scope_fixture() as (context, origin, raw_path, tree, whole):
+            spec = importlib.util.spec_from_file_location("_preparation_package_control",
+                ROOT / "experiments/hia_current_mcp_package/package_admission.py")
+            module = importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+            def changed(*args):
+                raw_path.write_bytes(b"changed before prepare returns")
+                return {"must_not_escape": True}
+            escaped = []
+            with patch.object(module, "current", return_value=a), patch.object(module, "_prepare", changed):
+                with self.assertRaises(ValueError):
+                    escaped.append(module.prepare(context, origin, "1" * 64))
+            self.assertEqual(escaped, [])
+            self.assertFalse(hasattr(context, "_preparation_admission"))
+
 
 if __name__ == "__main__":
     result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(CurrentConsumerBindings))

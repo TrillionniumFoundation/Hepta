@@ -167,3 +167,36 @@ short Python owner receipt. They neither compile nor execute a HIA image and
 never manufacture successful native compilation or package receipts. Passing
 them establishes source/protocol checks only; actual 62-source compilation,
 classic bridging and the 35 native package calls remain separate gates.
+
+## One preparation scope
+
+The package parent uses a private synchronous preparation scope. It first runs
+the original whole CurrentG3 recheck and captures the exact context references,
+module registrations, source files, image bytes and complete evidence custody
+tables. A scope is tied to one context, process and thread; it cannot be nested,
+reused after close, selected by a request, or reconstructed from a receipt.
+
+The object compiler, optional frontend and slot packer still pass their original
+complete consumer admissions. Within this one preparation only, their immutable
+images and parsed ABI can be reused after the original retained captures are
+rechecked. Every caller receives independent ABI metadata. Reads of shared
+handoff inputs return the originally retained bytes and must match the original
+byte bounds and physical custody, including the original evidence tree. A
+self-consistent rewritten report or an equal-byte replacement inode is refused.
+
+Each nested context check validates the complete frozen reference and custody
+tables instead of rereading the same baseline/generation history. All unique
+consumer and bridge admissions, original request/owner/result comparisons,
+guarded backings, native budgets and call counts remain unchanged. The original
+whole-context recheck and all retained file/tree checks run before the scope
+closes; a closing failure prevents any prepared result from reaching the caller.
+Ordinary unscoped APIs keep their full original recheck behavior. No state is
+reused between package preparations or native processes.
+
+The additional source controls use actual small files, original FrozenFile and
+EvidenceTree checks, changed bytes, equal-byte inode replacement, changed module
+and context references, unknown admissions, foreign/closed scopes, ABI mutation
+and a failed package closing boundary. Their small context fixture explicitly
+does not claim 160 native predecessor calls or a native package result. Native
+qualification and any measured performance improvement require fresh,
+source-bound original gates.

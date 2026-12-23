@@ -208,8 +208,16 @@ def retain_frontend_tree(consumer_report, trees, selection):
 
 
 def prepare(context, manifest_path, expected_sha):
+    # No prepared value leaves this function until the original full context
+    # and all retained captures pass the scope's closing boundary.
+    with current().prepare_admission(context) as admission:
+        prepared = _prepare(context, manifest_path, expected_sha, admission)
+    return prepared
+
+
+def _prepare(context, manifest_path, expected_sha, admission):
     b, a, n = bridge(), current(), native()
-    a.check_context(context)
+    a.check_context(context, admission=admission)
     observer, selection = context.observer, context.selection
     retained = selection.capture_file(Path(manifest_path), 1 << 20)
     n.require(a.check_digest(expected_sha) and n.digest(retained.raw) == expected_sha, "explicit MCP manifest digest differs")
@@ -241,7 +249,7 @@ def prepare(context, manifest_path, expected_sha):
             n.require(str(folder) not in trees, "overlapping package evidence directories")
             trees[str(folder)] = a.EvidenceTree(folder, selection)
         image, metadata, large_captures = b.admit_bridge(context, bridge_folder, row["bridge_report_sha256"],
-            consumer_folder, row["consumer_report_sha256"], packer_folder, value["slot_packer"]["report_sha256"])
+            consumer_folder, row["consumer_report_sha256"], packer_folder, value["slot_packer"]["report_sha256"], admission=admission)
         consumer_origin = selection.capture_file(consumer_folder / "report.json", 2 << 20)
         consumer_report = n.document(consumer_origin.raw)
         n.require(metadata["source_sha256"] == row["source_sha256"]
@@ -255,7 +263,7 @@ def prepare(context, manifest_path, expected_sha):
             and 0 < len(image) <= a.LIMIT, "complete MCP role does not bind its actual current source/object: " + path)
         frontend_tree = retain_frontend_tree(consumer_report, trees, selection)
         for item in large_captures:
-            item.recheck()
+            a.recheck_capture(context, item, admission)
         if frontend_tree is not None:
             frontend_tree.recheck()
         # Retain digest-and-inode trees after full independent admission. Do

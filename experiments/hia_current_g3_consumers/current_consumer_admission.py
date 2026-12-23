@@ -15,6 +15,7 @@ from pathlib import Path
 import re
 import struct
 import sys
+import threading
 
 HERE = Path(__file__).resolve().parent
 DRIVER_FILES = (
@@ -236,9 +237,261 @@ class CurrentG3:
         return {"source-map.json": self.pins, "driver-source-map.json": self.driver_pins,
             "corpus.json": self.corpus, "selected-owners.json": self.selected, **self.images}
 
-def check_context(context):
+
+class _PreparationReader:
+    """Read the scope's retained shared bytes, without replacing selection."""
+    def __init__(self, admission):
+        self.admission = admission
+
+    def __getattr__(self, name):
+        return getattr(self.admission.context.selection, name)
+
+    def capture_file(self, path, maximum):
+        return self.admission.capture_file(path, maximum)
+
+
+class _PreparationAdmission:
+    """One synchronous prepare, with full admission before and after reuse.
+
+    No serialized request or path/digest can assert this authority. Original
+    consumer admissions, physical captures and every native owner stay intact.
+    """
+    def __init__(self, context):
+        require(type(context) is CurrentG3, "actual current-G3 preparation context required")
+        self.context, self.state = context, "new"
+        self.reader = _PreparationReader(self)
+        self.files, self.origins, self.records = {}, {}, []
+        self.record_ids = set()
+
+    def _active(self):
+        require(self.state == "active" and self.pid == os.getpid()
+            and self.thread == threading.get_ident()
+            and getattr(self.context, "_preparation_admission", None) is self
+            and type(self.reader) is _PreparationReader and self.reader.admission is self,
+            "preparation admission is inactive, nested or belongs to another owner")
+
+    def _record(self, item):
+        if item is self.context or id(item) in self.record_ids:
+            return
+        selection = self.context.selection
+        if type(item) is selection.FrozenFile:
+            require(type(item.raw) is bytes and type(item.identity) is tuple
+                and all(type(value) is int for value in item.identity),
+                "exact retained byte/custody types required")
+            previous = self.files.get(item.path)
+            if previous is not None:
+                require(previous.raw == item.raw and previous.identity == item.identity,
+                        "two captures disagree on the original shared input")
+            self.files.setdefault(item.path, item)
+            record = ("file", item, item.path, item.raw, item.identity)
+        elif type(item) is EvidenceTree:
+            require(type(item.files) is dict and all(type(name) is str and type(value) is tuple
+                and len(value) == 3 and type(value[0]) is tuple
+                and all(type(part) is int for part in value[0])
+                and type(value[1]) is int and value[1] >= 0 and check_digest(value[2])
+                for name, value in item.files.items()), "closed original evidence custody table required")
+            record = ("tree", item, item.root, item.selection, item.files, tuple(sorted(item.files.items())))
+        else:
+            raise ValueError("UNKNOWN retained capture type in preparation admission")
+        self.records.append(record)
+        self.record_ids.add(id(item))
+
+    def retain(self, captures):
+        self._active()
+        for item in captures:
+            self._record(item)
+
+    def _check_records(self):
+        for record in self.records:
+            kind, item = record[:2]
+            if kind == "file":
+                require(type(item) is self.context.selection.FrozenFile
+                    and item.path is record[2] and item.raw is record[3] and item.identity is record[4],
+                    "retained immutable shared file was replaced")
+            else:
+                require(type(item) is EvidenceTree and item.root is record[2]
+                    and item.selection is record[3] and item.files is record[4]
+                    and len(item.files) == len(record[5])
+                    and all(name in item.files and item.files[name] is value for name, value in record[5]),
+                    "original shared evidence custody table was replaced or edited")
+
+    def check_context(self, context):
+        self._active()
+        require(context is self.context and type(context) is CurrentG3,
+                "preparation admission used with a different context")
+        require(all(getattr(context, name) is value for name, value in self.references.items())
+            and context.images is self.images_object and len(context.images) == len(self.images)
+            and all(name in context.images and context.images[name] is value for name, value in self.images),
+            "preparation lineage, modules, images or capture objects changed")
+        for name, module, module_name, filename, spec, origin in self.modules:
+            require(getattr(context, name) is module and module.__name__ == module_name
+                and sys.modules.get(module_name) is module
+                and module.__file__ == filename and module.__spec__ is spec
+                and (None if spec is None else spec.origin) == origin,
+                "preparation source module identity changed")
+        require(context.selection.capture_file is self.capture_implementation
+            and type(context).recheck is self.context_recheck
+            and type(context).handoff is self.context_handoff
+            and context.selection.FrozenFile is self.frozenfile_type
+            and self.frozenfile_type.recheck is self.frozenfile_recheck
+            and EvidenceTree.recheck is self.tree_recheck and EvidenceTree._paths is self.tree_paths
+            and admit_consumer is self.consumer_admission,
+            "preparation admission implementation changed")
+        self._check_records()
+
+    def __enter__(self):
+        require(self.state == "new" and getattr(self.context, "_preparation_admission", None) is None,
+                "preparation admission cannot be nested or reused")
+        self.context.recheck()
+        self.pid, self.thread = os.getpid(), threading.get_ident()
+        names = ("root", "baseline", "generations", "baseline_sha", "generations_sha",
+                 "pins", "driver_pins", "corpus", "selected", "_bound_state", "captures",
+                 "observer", "transport", "selection", "pipeline", "chain", "behavior")
+        self.references = {name: getattr(self.context, name) for name in names}
+        require(type(self.context.captures) is tuple, "original immutable capture roster required")
+        self.images_object, self.images = self.context.images, tuple(sorted(self.context.images.items()))
+        require(type(self.context.images) is dict
+            and all(type(name) is str and type(value) is bytes for name, value in self.images),
+            "immutable admitted image bytes required")
+        self.capture_implementation = self.context.selection.capture_file
+        self.context_recheck, self.context_handoff = type(self.context).recheck, type(self.context).handoff
+        self.consumer_admission = admit_consumer
+        self.frozenfile_type = self.context.selection.FrozenFile
+        self.frozenfile_recheck = self.frozenfile_type.recheck
+        self.tree_recheck, self.tree_paths = EvidenceTree.recheck, EvidenceTree._paths
+        self.modules = []
+        self.context._preparation_admission, self.state = self, "active"
+        try:
+            self.retain(self.context.captures)
+            for name in ("observer", "transport", "selection", "pipeline", "chain", "behavior"):
+                module = getattr(self.context, name)
+                filename, spec = module.__file__, module.__spec__
+                require(type(filename) is str and sys.modules.get(module.__name__) is module,
+                        "actual registered source module required")
+                path = Path(filename).resolve(strict=True)
+                require(path.is_relative_to(self.context.root), "source module outside current compiler root")
+                self._record(self.capture_implementation(path, LIMIT))
+                self.modules.append((name, module, module.__name__, filename, spec, None if spec is None else spec.origin))
+            self.initial_handoff = {"source-map.json": self.context.pins,
+                "driver-source-map.json": self.context.driver_pins, "corpus.json": self.context.corpus,
+                "selected-owners.json": self.context.selected, **dict(self.images)}
+            self.check_context(self.context)
+            return self
+        except BaseException:
+            self.state = "closed"
+            if getattr(self.context, "_preparation_admission", None) is self:
+                del self.context._preparation_admission
+            raise
+
+    def capture_file(self, path, maximum):
+        self.check_context(self.context)
+        require(isinstance(path, Path) and path.is_absolute() and path.resolve(strict=True) == path
+            and type(maximum) is int and maximum >= 0, "original bounded absolute capture required")
+        previous = self.files.get(path)
+        if previous is not None:
+            require(len(previous.raw) <= maximum, "shared input exceeds the original caller bound")
+            previous.recheck()
+            return previous
+        item = self.capture_implementation(path, maximum)
+        # Earlier tree admission pins identity as well as bytes. Newly consistent
+        # metadata or an equal-byte replacement inode cannot become a new origin.
+        shared = False
+        for record in self.records:
+            if record[0] == "tree" and path.is_relative_to(record[2]):
+                name = path.relative_to(record[2]).as_posix()
+                old = dict(record[5]).get(name)
+                require(old is not None and item.identity == old[0]
+                    and len(item.raw) == old[1] and digest(item.raw) == old[2],
+                    "shared origin changed after its complete admission")
+                shared = True
+        if shared or path.is_relative_to(self.context.root):
+            self._record(item)
+        self.check_context(self.context)
+        return item
+
+    def handoff(self):
+        self.check_context(self.context)
+        return dict(self.initial_handoff)
+
+    def current_origin(self, folder, expected_sha):
+        self.check_context(self.context)
+        require(check_digest(expected_sha), "explicit original consumer digest required")
+        folder = Path(folder).resolve(strict=True)
+        key = (folder, expected_sha)
+        if key not in self.origins:
+            require(len(self.origins) < 186, "complete package origin domain exceeded")
+            image, abi, captures = self.consumer_admission(self.context, folder, expected_sha)
+            require(type(image) is bytes and type(abi) is dict and type(captures) is tuple,
+                    "actual immutable origin image, ABI and capture roster required")
+            abi_raw = (json.dumps(abi, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n").encode()
+            self.retain(captures)
+            self.origins[key] = (image, abi_raw, captures)
+        image, abi_raw, captures = self.origins[key]
+        for capture in captures:
+            recheck_capture(self.context, capture, admission=self)
+        self.check_context(self.context)
+        return image, document(abi_raw), captures
+
+    def __exit__(self, kind, value, traceback):
+        try:
+            self.check_context(self.context)
+            seen = set()
+            for record in self.records:
+                item = record[1]
+                if id(item) not in seen:
+                    seen.add(id(item))
+                    item.recheck()
+        finally:
+            self.state = "closed"
+            if getattr(self.context, "_preparation_admission", None) is self:
+                del self.context._preparation_admission
+            # The caller returns only after this original full byte, inode,
+            # source-inventory and lineage check also succeeds.
+            self.context.recheck()
+        return False
+
+
+def prepare_admission(context):
+    return _PreparationAdmission(context)
+
+
+def admission_selection(context, admission=None):
+    if admission is None:
+        return context.selection
+    check_context(context, admission=admission)
+    return admission.reader
+
+
+def admission_handoff(context, admission=None):
+    if admission is None:
+        return context.handoff()
+    check_context(context, admission=admission)
+    return admission.handoff()
+
+
+def admit_current_origin(context, folder, expected_sha, admission=None):
+    if admission is None:
+        return admit_consumer(context, folder, expected_sha)
+    check_context(context, admission=admission)
+    return admission.current_origin(folder, expected_sha)
+
+
+def recheck_capture(context, capture, admission=None):
+    if admission is not None and capture is context:
+        check_context(context, admission=admission)
+    else:
+        if admission is not None:
+            check_context(context, admission=admission)
+        capture.recheck()
+
+
+def check_context(context, *, admission=None):
     require(type(context) is CurrentG3, "actual independently admitted current-G3 context required")
-    context.recheck()
+    if admission is None:
+        context.recheck()
+    else:
+        require(type(admission) is _PreparationAdmission, "exact preparation admission required")
+        admission.check_context(context)
 
 def validate_child(observed, request, request_raw, observer):
     require(type(observed) is dict and observed["schema"] == CHILD_SCHEMA
