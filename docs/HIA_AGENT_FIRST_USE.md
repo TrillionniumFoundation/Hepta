@@ -41,6 +41,12 @@ Give a new Agent session only these items:
    directory, and the instruction to read only the public task/contract and
    tool replies for HIA knowledge.
 
+The learner must first invoke the broker with `{"method":"tools/list"}` and
+check that its returned twelve-tool catalog matches `public/catalog.json`.
+This original live observation is a required step checked by the independent
+judge. Reading the public catalog file or calling `hia_describe` alone does
+not satisfy it. After this observation, the learner can call the domain tools.
+
 An input is either `{"method":"tools/list"}` or
 `{"method":"tools/call","params":{"name":"hia_describe","arguments":{"section":"manifest"}}}`.
 These are the broker's JSON inputs, not MCP transport envelopes. The first form

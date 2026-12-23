@@ -181,6 +181,9 @@ class ScalarRegisterExecutionTests(unittest.TestCase):
         cls.variants = {"canonical": None, "registers": explicit_plan(cls.program, placements),
                         "cmov": explicit_plan(cls.program, select="cmov_scalar"),
                         "combined": explicit_plan(cls.program, placements, select="cmov_scalar", layout=True, compact=True)}
+        cls.variants["compact_v5"] = {
+            **explicit_plan(cls.program, placements, select="cmov_scalar", layout=True, compact=True),
+            "schema": "hepta.hia.agent.machine-plan.v5"}
         cls.images, cls.libraries, cls.functions = {}, {}, {}
         for name, plan in cls.variants.items():
             image = cls.images[name] = emit_program_machine(cls.program, machine_plan=plan)

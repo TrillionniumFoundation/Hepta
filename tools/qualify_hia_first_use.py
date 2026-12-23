@@ -90,9 +90,9 @@ def prepare(output, campaign_id, task, *, max_calls=128, wall_seconds=900):
             "allow_unchanged": False, "min_improvement_ratio": 0.0},
         "transport": "local_domain_service", "formal_mcp_discovery": False,
         "request_keys": "Each mutating request_key must start with campaign_id + '/'.",
-        "entry": "Read catalog.json; use invoke with JSON {method:'tools/list'} or {method:'tools/call',params:{name,arguments}}.",
+        "entry": "First invoke the broker with JSON {method:'tools/list'} and confirm the returned twelve-tool catalog matches public/catalog.json. Reading catalog.json or calling hia_describe alone does not satisfy this required live catalog observation. Then use {method:'tools/call',params:{name,arguments}} for the domain tools.",
         "learning_scope": "Read only public/ and tool replies. Do not inspect broker, tests, private state or previous trial solutions.",
-        "completion": "Use the domain tools to verify, emit, evaluate and adopt a strictly smaller compatible artifact into target_slot. Then stop; coordinator runs judge."}
+        "completion": "After the required actual broker tools/list observation, use the domain tools to verify, emit, evaluate and adopt a strictly smaller compatible artifact into target_slot. Then stop; coordinator runs judge."}
     task_sha = put(output / "public/task.json", public_task)
     registration = {"schema": SCHEMA, "campaign_id": campaign_id, "task_sha256": task_sha,
         "public_catalog_sha256": catalog_sha, "sources": source_identity(), "prepared_unix_ns": time.time_ns(),

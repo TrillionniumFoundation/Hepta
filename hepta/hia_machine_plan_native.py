@@ -169,7 +169,7 @@ class NativeMachinePlan(NativeHiaJsonImage):
                 # This public call boundary is intentionally retained: callers
                 # may observe it while mutating their original plan. The only
                 # plan returned below remains the already captured snapshot.
-                if session.word(96) == 4:
+                if session.word(96) in (4, 5):
                     witness(checked, frozen['value_registers'], allow_leaf_registers=True)
                 else:
                     witness(checked, frozen['value_registers'])

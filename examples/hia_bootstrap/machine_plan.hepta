@@ -3701,8 +3701,23 @@ block b6(v41:mutbuf,v42:u64)
   v50:u64 = const() {"value":0}
   v51:u64 = call(v41,v42,v44,v45,v46,v47,v48,v49,v50,v50) {"function":"f27"}
   v52:bool = compare.ne(v51,v50)
-  v53:u64 = select(v52,v44,v50)
-  ret(v53)
+  branch v52 b7(v41) b8(v41,v42)
+block b7(v53:mutbuf)
+  v57:u64 = const() {"value":4}
+  ret(v57)
+block b8(v55:mutbuf,v56:u64)
+  v58:u64 = const() {"value":4}
+  v59:u64 = const() {"value":31}
+  v60:u64 = const() {"value":7595371767660569960}
+  v61:u64 = const() {"value":3347421804848295521}
+  v62:u64 = const() {"value":3271142103356498285}
+  v63:u64 = const() {"value":15048115558116464}
+  v64:u64 = const() {"value":0}
+  v65:u64 = call(v55,v56,v58,v59,v60,v61,v62,v63,v64,v64) {"function":"f27"}
+  v66:bool = compare.ne(v65,v64)
+  v67:u64 = const() {"value":5}
+  v68:u64 = select(v66,v67,v64)
+  ret(v68)
 end
 fn f39(v0:mutbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)
 block b0(v0:mutbuf,v1:u64)

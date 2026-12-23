@@ -252,6 +252,14 @@ class HIAAgentService:
         explicit selfhost execution selection, a changed backend conflicts
         with an existing key; its historical record is retained, not reissued.
         """
+        if tool == "hia_describe" and type(arguments) is dict and "observation_key" in arguments:
+            value = arguments["observation_key"]
+            # Identifier regexes ending in '$' may admit a trailing newline.
+            # The observation owner must bind one complete ASCII identifier.
+            if not (type(value) is str and 1 <= len(value) <= 192 and value.isascii()
+                    and value[0].isalnum()
+                    and all(char.isalnum() or char in "_.:/-" for char in value)):
+                reject("E_HIA_OBSERVATION_KEY", "observation_key must be a complete ASCII identifier of 1-192 characters")
         binding = {"tool": tool, "arguments": arguments}
         if self.hosted_scalar is not None:
             binding["hosted_scalar_backend"] = self.identities["backend_sha256"]
@@ -372,7 +380,7 @@ class HIAAgentService:
                     "foreign_buffer_exports": [], "limits": dict(LIMITS),
                     "inputs": "the exact retained build object, final ELF and canonical Core; no reemission",
                     "proof_scope": SAFE_CORE_DOMAIN},
-                "machine_plan_refinement": "separately checked layout, scratch-register, scalar register-lifetime and exact encoding choices relative to assumed-correct canonical lowering",
+                "machine_plan_refinement": "separately checked layout, scratch-register, scalar register-lifetime, explicit compact frame and exact encoding choices relative to assumed-correct canonical lowering",
                 "encoding_check": "rederive entire object and linked image; validate retained identities and ABI",
                 "sample_tests_are_proofs": False, "proof_result_schema": PROOF_SCHEMA,
                 "proved_meaning": PROVED_MEANING, "unscoped_legacy_receipts_accepted": False},
@@ -381,7 +389,7 @@ class HIAAgentService:
                 "selection_authority": "semantic implementation only", "profitability_passes": []},
             "plan": {**common, "schema": "hepta.hia.agent.plan-profile.v1", "plan_schema": PLAN_SCHEMA,
                 "supported_schemas": [item["properties"]["schema"]["const"] for item in PLAN_SCHEMA["oneOf"]],
-                "choices": "v1 block permutation; v2 block/function permutation, r10/r11 bijection, exact immediate encodings and bounded function alignment; v3 checked scalar assignments to rbx/r12-r15 and explicit register-only CMOV selection; v4 also admits r8/r9 scalar values only in whole functions within the fixed leaf opcode/type profile, with no returning calls or implicit r8/r9 writes and with checked inclusive lifetimes",
+                "choices": "v1 block permutation; v2 block/function permutation, r10/r11 bijection, exact immediate encodings and bounded function alignment; v3 checked scalar assignments to rbx/r12-r15 and explicit register-only CMOV selection; v4 also admits r8/r9 scalar values only in whole functions within the fixed leaf opcode/type profile, with no returning calls or implicit r8/r9 writes and with checked inclusive lifetimes; v5 explicitly omits register-only scalar value slots while preserving auxiliary areas, stack probing, alignment and ABI",
                 "preserved": ["original Core", "checked scalar value locations", "logical operation and effect order within each block", "entry and CFG edges", "public ABI"],
                 "unchecked_bytes": False, "automatic_layout_search": False},
         }
@@ -701,6 +709,7 @@ class HIAAgentService:
                                ("core_language", "HIA_PROGRAM.md"),
                                ("language_registry_guide", "HIA_LANGUAGE_REGISTRY.md"),
                                ("module_interfaces_guide", "HIA_MODULE_INTERFACES.md"),
+                               ("module_packages_guide", "HIA_MODULE_PACKAGES.md"),
                                ("scalar_cfg_optimization_guide", "HIA_SCALAR_CFG_OPTIMIZATION_V8_V9.md"),
                                ("resource_cfg_optimization_guide", "HIA_V89_COMPOSITIONAL_OPTIMIZATION.md"),
                                ("machine_plan_guide", "HIA_AGENT_MACHINE_PLANS.md"),
@@ -1114,9 +1123,13 @@ class HIAAgentService:
                 reject("E_HIA_TOOL", "unknown HIA tool")
             # A syntactically valid key is claimed even when later validation
             # rejects the request. Changed retry arguments cannot reuse it.
-            candidate_key = arguments.get("request_key") if type(arguments) is dict else None
+            observation = (tool == "hia_describe" and type(arguments) is dict
+                           and "observation_key" in arguments)
+            candidate_field = "observation_key" if observation else "request_key"
+            candidate_key = arguments.get(candidate_field) if type(arguments) is dict else None
             if type(candidate_key) is str and 1 <= len(candidate_key) <= 192:
-                key = digest({"tool": tool, "key": candidate_key})
+                key = digest({"tool": tool,
+                              "observation_key" if observation else "key": candidate_key})
                 with self.store.transaction():
                     previous = self.store.db.execute("SELECT * FROM requests WHERE key=?", (key,)).fetchone()
                     if previous is not None:
@@ -1403,6 +1416,7 @@ class HIAAgentService:
             "language": [self.resources["schema_registry"], self.resources["assembly_grammar"],
                          self.resources["core_language"], language_ref, self.resources["language_registry"],
                          self.resources["language_registry_guide"], self.resources["module_interfaces_guide"],
+                         self.resources["module_packages_guide"],
                          self.resources["scalar_cfg_optimization_guide"],
                          self.resources["resource_cfg_optimization_guide"]],
             "backend": [self.profile_artifacts["backend"], self.profile_artifacts["lowering"], self.profile_artifacts["target"],
@@ -1428,9 +1442,12 @@ class HIAAgentService:
             resources.append(self.profile_artifacts["validation_scalar_calls"])
         if self._hosted_scalar_proof() and section in {"backend", "examples"}:
             resources.append(self.resources["hosted_arm64_object_proof_guide"])
-        return {"catalog_sha256": self.catalog_sha256, "manifest": self.manifest,
+        result = {"catalog_sha256": self.catalog_sha256, "manifest": self.manifest,
             "language_catalogs": [profile], "backend_profiles": [self.profiles["backend"]],
             "artifact_profiles": [self.profiles["artifact"]], "resources": resources, "next_cursor": None}
+        if "observation_key" in args:
+            result["observation_key"] = args["observation_key"]
+        return result
 
     def _hia_artifact(self, args):
         self._profile(args["artifact_profile"], "artifact")

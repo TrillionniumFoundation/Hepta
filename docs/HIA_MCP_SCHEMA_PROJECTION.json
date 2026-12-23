@@ -1,6 +1,6 @@
 {
   "catalog_schema": "hepta.hia.agent-native-tool-catalog.v1",
-  "catalog_sha256": "82f8aeec4f6e9a6ad0362f73bbd6db9605ada4a9bb3804c9d9780ab4110f2957",
+  "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
   "schema": "hepta.hia.mcp-schema-projection.v1",
   "tools": [
     {
@@ -10,7 +10,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Discover the exact HIA language and direct-backend contracts before authoring code. Read the compact manifest first, then request definitions/examples by section and cursor. Language support and qualified native target support are separate. Returned digests identify retained contracts; they are not execution permissions.",
+      "description": "Discover the exact HIA language and direct-backend contracts before authoring code. Read the compact manifest first, then request definitions/examples by section and cursor. Language support and qualified native target support are separate. Returned digests identify retained contracts; they are not execution permissions. Use a new observation_key for an explicit current observation; retry the same key with identical arguments to observe its original result. Omitting the key preserves legacy discovery replay.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -34,6 +34,11 @@
             "maximum": 65536,
             "minimum": 512,
             "type": "integer"
+          },
+          "observation_key": {
+            "description": "One explicit read-only observation. ASCII identifier, 1-192 characters; no whitespace. Reuse only for an identical retry.",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,191}$",
+            "type": "string"
           },
           "section": {
             "enum": [
@@ -377,6 +382,10 @@
                     "type": "null"
                   }
                 ]
+              },
+              "observation_key": {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,191}$",
+                "type": "string"
               },
               "resources": {
                 "items": {
