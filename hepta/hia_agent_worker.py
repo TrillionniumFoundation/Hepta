@@ -15,6 +15,9 @@ import uuid
 
 from .hia_agent_contract import VERSION, installation_manifest
 from .hia_agent_store import AgentRejected, canonical_digest, decode_data, keys, wire
+from .hia_current_module_sources import (
+    LEGACY_MODULE_WORKER_PROFILE, current_module_profile, module_worker_profiles,
+)
 
 
 def main(argv=None):
@@ -31,12 +34,7 @@ def main(argv=None):
     parser.add_argument("--selfhost-compiler-manifest")
     parser.add_argument("--selfhost-compiler-sha256")
     parser.add_argument("--selfhost-module-profile",
-                        choices=("module-built-classic-object-development-v1",
-                                 "module-built-classic-v9-object-development-v1",
-                                 "module-built-classic-v9-native-core-object-development-v1",
-                                 "module-built-classic-v9-generational-object-development-v1",
-                                 "module-built-classic-v9-generational-native-core-object-development-v1",
-                                 "module-built-classic-v9-generational-native-json-core-object-development-v1"))
+                        choices=module_worker_profiles())
     parser.add_argument("--selfhost-delivery-profile")
     parser.add_argument("--selfhost-execution-profile")
     from .hia_scalar_call_execution_scope import PROFILE as SCALAR_CALL_EXECUTION, scalar_call_execution_scope
@@ -189,32 +187,21 @@ def main(argv=None):
             ) + owner_fields + core_fields + json_fields + packet_fields + typed_fields
             if any(value is not None for value in other_selections):
                 raise ValueError("module compiler selection is exclusive with other producer, helper, delivery and execution selections")
-            if args.selfhost_module_profile == "module-built-classic-v9-generational-native-json-core-object-development-v1":
-                from .hia_module_compiler_v9_generation_json_producer import module_compiler_v9_generation_json_scope
-                with module_compiler_v9_generation_json_scope(
-                        args.selfhost_compiler_manifest, args.selfhost_compiler_sha256):
-                    return _reference_run(parser, args)
-            if args.selfhost_module_profile == "module-built-classic-v9-generational-native-core-object-development-v1":
-                from .hia_module_compiler_v9_generation_core_producer import module_compiler_v9_generation_core_scope
-                with module_compiler_v9_generation_core_scope(
-                        args.selfhost_compiler_manifest, args.selfhost_compiler_sha256):
-                    return _reference_run(parser, args)
-            if args.selfhost_module_profile == "module-built-classic-v9-native-core-object-development-v1":
-                from .hia_module_compiler_v9_core_producer import module_compiler_v9_core_scope
-                # The one paired administrator manifest owns the internal Core
-                # helper scope; separately supplied helpers remain rejected.
-                with module_compiler_v9_core_scope(
-                        args.selfhost_compiler_manifest, args.selfhost_compiler_sha256):
-                    return _reference_run(parser, args)
-            # Import the repository-only experiment only on explicit selection.
-            # The default worker and its existing cold-qualified paths retain
-            # their original selector and exact manifest admission.
-            if args.selfhost_module_profile == "module-built-classic-v9-generational-object-development-v1":
-                from .hia_module_compiler_v9_generation_producer import module_compiler_v9_generation_scope as module_compiler_scope
-            elif args.selfhost_module_profile == "module-built-classic-v9-object-development-v1":
-                from .hia_module_compiler_v9_producer import module_compiler_v9_scope as module_compiler_scope
-            else:
+            if args.selfhost_module_profile == LEGACY_MODULE_WORKER_PROFILE:
                 from .hia_module_compiler_producer import module_compiler_scope
+            else:
+                # Import only the implementation named by the closed declaration.
+                # The operator selector is never used as a module path.
+                from importlib import import_module
+                declaration = current_module_profile(args.selfhost_module_profile)
+                implementation = import_module("." + declaration["producer_module"], __package__)
+                module_compiler_scope = getattr(implementation, declaration["scope_function"])
+                if declaration["worker_dispatch"] == "paired-native-core":
+                    # The paired manifest owns the internal Core helper scope;
+                    # all separately supplied helper selections remain rejected.
+                    with module_compiler_scope(
+                            args.selfhost_compiler_manifest, args.selfhost_compiler_sha256):
+                        return _reference_run(parser, args)
             compiler_scope = module_compiler_scope(
                 args.selfhost_compiler_manifest, args.selfhost_compiler_sha256)
         else:

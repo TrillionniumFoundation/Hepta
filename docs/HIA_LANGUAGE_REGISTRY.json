@@ -976,6 +976,170 @@
     ],
     "transport": "MCP, negotiated by existing hepta-runtime rmcp transport"
   },
+  "module_build_profiles": {
+    "declaration_source": "hepta.hia_current_module_sources",
+    "legacy_worker_profiles": [
+      "module-built-classic-object-development-v1"
+    ],
+    "ordinary_build_core_profiles": false,
+    "profiles": [
+      {
+        "available_in_current_source": true,
+        "codegen_kinds": [
+          "canonical"
+        ],
+        "core_schemas": [
+          "hepta.hia.program.v8",
+          "hepta.hia.program.v9"
+        ],
+        "default_selected": false,
+        "execution_authority": false,
+        "general_refinement_proved": false,
+        "installed_identity_verified": false,
+        "key": "classic-v9",
+        "kinds": [
+          "object"
+        ],
+        "native_core_admission": false,
+        "native_json_intake": false,
+        "producer_class": "ModuleV9Producer",
+        "producer_module": "hia_module_compiler_v9_producer",
+        "profile": "module-built-classic-v9-object-development-v1",
+        "release_qualified": false,
+        "requires_operator_manifest": true,
+        "scope_function": "module_compiler_v9_scope",
+        "target": "x86_64-unknown-linux-gnu",
+        "target_probe_performed": false,
+        "whole_worker_self_hosted": false,
+        "worker_dispatch": "ordinary"
+      },
+      {
+        "available_in_current_source": true,
+        "codegen_kinds": [
+          "canonical"
+        ],
+        "core_schemas": [
+          "hepta.hia.program.v8",
+          "hepta.hia.program.v9"
+        ],
+        "default_selected": false,
+        "execution_authority": false,
+        "general_refinement_proved": false,
+        "installed_identity_verified": false,
+        "key": "classic-v9-native-core",
+        "kinds": [
+          "object"
+        ],
+        "native_core_admission": true,
+        "native_json_intake": false,
+        "producer_class": "ModuleV9CoreProducer",
+        "producer_module": "hia_module_compiler_v9_core_producer",
+        "profile": "module-built-classic-v9-native-core-object-development-v1",
+        "release_qualified": false,
+        "requires_operator_manifest": true,
+        "scope_function": "module_compiler_v9_core_scope",
+        "target": "x86_64-unknown-linux-gnu",
+        "target_probe_performed": false,
+        "whole_worker_self_hosted": false,
+        "worker_dispatch": "paired-native-core"
+      },
+      {
+        "available_in_current_source": true,
+        "codegen_kinds": [
+          "canonical"
+        ],
+        "core_schemas": [
+          "hepta.hia.program.v8",
+          "hepta.hia.program.v9"
+        ],
+        "default_selected": false,
+        "execution_authority": false,
+        "general_refinement_proved": false,
+        "installed_identity_verified": false,
+        "key": "classic-v9-generational",
+        "kinds": [
+          "object"
+        ],
+        "native_core_admission": false,
+        "native_json_intake": false,
+        "producer_class": "ModuleV9GenerationProducer",
+        "producer_module": "hia_module_compiler_v9_generation_producer",
+        "profile": "module-built-classic-v9-generational-object-development-v1",
+        "release_qualified": false,
+        "requires_operator_manifest": true,
+        "scope_function": "module_compiler_v9_generation_scope",
+        "target": "x86_64-unknown-linux-gnu",
+        "target_probe_performed": false,
+        "whole_worker_self_hosted": false,
+        "worker_dispatch": "ordinary"
+      },
+      {
+        "available_in_current_source": true,
+        "codegen_kinds": [
+          "canonical"
+        ],
+        "core_schemas": [
+          "hepta.hia.program.v8",
+          "hepta.hia.program.v9"
+        ],
+        "default_selected": false,
+        "execution_authority": false,
+        "general_refinement_proved": false,
+        "installed_identity_verified": false,
+        "key": "classic-v9-generational-native-core",
+        "kinds": [
+          "object"
+        ],
+        "native_core_admission": true,
+        "native_json_intake": false,
+        "producer_class": "ModuleV9GenerationCoreProducer",
+        "producer_module": "hia_module_compiler_v9_generation_core_producer",
+        "profile": "module-built-classic-v9-generational-native-core-object-development-v1",
+        "release_qualified": false,
+        "requires_operator_manifest": true,
+        "scope_function": "module_compiler_v9_generation_core_scope",
+        "target": "x86_64-unknown-linux-gnu",
+        "target_probe_performed": false,
+        "whole_worker_self_hosted": false,
+        "worker_dispatch": "paired-native-core"
+      },
+      {
+        "available_in_current_source": true,
+        "codegen_kinds": [
+          "canonical"
+        ],
+        "core_schemas": [
+          "hepta.hia.program.v8",
+          "hepta.hia.program.v9"
+        ],
+        "default_selected": false,
+        "execution_authority": false,
+        "general_refinement_proved": false,
+        "installed_identity_verified": false,
+        "key": "classic-v9-generational-native-json-core",
+        "kinds": [
+          "object"
+        ],
+        "native_core_admission": true,
+        "native_json_intake": true,
+        "producer_class": "ModuleV9GenerationJsonProducer",
+        "producer_module": "hia_module_compiler_v9_generation_json_producer",
+        "profile": "module-built-classic-v9-generational-native-json-core-object-development-v1",
+        "release_qualified": false,
+        "requires_operator_manifest": true,
+        "scope_function": "module_compiler_v9_generation_json_scope",
+        "target": "x86_64-unknown-linux-gnu",
+        "target_probe_performed": false,
+        "whole_worker_self_hosted": false,
+        "worker_dispatch": "paired-native-core"
+      }
+    ],
+    "registry_grants_admission": false,
+    "registry_grants_execution": false,
+    "schema": "hepta.hia.module-build-profiles.v1",
+    "source_support_implies_installation_or_qualification": false,
+    "worker_selector": "--selfhost-module-profile"
+  },
   "module_interfaces": {
     "MCP_available": true,
     "MCP_producer": {
@@ -1827,7 +1991,7 @@
     "target": "x86_64-unknown-linux-gnu",
     "whole_language_soundness_proved": false
   },
-  "registry_sha256": "9f1af7d06159a36eba232469e7a222f321f0e406c7b85d65cd0eb32fc4440be1",
+  "registry_sha256": "a061354fabf1d7e825e37bfb3792d934fc79365c2b3441db4e7dc7a416d1cefa",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",

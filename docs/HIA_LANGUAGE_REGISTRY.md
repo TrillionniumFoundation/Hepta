@@ -72,6 +72,20 @@ The SDK, CLI refusals and ordinary MCP imports use original JSON byte spans. Fun
 
 Object generation and local-device execution have separate qualification. ARM objects alone do not establish installation, JNI/Bionic, GPU/NPU use or recovery.
 
+## Explicit module Worker profiles
+
+The same source declaration selects the Worker route and each producer identity. These operator-selected profiles require their own pinned installation manifests. Source availability does not verify an installation, probe a target or grant execution. They are separate from the ordinary build_core selections above.
+
+| Worker profile | Target | Core schemas | Output | Producer |
+| --- | --- | --- | --- | --- |
+| module-built-classic-v9-object-development-v1 | x86_64-unknown-linux-gnu | v8, v9 | object | hepta.hia_module_compiler_v9_producer.ModuleV9Producer |
+| module-built-classic-v9-native-core-object-development-v1 | x86_64-unknown-linux-gnu | v8, v9 | object | hepta.hia_module_compiler_v9_core_producer.ModuleV9CoreProducer |
+| module-built-classic-v9-generational-object-development-v1 | x86_64-unknown-linux-gnu | v8, v9 | object | hepta.hia_module_compiler_v9_generation_producer.ModuleV9GenerationProducer |
+| module-built-classic-v9-generational-native-core-object-development-v1 | x86_64-unknown-linux-gnu | v8, v9 | object | hepta.hia_module_compiler_v9_generation_core_producer.ModuleV9GenerationCoreProducer |
+| module-built-classic-v9-generational-native-json-core-object-development-v1 | x86_64-unknown-linux-gnu | v8, v9 | object | hepta.hia_module_compiler_v9_generation_json_producer.ModuleV9GenerationJsonProducer |
+
+Retained legacy Worker selector: `module-built-classic-object-development-v1`.
+
 ## Optimization validation
 
 | Profile | Core schemas | Scope |

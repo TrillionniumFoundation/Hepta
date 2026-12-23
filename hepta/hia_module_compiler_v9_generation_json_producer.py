@@ -14,12 +14,13 @@ import time
 from . import hia_module_compiler_v9_generation_core_producer as core_install
 from .hia_module_core_json_intake import PROFILE, private_owner_scope, validate_intake
 from .hia_producer_scope_state import COMPILER_PRODUCER
+from .hia_current_module_sources import module_profile_for_producer
 from .hia_program_selfhost import SelfhostBuildRejected
 
 module, generation, helpers = core_install.module, core_install.generation, core_install.helpers
 ROOT, LIMIT = module.ROOT, module.LIMIT
 SCHEMA = "hepta.audit.current-v9-generation-native-json-core-installation.v1"
-WORKER_PROFILE = "module-built-classic-v9-generational-native-json-core-object-development-v1"
+WORKER_PROFILE = module_profile_for_producer(__name__.rsplit(".", 1)[-1])["profile"]
 SOURCE_SCHEMA = "hepta.audit.current-v9-generation-native-json-core-source-map.v1"
 BUILD_SCHEMA = "hepta.audit.current-v9-generation-native-json-core-build.v1"
 REQUEST_SCHEMA = "hepta.audit.current-v9-generation-native-json-core-request.v1"

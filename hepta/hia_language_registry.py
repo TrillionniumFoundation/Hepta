@@ -34,6 +34,7 @@ def language_registry():
     """Read declarations without compiling, solving or granting execution."""
     from .hia_agent_assembly import assembly_language_profile
     from .hia_core_api import build_profiles
+    from .hia_current_module_sources import module_build_profile_registry
     from .hia_core_json_source_map import core_source_map_profile
     from .hia_machine_plan import LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4
     from .hia_module_interface import module_interface_profile
@@ -45,6 +46,7 @@ def language_registry():
         "schema": REGISTRY_SCHEMA, "language": "HIA",
         "grammar": assembly_language_profile(), "versions": schema_registry(),
         "build_profiles": build_profiles(), "module_interfaces": module_interface_profile(),
+        "module_build_profiles": module_build_profile_registry(),
         "core_source_maps": core_source_map_profile(),
         "optimization_profiles": optimization_profiles(),
         "optimized_direct_build": optimized_direct_build_profile(),
@@ -98,7 +100,23 @@ def render_language_reference():
                      + " | " + ", ".join(row["kinds"]) + " | " + row["producer"] + " |")
     lines += ["", "Object generation and local-device execution have separate "
         "qualification. ARM objects alone do not establish installation, JNI/Bionic, "
-        "GPU/NPU use or recovery.", "", "## Optimization validation", "",
+        "GPU/NPU use or recovery."]
+    module_builds = data["module_build_profiles"]
+    lines += ["", "## Explicit module Worker profiles", "",
+        "The same source declaration selects the Worker route and each producer identity. "
+        "These operator-selected profiles require their own pinned installation manifests. "
+        "Source availability does not verify an installation, probe a target or grant execution. "
+        "They are separate from the ordinary build_core selections above.", "",
+        "| Worker profile | Target | Core schemas | Output | Producer |",
+        "| --- | --- | --- | --- | --- |"]
+    for row in module_builds["profiles"]:
+        schemas = ", ".join(value.rsplit(".", 1)[-1] for value in row["core_schemas"])
+        lines.append("| " + row["profile"] + " | " + row["target"] + " | " + schemas
+            + " | " + ", ".join(row["kinds"]) + " | hepta." + row["producer_module"]
+            + "." + row["producer_class"] + " |")
+    lines += ["", "Retained legacy Worker selector: `"
+        + "`, `".join(module_builds["legacy_worker_profiles"]) + "`.",
+        "", "## Optimization validation", "",
         "| Profile | Core schemas | Scope |", "| --- | --- | --- |"]
     for row in data["optimization_profiles"]:
         schemas = ", ".join(value.rsplit(".", 1)[-1] for value in row["core_schemas"])
