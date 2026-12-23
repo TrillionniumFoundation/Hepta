@@ -332,6 +332,50 @@ class SlotStatusSourceTests(SlotStatusCases, unittest.TestCase):
         catalog = json.loads((ROOT / "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json").read_bytes())
         self.assertEqual(len(catalog["tools"]), 12)
         original_tools = deepcopy(catalog["tools"][:11])
+        # The separately selected leaf-immediates v2 adds exactly eight
+        # closed enum entries. Check every complete current list before
+        # removing only those reviewed tokens from the historical projection.
+        # The original whole-object hash and private ordinals remain below.
+        current_methods = [
+            "core_admission", "canonical_core_identity", "finite_domain",
+            "compositional_scalar_effect", "context_budget_exhausted",
+            "checked_explicit_machine_choices", "canonical_lowering_unsupported",
+            "complete_native_rederivation", "independent_safe_core_machine_validation",
+            "independent_scalar_call_supplied_elf_validation",
+            "independent_scalar_call_core_equivalence",
+            "independent_selfhost_scalar_shared_validation",
+            "independent_selfhost_scalar_leaf_validation",
+            "independent_selfhost_scalar_leaf_immediates_validation",
+            "arm64-scalar-supplied-object-smt-v1",
+        ]
+        for name in ("hia_verify", "hia_emit"):
+            tool = next(item for item in original_tools if item["name"] == name)
+            result = tool["outputSchema"]["properties"]["result"]
+            branches = (result, result["allOf"][0]["else"],
+                        result["allOf"][0]["else"]["allOf"][0]["else"])
+            for branch in branches:
+                if name == "hia_verify":
+                    values = branch["properties"]["checks"]["items"]["properties"][
+                        "checker"]["properties"]["method"]["enum"]
+                    self.assertEqual(values, current_methods)
+                    values.remove("independent_selfhost_scalar_leaf_immediates_validation")
+                else:
+                    values = branch["properties"]["selfhost_delivery_profile"]["enum"]
+                    self.assertEqual(values, [
+                        "selfhost-scalar-shared-v1", "selfhost-scalar-leaf-v1",
+                        "selfhost-scalar-leaf-immediates-v2",
+                    ])
+                    values.remove("selfhost-scalar-leaf-immediates-v2")
+        for name in ("hia_evaluate", "hia_adopt"):
+            tool = next(item for item in original_tools if item["name"] == name)
+            values = tool["outputSchema"]["properties"]["result"]["properties"][
+                "selfhost_execution_profile"]["enum"]
+            self.assertEqual(values, [
+                "selfhost-scalar-shared-execution-v1",
+                "selfhost-scalar-leaf-execution-v1",
+                "selfhost-scalar-leaf-immediates-execution-v2",
+            ])
+            values.remove("selfhost-scalar-leaf-immediates-execution-v2")
         # Check the optional keyed observation extension before restoring
         # the complete historical tool objects guarded by the original hash.
         describe = next(tool for tool in original_tools if tool["name"] == "hia_describe")
@@ -467,6 +511,82 @@ class SlotStatusSourceTests(SlotStatusCases, unittest.TestCase):
         self.assertEqual(TOOLS[11:], ("hia_resource_read", "hia_slot_status"))
         self.assertEqual(tuple(row["name"] for row in catalog["tools"]),
                          tuple(name for name in TOOLS if name != "hia_resource_read"))
+
+    def test_leaf_immediates_projection_rejects_missing_duplicate_unknown_or_moved_tokens(self):
+        catalog_path = ROOT / "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json"
+        catalog = json.loads(catalog_path.read_bytes())
+        original_read = Path.read_bytes
+        branch_paths = (
+            ("outputSchema", "properties", "result"),
+            ("outputSchema", "properties", "result", "allOf", 0, "else"),
+            ("outputSchema", "properties", "result", "allOf", 0, "else",
+             "allOf", 0, "else"),
+        )
+        locations = [
+            ("hia_verify", branch + ("properties", "checks", "items", "properties",
+             "checker", "properties", "method", "enum"),
+             "independent_selfhost_scalar_leaf_immediates_validation")
+            for branch in branch_paths
+        ] + [
+            ("hia_emit", branch + ("properties", "selfhost_delivery_profile", "enum"),
+             "selfhost-scalar-leaf-immediates-v2")
+            for branch in branch_paths
+        ] + [
+            (name, ("outputSchema", "properties", "result", "properties",
+                    "selfhost_execution_profile", "enum"),
+             "selfhost-scalar-leaf-immediates-execution-v2")
+            for name in ("hia_evaluate", "hia_adopt")
+        ]
+        self.assertEqual(len(locations), 8)
+        for name, path, token in locations:
+            for mutation in ("missing", "duplicate", "unknown", "moved"):
+                changed = deepcopy(catalog)
+                values = next(tool for tool in changed["tools"] if tool["name"] == name)
+                for component in path:
+                    values = values[component]
+                if mutation == "missing":
+                    values.remove(token)
+                elif mutation == "duplicate":
+                    values.append(token)
+                elif mutation == "unknown":
+                    values[values.index(token)] = token + "-unreviewed"
+                else:
+                    values.remove(token)
+                    values.insert(0, token)
+                raw = canonical(changed)
+                with self.subTest(tool=name, path=path, mutation=mutation), patch.object(
+                        Path, "read_bytes", lambda item: raw if item == catalog_path
+                        else original_read(item)):
+                    with self.assertRaises(AssertionError):
+                        self.test_original_tool_objects_and_private_ordinal_are_preserved()
+
+    def test_historical_whole_objects_and_private_ordinals_still_reject_unreviewed_changes(self):
+        from hepta.hia_agent_journal_native import TOOLS
+        catalog_path = ROOT / "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json"
+        catalog = json.loads(catalog_path.read_bytes())
+        original_read = Path.read_bytes
+        for mutation in ("unrelated-description", "unreviewed-property", "tool-order"):
+            changed = deepcopy(catalog)
+            tool = next(item for item in changed["tools"] if item["name"] == "hia_read")
+            if mutation == "unrelated-description":
+                tool["description"] += " Unreviewed contract change."
+            elif mutation == "unreviewed-property":
+                tool["unreviewed_authority"] = True
+            else:
+                changed["tools"][0], changed["tools"][1] = (
+                    changed["tools"][1], changed["tools"][0])
+            raw = canonical(changed)
+            with self.subTest(mutation=mutation), patch.object(
+                    Path, "read_bytes", lambda item: raw if item == catalog_path
+                    else original_read(item)):
+                with self.assertRaises(AssertionError):
+                    self.test_original_tool_objects_and_private_ordinal_are_preserved()
+        for changed in (TOOLS[:11] + ("hia_slot_status", "hia_resource_read"),
+                        TOOLS + ("hia_unreviewed",)):
+            with self.subTest(private_ordinals=changed[11:]), patch(
+                    "hepta.hia_agent_journal_native.TOOLS", changed):
+                with self.assertRaises(AssertionError):
+                    self.test_original_tool_objects_and_private_ordinal_are_preserved()
 
     def test_typed_workspace_still_refuses_before_any_store_read(self):
         service = HIAAgentService.__new__(HIAAgentService)

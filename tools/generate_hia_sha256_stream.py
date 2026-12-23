@@ -15,17 +15,24 @@ MAGIC = 0x3153484132353648
 
 
 def stream_helpers():
-    """Retain the eight ordered byte accesses without per-byte loop control.
+    """Use one checked little-endian word access only for a complete word.
 
-    This remains Core v8: each load and store keeps its original bounds check,
-    u64 index arithmetic and little-endian position. In particular, a short
-    put still writes every in-bounds prefix byte before the original trap.
+    The subtraction is reached only for buffers at least eight bytes long,
+    so the guard cannot wrap. All other inputs retain the ordered byte path:
+    a short put still writes its in-bounds prefix before the original trap.
+    The stream algorithm, full-u64 state words and byte order are unchanged.
     """
     source = HELPERS[HELPERS.index('\ndef rotate'):HELPERS.index('\ndef get')]
-    source += '\ndef get(w:mutbuf, index:u64) -> u64:\n    value = 0\n'
+    source += '\ndef get(w:mutbuf, index:u64) -> u64:\n'
+    source += '    if length(w) >= 8 and index <= length(w) - 8:\n'
+    source += '        return load_word(w, index)\n'
+    source += '    value = 0\n'
     for i in range(8):
         source += f'    value = value | (byte(w, index + {i}) << {i * 8})\n'
     source += '    return value\n\ndef put(w:mutbuf, index:u64, value:u64) -> u64:\n'
+    source += '    if length(w) >= 8 and index <= length(w) - 8:\n'
+    source += '        store_word(w, index, value)\n'
+    source += '        return 0\n'
     for i in range(8):
         source += f'    store(w, index + {i}, (value >> {i * 8}) & 255)\n'
     return source + '    return 0\n'
@@ -133,7 +140,14 @@ def document():
         functions.append({'name': names[node.name], 'params': [builder.param(v) for v in builder.params],
                           'returns': [builder.returns], 'effects': ['read', 'write', 'trap'],
                           'entry': 'b0', 'blocks': builder.blocks})
-    return compact_authoring_cfg({'schema': 'hepta.hia.program.v8', 'module': 'sha256_stream', 'functions': functions})
+    # The original byte-only author remains reproducible as Core v8. Select
+    # Core v9 exactly when the generated body uses the existing word opcodes.
+    word_ops = {'buffer.load.u64.le', 'buffer.store.u64.le'}
+    schema = ('hepta.hia.program.v9' if any(
+        operation['op'] in word_ops
+        for function in functions for block in function['blocks']
+        for operation in block['ops']) else 'hepta.hia.program.v8')
+    return compact_authoring_cfg({'schema': schema, 'module': 'sha256_stream', 'functions': functions})
 
 
 def main():

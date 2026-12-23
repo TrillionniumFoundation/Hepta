@@ -45,7 +45,7 @@ def vm_stream(chunks):
         body.effect('loan.end', [view])
     for owner in owners:
         body.effect('owner.drop', [owner])
-    source = ('hia-asm.v1 hepta.hia.program.v8 stream_reference\n'
+    source = (f"hia-asm.v1 {document()['schema']} stream_reference\n"
         'fn observe() -> (' + ','.join(['u32'] * len(results) + ['u8'] * 32) + ') '
         'effects(alloc,read,write,trap) entry(b0)\nblock b0()\n' + body.text()
         + '  ret(' + ','.join([*results, *observed]) + ')\nend\n'
@@ -123,7 +123,7 @@ class Sha256StreamSourceTests(unittest.TestCase):
                         [view, body.const('usize', i)]) for i in range(32)]
             body.effect('loan.end', [view])
             body.effect('owner.drop', [owner])
-            source = ('hia-asm.v1 hepta.hia.program.v8 word_reference\n'
+            source = (f"hia-asm.v1 {document()['schema']} word_reference\n"
                       'fn observe() -> (' + ','.join(['u64'] * 3 + ['u8'] * 32) +
                       ') effects(alloc,read,write,trap) entry(b0)\nblock b0()\n' +
                       body.text() + '  ret(' + ','.join([old, code, new, *observed]) +
@@ -137,6 +137,63 @@ class Sha256StreamSourceTests(unittest.TestCase):
                              [int.from_bytes(initial[offset:offset + 8], 'little'),
                               0, value])
             self.assertEqual(bytes(result['values'][3:]), bytes(expected))
+
+
+
+    def test_checked_word_access_changes_only_the_two_memory_helpers(self):
+        from hepta.hia_agent_assembly import render_assembly
+        from tools.generate_hia_sha256 import HELPERS
+        current = document()
+        with patch('tools.generate_hia_sha256_stream.stream_helpers',
+                   return_value=HELPERS[HELPERS.index('\ndef rotate'):]):
+            original = document()
+        self.assertEqual(original['schema'], 'hepta.hia.program.v8')
+        self.assertEqual(sha256(render_assembly(original).encode()).hexdigest(),
+                         '5818184f4decbde6a56741238a9d017fda66a3ed41136f9ceb9533a81c552a20')
+        self.assertEqual(current['schema'], 'hepta.hia.program.v9')
+        self.assertEqual(current['functions'][:3], original['functions'][:3])
+        self.assertEqual([f['name'] for f in current['functions']],
+                         [f['name'] for f in original['functions']])
+        for index, opcode in ((3, 'buffer.load.u64.le'), (4, 'buffer.store.u64.le')):
+            operations = [op['op'] for block in current['functions'][index]['blocks']
+                          for op in block['ops']]
+            self.assertEqual(operations.count(opcode), 1)
+            self.assertEqual(operations.count('buffer.load' if index == 3 else 'buffer.store'), 8)
+
+    def test_checked_word_guard_matches_original_at_short_and_wrapping_indices(self):
+        from hepta.hia_agent_assembly import assemble_program, render_assembly
+        from hepta.hia_program_runtime import HIAProgramTrap, _Machine, _Owner, _View
+        from tools.generate_hia_sha256 import HELPERS
+        current = assemble_program(SOURCE.read_bytes())
+        with patch('tools.generate_hia_sha256_stream.stream_helpers',
+                   return_value=HELPERS[HELPERS.index('\ndef rotate'):]):
+            raw_original = render_assembly(document()).encode()
+        self.assertEqual(sha256(raw_original).hexdigest(),
+                         '5818184f4decbde6a56741238a9d017fda66a3ed41136f9ceb9533a81c552a20')
+        original = assemble_program(raw_original)
+
+        def observe(program, function, initial, *arguments):
+            owner = _Owner(1, bytearray(initial))
+            machine = _Machine(program, 2000000, 32 << 20, None, 128)
+            try:
+                values = machine.invoke(machine.functions[function], [_View(owner, True), *arguments])
+                result = ('returned', tuple(values))
+            except HIAProgramTrap as error:
+                result = ('trapped', error.code)
+            return result, bytes(owner.data)
+
+        boundaries = {(offset + available, offset)
+                      for offset in range(16) for available in range(10)}
+        boundaries.update((size, size + 1) for size in range(18))
+        boundaries.update((size, (1 << 64) - distance)
+                          for size in range(18) for distance in (1, 7, 8))
+        for size, offset in sorted(boundaries):
+            before = bytes((i * 131 + 91) & 255 for i in range(size))
+            for function, arguments in (('f3', (offset,)),
+                                        ('f4', (offset, 0xfedcba9876543210))):
+                with self.subTest(size=size, offset=offset, function=function):
+                    self.assertEqual(observe(current, function, before, *arguments),
+                                     observe(original, function, before, *arguments))
 
 
 class Sha256StreamNativeTests(unittest.TestCase):
