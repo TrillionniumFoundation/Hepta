@@ -20,6 +20,9 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'Makefile',
+    'tools/check_hia_agent_schema_sources.py',
+    'tests/test_hia_agent_schema_sources.py',
     'tools/install_hia_proof_checker.py',
     'tests/test_hia_proof_checker_download.py',
     'tools/generate_hia_language_registry.py',

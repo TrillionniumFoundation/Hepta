@@ -28,6 +28,7 @@ TARGET = module_map.TARGET
 
 class ModuleMapSelectionTests(unittest.TestCase):
     def test_live_discovery_uses_the_same_schema_target_and_explicit_entrypoints(self):
+        from hepta.hia_agent_contract import catalog, validate
         from hepta.hia_module_interface import module_interface_profile
         profile = module_interface_profile()
         entry = profile["object_source_map"]
@@ -43,7 +44,26 @@ class ModuleMapSelectionTests(unittest.TestCase):
         self.assertTrue(entry["machine_locations"])
         self.assertTrue(entry["generated_assembly_spans"])
         self.assertFalse(profile["structural_origin"]["machine_locations"])
-        self.assertFalse(profile["MCP_available"])
+        self.assertTrue(profile["MCP_available"])
+        self.assertTrue(profile["MCP_import"]["compile_only"])
+        self.assertEqual(entry["selection"], "explicit API call")
+        # The declared workspace import is an MCP route; object-map selection
+        # and execution authority remain outside its actual request contract.
+        tools, digest = catalog()
+        candidate = next(tool for tool in tools["tools"] if tool["name"] == "hia_candidate")
+        request = {"catalog_sha256": digest, "request_key": "module-map-boundary",
+            "context": {"id": "context", "sha256": "a" * 64},
+            "change": {"kind": "import", "format": profile["MCP_import"]["format"],
+                "source": {"id": "source", "sha256": "b" * 64,
+                           "uri": "hia://artifacts/source"}}}
+        validate(request, candidate["inputSchema"])
+        for field, value in (("include_provenance", True), ("include_machine_map", True),
+                             ("execute", True), ("typed_scalar_workspace_profile",
+                              profile["MCP_import"]["producer_profile"])):
+            changed = deepcopy(request)
+            changed["change"][field] = value
+            with self.subTest(unavailable_selection=field), self.assertRaises(ValueError):
+                validate(changed, candidate["inputSchema"])
 
     def test_unsupported_target_and_mutable_query_bytes_refuse_before_native(self):
         native = Mock()

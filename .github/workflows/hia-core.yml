@@ -106,6 +106,10 @@ jobs:
           set -eu
           python -B tools/generate_hia_agent_native_contract.py
           git diff --exit-code
+      - name: Complete current catalog schema source replay
+        run: |
+          python -B tools/check_hia_agent_schema_sources.py
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_schema_sources
       - name: Regenerate actual HIA sources
         run: |
           set -eu

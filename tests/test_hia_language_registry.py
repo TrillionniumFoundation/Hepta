@@ -58,6 +58,8 @@ class LanguageRegistryTests(unittest.TestCase):
     def test_layers_preserve_frontend_compiler_and_target_boundaries(self):
         from hepta.hia_agent_assembly import assemble_program, render_assembly
         from hepta.hia_assembly_native_profile import native_assembly_frontend_profile
+        from hepta.hia_typed_workspace_producer import (
+            INPUT_FORMATS, PROFILE as TYPED_PROFILE, TARGET as TYPED_TARGET)
         source = ("hia-asm.v2 hepta.hia.program.v9 source_version\n"
                   "fn identity(value:u8) -> (u8) effects() entry(start)\n"
                   "block start(*)\nret(value)\nend\n")
@@ -73,7 +75,23 @@ class LanguageRegistryTests(unittest.TestCase):
         self.assertEqual(layers["compiler"]["selfhost"]["core_schemas"],
                          registry["build_profiles"]["selfhost"]["core_schemas"])
         self.assertTrue(layers["compiler"]["selfhost"]["hosted_admission_and_publication"])
-        self.assertFalse(layers["frontend"]["module_interfaces"]["MCP_available"])
+        interfaces = registry["module_interfaces"]
+        self.assertEqual(interfaces, module_interface_profile())
+        self.assertTrue(layers["frontend"]["module_interfaces"]["MCP_available"])
+        self.assertTrue(interfaces["MCP_available"])
+        selected_import = interfaces["MCP_import"]
+        candidate = next(tool for tool in catalog()[0]["tools"] if tool["name"] == "hia_candidate")
+        import_formats = candidate["inputSchema"]["properties"]["change"]["oneOf"][0]["properties"]["format"]["enum"]
+        self.assertIn(selected_import["format"], import_formats)
+        self.assertIn(selected_import["format"], INPUT_FORMATS)
+        self.assertIn("core-workspace-json.v1", import_formats)
+        self.assertEqual(selected_import["producer_profile"], TYPED_PROFILE)
+        self.assertEqual(selected_import["target"], TYPED_TARGET)
+        self.assertTrue(selected_import["operator_selection_required"])
+        self.assertTrue(selected_import["compile_only"])
+        self.assertFalse(selected_import["whole_native_delivery_qualified"])
+        self.assertFalse(interfaces["interface_record_grants_execution_authority"])
+        self.assertFalse(interfaces["backend_refinement_proved"])
         self.assertFalse(layers["machine_plans"]["arm_register_plans_supported"])
         for name, row in layers["backend"].items():
             self.assertFalse(row["native_execution_qualified"], name)

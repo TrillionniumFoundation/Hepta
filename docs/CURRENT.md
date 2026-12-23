@@ -194,9 +194,12 @@ counterexample. Compile-only acceptance and executed-target acceptance remain
 distinct states.
 
 The existing [Typed workspace Agent profile](HIA_AGENT_TYPED_WORKSPACE_ELF_V1.md)
-already accepts `core-workspace-json.v1` under an explicit three-owner operator
-selection and produces an unexecuted ELF through the ordinary service/worker.
-Its installed API and worker paths are exercised in the exact-main CI job.
+accepts `core-workspace-json.v1` and explicit `module-workspace-json.v1` under
+an explicit three-owner operator selection. The declared module form checks exact
+interfaces and uses the same selected native graph; it retains the original wrapper
+and deterministic legacy workspace projection separately. The ordinary service/worker
+produces an unexecuted ELF; the installed API and worker paths have explicit gates
+in the exact-main CI job.
 This finite scalar-module profile is distinct from the complete v5 compiler
 workspace: it requires a zero-argument scalar public entry and enables neither
 evaluation/adoption/slot use nor a final-machine proof.
