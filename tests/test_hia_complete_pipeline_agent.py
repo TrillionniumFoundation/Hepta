@@ -213,17 +213,19 @@ class CompletePipelineAgentSourceTests(unittest.TestCase):
                 self.assertEqual(len(service.tools), 12)
                 schemas = {name: item["inputSchema"] for name, item in service.tools.items()}
                 from hepta.hia_language_registry import assembly_input_formats
-                # The catalog's one deliberate input change is the parser-owned
-                # v2 assembly format. Preserve all twelve original input schemas
-                # by projecting only that exact enum addition back out.
+                # Check the complete current enum, then project only the reviewed
+                # assembly-v2 and module-workspace spellings back out. The
+                # historical hash continues to bind all twelve original schemas.
                 assembly_formats = assembly_input_formats()
                 self.assertEqual(assembly_formats, ["hia-asm.v1", "hia-asm.v2"])
                 formats = schemas["hia_candidate"]["properties"]["change"]["oneOf"][0]["properties"]["format"]
                 self.assertEqual(formats, {"type": "string", "enum": [
-                    *assembly_formats, "core-json", "core-workspace-json.v1"]})
+                    *assembly_formats, "core-json", "core-workspace-json.v1", "module-workspace-json.v1"]})
                 historical = deepcopy(schemas)
                 historical["hia_candidate"]["properties"]["change"]["oneOf"][0]["properties"]["format"]["enum"].remove(
                     "hia-asm.v2")
+                historical["hia_candidate"]["properties"]["change"]["oneOf"][0]["properties"]["format"]["enum"].remove(
+                    "module-workspace-json.v1")
                 self.assertEqual(sha256(_canonical(historical)).hexdigest(), INPUT_SCHEMAS_SHA256)
                 with self.assertRaises(AgentRejected):
                     bridge.check_current(service)

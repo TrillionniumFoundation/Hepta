@@ -111,7 +111,16 @@ def module_interface_profile():
         "build_backend": "native", "kinds": ["object", "shared"],
         "native_graph_required": True, "whole_linked_core_admission_required": True,
         "hosted_contract_comparison": True, "nominal_type_linking": False,
-        "package_filesystem_resolution": False, "MCP_available": False,
+        "package_filesystem_resolution": False, "MCP_available": True,
+        "MCP_import": {
+            "format": "module-workspace-json.v1",
+            "producer_profile": "hepta.hia.agent.typed-scalar-workspace-elf.v1",
+            "operator_selection_required": True, "compile_only": True,
+            "target": TARGET, "max_modules": 64,
+            "native_entries_per_build": "one graph, one object per module, one linker",
+            "outer_wrapper_and_legacy_projection_retained": True,
+            "whole_native_delivery_qualified": False,
+        },
         "existing_typed_producer_format_changed": False,
         "interface_record_grants_execution_authority": False,
         "backend_refinement_proved": False, "whole_language_self_hosted": False,
@@ -330,7 +339,8 @@ def _adapt_typed(workspace, target):
     return {"schema": LEGACY_WORKSPACE_SCHEMA, "entry": value["entry"], "modules": modules}, interfaces, raw
 
 
-def link_module_workspace(workspace, *, native, target, include_provenance=False):
+def _link_module_workspace_with_projection(workspace, *, native, target,
+                                           include_provenance=False):
     """Link exact typed contracts through the existing native graph and Core.
 
     All target declarations are checked before executing the graph. Supplied
@@ -376,6 +386,20 @@ def link_module_workspace(workspace, *, native, target, include_provenance=False
             **origin, "source_schema": WORKSPACE_SCHEMA,
             "workspace_input_sha256": sha256(raw).hexdigest(),
         }
+    # Retain exactly the deterministic bytes consumed by the original graph
+    # materializer. The outer module document has a different source identity.
+    # Both installed production and the public API use this same invocation;
+    # the adapter must not resolve imports a second time.
+    projection = bounded_json_wire(legacy, MAX_BYTES)
+    _require(sha256(projection).hexdigest() == report["legacy_workspace_sha256"],
+             "deterministic workspace projection differs from the native graph input")
+    return checked, report, projection
+
+
+def link_module_workspace(workspace, *, native, target, include_provenance=False):
+    """Check declared contracts with one native graph and whole-Core admission."""
+    checked, report, _projection = _link_module_workspace_with_projection(
+        workspace, native=native, target=target, include_provenance=include_provenance)
     return checked, report
 
 

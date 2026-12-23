@@ -332,13 +332,30 @@ class SlotStatusSourceTests(SlotStatusCases, unittest.TestCase):
         catalog = json.loads((ROOT / "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json").read_bytes())
         self.assertEqual(len(catalog["tools"]), 12)
         original_tools = deepcopy(catalog["tools"][:11])
-        # The v2 authoring extension changes exactly the ordinary import enum.
-        # Preserve the historical whole-object hash after checking and removing
-        # this one declared addition; all other fields stay under the old pin.
+        # Check the complete current enum before projecting only the reviewed
+        # assembly and declared-module additions back to the historical wire.
         candidate = next(tool for tool in original_tools if tool["name"] == "hia_candidate")
         formats = candidate["inputSchema"]["properties"]["change"]["oneOf"][0]["properties"]["format"]["enum"]
-        self.assertEqual(formats, ["hia-asm.v1", "hia-asm.v2", "core-json", "core-workspace-json.v1"])
+        self.assertEqual(formats, ["hia-asm.v1", "hia-asm.v2", "core-json", "core-workspace-json.v1", "module-workspace-json.v1"])
         formats.remove("hia-asm.v2")
+        formats.remove("module-workspace-json.v1")
+        new_workspace_description = (
+            "An explicitly selected Typed workspace producer accepts "
+            "core-workspace-json.v1 or explicit module-workspace-json.v1 imports. The declared-module "
+            "form checks exact interfaces through the same native graph and retains its original wrapper "
+            "and deterministic legacy projection separately. It retains the original workspace separately from "
+            "canonical Core, binds the compile-only context entry and actual installed three-owner "
+            "identity, and invokes no module-object or linker entry during admission. Other producers "
+            "reject those formats; patches do not carry authority to replace this binding.")
+        original_workspace_description = (
+            "An explicitly selected Typed workspace producer accepts "
+            "only core-workspace-json.v1 imports. It retains the original workspace separately from "
+            "canonical Core, binds the compile-only context entry and actual installed three-owner "
+            "identity, and invokes no module-object or linker entry during admission. Other producers "
+            "reject that format; patches do not carry authority to replace this binding.")
+        self.assertEqual(candidate["description"].count(new_workspace_description), 1)
+        candidate["description"] = candidate["description"].replace(
+            new_workspace_description, original_workspace_description, 1)
         # The source-object extension has an explicit selected branch. Restore
         # only its complete original else and exact appended descriptions so
         # the same historical object hash still guards all default contracts.

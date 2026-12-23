@@ -89,11 +89,15 @@ class ClosedModuleInterfaceTests(unittest.TestCase):
             with self.subTest(origin=origin), self.assertRaises(ModuleInterfaceRejected):
                 validate_module_interface(document, changed)
 
-    def test_descriptor_is_detached_and_does_not_claim_mcp_or_machine_proof(self):
+    def test_descriptor_names_explicit_compile_only_mcp_without_machine_proof(self):
         profile = module_interface_profile()
         self.assertEqual(profile["workspace_schema"], WORKSPACE_SCHEMA)
         self.assertEqual(profile["legacy_workspace_schema"], "hepta.hia.core-workspace.v1")
-        self.assertFalse(profile["MCP_available"])
+        self.assertTrue(profile["MCP_available"])
+        self.assertEqual(profile["MCP_import"]["format"], "module-workspace-json.v1")
+        self.assertTrue(profile["MCP_import"]["operator_selection_required"])
+        self.assertTrue(profile["MCP_import"]["compile_only"])
+        self.assertFalse(profile["MCP_import"]["whole_native_delivery_qualified"])
         self.assertFalse(profile["existing_typed_producer_format_changed"])
         self.assertFalse(profile["backend_refinement_proved"])
         profile["targets"].clear()
@@ -105,6 +109,38 @@ _NATIVE = platform.system() == "Linux" and platform.machine() == "x86_64" and sh
 
 @unittest.skipUnless(_NATIVE, "actual native graph requires Linux x86-64 and ld")
 class NativeModuleInterfaceTests(unittest.TestCase):
+    def test_installed_projection_retains_one_graph_and_rejects_detached_bindings(self):
+        from hepta.hia_module_interface import _link_module_workspace_with_projection
+        from hepta.hia_installed_module_workspace import check_module_workspace_receipt
+        from hepta.hia_typed_workspace_agent import discovery_examples
+        example = discovery_examples()
+        raw = json.dumps(example['module_workspace'], indent=2).encode() + b'\n'
+        with patch.object(self.native, '_entry', wraps=self.native._entry) as entry:
+            checked, receipt, projection = _link_module_workspace_with_projection(
+                raw, native=self.native, target=TARGET)
+            self.assertEqual(entry.call_count, 1)
+            expected = json.dumps(example['workspace'], sort_keys=True,
+                                  separators=(',', ':')).encode()
+            self.assertEqual(projection, expected)
+            self.assertEqual(receipt['workspace_input_sha256'], sha256(raw).hexdigest())
+            self.assertEqual(receipt['legacy_workspace_sha256'], sha256(expected).hexdigest())
+            self.assertEqual(check_module_workspace_receipt(
+                receipt, raw, checked.canonical_bytes, self.native.image_sha256),
+                (projection, receipt['graph']))
+            for field in ('workspace_input_sha256', 'interface_sha256', 'legacy_workspace_sha256',
+                          'linked_core_sha256', 'target', 'workspace_schema'):
+                changed = deepcopy(receipt)
+                changed[field] = 'different'
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    check_module_workspace_receipt(changed, raw, checked.canonical_bytes,
+                                                   self.native.image_sha256)
+            with self.assertRaises(ValueError):
+                check_module_workspace_receipt(receipt, raw + b' ', checked.canonical_bytes,
+                                               self.native.image_sha256)
+            with self.assertRaises(ValueError):
+                check_module_workspace_receipt(receipt, raw, checked.canonical_bytes, '0' * 64)
+            self.assertEqual(entry.call_count, 1, 'receipt replay must not reissue the graph')
+
     @classmethod
     def setUpClass(cls):
         # Compile the unchanged HIA graph with an actual HIA compiler seed.

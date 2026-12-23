@@ -244,12 +244,13 @@ class CoreJsonArm64SourceTests(unittest.TestCase):
         original_inputs = deepcopy({name: schema for name, schema in inputs.items()
                                     if name != "hia_slot_status"})
         self.assertEqual(len(original_inputs), 11)
-        # The only input extension is explicit v2 assembly syntax. Remove that
-        # reviewed spelling before checking the complete historical schemas;
+        # Project only the explicitly checked assembly-v2 and module-workspace
+        # spellings before checking the complete historical schemas;
         # owner paths, authority and every other caller input stay unchanged.
         formats = original_inputs["hia_candidate"]["properties"]["change"]["oneOf"][0]["properties"]["format"]["enum"]
-        self.assertEqual(formats, ["hia-asm.v1", "hia-asm.v2", "core-json", "core-workspace-json.v1"])
+        self.assertEqual(formats, ["hia-asm.v1", "hia-asm.v2", "core-json", "core-workspace-json.v1", "module-workspace-json.v1"])
         formats.remove("hia-asm.v2")
+        formats.remove("module-workspace-json.v1")
         self.assertEqual(sha256(canonical(original_inputs)).hexdigest(),
                          "b0ac42f38b9ec81cb55e95fc1f7ae3c4c61482494ee9ac815b3a710b1f9e815b")
         encoded = canonical(inputs).decode()

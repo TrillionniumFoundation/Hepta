@@ -1234,7 +1234,7 @@ jobs:
           suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests')
           expected = suite.countTestCases()
           result = unittest.TextTestRunner(verbosity=2).run(suite)
-          complete = result.testsRun == expected == 3
+          complete = result.testsRun == expected == 5
           clean = not (result.errors or result.failures or result.skipped or
                        result.expectedFailures or result.unexpectedSuccesses)
           raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)

@@ -1,16 +1,20 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "28673df88e8a1af7403b68c200f6c39df3f63bc9b3b491e349db07326395be2f",
+  "catalog_sha256": "82f8aeec4f6e9a6ad0362f73bbd6db9605ada4a9bb3804c9d9780ab4110f2957",
   "document_sha256": "b455a8c2b09280cd5072794219177beb74f68ed4b14b6591e79ec5600c45838a",
-  "generator_sha256": "0b2f6038955188cf84b2aa095eb39f1bacc93ddfbf27e0a988ca5296f7d3f42d",
+  "generator_sha256": "513aba6a72a6e9ab3e4031b43deab9f61f27f50c17ce1f9ef17824abda51eb58",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
-    "status": "not_run"
+    "status": "passed",
+    "source_commit": "02c390876d4681ddfb90bb9dd6269bbf4e6f6419",
+    "source_path": "deploy/mcp_tool_contract.py",
+    "source_sha256": "e2b29f987d3aaa863d7bf6879d0d6a835a807c133c5c355b6a4e69bce9c3e216",
+    "scope": "Catalog shape/integrity only; no runtime tools registered"
   },
   "tool_count": 12,
   "schema_count": 24,
-  "check_count": 359,
+  "check_count": 362,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -1606,6 +1610,18 @@
       "case": "slot_status.no_foreign_slot_ledger_opcode",
       "passed": true,
       "expected": "reject"
+    },
+    {
+      "case": "runtime_catalog.reviewed_checker_accepts_catalog",
+      "passed": true
+    },
+    {
+      "case": "runtime_catalog.missing_annotation_rejected",
+      "passed": true
+    },
+    {
+      "case": "runtime_catalog.schema_drift_rejected",
+      "passed": true
     },
     {
       "case": "hia_emit.complete_pipeline_shape",

@@ -2,14 +2,20 @@
 from copy import deepcopy
 from hashlib import sha256
 import json
+import os
+import sys
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from tools.hia_macro_codex_provider import (INSTRUCTION, REQUEST_SCHEMA, SCHEMA,
+from hepta.hia_agent_macro_policy import ledger_totals
+from tools import hia_macro_codex_provider as macro_provider
+
+from tools.hia_macro_codex_provider import (CodexMacroProvider, INSTRUCTION, REQUEST_SCHEMA, SCHEMA,
     canonical, charged_tokens, parse_stream, prompt_bytes, request_document,
     store_raw, verify_receipt)
-from tools.qualify_hia_macro_campaign import Evidence
+from tools.qualify_hia_macro_campaign import CampaignRejected, Evidence, Journal
 
 
 USAGE = {"input_tokens": 17, "cached_input_tokens": 3, "cache_write_input_tokens": 0,
@@ -145,6 +151,146 @@ class ProviderOriginalReceiptTests(unittest.TestCase):
         self.assertNotEqual(original["sha256"], identity)
         with self.assertRaisesRegex(ValueError, "request bytes"):
             verify_receipt(self.receipt, self.originals, self.provider)
+
+
+@unittest.skipUnless(os.name == "posix" and hasattr(os, "WNOWAIT"),
+                     "the existing provider transport requires owned POSIX waitid")
+class ProviderAttemptSettlementTests(unittest.TestCase):
+    """Real local child processes with authored JSONL, never model/cost evidence."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.evidence = Evidence(self.root / "bundle")
+        self.binary = self.root / "authored-provider"
+        self.write_stream(stream())
+        self.provider = CodexMacroProvider(self.binary, "authored-local-transport-fixture")
+        self.task = {"id": "fixture", "specification": {"test_fixture_only": True},
+                     "baseline": {}, "candidate": {}}
+        self.state = {"ledger": [], "budget": {"wall_ns": 2_000_000_000, "model_tokens": 50}}
+        self.original_transport = macro_provider.run_owned
+
+    def write_stream(self, raw):
+        # This executable only drains its prompt and prints this test's bytes.
+        # No credentials, network, model or account adapter is read or invoked.
+        self.binary.write_text("#!" + sys.executable + "\n"
+            "import sys\n"
+            "sys.stdin.buffer.read()\n"
+            "sys.stdout.buffer.write(" + repr(raw) + ")\n"
+            "sys.stdout.buffer.flush()\n")
+        self.binary.chmod(0o700)
+
+    def invoke(self, name, *, remaining_tokens=50):
+        return self.provider.invoke(self.task, self.state, self.evidence,
+            self.root / name, remaining_wall_ns=2_000_000_000,
+            remaining_tokens=remaining_tokens)
+
+    def assert_no_fresh_dispatch(self):
+        with patch.object(macro_provider, "run_owned", wraps=self.original_transport) as dispatched:
+            refused = self.invoke("later-cell")
+        dispatched.assert_not_called()
+        self.assertEqual(refused["status"], "not_attempted")
+        self.assertEqual(refused["reason"], self.provider.blocked_reason)
+        self.assertIsNone(refused["process"])
+        self.assertIsNone(refused["raw"])
+        self.assertIsNone(refused["usage"])
+        # Only this unattempted request is zero. Prior uncertain cost stays unknown.
+        self.assertEqual(refused["charged_model_tokens"], 0)
+        self.assertFalse(refused["strong_ordinary_advice_observed"])
+        self.assertFalse((self.root / "later-cell").exists())
+
+    def assert_unsettled_exception_freezes_later_cell(self, target):
+        journal = Journal(self.evidence, "ordinary", "fixture", self.state["budget"])
+        if target == "transport":
+            def after_real_child(*args, **kwargs):
+                self.original_transport(*args, **kwargs)
+                raise OSError("authored failure after completed local child")
+            fault = patch.object(macro_provider, "run_owned", side_effect=after_real_child)
+        else:
+            fault = patch(target, side_effect=OSError("authored post-dispatch evidence failure"))
+        with fault, self.assertRaises(CampaignRejected):
+            journal.run("model", "authored local provider attempt", lambda: self.invoke("first"), model=True)
+        process = json.loads((self.root / "first" / "transport" / "PROCESS.json").read_bytes())
+        self.assertEqual(process["status"], "exited")
+        self.assertEqual(process["returncode"], 0)
+        self.assertTrue(process["cleanup_confirmed"])
+        self.assertTrue(process["streams_complete"])
+        self.assertEqual(journal.entries[0]["status"], "failed")
+        self.assertIsNone(journal.entries[0]["model_tokens"])
+        self.assertGreater(journal.entries[0]["wall_ns"], 0)
+        totals = ledger_totals(journal.entries)
+        self.assertFalse(totals["complete"])
+        self.assertIn("event.0000:model_tokens", totals["unknown"])
+        first_entry = deepcopy(journal.entries[0])
+        self.assert_no_fresh_dispatch()
+        self.assertEqual(journal.entries[0], first_entry)
+
+    def test_completed_child_then_transport_exception_freezes_later_cell(self):
+        self.assert_unsettled_exception_freezes_later_cell("transport")
+
+    def test_original_stream_read_failure_freezes_later_cell(self):
+        self.assert_unsettled_exception_freezes_later_cell(
+            "tools.qualify_hia_macro_campaign._read_regular")
+
+    def test_original_evidence_store_failure_freezes_later_cell(self):
+        self.assert_unsettled_exception_freezes_later_cell(
+            "tools.hia_macro_codex_provider.store_raw")
+
+    def test_original_stream_parse_failure_freezes_later_cell(self):
+        self.assert_unsettled_exception_freezes_later_cell(
+            "tools.hia_macro_codex_provider.parse_stream")
+
+    def test_returned_unknown_usage_cannot_open_a_fresh_cell(self):
+        self.write_stream(stream(usage={"input_tokens": 1, "output_tokens": 2}))
+        self.provider = CodexMacroProvider(self.binary, "authored-local-transport-fixture")
+        receipt = self.invoke("first")
+        self.assertEqual(receipt["status"], "failed")
+        self.assertIsNone(receipt["charged_model_tokens"])
+        self.assertIsNone(receipt["usage"])
+        self.assert_no_fresh_dispatch()
+
+    def test_observed_token_overrun_remains_charged_and_stops_later_cells(self):
+        receipt = self.invoke("first", remaining_tokens=27)
+        self.assertEqual(receipt["status"], "over_budget")
+        self.assertEqual(receipt["charged_model_tokens"], 28)
+        self.assertEqual(receipt["usage"], USAGE)
+        self.assertFalse(receipt["strong_ordinary_advice_observed"])
+        self.assert_no_fresh_dispatch()
+        self.assertEqual(receipt["charged_model_tokens"], 28)
+
+    def test_qualified_originals_release_only_the_next_scheduled_request(self):
+        configuration = self.provider.description(self.evidence)
+        for name in ("first", "second"):
+            receipt = self.invoke(name)
+            self.assertEqual(receipt["status"], "completed")
+            self.assertIsNone(self.provider.blocked_reason)
+            originals = {identity: (self.evidence.root / "objects" / identity).read_bytes()
+                         for identity in self.evidence.inventory}
+            self.assertEqual(verify_receipt(receipt, originals, configuration)["task_id"], "fixture")
+            self.assertIsNone(receipt["monetary_cost"])
+            self.assertFalse(receipt["original_receipts_authenticated"])
+
+    def test_prompt_preparation_failure_is_before_dispatch_and_does_not_freeze(self):
+        with patch.object(macro_provider, "prompt_bytes", side_effect=ValueError("authored prompt failure")), \
+                patch.object(macro_provider, "run_owned") as dispatched, \
+                self.assertRaisesRegex(ValueError, "authored prompt failure"):
+            self.invoke("rejected-prompt")
+        dispatched.assert_not_called()
+        self.assertFalse((self.root / "rejected-prompt" / "transport").exists())
+        self.assertIsNone(self.provider.blocked_reason)
+        # A later scheduled request can run; the failed output path is not reused.
+        receipt = self.invoke("after-prompt-refusal")
+        self.assertEqual(receipt["status"], "completed")
+
+    def test_pre_dispatch_validation_failure_does_not_claim_an_attempt(self):
+        with patch.object(macro_provider, "identity", return_value={"changed": True}), \
+                patch.object(macro_provider, "run_owned") as dispatched, \
+                self.assertRaisesRegex(ValueError, "CLI changed"):
+            self.invoke("not-started")
+        dispatched.assert_not_called()
+        self.assertFalse((self.root / "not-started").exists())
+        self.assertIsNone(self.provider.blocked_reason)
 
 
 if __name__ == "__main__":
