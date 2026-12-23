@@ -83,6 +83,8 @@ jobs:
           HIA_COMPILER_MODULE_V5_OUTPUT: ${{ runner.temp }}/hia-recursive-source-regeneration/v5
       - name: Hosted Android arm64 scalar object source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_android_arm64_scalar
+      - name: Hosted ARM64 borrowed-buffer source and observer controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_borrowed
       - name: Hosted Linux AArch64 direct object and explicit platform source controls
         run: >-
           python -B tools/run_hia_unittest_gate.py

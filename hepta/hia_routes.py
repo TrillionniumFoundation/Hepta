@@ -120,6 +120,21 @@ def route_inventory():
             route["build_profile"] = profiles[backend]
             route["target"] = profiles[backend]["target"]
             route["kinds"] = list(profiles[backend]["kinds"])
+    # Separate hosted API only; these names are not hia build/installed MCP selectors.
+    from .hia_arm64_borrowed import TARGETS as BORROWED_TARGETS, borrowed_object_profile
+    for target in BORROWED_TARGETS:
+        descriptor = borrowed_object_profile(target)
+        inventory["backends"].append({
+            "backend": ("macos" if target == BORROWED_TARGETS[0] else "android")
+                       + "-arm64-borrowed-bytes-object-hosted",
+            "entry": "hepta.hia_arm64_borrowed.build_arm64_borrowed_object",
+            "selection": "explicit hosted Python API with target and immutable foreign_buffer_exports",
+            "same_standalone_core": True, "target": target, "kinds": ["object"],
+            "profile": descriptor["profile"], "format": descriptor["format"],
+            "profile_descriptor": descriptor, "cli_build_selector_available": False,
+            "mcp_producer_available": False, "default_profile_selected": False,
+            "native_execution_established": False, "fallback_used": False,
+        })
     return inventory
 
 def admit_route(route, payload, **context):
