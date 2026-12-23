@@ -24,6 +24,7 @@ from . import hia_core_admission_native as core
 from . import hia_native_helpers as helpers
 from .hia_program_selfhost import SelfhostBuildRejected
 from .hia_producer_scope_state import COMPILER_PRODUCER
+from .hia_module_core_observation import OBSERVATION_SCHEMA, matches_core_observation
 
 ROOT = module.ROOT
 PROFILE = "hia.current-v9-module-native-core-compiler-linux-x86_64.v1"
@@ -31,7 +32,6 @@ WORKER_PROFILE = "module-built-classic-v9-native-core-object-development-v1"
 SCHEMA = "hepta.audit.current-v9-module-native-core-installation.v1"
 SOURCE_MAP_SCHEMA = "hepta.audit.current-v9-module-native-core-source-map.v1"
 BUILD_SCHEMA = "hepta.audit.current-v9-module-native-core-build.v1"
-OBSERVATION_SCHEMA = "hepta.hia.module-v9-native-core-observation.v1"
 CORE_SOURCE = "examples/hia_bootstrap/core_admission.hepta"
 CORE_SOURCE_SHA = "24feca81c641dadd527b09826e89d9f906386cadfdfe24d72ea5d4ccf5b5aab3"
 MODULE_FILES = tuple(sorted((*module.IMAGE_FILES, *module.RECORD_FILES,
@@ -275,20 +275,7 @@ class ModuleV9CoreSelection:
 
 
 def validate_observation(observation, program, binding):
-    require(type(observation) is dict and set(observation) == {"schema", "observation_scope", "invocation",
-        "canonical_core_sha256", "canonical_bytes", "native_entry_completed", "return_status",
-        "owner_binding", "hosted_declaration_or_body_policy_used", "receipt_authorizes_execution"}
-        and observation["schema"] == OBSERVATION_SCHEMA
-        and type(observation["observation_scope"]) is str
-        and re.fullmatch(r"[0-9a-f]{32}", observation["observation_scope"]) is not None
-        and type(observation["invocation"]) is int and 1 <= observation["invocation"] <= 0xffffffffffffffff
-        and observation["canonical_core_sha256"] == program.sha256
-        and type(observation["canonical_bytes"]) is int and observation["canonical_bytes"] == len(program.canonical_bytes)
-        and observation["native_entry_completed"] is True
-        and type(observation["return_status"]) is int and observation["return_status"] == 0
-        and same_json(observation["owner_binding"], binding)
-        and observation["hosted_declaration_or_body_policy_used"] is False
-        and observation["receipt_authorizes_execution"] is False,
+    require(matches_core_observation(observation, program, binding),
         "retained native Core observation differs from its original input and composition")
 
 

@@ -376,7 +376,7 @@ def _sealed_executable(raw):
         raise
 
 
-def _run(fd, wire, timeout_seconds, cwd, *, deadline=None):
+def _run(fd, wire, timeout_seconds, cwd, *, deadline=None, stdin_custody=None):
     """Bound all streams and retain leader ownership through group cleanup.
 
     The admitted compiler has no fork/clone operation. This is lifetime control
@@ -388,9 +388,26 @@ def _run(fd, wire, timeout_seconds, cwd, *, deadline=None):
                 else min(deadline, started + timeout_seconds))
     if started >= deadline:
         _reject("E_HIA_SELFHOST_TIMEOUT", "native compilation exhausted its original wall-time budget")
-    proc = subprocess.Popen(["/proc/self/fd/" + str(fd)], pass_fds=(fd,),
-                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                            env={"PATH": ""}, cwd=cwd, start_new_session=True, close_fds=True)
+    retained = {}
+    if stdin_custody is not None:
+        from .hia_compiler_stdin import CompilerStdinCustody
+        if type(stdin_custody) is not CompilerStdinCustody:
+            _reject("E_HIA_SELFHOST_STDIN_CUSTODY", "an internal original-stdin owner is required")
+    try:
+        if stdin_custody is not None:
+            retained["stdin_original"] = stdin_custody.retain(wire, deadline=deadline)
+            if time.monotonic() >= deadline:
+                _reject("E_HIA_SELFHOST_TIMEOUT", "stdin retention exhausted the original wall-time budget")
+        proc = subprocess.Popen(["/proc/self/fd/" + str(fd)], pass_fds=(fd,),
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                env={"PATH": ""}, cwd=cwd, start_new_session=True, close_fds=True)
+    except BaseException as error:
+        if stdin_custody is not None:
+            stdin_custody.attach_failure(error)
+        raise
+    if stdin_custody is not None:
+        retained["stdin_owner"] = {"compiler_pid": proc.pid, "parent_pid": os.getpid(),
+                                   "invocation": stdin_custody.invocation}
     captured = {"stdout": bytearray(), "stderr": bytearray()}
     written, eof = 0, set()
     failure = None
@@ -453,13 +470,16 @@ def _run(fd, wire, timeout_seconds, cwd, *, deadline=None):
             failure.capture = {
                 "returncode": proc.returncode, "wall_seconds": time.monotonic() - started,
                 "stdin_bytes": len(wire), "stdin_written_bytes": written,
+                **({"stdin_sha256": sha256(wire).hexdigest()} if stdin_custody is not None else {}),
                 "stdout_bytes_retained": len(captured["stdout"]),
                 "stderr_bytes_retained": len(captured["stderr"]),
                 "stdout_sha256": sha256(captured["stdout"]).hexdigest(),
                 "stderr_sha256": sha256(captured["stderr"]).hexdigest(),
                 "stdout_complete": "stdout" in eof, "stderr_complete": "stderr" in eof,
                 "leader_reaped": proc.returncode is not None,
-                "execution": "sealed-memfd-exec"}
+                "execution": "sealed-memfd-exec", **retained}
+        if failure is not None and stdin_custody is not None:
+            stdin_custody.attach_failure(failure)
     stdout, stderr = bytes(captured["stdout"]), bytes(captured["stderr"])
     receipt = {"returncode": proc.returncode, "wall_seconds": elapsed,
                "stdin_bytes": len(wire), "stdin_written_bytes": written,
@@ -468,18 +488,20 @@ def _run(fd, wire, timeout_seconds, cwd, *, deadline=None):
                "stderr_bytes": len(stderr), "stderr_sha256": sha256(stderr).hexdigest(),
                "stdout_complete": "stdout" in eof, "stderr_complete": "stderr" in eof,
                "leader_reaped": proc.returncode is not None,
-               "execution": "sealed-memfd-exec", "runtime_executable_dependencies": []}
+               "execution": "sealed-memfd-exec", "runtime_executable_dependencies": [], **retained}
     if proc.returncode != 0 or stderr or eof != {"stdout", "stderr"} or written != len(wire):
         error = SelfhostBuildRejected("E_HIA_SELFHOST_COMPILE",
             "native compiler refused input or failed (exit %s)" % proc.returncode)
         error.capture = receipt
+        if stdin_custody is not None:
+            stdin_custody.attach_failure(error)
         raise error
     return stdout, receipt
 
 
 def build_program_selfhost(document, output, *, manifest, manifest_sha256,
                            timeout_seconds=30, target=TARGET, kind="object",
-                           machine_plan=None, foreign_buffer_exports=()):
+                           machine_plan=None, foreign_buffer_exports=(), stdin_custody=None):
     """Compile an explicit bounded v8/v9 scalar object without the Python emitter."""
     if (target != TARGET or kind != "object" or machine_plan is not None
             or foreign_buffer_exports):
@@ -531,14 +553,23 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
         _reject("E_HIA_SELFHOST_PROFILE", "native Core wire exceeds 8 MiB")
     remaining()
     directory = _OutputDirectory(destination.parent)
+    admitted_custody = None
     try:
         selection = _Selection(manifest, manifest_sha256)
         remaining()
+        if stdin_custody is not None:
+            from .hia_compiler_stdin import CompilerStdinCustody
+            if type(stdin_custody) is not CompilerStdinCustody:
+                _reject("E_HIA_SELFHOST_STDIN_CUSTODY", "an internal original-stdin owner is required")
+            admitted_custody = stdin_custody
+            stdin_custody.bind(program, selection)
+            remaining()
         fd, seals = _sealed_executable(selection.executable)
         try:
             directory.check()
             with tempfile.TemporaryDirectory(prefix=".hia-selfhost-", dir=directory.anchor) as temporary:
-                data, capture = _run(fd, wire, remaining(), temporary, deadline=deadline)
+                data, capture = _run(fd, wire, remaining(), temporary, deadline=deadline,
+                    **({"stdin_custody": stdin_custody} if stdin_custody is not None else {}))
                 remaining()
                 symbols = inspect_object_symbols(data, "ELF64", 62)
                 remaining()
@@ -566,6 +597,10 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
                     raise
         finally:
             os.close(fd)
+    except BaseException as error:
+        if admitted_custody is not None:
+            admitted_custody.attach_failure(error)
+        raise
     finally:
         directory.close()
     return {"schema": "hepta.hia.program.selfhost-native.v1", "ok": True,
