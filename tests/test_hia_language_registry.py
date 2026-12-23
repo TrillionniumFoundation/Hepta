@@ -31,6 +31,39 @@ class LanguageRegistryTests(unittest.TestCase):
         self.assertEqual(expected, sha256(json.dumps(value,sort_keys=True,
             separators=(",",":"),allow_nan=False).encode()).hexdigest())
 
+    def test_target_bound_plan_discovery_keeps_legacy_x86_and_actual_arm_scope(self):
+        from hepta.hia_machine_plan import LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4
+        from hepta import hia_aarch64_machine_plan as arm
+        with patch("subprocess.Popen", side_effect=AssertionError("discovery launched a process")):
+            registry = language_registry()
+            declaration = registry["machine_plans"]
+            self.assertEqual({key: declaration[key] for key in (
+                "separate_from_portable_core", "core_changes_implied", "target",
+                "schemas", "selector", "arm_register_plans_supported")}, {
+                "separate_from_portable_core": True, "core_changes_implied": False,
+                "target": "x86_64-unknown-linux-gnu",
+                "schemas": [LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4],
+                "selector": "explicit machine_plan build option",
+                "arm_register_plans_supported": False})
+            targets = declaration["target_profiles"]
+            self.assertEqual(set(targets), {"x86_64-unknown-linux-gnu", arm.TARGET})
+            self.assertEqual(targets["x86_64-unknown-linux-gnu"]["schemas"], declaration["schemas"])
+            selected = targets[arm.TARGET]
+            self.assertEqual(selected["target"], arm.TARGET)
+            self.assertEqual(selected["schemas"], [arm.SCHEMA])
+            self.assertEqual(selected["build_profile"], "aarch64-direct")
+            actual = build_profiles()[selected["build_profile"]]
+            self.assertEqual(selected["backend_profile"], actual["profile"])
+            self.assertEqual(selected["plan"], actual["machine_plan"])
+            self.assertEqual(selected["plan"]["abi_profiles"], [arm.SCALAR_ABI, arm.BORROWED_ABI])
+            self.assertEqual(selected["plan"]["function_alignments"], sorted(arm.ALIGNMENTS))
+            self.assertFalse(selected["plan"]["instruction_selection"])
+            self.assertFalse(selected["plan"]["value_registers"])
+            self.assertEqual(registry["capability_layers"]["machine_plans"], declaration)
+            self.assertEqual(agent_capabilities()["language_registry"]["machine_plans"], declaration)
+            self.assertFalse(registry["authority"]["registry_grants_admission"])
+            self.assertFalse(registry["authority"]["registry_grants_execution"])
+
     def test_mcp_projection_preserves_all_application_contracts(self):
         current, digest = catalog()
         projected = mcp_schema_projection()
@@ -75,9 +108,13 @@ class LanguageRegistryTests(unittest.TestCase):
         self.assertEqual(layers["compiler"]["selfhost"]["core_schemas"],
                          registry["build_profiles"]["selfhost"]["core_schemas"])
         self.assertTrue(layers["compiler"]["selfhost"]["hosted_admission_and_publication"])
+        modules = layers["frontend"]["module_interfaces"]
+        self.assertTrue(modules["MCP_available"])
+        self.assertTrue(modules["MCP_import"]["operator_selection_required"])
+        self.assertTrue(modules["MCP_import"]["compile_only"])
+        self.assertFalse(modules["MCP_import"]["whole_native_delivery_qualified"])
         interfaces = registry["module_interfaces"]
         self.assertEqual(interfaces, module_interface_profile())
-        self.assertTrue(layers["frontend"]["module_interfaces"]["MCP_available"])
         self.assertTrue(interfaces["MCP_available"])
         selected_import = interfaces["MCP_import"]
         candidate = next(tool for tool in catalog()[0]["tools"] if tool["name"] == "hia_candidate")
@@ -118,6 +155,7 @@ class LanguageRegistryTests(unittest.TestCase):
                         self.assertEqual(manifest["schema"], "hepta.hia.agent.manifest.v1")
                         selected_caps = manifest["selected_capabilities"]
                         self.assertFalse(selected_caps["frontend"]["native_stdio_frontend_selected"])
+                        self.assertFalse(selected_caps["frontend"]["module_interface_wrapper_available"])
                         for name in ("compiler", "backend"):
                             self.assertEqual(selected_caps[name]["profile"], manifest["profiles"][name])
                             self.assertEqual(selected_caps[name]["manifest"], manifest["profile_manifests"][name])
@@ -145,6 +183,52 @@ class LanguageRegistryTests(unittest.TestCase):
                             self.assertEqual(rejected.exception.code, "E_HIA_HOSTED_SCALAR_PROFILE")
                     finally:
                         service.close()
+
+    def test_local_package_discovery_preserves_graph_and_tool_boundaries(self):
+        from hepta.hia_module_package import module_package_profile
+        with patch("subprocess.Popen", side_effect=AssertionError("package discovery launched a process")):
+            value = language_registry()
+        module = value["capability_layers"]["frontend"]["module_interfaces"]
+        package = module["local_package_resolution"]
+        self.assertTrue(module["package_filesystem_resolution"])
+        self.assertEqual(package, module_package_profile())
+        self.assertIn(package["MCP_input_format"], value["mcp"]["candidate_import_formats"])
+        self.assertEqual(package["MCP_input_format"], module["MCP_import"]["format"])
+        self.assertTrue(package["native_graph_resolution_required"])
+        self.assertFalse(package["MCP_package_filesystem_access"])
+        self.assertFalse(package["execution_authority_granted"])
+        self.assertFalse(package["nominal_type_linking"])
+
+    def test_selected_import_projection_keeps_all_declared_formats_and_refuses_drift(self):
+        from hepta.hia_language_registry import selected_capabilities
+        from hepta.hia_typed_workspace_producer import INPUT_FORMATS
+        from tests.test_hia_agent_tool_discovery import DiscoveredClient
+        with tempfile.TemporaryDirectory(prefix="hia-selected-import-projection-") as folder:
+            service = HIAAgentService(Path(folder) / "state")
+            try:
+                client = DiscoveredClient(service.call, page_bytes=8192)
+                manifest = client.manifest
+                bodies = {name: json.loads(client.read(reference))
+                          for name, reference in manifest["profile_manifests"].items()}
+                bodies["backend"]["candidate_import_format"] = INPUT_FORMATS[0]
+                bodies["backend"]["candidate_import_formats"] = list(INPUT_FORMATS)
+                options = {"registry": language_registry(), "bodies": bodies,
+                    "profiles": manifest["profiles"], "profile_artifacts": manifest["profile_manifests"],
+                    "target_execution_permitted": False}
+                projected = selected_capabilities(**options)
+                self.assertEqual(projected["frontend"]["source_formats"], list(INPUT_FORMATS))
+                self.assertTrue(projected["frontend"]["module_interface_wrapper_available"])
+                self.assertEqual(projected["frontend"]["assembly_core_schemas"], [])
+                self.assertFalse(projected["execution"]["execution_authority_granted"])
+                for formats in ([], [INPUT_FORMATS[0], INPUT_FORMATS[0]],
+                                [INPUT_FORMATS[1]], "core-workspace-json.v1", [True],
+                                [INPUT_FORMATS[0], "module-workspace-json.v999"]):
+                    with self.subTest(formats=formats):
+                        bodies["backend"]["candidate_import_formats"] = formats
+                        with self.assertRaisesRegex(RuntimeError, "frontend"):
+                            selected_capabilities(**options)
+            finally:
+                service.close()
 
     def test_generated_projection_and_current_capacity_are_fresh(self):
         from tools.generate_hia_language_registry import outputs
@@ -190,7 +274,19 @@ class LanguageRegistryTests(unittest.TestCase):
                 self.assertIn(reference,response["result"]["resources"])
                 raw,_ = service.store.get(reference)
                 self.assertEqual(sha256(raw).hexdigest(),reference["sha256"])
-                self.assertEqual(json.loads(raw),language_registry())
+                discovered = json.loads(raw)
+                self.assertEqual(discovered, language_registry())
+                from hepta.hia_aarch64_machine_plan import SCHEMA, TARGET
+                plans = discovered["machine_plans"]["target_profiles"]
+                self.assertEqual(plans[TARGET]["schemas"], [SCHEMA])
+                self.assertEqual(plans[TARGET]["build_profile"], "aarch64-direct")
+                self.assertEqual(discovered["capability_layers"]["machine_plans"], discovered["machine_plans"])
+                # Availability in the registry cannot enlarge this default worker's plan contract.
+                from tests.test_hia_agent_tool_discovery import DiscoveredClient
+                client = DiscoveredClient(service.call, page_bytes=8192)
+                selected = client.manifest["selected_capabilities"]["backend"]
+                self.assertEqual(selected["machine_plan_target"], "x86_64-unknown-linux-gnu")
+                self.assertNotIn(SCHEMA, selected["machine_plan_schemas"])
             finally:
                 service.close()
 

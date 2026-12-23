@@ -179,6 +179,34 @@ class ActualObservationTests(unittest.TestCase):
             with self.subTest(index=index), self.assertRaises(AgentRejected):
                 self.consume(value)
 
+    def test_both_retained_live_observations_require_complete_original_fields(self):
+        from tests.test_hia_safe_core_loaded import incomplete_loaded_observations
+        original = self.outcome["report"]
+        self.assertTrue(self.consume(original))
+        for name, binding in incomplete_loaded_observations(original["loaded_before"]["loaded_binding"]):
+            report = deepcopy(original)
+            for phase in ("loaded_before", "loaded_after"):
+                report[phase]["loaded_binding"] = deepcopy(binding)
+            with self.subTest(corruption=name), self.assertRaises(AgentRejected) as caught:
+                self.consume(report)
+            self.assertEqual(caught.exception.code, "E_HIA_EXECUTION_BINDING")
+
+    def test_each_phase_refuses_equal_but_differently_typed_mapping_fields(self):
+        paths = (("entry_file_offset",), ("loaded_mapping", "file_bytes"),
+                 ("exact_live_executable_bytes_observed",),
+                 ("executable_ranges", 0, "start_offset"))
+        for phase in ("loaded_before", "loaded_after"):
+            for path in paths:
+                report = deepcopy(self.outcome["report"])
+                cursor = report[phase]["loaded_binding"]
+                for key in path[:-1]:
+                    cursor = cursor[key]
+                value = cursor[path[-1]]
+                cursor[path[-1]] = (1 if type(value) is bool else
+                                   False if path[-1] == "start_offset" else float(value))
+                with self.subTest(phase=phase, path=path), self.assertRaises(AgentRejected):
+                    self.consume(report)
+
     def test_full_rax_and_probe_inventory_are_consumed(self):
         report = deepcopy(self.outcome["report"])
         report["observations"][0]["full_rax"] = str(1 << 32)

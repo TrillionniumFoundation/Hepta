@@ -8,7 +8,6 @@ from __future__ import annotations
 from contextlib import ExitStack
 from copy import deepcopy
 from hashlib import sha256
-import inspect
 import json
 import os
 from pathlib import Path
@@ -261,15 +260,83 @@ class FunctionSourceTests(unittest.TestCase):
 
     def test_original_body_and_indivisible_bundle(self):
         from hepta.hia_composite_functions_native import NativeCompositeFunctions
-        original = inspect.getsource(composite._Elaborator._reference_function)
+        from tests.hia_composite_reference_oracle import reference_source
+        # The current implementation adds origin events; preserve the original
+        # source in a fixed independent test oracle and compare actual behavior.
+        original = reference_source("_reference_function")
         original = original.replace('def _reference_function(', 'def function(', 1).rstrip('\n') + '\n'
-        # f68f2419 added structural-origin observations to this retained owner.
-        # Keep the reviewed current body exact, including those observations.
         self.assertEqual(sha256(original.encode()).hexdigest(),
+            'b7336fb540911f220fef676d082c1a365d4712703ba5f08faeff3ac985913972')
+        # Preserve the current main's structural-origin body binding as well
+        # as the independent historical oracle and behavioral comparisons.
+        import inspect
+        current = inspect.getsource(composite._Elaborator._reference_function)
+        current = current.replace('def _reference_function(', 'def function(', 1).rstrip('\n') + '\n'
+        self.assertEqual(sha256(current.encode()).hexdigest(),
             '134f6411b110a356491fce7345bacdb90dcfd8311d62bfac153cb00c719f266e')
         with self.assertRaisesRegex(ValueError, 'every HIA kernel'):
             NativeCompositeFunctions({'admit': object()}, types_source_sha256='0' * 64,
                                      helpers_source_sha256='0' * 64)
+
+
+    def test_current_default_lowering_matches_fixed_321d_reference_corpus(self):
+        from tests.hia_composite_reference_oracle import assert_reference_corpus
+        report = assert_reference_corpus(self)
+        print("Composite 321d source oracle: " + json.dumps({
+            "cases": len(report["cases"]),
+            "public_calls": report["public_calls"],
+            "accepted": report["accepted"],
+            "rejected": report["rejected"],
+            "composite_entries": report["composite_entries"]}, sort_keys=True))
+
+    def test_historical_oracle_refuses_changed_snapshot_and_dependency(self):
+        from tests import hia_composite_reference_oracle as oracle
+        with self.assertRaisesRegex(ValueError, "reference bytes differ"):
+            oracle.validated_source(oracle.SOURCE.read_bytes() + b"\n")
+        with patch.dict(oracle.SHARED_DEPENDENCIES,
+                        {"hepta/hia_program.py": "0" * 64}):
+            with self.assertRaisesRegex(ValueError, "dependency changed"):
+                oracle.validated_source()
+
+    def test_historical_oracle_detects_changed_current_lowering(self):
+        from tests.hia_composite_reference_oracle import program_observations
+        original = composite._Elaborator._reference_function
+        changed = []
+
+        def different(owner, function):
+            lowered = deepcopy(original(owner, function))
+            for block in lowered["blocks"]:
+                for operation in block["ops"]:
+                    if (operation["op"] == "const" and operation["out"]
+                            and operation["out"][0]["type"] == "u8"):
+                        operation["attrs"]["value"] ^= 1
+                        changed.append(True)
+                        return lowered
+            return lowered
+
+        with patch.object(composite._Elaborator, "_reference_function", different):
+            actual, historical = program_observations(fixtures.stored_loan_program())
+        self.assertTrue(changed)
+        self.assertEqual(actual[0], "accepted")
+        self.assertEqual(historical[0], "accepted")
+        self.assertNotEqual(actual, historical)
+
+
+    def test_historical_oracle_dependencies_are_in_complete_source_contract(self):
+        from tools import hia_selfhost_contract as contract
+        from tests import hia_composite_reference_oracle as oracle
+        members = ("tests/hia_composite_reference_oracle.py",
+                   "tests/fixtures/hia_composite_reference_321d.py.txt")
+        files = contract.validate_contract()["source_identity"]["files"]
+        for name in members:
+            self.assertEqual(files[name], sha256((ROOT / name).read_bytes()).hexdigest())
+        self.assertEqual(files[members[1]], oracle.SOURCE_SHA256)
+        for removed in members:
+            with self.subTest(removed=removed), patch.object(
+                    contract, "SOURCE_FILES",
+                    tuple(name for name in contract.SOURCE_FILES if name != removed)):
+                with self.assertRaisesRegex(ValueError, "current source closure"):
+                    contract.validate_contract()
 
     def test_cold_gate_refuses_before_output_is_created(self):
         from tools.build_hia_composite_functions import build
