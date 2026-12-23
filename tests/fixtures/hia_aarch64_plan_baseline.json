@@ -1,0 +1,2368 @@
+{
+  "build_profiles": {
+    "aarch64-direct": {
+      "api_entry": "hepta.hia_core_api.build_core",
+      "assembly_core_schemas": [
+        "hepta.hia.program.v6",
+        "hepta.hia.program.v7",
+        "hepta.hia.program.v8"
+      ],
+      "assembly_header": "hia-asm.v1",
+      "backend": "aarch64-direct",
+      "backend_refinement_proved": false,
+      "cli_arguments": [
+        "--backend",
+        "aarch64-direct",
+        "--target",
+        "aarch64-unknown-linux-gnu",
+        "--kind",
+        "object"
+      ],
+      "cli_kinds": [
+        "object"
+      ],
+      "composite_schemas": [],
+      "core_schemas": [
+        "hepta.hia.program.v1",
+        "hepta.hia.program.v2",
+        "hepta.hia.program.v3",
+        "hepta.hia.program.v4",
+        "hepta.hia.program.v5",
+        "hepta.hia.program.v6",
+        "hepta.hia.program.v7",
+        "hepta.hia.program.v8"
+      ],
+      "default_kind": "object",
+      "default_selected": false,
+      "direct_machine_code": true,
+      "external_assembler_used": false,
+      "external_linker_kinds": [],
+      "fallback_used": false,
+      "format": "ELF64",
+      "hosted_admission_and_publication": true,
+      "isa": "AArch64",
+      "kinds": [
+        "object"
+      ],
+      "llvm_codegen_used": false,
+      "max_artifact_bytes": 67108864,
+      "max_text_bytes": 16777216,
+      "native_execution_qualified": false,
+      "native_helper_selection": "rejected",
+      "opcodes": [
+        "bit.and",
+        "bit.not",
+        "bit.or",
+        "bit.xor",
+        "bool.and",
+        "bool.not",
+        "bool.or",
+        "borrow.mut",
+        "borrow.read",
+        "buffer.copy",
+        "buffer.copy_range",
+        "buffer.fill",
+        "buffer.fill_range",
+        "buffer.len",
+        "buffer.load",
+        "buffer.move_within",
+        "buffer.new",
+        "buffer.store",
+        "buffer.swap",
+        "buffer.try_new",
+        "call",
+        "chain.empty",
+        "chain.head_mut",
+        "chain.head_read",
+        "chain.is_empty",
+        "chain.pop",
+        "chain.try_push",
+        "compare.eq",
+        "compare.ge",
+        "compare.gt",
+        "compare.le",
+        "compare.lt",
+        "compare.ne",
+        "const",
+        "int.add.checked",
+        "int.add.wrap",
+        "int.cast",
+        "int.div.checked",
+        "int.mul.checked",
+        "int.mul.wrap",
+        "int.neg.checked",
+        "int.rem.checked",
+        "int.shl.checked",
+        "int.shr.checked",
+        "int.sub.checked",
+        "int.sub.wrap",
+        "loan.end",
+        "owner.drop",
+        "owner.move",
+        "select"
+      ],
+      "permitted_imports": [
+        "abort",
+        "calloc",
+        "free",
+        "malloc",
+        "memcpy",
+        "memmove",
+        "memset"
+      ],
+      "producer": "hosted-python",
+      "profile": "hepta.hia.program.direct-linux-aarch64-main-reference.v1",
+      "required_api_options": [],
+      "required_cli_options": [],
+      "self_hosted_compiler": false,
+      "target": "aarch64-unknown-linux-gnu",
+      "target_selects_backend": false,
+      "whole_language_self_hosted": false,
+      "whole_native_delivery_qualified": false
+    },
+    "android-arm64-scalar-object-hosted": {
+      "api_entry": "hepta.hia_core_api.build_core",
+      "assembly_core_schemas": [
+        "hepta.hia.program.v8"
+      ],
+      "assembly_header": "hia-asm.v1",
+      "backend": "android-arm64-scalar-object-hosted",
+      "backend_refinement_proved": false,
+      "blocks": 1,
+      "cli_arguments": [
+        "--backend",
+        "android-arm64-scalar-object-hosted",
+        "--target",
+        "aarch64-linux-android",
+        "--kind",
+        "object"
+      ],
+      "cli_kinds": [
+        "object"
+      ],
+      "composite_schemas": [],
+      "core_schemas": [
+        "hepta.hia.program.v8"
+      ],
+      "default_kind": "object",
+      "default_selected": false,
+      "direct_machine_code": true,
+      "effects": [],
+      "external_assembler_used": false,
+      "external_linker_kinds": [],
+      "fallback_used": false,
+      "format": "ELF64",
+      "functions": 1,
+      "hosted_admission_and_publication": true,
+      "isa": "AArch64",
+      "kinds": [
+        "object"
+      ],
+      "llvm_codegen_used": false,
+      "max_operations": 64,
+      "max_parameters": 6,
+      "native_execution_qualified": false,
+      "native_helper_selection": "rejected",
+      "opcodes": [
+        "const",
+        "int.add.wrap",
+        "int.mul.wrap",
+        "int.sub.wrap"
+      ],
+      "permitted_imports": [],
+      "producer": "hosted-python",
+      "profile": "hepta.hia.program.android-arm64-scalar-object-hosted.v1",
+      "required_api_options": [],
+      "required_cli_options": [],
+      "results": 1,
+      "scalar_types": [
+        "u32",
+        "u64",
+        "u8"
+      ],
+      "self_hosted_compiler": false,
+      "target": "aarch64-linux-android",
+      "target_selects_backend": false,
+      "whole_language_self_hosted": false,
+      "whole_native_delivery_qualified": false
+    },
+    "complete-pipeline-source-object": {
+      "api_entry": "hepta.hia_core_api.build_core",
+      "assembly_core_schemas": [
+        "hepta.hia.program.v8"
+      ],
+      "assembly_header": "hia-asm.v1",
+      "backend": "complete-pipeline-source-object",
+      "backend_refinement_proved": false,
+      "cli_arguments": [
+        "--backend",
+        "complete-pipeline-source-object",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--kind",
+        "object"
+      ],
+      "cli_kinds": [
+        "object"
+      ],
+      "compiler_host": "Linux x86-64 LP64",
+      "composite_schemas": [],
+      "core_schemas": [
+        "hepta.hia.program.v8"
+      ],
+      "default_kind": "object",
+      "default_selected": false,
+      "direct_machine_code": true,
+      "external_assembler_used": false,
+      "external_linker_kinds": [],
+      "fallback_used": false,
+      "format": "ELF64",
+      "generated_object_executed": false,
+      "hosted_admission_and_publication": true,
+      "input_scope": "primitive Core v8; closed workspace; preserved private functions",
+      "installed_worker_qualified": false,
+      "isa": "x86-64",
+      "kinds": [
+        "object"
+      ],
+      "llvm_codegen_used": false,
+      "max_export_parameters": 16,
+      "max_scalar_exports": 128,
+      "max_timeout_seconds": 20.0,
+      "max_workspace_bytes": 8388608,
+      "mcp_producer_available": false,
+      "native_execution_qualified": false,
+      "native_helper_selection": "rejected",
+      "output_contract": "new directory containing core.o and workspace.receipt.json",
+      "permitted_imports": [
+        "calloc",
+        "free"
+      ],
+      "producer": "hia-native-complete-pipeline",
+      "profile": "hepta.hia.core.complete-pipeline-source-object.v1",
+      "receipt_schema": "hepta.hia.core-workspace-pipeline-compilation.v1",
+      "required_api_options": [
+        "manifest",
+        "manifest_sha256"
+      ],
+      "required_cli_options": [
+        "--selfhost-manifest",
+        "--selfhost-manifest-sha256"
+      ],
+      "selection": "explicit operator-pinned complete pipeline manifest",
+      "self_hosted_compiler": true,
+      "source_contract": "docs/HIA_COMPLETE_PIPELINE_SOURCE_OBJECT_V1.md",
+      "source_export_only": true,
+      "source_root": "the exact source export containing the loaded hepta package",
+      "support_contract": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "target": "x86_64-unknown-linux-gnu",
+      "target_selects_backend": false,
+      "whole_language_self_hosted": false,
+      "whole_native_delivery_qualified": false
+    },
+    "macos-arm64-scalar-object-hosted": {
+      "api_entry": "hepta.hia_core_api.build_core",
+      "assembly_core_schemas": [
+        "hepta.hia.program.v8"
+      ],
+      "assembly_header": "hia-asm.v1",
+      "backend": "macos-arm64-scalar-object-hosted",
+      "backend_refinement_proved": false,
+      "blocks": 1,
+      "cli_arguments": [
+        "--backend",
+        "macos-arm64-scalar-object-hosted",
+        "--target",
+        "arm64-apple-macos13",
+        "--kind",
+        "object"
+      ],
+      "cli_kinds": [
+        "object"
+      ],
+      "composite_schemas": [],
+      "core_schemas": [
+        "hepta.hia.program.v8"
+      ],
+      "default_kind": "object",
+      "default_selected": false,
+      "direct_machine_code": true,
+      "effects": [],
+      "external_assembler_used": false,
+      "external_linker_kinds": [],
+      "fallback_used": false,
+      "format": "MACHO64",
+      "functions": 1,
+      "hosted_admission_and_publication": true,
+      "isa": "AArch64",
+      "kinds": [
+        "object"
+      ],
+      "llvm_codegen_used": false,
+      "max_operations": 64,
+      "max_parameters": 6,
+      "native_execution_qualified": false,
+      "native_helper_selection": "rejected",
+      "opcodes": [
+        "const",
+        "int.add.wrap",
+        "int.mul.wrap",
+        "int.sub.wrap"
+      ],
+      "permitted_imports": [],
+      "producer": "hosted-python",
+      "profile": "hepta.hia.program.macos-arm64-scalar-object-hosted.v1",
+      "required_api_options": [],
+      "required_cli_options": [],
+      "results": 1,
+      "scalar_types": [
+        "u32",
+        "u64",
+        "u8"
+      ],
+      "self_hosted_compiler": false,
+      "target": "arm64-apple-macos13",
+      "target_selects_backend": false,
+      "whole_language_self_hosted": false,
+      "whole_native_delivery_qualified": false
+    },
+    "native": {
+      "api_entry": "hepta.hia_core_api.build_core",
+      "assembly_core_schemas": [
+        "hepta.hia.program.v6",
+        "hepta.hia.program.v7",
+        "hepta.hia.program.v8",
+        "hepta.hia.program.v9"
+      ],
+      "assembly_header": "hia-asm.v1",
+      "backend": "native",
+      "backend_refinement_proved": false,
+      "cli_arguments": [
+        "--backend",
+        "native",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--kind",
+        "object"
+      ],
+      "cli_kinds": [
+        "object"
+      ],
+      "composite_schemas": [
+        "hepta.hia.composite.v1",
+        "hepta.hia.composite.v2",
+        "hepta.hia.composite.v3",
+        "hepta.hia.composite.v4"
+      ],
+      "core_schemas": [
+        "hepta.hia.program.v1",
+        "hepta.hia.program.v2",
+        "hepta.hia.program.v3",
+        "hepta.hia.program.v4",
+        "hepta.hia.program.v5",
+        "hepta.hia.program.v6",
+        "hepta.hia.program.v7",
+        "hepta.hia.program.v8",
+        "hepta.hia.program.v9"
+      ],
+      "default_kind": "object",
+      "default_selected": true,
+      "direct_machine_code": true,
+      "external_assembler_used": false,
+      "external_linker_kinds": [
+        "shared"
+      ],
+      "fallback_used": false,
+      "format": "ELF64",
+      "hosted_admission_and_publication": true,
+      "isa": "x86-64",
+      "kinds": [
+        "object",
+        "shared"
+      ],
+      "llvm_codegen_used": false,
+      "max_artifact_bytes": 67108864,
+      "max_text_bytes": 16777216,
+      "native_execution_qualified": false,
+      "native_helper_selection": "explicit existing operator selection",
+      "opcodes": [
+        "bit.and",
+        "bit.not",
+        "bit.or",
+        "bit.xor",
+        "bool.and",
+        "bool.not",
+        "bool.or",
+        "borrow.mut",
+        "borrow.read",
+        "buffer.copy",
+        "buffer.copy_range",
+        "buffer.fill",
+        "buffer.fill_range",
+        "buffer.len",
+        "buffer.load",
+        "buffer.load.u64.be",
+        "buffer.load.u64.le",
+        "buffer.move_within",
+        "buffer.new",
+        "buffer.store",
+        "buffer.store.u64.be",
+        "buffer.store.u64.le",
+        "buffer.swap",
+        "buffer.try_new",
+        "call",
+        "chain.empty",
+        "chain.head_mut",
+        "chain.head_read",
+        "chain.is_empty",
+        "chain.pop",
+        "chain.try_push",
+        "compare.eq",
+        "compare.ge",
+        "compare.gt",
+        "compare.le",
+        "compare.lt",
+        "compare.ne",
+        "const",
+        "int.add.checked",
+        "int.add.wrap",
+        "int.cast",
+        "int.div.checked",
+        "int.mul.checked",
+        "int.mul.wrap",
+        "int.neg.checked",
+        "int.rem.checked",
+        "int.shl.checked",
+        "int.shr.checked",
+        "int.sub.checked",
+        "int.sub.wrap",
+        "loan.end",
+        "owner.drop",
+        "owner.move",
+        "select"
+      ],
+      "permitted_imports": [
+        "abort",
+        "calloc",
+        "free",
+        "malloc",
+        "memcpy",
+        "memmove",
+        "memset"
+      ],
+      "producer": "hosted-python",
+      "profile": "hepta.hia.program.direct-linux-x86_64.v1",
+      "required_api_options": [],
+      "required_cli_options": [],
+      "self_hosted_compiler": false,
+      "shared_link_host": "Linux x86-64 LP64",
+      "target": "x86_64-unknown-linux-gnu",
+      "target_selects_backend": false,
+      "whole_language_self_hosted": false,
+      "whole_native_delivery_qualified": false
+    },
+    "selfhost": {
+      "api_entry": "hepta.hia_core_api.build_core",
+      "assembly_core_schemas": [
+        "hepta.hia.program.v8",
+        "hepta.hia.program.v9"
+      ],
+      "assembly_header": "hia-asm.v1",
+      "backend": "selfhost",
+      "backend_refinement_proved": false,
+      "cli_arguments": [
+        "--backend",
+        "selfhost",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--kind",
+        "object"
+      ],
+      "cli_kinds": [
+        "object"
+      ],
+      "compiler_families": {
+        "classic-v1": {
+          "manifest_schema": "hepta.hia.program-selfhost-compiler.v1",
+          "selection": "explicit operator-pinned manifest",
+          "source_files": [
+            "examples/hia_bootstrap/selfhost.hepta",
+            "examples/hia_bootstrap/core_json_frontend.hepta",
+            "examples/hia_bootstrap/core_json_cli_packer.hepta",
+            "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+          ]
+        },
+        "keyword-modules-v1": {
+          "builder_admission": "same-source cold predecessor and completed keyword qualification",
+          "classic_fallback": false,
+          "complete_initialized_bundle_required": true,
+          "consumer_replays_qualification": false,
+          "manifest_schema": "hepta.hia.program-selfhost-compiler.v2",
+          "selection": "explicit operator-pinned manifest",
+          "source_files": [
+            "examples/hia_bootstrap/selfhost_keyword_table.hepta",
+            "examples/hia_bootstrap/selfhost_keyword_core.hepta",
+            "examples/hia_bootstrap/selfhost_keyword_bundle_packer.hepta",
+            "examples/hia_bootstrap/core_json_frontend.hepta",
+            "examples/hia_bootstrap/core_json_cli_packer.hepta",
+            "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+          ]
+        }
+      },
+      "compiler_host": "Linux x86-64 LP64",
+      "composite_schemas": [],
+      "core_schemas": [
+        "hepta.hia.program.v8",
+        "hepta.hia.program.v9"
+      ],
+      "default_kind": "object",
+      "default_selected": false,
+      "direct_machine_code": true,
+      "external_assembler_used": false,
+      "external_linker_kinds": [],
+      "fallback_used": false,
+      "format": "ELF64",
+      "hosted_admission_and_publication": true,
+      "input_scope": "bounded primitive Core v8/v9 with scalar exports",
+      "isa": "x86-64",
+      "kinds": [
+        "object"
+      ],
+      "llvm_codegen_used": false,
+      "max_artifact_bytes": 1048576,
+      "max_core_wire_bytes": 8388608,
+      "max_source_bytes": 1048576,
+      "native_execution_qualified": false,
+      "permitted_imports": [
+        "calloc",
+        "free"
+      ],
+      "producer": "hia-native",
+      "profile": "hepta.hia.program.selfhost-elf-linux-x86_64.v1",
+      "required_api_options": [
+        "manifest",
+        "manifest_sha256"
+      ],
+      "required_cli_options": [
+        "--selfhost-manifest",
+        "--selfhost-manifest-sha256"
+      ],
+      "self_hosted_compiler": true,
+      "support_contract": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "target": "x86_64-unknown-linux-gnu",
+      "target_selects_backend": false,
+      "whole_language_self_hosted": false,
+      "whole_native_delivery_qualified": false
+    }
+  },
+  "native_execution": false,
+  "producer_blob": "672ec975523655b231dc92efc588d10cfe2479fb",
+  "rows": [
+    {
+      "canonical_core_sha256": "cce2a42668f401a9eb40d7d0fe358d02f11d0af934299eb08ef63c67efcba32e",
+      "document": {
+        "functions": [
+          {
+            "blocks": [
+              {
+                "id": "entry",
+                "ops": [
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 255
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "maximum",
+                        "type": "u8"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "p0",
+                      "maximum"
+                    ],
+                    "attrs": {},
+                    "op": "int.add.wrap",
+                    "out": [
+                      {
+                        "name": "added",
+                        "type": "u8"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 3
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "three",
+                        "type": "u8"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "added",
+                      "three"
+                    ],
+                    "attrs": {},
+                    "op": "int.mul.wrap",
+                    "out": [
+                      {
+                        "name": "multiplied",
+                        "type": "u8"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 1
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "one",
+                        "type": "u8"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "multiplied",
+                      "one"
+                    ],
+                    "attrs": {},
+                    "op": "int.sub.wrap",
+                    "out": [
+                      {
+                        "name": "subtracted",
+                        "type": "u8"
+                      }
+                    ]
+                  }
+                ],
+                "params": [
+                  {
+                    "name": "p0",
+                    "type": "u8"
+                  }
+                ],
+                "term": {
+                  "op": "ret",
+                  "values": [
+                    "added"
+                  ]
+                }
+              }
+            ],
+            "effects": [],
+            "entry": "entry",
+            "name": "hia_portable_u8_added",
+            "params": [
+              {
+                "name": "p0",
+                "type": "u8"
+              }
+            ],
+            "returns": [
+              "u8"
+            ]
+          }
+        ],
+        "module": "portable_scalar_qualification",
+        "schema": "hepta.hia.program.v8"
+      },
+      "exports": [
+        "hia_portable_u8_added"
+      ],
+      "function_frames": [
+        [
+          "hia_portable_u8_added",
+          128
+        ]
+      ],
+      "name": "hia_portable_u8_added",
+      "object_hex": "7f454c460201010000000000000000000100b7000100000000000000000000000000000000000000b80200000000000000000000400000000000400007000500fd7bbfa9fd030091ff0302d1ec0340f9b02300d1010200f9090040f9b04300d1090200f901000014e91f80d2b06300d1090200f9b04300d1090240f9b06300d10a0240f929010aab291d48d329fd78d3b08300d1090200f9690080d2b0a300d1090200f9b08300d1090240f9b0a300d10a0240f92e7d4a9b297d0a9b2ffd7f93df010feb291d48d329fd78d3b0c300d1090200f9290080d2b0e300d1090200f9b0c300d1090240f9b0e300d10a0240f929010aeb291d48d329fd78d3b00301d1090200f9b02300d10b0240f9b08300d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4300d1ec0340f9e90300aa291d48d329fd78d3b04300d1090200f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9001c48d300fc78d3bf030091fd7bc1a8c0035fd6e4000000000000001b01000005000000000000000000000024010000000000001b01000003000000000000000000000000000000000000000000000000000000000000000000000000000000030001000000000000000000000000000000000001000000000001000000000000000000000000000000000004000000020201000000000000000000f0000000000000001d00000012000100f0000000000000005800000000000000170000001000000000000000000000000000000000000000002478005f5f6869615f616172636836345f666e5f300061626f7274006869615f706f727461626c655f75385f616464656400002e74657874002e72656c612e74657874002e73796d746162002e737472746162002e7368737472746162002e6e6f74652e474e552d737461636b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000001000000060000000000000000000000000000004000000000000000480100000000000000000000000000001000000000000000000000000000000007000000040000000000000000000000000000000000000088010000000000003000000000000000030000000100000008000000000000001800000000000000120000000200000000000000000000000000000000000000b80100000000000090000000000000000400000004000000080000000000000018000000000000001a0000000300000000000000000000000000000000000000480200000000000033000000000000000000000000000000010000000000000000000000000000002200000003000000000000000000000000000000000000007b020000000000003c000000000000000000000000000000010000000000000000000000000000002c0000000100000000000000000000000000000000000000b7020000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "object_sha256": "e9bcad0d5635cfc352ca46113afdb5d6878819ac5ebe7f28c240878056d6eb27",
+      "text_hex": "fd7bbfa9fd030091ff0302d1ec0340f9b02300d1010200f9090040f9b04300d1090200f901000014e91f80d2b06300d1090200f9b04300d1090240f9b06300d10a0240f929010aab291d48d329fd78d3b08300d1090200f9690080d2b0a300d1090200f9b08300d1090240f9b0a300d10a0240f92e7d4a9b297d0a9b2ffd7f93df010feb291d48d329fd78d3b0c300d1090200f9290080d2b0e300d1090200f9b0c300d1090240f9b0e300d10a0240f929010aeb291d48d329fd78d3b00301d1090200f9b02300d10b0240f9b08300d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4300d1ec0340f9e90300aa291d48d329fd78d3b04300d1090200f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9001c48d300fc78d3bf030091fd7bc1a8c0035fd6",
+      "text_sha256": "26c044e0e5153d2ec22b49964a90068c1f853df0c4685d376f9b52e664ce3152"
+    },
+    {
+      "canonical_core_sha256": "74169a43d45ee65ca492a5cd5b975698985d5e58a5192adb187fbd9ee20dd560",
+      "document": {
+        "functions": [
+          {
+            "blocks": [
+              {
+                "id": "entry",
+                "ops": [
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 255
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "maximum",
+                        "type": "u8"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "p0",
+                      "maximum"
+                    ],
+                    "attrs": {},
+                    "op": "int.add.wrap",
+                    "out": [
+                      {
+                        "name": "added",
+                        "type": "u8"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 3
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "three",
+                        "type": "u8"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "added",
+                      "three"
+                    ],
+                    "attrs": {},
+                    "op": "int.mul.wrap",
+                    "out": [
+                      {
+                        "name": "multiplied",
+                        "type": "u8"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 1
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "one",
+                        "type": "u8"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "multiplied",
+                      "one"
+                    ],
+                    "attrs": {},
+                    "op": "int.sub.wrap",
+                    "out": [
+                      {
+                        "name": "subtracted",
+                        "type": "u8"
+                      }
+                    ]
+                  }
+                ],
+                "params": [
+                  {
+                    "name": "p0",
+                    "type": "u8"
+                  }
+                ],
+                "term": {
+                  "op": "ret",
+                  "values": [
+                    "multiplied"
+                  ]
+                }
+              }
+            ],
+            "effects": [],
+            "entry": "entry",
+            "name": "hia_portable_u8_multiplied",
+            "params": [
+              {
+                "name": "p0",
+                "type": "u8"
+              }
+            ],
+            "returns": [
+              "u8"
+            ]
+          }
+        ],
+        "module": "portable_scalar_qualification",
+        "schema": "hepta.hia.program.v8"
+      },
+      "exports": [
+        "hia_portable_u8_multiplied"
+      ],
+      "function_frames": [
+        [
+          "hia_portable_u8_multiplied",
+          128
+        ]
+      ],
+      "name": "hia_portable_u8_multiplied",
+      "object_hex": "7f454c460201010000000000000000000100b7000100000000000000000000000000000000000000c00200000000000000000000400000000000400007000500fd7bbfa9fd030091ff0302d1ec0340f9b02300d1010200f9090040f9b04300d1090200f901000014e91f80d2b06300d1090200f9b04300d1090240f9b06300d10a0240f929010aab291d48d329fd78d3b08300d1090200f9690080d2b0a300d1090200f9b08300d1090240f9b0a300d10a0240f92e7d4a9b297d0a9b2ffd7f93df010feb291d48d329fd78d3b0c300d1090200f9290080d2b0e300d1090200f9b0c300d1090240f9b0e300d10a0240f929010aeb291d48d329fd78d3b00301d1090200f9b02300d10b0240f9b0c300d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4300d1ec0340f9e90300aa291d48d329fd78d3b04300d1090200f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9001c48d300fc78d3bf030091fd7bc1a8c0035fd6e4000000000000001b01000005000000000000000000000024010000000000001b01000003000000000000000000000000000000000000000000000000000000000000000000000000000000030001000000000000000000000000000000000001000000000001000000000000000000000000000000000004000000020201000000000000000000f0000000000000001d00000012000100f0000000000000005800000000000000170000001000000000000000000000000000000000000000002478005f5f6869615f616172636836345f666e5f300061626f7274006869615f706f727461626c655f75385f6d756c7469706c69656400002e74657874002e72656c612e74657874002e73796d746162002e737472746162002e7368737472746162002e6e6f74652e474e552d737461636b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000001000000060000000000000000000000000000004000000000000000480100000000000000000000000000001000000000000000000000000000000007000000040000000000000000000000000000000000000088010000000000003000000000000000030000000100000008000000000000001800000000000000120000000200000000000000000000000000000000000000b80100000000000090000000000000000400000004000000080000000000000018000000000000001a00000003000000000000000000000000000000000000004802000000000000380000000000000000000000000000000100000000000000000000000000000022000000030000000000000000000000000000000000000080020000000000003c000000000000000000000000000000010000000000000000000000000000002c0000000100000000000000000000000000000000000000bc020000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "object_sha256": "d320b8b6e2608754216e424651cdd37f554991e8845cb69cf11f45c285086d25",
+      "text_hex": "fd7bbfa9fd030091ff0302d1ec0340f9b02300d1010200f9090040f9b04300d1090200f901000014e91f80d2b06300d1090200f9b04300d1090240f9b06300d10a0240f929010aab291d48d329fd78d3b08300d1090200f9690080d2b0a300d1090200f9b08300d1090240f9b0a300d10a0240f92e7d4a9b297d0a9b2ffd7f93df010feb291d48d329fd78d3b0c300d1090200f9290080d2b0e300d1090200f9b0c300d1090240f9b0e300d10a0240f929010aeb291d48d329fd78d3b00301d1090200f9b02300d10b0240f9b0c300d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4300d1ec0340f9e90300aa291d48d329fd78d3b04300d1090200f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9001c48d300fc78d3bf030091fd7bc1a8c0035fd6",
+      "text_sha256": "d51e8ececb87a8e0bbc5222855abf9ba34a4c2ff07d2ccee6e831b5e2b7cc11b"
+    },
+    {
+      "canonical_core_sha256": "90ee6100c83420a5c4ff95f54edaaa8c3b6f4f88a82039bf629159c401e69ce4",
+      "document": {
+        "functions": [
+          {
+            "blocks": [
+              {
+                "id": "entry",
+                "ops": [
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 255
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "maximum",
+                        "type": "u8"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "p0",
+                      "maximum"
+                    ],
+                    "attrs": {},
+                    "op": "int.add.wrap",
+                    "out": [
+                      {
+                        "name": "added",
+                        "type": "u8"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 3
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "three",
+                        "type": "u8"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "added",
+                      "three"
+                    ],
+                    "attrs": {},
+                    "op": "int.mul.wrap",
+                    "out": [
+                      {
+                        "name": "multiplied",
+                        "type": "u8"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 1
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "one",
+                        "type": "u8"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "multiplied",
+                      "one"
+                    ],
+                    "attrs": {},
+                    "op": "int.sub.wrap",
+                    "out": [
+                      {
+                        "name": "subtracted",
+                        "type": "u8"
+                      }
+                    ]
+                  }
+                ],
+                "params": [
+                  {
+                    "name": "p0",
+                    "type": "u8"
+                  }
+                ],
+                "term": {
+                  "op": "ret",
+                  "values": [
+                    "subtracted"
+                  ]
+                }
+              }
+            ],
+            "effects": [],
+            "entry": "entry",
+            "name": "hia_portable_u8_subtracted",
+            "params": [
+              {
+                "name": "p0",
+                "type": "u8"
+              }
+            ],
+            "returns": [
+              "u8"
+            ]
+          }
+        ],
+        "module": "portable_scalar_qualification",
+        "schema": "hepta.hia.program.v8"
+      },
+      "exports": [
+        "hia_portable_u8_subtracted"
+      ],
+      "function_frames": [
+        [
+          "hia_portable_u8_subtracted",
+          128
+        ]
+      ],
+      "name": "hia_portable_u8_subtracted",
+      "object_hex": "7f454c460201010000000000000000000100b7000100000000000000000000000000000000000000c00200000000000000000000400000000000400007000500fd7bbfa9fd030091ff0302d1ec0340f9b02300d1010200f9090040f9b04300d1090200f901000014e91f80d2b06300d1090200f9b04300d1090240f9b06300d10a0240f929010aab291d48d329fd78d3b08300d1090200f9690080d2b0a300d1090200f9b08300d1090240f9b0a300d10a0240f92e7d4a9b297d0a9b2ffd7f93df010feb291d48d329fd78d3b0c300d1090200f9290080d2b0e300d1090200f9b0c300d1090240f9b0e300d10a0240f929010aeb291d48d329fd78d3b00301d1090200f9b02300d10b0240f9b00301d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4300d1ec0340f9e90300aa291d48d329fd78d3b04300d1090200f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9001c48d300fc78d3bf030091fd7bc1a8c0035fd6e4000000000000001b01000005000000000000000000000024010000000000001b01000003000000000000000000000000000000000000000000000000000000000000000000000000000000030001000000000000000000000000000000000001000000000001000000000000000000000000000000000004000000020201000000000000000000f0000000000000001d00000012000100f0000000000000005800000000000000170000001000000000000000000000000000000000000000002478005f5f6869615f616172636836345f666e5f300061626f7274006869615f706f727461626c655f75385f7375627472616374656400002e74657874002e72656c612e74657874002e73796d746162002e737472746162002e7368737472746162002e6e6f74652e474e552d737461636b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000001000000060000000000000000000000000000004000000000000000480100000000000000000000000000001000000000000000000000000000000007000000040000000000000000000000000000000000000088010000000000003000000000000000030000000100000008000000000000001800000000000000120000000200000000000000000000000000000000000000b80100000000000090000000000000000400000004000000080000000000000018000000000000001a00000003000000000000000000000000000000000000004802000000000000380000000000000000000000000000000100000000000000000000000000000022000000030000000000000000000000000000000000000080020000000000003c000000000000000000000000000000010000000000000000000000000000002c0000000100000000000000000000000000000000000000bc020000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "object_sha256": "350b7c4c324a0829bceecc4720e61512b4e4fce7f0158200fdac107a6aec7da6",
+      "text_hex": "fd7bbfa9fd030091ff0302d1ec0340f9b02300d1010200f9090040f9b04300d1090200f901000014e91f80d2b06300d1090200f9b04300d1090240f9b06300d10a0240f929010aab291d48d329fd78d3b08300d1090200f9690080d2b0a300d1090200f9b08300d1090240f9b0a300d10a0240f92e7d4a9b297d0a9b2ffd7f93df010feb291d48d329fd78d3b0c300d1090200f9290080d2b0e300d1090200f9b0c300d1090240f9b0e300d10a0240f929010aeb291d48d329fd78d3b00301d1090200f9b02300d10b0240f9b00301d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4300d1ec0340f9e90300aa291d48d329fd78d3b04300d1090200f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9001c48d300fc78d3bf030091fd7bc1a8c0035fd6",
+      "text_sha256": "dea58a425ea9963acf044fd2ad1b628a3f134b5a2ed8f19925fd7737caef8958"
+    },
+    {
+      "canonical_core_sha256": "be5b16d8602d936bc9dd5ea1f3523749f2ac0000213e87fe6f2d84c48e32000f",
+      "document": {
+        "functions": [
+          {
+            "blocks": [
+              {
+                "id": "entry",
+                "ops": [
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 4294967295
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "maximum",
+                        "type": "u32"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "p0",
+                      "maximum"
+                    ],
+                    "attrs": {},
+                    "op": "int.add.wrap",
+                    "out": [
+                      {
+                        "name": "added",
+                        "type": "u32"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 3
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "three",
+                        "type": "u32"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "added",
+                      "three"
+                    ],
+                    "attrs": {},
+                    "op": "int.mul.wrap",
+                    "out": [
+                      {
+                        "name": "multiplied",
+                        "type": "u32"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 1
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "one",
+                        "type": "u32"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "multiplied",
+                      "one"
+                    ],
+                    "attrs": {},
+                    "op": "int.sub.wrap",
+                    "out": [
+                      {
+                        "name": "subtracted",
+                        "type": "u32"
+                      }
+                    ]
+                  }
+                ],
+                "params": [
+                  {
+                    "name": "p0",
+                    "type": "u32"
+                  }
+                ],
+                "term": {
+                  "op": "ret",
+                  "values": [
+                    "added"
+                  ]
+                }
+              }
+            ],
+            "effects": [],
+            "entry": "entry",
+            "name": "hia_portable_u32_added",
+            "params": [
+              {
+                "name": "p0",
+                "type": "u32"
+              }
+            ],
+            "returns": [
+              "u32"
+            ]
+          }
+        ],
+        "module": "portable_scalar_qualification",
+        "schema": "hepta.hia.program.v8"
+      },
+      "exports": [
+        "hia_portable_u32_added"
+      ],
+      "function_frames": [
+        [
+          "hia_portable_u32_added",
+          128
+        ]
+      ],
+      "name": "hia_portable_u32_added",
+      "object_hex": "7f454c460201010000000000000000000100b7000100000000000000000000000000000000000000c00200000000000000000000400000000000400007000500fd7bbfa9fd030091ff0302d1ec0340f9b02300d1010200f9090040f9b04300d1090200f901000014e9ff9fd2e9ffbff2b06300d1090200f9b04300d1090240f9b06300d10a0240f929010aab297d60d329fd60d3b08300d1090200f9690080d2b0a300d1090200f9b08300d1090240f9b0a300d10a0240f92e7d4a9b297d0a9b2ffd7f93df010feb297d60d329fd60d3b0c300d1090200f9290080d2b0e300d1090200f9b0c300d1090240f9b0e300d10a0240f929010aeb297d60d329fd60d3b00301d1090200f9b02300d10b0240f9b08300d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4300d1ec0340f9e90300aa297d60d329fd60d3b04300d1090200f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9007c60d300fc60d3bf030091fd7bc1a8c0035fd600000000e8000000000000001b01000005000000000000000000000028010000000000001b01000003000000000000000000000000000000000000000000000000000000000000000000000000000000030001000000000000000000000000000000000001000000000001000000000000000000000000000000000004000000020201000000000000000000f4000000000000001d00000012000100f4000000000000005800000000000000170000001000000000000000000000000000000000000000002478005f5f6869615f616172636836345f666e5f300061626f7274006869615f706f727461626c655f7533325f616464656400002e74657874002e72656c612e74657874002e73796d746162002e737472746162002e7368737472746162002e6e6f74652e474e552d737461636b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000010000000600000000000000000000000000000040000000000000004c0100000000000000000000000000001000000000000000000000000000000007000000040000000000000000000000000000000000000090010000000000003000000000000000030000000100000008000000000000001800000000000000120000000200000000000000000000000000000000000000c00100000000000090000000000000000400000004000000080000000000000018000000000000001a00000003000000000000000000000000000000000000005002000000000000340000000000000000000000000000000100000000000000000000000000000022000000030000000000000000000000000000000000000084020000000000003c000000000000000000000000000000010000000000000000000000000000002c0000000100000000000000000000000000000000000000c0020000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "object_sha256": "be8a782506a4b2c24e9d4d3fc07f453a408970f6ab8c6dc3693345ee153d1162",
+      "text_hex": "fd7bbfa9fd030091ff0302d1ec0340f9b02300d1010200f9090040f9b04300d1090200f901000014e9ff9fd2e9ffbff2b06300d1090200f9b04300d1090240f9b06300d10a0240f929010aab297d60d329fd60d3b08300d1090200f9690080d2b0a300d1090200f9b08300d1090240f9b0a300d10a0240f92e7d4a9b297d0a9b2ffd7f93df010feb297d60d329fd60d3b0c300d1090200f9290080d2b0e300d1090200f9b0c300d1090240f9b0e300d10a0240f929010aeb297d60d329fd60d3b00301d1090200f9b02300d10b0240f9b08300d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4300d1ec0340f9e90300aa297d60d329fd60d3b04300d1090200f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9007c60d300fc60d3bf030091fd7bc1a8c0035fd6",
+      "text_sha256": "b56ca53a65ca7da809f44579cdd54f060773b424ad6bbd22002d00f20d47e9fd"
+    },
+    {
+      "canonical_core_sha256": "9c0da11f526b960c3b693d77d1aa030b93c89d3fd886e6d0f1bc3cafcf98f07d",
+      "document": {
+        "functions": [
+          {
+            "blocks": [
+              {
+                "id": "entry",
+                "ops": [
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 4294967295
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "maximum",
+                        "type": "u32"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "p0",
+                      "maximum"
+                    ],
+                    "attrs": {},
+                    "op": "int.add.wrap",
+                    "out": [
+                      {
+                        "name": "added",
+                        "type": "u32"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 3
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "three",
+                        "type": "u32"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "added",
+                      "three"
+                    ],
+                    "attrs": {},
+                    "op": "int.mul.wrap",
+                    "out": [
+                      {
+                        "name": "multiplied",
+                        "type": "u32"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 1
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "one",
+                        "type": "u32"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "multiplied",
+                      "one"
+                    ],
+                    "attrs": {},
+                    "op": "int.sub.wrap",
+                    "out": [
+                      {
+                        "name": "subtracted",
+                        "type": "u32"
+                      }
+                    ]
+                  }
+                ],
+                "params": [
+                  {
+                    "name": "p0",
+                    "type": "u32"
+                  }
+                ],
+                "term": {
+                  "op": "ret",
+                  "values": [
+                    "multiplied"
+                  ]
+                }
+              }
+            ],
+            "effects": [],
+            "entry": "entry",
+            "name": "hia_portable_u32_multiplied",
+            "params": [
+              {
+                "name": "p0",
+                "type": "u32"
+              }
+            ],
+            "returns": [
+              "u32"
+            ]
+          }
+        ],
+        "module": "portable_scalar_qualification",
+        "schema": "hepta.hia.program.v8"
+      },
+      "exports": [
+        "hia_portable_u32_multiplied"
+      ],
+      "function_frames": [
+        [
+          "hia_portable_u32_multiplied",
+          128
+        ]
+      ],
+      "name": "hia_portable_u32_multiplied",
+      "object_hex": "7f454c460201010000000000000000000100b7000100000000000000000000000000000000000000c80200000000000000000000400000000000400007000500fd7bbfa9fd030091ff0302d1ec0340f9b02300d1010200f9090040f9b04300d1090200f901000014e9ff9fd2e9ffbff2b06300d1090200f9b04300d1090240f9b06300d10a0240f929010aab297d60d329fd60d3b08300d1090200f9690080d2b0a300d1090200f9b08300d1090240f9b0a300d10a0240f92e7d4a9b297d0a9b2ffd7f93df010feb297d60d329fd60d3b0c300d1090200f9290080d2b0e300d1090200f9b0c300d1090240f9b0e300d10a0240f929010aeb297d60d329fd60d3b00301d1090200f9b02300d10b0240f9b0c300d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4300d1ec0340f9e90300aa297d60d329fd60d3b04300d1090200f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9007c60d300fc60d3bf030091fd7bc1a8c0035fd600000000e8000000000000001b01000005000000000000000000000028010000000000001b01000003000000000000000000000000000000000000000000000000000000000000000000000000000000030001000000000000000000000000000000000001000000000001000000000000000000000000000000000004000000020201000000000000000000f4000000000000001d00000012000100f4000000000000005800000000000000170000001000000000000000000000000000000000000000002478005f5f6869615f616172636836345f666e5f300061626f7274006869615f706f727461626c655f7533325f6d756c7469706c69656400002e74657874002e72656c612e74657874002e73796d746162002e737472746162002e7368737472746162002e6e6f74652e474e552d737461636b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000010000000600000000000000000000000000000040000000000000004c0100000000000000000000000000001000000000000000000000000000000007000000040000000000000000000000000000000000000090010000000000003000000000000000030000000100000008000000000000001800000000000000120000000200000000000000000000000000000000000000c00100000000000090000000000000000400000004000000080000000000000018000000000000001a00000003000000000000000000000000000000000000005002000000000000390000000000000000000000000000000100000000000000000000000000000022000000030000000000000000000000000000000000000089020000000000003c000000000000000000000000000000010000000000000000000000000000002c0000000100000000000000000000000000000000000000c5020000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "object_sha256": "3a9cec1d20c07eb416f4add0a1dc0a060f9cd1b583f0b79a3e88823a6906afd2",
+      "text_hex": "fd7bbfa9fd030091ff0302d1ec0340f9b02300d1010200f9090040f9b04300d1090200f901000014e9ff9fd2e9ffbff2b06300d1090200f9b04300d1090240f9b06300d10a0240f929010aab297d60d329fd60d3b08300d1090200f9690080d2b0a300d1090200f9b08300d1090240f9b0a300d10a0240f92e7d4a9b297d0a9b2ffd7f93df010feb297d60d329fd60d3b0c300d1090200f9290080d2b0e300d1090200f9b0c300d1090240f9b0e300d10a0240f929010aeb297d60d329fd60d3b00301d1090200f9b02300d10b0240f9b0c300d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4300d1ec0340f9e90300aa297d60d329fd60d3b04300d1090200f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9007c60d300fc60d3bf030091fd7bc1a8c0035fd6",
+      "text_sha256": "47d6317bd2d5382cee4b5c8f7a6018b72dc843e3af2d8d9b63d7525dea54f72c"
+    },
+    {
+      "canonical_core_sha256": "08d1ecd1d83fcd8d9488a7e5bcec6ea7085df7c518d33586ae2564d7b9d1356f",
+      "document": {
+        "functions": [
+          {
+            "blocks": [
+              {
+                "id": "entry",
+                "ops": [
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 4294967295
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "maximum",
+                        "type": "u32"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "p0",
+                      "maximum"
+                    ],
+                    "attrs": {},
+                    "op": "int.add.wrap",
+                    "out": [
+                      {
+                        "name": "added",
+                        "type": "u32"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 3
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "three",
+                        "type": "u32"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "added",
+                      "three"
+                    ],
+                    "attrs": {},
+                    "op": "int.mul.wrap",
+                    "out": [
+                      {
+                        "name": "multiplied",
+                        "type": "u32"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 1
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "one",
+                        "type": "u32"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "multiplied",
+                      "one"
+                    ],
+                    "attrs": {},
+                    "op": "int.sub.wrap",
+                    "out": [
+                      {
+                        "name": "subtracted",
+                        "type": "u32"
+                      }
+                    ]
+                  }
+                ],
+                "params": [
+                  {
+                    "name": "p0",
+                    "type": "u32"
+                  }
+                ],
+                "term": {
+                  "op": "ret",
+                  "values": [
+                    "subtracted"
+                  ]
+                }
+              }
+            ],
+            "effects": [],
+            "entry": "entry",
+            "name": "hia_portable_u32_subtracted",
+            "params": [
+              {
+                "name": "p0",
+                "type": "u32"
+              }
+            ],
+            "returns": [
+              "u32"
+            ]
+          }
+        ],
+        "module": "portable_scalar_qualification",
+        "schema": "hepta.hia.program.v8"
+      },
+      "exports": [
+        "hia_portable_u32_subtracted"
+      ],
+      "function_frames": [
+        [
+          "hia_portable_u32_subtracted",
+          128
+        ]
+      ],
+      "name": "hia_portable_u32_subtracted",
+      "object_hex": "7f454c460201010000000000000000000100b7000100000000000000000000000000000000000000c80200000000000000000000400000000000400007000500fd7bbfa9fd030091ff0302d1ec0340f9b02300d1010200f9090040f9b04300d1090200f901000014e9ff9fd2e9ffbff2b06300d1090200f9b04300d1090240f9b06300d10a0240f929010aab297d60d329fd60d3b08300d1090200f9690080d2b0a300d1090200f9b08300d1090240f9b0a300d10a0240f92e7d4a9b297d0a9b2ffd7f93df010feb297d60d329fd60d3b0c300d1090200f9290080d2b0e300d1090200f9b0c300d1090240f9b0e300d10a0240f929010aeb297d60d329fd60d3b00301d1090200f9b02300d10b0240f9b00301d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4300d1ec0340f9e90300aa297d60d329fd60d3b04300d1090200f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9007c60d300fc60d3bf030091fd7bc1a8c0035fd600000000e8000000000000001b01000005000000000000000000000028010000000000001b01000003000000000000000000000000000000000000000000000000000000000000000000000000000000030001000000000000000000000000000000000001000000000001000000000000000000000000000000000004000000020201000000000000000000f4000000000000001d00000012000100f4000000000000005800000000000000170000001000000000000000000000000000000000000000002478005f5f6869615f616172636836345f666e5f300061626f7274006869615f706f727461626c655f7533325f7375627472616374656400002e74657874002e72656c612e74657874002e73796d746162002e737472746162002e7368737472746162002e6e6f74652e474e552d737461636b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000010000000600000000000000000000000000000040000000000000004c0100000000000000000000000000001000000000000000000000000000000007000000040000000000000000000000000000000000000090010000000000003000000000000000030000000100000008000000000000001800000000000000120000000200000000000000000000000000000000000000c00100000000000090000000000000000400000004000000080000000000000018000000000000001a00000003000000000000000000000000000000000000005002000000000000390000000000000000000000000000000100000000000000000000000000000022000000030000000000000000000000000000000000000089020000000000003c000000000000000000000000000000010000000000000000000000000000002c0000000100000000000000000000000000000000000000c5020000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "object_sha256": "bdca035a7444a8199b81f16a1f68b12a9ed7001a83fb97234dd6604bd2800da5",
+      "text_hex": "fd7bbfa9fd030091ff0302d1ec0340f9b02300d1010200f9090040f9b04300d1090200f901000014e9ff9fd2e9ffbff2b06300d1090200f9b04300d1090240f9b06300d10a0240f929010aab297d60d329fd60d3b08300d1090200f9690080d2b0a300d1090200f9b08300d1090240f9b0a300d10a0240f92e7d4a9b297d0a9b2ffd7f93df010feb297d60d329fd60d3b0c300d1090200f9290080d2b0e300d1090200f9b0c300d1090240f9b0e300d10a0240f929010aeb297d60d329fd60d3b00301d1090200f9b02300d10b0240f9b00301d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4300d1ec0340f9e90300aa297d60d329fd60d3b04300d1090200f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9007c60d300fc60d3bf030091fd7bc1a8c0035fd6",
+      "text_sha256": "ca48521bcd69ea05fb566a2105f9936dcf1dbc2bfc161fbe223e76be8b129643"
+    },
+    {
+      "canonical_core_sha256": "c36d4cbfbace496b2649ebccf980747ef98f416365eae3a758ad072c9ab3cd99",
+      "document": {
+        "functions": [
+          {
+            "blocks": [
+              {
+                "id": "entry",
+                "ops": [
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 18446744073709551615
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "maximum",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "p0",
+                      "maximum"
+                    ],
+                    "attrs": {},
+                    "op": "int.add.wrap",
+                    "out": [
+                      {
+                        "name": "added",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 3
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "three",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "added",
+                      "three"
+                    ],
+                    "attrs": {},
+                    "op": "int.mul.wrap",
+                    "out": [
+                      {
+                        "name": "multiplied",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 1
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "one",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "multiplied",
+                      "one"
+                    ],
+                    "attrs": {},
+                    "op": "int.sub.wrap",
+                    "out": [
+                      {
+                        "name": "subtracted",
+                        "type": "u64"
+                      }
+                    ]
+                  }
+                ],
+                "params": [
+                  {
+                    "name": "p0",
+                    "type": "u64"
+                  }
+                ],
+                "term": {
+                  "op": "ret",
+                  "values": [
+                    "added"
+                  ]
+                }
+              }
+            ],
+            "effects": [],
+            "entry": "entry",
+            "name": "hia_portable_u64_added",
+            "params": [
+              {
+                "name": "p0",
+                "type": "u64"
+              }
+            ],
+            "returns": [
+              "u64"
+            ]
+          }
+        ],
+        "module": "portable_scalar_qualification",
+        "schema": "hepta.hia.program.v8"
+      },
+      "exports": [
+        "hia_portable_u64_added"
+      ],
+      "function_frames": [
+        [
+          "hia_portable_u64_added",
+          128
+        ]
+      ],
+      "name": "hia_portable_u64_added",
+      "object_hex": "7f454c460201010000000000000000000100b7000100000000000000000000000000000000000000a00200000000000000000000400000000000400007000500fd7bbfa9fd030091ff0302d1ec0340f9b02300d1010200f9090040f9b04300d1090200f901000014e9ff9fd2e9ffbff2e9ffdff2e9fffff2b06300d1090200f9b04300d1090240f9b06300d10a0240f929010aabb08300d1090200f9690080d2b0a300d1090200f9b08300d1090240f9b0a300d10a0240f92e7d4a9b297d0a9b2ffd7f93df010febb0c300d1090200f9290080d2b0e300d1090200f9b0c300d1090240f9b0e300d10a0240f929010aebb00301d1090200f9b02300d10b0240f9b08300d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4300d1ec0340f9e90300aab04300d1090200f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9bf030091fd7bc1a8c0035fd600000000d8000000000000001b01000005000000000000000000000010010000000000001b01000003000000000000000000000000000000000000000000000000000000000000000000000000000000030001000000000000000000000000000000000001000000000001000000000000000000000000000000000004000000020201000000000000000000e4000000000000001d00000012000100e4000000000000004800000000000000170000001000000000000000000000000000000000000000002478005f5f6869615f616172636836345f666e5f300061626f7274006869615f706f727461626c655f7536345f616464656400002e74657874002e72656c612e74657874002e73796d746162002e737472746162002e7368737472746162002e6e6f74652e474e552d737461636b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000010000000600000000000000000000000000000040000000000000002c0100000000000000000000000000001000000000000000000000000000000007000000040000000000000000000000000000000000000070010000000000003000000000000000030000000100000008000000000000001800000000000000120000000200000000000000000000000000000000000000a00100000000000090000000000000000400000004000000080000000000000018000000000000001a00000003000000000000000000000000000000000000003002000000000000340000000000000000000000000000000100000000000000000000000000000022000000030000000000000000000000000000000000000064020000000000003c000000000000000000000000000000010000000000000000000000000000002c0000000100000000000000000000000000000000000000a0020000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "object_sha256": "bea6c85bf47ac04834c12d4c1507cb15d848cf823f4a35c67e3a4692b4ed0fa3",
+      "text_hex": "fd7bbfa9fd030091ff0302d1ec0340f9b02300d1010200f9090040f9b04300d1090200f901000014e9ff9fd2e9ffbff2e9ffdff2e9fffff2b06300d1090200f9b04300d1090240f9b06300d10a0240f929010aabb08300d1090200f9690080d2b0a300d1090200f9b08300d1090240f9b0a300d10a0240f92e7d4a9b297d0a9b2ffd7f93df010febb0c300d1090200f9290080d2b0e300d1090200f9b0c300d1090240f9b0e300d10a0240f929010aebb00301d1090200f9b02300d10b0240f9b08300d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4300d1ec0340f9e90300aab04300d1090200f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9bf030091fd7bc1a8c0035fd6",
+      "text_sha256": "1c2b24b6fcbc6878d8d3fd37717dc10d6438e75e28ec1a002c300b916d5b48a7"
+    },
+    {
+      "canonical_core_sha256": "53a0c941678cef44f1f06be001d104e71a71b155f693f282b57fe677b29410b5",
+      "document": {
+        "functions": [
+          {
+            "blocks": [
+              {
+                "id": "entry",
+                "ops": [
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 18446744073709551615
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "maximum",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "p0",
+                      "maximum"
+                    ],
+                    "attrs": {},
+                    "op": "int.add.wrap",
+                    "out": [
+                      {
+                        "name": "added",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 3
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "three",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "added",
+                      "three"
+                    ],
+                    "attrs": {},
+                    "op": "int.mul.wrap",
+                    "out": [
+                      {
+                        "name": "multiplied",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 1
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "one",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "multiplied",
+                      "one"
+                    ],
+                    "attrs": {},
+                    "op": "int.sub.wrap",
+                    "out": [
+                      {
+                        "name": "subtracted",
+                        "type": "u64"
+                      }
+                    ]
+                  }
+                ],
+                "params": [
+                  {
+                    "name": "p0",
+                    "type": "u64"
+                  }
+                ],
+                "term": {
+                  "op": "ret",
+                  "values": [
+                    "multiplied"
+                  ]
+                }
+              }
+            ],
+            "effects": [],
+            "entry": "entry",
+            "name": "hia_portable_u64_multiplied",
+            "params": [
+              {
+                "name": "p0",
+                "type": "u64"
+              }
+            ],
+            "returns": [
+              "u64"
+            ]
+          }
+        ],
+        "module": "portable_scalar_qualification",
+        "schema": "hepta.hia.program.v8"
+      },
+      "exports": [
+        "hia_portable_u64_multiplied"
+      ],
+      "function_frames": [
+        [
+          "hia_portable_u64_multiplied",
+          128
+        ]
+      ],
+      "name": "hia_portable_u64_multiplied",
+      "object_hex": "7f454c460201010000000000000000000100b7000100000000000000000000000000000000000000a80200000000000000000000400000000000400007000500fd7bbfa9fd030091ff0302d1ec0340f9b02300d1010200f9090040f9b04300d1090200f901000014e9ff9fd2e9ffbff2e9ffdff2e9fffff2b06300d1090200f9b04300d1090240f9b06300d10a0240f929010aabb08300d1090200f9690080d2b0a300d1090200f9b08300d1090240f9b0a300d10a0240f92e7d4a9b297d0a9b2ffd7f93df010febb0c300d1090200f9290080d2b0e300d1090200f9b0c300d1090240f9b0e300d10a0240f929010aebb00301d1090200f9b02300d10b0240f9b0c300d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4300d1ec0340f9e90300aab04300d1090200f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9bf030091fd7bc1a8c0035fd600000000d8000000000000001b01000005000000000000000000000010010000000000001b01000003000000000000000000000000000000000000000000000000000000000000000000000000000000030001000000000000000000000000000000000001000000000001000000000000000000000000000000000004000000020201000000000000000000e4000000000000001d00000012000100e4000000000000004800000000000000170000001000000000000000000000000000000000000000002478005f5f6869615f616172636836345f666e5f300061626f7274006869615f706f727461626c655f7536345f6d756c7469706c69656400002e74657874002e72656c612e74657874002e73796d746162002e737472746162002e7368737472746162002e6e6f74652e474e552d737461636b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000010000000600000000000000000000000000000040000000000000002c0100000000000000000000000000001000000000000000000000000000000007000000040000000000000000000000000000000000000070010000000000003000000000000000030000000100000008000000000000001800000000000000120000000200000000000000000000000000000000000000a00100000000000090000000000000000400000004000000080000000000000018000000000000001a00000003000000000000000000000000000000000000003002000000000000390000000000000000000000000000000100000000000000000000000000000022000000030000000000000000000000000000000000000069020000000000003c000000000000000000000000000000010000000000000000000000000000002c0000000100000000000000000000000000000000000000a5020000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "object_sha256": "ad7039c8cbfe667cd18fa2b7ebd25d4e2c0156f7870707356f50584cb5470874",
+      "text_hex": "fd7bbfa9fd030091ff0302d1ec0340f9b02300d1010200f9090040f9b04300d1090200f901000014e9ff9fd2e9ffbff2e9ffdff2e9fffff2b06300d1090200f9b04300d1090240f9b06300d10a0240f929010aabb08300d1090200f9690080d2b0a300d1090200f9b08300d1090240f9b0a300d10a0240f92e7d4a9b297d0a9b2ffd7f93df010febb0c300d1090200f9290080d2b0e300d1090200f9b0c300d1090240f9b0e300d10a0240f929010aebb00301d1090200f9b02300d10b0240f9b0c300d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4300d1ec0340f9e90300aab04300d1090200f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9bf030091fd7bc1a8c0035fd6",
+      "text_sha256": "c4cc38b6fabb23e6ad07008069adfb0ed4b430374e8802ff500c1023eefcb9ac"
+    },
+    {
+      "canonical_core_sha256": "167ce3edda054ab668ee9ea9a4a94922f86fdc14dcc214f346ed866510349ba7",
+      "document": {
+        "functions": [
+          {
+            "blocks": [
+              {
+                "id": "entry",
+                "ops": [
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 18446744073709551615
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "maximum",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "p0",
+                      "maximum"
+                    ],
+                    "attrs": {},
+                    "op": "int.add.wrap",
+                    "out": [
+                      {
+                        "name": "added",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 3
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "three",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "added",
+                      "three"
+                    ],
+                    "attrs": {},
+                    "op": "int.mul.wrap",
+                    "out": [
+                      {
+                        "name": "multiplied",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 1
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "one",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "multiplied",
+                      "one"
+                    ],
+                    "attrs": {},
+                    "op": "int.sub.wrap",
+                    "out": [
+                      {
+                        "name": "subtracted",
+                        "type": "u64"
+                      }
+                    ]
+                  }
+                ],
+                "params": [
+                  {
+                    "name": "p0",
+                    "type": "u64"
+                  }
+                ],
+                "term": {
+                  "op": "ret",
+                  "values": [
+                    "subtracted"
+                  ]
+                }
+              }
+            ],
+            "effects": [],
+            "entry": "entry",
+            "name": "hia_portable_u64_subtracted",
+            "params": [
+              {
+                "name": "p0",
+                "type": "u64"
+              }
+            ],
+            "returns": [
+              "u64"
+            ]
+          }
+        ],
+        "module": "portable_scalar_qualification",
+        "schema": "hepta.hia.program.v8"
+      },
+      "exports": [
+        "hia_portable_u64_subtracted"
+      ],
+      "function_frames": [
+        [
+          "hia_portable_u64_subtracted",
+          128
+        ]
+      ],
+      "name": "hia_portable_u64_subtracted",
+      "object_hex": "7f454c460201010000000000000000000100b7000100000000000000000000000000000000000000a80200000000000000000000400000000000400007000500fd7bbfa9fd030091ff0302d1ec0340f9b02300d1010200f9090040f9b04300d1090200f901000014e9ff9fd2e9ffbff2e9ffdff2e9fffff2b06300d1090200f9b04300d1090240f9b06300d10a0240f929010aabb08300d1090200f9690080d2b0a300d1090200f9b08300d1090240f9b0a300d10a0240f92e7d4a9b297d0a9b2ffd7f93df010febb0c300d1090200f9290080d2b0e300d1090200f9b0c300d1090240f9b0e300d10a0240f929010aebb00301d1090200f9b02300d10b0240f9b00301d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4300d1ec0340f9e90300aab04300d1090200f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9bf030091fd7bc1a8c0035fd600000000d8000000000000001b01000005000000000000000000000010010000000000001b01000003000000000000000000000000000000000000000000000000000000000000000000000000000000030001000000000000000000000000000000000001000000000001000000000000000000000000000000000004000000020201000000000000000000e4000000000000001d00000012000100e4000000000000004800000000000000170000001000000000000000000000000000000000000000002478005f5f6869615f616172636836345f666e5f300061626f7274006869615f706f727461626c655f7536345f7375627472616374656400002e74657874002e72656c612e74657874002e73796d746162002e737472746162002e7368737472746162002e6e6f74652e474e552d737461636b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000010000000600000000000000000000000000000040000000000000002c0100000000000000000000000000001000000000000000000000000000000007000000040000000000000000000000000000000000000070010000000000003000000000000000030000000100000008000000000000001800000000000000120000000200000000000000000000000000000000000000a00100000000000090000000000000000400000004000000080000000000000018000000000000001a00000003000000000000000000000000000000000000003002000000000000390000000000000000000000000000000100000000000000000000000000000022000000030000000000000000000000000000000000000069020000000000003c000000000000000000000000000000010000000000000000000000000000002c0000000100000000000000000000000000000000000000a5020000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "object_sha256": "676c4a3a200f03d75ae24bc3301276104b6e3c0a8a50a4f5557f2f3c87c1aa56",
+      "text_hex": "fd7bbfa9fd030091ff0302d1ec0340f9b02300d1010200f9090040f9b04300d1090200f901000014e9ff9fd2e9ffbff2e9ffdff2e9fffff2b06300d1090200f9b04300d1090240f9b06300d10a0240f929010aabb08300d1090200f9690080d2b0a300d1090200f9b08300d1090240f9b0a300d10a0240f92e7d4a9b297d0a9b2ffd7f93df010febb0c300d1090200f9290080d2b0e300d1090200f9b0c300d1090240f9b0e300d10a0240f929010aebb00301d1090200f9b02300d10b0240f9b00301d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4300d1ec0340f9e90300aab04300d1090200f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9bf030091fd7bc1a8c0035fd6",
+      "text_sha256": "2fd7f014e3a670d183ed5522e023ec894089d5614cebc0f8802ceccdde00d111"
+    },
+    {
+      "canonical_core_sha256": "d0a1fbd16a905e57e357306bfd4600715cc16a01a4178f1e5bf4e57eeba3b041",
+      "document": {
+        "functions": [
+          {
+            "blocks": [
+              {
+                "id": "entry",
+                "ops": [
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 17
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "factor",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "p0",
+                      "factor"
+                    ],
+                    "attrs": {},
+                    "op": "int.mul.wrap",
+                    "out": [
+                      {
+                        "name": "m1",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "m1",
+                      "p1"
+                    ],
+                    "attrs": {},
+                    "op": "int.add.wrap",
+                    "out": [
+                      {
+                        "name": "a1",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "a1",
+                      "factor"
+                    ],
+                    "attrs": {},
+                    "op": "int.mul.wrap",
+                    "out": [
+                      {
+                        "name": "m2",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "m2",
+                      "p2"
+                    ],
+                    "attrs": {},
+                    "op": "int.add.wrap",
+                    "out": [
+                      {
+                        "name": "a2",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "a2",
+                      "factor"
+                    ],
+                    "attrs": {},
+                    "op": "int.mul.wrap",
+                    "out": [
+                      {
+                        "name": "m3",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "m3",
+                      "p3"
+                    ],
+                    "attrs": {},
+                    "op": "int.add.wrap",
+                    "out": [
+                      {
+                        "name": "a3",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "a3",
+                      "factor"
+                    ],
+                    "attrs": {},
+                    "op": "int.mul.wrap",
+                    "out": [
+                      {
+                        "name": "m4",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "m4",
+                      "p4"
+                    ],
+                    "attrs": {},
+                    "op": "int.add.wrap",
+                    "out": [
+                      {
+                        "name": "a4",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "a4",
+                      "factor"
+                    ],
+                    "attrs": {},
+                    "op": "int.mul.wrap",
+                    "out": [
+                      {
+                        "name": "m5",
+                        "type": "u64"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "m5",
+                      "p5"
+                    ],
+                    "attrs": {},
+                    "op": "int.add.wrap",
+                    "out": [
+                      {
+                        "name": "a5",
+                        "type": "u64"
+                      }
+                    ]
+                  }
+                ],
+                "params": [
+                  {
+                    "name": "p0",
+                    "type": "u64"
+                  },
+                  {
+                    "name": "p1",
+                    "type": "u64"
+                  },
+                  {
+                    "name": "p2",
+                    "type": "u64"
+                  },
+                  {
+                    "name": "p3",
+                    "type": "u64"
+                  },
+                  {
+                    "name": "p4",
+                    "type": "u64"
+                  },
+                  {
+                    "name": "p5",
+                    "type": "u64"
+                  }
+                ],
+                "term": {
+                  "op": "ret",
+                  "values": [
+                    "a5"
+                  ]
+                }
+              }
+            ],
+            "effects": [],
+            "entry": "entry",
+            "name": "hia_portable_six_u64",
+            "params": [
+              {
+                "name": "p0",
+                "type": "u64"
+              },
+              {
+                "name": "p1",
+                "type": "u64"
+              },
+              {
+                "name": "p2",
+                "type": "u64"
+              },
+              {
+                "name": "p3",
+                "type": "u64"
+              },
+              {
+                "name": "p4",
+                "type": "u64"
+              },
+              {
+                "name": "p5",
+                "type": "u64"
+              }
+            ],
+            "returns": [
+              "u64"
+            ]
+          }
+        ],
+        "module": "portable_scalar_qualification",
+        "schema": "hepta.hia.program.v8"
+      },
+      "exports": [
+        "hia_portable_six_u64"
+      ],
+      "function_frames": [
+        [
+          "hia_portable_six_u64",
+          240
+        ]
+      ],
+      "name": "hia_portable_six_u64",
+      "object_hex": "7f454c460201010000000000000000000100b7000100000000000000000000000000000000000000f80300000000000000000000400000000000400007000500fd7bbfa9fd030091ffc303d1ec0340f9b02300d1010200f9090040f9b04300d1090200f910200091090240f9b06300d1090200f910400091090240f9b08300d1090200f910600091090240f9b0a300d1090200f910800091090240f9b0c300d1090200f910a00091090240f9b0e300d1090200f901000014290280d2b00301d1090200f9b04300d1090240f9b00301d10a0240f92e7d4a9b297d0a9b2ffd7f93df010febb02301d1090200f9b02301d1090240f9b06300d10a0240f929010aabb04301d1090200f9b04301d1090240f9b00301d10a0240f92e7d4a9b297d0a9b2ffd7f93df010febb06301d1090200f9b06301d1090240f9b08300d10a0240f929010aabb08301d1090200f9b08301d1090240f9b00301d10a0240f92e7d4a9b297d0a9b2ffd7f93df010febb0a301d1090200f9b0a301d1090240f9b0a300d10a0240f929010aabb0c301d1090200f9b0c301d1090240f9b00301d10a0240f92e7d4a9b297d0a9b2ffd7f93df010febb0e301d1090200f9b0e301d1090240f9b0c300d10a0240f929010aabb00302d1090200f9b00302d1090240f9b00301d10a0240f92e7d4a9b297d0a9b2ffd7f93df010febb02302d1090200f9b02302d1090240f9b0e300d10a0240f929010aabb04302d1090200f9b02300d10b0240f9b04302d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff0301d1ec0340f9e90300aab00301d1090200f9e90301aab0e300d1090200f9e90302aab0c300d1090200f9e90303aab0a300d1090200f9e90304aab08300d1090200f9e90305aab06300d1090200f9b00301d100020091b02300d10102009100000094e90300aab02300d1000240f9bf030091fd7bc1a8c0035fd6f8010000000000001b0100000500000000000000000000006c020000000000001b0100000300000000000000000000000000000000000000000000000000000000000000000000000000000003000100000000000000000000000000000000000100000000000100000000000000000000000000000000000400000002020100000000000000000004020000000000001d0000001200010004020000000000008400000000000000170000001000000000000000000000000000000000000000002478005f5f6869615f616172636836345f666e5f300061626f7274006869615f706f727461626c655f7369785f75363400002e74657874002e72656c612e74657874002e73796d746162002e737472746162002e7368737472746162002e6e6f74652e474e552d737461636b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000010000000600000000000000000000000000000040000000000000008802000000000000000000000000000010000000000000000000000000000000070000000400000000000000000000000000000000000000c8020000000000003000000000000000030000000100000008000000000000001800000000000000120000000200000000000000000000000000000000000000f80200000000000090000000000000000400000004000000080000000000000018000000000000001a000000030000000000000000000000000000000000000088030000000000003200000000000000000000000000000001000000000000000000000000000000220000000300000000000000000000000000000000000000ba030000000000003c000000000000000000000000000000010000000000000000000000000000002c0000000100000000000000000000000000000000000000f6030000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "object_sha256": "2112eaf039eaa675472f383a7b6887dababbd2f0ab0f39a5671dd85185e43f53",
+      "text_hex": "fd7bbfa9fd030091ffc303d1ec0340f9b02300d1010200f9090040f9b04300d1090200f910200091090240f9b06300d1090200f910400091090240f9b08300d1090200f910600091090240f9b0a300d1090200f910800091090240f9b0c300d1090200f910a00091090240f9b0e300d1090200f901000014290280d2b00301d1090200f9b04300d1090240f9b00301d10a0240f92e7d4a9b297d0a9b2ffd7f93df010febb02301d1090200f9b02301d1090240f9b06300d10a0240f929010aabb04301d1090200f9b04301d1090240f9b00301d10a0240f92e7d4a9b297d0a9b2ffd7f93df010febb06301d1090200f9b06301d1090240f9b08300d10a0240f929010aabb08301d1090200f9b08301d1090240f9b00301d10a0240f92e7d4a9b297d0a9b2ffd7f93df010febb0a301d1090200f9b0a301d1090240f9b0a300d10a0240f929010aabb0c301d1090200f9b0c301d1090240f9b00301d10a0240f92e7d4a9b297d0a9b2ffd7f93df010febb0e301d1090200f9b0e301d1090240f9b0c300d10a0240f929010aabb00302d1090200f9b00302d1090240f9b00301d10a0240f92e7d4a9b297d0a9b2ffd7f93df010febb02302d1090200f9b02302d1090240f9b0e300d10a0240f929010aabb04302d1090200f9b02300d10b0240f9b04302d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff0301d1ec0340f9e90300aab00301d1090200f9e90301aab0e300d1090200f9e90302aab0c300d1090200f9e90303aab0a300d1090200f9e90304aab08300d1090200f9e90305aab06300d1090200f9b00301d100020091b02300d10102009100000094e90300aab02300d1000240f9bf030091fd7bc1a8c0035fd6",
+      "text_sha256": "6bfb6d770c91fd57cc53cab3b520ee4cf27be0ba366f8f9390538d266652a9d8"
+    },
+    {
+      "canonical_core_sha256": "77bd1414c1e4e2abfe8b17026f9727aff6551038fdd222c0f71a7e5b532b21ca",
+      "document": {
+        "functions": [
+          {
+            "blocks": [
+              {
+                "id": "entry",
+                "ops": [
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 18364758544493064720
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "constant",
+                        "type": "u64"
+                      }
+                    ]
+                  }
+                ],
+                "params": [],
+                "term": {
+                  "op": "ret",
+                  "values": [
+                    "constant"
+                  ]
+                }
+              }
+            ],
+            "effects": [],
+            "entry": "entry",
+            "name": "hia_portable_constant_u64",
+            "params": [],
+            "returns": [
+              "u64"
+            ]
+          }
+        ],
+        "module": "portable_scalar_qualification",
+        "schema": "hepta.hia.program.v8"
+      },
+      "exports": [
+        "hia_portable_constant_u64"
+      ],
+      "function_frames": [
+        [
+          "hia_portable_constant_u64",
+          80
+        ]
+      ],
+      "name": "hia_portable_constant_u64",
+      "object_hex": "7f454c460201010000000000000000000100b7000100000000000000000000000000000000000000180200000000000000000000400000000000400007000500fd7bbfa9fd030091ff4301d1ec0340f9b02300d1010200f901000014094286d289caaef20953d7f289dbfff2b04300d1090200f9b02300d10b0240f9b04300d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4300d1ec0340f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9bf030091fd7bc1a8c0035fd60000000054000000000000001b01000005000000000000000000000080000000000000001b0100000300000000000000000000000000000000000000000000000000000000000000000000000000000003000100000000000000000000000000000000000100000000000100000000000000000000000000000000000400000002020100000000000000000060000000000000001d0000001200010060000000000000003c00000000000000170000001000000000000000000000000000000000000000002478005f5f6869615f616172636836345f666e5f300061626f7274006869615f706f727461626c655f636f6e7374616e745f75363400002e74657874002e72656c612e74657874002e73796d746162002e737472746162002e7368737472746162002e6e6f74652e474e552d737461636b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000010000000600000000000000000000000000000040000000000000009c00000000000000000000000000000010000000000000000000000000000000070000000400000000000000000000000000000000000000e0000000000000003000000000000000030000000100000008000000000000001800000000000000120000000200000000000000000000000000000000000000100100000000000090000000000000000400000004000000080000000000000018000000000000001a0000000300000000000000000000000000000000000000a0010000000000003700000000000000000000000000000001000000000000000000000000000000220000000300000000000000000000000000000000000000d7010000000000003c000000000000000000000000000000010000000000000000000000000000002c000000010000000000000000000000000000000000000013020000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "object_sha256": "9108e2624b2132aebbaf7c5240d81c6da39611efef37a4caf5b187b6e93a9667",
+      "text_hex": "fd7bbfa9fd030091ff4301d1ec0340f9b02300d1010200f901000014094286d289caaef20953d7f289dbfff2b04300d1090200f9b02300d10b0240f9b04300d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4300d1ec0340f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9bf030091fd7bc1a8c0035fd6",
+      "text_sha256": "a9e6ecbd9b92465cd798b7de1848938a4dc991c3a67371eeec96cae360b574d7"
+    },
+    {
+      "canonical_core_sha256": "edf0af7c284581dff55339e1a8c8c3f232c902d697399d41cc4303cb812be944",
+      "document": {
+        "functions": [
+          {
+            "blocks": [
+              {
+                "id": "entry",
+                "ops": [
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 0
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "zero",
+                        "type": "u32"
+                      }
+                    ]
+                  }
+                ],
+                "params": [
+                  {
+                    "name": "n",
+                    "type": "u32"
+                  }
+                ],
+                "term": {
+                  "args": [
+                    "n",
+                    "zero"
+                  ],
+                  "op": "jump",
+                  "target": "loop"
+                }
+              },
+              {
+                "id": "loop",
+                "ops": [
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 0
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "loop_zero",
+                        "type": "u32"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "remaining",
+                      "loop_zero"
+                    ],
+                    "attrs": {},
+                    "op": "compare.eq",
+                    "out": [
+                      {
+                        "name": "done",
+                        "type": "bool"
+                      }
+                    ]
+                  }
+                ],
+                "params": [
+                  {
+                    "name": "remaining",
+                    "type": "u32"
+                  },
+                  {
+                    "name": "accumulator",
+                    "type": "u32"
+                  }
+                ],
+                "term": {
+                  "cond": "done",
+                  "else": {
+                    "args": [
+                      "remaining",
+                      "accumulator"
+                    ],
+                    "target": "step"
+                  },
+                  "op": "branch",
+                  "then": {
+                    "args": [
+                      "accumulator"
+                    ],
+                    "target": "exit"
+                  }
+                }
+              },
+              {
+                "id": "step",
+                "ops": [
+                  {
+                    "args": [],
+                    "attrs": {
+                      "value": 1
+                    },
+                    "op": "const",
+                    "out": [
+                      {
+                        "name": "one",
+                        "type": "u32"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "total",
+                      "left"
+                    ],
+                    "attrs": {},
+                    "op": "int.add.wrap",
+                    "out": [
+                      {
+                        "name": "next_total",
+                        "type": "u32"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      "left",
+                      "one"
+                    ],
+                    "attrs": {},
+                    "op": "int.sub.wrap",
+                    "out": [
+                      {
+                        "name": "next_left",
+                        "type": "u32"
+                      }
+                    ]
+                  }
+                ],
+                "params": [
+                  {
+                    "name": "left",
+                    "type": "u32"
+                  },
+                  {
+                    "name": "total",
+                    "type": "u32"
+                  }
+                ],
+                "term": {
+                  "args": [
+                    "next_left",
+                    "next_total"
+                  ],
+                  "op": "jump",
+                  "target": "loop"
+                }
+              },
+              {
+                "id": "exit",
+                "ops": [],
+                "params": [
+                  {
+                    "name": "answer",
+                    "type": "u32"
+                  }
+                ],
+                "term": {
+                  "op": "ret",
+                  "values": [
+                    "answer"
+                  ]
+                }
+              }
+            ],
+            "effects": [],
+            "entry": "entry",
+            "name": "sum",
+            "params": [
+              {
+                "name": "n",
+                "type": "u32"
+              }
+            ],
+            "returns": [
+              "u32"
+            ]
+          },
+          {
+            "blocks": [
+              {
+                "id": "entry",
+                "ops": [
+                  {
+                    "args": [
+                      "argument"
+                    ],
+                    "attrs": {
+                      "function": "sum"
+                    },
+                    "op": "call",
+                    "out": [
+                      {
+                        "name": "result",
+                        "type": "u32"
+                      }
+                    ]
+                  }
+                ],
+                "params": [
+                  {
+                    "name": "argument",
+                    "type": "u32"
+                  }
+                ],
+                "term": {
+                  "op": "ret",
+                  "values": [
+                    "result"
+                  ]
+                }
+              }
+            ],
+            "effects": [],
+            "entry": "entry",
+            "name": "invoke",
+            "params": [
+              {
+                "name": "argument",
+                "type": "u32"
+              }
+            ],
+            "returns": [
+              "u32"
+            ]
+          }
+        ],
+        "module": "arm_plan_loop_call",
+        "schema": "hepta.hia.program.v8"
+      },
+      "exports": [
+        "invoke",
+        "sum"
+      ],
+      "function_frames": [
+        [
+          "sum",
+          176
+        ],
+        [
+          "invoke",
+          80
+        ]
+      ],
+      "name": "loop-and-call",
+      "object_hex": "7f454c460201010000000000000000000100b7000100000000000000000000000000000000000000100500000000000000000000400000000000400007000500fd7bbfa9fd030091ffc302d1ec0340f9b02300d1010200f9090040f9b04300d1090200f901000014090080d2b06300d1090200f9b04300d1090240f9b0e301d1090200f9b06300d1090240f9b0c301d1090200f9b0e301d1090240f9b08300d1090200f9b0c301d1090240f9b0a300d1090200f901000014090080d2b0c300d1090200f9b08300d1090240f9b0c300d10a0240f93f010aebe9179f9ab0e300d1090200f9b0e300d1090240f93f0109ea410000540a000014b0a300d1090240f9b0e301d1090200f9b0e301d1090240f9b0a301d1090200f938000014b08300d1090240f9b0e301d1090200f9b0a300d1090240f9b0c301d1090200f9b0e301d1090240f9b00301d1090200f9b0c301d1090240f9b02301d1090200f901000014290080d2b04301d1090200f9b02301d1090240f9b00301d10a0240f929010aab297d60d329fd60d3b06301d1090200f9b00301d1090240f9b04301d10a0240f929010aeb297d60d329fd60d3b08301d1090200f9b08301d1090240f9b0e301d1090200f9b06301d1090240f9b0c301d1090200f9b0e301d1090240f9b08300d1090200f9b0c301d1090240f9b0a300d1090200f9b1ffff17b02300d10b0240f9b0a301d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4301d1ec0340f9b02300d1010200f9090040f9b04300d1090200f901000014b04300d1090240f9b0a300d1090200f9b0a300d100020091b0c300d10102009100000094e90300aab0c300d1090240f9b06300d1090200f9b02300d10b0240f9b06300d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4300d1ec0340f9e90300aa297d60d329fd60d3b04300d1090200f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9007c60d300fc60d3bf030091fd7bc1a8c0035fd6fd7bbfa9fd030091ff4300d1ec0340f9e90300aa297d60d329fd60d3b04300d1090200f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9007c60d300fc60d3bf030091fd7bc1a8c0035fd6d8010000000000001b0100000700000000000000000000002c020000000000001b01000003000000000000000000000064020000000000001b010000070000000000000000000000a4020000000000001b010000030000000000000000000000fc020000000000001b01000004000000000000000000000000000000000000000000000000000000000000000000000000000000030001000000000000000000000000000000000001000000000001000000000000000000000000000000000004000000020201000000000000000000e4010000000000001700000002020100e4010000000000008c000000000000003000000012000100c80200000000000058000000000000003700000012000100700200000000000058000000000000002a0000001000000000000000000000000000000000000000002478005f5f6869615f616172636836345f666e5f30005f5f6869615f616172636836345f666e5f310061626f727400696e766f6b650073756d00002e74657874002e72656c612e74657874002e73796d746162002e737472746162002e7368737472746162002e6e6f74652e474e552d737461636b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000001000000060000000000000000000000000000004000000000000000200300000000000000000000000000001000000000000000000000000000000007000000040000000000000000000000000000000000000060030000000000007800000000000000030000000100000008000000000000001800000000000000120000000200000000000000000000000000000000000000d803000000000000c0000000000000000400000005000000080000000000000018000000000000001a000000030000000000000000000000000000000000000098040000000000003b00000000000000000000000000000001000000000000000000000000000000220000000300000000000000000000000000000000000000d3040000000000003c000000000000000000000000000000010000000000000000000000000000002c00000001000000000000000000000000000000000000000f050000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "object_sha256": "6ee548f33de69d834e3f0f17b613536070917c0a298ccc00eb94335179b39735",
+      "text_hex": "fd7bbfa9fd030091ffc302d1ec0340f9b02300d1010200f9090040f9b04300d1090200f901000014090080d2b06300d1090200f9b04300d1090240f9b0e301d1090200f9b06300d1090240f9b0c301d1090200f9b0e301d1090240f9b08300d1090200f9b0c301d1090240f9b0a300d1090200f901000014090080d2b0c300d1090200f9b08300d1090240f9b0c300d10a0240f93f010aebe9179f9ab0e300d1090200f9b0e300d1090240f93f0109ea410000540a000014b0a300d1090240f9b0e301d1090200f9b0e301d1090240f9b0a301d1090200f938000014b08300d1090240f9b0e301d1090200f9b0a300d1090240f9b0c301d1090200f9b0e301d1090240f9b00301d1090200f9b0c301d1090240f9b02301d1090200f901000014290080d2b04301d1090200f9b02301d1090240f9b00301d10a0240f929010aab297d60d329fd60d3b06301d1090200f9b00301d1090240f9b04301d10a0240f929010aeb297d60d329fd60d3b08301d1090200f9b08301d1090240f9b0e301d1090200f9b06301d1090240f9b0c301d1090200f9b0e301d1090240f9b08300d1090200f9b0c301d1090240f9b0a300d1090200f9b1ffff17b02300d10b0240f9b0a301d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4301d1ec0340f9b02300d1010200f9090040f9b04300d1090200f901000014b04300d1090240f9b0a300d1090200f9b0a300d100020091b0c300d10102009100000094e90300aab0c300d1090240f9b06300d1090200f9b02300d10b0240f9b06300d1090240f9690100f9bf030091fd7bc1a8c0035fd600000094e90300aa000020d4fd7bbfa9fd030091ff4300d1ec0340f9e90300aa297d60d329fd60d3b04300d1090200f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9007c60d300fc60d3bf030091fd7bc1a8c0035fd6fd7bbfa9fd030091ff4300d1ec0340f9e90300aa297d60d329fd60d3b04300d1090200f9b04300d100020091b02300d10102009100000094e90300aab02300d1000240f9007c60d300fc60d3bf030091fd7bc1a8c0035fd6",
+      "text_sha256": "caefa661e691fa63f2093327988a48c2bd9e2851615b1ec43a1667ceb8602d3b"
+    }
+  ],
+  "schema": "hepta.hia.aarch64-plan-default-baseline.v1",
+  "source_commit": "9078a0db3e129403629dd068b556f2c3d6b77dc2"
+}

@@ -8,9 +8,10 @@ import unittest
 from unittest.mock import patch
 
 from tools.hia_core_reference import main
-from hepta.hia_agent_assembly import render_assembly
+from hepta.hia_agent_assembly import assembly_language_profile, render_assembly
+from hepta.hia_language_registry import assembly_input_formats
 from hepta.hia_program import verify_program
-from hepta.hia_routes import admit_route, RouteRejected, execute_route
+from hepta.hia_routes import admit_route, RouteRejected, execute_route, route_inventory
 from tests.test_hia_optimization import constant_program
 
 
@@ -30,6 +31,41 @@ class Round4Routes(unittest.TestCase):
                         {"clangxx":"override"},{"variant":"override"}):
             with self.subTest(context=context),self.assertRaises(RouteRejected):
                 admit_route("agent-assembly",text,**context)
+
+    def test_route_discovery_covers_every_admitted_assembly_header_and_schema(self):
+        with patch("subprocess.Popen", side_effect=AssertionError("discovery launched a process")):
+            inventory = route_inventory()
+        route = next(row for row in inventory["inputs"] if row["route"] == "agent-assembly")
+        grammar = assembly_language_profile()
+        for header in assembly_input_formats():
+            self.assertIn(header, route["input"])
+            for schema in grammar["core_schemas"]:
+                with self.subTest(header=header, schema=schema):
+                    self.assertIn(schema.rsplit(".", 1)[1], route["input"])
+                    document = constant_program()
+                    document["schema"] = schema
+                    expected = verify_program(document)
+                    source = render_assembly(expected).replace(grammar["canonical_header"], header, 1)
+                    self.assertEqual(admit_route("agent-assembly", source), expected)
+                    self.assertEqual(execute_route("agent-assembly", source, "calculate", [7])["result"], 49)
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(main(["routes"]), 0)
+        self.assertEqual(json.loads(output.getvalue())["inputs"], inventory["inputs"])
+
+    def test_discovered_v2_route_accepts_authoring_syntax_and_wrapping_boundary(self):
+        source = ("hia-asm.v2 hepta.hia.program.v9 route_increment\n"
+                  "fn calculate(value:u8) -> (u8) effects() entry(start)\n"
+                  "block start(*)\n"
+                  "  one:u8 = const 1\n"
+                  "  result:u8 = int.add.wrap(value,one)\n"
+                  "  ret(result)\nend\n")
+        route = next(row for row in route_inventory()["inputs"] if row["route"] == "agent-assembly")
+        self.assertIn("hia-asm.v2", route["input"])
+        checked = admit_route("agent-assembly", source)
+        self.assertEqual(checked, admit_route("agent-assembly", render_assembly(checked)))
+        for value, expected in ((0, 1), (1, 2), (254, 255), (255, 0)):
+            with self.subTest(value=value):
+                self.assertEqual(execute_route("agent-assembly", source, "calculate", [value])["result"], expected)
 
     def test_cli_import_render_check_actual_roundtrip_and_no_replace(self):
         with tempfile.TemporaryDirectory() as td:

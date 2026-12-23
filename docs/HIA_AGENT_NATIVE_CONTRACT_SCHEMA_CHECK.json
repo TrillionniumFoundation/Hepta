@@ -1,16 +1,16 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "12d7fa73c34905f52f8cb6b96e9830b2b71cbb19331166510af5d6bd17f650bd",
-  "document_sha256": "b455a8c2b09280cd5072794219177beb74f68ed4b14b6591e79ec5600c45838a",
-  "generator_sha256": "422e87259c60d8a9c0d507e3e42b6829b18d8c421a754f3ac0b32800678f9131",
+  "catalog_sha256": "a05277154cb444dafa2b986f53df6110a0949fbce15d2e0cf38e4c191ca76394",
+  "document_sha256": "b4323ef1fe019c594d845b2aff30c954720b99eb82b07afad438558834f1cdab",
+  "generator_sha256": "c9ccfb272033e3268202cf43a87026de46b2256a4dbf30b2626ac99291294782",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
     "status": "not_run"
   },
   "tool_count": 12,
   "schema_count": 24,
-  "check_count": 373,
+  "check_count": 380,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -225,6 +225,41 @@
     },
     {
       "case": "hia_rollback.reject_unknown_argument",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "describe.explicit_observation_16",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "describe.explicit_observation_192",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "describe.reject_observation_''",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "describe.reject_observation_'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "describe.reject_observation_'a b'",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "describe.reject_observation_'\u96ea'",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "adopt.reject_discovery_observation_key",
       "passed": true,
       "expected": "reject"
     },

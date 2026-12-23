@@ -24,6 +24,22 @@ from hepta.hia_core_lowering_native import NativeCoreLowering, LoweringSession
 from hepta import hia_program_native as backend
 
 COMPONENT_MODULES = ('tests.test_hia_core_lowering_native',)
+COMPONENT_IDS = [
+    "tests.test_hia_core_lowering_native.CoreLoweringNativeTests.test_actual_installed_wheel_uses_complete_bundle_without_authoring",
+    "tests.test_hia_core_lowering_native.CoreLoweringNativeTests.test_actual_native_return_then_foreign_failure_closes_every_continuation",
+    "tests.test_hia_core_lowering_native.CoreLoweringNativeTests.test_capture_identity_reentrancy_and_all_bridge_dependencies",
+    "tests.test_hia_core_lowering_native.CoreLoweringNativeTests.test_exact_foreign_store_binding_and_nested_native_invocation_order",
+    "tests.test_hia_core_lowering_native.CoreLoweringNativeTests.test_five_helpers_and_native_literal_owner_keep_errors_and_values",
+    "tests.test_hia_core_lowering_native.CoreLoweringNativeTests.test_ordinary_backend_is_native_with_complete_metadata_and_no_retained_Function",
+    "tests.test_hia_core_lowering_native.CoreLoweringNativeTests.test_protocol_buffers_canaries_and_single_use_observations",
+    "tests.test_hia_core_lowering_native.CoreLoweringNativeTests.test_v5_compact_frames_and_real_calls_execute_without_retained_Function",
+    "tests.test_hia_core_lowering_native.CoreLoweringNativeTests.test_v9_word_memory_selected_owner_executes_without_retained_lowering",
+    "tests.test_hia_core_lowering_native.CoreLoweringNativeTests.test_warm_source_ABI_and_fresh_manifest_key_must_be_readmitted",
+    "tests.test_hia_core_lowering_native.CoreLoweringSourceTests.test_complete_original_Function_and_five_helpers_are_independent",
+    "tests.test_hia_core_lowering_native.CoreLoweringSourceTests.test_current_unit_sources_keep_original_Core_caps_and_literal_VM",
+    "tests.test_hia_core_lowering_native.CoreLoweringSourceTests.test_unqualified_cold_refuses_before_output_creation",
+    "tests.test_hia_core_lowering_native.CoreLoweringSourceTests.test_unselected_constructor_subclass_and_early_target_errors_stay_original"
+]
 CORE_MODULES = (
     'tests.test_hia_program_native', 'tests.test_hia_program_native_review',
     'tests.test_hia_machine_lowering_edges', 'tests.test_hia_native_byte_abi',
@@ -71,6 +87,10 @@ ORIGINAL_IDS = [
     "tests.test_hia_machine_leaf_registers.LeafRegisterValidationTests.test_entire_function_gate_rejects_calls_allocations_and_recursive_calls",
     "tests.test_hia_machine_leaf_registers.LeafRegisterValidationTests.test_r8_swap_scratch_resources_and_overlapping_lifetimes_are_refused",
     "tests.test_hia_machine_leaf_registers.LeafRegisterValidationTests.test_v4_is_opt_in_and_v3_keeps_its_register_boundary",
+    "tests.test_hia_agent_native_machine_choices.CompactFrameChoicesTests.test_discovery_and_original_receipt_bind_compacted_frames",
+    "tests.test_hia_agent_native_machine_choices.CompactFrameChoicesTests.test_explicit_layout_changes_bytes_preserves_observations_and_core_anchor",
+    "tests.test_hia_agent_native_machine_choices.CompactFrameChoicesTests.test_one_plan_receipt_cannot_authorize_different_layout",
+    "tests.test_hia_agent_native_machine_choices.CompactFrameChoicesTests.test_plan_with_duplicate_missing_unknown_blocks_and_machine_bytes_is_refused",
     "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_explicit_layout_changes_bytes_preserves_observations_and_core_anchor",
     "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_one_plan_receipt_cannot_authorize_different_layout",
     "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_plan_with_duplicate_missing_unknown_blocks_and_machine_bytes_is_refused",
@@ -223,7 +243,7 @@ def main():
         'public_control_mode_count': 27, 'abi_control_mode_count': 28,
         'private_fixture_modes': ['_native_globals'],
         'native_step_unit_index_basis': 'owner.images excludes literal pool; unit_index0 is core_lowering_000; bundle_image_index is unit_index+1; complete bundle index0 is core_lowering_pool.',
-        'component_denominator': 13, 'original_machine_denominator': 52,
+        'component_denominator': 14, 'original_machine_denominator': 56,
         'original_core_denominator': 55, 'original_methods_modified': False,
         'hosted_primitive_kinds': 18, 'Emitter_control_still_hosted': True,
         'default_activated': False, 'whole_native_claimed': False,
@@ -352,8 +372,8 @@ def main():
                                       for p, raw in inputs])
         with patch.object(NativeCoreLowering, 'invoke', invoke), patch.object(LoweringSession, 'step', step):
             for label, modules, count, expected_ids, guard_reference in (
-                ('component', COMPONENT_MODULES, 13, None, False),
-                ('original-machine', ORIGINAL_MODULES, 52, ORIGINAL_IDS, True),
+                ('component', COMPONENT_MODULES, 14, COMPONENT_IDS, False),
+                ('original-machine', ORIGINAL_MODULES, 56, ORIGINAL_IDS, True),
                 ('original-core', CORE_MODULES, 55, CORE_IDS, True)):
                 if label not in expected_groups:
                     continue

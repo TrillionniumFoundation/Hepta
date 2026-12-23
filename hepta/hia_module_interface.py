@@ -491,26 +491,22 @@ def check_module_workspace_receipt(workspace, canonical, graph, report, *, targe
     return legacy_raw
 
 
-def build_module_workspace(workspace, output, *, native, target, kind="object",
-                           linker="ld", timeout_seconds=60):
-    """Check module contracts, then build that exact Core with the direct backend.
-
-    This hosted API does not change the installed Typed producer's accepted
-    format or operator selection. Native graph and backend implementations
-    remain trusted; an interface receipt is not a machine-refinement proof.
-    """
+def _module_build_deadline(target, kind, timeout_seconds):
     _target(target)
     _require(type(kind) is str and kind in {"object", "shared"}, "object or shared output required")
     _require(type(timeout_seconds) in (int, float) and math.isfinite(timeout_seconds)
              and 0 < timeout_seconds <= 300, "build timeout must be in (0,300] seconds")
-    started = time.monotonic()
-    checked, interfaces = link_module_workspace(workspace, native=native, target=target)
-    remaining = timeout_seconds - (time.monotonic() - started)
+    return time.monotonic() + timeout_seconds
+
+
+def _build_linked_module(checked, interfaces, output, *, target, kind, linker, deadline):
+    """Emit an already admitted snapshot without resolving its imports again."""
+    remaining = deadline - time.monotonic()
     _require(remaining > 0, "build deadline exhausted after interface validation")
     from .hia_program_native import emit_program_machine, compile_program_machine
     image = emit_program_machine(checked, target=target)
     _require(image.core_sha256 == checked.sha256, "direct emitter received another Core")
-    remaining = timeout_seconds - (time.monotonic() - started)
+    remaining = deadline - time.monotonic()
     _require(remaining > 0, "build deadline exhausted after direct emission")
     built = compile_program_machine(image, program=checked, output=output, kind=kind,
                                     linker=linker, timeout_seconds=remaining)
@@ -526,3 +522,17 @@ def build_module_workspace(workspace, output, *, native, target, kind="object",
                        "direct_machine_code": True, "llvm_codegen_used": False,
                        "fallback_used": False, "backend_refinement_proved": False,
                        "generated_program_executed": False, "MCP_available": False}}
+
+
+def build_module_workspace(workspace, output, *, native, target, kind="object",
+                           linker="ld", timeout_seconds=60):
+    """Check module contracts, then build that exact Core with the direct backend.
+
+    This hosted API does not change the installed Typed producer's accepted
+    format or operator selection. Native graph and backend implementations
+    remain trusted; an interface receipt is not a machine-refinement proof.
+    """
+    deadline = _module_build_deadline(target, kind, timeout_seconds)
+    checked, interfaces = link_module_workspace(workspace, native=native, target=target)
+    return _build_linked_module(checked, interfaces, output, target=target, kind=kind,
+                                linker=linker, deadline=deadline)

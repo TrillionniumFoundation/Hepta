@@ -708,9 +708,9 @@ class CoreCompositionSourceGraphV2Tests(unittest.TestCase):
         declaration = policy.module_native_core_source_count_contract(policy.SOURCE_COUNT_V2)
         row = next(row for row in current_module_profiles()
                    if row["producer_module"] == "hia_module_compiler_v9_core_producer")
-        flags = ["--source-count-contract", policy.SOURCE_COUNT_V2]
+        flags = ["--source-count-contract", policy.SOURCE_COUNT_V3]
         self.assertEqual(row["current_native_core_build_arguments"], flags)
-        self.assertEqual(row["current_native_core_build_source_count_contract"], policy.SOURCE_COUNT_V2)
+        self.assertEqual(row["current_native_core_build_source_count_contract"], policy.SOURCE_COUNT_V3)
         self.assertEqual(row["native_core_source_count_contracts"][1], declaration)
         support = validate_contract()["native_core_composition_source_counts"]
         self.assertEqual(support["current_build_arguments"], flags)
@@ -837,6 +837,462 @@ class CoreCompositionSourceGraphV2Tests(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         self.assertEqual(ast.dump(calls[0], include_attributes=False),
                          ast.dump(calls[1], include_attributes=False))
+
+
+
+class CoreCompositionSourceInventoryTests(unittest.TestCase):
+    """Upstream complete-inventory controls under the explicit v3 contract."""
+
+    @contextmanager
+    def inventory_fixture(self, count):
+        from tools.hia_selfhost_contract import CONTRACT_PATH
+        self.assertGreaterEqual(count, 3)
+        core_raw = (policy.ROOT / policy.CORE_SOURCE).read_bytes()
+        self.assertEqual(policy.digest(core_raw), policy.CORE_SOURCE_SHA)
+        names = [policy.CORE_SOURCE, *(
+            'test-only-inventory/source-' + str(index).zfill(4) + '.py'
+            for index in range(count - 2))]
+        raw_by_name = {name: core_raw if name == policy.CORE_SOURCE else b'x'
+                       for name in names}
+        cold = {name: policy.digest(raw) for name, raw in raw_by_name.items()}
+        contract = {'fixture_only': True, 'source_identity': {'files': cold}}
+        raw_by_name[CONTRACT_PATH] = policy.canonical(contract)
+        expected = {name: policy.digest(raw) for name, raw in raw_by_name.items()}
+        module_names = tuple(sorted((CONTRACT_PATH, policy.CORE_SOURCE,
+                                    'test-only-inventory/source-0000.py')))
+        captures = {policy.ROOT / name: SimpleNamespace(
+            path=policy.ROOT / name, raw=raw, test_physical_identity=1)
+            for name, raw in raw_by_name.items()}
+        self.snapshot_contract, self.module_names = contract, module_names
+
+        def read(path, limit):
+            self.assertEqual(limit, policy.SOURCE_FILE_LIMIT)
+            return captures[path]
+
+        with (patch('tools.hia_selfhost_contract.validated_snapshot',
+                    return_value=(contract, expected)),
+              patch.object(policy.module, 'source_paths', return_value=module_names),
+              patch.object(policy.module, '_read', side_effect=read) as reader,
+              patch.object(policy.core.NativeCoreAdmission, '__init__',
+                           side_effect=AssertionError('source capture cannot map an image'))):
+            yield expected, captures, reader
+
+    def capture(self):
+        return policy.capture_sources(source_count_contract=policy.SOURCE_COUNT_V3)
+
+    def test_current_complete_inventory_captures_every_original_cold_source(self):
+        from tools.build_hia_json_preflight import current_sources
+        from tools.hia_selfhost_contract import CONTRACT_PATH, validated_snapshot
+        contract, expected = validated_snapshot()
+        self.assertEqual(current_sources(), expected)
+        names = policy.module.source_paths()
+        with (patch('tools.hia_selfhost_contract.validated_snapshot',
+                    return_value=(contract, expected)) as snapshot,
+              patch.object(policy.core.NativeCoreAdmission, '__init__',
+                           side_effect=AssertionError('source capture cannot map an image'))):
+            raw, captures = self.capture()
+        snapshot.assert_called_once_with()
+        actual = policy.module._decode(raw)
+        self.assertEqual(actual['schema'], policy.SOURCE_MAP_SCHEMA_V3)
+        self.assertEqual(actual['files'], {
+            item.path.relative_to(policy.ROOT).as_posix(): {
+                'bytes': len(item.raw), 'sha256': policy.digest(item.raw)}
+            for item in captures})
+        self.assertEqual({name: row['sha256'] for name, row in actual['files'].items()}, expected)
+        self.assertLessEqual(len(expected), policy.MAX_CORE_SOURCE_FILES)
+        self.assertLessEqual(len(raw), policy.LIMIT)
+        self.assertEqual(policy.module.MAX_SOURCE_FILES, 2048)
+        self.assertEqual((policy.LIMIT, policy.SOURCE_FILE_LIMIT), (1 << 20, 4 << 20))
+        declaration = policy.module_native_core_source_count_contract(policy.SOURCE_COUNT_V3)
+        self.assertEqual(actual['source_count_contract'], declaration)
+        cold = contract['source_identity']['files']
+        domains = actual['source_domains']
+        self.assertEqual(set(expected), set(cold) | {CONTRACT_PATH})
+        self.assertNotIn(CONTRACT_PATH, cold)
+        self.assertEqual(domains['cold'], {'members': sorted(cold), 'files': len(cold),
+            'bytes': sum(actual['files'][name]['bytes'] for name in cold)})
+        self.assertEqual(domains['module'], {'members': list(names), 'files': len(names),
+            'bytes': sum(actual['files'][name]['bytes'] for name in names)})
+        self.assertEqual(domains['generated_contract'],
+            {'path': CONTRACT_PATH, **actual['files'][CONTRACT_PATH]})
+        self.assertEqual(domains['complete_capture'], {'files': len(expected),
+            'bytes': sum(len(item.raw) for item in captures)})
+
+    def test_composition_accepts_its_explicit_boundary_without_changing_module_capacity(self):
+        self.assertEqual(policy.MAX_CORE_SOURCE_FILES, 4096)
+        self.assertGreater(policy.MAX_CORE_SOURCE_FILES, policy.module.MAX_SOURCE_FILES)
+        with self.inventory_fixture(policy.MAX_CORE_SOURCE_FILES) as (expected, _captures, reader):
+            raw, captures = self.capture()
+        self.assertEqual(len(captures), policy.MAX_CORE_SOURCE_FILES)
+        value = policy.module._decode(raw)
+        self.assertEqual(set(value['files']), set(expected))
+        self.assertEqual(value['source_domains']['complete_capture']['files'], 4096)
+        self.assertEqual(value['source_domains']['cold']['files'], 4095)
+        self.assertEqual(reader.call_count, 2 * policy.MAX_CORE_SOURCE_FILES)
+        self.assertLessEqual(len(raw), policy.LIMIT)
+        self.assertEqual(policy.module.MAX_SOURCE_FILES, 2048)
+
+    def test_composition_overflow_is_refused_before_source_reads(self):
+        with self.inventory_fixture(policy.MAX_CORE_SOURCE_FILES + 1) as (_expected, _captures, reader):
+            with self.assertRaisesRegex(policy.SelfhostBuildRejected, 'complete current compiler and Core'):
+                self.capture()
+            reader.assert_not_called()
+
+    def test_missing_core_and_module_members_are_refused_before_source_reads(self):
+        for removed in (policy.CORE_SOURCE, 'test-only-inventory/source-0000.py'):
+            with self.subTest(removed=removed), self.inventory_fixture(3) as (expected, _captures, reader):
+                del expected[removed]
+                with self.assertRaisesRegex(policy.SelfhostBuildRejected, 'complete current compiler and Core'):
+                    self.capture()
+                reader.assert_not_called()
+
+    def test_changed_source_digest_is_still_refused(self):
+        with self.inventory_fixture(3) as (expected, _captures, _reader):
+            name = 'test-only-inventory/source-0000.py'
+            expected[name] = self.snapshot_contract['source_identity']['files'][name] = '0' * 64
+            with self.assertRaisesRegex(policy.SelfhostBuildRejected, 'current composition source differs'):
+                self.capture()
+
+    def test_same_bytes_with_changed_capture_identity_are_still_refused(self):
+        with self.inventory_fixture(3) as (_expected, captures, reader):
+            first = reader.side_effect
+            calls = 0
+
+            def changed_read(path, limit):
+                nonlocal calls
+                calls += 1
+                value = first(path, limit)
+                if calls > len(captures):
+                    return SimpleNamespace(path=value.path, raw=value.raw, test_physical_identity=2)
+                return value
+            reader.side_effect = changed_read
+            with self.assertRaisesRegex(policy.SelfhostBuildRejected, 'composition source changed during capture'):
+                self.capture()
+
+    def test_existing_serialized_map_byte_bound_is_still_enforced(self):
+        from tools.hia_selfhost_contract import CONTRACT_PATH
+        with self.inventory_fixture(3) as (expected, captures, reader):
+            old = 'test-only-inventory/source-0000.py'
+            name = 'test-only-inventory/' + 'x' * policy.LIMIT
+            expected[name] = expected.pop(old)
+            cold = self.snapshot_contract['source_identity']['files']
+            cold[name] = cold.pop(old)
+            item = captures.pop(policy.ROOT / old)
+            item.path = policy.ROOT / name
+            captures[item.path] = item
+            with patch.object(policy.module, 'source_paths',
+                              return_value=tuple(sorted((CONTRACT_PATH, policy.CORE_SOURCE, name)))):
+                with self.assertRaisesRegex(policy.SelfhostBuildRejected, 'source map exceeds its original bound'):
+                    self.capture()
+                reader.assert_not_called()
+
+
+class CoreCompositionSourceGraphV3Tests(unittest.TestCase):
+    def fixture(self, count):
+        return CoreCompositionSourceInventoryTests().inventory_fixture(count)
+
+    def test_v2_capture_and_graph_keep_their_exact_retained_source(self):
+        for function, pin in (
+                (policy._capture_sources_v2, '8b26106a79b603ceeb8d69d05a126036a028b33781491f2d0ab58e576d0d8aae'),
+                (policy._source_graph_v2, '8d57340e6411976246816eaf2d2ee05c1fc9f342f5a14a097e576df3e8f1b51a')):
+            with self.subTest(function=function.__name__):
+                self.assertEqual(policy.digest(inspect.getsource(function).encode()), pin)
+
+    def test_retained_v2_still_accepts_a_short_full_map_above_v3_count(self):
+        with self.fixture(4097) as (expected, _captures, reader):
+            raw, captures = policy.capture_sources(source_count_contract=policy.SOURCE_COUNT_V2)
+            self.assertEqual(set(policy.module._decode(raw)['files']), set(expected))
+            self.assertEqual(len(captures), 4097)
+            self.assertLessEqual(len(raw), policy.LIMIT)
+            self.assertEqual(reader.call_count, 8194)
+            reader.reset_mock()
+            with self.assertRaisesRegex(policy.SelfhostBuildRejected, 'complete current compiler and Core'):
+                policy.capture_sources(source_count_contract=policy.SOURCE_COUNT_V3)
+            reader.assert_not_called()
+
+    def test_v3_preserves_the_exact_2048_module_member_bound(self):
+        from tools.hia_selfhost_contract import CONTRACT_PATH
+        for count in (2048, 2049):
+            with self.subTest(module_count=count), self.fixture(4096) as (expected, _captures, reader):
+                names = {CONTRACT_PATH, policy.CORE_SOURCE}
+                for name in sorted(expected):
+                    if len(names) == count:
+                        break
+                    names.add(name)
+                self.assertEqual(len(names), count)
+                with patch.object(policy.module, 'source_paths', return_value=tuple(sorted(names))):
+                    if count == 2048:
+                        raw, captures = policy.capture_sources(source_count_contract=policy.SOURCE_COUNT_V3)
+                        value = policy.module._decode(raw)
+                        self.assertEqual(value['source_domains']['module']['files'], 2048)
+                        self.assertEqual(value['source_domains']['complete_capture']['files'], 4096)
+                        self.assertEqual(set(value['files']), set(expected))
+                        self.assertEqual(len(captures), 4096)
+                    else:
+                        with self.assertRaises(policy.SelfhostBuildRejected):
+                            policy.capture_sources(source_count_contract=policy.SOURCE_COUNT_V3)
+                        reader.assert_not_called()
+
+    def test_v3_rejects_ambiguous_or_incomplete_snapshot_domains_before_capture(self):
+        from tools.hia_selfhost_contract import CONTRACT_PATH
+        mutations = ('support-in-cold', 'missing-support', 'extra-file', 'different-shared-pin',
+                     'non-digest-support', 'duplicate-module', 'unsorted-module',
+                     'foreign-module', 'module-without-support')
+        for mutation in mutations:
+            fixture = CoreCompositionSourceInventoryTests()
+            with self.subTest(mutation=mutation), fixture.inventory_fixture(4) as (expected, _caps, reader):
+                contract = deepcopy(fixture.snapshot_contract)
+                changed = dict(expected)
+                names = fixture.module_names
+                if mutation == 'support-in-cold':
+                    contract['source_identity']['files'][CONTRACT_PATH] = changed[CONTRACT_PATH]
+                elif mutation == 'missing-support':
+                    del changed[CONTRACT_PATH]
+                elif mutation == 'extra-file':
+                    changed['foreign.py'] = '1' * 64
+                elif mutation == 'different-shared-pin':
+                    changed[policy.CORE_SOURCE] = '0' * 64
+                elif mutation == 'non-digest-support':
+                    changed[CONTRACT_PATH] = True
+                elif mutation == 'duplicate-module':
+                    names = tuple(sorted((*names, names[0])))
+                elif mutation == 'unsorted-module':
+                    names = names[::-1]
+                elif mutation == 'foreign-module':
+                    names = tuple(sorted((*names, 'foreign.py')))
+                else:
+                    names = tuple(name for name in names if name != CONTRACT_PATH)
+                with (patch('tools.hia_selfhost_contract.validated_snapshot', return_value=(contract, changed)),
+                      patch.object(policy.module, 'source_paths', return_value=names)):
+                    with self.assertRaises(policy.SelfhostBuildRejected):
+                        policy.capture_sources(source_count_contract=policy.SOURCE_COUNT_V3)
+                    reader.assert_not_called()
+
+    def test_v3_rechecks_module_members_after_complete_source_capture(self):
+        fixture = CoreCompositionSourceInventoryTests()
+        with fixture.inventory_fixture(4) as (_expected, _caps, _reader):
+            with patch.object(policy.module, 'source_paths',
+                              side_effect=(fixture.module_names, fixture.module_names[:-1])):
+                with self.assertRaisesRegex(policy.SelfhostBuildRejected, 'source members changed during capture'):
+                    policy.capture_sources(source_count_contract=policy.SOURCE_COUNT_V3)
+
+    def test_all_three_manifest_versions_and_declarations_are_closed(self):
+        versions = (policy.SOURCE_COUNT_V1, policy.SOURCE_COUNT_V2, policy.SOURCE_COUNT_V3)
+        values = [policy.composition_manifest_value('1' * 64, {}, source_count_contract=version)
+                  for version in versions]
+        for version, value in zip(versions, values):
+            self.assertEqual(policy.source_count_contract_for_manifest(value), version)
+        cases = []
+        for i, value in enumerate(values):
+            for j, other in enumerate(values):
+                if i == j:
+                    continue
+                for field in ('schema', 'profile'):
+                    changed = deepcopy(value)
+                    changed[field] = other[field]
+                    cases.append(changed)
+                changed = deepcopy(value)
+                if 'source_count_contract' in other:
+                    changed['source_count_contract'] = deepcopy(other['source_count_contract'])
+                else:
+                    changed.pop('source_count_contract', None)
+                cases.append(changed)
+        v3 = values[2]
+        for field, original in v3['source_count_contract'].items():
+            changed = deepcopy(v3)
+            changed['source_count_contract'][field] = (
+                not original if type(original) is bool else
+                original + 1 if type(original) is int else original + '-foreign')
+            cases.append(changed)
+            changed = deepcopy(v3)
+            del changed['source_count_contract'][field]
+            cases.append(changed)
+        changed = deepcopy(v3)
+        changed['source_count_contract']['foreign'] = True
+        cases.append(changed)
+        for changed in cases:
+            with self.subTest(value=changed), patch.object(policy.module, 'ModuleV9Selection',
+                    side_effect=AssertionError('header controls cannot map an image')):
+                with self.assertRaises(policy.SelfhostBuildRejected):
+                    policy.source_count_contract_for_manifest(changed)
+
+    def test_v3_identity_scope_and_schema_bind_only_the_explicit_contract(self):
+        fixture = CoreDescriptionIdentityTests(
+            methodName='test_description_preserves_public_identities_without_mutable_aliases')
+        with fixture.metadata_fixture() as (producer, _child, _base, _description):
+            legacy = producer.composition.identity()
+            value = producer.composition.value
+            value.update(schema=policy.SCHEMA_V3, profile=policy.PROFILE_V3,
+                source_count_contract=policy.module_native_core_source_count_contract(policy.SOURCE_COUNT_V3))
+            producer.composition._preimage = policy.canonical({
+                'manifest': value, 'core': producer.composition.core_manifest})
+            current = producer.composition.identity()
+            self.assertEqual(current['schema'], policy.SCHEMA_V3)
+            self.assertEqual(current['profile'], policy.PROFILE_V3)
+            self.assertEqual(current['source_count_contract'], value['source_count_contract'])
+            self.assertEqual(current['scope']['source_count_contract'], value['source_count_contract'])
+            self.assertEqual({key: val for key, val in current['scope'].items()
+                              if key != 'source_count_contract'}, legacy['scope'])
+            self.assertFalse(current['scope']['execution_authority'])
+            self.assertFalse(current['scope']['full_cold_qualification_passed'])
+            self.assertEqual(policy.source_count_schemas(policy.SOURCE_COUNT_V3),
+                (policy.SCHEMA_V3, policy.PROFILE_V3, policy.SOURCE_MAP_SCHEMA_V3, policy.BUILD_SCHEMA_V3))
+
+    def test_v3_cli_choices_keep_default_v1_and_original_owner_arguments(self):
+        for filename, function in (('build_core_profile.py', 'build'), ('run_core_controls.py', 'run')):
+            path = policy.ROOT / 'experiments/hia_compiler_modules_v9_worker' / filename
+            tree = ast.parse(path.read_text())
+            parser_call = next(node for node in ast.walk(tree) if isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute) and node.func.attr == 'add_argument'
+                and node.args and isinstance(node.args[0], ast.Constant)
+                and node.args[0].value == '--source-count-contract')
+            self.assertEqual(ast.unparse(next(item.value for item in parser_call.keywords
+                                              if item.arg == 'default')), 'policy.SOURCE_COUNT_V1')
+            choices = next(item.value for item in parser_call.keywords if item.arg == 'choices')
+            self.assertEqual([ast.unparse(item) for item in choices.elts],
+                ['policy.SOURCE_COUNT_V1', 'policy.SOURCE_COUNT_V2', 'policy.SOURCE_COUNT_V3'])
+            owned = [node for node in ast.walk(tree) if isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Name) and node.func.id == 'run_owned']
+            self.assertEqual(len(owned), 1)
+            command = owned[0].args[0].elts
+            index = next(i for i, item in enumerate(command) if isinstance(item, ast.Constant)
+                         and item.value == '--source-count-contract')
+            self.assertEqual(ast.unparse(command[index + 1]), 'args.source_count_contract')
+            self.assertEqual(next(item.value.value for item in owned[0].keywords
+                                  if item.arg == 'qualification_seconds'), 20)
+            spec = importlib.util.spec_from_file_location('v3_source_only_' + function, path)
+            loaded = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(loaded)
+            with self.fixture(4) as (expected, _captures, _reader):
+                with patch.object(loaded, 'checkout_identity', return_value={'fixture_only': True}) as checkout:
+                    identity, raw, captures = loaded.source_identity('1' * 40,
+                        source_count_contract=policy.SOURCE_COUNT_V3)
+                self.assertEqual(identity, {'fixture_only': True})
+                self.assertEqual(checkout.call_args.kwargs['required_sources'],
+                                 policy.module._decode(raw)['files'])
+                self.assertEqual(len(captures), len(expected))
+
+    def test_v3_controls_refuse_a_different_manifest_before_case_or_identity(self):
+        path = policy.ROOT / 'experiments/hia_compiler_modules_v9_worker/run_core_controls.py'
+        spec = importlib.util.spec_from_file_location('v3_controls_selection_only', path)
+        controls = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(controls)
+        for manifest_version, requested in (
+                (policy.SOURCE_COUNT_V3, policy.SOURCE_COUNT_V1),
+                (policy.SOURCE_COUNT_V3, policy.SOURCE_COUNT_V2),
+                (policy.SOURCE_COUNT_V1, policy.SOURCE_COUNT_V3),
+                (policy.SOURCE_COUNT_V2, policy.SOURCE_COUNT_V3)):
+            value = policy.composition_manifest_value('1' * 64, {}, source_count_contract=manifest_version)
+            args = SimpleNamespace(expected_head='1' * 40, source_count_contract=requested,
+                native_case='words', manifest=Path('/inert/source-control-only.json'),
+                manifest_sha256='2' * 64)
+            with (self.subTest(manifest=manifest_version, requested=requested),
+                  patch.object(controls, 'source_identity', return_value=({}, b'{}', ())),
+                  patch.object(controls, 'sys', SimpleNamespace(
+                      flags=SimpleNamespace(isolated=1), dont_write_bytecode=True)),
+                  patch.object(policy, 'module_compiler_v9_core_scope') as scope,
+                  patch.object(controls, 'verify_program', side_effect=AssertionError('case executed')) as verify):
+                producer = scope.return_value.__enter__.return_value
+                producer.composition.value = value
+                with self.assertRaisesRegex(policy.SelfhostBuildRejected,
+                                            'source-count contract differs from its manifest'):
+                    controls.native_case(args)
+                verify.assert_not_called()
+                producer.composition.identity.assert_not_called()
+
+    def test_v3_worker_capture_uses_only_its_admitted_manifest_selection(self):
+        path = policy.ROOT / 'experiments/hia_compiler_modules_v9_worker/run_worker_qualification.py'
+        spec = importlib.util.spec_from_file_location('v3_worker_source_only', path)
+        worker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(worker)
+        value = policy.composition_manifest_value('1' * 64, {}, source_count_contract=policy.SOURCE_COUNT_V3)
+        with self.fixture(4) as (expected, _captures, _reader):
+            raw, captures = worker.capture_selected_sources(policy, SimpleNamespace(value=value),
+                native_core=True, generational=False)
+            self.assertEqual(set(policy.module._decode(raw)['files']), set(expected))
+            self.assertEqual(len(captures), len(expected))
+        for field in ('schema', 'profile', 'source_count_contract'):
+            changed = deepcopy(value)
+            if field == 'source_count_contract':
+                changed[field]['complete_capture_maximum_files'] = True
+            else:
+                changed[field] += '-foreign'
+            with self.subTest(field=field), patch.object(policy, 'capture_sources',
+                    side_effect=AssertionError('foreign selection captured sources')) as capture:
+                with self.assertRaises(policy.SelfhostBuildRejected):
+                    worker.capture_selected_sources(policy, SimpleNamespace(value=changed),
+                        native_core=True, generational=False)
+                capture.assert_not_called()
+
+    def test_v3_rebound_map_and_operator_pin_cannot_replace_actual_source_domains(self):
+        with bounded_source_roster_fixture(3):
+            original_raw, _captures = policy.capture_sources(source_count_contract=policy.SOURCE_COUNT_V3)
+            value = policy.module._decode(original_raw)
+
+            class NativeModuleBoundary(Exception):
+                pass
+
+            def package(folder, raw):
+                pins = {}
+                for name in policy.FILES:
+                    body = (raw if name == 'core-source-map.json' else
+                            b'' if name in policy.EMPTY_FILES else b'inert source fixture only\n')
+                    path = folder / name
+                    path.write_bytes(body)
+                    path.chmod(0o600)
+                    pins[name] = {'bytes': len(body), 'sha256': policy.digest(body)}
+                manifest = policy.composition_manifest_value(policy.digest(raw), pins,
+                    source_count_contract=policy.SOURCE_COUNT_V3)
+                raw_manifest = policy.canonical(manifest)
+                path = folder / 'module-core-manifest.json'
+                path.write_bytes(raw_manifest)
+                path.chmod(0o600)
+                return path, policy.digest(raw_manifest)
+
+            with tempfile.TemporaryDirectory() as directory:
+                folder = Path(directory)
+                path, pin = package(folder, original_raw)
+                with patch.object(policy.module, 'ModuleV9Selection', side_effect=NativeModuleBoundary) as boundary:
+                    with self.assertRaises(NativeModuleBoundary):
+                        policy.ModuleV9CoreSelection(path, pin)
+                    boundary.assert_called_once()
+                for key in ('module', 'cold', 'complete_capture', 'generated_contract'):
+                    changed = deepcopy(value)
+                    field = 'sha256' if key == 'generated_contract' else 'files'
+                    changed['source_domains'][key][field] = (
+                        '0' * 64 if field == 'sha256' else changed['source_domains'][key][field] + 1)
+                    path, pin = package(folder, policy.canonical(changed))
+                    with self.subTest(domain=key), patch.object(policy.module, 'ModuleV9Selection',
+                            side_effect=AssertionError('foreign map reached native admission')) as boundary:
+                        with self.assertRaisesRegex(policy.SelfhostBuildRejected,
+                                                    'complete Core composition source closure differs'):
+                            policy.ModuleV9CoreSelection(path, pin)
+                        boundary.assert_not_called()
+
+
+
+    def test_v3_registry_current_is_explicit_and_retained_declarations_keep_their_bounds(self):
+        from hepta.hia_current_module_sources import current_module_profiles
+        row = next(row for row in current_module_profiles()
+                   if row['producer_module'] == 'hia_module_compiler_v9_core_producer')
+        versions = (policy.SOURCE_COUNT_V1, policy.SOURCE_COUNT_V2, policy.SOURCE_COUNT_V3)
+        declarations = [policy.module_native_core_source_count_contract(version) for version in versions]
+        self.assertEqual(row['native_core_source_count_contracts'], declarations)
+        self.assertEqual(row['current_native_core_build_source_count_contract'], policy.SOURCE_COUNT_V3)
+        self.assertEqual(row['current_native_core_build_arguments'],
+                         ['--source-count-contract', policy.SOURCE_COUNT_V3])
+        self.assertEqual(declarations[0]['cold_maximum_files'], 2048)
+        self.assertTrue(declarations[0]['generated_contract_outside_cold_member_count'])
+        self.assertEqual(declarations[1]['cold_bound'], 'complete_single_source_map_bytes')
+        self.assertNotIn('complete_capture_maximum_files', declarations[1])
+        self.assertEqual(declarations[2]['complete_capture_maximum_files'], 4096)
+        self.assertTrue(declarations[2]['generated_contract_included_in_complete_capture_count'])
+        for declaration in declarations:
+            self.assertEqual(declaration['module_maximum_files'], 2048)
+            self.assertEqual(declaration['maximum_source_map_bytes'], 1 << 20)
+            self.assertEqual(declaration['maximum_source_file_bytes'], 4 << 20)
+            self.assertEqual(declaration['generated_contract_files'], 1)
+            self.assertFalse(declaration['source_declaration_is_qualification'])
 
 
 if __name__ == '__main__':

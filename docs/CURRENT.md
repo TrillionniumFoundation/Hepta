@@ -1,5 +1,49 @@
 # HIA: current implementation and acceptance
 
+## Language and contract integration — 2026-12-23
+
+Current source adds an explicit `hia_describe.observation_key`: identical retries
+retain the original observation, new keys request a new observation, and changed
+arguments under the same key conflict. The hosted service and HIA journal keep
+this namespace separate from effectful request keys. Runtime retains the prior
+catalog for original-owner recovery; a discovery result still needs its returned
+installation identities checked against the intended source pair.
+
+[Local module packages](HIA_MODULE_PACKAGES.md) now bind declared v1/v2 assembly
+or Core files, typed interfaces and their linked Core in a deterministic lock.
+The existing native graph resolves imports, complete Core admission is retained,
+and the package API/CLI produces actual direct objects and shared libraries.
+The filesystem/syntax adapter is hosted and does not grant a new MCP import
+format or select an executable graph on behalf of the operator.
+
+[Explicit machine-plan v5](HIA_AGENT_MACHINE_PLANS.md) removes unused stack slots
+only for independently checked register-assigned scalars. Auxiliary staging,
+callee saves, stack probing and ABI alignment remain in the frame. Default and
+v1-v4 object bytes are preserved; smaller frames do not establish a timing win.
+
+Package refusals now follow checked workspace origins to original module files,
+with UTF-8 byte offsets, Unicode columns, CRLF and related borrow locations from
+the same parse. Core JSON retains structural paths. The package guide is shipped
+and exposed through ordinary Agent discovery.
+
+The first integration pair is Hepta `e0e9ee7109d73a438ac5d7e6865546dadefe2041`
+and Runtime `7dc805529577451f5fee190e068b6e9a7e3151ee`. That Hepta source
+completed fresh source-only cold replay in 66.33 seconds under the unchanged
+180-second limit: eleven checks passed and three generation hashes agreed.
+The native machine-plan, Core-lowering and journal owners passed 28 tests with
+no skips. Joint native-plan/native-lowering selection matched 462 calls across
+nine functions against the independent Core VM. The paired Runtime passed 170
+source-contract tests and actual default Worker identity observation. The
+subsequent module diagnostics and CI wiring passed 93 strict tests.
+
+The observations above belong to the exact source pair named there. Later
+revisions require their own source pair, cold report and execution evidence.
+Acceptance joins installed package resources, current-source cold and
+keyed-discovery/restart through actual Rust MCP. Full Rust, native platform and
+MCP outcomes remain separate recorded gates. Further work includes loaded-address
+source maps, broader nominal/target domains, complete native service ownership
+and measured NDU net benefit. Historical evidence below retains its source pins.
+
 ## Integrated source and remaining migration — 2026-12-22
 
 The current integration joins the complete module-compiler development with the
@@ -194,9 +238,12 @@ counterexample. Compile-only acceptance and executed-target acceptance remain
 distinct states.
 
 The existing [Typed workspace Agent profile](HIA_AGENT_TYPED_WORKSPACE_ELF_V1.md)
-already accepts `core-workspace-json.v1` under an explicit three-owner operator
-selection and produces an unexecuted ELF through the ordinary service/worker.
-Its installed API and worker paths are exercised in the exact-main CI job.
+accepts `core-workspace-json.v1` and explicit `module-workspace-json.v1` under
+an explicit three-owner operator selection. The declared module form checks exact
+interfaces and uses the same selected native graph; it retains the original wrapper
+and deterministic legacy workspace projection separately. The ordinary service/worker
+produces an unexecuted ELF; the installed API and worker paths have explicit gates
+in the exact-main CI job.
 This finite scalar-module profile is distinct from the complete v5 compiler
 workspace: it requires a zero-argument scalar public entry and enables neither
 evaluation/adoption/slot use nor a final-machine proof.

@@ -147,3 +147,47 @@ These APIs do not extend nominal cross-module linking, target ABI support,
 package resolution or MCP producer formats. The existing module interfaces
 continue to require explicit primitive Core. Mapping documents grant neither
 Core admission nor execution authority.
+
+## Explicit composite providers inside a primitive module workspace
+
+The separate opt-in API
+`hepta.hia_core_api.emit_composite_module_workspace_machine_with_map` accepts
+the unchanged typed workspace plus `composite_sources={module_index: original_json}`.
+An index names the actual module array occurrence, not a namespace lookup.
+Each selected provider must be closed and its actual admitted composite
+expansion must equal that workspace module's complete `schema`, `module` and
+`functions` projection. Original foreign ABI exports are retained in the map
+and remain separate from module-visible exports. Open composite imports and
+nominal cross-module types are not introduced.
+
+The API runs the existing native graph once and captures one actual object
+emission. It joins the complete expansion inventory to the same native
+materialization's module paths, then to generated and canonical assembly spans
+and actual object ranges. Generated function names are never decoded. The
+original primitive module map is retained unchanged as `module_object_map`;
+unselected primitive modules keep their original structural paths there.
+The new sidecar schema is `hepta.hia.composite-module-object-source-map.v1`.
+
+`locate_composite_module_object_instruction(workspace, object_bytes,
+module_index, source_path, composite_sources=..., native=..., target=...)`
+rebuilds and checks the complete supplied object before returning all direct
+primitive ranges for that original operation. Shared helper operations are
+returned separately as `related_nodes`; they remain synthetic, have no primary
+source path, and keep every triggering source occurrence. Erased and zero-byte
+operations still have no invented location.
+
+Workspace bytes, each original composite input, admitted primitive projection,
+native graph input/result, linked Core, normalization provenance, machine plan
+and object bytes retain separate checked identities. The existing normalization
+parser maps are rechecked against the same generated text without another
+workspace resolution or object emission. Composite input totals and the sidecar
+remain bounded by the existing workspace byte limit. A wrong module index,
+different primitive projection, unsupported owner without origin events,
+incomplete observation, changed object or inconsistent normalization refuses.
+
+`tests/test_hia_composite_module_source_map.py` covers the actual imported
+provider path, one-to-many enum expansion, shared helpers, original resource
+corpora, module/machine order, original and canonical spans, CRLF and Unicode
+identity, changed inputs and object bytes, and refusal before native entry.
+These are object-source observations, not loaded addresses, execution authority,
+backend refinement proofs, a new MCP format or a new package/ABI contract.

@@ -27,6 +27,10 @@ import traceback
 
 FIXTURE_PATH = 'tests/hia_native_helper_mcp_integration.py'
 OBSERVER_PATH = 'experiments/hia_compiler_modules_v9_worker/run_mcp_qualification.py'
+CATALOG_SCHEMA = 'hepta.hia.agent-native-tool-catalog.v1'
+CATALOG_TOOLS = frozenset(('hia_describe', 'hia_artifact', 'hia_read', 'hia_context',
+    'hia_inspect', 'hia_candidate', 'hia_verify', 'hia_emit', 'hia_evaluate',
+    'hia_adopt', 'hia_rollback', 'hia_slot_status'))
 PROFILE = 'module-built-classic-v9-object-development-v1'
 NATIVE_CORE_PROFILE = 'module-built-classic-v9-native-core-object-development-v1'
 GENERATION_PROFILE = 'module-built-classic-v9-generational-object-development-v1'
@@ -48,6 +52,69 @@ PRIVATE_LOCAL_ENVIRONMENT = 'private-local-ssh-v1'
 def require(condition, message):
     if not condition:
         raise RuntimeError(message)
+
+
+def checked_wire_catalog(source_bytes, runtime_bytes, installed_sha256):
+    """Bind the selected source catalogs to the actual Worker discovery.
+
+    The caller has already checked both complete source trees against its exact
+    commit arguments. A second historical digest here would strand an otherwise
+    matching source pair whenever its catalog changes. Keep the byte equality,
+    Worker pin and twelve-tool schema family as independent requirements.
+    """
+    require(type(source_bytes) is bytes and source_bytes
+            and type(runtime_bytes) is bytes and source_bytes == runtime_bytes,
+            'wire catalogs differ between the selected source trees')
+    require(type(installed_sha256) is str and re.fullmatch(r'[0-9a-f]{64}', installed_sha256)
+            and sha256(source_bytes).hexdigest() == installed_sha256,
+            'wire catalog differs from the actual Worker installation')
+
+    def unique_members(pairs):
+        result = {}
+        for key, value in pairs:
+            require(key not in result, 'duplicate wire catalog member: ' + key)
+            result[key] = value
+        return result
+
+    def invalid_number(value):
+        raise RuntimeError('non-JSON wire catalog number: ' + value)
+
+    catalog = json.loads(source_bytes, object_pairs_hook=unique_members,
+                         parse_constant=invalid_number)
+    require(type(catalog) is dict and catalog.get('schema') == CATALOG_SCHEMA
+            and type(catalog.get('tools')) is list and len(catalog['tools']) == len(CATALOG_TOOLS),
+            'current twelve-tool wire catalog schema required')
+    names = []
+    for tool in catalog['tools']:
+        require(type(tool) is dict and type(tool.get('name')) is str
+                and type(tool.get('description')) is str and tool['description']
+                and type(tool.get('inputSchema')) is dict
+                and type(tool.get('outputSchema')) is dict,
+                'wire catalog tool definitions require complete input and output schemas')
+        names.append(tool['name'])
+    require(len(set(names)) == len(names) and set(names) == CATALOG_TOOLS,
+            'wire catalog tool names differ from the current default family')
+    return catalog
+
+
+def check_published_hia_schemas(catalog, published_tools):
+    """Require the live Rust MCP projection to retain every selected schema."""
+    require(type(published_tools) is list and all(type(tool) is dict
+            and type(tool.get('name')) is str for tool in published_tools),
+            'actual Rust tools/list must contain named tool objects')
+    hia_tools = [tool for tool in published_tools if tool['name'].startswith('hia_')]
+    names = [tool['name'] for tool in hia_tools]
+    require(len(names) == len(CATALOG_TOOLS) and set(names) == CATALOG_TOOLS,
+            'actual Rust tools/list omitted or duplicated the selected HIA catalog')
+    published = {tool['name']: tool for tool in hia_tools}
+    for tool in catalog['tools']:
+        for field in ('description', 'inputSchema', 'outputSchema'):
+            # Canonical JSON also distinguishes bool/int and int/float schema
+            # values, which Python container equality alone would conflate.
+            expected = json.dumps(tool[field], sort_keys=True, allow_nan=False)
+            actual = json.dumps(published[tool['name']].get(field), sort_keys=True, allow_nan=False)
+            require(actual == expected,
+                    'actual Rust tools/list changed ' + tool['name'] + '.' + field)
 
 
 def load_fixture(runtime_source, expected):
@@ -710,6 +777,29 @@ def main(argv=None):
             report['subjects'][label]['import_result'] = imported
         return candidate, artifact
 
+    def complete_resource_export_refusal(subject_session, document):
+        """Keep the original type control within the subject's frozen context."""
+        borrowed_document = deepcopy(document)
+        borrowed_document['exports'] = ['f0']
+        require(borrowed_document['functions'] == document['functions'],
+                'f0 ABI control changed any complete compiler function body')
+        borrowed_bytes = wire(borrowed_document)
+        borrowed_artifact = capture_source(subject_session, 'complete-borrowed-export', borrowed_bytes)
+        borrowed_arguments = subject_session.arguments(change={
+            'kind': 'import', 'format': 'core-json', 'source': borrowed_artifact})
+        refused = client.call('hia_candidate', borrowed_arguments, expected_status='rejected')
+        require(refused['error']['code'] == 'E_HIA_TYPE'
+                and refused['error']['phase'] == 'core_verification'
+                and refused['error']['message'] == 'E_HIA_TYPE: public exports cannot carry resource descriptors'
+                and 'result' not in refused,
+                'complete f0 export was not refused at the original Core import boundary')
+        keep_worker('complete-borrowed-export-refusal', deepcopy(client.records[-1]))
+        return {
+            'source_artifact': borrowed_artifact, 'source_sha256': sha256(borrowed_bytes).hexdigest(),
+            'all_original_function_bodies_retained': True, 'candidate_created': False,
+            'core_admitted': False, 'emit_attempted': False, 'refusal': refused,
+            'compiler_entry_f0_external_abi_qualified': False}
+
     def emit_subject(label, checked, workload, source_observation, *, original_object_label=None):
         session = Session(client, prefix='current-v9-module-mcp/' + label + '/' + args.expected_hepta_source[:12])
         require(session.manifest['installation'] == pins,
@@ -739,6 +829,11 @@ def main(argv=None):
                 'subject must retain the original default context budget')
         observed['context_creation'] = frozen
         observed['context_budget'] = context_manifest['budget']
+        if label == 'complete':
+            # This independent type refusal needs the original live context.
+            # Full artifact paging below is retained and never renews its budget.
+            observed['borrowed_export_control'] = complete_resource_export_refusal(session, document)
+            report['checks']['complete_f0_resource_export_refused_by_original_core'] = True
         candidate, artifact = capture_candidate(session, label, core_bytes)
         observed.update(candidate=candidate, source_artifact=artifact,
                         original_core_bytes_retained=True)
@@ -957,6 +1052,13 @@ def main(argv=None):
         operator_pins = operator_worker_pins(pins, composition)
         catalog_path = hepta / 'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json'
         catalog_binding.check_installation(pins)
+        catalog_bytes = catalog_path.read_bytes()
+        catalog = checked_wire_catalog(catalog_bytes,
+            (runtime_source / 'src/mcp/hia_tool_catalog.json').read_bytes(), pins['catalog_sha256'])
+        report['wire_catalog'] = {'schema': catalog['schema'], 'bytes': len(catalog_bytes),
+            'sha256': pins['catalog_sha256'], 'tool_count': len(catalog['tools']),
+            'source': 'exact selected Hepta and Runtime source trees plus actual Worker discovery'}
+        report['checks']['exact_current_catalog_and_worker_binding'] = True
         report['installation'] = pins
         if generation is not None:
             report['generation_selection_refusals'] = {}
@@ -996,9 +1098,8 @@ def main(argv=None):
             report['checks']['private_same_user_host_and_resource_properties_observed'] = True
         open_transport(config, 'runtime-config.json')
         report['tools_list'] = transport.list_tools()
-        expected_tools = {tool['name'] for tool in json.loads(catalog_path.read_bytes())['tools']}
-        require(len(expected_tools) == 12 and expected_tools <= {tool['name'] for tool in report['tools_list']},
-                'actual Rust tools/list omitted the unchanged HIA catalog')
+        check_published_hia_schemas(catalog, report['tools_list'])
+        report['checks']['actual_hia_tools_list_matches_source_schemas'] = True
         client = ToolClient(checked_call, catalog_path=catalog_path,
                             journal=lambda event: helper.record(journal, event))
         session = Session(client, prefix='current-v9-module-mcp/' + args.expected_hepta_source[:12])
@@ -1073,30 +1174,6 @@ def main(argv=None):
              'context_helper_vm_steps': context_oracle['steps'], 'workload_is_context_only': True,
              'compiler_entry_f0_exported': False, 'full_compiler_target_execution_claimed': False,
              'generated_object_invocations': 0})
-        complete = subjects['complete']
-        complete_session = complete['session']
-        borrowed_document = deepcopy(complete['checked'].as_dict())
-        borrowed_document['exports'] = ['f0']
-        require(borrowed_document['functions'] == complete_document['functions'],
-                'f0 ABI control changed any complete compiler function body')
-        borrowed_bytes = wire(borrowed_document)
-        borrowed_artifact = capture_source(complete_session, 'complete-borrowed-export', borrowed_bytes)
-        borrowed_arguments = complete_session.arguments(change={
-            'kind': 'import', 'format': 'core-json', 'source': borrowed_artifact})
-        refused = client.call('hia_candidate', borrowed_arguments, expected_status='rejected')
-        require(refused['error']['code'] == 'E_HIA_TYPE'
-                and refused['error']['phase'] == 'core_verification'
-                and refused['error']['message'] == 'E_HIA_TYPE: public exports cannot carry resource descriptors'
-                and 'result' not in refused,
-                'complete f0 export was not refused at the original Core import boundary')
-        keep_worker('complete-borrowed-export-refusal', deepcopy(client.records[-1]))
-        report['subjects']['complete']['borrowed_export_control'] = {
-            'source_artifact': borrowed_artifact, 'source_sha256': sha256(borrowed_bytes).hexdigest(),
-            'all_original_function_bodies_retained': True, 'candidate_created': False,
-            'core_admitted': False, 'emit_attempted': False, 'refusal': refused,
-            'compiler_entry_f0_external_abi_qualified': False}
-        report['checks']['complete_f0_resource_export_refused_by_original_core'] = True
-
         report['checks']['both_complete_original_subjects_use_path_capture'] = True
         original_jobs = helper.job_ids(transport, journal)
         close_transport()

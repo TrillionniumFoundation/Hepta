@@ -134,7 +134,7 @@ Explicit interface schema: hepta.hia.module-interface.v1. Workspace: hepta.hia.m
 
 The same native graph resolves imports. Declared parameter/result types, effects and returned-loan parameter positions are compared with the admitted linked Core. The wrapper deterministically expands to the existing workspace wire.
 
-Targets: x86_64-unknown-linux-gnu. The explicit Core API is available. The operator-selected Typed scalar MCP producer also accepts module-workspace-json.v1 for its explicit primitive-v8 scalar subset and unexecuted ELF output. See HIA_MODULE_INTERFACES.md.
+Targets: x86_64-unknown-linux-gnu. The explicit Core API is available. The explicitly selected `hepta.hia.agent.typed-scalar-workspace-elf.v1` MCP producer accepts `module-workspace-json.v1` for compile-only builds on `x86_64-unknown-linux-gnu`, with at most 64 modules. This availability does not select the producer or grant target execution. See HIA_MODULE_INTERFACES.md.
 
 ### Original module source positions
 
@@ -165,6 +165,12 @@ The mapped SDK uses that same link invocation. Global function, block and value 
 Module operation object locations: hepta.hia_module_source_map.emit_module_workspace_machine_with_map.
 Original module locations are structural paths. Assembly spans name generated canonical text; observed offsets name actual ELF64 ET_REL instruction bytes. See HIA_MODULE_OBJECT_MAP.md.
 
+### Locked local source packages
+
+The explicit `python -m hepta.hia_module_package` entry reads `hepta.hia.module-package.v1` and creates or checks `hepta.hia.module-package-lock.v1`. It accepts core-json, hia-asm.v1, hia-asm.v2 source files, at most 64 modules and 8388608 total input bytes. Every dependency, relative path and interface is explicit. Exact source bytes and the linked Core are pinned; the existing native graph and whole-Core admission run again for each checked build. Filesystem reads remain hosted. There is no network resolution, automatic dependency selection or package-controlled executable selection. This package manifest is not a new MCP import format. See HIA_MODULE_PACKAGES.md.
+
+Package refusal origins use `hepta.hia.module-package-source-origin.v1` through `hepta.hia_module_package_diagnostics.package_diagnostic`. Assembly positions refer to original UTF-8/CRLF source bytes captured by the same parse. Semantic locations require the actual graph/Core workspace origin; messages are not interpreted as locations. Core JSON has structural paths without invented text spans.
+
 ## Composite structural origins
 
 The opt-in actual hosted elaborator records complete function, block, operation and terminator origins, including one-to-many expansions and synthetic helpers. Original locations are JSON paths. Generated canonical assembly can join these origins to observed ELF64 ET_REL instruction bytes. Selected native composite function/outer owners without an origin protocol refuse mapping requests. See HIA_COMPOSITE_ORIGINS.md.
@@ -177,4 +183,4 @@ hia_describe, hia_artifact, hia_read, hia_context, hia_inspect, hia_candidate, h
 
 ## Machine plans
 
-Portable Core contains no physical-register or layout selection. Explicit target-bound machine plans are checked separately. Current x86-64 register plans are not reinterpreted as ARM plans.
+Portable Core contains no physical-register or layout selection. Explicit target-bound machine plans are checked separately. Current x86-64 register plans are not reinterpreted as ARM plans. Explicit machine-plan.v5 removes redundant stack slots for already validated scalar register assignments; it does not infer assignments or add an automatic optimizer. Earlier plan schemas retain their existing stack layout.

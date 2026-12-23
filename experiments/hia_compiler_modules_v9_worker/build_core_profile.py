@@ -177,8 +177,8 @@ if __name__ == "__main__":
     parser.add_argument("--expected-head", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--source-count-contract", default=policy.SOURCE_COUNT_V1,
-        choices=(policy.SOURCE_COUNT_V1, policy.SOURCE_COUNT_V2),
-        help="explicit retained v1 or separate module/cold v2 source-count contract")
+        choices=(policy.SOURCE_COUNT_V1, policy.SOURCE_COUNT_V2, policy.SOURCE_COUNT_V3),
+        help="explicit retained v1/v2 or complete-capture v3 source-count contract")
     parser.add_argument("--child", action="store_true")
     parser.add_argument("--source-map-sha256")
     args = parser.parse_args()

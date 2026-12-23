@@ -1,8 +1,11 @@
 """First-use broker controls do not count a scripted solve as Agent evidence."""
+from contextlib import closing
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
+from hepta.hia_agent_store import AgentRejected, AgentStore
 from tools import qualify_hia_first_use as trial
 from tools.hia_agent_native_qualification import Session, ToolClient, add_program, exhaustive_u8_workload
 
@@ -64,6 +67,130 @@ class FirstUseTests(unittest.TestCase):
             self.assertEqual(failed["status"], "failed")
             self.assertIn("malformed request JSON", failed["failure"]["message"])
             self.assertEqual(len(trial.recorded_events(root)), 2)
+
+    def test_all_describe_sections_capture_real_resources_and_read_literal_examples(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.prepared(folder)
+            catalog = trial.read(root / "public/catalog.json")
+            describe = next(tool for tool in catalog["tools"] if tool["name"] == "hia_describe")
+            sections = describe["inputSchema"]["properties"]["section"]["enum"]
+            self.assertEqual(set(sections), {"manifest", "language", "backend", "examples", "diagnostics", "plans"})
+            for section in sections:
+                with self.subTest(section=section):
+                    outcome = trial.invoke(root, {"method": "tools/call", "params": {
+                        "name": "hia_describe", "arguments": {"section": section}}})
+                    self.assertEqual(outcome["status"], "returned", outcome["failure"])
+                    self.assertEqual(outcome["response"]["status"], "completed")
+                    self.assertTrue(outcome["artifact_sha256"])
+                    self.assertNotIn("0" * 64, outcome["artifact_sha256"])
+            with closing(trial.HIAAgentService(root / "state")) as service:
+                reference = service.resources["verification_examples"]
+                original, _ = service.store.get(reference, kind="discovery")
+                catalog_sha = service.catalog_sha256
+                self.assertEqual((root / "objects" / reference["sha256"]).read_bytes(), original)
+                examples = trial.decode_data(original)
+                self.assertIs(examples["example_references_issued"], False)
+                self.assertIs(examples["execution_authority_granted"], False)
+                self.assertIn(b"unissued-example-candidate", original)
+                catalog_ref = examples["input_schema_resource"]
+                self.assertEqual((root / "objects" / catalog_ref["sha256"]).read_bytes(),
+                                 service.store.get(catalog_ref)[0])
+            readback = trial.invoke(root, {"method": "tools/call", "params": {
+                "name": "hia_read", "arguments": {"catalog_sha256": catalog_sha, "artifact": reference}}})
+            self.assertEqual(readback["status"], "returned", readback["failure"])
+            self.assertEqual(readback["response"]["result"]["content"].encode(), original)
+            self.assertIsNone(readback["response"]["result"]["next_cursor"])
+            self.assertEqual(len(trial.recorded_events(root)), len(sections) + 1)
+            self.assertTrue(trial.verify(root)["original_tool_evidence_valid"])
+
+    def test_foreign_and_malformed_references_cannot_borrow_an_already_seen_digest(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.prepared(folder)
+            with closing(trial.HIAAgentService(root / "state")) as service, \
+                    closing(AgentStore(Path(folder) / "foreign")) as foreign_store:
+                payload = b"same bytes do not confer namespace authority"
+                local = service.store.put(payload, "input")
+                foreign = foreign_store.put(payload, "input")
+                self.assertEqual(local["sha256"], foreign["sha256"])
+                self.assertNotEqual(local, foreign)
+                self.assertEqual(trial.capture(service, root, [local, local]), [local["sha256"]])
+                malformed = {
+                    "foreign": foreign,
+                    "wrong-id": {**local, "id": "unissued-artifact"},
+                    "wrong-uri": {**local, "uri": "hia://artifacts/unissued-artifact"},
+                    "wrong-scheme": {**local, "uri": "https://example.invalid/artifact"},
+                    "non-text-uri": {**local, "uri": 1},
+                    "malformed-digest": {**local, "sha256": "not-a-digest"},
+                    "non-text-digest": {**local, "sha256": []},
+                    "extra-field": {**local, "issued": True},
+                    "missing-id": {key: value for key, value in local.items() if key != "id"},
+                }
+                for name, reference in malformed.items():
+                    with self.subTest(name=name), self.assertRaises(AgentRejected) as error:
+                        # capture visits the final list element first. The
+                        # genuine reference must already have populated seen.
+                        trial.capture(service, root, [reference, local])
+                    self.assertIn(error.exception.code, {"E_HIA_ARTIFACT_IDENTITY", "E_HIA_FIELDS"})
+
+    def test_only_the_issued_examples_resource_can_mark_placeholder_literals(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.prepared(folder)
+            with closing(trial.HIAAgentService(root / "state")) as service:
+                issued = service.resources["verification_examples"]
+                examples, _ = service.store.get_json(issued, kind="discovery")
+                literal = examples["examples"]["core_equivalence"]["arguments"]["candidate"]
+                self.assertEqual(trial.capture(service, root, issued),
+                                 sorted({issued["sha256"], examples["input_schema_resource"]["sha256"]}))
+                with self.assertRaises(AgentRejected) as error:
+                    trial.capture(service, root, literal)
+                self.assertEqual(error.exception.code, "E_HIA_ARTIFACT_IDENTITY")
+                with self.assertRaises(AgentRejected):
+                    trial.capture(service, root, examples)
+                copied = service.store.json(examples, "input")
+                self.assertEqual(copied["sha256"], issued["sha256"])
+                self.assertNotEqual(copied, issued)
+                # Even identical bytes copied into an ordinary input artifact
+                # cannot inherit the issued discovery resource's interpretation.
+                with self.assertRaises(AgentRejected) as error:
+                    trial.capture(service, root, [copied, issued])
+                self.assertEqual(error.exception.code, "E_HIA_ARTIFACT_IDENTITY")
+
+    def test_examples_still_follow_and_check_their_real_catalog_reference(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.prepared(folder)
+            with closing(trial.HIAAgentService(root / "state")) as service:
+                examples = service.resources["verification_examples"]
+                document, _ = service.store.get_json(examples, kind="discovery")
+                catalog = document["input_schema_resource"]
+                path = service.store.artifacts / catalog["sha256"]
+                path.chmod(0o600)  # Inject corruption into this private test fixture.
+                path.write_bytes(b"corrupted catalog")
+                with self.assertRaises(AgentRejected) as error:
+                    trial.capture(service, root, examples)
+                self.assertEqual(error.exception.code, "E_HIA_ARTIFACT_CORRUPT")
+
+    def test_duplicate_reference_rechecks_current_bytes_before_deduplicating(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.prepared(folder)
+            with closing(trial.HIAAgentService(root / "state")) as service:
+                reference = service.store.put(b"initial intact artifact", "input")
+                original_get = service.store.get
+                calls = []
+
+                def corrupt_after_first_read(ref, **options):
+                    calls.append(ref)
+                    result = original_get(ref, **options)
+                    if len(calls) == 1:
+                        path = service.store.artifacts / ref["sha256"]
+                        path.chmod(0o600)  # Simulate replacement after the first capture.
+                        path.write_bytes(b"changed artifact")
+                    return result
+
+                with patch.object(service.store, "get", side_effect=corrupt_after_first_read), \
+                        self.assertRaises(AgentRejected) as error:
+                    trial.capture(service, root, [reference, reference])
+                self.assertEqual(error.exception.code, "E_HIA_ARTIFACT_CORRUPT")
+                self.assertEqual(len(calls), 2)
 
     def test_actual_native_control_still_has_unknown_model_cost_and_hold(self):
         with tempfile.TemporaryDirectory() as folder:

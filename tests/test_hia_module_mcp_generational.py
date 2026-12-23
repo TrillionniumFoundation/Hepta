@@ -1,5 +1,7 @@
 """Source controls for the explicit M3 observer boundary, without native qualification."""
 from copy import deepcopy
+import ast
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
@@ -18,6 +20,88 @@ def same(left, right):
 
 POLICY = SimpleNamespace(PROFILE='hia.current-v9-module-compiler-linux-x86_64.v1', same_json=same)
 PIN = 'a' * 64
+
+
+class CurrentWireCatalogTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.source = (Path(__file__).resolve().parents[1]
+            / 'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json').read_bytes()
+        cls.pin = sha256(cls.source).hexdigest()
+        cls.catalog = json.loads(cls.source)
+
+    def check(self, source=None, runtime=None, pin=None):
+        return observer.checked_wire_catalog(
+            self.source if source is None else source,
+            self.source if runtime is None else runtime,
+            self.pin if pin is None else pin)
+
+    def encoded(self, value):
+        return json.dumps(value, sort_keys=True, separators=(',', ':')).encode()
+
+    def test_actual_selected_catalog_admits_without_a_second_historical_pin(self):
+        catalog = self.check()
+        self.assertEqual(catalog, self.catalog)
+        imported = next(tool for tool in catalog['tools'] if tool['name'] == 'hia_candidate')
+        alternatives = imported['inputSchema']['properties']['change']['oneOf']
+        formats = next(choice['properties']['format']['enum'] for choice in alternatives
+                       if choice['properties']['kind'].get('const') == 'import')
+        self.assertIn('core-json', formats)
+        self.assertIn('hia-asm.v2', formats)
+        observer.check_published_hia_schemas(catalog, deepcopy(catalog['tools']))
+
+    def test_stale_worker_and_different_runtime_bytes_remain_refused(self):
+        historical = '28673df88e8a1af7403b68c200f6c39df3f63bc9b3b491e349db07326395be2f'
+        for pin in (historical, '0' * 64, self.pin.upper(), None, True):
+            with self.subTest(pin=pin), self.assertRaisesRegex(RuntimeError, 'Worker installation'):
+                observer.checked_wire_catalog(self.source, self.source, pin)
+        with self.assertRaisesRegex(RuntimeError, 'source trees'):
+            self.check(runtime=self.source + b'\n')
+
+    def test_matching_digests_do_not_replace_catalog_schema_admission(self):
+        alternatives = []
+        wrong_schema = deepcopy(self.catalog)
+        wrong_schema['schema'] = 'unreviewed.catalog.v1'
+        alternatives.append(wrong_schema)
+        missing = deepcopy(self.catalog)
+        missing['tools'].pop()
+        alternatives.append(missing)
+        duplicate = deepcopy(self.catalog)
+        duplicate['tools'][-1] = deepcopy(duplicate['tools'][0])
+        alternatives.append(duplicate)
+        untyped = deepcopy(self.catalog)
+        untyped['tools'][0]['outputSchema'] = None
+        alternatives.append(untyped)
+        for catalog in alternatives:
+            raw = self.encoded(catalog)
+            with self.subTest(schema=catalog.get('schema')), self.assertRaises(RuntimeError):
+                observer.checked_wire_catalog(raw, raw, sha256(raw).hexdigest())
+
+    def test_duplicate_json_members_and_non_json_numbers_remain_refused(self):
+        duplicate = self.source.replace(b'"schema":', b'"schema":"ignored","schema":', 1)
+        nonfinite = self.source.replace(b'"schema":', b'"unreviewed":NaN,"schema":', 1)
+        for raw in (duplicate, nonfinite):
+            with self.subTest(raw_bytes=len(raw)), self.assertRaises(RuntimeError):
+                observer.checked_wire_catalog(raw, raw, sha256(raw).hexdigest())
+
+    def test_live_tools_must_publish_all_exact_input_and_output_schemas(self):
+        observer.check_published_hia_schemas(self.catalog,
+            [{'name': 'process_status'}, *deepcopy(self.catalog['tools'])])
+        for index in range(len(self.catalog['tools'])):
+            for field in ('description', 'inputSchema', 'outputSchema'):
+                published = deepcopy(self.catalog['tools'])
+                published[index][field] = 'drift' if field == 'description' else {'type': 'object'}
+                with self.subTest(index=index, field=field), self.assertRaisesRegex(
+                        RuntimeError, 'tools/list changed'):
+                    observer.check_published_hia_schemas(self.catalog, published)
+
+    def test_live_tool_names_cannot_hide_duplicates_or_unknown_hia_entries(self):
+        original = deepcopy(self.catalog['tools'])
+        for published in (original[:-1], [*original, original[0]],
+                          [*original, {'name': 'hia_unreviewed'}],
+                          [*original[:-1], original[0]]):
+            with self.subTest(count=len(published)), self.assertRaises(RuntimeError):
+                observer.check_published_hia_schemas(self.catalog, published)
 
 
 class Session:
@@ -796,6 +880,128 @@ class McpRefusalLifetimeTests(unittest.TestCase):
             self.observe(self.subject('live'), self.client(), phase='retained-replay')
 
 
+
+
+
+class CompleteExportRefusalLifetimeTests(unittest.TestCase):
+    def controls(self, mutation=None):
+        from hepta.hia_agent_store import wire
+        tree = ast.parse(Path(observer.__file__).read_text())
+        main = next(node for node in tree.body
+                    if isinstance(node, ast.FunctionDef) and node.name == 'main')
+        names = ('complete_resource_export_refusal', 'emit_subject')
+        nodes = [deepcopy(next(node for node in main.body
+                    if isinstance(node, ast.FunctionDef) and node.name == name))
+                 for name in names]
+        namespace = {'deepcopy': deepcopy, 'sha256': sha256, 'wire': wire,
+                     'require': observer.require}
+        exec(compile(ast.Module(body=nodes, type_ignores=[]), observer.__file__, 'exec'), namespace)
+        session = McpRefusalLifetimeTests().subject('same-complete-context')['session']
+        document = {'schema': 'hepta.hia.program.v9',
+                    'functions': [{'name': 'f0', 'blocks': [{'ops': ['original-body']}]},
+                                  {'name': 'f66', 'blocks': [{'ops': ['context-only-body']}]}]}
+        response = {'status': 'rejected', 'error': {
+            'code': 'E_HIA_TYPE', 'phase': 'core_verification',
+            'message': 'E_HIA_TYPE: public exports cannot carry resource descriptors'}}
+        if mutation is not None:
+            mutation(response)
+        events, captures, owners = [], [], []
+        client = SimpleNamespace(records=[])
+
+        def capture_source(current, label, raw):
+            self.assertIs(current, session)
+            self.assertEqual(label, 'complete-borrowed-export')
+            events.append('path-capture')
+            captures.append(json.loads(raw))
+            return {'id': 'borrowed-source', 'sha256': sha256(raw).hexdigest()}
+
+        def call(tool, arguments, *, expected_status):
+            events.append(tool)
+            observer.require(response['status'] == expected_status, 'expected rejected status')
+            client.records.append({'tool': tool, 'arguments': deepcopy(arguments),
+                                   'response': deepcopy(response)})
+            return deepcopy(response)
+
+        def keep_worker(label, record):
+            events.append('keep-worker')
+            owners.append((label, record))
+
+        client.call = call
+        namespace.update(client=client, capture_source=capture_source, keep_worker=keep_worker)
+        return namespace, session, document, events, captures, owners
+
+    def test_original_type_refusal_keeps_complete_bodies_and_the_same_context(self):
+        namespace, session, document, events, captures, owners = self.controls()
+        original = deepcopy(document)
+        context = deepcopy(session.context)
+        result = namespace['complete_resource_export_refusal'](session, document)
+        self.assertEqual(document, original)
+        self.assertEqual(captures, [{**original, 'exports': ['f0']}])
+        self.assertEqual(session.context, context)
+        self.assertEqual(namespace['client'].records[0]['arguments']['context'], context)
+        self.assertEqual(namespace['client'].records[0]['arguments']['change']['format'], 'core-json')
+        self.assertEqual([name for name, _ in owners], ['complete-borrowed-export-refusal'])
+        self.assertEqual(events, ['path-capture', 'hia_candidate', 'keep-worker'])
+        self.assertTrue(result['all_original_function_bodies_retained'])
+        self.assertFalse(result['candidate_created'])
+        self.assertFalse(result['core_admitted'])
+        self.assertFalse(result['emit_attempted'])
+        self.assertFalse(result['compiler_entry_f0_external_abi_qualified'])
+
+    def test_expired_context_or_another_refusal_never_counts_as_the_type_control(self):
+        mutations = [
+            lambda value: value['error'].update(code='E_HIA_BUDGET', phase='context',
+                message='context total wall budget has expired'),
+            lambda value: value['error'].update(phase='context'),
+            lambda value: value['error'].update(message='another type error'),
+            lambda value: value.update(result={}),
+            lambda value: value.update(status='completed'),
+            lambda value: value.update(status='unknown'),
+        ]
+        for index, mutate in enumerate(mutations):
+            namespace, session, document, _, _, owners = self.controls(mutate)
+            with self.subTest(index=index), self.assertRaises(RuntimeError):
+                namespace['complete_resource_export_refusal'](session, document)
+            self.assertEqual(owners, [])
+            self.assertEqual(session.context['id'], 'same-complete-context')
+
+    def test_real_subject_flow_checks_type_before_positive_candidate_paging(self):
+        namespace, session, document, events, _, _ = self.controls()
+        session.manifest = {'installation': {}}
+
+        def freeze(workload):
+            events.append('freeze')
+            return {'context': deepcopy(session.context),
+                    'manifest': {'sha256': session.context['sha256']}}
+
+        def read_json(manifest):
+            events.append('budget-read')
+            return {'budget': {'max_total_wall_ms': 600000, 'max_native_wall_ms': 10000}}
+
+        class PositiveCandidateReached(Exception):
+            pass
+
+        def capture_candidate(*args):
+            events.append('positive-candidate')
+            raise PositiveCandidateReached()
+
+        session.freeze, session.read_json = freeze, read_json
+        report = {'subjects': {}, 'checks': {}, 'selected_profile': {}}
+        namespace.update(Session=lambda *args, **kwargs: session,
+            args=SimpleNamespace(expected_hepta_source='349f0ad9f32931773cd39cd2d19b9b390abae6bf'),
+            pins={}, selected_profile=lambda *args, **kwargs: {}, policy=POLICY,
+            module_pin=PIN, composition=None, generation=None, generation_core=False,
+            json_composition=None, expected_objects={'complete': {}}, report=report,
+            time=SimpleNamespace(monotonic_ns=lambda: 100), capture_candidate=capture_candidate)
+        checked = SimpleNamespace(as_dict=lambda: deepcopy(document), structured_bytes=None,
+            scalar_entrypoints={'f66'}, canonical_bytes=namespace['wire'](document), sha256=PIN)
+        with self.assertRaises(PositiveCandidateReached):
+            namespace['emit_subject']('complete', checked, {}, {})
+        self.assertEqual(events, ['freeze', 'budget-read', 'path-capture',
+                                 'hia_candidate', 'keep-worker', 'positive-candidate'])
+        self.assertEqual(report['subjects']['complete']['context_budget'],
+                         {'max_total_wall_ms': 600000, 'max_native_wall_ms': 10000})
+        self.assertTrue(report['checks']['complete_f0_resource_export_refused_by_original_core'])
 
 
 if __name__ == '__main__':

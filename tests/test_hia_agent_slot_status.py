@@ -352,6 +352,30 @@ class SlotStatusSourceTests(SlotStatusCases, unittest.TestCase):
         # The authoring extensions add two explicit ordinary import formats.
         # Preserve the historical whole-object hash after checking and removing
         # these declared additions; all other fields stay under the old pin.
+        # Check the optional keyed observation extension before restoring
+        # the complete historical tool objects guarded by the original hash.
+        describe = next(tool for tool in original_tools if tool["name"] == "hia_describe")
+        describe_input = describe["inputSchema"]
+        describe_result = describe["outputSchema"]["properties"]["result"]
+        self.assertNotIn("observation_key", describe_input.get("required", ()))
+        self.assertNotIn("observation_key", describe_result.get("required", ()))
+        self.assertEqual(describe_input["properties"].pop("observation_key"), {
+            "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,191}$",
+            "description": "One explicit read-only observation. ASCII identifier, "
+                           "1-192 characters; no whitespace. Reuse only for an identical retry.",
+        })
+        self.assertEqual(describe_result["properties"].pop("observation_key"), {
+            "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,191}$",
+        })
+        observation_suffix = (
+            " Use a new observation_key for an explicit current observation; retry the same "
+            "key with identical arguments to observe its original result. Omitting the key "
+            "preserves legacy discovery replay.")
+        self.assertEqual(describe["description"].count(observation_suffix), 1)
+        self.assertTrue(describe["description"].endswith(observation_suffix))
+        describe["description"] = describe["description"][:-len(observation_suffix)]
+        # Check the complete current enum before projecting only the reviewed
+        # assembly and declared-module additions back to the historical wire.
         candidate = next(tool for tool in original_tools if tool["name"] == "hia_candidate")
         formats = candidate["inputSchema"]["properties"]["change"]["oneOf"][0]["properties"]["format"]["enum"]
         self.assertEqual(formats, ["hia-asm.v1", "hia-asm.v2", "core-json", "core-workspace-json.v1", "module-workspace-json.v1"])

@@ -77,11 +77,15 @@ _MODULE_PROFILE_ROWS = (
 # identity. Both retain the single-map byte bound and require complete capture.
 MODULE_CORE_SOURCE_COUNT_V1 = "cold-source-members-v1"
 MODULE_CORE_SOURCE_COUNT_V2 = "module-and-cold-source-domains-v2"
+# v3 additionally bounds the complete capture, including the unique contract.
+# This is explicit because v2 retains its original byte-only cold bound.
+MODULE_CORE_SOURCE_COUNT_V3 = "module-and-cold-source-domains-v3"
 
 
 def module_native_core_source_count_contract(selection):
     if type(selection) is not str or selection not in (
-            MODULE_CORE_SOURCE_COUNT_V1, MODULE_CORE_SOURCE_COUNT_V2):
+            MODULE_CORE_SOURCE_COUNT_V1, MODULE_CORE_SOURCE_COUNT_V2,
+            MODULE_CORE_SOURCE_COUNT_V3):
         raise ValueError("unknown native Core composition source-count contract")
     result = {"selection": selection, "module_maximum_files": 2048,
         "maximum_source_file_bytes": 4 << 20, "maximum_source_map_bytes": 1 << 20,
@@ -92,13 +96,22 @@ def module_native_core_source_count_contract(selection):
     if selection == MODULE_CORE_SOURCE_COUNT_V1:
         result.update(schema="hepta.audit.native-core-source-count.v1",
             cold_maximum_files=2048, generated_contract_outside_cold_member_count=True)
-    else:
+    elif selection == MODULE_CORE_SOURCE_COUNT_V2:
         result.update(schema="hepta.audit.native-core-source-count.v2",
             module_membership="current_module_source_paths",
             cold_membership="same_validated_selfhost_source_identity",
             cold_bound="complete_single_source_map_bytes",
             module_and_cold_overlap="exact_current_module_members_in_complete_capture",
             generated_contract_outside_cold_member_set=True)
+    else:
+        result.update(schema="hepta.audit.native-core-source-count.v3",
+            module_membership="current_module_source_paths",
+            cold_membership="same_validated_selfhost_source_identity",
+            cold_bound="complete_capture_files_and_single_source_map_bytes",
+            module_and_cold_overlap="exact_current_module_members_in_complete_capture",
+            generated_contract_outside_cold_member_set=True,
+            complete_capture_maximum_files=4096,
+            generated_contract_included_in_complete_capture_count=True)
     return result
 
 
@@ -121,10 +134,11 @@ def current_module_profiles():
         if row["producer_module"] == "hia_module_compiler_v9_core_producer":
             row["native_core_source_count_contracts"] = [
                 module_native_core_source_count_contract(selection) for selection in
-                (MODULE_CORE_SOURCE_COUNT_V1, MODULE_CORE_SOURCE_COUNT_V2)]
-            row["current_native_core_build_source_count_contract"] = MODULE_CORE_SOURCE_COUNT_V2
+                (MODULE_CORE_SOURCE_COUNT_V1, MODULE_CORE_SOURCE_COUNT_V2,
+                 MODULE_CORE_SOURCE_COUNT_V3)]
+            row["current_native_core_build_source_count_contract"] = MODULE_CORE_SOURCE_COUNT_V3
             row["current_native_core_build_arguments"] = [
-                "--source-count-contract", MODULE_CORE_SOURCE_COUNT_V2]
+                "--source-count-contract", MODULE_CORE_SOURCE_COUNT_V3]
     return rows
 
 

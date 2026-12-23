@@ -52,6 +52,18 @@ def composite_origin_profile():
             "object_map_schema": OBJECT_SCHEMA, "object_targets": [TARGET],
             "object_map_api": "hepta.hia_core_api.emit_composite_machine_with_map",
             "object_query_api": "hepta.hia_core_api.locate_composite_object_instruction",
+            "module_object_source_map": {
+                "schema": "hepta.hia.composite-module-object-source-map.v1",
+                "api": "hepta.hia_core_api.emit_composite_module_workspace_machine_with_map",
+                "query_api": "hepta.hia_core_api.locate_composite_module_object_instruction",
+                "targets": [TARGET], "selection": "explicit original inputs by integer module index",
+                "default_enabled": False, "closed_composite_providers_only": True,
+                "workspace_wire_changed": False, "source_byte_spans": False,
+                "generated_and_canonical_assembly_spans": True,
+                "location_domain": "ELF64 ET_REL section and object file offsets",
+                "loaded_addresses": False, "MCP_available": False,
+                "mapping_grants_admission": False, "mapping_grants_execution": False,
+            },
             "nominal_cross_module_linking": False, "MCP_available": False,
             "mapping_grants_admission": False, "mapping_grants_execution": False}
 

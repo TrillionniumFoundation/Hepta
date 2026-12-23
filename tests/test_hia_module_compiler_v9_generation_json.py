@@ -290,5 +290,196 @@ class SelectionAndPathTests(unittest.TestCase):
         self.assertTrue(captures)
 
 
+class RequestProgramReaderTests(unittest.TestCase):
+    """Wire and physical-custody controls; these fixtures execute no native owner.
+
+    The real intake validator, artifact store, owner-scope checks and captured
+    source rechecks remain in this path. The mapped entries are inert fixtures;
+    real three-owner/full-compiler qualification stays in the original caller.
+    """
+
+    def setUp(self):
+        from hepta.hia_agent_service import HIAAgentService
+        from hepta.hia_agent_store import AgentStore, wire
+        from hepta.hia_program import verify_program
+        from hepta.hia_producer_scope_state import COMPILER_PRODUCER
+        from tools.hia_agent_native_qualification import add_program
+
+        temporary = tempfile.TemporaryDirectory(prefix="hia-request-intake-")
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name).resolve()
+        self.source = root / "original-source.py"
+        self.source.write_bytes(b"original captured source\n")
+        captured = policy.capture_original(self.source, policy.module.SOURCE_FILE_LIMIT)
+        self.store = AgentStore(root / "state")
+        self.addCleanup(self.store.close)
+        document = add_program()
+        document["schema"] = "hepta.hia.program.v8"
+        self.program = verify_program(document)
+        self.raw = wire(document)
+        self.artifact = self.store.put(self.raw, "request-reader-wire-fixture")
+        self.observation, _, _, _, self.owners = observation_fixture()
+        self.owners["core_admission_identity"].update(source_sha256="c" * 64, image_sha256="d" * 64)
+        canonical = self.program.canonical_bytes
+        self.observation.update(original_artifact_reference=self.artifact,
+            raw_input_sha256=policy.digest(self.raw), raw_input_bytes=len(self.raw),
+            canonical_core_sha256=policy.digest(canonical), canonical_bytes=len(canonical))
+        self.observation["core_admission_observation"].update(
+            canonical_core_sha256=policy.digest(canonical), canonical_bytes=len(canonical))
+        for index, stage in enumerate(self.observation["stages"]):
+            source = self.raw if index < 3 else canonical
+            stage.update(input_sha256=policy.digest(source), input_bytes=len(source))
+            if index == 2:
+                stage.update(output_sha256=policy.digest(canonical), output_bytes=len(canonical))
+
+        selection = object.__new__(policy.ModuleV9GenerationJsonSelection)
+        selection.value, selection.json_manifests = {"wire_fixture": True}, {}
+        selection.compiler_sha256 = "9" * 64
+        selection._preimage = policy.wire({"manifest": selection.value,
+            "json": selection.json_manifests, "compiler_sha256": selection.compiler_sha256})
+        selection.snapshots, selection.originals = [], [captured]
+        selection.owner_identities = lambda: deepcopy(self.owners)
+        producer = object.__new__(policy.ModuleV9GenerationJsonProducer)
+        producer.json_composition = selection
+        producer.check_selection = selection.check_json_files
+        producer.binding = SimpleNamespace(check=selection.check_json_files)
+        core_identity = self.owners["core_admission_identity"]
+        image_identity = {key: core_identity[key]
+                          for key in ("manifest_sha256", "source_sha256", "image_sha256")}
+        producer.core_image = SimpleNamespace(_observation_identity=lambda: dict(image_identity))
+        owner = object.__new__(intake.ModuleCoreJsonOwner)
+        owner.producer, owner.owner = producer, (os.getpid(), threading.get_ident())
+        owner._owners, owner._owner_bytes = self.owners, intake._wire(self.owners)
+        owner._roles = {role: SimpleNamespace(check=captured.recheck)
+                        for role in ("json_decode", "json_canonical")}
+        owner._fixed_roles = tuple(owner._roles.items())
+        owner._core_image = producer.core_image
+        producer.json_owner = owner
+        self.producer, self.owner = producer, owner
+        self.service = object.__new__(HIAAgentService)
+        self.service.producer, self.service.store = producer, self.store
+        self.service.hosted_scalar = self.service.typed_workspace = self.service.complete_pipeline_source = None
+        for variable, value in ((COMPILER_PRODUCER, producer), (MODULE_CORE_JSON_OWNER, owner)):
+            token = variable.set(value)
+            self.addCleanup(variable.reset, token)
+        self.identity = (producer, owner, wire(self.artifact), self.raw,
+                         canonical, self.program.structured_bytes, wire(self.observation))
+
+    def reader(self):
+        return self.service._admitted_program_reader(self.artifact, self.program, self.raw,
+                                                     self.observation, self.identity)
+
+    def test_nested_core_views_are_detached_and_reader_expires(self):
+        from hepta.hia_agent_store import AgentRejected
+        with self.reader() as read:
+            admitted = read(self.artifact)
+            self.assertIs(admitted, self.program)
+            canonical = admitted.canonical_bytes
+            view = admitted.as_dict()
+            view["functions"].clear()
+            self.assertEqual(admitted.canonical_bytes, canonical)
+            self.assertTrue(read(self.artifact).as_dict()["functions"])
+        with self.assertRaisesRegex(AgentRejected, "original owner scope"):
+            read(self.artifact)
+
+    def test_same_digest_with_different_reference_uses_original_admission(self):
+        from hepta.hia_agent_store import AgentRejected
+        for field, value in (("id", "unissued"), ("uri", "hia:unissued")):
+            with self.subTest(field=field), self.reader() as read:
+                with self.assertRaises(AgentRejected) as caught:
+                    read({**self.artifact, field: value})
+                self.assertEqual(caught.exception.code, "E_HIA_ARTIFACT_IDENTITY")
+
+    def test_artifact_corruption_is_rechecked_at_scope_exit(self):
+        from hepta.hia_agent_store import AgentRejected
+        with self.assertRaises(AgentRejected) as caught:
+            with self.reader() as read:
+                read(self.artifact)
+                original = self.store.artifacts / self.artifact["sha256"]
+                original.chmod(0o600)
+                original.write_bytes(b"changed original wire")
+                original.chmod(0o400)
+        self.assertEqual(caught.exception.code, "E_HIA_ARTIFACT_CORRUPT")
+
+    def test_both_program_byte_fields_are_bound_even_against_object_setattr(self):
+        from hepta.hia_agent_store import AgentRejected
+        for field, value in (("canonical_bytes", self.program.canonical_bytes + b" "),
+                             ("structured_bytes", self.program.canonical_bytes)):
+            original = getattr(self.program, field)
+            try:
+                with self.subTest(field=field), self.assertRaisesRegex(AgentRejected, "changed after admission"):
+                    with self.reader() as read:
+                        read(self.artifact)
+                        object.__setattr__(self.program, field, value)
+            finally:
+                object.__setattr__(self.program, field, original)
+
+    def test_between_scopes_intake_changes_cannot_be_resealed(self):
+        from hepta.hia_agent_store import AgentRejected
+        with self.reader() as read:
+            read(self.artifact)
+        self.observation["invocation"] += 1
+        self.observation["core_admission_observation"]["invocation"] += 1
+        with self.assertRaisesRegex(AgentRejected, "changed after admission"):
+            with self.reader() as read:
+                read(self.artifact)
+
+    def test_identical_replacement_owner_and_mapping_are_refused(self):
+        from copy import copy
+        from hepta.hia_agent_store import AgentRejected
+        with self.reader() as read:
+            replacement = copy(self.owner)
+            token = MODULE_CORE_JSON_OWNER.set(replacement)
+            try:
+                with self.assertRaisesRegex(AgentRejected, "original owner scope"):
+                    read(self.artifact)
+            finally:
+                MODULE_CORE_JSON_OWNER.reset(token)
+            original = self.producer.core_image
+            self.producer.core_image = SimpleNamespace(_observation_identity=original._observation_identity)
+            try:
+                with self.assertRaisesRegex(ValueError, "routing changed"):
+                    read(self.artifact)
+            finally:
+                self.producer.core_image = original
+
+    def test_producer_replacement_and_copied_thread_context_cannot_reuse(self):
+        from contextvars import copy_context
+        from copy import copy
+        from hepta.hia_agent_store import AgentRejected
+        from hepta.hia_producer_scope_state import COMPILER_PRODUCER
+        with self.reader() as read:
+            replacement = copy(self.producer)
+            token = COMPILER_PRODUCER.set(replacement)
+            try:
+                with self.assertRaisesRegex(AgentRejected, "original owner scope"):
+                    read(self.artifact)
+            finally:
+                COMPILER_PRODUCER.reset(token)
+            context = copy_context()
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                with self.assertRaisesRegex(AgentRejected, "original owner scope"):
+                    pool.submit(context.run, read, self.artifact).result()
+
+    def test_source_replacement_with_identical_bytes_is_rejected(self):
+        with self.assertRaises(ValueError):
+            with self.reader() as read:
+                read(self.artifact)
+                replacement = self.source.with_name("replacement.py")
+                replacement.write_bytes(self.source.read_bytes())
+                replacement.replace(self.source)
+
+    def test_source_bytes_and_selection_metadata_changes_are_rejected(self):
+        with self.assertRaises(ValueError):
+            with self.reader() as read:
+                read(self.artifact)
+                self.producer.json_composition.value["wire_fixture"] = False
+        self.producer.json_composition.value["wire_fixture"] = True
+        with self.assertRaises(ValueError):
+            with self.reader() as read:
+                read(self.artifact)
+                self.source.write_bytes(b"different captured source\n")
+
+
 if __name__ == "__main__":
     unittest.main()

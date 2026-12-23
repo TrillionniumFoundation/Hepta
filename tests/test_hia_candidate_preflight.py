@@ -634,5 +634,57 @@ class SourceBoundary(unittest.TestCase):
         self.assertEqual(preflight.blob_sha(raw), expected)
 
 
+class CrossHostImplementationBoundary(unittest.TestCase):
+    """Read actual qualification dependencies without starting Runtime or SSH."""
+
+    def implementation(self):
+        from tools import hia_candidate_cross_host
+        return hia_candidate_cross_host, hia_candidate_cross_host.implementation()
+
+    def test_reviewed_closure_loads_the_actual_current_transport_bytes(self):
+        cross_host, (evidence, observer, support, payload, identity) = self.implementation()
+        path = Path(cross_host.__file__).with_name("hia_agent_native_transport.py")
+        self.assertEqual(evidence.TRANSPORT_SHA256, evidence.sha(path.read_bytes()))
+        with mock.patch.object(subprocess, "Popen", side_effect=AssertionError("no MCP process in source control")):
+            transport = cross_host.transport_module(path, evidence, observer)
+        self.assertTrue(callable(transport.MCPStdio.call))
+        self.assertEqual(evidence.sha(payload), evidence.OBSERVER_SHA256)
+        self.assertEqual(identity["files"]["hia_worker_source_evidence.py"], cross_host.EVIDENCE_SHA256)
+        self.assertEqual(identity["files"]["hia_candidate_preflight.py"], cross_host.SUPPORT_SHA256)
+
+    def test_retired_transport_pin_cannot_admit_current_source(self):
+        cross_host, (evidence, observer, _, _, _) = self.implementation()
+        path = Path(cross_host.__file__).with_name("hia_agent_native_transport.py")
+        retired = "fee7fe26e6f8c52570d678d75572f494e33975deb36fb026f22ae16a8b2d5149"
+        with mock.patch.object(evidence, "TRANSPORT_SHA256", retired):
+            with self.assertRaises(ValueError):
+                cross_host.transport_module(path, evidence, observer)
+
+    def test_changed_transport_bytes_refuse_before_module_execution(self):
+        cross_host, (evidence, observer, _, _, _) = self.implementation()
+        path = Path(cross_host.__file__).with_name("hia_agent_native_transport.py")
+        with tempfile.TemporaryDirectory() as directory:
+            changed = Path(directory) / "transport.py"
+            changed.write_bytes(path.read_bytes() + b"\nraise AssertionError('unreviewed module executed')\n")
+            changed.chmod(0o600)
+            with self.assertRaises(ValueError):
+                cross_host.transport_module(changed, evidence, observer)
+
+    def test_every_qualification_dependency_remains_individually_pinned(self):
+        cross_host, (_, _, _, _, identity) = self.implementation()
+        original = Path(cross_host.__file__).parent
+        dependencies = set(identity["files"]) - {"hia_candidate_cross_host.py"}
+        for changed in sorted(dependencies):
+            with self.subTest(dependency=changed), tempfile.TemporaryDirectory() as directory:
+                folder = Path(directory)
+                for name in dependencies:
+                    raw = (original / name).read_bytes()
+                    (folder / name).write_bytes(raw + (b"\n" if name == changed else b""))
+                    (folder / name).chmod(0o600)
+                with mock.patch.object(cross_host, "HERE", folder):
+                    with self.assertRaises(ValueError):
+                        cross_host.implementation()
+
+
 if __name__ == "__main__":
     unittest.main()

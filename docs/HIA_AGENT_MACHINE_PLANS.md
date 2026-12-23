@@ -14,6 +14,26 @@ existing bounded plain-JSON admission path: exact built-in data types, at most
 and cycles are rejected. Semantic checks and emission use that same snapshot;
 later changes to the caller's containers cannot change the accepted plan.
 
+## Ordinary build API
+
+The public Python API accepts the same explicit plan for the `native` backend:
+
+```python
+from hepta.hia_core_api import build_core
+
+receipt = build_core(core, "candidate.o", backend="native", kind="object",
+                     machine_plan=plan)
+```
+
+The plan is checked against the verified Core before direct object emission.
+Publication independently regenerates the expected object with that same plan,
+so a changed plan or different emitted object is refused before any artifact is
+published. The receipt binds the Core, machine plan, object and final artifact.
+Omitting `machine_plan` preserves the canonical object bytes. Object output
+uses no external assembler or linker; shared output retains the separately
+identified linker. Other backends and target profiles keep their existing
+explicit option admission and do not inherit the x86-64 plan language.
+
 ## Reviewed v2 choices
 
 `hepta.hia.agent.machine-plan.v2` requires every field below. Omitted choices
@@ -143,6 +163,51 @@ same SSA values to isolate the register-class change. Source/plan validation,
 emission, linking, fresh-process application and canonical fallback costs are
 recorded separately. The result remains specific to the measured host/workload;
 it neither establishes general speedup nor measures NDU or model effectiveness.
+
+## Reviewed v5 register-only stack-slot compaction
+
+`hepta.hia.agent.machine-plan.v5` has exactly the v4 fields. Its version tag
+explicitly requests one additional realization: do not reserve the old stack
+slot of an integer or boolean SSA value already placed in a checked register.
+This includes the v4 leaf-only `r8/r9` class, with the same complete-function
+opcode and lifetime restrictions. The backend does not choose assignments.
+
+An unassigned value still has its own stack storage; resource pairs, owners,
+loans and `unit` cannot be placed in this scalar register map. Edge-source
+staging, call arguments, call results, the temporary area, the output-array
+pointer and callee-saved register storage remain separate. Their offsets move
+with the compacted value area, and the final frame retains sixteen-byte
+alignment, the 64-KiB bound and the existing page-probing prologue.
+
+The plan checker rechecks the same inclusive lifetimes as v4. An independent
+`compact_frame_witness` then derives reserved and planned frame extents directly
+from the verified Core and the accepted register map, without reading emitter
+slots. Emission compares every actual function frame to that witness before
+publishing the object. The receipt has a separate `register_slot_compaction`
+choice, lists omitted scalar slots and records the preserved auxiliary extent.
+This is a finite layout check conditional on the existing lowering/encoder;
+it does not establish universal machine refinement or a speed improvement.
+
+Default emission and v1-v4 keep their old stack-slot behavior and bytes. An
+empty canonical v5 map also keeps canonical bytes. A v4 receipt cannot
+authorize a v5 artifact: the exact plan, implementation and produced object
+remain bound by the existing custody checks. Explicitly selected native
+machine-plan and Core-lowering owners implement the same v5 branch; their
+generated HIA sources and ABI must be rebuilt from the matching source set.
+
+Regression observations include real calls, multiple results, recursion,
+parallel loop copies, allocation/free, preserved resource pairs, callee saves,
+dirty narrow and stack arguments, bounds traps before writes, and overflow
+abort. A spill fixture crosses from a frame above one page to below it while
+retaining its unassigned values. These tests measure frame and image sizes;
+they do not claim runtime speedup, global allocation, slot reuse, automatic
+spills, vector allocation or rematerialization.
+
+```sh
+python -m unittest tests.test_hia_machine_compaction \
+  tests.test_hia_machine_registers tests.test_hia_machine_plan \
+  tests.test_hia_agent_native_machine_choices -v
+```
 
 ## Use through the existing tool family
 

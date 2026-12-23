@@ -227,7 +227,8 @@ class _Function:
             definitions = block["params"] + [out for op in block["ops"] for out in op["out"]]
             for value in definitions:
                 name, typ = value["name"], value["type"]
-                self.slots[name] = self.allocate(_words(typ))
+                if plan.get("schema") != "hepta.hia.agent.machine-plan.v5" or name not in self.value_registers:
+                    self.slots[name] = self.allocate(_words(typ))
                 self.types[name] = typ
         self.edge_words = max((sum(_words(p["type"]) for p in b["params"]) for b in fn["blocks"]), default=0)
         calls = [op for b in fn["blocks"] for op in b["ops"] if op["op"] == "call"]
@@ -239,8 +240,8 @@ class _Function:
         self.temporary = self.allocate(4)
         from .hia_machine_plan import VALUE_REGISTERS
         # Keep canonical staging/temporary locations disjoint from saved ABI
-        # registers. A selected SSA value lives only in its checked register;
-        # its canonical slot is reserved but no stale spill is ever read.
+        # registers. Selected scalars live only in their checked registers.
+        # v1-v4 reserve their old slots; explicit v5 omits those unused slots.
         self.saved_registers = {reg: self.allocate(1) for reg in VALUE_REGISTERS
                                 if reg in self.value_registers.values()}
         # v4 r8/r9 values are caller-clobbered and are never saved here. The
@@ -873,6 +874,12 @@ def _emit_program_machine_with_encoding(program, *, target=TARGET, machine_plan=
             _source_capture.detach(emitter)
     if len(obj) > MAX_ARTIFACT_BYTES:
         _reject("object exceeds artifact byte budget", "E_HIA_PROGRAM_LIMIT")
+    if plan is not None and plan["schema"] == "hepta.hia.agent.machine-plan.v5":
+        from .hia_machine_plan import compact_frame_witness
+        expected_frames = {name: row["planned_frame_bytes"] for name, row in
+                           compact_frame_witness(checked, plan)["functions"].items()}
+        if dict(emitter.frames) != expected_frames:
+            _reject("emitted frames differ from the independent v5 layout witness", "E_HIA_MACHINE_PLAN")
     exports = tuple(sorted(emitter.exports))
     _inspect_object(obj, exports)
     if _implementation_hash() != before:
@@ -1087,16 +1094,19 @@ def compile_program_machine(image, *, program, output, kind="shared", linker="cc
 
 
 def build_program_machine(document, output, *, kind="shared", linker="cc", target=TARGET,
-                          command_log=None, bounded_resource_limits=None, foreign_buffer_exports=()):
+                          command_log=None, bounded_resource_limits=None, foreign_buffer_exports=(),
+                          machine_plan=None):
+    """Build direct bytes with the same explicit checked plan at publication."""
     from .hia_program import verify_program
     program = verify_program(document)
     budget = None
     if bounded_resource_limits is not None:
         from .hia_static_budget import qualify_bounded_resources
         budget = qualify_bounded_resources(program, limits=bounded_resource_limits)
-    image = emit_program_machine(program, target=target, foreign_buffer_exports=foreign_buffer_exports)
+    image = emit_program_machine(program, target=target, machine_plan=machine_plan,
+                                 foreign_buffer_exports=foreign_buffer_exports)
     result = compile_program_machine(image, program=program, output=output, kind=kind,
-                                     linker=linker, command_log=command_log)
+                                     linker=linker, command_log=command_log, machine_plan=machine_plan)
     if budget is not None:
         result["bounded_resources"] = budget
     return result

@@ -12,6 +12,7 @@ from hepta.hia_agent_service import HIAAgentService
 from hepta.hia_core_api import build_profiles
 from hepta.hia_language_registry import language_registry, mcp_schema_projection, render_language_reference
 from hepta.hia_module_interface import module_interface_profile
+from hepta.hia_module_package import module_package_profile
 from hepta.hia_optimization import optimization_profiles
 from hepta.hia_routes import route_inventory
 
@@ -98,6 +99,8 @@ class LanguageRegistryTests(unittest.TestCase):
             value = language_registry()
             self.assertEqual(value["build_profiles"], build_profiles())
             self.assertEqual(value["module_interfaces"], module_interface_profile())
+            self.assertEqual(value["module_packages"], module_package_profile())
+            self.assertEqual(value["capability_layers"]["frontend"]["module_packages"], module_package_profile())
             self.assertEqual(value["optimization_profiles"], optimization_profiles())
             self.assertEqual(agent_capabilities()["language_registry"], value)
             self.assertEqual(route_inventory()["optimization_profiles"][1:], optimization_profiles())
@@ -129,9 +132,47 @@ class LanguageRegistryTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "public assembly formats differ"):
                     language_registry()
 
+    def test_module_prose_describes_the_actual_compile_only_mcp_route(self):
+        imported = language_registry()["module_interfaces"]["MCP_import"]
+        with patch("subprocess.Popen", side_effect=AssertionError("discovery launched a process")):
+            text = render_language_reference().split("## Module interfaces", 1)[1].split("## Composite", 1)[0]
+        for field in ("format", "producer_profile", "target"):
+            self.assertIn(imported[field], text)
+        self.assertIn(str(imported["max_modules"]) + " modules", text)
+        self.assertIn("compile-only", text)
+        self.assertNotIn("not yet an MCP producer", text)
+
+    def test_module_catalog_and_producer_declaration_drift_refuse_discovery(self):
+        for omitted in ("module-workspace-json.v1", "core-workspace-json.v1"):
+            projected = mcp_schema_projection()
+            candidate = next(row for row in projected["tools"] if row["name"] == "hia_candidate")
+            imported = next(row for row in candidate["inputSchema"]["properties"]["change"]["oneOf"]
+                            if row["properties"]["kind"].get("const") == "import")
+            imported["properties"]["format"]["enum"].remove(omitted)
+            with self.subTest(omitted=omitted), patch(
+                    "hepta.hia_language_registry.mcp_schema_projection", return_value=projected), \
+                    self.assertRaisesRegex(RuntimeError, "Typed MCP producer"):
+                language_registry()
+        mutations = {"format": "core-json", "producer_profile": "another-producer",
+                     "target": "aarch64-linux-android", "max_modules": True,
+                     "operator_selection_required": False, "compile_only": False,
+                     "whole_native_delivery_qualified": True}
+        for field, replacement in mutations.items():
+            modules = module_interface_profile()
+            modules["MCP_import"][field] = replacement
+            with self.subTest(field=field), patch(
+                    "hepta.hia_module_interface.module_interface_profile", return_value=modules), \
+                    self.assertRaisesRegex(RuntimeError, "Typed MCP producer"):
+                language_registry()
+        with patch("hepta.hia_typed_workspace_producer.INPUT_FORMATS", ("core-workspace-json.v1",)), \
+                self.assertRaisesRegex(RuntimeError, "Typed MCP producer"):
+            language_registry()
+
     def test_layers_preserve_frontend_compiler_and_target_boundaries(self):
         from hepta.hia_agent_assembly import assemble_program, render_assembly
         from hepta.hia_assembly_native_profile import native_assembly_frontend_profile
+        from hepta.hia_typed_workspace_producer import (
+            INPUT_FORMATS, PROFILE as TYPED_PROFILE, TARGET as TYPED_TARGET)
         source = ("hia-asm.v2 hepta.hia.program.v9 source_version\n"
                   "fn identity(value:u8) -> (u8) effects() entry(start)\n"
                   "block start(*)\nret(value)\nend\n")
@@ -160,6 +201,23 @@ class LanguageRegistryTests(unittest.TestCase):
         self.assertFalse(producer["generated_program_executed"])
         self.assertTrue(modules["MCP_import"]["compile_only"])
         self.assertFalse(modules["object_source_map"]["MCP_available"])
+        interfaces = registry["module_interfaces"]
+        self.assertEqual(interfaces, module_interface_profile())
+        self.assertTrue(layers["frontend"]["module_interfaces"]["MCP_available"])
+        self.assertTrue(interfaces["MCP_available"])
+        selected_import = interfaces["MCP_import"]
+        candidate = next(tool for tool in catalog()[0]["tools"] if tool["name"] == "hia_candidate")
+        import_formats = candidate["inputSchema"]["properties"]["change"]["oneOf"][0]["properties"]["format"]["enum"]
+        self.assertIn(selected_import["format"], import_formats)
+        self.assertIn(selected_import["format"], INPUT_FORMATS)
+        self.assertIn("core-workspace-json.v1", import_formats)
+        self.assertEqual(selected_import["producer_profile"], TYPED_PROFILE)
+        self.assertEqual(selected_import["target"], TYPED_TARGET)
+        self.assertTrue(selected_import["operator_selection_required"])
+        self.assertTrue(selected_import["compile_only"])
+        self.assertFalse(selected_import["whole_native_delivery_qualified"])
+        self.assertFalse(interfaces["interface_record_grants_execution_authority"])
+        self.assertFalse(interfaces["backend_refinement_proved"])
         self.assertFalse(layers["machine_plans"]["arm_register_plans_supported"])
         for name, row in layers["backend"].items():
             self.assertFalse(row["native_execution_qualified"], name)
@@ -184,6 +242,11 @@ class LanguageRegistryTests(unittest.TestCase):
                         client = DiscoveredClient(service.call, page_bytes=8192)
                         manifest = client.manifest
                         self.assertEqual(manifest["schema"], "hepta.hia.agent.manifest.v1")
+                        package_guide = manifest["resources"]["module_packages_guide"]
+                        language = client.call("hia_describe", {"section": "language"})["result"]
+                        self.assertIn(package_guide, language["resources"])
+                        self.assertEqual(client.read(package_guide),
+                                         (ROOT / "docs/HIA_MODULE_PACKAGES.md").read_bytes())
                         selected_caps = manifest["selected_capabilities"]
                         self.assertFalse(selected_caps["frontend"]["native_stdio_frontend_selected"])
                         for name in ("compiler", "backend"):

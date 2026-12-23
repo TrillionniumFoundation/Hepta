@@ -16,6 +16,7 @@ LAYOUT_V1 = "hepta.hia.agent.block-layout.v1"
 MACHINE_V2 = "hepta.hia.agent.machine-plan.v2"
 MACHINE_V3 = "hepta.hia.agent.machine-plan.v3"
 MACHINE_V4 = "hepta.hia.agent.machine-plan.v4"
+MACHINE_V5 = "hepta.hia.agent.machine-plan.v5"
 SCRATCH = frozenset({"r10", "r11"})
 VALUE_REGISTERS = ("rbx", "r12", "r13", "r14", "r15")
 LEAF_VALUE_REGISTERS = ("r8", "r9")
@@ -150,21 +151,21 @@ def _reference_validate_plan(checked, plan):
     except HIAProgramRejected as exc:
         raise MachinePlanRejected("E_HIA_MACHINE_PLAN: plan requires bounded plain JSON data") from exc
     schema = plan.get("schema")
-    _require(type(schema) is str and schema in {LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4}, "unknown plan schema")
+    _require(type(schema) is str and schema in {LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4, MACHINE_V5}, "unknown plan schema")
     fields = {"schema", "core_sha256", "block_order"}
-    if schema in {MACHINE_V2, MACHINE_V3, MACHINE_V4}:
+    if schema in {MACHINE_V2, MACHINE_V3, MACHINE_V4, MACHINE_V5}:
         fields |= {"function_order", "scratch_registers", "instruction_selection", "function_alignment"}
-    if schema in {MACHINE_V3, MACHINE_V4}:
+    if schema in {MACHINE_V3, MACHINE_V4, MACHINE_V5}:
         fields.add("value_registers")
     _require(set(plan) == fields, "plan has missing or unreviewed fields")
     _require(plan["core_sha256"] == checked.sha256, "plan belongs to a different Core")
     functions = {fn["name"]: fn for fn in checked.as_dict()["functions"]}
     orders = plan["block_order"]
-    _require(type(orders) is dict and (bool(orders) or schema in {MACHINE_V2, MACHINE_V3, MACHINE_V4}), "invalid block order map")
+    _require(type(orders) is dict and (bool(orders) or schema in {MACHINE_V2, MACHINE_V3, MACHINE_V4, MACHINE_V5}), "invalid block order map")
     for name, order in orders.items():
         _require(type(name) is str and name in functions, "unknown function in block order")
         _permutation(order, [block["id"] for block in functions[name]["blocks"]], "block order")
-    if schema in {MACHINE_V2, MACHINE_V3, MACHINE_V4}:
+    if schema in {MACHINE_V2, MACHINE_V3, MACHINE_V4, MACHINE_V5}:
         _permutation(plan["function_order"], functions, "function order")
         registers = plan["scratch_registers"]
         _require(type(registers) is dict and set(registers) == SCRATCH
@@ -172,7 +173,7 @@ def _reference_validate_plan(checked, plan):
                  and set(registers.values()) == SCRATCH,
                  "scratch assignment must bijectively rename only r10 and r11")
         choices = plan["instruction_selection"]
-        choice_fields = {"move_immediate", "alu_immediate"} | ({"scalar_select"} if schema in {MACHINE_V3, MACHINE_V4} else set())
+        choice_fields = {"move_immediate", "alu_immediate"} | ({"scalar_select"} if schema in {MACHINE_V3, MACHINE_V4, MACHINE_V5} else set())
         _require(type(choices) is dict and set(choices) == choice_fields,
                  "instruction choices must be explicit and complete")
         _require(type(choices["move_immediate"]) is str and choices["move_immediate"] in MOVE_CHOICES,
@@ -181,10 +182,10 @@ def _reference_validate_plan(checked, plan):
                  "unreviewed immediate arithmetic encoding")
         _require(type(plan["function_alignment"]) is int and plan["function_alignment"] in ALIGNMENTS,
                  "unreviewed function alignment")
-        if schema in {MACHINE_V3, MACHINE_V4}:
+        if schema in {MACHINE_V3, MACHINE_V4, MACHINE_V5}:
             _require(type(choices["scalar_select"]) is str and choices["scalar_select"] in SELECT_CHOICES,
                      "unreviewed scalar select encoding")
-            if schema == MACHINE_V4:
+            if schema in {MACHINE_V4, MACHINE_V5}:
                 register_assignment_witness(checked, plan["value_registers"], allow_leaf_registers=True)
             else:
                 register_assignment_witness(checked, plan["value_registers"])
@@ -241,11 +242,52 @@ def code_options(plan):
             "alu_immediate": plan["instruction_selection"]["alu_immediate"]}
 
 
+def compact_frame_witness(checked, plan):
+    """Recompute v5 frame extents from Core, independently of the emitter.
+
+    The public plan admission freezes exact JSON and checks scalar lifetimes
+    before this helper is used. Only assigned scalar value slots disappear;
+    resource pairs, unassigned values and every auxiliary area remain disjoint.
+    This is a finite layout witness, not a whole-backend refinement proof.
+    """
+    _require(plan["schema"] == MACHINE_V5 and plan["core_sha256"] == checked.sha256,
+             "compact frame witness requires the exact v5 Core-bound plan")
+    assignments = plan["value_registers"]
+    register_assignment_witness(checked, assignments, allow_leaf_registers=True)
+    functions = {}
+    for fn in checked.as_dict()["functions"]:
+        mapping = assignments.get(fn["name"], {})
+        definitions = [p for block in fn["blocks"] for p in
+                       block["params"] + [p for op in block["ops"] for p in op["out"]]]
+        words = {p["name"]: 2 if p["type"] in {"buffer", "readbuf", "mutbuf"} else 1
+                 for p in definitions}
+        value_words = sum(words.values())
+        compact_words = sum(size for name, size in words.items() if name not in mapping)
+        edge_words = max((sum(words[p["name"]] for p in block["params"])
+                          for block in fn["blocks"]), default=0)
+        calls = [op for block in fn["blocks"] for op in block["ops"] if op["op"] == "call"]
+        call_words = max((sum(words[arg] for arg in op["args"]) for op in calls), default=0)
+        result_words = max((sum(words[p["name"]] for p in op["out"]) for op in calls), default=0)
+        saved = [reg for reg in VALUE_REGISTERS if reg in mapping.values()]
+        auxiliary_words = 1 + max(1, edge_words) + max(1, call_words) + max(1, result_words) + 4 + len(saved)
+        functions[fn["name"]] = {
+            "omitted_scalar_slots": sorted(mapping),
+            "reserved_value_bytes": value_words * 8,
+            "planned_value_bytes": compact_words * 8,
+            "auxiliary_bytes": auxiliary_words * 8,
+            "callee_saved_registers": saved,
+            "reserved_frame_bytes": ((value_words + auxiliary_words) * 8 + 15) & -16,
+            "planned_frame_bytes": ((compact_words + auxiliary_words) * 8 + 15) & -16,
+        }
+    return {"rule": "omit only explicitly register-assigned scalar slots; preserve all auxiliary areas and 16-byte alignment",
+            "functions": functions}
+
+
 def preservation_checks(plan, checked=None):
     """Separate claims, with no promotion to whole-backend refinement."""
     checks = [{"choice": "block_layout", "checked": True,
                "rule": "exact block permutations; every terminator transfers explicitly"}]
-    if plan["schema"] in {MACHINE_V2, MACHINE_V3, MACHINE_V4}:
+    if plan["schema"] in {MACHINE_V2, MACHINE_V3, MACHINE_V4, MACHINE_V5}:
         checks.extend([
             {"choice": "scratch_registers", "checked": True,
              "rule": "bijection on explicit caller-clobbered r10/r11; implicit ISA and ABI registers fixed"},
@@ -254,19 +296,23 @@ def preservation_checks(plan, checked=None):
             {"choice": "function_layout", "checked": True,
              "rule": "exact function permutation, symbol relocations retained, NOPs only between functions"},
         ])
-    if plan["schema"] in {MACHINE_V3, MACHINE_V4}:
+    if plan["schema"] in {MACHINE_V3, MACHINE_V4, MACHINE_V5}:
         _require(checked is not None and plan["core_sha256"] == checked.sha256,
                  "register preservation witness requires the exact verified Core")
         checks.extend([
             {"choice": "value_registers", "checked": True,
              "rule": "noninterfering scalar lifetimes; staged edge copies; all used callee-saved registers saved/restored",
              "witness": (register_assignment_witness(checked, plan["value_registers"], allow_leaf_registers=True)
-                         if plan["schema"] == MACHINE_V4 else register_assignment_witness(checked, plan["value_registers"]))},
+                         if plan["schema"] in {MACHINE_V4, MACHINE_V5} else register_assignment_witness(checked, plan["value_registers"]))},
             {"choice": "scalar_select", "checked": True,
              "rule": "explicit branch or register-only CMOV; all operands already defined scalars; MOV loads preserve TEST flags"},
         ])
-        if plan["schema"] == MACHINE_V4:
+        if plan["schema"] in {MACHINE_V4, MACHINE_V5}:
             checks.append({"choice": "caller_clobbered_leaf_values", "checked": True,
                 "rule": "r8/r9 only; exact leaf opcode inventory; no returning call; no implicit r8/r9 scratch; scalar values; inclusive lifetimes; staged entry/edge copies",
                 "trap_rule": "all trap paths call abort then UD2 and have no returning continuation"})
+        if plan["schema"] == MACHINE_V5:
+            checks.append({"choice": "register_slot_compaction", "checked": True,
+                "rule": "only checked scalar register values lose reserved stack slots; all spills, edge/call/result/temporary areas and callee saves remain disjoint",
+                "witness": compact_frame_witness(checked, plan)})
     return checks

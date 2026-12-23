@@ -65,6 +65,7 @@ def build_profiles():
     from . import hia_program_native as native
     from . import hia_program_selfhost as selfhost
     from . import hia_program_aarch64_direct as aarch64
+    from . import hia_machine_plan_aarch64 as aarch64_plan
     from .hia_arm64_scalar import macos_arm64_scalar_object_profile
     from .hia_android_arm64_scalar import android_arm64_scalar_object_profile
     from .hia_agent_assembly import CORE_SCHEMAS as ASSEMBLY_SCHEMAS, WIRE_HEADER
@@ -127,6 +128,15 @@ def build_profiles():
             "native_helper_selection": "rejected", "external_linker_kinds": [],
             "max_text_bytes": aarch64.MAX_TEXT_BYTES,
             "max_artifact_bytes": aarch64.MAX_ARTIFACT_BYTES,
+            "machine_plan": {
+                "schemas": [aarch64_plan.SCHEMA], "api_option": "machine_plan",
+                "cli_option": None, "default": None, "scope": "layout only",
+                "function_alignment": sorted(aarch64_plan.ALIGNMENTS),
+                "max_plan_bytes": aarch64_plan.MAX_PLAN_BYTES,
+                "complete_function_and_block_permutations": True,
+                "register_assignment": False,
+                "position_scope": "primitive function/block text-section offsets",
+            },
         },
     }
     for backend, producer in (
@@ -256,7 +266,7 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
     if backend == "aarch64-direct":
         if kind != "object" or linker is not None:
             raise ValueError("aarch64-direct accepts object emission without a linker")
-        unsupported = set(options) - {"target", "foreign_buffer_exports"}
+        unsupported = set(options) - {"target", "foreign_buffer_exports", "machine_plan"}
         if unsupported:
             raise ValueError("aarch64-direct does not accept build options: "
                              + ", ".join(sorted(unsupported)))
@@ -431,6 +441,24 @@ def locate_composite_object_instruction(program, object_bytes, source_path, *,
     return locate(program, object_bytes, source_path, target=target, machine_plan=machine_plan)
 
 
+def emit_composite_module_workspace_machine_with_map(
+        workspace, *, composite_sources, native, target, machine_plan=None):
+    """Join explicit closed composite origins to one actual linked object."""
+    from .hia_composite_module_source_map import emit_composite_module_workspace_machine_with_map as emit
+    return emit(workspace, composite_sources=composite_sources, native=native,
+                target=target, machine_plan=machine_plan)
+
+
+def locate_composite_module_object_instruction(
+        workspace, object_bytes, module_index, source_path, *,
+        composite_sources, native, target, machine_plan=None):
+    """Rebuild before locating an original composite operation in its module."""
+    from .hia_composite_module_source_map import locate_composite_module_object_instruction as locate
+    return locate(workspace, object_bytes, module_index, source_path,
+                  composite_sources=composite_sources, native=native,
+                  target=target, machine_plan=machine_plan)
+
+
 def validate_module_interface(program, interface):
     """Check a closed module contract against its actual admitted Core bodies."""
     from .hia_module_interface import validate_module_interface as validate
@@ -459,3 +487,22 @@ def build_module_workspace(workspace, output, *, native, target, **options):
     """Build the exact interface-checked linked Core with the direct backend."""
     from .hia_module_interface import build_module_workspace as build
     return build(workspace, output, native=native, target=target, **options)
+
+
+def create_module_package_lock(directory, package_path, *, native, target):
+    """Capture exact declared module files and interfaces in an explicit lock."""
+    from .hia_module_package import create_module_package_lock as create
+    return create(directory, package_path, native=native, target=target)
+
+
+def link_locked_module_package(directory, lock, *, native, target, include_provenance=False):
+    """Recheck locked inputs and admit the complete linked Core before use."""
+    from .hia_module_package import link_locked_module_package as link
+    return link(directory, lock, native=native, target=target,
+                include_provenance=include_provenance)
+
+
+def build_locked_module_package(directory, lock, output, *, native, target, **options):
+    """Build the locked package through its independently selected graph owner."""
+    from .hia_module_package import build_locked_module_package as build
+    return build(directory, lock, output, native=native, target=target, **options)

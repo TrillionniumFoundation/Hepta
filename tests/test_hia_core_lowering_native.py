@@ -109,6 +109,22 @@ class CoreLoweringSourceTests(unittest.TestCase):
         insertion = InsertWordBranch()
         expected = insertion.visit(deepcopy(before))
         self.assertEqual(insertion.count, 1)
+        # v5 is an explicit additive plan. Preserve the complete old Function
+        # except for this one conditional omission of register-only slots.
+        allocation = ast.parse('self.slots[name] = self.allocate(_words(typ))').body[0]
+        compact_test = ast.parse(
+            'plan.get("schema") != "hepta.hia.agent.machine-plan.v5" or name not in self.value_registers',
+            mode='eval').body
+        class InsertCompactSlotGuard(ast.NodeTransformer):
+            count = 0
+            def visit_Assign(self, node):
+                if ast.dump(node) == ast.dump(allocation):
+                    self.count += 1
+                    return ast.If(test=deepcopy(compact_test), body=[node], orelse=[])
+                return self.generic_visit(node)
+        compaction = InsertCompactSlotGuard()
+        expected = compaction.visit(expected)
+        self.assertEqual(compaction.count, 1)
         self.assertEqual(ast.dump(expected), ast.dump(after))
         # The authoring IR has finite scalar literals. Only byte constants are
         # spelled as bytes((...)); no policy branch may silently diverge.
@@ -299,6 +315,31 @@ class CoreLoweringNativeTests(unittest.TestCase):
             old['schema'] = 'hepta.hia.program.v' + str(version)
             with selected_guard(self.manifest), self.assertRaises(HIAProgramRejected):
                 verify_program(old)
+
+    def test_v5_compact_frames_and_real_calls_execute_without_retained_Function(self):
+        from hepta.hia_program import verify_program
+        from tools.qualify_hia_machine_registers import fixture, explicit_plan, workload
+        document, assignments = fixture()
+        program = verify_program(document)
+        plan = {**explicit_plan(program, assignments, select='cmov_scalar', layout=True, compact=True),
+                'schema': 'hepta.hia.agent.machine-plan.v5'}
+        with patch.dict(os.environ, {SELECTOR: ''}):
+            expected = backend.emit_program_machine(program, machine_plan=plan)
+        path = self.folder / 'selected-v5.so'
+        with selected_guard(self.manifest):
+            actual = backend.emit_program_machine(program, machine_plan=plan)
+            backend.compile_program_machine(actual, program=program, output=path,
+                                            linker='ld', machine_plan=plan)
+        self.assertEqual(comparable(actual), comparable(expected))
+        self.assertNotEqual(actual.implementation_sha256, expected.implementation_sha256)
+        library = ctypes.CDLL(str(path))
+        signatures = {fn['name']: fn for fn in program.as_dict()['functions']}
+        for case in workload(program):
+            function = getattr(library, case['function'])
+            function.argtypes = [ctypes.c_bool if p['type'] == 'bool' else ctypes.c_uint64
+                                 for p in signatures[case['function']]['params']]
+            function.restype = ctypes.c_uint64
+            self.assertEqual(function(*case['args']), case['expected'], case)
 
     def test_five_helpers_and_native_literal_owner_keep_errors_and_values(self):
         for typ in (*backend.WIDTHS, 'bool', 'unit', 'buffer', 'readbuf', 'mutbuf', 'chain', 'missing', None, []):

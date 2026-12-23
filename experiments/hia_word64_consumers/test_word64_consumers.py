@@ -161,10 +161,10 @@ class Word64Sources(unittest.TestCase):
                 words.update(op["op"] for fn in complete["functions"] for block in fn["blocks"]
                              for op in block["ops"] if ".u64." in op["op"])
         self.assertEqual(schemas["hepta.hia.program.v9"], 57)
-        # The regenerated current catalog adds five stored table words in
-        # mcp_input_diagnostic/f34 (170 -> 175); all other role word counts
-        # stay unchanged. Every complete function body is still compared above.
-        self.assertEqual(words, {"buffer.load.u64.le": 48, "buffer.store.u64.le": 1464})
+        # The explicit discovery observation key adds five stored table words
+        # in mcp_input_diagnostic/f34 (175 -> 180). Every complete body is still
+        # compared above; keep the exact reviewed aggregate, not a lower bound.
+        self.assertEqual(words, {"buffer.load.u64.le": 48, "buffer.store.u64.le": 1469})
         self.assertGreater(total_functions, 1000)
 
     def test_v8_profile_still_refuses_real_v9_complete_source(self):
@@ -173,10 +173,10 @@ class Word64Sources(unittest.TestCase):
         with self.assertRaises(ValueError):
             original(raw, "diagnostic", 4)
         workspace, facts = w.sibling("word64_partition_binding").partition(raw, "diagnostic", 4)
-        # The current catalog changes f32/f33/f34 from 898/873/575 ops
-        # to 897/875/592: -1 + 2 + 17 = 18 additional operations. The
-        # original complete functions and four-module partition remain exact.
-        self.assertEqual(a.document(facts)["counts"]["ops"], 8330)
+        # Regenerated catalog tables f31/f32/f33/f34 contain 950/893/879/607 ops
+        # (previously 948/897/875/592): the observation key changes the total
+        # by seventeen while the original four-module partition stays exact.
+        self.assertEqual(a.document(facts)["counts"]["ops"], 8347)
         self.assertEqual(len(a.document(workspace)["modules"]), 4)
 
     def test_mixed_schema_partition_is_rejected(self):

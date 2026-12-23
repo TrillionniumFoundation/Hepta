@@ -48,8 +48,10 @@ class OuterSourceTests(unittest.TestCase):
         original = retained_reference_body(
             inspect.getsource(_Elaborator._reference_lower), '_reference_lower').replace(
             'def _reference_lower(', 'def lower(', 1)
+        # f68f2419 added structural-origin observations to this retained owner.
+        # Keep the reviewed current body exact, including those observations.
         self.assertEqual(sha256(original.encode()).hexdigest(),
-                         '3f49bdaabc0cd14e01e1d8f0eabb0559306e22cc66d8656cb5eb40ff1facfc89')
+                         'e94a3deabf06d0cfb8c8c4774b022a7a8db6fa04c09862b17a27479597de8329')
         with self.assertRaisesRegex(ValueError, 'every kernel and dependency'):
             NativeCompositeOuter({'owner': object()}, types_source_sha256='0' * 64,
                                  helpers_source_sha256='0' * 64, function_sources_sha256={})

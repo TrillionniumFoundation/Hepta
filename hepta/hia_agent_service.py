@@ -7,6 +7,7 @@ to the administrator-configured runtime authority, not a model-supplied user ID.
 from __future__ import annotations
 
 import base64
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from hashlib import sha256
 import itertools
@@ -261,6 +262,14 @@ class HIAAgentService:
         explicit selfhost execution selection, a changed backend conflicts
         with an existing key; its historical record is retained, not reissued.
         """
+        if tool == "hia_describe" and type(arguments) is dict and "observation_key" in arguments:
+            value = arguments["observation_key"]
+            # Identifier regexes ending in '$' may admit a trailing newline.
+            # The observation owner must bind one complete ASCII identifier.
+            if not (type(value) is str and 1 <= len(value) <= 192 and value.isascii()
+                    and value[0].isalnum()
+                    and all(char.isalnum() or char in "_.:/-" for char in value)):
+                reject("E_HIA_OBSERVATION_KEY", "observation_key must be a complete ASCII identifier of 1-192 characters")
         binding = {"tool": tool, "arguments": arguments}
         if self.hosted_scalar is not None:
             binding["hosted_scalar_backend"] = self.identities["backend_sha256"]
@@ -381,7 +390,7 @@ class HIAAgentService:
                     "foreign_buffer_exports": [], "limits": dict(LIMITS),
                     "inputs": "the exact retained build object, final ELF and canonical Core; no reemission",
                     "proof_scope": SAFE_CORE_DOMAIN},
-                "machine_plan_refinement": "separately checked layout, scratch-register, scalar register-lifetime and exact encoding choices relative to assumed-correct canonical lowering",
+                "machine_plan_refinement": "separately checked layout, scratch-register, scalar register-lifetime, explicit compact frame and exact encoding choices relative to assumed-correct canonical lowering",
                 "encoding_check": "rederive entire object and linked image; validate retained identities and ABI",
                 "sample_tests_are_proofs": False, "proof_result_schema": PROOF_SCHEMA,
                 "proved_meaning": PROVED_MEANING, "unscoped_legacy_receipts_accepted": False},
@@ -390,7 +399,7 @@ class HIAAgentService:
                 "selection_authority": "semantic implementation only", "profitability_passes": []},
             "plan": {**common, "schema": "hepta.hia.agent.plan-profile.v1", "plan_schema": PLAN_SCHEMA,
                 "supported_schemas": [item["properties"]["schema"]["const"] for item in PLAN_SCHEMA["oneOf"]],
-                "choices": "v1 block permutation; v2 block/function permutation, r10/r11 bijection, exact immediate encodings and bounded function alignment; v3 checked scalar assignments to rbx/r12-r15 and explicit register-only CMOV selection; v4 also admits r8/r9 scalar values only in whole functions within the fixed leaf opcode/type profile, with no returning calls or implicit r8/r9 writes and with checked inclusive lifetimes",
+                "choices": "v1 block permutation; v2 block/function permutation, r10/r11 bijection, exact immediate encodings and bounded function alignment; v3 checked scalar assignments to rbx/r12-r15 and explicit register-only CMOV selection; v4 also admits r8/r9 scalar values only in whole functions within the fixed leaf opcode/type profile, with no returning calls or implicit r8/r9 writes and with checked inclusive lifetimes; v5 explicitly omits register-only scalar value slots while preserving auxiliary areas, stack probing, alignment and ABI",
                 "preserved": ["original Core", "checked scalar value locations", "logical operation and effect order within each block", "entry and CFG edges", "public ABI"],
                 "unchecked_bytes": False, "automatic_layout_search": False},
         }
@@ -716,6 +725,7 @@ class HIAAgentService:
                                ("core_language", "HIA_PROGRAM.md"),
                                ("language_registry_guide", "HIA_LANGUAGE_REGISTRY.md"),
                                ("module_interfaces_guide", "HIA_MODULE_INTERFACES.md"),
+                               ("module_packages_guide", "HIA_MODULE_PACKAGES.md"),
                                ("scalar_cfg_optimization_guide", "HIA_SCALAR_CFG_OPTIMIZATION_V8_V9.md"),
                                ("resource_cfg_optimization_guide", "HIA_V89_COMPOSITIONAL_OPTIMIZATION.md"),
                                ("machine_plan_guide", "HIA_AGENT_MACHINE_PLANS.md"),
@@ -1132,9 +1142,13 @@ class HIAAgentService:
                 reject("E_HIA_TOOL", "unknown HIA tool")
             # A syntactically valid key is claimed even when later validation
             # rejects the request. Changed retry arguments cannot reuse it.
-            candidate_key = arguments.get("request_key") if type(arguments) is dict else None
+            observation = (tool == "hia_describe" and type(arguments) is dict
+                           and "observation_key" in arguments)
+            candidate_field = "observation_key" if observation else "request_key"
+            candidate_key = arguments.get(candidate_field) if type(arguments) is dict else None
             if type(candidate_key) is str and 1 <= len(candidate_key) <= 192:
-                key = digest({"tool": tool, "key": candidate_key})
+                key = digest({"tool": tool,
+                              "observation_key" if observation else "key": candidate_key})
                 with self.store.transaction():
                     previous = self.store.db.execute("SELECT * FROM requests WHERE key=?", (key,)).fetchone()
                     if previous is not None:
@@ -1271,6 +1285,59 @@ class HIAAgentService:
     def _module_json_intake(self):
         return self.producer is not None and getattr(self.producer, "native_core_json_intake", False) is True
 
+    @contextmanager
+    def _admitted_program_reader(self, ref, program, raw, observation, identity):
+        """Reuse this request's completed private intake only within this call.
+
+        VerifiedProgram retains two byte strings, not a mutable nested Core.
+        Its public constructor is not authority: every reuse binds both byte
+        fields to this freshly completed intake and rechecks the original wire,
+        selected producer, and all three current owners. No reader is retained
+        on the service or survives the nested build-receipt operation.
+        """
+        from .hia_compiler_producer import selected_compiler_producer
+        from .hia_module_core_json_intake import selected_owner
+        from .hia_program import VerifiedProgram
+        import threading
+
+        producer, owner, ref_bytes, original_raw, canonical, structured, observation_bytes = identity
+        if (not self._module_json_intake() or self.producer is not producer
+                or owner is None or selected_owner() is not owner or owner.producer is not producer
+                or producer.json_owner is not owner or selected_compiler_producer() is not producer
+                or type(program) is not VerifiedProgram or type(raw) is not bytes
+                or type(canonical) is not bytes or structured is not None):
+            reject("E_HIA_RECEIPT_BINDING", "request-local Core intake has no selected private owner", "verification")
+        expected_ref = dict(ref)
+        process_thread = (os.getpid(), threading.get_ident())
+        active = True
+
+        def read(candidate):
+            if (not active or process_thread != (os.getpid(), threading.get_ident())
+                    or self.producer is not producer or selected_compiler_producer() is not producer
+                    or selected_owner() is not owner or producer.json_owner is not owner):
+                reject("E_HIA_RECEIPT_BINDING", "request-local Core intake left its original owner scope", "verification")
+            if candidate != expected_ref:
+                # Preserve the original refusal path for a receipt naming a
+                # different candidate; that input never reuses this admission.
+                return self._program(candidate)
+            if (wire(expected_ref) != ref_bytes or raw != original_raw
+                    or type(program.canonical_bytes) is not bytes or program.canonical_bytes != canonical
+                    or program.structured_bytes is not structured or wire(observation) != observation_bytes):
+                reject("E_HIA_RECEIPT_BINDING", "request-local Core intake changed after admission", "verification")
+            current, _ = self.store.get(expected_ref)
+            if current != raw:
+                reject("E_HIA_RECEIPT_BINDING", "request-local Core wire changed after admission", "verification")
+            self._check_raw_intake(observation, raw, program, expected_ref)
+            if selected_owner() is not owner or self.producer is not producer:
+                reject("E_HIA_RECEIPT_BINDING", "request-local Core owner changed during validation", "verification")
+            return program
+
+        try:
+            yield read
+            read(expected_ref)
+        finally:
+            active = False
+
     def _check_raw_intake(self, observation, raw, program, ref):
         if self._module_json_intake():
             self.producer.check_raw_core_intake(observation, raw, program, ref)
@@ -1368,6 +1435,7 @@ class HIAAgentService:
             "language": [self.resources["schema_registry"], self.resources["assembly_grammar"],
                          self.resources["core_language"], language_ref, self.resources["language_registry"],
                          self.resources["language_registry_guide"], self.resources["module_interfaces_guide"],
+                         self.resources["module_packages_guide"],
                          self.resources["scalar_cfg_optimization_guide"],
                          self.resources["resource_cfg_optimization_guide"]],
             "backend": [self.profile_artifacts["backend"], self.profile_artifacts["lowering"], self.profile_artifacts["target"],
@@ -1393,9 +1461,12 @@ class HIAAgentService:
             resources.append(self.profile_artifacts["validation_scalar_calls"])
         if self._hosted_scalar_proof() and section in {"backend", "examples"}:
             resources.append(self.resources["hosted_arm64_object_proof_guide"])
-        return {"catalog_sha256": self.catalog_sha256, "manifest": self.manifest,
+        result = {"catalog_sha256": self.catalog_sha256, "manifest": self.manifest,
             "language_catalogs": [profile], "backend_profiles": [self.profiles["backend"]],
             "artifact_profiles": [self.profiles["artifact"]], "resources": resources, "next_cursor": None}
+        if "observation_key" in args:
+            result["observation_key"] = args["observation_key"]
+        return result
 
     def _hia_artifact(self, args):
         self._profile(args["artifact_profile"], "artifact")
@@ -1844,7 +1915,7 @@ class HIAAgentService:
             return exhausted(checker_report=report)
         return status, report["domain"], report
 
-    def _subject(self, args, program):
+    def _subject(self, args, program, *, program_reader=None):
         subject = args["subject"]
         if subject["kind"] != "core":
             self._profile(subject["backend_profile"], "backend")
@@ -1860,7 +1931,8 @@ class HIAAgentService:
             return validate_block_layout_plan(program, plan)
         if subject["kind"] == "native_artifact":
             receipt = self._build_receipt(subject["build_receipt"], args["context"],
-                                          subject["native_artifact"])
+                                          subject["native_artifact"],
+                                          **({"program_reader": program_reader} if program_reader is not None else {}))
             if receipt["candidate"] != args["candidate"]:
                 reject("E_HIA_SUBJECT", "native build receipt belongs to a different candidate", "verification")
         return None
@@ -1909,7 +1981,18 @@ class HIAAgentService:
             self.hosted_scalar.admit(program)
             if original is not None:
                 self.hosted_scalar.admit(original)
-        plan = self._subject(args, program)
+        reuse_intake = (self._module_json_intake() and args["subject"]["kind"] == "native_artifact"
+                        and args["claims"] == ["encoding_check"] and args["base_program"] is None)
+        if reuse_intake:
+            # Keep the original byte/owner seal across both receipt operations;
+            # neither a replacement owner nor a changed mutable observation can
+            # become a new admission between the two short reader scopes.
+            intake_identity = (self.producer, self.producer.json_owner, wire(args["candidate"]),
+                original_raw, program.canonical_bytes, program.structured_bytes, wire(raw_intake))
+            with self._admitted_program_reader(args["candidate"], program, original_raw, raw_intake, intake_identity) as reader:
+                plan = self._subject(args, program, program_reader=reader)
+        else:
+            plan = self._subject(args, program)
         binding = {"context": args["context"], "candidate": args["candidate"],
             "candidate_core_sha256": program.sha256, "base_program": args["base_program"],
             "base_core_sha256": None if original is None else original.sha256,
@@ -1968,7 +2051,12 @@ class HIAAgentService:
                         "implicit_optimizer_used": False}
             elif claim == "encoding_check":
                 subject = args["subject"]
-                built = self._build_receipt(subject["build_receipt"], args["context"], subject["native_artifact"])
+                if reuse_intake:
+                    with self._admitted_program_reader(args["candidate"], program, original_raw, raw_intake, intake_identity) as reader:
+                        built = self._build_receipt(subject["build_receipt"], args["context"],
+                                                    subject["native_artifact"], program_reader=reader)
+                else:
+                    built = self._build_receipt(subject["build_receipt"], args["context"], subject["native_artifact"])
                 actual, _ = self.store.get(subject["native_artifact"], kind="native")
                 exports = tuple(map(tuple, context.get("foreign_buffer_exports", [])))
                 reemitted, rebuilt = self._compile(program, built["output_kind"], built["machine_plan"], self._remaining_ms(context),
@@ -2406,11 +2494,12 @@ class HIAAgentService:
             **self._hosted_scalar_fields(),
             **({"selfhost_delivery_profile": self.producer.delivery_profile} if self._scalar_delivery() else {})}
 
-    def _native(self, ref, context=None):
+    def _native(self, ref, context=None, *, program_reader=None):
         data, metadata = self.store.get(ref, kind="native")
         if metadata["installation"] != self.identities or context is not None and metadata["context"] != context:
             reject("E_HIA_RECEIPT_BINDING", "native artifact belongs to a different context or implementation")
-        program = self._program(metadata["candidate"])
+        program = (self._program(metadata["candidate"]) if program_reader is None
+                   else program_reader(metadata["candidate"]))
         retained_context = self._context(metadata["context"])
         exports = tuple(map(tuple, retained_context.get("foreign_buffer_exports", [])))
         if (metadata["core_sha256"] != program.sha256 or _signatures(program, exports) != metadata["signatures"]
@@ -2418,10 +2507,11 @@ class HIAAgentService:
             reject("E_HIA_RECEIPT_BINDING", "native artifact's admitted Core identity differs")
         return data, metadata, program
 
-    def _build_receipt(self, ref, context, artifact):
-        return self._build_inputs(ref, context, artifact)[0]
+    def _build_receipt(self, ref, context, artifact, *, program_reader=None):
+        return self._build_inputs(ref, context, artifact,
+            **({"program_reader": program_reader} if program_reader is not None else {}))[0]
 
-    def _build_inputs(self, ref, context, artifact):
+    def _build_inputs(self, ref, context, artifact, *, program_reader=None):
         """Capture and validate one immutable Core/object/final build observation."""
         if self.complete_pipeline_source is not None:
             from .hia_complete_pipeline_agent import read_build
@@ -2434,7 +2524,8 @@ class HIAAgentService:
                 or record.get("target_profile") != self.profiles["target"]
                 or record.get("backend_profile") != self.profiles["backend"]):
             reject("E_HIA_RECEIPT_BINDING", "build receipt belongs to a different native subject")
-        data, metadata, program = self._native(artifact, context)
+        data, metadata, program = self._native(artifact, context,
+            **({"program_reader": program_reader} if program_reader is not None else {}))
         object_bytes = self._validate_native_build(record, data, metadata, program)
         if self._selfhost_shared():
             self._check_selfhost_shared_build(ref, record, program, object_bytes, data)

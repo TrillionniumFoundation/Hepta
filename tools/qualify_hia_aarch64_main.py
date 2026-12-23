@@ -39,7 +39,17 @@ from hepta.hia_program import verify_program
 from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct
 folder=pathlib.Path(sys.argv[1]); raw=(folder/"core.json").read_bytes()
 foreign=tuple(tuple(x) for x in json.loads(sys.argv[2]))
-image=emit_program_aarch64_direct(verify_program(raw),foreign_buffer_exports=foreign)
+checked=verify_program(raw)
+plan=None
+if len(sys.argv)==4:
+    if sys.argv[3]!="reverse-64": raise ValueError("unknown explicit AArch64 layout control")
+    from hepta.hia_machine_plan_aarch64 import SCHEMA,TARGET
+    functions=checked.as_dict()["functions"]
+    plan={"schema":SCHEMA,"target":TARGET,"core_sha256":checked.sha256,
+          "function_order":[fn["name"] for fn in reversed(functions)],
+          "block_order":{fn["name"]:[block["id"] for block in reversed(fn["blocks"])]
+                         for fn in functions},"function_alignment":64}
+image=emit_program_aarch64_direct(checked,foreign_buffer_exports=foreign,machine_plan=plan)
 assert not any("llvm" in name for name in sys.modules)
 (folder/"core.o").write_bytes(image.object_bytes)
 record={"profile":image.profile,"target":image.target,"core_sha256":image.core_sha256,
@@ -49,6 +59,10 @@ record={"profile":image.profile,"target":image.target,"core_sha256":image.core_s
  "implementation_sha256":image.implementation_sha256,"source_identity":dict(image.source_identity),
  "source_identity_scope":image.source_identity_scope,"exports":image.exports,
  "foreign_buffer_exports":foreign,"external_object_compiler_or_assembler":False}
+if plan is not None:
+    record.update(machine_plan=json.loads(image.machine_plan_bytes),
+                  machine_plan_sha256=image.machine_plan_sha256,
+                  machine_layout=json.loads(image.machine_layout_bytes))
 (folder/"object.json").write_text(json.dumps(record,sort_keys=True,indent=2)+"\n")
 """
 
@@ -74,13 +88,16 @@ def elf_text_relocations(blob):
     return data(named[".text"]),relocations
 
 class Gate:
-    def __init__(self, output, clang, linker, qemu, execution="qemu"):
+    def __init__(self, output, clang, linker, qemu, execution="qemu", machine_plan_layout=None):
         if execution not in {"qemu", "native"}:
             raise ValueError("explicit qemu or native execution mode required")
+        if machine_plan_layout not in {None, "reverse-64"}:
+            raise ValueError("unknown explicit AArch64 layout control")
         if execution == "native" and (platform.system() != "Linux"
                 or platform.machine().lower() not in {"aarch64", "arm64"}):
             raise ValueError("native execution requires actual Linux AArch64")
         self.execution=execution
+        self.machine_plan_layout=machine_plan_layout
         self.output=Path(output).resolve()
         self.output.mkdir(parents=True,exist_ok=False)
         self.clang=self.tool(clang); self.linker=self.tool(linker)
@@ -94,6 +111,8 @@ class Gate:
                      "host":{"system":platform.system(),"machine":platform.machine(),
                              "python":sys.version,"byteorder":sys.byteorder},
                      "commands":[],"encoding_cases":[],"scenarios":[]}
+        if machine_plan_layout is not None:
+            self.report["machine_plan_layout"] = machine_plan_layout
         self.save()
     @staticmethod
     def tool(name):
@@ -157,10 +176,27 @@ class Gate:
         (folder/"core.json").write_text(json.dumps(document,sort_keys=True,separators=(",",":"))+"\n")
         (folder/"caller.c").write_text(caller)
         (folder/"link.ld").write_text(LINKER_SCRIPT)
-        self.run("emit-"+name,[sys.executable,"-B","-c",EMIT_CHILD,str(folder),json.dumps(foreign)])
+        emit_command=[sys.executable,"-B","-c",EMIT_CHILD,str(folder),json.dumps(foreign)]
+        if self.machine_plan_layout is not None:
+            emit_command.append(self.machine_plan_layout)
+        self.run("emit-"+name,emit_command)
         metadata=json.loads((folder/"object.json").read_text())
         if sha256((folder/"core.o").read_bytes()).hexdigest()!=metadata["object_sha256"]:
             raise ValueError("emitted object identity changed")
+        if self.machine_plan_layout is not None:
+            from hepta.hia_machine_plan_aarch64 import SCHEMA,TARGET,canonical
+            plan=metadata["machine_plan"]
+            expected={"schema":SCHEMA,"target":TARGET,"core_sha256":metadata["core_sha256"],
+                "function_order":[fn["name"] for fn in reversed(document["functions"])],
+                "block_order":{fn["name"]:[block["id"] for block in reversed(fn["blocks"])]
+                               for fn in document["functions"]},"function_alignment":64}
+            if plan!=expected or sha256(canonical(plan)).hexdigest()!=metadata["machine_plan_sha256"]:
+                raise ValueError("planned native corpus used another layout or Core")
+            layout=metadata["machine_layout"]
+            if (layout["object_sha256"]!=metadata["object_sha256"]
+                    or layout["text_sha256"]!=metadata["text_sha256"]
+                    or layout["machine_plan_sha256"]!=metadata["machine_plan_sha256"]):
+                raise ValueError("planned native corpus layout is not bound to its actual object")
         self.run("caller-"+name,[self.clang,"--target=aarch64-unknown-linux-gnu","-x","c","-std=c11",
             "-ffreestanding","-nostdinc","-fno-builtin","-fno-stack-protector","-fno-pie",
             "-fno-asynchronous-unwind-tables","-fno-unwind-tables","-O2","-Wall","-Wextra","-Werror",
@@ -259,8 +295,11 @@ def main():
     parser.add_argument("--qemu",default="qemu-aarch64")
     parser.add_argument("--execution",choices=("qemu","native"),default="qemu",
                         help="native requires Linux AArch64 and never launches QEMU")
+    parser.add_argument("--machine-plan-layout",choices=("reverse-64",),
+                        help="explicit complete reverse layout and 64-byte alignment; same full corpus and limits")
     args=parser.parse_args()
-    gate=Gate(args.output,args.clang,args.linker,args.qemu,execution=args.execution)
+    gate=Gate(args.output,args.clang,args.linker,args.qemu,execution=args.execution,
+              machine_plan_layout=args.machine_plan_layout)
     try: report=gate.execute()
     except BaseException:
         gate.report["error"]=traceback.format_exc();gate.save();raise

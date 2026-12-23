@@ -15,7 +15,7 @@ from tools.hia_mcp_author_closure import SOURCE_FILES as MCP_AUTHOR_SOURCE_FILES
 from tools.hia_native_store_contract import SOURCE_FILES as NATIVE_STORE_SOURCE_FILES
 from hepta.hia_current_module_sources import (DIRECTORIES as CURRENT_MODULE_DIRECTORIES,
     EXTRA as CURRENT_MODULE_FILES, module_native_core_source_count_contract,
-    MODULE_CORE_SOURCE_COUNT_V1, MODULE_CORE_SOURCE_COUNT_V2)
+    MODULE_CORE_SOURCE_COUNT_V1, MODULE_CORE_SOURCE_COUNT_V2, MODULE_CORE_SOURCE_COUNT_V3)
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
@@ -25,6 +25,9 @@ SOURCE_FILES = (
     'tools/refresh_hia_derived.py',
     'tests/test_hia_derived_refresh.py',
     'docs/HIA_DERIVED_SOURCE_REFRESH.md',
+    'Makefile',
+    'tools/check_hia_agent_schema_sources.py',
+    'tests/test_hia_agent_schema_sources.py',
     'tools/install_hia_proof_checker.py',
     'tests/test_hia_proof_checker_download.py',
     'tools/generate_hia_language_registry.py',
@@ -79,6 +82,7 @@ SOURCE_FILES = (
     'tests/test_hia_module_machine_map.py',
     'tests/test_hia_module_mapping_interaction.py',
     'tests/test_hia_composite_source_origins.py',
+    'tests/test_hia_composite_module_source_map.py',
     'tests/test_hia_optimization_scalar_cfg.py',
     'tests/test_hia_optimization_scalar_agent.py',
     'tests/test_hia_optimization_scalar_llvm.py',
@@ -705,6 +709,7 @@ SOURCE_FILES = (
     'docs/HIA_AGENT_ONLY_SCOPE.json',
     'tests/test_hia_agent_entry.py',
     'tests/test_hia_build_profiles.py',
+    'tests/test_hia_build_machine_plan.py',
     'tests/test_hia_macro_strong_control.py',
     'tests/test_hia_macro_campaign.py',
     'tools/qualify_hia_macro_campaign.py',
@@ -1137,6 +1142,7 @@ SOURCE_FILES = (
     'docs/HIA_DIRECT_ARM64_SCALAR.md',
     'tests/test_hia_aarch64_main.py',
     'tests/fixtures/hia_aarch64_main_encoding.json',
+    'tests/fixtures/hia_aarch64_plan_baseline.json',
     'tools/hia_aarch64_main_fixtures.py',
     'tools/qualify_hia_aarch64_main.py',
     'docs/HIA_DIRECT_AARCH64_MAIN.md',
@@ -1196,7 +1202,14 @@ SOURCE_FILES = (*SOURCE_FILES,
     *(name for name in MCP_AUTHOR_SOURCE_FILES if not name.startswith('hepta/')),
     'docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json',
     'docs/HIA_MCP_CURRENT_AUTHORS_V1.md',
-    'tests/test_hia_mcp_author_closure.py')
+    'tests/test_hia_mcp_author_closure.py',
+    'docs/HIA_MODULE_PACKAGES.md',
+    'examples/hia_bootstrap/agent_payload_schema.hepta',
+    'examples/hia_bootstrap/agent_plan_schema.hepta',
+    'tests/test_hia_discovery_observation.py',
+    'tests/test_hia_machine_compaction.py',
+    'tests/test_hia_module_package.py',
+    'tests/test_hia_module_package_diagnostics.py')
 
 
 def bootstrap_source_files(root=ROOT):
@@ -2854,9 +2867,10 @@ def support_contract(root=ROOT):
         ],
         "native_core_composition_source_counts": {
             "builder": "experiments/hia_compiler_modules_v9_worker/build_core_profile.py",
-            "current_build_arguments": ["--source-count-contract", MODULE_CORE_SOURCE_COUNT_V2],
+            "current_build_arguments": ["--source-count-contract", MODULE_CORE_SOURCE_COUNT_V3],
             "contracts": [module_native_core_source_count_contract(selection) for selection in
-                          (MODULE_CORE_SOURCE_COUNT_V1, MODULE_CORE_SOURCE_COUNT_V2)],
+                          (MODULE_CORE_SOURCE_COUNT_V1, MODULE_CORE_SOURCE_COUNT_V2,
+                           MODULE_CORE_SOURCE_COUNT_V3)],
             "native_build_budgets_changed": False,
             "previous_native_qualification_inherited": False},
         "required_replay": {

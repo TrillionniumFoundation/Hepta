@@ -26,7 +26,7 @@ from .hia_program_selfhost import SelfhostBuildRejected
 from .hia_producer_scope_state import COMPILER_PRODUCER
 from .hia_current_module_sources import (module_profile_for_producer,
     module_native_core_source_count_contract, MODULE_CORE_SOURCE_COUNT_V1,
-    MODULE_CORE_SOURCE_COUNT_V2)
+    MODULE_CORE_SOURCE_COUNT_V2, MODULE_CORE_SOURCE_COUNT_V3)
 
 ROOT = module.ROOT
 PROFILE = "hia.current-v9-module-native-core-compiler-linux-x86_64.v1"
@@ -40,6 +40,14 @@ PROFILE_V2 = "hia.current-v9-module-native-core-compiler-linux-x86_64.v2"
 SCHEMA_V2 = "hepta.audit.current-v9-module-native-core-installation.v2"
 SOURCE_MAP_SCHEMA_V2 = "hepta.audit.current-v9-module-native-core-source-map.v2"
 BUILD_SCHEMA_V2 = "hepta.audit.current-v9-module-native-core-build.v2"
+SOURCE_COUNT_V3 = MODULE_CORE_SOURCE_COUNT_V3
+PROFILE_V3 = "hia.current-v9-module-native-core-compiler-linux-x86_64.v3"
+SCHEMA_V3 = "hepta.audit.current-v9-module-native-core-installation.v3"
+SOURCE_MAP_SCHEMA_V3 = "hepta.audit.current-v9-module-native-core-source-map.v3"
+BUILD_SCHEMA_V3 = "hepta.audit.current-v9-module-native-core-build.v3"
+# Only v3 applies this complete-capture count, including the one SUPPORT.
+# Retained v1/v2 keep their original count and byte-bound semantics.
+MAX_CORE_SOURCE_FILES = 4096
 CORE_SOURCE = "examples/hia_bootstrap/core_admission.hepta"
 # Complete output of the current Core author, including its native diagnostics.
 # This binds new builds; it does not relabel an earlier Core compilation.
@@ -112,11 +120,13 @@ def _capture_sources_v1():
 
 
 def source_count_schemas(selection):
-    require(type(selection) is str and selection in (SOURCE_COUNT_V1, SOURCE_COUNT_V2),
+    require(type(selection) is str and selection in (SOURCE_COUNT_V1, SOURCE_COUNT_V2, SOURCE_COUNT_V3),
             "explicit supported Core source-count contract required")
     if selection == SOURCE_COUNT_V1:
         return SCHEMA, PROFILE, SOURCE_MAP_SCHEMA, BUILD_SCHEMA
-    return SCHEMA_V2, PROFILE_V2, SOURCE_MAP_SCHEMA_V2, BUILD_SCHEMA_V2
+    if selection == SOURCE_COUNT_V2:
+        return SCHEMA_V2, PROFILE_V2, SOURCE_MAP_SCHEMA_V2, BUILD_SCHEMA_V2
+    return SCHEMA_V3, PROFILE_V3, SOURCE_MAP_SCHEMA_V3, BUILD_SCHEMA_V3
 
 
 def source_count_contract_for_manifest(value):
@@ -125,6 +135,11 @@ def source_count_contract_for_manifest(value):
         require("source_count_contract" not in value,
                 "v1 Core composition cannot select a v2 source-count contract")
         return SOURCE_COUNT_V1
+    if value.get("schema") == SCHEMA_V3 and value.get("profile") == PROFILE_V3:
+        require(same_json(value.get("source_count_contract"),
+                         module_native_core_source_count_contract(SOURCE_COUNT_V3)),
+                "closed current native Core composition source-count contract required")
+        return SOURCE_COUNT_V3
     require(value.get("schema") == SCHEMA_V2 and value.get("profile") == PROFILE_V2
         and same_json(value.get("source_count_contract"),
                       module_native_core_source_count_contract(SOURCE_COUNT_V2)),
@@ -192,18 +207,83 @@ def _capture_sources_v2():
     return raw, tuple(captures)
 
 
+def _source_graph_v3(files, module_names, cold_names):
+    declaration = module_native_core_source_count_contract(SOURCE_COUNT_V3)
+    contract_path = declaration["generated_contract_path"]
+    domains = {
+        "module": {"members": list(module_names), "files": len(module_names),
+                   "bytes": sum(files[name]["bytes"] for name in module_names)},
+        "cold": {"members": list(cold_names), "files": len(cold_names),
+                 "bytes": sum(files[name]["bytes"] for name in cold_names)},
+        "generated_contract": {"path": contract_path, **files[contract_path]},
+        "complete_capture": {"files": len(files),
+                             "bytes": sum(row["bytes"] for row in files.values())}}
+    return canonical({"schema": SOURCE_MAP_SCHEMA_V3,
+        "source_count_contract": declaration, "source_domains": domains, "files": files})
+
+
+def _capture_sources_v3():
+    from tools.hia_selfhost_contract import CONTRACT_PATH, validated_snapshot
+    contract, expected = validated_snapshot()
+    source_identity = contract.get("source_identity") if type(contract) is dict else None
+    cold_files = source_identity.get("files") if type(source_identity) is dict else None
+    module_names = module.source_paths()
+    declaration = module_native_core_source_count_contract(SOURCE_COUNT_V3)
+    require(declaration["module_maximum_files"] == module.MAX_SOURCE_FILES
+        and declaration["maximum_source_file_bytes"] == SOURCE_FILE_LIMIT
+        and declaration["maximum_source_map_bytes"] == LIMIT
+        and declaration["maximum_manifest_bytes"] == module.MANIFEST_LIMIT
+        and declaration["generated_contract_path"] == CONTRACT_PATH
+        and type(module_names) is tuple and 0 < len(module_names) <= module.MAX_SOURCE_FILES
+        and all(type(name) is str for name in module_names)
+        and module_names == tuple(sorted(set(module_names)))
+        and type(cold_files) is dict and cold_files and CONTRACT_PATH not in cold_files
+        and all(type(name) is str and helpers._digest(pin) for name, pin in cold_files.items())
+        and declaration["complete_capture_maximum_files"] == MAX_CORE_SOURCE_FILES
+        and declaration["generated_contract_included_in_complete_capture_count"] is True
+        and type(expected) is dict and 0 < len(expected) <= MAX_CORE_SOURCE_FILES
+        and set(expected) == set(cold_files) | {CONTRACT_PATH}
+        and all(expected[name] == pin for name, pin in cold_files.items())
+        and helpers._digest(expected[CONTRACT_PATH])
+        and set(module_names) <= set(expected) and CONTRACT_PATH in module_names
+        and CORE_SOURCE in cold_files,
+        "complete current compiler and Core source inventory required by explicit v3 domains")
+    cold_names = tuple(sorted(cold_files))
+    # A zero-size lower bound rejects an oversized whole map before any file
+    # capture. It is never returned as a source identity or used as a file pin.
+    minimum = {name: {"bytes": 0, "sha256": pin} for name, pin in expected.items()}
+    require(len(_source_graph_v3(minimum, module_names, cold_names)) <= LIMIT,
+            "current Core composition source map exceeds its original bound")
+    captures, files = [], {}
+    for name, expected_sha in sorted(expected.items()):
+        item = module._read(ROOT / name, SOURCE_FILE_LIMIT)
+        require(digest(item.raw) == expected_sha, "current composition source differs: " + name)
+        files[name] = {"bytes": len(item.raw), "sha256": expected_sha}
+        captures.append(item)
+    require(files[CORE_SOURCE]["sha256"] == CORE_SOURCE_SHA,
+            "explicit composition requires its existing v9-capable Core owner source")
+    raw = _source_graph_v3(files, module_names, cold_names)
+    require(len(raw) <= LIMIT, "current Core composition source map exceeds its original bound")
+    require(module.source_paths() == module_names, "composition source members changed during capture")
+    for item in captures:
+        require(module._read(item.path, SOURCE_FILE_LIMIT) == item, "composition source changed during capture")
+    return raw, tuple(captures)
+
+
 def capture_sources(*, source_count_contract=SOURCE_COUNT_V1):
     source_count_schemas(source_count_contract)
     if source_count_contract == SOURCE_COUNT_V1:
         return _capture_sources_v1()
-    return _capture_sources_v2()
+    if source_count_contract == SOURCE_COUNT_V2:
+        return _capture_sources_v2()
+    return _capture_sources_v3()
 
 
 def composition_manifest_value(source_map_sha256, files, *, source_count_contract=SOURCE_COUNT_V1):
     schema, profile, _source_schema, _build_schema = source_count_schemas(source_count_contract)
     value = {"schema": schema, "profile": profile, "target": module.TARGET,
         "qualification": "development", "source_map_sha256": source_map_sha256, "files": files}
-    if source_count_contract == SOURCE_COUNT_V2:
+    if source_count_contract in (SOURCE_COUNT_V2, SOURCE_COUNT_V3):
         value["source_count_contract"] = module_native_core_source_count_contract(source_count_contract)
     return value
 
@@ -232,7 +312,7 @@ def _composition_scope_v1():
 def composition_scope(*, source_count_contract=SOURCE_COUNT_V1):
     source_count_schemas(source_count_contract)
     result = _composition_scope_v1()
-    if source_count_contract == SOURCE_COUNT_V2:
+    if source_count_contract in (SOURCE_COUNT_V2, SOURCE_COUNT_V3):
         result["source_count_contract"] = module_native_core_source_count_contract(source_count_contract)
     return result
 
@@ -350,7 +430,7 @@ class ModuleV9CoreSelection:
         source_count_contract = source_count_contract_for_manifest(value)
         schema, profile, _source_schema, _build_schema = source_count_schemas(source_count_contract)
         fields = {"schema", "profile", "target", "qualification", "source_map_sha256", "files"}
-        if source_count_contract == SOURCE_COUNT_V2:
+        if source_count_contract in (SOURCE_COUNT_V2, SOURCE_COUNT_V3):
             fields.add("source_count_contract")
         require(type(value) is dict and set(value) == fields
             and value["schema"] == schema and value["profile"] == profile
@@ -408,6 +488,10 @@ class ModuleV9CoreSelection:
         result = self._identity_fields_v1(module_identity)
         if selection == SOURCE_COUNT_V2:
             result.update(schema=SCHEMA_V2, profile=PROFILE_V2,
+                source_count_contract=module_native_core_source_count_contract(selection),
+                scope=composition_scope(source_count_contract=selection))
+        if selection == SOURCE_COUNT_V3:
+            result.update(schema=SCHEMA_V3, profile=PROFILE_V3,
                 source_count_contract=module_native_core_source_count_contract(selection),
                 scope=composition_scope(source_count_contract=selection))
         return result

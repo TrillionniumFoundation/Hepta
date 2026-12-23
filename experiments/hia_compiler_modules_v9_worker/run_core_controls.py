@@ -401,7 +401,7 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--native-case', choices=('words', 'complete', 'borrowed-export'))
     parser.add_argument('--source-count-contract',
-        choices=(policy.SOURCE_COUNT_V1, policy.SOURCE_COUNT_V2), default=policy.SOURCE_COUNT_V1)
+        choices=(policy.SOURCE_COUNT_V1, policy.SOURCE_COUNT_V2, policy.SOURCE_COUNT_V3), default=policy.SOURCE_COUNT_V1)
     args = parser.parse_args()
     args.manifest = args.manifest.resolve(strict=True)
     args.output = args.output.absolute()

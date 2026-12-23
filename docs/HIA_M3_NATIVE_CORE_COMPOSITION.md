@@ -7,39 +7,51 @@ first three worker profiles distinct.
 ## Related M0 Core composition source-count contracts
 
 The M0 Core composition builder at
-`experiments/hia_compiler_modules_v9_worker/build_core_profile.py` has two
+`experiments/hia_compiler_modules_v9_worker/build_core_profile.py` has three
 explicit source-count contracts. Its retained `cold-source-members-v1` contract
 still refuses more than 2,048 complete cold source members. The one fixed
 generated `docs/HIA_SELFHOST_CORE_SUPPORT.json` remains outside that cold member
 count and is captured and pinned. A larger current checkout cannot enter v1.
 
+The retained `module-and-cold-source-domains-v2` contract composes the complete
+independently validated cold source identity, the original module source member
+set, and the unique generated support contract. Its cold bound remains the
+single 1 MiB complete source map; v2 does not acquire a new file-count limit.
+
 New current M0 Core builds must pass
-`--source-count-contract module-and-cold-source-domains-v2`. This selects the
-v2 installation, source-map and build schemas and the
-`hia.current-v9-module-native-core-compiler-linux-x86_64.v2` profile. The public
-Worker selector remains explicit and operator-pinned; selecting a v1 manifest
-does not fall back to v2. The manifest carries the full selected contract, and
-the registry and generated support document project the same declaration.
+`--source-count-contract module-and-cold-source-domains-v3`. This selects the
+v3 installation, source-map and build schemas and the
+`hia.current-v9-module-native-core-compiler-linux-x86_64.v3` profile. V3 adds a
+4,096-file bound on the complete capture, including the unique generated
+support contract exactly once. The bound is checked against the same
+validated snapshot before opening source members. The complete graph records
+the selected contract, both member sets, their exact overlap, source counts and
+byte totals. No source is removed to fit the bound.
 
-The v2 graph contains the entire independently validated cold source identity,
-the original module source member set, and the unique generated support
-contract. Every member is read and rechecked. Module members remain bounded at
-2,048, including the support contract already present in that module set. Cold
-members and their overlap with module members are recorded separately, with
-exact counts and byte totals. The complete graph, including all pins and both
-member lists, must fit in the original single 1 MiB map. Individual source
-files retain their original 4 MiB limit and the installation manifest retains
-its 65,536-byte limit. V2 does not split the map into separately admitted parts.
+Module members remain bounded at 2,048 in all three contracts, including the
+support contract already present in that module set. The complete v2 or v3
+graph, including all pins and both member lists, must fit in the original
+single 1 MiB map. Individual source files retain their original 4 MiB limit and
+the installation manifest retains its 65,536-byte limit. Every captured member
+is read and rechecked; neither version splits the map into separately admitted
+parts.
 
-Source controls distinguish a small-file 2,048/2,049 boundary fixture from
-the actual current source capture. The complete retained v1 source domain is
-also checked separately; no current files are removed to simulate that domain.
-All original compilation, native execution and cleanup budgets remain in force.
-Neither source-count contract conveys native qualification.
+The public Worker selector remains explicit and operator-pinned. It chooses
+the contract from the already admitted manifest and never falls back to a
+different version. The builder's omitted flag continues to select v1. The
+manifest carries the full selected contract, and the registry and generated
+support document project the same three declarations and current v3 arguments.
+
+Source controls retain the v1 2,048/2,049 boundary and distinguish the v3
+4,096/4,097 complete-capture boundary from v2's byte-only cold bound. The
+complete retained v1 source domain is checked separately; no current files are
+removed to simulate it. All original compilation, native execution and
+cleanup budgets remain in force. No source-count contract conveys native
+qualification.
 
 The later M3-generation Core and private-JSON compositions retain their own
 existing module-source graphs and original generation records. They are not
-relabeled as this M0 Core v2 installation.
+relabeled as this M0 Core v3 installation.
 
 ## Identity and authority
 

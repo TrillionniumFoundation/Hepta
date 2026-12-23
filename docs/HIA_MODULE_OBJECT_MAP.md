@@ -68,3 +68,13 @@ Neither mapping grants execution authority or a backend refinement proof.
 The object-map entry refuses a selected closed six-owner Core intake before
 workspace decoding or graph execution; it cannot add a graph or position owner
 to that profile.
+
+## Separate composite-provider join
+
+A caller that also retains original closed composite inputs can explicitly use
+`hepta.hia_core_api.emit_composite_module_workspace_machine_with_map`.
+Its separate `composite_sources` argument binds each original input to an
+integer module index and re-admits its complete actual primitive projection.
+The typed workspace and this original primitive map remain unchanged.
+See [composite origins](HIA_COMPOSITE_ORIGINS.md) for the exact structural,
+normalization and object binding, shared-helper rules and refusal boundaries.
