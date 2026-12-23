@@ -42,4 +42,5 @@ EXTRA = (
     "experiments/hia_compiler_object_closure/object_packer.hepta",
     "experiments/hia_compiler_object_closure/README.md",
     "tests/test_hia_complete_compiler_object_closure.py",
+    "tests/test_hia_complete_object_worker.py",
 )

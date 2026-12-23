@@ -47,3 +47,66 @@ python3 -I -S -B experiments/hia_compiler_object_closure/run.py \
 The output is external to the source checkout. All input paths, source and installation identities, requests, original owner receipts, backing files, admissions and counts are retained. A failed or interrupted stage remains HOLD, and its files do not become an eligible compiler.
 
 The original Worker report continues to state zero generated-object executions. A successful separate fixture supplies new execution evidence; it does not rewrite that report, qualify arbitrary user objects, prove all-input machine refinement, make the full runtime self-hosted or activate production.
+
+## Explicit private Worker compiler installation
+
+The opt-in `complete-object-regenerated-v9-object-development-v1` profile consumes
+a fresh whole 34-call closure and its original 49 Worker owners. Admission reads
+all seven original stages, their retained output/workspace backings, the complete
+126-function object, and the source-bound interruption/recovery observations. It
+never reruns the fixture or republishes a retained product during selection.
+
+`build_worker_installation.py` runs three native calls under the existing
+20-second/10-CPU-second/256-MiB owner: the actual object-derived compiler rebuilds
+the JSON frontend and HIA CLI packer, then that packer emits the complete ELF
+containing the same object-derived compiler image. The parent reconciles every
+byte after ECHILD. A controlled `--interrupt-after-native` run retains evidence
+and publishes no installation; fresh recovery uses a distinct output directory.
+The controller first writes a closed set of prepared files without a manifest.
+Only its parent may publish, after the original 180-second controller and
+3-second cleanup report completion and ECHILD. Selection binds that completed
+owner, its unchanged report, and the original prepared files. Both owners also
+bind their retained supervisor request, exact command/cwd/environment/output
+paths, caller PID, current owner implementation SHA256 and original deadline.
+The native caller must be the completed controller's qualification process; a
+self-consistent receipt for another operation is refused. A separate
+`--interrupt-controller-after-prepare` control retains all three completed
+native calls but returns HOLD and publishes no manifest. The complete manifest
+is installed last, with directory/inode checks and fsync; failure withdraws only
+its own publication marker.
+
+```sh
+python3 -I -S -B experiments/hia_compiler_object_closure/build_worker_installation.py \
+  --expected-head FULL_COMMIT \
+  --module-manifest /absolute/m0/installation-files/module-manifest.json \
+  --module-manifest-sha256 FULL_SHA256 \
+  --closure-root /absolute/fresh-object-closure \
+  --closure-result-sha256 RESULT_SHA256 \
+  --worker-report /absolute/original-m0-worker/report.json \
+  --worker-report-sha256 FULL_SHA256 \
+  --output /absolute/new-object-worker-installation
+
+python3 -I -B experiments/hia_compiler_object_closure/run_object_worker_qualification.py \
+  --manifest /absolute/new-object-worker-installation/installation-files/object-compiler-manifest.json \
+  --manifest-sha256 FULL_SHA256 \
+  --output /absolute/new-object-worker-observation
+```
+
+Use distinct output directories for both interruption controls and the fresh
+successful installation. The common v9 Rust MCP observer accepts the same
+explicit profile and manifest pins; it retains the original subjects, refusal
+requests, restart/replay, SSH policy and context budgets.
+
+The separate `run_object_worker_qualification.py` uses the ordinary Worker entry
+for every request, retaining the original word64 and full 126-function subjects,
+encoding re-emission, replay, unknown-profile and public resource-export refusals.
+It binds the actual sealed compiler executable to the new lineage in emitted
+receipts. Its 45-second request owners and 600000/10000-ms context budgets are
+unchanged. A local Worker PASS is not a Rust MCP result.
+
+This private selector accepts primitive Core v8/v9 and emits scalar-export ELF
+objects only. It does not enable public f0/resource exports, arbitrary object
+loading, generated-target execution, shared output, evaluation or adoption. The
+default and five earlier module profiles retain their previous selectors. The
+manifest cold digest is null: inherited source and construction receipts do not
+become an independent cold proof of the delivered ELF.

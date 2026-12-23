@@ -462,7 +462,8 @@ def expected_invocations(stage, seeds, prior):
     return rows, products
 
 
-def reconcile_stage(folder, native, stage, seeds, prior, build, policy, selection, captures):
+def reconcile_stage(folder, native, stage, seeds, prior, build, policy, selection, captures, *, publish_products=True):
+    require(type(publish_products) is bool, "explicit publication boolean required")
     expected, products = expected_invocations(stage, seeds, prior)
     rows = native["observations"]
     require(native.get("schema") == SCHEMA and native.get("profile") == PROFILE and
@@ -534,7 +535,12 @@ def reconcile_stage(folder, native, stage, seeds, prior, build, policy, selectio
     for name, call in products.items():
         row, out, _work = buffers[call]
         require(name in SPEC[stage][1] and 0 < row["core_u32"] <= len(out), "invalid product extent")
-        save(folder / name, out[:row["core_u32"]])
+        product = out[:row["core_u32"]]
+        if publish_products:
+            save(folder / name, product)
+        else:
+            require(captures.take(folder / name, maximum=LIMIT) == product,
+                    "retained product differs from its original completed backing")
     return buffers
 
 
