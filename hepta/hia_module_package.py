@@ -18,6 +18,10 @@ from .hia_module_interface import (
     _module_build_deadline, _target, link_module_workspace,
 )
 from .hia_program_tools import bounded_json_wire, decode_json
+from .hia_module_package_diagnostics import (
+    ORIGIN_SCHEMA as SOURCE_ORIGIN_SCHEMA,
+    bind_package_core_refusal, bind_package_parse_refusal, package_diagnostic,
+)
 
 PACKAGE_SCHEMA = "hepta.hia.module-package.v1"
 LOCK_SCHEMA = "hepta.hia.module-package-lock.v1"
@@ -163,7 +167,7 @@ class _PackageDirectory:
                                         "selected package directory changed") from error
 
 
-def _source(raw, source_format):
+def _source(raw, source_format, *, locations=None):
     _require(type(source_format) is str and source_format in SOURCE_FORMATS,
              "source format must explicitly name core-json, hia-asm.v1 or hia-asm.v2")
     if source_format == "core-json":
@@ -174,13 +178,14 @@ def _source(raw, source_format):
                  "assembly header differs from the declared source format")
         # Open modules cannot be admitted alone: their calls deliberately name
         # imports. Parse syntax now, then admit only the graph's entire Core.
-        core = _parse_assembly_document(raw)
+        core = _parse_assembly_document(raw, locations=locations)
     _keys(core, {"schema", "module", "functions"}, "module source")
     return core
 
 
 def _load_package(directory, package_path, target):
     raw = directory.read(package_path)
+    package_identity = {"path": package_path, "bytes": len(raw), "sha256": sha256(raw).hexdigest()}
     package = decode_json(raw)
     _keys(package, {"schema", "target", "entry", "modules"}, "module package")
     _require(package["schema"] == PACKAGE_SCHEMA, "explicit module-package.v1 required")
@@ -206,23 +211,39 @@ def _load_package(directory, package_path, target):
                  "E_HIA_MODULE_PACKAGE_NAMESPACE")
         namespaces.add(contract["namespace"])
         contracts.append(contract)
-    sources, typed = [], []
-    for item, contract in zip(modules, contracts, strict=True):
+    sources, typed, captures = [], [], []
+    for index, (item, contract) in enumerate(zip(modules, contracts, strict=True)):
         source = directory.read(item["path"])
-        core = _source(source, item["format"])
-        _require(core["module"] == contract["namespace"] and core["schema"] == contract["core_schema"],
-                 "module source namespace/schema differs from its contract")
+        capture = {"path": item["path"], "format": item["format"], "raw": source, "locations": []}
+        try:
+            core = _source(source, item["format"], locations=capture["locations"])
+            _require(core["module"] == contract["namespace"] and core["schema"] == contract["core_schema"],
+                     "module source namespace/schema differs from its contract")
+        except ValueError as error:
+            bind_package_parse_refusal(error, capture, package=package_identity, module_index=index)
+            raise
         sources.append({"path": item["path"], "format": item["format"],
                         "namespace": contract["namespace"], "bytes": len(source),
                         "sha256": sha256(source).hexdigest()})
         typed.append({"core": core, "interface": contract})
+        capture["core"] = core
+        captures.append(capture)
     workspace = {"schema": WORKSPACE_SCHEMA, "target": target, "entry": package["entry"],
                  "modules": typed}
     workspace_bytes = _wire(workspace)
-    snapshot = {"package": {"path": package_path, "bytes": len(raw), "sha256": sha256(raw).hexdigest()},
+    snapshot = {"package": package_identity,
                 "target": target, "sources": sources,
                 "workspace_sha256": sha256(workspace_bytes).hexdigest()}
-    return workspace_bytes, snapshot
+    return workspace_bytes, snapshot, captures
+
+
+def _link_snapshot(workspace, snapshot, captures, *, native, target, include_provenance=False):
+    try:
+        return link_module_workspace(workspace, native=native, target=target,
+                                     include_provenance=include_provenance)
+    except ValueError as error:
+        bind_package_core_refusal(error, captures, workspace, package=snapshot["package"])
+        raise
 
 
 def _lock_document(value, target):
@@ -274,8 +295,8 @@ def create_module_package_lock(directory, package_path, *, native, target):
     """
     _target(target)
     with _PackageDirectory(directory) as selected:
-        workspace, snapshot = _load_package(selected, package_path, target)
-        checked, interfaces = link_module_workspace(workspace, native=native, target=target)
+        workspace, snapshot, captures = _load_package(selected, package_path, target)
+        checked, interfaces = _link_snapshot(workspace, snapshot, captures, native=native, target=target)
         selected.unchanged()
     lock = {"schema": LOCK_SCHEMA, **snapshot, "linked_core_sha256": checked.sha256}
     receipt = _receipt(lock, _wire(lock), interfaces)
@@ -288,12 +309,12 @@ def link_locked_module_package(directory, lock, *, native, target, include_prove
     _target(target)
     expected, raw = _lock_document(lock, target)
     with _PackageDirectory(directory) as selected:
-        workspace, snapshot = _load_package(selected, expected["package"]["path"], target)
+        workspace, snapshot, captures = _load_package(selected, expected["package"]["path"], target)
         for field, observed in snapshot.items():
             _require(expected[field] == observed, "locked package differs in " + field,
                      "E_HIA_MODULE_PACKAGE_LOCK")
-        checked, interfaces = link_module_workspace(
-            workspace, native=native, target=target, include_provenance=include_provenance)
+        checked, interfaces = _link_snapshot(
+            workspace, snapshot, captures, native=native, target=target, include_provenance=include_provenance)
         _require(checked.sha256 == expected["linked_core_sha256"],
                  "native graph/whole-Core result differs from the locked Core",
                  "E_HIA_MODULE_PACKAGE_LOCK")
@@ -325,6 +346,15 @@ def module_package_profile():
             "symlinks_allowed": False, "hardlinks_allowed": False, "network_resolution": False,
             "automatic_dependency_selection": False, "hosted_filesystem_adapter": True,
             "native_graph_required": True, "whole_linked_core_admission_required": True,
+            "source_diagnostics": {
+                "origin_schema": SOURCE_ORIGIN_SCHEMA,
+                "api": "hepta.hia_module_package_diagnostics.package_diagnostic",
+                "original_assembly_spans": True, "original_utf8_and_crlf": True,
+                "core_json_structural_paths": True, "core_json_text_spans": False,
+                "semantic_locations_require_checked_workspace_origin": True,
+                "reparse_for_diagnostics": False, "error_message_location_inference": False,
+                "mapping_grants_admission": False,
+            },
             "create_lock_api": "hepta.hia_module_package.create_module_package_lock",
             "link_api": "hepta.hia_module_package.link_locked_module_package",
             "build_api": "hepta.hia_module_package.build_locked_module_package",
@@ -379,8 +409,12 @@ def main(argv=None):
         print(json.dumps(result, sort_keys=True, indent=2, allow_nan=False))
         return 0
     except (ValueError, OSError) as error:
-        print(json.dumps({"status": "REJECTED", "code": getattr(error, "code", "E_HIA_MODULE_PACKAGE"),
-                          "message": str(error)}, sort_keys=True), file=sys.stderr)
+        refused = {"status": "REJECTED", "code": getattr(error, "code", "E_HIA_MODULE_PACKAGE"),
+                   "message": str(error)}
+        diagnostic = package_diagnostic(error)
+        if diagnostic is not None:
+            refused["diagnostic"] = diagnostic
+        print(json.dumps(refused, sort_keys=True), file=sys.stderr)
         return 2
 
 

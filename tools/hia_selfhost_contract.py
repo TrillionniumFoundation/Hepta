@@ -1185,7 +1185,8 @@ SOURCE_FILES = (*SOURCE_FILES,
     'examples/hia_bootstrap/agent_plan_schema.hepta',
     'tests/test_hia_discovery_observation.py',
     'tests/test_hia_machine_compaction.py',
-    'tests/test_hia_module_package.py')
+    'tests/test_hia_module_package.py',
+    'tests/test_hia_module_package_diagnostics.py')
 
 
 def bootstrap_source_files(root=ROOT):

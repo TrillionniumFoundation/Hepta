@@ -94,6 +94,8 @@ Original module locations are structural paths. Assembly spans name generated ca
 
 The explicit `python -m hepta.hia_module_package` entry reads `hepta.hia.module-package.v1` and creates or checks `hepta.hia.module-package-lock.v1`. It accepts core-json, hia-asm.v1, hia-asm.v2 source files, at most 64 modules and 8388608 total input bytes. Every dependency, relative path and interface is explicit. Exact source bytes and the linked Core are pinned; the existing native graph and whole-Core admission run again for each checked build. Filesystem reads remain hosted. There is no network resolution, automatic dependency selection or package-controlled executable selection. This package manifest is not a new MCP import format. See HIA_MODULE_PACKAGES.md.
 
+Package refusal origins use `hepta.hia.module-package-source-origin.v1` through `hepta.hia_module_package_diagnostics.package_diagnostic`. Assembly positions refer to original UTF-8/CRLF source bytes captured by the same parse. Semantic locations require the actual graph/Core workspace origin; messages are not interpreted as locations. Core JSON has structural paths without invented text spans.
+
 ## Composite structural origins
 
 The opt-in actual hosted elaborator records complete function, block, operation and terminator origins, including one-to-many expansions and synthetic helpers. Original locations are JSON paths. Generated canonical assembly can join these origins to observed ELF64 ET_REL instruction bytes. Selected native composite function/outer owners without an origin protocol refuse mapping requests. See HIA_COMPOSITE_ORIGINS.md.

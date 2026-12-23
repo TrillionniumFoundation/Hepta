@@ -233,10 +233,58 @@ route. The typed workspace MCP producer continues accepting its existing JSON
 formats. Its availability, selection, compilation scope and execution authority
 remain separate from this local package adapter.
 
+## Original source diagnostics
+
+The ordinary `create_module_package_lock`, `link_locked_module_package` and
+`build_locked_module_package` paths retain original module text locations. The
+loader captures them during the same parse used to construct the workspace; it
+does not reparse a rejected program or use generated canonical assembly to
+reconstruct positions.
+
+For a semantic refusal, the existing graph/Core adapter must supply its actual
+`workspace_origin`. The package adapter checks its typed workspace byte identity,
+module namespace/index, original function name/index and structural path against
+the retained source tree. It then uses the existing diagnostic locator with the
+original function context. The exception's original error code and linked Core
+context are preserved. Source names in error messages are never used to select
+a file, and absent or inconsistent checker coordinates do not acquire guessed
+locations.
+
+An ordinary language exception can be rendered with
+`hepta.hia_diagnostics.program_diagnostic(error)`. The richer
+`hepta.hia_module_package_diagnostics.package_diagnostic(error)` also serializes
+source decoder/framing refusals and the package input identity. The CLI includes
+this record as `diagnostic` in its usual stderr rejection JSON; it still exits 2
+and does not emit an admitted Core or artifact on stdout.
+
+Assembly diagnostics preserve the original UTF-8 bytes and CRLF line endings.
+Columns count Unicode code points starting at one, and byte offsets count UTF-8
+bytes starting at zero with an exclusive end. `source_sha256` and `source_bytes`
+identify the captured module file. The original workspace-input identities remain
+under `core_location.workspace_origin.inputs`. The additional
+`hepta.hia.module-package-source-origin.v1` record binds the manifest bytes,
+source path/format/bytes, original module index and source Core path. Related
+loan/SSA locations come from the actual checker's related values and the same
+module's parse, including returned-loan errors across module boundaries.
+
+Locations identify the actual checker refusal site. For example, the existing
+checker compares accumulated effects in its block-finishing phase, so a missing
+effect is reported at that phase's terminator; this adapter does not relabel it
+as a guessed earlier instruction. A source change during graph execution does
+not replace the captured bytes behind an earlier Core refusal.
+
+Core JSON retains exact file identity and genuine structural paths. Its text
+span and line/column are `null`: this adapter does not have a JSON text-span
+protocol. Malformed JSON or source/header contract mismatches can name their
+captured source file without inventing a Core path or token span. Native graph
+refusals which provide no original structural coordinates keep their existing
+reason without inferred source locations. Diagnostic records grant no admission,
+execution permission or machine safety certificate.
+
 ## Verification
 
 ```sh
-python -B -m unittest tests.test_hia_module_package tests.test_hia_module_interface -v
+python -B -m unittest tests.test_hia_module_package tests.test_hia_module_package_diagnostics tests.test_hia_module_interface -v
 ```
 
 The package tests compile the unchanged HIA native graph with an actual compiler
@@ -249,3 +297,10 @@ private/missing/cyclic imports, false interfaces, invalid linked Core, source
 mutation, and altered locks before publication. These are functional package
 and native graph tests, not a fresh cold self-hosting qualification or a proof
 of the backend's complete refinement.
+
+The diagnostic regressions exercise ordinary API and CLI refusals: v1/v2 text,
+v8/v9 returned loans, actual effect/type checks, duplicate definitions and live
+borrow errors, Unicode/CRLF, invalid UTF-8, mixed JSON/text packages, module and
+function reordering, input mutation during the graph, and rejected forged
+origins. A forged data lock cannot bypass whole-Core admission. Parse-call and
+graph-call observations ensure diagnostics do not replay either operation.

@@ -21,11 +21,26 @@ only for independently checked register-assigned scalars. Auxiliary staging,
 callee saves, stack probing and ABI alignment remain in the frame. Default and
 v1-v4 object bytes are preserved; smaller frames do not establish a timing win.
 
-The paired integration must retain exact source, cold, selected native-owner and
-Rust MCP outcomes separately. Remaining work includes original-module text
-diagnostics, loaded-address source maps, broader nominal/target domains, the
-complete installed native service and measured NDU net benefit. Historical
-installation evidence below remains bound to its original source.
+Package refusals now follow checked workspace origins to original module files,
+with UTF-8 byte offsets, Unicode columns, CRLF and related borrow locations from
+the same parse. Core JSON retains structural paths. The package guide is shipped
+and exposed through ordinary Agent discovery.
+
+The first integration pair is Hepta `e0e9ee7109d73a438ac5d7e6865546dadefe2041`
+and Runtime `7dc805529577451f5fee190e068b6e9a7e3151ee`. That Hepta source
+completed fresh source-only cold replay in 66.33 seconds under the unchanged
+180-second limit: eleven checks passed and three generation hashes agreed.
+The native machine-plan, Core-lowering and journal owners passed 28 tests with
+no skips. Joint native-plan/native-lowering selection matched 462 calls across
+nine functions against the independent Core VM. The paired Runtime passed 170
+source-contract tests and actual default Worker identity observation. The
+subsequent module diagnostics and CI wiring passed 93 strict tests.
+
+Current acceptance joins installed package resources, current-source cold and
+keyed-discovery/restart through actual Rust MCP. Full Rust, native platform and
+MCP outcomes remain separate recorded gates. Further work includes loaded-address
+source maps, broader nominal/target domains, complete native service ownership
+and measured NDU net benefit. Historical evidence below retains its source pins.
 
 ## Integrated source and remaining migration — 2026-12-22
 

@@ -301,6 +301,11 @@ def render_language_reference():
         "each checked build. Filesystem reads remain hosted. There is no network resolution, "
         "automatic dependency selection or package-controlled executable selection. "
         "This package manifest is not a new MCP import format. See HIA_MODULE_PACKAGES.md.",
+        "", "Package refusal origins use `" + packages["source_diagnostics"]["origin_schema"]
+        + "` through `" + packages["source_diagnostics"]["api"] + "`. Assembly positions "
+        "refer to original UTF-8/CRLF source bytes captured by the same parse. Semantic "
+        "locations require the actual graph/Core workspace origin; messages are not "
+        "interpreted as locations. Core JSON has structural paths without invented text spans.",
         "", "## Composite structural origins", "",
         "The opt-in actual hosted elaborator records complete function, block, operation "
         "and terminator origins, including one-to-many expansions and synthetic helpers. "

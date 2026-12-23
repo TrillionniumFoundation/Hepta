@@ -155,6 +155,11 @@ class LanguageRegistryTests(unittest.TestCase):
                         client = DiscoveredClient(service.call, page_bytes=8192)
                         manifest = client.manifest
                         self.assertEqual(manifest["schema"], "hepta.hia.agent.manifest.v1")
+                        package_guide = manifest["resources"]["module_packages_guide"]
+                        language = client.call("hia_describe", {"section": "language"})["result"]
+                        self.assertIn(package_guide, language["resources"])
+                        self.assertEqual(client.read(package_guide),
+                                         (ROOT / "docs/HIA_MODULE_PACKAGES.md").read_bytes())
                         selected_caps = manifest["selected_capabilities"]
                         self.assertFalse(selected_caps["frontend"]["native_stdio_frontend_selected"])
                         for name in ("compiler", "backend"):
