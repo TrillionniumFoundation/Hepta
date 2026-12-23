@@ -565,5 +565,148 @@ class BoundedChildInputTests(unittest.TestCase):
             self.assertFalse((case.folder / "native-result.json").exists())
 
 
+
+class ProducerDescriptionCustodyTests(unittest.TestCase):
+    """Pure identity optimization; real file custody, no native image or claim."""
+
+    @contextmanager
+    def fixture(self, *, during_base=None):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            backing = root / "custody.bin"
+            backing.write_bytes(b"nonexecutable original custody")
+            backing.chmod(0o600)
+            captures = policy.object_install.Captures()
+            captures.take(backing)
+            module_identity = {"schema": policy.object_install.SCHEMA,
+                "profile": policy.object_install.PROFILE,
+                "manifest_sha256": "4" * 64, "scope": {"execution_authority": False}}
+            child = SimpleNamespace(
+                check=captures.recheck,
+                _identity_fields=lambda: deepcopy(module_identity))
+            selected = object.__new__(policy.CompleteObjectCoreJsonSelection)
+            selected.root = root
+            selected.object_manifest = root / "object-compiler-manifest.json"
+            selected.core_manifest_path = root / "core-admission.manifest.json"
+            selected.helper_path = root / "core-helpers.json"
+            selected.helper_sha256 = "5" * 64
+            selected.compiler_sha256 = policy.object_install.OBJECT_IMAGE_SHA
+            selected.sha256 = "6" * 64
+            selected.value = {"source_map_sha256": "7" * 64,
+                "files": {"private-json-owners.json": {"sha256": "8" * 64}}}
+            manifests = {}
+            for role, (prefix, _source, schema) in policy.ROLES.items():
+                manifests[role] = {"schema": schema, "source_sha256": "9" * 64,
+                    "image_path": prefix + ".image.bin", "image_sha256": "a" * 64,
+                    "compiler_sha256": policy.object_install.OBJECT_IMAGE_SHA}
+                selected.value["files"][prefix + ".manifest.json"] = {"sha256": "b" * 64}
+            selected.core_manifest = manifests.pop("core_admission")
+            selected.json_manifests = manifests
+            selected.module_selection = selected._fixed_module_selection = child
+            selected.snapshots = [(policy.module._read(backing, 1024), 1024)]
+            selected.captures = captures
+            selected._preimage = policy.wire(selected._metadata())
+            producer = object.__new__(policy.CompleteObjectCoreJsonProducer)
+            producer.composition = producer.json_composition = selected
+            producer.module_selection = child
+            producer.json_owner = None
+            events = []
+            real_check = selected.check
+
+            def checked():
+                events.append("complete-custody")
+                return real_check()
+
+            def original_core_boundary(candidate):
+                self.assertIs(candidate, producer)
+                candidate.composition.check()
+
+            def base_description(candidate):
+                events.append("base-description")
+                self.assertIs(candidate, producer)
+                if during_base is not None:
+                    during_base(SimpleNamespace(backing=backing, selected=selected,
+                                               producer=producer))
+                return {"schema": "nonexecutable-description-source-control",
+                    "compiler_provenance": {"compiler_sha256": selected.compiler_sha256}}
+
+            with patch.object(selected, "check", side_effect=checked), \
+                    patch.object(policy.core_install.ModuleV9CoreProducer, "check_selection",
+                                 side_effect=original_core_boundary), \
+                    patch.object(policy.module.SelfhostProducer, "description",
+                                 side_effect=base_description):
+                yield SimpleNamespace(producer=producer, selected=selected,
+                    backing=backing, events=events)
+
+    def test_identity_equals_original_and_every_call_keeps_both_full_boundaries(self):
+        with self.fixture() as case:
+            legacy = policy.json_install.ModuleV9GenerationJsonProducer.description(case.producer)
+            self.assertEqual(case.events.count("complete-custody"), 3)
+            case.events.clear()
+            actual = case.producer.description()
+            self.assertEqual(actual, legacy)
+            self.assertEqual(case.events, ["complete-custody", "base-description", "complete-custody"])
+            case.producer.description()
+            self.assertEqual(case.events.count("complete-custody"), 4)
+
+    def test_returned_three_identities_are_independent_of_each_other_and_selection(self):
+        with self.fixture() as case:
+            original = case.producer.description()
+            returned = case.producer.description()
+            returned["native_core_installation"]["owner_binding"]["compiler_sha256"] = "0" * 64
+            returned["native_json_installation"]["scope"]["execution_authority"] = True
+            returned["module_installation"]["scope"]["execution_authority"] = True
+            self.assertEqual(returned["native_json_installation"]["owner_binding"],
+                             original["native_json_installation"]["owner_binding"])
+            self.assertFalse(returned["native_core_installation"]["scope"]["execution_authority"])
+            self.assertFalse(returned["native_json_installation"]["module_installation"]["scope"]["execution_authority"])
+            self.assertEqual(case.producer.description(), original)
+
+    def test_changed_bytes_before_or_during_description_are_refused(self):
+        def mutate(case):
+            raw = case.backing.read_bytes()
+            case.backing.write_bytes(bytes([raw[0] ^ 1]) + raw[1:])
+        with self.fixture() as case:
+            mutate(case)
+            with self.assertRaises(ValueError):
+                case.producer.description()
+            self.assertNotIn("base-description", case.events)
+        with self.fixture(during_base=mutate) as case:
+            with self.assertRaises(ValueError):
+                case.producer.description()
+            self.assertEqual(case.events.count("complete-custody"), 2)
+
+    def test_equal_bytes_replacement_inode_is_refused_at_exit(self):
+        def replace(case):
+            replacement = case.backing.with_name("replacement")
+            replacement.write_bytes(case.backing.read_bytes())
+            replacement.chmod(0o600)
+            replacement.replace(case.backing)
+        with self.fixture(during_base=replace) as case:
+            with self.assertRaises(ValueError):
+                case.producer.description()
+
+    def test_metadata_mutation_during_identity_encoding_is_not_cached_or_returned(self):
+        def mutate(case):
+            case.selected.core_manifest["image_sha256"] = "0" * 64
+        with self.fixture(during_base=mutate) as case:
+            with self.assertRaisesRegex(ValueError, "selection metadata changed"):
+                case.producer.description()
+
+    def test_replaced_json_selection_and_unknown_boundary_fail_before_description(self):
+        with self.fixture() as case:
+            case.producer.json_composition = SimpleNamespace(
+                _metadata=case.selected._metadata)
+            with self.assertRaisesRegex(ValueError, "original custody"):
+                case.producer.description()
+            self.assertNotIn("base-description", case.events)
+        with self.fixture() as case, patch.object(
+                policy.core_install.ModuleV9CoreProducer, "check_selection",
+                side_effect=ValueError("UNKNOWN original owner")):
+            with self.assertRaisesRegex(ValueError, "UNKNOWN original owner"):
+                case.producer.description()
+            self.assertNotIn("base-description", case.events)
+
+
 if __name__ == "__main__":
     unittest.main()

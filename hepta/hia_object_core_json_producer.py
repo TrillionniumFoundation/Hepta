@@ -422,9 +422,25 @@ class CompleteObjectCoreJsonProducer(json_install.ModuleV9GenerationJsonProducer
         self.observation_scope, self.sequence = uuid4().hex, 0
 
     def check_selection(self):
+        require(self.json_composition is self.composition,
+                "complete-object Core and JSON selections no longer share original custody")
         core_install.ModuleV9CoreProducer.check_selection(self)
         if self.json_owner is not None:
             self.json_owner.check_state()
+
+    def description(self):
+        # This profile owns one shared Core/JSON composition. Build its pure
+        # identity fields between complete entry and exit custody checks; do not
+        # re-admit the same history only to copy an already assembled identity.
+        self.check_selection()
+        value = module.SelfhostProducer.description(self)
+        module_identity = self.module_selection._identity_fields()
+        composition_identity = self.composition._identity_fields(module_identity)
+        value["module_installation"] = module_identity
+        value["native_core_installation"] = composition_identity
+        value["native_json_installation"] = deepcopy(composition_identity)
+        self.check_selection()
+        return value
 
     def check_raw_core_intake(self, observation, raw, program, artifact_ref):
         from .hia_agent_store import reject

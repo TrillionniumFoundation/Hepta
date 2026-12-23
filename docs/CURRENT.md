@@ -43,6 +43,28 @@ The selected-gate result is
 These records retain the original owner budgets and source identity. The
 reported elapsed times describe qualification runs, not performance comparisons.
 
+A separate hosted borrowed-buffer qualification is recorded at Hepta
+[`3b4cabac42bcbc3560eaa68094760c06ab2dc926`](https://github.com/TrillionniumFoundation/Hepta/commit/3b4cabac42bcbc3560eaa68094760c06ab2dc926).
+The same five programs and 23 finite calls completed on both physical macOS
+arm64 and Android arm64 targets. Each target ran one observer process containing
+those calls. Observations bind the exact source, emitted/linked/loaded function
+bytes, complete buffers and canaries, stack pointer and retained registers;
+both complete source inventories were unchanged before and after execution.
+The calls include checked extent, null, address-overflow and mutable-alias
+refusals. Live allocations and concurrency discipline remain caller preconditions.
+
+The [borrowed-byte profile](HIA_ARM64_BORROWED_BYTES_V1.md) is an explicit hosted
+API with direct Mach-O/ELF object emission; it is not an installed MCP selector
+or an ARM selfhosting claim. The unified physical receipt
+`ARM64_BORROWED_DUAL_PHYSICAL_3B4CAB.json` has SHA-256
+`f82895c809428fd3391906dbfd575961a4d9db52c4d57a88d8a251281c509891`.
+The original macOS summary has SHA-256
+`eedd31d69ff900c1996582813ba6987d6a67e9007200675ea6eb02c4060a925c`;
+the original Android summary has SHA-256
+`cead687f3765478032847d91bd82f9b5dcc96655d022badc58eb9da5af77765c`.
+These outcomes belong to `3b4cabac`; the integrated source requires fresh
+qualification under its own identity.
+
 Runtime
 [`46f189be4924a35e783d878195f05c68e3d08aba`](https://github.com/TrillionniumFoundation/hepta-runtime/commit/46f189be4924a35e783d878195f05c68e3d08aba)
 selects that exact baseline. Its 51 original source commands completed 1,552
