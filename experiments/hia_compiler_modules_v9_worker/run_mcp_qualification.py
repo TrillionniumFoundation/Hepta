@@ -473,9 +473,8 @@ def main(argv=None):
         require(imported['core_admitted'] is True and imported['adopted'] is False,
                 'ordinary worker import changed its Core-only authority')
         candidate = imported['candidate']
-        require(candidate['sha256'] == sha256(core_bytes).hexdigest()
-                and session.read(candidate) == core_bytes,
-                'ordinary worker did not retain every original Core byte')
+        require(candidate['sha256'] == sha256(core_bytes).hexdigest(),
+                'issued candidate differs from the original Core digest')
         require(policy._read(inputs / (label + '.json'), 8 << 20).raw == core_bytes,
                 'captured Core input changed after import')
         return candidate, artifact
@@ -501,8 +500,7 @@ def main(argv=None):
         report['subjects'][label] = observed
         session.freeze(workload)
         candidate, artifact = capture_candidate(session, label, core_bytes)
-        observed.update(candidate=candidate, source_artifact=artifact,
-                        original_core_bytes_retained=True)
+        observed.update(candidate=candidate, source_artifact=artifact)
         admitted = session.verify(candidate)
         require(len(admitted['checks']) == 1 and admitted['checks'][0]['status'] == 'proved',
                 'whole original Core admission failed: ' + label)
@@ -514,6 +512,35 @@ def main(argv=None):
         original_call = deepcopy(client.records[-1])
         emitted = response['result']
         first_owner = keep_worker(label + '-emission-original', original_call)
+        encoded = session.encoding(candidate, emitted)
+        keep_worker(label + '-encoding', deepcopy(client.records[-1]))
+        require(len(encoded['checks']) == 1 and encoded['checks'][0]['status'] == 'proved',
+                'complete encoding re-emission failed: ' + label)
+        save()
+        return {'session': session, 'checked': checked, 'core_bytes': core_bytes,
+            'candidate': candidate, 'artifact': artifact, 'admitted': admitted, 'arguments': arguments,
+            'response': response, 'emitted': emitted, 'first_owner': first_owner,
+            'encoded': encoded, '_selected_profile': selected}
+
+    def retain_subject(label, subject):
+        """Check every original immutable artifact after this context's controls.
+
+        Reads carry no context or request key. They retain the same page limits,
+        complete byte checks and source guards; no semantic gate is renewed.
+        """
+        session, checked = subject['session'], subject['checked']
+        core_bytes, candidate = subject['core_bytes'], subject['candidate']
+        admitted, emitted = subject['admitted'], subject['emitted']
+        encoded, first_owner = subject['encoded'], subject['first_owner']
+        selected = subject['_selected_profile']
+        document = checked.as_dict()
+        exports = document.get('exports', sorted(checked.scalar_entrypoints))
+        expected_object = expected_objects[label]
+        observed = report['subjects'][label]
+        require(candidate['sha256'] == sha256(core_bytes).hexdigest()
+                and session.read(candidate) == core_bytes,
+                'ordinary worker did not retain every original Core byte')
+        observed['original_core_bytes_retained'] = True
         build_raw = session.read(emitted['build_receipt'])
         built = json.loads(build_raw)
         object_bytes = session.read(emitted['native_artifact'])
@@ -543,10 +570,6 @@ def main(argv=None):
         observed.update(admission=admitted, emission=emitted, build_receipt=built,
             original_worker_id=first_owner['owner']['id'], object_bytes=len(object_bytes),
             object_sha256=sha256(object_bytes).hexdigest(), compiler_wire_sha256=sha256(compiler_wire).hexdigest())
-        encoded = session.encoding(candidate, emitted)
-        keep_worker(label + '-encoding', deepcopy(client.records[-1]))
-        require(len(encoded['checks']) == 1 and encoded['checks'][0]['status'] == 'proved',
-                'complete encoding re-emission failed: ' + label)
         evidence = session.read_json(encoded['checks'][0]['evidence_artifact'])
         repeated = evidence['native_build']['producer_receipt']
         require(evidence['method'] == 'complete_native_rederivation' and evidence['bytes_equal'] is True
@@ -563,10 +586,9 @@ def main(argv=None):
             report['checks'][label + '_actual_hia_core_verification_emission_and_encoding'] = True
         report['checks'][label + '_complete_core_and_object_native_reemission'] = True
         save()
-        return {'session': session, 'checked': checked, 'core_bytes': core_bytes,
-            'candidate': candidate, 'artifact': artifact, 'admitted': admitted, 'arguments': arguments,
-            'response': response, 'emitted': emitted, 'first_owner': first_owner,
-            'build_raw': build_raw, 'built': built, 'object_bytes': object_bytes, 'encoded': encoded}
+        subject.update(build_raw=build_raw, built=built, object_bytes=object_bytes)
+        del subject['_selected_profile']
+        return subject
 
     def replay_subjects(subjects, original_jobs, *, fresh_worker):
         for label, subject in subjects.items():
@@ -826,6 +848,7 @@ def main(argv=None):
         report['rejections'] = rejected
         report['checks']['shared_unissued_profile_and_object_execution_refused'] = True
         report['checks']['adoption_rollback_and_slot_access_refused_before_effects'] = True
+        retain_subject('word', word)
 
         subjects['complete'] = emit_subject('complete', complete_checked, complete_workload,
             {'kind': 'complete_original_selfhost_core', 'path': 'examples/hia_bootstrap/selfhost.hepta',
@@ -860,6 +883,7 @@ def main(argv=None):
             'core_admitted': False, 'emit_attempted': False, 'refusal': refused,
             'compiler_entry_f0_external_abi_qualified': False}
         report['checks']['complete_f0_resource_export_refused_by_original_core'] = True
+        retain_subject('complete', complete)
 
         report['checks']['both_complete_original_subjects_use_path_capture'] = True
         original_jobs = helper.job_ids(transport, journal)
