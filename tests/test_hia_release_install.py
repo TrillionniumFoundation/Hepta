@@ -9,8 +9,10 @@ import re
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from hepta.hia_agent_assembly import assemble_program, render_assembly
 from hepta.hia_program import execute_program
@@ -200,6 +202,98 @@ class ReleaseInstallerSourceTests(unittest.TestCase):
             self.assertFalse((base/'must-stay-absent').exists())
 
 
+    def test_native_source_selection_requires_both_pins_before_io(self):
+        from tools.build_hia_release_install import build
+        with tempfile.TemporaryDirectory(prefix='hia-release-selection-') as temporary:
+            root = Path(temporary)
+            for index, pair in enumerate(((root / 'manifest', None), (None, '0' * 64))):
+                output = root / str(index)
+                with self.subTest(pair=index), self.assertRaisesRegex(ValueError, 'selected together'):
+                    build(output, root / 'missing-compiler', root / 'missing-cold',
+                          source_builder_manifest=pair[0], source_builder_manifest_sha256=pair[1])
+                self.assertFalse(output.exists())
+
+    def test_native_source_batch_requires_all_three_original_sources_and_images(self):
+        from tools.build_hia_release_install import _release_source_bundle, _release_source_result
+        inputs = {'policy': b'policy source', 'packer': b'packer source', 'sha256': b'unchanged source'}
+        images = {'policy': b'policy image', 'packer': b'packer image', 'sha256': b'unchanged image'}
+        request = _release_source_bundle(inputs)
+        self.assertEqual(reference_unpack(request), {
+            ('release-' + name + '.hepta').encode(): (0o400, raw)
+            for name, raw in inputs.items()})
+        members = []
+        for name, source in inputs.items():
+            label = 'release-' + name + '.hepta'
+            members.extend(((label, 0o400, source), (label + '.bin', 0o400, images[name])))
+        good = bundle(members)
+        self.assertEqual(_release_source_result(good, inputs), images)
+        for length in range(len(good)):
+            with self.subTest(truncated=length), self.assertRaises(ValueError):
+                _release_source_result(good[:length], inputs)
+        mutations = [good + b'\0', b'NOHEADER' + good[8:], bundle(list(reversed(members)))]
+        for index, (name, mode, content) in enumerate(members):
+            for changed_member in ((name, 0o600, content), (name, mode, b''),
+                                   (name + '.wrong', mode, content)):
+                changed = members[:]
+                changed[index] = changed_member
+                mutations.append(bundle(changed))
+            if not name.endswith('.bin'):
+                changed = members[:]
+                changed[index] = (name, mode, b'changed complete source')
+                mutations.append(bundle(changed))
+        for changed in mutations:
+            with self.subTest(mutated=len(changed)), self.assertRaises(ValueError):
+                _release_source_result(changed, inputs)
+        for invalid in ({}, dict(reversed(tuple(inputs.items()))),
+                        {**inputs, 'extra': b'x'}, {**inputs, 'packer': b''}):
+            with self.assertRaises(ValueError):
+                _release_source_bundle(invalid)
+
+    def test_native_source_failures_keep_complete_evidence_and_close_descriptor(self):
+        from tools.build_hia_release_install import _native_release_images
+        with tempfile.TemporaryDirectory(prefix='hia-release-failed-batch-') as temporary:
+            root = Path(temporary)
+            if sys.platform != 'linux' or os.uname().machine != 'x86_64':
+                with self.assertRaisesRegex(ValueError, 'Linux x86-64'):
+                    _native_release_images(root / 'must-stay-absent', {}, b'compiler', {})
+                self.assertFalse((root / 'must-stay-absent').exists())
+                return
+            manifest, image = root / 'manifest', root / 'image'
+            manifest.write_bytes(b'captured manifest')
+            image.write_bytes(b'captured image')
+            selection = {'manifest_path': manifest, 'manifest': manifest.read_bytes(),
+                         'image_path': image, 'image': image.read_bytes()}
+            failures = (subprocess.CompletedProcess(['sealed', 'build'], 27, b'partial', b'failure'),
+                        subprocess.TimeoutExpired(['sealed', 'build'], 20,
+                                                  output=b'partial timeout', stderr=b'timeout'),
+                        subprocess.CompletedProcess(['sealed', 'build'], 0, b'bad-frame', b''))
+            for index, failure in enumerate(failures):
+                output = root / str(index)
+                output.mkdir()
+                mocked = (patch('subprocess.run', side_effect=failure) if isinstance(failure, BaseException)
+                          else patch('subprocess.run', return_value=failure))
+                with mocked as run, self.assertRaises((ValueError, subprocess.TimeoutExpired)):
+                    _native_release_images(output, selection, b'compiler',
+                                           {'policy': b'p', 'packer': b'k', 'sha256': b's'})
+                self.assertEqual(run.call_count, 1)
+                self.assertEqual(run.call_args.kwargs['timeout'], 20)
+                self.assertEqual(run.call_args.kwargs['env'], {'PATH': ''})
+                self.assertEqual(run.call_args.args[0][1:], ['build'])
+                with self.assertRaises(OSError):
+                    os.fstat(run.call_args.kwargs['pass_fds'][0])
+                evidence = output / 'native-source-builder'
+                record = json.loads((evidence / 'receipt.json').read_bytes())
+                self.assertEqual(record['status'], 'FAILED')
+                self.assertIs(record['python_child_started'], False)
+                self.assertIs(record['selected_inputs_unchanged'], True)
+                expected_stdout = failure.output if isinstance(failure, BaseException) else failure.stdout
+                self.assertEqual((evidence / 'stdout.hiapack').read_bytes(), expected_stdout)
+                self.assertEqual((evidence / 'stderr.bin').read_bytes(), failure.stderr)
+                for filename in ('policy.image.bin', 'packer.image.bin', 'sha256.image.bin',
+                                 'hia-release', 'build.json'):
+                    self.assertFalse((output / filename).exists())
+
+
 class ReleaseInstallerKernelTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -213,11 +307,24 @@ class ReleaseInstallerKernelTests(unittest.TestCase):
             cls.temporary = tempfile.TemporaryDirectory(prefix='hia-release-kernel-')
             cls.folder = Path(cls.temporary.name)
         cold_path = os.environ.get('HEPTA_HIA_RELEASE_INSTALL_COLD_REPORT')
+        selected = os.environ.get('HEPTA_HIA_RELEASE_INSTALL_SOURCE_BUILDER_MANIFEST')
+        selected_sha = os.environ.get('HEPTA_HIA_RELEASE_INSTALL_SOURCE_BUILDER_SHA256')
+        if (selected is None) != (selected_sha is None) or (selected is not None and not cold_path):
+            raise AssertionError("native source-builder selection requires both pins and the original cold report")
+        cls.source_builder, cls.source_builder_sha = selected, selected_sha
         if cold_path:
             from tools.build_hia_release_install import build
             outer = json.loads(Path(cold_path).read_bytes())
             inner = json.loads(Path(outer['nested_report']).read_bytes())
-            cls.app = build(cls.folder/'build', Path(inner['generations'][-1]['produced_image']), Path(cold_path))
+            cls.compiler = Path(inner['generations'][-1]['produced_image'])
+            if selected is None:
+                cls.app = build(cls.folder/'build', cls.compiler, Path(cold_path))
+            else:
+                with patch("tools.build_hia_release_install.compile_stage",
+                           side_effect=AssertionError("Python compiler child fallback entered")):
+                    cls.app = build(cls.folder/'build', cls.compiler, Path(cold_path),
+                                    source_builder_manifest=selected,
+                                    source_builder_manifest_sha256=selected_sha)
         else:
             # Real independent VM execution precedes B0. This is development
             # evidence, never a replacement for a completed matching cold run.
@@ -283,6 +390,63 @@ class ReleaseInstallerKernelTests(unittest.TestCase):
         if code:
             self.assertEqual(result.stdout, b'')
         return result
+
+    def test_actual_native_source_batch_matches_three_ordinary_images_and_installer(self):
+        if self.source_builder is None:
+            self.assertFalse((self.app.parent / 'native-source-builder').exists())
+            self.observations.append({'test': self.id(), 'native_source_builder_selected': False})
+            return
+        from tools import build_hia_release_install as builder
+        with patch.object(builder, 'compile_stage', wraps=builder.compile_stage) as original_compile:
+            ordinary = builder.build(self.case / 'ordinary-build', self.compiler,
+                                     Path(os.environ['HEPTA_HIA_RELEASE_INSTALL_COLD_REPORT']))
+        self.assertEqual(original_compile.call_count, 3)
+        names = ['policy.image.bin', 'packer.image.bin', 'sha256.image.bin', 'hia-release']
+        for name in names:
+            self.assertEqual((self.app.parent / name).read_bytes(),
+                             (ordinary.parent / name).read_bytes(), name)
+        current = json.loads((self.app.parent / 'build.json').read_bytes())
+        reference = json.loads((ordinary.parent / 'build.json').read_bytes())
+        self.assertEqual(current['schema'], 'hepta.hia.release-install-build.v2')
+        self.assertEqual(reference['schema'], 'hepta.hia.release-install-build.v1')
+        self.assertEqual(current['source_manifest'], reference['source_manifest'])
+        self.assertEqual(current['source_sha256'], reference['source_sha256'])
+        self.assertEqual(current['image_sha256'], reference['image_sha256'])
+        self.assertEqual(current['executable_sha256'], reference['executable_sha256'])
+        self.assertEqual(current['python_compiler_children_started'], 0)
+        self.assertIs(current['host_pack_child_retained'], True)
+        self.assertIs(current['whole_native_delivery_qualified'], False)
+        batch = json.loads((self.app.parent / 'native-source-builder/receipt.json').read_bytes())
+        self.assertEqual(batch['status'], 'COMPILED_THREE_ORIGINAL_RELEASE_SOURCES')
+        self.assertEqual(batch['member_names'], ['policy', 'packer', 'sha256'])
+        self.assertEqual(batch['returncode'], 0)
+        self.assertEqual(batch['wall_limit_seconds'], 20)
+        self.assertIs(batch['selected_inputs_unchanged'], True)
+        self.assertIs(batch['no_python_compile_fallback'], True)
+        self.observations.append({'test': self.id(), 'actual_both_producers_executed': True,
+                                  'exact_files_compared': names, 'batch': batch,
+                                  'whole_release_build_native': False})
+
+    def test_selected_native_source_pin_failure_cannot_enter_either_old_child(self):
+        if self.source_builder is None:
+            self.assertFalse((self.app.parent / 'native-source-builder').exists())
+            self.observations.append({'test': self.id(), 'native_source_builder_selected': False})
+            return
+        from tools.build_hia_release_install import build
+        wrong = ('0' if self.source_builder_sha[0] != '0' else '1') + self.source_builder_sha[1:]
+        output = self.case / 'bad-selected-pin'
+        with patch('tools.build_hia_release_install.compile_stage',
+                   side_effect=AssertionError('Python compiler fallback entered')) as compile_child, \
+                patch('tools.build_hia_release_install.invoke',
+                      side_effect=AssertionError('pack child entered before source admission')) as pack_child:
+            with self.assertRaises(ValueError):
+                build(output, self.compiler, Path(os.environ['HEPTA_HIA_RELEASE_INSTALL_COLD_REPORT']),
+                      source_builder_manifest=self.source_builder,
+                      source_builder_manifest_sha256=wrong)
+        compile_child.assert_not_called()
+        pack_child.assert_not_called()
+        self.assertFalse(output.exists())
+
 
     def test_real_install_readback_no_replace_and_independent_new_version(self):
         result = self.run_app()
