@@ -1897,7 +1897,9 @@ class HIAAgentService:
                 actual, _ = self.store.get(subject["native_artifact"], kind="native")
                 exports = tuple(map(tuple, context.get("foreign_buffer_exports", [])))
                 reemitted, rebuilt = self._compile(program, built["output_kind"], built["machine_plan"], self._remaining_ms(context),
-                    **({"foreign_buffer_exports": exports} if exports else {}))
+                    **({"foreign_buffer_exports": exports} if exports else {}),
+                    **({"compiler_request": self._journal_request_binding("hia_verify", args)}
+                       if self.producer is not None and not self._scalar_delivery() else {}))
                 bytes_equal = actual == reemitted
                 object_equal = rebuilt["object_sha256"] == built["native_build"]["object_sha256"]
                 matches = bytes_equal and object_equal
@@ -2105,7 +2107,8 @@ class HIAAgentService:
         if (self._hosted_scalar_proof() or self.typed_workspace is not None) and self._remaining_ms(self._context(arguments["context"])) <= 0:
             reject("E_HIA_BUDGET", "frozen context deadline expired before ARM proof replay publication", "verification")
 
-    def _compile(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=()):
+    def _compile(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=(),
+                 compiler_request=None):
         if self.complete_pipeline_source is not None:
             reject("E_HIA_COMPLETE_PIPELINE_PROFILE", "complete pipeline requires its retained candidate; no direct-emitter fallback", "codegen")
         if self.typed_workspace is not None:
@@ -2124,7 +2127,8 @@ class HIAAgentService:
                 return self._compile_selfhost_shared(program, kind, machine_plan, timeout_ms,
                                                      foreign_buffer_exports=foreign_buffer_exports)
             return self._compile_selfhost(program, kind, machine_plan, timeout_ms,
-                                          foreign_buffer_exports=foreign_buffer_exports)
+                                          foreign_buffer_exports=foreign_buffer_exports,
+                                          compiler_request=compiler_request)
         from .hia_program_native import emit_program_machine, compile_program_machine
         deadline = time.monotonic() + timeout_ms / 1000
         image = emit_program_machine(program, machine_plan=machine_plan, foreign_buffer_exports=foreign_buffer_exports)
@@ -2175,31 +2179,46 @@ class HIAAgentService:
             "object_sha256": sha256(data).hexdigest(), "artifact_sha256": sha256(data).hexdigest(),
             "commands": [], "target_execution_observed": False}
 
-    def _compile_selfhost(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=()):
+    def _compile_selfhost(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=(),
+                          compiler_request=None):
         deadline = time.monotonic() + timeout_ms / 1000
         from .hia_compiler_producer import require_agent_selfhost_core
         program = getattr(self.producer, "require_core", require_agent_selfhost_core)(program)
-        with tempfile.TemporaryDirectory(prefix="selfhost-build-", dir=self.store.root) as directory:
-            output = Path(directory) / "program.o"
-            raw = self.producer.build(program, output, kind=kind, machine_plan=machine_plan,
-                foreign_buffer_exports=foreign_buffer_exports,
-                timeout_seconds=min(3600, deadline - time.monotonic()))
-            data = output.read_bytes()
-        raw.pop("output", None)
-        self.producer.check_receipt(raw, program, data)
-        producer = self.producer.description()
-        if time.monotonic() >= deadline:
-            reject("E_HIA_BUDGET", "frozen context deadline expired during selfhost emission", "codegen")
-        object_artifact = self.store.put(data, "build-object", {
-            "schema": "hepta.hia.agent.build-object.v2", "core_sha256": program.sha256,
-            "machine_plan_sha256": None, "installation": self.identities, "producer": producer})
-        return data, {"schema": "hepta.hia.agent.selfhost-build.v1",
-            "kind": "object", "core_sha256": program.sha256, "input_sha256": program.input_sha256,
-            "implementation_sha256": self.identities["backend_sha256"],
-            "producer": producer, "producer_receipt": raw, "foreign_buffer_exports": [],
-            "machine_plan_sha256": None, "object_artifact": object_artifact,
-            "object_sha256": raw["object_sha256"], "artifact_sha256": raw["artifact_sha256"],
-            "commands": []}
+        custody = None
+        if compiler_request is not None:
+            from .hia_compiler_stdin import CompilerStdinCustody
+            custody = CompilerStdinCustody(self.store, compiler_request, self.identities, deadline=deadline)
+        try:
+            with tempfile.TemporaryDirectory(prefix="selfhost-build-", dir=self.store.root) as directory:
+                output = Path(directory) / "program.o"
+                raw = self.producer.build(program, output, kind=kind, machine_plan=machine_plan,
+                    foreign_buffer_exports=foreign_buffer_exports,
+                    timeout_seconds=min(3600, deadline - time.monotonic()),
+                    **({"stdin_custody": custody} if custody is not None else {}))
+                data = output.read_bytes()
+            if custody is not None:
+                from .hia_compiler_stdin import check_retained_stdin
+                check_retained_stdin(self.store, raw, program, self.identities,
+                                     request=compiler_request, deadline=deadline)
+            raw.pop("output", None)
+            self.producer.check_receipt(raw, program, data)
+            producer = self.producer.description()
+            if time.monotonic() >= deadline:
+                reject("E_HIA_BUDGET", "frozen context deadline expired during selfhost emission", "codegen")
+            object_artifact = self.store.put(data, "build-object", {
+                "schema": "hepta.hia.agent.build-object.v2", "core_sha256": program.sha256,
+                "machine_plan_sha256": None, "installation": self.identities, "producer": producer})
+            return data, {"schema": "hepta.hia.agent.selfhost-build.v1",
+                "kind": "object", "core_sha256": program.sha256, "input_sha256": program.input_sha256,
+                "implementation_sha256": self.identities["backend_sha256"],
+                "producer": producer, "producer_receipt": raw, "foreign_buffer_exports": [],
+                "machine_plan_sha256": None, "object_artifact": object_artifact,
+                "object_sha256": raw["object_sha256"], "artifact_sha256": raw["artifact_sha256"],
+                "commands": []}
+        except BaseException as error:
+            if custody is not None:
+                custody.attach_failure(error)
+            raise
 
     def _compile_selfhost_shared(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=()):
         if (not self._selfhost_shared() or kind != "shared" or machine_plan is not None
@@ -2283,7 +2302,9 @@ class HIAAgentService:
                 reject("E_HIA_PLAN_RECEIPT", "plan lacks an exact subject-bound qualified layout receipt", "codegen")
         exports = tuple(map(tuple, context.get("foreign_buffer_exports", [])))
         data, native_build = self._compile(program, args["output_kind"], plan, self._remaining_ms(context),
-                                          **({"foreign_buffer_exports": exports} if exports else {}))
+            **({"foreign_buffer_exports": exports} if exports else {}),
+            **({"compiler_request": self._journal_request_binding("hia_emit", args)}
+               if self.producer is not None and not self._scalar_delivery() else {}))
         if (self._scalar_delivery() or self.hosted_scalar is not None) and self._remaining_ms(context) <= 0:
             reject("E_HIA_BUDGET", "frozen shared-delivery deadline expired before artifact publication", "codegen")
         metadata = {"context": args["context"], "candidate": args["candidate"],
@@ -2405,6 +2426,11 @@ class HIAAgentService:
                                                 else "hepta.hia.agent.selfhost-build.v1")):
                 reject("E_HIA_RECEIPT_BINDING", "selfhost build does not match its selected producer profile")
             self.producer.check_receipt(built.get("producer_receipt"), program, object_bytes)
+            if not shared:
+                from .hia_compiler_stdin import check_retained_stdin
+                check_retained_stdin(self.store, built["producer_receipt"], program, self.identities,
+                    request_fields={name: record[name] for name in (
+                        "context", "candidate", "backend_profile", "codegen", "output_kind", "verification_receipts")})
             expected_metadata.update(schema="hepta.hia.agent.build-object.v2", producer=producer)
         if self.hosted_scalar is not None:
             producer = self.hosted_scalar.description()

@@ -94,13 +94,14 @@ class SelfhostProducer:
                              "worker_source_sha256": worker_source_sha256})).hexdigest()
 
     def build(self, program, output, *, kind, machine_plan, timeout_seconds,
-              foreign_buffer_exports=()):
+              foreign_buffer_exports=(), stdin_custody=None):
         deadline = time.monotonic() + timeout_seconds
         program = self.require_core(program)
         self.selection.check()
         result = build_program_selfhost(program, output, manifest=self.manifest,
             manifest_sha256=self.selection.sha256, kind=kind, machine_plan=machine_plan,
-            foreign_buffer_exports=foreign_buffer_exports, timeout_seconds=deadline - time.monotonic())
+            foreign_buffer_exports=foreign_buffer_exports, timeout_seconds=deadline - time.monotonic(),
+            **({"stdin_custody": stdin_custody} if stdin_custody is not None else {}))
         self.selection.check()
         if time.monotonic() >= deadline:
             from .hia_program_selfhost import SelfhostBuildRejected
