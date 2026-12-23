@@ -105,6 +105,8 @@ jobs:
         run: |
           set -eu
           python -B tools/generate_hia_agent_native_contract.py
+          python -B tools/check_hia_catalog_generated_sources.py
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged
           git diff --exit-code
       - name: Regenerate actual HIA sources
         run: |
