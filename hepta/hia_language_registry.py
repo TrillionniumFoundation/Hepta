@@ -102,9 +102,21 @@ def selected_capabilities(*, registry, bodies, profiles, profile_artifacts,
     authority; no registry-wide language version enlarges a selected producer.
     """
     backend, grammar = bodies["backend"], registry["grammar"]
-    source_formats = ([backend["candidate_import_format"]]
-                      if "candidate_import_format" in backend
-                      else ["core-json", *grammar["accepted_headers"]])
+    if "candidate_import_formats" in backend:
+        declared_formats = backend["candidate_import_formats"]
+        if (type(declared_formats) is not list or not declared_formats
+                or any(type(value) is not str or not value for value in declared_formats)
+                or len(set(declared_formats)) != len(declared_formats)):
+            raise RuntimeError("selected frontend formats must be a nonempty ordered list of unique strings")
+        source_formats = list(declared_formats)
+        if ("candidate_import_format" in backend
+                and (type(backend["candidate_import_format"]) is not str
+                     or backend["candidate_import_format"] not in source_formats)):
+            raise RuntimeError("selected frontend formats differ from the compatibility import format")
+    else:
+        source_formats = ([backend["candidate_import_format"]]
+                          if "candidate_import_format" in backend
+                          else ["core-json", *grammar["accepted_headers"]])
     if not set(source_formats) <= set(registry["mcp"]["candidate_import_formats"]):
         raise RuntimeError("selected frontend formats differ from the MCP import contract")
     declarations = {name: {key: value for key, value in body.items()

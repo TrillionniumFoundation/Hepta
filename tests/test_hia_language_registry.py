@@ -505,5 +505,106 @@ end
                     admit_route("agent-assembly", text, inferred_effects=[])
 
 
+class SelectedFrontendFormatTests(unittest.TestCase):
+    """Source projection controls; these fixtures do not select native owners."""
+
+    def _arguments(self):
+        registry = language_registry()
+        bodies = {
+            'backend': {'core_schemas': ['hepta.hia.program.v8'],
+                        'universal_backend_refinement_proved': False},
+            'compiler': {'backend': 'synthetic-discovery-only'},
+            'target': {'triple': 'x86_64-unknown-linux-gnu'},
+            'plan': {'supported_schemas': []},
+            'validation': {'core_admission': 'source projection fixture only'},
+        }
+        names = ('compiler', 'backend', 'validation')
+        return {'registry': registry, 'bodies': bodies,
+                'profiles': {name: {'id': name, 'sha256': '1' * 64} for name in names},
+                'profile_artifacts': {name: {'id': name + '-manifest', 'sha256': '2' * 64,
+                    'uri': 'hia://artifacts/' + name + '-manifest'} for name in names},
+                'target_execution_permitted': False}
+
+    def _project(self, arguments, *, refuse_selection=False):
+        from hepta.hia_language_registry import selected_capabilities
+        rejection = AssertionError('invalid format declaration reached owner selection') if refuse_selection else None
+        with patch('subprocess.Popen', side_effect=AssertionError('discovery launched a process')), \
+                patch('hepta.hia_agent_assembly._native_assembly_selection',
+                      return_value=None, side_effect=rejection), \
+                patch('hepta.hia_agent_assembly._native_assembly_renderer_selection',
+                      return_value=None, side_effect=rejection):
+            return selected_capabilities(**arguments)
+
+    def test_plural_projection_preserves_selected_order_and_detached_bytes(self):
+        from hepta.hia_typed_workspace_producer import INPUT_FORMATS
+        self.assertEqual(INPUT_FORMATS, ('core-workspace-json.v1', 'module-workspace-json.v1'))
+        for formats in (list(INPUT_FORMATS), list(reversed(INPUT_FORMATS))):
+            with self.subTest(formats=formats):
+                arguments = self._arguments()
+                backend = arguments['bodies']['backend']
+                backend.update(candidate_import_formats=formats,
+                               candidate_import_format='core-workspace-json.v1')
+                before = deepcopy(arguments)
+                projected = self._project(arguments)
+                self.assertEqual(projected['frontend']['source_formats'], formats)
+                self.assertEqual(projected['frontend']['assembly_core_schemas'], [])
+                self.assertFalse(projected['frontend']['native_assembly_core_selected'])
+                self.assertFalse(projected['execution']['selected_profile_permits_target_execution'])
+                self.assertFalse(projected['execution']['execution_authority_granted'])
+                self.assertFalse(projected['backend']['universal_refinement_proved'])
+                self.assertEqual(arguments, before)
+                projected['frontend']['source_formats'].clear()
+                self.assertEqual(arguments, before)
+                self.assertEqual(self._project(arguments)['frontend']['source_formats'], formats)
+
+    def test_plural_only_singular_only_and_ordinary_fallback_remain_distinct(self):
+        cases = (
+            ({'candidate_import_formats': ['module-workspace-json.v1']}, ['module-workspace-json.v1']),
+            ({'candidate_import_format': 'core-workspace-json.v1'}, ['core-workspace-json.v1']),
+            ({'candidate_import_format': 'core-json'}, ['core-json']),
+            ({}, None),
+        )
+        for selected, expected in cases:
+            with self.subTest(selected=selected):
+                arguments = self._arguments()
+                arguments['bodies']['backend'].update(selected)
+                expected = expected if expected is not None else [
+                    'core-json', *arguments['registry']['grammar']['accepted_headers']]
+                actual = self._project(arguments)
+                self.assertEqual(actual['frontend']['source_formats'], expected)
+                self.assertFalse(actual['execution']['discovery_executed_target'])
+                self.assertFalse(actual['execution']['execution_authority_granted'])
+
+    def test_malformed_plural_never_falls_back_to_the_compatible_singular(self):
+        valid = 'core-workspace-json.v1'
+        malformed = (None, False, valid, (), {}, [], [''], [valid, valid],
+                     [valid, None], [valid, False], [valid, 1], [valid, {}])
+        for formats in malformed:
+            with self.subTest(formats=formats):
+                arguments = self._arguments()
+                arguments['bodies']['backend'].update(
+                    candidate_import_format=valid, candidate_import_formats=formats)
+                with self.assertRaisesRegex(RuntimeError, 'selected frontend formats must be'):
+                    self._project(arguments, refuse_selection=True)
+
+    def test_foreign_plural_and_inconsistent_singular_refuse_before_selection(self):
+        cases = (
+            {'candidate_import_formats': ['core-workspace-json.v1', 'unregistered-input-format'],
+             'candidate_import_format': 'core-workspace-json.v1'},
+            {'candidate_import_formats': ['module-workspace-json.v1'],
+             'candidate_import_format': 'core-workspace-json.v1'},
+            {'candidate_import_formats': ['core-workspace-json.v1'], 'candidate_import_format': None},
+            {'candidate_import_formats': ['core-workspace-json.v1'], 'candidate_import_format': False},
+            {'candidate_import_formats': ['core-workspace-json.v1'], 'candidate_import_format': []},
+            {'candidate_import_formats': ['core-workspace-json.v1'], 'candidate_import_format': ''},
+        )
+        for fields in cases:
+            with self.subTest(fields=fields):
+                arguments = self._arguments()
+                arguments['bodies']['backend'].update(fields)
+                with self.assertRaisesRegex(RuntimeError, 'selected frontend formats differ'):
+                    self._project(arguments, refuse_selection=True)
+
+
 if __name__ == "__main__":
     unittest.main()
