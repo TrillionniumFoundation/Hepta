@@ -25,7 +25,7 @@ KEYS = (
     'target_slot', 'uri', 'change', 'kind', 'base_program', 'previous', 'expected_current',
     'active_artifact', 'claims', 'checks', 'claim', 'context', 'base_core_sha256', 'property',
     'id', 'profile', 'validator', 'validation_profile', 'checker', 'installation',
-    'request_key',
+    'request_key', 'native_selection_sha256',
 )
 
 POLICY = r'''
@@ -48,7 +48,9 @@ def admit_terminal(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         return BAD_ENVELOPE
     if byte(s, get(w, exit_code + 24)) != 48:
         return BAD_ENVELOPE
-    if get(w, expected) != 6 or get(w, expected + 32) != 8 or get(w, report) != 6:
+    if get(w, expected) != 6 or get(w, expected + 32) != 9 or get(w, report) != 6:
+        return BAD_ENVELOPE
+    if valid_selection_digest(w, lookup(w, expected, KEY_NATIVE_SELECTION_SHA256)) == 0:
         return BAD_ENVELOPE
     if matching_identities(w, expected, report) == 0:
         return BAD_ENVELOPE
@@ -79,6 +81,17 @@ def admit_terminal(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         store(o, offset, byte(s, start + offset))
         offset = offset + 1
     return size
+
+def valid_selection_digest(w:mutbuf, node:u64) -> u64:
+    if node == NONE or get(w, node) != 4 or get(w, node + 32) != 64:
+        return 0
+    offset = 0
+    while offset < 64:
+        value = byte(w, get(w, node + 24) + offset)
+        if (value < 48 or value > 57) and (value < 97 or value > 102):
+            return 0
+        offset = offset + 1
+    return 1
 
 def matching_identities(w:mutbuf, expected:u64, report:u64) -> u64:
     helpers = lookup(w, report, 10)
@@ -225,6 +238,8 @@ def bound_check(w:mutbuf, expected:u64, args:u64, subject:u64, check:u64, claim:
         return 0
     checker = lookup(w, check, KEY_CHECKER)
     if checker == NONE or get(w, checker) != 6:
+        return 0
+    if same_string(w, lookup(w, expected, KEY_NATIVE_SELECTION_SHA256), lookup(w, checker, KEY_NATIVE_SELECTION_SHA256)) == 0:
         return 0
     return bound_installation(w, expected, lookup(w, checker, KEY_INSTALLATION))
 

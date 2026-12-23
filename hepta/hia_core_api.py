@@ -473,3 +473,27 @@ def build_locked_module_package(directory, lock, output, *, native, target, **op
     """Build the locked package through its independently selected graph owner."""
     from .hia_module_package import build_locked_module_package as build
     return build(directory, lock, output, native=native, target=target, **options)
+
+
+def emit_composite_machine_with_source_spans(
+        program, *, target="x86_64-unknown-linux-gnu", machine_plan=None, source_name="<composite>"):
+    """Observe original JSON positions through the unchanged composite object gate."""
+    from .hia_json_source_spans import emit_composite_machine_with_source_spans as emit
+    return emit(program, target=target, machine_plan=machine_plan, source_name=source_name)
+
+
+def emit_module_workspace_machine_with_source_spans(
+        workspace, *, native, target, machine_plan=None, source_name="<workspace>"):
+    """Observe original workspace positions through one native graph/object gate."""
+    from .hia_json_source_spans import emit_module_workspace_machine_with_source_spans as emit
+    return emit(workspace, native=native, target=target, machine_plan=machine_plan, source_name=source_name)
+
+
+def emit_composite_module_workspace_machine_with_source_spans(
+        workspace, *, composite_sources, native, target, machine_plan=None,
+        source_name="<workspace>", composite_source_names=None):
+    """Keep original workspace and composite text domains in one object observation."""
+    from .hia_json_source_spans import emit_composite_module_workspace_machine_with_source_spans as emit
+    return emit(workspace, composite_sources=composite_sources, native=native, target=target,
+                machine_plan=machine_plan, source_name=source_name,
+                composite_source_names=composite_source_names)

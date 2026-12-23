@@ -78,6 +78,7 @@ def _targets(targets):
 
 def module_interface_profile():
     """Describe this explicit API; discovery never admits an interface or image."""
+    from .hia_composite_origin import json_source_span_profile
     return {
         "profile": "hia.module-interface.native-graph.v1",
         "interface_schema": INTERFACE_SCHEMA, "workspace_schema": WORKSPACE_SCHEMA,
@@ -98,6 +99,7 @@ def module_interface_profile():
             "structural_only": True, "source_byte_spans": False, "machine_locations": False,
             "native_graph_input_and_result_bound": True,
         },
+        "original_json_source_spans": json_source_span_profile(),
         "object_source_map": {
             "api": "hepta.hia_module_source_map.emit_module_workspace_machine_with_map",
             "query_api": "hepta.hia_module_source_map.locate_module_object_instruction",

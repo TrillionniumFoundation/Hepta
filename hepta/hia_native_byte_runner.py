@@ -33,7 +33,8 @@ def _runner_identity():
     digest = sha256()
     root = Path(__file__).parent
     for name in ("hia_native_byte_runner.py", "hia_native_byte_abi.py", "hia_agent_runner.py",
-                 "hia_program_selfhost.py", "native_mapping_identity.py", "clang_capture.py"):
+                 "hia_program_selfhost.py", "native_mapping_identity.py", "native_elf_loaded.py",
+                 "elf_shared_abi.py", "clang_capture.py"):
         digest.update(name.encode("ascii") + b"\0" + (root / name).read_bytes() + b"\0")
     return digest.hexdigest()
 
@@ -97,6 +98,9 @@ separate from ABI status and is never interpreted as a proof of correctness.
         library = Path(directory) / "program.so"
         build_started = time.monotonic_ns()
         receipt = build_program_machine(checked, library, linker="ld", foreign_buffer_exports=manifest)
+        image = library.read_bytes()
+        if sha256(image).hexdigest() != receipt["artifact_sha256"]:
+            raise ValueError("E_HIA_BYTE_REPORT: built image bytes changed before invocation")
         build_ns = time.monotonic_ns() - build_started
         request = {"schema": "hepta.hia.byte-call.v1", "artifact": str(library),
                    "artifact_sha256": receipt["artifact_sha256"], "core_sha256": checked.sha256,
@@ -144,6 +148,14 @@ separate from ABI status and is never interpreted as a proof of correctness.
                 or report.get("function") != function
                 or report.get("complete") is not True or len(report.get("arguments", [])) != len(args)):
             raise ValueError("E_HIA_BYTE_REPORT: incomplete or mismatched child report")
+        from .native_elf_loaded import check_loaded_image_observations
+        # run_bounded owns the child streams and reap, but its existing result
+        # has no PID field. This is report consistency, not an independent PID
+        # attestation or permission to reuse serialized loading evidence.
+        check_loaded_image_observations(report.get("loaded_before"), report.get("loaded_after"),
+                                        image, (function,), report.get("worker_pid"))
+        if type(report.get("worker_pid")) is not int or report["worker_pid"] <= 0:
+            raise ValueError("E_HIA_BYTE_REPORT: owned child identity is missing")
         outputs = []
         for param, sent, value in zip(fn["params"], args, report["arguments"]):
             if param["type"] in LOANS:
@@ -156,6 +168,11 @@ separate from ABI status and is never interpreted as a proof of correctness.
                 if value != sent["value"]:
                     raise ValueError("E_HIA_BYTE_REPORT: scalar observation changed")
                 outputs.append(value)
+        elapsed = time.monotonic_ns() - started
+        result["invocation_ns"] = str(elapsed)
+        if elapsed >= timeout_ms * 1_000_000:
+            result["status"] = "budget_exceeded"
+            return result
         result.update(status="returned", report=report, arguments=outputs,
                       abi_status=report["abi_status"], core_status=report["core_status"])
         return result
@@ -164,8 +181,16 @@ separate from ABI status and is never interpreted as a proof of correctness.
 def main():
     if len(sys.argv) != 4:
         return 2
-    from .hia_agent_runner import _child_setup, _sealed_native_functions, BUFFER_PROFILE
-    _child_setup(int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]))
+    from .hia_agent_runner import _child_setup
+    memory_fd = _child_setup(int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), observe_own_memory=True)
+    try:
+        return _run_request(memory_fd)
+    finally:
+        os.close(memory_fd)
+
+
+def _run_request(memory_fd):
+    from .hia_agent_runner import _sealed_native_functions, BUFFER_PROFILE
     raw = sys.stdin.buffer.read(MAX_WIRE + 1)
     if len(raw) > MAX_WIRE:
         return 2
@@ -187,7 +212,8 @@ def main():
     # mutable original file open does not prevent a same-inode rewrite.
     signatures = {request["function"]: {"abi": BUFFER_PROFILE,
         "params": [argument["type"] for argument in request["arguments"]], "returns": ["u32"]}}
-    with _sealed_native_functions(data, signatures) as functions:
+    image, loaded = data, {}
+    with _sealed_native_functions(image, signatures, memory_fd=memory_fd, observations=loaded) as functions:
         fn = functions[request["function"]]
         buffers, cargs, ctypes_types = [], [], []
         for arg in request["arguments"]:
@@ -217,7 +243,11 @@ def main():
                   "core_status": value & 0xffffffff, "arguments": outputs}
         if request["runner_sha256"] != _runner_identity():
             return 3
-        sys.stdout.write(json.dumps(report, sort_keys=True, separators=(",", ":")) + "\n")
+    report.update(worker_pid=os.getpid(), loaded_before=loaded.get("before"), loaded_after=loaded.get("after"))
+    from .native_elf_loaded import check_loaded_image_observations
+    check_loaded_image_observations(report["loaded_before"], report["loaded_after"],
+                                    image, tuple(signatures), os.getpid())
+    sys.stdout.write(json.dumps(report, sort_keys=True, separators=(",", ":")) + "\n")
     return 0
 
 
