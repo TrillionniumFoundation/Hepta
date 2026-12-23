@@ -84,6 +84,12 @@ def bind_core_diagnostic(error, raw, source_name):
         raise TypeError("a Core refusal and its original bytes are required")
     error.source_name = _source_name(source_name)
     error.source_sha256, error.source_bytes = sha256(raw).hexdigest(), len(raw)
+    # A fresh source binding cannot retain token coordinates from an earlier
+    # wire when this invocation cannot obtain its selected position owner.
+    error.line = error.column = error.source_span = None
+    error.related_locations = []
+    if hasattr(error, "source_mapping"):
+        del error.source_mapping
     if not error.location or len(raw) > 8 * 1024 * 1024:
         return error
     from .hia_core_json_source_map import locate_core_diagnostic, CoreSourceExpansionUnsupported

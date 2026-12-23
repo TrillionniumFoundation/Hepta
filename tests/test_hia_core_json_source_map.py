@@ -208,5 +208,63 @@ class AgentCoreJsonSourceMapTests(AgentToolCase):
                 self.assertNotIn('core_sha256', details)
 
 
+class CoreJsonDiagnosticRebindingTests(unittest.TestCase):
+    def _original_refusal(self):
+        _name, document = next(core_refusal_documents())
+        original = json.dumps(document, indent=2).encode()
+        changed = ("\n\n" + json.dumps(document, indent=4) + "\n").encode()
+        with self.assertRaises(HIAProgramRejected) as caught:
+            verify_core(original, source_name="old.json")
+        error = caught.exception
+        self.assertIsNotNone(program_diagnostic(error)["span"])
+        self.assertNotEqual(original, changed)
+        return error, changed
+
+    def _unavailable_rebind(self, failure, expected_status):
+        with no_target_processes():
+            error, changed = self._original_refusal()
+            original = (error.code, str(error), deepcopy(error.location),
+                        deepcopy(error.related_values))
+            artifact = {"id": "current", "uri": "hia://artifacts/current",
+                        "sha256": sha256(changed).hexdigest()}
+            with patch("hepta.hia_core_json_source_map.source_positions", side_effect=failure):
+                result = core_rejection(error, changed, source_artifact=artifact)
+        diagnostic = result["diagnostic"]
+        self.assertEqual((error.code, str(error), error.location, error.related_values), original)
+        self.assertEqual(diagnostic["source_name"], artifact["uri"])
+        self.assertEqual(diagnostic["source_sha256"], sha256(changed).hexdigest())
+        self.assertEqual(diagnostic["source_bytes"], len(changed))
+        self.assertEqual(diagnostic["source_mapping"]["status"], expected_status)
+        self.assertIsNone(diagnostic["line"])
+        self.assertIsNone(diagnostic["column"])
+        self.assertIsNone(diagnostic["span"])
+        self.assertEqual(diagnostic["related"], [])
+        self.assertFalse(result["accepted"])
+        self.assertFalse(result["native_artifact_created"])
+        self.assertNotIn("core_sha256", result)
+
+    def test_rebinding_refusal_discards_previous_spans_when_owner_unavailable(self):
+        self._unavailable_rebind(SourcePositionsUnavailable("selected position owner unavailable"),
+                                 "unavailable")
+
+    def test_rebinding_refusal_discards_previous_spans_when_mapper_fails(self):
+        self._unavailable_rebind(RuntimeError("selected position owner failed"), "failed")
+
+    def test_successful_rebinding_uses_exact_current_positions(self):
+        with no_target_processes():
+            error, changed = self._original_refusal()
+            original_span = deepcopy(program_diagnostic(error)["span"])
+            artifact = {"id": "current", "uri": "hia://artifacts/current",
+                        "sha256": sha256(changed).hexdigest()}
+            with self.assertRaises(HIAProgramRejected) as caught:
+                verify_core(changed, source_name=artifact["uri"])
+            expected = program_diagnostic(caught.exception)
+            actual = core_rejection(error, changed, source_artifact=artifact)["diagnostic"]
+        for key, value in expected.items():
+            self.assertEqual(actual[key], value)
+        self.assertNotEqual(actual["span"], original_span)
+        self.assertEqual(actual["source_mapping"]["status"], "located")
+
+
 if __name__ == '__main__':
     unittest.main()

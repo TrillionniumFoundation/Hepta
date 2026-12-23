@@ -218,8 +218,14 @@ class ToolContract:
             self.assertEqual(canonical["runtime_catalog_check"], {"status": "not_run"})
             self.assertEqual(canonical["check_count"], 380)
             self.assertEqual(len(canonical["checks"]), 380)
-            self.assertFalse(any(row["case"].startswith("runtime_catalog.")
-                                 for row in canonical["checks"]))
+            self.assertEqual(
+                [row for row in canonical["checks"]
+                 if row["case"] in self.RUNTIME_CASES], [])
+            self.assertEqual(
+                [row for row in canonical["checks"]
+                 if row["case"].startswith("runtime_catalog.")],
+                [{"case": "runtime_catalog.explicit_four_boolean_annotations",
+                  "passed": True}])
             replay = json.loads(external.read_bytes())
             self.assertEqual(replay, summary["runtime_catalog_replay"])
             self.assertEqual(replay["check_count"], 3)
