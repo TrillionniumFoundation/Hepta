@@ -38,6 +38,7 @@ def build_profiles():
     from . import hia_program_native as native
     from . import hia_program_selfhost as selfhost
     from . import hia_program_aarch64_direct as aarch64
+    from . import hia_machine_plan_aarch64 as aarch64_plan
     from .hia_arm64_scalar import macos_arm64_scalar_object_profile
     from .hia_android_arm64_scalar import android_arm64_scalar_object_profile
     from .hia_agent_assembly import CORE_SCHEMAS as ASSEMBLY_SCHEMAS, WIRE_HEADER
@@ -97,10 +98,12 @@ def build_profiles():
             "opcodes": sorted(aarch64.SUPPORTED_OPCODES),
             "permitted_imports": sorted(aarch64.IMPORTS),
             "kinds": ["object"], "self_hosted_compiler": False,
-            "native_helper_selection": "explicit machine-plan owner only when an AArch64 plan is supplied",
+            "native_helper_selection": "explicit machine-plan owner only for hepta.hia.agent.aarch64-layout.v1",
             "external_linker_kinds": [],
             "machine_plan": {
+                # The singular fields retain the existing ABI-bound contract.
                 "schema": "hepta.hia.agent.aarch64-layout.v1",
+                "schemas": ["hepta.hia.agent.aarch64-layout.v1", aarch64_plan.SCHEMA],
                 "core_and_target_bound": True,
                 "abi_profiles": ["hepta.hia.aapcs64.scalar.v1", "hepta.hia.aapcs64.borrowed-bytes.v1"],
                 "choices": ["block_order", "function_order", "function_alignment"],
@@ -108,6 +111,33 @@ def build_profiles():
                 "instruction_selection": False, "value_registers": False,
                 "native_owner_selector": "HEPTA_HIA_MACHINE_PLAN_MANIFEST",
                 "native_owner_host": "Linux x86-64 LP64",
+                "api_option": "machine_plan", "cli_option": None, "default": None,
+                "scope": "layout only", "register_assignment": False,
+                "function_alignment": sorted(aarch64_plan.ALIGNMENTS),
+                "schema_profiles": {
+                    "hepta.hia.agent.aarch64-layout.v1": {
+                        "complete_function_permutation": True,
+                        "block_order_required_for_all_functions": False,
+                        "complete_named_block_permutations": True,
+                        "explicit_abi_binding": True,
+                        "native_owner_selector": "HEPTA_HIA_MACHINE_PLAN_MANIFEST",
+                        "native_owner_host": "Linux x86-64 LP64",
+                        "native_owner_fallback": False,
+                        "captured_plan_bytes": False, "captured_layout": False,
+                    },
+                    aarch64_plan.SCHEMA: {
+                        "complete_function_permutation": True,
+                        "block_order_required_for_all_functions": True,
+                        "complete_named_block_permutations": True,
+                        "explicit_abi_binding": False,
+                        "abi_selection": "existing producer scalar or borrowed AAPCS64",
+                        "native_helper_selection": "rejected",
+                        "native_owner_selector": None,
+                        "captured_plan_bytes": True, "captured_layout": True,
+                        "max_plan_bytes": aarch64_plan.MAX_PLAN_BYTES,
+                        "position_scope": "primitive function/block text-section offsets",
+                    },
+                },
             },
             "max_text_bytes": aarch64.MAX_TEXT_BYTES,
             "max_artifact_bytes": aarch64.MAX_ARTIFACT_BYTES,
@@ -413,6 +443,24 @@ def locate_composite_object_instruction(program, object_bytes, source_path, *,
     """Re-emit before returning all ranges for one original operation occurrence."""
     from .hia_composite_source_map import locate_composite_object_instruction as locate
     return locate(program, object_bytes, source_path, target=target, machine_plan=machine_plan)
+
+
+def emit_composite_module_workspace_machine_with_map(
+        workspace, *, composite_sources, native, target, machine_plan=None):
+    """Join explicit closed composite origins to one actual linked object."""
+    from .hia_composite_module_source_map import emit_composite_module_workspace_machine_with_map as emit
+    return emit(workspace, composite_sources=composite_sources, native=native,
+                target=target, machine_plan=machine_plan)
+
+
+def locate_composite_module_object_instruction(
+        workspace, object_bytes, module_index, source_path, *,
+        composite_sources, native, target, machine_plan=None):
+    """Rebuild before locating an original composite operation in its module."""
+    from .hia_composite_module_source_map import locate_composite_module_object_instruction as locate
+    return locate(workspace, object_bytes, module_index, source_path,
+                  composite_sources=composite_sources, native=native,
+                  target=target, machine_plan=machine_plan)
 
 
 def validate_module_interface(program, interface):

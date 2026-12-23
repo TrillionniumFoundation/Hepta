@@ -24,6 +24,15 @@ checks. Native and installed-package qualification remain separate gates.
 
 ## Integrated native-owner paths
 
+The explicit composite-module source-map API now joins original closed provider
+inputs through native module resolution, assembly normalization and actual ELF
+object ranges. Shared synthetic helpers retain all triggering sources. The
+independent AArch64 plan selects complete function/block permutations and bounded
+alignment through the existing object API; it does not add automatic optimization.
+See [composite origins](HIA_COMPOSITE_ORIGINS.md) and the
+[AArch64 layout contract](HIA_DIRECT_AARCH64_MAIN.md).
+
+
 The word64 compiler now admits the existing read/write/trap subsets on internal
 functions, normalized same-type unsigned comparisons, and loss of the unique
 readonly capability at checked CFG edges. The public resource entry and mutable
@@ -118,8 +127,13 @@ retains both spellings in the original rejection text. Its newly built default
 binary passed a separate ten-check keyed MCP run, including two original
 owners and three normally completed controller sessions; the actual report
 SHA-256 is `cea071aeddf7ac67a4cc53b12399d377a0c1ad59130366e69349775e4b9e6f65`.
-Full Rust and new package qualification remain separate. Old payload-keyed
-records are not reinterpreted under the corrected owner identity.
+Both selected Rust configurations on that exact `48ffbf5` source executed all
+229 HIA contract/provider tests successfully: all-features and no-default-features.
+The original result is SHA-256
+`2ea975015353aee682bed0782299302357c6be9b967ebcef3cb51b24f18f75db`.
+The selection excludes unrelated tests; full Rust and new package qualification
+remain separate. Old payload-keyed records are not reinterpreted under the
+corrected owner identity.
 
 The physical borrowed-buffer result is
 `DUAL_PHYSICAL_0EC.json`, SHA-256

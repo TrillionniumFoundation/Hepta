@@ -54,3 +54,13 @@ The native tests compile the existing HIA graph owner and use actual object
 bytes. They cover original JSON identity, module/block/function order, native
 dependency order versus machine order, same spellings, returned loans, refused
 admission, corrupted provenance, changed objects and incorrect byte ranges.
+
+## Separate composite-provider join
+
+A caller that also retains original closed composite inputs can explicitly use
+`hepta.hia_core_api.emit_composite_module_workspace_machine_with_map`.
+Its separate `composite_sources` argument binds each original input to an
+integer module index and re-admits its complete actual primitive projection.
+The typed workspace and this original primitive map remain unchanged.
+See [composite origins](HIA_COMPOSITE_ORIGINS.md) for the exact structural,
+normalization and object binding, shared-helper rules and refusal boundaries.

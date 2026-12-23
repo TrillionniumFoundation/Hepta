@@ -19,7 +19,7 @@ jobs:
           python -B tools/generate_hia_language_registry.py --check
           python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_round4_routes tests.test_hia_source_map tests.test_hia_machine_source_map.MachineSourceMapTests tests.test_hia_assembly_v2 tests.test_hia_assembly_source_positions tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_package_resolution.ModulePackageSourceTests tests.test_hia_module_origin.StructuralOriginSelectionTests tests.test_hia_module_machine_map.ModuleMapSelectionTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests
       - name: Composite structural origins and exact object locations
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_composite_source_origins
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_composite_source_origins tests.test_hia_composite_module_source_map.CompositeModuleSelectionTests
       - name: Current-source v9 generation admission controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generations tests.test_hia_module_compiler_v9_generation_installation tests.test_hia_module_mcp_generational
       - name: Actual M3 native Core composition source controls
@@ -92,6 +92,7 @@ jobs:
           python -B tools/run_hia_unittest_gate.py
           tests.test_hia_aarch64_main
           tests.test_hia_aarch64_machine_plan.AArch64LayoutSourceTests
+          tests.test_hia_aarch64_plan_interop.AArch64PlanInteroperabilityTests
       - name: Hosted ARM64 Agent object profiles without target execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_hosted_scalar_producer
       - name: Supplied AArch64 static linked-function byte relation controls
@@ -428,12 +429,17 @@ jobs:
           sudo install -m 0644 "$RUNNER_TEMP/hia-llvm.asc" /usr/share/keyrings/hia-llvm.asc
           printf '%s\n' 'deb [arch=amd64 signed-by=/usr/share/keyrings/hia-llvm.asc] https://apt.llvm.org/noble/ llvm-toolchain-noble-20 main' | sudo tee /etc/apt/sources.list.d/hia-llvm20.list
           sudo apt-get update
-          sudo apt-get install -y binutils gcc clang-20 libclang-rt-20-dev strace
+          sudo apt-get install -y binutils gcc clang-20 libclang-rt-20-dev lld-20 strace
           test -x /usr/lib/llvm-20/bin/clang
+          test -x /usr/bin/ld.lld-20
           test "$(readlink -f /usr/lib/llvm-20/bin/clang)" = "$(readlink -f /usr/bin/clang-20)"
           printf 'CLANG=/usr/bin/clang-20\nHEPTA_CLANG=/usr/bin/clang-20\nHEPTA_TEST_CLANG=/usr/bin/clang-20\n' >> "$GITHUB_ENV"
           printf '%s\n' /usr/lib/llvm-20/bin >> "$GITHUB_PATH"
       - run: python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+      - name: AArch64 layout interoperability through actual relocatable link
+        env:
+          HIA_AARCH64_PLAN_LINKER: /usr/bin/ld.lld-20
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_plan_interop.AArch64PlanLinkerTests
       - name: V2 twelve-tool cycle and bounded checked release acceptance
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_assembly_v2_cycle tests.test_hia_agent_checked_release
       - name: Scalar-call proof consumption and final publication deadline
@@ -451,7 +457,7 @@ jobs:
           tests.test_hia_optimization_scalar_llvm
           tests.test_hia_returned_loan_interfaces
       - name: Explicit module contracts through the native graph and direct objects
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_interface.NativeModuleInterfaceTests tests.test_hia_module_package tests.test_hia_module_package_resolution.NativeModulePackageTests tests.test_hia_module_package_diagnostics tests.test_hia_module_origin.NativeStructuralOriginTests tests.test_hia_module_machine_map.NativeModuleMachineMapTests
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_interface.NativeModuleInterfaceTests tests.test_hia_module_package tests.test_hia_module_package_resolution.NativeModulePackageTests tests.test_hia_module_package_diagnostics tests.test_hia_module_origin.NativeStructuralOriginTests tests.test_hia_module_machine_map.NativeModuleMachineMapTests tests.test_hia_composite_module_source_map.NativeCompositeModuleMapTests
       - name: Explicit scalar register slot compaction preserves ABI and traps
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_machine_compaction
       - name: Check frozen caller inventories before native qualification

@@ -5,7 +5,8 @@ v1 through v8 and directly writes A64 instructions and Linux ELF64 objects.
 It supports scalar functions, typed control flow, calls, byte ownership,
 borrowed bytes, recursive chains and returned loans within the current
 checker's admitted domain. Structured/nominal input must be lowered by its
-separate owner before this profile; Core v9 and machine plans are excluded.
+separate owner before this profile; Core v9 remains excluded. Optional layout
+choices use the independent AArch64 plan described below.
 
 This is a hosted Python producer. Object construction invokes no LLVM,
 external assembler, C/Rust compiler, linker or target executable. The source
@@ -60,7 +61,9 @@ Numeric guards cannot prove pointer provenance or physical liveness.
 
 The producer re-verifies the exact immutable Core and checks declared verifier,
 emitter and publication source hashes before/after construction and publication.
-Nonempty native-helper manifest selections are rejected. The source scope is
+The default hosted selection rejects nonempty native-helper manifests. The
+separate native policy-owner selection for the original layout schema is
+described below. The source scope is
 `main-declared-source-bytes.v1`: a trusted fresh CPython process and the
 relationship between loaded code and source files remain assumptions.
 These hashes are not a proof of Python/checker soundness, ISA refinement,
@@ -118,3 +121,90 @@ execution, Android/Bionic/JNI/App behavior, macOS resource support, performance
 superiority, termination, whole-language safety or all-input backend refinement.
 Physical Mac and Android scalar qualifiers keep their own exact source/device
 binding and original acceptance budgets.
+## Explicit AArch64 layout plans
+
+Two explicit layout schemas are available. Dispatch uses the exact `schema`
+field, and each schema retains its own validator and ownership contract.
+
+| Schema | ABI and block map | Admission owner | Publication |
+| --- | --- | --- | --- |
+| `hepta.hia.agent.aarch64-layout.v1` | Explicit scalar or borrowed-byte ABI; omitted block maps retain Core order | Hosted validation or the separately selected native HIA layout owner | Supply the matching plan explicitly |
+| `hepta.hia.agent.aarch64-machine-plan.v1` | Backend ABI selection; a complete block map for every function | Hosted validation | Uses the image's detached canonical plan when omitted |
+
+The first schema is specified in
+[HIA_AARCH64_MACHINE_PLANS_V1.md](HIA_AARCH64_MACHINE_PLANS_V1.md). Its selected
+HIA owner validates layout policy; the instruction emitter remains hosted
+Python. The second schema is specified below. Unknown schemas are rejected
+without retrying another schema. Neither route accepts fields from the other
+schema. Discovery exposes both `schema_profiles` while preserving the original
+singular compatibility descriptor.
+
+For both schemas, ELF `.text` alignment is at least 16 bytes and at least the
+requested function alignment. The independent interoperability gate links each
+plan after a four-byte prefix with an actual AArch64 relocatable linker and
+checks resulting function addresses for alignments 4, 16, 32 and 64. Those
+linker observations do not execute target instructions or qualify a device.
+
+The existing Python object API also accepts the independent
+`hepta.hia.agent.aarch64-machine-plan.v1` schema through its `machine_plan`
+argument. It selects layout within this Linux AArch64 producer. The default
+`None` keeps the original object and text bytes. This is separate from the
+x86 machine-plan schemas; it adds no source-language syntax, register
+assignment, instruction-selection policy, automatic optimization or fallback.
+
+Every plan has exactly these fields:
+
+```python
+from hepta.hia_core_api import build_core, verify_core
+
+checked = verify_core(source)
+functions = checked.as_dict()["functions"]
+plan = {
+    "schema": "hepta.hia.agent.aarch64-machine-plan.v1",
+    "target": "aarch64-unknown-linux-gnu",
+    "core_sha256": checked.sha256,
+    "function_order": [fn["name"] for fn in reversed(functions)],
+    "block_order": {
+        fn["name"]: [block["id"] for block in reversed(fn["blocks"])]
+        for fn in functions
+    },
+    "function_alignment": 64,
+}
+receipt = build_core(source, "new-object.o", backend="aarch64-direct",
+                     machine_plan=plan)
+```
+
+The target and freshly verified Core digest must match. Function order is a
+complete permutation, and the block map must contain every function with a
+complete permutation of its blocks. Unknown fields, x86 plan schemas,
+duplicate or omitted members, custom JSON objects and cyclic values refuse.
+Only the exact integer alignments 4, 16, 32 and 64 are accepted; the detached
+canonical plan has a separate 1 MiB bound. Existing text, artifact and stack
+bounds remain unchanged. The CLI does not add a plan option in this version.
+Discovery advertises this API-only selection without granting execution.
+
+Entry and block transfers remain explicit. Private function symbols retain
+their Core identity when layout changes. Padding contains only A64 NOPs
+outside function extents; the AAPCS64 stack and register rules are unchanged.
+The producer checks B26 destinations against the final padded text and checks
+internal CALL26 distances. External CALL26 relocations retain their original
+closed runtime imports and remain the linker's range/resolution obligation.
+
+A planned image retains immutable canonical plan bytes and their digest.
+Publication re-verifies the complete Core, re-emits the same plan, and compares
+the whole image and layout before using the existing new-path-only publisher.
+The receipt's `machine_layout` binds the actual object and text hashes to
+function, primitive-block and padding extents in **text-section-relative byte
+coordinates**. Those extents partition the text at function/padding level;
+block extents exclude synthetic prologue and trap code. This does not claim
+source-byte or per-operation positions, composite origins, linked addresses,
+loaded addresses, or backend refinement.
+
+The existing finite AArch64 qualifier has an explicit
+`--machine-plan-layout reverse-64` control. It runs the original complete
+instruction, resource, scalar ABI and borrowed-byte corpus with reversed
+function/block order and 64-byte alignment. All original per-command limits
+and expected traces remain in force. `--execution native` still requires an
+actual Linux AArch64 host; default QEMU evidence remains emulation only.
+Neither result qualifies macOS/Android installation, restart, upgrade or
+rollback, and no prior platform observation is inherited.

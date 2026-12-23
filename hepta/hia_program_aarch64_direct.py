@@ -67,6 +67,8 @@ class HIAProgramAArch64Machine:
     foreign_buffer_exports: tuple[tuple[str, int], ...] = ()
     source_identity: tuple[tuple[str, str], ...] = ()
     source_identity_scope: str = "main-declared-source-bytes.v1"
+    machine_plan_bytes: bytes | None = None
+    machine_layout_bytes: bytes | None = None
 
 def _words(typ):
     return 2 if typ in BYTE_RESOURCES else 1
@@ -478,6 +480,7 @@ class _Function:
                 c.load("x9", "x0", n * 8); self.store(param["name"], word=word); n += 1
         c.jmp(self.block_label(self.fn["entry"]))
         for block in self.parent.ordered_blocks(self.fn):
+            block_begin = len(c.data)
             c.label(self.block_label(block["id"]))
             for ins in block["ops"]:
                 self.operation(ins)
@@ -504,6 +507,9 @@ class _Function:
                 _reject("unknown native terminator")
             if len(c.data) > MAX_TEXT_BYTES:
                 _reject("direct code exceeds the 16 MiB text budget", "E_HIA_PROGRAM_LIMIT")
+            if self.parent.machine_plan is not None:
+                self.parent.block_extents.append((self.fn["name"], block["id"],
+                                                 block_begin, len(c.data) - block_begin))
         c.label(self.trap); c.call("abort"); c.ud2()
         self.parent.symbols.append({"name": self.parent.function_symbol(self.fn["name"]),
                                     "offset": begin, "size": len(c.data) - begin, "global": False})
@@ -515,6 +521,7 @@ class _Emitter:
         self.foreign_buffer_exports = dict(foreign_buffer_exports)
         self.c, self.symbols, self.exports, self.frames = A64Code(), [], [], []
         self.machine_plan = machine_plan
+        self.block_extents, self.padding = [], []
         self.indices = {fn["name"]: i for i, fn in enumerate(document["functions"])}
         self.serial = 0
 
@@ -529,6 +536,12 @@ class _Emitter:
             return self.document["functions"]
         functions = {fn["name"]: fn for fn in self.document["functions"]}
         return [functions[name] for name in self.machine_plan["function_order"]]
+
+    def align_function(self):
+        begin = len(self.c.data)
+        self.c.align(4 if self.machine_plan is None else self.machine_plan["function_alignment"])
+        if len(self.c.data) != begin:
+            self.padding.append((begin, len(self.c.data) - begin))
 
     def label(self, suffix):
         self.serial += 1
@@ -596,10 +609,10 @@ class _Emitter:
                 _reject("type lacks a reviewed lowering", "E_HIA_PROGRAM_PROFILE")
         alignment = 4 if self.machine_plan is None else self.machine_plan["function_alignment"]
         for fn in self.ordered_functions():
-            self.c.align(alignment)
+            self.align_function()
             _Function(self, fn, self.indices[fn["name"]]).render()
         for fn in self.ordered_functions():
-            self.c.align(alignment)
+            self.align_function()
             self.wrapper(fn)
         missing = set(self.document.get("exports", [])) - set(self.exports)
         if missing:
@@ -610,6 +623,110 @@ class _Emitter:
         text, relocations = self.c.finalize()
         return text, write_elf_object(text, self.symbols, relocations,
                                       text_alignment=max(16, alignment))
+
+
+    def layout(self, text, obj, core_sha256, plan_sha256):
+        """Describe actual final text coordinates, including synthetic gaps.
+
+        These are primitive function/block extents. They are not source-byte,
+        composite, per-operation, linked-image or loaded-address source maps.
+        """
+        from .hia_machine_plan_aarch64 import LAYOUT_SCHEMA, canonical, require
+        import struct
+        require(self.machine_plan is not None, "layout requires its checked plan")
+        functions = {self.function_symbol(name): name for name in self.indices}
+        rows, core_ranges = [], {}
+        for symbol in self.symbols:
+            name = symbol["name"] if symbol["global"] else functions[symbol["name"]]
+            offset, size = symbol["offset"], symbol["size"]
+            require(offset % self.machine_plan["function_alignment"] == 0
+                    and size > 0 and size % 4 == 0 and offset + size <= len(text),
+                    "whole aligned function extent differs from emitted text")
+            kind = "public-wrapper" if symbol["global"] else "core-function"
+            rows.append({"function": name, "symbol": symbol["name"], "kind": kind,
+                         "offset": offset, "bytes": size})
+            if not symbol["global"]:
+                core_ranges[name] = (offset, offset + size)
+        cursor = 0
+        ranges = [(row["offset"], row["bytes"]) for row in rows] + self.padding
+        for offset, size in sorted(ranges):
+            require(offset == cursor, "function and padding extents must partition final text")
+            cursor += size
+        require(cursor == len(text), "layout must cover every final text byte")
+        for offset, size in self.padding:
+            require(size > 0 and size % 4 == 0
+                    and text[offset:offset + size] == b"\x1f\x20\x03\xd5" * (size // 4),
+                    "alignment padding must contain only A64 NOP instructions")
+        blocks = []
+        for name, block, offset, size in self.block_extents:
+            low, high = core_ranges[name]
+            require(size > 0 and offset % 4 == size % 4 == 0
+                    and low <= offset < offset + size <= high,
+                    "whole block extent must lie in its actual Core function")
+            blocks.append({"function": name, "block": block, "offset": offset, "bytes": size})
+        require([(row["function"], row["block"]) for row in blocks]
+                == [(name, block) for name in self.machine_plan["function_order"]
+                    for block in self.machine_plan["block_order"][name]],
+                "layout must cover every planned Core block exactly once")
+        for offset, label in self.c.fixups:
+            target = self.c.labels[label]
+            word = struct.unpack_from("<I", text, offset)[0]
+            immediate = word & 0x3ffffff
+            signed = immediate - (1 << 26) if immediate & (1 << 25) else immediate
+            require(word & 0xfc000000 == 0x14000000 and 0 <= target < len(text)
+                    and target == offset + signed * 4,
+                    "final B26 target differs after layout or padding")
+        symbols = {row["name"]: row["offset"] for row in self.symbols}
+        for relocation in self.c.relocations:
+            offset, name = relocation["offset"], relocation["symbol"]
+            require(relocation["type"] == 283 and relocation["addend"] == 0
+                    and offset % 4 == 0 and 0 <= offset <= len(text) - 4
+                    and struct.unpack_from("<I", text, offset)[0] == 0x94000000,
+                    "exact CALL26 relocation site required")
+            if name in symbols:
+                distance = symbols[name] - offset
+                require(distance % 4 == 0 and -(1 << 27) <= distance < (1 << 27),
+                        "internal CALL26 target is outside its fixed displacement range")
+            else:
+                require(name in IMPORTS, "CALL26 must name the closed runtime ABI")
+        return canonical({"schema": LAYOUT_SCHEMA, "target": TARGET,
+            "core_sha256": core_sha256, "machine_plan_sha256": plan_sha256,
+            "object_sha256": sha256(obj).hexdigest(), "text_sha256": sha256(text).hexdigest(),
+            "coordinate": "text-section-relative-byte-offset", "text_bytes": len(text),
+            "functions": rows, "blocks": blocks,
+            "padding": [{"offset": offset, "bytes": size} for offset, size in self.padding],
+            "scope": "primitive blocks; function extents also include synthetic entry, trap and wrapper code",
+            "source_byte_positions": False, "operation_positions": False,
+            "linked_or_loaded_addresses": False})
+
+
+_OWNED_LAYOUT_SCHEMA = "hepta.hia.agent.aarch64-layout.v1"
+_CAPTURED_LAYOUT_SCHEMA = "hepta.hia.agent.aarch64-machine-plan.v1"
+
+
+def _machine_plan_schema(plan):
+    """Select only an exact schema; never infer a policy from its other fields.
+
+    Unknown input remains a refusal after the original complete Core gate.
+    Only the ABI-bound layout schema may select the existing HIA policy owner.
+    """
+    if plan is None:
+        return None
+    if type(plan) is dict and type(plan.get("schema")) is str:
+        schema = plan["schema"]
+        if schema in {_OWNED_LAYOUT_SCHEMA, _CAPTURED_LAYOUT_SCHEMA}:
+            return schema
+    return ""
+
+
+def _reject_machine_plan_schema():
+    # Unknown schema belongs to both pre-existing public refusal families.
+    # This joins no acceptance sets and does not choose either validator.
+    from .hia_machine_plan import MachinePlanRejected
+    from .hia_machine_plan_aarch64 import AArch64MachinePlanRejected
+    class SchemaRejected(MachinePlanRejected, AArch64MachinePlanRejected):
+        pass
+    raise SchemaRejected("E_HIA_MACHINE_PLAN: unknown plan schema")
 
 
 def _reject_native_helper_selections(*, machine_plan=False):
@@ -637,6 +754,7 @@ def _declared_source_identity(*, machine_plan=False):
                   "hia_machine_plan_native.py") if machine_plan else ()
     files = sorted(set((*CORE_ADMISSION_SOURCE_FILES, *plan_files,
         "hia_machine_aarch64_direct.py", "hia_machine_aarch64_elf.py",
+        "hia_machine_plan_aarch64.py",
         "hia_program_aarch64_direct.py", "hia_native_aarch64_byte_abi.py",
         "object_symbols.py", "object_structure.py", "artifact_publication.py")))
     directory = Path(__file__).parent
@@ -675,20 +793,28 @@ def emit_program_aarch64_direct(program, *, target=TARGET, machine_plan=None,
         _reject("an immutable VerifiedProgram is required")
     if program.structured_bytes is not None:
         _reject("this profile requires explicit primitive Core; nominal lowering is a separate owner")
-    planned = machine_plan is not None
-    source_identity = _declared_source_identity(machine_plan=planned)
-    plan_owner = _plan_owner_identity(planned)
+    schema = _machine_plan_schema(machine_plan)
+    owned_plan = schema == _OWNED_LAYOUT_SCHEMA
+    source_identity = _declared_source_identity(machine_plan=owned_plan)
+    plan_owner = _plan_owner_identity(owned_plan)
     before = _custody_digest(source_identity, plan_owner)
     checked = verify_program(program)
     if (checked.canonical_bytes != program.canonical_bytes
             or checked.input_sha256 != program.input_sha256):
         _reject("verified Core identity changed", "E_HIA_PROGRAM_ORIGIN")
+    if schema == "":
+        _reject_machine_plan_schema()
+    plan, plan_bytes, plan_sha256 = None, None, None
+    if schema == _CAPTURED_LAYOUT_SCHEMA:
+        from .hia_machine_plan_aarch64 import validate_plan
+        plan, plan_bytes = validate_plan(checked, machine_plan)
+        plan_sha256 = sha256(plan_bytes).hexdigest()
     byte_exports = normalize_exports(foreign_buffer_exports, checked)
-    plan = None
-    if planned:
+    if owned_plan:
         from .hia_aarch64_machine_plan import validate_aarch64_plan, SCALAR_ABI, BORROWED_ABI
         plan = validate_aarch64_plan(checked, machine_plan, target=target,
                                     abi=BORROWED_ABI if byte_exports else SCALAR_ABI)
+        plan_sha256 = sha256(json.dumps(plan, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     emitter = _Emitter(checked.as_dict(), checked.scalar_entrypoints, byte_exports, plan)
     text, obj = emitter.render()
     if len(obj) > MAX_ARTIFACT_BYTES:
@@ -698,15 +824,16 @@ def emit_program_aarch64_direct(program, *, target=TARGET, machine_plan=None,
     if (inventory.get("defined") != frozenset(exports)
             or not inventory.get("undefined", frozenset()) <= IMPORTS):
         _reject("AArch64 object import/export inventory differs from the closed ABI")
-    if (_declared_source_identity(machine_plan=planned) != source_identity
-            or _plan_owner_identity(planned) != plan_owner):
+    layout_bytes = (emitter.layout(text, obj, checked.sha256, plan_sha256)
+                    if schema == _CAPTURED_LAYOUT_SCHEMA else None)
+    if (_declared_source_identity(machine_plan=owned_plan) != source_identity
+            or _plan_owner_identity(owned_plan) != plan_owner):
         _reject("declared verifier/emitter source changed during emission", "E_HIA_PROGRAM_STALE")
     return HIAProgramAArch64Machine(obj, text, sha256(obj).hexdigest(), checked.sha256,
         before, exports, BYTE_PROFILE if byte_exports else PROFILE, target,
-        checked.input_sha256, tuple(emitter.frames),
-        machine_plan_sha256=(sha256(json.dumps(plan, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-                             if plan is not None else None),
-        foreign_buffer_exports=byte_exports, source_identity=source_identity)
+        checked.input_sha256, tuple(emitter.frames), machine_plan_sha256=plan_sha256,
+        foreign_buffer_exports=byte_exports, source_identity=source_identity,
+        machine_plan_bytes=plan_bytes, machine_layout_bytes=layout_bytes)
 
 
 def compile_program_aarch64_direct(image, *, program, output, kind="object", target=TARGET,
@@ -726,9 +853,25 @@ def compile_program_aarch64_direct(image, *, program, output, kind="object", tar
                 "E_HIA_PROGRAM_TARGET")
     if type(image) is not HIAProgramAArch64Machine or image.target != target:
         _reject("an exact AArch64 machine image is required", "E_HIA_PROGRAM_ORIGIN")
-    if image != emit_program_aarch64_direct(program, target=target, machine_plan=machine_plan,
+    plan, captured = machine_plan, None
+    if image.machine_plan_bytes is not None:
+        from .hia_machine_plan_aarch64 import captured_plan, require
+        captured = captured_plan(image.machine_plan_bytes, image.machine_plan_sha256)
+        require(_machine_plan_schema(captured) == _CAPTURED_LAYOUT_SCHEMA,
+                "captured image requires the independent full-layout schema")
+        if plan is None:
+            plan = captured
+        else:
+            require(_machine_plan_schema(plan) == _CAPTURED_LAYOUT_SCHEMA,
+                    "explicit plan and captured image select different policies")
+    if image != emit_program_aarch64_direct(program, target=target, machine_plan=plan,
                                           foreign_buffer_exports=image.foreign_buffer_exports):
         _reject("machine image differs from independently reverified Core", "E_HIA_PROGRAM_ORIGIN")
+    # The equality above binds any explicit argument. The receipt uses only the
+    # immutable image's detached plan, never a subsequently mutable caller dict.
+    if captured is not None:
+        plan = captured
+    owned_plan = _machine_plan_schema(plan) == _OWNED_LAYOUT_SCHEMA
     destination = Path(os.path.abspath(output))
     if (destination.exists() or destination.is_symlink() or not destination.parent.is_dir()
             or destination.parent.resolve() != destination.parent):
@@ -739,7 +882,7 @@ def compile_program_aarch64_direct(image, *, program, output, kind="object", tar
         _reject("AArch64 public ABI inventory changed", "E_HIA_PROGRAM_ORIGIN")
 
     def recheck():
-        if _implementation_identity(machine_plan=image.machine_plan_sha256 is not None) != image.implementation_sha256:
+        if _implementation_identity(machine_plan=owned_plan) != image.implementation_sha256:
             _reject("declared verifier/emitter source changed during publication", "E_HIA_PROGRAM_STALE")
 
     with tempfile.TemporaryDirectory(prefix=".hia-aarch64-", dir=destination.parent) as temporary:
@@ -798,10 +941,15 @@ def compile_program_aarch64_direct(image, *, program, output, kind="object", tar
             "foreign_buffer_entrypoints_exposed": bool(image.foreign_buffer_exports),
         },
     }
-    if image.machine_plan_sha256 is not None:
+    if image.machine_plan_bytes is not None:
+        from .hia_machine_plan_aarch64 import preservation_checks
+        receipt.update(machine_plan=plan, machine_plan_sha256=image.machine_plan_sha256,
+                       machine_plan_preservation_checks=preservation_checks(),
+                       machine_layout=json.loads(image.machine_layout_bytes))
+    elif image.machine_plan_sha256 is not None:
         from .hia_aarch64_machine_plan import preservation_checks
         receipt.update(machine_plan_sha256=image.machine_plan_sha256,
-                       machine_plan_preservation_checks=preservation_checks(machine_plan))
+                       machine_plan_preservation_checks=preservation_checks(plan))
     return receipt
 
 
@@ -812,11 +960,12 @@ def build_program_aarch64_direct(document, output, *, kind="object", target=TARG
     if target != TARGET or kind != "object":
         _reject("direct AArch64 publication requires --kind object and the Linux AArch64 target",
                 "E_HIA_PROGRAM_TARGET")
-    _reject_native_helper_selections(machine_plan=machine_plan is not None)
+    schema = _machine_plan_schema(machine_plan)
+    _reject_native_helper_selections(machine_plan=schema == _OWNED_LAYOUT_SCHEMA)
     from .hia_program import verify_program
     program = verify_program(document)
     image = emit_program_aarch64_direct(program, target=target, machine_plan=machine_plan,
                                        foreign_buffer_exports=foreign_buffer_exports)
     return compile_program_aarch64_direct(image, program=program, output=output, kind=kind, target=target,
-                                         machine_plan=machine_plan)
+                                         machine_plan=machine_plan if schema == _OWNED_LAYOUT_SCHEMA else None)
 
