@@ -723,6 +723,11 @@ def core_json_arm64_composition_selected():
 
 
 def current_core_json_intake():
+    # A private M3 scope only exists inside its original raw-artifact call.
+    from .hia_producer_scope_state import MODULE_CORE_JSON_INTAKE
+    if MODULE_CORE_JSON_INTAKE.get() is not None:
+        from .hia_module_core_json_intake import current_intake
+        return current_intake()
     # No new route for RPC envelopes, public dict/Program or old selections.
     if not core_json_arm64_composition_selected():
         return None

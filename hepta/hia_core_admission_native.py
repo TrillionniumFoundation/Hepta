@@ -120,7 +120,12 @@ def selected_core_structure(data, raw):
     explicit host dependencies. A selected error never falls back to old policy.
     """
     from .hia_native_helpers import selected_core_arm64_admission
-    composed = selected_core_arm64_admission(raw)
+    from .hia_producer_scope_state import MODULE_CORE_JSON_INTAKE
+    if MODULE_CORE_JSON_INTAKE.get() is not None:
+        from .hia_module_core_json_intake import current_intake
+        composed = current_intake().binding.admit_core(raw)
+    else:
+        composed = selected_core_arm64_admission(raw)
     if composed is None:
         if SELECTOR not in os.environ:
             return None

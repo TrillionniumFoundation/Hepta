@@ -6,11 +6,12 @@ run_core_controls.py and the --native-core ordinary worker qualification.
 from __future__ import annotations
 
 from contextlib import contextmanager, redirect_stderr
-from copy import deepcopy
+from copy import copy, deepcopy
 import importlib.util
 import io
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -121,6 +122,98 @@ class CoreCompositionWireTests(unittest.TestCase):
                         self.fail('unexpected selected scope')
         finally:
             COMPILER_PRODUCER.reset(token)
+
+
+class CoreDescriptionIdentityTests(unittest.TestCase):
+    @contextmanager
+    def metadata_fixture(self):
+        # Exercise the real metadata and child-binding checks, then stop at the
+        # external helper boundary. No image is constructed, selected or mapped;
+        # physical custody and native-owner admission belong to the native gate.
+        child = object.__new__(policy.module.ModuleV9Selection)
+        child.value = {'source_map_sha256': '1' * 64, 'qualification': 'development'}
+        child.sha256, child.proof = '2' * 64, {'test_metadata_fixture': True}
+        child.source_names, child.snapshots = (), []
+        child.base = SimpleNamespace(check=lambda: None)
+        child._metadata_preimage = policy.module.canonical(
+            {'manifest': child.value, 'proof': child.proof})
+        composition = object.__new__(policy.ModuleV9CoreSelection)
+        composition.module_selection, composition.module_source_names = child, ()
+        composition.snapshots, composition.sources = [], []
+        composition.value = {'source_map_sha256': '3' * 64, 'qualification': 'development',
+            'files': {'core-admission.manifest.json': {'sha256': '4' * 64}}}
+        composition.sha256, composition.helper_sha256 = '5' * 64, '6' * 64
+        composition.core_manifest = {'image_sha256': '7' * 64}
+        composition._preimage = policy.canonical(
+            {'manifest': composition.value, 'core': composition.core_manifest})
+        producer = object.__new__(policy.ModuleV9CoreProducer)
+        producer.composition, producer.module_selection = composition, child
+        producer.owner = (policy.os.getpid(), policy.threading.get_ident())
+
+        class ExternalNativeBoundary(Exception):
+            pass
+
+        def external_boundary():
+            raise ExternalNativeBoundary()
+
+        producer.binding = SimpleNamespace(check=external_boundary)
+        checked_selection = producer.check_selection
+
+        def check_metadata_boundary():
+            try:
+                checked_selection()
+            except ExternalNativeBoundary:
+                pass
+
+        producer.check_selection = check_metadata_boundary
+        base = {'schema': 'test-only-base-description', 'retained': {'values': [1, 2]}}
+        with (patch.object(policy.module, 'source_paths', return_value=()),
+              patch.object(policy.module, 'check_repository_imports'),
+              patch.object(policy.core, 'installed_core_admission',
+                           side_effect=AssertionError('metadata fixture cannot select a native image')),
+              patch.object(policy.module.SelfhostProducer, 'description', autospec=True,
+                           side_effect=lambda _producer: deepcopy(base)) as description):
+            yield producer, child, base, description
+
+    def test_description_preserves_public_identities_without_mutable_aliases(self):
+        with self.metadata_fixture() as (producer, child, base, _description):
+            expected = {**deepcopy(base), 'module_installation': child.identity(),
+                        'native_core_installation': producer.composition.identity()}
+            value = producer.description()
+            self.assertEqual(value, expected)
+            value['module_installation']['scope']['execution_authority'] = 'changed by consumer'
+            self.assertEqual(value['native_core_installation']['module_installation'],
+                             expected['module_installation'])
+            value['native_core_installation']['module_installation']['scope'].clear()
+            value['native_core_installation']['scope']['output_kinds'].append('unselected')
+            value['retained']['values'].append(3)
+            self.assertEqual(child.identity(), expected['module_installation'])
+            self.assertEqual(producer.composition.identity(), expected['native_core_installation'])
+            self.assertEqual(producer.description(), expected)
+
+    def test_description_refuses_metadata_changed_during_field_assembly(self):
+        with self.metadata_fixture() as (producer, _child, base, description):
+            def change_metadata(_producer):
+                producer.composition.value['source_map_sha256'] = '8' * 64
+                return deepcopy(base)
+            description.side_effect = change_metadata
+            with self.assertRaisesRegex(policy.SelfhostBuildRejected,
+                                        'composition metadata changed') as error:
+                producer.description()
+            self.assertEqual(error.exception.code, 'E_HIA_MODULE_V9_CORE_INSTALLATION')
+
+    def test_description_refuses_an_equivalent_replacement_child_during_assembly(self):
+        with self.metadata_fixture() as (producer, child, base, description):
+            replacement = copy(child)
+            self.assertEqual(replacement.identity(), child.identity())
+            def change_child(_producer):
+                producer.module_selection = replacement
+                return deepcopy(base)
+            description.side_effect = change_child
+            with self.assertRaisesRegex(policy.SelfhostBuildRejected,
+                                        'child selection changed') as error:
+                producer.description()
+            self.assertEqual(error.exception.code, 'E_HIA_MODULE_V9_CORE_INSTALLATION')
 
 
 class CoreCompositionRoutingTests(unittest.TestCase):

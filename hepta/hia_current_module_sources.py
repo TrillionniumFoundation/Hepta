@@ -14,6 +14,8 @@ DIRECTORIES = ("hepta", "tools", "experiments/hia_compiler_modules_v4",
 EXTRA = (
     "examples/hia_bootstrap/selfhost.hepta",
     "examples/hia_bootstrap/core_admission.hepta",
+    "examples/hia_bootstrap/json_decode.hepta",
+    "examples/hia_bootstrap/json_canonical.hepta",
     "examples/hia_bootstrap/core_json_frontend.hepta",
     "examples/hia_bootstrap/core_json_cli_packer.hepta",
     "examples/hia_bootstrap/core_module_graph.hepta",
@@ -33,4 +35,7 @@ EXTRA = (
     "tests/test_hia_module_compiler_v9_core_producer.py",
     "tests/test_hia_module_compiler_v9_generation_core.py",
     "docs/HIA_M3_NATIVE_CORE_COMPOSITION.md",
+    "tests/test_hia_module_compiler_v9_generation_json.py",
+    "tests/test_hia_agent_runner_storage.py",
+    "docs/HIA_M3_NATIVE_JSON_CORE_COMPOSITION.md",
 )

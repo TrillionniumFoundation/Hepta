@@ -297,16 +297,19 @@ class ModuleV9GenerationCoreSelection:
         for item in self.originals:
             item.recheck()
 
-    def identity(self):
-        self.check()
+    def _identity_fields(self, module_identity):
         return deepcopy({"schema": SCHEMA, "profile": PROFILE, "manifest_sha256": self.sha256,
             "source_map_sha256": self.value["source_map_sha256"],
-            "module_installation": self.module_selection.identity(), "native_helpers_sha256": self.helper_sha256,
+            "module_installation": module_identity, "native_helpers_sha256": self.helper_sha256,
             "core_admission": {"schema": core.SCHEMA,
                 "manifest_sha256": self.value["files"]["core-admission.manifest.json"]["sha256"],
                 "source_sha256": CORE_SOURCE_SHA, "image_sha256": self.core_manifest["image_sha256"],
                 "compiler_sha256": self.core_manifest["compiler_sha256"]},
             "qualification": "development", "scope": scope()})
+
+    def identity(self):
+        self.check()
+        return self._identity_fields(self.module_selection.identity())
 
 
 class ModuleV9GenerationCoreProducer(core_policy.ModuleV9CoreProducer):

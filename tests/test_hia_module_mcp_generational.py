@@ -344,5 +344,322 @@ class GenerationalNativeCoreMcpObserverSourceTests(unittest.TestCase):
                 self.refusals(Path(directory), native_core=1)
 
 
+def generation_json_fixture():
+    installation = generation()
+    composition = generation_core(installation)
+    composition['core_admission'].update(schema='hepta.hia.core-admission-native.v1',
+        manifest_sha256='3' * 64, source_sha256='4' * 64, image_sha256='5' * 64)
+    owners = {'compiler_sha256': installation['linked_image_sha256']}
+    for role, schema, digit in (
+        ('json_decode_identity', 'hepta.hia.json-decode-native.v1', '6'),
+        ('json_canonical_identity', 'hepta.hia.json-canonical-native.v1', '7'),
+        ('core_admission_identity', 'hepta.hia.core-admission-native.v1', '8'),
+    ):
+        owner = {'schema': schema, 'host': 'linux-x86_64-lp64',
+            'manifest_path': '/installation/' + role + '.manifest.json',
+            'manifest_sha256': digit * 64, 'source_sha256': digit * 64,
+            'image_path': '/installation/' + role + '.image.bin', 'image_sha256': digit * 64,
+            'compiler_sha256': owners['compiler_sha256']}
+        if role == 'core_admission_identity':
+            owner.update(composition['core_admission'])
+        owners[role] = owner
+    selected = {'schema': observer.GENERATION_NATIVE_JSON_CORE_SCHEMA,
+        'profile': observer.GENERATION_NATIVE_JSON_CORE_INSTALLATION_PROFILE,
+        'manifest_sha256': '9' * 64, 'source_map_sha256': 'a' * 64,
+        'qualification': 'development', 'native_core_installation': deepcopy(composition),
+        'private_json_owner_descriptor_sha256': 'b' * 64, 'owner_binding': owners,
+        'scope': {'default_selected': False, 'release_qualified': False, 'execution_authority': False,
+            'json_environment_selectors': False, 'original_generation_records_rewritten': False,
+            'retained_observation_restores_physical_custody': False, 'whole_worker_self_hosted': False,
+            'general_refinement_proved': False, 'full_cold_qualification_inherited': False,
+            'native_json_owners': 2, 'native_core_owners': 1,
+            'baseline_m0_native_build_calls': 38, 'generation_native_calls': 175,
+            'generation_installation_native_calls': 16, 'core_native_compile_calls': 1,
+            'json_native_compile_calls': 2, 'worker_complete_compiler_object_executions': 0,
+            'raw_bytes_limit': 8 << 20, 'raw_nodes_limit': 262144, 'edit_depth_limit': 128,
+            'core_depth_limit': 64, 'output_kinds': ['object'], 'codegen_kinds': ['canonical'],
+            'primitive_schemas': ['hepta.hia.program.v8', 'hepta.hia.program.v9'],
+            'raw_artifact_callers': ['agent_program', 'agent_candidate_import'],
+            'hosted_boundaries': ['RPC and metadata JSON', 'VerifiedProgram custody'],
+            'successful_raw_intake_completed_calls': {'json_decode': 3, 'json_canonical': 1,
+                                                     'core_admission': 1}}}
+    session = Session(installation, composition=composition)
+    for profile in (session.compiler, session.backend):
+        profile['producer']['native_json_installation'] = deepcopy(selected)
+    session.backend.update(native_raw_core_json_intake=True, json_environment_selectors=False,
+        private_json_owner_descriptor_sha256=selected['private_json_owner_descriptor_sha256'],
+        hosted_boundaries=deepcopy(selected['scope']['hosted_boundaries']))
+    return installation, composition, selected, session
+
+
+class GenerationalPrivateJsonMcpObserverSourceTests(unittest.TestCase):
+    def selected(self, installation, composition, selected, session, *, generation_core=True):
+        return observer.selected_profile(session, POLICY, PIN, composition, installation,
+            generation_core=generation_core, json_composition=selected)
+
+    def test_fifth_issued_profile_binds_exact_outer_identity_and_three_original_owners(self):
+        installation, composition, selected, session = generation_json_fixture()
+        observed = self.selected(installation, composition, selected, session)
+        self.assertEqual(observed['producer']['native_json_installation'], selected)
+        self.assertEqual(set(selected['owner_binding']), {'compiler_sha256', 'json_decode_identity',
+            'json_canonical_identity', 'core_admission_identity'})
+        for explicit in (False, None, 1):
+            with self.subTest(explicit=explicit), self.assertRaises(RuntimeError):
+                self.selected(installation, composition, selected, session, generation_core=explicit)
+        with self.assertRaises(RuntimeError):
+            observer.selected_profile(session, POLICY, PIN, composition, installation, generation_core=True)
+
+    def test_fifth_rejects_old_four_profile_identities_and_unselected_json_authority(self):
+        installation, composition, selected, _session = generation_json_fixture()
+        foreign_sessions = [Session(legacy()),
+            Session(legacy(), composition={'module_installation': legacy(),
+                'scope': {'hosted_boundaries': []}}),
+            Session(installation), Session(installation, composition=composition)]
+        for session in foreign_sessions:
+            with self.subTest(profile=session.compiler), self.assertRaises(RuntimeError):
+                self.selected(installation, composition, selected, session)
+        for name, value in (('schema', observer.GENERATION_NATIVE_CORE_SCHEMA),
+                            ('profile', observer.GENERATION_NATIVE_CORE_INSTALLATION_PROFILE),
+                            ('qualification', 'release')):
+            installation, composition, changed, session = generation_json_fixture()
+            changed[name] = value
+            with self.subTest(name=name), self.assertRaises(RuntimeError):
+                self.selected(installation, composition, changed, session)
+        installation, composition, selected, session = generation_json_fixture()
+        selected['native_core_installation']['module_installation'] = legacy()
+        with self.assertRaises(RuntimeError):
+            self.selected(installation, composition, selected, session)
+
+    def test_fifth_rejects_missing_extra_relabelled_or_different_compiler_owner(self):
+        changes = (
+            lambda selected: selected['owner_binding'].pop('json_decode_identity'),
+            lambda selected: selected['owner_binding'].update(extra={}),
+            lambda selected: selected['owner_binding'].update(compiler_sha256='0' * 64),
+            lambda selected: selected['owner_binding']['json_decode_identity'].update(
+                schema='hepta.hia.json-canonical-native.v1'),
+            lambda selected: selected['owner_binding']['json_canonical_identity'].update(
+                compiler_sha256='0' * 64),
+            lambda selected: selected['owner_binding']['core_admission_identity'].update(
+                image_sha256='0' * 64),
+            lambda selected: selected['owner_binding']['json_decode_identity'].update(
+                manifest_sha256=False),
+            lambda selected: selected['owner_binding']['json_decode_identity'].update(
+                image_path='relative/image'),
+            lambda selected: selected['owner_binding']['json_decode_identity'].update(extra=True),
+        )
+        for index, change in enumerate(changes):
+            installation, composition, selected, session = generation_json_fixture()
+            change(selected)
+            with self.subTest(index=index), self.assertRaises(RuntimeError):
+                self.selected(installation, composition, selected, session)
+
+    def test_fifth_keeps_original_lineage_completed_call_counts_and_no_execution(self):
+        modifications = [(name, True) for name in ('default_selected', 'release_qualified',
+            'execution_authority', 'json_environment_selectors', 'whole_worker_self_hosted',
+            'full_cold_qualification_inherited', 'retained_observation_restores_physical_custody')]
+        modifications += [('native_json_owners', 1), ('native_core_owners', True),
+            ('generation_native_calls', 174), ('generation_installation_native_calls', 15),
+            ('core_native_compile_calls', 0), ('json_native_compile_calls', 1),
+            ('raw_bytes_limit', (8 << 20) + 1), ('edit_depth_limit', 129),
+            ('worker_complete_compiler_object_executions', 1), ('output_kinds', ['shared'])]
+        for name, value in modifications:
+            installation, composition, selected, session = generation_json_fixture()
+            selected['scope'][name] = value
+            with self.subTest(name=name), self.assertRaises(RuntimeError):
+                self.selected(installation, composition, selected, session)
+        for value in ({'json_decode': 3, 'json_canonical': True, 'core_admission': 1},
+                      {'json_decode': 2, 'json_canonical': 1, 'core_admission': 1}):
+            installation, composition, selected, session = generation_json_fixture()
+            selected['scope']['successful_raw_intake_completed_calls'] = value
+            with self.subTest(value=value), self.assertRaises(RuntimeError):
+                self.selected(installation, composition, selected, session)
+
+    def test_fifth_rejects_issued_descriptor_owner_and_hosted_backend_drift(self):
+        for name, value in (('native_raw_core_json_intake', False),
+                            ('json_environment_selectors', True),
+                            ('private_json_owner_descriptor_sha256', '0' * 64),
+                            ('hosted_boundaries', [])):
+            installation, composition, selected, session = generation_json_fixture()
+            session.backend[name] = value
+            with self.subTest(name=name), self.assertRaises(RuntimeError):
+                self.selected(installation, composition, selected, session)
+        installation, composition, selected, session = generation_json_fixture()
+        for profile in (session.compiler, session.backend):
+            profile['producer']['native_json_installation']['owner_binding']['json_decode_identity']['image_sha256'] = '0' * 64
+        with self.assertRaises(RuntimeError):
+            self.selected(installation, composition, selected, session)
+
+    def test_fifth_preserves_the_single_core_helper_pin_instead_of_json_descriptor(self):
+        _installation, composition, selected, _session = generation_json_fixture()
+        pins = dict(worker_sha256='a' * 64, backend_sha256='b' * 64, catalog_sha256='c' * 64)
+        expected = {**pins, 'native_helpers_sha256': composition['native_helpers_sha256']}
+        self.assertEqual(observer.operator_worker_pins(expected, composition),
+            {**pins, 'selfhost_module_native_helpers_sha256': composition['native_helpers_sha256']})
+        for replacement in (selected['private_json_owner_descriptor_sha256'],
+                            selected['owner_binding']['json_decode_identity']['manifest_sha256']):
+            with self.subTest(replacement=replacement), self.assertRaises(RuntimeError):
+                observer.operator_worker_pins({**pins, 'native_helpers_sha256': replacement}, composition)
+
+    def raw_call_fixture(self):
+        from hashlib import sha256
+        from hepta.hia_core_json_intake_native import STAGES
+        from hepta.hia_module_core_json_intake import OBSERVATION_SCHEMA, ADMISSION_SCHEMA, PROFILE
+        _installation, _composition, selected, _issued = generation_json_fixture()
+        raw = b'{"functions":[],"schema":"hepta.hia.program.v9"}'
+        program = SimpleNamespace(canonical_bytes=raw)
+        candidate = {'id': 'candidate', 'uri': 'artifact://candidate', 'sha256': sha256(raw).hexdigest()}
+        artifact = {**candidate, 'id': 'original', 'uri': 'artifact://original'}
+        owners = selected['owner_binding']
+        def observation(caller, reference, scope):
+            stages = []
+            roles = ('json_decode_identity', 'json_decode_identity', 'json_canonical_identity',
+                     'json_decode_identity', 'core_admission_identity')
+            for index, (stage, role) in enumerate(zip(STAGES, roles, strict=True)):
+                stages.append({'stage': stage, 'owner_role': role, 'input_sha256': sha256(raw).hexdigest(),
+                    'input_bytes': len(raw), 'max_nodes': 262144 if index < 4 else None,
+                    'max_depth': (128 if index == 0 else 64) if index < 4 else None,
+                    'api_completed': True, 'output_sha256': sha256(raw).hexdigest() if index == 2 else None,
+                    'output_bytes': len(raw) if index == 2 else None})
+            admission = {'schema': ADMISSION_SCHEMA, 'observation_scope': scope, 'invocation': 1,
+                'canonical_core_sha256': sha256(raw).hexdigest(), 'canonical_bytes': len(raw),
+                'native_entry_completed': True, 'return_status': 0, 'owner_binding': deepcopy(owners)}
+            return {'schema': OBSERVATION_SCHEMA, 'owner_profile': PROFILE, 'observation_scope': scope,
+                'invocation': 1, 'caller_kind': caller, 'original_artifact_reference': deepcopy(reference),
+                'raw_input_sha256': sha256(raw).hexdigest(), 'raw_input_bytes': len(raw),
+                'canonical_core_sha256': sha256(raw).hexdigest(), 'canonical_bytes': len(raw),
+                'stages': stages, 'completed_owner_calls_by_role': {'json_decode_identity': 3,
+                    'json_canonical_identity': 1, 'core_admission_identity': 1},
+                'core_admission_observation': admission, 'owner_binding': deepcopy(owners)}
+        import_observed = observation('agent_candidate_import', artifact, '1' * 32)
+        verification = observation('agent_program', candidate, '2' * 32)
+        emission = observation('agent_program', candidate, '3' * 32)
+        data = {'import': {'raw_core_intake_observation': import_observed},
+                'verify': {'raw_core_intake_observation': verification}}
+        session = SimpleNamespace(read=lambda reference: raw,
+                                  read_json=lambda reference: deepcopy(data[reference]))
+        imported = {'diagnostics': 'import'}
+        admitted = {'checks': [{'evidence_artifact': 'verify'}]}
+        built = {'raw_core_intake_observation': emission,
+                 'native_build': {'producer_receipt': {'native_json_installation': deepcopy(selected)}}}
+        encoded = {'native_build': {'producer_receipt': {'native_json_installation': deepcopy(selected)}}}
+        return [session, imported, admitted, built, encoded, program, candidate, artifact, selected], data
+
+    def test_fifth_consumer_uses_actual_five_stage_validator_and_both_compiler_receipts(self):
+        arguments, _data = self.raw_call_fixture()
+        value = observer.native_json_observations(*arguments)
+        self.assertEqual(set(value['owner_binding']), {'compiler_sha256', 'json_decode_identity',
+            'json_canonical_identity', 'core_admission_identity'})
+        for label in ('import', 'verification', 'emission'):
+            self.assertEqual(len(value[label + '_observation']['stages']), 5)
+        self.assertFalse(value['retained_replay_is_new_native_execution'])
+        self.assertFalse(value['encoding_raw_intake_observation_retained'])
+        self.assertEqual(value['encoding_producer_installation'], arguments[-1])
+
+    def test_fifth_consumer_rejects_wrong_original_raw_stage_owner_count_and_caller(self):
+        changes = (
+            lambda args, data: data['verify']['raw_core_intake_observation']['stages'].pop(),
+            lambda args, data: data['verify']['raw_core_intake_observation']['stages'][0].update(
+                owner_role='core_admission_identity'),
+            lambda args, data: data['verify']['raw_core_intake_observation']['completed_owner_calls_by_role'].update(
+                json_decode_identity=True),
+            lambda args, data: data['import']['raw_core_intake_observation'].update(caller_kind='agent_program'),
+            lambda args, data: data['verify']['raw_core_intake_observation']['original_artifact_reference'].update(id='foreign'),
+            lambda args, data: args[3]['raw_core_intake_observation']['owner_binding'].update(compiler_sha256='0' * 64),
+            lambda args, data: args[0].__dict__.update(read=lambda reference: b'{}'),
+        )
+        for index, change in enumerate(changes):
+            arguments, data = self.raw_call_fixture()
+            change(arguments, data)
+            with self.subTest(index=index), self.assertRaises((RuntimeError, ValueError)):
+                observer.native_json_observations(*arguments)
+
+    def test_fifth_consumer_does_not_relabel_old_receipts_or_reuse_one_native_observation(self):
+        for position in (3, 4):
+            arguments, _data = self.raw_call_fixture()
+            arguments[position]['native_build']['producer_receipt']['native_json_installation'] = generation_core()
+            with self.subTest(position=position), self.assertRaises(RuntimeError):
+                observer.native_json_observations(*arguments)
+        arguments, data = self.raw_call_fixture()
+        observed = data['verify']['raw_core_intake_observation']
+        observed['observation_scope'] = '1' * 32
+        observed['core_admission_observation']['observation_scope'] = '1' * 32
+        with self.assertRaises(RuntimeError):
+            observer.native_json_observations(*arguments)
+
+    def test_original_cli_adds_only_the_explicit_fifth_worker_profile(self):
+        result = subprocess.run([sys.executable, '-I', '-B', str(Path(observer.__file__)), '--help'],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        for profile in (observer.PROFILE, observer.NATIVE_CORE_PROFILE, observer.GENERATION_PROFILE,
+                        observer.GENERATION_NATIVE_CORE_PROFILE, observer.GENERATION_NATIVE_JSON_CORE_PROFILE):
+            self.assertIn(profile.encode(), result.stdout)
+        self.assertNotIn(b'--json-helpers', result.stdout)
+
+    def fifth_refusals(self, root, *, mutation=None):
+        selection = SimpleNamespace(core_path=root / 'module-generation-core-manifest.json',
+            core_selection=SimpleNamespace(sha256='b' * 64, module_path=root / 'module-generation-manifest.json'),
+            module_selection=SimpleNamespace(sha256='c' * 64,
+                value={'baseline_module_manifest': str(root / 'module-manifest.json'),
+                       'baseline_module_manifest_sha256': 'd' * 64}))
+        checks, calls, records = [], [], {}
+        selection.check = lambda: checks.append(True)
+        def owned(argv, **kwargs):
+            calls.append(argv)
+            self.assertEqual(kwargs['qualification_seconds'], 45)
+            self.assertEqual(kwargs['cwd'], root)
+            self.assertEqual(kwargs['env'], {'PATH': '/usr/bin'})
+            profile = argv[argv.index('--selfhost-module-profile') + 1]
+            if '--hosted-scalar-object-profile' in argv:
+                reason = 'hosted scalar object selection is exclusive with native helpers and selfhost selections'
+            elif '--native-helpers-manifest' in argv or '--selfhost-execution-profile' in argv:
+                reason = 'module compiler selection is exclusive with other producer, helper, delivery and execution selections'
+            else:
+                reason = {observer.PROFILE: 'E_HIA_MODULE_V9_INSTALLATION:',
+                    observer.NATIVE_CORE_PROFILE: 'E_HIA_MODULE_V9_CORE_INSTALLATION:',
+                    observer.GENERATION_PROFILE: 'E_HIA_MODULE_GENERATION_INSTALLATION:',
+                    observer.GENERATION_NATIVE_CORE_PROFILE: 'E_HIA_MODULE_GENERATION_CORE_INSTALLATION:',
+                    observer.GENERATION_NATIVE_JSON_CORE_PROFILE: 'E_HIA_MODULE_GENERATION_JSON_INSTALLATION:'}[profile]
+            kwargs['stdout_path'].write_bytes(b'')
+            kwargs['stderr_path'].write_text(reason + ' refused\n')
+            result = {'returncode': 2, 'timed_out': False, 'exit_observed_before_deadline': True,
+                'cleanup': {'complete': True, 'observed_echild': True, 'leader_reaped': True,
+                            'remaining_direct_children': [], 'errors': []}}
+            if mutation is not None:
+                mutation(result, kwargs)
+            return result
+        observer.generation_selection_refusals(selection, root / 'module-generation-json-core-manifest.json',
+            PIN, hepta=root, output=root, environment={'PATH': '/usr/bin'}, run_owned=owned, records=records,
+            native_core=True, native_json=True)
+        return checks, calls, records
+
+    def test_fifth_refusals_cover_all_four_foreign_selectors_and_original_owned_boundaries(self):
+        with tempfile.TemporaryDirectory(prefix='m3-json-observer-') as directory:
+            checks, calls, records = self.fifth_refusals(Path(directory))
+            self.assertEqual(len(checks), 2)
+            self.assertEqual(len(calls), 11)
+            self.assertEqual(len(records), 11)
+            for label in ('m3-core-with-m3-json-manifest', 'm3-with-m3-json-manifest',
+                          'm0-with-m3-json-manifest', 'core-with-m3-json-manifest'):
+                self.assertIn(label, records)
+            self.assertTrue(all(row['mcp_call'] is False and row['admission_succeeded'] is False
+                                for row in records.values()))
+            self.assertEqual(calls[0][calls[0].index('--selfhost-compiler-sha256') + 1], 'b' * 64)
+            self.assertEqual(calls[1][calls[1].index('--selfhost-compiler-sha256') + 1], 'c' * 64)
+
+    def test_fifth_refusal_crash_timeout_partial_owner_and_wrong_reason_are_not_pass(self):
+        mutations = (
+            lambda row, paths: row.update(returncode=1),
+            lambda row, paths: row.update(returncode=True),
+            lambda row, paths: row.update(timed_out=True),
+            lambda row, paths: row['cleanup'].update(observed_echild=False),
+            lambda row, paths: paths['stdout_path'].write_bytes(b'output'),
+            lambda row, paths: paths['stderr_path'].write_bytes(b'unrelated failure'),
+        )
+        for index, mutation in enumerate(mutations):
+            with self.subTest(index=index), tempfile.TemporaryDirectory(prefix='m3-json-refused-') as directory:
+                with self.assertRaises(RuntimeError):
+                    self.fifth_refusals(Path(directory), mutation=mutation)
+
+
 if __name__ == '__main__':
     unittest.main()

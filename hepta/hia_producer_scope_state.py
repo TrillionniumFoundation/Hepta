@@ -9,3 +9,5 @@ from contextvars import ContextVar
 
 COMPILER_PRODUCER = ContextVar("hia_operator_compiler_producer", default=None)
 HOSTED_SCALAR_PRODUCER = ContextVar("hia_operator_hosted_scalar_object_producer", default=None)
+MODULE_CORE_JSON_OWNER = ContextVar("hia_module_core_json_private_owner", default=None)
+MODULE_CORE_JSON_INTAKE = ContextVar("hia_module_core_json_raw_intake", default=None)
