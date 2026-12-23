@@ -71,7 +71,7 @@ def _prepare(raw, entry, *, expected_canonical_core=None):
             and checked.canonical_bytes != expected_canonical_core):
         raise ValueError("fresh module workspace Core differs from the retained canonical candidate")
     actual_projection, graph = check_module_workspace_receipt(
-        receipt, raw, checked.canonical_bytes, selections[0].identity["image_sha256"])
+        receipt, raw, checked.canonical_bytes, dict(selections[0].identity)["image_sha256"])
     if projection != actual_projection:
         raise ValueError("module projection changed after its native graph observation")
     linked, frames = _frames(projection, checked, graph, helper_v2=False)

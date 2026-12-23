@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -49,6 +50,57 @@ def no_target_processes():
 
 
 class TypedWorkspaceInstalledSourceTests(unittest.TestCase):
+    def test_declared_adapter_reads_the_actual_selected_image_identity_shape(self):
+        from hepta import hia_installed_module_workspace as declared
+        from hepta import hia_scalar_module_object_native as images
+
+        # Exercise the real selection constructor and its immutable identity.
+        # Native mapping and graph transport are isolated here; the separate
+        # native Agent gate executes the complete installed three-owner path.
+        with tempfile.TemporaryDirectory(prefix='hia-module-identity-contract-') as folder:
+            image_path = Path(folder) / 'unmapped-image.bin'
+            image_path.write_bytes(b'source-control-only; never mapped or executed')
+            image_sha256 = sha256(image_path.read_bytes()).hexdigest()
+            source_sha256 = sha256(images.GRAPH_SOURCE.read_bytes()).hexdigest()
+            manifest_raw = wire({
+                'schema': images.GRAPH_SCHEMA, 'source_sha256': source_sha256,
+                'image_path': str(image_path), 'image_sha256': image_sha256,
+                'compiler_sha256': 'a' * 64,
+            })
+            manifest_path = Path(folder) / 'graph.json'
+            manifest_path.write_bytes(manifest_raw)
+            native = object.__new__(images.NativeCoreModuleGraph)
+            native.image_sha256 = image_sha256
+            native.admitted_source_sha256 = source_sha256
+            with patch.object(images, '_installed_json_image', return_value=native) as mapping:
+                selected = images.ModuleImageSelection(
+                    'graph', str(manifest_path), sha256(manifest_raw).hexdigest())
+            mapping.assert_called_once()
+            self.assertIs(type(selected.identity), tuple)
+            self.assertEqual(dict(selected.identity)['image_sha256'], image_sha256)
+
+            scope = (SimpleNamespace(selections=(selected,)), object(), object())
+            raw, projection, canonical = b'outer', b'projection', b'canonical'
+            checked = SimpleNamespace(canonical_bytes=canonical)
+            receipt, graph, linked, frames = object(), object(), object(), object()
+            with patch.object(declared, '_capture_installed_scalar_scope', return_value=scope), \
+                    patch.object(declared, '_check_module_images') as initial_check, \
+                    patch.object(declared, '_link_module_workspace_with_projection',
+                                 return_value=(checked, receipt, projection)) as link, \
+                    patch.object(declared, 'check_module_workspace_receipt',
+                                 return_value=(projection, graph)) as receipt_check, \
+                    patch.object(declared, '_frames', return_value=(linked, frames)) as render, \
+                    patch.object(declared, '_scalar_workspace_entry', return_value=b'entry') as entry, \
+                    patch.object(declared, '_check_installed_scalar_source') as final_check:
+                self.assertEqual(declared._prepare(raw, 'entry'),
+                                 (scope, checked, receipt, projection, frames, b'entry'))
+            initial_check.assert_called_once_with(scope[0].selections, scope)
+            link.assert_called_once_with(raw, native=native, target=declared.TARGET)
+            receipt_check.assert_called_once_with(receipt, raw, canonical, image_sha256)
+            render.assert_called_once_with(projection, checked, graph, helper_v2=False)
+            entry.assert_called_once_with(linked, graph, 'entry')
+            final_check.assert_called_once_with(scope)
+
     def test_absent_and_empty_worker_scopes_refuse_before_graph_or_mapping(self):
         raw = wire(legacy.project())
         with tempfile.TemporaryDirectory(prefix='hia-typed-installed-source-') as folder:
