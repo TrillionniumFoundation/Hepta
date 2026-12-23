@@ -39,6 +39,17 @@ budget changed; this diagnostic does not establish a cold or MCP pass.
 | Agent service | Current source catalog has twelve tools including coherent slot status; selected native journal, ledger, helper and byte-proof paths | Complete HIA request service, durable storage, transport and deployment ownership |
 | Runtime | Rust adapter, native helper contracts, exact Hepta pairing, launch-unknown preservation and dynamic descriptor preparation; the published pair passed the default twelve-tool cycle and three explicit module-profile MCP/SSH scenarios, including their declared restart/replay checks | Fourth composition qualification against its exact paired Runtime; replacement of remaining Rust/Python owners and product-wide installation/restart/upgrade qualification |
 
+### Service-owned execution scratch
+
+Disposable reference, native and checked execution now create their temporary
+files under the existing service store, including calls through reopened leases.
+The private parent must be a canonical directory owned by the service account and
+not writable by other users. This fixes Worker failures caused by an unavailable
+ambient temporary directory while retaining the original deadline, process cleanup,
+resource limits, proof queries and loaded-byte checks. No public path selector is
+introduced. Exact-source cold, selected-proof and paired MCP outcomes remain
+separate acceptance gates for this source change.
+
 ### Latest retained qualification pair
 
 The published pair is Hepta

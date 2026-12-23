@@ -2934,7 +2934,7 @@ class HIAAgentService:
         for label, program in (("baseline", baseline_program), ("candidate", candidate_program)):
             reference = run_reference_batch(program, workload["cases"], timeout_ms=remaining_total_ms(),
                 memory_bytes=uint64(context["budget"]["max_memory_bytes"], "max_memory_bytes"),
-                foreign_buffer_exports=exports)
+                foreign_buffer_exports=exports, _temporary_root=self.store.root)
             references[label] = reference
             if reference["status"] != "returned" or not reference["report"]["complete"]:
                 complete = False
@@ -2991,7 +2991,8 @@ class HIAAgentService:
                 return budget_claim.run(runner, data, metadata["signatures"], cases,
                     now=time.monotonic_ns(), total_ms=remaining_total_ms(),
                     warmup=int(warmup), repetitions=int(repetitions),
-                    memory_bytes=uint64(context["budget"]["max_memory_bytes"], "max_memory_bytes"), **selected)
+                    memory_bytes=uint64(context["budget"]["max_memory_bytes"], "max_memory_bytes"),
+                    _temporary_root=self.store.root, **selected)
 
             if normal:
                 outcome = run([case for _, case in normal], workload["warmup_iterations"], workload["repetitions"])
@@ -3365,7 +3366,7 @@ class HIAAgentService:
         result = runner(data, metadata["signatures"], [{"function": function, "arguments": arguments}],
             timeout_ms=context["budget"]["max_native_wall_ms"],
             memory_bytes=uint64(context["budget"]["max_memory_bytes"], "max_memory_bytes"),
-            capture_buffers=True, **selected)
+            capture_buffers=True, _temporary_root=self.store.root, **selected)
         buffers = []
         for captured in result.pop("captured_buffers", []):
             data = captured.pop("data")
