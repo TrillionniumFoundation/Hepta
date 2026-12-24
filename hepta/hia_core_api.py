@@ -596,3 +596,15 @@ def validate_arm64_nested_copy_leaf_object(source, object_bytes, *, target, time
     """Independent supplied-byte private BL/return and full caller-memory proof."""
     from .hia_arm64_nested_copy_leaf_validation import validate_arm64_nested_copy_leaf_object as validate
     return validate(source, object_bytes, target=target, timeout_ms=timeout_ms)
+
+
+def build_x64_constant_division_object(program, output, *, machine_plan, timeout_ms=15000):
+    """Explicit separately verified unsigned constant-divide leaf, no generic route."""
+    from .hia_x64_constant_division_plan import build_verified_constant_division_object as build
+    return build(program, output, machine_plan=machine_plan, timeout_ms=timeout_ms)
+
+
+def validate_x64_constant_division_object(source, object_bytes, *, timeout_ms=15000):
+    """Independent supplied-byte full-uint64 constant-divide proof."""
+    from .hia_x64_constant_division_validation import validate_constant_division_object as validate
+    return validate(source, object_bytes, timeout_ms=timeout_ms)
