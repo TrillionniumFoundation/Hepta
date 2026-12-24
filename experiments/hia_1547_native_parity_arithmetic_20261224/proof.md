@@ -1,0 +1,7 @@
+# Parity source equivalence (exact logical u64 result)
+
+Stock state at entry is (a,b,n). In the loop the condition is left != 0. A taken step changes (x,y,left) to (y,x,left-1), where left-1 is ordinary unsigned subtraction without underflow because left>0. Induction on k=0..n gives left=n-k and the ordered pair (a,b) if k even, else (b,a). Since left strictly decreases, in the ideal execution model exit occurs at k=n. The final stock expression is wrapping 1000*x+y.
+
+Candidate computes p=n AND 1, then chooses (b,a) iff p!=0; it computes the exact same wrapping multiply/add. For either permutation and all u64 a,b, the ordered selected operands agree with the ideal stock result. This includes n=0, 2^63 and 2^64-1 without arithmetic overflow in the parity/selection. The structural proof is the two-case parity induction, not an arbitrary machine-code theorem. The four other source function bodies are unchanged. All candidate operations are pure wrapping/select with no checked traps or memory effects.
+
+Actual matched benchmark only runs stock n<=1024, as the original measured corpus. Candidate-only extreme-n controls are separate, not paired timing or a claim of identical finite VM budget, timeout, lifecycle, asynchronous fault, or all-machine refinement. Native execution still requires actual source-bound B3-produced objects and exact ABI/byte observations. No generic hosted compiler/codegenerator produces HIA target code; C++ only compiles the measurement caller.

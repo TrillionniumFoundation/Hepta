@@ -1,0 +1,49 @@
+hia-asm.v1 hepta.hia.program.v8 stock_arithmetic_comparison
+exports(sum_2,sum_8,affine17,branch_mix,edge_swap)
+fn sum_2(p0:u64,p1:u64) -> (u64) effects() entry(start)
+block start(p0:u64,p1:u64)
+  sum1:u64 = int.add.wrap(p0,p1)
+  ret(sum1)
+end
+fn sum_8(p0:u64,p1:u64,p2:u64,p3:u64,p4:u64,p5:u64,p6:u64,p7:u64) -> (u64) effects() entry(start)
+block start(p0:u64,p1:u64,p2:u64,p3:u64,p4:u64,p5:u64,p6:u64,p7:u64)
+  sum1:u64 = int.add.wrap(p0,p1)
+  sum2:u64 = int.add.wrap(sum1,p2)
+  sum3:u64 = int.add.wrap(sum2,p3)
+  sum4:u64 = int.add.wrap(sum3,p4)
+  sum5:u64 = int.add.wrap(sum4,p5)
+  sum6:u64 = int.add.wrap(sum5,p6)
+  sum7:u64 = int.add.wrap(sum6,p7)
+  ret(sum7)
+end
+fn affine17(x:u64,y:u64) -> (u64) effects() entry(entry)
+block entry(x:u64,y:u64)
+  c:u64 = const() {"value":17}
+  product:u64 = int.mul.wrap(x,c)
+  result:u64 = int.add.wrap(product,y)
+  ret(result)
+end
+fn branch_mix(x:u64,y:u64) -> (u64) effects() entry(entry)
+block entry(x:u64,y:u64)
+  c:bool = compare.lt(x,y)
+  branch c less(x,y) more(x,y)
+block less(a:u64,b:u64)
+  sum:u64 = int.add.wrap(a,b)
+  ret(sum)
+block more(d:u64,e:u64)
+  diff:u64 = int.sub.wrap(d,e)
+  ret(diff)
+end
+fn edge_swap(a:u64,b:u64,n:u64) -> (u64) effects() entry(entry)
+block entry(a:u64,b:u64,n:u64)
+  one:u64 = const() {"value":1}
+  parity:u64 = bit.and(n,one)
+  zero:u64 = const() {"value":0}
+  odd:bool = compare.ne(parity,zero)
+  dx:u64 = select(odd,b,a)
+  dy:u64 = select(odd,a,b)
+  factor:u64 = const() {"value":1000}
+  hi:u64 = int.mul.wrap(dx,factor)
+  answer:u64 = int.add.wrap(hi,dy)
+  ret(answer)
+end
