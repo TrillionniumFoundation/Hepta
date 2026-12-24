@@ -13,11 +13,11 @@ jobs:
       - name: Unified language registry and exact assembly source positions
         run: |
           python -B tools/generate_hia_language_registry.py --check
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_source_map tests.test_hia_machine_source_map.MachineSourceMapTests tests.test_hia_assembly_v2 tests.test_hia_assembly_source_positions tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_origin.StructuralOriginSelectionTests tests.test_hia_module_machine_map.ModuleMapSelectionTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_source_map tests.test_hia_machine_source_map.MachineSourceMapTests tests.test_hia_assembly_v2 tests.test_hia_assembly_workspace_native.AssemblyWorkspaceRepresentationTests tests.test_hia_assembly_source_positions tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_origin.StructuralOriginSelectionTests tests.test_hia_module_machine_map.ModuleMapSelectionTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests
       - name: Current-source v9 generation admission controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generations tests.test_hia_module_compiler_v9_generation_installation tests.test_hia_module_mcp_generational
       - name: Actual M3 native Core composition source controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_core tests.test_hia_module_compiler_v9_core_producer tests.test_hia_compiler_stdin_custody tests.test_hia_module_core_observation tests.test_hia_installed_m3_core
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_core tests.test_hia_module_compiler_v9_core_producer tests.test_hia_compiler_stdin_custody tests.test_hia_module_core_observation tests.test_hia_installed_m3_core tests.test_hia_installed_word64_assembly
       - name: Frozen caller inventory controls without native execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory
       - name: Native observer immutable request source controls
@@ -99,13 +99,27 @@ jobs:
         run: |
           set -eu
           python -B tools/generate_hia_agent_native_contract.py
-          git diff --exit-code
+          schema_status=0
+          python -B tools/qualify_hia_mcp_author_closure.py --capture-schema-sources "$RUNNER_TEMP/hia-agent-schema-authors" || schema_status=$?
+          controls_status=0
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_mcp_author_closure || controls_status=$?
+          diff_status=0
+          git diff --exit-code || diff_status=$?
+          test "$schema_status" -eq 0
+          test "$controls_status" -eq 0
+          test "$diff_status" -eq 0
       - name: Regenerate actual HIA sources
         run: |
           set -eu
           for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph scalar_module_object scalar_helper_module_object scalar_helper_module_frontend borrowed_module_object borrowed_module_frontend borrowed_module_linker borrowed_write_module_object borrowed_write_module_frontend borrowed_write_module_linker borrowed_cfg_module_object borrowed_cfg_module_frontend borrowed_cfg_module_linker core_loan_module_object core_loan_module_linker core_workspace_json core_workspace_json_cli agent_identity agent_slice elf_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend assembly_v2_frontend assembly_core_frontend assembly_renderer selfhost selfhost_keyword_modules agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli composite_types task_helpers composite_functions composite_constructor composite_outer worker_request subprocess release_install release_selection retirement_state installed_release_ledger agent_journal execution_budget candidate_budget source_build nominal_json slot_ledger slot_result cli_control cli_format json_wire worker_report machine_encoding arm64_encoding arm64_object_container arm64_scalar_packet machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation continuation fd_transfer; do
-            python -B -m "tools.generate_hia_$component"
+            if [ "$component" = "source_build" ]; then
+              python -B -m tools.generate_hia_source_build --capture-v2-sources "$RUNNER_TEMP/hia-source-build-v2-authors"
+            else
+              python -B -m "tools.generate_hia_$component"
+            fi
           done
+          python -B tools/capture_hia_agent_journal_generation.py --output "$RUNNER_TEMP/hia-agent-schema-authors/journal-generation"
+          python -B tools/capture_hia_agent_journal_generation.py --assembly-core-frontend --output "$RUNNER_TEMP/hia-assembly-core-authors"
           git diff --exit-code
       - run: python -B tools/check_hia_core_only.py
       - run: python -B tools/generate_hia_selfhost_contract.py --check
@@ -126,7 +140,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: hia-current-mcp-author-replay
-          path: ${{ runner.temp }}/hia-current-mcp-authors
+          path: |
+            ${{ runner.temp }}/hia-current-mcp-authors
+            ${{ runner.temp }}/hia-agent-schema-authors
+            ${{ runner.temp }}/hia-source-build-v2-authors
+            ${{ runner.temp }}/hia-assembly-core-authors
           if-no-files-found: warn
       - run: python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory
       - run: git diff --exit-code
@@ -384,7 +402,7 @@ jobs:
       - name: Execute locked Rust shadow and v9 word-memory semantics
         run: cargo test --locked --manifest-path rust/hia-core-shadow/Cargo.toml
       - run: python -B tools/replay_hia_selfhost_cold.py --output "$RUNNER_TEMP/hia-cold.json"
-      - name: Current-cold native assembly v2 and exact eight-test gate
+      - name: Current-cold native assembly v2 and exact 24-test gate
         run: |
           python -B - <<'PYASSEMBLYV2'
           import os
@@ -395,7 +413,7 @@ jobs:
           def run_v2_tests():
               suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_assembly_v2_native')
               expected = suite.countTestCases()
-              if expected != 8:
+              if expected != 24:
                   return False
               result = unittest.TextTestRunner(verbosity=2).run(suite)
               complete = result.testsRun == expected
@@ -423,7 +441,7 @@ jobs:
         env:
           HEPTA_HIA_ASSEMBLY_V2_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_ASSEMBLY_V2_COLD_COMPILER: ${{ runner.temp }}/hia-cold.cold/qualification.evidence/B3.image.bin
-      - name: Current-cold native assembly Core and ordinary MCP ten-test gate
+      - name: Current-cold native assembly Core and ordinary MCP fourteen-test gate
         run: |
           python -B - <<'PYASSEMBLYCORE'
           import os
@@ -441,10 +459,10 @@ jobs:
           os.environ[fixture] = str(compiler)
           try:
               suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_assembly_core_native')
-              if suite.countTestCases() != 10:
-                  raise ValueError('native assembly Core gate requires all ten original tests')
+              if suite.countTestCases() != 14:
+                  raise ValueError('native assembly Core gate requires all ten original tests and four workspace controls')
               result = unittest.TextTestRunner(verbosity=2).run(suite)
-              passed = (result.testsRun == 10 and result.wasSuccessful()
+              passed = (result.testsRun == 14 and result.wasSuccessful()
                         and not (result.errors or result.failures or result.skipped
                                  or result.expectedFailures or result.unexpectedSuccesses))
           finally:

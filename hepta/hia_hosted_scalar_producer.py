@@ -214,6 +214,30 @@ class HostedScalarObjectProducer:
                 _reject("native Core ARM64 owners differ from their exact worker composition")
         return result
 
+    def _check_identity_preparation(self):
+        """Refuse stale or mixed v3 routing before installation identity encoding.
+
+        This does not attest source, manifest or image bytes, and grants no
+        reusable authority. description and terminal attestation retain their
+        original complete fresh checks. Construction uses check_selection.
+        """
+        if (type(self) is not HostedScalarObjectProducer or _ACTIVE.get() is not self
+                or type(self.profile) is not str or self.profile not in PROFILES
+                or type(self.owner_profile) is not str or self.owner_profile != JSON_CORE_NATIVE_OWNER_PROFILE
+                or (self.proof_profile is not None and
+                    (type(self.proof_profile) is not str or self.proof_profile != PROOF_PROFILE))):
+            raise ValueError("native Core JSON identity preparation requires its selected producer")
+        from .hia_compiler_producer import selected_compiler_producer
+        from .hia_native_helpers import _check_core_json_identity_preparation
+        if selected_compiler_producer() is not None:
+            _reject("hosted scalar objects cannot replace a selected native helper or selfhost compiler")
+        _check_core_json_identity_preparation(self._core_selection(), (
+            self._core_admission_selection, self._lowering_selection, self._container_selection,
+            self._json_decode_selection, self._json_canonical_selection, self._packet_selection,
+        ))
+        if _ACTIVE.get() is not self or selected_compiler_producer() is not None:
+            raise ValueError("native Core JSON identity preparation producer changed")
+
     def check_selection(self):
         from .hia_compiler_producer import selected_compiler_producer
         from .hia_native_helpers import native_helpers_identity

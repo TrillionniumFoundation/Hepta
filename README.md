@@ -5,9 +5,12 @@ control flow, types, capabilities, ownership and borrowed resources before
 machine-code generation. There is no high-level source language or migration
 frontend in this tree.
 
-All retained HIA source files use the lowercase `.hepta` suffix. Assembly keeps
-the `hia-asm.v1` header; structured Core keeps its explicit primitive or composite
-schema. Paired JSON projections use `.core.hepta` to avoid filename collisions.
+All retained HIA source files use the lowercase `.hepta` suffix. Canonical
+assembly uses `hia-asm.v1`; `hia-asm.v2` provides deterministic convenience syntax.
+An explicit [native v2 frontend](docs/HIA_ASSEMBLY_V2_NATIVE.md) expands that syntax
+before the existing assembly/compiler path. Structured Core keeps its explicit
+primitive or composite schema. Paired JSON projections use `.core.hepta` to avoid
+filename collisions.
 The `hia` command and `hepta.hia.*` protocol schemas retain their names.
 See [source naming and migration](docs/HIA_SOURCE_SUFFIX.md).
 

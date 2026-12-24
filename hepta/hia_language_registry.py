@@ -37,6 +37,7 @@ def _capability_layers(data):
     """Project existing declarations; no schema grants the next layer's scope."""
     from .hia_assembly_native_profile import (native_assembly_frontend_profile,
         native_assembly_core_profile, native_assembly_renderer_profile)
+    from .hia_installed_word64_assembly import input_profile
     grammar, builds = data["grammar"], data["build_profiles"]
     return {
         "schema": CAPABILITIES_SCHEMA,
@@ -50,6 +51,7 @@ def _capability_layers(data):
                 "native_compiler_text_contract": grammar["selfhost_compiler_text_input"]},
             "native_stdio": native_assembly_frontend_profile(),
             "native_assembly_core": native_assembly_core_profile(),
+            "native_assembly_workspace": input_profile(),
             "native_assembly_renderer": native_assembly_renderer_profile(),
             "core_json": {"source_formats": ["core-json"],
                 "primitive_core_schemas": [row["schema"] for row in data["versions"]["primitive"]],
@@ -99,6 +101,22 @@ def selected_capabilities(*, registry, bodies, profiles, profile_artifacts,
     source_formats = ([backend["candidate_import_format"]]
                       if "candidate_import_format" in backend
                       else ["core-json", *grammar["accepted_headers"]])
+    installed_assembly = None
+    if "candidate_import_formats" in backend or "assembly_workspace_frontend" in backend:
+        from .hia_installed_word64_workspace_selection import (
+            PROFILE, InstalledWord64Selection, selected_word64_workspace,
+        )
+        selected = selected_word64_workspace()
+        if type(selected) is not InstalledWord64Selection or backend.get("profile") != PROFILE:
+            raise RuntimeError("assembly workspace discovery requires its actual installed selection")
+        selected.check_selection()
+        expected = selected.description()["assembly_workspace_frontend"]
+        if (backend.get("candidate_import_formats") != ["core-workspace-json.v1", "hia-asm-workspace.v1"]
+                or backend.get("candidate_import_format") != "core-workspace-json.v1"
+                or backend.get("assembly_workspace_frontend") != expected):
+            raise RuntimeError("assembly workspace discovery changed its source formats or installed frontend")
+        source_formats = list(backend["candidate_import_formats"])
+        installed_assembly = expected
     if not set(source_formats) <= set(registry["mcp"]["candidate_import_formats"]):
         raise RuntimeError("selected frontend formats differ from the MCP import contract")
     declarations = {name: {key: value for key, value in body.items()
@@ -109,13 +127,22 @@ def selected_capabilities(*, registry, bodies, profiles, profile_artifacts,
     selected_renderer = _native_assembly_renderer_selection()
     native_assembly_used = (selected_assembly is not None
                            and bool(set(source_formats) & set(grammar['accepted_headers'])))
+    native_assembly_binding = ({"source_sha256": selected_assembly.admitted_source_sha256,
+        "image_sha256": selected_assembly.image_sha256,
+        "manifest_sha256": selected_assembly.admitted_manifest_sha256}
+        if native_assembly_used else None)
+    if installed_assembly is not None:
+        if selected_assembly is not None or selected_renderer is not None:
+            raise RuntimeError("installed assembly workspace cannot borrow an ambient helper selection")
+        native_assembly_used = True
+        native_assembly_binding = installed_assembly["producer"]["producer"]
     return _json_value({
         "schema": CAPABILITIES_SCHEMA, "selection": "this issued service manifest",
         "registry_sha256": registry["registry_sha256"],
         "frontend": {"source_formats": source_formats,
             "core_schemas": backend["core_schemas"],
             "assembly_core_schemas": sorted(set(backend["core_schemas"]) & set(grammar["core_schemas"]))
-                if set(source_formats) & set(grammar["accepted_headers"]) else [],
+                if (installed_assembly is not None or set(source_formats) & set(grammar["accepted_headers"])) else [],
             "assembly_parser_owner": "hia-native" if native_assembly_used else "hosted-python",
             "native_assembly_core_selected": native_assembly_used,
             "assembly_renderer_owner": "hia-native" if selected_renderer is not None else "hosted-python",
@@ -126,10 +153,7 @@ def selected_capabilities(*, registry, bodies, profiles, profile_artifacts,
                 if selected_renderer is not None else None),
             "assembly_source_positions_owner": "hia-native" if native_assembly_used else "hosted-python",
             "assembly_position_presentation_owner": "hosted-python",
-            "native_assembly_binding": ({"source_sha256": selected_assembly.admitted_source_sha256,
-                "image_sha256": selected_assembly.image_sha256,
-                "manifest_sha256": selected_assembly.admitted_manifest_sha256}
-                if native_assembly_used else None),
+            "native_assembly_binding": native_assembly_binding,
             "native_stdio_frontend_selected": False,
             "canonical_assembly_format": grammar["canonical_header"],
             "native_compiler_text_contract": grammar["selfhost_compiler_text_input"],

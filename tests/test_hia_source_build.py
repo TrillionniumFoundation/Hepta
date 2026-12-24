@@ -1,7 +1,9 @@
 """Independent HIA VM controls and real standalone source-bundle rebuilding."""
 from __future__ import annotations
 
+from contextlib import ExitStack, contextmanager, redirect_stderr, redirect_stdout
 from hashlib import sha256
+import io
 import json
 import os
 from pathlib import Path
@@ -14,6 +16,8 @@ import subprocess
 import tempfile
 import time
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from hepta.hia_agent_assembly import assemble_program, render_assembly
 from hepta.hia_program import execute_program
@@ -168,6 +172,139 @@ def vm_packer():
     actual = execute_program(assemble_program(source), 'observe', [], max_steps=4000000)
     assert actual['status'] == 'returned' and actual['values'] == [len(expected), 0], actual
 
+@contextmanager
+def v2_capture_fixture():
+    """Custody/selection model only: no assembler, project renderer or native code runs."""
+    from tools import generate_hia_source_build as author
+    from tools import capture_hia_agent_journal_generation as custody
+
+    with tempfile.TemporaryDirectory(prefix='hia-source-build-v2-custody-') as directory:
+        base = Path(directory)
+        root, tools = base / 'checkout', base / 'executables'
+        root.mkdir()
+        tools.mkdir()
+        required = {
+            author.V2_SELF, author.V2_SYSCALLS, author.V2_CUSTODY, author.V2_WORKFLOW,
+            'hepta/hia_agent_assembly.py', 'tools/generate_hia_artifact_publication.py',
+            *author.V2_DEFAULT_SOURCE_PATHS,
+        }
+        raws = {name: ('# observed source ' + name + '\n').encode('ascii') for name in required}
+        raws[author.V2_DEFAULT_SOURCE_PATHS[0]] = b'default policy\n'
+        raws[author.V2_DEFAULT_SOURCE_PATHS[1]] = b'default packer\n'
+        for name, raw in raws.items():
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(raw)
+        support = {
+            'schema': 'hepta.hia.selfhost-core-support.v1', 'profile': custody.PROFILE,
+            'source_identity': {'files': {name: sha256(raw).hexdigest() for name, raw in raws.items()}},
+        }
+        (root / 'docs').mkdir()
+        (root / custody.SUPPORT).write_bytes(custody.encoded(support))
+        executable_paths = {}
+        for name in (*author.V2_TOOL_NAMES, 'python'):
+            path = tools / name
+            path.write_bytes(('not executed: ' + name + '\n').encode('ascii'))
+            executable_paths[name] = str(path)
+
+        def model_template(*, native_v2=False, observation=None):
+            assert type(native_v2) is bool and observation is not None
+            source = observation.assembly_source()
+            observation.run(['as', '--64', 'model.S', '-o', 'model.o'],
+                            check=True, capture_output=True)
+            observation.run(['objcopy', '-O', 'binary', '-j', '.text', 'model.o', 'model.bin'],
+                            check=True, capture_output=True)
+            observation.check_output(['nm', '-n', 'model.o'], text=True)
+            observation.check_output(['objdump', '-r', 'model.o'], text=True)
+            prefix = bytes([0x90 if not native_v2 else 0xcc]) * 256
+            holes = {'policy_initial_hole': 176, 'policy_hole': 180,
+                     'compiler_hole': 188, 'packer_hole': 192}
+            if native_v2:
+                holes['assembly_hole'] = 184
+            observation.template_complete(native_v2, source, prefix, holes)
+            return prefix, holes
+
+        def default_policy(*, observation=None):
+            model_template(observation=observation)
+            return 'default policy\n'
+
+        def default_packer(*, observation=None):
+            model_template(observation=observation)
+            return 'default packer\n'
+
+        with ExitStack() as stack:
+            stack.enter_context(patch.object(author, 'ROOT', root))
+            stack.enter_context(patch('shutil.which', side_effect=executable_paths.get))
+            stack.enter_context(patch('sys.executable', executable_paths['python']))
+            stack.enter_context(patch.object(author, 'template', side_effect=model_template))
+            stack.enter_context(patch.object(author, 'policy_source', side_effect=default_policy))
+            stack.enter_context(patch.object(author, 'packer_source', side_effect=default_packer))
+            stack.enter_context(patch.object(author, 'document', side_effect=lambda text, name: text))
+            stack.enter_context(patch.object(author, 'render_assembly', side_effect=lambda text: text))
+            run = stack.enter_context(patch.object(
+                author.subprocess, 'run',
+                side_effect=lambda argv, **kwargs: subprocess.CompletedProcess(argv, 0, b'', b'')))
+            child_output = stack.enter_context(patch.object(author.subprocess, 'check_output', return_value=''))
+            stack.enter_context(redirect_stdout(io.StringIO()))
+            yield SimpleNamespace(author=author, custody=custody, root=root, base=base,
+                                  output=base / 'capture', run=run, check_output=child_output,
+                                  executable_paths=executable_paths, raw_inputs=raws,
+                                  model_template=model_template)
+
+
+def generated_v2_model_sources():
+    """Validate new author text through the real Core path with a fixed prefix."""
+    from tools import generate_hia_source_build as author
+
+    prefix = bytes([0x90]) * 256
+    holes = {'policy_initial_hole': 176, 'policy_hole': 180, 'assembly_hole': 184,
+             'compiler_hole': 188, 'packer_hole': 192}
+    with patch.object(author, 'template', return_value=(prefix, holes)):
+        policy = render_assembly(document(author.policy_source_v2(), 'source_build_v2_policy'))
+        packer = render_assembly(document(author.packer_source_v2(), 'source_build_v2_packer'))
+    return policy, packer, prefix, holes
+
+
+def vm_v2_packer_result(packer_text, wire, expected, *, initial=None):
+    """Independent complete-byte VM oracle; this does not execute a native image."""
+    b, owners, views = Body(0), [], []
+    for data, extent in ((wire, len(wire)), (b'' if initial is None else initial, len(expected)),
+                         (b'', 1), (expected, len(expected))):
+        owner = b.value('buffer', 'buffer.new', [b.const('usize', extent)])
+        owners.append(owner)
+        view = b.value('mutbuf', 'borrow.mut', [owner])
+        for at, value in enumerate(data):
+            if value:
+                b.effect('buffer.store', [view, b.const('usize', at), b.const('u8', value)])
+        if len(views) in (0, 3):
+            b.effect('loan.end', [view])
+            view = b.value('readbuf', 'borrow.read', [owner])
+        views.append(view)
+    size = b.value('u32', 'call', views[:3], {'function': 'f0'})
+    difference = b.value('u8', 'call', [views[1], views[3]], {'function': 'compare_all'})
+    for view in views:
+        b.effect('loan.end', [view])
+    for owner in owners:
+        b.effect('owner.drop', [owner])
+    compare = '''def compare(o:mutbuf, s:readbuf) -> u8:
+    i = 0
+    difference = 0
+    while i < length(s):
+        difference = difference | (byte(o, i) ^ byte(s, i))
+        i = i + 1
+    return difference
+'''
+    compare = render_assembly(document(compare, 'comparison')).split('\n', 1)[1].replace('fn f0(', 'fn compare_all(')
+    source = ('hia-asm.v1 hepta.hia.program.v8 source_v2_packer_reference\n'
+              'fn observe() -> (u32,u8) effects(alloc,read,write,trap) entry(b0)\nblock b0()\n' +
+              b.text() + '  ret(' + size + ',' + difference + ')\nend\n' +
+              compare + packer_text.split('\n', 1)[1])
+    actual = execute_program(assemble_program(source), 'observe', [], max_steps=4000000)
+    assert actual['status'] == 'returned', actual
+    return actual['values']
+
+
+
 
 class SourceBuilderSourceTests(unittest.TestCase):
     def test_complete_generated_sources_and_disjoint_fixed_layout(self):
@@ -236,6 +373,442 @@ class SourceBuilderSourceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'cold qualification'):
                 build(base / 'absent', base / 'compiler', base / 'cold.json')
             self.assertFalse((base / 'absent').exists())
+
+    def test_explicit_v2_profile_preserves_legacy_roles_and_both_original_capacity_layers(self):
+        from tools import generate_hia_source_build as author
+        from tools.qualify_hia_selfhost import CAPACITY
+
+        self.assertEqual(author.ROLE_NAMES,
+                         ('source_build_policy.hepta', 'selfhost.hepta', 'source_build_packer.hepta'))
+        self.assertEqual(author.PACK_MAGIC, int.from_bytes(b'HIASBL01', 'little'))
+        self.assertEqual(author.V2_ROLE_NAMES, (
+            'source_build_v2_policy.hepta', 'assembly_v2_frontend.hepta',
+            'selfhost.hepta', 'source_build_v2_packer.hepta'))
+        self.assertEqual(author.V2_PACK_MAGIC, int.from_bytes(b'HIASBL02', 'little'))
+        self.assertEqual(CAPACITY, IMAGE_LIMIT)
+        self.assertEqual(LAYOUT['FRAME_CAP'], 3 * IMAGE_LIMIT + 4096)
+        self.assertEqual(LAYOUT['MAPSIZE'], 139538432)
+        self.assertEqual(LAYOUT['FRAME'] % 4096, 0)
+        self.assertLess(640, LAYOUT['WORK'])
+
+    def test_explicit_v2_policy_real_core_vm_requires_four_or_eight_exact_roles(self):
+        from tools import generate_hia_source_build as author
+        policy, _, _, _ = generated_v2_model_sources()
+        images = [(name + '.bin', 0o400, b'\xc3') for name in author.V2_ROLE_NAMES]
+        sources = [(name, 0o400, b'raw source') for name in author.V2_ROLE_NAMES]
+        with patch(__name__ + '.POLICY', SimpleNamespace(read_text=lambda: policy)):
+            for entries in (images, sources + images):
+                wire = bundle(entries)
+                self.assertEqual(
+                    observe_policy(wire, workspace(p0=1, p8=2, p16=1), work_offsets=(16, 24)),
+                    (0, bytes((5, len(entries)))))
+            for entries in (images[:-1], sources + images[:-1], images + [images[0]],
+                            [(name + '.bin', 0o400, b'\xc3') for name in ROLE_NAMES],
+                            [*images[:-1], ('other.bin', 0o400, b'\xc3')]):
+                self.assertEqual(
+                    observe_policy(bundle(entries), workspace(p0=1, p8=2, p16=1))[0], 16)
+
+    def test_explicit_v2_policy_frame_preserves_complete_aggregate_bound_before_write(self):
+        policy, _, _, _ = generated_v2_model_sources()
+        initial = bytes([0xa5]) * 64
+        w = workspace(p0=4, p8=2, p16=6, p40=4,
+                      p320=0, p328=1, p336=1, p344=1,
+                      p352=2, p360=1, p368=3, p376=1)
+        from tools import generate_hia_source_build as author
+        expected = struct.pack('<5Q', author.V2_PACK_MAGIC, 1, 1, 1, 1) + b'abcd'
+        with patch(__name__ + '.POLICY', SimpleNamespace(read_text=lambda: policy)):
+            code, output = observe_policy(b'abcd', w, output=initial, offsets=range(44))
+            self.assertEqual((code, output), (0, expected))
+            too_large = workspace(p0=4, p8=2, p16=6, p40=0,
+                                  p328=IMAGE_LIMIT, p344=IMAGE_LIMIT,
+                                  p360=IMAGE_LIMIT, p376=IMAGE_LIMIT)
+            self.assertEqual(observe_policy(
+                b'', too_large, output=initial, output_size=64, offsets=range(64)),
+                (17, initial))
+
+        # Isolate the aggregate frame bound: both models have 64 output bytes,
+        # while the complete four-image frame is exactly 44 bytes.
+        original_cap = author.LAYOUT['FRAME_CAP']
+        for cap, expected_code in ((43, 17), (44, 0)):
+            with self.subTest(frame_cap=cap), patch.dict(author.LAYOUT, {'FRAME_CAP': cap}):
+                isolated_policy, _, _, _ = generated_v2_model_sources()
+                with patch(__name__ + '.POLICY', SimpleNamespace(read_text=lambda: isolated_policy)):
+                    code, output = observe_policy(
+                        b'abcd', w, output=initial, output_size=64, offsets=range(64))
+                wanted = expected + initial[len(expected):] if expected_code == 0 else initial
+                self.assertEqual((code, output), (expected_code, wanted))
+        self.assertEqual(author.LAYOUT['FRAME_CAP'], original_cap)
+
+    def test_explicit_v2_packer_real_core_vm_matches_every_byte_and_all_five_holes(self):
+        from tools import generate_hia_source_build as author
+        _, packer, prefix, holes = generated_v2_model_sources()
+        images = (b'\xc3', b'\x90\xc3', b'\x91\x90\xc3', b'\x92\x91\x90\xc3')
+        wire = struct.pack('<5Q', author.V2_PACK_MAGIC, *map(len, images)) + b''.join(images)
+        expected = bytearray(prefix + b''.join(images))
+        struct.pack_into('<Q', expected, 96, len(expected))
+        struct.pack_into('<Q', expected, 104, len(expected))
+        offsets = {
+            'policy_initial_hole': len(prefix), 'policy_hole': len(prefix),
+            'assembly_hole': len(prefix) + len(images[0]),
+            'compiler_hole': len(prefix) + len(images[0]) + len(images[1]),
+            'packer_hole': len(prefix) + sum(map(len, images[:3])),
+        }
+        for name, position in holes.items():
+            struct.pack_into('<i', expected, position, offsets[name] - position - 4)
+        self.assertEqual(vm_v2_packer_result(packer, wire, bytes(expected)), [len(expected), 0])
+        initial = bytes([0xa5]) * (len(expected) - 1)
+        self.assertEqual(vm_v2_packer_result(packer, wire, initial, initial=initial),
+                         [0xfffffffe, 0])
+        invalid = (wire[:-1], struct.pack('<5Q', author.V2_PACK_MAGIC, 0, 2, 3, 4) + b'x' * 9,
+                   struct.pack('<4Q', PACK_MAGIC, 1, 2, 3) + b'x' * 6)
+        for value in invalid:
+            with self.subTest(wire=value[:40]):
+                self.assertEqual(vm_v2_packer_result(packer, value, initial, initial=initial),
+                                 [0xffffffff, 0])
+
+    def test_default_main_does_not_consume_process_argv_or_select_v2(self):
+        from tools import generate_hia_source_build as author
+        with tempfile.TemporaryDirectory(prefix='hia-source-build-default-entry-') as directory:
+            root = Path(directory)
+            (root / 'examples/hia_bootstrap').mkdir(parents=True)
+            with patch.object(author, 'ROOT', root), \
+                    patch.object(author, 'policy_source', return_value='old policy') as p, \
+                    patch.object(author, 'packer_source', return_value='old packer') as k, \
+                    patch.object(author, 'document', side_effect=lambda source, name: source), \
+                    patch.object(author, 'render_assembly', side_effect=lambda source: source), \
+                    patch.object(author, 'capture_v2_sources') as capture, \
+                    patch('sys.argv', ['unittest', '--unrelated-existing-test-argument']), \
+                    redirect_stdout(io.StringIO()):
+                author.main()
+            p.assert_called_once_with(observation=None)
+            k.assert_called_once_with(observation=None)
+            capture.assert_not_called()
+            self.assertEqual((root / 'examples/hia_bootstrap/source_build_policy.hepta').read_text(), 'old policy')
+            self.assertEqual((root / 'examples/hia_bootstrap/source_build_packer.hepta').read_text(), 'old packer')
+
+    def test_v2_cli_is_explicit_and_keeps_default_author_invocation(self):
+        from tools import generate_hia_source_build as author
+        with patch.object(author, 'main') as default, patch.object(author, 'capture_v2_sources') as capture:
+            author.cli([])
+            default.assert_called_once_with()
+            capture.assert_not_called()
+        completed = {
+            'generated': {name + '.hepta': {'bytes': 1, 'sha256': 'a' * 64}
+                          for name in author.V2_SOURCE_NAMES},
+            'input_manifest': {'bytes': 2, 'sha256': 'b' * 64},
+            'ci_environment_observation': {},
+        }
+        with patch.object(author, 'main') as default, \
+                patch.object(author, 'capture_v2_sources', return_value=completed) as capture, \
+                redirect_stdout(io.StringIO()):
+            author.cli(['--capture-v2-sources', '/explicit/evidence'])
+            capture.assert_called_once_with(Path('/explicit/evidence'))
+            default.assert_not_called()
+        with patch.object(author, 'main') as default, patch.object(author, 'capture_v2_sources') as capture, \
+                redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            author.cli(['--unknown-profile'])
+        default.assert_not_called()
+        capture.assert_not_called()
+
+    def test_v2_custody_model_retains_all_four_members_and_actual_tool_call_bindings(self):
+        with v2_capture_fixture() as fixture:
+            author, custody = fixture.author, fixture.custody
+            result = author.capture_v2_sources(fixture.output, context={'GITHUB_SHA': 'a' * 40})
+            names = {name + '.hepta' for name in author.V2_SOURCE_NAMES}
+            names |= {author.V2_INPUT_NAME, author.V2_SUCCESS_NAME}
+            self.assertEqual({p.name for p in fixture.output.iterdir()}, names)
+            self.assertTrue(result['diagnostic_ready'])
+            self.assertFalse(result['qualification_granted'])
+            self.assertTrue(result['future_runtime_admission_required'])
+            self.assertFalse(result['scope']['native_sourcekit_executed'])
+            manifest = json.loads((fixture.output / author.V2_INPUT_NAME).read_bytes())
+            self.assertIn(author.V2_SYSCALLS, manifest['files'])
+            self.assertEqual(manifest['files'][author.V2_SYSCALLS]['sha256'],
+                             sha256(fixture.raw_inputs[author.V2_SYSCALLS]).hexdigest())
+            self.assertEqual([row['tool'] for row in manifest['tool_calls']],
+                             list(author.V2_TOOL_NAMES) * 4)
+            self.assertEqual([row['profile'] for row in manifest['templates']],
+                             ['default-v1', 'default-v1', 'explicit-native-v2', 'explicit-native-v2'])
+            for row in manifest['tool_calls']:
+                self.assertEqual(row['argv'][0], fixture.executable_paths[row['tool']])
+                self.assertTrue(row['completed'])
+            self.assertEqual(fixture.run.call_count, 8)
+            self.assertEqual(fixture.check_output.call_count, 8)
+            for name, row in manifest['default_outputs'].items():
+                self.assertEqual(row['before'], row['after'])
+                self.assertTrue(row['complete_bytes_equal'])
+                self.assertEqual((fixture.root / name).read_bytes(), fixture.raw_inputs[name])
+            for path in fixture.output.iterdir():
+                self.assertEqual(path.stat().st_mode & 0o777, 0o400)
+                self.assertLessEqual(path.stat().st_size, custody.MEMBER_LIMIT)
+            self.assertLessEqual(sum(p.stat().st_size for p in fixture.output.iterdir())
+                                 + author.V2_FAILURE_RESERVE, custody.RETAINED_TOTAL_LIMIT)
+            self.assertTrue(all(not (fixture.root / 'examples/hia_bootstrap' / name).exists()
+                                for name in (n + '.hepta' for n in author.V2_SOURCE_NAMES)))
+
+    def test_v2_joint_evidence_admission_rejects_missing_member_and_exact_limit_plus_one(self):
+        from tools import generate_hia_source_build as author
+        from tools import capture_hia_agent_journal_generation as custody
+        names = [*(name + '.hepta' for name in author.V2_SOURCE_NAMES),
+                 author.V2_INPUT_NAME, author.V2_SUCCESS_NAME]
+        group = {name: b'x' * 4 for name in names}
+        tiny = SimpleNamespace(require=custody.require, MEMBER_LIMIT=8,
+                               RETAINED_TOTAL_LIMIT=author.V2_FAILURE_RESERVE + 16)
+        author._admit_v2_evidence_group(tiny, group)
+        with self.assertRaises(ValueError):
+            author._admit_v2_evidence_group(tiny, {**group, names[0]: b'x' * 5})
+        for value in ({name: raw for name, raw in group.items() if name != names[0]},
+                      {**group, 'unexpected': b'x'}, {**group, names[0]: b''},
+                      {**group, names[0]: bytearray(b'xxxx')},
+                      {**group, names[0]: b'x' * 9}):
+            with self.subTest(keys=list(value)), self.assertRaises(ValueError):
+                author._admit_v2_evidence_group(tiny, value)
+
+    def test_v2_input_mismatch_or_alias_refuses_before_any_bootstrap_tool(self):
+        for kind in ('bytes', 'symlink', 'hardlink', 'missing'):
+            with self.subTest(kind=kind), v2_capture_fixture() as fixture:
+                path = fixture.root / fixture.author.V2_SYSCALLS
+                if kind == 'bytes':
+                    path.write_bytes(b'changed syscall input')
+                elif kind == 'missing':
+                    path.unlink()
+                else:
+                    external = fixture.base / 'aliased.S'
+                    external.write_bytes(path.read_bytes())
+                    path.unlink()
+                    if kind == 'symlink':
+                        path.symlink_to(external)
+                    else:
+                        os.link(external, path)
+                with self.assertRaises((ValueError, FileNotFoundError)):
+                    fixture.author.capture_v2_sources(fixture.output, context={})
+                fixture.run.assert_not_called()
+                fixture.check_output.assert_not_called()
+                failure = json.loads((fixture.output / fixture.author.V2_FAILURE_NAME).read_bytes())
+                self.assertEqual(failure['status'], 'FAILED')
+                self.assertFalse((fixture.output / fixture.author.V2_SUCCESS_NAME).exists())
+
+    def test_v2_missing_tool_and_complete_input_budget_refuse_before_author(self):
+        for kind in ('missing-tool', 'input-budget'):
+            with self.subTest(kind=kind), v2_capture_fixture() as fixture:
+                with ExitStack() as stack:
+                    if kind == 'missing-tool':
+                        stack.enter_context(patch('shutil.which', return_value=None))
+                    else:
+                        stack.enter_context(patch.object(fixture.custody, 'INPUT_TOTAL_LIMIT', 1))
+                    with self.assertRaises(ValueError):
+                        fixture.author.capture_v2_sources(fixture.output, context={})
+                fixture.run.assert_not_called()
+                self.assertEqual({p.name for p in fixture.output.iterdir()},
+                                 {fixture.author.V2_FAILURE_NAME})
+
+    def test_v2_observed_tool_mutation_fails_in_same_original_invocation(self):
+        with v2_capture_fixture() as fixture:
+            def changed(argv, **kwargs):
+                Path(argv[0]).write_bytes(b'changed bootstrap executable')
+                return subprocess.CompletedProcess(argv, 0, b'', b'')
+            fixture.run.side_effect = changed
+            with self.assertRaises(ValueError):
+                fixture.author.capture_v2_sources(fixture.output, context={})
+            self.assertEqual(fixture.run.call_count, 1)
+            self.assertFalse((fixture.output / fixture.author.V2_SUCCESS_NAME).exists())
+            self.assertTrue((fixture.output / fixture.author.V2_FAILURE_NAME).is_file())
+
+    def test_v2_original_tool_failure_propagates_with_failure_receipt(self):
+        with v2_capture_fixture() as fixture:
+            fixture.run.side_effect = subprocess.CalledProcessError(9, ['as'], output=b'original failure')
+            with self.assertRaises(subprocess.CalledProcessError) as raised:
+                fixture.author.capture_v2_sources(fixture.output, context={})
+            self.assertEqual(raised.exception.returncode, 9)
+            self.assertEqual(fixture.run.call_count, 1)
+            failure = json.loads((fixture.output / fixture.author.V2_FAILURE_NAME).read_bytes())
+            self.assertEqual(failure['stage'], 'original-default-author')
+            self.assertEqual(failure['error_type'], 'CalledProcessError')
+            self.assertFalse(failure['diagnostic_ready'])
+
+    def test_v2_default_output_drift_and_renderer_failure_never_publish_ready(self):
+        for kind in ('default-output', 'v2-renderer'):
+            with self.subTest(kind=kind), v2_capture_fixture() as fixture:
+                def document_control(text, name):
+                    if kind == 'default-output' and name == 'source_build_policy':
+                        return text + 'drift'
+                    if kind == 'v2-renderer' and name == fixture.author.V2_SOURCE_NAMES[1]:
+                        raise RuntimeError('original renderer failed')
+                    return text
+                with patch.object(fixture.author, 'document', side_effect=document_control):
+                    with self.assertRaises((ValueError, RuntimeError)):
+                        fixture.author.capture_v2_sources(fixture.output, context={})
+                self.assertFalse((fixture.output / fixture.author.V2_SUCCESS_NAME).exists())
+                self.assertEqual({p.name for p in fixture.output.iterdir()},
+                                 {fixture.author.V2_FAILURE_NAME})
+
+    def test_v2_mutated_python_input_is_rejected_before_retaining_any_original(self):
+        with v2_capture_fixture() as fixture:
+            original = fixture.author.policy_source_v2
+            def changed(*, observation=None):
+                result = original(observation=observation)
+                (fixture.root / fixture.author.V2_CUSTODY).write_bytes(b'changed Python input')
+                return result
+            with patch.object(fixture.author, 'policy_source_v2', side_effect=changed), \
+                    self.assertRaises(ValueError):
+                fixture.author.capture_v2_sources(fixture.output, context={})
+            self.assertEqual({p.name for p in fixture.output.iterdir()},
+                             {fixture.author.V2_FAILURE_NAME})
+
+    def test_v2_complete_group_oversize_keeps_only_failure_and_never_selects_a_subset(self):
+        with v2_capture_fixture() as fixture:
+            original_write = fixture.custody.write_new
+            writes = []
+            def observed_write(path, raw):
+                writes.append(path.name)
+                return original_write(path, raw)
+            with patch.object(fixture.custody, 'RETAINED_TOTAL_LIMIT',
+                              fixture.author.V2_FAILURE_RESERVE + 8), \
+                    patch.object(fixture.custody, 'write_new', side_effect=observed_write), \
+                    self.assertRaises(ValueError):
+                fixture.author.capture_v2_sources(fixture.output, context={})
+            self.assertEqual(writes, [fixture.author.V2_FAILURE_NAME])
+            self.assertEqual({p.name for p in fixture.output.iterdir()},
+                             {fixture.author.V2_FAILURE_NAME})
+
+    def test_v2_partial_retention_write_failure_keeps_original_prefix_and_failure(self):
+        with v2_capture_fixture() as fixture:
+            original_write = fixture.custody.write_new
+            refused = fixture.author.V2_SOURCE_NAMES[1] + '.hepta'
+            def refused_write(path, raw):
+                if path.name == refused:
+                    raise OSError('injected second retained member failure')
+                return original_write(path, raw)
+            with patch.object(fixture.custody, 'write_new', side_effect=refused_write), \
+                    self.assertRaises(OSError):
+                fixture.author.capture_v2_sources(fixture.output, context={})
+            self.assertEqual({p.name for p in fixture.output.iterdir()}, {
+                fixture.author.V2_SOURCE_NAMES[0] + '.hepta', fixture.author.V2_FAILURE_NAME})
+            failure = json.loads((fixture.output / fixture.author.V2_FAILURE_NAME).read_bytes())
+            self.assertFalse(failure['diagnostic_ready'])
+            self.assertEqual(set(failure['retained']), {fixture.author.V2_SOURCE_NAMES[0] + '.hepta'})
+
+    def test_v2_mutation_after_ready_keeps_failure_dominant_and_total_within_original_bound(self):
+        with v2_capture_fixture() as fixture:
+            original_write = fixture.custody.write_new
+            def changed_after_ready(path, raw):
+                result = original_write(path, raw)
+                if path.name == fixture.author.V2_SUCCESS_NAME:
+                    (fixture.root / fixture.author.V2_SYSCALLS).write_bytes(b'late source change')
+                return result
+            with patch.object(fixture.custody, 'write_new', side_effect=changed_after_ready), \
+                    self.assertRaises(ValueError):
+                fixture.author.capture_v2_sources(fixture.output, context={})
+            self.assertTrue((fixture.output / fixture.author.V2_SUCCESS_NAME).is_file())
+            failure = json.loads((fixture.output / fixture.author.V2_FAILURE_NAME).read_bytes())
+            self.assertEqual(failure['status'], 'FAILED')
+            self.assertFalse(failure['diagnostic_ready'])
+            self.assertLessEqual(sum(p.stat().st_size for p in fixture.output.iterdir()),
+                                 fixture.custody.RETAINED_TOTAL_LIMIT)
+
+    def test_v2_replaced_retained_original_prevents_ready(self):
+        with v2_capture_fixture() as fixture:
+            original_write = fixture.custody.write_new
+            first = fixture.author.V2_SOURCE_NAMES[0] + '.hepta'
+            def replace_original(path, raw):
+                result = original_write(path, raw)
+                if path.name == fixture.author.V2_INPUT_NAME:
+                    original = fixture.output / first
+                    original.unlink()
+                    original.write_bytes(b'not the retained generated original')
+                    original.chmod(0o400)
+                return result
+            with patch.object(fixture.custody, 'write_new', side_effect=replace_original), \
+                    self.assertRaises(ValueError):
+                fixture.author.capture_v2_sources(fixture.output, context={})
+            self.assertFalse((fixture.output / fixture.author.V2_SUCCESS_NAME).exists())
+            self.assertTrue((fixture.output / fixture.author.V2_FAILURE_NAME).is_file())
+
+    def test_v2_existing_or_in_checkout_output_is_never_reused(self):
+        with v2_capture_fixture() as fixture:
+            fixture.output.mkdir()
+            sentinel = fixture.output / 'existing'
+            sentinel.write_bytes(b'preserve')
+            with self.assertRaises(FileExistsError):
+                fixture.author.capture_v2_sources(fixture.output, context={})
+            self.assertEqual(sentinel.read_bytes(), b'preserve')
+            with self.assertRaises(ValueError):
+                fixture.author.capture_v2_sources(fixture.root / 'evidence', context={})
+            fixture.run.assert_not_called()
+            self.assertFalse((fixture.root / 'evidence').exists())
+
+    def test_v2_template_sequence_and_required_assembly_hole_cannot_be_omitted(self):
+        for kind in ('wrong-profile', 'missing-hole'):
+            with self.subTest(kind=kind), v2_capture_fixture() as fixture:
+                original = fixture.model_template
+                def wrong_template(*, native_v2=False, observation=None):
+                    if kind == 'wrong-profile':
+                        return original(native_v2=False, observation=observation)
+                    if not native_v2:
+                        return original(native_v2=native_v2, observation=observation)
+                    complete = observation.template_complete
+                    def omit_assembly(profile, source, prefix, holes):
+                        wrong = dict(holes)
+                        wrong.pop('assembly_hole')
+                        return complete(profile, source, prefix, wrong)
+                    with patch.object(observation, 'template_complete', side_effect=omit_assembly):
+                        return original(native_v2=native_v2, observation=observation)
+                with patch.object(fixture.author, 'template', side_effect=wrong_template), \
+                        self.assertRaises(ValueError):
+                    fixture.author.capture_v2_sources(fixture.output, context={})
+                self.assertFalse((fixture.output / fixture.author.V2_SUCCESS_NAME).exists())
+                self.assertTrue((fixture.output / fixture.author.V2_FAILURE_NAME).is_file())
+
+    def test_v2_normal_binutils_symlink_resolves_to_the_observed_executable(self):
+        with v2_capture_fixture() as fixture:
+            link = fixture.base / 'as-link'
+            link.symlink_to(fixture.executable_paths['as'])
+            def which(name):
+                return str(link) if name == 'as' else fixture.executable_paths.get(name)
+            with patch('shutil.which', side_effect=which):
+                fixture.author.capture_v2_sources(fixture.output, context={})
+            manifest = json.loads((fixture.output / fixture.author.V2_INPUT_NAME).read_bytes())
+            self.assertEqual(manifest['toolchain']['as']['lookup_path'], str(link))
+            self.assertEqual(manifest['toolchain']['as']['path'], fixture.executable_paths['as'])
+            self.assertTrue(all(row['argv'][0] == fixture.executable_paths['as']
+                                for row in manifest['tool_calls'] if row['tool'] == 'as'))
+
+    def test_v2_cli_normal_return_emits_one_ready_binding_all_four_complete_members(self):
+        with v2_capture_fixture() as fixture:
+            captured = io.StringIO()
+            with redirect_stdout(captured):
+                fixture.author.cli(['--capture-v2-sources', str(fixture.output)])
+            messages = [json.loads(line) for line in captured.getvalue().splitlines()
+                        if line.startswith('{')]
+            self.assertEqual(len(messages), 1)
+            ready = messages[0]
+            self.assertEqual(ready['schema'], fixture.author.V2_READY_SCHEMA)
+            self.assertEqual(ready['status'], 'READY')
+            self.assertTrue(ready['complete_capture_returned'])
+            self.assertFalse(ready['qualification_granted'])
+            self.assertEqual(set(ready['members']), {p.name for p in fixture.output.iterdir()})
+            for name, expected in ready['members'].items():
+                self.assertEqual(expected, fixture.custody.pin((fixture.output / name).read_bytes()))
+            report = json.loads((fixture.output / fixture.author.V2_SUCCESS_NAME).read_bytes())
+            self.assertTrue(report['original_cli_ready_required'])
+            self.assertEqual(ready['ci_environment_observation'], report['ci_environment_observation'])
+
+    def test_v2_cli_late_recheck_failure_never_prints_ready(self):
+        with v2_capture_fixture() as fixture:
+            original_write = fixture.custody.write_new
+            def changed_after_success(path, raw):
+                result = original_write(path, raw)
+                if path.name == fixture.author.V2_SUCCESS_NAME:
+                    (fixture.root / fixture.author.V2_SYSCALLS).write_bytes(b'late syscall change')
+                return result
+            captured = io.StringIO()
+            with patch.object(fixture.custody, 'write_new', side_effect=changed_after_success), \
+                    redirect_stdout(captured), self.assertRaises(ValueError):
+                fixture.author.cli(['--capture-v2-sources', str(fixture.output)])
+            self.assertNotIn(fixture.author.V2_READY_SCHEMA, captured.getvalue())
+            self.assertFalse(any(line.startswith('{') for line in captured.getvalue().splitlines()))
+            self.assertTrue((fixture.output / fixture.author.V2_SUCCESS_NAME).is_file())
+            self.assertTrue((fixture.output / fixture.author.V2_FAILURE_NAME).is_file())
 
 
 class SourceBuilderNativeTests(unittest.TestCase):

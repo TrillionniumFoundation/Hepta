@@ -145,7 +145,7 @@ def _implementation_hash():
     """Bind the actual verifier/emitter and the native boundary helpers."""
     digest = sha256()
     root = Path(__file__).parent
-    for name in ("hia_schema.py", "hia_program.py", "hia_capability_flow.py", "hia_opcodes.py", "hia_program_composite.py", "hia_program_llvm.py", "hia_initialization.py", "hia_entry_layout.py", "hia_byte_sum.py", "artifact_publication.py",
+    for name in ("hia_schema.py", "hia_program.py", "hia_capability_flow.py", "hia_opcodes.py", "hia_program_composite.py", "hia_program_llvm.py", "hia_program_native.py", "hia_initialization.py", "hia_entry_layout.py", "hia_byte_sum.py", "artifact_publication.py",
                  "clang_capture.py", "elf_shared_abi.py", "object_symbols.py",
                  "object_structure.py", "native_tool_identity.py"):
         content = (root / name).read_bytes()
@@ -798,6 +798,10 @@ class _Emitter:
                 any(typ not in set(_WIDTHS) | {"bool", "unit"} for typ in fn["returns"])):
             return ""
         name = fn["name"]
+        # Share the direct backend's loader boundary without restricting private names.
+        from .hia_program_native import _LOADER_HOOKS
+        if name in _LOADER_HOOKS:
+            _reject("function name conflicts with the loader ABI", "E_HIA_PROGRAM_ABI")
         if name in _RUNTIME_NAMES or name.startswith("__hia_"):
             _reject("function name conflicts with the closed runtime ABI")
         if re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", name) is None:

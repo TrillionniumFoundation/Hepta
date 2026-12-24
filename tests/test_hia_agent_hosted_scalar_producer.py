@@ -91,6 +91,17 @@ class HostedScalarProducerTests(unittest.TestCase):
             with self.subTest(profile=profile), self.selected(profile) as (service, session):
                 self.assertEqual(len(service.tools), 12)
                 backend = session.read_json(session.manifest["profile_manifests"]["backend"])
+                compiler_artifact = session.manifest["profile_manifests"]["compiler"]
+                compiler = session.read_json(compiler_artifact)
+                selected_compiler = session.manifest["selected_capabilities"]["compiler"]
+                self.assertEqual(compiler["backend"], "hia-direct")
+                self.assertEqual(compiler["backend"], backend["producer"]["codegen_backend"])
+                self.assertEqual(compiler["producer"], backend["producer"])
+                self.assertEqual(selected_compiler["backend"], compiler["backend"])
+                self.assertEqual(selected_compiler["producer"], compiler["producer"])
+                self.assertEqual(selected_compiler["profile"], session.profiles["compiler"])
+                self.assertEqual(selected_compiler["manifest"], compiler_artifact)
+                self.assertEqual(selected_compiler["profile"]["sha256"], compiler_artifact["sha256"])
                 target_body = session.read_json(session.manifest["profile_manifests"]["target"])
                 validation = session.read_json(session.manifest["profile_manifests"]["validation"])
                 plans = session.read_json(session.manifest["profile_manifests"]["plan"])
@@ -113,6 +124,7 @@ class HostedScalarProducerTests(unittest.TestCase):
                 self.assertEqual((result["hosted_scalar_object_profile"], result["target_triple"], result["object_format"]),
                                  (profile, target, fmt))
                 self.assertEqual(result["codegen_backend"], "hia-direct")
+                self.assertEqual(result["codegen_backend"], compiler["backend"])
                 self.assertFalse(result["linker_used"])
                 self.assertFalse(result["native_execution_observed"])
                 retained = session.read_json(result["build_receipt"])

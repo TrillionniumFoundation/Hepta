@@ -270,7 +270,10 @@ class WorkerSession:
                 x = reg(value(a)(value(b), value(c)))
             elif opcode == 10:
                 from .hia_agent_service import HIAAgentService
-                x = reg(HIAAgentService(value(a), artifact_roots=value(b)))
+                if self.args.resume_existing_state:
+                    x = reg(HIAAgentService(value(a), artifact_roots=value(b), resume_existing=True))
+                else:
+                    x = reg(HIAAgentService(value(a), artifact_roots=value(b)))
             elif opcode == 11:
                 x = reg(self.worker.sys.stdin.buffer.read(a))
             elif opcode == 12:

@@ -634,5 +634,94 @@ class SourceBoundary(unittest.TestCase):
         self.assertEqual(preflight.blob_sha(raw), expected)
 
 
+class CompilerResourceBoundary(unittest.TestCase):
+    RESOURCES = (
+        "experiments/hia_compiler_owners_modular/frontend_bool_ops.hepta",
+        "experiments/hia_word64_consumers/word64_sources/object_recursive_bool_word64.hepta",
+        "experiments/hia_compiler_modules_v5/sources/compiler_module_v5_linker.hepta",
+    )
+
+    @staticmethod
+    def source(group, values):
+        return (group + " = " + repr(values) + "\n").encode()
+
+    def test_current_compiler_source_data_remains_a_finite_literal_inventory(self):
+        for values in (self.RESOURCES, list(self.RESOURCES)):
+            with self.subTest(container=type(values).__name__):
+                self.assertEqual(preflight.resource_documents(
+                    self.source("COMPILER_BUILD_FILES", values)), self.RESOURCES)
+        for path in self.RESOURCES:
+            with self.subTest(path=path):
+                self.assertEqual(preflight.resource_documents(
+                    self.source("COMPILER_BUILD_FILES", (path,))), (path,))
+
+    def test_compiler_experiment_paths_cannot_move_to_other_resource_groups(self):
+        for group in preflight.RESOURCE_GROUPS:
+            if group == "COMPILER_BUILD_FILES":
+                continue
+            for path in self.RESOURCES:
+                with self.subTest(group=group, path=path):
+                    with self.assertRaisesRegex(ValueError, "bounded literal contract paths"):
+                        preflight.resource_documents(self.source(group, (path,)))
+
+    def test_compiler_experiment_path_neighbors_remain_outside_the_closed_domain(self):
+        for path in self.RESOURCES:
+            neighbors = (
+                path + ".py", path + ".other", path.rsplit("/", 1)[0] + "/other.hepta",
+                path.replace("experiments/", "experiments//", 1),
+                path.replace("experiments/", "experiments/../", 1),
+                path.replace("/", "\\", 1), "./" + path, "/" + path,
+                path.upper(), path + "\n", path + "\0",
+            )
+            for neighbor in neighbors:
+                with self.subTest(path=neighbor):
+                    with self.assertRaisesRegex(ValueError, "bounded literal contract paths"):
+                        preflight.resource_documents(
+                            self.source("COMPILER_BUILD_FILES", (neighbor,)))
+
+    def test_compiler_resource_exceptions_do_not_evaluate_expressions_or_accept_other_types(self):
+        for expression in (
+                "compute_resources()", "OTHER_RESOURCES",
+                repr(self.RESOURCES) + " + ()",
+                "[path for path in " + repr(self.RESOURCES) + "]",
+                "(*" + repr(self.RESOURCES) + ",)"):
+            with self.subTest(expression=expression), self.assertRaises(ValueError):
+                preflight.resource_documents(("COMPILER_BUILD_FILES = " + expression + "\n").encode())
+        for value in (None, True, 1, self.RESOURCES[0].encode(), [self.RESOURCES[0]],
+                      {"path": self.RESOURCES[0]}):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "bounded literal contract paths"):
+                preflight.resource_documents(self.source("COMPILER_BUILD_FILES", (value,)))
+
+    def test_compiler_resource_exceptions_keep_redefinition_duplicate_and_group_limits(self):
+        declaration = self.source("COMPILER_BUILD_FILES", self.RESOURCES)
+        with self.assertRaisesRegex(ValueError, "redefined"):
+            preflight.resource_documents(declaration + declaration)
+        with self.assertRaisesRegex(ValueError, "oversized or repeats"):
+            preflight.resource_documents(
+                self.source("COMPILER_BUILD_FILES", self.RESOURCES + self.RESOURCES[:1]))
+        values = self.RESOURCES + tuple(
+            f"examples/hia_bootstrap/compiler_{index}.hepta" for index in range(2045))
+        self.assertEqual(len(values), 2048)
+        self.assertEqual(preflight.resource_documents(
+            self.source("COMPILER_BUILD_FILES", values)), values)
+        with self.assertRaisesRegex(ValueError, "bounded literal contract paths"):
+            preflight.resource_documents(self.source(
+                "COMPILER_BUILD_FILES", values + ("examples/hia_bootstrap/compiler_extra.hepta",)))
+
+    def test_compiler_resource_exceptions_keep_the_complete_aggregate_limit(self):
+        native = tuple(f"examples/hia_bootstrap/native_{index}.hepta" for index in range(2048))
+        compiler = self.RESOURCES + tuple(
+            f"examples/hia_bootstrap/compiler_{index}.hepta" for index in range(2045))
+        source = (self.source("NATIVE_SOURCE_FILES", native)
+                  + self.source("COMPILER_BUILD_FILES", compiler))
+        expected = native + compiler
+        self.assertEqual(len(expected), 4096)
+        self.assertEqual(preflight.resource_documents(source), expected)
+        with self.assertRaisesRegex(ValueError, "oversized or repeats"):
+            preflight.resource_documents(source + self.source(
+                "SOURCE_BUILD_FILES", ("examples/hia_bootstrap/aggregate_extra.hepta",)))
+
+
+
 if __name__ == "__main__":
     unittest.main()

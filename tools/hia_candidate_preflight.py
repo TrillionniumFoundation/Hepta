@@ -53,6 +53,13 @@ RESOURCE_GROUPS = (
     "EXECUTION_OBSERVATION_BUILD_FILES", "CONTINUATION_BUILD_FILES",
     "OBJECT_VALIDATION_FILES",
 )
+# These three exact compiler build inputs are source data already present in
+# the worker contract. They do not admit any other experiment or producer.
+COMPILER_EXPERIMENT_RESOURCES = frozenset({
+    "experiments/hia_compiler_owners_modular/frontend_bool_ops.hepta",
+    "experiments/hia_word64_consumers/word64_sources/object_recursive_bool_word64.hepta",
+    "experiments/hia_compiler_modules_v5/sources/compiler_module_v5_linker.hepta",
+})
 REQUIRED_WORKER_DOCS = frozenset({"HIA_AGENT_NATIVE_TOOL_CATALOG.json", "HIA_AGENT_ASSEMBLY.md", "HIA_PROGRAM.md"})
 TRANSPORT = "tools/hia_agent_native_transport.py"
 OWNER_TOOLS = frozenset({"host_list", "effective_config", "process_start", "process_status",
@@ -313,8 +320,9 @@ def resource_documents(source):
     for name in RESOURCE_GROUPS:
         values = groups.get(name, ())
         if (type(values) not in (tuple, list) or len(values) > 2048
-                or any(type(path) is not str or not re.fullmatch(
+                or any(type(path) is not str or (not re.fullmatch(
                     r"(?:examples/hia_bootstrap/[A-Za-z0-9_-]+\.hepta|docs/[A-Za-z0-9_-]+\.json|tools/[A-Za-z0-9_-]+\.(?:py|S))", path)
+                    and not (name == "COMPILER_BUILD_FILES" and path in COMPILER_EXPERIMENT_RESOURCES))
                     for path in values)):
             raise ValueError("worker resources must be bounded literal contract paths")
         resources.extend(values)

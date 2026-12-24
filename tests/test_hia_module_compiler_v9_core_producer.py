@@ -10,6 +10,7 @@ from copy import deepcopy
 import importlib.util
 import io
 from pathlib import Path
+from types import SimpleNamespace
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -176,6 +177,149 @@ class CoreFunctionalFixtureTests(unittest.TestCase):
                 with self.assertRaises(HIAProgramRejected) as error:
                     verify_program(value)
                 self.assertEqual(error.exception.code, code)
+
+
+
+class CoreSourceInventoryCapacityTests(unittest.TestCase):
+    """Source-map controls only; synthetic reads grant no native qualification."""
+
+    def fixture(self, count=2):
+        self.assertGreaterEqual(count, 1)
+        core_raw = (policy.ROOT / policy.CORE_SOURCE).read_bytes()
+        self.assertEqual(policy.digest(core_raw), policy.CORE_SOURCE_SHA)
+        raws = {policy.CORE_SOURCE: core_raw}
+        for index in range(count - 1):
+            raws["cold-sources/source-%04d.py" % index] = b"fixture source\n"
+        return {name: policy.digest(raw) for name, raw in raws.items()}, raws
+
+    @contextmanager
+    def sources(self, expected, raws, *, names=None, change=None):
+        calls = []
+        source_names = (policy.CORE_SOURCE,) if names is None else tuple(names)
+        def read(path, maximum):
+            name = path.relative_to(policy.ROOT).as_posix()
+            self.assertEqual(maximum, policy.SOURCE_FILE_LIMIT)
+            calls.append(name)
+            item = SimpleNamespace(path=path, raw=raws[name], identity=(name, 1))
+            return change(item, name, calls) if change is not None else item
+        with (patch("tools.build_hia_json_preflight.current_sources", return_value=expected),
+              patch.object(policy.module, "source_paths", return_value=source_names),
+              patch.object(policy.module, "_read", side_effect=read)):
+            yield calls
+
+    def maximum_map(self, expected):
+        return policy.canonical({"schema": policy.SOURCE_MAP_SCHEMA, "files": {
+            name: {"bytes": policy.SOURCE_FILE_LIMIT, "sha256": value}
+            for name, value in expected.items()}})
+
+    def test_full_cold_roster_above_module_limit_retains_every_first_and_second_read(self):
+        self.assertEqual(policy.module.MAX_SOURCE_FILES, 2048)
+        expected, raws = self.fixture(policy.module.MAX_SOURCE_FILES + 4)
+        with self.sources(expected, raws) as calls:
+            raw, captures = policy.capture_sources()
+        self.assertEqual(calls, sorted(expected) + sorted(expected))
+        self.assertEqual([item.path.relative_to(policy.ROOT).as_posix() for item in captures],
+                         sorted(expected))
+        self.assertEqual(policy.module._decode(raw), {
+            "schema": policy.SOURCE_MAP_SCHEMA, "files": {
+                name: {"bytes": len(body), "sha256": policy.digest(body)}
+                for name, body in raws.items()}})
+        self.assertLessEqual(len(raw), len(self.maximum_map(expected)))
+        self.assertLessEqual(len(self.maximum_map(expected)), policy.LIMIT)
+
+    def test_module_roster_still_refuses_its_original_2049th_member(self):
+        self.assertEqual(policy.module.MAX_SOURCE_FILES, 2048)
+        names = tuple("module-%04d.py" % index for index in range(2049))
+        with (patch.object(policy.module, "SOURCE_DIRECTORIES", ()),
+              patch.object(policy.module, "SOURCE_EXTRA", names[:2048])):
+            self.assertEqual(policy.module.source_paths(), tuple(sorted(names[:2048])))
+        with (patch.object(policy.module, "SOURCE_DIRECTORIES", ()),
+              patch.object(policy.module, "SOURCE_EXTRA", names),
+              patch.object(policy.module, "_read", side_effect=AssertionError("premature source read"))):
+            with self.assertRaisesRegex(policy.SelfhostBuildRejected,
+                                        "current-module source inventory exceeds its original bound"):
+                policy.module.source_paths()
+
+    def test_capacity_boundary_is_maximum_wire_bytes_and_precedes_all_reads(self):
+        expected, raws = self.fixture()
+        bound = len(self.maximum_map(expected))
+        with patch.object(policy, "LIMIT", bound), self.sources(expected, raws) as calls:
+            raw, _captures = policy.capture_sources()
+        self.assertEqual(calls, sorted(expected) + sorted(expected))
+        self.assertLess(len(raw), bound - 1)
+        with patch.object(policy, "LIMIT", bound - 1), self.sources(expected, raws) as calls:
+            with self.assertRaisesRegex(policy.SelfhostBuildRejected,
+                                        "existing source-map byte bound"):
+                policy.capture_sources()
+        self.assertEqual(calls, [])
+
+    def test_small_count_with_oversized_names_cannot_evade_existing_map_limit(self):
+        expected, raws = self.fixture(1)
+        expected["x" * policy.LIMIT] = "0" * 64
+        self.assertLess(len(expected), policy.module.MAX_SOURCE_FILES)
+        with self.sources(expected, raws) as calls:
+            with self.assertRaisesRegex(policy.SelfhostBuildRejected,
+                                        "existing source-map byte bound"):
+                policy.capture_sources()
+        self.assertEqual(calls, [])
+
+    def test_empty_wrong_shape_missing_module_and_missing_core_refuse_before_reads(self):
+        expected, raws = self.fixture()
+        missing_core = {name: value for name, value in expected.items()
+                        if name != policy.CORE_SOURCE}
+        cases = [(None, ()), (False, ()), ([], ()), ({}, ()),
+                 (expected, (policy.CORE_SOURCE, "unrecorded-module.py")),
+                 (missing_core, ())]
+        for selected, names in cases:
+            with self.subTest(selected=selected, names=names), self.sources(
+                    selected, raws, names=names) as calls:
+                with self.assertRaisesRegex(policy.SelfhostBuildRejected,
+                                            "complete current compiler and Core source inventory"):
+                    policy.capture_sources()
+            self.assertEqual(calls, [])
+
+    def test_first_read_hash_and_second_read_original_identity_remain_required(self):
+        expected, raws = self.fixture()
+        changed = dict(raws)
+        first = sorted(expected)[0]
+        changed[first] = changed[first] + b"changed"
+        with self.sources(expected, changed) as calls:
+            with self.assertRaisesRegex(policy.SelfhostBuildRejected,
+                                        "current composition source differs"):
+                policy.capture_sources()
+        self.assertEqual(calls, [first])
+        last = sorted(expected)[-1]
+        def replace_identity(item, name, calls):
+            if name == last and len(calls) == 2 * len(expected):
+                return SimpleNamespace(path=item.path, raw=item.raw, identity=(name, 2))
+            return item
+        with self.sources(expected, raws, change=replace_identity) as calls:
+            with self.assertRaisesRegex(policy.SelfhostBuildRejected,
+                                        "composition source changed during capture"):
+                policy.capture_sources()
+        self.assertEqual(calls, sorted(expected) + sorted(expected))
+
+    def test_rehashed_different_core_still_refuses_original_owner_pin(self):
+        expected, raws = self.fixture()
+        raws[policy.CORE_SOURCE] += b"\n"
+        expected[policy.CORE_SOURCE] = policy.digest(raws[policy.CORE_SOURCE])
+        with self.sources(expected, raws) as calls:
+            with self.assertRaisesRegex(policy.SelfhostBuildRejected,
+                                        "existing v9-capable Core owner source"):
+                policy.capture_sources()
+        self.assertEqual(calls, sorted(expected))
+
+    def test_actual_validated_cold_inventory_fits_without_dropping_any_source(self):
+        from tools.build_hia_json_preflight import current_sources
+        expected = current_sources()
+        self.assertIs(type(expected), dict)
+        self.assertTrue(expected)
+        self.assertLessEqual(set(policy.module.source_paths()), set(expected))
+        self.assertIn(policy.CORE_SOURCE, expected)
+        self.assertEqual(expected[policy.CORE_SOURCE], policy.CORE_SOURCE_SHA)
+        self.assertLessEqual(len(self.maximum_map(expected)), policy.LIMIT)
+        self.assertEqual((policy.LIMIT, policy.SOURCE_FILE_LIMIT, policy.module.MAX_SOURCE_FILES),
+                         (1 << 20, 4 << 20, 2048))
 
 
 if __name__ == '__main__':

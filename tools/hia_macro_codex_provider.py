@@ -196,8 +196,12 @@ class CodexMacroProvider:
             "-c", "log_dir=" + json.dumps(str(output / "logs")),
             "-c", "model_reasoning_effort=" + json.dumps(self.reasoning_effort), "-m", self.model, "-"]
         events = MacroEvents(self.warnings)
+        prompt = prompt_bytes(request)
+        # An exception after dispatch must not authorize a later cell while
+        # original process, stream or usage observations remain unsettled.
+        self.blocked_reason = "not_attempted_after_unsettled_provider_receipts"
         process = run_owned(command, output / "cwd", output / "transport",
-            input_bytes=prompt_bytes(request), wall_seconds=remaining_wall_ns / 1_000_000_000, on_line=events.line)
+            input_bytes=prompt, wall_seconds=remaining_wall_ns / 1_000_000_000, on_line=events.line)
         raw = {name: _read_regular(output / "transport" / name,
             maximum=16 * 1024 * 1024 if name == "stdout.raw" else 4 * 1024 * 1024)
             for name in ("stdin.raw", "stdout.raw", "stderr.raw")}
@@ -215,10 +219,20 @@ class CodexMacroProvider:
         elif result["cli_identity_after"] != self.cli_identity:
             self.blocked_reason = "not_attempted_after_cli_identity_change"
             result["reason"] = self.blocked_reason
-        elif process.get("status") == "exited" and parsed["stream_valid"]:
+        elif (process.get("status") == "exited" and process.get("returncode") == 0
+                and parsed["stream_valid"] and parsed["charged_model_tokens"] > 0):
             result["status"] = ("completed" if parsed["charged_model_tokens"] <= remaining_tokens
                 and process["wall_ns"] <= remaining_wall_ns else "over_budget")
             result["strong_ordinary_advice_observed"] = result["status"] == "completed"
+            if result["status"] == "completed":
+                self.blocked_reason = None
+            else:
+                self.blocked_reason = "not_attempted_after_original_provider_budget_overrun"
+                result["reason"] = self.blocked_reason
+        else:
+            self.blocked_reason = ("not_attempted_after_unknown_provider_usage"
+                if parsed["usage"] is None else "not_attempted_after_invalid_provider_receipt")
+            result["reason"] = self.blocked_reason
         return result
 
 

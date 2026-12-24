@@ -183,7 +183,7 @@ tool('hia_inspect',
      obj({'program': ARTIFACT, 'view_artifact': ARTIFACT,
           'query_artifact': nullable(ARTIFACT), 'next_cursor': nullable(text(512))}), True)
 
-IMPORT = obj({'kind': {'const': 'import'}, 'format': enum(*assembly_input_formats(), 'core-json', 'core-workspace-json.v1'),
+IMPORT = obj({'kind': {'const': 'import'}, 'format': enum(*assembly_input_formats(), 'core-json', 'core-workspace-json.v1', 'hia-asm-workspace.v1'),
               'source': ARTIFACT})
 PATCH = obj({'kind': {'const': 'patch'}, 'base_program': ARTIFACT,
              'patch_schema': enum('hepta.hia.patch.v1', 'hepta.hia.patch.v2'),
@@ -193,12 +193,12 @@ tool('hia_candidate',
      'Create an isolated candidate by importing source or applying an exact-base structured Core '
      'patch from a retained artifact. Existing HIA patch schemas define permitted edits and '
      'interface policy. Recheck the whole resulting Core. Success means admission only; it does '
-     'not prove equivalence, execute native code, or adopt the candidate. Reuse a request key '
+     'not prove equivalence, execute the generated target, or adopt the candidate. Reuse a request key '
      'only with identical arguments. An explicitly selected Typed workspace producer accepts '
      'only core-workspace-json.v1 imports. It retains the original workspace separately from '
      'canonical Core, binds the compile-only context entry and actual installed three-owner '
-     'identity, and invokes no module-object or linker entry during admission. Other producers '
-     'reject that format; patches do not carry authority to replace this binding.',
+     'identity, and invokes no module-object or linker entry during admission. Producers without '
+     'an explicit workspace profile reject that format; patches do not carry authority to replace this binding.',
      obj(common(request_key=IDENT, change={'oneOf': [IMPORT, PATCH]})),
      obj({'candidate': ARTIFACT, 'base_program': nullable(ARTIFACT),
           'diagnostics': ARTIFACT, 'core_admitted': {'const': True},
@@ -617,6 +617,43 @@ for name in ('hia_verify', 'hia_emit'):
     result['allOf'] = [{'if': {'required': [COMPLETE_PIPELINE_SOURCE_FIELD]},
                        'then': selected, 'else': original}]
 
+# The installed Word64 route is a separate explicit result domain. Preserve the
+# complete previous schemas as the exact else branches; no caller selects it.
+WORD64_WORKSPACE_PROFILE = 'installed-module-m3-word64-workspace-elf-v1'
+WORD64_WORKSPACE_FIELD = 'word64_workspace_profile'
+for name in ('hia_verify', 'hia_emit'):
+    selected_tool = next(item for item in tools if item['name'] == name)
+    result = selected_tool['outputSchema']['properties']['result']
+    original = copy.deepcopy(result)
+    result['properties'][WORD64_WORKSPACE_FIELD] = {'const': WORD64_WORKSPACE_PROFILE}
+    selected = {
+        'required': [WORD64_WORKSPACE_FIELD, 'target_triple', 'object_format'],
+        'properties': {'target_triple': {'const': 'x86_64-unknown-linux-gnu'},
+                       'object_format': {'const': 'elf'}},
+        'not': {'anyOf': [{'required': [field]} for field in (
+            'hosted_scalar_object_profile', 'hosted_scalar_object_owner_profile',
+            'hosted_scalar_object_proof_profile', 'selfhost_delivery_profile',
+            'typed_scalar_workspace_profile', 'complete_pipeline_source_profile')]},
+    }
+    if name == 'hia_verify':
+        selected['properties'].update({
+            'subject': CORE_SUBJECT,
+            'checks': {'maxItems': 1, 'items': {'properties': {
+                'claim': {'const': 'core_admission'},
+                'subject': {'properties': {'kind': {'const': 'core'},
+                                          'base_program': {'const': None},
+                                          'base_core_sha256': {'const': None}}},
+                'checker': {'properties': {'method': {'const': 'core_admission'}}}}}},
+        })
+    else:
+        result['properties']['codegen_backend']['enum'].append('hia-native-installed-m3-word64-workspace')
+        selected['properties'].update({
+            'codegen_backend': {'const': 'hia-native-installed-m3-word64-workspace'},
+            'linker_used': {'const': True},
+        })
+    result['allOf'] = [{'if': {'required': [WORD64_WORKSPACE_FIELD]},
+                       'then': selected, 'else': original}]
+
 _PIPELINE_SOURCE_DESCRIPTIONS = {
     'hia_candidate': ' A separate operator-pinned complete-pipeline source profile imports primitive-v8 core-json only and retains one closed workspace with the exact source, cold report, pipeline manifest and executable originals. No tool argument selects these paths or grants execution authority.',
     'hia_verify': ' The complete-pipeline source object profile supports only Core admission with a core subject and no base. This performs no native entry and proves no machine refinement.',
@@ -624,6 +661,9 @@ _PIPELINE_SOURCE_DESCRIPTIONS = {
 }
 for name, suffix in _PIPELINE_SOURCE_DESCRIPTIONS.items():
     next(item for item in tools if item['name'] == name)['description'] += suffix
+
+next(item for item in tools if item['name'] == 'hia_candidate')['description'] += (
+    " The separately selected installed-module-m3-word64-workspace-elf-v1 profile accepts core-workspace-json.v1 or hia-asm-workspace.v1 imports only. hia-asm-workspace.v1 names one hepta.hia.assembly-workspace-source.v1 artifact with explicit v1/v2 module text, imports and exports. The original artifact hash remains bound to the complete uploaded bytes; a separate derived workspace records the actual installed assembly frontend and positions. This route runs its installed assembly and graph compiler entries inside the existing bounded owner; it never executes the generated target. Candidate replay, Core verification and emission recheck that source-to-workspace relation. Other producer profiles reject this assembly workspace format; no tool argument selects an image, manifest, owner or budget.")
 
 catalog = {
     'schema': 'hepta.hia.agent-native-tool-catalog.v1',
@@ -1043,6 +1083,15 @@ validate_case('hia_candidate', 'inputSchema', typed_import, True, 'candidate.typ
 bad = copy.deepcopy(typed_import)
 bad['change']['typed_scalar_workspace_graph_manifest'] = '/caller/cannot/select'
 validate_case('hia_candidate', 'inputSchema', bad, False, 'candidate.typed_reject_caller_owner')
+assembly_workspace_import = copy.deepcopy(samples['hia_candidate'])
+assembly_workspace_import['change'] = {'kind': 'import', 'format': 'hia-asm-workspace.v1', 'source': ref}
+validate_case('hia_candidate', 'inputSchema', assembly_workspace_import, True,
+              'candidate.installed_assembly_workspace_shape')
+for field in ('manifest', 'image', 'owner', 'budget', 'target', 'modules'):
+    bad = copy.deepcopy(assembly_workspace_import)
+    bad['change'][field] = '/caller/cannot/select'
+    validate_case('hia_candidate', 'inputSchema', bad, False,
+                  'candidate.assembly_workspace_reject_inline_' + field)
 typed_emit_request = copy.deepcopy(samples['hia_emit'])
 typed_emit_request['output_kind'] = 'executable'
 validate_case('hia_emit', 'inputSchema', typed_emit_request, True, 'emit.typed_executable_request_shape')
@@ -1237,6 +1286,66 @@ for field in ('complete_pipeline_source_profile', 'complete_pipeline_source_root
     bad = copy.deepcopy(samples['hia_emit'])
     bad[field] = '/caller/cannot/select'
     validate_case('hia_emit', 'inputSchema', bad, False, 'emit.pipeline_reject_caller_' + field)
+
+# The installed Word64 result is explicit and separate from every old profile.
+word64_core = copy.deepcopy(scoped_response)
+word64_core['result'].update(
+    word64_workspace_profile=WORD64_WORKSPACE_PROFILE,
+    target_triple='x86_64-unknown-linux-gnu', object_format='elf')
+word64_emit = copy.deepcopy(completed)
+word64_emit['result'].update(
+    word64_workspace_profile=WORD64_WORKSPACE_PROFILE,
+    target_triple='x86_64-unknown-linux-gnu', object_format='elf',
+    codegen_backend='hia-native-installed-m3-word64-workspace', linker_used=True)
+for name, response in (('hia_verify', word64_core), ('hia_emit', word64_emit)):
+    validate_case(name, 'outputSchema', response, True, name + '.word64_complete_shape')
+    for key in (WORD64_WORKSPACE_FIELD, 'target_triple', 'object_format'):
+        bad = copy.deepcopy(response)
+        del bad['result'][key]
+        validate_case(name, 'outputSchema', bad, False, name + '.word64_require_' + key)
+    for key, value in (
+            (WORD64_WORKSPACE_FIELD, 'unissued-profile'),
+            (WORD64_WORKSPACE_FIELD, None),
+            ('target_triple', 'aarch64-linux-android'), ('target_triple', True),
+            ('object_format', 'ELF64'), ('object_format', None),
+            ('hosted_scalar_object_profile', HOSTED_MACOS),
+            ('hosted_scalar_object_owner_profile', ARM_NATIVE_OWNER),
+            ('hosted_scalar_object_proof_profile', ARM_OBJECT_PROOF),
+            ('selfhost_delivery_profile', 'selfhost-scalar-shared-v1'),
+            ('typed_scalar_workspace_profile', TYPED_WORKSPACE_PROFILE),
+            ('complete_pipeline_source_profile', COMPLETE_PIPELINE_SOURCE_PROFILE)):
+        bad = copy.deepcopy(response)
+        bad['result'][key] = value
+        validate_case(name, 'outputSchema', bad, False, name + '.word64_reject_' + key + '_' + str(value))
+    bad = copy.deepcopy(samples[name])
+    bad[WORD64_WORKSPACE_FIELD] = WORD64_WORKSPACE_PROFILE
+    validate_case(name, 'inputSchema', bad, False, name + '.word64_reject_caller_profile')
+for key, value in (
+        ('codegen_backend', 'hia-direct'), ('codegen_backend', 'hia-selfhost'),
+        ('codegen_backend', 'hia-native-typed-modules'), ('linker_used', False),
+        ('native_execution_observed', True), ('adopted', True),
+        ('llvm_codegen_used', True), ('external_assembler_used', True)):
+    bad = copy.deepcopy(word64_emit)
+    bad['result'][key] = value
+    validate_case('hia_emit', 'outputSchema', bad, False, 'emit.word64_reject_' + key + '_' + str(value))
+for claim in ('behavior_equivalence', 'lowering_refinement', 'encoding_check'):
+    bad = copy.deepcopy(word64_core)
+    bad['result']['checks'][0]['claim'] = claim
+    validate_case('hia_verify', 'outputSchema', bad, False, 'verify.word64_reject_' + claim)
+bad = copy.deepcopy(word64_core)
+bad['result']['checks'].append(copy.deepcopy(bad['result']['checks'][0]))
+validate_case('hia_verify', 'outputSchema', bad, False, 'verify.word64_one_core_check')
+bad = copy.deepcopy(word64_core)
+bad['result']['subject'] = {'kind': 'native_artifact', 'backend_profile': profile,
+                            'native_artifact': ref, 'build_receipt': ref}
+validate_case('hia_verify', 'outputSchema', bad, False, 'verify.word64_core_subject_only')
+for field, value in (('base_program', ref), ('base_core_sha256', 'a' * 64)):
+    bad = copy.deepcopy(word64_core)
+    bad['result']['checks'][0]['subject'][field] = value
+    validate_case('hia_verify', 'outputSchema', bad, False, 'verify.word64_no_' + field)
+bad = copy.deepcopy(word64_core)
+bad['result']['checks'][0]['checker']['method'] = 'independent_selfhost_scalar_shared_validation'
+validate_case('hia_verify', 'outputSchema', bad, False, 'verify.word64_core_checker_only')
 
 # Execution selection remains administrator configuration. Response profiles
 # cannot claim both independently selected execution modes at once.

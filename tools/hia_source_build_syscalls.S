@@ -6,6 +6,9 @@
 .intel_syntax noprefix
 .text
 .global _start, policy_initial_hole, policy_hole, compiler_hole, packer_hole
+.ifdef HIA_SOURCE_V2
+.global assembly_hole
+.endif
 
 _start:
  mov r15,rsp
@@ -100,14 +103,57 @@ next_action:
  je publish
  jmp policy_exit
 compile_source:
- /* Match a fresh zero-filled compiler workspace for every source. */
- lea rdi,[rbp+COMPWORK]
- mov ecx,COMPILER_WORK_BYTES/8
+.ifdef HIA_SOURCE_V2
+ /* The explicit v2 image owns expansion; the original bundle stays read-only.
+  * FRAME is not a pack input during compilation. Its first MiB and the
+  * unused ARGS+512..639 range are within the unchanged original mapping. */
+ lea rdi,[rbp+FRAME]
+ mov esi,IMAGE_LIMIT
+ mov edx,3
+ mov eax,10
+ syscall
+ test rax,rax
+ js io_exit
+ lea rdi,[rbp+ARGS+512]
+ mov ecx,16
  xor eax,eax
  rep stosq
  mov rdi,[rbp+WORK+56]
  add rdi,r12
  mov rsi,[rbp+WORK+64]
+ lea rdx,[rbp+FRAME]
+ mov ecx,IMAGE_LIMIT
+ lea r8,[rbp+ARGS+512]
+ mov r9d,128
+ .byte 0xe8
+assembly_hole: .long 0
+ /* Check all return bits before a syscall can overwrite the status. */
+ test rax,rax
+ jz assembly_refusal
+ cmp rax,IMAGE_LIMIT
+ ja assembly_refusal
+ mov r14,rax
+ lea rdi,[rbp+FRAME]
+ mov esi,IMAGE_LIMIT
+ mov edx,1
+ mov eax,10
+ syscall
+ test rax,rax
+ js io_exit
+.endif
+ /* Match a fresh zero-filled compiler workspace for every source. */
+ lea rdi,[rbp+COMPWORK]
+ mov ecx,COMPILER_WORK_BYTES/8
+ xor eax,eax
+ rep stosq
+.ifdef HIA_SOURCE_V2
+ lea rdi,[rbp+FRAME]
+ mov rsi,r14
+.else
+ mov rdi,[rbp+WORK+56]
+ add rdi,r12
+ mov rsi,[rbp+WORK+64]
+.endif
  lea rdx,[rbp+WORK+IMAGE_AT]
  mov ecx,IMAGE_LIMIT
  lea r8,[rbp+COMPWORK]
@@ -121,6 +167,16 @@ compiler_hole: .long 0
  jnz policy_exit
  jmp next_action
 pack_images:
+.ifdef HIA_SOURCE_V2
+ /* A source/image pack may follow compilation in the same process. */
+ lea rdi,[rbp+FRAME]
+ mov esi,IMAGE_LIMIT
+ mov edx,3
+ mov eax,10
+ syscall
+ test rax,rax
+ js io_exit
+.endif
  mov QWORD PTR [rbp+WORK],4
  mov rdi,r12
  mov rsi,r13
@@ -185,6 +241,11 @@ policy_hole: .long 0
 success:
  xor edi,edi
  jmp exit
+.ifdef HIA_SOURCE_V2
+assembly_refusal:
+ mov eax,18
+ jmp policy_exit
+.endif
 policy_exit:
  mov edi,eax
  jmp exit

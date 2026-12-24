@@ -1,6 +1,7 @@
 """Independent parser parity and actual native execution of the assembly frontend."""
 from __future__ import annotations
 from contextlib import contextmanager
+from dataclasses import replace as _workspace_replace
 import ctypes
 from hashlib import sha256
 import json
@@ -15,11 +16,12 @@ from hepta.hia_agent_assembly import (HIAAssemblyRejected, _parse_assembly_docum
                                      _render_assembly_document,
                                      assemble_program, assemble_program_with_map,
                                      diagnose_assembly, render_assembly)
-from hepta.hia_assembly_core_native import NativeAssemblyCoreFrontend
+from hepta.hia_assembly_core_native import NativeAssemblyCoreFrontend, installed_frontend
+from tests import test_hia_assembly_workspace_native as _workspace_controls
 from hepta.hia_program import HIAProgramRejected, verify_program
 from tools.generate_hia_assembly_core_frontend import SOURCE_PATH, document
 from tools.qualify_hia_selfhost import build_seed, compile_stage, _require_native_loader_host
-from tests.test_hia_assembly_v2 import SOURCE as V2
+from tests.test_hia_assembly_v2 import SOURCE as V2, function_header_whitespace_cases
 from tests.test_hia_agent_assembly import SOURCE as V1, v6
 from tests.test_hia_program import arithmetic, joined_loan_program, resource_program
 
@@ -107,6 +109,31 @@ class AssemblyCoreNativeTests(unittest.TestCase):
                         verify_program(actual)
                 else:
                     self.assertEqual(verify_program(actual).canonical_bytes, expected.canonical_bytes)
+
+        cases = list(function_header_whitespace_cases())
+        expected = {}
+        for label, raw, accepted, _ in cases:
+            if accepted:
+                with self.subTest(function_header=label):
+                    expected[label] = assemble_program(raw).canonical_bytes
+                    actual = self.assert_same(raw)
+                    self.assertEqual(verify_program(actual).canonical_bytes, expected[label])
+        with self.selected(), patch('hepta.hia_agent_assembly._parse_assembly_document',
+                side_effect=AssertionError('host parser entered native function-header admission')):
+            for label, raw, accepted, _ in cases:
+                with self.subTest(function_header=label):
+                    if accepted:
+                        core, mapping = assemble_program_with_map(raw)
+                        self.assertEqual(core.canonical_bytes, expected[label])
+                        self.assertEqual(mapping['source_sha256'], sha256(raw).hexdigest())
+                    else:
+                        for parser in (self.frontend.render, assemble_program):
+                            with self.subTest(parser=parser.__name__):
+                                with self.assertRaises(HIAAssemblyRejected) as refused:
+                                    parser(raw)
+                                self.assertEqual(refused.exception.code, 'E_HIA_ASSEMBLY')
+                                self.assertEqual(refused.exception.phase, 'syntax')
+                                self.assertEqual(refused.exception.line, 3)
 
     def test_borrow_move_effects_cfg_and_semantic_refusals_remain_core_owned(self):
         for source in (render_assembly(v6(arithmetic('int.add.checked','u8'))),
@@ -385,6 +412,80 @@ class AssemblyCoreNativeTests(unittest.TestCase):
                 patch.object(NativeAssemblyCoreFrontend, 'render_with_positions', changed):
             with self.assertRaisesRegex(ValueError, 'selection changed'):
                 assemble_program(V2)
+
+
+    def _workspace_representation(self, inputs):
+        # Use this class's existing current-cold image and manifest fixture.
+        # No extra compiler build, default selection or environment patch.
+        with self.selected() as (_root, manifest):
+            frontend = installed_frontend(str(manifest))
+            producer = _workspace_controls.producer_identity(frontend)
+            with _workspace_controls.forbidden_implicit_paths():
+                result = _workspace_controls.represent(
+                    frontend, inputs, expected_producer=producer)
+        return result, producer
+
+    def test_workspace_actual_native_v2_complete_two_module_representation(self):
+        result, producer = self._workspace_representation(_workspace_controls.modules())
+        self.assertEqual(json.loads(result.workspace), _workspace_controls.WORKSPACE)
+        self.assertEqual([row.submitted.source for row in result.modules],
+                         [_workspace_controls.APP, _workspace_controls.WORD])
+        for row in result.modules:
+            self.assertEqual(row.producer_before, producer)
+            self.assertEqual(row.producer_after, producer)
+            self.assertGreater(row.position_records, 1)
+            self.assertEqual(len(row.positions), 128 * row.position_records)
+        manifest = json.loads(result.manifest_json)
+        self.assertEqual(manifest['representation_invocations_returned'], 2)
+        self.assertFalse(manifest['claims']['native_graph_resolution_performed'])
+        self.assertFalse(manifest['claims']['whole_Core_admission_checked'])
+
+    def test_workspace_actual_native_v1_v2_CRLF_preserve_Core_and_originals(self):
+        inputs = _workspace_controls.modules()
+        v2, _ = self._workspace_representation(inputs)
+        explicit = 'block start(source:readbuf,target:mutbuf,result:mutbuf)'
+        app = _workspace_controls.APP.decode().replace('hia-asm.v2', 'hia-asm.v1')
+        app = app.replace('block start(*)', explicit)
+        app = app.replace('copied:u32 = call copy_word(source,target,result)',
+                          'copied:u32 = call(source,target,result) {"function":"copy_word"}')
+        word = _workspace_controls.WORD.decode().replace('hia-asm.v2', 'hia-asm.v1')
+        word = word.replace('block start(*)', explicit)
+        word = word.replace('zero:usize = const 0', 'zero:usize = const() {"value":0}')
+        word = word.replace('copied:u32 = const 8', 'copied:u32 = const() {"value":8}')
+        v1_inputs = (_workspace_replace(inputs[0], source_format='hia-asm.v1', source=app.encode()),
+                     _workspace_replace(inputs[1], source_format='hia-asm.v1', source=word.encode()))
+        v1, _ = self._workspace_representation(v1_inputs)
+        crlf_inputs = tuple(_workspace_replace(row, source=row.source.replace(b'\n', b'\r\n'))
+                            for row in inputs)
+        crlf, _ = self._workspace_representation(crlf_inputs)
+        self.assertEqual(v1.workspace, v2.workspace)
+        self.assertEqual(crlf.workspace, v2.workspace)
+        self.assertEqual(v1.modules[0].submitted.source, app.encode())
+        self.assertEqual(crlf.modules[0].submitted.source, crlf_inputs[0].source)
+        self.assertNotEqual(v1.modules[0].positions, v2.modules[0].positions)
+
+    def test_workspace_actual_native_return_loans_retained_and_refused(self):
+        inputs = _workspace_controls.modules()
+        source = inputs[0].source.replace(
+            b'entry(start)\n', b'entry(start) return_loans([null])\n')
+        inputs = (_workspace_replace(inputs[0], source=source), inputs[1])
+        with self.assertRaises(_workspace_controls.AssemblyWorkspaceRejected) as caught:
+            self._workspace_representation(inputs)
+        error = caught.exception
+        self.assertEqual(error.code, 'E_HIA_ASSEMBLY_WORKSPACE_LOANS')
+        self.assertEqual(len(error.captures), 1)
+        self.assertEqual(error.captures[0].submitted.source, source)
+        self.assertIn('return_loans', json.loads(error.captures[0].core)['functions'][0])
+
+    def test_workspace_actual_native_syntax_refusal_has_no_fallback(self):
+        inputs = _workspace_controls.modules()
+        source = inputs[0].source.replace(b'copied:u32 = call', b'copied = call')
+        inputs = (_workspace_replace(inputs[0], source=source), inputs[1])
+        with self.assertRaises(_workspace_controls.AssemblyWorkspaceRejected) as caught:
+            self._workspace_representation(inputs)
+        self.assertEqual(len(caught.exception.captures), 1)
+        self.assertEqual(caught.exception.captures[0].submitted.source, source)
+        self.assertIsNone(caught.exception.captures[0].core)
 
 
 if __name__ == '__main__':

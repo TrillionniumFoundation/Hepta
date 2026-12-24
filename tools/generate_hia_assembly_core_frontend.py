@@ -213,6 +213,8 @@ def function(s:readbuf, o:mutbuf, w:mutbuf, start:u64, end:u64) -> u64:
     store_word(w, 88, close)
     store_word(w, 216, load_word(w, 216) + close - name)
     at = space(s, close + 1, end)
+    if at == end and at != close + 1:
+        return 4294967295
     if at != end:
         if at == close + 1 or matches(s, at, end, L_loans) == 0 or load_word(w, 128) < 56:
             return 4294967295

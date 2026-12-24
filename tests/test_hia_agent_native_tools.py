@@ -956,7 +956,19 @@ class NativeLifecycleTests(AgentToolCase):
             budget={"max_native_wall_ms": 1})
         started = time.monotonic()
         evaluation = self.session.evaluate(baseline, build, receipts=receipts)
-        self.assertLess(time.monotonic() - started, 5)
+        try:
+            self.assertLess(time.monotonic() - started, 5)
+        except AssertionError as failure:
+            # The sample above is final. Retention happens before tearDown and
+            # cannot turn a timing failure into success or replace its error.
+            retain = getattr(self, "_retain_native_timeout_failure", None)
+            if retain is not None:
+                try:
+                    retain(self, evaluation, failure)
+                except BaseException as diagnostic_error:
+                    failure.add_note("Failure diagnostic did not complete: "
+                                     + type(diagnostic_error).__name__)
+            raise
         self.assertEqual(evaluation["outcome"], "budget_exceeded")
         self.assertTrue(evaluation["report_complete"])
         self.assertTrue(evaluation["termination_confirmed"])

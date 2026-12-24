@@ -313,6 +313,124 @@ class FeedbackCampaignTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "duplicated"):
                 campaign.validate_build_ledger(duplicated, expected)
 
+    def test_calibration_failures_remain_complete_in_result_and_cannot_reach_selection(self):
+        for fault in ("execute", "close", "execute-and-close", "constructor", "interrupt"):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as directory:
+                protocol, registration, frozen = self.make_frozen_case(directory)
+                output = Path(directory) / "results"
+                transports, failures = [], []
+                original_calibrate = campaign.calibrate
+
+                def factory(*args, **kwargs):
+                    transport = ScriptedTransport(*args, **kwargs)
+                    transports.append(transport)
+                    if fault in ("execute", "execute-and-close"):
+                        transport.fail_command = "prepare"
+                    if fault in ("close", "execute-and-close"):
+                        transport.close_error = RuntimeError("calibration cleanup failed")
+                    if fault == "constructor":
+                        transport.fail_command = "init"
+                    if fault == "interrupt":
+                        def interrupt(command, response):
+                            if command["command"] == "run":
+                                raise KeyboardInterrupt("calibration interrupted")
+                            return response
+                        transport.transform = interrupt
+                    return transport
+
+                def observed_calibrate(*args, **kwargs):
+                    try:
+                        return original_calibrate(*args, **kwargs)
+                    except BaseException as error:
+                        failures.append(error)
+                        raise
+
+                with ExitStack() as stack:
+                    stack.enter_context(patch.object(campaign, "PROTOCOL", protocol))
+                    stack.enter_context(patch.object(campaign, "source_identity", return_value=frozen["source"]))
+                    stack.enter_context(patch.object(campaign, "LazyBackend", NoProcessBackend))
+                    stack.enter_context(patch.object(model, "wiring_probes", return_value={"all_passed": True}))
+                    stack.enter_context(patch.object(model, "degeneration_probe", return_value={"all_passed": True}))
+                    stack.enter_context(patch("experiments.hia_ndu_feedback_20261106.workload.JsonProcess",
+                                              side_effect=factory))
+                    calibration = stack.enter_context(patch.object(campaign, "calibrate",
+                                                                    side_effect=observed_calibrate))
+                    selection = stack.enter_context(patch.object(model, "select_fixed",
+                        side_effect=AssertionError("failed calibration reached selection")))
+                    episode = stack.enter_context(patch.object(campaign, "episode",
+                        side_effect=AssertionError("failed calibration reached an episode")))
+                    stack.enter_context(redirect_stdout(StringIO()))
+                    code = campaign.run(SimpleNamespace(registration=registration, output=output))
+                self.assertEqual(code, 1)
+                self.assertEqual(calibration.call_count, 1)
+                selection.assert_not_called()
+                episode.assert_not_called()
+                self.assertEqual(len(transports), 1)
+                self.assertEqual(transports[0].close_calls, 1)
+                self.assertEqual(len(failures), 1)
+                report = json.loads((output / "RESULT.json").read_text())
+                failure = report["offline_costs"]["calibration_failure"]
+                self.assertEqual(failure, failures[0].calibration_failure_receipt)
+                self.assertEqual(report["offline_costs"]["calibration_wall_ns"], failure["wall_ns"])
+                self.assertGreater(failure["wall_ns"], 0)
+                self.assertGreaterEqual(report["wall_before_report_ns"], failure["wall_ns"])
+                self.assertEqual(report["fatal_error"]["type"], type(failures[0]).__name__)
+                self.assertEqual(report["fatal_error"]["message"], str(failures[0]))
+                self.assertEqual(report["status"], "failed")
+                self.assertEqual(report["retained_episode_count"], 0)
+                self.assertGreater(report["planned_episode_count"], 0)
+                self.assertFalse(report["checks"]["all_planned_cells_retained"])
+                self.assertFalse(report["checks"]["independent_net_gain"])
+                self.assertTrue(report["no_go_for_advantage_claim"])
+                self.assertFalse(report["production_activation"])
+                self.assertFalse(report["full_lifecycle_cost_known"])
+                self.assertEqual(report["authority"], "DENY_ALL")
+                self.assertFalse((output / "CALIBRATION.json").exists())
+                self.assertFalse((output / "TRAINING.json").exists())
+                self.assertFalse((output / "PLANNED.json").exists())
+                self.assertEqual(json.loads(registration.read_text()), frozen)
+                self.assertTrue(report["checks"]["frozen_inputs_unchanged"])
+                attempt, = failure["worker_attempts"]
+                self.assertEqual(attempt["status"], "failed")
+                if fault == "close":
+                    self.assertEqual(failure["failure_phase"], "cleanup")
+                    self.assertEqual(len(failure["rows"]), 2 * frozen["protocol"]["calibration_samples"])
+                    self.assertTrue(all(row["status"] == "success" for row in attempt["rows"]))
+                elif fault == "constructor":
+                    self.assertEqual(failure["failure_phase"], "worker-construction")
+                    self.assertIsNone(attempt["startup_ns"])
+                    self.assertIsNone(attempt["close_receipt"])
+                else:
+                    self.assertEqual(failure["failure_phase"], "execute")
+                    self.assertEqual(attempt["rows"][-1]["status"], "failed")
+                if fault == "execute-and-close":
+                    self.assertEqual(failure["error_chain"][0]["type"], "DynamicError")
+                    self.assertEqual(attempt["cleanup_error"][0]["type"], "RuntimeError")
+                    self.assertIn("calibration cleanup failed", attempt["close_receipt"]["error"])
+
+    def test_uninstrumented_calibration_error_does_not_invent_a_zero_cost_receipt(self):
+        with tempfile.TemporaryDirectory() as directory:
+            protocol, registration, frozen = self.make_frozen_case(directory)
+            output = Path(directory) / "results"
+            with ExitStack() as stack:
+                stack.enter_context(patch.object(campaign, "PROTOCOL", protocol))
+                stack.enter_context(patch.object(campaign, "source_identity", return_value=frozen["source"]))
+                stack.enter_context(patch.object(campaign, "LazyBackend", NoProcessBackend))
+                stack.enter_context(patch.object(model, "wiring_probes", return_value={"all_passed": True}))
+                stack.enter_context(patch.object(model, "degeneration_probe", return_value={"all_passed": True}))
+                calibration = stack.enter_context(patch.object(campaign, "calibrate",
+                    side_effect=RuntimeError("no calibration receipt available")))
+                stack.enter_context(redirect_stdout(StringIO()))
+                self.assertEqual(campaign.run(SimpleNamespace(registration=registration, output=output)), 1)
+            self.assertEqual(calibration.call_count, 1)
+            report = json.loads((output / "RESULT.json").read_text())
+            self.assertEqual(report["fatal_error"]["message"], "no calibration receipt available")
+            self.assertNotIn("calibration_wall_ns", report["offline_costs"])
+            self.assertNotIn("calibration_failure", report["offline_costs"])
+            self.assertGreater(report["wall_before_report_ns"], 0)
+            self.assertFalse(report["checks"]["independent_net_gain"])
+            self.assertTrue(report["no_go_for_advantage_claim"])
+
 
 if __name__ == "__main__":
     unittest.main()

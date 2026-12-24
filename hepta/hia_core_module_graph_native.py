@@ -13,7 +13,7 @@ from pathlib import Path
 import struct
 from .hia_json_preflight_native import NativeHiaJsonImage, _installed_json_image
 from .hia_program import verify_program
-from .hia_program_tools import bounded_json_wire, decode_json
+from .hia_program_tools import bounded_json_wire, decode_json, decode_json_reference
 from .hia_schema import PRIMITIVE_SCHEMAS
 
 from .hia_json_preflight_native import _source_resource_path
@@ -31,14 +31,27 @@ def encode_workspace(value):
     return _encode_workspace(value)
 
 
-def _encode_workspace(value, *, function_origins=None):
+def encode_workspace_reference(raw):
+    """Explicit immutable reference-JSON fact transport, without native calls.
+
+    This is framing only. The same existing fact inventory is produced; native
+    graph resolution and whole-Core admission remain separate required stages.
+    """
+    if type(raw) is not bytes:
+        raise CoreModuleRejected("reference workspace requires immutable bytes")
+    return _encode_workspace(raw, reference_json=True)
+
+
+def _encode_workspace(value, *, function_origins=None, reference_json=False):
+    if type(reference_json) is not bool or (reference_json and type(value) is not bytes):
+        raise CoreModuleRejected('explicit reference workspace requires immutable bytes')
     # Capture a bounded immutable JSON value once, before traversing caller data.
     if type(value) in (str, bytes) and len(value) > MAX_BYTES:
         raise CoreModuleRejected('Core workspace exceeds 8 MiB')
     raw = value.encode() if type(value) is str else value if type(value) is bytes else bounded_json_wire(value, MAX_BYTES)
     if len(raw) > MAX_BYTES:
         raise CoreModuleRejected('Core workspace exceeds 8 MiB')
-    doc = decode_json(raw)
+    doc = decode_json_reference(raw) if reference_json else decode_json(raw)
     keys(doc, ('schema', 'entry', 'modules'))
     if doc['schema'] != WORKSPACE_SCHEMA or type(doc['modules']) is not list or not 1 <= len(doc['modules']) <= 1024:
         raise CoreModuleRejected('outside Core workspace module profile')

@@ -134,13 +134,51 @@ class JournalSourceTests(unittest.TestCase):
         pipeline_nodes = [node for node in ast.walk(tree) if isinstance(node, ast.If)
                           and ast.dump(node, include_attributes=False) == pipeline_shape]
         self.assertEqual(len(pipeline_nodes), 1, 'exact selected completed pipeline replay required')
-        pipeline_imports = [node for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)
-                            and any(alias.name == 'replay' for alias in node.names)]
-        self.assertEqual(pipeline_imports, [pipeline_nodes[0].body[0]])
-        pipeline_names = [node for node in ast.walk(tree)
-                          if isinstance(node, ast.Name) and node.id == 'replay']
-        self.assertEqual(pipeline_names, [pipeline_nodes[0].body[1].value.func],
-                         'one unshadowed complete-pipeline replay call is required')
+        # Installed Word64 replay is another exact retained-data branch. Its
+        # selector comes from the service's installed selection, not a request.
+        # Keep both bridges local to the completed original response after the
+        # fresh identity check, and preserve the shared cached-response return.
+        word64_expected = ast.parse(
+            "if self.word64_workspace is not None and cached.get('status') == 'completed':\n"
+            "    from .hia_installed_word64_workspace_agent import replay\n"
+            "    replay(self, tool, cached['result'], arguments)\n").body[0]
+        word64_shape = ast.dump(word64_expected, include_attributes=False)
+        word64_nodes = [node for node in ast.walk(tree) if isinstance(node, ast.If)
+                        and ast.dump(node, include_attributes=False) == word64_shape]
+        self.assertEqual(len(word64_nodes), 1, 'exact selected completed Word64 replay required')
+        completed_shape = ast.dump(ast.parse(
+            "previous['state'] == 'completed'", mode='eval').body,
+            include_attributes=False)
+        completed_nodes = [node for node in ast.walk(tree) if isinstance(node, ast.If)
+                           and ast.dump(node.test, include_attributes=False) == completed_shape]
+        self.assertEqual(len(completed_nodes), 1, 'one completed original response branch required')
+        completed = completed_nodes[0]
+        prefix = ast.parse(
+            "cached = decode_data(previous['response'])\n"
+            "self._check_journal_replay_identity()\n").body
+        self.assertEqual([ast.dump(node, include_attributes=False) for node in completed.body[:2]],
+                         [ast.dump(node, include_attributes=False) for node in prefix],
+                         'decode the original response and check current identity before replay')
+        for branch in (word64_nodes[0], pipeline_nodes[0]):
+            self.assertIn(branch, completed.body, 'replay must remain in the completed original response')
+            self.assertGreater(completed.body.index(branch), 1,
+                               'replay must follow the current identity check')
+        self.assertEqual(ast.dump(completed.body[-1], include_attributes=False),
+                         ast.dump(ast.parse("return cached").body[0], include_attributes=False),
+                         'completed replay must return the original response without redispatch')
+        replay_imports = [node for node in ast.walk(tree)
+                          if isinstance(node, (ast.Import, ast.ImportFrom))
+                          and any(alias.name == 'replay' or alias.asname == 'replay'
+                                  or isinstance(node, ast.Import) and alias.asname is None
+                                     and alias.name.split('.')[0] == 'replay'
+                                  for alias in node.names)]
+        self.assertEqual(replay_imports, [word64_nodes[0].body[0], pipeline_nodes[0].body[0]],
+                         'only the two exact local retained-replay imports are permitted')
+        replay_names = [node for node in ast.walk(tree)
+                        if isinstance(node, ast.Name) and node.id == 'replay']
+        self.assertEqual(replay_names, [word64_nodes[0].body[1].value.func,
+                                       pipeline_nodes[0].body[1].value.func],
+                         'only the two exact unshadowed retained-replay calls are permitted')
         for node in ast.walk(tree):
             if node in receipt_fields or node is typed_receipt_field:
                 continue
@@ -254,6 +292,53 @@ class JournalSourceTests(unittest.TestCase):
             tree.body[0].body.append(statement)
             return ast.unparse(tree)
 
+        def replay_branch(tree, profile='word64'):
+            owner = {'word64': 'word64_workspace', 'pipeline': 'complete_pipeline_source'}[profile]
+            shape = ast.dump(ast.parse(
+                "self." + owner + " is not None and cached.get('status') == 'completed'",
+                mode='eval').body, include_attributes=False)
+            branches = [node for node in ast.walk(tree) if isinstance(node, ast.If)
+                        and ast.dump(node.test, include_attributes=False) == shape]
+            self.assertEqual(len(branches), 1)
+            return branches[0]
+
+        def changed_replay(kind, change):
+            tree = ast.parse(source)
+            branch = replay_branch(tree)
+            nodes = {'branch': branch, 'import': branch.body[0], 'call': branch.body[1].value}
+            change(nodes[kind])
+            return ast.unparse(tree)
+
+        def misplaced_replay(kind, location='outside', profile='word64'):
+            tree = ast.parse(source)
+            branch = replay_branch(tree, profile)
+            parents = [node for node in ast.walk(tree) if isinstance(node, ast.If)
+                       and branch in node.body]
+            self.assertEqual(len(parents), 1)
+            parent = parents[0]
+            if kind == 'branch':
+                statement = branch
+                parent.body.remove(branch)
+            else:
+                statement = branch.body.pop({'import': 0, 'call': 1}[kind])
+            if location == 'before-identity':
+                parent.body.insert(1, statement)
+            elif location == 'else':
+                parent.orelse.append(statement)
+            else:
+                tree.body[0].body.append(statement)
+            return ast.unparse(tree)
+
+        def changed_completed(change):
+            tree = ast.parse(source)
+            shape = ast.dump(ast.parse("previous['state'] == 'completed'", mode='eval').body,
+                             include_attributes=False)
+            branches = [node for node in ast.walk(tree) if isinstance(node, ast.If)
+                        and ast.dump(node.test, include_attributes=False) == shape]
+            self.assertEqual(len(branches), 1)
+            change(branches[0])
+            return ast.unparse(tree)
+
         controls = {
             'native-identifier': appended('native_owner = None'),
             'native-function': appended('call_with_native_journal()'),
@@ -317,6 +402,57 @@ class JournalSourceTests(unittest.TestCase):
                 'replay(self, tool, cached["result"], arguments)',
                 'replay(self, tool, arguments, cached["result"])'),
             'misplaced-pipeline-replay': appended("replay(self, tool, cached['result'], arguments)"),
+            'wrong-word64-replay-owner': changed_replay(
+                'branch', lambda node: setattr(node.test.values[0].left, 'attr', 'other_word64_workspace')),
+            'inverted-word64-selection': changed_replay(
+                'branch', lambda node: setattr(node.test.values[0], 'ops', [ast.Is()])),
+            'removed-word64-selection': changed_replay(
+                'branch', lambda node: setattr(node, 'test', node.test.values[1])),
+            'wrong-word64-completed-status': changed_replay(
+                'branch', lambda node: setattr(node.test.values[1].comparators[0], 'value', 'rejected')),
+            'wrong-word64-replay-import': changed_replay(
+                'import', lambda node: setattr(node, 'module', 'hia_agent_store')),
+            'absolute-word64-replay-import': changed_replay(
+                'import', lambda node: setattr(node, 'level', 0)),
+            'aliased-word64-replay-import': changed_replay(
+                'import', lambda node: setattr(node.names[0], 'asname', 'other_replay')),
+            'renamed-word64-replay-import': changed_replay(
+                'import', lambda node: setattr(node.names[0], 'name', 'other_replay')),
+            'wrong-word64-replay-callee': changed_replay(
+                'call', lambda node: setattr(node.func, 'id', 'other_replay')),
+            'wrong-word64-replay-arguments': changed_replay(
+                'call', lambda node: node.args.reverse()),
+            'extra-word64-replay-argument': changed_replay(
+                'call', lambda node: node.args.append(ast.Constant(value=None))),
+            'word64-replay-fresh-admission-keyword': changed_replay(
+                'call', lambda node: node.keywords.append(
+                    ast.keyword(arg='fresh_admission', value=ast.Constant(value=True)))),
+            'extra-word64-replay-statement': changed_replay(
+                'branch', lambda node: node.body.extend(ast.parse('self._other_replay()').body)),
+            'word64-replay-else': changed_replay(
+                'branch', lambda node: node.orelse.extend(ast.parse('return cached').body)),
+            'shadowed-replay-name': appended('replay = object()'),
+            'shadowed-replay-from-alias': appended('from .hia_agent_store import reject as replay'),
+            'shadowed-replay-import-alias': appended('import json as replay'),
+            'shadowed-replay-package': appended('import replay.other'),
+            'duplicate-word64-replay': appended(
+                "if self.word64_workspace is not None and cached.get('status') == 'completed':\n"
+                "    from .hia_installed_word64_workspace_agent import replay\n"
+                "    replay(self, tool, cached['result'], arguments)\n"),
+            'misplaced-word64-replay-import': misplaced_replay('import'),
+            'misplaced-word64-replay-call': misplaced_replay('call'),
+            'misplaced-word64-replay-branch': misplaced_replay('branch'),
+            'word64-replay-in-completed-else': misplaced_replay('branch', 'else'),
+            'word64-replay-before-identity': misplaced_replay('branch', 'before-identity'),
+            'missing-completed-identity-check': changed_completed(lambda node: node.body.pop(1)),
+            'wrong-cached-response-source': changed_completed(
+                lambda node: setattr(node.body[0].value.args[0].value, 'id', 'arguments')),
+            'missing-shared-cached-return': changed_completed(lambda node: node.body.pop()),
+            'wrong-shared-cached-return': changed_completed(
+                lambda node: setattr(node.body[-1].value, 'id', 'response')),
+            'misplaced-complete-pipeline-branch': misplaced_replay('branch', profile='pipeline'),
+            'complete-pipeline-before-identity': misplaced_replay(
+                'branch', 'before-identity', profile='pipeline'),
 
         }
         for name, changed in controls.items():

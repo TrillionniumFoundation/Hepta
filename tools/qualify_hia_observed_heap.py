@@ -227,7 +227,7 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
         endpoint_fact = retain_json(case / "call-return-endpoint-bridge.json", endpoint_manifest, retained)
         binding_fact = retain_json(case / "call-resource-binding-bridge.json", binding_manifest, retained)
         entry_fact = retain_json(case / "call-entry-prefix-bridge.json", entry_manifest, retained)
-        start = time.monotonic(); process = kernel_modules.check_case(path, append_audit=True); elapsed = time.monotonic() - start
+        start = time.monotonic(); process = kernel_modules.check_case(path, unit_bytes=640 * 1024, append_audit=True); elapsed = time.monotonic() - start
         process_fact = retain_json(case / "process.json", process, retained)
         require(not process["timed_out"],
                 lean_failure_message(process, "same-run physical heap replay exhausted its shared case/whole-gate deadline: " + label))

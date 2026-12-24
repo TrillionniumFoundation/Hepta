@@ -1,16 +1,16 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "28673df88e8a1af7403b68c200f6c39df3f63bc9b3b491e349db07326395be2f",
+  "catalog_sha256": "414b2a875662c30e7d85feba79a35049d4a5416c0e98f7bf06bc2048c430bb13",
   "document_sha256": "b455a8c2b09280cd5072794219177beb74f68ed4b14b6591e79ec5600c45838a",
-  "generator_sha256": "0b2f6038955188cf84b2aa095eb39f1bacc93ddfbf27e0a988ca5296f7d3f42d",
+  "generator_sha256": "b7da81c27b87a0b9cfd2c2f26660deb9b12fbb0fe5db5cf679e577db29c98fff",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
     "status": "not_run"
   },
   "tool_count": 12,
   "schema_count": 24,
-  "check_count": 359,
+  "check_count": 416,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -1173,6 +1173,41 @@
       "expected": "reject"
     },
     {
+      "case": "candidate.installed_assembly_workspace_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "candidate.assembly_workspace_reject_inline_manifest",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.assembly_workspace_reject_inline_image",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.assembly_workspace_reject_inline_owner",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.assembly_workspace_reject_inline_budget",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.assembly_workspace_reject_inline_target",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.assembly_workspace_reject_inline_modules",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
       "case": "emit.typed_executable_request_shape",
       "passed": true,
       "expected": "accept"
@@ -1739,6 +1774,256 @@
     },
     {
       "case": "emit.pipeline_reject_caller_complete_pipeline_source_cold_report_sha256",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.word64_complete_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_verify.word64_require_word64_workspace_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.word64_require_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.word64_require_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.word64_reject_word64_workspace_profile_unissued-profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.word64_reject_word64_workspace_profile_None",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.word64_reject_target_triple_aarch64-linux-android",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.word64_reject_target_triple_True",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.word64_reject_object_format_ELF64",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.word64_reject_object_format_None",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.word64_reject_hosted_scalar_object_profile_hepta.hia.program.macos-arm64-scalar-object-hosted.v1",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.word64_reject_hosted_scalar_object_owner_profile_hepta.hia.program.arm64-scalar-hia-lowering-object.v1",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.word64_reject_hosted_scalar_object_proof_profile_hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.word64_reject_selfhost_delivery_profile_selfhost-scalar-shared-v1",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.word64_reject_typed_scalar_workspace_profile_hepta.hia.agent.typed-scalar-workspace-elf.v1",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.word64_reject_complete_pipeline_source_profile_hepta.hia.agent.complete-pipeline-source-object.v1",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.word64_reject_caller_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.word64_complete_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_emit.word64_require_word64_workspace_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.word64_require_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.word64_require_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.word64_reject_word64_workspace_profile_unissued-profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.word64_reject_word64_workspace_profile_None",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.word64_reject_target_triple_aarch64-linux-android",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.word64_reject_target_triple_True",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.word64_reject_object_format_ELF64",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.word64_reject_object_format_None",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.word64_reject_hosted_scalar_object_profile_hepta.hia.program.macos-arm64-scalar-object-hosted.v1",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.word64_reject_hosted_scalar_object_owner_profile_hepta.hia.program.arm64-scalar-hia-lowering-object.v1",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.word64_reject_hosted_scalar_object_proof_profile_hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.word64_reject_selfhost_delivery_profile_selfhost-scalar-shared-v1",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.word64_reject_typed_scalar_workspace_profile_hepta.hia.agent.typed-scalar-workspace-elf.v1",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.word64_reject_complete_pipeline_source_profile_hepta.hia.agent.complete-pipeline-source-object.v1",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.word64_reject_caller_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.word64_reject_codegen_backend_hia-direct",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.word64_reject_codegen_backend_hia-selfhost",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.word64_reject_codegen_backend_hia-native-typed-modules",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.word64_reject_linker_used_False",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.word64_reject_native_execution_observed_True",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.word64_reject_adopted_True",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.word64_reject_llvm_codegen_used_True",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.word64_reject_external_assembler_used_True",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.word64_reject_behavior_equivalence",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.word64_reject_lowering_refinement",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.word64_reject_encoding_check",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.word64_one_core_check",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.word64_core_subject_only",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.word64_no_base_program",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.word64_no_base_core_sha256",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.word64_core_checker_only",
       "passed": true,
       "expected": "reject"
     },

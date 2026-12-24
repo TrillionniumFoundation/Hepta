@@ -514,7 +514,7 @@ class CompilerStdinCustodyTests(unittest.TestCase):
 
     def test_source_dispatch_reaches_object_custody_and_preserves_other_routes(self):
         actual = []
-        service = SimpleNamespace(complete_pipeline_source=None, typed_workspace=None, hosted_scalar=None,
+        service = SimpleNamespace(word64_workspace=None, complete_pipeline_source=None, typed_workspace=None, hosted_scalar=None,
             producer=object(), _selfhost_leaf=lambda: False, _selfhost_shared=lambda: False,
             _compile_selfhost=lambda *args, **kwargs: actual.append((args, kwargs)))
         service_method('_compile')(service, self.program, 'object', None, 20000, compiler_request=self.request)

@@ -440,12 +440,18 @@ def copy(s:readbuf, o:mutbuf, w:mutbuf, start:u64, end:u64) -> u64:
             append(o, w, byte(s, start))
             start = start + 1
         return 0
-    # Native v1 tokens use spaces. V2 permits TAB between tokens, but quoted
-    # bytes (including invalid raw controls) must retain their exact spelling.
+    # Native v1 tokens use spaces. V2 permits TAB between tokens. Only a
+    # complete JSON escape for a legal ASCII name character is normalized;
+    # other quoted bytes, including invalid raw controls, keep their spelling.
     quote = 0
     escape = 0
     while start < end:
         ch = byte(s, start)
+        if quote == 1 and escape == 0 and ch == 92:
+            decoded = word_escape(s, start, end)
+            if decoded != 0:
+                ch = decoded
+                start = start + 5
         if ch == 9 and quote == 0:
             append(o, w, 32)
         else:
@@ -486,9 +492,10 @@ def explicit_zero(s:readbuf, rhs:u64, end:u64) -> u64:
     if attr == close + 1 or attr == end or byte(s, attr) != 123:
         return 0
     key = space(s, attr + 1, end)
-    if matches(s, key, end, L_value_key) == 0:
+    key_end = quoted_word(s, key, end, L_value_word)
+    if key_end == 0:
         return 0
-    colon = space(s, key + 7, end)
+    colon = space(s, key_end, end)
     if colon == end or byte(s, colon) != 58:
         return 0
     value = space(s, colon + 1, end)
@@ -498,6 +505,66 @@ def explicit_zero(s:readbuf, rhs:u64, end:u64) -> u64:
     if tail + 1 != end or byte(s, tail) != 125:
         return 0
     return value
+
+def hex_digit(ch:u64) -> u64:
+    if ch >= 48 and ch <= 57:
+        return ch - 48
+    if ch >= 65 and ch <= 70:
+        return ch - 55
+    if ch >= 97 and ch <= 102:
+        return ch - 87
+    return 16
+
+def word_escape(s:readbuf, start:u64, end:u64) -> u64:
+    # Only a complete JSON u00 escape for the existing ASCII name alphabet
+    # can shrink to one byte. Punctuation, controls, non-ASCII and malformed
+    # escapes remain unchanged for the original semantic admission path.
+    if end - start < 6 or byte(s, start) != 92 or byte(s, start + 1) != 117:
+        return 0
+    if byte(s, start + 2) != 48 or byte(s, start + 3) != 48:
+        return 0
+    high = hex_digit(byte(s, start + 4))
+    low = hex_digit(byte(s, start + 5))
+    if high == 16 or low == 16:
+        return 0
+    decoded = high * 16 + low
+    if initial(decoded) == 1 or (decoded >= 48 and decoded <= 57):
+        return decoded
+    return 0
+
+def quoted_word(s:readbuf, start:u64, end:u64, n:u64, a:u64, b:u64, c:u64) -> u64:
+    # Compare one bounded quoted JSON word to a fixed ASCII literal without
+    # constructing a second input or weakening the original -0 shape check.
+    if n > 24 or start >= end or byte(s, start) != 34:
+        return 0
+    at = start + 1
+    i = 0
+    while i < n:
+        if at >= end:
+            return 0
+        ch = byte(s, at)
+        step = 1
+        if ch == 92:
+            ch = word_escape(s, at, end)
+            if ch == 0:
+                return 0
+            step = 6
+        word = a
+        shift = i * 8
+        if i >= 8:
+            word = b
+            shift = (i - 8) * 8
+        if i >= 16:
+            word = c
+            shift = (i - 16) * 8
+        if ch != ((word >> shift) & 255):
+            return 0
+        at = at + step
+        i = i + 1
+    if at >= end or byte(s, at) != 34:
+        return 0
+    return at + 1
+
 '''
 
 LITERALS = {
@@ -508,7 +575,7 @@ LITERALS = {
     'close_lf': ')\n', 'const_open': ' = const() {"value":', 'brace_lf': '}\n',
     'call_open': ' = call(', 'function_open': ') {"function":"',
     'quote_brace_lf': '"}\n', 'true': 'true', 'false': 'false', 'null': 'null',
-    'value_key': '"value"',
+    'value_word': 'value',
 }
 
 

@@ -27,7 +27,7 @@ import traceback
 
 FIXTURE_PATH = 'tests/hia_native_helper_mcp_integration.py'
 OBSERVER_PATH = 'experiments/hia_compiler_modules_v9_worker/run_mcp_qualification.py'
-CATALOG_SHA256 = '28673df88e8a1af7403b68c200f6c39df3f63bc9b3b491e349db07326395be2f'
+CATALOG_SHA256 = '414b2a875662c30e7d85feba79a35049d4a5416c0e98f7bf06bc2048c430bb13'
 PROFILE = 'module-built-classic-v9-object-development-v1'
 NATIVE_CORE_PROFILE = 'module-built-classic-v9-native-core-object-development-v1'
 GENERATION_PROFILE = 'module-built-classic-v9-generational-object-development-v1'
@@ -322,6 +322,8 @@ def main(argv=None):
     parser.add_argument('--worker-profile', choices=(PROFILE, NATIVE_CORE_PROFILE, GENERATION_PROFILE,
                         GENERATION_NATIVE_CORE_PROFILE), default=PROFILE)
     parser.add_argument('--allow-disposable-sshd', action='store_true')
+    parser.add_argument('--disposable-observation-pool', action='store_true',
+                        help='Explicitly select bounded cached authentication only for job observations')
     parser.add_argument('--environment-profile', choices=(GITHUB_ENVIRONMENT, EXISTING_DEV_ENVIRONMENT, PRIVATE_LOCAL_ENVIRONMENT),
                         default=GITHUB_ENVIRONMENT)
     parser.add_argument('--existing-dev-ssh-target')
@@ -329,6 +331,9 @@ def main(argv=None):
     parser.add_argument('--allow-private-local-sshd', action='store_true')
     parser.add_argument('--private-local-root', type=Path)
     args = parser.parse_args(argv)
+    require(not args.disposable_observation_pool
+            or args.environment_profile == GITHUB_ENVIRONMENT and args.allow_disposable_sshd,
+            'observation profile requires the explicitly allowed disposable SSH route')
     require(sys.flags.isolated == 1 and sys.dont_write_bytecode is True and not sys.flags.optimize,
             'unoptimized Python -I -B required')
     expected_objects = {}
@@ -381,6 +386,7 @@ def main(argv=None):
     (output / 'client.as-executed.py').write_bytes(Path(__file__).read_bytes())
     journal = (output / 'calls.jsonl').open('xb')
     ssh = transport = client = None
+    observation_profile = observation_binding = None
     active_config = None
     cleanup_errors = []
     started = time.monotonic_ns()
@@ -429,8 +435,10 @@ def main(argv=None):
         helper.write_json(path, config)
         active_config = config
         from tools.hia_agent_native_transport import MCPStdio
-        transport = MCPStdio([str(runtime), 'mcp', '--path', str(output), '--runtime-config', str(path)],
-                             cwd=runtime_source, env=ssh.env, timeout=180)
+        observation_arguments = (observation_profile.arguments(observation_binding, path, ssh.env)
+                                 if observation_binding is not None else [])
+        transport = MCPStdio([str(runtime), 'mcp', '--path', str(output), '--runtime-config', str(path),
+                             *observation_arguments], cwd=runtime_source, env=ssh.env, timeout=180)
 
     def checked_call(tool, arguments):
         check_sources()
@@ -473,9 +481,8 @@ def main(argv=None):
         require(imported['core_admitted'] is True and imported['adopted'] is False,
                 'ordinary worker import changed its Core-only authority')
         candidate = imported['candidate']
-        require(candidate['sha256'] == sha256(core_bytes).hexdigest()
-                and session.read(candidate) == core_bytes,
-                'ordinary worker did not retain every original Core byte')
+        require(candidate['sha256'] == sha256(core_bytes).hexdigest(),
+                'issued candidate differs from the original Core digest')
         require(policy._read(inputs / (label + '.json'), 8 << 20).raw == core_bytes,
                 'captured Core input changed after import')
         return candidate, artifact
@@ -501,8 +508,7 @@ def main(argv=None):
         report['subjects'][label] = observed
         session.freeze(workload)
         candidate, artifact = capture_candidate(session, label, core_bytes)
-        observed.update(candidate=candidate, source_artifact=artifact,
-                        original_core_bytes_retained=True)
+        observed.update(candidate=candidate, source_artifact=artifact)
         admitted = session.verify(candidate)
         require(len(admitted['checks']) == 1 and admitted['checks'][0]['status'] == 'proved',
                 'whole original Core admission failed: ' + label)
@@ -514,6 +520,35 @@ def main(argv=None):
         original_call = deepcopy(client.records[-1])
         emitted = response['result']
         first_owner = keep_worker(label + '-emission-original', original_call)
+        encoded = session.encoding(candidate, emitted)
+        keep_worker(label + '-encoding', deepcopy(client.records[-1]))
+        require(len(encoded['checks']) == 1 and encoded['checks'][0]['status'] == 'proved',
+                'complete encoding re-emission failed: ' + label)
+        save()
+        return {'session': session, 'checked': checked, 'core_bytes': core_bytes,
+            'candidate': candidate, 'artifact': artifact, 'admitted': admitted, 'arguments': arguments,
+            'response': response, 'emitted': emitted, 'first_owner': first_owner,
+            'encoded': encoded, '_selected_profile': selected}
+
+    def retain_subject(label, subject):
+        """Check every original immutable artifact after this context's controls.
+
+        Reads carry no context or request key. They retain the same page limits,
+        complete byte checks and source guards; no semantic gate is renewed.
+        """
+        session, checked = subject['session'], subject['checked']
+        core_bytes, candidate = subject['core_bytes'], subject['candidate']
+        admitted, emitted = subject['admitted'], subject['emitted']
+        encoded, first_owner = subject['encoded'], subject['first_owner']
+        selected = subject['_selected_profile']
+        document = checked.as_dict()
+        exports = document.get('exports', sorted(checked.scalar_entrypoints))
+        expected_object = expected_objects[label]
+        observed = report['subjects'][label]
+        require(candidate['sha256'] == sha256(core_bytes).hexdigest()
+                and session.read(candidate) == core_bytes,
+                'ordinary worker did not retain every original Core byte')
+        observed['original_core_bytes_retained'] = True
         build_raw = session.read(emitted['build_receipt'])
         built = json.loads(build_raw)
         object_bytes = session.read(emitted['native_artifact'])
@@ -543,10 +578,6 @@ def main(argv=None):
         observed.update(admission=admitted, emission=emitted, build_receipt=built,
             original_worker_id=first_owner['owner']['id'], object_bytes=len(object_bytes),
             object_sha256=sha256(object_bytes).hexdigest(), compiler_wire_sha256=sha256(compiler_wire).hexdigest())
-        encoded = session.encoding(candidate, emitted)
-        keep_worker(label + '-encoding', deepcopy(client.records[-1]))
-        require(len(encoded['checks']) == 1 and encoded['checks'][0]['status'] == 'proved',
-                'complete encoding re-emission failed: ' + label)
         evidence = session.read_json(encoded['checks'][0]['evidence_artifact'])
         repeated = evidence['native_build']['producer_receipt']
         require(evidence['method'] == 'complete_native_rederivation' and evidence['bytes_equal'] is True
@@ -563,10 +594,9 @@ def main(argv=None):
             report['checks'][label + '_actual_hia_core_verification_emission_and_encoding'] = True
         report['checks'][label + '_complete_core_and_object_native_reemission'] = True
         save()
-        return {'session': session, 'checked': checked, 'core_bytes': core_bytes,
-            'candidate': candidate, 'artifact': artifact, 'admitted': admitted, 'arguments': arguments,
-            'response': response, 'emitted': emitted, 'first_owner': first_owner,
-            'build_raw': build_raw, 'built': built, 'object_bytes': object_bytes, 'encoded': encoded}
+        subject.update(build_raw=build_raw, built=built, object_bytes=object_bytes)
+        del subject['_selected_profile']
+        return subject
 
     def replay_subjects(subjects, original_jobs, *, fresh_worker):
         for label, subject in subjects.items():
@@ -705,6 +735,12 @@ def main(argv=None):
         else:
             ssh = helper.DisposableSSH(private, output, env)
         ssh.start()
+        if args.disposable_observation_pool:
+            observation_profile = helper.load_reviewed_observation_profile(runtime_source)
+            observation_profile.selected(True, args.environment_profile, args.allow_disposable_sshd)
+            observation_binding = observation_profile.prepare(ssh, output)
+            report['observation_ssh'] = observation_binding
+            save()
         if args.environment_profile == EXISTING_DEV_ENVIRONMENT:
             report['checks']['existing_same_user_host_and_resource_properties_observed'] = True
         config = {'state_dir': str(private / 'controller-state'),
@@ -826,6 +862,7 @@ def main(argv=None):
         report['rejections'] = rejected
         report['checks']['shared_unissued_profile_and_object_execution_refused'] = True
         report['checks']['adoption_rollback_and_slot_access_refused_before_effects'] = True
+        retain_subject('word', word)
 
         subjects['complete'] = emit_subject('complete', complete_checked, complete_workload,
             {'kind': 'complete_original_selfhost_core', 'path': 'examples/hia_bootstrap/selfhost.hepta',
@@ -860,6 +897,7 @@ def main(argv=None):
             'core_admitted': False, 'emit_attempted': False, 'refusal': refused,
             'compiler_entry_f0_external_abi_qualified': False}
         report['checks']['complete_f0_resource_export_refused_by_original_core'] = True
+        retain_subject('complete', complete)
 
         report['checks']['both_complete_original_subjects_use_path_capture'] = True
         original_jobs = helper.job_ids(transport, journal)
@@ -943,6 +981,11 @@ def main(argv=None):
             close_transport()
         except Exception as exc:
             cleanup_errors.append('MCP: ' + str(exc))
+        if observation_binding is not None:
+            try:
+                report['observation_ssh_cleanup'] = observation_profile.close(observation_binding, ssh.env)
+            except Exception as exc:
+                cleanup_errors.append('observation SSH: ' + str(exc))
         if not cleanup_errors and state_root.exists():
             try:
                 shutil.copytree(state_root, output / 'closed-worker-state')

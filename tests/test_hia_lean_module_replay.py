@@ -672,5 +672,233 @@ class OriginalKernelDeadline(unittest.TestCase):
                          "semantic boundary differs")
 
 
+class CompleteHeapBoundedUnits(unittest.TestCase):
+    """Inert scheduling controls; no Lean process or proof is executed here."""
+
+    def positive_options(self):
+        import ast
+        source = Path(__file__).resolve().parents[1] / "tools/qualify_hia_observed_heap.py"
+        tree = ast.parse(source.read_bytes())
+        function = next(node for node in tree.body
+                        if isinstance(node, ast.FunctionDef) and node.name == "qualify")
+        calls = sorted((node for node in ast.walk(function)
+                        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                        and isinstance(node.func.value, ast.Name)
+                        and node.func.value.id == "kernel_modules"
+                        and node.func.attr == "check_case"), key=lambda node: node.lineno)
+        self.assertEqual(len(calls), 3)
+        for call in calls[1:]:
+            self.assertEqual([keyword.arg for keyword in call.keywords],
+                             ["required_models", "append_audit"])
+            self.assertEqual(ast.dump(call.keywords[0].value),
+                             ast.dump(ast.Name(id="PHYSICAL_REFUSAL_MODELS", ctx=ast.Load())))
+            self.assertIs(ast.literal_eval(call.keywords[1].value), True)
+        options = {}
+        for keyword in calls[0].keywords:
+            if keyword.arg == "unit_bytes":
+                self.assertEqual(ast.dump(keyword.value),
+                                 ast.dump(ast.parse("640 * 1024", mode="eval").body))
+                options[keyword.arg] = 640 * 1024
+            else:
+                options[keyword.arg] = ast.literal_eval(keyword.value)
+        return options
+
+    def make_context(self, directory):
+        return SharedCaseBudget.make_context(self, directory)
+
+    def fixture_process(self, calls, *, corrupt=lambda text: text):
+        def process(command, cwd, environment, deadline, budget):
+            import re
+            payload = Path(command[-1]).read_bytes()
+            queries = re.findall(rb"^#print axioms (\S+)$", payload, re.M)
+            output = "".join("'" + name.decode() + "' does not depend on any axioms\n"
+                             for name in queries)
+            output = corrupt(output)
+            calls.append({"command": command, "deadline": deadline, "budget": budget,
+                          "payload": payload})
+            Path(command[2]).write_bytes(b"inert fixture compiled-module placeholder")
+            return {"returncode": 0, "timed_out": False, "output_limit_exceeded": False,
+                    "output_decode_error": False, "child_reaped": True,
+                    "stdout": output, "stderr": "", "captured_output_bytes": len(output.encode()),
+                    "elapsed_seconds": 0.0, "command": command}
+        return process
+
+    def test_only_complete_heap_positive_call_selects_bounded_unit_target(self):
+        import inspect
+        self.assertEqual(self.positive_options(),
+                         {"unit_bytes": 640 * 1024, "append_audit": True})
+        self.assertEqual(replay.MAX_SOURCE, 2 << 20)
+        self.assertEqual(replay.MAX_OUTPUT, 1 << 20)
+        self.assertEqual(replay.CASE_SECONDS, 60.0)
+        self.assertEqual(replay.GATE_SECONDS, 900.0)
+        for function in (replay.plan_case, replay.ColdModules.check_case):
+            self.assertEqual(inspect.signature(function).parameters["unit_bytes"].default,
+                             512 * 1024)
+
+    def test_selected_complete_case_keeps_all_source_queries_and_shared_limits(self):
+        padding = b"".join(b"/-" + b"p" * 220 + b"-/\n"
+                           + ("def padding" + str(index) + " : Nat := 0\n").encode()
+                           for index in range(6850))
+        raw = SOURCE.replace(b"theorem final", padding + b"theorem final")
+        raw += b"".join(("#print axioms HiaMiniTrace.padding" + str(index) + "\n").encode()
+                        for index in range(202))
+        self.assertLessEqual(len(raw), replay.MAX_SOURCE)
+        split = replay.plan_case(raw, {"HiaMiniBase": MODEL})
+        self.assertEqual(len(split["units"]), 4)
+        selected = replay.plan_case(raw, {"HiaMiniBase": MODEL},
+                                    unit_bytes=self.positive_options()["unit_bytes"])
+        self.assertEqual(len(selected["units"]), 3)
+        self.assertEqual(selected["models"], split["models"])
+        self.assertEqual(selected["queries"], split["queries"])
+        self.assertEqual(len(selected["queries"]), 205)
+        self.assertEqual(b"".join(raw[u["start"]:u["stop"]] for u in selected["units"]), raw)
+        with tempfile.TemporaryDirectory() as directory:
+            context, source = self.make_context(directory)
+            source.write_bytes(raw)
+            calls = []
+            with patch.object(replay, "_run", side_effect=self.fixture_process(calls)):
+                result = context.check_case(source, **self.positive_options())
+            self.assertEqual(result["status"], "PASS")
+            self.assertEqual(len(calls), 3)
+            self.assertEqual(result["planned_declaration_units"], 3)
+            self.assertEqual(result["source_sha256"], replay.digest(raw))
+            self.assertEqual(result["source_bytes"], len(raw))
+            self.assertEqual(source.read_bytes(), raw)
+            self.assertEqual(result["required_models"], ["HiaMiniBase"])
+            self.assertEqual(result["model_regions"], split["models"])
+            self.assertEqual(result["axiom_inventory"], [q["name"] for q in split["queries"]])
+            self.assertTrue(result["all_original_bytes_accounted_for"])
+            self.assertTrue(result["axiom_audit_complete"])
+            original_queries = "".join(q["text"] for q in split["queries"]).encode()
+            payloads = []
+            for index, (call, unit) in enumerate(zip(calls, selected["units"])):
+                header = "import HiaMiniBase\n"
+                if index:
+                    header += "import HiaReplayUnit" + str(index - 1) + "\n"
+                expected = (header + replay._preamble(unit["before"])).encode()
+                expected += unit["body"] + replay._closings(unit["after"]).encode()
+                if index == len(calls) - 1:
+                    expected += original_queries
+                payload = call["payload"]
+                payloads.append(payload)
+                self.assertEqual(payload, expected)
+                self.assertLessEqual(len(payload), replay.MAX_SOURCE)
+                self.assertEqual(call["command"][1], "-o")
+                self.assertEqual(Path(call["command"][2]), Path(call["command"][-1]).with_suffix(".olean"))
+                self.assertEqual(call["command"][3:5], ["-DElab.async=false", "-j1"])
+                self.assertEqual(call["budget"], replay.MAX_OUTPUT)
+                self.assertEqual(call["deadline"], result["shared_deadline_monotonic"])
+                self.assertIs(result["units"][index]["includes_axiom_audit"], index == len(calls) - 1)
+                self.assertEqual(result["units"][index]["source_sha256"], replay.digest(payload))
+                self.assertEqual(result["units"][index]["olean_sha256"],
+                                 replay.digest(b"inert fixture compiled-module placeholder"))
+            self.assertEqual(len(context.compiled), len(calls))
+            self.assertEqual(result["audit_mode"], "last_declaration_unit")
+            for query in split["queries"]:
+                self.assertEqual(sum(payload.count(query["text"].encode()) for payload in payloads), 1)
+                self.assertIn(query["text"].encode(), payloads[-1])
+            self.assertNotIn(b"import HiaReplayUnit", payloads[0])
+            self.assertEqual(result["original_case_seconds"], 60.0)
+            self.assertEqual(result["deadline_constraint"], "case")
+
+
+    def test_bounded_selection_keeps_all_original_axiom_refusals(self):
+        corruptions = {
+            "missing": lambda text: "".join(text.splitlines(keepends=True)[1:]),
+            "duplicate": lambda text: text + text.splitlines(keepends=True)[0],
+            "renamed": lambda text: text.replace("HiaMiniTrace.value", "HiaMiniTrace.changed", 1),
+            "forbidden": lambda text: text.replace("does not depend on any axioms",
+                                                   "depends on axioms: [Unreviewed.assumption]", 1),
+            "sorry": lambda text: text.replace("does not depend on any axioms",
+                                               "depends on axioms: [sorryAx]", 1),
+        }
+        for label, corrupt in corruptions.items():
+            with self.subTest(corruption=label), tempfile.TemporaryDirectory() as directory:
+                context, source = self.make_context(directory)
+                calls = []
+                with patch.object(replay, "_run", side_effect=self.fixture_process(calls, corrupt=corrupt)), \
+                     self.assertRaisesRegex(ValueError, "axiom inventory|unexpected axiom"):
+                    context.check_case(source, **self.positive_options())
+                self.assertEqual(len(calls), 1)
+                recorded = json.loads((Path(directory) / "case_0/process.json").read_bytes())
+                self.assertEqual(recorded["status"], "FAILED")
+                self.assertFalse(recorded.get("axiom_audit_complete", False))
+
+    def test_bounded_selection_cannot_treat_timeout_as_kernel_refusal(self):
+        with tempfile.TemporaryDirectory() as directory:
+            context, source = self.make_context(directory)
+            failure = {"returncode": None, "raw_returncode": -9, "timed_out": True,
+                       "output_limit_exceeded": False, "output_decode_error": False,
+                       "child_reaped": True, "stdout": "", "stderr": "",
+                       "captured_output_bytes": 0, "elapsed_seconds": 0.01}
+            with patch.object(replay, "_run", side_effect=lambda command, *args:
+                              failure | {"command": command}) as process:
+                result = context.check_case(source, **self.positive_options())
+            process.assert_called_once()
+            self.assertEqual(result["status"], "FAILED")
+            self.assertEqual(result["failure_kind"], "case_deadline")
+            self.assertTrue(result["timed_out"])
+            self.assertIsNone(result["returncode"])
+            with self.assertRaisesRegex(ValueError, "bounded kernel refusal"):
+                replay.original_module_refusal_lines(result, SOURCE)
+
+    def test_rendered_bound_still_rejects_before_process_launch(self):
+        raw = SOURCE + b"--" + b"p" * (replay.MAX_SOURCE - len(SOURCE) - 3) + b"\n"
+        self.assertEqual(len(raw), replay.MAX_SOURCE)
+        with tempfile.TemporaryDirectory() as directory:
+            context, source = self.make_context(directory)
+            source.write_bytes(raw)
+            with patch.object(replay, "_run") as process, \
+                 self.assertRaisesRegex(ValueError, "rendered declaration unit exceeds"):
+                # A grouping target cannot relax the independent rendered bound.
+                context.check_case(source, boundaries=[0, len(raw)], **self.positive_options())
+            process.assert_not_called()
+            self.assertEqual(source.read_bytes(), raw)
+            recorded = json.loads((Path(directory) / "case_0/process.json").read_bytes())
+            self.assertEqual(recorded["status"], "FAILED")
+            self.assertEqual(recorded["units"], [])
+
+    def test_bounded_selection_cannot_restore_changed_or_absent_model_from_import(self):
+        body = replay.inline_model(MODEL)
+        for changed in (b"", body.replace(b"n + 1", b"n + 2")):
+            with self.subTest(missing=not changed), tempfile.TemporaryDirectory() as directory:
+                context, source = self.make_context(directory)
+                source.write_bytes(SOURCE.replace(body, changed))
+                with patch.object(replay, "_run") as process, \
+                     self.assertRaisesRegex(ValueError, "model inventory"):
+                    context.check_case(source, **self.positive_options())
+                process.assert_not_called()
+
+    def test_scalar_return_keeps_the_same_unconditional_positive_call_and_bound(self):
+        import ast
+        source = Path(__file__).resolve().parents[1] / "tools/qualify_hia_observed_heap.py"
+        tree = ast.parse(source.read_bytes())
+        function = next(node for node in tree.body
+                        if isinstance(node, ast.FunctionDef) and node.name == "qualify")
+        original_cases = next(node for node in function.body
+                              if isinstance(node, ast.Assign)
+                              and any(isinstance(target, ast.Name) and target.id == "all_sources"
+                                      for target in node.targets))
+        self.assertEqual(ast.dump(original_cases.value), ast.dump(ast.parse(
+            "list(sources) + [capture(SCALAR_RETURN_CASE.read_bytes())]", mode="eval").body))
+        loop = next(node for node in function.body if isinstance(node, ast.For)
+                    and ast.dump(node.iter) == ast.dump(ast.parse("enumerate(all_sources)", mode="eval").body))
+        label = next(node for node in loop.body if isinstance(node, ast.Assign)
+                     and any(isinstance(target, ast.Name) and target.id == "label" for target in node.targets))
+        self.assertEqual(ast.dump(label.value), ast.dump(ast.parse(
+            '"case_" + str(index) if index < 2 else "scalar_return"', mode="eval").body))
+        calls = [node for node in loop.body if isinstance(node, ast.Assign)
+                 and isinstance(node.value, ast.Call) and isinstance(node.value.func, ast.Attribute)
+                 and node.value.func.attr == "check_case"]
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(self.positive_options(),
+                         {"unit_bytes": 640 * 1024, "append_audit": True})
+        guards = [node for node in loop.body if isinstance(node, ast.Expr)
+                  and isinstance(node.value, ast.Call) and isinstance(node.value.func, ast.Name)
+                  and node.value.func.id == "require"]
+        self.assertTrue(any(ast.dump(node.value.args[0]) == ast.dump(ast.parse(
+            "len(proof.encode()) <= 2 << 20", mode="eval").body) for node in guards))
+
+
 if __name__ == "__main__":
     unittest.main()

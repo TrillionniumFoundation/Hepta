@@ -31,6 +31,49 @@ end
 """
 
 
+def function_header_whitespace_cases():
+    """One original-byte corpus for public and native function-header admission."""
+    header = "fn identity(value:u32) -> (u32) effects() entry(start)"
+    rows = [
+        ("implicit", header, True, False),
+        ("implicit-ascii-tail", header + " \t", True, False),
+        ("explicit", header + " return_loans([null])", True, True),
+        ("explicit-ascii-tail", header + " return_loans([null]) \t", True, True),
+    ]
+    for label, space in (("nbsp", "\u00a0"), ("ideographic", "\u3000")):
+        rows.extend([
+            (label + "-word", header.replace("fn identity", "fn" + space + "identity"),
+             True, False),
+            (label + "-before-loans", header + space + "return_loans([null]) \t",
+             True, True),
+            (label + "-implicit-tail", header + space, False, False),
+            (label + "-explicit-tail", header + " return_loans([null])" + space + " \t",
+             False, True),
+        ])
+    for assembly in (1, 2):
+        for version in (8, 9):
+            selected = list(rows)
+            if assembly == 2:
+                selected.extend([
+                    ("implicit-comment", header + " \t# trailing \u00a0", True, False),
+                    ("implicit-unicode-before-comment", header + "\u00a0 # trailing",
+                     False, False),
+                    ("explicit-comment", header + " return_loans([null]) \t# trailing",
+                     True, True),
+                    ("explicit-unicode-before-comment",
+                     header + " return_loans([null])\u00a0 # trailing", False, True),
+                ])
+            for label, function, accepted, explicit in selected:
+                source = (
+                    f"hia-asm.v{assembly} hepta.hia.program.v{version} header_space\n"
+                    "exports(identity)\n"
+                    f"{function}\n"
+                    "block start(value:u32)\n"
+                    "  ret(value)\n"
+                    "end\n").encode("utf-8")
+                yield f"v{assembly}/Core{version}/{label}", source, accepted, explicit
+
+
 class AssemblyV2Tests(unittest.TestCase):
     def test_expansion_preserves_exact_core_and_wrapping_behavior(self):
         core=assemble_program(SOURCE)
@@ -63,6 +106,28 @@ class AssemblyV2Tests(unittest.TestCase):
         for source in bad:
             with self.subTest(source=source),self.assertRaises(HIAAssemblyRejected):
                 assemble_program(source)
+
+        for label, source, accepted, explicit in function_header_whitespace_cases():
+            with self.subTest(function_header=label):
+                if accepted:
+                    document = _parse_assembly_document(source)
+                    function = document["functions"][0]
+                    self.assertEqual("return_loans" in function, explicit)
+                    if explicit:
+                        self.assertEqual(function["return_loans"], [None])
+                    core = assemble_program(source)
+                    canonical = render_assembly(core)
+                    self.assertTrue(canonical.startswith("hia-asm.v1 "))
+                    self.assertEqual(assemble_program(canonical).canonical_bytes,
+                                     core.canonical_bytes)
+                else:
+                    for parser in (_parse_assembly_document, assemble_program):
+                        with self.subTest(parser=parser.__name__):
+                            with self.assertRaises(HIAAssemblyRejected) as refused:
+                                parser(source)
+                            self.assertEqual(refused.exception.code, "E_HIA_ASSEMBLY")
+                            self.assertEqual(refused.exception.phase, "syntax")
+                            self.assertEqual(refused.exception.line, 3)
 
     def test_comments_do_not_consume_quoted_attribute_content_or_allow_controls(self):
         source=SOURCE.replace("three:u8 = const 3",

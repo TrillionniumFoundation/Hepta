@@ -690,6 +690,29 @@ class Arm64ScalarLoweringNativeTests(unittest.TestCase):
                     self.assertNotIn("hosted_scalar_object_proof_profile", admitted)
                     backend = session.read_json(session.manifest["profile_manifests"]["backend"])
                     producer = backend["producer"]
+                    compiler_artifact = session.manifest["profile_manifests"]["compiler"]
+                    compiler = session.read_json(compiler_artifact)
+                    selected_compiler = session.manifest["selected_capabilities"]["compiler"]
+                    self.assertEqual(compiler["backend"], "hia-native-arm64")
+                    self.assertEqual(compiler["backend"], backend["producer"]["codegen_backend"])
+                    self.assertEqual(compiler["producer"], backend["producer"])
+                    self.assertEqual(selected_compiler["backend"], compiler["backend"])
+                    self.assertEqual(selected_compiler["producer"], compiler["producer"])
+                    self.assertEqual(selected_compiler["profile"], session.profiles["compiler"])
+                    self.assertEqual(selected_compiler["manifest"], compiler_artifact)
+                    self.assertEqual(selected_compiler["profile"]["sha256"], compiler_artifact["sha256"])
+                    stale_compiler = deepcopy(compiler)
+                    stale_compiler["backend"] = "hia-direct"
+                    stale_profile, _ = service.store.profile("hia-compiler-v1", stale_compiler)
+                    self.assertNotEqual(stale_profile, session.profiles["compiler"])
+                    stale_context = deepcopy(next(row["arguments"] for row in session.client.records
+                        if row["tool"] == "hia_context"))
+                    stale_context["request_key"] = session.key("stale-compiler")
+                    stale_context["compiler_profile"] = stale_profile
+                    stale = session.client.call("hia_context", stale_context, expected_status="rejected")
+                    self.assertEqual(stale["error"]["code"], "E_HIA_PROFILE_STALE")
+                    self.assertEqual(service._context(session.context)["compiler_profile"],
+                                     session.profiles["compiler"])
                     self.assertEqual(producer["schema"], NATIVE_IDENTITY_SCHEMA)
                     self.assertEqual(producer["kind"], "native-arm64-object")
                     self.assertEqual(producer["lowering_identity"], dict(self.lowering_selection.identity))
@@ -718,6 +741,7 @@ class Arm64ScalarLoweringNativeTests(unittest.TestCase):
                     result = response["result"]
                     self.assertEqual(calls, before + Counter(lowering=1, container=1))
                     self.assertEqual(result["codegen_backend"], "hia-native-arm64")
+                    self.assertEqual(result["codegen_backend"], compiler["backend"])
                     self.assertEqual(result["hosted_scalar_object_owner_profile"], NATIVE_OWNER_PROFILE)
                     self.assertEqual(result["target_triple"], target)
                     self.assertFalse(result["linker_used"])

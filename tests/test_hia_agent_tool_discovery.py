@@ -8,6 +8,7 @@ from copy import deepcopy
 from hashlib import sha256
 import base64
 import importlib.util
+import inspect
 import json
 from pathlib import Path
 import platform
@@ -329,6 +330,132 @@ class ToolDiscoveryTests(unittest.TestCase):
         self.assertFalse(built["native_execution_observed"])
         self.assertFalse(any(record["tool"] in {"hia_evaluate", "hia_adopt", "hia_rollback"}
                              for record in client.records))
+
+    def test_discovered_upstream_workspace_API_calls_the_explicit_model_owner(self):
+        import dataclasses
+        from tests import test_hia_assembly_workspace_native as controls
+
+        client = DiscoveredClient(self.service.call, page_bytes=8192)
+        resources = client.manifest["resources"]
+        description = json.loads(client.read(resources["assembly_workspace_authoring"]))
+        self.assertEqual(description["guide"], resources["installed_word64_workspace_guide"])
+        self.assertEqual(description["interface_kind"], "explicit-upstream-python-api")
+        self.assertEqual(description["input_source_formats"], ["hia-asm.v1", "hia-asm.v2"])
+        self.assertEqual(description["continuation"]["candidate_import_format"],
+                         "core-workspace-json.v1")
+        self.assertFalse(description["current_worker"]["selected_word64_consumer"])
+        self.assertEqual(description["current_worker"]["backend_profile"], client.profiles["backend"])
+        self.assertFalse(description["current_worker"]["direct_v2_input_to_word64_worker"])
+        self.assertIsNone(description["current_worker"]["ordinary_MCP_workspace_import"])
+        self.assertTrue(description["continuation"]["requires_explicit_installed_word64_consumer"])
+        self.assertEqual(description["continuation"]["required_original_tools"],
+                         ["hia_candidate", "hia_verify", "hia_emit"])
+        self.assertEqual(len(client.tools), 12)
+        self.assertFalse(description["claims"]["available_as_new_MCP_tool"])
+        self.assertFalse(description["claims"]["execution_authority_granted"])
+        self.assertFalse(description["claims"]["installed_Word64_profile_qualified_by_discovery"])
+        for section in ("language", "backend", "examples"):
+            result = client.call("hia_describe", {"section": section})["result"]
+            self.assertIn(resources["assembly_workspace_authoring"], result["resources"])
+            self.assertIn(resources["installed_word64_workspace_guide"], result["resources"])
+        guide = client.read(resources["installed_word64_workspace_guide"]).decode("utf-8")
+        self.assertIn(description["python_api"]["callable"], guide)
+        self.assertIn("core-workspace-json.v1", guide)
+
+        # The callable is learned from issued discovery. Its owner is an explicit
+        # model fixture: this call does not qualify any native installation.
+        api = description["python_api"]
+        self.assertEqual(api["module"], "hepta.hia_assembly_workspace_native")
+        self.assertEqual(api["callable"], "represent_assembly_workspace")
+        implementation = importlib.import_module(api["module"])
+        operation = getattr(implementation, api["callable"])
+        self.assertTrue(callable(operation))
+        signature = inspect.signature(operation)
+        self.assertEqual([name for name in signature.parameters if name != "_owned"],
+                         ["modules", *api["required_keyword_arguments"]])
+        self.assertEqual(signature.parameters["_owned"].kind, inspect.Parameter.KEYWORD_ONLY)
+        self.assertIsNone(signature.parameters["_owned"].default)
+        for name in api["required_keyword_arguments"]:
+            self.assertEqual(signature.parameters[name].kind, inspect.Parameter.KEYWORD_ONLY)
+            self.assertIs(signature.parameters[name].default, inspect.Parameter.empty)
+        record = getattr(implementation, api["module_input_class"])
+        self.assertEqual([field.name for field in dataclasses.fields(record)],
+                         api["module_record_fields"])
+        self.assertEqual(description["output_source_format"], implementation.SOURCE_FORMAT)
+        self.assertEqual(description["target"], implementation.TARGET)
+        self.assertEqual(description["core_schemas"], sorted(implementation.CORE_SCHEMAS))
+        self.assertEqual(description["limits"]["source_bytes_per_module"], implementation.MAX_SOURCE_BYTES)
+        self.assertEqual(description["limits"]["native_Core_output_bytes_per_module"],
+                         implementation.MAX_OUTPUT_BYTES)
+        self.assertEqual(description["limits"]["retained_byte_fields"],
+                         implementation.MAX_RETAINED_BYTES)
+        with controls.model_producer() as (frontend, calls):
+            producer = controls.producer_identity(frontend)
+            represented = operation(controls.modules(), entry_module="app", entry="entry",
+                target=description["target"], frontend=frontend, expected_producer=producer)
+            self.assertEqual(calls, [controls.APP, controls.WORD])
+        self.assertIsInstance(represented, getattr(implementation, api["result_class"]))
+        self.assertEqual(json.loads(represented.workspace), controls.WORKSPACE)
+        evidence = json.loads(represented.manifest_json)
+        self.assertFalse(evidence["claims"]["whole_Core_admission_checked"])
+        self.assertFalse(evidence["claims"]["native_process_custody_proved"])
+        self.assertFalse(any(record["tool"] in {"hia_candidate", "hia_verify", "hia_emit",
+                         "hia_evaluate", "hia_adopt", "hia_rollback"} for record in client.records))
+
+    def test_upstream_authoring_discovery_never_constructs_or_calls_its_producer(self):
+        from hepta import hia_assembly_core_native as native
+        from hepta import hia_assembly_workspace_native as adapter
+
+        def forbidden(*args, **kwargs):
+            raise AssertionError("authoring discovery attempted upstream native production")
+
+        # Existing default example generation and its hosted Core checks remain
+        # intact. Only the new authoring producer/API and child start are barred.
+        with patch.object(native.NativeAssemblyCoreFrontend, "__init__", side_effect=forbidden), \
+             patch.object(native, "installed_frontend", side_effect=forbidden), \
+             patch.object(adapter, "represent_assembly_workspace", side_effect=forbidden), \
+             patch("subprocess.Popen", side_effect=forbidden):
+            service = HIAAgentService(self.root / "authoring-discovery-only")
+            try:
+                client = DiscoveredClient(service.call, page_bytes=8192)
+                resource = client.manifest["resources"]["assembly_workspace_authoring"]
+                description = json.loads(client.read(resource))
+                self.assertFalse(description["producer"]["discovery_selects_or_installs_producer"])
+                self.assertFalse(description["producer"]["source_data_selects_producer"])
+                self.assertTrue(description["producer"]["requires_independently_installed_owner"])
+                self.assertEqual(description["producer"]["operator_identity_fields"],
+                                 ["manifest_sha256", "source_sha256", "image_sha256"])
+                self.assertFalse(description["claims"]["whole_Core_admission_granted"])
+                self.assertFalse(description["claims"]["default_selection_changed"])
+                self.assertTrue(client.read(description["guide"]))
+            finally:
+                service.close()
+
+    def test_upstream_authoring_guide_and_new_source_are_in_original_release_closure(self):
+        from hepta import hia_agent_contract as contract
+        from tools.hia_selfhost_contract import bootstrap_source_files, _source_paths
+
+        filename = "HIA_AGENT_INSTALLED_WORD64_WORKSPACE_V1.md"
+        root = Path(__file__).resolve().parents[1]
+        self.assertEqual(contract.DISCOVERY_FILES.count(filename), 1)
+        declared = (root / "MANIFEST.in").read_text().splitlines()
+        self.assertEqual(declared.count("include docs/" + filename), 1)
+        bootstrap = bootstrap_source_files(root)
+        self.assertIn("docs/" + filename, bootstrap)
+        self.assertIn("tests/test_hia_assembly_workspace_native.py", bootstrap)
+        self.assertIn("hepta/hia_assembly_workspace_native.py", _source_paths(root))
+        resource_path = contract._agent_resource_path
+        actual = resource_path("docs/" + filename)
+        changed = self.root / filename
+        changed.write_bytes(actual.read_bytes() + b"\nChanged upstream authoring guide.\n")
+        before = contract.installation_manifest()
+        with patch.object(contract, "_agent_resource_path",
+                side_effect=lambda name: changed if name == "docs/" + filename else resource_path(name)):
+            after = contract.installation_manifest()
+        self.assertNotEqual(before["worker_sha256"], after["worker_sha256"])
+        self.assertEqual(before["catalog_sha256"], after["catalog_sha256"])
+        self.assertEqual(before["backend_sha256"], after["backend_sha256"])
+
 
 
 if __name__ == "__main__":

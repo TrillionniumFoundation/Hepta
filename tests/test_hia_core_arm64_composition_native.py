@@ -461,6 +461,17 @@ class CoreArm64CompositionNativeTests(unittest.TestCase):
                     self.assertEqual(calls["lowering"], before["lowering"])
                     self.assertEqual(calls["container"], before["container"])
                     backend = session.read_json(session.manifest["profile_manifests"]["backend"])
+                    compiler_artifact = session.manifest["profile_manifests"]["compiler"]
+                    compiler = session.read_json(compiler_artifact)
+                    selected_compiler = session.manifest["selected_capabilities"]["compiler"]
+                    self.assertEqual(compiler["backend"], "hia-native-arm64")
+                    self.assertEqual(compiler["backend"], backend["producer"]["codegen_backend"])
+                    self.assertEqual(compiler["producer"], backend["producer"])
+                    self.assertEqual(selected_compiler["backend"], compiler["backend"])
+                    self.assertEqual(selected_compiler["producer"], compiler["producer"])
+                    self.assertEqual(selected_compiler["profile"], session.profiles["compiler"])
+                    self.assertEqual(selected_compiler["manifest"], compiler_artifact)
+                    self.assertEqual(selected_compiler["profile"]["sha256"], compiler_artifact["sha256"])
                     self.assertEqual(backend["producer"]["schema"], producer.CORE_NATIVE_IDENTITY_SCHEMA)
                     self.assertEqual(backend["producer"]["core_admission_identity"], self.owners["core_admission_identity"])
                     self.assertFalse(backend["whole_backend_self_hosted"])
@@ -470,6 +481,7 @@ class CoreArm64CompositionNativeTests(unittest.TestCase):
                         verification_receipts=[admitted["verification_receipt"]])
                     first = session.client.call("hia_emit", arguments)
                     result = first["result"]
+                    self.assertEqual(result["codegen_backend"], compiler["backend"])
                     data = session.read(result["native_artifact"])
                     record = session.read_json(result["build_receipt"])
                     self.assertEqual(record["schema"], producer.CORE_NATIVE_RECEIPT_SCHEMA)
