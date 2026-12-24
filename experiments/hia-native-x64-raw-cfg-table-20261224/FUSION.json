@@ -1,0 +1,417 @@
+{
+  "diamond": {
+    "actual_object_sha256": "77976d9bb8ae6580f6e9232e27cb5e740ae1121524280e6aa2a5f3a644370f92",
+    "blocks": 565,
+    "exact_original_function_bodies": 36,
+    "functions": 37,
+    "fused_core_sha256": "0bb359c1962222dc00b59b0291e8a2e8bc1111e0ffd9970fcbaee5ec2b14c3eb",
+    "ops": 5901,
+    "parser_core_sha256": "6095cc0d0aec48cc1a8435a80fb4d98caf72fbc23aad7157fc89bebbb0169281",
+    "planner_core_sha256": "e38bf9c1c3d4e2829255ef7e55d1d525d6b4bf1ba685168cb059333144f9280c",
+    "relay_function": {
+      "blocks": [
+        {
+          "id": "entry",
+          "ops": [
+            {
+              "args": [
+                "state"
+              ],
+              "attrs": {
+                "function": "raw_finish"
+              },
+              "op": "call",
+              "out": [
+                {
+                  "name": "desc",
+                  "type": "u64"
+                }
+              ]
+            },
+            {
+              "args": [],
+              "attrs": {
+                "value": 18446744073709551615
+              },
+              "op": "const",
+              "out": [
+                {
+                  "name": "invalid",
+                  "type": "u64"
+                }
+              ]
+            },
+            {
+              "args": [
+                "desc",
+                "invalid"
+              ],
+              "attrs": {},
+              "op": "compare.eq",
+              "out": [
+                {
+                  "name": "bad",
+                  "type": "bool"
+                }
+              ]
+            }
+          ],
+          "params": [
+            {
+              "name": "state",
+              "type": "u64"
+            },
+            {
+              "name": "abi",
+              "type": "u64"
+            },
+            {
+              "name": "pos",
+              "type": "u64"
+            }
+          ],
+          "term": {
+            "cond": "bad",
+            "else": {
+              "args": [
+                "desc",
+                "abi",
+                "pos"
+              ],
+              "target": "emit"
+            },
+            "op": "branch",
+            "then": {
+              "args": [],
+              "target": "refuse"
+            }
+          }
+        },
+        {
+          "id": "refuse",
+          "ops": [
+            {
+              "args": [],
+              "attrs": {
+                "value": 4294967295
+              },
+              "op": "const",
+              "out": [
+                {
+                  "name": "no",
+                  "type": "u64"
+                }
+              ]
+            }
+          ],
+          "params": [],
+          "term": {
+            "op": "ret",
+            "values": [
+              "no"
+            ]
+          }
+        },
+        {
+          "id": "emit",
+          "ops": [
+            {
+              "args": [
+                "a",
+                "d",
+                "p"
+              ],
+              "attrs": {
+                "function": "branch_byte"
+              },
+              "op": "call",
+              "out": [
+                {
+                  "name": "out",
+                  "type": "u64"
+                }
+              ]
+            }
+          ],
+          "params": [
+            {
+              "name": "d",
+              "type": "u64"
+            },
+            {
+              "name": "a",
+              "type": "u64"
+            },
+            {
+              "name": "p",
+              "type": "u64"
+            }
+          ],
+          "term": {
+            "op": "ret",
+            "values": [
+              "out"
+            ]
+          }
+        }
+      ],
+      "effects": [
+        "trap"
+      ],
+      "entry": "entry",
+      "name": "raw_compile_byte",
+      "params": [
+        {
+          "name": "state",
+          "type": "u64"
+        },
+        {
+          "name": "abi",
+          "type": "u64"
+        },
+        {
+          "name": "pos",
+          "type": "u64"
+        }
+      ],
+      "returns": [
+        "u64"
+      ]
+    }
+  },
+  "loop": {
+    "actual_object_sha256": "0976f18dc7641dc7a3a2a7d2686f9964bcf17ac608f81649f76aa6378ab797b4",
+    "blocks": 608,
+    "exact_original_function_bodies": 37,
+    "functions": 38,
+    "fused_core_sha256": "711b034b564381521fbe7ac1882b9ceaa5415cfab8706e30feb1e5af9e6771cc",
+    "ops": 6104,
+    "parser_core_sha256": "398b4c5ced195130bf7cbf611d49031101617472efb066e73a8890b8ce5f1ea5",
+    "planner_core_sha256": "75c86497ecce1961e81e6bcef42c6e6019adc8cb15825c5b630bae5abaa214f3",
+    "relay_function": {
+      "blocks": [
+        {
+          "id": "entry",
+          "ops": [
+            {
+              "args": [
+                "state"
+              ],
+              "attrs": {
+                "function": "raw_finish"
+              },
+              "op": "call",
+              "out": [
+                {
+                  "name": "desc",
+                  "type": "u64"
+                }
+              ]
+            },
+            {
+              "args": [],
+              "attrs": {
+                "value": 18446744073709551615
+              },
+              "op": "const",
+              "out": [
+                {
+                  "name": "invalid",
+                  "type": "u64"
+                }
+              ]
+            },
+            {
+              "args": [
+                "desc",
+                "invalid"
+              ],
+              "attrs": {},
+              "op": "compare.eq",
+              "out": [
+                {
+                  "name": "bad",
+                  "type": "bool"
+                }
+              ]
+            }
+          ],
+          "params": [
+            {
+              "name": "state",
+              "type": "u64"
+            },
+            {
+              "name": "abi",
+              "type": "u64"
+            },
+            {
+              "name": "pos",
+              "type": "u64"
+            }
+          ],
+          "term": {
+            "cond": "bad",
+            "else": {
+              "args": [
+                "desc",
+                "abi",
+                "pos"
+              ],
+              "target": "emit"
+            },
+            "op": "branch",
+            "then": {
+              "args": [],
+              "target": "refuse"
+            }
+          }
+        },
+        {
+          "id": "refuse",
+          "ops": [
+            {
+              "args": [],
+              "attrs": {
+                "value": 4294967295
+              },
+              "op": "const",
+              "out": [
+                {
+                  "name": "no",
+                  "type": "u64"
+                }
+              ]
+            }
+          ],
+          "params": [],
+          "term": {
+            "op": "ret",
+            "values": [
+              "no"
+            ]
+          }
+        },
+        {
+          "id": "emit",
+          "ops": [
+            {
+              "args": [],
+              "attrs": {
+                "value": 3
+              },
+              "op": "const",
+              "out": [
+                {
+                  "name": "three",
+                  "type": "u64"
+                }
+              ]
+            },
+            {
+              "args": [],
+              "attrs": {
+                "value": 7
+              },
+              "op": "const",
+              "out": [
+                {
+                  "name": "seven",
+                  "type": "u64"
+                }
+              ]
+            },
+            {
+              "args": [
+                "d",
+                "three"
+              ],
+              "attrs": {},
+              "op": "int.shr.checked",
+              "out": [
+                {
+                  "name": "op",
+                  "type": "u64"
+                }
+              ]
+            },
+            {
+              "args": [
+                "d",
+                "seven"
+              ],
+              "attrs": {},
+              "op": "bit.and",
+              "out": [
+                {
+                  "name": "e",
+                  "type": "u64"
+                }
+              ]
+            },
+            {
+              "args": [
+                "a",
+                "op",
+                "e",
+                "p"
+              ],
+              "attrs": {
+                "function": "loop_byte"
+              },
+              "op": "call",
+              "out": [
+                {
+                  "name": "out",
+                  "type": "u64"
+                }
+              ]
+            }
+          ],
+          "params": [
+            {
+              "name": "d",
+              "type": "u64"
+            },
+            {
+              "name": "a",
+              "type": "u64"
+            },
+            {
+              "name": "p",
+              "type": "u64"
+            }
+          ],
+          "term": {
+            "op": "ret",
+            "values": [
+              "out"
+            ]
+          }
+        }
+      ],
+      "effects": [
+        "trap"
+      ],
+      "entry": "entry",
+      "name": "raw_compile_byte",
+      "params": [
+        {
+          "name": "state",
+          "type": "u64"
+        },
+        {
+          "name": "abi",
+          "type": "u64"
+        },
+        {
+          "name": "pos",
+          "type": "u64"
+        }
+      ],
+      "returns": [
+        "u64"
+      ]
+    }
+  }
+}

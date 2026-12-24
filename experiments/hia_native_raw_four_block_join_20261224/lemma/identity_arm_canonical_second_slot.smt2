@@ -1,0 +1,18 @@
+; benchmark generated from python API
+(set-info :status unknown)
+(declare-fun fb () (_ BitVec 64))
+(declare-fun fop () (_ BitVec 64))
+(declare-fun tb () (_ BitVec 64))
+(declare-fun top () (_ BitVec 64))
+(declare-fun ja () (_ BitVec 64))
+(declare-fun jop () (_ BitVec 64))
+(declare-fun fa () (_ BitVec 64))
+(declare-fun ta () (_ BitVec 64))
+(declare-fun cb () (_ BitVec 64))
+(declare-fun ca () (_ BitVec 64))
+(declare-fun kind () (_ BitVec 64))
+(assert
+ (let (($x182 (or (and (= top (_ bv0 64)) (and (distinct tb (_ bv0 64)) true)) (and (= fop (_ bv0 64)) (and (distinct fb (_ bv0 64)) true)))))
+(let (($x41 (and (bvule kind (_ bv2 64)) (bvule ca (_ bv3 64)) (bvule cb (_ bv3 64)) (bvule ta (_ bv3 64)) (bvule tb (_ bv3 64)) (bvule fa (_ bv3 64)) (bvule fb (_ bv3 64)) (bvule ja (_ bv3 64)) (bvule top (_ bv6 64)) (bvule fop (_ bv6 64)) (bvule jop (_ bv6 64)) (or (and (distinct top (_ bv0 64)) true) (= tb (_ bv0 64))) (or (and (distinct fop (_ bv0 64)) true) (= fb (_ bv0 64))) (or (and (distinct jop (_ bv0 64)) true) (= ja (_ bv0 64))))))
+(and $x41 $x182))))
+(check-sat)
