@@ -1,0 +1,184 @@
+hia-asm.v1 hepta.hia.program.v8 x64_pure_internal_call_packet_encoder
+exports(encode_call)
+fn allow(r:u64) -> (bool) effects() entry(entry)
+block entry(r:u64)
+  z:u64 = const() {"value":0}
+  two:u64 = const() {"value":2}
+  three:u64 = const() {"value":3}
+  six:u64 = const() {"value":6}
+  seven:u64 = const() {"value":7}
+  a:bool = compare.eq(r,z)
+  b:bool = compare.eq(r,two)
+  c:bool = compare.eq(r,three)
+  d:bool = compare.eq(r,six)
+  e:bool = compare.eq(r,seven)
+  ab:bool = bool.or(a,b)
+  cd:bool = bool.or(c,d)
+  abcd:bool = bool.or(ab,cd)
+  all:bool = bool.or(abcd,e)
+  ret(all)
+end
+fn modrm(reg:u64,rm:u64) -> (u64) effects() entry(entry)
+block entry(reg:u64,rm:u64)
+  eight:u64 = const() {"value":8}
+  base:u64 = const() {"value":192}
+  r:u64 = int.mul.wrap(reg,eight)
+  m:u64 = int.add.wrap(base,r)
+  v:u64 = int.add.wrap(m,rm)
+  ret(v)
+end
+fn pack3(op:u64,mod:u64) -> (u64) effects() entry(entry)
+block entry(op:u64,mod:u64)
+  rex:u64 = const() {"value":72}
+  p1:u64 = const() {"value":256}
+  p2:u64 = const() {"value":65536}
+  len:u64 = const() {"value":216172782113783808}
+  a:u64 = int.mul.wrap(op,p1)
+  b:u64 = int.mul.wrap(mod,p2)
+  c:u64 = bit.or(rex,a)
+  d:u64 = bit.or(c,b)
+  w:u64 = bit.or(d,len)
+  ret(w)
+end
+fn encode_call(tag:u64,op:u64,dst:u64,src:u64,imm:u64,aux:u64) -> (u64) effects() entry(entry)
+block entry(tag:u64,op:u64,dst:u64,src:u64,imm:u64,aux:u64)
+  expected:u64 = const() {"value":3}
+  good:bool = compare.eq(tag,expected)
+  branch good check(op,dst,src,imm,aux) deny()
+block deny()
+  r:u64 = const() {"value":0}
+  ret(r)
+block check(k:u64,d:u64,s:u64,i:u64,a:u64)
+  da:bool = call(d) {"function":"allow"}
+  sa:bool = call(s) {"function":"allow"}
+  both:bool = bool.and(da,sa)
+  branch both dispatch(k,d,s,i,a) deny()
+block dispatch(k1:u64,d1:u64,s1:u64,i1:u64,a1:u64)
+  cid:u64 = const() {"value":7}
+  isc:bool = compare.eq(k1,cid)
+  branch isc callcheck(d1,s1,i1,a1) noaux(k1,d1,s1,i1,a1)
+block callcheck(cd:u64,cs:u64,pc:u64,tgt:u64)
+  z:u64 = const() {"value":0}
+  pm:u64 = const() {"value":65530}
+  tm:u64 = const() {"value":65535}
+  dz:bool = compare.eq(cd,z)
+  sz:bool = compare.eq(cs,z)
+  pok:bool = compare.le(pc,pm)
+  tok:bool = compare.le(tgt,tm)
+  rs:bool = bool.and(dz,sz)
+  os:bool = bool.and(pok,tok)
+  ok:bool = bool.and(rs,os)
+  branch ok callrange(pc,tgt) deny()
+block callrange(p:u64,t:u64)
+  five:u64 = const() {"value":5}
+  next:u64 = int.add.wrap(p,five)
+  before:bool = compare.lt(t,p)
+  after:bool = compare.gt(t,next)
+  disjoint:bool = bool.or(before,after)
+  branch disjoint callem(t,next) deny()
+block callem(target:u64,end:u64)
+  delta:u64 = int.sub.wrap(target,end)
+  mask:u64 = const() {"value":4294967295}
+  low:u64 = bit.and(delta,mask)
+  mult:u64 = const() {"value":256}
+  shifted:u64 = int.mul.wrap(low,mult)
+  opcode:u64 = const() {"value":232}
+  len:u64 = const() {"value":360287970189639680}
+  w:u64 = bit.or(shifted,opcode)
+  word:u64 = bit.or(w,len)
+  ret(word)
+block noaux(k2:u64,d2:u64,s2:u64,i2:u64,a2:u64)
+  az:u64 = const() {"value":0}
+  auxok:bool = compare.eq(a2,az)
+  branch auxok next1(k2,d2,s2,i2) deny()
+block next1(k3:u64,d3:u64,s3:u64,i3:u64)
+  mid:u64 = const() {"value":5}
+  ism:bool = compare.eq(k3,mid)
+  branch ism mulcheck(d3,s3,i3) noimm(k3,d3,s3,i3)
+block mulcheck(md:u64,ms:u64,mv:u64)
+  mmax:u64 = const() {"value":2147483647}
+  mok:bool = compare.le(mv,mmax)
+  branch mok mulchoose(md,ms,mv) deny()
+block mulchoose(mcd:u64,mcs:u64,mcv:u64)
+  small:u64 = const() {"value":127}
+  short:bool = compare.le(mcv,small)
+  mm:u64 = call(mcd,mcs) {"function":"modrm"}
+  branch short mul8(mm,mcv) mul32(mm,mcv)
+block mul8(m8:u64,i8:u64)
+  op8:u64 = const() {"value":107}
+  base8:u64 = call(op8,m8) {"function":"pack3"}
+  mask8:u64 = const() {"value":16777215}
+  bot8:u64 = bit.and(base8,mask8)
+  mult8:u64 = const() {"value":16777216}
+  iv8:u64 = int.mul.wrap(i8,mult8)
+  gl8:u64 = const() {"value":288230376151711744}
+  part8:u64 = bit.or(bot8,iv8)
+  wr8:u64 = bit.or(part8,gl8)
+  ret(wr8)
+block mul32(m32:u64,i32:u64)
+  op32:u64 = const() {"value":105}
+  base32:u64 = call(op32,m32) {"function":"pack3"}
+  mask32:u64 = const() {"value":16777215}
+  bot32:u64 = bit.and(base32,mask32)
+  mult32:u64 = const() {"value":16777216}
+  iv32:u64 = int.mul.wrap(i32,mult32)
+  gl32:u64 = const() {"value":504403158265495552}
+  part32:u64 = bit.or(bot32,iv32)
+  wr32:u64 = bit.or(part32,gl32)
+  ret(wr32)
+block noimm(k4:u64,d4:u64,s4:u64,i4:u64)
+  iz:u64 = const() {"value":0}
+  izok:bool = compare.eq(i4,iz)
+  branch izok next2(k4,d4,s4) deny()
+block next2(k5:u64,d5:u64,s5:u64)
+  movid:u64 = const() {"value":3}
+  ismov:bool = compare.eq(k5,movid)
+  branch ismov movemit(d5,s5) next3(k5,d5,s5)
+block movemit(mvd:u64,mvs:u64)
+  mop:u64 = const() {"value":137}
+  mmod:u64 = call(mvs,mvd) {"function":"modrm"}
+  mw:u64 = call(mop,mmod) {"function":"pack3"}
+  ret(mw)
+block next3(k6:u64,d6:u64,s6:u64)
+  addid:u64 = const() {"value":4}
+  isadd:bool = compare.eq(k6,addid)
+  branch isadd addemit(d6,s6) stackcheck(k6,d6,s6)
+block addemit(ad:u64,as:u64)
+  aop:u64 = const() {"value":1}
+  am:u64 = call(as,ad) {"function":"modrm"}
+  aw:u64 = call(aop,am) {"function":"pack3"}
+  ret(aw)
+block stackcheck(k7:u64,d7:u64,s7:u64)
+  three:u64 = const() {"value":3}
+  szero:u64 = const() {"value":0}
+  dd:bool = compare.eq(d7,three)
+  ss:bool = compare.eq(s7,szero)
+  sok:bool = bool.and(dd,ss)
+  branch sok stackdispatch(k7) retcheck(k7,d7,s7)
+block stackdispatch(k8:u64)
+  pushid:u64 = const() {"value":1}
+  isp:bool = compare.eq(k8,pushid)
+  branch isp pushemit() popcheck(k8)
+block pushemit()
+  pushword:u64 = const() {"value":72057594037928019}
+  ret(pushword)
+block popcheck(k9:u64)
+  popid:u64 = const() {"value":2}
+  ispop:bool = compare.eq(k9,popid)
+  branch ispop popemit() deny()
+block popemit()
+  popword:u64 = const() {"value":72057594037928027}
+  ret(popword)
+block retcheck(k10:u64,d8:u64,s8:u64)
+  retid:u64 = const() {"value":6}
+  rz:u64 = const() {"value":0}
+  opok:bool = compare.eq(k10,retid)
+  dz2:bool = compare.eq(d8,rz)
+  sz2:bool = compare.eq(s8,rz)
+  bothz:bool = bool.and(dz2,sz2)
+  rok:bool = bool.and(opok,bothz)
+  branch rok retemit() deny()
+block retemit()
+  retword:u64 = const() {"value":72057594037928131}
+  ret(retword)
+end
