@@ -1,0 +1,132 @@
+{
+  "actual_native_rows": [
+    {
+      "actual_output_sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+      "candidate_pathlib_imported": false,
+      "case": "multi-original",
+      "normalized_semantic_stdout_equal": true,
+      "original_pathlib_imported": true,
+      "returncode": 0
+    },
+    {
+      "actual_output_sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+      "candidate_pathlib_imported": false,
+      "case": "multi-modified",
+      "normalized_semantic_stdout_equal": true,
+      "original_pathlib_imported": true,
+      "returncode": 0
+    },
+    {
+      "actual_output_sha256": "ed0b4dd158a46dc424a660c0e9aaa52558406cb7c106391897bb07fd8dc3ba99",
+      "candidate_pathlib_imported": false,
+      "case": "explicit-traps-original",
+      "normalized_semantic_stdout_equal": true,
+      "original_pathlib_imported": true,
+      "returncode": -4
+    },
+    {
+      "actual_output_sha256": "95e89e51e8c71989e452fcbea8794f3a1b959b0247d8a4a10bf478b0935e4c1d",
+      "candidate_pathlib_imported": false,
+      "case": "B1",
+      "normalized_semantic_stdout_equal": true,
+      "original_pathlib_imported": true,
+      "returncode": 0
+    },
+    {
+      "actual_output_sha256": "95e89e51e8c71989e452fcbea8794f3a1b959b0247d8a4a10bf478b0935e4c1d",
+      "candidate_pathlib_imported": false,
+      "case": "B2",
+      "normalized_semantic_stdout_equal": true,
+      "original_pathlib_imported": true,
+      "returncode": 0
+    },
+    {
+      "actual_output_sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+      "candidate_pathlib_imported": true,
+      "case": "noncanonical",
+      "returncode": 0
+    },
+    {
+      "actual_output_sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+      "case": "linked-ordinary-output",
+      "returncode": 0
+    }
+  ],
+  "authority": "DENY_ALL",
+  "candidate_matching_cold_qualified": false,
+  "candidate_sha256": "fcf0cb6fc9fe29a32f07451181db38c2317f77553b9569fd1d76b5a4b44f5718",
+  "default_changed": false,
+  "exact_non_path_AST": true,
+  "negative_rows": [
+    {
+      "case": "wrong-image-hash",
+      "error": "AssertionError",
+      "output_unchanged_or_absent": true,
+      "returncode": 1
+    },
+    {
+      "case": "wrong-source-hash",
+      "error": "AssertionError",
+      "output_unchanged_or_absent": true,
+      "returncode": 1
+    },
+    {
+      "case": "capacity-above-cap",
+      "error": "AssertionError",
+      "output_unchanged_or_absent": true,
+      "returncode": 1
+    },
+    {
+      "case": "workspace-above-cap",
+      "error": "AssertionError",
+      "output_unchanged_or_absent": true,
+      "returncode": 1
+    },
+    {
+      "case": "invalid-format",
+      "error": "AssertionError",
+      "output_unchanged_or_absent": true,
+      "returncode": 1
+    },
+    {
+      "case": "nonpath-image",
+      "error": "TypeError: argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'int'",
+      "output_unchanged_or_absent": true,
+      "returncode": 1
+    },
+    {
+      "case": "offsets-refused",
+      "error": "ValueError: caller-selected compiler workspace offsets are not supported",
+      "output_unchanged_or_absent": true,
+      "returncode": 1
+    },
+    {
+      "case": "output-preimage-size",
+      "error": "AssertionError",
+      "output_unchanged_or_absent": true,
+      "returncode": 1
+    },
+    {
+      "case": "exclusive-output-exists",
+      "error": "FileExistsError: [Errno 17] File exists: '<run>/output.bin'",
+      "output_unchanged_or_absent": true,
+      "returncode": 1
+    },
+    {
+      "case": "observation-bad-layout",
+      "error": "ValueError: compiler observation layout or source identity differs",
+      "output_unchanged_or_absent": true,
+      "returncode": 1
+    },
+    {
+      "case": "observation-bad-layout-O",
+      "error": "ValueError: compiler observation layout or source identity differs",
+      "output_unchanged_or_absent": true,
+      "returncode": 1
+    }
+  ],
+  "original_sha256": "e7558d8f5d2adbae94125666f551df223546ecd078c2eccd8c56448af4c4400d",
+  "path_differential_checks": 119,
+  "path_differential_errors": 74,
+  "status": "SCOPED_EXACT_CHILD_PATH_CORRECTNESS_PASS"
+}

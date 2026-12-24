@@ -1,0 +1,84 @@
+--- /tmp/hia-keyword-child-startup-1953-1224/exact-source/tools/hia_selfhost_child.py	2026-12-24 14:33:34.819458476 -0800
++++ /tmp/hia-keyword-child-startup-1953-1224/candidate-source/tools/hia_selfhost_child.py	2026-12-24 14:38:52.637967054 -0800
+@@ -11,9 +11,9 @@
+ import fcntl
+ from hashlib import sha256
+ import json
++import io
+ import mmap
+ import os
+-from pathlib import Path
+ import resource
+ import sys
+ import time
+@@ -21,8 +21,41 @@
+ MAX_BYTES = 1 << 20
+ 
+ 
++def _plain_absolute_posix(path):
++    # On POSIX Path(path).__fspath__() is exactly this spelling when
++    # the absolute components are nonempty and neither "." nor "..".
++    # Every other spelling/type/platform retains the original Path call.
++    return (os.name == "posix" and type(path) is str and path.startswith("/")
++            and all(part not in ("", ".", "..") for part in path[1:].split("/")))
++
++
++def _read_text(path):
++    if _plain_absolute_posix(path):
++        with io.open(path, mode="r", encoding=io.text_encoding(None)) as stream:
++            return stream.read()
++    from pathlib import Path
++    return Path(path).read_text()
++
++
++def _read_bytes(path):
++    if _plain_absolute_posix(path):
++        with io.open(path, mode="rb") as stream:
++            return stream.read()
++    from pathlib import Path
++    return Path(path).read_bytes()
++
++
++def _write_bytes(path, data):
++    if _plain_absolute_posix(path):
++        view = memoryview(data)
++        with io.open(path, mode="wb") as stream:
++            return stream.write(view)
++    from pathlib import Path
++    return Path(path).write_bytes(data)
++
++
+ def main():
+-    request_text = Path(sys.argv[1]).read_text()
++    request_text = _read_text(sys.argv[1])
+     request = json.loads(request_text)
+     if "compiler_function_offsets" in request:
+         raise ValueError("caller-selected compiler workspace offsets are not supported")
+@@ -40,8 +73,8 @@
+     resource.setrlimit(resource.RLIMIT_STACK, (8 << 20, 8 << 20))
+     resource.setrlimit(resource.RLIMIT_FSIZE, (16 << 20, 16 << 20))
+     resource.setrlimit(resource.RLIMIT_NOFILE, (32, 32))
+-    image = Path(request["image"]).read_bytes()
+-    source = Path(request["source"]).read_bytes()
++    image = _read_bytes(request["image"])
++    source = _read_bytes(request["source"])
+     assert sha256(image).hexdigest() == request["image_sha256"]
+     assert sha256(source).hexdigest() == request["source_sha256"]
+     assert 0 < len(image) <= 4 * MAX_BYTES and len(source) <= MAX_BYTES
+@@ -50,6 +83,7 @@
+     assert type(workspace_size) is int and 0 <= workspace_size <= MAX_BYTES
+     observation = request.get("compiler_function_observation")
+     if observation is not None:
++        from pathlib import Path
+         # This child never accepts caller-selected offsets. It retains the
+         # complete original private workspace for the parent's independent
+         # fixed-layout check, under the unchanged byte ABI and file limit.
+@@ -127,7 +161,7 @@
+     if request.get("observe_trap_writes", False):
+         shared_output.flush()
+     else:
+-        Path(request["output"]).write_bytes(output_bytes)
++        _write_bytes(request["output"], output_bytes)
+     fields = {str(i): int.from_bytes(workspace_bytes[i:i + 8], "little")
+               for i in (0, 8, 16, 24, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 224, 248, 1024)
+               if workspace_size >= i + 8}
