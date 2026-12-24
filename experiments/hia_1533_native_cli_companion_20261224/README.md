@@ -1,0 +1,5 @@
+# Exact #1533 fresh matching-cold native CLI companion focused PASS
+
+Exact integrated finite HCL2 source #1533 b087fad13647e93f6029e77a05475b8426cc5005, fresh cold #1535 and fresh standalone builder #1536. Actual HIA native builder compiled both original native CLI helper sources without Python compiler child or fallback. Independent ordinary fresh B3 separately produced byte-identical control277744B and format334182B and their manifests. Original selected13 methods PASS/no skip/error/failure,481 observations including471 exact paired native/reference, 24 isolated CPython3.14.4 color cases exact (six groups F,T,F,T,F,F). New source map2283, exact native batch and fresh receipt independently verified; original owner180+3 unchanged, exit0 ECHILD cleanup0.010845723s.
+
+Focused native CLI parser/control companions only. Not whole CLI native, installed wheel/publication/owner, full delivery or production. Separate matching finite HCL2 gate executes freshly. Prior #1496 hardcoded-oracle failure remains negative history; no previous receipt transfer.
