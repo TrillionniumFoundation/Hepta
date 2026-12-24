@@ -1,0 +1,71 @@
+{
+  "queries": {
+    "compare_bool_distinct_signed_bit": {
+      "counterexample": null,
+      "query_sha256": "d3271037935e484abb43e6c8fd8731f0256dd490876a9af6a9d76c212d22c988",
+      "result": "unsat"
+    },
+    "cross_type_temporaries_never_uint64": {
+      "counterexample": null,
+      "query_sha256": "0615744c95ee43fa51f5143fe9877ac61c1c109cdfcb798f563e9b99f12f5533",
+      "result": "unsat"
+    },
+    "exact_1_packed_rows_unused_zero": {
+      "counterexample": null,
+      "query_sha256": "3a11745ab64ed5f13998f476b3c41e186f43e5302783e71cf8b7caeb8226e051",
+      "result": "unsat"
+    },
+    "exact_2_packed_rows_unused_zero": {
+      "counterexample": null,
+      "query_sha256": "7ccd95f9c90e42480cdc4b5780ad2c9b46a30a2afc95070b9f1651eeb0240700",
+      "result": "unsat"
+    },
+    "exact_3_packed_rows_unused_zero": {
+      "counterexample": null,
+      "query_sha256": "6bad6f073fe5d0f6882bac8fe6989458b28546639f33a59193086741e2ea0154",
+      "result": "unsat"
+    },
+    "mutation_cast_side_swap_changes_binding": {
+      "counterexample": "[d = 3, c = 3, b = 3, a = 3, row = 0, side = 1]",
+      "query_sha256": "e0fc0ce4936cdf2c65c9669a0b2a0f713e1fd916a5a26dadc11d7cabd129d669",
+      "result": "sat"
+    },
+    "mutation_compare_sign_bit_lost": {
+      "counterexample": "[c = 3, b = 3, a = 3, d = 3, row = 0, op = 8]",
+      "query_sha256": "63a8d826f2a2f2d661bb72926e0a15f9adcaa6fb4a17ebc73c543489db3c4b1c",
+      "result": "sat"
+    },
+    "mutation_old_2bit_slot_truncates_prior_value": {
+      "counterexample": "[c = 4, b = 4, d = 4, row = 1, op = 0, a = 4]",
+      "query_sha256": "a08e1b67d34aff3783786a88f100169e03de73e38419cf064e5b7a33db38423f",
+      "result": "sat"
+    },
+    "raw_state_fields": {
+      "counterexample": null,
+      "query_sha256": "6bd1a9c8c03dd59274224969e13e23b3d1dcba7ae613336fc525e67c3d1f63c7",
+      "result": "unsat"
+    },
+    "row_count_no_bleed": {
+      "counterexample": null,
+      "query_sha256": "8d5427d314367b5b93c8f277d7be6e846a0bf2b31193f47e8875b3f49fae36be",
+      "result": "unsat"
+    },
+    "signed_cast_exact_row_side_value": {
+      "counterexample": null,
+      "query_sha256": "811ec88bc6d669423c12b5b254dda1d44849275929f2de26f8819ef72b530fec",
+      "result": "unsat"
+    },
+    "typed_row_16bit_descriptor": {
+      "counterexample": null,
+      "query_sha256": "ae8ef531224b4cd1c7c1fce59e23b4bdb25d2c21d94fed1252e140ea626ca56d",
+      "result": "unsat"
+    },
+    "typed_uint64_entry": {
+      "counterexample": null,
+      "query_sha256": "b84594a0a29f34a914ed9338b8d73e16e9f296af8e1e66e71e767fb1bcba2bdb",
+      "result": "unsat"
+    }
+  },
+  "scope": "raw state, typed u64/i64/bool encoding, exact compare modes and packed 1\u20133 rows; no whole-machine or source admission proof",
+  "solver": "4.15.4"
+}
