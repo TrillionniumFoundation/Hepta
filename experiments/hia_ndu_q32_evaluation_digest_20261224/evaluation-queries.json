@@ -1,0 +1,72 @@
+[
+  {
+    "name": "row_extent",
+    "query_sha256": "87134896d3aa6c727c3e7f43147197aebd56b9a14c0629a5a5258324e77138a3",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n () Int)\n(declare-fun i () Int)\n(assert\n (>= n 1))\n(assert\n (<= n 128))\n(assert\n (>= i 0))\n(assert\n (< i n))\n(assert\n (or (< (+ 72 (* 208 i)) 72) (> (+ (+ 72 (* 208 i)) 208) (+ 72 (* 208 n)))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 2727451
+  },
+  {
+    "name": "rank_input_extent",
+    "query_sha256": "a3d68528070fd3d600c943f448f6c2923384de785aa82f70db9966e792db4302",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n () Int)\n(declare-fun i () Int)\n(assert\n (>= n 1))\n(assert\n (<= n 128))\n(assert\n (>= i 0))\n(assert\n (< i n))\n(assert\n (or (< (+ 32 (* 40 i)) 32) (> (+ (+ 32 (* 40 i)) 40) (+ 32 (* 40 n)))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 814878
+  },
+  {
+    "name": "rank_output_extent",
+    "query_sha256": "643d27fd055cb0acb2ebd8061756ecd27c311897f476539faf33a6c01cb16b10",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n () Int)\n(declare-fun i () Int)\n(assert\n (>= n 1))\n(assert\n (<= n 128))\n(assert\n (>= i 0))\n(assert\n (< i n))\n(assert\n (or (< (+ 32 (* 16 i)) 32) (> (+ (+ 32 (* 16 i)) 16) (+ 32 (* 16 n)))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 623690
+  },
+  {
+    "name": "padded_id_and_row_support_disjoint",
+    "query_sha256": "16ece1b405d5faba9dd607136c3dc8de29ae6504d59295ff230b8cfcdd45f933",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun idlen () Int)\n(assert\n (>= idlen 1))\n(assert\n (<= idlen 128))\n(assert\n (or (> (+ 8 idlen) 136) false))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 175224
+  },
+  {
+    "name": "exact_candidate_largest_record",
+    "query_sha256": "54c76eaf1a92d853e3547a53df505c2bd1cccab555e63a48bf9265e408944e25",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun idlen () Int)\n(assert\n (>= idlen 1))\n(assert\n (<= idlen 128))\n(assert\n (or (< (+ 153 idlen) 154) (> (+ 153 idlen) 281)))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 373743
+  },
+  {
+    "name": "rejected_record_count_bounded",
+    "query_sha256": "d14d2010bd8468683630cb1d22ae3a808e1dda07ebc8208ad690e161bd9482a3",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun idlen () Int)\n(declare-fun mask () Int)\n(assert\n (>= idlen 1))\n(assert\n (<= idlen 128))\n(assert\n (>= mask 1))\n(assert\n (<= mask 7))\n(assert\n (let ((?x46 (ite (= (mod (div mask 4) 2) 1) 1 0)))\n(let ((?x40 (ite (= (mod (div mask 2) 2) 1) 1 0)))\n(let ((?x41 (+ (+ (+ 8 idlen) (ite (= (mod mask 2) 1) 1 0)) ?x40)))\n(let ((?x47 (+ ?x41 ?x46)))\n(or (< ?x47 10) (> ?x47 139)))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 2589052
+  },
+  {
+    "name": "selected_id_extent",
+    "query_sha256": "ac862e2cce69ee13d713e76288f8cc83726e379085e64ed04e6fe4bb162fef9d",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun idlen () Int)\n(assert\n (>= idlen 1))\n(assert\n (<= idlen 128))\n(assert\n (or (< (+ 4 idlen) 5) (> (+ 4 idlen) 132)))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 258249
+  },
+  {
+    "name": "complete_frame_maximum_bound",
+    "query_sha256": "f2a98d1d3ab9fd36efc0b7857b175cf380ca12a3ed9e54845b9a7962144e67ae",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n () Int)\n(assert\n (>= n 1))\n(assert\n (<= n 128))\n(assert\n (or (> (+ (+ 110 (* (* 2 n) 281)) 132) 131072) (> (+ 72 (* 208 n)) 131072)))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 360153
+  },
+  {
+    "name": "rank_count_u32",
+    "query_sha256": "8ef59db8d7062aed3b2ed532464aaa2c0efa0820e2fe5ce936e59af7e0daf48a",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n () Int)\n(declare-fun i () Int)\n(assert\n (>= n 1))\n(assert\n (<= n 128))\n(assert\n (>= i 0))\n(assert\n (<= i n))\n(assert\n (let (($x102 (>= i 4294967296)))\n(or (< i 0) $x102)))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 722649
+  },
+  {
+    "name": "one_primary_record_plus_frontier_bound",
+    "query_sha256": "9990bdae8fb8d3279431a88b7d073166ec8e202edc551d90f2cdd107c13a34b1",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun idlen () Int)\n(declare-fun mask () Int)\n(declare-fun frontier () Int)\n(assert\n (>= idlen 1))\n(assert\n (<= idlen 128))\n(assert\n (>= mask 0))\n(assert\n (<= mask 7))\n(assert\n (>= frontier 0))\n(assert\n (<= frontier 1))\n(assert\n (let (($x108 (= frontier 0)))\n (=> (and (distinct mask 0) true) $x108)))\n(assert\n (let ((?x46 (ite (= (mod (div mask 4) 2) 1) 1 0)))\n(let ((?x40 (ite (= (mod (div mask 2) 2) 1) 1 0)))\n(let ((?x41 (+ (+ (+ 8 idlen) (ite (= (mod mask 2) 1) 1 0)) ?x40)))\n(let ((?x47 (+ ?x41 ?x46)))\n(let ((?x28 (+ 153 idlen)))\n(let (($x110 (= mask 0)))\n(let ((?x113 (+ (ite $x110 ?x28 ?x47) (* frontier ?x28))))\n(or (> ?x113 562) (< ?x113 0))))))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 3785730
+  }
+]

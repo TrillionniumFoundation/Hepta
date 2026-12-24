@@ -1,0 +1,72 @@
+[
+  {
+    "name": "exact_input_frame_size",
+    "query_sha256": "9a1e22992ca408849145d42a0d79ac2facd47aa2ef5782e94083df6cb1d1edbd",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n () Int)\n(assert\n (>= n 1))\n(assert\n (<= n 512))\n(assert\n (let ((?x23 (* 96 n)))\n(let ((?x25 (+ 204 ?x23)))\n(let (($x28 (and (distinct (+ (+ (+ 192 (* 88 n)) (* 8 (+ n 1))) 4) ?x25) true)))\n(or $x28 (< ?x25 300) (> (+ ?x25 41) 65536))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 2190523
+  },
+  {
+    "name": "event_extent_no_value_overlap",
+    "query_sha256": "2fc1f65f033d49d8c62bf01733248a46f2f23602640041bf08f79e61ea90fdc3",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n () Int)\n(declare-fun i () Int)\n(assert\n (>= n 1))\n(assert\n (<= n 512))\n(assert\n (>= i 0))\n(assert\n (< i n))\n(assert\n (or (< (+ 192 (* 88 i)) 192) (> (+ (+ 192 (* 88 i)) 88) (+ 192 (* 88 n)))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 2487711
+  },
+  {
+    "name": "distinct_event_words_and_previous_digest_extent",
+    "query_sha256": "17c09493f02278bc220510add52b68ea08773bdc511248fa803918b5ca30c16f",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n () Int)\n(declare-fun i () Int)\n(declare-fun j () Int)\n(assert\n (>= n 1))\n(assert\n (<= n 512))\n(assert\n (>= i 0))\n(assert\n (< i n))\n(assert\n (>= j 0))\n(assert\n (< j i))\n(assert\n (or (< (+ (+ 192 (* 88 j)) 8) 192) (> (+ (+ 192 (* 88 j)) 40) (+ 192 (* 88 i))) (> (+ (+ 192 (* 88 i)) 40) (+ 192 (* 88 n)))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 1139167
+  },
+  {
+    "name": "context_digest_extent",
+    "query_sha256": "ad845c1843a88fd22b53f5f06e200b12fe66ef73fd8621f710fc55e2eb770d63",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun i () Int)\n(assert\n (>= i 0))\n(assert\n (< i 5))\n(assert\n (or (< (* 32 i) 0) (> (+ (* 32 i) 32) 160)))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 1282594
+  },
+  {
+    "name": "native_values_extent",
+    "query_sha256": "e06071512887e9569790fa9711a36362a80ac70a10412b2d85efbece4092a6e3",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n () Int)\n(declare-fun i () Int)\n(assert\n (>= n 1))\n(assert\n (<= n 512))\n(assert\n (>= i 0))\n(assert\n (<= i n))\n(assert\n (let ((?x16 (* 88 n)))\n(let ((?x17 (+ 192 ?x16)))\n(let ((?x21 (+ ?x17 (* 8 (+ n 1)))))\n(or (< (+ ?x17 (* 8 i)) ?x17) (> (+ (+ ?x17 (* 8 i)) 8) ?x21))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 2164654
+  },
+  {
+    "name": "translated_header_events_values_extent",
+    "query_sha256": "dfce217110ca27c29965c19b471493f713a36cd39dabf58814da01be38148da5",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n () Int)\n(declare-fun i () Int)\n(assert\n (>= n 1))\n(assert\n (<= n 512))\n(assert\n (>= i 0))\n(assert\n (let ((?x23 (* 96 n)))\n (let ((?x25 (+ 204 ?x23)))\n (< i ?x25))))\n(assert\n (or (< (+ i 41) 41) (>= (+ i 41) (+ (+ 204 (* 96 n)) 41))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 1731821
+  },
+  {
+    "name": "final_projection_exact_end",
+    "query_sha256": "b08944856f71818da139c6cd5ca87fc09738716ae359ed0b9dcde4d0bc296378",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n () Int)\n(assert\n (>= n 1))\n(assert\n (<= n 512))\n(assert\n (let ((?x17 (+ 192 (* 88 n))))\n(let ((?x21 (+ ?x17 (* 8 (+ n 1)))))\n(let ((?x23 (* 96 n)))\n(let ((?x25 (+ 204 ?x23)))\n(let ((?x32 (+ ?x25 41)))\n(or (and (distinct (+ (+ ?x21 41) 4) ?x32) true) (< ?x21 ?x17))))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 1485920
+  },
+  {
+    "name": "complete_record_no_overlap",
+    "query_sha256": "7d0f8d0b5904ba0e0d4442827f0406f64d772c65122986f9648251fdbfb96f20",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n () Int)\n(declare-fun i () Int)\n(declare-fun j () Int)\n(assert\n (>= n 1))\n(assert\n (<= n 512))\n(assert\n (>= i 0))\n(assert\n (< i n))\n(assert\n (>= j 0))\n(assert\n (< j n))\n(assert\n (< i j))\n(assert\n (let ((?x46 (+ 192 (* 88 j))))\n(let ((?x13 (* 88 i)))\n(let ((?x15 (+ 192 ?x13)))\n(let ((?x40 (+ ?x15 88)))\n(> ?x40 ?x46))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 3699068
+  },
+  {
+    "name": "full_32_byte_digest_equality",
+    "query_sha256": "2587d645c008744532ae2f4500d0221a1ab7c714056325347c8060222d457cfa",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun digest_b_3 () (_ BitVec 64))\n(declare-fun digest_b_2 () (_ BitVec 64))\n(declare-fun digest_b_1 () (_ BitVec 64))\n(declare-fun digest_b_0 () (_ BitVec 64))\n(declare-fun digest_a_3 () (_ BitVec 64))\n(declare-fun digest_a_2 () (_ BitVec 64))\n(declare-fun digest_a_1 () (_ BitVec 64))\n(declare-fun digest_a_0 () (_ BitVec 64))\n(assert\n (let ((?x84 (concat (concat (concat digest_b_0 digest_b_1) digest_b_2) digest_b_3)))\n(let ((?x126 (concat (concat (concat digest_a_0 digest_a_1) digest_a_2) digest_a_3)))\n(let (($x111 (and (= digest_a_0 digest_b_0) (= digest_a_1 digest_b_1) (= digest_a_2 digest_b_2) (= digest_a_3 digest_b_3))))\n(and (distinct $x111 (= ?x126 ?x84)) true)))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 840338
+  },
+  {
+    "name": "full_32_byte_digest_nonzero",
+    "query_sha256": "2d765fe444ed6f60525c276b424e417a0d9e7f54c46e19c3900a7b7992e1f0c5",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun digest_a_3 () (_ BitVec 64))\n(declare-fun digest_a_2 () (_ BitVec 64))\n(declare-fun digest_a_1 () (_ BitVec 64))\n(declare-fun digest_a_0 () (_ BitVec 64))\n(assert\n (let ((?x126 (concat (concat (concat digest_a_0 digest_a_1) digest_a_2) digest_a_3)))\n(let (($x144 (and (distinct (bvor (bvor (bvor digest_a_0 digest_a_1) digest_a_2) digest_a_3) (_ bv0 64)) true)))\n(and (distinct $x144 (and (distinct ?x126 (_ bv0 256)) true)) true))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 28189436
+  }
+]

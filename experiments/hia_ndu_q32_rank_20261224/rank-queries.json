@@ -1,0 +1,72 @@
+[
+  {
+    "name": "mask_exact_constraints",
+    "query_sha256": "07b9eede8ac33c3739eb22cc7f237d52485ee2042d82bd0c531e22c4fb9d5c0b",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun verified () Int)\n(declare-fun risk () Int)\n(declare-fun cost () Int)\n(declare-fun uncertainty () Int)\n(declare-fun cap () Int)\n(declare-fun budget () Int)\n(declare-fun value () Int)\n(assert\n (>= verified 0))\n(assert\n (<= verified 1))\n(assert\n (>= risk 0))\n(assert\n (<= risk 4294967296))\n(assert\n (>= cost 0))\n(assert\n (<= cost 9223372036854775807))\n(assert\n (>= uncertainty 0))\n(assert\n (<= uncertainty 4294967296))\n(assert\n (>= cap 0))\n(assert\n (<= cap 4294967296))\n(assert\n (>= budget 0))\n(assert\n (<= budget 9223372036854775807))\n(assert\n (>= value (- 4294967296000000)))\n(assert\n (<= value 4294967296000000))\n(assert\n (let (($x37 (= verified 0)))\n(let ((?x40 (ite $x37 1 0)))\n(let ((?x46 (+ (+ ?x40 (ite (> risk cap) 2 0)) (ite (> cost budget) 4 0))))\n(let (($x75 (and (distinct (mod (div ?x46 4) 2) (ite (> cost budget) 1 0)) true)))\n(let (($x71 (and (distinct (mod (div ?x46 2) 2) (ite (> risk cap) 1 0)) true)))\n(let (($x47 (= ?x46 0)))\n(let (($x65 (and (distinct $x47 (and (= verified 1) (<= risk cap) (<= cost budget))) true)))\n(or (< ?x46 0) (> ?x46 7) $x65 (and (distinct (mod ?x46 2) ?x40) true) $x71 $x75)))))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 7515837
+  },
+  {
+    "name": "zero_effect_numeric_abstain_is_feasible",
+    "query_sha256": "14dec6b21fed4b68bd9ed5b25e7375f8e5b99065248d5afdb7c6b7fa4420b593",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun verified () Int)\n(declare-fun risk () Int)\n(declare-fun cost () Int)\n(declare-fun uncertainty () Int)\n(declare-fun cap () Int)\n(declare-fun budget () Int)\n(declare-fun value () Int)\n(assert\n (>= verified 0))\n(assert\n (<= verified 1))\n(assert\n (>= risk 0))\n(assert\n (<= risk 4294967296))\n(assert\n (>= cost 0))\n(assert\n (<= cost 9223372036854775807))\n(assert\n (>= uncertainty 0))\n(assert\n (<= uncertainty 4294967296))\n(assert\n (>= cap 0))\n(assert\n (<= cap 4294967296))\n(assert\n (>= budget 0))\n(assert\n (<= budget 9223372036854775807))\n(assert\n (>= value (- 4294967296000000)))\n(assert\n (<= value 4294967296000000))\n(assert\n (= verified 1))\n(assert\n (= risk 0))\n(assert\n (= cost 0))\n(assert\n (= uncertainty 0))\n(assert\n (= value 0))\n(assert\n (let (($x37 (= verified 0)))\n(let ((?x40 (ite $x37 1 0)))\n(let ((?x46 (+ (+ ?x40 (ite (> risk cap) 2 0)) (ite (> cost budget) 4 0))))\n(let (($x47 (= ?x46 0)))\n(not $x47))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 1421152
+  },
+  {
+    "name": "max_step_upper_bound_and_witness",
+    "query_sha256": "0b3ba50f7075c2846b7b916ee06922d5b49146e690429af8458bf9e19703ed93",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun verified () Int)\n(declare-fun risk () Int)\n(declare-fun cost () Int)\n(declare-fun uncertainty () Int)\n(declare-fun cap () Int)\n(declare-fun budget () Int)\n(declare-fun value () Int)\n(declare-fun max () Int)\n(declare-fun prior_witness_or_abstain () Int)\n(assert\n (>= verified 0))\n(assert\n (<= verified 1))\n(assert\n (>= risk 0))\n(assert\n (<= risk 4294967296))\n(assert\n (>= cost 0))\n(assert\n (<= cost 9223372036854775807))\n(assert\n (>= uncertainty 0))\n(assert\n (<= uncertainty 4294967296))\n(assert\n (>= cap 0))\n(assert\n (<= cap 4294967296))\n(assert\n (>= budget 0))\n(assert\n (<= budget 9223372036854775807))\n(assert\n (>= value (- 4294967296000000)))\n(assert\n (<= value 4294967296000000))\n(assert\n (>= max 0))\n(assert\n (<= max 4294967296000000))\n(assert\n (= prior_witness_or_abstain max))\n(assert\n (let (($x37 (= verified 0)))\n(let ((?x40 (ite $x37 1 0)))\n(let ((?x46 (+ (+ ?x40 (ite (> risk cap) 2 0)) (ite (> cost budget) 4 0))))\n(let (($x47 (= ?x46 0)))\n(let (($x49 (and $x47 (> value max))))\n(let ((?x50 (ite $x49 value max)))\n(or (< ?x50 max) (> ?x50 4294967296000000) (and $x47 (< ?x50 value)) (and (and (distinct ?x50 prior_witness_or_abstain) true) (and (distinct ?x50 value) true))))))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 2665087
+  },
+  {
+    "name": "max_step_never_uses_rejected",
+    "query_sha256": "116368f77e56e6072bc286ece8a114e928fc5060a64bfbfe669981d58c99cac5",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun verified () Int)\n(declare-fun risk () Int)\n(declare-fun cost () Int)\n(declare-fun uncertainty () Int)\n(declare-fun cap () Int)\n(declare-fun budget () Int)\n(declare-fun value () Int)\n(declare-fun max () Int)\n(assert\n (>= verified 0))\n(assert\n (<= verified 1))\n(assert\n (>= risk 0))\n(assert\n (<= risk 4294967296))\n(assert\n (>= cost 0))\n(assert\n (<= cost 9223372036854775807))\n(assert\n (>= uncertainty 0))\n(assert\n (<= uncertainty 4294967296))\n(assert\n (>= cap 0))\n(assert\n (<= cap 4294967296))\n(assert\n (>= budget 0))\n(assert\n (<= budget 9223372036854775807))\n(assert\n (>= value (- 4294967296000000)))\n(assert\n (<= value 4294967296000000))\n(assert\n (>= max 0))\n(assert\n (<= max 4294967296000000))\n(assert\n (let (($x37 (= verified 0)))\n (let ((?x40 (ite $x37 1 0)))\n (let ((?x46 (+ (+ ?x40 (ite (> risk cap) 2 0)) (ite (> cost budget) 4 0))))\n (let (($x47 (= ?x46 0)))\n (not $x47))))))\n(assert\n (let (($x37 (= verified 0)))\n(let ((?x40 (ite $x37 1 0)))\n(let ((?x46 (+ (+ ?x40 (ite (> risk cap) 2 0)) (ite (> cost budget) 4 0))))\n(let (($x47 (= ?x46 0)))\n(let (($x49 (and $x47 (> value max))))\n(let ((?x50 (ite $x49 value max)))\n(and (distinct ?x50 max) true))))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 691492
+  },
+  {
+    "name": "count_step_bounded",
+    "query_sha256": "17817ce45ad959b6adc4c2dfb5b122562754e9d7d437d870acee7c9788971d54",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun verified () Int)\n(declare-fun risk () Int)\n(declare-fun cost () Int)\n(declare-fun uncertainty () Int)\n(declare-fun cap () Int)\n(declare-fun budget () Int)\n(declare-fun value () Int)\n(declare-fun n () Int)\n(declare-fun i () Int)\n(declare-fun count () Int)\n(assert\n (>= verified 0))\n(assert\n (<= verified 1))\n(assert\n (>= risk 0))\n(assert\n (<= risk 4294967296))\n(assert\n (>= cost 0))\n(assert\n (<= cost 9223372036854775807))\n(assert\n (>= uncertainty 0))\n(assert\n (<= uncertainty 4294967296))\n(assert\n (>= cap 0))\n(assert\n (<= cap 4294967296))\n(assert\n (>= budget 0))\n(assert\n (<= budget 9223372036854775807))\n(assert\n (>= value (- 4294967296000000)))\n(assert\n (<= value 4294967296000000))\n(assert\n (>= n 1))\n(assert\n (<= n 128))\n(assert\n (>= i 0))\n(assert\n (< i n))\n(assert\n (>= count 0))\n(assert\n (<= count i))\n(assert\n (let ((?x102 (+ i 1)))\n(let (($x37 (= verified 0)))\n(let ((?x40 (ite $x37 1 0)))\n(let ((?x46 (+ (+ ?x40 (ite (> risk cap) 2 0)) (ite (> cost budget) 4 0))))\n(let (($x47 (= ?x46 0)))\n(let ((?x52 (+ count (ite $x47 1 0))))\n(or (< ?x52 0) (> ?x52 ?x102)))))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 2040014
+  },
+  {
+    "name": "frontier_exact_equality_not_uncertainty",
+    "query_sha256": "66afbc44c739f2b16f25187ec4e004271bdba25d22bc7ecdbb086f8cdd514b50",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun verified () Int)\n(declare-fun risk () Int)\n(declare-fun cost () Int)\n(declare-fun uncertainty () Int)\n(declare-fun cap () Int)\n(declare-fun budget () Int)\n(declare-fun value () Int)\n(declare-fun max () Int)\n(assert\n (>= verified 0))\n(assert\n (<= verified 1))\n(assert\n (>= risk 0))\n(assert\n (<= risk 4294967296))\n(assert\n (>= cost 0))\n(assert\n (<= cost 9223372036854775807))\n(assert\n (>= uncertainty 0))\n(assert\n (<= uncertainty 4294967296))\n(assert\n (>= cap 0))\n(assert\n (<= cap 4294967296))\n(assert\n (>= budget 0))\n(assert\n (<= budget 9223372036854775807))\n(assert\n (>= value (- 4294967296000000)))\n(assert\n (<= value 4294967296000000))\n(assert\n (>= max 0))\n(assert\n (<= max 4294967296000000))\n(assert\n (let (($x53 (= value max)))\n(let (($x63 (<= cost budget)))\n(let (($x62 (<= risk cap)))\n(let (($x61 (= verified 1)))\n(let (($x37 (= verified 0)))\n(let ((?x40 (ite $x37 1 0)))\n(let ((?x46 (+ (+ ?x40 (ite (> risk cap) 2 0)) (ite (> cost budget) 4 0))))\n(let (($x47 (= ?x46 0)))\n(let (($x54 (and $x47 $x53)))\n(and (distinct $x54 (and $x61 $x62 $x63 $x53)) true)))))))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 711893
+  },
+  {
+    "name": "frontier_step_bounded",
+    "query_sha256": "dbcc8e7ad36471409a0b33007441a1bf0410a00a8a5c9e32b4f57eca1c1f7ca4",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun verified () Int)\n(declare-fun risk () Int)\n(declare-fun cost () Int)\n(declare-fun uncertainty () Int)\n(declare-fun cap () Int)\n(declare-fun budget () Int)\n(declare-fun value () Int)\n(declare-fun n () Int)\n(declare-fun i () Int)\n(declare-fun front_count () Int)\n(declare-fun max () Int)\n(assert\n (>= verified 0))\n(assert\n (<= verified 1))\n(assert\n (>= risk 0))\n(assert\n (<= risk 4294967296))\n(assert\n (>= cost 0))\n(assert\n (<= cost 9223372036854775807))\n(assert\n (>= uncertainty 0))\n(assert\n (<= uncertainty 4294967296))\n(assert\n (>= cap 0))\n(assert\n (<= cap 4294967296))\n(assert\n (>= budget 0))\n(assert\n (<= budget 9223372036854775807))\n(assert\n (>= value (- 4294967296000000)))\n(assert\n (<= value 4294967296000000))\n(assert\n (>= n 1))\n(assert\n (<= n 128))\n(assert\n (>= i 0))\n(assert\n (< i n))\n(assert\n (>= front_count 0))\n(assert\n (<= front_count i))\n(assert\n (>= max 0))\n(assert\n (<= max 4294967296000000))\n(assert\n (let ((?x102 (+ i 1)))\n(let (($x53 (= value max)))\n(let (($x37 (= verified 0)))\n(let ((?x40 (ite $x37 1 0)))\n(let ((?x46 (+ (+ ?x40 (ite (> risk cap) 2 0)) (ite (> cost budget) 4 0))))\n(let (($x47 (= ?x46 0)))\n(let (($x54 (and $x47 $x53)))\n(let ((?x56 (+ front_count (ite $x54 1 0))))\n(or (< ?x56 0) (> ?x56 ?x102)))))))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 1890349
+  },
+  {
+    "name": "input_row_and_output_row_extent",
+    "query_sha256": "82302378e58ff027f469372011c4f02298abff22ae22afaca9b5bb6d566ec59e",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n () Int)\n(declare-fun i () Int)\n(assert\n (>= n 1))\n(assert\n (<= n 128))\n(assert\n (>= i 0))\n(assert\n (< i n))\n(assert\n (or (< (+ 32 (* 40 i)) 32) (> (+ (+ 32 (* 40 i)) 40) (+ 32 (* 40 n))) (< (+ 32 (* 16 i)) 32) (> (+ (+ 32 (* 16 i)) 16) (+ 32 (* 16 n)))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 2189990
+  },
+  {
+    "name": "maximum_abi_extent",
+    "query_sha256": "3c8f37f1cfc8735acf77986ace8ad77f233b677072ae299a6a53c29a90c25286",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n () Int)\n(assert\n (>= n 1))\n(assert\n (<= n 128))\n(assert\n (or (> (+ 32 (* 40 n)) 16384) (> (+ 32 (* 16 n)) 16384)))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 5882906
+  },
+  {
+    "name": "history_guard_extent",
+    "query_sha256": "af3711f9a5d83bbbd26472df9c6306f76658ad232f0c0150b01b265418e6194b",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n () Int)\n(declare-fun i () Int)\n(assert\n (>= n 1))\n(assert\n (<= n 512))\n(assert\n (>= i 0))\n(assert\n (< i n))\n(assert\n (or (< (+ 16 (* 16 i)) 16) (> (+ (+ 16 (* 16 i)) 8) (+ 16 (* 16 n))) (> (+ 16 (* 16 n)) 16384)))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 4899014
+  }
+]
