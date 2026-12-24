@@ -37,6 +37,7 @@ from .hia_compiler_producer import (SELFHOST_SCALAR_SHARED_DELIVERY, SELFHOST_SC
 from .hia_selfhost_leaf_proof import METHOD as SELFHOST_LEAF_METHOD
 from .hia_scalar_call_proof import (METHOD as SCALAR_CALL_METHOD,
     SERVICE_PROFILE as SCALAR_CALL_SERVICE_PROFILE, DOMAIN as SCALAR_CALL_DOMAIN)
+from .hia_dual_q32_proof import METHOD as DUAL_Q32_METHOD
 from .hia_hosted_scalar_producer import (
     selected_hosted_scalar_producer, JSON_CORE_NATIVE_OWNER_PROFILE,
 )
@@ -261,6 +262,8 @@ class HIAAgentService:
                     and all(char.isalnum() or char in "_.:/-" for char in value)):
                 reject("E_HIA_OBSERVATION_KEY", "observation_key must be a complete ASCII identifier of 1-192 characters")
         binding = {"tool": tool, "arguments": arguments}
+        if self.dual_q32_proof:
+            binding["dual_q32_proof_backend"] = self.identities["backend_sha256"]
         if self.hosted_scalar is not None:
             binding["hosted_scalar_backend"] = self.identities["backend_sha256"]
         elif self.complete_pipeline_source is not None:
@@ -279,11 +282,15 @@ class HIAAgentService:
         from .hia_native_helpers import native_helpers_identity
         if native_helpers_identity().get("native_helpers_sha256") != self.identities.get("native_helpers_sha256"):
             reject("E_HIA_IMPLEMENTATION_STALE", "native helper bundle differs before retained replay")
-        if (self.complete_pipeline_source is not None or self.hosted_scalar is not None or self.typed_workspace is not None
+        if (self.dual_q32_proof or self.complete_pipeline_source is not None
+                or self.hosted_scalar is not None or self.typed_workspace is not None
                 or self._module_object_only() or self._checked_execution()) and installation_manifest() != self.identities:
             reject("E_HIA_IMPLEMENTATION_STALE", "installed selected producer changed before retained replay")
 
-    def __init__(self, state_root, *, artifact_roots=()):
+    def __init__(self, state_root, *, artifact_roots=(), dual_q32_proof=False):
+        if type(dual_q32_proof) is not bool:
+            reject("E_HIA_PROFILE", "dual Q32 proof selection must be an explicit boolean")
+        self.dual_q32_proof = dual_q32_proof
         from .hia_compiler_producer import selected_compiler_producer
         self.producer = selected_compiler_producer()
         from .hia_scalar_call_execution_scope import selected_scalar_call_execution
@@ -291,6 +298,10 @@ class HIAAgentService:
         self.hosted_scalar = selected_hosted_scalar_producer()
         self.typed_workspace = selected_typed_workspace_producer()
         self.complete_pipeline_source = selected_complete_pipeline_producer()
+        if self.dual_q32_proof and any(value is not None for value in (
+                self.producer, self.hosted_scalar, self.typed_workspace,
+                self.complete_pipeline_source, self.scalar_call_execution)):
+            reject("E_HIA_PROFILE", "dual Q32 proof requires its separate direct-native service selection")
         if self.complete_pipeline_source is not None:
             self.complete_pipeline_source.check_selection()
             if any(value is not None for value in (
@@ -629,6 +640,9 @@ class HIAAgentService:
                 "execution_authority_granted": False, "default_validation_profile_changed": False,
                 "receipt_consumption": "exact retained bytes and queries; same explicit profile on replay, evaluation and adoption",
             }
+        if self.dual_q32_proof:
+            from .hia_agent_dual_q32 import profile_body
+            bodies["validation_dual_q32"] = profile_body(common, PROOF_SCHEMA, PROVED_MEANING)
         if self.complete_pipeline_source is not None:
             from .hia_complete_pipeline_agent import profile_bodies
             bodies.update(profile_bodies(self, common))
@@ -1244,6 +1258,9 @@ class HIAAgentService:
 
     def _validation_profile(self, ref):
         """Select one issued profile; the original default remains unchanged."""
+        if self.dual_q32_proof and ref == self.profiles.get("validation_dual_q32"):
+            self._profile(ref, "validation_dual_q32")
+            return False
         if "validation_scalar_calls" in self.profiles and ref == self.profiles["validation_scalar_calls"]:
             self._profile(ref, "validation_scalar_calls")
             return True
@@ -1440,6 +1457,8 @@ class HIAAgentService:
                 resources.append(self.resources["checked_release_objective"])
         if section == "backend" and "validation_scalar_calls" in self.profile_artifacts:
             resources.append(self.profile_artifacts["validation_scalar_calls"])
+        if section == "backend" and "validation_dual_q32" in self.profile_artifacts:
+            resources.append(self.profile_artifacts["validation_dual_q32"])
         if self._hosted_scalar_proof() and section in {"backend", "examples"}:
             resources.append(self.resources["hosted_arm64_object_proof_guide"])
         result = {"catalog_sha256": self.catalog_sha256, "manifest": self.manifest,
@@ -1931,6 +1950,10 @@ class HIAAgentService:
             reject("E_HIA_PROOF_SCOPE", "scalar Core equivalence requires the exact Core comparison subject", "verification")
         arm64_budget = self._arm64_verification_budget(context)
         scalar_calls = self._validation_profile(args["validation_profile"])
+        dual_q32 = self.dual_q32_proof and args["validation_profile"] == self.profiles.get("validation_dual_q32")
+        if dual_q32:
+            from .hia_agent_dual_q32 import require_scope
+            require_scope(args["subject"], args["claims"], args["base_program"])
         if scalar_calls and (args["subject"]["kind"] != "native_artifact"
                 or args["claims"] != ["lowering_refinement"] or args["base_program"] is not None):
             reject("E_HIA_PROOF_SCOPE", "scalar-call validation requires its native subject, one lowering_refinement claim and no base program", "verification")
@@ -2068,7 +2091,7 @@ class HIAAgentService:
                 scoped = proof_result(claim=claim, status=status, domain=domain, subject=scoped_subject,
                     profile=args["validation_profile"], installation=self.identities, evidence=evidence,
                     arm64_budget=arm64_budget)
-            elif evidence.get("method") in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD,
+            elif evidence.get("method") in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD, DUAL_Q32_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD,
                     "arm64-scalar-supplied-object-smt-v1"} and status == "proved" and self._remaining_ms(context) <= 0:
                 status = "unknown"
                 evidence.update(outcome=status, deadline_met=False,
@@ -2086,6 +2109,9 @@ class HIAAgentService:
             "validation_profile": args["validation_profile"], "subject": args["subject"],
             "checks": checks, "installation": self.identities,
             **self._selected_proof_fields()}, "verification-receipt")
+        if dual_q32 and self._remaining_ms(context) <= 0:
+            reject("E_HIA_BUDGET", "frozen context deadline expired before dual proof publication",
+                   "verification", details_artifact=receipt)
         if arm64_budget is not None:
             if self._remaining_ms(context) <= 0 or time.monotonic() >= arm64_budget.deadline:
                 reject("E_HIA_BUDGET", "frozen context deadline expired before ARM verification publication",
@@ -2106,6 +2132,10 @@ class HIAAgentService:
                     or name in expected_fields and record[name] != expected_fields[name]):
                 reject("E_HIA_RECEIPT_BINDING", "verification proof selection or target differs", "verification")
         scalar_calls = self._validation_profile(record["validation_profile"])
+        dual_q32 = self.dual_q32_proof and record["validation_profile"] == self.profiles.get("validation_dual_q32")
+        if dual_q32:
+            from .hia_agent_dual_q32 import require_scope
+            require_scope(record["subject"], [row["claim"] for row in record["checks"]], record["base_program"])
         context_record = self._context(context)
         arm64_budget = self._arm64_verification_budget(context_record)
         typed_info = None
@@ -2191,10 +2221,10 @@ class HIAAgentService:
                 if not bound:
                     reject("E_HIA_PROOF_SCOPE", "retained modern resource relation differs from the exact admitted programs", "verification")
             assumptions, _ = self.store.get_json(check["assumptions_artifact"], kind="verification-assumptions")
-            if evidence.get("method") in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD,
+            if evidence.get("method") in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD, DUAL_Q32_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD,
                                          "arm64-scalar-supplied-object-smt-v1"}:
                 self._check_native_refinement_evidence(evidence, record["subject"], context, program,
-                    scalar_calls=scalar_calls,
+                    scalar_calls=scalar_calls, dual_q32=dual_q32,
                     **({"arm64_budget": arm64_budget} if arm64_budget is not None else {}))
             expected = proof_result(claim=check["claim"], status=check["status"], domain=check["domain"],
                 subject=subject, profile=record["validation_profile"], installation=self.identities, evidence=evidence,
@@ -2212,6 +2242,9 @@ class HIAAgentService:
             if self._remaining_ms(context_record) <= 0:
                 reject("E_HIA_BUDGET", "frozen context deadline expired during retained ARM proof consumption", "verification")
         self._raw_intake_budget(context_record)
+        if dual_q32 and self._remaining_ms(context_record) <= 0:
+            reject("E_HIA_BUDGET", "frozen context deadline expired during retained dual proof consumption",
+                   "verification")
         return record
 
     def _replay_verification(self, response, arguments):
@@ -2240,6 +2273,9 @@ class HIAAgentService:
             reject("E_HIA_BUDGET", "frozen context deadline expired before pipeline proof replay publication", "verification")
         if (self._hosted_scalar_proof() or self.typed_workspace is not None) and self._remaining_ms(self._context(arguments["context"])) <= 0:
             reject("E_HIA_BUDGET", "frozen context deadline expired before ARM proof replay publication", "verification")
+        if (self.dual_q32_proof and arguments["validation_profile"] == self.profiles.get("validation_dual_q32")
+                and self._remaining_ms(self._context(arguments["context"])) <= 0):
+            reject("E_HIA_BUDGET", "frozen context deadline expired before dual proof replay publication", "verification")
 
     def _compile(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=()):
         if self.complete_pipeline_source is not None:
@@ -2762,6 +2798,9 @@ class HIAAgentService:
         return binding
 
     def _independent_native_refinement(self, args, program, context, *, arm64_budget=None):
+        if self.dual_q32_proof and args["validation_profile"] == self.profiles.get("validation_dual_q32"):
+            from .hia_agent_dual_q32 import run
+            return run(self, args, program, context)
         if self.hosted_scalar is not None:
             return self._arm64_object_refinement(args, program, context, budget=arm64_budget)
         if self._selfhost_leaf():
@@ -2859,7 +2898,14 @@ class HIAAgentService:
         return finish(status, reason)
 
     def _check_native_refinement_evidence(self, evidence, subject, context, program, *, arm64_budget=None,
-                                          scalar_calls=False):
+                                          scalar_calls=False, dual_q32=False):
+        if dual_q32:
+            if not self.dual_q32_proof or evidence.get("method") != DUAL_Q32_METHOD:
+                reject("E_HIA_PROOF_SCOPE", "dual retained proof method or selection differs", "verification")
+            from .hia_agent_dual_q32 import check_retained
+            return check_retained(self, evidence, subject, context, program)
+        if evidence.get("method") == DUAL_Q32_METHOD:
+            reject("E_HIA_PROOF_SCOPE", "dual proof cannot satisfy an unselected validation profile", "verification")
         if evidence.get("method") == "arm64-scalar-supplied-object-smt-v1":
             if not self._hosted_scalar_proof():
                 reject("E_HIA_PROOF_SCOPE", "ARM object proof is not explicitly selected", "verification")

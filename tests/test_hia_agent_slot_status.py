@@ -332,6 +332,19 @@ class SlotStatusSourceTests(SlotStatusCases, unittest.TestCase):
         catalog = json.loads((ROOT / "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json").read_bytes())
         self.assertEqual(len(catalog["tools"]), 12)
         original_tools = deepcopy(catalog["tools"][:11])
+        # Restore only the new explicit dual-Q32 method in all three original
+        # projections. The historical whole-object hash remains unchanged.
+        dual_result = next(tool for tool in original_tools if tool["name"] == "hia_verify")["outputSchema"]["properties"]["result"]
+        dual_checks = (
+            dual_result["properties"]["checks"]["items"],
+            dual_result["allOf"][0]["else"]["properties"]["checks"]["items"],
+            dual_result["allOf"][0]["else"]["allOf"][0]["else"]["properties"]["checks"]["items"],
+        )
+        dual_method = "independent_dual_borrow_q32_supplied_elf_validation"
+        for verification in dual_checks:
+            methods = verification["properties"]["checker"]["properties"]["method"]["enum"]
+            self.assertEqual(methods.count(dual_method), 1)
+            methods.remove(dual_method)
         # Check the optional keyed observation extension before restoring
         # the complete historical tool objects guarded by the original hash.
         describe = next(tool for tool in original_tools if tool["name"] == "hia_describe")

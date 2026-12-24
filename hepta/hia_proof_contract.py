@@ -27,6 +27,9 @@ from .hia_scalar_call_proof import (METHOD as SCALAR_CALL_METHOD,
 from .hia_scalar_call_equivalence import (METHOD as SCALAR_CORE_METHOD,
     PROFILE as SCALAR_CORE_PROFILE, CHECKER as SCALAR_CORE_CHECKER,
     DOMAIN as SCALAR_CORE_DOMAIN, PROPERTY as SCALAR_CORE_PROPERTY)
+from .hia_dual_q32_proof import (METHOD as DUAL_Q32_METHOD,
+    SERVICE_PROFILE as DUAL_Q32_SERVICE_PROFILE, DOMAIN as DUAL_Q32_DOMAIN,
+    CHECKER as DUAL_Q32_CHECKER, PROPERTY as DUAL_Q32_PROPERTY)
 
 PROOF_SCHEMA = "hepta.hia.agent.proof-result.v1"
 PROVED_MEANING = (
@@ -61,6 +64,7 @@ _CHECKERS = {
     ARM64_OBJECT_METHOD: ARM64_OBJECT_CHECKER,
     SCALAR_CALL_METHOD: SCALAR_CALL_CHECKER,
     SCALAR_CORE_METHOD: SCALAR_CORE_CHECKER,
+    DUAL_Q32_METHOD: DUAL_Q32_CHECKER,
 }
 _PROPERTIES = {
     "core_admission": "The installed whole-program verifier accepts these exact canonical Core bytes; this is an admission predicate, not a language soundness theorem.",
@@ -77,6 +81,7 @@ _PROPERTIES = {
     ARM64_OBJECT_METHOD: ARM64_OBJECT_PROPERTY,
     SCALAR_CALL_METHOD: SCALAR_CALL_PROPERTY,
     SCALAR_CORE_METHOD: SCALAR_CORE_PROPERTY,
+    DUAL_Q32_METHOD: DUAL_Q32_PROPERTY,
 }
 
 
@@ -325,6 +330,9 @@ def _method(claim, status, subject, evidence, *, arm64_budget=None):
         _require(False, "unrecognized behavioral equivalence evidence")
     if claim == "lowering_refinement":
         if subject["kind"] == "native_artifact":
+            if evidence.get("method") == DUAL_Q32_METHOD:
+                from .hia_dual_q32_proof import consume
+                return consume(status, subject, evidence)
             if evidence.get("method") == SCALAR_CALL_METHOD:
                 from .hia_scalar_call_proof import consume
                 return consume(status, subject, evidence)
@@ -454,6 +462,21 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
             _item("resources_outside_machine_model", "The model admits a live 16 KiB stack and acyclic execution; real stack exhaustion, heap/process resources, wall time and native execution costs are not proved."),
             _item("distinct_native_trap_codes", "Native traps are observed as nonreturning abort; preservation of individual HIA trap codes is not established."),
         ])
+    if method == DUAL_Q32_METHOD:
+        from .hia_safe_core_dual_validation import ASSUMPTIONS as dual_assumptions
+        _require(domain == DUAL_Q32_DOMAIN, "dual Q32 proof domain differs")
+        assumptions.extend(_item("dual_q32_assumption_" + str(index), statement)
+                           for index, statement in enumerate(dual_assumptions))
+        assumptions.append(_item("explicit_dual_q32_projection", "Only the separately selected primitive-v9, acyclic readbuf/mutbuf entry with exact extent 88 is admitted. Raw alias rejects remain inputs, both loans share one caller-byte array, and prior stores are observed on abort. No looping kernel or global NDU theorem follows."))
+        obligations = [item for item in obligations
+                       if item["id"] not in {"core_to_machine_refinement", "abi_ffi_loading", "native_resources"}]
+        obligations.extend([
+            _item("complete_hardware_isa_refinement", "The independent Python Core/x86/ELF models and pinned solver are trusted; complete hardware refinement is not kernel-proved."),
+            _item("live_foreign_and_loader_contract", "Actual live initialized allocations, active stack, synchronous exclusivity after ABI guards, loader mapping and nonreturning abort resolution remain caller/loader assumptions."),
+            _item("resources_outside_machine_model", "The bounded acyclic model does not prove real stack exhaustion, process limits, timing, concurrency, signal or hardware-fault behavior."),
+            _item("distinct_native_trap_codes", "Native traps are nonreturning aborts; individual Core trap code preservation is not established."),
+            _item("recursive_ndu_and_model_quality", "This supplied-byte refinement does not prove the full recursive NDU objective, neural model quality or profitability."),
+        ])
     if method == SELFHOST_SHARED_METHOD:
         from .hia_selfhost_shared_proof import assumptions as scalar_assumptions
         _require(domain == SELFHOST_SHARED_DOMAIN, "selfhost scalar proof domain differs")
@@ -495,7 +518,7 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
     if status != "proved":
         obligations.append(_item("requested_property", "The requested property is not established; this result is " + status + " and cannot satisfy a required proof."))
 
-    solver = evidence.get("solver") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SCALAR_CORE_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD, ARM64_OBJECT_METHOD} else None
+    solver = evidence.get("solver") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SCALAR_CORE_METHOD, DUAL_Q32_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD, ARM64_OBJECT_METHOD} else None
     solver_fields = ("name", "version", "binding_sha256", "library_sha256")
     _require(solver is None or type(solver) is dict and all(type(solver.get(key)) is str for key in solver_fields),
              "solver identity is incomplete")
@@ -514,7 +537,7 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
                 "native_helpers_sha256": installation.get("native_helpers_sha256"),
             }),
             "python": {"implementation": platform.python_implementation(), "version": platform.python_version()},
-            "auxiliary_checker_sha256": evidence.get("checker_sha256") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SCALAR_CORE_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD, ARM64_OBJECT_METHOD} else None,
+            "auxiliary_checker_sha256": evidence.get("checker_sha256") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SCALAR_CORE_METHOD, DUAL_Q32_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD, ARM64_OBJECT_METHOD} else None,
             "solver": solver_identity,
         },
         "unproved_obligations": obligations,
@@ -548,6 +571,13 @@ def proof_contract_description():
             "profile": SCALAR_CALL_SERVICE_PROFILE, "domain": SCALAR_CALL_DOMAIN,
             "explicit_validation_profile_required": True, "retained_object_required": True,
             "producer_reemission_used": False, "whole_language_refinement": False,
+            "proof_grants_execution_or_adoption": False},
+        "explicit_dual_borrow_q32_native_refinement": {"method": DUAL_Q32_METHOD,
+            "profile": DUAL_Q32_SERVICE_PROFILE, "domain": DUAL_Q32_DOMAIN,
+            "explicit_administrator_selection_required": True,
+            "explicit_validation_profile_required": True, "retained_object_required": True,
+            "raw_abi_rejects_included": True, "same_shared_caller_array": True,
+            "producer_reemission_used": False, "whole_recursive_ndu_proved": False,
             "proof_grants_execution_or_adoption": False},
         "independent_selfhost_scalar_refinement": {"method": SELFHOST_SHARED_METHOD,
             "profile": SELFHOST_SHARED_SERVICE_PROFILE, "domain": SELFHOST_SHARED_DOMAIN,

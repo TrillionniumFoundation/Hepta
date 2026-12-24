@@ -242,6 +242,7 @@ PROOF_CHECKER = obj({
                    'checked_explicit_machine_choices', 'canonical_lowering_unsupported',
                    'complete_native_rederivation', 'independent_safe_core_machine_validation',
                    'independent_scalar_call_supplied_elf_validation',
+                   'independent_dual_borrow_q32_supplied_elf_validation',
                    'independent_scalar_call_core_equivalence',
                    'independent_selfhost_scalar_shared_validation',
                    'independent_selfhost_scalar_leaf_validation',

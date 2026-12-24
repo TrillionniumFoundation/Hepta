@@ -64,3 +64,9 @@ python -B -m unittest tests.test_hia_safe_core_dual_validation -v
 To retain the supplied-ELF suite's complete evidence, set `HIA_DUAL_Q32_EVIDENCE` to a fresh directory whose parent exists. Missing prerequisites, unknown solver results and timeouts fail; a skipped test is not counted as a successful proof.
 
 The complete proof queries and observed reports are retained with the WSP research evidence in the organization's research repository. They preserve positive and negative cases together.
+
+## Agent consumer and fixed NDU follow-up
+
+The explicit Agent integration is documented in [HIA_SAFE_CORE_DUAL_Q32_AGENT_V1.md](HIA_SAFE_CORE_DUAL_Q32_AGENT_V1.md). Its corrected 12-method suite and the existing historical contract check passed; the regenerated wire report contains 366 checks. The earlier test-layer failure is retained separately.
+
+The unchanged recursive NDU n=1 artifact reached the existing 4096 machine-path bound in its one 60000 ms raw proof attempt. Its original Core/object/final bytes and rejection are retained. The five raw obligations for that artifact and its new owner are still open.
