@@ -1,0 +1,17 @@
+"""Verify the actual installed package while importing only original fixture/test files."""
+import importlib.util,sys,unittest,types,os,hashlib,json
+from pathlib import Path
+installed=Path(sys.argv[1]);source=Path(sys.argv[2]);sys.path.insert(0,str(installed))
+import hepta,hepta.hia_core_opcode_diagnostic_v3 as v3
+assert Path(hepta.__file__).is_relative_to(installed) and Path(v3.__file__).is_relative_to(installed)
+assert sys.flags.isolated and sys.flags.no_site and os.environ['PATH']==''
+# Load a single exact original pure fixture module, not a source package on sys.path.
+tools=types.ModuleType('tools');tools.__path__=[];sys.modules['tools']=tools
+for name,path in [('tools.hia_word_memory_cases',source/'tools/hia_word_memory_cases.py'),('developer_opcode_v3_tests',source/'tests/test_hia_core_opcode_diagnostic_v3.py')]:
+    spec=importlib.util.spec_from_file_location(name,path);module=importlib.util.module_from_spec(spec);sys.modules[name]=module;spec.loader.exec_module(module)
+suite=unittest.defaultTestLoader.loadTestsFromTestCase(module.ActualOpcodeV3Tests)
+suite.addTest(module.SourceOpcodeV3Tests('test_default_path_does_not_map_experimental_image'))
+r=unittest.TextTestRunner(verbosity=2).run(suite)
+assert r.testsRun==8 and not r.skipped and r.wasSuccessful()
+assert all(Path(m.__file__).is_relative_to(installed) for n,m in sys.modules.items() if n.startswith('hepta.') and hasattr(m,'__file__'))
+print(json.dumps({'installed':str(installed),'python':sys.version,'tests':r.testsRun,'skips':len(r.skipped),'actual_source_sha256':hashlib.sha256(v3.SOURCE.read_bytes()).hexdigest(),'source_package_fallback':False},sort_keys=True))

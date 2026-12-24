@@ -23,6 +23,10 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'hepta/_core_opcode_v3/core-admission-opcode-v3.hepta',
+    'tools/generate_hia_core_opcode_diagnostic_v3.py',
+    'tests/test_hia_core_opcode_diagnostic_v3.py',
+    'docs/HIA_CORE_OPCODE_DIAGNOSTIC_V3.md',
     'tests/test_hia_local_pure_mapped_cli.py',
     'hepta/_assembly_eof_v2/assembly-eof-diagnostic-v2.hepta',
     'tools/generate_hia_assembly_eof_diagnostic_v2.py',
@@ -4553,6 +4557,18 @@ def _source_metadata(root):
 
 def support_contract(root=ROOT):
     return {
+        'native_local_unknown_opcode_diagnostic_v3': {
+            'source': 'hepta/_core_opcode_v3/core-admission-opcode-v3.hepta',
+            'manifest_schema': 'hepta.hia.core-admission-opcode-development.v3',
+            'selection': 'separate explicit developer-local Core diagnostic comparison',
+            'native_owners': ['original primitive admission', 'instruction SSA reason and operand names', 'terminal unknown-opcode reason and decoded opcode text'],
+            'known_version_reason_unchanged': True,
+            'original_worker_registry_changed': False,
+            'default_selection_changed': False,
+            'prior_paired_wrapper_changed': False,
+            'current_cold_qualification_inherited': False,
+            'whole_delivery_qualified': False,
+        },
         'native_local_mapped_source_diagnostic_v1': {
             'identity_source': 'hepta/_data/examples/hia_bootstrap/source_map_identity.hepta',
             'diagnostic_source': 'hepta/_data/examples/hia_bootstrap/source_diagnostic_selection.hepta',
