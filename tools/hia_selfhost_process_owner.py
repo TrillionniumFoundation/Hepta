@@ -49,6 +49,52 @@ def create(path, raw):
         os.fsync(stream.fileno())
 
 
+def _create_owner_launch_files(request_path, request_raw, owner_out, owner_err):
+    """Prepare all three files, then durably synchronize each before launch."""
+    streams = []
+    primary = None
+    try:
+        for path, raw in ((request_path, request_raw), (owner_out, b""), (owner_err, b"")):
+            descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            try:
+                stream = os.fdopen(descriptor, "wb")
+            except BaseException as error:
+                try:
+                    os.close(descriptor)
+                except BaseException as cleanup_error:
+                    error.add_note("owner launch descriptor close: " + repr(cleanup_error))
+                raise
+            streams.append(stream)
+            written = stream.write(raw)
+            require(type(written) is int and written == len(raw), "owner launch input write incomplete")
+        # Flush every userspace buffer before the first filesystem sync so the
+        # files can share a journal commit. Each file still has its own fsync,
+        # inside the original qualification deadline, before any supervisor.
+        for stream in streams:
+            stream.flush()
+        for stream in streams:
+            os.fsync(stream.fileno())
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        close_errors = []
+        for stream in reversed(streams):
+            try:
+                stream.close()
+            except BaseException as error:
+                close_errors.append(error)
+        if close_errors:
+            if primary is not None:
+                for error in close_errors:
+                    primary.add_note("owner launch file close: " + repr(error))
+            else:
+                first = close_errors[0]
+                for error in close_errors[1:]:
+                    first.add_note("owner launch file close: " + repr(error))
+                raise first
+
+
 def require_linux():
     require(sys.platform == "linux" and all(hasattr(os, name) for name in (
         "waitid", "P_ALL", "P_PID", "WEXITED", "WNOHANG", "WNOWAIT")),
@@ -329,10 +375,9 @@ def run_owned(command, *, cwd, env, stdout_path, stderr_path, receipt_path,
     raw = wire(request)
     require(len(raw) <= MAX_REQUEST_BYTES, "owner request exceeds its bound")
     request_path = Path(paths["receipt_path"] + ".request.json")
-    create(request_path, raw)
     owner_out = Path(paths["receipt_path"] + ".stdout.log")
     owner_err = Path(paths["receipt_path"] + ".stderr.log")
-    create(owner_out, b""); create(owner_err, b"")
+    _create_owner_launch_files(request_path, raw, owner_out, owner_err)
     with owner_out.open("ab", buffering=0) as stdout, owner_err.open("ab", buffering=0) as stderr:
         owner = subprocess.Popen([sys.executable, "-I", "-S", "-B", str(implementation),
             "--request", str(request_path), "--request-sha256", sha256(raw).hexdigest()],

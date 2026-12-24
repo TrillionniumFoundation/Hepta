@@ -589,6 +589,14 @@ def _relative_path(value):
             and all(part not in ("", ".", "..") for part in value.split("/")))
 
 
+def _read_cli_file(path, limit):
+    # Use the original native executable custody owner for the CLI bundle too.
+    # Every directory and final file is opened without following symlinks, and
+    # a nonblocking descriptor read refuses special files before mapping.
+    from .hia_program_selfhost import _read
+    return _read(path, limit).raw
+
+
 def installed_cli(manifest_path):
     """Bind both sources and exact child manifests; selected failures never fall back.
 
@@ -597,10 +605,7 @@ def installed_cli(manifest_path):
     and manifest bytes are rebound on every explicit selection.
     """
     path = Path(manifest_path).resolve(strict=True)
-    with path.open("rb") as stream:
-        raw = stream.read(8193)
-    if len(raw) > 8192:
-        raise ValueError("native CLI bundle exceeds manifest extent")
+    raw = _read_cli_file(path, 8192)
     bundle = json.JSONDecoder(object_pairs_hook=_unique_manifest_pairs).decode(raw.decode("utf-8"))
     keys = {"schema", "control_manifest", "control_manifest_sha256",
             "format_manifest", "format_manifest_sha256"}
@@ -613,12 +618,13 @@ def installed_cli(manifest_path):
         if (not _relative_path(relative) or type(expected) is not str or len(expected) != 64
                 or any(char not in "0123456789abcdef" for char in expected)):
             raise ValueError("invalid native CLI child identity")
-        child = (path.parent / relative).resolve(strict=True)
+        # The relative spelling is already confined; do not resolve child or
+        # image symlinks to another physical owner before opening.
+        child = path.parent / relative
         if not child.is_relative_to(path.parent):
             raise ValueError("native CLI child leaves its bundle")
-        with child.open("rb") as stream:
-            child_raw = stream.read(16385)
-        if len(child_raw) > 16384 or sha256(child_raw).hexdigest() != expected:
+        child_raw = _read_cli_file(child, 16384)
+        if sha256(child_raw).hexdigest() != expected:
             raise ValueError("native CLI child manifest identity mismatch")
         metadata = json.JSONDecoder(object_pairs_hook=_unique_manifest_pairs).decode(child_raw.decode("utf-8"))
         if type(metadata) is not dict or not _relative_path(metadata.get("image_path")):
@@ -627,14 +633,17 @@ def installed_cli(manifest_path):
         children[name] = (child, child_raw)
     if compilers[0] != compilers[1]:
         raise ValueError("native CLI companion compilers differ")
-    source_hashes = {name: sha256(source.read_bytes()).hexdigest() for name, source in SOURCES.items()}
+    source_hashes = {name: sha256(_read_cli_file(source, 1 << 20)).hexdigest()
+                     for name, source in SOURCES.items()}
     control = _load_manifest(str(children["control"][0]), children["control"][1],
-                             source_hashes["control"], CONTROL_SCHEMA, NativeHiaJsonImage)
+                             source_hashes["control"], CONTROL_SCHEMA, NativeHiaJsonImage,
+                             image_reader=_read_cli_file)
     formatter = _load_manifest(str(children["format"][0]), children["format"][1],
-                               source_hashes["format"], FORMAT_SCHEMA, NativeHiaJsonImage)
-    if (path.read_bytes() != raw
-            or any(child.read_bytes() != child_raw for child, child_raw in children.values())
-            or any(sha256(source.read_bytes()).hexdigest() != source_hashes[name]
+                               source_hashes["format"], FORMAT_SCHEMA, NativeHiaJsonImage,
+                               image_reader=_read_cli_file)
+    if (_read_cli_file(path, 8192) != raw
+            or any(_read_cli_file(child, 16384) != child_raw for child, child_raw in children.values())
+            or any(sha256(_read_cli_file(source, 1 << 20)).hexdigest() != source_hashes[name]
                    for name, source in SOURCES.items())):
         raise ValueError("native CLI selection changed while loading")
     return NativeCli(control, formatter)

@@ -33,7 +33,13 @@ Publication binds both Core inputs, optimization report, emitted object, final a
 
 Default machine_validation="none" checks Core equivalence and exact build bindings while leaving backend refinement open. Optional machine_validation="safe-core" requires shared output and the existing independent unsigned, acyclic, single-function final-ELF model. Unsupported profiles fail that requested build. Exact final bytes and candidate Core must match the independent result. v9 uses the existing v3 Safe Core semantics profile.
 
-Neither mode loads or executes the result, or grants deployment authority.
+The separate machine_validation="safe-core-scalar-calls" selection requires a final shared ELF and the existing hia.scalar-calls.elf.v1 supplied-byte model. It admits only explicit primitive v8/v9, one exported entry, two to four reachable straight-line unsigned/bool functions, one scalar result per function, and an acyclic call graph. Its original limits, including 64 source operations, 32 call sites and 128 expanded calls, remain. Both Core versions use that call model's explicit profile version 2. Signed functions, branching or looping callees, resource interfaces, recursive calls and broader function inventories fail the requested build.
+
+This call selection binds the exact candidate, original emitted object, final ELF, entry and full function inventory to all five original model obligations. A different profile, incomplete result, missing or unknown obligation, source drift or expired total build deadline prevents publication. The old none and safe-core selections retain their existing meanings and never silently choose the call model.
+
+The builder and live discovery share one closed selection declaration. `optimized_direct_build_profile()`, the language registry, CLI capabilities and the Agent language resource expose the same modes and output kinds. The call description reuses `scalar_call_validation_description()` with its exact source identity, limits and obligations. The generated reference keeps this finite machine scope separate from the wider structural CFG/resource profiles. The old `safe-core` builder passes no foreign-range manifest, so its discoverable API scope remains scalar even though the underlying checker has a separate borrowed-range profile.
+
+No build selection loads or executes the result, or grants deployment authority. Its native_execution_qualified and loaded_bytes_bound claims remain false. The separate existing validate_loaded_scalar_call_artifact entry and the Agent's explicit scalar-call-loaded-execution-v1 profile perform fresh supplied-byte checks and bind actual sealed mappings/RX bytes around calls; a build receipt does not replace those checks. See [the loaded scalar-call contract](HIA_SCALAR_CALLS_LOADED_V1.md).
 
 ## Agent integration and trust
 
@@ -43,7 +49,7 @@ The trusted base includes Core admission, the symbolic encoder, pinned solver an
 
 ## Functional checks
 
-tests/test_hia_optimization_scalar_cfg.py covers v8/v9 rewrites, signedness, overflow/traps, simultaneous loop edges, all-callee checking, distinct resource admission and unsupported scalar recursion, direct object/shared bindings and optional independent final-image validation. This suite's native execution uses small pure arithmetic examples.
+tests/test_hia_optimization_scalar_cfg.py covers v8/v9 rewrites, signedness, overflow/traps, simultaneous loop edges, all-callee checking, distinct resource admission and unsupported scalar recursion, direct object/shared bindings and optional independent single-function or scalar-call final-image validation. The call selection also uses actual original object/final bytes, the existing sealed live observer before/after benign calls, and controls for wrong profiles, modified final bytes, incomplete obligations and the unchanged absolute deadline. This suite's native execution uses small pure arithmetic examples.
 
 tests/test_hia_optimization_scalar_agent.py exercises real Agent storage, proof consumption and assumptions for modern scalar programs, calls and loops. Returned-loan interface tests keep the scalar/resource profiles separate; the resource suite additionally exercises actual loans and word memory.
 

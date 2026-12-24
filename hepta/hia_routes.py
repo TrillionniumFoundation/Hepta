@@ -6,7 +6,7 @@ class RouteRejected(ValueError):
     pass
 
 def route_inventory():
-    from .hia_optimization import optimization_profiles
+    from .hia_optimization import optimization_profiles, optimized_direct_build_profile
     from .hia_agent_assembly import assembly_language_profile
     from .hia_language_registry import assembly_input_formats
     # Discovery is a detached description, never admission or a proof receipt.
@@ -17,14 +17,17 @@ def route_inventory():
     versions["admitted_primitive_schemas"] = sorted(
         PRIMITIVE_SCHEMAS, key=lambda value: int(value.rsplit("v", 1)[1]))
     latest = versions["latest_core_schema"].rsplit(".", 1)[-1]
-    assembly_schemas = assembly_language_profile()["core_schemas"]
-    assembly_input = (" / ".join(assembly_input_formats()) + " explicit primitive "
+    grammar = assembly_language_profile()
+    assembly_formats = assembly_input_formats()
+    assembly_schemas = list(grammar["core_schemas"])
+    assembly_input = (" / ".join(assembly_formats) + " explicit primitive "
                       + "/".join(schema.rsplit(".", 1)[-1] for schema in assembly_schemas))
     inventory = {"schema":"hepta.hia.routes.v2", "inputs":[
                 {"route":"standalone-hia", "input":"primitive v1-" + latest + " / composite v1-v4",
                  "adapter":"hepta.hia_program.verify_program", "admission":"supported",
                  "origin_required":False},
                 {"route":"agent-assembly", "input":assembly_input,
+                 "source_formats":assembly_formats, "core_schemas":assembly_schemas,
                  "adapter":"hepta.hia_agent_assembly.assemble_program", "admission":"supported",
                  "origin_required":False, "implicit_schema_guessing":False}],
             "versions":versions,
@@ -35,6 +38,7 @@ def route_inventory():
                  "success":"proved", "other_outcomes":["disproved","unknown"],
                  "resource_or_call_rewrites":False, "receipt_grants_admission":False, "v8_qualified":False},
                 *optimization_profiles()],
+            "optimized_direct_build": optimized_direct_build_profile(),
             "authority":"hepta.hia_program.verify_program", "implicit_fallback_allowed":False,
             "backends":[
                 {"backend":"direct-machine","entry":"hepta.hia_program_native.build_program_machine",
@@ -114,8 +118,21 @@ def route_inventory():
                 {"backend":"interpreter","entry":"hepta.hia_program_runtime.execute_program",
                  "same_standalone_core":True,"selection":"explicit reference/research tool only",
                  "agent_entry_allowed":False,"fallback_used":False}] }
-    from .hia_core_api import build_profiles
+    from .hia_core_api import ARM64_SCALAR_MODULE_BACKENDS, build_profiles
     profiles = build_profiles()
+    # These are new explicit hosted API/CLI object routes, never an implicit
+    # enlargement of the old administrator-selected scalar MCP profiles.
+    for backend in ARM64_SCALAR_MODULE_BACKENDS:
+        row = profiles[backend]
+        inventory["backends"].append({
+            "backend": backend, "entry": "hepta.hia_arm64_scalar_module.build_arm64_scalar_module_object",
+            "selection": "explicit hosted Core API or matching hia build backend",
+            "profile": row["profile"], "target": row["target"], "format": row["format"],
+            "input": "primitive v8; up to eight exported independent scalar functions; unsigned LP64 wrapping casts",
+            "same_standalone_core": True, "producer": "hosted-python",
+            "mcp_producer_available": False, "self_hosted": False,
+            "backend_refinement_proved": False, "native_execution_established": False,
+            "whole_native_delivery_qualified": False, "fallback_used": False})
     for route in inventory["backends"]:
         # Preserve the historical route name while publishing the exact public
         # API/CLI selector. Research routes are not public build selections.
@@ -141,3 +158,4 @@ def execute_route(route, payload, function, arguments, *, backend="interpreter",
         raise RouteRejected("E_HIA_ROUTE_BACKEND: no implicit fallback")
     from .hia_program_runtime import execute_program
     return execute_program(admit_route(route,payload),function,arguments,**limits)
+

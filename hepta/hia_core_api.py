@@ -1,14 +1,43 @@
 """Standalone Core API with explicit direct or pinned selfhost compilation."""
 from .hia_program import verify_program
-verify_core = verify_program
+
+
+def verify_core(program, *, source_name="<memory>"):
+    """Use the same Core checker and retain positions for original wire inputs."""
+    from .hia_program import HIAProgramRejected, MAX_BYTES, _bounded_input_utf8_bytes
+    try:
+        return verify_program(program)
+    except HIAProgramRejected as error:
+        raw = program if type(program) is bytes and len(program) <= MAX_BYTES else None
+        if type(program) is str:
+            try:
+                _bounded_input_utf8_bytes(program)
+                raw = program.encode('utf-8')
+            except (HIAProgramRejected, UnicodeError):
+                pass
+        if raw is not None:
+            from .hia_diagnostics import bind_core_diagnostic
+            bind_core_diagnostic(error, raw, source_name)
+        raise
+
+
+def verify_core_with_map(raw, *, source_name="<memory>"):
+    """Check primitive JSON and return its source map beside canonical Core."""
+    if type(raw) is not bytes:
+        raise TypeError('original Core JSON bytes are required for a source map')
+    checked = verify_core(raw, source_name=source_name)
+    from .hia_core_json_source_map import mapping_for_admitted_core
+    return checked, mapping_for_admitted_core(checked, raw, source_name)
 
 COMPLETE_PIPELINE_BACKEND = "complete-pipeline-source-object"
+ARM64_SCALAR_MODULE_BACKENDS = ("macos-arm64-scalar-module-object-hosted",
+                                "android-arm64-scalar-module-object-hosted")
 PINNED_BUILD_BACKENDS = ("selfhost", COMPLETE_PIPELINE_BACKEND)
 
 BUILD_BACKENDS = (
     "native", "selfhost", "aarch64-direct",
     "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
-    COMPLETE_PIPELINE_BACKEND,
+    COMPLETE_PIPELINE_BACKEND, *ARM64_SCALAR_MODULE_BACKENDS,
 )
 BUILD_TARGETS = (
     "x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu",
@@ -24,6 +53,8 @@ _BUILD_TARGET_BY_BACKEND = {
     "macos-arm64-scalar-object-hosted": BUILD_TARGETS[2],
     "android-arm64-scalar-object-hosted": BUILD_TARGETS[3],
     COMPLETE_PIPELINE_BACKEND: BUILD_TARGETS[0],
+    ARM64_SCALAR_MODULE_BACKENDS[0]: BUILD_TARGETS[2],
+    ARM64_SCALAR_MODULE_BACKENDS[1]: BUILD_TARGETS[3],
 }
 
 
@@ -154,6 +185,12 @@ def build_profiles():
         "mcp_producer_available": False, "installed_worker_qualified": False,
         "generated_object_executed": False,
     }
+    from .hia_arm64_scalar_module import module_profile
+    for backend in ARM64_SCALAR_MODULE_BACKENDS:
+        declared = module_profile(_BUILD_TARGET_BY_BACKEND[backend])
+        profiles[backend] = {**declared, "isa": "AArch64", "composite_schemas": [],
+                             "kinds": ["object"], "self_hosted_compiler": False,
+                             "native_helper_selection": "rejected", "external_linker_kinds": []}
     for backend in BUILD_BACKENDS:
         row = profiles[backend]
         # A stale metadata mapping must never silently advertise another target.
@@ -194,7 +231,7 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
     if type(backend) is not str or backend not in _BUILD_TARGET_BY_BACKEND:
         raise ValueError("explicit native, selfhost, aarch64-direct, "
                          "macos-arm64-scalar-object-hosted, android-arm64-scalar-object-hosted "
-                         "or complete-pipeline-source-object backend required")
+                         "or complete-pipeline-source-object or explicit ARM64 scalar module backend required")
     target = options.get("target", _BUILD_TARGET_BY_BACKEND[backend])
     if backend == COMPLETE_PIPELINE_BACKEND:
         if manifest is None or manifest_sha256 is None:
@@ -245,14 +282,18 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
                              + ", ".join(sorted(unsupported)))
         from .hia_program_aarch64_direct import _reject_native_helper_selections
         _reject_native_helper_selections()
-    elif backend in {"macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted"}:
+    elif backend in {"macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
+                     *ARM64_SCALAR_MODULE_BACKENDS}:
         if kind != "object" or linker is not None:
             raise ValueError("hosted arm64 scalar routes accept object emission without a linker")
         unsupported = set(options) - {"target"}
         if unsupported:
             raise ValueError("hosted ARM scalar targets do not accept build options: "
                              + ", ".join(sorted(unsupported)))
-        if backend == "macos-arm64-scalar-object-hosted":
+        if backend in ARM64_SCALAR_MODULE_BACKENDS:
+            from .hia_arm64_scalar_module import require_hosted_module_selection
+            require_hosted_module_selection()
+        elif backend == "macos-arm64-scalar-object-hosted":
             from .hia_arm64_scalar import _require_hosted_selection
             _require_hosted_selection()
         else:
@@ -300,9 +341,12 @@ def build_core(program, output, *, backend="native", kind="object", linker=None,
             "Agent_MCP_integrated": False, "installed_worker_qualified": False,
             "backend_refinement_proved": False, "whole_native_delivery_qualified": False,
         }
-    _validate_build_selection(backend=backend, kind=kind, linker=linker,
-                              manifest=manifest, manifest_sha256=manifest_sha256,
-                              **options)
+    target = _validate_build_selection(backend=backend, kind=kind, linker=linker,
+                                       manifest=manifest, manifest_sha256=manifest_sha256,
+                                       **options)
+    if backend in ARM64_SCALAR_MODULE_BACKENDS:
+        from .hia_arm64_scalar_module import build_arm64_scalar_module_object
+        return build_arm64_scalar_module_object(program, output, target=target)
     if backend == "selfhost":
         from .hia_program_selfhost import build_program_selfhost
         return build_program_selfhost(program, output, manifest=manifest,
@@ -450,6 +494,12 @@ def link_module_workspace(workspace, *, native, target, include_provenance=False
     return link(workspace, native=native, target=target, include_provenance=include_provenance)
 
 
+def link_module_workspace_with_map(raw, *, native, target, source_name="<memory>"):
+    """Link the original module wire once and map linked IDs to its JSON spans."""
+    from .hia_module_source_map import link_module_workspace_with_map as link
+    return link(raw, native=native, target=target, source_name=source_name)
+
+
 def build_module_workspace(workspace, output, *, native, target, **options):
     """Build the exact interface-checked linked Core with the direct backend."""
     from .hia_module_interface import build_module_workspace as build
@@ -473,3 +523,76 @@ def build_locked_module_package(directory, lock, output, *, native, target, **op
     """Build the locked package through its independently selected graph owner."""
     from .hia_module_package import build_locked_module_package as build
     return build(directory, lock, output, native=native, target=target, **options)
+
+
+def build_windows_x64_scalar_object(source, output, *, target="x86_64-pc-windows-msvc", timeout_ms=15000):
+    """Explicit experimental COFF scalar leaf API; not a generic CLI/MCP backend."""
+    from .hia_windows_x64_scalar import build_windows_x64_scalar_object as build
+    return build(source, output, target=target, timeout_ms=timeout_ms)
+
+
+def validate_windows_x64_scalar_object(source, object_bytes, *, target="x86_64-pc-windows-msvc",
+                                       timeout_ms=15000):
+    """Independently check supplied Core/COFF object bytes without any emission or execution."""
+    from .hia_windows_x64_scalar_validation import validate_windows_x64_scalar_object as validate
+    return validate(source, object_bytes, target=target, timeout_ms=timeout_ms)
+
+
+def build_arm64_call_module_object(source, output, *, target, timeout_ms=15000):
+    """Opt-in closed direct internal-call module, separate from hosted leaf v1."""
+    from .hia_arm64_call_module import build_arm64_call_module_object as build
+    return build(source, output, target=target, timeout_ms=timeout_ms)
+
+
+def validate_arm64_call_module_object(source, object_bytes, *, target, timeout_ms=15000):
+    """Independent complete supplied-byte ARM64 BL/frame/integer semantics."""
+    from .hia_arm64_call_module_validation import validate_arm64_call_module_object as validate
+    return validate(source, object_bytes, target=target, timeout_ms=timeout_ms)
+
+
+def build_arm64_readbuf_leaf_object(source, output, *, target, timeout_ms=15000):
+    """Explicit guarded read-only borrowed-byte leaf object, no generic route."""
+    from .hia_arm64_readbuf_leaf import build_arm64_readbuf_leaf_object as build
+    return build(source, output, target=target, timeout_ms=timeout_ms)
+
+
+def validate_arm64_readbuf_leaf_object(source, object_bytes, *, target, timeout_ms=15000):
+    """Independent supplied-byte numeric ABI and guarded Core byte semantics."""
+    from .hia_arm64_readbuf_leaf_validation import validate_arm64_readbuf_leaf_object as validate
+    return validate(source, object_bytes, target=target, timeout_ms=timeout_ms)
+
+
+def build_arm64_mutbuf_leaf_object(source, output, *, target, timeout_ms=15000):
+    """Opt-in guarded exclusive mutable-byte leaf, separate from generic routes."""
+    from .hia_arm64_mutbuf_leaf import build_arm64_mutbuf_leaf_object as build
+    return build(source, output, target=target, timeout_ms=timeout_ms)
+
+
+def validate_arm64_mutbuf_leaf_object(source, object_bytes, *, target, timeout_ms=15000):
+    """Independent supplied-byte mutable byte semantics/full memory update proof."""
+    from .hia_arm64_mutbuf_leaf_validation import validate_arm64_mutbuf_leaf_object as validate
+    return validate(source, object_bytes, target=target, timeout_ms=timeout_ms)
+
+
+def build_arm64_copy_leaf_object(source, output, *, target, timeout_ms=15000):
+    """Explicit disjoint two-loan guarded one-byte direct object, no generic route."""
+    from .hia_arm64_copy_leaf import build_arm64_copy_leaf_object as build
+    return build(source, output, target=target, timeout_ms=timeout_ms)
+
+
+def validate_arm64_copy_leaf_object(source, object_bytes, *, target, timeout_ms=15000):
+    """Independent supplied-byte two-range guard and exact memory copy proof."""
+    from .hia_arm64_copy_leaf_validation import validate_arm64_copy_leaf_object as validate
+    return validate(source, object_bytes, target=target, timeout_ms=timeout_ms)
+
+
+def build_arm64_nested_copy_leaf_object(source, output, *, target, timeout_ms=15000):
+    """Explicit fixed private BL borrowed-buffer copy object; no generic route."""
+    from .hia_arm64_nested_copy_leaf import build_arm64_nested_copy_leaf_object as build
+    return build(source, output, target=target, timeout_ms=timeout_ms)
+
+
+def validate_arm64_nested_copy_leaf_object(source, object_bytes, *, target, timeout_ms=15000):
+    """Independent supplied-byte private BL/return and full caller-memory proof."""
+    from .hia_arm64_nested_copy_leaf_validation import validate_arm64_nested_copy_leaf_object as validate
+    return validate(source, object_bytes, target=target, timeout_ms=timeout_ms)

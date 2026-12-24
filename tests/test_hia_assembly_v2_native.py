@@ -52,7 +52,7 @@ class AssemblyV2NativeTests(unittest.TestCase):
         else:
             seed, _ = build_seed(cls.root)
             cls.compiler, _ = compile_stage(cls.root, 'B1', seed,
-                (ROOT/'examples/hia_bootstrap/selfhost.hepta').read_bytes(), image_format='shared')
+                (ROOT/'examples/hia_bootstrap/selfhost.hepta').read_bytes(), image_format='seed-shared')
         cls.frontend, cls.receipt = compile_stage(
             cls.root, 'assembly-frontend', cls.compiler, SOURCE_PATH.read_bytes())
         cls.serial = 0
@@ -155,6 +155,24 @@ end
         for suffix in (b'\x80',b'\xc0\x80',b'\xed\xa0\x80',b'\xf4\x90\x80\x80',b'\xe2\x82'):
             self.assertEqual(self.expand(SOURCE.encode()+b'# invalid '+suffix),(0xffffffff,b''))
 
+    def test_bare_final_carriage_return_is_refused_before_output(self):
+        for source in (SIMPLE.rstrip("\n")+"\r", SIMPLE+"\r",
+                       SIMPLE.replace("\n", "\r", 1)):
+            with self.subTest(source=repr(source[-30:])):
+                raw = source.encode()
+                type(self).serial += 1
+                report, output = invoke(self.root, "cr-refusal-"+str(self.serial), self.frontend, raw,
+                                        capacity=256, workspace_size=128, workspace_fill=165)
+                self.assertEqual((report["status"], report["abi_status"], report["core_u32"]),
+                                 ("returned", 0, 0xffffffff))
+                self.assertTrue(report["source_unchanged"])
+                self.assertEqual(output, b"\xa5"*256)
+        for valid in (SIMPLE.rstrip("\n"), SIMPLE.replace("\n", "\r\n")):
+            self.assertEqual(self.expand(valid), (len(SIMPLE_V1), SIMPLE_V1))
+        # The explicit v1 normalizer remains the historical wire passthrough.
+        raw = SIMPLE_V1.rstrip(b"\n") + b"\r"
+        self.assertEqual(self.expand(raw), (len(raw), raw))
+
     def test_native_semantic_checker_still_refuses_undeclared_calls_and_bad_types(self):
         for index,source in enumerate((SOURCE.replace('call helper(x)','call absent(x)'),
                                        SOURCE.replace('three:u8 = const 3','three:u8 = const true'))):
@@ -171,6 +189,33 @@ end
         self.assertEqual(self.expand(SIMPLE,workspace_size=127),(0xfffffffd,b''))
         for source in (SIMPLE+'#'+'x'*16384,SIMPLE+'\n'*16384):
             self.assertEqual(self.expand(source),(0xfffffffe,b''))
+
+    def test_lexical_normalization_is_distinct_from_native_compiler_admission(self):
+        canonical = render_assembly(assemble_program(SOURCE)).encode()
+        for version, source in ((1, canonical), (2, SOURCE.encode())):
+            expected_core = assemble_program(source).canonical_bytes
+            variants = {
+                'plain': (source, True, True),
+                'unicode-token': (source.replace(b'fn ', 'fn\u2003'.encode()), version == 1, False),
+                'unicode-header': (source.replace(f'hia-asm.v{version} '.encode(),
+                    f'hia-asm.v{version}\u2003'.encode()), False, False),
+                'tab': (b'\t' + source, True, version == 2),
+                'crlf': (source.replace(b'\n', b'\r\n'), True, version == 2),
+                'terminal-cr': (source.rstrip(b'\n') + b'\r', True, version == 2)}
+            for label, (variant, expands, admitted) in variants.items():
+                with self.subTest(version=version, label=label):
+                    self.assertEqual(assemble_program(variant).canonical_bytes, expected_core)
+                    status, raw = self.expand(variant)
+                    self.assertEqual(status <= 1048576, expands)
+                    if not expands:
+                        self.assertEqual(raw, b'')
+                        continue
+                    if version == 1:
+                        self.assertEqual(raw, variant)
+                    self.assertEqual(status, len(raw))
+                    report, _ = invoke(self.root, f'lexical-admission-{version}-{label}', self.compiler, raw)
+                    self.assertEqual(report['status'], 'returned')
+                    self.assertEqual(0 < report['core_u32'] <= 1048576, admitted)
 
     def test_four_image_native_agent_accepts_v2_without_host_tools(self):
         images=[]

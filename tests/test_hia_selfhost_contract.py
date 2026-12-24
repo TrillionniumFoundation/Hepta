@@ -174,6 +174,117 @@ class SelfhostContractTests(unittest.TestCase):
         with patch.dict(sys.modules, {"fcntl": without_names}):
             self._qualification_reference_boundary()
 
+    def test_source_inventory_propagates_directory_scan_errors(self):
+        from tools import hia_selfhost_contract as contract
+        for relative in ("hepta", "tools", "rust/hia-core-shadow/src"):
+            with self.subTest(directory=relative), _snapshot_source_fixture() as (_, root, _):
+                directory = root / relative / "new_subtree"
+                directory.mkdir(parents=True)
+                suffix = ".rs" if relative.startswith("rust/") else ".py"
+                (directory / ("omitted" + suffix)).write_bytes(b"// inert source\n" if suffix == ".rs" else b"VALUE = 3\n")
+                original = os.scandir
+                failure = OSError(errno.EIO, "controlled directory scan failure", str(directory))
+                def scan(path):
+                    if not isinstance(path, int) and Path(path) == directory:
+                        raise failure
+                    return original(path)
+                with patch.object(os, "scandir", side_effect=scan):
+                    for reader in (contract.file_digests, contract.support_contract):
+                        with self.assertRaises(OSError) as caught:
+                            reader(root)
+                        self.assertIs(caught.exception, failure)
+
+    def test_source_inventory_propagates_entry_classification_errors(self):
+        for relative in ("hepta", "tools", "rust/hia-core-shadow/src"):
+            with self.subTest(directory=relative), _snapshot_source_fixture() as (contract, root, _):
+                parent = root / relative
+                directory = parent / "unclassified"
+                directory.mkdir(parents=True)
+                (directory / ("omitted.rs" if relative.startswith("rust/") else "omitted.py")).write_bytes(b"\n")
+                failure = OSError(errno.EIO, "controlled entry classification failure", str(directory))
+                original = os.scandir
+                class Entry:
+                    def __init__(self, entry):
+                        self.entry = entry
+                    def __getattr__(self, name):
+                        return getattr(self.entry, name)
+                    def is_dir(self, *args, **kwargs):
+                        raise failure
+                class Scan:
+                    def __init__(self, scan):
+                        self.scan = scan
+                    def __enter__(self):
+                        self.scan.__enter__()
+                        return self
+                    def __exit__(self, *args):
+                        return self.scan.__exit__(*args)
+                    def __iter__(self):
+                        return self
+                    def __next__(self):
+                        entry = next(self.scan)
+                        return Entry(entry) if entry.name == directory.name else entry
+                    def close(self):
+                        self.scan.close()
+                def scan(path):
+                    value = original(path)
+                    return Scan(value) if not isinstance(path, int) and Path(path) == parent else value
+                with patch.object(os, "scandir", side_effect=scan):
+                    with self.assertRaises(OSError) as caught:
+                        contract.file_digests(root)
+                    self.assertIs(caught.exception, failure)
+
+    def test_unreadable_added_package_subtree_cannot_reuse_a_healthy_contract(self):
+        with _snapshot_source_fixture() as (contract, root, raw):
+            directory = root / "hepta" / "new_package"
+            directory.mkdir()
+            (directory / "extra.py").write_bytes(b"VALUE = 3\n")
+            original = os.scandir
+            failure = PermissionError(errno.EACCES, "controlled unreadable added package", str(directory))
+            def scan(path):
+                if not isinstance(path, int) and Path(path) == directory:
+                    raise failure
+                return original(path)
+            with patch.object(os, "scandir", side_effect=scan):
+                for reader in (contract.validate_contract, contract.validated_snapshot):
+                    with self.assertRaises(OSError) as caught:
+                        reader(root)
+                    self.assertIs(caught.exception, failure)
+            self.assertEqual((root / CONTRACT_PATH).read_bytes(), raw)
+
+    def test_source_inventory_keeps_all_selected_domains_and_omits_build_outputs(self):
+        with _snapshot_source_fixture() as (contract, root, _):
+            before = contract.file_digests(root)
+            additions = ("hepta/nested/entry.py", "hepta/_data/captured.py", "tools/.hidden/extra.py",
+                         "rust/hia-core-shadow/build.rs", "rust/hia-core-shadow/src/nested/lib.rs",
+                         "rust/hia-core-shadow/tests/integration.rs", "rust/hia-core-shadow/benches/bench.rs",
+                         "rust/hia-core-shadow/examples/example.rs")
+            excluded = ("hepta/unrelated.txt", "rust/hia-core-shadow/target/generated.rs",
+                        "rust/hia-core-shadow/unselected/extra.rs")
+            for index, name in enumerate((*additions, *excluded)):
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(("# inert source " + str(index) + "\n").encode())
+            expected = {**before, **{name: sha256((root / name).read_bytes()).hexdigest() for name in additions}}
+            self.assertEqual(contract.file_digests(root), expected)
+            self.assertEqual(contract._source_paths(root), sorted(expected))
+
+    def test_source_inventory_keeps_leaf_links_and_does_not_recurse_directory_links(self):
+        with _snapshot_source_fixture() as (contract, root, _):
+            before = contract.file_digests(root)
+            external = root / "unselected"
+            external.mkdir()
+            (external / "module.py").write_bytes(b"VALUE = 4\n")
+            (root / "hepta/linked.py").symlink_to(external / "module.py")
+            (root / "hepta/linked_directory").symlink_to(external, target_is_directory=True)
+            self.assertEqual(contract.file_digests(root),
+                             {**before, "hepta/linked.py": sha256(b"VALUE = 4\n").hexdigest()})
+
+    def test_source_inventory_matching_directory_is_not_accepted_as_source_bytes(self):
+        with _snapshot_source_fixture() as (contract, root, _):
+            (root / "hepta/not_a_file.py").mkdir()
+            with self.assertRaises(IsADirectoryError):
+                contract.file_digests(root)
+
     def test_validated_snapshot_reads_actual_members_once_and_binds_original_contract_bytes(self):
         from tools.hia_selfhost_contract import validated_snapshot
         expected = validate_contract()

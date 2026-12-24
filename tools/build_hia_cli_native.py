@@ -24,6 +24,7 @@ SCHEMAS = {
 }
 OWNER_FILES = (
     "hepta/cli.py", "hepta/hia_cli_native.py", "hepta/hia_core_api.py",
+    "hepta/hia_json_preflight_native.py", "hepta/hia_program_selfhost.py",
     "tools/build_hia_cli_native.py",
     "tools/generate_hia_cli_control.py", "tools/hia_cli_control_phases.py",
     "tools/generate_hia_cli_format.py", "tools/hia_cli_unicode_tables.json",

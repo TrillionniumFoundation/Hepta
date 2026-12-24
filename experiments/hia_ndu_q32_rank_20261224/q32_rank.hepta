@@ -1,0 +1,258 @@
+hia-asm.v2 hepta.hia.program.v9 ndu_q32_rank
+fn rank_row(source:readbuf,index:u64,risk_cap:u64,budget:u64,abstain:u64) -> (i64,u64,u32) effects(read,trap) entry(row)
+block row(*)
+  r_40:u64 = const 40
+  r_32:u64 = const 32
+  r_8:u64 = const 8
+  r_rel:u64 = int.mul.wrap(index,r_40)
+  r_off:u64 = int.add.wrap(r_rel,r_32)
+  r_pos:usize = int.cast(r_off) {"mode":"wrap"}
+  r_a:u64 = buffer.load.u64.le(source,r_pos)
+  r_val:i64 = int.cast(r_a) {"mode":"wrap"}
+  r_off1:u64 = int.add.wrap(r_off,r_8)
+  r_pos1:usize = int.cast(r_off1) {"mode":"wrap"}
+  r_verified:u64 = buffer.load.u64.le(source,r_pos1)
+  r_off2:u64 = int.add.wrap(r_off1,r_8)
+  r_pos2:usize = int.cast(r_off2) {"mode":"wrap"}
+  r_risk:u64 = buffer.load.u64.le(source,r_pos2)
+  r_off3:u64 = int.add.wrap(r_off2,r_8)
+  r_pos3:usize = int.cast(r_off3) {"mode":"wrap"}
+  r_cost:u64 = buffer.load.u64.le(source,r_pos3)
+  r_off4:u64 = int.add.wrap(r_off3,r_8)
+  r_pos4:usize = int.cast(r_off4) {"mode":"wrap"}
+  r_uncertainty:u64 = buffer.load.u64.le(source,r_pos4)
+  r_zero:u64 = const 0
+  r_one:u64 = const 1
+  r_Q:u64 = const 4294967296
+  r_i64max:u64 = const 9223372036854775807
+  r_low:i64 = const -4294967296000000
+  r_high:i64 = const 4294967296000000
+  r_badlo:bool = compare.lt(r_val,r_low)
+  r_badhi:bool = compare.gt(r_val,r_high)
+  r_badver:bool = compare.gt(r_verified,r_one)
+  r_badrisk:bool = compare.gt(r_risk,r_Q)
+  r_badcost:bool = compare.gt(r_cost,r_i64max)
+  r_badunc:bool = compare.gt(r_uncertainty,r_Q)
+  r_bad1:bool = bool.or(r_badlo,r_badhi)
+  r_bad2:bool = bool.or(r_badver,r_badrisk)
+  r_bad3:bool = bool.or(r_badcost,r_badunc)
+  r_bad4:bool = bool.or(r_bad1,r_bad2)
+  r_invalid:bool = bool.or(r_bad4,r_bad3)
+  branch r_invalid invalid_domain() abstain_check(r_val,r_a,r_verified,r_risk,r_cost,r_uncertainty,index,abstain,risk_cap,budget)
+block invalid_domain()
+  d_val:i64 = const 0
+  d_mask:u64 = const 0
+  d_status:u32 = const 2
+  ret(d_val,d_mask,d_status)
+block abstain_check(c_val:i64,c_bits:u64,c_ver:u64,c_risk:u64,c_cost:u64,c_unc:u64,c_idx:u64,c_abstain:u64,c_cap:u64,c_budget:u64)
+  c_zero:u64 = const 0
+  c_one:u64 = const 1
+  c_is_abstain:bool = compare.eq(c_idx,c_abstain)
+  c_b1:bool = compare.ne(c_bits,c_zero)
+  c_b2:bool = compare.ne(c_ver,c_one)
+  c_b3:bool = compare.ne(c_risk,c_zero)
+  c_b4:bool = compare.ne(c_cost,c_zero)
+  c_b5:bool = compare.ne(c_unc,c_zero)
+  c_x1:bool = bool.or(c_b1,c_b2)
+  c_x2:bool = bool.or(c_b3,c_b4)
+  c_x3:bool = bool.or(c_x1,c_x2)
+  c_x4:bool = bool.or(c_x3,c_b5)
+  c_bad:bool = bool.and(c_is_abstain,c_x4)
+  branch c_bad invalid_abstain() reasons(c_val,c_ver,c_risk,c_cost,c_cap,c_budget)
+block invalid_abstain()
+  a_val:i64 = const 0
+  a_mask:u64 = const 0
+  a_status:u32 = const 3
+  ret(a_val,a_mask,a_status)
+block reasons(m_val:i64,m_ver:u64,m_risk:u64,m_cost:u64,m_cap:u64,m_budget:u64)
+  m_zero:u64 = const 0
+  m_one:u64 = const 1
+  m_two:u64 = const 2
+  m_four:u64 = const 4
+  m_false:bool = compare.eq(m_ver,m_zero)
+  m_riskbad:bool = compare.gt(m_risk,m_cap)
+  m_costbad:bool = compare.gt(m_cost,m_budget)
+  m_hard:u64 = select(m_false,m_one,m_zero)
+  m_riskmask:u64 = select(m_riskbad,m_two,m_zero)
+  m_costmask:u64 = select(m_costbad,m_four,m_zero)
+  m_first:u64 = bit.or(m_hard,m_riskmask)
+  m_mask:u64 = bit.or(m_first,m_costmask)
+  m_status:u32 = const 0
+  ret(m_val,m_mask,m_status)
+end
+fn q32_rank(input:readbuf,output:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(*)
+  s_len:usize = buffer.len(input)
+  s_min:usize = const 32
+  s_short:bool = compare.lt(s_len,s_min)
+  branch s_short bad_extent(input,output) header(input,output)
+block header(h_src:readbuf,h_dst:mutbuf)
+  h_zero:usize = const 0
+  h_8:usize = const 8
+  h_16:usize = const 16
+  h_24:usize = const 24
+  h_n:u64 = buffer.load.u64.le(h_src,h_zero)
+  h_abstain:u64 = buffer.load.u64.le(h_src,h_8)
+  h_cap:u64 = buffer.load.u64.le(h_src,h_16)
+  h_budget:u64 = buffer.load.u64.le(h_src,h_24)
+  h_one:u64 = const 1
+  h_limit:u64 = const 128
+  h_Q:u64 = const 4294967296
+  h_max:u64 = const 9223372036854775807
+  h_empty:bool = compare.lt(h_n,h_one)
+  h_big:bool = compare.gt(h_n,h_limit)
+  h_badabstain:bool = compare.ge(h_abstain,h_n)
+  h_badcap:bool = compare.gt(h_cap,h_Q)
+  h_badbudget:bool = compare.gt(h_budget,h_max)
+  h_b1:bool = bool.or(h_empty,h_big)
+  h_b2:bool = bool.or(h_badabstain,h_badcap)
+  h_b3:bool = bool.or(h_b1,h_b2)
+  h_bad:bool = bool.or(h_b3,h_badbudget)
+  branch h_bad bad_header(h_src,h_dst) extents(h_src,h_dst,h_n,h_abstain,h_cap,h_budget)
+block extents(e_src:readbuf,e_dst:mutbuf,e_n:u64,e_abstain:u64,e_cap:u64,e_budget:u64)
+  e_40:u64 = const 40
+  e_32:u64 = const 32
+  e_16:u64 = const 16
+  e_relin:u64 = int.mul.wrap(e_n,e_40)
+  e_relout:u64 = int.mul.wrap(e_n,e_16)
+  e_insize:u64 = int.add.wrap(e_relin,e_32)
+  e_outsize:u64 = int.add.wrap(e_relout,e_32)
+  e_in:usize = int.cast(e_insize) {"mode":"wrap"}
+  e_out:usize = int.cast(e_outsize) {"mode":"wrap"}
+  e_actualin:usize = buffer.len(e_src)
+  e_actualout:usize = buffer.len(e_dst)
+  e_bad1:bool = compare.ne(e_actualin,e_in)
+  e_bad2:bool = compare.ne(e_actualout,e_out)
+  e_bad:bool = bool.or(e_bad1,e_bad2)
+  e_zero:u64 = const 0
+  e_value:i64 = const 0
+  branch e_bad bad_extent(e_src,e_dst) validate(e_src,e_dst,e_n,e_abstain,e_cap,e_budget,e_zero,e_zero,e_value)
+block validate(v_src:readbuf,v_dst:mutbuf,v_n:u64,v_abstain:u64,v_cap:u64,v_budget:u64,v_idx:u64,v_count:u64,v_max:i64)
+  v_done:bool = compare.eq(v_idx,v_n)
+  v_zero:u64 = const 0
+  v_none:u64 = const 18446744073709551615
+  branch v_done write_loop(v_src,v_dst,v_n,v_abstain,v_cap,v_budget,v_max,v_count,v_zero,v_zero,v_none) validate_one(v_src,v_dst,v_n,v_abstain,v_cap,v_budget,v_idx,v_count,v_max)
+block validate_one(c_src:readbuf,c_dst:mutbuf,c_n:u64,c_abstain:u64,c_cap:u64,c_budget:u64,c_idx:u64,c_count:u64,c_max:i64)
+  c_val:i64,c_mask:u64,c_status:u32 = call(c_src,c_idx,c_cap,c_budget,c_abstain) {"function":"rank_row"}
+  c_ok:u32 = const 0
+  c_valid:bool = compare.eq(c_status,c_ok)
+  branch c_valid aggregate(c_src,c_dst,c_n,c_abstain,c_cap,c_budget,c_idx,c_count,c_max,c_val,c_mask) failed(c_src,c_dst,c_status)
+block aggregate(g_src:readbuf,g_dst:mutbuf,g_n:u64,g_abstain:u64,g_cap:u64,g_budget:u64,g_idx:u64,g_count:u64,g_max:i64,g_val:i64,g_mask:u64)
+  g_zero:u64 = const 0
+  g_one:u64 = const 1
+  g_feasible:bool = compare.eq(g_mask,g_zero)
+  g_greater:bool = compare.gt(g_val,g_max)
+  g_pick:bool = bool.and(g_feasible,g_greater)
+  g_newmax:i64 = select(g_pick,g_val,g_max)
+  g_inc:u64 = select(g_feasible,g_one,g_zero)
+  g_newcount:u64 = int.add.wrap(g_count,g_inc)
+  g_next:u64 = int.add.wrap(g_idx,g_one)
+  jump validate(g_src,g_dst,g_n,g_abstain,g_cap,g_budget,g_next,g_newcount,g_newmax)
+block write_loop(w_src:readbuf,w_dst:mutbuf,w_n:u64,w_abstain:u64,w_cap:u64,w_budget:u64,w_max:i64,w_count:u64,w_idx:u64,w_front:u64,w_sel:u64)
+  w_done:bool = compare.eq(w_idx,w_n)
+  branch w_done finish(w_src,w_dst,w_abstain,w_count,w_front,w_sel) write_one(w_src,w_dst,w_n,w_abstain,w_cap,w_budget,w_max,w_count,w_idx,w_front,w_sel)
+block write_one(o_src:readbuf,o_dst:mutbuf,o_n:u64,o_abstain:u64,o_cap:u64,o_budget:u64,o_max:i64,o_count:u64,o_idx:u64,o_front:u64,o_sel:u64)
+  o_val:i64,o_mask:u64,o_status:u32 = call(o_src,o_idx,o_cap,o_budget,o_abstain) {"function":"rank_row"}
+  o_zero:u64 = const 0
+  o_one:u64 = const 1
+  o_feasible:bool = compare.eq(o_mask,o_zero)
+  o_best:bool = compare.eq(o_val,o_max)
+  o_winner:bool = bool.and(o_feasible,o_best)
+  o_flag:u64 = select(o_winner,o_one,o_zero)
+  o_newfront:u64 = int.add.wrap(o_front,o_flag)
+  o_newsel:u64 = select(o_winner,o_idx,o_sel)
+  o_16:u64 = const 16
+  o_32:u64 = const 32
+  o_8:u64 = const 8
+  o_rel:u64 = int.mul.wrap(o_idx,o_16)
+  o_off:u64 = int.add.wrap(o_rel,o_32)
+  o_pos:usize = int.cast(o_off) {"mode":"wrap"}
+  o_off2:u64 = int.add.wrap(o_off,o_8)
+  o_pos2:usize = int.cast(o_off2) {"mode":"wrap"}
+  _ = buffer.store.u64.le(o_dst,o_pos,o_mask)
+  _ = buffer.store.u64.le(o_dst,o_pos2,o_flag)
+  o_next:u64 = int.add.wrap(o_idx,o_one)
+  jump write_loop(o_src,o_dst,o_n,o_abstain,o_cap,o_budget,o_max,o_count,o_next,o_newfront,o_newsel)
+block finish(f_src:readbuf,f_dst:mutbuf,f_abstain:u64,f_count:u64,f_front:u64,f_sel:u64)
+  f_zero:u64 = const 0
+  f_one:u64 = const 1
+  f_two:u64 = const 2
+  f_none:u64 = const 18446744073709551615
+  f_only:bool = compare.eq(f_count,f_one)
+  f_unique:bool = compare.eq(f_front,f_one)
+  f_normal:u64 = select(f_unique,f_one,f_two)
+  f_disp:u64 = select(f_only,f_zero,f_normal)
+  f_maybe:u64 = select(f_unique,f_sel,f_none)
+  f_selected:u64 = select(f_only,f_abstain,f_maybe)
+  f_p0:usize = const 0
+  f_p1:usize = const 8
+  f_p2:usize = const 16
+  f_p3:usize = const 24
+  _ = buffer.store.u64.le(f_dst,f_p0,f_disp)
+  _ = buffer.store.u64.le(f_dst,f_p1,f_selected)
+  _ = buffer.store.u64.le(f_dst,f_p2,f_count)
+  _ = buffer.store.u64.le(f_dst,f_p3,f_front)
+  f_status:u32 = const 0
+  ret(f_status)
+block failed(x_src:readbuf,x_dst:mutbuf,x_status:u32)
+  ret(x_status)
+block bad_header(b_src:readbuf,b_dst:mutbuf)
+  b_status:u32 = const 1
+  ret(b_status)
+block bad_extent(z_src:readbuf,z_dst:mutbuf)
+  z_status:u32 = const 4
+  ret(z_status)
+end
+fn q32_abstain_path(path:readbuf) -> (u32) effects(read,trap) entry(ab_start)
+block ab_start(*)
+  a_len:usize = buffer.len(path)
+  a_min:usize = const 16
+  a_short:bool = compare.lt(a_len,a_min)
+  branch a_short ab_extent(path) ab_header(path)
+block ab_header(h_src:readbuf)
+  h_p0:usize = const 0
+  h_n:u64 = buffer.load.u64.le(h_src,h_p0)
+  h_one:u64 = const 1
+  h_max:u64 = const 512
+  h_empty:bool = compare.lt(h_n,h_one)
+  h_large:bool = compare.gt(h_n,h_max)
+  h_bad:bool = bool.or(h_empty,h_large)
+  branch h_bad ab_extent(h_src) ab_size(h_src,h_n)
+block ab_size(s_src:readbuf,s_n:u64)
+  s_16:u64 = const 16
+  s_rel:u64 = int.mul.wrap(s_n,s_16)
+  s_bytes:u64 = int.add.wrap(s_rel,s_16)
+  s_expected:usize = int.cast(s_bytes) {"mode":"wrap"}
+  s_len:usize = buffer.len(s_src)
+  s_bad:bool = compare.ne(s_expected,s_len)
+  branch s_bad ab_extent(s_src) ab_terminal(s_src,s_n)
+block ab_terminal(t_src:readbuf,t_n:u64)
+  t_p:usize = const 8
+  t_terminal:u64 = buffer.load.u64.le(t_src,t_p)
+  t_zero:u64 = const 0
+  t_nonzero:bool = compare.ne(t_terminal,t_zero)
+  branch t_nonzero ab_effect(t_src) ab_loop(t_src,t_n,t_zero)
+block ab_loop(l_src:readbuf,l_n:u64,l_idx:u64)
+  l_done:bool = compare.eq(l_idx,l_n)
+  branch l_done ab_ok(l_src) ab_event(l_src,l_n,l_idx)
+block ab_event(e_src:readbuf,e_n:u64,e_idx:u64)
+  e_16:u64 = const 16
+  e_rel:u64 = int.mul.wrap(e_idx,e_16)
+  e_offset:u64 = int.add.wrap(e_rel,e_16)
+  e_pos:usize = int.cast(e_offset) {"mode":"wrap"}
+  e_inst:u64 = buffer.load.u64.le(e_src,e_pos)
+  e_zero:u64 = const 0
+  e_nonzero:bool = compare.ne(e_inst,e_zero)
+  e_one:u64 = const 1
+  e_next:u64 = int.add.wrap(e_idx,e_one)
+  branch e_nonzero ab_effect(e_src) ab_loop(e_src,e_n,e_next)
+block ab_ok(k_src:readbuf)
+  k_status:u32 = const 0
+  ret(k_status)
+block ab_extent(x_src:readbuf)
+  x_status:u32 = const 1
+  ret(x_status)
+block ab_effect(f_src:readbuf)
+  f_status:u32 = const 2
+  ret(f_status)
+end

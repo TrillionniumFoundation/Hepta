@@ -7,19 +7,25 @@ from __future__ import annotations
 
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 from hepta.hia_assembly_native_profile import native_assembly_frontend_profile
 from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
     MAX_FUNCTIONS, MAX_BLOCKS, MAX_RELOCATIONS, RELOCATION_UPPER_BOUND, CORE_BYTES_UPPER_BOUND)
 from tools.hia_mcp_author_closure import SOURCE_FILES as MCP_AUTHOR_SOURCE_FILES
 from tools.hia_native_store_contract import SOURCE_FILES as NATIVE_STORE_SOURCE_FILES
-from hepta.hia_current_module_sources import DIRECTORIES as CURRENT_MODULE_DIRECTORIES, EXTRA as CURRENT_MODULE_FILES
+from hepta.hia_current_module_sources import (DIRECTORIES as CURRENT_MODULE_DIRECTORIES,
+    EXTRA as CURRENT_MODULE_FILES, module_native_core_source_count_contract,
+    MODULE_CORE_SOURCE_COUNT_V1, MODULE_CORE_SOURCE_COUNT_V2, MODULE_CORE_SOURCE_COUNT_V3)
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'tools/refresh_hia_derived.py',
+    'tests/test_hia_derived_refresh.py',
+    'docs/HIA_DERIVED_SOURCE_REFRESH.md',
     'Makefile',
     'tools/check_hia_agent_schema_sources.py',
     'tests/test_hia_agent_schema_sources.py',
@@ -40,6 +46,11 @@ SOURCE_FILES = (
     'tests/test_hia_v9_interface_context.py',
     'tests/test_hia_language_registry.py',
     'tests/test_hia_source_map.py',
+    'tools/generate_hia_json_source_positions.py',
+    'examples/hia_bootstrap/json_source_positions.hepta',
+    'tests/test_hia_json_source_positions.py',
+    'tests/test_hia_core_json_source_map.py',
+    'docs/HIA_CORE_JSON_SOURCE_MAP.md',
     'tests/test_hia_machine_source_map.py',
     'tests/test_hia_rejection_diagnostics.py',
     'tests/test_hia_assembly_v2.py',
@@ -64,8 +75,13 @@ SOURCE_FILES = (
     'docs/HIA_NATIVE_PLATFORM_CI.md',
     '.github/workflows/hia-native-platforms.yml',
     'tests/test_hia_module_interface.py',
+    'tests/test_hia_module_workspace_agent.py',
+    'tests/test_hia_safe_core_observability.py',
+    'tests/test_hia_safe_core_partitions.py',
+    '.github/workflows/hia-module-mcp.yml',
     'tests/test_hia_module_origin.py',
     'tests/test_hia_module_machine_map.py',
+    'tests/test_hia_module_mapping_interaction.py',
     'tests/test_hia_composite_source_origins.py',
     'tests/test_hia_composite_module_source_map.py',
     'tests/test_hia_optimization_scalar_cfg.py',
@@ -176,6 +192,45 @@ SOURCE_FILES = (
     'docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md',
     'tools/check_hia_arm64_scalar_object.py',
     'tests/test_hia_arm64_object_validation.py',
+    'docs/HIA_ARM64_SCALAR_MODULE_OBJECT.md',
+    'docs/HIA_X64_SCALAR_LEAF_MODULE_PLAN.md',
+    'tests/test_hia_x64_scalar_leaf_module_plan.py',
+    'tests/test_hia_agent_hosted_x64_leaf_module.py',
+    'docs/HIA_WINDOWS_X64_COFF_SCALAR_LEAF.md',
+    'tests/test_hia_windows_x64_scalar.py',
+    'tests/fixtures/hia_windows_x64_coff/driver_linux.c',
+    'tests/fixtures/hia_windows_x64_coff/observe_linux.S',
+    'tests/test_hia_arm64_scalar_module.py',
+    'docs/HIA_ARM64_DIRECT_CALL_MODULE.md',
+    'tests/test_hia_arm64_call_module.py',
+    'tests/fixtures/hia_arm64_call_module/calls.hepta',
+    'docs/HIA_ARM64_READONLY_BYTE_LEAF.md',
+    'tests/test_hia_arm64_readbuf_leaf.py',
+    'tests/fixtures/hia_arm64_readbuf_leaf/read_byte.hepta',
+    'tests/fixtures/hia_arm64_readbuf_leaf/macos_readbuf_observer.c',
+    'docs/HIA_ARM64_MUTABLE_BYTE_LEAF.md',
+    'docs/HIA_ARM64_DISJOINT_BYTE_COPY_LEAF.md',
+    'tests/test_hia_arm64_mutbuf_leaf.py',
+    'tests/fixtures/hia_arm64_mutbuf_leaf/write_byte.hepta',
+    'tests/fixtures/hia_arm64_mutbuf_leaf/macos_mutbuf_observer.c',
+    'tests/test_hia_arm64_copy_leaf.py',
+    'tests/fixtures/hia_arm64_copy_leaf/copy_byte.hepta',
+    'tests/fixtures/hia_arm64_copy_leaf/macos_copy_observer.c',
+    'tests/fixtures/hia_arm64_copy_leaf/android_copy_observer.c',
+    'docs/HIA_ARM64_NESTED_DISJOINT_BYTE_COPY_LEAF.md',
+    'tests/test_hia_arm64_nested_copy_leaf.py',
+    'tests/fixtures/hia_arm64_nested_copy_leaf/copy_nested.hepta',
+    'tests/fixtures/hia_arm64_nested_copy_leaf/macos_nested_copy_observer.c',
+    'tests/fixtures/hia_arm64_nested_copy_leaf/android_nested_copy_observer.c',
+    'tests/fixtures/hia_arm64_nested_copy_leaf/macos_nested_copy_observer.S',
+    'tests/fixtures/hia_arm64_nested_copy_leaf/android_nested_copy_observer.S',
+    'docs/HIA_WINDOWS_X64_COFF_HOSTED_GATE.md',
+    'tests/test_hia_windows_x64_coff_hosted.py',
+    'tools/qualify_hia_windows_x64_coff_leaf.py',
+    'tests/fixtures/hia_windows_x64_coff/driver_windows.c',
+    'tests/fixtures/hia_windows_x64_coff/observe_windows.asm',
+    '.github/workflows/hia-windows-x64-coff-leaf.yml',
+    'tests/test_hia_agent_hosted_scalar_module.py',
     'tests/test_hia_selfhost_keyword_child_snapshot.py',
     'docs/HIA_AGENT_ARM64_OBJECT_PROOF_V1.md',
     'tests/test_hia_agent_arm64_object_proof.py',
@@ -390,6 +445,8 @@ SOURCE_FILES = (
     'tests/test_hia_core_arm64_composition_native.py',
     'tests/test_hia_core_json_arm64_composition.py',
     'tests/test_hia_core_json_arm64_composition_native.py',
+    'tests/test_hia_core_json_position_intake.py',
+    'tests/test_hia_core_json_position_intake_native.py',
     'tools/build_hia_arm64_scalar_lowering.py',
     'docs/HIA_ARM64_NATIVE_SCALAR_PACKET.md',
     'examples/hia_bootstrap/arm64_scalar_packet.hepta',
@@ -450,6 +507,7 @@ SOURCE_FILES = (
     'tools/build_hia_ndu_dynamic_bridge.py',
     'tools/build_hia_ndu_value_bridge.py',
     'tools/build_hia_recursive_ndu_bridge.py',
+    'tests/test_hia_recursive_ndu_builder.py',
     'tools/build_hia_safe_core.py',
     'docs/HIA_NATIVE_SOURCE_BUILD.md',
     'tools/generate_hia_nominal_json.py',
@@ -734,6 +792,7 @@ SOURCE_FILES = (
     'examples/hia_bootstrap/json_canonical.hepta',
     'tools/generate_hia_json_decode.py',
     'tools/build_hia_json_decode.py',
+    'tools/build_hia_core_json_decode_positions.py',
     'tests/test_hia_json_decode_native.py',
     'examples/hia_bootstrap/json_decode.hepta',
     'tools/generate_hia_json_preflight.py',
@@ -890,6 +949,7 @@ SOURCE_FILES = (
     'setup.py',
     'tests/test_hia_agent_identity_native.py',
     'tests/test_hia_agent_installed_resources.py',
+    'tests/test_hia_installed_source_inventory.py',
     'tools/build_hia_agent_identity.py',
     'tools/generate_hia_agent_identity.py',
     'tests/test_hia_returned_loan_interfaces.py',
@@ -1038,6 +1098,7 @@ SOURCE_FILES = (
     'tests/test_hia_retained_evidence.py',
     'tests/test_hia_scalar_controller_controls.py',
     'tools/build_hia_ndu_bridge.py',
+    'tests/test_hia_ndu_scoped_git.py',
     'tools/build_hia_raw_model_bridge.py',
     'tools/qualify_hia_program.py',
     'tools/verify_hia_retained_evidence.py',
@@ -1099,6 +1160,8 @@ SOURCE_FILES = (
     'examples/hia_bootstrap/core_admission.hepta',
     'tools/build_hia_core_admission.py',
     'tests/test_hia_core_admission_native.py',
+    'tools/hia_native_diagnostic_codegen.py',
+    'tests/test_hia_native_structural_diagnostics.py',
     'tests/test_hia_capability_flow.py',
     'docs/HIA_CORE_ADMISSION_NATIVE.md',
     'tools/generate_hia_agent_binary64_format.py',
@@ -1192,6 +1255,33 @@ SOURCE_FILES = (*SOURCE_FILES,
     'tests/test_hia_module_package_diagnostics.py')
 
 
+def _source_glob(root, pattern, *, recursive):
+    """Keep the selected source paths while propagating scan and stat failures.
+
+    An absent optional source root has the original empty-glob meaning. Once a
+    root exists, failures while opening it, walking its children or classifying
+    an entry are errors. Matching leaf links and directory names retain the
+    original selection; directory symlinks are not traversed.
+    """
+    root = Path(root)
+    try:
+        root.lstat()
+    except FileNotFoundError:
+        return []
+    paths, pending = [], [root]
+    while pending:
+        parent = pending.pop()
+        with os.scandir(parent) as entries:
+            for entry in entries:
+                path = parent / entry.name
+                directory = entry.is_dir(follow_symlinks=False) if recursive else False
+                if Path(entry.name).match(pattern):
+                    paths.append(path)
+                if directory:
+                    pending.append(path)
+    return paths
+
+
 def bootstrap_source_files(root=ROOT):
     """One non-package closure for both support identity and release freezing."""
     root = Path(root)
@@ -1200,11 +1290,11 @@ def bootstrap_source_files(root=ROOT):
     shadow = root / "rust/hia-core-shadow"
     # Cargo may create dependency-generated .rs under target/ during CI.
     # Only source roots and root build scripts belong to source identity.
-    rust_sources = [*shadow.glob("*.rs")]
+    rust_sources = _source_glob(shadow, "*.rs", recursive=False)
     for directory in ("src", "tests", "benches", "examples"):
-        rust_sources.extend((shadow / directory).rglob("*.rs"))
+        rust_sources.extend(_source_glob(shadow / directory, "*.rs", recursive=True))
     current_module_sources = {path.relative_to(root).as_posix()
-        for name in CURRENT_MODULE_DIRECTORIES for path in (root / name).rglob("*.py")}
+        for name in CURRENT_MODULE_DIRECTORIES for path in _source_glob(root / name, "*.py", recursive=True)}
     return tuple(sorted(set(SOURCE_FILES) | set(CURRENT_MODULE_FILES) | current_module_sources | {
         p.relative_to(root).as_posix() for p in rust_sources
     } | {
@@ -1217,7 +1307,7 @@ def _source_paths(root):
     # Include the complete Python seed package, not a hand-maintained subset
     # that can omit a transitively imported checker or native ABI dependency.
     return sorted(set(bootstrap_source_files(root)) | {
-        p.relative_to(root).as_posix() for p in (root / "hepta").rglob("*.py")
+        p.relative_to(root).as_posix() for p in _source_glob(root / "hepta", "*.py", recursive=True)
     })
 
 
@@ -2845,6 +2935,14 @@ def support_contract(root=ROOT):
              "items": ["arbitrary external symbols and relocations", "resource-bearing public signatures",
                        "general linker", "additional ELF targets"]},
         ],
+        "native_core_composition_source_counts": {
+            "builder": "experiments/hia_compiler_modules_v9_worker/build_core_profile.py",
+            "current_build_arguments": ["--source-count-contract", MODULE_CORE_SOURCE_COUNT_V3],
+            "contracts": [module_native_core_source_count_contract(selection) for selection in
+                          (MODULE_CORE_SOURCE_COUNT_V1, MODULE_CORE_SOURCE_COUNT_V2,
+                           MODULE_CORE_SOURCE_COUNT_V3)],
+            "native_build_budgets_changed": False,
+            "previous_native_qualification_inherited": False},
         "required_replay": {
             "generation_order": ["B0", "B1", "B2", "B3"],
             "fixed_point": "B1 == B2 == B3 bytes",

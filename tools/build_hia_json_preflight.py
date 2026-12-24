@@ -111,6 +111,7 @@ def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflig
                   'core-module-graph': ('core_module_graph', 'core-module-graph'),
                   'preflight': ('json_preflight', 'json-preflight'),
                   'decode': ('json_decode', 'json-decode'),
+                  'decode-positions': ('json_source_positions', 'core-json-decode-positions'),
                   'canonical': ('json_canonical', 'json-canonical'),
                   'core-frontend': ('core_json_frontend', 'core-json-frontend'),
                   'elf-linker': ('elf_static_linker', 'elf-linker'),

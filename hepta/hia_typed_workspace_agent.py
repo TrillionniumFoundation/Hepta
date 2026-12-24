@@ -15,7 +15,7 @@ import tempfile
 
 from .hia_agent_contract import installation_manifest
 from .hia_agent_store import decode_data, keys, reject, stable_read, wire
-from .hia_program import verify_program
+from .hia_program import HIAProgramRejected, verify_program
 from .hia_typed_workspace_producer import (
     PROFILE, INSTALLED_BINDING_SCHEMA, INSTALLED_BUILD_SCHEMA, SOURCE_SCOPE,
     MODULE_OBJECT_PROFILE, TARGET, INPUT_FORMATS, selected_typed_workspace_producer,
@@ -29,6 +29,7 @@ RAW_SCHEMA = "hepta.hia.agent.typed-workspace-build-files.v1"
 MODULE_INPUT_FORMAT = "module-workspace-json.v1"
 MODULE_CANDIDATE_SCHEMA = "hepta.hia.agent.typed-workspace-candidate.v2"
 MODULE_BINDING_SCHEMA = "hepta.hia.agent.typed-workspace-binding.v2"
+RETAINED_MODULE_BINDING_SCHEMA = "hepta.hia.agent.typed-module-workspace-binding.v1"
 MODULE_BUILD_SCHEMA = "hepta.hia.agent.build.typed-workspace-elf.v2"
 MODULE_NATIVE_SCHEMA = "hepta.hia.agent.typed-workspace-native.v2"
 MAX_RETAINED_BYTES = 64 << 20
@@ -82,15 +83,45 @@ def current_binding(service, context=None):
     })
 
 
+def _binding_kind(candidate_schema, binding_schema):
+    pair = (candidate_schema, binding_schema)
+    if pair == (CANDIDATE_SCHEMA, BINDING_SCHEMA):
+        return "scalar.v1"
+    if pair == (CANDIDATE_SCHEMA, RETAINED_MODULE_BINDING_SCHEMA):
+        return "module.v1"
+    if pair == (MODULE_CANDIDATE_SCHEMA, MODULE_BINDING_SCHEMA):
+        return "module.v2"
+    reject("E_HIA_RECEIPT_BINDING", "Typed candidate and binding schemas are not one issued format")
+
+
+def _build_input_format(info):
+    if info["binding_kind"] == "module.v2":
+        return MODULE_INPUT_FORMAT
+    if info["binding_kind"] in ("scalar.v1", "module.v1"):
+        return "core-workspace-json.v1"
+    reject("E_HIA_RECEIPT_BINDING", "Typed build lacks its original binding format")
+
+
+def _check_module_graph(receipt, raw, canonical, binding):
+    from .hia_installed_module_workspace import check_module_workspace_receipt as installed_check
+    from .hia_module_interface import check_module_workspace_receipt as complete_check
+    try:
+        projection, observed_graph = installed_check(
+            receipt, raw, canonical, binding["native_images"][0]["image_sha256"])
+        # The complete retained checker takes the Core graph separately.
+        graph = {key: value for key, value in observed_graph.items()
+                 if key not in ("native_graph_input_sha256", "native_graph_result_sha256")}
+        complete_projection = complete_check(raw, canonical, graph, receipt, target=TARGET)
+    except ValueError as error:
+        reject("E_HIA_RECEIPT_BINDING", str(error))
+    if complete_projection != projection:
+        reject("E_HIA_RECEIPT_BINDING", "Typed module receipt checkers disagree on the original projection")
+    return projection, observed_graph
+
+
 def _check_graph(graph, raw, canonical, binding, input_format="core-workspace-json.v1"):
     if input_format == MODULE_INPUT_FORMAT:
-        from .hia_installed_module_workspace import check_module_workspace_receipt
-        try:
-            check_module_workspace_receipt(
-                graph, raw, canonical, binding["native_images"][0]["image_sha256"])
-        except ValueError as error:
-            reject("E_HIA_RECEIPT_BINDING", str(error))
-        return
+        return _check_module_graph(graph, raw, canonical, binding)
     if (type(graph) is not dict
             or graph.get("schema") != "hepta.hia.core-workspace-link.v1"
             or graph.get("status") != "VERIFIED_UNPUBLISHED"
@@ -98,6 +129,7 @@ def _check_graph(graph, raw, canonical, binding, input_format="core-workspace-js
             or graph.get("linked_core_sha256") != sha256(canonical).hexdigest()
             or graph.get("native_image_sha256") != binding["native_images"][0]["image_sha256"]):
         reject("E_HIA_RECEIPT_BINDING", "Typed graph receipt differs from its original inputs or owner")
+    return raw, graph
 
 
 def _context(service, context_ref):
@@ -121,12 +153,49 @@ def create_candidate(service, args):
     raw, _ = service.store.get(change["source"], kind="input")
     input_format = change["format"]
     module_input = input_format == MODULE_INPUT_FORMAT
-    program, graph, binding = producer.admit_workspace(
-        raw, entry=context["typed_workspace_entry"], **_format_options(input_format))
+    original_raw = raw
+    module_positions, mapping_observation = None, {}
+    if change["format"] == MODULE_INPUT_FORMAT:
+        from .hia_module_source_map import typed_module_positions
+        try:
+            module_positions = typed_module_positions(original_raw)
+        except (ValueError, KeyError, OverflowError, OSError, RuntimeError) as failure:
+            # Position availability cannot replace the original graph/Core
+            # refusal, select another native owner, or change accepted Core.
+            mapping_observation["source_mapping"] = {
+                "status": "unavailable", "source_format": MODULE_INPUT_FORMAT,
+                "reason": str(failure)[:4096]}
+    try:
+        program, graph, binding = producer.admit_workspace(
+            raw, entry=context["typed_workspace_entry"], **_format_options(input_format))
+    except HIAProgramRejected as exc:
+        if change["format"] == MODULE_INPUT_FORMAT:
+            from .hia_module_source_map import module_rejection
+            exc.pending_core_diagnostic = module_rejection(
+                exc, original_raw, positioned=module_positions, source_artifact=change["source"],
+                target=TARGET, unavailable=mapping_observation.get("source_mapping", {}).get("reason"))
+        else:
+            from .hia_diagnostics import core_rejection
+            exc.pending_core_diagnostic = core_rejection(
+                exc, original_raw, source_artifact=change["source"], source_format=change["format"])
+        raise
     binding = _json(binding)
     if binding != current_binding(service, context):
         reject("E_HIA_RECEIPT_BINDING", "Typed workspace admission installation differs")
-    _check_graph(graph, raw, program.canonical_bytes, binding, input_format)
+    projection, _observed_graph = _check_graph(
+        graph, raw, program.canonical_bytes, binding, input_format)
+    if module_input:
+        # The v2 binding keeps the original wrapper. The separately readable
+        # projection is diagnostic data, not a new binding schema field.
+        mapping_observation["projected_workspace"] = service.store.put(projection, "input", {
+            "context": args["context"], "module_workspace": change["source"],
+            "installation": service.identities})
+        if module_positions is not None:
+            from .hia_module_source_map import _mapping_for_module_link
+            from .hia_source_map import publish_source_map
+            mapping = _mapping_for_module_link(program, graph, module_positions,
+                source_name=change["source"]["uri"], target=TARGET)
+            mapping_observation["source_map"] = publish_source_map(service.store, mapping)
     graph_ref = service.store.json(graph, "typed-workspace-graph", {
         "context": args["context"], "workspace": change["source"],
         "installation": service.identities})
@@ -153,6 +222,7 @@ def create_candidate(service, args):
         "typed_workspace_binding": record_ref, "graph_receipt": graph_ref,
         "object_or_linker_called": False,
         "behavior_equivalence_proved": False, "target_executed": False,
+        **mapping_observation,
     }, "candidate-diagnostic")
     return {"candidate": candidate, "base_program": None,
             "diagnostics": diagnostic, "core_admitted": True,
@@ -165,8 +235,6 @@ def candidate_inputs(service, candidate_ref, context_ref=None, *, fresh_admissio
     canonical, metadata = service.store.get(candidate_ref, kind="core")
     keys(metadata, ("schema", "context", "typed_workspace_binding", "installation"),
          label="Typed candidate metadata")
-    module_input = metadata["schema"] == MODULE_CANDIDATE_SCHEMA
-    input_format = MODULE_INPUT_FORMAT if module_input else "core-workspace-json.v1"
     if (metadata["schema"] not in (CANDIDATE_SCHEMA, MODULE_CANDIDATE_SCHEMA)
             or metadata["installation"] != service.identities
             or context_ref is not None and metadata["context"] != context_ref):
@@ -175,14 +243,20 @@ def candidate_inputs(service, candidate_ref, context_ref=None, *, fresh_admissio
     context = _context(service, context_ref)
     record, _ = service.store.get_json(
         metadata["typed_workspace_binding"], kind="typed-workspace-binding")
-    record_fields = ("schema", "context", "workspace", "workspace_sha256", "entry",
+    if type(record) is not dict:
+        reject("E_HIA_RECEIPT_BINDING", "Typed workspace binding is not an object")
+    binding_kind = _binding_kind(metadata["schema"], record.get("schema"))
+    module_input = binding_kind == "module.v1"
+    module_v2 = binding_kind == "module.v2"
+    input_format = MODULE_INPUT_FORMAT if module_input or module_v2 else "core-workspace-json.v1"
+    producer_format = MODULE_INPUT_FORMAT if module_v2 else "core-workspace-json.v1"
+    module_fields = (("input_format", "module_workspace", "module_workspace_sha256",
+                      "module_interface_receipt") if module_input else (("input_format",) if module_v2 else ()))
+    keys(record, ("schema", "context", "workspace", "workspace_sha256", "entry",
                   "canonical_core_sha256", "graph_receipt", "installed_binding",
                   "installation", "producer_profile", "target_executed",
-                  "independent_refinement_proved")
-    keys(record, record_fields + (("input_format",) if module_input else ()),
-         label="Typed workspace binding")
-    if (record["schema"] != (MODULE_BINDING_SCHEMA if module_input else BINDING_SCHEMA)
-            or module_input and record["input_format"] != MODULE_INPUT_FORMAT
+                   "independent_refinement_proved", *module_fields), label="Typed workspace binding")
+    if ((module_input or module_v2) and record["input_format"] != MODULE_INPUT_FORMAT
             or record["context"] != context_ref
             or record["entry"] != context["typed_workspace_entry"]
             or record["installation"] != service.identities
@@ -192,7 +266,7 @@ def candidate_inputs(service, candidate_ref, context_ref=None, *, fresh_admissio
             or record["canonical_core_sha256"] != sha256(canonical).hexdigest()
             or record["installed_binding"] != current_binding(service)):
         reject("E_HIA_RECEIPT_BINDING", "retained Typed workspace binding differs")
-    raw, _ = service.store.get(record["workspace"], kind="input")
+    raw, workspace_metadata = service.store.get(record["workspace"], kind="input")
     if record["workspace_sha256"] != sha256(raw).hexdigest():
         reject("E_HIA_RECEIPT_BINDING", "retained original workspace differs")
     graph, graph_metadata = service.store.get_json(
@@ -200,11 +274,36 @@ def candidate_inputs(service, candidate_ref, context_ref=None, *, fresh_admissio
     if graph_metadata != {"context": context_ref, "workspace": record["workspace"],
                           "installation": service.identities}:
         reject("E_HIA_RECEIPT_BINDING", "retained graph observation has a different origin")
-    _check_graph(graph, raw, canonical, record["installed_binding"], input_format)
+    projected_raw, _observed_graph = _check_graph(
+        graph, raw, canonical, record["installed_binding"], producer_format)
+    original_raw, interface_report = (raw, graph) if module_v2 else (None, None)
+    if module_input:
+        if record["input_format"] != MODULE_INPUT_FORMAT:
+            reject("E_HIA_RECEIPT_BINDING", "module workspace binding has a different input format")
+        original_raw, _ = service.store.get(record["module_workspace"], kind="input")
+        if (record["module_workspace_sha256"] != sha256(original_raw).hexdigest()
+                or workspace_metadata != {"context": context_ref,
+                    "module_workspace": record["module_workspace"], "installation": service.identities}):
+            reject("E_HIA_RECEIPT_BINDING", "module workspace projection has a different source")
+        interface_report, interface_metadata = service.store.get_json(
+            record["module_interface_receipt"], kind="typed-module-interface")
+        if interface_metadata != {"context": context_ref, "module_workspace": record["module_workspace"],
+                                  "workspace": record["workspace"], "installation": service.identities}:
+            reject("E_HIA_RECEIPT_BINDING", "module interface observation has a different origin")
+        from .hia_module_interface import check_module_workspace_receipt
+        if check_module_workspace_receipt(original_raw, canonical, graph,
+                                          interface_report, target=TARGET) != raw:
+            reject("E_HIA_RECEIPT_BINDING", "retained module wrapper projects to another workspace")
     if fresh_admission:
         producer = check_current(service, context)
-        program, fresh_graph, binding = producer.admit_workspace(
-            raw, entry=record["entry"], **_format_options(input_format))
+        if module_input:
+            program, fresh_graph, binding, projected, fresh_interfaces = producer.admit_module_workspace(
+                original_raw, entry=record["entry"])
+            if projected != raw or _json(fresh_interfaces) != interface_report:
+                reject("E_HIA_RECEIPT_BINDING", "fresh module contract admission differs")
+        else:
+            program, fresh_graph, binding = producer.admit_workspace(
+                raw, entry=record["entry"], **_format_options(producer_format))
         if (program.canonical_bytes != canonical or _json(fresh_graph) != graph
                 or _json(binding) != record["installed_binding"]):
             reject("E_HIA_RECEIPT_BINDING", "fresh workspace admission differs from the issued candidate")
@@ -217,7 +316,10 @@ def candidate_inputs(service, candidate_ref, context_ref=None, *, fresh_admissio
             reject("E_HIA_RECEIPT_BINDING", "retained Typed Core is not its exact canonical form")
         fresh_graph = None
     return {"program": program, "canonical": canonical, "workspace_raw": raw,
-            "input_format": input_format,
+            "binding_kind": binding_kind, "input_format": input_format,
+            "source_format": input_format, "projected_workspace_raw": projected_raw,
+            "source_artifact": record["module_workspace"] if module_input else record["workspace"],
+            "module_workspace_raw": original_raw, "module_interface_receipt": interface_report,
             "context": context, "record": record, "graph_receipt": graph,
             "fresh_graph_receipt": fresh_graph,
             "binding_artifact": metadata["typed_workspace_binding"]}
@@ -226,7 +328,7 @@ def candidate_inputs(service, candidate_ref, context_ref=None, *, fresh_admissio
 def core_admission_evidence(info):
     if info["fresh_graph_receipt"] is None:
         reject("E_HIA_RECEIPT_BINDING", "a fresh Typed admission observation is required")
-    return {
+    result = {
         "typed_workspace_binding": info["binding_artifact"],
         "workspace": info["record"]["workspace"], "entry": info["record"]["entry"],
         "original_graph_receipt": info["record"]["graph_receipt"],
@@ -234,6 +336,10 @@ def core_admission_evidence(info):
         "installed_binding": info["record"]["installed_binding"],
         "observation_semantics": "completed graph and canonical Core admission for this input; not object, linker, execution or machine-refinement evidence",
     }
+    if info["binding_kind"] == "module.v1":
+        result.update(input_format=MODULE_INPUT_FORMAT, module_workspace=info["source_artifact"],
+                      module_interface_receipt=info["record"]["module_interface_receipt"])
+    return result
 
 
 def check_core_admission_evidence(evidence, info):
@@ -271,19 +377,13 @@ def _validate_payload(service, info, files):
     if type(record) is not dict:
         reject("E_HIA_RECEIPT_BINDING", "Typed build.json is not an object")
     binding = current_binding(service)
-    module_input = info["input_format"] == MODULE_INPUT_FORMAT
+    module_input = info["binding_kind"] == "module.v2"
     workspace_raw, graph = info["workspace_raw"], info["graph_receipt"]
     installed_schema = INSTALLED_BUILD_SCHEMA
     if module_input:
-        from .hia_installed_module_workspace import (
-            BUILD_SCHEMA as MODULE_INSTALLED_BUILD_SCHEMA, check_module_workspace_receipt,
-        )
-        try:
-            workspace_raw, graph = check_module_workspace_receipt(
-                info["graph_receipt"], info["workspace_raw"], info["canonical"],
-                binding["native_images"][0]["image_sha256"])
-        except ValueError as error:
-            reject("E_HIA_RECEIPT_BINDING", str(error))
+        from .hia_installed_module_workspace import BUILD_SCHEMA as MODULE_INSTALLED_BUILD_SCHEMA
+        workspace_raw, graph = _check_module_graph(
+            info["graph_receipt"], info["workspace_raw"], info["canonical"], binding)
         installed_schema = MODULE_INSTALLED_BUILD_SCHEMA
         if (record.get("input_format") != MODULE_INPUT_FORMAT
                 or record.get("module_workspace_sha256") != sha256(info["workspace_raw"]).hexdigest()
@@ -391,9 +491,9 @@ def _load_payload(service, ref):
 
 
 def _native_metadata(service, info, args, raw_files):
-    return {
-        "schema": MODULE_NATIVE_SCHEMA if info["input_format"] == MODULE_INPUT_FORMAT else NATIVE_SCHEMA,
-        **_format_options(info["input_format"]),
+    result = {
+        "schema": MODULE_NATIVE_SCHEMA if info["binding_kind"] == "module.v2" else NATIVE_SCHEMA,
+        **_format_options(_build_input_format(info)),
         "context": args["context"], "candidate": args["candidate"],
         "workspace_binding": info["binding_artifact"], "workspace": info["record"]["workspace"],
         "entry": info["record"]["entry"], "installation": service.identities,
@@ -403,6 +503,10 @@ def _native_metadata(service, info, args, raw_files):
         "raw_build_files": raw_files,
         **selection_fields(service),
     }
+    if info["binding_kind"] == "module.v1":
+        result.update(input_format=MODULE_INPUT_FORMAT, module_workspace=info["source_artifact"],
+                      module_interface_receipt=info["record"]["module_interface_receipt"])
+    return result
 
 
 def emit_candidate(service, args):
@@ -427,7 +531,7 @@ def emit_candidate(service, args):
     try:
         output = producer.build_workspace(info["workspace_raw"], directory,
             entry=info["record"]["entry"], expected_canonical_core=info["canonical"],
-            **_format_options(info["input_format"]))
+            **_format_options(_build_input_format(info)))
         if Path(output) != directory / "linked.elf":
             reject("E_HIA_RECEIPT_BINDING", "Typed producer returned a different publication path")
         check_current(service, context)
@@ -438,7 +542,7 @@ def emit_candidate(service, args):
         native_ref = service.store.put(files["linked.elf"], "native", metadata)
         build = {
             **metadata,
-            "schema": MODULE_BUILD_SCHEMA if info["input_format"] == MODULE_INPUT_FORMAT else BUILD_SCHEMA,
+            "schema": MODULE_BUILD_SCHEMA if info["binding_kind"] == "module.v2" else BUILD_SCHEMA,
             "native_artifact": native_ref,
             "producer_receipt": producer_record,
             "producer_receipt_artifact": service.store.get_json(
@@ -498,7 +602,7 @@ def read_build(service, receipt_ref, context_ref, native_ref, candidate_ref=None
             or candidate_ref is not None and record.get("candidate") != candidate_ref):
         reject("E_HIA_RECEIPT_BINDING", "Typed build belongs to another issued subject")
     info = candidate_inputs(service, record["candidate"], context_ref, fresh_admission=False)
-    expected_schema = MODULE_BUILD_SCHEMA if info["input_format"] == MODULE_INPUT_FORMAT else BUILD_SCHEMA
+    expected_schema = MODULE_BUILD_SCHEMA if info["binding_kind"] == "module.v2" else BUILD_SCHEMA
     if record["schema"] != expected_schema:
         reject("E_HIA_RECEIPT_BINDING", "Typed build schema differs from its issued input format")
     data, metadata = service.store.get(native_ref, kind="native")
