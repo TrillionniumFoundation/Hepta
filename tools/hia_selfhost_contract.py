@@ -23,6 +23,11 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'hepta/hia_author_totality.hepta',
+    'tools/generate_hia_author_totality.py',
+    'tools/qualify_hia_author_totality_api.py',
+    'tests/test_hia_author_totality_native.py',
+    'docs/HIA_NATIVE_AUTHOR_TOTALITY_API.md',
     'hepta/_source_display_v1/source-line-span.hepta',
     'hepta/_source_display_v1/display-preflight-reason.hepta',
     'tools/generate_hia_source_line_span.py',
@@ -4613,6 +4618,26 @@ def support_contract(root=ROOT):
             'current_cold_qualification_inherited': False,
             'whole_delivery_qualified': False,
             'required_test_modules': ['tests.test_hia_local_pure_display_cli'],
+            'support_declaration_is_execution_evidence': False,
+        },
+        'native_author_scalar_totality_v1': {
+            'source': 'hepta/hia_author_totality.hepta',
+            'manifest_schema': 'hepta.hia.author-totality-native.v1',
+            'selection': 'explicit developer author totality, liveness, forwarding and fold',
+            'native_owners': ['parsed author AST expression and statement eligibility', 'scalar signature eligibility', 'previous-round function membership fixed point and recursive nonmembership'],
+            'retained_host_owners': ['mechanical AST field/identifier transfer', 'syntax authoring Core construction', 'original full Core verification and executable custody'],
+            'wire_magic': 'HIATOT01', 'maximum_projected_nodes': 24576, 'maximum_child_references': 24575,
+            'maximum_identifier_ids': 1024, 'maximum_top_level_nodes': 128, 'maximum_author_ast_depth': 128,
+            'maximum_input_bytes': 1048576, 'maximum_output_bytes': 32768, 'maximum_workspace_bytes': 32768,
+            'source_sha256': '4414141615bdd5fdd721d132d5f9e79e8f74b54702b7a4fb608d62f041067685',
+            'core_sha256': '8ef91939997253a64cd5ca51dd537fcf7902c2f84615eae6b325456c33d84e6c',
+            'historical_development_image_sha256': '6de78130630b745b6f1fa429f2b4d885f62506ec8b339dc722341cf0afe77753',
+            'historical_compiler_sha256': 'b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96',
+            'historical_cold_sha256': '48ab65ab654ec657431b6b583a2bb47bf7c38f059930461d1f2a62d441431eb7',
+            'hosted_totality_fallback': False, 'ordinary_author_changed': False, 'prior_explicit_routes_changed': False,
+            'arbitrary_ast_or_user_program_admission': False, 'original_worker_registry_changed': False,
+            'current_cold_qualification_inherited': False, 'whole_delivery_qualified': False,
+            'required_test_modules': ['tests.test_hia_author_totality_native'],
             'support_declaration_is_execution_evidence': False,
         },
         'native_author_forwarding_v1': {
