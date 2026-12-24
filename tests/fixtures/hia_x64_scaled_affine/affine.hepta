@@ -1,0 +1,43 @@
+hia-asm.v1 hepta.hia.program.v8 affine_portfolio
+fn affine3(x:u64,y:u64) -> (u64) effects() entry(entry)
+block entry(x:u64,y:u64)
+  c:u64 = const() {"value":3}
+  product:u64 = int.mul.wrap(x,c)
+  result:u64 = int.add.wrap(product,y)
+  ret(result)
+end
+fn affine5(x:u64,y:u64) -> (u64) effects() entry(entry)
+block entry(x:u64,y:u64)
+  c:u64 = const() {"value":5}
+  product:u64 = int.mul.wrap(x,c)
+  result:u64 = int.add.wrap(product,y)
+  ret(result)
+end
+fn affine10(x:u64,y:u64) -> (u64) effects() entry(entry)
+block entry(x:u64,y:u64)
+  c:u64 = const() {"value":10}
+  product:u64 = int.mul.wrap(x,c)
+  result:u64 = int.add.wrap(product,y)
+  ret(result)
+end
+fn affine17(x:u64,y:u64) -> (u64) effects() entry(entry)
+block entry(x:u64,y:u64)
+  c:u64 = const() {"value":17}
+  product:u64 = int.mul.wrap(x,c)
+  result:u64 = int.add.wrap(product,y)
+  ret(result)
+end
+fn affine63(x:u64,y:u64) -> (u64) effects() entry(entry)
+block entry(x:u64,y:u64)
+  c:u64 = const() {"value":63}
+  product:u64 = int.mul.wrap(x,c)
+  result:u64 = int.add.wrap(product,y)
+  ret(result)
+end
+fn affine65537(x:u64,y:u64) -> (u64) effects() entry(entry)
+block entry(x:u64,y:u64)
+  c:u64 = const() {"value":65537}
+  product:u64 = int.mul.wrap(x,c)
+  result:u64 = int.add.wrap(product,y)
+  ret(result)
+end
