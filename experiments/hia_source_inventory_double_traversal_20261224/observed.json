@@ -1,0 +1,377 @@
+{
+  "schema": "hepta.hia.source-inventory-double-traversal-negative-audit.v1",
+  "current_commit": "93b90a8ec31ecfa0c1a95a1e2ff2e584f5b00ede",
+  "current_tree": "4d6578c2aa6a3df253e675e6d3f53898c654e53b",
+  "scope": "bounded in-memory diagnostic and candidate timing; no source modification, no cold rerun",
+  "variants": {
+    "old": "original sorted union of bootstrap_source_files and explicit second hepta traversal",
+    "unsafe_dedup": "skip second hepta traversal only when exact hepta literal present in CURRENT_MODULE_DIRECTORIES",
+    "same_traversals": "same original Rust and module traversal order and second hepta traversal; single set update and one sort"
+  },
+  "original_controls": {
+    "candidate": "unsafe_dedup",
+    "tests": 32,
+    "skips": 0,
+    "passed": true,
+    "patched_directory_profiles": [
+      [],
+      [
+        "tools"
+      ],
+      [
+        "hepta"
+      ],
+      [
+        "hepta",
+        "tools"
+      ],
+      [
+        "hepta/",
+        "tools"
+      ]
+    ],
+    "all_stable_inventory_equal": true,
+    "independent_snapshot_and_dynamic_mutation_controls_passed": true,
+    "limited": "Passing the original controls does not establish equivalence under second-traversal-only transient failure."
+  },
+  "additional_negative": {
+    "injected_error": "OSError('second traversal only') at second exact hepta _source_glob call",
+    "old": "refused",
+    "unsafe_dedup": "returned",
+    "same_traversals": "refused",
+    "conclusion": "Do not remove observed second traversal."
+  },
+  "timing": {
+    "host": "Dot local frozen source exports",
+    "counterbalanced_orders": [
+      [
+        "old",
+        "same_traversals",
+        "unsafe_dedup"
+      ],
+      [
+        "unsafe_dedup",
+        "same_traversals",
+        "old"
+      ],
+      [
+        "same_traversals",
+        "old",
+        "unsafe_dedup"
+      ],
+      [
+        "unsafe_dedup",
+        "old",
+        "same_traversals"
+      ],
+      [
+        "old",
+        "unsafe_dedup",
+        "same_traversals"
+      ],
+      [
+        "same_traversals",
+        "unsafe_dedup",
+        "old"
+      ]
+    ],
+    "inventory_invocations_per_variant_per_round": 12,
+    "full_validated_snapshot_invocations_per_variant_per_round": 1,
+    "raw_columns": [
+      "inventory_wall_ns",
+      "inventory_cpu_ns",
+      "snapshot_wall_ns",
+      "snapshot_cpu_ns"
+    ],
+    "rows": [
+      {
+        "revision": 1844,
+        "source_paths": 5142,
+        "original_and_same_traversal_trace_length": 17,
+        "exact_ordered_trace_equal": true,
+        "all_names_equal": true,
+        "all_complete_validated_snapshots_equal": true,
+        "old": [
+          [
+            5975938,
+            5853600,
+            239811195,
+            234900523
+          ],
+          [
+            5805647,
+            5806020,
+            214231144,
+            214199553
+          ],
+          [
+            5892578,
+            5893235,
+            213933025,
+            213924910
+          ],
+          [
+            6393420,
+            6393866,
+            263140915,
+            258989188
+          ],
+          [
+            6584243,
+            6584815,
+            235740259,
+            235723196
+          ],
+          [
+            6606689,
+            6607147,
+            245431928,
+            245410630
+          ]
+        ],
+        "same_traversals": [
+          [
+            3566818,
+            3491241,
+            227750789,
+            223413324
+          ],
+          [
+            3660726,
+            3661094,
+            212837417,
+            212736936
+          ],
+          [
+            3625105,
+            3625404,
+            228506453,
+            228496885
+          ],
+          [
+            3729566,
+            3729444,
+            227299477,
+            227274690
+          ],
+          [
+            3562358,
+            3560234,
+            238115920,
+            238125706
+          ],
+          [
+            3831602,
+            3827980,
+            262592200,
+            262585074
+          ]
+        ],
+        "unsafe_dedup": [
+          [
+            3814415,
+            3814812,
+            235418636,
+            235017528
+          ],
+          [
+            4015486,
+            4005430,
+            211275548,
+            210887268
+          ],
+          [
+            3908374,
+            3908841,
+            208884637,
+            208788678
+          ],
+          [
+            3798535,
+            3799007,
+            210230896,
+            210240751
+          ],
+          [
+            4202346,
+            4202847,
+            226546113,
+            226555113
+          ],
+          [
+            5162608,
+            5162070,
+            289021333,
+            289016977
+          ]
+        ],
+        "summary_median_paired_saved_ms": {
+          "same_traversals": {
+            "inventory_wall": 2.536487,
+            "inventory_cpu": 2.5133905,
+            "snapshot_wall": -0.490967,
+            "snapshot_cpu": -0.4699465,
+            "snapshot_wall_wins": 3,
+            "snapshot_cpu_wins": 3
+          },
+          "unsafe_dedup": {
+            "inventory_wall": 2.0728635,
+            "inventory_cpu": 2.011591,
+            "snapshot_wall": 4.7204735,
+            "snapshot_cpu": 4.2242585,
+            "snapshot_wall_wins": 5,
+            "snapshot_cpu_wins": 4
+          }
+        }
+      },
+      {
+        "revision": 1888,
+        "source_paths": 5347,
+        "original_and_same_traversal_trace_length": 17,
+        "exact_ordered_trace_equal": true,
+        "all_names_equal": true,
+        "all_complete_validated_snapshots_equal": true,
+        "old": [
+          [
+            7840530,
+            7786915,
+            243074181,
+            243074295
+          ],
+          [
+            5936435,
+            5936716,
+            241446648,
+            232131371
+          ],
+          [
+            6322554,
+            6323054,
+            222681246,
+            222744322
+          ],
+          [
+            6323716,
+            6325604,
+            226244943,
+            226256027
+          ],
+          [
+            6111323,
+            6112025,
+            275915599,
+            275933344
+          ],
+          [
+            6723204,
+            6723755,
+            241222245,
+            241214381
+          ]
+        ],
+        "same_traversals": [
+          [
+            3657402,
+            3657781,
+            244482909,
+            244442881
+          ],
+          [
+            5136232,
+            5138825,
+            231498246,
+            231446472
+          ],
+          [
+            3613110,
+            3614247,
+            225725082,
+            225789052
+          ],
+          [
+            3679212,
+            3679736,
+            229380161,
+            229380863
+          ],
+          [
+            3873967,
+            3873877,
+            246575293,
+            246515564
+          ],
+          [
+            5464321,
+            4766390,
+            246415056,
+            241863854
+          ]
+        ],
+        "unsafe_dedup": [
+          [
+            4099122,
+            4099387,
+            224334535,
+            224308758
+          ],
+          [
+            3923325,
+            3923741,
+            227458450,
+            227398476
+          ],
+          [
+            3859085,
+            3860440,
+            217522412,
+            217565497
+          ],
+          [
+            4073264,
+            4074603,
+            221338360,
+            221398301
+          ],
+          [
+            4163278,
+            4163745,
+            239591072,
+            239584652
+          ],
+          [
+            4241187,
+            4241689,
+            247690602,
+            247658583
+          ]
+        ],
+        "summary_median_paired_saved_ms": {
+          "same_traversals": {
+            "inventory_wall": 2.44093,
+            "inventory_cpu": 2.442008,
+            "snapshot_wall": -2.226282,
+            "snapshot_cpu": -1.0090295,
+            "snapshot_wall_wins": 2,
+            "snapshot_cpu_wins": 2
+          },
+          "unsafe_dedup": {
+            "inventory_wall": 2.3569605,
+            "inventory_cpu": 2.3568075,
+            "snapshot_wall": 9.573516,
+            "snapshot_cpu": 5.0182755,
+            "snapshot_wall_wins": 5,
+            "snapshot_cpu_wins": 5
+          }
+        }
+      }
+    ]
+  },
+  "decision": {
+    "unsafe_dedup": "rejected because original actual observation lost",
+    "same_traversals": "not adopted: all inventory rounds faster but complete snapshot median paired gains negative on both exports",
+    "original_source_unchanged": true,
+    "original_gate_unchanged": true,
+    "code_adopted": false,
+    "current_cold_qualification_performed": false
+  }
+}
