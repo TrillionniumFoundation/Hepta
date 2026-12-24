@@ -23,6 +23,9 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'hepta/_assembly_eof_v2/assembly-eof-diagnostic-v2.hepta',
+    'tools/generate_hia_assembly_eof_diagnostic_v2.py',
+    'tests/test_hia_local_pure_parser_ssa_v2.py',
     'hepta/_core_ssa_v2/core-admission-ssa-v2.hepta',
     'tools/generate_hia_core_ssa_diagnostic_v2.py',
     'tests/test_hia_core_ssa_diagnostic_v2.py',
@@ -4544,6 +4547,20 @@ def _source_metadata(root):
 
 def support_contract(root=ROOT):
     return {
+        'native_local_parser_ssa_diagnostic_v2': {
+            'parser_source': 'hepta/_assembly_eof_v2/assembly-eof-diagnostic-v2.hepta',
+            'core_source': 'hepta/_core_ssa_v2/core-admission-ssa-v2.hepta',
+            'parser_manifest_schema': 'hepta.hia.assembly-eof-diagnostic-development.v2',
+            'selection': 'separate explicit one-command developer-local readonly wrapper',
+            'fixed_helper_profiles': ['assembly-only', 'assembly-and-json-positions'],
+            'native_owners': ['original assembly representation', 'open-function EOF reason and physical last line',
+                              'original primitive Core admission', 'instruction SSA reason and operands'],
+            'existing_ssa_wrapper_changed': False,
+            'original_worker_registry_changed': False,
+            'default_selection_changed': False,
+            'current_cold_qualification_inherited': False,
+            'whole_delivery_qualified': False,
+        },
         'native_local_instruction_ssa_diagnostic_v2': {
             'source': 'hepta/_core_ssa_v2/core-admission-ssa-v2.hepta',
             'manifest_schema': 'hepta.hia.core-admission-ssa-development.v2',
