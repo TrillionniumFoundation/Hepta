@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/tmp/hia-core-ssa-1888/replay_projection.py", line 47, in <module>
+    (out/'report.json').write_text(json.dumps({'schema':'hepta.hia.dot.1888.pure-cli-explicit-multiple-historical-owner-diagnostic.v1','source_commit':'93b90a8ec31ecfa0c1a95a1e2ff2e584f5b00ede','source_candidate_sha256':sha(candidate),'status':'PASS' if success else 'DIFFERENTIAL_FAIL','cases':rows,'prior_immutable_development_manifests':{k:v[1] for k,v in fixed.items()},'current_cold_qualified':False,'default_route_changed':False,'whole_native_delivery_qualified':False},indent=2,sort_keys=True)+'\n')
+                                                                                                                                                                                                                            ~~~^^^^^^^^^^^
+  File "/tmp/hia-core-ssa-1888/replay_projection.py", line 19, in <lambda>
+    sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+                                ~~~~^^^
+  File "/workspace/scratch/686d2b155c4e/hia-cpython3144-sqlite-local-1224/runtime/Lib/pathlib/__init__.py", line 150, in __init__
+    raise TypeError(
+    ...<2 lines>...
+        f"not {type(path).__name__!r}")
+TypeError: argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'tuple'
