@@ -23,10 +23,12 @@ cases={
  'mutation_row_slot_old_4bit_truncation':(z3.And(rvalid,z3.UGT(b,16),(z3.LShR(r,9)&15)!=b-1),z3.sat),
  'mutation_count_old_14bit_truncates_cap':(z3.And(valid,count==16384,(z3.LShR(word,24)&16383)!=count),z3.sat),
  'mutation_role_low6_truncation':(z3.And(evvalid,rid>63,(ev&63)!=rid),z3.sat),
+ 'forged_length_over_exact_128_refused':(z3.And(z3.UGT(ln2,128),z3.ULE(ln2,255),scvalid),z3.unsat),
+ 'mutation_legacy_chars512_admits_forged_length':(z3.And(z3.UGT(ln2,128),z3.ULE(ln2,255),z3.ULE(ln2,512)),z3.sat),
  'mutation_lookup_old_4bit_truncation':(z3.And(scvalid,z3.UGT(c,15),(z3.LShR(sc,8)&15)!=c),z3.sat)
 }
 records={}
 for name,(expr,want) in cases.items():
  s=z3.Solver();s.add(expr);raw=s.to_smt2().encode();(H/(name+'.smt2')).write_bytes(raw);actual=s.check();assert actual==want;records[name]={'result':str(actual),'query_sha256':hashlib.sha256(raw).hexdigest(),'counterexample':str(s.model()) if actual==z3.sat else None}
 (H/'lemma.json').write_text(json.dumps({'solver':z3.get_version_string(),'queries':records,'scope':'finite scalar raw/role/lookup state, 15-bit stream row and return/count framing arithmetic; no machine/admission proof'},sort_keys=True,indent=2)+'\n')
-print('10 UNSAT 4 SAT')
+print('11 UNSAT 5 SAT')

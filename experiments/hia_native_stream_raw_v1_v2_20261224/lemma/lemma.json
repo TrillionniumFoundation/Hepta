@@ -1,5 +1,10 @@
 {
   "queries": {
+    "forged_length_over_exact_128_refused": {
+      "counterexample": null,
+      "query_sha256": "11486c7e83340a1d7461d479690e40b29cfd0a7b411395e5539b9ec5afba7134",
+      "result": "unsat"
+    },
     "lookup_duplicate_match_refuses": {
       "counterexample": null,
       "query_sha256": "a9cc8f5e71a68957a02c9b837dbcccf7406375a9e08b9febdbd082ebb4ffaad2",
@@ -25,8 +30,13 @@
       "query_sha256": "25cc5dbafedb493a22a175c8d00f66d32d8df9a82cb3f9637b63570dab5357e7",
       "result": "sat"
     },
+    "mutation_legacy_chars512_admits_forged_length": {
+      "counterexample": "[scope_name_len = 192]",
+      "query_sha256": "9f010d4a57efe2467bfa23191dae94782192749a8fa9c78d13be2b82f7deb6dd",
+      "result": "sat"
+    },
     "mutation_lookup_old_4bit_truncation": {
-      "counterexample": "[scope_match = 1,\n scope_mode = 0,\n scope_progress = 1,\n scope_count = 34,\n scope_name_len = 128]",
+      "counterexample": "[scope_match = 0,\n scope_mode = 0,\n scope_progress = 0,\n scope_count = 34,\n scope_name_len = 128]",
       "query_sha256": "49be702aa77f6fa10a07e36a46c53c168392401bfc798dfe4d73d635a3333dd8",
       "result": "sat"
     },
