@@ -1888,7 +1888,7 @@ block entry(state:u64)
   cm:u64 = const() {"value":255}
   zero:u64 = const() {"value":0}
   max:u64 = const() {"value":34}
-  chars:u64 = const() {"value":512}
+  chars:u64 = const() {"value":128}
   high:u64 = bit.and(state,hm)
   fixed:bool = compare.eq(high,mark)
   count:u64 = call(state) {"function":"lookup_count"}
