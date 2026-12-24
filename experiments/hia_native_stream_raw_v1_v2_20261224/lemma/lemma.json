@@ -1,0 +1,76 @@
+{
+  "queries": {
+    "lookup_duplicate_match_refuses": {
+      "counterexample": null,
+      "query_sha256": "a9cc8f5e71a68957a02c9b837dbcccf7406375a9e08b9febdbd082ebb4ffaad2",
+      "result": "unsat"
+    },
+    "lookup_exact_fields": {
+      "counterexample": null,
+      "query_sha256": "516e8a587664a9cd5acc93b85e456b06fe0ebbf01983850abb9585c7208e1716",
+      "result": "unsat"
+    },
+    "lookup_increment_no_bleed": {
+      "counterexample": null,
+      "query_sha256": "153cdd037db848ae38bdfa89689f72882d4abae94296f6dfb78e7fbc77aa2683",
+      "result": "unsat"
+    },
+    "lookup_progress_match_visibility": {
+      "counterexample": null,
+      "query_sha256": "1c08663e1746d9c562bf254fe5f854aaf0ecb475238c7639321c576147854385",
+      "result": "unsat"
+    },
+    "mutation_count_old_14bit_truncates_cap": {
+      "counterexample": "[flags = 0,\n pos = 0,\n operation_count = 0,\n name_length = 0,\n physical_count = 16384]",
+      "query_sha256": "25cc5dbafedb493a22a175c8d00f66d32d8df9a82cb3f9637b63570dab5357e7",
+      "result": "sat"
+    },
+    "mutation_lookup_old_4bit_truncation": {
+      "counterexample": "[scope_match = 1,\n scope_mode = 0,\n scope_progress = 1,\n scope_count = 34,\n scope_name_len = 128]",
+      "query_sha256": "49be702aa77f6fa10a07e36a46c53c168392401bfc798dfe4d73d635a3333dd8",
+      "result": "sat"
+    },
+    "mutation_role_low6_truncation": {
+      "counterexample": "[start = 16383,\n kind = 2,\n role = 64,\n opcode = 0,\n end = 16384]",
+      "query_sha256": "47e8bfd45ec945d17bb8bd6c6b0930f7af6ca4a200fb006667139fb1bf64f564",
+      "result": "sat"
+    },
+    "mutation_row_slot_old_4bit_truncation": {
+      "counterexample": "[index = 15, lhs_1based = 1, opcode = 1, rhs_1based = 17]",
+      "query_sha256": "8af162c56ac9124abcc6ba0bcad4ea185c12b3a85bf8554a8bf48f30d387f19e",
+      "result": "sat"
+    },
+    "physical_count_increment_safe": {
+      "counterexample": null,
+      "query_sha256": "79cd31bfcf3eddd80a59b22b0e190fe47cc50b75598af432b44f3f3b17879af5",
+      "result": "unsat"
+    },
+    "raw_role_op_event_fields": {
+      "counterexample": null,
+      "query_sha256": "1da61795b17feed25cac81fa2f770ecca24d911457a44e41e8aea769353ed6ce",
+      "result": "unsat"
+    },
+    "raw_state_fields_roundtrip": {
+      "counterexample": null,
+      "query_sha256": "0e876a8d0890749723b5c6de8c5fc885f71dd826e4e90db37754274232e3982a",
+      "result": "unsat"
+    },
+    "row_15bit_descriptor_exact": {
+      "counterexample": null,
+      "query_sha256": "c972e070e4f234bc261dd248832605ae23a9191ce6c9297c4520c31d5eea75f6",
+      "result": "unsat"
+    },
+    "row_count_increment_safe": {
+      "counterexample": null,
+      "query_sha256": "4b05f78af156006068717ee1deaba3536e1b734625a541560ef044cfdcce6068",
+      "result": "unsat"
+    },
+    "stream_header_exact": {
+      "counterexample": null,
+      "query_sha256": "63c3a468a43126137964d7a3bcd4e5a5e67790e5f2f15fdbe0a9cb59f94b3201",
+      "result": "unsat"
+    }
+  },
+  "scope": "finite scalar raw/role/lookup state, 15-bit stream row and return/count framing arithmetic; no machine/admission proof",
+  "solver": "4.15.4"
+}

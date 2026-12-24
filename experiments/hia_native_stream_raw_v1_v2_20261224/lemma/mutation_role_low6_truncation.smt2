@@ -1,0 +1,15 @@
+; benchmark generated from python API
+(set-info :status unknown)
+(declare-fun role () (_ BitVec 64))
+(declare-fun opcode () (_ BitVec 64))
+(declare-fun end () (_ BitVec 64))
+(declare-fun start () (_ BitVec 64))
+(declare-fun kind () (_ BitVec 64))
+(assert
+ (let ((?x57 (bvor (bvor (bvor role (bvshl kind (_ bv8 64))) (bvshl start (_ bv16 64))) (bvshl end (_ bv32 64)))))
+(let ((?x60 (bvor ?x57 (bvshl opcode (_ bv48 64)))))
+(let (($x49 (bvule opcode (_ bv6 64))))
+(let (($x45 (or (= kind (_ bv1 64)) (= kind (_ bv2 64)))))
+(let (($x50 (and (bvuge role (_ bv1 64)) (bvule role (_ bv106 64)) $x45 (bvult start end) (bvule end (_ bv16384 64)) $x49)))
+(and $x50 (bvsgt role (_ bv63 64)) (and (distinct (bvand ?x60 (_ bv63 64)) role) true))))))))
+(check-sat)
