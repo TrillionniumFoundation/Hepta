@@ -295,13 +295,16 @@ class FunctionSourceTests(unittest.TestCase):
 
     def test_original_body_and_indivisible_bundle(self):
         from hepta.hia_composite_functions_native import NativeCompositeFunctions
-        original = inspect.getsource(composite._Elaborator._reference_function)
-        original = retained_reference_body(original, '_reference_function')
-        original = original.replace('def _reference_function(', 'def function(', 1).rstrip('\n') + '\n'
+        source = inspect.getsource(composite._Elaborator._reference_function)
+        original = source.replace('def _reference_function(', 'def function(', 1).rstrip('\n') + '\n'
         # f68f2419 added structural-origin observations to this retained owner.
         # Keep the reviewed current body exact, including those observations.
         self.assertEqual(sha256(original.encode()).hexdigest(),
             '134f6411b110a356491fce7345bacdb90dcfd8311d62bfac153cb00c719f266e')
+        retained = retained_reference_body(source, '_reference_function')
+        retained = retained.replace('def _reference_function(', 'def function(', 1).rstrip('\n') + '\n'
+        self.assertEqual(sha256(retained.encode()).hexdigest(),
+            'b7336fb540911f220fef676d082c1a365d4712703ba5f08faeff3ac985913972')
         with self.assertRaisesRegex(ValueError, 'every HIA kernel'):
             NativeCompositeFunctions({'admit': object()}, types_source_sha256='0' * 64,
                                      helpers_source_sha256='0' * 64)
