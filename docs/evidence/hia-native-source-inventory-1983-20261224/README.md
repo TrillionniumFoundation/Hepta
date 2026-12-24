@@ -1,0 +1,7 @@
+# Exact current 817-source inventory, complete source-derived replay and audit report
+
+Pinned #1983 commit 19faa261b34a5906167ff18ed2a8a4e4d9ee531a, tree 49dab059b53bcb17f91d5ac74c86d7c77edc2dc9. 817/817 exact tracked HIA source files (69,130,234 bytes) stock verified, 15,154 function / 212,675 block / 1,229,698 op occurrences. Original bounded ordinary pure memory-only native objects 19+19; no target execution. Original source gate PASS and complete original source-derived --check CURRENT 260/260 with zero changed outputs, 94 Core authors, 64 MCP roles/62 unique plus supplemental/syscall, 5,373 captured source files.
+
+Public derived report projection redacts local absolute path values only and retains original digest. The exact source continuity, syntax and formal inventories are read-only; current Runtime #727 is additive 34 experiment paths after #724, no src changes. Prior 39/138 route measurements remain explicitly prior (current service/route count not remeasured). The current public Hepta main and Runtime main were independently re-read unchanged. No native delivery, formal whole-system qualification, absolute safety or universal superiority claimed.
+
+Chinese comprehensive report: README.zh-CN.md. It records actual engineering advances and precise nonclosed original acceptance criteria with immutable proof/benchmark links and primary external verification architecture references. The current ordinary compiler/bootstrap & Runtime source trees were not replaced by detached performance profiles.
