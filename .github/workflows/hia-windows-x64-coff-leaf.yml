@@ -1,0 +1,100 @@
+# Focused, opt-in follow-up; existing native platform and formal workflows unchanged.
+name: HIA Windows x64 direct COFF linked leaf
+on:
+  push:
+    paths:
+      - '.github/workflows/hia-windows-x64-coff-leaf.yml'
+      - 'tools/qualify_hia_windows_x64_coff_leaf.py'
+      - 'tests/fixtures/hia_windows_x64_coff/**'
+      - 'tests/test_hia_windows_x64_coff_hosted.py'
+      - 'hepta/hia_windows_x64_scalar*.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  HIA_EXPECTED_HEAD: ${{ github.sha }}
+
+jobs:
+  prepare-coff:
+    name: Linux direct COFF production and independent supplied-object proof
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.14'
+      - name: Install existing pinned verification dependency
+        run: python -m pip install z3-solver==4.15.4.0
+      - name: Existing COFF profile and independent hosted gate controls
+        run: python -B -m unittest tests.test_hia_windows_x64_scalar tests.test_hia_windows_x64_coff_hosted -v
+      - name: Emit and prove exactly the same seven direct HIA objects
+        run: |
+          python -B tools/qualify_hia_windows_x64_coff_leaf.py \
+            --mode prepare --expected-commit "$HIA_EXPECTED_HEAD" \
+            --output "$RUNNER_TEMP/hia-windows-coff-input"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: hia-windows-coff-input-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-windows-coff-input
+          if-no-files-found: error
+          retention-days: 14
+
+  windows-native:
+    name: Actual Windows AMD64 MSVC linked-and-loaded bytes plus integer ABI
+    needs: prepare-coff
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.14'
+          architecture: x64
+      - name: Install existing pinned verification dependency
+        run: python -m pip install z3-solver==4.15.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: hia-windows-coff-input-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-windows-coff-input
+      - name: Enter preinstalled x64 Visual Studio tools and run actual Windows gate
+        shell: pwsh
+        env:
+          HIA_FIXTURES: ${{ runner.temp }}/hia-windows-coff-input
+          HIA_OUTPUT: ${{ runner.temp }}/hia-windows-coff-native
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          if (-not (Test-Path -LiteralPath $vswhere -PathType Leaf)) { throw 'preinstalled vswhere unavailable' }
+          $install = (& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath)
+          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($install)) { throw 'preinstalled x64 VS tools unavailable' }
+          $vcvars = Join-Path $install 'VC\Auxiliary\Build\vcvars64.bat'
+          if (-not (Test-Path -LiteralPath $vcvars -PathType Leaf)) { throw 'vcvars64 unavailable' }
+          $env:HIA_VCVARS = $vcvars
+          $env:HIA_PINNED_PYTHON = (Get-Command python -ErrorAction Stop).Source
+          $wrapper = Join-Path $env:RUNNER_TEMP 'hia-coff-vcvars-wrapper.cmd'
+          @'
+          @echo off
+          call "%HIA_VCVARS%"
+          if errorlevel 1 exit /b %errorlevel%
+          "%HIA_PINNED_PYTHON%" -B tools/qualify_hia_windows_x64_coff_leaf.py --mode windows --expected-commit "%HIA_EXPECTED_HEAD%" --fixtures "%HIA_FIXTURES%" --output "%HIA_OUTPUT%"
+          exit /b %errorlevel%
+          '@ | Set-Content -LiteralPath $wrapper -Encoding ascii
+          & $env:ComSpec /d /c $wrapper
+          if ($LASTEXITCODE -ne 0) { throw "actual Windows gate failed: $LASTEXITCODE" }
+      - name: Retain exact native harness, linked PE and all raw evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: hia-windows-coff-native-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-windows-coff-native
+          if-no-files-found: error
+          retention-days: 14

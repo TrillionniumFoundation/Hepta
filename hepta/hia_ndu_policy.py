@@ -103,6 +103,46 @@ def _potential(model, batch, ready, lookahead):
     return total
 
 
+def _subset_costs(artifacts, field):
+    """One small exact-integer table, indexed by the resident bit mask."""
+    costs = [0]
+    for artifact in artifacts:
+        costs += [cost + artifact[field] for cost in costs]
+    return costs
+
+
+class _SearchCosts:
+    """Search-only arithmetic for one admitted model.
+
+    The hot path compares complete transition costs, not serialized witnesses.
+    All masks passed by select() satisfy the original resident quota. Epoch
+    invalidation commutes with masking the before-state, and preparation and
+    retirement are additive over subsets. Materialized candidates still use
+    the original action() owner and independent witness replay.
+    """
+    def __init__(self, model):
+        artifacts = model["artifacts"]
+        all_mask = (1 << len(artifacts)) - 1
+        self.prepare = _subset_costs(artifacts, "prepare_ns")
+        self.retire = _subset_costs(artifacts, "retire_ns")
+        self.steady = call_cost(model, True)
+        gate = model["decision"]["gate_ns"]
+        self.batches = [
+            (live_mask(model, batch, all_mask), 1 << target,
+             model["direct_ns"][batch] + gate,
+             min(model["direct_ns"][batch], model["packed_ns"][batch]) + gate)
+            for batch, target in enumerate(model["targets"])
+        ]
+
+    def total(self, batch, before, target):
+        valid, packed_bit, direct, packed = self.batches[batch]
+        live = before & valid
+        return ((packed if target & packed_bit else direct)
+                + self.prepare[target & ~live]
+                + self.retire[before & ~(target & live)]
+                + (self.steady if batch > 0 and target != live else 0))
+
+
 def _finish(model, path):
     ready, actions = model["ready_mask"], []
     for batch, target in enumerate(path):
@@ -161,6 +201,8 @@ def select(raw_model, raw_policy, *, max_transitions=MAX_TRANSITIONS, fixed_mask
         if fixed_mask not in masks:
             raise DynamicError("fixed resident mask exceeds quota")
     paths = [(0, model["ready_mask"], ())]
+    costs = _SearchCosts(model)
+    use_potential = configuration["retention_weight"] and configuration["lookahead"]
     states, discarded = 0, 0
     for batch in range(len(model["targets"])):
         best = {}
@@ -169,14 +211,14 @@ def select(raw_model, raw_policy, *, max_transitions=MAX_TRANSITIONS, fixed_mask
             targets = [fixed_mask] if fixed_mask is not None else masks
             for target in targets:
                 budget.take()
-                step = action(model, batch, ready, target)
-                row = (prefix_cost + step["total_ns"], target, (*prefix, target))
+                row = (prefix_cost + costs.total(batch, ready, target), target, (*prefix, target))
                 previous = best.get(target)
                 if previous is None or (row[0], row[2]) < (previous[0], previous[2]):
                     best[target] = row
         paths = sorted(best.values(), key=lambda row: (
             row[0] - configuration["retention_weight"] * _potential(
-                model, batch, row[1], configuration["lookahead"]), row[0], row[1], row[2]))
+                model, batch, row[1], configuration["lookahead"]) if use_potential else row[0],
+            row[0], row[1], row[2]))
         discarded += max(0, len(paths) - configuration["width"])
         paths = paths[:configuration["width"]]
     proposals = [_finish(model, row[2]) for row in paths]

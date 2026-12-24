@@ -108,10 +108,13 @@ class ModuleCoreJsonOwner:
         self._core_image = producer.core_image
         self.check_state()
 
-    def check_state(self):
-        """Per-entry mapped/file checks; the caller also checks full selection."""
+    def _check_thread_owner(self):
         _require(self.owner == (os.getpid(), threading.get_ident()) and self.profile == PROFILE,
                  "private JSON owners belong to their original process and thread")
+
+    def check_state(self):
+        """Per-entry mapped/file checks; the caller also checks full selection."""
+        self._check_thread_owner()
         _require(not any(name in os.environ for name in JSON_SELECTORS),
                  "private JSON owners cannot publish or inherit ambient JSON selectors")
         _require(_wire(self._owners) == self._owner_bytes and tuple(self._roles.items()) == self._fixed_roles
@@ -143,6 +146,11 @@ class ModuleCoreJsonOwner:
         return self._roles[role].native
 
     def admit_core(self, raw):
+        # Foreign owners or scopes must not invalidate another call's receipt.
+        # Once the caller belongs to this owner, preserve the original rule:
+        # even a failed file/selection/input check clears the prior success.
+        self._check_thread_owner()
+        _require(MODULE_CORE_JSON_OWNER.get() is self, "private JSON owner scope is not current")
         self._last_admission = None
         self._admission_sequence += 1
         self.check()

@@ -105,6 +105,112 @@ def entry_outcome(argv, manifest=None, *, owner=None):
 
 
 class CliSourceTests(unittest.TestCase):
+    def _wire_fixture(self, root):
+        """Exact manifest hashes only; these bytes are never executed as code."""
+        from hepta import hia_cli_native
+        bundle = {"schema": hia_cli_native.SCHEMA}
+        for name, schema in (("control", hia_cli_native.CONTROL_SCHEMA),
+                             ("format", hia_cli_native.FORMAT_SCHEMA)):
+            folder = root / name
+            folder.mkdir(parents=True)
+            image = folder / "fixture.bin"
+            image.write_bytes(("non-executable fixture " + name).encode())
+            child = folder / "manifest.json"
+            child.write_text(json.dumps({"schema": schema,
+                "source_sha256": sha256(SOURCES[name].read_bytes()).hexdigest(),
+                "image_path": image.name, "image_sha256": sha256(image.read_bytes()).hexdigest(),
+                "compiler_sha256": "1" * 64}))
+            bundle[name + "_manifest"], bundle[name + "_manifest_sha256"] = (
+                name + "/manifest.json", sha256(child.read_bytes()).hexdigest())
+        target = root / "manifest.json"
+        target.write_text(json.dumps(bundle))
+        return target
+
+    @unittest.skipUnless(sys.platform == "linux", "selected executable custody is Linux-only")
+    def test_native_cli_cold_external_image_symlink_refused_before_mapping(self):
+        from hepta import hia_cli_native
+        with tempfile.TemporaryDirectory(prefix="hia-cli-image-custody-") as temporary:
+            root = Path(temporary)
+            bundle = self._wire_fixture(root / "bundle")
+            image = bundle.parent / "control/fixture.bin"
+            external = root / "external-fixture.bin"
+            image.rename(external)
+            image.symlink_to(external)
+            with patch.object(hia_cli_native, "NativeHiaJsonImage",
+                              side_effect=AssertionError("escaped image reached mapping")) as mapper:
+                with self.assertRaises((OSError, ValueError)):
+                    installed_cli(str(bundle))
+                mapper.assert_not_called()
+
+    @unittest.skipUnless(sys.platform == "linux", "selected executable custody is Linux-only")
+    def test_native_cli_cold_selection_cannot_inherit_generic_cached_mapping(self):
+        from hepta import hia_cli_native
+        from hepta.hia_json_preflight_native import _load_manifest
+        with tempfile.TemporaryDirectory(prefix="hia-cli-cache-custody-") as temporary:
+            root = Path(temporary)
+            bundle = self._wire_fixture(root / "bundle")
+            image = bundle.parent / "control/fixture.bin"
+            external = root / "external-fixture.bin"
+            image.rename(external)
+            image.symlink_to(external)
+            child = bundle.parent / "control/manifest.json"
+            # The generic selected helper loader's historical policy remains
+            # unchanged. A generic cache hit is never CLI physical admission.
+            with patch.object(hia_cli_native, "NativeHiaJsonImage",
+                              side_effect=lambda raw, expected: SimpleNamespace(raw=raw)) as mapper:
+                prior = _load_manifest(str(child), child.read_bytes(),
+                    sha256(SOURCES["control"].read_bytes()).hexdigest(),
+                    CONTROL_SCHEMA, mapper)
+                self.assertEqual(prior.raw, external.read_bytes())
+                with self.assertRaises((OSError, ValueError)):
+                    installed_cli(str(bundle))
+                self.assertEqual(mapper.call_count, 1)
+
+    @unittest.skipUnless(sys.platform == "linux", "selected executable custody is Linux-only")
+    def test_native_cli_cold_child_manifest_symlink_refused_before_mapping(self):
+        from hepta import hia_cli_native
+        with tempfile.TemporaryDirectory(prefix="hia-cli-manifest-custody-") as temporary:
+            root = Path(temporary)
+            bundle = self._wire_fixture(root / "bundle")
+            child = bundle.parent / "control/manifest.json"
+            replacement = child.with_name("different-owner.json")
+            child.rename(replacement)
+            child.symlink_to(replacement)
+            with patch.object(hia_cli_native, "NativeHiaJsonImage",
+                              side_effect=AssertionError("symlinked manifest reached mapping")) as mapper:
+                with self.assertRaises((OSError, ValueError)):
+                    installed_cli(str(bundle))
+                mapper.assert_not_called()
+
+    @unittest.skipUnless(sys.platform == "linux", "selected executable custody is Linux-only")
+    def test_native_cli_bundle_fifo_refuses_without_blocking(self):
+        with tempfile.TemporaryDirectory(prefix="hia-cli-fifo-custody-") as temporary:
+            bundle = Path(temporary) / "manifest.json"
+            os.mkfifo(bundle)
+            # The subprocess independently bounds the original blocking behavior.
+            child = subprocess.run([sys.executable, "-B", "-c",
+                "from hepta.hia_cli_native import installed_cli; import sys; "
+                "installed_cli(sys.argv[1])", str(bundle)], cwd=ROOT,
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=3)
+            self.assertNotEqual(child.returncode, 0)
+            self.assertIn(b"bounded regular file", child.stderr)
+
+    @unittest.skipUnless(sys.platform == "linux", "selected executable custody is Linux-only")
+    def test_native_cli_warm_mapping_does_not_reopen_removed_image(self):
+        from hepta import hia_cli_native
+        with tempfile.TemporaryDirectory(prefix="hia-cli-warm-custody-") as temporary:
+            root = Path(temporary)
+            bundle = self._wire_fixture(root / "bundle")
+            with patch.object(hia_cli_native, "NativeHiaJsonImage",
+                              side_effect=lambda raw, expected: SimpleNamespace(raw=raw, expected=expected)) as mapper:
+                first = installed_cli(str(bundle))
+                self.assertEqual(mapper.call_count, 2)
+                (bundle.parent / "control/fixture.bin").unlink()
+                second = installed_cli(str(bundle))
+                self.assertIs(first.control, second.control)
+                self.assertIs(first.formatter, second.formatter)
+                self.assertEqual(mapper.call_count, 2)
+
     def test_complete_regeneration_and_unchanged_native_profile(self):
         from hepta.hia_agent_assembly import render_assembly
         from tools import generate_hia_cli_control, generate_hia_cli_format
@@ -526,16 +632,27 @@ class CliNativeTests(unittest.TestCase):
         source.write_text(json.dumps(fixtures()[0]["document"]))
         assembly = folder / "scalar.hepta"
         assembly.write_text(render_assembly(fixtures()[0]["document"]))
+        from hepta.hia_agent_assembly import assemble_program
+        from hepta.hia_core_api import ARM64_SCALAR_MODULE_BACKENDS
+        original = ROOT / "tests/fixtures/hia_host_region/scalars.hepta"
+        module_assembly = folder / "module.hepta"
+        module_assembly.write_bytes(original.read_bytes())
+        module_core = folder / "module.core.hepta"
+        module_core.write_bytes(assemble_program(original.read_bytes()).canonical_bytes)
         cases = (
             ("native", "x86_64-unknown-linux-gnu", 11, "ELF64", 62),
             ("aarch64-direct", "aarch64-unknown-linux-gnu", 43, "ELF64", 183),
             ("macos-arm64-scalar-object-hosted", "arm64-apple-macos13", 44, "MACHO64", 0x0100000C),
             ("android-arm64-scalar-object-hosted", "aarch64-linux-android", 44, "ELF64", 183),
+            (ARM64_SCALAR_MODULE_BACKENDS[0], "arm64-apple-macos13", 44, "MACHO64", 0x0100000C),
+            (ARM64_SCALAR_MODULE_BACKENDS[1], "aarch64-linux-android", 44, "ELF64", 183),
         )
         real_effect = CliSession._effect
         rows = []
         for case, (syntax, input_path) in product(cases, (("core-json", source), ("assembly", assembly))):
             backend, target, command, object_format, machine = case
+            if backend in ARM64_SCALAR_MODULE_BACKENDS:
+                input_path = module_core if syntax == "core-json" else module_assembly
             with self.subTest(backend=backend, syntax=syntax):
                 output = folder / (backend + "." + syntax + ".o")
                 argv = ["build", str(input_path), "-o", str(output),
@@ -561,6 +678,9 @@ class CliNativeTests(unittest.TestCase):
                 report = json.loads(actual[1])
                 self.assertEqual(report["target"], target)
                 self.assertEqual(report["artifact_sha256"], sha256(data).hexdigest())
+                if backend in ARM64_SCALAR_MODULE_BACKENDS:
+                    self.assertEqual(set(report["exports"]), {"hia_region_fold", "hia_region_byte"})
+                    self.assertTrue(report["object_binding"]["complete_text_partition"])
                 if object_format == "ELF64":
                     self.assertEqual(data[:6], b"\x7fELF\x02\x01")
                     self.assertEqual(struct.unpack_from("<HH", data, 16), (1, machine))
@@ -587,6 +707,8 @@ class CliNativeTests(unittest.TestCase):
             ("aarch64-direct", "aarch64-unknown-linux-gnu"),
             ("macos-arm64-scalar-object-hosted", "arm64-apple-macos13"),
             ("android-arm64-scalar-object-hosted", "aarch64-linux-android"),
+            ("macos-arm64-scalar-module-object-hosted", "arm64-apple-macos13"),
+            ("android-arm64-scalar-module-object-hosted", "aarch64-linux-android"),
         )
         for backend, admitted_target in cases:
             for target in cli.HIA_BUILD_TARGETS:
@@ -608,6 +730,8 @@ class CliNativeTests(unittest.TestCase):
             "aarch64-direct": "E_HIA_PROGRAM_AARCH64_DIRECT",
             "macos-arm64-scalar-object-hosted": "E_HIA_MACOS_ARM64_SCALAR",
             "android-arm64-scalar-object-hosted": "E_HIA_ANDROID_ARM64_SCALAR",
+            "macos-arm64-scalar-module-object-hosted": "E_HIA_ARM64_SCALAR_MODULE",
+            "android-arm64-scalar-module-object-hosted": "E_HIA_ARM64_SCALAR_MODULE",
         }
         for backend, target in cases[1:]:
             output = folder / (backend + "-selected.o")

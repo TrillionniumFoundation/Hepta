@@ -12,6 +12,7 @@ from copy import deepcopy
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 from typing import Any
@@ -27,6 +28,14 @@ FINITE_BRIDGE_ENV = "HEPTA_FINITE_NDU_BRIDGE"
 FINITE_IDENTITY_ENV = "HEPTA_FINITE_NDU_IDENTITY"
 FINITE_SOURCE_PIN = "4b6391e116949af0c7e59776baead67271856bdb"
 FINITE_RUSTC_VERSION = "1.95.0"
+
+SCOPED_RECURSIVE_PROFILE = "corrected_recursive_exact_git_scope_v1"
+SCOPED_RECURSIVE_PIN = "8e52e1187f47f6d4edc8d942fc7cb7eca4bc447d"
+SCOPED_RECURSIVE_TREE = "2790a0ee579229f422d8e65d9c7bdbf7fde57e3f"
+SCOPED_RECURSIVE_LOCK = "b1e8f2d97888012476e13d9a0be1355cd986af434d051b1726f83da9bd2a83b3"
+SCOPED_RECURSIVE_MEMBERS = 122
+_SCOPED_NATIVE_DIRS = ("codex-rs/hepta-ndu", "codex-rs/hepta-types", "codex-rs/hepta-contracts")
+_SCOPED_ADAPTER = "tools/hia-ndu-bridge/"
 
 
 class NduBridgeError(ValueError):
@@ -306,6 +315,92 @@ def finite_plan_request(*, objective_digest: str, snapshot_digest: str, generati
             "authority": "DENY_ALL", "safety_certificate": False}
 
 
+def _validate_scoped_recursive_manifest(manifest):
+    """Admission for the new explicitly scoped receipt; never relabel old ones.
+
+    As for the historical transport, this is a trusted local build receipt,
+    not remote attestation. The explicit scoped route binds the complete
+    original Git subset/lock and exact current builder in addition to the
+    historical embedded native and adapter digests.
+    """
+    scoped_fields = {"source_acquisition_profile", "original_scoped_git_tree",
+                     "original_scoped_source_files", "scoped_lock_sha256",
+                     "scoped_build_inputs_unchanged", "original_manifest_bytes_unchanged", "scoped_git_helper_sha256"}
+    if not scoped_fields.intersection(manifest):
+        # A partial deletion of scoped receipt fields may not make its
+        # source admission look like historical checkout custody.
+        admission = manifest.get("source_admission")
+        if isinstance(admission, dict) and any(
+                isinstance(row, dict) and ("profile" in row or "head_observed" in row)
+                for row in admission.values()):
+            raise NduBridgeError("missing corrected recursive scoped build identity")
+        return  # historical clean-checkout profile; no new authority
+    def reject():
+        raise NduBridgeError("invalid corrected recursive scoped build source identity")
+    def hex_sha(value):
+        return isinstance(value, str) and bool(re.fullmatch("[0-9a-f]{64}", value)) and value != "0" * 64
+    # Preserve the historical executable/source diagnostic priority while
+    # rejecting an inconsistent compiled/durable scoped identity prelaunch.
+    if (not hex_sha(manifest.get("binary_sha256")) or
+            manifest.get("compiled_binary_sha256") != manifest.get("binary_sha256")):
+        raise NduBridgeError("native executable digest mismatch")
+    if (not scoped_fields <= manifest.keys() or
+            manifest["source_acquisition_profile"] != SCOPED_RECURSIVE_PROFILE or
+            manifest["original_scoped_git_tree"] != SCOPED_RECURSIVE_TREE or
+            manifest["scoped_lock_sha256"] != SCOPED_RECURSIVE_LOCK or
+            manifest["scoped_build_inputs_unchanged"] is not True or
+            manifest["original_manifest_bytes_unchanged"] is not True or
+            manifest.get("authority") != "DENY_ALL" or manifest.get("safety_certificate") is not False):
+        reject()
+    source = manifest["original_scoped_source_files"]
+    identity = manifest.get("identity")
+    if (not isinstance(source, dict) or len(source) != SCOPED_RECURSIVE_MEMBERS or
+            not isinstance(identity, dict) or identity.get("source_commit") != SCOPED_RECURSIVE_PIN or
+            identity.get("authority") != "DENY_ALL" or identity.get("safety_certificate") is not False or
+            source.get(_SCOPED_ADAPTER + "Cargo.lock") != SCOPED_RECURSIVE_LOCK):
+        reject()
+    for name, checksum in source.items():
+        if (not isinstance(name, str) or not hex_sha(checksum) or
+                any(part in ("", ".", "..") for part in name.split("/")) or "\\" in name or
+                (name != "codex-rs/Cargo.toml" and not name.startswith(_SCOPED_ADAPTER)
+                 and not any(name.startswith(path + "/") for path in _SCOPED_NATIVE_DIRS))):
+            reject()
+    native_names = {"codex-rs/Cargo.toml", *(path + "/Cargo.toml" for path in _SCOPED_NATIVE_DIRS)}
+    native_names |= {name for name in source if name.endswith(".rs") and
+                     any(name.startswith(path + "/src/") for path in _SCOPED_NATIVE_DIRS)}
+    bridge_names = {_SCOPED_ADAPTER + "Cargo.toml", _SCOPED_ADAPTER + "Cargo.lock"}
+    bridge_names |= {name for name in source if name.endswith(".rs") and name.startswith(_SCOPED_ADAPTER + "src/")}
+    if not native_names | bridge_names <= set(source):
+        reject()
+    for field, names, digest_field in (("native_sources", native_names, "source_digest"),
+                                       ("bridge_sources", bridge_names, "bridge_digest")):
+        expected = {name: source[name] for name in names}
+        canonical = json.dumps(expected, sort_keys=True, separators=(",", ":")).encode()
+        if manifest.get(field) != expected or identity.get(digest_field) != hashlib.sha256(canonical).hexdigest():
+            reject()
+    admission = {"commit": SCOPED_RECURSIVE_PIN, "tree": SCOPED_RECURSIVE_TREE,
+                 "head_observed": False, "status_porcelain": None, "profile": SCOPED_RECURSIVE_PROFILE,
+                 "input_git_blob_sha256": source, "all_declared_inputs_match_pinned_blobs": True,
+                 "scope_complete": True}
+    current = manifest.get("source_admission")
+    if not isinstance(current, dict) or set(current) != {"before", "after"}:
+        reject()
+    for observed in current.values():
+        if (observed != admission or observed.get("head_observed") is not False or
+                observed.get("all_declared_inputs_match_pinned_blobs") is not True or
+                observed.get("scope_complete") is not True):
+            reject()
+    tools = manifest.get("build_tools")
+    builder = Path(__file__).resolve().parents[1] / "tools/build_hia_recursive_ndu_bridge.py"
+    helper = builder.with_name("build_hia_ndu_bridge.py")
+    if (not isinstance(tools, dict) or set(tools) != {"builder_sha256", "cargo_sha256", "rustc_sha256"} or
+            not all(hex_sha(value) for value in tools.values()) or not builder.is_file() or
+            tools["builder_sha256"] != _sha256_file(builder) or not helper.is_file() or
+            not hex_sha(manifest["scoped_git_helper_sha256"]) or
+            manifest["scoped_git_helper_sha256"] != _sha256_file(helper)):
+        reject()
+
+
 class NduBridge:
     """Identity-checked subprocess transport for the bounded original NDU CLI.
 
@@ -364,6 +459,7 @@ class NduBridge:
         self.manifest = _read_json(self.identity_manifest.read_bytes())
         if self.manifest.get("schema") != "hepta.hia.ndu.build.v1":
             raise NduBridgeError("unsupported build identity schema")
+        _validate_scoped_recursive_manifest(self.manifest)
         if not 0 < timeout <= 120:
             raise NduBridgeError("timeout must be in (0, 120] seconds")
         self._verify_binary()

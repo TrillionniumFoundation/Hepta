@@ -1,0 +1,148 @@
+# Refresh and check current derived source
+
+`tools/refresh_hia_derived.py` is the explicit maintenance entry for the current
+Core source-CI authors and the complete current MCP author closure. It invokes
+the existing authors and compares their actual bytes. Source identity updates
+alone do not regenerate an expanded HIA program.
+
+Run from a complete source checkout, using its declared hosted Python dependencies:
+
+```sh
+python -B tools/refresh_hia_derived.py --check --report /outside/checkout/check.json
+python -B tools/refresh_hia_derived.py --write --report /outside/checkout/refresh.json
+```
+
+The optional report path must be new and outside the checkout. Existing paths,
+including a hard link to a source file, are refused before replay. The parent
+directory must already exist. `--check` returns zero only when the complete
+replay succeeds and every replayed output is current. Stale output or an author
+failure returns nonzero; the report retains the stage arguments, exit status and
+complete stdout/stderr of every author that ran.
+
+Before creating a temporary replay directory or invoking any author, the entry
+reads the explicit `jsonschema==...` requirements from the actual
+`.github/workflows/hia-core.yml` pip-install commands and compares them with
+`importlib.metadata.version('jsonschema')` in the current Python environment.
+Missing, non-exact or conflicting CI pins, a missing distribution, or a different
+installed version are refused. Repeated identical pins are accepted. Use the
+CI-pinned environment to regenerate the report; changing its recorded version
+without rerunning the original author does not satisfy this check.
+
+This first gate also starts the same Python executable with `-P` and without
+the ambient `PYTHONPATH` that authors will replace. It imports jsonschema and
+checks the actual version and absolute module location. A successful parent
+lookup cannot hide a different dependency in the author interpreter. The
+probe has a ten-second deadline and rejects nonzero exit, stderr, oversized,
+partial or noncanonical responses.
+
+A second gate runs after the private stage is created, before any author. It
+uses the exact author environment and checks that dependency version and module
+identity still match the first gate. The stage and each script-style author's
+import directory must not contain a shadowing `jsonschema` module or package.
+Failure leaves all original source files unchanged. This second check is
+explicitly after temporary-directory creation; neither check runs an author.
+
+## Original author order
+
+The entry first checks its explicit `CORE_AUTHORS` tuple against the actual
+source-CI loop in `.github/workflows/hia-core.yml`. A missing, added, reordered or
+duplicated author requires an explicit update; it cannot silently escape this
+entry. The current tuple has 94 authors. `agent_schema` runs immediately after the
+catalog and rewrites all five current input, response, verify, payload and plan
+schema sources. The remaining 93 authors retain their order, including `json_source_positions`
+immediately after `json_decode`, and `assembly_v2_frontend`,
+`assembly_core_frontend`, and `assembly_renderer` after `core_json_frontend`
+and before `selfhost`. These three existing authors rewrite their captured
+bootstrap HIA sources. This number is descriptive, not a permanent ceiling.
+
+| Order | Existing owner | Actual work |
+| --- | --- | --- |
+| 1 | `generate_hia_agent_native_contract.py` | Regenerate the canonical Agent catalog and default schema-check report. |
+| 2 | The source CI's ordered `generate_hia_*` modules | Replay every listed author, including catalog-bound journal and slot-result sources. |
+| 3 | `current_component_sources()`, `current_supplemental_sources()`, and the audit adapter author | Regenerate all 64 current MCP roles / 62 unique HIA sources, the HTTP supplement and the syscall adapter; apply the original shape/roundtrip check to every emitted HIA source. |
+| 4 | `qualify_hia_mcp_author_closure.py --update-contract` | Bind the complete actual current author closure to its generated sources. |
+| 5 | `generate_hia_language_registry.py` | Regenerate the shared language registry, prose and MCP projection. |
+| 6 | The original language inventory generator | Regenerate the source-facing language support inventory. |
+| 7 | `generate_hia_selfhost_contract.py` | Regenerate the final selfhost source identity after all preceding outputs. |
+
+There are currently 100 author stages: the 94 Core authors and six surrounding
+stages. Catalog-bound sources are emitted after the catalog. The full MCP replay
+runs after the legacy source loop because some current MCP authors compose these
+earlier products. Registry precedes language inventory. The selfhost identity is
+last so it covers the final source bytes.
+
+The existing MCP closure excludes its own generated manifest and the final
+selfhost support document from its input digest. The language inventory's
+existing projection omits source identity. Those original definitions avoid
+digest cycles; this entry does not invent a fixed-point shortcut or amend any
+source digest without invoking its author.
+
+## Read-only checking and bounded publication
+
+Input files are captured through the existing no-follow, nonblocking, bounded
+regular-file reader. Captured bytes and filesystem identities are checked again
+after replay. The private replay copy contains detached ordinary files, never
+hard links to the source checkout.
+
+Before any temporary-directory probe or creation, the entry resolves and
+validates the selected `TMPDIR`, `TEMP`, `TMP`, or `/tmp` parent. It must be
+outside the source checkout. The parent and replay paths must not contain the
+platform's path-list separator, so a captured directory cannot become multiple
+Python import roots. Existing authors receive that same admitted parent and
+import project modules from the captured stage.
+A source refresh refuses ambient `HEPTA_HIA_*_MANIFEST` selections: it does not
+select a native execution profile.
+
+Only the declared derived documents, the two existing composite-error modules,
+the syscall adapter and captured bootstrap `.hepta` outputs may be published.
+An author that changes implementation source or adds an undeclared output is
+rejected. A copied generated file is not evidence of replay: the entry requires
+the original author to rewrite that file in the private copy, and requires every
+declared derived document/adapter to be rewritten.
+
+`docs/CURRENT.md` is a required captured input as well as an output of the
+original registry author. Only its one compiler-capacity section is generated.
+The entry requires the original start/end markers in order and preserves all
+bytes before and after that section, including historical observations. A
+missing document, duplicated marker, changed manual text or concurrent inode
+replacement is refused; `--check` cannot create or repair the input document.
+
+`--check` never writes, removes or replaces source files. Missing generated
+files remain missing, and stale bytes remain stale. It reports the differences
+after successful replay and rechecks all captured source identities.
+
+`--write` publishes only changed generated bytes after the entire author chain
+has completed. Each destination is checked immediately before replacement; all
+source bytes and identities are checked again afterward. A concurrent edit is
+preserved and causes failure. Publication uses per-file replacement, so it is
+not a multi-file atomic transaction; a late failure can leave an earlier
+generated output written and still reports failure.
+
+## Extending the declared domain
+
+When adding a new ordinary author, explicitly add it to the existing source-CI
+loop and `CORE_AUTHORS` in the same order. Add its source and outputs to the
+selfhost source closure as required. New non-HIA derived outputs also need an
+explicit classification in this entry. The author-domain check detects drift
+before generation begins.
+
+This entry covers the current source CI and current MCP closure. Historical or
+experimental authors outside those domains keep their separate explicit
+qualification routes. Cross-repository Runtime projections must still be
+checked against their selected Runtime checkout; the default catalog report
+here remains reproducible without a Runtime checkout.
+
+The canonical catalog report records only its 380 local schema checks. Optional
+`--runtime-checkout` replay retains all three pinned Runtime checker cases in
+stdout and, with `--runtime-report /outside/checkout/replay.json`, in a separate
+new report. It cannot change the canonical files or overwrite an existing report.
+A Runtime checker refusal still fails the command; the external report is written
+only after all three checks succeed. Source CI preserves that invocation evidence
+as a separate artifact.
+
+The entry needs the original hosted author dependencies, including jsonschema
+and the GNU assembler/object tools used by the existing MCP adapter author.
+It does not install tools, execute target images, run Lean, extend any budget or
+grant source admission, native execution, installation, recovery or release
+qualification. All such qualification fields in its report remain false.
+

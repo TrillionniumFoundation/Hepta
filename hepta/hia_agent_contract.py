@@ -9,6 +9,7 @@ from __future__ import annotations
 from hashlib import sha256
 import json
 import math
+import os
 from pathlib import Path
 import re
 
@@ -29,7 +30,9 @@ DISCOVERY_FILES = (
     "HIA_AGENT_BUFFER_LIFECYCLE.md",
     "HIA_AGENT_SELFHOST_SHARED_V1.md",
     "HIA_AGENT_SELFHOST_SCALAR_LEAF_V1.md",
+    "HIA_X64_SCALAR_LEAF_MODULE_PLAN.md",
     "HIA_AGENT_ARM64_OBJECT_V1.md",
+    "HIA_ARM64_SCALAR_MODULE_OBJECT.md",
     "HIA_AGENT_ARM64_OBJECT_PROOF_V1.md",
     "HIA_ARM64_NATIVE_ENCODING.md",
     "HIA_ARM64_NATIVE_OBJECT_CONTAINER.md",
@@ -43,6 +46,7 @@ DISCOVERY_FILES = (
     "HIA_BORROWED_CFG_MODULES_V3.md",
     "HIA_AGENT_TYPED_WORKSPACE_ELF_V1.md",
     "HIA_COMPLETE_PIPELINE_AGENT_SOURCE_V1.md",
+    "HIA_CORE_JSON_SOURCE_MAP.md",
 )
 
 
@@ -97,6 +101,7 @@ NATIVE_SOURCE_FILES = (
     'examples/hia_bootstrap/instruction_policy.hepta',
     'examples/hia_bootstrap/json_canonical.hepta',
     'examples/hia_bootstrap/json_decode.hepta',
+    'examples/hia_bootstrap/json_source_positions.hepta',
     'examples/hia_bootstrap/json_preflight.hepta',
     'examples/hia_bootstrap/program_shape.hepta',
     'examples/hia_bootstrap/sha256.hepta',
@@ -259,10 +264,34 @@ def catalog():
     return value, sha256(data).hexdigest()
 
 
+def _installed_python_sources(root):
+    """Enumerate Python identity bytes without swallowing directory failures.
+
+    Root _data resources are hashed separately. Match the original rglob
+    selection of Python paths, including leaf symlinks and matching directory
+    names, without traversing directory symlinks.
+    """
+    paths = []
+    pending = [root]
+    while pending:
+        parent = pending.pop()
+        with os.scandir(parent) as entries:
+            for entry in entries:
+                if parent == root and entry.name == "_data":
+                    continue
+                path = parent / entry.name
+                directory = entry.is_dir(follow_symlinks=False)
+                if Path(entry.name).match("*.py"):
+                    paths.append(path)
+                if directory:
+                    pending.append(path)
+    return sorted(paths)
+
+
 def installation_manifest():
     """Hash actual installed source bytes, never infer a clean Git commit."""
     entries = {}
-    for path in sorted((ROOT / "hepta").rglob("*.py")):
+    for path in _installed_python_sources(ROOT / "hepta"):
         if path.relative_to(ROOT / "hepta").parts[0] == "_data":
             continue  # Explicit build assets below are data, never Python modules.
         entries[str(path.relative_to(ROOT))] = sha256(path.read_bytes()).hexdigest()

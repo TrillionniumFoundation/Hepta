@@ -44,7 +44,12 @@ class ModuleMapSelectionTests(unittest.TestCase):
         self.assertTrue(entry["machine_locations"])
         self.assertTrue(entry["generated_assembly_spans"])
         self.assertFalse(profile["structural_origin"]["machine_locations"])
+        # The explicit Typed scalar producer already accepts this wrapper and
+        # publishes original JSON positions. Object locations remain SDK-only.
         self.assertTrue(profile["MCP_available"])
+        self.assertEqual(profile["MCP_producer"]["input_format"], "module-workspace-json.v1")
+        self.assertTrue(profile["source_maps"]["mcp_typed_producer_map_enabled"])
+        self.assertFalse(entry["MCP_available"])
         self.assertTrue(profile["MCP_import"]["compile_only"])
         self.assertEqual(entry["selection"], "explicit API call")
         # The declared workspace import is an MCP route; object-map selection

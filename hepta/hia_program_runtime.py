@@ -219,7 +219,8 @@ class _Machine:
         result = []
         if op == "const":
             result = [attrs["value"]]
-        elif op in {f"int.{a}.{m}" for a in ("add", "sub", "mul") for m in ("checked", "wrap")}:
+        elif op in {"int.add.checked", "int.add.wrap", "int.sub.checked",
+                    "int.sub.wrap", "int.mul.checked", "int.mul.wrap"}:
             a, b = args
             kind = op.split(".")[1]
             value = a + b if kind == "add" else a - b if kind == "sub" else a * b

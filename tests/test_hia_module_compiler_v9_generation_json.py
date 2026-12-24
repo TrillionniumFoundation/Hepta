@@ -149,6 +149,44 @@ class PrivateScopeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "original process and thread"):
             owner.check_state()
 
+    def test_foreign_thread_admission_cannot_mutate_current_owner_state(self):
+        owner = object.__new__(intake.ModuleCoreJsonOwner)
+        owner.owner = (os.getpid(), threading.get_ident())
+        owner._last_admission, owner._admission_sequence = b"original", 7
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            with self.assertRaisesRegex(ValueError, "original process and thread"):
+                pool.submit(owner.admit_core, b"foreign").result()
+        self.assertEqual((owner._last_admission, owner._admission_sequence), (b"original", 7))
+
+    def test_wrong_scope_admission_cannot_mutate_current_owner_state(self):
+        owner = object.__new__(intake.ModuleCoreJsonOwner)
+        owner.owner = (os.getpid(), threading.get_ident())
+        owner._last_admission, owner._admission_sequence = b"original", 7
+        token = MODULE_CORE_JSON_OWNER.set(object())
+        try:
+            # Inert fixture isolates the requested scope check from mapped file custody.
+            with patch.object(owner, "check_state", return_value=None):
+                with self.assertRaisesRegex(ValueError, "scope is not current"):
+                    owner.admit_core(b"foreign")
+        finally:
+            MODULE_CORE_JSON_OWNER.reset(token)
+        self.assertEqual((owner._last_admission, owner._admission_sequence), (b"original", 7))
+
+    def test_authorized_admission_checks_still_invalidate_prior_success(self):
+        owner = object.__new__(intake.ModuleCoreJsonOwner)
+        owner.owner = (os.getpid(), threading.get_ident())
+        token = MODULE_CORE_JSON_OWNER.set(owner)
+        try:
+            for error in (None, ValueError("changed selected source")):
+                with self.subTest(error=error):
+                    owner._last_admission, owner._admission_sequence = b"original", 7
+                    with patch.object(owner, "check_state", return_value=None, side_effect=error):
+                        with self.assertRaises(ValueError):
+                            owner.admit_core(None)
+                    self.assertEqual((owner._last_admission, owner._admission_sequence), (None, 8))
+        finally:
+            MODULE_CORE_JSON_OWNER.reset(token)
+
     def test_ambient_json_selector_refuses_before_any_image_access(self):
         owner = object.__new__(intake.ModuleCoreJsonOwner)
         owner.owner = (os.getpid(), threading.get_ident())
@@ -479,6 +517,92 @@ class RequestProgramReaderTests(unittest.TestCase):
             with self.reader() as read:
                 read(self.artifact)
                 self.source.write_bytes(b"different captured source\n")
+
+    def _retained_core_proof(self, change=None):
+        from hepta.hia_agent_contract import catalog
+        from hepta.hia_proof_contract import proof_result, proof_subject, assumptions_document
+        from hepta.hia_module_compiler_v9_core_producer import OBSERVATION_SCHEMA
+
+        service = self.service
+        service.identities = {"backend_sha256": "a" * 64, "native_helpers_sha256": "b" * 64,
+            "worker_sha256": "c" * 64, "catalog_sha256": "d" * 64}
+        tools, _ = catalog()
+        service.tools = {row["name"]: row for row in tools["tools"]}
+        context = {"id": "context-original", "sha256": "1" * 64}
+        profile = {"id": "validation-original", "sha256": "2" * 64}
+        target = {"id": "target-original", "sha256": "3" * 64}
+        service._context = lambda ref: {"target_profile": target, "ref": ref}
+        service._validation_profile = lambda ref: False
+        # Keep the actual proof-schema, evidence, assumptions, source and owner
+        # validation. Only the fixture's absent frozen context clock is stubbed.
+        service._budget = lambda context: None
+        binding = {"fixture": "stable-current-core-composition"}
+        self.producer.composition = SimpleNamespace(identity=lambda: deepcopy(binding))
+        record = {"schema": "hepta.hia.agent.verification.v1", "context": context,
+            "candidate": self.artifact, "candidate_core_sha256": self.program.sha256,
+            "base_program": None, "base_core_sha256": None, "validation_profile": profile,
+            "subject": {"kind": "core"}, "installation": service.identities}
+        evidence = {"checker": "hepta.hia_program.verify_program",
+            "core_sha256": self.program.sha256, "input_sha256": self.program.input_sha256,
+            "canonical_bytes": str(len(self.program.canonical_bytes)), "core_admission_owner": "HIA",
+            "module_native_core_admission": {"schema": OBSERVATION_SCHEMA,
+                "observation_scope": "a" * 32, "invocation": 1,
+                "canonical_core_sha256": self.program.sha256,
+                "canonical_bytes": len(self.program.canonical_bytes),
+                "native_entry_completed": True, "return_status": 0, "owner_binding": binding,
+                "hosted_declaration_or_body_policy_used": False, "receipt_authorizes_execution": False},
+            "raw_core_intake_observation": deepcopy(self.observation)}
+        scoped = proof_result(claim="core_admission", status="proved", domain="fixture",
+            subject=proof_subject(record, target), profile=profile,
+            installation=service.identities, evidence=evidence)
+        if change is not None:
+            change(record, evidence)
+        record["checks"] = [{**scoped,
+            "evidence_artifact": self.store.json({**evidence, "proof_binding": scoped}, "verification-evidence"),
+            "assumptions_artifact": self.store.json(assumptions_document(scoped), "verification-assumptions")}]
+        receipt = self.store.json(record, "verification-receipt")
+        return {"candidate": self.artifact, "context": context, "verification_receipts": [receipt]}
+
+    def test_emit_reuses_only_current_admission_and_consumes_actual_retained_proof(self):
+        args = self._retained_core_proof()
+        # Any redundant fresh native admission from the retained proof is a
+        # failure; the sealed original intake fixture remains independently checked.
+        with patch.object(self.service, "_program", return_value=(self.program, self.observation, self.raw)) as fresh:
+            # Original unoptimized consumption really performs a second intake.
+            self.service._verification(args["verification_receipts"][0], args["context"], args["candidate"])
+            fresh.assert_called_once_with(self.artifact, with_intake=True)
+        with patch.object(self.service, "_program", side_effect=AssertionError("duplicate Core admission")):
+            self.service._verify_emit_receipts(args, self.program, self.observation, self.raw)
+
+    def test_emit_retained_proof_tamper_and_other_candidate_still_refuse(self):
+        from hepta.hia_agent_store import AgentRejected
+        for alter in (
+            lambda record, evidence: evidence["raw_core_intake_observation"].update(raw_input_sha256="0" * 64),
+            lambda record, evidence: record.update(candidate={**self.artifact, "id": "different"}),
+        ):
+            with self.subTest(alter=alter):
+                args = self._retained_core_proof(alter)
+                with patch.object(self.service, "_program", side_effect=AssertionError("duplicate Core admission")):
+                    with self.assertRaises(AgentRejected) as caught:
+                        self.service._verify_emit_receipts(args, self.program, self.observation, self.raw)
+                self.assertEqual(caught.exception.code, "E_HIA_RECEIPT_BINDING")
+
+    def test_emit_verification_reader_is_not_retained_and_exit_checks_original_wire(self):
+        from hepta.hia_agent_store import AgentRejected
+        args = self._retained_core_proof()
+        seen = []
+        original = self.service._verification
+        def verify(*values, program_reader):
+            seen.append(program_reader)
+            result = original(*values, program_reader=program_reader)
+            self.observation["invocation"] += 1
+            return result
+        with patch.object(self.service, "_verification", side_effect=verify):
+            with self.assertRaisesRegex(AgentRejected, "changed after admission"):
+                self.service._verify_emit_receipts(args, self.program, self.observation, self.raw)
+        with self.assertRaisesRegex(AgentRejected, "original owner scope"):
+            seen[0](self.artifact)
+
 
 
 if __name__ == "__main__":

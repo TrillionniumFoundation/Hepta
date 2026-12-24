@@ -12,9 +12,9 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from hepta.hia_ndu_dynamic import DynamicError, JsonProcess, digest, validate_model
-from hepta.hia_ndu_policy import (PolicyBudgetExhausted, TransitionBudget, policy, propose_generation,
-                                  select, validate_plan, validate_policy)
+from hepta.hia_ndu_dynamic import DynamicError, JsonProcess, action, digest, resident_bytes, validate_model
+from hepta.hia_ndu_policy import (PolicyBudgetExhausted, TransitionBudget, _SearchCosts, policy,
+                                  propose_generation, select, validate_plan, validate_policy)
 from hepta.hia_ndu_module_costs import ARMS, module_models, read_cost_report, validate_cost_report
 from tools.qualify_hia_ndu_dynamic import control_model, independent_exact_minimum
 
@@ -142,6 +142,94 @@ def synthetic_cost_report():
         "vm_observations": 257 * 6, "native_functional_observations": 8 * 257 * 6,
         "observations": observations, "builds": {a: {"wall_ns": 1234} for a in ARMS},
         "whole_wall_ns": 123456, "pgo": {"evaluation_rows_used": 0}}
+
+
+class SearchCostArithmeticTests(unittest.TestCase):
+    def test_all_small_legal_transitions_match_original_action(self):
+        for seed in range(24):
+            objects = 1 + seed % 4
+            model = control_model(objects=objects, horizon=1 + seed % 6, seed=seed)
+            # Exercise direct preference, equal runtime, epoch invalidation,
+            # retirement and preparation on unequal artifact costs/sizes.
+            model["packed_ns"][0] = model["direct_ns"][0] + seed % 2
+            for i, artifact in enumerate(model["artifacts"]):
+                artifact["resident_bytes"] = 1 + i * 67
+            model["ready_mask"] = 0
+            model["ready_epochs"] = [0] * objects
+            model["memory_quota_bytes"] = 100 + seed % 3 * 60
+            model = validate_model(model)
+            masks = [m for m in range(1 << objects)
+                     if resident_bytes(model, m) <= model["memory_quota_bytes"]]
+            costs = _SearchCosts(model)
+            for batch in range(len(model["targets"])):
+                for before in masks:
+                    for target in masks:
+                        self.assertEqual(costs.total(batch, before, target),
+                                         action(model, batch, before, target)["total_ns"],
+                                         (seed, batch, before, target))
+
+    def test_maximum_mask_and_horizon_with_large_exact_costs(self):
+        model = control_model(objects=8, horizon=12, seed=107)
+        for i, artifact in enumerate(model["artifacts"]):
+            artifact.update(prepare_ns=(i + 1) * 100_000_000,
+                            retire_ns=(8 - i) * 50_000_000)
+        model["budget_ns"] = 1_000_000_000_000
+        model = validate_model(model)
+        costs = _SearchCosts(model)
+        masks = (0, 1, 127, 128, 170, 85, 254, 255)
+        for batch in range(12):
+            for before in masks:
+                for target in masks:
+                    self.assertEqual(costs.total(batch, before, target),
+                                     action(model, batch, before, target)["total_ns"],
+                                     (batch, before, target))
+
+    def test_ranked_paths_counters_and_abstention_match_witness_search(self):
+        for seed in range(16):
+            model = control_model(objects=3, horizon=4, seed=seed)
+            if seed % 3 == 0:
+                for artifact in model["artifacts"]:
+                    artifact.update(prepare_ns=0, retire_ns=0)
+                model["direct_ns"] = model["packed_ns"] = [10] * 4
+                model["decision"] = dict.fromkeys(model["decision"], 0)
+            if seed % 5 == 0:
+                model["completion_value_ns"] = 0
+            if seed % 7 == 0:
+                model["budget_ns"] = 0
+            configuration = policy(width=(1, 2, 8)[seed % 3], lookahead=seed % 5,
+                                   retention_weight=seed % 4)
+            fixed = 3 if seed % 6 == 0 else None
+            kwargs = {"max_transitions": 4096, "fixed_mask": fixed}
+            before = TransitionBudget(4096)
+            with patch.object(_SearchCosts, "total", autospec=True,
+                              side_effect=lambda _, b, r, t: action(model, b, r, t)["total_ns"]):
+                expected = select(model, configuration, total_budget=before, **kwargs)
+            after = TransitionBudget(4096)
+            actual = select(model, configuration, total_budget=after, **kwargs)
+            self.assertEqual({k: v for k, v in actual.items() if k != "wall_ns"},
+                             {k: v for k, v in expected.items() if k != "wall_ns"})
+            self.assertEqual(before.snapshot(), after.snapshot())
+            # The public failure behavior is unchanged; no partial advice.
+            count = actual["search"]["transitions"]
+            for use_original in (True, False):
+                capped = TransitionBudget(count - 1)
+                if use_original:
+                    with patch.object(_SearchCosts, "total", autospec=True,
+                                      side_effect=lambda _, b, r, t: action(model, b, r, t)["total_ns"]):
+                        with self.assertRaises(PolicyBudgetExhausted):
+                            select(model, configuration, total_budget=capped, **kwargs)
+                else:
+                    with self.assertRaises(PolicyBudgetExhausted):
+                        select(model, configuration, total_budget=capped, **kwargs)
+                self.assertEqual(capped.transitions, count - 1)
+
+    def test_disabled_potential_avoids_forecast_work(self):
+        model = control_model(objects=3, horizon=4)
+        for configuration in (policy(width=2, lookahead=4, retention_weight=0),
+                              policy(width=2, lookahead=0, retention_weight=4)):
+            with patch("hepta.hia_ndu_policy._potential",
+                       side_effect=AssertionError("disabled forecast was evaluated")):
+                self.assertEqual(select(model, configuration)["status"], "advisory")
 
 
 class WholeLifecycleBudgetTests(unittest.TestCase):

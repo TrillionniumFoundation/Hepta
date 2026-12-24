@@ -272,7 +272,7 @@ def _unique_manifest_pairs(pairs):
 
 
 @lru_cache(maxsize=3)
-def _load_manifest(path: str, raw: bytes, source_sha: str, schema: str, factory):
+def _load_manifest(path: str, raw: bytes, source_sha: str, schema: str, factory, *, image_reader=None):
     value = json.JSONDecoder(object_pairs_hook=_unique_manifest_pairs).decode(raw.decode('utf-8'))
     if (type(value) is not dict or set(value) != {
             'schema', 'source_sha256', 'image_path', 'image_sha256', 'compiler_sha256'}
@@ -285,13 +285,19 @@ def _load_manifest(path: str, raw: bytes, source_sha: str, schema: str, factory)
     if source_sha != value['source_sha256']:
         raise ValueError('native HIA JSON source identity mismatch')
     image_path = Path(path).parent / value['image_path']
-    image = bytearray()
-    with image_path.open('rb', buffering=8192) as handle:
-        while len(image) <= MAX_IMAGE_BYTES:
-            chunk = handle.read(min(8192, MAX_IMAGE_BYTES + 1 - len(image)))
-            if not chunk:
-                break
-            image.extend(chunk)
+    if image_reader is not None:
+        # An explicitly selected owner can strengthen physical file admission.
+        # Its reader is included in the cache key; it cannot inherit a mapping
+        # previously constructed by the default unconfined reader.
+        image = image_reader(image_path, MAX_IMAGE_BYTES)
+    else:
+        image = bytearray()
+        with image_path.open('rb', buffering=8192) as handle:
+            while len(image) <= MAX_IMAGE_BYTES:
+                chunk = handle.read(min(8192, MAX_IMAGE_BYTES + 1 - len(image)))
+                if not chunk:
+                    break
+                image.extend(chunk)
     selected = factory(bytes(image), value['image_sha256'])
     # Bind the package source captured in this cache key to native image
     # identity. Exact type inspection must not observe a foreign __class__.

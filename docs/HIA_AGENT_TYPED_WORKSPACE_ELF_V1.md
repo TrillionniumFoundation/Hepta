@@ -96,8 +96,26 @@ These are content and identity checks under the existing service/database
 trust model. They do not claim protection against arbitrary privileged changes
 to that authority.
 
+For explicit consumer requirements, retain a hepta.hia.module-workspace.v1
+wrapper and select format=module-workspace-json.v1. Each module supplies its
+namespace, Core schema, targets, imports and exports; each signature supplies
+ordered params/results, effects and return_loans. The discovery examples include
+a complete two-module wrapper. Missing semantic fields are rejected.
+
+The selected graph resolves this wrapper's deterministic legacy projection once
+per admission. Declared contracts are compared with that actual graph and admitted
+Core before the existing finite scalar framing checks. New declared-module
+candidates use typed-workspace-candidate.v2 and typed-workspace-binding.v2. The
+binding retains the original wrapper as workspace and the complete interface
+receipt as graph_receipt; the diagnostic retains the projected_workspace and
+source-map artifacts separately. Existing typed-module-workspace-binding.v1
+records remain readable only with their original v1 candidate and complete old
+field set. The same primitive-v8 scalar limits and compile-only operator
+selection apply to both input formats; matching format text does not permit
+mixing the v1 and v2 retained schemas.
+
 The Typed route refuses assembly, raw standalone Core imports and patches.
-Other producers continue to reject the workspace format. To edit a workspace,
+Other producers continue to reject both workspace formats. To edit a workspace,
 retain the revised original bytes and create a new candidate under an appropriate
 fresh request key; never relabel a patched Core artifact as the old workspace.
 
@@ -121,10 +139,10 @@ It repeats the graph/Core admission and checks exact canonical equality.
 The receipt retains that actual observation and its original workspace binding.
 It invokes no module-object or linker entry.
 
-Core admission remains the existing checker predicate. This profile does not
-extend the old v1-v7 translation-validation whitelist, prove Typed cross-module
-semantics or final machine code, or turn a finite native control into a universal
-theorem. Encoding, equivalence, lowering-refinement and machine-plan requests
+Core admission establishes the existing admitted-program predicate. Optimization
+validation and final-byte refinement remain separate, explicitly selected proof
+profiles. The Typed compile-only route retains its own unchanged proof boundary.
+Encoding, equivalence, lowering-refinement and machine-plan requests
 are refused.
 
 ## Emit and consume original bytes
@@ -139,8 +157,10 @@ objects, links those exact objects through the selected HIA linker and returns
 an unexecuted ELF. It does not accept arbitrary prebuilt ELF objects or emit
 fabricated import bodies.
 
-The Agent build receipt has schema
-hepta.hia.agent.build.typed-workspace-elf.v1. It retains:
+The Agent build receipt uses hepta.hia.agent.build.typed-workspace-elf.v1 for
+the legacy workspace branch and hepta.hia.agent.build.typed-workspace-elf.v2
+for newly issued declared-module bindings. Retained module-v1 bindings keep
+their original v1 build schema. Each build retains:
 
 - the original workspace and canonical Core;
 - each actual module source, packet and object;

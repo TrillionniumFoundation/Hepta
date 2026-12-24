@@ -1,0 +1,223 @@
+{
+  "abi": "explicit borrowed-byte snapshot",
+  "actual_exports": [
+    "in_bounds",
+    "q32_numeric_path"
+  ],
+  "additional_actual_capture_calls": 4,
+  "all_actual_expected_buffer_snapshots_equal": true,
+  "arithmetic_proof": {
+    "authority": "DENY_ALL",
+    "negative_controls": {
+      "half_up_rounding_smt": {
+        "correct": "0",
+        "discount": "1",
+        "incorrect": "1",
+        "magnitude": "2147483648",
+        "query_sha256": "66e750d0f86377d1f6ffc942c4ed01294db2adf2af7ad2486808b3e502cc36e7",
+        "solver": "sat"
+      },
+      "reversed_projection_refusal": "Q32 lemma: projection refusal bypass",
+      "wrong_preflight_recurrence": "Q32 lemma: preflight/write recurrence differs",
+      "wrong_tie_parity": "Q32 lemma: arithmetic lemma reviewed Core step identity differs"
+    },
+    "proof_scope": "integer lemmas and exact Core source control contract; does not prove emitted machine ISA or unbounded application",
+    "queries": [
+      {
+        "name": "low_32x33_product_fits_u64",
+        "query_sha256": "bbf6e43a14d8cee0d1bea63e742c4432fcf5b89fe69679620b94be126ded9397",
+        "solver": "unsat",
+        "wall_ns": 35883873
+      },
+      {
+        "name": "high_limb_product_fits_u64",
+        "query_sha256": "57e50109c11bff76c64157a51d4142d0d12b3193b1ff9b7b13536ebd7f300717",
+        "solver": "unsat",
+        "wall_ns": 7869430
+      },
+      {
+        "name": "exact_product_decomposition",
+        "query_sha256": "8b59f2f8fc1a87954af1c199c3aad40767963ac7d3929d706b2588a083a845b5",
+        "solver": "unsat",
+        "wall_ns": 391520
+      },
+      {
+        "name": "exact_quotient_remainder",
+        "query_sha256": "f88b92fffef648eb5cc3a6a81a4f6494e6c903a00bb5407fd6620a1275ae41bc",
+        "solver": "unsat",
+        "wall_ns": 1154270
+      },
+      {
+        "name": "full_q32_quotient_matches_i128",
+        "query_sha256": "a9422eaf7a392777bd02128e4eabea8d8322ff620e68ff12539d508fbf488703",
+        "solver": "unsat",
+        "wall_ns": 1152677
+      },
+      {
+        "name": "rounded_magnitude_fits",
+        "query_sha256": "57433dd87beae14322e1ece067d060643c2af50dc7d9220aec800ca2a373ce7d",
+        "solver": "unsat",
+        "wall_ns": 4290747
+      },
+      {
+        "name": "ties_even_exact_whole_product",
+        "query_sha256": "8e01388f0c4b4c6cd94c984778a2bfde2a8042a7ee26705f94a96cc7f95c4c48",
+        "solver": "unsat",
+        "wall_ns": 2341268
+      },
+      {
+        "name": "signed_reference_ties_even_exact",
+        "query_sha256": "19b314df7b495aa4f072176c5d2683aaf33383d35d348c677e41ab548fd60fa7",
+        "solver": "unsat",
+        "wall_ns": 32726364
+      },
+      {
+        "name": "signed_continuation_within_i64_and_utility_bound",
+        "query_sha256": "48b9c31cf1005646ca5e90b8fee80a42e780bcb46e78758b8dcaaada8e519fde",
+        "solver": "unsat",
+        "wall_ns": 6501139
+      },
+      {
+        "name": "addition_no_signed_i64_wrap",
+        "query_sha256": "5485f5bcfbcd0b5a916bd0e225108abd510db42571edc86f5d1fbee47f7cd133",
+        "solver": "unsat",
+        "wall_ns": 1940134
+      },
+      {
+        "name": "clamp_exact_projection_flag",
+        "query_sha256": "53661f911917142fda3b464869773305d6167d378431a79261b091bb39c4b3d3",
+        "solver": "unsat",
+        "wall_ns": 3665675
+      },
+      {
+        "name": "input_event_words_in_exact_extent",
+        "query_sha256": "c11bb09fc8cbae5c4b50eb97f478cd9efb8947241f21c5c59c2ab6657938ddf8",
+        "solver": "unsat",
+        "wall_ns": 13767180
+      },
+      {
+        "name": "output_value_word_in_exact_extent",
+        "query_sha256": "df58e103199b0ea9946227912355ad9430b84b0d5d702b37e09cfc5ba15101a5",
+        "solver": "unsat",
+        "wall_ns": 6526236
+      },
+      {
+        "name": "maximum_extent_within_abi",
+        "query_sha256": "b841361df9031ee39033769e62eee5fbb428f27d4474efaa4b36565932acfec2",
+        "solver": "unsat",
+        "wall_ns": 395707
+      }
+    ],
+    "schema": "hepta.hia.experimental.ndu-q32-arithmetic-lemmas.v1",
+    "solver_version": "4.15.4",
+    "source_contract": {
+      "all_store_paths_require_completed_preflight": true,
+      "conditional_assumption": "readbuf immutable and disjoint valid caller storage throughout synchronous invocation; type/effect verifier and declared Core semantics trusted",
+      "core_sha256": "d43b2fc1e9feba40a607c1fede64688ae514f39c52e2af0a3cf34debb4c2a5a8",
+      "full_emitted_code_proof": false,
+      "identical_reverse_recurrence_prefix_and_seeds": true,
+      "refusal_blocks": [
+        "bad_bounds",
+        "bad_discount",
+        "bad_extent",
+        "bad_horizon",
+        "bad_projection"
+      ],
+      "refusals_cannot_follow_write_block": true,
+      "reviewed_q32_step_sha256": "097b41cba0b42cbdf1f83042469fc725a3e718c589c603d24db401a2700cc7dd",
+      "store_blocks": [
+        "begin_write",
+        "write_step"
+      ]
+    }
+  },
+  "arithmetic_query_file_sha256": "d54ab3edfda21d94f3070f2bf1845be69a60b1d3ff358e1736cd456c0d370d73",
+  "authority": "DENY_ALL",
+  "core_sha256": "d43b2fc1e9feba40a607c1fede64688ae514f39c52e2af0a3cf34debb4c2a5a8",
+  "default_exports": [
+    "in_bounds"
+  ],
+  "initial_observation": {
+    "actual_original_rust_cases": 179,
+    "independent_bigint_expected_cases_sha256": "cdfe7be455237528c5979587e62a034410eff6f49ac2281ed1110b69e26ff953",
+    "native_and_vm_cases": 183,
+    "raw_original_responses_sha256": "e2375a1cc9185725b0058d04498898455b0ea1216db18d544c451556dbc60728",
+    "report_sha256": "fb955628f78be9c2803739f86bdae08d0fcba7c992fa4fb40e679884d877d34a"
+  },
+  "linked_sha256": "98357711254e72d77c444ec59751ea516d0a1ce4c6d563774c630a030252a8d1",
+  "local_evidence_sha256": {
+    "build.json": "7897af06c920dbd7ab052d89c1701fe9f31286e18abe7890e1ab5d832ef3ae96",
+    "cases.json": "fae31e5954bea81043f9d8b0f72d4a11fa444b3e8444f587ea9f20c6a728b1da",
+    "horizon-512-native-output.bin": "603b13417a83cf8020ae6886d330a20405a13f071bb1a7efdd87ec4bcd8ff1e1",
+    "native-cases.json": "8413f4ebb71e012c59d8d42817f7485aae8a3bc84dcf555f9fe8153552bf566d",
+    "native-observations.json": "e240dc3731de54142f0addf1e1bb45f5968faf16d4b38d7b1b7cd155843387e3",
+    "original-requests.json": "360eb084c514680eee0449303255050f1b2ad3ac6907288328b6929861f12252",
+    "original-responses.json": "ee163013f8022a23f61bf7821e04d69238dc4401224a4010fbf0401491ab01f7",
+    "path.o": "dbd0ed838b497fbd764bdfbe01ba8520f5dea11896885d1357be62e76a5c6af8",
+    "path.so": "98357711254e72d77c444ec59751ea516d0a1ce4c6d563774c630a030252a8d1",
+    "report.json": "2a7fcb0c30b802c065d0310eb23c98c2bddc9587dd7e54a2e066da9c373db848",
+    "vm-observations.json": "0e6069a3840d11de44cab728dbff32d3077a62b39a9f8e775860290933da81cc"
+  },
+  "max_horizon_output_sha256": "603b13417a83cf8020ae6886d330a20405a13f071bb1a7efdd87ec4bcd8ff1e1",
+  "max_horizon_raw_values": 513,
+  "native_call_total_ns": "567184",
+  "native_case_count": 187,
+  "native_measured_calls": 187,
+  "native_passed_cases": 187,
+  "numeric_refusal_counts": {
+    "0": 172,
+    "1": 2,
+    "2": 3,
+    "3": 4,
+    "4": 2,
+    "5": 4
+  },
+  "object_sha256": "dbd0ed838b497fbd764bdfbe01ba8520f5dea11896885d1357be62e76a5c6af8",
+  "original_binary_sha256": "c497498d2e3743d0074a5cf0b3c31fe9b4e2823d87e88bbdf6c5061827925cf6",
+  "original_build_receipt_sha256": "c3b164c135df413036b48e5cdc418a1b09a658a48875c217f58b94cdcddf2b69",
+  "original_candidate_decision_not_rewritten": true,
+  "original_identity": {
+    "algorithms": [
+      "codex_hepta_ndu::evaluate_recursive_utility",
+      "codex_hepta_ndu::evaluate_candidates_with_policy"
+    ],
+    "authority": "DENY_ALL",
+    "bridge_digest": "96e1494990c11fe9c318caee673d6e70290fd1e16ae1d3a6a953b712dc0b7961",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "safety_certificate": false,
+    "schema": "hepta.hia.ndu.identity.v1",
+    "source_commit": "8e52e1187f47f6d4edc8d942fc7cb7eca4bc447d",
+    "source_digest": "82d9dde94b55b551e6fc2e11053d1907e888e06c852751f4cae02752d5c58baf"
+  },
+  "original_rust_oracle_passed_cases": 183,
+  "raw_refusal_no_write_captures": [
+    {
+      "complete_output_bytes": 16,
+      "id": "positive-projection",
+      "sha256": "57f52e8a0c54a7f08350c602fa6852ff59e4e246fbe38aa369bdd7b7e89e013f"
+    },
+    {
+      "complete_output_bytes": 16,
+      "id": "invalid-discount-precedence",
+      "sha256": "57f52e8a0c54a7f08350c602fa6852ff59e4e246fbe38aa369bdd7b7e89e013f"
+    },
+    {
+      "complete_output_bytes": 17,
+      "id": "extent-bad-output",
+      "sha256": "1c6a9554b8f3e8d0b8965a56771ced4e68474af7c6cb84e69d373e5c2d5525d4"
+    }
+  ],
+  "rust_oracle_cases": 183,
+  "schema": "hepta.hia.experimental.ndu-q32-numeric-path.v1",
+  "scope": "actual standard HIA v9 reverse recursion numeric path for original fixed bridge bounds; digest/event identity/candidate decision not rewritten",
+  "source_checks": {
+    "current_author": "PASS",
+    "registry": "PASS",
+    "selfhost_support_files": 2113
+  },
+  "source_head": "804e19ddb20f96d9b4bcc5eac35ea0e561ba8701",
+  "source_sha256": "a5291e6b5965b97adf36fb63ecc93e86d9cb5e3f39b750b86306390bcc23888d",
+  "status": "completed",
+  "vm_passed_cases": 187,
+  "wall_ns": 5260736777
+}

@@ -109,5 +109,28 @@ class HIAInMemoryJSONBudgetTests(unittest.TestCase):
         self.assertEqual(core.execute_program(checked, "f", [])["result"], 3)
 
 
+    def test_repeated_escaped_strings_keep_exact_remaining_byte_limit_and_refusal_order(self):
+        value = {"a": ["\x00", "\x00", "é"], "b": ["é", "\x00"]}
+        wire = json.dumps(value, sort_keys=True, separators=(",", ":"),
+                          ensure_ascii=False, allow_nan=False).encode("utf-8")
+        with patch.object(core, "MAX_BYTES", len(wire)):
+            self.assertEqual(core._structure(value), len(wire))
+        with patch.object(core, "MAX_BYTES", len(wire) - 1):
+            with self.assertRaisesRegex(HIAProgramRejected, "byte budget"):
+                core._structure(value)
+        # Every repeated occurrence counts; a cached string width is never
+        # an admission result or a replacement for the next remaining limit.
+        with patch.object(core, "MAX_NODES", 8):
+            self.assertEqual(core._structure(value), len(wire))
+        with patch.object(core, "MAX_NODES", 7):
+            with self.assertRaisesRegex(HIAProgramRejected, "budget"):
+                core._structure(value)
+        with self.assertRaisesRegex(HIAProgramRejected, "unpaired Unicode surrogate"):
+            core._structure([object(), "\ud800"])
+        with self.assertRaisesRegex(HIAProgramRejected, "only bounded integer JSON values"):
+            core._structure(["\ud800", object()])
+
+
+
 if __name__ == "__main__":
     unittest.main()

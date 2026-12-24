@@ -7,7 +7,6 @@ claim, an unrelated artifact, or an unbounded input domain.
 from __future__ import annotations
 
 from copy import deepcopy
-from datetime import datetime
 from hashlib import sha256
 import builtins
 import json
@@ -458,14 +457,16 @@ class CandidateAndVerificationTests(AgentToolCase):
 
     def test_equivalence_search_uses_remaining_frozen_context_budget(self):
         session = self.session
-        frozen = session.freeze(exhaustive_u8_workload(),
+        session.freeze(exhaustive_u8_workload(),
             budget={"max_total_wall_ms": 3000, "max_native_wall_ms": 1000})
         original = session.import_program(add_program(redundant_additions=128))
         candidate = session.import_program(add_program(optimized=True))
-        deadline = datetime.fromisoformat(frozen["sampled_at"]).timestamp() + 3.0
         context_row = self.service.store.db.execute("SELECT created_ns FROM contexts WHERE id=?",
             (session.context["id"],)).fetchone()
         context_deadline_ns = int(context_row["created_ns"]) + 3_000_000_000
+        # Match the persisted budget start used by admission and execution.
+        # Observation sampling precedes the frozen manifest publication.
+        deadline = context_deadline_ns / 1_000_000_000
         wall_reads, entered_verification, searches = [], [], []
         real_time_ns = time.time_ns
         subject = self.service._subject
@@ -978,7 +979,7 @@ class NativeLifecycleTests(AgentToolCase):
         budget = {"max_total_wall_ms": 3000, "max_native_wall_ms": 1000}
         self.session.freeze(workload, budget=budget)
         program = self.session.import_program(looping)
-        frozen = self.session.freeze(workload, baseline=program, budget=budget)
+        self.session.freeze(workload, baseline=program, budget=budget)
         # Both sides are the same loop. Build it once in the target context so
         # duplicate fixture work cannot consume the reference runner's budget.
         # Verification, emission and the independent encoding check still run
@@ -987,10 +988,12 @@ class NativeLifecycleTests(AgentToolCase):
         build = self.session.emit(program, receipts=[check["verification_receipt"]])
         encoding = self.session.encoding(program, build)
         receipts = [check["verification_receipt"], encoding["verification_receipt"]]
-        deadline = datetime.fromisoformat(frozen["sampled_at"]).timestamp() + 3.0
         context_row = self.service.store.db.execute("SELECT created_ns FROM contexts WHERE id=?",
             (self.session.context["id"],)).fetchone()
         context_deadline_ns = int(context_row["created_ns"]) + 3_000_000_000
+        # Match the persisted budget start used by admission and execution.
+        # Observation sampling precedes the frozen manifest publication.
+        deadline = context_deadline_ns / 1_000_000_000
         from hepta.hia_agent_runner import run_reference_batch
         references, wall_reads, entered_evaluation = [], [], []
         real_time_ns = time.time_ns

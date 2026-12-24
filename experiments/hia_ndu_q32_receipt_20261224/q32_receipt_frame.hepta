@@ -1,0 +1,405 @@
+hia-asm.v2 hepta.hia.program.v9 ndu_q32_receipt_frame
+fn q32_step(instant:i64,discount:u64,next:i64) -> (i64,bool) effects(trap) entry(step_start)
+block step_start(*)
+  s_zero:i64 = const 0
+  s_neg:bool = compare.lt(next,s_zero)
+  s_bits:u64 = int.cast(next) {"mode":"wrap"}
+  s_uzero:u64 = const 0
+  s_negmag:u64 = int.sub.wrap(s_uzero,s_bits)
+  s_mag:u64 = select(s_neg,s_negmag,s_bits)
+  s_32:u64 = const 32
+  s_mask:u64 = const 4294967295
+  s_hi:u64 = int.shr.checked(s_mag,s_32)
+  s_lo:u64 = bit.and(s_mag,s_mask)
+  s_p0:u64 = int.mul.wrap(s_lo,discount)
+  s_p1:u64 = int.mul.wrap(s_hi,discount)
+  s_q0:u64 = int.shr.checked(s_p0,s_32)
+  s_q:u64 = int.add.wrap(s_p1,s_q0)
+  s_rem:u64 = bit.and(s_p0,s_mask)
+  s_half:u64 = const 2147483648
+  s_gt:bool = compare.gt(s_rem,s_half)
+  s_eq:bool = compare.eq(s_rem,s_half)
+  s_one:u64 = const 1
+  s_parity:u64 = bit.and(s_q,s_one)
+  s_odd:bool = compare.eq(s_parity,s_one)
+  s_tie:bool = bool.and(s_eq,s_odd)
+  s_round:bool = bool.or(s_gt,s_tie)
+  s_inc:u64 = select(s_round,s_one,s_uzero)
+  s_qr:u64 = int.add.wrap(s_q,s_inc)
+  s_minus:u64 = int.sub.wrap(s_uzero,s_qr)
+  s_signed:u64 = select(s_neg,s_minus,s_qr)
+  s_cont:i64 = int.cast(s_signed) {"mode":"wrap"}
+  s_raw:i64 = int.add.wrap(instant,s_cont)
+  s_lower:i64 = const -4294967296000000
+  s_upper:i64 = const 4294967296000000
+  s_low:bool = compare.lt(s_raw,s_lower)
+  s_high:bool = compare.gt(s_raw,s_upper)
+  s_clamp_lo:i64 = select(s_low,s_lower,s_raw)
+  s_projected:i64 = select(s_high,s_upper,s_clamp_lo)
+  s_projection:bool = bool.or(s_low,s_high)
+  ret(s_projected,s_projection)
+end
+fn in_bounds(value:i64) -> (bool) effects() entry(bound_start)
+block bound_start(*)
+  b_lo:i64 = const -4294967296000000
+  b_hi:i64 = const 4294967296000000
+  b_below:bool = compare.lt(value,b_lo)
+  b_above:bool = compare.gt(value,b_hi)
+  b_bad:bool = bool.or(b_below,b_above)
+  b_ok:bool = bool.not(b_bad)
+  ret(b_ok)
+end
+fn word(source:readbuf,offset:u64) -> (u64) effects(read,trap) entry(w_start)
+block w_start(*)
+  w_pos:usize = int.cast(offset) {"mode":"wrap"}
+  w_val:u64 = buffer.load.u64.le(source,w_pos)
+  ret(w_val)
+end
+fn event_offset(index:u64) -> (u64) effects() entry(e_start)
+block e_start(*)
+  e_88:u64 = const 88
+  e_192:u64 = const 192
+  e_rel:u64 = int.mul.wrap(index,e_88)
+  e_off:u64 = int.add.wrap(e_rel,e_192)
+  ret(e_off)
+end
+fn digest_nonzero(source:readbuf,offset:u64) -> (bool) effects(read,trap) entry(d_start)
+block d_start(*)
+  d_val0:u64 = call(source,offset) {"function":"word"}
+  d_const1:u64 = const 8
+  d_off1:u64 = int.add.wrap(offset,d_const1)
+  d_val1:u64 = call(source,d_off1) {"function":"word"}
+  d_const2:u64 = const 16
+  d_off2:u64 = int.add.wrap(offset,d_const2)
+  d_val2:u64 = call(source,d_off2) {"function":"word"}
+  d_const3:u64 = const 24
+  d_off3:u64 = int.add.wrap(offset,d_const3)
+  d_val3:u64 = call(source,d_off3) {"function":"word"}
+  d_a:u64 = bit.or(d_val0,d_val1)
+  d_b:u64 = bit.or(d_val2,d_val3)
+  d_all:u64 = bit.or(d_a,d_b)
+  d_zero:u64 = const 0
+  d_ok:bool = compare.ne(d_all,d_zero)
+  ret(d_ok)
+end
+fn digest_equal(source:readbuf,left:u64,right:u64) -> (bool) effects(read,trap) entry(q_start)
+block q_start(*)
+  q_a0:u64 = call(source,left) {"function":"word"}
+  q_b0:u64 = call(source,right) {"function":"word"}
+  q_eq0:bool = compare.eq(q_a0,q_b0)
+  q_const1:u64 = const 8
+  q_l1:u64 = int.add.wrap(left,q_const1)
+  q_r1:u64 = int.add.wrap(right,q_const1)
+  q_a1:u64 = call(source,q_l1) {"function":"word"}
+  q_b1:u64 = call(source,q_r1) {"function":"word"}
+  q_eq1:bool = compare.eq(q_a1,q_b1)
+  q_const2:u64 = const 16
+  q_l2:u64 = int.add.wrap(left,q_const2)
+  q_r2:u64 = int.add.wrap(right,q_const2)
+  q_a2:u64 = call(source,q_l2) {"function":"word"}
+  q_b2:u64 = call(source,q_r2) {"function":"word"}
+  q_eq2:bool = compare.eq(q_a2,q_b2)
+  q_const3:u64 = const 24
+  q_l3:u64 = int.add.wrap(left,q_const3)
+  q_r3:u64 = int.add.wrap(right,q_const3)
+  q_a3:u64 = call(source,q_l3) {"function":"word"}
+  q_b3:u64 = call(source,q_r3) {"function":"word"}
+  q_eq3:bool = compare.eq(q_a3,q_b3)
+  q_a:bool = bool.and(q_eq0,q_eq1)
+  q_b:bool = bool.and(q_eq2,q_eq3)
+  q_all:bool = bool.and(q_a,q_b)
+  ret(q_all)
+end
+fn q32_receipt_frame(input:readbuf,output:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(*)
+  s_len:usize = buffer.len(input)
+  s_min:usize = const 192
+  s_short:bool = compare.lt(s_len,s_min)
+  branch s_short bad_extent(input,output) header(input,output)
+block header(h_src:readbuf,h_dst:mutbuf)
+  h_pos:u64 = const 184
+  h_n:u64 = call(h_src,h_pos) {"function":"word"}
+  h_one:u64 = const 1
+  h_max:u64 = const 512
+  h_empty:bool = compare.lt(h_n,h_one)
+  h_large:bool = compare.gt(h_n,h_max)
+  h_bad:bool = bool.or(h_empty,h_large)
+  branch h_bad bad_horizon(h_src,h_dst) sizes(h_src,h_dst,h_n)
+block sizes(z_src:readbuf,z_dst:mutbuf,z_n:u64)
+  z_96:u64 = const 96
+  z_204:u64 = const 204
+  z_41:u64 = const 41
+  z_rel:u64 = int.mul.wrap(z_n,z_96)
+  z_input:u64 = int.add.wrap(z_rel,z_204)
+  z_output:u64 = int.add.wrap(z_input,z_41)
+  z_ip:usize = int.cast(z_input) {"mode":"wrap"}
+  z_op:usize = int.cast(z_output) {"mode":"wrap"}
+  z_actualin:usize = buffer.len(z_src)
+  z_actualout:usize = buffer.len(z_dst)
+  z_b1:bool = compare.ne(z_ip,z_actualin)
+  z_b2:bool = compare.ne(z_op,z_actualout)
+  z_bad:bool = bool.or(z_b1,z_b2)
+  branch z_bad bad_extent(z_src,z_dst) bounds(z_src,z_dst,z_n)
+block bounds(b_src:readbuf,b_dst:mutbuf,b_n:u64)
+  b_p1:u64 = const 160
+  b_p2:u64 = const 168
+  b_p3:u64 = const 176
+  b_tbits:u64 = call(b_src,b_p1) {"function":"word"}
+  b_lbits:u64 = call(b_src,b_p2) {"function":"word"}
+  b_ubits:u64 = call(b_src,b_p3) {"function":"word"}
+  b_terminal:i64 = int.cast(b_tbits) {"mode":"wrap"}
+  b_lower:i64 = int.cast(b_lbits) {"mode":"wrap"}
+  b_upper:i64 = int.cast(b_ubits) {"mode":"wrap"}
+  b_l:i64 = const -4294967296000000
+  b_u:i64 = const 4294967296000000
+  b_b1:bool = compare.ne(b_lower,b_l)
+  b_b2:bool = compare.ne(b_upper,b_u)
+  b_t:bool = call(b_terminal) {"function":"in_bounds"}
+  b_b3:bool = bool.not(b_t)
+  b_b4:bool = bool.or(b_b1,b_b2)
+  b_bad:bool = bool.or(b_b4,b_b3)
+  b_zero:u64 = const 0
+  branch b_bad bad_bounds(b_src,b_dst) context(b_src,b_dst,b_n,b_terminal,b_zero)
+block context(c_src:readbuf,c_dst:mutbuf,c_n:u64,c_terminal:i64,c_off:u64)
+  c_end:u64 = const 160
+  c_done:bool = compare.eq(c_off,c_end)
+  c_zero:u64 = const 0
+  branch c_done events(c_src,c_dst,c_n,c_terminal,c_zero) context_one(c_src,c_dst,c_n,c_terminal,c_off)
+block context_one(k_src:readbuf,k_dst:mutbuf,k_n:u64,k_terminal:i64,k_off:u64)
+  k_ok:bool = call(k_src,k_off) {"function":"digest_nonzero"}
+  k_32:u64 = const 32
+  k_next:u64 = int.add.wrap(k_off,k_32)
+  branch k_ok context(k_src,k_dst,k_n,k_terminal,k_next) bad_digest(k_src,k_dst)
+block events(v_src:readbuf,v_dst:mutbuf,v_n:u64,v_terminal:i64,v_idx:u64)
+  v_done:bool = compare.eq(v_idx,v_n)
+  branch v_done check_terminal(v_src,v_dst,v_n,v_terminal) seq(v_src,v_dst,v_n,v_terminal,v_idx)
+block seq(q_src:readbuf,q_dst:mutbuf,q_n:u64,q_terminal:i64,q_idx:u64)
+  q_off:u64 = call(q_idx) {"function":"event_offset"}
+  q_seq:u64 = call(q_src,q_off) {"function":"word"}
+  q_one:u64 = const 1
+  q_expected:u64 = int.add.wrap(q_idx,q_one)
+  q_ok:bool = compare.eq(q_seq,q_expected)
+  branch q_ok event_digests(q_src,q_dst,q_n,q_terminal,q_idx,q_off) bad_sequence(q_src,q_dst)
+block event_digests(d_src:readbuf,d_dst:mutbuf,d_n:u64,d_terminal:i64,d_idx:u64,d_off:u64)
+  d_8:u64 = const 8
+  d_40:u64 = const 40
+  d_event:u64 = int.add.wrap(d_off,d_8)
+  d_pref:u64 = int.add.wrap(d_off,d_40)
+  d_ok1:bool = call(d_src,d_event) {"function":"digest_nonzero"}
+  d_ok2:bool = call(d_src,d_pref) {"function":"digest_nonzero"}
+  d_ok:bool = bool.and(d_ok1,d_ok2)
+  d_zero:u64 = const 0
+  branch d_ok duplicate_loop(d_src,d_dst,d_n,d_terminal,d_idx,d_off,d_event,d_zero) bad_digest(d_src,d_dst)
+block duplicate_loop(l_src:readbuf,l_dst:mutbuf,l_n:u64,l_terminal:i64,l_idx:u64,l_off:u64,l_event:u64,l_prev:u64)
+  l_done:bool = compare.eq(l_prev,l_idx)
+  branch l_done event_discount(l_src,l_dst,l_n,l_terminal,l_idx,l_off) duplicate_one(l_src,l_dst,l_n,l_terminal,l_idx,l_off,l_event,l_prev)
+block duplicate_one(j_src:readbuf,j_dst:mutbuf,j_n:u64,j_terminal:i64,j_idx:u64,j_off:u64,j_event:u64,j_prev:u64)
+  j_old:u64 = call(j_prev) {"function":"event_offset"}
+  j_8:u64 = const 8
+  j_digest:u64 = int.add.wrap(j_old,j_8)
+  j_equal:bool = call(j_src,j_event,j_digest) {"function":"digest_equal"}
+  j_one:u64 = const 1
+  j_next:u64 = int.add.wrap(j_prev,j_one)
+  branch j_equal bad_duplicate(j_src,j_dst) duplicate_loop(j_src,j_dst,j_n,j_terminal,j_idx,j_off,j_event,j_next)
+block event_discount(g_src:readbuf,g_dst:mutbuf,g_n:u64,g_terminal:i64,g_idx:u64,g_off:u64)
+  g_80:u64 = const 80
+  g_pos:u64 = int.add.wrap(g_off,g_80)
+  g_d:u64 = call(g_src,g_pos) {"function":"word"}
+  g_Q:u64 = const 4294967296
+  g_ok:bool = compare.le(g_d,g_Q)
+  branch g_ok event_instant(g_src,g_dst,g_n,g_terminal,g_idx,g_off) bad_discount(g_src,g_dst)
+block event_instant(i_src:readbuf,i_dst:mutbuf,i_n:u64,i_terminal:i64,i_idx:u64,i_off:u64)
+  i_72:u64 = const 72
+  i_pos:u64 = int.add.wrap(i_off,i_72)
+  i_bits:u64 = call(i_src,i_pos) {"function":"word"}
+  i_inst:i64 = int.cast(i_bits) {"mode":"wrap"}
+  i_ok:bool = call(i_inst) {"function":"in_bounds"}
+  i_one:u64 = const 1
+  i_next:u64 = int.add.wrap(i_idx,i_one)
+  branch i_ok events(i_src,i_dst,i_n,i_terminal,i_next) bad_bounds(i_src,i_dst)
+block check_terminal(t_src:readbuf,t_dst:mutbuf,t_n:u64,t_terminal:i64)
+  t_base:u64 = call(t_n) {"function":"event_offset"}
+  t_8:u64 = const 8
+  t_rel:u64 = int.mul.wrap(t_n,t_8)
+  t_off:u64 = int.add.wrap(t_base,t_rel)
+  t_bits:u64 = call(t_src,t_off) {"function":"word"}
+  t_value:i64 = int.cast(t_bits) {"mode":"wrap"}
+  t_ok:bool = compare.eq(t_value,t_terminal)
+  branch t_ok recurse(t_src,t_dst,t_n,t_base,t_n,t_terminal) bad_value(t_src,t_dst)
+block recurse(r_src:readbuf,r_dst:mutbuf,r_n:u64,r_base:u64,r_idx:u64,r_next:i64)
+  r_zero:u64 = const 0
+  r_done:bool = compare.eq(r_idx,r_zero)
+  branch r_done projection_count(r_src,r_dst,r_n,r_base) recurrence(r_src,r_dst,r_n,r_base,r_idx,r_next)
+block recurrence(u_src:readbuf,u_dst:mutbuf,u_n:u64,u_base:u64,u_idx:u64,u_next:i64)
+  u_one:u64 = const 1
+  u_prev:u64 = int.sub.wrap(u_idx,u_one)
+  u_off:u64 = call(u_prev) {"function":"event_offset"}
+  u_72:u64 = const 72
+  u_80:u64 = const 80
+  u_ip:u64 = int.add.wrap(u_off,u_72)
+  u_dp:u64 = int.add.wrap(u_off,u_80)
+  u_ib:u64 = call(u_src,u_ip) {"function":"word"}
+  u_inst:i64 = int.cast(u_ib) {"mode":"wrap"}
+  u_discount:u64 = call(u_src,u_dp) {"function":"word"}
+  u_val:i64,u_projected:bool = call(u_inst,u_discount,u_next) {"function":"q32_step"}
+  branch u_projected bad_projection(u_src,u_dst) value_check(u_src,u_dst,u_n,u_base,u_prev,u_val)
+block value_check(y_src:readbuf,y_dst:mutbuf,y_n:u64,y_base:u64,y_prev:u64,y_val:i64)
+  y_8:u64 = const 8
+  y_rel:u64 = int.mul.wrap(y_prev,y_8)
+  y_off:u64 = int.add.wrap(y_base,y_rel)
+  y_bits:u64 = call(y_src,y_off) {"function":"word"}
+  y_actual:i64 = int.cast(y_bits) {"mode":"wrap"}
+  y_same:bool = compare.eq(y_actual,y_val)
+  branch y_same recurse(y_src,y_dst,y_n,y_base,y_prev,y_val) bad_value(y_src,y_dst)
+block projection_count(p_src:readbuf,p_dst:mutbuf,p_n:u64,p_base:u64)
+  p_one:u64 = const 1
+  p_8:u64 = const 8
+  p_count:u64 = int.add.wrap(p_n,p_one)
+  p_rel:u64 = int.mul.wrap(p_count,p_8)
+  p_off:u64 = int.add.wrap(p_base,p_rel)
+  p_pos0:usize = int.cast(p_off) {"mode":"wrap"}
+  p_b0:u8 = buffer.load(p_src,p_pos0)
+  p_c1:u64 = const 1
+  p_o1:u64 = int.add.wrap(p_off,p_c1)
+  p_pos1:usize = int.cast(p_o1) {"mode":"wrap"}
+  p_b1:u8 = buffer.load(p_src,p_pos1)
+  p_c2:u64 = const 2
+  p_o2:u64 = int.add.wrap(p_off,p_c2)
+  p_pos2:usize = int.cast(p_o2) {"mode":"wrap"}
+  p_b2:u8 = buffer.load(p_src,p_pos2)
+  p_c3:u64 = const 3
+  p_o3:u64 = int.add.wrap(p_off,p_c3)
+  p_pos3:usize = int.cast(p_o3) {"mode":"wrap"}
+  p_b3:u8 = buffer.load(p_src,p_pos3)
+  p_ab:u8 = bit.or(p_b0,p_b1)
+  p_cd:u8 = bit.or(p_b2,p_b3)
+  p_bits:u8 = bit.or(p_ab,p_cd)
+  p_zero:u8 = const 0
+  p_ok:bool = compare.eq(p_bits,p_zero)
+  branch p_ok write_header(p_src,p_dst,p_n,p_base,p_off) bad_projection(p_src,p_dst)
+block write_header(w_src:readbuf,w_dst:mutbuf,w_n:u64,w_base:u64,w_countoff:u64)
+  w_dp0:usize = const 0
+  w_dv0:u64 = const 7522542397741231716
+  _ = buffer.store.u64.be(w_dst,w_dp0,w_dv0)
+  w_dp1:usize = const 8
+  w_dv1:u64 = const 8443812131152163443
+  _ = buffer.store.u64.be(w_dst,w_dp1,w_dv1)
+  w_dp2:usize = const 16
+  w_dv2:u64 = const 7599372667152787820
+  _ = buffer.store.u64.be(w_dst,w_dp2,w_dv2)
+  w_dp3:usize = const 24
+  w_dv3:u64 = const 7598831711692218732
+  _ = buffer.store.u64.be(w_dst,w_dp3,w_dv3)
+  w_dp4:usize = const 32
+  w_dv4:u64 = const 7021725832749133430
+  _ = buffer.store.u64.be(w_dst,w_dp4,w_dv4)
+  w_lastpos:usize = const 40
+  w_last:u8 = const 49
+  _ = buffer.store(w_dst,w_lastpos,w_last)
+  w_41:usize = const 41
+  w_zero:usize = const 0
+  w_160:usize = const 160
+  _ = buffer.copy_range(w_dst,w_src,w_41,w_zero,w_160)
+  w_hp0:u64 = const 160
+  w_hd0:usize = const 201
+  w_hv0:u64 = call(w_src,w_hp0) {"function":"word"}
+  _ = buffer.store.u64.be(w_dst,w_hd0,w_hv0)
+  w_hp1:u64 = const 168
+  w_hd1:usize = const 209
+  w_hv1:u64 = call(w_src,w_hp1) {"function":"word"}
+  _ = buffer.store.u64.be(w_dst,w_hd1,w_hv1)
+  w_hp2:u64 = const 176
+  w_hd2:usize = const 217
+  w_hv2:u64 = call(w_src,w_hp2) {"function":"word"}
+  _ = buffer.store.u64.be(w_dst,w_hd2,w_hv2)
+  w_hp3:u64 = const 184
+  w_hd3:usize = const 225
+  w_hv3:u64 = call(w_src,w_hp3) {"function":"word"}
+  _ = buffer.store.u64.be(w_dst,w_hd3,w_hv3)
+  w_idx:u64 = const 0
+  jump write_events(w_src,w_dst,w_n,w_base,w_countoff,w_idx)
+block write_events(a_src:readbuf,a_dst:mutbuf,a_n:u64,a_base:u64,a_countoff:u64,a_idx:u64)
+  a_done:bool = compare.eq(a_idx,a_n)
+  a_zero:u64 = const 0
+  branch a_done write_values(a_src,a_dst,a_n,a_base,a_countoff,a_zero) write_event(a_src,a_dst,a_n,a_base,a_countoff,a_idx)
+block write_event(e_src:readbuf,e_dst:mutbuf,e_n:u64,e_base:u64,e_countoff:u64,e_idx:u64)
+  e_off:u64 = call(e_idx) {"function":"event_offset"}
+  e_41:u64 = const 41
+  e_dstoffset:u64 = int.add.wrap(e_off,e_41)
+  e_dstpos:usize = int.cast(e_dstoffset) {"mode":"wrap"}
+  e_seq:u64 = call(e_src,e_off) {"function":"word"}
+  _ = buffer.store.u64.be(e_dst,e_dstpos,e_seq)
+  e_8:u64 = const 8
+  e_srcd:u64 = int.add.wrap(e_off,e_8)
+  e_dstd:u64 = int.add.wrap(e_dstoffset,e_8)
+  e_si:usize = int.cast(e_srcd) {"mode":"wrap"}
+  e_di:usize = int.cast(e_dstd) {"mode":"wrap"}
+  e_64:usize = const 64
+  _ = buffer.copy_range(e_dst,e_src,e_di,e_si,e_64)
+  e_72:u64 = const 72
+  e_80:u64 = const 80
+  e_isp:u64 = int.add.wrap(e_off,e_72)
+  e_dsp:u64 = int.add.wrap(e_off,e_80)
+  e_i:u64 = call(e_src,e_isp) {"function":"word"}
+  e_d:u64 = call(e_src,e_dsp) {"function":"word"}
+  e_idp:u64 = int.add.wrap(e_dstoffset,e_72)
+  e_ddp:u64 = int.add.wrap(e_dstoffset,e_80)
+  e_ip:usize = int.cast(e_idp) {"mode":"wrap"}
+  e_dp:usize = int.cast(e_ddp) {"mode":"wrap"}
+  _ = buffer.store.u64.be(e_dst,e_ip,e_i)
+  _ = buffer.store.u64.be(e_dst,e_dp,e_d)
+  e_one:u64 = const 1
+  e_next:u64 = int.add.wrap(e_idx,e_one)
+  jump write_events(e_src,e_dst,e_n,e_base,e_countoff,e_next)
+block write_values(v_src2:readbuf,v_dst2:mutbuf,v_n2:u64,v_base2:u64,v_countoff2:u64,v_idx2:u64)
+  v_done2:bool = compare.gt(v_idx2,v_n2)
+  branch v_done2 finish(v_src2,v_dst2,v_countoff2) write_value(v_src2,v_dst2,v_n2,v_base2,v_countoff2,v_idx2)
+block write_value(o_src:readbuf,o_dst:mutbuf,o_n:u64,o_base:u64,o_countoff:u64,o_idx:u64)
+  o_8:u64 = const 8
+  o_rel:u64 = int.mul.wrap(o_idx,o_8)
+  o_off:u64 = int.add.wrap(o_base,o_rel)
+  o_value:u64 = call(o_src,o_off) {"function":"word"}
+  o_41:u64 = const 41
+  o_do:u64 = int.add.wrap(o_off,o_41)
+  o_pos:usize = int.cast(o_do) {"mode":"wrap"}
+  _ = buffer.store.u64.be(o_dst,o_pos,o_value)
+  o_one:u64 = const 1
+  o_next:u64 = int.add.wrap(o_idx,o_one)
+  jump write_values(o_src,o_dst,o_n,o_base,o_countoff,o_next)
+block finish(f_src:readbuf,f_dst:mutbuf,f_off:u64)
+  f_41:u64 = const 41
+  f_dstoffset:u64 = int.add.wrap(f_off,f_41)
+  f_pos:usize = int.cast(f_dstoffset) {"mode":"wrap"}
+  f_4:usize = const 4
+  f_zero:u8 = const 0
+  _ = buffer.fill_range(f_dst,f_pos,f_4,f_zero)
+  f_ok:u32 = const 0
+  ret(f_ok)
+block bad_horizon(horizon_src:readbuf,horizon_dst:mutbuf)
+  horizon_status:u32 = const 1
+  ret(horizon_status)
+block bad_extent(extent_src:readbuf,extent_dst:mutbuf)
+  extent_status:u32 = const 2
+  ret(extent_status)
+block bad_bounds(bounds_src:readbuf,bounds_dst:mutbuf)
+  bounds_status:u32 = const 3
+  ret(bounds_status)
+block bad_digest(digest_src:readbuf,digest_dst:mutbuf)
+  digest_status:u32 = const 4
+  ret(digest_status)
+block bad_sequence(sequence_src:readbuf,sequence_dst:mutbuf)
+  sequence_status:u32 = const 5
+  ret(sequence_status)
+block bad_duplicate(duplicate_src:readbuf,duplicate_dst:mutbuf)
+  duplicate_status:u32 = const 6
+  ret(duplicate_status)
+block bad_discount(discount_src:readbuf,discount_dst:mutbuf)
+  discount_status:u32 = const 7
+  ret(discount_status)
+block bad_projection(projection_src:readbuf,projection_dst:mutbuf)
+  projection_status:u32 = const 8
+  ret(projection_status)
+block bad_value(value_src:readbuf,value_dst:mutbuf)
+  value_status:u32 = const 9
+  ret(value_status)
+end
