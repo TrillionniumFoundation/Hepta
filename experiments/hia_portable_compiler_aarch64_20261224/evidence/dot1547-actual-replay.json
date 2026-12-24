@@ -1,0 +1,1076 @@
+{
+  "actual_build": {
+    "actual_arm64_target_code_produced": false,
+    "actual_native_arm64_selfhosting": false,
+    "dso_sha256": "9118c4fc087fe8780c5b2c1ec463e2bf095b598419199354b3c57bb12fbeedff",
+    "object_sha256": "2a84ca56277bcda484b4cb25cb512ee88d8caf6f00b525f6f063974eb91f5a24",
+    "observer_assembly_sha256": "46b37d2673dc22ba8fececb708d0fe45b2903bf452fd8843f44e175efc1e2d8b",
+    "observer_rebuilt_sha256": "f9ec9d5d5cea79de2ffe9857fef84b9abc15cc03c2cc0423fdd0845ce7ca6191",
+    "observer_source_sha256": "cb38ecc186641895258e7810187898495598379e3a5c01b529ec6daac6503689",
+    "selected_source_identity": {
+      "archive_files": 5263,
+      "contract_sha256": "785ccf846a83e1a8dffecdbaca431ba0b2bd7d57a3b6b48a5b258b2067bcaa04",
+      "source_files": 2295,
+      "source_head": "602a667de5125103ae3155b8437ac2fd89a03887",
+      "source_profile": "dot-1547",
+      "source_tree": "962612386ae81e0de91d56c3e659bf860b413adc"
+    },
+    "stock_source_unchanged": true
+  },
+  "actual_comparison_reports_equal_original": {
+    "admission": {
+      "physical_devices_accessed": false,
+      "stock_actual_admission": [
+        {
+          "emitted": false,
+          "exact_refusal": "E_HIA_PROGRAM_TARGET: this explicit backend requires the Linux AArch64 LP64 target",
+          "profile": "stock-general-aarch64",
+          "target": "arm64-apple-macos13",
+          "type": "HIAProgramAArch64DirectRejected"
+        },
+        {
+          "emitted": false,
+          "exact_refusal": "E_HIA_ARM64_SCALAR_MODULE: bounded primitive v8 module required",
+          "profile": "stock-scalar-leaf-module",
+          "target": "arm64-apple-macos13",
+          "type": "Arm64ScalarModuleRejected"
+        },
+        {
+          "emitted": false,
+          "exact_refusal": "E_HIA_ARM64_CALL_MODULE: bounded immutable source required",
+          "profile": "stock-scalar-internal-call",
+          "target": "arm64-apple-macos13",
+          "type": "CallModuleRejected"
+        },
+        {
+          "emitted": false,
+          "exact_refusal": "E_HIA_PROGRAM_TARGET: this explicit backend requires the Linux AArch64 LP64 target",
+          "profile": "stock-general-aarch64",
+          "target": "aarch64-linux-android",
+          "type": "HIAProgramAArch64DirectRejected"
+        },
+        {
+          "emitted": false,
+          "exact_refusal": "E_HIA_ARM64_SCALAR_MODULE: bounded primitive v8 module required",
+          "profile": "stock-scalar-leaf-module",
+          "target": "aarch64-linux-android",
+          "type": "Arm64ScalarModuleRejected"
+        },
+        {
+          "emitted": false,
+          "exact_refusal": "E_HIA_ARM64_CALL_MODULE: bounded immutable source required",
+          "profile": "stock-scalar-internal-call",
+          "target": "aarch64-linux-android",
+          "type": "CallModuleRejected"
+        }
+      ]
+    },
+    "audit-link": {
+      "actual_body_bytes": 823188,
+      "actual_defined_spans": 135,
+      "actual_glibc_plt_got_calls": 132,
+      "actual_internal_calls": 1824,
+      "actual_nonrelocation_bytes": 815364,
+      "closed_glibc_imports": [
+        "abort",
+        "memset"
+      ],
+      "emulated_execution": false,
+      "glibc_required_symbol_version": "GLIBC_2.17",
+      "linked_sha256": "9118c4fc087fe8780c5b2c1ec463e2bf095b598419199354b3c57bb12fbeedff",
+      "needed": [
+        "libc.so.6"
+      ],
+      "no_rwx": true,
+      "nonexec_stack": true,
+      "object_sha256": "2a84ca56277bcda484b4cb25cb512ee88d8caf6f00b525f6f063974eb91f5a24",
+      "physical_execution": false,
+      "public_exports": [
+        "f0"
+      ],
+      "relro_now": true,
+      "target": "aarch64-unknown-linux-gnu"
+    },
+    "audit-source": {
+      "actual_closed_external_calls": {
+        "abort": 126,
+        "memset": 6
+      },
+      "actual_in_function_branch_targets": 4234,
+      "actual_instruction_words": 205797,
+      "actual_source_private_calls": 1815,
+      "actual_wrapper_calls": 9,
+      "actual_x18_w18_register_absent": true,
+      "independent_objdump_sha256": "b9ae08c9c02c91ced02b80a140c937ba119fe073872fff701f67477bf597a5eb",
+      "object_sha256": "2a84ca56277bcda484b4cb25cb512ee88d8caf6f00b525f6f063974eb91f5a24",
+      "whole_actual_call_source_order_verified": true,
+      "whole_isa_refinement_proved": false,
+      "whole_text_bytes": 823188,
+      "whole_text_decode_complete": true
+    },
+    "negative-link": {
+      "actual_controls": [
+        {
+          "actual_offset": 704,
+          "mutation": "actual-body",
+          "reason": "all actual Linux linked nonrelocation function bytes",
+          "refused": true
+        },
+        {
+          "actual_offset": 3284,
+          "mutation": "actual-internal-bl",
+          "reason": "exact actual internal BL",
+          "refused": true
+        },
+        {
+          "actual_offset": 672,
+          "mutation": "actual-plt",
+          "reason": "actual Linux A64 PLT ADRP/LDR/ADD/BR",
+          "refused": true
+        },
+        {
+          "actual_offset": 542,
+          "mutation": "actual-import-version",
+          "reason": "actual import symbol version",
+          "refused": true
+        }
+      ],
+      "all_refused": true,
+      "mutants_executed": false
+    }
+  },
+  "actual_historical_evidence_blob_ids_unchanged": {
+    "actual-address-resource-probe.json": "e6fa3b1a69feee39842d8e6dd7ea6e7848637969",
+    "actual-all-resource-probe.json": "360b36d6012ae7c55734c2d2fed9980e3b21ec24",
+    "actual-link-negative.json": "377b3e8019f61aa67665b9ae8ae634ba42ac2d5b",
+    "actual-link.json": "a526befa4d8e53f7e754677f9dd73230f5aa8407",
+    "actual-six-compilation-observations.json": "7855cee301010005ed32ed6f75f37f8f62bd7bcd",
+    "actual-source-call-audit.json": "70ba5763e2eb425eb4b5308f89ae9ea5dfd5e262",
+    "earlier-actual-resource-refusals.json": "7b6c7bb540c2bf28f6d042e64d0ec9ae0dcda472",
+    "exact-stock-source-admission.json": "d20e4de5882bb51e00bf31434c350b2ee2b8d142",
+    "final-source-rebuild.json": "7f8486bdc11a5ee685cd7ec47c0ed2d77ffd4d8f",
+    "independent-actual-readback.json": "164ebe012992ccae6283a286ddc34cf1e438446a",
+    "observer-loaded-comparison.json": "c398c8d4ebcc35fa8419fa1c2b93282bb6af7acd",
+    "other-target-stock-refusals.json": "1166e6e0b745ec2ff26f8bc461652eb98bb12012"
+  },
+  "actual_historical_pin_refusals": {
+    "rejected-historical-all-probe": "0c3642dfd952680f6727ad3ed525f81c75d9f212f6cf7499cea6ea56b30bb28f",
+    "rejected-historical-observer": "71559236b725064df015783f2ce9d08bda538fae6f3cc421eb765799afab40c1",
+    "rejected-historical-probe": "cc97b4fd1db568aec127443d6b138be5e6b47bc091cdaec77193af5b444c859c"
+  },
+  "actual_independent_raw_readback": {
+    "actual_f0_calls": 6,
+    "actual_full_original_source_emitted_x86_successor_exact": true,
+    "actual_original_X64_successor_bytes": 628108,
+    "actual_original_cases": [
+      {
+        "actual_guards_abi_and_loaded_text": true,
+        "actual_output_bytes": 1048576,
+        "actual_output_sha256": "fbe1a0bba47f1ff79e9310d67fc0f1e60aab84c8f87ee896b74b03138209918c",
+        "actual_produced_sha256": "73ccc6835e2bb924795067013ff83c7757e9cb859d3f36a27060eb16f879d794",
+        "actual_workspace_bytes": 1048576,
+        "actual_workspace_sha256": "c12d9efd7a9db0a4b3002d74abb8b90a0bbaf19314312c93ed0ab8d94a8d36c7",
+        "all_host_guest_original_resource_exact": true,
+        "case": "bytesum",
+        "core_u32": 1549,
+        "output_tail_or_refusal_unchanged": true,
+        "source_sha256": "74bbcc3a6e0ac0962ec32017f4d8c971c91bca0f53c3de7846d65de6194ce4ae"
+      },
+      {
+        "actual_guards_abi_and_loaded_text": true,
+        "actual_output_bytes": 1048576,
+        "actual_output_sha256": "a091ed550a9aec3824e5f9eafbbf9635e9c6a6f7097ba70b266074390e6a806f",
+        "actual_produced_sha256": "4f78b04f2874fac1057747ffe0d5ea93c00a9f7acf54ddd2b352c56257df822e",
+        "actual_workspace_bytes": 1048576,
+        "actual_workspace_sha256": "fba7ac1227a8dc255fb09f842f80c550f2f6059a250bef2b670b54504c0be453",
+        "all_host_guest_original_resource_exact": true,
+        "case": "backward",
+        "core_u32": 1676,
+        "output_tail_or_refusal_unchanged": true,
+        "source_sha256": "86830c0946c115af65b93655461cdeb28fc6593af1c96e493a33174eabb13566"
+      },
+      {
+        "actual_guards_abi_and_loaded_text": true,
+        "actual_output_bytes": 1048576,
+        "actual_output_sha256": "16c7f1d8a38b4b84560e558ab03b13c82e2ff374d87eaacb4df22f03604e7a4f",
+        "actual_produced_sha256": null,
+        "actual_workspace_bytes": 1048576,
+        "actual_workspace_sha256": "1e7cc5144f55305809d8ad70ec089f4ded589027ed0c2f13b2458bb6b6667143",
+        "all_host_guest_original_resource_exact": true,
+        "case": "unknown-opcode",
+        "core_u32": 4294967295,
+        "output_tail_or_refusal_unchanged": true,
+        "source_sha256": "bd8b90e31a0742605996072b16c0aa12bc6fc217aea86c0cc5ddec8a4470f683"
+      },
+      {
+        "actual_guards_abi_and_loaded_text": true,
+        "actual_output_bytes": 1548,
+        "actual_output_sha256": "ef0c9e3c5dbf5fb278318c1d4c366b2434ab99215b05867c44c49528f22dba9a",
+        "actual_produced_sha256": null,
+        "actual_workspace_bytes": 1048576,
+        "actual_workspace_sha256": "7da7f03cacee1c23275eff82e7b0442ef0173eb8a3f3ea4f21951028a102dc5a",
+        "all_host_guest_original_resource_exact": true,
+        "case": "short-output",
+        "core_u32": 4294967294,
+        "output_tail_or_refusal_unchanged": true,
+        "source_sha256": "74bbcc3a6e0ac0962ec32017f4d8c971c91bca0f53c3de7846d65de6194ce4ae"
+      },
+      {
+        "actual_guards_abi_and_loaded_text": true,
+        "actual_output_bytes": 1048576,
+        "actual_output_sha256": "16c7f1d8a38b4b84560e558ab03b13c82e2ff374d87eaacb4df22f03604e7a4f",
+        "actual_produced_sha256": null,
+        "actual_workspace_bytes": 1024,
+        "actual_workspace_sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "all_host_guest_original_resource_exact": true,
+        "case": "short-workspace",
+        "core_u32": 4294967294,
+        "output_tail_or_refusal_unchanged": true,
+        "source_sha256": "30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35"
+      },
+      {
+        "actual_guards_abi_and_loaded_text": true,
+        "actual_output_bytes": 1048576,
+        "actual_output_sha256": "95e89e51e8c71989e452fcbea8794f3a1b959b0247d8a4a10bf478b0935e4c1d",
+        "actual_produced_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+        "actual_workspace_bytes": 1048576,
+        "actual_workspace_sha256": "8a9bc9295c4c8fc21318d7ce77cd21c9ba3df13f2568c6ea5e7f11239650eacb",
+        "all_host_guest_original_resource_exact": true,
+        "case": "selfhost",
+        "core_u32": 628108,
+        "output_tail_or_refusal_unchanged": true,
+        "source_sha256": "30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35"
+      }
+    ],
+    "actual_x86_successor_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+    "arm64_machine_code_generation": false,
+    "earlier_failed_gate_records_preserved": true,
+    "earlier_guest_AS_refusal_stderr_sha256": "3144e250e9284e620f1f7a1d4168c56e2c60fee4250858af26fe6bfa9f714071",
+    "earlier_guest_stack_hard_refusal_stderr_sha256": "0034b7b23f5d9fa25aa3c085a78f38f6e96f9729bf98d12121b9da8137c1b1e6",
+    "full_original_cold_gate_replayed_on_arm64": false,
+    "generated_x86_bytes_executed": false,
+    "historical_private_earlier_raw_replayed": false,
+    "native_arm64_selfhosting": false,
+    "observer_profile": "dot-gcc14-named-objects",
+    "original_source_head": "b087fad13647e93f6029e77a05475b8426cc5005",
+    "original_x64_B3_actual_nested_report_sha256": "a20ba071c6f090513d30e87adb0275d72457a88d0d6a9668c92cf38139313c2f",
+    "original_x64_B3_actual_public_evidence_head": "ea81ce8df083b28cbd64655745e401b2d677488d",
+    "physical_ARM64_execution": false,
+    "production": false,
+    "retained_readback_reexecuted_no_target": true
+  },
+  "actual_inert_test_log_sha256": "507429caa0d0d2d06a40c34bd8e59fc68ccc2decfe9cb0346d64c0d83059381b",
+  "actual_repeated_objects": {
+    "compiler-aarch64.o": "2a84ca56277bcda484b4cb25cb512ee88d8caf6f00b525f6f063974eb91f5a24",
+    "libcompiler_arm64.so": "9118c4fc087fe8780c5b2c1ec463e2bf095b598419199354b3c57bb12fbeedff",
+    "observer-c.o": "cd7773d6a24886ef30ea76011f3180a0d65f95dd495702e8cc6c210a58ffb875",
+    "observer-gated": "f9ec9d5d5cea79de2ffe9857fef84b9abc15cc03c2cc0423fdd0845ce7ca6191",
+    "observer-s.o": "628f6ece7279a4f1f431cf1d1804415e12ee5484f6241bd7ec89d20600e472e4"
+  },
+  "actual_repeated_probe_binaries": {
+    "resource_all_probe": "64f5518a4682d8238fa85de2b0ce88bdef817e759ce72ce10cf076b46ce8e388",
+    "resource_probe": "b617f0a792d0063bfcce8796c39f7dfb9630a53a75908556e92461fb79d3065d"
+  },
+  "actual_resource_address": {
+    "actual_probe_sha256": "b617f0a792d0063bfcce8796c39f7dfb9630a53a75908556e92461fb79d3065d",
+    "actual_resource_only_probes": [
+      {
+        "actual_exit": 1,
+        "actual_guest_readback": {
+          "after_get": 0,
+          "after_hard": 18446744073709551615,
+          "after_soft": 18446744073709551615,
+          "before_get": 0,
+          "before_hard": 18446744073709551615,
+          "before_soft": 18446744073709551615,
+          "compiler_invoked": false,
+          "resource": 9,
+          "set": 0,
+          "set_errno": 0
+        },
+        "actual_host_address_space_readback": {
+          "hard": "unlimited",
+          "soft": "unlimited"
+        },
+        "actual_stderr": "",
+        "actual_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "actual_stdout_sha256": "3f3eda3d4b667650ecde98249bb0250c2f8cf9c654cbdd2dda60b084a406ae8a",
+        "compiler_invoked": false,
+        "host_cap_requested": null,
+        "name": "guest-only"
+      },
+      {
+        "actual_exit": 0,
+        "actual_guest_readback": {
+          "after_get": 0,
+          "after_hard": 268435456,
+          "after_soft": 268435456,
+          "before_get": 0,
+          "before_hard": 268435456,
+          "before_soft": 268435456,
+          "compiler_invoked": false,
+          "resource": 9,
+          "set": 0,
+          "set_errno": 0
+        },
+        "actual_host_address_space_readback": {
+          "hard": "268435456",
+          "soft": "268435456"
+        },
+        "actual_stderr": "",
+        "actual_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "actual_stdout_sha256": "134571d34640652861b92285d1b7b580f1db18181f4de47338ee750ac200aaff",
+        "compiler_invoked": false,
+        "host_cap_requested": 268435456,
+        "name": "host-256m"
+      }
+    ],
+    "compiler_invoked": false,
+    "exact_host_guest_address_preflight_pass": true,
+    "exact_qemu_sha256": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943",
+    "expected_original_address_limit": 268435456
+  },
+  "actual_resource_all": {
+    "actual_exit": 0,
+    "actual_guest_dumpable_set_get": [
+      0,
+      0
+    ],
+    "actual_guest_limits": [
+      {
+        "errno": 0,
+        "exact": true,
+        "get": 0,
+        "hard": 0,
+        "requested": 0,
+        "resource": 4,
+        "set": 0,
+        "soft": 0
+      },
+      {
+        "errno": 12,
+        "exact": true,
+        "get": 0,
+        "hard": 10,
+        "requested": 10,
+        "resource": 0,
+        "set": 0,
+        "soft": 10
+      },
+      {
+        "errno": 12,
+        "exact": true,
+        "get": 0,
+        "hard": 268435456,
+        "requested": 268435456,
+        "resource": 9,
+        "set": 0,
+        "soft": 268435456
+      },
+      {
+        "errno": 12,
+        "exact": true,
+        "get": 0,
+        "hard": 8388608,
+        "requested": 8388608,
+        "resource": 3,
+        "set": 0,
+        "soft": 8388608
+      },
+      {
+        "errno": 12,
+        "exact": true,
+        "get": 0,
+        "hard": 16777216,
+        "requested": 16777216,
+        "resource": 1,
+        "set": 0,
+        "soft": 16777216
+      },
+      {
+        "errno": 12,
+        "exact": true,
+        "get": 0,
+        "hard": 32,
+        "requested": 32,
+        "resource": 7,
+        "set": 0,
+        "soft": 32
+      }
+    ],
+    "actual_host_limits": {
+      "Max address space": {
+        "exact": true,
+        "hard": "268435456",
+        "soft": "268435456"
+      },
+      "Max core file size": {
+        "exact": true,
+        "hard": "0",
+        "soft": "0"
+      },
+      "Max cpu time": {
+        "exact": true,
+        "hard": "10",
+        "soft": "10"
+      },
+      "Max file size": {
+        "exact": true,
+        "hard": "16777216",
+        "soft": "16777216"
+      },
+      "Max open files": {
+        "exact": true,
+        "hard": "32",
+        "soft": "32"
+      },
+      "Max stack size": {
+        "exact": true,
+        "hard": "8388608",
+        "soft": "8388608"
+      }
+    },
+    "actual_stderr": "",
+    "actual_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "actual_stdout_sha256": "c9f72ed829528df1066e4d7904e34387e8fd0947abc173031145aca791d2a3db",
+    "all_original_numeric_limits_exact_host_guest": true,
+    "compiler_invoked": false,
+    "exact_probe_sha256": "64f5518a4682d8238fa85de2b0ce88bdef817e759ce72ce10cf076b46ce8e388"
+  },
+  "actual_six_gated_runs": [
+    {
+      "actual_exit": 0,
+      "actual_guest_resource_ready": true,
+      "actual_independent_host_all_original_limits": {
+        "Max address space": {
+          "exact": true,
+          "hard": "268435456",
+          "soft": "268435456"
+        },
+        "Max core file size": {
+          "exact": true,
+          "hard": "0",
+          "soft": "0"
+        },
+        "Max cpu time": {
+          "exact": true,
+          "hard": "10",
+          "soft": "10"
+        },
+        "Max file size": {
+          "exact": true,
+          "hard": "16777216",
+          "soft": "16777216"
+        },
+        "Max open files": {
+          "exact": true,
+          "hard": "32",
+          "soft": "32"
+        },
+        "Max stack size": {
+          "exact": true,
+          "hard": "8388608",
+          "soft": "8388608"
+        }
+      },
+      "actual_output_sha256": "fbe1a0bba47f1ff79e9310d67fc0f1e60aab84c8f87ee896b74b03138209918c",
+      "actual_produced_sha256": "73ccc6835e2bb924795067013ff83c7757e9cb859d3f36a27060eb16f879d794",
+      "actual_result": {
+        "abi_status": 0,
+        "actual_abi_guards": true,
+        "actual_original_numeric_process_bounds": true,
+        "core_u32": 1549,
+        "loaded_hia_glibc_before_after": true,
+        "output_bytes_changed": 1549,
+        "result_u64": 1549,
+        "source_unchanged": true,
+        "x18_unchanged": true
+      },
+      "actual_stderr": "",
+      "actual_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual_stdout_sha256": "631f25d0d872105cc9befbdb37e54bf65361cf451bd085aed5733875fdd8d5da",
+      "actual_workspace_sha256": "c12d9efd7a9db0a4b3002d74abb8b90a0bbaf19314312c93ed0ab8d94a8d36c7",
+      "capacity": 1048576,
+      "case": "bytesum",
+      "exact_inputs": {
+        "dso": "9118c4fc087fe8780c5b2c1ec463e2bf095b598419199354b3c57bb12fbeedff",
+        "libc": "ce67859ef338d8558a7fd7cff9a1effe5677ff9f7eea90641a2c051c51fab7ac",
+        "loader": "393ca646b316f6cb31dc82dc72becff344bf6491458f98c07036fea73f1db55e",
+        "observer": "f9ec9d5d5cea79de2ffe9857fef84b9abc15cc03c2cc0423fdd0845ce7ca6191",
+        "qemu": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943"
+      },
+      "exact_original_expected_bytes": true,
+      "expected_original_core_u32": 1549,
+      "expected_original_x64_image_sha256": "73ccc6835e2bb924795067013ff83c7757e9cb859d3f36a27060eb16f879d794",
+      "f0_gate_authorized": true,
+      "native_arm64_selfhosting": false,
+      "observer_profile": "dot-gcc14-named-objects",
+      "original_source_sha256": "74bbcc3a6e0ac0962ec32017f4d8c971c91bca0f53c3de7846d65de6194ce4ae",
+      "output_present": true,
+      "output_tail_or_refusal_unchanged": true,
+      "production": false,
+      "source_bytes": 1116,
+      "timed_out": false,
+      "workspace_fill": 0,
+      "workspace_present": true,
+      "workspace_size": 1048576
+    },
+    {
+      "actual_exit": 0,
+      "actual_guest_resource_ready": true,
+      "actual_independent_host_all_original_limits": {
+        "Max address space": {
+          "exact": true,
+          "hard": "268435456",
+          "soft": "268435456"
+        },
+        "Max core file size": {
+          "exact": true,
+          "hard": "0",
+          "soft": "0"
+        },
+        "Max cpu time": {
+          "exact": true,
+          "hard": "10",
+          "soft": "10"
+        },
+        "Max file size": {
+          "exact": true,
+          "hard": "16777216",
+          "soft": "16777216"
+        },
+        "Max open files": {
+          "exact": true,
+          "hard": "32",
+          "soft": "32"
+        },
+        "Max stack size": {
+          "exact": true,
+          "hard": "8388608",
+          "soft": "8388608"
+        }
+      },
+      "actual_output_sha256": "a091ed550a9aec3824e5f9eafbbf9635e9c6a6f7097ba70b266074390e6a806f",
+      "actual_produced_sha256": "4f78b04f2874fac1057747ffe0d5ea93c00a9f7acf54ddd2b352c56257df822e",
+      "actual_result": {
+        "abi_status": 0,
+        "actual_abi_guards": true,
+        "actual_original_numeric_process_bounds": true,
+        "core_u32": 1676,
+        "loaded_hia_glibc_before_after": true,
+        "output_bytes_changed": 1676,
+        "result_u64": 1676,
+        "source_unchanged": true,
+        "x18_unchanged": true
+      },
+      "actual_stderr": "",
+      "actual_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual_stdout_sha256": "b797d63f0a2e3f46395b37796266591c6ebce8269a321f36f83bcb18fe3f132b",
+      "actual_workspace_sha256": "fba7ac1227a8dc255fb09f842f80c550f2f6059a250bef2b670b54504c0be453",
+      "capacity": 1048576,
+      "case": "backward",
+      "exact_inputs": {
+        "dso": "9118c4fc087fe8780c5b2c1ec463e2bf095b598419199354b3c57bb12fbeedff",
+        "libc": "ce67859ef338d8558a7fd7cff9a1effe5677ff9f7eea90641a2c051c51fab7ac",
+        "loader": "393ca646b316f6cb31dc82dc72becff344bf6491458f98c07036fea73f1db55e",
+        "observer": "f9ec9d5d5cea79de2ffe9857fef84b9abc15cc03c2cc0423fdd0845ce7ca6191",
+        "qemu": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943"
+      },
+      "exact_original_expected_bytes": true,
+      "expected_original_core_u32": 1676,
+      "expected_original_x64_image_sha256": "4f78b04f2874fac1057747ffe0d5ea93c00a9f7acf54ddd2b352c56257df822e",
+      "f0_gate_authorized": true,
+      "native_arm64_selfhosting": false,
+      "observer_profile": "dot-gcc14-named-objects",
+      "original_source_sha256": "86830c0946c115af65b93655461cdeb28fc6593af1c96e493a33174eabb13566",
+      "output_present": true,
+      "output_tail_or_refusal_unchanged": true,
+      "production": false,
+      "source_bytes": 1258,
+      "timed_out": false,
+      "workspace_fill": 0,
+      "workspace_present": true,
+      "workspace_size": 1048576
+    },
+    {
+      "actual_exit": 0,
+      "actual_guest_resource_ready": true,
+      "actual_independent_host_all_original_limits": {
+        "Max address space": {
+          "exact": true,
+          "hard": "268435456",
+          "soft": "268435456"
+        },
+        "Max core file size": {
+          "exact": true,
+          "hard": "0",
+          "soft": "0"
+        },
+        "Max cpu time": {
+          "exact": true,
+          "hard": "10",
+          "soft": "10"
+        },
+        "Max file size": {
+          "exact": true,
+          "hard": "16777216",
+          "soft": "16777216"
+        },
+        "Max open files": {
+          "exact": true,
+          "hard": "32",
+          "soft": "32"
+        },
+        "Max stack size": {
+          "exact": true,
+          "hard": "8388608",
+          "soft": "8388608"
+        }
+      },
+      "actual_output_sha256": "16c7f1d8a38b4b84560e558ab03b13c82e2ff374d87eaacb4df22f03604e7a4f",
+      "actual_produced_sha256": null,
+      "actual_result": {
+        "abi_status": 0,
+        "actual_abi_guards": true,
+        "actual_original_numeric_process_bounds": true,
+        "core_u32": 4294967295,
+        "loaded_hia_glibc_before_after": true,
+        "output_bytes_changed": 0,
+        "result_u64": 4294967295,
+        "source_unchanged": true,
+        "x18_unchanged": true
+      },
+      "actual_stderr": "",
+      "actual_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual_stdout_sha256": "89d4b3dc9ba0e50f73c2c7bc721814d5606b98dff4e055de3fa32c89e13cb93e",
+      "actual_workspace_sha256": "1e7cc5144f55305809d8ad70ec089f4ded589027ed0c2f13b2458bb6b6667143",
+      "capacity": 1048576,
+      "case": "unknown-opcode",
+      "exact_inputs": {
+        "dso": "9118c4fc087fe8780c5b2c1ec463e2bf095b598419199354b3c57bb12fbeedff",
+        "libc": "ce67859ef338d8558a7fd7cff9a1effe5677ff9f7eea90641a2c051c51fab7ac",
+        "loader": "393ca646b316f6cb31dc82dc72becff344bf6491458f98c07036fea73f1db55e",
+        "observer": "f9ec9d5d5cea79de2ffe9857fef84b9abc15cc03c2cc0423fdd0845ce7ca6191",
+        "qemu": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943"
+      },
+      "exact_original_expected_bytes": true,
+      "expected_original_core_u32": 4294967295,
+      "expected_original_x64_image_sha256": null,
+      "f0_gate_authorized": true,
+      "native_arm64_selfhosting": false,
+      "observer_profile": "dot-gcc14-named-objects",
+      "original_source_sha256": "bd8b90e31a0742605996072b16c0aa12bc6fc217aea86c0cc5ddec8a4470f683",
+      "output_present": true,
+      "output_tail_or_refusal_unchanged": true,
+      "production": false,
+      "source_bytes": 1116,
+      "timed_out": false,
+      "workspace_fill": 0,
+      "workspace_present": true,
+      "workspace_size": 1048576
+    },
+    {
+      "actual_exit": 0,
+      "actual_guest_resource_ready": true,
+      "actual_independent_host_all_original_limits": {
+        "Max address space": {
+          "exact": true,
+          "hard": "268435456",
+          "soft": "268435456"
+        },
+        "Max core file size": {
+          "exact": true,
+          "hard": "0",
+          "soft": "0"
+        },
+        "Max cpu time": {
+          "exact": true,
+          "hard": "10",
+          "soft": "10"
+        },
+        "Max file size": {
+          "exact": true,
+          "hard": "16777216",
+          "soft": "16777216"
+        },
+        "Max open files": {
+          "exact": true,
+          "hard": "32",
+          "soft": "32"
+        },
+        "Max stack size": {
+          "exact": true,
+          "hard": "8388608",
+          "soft": "8388608"
+        }
+      },
+      "actual_output_sha256": "ef0c9e3c5dbf5fb278318c1d4c366b2434ab99215b05867c44c49528f22dba9a",
+      "actual_produced_sha256": null,
+      "actual_result": {
+        "abi_status": 0,
+        "actual_abi_guards": true,
+        "actual_original_numeric_process_bounds": true,
+        "core_u32": 4294967294,
+        "loaded_hia_glibc_before_after": true,
+        "output_bytes_changed": 0,
+        "result_u64": 4294967294,
+        "source_unchanged": true,
+        "x18_unchanged": true
+      },
+      "actual_stderr": "",
+      "actual_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual_stdout_sha256": "4ac3e7a3a07c1a70bf370503539341442423af8c2d6f5bcdd5484fd003d7ffed",
+      "actual_workspace_sha256": "7da7f03cacee1c23275eff82e7b0442ef0173eb8a3f3ea4f21951028a102dc5a",
+      "capacity": 1548,
+      "case": "short-output",
+      "exact_inputs": {
+        "dso": "9118c4fc087fe8780c5b2c1ec463e2bf095b598419199354b3c57bb12fbeedff",
+        "libc": "ce67859ef338d8558a7fd7cff9a1effe5677ff9f7eea90641a2c051c51fab7ac",
+        "loader": "393ca646b316f6cb31dc82dc72becff344bf6491458f98c07036fea73f1db55e",
+        "observer": "f9ec9d5d5cea79de2ffe9857fef84b9abc15cc03c2cc0423fdd0845ce7ca6191",
+        "qemu": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943"
+      },
+      "exact_original_expected_bytes": true,
+      "expected_original_core_u32": 4294967294,
+      "expected_original_x64_image_sha256": null,
+      "f0_gate_authorized": true,
+      "native_arm64_selfhosting": false,
+      "observer_profile": "dot-gcc14-named-objects",
+      "original_source_sha256": "74bbcc3a6e0ac0962ec32017f4d8c971c91bca0f53c3de7846d65de6194ce4ae",
+      "output_present": true,
+      "output_tail_or_refusal_unchanged": true,
+      "production": false,
+      "source_bytes": 1116,
+      "timed_out": false,
+      "workspace_fill": 0,
+      "workspace_present": true,
+      "workspace_size": 1048576
+    },
+    {
+      "actual_exit": 0,
+      "actual_guest_resource_ready": true,
+      "actual_independent_host_all_original_limits": {
+        "Max address space": {
+          "exact": true,
+          "hard": "268435456",
+          "soft": "268435456"
+        },
+        "Max core file size": {
+          "exact": true,
+          "hard": "0",
+          "soft": "0"
+        },
+        "Max cpu time": {
+          "exact": true,
+          "hard": "10",
+          "soft": "10"
+        },
+        "Max file size": {
+          "exact": true,
+          "hard": "16777216",
+          "soft": "16777216"
+        },
+        "Max open files": {
+          "exact": true,
+          "hard": "32",
+          "soft": "32"
+        },
+        "Max stack size": {
+          "exact": true,
+          "hard": "8388608",
+          "soft": "8388608"
+        }
+      },
+      "actual_output_sha256": "16c7f1d8a38b4b84560e558ab03b13c82e2ff374d87eaacb4df22f03604e7a4f",
+      "actual_produced_sha256": null,
+      "actual_result": {
+        "abi_status": 0,
+        "actual_abi_guards": true,
+        "actual_original_numeric_process_bounds": true,
+        "core_u32": 4294967294,
+        "loaded_hia_glibc_before_after": true,
+        "output_bytes_changed": 0,
+        "result_u64": 4294967294,
+        "source_unchanged": true,
+        "x18_unchanged": true
+      },
+      "actual_stderr": "",
+      "actual_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual_stdout_sha256": "4ac3e7a3a07c1a70bf370503539341442423af8c2d6f5bcdd5484fd003d7ffed",
+      "actual_workspace_sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+      "capacity": 1048576,
+      "case": "short-workspace",
+      "exact_inputs": {
+        "dso": "9118c4fc087fe8780c5b2c1ec463e2bf095b598419199354b3c57bb12fbeedff",
+        "libc": "ce67859ef338d8558a7fd7cff9a1effe5677ff9f7eea90641a2c051c51fab7ac",
+        "loader": "393ca646b316f6cb31dc82dc72becff344bf6491458f98c07036fea73f1db55e",
+        "observer": "f9ec9d5d5cea79de2ffe9857fef84b9abc15cc03c2cc0423fdd0845ce7ca6191",
+        "qemu": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943"
+      },
+      "exact_original_expected_bytes": true,
+      "expected_original_core_u32": 4294967294,
+      "expected_original_x64_image_sha256": null,
+      "f0_gate_authorized": true,
+      "native_arm64_selfhosting": false,
+      "observer_profile": "dot-gcc14-named-objects",
+      "original_source_sha256": "30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35",
+      "output_present": true,
+      "output_tail_or_refusal_unchanged": true,
+      "production": false,
+      "source_bytes": 468872,
+      "timed_out": false,
+      "workspace_fill": 0,
+      "workspace_present": true,
+      "workspace_size": 1024
+    },
+    {
+      "actual_exit": 0,
+      "actual_guest_resource_ready": true,
+      "actual_independent_host_all_original_limits": {
+        "Max address space": {
+          "exact": true,
+          "hard": "268435456",
+          "soft": "268435456"
+        },
+        "Max core file size": {
+          "exact": true,
+          "hard": "0",
+          "soft": "0"
+        },
+        "Max cpu time": {
+          "exact": true,
+          "hard": "10",
+          "soft": "10"
+        },
+        "Max file size": {
+          "exact": true,
+          "hard": "16777216",
+          "soft": "16777216"
+        },
+        "Max open files": {
+          "exact": true,
+          "hard": "32",
+          "soft": "32"
+        },
+        "Max stack size": {
+          "exact": true,
+          "hard": "8388608",
+          "soft": "8388608"
+        }
+      },
+      "actual_output_sha256": "95e89e51e8c71989e452fcbea8794f3a1b959b0247d8a4a10bf478b0935e4c1d",
+      "actual_produced_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+      "actual_result": {
+        "abi_status": 0,
+        "actual_abi_guards": true,
+        "actual_original_numeric_process_bounds": true,
+        "core_u32": 628108,
+        "loaded_hia_glibc_before_after": true,
+        "output_bytes_changed": 628088,
+        "result_u64": 628108,
+        "source_unchanged": true,
+        "x18_unchanged": true
+      },
+      "actual_stderr": "",
+      "actual_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual_stdout_sha256": "05be8e4372e46c3d25ac84f90a2f5603fe157a93fc512805e6a4cca68dd726bb",
+      "actual_workspace_sha256": "8a9bc9295c4c8fc21318d7ce77cd21c9ba3df13f2568c6ea5e7f11239650eacb",
+      "capacity": 1048576,
+      "case": "selfhost",
+      "exact_inputs": {
+        "dso": "9118c4fc087fe8780c5b2c1ec463e2bf095b598419199354b3c57bb12fbeedff",
+        "libc": "ce67859ef338d8558a7fd7cff9a1effe5677ff9f7eea90641a2c051c51fab7ac",
+        "loader": "393ca646b316f6cb31dc82dc72becff344bf6491458f98c07036fea73f1db55e",
+        "observer": "f9ec9d5d5cea79de2ffe9857fef84b9abc15cc03c2cc0423fdd0845ce7ca6191",
+        "qemu": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943"
+      },
+      "exact_original_expected_bytes": true,
+      "expected_original_core_u32": 628108,
+      "expected_original_x64_image_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+      "f0_gate_authorized": true,
+      "native_arm64_selfhosting": false,
+      "observer_profile": "dot-gcc14-named-objects",
+      "original_source_sha256": "30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35",
+      "output_present": true,
+      "output_tail_or_refusal_unchanged": true,
+      "production": false,
+      "source_bytes": 468872,
+      "timed_out": false,
+      "workspace_fill": 90,
+      "workspace_present": true,
+      "workspace_size": 1048576
+    }
+  ],
+  "actual_source_build": {
+    "actual_text_bytes": 823188,
+    "actual_text_sha256": "e9e6bf49b5166ebe7b3c80224d34e5a2ccf489c763546617cb39debcf41e033c",
+    "blocks": 1520,
+    "functions": 126,
+    "max_frame": [
+      "f6",
+      8752
+    ],
+    "no_backend_source_change": true,
+    "opcode_counts": {
+      "bit.and": 23,
+      "bit.or": 12,
+      "bit.xor": 1,
+      "bool.and": 130,
+      "bool.or": 110,
+      "buffer.fill_range": 6,
+      "buffer.len": 13,
+      "buffer.load": 152,
+      "buffer.load.u64.le": 1,
+      "buffer.store": 30,
+      "buffer.store.u64.le": 1,
+      "call": 1815,
+      "compare.eq": 600,
+      "compare.ge": 67,
+      "compare.gt": 36,
+      "compare.le": 31,
+      "compare.lt": 85,
+      "compare.ne": 264,
+      "const": 3489,
+      "int.add.wrap": 502,
+      "int.cast": 254,
+      "int.mul.wrap": 184,
+      "int.shl.checked": 14,
+      "int.shr.checked": 18,
+      "int.sub.wrap": 76,
+      "select": 143
+    },
+    "operations": 8057,
+    "original_contract_sha256": "785ccf846a83e1a8dffecdbaca431ba0b2bd7d57a3b6b48a5b258b2067bcaa04",
+    "original_core_sha256": "9f64aa36469582c5dd8671c5f54d63aee9cd5ce52025a2577914eeeef7b5539e",
+    "original_source_head": "602a667de5125103ae3155b8437ac2fd89a03887",
+    "original_source_members": 2295,
+    "original_source_sha256": "30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35",
+    "original_source_tree": "962612386ae81e0de91d56c3e659bf860b413adc",
+    "selected_source_identity": {
+      "archive_files": 5263,
+      "contract_sha256": "785ccf846a83e1a8dffecdbaca431ba0b2bd7d57a3b6b48a5b258b2067bcaa04",
+      "source_files": 2295,
+      "source_head": "602a667de5125103ae3155b8437ac2fd89a03887",
+      "source_profile": "dot-1547",
+      "source_tree": "962612386ae81e0de91d56c3e659bf860b413adc"
+    },
+    "source_identity": {
+      "artifact_publication.py": "09e17b2982a990706e8ee2ee23d3c009b1d2753261c5da2cf76927529122360d",
+      "hia_arm64_encoding_native.py": "bad86486c93a93fc5b6840a1bb289abec74b3ea04adf52fee8da0b3e329d1ec3",
+      "hia_arm64_object_container_native.py": "3a9e63c7e008ee151f445a33f94bbbe2c5361b0da7196e3007545121b8dc46ee",
+      "hia_arm64_scalar_lowering_native.py": "32e335c6bff858d68398ca0a6d3a3ad5eaff9617dba6809012ab96a380b75689",
+      "hia_arm64_scalar_packet_native.py": "bf90ddd16fbc5d6b8d14583123b0ca5d13f5a9a1858b3a59296c6007b9325a42",
+      "hia_capability_flow.py": "305b5f747761f72c57dd5ff726ef6ef1350242cbdd5524931b7548eb5d7a5587",
+      "hia_capability_renaming_native.py": "ada73917685e0076a65e0015d21508677f529bdbac1a0e2375ef110ef70a51cb",
+      "hia_composite_constructor_errors.py": "d19bd1da6a08a4e78994fb97005061279569c2bb865486f8707927b281a583db",
+      "hia_composite_constructor_native.py": "30dfbd3d89466b102512e8d9ef547eddb5982dff3f8a1da6f0b2f56b26db889d",
+      "hia_composite_function_tokens.py": "d60f6e87242d85adbf752d7a3fdebc84bfb3949b0c0d11fb338ddfae679b6906",
+      "hia_composite_functions_errors.py": "64324171706dc1f8646b124653327bd2d84b6d1ba5f110e7f4d356993a05f604",
+      "hia_composite_functions_native.py": "5937cfc67acb33e74775bb5bb96ed4d735cc282a0dbd8afdcb178fdd83de8d1d",
+      "hia_composite_origin.py": "2388b658025d4ccfc626825e05ddecc9230968b53920db4ea2527596a0df0554",
+      "hia_composite_outer_native.py": "acd0e3907035abf0df884746a06c0998a361182a54edc100de2f743b55f0fe37",
+      "hia_composite_types_native.py": "18a7ad425674355559db78186a7bf4d993e0aff6a6e3fc45e4988ee4847905fb",
+      "hia_core_admission_native.py": "1278a3a506fde3a14a0253817367dd70812989d4facd4be909985d4721b9fc02",
+      "hia_core_admission_sources.py": "493ba6a0d65cbb50b62831af7437eeeecbde18bb3c9824d401b283da9e550490",
+      "hia_core_diagnostic_protocol.py": "fbd59070cf7fe5742e2833067641b8e1fff4e3467cca6635af270c590dd393c9",
+      "hia_core_json_decode_positions_native.py": "cf4078859a4ce0c91179a67078015f7cc4885af0ed500080555449600512e7fc",
+      "hia_core_json_frontend_native.py": "0096940b5354d0c846535b189fff70392ec2f71f853139fc51dffd00b0160beb",
+      "hia_core_json_intake_native.py": "b4ee4d7428203bdfb5d207473cde877248d7b6eedc586c7f1fa8a2b0a73d4ff4",
+      "hia_core_json_source_map.py": "e3b15173683f393c92b7a9ee836acfb0153ed470e657927f685bd568649384ce",
+      "hia_core_json_source_map_intake.py": "401e3088240009b997d24d8132b6f341dbc5c31702136c32069ebd19a1713a4b",
+      "hia_core_module_graph_image.py": "8441b6562181755529a60f4784a84c544935c6ceb6b4d0ceb1733a7bbc6d5359",
+      "hia_function_shape_native.py": "856ed1419f1109d7cdb542875c640c3b0294879e52c7b64b606b53d75b26b6b7",
+      "hia_instruction_policy_native.py": "73e771f4819199849f2d6148ec9d6e6c1ad9e90c847e6f95c7f32214e5e30e23",
+      "hia_json_canonical_native.py": "002480a3af657bc6d28668d742a2f94425686db294b724ccbd9fe283b503357d",
+      "hia_json_decode.py": "0f122e34ed779ed7eb1e2ed43e3cba18c0e6ff342c47a2d7c83cab5e8aec2e7e",
+      "hia_json_decode_native.py": "5ed167e86808547e48e0d4cf75b97d678e421dda7f388adb2bdf82b7e7e4dbca",
+      "hia_json_preflight.py": "636369873df4314eabc4247904a915f6d8e30e4d3a4b95c5f39957e0afbc7b77",
+      "hia_json_preflight_native.py": "1e7815a10f6e9318240def68b03a53fc01a43ceea410d840b369073475f462e0",
+      "hia_json_source_positions.py": "8f2b15846da6a81efa3d5a4d4eeec4668f5702c82f2f0933b037d4aef377f767",
+      "hia_json_source_positions_native.py": "9fcd1f6e68cf14b4c6ea25ec06292807d7663f6a35958cce2d73ef74cc6e767d",
+      "hia_loaded_source.py": "5a87d223045d7d1f0042b0ccccbd1e38bb5f5619c5fa15115246a01406cc6781",
+      "hia_machine_aarch64_direct.py": "96db9ea2481396d9b9827e66ac972c6c19de7ed2a8d56f322707412c8c88d1f2",
+      "hia_machine_aarch64_elf.py": "5de61dd4d97d902708392a7916686b7ae02548c9b688ee20f07fa79f77fae30c",
+      "hia_machine_plan_aarch64.py": "8ceb90abdf80f6af383ade167ecf353d48f9bdeea2cca31f6756dd193a8358c9",
+      "hia_module_core_json_intake.py": "448b593687842d27fcf3c2449ba097f2e9e1b5648b95616c63b022c262f595fd",
+      "hia_native_aarch64_byte_abi.py": "41df0bc9d50f92d08e1f30b301924ce8d13d2e4cbc099e7bab49bd01380aa43a",
+      "hia_native_admission_io.py": "0fd10458b236c0732a5ff797bf1d1696b81ff5e45900c7006a38c244192d7f67",
+      "hia_native_helpers.py": "6c5d106eddac5a703b8e1ad68e93449c564a964767902d58b22c19233e9eba15",
+      "hia_opcodes.py": "89b65445d62f2b2c1476a8b70bb7dddf432aedba9bc021793c66cdcb5e705a75",
+      "hia_producer_scope_state.py": "43e5a2a38bf8f812a9947ab226bb88357b35df3f9d3761ca07f2a8bf827e96f9",
+      "hia_program.py": "8a5a96e0c9611c7b05f51d694466878dc66b37a367e74ecbc7d3e611833d1500",
+      "hia_program_aarch64_direct.py": "2c6268c7f54c9b966eedf45b48ae2e83df73b89e94ee4c73715d8a58a15bde9e",
+      "hia_program_composite.py": "937e76e8c77622120cb0851a1535198e04e28eb91dbb9d53a0650dc073d50a8c",
+      "hia_program_shape_native.py": "65931e7865e007a0785be2cfaf009a75f046f794482d14f77b19f017bea77feb",
+      "hia_scalar_helper_module_frontend_native.py": "3693d597006e122c011aaf7d038b8b7be7255a771dcdd784a8a2102edd2e17f4",
+      "hia_scalar_module_object_native.py": "f99dda3a5b4c0a9f62f5e8ff6a4db254a97a844f6b855c89afcad1a7e395d39a",
+      "hia_schema.py": "5fcd97ac08de8ab618f047a47388e15c543c0ec7ac109cb9666eedae670e067d",
+      "hia_sha256_native.py": "0f7fd574dfcc886e559c594eccb8f2aec163154a3c61080aabe9a93332a02013",
+      "hia_sha256_stream_native.py": "95557ec0f9fb9d027290213d9b7e269a4feef7c2f5c8e90348e83db5b060b2ab",
+      "hia_source_map.py": "2b44c4a124289d7bc8f6bf1c6107b4515680a8361a4f11c5dfdd06f3f4997ddd",
+      "hia_task_helpers_native.py": "9dc0223190e45f08f93eb01c914eed3e73d2c4d2fb2a79f4efde1b19b72f9da7",
+      "hia_worker_artifact_bundle.py": "614108bb085405e266d2df3dbd097b1f92101c48b3966dc1053f383bf4131440",
+      "hia_worker_bundle.py": "a32cee8164ac6b3cd9062fa6e637a37dcb3a34e11b0047015c3d6af3098384dc",
+      "hia_worker_scheduling_bundle.py": "112e10ed38deb987743103e5e6d2807df6a4db6b84009b0406fe9cd97890db3c",
+      "object_structure.py": "4fb0b3d962e4b7f6ba508257bf605f4403d402e4f3d7e05cffa084b91651f5a8",
+      "object_symbols.py": "aff81d724d08ed4a8c3189e3370f75e234daa010ec9e9855aedc1019d55a693f"
+    },
+    "stock_default_exports": [
+      "f32",
+      "f66",
+      "f67",
+      "f92",
+      "f96",
+      "f97",
+      "f98",
+      "f99"
+    ],
+    "stock_default_object_sha256": "4f790b588f03aa42b2ce73160318dbcc0a703adb7d8c952ef03d23ed8faa131d",
+    "stock_default_original_f0_export": false,
+    "stock_selected_exports": [
+      "f0",
+      "f32",
+      "f66",
+      "f67",
+      "f92",
+      "f96",
+      "f97",
+      "f98",
+      "f99"
+    ],
+    "stock_selected_foreign_manifest": [
+      [
+        "f0",
+        1048576
+      ]
+    ],
+    "stock_selected_object_sha256": "2a84ca56277bcda484b4cb25cb512ee88d8caf6f00b525f6f063974eb91f5a24",
+    "stock_selected_profile": "hepta.hia.program.direct-linux-aarch64-borrowed-bytes-main-reference.v1",
+    "types": [
+      "bool",
+      "mutbuf",
+      "readbuf",
+      "u32",
+      "u64",
+      "u8",
+      "usize"
+    ],
+    "unsupported_opcodes": [],
+    "unsupported_types": []
+  },
+  "exact_all_output_workspace_hashes_match_historical": true,
+  "exact_source": {
+    "bad": 0,
+    "extra": 0,
+    "head": "602a667de5125103ae3155b8437ac2fd89a03887",
+    "tracked": 5263,
+    "tree": "962612386ae81e0de91d56c3e659bf860b413adc"
+  },
+  "full_original_cold_gate_replayed_on_arm64": false,
+  "generated_x86_bytes_executed": false,
+  "independent_raw_readback_sha256": "86269b1d1b892a452c18723a417f9aa4251e1a748c3983da97fe85e4e7208a88",
+  "native_arm64_selfhosting": false,
+  "physical_arm64_execution": false,
+  "production": false,
+  "scope": "independent Dot exact #1547 archive source stock Linux AArch64 QEMU guest original compiler x86 output; no generated execution"
+}

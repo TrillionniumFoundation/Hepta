@@ -54,7 +54,7 @@ def main():
     assert avail(mem)>=768<<20 and avail(Path("/proc/meminfo").read_text())>=1<<30 and free>=64<<20
     dev("timeout-present","test","-x","/system/bin/timeout");dev("nice-present","test","-x","/system/bin/nice")
     remote=dev("own-directory","mktemp","-d","/data/local/tmp/hia-resource-v8.XXXXXX").decode().strip()
-    assert re.fullmatch("/data/local/tmp/hia-resource-v8\.[A-Za-z0-9]+",remote) is not None
+    assert re.fullmatch(r"/data/local/tmp/hia-resource-v8\.[A-Za-z0-9]+",remote) is not None
     paths={k:remote+"/"+k for k in files};actual_path=remote+"/actual.bin";success=False
     try:
         for k in files:cmd("push-"+k,"push",str(work/k),paths[k])

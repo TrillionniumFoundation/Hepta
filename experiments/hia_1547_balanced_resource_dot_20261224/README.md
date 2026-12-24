@@ -1,0 +1,22 @@
+# Independent Dot balanced source resource comparison after exact #1547 fresh cold
+     
+This is a separate finite current-source native comparison, corroborating the distinct physical #1544 benchmark. It does not relabel the earlier failed #1531 cold or claim the physical host preflight on Dot. Exact immutable source parent #1547 commit `602a667de5125103ae3155b8437ac2fd89a03887`, tree `962612386ae81e0de91d56c3e659bf860b413adc` (5,263 leaf files independently rehashed before and after), source support `785ccf846a83e1a8dffecdbaca431ba0b2bd7d57a3b6b48a5b258b2067bcaa04`; 2,296 exact source-manifest members including support. Actual original cold #1547 PASS under unchanged 180-second qualification and 3-second cleanup, 11/11 outer and 5,157/5,157 nested checks. Original cold SHA `6d7ecdaa8dbe6bc479d1320fc8d74d4ffaf78e2273bed9b15585ca43762638d7`, nested SHA `f4348a906498e68b452a89091df217d66ef31388192533a5a5c02c8c995f756e`, actual B3 SHA `b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96`. Original `admit_cold_build` succeeded in both parent and isolated child and was rechecked after the comparison.
+
+Exact original 8,559-byte selected descriptor SHA `985e18331e9cbf836fdda4872fc88c7f1dca25077be874b1b85d51509b16e4c8`; incumbent and three pure balanced leaf source bytes retained exact #1544 pins. Independent whole-u64 source interval/leaf proof with exact literals, source capacity and pure ABI, actual fresh B3 compilation only, ordinary GNU ld actual native linking, exact no imports/relocations, sealed actual mapped entire native text before/after. 4,308 actual correctness calls: all 1,070 words and two lengths and five invalid bounds per arm. Every descriptor byte exact. No alternate all-input machine refinement assertion.
+
+|Arm|Native compile ms (one actual observation)|Compile transport wall ms|Link wall ms|Object B|Linked text B|Uniform median CPU ns/call|Mixed median CPU ns/call|
+|---|---:|---:|---:|---:|---:|---:|---:|
+|Incumbent|187.947|336.742|14.128|79,200|78,437|794.63|738.90|
+|Leaf16|186.258|282.231|12.793|86,696|85,930|586.41|550.59|
+|Leaf8|196.222|280.234|9.922|95,344|94,577|577.73|528.58|
+|Leaf4|263.959|366.051|10.856|112,616|111,849|563.21|541.18|
+
+Five paired rotating rounds ×16,384 calls/arm/workload; 655,360 actual timed calls, 0.428607 s all timing including warmup; strict per-run 15-second timing bound, owner completed exit 0/ECHILD cleanup 1.118573 ms within separate 60+3 bound. Both uniform and quarter-invalid workload exact checksums. Paired CPU speedup leaf16/8/4 respectively 1.352/1.390/1.383× uniform and 1.337/1.355/1.395× mixed, 5/5 wins per alternate/workload. This is host ctypes-inclusive CPU and wall on Dot, not isolated CPU cycles, general speed superiority, or the distinct physical #1544 host timing.
+
+Leaf16 gives +9.55% text for much of the improvement. Leaf8/4 grow text by +20.58%/+42.60%; measured one-shot compile delta for leaf16 was slightly negative in this run, which is not a portable compile-speed claim. Leaf8 compile-only incremental break-even roughly 38–39k calls for this observation; leaf4 roughly 328–384k. Lifecycle/proof/search/restore cost remains unpriced, so incumbent stays available; no default selection/adoption.
+
+## Reproduction custody
+
+Use the exact original source-only root and original admitted cold report (with its original nested report and B3 paths intact). `benchmark_dot.py SOURCE_ROOT COLD_REPORT OUTPUT HELPER_ROOT` runs the same logic with only public path-argument parameterization; OUTPUT must not exist. Helper files from exact #1544 commit `16c47c4dd3d527f95836b805979094044343d545`, directory `experiments/hia_1533_balanced_resource_native_20261224`: `generate_balanced.py`, `check_balanced.py`, `benchmark_exact_native_resource.py`. Their original generator and checker Git blob identities `4c8cf8817a9a3813c15e1e961e336633b1616dda`, `976a3e2eba2ecea6224165b4e53a0e05c965884a`; original `exact_link` function imported unchanged. The physical wrapper is not run or claimed; this Dot owner uses a tighter 60+3 bound and distinct timing workload. The published harness only generalizes the path arguments from the actual executed harness (digests in owner summary). The original actual report bytes are unmodified; compact owner receipt summary retains its digest, not raw host paths.
+
+No new source contract, no default/production/installed resource adoption, no changes to original cold evidence or authority.
