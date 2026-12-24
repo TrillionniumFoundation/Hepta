@@ -150,11 +150,13 @@ def emit_arm64_scalar_module_object(program, *, target, native_selection=None):
     native_receipt = {}
     if native_selection is not None:
         from .hia_arm64_scalar_module_native import NativeArm64ScalarModuleSelection
-        _need(type(native_selection) is NativeArm64ScalarModuleSelection,
+        from .hia_arm64_scalar_module_flat_native import NativeArm64ScalarModuleFlatSelection
+        _need(type(native_selection) in (NativeArm64ScalarModuleSelection, NativeArm64ScalarModuleFlatSelection),
               "exact explicit native module development selection required")
         obj, text, symbols, frames, native_receipt = native_selection.emit(checked, functions, target)
-        profile = {**profile, "profile": profile["profile"].replace("-hosted.v1", "-native-development.v1"),
-                   "producer": "native-hia-development"}
+        flat = type(native_selection) is NativeArm64ScalarModuleFlatSelection
+        profile = {**profile, "profile": profile["profile"].replace("-hosted.v1", "-native-flat-development.v1" if flat else "-native-development.v1"),
+                   "producer": "native-hia-flat-development" if flat else "native-hia-development"}
     else:
         code, symbols, frames = bytearray(), [], {}
         for function in functions:
