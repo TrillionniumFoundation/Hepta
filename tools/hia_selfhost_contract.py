@@ -260,6 +260,7 @@ SOURCE_FILES = (
     'tests/fixtures/hia_x64_scaled_affine/affine.hepta',
     'tests/fixtures/hia_x64_scaled_affine/selected.plan.json',
     'tests/test_hia_selected_machine_plan_profiles.py',
+    'tests/test_hia_selected_plan_reference_discovery.py',
     'docs/HIA_SELECTED_MACHINE_PLAN_SOURCE_PROFILES.md',
     'docs/HIA_SELECTED_MACHINE_PLAN_SOURCE_PROFILES.json',
     'tools/generate_hia_selected_machine_plan_profiles.py',

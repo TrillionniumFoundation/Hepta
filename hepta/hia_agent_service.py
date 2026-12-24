@@ -323,7 +323,14 @@ class HIAAgentService:
                 or self._module_object_only() or self._checked_execution()) and installation_manifest() != self.identities:
             reject("E_HIA_IMPLEMENTATION_STALE", "installed selected producer changed before retained replay")
 
-    def __init__(self, state_root, *, artifact_roots=()):
+    def __init__(self, state_root, *, artifact_roots=(), source_plan_discovery=None):
+        # Optional source-tree descriptor only; never an execution/producer
+        # selection, request argument, or environment-driven default.
+        from .hia_selected_machine_plan_profiles import SCHEMA as SOURCE_PLAN_DISCOVERY
+        if source_plan_discovery is not None and (
+                type(source_plan_discovery) is not str or source_plan_discovery != SOURCE_PLAN_DISCOVERY):
+            reject("E_HIA_PROFILE", "unknown source-only plan discovery profile")
+        self.source_plan_discovery = source_plan_discovery
         from .hia_compiler_producer import selected_compiler_producer
         self.producer = selected_compiler_producer()
         from .hia_scalar_call_execution_scope import selected_scalar_call_execution
@@ -827,6 +834,14 @@ class HIAAgentService:
                 _agent_resource_path("docs/HIA_AGENT_TYPED_WORKSPACE_ELF_V1.md").read_bytes(), "discovery")
         from .hia_agent_macro_discovery import macro_policy_guidance
         self.resources["macro_policy"] = self.store.json(macro_policy_guidance(self.identities), "discovery")
+        if self.source_plan_discovery is not None:
+            from .hia_core_api import selected_machine_plan_source_profiles
+            descriptor = selected_machine_plan_source_profiles()
+            exact = (json.dumps(descriptor, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
+            raw = _agent_resource_path("docs/HIA_SELECTED_MACHINE_PLAN_SOURCE_PROFILES.json").read_bytes()
+            if raw != exact:
+                reject("E_HIA_CATALOG_STALE", "source-only machine plan discovery descriptor changed")
+            self.resources["selected_machine_plan_source_profiles"] = self.store.put(raw, "discovery")
         if self.complete_pipeline_source is not None:
             examples = self._examples("hepta.hia.program.v8")
             del examples["assembly"]
@@ -1546,6 +1561,8 @@ class HIAAgentService:
                       self.resources["machine_plan_guide"], self.resources["macro_policy"],
                       self.resources["macro_policy_guide"]],
         }[section]
+        if self.source_plan_discovery is not None and section == "plans":
+            resources.append(self.resources["selected_machine_plan_source_profiles"])
         if self.hosted_scalar is not None and section in {"backend", "examples", "plans"}:
             resources.append(self.resources["hosted_x64_leaf_module_plan_guide" if self._hosted_x64_plan() else "hosted_arm64_object_guide"])
         if section in {"backend", "examples"}:
