@@ -1,0 +1,7 @@
+# HIA-native bounded scalar algebraic alias and zero propagation
+
+Separate #1675 pure scalar domain: same 372 verified Core graph descriptors. Native HIA validates all original ops, builds canonical virtual-value aliases/known zero for total wrapping and bitwise identities (same-value subtraction/XOR, AND/OR identities, known-zero add/sub/multiply/bitwise), constructs reduced descriptor, identifies live result dependencies, applies explicit liveness reuse. Machine emission derives all choices natively; original prior candidates unchanged.
+
+Actual 5,525 native queries,1,343 invalid descriptor refusals,372 complete actual machine all-input UNSAT;12 semantic mutants SAT and not executed,21,204 actual generated ABI checks, exact previous actual output digest. Four independent complete modules under unchanged original mapping limits. Text2,359→2,095B (11.2% smaller), cumulative original7,241→2,095B (71.1% smaller).63 smaller,0 larger,307 byte-identical.
+
+Fresh cumulative timing vs original #1666 and exact previous independent GCC14.2/Rust1.95 reference objects: 258,048,000 actual timed calls on same 48 cases/1,008 paired groups, median speed ratio0.99990 vs original, median latency ratio1.00000 vs C++/0.99962 vs Rust, 22/48 and28/48 case wins vs references, negative outcomes retained. Near parity, no universal performance superiority. Original raw CSV timing rows gzip stored reversibly (raw SHA in BENCHMARK.json). No general text parser/default/installed/production or unrestricted safety claim.

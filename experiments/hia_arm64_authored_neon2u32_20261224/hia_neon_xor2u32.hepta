@@ -1,0 +1,19 @@
+hia-asm.v1 hepta.hia.program.v8 hia_neon_xor2u32_core
+exports(hia_neon_xor2u32)
+fn hia_neon_xor2u32(a:u64,b:u64) -> (u64) effects(trap) entry(entry)
+block entry(a:u64,b:u64)
+  k:u64 = const() {"value":32}
+  al:u32 = int.cast(a) {"mode":"wrap"}
+  ah64:u64 = int.shr.checked(a,k)
+  ah:u32 = int.cast(ah64) {"mode":"wrap"}
+  bl:u32 = int.cast(b) {"mode":"wrap"}
+  bh64:u64 = int.shr.checked(b,k)
+  bh:u32 = int.cast(bh64) {"mode":"wrap"}
+  l:u32 = bit.xor(al,bl)
+  h:u32 = bit.xor(ah,bh)
+  lo:u64 = int.cast(l) {"mode":"wrap"}
+  hi:u64 = int.cast(h) {"mode":"wrap"}
+  upper:u64 = int.shl.checked(hi,k)
+  r:u64 = bit.or(lo,upper)
+  ret(r)
+end
