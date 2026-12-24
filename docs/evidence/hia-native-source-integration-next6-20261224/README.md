@@ -1,0 +1,3 @@
+# Native HIA source convergence next 6
+
+Exact parent inventory #1839. Six latest independent experiment chains and all172 exact input path modes/blobs verified. Original full make source PASS with 764 standalone HIA sources and4921 support members. Includes bounded conditional raw/native, Microsoft x64 register/frame, ABI selector v2, held-out macro cost optimization negative receipt, and static A64 literal source/VM proofs. Previous 260 derived replay is recorded at exact #1826; not claimed new here. No installed, ordinary default, actual native physical A64 or Windows OS qualification. No historical failure or refusal overwritten.
