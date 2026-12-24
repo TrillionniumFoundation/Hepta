@@ -1,0 +1,13 @@
+# Matched native HIA Microsoft x64 ABI full-stack / dense / spill actual benchmark
+
+Exact previously qualified native machine artifacts, no HIA recompilation during benchmark: #1866 Microsoft full-stack c40079d5edacedf942f5729e480fc441ea0fb0bc, #1873 dense 9bb5dd6fcb290b2969354ec707772cb919b5fcbf, #1892 spill d5cd0beb52431d2cd0f6c9bf084a5e658ce3fc6e. Original Microsoft full-stack common55 exact machine body also verified; additional two-source graphs only in common57 group. Same ordinary Core/source/algorithm and exact previous native COFF, static PE and diagnostic ELF machine body bytes, native mapping identity before/after. Single pinned local Dot Linux x86-64 CPU8 process, affinity restored. Timing harness compiled ordinary C solely for identical Microsoft x64 indirect call boundary (ms_abi), not HIA target compiler. No actual Windows OS, Windows loader or unwind execution, no independent LAN host claim.
+
+Same prior ABI 512 input tuples per source and arm, fresh actual nonvolatile8 GPR/XMM6–15/SP+alignment/shadow+stack-argument guard/MXCSR/x87CW/DF observer, full independent numeric and every canary readback. 256*512 calls/sample, same warm-up, twelve rounds per graph with six order permutations each twice and randomized graph order. Primary CLOCK_THREAD_CPUTIME_ID, wall CLOCK_MONOTONIC_RAW retained. Two independent complete actual runs: 537,919,488 timed calls, 175,104 fresh full Microsoft ABI calls, 4,104 timed samples—all retained. Exact repeated correctness/canary digest, timing independently measured.
+
+Actual aggregate paired CPU median ratios, higher means first slower:
+- all57 full/spill1.535x and1.575x, dense/spill1.491x and1.549x, 12/12 aggregate rounds and every57 graph CPU median favor spill in both runs.
+- full/dense1.033x and1.013x;19 and17 per-graph median CPU losses respectively, all retained.
+- original55 subset full/spill1.525x and1.553x; dense/spill1.475x and1.538x.
+Local selected-source comparison only; no generalized speed/production/default, different ISA, Rust/C++ or actual Windows comparison. Old no-spill refusals remain and no fallback.
+
+Actual report SHA256 0a3e33ba72d2c7c63dd1aaf51051b2be9abb1f7d07e5d5a59068c451725dfc25 and6c0e55204ff0687cb4f696b5a402bd3add3197ed034ef79a08fc31a5c2d42347. Reproduce bench.py with output, #1866 Microsoft stack directory, #1873 dense directory, #1892 output, original Microsoft55 full stack directory, exact original Microsoft ABI observer directory. Repeat output-repeat. Run readback.py with four preceding source dirs, pack.py. Compact dictionary preserves every actual canary state and return per arm and exact input corpus and complete timing samples. No filtered samples.

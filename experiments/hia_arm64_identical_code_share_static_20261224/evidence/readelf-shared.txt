@@ -1,0 +1,83 @@
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              REL (Relocatable file)
+  Machine:                           AArch64
+  Version:                           0x1
+  Entry point address:               0x0
+  Start of program headers:          0 (bytes into file)
+  Start of section headers:          1976 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           0 (bytes)
+  Number of program headers:         0
+  Size of section headers:           64 (bytes)
+  Number of section headers:         7
+  Section header string table index: 5
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        0000000000000000 000040 000024 00  AX  0   0 16
+  [ 2] .rela.text        RELA            0000000000000000 000068 000000 18      3   1  8
+  [ 3] .symtab           SYMTAB          0000000000000000 000068 000408 18      4   3  8
+  [ 4] .strtab           STRTAB          0000000000000000 000470 00030a 00      0   0  1
+  [ 5] .shstrtab         STRTAB          0000000000000000 00077a 00003c 00      0   0  1
+  [ 6] .note.GNU-stack   PROGBITS        0000000000000000 0007b6 000000 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), p (processor specific)
+
+There are no relocations in this file.
+
+Symbol table '.symtab' contains 43 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND
+     1: 0000000000000000     0 SECTION LOCAL  DEFAULT    1 .text
+     2: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT    1 $x
+     3: 0000000000000018     4 FUNC    GLOBAL DEFAULT    1 alias_and_self_0
+     4: 0000000000000008     8 FUNC    GLOBAL DEFAULT    1 alias_and_self_1
+     5: 0000000000000000     8 FUNC    GLOBAL DEFAULT    1 alias_and_self_2
+     6: 000000000000001c     8 FUNC    GLOBAL DEFAULT    1 alias_and_self_3
+     7: 0000000000000000     8 FUNC    GLOBAL DEFAULT    1 alias_chain_direct_ret
+     8: 000000000000001c     8 FUNC    GLOBAL DEFAULT    1 alias_chain_eq_ref
+     9: 000000000000001c     8 FUNC    GLOBAL DEFAULT    1 alias_chain_nested_select
+    10: 0000000000000000     8 FUNC    GLOBAL DEFAULT    1 alias_chain_same_arm_ref
+    11: 000000000000001c     8 FUNC    GLOBAL DEFAULT    1 alias_chain_signed_same_zero
+    12: 0000000000000000     8 FUNC    GLOBAL DEFAULT    1 alias_chain_two_rules
+    13: 0000000000000010     8 FUNC    GLOBAL DEFAULT    1 alias_chain_zero_arm
+    14: 0000000000000018     4 FUNC    GLOBAL DEFAULT    1 alias_chain_zero_ref
+    15: 0000000000000008     8 FUNC    GLOBAL DEFAULT    1 alias_lt_s_self_0
+    16: 0000000000000000     8 FUNC    GLOBAL DEFAULT    1 alias_lt_s_self_1
+    17: 000000000000001c     8 FUNC    GLOBAL DEFAULT    1 alias_lt_s_self_2
+    18: 0000000000000018     4 FUNC    GLOBAL DEFAULT    1 alias_lt_s_self_3
+    19: 0000000000000000     8 FUNC    GLOBAL DEFAULT    1 alias_lt_u_self_0
+    20: 000000000000001c     8 FUNC    GLOBAL DEFAULT    1 alias_lt_u_self_1
+    21: 0000000000000018     4 FUNC    GLOBAL DEFAULT    1 alias_lt_u_self_2
+    22: 0000000000000008     8 FUNC    GLOBAL DEFAULT    1 alias_lt_u_self_3
+    23: 0000000000000018     4 FUNC    GLOBAL DEFAULT    1 alias_or_self_0
+    24: 0000000000000008     8 FUNC    GLOBAL DEFAULT    1 alias_or_self_1
+    25: 0000000000000000     8 FUNC    GLOBAL DEFAULT    1 alias_or_self_2
+    26: 000000000000001c     8 FUNC    GLOBAL DEFAULT    1 alias_or_self_3
+    27: 0000000000000000     8 FUNC    GLOBAL DEFAULT    1 alias_select_s_same_0
+    28: 000000000000001c     8 FUNC    GLOBAL DEFAULT    1 alias_select_s_same_1
+    29: 0000000000000018     4 FUNC    GLOBAL DEFAULT    1 alias_select_s_same_2
+    30: 0000000000000008     8 FUNC    GLOBAL DEFAULT    1 alias_select_s_same_3
+    31: 0000000000000000     8 FUNC    GLOBAL DEFAULT    1 alias_select_u_same_0
+    32: 000000000000001c     8 FUNC    GLOBAL DEFAULT    1 alias_select_u_same_1
+    33: 0000000000000018     4 FUNC    GLOBAL DEFAULT    1 alias_select_u_same_2
+    34: 0000000000000008     8 FUNC    GLOBAL DEFAULT    1 alias_select_u_same_3
+    35: 0000000000000010     8 FUNC    GLOBAL DEFAULT    1 alias_sub_self_0
+    36: 0000000000000010     8 FUNC    GLOBAL DEFAULT    1 alias_sub_self_1
+    37: 0000000000000010     8 FUNC    GLOBAL DEFAULT    1 alias_sub_self_2
+    38: 0000000000000010     8 FUNC    GLOBAL DEFAULT    1 alias_sub_self_3
+    39: 0000000000000010     8 FUNC    GLOBAL DEFAULT    1 alias_xor_self_0
+    40: 0000000000000010     8 FUNC    GLOBAL DEFAULT    1 alias_xor_self_1
+    41: 0000000000000010     8 FUNC    GLOBAL DEFAULT    1 alias_xor_self_2
+    42: 0000000000000010     8 FUNC    GLOBAL DEFAULT    1 alias_xor_self_3

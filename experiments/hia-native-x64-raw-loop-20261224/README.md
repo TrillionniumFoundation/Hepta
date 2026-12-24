@@ -1,0 +1,9 @@
+# Detached native raw bounded loop frontend
+
+This finite canonical source grammar accepts the existing ordinary three-block cyclic HIA loop with a bounded counter mask of 0, 1, 3, 7, 15 or 31 and six recurrence operations. The native HIA DFA consumes raw bytes in honest sequential replay and exposes the packed recurrence/mask descriptor. This is not a general-purpose lexer, parser, loop optimizer, or change to the ordinary source route.
+
+Two repeated identical successful reports include 36 exact ordinary source/Core fixtures, 695 states and 702 transitions; 121,557 native byte transitions, 72 finish calls, 360 altered-source refusals and 12 valid stock programs deliberately outside the finite profile per run. Native source-derived descriptor-to-machine output matches the prior loop packet exactly, with 72 fresh whole-body SMT UNSAT obligations, and 9,216 full ABI checks per target per run. The same previously qualified ELF mappings are executed after byte equality (Linux SysV and Linux Microsoft ABI diagnostic); no new container, Windows host or ordinary dispatch claim.
+
+The first local harness run failed when populating the eight-element Microsoft observer argument array with six entries after completed SysV observations. Only the host harness padding count was corrected; the parser, original target planner and verifier were not changed. The two complete reports have the identical SHA256 `8e42f584326304d9e92b9e209ad4399aa0688ae00fb6b0cca343677bd8b397b4`.
+
+Reproduction: reconstruct the objects and observers in sibling `hia-native-x64-bounded-loop-20261224` following that packet's README, expand its gzip fixtures/report, run `author.py <repo> <this-dir>`, link parser.o to parser.so, then `qualify.py <repo> <this-dir> <prior-dir>` with z3-solver. All native transitions are the HIA-authored DFA. Host Python only relays bytes and independently checks results.
