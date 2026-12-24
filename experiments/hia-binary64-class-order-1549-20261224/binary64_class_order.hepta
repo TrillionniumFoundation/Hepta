@@ -1,0 +1,59 @@
+hia-asm.v1 hepta.hia.program.v8 binary64_class_order
+exports(binary64_classify,binary64_partial_order)
+fn binary64_classify(bits:u64) -> (u32) effects() entry(start)
+block start(bits:u64)
+  exp_mask:u64 = const() {"value":9218868437227405312}
+  frac_mask:u64 = const() {"value":4503599627370495}
+  zero_bits:u64 = const() {"value":0}
+  exp:u64 = bit.and(bits,exp_mask)
+  frac:u64 = bit.and(bits,frac_mask)
+  low_exp:bool = compare.eq(exp,zero_bits)
+  all_exp:bool = compare.eq(exp,exp_mask)
+  no_frac:bool = compare.eq(frac,zero_bits)
+  zero_class:u32 = const() {"value":0}
+  subnormal_class:u32 = const() {"value":1}
+  normal_class:u32 = const() {"value":2}
+  infinite_class:u32 = const() {"value":3}
+  nan_class:u32 = const() {"value":4}
+  low_class:u32 = select(no_frac,zero_class,subnormal_class)
+  high_class:u32 = select(no_frac,infinite_class,nan_class)
+  finite_class:u32 = select(low_exp,low_class,normal_class)
+  result:u32 = select(all_exp,high_class,finite_class)
+  ret(result)
+end
+fn binary64_partial_order(left:u64,right:u64) -> (u32) effects() entry(start)
+block start(left:u64,right:u64)
+  sign_mask:u64 = const() {"value":9223372036854775808}
+  magnitude_mask:u64 = const() {"value":9223372036854775807}
+  infinity:u64 = const() {"value":9218868437227405312}
+  zero_bits:u64 = const() {"value":0}
+  left_mag:u64 = bit.and(left,magnitude_mask)
+  right_mag:u64 = bit.and(right,magnitude_mask)
+  left_nan:bool = compare.gt(left_mag,infinity)
+  right_nan:bool = compare.gt(right_mag,infinity)
+  unordered:bool = bool.or(left_nan,right_nan)
+  left_zero:bool = compare.eq(left_mag,zero_bits)
+  right_zero:bool = compare.eq(right_mag,zero_bits)
+  both_zero:bool = bool.and(left_zero,right_zero)
+  same_bits:bool = compare.eq(left,right)
+  equal:bool = bool.or(same_bits,both_zero)
+  left_sign_bits:u64 = bit.and(left,sign_mask)
+  right_sign_bits:u64 = bit.and(right,sign_mask)
+  left_negative:bool = compare.ne(left_sign_bits,zero_bits)
+  right_negative:bool = compare.ne(right_sign_bits,zero_bits)
+  left_neg_key:u64 = bit.not(left)
+  right_neg_key:u64 = bit.not(right)
+  left_pos_key:u64 = bit.xor(left,sign_mask)
+  right_pos_key:u64 = bit.xor(right,sign_mask)
+  left_key:u64 = select(left_negative,left_neg_key,left_pos_key)
+  right_key:u64 = select(right_negative,right_neg_key,right_pos_key)
+  less:bool = compare.lt(left_key,right_key)
+  less_code:u32 = const() {"value":0}
+  equal_code:u32 = const() {"value":1}
+  greater_code:u32 = const() {"value":2}
+  unordered_code:u32 = const() {"value":3}
+  ordered_non_equal:u32 = select(less,less_code,greater_code)
+  ordered_result:u32 = select(equal,equal_code,ordered_non_equal)
+  result:u32 = select(unordered,unordered_code,ordered_result)
+  ret(result)
+end

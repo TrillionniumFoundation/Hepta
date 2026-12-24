@@ -1,0 +1,79 @@
+hia-asm.v1 hepta.hia.program.v8 binary64_rne_i64
+exports(binary64_rne_i64_status,binary64_rne_i64_value)
+fn round_pair(bits:u64) -> (u32,i64) effects(trap) entry(start)
+block start(bits:u64)
+  zero:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  frac_mask:u64 = const() {"value":4503599627370495}
+  hidden:u64 = const() {"value":4503599627370496}
+  sign_mask:u64 = const() {"value":9223372036854775808}
+  exponent_mask:u64 = const() {"value":2047}
+  exponent_shift:u64 = const() {"value":52}
+  right_min:u64 = const() {"value":1022}
+  integer_min:u64 = const() {"value":1075}
+  large_max:u64 = const() {"value":1086}
+  positive_limit:u64 = const() {"value":9223372036854775807}
+  negative_limit:u64 = const() {"value":9223372036854775808}
+  exp_raw:u64 = int.shr.checked(bits,exponent_shift)
+  exp:u64 = bit.and(exp_raw,exponent_mask)
+  frac:u64 = bit.and(bits,frac_mask)
+  sign_raw:u64 = bit.and(bits,sign_mask)
+  negative:bool = compare.ne(sign_raw,zero)
+  sig:u64 = bit.or(frac,hidden)
+  has_fraction:bool = compare.ne(frac,zero)
+  special:bool = compare.eq(exp,exponent_mask)
+  right_above_min:bool = compare.ge(exp,right_min)
+  right_below_max:bool = compare.lt(exp,integer_min)
+  right_domain:bool = bool.and(right_above_min,right_below_max)
+  right_unclamped:u64 = int.sub.wrap(integer_min,exp)
+  right_count:u64 = select(right_domain,right_unclamped,one)
+  q:u64 = int.shr.checked(sig,right_count)
+  unit:u64 = int.shl.checked(one,right_count)
+  rem_mask:u64 = int.sub.wrap(unit,one)
+  rem:u64 = bit.and(sig,rem_mask)
+  half_count:u64 = int.sub.wrap(right_count,one)
+  half:u64 = int.shl.checked(one,half_count)
+  above_half:bool = compare.gt(rem,half)
+  at_half:bool = compare.eq(rem,half)
+  q_bit:u64 = bit.and(q,one)
+  odd:bool = compare.ne(q_bit,zero)
+  tie_odd:bool = bool.and(at_half,odd)
+  increment:bool = bool.or(above_half,tie_odd)
+  extra:u64 = select(increment,one,zero)
+  rounded:u64 = int.add.wrap(q,extra)
+  smaller_mag:u64 = select(right_domain,rounded,zero)
+  left_above_min:bool = compare.ge(exp,integer_min)
+  left_below_max:bool = compare.le(exp,large_max)
+  left_domain:bool = bool.and(left_above_min,left_below_max)
+  left_unclamped:u64 = int.sub.wrap(exp,integer_min)
+  left_count:u64 = select(left_domain,left_unclamped,zero)
+  larger_mag:u64 = int.shl.checked(sig,left_count)
+  mag:u64 = select(left_domain,larger_mag,smaller_mag)
+  max_mag:u64 = select(negative,negative_limit,positive_limit)
+  too_large_exp:bool = compare.gt(exp,large_max)
+  too_large_mag:bool = compare.gt(mag,max_mag)
+  out_of_range:bool = bool.or(too_large_exp,too_large_mag)
+  ok_code:u32 = const() {"value":0}
+  nan_code:u32 = const() {"value":1}
+  infinity_code:u32 = const() {"value":2}
+  range_code:u32 = const() {"value":3}
+  finite_status:u32 = select(out_of_range,range_code,ok_code)
+  special_status:u32 = select(has_fraction,nan_code,infinity_code)
+  status:u32 = select(special,special_status,finite_status)
+  nonok:bool = compare.ne(status,ok_code)
+  negated:u64 = int.sub.wrap(zero,mag)
+  signed_bits:u64 = select(negative,negated,mag)
+  result_bits:u64 = select(nonok,zero,signed_bits)
+  result:i64 = int.cast(result_bits) {"mode":"wrap"}
+  ret(status,result)
+end
+fn binary64_rne_i64_status(bits:u64) -> (u32) effects(trap) entry(start)
+block start(bits:u64)
+  status:u32,value:i64 = call(bits) {"function":"round_pair"}
+  ret(status)
+end
+fn binary64_rne_i64_value(bits:u64) -> (i64) effects(trap) entry(start)
+block start(bits:u64)
+  status:u32,value:i64 = call(bits) {"function":"round_pair"}
+  ret(value)
+end
