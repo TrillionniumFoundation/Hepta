@@ -108,6 +108,52 @@ class LanguageRegistryTests(unittest.TestCase):
         self.assertEqual(expected, sha256(json.dumps(value,sort_keys=True,
             separators=(",",":"),allow_nan=False).encode()).hexdigest())
 
+    def test_assembly_attribute_node_limit_matches_the_actual_preflight_boundary(self):
+        from hepta import hia_agent_assembly as assembly
+
+        def source(version, value_nodes):
+            # The root object, scalar value and array are three nodes. Object
+            # keys are not nodes. An extra attribute is intentionally invalid
+            # Core: falling through to Core refusal proves syntax admitted it
+            # without confusing syntax-budget admission with semantic validity.
+            attributes = json.dumps({"value": 1, "extra": [0] * (value_nodes - 3)},
+                                    separators=(",", ":"))
+            return (f"hia-asm.v{version} hepta.hia.program.v9 budget\n"
+                    "fn value() -> (u8) effects() entry(start)\n"
+                    "block start()\n"
+                    f"answer:u8 = const() {attributes}\nret(answer)\nend\n")
+
+        limit = assembly.MAX_ATTRIBUTE_NODES
+        self.assertEqual(limit, 2048)
+        with patch("subprocess.Popen", side_effect=AssertionError("discovery launched a process")):
+            grammar = assembly.assembly_language_profile()
+            self.assertEqual(grammar["syntax_limits"]["attribute_nodes"], limit)
+            self.assertEqual(language_registry()["grammar"], grammar)
+            self.assertEqual(agent_capabilities()["language_registry"]["grammar"], grammar)
+            self.assertIn('"attribute_nodes": 2048', render_language_reference())
+        for version in (1, 2):
+            for count in (limit - 1, limit, limit + 1):
+                with self.subTest(version=version, count=count):
+                    result = assembly.diagnose_assembly(source(version, count))
+                    self.assertFalse(result["accepted"])
+                    self.assertFalse(result["native_artifact_created"])
+                    self.assertFalse(result["deployment_authority"])
+                    diagnostic = result["diagnostic"]
+                    self.assertEqual(diagnostic["phase"],
+                                     "core_verification" if count <= limit else "syntax")
+                    self.assertEqual(diagnostic["code"],
+                                     "E_HIA_FORMAT" if count <= limit else "E_HIA_ASSEMBLY")
+                    if count > limit:
+                        self.assertIn("attributes require bounded strict JSON", diagnostic["message"])
+
+        # A live declaration must follow the same actual bound if the hosted
+        # profile is deliberately changed, rather than restating a stale literal.
+        with patch.object(assembly, "MAX_ATTRIBUTE_NODES", limit - 1):
+            self.assertEqual(language_registry()["grammar"]["syntax_limits"]["attribute_nodes"], limit - 1)
+            diagnostic = assembly.diagnose_assembly(source(2, limit))["diagnostic"]
+            self.assertEqual(diagnostic["phase"], "syntax")
+            self.assertIn("attributes require bounded strict JSON", diagnostic["message"])
+
     def test_mcp_projection_preserves_all_application_contracts(self):
         current, digest = catalog()
         projected = mcp_schema_projection()

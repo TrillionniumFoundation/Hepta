@@ -643,9 +643,12 @@ class _CoreArm64ObjectOwnerBinding:
         self._json_intake = None
         self.check()
 
-    def check(self):
+    def _check_thread_owner(self):
         if self.owner != (os.getpid(), threading.get_ident()) or _SCOPE_OWNER != self.owner:
             raise ValueError("native Core ARM64 composition belongs to its original process and thread")
+
+    def check(self):
+        self._check_thread_owner()
         if (_ACTIVE is not None or _ARM64_OBJECT_BINDING is not None
                 or _manifest_environment()):
             raise ValueError("native Core ARM64 composition cannot mix helper or ambient selections")
@@ -667,8 +670,13 @@ class _CoreArm64ObjectOwnerBinding:
         return _CoreAdmissionCheckpoint(self, self._admission_sequence)
 
     def admit_core(self, raw):
-        # Invalidate any earlier observation before checking or invoking this
-        # input. A failed entry can never leave the previous success current.
+        # A rejected foreign thread or expired binding must not invalidate
+        # the current owner's receipt. Only the active binding may begin a call.
+        self._check_thread_owner()
+        if _CORE_ARM64_BINDING is not self:
+            raise ValueError("native Core ARM64 admission belongs to its active owner binding")
+        # Preserve the original rule for admitted callers: even failed
+        # input or file/selection checks invalidate the previous success.
         self._last_admission = None
         self._admission_sequence += 1
         self.check()

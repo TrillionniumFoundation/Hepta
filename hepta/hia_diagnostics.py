@@ -22,15 +22,20 @@ def _line_span(raw, line):
     """A known syntax line is a line span, never a guessed token location."""
     if type(raw) is not bytes or type(line) is not int or line < 1:
         return None
-    lines = raw.splitlines(keepends=True)
+    # Physical rows in the assembly parser are separated by LF only.
+    # Keep the empty final row, and remove just the CR in a real CRLF pair.
+    # An invalid lone CR must not change the row number or byte offset.
+    lines = raw.split(b"\n")
     if line > len(lines):
         return None
-    body = lines[line - 1].rstrip(b"\r\n")
+    body = lines[line - 1]
+    if line < len(lines):
+        body = body.removesuffix(b"\r")
     try:
         text = body.decode("utf-8")
     except UnicodeError:
         return None
-    start = sum(len(value) for value in lines[:line - 1])
+    start = sum(len(value) + 1 for value in lines[:line - 1])
     return {"kind": "source_line", "line": line, "column": 1,
             "end_line": line, "end_column": len(text) + 1,
             "byte_start": start, "byte_end": start + len(body)}

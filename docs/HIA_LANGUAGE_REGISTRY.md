@@ -34,7 +34,7 @@ The additive capability_layers declaration separates public source syntax, compi
 | source_map_api | "hepta.hia_agent_assembly.assemble_program_with_map" |
 | surface_rule_scope | "lexical recognizers; parser state and Core admission remain mandatory" |
 | surface_rules | {"block": "block\\s+([A-Za-z_][A-Za-z_0-9]{0,127})\\(([^()]*)\\)", "branch": "branch\\s+([A-Za-z_][A-Za-z_0-9]{0,127})\\s+([A-Za-z_][A-Za-z_0-9]{0,127})\\(([^()]*)\\)\\s+([A-Za-z_][A-Za-z_0-9]{0,127})\\(([^()]*)\\)", "function": "fn\\s+([A-Za-z_][A-Za-z_0-9]{0,127})\\(([^()]*)\\)\\s*->\\s*\\(([^()]*)\\)\\s+effects\\(([^()]*)\\)\\s+entry\\(([A-Za-z_][A-Za-z_0-9]{0,127})\\)(?:\\s+return_loans\\(([^()]*)\\))?", "header": "(?:hia\\-asm\\.v1\|hia\\-asm\\.v2)\\s+(\\S+)\\s+([A-Za-z_][A-Za-z_0-9]{0,127})", "instruction": "([^=]+)\\s*=\\s*([A-Za-z_][A-Za-z_0-9.]{0,127})\\(([^()]*)\\)(?:\\s+(.*))?", "jump": "jump\\s+([A-Za-z_][A-Za-z_0-9]{0,127})\\(([^()]*)\\)", "return": "ret\\(([^()]*)\\)", "trap": "trap\\s+([A-Za-z_][A-Za-z_0-9]{0,127})", "v2_call": "([^=]+)\\s*=\\s*call\\s+([A-Za-z_][A-Za-z_0-9]{0,127})\\(([^()]*)\\)", "v2_const": "([^=]+)\\s*=\\s*const\\s+(-?[0-9]+\|true\|false\|null)"} |
-| syntax_limits | {"attribute_depth": 16, "blocks": 4096, "functions": 256, "line_bytes": 16384, "lines": 16384, "list_items": 256, "operations": 16384, "source_bytes": 1048576} |
+| syntax_limits | {"attribute_depth": 16, "attribute_nodes": 2048, "blocks": 4096, "functions": 256, "line_bytes": 16384, "lines": 16384, "list_items": 256, "operations": 16384, "source_bytes": 1048576} |
 | v1_grammar_preserved | true |
 | v2_conveniences | ["hash comments outside strings", "entry block (*)", "typed const literal", "typed call callee(arguments)"] |
 

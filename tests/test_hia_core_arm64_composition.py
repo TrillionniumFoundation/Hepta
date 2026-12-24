@@ -6,6 +6,7 @@ live in test_hia_core_arm64_composition_native.
 """
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stderr
 from copy import deepcopy
 from hashlib import sha256
@@ -14,6 +15,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import threading
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -254,14 +256,62 @@ class CoreArm64CompositionSourceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "successful current"):
                 binding.observation(b"{}", helpers._CoreAdmissionCheckpoint(binding, 3))
 
+    def test_foreign_thread_admission_cannot_mutate_arm_owner_state(self):
+        binding = object.__new__(helpers._CoreArm64ObjectOwnerBinding)
+        binding.owner = (os.getpid(), threading.get_ident())
+        binding._last_admission, binding._admission_sequence = b"original", 7
+        with (patch.object(helpers, "_SCOPE_OWNER", binding.owner),
+              patch.object(helpers, "_CORE_ARM64_BINDING", binding),
+              ThreadPoolExecutor(max_workers=1) as pool):
+            with self.assertRaisesRegex(ValueError, "original process and thread"):
+                pool.submit(binding.admit_core, b"foreign").result()
+        self.assertEqual((binding._last_admission, binding._admission_sequence), (b"original", 7))
+
+    def test_expired_scope_admission_cannot_mutate_arm_owner_state(self):
+        binding = object.__new__(helpers._CoreArm64ObjectOwnerBinding)
+        binding.owner = (os.getpid(), threading.get_ident())
+        binding._last_admission, binding._admission_sequence = b"original", 7
+        with (patch.object(helpers, "_SCOPE_OWNER", None),
+              patch.object(helpers, "_CORE_ARM64_BINDING", None)):
+            with self.assertRaisesRegex(ValueError, "original process and thread"):
+                binding.admit_core(b"foreign")
+        self.assertEqual((binding._last_admission, binding._admission_sequence), (b"original", 7))
+
+    def test_other_active_arm_binding_cannot_mutate_original_owner_state(self):
+        binding = object.__new__(helpers._CoreArm64ObjectOwnerBinding)
+        binding.owner = (os.getpid(), threading.get_ident())
+        binding._last_admission, binding._admission_sequence = b"original", 7
+        with (patch.object(helpers, "_SCOPE_OWNER", binding.owner),
+              patch.object(helpers, "_CORE_ARM64_BINDING", object()),
+              patch.object(binding, "check", return_value=None)):
+            # Inert mapped-selection check: the stale entry must stop before even
+            # reaching its input-type check, let alone a native admission call.
+            with self.assertRaisesRegex(ValueError, "active owner binding"):
+                binding.admit_core(None)
+        self.assertEqual((binding._last_admission, binding._admission_sequence), (b"original", 7))
+
+    def test_authorized_arm_selection_failure_invalidates_prior_success(self):
+        binding = object.__new__(helpers._CoreArm64ObjectOwnerBinding)
+        binding.owner = (os.getpid(), threading.get_ident())
+        binding._last_admission, binding._admission_sequence = b"original", 7
+        with (patch.object(helpers, "_SCOPE_OWNER", binding.owner),
+              patch.object(helpers, "_CORE_ARM64_BINDING", binding),
+              patch.object(binding, "check", side_effect=ValueError("changed selected source"))):
+            with self.assertRaisesRegex(ValueError, "changed selected source"):
+                binding.admit_core(b"{}")
+        self.assertEqual((binding._last_admission, binding._admission_sequence), (None, 8))
+
     def test_failed_entry_erases_previous_success_before_returning(self):
         binding = object.__new__(helpers._CoreArm64ObjectOwnerBinding)
+        binding.owner = (os.getpid(), threading.get_ident())
         binding._admission_sequence = 4
         binding._last_admission = canonical(observation())
         rejected = SimpleNamespace(admit=lambda raw: (_ for _ in ()).throw(
             ValueError("synthetic refusal; no native entry")))
         binding.selections = [("core_admission_identity", SimpleNamespace(admission=rejected))]
-        with patch.object(binding, "check", return_value=None):
+        with (patch.object(helpers, "_SCOPE_OWNER", binding.owner),
+              patch.object(helpers, "_CORE_ARM64_BINDING", binding),
+              patch.object(binding, "check", return_value=None)):
             with self.assertRaisesRegex(ValueError, "synthetic refusal"):
                 binding.admit_core(b"{}")
         self.assertIsNone(binding._last_admission)
