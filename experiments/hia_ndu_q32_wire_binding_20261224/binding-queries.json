@@ -1,0 +1,72 @@
+[
+  {
+    "name": "arena_record_extent",
+    "query_sha256": "cddd8934b30a3b21eaa46231d68ab1732982da53f62534b315fac8b47c374cd8",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n () Int)\n(declare-fun base () Int)\n(declare-fun end () Int)\n(declare-fun i () Int)\n(assert\n (>= n 1))\n(assert\n (<= n 8192))\n(assert\n (let ((?x20 (* 56 n)))\n (let ((?x22 (+ 64 ?x20)))\n (= base ?x22))))\n(assert\n (>= end base))\n(assert\n (<= end 1048576))\n(assert\n (>= i 0))\n(assert\n (< i n))\n(assert\n (or (< (+ 64 (* 56 i)) 64) (> (+ (+ 64 (* 56 i)) 56) base)))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 2524264
+  },
+  {
+    "name": "bounded_arena_metadata",
+    "query_sha256": "c9da78e9e749138e57a67d5dceda8b0ef9c271a673ad3f7f6506e33a4c7ab9c2",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n () Int)\n(assert\n (>= n 1))\n(assert\n (<= n 8192))\n(assert\n (let ((?x22 (+ 64 (* 56 n))))\n(> ?x22 1048576)))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 9568852
+  },
+  {
+    "name": "candidate_output_maximum",
+    "query_sha256": "d8c666752a56d59c0b28624caac7917c836ddbef8bf02c1c592c5e06cc318942",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n_events () Int)\n(assert\n (>= n_events 1))\n(assert\n (<= n_events 512))\n(assert\n (or (> (+ 248 (* 80 n_events)) 41208) (< (+ 248 (* 80 n_events)) 328)))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 616419
+  },
+  {
+    "name": "event_record_extent",
+    "query_sha256": "0830a75b4f569603c851755a434297cfda29ce51b2d1c0740981ce35c5bc837e",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n_events () Int)\n(declare-fun j () Int)\n(assert\n (>= n_events 1))\n(assert\n (<= n_events 512))\n(assert\n (>= j 0))\n(assert\n (< j n_events))\n(assert\n (let ((?x43 (+ 248 (* 80 n_events))))\n(or (< (+ 248 (* 80 j)) 248) (> (+ (+ 248 (* 80 j)) 80) ?x43))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 2013585
+  },
+  {
+    "name": "id_padding_extent",
+    "query_sha256": "fa06b1c6998c83125ad0d56c174c762dc7e121689536d8fc948e56230a073181",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun i () Int)\n(assert\n (>= i 0))\n(assert\n (< i 128))\n(assert\n (or (< (+ 8 i) 8) (>= (+ 8 i) 136)))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 728028
+  },
+  {
+    "name": "decoded_digest_byte_extent",
+    "query_sha256": "636c6b71815ec1793032518db207c7ec63d657072b0fe43bce80c9a2466fcc29",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun i () Int)\n(assert\n (>= i 0))\n(assert\n (< i 32))\n(assert\n (or (< (* 2 i) 0) (>= (+ (* 2 i) 1) 64)))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 503979
+  },
+  {
+    "name": "u64_decimal_preflight",
+    "query_sha256": "9d1650b3b9331bae63d9aff860267d2773b6e36d0ac3f6f1920e4b692a28d8d6",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun acc () Int)\n(declare-fun digit () Int)\n(assert\n (>= acc 0))\n(assert\n (<= acc 1844674407370955161))\n(assert\n (>= digit 0))\n(assert\n (<= digit 9))\n(assert\n (let (($x81 (<= digit 5)))\n (let (($x79 (= acc 1844674407370955161)))\n (=> $x79 $x81))))\n(assert\n (let ((?x85 (+ (* acc 10) digit)))\n(> ?x85 18446744073709551615)))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 1504478
+  },
+  {
+    "name": "positive_i64_decimal_preflight",
+    "query_sha256": "94e30c93b095f5a1aa4c465feca7620a8b514207c84f0a3852959eae9b7c92fa",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun acc () Int)\n(declare-fun digit () Int)\n(assert\n (>= acc 0))\n(assert\n (<= acc 922337203685477580))\n(assert\n (>= digit 0))\n(assert\n (<= digit 9))\n(assert\n (let (($x92 (<= digit 7)))\n (let (($x90 (= acc 922337203685477580)))\n (=> $x90 $x92))))\n(assert\n (let ((?x85 (+ (* acc 10) digit)))\n(> ?x85 9223372036854775807)))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 1333619
+  },
+  {
+    "name": "negative_i64_magnitude_preflight",
+    "query_sha256": "545cd0fed25134bfb44e12f57174508b89b77783a0b028080873b4c6fc434d2d",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun acc () Int)\n(declare-fun digit () Int)\n(assert\n (>= acc 0))\n(assert\n (<= acc 922337203685477580))\n(assert\n (>= digit 0))\n(assert\n (<= digit 9))\n(assert\n (let (($x96 (<= digit 8)))\n (let (($x90 (= acc 922337203685477580)))\n (=> $x90 $x96))))\n(assert\n (let ((?x85 (+ (* acc 10) digit)))\n(> ?x85 9223372036854775808)))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 1713332
+  },
+  {
+    "name": "word64_signed_q32_bound",
+    "query_sha256": "4dbc9e12b1cb38724b73bb36f111f104997f358802ba482a9dd3cbd296605ee5",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun i () Int)\n(assert\n (>= i 0))\n(assert\n (< i 18446744073709551616))\n(assert\n (let (($x113 (and (>= (ite (< i 9223372036854775808) i (- i 18446744073709551616)) (- 4294967296000000)) (<= (ite (< i 9223372036854775808) i (- i 18446744073709551616)) 4294967296000000))))\n(let (($x106 (or (<= i 4294967296000000) (>= i 18442449106413551616))))\n(and (distinct $x106 $x113) true))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 4496978
+  }
+]

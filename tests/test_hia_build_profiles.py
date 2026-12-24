@@ -17,7 +17,7 @@ from hepta.hia_core_api import BUILD_BACKENDS, build_core, build_profiles
 from hepta.hia_agent_assembly import HIAAssemblyRejected, assemble_program, render_assembly
 from hepta.hia_opcodes import opcode_catalog, render_opcode_reference
 from hepta.hia_program import verify_program
-from hepta.hia_schema import PRIMITIVE_PROFILES, SCHEMA_V8, schema_registry
+from hepta.hia_schema import PRIMITIVE_PROFILES, SCHEMA_V8, SCHEMA_V9, schema_registry
 from hepta.hia_routes import route_inventory
 from hepta.object_symbols import inspect_object_symbols
 
@@ -289,7 +289,7 @@ class BuildProfileTests(unittest.TestCase):
         row = build_profiles()["complete-pipeline-source-object"]
         self.assertTrue(row["source_export_only"])
         self.assertTrue(row["self_hosted_compiler"])
-        self.assertEqual(row["core_schemas"], [SCHEMA_V8])
+        self.assertEqual(row["core_schemas"], [SCHEMA_V8, SCHEMA_V9])
         self.assertEqual(row["required_api_options"], ["manifest", "manifest_sha256"])
         self.assertEqual(row["required_cli_options"],
                          ["--selfhost-manifest", "--selfhost-manifest-sha256"])

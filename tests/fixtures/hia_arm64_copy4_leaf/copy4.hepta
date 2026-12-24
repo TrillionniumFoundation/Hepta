@@ -1,0 +1,25 @@
+hia-asm.v1 hepta.hia.program.v8 disjoint_copy4_leaf
+fn copy4(src:readbuf,dst:mutbuf,from:usize,into:usize) -> (u32) effects(read,write,trap) entry(entry)
+block entry(src:readbuf,dst:mutbuf,from:usize,into:usize)
+  slen:usize = buffer.len(src)
+  dlen:usize = buffer.len(dst)
+  four:usize = const() {"value":4}
+  s_len:bool = compare.ge(slen,four)
+  d_len:bool = compare.ge(dlen,four)
+  s_rem:usize = int.sub.wrap(slen,four)
+  d_rem:usize = int.sub.wrap(dlen,four)
+  s_idx:bool = compare.le(from,s_rem)
+  d_idx:bool = compare.le(into,d_rem)
+  s_ok:bool = bool.and(s_len,s_idx)
+  d_ok:bool = bool.and(d_len,d_idx)
+  ok:bool = bool.and(s_ok,d_ok)
+  branch ok good(src,dst,from,into) miss(src,dst,from,into)
+block good(s:readbuf,d:mutbuf,si:usize,di:usize)
+  n:usize = const() {"value":4}
+  _ = buffer.copy_range(d,s,di,si,n)
+  r:u32 = const() {"value":0}
+  ret(r)
+block miss(a:readbuf,b:mutbuf,i:usize,j:usize)
+  r2:u32 = const() {"value":256}
+  ret(r2)
+end
