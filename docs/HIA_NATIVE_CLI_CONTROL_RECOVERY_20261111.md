@@ -247,3 +247,36 @@ execution, all retained action-body replacement and final native-only
 release/cleanup remain separate required work. Installed CLI resources have
 the actual local wheel evidence above; that does not qualify the whole runtime.
 Existing code is not removed on the basis of these development results.
+
+## CPython 3.14 isolated color oracle
+
+A fresh exact #1484 original cold then native source-builder qualification
+produced both original native CLI companion images with zero Python compiler
+children in that selected build. The 13 selected original companion/parser
+methods contained two hardcoded color assertion failures inside one method;
+all 471 observed actual native/Python reference comparisons were equal.
+The original focused gate remains FAIL (#1496); no final qualified report,
+installation, or whole CLI claim.
+
+An independent actual CPython 3.14.4 diagnostic then exercised six
+PYTHON_COLORS/NO_COLOR/FORCE_COLOR precedence cases and four original argv
+shapes through both the retained Python reference and the exact actual
+selected HIA companion. It separately observed plain stdlib argparse help.
+Under isolated `-I -S -B`, `sys.flags.ignore_environment` is true and
+PYTHON_COLORS is ignored: PYTHON_COLORS=1 with NO_COLOR=1 has no color,
+and PYTHON_COLORS=0 with FORCE_COLOR=1 has color. In ordinary `-S -B`
+the two cases have the opposite outcomes. The remaining four combinations
+preserve their exact color results in both modes. All 24 actual native /
+reference comparisons were equal in each mode (48 total), and all six
+help-color observations agree with independent plain argparse in each mode.
+
+The test-only correction keeps every original native/reference parity case
+and wrong-manifest no-fallback test. Its explicit ANSI expectation now
+selects the measured ordinary/ignore-environment behavior using
+`sys.flags.ignore_environment`, not just the Python version. A separate
+plain argparse subprocess regression checks both actual modes without
+importing hepta in the child. No native CLI implementation, source-builder
+selection, runtime authority, compiler/profile/deadline or custody gate is
+changed. A fresh matching-source original cold and actual corrected CLI
+suite on the resulting source tree are still required; the previous
+failed focused gate is not relabeled.
