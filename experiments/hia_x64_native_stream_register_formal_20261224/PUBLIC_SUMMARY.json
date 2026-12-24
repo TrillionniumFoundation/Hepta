@@ -1,0 +1,91 @@
+{
+  "actual_abstract_frontier_capacity_proofs": [
+    {
+      "name": "maximum_frontier_17_for_32_binary_ops",
+      "sha256": "aea1e79a8c6e64b89f72ff6ad2d9c63aab5152f60f3b9f9613631a1e7bed4fe8",
+      "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n () Int)\n(declare-fun k () Int)\n(declare-fun count () Int)\n(assert\n (>= n 1))\n(assert\n (<= n 32))\n(assert\n (>= k 0))\n(assert\n (<= k n))\n(assert\n (>= count 0))\n(assert\n (<= count (+ k 2)))\n(assert\n (<= count (+ (- n k) 1)))\n(assert\n (>= count 18))\n(check-sat)\n"
+    },
+    {
+      "name": "reverse_binary_step_growth_at_most_one",
+      "sha256": "14b90c7035766aa315793a6c80898ff4518f7e47ef752cc5f43ac1c615fdfe30",
+      "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun after () Int)\n(declare-fun removed () Int)\n(declare-fun added () Int)\n(declare-fun before () Int)\n(assert\n (>= after 0))\n(assert\n (= removed 1))\n(assert\n (>= added 0))\n(assert\n (<= added 2))\n(assert\n (= before (+ (- after removed) added)))\n(assert\n (> before (+ after 1)))\n(check-sat)\n"
+    },
+    {
+      "name": "dead_row_preserves_frontier",
+      "sha256": "e51f1a5552a4b654b916c2b72fd564075c1c5deae6dae67022a275b4f9229e27",
+      "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun after () Int)\n(declare-fun removed () Int)\n(declare-fun added () Int)\n(declare-fun before () Int)\n(assert\n (>= after 0))\n(assert\n (= removed 0))\n(assert\n (= added 0))\n(assert\n (= before (+ (- after removed) added)))\n(assert\n (and (distinct before after) true))\n(check-sat)\n"
+    },
+    {
+      "name": "a64_18_register_capacity",
+      "sha256": "afa751ed74424f00f5517806d85c6da1b34f84ccb97771130437dcf1426627f2",
+      "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun count () Int)\n(declare-fun prior () Int)\n(declare-fun available () Int)\n(assert\n (>= count 1))\n(assert\n (<= count 17))\n(assert\n (= prior (- count 1)))\n(assert\n (>= available (- 18 prior)))\n(assert\n (<= available 0))\n(check-sat)\n"
+    },
+    {
+      "name": "x64_9_register_sufficient_frontier_8",
+      "sha256": "c061f416ba7442652b348601d53b5bc92fa98a2d1f57cec9cc96f0de0c0c1c92",
+      "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun count () Int)\n(declare-fun prior () Int)\n(declare-fun extra () Int)\n(declare-fun excluded () Int)\n(declare-fun available () Int)\n(assert\n (>= count 1))\n(assert\n (<= count 8))\n(assert\n (= prior (- count 1)))\n(assert\n (>= extra 0))\n(assert\n (<= extra 1))\n(assert\n (<= excluded (+ prior extra)))\n(assert\n (>= available (- 9 excluded)))\n(assert\n (<= available 0))\n(check-sat)\n"
+    }
+  ],
+  "actual_counts": {
+    "accepted": 248274,
+    "explicit_pressure_refusal": 558
+  },
+  "actual_distinct_machine_row_proofs": 4302,
+  "actual_native_row_queries": 1765485,
+  "actual_repeated_raw_sha256": "9e9f6db2e3357c139c69dd1c0551c36827018675b3a23ea928713a99b4b0fde9",
+  "actual_terminal_proofs": [
+    {
+      "hex": "c3",
+      "query_sha256": "7e0be67dc2ebc6841280f4441d9aae365d4fec1a4b107361e3c8b170e0960018",
+      "ret_position": 0
+    },
+    {
+      "hex": "4889c8c3",
+      "query_sha256": "174560bce747573bca616789eec84038f3a0acdbb8263605f08f07f3f4650c53",
+      "ret_position": 1
+    },
+    {
+      "hex": "4889d0c3",
+      "query_sha256": "595222388ddfb85a80e9fdafc27bc8895fdcc0c139e0d33f2b2f6f0aeeeacde6",
+      "ret_position": 2
+    },
+    {
+      "hex": "4889f0c3",
+      "query_sha256": "c8b1305c6dc76e1d83fd9d6d05935cbae20134333494614eaa52f33c1e9ff7b5",
+      "ret_position": 3
+    },
+    {
+      "hex": "4889f8c3",
+      "query_sha256": "812bc4ce839d087776fee2d5d33bad07c17442bb8137dd8356cb586489175527",
+      "ret_position": 4
+    },
+    {
+      "hex": "4c89c0c3",
+      "query_sha256": "133704534eb92f91774c5d4e2d9eff3a6ca45285a2eabcee6089e417ec7aed2f",
+      "ret_position": 5
+    },
+    {
+      "hex": "4c89c8c3",
+      "query_sha256": "ae5e19dd0c190fa319378bf5b7a37d1fe4ed0cc73c4b5ba6c968b4874ea999be",
+      "ret_position": 6
+    },
+    {
+      "hex": "4c89d0c3",
+      "query_sha256": "0523df6c7181214c1338055b2ce5957b0865c505d3be8bab3be9a47644352b53",
+      "ret_position": 7
+    },
+    {
+      "hex": "4c89d8c3",
+      "query_sha256": "1b67618bf4ed7c7dc3cafcc831170d0349439affa45ffdbfc84f83fee470fdb4",
+      "ret_position": 8
+    }
+  ],
+  "actual_total_cases": 248832,
+  "actual_transcript_digest": "f1a9d9011b9df0e52163bc2cc5319ddb7b663a9e1e35f380add96a4b067350c0",
+  "actual_uncompressed_sha256": "9e9f6db2e3357c139c69dd1c0551c36827018675b3a23ea928713a99b4b0fde9",
+  "compressed_sha256": "eb732e207719d03086616d22e9b551af6d5e8a710d6eb8a5421c74095e8a513a",
+  "exact_planner_core_sha256": "a604297709f85608b3d5937aecdc4f1a65f48a1c05e8dc9f4c596885cb4a2fa3",
+  "exact_planner_object_sha256": "b8619b52fcf5f50c3a54a3ab01652f106df89f04f6dd0bd61b36174e53aa433e",
+  "schema": "hepta.audit.native-stream-register-row-formal.v1",
+  "scope": "all 6 ops \u00d79\u00d79 source physical register placements \u00d7512 after-live subsets for a fixed bijective virtual labeling; direct exact decoder and SMT for every distinct actual emitted row, abstract cut-capacity theorem under bounded binary DAG assumptions. No target leaf execution here, no whole planner/general backend/ordinary/default/production proof."
+}
