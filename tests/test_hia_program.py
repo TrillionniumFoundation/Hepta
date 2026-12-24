@@ -305,6 +305,32 @@ class StaticRejectionTests(unittest.TestCase):
 
 
 class CanonicalInputAndCFGTests(unittest.TestCase):
+    def test_each_public_invocation_rechecks_and_decodes_its_own_document(self):
+        from unittest.mock import patch
+        from hepta import hia_program_runtime as runtime
+        checked = verify_program(arithmetic())
+        original_decode = VerifiedProgram.as_dict
+        documents = []
+
+        def capture(program):
+            data = original_decode(program)
+            documents.append(data)
+            return data
+
+        with patch.object(VerifiedProgram, "as_dict", capture), \
+                patch.object(runtime, 'verify_program', wraps=verify_program) as verifier:
+            for args, expected in (([8, 3], 11), ([2, 9], 11)):
+                self.assertEqual(execute_program(checked, "calculate", args)["result"], expected)
+            self.assertEqual(verifier.call_count, 2)
+            self.assertEqual(len(documents), 2)
+            self.assertIsNot(documents[0], documents[1])
+            documents[0]["functions"][0]["blocks"][0]["term"] = ret("absent")
+            with self.assertRaises(HIAProgramRejected) as caught:
+                execute_program(checked, "absent", [8, 3])
+            self.assertEqual(caught.exception.code, "E_HIA_INPUT")
+            self.assertEqual(verifier.call_count, 3)
+            self.assertEqual(len(documents), 3)
+
     def test_each_execution_rechecks_public_receipt_after_caller_replacement(self):
         raw = verify_program(arithmetic()).canonical_bytes
         forged = VerifiedProgram(raw)
