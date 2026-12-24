@@ -165,15 +165,24 @@ def _reject(message, *, line=None, limit=False):
                               line=line)
 
 
-def _source(value):
+def _bounded_source_bytes(value):
+    """Capture the original bytes before text/line admission can refuse them."""
     if type(value) not in (str, bytes):
         _reject("source must be UTF-8 text or bytes")
     if len(value) > MAX_SOURCE_BYTES:
         _reject("source exceeds byte budget", limit=True)
     try:
         raw = value.encode("utf-8") if type(value) is str else value
-        if len(raw) > MAX_SOURCE_BYTES:
-            _reject("source exceeds byte budget", limit=True)
+    except UnicodeError as exc:
+        raise HIAAssemblyRejected("source is not valid UTF-8") from exc
+    if len(raw) > MAX_SOURCE_BYTES:
+        _reject("source exceeds byte budget", limit=True)
+    return raw
+
+
+def _source(value):
+    raw = _bounded_source_bytes(value)
+    try:
         text = raw.decode("utf-8")
     except UnicodeError as exc:
         raise HIAAssemblyRejected("source is not valid UTF-8") from exc
@@ -591,7 +600,7 @@ def assemble_program(source: str | bytes, *, source_name="<memory>") -> Verified
     source_name = _source_name(source_name)
     raw = None
     try:
-        raw, _ = _source(source)
+        raw = _bounded_source_bytes(source)
         document = _parse_assembly_document(raw)
         return _admit_assembly_document(document, raw, source_name=source_name)
     except HIAAssemblyRejected as exc:
@@ -692,7 +701,7 @@ def assemble_program_with_map(source: str | bytes, *, source_name="<memory>"):
     source_name = _source_name(source_name)
     raw, locations = None, []
     try:
-        raw, _ = _source(source)
+        raw = _bounded_source_bytes(source)
         document = _parse_assembly_document(raw, locations=locations)
         checked = _admit_assembly_document(document, raw, locations, source_name=source_name)
     except HIAAssemblyRejected as exc:

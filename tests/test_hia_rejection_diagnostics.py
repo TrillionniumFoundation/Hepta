@@ -113,6 +113,75 @@ def checked_span(test, source, diagnostic, line):
 
 
 class AssemblyRejectionDiagnosticTests(unittest.TestCase):
+    def test_bounded_preflight_refusals_retain_exact_source_identity_and_lf_lines(self):
+        cases = (
+            (b"\x00", None, None),
+            (b"\xff", None, None),
+            (b"# " + b"z" * 16384, 2, b"# " + b"z" * 16384),
+            (b"ret(\ranswer)\r\n", 2, b"ret(\ranswer)"),
+            (b"ret(answer)\r\r\n", 2, b"ret(answer)\r"),
+        )
+        for version in (1, 2):
+            prefix = f"hia-asm.v{version} hepta.hia.program.v9 failed\r\n".encode()
+            for suffix, line, span_bytes in cases:
+                raw = prefix + suffix
+                with self.subTest(version=version, suffix=suffix[:24]):
+                    diagnostic = sdk_diagnostic(raw, "source.hia")
+                    self.assertEqual(diagnostic["source_sha256"], sha256(raw).hexdigest())
+                    self.assertEqual(diagnostic["source_bytes"], len(raw))
+                    self.assertEqual(diagnostic["line"], line)
+                    if line is None:
+                        self.assertIsNone(diagnostic["span"])
+                    else:
+                        span = diagnostic["span"]
+                        self.assertEqual(span["line"], line)
+                        self.assertEqual((span["byte_start"], span["byte_end"]),
+                                         (len(prefix), len(prefix) + len(span_bytes)))
+                        self.assertEqual(raw[span["byte_start"]:span["byte_end"]], span_bytes)
+                        self.assertEqual(span["end_column"], len(span_bytes.decode()) + 1)
+                    for assembler in (assemble_program, assemble_program_with_map):
+                        with self.assertRaises(HIAAssemblyRejected) as caught:
+                            assembler(raw, source_name="source.hia")
+                        self.assertEqual(program_diagnostic(caught.exception), diagnostic)
+                    if b"\xff" not in raw:
+                        self.assertEqual(sdk_diagnostic(raw.decode(), "source.hia"), diagnostic)
+
+    def test_preflight_refusals_are_source_bound_through_check_import_verify_and_build(self):
+        with tempfile.TemporaryDirectory(prefix="hia-preflight-refusal-") as temporary:
+            path = Path(temporary) / "refused.hia"
+            output = Path(temporary) / "never.o"
+            prefix = b"hia-asm.v2 hepta.hia.program.v9 failed\r\n"
+            for suffix in (b"# \xff", b"# \x00", b"ret(\ranswer)\r\n",
+                           b"# " + b"x" * 16384, b"\n" * 16384):
+                raw = prefix + suffix
+                path.write_bytes(raw)
+                expected = sdk_diagnostic(raw, str(path))
+                self.assertEqual(expected["source_sha256"], sha256(raw).hexdigest())
+                self.assertEqual(expected["source_bytes"], len(raw))
+                for action in ("check-assembly", "import-assembly", "verify", "build"):
+                    arguments = [action, str(path)]
+                    if action == "build":
+                        arguments += ["--output", str(output)]
+                    out = io.StringIO()
+                    with redirect_stdout(out):
+                        code = cli._reference_hia_main(arguments)
+                    result = json.loads(out.getvalue())
+                    self.assertEqual(code, 1 if action == "check-assembly" else 2)
+                    actual = (result["diagnostic"] if action == "check-assembly" else
+                              result["diagnostics"][0])
+                    self.assertEqual(actual, expected)
+                    self.assertFalse(output.exists())
+
+    def test_unterminated_eof_line_has_an_exact_zero_length_span(self):
+        raw = (b"hia-asm.v1 hepta.hia.program.v9 failed\r\n"
+               b"fn calculate(x:u8) -> (u8) effects() entry(start)\r\n"
+               b"block start(x:u8)\r\nret(x)\r\n")
+        diagnostic = sdk_diagnostic(raw, "source.hia")
+        self.assertEqual(diagnostic["line"], 5)
+        self.assertEqual(diagnostic["span"], {"kind": "source_line", "line": 5,
+            "column": 1, "end_line": 5, "end_column": 1,
+            "byte_start": len(raw), "byte_end": len(raw)})
+
     def test_cfg_refusals_keep_original_edge_positions_through_hosted_cli(self):
         with tempfile.TemporaryDirectory(prefix="hia-cfg-refusal-") as temporary:
             path = Path(temporary) / "refused.hia"
@@ -483,6 +552,17 @@ class AgentRejectionDiagnosticTests(AgentToolCase):
         self.assertEqual(replay, result)
         self.assertEqual(self.session.read_json(replay["error"]["details_artifact"]), details)
         return result, details, sdk_diagnostic(source, artifact["uri"])
+
+    def test_bounded_preflight_rejection_artifacts_bind_original_mcp_source(self):
+        for version in (1, 2):
+            prefix = f"hia-asm.v{version} hepta.hia.program.v9 failed\r\n".encode()
+            for suffix in (b"# \x00", b"ret(\ranswer)\r\n", b"# " + b"z" * 16384):
+                with self.subTest(version=version, suffix=suffix[:24]):
+                    raw = prefix + suffix
+                    result, details, expected = self.rejected_import(raw, version)
+                    self.assertEqual(result["error"]["code"], expected["code"])
+                    self.assertEqual(details["diagnostic"], expected)
+                    self.assertTrue(details["related_locations"]["complete"])
 
     def test_core_refusal_details_are_readable_and_replayable_for_both_assembly_versions(self):
         for version in (1, 2):

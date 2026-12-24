@@ -149,6 +149,44 @@ class PrivateScopeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "original process and thread"):
             owner.check_state()
 
+    def test_foreign_thread_admission_cannot_mutate_current_owner_state(self):
+        owner = object.__new__(intake.ModuleCoreJsonOwner)
+        owner.owner = (os.getpid(), threading.get_ident())
+        owner._last_admission, owner._admission_sequence = b"original", 7
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            with self.assertRaisesRegex(ValueError, "original process and thread"):
+                pool.submit(owner.admit_core, b"foreign").result()
+        self.assertEqual((owner._last_admission, owner._admission_sequence), (b"original", 7))
+
+    def test_wrong_scope_admission_cannot_mutate_current_owner_state(self):
+        owner = object.__new__(intake.ModuleCoreJsonOwner)
+        owner.owner = (os.getpid(), threading.get_ident())
+        owner._last_admission, owner._admission_sequence = b"original", 7
+        token = MODULE_CORE_JSON_OWNER.set(object())
+        try:
+            # Inert fixture isolates the requested scope check from mapped file custody.
+            with patch.object(owner, "check_state", return_value=None):
+                with self.assertRaisesRegex(ValueError, "scope is not current"):
+                    owner.admit_core(b"foreign")
+        finally:
+            MODULE_CORE_JSON_OWNER.reset(token)
+        self.assertEqual((owner._last_admission, owner._admission_sequence), (b"original", 7))
+
+    def test_authorized_admission_checks_still_invalidate_prior_success(self):
+        owner = object.__new__(intake.ModuleCoreJsonOwner)
+        owner.owner = (os.getpid(), threading.get_ident())
+        token = MODULE_CORE_JSON_OWNER.set(owner)
+        try:
+            for error in (None, ValueError("changed selected source")):
+                with self.subTest(error=error):
+                    owner._last_admission, owner._admission_sequence = b"original", 7
+                    with patch.object(owner, "check_state", return_value=None, side_effect=error):
+                        with self.assertRaises(ValueError):
+                            owner.admit_core(None)
+                    self.assertEqual((owner._last_admission, owner._admission_sequence), (None, 8))
+        finally:
+            MODULE_CORE_JSON_OWNER.reset(token)
+
     def test_ambient_json_selector_refuses_before_any_image_access(self):
         owner = object.__new__(intake.ModuleCoreJsonOwner)
         owner.owner = (os.getpid(), threading.get_ident())
