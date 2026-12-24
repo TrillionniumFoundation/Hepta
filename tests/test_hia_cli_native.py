@@ -105,6 +105,112 @@ def entry_outcome(argv, manifest=None, *, owner=None):
 
 
 class CliSourceTests(unittest.TestCase):
+    def _wire_fixture(self, root):
+        """Exact manifest hashes only; these bytes are never executed as code."""
+        from hepta import hia_cli_native
+        bundle = {"schema": hia_cli_native.SCHEMA}
+        for name, schema in (("control", hia_cli_native.CONTROL_SCHEMA),
+                             ("format", hia_cli_native.FORMAT_SCHEMA)):
+            folder = root / name
+            folder.mkdir(parents=True)
+            image = folder / "fixture.bin"
+            image.write_bytes(("non-executable fixture " + name).encode())
+            child = folder / "manifest.json"
+            child.write_text(json.dumps({"schema": schema,
+                "source_sha256": sha256(SOURCES[name].read_bytes()).hexdigest(),
+                "image_path": image.name, "image_sha256": sha256(image.read_bytes()).hexdigest(),
+                "compiler_sha256": "1" * 64}))
+            bundle[name + "_manifest"], bundle[name + "_manifest_sha256"] = (
+                name + "/manifest.json", sha256(child.read_bytes()).hexdigest())
+        target = root / "manifest.json"
+        target.write_text(json.dumps(bundle))
+        return target
+
+    @unittest.skipUnless(sys.platform == "linux", "selected executable custody is Linux-only")
+    def test_native_cli_cold_external_image_symlink_refused_before_mapping(self):
+        from hepta import hia_cli_native
+        with tempfile.TemporaryDirectory(prefix="hia-cli-image-custody-") as temporary:
+            root = Path(temporary)
+            bundle = self._wire_fixture(root / "bundle")
+            image = bundle.parent / "control/fixture.bin"
+            external = root / "external-fixture.bin"
+            image.rename(external)
+            image.symlink_to(external)
+            with patch.object(hia_cli_native, "NativeHiaJsonImage",
+                              side_effect=AssertionError("escaped image reached mapping")) as mapper:
+                with self.assertRaises((OSError, ValueError)):
+                    installed_cli(str(bundle))
+                mapper.assert_not_called()
+
+    @unittest.skipUnless(sys.platform == "linux", "selected executable custody is Linux-only")
+    def test_native_cli_cold_selection_cannot_inherit_generic_cached_mapping(self):
+        from hepta import hia_cli_native
+        from hepta.hia_json_preflight_native import _load_manifest
+        with tempfile.TemporaryDirectory(prefix="hia-cli-cache-custody-") as temporary:
+            root = Path(temporary)
+            bundle = self._wire_fixture(root / "bundle")
+            image = bundle.parent / "control/fixture.bin"
+            external = root / "external-fixture.bin"
+            image.rename(external)
+            image.symlink_to(external)
+            child = bundle.parent / "control/manifest.json"
+            # The generic selected helper loader's historical policy remains
+            # unchanged. A generic cache hit is never CLI physical admission.
+            with patch.object(hia_cli_native, "NativeHiaJsonImage",
+                              side_effect=lambda raw, expected: SimpleNamespace(raw=raw)) as mapper:
+                prior = _load_manifest(str(child), child.read_bytes(),
+                    sha256(SOURCES["control"].read_bytes()).hexdigest(),
+                    CONTROL_SCHEMA, mapper)
+                self.assertEqual(prior.raw, external.read_bytes())
+                with self.assertRaises((OSError, ValueError)):
+                    installed_cli(str(bundle))
+                self.assertEqual(mapper.call_count, 1)
+
+    @unittest.skipUnless(sys.platform == "linux", "selected executable custody is Linux-only")
+    def test_native_cli_cold_child_manifest_symlink_refused_before_mapping(self):
+        from hepta import hia_cli_native
+        with tempfile.TemporaryDirectory(prefix="hia-cli-manifest-custody-") as temporary:
+            root = Path(temporary)
+            bundle = self._wire_fixture(root / "bundle")
+            child = bundle.parent / "control/manifest.json"
+            replacement = child.with_name("different-owner.json")
+            child.rename(replacement)
+            child.symlink_to(replacement)
+            with patch.object(hia_cli_native, "NativeHiaJsonImage",
+                              side_effect=AssertionError("symlinked manifest reached mapping")) as mapper:
+                with self.assertRaises((OSError, ValueError)):
+                    installed_cli(str(bundle))
+                mapper.assert_not_called()
+
+    @unittest.skipUnless(sys.platform == "linux", "selected executable custody is Linux-only")
+    def test_native_cli_bundle_fifo_refuses_without_blocking(self):
+        with tempfile.TemporaryDirectory(prefix="hia-cli-fifo-custody-") as temporary:
+            bundle = Path(temporary) / "manifest.json"
+            os.mkfifo(bundle)
+            # The subprocess independently bounds the original blocking behavior.
+            child = subprocess.run([sys.executable, "-B", "-c",
+                "from hepta.hia_cli_native import installed_cli; import sys; "
+                "installed_cli(sys.argv[1])", str(bundle)], cwd=ROOT,
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=3)
+            self.assertNotEqual(child.returncode, 0)
+            self.assertIn(b"bounded regular file", child.stderr)
+
+    @unittest.skipUnless(sys.platform == "linux", "selected executable custody is Linux-only")
+    def test_native_cli_warm_mapping_does_not_reopen_removed_image(self):
+        from hepta import hia_cli_native
+        with tempfile.TemporaryDirectory(prefix="hia-cli-warm-custody-") as temporary:
+            root = Path(temporary)
+            bundle = self._wire_fixture(root / "bundle")
+            with patch.object(hia_cli_native, "NativeHiaJsonImage",
+                              side_effect=lambda raw, expected: SimpleNamespace(raw=raw, expected=expected)) as mapper:
+                first = installed_cli(str(bundle))
+                self.assertEqual(mapper.call_count, 2)
+                (bundle.parent / "control/fixture.bin").unlink()
+                second = installed_cli(str(bundle))
+                self.assertIs(first.control, second.control)
+                self.assertIs(first.formatter, second.formatter)
+                self.assertEqual(mapper.call_count, 2)
+
     def test_complete_regeneration_and_unchanged_native_profile(self):
         from hepta.hia_agent_assembly import render_assembly
         from tools import generate_hia_cli_control, generate_hia_cli_format

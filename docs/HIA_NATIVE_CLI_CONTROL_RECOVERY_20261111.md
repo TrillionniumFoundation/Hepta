@@ -46,6 +46,16 @@ CLI release. Its ordinary entry is the existing `hia_main` through
 remains available. A selected but missing, malformed or source-mismatched bundle
 fails closed; it does not retry through the retained parser.
 
+The CLI selector uses the native compiler's existing bounded regular-file
+capture for the bundle, both child manifests, installed source files and cold
+companion images. The child/image relative paths stay within the bundle and
+cannot traverse symbolic links or special files. This capture runs before
+mapping the selected image; a generic native helper cache entry cannot supply
+that admission. Warm CLI mappings keep their original immutable code and
+continue to rebind the bundle, child manifests and installed source bytes,
+without reopening the already admitted disk image. These are local custody
+checks, not a compiler correctness or whole native delivery qualification.
+
 The executed 17-method source candidate is
 `30a513ce68e97a21e96b2d80b1a3f079f3bb843a`
 (tree `42b403c14436106712fb73eed9a737ac4fc21005`), from exact base
