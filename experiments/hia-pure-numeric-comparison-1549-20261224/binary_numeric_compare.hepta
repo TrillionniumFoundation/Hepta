@@ -1,0 +1,194 @@
+hia-asm.v1 hepta.hia.program.v8 binary_numeric_compare
+exports(binary32_predicates,binary32_raw_total_cmp,binary32_pair_predicates,binary32_pair_raw_total_cmp,binary64_predicates,binary64_raw_total_cmp,binary64_pair_predicates,binary64_pair_raw_total_cmp)
+fn key32(a:u64) -> (u64) effects() entry(start)
+block start(a:u64)
+  mask:u64 = const() {"value":4294967295}
+  sign:u64 = const() {"value":2147483648}
+  zero:u64 = const() {"value":0}
+  x:u64 = bit.and(a,mask)
+  s:u64 = bit.and(x,sign)
+  neg:bool = compare.ne(s,zero)
+  nk:u64 = bit.xor(x,mask)
+  pk:u64 = bit.xor(x,sign)
+  k:u64 = select(neg,nk,pk)
+  ret(k)
+end
+fn binary32_predicates(a:u64,b:u64) -> (u64) effects() entry(start)
+block start(a:u64,b:u64)
+  mask:u64 = const() {"value":4294967295}
+  magmask:u64 = const() {"value":2147483647}
+  inf:u64 = const() {"value":2139095040}
+  zero:u64 = const() {"value":0}
+  x:u64 = bit.and(a,mask)
+  y:u64 = bit.and(b,mask)
+  xm:u64 = bit.and(x,magmask)
+  ym:u64 = bit.and(y,magmask)
+  xn:bool = compare.gt(xm,inf)
+  yn:bool = compare.gt(ym,inf)
+  un:bool = bool.or(xn,yn)
+  ordered:bool = bool.not(un)
+  xz:bool = compare.eq(xm,zero)
+  yz:bool = compare.eq(ym,zero)
+  bothzero:bool = bool.and(xz,yz)
+  same:bool = compare.eq(x,y)
+  same_value:bool = bool.or(same,bothzero)
+  equal:bool = bool.and(ordered,same_value)
+  not_equal:bool = bool.not(same_value)
+  strict:bool = bool.and(ordered,not_equal)
+  xkey:u64 = call(x) {"function":"key32"}
+  ykey:u64 = call(y) {"function":"key32"}
+  raw_lt:bool = compare.lt(xkey,ykey)
+  raw_gt:bool = compare.gt(xkey,ykey)
+  lt:bool = bool.and(strict,raw_lt)
+  gt:bool = bool.and(strict,raw_gt)
+  le:bool = bool.or(lt,equal)
+  ge:bool = bool.or(gt,equal)
+  c_eq:u64 = const() {"value":1}
+  v_eq:u64 = select(equal,c_eq,zero)
+  c_lt:u64 = const() {"value":2}
+  v_lt:u64 = select(lt,c_lt,zero)
+  c_le:u64 = const() {"value":4}
+  v_le:u64 = select(le,c_le,zero)
+  c_gt:u64 = const() {"value":8}
+  v_gt:u64 = select(gt,c_gt,zero)
+  c_ge:u64 = const() {"value":16}
+  v_ge:u64 = select(ge,c_ge,zero)
+  c_unordered:u64 = const() {"value":32}
+  v_unordered:u64 = select(un,c_unordered,zero)
+  r0:u64 = bit.or(v_eq,v_lt)
+  r1:u64 = bit.or(r0,v_le)
+  r2:u64 = bit.or(r1,v_gt)
+  r3:u64 = bit.or(r2,v_ge)
+  r4:u64 = bit.or(r3,v_unordered)
+  ret(r4)
+end
+fn binary32_raw_total_cmp(a:u64,b:u64) -> (u64) effects() entry(start)
+block start(a:u64,b:u64)
+  ka:u64 = call(a) {"function":"key32"}
+  kb:u64 = call(b) {"function":"key32"}
+  less:bool = compare.lt(ka,kb)
+  equal:bool = compare.eq(ka,kb)
+  zero:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  two:u64 = const() {"value":2}
+  ne:u64 = select(less,zero,two)
+  r:u64 = select(equal,one,ne)
+  ret(r)
+end
+fn binary32_pair_predicates(a:u64,b:u64) -> (u64) effects(trap) entry(start)
+block start(a:u64,b:u64)
+  shift:u64 = const() {"value":32}
+  a1:u64 = int.shr.checked(a,shift)
+  b1:u64 = int.shr.checked(b,shift)
+  low:u64 = call(a,b) {"function":"binary32_predicates"}
+  high:u64 = call(a1,b1) {"function":"binary32_predicates"}
+  off:u64 = const() {"value":8}
+  highbits:u64 = int.shl.checked(high,off)
+  result:u64 = bit.or(low,highbits)
+  ret(result)
+end
+fn binary32_pair_raw_total_cmp(a:u64,b:u64) -> (u64) effects(trap) entry(start)
+block start(a:u64,b:u64)
+  shift:u64 = const() {"value":32}
+  a1:u64 = int.shr.checked(a,shift)
+  b1:u64 = int.shr.checked(b,shift)
+  low:u64 = call(a,b) {"function":"binary32_raw_total_cmp"}
+  high:u64 = call(a1,b1) {"function":"binary32_raw_total_cmp"}
+  off:u64 = const() {"value":2}
+  highbits:u64 = int.shl.checked(high,off)
+  result:u64 = bit.or(low,highbits)
+  ret(result)
+end
+fn key64(a:u64) -> (u64) effects() entry(start)
+block start(a:u64)
+  mask:u64 = const() {"value":18446744073709551615}
+  sign:u64 = const() {"value":9223372036854775808}
+  zero:u64 = const() {"value":0}
+  x:u64 = bit.and(a,mask)
+  s:u64 = bit.and(x,sign)
+  neg:bool = compare.ne(s,zero)
+  nk:u64 = bit.xor(x,mask)
+  pk:u64 = bit.xor(x,sign)
+  k:u64 = select(neg,nk,pk)
+  ret(k)
+end
+fn binary64_predicates(a:u64,b:u64) -> (u64) effects() entry(start)
+block start(a:u64,b:u64)
+  mask:u64 = const() {"value":18446744073709551615}
+  magmask:u64 = const() {"value":9223372036854775807}
+  inf:u64 = const() {"value":9218868437227405312}
+  zero:u64 = const() {"value":0}
+  x:u64 = bit.and(a,mask)
+  y:u64 = bit.and(b,mask)
+  xm:u64 = bit.and(x,magmask)
+  ym:u64 = bit.and(y,magmask)
+  xn:bool = compare.gt(xm,inf)
+  yn:bool = compare.gt(ym,inf)
+  un:bool = bool.or(xn,yn)
+  ordered:bool = bool.not(un)
+  xz:bool = compare.eq(xm,zero)
+  yz:bool = compare.eq(ym,zero)
+  bothzero:bool = bool.and(xz,yz)
+  same:bool = compare.eq(x,y)
+  same_value:bool = bool.or(same,bothzero)
+  equal:bool = bool.and(ordered,same_value)
+  not_equal:bool = bool.not(same_value)
+  strict:bool = bool.and(ordered,not_equal)
+  xkey:u64 = call(x) {"function":"key64"}
+  ykey:u64 = call(y) {"function":"key64"}
+  raw_lt:bool = compare.lt(xkey,ykey)
+  raw_gt:bool = compare.gt(xkey,ykey)
+  lt:bool = bool.and(strict,raw_lt)
+  gt:bool = bool.and(strict,raw_gt)
+  le:bool = bool.or(lt,equal)
+  ge:bool = bool.or(gt,equal)
+  c_eq:u64 = const() {"value":1}
+  v_eq:u64 = select(equal,c_eq,zero)
+  c_lt:u64 = const() {"value":2}
+  v_lt:u64 = select(lt,c_lt,zero)
+  c_le:u64 = const() {"value":4}
+  v_le:u64 = select(le,c_le,zero)
+  c_gt:u64 = const() {"value":8}
+  v_gt:u64 = select(gt,c_gt,zero)
+  c_ge:u64 = const() {"value":16}
+  v_ge:u64 = select(ge,c_ge,zero)
+  c_unordered:u64 = const() {"value":32}
+  v_unordered:u64 = select(un,c_unordered,zero)
+  r0:u64 = bit.or(v_eq,v_lt)
+  r1:u64 = bit.or(r0,v_le)
+  r2:u64 = bit.or(r1,v_gt)
+  r3:u64 = bit.or(r2,v_ge)
+  r4:u64 = bit.or(r3,v_unordered)
+  ret(r4)
+end
+fn binary64_raw_total_cmp(a:u64,b:u64) -> (u64) effects() entry(start)
+block start(a:u64,b:u64)
+  ka:u64 = call(a) {"function":"key64"}
+  kb:u64 = call(b) {"function":"key64"}
+  less:bool = compare.lt(ka,kb)
+  equal:bool = compare.eq(ka,kb)
+  zero:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  two:u64 = const() {"value":2}
+  ne:u64 = select(less,zero,two)
+  r:u64 = select(equal,one,ne)
+  ret(r)
+end
+fn binary64_pair_predicates(a0:u64,a1:u64,b0:u64,b1:u64) -> (u64) effects(trap) entry(start)
+block start(a0:u64,a1:u64,b0:u64,b1:u64)
+  low:u64 = call(a0,b0) {"function":"binary64_predicates"}
+  high:u64 = call(a1,b1) {"function":"binary64_predicates"}
+  off:u64 = const() {"value":8}
+  highbits:u64 = int.shl.checked(high,off)
+  result:u64 = bit.or(low,highbits)
+  ret(result)
+end
+fn binary64_pair_raw_total_cmp(a0:u64,a1:u64,b0:u64,b1:u64) -> (u64) effects(trap) entry(start)
+block start(a0:u64,a1:u64,b0:u64,b1:u64)
+  low:u64 = call(a0,b0) {"function":"binary64_raw_total_cmp"}
+  high:u64 = call(a1,b1) {"function":"binary64_raw_total_cmp"}
+  off:u64 = const() {"value":2}
+  highbits:u64 = int.shl.checked(high,off)
+  result:u64 = bit.or(low,highbits)
+  ret(result)
+end
