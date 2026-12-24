@@ -1,0 +1,5 @@
+# Exact integrated platform-resource #1549 matching native finite HCL2 PASS
+
+Exact integrated source #1549 50fa70272c8f5528172b644b21d3d5630890e451, fresh physical original cold #1553. Actual freshly generated B3 compiles exact two HCL2 selected producer/linker self-source packets natively. Outer+child PASS,24 actual native calls including14 atomic refusal controls. Independent terminal rehash exact P/L images618575/242175B, genuine native objects and equal L0/L1 payload bytes. Exact new source manifest2314, zero forbidden host compiler modules/host codegen/limit changes. Original180+3 owner unchanged, exit0/no timeout, ECHILD cleanup0.011976796s; source/receipt hashes and all actual observations in JSON.
+
+Actual finite source-bound HCL2 postgate, two exact self-source packets only. Not complete response package, default compiler/ordinary route, full input refinement, installed MCP, whole language selfhost or production authority. DENY_ALL. Current exact #1549 fresh cold #1553, standalone builder #1555 and CLI #1557 separately actual PASS. Prior same-source Dot cold timeout remains distinct negative. No previous receipt transfer.
