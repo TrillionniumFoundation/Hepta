@@ -176,7 +176,7 @@ class LanguageRegistryTests(unittest.TestCase):
             self.assertEqual(stdio["semantic_compiler_limits"]["instructions"], MAX_INSTRUCTIONS)
             self.assertEqual(stdio["v1_downstream_whitespace"], support["syntax"]["whitespace"])
             self.assertFalse(stdio["v1_passthrough_grants_admission"])
-            self.assertTrue(stdio["v2_terminal_cr_at_eof_accepted"])
+            self.assertFalse(stdio["v2_terminal_cr_at_eof_accepted"])
             self.assertFalse(helper["all_input_refinement_proved"])
             for value in ("native_assembly_core", '"functions": 128', '"functions": 256',
                           "v2_whitespace", "semantic_compiler_support_contract", "v1_passthrough_grants_admission"):
@@ -189,9 +189,10 @@ class LanguageRegistryTests(unittest.TestCase):
                       'answer:u32 = const() {"value":1}\nret(answer)\nend\n')
             expected = assembly.assemble_program(source).canonical_bytes
             for variant in (source.replace("fn ", "fn\u2003"), "\t" + source,
-                            source.replace("\n", "\r\n"), source.rstrip("\n") + "\r"):
+                            source.replace("\n", "\r\n"), source.rstrip("\n")):
                 self.assertEqual(assembly.assemble_program(variant).canonical_bytes, expected)
-            for variant in (source.replace("fn ", "fn\r"), source + "\0", source + "\ufeff"):
+            for variant in (source.replace("fn ", "fn\r"), source + "\0", source + "\ufeff",
+                            source.rstrip("\n") + "\r", source + "\r"):
                 self.assertFalse(assembly.diagnose_assembly(variant)["accepted"])
 
     def test_mcp_projection_preserves_all_application_contracts(self):

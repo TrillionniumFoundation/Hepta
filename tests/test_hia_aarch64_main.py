@@ -634,6 +634,27 @@ class AArch64MachinePlanTests(unittest.TestCase):
     def test_discovery_adds_only_the_explicit_aarch64_plan_and_returns_detached_data(self):
         profiles = build_profiles()
         descriptor = profiles["aarch64-direct"].pop("machine_plan")
+        # Retain the historical baseline exactly, distinguishing the two already
+        # published hosted scalar-module routes at #1464 and this explicit v9
+        # Linux-only source extension. Do not regenerate the old baseline.
+        previous_modules = {
+            "macos-arm64-scalar-module-object-hosted":
+                "ffc4a28f9b1583f38481f99cf7bb21ae57139c4d834dc136d1a2f3d1bc4a374f",
+            "android-arm64-scalar-module-object-hosted":
+                "a212fd2ccc92e69e3f24d3de42007416dad1917bae32b6f53f4a4264e440d6fb",
+        }
+        for name,digest in previous_modules.items():
+            value=profiles.pop(name)
+            self.assertEqual(sha256(json.dumps(value,sort_keys=True,
+                separators=(",",":")).encode()).hexdigest(),digest)
+        a64=profiles["aarch64-direct"]
+        for key in ("core_schemas","assembly_core_schemas"):
+            self.assertEqual(a64[key].count("hepta.hia.program.v9"),1)
+            a64[key].remove("hepta.hia.program.v9")
+        from tools.hia_word_memory_cases import WORD_OPS
+        for opcode in WORD_OPS:
+            self.assertEqual(a64["opcodes"].count(opcode),1)
+            a64["opcodes"].remove(opcode)
         self.assertEqual(profiles, self.baseline["build_profiles"])
         self.assertEqual(descriptor["schemas"], [SCHEMA])
         self.assertEqual(descriptor["function_alignment"], sorted(ALIGNMENTS))

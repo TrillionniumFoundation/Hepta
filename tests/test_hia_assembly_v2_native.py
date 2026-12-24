@@ -201,10 +201,14 @@ end
                     f'hia-asm.v{version}\u2003'.encode()), False, False),
                 'tab': (b'\t' + source, True, version == 2),
                 'crlf': (source.replace(b'\n', b'\r\n'), True, version == 2),
-                'terminal-cr': (source.rstrip(b'\n') + b'\r', True, version == 2)}
+                'terminal-cr': (source.rstrip(b'\n') + b'\r', version == 1, False)}
             for label, (variant, expands, admitted) in variants.items():
                 with self.subTest(version=version, label=label):
-                    self.assertEqual(assemble_program(variant).canonical_bytes, expected_core)
+                    if label == 'terminal-cr':
+                        with self.assertRaises(HIAAssemblyRejected):
+                            assemble_program(variant)
+                    else:
+                        self.assertEqual(assemble_program(variant).canonical_bytes, expected_core)
                     status, raw = self.expand(variant)
                     self.assertEqual(status <= 1048576, expands)
                     if not expands:
