@@ -5,7 +5,21 @@ from hashlib import sha256
 import json
 
 
+def _local_mapped_source_binding():
+    from .hia_producer_scope_state import LOCAL_PURE_MAPPED_SOURCE_V1
+    binding = LOCAL_PURE_MAPPED_SOURCE_V1.get()
+    if binding is not None:
+        from .hia_local_pure_mapped_cli import LocalPureMappedSourceBinding
+        if type(binding) is not LocalPureMappedSourceBinding:
+            raise ValueError("local mapped source owner is outside its exact selected scope")
+        binding.check()
+    return binding
+
+
 def _source_name(value):
+    local = _local_mapped_source_binding()
+    if local is not None:
+        return local.name(value)
     import os
     selector = "HEPTA_HIA_SOURCE_MAP_IDENTITY_MANIFEST"
     if selector in os.environ:
@@ -21,6 +35,9 @@ def _source_name_reference(value):
 
 
 def source_map_document(raw, source_name, core_sha256, locations):
+    local = _local_mapped_source_binding()
+    if local is not None:
+        return local.document(raw, source_name, core_sha256, locations)
     import os
     selector = "HEPTA_HIA_SOURCE_MAP_IDENTITY_MANIFEST"
     if selector in os.environ:
@@ -41,6 +58,9 @@ def _source_map_document_reference(raw, source_name, core_sha256, locations):
 
 def locate_diagnostic(error, locations, source_name):
     """Use checker-provided structural context; never guess from error text."""
+    local = _local_mapped_source_binding()
+    if local is not None:
+        return local.locate(error, locations, source_name)
     import os
     selector = "HEPTA_HIA_SOURCE_DIAGNOSTIC_SELECTION_MANIFEST"
     if selector in os.environ:

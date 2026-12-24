@@ -13,3 +13,5 @@ MODULE_CORE_JSON_OWNER = ContextVar("hia_module_core_json_private_owner", defaul
 MODULE_CORE_JSON_INTAKE = ContextVar("hia_module_core_json_raw_intake", default=None)
 
 LOCAL_PURE_PARSER_SSA_V2 = ContextVar("hia_local_pure_parser_ssa_v2", default=None)
+
+LOCAL_PURE_MAPPED_SOURCE_V1 = ContextVar("hia_local_pure_mapped_source_v1", default=None)

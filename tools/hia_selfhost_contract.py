@@ -23,6 +23,7 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'tests/test_hia_local_pure_mapped_cli.py',
     'hepta/_assembly_eof_v2/assembly-eof-diagnostic-v2.hepta',
     'tools/generate_hia_assembly_eof_diagnostic_v2.py',
     'tests/test_hia_local_pure_parser_ssa_v2.py',
@@ -54,6 +55,11 @@ SOURCE_FILES = (
     'hepta/_position_projection/assembly_position_record.hepta',
     'hepta/_position_projection/assembly_position_record_labels.json',
     'hepta/hia_terminal_merge_materializer.hepta',
+    'hepta/hia_author_liveness_worklist.hepta',
+    'tools/generate_hia_author_liveness.py',
+    'tools/qualify_hia_author_liveness_api.py',
+    'tests/test_hia_author_liveness_native.py',
+    'docs/HIA_NATIVE_AUTHOR_LIVENESS_API.md',
     'tests/test_hia_source_map_identity_native.py',
     'tools/build_hia_source_map_identity.py',
     'tools/generate_hia_source_map_identity.py',
@@ -4547,6 +4553,21 @@ def _source_metadata(root):
 
 def support_contract(root=ROOT):
     return {
+        'native_local_mapped_source_diagnostic_v1': {
+            'identity_source': 'hepta/_data/examples/hia_bootstrap/source_map_identity.hepta',
+            'diagnostic_source': 'hepta/_data/examples/hia_bootstrap/source_diagnostic_selection.hepta',
+            'identity_manifest_schema': 'hepta.hia.source-map-identity-native.v1',
+            'diagnostic_manifest_schema': 'hepta.hia.source-diagnostic-selection-native.v1',
+            'selection': 'separate explicit one-command developer-local mapped paired wrapper',
+            'fixed_helper_profiles': ['assembly-only', 'assembly-and-json-positions'],
+            'native_owners': ['source display name and metadata', 'structural diagnostic source row selection',
+                              'existing explicitly pinned SHA payload owner'],
+            'prior_paired_wrapper_changed': False,
+            'original_worker_registry_changed': False,
+            'default_selection_changed': False,
+            'current_cold_qualification_inherited': False,
+            'whole_delivery_qualified': False,
+        },
         'native_local_parser_ssa_diagnostic_v2': {
             'parser_source': 'hepta/_assembly_eof_v2/assembly-eof-diagnostic-v2.hepta',
             'core_source': 'hepta/_core_ssa_v2/core-admission-ssa-v2.hepta',
