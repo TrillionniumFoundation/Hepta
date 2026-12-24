@@ -84,7 +84,7 @@ def assembly_language_profile():
             "branch": _BRANCH.pattern, "trap": _TRAP.pattern,
             "v2_const": _SHORT_CONST.pattern, "v2_call": _SHORT_CALL.pattern},
         "surface_rule_scope": "lexical recognizers; parser state and Core admission remain mandatory",
-        "source_text": {"encoding": "UTF-8", "physical_lines": "LF, optional one terminal CR before LF or EOF",
+        "source_text": {"encoding": "UTF-8", "physical_lines": "LF or CRLF; unterminated final line without CR",
             "line_edge_whitespace": "ASCII space/tab", "token_whitespace": "Unicode whitespace at grammar-defined separators",
             "unsupported_control_pattern": _SOURCE_CONTROL.pattern,
             "attribute_json_uses_separate_lexing": True},
