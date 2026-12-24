@@ -8,11 +8,13 @@ For each of 5 original canonical sources on each target, complete supplied Mach-
 
 | Divisor | Explicit magic | Shift | ARM64 text bytes | Original x64 text bytes | Core SHA prefix | Mac calls | Razr calls |
 |---:|---:|---:|---:|---:|---|---:|---:|
-| 2 | 9223372036854776000 | 0 | 16 | 21 | 626e3e4b7370 | 4109 | 4109 |
-| 3 | 12297829382473034000 | 1 | 28 | 21 | 18b34520598b | 4109 | 4109 |
-| 5 | 14757395258967642000 | 2 | 28 | 21 | 3c1a1b09403b | 4109 | 4109 |
-| 10 | 14757395258967642000 | 3 | 28 | 21 | 3c8aec1f565e | 4109 | 4109 |
-| 16 | 9223372036854776000 | 3 | 16 | 21 | 25815fbb9cc9 | 4109 | 4109 |
+| 2 | 9223372036854775808 | 0 | 16 | 21 | 626e3e4b7370 | 4109 | 4109 |
+| 3 | 12297829382473034411 | 1 | 28 | 21 | 18b34520598b | 4109 | 4109 |
+| 5 | 14757395258967641293 | 2 | 28 | 21 | 3c1a1b09403b | 4109 | 4109 |
+| 10 | 14757395258967641293 | 3 | 28 | 21 | 3c8aec1f565e | 4109 | 4109 |
+| 16 | 9223372036854775808 | 3 | 16 | 21 | 25815fbb9cc9 | 4109 | 4109 |
+
+The machine-plan magic values are exact u64 decimal strings in the JSON projection to prevent loss of precision by JSON readers.
 
 The identical 4,109 x64-source test values per divisor contain the original 13 boundary values and 4,096 deterministic pseudorandom uint64 values (seed 1423). The actual target observer checks independently computed Python integer oracle n//d for each value. Shared little-endian input-byte SHA256 `164c3f627f194eb9ee65bb84debae5df6e524561a32186cbdc815981f3e856d7`. The five bodies total 116 target text bytes per ARM64 ISA; the five x64 bodies total 105 bytes. Cross-ISA byte count is not latency or throughput evidence. No timings were collected or claimed.
 
