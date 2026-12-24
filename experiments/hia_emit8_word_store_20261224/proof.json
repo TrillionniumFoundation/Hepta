@@ -1,0 +1,57 @@
+{
+  "proofs": [
+    {
+      "obligation": "phase2 guarded end in extent and no wrap",
+      "query_sha256": "288e0b863c7d0d2e01e3104a27188d2309b67d15cc5bcda3d9ab64525b4e9cd9",
+      "result": "unsat"
+    },
+    {
+      "obligation": "byte 0 is in extent and exact LE value",
+      "query_sha256": "89150e77c08d063480109a6494ec831b0d3b14b0c15ea2e29ebc105f3592450c",
+      "result": "unsat"
+    },
+    {
+      "obligation": "byte 1 is in extent and exact LE value",
+      "query_sha256": "cdd4bab2ca2093383cd0500af61be15efa5ca205f4b7f8f4a3aa441c8d35cd27",
+      "result": "unsat"
+    },
+    {
+      "obligation": "byte 2 is in extent and exact LE value",
+      "query_sha256": "5179014f00f43492a4cb6feb352722063aef572fb3a945b988a679357768a408",
+      "result": "unsat"
+    },
+    {
+      "obligation": "byte 3 is in extent and exact LE value",
+      "query_sha256": "6555e38843ee11e4e66a86b6a6f0c910dea58c5f6ea6dcb5911e0edeaff2b50c",
+      "result": "unsat"
+    },
+    {
+      "obligation": "byte 4 is in extent and exact LE value",
+      "query_sha256": "93e4b7a630ccead30344c09c044e86f9c0834d57202be86a8507f98e600bc0d6",
+      "result": "unsat"
+    },
+    {
+      "obligation": "byte 5 is in extent and exact LE value",
+      "query_sha256": "d5665aea792654a4d544bd67e0f7de9eeb296cb3033bd5b7866dfbc88f5cdfb1",
+      "result": "unsat"
+    },
+    {
+      "obligation": "byte 6 is in extent and exact LE value",
+      "query_sha256": "d43a6dd24948d25c4fc547cd2b2bbfdd8676a17167a7676a5fee480c89809f29",
+      "result": "unsat"
+    },
+    {
+      "obligation": "byte 7 is in extent and exact LE value",
+      "query_sha256": "d41ec361c49310d40c6e4a7f227ded176a9d914a1810afbd61bb2126136c6fec",
+      "result": "unsat"
+    },
+    {
+      "obligation": "exact same u32 cursor",
+      "query_sha256": "fc960eeaf68eaa9433ff2bb3dc8fe8b8b4ca46f41cf4bda55d92056eed70d2e2",
+      "result": "unsat"
+    }
+  ],
+  "schema": "hepta.audit.emit8-guarded-local-equivalence.v1",
+  "semantics": "when phase=2, remaining=8, pos<=extent, 8<=extent-pos, extent<=1MiB; source-defined LE store, all eight byte writes and final exact cursor equivalent; no interleaving or invalid foreign buffer claim; other arms unchanged",
+  "solver": "4.15.4"
+}

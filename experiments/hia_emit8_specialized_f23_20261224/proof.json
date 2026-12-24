@@ -1,0 +1,82 @@
+{
+  "assumptions": "valid separate admitted buffers, phase byte/cursor u32, output <=1MiB, same immutable pre-state; repeated read-only checks before the identical f45 short fallback, no output or cursor writes before it; no arbitrary pointer or async fault claim",
+  "proofs": [
+    {
+      "obligation": "phase zero skip",
+      "query_sha256": "1550e53ae71faa0607d1807621452d6478a74c98cec9c171ae1b91a3bb55930b",
+      "result": "unsat"
+    },
+    {
+      "obligation": "actual write arm",
+      "query_sha256": "800245ea35ae89fd4e6de82b952b496bfc64c7b3a117af9d4857d4004aed6e5d",
+      "result": "unsat"
+    },
+    {
+      "obligation": "cursor count arm",
+      "query_sha256": "1723dfa1eec56fd87be1f7a2aebc250e2f1ac0b14a9fa02b2982e69f8140dedc",
+      "result": "unsat"
+    },
+    {
+      "obligation": "original short fallback",
+      "query_sha256": "50e34b751a532e9876179d6deef0a13020a1edc9025cae0886396b2a0519bdf6",
+      "result": "unsat"
+    },
+    {
+      "obligation": "phase1 exact wrapped u32 cursor",
+      "query_sha256": "490805f9a25692ff7eba1d4d5027480df7dbd7fb320c730e374cfa3978e9d62f",
+      "result": "unsat"
+    },
+    {
+      "obligation": "guarded exact end and no wrap",
+      "query_sha256": "d52b9db32c4c3be9db64006fd007ab8633ecd3df535b1c5c65080a22fb40c616",
+      "result": "unsat"
+    },
+    {
+      "obligation": "byte 0 bound and LE extraction",
+      "query_sha256": "09b49805aad2a48cc689ed4c3e2bd4b768c79d4f97843c326a2adc8a1e86bd7b",
+      "result": "unsat"
+    },
+    {
+      "obligation": "byte 1 bound and LE extraction",
+      "query_sha256": "338bbcd2e989faf7bbdb08c3fd3287c6c8ede62b67934403a48fb10306888b7b",
+      "result": "unsat"
+    },
+    {
+      "obligation": "byte 2 bound and LE extraction",
+      "query_sha256": "bebefabf6c8877c020f570898d80d2147da98567aa76f5b08de101815375102f",
+      "result": "unsat"
+    },
+    {
+      "obligation": "byte 3 bound and LE extraction",
+      "query_sha256": "ed8e2c81335d26491febb07cde2256f378fdd97ace8c90f79079add56f6750d4",
+      "result": "unsat"
+    },
+    {
+      "obligation": "byte 4 bound and LE extraction",
+      "query_sha256": "43fd0f1e83297e8dd5a980a3282efc3b572a78f1f15095ea03ffba13779e810b",
+      "result": "unsat"
+    },
+    {
+      "obligation": "byte 5 bound and LE extraction",
+      "query_sha256": "444a6c79d13659fb72922c235eab5b47fce3cb7b302dba6a3ce48d4d9df2ad79",
+      "result": "unsat"
+    },
+    {
+      "obligation": "byte 6 bound and LE extraction",
+      "query_sha256": "71ffb384877d6ed51cc66ae109edd3ae8bbb23e521586bad1ad7bf9be9e751c3",
+      "result": "unsat"
+    },
+    {
+      "obligation": "byte 7 bound and LE extraction",
+      "query_sha256": "ba034a1a236a15925267f5717c8aaaae76dc8437f981bb7e30e57e5162359956",
+      "result": "unsat"
+    },
+    {
+      "obligation": "guarded exact u32 cursor",
+      "query_sha256": "5d57127ce287780be275377ba1a39fd931b404ae746a08607f22c5f6dbd59e10",
+      "result": "unsat"
+    }
+  ],
+  "schema": "hepta.audit.specialized-f23-local-equivalence.v1",
+  "solver": "4.15.4"
+}
