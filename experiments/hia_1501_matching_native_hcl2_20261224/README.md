@@ -1,0 +1,5 @@
+# Matching fresh #1501 native HCL2 finite post-cold observation
+
+Exact source #1501 51c23d5c124ba0c6db5ff0fac7c6fac67fbae485 tree 937444b24fa92b8f1d0e0ada63a330434925b98a, fresh physical original cold #1506. Original 180-second owner and 3-second cleanup limit unchanged. Actual HCL2 fresh native B3 compiled the two admitted exact producer/linker self-source packets. Post-cold outer+child PASS; 24 actual native calls, 14 refusal controls. Both exact producer/linker objects and L0/L1 equal payloads independently rehashed. Images 618575 B producer and 242175 B linker, zero forbidden host compiler modules; no host codegen used and no compiler limit change. Exact source manifest count 2206; original process owner exit0, cleanup complete ECHILD. Full hashes and observations in JSON.
+
+This closes the explicit finite same-source HCL2 post-cold gate. Not the complete native response package, default compiler route, full input refinement, arbitrary-language selfhost, installed MCP or production authority. DENY_ALL; no production activation. Old #1471 timeout, #1496 CLI negative preserved; #1501 fresh standalone builder #1509 and native CLI #1511 are separate gates.
