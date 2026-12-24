@@ -1,0 +1,72 @@
+[
+  {
+    "name": "owned_wire_128k_arena_capacity",
+    "query_sha256": "b1fbee0edb21cc9ef11aecb417831d7b19ab40833065b0998e7ac46f0087129a",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun size () Int)\n(declare-fun nodes () Int)\n(declare-fun depth () Int)\n(assert\n (>= size 0))\n(assert\n (<= size 131072))\n(assert\n (= nodes 8192))\n(assert\n (= depth 16))\n(assert\n (let ((?x14 (+ (div (+ size 1) 2) 1)))\n(let ((?x16 (ite (> ?x14 nodes) nodes ?x14)))\n(let ((?x26 (+ (+ 64 (* ?x16 56)) size)))\n(let ((?x31 (+ 128 (* (+ depth 1) 32))))\n(let ((?x33 (ite (< ?x26 ?x31) ?x31 ?x26)))\n(or (< ?x33 64) (> ?x33 589888))))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 2510854
+  },
+  {
+    "name": "owned_wire_128k_key_target_bound",
+    "query_sha256": "5b4234f789cf8dabaeb6e1152a9baf39393816308f1e433cad4d76edb376e4c8",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun size () Int)\n(declare-fun nodes () Int)\n(declare-fun depth () Int)\n(assert\n (>= size 0))\n(assert\n (<= size 131072))\n(assert\n (= nodes 8192))\n(assert\n (= depth 16))\n(assert\n (let ((?x18 (div size 4)))\n(let ((?x19 (+ ?x18 1)))\n(let ((?x21 (ite (> ?x19 nodes) nodes ?x19)))\n(let ((?x86 (* 2 ?x21)))\n(or (< ?x21 1) (> ?x86 16384)))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 1440701
+  },
+  {
+    "name": "owned_wire_128k_power_of_two_growth_bounded",
+    "query_sha256": "e276ee62b533c29eaf54a2d1119b90842ceb238adeaad70b7f870244c43d4157",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun size () Int)\n(declare-fun nodes () Int)\n(declare-fun depth () Int)\n(declare-fun target () Int)\n(declare-fun slots () Int)\n(assert\n (>= size 0))\n(assert\n (<= size 131072))\n(assert\n (= nodes 8192))\n(assert\n (= depth 16))\n(assert\n (let ((?x18 (div size 4)))\n (let ((?x19 (+ ?x18 1)))\n (let ((?x21 (ite (> ?x19 nodes) nodes ?x19)))\n (let ((?x86 (* 2 ?x21)))\n (= target ?x86))))))\n(assert\n (or (= slots 2) (= slots 4) (= slots 8) (= slots 16) (= slots 32) (= slots 64) (= slots 128) (= slots 256) (= slots 512) (= slots 1024) (= slots 2048) (= slots 4096) (= slots 8192) (= slots 16384) (= slots 32768) (= slots 65536) (= slots 131072) (= slots 262144) (= slots 524288) (= slots 1048576)))\n(assert\n (< slots target))\n(assert\n (let ((?x91 (* 2 slots)))\n(> ?x91 16384)))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 2383802
+  },
+  {
+    "name": "owned_wire_128k_scratch_capacity",
+    "query_sha256": "c955bace413b2bb0f46fd1a733f18f314e15dd8a4844cd0761e4cff26d58db8f",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun size () Int)\n(declare-fun nodes () Int)\n(declare-fun depth () Int)\n(declare-fun slots () Int)\n(assert\n (>= size 0))\n(assert\n (<= size 131072))\n(assert\n (= nodes 8192))\n(assert\n (= depth 16))\n(assert\n (>= slots 2))\n(assert\n (<= slots 16384))\n(assert\n (let ((?x78 (* slots 8)))\n(let ((?x36 (+ 128 (* (+ depth 1) 48))))\n(let ((?x80 (ite (< ?x78 ?x36) ?x36 ?x78)))\n(or (< ?x80 128) (> ?x80 131072))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 1312338
+  },
+  {
+    "name": "owned_wire_128k_total_private_budget_no_wrap",
+    "query_sha256": "3d19026f79081241e909943b102c02c401f60350bdc631a3c37a93faa0a30fbb",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun size () Int)\n(declare-fun nodes () Int)\n(declare-fun depth () Int)\n(declare-fun slots () Int)\n(assert\n (>= size 0))\n(assert\n (<= size 131072))\n(assert\n (= nodes 8192))\n(assert\n (= depth 16))\n(assert\n (>= slots 2))\n(assert\n (<= slots 16384))\n(assert\n (let ((?x78 (* slots 8)))\n(let ((?x36 (+ 128 (* (+ depth 1) 48))))\n(let ((?x80 (ite (< ?x78 ?x36) ?x36 ?x78)))\n(let ((?x14 (+ (div (+ size 1) 2) 1)))\n(let ((?x16 (ite (> ?x14 nodes) nodes ?x14)))\n(let ((?x26 (+ (+ 64 (* ?x16 56)) size)))\n(let ((?x31 (+ 128 (* (+ depth 1) 32))))\n(let ((?x33 (ite (< ?x26 ?x31) ?x31 ?x26)))\n(let ((?x98 (+ ?x33 ?x80)))\n(or (> ?x98 720960) (< ?x98 0) (>= ?x98 18446744073709551616))))))))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 1919693
+  },
+  {
+    "name": "owned_wire_1m_arena_capacity",
+    "query_sha256": "e65f055adbfb89beda521d421cbbcafa6853361cf17a93ae1fc6890bdb3e9871",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun size () Int)\n(declare-fun nodes () Int)\n(declare-fun depth () Int)\n(assert\n (>= size 0))\n(assert\n (<= size 1048576))\n(assert\n (= nodes 524289))\n(assert\n (= depth 128))\n(assert\n (let ((?x14 (+ (div (+ size 1) 2) 1)))\n(let ((?x16 (ite (> ?x14 nodes) nodes ?x14)))\n(let ((?x26 (+ (+ 64 (* ?x16 56)) size)))\n(let ((?x31 (+ 128 (* (+ depth 1) 32))))\n(let ((?x33 (ite (< ?x26 ?x31) ?x31 ?x26)))\n(or (< ?x33 64) (> ?x33 30408824))))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 1511348
+  },
+  {
+    "name": "owned_wire_1m_key_target_bound",
+    "query_sha256": "9c753e2753710669ca5441e829cf83748ecc6516be2dcab7ef2a949b42b951e2",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun size () Int)\n(declare-fun nodes () Int)\n(declare-fun depth () Int)\n(assert\n (>= size 0))\n(assert\n (<= size 1048576))\n(assert\n (= nodes 524289))\n(assert\n (= depth 128))\n(assert\n (let ((?x18 (div size 4)))\n(let ((?x19 (+ ?x18 1)))\n(let ((?x21 (ite (> ?x19 nodes) nodes ?x19)))\n(let ((?x86 (* 2 ?x21)))\n(or (< ?x21 1) (> ?x86 1048576)))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 933437
+  },
+  {
+    "name": "owned_wire_1m_power_of_two_growth_bounded",
+    "query_sha256": "9937d6408729018ca6258c77187c25a1cfd50eb677ca0c9b086516ae007a60bd",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun size () Int)\n(declare-fun nodes () Int)\n(declare-fun depth () Int)\n(declare-fun target () Int)\n(declare-fun slots () Int)\n(assert\n (>= size 0))\n(assert\n (<= size 1048576))\n(assert\n (= nodes 524289))\n(assert\n (= depth 128))\n(assert\n (let ((?x18 (div size 4)))\n (let ((?x19 (+ ?x18 1)))\n (let ((?x21 (ite (> ?x19 nodes) nodes ?x19)))\n (let ((?x86 (* 2 ?x21)))\n (= target ?x86))))))\n(assert\n (or (= slots 2) (= slots 4) (= slots 8) (= slots 16) (= slots 32) (= slots 64) (= slots 128) (= slots 256) (= slots 512) (= slots 1024) (= slots 2048) (= slots 4096) (= slots 8192) (= slots 16384) (= slots 32768) (= slots 65536) (= slots 131072) (= slots 262144) (= slots 524288) (= slots 1048576)))\n(assert\n (< slots target))\n(assert\n (let ((?x91 (* 2 slots)))\n(> ?x91 1048576)))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 1369054
+  },
+  {
+    "name": "owned_wire_1m_scratch_capacity",
+    "query_sha256": "8f696f6318af54cea57c1c45eedf49e6649cae4976a6ca35da6aa895f490d44d",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun size () Int)\n(declare-fun nodes () Int)\n(declare-fun depth () Int)\n(declare-fun slots () Int)\n(assert\n (>= size 0))\n(assert\n (<= size 1048576))\n(assert\n (= nodes 524289))\n(assert\n (= depth 128))\n(assert\n (>= slots 2))\n(assert\n (<= slots 1048576))\n(assert\n (let ((?x78 (* slots 8)))\n(let ((?x36 (+ 128 (* (+ depth 1) 48))))\n(let ((?x80 (ite (< ?x78 ?x36) ?x36 ?x78)))\n(or (< ?x80 128) (> ?x80 8388608))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 763741
+  },
+  {
+    "name": "owned_wire_1m_total_private_budget_no_wrap",
+    "query_sha256": "237a3befb5e83e35da7075c068b43889ead8f286616dffbb49969af8bd3afc5c",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun size () Int)\n(declare-fun nodes () Int)\n(declare-fun depth () Int)\n(declare-fun slots () Int)\n(assert\n (>= size 0))\n(assert\n (<= size 1048576))\n(assert\n (= nodes 524289))\n(assert\n (= depth 128))\n(assert\n (>= slots 2))\n(assert\n (<= slots 1048576))\n(assert\n (let ((?x78 (* slots 8)))\n(let ((?x36 (+ 128 (* (+ depth 1) 48))))\n(let ((?x80 (ite (< ?x78 ?x36) ?x36 ?x78)))\n(let ((?x14 (+ (div (+ size 1) 2) 1)))\n(let ((?x16 (ite (> ?x14 nodes) nodes ?x14)))\n(let ((?x26 (+ (+ 64 (* ?x16 56)) size)))\n(let ((?x31 (+ 128 (* (+ depth 1) 32))))\n(let ((?x33 (ite (< ?x26 ?x31) ?x31 ?x26)))\n(let ((?x98 (+ ?x33 ?x80)))\n(or (> ?x98 38797432) (< ?x98 0) (>= ?x98 18446744073709551616))))))))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 1493250
+  }
+]
