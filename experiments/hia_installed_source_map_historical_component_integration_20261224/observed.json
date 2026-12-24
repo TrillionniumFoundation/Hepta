@@ -1,0 +1,181 @@
+{
+  "schema": "hepta.hia.installed-source-map-historical-component-integration.v1",
+  "scope": "actual existing isolated installed #1888 wheel; explicit historical local native images only, current exact source bytes matched; no matching-current cold admission",
+  "commit": "93b90a8ec31ecfa0c1a95a1e2ff2e584f5b00ede",
+  "tree": "4d6578c2aa6a3df253e675e6d3f53898c654e53b",
+  "current_cold": {
+    "status": "FAIL",
+    "returncode": -9,
+    "sha256": "79d56f4042403cb78e0b16ba8a5dbfeaf698046fdd70abdce71bd467bd752805",
+    "cleanup_confirmed": true
+  },
+  "existing_wheel": {
+    "sha256": "2cbbd920bb1fb16203a75ba334cd1f3c7e199f7cd7407879ecf6cd88f72557df",
+    "bytes": 6773848,
+    "resource_control_report_sha256": "fa25f8fa7f5a8d5efaf5a4fed1747bed93e5d20653d2ddd1f4c84897ba6925a9",
+    "agent_resources": 205,
+    "reused_without_rebuild": true
+  },
+  "runtime": {
+    "python": "3.14.4 (main, Dec 24 2026, 05:39:32) [GCC 14.2.0]",
+    "isolated": true,
+    "no_site": true,
+    "no_bytecode": true,
+    "empty_path": true,
+    "source_root_not_in_sys_path": true,
+    "original_test_package_path_only": true,
+    "all_loaded_product_modules_installed": 27,
+    "unchanged_observed_files": 13
+  },
+  "fixture_source_hashes": {
+    "test_hia_source_map": "b339981b68f1278c7b42157a69f23fcc843587d2d49353010c23e2dcc70e24f7",
+    "test_hia_source_diagnostic_selection_native": "946c1643dc46be1877883d076705ad62b2dbb78135005cf4bcfcfc84601e4dd5",
+    "test_hia_source_map_identity_native": "7c3fded7dd582c29d38ea6537f39ebee785425a3a7c51900abcc687fa087081c"
+  },
+  "pins": [
+    {
+      "selector": "HEPTA_HIA_SOURCE_DIAGNOSTIC_SELECTION_MANIFEST",
+      "source_sha256": "26ef73df7e39102035367085bfb49e26880037824ced9f334c58e1a9c0c68d40",
+      "image_sha256": "5070378c0eff44d7ae9181bd29594f59cd8f2ad3079bf65216fb958dcd5a532f",
+      "origin": "historical #1860 development compile"
+    },
+    {
+      "selector": "HEPTA_HIA_SOURCE_MAP_IDENTITY_MANIFEST",
+      "source_sha256": "23e71febf00925d1fc0ecc1452c56194734a4abbded4b3573982a4c86757f203",
+      "image_sha256": "405d5a07e4f32337c33603c7f1e5e71faafde60b6f0938fee2e56a07cc1adb76",
+      "origin": "historical #1877 development compile"
+    },
+    {
+      "selector": "HEPTA_HIA_SHA256_MANIFEST",
+      "source_sha256": "93e97ac37f91fea4e0fa927f1af3b197bff31fb5f8edd2bfd4e70566fdc23c80",
+      "image_sha256": "d06a2f98fa24e75916572b0be1f77c15ba9345b3869655507b9bc9952bbdd875",
+      "origin": "historical exact #1822 cold admitted SHA256 builder"
+    }
+  ],
+  "final_cases": [
+    {
+      "name": "installed historical diagnostic strict",
+      "tests": 11,
+      "skips": 0,
+      "passed": true,
+      "diagnostic": {
+        "called": 364,
+        "returned": 350,
+        "refused": 14
+      },
+      "identity": {
+        "called": 0,
+        "returned": 0,
+        "refused": 0
+      },
+      "sha256": {
+        "called": 0,
+        "returned": 0,
+        "refused": 0
+      }
+    },
+    {
+      "name": "installed historical identity strict",
+      "tests": 5,
+      "skips": 0,
+      "passed": true,
+      "diagnostic": {
+        "called": 0,
+        "returned": 0,
+        "refused": 0
+      },
+      "identity": {
+        "called": 329,
+        "returned": 284,
+        "refused": 45
+      },
+      "sha256": {
+        "called": 53,
+        "returned": 53,
+        "refused": 0
+      }
+    },
+    {
+      "name": "installed original combined explicit historical helpers",
+      "tests": 15,
+      "skips": 0,
+      "passed": true,
+      "diagnostic": {
+        "called": 77,
+        "returned": 77,
+        "refused": 0
+      },
+      "identity": {
+        "called": 338,
+        "returned": 338,
+        "refused": 0
+      },
+      "sha256": {
+        "called": 79,
+        "returned": 79,
+        "refused": 0
+      }
+    },
+    {
+      "name": "installed original default",
+      "tests": 15,
+      "skips": 0,
+      "passed": true,
+      "diagnostic": {
+        "called": 0,
+        "returned": 0,
+        "refused": 0
+      },
+      "identity": {
+        "called": 0,
+        "returned": 0,
+        "refused": 0
+      },
+      "sha256": {
+        "called": 0,
+        "returned": 0,
+        "refused": 0
+      }
+    }
+  ],
+  "original_fixture_exclusion": "test_complete_large_map_pages_include_wire_overhead",
+  "additional_invalid_manifest_copies": [
+    {
+      "selector": "HEPTA_HIA_SOURCE_DIAGNOSTIC_SELECTION_MANIFEST",
+      "mutated_field": "source_sha256",
+      "observed": "native HIA JSON source identity mismatch"
+    },
+    {
+      "selector": "HEPTA_HIA_SOURCE_DIAGNOSTIC_SELECTION_MANIFEST",
+      "mutated_field": "image_sha256",
+      "observed": "native HIA JSON executable identity mismatch"
+    },
+    {
+      "selector": "HEPTA_HIA_SOURCE_MAP_IDENTITY_MANIFEST",
+      "mutated_field": "source_sha256",
+      "observed": "native HIA JSON source identity mismatch"
+    },
+    {
+      "selector": "HEPTA_HIA_SOURCE_MAP_IDENTITY_MANIFEST",
+      "mutated_field": "image_sha256",
+      "observed": "native HIA JSON executable identity mismatch"
+    },
+    {
+      "selector": "HEPTA_HIA_SHA256_MANIFEST",
+      "mutated_field": "source_sha256",
+      "observed": "native HIA JSON source identity mismatch"
+    },
+    {
+      "selector": "HEPTA_HIA_SHA256_MANIFEST",
+      "mutated_field": "image_sha256",
+      "observed": "native HIA JSON executable identity mismatch"
+    }
+  ],
+  "negative_manifest_images_original_and_unchanged": true,
+  "negative_manifest_copies_refused_without_reference_fallback": true,
+  "installed_package_modified": false,
+  "current_native_build_performed": false,
+  "current_cold_admission": false,
+  "default_changed": false,
+  "whole_package_qualified": false
+}
