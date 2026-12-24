@@ -1,0 +1,45 @@
+hia-asm.v1 hepta.hia.program.v8 cfg_contextual_inline_profile_policy
+exports(choose_profile)
+fn choose_profile(cap:u64,weights:u64,p0:u64,p1:u64,p2:u64) -> (u64) effects(trap) entry(entry)
+block entry(cap:u64,weights:u64,p0:u64,p1:u64,p2:u64)
+  m:u64 = const() {"value":4294967295}
+  max:u64 = const() {"value":18446744073709551615}
+  zero:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  two:u64 = const() {"value":2}
+  none:u64 = const() {"value":3}
+  b0:u64 = bit.and(p0,m)
+  b1:u64 = bit.and(p1,m)
+  b2:u64 = bit.and(p2,m)
+  mask16:u64 = const() {"value":65535}
+  sh32:u64 = const() {"value":32}
+  sh16:u64 = const() {"value":16}
+  tw:u64 = bit.and(weights,mask16)
+  shifted:u64 = int.shr.checked(weights,sh16)
+  sw:u64 = bit.and(shifted,mask16)
+  t0:u64 = int.shr.checked(p0,sh32)
+  tc0:u64 = int.mul.wrap(t0,tw)
+  sc0:u64 = int.mul.wrap(b0,sw)
+  s0:u64 = int.add.wrap(tc0,sc0)
+  t1:u64 = int.shr.checked(p1,sh32)
+  tc1:u64 = int.mul.wrap(t1,tw)
+  sc1:u64 = int.mul.wrap(b1,sw)
+  s1:u64 = int.add.wrap(tc1,sc1)
+  t2:u64 = int.shr.checked(p2,sh32)
+  tc2:u64 = int.mul.wrap(t2,tw)
+  sc2:u64 = int.mul.wrap(b2,sw)
+  s2:u64 = int.add.wrap(tc2,sc2)
+  fits0:bool = compare.le(b0,cap)
+  fits1:bool = compare.le(b1,cap)
+  fits2:bool = compare.le(b2,cap)
+  v0:u64 = select(fits0,s0,max)
+  i0:u64 = select(fits0,zero,none)
+  lt1:bool = compare.lt(s1,v0)
+  win1:bool = bool.and(fits1,lt1)
+  v1:u64 = select(win1,s1,v0)
+  i1:u64 = select(win1,one,i0)
+  lt2:bool = compare.lt(s2,v1)
+  win2:bool = bool.and(fits2,lt2)
+  out:u64 = select(win2,two,i1)
+  ret(out)
+end
