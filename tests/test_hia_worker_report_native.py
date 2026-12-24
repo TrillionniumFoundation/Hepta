@@ -147,7 +147,7 @@ class Fixture:
                 stack.enter_context(context)
             try:
                 parser = argparse.ArgumentParser(description=worker.__doc__)
-                for name in ('installation-manifest', 'request-json-stdin'):
+                for name in ('installation-manifest', 'request-json-stdin', 'resume-existing-state'):
                     parser.add_argument('--' + name, action='store_true')
                 for name in ('state-root', 'expected-worker-sha256', 'expected-backend-sha256',
                              'expected-catalog-sha256', 'native-helpers-manifest',
@@ -219,7 +219,7 @@ ids={'worker_sha256':'a'*64,'backend_sha256':'b'*64,'catalog_sha256':'c'*64}
 if sys.argv[1]=='helper':ids['native_helpers_sha256']='e'*64
 request={'schema':'hia-agent-worker-request-v1','tool':'hia_describe','arguments':{},'profile_sha256':'d'*64,'catalog_sha256':'c'*64}
 request['request_sha256']=sha256(wire(request)).hexdigest();raw=wire(request)
-args=SimpleNamespace(installation_manifest=False,request_json_stdin=True,state_root='/unused',artifact_root=[],expected_worker_sha256=None,expected_backend_sha256=None,expected_catalog_sha256=None)
+args=SimpleNamespace(installation_manifest=False,request_json_stdin=True,state_root='/unused',artifact_root=[],expected_worker_sha256=None,expected_backend_sha256=None,expected_catalog_sha256=None,resume_existing_state=False)
 class Service:
  def __init__(self,*args,**kwargs):pass
  def call(self,*args):return {'status':'completed'}
@@ -236,6 +236,305 @@ print(json.dumps({'native_policy_image_loaded':False,'calls':vm.calls,'virtual_r
                                         capture_output=True, timeout=90)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertEqual(json.loads(result.stdout)['virtual_report_fields'], fields)
+
+    def _resume_root(self):
+        temporary = tempfile.TemporaryDirectory(prefix='hia-resume-source-control-')
+        self.addCleanup(temporary.cleanup)
+        clean = {key: value for key, value in os.environ.items()
+                 if not (key.startswith('HEPTA_HIA_') and key.endswith('_MANIFEST'))}
+        environment = patch.dict(os.environ, clean, clear=True)
+        environment.start()
+        self.addCleanup(environment.stop)
+        return Path(temporary.name)
+
+    def _resume_seed(self, root):
+        from hepta.hia_agent_store import AgentStore
+        state = root / 'state'
+        store = AgentStore(state)
+        store.close()
+        return state
+
+    def _resume_snapshot(self, root):
+        import stat
+        result = {}
+        for path in sorted(root.rglob('*')):
+            info = path.lstat()
+            if stat.S_ISREG(info.st_mode):
+                body = path.read_bytes()
+            elif stat.S_ISLNK(info.st_mode):
+                body = os.readlink(path)
+            else:
+                body = None
+            result[path.relative_to(root).as_posix()] = (info.st_mode, info.st_nlink, body)
+        return result
+
+    def test_resume_missing_state_artifacts_or_database_never_creates_a_namespace(self):
+        from hepta.hia_agent_store import AgentStore, AgentRejected
+        for missing in ('root', 'artifacts', 'database'):
+            with self.subTest(missing=missing):
+                root = self._resume_root()
+                state = root / 'state' if missing == 'root' else self._resume_seed(root)
+                if missing == 'artifacts':
+                    (state / 'artifacts').rmdir()
+                elif missing == 'database':
+                    (state / 'state.sqlite3').unlink()
+                before = self._resume_snapshot(root)
+                with patch('hepta.hia_agent_store.sqlite3.connect') as opened:
+                    with self.assertRaises(AgentRejected):
+                        AgentStore(state, resume_existing=True)
+                    opened.assert_not_called()
+                self.assertEqual(self._resume_snapshot(root), before)
+
+    def test_resume_rejects_aliased_nonregular_and_writable_state_without_repair(self):
+        from hepta.hia_agent_store import AgentStore, AgentRejected
+        for kind in ('root_symlink', 'artifacts_symlink', 'database_symlink',
+                     'database_hardlink', 'database_fifo', 'database_writable', 'wal_symlink'):
+            with self.subTest(kind=kind):
+                root = self._resume_root()
+                state = self._resume_seed(root)
+                database = state / 'state.sqlite3'
+                if kind == 'root_symlink':
+                    moved = root / 'retained'
+                    state.rename(moved)
+                    state.symlink_to(moved, target_is_directory=True)
+                elif kind == 'artifacts_symlink':
+                    original = state / 'artifacts'
+                    moved = root / 'retained-artifacts'
+                    original.rename(moved)
+                    original.symlink_to(moved, target_is_directory=True)
+                elif kind == 'database_symlink':
+                    moved = root / 'retained.sqlite3'
+                    database.rename(moved)
+                    database.symlink_to(moved)
+                elif kind == 'database_hardlink':
+                    os.link(database, root / 'retained.sqlite3')
+                elif kind == 'database_fifo':
+                    database.unlink()
+                    os.mkfifo(database)
+                elif kind == 'database_writable':
+                    database.chmod(0o666)
+                else:
+                    outside = root / 'outside-wal'
+                    outside.write_bytes(b'untouched original bytes')
+                    Path(str(database) + '-wal').symlink_to(outside)
+                before = self._resume_snapshot(root)
+                with patch('hepta.hia_agent_store.sqlite3.connect') as opened:
+                    with self.assertRaises(AgentRejected):
+                        AgentStore(state, resume_existing=True)
+                    opened.assert_not_called()
+                self.assertEqual(self._resume_snapshot(root), before)
+
+    def test_resume_real_connect_after_database_removal_cannot_recreate_it(self):
+        from hepta.hia_agent_store import AgentStore
+        root = self._resume_root()
+        state = self._resume_seed(root)
+        database, retained = state / 'state.sqlite3', root / 'retained.sqlite3'
+        original = database.read_bytes()
+        actual_connect = sqlite3.connect
+        calls = []
+
+        def removed_at_open(*arguments, **options):
+            calls.append((arguments, options))
+            os.replace(database, retained)
+            return actual_connect(*arguments, **options)
+
+        with patch('hepta.hia_agent_store.sqlite3.connect', side_effect=removed_at_open):
+            with self.assertRaises(sqlite3.OperationalError):
+                AgentStore(state, resume_existing=True)
+        self.assertEqual(len(calls), 1)
+        self.assertFalse(database.exists())
+        self.assertFalse(Path(str(database) + '-wal').exists())
+        self.assertFalse(Path(str(database) + '-shm').exists())
+        self.assertEqual(retained.read_bytes(), original)
+        self.assertEqual(list((state / 'artifacts').iterdir()), [])
+        # Without SQLite's actual no-create opening mode, the same seam would
+        # leave a new empty main database even if later schema checks refused it.
+
+    def test_resume_requires_the_original_schema_and_wal_without_ddl_or_migration(self):
+        from hepta.hia_agent_store import AgentStore, AgentRejected
+        for mutation in ('empty', 'missing_table', 'missing_unique', 'trigger', 'delete_mode'):
+            with self.subTest(mutation=mutation):
+                root = self._resume_root()
+                state = self._resume_seed(root)
+                database = state / 'state.sqlite3'
+                if mutation == 'empty':
+                    database.write_bytes(b'')
+                else:
+                    connection = sqlite3.connect(database)
+                    try:
+                        if mutation == 'missing_table':
+                            connection.execute('DROP TABLE leases')
+                        elif mutation == 'missing_unique':
+                            connection.execute('ALTER TABLE artifacts RENAME TO original_artifacts')
+                            connection.execute('CREATE TABLE artifacts (id TEXT PRIMARY KEY, '
+                                'sha256 TEXT NOT NULL, uri TEXT UNIQUE NOT NULL, kind TEXT NOT NULL, '
+                                'metadata TEXT NOT NULL, content_key TEXT NOT NULL)')
+                            connection.execute('DROP TABLE original_artifacts')
+                        elif mutation == 'trigger':
+                            connection.execute('CREATE TRIGGER foreign_resume AFTER INSERT ON profiles '
+                                               'BEGIN DELETE FROM requests; END')
+                        else:
+                            self.assertEqual(connection.execute('PRAGMA journal_mode=DELETE').fetchone()[0],
+                                             'delete')
+                        connection.commit()
+                    finally:
+                        connection.close()
+                before = self._resume_snapshot(root)
+                actual_connect, opened, statements = sqlite3.connect, [], []
+
+                def traced(*arguments, **options):
+                    connection = actual_connect(*arguments, **options)
+                    connection.set_trace_callback(statements.append)
+                    opened.append(connection)
+                    return connection
+
+                with patch('hepta.hia_agent_store.sqlite3.connect', side_effect=traced):
+                    with self.assertRaises(AgentRejected):
+                        AgentStore(state, resume_existing=True)
+                self.assertEqual(self._resume_snapshot(root), before)
+                for statement in statements:
+                    normalized = ' '.join(statement.upper().split())
+                    self.assertFalse(normalized.startswith(
+                        ('CREATE ', 'ALTER ', 'DROP ', 'INSERT ', 'UPDATE ', 'DELETE ')), normalized)
+                    self.assertNotEqual(normalized, 'PRAGMA JOURNAL_MODE=WAL')
+                for connection in opened:
+                    with self.assertRaises(sqlite3.ProgrammingError):
+                        connection.execute('SELECT 1')
+
+    def test_resume_opens_actual_committed_wal_rows_without_resetting_original_fences(self):
+        from hepta.hia_agent_store import AgentStore
+        root = self._resume_root()
+        state = self._resume_seed(root)
+        database = state / 'state.sqlite3'
+        writer = sqlite3.connect(database, isolation_level=None)
+        try:
+            writer.execute('PRAGMA wal_autocheckpoint=0')
+            writer.execute('BEGIN IMMEDIATE')
+            writer.execute('INSERT INTO requests VALUES (?,?,?,?,?,?)',
+                ('original-request', 'd' * 64, 'hia_adopt', 'running', None, '17'))
+            writer.execute('INSERT INTO slots VALUES (?,?,?,?,?)',
+                ('original-slot', 'original-context', '9', '12', 'a' * 64))
+            writer.execute('INSERT INTO versions VALUES (?,?,?)',
+                ('original-slot', '9', '{"original":"version"}'))
+            writer.execute('INSERT INTO leases VALUES (?,?,?,?,?)',
+                ('original-lease', 'original-slot', '9', '{"original":"lease"}', 1))
+            writer.execute('INSERT INTO execution_budgets VALUES (?,?,?)',
+                ('original-context', '42', 'held-native-owner'))
+            writer.execute('COMMIT')
+            wal = Path(str(database) + '-wal')
+            self.assertTrue(wal.is_file())
+            self.assertGreater(wal.stat().st_size, 32)
+            main_identity = (database.stat().st_dev, database.stat().st_ino)
+            tables = ('requests', 'slots', 'versions', 'leases', 'execution_budgets')
+            expected = {name: writer.execute('SELECT * FROM ' + name).fetchall() for name in tables}
+            store = AgentStore(state, resume_existing=True)
+            try:
+                self.assertEqual(store.db.execute('PRAGMA journal_mode').fetchone()[0], 'wal')
+                self.assertEqual({name: [tuple(row) for row in store.db.execute('SELECT * FROM ' + name)]
+                                  for name in tables}, expected)
+                self.assertEqual(store.database_identity, main_identity)
+            finally:
+                store.close()
+            self.assertEqual({name: writer.execute('SELECT * FROM ' + name).fetchall()
+                              for name in tables}, expected)
+            self.assertEqual((database.stat().st_dev, database.stat().st_ino), main_identity)
+        finally:
+            writer.close()
+
+    def test_resume_selection_is_explicit_and_default_initialization_is_unchanged(self):
+        from hepta.hia_agent_store import AgentStore, AgentRejected
+        root = self._resume_root()
+        for value in (None, 0, 1, '', [], {}):
+            state = root / ('invalid-' + str(len(list(root.iterdir()))))
+            with self.subTest(value=value), self.assertRaises(AgentRejected):
+                AgentStore(state, resume_existing=value)
+            self.assertFalse(state.exists())
+        state = root / 'default'
+        first = AgentStore(state)
+        self.assertTrue((state / 'state.sqlite3').is_file())
+        first.close()
+        before = self._resume_snapshot(root)
+        resumed = AgentStore(state, resume_existing=True)
+        resumed.close()
+        self.assertEqual(self._resume_snapshot(root), before)
+
+
+    def test_resume_retains_preexisting_wal_names_after_the_complete_schema_read(self):
+        from hepta.hia_agent_store import AgentStore, AgentRejected
+        for suffix in ('-wal', '-shm'):
+            with self.subTest(suffix=suffix):
+                root = self._resume_root()
+                state = self._resume_seed(root)
+                database = state / 'state.sqlite3'
+                writer = sqlite3.connect(database, isolation_level=None)
+                try:
+                    writer.execute('PRAGMA wal_autocheckpoint=0')
+                    writer.execute('INSERT INTO requests VALUES (?,?,?,?,?,?)',
+                        ('held-request', 'e' * 64, 'hia_adopt', 'running', None, '17'))
+                    sidecar = Path(str(database) + suffix)
+                    retained = root / ('retained' + suffix)
+                    original = sidecar.stat()
+                    checked, opened = [], []
+                    actual_check = AgentStore._check_resume_schema
+                    actual_connect = sqlite3.connect
+
+                    def remove_after_read(store):
+                        actual_check(store)
+                        os.replace(sidecar, retained)
+                        checked.append(True)
+
+                    def observe_connect(*arguments, **options):
+                        connection = actual_connect(*arguments, **options)
+                        opened.append(connection)
+                        return connection
+
+                    with patch.object(AgentStore, '_check_resume_schema', remove_after_read), \
+                            patch('hepta.hia_agent_store.sqlite3.connect', side_effect=observe_connect):
+                        with self.assertRaisesRegex(AgentRejected, 'sidecar disappeared while opening'):
+                            AgentStore(state, resume_existing=True)
+                    self.assertEqual(checked, [True])
+                    self.assertEqual(len(opened), 1)
+                    with self.assertRaises(sqlite3.ProgrammingError):
+                        opened[0].execute('SELECT 1')
+                    self.assertFalse(sidecar.exists())
+                    self.assertEqual((retained.stat().st_dev, retained.stat().st_ino),
+                                     (original.st_dev, original.st_ino))
+                    self.assertEqual(writer.execute('SELECT state FROM requests').fetchall(), [('running',)])
+                finally:
+                    writer.close()
+
+    def test_resume_service_construction_refuses_before_profile_publication_and_tools(self):
+        from hepta.hia_agent_service import HIAAgentService
+        from hepta.hia_agent_store import AgentRejected
+        root = self._resume_root()
+        state = root / 'missing'
+        with patch.object(HIAAgentService, '_profiles') as profiles, \
+                patch.object(HIAAgentService, 'call') as effects:
+            with self.assertRaises(AgentRejected):
+                HIAAgentService(state, resume_existing=True)
+            profiles.assert_not_called()
+            effects.assert_not_called()
+        self.assertFalse(state.exists())
+
+    def test_resume_worker_metadata_and_separate_pipeline_refuse_before_identity_or_state(self):
+        from hepta.hia_complete_pipeline_producer import PROFILE as pipeline_profile
+        root = self._resume_root()
+        state = root / 'missing'
+        cases = [
+            ['--installation-manifest', '--resume-existing-state'],
+            ['--resume-existing-state', '--state-root', str(state)],
+            ['--resume-existing-state', '--state-root', str(state), '--request-json-stdin',
+             '--complete-pipeline-source-profile', pipeline_profile],
+        ]
+        for arguments in cases:
+            with self.subTest(arguments=arguments), \
+                    patch.object(worker, 'installation_manifest') as identity, \
+                    patch('sys.stderr', io.StringIO()):
+                with self.assertRaises(SystemExit) as failure:
+                    worker.main(arguments)
+                self.assertEqual(failure.exception.code, 2)
+                identity.assert_not_called()
+                self.assertFalse(state.exists())
 
 
 class WorkerReportNativeTests(unittest.TestCase):
@@ -1021,6 +1320,84 @@ print(json.dumps({'installed_entry':True,'retained_report_owner_entered':False,'
         manifest.write_text(json.dumps(original))
         with self.assertRaisesRegex(ValueError, 'child identity'):
             installed_worker_report(manifest)
+
+    def test_resume_existing_state_uses_both_actual_worker_routes_and_keeps_unknown(self):
+        from hepta.hia_agent_service import HIAAgentService
+        state = self.folder / 'resume-original-state'
+        service = HIAAgentService(state)
+        catalog, profile = service.catalog_sha256, service.profiles['artifact']
+        service.close()
+        original_arguments = {'catalog_sha256': catalog, 'request_key': 'resume-original-result',
+            'artifact_profile': profile, 'source': {'kind': 'utf8', 'text': 'retained SQLite namespace'}}
+
+        def call(arguments, *, native, selected_state=state, wrong_pin=False):
+            raw = wire(envelope(arguments, tool='hia_artifact', catalog=catalog))
+            output, errors = io.BytesIO(), io.StringIO()
+            with ExitStack() as scope:
+                clean = {key: value for key, value in os.environ.items()
+                         if not (key.startswith('HEPTA_HIA_') and key.endswith('_MANIFEST'))}
+                scope.enter_context(patch.dict(os.environ, clean, clear=True))
+                scope.enter_context(patch.object(sys, 'stdin', SimpleNamespace(buffer=io.BytesIO(raw))))
+                scope.enter_context(patch.object(sys, 'stdout', SimpleNamespace(buffer=output)))
+                scope.enter_context(patch.object(sys, 'stderr', errors))
+                if native:
+                    scope.enter_context(patch.object(worker, '_reference_run',
+                                                     side_effect=AssertionError('reference fallback')))
+                else:
+                    scope.enter_context(patch.object(worker, '_run', worker._reference_run))
+                if wrong_pin:
+                    constructor = scope.enter_context(patch(
+                        'hepta.hia_agent_service.HIAAgentService',
+                        side_effect=AssertionError('state opened before pin admission')))
+                flags = ['--state-root', str(selected_state), '--request-json-stdin',
+                    '--resume-existing-state', '--native-helpers-manifest', str(self.worker_bundle),
+                    '--expected-native-helpers-sha256', self.worker_pin]
+                if wrong_pin:
+                    flags.extend(('--expected-worker-sha256', '0' * 64))
+                code = worker.main(flags)
+                if wrong_pin:
+                    constructor.assert_not_called()
+            if wrong_pin:
+                self.assertEqual(code, 2)
+                self.assertEqual(output.getvalue(), b'')
+                self.assertIn('administrator source pin differs before execution', errors.getvalue())
+                return None
+            self.assertEqual((code, errors.getvalue()), (0, ''))
+            return output.getvalue()
+
+        first = call(original_arguments, native=True)
+        self.assertEqual(json.loads(first)['response']['status'], 'completed')
+        database = state / 'state.sqlite3'
+        writer = sqlite3.connect(database, isolation_level=None)
+        try:
+            writer.execute('PRAGMA wal_autocheckpoint=0')
+            original_rows = writer.execute('SELECT * FROM requests ORDER BY key').fetchall()
+            self.assertEqual(call(original_arguments, native=False), first)
+            self.assertEqual(call(original_arguments, native=True), first)
+            self.assertEqual(writer.execute('SELECT * FROM requests ORDER BY key').fetchall(),
+                             original_rows)
+            held = {**original_arguments, 'request_key': 'resume-original-unknown'}
+            key = digest({'tool': 'hia_artifact', 'key': held['request_key']})
+            request_digest = digest({'tool': 'hia_artifact', 'arguments': held})
+            writer.execute('INSERT INTO requests VALUES (?,?,?,?,?,?)',
+                           (key, request_digest, 'hia_artifact', 'running', None, '17'))
+            self.assertGreater(Path(str(database) + '-wal').stat().st_size, 32)
+            held_rows = writer.execute('SELECT * FROM requests ORDER BY key').fetchall()
+            for native in (False, True):
+                unknown = json.loads(call(held, native=native))
+                self.assertEqual(unknown['response']['error']['code'], 'E_HIA_REQUEST_UNKNOWN')
+                self.assertEqual(unknown['response']['error']['retry_action'], 'observe_original')
+                self.assertEqual(writer.execute('SELECT * FROM requests ORDER BY key').fetchall(),
+                                 held_rows)
+                missing = self.folder / ('resume-missing-native' if native else 'resume-missing-reference')
+                refusal = json.loads(call(original_arguments, native=native, selected_state=missing))
+                self.assertEqual(refusal['response']['error']['code'], 'E_HIA_STORE')
+                self.assertFalse(missing.exists())
+                self.assertIsNone(call(original_arguments, native=native,
+                                       selected_state=missing, wrong_pin=True))
+                self.assertFalse(missing.exists())
+        finally:
+            writer.close()
 
 
 if __name__ == '__main__':

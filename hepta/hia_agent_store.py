@@ -262,8 +262,40 @@ def _native_artifact_file(operation,root,*,data=b'',content_hash='-',_admission=
     except PublicationRejected as exc:_native_artifact_rejection(exc)
 
 
+# Existing SQLite schema only; resume never executes this declaration as SQL.
+_RESUME_SCHEMA = (
+    ("table", "artifacts", "artifacts", "CREATE TABLE artifacts ( id TEXT PRIMARY KEY, sha256 TEXT NOT NULL, uri TEXT UNIQUE NOT NULL, kind TEXT NOT NULL, metadata TEXT NOT NULL, content_key TEXT UNIQUE NOT NULL )"),
+    ("table", "profiles", "profiles", "CREATE TABLE profiles ( id TEXT NOT NULL, sha256 TEXT NOT NULL, artifact TEXT NOT NULL, PRIMARY KEY (id,sha256) )"),
+    ("table", "contexts", "contexts", "CREATE TABLE contexts ( id TEXT PRIMARY KEY, sha256 TEXT NOT NULL, artifact TEXT NOT NULL, created_ns TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0 )"),
+    ("table", "requests", "requests", "CREATE TABLE requests ( key TEXT PRIMARY KEY, digest TEXT NOT NULL, tool TEXT NOT NULL, state TEXT NOT NULL, response TEXT, started_ns TEXT NOT NULL )"),
+    ("table", "costs", "costs", "CREATE TABLE costs ( sequence INTEGER PRIMARY KEY AUTOINCREMENT, context_id TEXT, tool TEXT NOT NULL, request_id TEXT NOT NULL, wall_ns TEXT NOT NULL, status TEXT NOT NULL, details TEXT NOT NULL )"),
+    ("table", "cursors", "cursors", "CREATE TABLE cursors ( id TEXT PRIMARY KEY, artifact_id TEXT NOT NULL, sha256 TEXT NOT NULL, offset INTEGER NOT NULL )"),
+    ("table", "slots", "slots", "CREATE TABLE slots ( name TEXT PRIMARY KEY, context_id TEXT NOT NULL, generation TEXT NOT NULL, epoch TEXT NOT NULL, abi_sha256 TEXT NOT NULL )"),
+    ("table", "versions", "versions", "CREATE TABLE versions ( slot TEXT NOT NULL, generation TEXT NOT NULL, artifact TEXT NOT NULL, PRIMARY KEY (slot,generation) )"),
+    ("table", "leases", "leases", "CREATE TABLE leases ( id TEXT PRIMARY KEY, slot TEXT NOT NULL, generation TEXT NOT NULL, artifact TEXT NOT NULL, active INTEGER NOT NULL )"),
+    ("table", "execution_budgets", "execution_budgets", "CREATE TABLE execution_budgets ( context_id TEXT PRIMARY KEY, used_native_ns TEXT NOT NULL, owner TEXT )"),
+    ("table", "sqlite_sequence", "sqlite_sequence", "CREATE TABLE sqlite_sequence(name,seq)"),
+    ("index", "sqlite_autoindex_artifacts_1", "artifacts", None),
+    ("index", "sqlite_autoindex_artifacts_2", "artifacts", None),
+    ("index", "sqlite_autoindex_artifacts_3", "artifacts", None),
+    ("index", "sqlite_autoindex_profiles_1", "profiles", None),
+    ("index", "sqlite_autoindex_contexts_1", "contexts", None),
+    ("index", "sqlite_autoindex_requests_1", "requests", None),
+    ("index", "sqlite_autoindex_cursors_1", "cursors", None),
+    ("index", "sqlite_autoindex_slots_1", "slots", None),
+    ("index", "sqlite_autoindex_versions_1", "versions", None),
+    ("index", "sqlite_autoindex_leases_1", "leases", None),
+    ("index", "sqlite_autoindex_execution_budgets_1", "execution_budgets", None),
+)
+
+
 class AgentStore:
-    def __init__(self, root):
+    def __init__(self, root, *, resume_existing=False):
+        if type(resume_existing) is not bool:
+            reject("E_HIA_STORE", "resume selection must be an explicit boolean")
+        if resume_existing:
+            self._resume_existing(root)
+            return
         from .hia_execution_budget import admitted_execution_budget, execution_budget_store
         budget_admission = admitted_execution_budget()
         supplied = Path(root).absolute()
@@ -361,6 +393,110 @@ class AgentStore:
             except BaseException as failure:
                 error.add_note('AgentStore construction cleanup failed: ' + type(failure).__name__)
             raise
+
+    def _resume_existing(self, root):
+        from .hia_execution_budget import admitted_execution_budget, execution_budget_store
+        budget_admission = admitted_execution_budget()
+        supplied = Path(root).absolute()
+        try:
+            root_info = supplied.lstat()
+            if (not stat.S_ISDIR(root_info.st_mode) or root_info.st_uid != os.geteuid()
+                    or root_info.st_mode & 0o022):
+                reject("E_HIA_STORE", "resume requires an existing owned private state directory")
+            self.root = supplied.resolve(strict=True)
+            self.artifacts = self.root / "artifacts"
+            artifact_info = self.artifacts.lstat()
+            if (not stat.S_ISDIR(artifact_info.st_mode) or artifact_info.st_uid != os.geteuid()
+                    or artifact_info.st_mode & 0o022):
+                reject("E_HIA_STORE", "resume requires an existing owned private artifact directory")
+            database = self.root / "state.sqlite3"
+            database_info = database.lstat()
+            if (not stat.S_ISREG(database_info.st_mode) or database_info.st_nlink != 1
+                    or database_info.st_uid != os.geteuid() or database_info.st_mode & 0o022
+                    or database_info.st_size == 0):
+                reject("E_HIA_STORE", "resume requires an existing owned private journal")
+            original_sidecars = {}
+            for suffix in ("-wal", "-shm"):
+                try:
+                    sidecar = Path(str(database) + suffix).lstat()
+                except FileNotFoundError:
+                    continue
+                if (not stat.S_ISREG(sidecar.st_mode) or sidecar.st_nlink != 1
+                        or sidecar.st_uid != os.geteuid() or sidecar.st_mode & 0o022):
+                    reject("E_HIA_STORE", "resume journal sidecar must be an owned private ordinary file")
+                original_sidecars[suffix] = (sidecar.st_dev, sidecar.st_ino)
+        except OSError as error:
+            raise AgentRejected("E_HIA_STORE", "resume state, artifacts or journal is unavailable") from error
+
+        # Preserve the actual SQLite pathname and its WAL namespace. mode=rw
+        # refuses a database removed after the checks instead of recreating it.
+        # Path checks do not attest SQLite's internal FD against same-owner ABA.
+        connection = None
+        try:
+            connection = sqlite3.connect(
+                database.as_uri() + "?mode=rw", uri=True, isolation_level=None,
+                timeout=10, check_same_thread=False)
+            self.db = connection
+            self.database = database
+            self.database_identity = (database_info.st_dev, database_info.st_ino)
+            self.db.row_factory = sqlite3.Row
+            self._check_resume_schema()
+            if self.db.execute("PRAGMA journal_mode").fetchone()[0].lower() != "wal":
+                reject("E_HIA_STORE", "resume requires the existing WAL journal mode")
+            for path, before in ((supplied, root_info), (self.artifacts, artifact_info),
+                                 (database, database_info)):
+                after = path.lstat()
+                if (after.st_dev, after.st_ino, after.st_mode, after.st_nlink,
+                        after.st_uid, after.st_gid) != (
+                        before.st_dev, before.st_ino, before.st_mode, before.st_nlink,
+                        before.st_uid, before.st_gid):
+                    reject("E_HIA_STORE", "resume namespace changed while opening")
+            self.db.execute('SELECT name FROM sqlite_master LIMIT 1').fetchone()
+            sidecars = {}
+            for suffix in ('-wal', '-shm'):
+                try:
+                    sidecar = Path(str(database) + suffix).lstat()
+                except FileNotFoundError:
+                    if suffix in original_sidecars or budget_admission is not None:
+                        reject('E_HIA_STORE', 'resume journal sidecar disappeared while opening')
+                    continue
+                identity = (sidecar.st_dev, sidecar.st_ino)
+                if (not stat.S_ISREG(sidecar.st_mode) or sidecar.st_nlink != 1
+                        or sidecar.st_uid != os.geteuid() or sidecar.st_mode & 0o022
+                        or (suffix in original_sidecars and identity != original_sidecars[suffix])):
+                    reject('E_HIA_STORE', 'resume journal sidecar changed while opening')
+                sidecars[suffix] = identity
+            self.db.execute("PRAGMA synchronous=FULL")
+            self.lock = threading.RLock()
+            self.database_sidecars = sidecars if budget_admission is not None else None
+            self.execution_budgets = execution_budget_store(self, budget_admission)
+        except BaseException as error:
+            if connection is not None:
+                try:
+                    connection.close()
+                except BaseException as failure:
+                    error.add_note('AgentStore resume cleanup failed: ' + type(failure).__name__)
+            raise
+
+    def _check_resume_schema(self):
+        # Read a finite schema projection, including every automatic index.
+        # Reject absent/foreign tables, constraints, views and triggers; do not
+        # initialize a valid-but-empty SQLite file or migrate an older schema.
+        rows = self.db.execute("""
+            SELECT substr(type,1,16), substr(name,1,129), substr(tbl_name,1,129),
+                   CASE WHEN length(sql)<=4096 THEN sql ELSE NULL END,
+                   length(type), length(name), length(tbl_name), length(sql)
+            FROM sqlite_master LIMIT 33
+        """).fetchall()
+        actual = []
+        for row in rows:
+            if (row[4] != len(row[0]) or row[5] != len(row[1]) or row[6] != len(row[2])
+                    or (row[7] is not None and (row[3] is None or row[7] > 4096))):
+                reject("E_HIA_STORE", "resume journal schema exceeds its fixed metadata bounds")
+            sql = " ".join(row[3].split()) if row[3] is not None else None
+            actual.append((row[0], row[1], row[2], sql))
+        if sorted(actual) != sorted(_RESUME_SCHEMA):
+            reject("E_HIA_STORE", "resume journal schema differs from the existing store")
 
     @contextmanager
     def transaction(self):

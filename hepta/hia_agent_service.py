@@ -279,7 +279,9 @@ class HIAAgentService:
                 or self._module_object_only() or self._checked_execution()) and installation_manifest() != self.identities:
             reject("E_HIA_IMPLEMENTATION_STALE", "installed selected producer changed before retained replay")
 
-    def __init__(self, state_root, *, artifact_roots=()):
+    def __init__(self, state_root, *, artifact_roots=(), resume_existing=False):
+        if type(resume_existing) is not bool:
+            reject("E_HIA_STORE", "resume selection must be an explicit boolean")
         from .hia_compiler_producer import selected_compiler_producer
         self.producer = selected_compiler_producer()
         from .hia_scalar_call_execution_scope import selected_scalar_call_execution
@@ -314,7 +316,8 @@ class HIAAgentService:
         self.catalog, self.catalog_sha256 = catalog()
         self.tools = {t["name"]: t for t in self.catalog["tools"]}
         self.identities = installation_manifest()
-        self.store = AgentStore(state_root)
+        self.store = (AgentStore(state_root, resume_existing=True)
+                      if resume_existing else AgentStore(state_root))
         self._candidate_budget = None
         self._slot_ledger = None
         try:

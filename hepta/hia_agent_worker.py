@@ -21,6 +21,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--installation-manifest", action="store_true")
     parser.add_argument("--state-root")
+    parser.add_argument("--resume-existing-state", action="store_true")
     parser.add_argument("--artifact-root", action="append", default=[])
     parser.add_argument("--request-json-stdin", action="store_true")
     parser.add_argument("--expected-worker-sha256")
@@ -84,6 +85,13 @@ def main(argv=None):
     parser.add_argument("--complete-pipeline-source-cold-report")
     parser.add_argument("--complete-pipeline-source-cold-report-sha256")
     args = parser.parse_args(argv)
+    if args.resume_existing_state and (args.installation_manifest or not args.request_json_stdin):
+        parser.error("resume requires request execution, not installation metadata")
+    if args.resume_existing_state and any(value is not None for value in (
+            args.complete_pipeline_source_profile, args.complete_pipeline_source_root,
+            args.complete_pipeline_source_manifest, args.complete_pipeline_source_manifest_sha256,
+            args.complete_pipeline_source_cold_report, args.complete_pipeline_source_cold_report_sha256)):
+        parser.error("resume is unavailable for the separate complete-pipeline entry")
     from .hia_native_helpers import native_helpers_scope
     from .hia_compiler_producer import compiler_producer_scope
     try:
@@ -325,7 +333,11 @@ def _reference_run(parser, args):
         # Preserve the admitted transport bytes through this one service lifetime.
         # Public arguments and reconstructed JSON cannot issue this binding.
         with request_scope:
-            service = HIAAgentService(args.state_root, artifact_roots=args.artifact_root)
+            if args.resume_existing_state:
+                service = HIAAgentService(args.state_root, artifact_roots=args.artifact_root,
+                                          resume_existing=True)
+            else:
+                service = HIAAgentService(args.state_root, artifact_roots=args.artifact_root)
             try:
                 service_entered = True
                 response = service.call(request["tool"], request["arguments"])
