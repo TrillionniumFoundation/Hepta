@@ -173,6 +173,14 @@ jobs:
         run: |
           set -eu
           python -B tools/run_hia_unittest_gate.py tests.test_hia_x64_scalar_leaf_module_plan tests.test_hia_agent_hosted_x64_leaf_module
+      - name: Explicit x64 constant-divide all-input proof and bounded actual loader controls
+        run: |
+          set -eu
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_x64_constant_division_plan tests.test_hia_x64_constant_division_v2_plan
+      - name: Independent supplied ARM64 constant division and finite-binary64 experiments (host proof only)
+        run: |
+          set -eu
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_constant_division_plan experiments.hia_arm64_binary64_leaf_20261224.test_experiment
       - name: Independent supplied Windows x64 COFF scalar leaf object proof (Linux verifier only)
         run: |
           set -eu
