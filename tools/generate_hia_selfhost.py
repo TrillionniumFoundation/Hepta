@@ -2131,7 +2131,7 @@ def total_scalar_functions(nodes):
             return frozenset(total)
 
 
-def compact_authoring_cfg(document):
+def compact_authoring_cfg(document, *, liveness_manifest=None, liveness_manifest_sha256=None, _liveness_receipts=None):
     """Compose parameter-only forwarding edges in the authoring output.
 
     This is not an optimization of programs supplied to the native compiler.
@@ -2144,6 +2144,13 @@ def compact_authoring_cfg(document):
     from copy import deepcopy
     from hepta.hia_program import verify_program
     verify_program(document)
+    native_liveness_selected = liveness_manifest is not None or liveness_manifest_sha256 is not None or _liveness_receipts is not None
+    if native_liveness_selected and (liveness_manifest is None or liveness_manifest_sha256 is None or
+                     (_liveness_receipts is not None and type(_liveness_receipts) is not list)):
+        raise ValueError("exact explicit author liveness manifest and digest required")
+    if native_liveness_selected:
+        from hepta.hia_author_liveness_native import _admit
+        _admit(liveness_manifest, liveness_manifest_sha256)
     result = deepcopy(document)
     for function in result['functions']:
         def edges(block):
@@ -2151,34 +2158,41 @@ def compact_authoring_cfg(document):
             return ([term] if term['op'] == 'jump' else
                     [term['then'], term['else']] if term['op'] == 'branch' else [])
 
-        blocks = {b['id']: b for b in function['blocks']}
-        # Operations are NOT dead-code eliminated: every argument of every
-        # operation is a root, including checked/trapping and effectful ops.
-        # Keep ALL resource and entry parameters, even if syntactically unused.
-        scalar = set(TYPES) - {'readbuf', 'mutbuf', 'buffer', 'chain'}
-        live = set()
-        for block in function['blocks']:
-            used = {arg for op in block['ops'] for arg in op['args']}
-            term = block['term']
-            used.update(term['values'] if term['op'] == 'ret' else
-                        [term['cond']] if term['op'] == 'branch' else [])
-            for param in block['params']:
-                typ = param['type']
-                if (block['id'] == function['entry'] or not isinstance(typ, str)
-                        or typ not in scalar or param['name'] in used):
-                    live.add((block['id'], param['name']))
-        while True:
-            previous = set(live)
+        if native_liveness_selected:
+            from hepta.hia_author_liveness_native import _plan_verified_function
+            keep, receipt = _plan_verified_function(function, manifest=liveness_manifest,
+                manifest_sha256=liveness_manifest_sha256)
+            if _liveness_receipts is not None:
+                _liveness_receipts.append(receipt)
+        else:
+            blocks = {b['id']: b for b in function['blocks']}
+            # Operations are NOT dead-code eliminated: every argument of every
+            # operation is a root, including checked/trapping and effectful ops.
+            # Keep ALL resource and entry parameters, even if syntactically unused.
+            scalar = set(TYPES) - {'readbuf', 'mutbuf', 'buffer', 'chain'}
+            live = set()
             for block in function['blocks']:
-                params = {p['name'] for p in block['params']}
-                for edge in edges(block):
-                    for actual, formal in zip(edge['args'], blocks[edge['target']]['params'], strict=True):
-                        if (edge['target'], formal['name']) in live and actual in params:
-                            live.add((block['id'], actual))
-            if live == previous:
-                break
-        keep = {b['id']: [i for i, p in enumerate(b['params']) if (b['id'], p['name']) in live]
-                for b in function['blocks']}
+                used = {arg for op in block['ops'] for arg in op['args']}
+                term = block['term']
+                used.update(term['values'] if term['op'] == 'ret' else
+                            [term['cond']] if term['op'] == 'branch' else [])
+                for param in block['params']:
+                    typ = param['type']
+                    if (block['id'] == function['entry'] or not isinstance(typ, str)
+                            or typ not in scalar or param['name'] in used):
+                        live.add((block['id'], param['name']))
+            while True:
+                previous = set(live)
+                for block in function['blocks']:
+                    params = {p['name'] for p in block['params']}
+                    for edge in edges(block):
+                        for actual, formal in zip(edge['args'], blocks[edge['target']]['params'], strict=True):
+                            if (edge['target'], formal['name']) in live and actual in params:
+                                live.add((block['id'], actual))
+                if live == previous:
+                    break
+            keep = {b['id']: [i for i, p in enumerate(b['params']) if (b['id'], p['name']) in live]
+                    for b in function['blocks']}
         for block in function['blocks']:
             for edge in edges(block):
                 edge['args'] = [edge['args'][i] for i in keep[edge['target']]]
@@ -2323,6 +2337,18 @@ def document(*, compact=True):
         functions.append({'name':names[n.name],'params':[b.param(x) for x in b.params],'returns':[b.returns], 'effects':['read','write','trap'],'entry':'b0','blocks':b.blocks})
     doc = {'schema':AUTHORING_SCHEMA,'module':'selfhost','functions':functions}
     return (fold_authoring_constants(compact_authoring_cfg(doc)) if compact else doc), names
+
+
+def document_native_liveness(*, manifest, manifest_sha256):
+    """Explicit developer author path, never selected by ordinary document().
+    Native owns the bounded parameter mask; original full verification,
+    forwarding and constant fold still provide the author source contract.
+    """
+    raw, names = document(compact=False)
+    receipts = []
+    compact = compact_authoring_cfg(raw, liveness_manifest=manifest,
+        liveness_manifest_sha256=manifest_sha256, _liveness_receipts=receipts)
+    return fold_authoring_constants(compact), names, tuple(receipts)
 
 
 def main():

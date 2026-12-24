@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "/tmp/hia-author-liveness-api-1953-1224/project/tools/qualify_hia_mcp_author_closure.py", line 399, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/tmp/hia-author-liveness-api-1953-1224/project/tools/qualify_hia_mcp_author_closure.py", line 379, in main
+    raw = encoded(build_manifest(root))
+                  ^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-author-liveness-api-1953-1224/project/tools/qualify_hia_mcp_author_closure.py", line 198, in build_manifest
+    files, roles = source_domain(root)
+                   ^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-author-liveness-api-1953-1224/project/tools/qualify_hia_mcp_author_closure.py", line 175, in source_domain
+    tree = ast.parse(read_regular(root / ENTRY))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-author-liveness-api-1953-1224/project/tools/qualify_hia_mcp_author_closure.py", line 48, in read_regular
+    require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+  File "/tmp/hia-author-liveness-api-1953-1224/project/tools/qualify_hia_mcp_author_closure.py", line 34, in require
+    raise ValueError(message)
+ValueError: source file custody differs: /tmp/hia-author-liveness-api-1953-1224/project/tools/hia_mcp_author_closure.py

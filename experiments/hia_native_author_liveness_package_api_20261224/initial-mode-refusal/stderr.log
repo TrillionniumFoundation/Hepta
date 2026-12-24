@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/tmp/hia-author-liveness-api-1953-1224/run_scoped.py", line 73, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/tmp/hia-author-liveness-api-1953-1224/run_scoped.py", line 62, in main
+    if a.child:child(a);return
+               ^^^^^^^^
+  File "/tmp/hia-author-liveness-api-1953-1224/run_scoped.py", line 25, in child
+    step(label,[py,'-B',*args])
+  File "/tmp/hia-author-liveness-api-1953-1224/run_scoped.py", line 15, in step
+    need(c.returncode==0,('actual stage refused',label))
+  File "/tmp/hia-author-liveness-api-1953-1224/run_scoped.py", line 6, in need
+    if not x:raise ValueError(m)
+             ^^^^^^^^^^^^^^^^^^^
+ValueError: ('actual stage refused', 'mcp-author-pins')
