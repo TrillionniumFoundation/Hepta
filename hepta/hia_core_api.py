@@ -559,3 +559,15 @@ def validate_arm64_mutbuf_leaf_object(source, object_bytes, *, target, timeout_m
     """Independent supplied-byte mutable byte semantics/full memory update proof."""
     from .hia_arm64_mutbuf_leaf_validation import validate_arm64_mutbuf_leaf_object as validate
     return validate(source, object_bytes, target=target, timeout_ms=timeout_ms)
+
+
+def build_arm64_copy_leaf_object(source, output, *, target, timeout_ms=15000):
+    """Explicit disjoint two-loan guarded one-byte direct object, no generic route."""
+    from .hia_arm64_copy_leaf import build_arm64_copy_leaf_object as build
+    return build(source, output, target=target, timeout_ms=timeout_ms)
+
+
+def validate_arm64_copy_leaf_object(source, object_bytes, *, target, timeout_ms=15000):
+    """Independent supplied-byte two-range guard and exact memory copy proof."""
+    from .hia_arm64_copy_leaf_validation import validate_arm64_copy_leaf_object as validate
+    return validate(source, object_bytes, target=target, timeout_ms=timeout_ms)
