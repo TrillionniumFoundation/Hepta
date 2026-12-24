@@ -154,6 +154,46 @@ class LanguageRegistryTests(unittest.TestCase):
             self.assertEqual(diagnostic["phase"], "syntax")
             self.assertIn("attributes require bounded strict JSON", diagnostic["message"])
 
+    def test_assembly_syntax_and_native_compiler_limits_stay_separate(self):
+        from hepta import hia_agent_assembly as assembly
+        from tools.hia_selfhost_limits import MAX_FUNCTIONS, MAX_BLOCKS, MAX_INSTRUCTIONS
+
+        with patch("subprocess.Popen", side_effect=AssertionError("discovery launched a process")):
+            registry = language_registry()
+            frontend = registry["capability_layers"]["frontend"]
+            hosted = registry["grammar"]
+            helper = frontend["native_assembly_core"]
+            stdio = frontend["native_stdio"]
+            self.assertEqual(hosted["syntax_limits"], helper["syntax_limits"])
+            self.assertEqual(hosted["syntax_limits"]["functions"], 256)
+            for key, value in helper["source_text"].items():
+                self.assertEqual(hosted["source_text"][key], value)
+            support = json.loads((ROOT / stdio["semantic_compiler_support_contract"]).read_text())
+            self.assertEqual(stdio["semantic_compiler_limits"], {
+                key: support["limits"][key] for key in stdio["semantic_compiler_limits"]})
+            self.assertEqual(stdio["semantic_compiler_limits"]["functions"], MAX_FUNCTIONS)
+            self.assertEqual(stdio["semantic_compiler_limits"]["blocks_total"], MAX_BLOCKS)
+            self.assertEqual(stdio["semantic_compiler_limits"]["instructions"], MAX_INSTRUCTIONS)
+            self.assertEqual(stdio["v1_downstream_whitespace"], support["syntax"]["whitespace"])
+            self.assertFalse(stdio["v1_passthrough_grants_admission"])
+            self.assertTrue(stdio["v2_terminal_cr_at_eof_accepted"])
+            self.assertFalse(helper["all_input_refinement_proved"])
+            for value in ("native_assembly_core", '"functions": 128', '"functions": 256',
+                          "v2_whitespace", "semantic_compiler_support_contract", "v1_passthrough_grants_admission"):
+                if value == "native_assembly_core":
+                    value = "Operator-pinned native assembly-to-Core frontend"
+                self.assertIn(value, render_language_reference())
+        for version in (1, 2):
+            source = (f"hia-asm.v{version} hepta.hia.program.v9 test\n"
+                      "fn f0() -> (u32) effects() entry(start)\nblock start()\n"
+                      'answer:u32 = const() {"value":1}\nret(answer)\nend\n')
+            expected = assembly.assemble_program(source).canonical_bytes
+            for variant in (source.replace("fn ", "fn\u2003"), "\t" + source,
+                            source.replace("\n", "\r\n"), source.rstrip("\n") + "\r"):
+                self.assertEqual(assembly.assemble_program(variant).canonical_bytes, expected)
+            for variant in (source.replace("fn ", "fn\r"), source + "\0", source + "\ufeff"):
+                self.assertFalse(assembly.diagnose_assembly(variant)["accepted"])
+
     def test_mcp_projection_preserves_all_application_contracts(self):
         current, digest = catalog()
         projected = mcp_schema_projection()
@@ -295,6 +335,10 @@ class LanguageRegistryTests(unittest.TestCase):
                                          (ROOT / "docs/HIA_MODULE_PACKAGES.md").read_bytes())
                         selected_caps = manifest["selected_capabilities"]
                         self.assertFalse(selected_caps["frontend"]["native_stdio_frontend_selected"])
+                        frontend = selected_caps["frontend"]
+                        formats = set(frontend["source_formats"])
+                        self.assertEqual(frontend["assembly_syntax_registry_path"],
+                            "/grammar" if formats & {"hia-asm.v1", "hia-asm.v2"} else None)
                         for name in ("compiler", "backend"):
                             self.assertEqual(selected_caps[name]["profile"], manifest["profiles"][name])
                             self.assertEqual(selected_caps[name]["manifest"], manifest["profile_manifests"][name])

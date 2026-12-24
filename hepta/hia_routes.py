@@ -118,8 +118,21 @@ def route_inventory():
                 {"backend":"interpreter","entry":"hepta.hia_program_runtime.execute_program",
                  "same_standalone_core":True,"selection":"explicit reference/research tool only",
                  "agent_entry_allowed":False,"fallback_used":False}] }
-    from .hia_core_api import build_profiles
+    from .hia_core_api import ARM64_SCALAR_MODULE_BACKENDS, build_profiles
     profiles = build_profiles()
+    # These are new explicit hosted API/CLI object routes, never an implicit
+    # enlargement of the old administrator-selected scalar MCP profiles.
+    for backend in ARM64_SCALAR_MODULE_BACKENDS:
+        row = profiles[backend]
+        inventory["backends"].append({
+            "backend": backend, "entry": "hepta.hia_arm64_scalar_module.build_arm64_scalar_module_object",
+            "selection": "explicit hosted Core API or matching hia build backend",
+            "profile": row["profile"], "target": row["target"], "format": row["format"],
+            "input": "primitive v8; up to eight exported independent scalar functions; unsigned LP64 wrapping casts",
+            "same_standalone_core": True, "producer": "hosted-python",
+            "mcp_producer_available": False, "self_hosted": False,
+            "backend_refinement_proved": False, "native_execution_established": False,
+            "whole_native_delivery_qualified": False, "fallback_used": False})
     for route in inventory["backends"]:
         # Preserve the historical route name while publishing the exact public
         # API/CLI selector. Research routes are not public build selections.

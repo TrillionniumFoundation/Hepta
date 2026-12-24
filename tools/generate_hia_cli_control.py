@@ -9,7 +9,7 @@ from __future__ import annotations
 import ast
 import json
 from pathlib import Path
-from hepta.hia_core_api import BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP, COMPLETE_PIPELINE_BACKEND
+from hepta.hia_core_api import BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP, COMPLETE_PIPELINE_BACKEND, ARM64_SCALAR_MODULE_BACKENDS
 from hepta.hia_schema import LATEST_CORE_SCHEMA, PRIMITIVE_PROFILES
 
 HIA_BUILD_BACKENDS = BUILD_BACKENDS
@@ -46,6 +46,8 @@ LITERALS = tuple(dict.fromkeys(
 LITERAL_IDS = {text: i for i, text in enumerate(LITERALS)}
 SYMBOLS = {
     "SOURCE_PIPELINE_BACKEND": BUILD_BACKENDS.index(COMPLETE_PIPELINE_BACKEND),
+    "MACOS_SCALAR_MODULE_BACKEND": BUILD_BACKENDS.index(ARM64_SCALAR_MODULE_BACKENDS[0]),
+    "ANDROID_SCALAR_MODULE_BACKEND": BUILD_BACKENDS.index(ARM64_SCALAR_MODULE_BACKENDS[1]),
     "ARGV_MAGIC": int.from_bytes(b"HCLIARG4", "little"),
     "RESULT_MAGIC": int.from_bytes(b"HCLIRES4", "little"),
     "STEP_MAGIC": int.from_bytes(b"HCLISTP4", "little"),

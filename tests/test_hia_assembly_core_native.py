@@ -39,7 +39,7 @@ class AssemblyCoreNativeTests(unittest.TestCase):
         else:
             seed, _ = build_seed(root)
             compiler, _ = compile_stage(root, 'B1', seed,
-                (ROOT/'examples/hia_bootstrap/selfhost.hepta').read_bytes(), image_format='shared')
+                (ROOT/'examples/hia_bootstrap/selfhost.hepta').read_bytes(), image_format='seed-shared')
         image, _ = compile_stage(root, 'assembly-core', compiler, SOURCE_PATH.read_bytes())
         raw = image.read_bytes()
         cls.compiler, cls.image = compiler, raw
@@ -281,6 +281,8 @@ class AssemblyCoreNativeTests(unittest.TestCase):
                 self.assertEqual(discovery['assembly_parser_owner'], 'hia-native')
                 self.assertEqual(discovery['assembly_source_positions_owner'], 'hia-native')
                 self.assertTrue(discovery['native_assembly_core_selected'])
+                self.assertEqual(discovery['assembly_syntax_registry_path'],
+                                 '/capability_layers/frontend/native_assembly_core')
                 self.assertFalse(discovery['native_stdio_frontend_selected'])
                 self.assertEqual(discovery['native_assembly_binding'], {
                     'source_sha256': sha256(SOURCE_PATH.read_bytes()).hexdigest(),

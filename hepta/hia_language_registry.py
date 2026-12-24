@@ -163,6 +163,9 @@ def selected_capabilities(*, registry, bodies, profiles, profile_artifacts,
                 if set(source_formats) & set(grammar["accepted_headers"]) else [],
             "assembly_parser_owner": "hia-native" if native_assembly_used else "hosted-python",
             "native_assembly_core_selected": native_assembly_used,
+            "assembly_syntax_registry_path": ("/capability_layers/frontend/native_assembly_core"
+                if native_assembly_used else "/grammar")
+                if set(source_formats) & set(grammar["accepted_headers"]) else None,
             "assembly_renderer_owner": "hia-native" if selected_renderer is not None else "hosted-python",
             "native_assembly_renderer_selected": selected_renderer is not None,
             "native_assembly_renderer_binding": ({"source_sha256": selected_renderer.admitted_source_sha256,
@@ -280,14 +283,28 @@ def render_language_reference():
         lines.append("| " + key + " | " + encoded + " |")
     native = data["capability_layers"]["frontend"]["native_stdio"]
     lines += ["", "## Separate native assembly frontend", "",
-        "The public assembly API above remains hosted. The explicit native stdio build "
-        "publishes a separate frontend; its presence does not select it in an installed "
+        "The public assembly API defaults to hosted syntax. The explicit native stdio build "
+        "publishes a separate frontend; it has narrower v2 token whitespace and mandatory "
+        "downstream semantic compiler bounds. Its presence does not select it in an installed "
         "MCP worker. Its exact source and completed cold receipt must satisfy the builder.", "",
         "| Property | Native stdio declaration |", "| --- | --- |"]
     for key in ("profile", "source_formats", "core_schemas", "parser_owner", "host", "build_api",
-                "commands", "frame_magic", "image_count", "selection", "default_mcp_selected",
+                "commands", "frame_magic", "image_count", "source_bytes_max", "expanded_bytes_max",
+                "v2_lines_max", "v2_line_bytes_max", "v2_whitespace", "v2_text",
+                "v2_terminal_cr_at_eof_accepted", "v1_path", "v1_passthrough_grants_admission",
+                "v1_downstream_whitespace", "semantic_admission", "semantic_compiler_support_contract",
+                "semantic_compiler_limits", "selection", "default_mcp_selected",
                 "installed_worker_handler", "whole_native_delivery_qualified"):
         encoded = json.dumps(native[key], ensure_ascii=False, sort_keys=True).replace("|", "\\|")
+        lines.append("| " + key + " | " + encoded + " |")
+    core_helper = data["capability_layers"]["frontend"]["native_assembly_core"]
+    lines += ["", "## Operator-pinned native assembly-to-Core frontend", "",
+        "This is a different native helper, with the public grammar's syntax budgets. "
+        "Its output still requires independent whole-program Core admission; it is not the native stdio compiler.", "",
+        "| Property | Native assembly-to-Core declaration |", "| --- | --- |"]
+    for key in ("schema", "source_formats", "core_schemas", "selector", "source_text",
+                "syntax_limits", "semantic_authority", "default_selected", "all_input_refinement_proved"):
+        encoded = json.dumps(core_helper[key], ensure_ascii=False, sort_keys=True).replace("|", "\\|")
         lines.append("| " + key + " | " + encoded + " |")
     lines += ["", "## Build targets", "",
         "| Backend | Target | Core schemas | Output | Compiler owner |",

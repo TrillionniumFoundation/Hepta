@@ -526,16 +526,27 @@ class CliNativeTests(unittest.TestCase):
         source.write_text(json.dumps(fixtures()[0]["document"]))
         assembly = folder / "scalar.hepta"
         assembly.write_text(render_assembly(fixtures()[0]["document"]))
+        from hepta.hia_agent_assembly import assemble_program
+        from hepta.hia_core_api import ARM64_SCALAR_MODULE_BACKENDS
+        original = ROOT / "tests/fixtures/hia_host_region/scalars.hepta"
+        module_assembly = folder / "module.hepta"
+        module_assembly.write_bytes(original.read_bytes())
+        module_core = folder / "module.core.hepta"
+        module_core.write_bytes(assemble_program(original.read_bytes()).canonical_bytes)
         cases = (
             ("native", "x86_64-unknown-linux-gnu", 11, "ELF64", 62),
             ("aarch64-direct", "aarch64-unknown-linux-gnu", 43, "ELF64", 183),
             ("macos-arm64-scalar-object-hosted", "arm64-apple-macos13", 44, "MACHO64", 0x0100000C),
             ("android-arm64-scalar-object-hosted", "aarch64-linux-android", 44, "ELF64", 183),
+            (ARM64_SCALAR_MODULE_BACKENDS[0], "arm64-apple-macos13", 44, "MACHO64", 0x0100000C),
+            (ARM64_SCALAR_MODULE_BACKENDS[1], "aarch64-linux-android", 44, "ELF64", 183),
         )
         real_effect = CliSession._effect
         rows = []
         for case, (syntax, input_path) in product(cases, (("core-json", source), ("assembly", assembly))):
             backend, target, command, object_format, machine = case
+            if backend in ARM64_SCALAR_MODULE_BACKENDS:
+                input_path = module_core if syntax == "core-json" else module_assembly
             with self.subTest(backend=backend, syntax=syntax):
                 output = folder / (backend + "." + syntax + ".o")
                 argv = ["build", str(input_path), "-o", str(output),
@@ -561,6 +572,9 @@ class CliNativeTests(unittest.TestCase):
                 report = json.loads(actual[1])
                 self.assertEqual(report["target"], target)
                 self.assertEqual(report["artifact_sha256"], sha256(data).hexdigest())
+                if backend in ARM64_SCALAR_MODULE_BACKENDS:
+                    self.assertEqual(set(report["exports"]), {"hia_region_fold", "hia_region_byte"})
+                    self.assertTrue(report["object_binding"]["complete_text_partition"])
                 if object_format == "ELF64":
                     self.assertEqual(data[:6], b"\x7fELF\x02\x01")
                     self.assertEqual(struct.unpack_from("<HH", data, 16), (1, machine))
@@ -587,6 +601,8 @@ class CliNativeTests(unittest.TestCase):
             ("aarch64-direct", "aarch64-unknown-linux-gnu"),
             ("macos-arm64-scalar-object-hosted", "arm64-apple-macos13"),
             ("android-arm64-scalar-object-hosted", "aarch64-linux-android"),
+            ("macos-arm64-scalar-module-object-hosted", "arm64-apple-macos13"),
+            ("android-arm64-scalar-module-object-hosted", "aarch64-linux-android"),
         )
         for backend, admitted_target in cases:
             for target in cli.HIA_BUILD_TARGETS:
@@ -608,6 +624,8 @@ class CliNativeTests(unittest.TestCase):
             "aarch64-direct": "E_HIA_PROGRAM_AARCH64_DIRECT",
             "macos-arm64-scalar-object-hosted": "E_HIA_MACOS_ARM64_SCALAR",
             "android-arm64-scalar-object-hosted": "E_HIA_ANDROID_ARM64_SCALAR",
+            "macos-arm64-scalar-module-object-hosted": "E_HIA_ARM64_SCALAR_MODULE",
+            "android-arm64-scalar-module-object-hosted": "E_HIA_ARM64_SCALAR_MODULE",
         }
         for backend, target in cases[1:]:
             output = folder / (backend + "-selected.o")
