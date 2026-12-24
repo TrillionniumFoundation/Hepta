@@ -1,0 +1,3600 @@
+{
+  "actual_author_regeneration_byte_equal": true,
+  "blocks": 1520,
+  "call_sites": 1815,
+  "core_sha256": "9f64aa36469582c5dd8671c5f54d63aee9cd5ce52025a2577914eeeef7b5539e",
+  "direct_sink_callers": 48,
+  "distinct_call_edges": 630,
+  "function_inventory": [
+    {
+      "author_name": "compile",
+      "blocks": 52,
+      "call_sites": 50,
+      "callee_names": {
+        "chain_drop_helper": 1,
+        "check_calls": 1,
+        "cli_begin": 1,
+        "cli_finish": 1,
+        "elf_begin": 1,
+        "elf_finish": 1,
+        "expect": 7,
+        "exports_finish": 1,
+        "fix_all": 1,
+        "get": 2,
+        "guard_failure": 2,
+        "identifier": 1,
+        "next_token": 2,
+        "parse_function": 1,
+        "put": 10,
+        "read_exports": 1,
+        "state_get32": 12,
+        "state_put32": 2,
+        "validate_exports": 1,
+        "wrapper": 1
+      },
+      "core_name": "f0",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.fill_range": 3,
+        "buffer.len": 4,
+        "buffer.load": 9,
+        "buffer.store": 3,
+        "call": 50,
+        "compare.eq": 17,
+        "compare.gt": 3,
+        "compare.lt": 2,
+        "compare.ne": 5,
+        "const": 97,
+        "int.add.wrap": 1,
+        "int.cast": 15
+      },
+      "operations": 209,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "parse_function",
+      "blocks": 38,
+      "call_sites": 62,
+      "callee_names": {
+        "account_nodes": 1,
+        "adjacent": 6,
+        "check_graph": 1,
+        "discover_blocks": 1,
+        "expect": 13,
+        "fail": 1,
+        "function_start": 1,
+        "get": 6,
+        "guard_failure": 5,
+        "parse_block": 1,
+        "parse_effects": 1,
+        "parse_params": 1,
+        "put": 10,
+        "read_function_name": 1,
+        "read_result_types": 1,
+        "read_return_loans": 1,
+        "separated": 3,
+        "state_get32": 7,
+        "state_put32": 1
+      },
+      "core_name": "f1",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.fill_range": 3,
+        "buffer.load": 8,
+        "buffer.store": 2,
+        "call": 62,
+        "compare.eq": 12,
+        "compare.ge": 1,
+        "compare.ne": 10,
+        "const": 91,
+        "int.add.wrap": 15,
+        "int.cast": 10,
+        "int.mul.wrap": 2
+      },
+      "operations": 216,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "parse_params",
+      "blocks": 20,
+      "call_sites": 24,
+      "callee_names": {
+        "define": 1,
+        "expect": 5,
+        "fail": 1,
+        "get": 2,
+        "guard_failure": 3,
+        "put": 3,
+        "read_type": 1,
+        "state_get32": 8
+      },
+      "core_name": "f2",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.load": 3,
+        "call": 24,
+        "compare.eq": 6,
+        "compare.ge": 1,
+        "compare.ne": 6,
+        "const": 43,
+        "int.add.wrap": 13,
+        "int.cast": 3,
+        "int.mul.wrap": 6
+      },
+      "operations": 105,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "parse_block",
+      "blocks": 31,
+      "call_sites": 60,
+      "callee_names": {
+        "account_nodes": 2,
+        "adjacent": 2,
+        "edge": 3,
+        "emit4": 1,
+        "emit_bytes": 1,
+        "expect": 7,
+        "explicit_trap": 1,
+        "fail": 1,
+        "get": 2,
+        "guard_failure": 2,
+        "instruction": 1,
+        "instruction_ahead": 1,
+        "load_var": 1,
+        "loan_incoming": 1,
+        "next_token": 2,
+        "parse_params": 1,
+        "put": 9,
+        "return_results": 1,
+        "separated": 2,
+        "state_get32": 14,
+        "state_put32": 3,
+        "variable": 1,
+        "write4": 1
+      },
+      "core_name": "f3",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "buffer.load": 7,
+        "call": 60,
+        "compare.eq": 8,
+        "compare.ge": 2,
+        "compare.gt": 1,
+        "compare.ne": 5,
+        "const": 75,
+        "int.add.wrap": 13,
+        "int.cast": 7,
+        "int.mul.wrap": 4,
+        "int.sub.wrap": 2
+      },
+      "operations": 184,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "args",
+      "blocks": 14,
+      "call_sites": 15,
+      "callee_names": {
+        "expect": 4,
+        "fail": 1,
+        "get": 1,
+        "guard_failure": 2,
+        "put": 1,
+        "state_get32": 4,
+        "state_put32": 1,
+        "variable": 1
+      },
+      "core_name": "f4",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.and": 2,
+        "bool.or": 1,
+        "call": 15,
+        "compare.eq": 5,
+        "compare.ge": 2,
+        "compare.le": 1,
+        "compare.lt": 1,
+        "compare.ne": 2,
+        "const": 28,
+        "int.add.wrap": 4,
+        "int.mul.wrap": 2
+      },
+      "operations": 63,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "edge",
+      "blocks": 22,
+      "call_sites": 29,
+      "callee_names": {
+        "account_nodes": 1,
+        "adjacent": 1,
+        "args": 1,
+        "copy_argument": 1,
+        "emit": 1,
+        "expect": 1,
+        "fail": 2,
+        "frame": 2,
+        "get": 8,
+        "guard_failure": 1,
+        "loan_transfer": 1,
+        "mem": 2,
+        "put": 1,
+        "relocation": 1,
+        "separated": 1,
+        "state_get32": 1,
+        "store_var": 2,
+        "variable": 1
+      },
+      "core_name": "f5",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "bool.and": 1,
+        "buffer.load": 2,
+        "call": 29,
+        "compare.eq": 2,
+        "compare.ge": 4,
+        "compare.le": 1,
+        "compare.lt": 2,
+        "compare.ne": 2,
+        "const": 49,
+        "int.add.wrap": 23,
+        "int.cast": 2,
+        "int.mul.wrap": 8,
+        "int.sub.wrap": 2
+      },
+      "operations": 127,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "instruction",
+      "blocks": 64,
+      "call_sites": 116,
+      "callee_names": {
+        "account_nodes": 5,
+        "adjacent": 1,
+        "args": 1,
+        "call_results": 1,
+        "cast_integer": 1,
+        "checked_integer": 1,
+        "copy_argument": 1,
+        "define": 1,
+        "emit": 2,
+        "expect": 17,
+        "fail": 3,
+        "frame": 4,
+        "get": 18,
+        "guard_failure": 10,
+        "instruction_effects": 1,
+        "integer_type": 2,
+        "load_var": 3,
+        "loan_call": 1,
+        "loan_operation": 1,
+        "loan_produce": 2,
+        "mem": 4,
+        "next_token": 2,
+        "operation_dispatch": 1,
+        "owned_define_outputs": 1,
+        "owned_instruction": 1,
+        "owned_read_outputs": 1,
+        "owner_call_consume": 1,
+        "put": 2,
+        "read_function_name": 1,
+        "relocation": 2,
+        "require_effects": 3,
+        "resource_type": 1,
+        "scalar_literal": 1,
+        "separated": 3,
+        "state_get32": 8,
+        "state_put32": 1,
+        "store_var": 4,
+        "variable": 3
+      },
+      "core_name": "f6",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "bool.and": 18,
+        "bool.or": 6,
+        "buffer.load": 7,
+        "buffer.store": 2,
+        "call": 116,
+        "compare.eq": 15,
+        "compare.ge": 7,
+        "compare.gt": 6,
+        "compare.le": 4,
+        "compare.lt": 4,
+        "compare.ne": 28,
+        "const": 170,
+        "int.add.wrap": 25,
+        "int.cast": 9,
+        "int.mul.wrap": 8,
+        "int.sub.wrap": 4
+      },
+      "operations": 429,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "operation",
+      "blocks": 47,
+      "call_sites": 48,
+      "callee_names": {
+        "emit": 7,
+        "emit8": 4,
+        "emit_bytes": 8,
+        "fail": 1,
+        "get": 3,
+        "guard_failure": 8,
+        "integer_type": 2,
+        "integer_width": 2,
+        "load_var": 7,
+        "loan_access": 1,
+        "normalize": 1,
+        "select_scalar": 1,
+        "signed_type": 2,
+        "variable": 1
+      },
+      "core_name": "f7",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "bool.and": 4,
+        "bool.or": 15,
+        "buffer.load": 1,
+        "call": 48,
+        "compare.eq": 35,
+        "compare.ge": 1,
+        "compare.gt": 1,
+        "compare.le": 1,
+        "compare.lt": 3,
+        "compare.ne": 23,
+        "const": 126,
+        "int.add.wrap": 3,
+        "int.cast": 2,
+        "int.mul.wrap": 1,
+        "int.shr.checked": 1,
+        "int.sub.wrap": 2,
+        "select": 15
+      },
+      "operations": 282,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "define",
+      "blocks": 10,
+      "call_sites": 10,
+      "callee_names": {
+        "fail": 2,
+        "get": 1,
+        "put": 6,
+        "state_get32": 1
+      },
+      "core_name": "f8",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.and": 1,
+        "bool.or": 2,
+        "buffer.load": 3,
+        "buffer.store": 2,
+        "call": 10,
+        "compare.eq": 2,
+        "compare.ge": 2,
+        "compare.gt": 2,
+        "compare.le": 1,
+        "compare.ne": 1,
+        "const": 32,
+        "int.add.wrap": 12,
+        "int.cast": 6,
+        "int.mul.wrap": 4
+      },
+      "operations": 80,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "variable",
+      "blocks": 13,
+      "call_sites": 6,
+      "callee_names": {
+        "fail": 4,
+        "get": 1,
+        "state_get32": 1
+      },
+      "core_name": "f9",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.and": 1,
+        "buffer.load": 3,
+        "call": 6,
+        "compare.eq": 3,
+        "compare.ge": 2,
+        "compare.le": 1,
+        "compare.ne": 1,
+        "const": 21,
+        "int.add.wrap": 6,
+        "int.cast": 5,
+        "int.mul.wrap": 3
+      },
+      "operations": 52,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "read_type",
+      "blocks": 6,
+      "call_sites": 4,
+      "callee_names": {
+        "fail": 2,
+        "next_token": 1,
+        "state_get32": 1
+      },
+      "core_name": "f10",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.and": 2,
+        "bool.or": 2,
+        "buffer.load": 1,
+        "call": 4,
+        "compare.eq": 2,
+        "compare.ge": 1,
+        "compare.gt": 1,
+        "compare.le": 1,
+        "compare.lt": 1,
+        "compare.ne": 1,
+        "const": 12,
+        "int.cast": 1,
+        "int.sub.wrap": 1
+      },
+      "operations": 30,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "check_graph",
+      "blocks": 23,
+      "call_sites": 41,
+      "callee_names": {
+        "fail": 2,
+        "get": 13,
+        "next_token": 2,
+        "parse_block": 1,
+        "put": 4,
+        "state_get32": 7,
+        "state_put32": 12
+      },
+      "core_name": "f11",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.load": 2,
+        "call": 41,
+        "compare.eq": 4,
+        "compare.ge": 1,
+        "compare.lt": 4,
+        "compare.ne": 1,
+        "const": 62,
+        "int.add.wrap": 20,
+        "int.cast": 2,
+        "int.mul.wrap": 8,
+        "int.sub.wrap": 1
+      },
+      "operations": 146,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "check_calls",
+      "blocks": 26,
+      "call_sites": 7,
+      "callee_names": {
+        "fail": 2,
+        "get": 4,
+        "put": 1
+      },
+      "core_name": "f12",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.load": 2,
+        "call": 7,
+        "compare.eq": 7,
+        "compare.ge": 1,
+        "compare.lt": 4,
+        "compare.ne": 1,
+        "const": 36,
+        "int.add.wrap": 12,
+        "int.cast": 3,
+        "int.mul.wrap": 6,
+        "select": 2
+      },
+      "operations": 81,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "wrapper",
+      "blocks": 1,
+      "call_sites": 27,
+      "callee_names": {
+        "emit": 17,
+        "emit4": 2,
+        "mem": 7,
+        "relocation": 1
+      },
+      "core_name": "f13",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "call": 27,
+        "const": 27
+      },
+      "operations": 54,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "function_start",
+      "blocks": 13,
+      "call_sites": 19,
+      "callee_names": {
+        "emit": 1,
+        "emit4": 1,
+        "emit_bytes": 3,
+        "frame": 1,
+        "get": 5,
+        "mem": 3,
+        "put": 1,
+        "relocation": 1,
+        "state_get32": 1,
+        "store_var": 2
+      },
+      "core_name": "f14",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "bool.and": 1,
+        "buffer.load": 2,
+        "call": 19,
+        "compare.eq": 1,
+        "compare.ge": 1,
+        "compare.gt": 2,
+        "compare.le": 1,
+        "compare.lt": 1,
+        "compare.ne": 1,
+        "const": 43,
+        "int.add.wrap": 10,
+        "int.cast": 2,
+        "int.mul.wrap": 4,
+        "int.sub.wrap": 1,
+        "select": 1
+      },
+      "operations": 90,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "frame",
+      "blocks": 1,
+      "call_sites": 1,
+      "callee_names": {
+        "get": 1
+      },
+      "core_name": "f15",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.load": 1,
+        "call": 1,
+        "const": 7,
+        "int.add.wrap": 4,
+        "int.cast": 1,
+        "int.mul.wrap": 2
+      },
+      "operations": 16,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "copy_argument",
+      "blocks": 3,
+      "call_sites": 6,
+      "callee_names": {
+        "frame": 2,
+        "load_var": 2,
+        "mem": 2
+      },
+      "core_name": "f16",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.and": 1,
+        "call": 6,
+        "compare.ge": 1,
+        "compare.le": 1,
+        "const": 13,
+        "int.add.wrap": 3,
+        "int.mul.wrap": 2,
+        "int.sub.wrap": 2
+      },
+      "operations": 29,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "load_var",
+      "blocks": 9,
+      "call_sites": 7,
+      "callee_names": {
+        "emit8": 1,
+        "emit_bytes": 1,
+        "get": 3,
+        "mem": 1,
+        "state_get32": 1
+      },
+      "core_name": "f17",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "bool.and": 3,
+        "buffer.load": 1,
+        "call": 7,
+        "compare.eq": 5,
+        "compare.lt": 3,
+        "const": 24,
+        "int.add.wrap": 6,
+        "int.cast": 2,
+        "int.mul.wrap": 5,
+        "int.sub.wrap": 1
+      },
+      "operations": 57,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "store_var",
+      "blocks": 1,
+      "call_sites": 4,
+      "callee_names": {
+        "mem": 1,
+        "put": 2,
+        "state_get32": 1
+      },
+      "core_name": "f18",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "call": 4,
+        "const": 11,
+        "int.add.wrap": 3,
+        "int.mul.wrap": 3,
+        "int.sub.wrap": 1
+      },
+      "operations": 22,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "normalize",
+      "blocks": 17,
+      "call_sites": 10,
+      "callee_names": {
+        "emit4": 2,
+        "emit_bytes": 8
+      },
+      "core_name": "f19",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "call": 10,
+        "compare.eq": 8,
+        "const": 27
+      },
+      "operations": 45,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "mem",
+      "blocks": 1,
+      "call_sites": 4,
+      "callee_names": {
+        "emit": 3,
+        "emit4": 1
+      },
+      "core_name": "f20",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "call": 4,
+        "const": 4,
+        "int.add.wrap": 2,
+        "int.mul.wrap": 1
+      },
+      "operations": 11,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "relocation",
+      "blocks": 5,
+      "call_sites": 8,
+      "callee_names": {
+        "emit4": 1,
+        "fail": 1,
+        "put": 3,
+        "state_get32": 2,
+        "state_put32": 1
+      },
+      "core_name": "f21",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "buffer.load": 1,
+        "call": 8,
+        "compare.eq": 1,
+        "compare.ge": 1,
+        "const": 13,
+        "int.add.wrap": 4,
+        "int.cast": 1,
+        "int.mul.wrap": 1
+      },
+      "operations": 30,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "fix_all",
+      "blocks": 11,
+      "call_sites": 8,
+      "callee_names": {
+        "get": 6,
+        "state_get32": 1,
+        "write4": 1
+      },
+      "core_name": "f22",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "call": 8,
+        "compare.eq": 2,
+        "compare.lt": 1,
+        "compare.ne": 1,
+        "const": 17,
+        "int.add.wrap": 6,
+        "int.mul.wrap": 3,
+        "int.sub.wrap": 2
+      },
+      "operations": 40,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "emit8",
+      "blocks": 1,
+      "call_sites": 1,
+      "callee_names": {
+        "emit_bytes": 1
+      },
+      "core_name": "f23",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "call": 1,
+        "const": 1
+      },
+      "operations": 2,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "emit4",
+      "blocks": 1,
+      "call_sites": 1,
+      "callee_names": {
+        "emit_bytes": 1
+      },
+      "core_name": "f24",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "call": 1,
+        "const": 1
+      },
+      "operations": 2,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "emit",
+      "blocks": 5,
+      "call_sites": 2,
+      "callee_names": {
+        "state_get32": 1,
+        "state_put32": 1
+      },
+      "core_name": "f25",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.load": 1,
+        "buffer.store": 1,
+        "call": 2,
+        "compare.eq": 1,
+        "compare.gt": 1,
+        "const": 7,
+        "int.add.wrap": 1,
+        "int.cast": 3
+      },
+      "operations": 17,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "write4",
+      "blocks": 4,
+      "call_sites": 0,
+      "callee_names": {},
+      "core_name": "f26",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bit.and": 1,
+        "buffer.store": 1,
+        "compare.lt": 1,
+        "const": 6,
+        "int.add.wrap": 2,
+        "int.cast": 2,
+        "int.shr.checked": 1
+      },
+      "operations": 14,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "expect",
+      "blocks": 7,
+      "call_sites": 7,
+      "callee_names": {
+        "get": 1,
+        "guard_failure": 1,
+        "next_token": 1,
+        "read_block_name": 1,
+        "read_value_name": 1,
+        "state_get32": 2
+      },
+      "core_name": "f27",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.or": 1,
+        "call": 7,
+        "compare.eq": 4,
+        "compare.ne": 1,
+        "const": 9
+      },
+      "operations": 22,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "adjacent",
+      "blocks": 1,
+      "call_sites": 3,
+      "callee_names": {
+        "guard_failure": 1,
+        "state_get32": 2
+      },
+      "core_name": "f28",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "call": 3,
+        "compare.ne": 1,
+        "const": 4
+      },
+      "operations": 8,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "separated",
+      "blocks": 1,
+      "call_sites": 3,
+      "callee_names": {
+        "guard_failure": 1,
+        "state_get32": 2
+      },
+      "core_name": "f29",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "call": 3,
+        "compare.le": 1,
+        "const": 4
+      },
+      "operations": 8,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "next_token",
+      "blocks": 38,
+      "call_sites": 21,
+      "callee_names": {
+        "decimal": 1,
+        "fail": 2,
+        "is_word": 2,
+        "keyword": 1,
+        "put": 2,
+        "state_get32": 1,
+        "state_put32": 12
+      },
+      "core_name": "f30",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.and": 8,
+        "bool.or": 17,
+        "buffer.len": 1,
+        "buffer.load": 7,
+        "buffer.store": 2,
+        "call": 21,
+        "compare.eq": 33,
+        "compare.ge": 4,
+        "compare.le": 2,
+        "compare.lt": 2,
+        "compare.ne": 6,
+        "const": 80,
+        "int.add.wrap": 9,
+        "int.cast": 15,
+        "int.sub.wrap": 2,
+        "select": 4
+      },
+      "operations": 213,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "decimal",
+      "blocks": 8,
+      "call_sites": 3,
+      "callee_names": {
+        "guard_failure": 2,
+        "state_put32": 1
+      },
+      "core_name": "f31",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.and": 2,
+        "bool.or": 2,
+        "buffer.len": 1,
+        "buffer.load": 3,
+        "call": 3,
+        "compare.eq": 4,
+        "compare.ge": 1,
+        "compare.gt": 3,
+        "compare.le": 1,
+        "compare.lt": 1,
+        "const": 13,
+        "int.add.wrap": 3,
+        "int.cast": 7,
+        "int.mul.wrap": 1,
+        "int.sub.wrap": 1,
+        "select": 1
+      },
+      "operations": 47,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "is_word",
+      "blocks": 5,
+      "call_sites": 0,
+      "callee_names": {},
+      "core_name": "f32",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bit.and": 2,
+        "compare.lt": 2,
+        "const": 8,
+        "int.shr.checked": 2,
+        "int.sub.wrap": 1
+      },
+      "operations": 15,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "keyword",
+      "blocks": 51,
+      "call_sites": 0,
+      "callee_names": {},
+      "core_name": "f33",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bit.or": 4,
+        "bool.and": 56,
+        "buffer.load": 1,
+        "compare.eq": 160,
+        "compare.gt": 1,
+        "compare.lt": 4,
+        "const": 277,
+        "int.add.wrap": 2,
+        "int.cast": 2,
+        "int.mul.wrap": 4,
+        "int.shl.checked": 4,
+        "int.sub.wrap": 3,
+        "select": 103
+      },
+      "operations": 621,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "match",
+      "blocks": 14,
+      "call_sites": 0,
+      "callee_names": {},
+      "core_name": "f34",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bit.and": 1,
+        "buffer.load": 1,
+        "compare.ge": 3,
+        "compare.lt": 1,
+        "compare.ne": 2,
+        "const": 13,
+        "int.add.wrap": 2,
+        "int.cast": 2,
+        "int.mul.wrap": 1,
+        "int.shr.checked": 1,
+        "int.sub.wrap": 3
+      },
+      "operations": 30,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "fail",
+      "blocks": 3,
+      "call_sites": 4,
+      "callee_names": {
+        "state_get32": 2,
+        "state_put32": 2
+      },
+      "core_name": "f35",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "call": 4,
+        "compare.eq": 1,
+        "const": 6
+      },
+      "operations": 11,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "put",
+      "blocks": 6,
+      "call_sites": 0,
+      "callee_names": {},
+      "core_name": "f36",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bit.and": 1,
+        "bool.and": 1,
+        "buffer.len": 1,
+        "buffer.store": 1,
+        "buffer.store.u64.le": 1,
+        "compare.le": 2,
+        "compare.lt": 1,
+        "const": 8,
+        "int.add.wrap": 2,
+        "int.cast": 4,
+        "int.shr.checked": 1,
+        "int.sub.wrap": 1
+      },
+      "operations": 24,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "get",
+      "blocks": 1,
+      "call_sites": 0,
+      "callee_names": {},
+      "core_name": "f37",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.load.u64.le": 1,
+        "int.cast": 1
+      },
+      "operations": 2,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "state_put32",
+      "blocks": 1,
+      "call_sites": 0,
+      "callee_names": {},
+      "core_name": "f38",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bit.and": 4,
+        "buffer.store": 4,
+        "const": 8,
+        "int.add.wrap": 3,
+        "int.cast": 8,
+        "int.shr.checked": 3
+      },
+      "operations": 30,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "state_get32",
+      "blocks": 1,
+      "call_sites": 0,
+      "callee_names": {},
+      "core_name": "f39",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bit.or": 3,
+        "buffer.load": 4,
+        "const": 6,
+        "int.add.wrap": 3,
+        "int.cast": 8,
+        "int.shl.checked": 3
+      },
+      "operations": 27,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "elf_begin",
+      "blocks": 1,
+      "call_sites": 8,
+      "callee_names": {
+        "emit8": 8
+      },
+      "core_name": "f40",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "call": 8,
+        "const": 5
+      },
+      "operations": 13,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "elf_finish",
+      "blocks": 7,
+      "call_sites": 34,
+      "callee_names": {
+        "align8": 2,
+        "elf_section": 6,
+        "emit": 1,
+        "emit4": 1,
+        "emit8": 15,
+        "get": 1,
+        "owned_elf_finish": 1,
+        "put": 1,
+        "state_get32": 6
+      },
+      "core_name": "f41",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "buffer.load": 2,
+        "call": 34,
+        "compare.eq": 2,
+        "compare.ne": 1,
+        "const": 37,
+        "int.add.wrap": 1,
+        "int.cast": 2,
+        "int.sub.wrap": 2
+      },
+      "operations": 81,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "align8",
+      "blocks": 4,
+      "call_sites": 2,
+      "callee_names": {
+        "emit": 1,
+        "state_get32": 1
+      },
+      "core_name": "f42",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "bit.and": 1,
+        "call": 2,
+        "compare.ne": 1,
+        "const": 5
+      },
+      "operations": 9,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "elf_section",
+      "blocks": 1,
+      "call_sites": 8,
+      "callee_names": {
+        "emit8": 8
+      },
+      "core_name": "f43",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "call": 8,
+        "const": 1
+      },
+      "operations": 9,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "account_nodes",
+      "blocks": 3,
+      "call_sites": 3,
+      "callee_names": {
+        "fail": 1,
+        "state_get32": 1,
+        "state_put32": 1
+      },
+      "core_name": "f44",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "call": 3,
+        "compare.gt": 1,
+        "const": 4,
+        "int.add.wrap": 1
+      },
+      "operations": 9,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "emit_bytes",
+      "blocks": 14,
+      "call_sites": 4,
+      "callee_names": {
+        "emit": 1,
+        "emit_bytes": 1,
+        "state_get32": 1,
+        "state_put32": 1
+      },
+      "core_name": "f45",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "bit.and": 2,
+        "buffer.len": 2,
+        "buffer.load": 1,
+        "buffer.store": 1,
+        "call": 4,
+        "compare.eq": 4,
+        "compare.le": 2,
+        "compare.lt": 1,
+        "const": 17,
+        "int.add.wrap": 3,
+        "int.cast": 5,
+        "int.shr.checked": 2,
+        "int.sub.wrap": 2
+      },
+      "operations": 46,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "checked_integer",
+      "blocks": 21,
+      "call_sites": 23,
+      "callee_names": {
+        "emit": 3,
+        "emit_bytes": 9,
+        "fail": 1,
+        "guard_failure": 3,
+        "load_var": 2,
+        "normalize": 3,
+        "signed_integer": 1,
+        "signed_type": 1
+      },
+      "core_name": "f46",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "bool.and": 5,
+        "bool.or": 14,
+        "call": 23,
+        "compare.eq": 14,
+        "compare.gt": 3,
+        "compare.lt": 2,
+        "compare.ne": 12,
+        "const": 56
+      },
+      "operations": 129,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "select_scalar",
+      "blocks": 9,
+      "call_sites": 9,
+      "callee_names": {
+        "emit_bytes": 1,
+        "get": 2,
+        "guard_failure": 1,
+        "load_var": 3,
+        "scalar_type": 1,
+        "variable": 1
+      },
+      "core_name": "f47",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "call": 9,
+        "compare.ne": 5,
+        "const": 11
+      },
+      "operations": 25,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "bulk_range_guard",
+      "blocks": 1,
+      "call_sites": 6,
+      "callee_names": {
+        "emit_bytes": 3,
+        "load_var": 3
+      },
+      "core_name": "f48",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "call": 6,
+        "const": 6
+      },
+      "operations": 12,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "bulk_buffer",
+      "blocks": 59,
+      "call_sites": 63,
+      "callee_names": {
+        "bulk_range_guard": 5,
+        "emit": 1,
+        "emit4": 1,
+        "emit_bytes": 15,
+        "fail": 8,
+        "get": 5,
+        "load_var": 15,
+        "loan_access": 2,
+        "state_get32": 2,
+        "variable": 8,
+        "write4": 1
+      },
+      "core_name": "f49",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "bool.or": 2,
+        "buffer.load": 2,
+        "call": 63,
+        "compare.eq": 10,
+        "compare.ne": 20,
+        "const": 85,
+        "int.add.wrap": 2,
+        "int.cast": 2,
+        "int.mul.wrap": 2,
+        "int.sub.wrap": 2
+      },
+      "operations": 190,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "operation_dispatch",
+      "blocks": 5,
+      "call_sites": 3,
+      "callee_names": {
+        "bulk_buffer": 1,
+        "operation": 1,
+        "word_memory": 1
+      },
+      "core_name": "f50",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.and": 2,
+        "bool.or": 2,
+        "call": 3,
+        "compare.eq": 2,
+        "compare.ge": 2,
+        "compare.le": 2,
+        "const": 6
+      },
+      "operations": 19,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "loan_live",
+      "blocks": 5,
+      "call_sites": 3,
+      "callee_names": {
+        "get": 1,
+        "resource_type": 1,
+        "state_get32": 1
+      },
+      "core_name": "f51",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.load": 2,
+        "call": 3,
+        "compare.eq": 3,
+        "const": 14,
+        "int.add.wrap": 6,
+        "int.cast": 4,
+        "int.mul.wrap": 3,
+        "select": 1
+      },
+      "operations": 36,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "loan_access",
+      "blocks": 12,
+      "call_sites": 5,
+      "callee_names": {
+        "fail": 1,
+        "get": 3,
+        "loan_live": 1
+      },
+      "core_name": "f52",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.load": 1,
+        "call": 5,
+        "compare.eq": 4,
+        "compare.lt": 1,
+        "const": 15,
+        "int.add.wrap": 4,
+        "int.cast": 1,
+        "int.mul.wrap": 1
+      },
+      "operations": 32,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "loan_ancestor",
+      "blocks": 6,
+      "call_sites": 2,
+      "callee_names": {
+        "get": 1,
+        "guard_failure": 1
+      },
+      "core_name": "f53",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.and": 1,
+        "call": 2,
+        "compare.eq": 1,
+        "compare.lt": 1,
+        "compare.ne": 2,
+        "const": 12,
+        "int.add.wrap": 5,
+        "int.mul.wrap": 1,
+        "int.sub.wrap": 1
+      },
+      "operations": 26,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "loan_operation",
+      "blocks": 16,
+      "call_sites": 11,
+      "callee_names": {
+        "fail": 5,
+        "get": 2,
+        "loan_access": 1,
+        "loan_borrow": 1,
+        "put": 2
+      },
+      "core_name": "f54",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.and": 1,
+        "bool.or": 5,
+        "buffer.load": 1,
+        "call": 11,
+        "compare.eq": 4,
+        "compare.gt": 2,
+        "compare.lt": 1,
+        "compare.ne": 7,
+        "const": 29,
+        "int.add.wrap": 4,
+        "int.cast": 1,
+        "int.mul.wrap": 2,
+        "int.sub.wrap": 1
+      },
+      "operations": 69,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "loan_produce",
+      "blocks": 1,
+      "call_sites": 5,
+      "callee_names": {
+        "get": 2,
+        "put": 3
+      },
+      "core_name": "f55",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.load": 1,
+        "buffer.store": 1,
+        "call": 5,
+        "const": 7,
+        "int.add.wrap": 7,
+        "int.cast": 4,
+        "int.mul.wrap": 2
+      },
+      "operations": 27,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "loan_borrow",
+      "blocks": 16,
+      "call_sites": 7,
+      "callee_names": {
+        "fail": 1,
+        "get": 4,
+        "loan_ancestor": 1,
+        "loan_live": 1
+      },
+      "core_name": "f56",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.load": 2,
+        "call": 7,
+        "compare.eq": 7,
+        "compare.lt": 1,
+        "const": 20,
+        "int.add.wrap": 4,
+        "int.cast": 3,
+        "int.mul.wrap": 3
+      },
+      "operations": 47,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "loan_finish",
+      "blocks": 6,
+      "call_sites": 3,
+      "callee_names": {
+        "fail": 1,
+        "get": 2
+      },
+      "core_name": "f57",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.load": 1,
+        "call": 3,
+        "compare.eq": 1,
+        "compare.ne": 2,
+        "const": 8,
+        "int.cast": 1
+      },
+      "operations": 16,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "loan_call",
+      "blocks": 20,
+      "call_sites": 15,
+      "callee_names": {
+        "fail": 1,
+        "get": 4,
+        "loan_access": 1,
+        "owner_free": 1,
+        "owner_type": 1,
+        "resource_type": 2,
+        "variable": 5
+      },
+      "core_name": "f58",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.load": 1,
+        "call": 15,
+        "compare.eq": 5,
+        "compare.ge": 2,
+        "compare.lt": 2,
+        "const": 20,
+        "int.add.wrap": 6,
+        "int.cast": 1,
+        "int.mul.wrap": 4
+      },
+      "operations": 56,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "loan_incoming",
+      "blocks": 37,
+      "call_sites": 39,
+      "callee_names": {
+        "fail": 5,
+        "get": 14,
+        "owner_type": 1,
+        "put": 11,
+        "resource_type": 4,
+        "state_get32": 4
+      },
+      "core_name": "f59",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bit.and": 1,
+        "bit.or": 1,
+        "bool.and": 1,
+        "bool.or": 2,
+        "buffer.load": 7,
+        "buffer.store": 4,
+        "call": 39,
+        "compare.eq": 13,
+        "compare.ge": 2,
+        "compare.lt": 4,
+        "compare.ne": 3,
+        "const": 87,
+        "int.add.wrap": 45,
+        "int.cast": 17,
+        "int.mul.wrap": 15,
+        "int.shl.checked": 1,
+        "int.shr.checked": 1,
+        "select": 1
+      },
+      "operations": 244,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "loan_argument",
+      "blocks": 6,
+      "call_sites": 2,
+      "callee_names": {
+        "fail": 1,
+        "get": 1
+      },
+      "core_name": "f60",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "call": 2,
+        "compare.eq": 1,
+        "compare.lt": 1,
+        "const": 6,
+        "int.add.wrap": 2,
+        "int.mul.wrap": 1
+      },
+      "operations": 13,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "loan_transfer",
+      "blocks": 37,
+      "call_sites": 23,
+      "callee_names": {
+        "fail": 3,
+        "get": 11,
+        "loan_argument": 3,
+        "loan_live": 1,
+        "owner_type": 1,
+        "put": 2,
+        "resource_type": 1,
+        "variable": 1
+      },
+      "core_name": "f61",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bit.or": 1,
+        "buffer.load": 8,
+        "buffer.store": 4,
+        "call": 23,
+        "compare.eq": 7,
+        "compare.ge": 1,
+        "compare.lt": 5,
+        "compare.ne": 5,
+        "const": 66,
+        "int.add.wrap": 28,
+        "int.cast": 22,
+        "int.mul.wrap": 10,
+        "int.shl.checked": 1,
+        "int.sub.wrap": 1
+      },
+      "operations": 182,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "owner_free",
+      "blocks": 14,
+      "call_sites": 7,
+      "callee_names": {
+        "fail": 2,
+        "get": 2,
+        "loan_live": 1,
+        "owner_type": 1,
+        "variable": 1
+      },
+      "core_name": "f62",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.load": 1,
+        "call": 7,
+        "compare.eq": 4,
+        "compare.lt": 1,
+        "compare.ne": 1,
+        "const": 13,
+        "int.add.wrap": 2,
+        "int.cast": 1,
+        "int.mul.wrap": 1
+      },
+      "operations": 31,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "owner_produce",
+      "blocks": 3,
+      "call_sites": 8,
+      "callee_names": {
+        "fail": 1,
+        "get": 1,
+        "owner_type": 1,
+        "put": 4,
+        "variable": 1
+      },
+      "core_name": "f63",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "call": 8,
+        "compare.eq": 1,
+        "const": 9,
+        "int.add.wrap": 4,
+        "int.mul.wrap": 1
+      },
+      "operations": 23,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "owner_consume",
+      "blocks": 7,
+      "call_sites": 7,
+      "callee_names": {
+        "fail": 1,
+        "get": 2,
+        "owner_type": 1,
+        "put": 2,
+        "variable": 1
+      },
+      "core_name": "f64",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.load": 1,
+        "call": 7,
+        "compare.eq": 3,
+        "const": 13,
+        "int.add.wrap": 2,
+        "int.cast": 1,
+        "int.mul.wrap": 1,
+        "int.sub.wrap": 1
+      },
+      "operations": 29,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "owner_call_consume",
+      "blocks": 8,
+      "call_sites": 4,
+      "callee_names": {
+        "get": 1,
+        "owner_consume": 1,
+        "owner_type": 1,
+        "variable": 1
+      },
+      "core_name": "f65",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.load": 1,
+        "call": 4,
+        "compare.eq": 2,
+        "compare.lt": 1,
+        "const": 9,
+        "int.add.wrap": 2,
+        "int.cast": 1,
+        "int.mul.wrap": 1
+      },
+      "operations": 21,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "resource_type",
+      "blocks": 1,
+      "call_sites": 0,
+      "callee_names": {},
+      "core_name": "f66",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.and": 1,
+        "compare.ge": 1,
+        "compare.le": 1,
+        "const": 4,
+        "select": 1
+      },
+      "operations": 8,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "owner_type",
+      "blocks": 1,
+      "call_sites": 0,
+      "callee_names": {},
+      "core_name": "f67",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.or": 1,
+        "compare.eq": 2,
+        "const": 4,
+        "select": 1
+      },
+      "operations": 8,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "owned_read_outputs",
+      "blocks": 16,
+      "call_sites": 20,
+      "callee_names": {
+        "expect": 3,
+        "fail": 3,
+        "instruction_ahead": 1,
+        "next_token": 1,
+        "put": 6,
+        "read_type": 1,
+        "state_get32": 5
+      },
+      "core_name": "f68",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "call": 20,
+        "compare.eq": 5,
+        "compare.ge": 1,
+        "compare.ne": 2,
+        "const": 32,
+        "int.add.wrap": 3,
+        "int.mul.wrap": 1
+      },
+      "operations": 64,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "owned_define_outputs",
+      "blocks": 9,
+      "call_sites": 7,
+      "callee_names": {
+        "define": 1,
+        "get": 3,
+        "owner_produce": 1,
+        "state_get32": 2
+      },
+      "core_name": "f69",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.or": 1,
+        "call": 7,
+        "compare.eq": 2,
+        "compare.lt": 1,
+        "compare.ne": 2,
+        "const": 14,
+        "int.add.wrap": 3,
+        "int.mul.wrap": 1
+      },
+      "operations": 31,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "owned_branch",
+      "blocks": 4,
+      "call_sites": 5,
+      "callee_names": {
+        "emit": 3,
+        "emit4": 1,
+        "state_get32": 1
+      },
+      "core_name": "f70",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "call": 5,
+        "compare.eq": 1,
+        "const": 5
+      },
+      "operations": 11,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "owned_patch",
+      "blocks": 3,
+      "call_sites": 2,
+      "callee_names": {
+        "state_get32": 1,
+        "write4": 1
+      },
+      "core_name": "f71",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "buffer.load": 1,
+        "call": 2,
+        "compare.eq": 1,
+        "const": 5,
+        "int.cast": 1,
+        "int.sub.wrap": 2
+      },
+      "operations": 12,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "owned_immediate",
+      "blocks": 1,
+      "call_sites": 3,
+      "callee_names": {
+        "emit8": 1,
+        "emit_bytes": 1,
+        "store_var": 1
+      },
+      "core_name": "f72",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "call": 3,
+        "const": 3
+      },
+      "operations": 6,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "owned_import",
+      "blocks": 5,
+      "call_sites": 5,
+      "callee_names": {
+        "emit": 1,
+        "fail": 1,
+        "get": 1,
+        "put": 1,
+        "relocation": 1
+      },
+      "core_name": "f73",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "buffer.load": 1,
+        "call": 5,
+        "compare.gt": 1,
+        "compare.ne": 1,
+        "const": 9,
+        "int.add.wrap": 1,
+        "int.cast": 1
+      },
+      "operations": 19,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "owned_allocate_libc",
+      "blocks": 11,
+      "call_sites": 33,
+      "callee_names": {
+        "emit4": 1,
+        "emit8": 1,
+        "emit_bytes": 8,
+        "load_var": 2,
+        "owned_branch": 6,
+        "owned_immediate": 7,
+        "owned_import": 1,
+        "owned_patch": 5,
+        "store_var": 2
+      },
+      "core_name": "f74",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "buffer.load": 1,
+        "call": 33,
+        "compare.eq": 4,
+        "const": 37,
+        "int.cast": 1
+      },
+      "operations": 76,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "owned_drop_libc",
+      "blocks": 4,
+      "call_sites": 10,
+      "callee_names": {
+        "emit4": 1,
+        "emit_bytes": 3,
+        "load_var": 2,
+        "owned_branch": 2,
+        "owned_import": 1,
+        "owned_patch": 1
+      },
+      "core_name": "f75",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "buffer.load": 1,
+        "call": 10,
+        "compare.eq": 1,
+        "const": 17,
+        "int.cast": 1
+      },
+      "operations": 30,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "owned_move_buffer",
+      "blocks": 1,
+      "call_sites": 4,
+      "callee_names": {
+        "load_var": 2,
+        "store_var": 2
+      },
+      "core_name": "f76",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "call": 4,
+        "const": 2
+      },
+      "operations": 6,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "owned_instruction",
+      "blocks": 34,
+      "call_sites": 23,
+      "callee_names": {
+        "chain_drop_call": 1,
+        "chain_instruction": 1,
+        "fail": 8,
+        "get": 5,
+        "owned_allocate_libc": 1,
+        "owned_drop_libc": 1,
+        "owned_move_buffer": 1,
+        "owner_consume": 1,
+        "owner_free": 1,
+        "require_effects": 2,
+        "state_get32": 1
+      },
+      "core_name": "f77",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.and": 2,
+        "bool.or": 4,
+        "buffer.load": 1,
+        "call": 23,
+        "compare.eq": 7,
+        "compare.ge": 2,
+        "compare.ne": 13,
+        "const": 43,
+        "int.cast": 1
+      },
+      "operations": 96,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "owned_elf_relocations",
+      "blocks": 10,
+      "call_sites": 13,
+      "callee_names": {
+        "emit8": 6,
+        "get": 6,
+        "state_get32": 1
+      },
+      "core_name": "f78",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "bit.or": 1,
+        "buffer.load": 1,
+        "call": 13,
+        "compare.eq": 3,
+        "compare.lt": 2,
+        "const": 25,
+        "int.add.wrap": 8,
+        "int.cast": 1,
+        "int.mul.wrap": 2,
+        "int.shl.checked": 1,
+        "int.sub.wrap": 1
+      },
+      "operations": 58,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "owned_elf_finish",
+      "blocks": 3,
+      "call_sites": 45,
+      "callee_names": {
+        "align8": 2,
+        "elf_section": 7,
+        "emit8": 15,
+        "emit_bytes": 10,
+        "get": 1,
+        "owned_elf_relocations": 1,
+        "put": 1,
+        "state_get32": 7,
+        "write4": 1
+      },
+      "core_name": "f79",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "buffer.load": 1,
+        "call": 45,
+        "compare.eq": 1,
+        "const": 43,
+        "int.add.wrap": 1,
+        "int.cast": 1,
+        "int.mul.wrap": 1,
+        "int.sub.wrap": 2
+      },
+      "operations": 95,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "chain_drop_call",
+      "blocks": 1,
+      "call_sites": 4,
+      "callee_names": {
+        "emit": 1,
+        "load_var": 1,
+        "put": 1,
+        "relocation": 1
+      },
+      "core_name": "f80",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "call": 4,
+        "const": 6
+      },
+      "operations": 10,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "chain_drop_helper",
+      "blocks": 3,
+      "call_sites": 3,
+      "callee_names": {
+        "chain_bytes_drop": 1,
+        "put": 1,
+        "state_get32": 1
+      },
+      "core_name": "f81",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.load": 1,
+        "call": 3,
+        "compare.eq": 1,
+        "const": 6,
+        "int.cast": 1
+      },
+      "operations": 12,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "chain_store_transfer",
+      "blocks": 1,
+      "call_sites": 9,
+      "callee_names": {
+        "emit_bytes": 4,
+        "store_var": 5
+      },
+      "core_name": "f82",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "call": 9,
+        "const": 7
+      },
+      "operations": 16,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "chain_instruction",
+      "blocks": 36,
+      "call_sites": 42,
+      "callee_names": {
+        "chain_bytes_head": 1,
+        "chain_bytes_is_empty": 1,
+        "chain_bytes_pop": 1,
+        "chain_bytes_push": 1,
+        "chain_store_transfer": 1,
+        "emit_bytes": 1,
+        "fail": 8,
+        "get": 8,
+        "load_var": 6,
+        "loan_borrow": 1,
+        "owned_immediate": 2,
+        "owner_consume": 2,
+        "owner_free": 2,
+        "require_effects": 1,
+        "state_get32": 2,
+        "store_var": 3,
+        "variable": 1
+      },
+      "core_name": "f83",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "bool.or": 9,
+        "call": 42,
+        "compare.eq": 6,
+        "compare.ne": 20,
+        "const": 61,
+        "int.add.wrap": 1,
+        "int.sub.wrap": 1
+      },
+      "operations": 140,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "chain_bytes_push",
+      "blocks": 1,
+      "call_sites": 16,
+      "callee_names": {
+        "emit_bytes": 15,
+        "owned_import": 1
+      },
+      "core_name": "f84",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "call": 16,
+        "const": 16
+      },
+      "operations": 32,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "chain_bytes_pop",
+      "blocks": 1,
+      "call_sites": 15,
+      "callee_names": {
+        "emit_bytes": 14,
+        "owned_import": 1
+      },
+      "core_name": "f85",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "call": 15,
+        "const": 16
+      },
+      "operations": 31,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "chain_bytes_drop",
+      "blocks": 1,
+      "call_sites": 14,
+      "callee_names": {
+        "emit_bytes": 12,
+        "owned_import": 2
+      },
+      "core_name": "f86",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "call": 14,
+        "const": 17
+      },
+      "operations": 31,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "chain_bytes_head",
+      "blocks": 1,
+      "call_sites": 4,
+      "callee_names": {
+        "emit_bytes": 4
+      },
+      "core_name": "f87",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "call": 4,
+        "const": 6
+      },
+      "operations": 10,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "chain_bytes_is_empty",
+      "blocks": 1,
+      "call_sites": 2,
+      "callee_names": {
+        "emit_bytes": 2
+      },
+      "core_name": "f88",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "call": 2,
+        "const": 5
+      },
+      "operations": 7,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "cast_integer",
+      "blocks": 5,
+      "call_sites": 7,
+      "callee_names": {
+        "emit_bytes": 3,
+        "normalize": 2,
+        "signed_type": 2
+      },
+      "core_name": "f89",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "call": 7,
+        "compare.eq": 1,
+        "compare.ne": 1,
+        "const": 9
+      },
+      "operations": 18,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "parse_effects",
+      "blocks": 13,
+      "call_sites": 13,
+      "callee_names": {
+        "account_nodes": 1,
+        "expect": 2,
+        "fail": 3,
+        "next_token": 1,
+        "state_get32": 6
+      },
+      "core_name": "f90",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bit.and": 1,
+        "bit.or": 1,
+        "bool.and": 1,
+        "bool.or": 1,
+        "call": 13,
+        "compare.eq": 2,
+        "compare.gt": 1,
+        "compare.lt": 1,
+        "compare.ne": 4,
+        "const": 24,
+        "int.shl.checked": 1,
+        "int.sub.wrap": 1
+      },
+      "operations": 51,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "require_effects",
+      "blocks": 3,
+      "call_sites": 2,
+      "callee_names": {
+        "fail": 1,
+        "get": 1
+      },
+      "core_name": "f91",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bit.and": 1,
+        "buffer.load": 1,
+        "call": 2,
+        "compare.ne": 1,
+        "const": 6,
+        "int.add.wrap": 2,
+        "int.cast": 1,
+        "int.mul.wrap": 1
+      },
+      "operations": 15,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "instruction_effects",
+      "blocks": 11,
+      "call_sites": 0,
+      "callee_names": {},
+      "core_name": "f92",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bit.and": 5,
+        "bool.and": 5,
+        "compare.ge": 5,
+        "compare.le": 5,
+        "const": 31,
+        "int.mul.wrap": 5,
+        "int.shr.checked": 5,
+        "int.sub.wrap": 5
+      },
+      "operations": 66,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "read_result_types",
+      "blocks": 16,
+      "call_sites": 15,
+      "callee_names": {
+        "account_nodes": 1,
+        "expect": 2,
+        "fail": 3,
+        "put": 2,
+        "read_type": 1,
+        "resource_type": 1,
+        "scalar_type": 1,
+        "state_get32": 4
+      },
+      "core_name": "f93",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.and": 1,
+        "buffer.load": 3,
+        "call": 15,
+        "compare.eq": 5,
+        "compare.ge": 1,
+        "compare.ne": 4,
+        "const": 27,
+        "int.add.wrap": 5,
+        "int.cast": 3,
+        "int.mul.wrap": 2,
+        "select": 1
+      },
+      "operations": 67,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "return_results",
+      "blocks": 28,
+      "call_sites": 38,
+      "callee_names": {
+        "account_nodes": 1,
+        "emit": 2,
+        "expect": 4,
+        "fail": 5,
+        "get": 9,
+        "load_var": 2,
+        "loan_finish": 1,
+        "mem": 3,
+        "owner_free": 1,
+        "owner_type": 1,
+        "put": 1,
+        "resource_type": 1,
+        "returned_consume": 1,
+        "returned_loan": 1,
+        "state_get32": 4,
+        "variable": 1
+      },
+      "core_name": "f94",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "bool.or": 1,
+        "buffer.load": 1,
+        "call": 38,
+        "compare.eq": 7,
+        "compare.ge": 1,
+        "compare.lt": 1,
+        "compare.ne": 6,
+        "const": 62,
+        "int.add.wrap": 16,
+        "int.cast": 1,
+        "int.mul.wrap": 8
+      },
+      "operations": 142,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "call_results",
+      "blocks": 22,
+      "call_sites": 24,
+      "callee_names": {
+        "call_loan": 1,
+        "define": 1,
+        "fail": 3,
+        "frame": 2,
+        "get": 6,
+        "mem": 2,
+        "owner_produce": 1,
+        "owner_type": 1,
+        "resource_type": 2,
+        "scalar_type": 1,
+        "state_get32": 2,
+        "store_var": 2
+      },
+      "core_name": "f95",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.and": 1,
+        "bool.or": 1,
+        "buffer.load": 2,
+        "call": 24,
+        "compare.eq": 5,
+        "compare.gt": 2,
+        "compare.lt": 1,
+        "compare.ne": 6,
+        "const": 43,
+        "int.add.wrap": 12,
+        "int.cast": 2,
+        "int.mul.wrap": 5,
+        "int.sub.wrap": 2
+      },
+      "operations": 106,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "integer_type",
+      "blocks": 1,
+      "call_sites": 0,
+      "callee_names": {},
+      "core_name": "f96",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.and": 2,
+        "bool.or": 1,
+        "compare.ge": 2,
+        "compare.le": 2,
+        "const": 5,
+        "select": 1
+      },
+      "operations": 13,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "signed_type",
+      "blocks": 1,
+      "call_sites": 0,
+      "callee_names": {},
+      "core_name": "f97",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.and": 1,
+        "compare.ge": 1,
+        "compare.le": 1,
+        "const": 4,
+        "select": 1
+      },
+      "operations": 8,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "scalar_type",
+      "blocks": 1,
+      "call_sites": 1,
+      "callee_names": {
+        "integer_type": 1
+      },
+      "core_name": "f98",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.or": 2,
+        "call": 1,
+        "compare.eq": 3,
+        "const": 4,
+        "select": 1
+      },
+      "operations": 11,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "integer_width",
+      "blocks": 1,
+      "call_sites": 0,
+      "callee_names": {},
+      "core_name": "f99",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.or": 3,
+        "compare.eq": 6,
+        "const": 10,
+        "select": 3
+      },
+      "operations": 22,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "scalar_literal",
+      "blocks": 23,
+      "call_sites": 16,
+      "callee_names": {
+        "adjacent": 1,
+        "expect": 3,
+        "fail": 5,
+        "integer_type": 1,
+        "integer_width": 1,
+        "next_token": 2,
+        "signed_type": 1,
+        "state_get32": 2
+      },
+      "core_name": "f100",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "call": 16,
+        "compare.eq": 7,
+        "compare.ge": 2,
+        "compare.gt": 1,
+        "compare.lt": 1,
+        "compare.ne": 1,
+        "const": 26,
+        "int.shl.checked": 2,
+        "int.sub.wrap": 2
+      },
+      "operations": 58,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "signed_integer",
+      "blocks": 23,
+      "call_sites": 32,
+      "callee_names": {
+        "emit": 13,
+        "emit8": 1,
+        "emit_bytes": 8,
+        "fail": 4,
+        "integer_width": 1,
+        "load_var": 3,
+        "normalize": 2
+      },
+      "core_name": "f101",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "bool.or": 3,
+        "call": 32,
+        "compare.eq": 8,
+        "compare.ne": 5,
+        "const": 51,
+        "int.shl.checked": 1,
+        "int.sub.wrap": 2
+      },
+      "operations": 102,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "explicit_trap",
+      "blocks": 3,
+      "call_sites": 8,
+      "callee_names": {
+        "account_nodes": 1,
+        "emit_bytes": 1,
+        "fail": 1,
+        "next_token": 2,
+        "require_effects": 1,
+        "separated": 1,
+        "state_get32": 1
+      },
+      "core_name": "f102",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "bool.or": 1,
+        "call": 8,
+        "compare.gt": 1,
+        "compare.lt": 1,
+        "const": 8
+      },
+      "operations": 19,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "read_return_loans",
+      "blocks": 21,
+      "call_sites": 22,
+      "callee_names": {
+        "account_nodes": 1,
+        "adjacent": 1,
+        "expect": 6,
+        "fail": 3,
+        "get": 4,
+        "next_token": 2,
+        "put": 1,
+        "separated": 1,
+        "state_get32": 3
+      },
+      "core_name": "f103",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.and": 3,
+        "bool.or": 2,
+        "buffer.load": 2,
+        "call": 22,
+        "compare.eq": 10,
+        "compare.ge": 1,
+        "compare.lt": 2,
+        "compare.ne": 4,
+        "const": 42,
+        "int.add.wrap": 12,
+        "int.cast": 2,
+        "int.mul.wrap": 4
+      },
+      "operations": 106,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "returned_loan",
+      "blocks": 10,
+      "call_sites": 5,
+      "callee_names": {
+        "fail": 2,
+        "get": 2,
+        "loan_access": 1
+      },
+      "core_name": "f104",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.load": 2,
+        "call": 5,
+        "compare.eq": 2,
+        "compare.ne": 3,
+        "const": 17,
+        "int.add.wrap": 5,
+        "int.cast": 3,
+        "int.mul.wrap": 2,
+        "int.sub.wrap": 1
+      },
+      "operations": 40,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "returned_consume",
+      "blocks": 9,
+      "call_sites": 7,
+      "callee_names": {
+        "get": 2,
+        "owner_consume": 1,
+        "owner_type": 1,
+        "put": 2,
+        "variable": 1
+      },
+      "core_name": "f105",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.or": 1,
+        "buffer.load": 1,
+        "call": 7,
+        "compare.eq": 4,
+        "compare.ne": 1,
+        "const": 17,
+        "int.add.wrap": 4,
+        "int.cast": 1,
+        "int.mul.wrap": 2,
+        "int.sub.wrap": 1
+      },
+      "operations": 39,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "call_loan",
+      "blocks": 7,
+      "call_sites": 6,
+      "callee_names": {
+        "fail": 1,
+        "get": 3,
+        "loan_borrow": 1,
+        "loan_produce": 1
+      },
+      "core_name": "f106",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.load": 1,
+        "call": 6,
+        "compare.eq": 2,
+        "compare.gt": 1,
+        "const": 12,
+        "int.add.wrap": 4,
+        "int.cast": 1,
+        "int.mul.wrap": 2,
+        "int.sub.wrap": 1
+      },
+      "operations": 30,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "cli_begin",
+      "blocks": 1,
+      "call_sites": 136,
+      "callee_names": {
+        "cli_to": 4,
+        "emit4": 1,
+        "emit_bytes": 65,
+        "get": 14,
+        "owned_branch": 16,
+        "owned_patch": 16,
+        "put": 16,
+        "state_get32": 4
+      },
+      "core_name": "f107",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "call": 136,
+        "const": 80
+      },
+      "operations": 216,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "cli_to",
+      "blocks": 3,
+      "call_sites": 2,
+      "callee_names": {
+        "owned_branch": 1,
+        "write4": 1
+      },
+      "core_name": "f108",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "buffer.load": 1,
+        "call": 2,
+        "compare.eq": 1,
+        "const": 4,
+        "int.cast": 1,
+        "int.sub.wrap": 2
+      },
+      "operations": 11,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "cli_finish",
+      "blocks": 3,
+      "call_sites": 7,
+      "callee_names": {
+        "get": 2,
+        "put": 2,
+        "state_get32": 2,
+        "write4": 1
+      },
+      "core_name": "f109",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "buffer.load": 1,
+        "call": 7,
+        "compare.eq": 1,
+        "const": 9,
+        "int.cast": 1,
+        "int.sub.wrap": 2
+      },
+      "operations": 21,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "guard_failure",
+      "blocks": 3,
+      "call_sites": 1,
+      "callee_names": {
+        "fail": 1
+      },
+      "core_name": "f110",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "call": 1,
+        "const": 1
+      },
+      "operations": 2,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "identifier",
+      "blocks": 11,
+      "call_sites": 9,
+      "callee_names": {
+        "fail": 3,
+        "match": 1,
+        "put": 3,
+        "state_get32": 2
+      },
+      "core_name": "f111",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bit.and": 1,
+        "bit.or": 1,
+        "bit.xor": 1,
+        "bool.and": 1,
+        "bool.or": 2,
+        "buffer.load": 2,
+        "call": 9,
+        "compare.eq": 4,
+        "compare.ge": 1,
+        "compare.gt": 1,
+        "compare.lt": 3,
+        "compare.ne": 1,
+        "const": 29,
+        "int.add.wrap": 3,
+        "int.cast": 3,
+        "int.mul.wrap": 1,
+        "int.sub.wrap": 4,
+        "select": 2
+      },
+      "operations": 69,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "same_identifier",
+      "blocks": 8,
+      "call_sites": 2,
+      "callee_names": {
+        "state_get32": 2
+      },
+      "core_name": "f112",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.load": 4,
+        "call": 2,
+        "compare.lt": 1,
+        "compare.ne": 2,
+        "const": 8,
+        "int.add.wrap": 4,
+        "int.cast": 7
+      },
+      "operations": 28,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "lookup_identifier",
+      "blocks": 9,
+      "call_sites": 3,
+      "callee_names": {
+        "same_identifier": 1,
+        "state_get32": 2
+      },
+      "core_name": "f113",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "call": 3,
+        "compare.eq": 3,
+        "compare.lt": 1,
+        "const": 6,
+        "int.add.wrap": 3,
+        "int.mul.wrap": 1
+      },
+      "operations": 17,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "read_function_name",
+      "blocks": 21,
+      "call_sites": 23,
+      "callee_names": {
+        "fail": 6,
+        "get": 7,
+        "identifier": 1,
+        "lookup_identifier": 2,
+        "next_token": 1,
+        "put": 3,
+        "reserved_function": 1,
+        "same_identifier": 1,
+        "state_get32": 1
+      },
+      "core_name": "f114",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.load": 5,
+        "call": 23,
+        "compare.eq": 6,
+        "compare.ge": 1,
+        "compare.ne": 4,
+        "const": 39,
+        "int.add.wrap": 5,
+        "int.cast": 5,
+        "int.mul.wrap": 1,
+        "int.sub.wrap": 1
+      },
+      "operations": 90,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "reserved_function",
+      "blocks": 13,
+      "call_sites": 7,
+      "callee_names": {
+        "match": 7
+      },
+      "core_name": "f115",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "call": 7,
+        "compare.eq": 7,
+        "const": 34,
+        "select": 1
+      },
+      "operations": 49,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "read_value_name",
+      "blocks": 14,
+      "call_sites": 16,
+      "callee_names": {
+        "fail": 3,
+        "identifier": 1,
+        "next_token": 2,
+        "put": 4,
+        "same_identifier": 1,
+        "state_get32": 5
+      },
+      "core_name": "f116",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bit.and": 2,
+        "buffer.load": 3,
+        "call": 16,
+        "compare.eq": 3,
+        "compare.ge": 1,
+        "compare.lt": 1,
+        "compare.ne": 2,
+        "const": 32,
+        "int.add.wrap": 8,
+        "int.cast": 4,
+        "int.mul.wrap": 2,
+        "int.shr.checked": 1,
+        "select": 1
+      },
+      "operations": 76,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "instruction_ahead",
+      "blocks": 13,
+      "call_sites": 2,
+      "callee_names": {
+        "state_get32": 2
+      },
+      "core_name": "f117",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.or": 1,
+        "buffer.len": 2,
+        "buffer.load": 2,
+        "call": 2,
+        "compare.eq": 5,
+        "compare.lt": 2,
+        "const": 11,
+        "int.add.wrap": 1,
+        "int.cast": 6
+      },
+      "operations": 32,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "read_block_name",
+      "blocks": 11,
+      "call_sites": 15,
+      "callee_names": {
+        "fail": 3,
+        "get": 4,
+        "identifier": 1,
+        "lookup_identifier": 1,
+        "next_token": 1,
+        "put": 4,
+        "state_get32": 1
+      },
+      "core_name": "f118",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "bool.or": 1,
+        "buffer.load": 1,
+        "call": 15,
+        "compare.eq": 2,
+        "compare.ge": 1,
+        "compare.ne": 3,
+        "const": 22,
+        "int.add.wrap": 4,
+        "int.cast": 1,
+        "int.mul.wrap": 1
+      },
+      "operations": 51,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "discover_blocks",
+      "blocks": 23,
+      "call_sites": 22,
+      "callee_names": {
+        "fail": 1,
+        "get": 1,
+        "instruction_ahead": 2,
+        "next_token": 2,
+        "put": 2,
+        "read_block_name": 1,
+        "state_get32": 8,
+        "state_put32": 5
+      },
+      "core_name": "f119",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.len": 2,
+        "buffer.load": 2,
+        "buffer.store": 1,
+        "call": 22,
+        "compare.eq": 6,
+        "compare.lt": 1,
+        "compare.ne": 3,
+        "const": 31,
+        "int.add.wrap": 2,
+        "int.cast": 6
+      },
+      "operations": 76,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "read_exports",
+      "blocks": 24,
+      "call_sites": 34,
+      "callee_names": {
+        "account_nodes": 1,
+        "adjacent": 1,
+        "expect": 4,
+        "export_loader_hook": 1,
+        "fail": 5,
+        "get": 5,
+        "identifier": 1,
+        "lookup_identifier": 1,
+        "next_token": 2,
+        "put": 7,
+        "state_get32": 6
+      },
+      "core_name": "f120",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.load": 2,
+        "buffer.store": 1,
+        "call": 34,
+        "compare.eq": 5,
+        "compare.ge": 1,
+        "compare.ne": 6,
+        "const": 52,
+        "int.add.wrap": 5,
+        "int.cast": 2,
+        "int.mul.wrap": 1
+      },
+      "operations": 109,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "validate_exports",
+      "blocks": 21,
+      "call_sites": 22,
+      "callee_names": {
+        "fail": 4,
+        "get": 11,
+        "lookup_identifier": 1,
+        "put": 4,
+        "scalar_type": 2
+      },
+      "core_name": "f121",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "buffer.load": 3,
+        "call": 22,
+        "compare.eq": 7,
+        "compare.gt": 1,
+        "compare.lt": 2,
+        "const": 40,
+        "int.add.wrap": 15,
+        "int.cast": 3,
+        "int.mul.wrap": 4
+      },
+      "operations": 97,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "export_wrapper",
+      "blocks": 21,
+      "call_sites": 30,
+      "callee_names": {
+        "emit": 1,
+        "emit4": 1,
+        "emit_bytes": 10,
+        "get": 6,
+        "mem": 5,
+        "normalize": 2,
+        "put": 2,
+        "relocation": 1,
+        "state_get32": 2
+      },
+      "core_name": "f122",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "call": 30,
+        "compare.eq": 7,
+        "compare.ge": 1,
+        "compare.lt": 1,
+        "const": 65,
+        "int.add.wrap": 14,
+        "int.mul.wrap": 5,
+        "int.sub.wrap": 4
+      },
+      "operations": 127,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "exports_finish",
+      "blocks": 21,
+      "call_sites": 56,
+      "callee_names": {
+        "align8": 2,
+        "elf_section": 7,
+        "emit": 3,
+        "emit8": 15,
+        "emit_bytes": 10,
+        "export_wrapper": 1,
+        "get": 9,
+        "owned_elf_relocations": 1,
+        "put": 1,
+        "state_get32": 6,
+        "write4": 1
+      },
+      "core_name": "f123",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "buffer.load": 3,
+        "call": 56,
+        "compare.eq": 2,
+        "compare.lt": 4,
+        "compare.ne": 2,
+        "const": 77,
+        "int.add.wrap": 21,
+        "int.cast": 4,
+        "int.mul.wrap": 5,
+        "int.sub.wrap": 2
+      },
+      "operations": 176,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    },
+    {
+      "author_name": "export_loader_hook",
+      "blocks": 27,
+      "call_sites": 14,
+      "callee_names": {
+        "match": 14
+      },
+      "core_name": "f124",
+      "direct_output_byte_sink_call": false,
+      "operation_families": {
+        "call": 14,
+        "compare.eq": 14,
+        "const": 77,
+        "select": 1
+      },
+      "operations": 106,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": false
+    },
+    {
+      "author_name": "word_memory",
+      "blocks": 31,
+      "call_sites": 24,
+      "callee_names": {
+        "emit8": 1,
+        "emit_bytes": 10,
+        "fail": 4,
+        "get": 3,
+        "load_var": 4,
+        "loan_access": 1,
+        "variable": 1
+      },
+      "core_name": "f125",
+      "direct_output_byte_sink_call": true,
+      "operation_families": {
+        "bool.and": 1,
+        "bool.or": 4,
+        "call": 24,
+        "compare.eq": 5,
+        "compare.ge": 1,
+        "compare.ne": 10,
+        "const": 51,
+        "select": 1
+      },
+      "operations": 97,
+      "reachable_from_compile": true,
+      "reaches_output_byte_sink": true
+    }
+  ],
+  "functions": 126,
+  "graph_scope": "source-level calls to named byte sinks; does not prove architectural dependence, safety, migration completion or full bootstrapping",
+  "operations": 8057,
+  "output_byte_sink_names": [
+    "emit8",
+    "emit4",
+    "emit",
+    "write4",
+    "emit_bytes"
+  ],
+  "production_activated": false,
+  "qualification_scope": "read-only source inspection and actual development author regeneration only; no new native build/exec or target proof",
+  "reachable_functions": 126,
+  "schema": "hepta.audit.fixed-selfhost-source-topology.v1",
+  "source_bytes": 468872,
+  "source_commit": "50fa70272c8f5528172b644b21d3d5630890e451",
+  "source_sha256": "30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35",
+  "source_tree": "7525e5bbc2edd81efe5c127950244954aa06df04",
+  "support_source_members": 2313,
+  "transitive_sink_reachable_functions": 60,
+  "trusted_source_inventory": [
+    {
+      "function_definitions": 23,
+      "path": "tools/generate_hia_selfhost.py",
+      "sha256": "46ec42b4a400628d05f3058c2826a3cfa77f5a20ab66f74025584a1b07f1c5ce",
+      "source_bytes": 93361,
+      "source_lines": 2334,
+      "unique_imports": [
+        "__future__",
+        "ast",
+        "copy",
+        "hepta.hia_agent_assembly",
+        "hepta.hia_program",
+        "json",
+        "pathlib",
+        "re",
+        "sys",
+        "tools.hia_selfhost_chain_elf",
+        "tools.hia_selfhost_cli",
+        "tools.hia_selfhost_effects",
+        "tools.hia_selfhost_exports",
+        "tools.hia_selfhost_keywords",
+        "tools.hia_selfhost_limits",
+        "tools.hia_selfhost_multi_results",
+        "tools.hia_selfhost_names",
+        "tools.hia_selfhost_owned_elf",
+        "tools.hia_selfhost_returned_loans",
+        "tools.hia_selfhost_signed",
+        "tools.hia_selfhost_traps",
+        "tools.hia_selfhost_word_memory"
+      ]
+    },
+    {
+      "function_definitions": 34,
+      "path": "tools/qualify_hia_selfhost.py",
+      "sha256": "096649b96b00ef2d67aefecde9237980e42ac4c480d9eb3a6af8f22f7d03c740",
+      "source_bytes": 71194,
+      "source_lines": 1159,
+      "unique_imports": [
+        "__future__",
+        "argparse",
+        "concurrent.futures",
+        "ctypes",
+        "dataclasses",
+        "fcntl",
+        "hashlib",
+        "hepta.hia_agent_assembly",
+        "hepta.hia_program",
+        "hepta.hia_program_native",
+        "json",
+        "mmap",
+        "os",
+        "pathlib",
+        "platform",
+        "resource",
+        "secrets",
+        "shutil",
+        "struct",
+        "subprocess",
+        "sys",
+        "threading",
+        "time",
+        "tools.hia_evidence_archive",
+        "tools.hia_selfhost_bulk",
+        "tools.hia_selfhost_capacity",
+        "tools.hia_selfhost_cases",
+        "tools.hia_selfhost_cfg_worklist",
+        "tools.hia_selfhost_compiler_observation",
+        "tools.hia_selfhost_contract",
+        "tools.hia_selfhost_effects",
+        "tools.hia_selfhost_keywords",
+        "tools.hia_selfhost_loans",
+        "tools.hia_selfhost_multi_results",
+        "tools.hia_selfhost_names",
+        "tools.hia_selfhost_native_observer",
+        "tools.hia_selfhost_references",
+        "tools.hia_selfhost_resources",
+        "tools.hia_selfhost_scalar_casts",
+        "tools.hia_selfhost_select",
+        "tools.hia_selfhost_signed_cases",
+        "tools.hia_selfhost_tailcalls",
+        "tools.hia_selfhost_traps",
+        "tools.qualify_hia_selfhost",
+        "tools.qualify_hia_selfhost_chain_elf",
+        "tools.qualify_hia_selfhost_chain_flow",
+        "tools.qualify_hia_selfhost_cli",
+        "tools.qualify_hia_selfhost_exports",
+        "tools.qualify_hia_selfhost_owned_elf"
+      ]
+    },
+    {
+      "function_definitions": 2,
+      "path": "tools/replay_hia_selfhost_cold.py",
+      "sha256": "732e93ce69fc997e9d9cb11aed89d015045f0a2f06c1962ea1134cc9359da38b",
+      "source_bytes": 7322,
+      "source_lines": 129,
+      "unique_imports": [
+        "__future__",
+        "argparse",
+        "hashlib",
+        "json",
+        "pathlib",
+        "sys",
+        "time",
+        "tools.hia_selfhost_contract",
+        "tools.hia_selfhost_process_owner"
+      ]
+    },
+    {
+      "function_definitions": 1,
+      "path": "tools/hia_selfhost_child.py",
+      "sha256": "e7558d8f5d2adbae94125666f551df223546ecd078c2eccd8c56448af4c4400d",
+      "source_bytes": 9389,
+      "source_lines": 163,
+      "unique_imports": [
+        "__future__",
+        "ctypes",
+        "fcntl",
+        "hashlib",
+        "json",
+        "mmap",
+        "os",
+        "pathlib",
+        "resource",
+        "sys",
+        "time"
+      ]
+    },
+    {
+      "function_definitions": 28,
+      "path": "hepta/hia_agent_assembly.py",
+      "sha256": "a999df4459c54b26f1d38a94bb4ff69c8754b3f196f1bd112cd4a462bddfea8a",
+      "source_bytes": 38959,
+      "source_lines": 768,
+      "unique_imports": [
+        ".",
+        ".hia_assembly_core_native",
+        ".hia_assembly_renderer_native",
+        ".hia_assembly_source_positions",
+        ".hia_diagnostics",
+        ".hia_json_preflight",
+        ".hia_native_helpers",
+        ".hia_program",
+        ".hia_program_tools",
+        ".hia_schema",
+        ".hia_source_map",
+        "__future__",
+        "hashlib",
+        "json",
+        "os",
+        "re"
+      ]
+    },
+    {
+      "function_definitions": 56,
+      "path": "hepta/hia_program_native.py",
+      "sha256": "6af8724c9127b1357ec1d3906f5d5e0a732736fb8f5361b0237c82612dfc592c",
+      "source_bytes": 57791,
+      "source_lines": 1112,
+      "unique_imports": [
+        ".",
+        ".artifact_publication",
+        ".clang_capture",
+        ".elf_shared_abi",
+        ".hia_agent_assembly",
+        ".hia_byte_wrapper_selection",
+        ".hia_core_emitter_selection",
+        ".hia_core_lowering_selection",
+        ".hia_json_preflight_native",
+        ".hia_machine_elf",
+        ".hia_machine_object_selection",
+        ".hia_machine_plan",
+        ".hia_machine_x64",
+        ".hia_native_byte_abi",
+        ".hia_opcodes",
+        ".hia_program",
+        ".hia_source_map",
+        ".hia_static_budget",
+        ".native_tool_identity",
+        ".object_symbols",
+        "__future__",
+        "copy",
+        "ctypes",
+        "dataclasses",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "platform",
+        "shutil",
+        "stat",
+        "sys",
+        "tempfile",
+        "time"
+      ]
+    },
+    {
+      "function_definitions": 45,
+      "path": "hepta/hia_program_aarch64_direct.py",
+      "sha256": "edd5138ec1c80c2499270a83f264c18d9f23c0dd497fe35d66f5225a019031b3",
+      "source_bytes": 46744,
+      "source_lines": 930,
+      "unique_imports": [
+        ".artifact_publication",
+        ".hia_core_admission_sources",
+        ".hia_machine_aarch64_direct",
+        ".hia_machine_aarch64_elf",
+        ".hia_machine_plan_aarch64",
+        ".hia_native_aarch64_byte_abi",
+        ".hia_program",
+        ".object_symbols",
+        "__future__",
+        "dataclasses",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "struct",
+        "tempfile"
+      ]
+    },
+    {
+      "function_definitions": 3,
+      "path": "hepta/hia_machine_aarch64_elf.py",
+      "sha256": "5de61dd4d97d902708392a7916686b7ae02548c9b688ee20f07fa79f77fae30c",
+      "source_bytes": 7648,
+      "source_lines": 146,
+      "unique_imports": [
+        "__future__",
+        "re",
+        "struct"
+      ]
+    }
+  ]
+}
