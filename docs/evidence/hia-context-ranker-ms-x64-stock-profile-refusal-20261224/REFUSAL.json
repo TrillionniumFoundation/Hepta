@@ -1,0 +1,126 @@
+{
+  "schema": "hepta.audit.context-ranker-ms-x64-stock-profile-refusal.v1",
+  "basis": {
+    "commit": "99e887c0b3fb05edc5c643e266e64ab0888022a5",
+    "tree": "45b1281b69d4d13919611b7d06e4e2353f5891f3",
+    "original_pr": 1938,
+    "inline_pr": 1950,
+    "observed_source_and_implementation_paths_diff_against_head": 0
+  },
+  "stock_emitter": {
+    "path": "hepta/hia_windows_x64_scalar.py",
+    "sha256": "7b9571cef7e9c4274c18f431fbceff79ae294ef48d49571e4b8a6d29824ca903",
+    "profile": "hepta.hia.program.windows-x64-coff-scalar-leaf-hosted.v1",
+    "target": "x86_64-pc-windows-msvc",
+    "abi": "Microsoft x64 integer register leaf",
+    "functions": 1,
+    "blocks": 1,
+    "scalar_types": [
+      "u64"
+    ],
+    "max_parameters": 4,
+    "max_operations": 3,
+    "opcodes": [
+      "const",
+      "int.add.wrap",
+      "int.mul.wrap",
+      "int.sub.wrap"
+    ],
+    "results": 1,
+    "effects": [],
+    "stack_frame_bytes": 0,
+    "producer": "hosted-python"
+  },
+  "independent_validator": {
+    "path": "hepta/hia_windows_x64_scalar_validation.py",
+    "sha256": "0839daabe9f73c87b6960a676b538fe12a8aabcfe9e81b46976f028b33dd2405",
+    "profile": "hepta.hia.windows-x64-coff-supplied-object-semantics.v1",
+    "max_parameters": 4,
+    "max_operations": 3,
+    "supplied_placeholder_object_bytes": 0,
+    "placeholder_scope": "source admission fails before object decode; no machine semantics tested with an empty object"
+  },
+  "cases": [
+    {
+      "path": "experiments/hia-native-cfg-context-policy-20261224/profile_policy.hepta",
+      "source_sha256": "13ba22d9a26867da75266784ed4ccb3bac21e0c2c55a7a4345d022d8d921fe14",
+      "core_sha256": "d6a5b5b7801c97d233df2d5adb17c57d5b60381ac920c00e6435cebad630af58",
+      "functions": [
+        {
+          "name": "score",
+          "parameters": 2,
+          "effects": [
+            "trap"
+          ],
+          "blocks": 1,
+          "operations": 12
+        },
+        {
+          "name": "choose_profile",
+          "parameters": 5,
+          "effects": [
+            "trap"
+          ],
+          "blocks": 1,
+          "operations": 24
+        }
+      ],
+      "emitter": {
+        "error_type": "WindowsX64ScalarRejected",
+        "error": "E_HIA_WINDOWS_X64_SCALAR: one primitive v8 function required",
+        "object_emitted": false
+      },
+      "validator": {
+        "ok": false,
+        "status": "unsupported",
+        "error_type": "Unsupported",
+        "error": "E_HIA_WINDOWS_X64_OBJECT_PROOF: exact primitive v8 single function required",
+        "obligations": [],
+        "claims": {}
+      }
+    },
+    {
+      "path": "experiments/hia-native-context-policy-performance-frontier-20261224/inline/profile_policy_inline.hepta",
+      "source_sha256": "ccfe34ec9e7af20e43c91f1370174d6c0e05123c62debb50b47e6a0116d8b8ab",
+      "core_sha256": "6f6e9cec82a46eef1da53cf70ffa3cf5aae8083b673688d6e7d997f97a319996",
+      "functions": [
+        {
+          "name": "choose_profile",
+          "parameters": 5,
+          "effects": [
+            "trap"
+          ],
+          "blocks": 1,
+          "operations": 39
+        }
+      ],
+      "emitter": {
+        "error_type": "WindowsX64ScalarRejected",
+        "error": "E_HIA_WINDOWS_X64_SCALAR: effect-free register-only u64 leaf required",
+        "object_emitted": false
+      },
+      "validator": {
+        "ok": false,
+        "status": "unsupported",
+        "error_type": "Unsupported",
+        "error": "E_HIA_WINDOWS_X64_OBJECT_PROOF: bounded unsigned register leaf required",
+        "obligations": [],
+        "claims": {}
+      }
+    }
+  ],
+  "observed": {
+    "ordinary_source_assembly_successes": 2,
+    "stock_emitter_refusals": 2,
+    "independent_validator_source_admission_refusals": 2,
+    "objects_emitted": 0,
+    "proof_obligations": 0,
+    "target_execution": false,
+    "target_mapping": false,
+    "target_loader": false,
+    "profile_modified": false,
+    "source_modified": false,
+    "reruns_after_refusal": 0
+  },
+  "scope": "Exact stock explicit four-argument register-only profile refusal. No alternate profile, no proposed machine bytes, no target execution/link/load/mapping, no stack argument or Windows qualification, no change to existing gates; not a theorem about every Microsoft ABI implementation."
+}
