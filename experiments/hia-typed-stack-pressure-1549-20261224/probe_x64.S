@@ -1,0 +1,123 @@
+.text
+.globl abi_probe
+.type abi_probe,@function
+abi_probe:
+    push %rbx
+    push %rbp
+    push %r12
+    push %r13
+    push %r14
+    push %r15
+    sub $40,%rsp
+    mov %rdi,32(%rsp)
+    mov %rsp,96(%rdi)
+    movabs $0x13579bdf24680001,%rbx
+    movabs $0x13579bdf24680002,%rbp
+    movabs $0x13579bdf24680003,%r12
+    movabs $0x13579bdf24680004,%r13
+    movabs $0x13579bdf24680005,%r14
+    movabs $0x13579bdf24680006,%r15
+    movabs $0x72a7b15e55aa3344,%r10
+    mov %r10,24(%rsp)
+#if MODE!=2
+    mov 64(%rdi),%rax
+    mov %rax,0(%rsp)
+    mov %r10,8(%rsp)
+    mov %r10,16(%rsp)
+#if MODE==0
+    movd 0(%rdi),%xmm0
+    movd 8(%rdi),%xmm1
+    movd 16(%rdi),%xmm2
+    movd 24(%rdi),%xmm3
+    movd 32(%rdi),%xmm4
+    movd 40(%rdi),%xmm5
+    movd 48(%rdi),%xmm6
+    movd 56(%rdi),%xmm7
+#else
+    movq 0(%rdi),%xmm0
+    movq 8(%rdi),%xmm1
+    movq 16(%rdi),%xmm2
+    movq 24(%rdi),%xmm3
+    movq 32(%rdi),%xmm4
+    movq 40(%rdi),%xmm5
+    movq 48(%rdi),%xmm6
+    movq 56(%rdi),%xmm7
+#endif
+#else
+    mov %rdi,%rax
+    mov 48(%rax),%r10
+    mov %r10,0(%rsp)
+    mov 56(%rax),%r10
+    mov %r10,8(%rsp)
+    mov 64(%rax),%r10
+    mov %r10,16(%rsp)
+    movd 72(%rax),%xmm0
+    movq 80(%rax),%xmm1
+    mov 0(%rax),%rdi
+    mov 8(%rax),%rsi
+    mov 16(%rax),%rdx
+    mov 24(%rax),%rcx
+    mov 32(%rax),%r8
+    mov 40(%rax),%r9
+#endif
+    call typed_entry
+#if MODE==1
+    movq %xmm0,%rax
+#else
+    movd %xmm0,%eax
+#endif
+    mov 32(%rsp),%rdi
+    mov %rax,88(%rdi)
+    movabs $0x72a7b15e55aa3344,%r10
+    cmp %r10,24(%rsp)
+    jne .Lbad
+#if MODE!=2
+    mov 64(%rdi),%rax
+    cmp %rax,0(%rsp)
+    jne .Lbad
+    cmp %r10,8(%rsp)
+    jne .Lbad
+    cmp %r10,16(%rsp)
+    jne .Lbad
+#else
+    mov 48(%rdi),%rax
+    cmp %rax,0(%rsp)
+    jne .Lbad
+    mov 56(%rdi),%rax
+    cmp %rax,8(%rsp)
+    jne .Lbad
+    mov 64(%rdi),%rax
+    cmp %rax,16(%rsp)
+    jne .Lbad
+#endif
+    mov %rsp,104(%rdi)
+    movabs $0x13579bdf24680001,%rax
+    cmp %rax,%rbx
+    jne .Lbad
+    movabs $0x13579bdf24680002,%rax
+    cmp %rax,%rbp
+    jne .Lbad
+    movabs $0x13579bdf24680003,%rax
+    cmp %rax,%r12
+    jne .Lbad
+    movabs $0x13579bdf24680004,%rax
+    cmp %rax,%r13
+    jne .Lbad
+    movabs $0x13579bdf24680005,%rax
+    cmp %rax,%r14
+    jne .Lbad
+    movabs $0x13579bdf24680006,%rax
+    cmp %rax,%r15
+    jne .Lbad
+    movq $1,112(%rdi)
+    add $40,%rsp
+    pop %r15
+    pop %r14
+    pop %r13
+    pop %r12
+    pop %rbp
+    pop %rbx
+    ret
+.Lbad: ud2
+.size abi_probe,.-abi_probe
+.section .note.GNU-stack,"",@progbits
