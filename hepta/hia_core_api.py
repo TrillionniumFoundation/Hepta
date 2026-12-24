@@ -668,3 +668,21 @@ def validate_x64_acyclic_branch_object(source, object_bytes, *, timeout_ms=15000
     """Independent supplied-byte CFG/unsigned predicate proof."""
     from .hia_x64_acyclic_branch_validation import validate_x64_acyclic_branch_object as validate
     return validate(source, object_bytes, timeout_ms=timeout_ms)
+
+
+def build_x64_scaled_affine_object(program, output, *, machine_plan, timeout_ms=15000):
+    """Explicit versioned scaled LEA/signed immediate IMUL scalar module plan."""
+    from .hia_x64_scaled_affine_plan import build_verified_x64_scaled_affine_object as build
+    return build(program, output, machine_plan=machine_plan, timeout_ms=timeout_ms)
+
+
+def validate_x64_scaled_affine_object(source, object_bytes, *, timeout_ms=15000):
+    """Independent full supplied-byte closed u64 scalar object proof."""
+    from .hia_x64_scaled_affine_validation import validate_x64_scaled_affine_object as validate
+    return validate(source, object_bytes, timeout_ms=timeout_ms)
+
+
+def selected_machine_plan_source_profiles():
+    """Read-only descriptors for explicit candidate source APIs, not installed routes."""
+    from .hia_selected_machine_plan_profiles import selected_machine_plan_source_profiles as describe
+    return describe()

@@ -181,6 +181,14 @@ jobs:
         run: |
           set -eu
           python -B tools/run_hia_unittest_gate.py tests.test_hia_x64_acyclic_branch_plan
+      - name: Explicit scaled affine supplied-byte proof and actual SysV loader controls
+        run: |
+          set -eu
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_x64_scaled_affine_plan
+      - name: Independent selected machine plan source API discovery
+        run: |
+          set -eu
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_selected_machine_plan_profiles
       - name: Independent supplied ARM64 constant division and finite-binary64 experiments (host proof only)
         run: |
           set -eu

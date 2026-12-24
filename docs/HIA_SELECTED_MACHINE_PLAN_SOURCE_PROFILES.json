@@ -1,0 +1,284 @@
+{
+  "catalog": {
+    "adds_installed_tools": false,
+    "coverage": "five explicit source API families only; ordinary and hosted build catalog separate",
+    "default_build_profiles_changed": false,
+    "production_activated": false,
+    "profiles": [
+      {
+        "descriptor_is_admission": false,
+        "exact_plan_shapes": [
+          {
+            "keys": [
+              "schema",
+              "core_sha256",
+              "function",
+              "divisor",
+              "target",
+              "magic",
+              "shift"
+            ]
+          }
+        ],
+        "execution_authorized": false,
+        "independent_supplied_byte_proof_required": true,
+        "installed_mcp_route": false,
+        "max_plan_bytes": 4096,
+        "plan_schema": "hepta.hia.agent.arm64-constant-divide-leaf-plan.v1",
+        "production_activated": false,
+        "profile": "hepta.hia.program.arm64-constant-divide-leaf-explicit.v1",
+        "publication_mode": "create-only after independent proof",
+        "source_api": {
+          "build": "build_arm64_constant_division_object",
+          "required_keywords": [
+            "target",
+            "machine_plan"
+          ],
+          "validate": "validate_arm64_constant_division_object",
+          "validate_required_keywords": [
+            "target"
+          ]
+        },
+        "source_scope": {
+          "core_schema": "hepta.hia.program.v8",
+          "divisor": {
+            "maximum": 18446744073709551615,
+            "minimum": 2
+          },
+          "effects": [
+            "trap"
+          ],
+          "functions": 1,
+          "input": [
+            "u64"
+          ],
+          "output": [
+            "u64"
+          ],
+          "shape": "one literal u64 divisor and one checked quotient returned"
+        },
+        "targets": [
+          "aarch64-linux-android",
+          "arm64-apple-macos13"
+        ],
+        "whole_isa_proved": false
+      },
+      {
+        "descriptor_is_admission": false,
+        "exact_plan_shapes": [
+          {
+            "keys": [
+              "schema",
+              "core_sha256",
+              "function",
+              "divisor",
+              "magic",
+              "shift"
+            ]
+          }
+        ],
+        "execution_authorized": false,
+        "independent_supplied_byte_proof_required": true,
+        "installed_mcp_route": false,
+        "max_plan_bytes": 4096,
+        "plan_schema": "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v1",
+        "production_activated": false,
+        "profile": "hepta.hia.program.x86_64-constant-divide-leaf-explicit.v1",
+        "publication_mode": "create-only after independent proof",
+        "source_api": {
+          "build": "build_x64_constant_division_object",
+          "required_keywords": [
+            "machine_plan"
+          ],
+          "validate": "validate_x64_constant_division_object",
+          "validate_required_keywords": []
+        },
+        "source_scope": {
+          "core_schema": "hepta.hia.program.v8",
+          "divisor": {
+            "maximum": 18446744073709551615,
+            "minimum": 2
+          },
+          "effects": [
+            "trap"
+          ],
+          "functions": 1,
+          "input": [
+            "u64"
+          ],
+          "output": [
+            "u64"
+          ],
+          "shape": "one literal u64 divisor and one checked quotient returned"
+        },
+        "targets": [
+          "x86_64-unknown-linux-gnu"
+        ],
+        "whole_isa_proved": false
+      },
+      {
+        "descriptor_is_admission": false,
+        "exact_plan_shapes": [
+          {
+            "keys": [
+              "schema",
+              "core_sha256",
+              "function",
+              "divisor",
+              "variant",
+              "shift"
+            ],
+            "variant": "power_shift"
+          },
+          {
+            "keys": [
+              "schema",
+              "core_sha256",
+              "function",
+              "divisor",
+              "variant",
+              "shift",
+              "magic"
+            ],
+            "variant": "mulhi_add_shift"
+          }
+        ],
+        "execution_authorized": false,
+        "independent_supplied_byte_proof_required": true,
+        "installed_mcp_route": false,
+        "max_plan_bytes": 4096,
+        "plan_schema": "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v2",
+        "production_activated": false,
+        "profile": "hepta.hia.program.x86_64-constant-divide-leaf-explicit.v2",
+        "publication_mode": "create-only after independent proof",
+        "source_api": {
+          "build": "build_x64_constant_division_v2_object",
+          "required_keywords": [
+            "machine_plan"
+          ],
+          "validate": "validate_x64_constant_division_v2_object",
+          "validate_required_keywords": []
+        },
+        "source_scope": {
+          "core_schema": "hepta.hia.program.v8",
+          "divisor": {
+            "maximum": 18446744073709551615,
+            "minimum": 2
+          },
+          "effects": [
+            "trap"
+          ],
+          "functions": 1,
+          "input": [
+            "u64"
+          ],
+          "output": [
+            "u64"
+          ],
+          "shape": "one literal u64 divisor and one checked quotient returned"
+        },
+        "targets": [
+          "x86_64-unknown-linux-gnu"
+        ],
+        "whole_isa_proved": false
+      },
+      {
+        "descriptor_is_admission": false,
+        "exact_plan_shapes": [
+          {
+            "keys": [
+              "schema",
+              "core_sha256",
+              "instructions"
+            ]
+          }
+        ],
+        "execution_authorized": false,
+        "independent_supplied_byte_proof_required": true,
+        "installed_mcp_route": false,
+        "max_plan_bytes": 65536,
+        "plan_schema": "hepta.hia.agent.x86_64.unsigned-acyclic-branch-plan.v1",
+        "production_activated": false,
+        "profile": "hepta.hia.agent.x86_64.unsigned-acyclic-branch-plan.v1",
+        "publication_mode": "create-only after independent proof",
+        "source_api": {
+          "build": "build_x64_acyclic_branch_object",
+          "required_keywords": [
+            "machine_plan"
+          ],
+          "validate": "validate_x64_acyclic_branch_object",
+          "validate_required_keywords": []
+        },
+        "source_scope": {
+          "core_schema": "hepta.hia.program.v8",
+          "effects": [],
+          "functions": 1,
+          "input": [
+            "u64",
+            "u64"
+          ],
+          "max_machine_instructions": 64,
+          "max_source_blocks": 8,
+          "output": [
+            "u64"
+          ],
+          "shape": "closed unsigned acyclic CFG; exact forward rel8/CMOV predicates"
+        },
+        "targets": [
+          "x86_64-unknown-linux-gnu"
+        ],
+        "whole_isa_proved": false
+      },
+      {
+        "descriptor_is_admission": false,
+        "exact_plan_shapes": [
+          {
+            "keys": [
+              "schema",
+              "core_sha256",
+              "functions"
+            ]
+          }
+        ],
+        "execution_authorized": false,
+        "independent_supplied_byte_proof_required": true,
+        "installed_mcp_route": false,
+        "max_plan_bytes": 65536,
+        "plan_schema": "hepta.hia.experimental.x64-scaled-affine-module-plan.v2",
+        "production_activated": false,
+        "profile": "hepta.hia.experimental.x64-scaled-affine-module-object.v2",
+        "publication_mode": "create-only after independent proof",
+        "source_api": {
+          "build": "build_x64_scaled_affine_object",
+          "required_keywords": [
+            "machine_plan"
+          ],
+          "validate": "validate_x64_scaled_affine_object",
+          "validate_required_keywords": []
+        },
+        "source_scope": {
+          "core_schema": "hepta.hia.program.v8",
+          "effects": [],
+          "input_types": [
+            "u64"
+          ],
+          "max_entry_bytes": 1024,
+          "max_functions": 8,
+          "max_machine_instructions_per_leaf": 64,
+          "output": [
+            "u64"
+          ],
+          "shape": "closed register-only scalar operations, wrapping arithmetic"
+        },
+        "targets": [
+          "x86_64-unknown-linux-gnu"
+        ],
+        "whole_isa_proved": false
+      }
+    ],
+    "schema": "hepta.hia.selected-machine-plan-source-profiles.v1",
+    "selection_is_explicit": true,
+    "source_tree_only": true
+  },
+  "catalog_sha256": "cd6b0c54f5494274c18932f4e666f06fe07148fc0150469c6a97537970894b49"
+}
