@@ -8,12 +8,10 @@ from __future__ import annotations
 
 import copy
 from hashlib import sha256
-import io
 import json
 import os
 from pathlib import Path
 import subprocess
-import tarfile
 import tomllib
 import unittest
 
@@ -209,17 +207,32 @@ class NDUBridgeSourceProvenanceTests(unittest.TestCase):
     def setUpClass(cls):
         cls.build, cls.checkout = Path(BUILD), Path(UPSTREAM)
         cls.receipt = json.loads((cls.build / "build-receipt.json").read_text())
-        archive = subprocess.check_output(["git", "archive", PIN["commit"],
-                    *("codex-rs/" + crate for crate in PIN["crates"]), "codex-rs/Cargo.toml"], cwd=cls.checkout)
-        with tarfile.open(fileobj=io.BytesIO(archive)) as package:
-            cls.original = {item.name: package.extractfile(item).read()
-                            for item in package if item.isfile()}
+        env = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_NO_REPLACE_OBJECTS="1", GIT_TERMINAL_PROMPT="0")
+        tree = subprocess.check_output(["git", "ls-tree", "-r", "-z", PIN["commit"],
+                    *("codex-rs/" + crate for crate in PIN["crates"]), "codex-rs/Cargo.toml"],
+                    cwd=cls.checkout, env=env)
+        # Independent path-addressed original Git reads, not the builder's
+        # batch decoder or worktree. No unrelated attributes are required.
+        cls.original = {}
+        for row in tree.split(b"\0"):
+            if not row:
+                continue
+            meta, path = row.split(b"\t", 1)
+            assert meta.split()[0] in (b"100644", b"100755") and meta.split()[1] == b"blob"
+            name = path.decode()
+            cls.original[name] = subprocess.check_output(["git", "show", PIN["commit"] + ":" + name],
+                                                          cwd=cls.checkout, env=env)
 
     def test_exact_git_commit_and_complete_original_inventory_match_actual_bytes(self):
         observed = subprocess.check_output(["git", "rev-parse", PIN["commit"] + "^{commit}"],
                                            cwd=self.checkout, text=True).strip()
         self.assertEqual(observed, PIN["commit"])
         self.assertEqual(self.receipt["upstream"], PIN)
+        self.assertEqual(self.receipt["source_extraction"], "exact_git_blob_scope_v1")
+        tree = subprocess.check_output(["git", "rev-parse", PIN["commit"] + "^{tree}"],
+                                       cwd=self.checkout, env=dict(os.environ, GIT_NO_REPLACE_OBJECTS="1"),
+                                       text=True).strip()
+        self.assertEqual(self.receipt["original_git_tree_sha1"], tree)
         self.assertEqual(self.receipt["original_source_files"],
                          {name: sha256(data).hexdigest() for name, data in self.original.items()})
         sources = [name for name in self.original if "/src/" in name and name.endswith(".rs")]

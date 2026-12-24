@@ -177,7 +177,7 @@ jobs:
       - run: python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory
       - run: git diff --exit-code
       - name: Exact NDU build and response JSON contracts
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_ndu_contract_types
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_ndu_contract_types tests.test_hia_ndu_scoped_git tests.test_hia_recursive_ndu_builder
       - name: Original selfhost build deadline through publication
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_program_selfhost_deadline
       - name: Macro planning identity, final budget and campaign replay controls

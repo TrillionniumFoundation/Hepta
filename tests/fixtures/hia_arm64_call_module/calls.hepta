@@ -1,0 +1,25 @@
+hia-asm.v1 hepta.hia.program.v8 arm64_call_module_fixture
+fn alpha(a:u64,b:u64) -> (u64) effects() entry(entry)
+block entry(a:u64,b:u64)
+  p:u64 = call(a,b) {"function":"gamma"}
+  q:u64 = call(b,p) {"function":"beta"}
+  r:u64 = int.add.wrap(p,q)
+  ret(r)
+end
+fn beta(a:u64,b:u64) -> (u64) effects() entry(entry)
+block entry(a:u64,b:u64)
+  r:u64 = int.mul.wrap(a,b)
+  ret(r)
+end
+fn gamma(a:u64,b:u64) -> (u64) effects() entry(entry)
+block entry(a:u64,b:u64)
+  p:u64 = call(a,b) {"function":"beta"}
+  r:u64 = int.sub.wrap(p,a)
+  ret(r)
+end
+fn zeta(a:u64,b:u64,c:u64) -> (u64) effects() entry(entry)
+block entry(a:u64,b:u64,c:u64)
+  p:u64 = call(a,b) {"function":"alpha"}
+  r:u64 = int.add.wrap(p,c)
+  ret(r)
+end

@@ -92,3 +92,23 @@ verify a final linked or loaded mapping, whole ABI, ISA, interrupts/faults,
 performance, platform process safety, or grant evaluation/adoption/rollback/
 execution/deployment capability. Native HIA ownership of this new encoder and
 validator, linked/load custody and production integration remain future gates.
+
+
+### Explicit Agent Worker access
+
+An administrator can select the exact hosted x86-64 module plan profile with
+`--hosted-x64-scalar-leaf-module-plan-profile hepta.hia.program.x86_64-scalar-leaf-module-hosted.v1`.
+An Agent discovers the selected plan schema and backend through `hia_describe`,
+freezes `hepta.hia.agent.compile-only-workload.v1` with an exported entry and an
+artifact-byte/Core-admission objective (no baseline), imports exact primitive-v8
+Core, and obtains one Core-admission verification receipt. It then uploads the
+explicit plan artifact and uses `hia_emit` with `output_kind=object`,
+`codegen.kind=explicit_x64_scalar_leaf_module_plan`, the issued plan profile,
+and the plan artifact reference. No v1–v5 plan is reinterpreted. The service
+publishes neither native/build artifacts nor success if any public entry is
+refuted or unknown. The result binds the exact Core, context, plan reference and
+canonical plan hash, actual object, original complete SMT obligations, and
+selected source identities. Same-key restart replay checks those retained
+bytes, queries, installed checker and solver identity without re-emitting or
+re-solving. This is a hosted Worker-only object profile, not a Runtime MCP,
+native HIA encoder owner, installed release or execution qualification.

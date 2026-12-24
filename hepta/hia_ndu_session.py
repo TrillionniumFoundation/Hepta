@@ -22,7 +22,7 @@ import threading
 import time
 
 from .hia_native_differential import _pin_native_artifact
-from .hia_ndu import MAX_REQUEST_BYTES, NduBridge, NduBridgeError, _read_json
+from .hia_ndu import MAX_REQUEST_BYTES, NduBridge, NduBridgeError, _read_json, _validate_scoped_recursive_manifest
 
 MAX_SESSION_REQUESTS = 256
 STREAM_SOURCE_PIN = "c4a1bbed3a39beba43a6abf1a18b6f75c5725c21"
@@ -108,6 +108,7 @@ class NduSession(NduBridge):
         self.manifest = _read_json(raw_manifest)
         if self.manifest.get("schema") != "hepta.hia.ndu.build.v1":
             raise NduBridgeError("unsupported build identity schema")
+        _validate_scoped_recursive_manifest(self.manifest)
         self._manifest_path = self.identity_manifest
         self._manifest_raw = raw_manifest
         self._manifest_canonical = _manifest_wire(self.manifest)
