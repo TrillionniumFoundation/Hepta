@@ -1,0 +1,24 @@
+# Actual Mac and Android ARM64 guarded exclusive mutable-byte leaf observations
+
+Evidence-only snapshot from exact [Hepta source `21377b0cd9c492ff8f5e8883f648f541c67fa220`](https://github.com/TrillionniumFoundation/Hepta/tree/21377b0cd9c492ff8f5e8883f648f541c67fa220), [draft #1408](https://github.com/TrillionniumFoundation/Hepta/pull/1408), tree `cbf92fa63c2aa9ee44dc6cb237bcbe5b931893e3`. Extends the [earlier Mac-only physical snapshot](https://github.com/TrillionniumFoundation/Hepta/tree/e06e1e793abcb8b386f1987f8b4dcaac59342308/docs/evidence/hia-arm64-mutbuf-leaf-macos-20261224). Neither backend, generic discovery, installed owner, native selfhost nor production deployment is changed.
+
+Both complete separately emitted Mach-O/ELF objects passed a supplied-object all-numeric/full-symbolic-memory proof (five UNSAT per object), with an explicit external live exclusive writable allocation premise and exact one-or-zero byte store plus otherwise unchanged symbolic memory. The original primitive v8 Core only stores on its explicit unsigned index < length branch, returns zero on success, and otherwise returns original sentinel 256 without a store. Numeric extent, nonempty null and address-wrap status precedences match the original explicit Linux borrowed-byte ABI. Original objects have identical complete 80-byte machine text `a913de06e389e5ab4f37ae05ec7911b3099be829240455463b36b87ae4fb0182`, without object relocations or external calls. These proofs are separate from the bounded physical observations.
+
+Both independent actual callers allocated private guard-backed writable nonexecute data, reset the specified whole buffer to an independently determined pattern with surrounding canaries before each call, and checked exact complete expected byte contents after each call. Inputs were real live allocated pointers or explicitly allowed null/empty/extent cases. Both deliberately exercised unused X3 upper bits and the actual low8 value. No fabricated numeric-overflow pointer was passed.
+
+| Scoped physical observations | macOS ARM64 | Android ARM64 | Total |
+|---|---:|---:|---:|
+| Safe allocated + explicit null/empty/extent cases | 88 + 5 | 88 + 5 | 176 + 10 |
+| Correct actual packed ABI/Core results | 93 | 93 | 186 |
+| Exact one-byte updates / unchanged cases | 27 / 66 | 27 / 66 | 54 / 132 |
+| Complete expected buffer delta and canary checks | 93 | 93 | 186 |
+| Integer ABI rows (X0, aligned restored SP, X18, X19–29) | 93 | 93 | 186 |
+| Complete original→linked→loaded code spans | 1 | 1 | 2 |
+| Pre/post actual code RX mapping rows | 2 | 2 | 4 |
+| Pre/post actual private writable nonexecute and noaccess guards | 6 | 6 | 12 |
+
+Mac additionally observed nonwritable maximum code protection. Direct X30 was not separately recorded; the independent supplied-object proof models ordinary callee/LR and no SP access. Each physical run was a single actual native invocation, exit zero, complete durable terminal output, with its own allocation unmapped. The Android actual execution was a separately transferred exact freestanding AArch64 ELF on the unique authorized mobile target, its executable hash and target boot/build binding stable before and after, and only its own disposable executable/directory removed at end. No app, OS setting or production service was changed.
+
+Android's distinct cross-link step used an existing Mac ARM64 Android NDK clang/LLD 19 installation and the [independent bounded mutation observer](observer_mutbuf.c), retaining the original reviewable observer with only its disposable denominator assertion adapted from 11/868 to 1/93. The 24 original mapping parser controls ran on Mac. That build-only step preserved all original text and reported zero actual Android invocations. The Android target operator independently rechecked exact original object and linked bytes; actual pre/post loaded machine-code extents then matched. Independent persisted readback verified 62 retained Android artifacts, 23 terminal command records (20 identity-sensitive output streams redacted privately), all 93 input/ABI rows, actual RX/RW/guard mapping extents and exact 27/66 outcomes. Mac separately rehashed 18 private artifacts and three terminal command records. Private raw digest identifiers are listed in [observations](OBSERVATIONS.json), not represented as public raw artifact custody.
+
+Distinct reference verification performed 20 internally owned HIA interpreter call/drop cases and 93 safe actual original Linux x64 borrowed-ABI calls. Neither is a new ARM object execution. Actual usage assumes an externally provided live exclusive mutable allocation; no arithmetic check authenticates ownership, liveness, arbitrary pointer validity or alias conditions. This is not all mutable Core CFG/FFI, complete ISA/ABI, absolute safety, Android app/JNI/Bionic, full ARM selfhost, installed tooling or production qualification.

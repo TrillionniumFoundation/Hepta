@@ -1,0 +1,307 @@
+{
+  "schema": "hepta.hia.experimental.arm64-binary64-finite-rne-physical-observations.v1",
+  "source": {
+    "commit": "e6ddf308521209e7f1061a169a38da5963693a83",
+    "tree": "661493b1fede5a3477e825cd5447c85d19b15a06",
+    "parent": "6a8bd93366892ffeba992c08631a437a1dd833ff",
+    "patch_sha256": "cbd24ec9234a74d874d82dbf8c8375ddf190e0274ff294e542bb7c4c369a5fc9",
+    "experiment_files": {
+      "README.md": {
+        "blob": "760735375e911bb1389bc8784fb9ae56087f958b",
+        "sha256": "06e1d6f07ff9afba7adcd65e350c470f1e7c8969f74d030b372a5b6c11c20370"
+      },
+      "android_fp_observer.S": {
+        "blob": "457fe886b1246875545b0b09dca21967dd4af686",
+        "sha256": "0dc8dec11093e42be4d8a1bf2a33120d3e5cc260d918bc0382f0698c21b88d77"
+      },
+      "android_fp_observer.c": {
+        "blob": "dc11b74d09ab3b6183aef443678c0be60d6a6be5",
+        "sha256": "17b67ed3d92ae2808f4a0228229f8f45b88234322dcf6defd622b25bd483d594"
+      },
+      "emit.py": {
+        "blob": "dba615de2983e57f38af526c326e46b01f09f5d3",
+        "sha256": "e8af4a59336e15c689afa3967b83dbd8900c81273c77e1be970b445f57ad7fa7"
+      },
+      "macos_fp_observer.S": {
+        "blob": "c73b509d817a775bd2cce74d8f92ff8d6202f801",
+        "sha256": "15e97e91fd509cad7b283575dd2802ffaa0441d80dd79ac2070da0894649f8f8"
+      },
+      "macos_fp_observer.c": {
+        "blob": "363d5bee16fdb5edbc6699c57bf2d99bc3e06377",
+        "sha256": "ebd6f0932296a44e03437fb8491671d4e1b3ab166069271e3b84d8adeb334da1"
+      },
+      "oracle.py": {
+        "blob": "a0947f48150edfad73b5618566d657b14702633c",
+        "sha256": "03fabc1a562e14cd1ec3a268273d909b02c4ed36748c3dc95fc4dd0b2bddeac6"
+      },
+      "test_experiment.py": {
+        "blob": "8c760d6bba0f5041b6b7f80f20ceeb637b43802f",
+        "sha256": "3e5f08275aed230de89f449a096a520563a5b7b3d1eb50edf3677c1ab756be6f"
+      },
+      "verify.py": {
+        "blob": "92a0c7901b04bd8ecbeed55b0ffc30fcceb26ca1",
+        "sha256": "4ea347c582c3a4782ae05baf52d49a7574c6fb44e4b95416f7cf62b0a1e90f0a"
+      }
+    }
+  },
+  "prior_x64_references": {
+    "bitpattern": "f6e339116fe2c6d653a04b66d33d5c426e52797f",
+    "typed_experiment": "5feb9013cd155f52ac0970856fc44760bbbd4eb3",
+    "new_ARM_typed_standard_ABI": false
+  },
+  "object_proof": {
+    "objects": {
+      "android": {
+        "build_sha256": "02c2ca7ad99e9e3aa5149fff10dd1301ea3e7face96fe137501c1f0cd5f34ff7",
+        "length": 100,
+        "object_sha256": "9fd6aad8adcb70c0b88d31b85cf886401e9ac480ed86d7b98058e11b34873696",
+        "proof_sha256": "6a815a83a833b7a7293b9bc5bcb61a2330d7b3d3b12ccbe69742115dd48a1c57",
+        "text_sha256": "c0989ff1bdaa4c54d15c67af7d3a0aec082b159bc502dd6703a4c883f02a71f0"
+      },
+      "macos": {
+        "build_sha256": "1ae9639449dfdf39cc6b385bde1026c4ba006c4f0247f29dc94417661bce015c",
+        "length": 100,
+        "object_sha256": "d9a5533bf833055e771f758d88e7bd62e83beb60b210281ae3d3275dad458e0c",
+        "proof_sha256": "17363b06d7303699f688e9a26317f84f157091b8ba5655de10f35efc06ee6a67",
+        "text_sha256": "c0989ff1bdaa4c54d15c67af7d3a0aec082b159bc502dd6703a4c883f02a71f0"
+      }
+    },
+    "fpcr_mask": "0x01c09f03",
+    "public_integer_X0_X1_bitpatterns": true,
+    "public_integer_X0_X1_status_bits": true,
+    "actual_FADD_per_finite_model_path": 1,
+    "actual_FADD_per_nonfinite_model_path": 0,
+    "modeled_FP_touches_on_nonfinite_paths": 0,
+    "UNSAT_per_object": 7,
+    "paths_per_object": 3,
+    "valid_semantic_mutants_refuted_per_object": 10,
+    "scope": "conditional exact finite binary64 RNE all input bitpattern model, integer nonfinite rejection, relevant private FPCR mode/trap controls clear, all other incoming readback bits preserved on each MSR, FPCR and FPSR exact incoming architectural readback restored with ISB, no SP access, integer nonvolatile/LR and D2-D31 low64 unchanged; valid EL0 access/control effectiveness/NEP zero and no asynchronous state changes or faults assumed"
+  },
+  "actual_mac": {
+    "actual_D8_D15_low64_checks": 9232,
+    "actual_FPCR_FPSR_before_after_rows_equal": 9232,
+    "actual_calls": 9232,
+    "actual_integer_nonvolatile_SP_LR_X18_checks": 9232,
+    "actual_observer_entry_FPCR_FPSR_restore_checks": 9232,
+    "actual_text_RX_mapping_rows": 2,
+    "all_actual_integer_oracle_bits_equal": true,
+    "effective_distinct_modes": 8,
+    "effective_modes": [
+      {
+        "actual_fpcr": 0,
+        "actual_fpsr": 0,
+        "requested_cr_bits_not_present": 0,
+        "requested_fpcr": 0,
+        "requested_fpsr": 0,
+        "requested_sr_bits_not_present": 0
+      },
+      {
+        "actual_fpcr": 4194304,
+        "actual_fpsr": 1,
+        "requested_cr_bits_not_present": 0,
+        "requested_fpcr": 4194304,
+        "requested_fpsr": 1,
+        "requested_sr_bits_not_present": 0
+      },
+      {
+        "actual_fpcr": 8388608,
+        "actual_fpsr": 159,
+        "requested_cr_bits_not_present": 0,
+        "requested_fpcr": 8388608,
+        "requested_fpsr": 159,
+        "requested_sr_bits_not_present": 0
+      },
+      {
+        "actual_fpcr": 12582912,
+        "actual_fpsr": 134217744,
+        "requested_cr_bits_not_present": 0,
+        "requested_fpcr": 12582912,
+        "requested_fpsr": 134217744,
+        "requested_sr_bits_not_present": 0
+      },
+      {
+        "actual_fpcr": 16777216,
+        "actual_fpsr": 19,
+        "requested_cr_bits_not_present": 0,
+        "requested_fpcr": 16777216,
+        "requested_fpsr": 19,
+        "requested_sr_bits_not_present": 0
+      },
+      {
+        "actual_fpcr": 37748736,
+        "actual_fpsr": 134217730,
+        "requested_cr_bits_not_present": 0,
+        "requested_fpcr": 37748736,
+        "requested_fpsr": 134217730,
+        "requested_sr_bits_not_present": 0
+      },
+      {
+        "actual_fpcr": 29368064,
+        "actual_fpsr": 159,
+        "requested_cr_bits_not_present": 0,
+        "requested_fpcr": 29368064,
+        "requested_fpsr": 159,
+        "requested_sr_bits_not_present": 0
+      },
+      {
+        "actual_fpcr": 8429315,
+        "actual_fpsr": 134217887,
+        "requested_cr_bits_not_present": 0,
+        "requested_fpcr": 8429315,
+        "requested_fpsr": 134217887,
+        "requested_sr_bits_not_present": 0
+      }
+    ],
+    "exact_whole_object_linked_loaded_span": 1,
+    "finite_overflow_to_inf": 72,
+    "mac_code_max_nonwritable_rows": 2,
+    "negative_zero_results": 8,
+    "nonfinite_refusals": 3584,
+    "requested_modes": 8,
+    "subnormal_results": 552,
+    "unique_input_pairs": 1154,
+    "native_invocations": 1,
+    "terminal_exit": 0,
+    "observer_executable_sha256": "c1fc20698e3ead2b5708646c2f9845e08c4a880546011a2a186c2ea0d70a5144",
+    "private_artifacts_rehashed": 20,
+    "command_records": 3,
+    "private_digest_ids": {
+      "raw": "28631e97ac343d1afbe873eb9bde9d336022308e5833aea0872f4a917c3e0795",
+      "summary": "32a34a581164311a251f5f16ffcd7320ebbcd3d2daaab5d93cd860aceb2b0782",
+      "independent_readback": "05d808abf1588625e57d5a99ec8ec0374bf0960de7ce7a4a74013586521ee7e4"
+    }
+  },
+  "actual_android": {
+    "actual_D8_D15_low64_checks": 9232,
+    "actual_FPCR_FPSR_before_after_rows_equal": 9232,
+    "actual_calls": 9232,
+    "actual_integer_nonvolatile_SP_LR_X18_checks": 9232,
+    "actual_observer_entry_FPCR_FPSR_restore_checks": 9232,
+    "actual_text_RX_mapping_rows": 2,
+    "all_actual_integer_oracle_bits_equal": true,
+    "effective_distinct_modes": 8,
+    "effective_modes": [
+      {
+        "actual_fpcr": 0,
+        "actual_fpsr": 0,
+        "requested_cr_bits_not_present": 0,
+        "requested_fpcr": 0,
+        "requested_fpsr": 0,
+        "requested_sr_bits_not_present": 0
+      },
+      {
+        "actual_fpcr": 4194304,
+        "actual_fpsr": 1,
+        "requested_cr_bits_not_present": 0,
+        "requested_fpcr": 4194304,
+        "requested_fpsr": 1,
+        "requested_sr_bits_not_present": 0
+      },
+      {
+        "actual_fpcr": 8388608,
+        "actual_fpsr": 159,
+        "requested_cr_bits_not_present": 0,
+        "requested_fpcr": 8388608,
+        "requested_fpsr": 159,
+        "requested_sr_bits_not_present": 0
+      },
+      {
+        "actual_fpcr": 12582912,
+        "actual_fpsr": 134217744,
+        "requested_cr_bits_not_present": 0,
+        "requested_fpcr": 12582912,
+        "requested_fpsr": 134217744,
+        "requested_sr_bits_not_present": 0
+      },
+      {
+        "actual_fpcr": 16777216,
+        "actual_fpsr": 19,
+        "requested_cr_bits_not_present": 0,
+        "requested_fpcr": 16777216,
+        "requested_fpsr": 19,
+        "requested_sr_bits_not_present": 0
+      },
+      {
+        "actual_fpcr": 37748736,
+        "actual_fpsr": 134217730,
+        "requested_cr_bits_not_present": 0,
+        "requested_fpcr": 37748736,
+        "requested_fpsr": 134217730,
+        "requested_sr_bits_not_present": 0
+      },
+      {
+        "actual_fpcr": 29368064,
+        "actual_fpsr": 159,
+        "requested_cr_bits_not_present": 0,
+        "requested_fpcr": 29368064,
+        "requested_fpsr": 159,
+        "requested_sr_bits_not_present": 0
+      },
+      {
+        "actual_fpcr": 8429315,
+        "actual_fpsr": 134217887,
+        "requested_cr_bits_not_present": 0,
+        "requested_fpcr": 8429315,
+        "requested_fpsr": 134217887,
+        "requested_sr_bits_not_present": 0
+      }
+    ],
+    "exact_whole_object_linked_loaded_span": 1,
+    "finite_overflow_to_inf": 72,
+    "mac_code_max_nonwritable_rows": null,
+    "negative_zero_results": 8,
+    "nonfinite_refusals": 3584,
+    "requested_modes": 8,
+    "subnormal_results": 552,
+    "unique_input_pairs": 1154,
+    "native_invocations": 1,
+    "terminal_exit": 0,
+    "observer_executable_sha256": "f6afbc6fb2f1450f5ca799416a330d6549e914655984c60f933575cafeb918d6",
+    "private_artifacts_rehashed": 63,
+    "command_records": 23,
+    "private_identity_redaction_streams": 20,
+    "owned_target_cleanup_confirmed": true,
+    "private_digest_ids": {
+      "raw": "4219f43498e0a7baa0427dfd562c9abf9e89a2ab652bdc8e8fb6ed6888bfcd8b",
+      "summary": "cce59862eff1641ea477a54b3b1ad730bf5d891e2981b46ffbeb248cb6949d01",
+      "independent_readback": "d52775551d0ce966564ed1ee867d8624facd392a96b38e72c197719dd3004bca",
+      "operator_link_only_summary": "5b360e5b082884dc4e95c2b7d27bb872392c8a91a33a749ac3b0154855656918"
+    }
+  },
+  "android_operator_link": {
+    "toolchain": "existing Android NDK clang/LLD 19 on macOS arm64",
+    "actual_android_invocations": 0,
+    "operator_link_pass": true,
+    "original_map_parser_controls_native_mac": 24,
+    "case_sha256": "6895dc3ef08ef736d3f39962eff148ec1d63482c2c2a082364f4e83114e78418",
+    "mode_sha256": "bd06de023c32fa31a325421766a1311f5290e7524d1302c562b5d7b145cb422b"
+  },
+  "combined": {
+    "actual_native_calls": 18464,
+    "unique_input_pairs_per_target": 1154,
+    "requested_and_effective_modes_per_target": 8,
+    "all_requested_control_and_status_bits_read_back_on_both": true,
+    "actual_FPCR_FPSR_before_after_rows": 18464,
+    "observer_prior_FPCR_FPSR_restore_checks": 18464,
+    "actual_integer_nonvolatile_SP_LR_X18_rows": 18464,
+    "actual_D8_D15_low64_rows": 18464,
+    "actual_nonfinite_refusals": 7168,
+    "actual_finite_overflow_to_infinity": 144,
+    "actual_subnormal_results": 1104,
+    "actual_negative_zero_results": 16,
+    "code_RX_mapping_rows": 4,
+    "complete_loaded_function_spans": 2
+  },
+  "limitations": {
+    "ordinary_typed_Core_accepted": false,
+    "standard_native_f64_ABI": false,
+    "generic_FP_or_SIMD_profile": false,
+    "all_FP_instructions_or_special_cases_qualified": false,
+    "whole_ISA_ABI_safety_proved": false,
+    "model_assumes_valid_access_and_stable_effective_environment": true,
+    "unmasked_trap_model_not_generalized": true,
+    "private_raw_evidence_public": false,
+    "production_installation": false,
+    "performance_benchmark": false
+  }
+}

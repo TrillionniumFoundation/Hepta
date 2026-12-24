@@ -1,0 +1,21 @@
+# Physical ARM64 direct-call module evidence (2026-12-24)
+
+This evidence-only snapshot is derived from exact [Hepta source a68397298189d5a0c7cf035c765530e40fb2bd34](https://github.com/TrillionniumFoundation/Hepta/tree/a68397298189d5a0c7cf035c765530e40fb2bd34), tree `f82ff829d7ae368b09075576ebb6c29507707630`, [draft #1400](https://github.com/TrillionniumFoundation/Hepta/pull/1400). No source, generic target catalog, production adoption, installed runtime, or native selfhost behavior changes here. Its separate supplied-object proof covered twenty SMT obligations per complete Mach-O/ELF object (eight SAT caller preconditions and thirty-two UNSAT counterexample obligations across both). Actual physical linking/loading/running is a distinct finite observation.
+
+The four exported source functions use fixed same-section direct BL calls with forward and backward displacements. Complete original 424-byte text ranges alpha [0,132), beta [132,208), gamma [208,312), zeta [312,424) were linked together from each one original object, not split or re-emitted. Exact static BL offsets/targets 44→208, 72→132, 252→132, 364→0. The same independent arithmetic case corpus (289 per export, 1,156 total) was used on both actual target platforms.
+
+| Actual target | Native calls/results | Integer ABI records | Complete original→linked→loaded extents | Pre/post mappings |
+|---|---:|---:|---:|---:|
+| macOS arm64 | 1,156 | 1,156 | 4 | 8 |
+| Android arm64-v8a physical device | 1,156 | 1,156 | 4 | 8 |
+| Total | 2,312 | 2,312 | 8 | 16 |
+
+Each target completed one actual native invocation using the same independent, previously reviewed observer sources, adapted only via the new fixture table and (Android) its exact workload denominator assertion. On both targets all original/linked/loaded full symbol spans matched; both linked and loaded relative symbol starts preserved all direct BL destinations. Observations include correct X0, aligned restored SP, X18 preservation, X19–X29 canaries (including FP), and normal nested returns. Actual X30/LR value was **not** independently recorded by this observer; exact recursive LR restoration is separately modeled in the supplied-object proof. No FP/SIMD, unwind/SEH, complete ABI/ISA, whole-program safety, accelerator, native selfhost, installed release or general application claim follows.
+
+Mac observed eight current RX ranges with nonwritable maximum protection and same mapping identities before/after. The first Mac attempt stopped before native calls because the system Python lacked the original bounded capture primitive; a pre-existing Python 3.14 runtime was used without weakening the capture guard. The successful run completed one invocation only.
+
+Android observer linking occurred separately on an operator host with the original 24 mapping-parser controls; no target call or Android execution on that host. The exact original ELF object, source/proofs, case table and linked observer were transferred over the already configured authenticated LAN route. The unique authorized Android ARM64 target ran the disposable observer once; full device executable identity before/after and device binding remained consistent, and only the owned temporary file/directory was removed. All eight actual mapping ranges were private RX and unchanged before/after. No application/UI/account/settings/deployment changes were performed.
+
+Both native terminal records were complete and durable, exit zero. Independent persisted-file readback rehashed 18 Mac artifacts and 57 Android artifacts, recomputed all raw functional/ABI rows, checked each complete object and linked symbol span and confirmed actual loaded relative offsets. The [JSON summary](OBSERVATIONS.json) contains sanitized exact digest identifiers for the privately retained receipts and binary/log bytes; these are **not** SHA-256s of public artifacts or public custody of those raw files. No private host IDs, paths, addresses, serials, build fingerprints or device/account identities are published.
+
+This closes the finite physical direct-internal-call fixture on two actual ARM64 targets only. Broader call graphs, CFG, resources, FFI/imports, private symbols, linked-image formal verification, installed catalog/native helper owners, ARM64 selfhost, Android JNI/Bionic/APK/app execution, and full release qualification remain distinct blockers.

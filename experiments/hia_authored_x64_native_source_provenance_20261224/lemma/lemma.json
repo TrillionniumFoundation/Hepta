@@ -1,0 +1,61 @@
+{
+  "queries": {
+    "canonical_all_spans_bounded": {
+      "model": null,
+      "query_sha256": "036cebaf35e2cb8163ca6a47e80b2be2ceaeb0e4cf7f3ec8e12aee87069bc2fd",
+      "result": "unsat"
+    },
+    "canonical_lexical_subspans": {
+      "model": null,
+      "query_sha256": "f12d1cbffa97883bd1991fb1d451c2d015e573da8523de9326789094c157bac4",
+      "result": "unsat"
+    },
+    "canonical_one_byte_params": {
+      "model": null,
+      "query_sha256": "f3c07b7d18432fb8a85c33b95a48470c86fa6a1e1c7a5a1a89fbec100ec0e951",
+      "result": "unsat"
+    },
+    "event_end_roundtrip": {
+      "model": null,
+      "query_sha256": "0a4608c08b641e7c0b9b25496e706f0a87eb1095513bd3f99b4843766096b4c3",
+      "result": "unsat"
+    },
+    "event_id_roundtrip": {
+      "model": null,
+      "query_sha256": "2b3526ef6a8b108da01944b47070ee8275651fe7514b9a4668cad7bded1963a1",
+      "result": "unsat"
+    },
+    "event_kind_roundtrip": {
+      "model": null,
+      "query_sha256": "152dfe50e872de9762899a297111a3b4034eb9761458e6a26e68f7c97b152306",
+      "result": "unsat"
+    },
+    "event_start_roundtrip": {
+      "model": null,
+      "query_sha256": "86cb563d4808933ec4a7ea97b16a0e50e4b4ec06bd0f919af91edc16f1ad9d56",
+      "result": "unsat"
+    },
+    "mutation_decimal_end_includes_separator": {
+      "model": "[kind = 2, id = 3, offset = 0]",
+      "query_sha256": "422af9bdf29a0efa3048ee567c2a4bcb0bb803b65d5a4677e1e5b6662cab0eb9",
+      "result": "sat"
+    },
+    "mutation_event_end_wrong_shift": {
+      "model": "[kind = 3, id = 5, offset = 337]",
+      "query_sha256": "1a757e9296d7f3ad3c46453936fefdff31992575ba354184b17e3532fb2cf6c0",
+      "result": "sat"
+    },
+    "mutation_undynamic_outer": {
+      "model": "[digits = 1]",
+      "query_sha256": "88b7588e350169bb0c2eb56420f749d7fdc376cd178b331505f64a3233faab39",
+      "result": "sat"
+    },
+    "nonzero_and_nonrefusal": {
+      "model": null,
+      "query_sha256": "e4b482faac8c65016cd560ff90d73f5e39d671d1295ddeef2b3809baeef066ba",
+      "result": "unsat"
+    }
+  },
+  "scope": "event wire packing and bounded canonical span arithmetic only; not full machine or source admission proof",
+  "solver": "4.15.4"
+}
