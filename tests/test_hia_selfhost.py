@@ -880,14 +880,15 @@ def disguised(x:u64) -> u64:
             return index
 
         with _PhaseArchivePool() as archives, ThreadPoolExecutor(max_workers=1) as submitter:
-            first = archives.submit(seal, 0)
+            receipts = [{}, {}, {}]
+            first = archives.submit(seal, 0, archive_receipt=receipts[0])
             self.assertTrue(started[0].wait(5))
-            second = archives.submit(seal, 1)
+            second = archives.submit(seal, 1, archive_receipt=receipts[1])
             attempted, accepted = Event(), Event()
 
             def third():
                 attempted.set()
-                result = archives.submit(seal, 2)
+                result = archives.submit(seal, 2, archive_receipt=receipts[2])
                 accepted.set()
                 return result
 
@@ -895,6 +896,7 @@ def disguised(x:u64) -> u64:
             try:
                 self.assertTrue(attempted.wait(5))
                 self.assertFalse(accepted.wait(.05))
+                self.assertNotIn("archive_slot_acquired_monotonic_ns", receipts[2])
                 self.assertFalse(started[1].is_set())
                 release[0].set()
                 self.assertTrue(accepted.wait(5))
@@ -907,6 +909,8 @@ def disguised(x:u64) -> u64:
             self.assertEqual([future.future.result(timeout=5) for future in (first, second, third_result)],
                              [0, 1, 2])
         self.assertEqual(len(threads), 1)
+        stamps = [r["archive_slot_acquired_monotonic_ns"] for r in receipts]
+        self.assertEqual(stamps, sorted(stamps))
 
     def test_unsealed_phase_stays_pending_until_archive_completion(self):
         from concurrent.futures import Future, ThreadPoolExecutor

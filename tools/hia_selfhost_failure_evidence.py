@@ -204,7 +204,17 @@ def cold_failure_evidence(output, result, *, destination=None):
                            "recorded_worker": _fields(process, (
                                "schema", "family", "compiler_label", "returncode", "worker_pid",
                                "started_monotonic_ns", "completed_monotonic_ns", "wall_elapsed_ns",
-                               "archive_completed_monotonic_ns", "report_sha256"))})
+                               "archive_requested_monotonic_ns", "archive_slot_acquired_monotonic_ns",
+                               "archive_started_monotonic_ns", "archive_completed_monotonic_ns",
+                               "report_sha256")),
+                           "native_transport_profile": _fields(
+                               process.get("native_transport_profile") if isinstance(process, dict)
+                                   and isinstance(process.get("native_transport_profile"), dict) else None,
+                               ("schema", "calls", "returned", "nonzero_returncode", "timeouts",
+                                "exceptions", "stdin_bytes_offered", "stdout_bytes_observed",
+                                "stderr_bytes_observed", "executable_bytes_offered", "transport_wall_ns",
+                                "child_user_ns", "child_system_ns", "all_phase_family_child_user_ns",
+                                "all_phase_family_child_system_ns"))})
     report["phase_observations"] = phases
     # Preserve small seed/generation identities before the large reference
     # payloads. The observed fixed inventory includes reference files >3 MiB.
