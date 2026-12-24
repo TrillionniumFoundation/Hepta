@@ -1,0 +1,82 @@
+{
+  "actual_proven_objects": [
+    {
+      "actual_reachable_decoder_only_caller_clobbered_x0_x9_x10_x11_x12_sp": true,
+      "actual_text_sha256": "3166588c370c587c7c36b79a7a1e6cd0351e4fe782980ab1290646143b8d2a5e",
+      "all_blocks": [
+        {
+          "actual_paths": 1,
+          "arbitrary_u64_block_parameters": 3,
+          "block": "entry",
+          "unsat_counterexample_queries": 4
+        },
+        {
+          "actual_paths": 2,
+          "arbitrary_u64_block_parameters": 3,
+          "block": "loop",
+          "unsat_counterexample_queries": 7
+        },
+        {
+          "actual_paths": 1,
+          "arbitrary_u64_block_parameters": 3,
+          "block": "body",
+          "unsat_counterexample_queries": 4
+        },
+        {
+          "actual_paths": 1,
+          "arbitrary_u64_block_parameters": 2,
+          "block": "done",
+          "unsat_counterexample_queries": 2
+        }
+      ],
+      "all_path_refinement_unsat": true,
+      "conditional_edge_parallel_slots": true,
+      "core_sha256": "3574ec7fe1a83401126d73e726aeb0c8c10cfb9e43fb9987dd0d5c5b05510942",
+      "fixed_64_byte_stack_prologue_each_return_restores": true,
+      "formal_scope": "block inductive state simulation, same finite termination/divergence as admitted source under ABI preconditions",
+      "name": "edge_swap",
+      "no_new_calls_no_lr_write": true
+    },
+    {
+      "actual_reachable_decoder_only_caller_clobbered_x0_x9_x10_x11_x12_sp": true,
+      "actual_text_sha256": "a67e69793a12390f600af8dcc5262ca09f98e4271be73a3091153cc0a99ad1b3",
+      "all_blocks": [
+        {
+          "actual_paths": 2,
+          "arbitrary_u64_block_parameters": 2,
+          "block": "entry",
+          "unsat_counterexample_queries": 6
+        },
+        {
+          "actual_paths": 1,
+          "arbitrary_u64_block_parameters": 2,
+          "block": "small",
+          "unsat_counterexample_queries": 2
+        },
+        {
+          "actual_paths": 1,
+          "arbitrary_u64_block_parameters": 2,
+          "block": "large",
+          "unsat_counterexample_queries": 2
+        },
+        {
+          "actual_paths": 1,
+          "arbitrary_u64_block_parameters": 1,
+          "block": "done",
+          "unsat_counterexample_queries": 2
+        }
+      ],
+      "all_path_refinement_unsat": true,
+      "conditional_edge_parallel_slots": true,
+      "core_sha256": "44e4e1aa68c68e61134f05466ea32f4875d5203ec349b633738d951a32b5a45f",
+      "fixed_64_byte_stack_prologue_each_return_restores": true,
+      "formal_scope": "block inductive state simulation, same finite termination/divergence as admitted source under ABI preconditions",
+      "name": "hia_cfg_diamond",
+      "no_new_calls_no_lr_write": true
+    }
+  ],
+  "all_unsat_queries": 29,
+  "mutants_executed": false,
+  "semantic_mutants_rejected_with_counterexample": 2,
+  "whole_abi_or_absolute_safety": false
+}
