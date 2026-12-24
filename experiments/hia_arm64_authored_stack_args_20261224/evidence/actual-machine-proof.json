@@ -1,0 +1,64 @@
+{
+  "actual_all_input_queries_unsat": 3,
+  "actual_semantic_mutants_sat": 2,
+  "actual_wrong_ninth_stack_arg_mutant_sat": 1,
+  "mutants_executed": false,
+  "proof_rows": [
+    {
+      "actual_exact_call_sites": [],
+      "actual_incoming_ninth_argument_from_entry_SP": true,
+      "actual_internal_ninth_argument_from_caller_SP": false,
+      "actual_text_sha256": "c04f1f756bb6aa38b8b6a362e9cfa2e3228d402300ace81f633d27bf738b3365",
+      "core_sha256": "5290a228bd1502f5b15434cec70863bb12e2b4f8eb0285def3fc6c771c5343cd",
+      "function_results": [
+        {
+          "actual_frame_peak_bytes": 160,
+          "arbitrary_u64_args": 9,
+          "function": "hia_nine_alt",
+          "ninth_stack_word_readonly": true,
+          "saved_lr_sp_and_reserved_stack_padding_preserved": true,
+          "unsat_result_counterexample": true
+        }
+      ],
+      "independent_live_160B_frames_and_caller_outgoing_area": true,
+      "name": "hia_nine_alt",
+      "no_x18_or_x19_x29_write": true
+    },
+    {
+      "actual_exact_call_sites": [
+        {
+          "arg_count": 9,
+          "outgoing_ninth_stack_word": true,
+          "site": 104,
+          "target": 544
+        }
+      ],
+      "actual_incoming_ninth_argument_from_entry_SP": true,
+      "actual_internal_ninth_argument_from_caller_SP": true,
+      "actual_text_sha256": "7e20e36b88febb694a61ae7014f4bb9a13fd711e98ab8845176bf702413afd42",
+      "core_sha256": "faa876a74cadcd9b96cbafe111cb4f7a19cbbae57162829846f2ab897b6ac73a",
+      "function_results": [
+        {
+          "actual_frame_peak_bytes": 320,
+          "arbitrary_u64_args": 9,
+          "function": "hia_call_nine_alt",
+          "ninth_stack_word_readonly": true,
+          "saved_lr_sp_and_reserved_stack_padding_preserved": true,
+          "unsat_result_counterexample": true
+        },
+        {
+          "actual_frame_peak_bytes": 160,
+          "arbitrary_u64_args": 9,
+          "function": "hia_nine_alt",
+          "ninth_stack_word_readonly": true,
+          "saved_lr_sp_and_reserved_stack_padding_preserved": true,
+          "unsat_result_counterexample": true
+        }
+      ],
+      "independent_live_160B_frames_and_caller_outgoing_area": true,
+      "name": "hia_call_nine_alt",
+      "no_x18_or_x19_x29_write": true
+    }
+  ],
+  "whole_abi_or_absolute_safety": false
+}
