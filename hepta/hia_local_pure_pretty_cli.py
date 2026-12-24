@@ -120,7 +120,9 @@ class LocalPurePrettyBinding:
     def pretty_document(self,document):
         self.check()
         try:
-            raw=_compact_graph_wire(document)
+            from .hia_local_pure_graph_cli import selected_graph_wire
+            raw=selected_graph_wire(self,document)
+            if raw is None:raw=_compact_graph_wire(document)
             canonical=self.canonical.canonicalize(raw,max_nodes=MAX_NODES,max_depth=MAX_DEPTH)
             return self.pretty._format_admitted(canonical).decode("utf-8","strict")
         finally:self.check()
