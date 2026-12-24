@@ -1,0 +1,7 @@
+{
+ "schema":"hepta.audit.native-raw-parser-fast-layout.v1",
+ "arms":["prior explicit complete finite native parser","new fast-path explicit native parser layout","GCC14.2 equivalent C++ parser","Rust1.95 equivalent safe Rust parser"],
+ "workloads":["same original canonical calibration","same frozen independent heldout"],
+ "timing":"all24 balanced four-arm order permutations,16 complete corpus repetitions per arm, two passes, process CPU, every actual descriptor checked",
+ "interpretation":"explicit hot-path branch/register scheduling change only; exact semantic parity/decoded proof, negative performance retained"
+}
