@@ -1,0 +1,150 @@
+/* Linux SysV independent caller, actual Microsoft x64 eight-word boundary.
+ * HIA object is mapped directly; assembly here is only the observer.
+ */
+.text
+.p2align 4
+.globl observe_ms
+.type observe_ms,@function
+observe_ms:
+    push %rbx
+    push %rbp
+    push %r12
+    push %r13
+    push %r14
+    push %r15
+    sub $104,%rsp
+    mov %rdi,observer_context(%rip)
+    mov %rdi,%r11
+    mov %rsp,80(%r11)
+    stmxcsr 320(%r11)
+    fnstcw 328(%r11)
+    movabs $0x6d6d6d6d6d6d6d6d,%r10
+    mov %r10,0(%rsp)
+    mov %r10,8(%rsp)
+    mov %r10,16(%rsp)
+    mov %r10,24(%rsp)
+    mov %r10,64(%rsp)
+    mov %r10,72(%rsp)
+    mov %r10,80(%rsp)
+    mov %r10,88(%rsp)
+    mov %r10,96(%rsp)
+    mov 40(%r11),%r10
+    mov %r10,32(%rsp)
+    mov 48(%r11),%r10
+    mov %r10,40(%rsp)
+    mov 56(%r11),%r10
+    mov %r10,48(%rsp)
+    mov 64(%r11),%r10
+    mov %r10,56(%rsp)
+    movabs $0x13579bdf24680001,%rbx
+    movabs $0x13579bdf24680002,%rbp
+    movabs $0x13579bdf24680003,%rdi
+    movabs $0x13579bdf24680004,%rsi
+    movabs $0x13579bdf24680005,%r12
+    movabs $0x13579bdf24680006,%r13
+    movabs $0x13579bdf24680007,%r14
+    movabs $0x13579bdf24680008,%r15
+    movdqu xmm_values+0(%rip),%xmm6
+    movdqu xmm_values+16(%rip),%xmm7
+    movdqu xmm_values+32(%rip),%xmm8
+    movdqu xmm_values+48(%rip),%xmm9
+    movdqu xmm_values+64(%rip),%xmm10
+    movdqu xmm_values+80(%rip),%xmm11
+    movdqu xmm_values+96(%rip),%xmm12
+    movdqu xmm_values+112(%rip),%xmm13
+    movdqu xmm_values+128(%rip),%xmm14
+    movdqu xmm_values+144(%rip),%xmm15
+    mov 8(%r11),%rcx
+    mov 16(%r11),%rdx
+    mov 24(%r11),%r8
+    mov 32(%r11),%r9
+    call *(%r11)
+    mov observer_context(%rip),%r11
+    mov %rax,72(%r11)
+    mov %rsp,88(%r11)
+    cmp 80(%r11),%rsp
+    jne 9f
+    mov %rbx,96(%r11)
+    mov %rbp,104(%r11)
+    mov %rdi,112(%r11)
+    mov %rsi,120(%r11)
+    mov %r12,128(%r11)
+    mov %r13,136(%r11)
+    mov %r14,144(%r11)
+    mov %r15,152(%r11)
+    movdqu %xmm6,160(%r11)
+    movdqu %xmm7,176(%r11)
+    movdqu %xmm8,192(%r11)
+    movdqu %xmm9,208(%r11)
+    movdqu %xmm10,224(%r11)
+    movdqu %xmm11,240(%r11)
+    movdqu %xmm12,256(%r11)
+    movdqu %xmm13,272(%r11)
+    movdqu %xmm14,288(%r11)
+    movdqu %xmm15,304(%r11)
+    stmxcsr 324(%r11)
+    fnstcw 330(%r11)
+    pushfq
+    pop %r10
+    mov %r10,336(%r11)
+    cld
+    movabs $0x6d6d6d6d6d6d6d6d,%r10
+    cmp %r10,0(%rsp)
+    jne 9f
+    cmp %r10,8(%rsp)
+    jne 9f
+    cmp %r10,16(%rsp)
+    jne 9f
+    cmp %r10,24(%rsp)
+    jne 9f
+    cmp %r10,64(%rsp)
+    jne 9f
+    cmp %r10,72(%rsp)
+    jne 9f
+    cmp %r10,80(%rsp)
+    jne 9f
+    cmp %r10,88(%rsp)
+    jne 9f
+    cmp %r10,96(%rsp)
+    jne 9f
+    mov 40(%r11),%r10
+    cmp %r10,32(%rsp)
+    jne 9f
+    mov 48(%r11),%r10
+    cmp %r10,40(%rsp)
+    jne 9f
+    mov 56(%r11),%r10
+    cmp %r10,48(%rsp)
+    jne 9f
+    mov 64(%r11),%r10
+    cmp %r10,56(%rsp)
+    jne 9f
+    movq $1,344(%r11)
+    add $104,%rsp
+    pop %r15
+    pop %r14
+    pop %r13
+    pop %r12
+    pop %rbp
+    pop %rbx
+    ret
+9:  ud2
+.size observe_ms,.-observe_ms
+.section .rodata
+.p2align 4
+xmm_values:
+    .quad 0x1234567800000006,0x89abcdef00000006
+    .quad 0x1234567800000007,0x89abcdef00000007
+    .quad 0x1234567800000008,0x89abcdef00000008
+    .quad 0x1234567800000009,0x89abcdef00000009
+    .quad 0x123456780000000a,0x89abcdef0000000a
+    .quad 0x123456780000000b,0x89abcdef0000000b
+    .quad 0x123456780000000c,0x89abcdef0000000c
+    .quad 0x123456780000000d,0x89abcdef0000000d
+    .quad 0x123456780000000e,0x89abcdef0000000e
+    .quad 0x123456780000000f,0x89abcdef0000000f
+.bss
+.p2align 3
+observer_context:
+    .quad 0
+.section .note.GNU-stack,"",@progbits
