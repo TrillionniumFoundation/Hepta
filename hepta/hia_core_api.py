@@ -608,3 +608,15 @@ def validate_x64_constant_division_object(source, object_bytes, *, timeout_ms=15
     """Independent supplied-byte full-uint64 constant-divide proof."""
     from .hia_x64_constant_division_validation import validate_constant_division_object as validate
     return validate(source, object_bytes, timeout_ms=timeout_ms)
+
+
+def build_x64_constant_division_v2_object(program, output, *, machine_plan, timeout_ms=15000):
+    """Explicit separate v2 power-shift/add-back constant division plan."""
+    from .hia_x64_constant_division_v2_plan import build_verified_constant_division_v2_object as build
+    return build(program, output, machine_plan=machine_plan, timeout_ms=timeout_ms)
+
+
+def validate_x64_constant_division_v2_object(source, object_bytes, *, timeout_ms=15000):
+    """Independent supplied-byte proof; the original v1 profile remains closed."""
+    from .hia_x64_constant_division_v2_validation import validate_constant_division_v2_object as validate
+    return validate(source, object_bytes, timeout_ms=timeout_ms)
