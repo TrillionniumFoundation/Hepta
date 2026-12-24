@@ -1,0 +1,28 @@
+--- original/hia_selfhost_keyword_child.py
++++ candidate/hia_selfhost_keyword_child.py
+@@ -43,7 +43,10 @@
+         raise ValueError("fixture exceeds unchanged public buffer bounds")
+     s=ctypes.create_string_buffer(source,max(1,len(source)))
+     o=ctypes.create_string_buffer(bytes([0xa5])*capacity,max(1,capacity))
+-    w=ctypes.create_string_buffer(bytes([fill])*workspace_size,workspace_size)
++    if type(fill) is int and fill==0 and type(workspace_size) is int:
++        w=ctypes.create_string_buffer(workspace_size)
++    else:
++        w=ctypes.create_string_buffer(bytes([fill])*workspace_size,workspace_size)
+     ranges=[(ctypes.addressof(s),len(source)),(ctypes.addressof(o),capacity),(ctypes.addressof(w),workspace_size)]
+     disjoint=all(a+n<=b or b+m<=a or n==0 or m==0
+                  for i,(a,n) in enumerate(ranges) for b,m in ranges[i+1:])
+@@ -80,10 +83,10 @@
+         "table_after_sha256":digest(after[TABLE_START:TABLE_END]),
+         "table_hex":after[TABLE_START:TABLE_END].hex() if include_table_hex else None,
+         "table_preserved_by_entry":observed_table==after[TABLE_START:TABLE_END],
+-        "workspace_outside_table_unchanged":before_w[:TABLE_START]==after[:TABLE_START]
+-              and before_w[TABLE_END:]==after[TABLE_END:],
++        "workspace_outside_table_unchanged":after.startswith(before_w[:TABLE_START])
++              and after.endswith(before_w[TABLE_END:]),
+         "three_buffers_allocated_disjoint":True,"native_elapsed_ns":elapsed,
+-        "source_bytes":len(source),"output_capacity_bytes":capacity,"workspace_bytes":workspace_size,"workspace_after_required_span_unchanged":before_w[LIMIT:]==after[LIMIT:],
++        "source_bytes":len(source),"output_capacity_bytes":capacity,"workspace_bytes":workspace_size,"workspace_after_required_span_unchanged":after.endswith(before_w[LIMIT:]),
+     }
+ 
+ 
