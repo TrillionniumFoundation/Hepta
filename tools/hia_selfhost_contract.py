@@ -1216,6 +1216,8 @@ SOURCE_FILES = (
     'tools/macos_arm64_scalar_observer.S',
     'docs/HIA_DIRECT_ARM64_SCALAR.md',
     'tests/test_hia_aarch64_main.py',
+    'tests/test_hia_aarch64_word_memory.py',
+    'tools/qualify_hia_aarch64_ndu_word_object.py',
     'tests/fixtures/hia_aarch64_main_encoding.json',
     'tests/fixtures/hia_aarch64_plan_baseline.json',
     'tools/hia_aarch64_main_fixtures.py',

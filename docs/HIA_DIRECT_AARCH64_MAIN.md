@@ -1,11 +1,11 @@
 # Hosted direct AArch64 main Core profile
 
 The explicit `aarch64-direct` backend accepts reverified primitive Core
-v1 through v8 and directly writes A64 instructions and Linux ELF64 objects.
+v1 through v9 and directly writes A64 instructions and Linux ELF64 objects.
 It supports scalar functions, typed control flow, calls, byte ownership,
 borrowed bytes, recursive chains and returned loans within the current
 checker's admitted domain. Structured/nominal input must be lowered by its
-separate owner before this profile; Core v9 remains excluded. Optional layout
+separate owner before this profile. Explicit v9 adds fixed-width little- and big-endian word memory. Optional layout
 choices use the independent AArch64 plan described below.
 
 This is a hosted Python producer. Object construction invokes no LLVM,
@@ -33,7 +33,7 @@ The hosted CLI and Core API also expose the two existing narrower routes:
 
 | Explicit backend | Target | Current input domain | Object |
 | --- | --- | --- | --- |
-| `aarch64-direct` | `aarch64-unknown-linux-gnu` | Primitive v1-v8, admitted scalar/control/resource operations | ELF64 |
+| `aarch64-direct` | `aarch64-unknown-linux-gnu` | Primitive v1-v9, admitted scalar/control/resource and fixed-width word operations | ELF64 |
 | `macos-arm64-scalar-object-hosted` | `arm64-apple-macos13` | Primitive v8, one function/block, u8/u32/u64, at most six parameters, const/wrapping add/sub/mul | Mach-O |
 | `android-arm64-scalar-object-hosted` | `aarch64-linux-android` | Same bounded scalar input as the Mac route | ELF64 |
 
@@ -71,7 +71,7 @@ linker/loader correctness or final executed machine bytes.
 
 The Linux instruction encoder, Core lowerer and borrowed-byte boundary derive
 from this repository at `589b7f63c4d0942660a85b42ebb1c3e651b4519b`.
-The port removes that branch's Core-v9 word-memory path and absent loaded-source/
+The historical port removed that branch's Core-v9 word-memory path and absent loaded-source/
 input-execution framework. It supplies an explicit new hosted reference profile;
 no stubs pretend to restore the stronger branch-specific framework.
 
@@ -83,7 +83,7 @@ features. Repository licensing is unchanged.
 
 ## Independent finite qualification
 
-The source gate checks all eight schema selections, direct object/public API/CLI
+The source gate checks all nine schema selections, direct object/public API/CLI
 behavior, immutable publication, the x86 default, explicit borrowed export
 selection, and a fresh process that forbids LLVM/x64 imports and any external
 process launch during object construction.
@@ -184,3 +184,34 @@ and expected traces remain in force. `--execution native` still requires an
 actual Linux AArch64 host; default QEMU evidence remains emulation only.
 Neither result qualifies macOS/Android installation, restart, upgrade or
 rollback, and no prior platform observation is inherited.
+
+## Explicit primitive v9 direct word memory
+
+The four original v9 operations use the same checked live loan contract.
+The emitter compares unsigned full 64-bit offset to length, then compares
+length minus offset to eight. Both branch-to-trap checks precede pointer
+formation. A successful load/store is a single A64 LDR/STR X-register word;
+BE uses REV X-register, LE does not. For the existing little-endian Linux
+LP64 target, unaligned ordinary Normal user memory is supported; device
+memory, arbitrary foreign pointers, direct memory-mapped hardware and
+concurrently modified buffers are outside this contract. A bounds-refused
+store has no payload write. Existing imports, frame/text/object limits,
+non-v9 opcode verification, object-only publication and default x64 route
+are unchanged.
+
+The new source gate decodes the exact ELF symbol ranges, frame operand slots,
+unsigned branch conditions/destinations and word payload instructions, and
+checks legal wrong-branch/size/base/endian controls. Pinned Z3 proves the
+full input guard equals the 65-bit nonwrapping range relation and the eight
+byte reversal mapping; this is a local word-access model, not a full ISA,
+whole-language or general memory-liveness proof.
+
+```sh
+python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_word_memory
+```
+
+The exact published split NDU owner source (201 functions, 2084 blocks,
+11323 operations) now emits an AArch64 Linux ET_REL with all 638 word-access
+windows independently decoded (319 LE loads, 250 LE stores, 69 BE stores).
+This does not establish a target linker/loader or physical ARM64 execution,
+NDU runtime adoption, Android/Bionic equivalence or macOS support.
