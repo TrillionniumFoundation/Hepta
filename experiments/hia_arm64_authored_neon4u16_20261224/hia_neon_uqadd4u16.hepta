@@ -1,0 +1,58 @@
+hia-asm.v1 hepta.hia.program.v8 hia_neon_uqadd4u16_core
+exports(hia_neon_uqadd4u16)
+fn hia_neon_uqadd4u16(a:u64,b:u64) -> (u64) effects(trap) entry(entry)
+block entry(a:u64,b:u64)
+  limit:u32 = const() {"value":65535}
+  alane0:u16 = int.cast(a) {"mode":"wrap"}
+  blane0:u16 = int.cast(b) {"mode":"wrap"}
+  aw0:u32 = int.cast(alane0) {"mode":"wrap"}
+  bw0:u32 = int.cast(blane0) {"mode":"wrap"}
+  sum0:u32 = int.add.wrap(aw0,bw0)
+  overflow0:bool = compare.lt(limit,sum0)
+  clamp0:u32 = select(overflow0,limit,sum0)
+  lane0:u16 = int.cast(clamp0) {"mode":"wrap"}
+  wide0:u64 = int.cast(lane0) {"mode":"wrap"}
+  k1:u64 = const() {"value":16}
+  ashift1:u64 = int.shr.checked(a,k1)
+  alane1:u16 = int.cast(ashift1) {"mode":"wrap"}
+  bshift1:u64 = int.shr.checked(b,k1)
+  blane1:u16 = int.cast(bshift1) {"mode":"wrap"}
+  aw1:u32 = int.cast(alane1) {"mode":"wrap"}
+  bw1:u32 = int.cast(blane1) {"mode":"wrap"}
+  sum1:u32 = int.add.wrap(aw1,bw1)
+  overflow1:bool = compare.lt(limit,sum1)
+  clamp1:u32 = select(overflow1,limit,sum1)
+  lane1:u16 = int.cast(clamp1) {"mode":"wrap"}
+  wide1:u64 = int.cast(lane1) {"mode":"wrap"}
+  packed1:u64 = int.shl.checked(wide1,k1)
+  k2:u64 = const() {"value":32}
+  ashift2:u64 = int.shr.checked(a,k2)
+  alane2:u16 = int.cast(ashift2) {"mode":"wrap"}
+  bshift2:u64 = int.shr.checked(b,k2)
+  blane2:u16 = int.cast(bshift2) {"mode":"wrap"}
+  aw2:u32 = int.cast(alane2) {"mode":"wrap"}
+  bw2:u32 = int.cast(blane2) {"mode":"wrap"}
+  sum2:u32 = int.add.wrap(aw2,bw2)
+  overflow2:bool = compare.lt(limit,sum2)
+  clamp2:u32 = select(overflow2,limit,sum2)
+  lane2:u16 = int.cast(clamp2) {"mode":"wrap"}
+  wide2:u64 = int.cast(lane2) {"mode":"wrap"}
+  packed2:u64 = int.shl.checked(wide2,k2)
+  k3:u64 = const() {"value":48}
+  ashift3:u64 = int.shr.checked(a,k3)
+  alane3:u16 = int.cast(ashift3) {"mode":"wrap"}
+  bshift3:u64 = int.shr.checked(b,k3)
+  blane3:u16 = int.cast(bshift3) {"mode":"wrap"}
+  aw3:u32 = int.cast(alane3) {"mode":"wrap"}
+  bw3:u32 = int.cast(blane3) {"mode":"wrap"}
+  sum3:u32 = int.add.wrap(aw3,bw3)
+  overflow3:bool = compare.lt(limit,sum3)
+  clamp3:u32 = select(overflow3,limit,sum3)
+  lane3:u16 = int.cast(clamp3) {"mode":"wrap"}
+  wide3:u64 = int.cast(lane3) {"mode":"wrap"}
+  packed3:u64 = int.shl.checked(wide3,k3)
+  p01:u64 = bit.or(wide0,packed1)
+  p012:u64 = bit.or(p01,packed2)
+  r:u64 = bit.or(p012,packed3)
+  ret(r)
+end

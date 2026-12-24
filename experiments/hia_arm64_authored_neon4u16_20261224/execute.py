@@ -1,0 +1,49 @@
+"""Actual 4×u16 MUL/UQADD: exact prior raw-u64 and FP-mode observer unchanged."""
+import argparse,hashlib,json,os,platform,shutil,subprocess,sys
+from pathlib import Path
+HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[1];sys.path.insert(0,str(ROOT));sys.path.insert(0,str(HERE.parent/'hia_aarch64_stock_pure_cfg_20261224'));sys.path.insert(0,str(HERE))
+from qualify import caprun
+from profile import fixtures,saturated
+from prove import prove
+from tools.qualify_hia_macos_arm64_scalar import _fixture_include
+from tools.qualify_hia_android_arm64_scalar import elf_function,validate_android_observer
+sha=lambda b:hashlib.sha256(b).hexdigest();PIN={'aarch64-linux-gnu-ld':'bdb57a3334f460af5921b65de134f128642325a2087ff716dafd0adbfcc0778a','aarch64-linux-gnu-gcc-14':'fb743ca27a77466c91da66047eec879a615993feaabd860aaf3750e7b222b131','qemu-aarch64':'73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943'};OBJECT={'hia_neon_mul4u16':'9a571f1ee04b38440e9ebdebde4c7b67c908fd7c936364686c50cd894271a0c7','hia_neon_uqadd4u16':'475b8e5f7e941cc1ff8a65378fcbe312af59c424ade47fab8702548237736b52'};MODES=((0,0),(0x400000,0x1f),(0x800000,0x8000000),(0xc00000,0x800009f))
+def validate(output,work,texts):
+    stock,neon=output.split('neon_begin\n',1);obs=validate_android_observer(stock,work,texts);assert obs.pop('android_integer_abi_observed');obs['linux_aarch64_integer_abi_observed']=True;expected=[(f['operation'],c) for f in work for c in f['cases']];assert len(expected)==192 and obs['cases']==192
+    rows=set();maps={};loaded={};terminal=0;effective={};actual_sat=0;actual_sat_clear=0
+    for l in neon.splitlines():
+        v=l.split();k=v[0]
+        if k=='mapping':
+            assert len(v)==8;j=int(v[1]);phase=v[2];address,size,lo,hi=map(lambda x:int(x,16),v[3:7]);assert 0<=j<2 and phase in ('before','after') and (j,phase) not in maps and size==len(texts[j]) and lo<=address<address+size<=hi and v[7]=='r-xp';maps[j,phase]=(address,size,lo,hi,v[7])
+        elif k=='text':
+            assert len(v)==4;j=int(v[1]);phase=v[2];assert (j,phase) not in loaded and bytes.fromhex(v[3])==texts[j];loaded[j,phase]=v[3]
+        elif k=='neon_case':
+            assert len(v)==19;i,m=int(v[1]),int(v[2]);assert 0<=i<192 and 0<=m<4 and (i,m) not in rows;rows.add((i,m));n=list(map(lambda x:int(x,16),v[3:]));result,bc,ac,bs,ast,oc,rc,osr,rs,sp0,sp1,x0,x1,lr,gpr,fpr=n;op,c=expected[i];assert result==c['expected'] and bc==ac and bs==ast and oc==rc and osr==rs and sp0==sp1 and sp0%16==0 and x0==x1 and lr==gpr==fpr==1 and bc&0xc00000==MODES[m][0] and bs&0x0800009f==MODES[m][1] and bc&4==oc&4==0
+            effective.setdefault(m,(bc,bs));assert effective[m]==(bc,bs)
+            if op=='uqadd' and saturated(*c['arguments']):
+                actual_sat+=1
+                if not bs&(1<<27):
+                    assert not ast&(1<<27);actual_sat_clear+=1
+        elif k=='neon_terminal':assert v==['neon_terminal','768','4'];terminal+=1
+        else:raise ValueError('unexpected observer line '+l)
+    assert len(rows)==768 and len(maps)==len(loaded)==4 and terminal==1 and all(maps[i,'before']==maps[i,'after'] for i in range(2)) and actual_sat==272 and actual_sat_clear==136;return {'actual_stock_integer_observer':obs,'actual_FP_mode_calls':len(rows),'actual_FP_mode_effective':[{'mode':i,'actual_fpcr':x[0],'actual_fpsr':x[1]} for i,x in sorted(effective.items())],'actual_full_x0_LR_GPR_SP_D8D15_FPCR_FPSR':True,'actual_observer_entry_FP_environment_restored':True,'actual_FP_phase_whole_RX_ranges':len(maps),'actual_saturating_UQADD_observations':actual_sat,'actual_saturating_QC_initially_clear_and_restored_clear':actual_sat_clear,'actual_total_target_calls':len(rows)+obs['cases']}
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--tool-root',type=Path,required=True);p.add_argument('--actual',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();root=a.tool_root.resolve();actual=a.actual.resolve();out=a.out.resolve();assert platform.machine()=='x86_64' and not out.exists() and shutil.disk_usage(out.parent).free>=int(3.5*(1<<30)) and int(next(x.split()[1] for x in Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemAvailable:')))*1024>=1<<30
+    tools={k:root/'usr/bin'/k for k in PIN};assert {k:sha(v.read_bytes()) for k,v in tools.items()}==PIN
+    s=json.loads((actual/'summary.json').read_bytes());neg=json.loads((actual/'negative.json').read_bytes());assert s['actual_helper_calls']==16 and len(s['actual_refusals'])==12 and all(x['actual_no_write'] and x['status']==0xfffffffd for x in s['actual_refusals']) and len(s['actual_rows'])==2 and sum(x['actual_proof']['actual_total_UNSAT'] for x in s['actual_rows'])==103 and len(s['actual_source_admission_refusals'])==4 and neg['all_five_mutants_SAT'] and neg['actual_missing_restore_SAT'] and len(neg['actual_machine_controls'])==5 and neg['executed'] is False
+    work=fixtures();assert len(work)==2 and sum(len(f['cases']) for f in work)==192;texts=[];objs=[];identities=[]
+    for f,r in zip(work,s['actual_rows']):
+        n=f['name'];assert n==r['fixture'];obj=(actual/n/'actual.o').read_bytes();assert sha(obj)==OBJECT[n]==r['actual_object_sha256'];t=elf_function(obj,n,r['actual_text_bytes']);assert sha(t)==r['actual_text_sha256'] and t==(actual/n/'actual.text').read_bytes() and prove(f['document'],t)==r['actual_proof'];texts.append(t);objs.append(obj);identities.append({'fixture':n,'actual_object_sha256':sha(obj),'actual_text_sha256':sha(t),'actual_text_bytes':len(t)})
+    out.mkdir()
+    for f,b in zip(work,objs):(out/(f['name']+'.o')).write_bytes(b)
+    (out/'fixture.inc').write_text(_fixture_include(work,texts));names=('android_arm64_scalar_observer.c','android_arm64_scalar_observer.S','android_arm64_scalar_link.ld','hia_linux_proc_maps.h','hia_linux_proc_maps_controls.c');src={k:(ROOT/'tools'/k).read_bytes() for k in names}
+    for k,v in src.items():(out/k).write_bytes(v)
+    old=b'COUNT(targets) == 11 && COUNT(cases) == 868';new=b'COUNT(targets) == 2 && COUNT(cases) == 192';assert src[names[0]].count(old)==1;adapted=src[names[0]].replace(old,new);(out/'observer.c').write_bytes(adapted);assert src[names[1]].count(b'\n.endmacro\n')==1;(out/'gnu-observer.S').write_bytes(src[names[1]].replace(b'\n.endmacro\n',b'\n.endm\n'));fp=(HERE.parent/'hia_arm64_binary64_leaf_20261224/android_fp_observer.S').read_bytes();assert sha(fp)=='0dc8dec11093e42be4d8a1bf2a33120d3e5cc260d918bc0382f0698c21b88d77' and fp.count(b'\n.endmacro\n')==1;(out/'gnu-fp-observer.S').write_bytes(fp.replace(b'\n.endmacro\n',b'\n.endm\n'));ob=(HERE.parent/'hia_arm64_authored_neon2u32_20261224/neon_observer.c').read_bytes();assert sha(ob)=='9fd21a8de0a7c490ac59ca85d5eb9b7e7ab5b34c4bd726314ac53536c295c8e6';(out/'neon_observer.c').write_bytes(ob)
+    env=dict(os.environ,LD_LIBRARY_PATH=str(root/'usr/lib/x86_64-linux-gnu'));cross=root/'usr/aarch64-linux-gnu';base=[str(tools['aarch64-linux-gnu-gcc-14']),'--sysroot='+str(root),'-B',str(cross/'bin')+'/','-B',str(root/'usr/lib/gcc-cross/aarch64-linux-gnu/14')+'/']
+    def run(label,cmd,timeout=35):
+        q=subprocess.run(cmd,cwd=out,capture_output=True,env=env,timeout=timeout);(out/(label+'.stdout')).write_bytes(q.stdout);(out/(label+'.stderr')).write_bytes(q.stderr);assert q.returncode==0,(label,q.stderr.decode());return q.stdout
+    cc=shutil.which('cc');assert cc;run('maps-compile',[cc,'-std=c11','-O2','-Wall','-Wextra','-Werror','hia_linux_proc_maps_controls.c','-o','mapping-controls']);assert run('maps-controls',[str(out/'mapping-controls')],5)==b'HIA_PROC_MAPS_CONTROLS_PASS 24\n'
+    flags=['-ffixed-x18','-mgeneral-regs-only','-ffreestanding','-nostdinc','-fno-builtin','-fno-stack-protector','-fno-pie','-fno-asynchronous-unwind-tables','-fno-unwind-tables','-O2','-Wall','-Wextra','-Werror','-std=c11'];run('observer-c',base+flags+['-c','neon_observer.c','-o','observer-c.o']);run('observer-s',base+['-c','gnu-observer.S','-o','observer-s.o']);run('observer-fp',base+['-c','gnu-fp-observer.S','-o','observer-fp.o']);gate=HERE.parent/'hia_arm64_guest_scalar_execution_20261224/resource_gate.c';assert sha(gate.read_bytes())=='af74436a8f572939d9e047ef78ff103ca6de6f268e72586b9f9f0cb6983bffec';run('resource-gate',base+flags+['-c',str(gate),'-o','resource-gate.o'])
+    elf=out/'observer.elf';run('link',[str(tools['aarch64-linux-gnu-ld']),'-m','aarch64linux','-static','-z','noexecstack','-z','max-page-size=65536','-T','android_arm64_scalar_link.ld','observer-c.o','observer-s.o','observer-fp.o','resource-gate.o',*[f['name']+'.o' for f in work],'-o',str(elf)],45);image=elf.read_bytes();assert all(elf_function(image,f['name'],len(t),executable=True)==t for f,t in zip(work,texts));env={k:v for k,v in os.environ.items() if not k.startswith(('QEMU_','LD_'))};o,g=caprun([str(tools['qemu-aarch64']),'-cpu','max',str(elf)],out,env);obs=validate(o.decode(),work,texts);assert obs['actual_total_target_calls']==960 and elf.read_bytes()==image and all(sha((out/(f['name']+'.o')).read_bytes())==OBJECT[f['name']] for f in work)
+    data={'actual_objects':identities,'actual_generation_summary_sha256':sha((actual/'summary.json').read_bytes()),'actual_negative_summary_sha256':sha((actual/'negative.json').read_bytes()),'actual_linked_elf_sha256':sha(image),'actual_linked_elf_bytes':len(image),'actual_gate':g,'actual_original_host_guest_caps':True,'actual_observation':obs,'actual_original_object_link_loaded_equal':True,'source_observer_sha256':{k:sha(v) for k,v in src.items()},'adapted_observer_sha256':sha(adapted),'prior_exact_FP_assembly_sha256':sha(fp),'prior_exact_neon_observer_source_sha256':sha(ob),'mapping_parser_controls':24,'actual_target_code_executed':True,'physical_arm64':False,'android_or_macos_execution':False,'production':False};(out/'summary.json').write_text(json.dumps(data,indent=2,sort_keys=True)+'\n');print(json.dumps(data,sort_keys=True))
+if __name__=='__main__':main()
