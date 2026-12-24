@@ -1,0 +1,210 @@
+hia-asm.v1 hepta.hia.program.v8 native_ascii_identifier_stream
+exports(lex_start,lex_step,lex_finish,pair_start,pair_step,pair_finish)
+fn ascii_name(byte:u64,first:bool) -> (bool) effects() entry(entry)
+block entry(byte:u64,first:bool)
+  alo:u64 = const() {"value":65}
+  ahi:u64 = const() {"value":90}
+  blo:u64 = const() {"value":97}
+  bhi:u64 = const() {"value":122}
+  dc:u64 = const() {"value":95}
+  dlo:u64 = const() {"value":48}
+  dhi:u64 = const() {"value":57}
+  ag:bool = compare.ge(byte,alo)
+  al:bool = compare.le(byte,ahi)
+  bg:bool = compare.ge(byte,blo)
+  bl:bool = compare.le(byte,bhi)
+  underscore:bool = compare.eq(byte,dc)
+  dg:bool = compare.ge(byte,dlo)
+  dl:bool = compare.le(byte,dhi)
+  aa:bool = bool.and(ag,al)
+  bb:bool = bool.and(bg,bl)
+  letters:bool = bool.or(aa,bb)
+  initial:bool = bool.or(letters,underscore)
+  digits:bool = bool.and(dg,dl)
+  cont:bool = bool.or(initial,digits)
+  result:bool = select(first,initial,cont)
+  ret(result)
+end
+fn lex_start(tag:u64) -> (u64) effects() entry(entry)
+block entry(tag:u64)
+  wanted:u64 = const() {"value":21}
+  mark:u64 = const() {"value":5495895677298802688}
+  z:u64 = const() {"value":0}
+  ok:bool = compare.eq(tag,wanted)
+  result:u64 = select(ok,mark,z)
+  ret(result)
+end
+fn lex_step(tag:u64,state:u64,byte:u64) -> (u64) effects() entry(entry)
+block entry(tag:u64,state:u64,byte:u64)
+  wanted:u64 = const() {"value":21}
+  mark:u64 = const() {"value":5495895677298802688}
+  max:u64 = const() {"value":5495895677298802816}
+  zero:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  tg:bool = compare.eq(tag,wanted)
+  lo:bool = compare.ge(state,mark)
+  hi:bool = compare.lt(state,max)
+  initial:bool = compare.eq(state,mark)
+  valid:bool = call(byte,initial) {"function":"ascii_name"}
+  rangeok:bool = bool.and(lo,hi)
+  a:bool = bool.and(tg,rangeok)
+  ok:bool = bool.and(a,valid)
+  next:u64 = int.add.wrap(state,one)
+  result:u64 = select(ok,next,zero)
+  ret(result)
+end
+fn lex_finish(tag:u64,state:u64) -> (u64) effects() entry(entry)
+block entry(tag:u64,state:u64)
+  wanted:u64 = const() {"value":21}
+  mark:u64 = const() {"value":5495895677298802688}
+  max:u64 = const() {"value":5495895677298802816}
+  zero:u64 = const() {"value":0}
+  tg:bool = compare.eq(tag,wanted)
+  lo:bool = compare.gt(state,mark)
+  hi:bool = compare.le(state,max)
+  r:bool = bool.and(lo,hi)
+  ok:bool = bool.and(tg,r)
+  count:u64 = int.sub.wrap(state,mark)
+  result:u64 = select(ok,count,zero)
+  ret(result)
+end
+fn pair_shape(state:u64) -> (bool) effects() entry(entry)
+block entry(state:u64)
+  mark:u64 = const() {"value":4994773461730590720}
+  hi_mask:u64 = const() {"value":18446744073709027328}
+  lm:u64 = const() {"value":255}
+  rm:u64 = const() {"value":65280}
+  lem:u64 = const() {"value":65536}
+  rem:u64 = const() {"value":131072}
+  mm:u64 = const() {"value":262144}
+  zero:u64 = const() {"value":0}
+  ml:u64 = const() {"value":128}
+  mr:u64 = const() {"value":32768}
+  scale:u64 = const() {"value":256}
+  high:u64 = bit.and(state,hi_mask)
+  markok:bool = compare.eq(high,mark)
+  lc:u64 = bit.and(state,lm)
+  rc:u64 = bit.and(state,rm)
+  lcap:bool = compare.le(lc,ml)
+  rcap:bool = compare.le(rc,mr)
+  leftbits:u64 = bit.and(state,lem)
+  rightbits:u64 = bit.and(state,rem)
+  mismatchbits:u64 = bit.and(state,mm)
+  le:bool = compare.ne(leftbits,zero)
+  re:bool = compare.ne(rightbits,zero)
+  mismatch:bool = compare.ne(mismatchbits,zero)
+  lnz:bool = compare.ne(lc,zero)
+  rnz:bool = compare.ne(rc,zero)
+  leok:bool = select(le,lnz,markok)
+  reok:bool = select(re,rnz,markok)
+  lscaled:u64 = int.mul.wrap(lc,scale)
+  countsame:bool = compare.eq(lscaled,rc)
+  endsame:bool = compare.eq(le,re)
+  bothsame:bool = bool.and(countsame,endsame)
+  consistent:bool = bool.or(mismatch,bothsame)
+  a:bool = bool.and(lcap,rcap)
+  b:bool = bool.and(leok,reok)
+  c:bool = bool.and(a,b)
+  d:bool = bool.and(markok,consistent)
+  valid:bool = bool.and(c,d)
+  ret(valid)
+end
+fn side_ok(byte:u64,count:u64,max:u64,ended:bool) -> (bool) effects() entry(entry)
+block entry(byte:u64,count:u64,max:u64,ended:bool)
+  sentinel:u64 = const() {"value":256}
+  zero:u64 = const() {"value":0}
+  isend:bool = compare.eq(byte,sentinel)
+  initial:bool = compare.eq(count,zero)
+  nonempty:bool = bool.not(initial)
+  capacity:bool = compare.lt(count,max)
+  lexical:bool = call(byte,initial) {"function":"ascii_name"}
+  normal:bool = bool.and(lexical,capacity)
+  before:bool = select(isend,nonempty,normal)
+  valid:bool = select(ended,isend,before)
+  ret(valid)
+end
+fn pair_start(tag:u64) -> (u64) effects() entry(entry)
+block entry(tag:u64)
+  wanted:u64 = const() {"value":22}
+  mark:u64 = const() {"value":4994773461730590720}
+  zero:u64 = const() {"value":0}
+  good:bool = compare.eq(tag,wanted)
+  result:u64 = select(good,mark,zero)
+  ret(result)
+end
+fn pair_step(tag:u64,state:u64,left:u64,right:u64) -> (u64) effects() entry(entry)
+block entry(tag:u64,state:u64,left:u64,right:u64)
+  wanted:u64 = const() {"value":22}
+  zero:u64 = const() {"value":0}
+  lm:u64 = const() {"value":255}
+  rm:u64 = const() {"value":65280}
+  lem:u64 = const() {"value":65536}
+  rem:u64 = const() {"value":131072}
+  mm:u64 = const() {"value":262144}
+  lmax:u64 = const() {"value":128}
+  rmax:u64 = const() {"value":32768}
+  tagok:bool = compare.eq(tag,wanted)
+  shape:bool = call(state) {"function":"pair_shape"}
+  lc:u64 = bit.and(state,lm)
+  rc:u64 = bit.and(state,rm)
+  lb:u64 = bit.and(state,lem)
+  rb:u64 = bit.and(state,rem)
+  mb:u64 = bit.and(state,mm)
+  le:bool = compare.ne(lb,zero)
+  re:bool = compare.ne(rb,zero)
+  bothended:bool = bool.and(le,re)
+  within:bool = bool.not(bothended)
+  leftok:bool = call(left,lc,lmax,le) {"function":"side_ok"}
+  rightok:bool = call(right,rc,rmax,re) {"function":"side_ok"}
+  sides:bool = bool.and(leftok,rightok)
+  a:bool = bool.and(tagok,shape)
+  b:bool = bool.and(within,sides)
+  ok:bool = bool.and(a,b)
+  branch ok advance(lc,rc,lb,rb,mb,left,right) deny()
+block deny()
+  bad:u64 = const() {"value":0}
+  ret(bad)
+block advance(al:u64,ar:u64,ale:u64,are:u64,am:u64,ab:u64,ac:u64)
+  endmarker:u64 = const() {"value":256}
+  one:u64 = const() {"value":1}
+  lmask:u64 = const() {"value":65536}
+  rmask:u64 = const() {"value":131072}
+  mmask:u64 = const() {"value":262144}
+  mark:u64 = const() {"value":4994773461730590720}
+  el:bool = compare.eq(ab,endmarker)
+  er:bool = compare.eq(ac,endmarker)
+  ln:u64 = int.add.wrap(al,one)
+  rn:u64 = int.add.wrap(ar,endmarker)
+  lnew:u64 = select(el,al,ln)
+  rnew:u64 = select(er,ar,rn)
+  le_new:u64 = select(el,lmask,ale)
+  re_new:u64 = select(er,rmask,are)
+  different:bool = compare.ne(ab,ac)
+  mnew:u64 = select(different,mmask,am)
+  x:u64 = bit.or(mark,lnew)
+  y:u64 = bit.or(x,rnew)
+  z:u64 = bit.or(y,le_new)
+  w:u64 = bit.or(z,re_new)
+  result:u64 = bit.or(w,mnew)
+  ret(result)
+end
+fn pair_finish(tag:u64,state:u64) -> (u64) effects() entry(entry)
+block entry(tag:u64,state:u64)
+  wanted:u64 = const() {"value":22}
+  endmask:u64 = const() {"value":196608}
+  mismatchmask:u64 = const() {"value":262144}
+  zero:u64 = const() {"value":0}
+  eqvalue:u64 = const() {"value":1}
+  nevalue:u64 = const() {"value":2}
+  tg:bool = compare.eq(tag,wanted)
+  shape:bool = call(state) {"function":"pair_shape"}
+  ended:u64 = bit.and(state,endmask)
+  complete:bool = compare.eq(ended,endmask)
+  a:bool = bool.and(tg,shape)
+  ok:bool = bool.and(a,complete)
+  mb:u64 = bit.and(state,mismatchmask)
+  mismatch:bool = compare.ne(mb,zero)
+  val:u64 = select(mismatch,nevalue,eqvalue)
+  result:u64 = select(ok,val,zero)
+  ret(result)
+end

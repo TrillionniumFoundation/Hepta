@@ -1,0 +1,20 @@
+"""Compact exact actual machine objects, proof queries and raw ABI rows by original identities."""
+from pathlib import Path
+import hashlib,gzip,json,sys,base64
+O=Path(sys.argv[1]);D=Path(sys.argv[2]);D.mkdir();sha=lambda b:hashlib.sha256(b).hexdigest();wire=lambda x:json.dumps(x,sort_keys=True,separators=(',',':')).encode()
+rep=(O/'report.json').read_bytes();p=json.loads(rep);rawabi=gzip.decompress((O/'abi.json.gz').read_bytes());abi=json.loads(rawabi);objs={};queries={};rows={}
+for name,z in p['actual_profile_objects'].items():
+ obj=(O/(name+'.o')).read_bytes();key=sha(obj);assert key==z['object_sha256'];objs[key]=obj.hex()
+ q=(O/(name+'.smt2')).read_bytes();key=sha(q);assert key==z['proof_sha256'];queries[key]=base64.b64encode(q).decode()
+ r=wire(abi[name]);key=sha(r);assert key==z['actual_abi_rows_sha256'];rows[key]=abi[name]
+for z in p['mutants_not_executed']:
+ if 'proof_sha256' in z:
+  r=(O/(z['name']+'.smt2')).read_bytes();assert sha(r)==z['proof_sha256'];queries[z['proof_sha256']]=base64.b64encode(r).decode()
+def put(name,raw):
+ g=gzip.compress(raw,mtime=0,compresslevel=9);(D/name).write_bytes(g);assert gzip.decompress(g)==raw
+ return {'path':name,'raw_sha256':sha(raw),'gzip_sha256':sha(g),'raw_bytes':len(raw),'gzip_bytes':len(g)}
+manifest={'report':put('report.json.gz',rep),'objects':put('objects.json.gz',wire(objs)),'queries':put('queries.json.gz',wire(queries)),'abi_groups':[],'original_abi_raw_sha256':sha(rawabi),'unique_objects':len(objs),'unique_queries':len(queries),'unique_abi_sets':len(rows)}
+rs=list(sorted(rows.items()))
+for i in range(0,len(rs),5):manifest['abi_groups'].append(put(f'abi-group-{i//5:02}.json.gz',wire(dict(rs[i:i+5]))))
+restore={name:rows[z['actual_abi_rows_sha256']] for name,z in p['actual_profile_objects'].items()};assert wire(restore)==rawabi
+(D/'manifest.json').write_text(json.dumps(manifest,sort_keys=True,indent=2)+'\n');print('unique objects',len(objs),'proof queries',len(queries),'ABI sets',len(rows),'compact bytes',sum(f.stat().st_size for f in D.iterdir()))
