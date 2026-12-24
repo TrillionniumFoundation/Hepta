@@ -54,7 +54,15 @@ def _selection():
     from .hia_scalar_call_execution_scope import require_reference_selection, selected_scalar_call_execution
     require(not native_helpers_scope_active() and not any(key.startswith("HEPTA_HIA_")
         and key.endswith("_MANIFEST") for key in os.environ), "no native helper selection is admitted")
-    require_reference_selection()
+    from .hia_hosted_scalar_producer import selected_hosted_scalar_producer
+    selected = selected_hosted_scalar_producer()
+    if selected is None:
+        require_reference_selection()
+    else:
+        from .hia_hosted_x64_leaf_module_producer import HostedX64LeafModulePlanProducer
+        require(type(selected) is HostedX64LeafModulePlanProducer,
+                "only the explicit x64 module plan adapter may select this producer")
+        selected.check_selection()
     require(selected_scalar_call_execution() is None, "no selected scalar execution owner is admitted")
 
 
@@ -280,7 +288,8 @@ def _identity(budget):
     names = sorted(set((*CORE_ADMISSION_SOURCE_FILES, Path(__file__).name, "hia_arm64_object_validation.py",
                         "hia_scalar_call_execution_scope.py", "hia_producer_scope_state.py",
                         "hia_compiler_producer.py", "hia_hosted_scalar_producer.py",
-                        "hia_typed_workspace_producer.py", "hia_complete_pipeline_producer.py")))
+                        "hia_typed_workspace_producer.py", "hia_complete_pipeline_producer.py",
+                        "hia_hosted_x64_leaf_module_producer.py")))
     files = {}
     for name in names:
         path = root / name
