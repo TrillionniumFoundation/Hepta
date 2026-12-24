@@ -1,0 +1,7 @@
+# Integrated native canonical source packet and finite binary64 checkpoint
+
+Exact #1591 source 576965f6ca5717d6d445017ef4eb7f196dc506d3 remains the first parent and contains the prior HCL2/CFG candidate. This additive integration imports the exact independent ARM64 authored source lineage through #1613 (be8e124fc4135e6bceec60650142d9f5b1a17a48) and the separate binary64/source inventory lineage through #1612 (ec6adf6493feac57e6d1ffa37a72270301ec51d5). Exact experiment contents and upstream licenses are retained; only source-identity membership and the generated support contract are regenerated.
+
+- The four finite pure HCFG6401–6404 source paths now include exact canonical Core JSON to HIA-authored native packet generation, actual native lowerer and actual regenerated AArch64 ELF target outputs. Existing profile limits and hosted semantic checker are unchanged. A unified mixed profile and full AArch64 selfhosting remain open.
+- Pure binary64 class/order and RNE conversion, exact limbs, and the serde_json/zmij finite writer length algorithm are explicitly distinct from typed FP/SIMD or the existing Agent Python-repr-compatible formatter. Their original pinned observations and limitations are retained.
+- Exact #1591 separately passed fresh cold #1599, native builder #1601, native CLI #1603 and finite HCL2 #1604 under original limits; those results are not a fresh qualification of this new source identity. This source candidate requires fresh qualification. No default, installed route or production authority changed.
