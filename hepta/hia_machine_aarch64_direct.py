@@ -147,6 +147,11 @@ class A64Code:
         rn = self._address(base, disp)
         self._word(0x91000000 | (rn << 5) | rd)
 
+    def rev64(self, register):
+        # REV Xd, Xn: reverse all eight bytes, preserve NZCV.
+        reg = self._reg(register)
+        self._word(0xdac00c00 | (reg << 5) | reg)
+
     def load_u8(self, destination, base, disp=0):
         rn = self._address(base, disp)
         self._word(0x39400000 | (rn << 5) | self._reg(destination))

@@ -28,7 +28,7 @@ and pointer-liveness obligations.
 
 ## Implementations and admission scope
 
-The primary Core verifier, reference VM, direct x86-64 backend, LLVM lowering,
+The primary Core verifier, reference VM, direct x86-64 backend, explicit hosted Linux AArch64 direct object backend, LLVM lowering,
 Rust ownership shadow and owned VM, and the bounded assembly selfhost compiler
 implement v9. The resource analyzers admit the explicit new schema and account
 for each word operation as one VM operation with no allocation. Values loaded
@@ -94,3 +94,8 @@ or source digest is not a substitute for any of these execution receipts.
 This extension alone makes no claim that the whole language or Codex product
 has migrated, that the backends are formally equivalent, or that the template
 performance requirement has been met.
+
+The explicit hosted Linux AArch64 v9 extension independently checks all original
+word guard/operand/endian object windows; see [AArch64 direct source scope](HIA_DIRECT_AARCH64_MAIN.md).
+No matching Linux ARM64 target execution or Android/macOS general-target
+qualification follows from this object-only source gate.
