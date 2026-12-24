@@ -1,0 +1,107 @@
+{
+  "all_mutations_rejected": true,
+  "descriptor_bytes": 8559,
+  "descriptor_sha256": "985e18331e9cbf836fdda4872fc88c7f1dca25077be874b1b85d51509b16e4c8",
+  "exports": {
+    "source_plan_byte_length": {
+      "entry": 78310,
+      "size": 39
+    },
+    "source_plan_word": {
+      "entry": 78388,
+      "size": 49
+    },
+    "source_plan_word_count": {
+      "entry": 78349,
+      "size": 39
+    }
+  },
+  "nonexecuted_mutation_controls": [
+    {
+      "case": "unsigned-to-equality",
+      "diagnostic": "('valid word mismatch', 0, 0, 8386092979359582843)",
+      "new": 148,
+      "offset": 153,
+      "old": 146,
+      "rejected": true
+    },
+    {
+      "case": "invalid-zero-to-one",
+      "diagnostic": "complete invalid interval must return zero without leaf call",
+      "new": 1,
+      "offset": 214,
+      "old": 0,
+      "rejected": true
+    },
+    {
+      "case": "unknown-opcode",
+      "diagnostic": "('unsupported exact instruction', '0x0')",
+      "new": 144,
+      "offset": 0,
+      "old": 85,
+      "rejected": true
+    },
+    {
+      "case": "jump-into-instruction",
+      "diagnostic": "target is not an exact instruction boundary",
+      "new": 34,
+      "offset": 170,
+      "old": 33,
+      "rejected": true
+    },
+    {
+      "case": "wrong-word",
+      "diagnostic": "('valid word mismatch', 0, 8386092979359582842, 8386092979359582843)",
+      "new": 122,
+      "offset": 1769,
+      "old": 123,
+      "rejected": true
+    },
+    {
+      "case": "out-of-frame-stack-store",
+      "diagnostic": "stack access outside assumed private stack",
+      "new": 128,
+      "offset": 131,
+      "old": 255,
+      "rejected": true
+    }
+  ],
+  "object_sha256": "0c8b3ee420d492f277c1a13f462a0355d1f5b76fd21b43350cc8c0e5c3f1bf03",
+  "result": {
+    "actual_leaf_dispatch_counts": {
+      "10834": 128,
+      "1669": 128,
+      "19999": 128,
+      "29164": 128,
+      "38329": 128,
+      "47494": 128,
+      "56659": 128,
+      "65824": 128,
+      "74989": 46
+    },
+    "all_decoded_offsets_reached": true,
+    "decoded_macro_instructions": 12210,
+    "executed_model_steps": 1565481,
+    "invalid_interval": [
+      "1070",
+      "18446744073709551615"
+    ],
+    "invalid_interval_cardinality": "18446744073709550546",
+    "invalid_symbolic_path_calls": 1,
+    "invalid_symbolic_path_steps": 31,
+    "max_call_depth": 2,
+    "max_path_steps": 1512,
+    "max_private_stack_bytes": 10264,
+    "modeled_lengths_exact": true,
+    "modeled_matched_call_return_tokens": true,
+    "modeled_result_all_u64_index_inputs": true,
+    "modeled_stack_RSP_RBP_preserved": true,
+    "modeled_stack_only_memory": true,
+    "valid_singletons": 1070
+  },
+  "schema": "hepta.hia.experimental.exact-resource-machine-model.v1",
+  "scope": "closed finite exact x64 spells; independent all u64 result/termination model, stack-only modeled memory and RBP/RSP; assumes ISA semantics, 64KiB mapped valid stack, SysV alignment, no async exceptions or adversarial hardware; no general machine safety, other programs, installed authority or production claim",
+  "source": "actual unchanged external #1501 v8 resource, native B3 emitted object and independently validated identical loaded text in #1517/#1519",
+  "text_bytes": 78437,
+  "text_sha256": "539387c4bb7de5845ec3b8dca3fd312416244f1f1721d4fcf57e6d4dbbfca123"
+}
