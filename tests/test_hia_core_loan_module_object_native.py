@@ -46,6 +46,28 @@ def constant(module="sample"):
                     '  ret(value)\nend\n')
 
 
+def literal_slot_body(slot, value):
+    # Native parser assigns compact slots by first textual occurrence; a
+    # numeric-looking identifier alone is not a real high SSA slot.
+    lines = []
+    if slot:
+        lines.append('  v0:u64 = const() {"value":1}')
+        lines.extend(f'  v{i}:u64 = int.add.wrap(v0,v0)' for i in range(1,slot))
+    lines.append(f'  v{slot}:u64 = const() {{"value":{value}}}')
+    return "\n".join(lines) + "\n"
+
+
+def literal_slot_fixture(slot, value):
+    return assembly("literal_fixture", "fn run() -> (u64) effects() entry(b0)\nblock b0()\n"
+                    + literal_slot_body(slot, value) + f"  ret(v{slot})\nend\n")
+
+
+def literal_import_fixture():
+    return assembly("caller", "fn run() -> (u64) effects() entry(b0)\nblock b0()\n"
+                    + literal_slot_body(2,42)
+                    + '  v200:u64 = call(v2) {"function":"remote"}\n  ret(v200)\nend\n')
+
+
 def word(wire, offset, value):
     changed = bytearray(wire)
     struct.pack_into("<Q", changed, offset, value)
@@ -190,6 +212,28 @@ class CoreLoanModuleObjectTests(unittest.TestCase):
             with self.subTest(function=name):
                 self.assertEqual(ast.dump(new[name], include_attributes=False),
                                  ast.dump(old[name], include_attributes=False))
+
+    def test_literal_slots_do_not_overlap_private_module_tables(self):
+        self.assertEqual(generator.MBASE, 1010448)
+        self.assertEqual(generator.WRAPPERS + 128 * 16, 1017872)
+        self.assertLessEqual(generator.WRAPPERS + 128 * 16, original.LITERAL_VALUES)
+        for slot, value in ((0,42), (130,42), (130,(1<<64)-1), (134,42)):
+            with self.subTest(slot=slot, value=value):
+                source = literal_slot_fixture(slot,value)
+                obj = self.observe(module_packet("literal_fixture",source,
+                    exports=[("run","run")]),True,"literal-slot")
+                text,symbols,relocs = object_rows(obj)
+                self.assertIn(typed_symbol("literal_fixture","run",[],1,0),
+                              [s["name"] for s in symbols if s["info"] == 18 and s["section"] == 1])
+                self.assertEqual(relocs,[])
+        source = literal_import_fixture()
+        obj = self.observe(module_packet("caller",source,
+            [("remote","other","echo",[1],1,0)], [("run","run")]),True,"literal-import-slot")
+        text,symbols,relocs = object_rows(obj)
+        self.assertEqual(len(relocs),1)
+        offset,info,addend = relocs[0]
+        self.assertEqual((info & 0xffffffff,addend,text[offset-1]),(4,-4,232))
+        self.assertEqual(symbols[info>>32]["name"],typed_symbol("other","echo",[1],1,0))
 
     def test_current_v9_inputs_cannot_expand_the_explicit_v8_object_profile(self):
         self.observe(module_packet("sample", identity().replace(
