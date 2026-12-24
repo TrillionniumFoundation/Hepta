@@ -1,0 +1,39 @@
+
+GNU_STATIC_REFERENCE.o:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+0000000000000000 <choose_profile>:
+   0:	d3403c25 	ubfx	x5, x1, #0, #16
+   4:	d3507c26 	ubfx	x6, x1, #16, #16
+   8:	9280000b 	mov	x11, #0xffffffffffffffff    	// #-1
+   c:	52800068 	mov	w8, #0x3                   	// #3
+  10:	2a0203e9 	mov	w9, w2
+  14:	d360fc4a 	lsr	x10, x2, #32
+  18:	9b057d4a 	mul	x10, x10, x5
+  1c:	9b06292a 	madd	x10, x9, x6, x10
+  20:	eb00013f 	cmp	x9, x0
+  24:	9a8b9147 	csel	x7, x10, x11, ls	// ls = plast
+  28:	1a8893e8 	csel	w8, wzr, w8, ls	// ls = plast
+  2c:	2a0303e9 	mov	w9, w3
+  30:	d360fc6a 	lsr	x10, x3, #32
+  34:	9b057d4a 	mul	x10, x10, x5
+  38:	9b06292a 	madd	x10, x9, x6, x10
+  3c:	eb00013f 	cmp	x9, x0
+  40:	9a8b914a 	csel	x10, x10, x11, ls	// ls = plast
+  44:	eb07015f 	cmp	x10, x7
+  48:	9a873147 	csel	x7, x10, x7, cc	// cc = lo, ul, last
+  4c:	5280002c 	mov	w12, #0x1                   	// #1
+  50:	1a883188 	csel	w8, w12, w8, cc	// cc = lo, ul, last
+  54:	2a0403e9 	mov	w9, w4
+  58:	d360fc8a 	lsr	x10, x4, #32
+  5c:	9b057d4a 	mul	x10, x10, x5
+  60:	9b06292a 	madd	x10, x9, x6, x10
+  64:	eb00013f 	cmp	x9, x0
+  68:	9a8b914a 	csel	x10, x10, x11, ls	// ls = plast
+  6c:	eb07015f 	cmp	x10, x7
+  70:	5280004c 	mov	w12, #0x2                   	// #2
+  74:	1a883188 	csel	w8, w12, w8, cc	// cc = lo, ul, last
+  78:	2a0803e0 	mov	w0, w8
+  7c:	d65f03c0 	ret

@@ -1,0 +1,9 @@
+# Native source integration: real ranker cross-target bounds and immutable DFA speed
+
+Exact additive detached evidence against the previous performance candidate; original resource, verifier, declared language and default/production routes unchanged.
+
+- #1958 same unmodified ordinary five-u64 HIA source, independently generated 128-byte AArch64 leaf text, 816-byte static ELF/no relocs versus prior stock 1,584-byte text/2,536-byte object/six relocs. Exact GNU static reference, 7 compositional proofs, original source VM results. No physical AArch64 runtime or timing.
+- #1954 Microsoft x64 original stock emitter and independent validator actual source admissions refused both exact ranker variants (profile four register parameters, limited ops/effect-free). Fifth stack-param scope not achieved. Zero objects or SMT obligations for this actual workload. This negative evidence does not negate other explicitly qualified finite Windows-format profiles, but no route workaround made.
+- #1960 actual complete detached raw transition-domain checks and native immutable table lookup: 104-byte code/5.7KiB immutable data, phase/byte guard and read extent proofs, prior original native HIA transition data and complete finite equality, 204,800,000 timed real calls. 28–43x paired median faster on the isolated transition, not whole parser. Original internal pointer-frame ABI differs from detached scalar ABI; no relocation substitution or ordinary frontend dispatch change.
+
+The broader current blockers remain explicit in #1944 and #1948: unaltered real effect-bearing compiler graph/selfhost fixed point/cold route; actual ordinary runtime MCP/installation; full target coverage; complete formal refinement relative assumptions; representative general performance. Native scalar isolated work is not closure of those larger gates.
