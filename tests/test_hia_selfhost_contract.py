@@ -279,6 +279,66 @@ class SelfhostContractTests(unittest.TestCase):
             self.assertEqual(contract.file_digests(root),
                              {**before, "hepta/linked.py": sha256(b"VALUE = 4\n").hexdigest()})
 
+    def test_relative_source_traversal_matches_original_path_glob_on_exact_names(self):
+        from tools.hia_selfhost_contract import _source_glob
+        from pathlib import Path
+        # Independent original discovery implementation, including the
+        # classification call on nonmatching entries and matching directory
+        # entries. This test compares exact ordered results, not just counts.
+        def original(root, pattern, *, recursive):
+            root = Path(root)
+            try:
+                root.lstat()
+            except FileNotFoundError:
+                return []
+            paths, pending = [], [root]
+            while pending:
+                parent = pending.pop()
+                with os.scandir(parent) as entries:
+                    for entry in entries:
+                        path = parent / entry.name
+                        directory = entry.is_dir(follow_symlinks=False) if recursive else False
+                        if Path(entry.name).match(pattern):
+                            paths.append(path)
+                        if directory:
+                            pending.append(path)
+            return paths
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            selected = root / "source"
+            selected.mkdir()
+            names = (".py", ".hidden.py", "ordinary.py", "UPPER.PY", "plain.txt",
+                     "ordinary.rs", "λ.py", "[bracket].py", "view.pyc")
+            # A literal backslash is a legal POSIX basename but a separator
+            # on Windows. Exercise it only in the relevant pathname flavor.
+            if os.name == "posix":
+                names += ("back\\slash.py",)
+            for name in names:
+                (selected / name).write_bytes(name.encode())
+            nested = selected / "nested.py"
+            nested.mkdir()
+            (nested / "child.py").write_bytes(b"child")
+            deeper = nested / "deep.rs"
+            deeper.mkdir()
+            (deeper / "leaf.rs").write_bytes(b"leaf")
+            if os.name == "posix":
+                (selected / "leaf-linked.py").symlink_to(nested / "child.py")
+                (selected / "directory-linked.py").symlink_to(nested, target_is_directory=True)
+            for pattern in ("*.py", "*.rs", "*.p?", "[bracket].py", "*"):
+                for recursive in (True, False):
+                    with self.subTest(pattern=pattern, recursive=recursive):
+                        expected = original(selected, pattern, recursive=recursive)
+                        self.assertEqual(_source_glob(selected, pattern, recursive=recursive), expected)
+                        self.assertEqual(_source_glob(selected, pattern, recursive=recursive,
+                                                      relative_to=root),
+                                         [p.relative_to(root).as_posix() for p in expected])
+            self.assertEqual(_source_glob(root/"missing", "*.py", recursive=True,
+                                          relative_to=root), [])
+            if os.name == "posix":
+                expected = original(selected, "*.py", recursive=True)
+                self.assertIn(selected/"directory-linked.py", expected)
+                self.assertNotIn(selected/"directory-linked.py"/"child.py", expected)
+
     def test_source_inventory_matching_directory_is_not_accepted_as_source_bytes(self):
         with _snapshot_source_fixture() as (contract, root, _):
             (root / "hepta/not_a_file.py").mkdir()

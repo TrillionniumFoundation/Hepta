@@ -262,7 +262,14 @@ SOURCE_FILES = (
     'tests/test_hia_selected_machine_plan_profiles.py',
     'tests/test_hia_selected_plan_reference_discovery.py',
     'docs/HIA_SELECTED_MACHINE_PLAN_SOURCE_PROFILES.md',
+    'experiments/hia_selected_plan_native_resource_20261224/README.md',
+    'experiments/hia_selected_plan_native_resource_20261224/generate_segmented_native_resource.py',
+    'experiments/hia_selected_plan_native_resource_20261224/selected_plan_native_resource_segmented.hepta',
+    'experiments/hia_selected_plan_native_resource_20261224/check_source_resource_shape.py',
+    'experiments/hia_selected_plan_native_resource_20261224/probe_native_resource_bounded.py',
+    'experiments/hia_selected_plan_native_resource_20261224/probe_native_resource_full.py',
     'docs/HIA_PLATFORM_SOURCE_PLAN_UNION.md',
+    'docs/HIA_INTEGRATED_NATIVE_SOURCE_CANDIDATE.md',
     'docs/HIA_SELECTED_MACHINE_PLAN_SOURCE_PROFILES.json',
     'tools/generate_hia_selected_machine_plan_profiles.py',
     'docs/HIA_ARM64_CONSTANT_DIVISION_PLAN.md',
@@ -1250,6 +1257,17 @@ SOURCE_FILES = (
     'experiments/hia_macos_ndu_word_object_20261224/run_mac.py',
     'experiments/hia_macos_ndu_word_object_20261224/verify_readback.py',
     'experiments/hia_macos_ndu_word_object_20261224/README.md',
+    'experiments/hia_win64_ndu_word_object_20261224/emit.py',
+    'experiments/hia_win64_ndu_word_object_20261224/coff.py',
+    'experiments/hia_win64_ndu_word_object_20261224/audit_object.py',
+    'experiments/hia_win64_ndu_word_object_20261224/qualify.py',
+    'experiments/hia_win64_ndu_word_object_20261224/prepare_cases.py',
+    'experiments/hia_win64_ndu_word_object_20261224/bridge.c',
+    'experiments/hia_win64_ndu_word_object_20261224/observer.S',
+    'experiments/hia_win64_ndu_word_object_20261224/diagnostic.py',
+    'experiments/hia_win64_ndu_word_object_20261224/static_link_diagnostic.py',
+    'experiments/hia_win64_ndu_word_object_20261224/verify_readback.py',
+    'experiments/hia_win64_ndu_word_object_20261224/README.md',
     'tests/fixtures/hia_aarch64_main_encoding.json',
     'tests/fixtures/hia_aarch64_plan_baseline.json',
     'tools/hia_aarch64_main_fixtures.py',
@@ -1321,30 +1339,55 @@ SOURCE_FILES = (*SOURCE_FILES,
     'tests/test_hia_module_package_diagnostics.py')
 
 
-def _source_glob(root, pattern, *, recursive):
+def _source_glob(root, pattern, *, recursive, relative_to=None):
     """Keep the selected source paths while propagating scan and stat failures.
 
     An absent optional source root has the original empty-glob meaning. Once a
     root exists, failures while opening it, walking its children or classifying
     an entry are errors. Matching leaf links and directory names retain the
     original selection; directory symlinks are not traversed.
+
+    When callers require repository-relative POSIX names, carry the lexical
+    relative prefix during the same traversal. This avoids constructing a
+    Path and then calling relative_to for every matched entry. For the two
+    fixed POSIX single-name globs, suffix comparison exactly matches Path.match.
+    All other glob patterns/platforms retain Path.match and the original
+    relative conversion. No enumeration, stat, raw hash or snapshot is cached.
     """
     root = Path(root)
     try:
         root.lstat()
     except FileNotFoundError:
         return []
-    paths, pending = [], [root]
+    relative_root = None if relative_to is None else Path(relative_to)
+    prefix = None
+    if relative_root is not None and os.name == "posix":
+        local = root.relative_to(relative_root).as_posix()
+        prefix = "" if local == "." else local + "/"
+    suffix = pattern[1:] if os.name == "posix" and pattern in ("*.py", "*.rs") else None
+    paths, pending = [], [(root, prefix)]
     while pending:
-        parent = pending.pop()
+        parent, base = pending.pop()
         with os.scandir(parent) as entries:
             for entry in entries:
-                path = parent / entry.name
+                # Classification still happens for every entry in a recursive
+                # scan, including nonmatching entries; errors must propagate.
                 directory = entry.is_dir(follow_symlinks=False) if recursive else False
-                if Path(entry.name).match(pattern):
-                    paths.append(path)
+                matched = (entry.name.endswith(suffix) if suffix is not None
+                           else Path(entry.name).match(pattern))
+                if not matched and not directory:
+                    continue
+                if directory or base is None:
+                    path = parent / entry.name
+                if matched:
+                    if base is not None:
+                        paths.append(base + entry.name)
+                    elif relative_root is None:
+                        paths.append(path)
+                    else:
+                        paths.append(path.relative_to(relative_root).as_posix())
                 if directory:
-                    pending.append(path)
+                    pending.append((path, None if base is None else base + entry.name + "/"))
     return paths
 
 
@@ -1356,14 +1399,15 @@ def bootstrap_source_files(root=ROOT):
     shadow = root / "rust/hia-core-shadow"
     # Cargo may create dependency-generated .rs under target/ during CI.
     # Only source roots and root build scripts belong to source identity.
-    rust_sources = _source_glob(shadow, "*.rs", recursive=False)
+    rust_sources = _source_glob(shadow, "*.rs", recursive=False, relative_to=root)
     for directory in ("src", "tests", "benches", "examples"):
-        rust_sources.extend(_source_glob(shadow / directory, "*.rs", recursive=True))
-    current_module_sources = {path.relative_to(root).as_posix()
-        for name in CURRENT_MODULE_DIRECTORIES for path in _source_glob(root / name, "*.py", recursive=True)}
-    return tuple(sorted(set(SOURCE_FILES) | set(CURRENT_MODULE_FILES) | current_module_sources | {
-        p.relative_to(root).as_posix() for p in rust_sources
-    } | {
+        rust_sources.extend(_source_glob(shadow / directory, "*.rs", recursive=True,
+                                        relative_to=root))
+    current_module_sources = {name
+        for directory in CURRENT_MODULE_DIRECTORIES
+        for name in _source_glob(root / directory, "*.py", recursive=True, relative_to=root)}
+    return tuple(sorted(set(SOURCE_FILES) | set(CURRENT_MODULE_FILES) |
+                       current_module_sources | set(rust_sources) | {
         (shadow / name).relative_to(root).as_posix() for name in ("Cargo.toml", "Cargo.lock")
     }))
 
@@ -1372,9 +1416,8 @@ def _source_paths(root):
     root = Path(root)
     # Include the complete Python seed package, not a hand-maintained subset
     # that can omit a transitively imported checker or native ABI dependency.
-    return sorted(set(bootstrap_source_files(root)) | {
-        p.relative_to(root).as_posix() for p in _source_glob(root / "hepta", "*.py", recursive=True)
-    })
+    return sorted(set(bootstrap_source_files(root)) |
+                  set(_source_glob(root / "hepta", "*.py", recursive=True, relative_to=root)))
 
 
 def file_digests(root=ROOT):
@@ -3015,6 +3058,15 @@ def support_contract(root=ROOT):
             "modified_order": ["M1", "M2", "M3"],
             "modified_fixed_point": "M1 != M2; M2 == M3; M3 != B3",
             "source_modification": "HIA wrapper reservation 64 -> 80 bytes",
+            "independent_top_level_flat_observer": {
+                "scope": "parser/call-graph/recursion refusals, readonly alias and full-call-depth only",
+                "exact_observer_image_required": True,
+                "fresh_native_child_per_invocation": True,
+                "generation_compile_sample_capacity_controls_unchanged": True,
+                "phase_worker_and_archive_inventory_unchanged": True,
+                "qualification_deadline_changed": False,
+                "actual_cold_qualification_inherited": False,
+            },
             "cold_command": "python -B tools/replay_hia_selfhost_cold.py --output <new-report.json>",
         },
         "source_identity": {
@@ -3028,6 +3080,14 @@ def support_contract(root=ROOT):
                 "cold_replay": "tools/replay_hia_selfhost_cold.py",
             },
             "files": file_digests(root),
+            "source_traversal": {
+                "lexical_relative_names_during_same_posix_enumeration": True,
+                "fixed_posix_suffix_glob_equivalence": ["*.py", "*.rs"],
+                "complete_actual_content_scan_each_snapshot": True,
+                "independent_before_and_after_metadata_enumerations": True,
+                "cached_source_or_metadata_reused": False,
+                "qualification_deadline_changed": False,
+            },
             "seed_external_dependencies": ["CPython standard library", "GNU ld",
                                            "libc and the system dynamic loader"],
             "successor_trusted_dependencies": ["stdlib-only ctypes/mmap loader",
