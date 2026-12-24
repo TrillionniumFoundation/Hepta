@@ -1,0 +1,69 @@
+{
+  "authority": "DENY_ALL",
+  "default_changed": false,
+  "induction": "Original starts i=0 and x0=x. On each reached iteration i=0..3, it stores low octet of xi at (at+i) mod 2^64, then computes xi+1=xi>>8 and increments i. All four original shifts use constant 8 <64, so none can trap; the direct candidate shifts 8,16,24 also cannot trap. The bit-vector lemmas establish equality of the byte values at each identical modular address for every uint64 x and at. Both sequences use the same buffer.store width, order and bounds check. The first invalid address traps before that byte is written, leaving precisely the identical earlier bytes and unchanged workspace/source. If at itself is invalid, no modular wrap later can be reached because both first stores trap. If at is admitted under the original <=1 MiB output limit, later addresses cannot wrap and first failing byte determines the prefix; the independent proof includes the prefix monotonicity. After four successful stores, both return original 0. Removal only concerns the loop counter, terminal comparison and total pure shifts, not any observable write or trap.",
+  "lemmas": [
+    {
+      "lemma": "iterative-shift-low-byte-equals-direct-0",
+      "sha256": "43cfb0479c5ba2110b0ea4731065b625e77a20c67002cabad0303043cc9548c9",
+      "smtlib2": "(set-logic QF_BV)\n(declare-const x (_ BitVec 64))\n(declare-const at (_ BitVec 64))\n(declare-const cap (_ BitVec 64))\n(assert (not (= (bvand x (_ bv255 64)) (bvand (bvlshr x (_ bv0 64)) (_ bv255 64)))))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "iterative-shift-low-byte-equals-direct-1",
+      "sha256": "55ce6e6208e9f1cacf1012299a05dd8b4b54b13921ad5a7fdb4324822f3153c7",
+      "smtlib2": "(set-logic QF_BV)\n(declare-const x (_ BitVec 64))\n(declare-const at (_ BitVec 64))\n(declare-const cap (_ BitVec 64))\n(assert (not (= (bvand (bvlshr x (_ bv8 64)) (_ bv255 64)) (bvand (bvlshr x (_ bv8 64)) (_ bv255 64)))))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "iterative-shift-low-byte-equals-direct-2",
+      "sha256": "e9355539f42556aec5be353fa783ab210c3658f937a58eddb34b74714adcc526",
+      "smtlib2": "(set-logic QF_BV)\n(declare-const x (_ BitVec 64))\n(declare-const at (_ BitVec 64))\n(declare-const cap (_ BitVec 64))\n(assert (not (= (bvand (bvlshr (bvlshr x (_ bv8 64)) (_ bv8 64)) (_ bv255 64)) (bvand (bvlshr x (_ bv16 64)) (_ bv255 64)))))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "iterative-shift-low-byte-equals-direct-3",
+      "sha256": "ca152f939536a20340d69787818ad29f53de828da8fde3627c230eeb5ceeec32",
+      "smtlib2": "(set-logic QF_BV)\n(declare-const x (_ BitVec 64))\n(declare-const at (_ BitVec 64))\n(declare-const cap (_ BitVec 64))\n(assert (not (= (bvand (bvlshr (bvlshr (bvlshr x (_ bv8 64)) (_ bv8 64)) (_ bv8 64)) (_ bv255 64)) (bvand (bvlshr x (_ bv24 64)) (_ bv255 64)))))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "if-first-store-valid-no-reached-wrap-1",
+      "sha256": "c9e2cdcaa41b71a4c7ff36e69f0f60f6911140e92ce7428fe5a7aaa01f46b5b4",
+      "smtlib2": "(set-logic QF_BV)\n(declare-const x (_ BitVec 64))\n(declare-const at (_ BitVec 64))\n(declare-const cap (_ BitVec 64))\n(assert (bvule cap (_ bv1048576 64)))\n(assert (bvult at cap))\n(assert (bvult (bvadd at (_ bv1 64)) at))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "if-first-store-valid-no-reached-wrap-2",
+      "sha256": "13c70ce9542eda270d3b187f047983e31e63c3303d9bf94bb7dd6bec3ae8c7c3",
+      "smtlib2": "(set-logic QF_BV)\n(declare-const x (_ BitVec 64))\n(declare-const at (_ BitVec 64))\n(declare-const cap (_ BitVec 64))\n(assert (bvule cap (_ bv1048576 64)))\n(assert (bvult at cap))\n(assert (bvult (bvadd at (_ bv2 64)) at))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "if-first-store-valid-no-reached-wrap-3",
+      "sha256": "db404c364ae2e565bc11cc60e158630b4a7488f2c7e5bce34a34ea3228786e95",
+      "smtlib2": "(set-logic QF_BV)\n(declare-const x (_ BitVec 64))\n(declare-const at (_ BitVec 64))\n(declare-const cap (_ BitVec 64))\n(assert (bvule cap (_ bv1048576 64)))\n(assert (bvult at cap))\n(assert (bvult (bvadd at (_ bv3 64)) at))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "if-prefix-invalid-no-later-valid-1",
+      "sha256": "78a9b630db56b5a0693ff1b391dba58fc1c45691536e3e30bec8da26f8f595b4",
+      "smtlib2": "(set-logic QF_BV)\n(declare-const x (_ BitVec 64))\n(declare-const at (_ BitVec 64))\n(declare-const cap (_ BitVec 64))\n(assert (bvule cap (_ bv1048576 64)))\n(assert (bvult at cap))\n(assert (and (bvuge (bvadd at (_ bv0 64)) cap) (bvult (bvadd at (_ bv1 64)) cap)))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "if-prefix-invalid-no-later-valid-2",
+      "sha256": "bd20a270a7ecd354e568daa1a113393d8cff4690f55f3f621cac56f0bb6e4ea8",
+      "smtlib2": "(set-logic QF_BV)\n(declare-const x (_ BitVec 64))\n(declare-const at (_ BitVec 64))\n(declare-const cap (_ BitVec 64))\n(assert (bvule cap (_ bv1048576 64)))\n(assert (bvult at cap))\n(assert (and (bvuge (bvadd at (_ bv1 64)) cap) (bvult (bvadd at (_ bv2 64)) cap)))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "if-prefix-invalid-no-later-valid-3",
+      "sha256": "8f48ef1fe2ff2aeafb75570937013e0e6613dfc3811f343c8046026a524a6c4b",
+      "smtlib2": "(set-logic QF_BV)\n(declare-const x (_ BitVec 64))\n(declare-const at (_ BitVec 64))\n(declare-const cap (_ BitVec 64))\n(assert (bvule cap (_ bv1048576 64)))\n(assert (bvult at cap))\n(assert (and (bvuge (bvadd at (_ bv2 64)) cap) (bvult (bvadd at (_ bv3 64)) cap)))\n(check-sat)\n",
+      "solver_result": "unsat"
+    }
+  ],
+  "solver": "libz3 QF_BV independent",
+  "status": "PASS"
+}

@@ -1,0 +1,16 @@
+; benchmark generated from python API
+(set-info :status unknown)
+(declare-fun op () (_ BitVec 64))
+(declare-fun row () (_ BitVec 64))
+(declare-fun b () (_ BitVec 64))
+(declare-fun a () (_ BitVec 64))
+(declare-fun d () (_ BitVec 64))
+(declare-fun c () (_ BitVec 64))
+(assert
+ (let ((?x62 (bvor (bvor (bvor (_ bv3 64) (bvshl a (_ bv3 64))) (bvshl b (_ bv6 64))) (bvshl row (_ bv9 64)))))
+(let ((?x66 (bvor ?x62 (bvshl (bvsub op (_ bv7 64)) (_ bv11 64)))))
+(let ((?x153 (bvand (bvlshr ?x66 (_ bv11 64)) (_ bv1 64))))
+(let (($x138 (= op (_ bv8 64))))
+(let (($x48 (and (bvule row (_ bv2 64)) (bvult a (bvadd row (_ bv4 64))) (bvult b (bvadd row (_ bv4 64))) (bvult c (bvadd row (_ bv4 64))) (bvult d (bvadd row (_ bv4 64))))))
+(and $x48 $x138 (and (distinct ?x153 (bvand (bvlshr (bvand ?x66 (_ bv2047 64)) (_ bv11 64)) (_ bv1 64))) true))))))))
+(check-sat)
