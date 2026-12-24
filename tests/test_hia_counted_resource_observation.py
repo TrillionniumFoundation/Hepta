@@ -163,5 +163,176 @@ class OriginalPhysicalObservationTests(unittest.TestCase):
             runtime._View.__init__ = original
         self.assertIsNone(sys.getprofile())
 
+
+class CountedResourceDagOrganization(unittest.TestCase):
+    MODEL = b"""import Lean.Elab.Tactic.Omega
+namespace HiaMiniBase
+def marker : Nat := 1
+end HiaMiniBase
+"""
+
+    def source(self):
+        return self.MODEL + b"""namespace HiaActualCallCfgBorrowTrace
+def common : Nat := HiaMiniBase.marker
+end HiaActualCallCfgBorrowTrace
+namespace HiaActualCountedLoopControl
+def marker : Nat := HiaActualCallCfgBorrowTrace.common
+end HiaActualCountedLoopControl
+namespace HiaObservedVmCountedControl
+def marker : Nat := HiaActualCountedLoopControl.marker
+end HiaObservedVmCountedControl
+namespace HiaObservedVmComplete
+def marker : Nat := HiaObservedVmCountedControl.marker
+end HiaObservedVmComplete
+namespace HiaActualObservedHeap
+def marker : Nat := HiaActualCallCfgBorrowTrace.common
+theorem observed_same_run_complete_and_heap : HiaObservedVmComplete.marker = marker := rfl
+end HiaActualObservedHeap
+namespace HiaActualMemoryEvents
+def marker : Nat := HiaActualObservedHeap.marker
+end HiaActualMemoryEvents
+#print axioms HiaActualObservedHeap.observed_same_run_complete_and_heap
+"""
+
+    def setUp(self):
+        from tools import qualify_hia_observed_heap
+        self.subject = qualify_hia_observed_heap
+        self.models = {"HiaMiniBase": self.MODEL}
+
+    def plan(self, raw):
+        return self.subject._counted_resource_dag(raw, self.models)
+
+    def test_complete_bytes_models_queries_and_both_shared_dependencies(self):
+        raw = self.source()
+        boundaries, dependencies = self.plan(raw)
+        original = self.subject.modules.plan_case(raw, self.models)
+        planned = self.subject.modules.plan_case(raw, self.models, boundaries=boundaries)
+        self.assertEqual(b"".join(raw[a:b] for a, b in zip(boundaries, boundaries[1:])), raw)
+        self.assertEqual(planned["models"], original["models"])
+        self.assertEqual(planned["queries"], original["queries"])
+        self.assertEqual(boundaries[1], raw.index(b"namespace HiaActualCountedLoopControl\n"))
+        self.assertEqual(dependencies, [[], [0], [0], [1, 2], [3]])
+        self.assertEqual(len(planned["units"][0]["after"]), 1)
+
+    def test_shared_trace_heap_reference_is_retained(self):
+        raw = self.source()
+        boundaries, dependencies = self.plan(raw)
+        heap = boundaries.index(raw.index(b"namespace HiaActualObservedHeap\n"))
+        planned = self.subject.modules.plan_case(raw, self.models, boundaries=boundaries)
+        self.assertIn(b"HiaActualCallCfgBorrowTrace.common", planned["units"][heap]["body"])
+        self.assertEqual(dependencies[heap], [0])
+
+    def test_absent_shared_namespace_is_refused(self):
+        raw = self.source().replace(b"HiaActualCallCfgBorrowTrace", b"HiaAnotherBorrowTrace")
+        with self.assertRaisesRegex(ValueError, "counted declaration marker"):
+            self.plan(raw)
+
+    def test_duplicate_shared_namespace_is_refused(self):
+        raw = self.source() + b"namespace HiaActualCallCfgBorrowTrace\nend HiaActualCallCfgBorrowTrace\n"
+        with self.assertRaisesRegex(ValueError, "counted declaration marker"):
+            self.plan(raw)
+
+    def test_shared_prefix_with_another_case_namespace_is_refused(self):
+        raw = self.source().replace(b"namespace HiaActualCountedLoopControl\n",
+            b"namespace HiaOtherCase\ndef extra : Nat := 1\nend HiaOtherCase\n"
+            b"namespace HiaActualCountedLoopControl\n")
+        with self.assertRaisesRegex(ValueError, "another case namespace"):
+            self.plan(raw)
+
+    def test_all_three_control_references_in_heap_are_refused(self):
+        for name in ("HiaActualCountedLoopControl", "HiaObservedVmCountedControl", "HiaObservedVmComplete"):
+            with self.subTest(namespace=name):
+                raw = self.source().replace(b"namespace HiaActualObservedHeap\n",
+                    b"namespace HiaActualObservedHeap\n" + ("def illegal := " + name + ".marker\n").encode())
+                with self.assertRaisesRegex(ValueError, "independent"):
+                    self.plan(raw)
+
+    def test_shared_prefix_cannot_reference_later_control(self):
+        for name in ("HiaActualCountedLoopControl", "HiaObservedVmCountedControl", "HiaObservedVmComplete"):
+            with self.subTest(namespace=name):
+                raw = self.source().replace(b"end HiaActualCallCfgBorrowTrace\n",
+                    ("def illegal := " + name + ".marker\n").encode() + b"end HiaActualCallCfgBorrowTrace\n")
+                with self.assertRaisesRegex(ValueError, "independent"):
+                    self.plan(raw)
+
+    def test_comment_mentions_do_not_hide_or_add_dependencies(self):
+        raw = self.source()
+        comment = b"-- HiaActualCountedLoopControl HiaObservedVmCountedControl HiaObservedVmComplete\n"
+        raw = raw.replace(b"end HiaActualCallCfgBorrowTrace\n", comment + b"end HiaActualCallCfgBorrowTrace\n")
+        raw = raw.replace(b"namespace HiaActualObservedHeap\n", b"namespace HiaActualObservedHeap\n" + comment)
+        self.assertEqual(self.plan(raw)[1], [[], [0], [0], [1, 2], [3]])
+
+    def test_shared_namespace_must_end_before_the_control_cut(self):
+        raw = self.source().replace(b"end HiaActualCallCfgBorrowTrace\n", b"")
+        raw = raw.replace(b"end HiaActualCountedLoopControl\n",
+                          b"end HiaActualCountedLoopControl\nend HiaActualCallCfgBorrowTrace\n")
+        with self.assertRaisesRegex(ValueError, "order differs"):
+            self.plan(raw)
+
+    def test_case_clock_starts_before_the_first_read_and_is_forwarded(self):
+        from unittest.mock import patch
+        observed = []
+        raw, sentinel = self.source(), object()
+        class Source:
+            def read_bytes(inner):
+                self.assertEqual(observed, ["clock"])
+                observed.append("read")
+                return raw
+        class Engine:
+            model_sources = self.models
+            def check_dag_case(inner, source, **kwargs):
+                self.assertEqual(observed, ["clock", "read"])
+                observed.append("check")
+                self.assertIs(source, path)
+                self.assertEqual(kwargs["case_started"], 123.0)
+                self.assertIs(kwargs["expected_source"], raw)
+                self.assertEqual(kwargs["dependencies"], [[], [0], [0], [1, 2], [3]])
+                return sentinel
+        path = Source()
+        def clock():
+            observed.append("clock")
+            return 123.0
+        with patch.object(self.subject.time, "monotonic", side_effect=clock):
+            self.assertIs(self.subject._check_counted_resource_case(Engine(), path), sentinel)
+        self.assertEqual(observed, ["clock", "read", "check"])
+
+    def test_first_read_failure_is_preserved_without_kernel_call(self):
+        failure = OSError("original source read")
+        class Source:
+            def read_bytes(inner):
+                raise failure
+        class Engine:
+            model_sources = self.models
+            def check_dag_case(inner, *args, **kwargs):
+                raise AssertionError("must not enter replay")
+        with self.assertRaises(OSError) as raised:
+            self.subject._check_counted_resource_case(Engine(), Source())
+        self.assertIs(raised.exception, failure)
+
+    def test_changed_source_after_planning_is_refused_before_spawn(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        replay = self.subject.modules
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "case.lean"
+            raw = self.source()
+            path.write_bytes(raw)
+            engine = replay.DagColdModules.__new__(replay.DagColdModules)
+            engine.overall_deadline = self.subject.time.monotonic() + 900
+            engine.report = {"status": "PASS"}
+            engine.model_sources = self.models
+            engine._unchanged = lambda: None
+            original = self.subject._counted_resource_dag
+            def changed(source, models):
+                plan = original(source, models)
+                path.write_bytes(source + b"\n")
+                return plan
+            with patch.object(self.subject, "_counted_resource_dag", side_effect=changed), \
+                 patch.object(replay.subprocess, "Popen") as spawn:
+                with self.assertRaisesRegex(ValueError, "after dependency planning"):
+                    self.subject._check_counted_resource_case(engine, path)
+            spawn.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main()

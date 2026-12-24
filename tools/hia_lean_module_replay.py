@@ -608,3 +608,320 @@ class ColdModules:
                 result.setdefault("failure_kind", "case_deadline")
             write_json(case / "process.json", result)
         return result
+
+
+def _close_all(items, primary=None):
+    errors=[]
+    for item in items:
+        try: item.close()
+        except BaseException as error: errors.append(error)
+    if primary is not None:
+        for error in errors: primary.add_note("close: "+repr(error))
+    elif errors:
+        for error in errors[1:]: errors[0].add_note("close: "+repr(error))
+        raise errors[0]
+
+def _exited_without_reap(child):
+    """Keep the original group leader's PID reserved until group cleanup."""
+    result = os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+    if result is None:
+        return None
+    require(result.si_pid == child.pid and result.si_code in
+            (os.CLD_EXITED, os.CLD_KILLED, os.CLD_DUMPED),
+            "original child exit observation differs")
+    return result.si_status if result.si_code == os.CLD_EXITED else -result.si_status
+
+def run_batch(commands,cwd,environment,deadline,output_budget):
+    """At most two original groups share one absolute deadline and byte allowance."""
+    require(type(commands) is list and 1<=len(commands)<=2,"one or two commands required")
+    require(type(output_budget) is int and output_budget>=0,"negative remaining output allowance")
+    started=time.monotonic();io_deadline=deadline-0.25
+    children=[];streams=[];results=[];exit_codes=[];selected=selectors.DefaultSelector()
+    primary=None;stop_reason=None;used=0
+    for argv in commands:
+        exit_codes.append(None)
+        results.append({"command":argv,"returncode":None,"raw_returncode":None,
+            "timed_out":False,"output_limit_exceeded":False,"output_decode_error":False,
+            "child_reaped":False,"child_pid":None,"launched":False,
+            "started_monotonic":None,"deadline_monotonic":deadline,
+            "cleanup_reserve_seconds":0.25,"retirement_after_failure_seconds":0.0,
+            "stdout":"","stderr":"","captured_output_bytes":0,"elapsed_seconds":0.0,
+            "_raw":{"stdout":bytearray(),"stderr":bytearray()}})
+    try:
+        if started>=io_deadline:
+            stop_reason="insufficient_budget_before_launch"
+        else:
+            for index,argv in enumerate(commands):
+                if time.monotonic()>=io_deadline:
+                    stop_reason="io_deadline_before_launch";break
+                child_started=time.monotonic()
+                child=subprocess.Popen(argv,cwd=cwd,env=environment,stdin=subprocess.DEVNULL,
+                    stdout=subprocess.PIPE,stderr=subprocess.PIPE,bufsize=0,start_new_session=True)
+                children.append(child)
+                results[index].update(child_pid=child.pid,launched=True,started_monotonic=child_started,
+                    deadline_seconds_remaining_at_start=deadline-child_started)
+                for name in ("stdout","stderr"):
+                    stream=getattr(child,name);streams.append(stream);os.set_blocking(stream.fileno(),False)
+                    selected.register(stream,selectors.EVENT_READ,(index,name))
+            while stop_reason is None:
+                now=time.monotonic()
+                if now>=io_deadline:
+                    stop_reason="io_deadline";break
+                for index,child in enumerate(children):
+                    code=_exited_without_reap(child)
+                    if code is not None:
+                        exit_codes[index]=code
+                        results[index]["raw_returncode"]=code
+                        if code!=0:
+                            stop_reason="kernel_exit";break
+                if stop_reason is not None:break
+                if not selected.get_map() and all(exit_codes[index] is not None for index in range(len(children))):
+                    break
+                for key,_ in selected.select(min(0.05,max(0.0,io_deadline-time.monotonic()))):
+                    if time.monotonic()>=io_deadline:
+                        stop_reason="io_deadline";break
+                    index,name=key.data;allowance=output_budget-used
+                    try:chunk=os.read(key.fd,min(65536,allowance+1))
+                    except BlockingIOError:continue
+                    if not chunk:
+                        selected.unregister(key.fileobj)
+                        continue
+                    kept=chunk[:allowance];results[index]["_raw"][name].extend(kept);used+=len(kept)
+                    if len(chunk)>allowance:
+                        results[index]["output_limit_exceeded"]=True
+                        stop_reason="output_limit";break
+    except BaseException as error:
+        primary=error;stop_reason="owner_exception"
+    finally:
+        failure=stop_reason is not None
+        for child in children:
+            if child.returncode is None and failure:
+                try:os.killpg(child.pid,signal.SIGKILL)
+                except ProcessLookupError:pass
+                except BaseException as error:
+                    if primary is None:primary=error
+                    else:primary.add_note("original group signal: "+repr(error))
+        original_cleanup_deadline=deadline
+        for child in children:
+            if child.returncode is None:
+                try:child.wait(timeout=max(0.001,original_cleanup_deadline-time.monotonic()))
+                except subprocess.TimeoutExpired:pass
+                except BaseException as error:
+                    if primary is None:primary=error
+                    else:primary.add_note("original child wait: "+repr(error))
+        if any(child.returncode is None for child in children):
+            stop_reason=stop_reason or "child_retirement_after_failure"
+            retirement_started=time.monotonic();retirement_deadline=retirement_started+3.0
+            for child in children:
+                if child.returncode is None:
+                    try:os.killpg(child.pid,signal.SIGKILL)
+                    except ProcessLookupError:pass
+                    except BaseException as error:
+                        if primary is None:primary=error
+                        else:primary.add_note("late original group signal: "+repr(error))
+                    try:child.wait(timeout=max(0.001,retirement_deadline-time.monotonic()))
+                    except subprocess.TimeoutExpired:pass
+                    except BaseException as error:
+                        if primary is None:primary=error
+                        else:primary.add_note("late original child wait: "+repr(error))
+            retirement=time.monotonic()-retirement_started
+            for result in results:result["retirement_after_failure_seconds"]=retirement
+        drain_incomplete=False
+        try:
+            if failure and selected.get_map():
+                drain_deadline=min(max(deadline,time.monotonic()+0.25),time.monotonic()+3.0)
+                while selected.get_map():
+                    if time.monotonic()>=drain_deadline:
+                        drain_incomplete=True;break
+                    events=selected.select(min(0.05,max(0.0,drain_deadline-time.monotonic())))
+                    for key,_ in events:
+                        index,name=key.data;allowance=output_budget-used
+                        try:chunk=os.read(key.fd,min(65536,allowance+1))
+                        except BlockingIOError:continue
+                        except BaseException as error:
+                            if primary is None:primary=error
+                            else:primary.add_note("final output drain: "+repr(error))
+                            selected.unregister(key.fileobj);drain_incomplete=True;continue
+                        if not chunk:
+                            selected.unregister(key.fileobj);continue
+                        kept=chunk[:allowance];results[index]["_raw"][name].extend(kept);used+=len(kept)
+                        if len(chunk)>allowance:
+                            results[index]["output_limit_exceeded"]=True
+                            selected.unregister(key.fileobj);drain_incomplete=True
+        except BaseException as error:
+            drain_incomplete=True
+            if primary is None:primary=error
+            else:primary.add_note("final output drain: "+repr(error))
+        now=time.monotonic()
+        deadline_failure=bool(stop_reason and ("deadline" in stop_reason or "budget" in stop_reason or "retirement" in stop_reason)) or now>deadline
+        for index,result in enumerate(results):
+            if index<len(children):
+                child=children[index];result["raw_returncode"]=child.returncode;result["child_reaped"]=child.returncode is not None
+            result["timed_out"]=deadline_failure
+            result["timeout_reason"]=stop_reason if deadline_failure else None
+            result["batch_stop_reason"]=stop_reason
+            result["output_capture_complete"]=not drain_incomplete
+            result["sibling_failure_retirement"]=stop_reason=="kernel_exit" and result["raw_returncode"]==-signal.SIGKILL
+            result["returncode"]=result["raw_returncode"] if not failure and not deadline_failure else None
+            if stop_reason=="kernel_exit" and result["raw_returncode"] not in (None,0,-signal.SIGKILL):result["returncode"]=result["raw_returncode"]
+            if result["started_monotonic"] is not None:result["elapsed_seconds"]=now-result["started_monotonic"]
+            result["captured_output_bytes"]=sum(len(x) for x in result["_raw"].values())
+            try:
+                for name,value in result["_raw"].items():result[name]=bytes(value).decode("utf-8")
+            except UnicodeDecodeError:
+                result["output_decode_error"]=True;result["returncode"]=None
+                for name,value in result["_raw"].items():result[name]=bytes(value).decode("utf-8","replace")
+            del result["_raw"]
+        try:_close_all([selected,*streams],primary)
+        except BaseException as error:primary=error
+    if primary is not None:raise primary
+    require(used==sum(row["captured_output_bytes"] for row in results) and used<=output_budget,"shared output accounting differs")
+    return results
+
+def validate_dependencies(dependencies,count):
+    require(type(dependencies) is list and len(dependencies)==count,"complete dependency inventory required")
+    for index,deps in enumerate(dependencies):
+        require(type(deps) is list and all(type(i) is int for i in deps),"dependency indices must be integers")
+        require(deps==sorted(set(deps)) and all(0<=i<index for i in deps),"dependencies must be unique earlier units")
+    return dependencies
+
+def resource_declaration_dag(raw, model_sources, control_namespace):
+    """Separate the explicit control and heap declarations, retaining all bytes."""
+    require(type(control_namespace) is str and re.fullmatch(NAME, control_namespace),
+            "an explicit control namespace is required")
+    old = plan_case(raw, model_sources)
+    def position(token):
+        require(raw.count(token) == 1, "one original declaration marker is required")
+        return raw.index(token)
+    control = position(("namespace " + control_namespace + "\n").encode())
+    heap = position(b"namespace HiaActualObservedHeap\n")
+    bridge = position(b"theorem observed_same_run_complete_and_heap :")
+    memory = position(b"namespace HiaActualMemoryEvents\n")
+    require(control < heap < bridge < memory < len(raw), "original resource regions differ")
+    cuts = [unit["stop"] for unit in old["units"][:-1]]
+    control_cuts = [0] + ([cut for cut in cuts if cut < heap] if heap > 512*1024 else []) + [heap]
+    heap_cuts = [heap] + ([cut for cut in cuts if heap < cut < bridge] if bridge-heap > 512*1024 else []) + [bridge]
+    suffix_cuts = [memory] + ([cut for cut in cuts if memory < cut] if len(raw)-memory > 512*1024 else []) + [len(raw)]
+    boundaries = control_cuts + heap_cuts[1:] + [memory] + suffix_cuts[1:]
+    plan = plan_case(raw, model_sources, boundaries=boundaries)
+    require(plan["queries"] == old["queries"] and plan["models"] == old["models"]
+            and plan["source_sha256"] == old["source_sha256"], "original proof inventory changed")
+    require(b"".join(raw[a:b] for a,b in zip(boundaries,boundaries[1:])) == raw,
+            "original proof intervals are not complete")
+    nc, nh = len(control_cuts)-1, len(heap_cuts)-1
+    for unit in plan["units"][nc:nc+nh]:
+        require(control_namespace not in _visible(unit["body"]).decode()
+                and all(control_namespace not in text for _,directives in unit["before"]
+                        for text in directives),
+                "heap declaration region is not independent of control declarations")
+    dependencies = [[index-1] if index else [] for index in range(nc)]
+    dependencies += [[nc+index-1] if index else [] for index in range(nh)]
+    bridge_index = nc+nh
+    dependencies.append([nc-1,nc+nh-1])
+    suffix_count = len(suffix_cuts)-1
+    first_suffix = plan["units"][bridge_index+1]
+    bridge_used = "observed_same_run_complete_and_heap" in _visible(first_suffix["body"]).decode()
+    for index in range(suffix_count):
+        if index == 0:
+            dependencies.append([bridge_index] if suffix_count == 1 or bridge_used
+                                else [nc-1,nc+nh-1])
+        else:
+            dependencies.append(sorted({bridge_index, bridge_index+index}))
+    validate_dependencies(dependencies, len(plan["units"]))
+    return boundaries, dependencies
+
+class DagColdModules(ColdModules):
+    def check_dag_case(self,source_path,*,boundaries,dependencies,case_started=None,expected_source=None):
+        entered=time.monotonic()
+        require(case_started is None or (type(case_started) in (int,float) and 0<case_started<=entered),
+                "case origin must be a finite original monotonic observation")
+        started=entered if case_started is None else case_started
+        deadline=min(started+CASE_SECONDS,self.overall_deadline)
+        require(self.report["status"]=="PASS","all fixed models must first pass a fresh cold build")
+        self._unchanged()
+        source_path=Path(source_path).resolve(strict=True);raw=source_path.read_bytes()
+        require(expected_source is None or (type(expected_source) is bytes and raw==expected_source),
+                "proof changed after dependency planning")
+        plan=plan_case(raw,self.model_sources,boundaries=boundaries)
+        required=tuple(model.name for model in self.models)
+        require(len(plan["models"])==len(required) and {m["name"] for m in plan["models"]}==set(required),"complete original model inventory differs")
+        validate_dependencies(dependencies,len(plan["units"]))
+        final=len(plan["units"])-1
+        ancestors=set(dependencies[final]);pending=list(ancestors)
+        while pending:
+            for dep in dependencies[pending.pop()]:
+                if dep not in ancestors:ancestors.add(dep);pending.append(dep)
+        require(ancestors==set(range(final)),"final original axiom audit must import every declaration unit")
+        case=self.directory/("case_"+str(self.case_index));self.case_index+=1;case.mkdir(mode=0o700)
+        environment=self._environment([case,self.model_directory])
+        result={"returncode":0,"timed_out":False,"output_limit_exceeded":False,"output_decode_error":False,
+            "status":"STARTED","stdout":"","stderr":"","units":[],"kernel_threads":1,"max_live_children":2,
+            "phase":source_path.stem,"whole_gate_seconds_remaining_at_start":max(0.0,self.overall_deadline-started),
+            "source_sha256":plan["source_sha256"],"source_bytes":len(raw),"original_case_seconds":CASE_SECONDS,
+            "required_models":list(required),"shared_deadline_monotonic":deadline,
+            "all_original_bytes_accounted_for":True,"axiom_inventory":[q["name"] for q in plan["queries"]],
+            "planned_declaration_units":len(plan["units"]),"source_admission_seconds":time.monotonic()-started,
+            "audit_mode":"last_declaration_unit","dependency_inventory":dependencies,"declaration_dependency_organization":True}
+        used=0;finished=set();rows={}
+        try:
+            while len(finished)<len(plan["units"]):
+                ready=[i for i in range(len(plan["units"])) if i not in finished and all(d in finished for d in dependencies[i])][:2]
+                require(ready,"no ready declaration unit")
+                jobs=[]
+                for index in ready:
+                    unit=plan["units"][index];name="HiaReplayUnit"+str(index)
+                    header="".join("import "+name+"\n" for name in required)+"".join("import HiaReplayUnit"+str(d)+"\n" for d in dependencies[index])
+                    payload=(header+_preamble(unit["before"])).encode()+unit["body"]+_closings(unit["after"]).encode()
+                    audit_line=payload.count(b"\n")+1 if index==final else None
+                    if index==final:payload+="".join(q["text"] for q in plan["queries"]).encode()
+                    require(len(payload)<=MAX_SOURCE,"rendered declaration unit exceeds original bound")
+                    source=case/(name+".lean");source.write_bytes(payload);target=source.with_suffix(".olean")
+                    jobs.append((index,source,target,payload,unit,audit_line))
+                processes=run_batch([[str(self.executable),"-o",str(target),"-DElab.async=false","-j1",str(source)] for _,source,target,_,_,_ in jobs],case,environment,deadline,MAX_OUTPUT-used)
+                failed=False
+                for (index,source,target,payload,unit,audit_line),process in zip(jobs,processes):
+                    used+=process["captured_output_bytes"]
+                    row={"name":"HiaReplayUnit"+str(index),"index":index,"dependencies":dependencies[index],"audit":False,
+                        "includes_axiom_audit":index==final,"axiom_audit_start_line":audit_line,
+                        "source_sha256":digest(payload),"source_bytes":len(payload),"process":process,
+                        "start":unit["start"],"stop":unit["stop"],"original_sha256":unit["original_sha256"],
+                        "before":unit["before"],"after":unit["after"]}
+                    rows[index]=row
+                    require(source.read_bytes()==payload and source_path.read_bytes()==raw,"proof source changed during replay")
+                    if process["returncode"]!=0 or process["timed_out"] or process["output_limit_exceeded"] or process["output_decode_error"] or not process["child_reaped"]:
+                        failed=True
+                    else:
+                        require(target.is_file(),"checked declaration unit omitted its module")
+                        row["olean_sha256"]=_file_digest(target);self.compiled[str(target.relative_to(self.directory))]=row["olean_sha256"]
+                        finished.add(index)
+                if failed:
+                    result.update(returncode=None,status="FAILED",failure_kind="declaration_batch_failed")
+                    break
+            result["units"]=[rows[i] for i in sorted(rows)]
+            result["stdout"]="".join(row["process"]["stdout"] for row in result["units"])
+            result["stderr"]="".join(row["process"]["stderr"] for row in result["units"])
+            result["timed_out"]=any(row["process"]["timed_out"] for row in result["units"])
+            result["output_limit_exceeded"]=any(row["process"]["output_limit_exceeded"] for row in result["units"])
+            result["output_decode_error"]=any(row["process"]["output_decode_error"] for row in result["units"])
+            integrity_started=time.monotonic();self._unchanged();result["final_integrity_seconds"]=time.monotonic()-integrity_started
+            if len(finished)==len(plan["units"]) and result["returncode"]==0:
+                _audit_original_axioms(result["stdout"]+result["stderr"],result["axiom_inventory"])
+                result.update(axiom_audit_complete=True,status="PASS")
+        except BaseException as error:
+            result.update(returncode=None,status="FAILED",error={"type":type(error).__name__,"message":str(error)})
+            raise
+        finally:
+            result["units"]=[rows[i] for i in sorted(rows)]
+            result.update(elapsed_seconds=time.monotonic()-started,captured_output_bytes=used,model_regions=plan["models"],
+                command=[row["process"]["command"] for row in result["units"]],
+                kernel_seconds=sum(row["process"]["elapsed_seconds"] for row in result["units"]))
+            if time.monotonic()>deadline:result.update(returncode=None,timed_out=True,status="FAILED",failure_kind="case_deadline")
+            write_json(case/"process.json",result)
+        return result
+
+    def check_resource_case(self, source_path, *, control_namespace):
+        started = time.monotonic()
+        raw = Path(source_path).read_bytes()
+        boundaries, dependencies = resource_declaration_dag(raw, self.model_sources, control_namespace)
+        return self.check_dag_case(source_path, boundaries=boundaries, dependencies=dependencies,
+                                   case_started=started, expected_source=raw)
