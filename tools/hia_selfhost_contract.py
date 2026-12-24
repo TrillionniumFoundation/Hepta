@@ -23,6 +23,9 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'hepta/_json_pretty/json-pretty.hepta',
+    'tools/generate_hia_json_pretty_transport.py',
+    'tests/test_hia_local_pure_pretty_cli.py',
     'hepta/_core_opcode_v3/core-admission-opcode-v3.hepta',
     'tools/generate_hia_core_opcode_diagnostic_v3.py',
     'tests/test_hia_core_opcode_diagnostic_v3.py',
@@ -4557,6 +4560,21 @@ def _source_metadata(root):
 
 def support_contract(root=ROOT):
     return {
+        'native_local_json_pretty_transport_v1': {
+            'source': 'hepta/_json_pretty/json-pretty.hepta',
+            'manifest_schema': 'hepta.hia.json-pretty-transport-development.v1',
+            'selection': 'separate explicit one-command readonly mapped CLI presentation scope',
+            'native_owners': ['strict canonical JSON key/escape normalization',
+                              'two-pass pretty byte measurement and layout'],
+            'retained_host_owners': ['bounded ordinary object graph serialization',
+                                     'enriched diagnostic materialization'],
+            'input_bytes': 8388608, 'output_bytes': 8388608, 'depth': 128,
+            'original_worker_registry_changed': False,
+            'prior_wrappers_changed': False,
+            'default_selection_changed': False,
+            'current_cold_qualification_inherited': False,
+            'whole_delivery_qualified': False,
+        },
         'native_local_unknown_opcode_diagnostic_v3': {
             'source': 'hepta/_core_opcode_v3/core-admission-opcode-v3.hepta',
             'manifest_schema': 'hepta.hia.core-admission-opcode-development.v3',
