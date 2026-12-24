@@ -14,7 +14,7 @@ import tempfile
 import time
 
 from .hia_agent_contract import installation_manifest
-from .hia_agent_store import decode_data, keys, reject, stable_read
+from .hia_agent_store import decode_data, keys, reject, stable_read, wire
 from .hia_complete_pipeline_producer import (
     PROFILE, SOURCE_SCOPE, FILE_LIMITS, MAX_INPUT_BYTES, PipelineAdmission,
     selected_complete_pipeline_producer, _wire,
@@ -88,6 +88,29 @@ def _admit(service, raw, context):
     return admission
 
 
+def _candidate_diagnostic(record, binding_ref):
+    return {
+        "schema": "hepta.hia.agent.candidate-diagnostic.v1", "core_admitted": True,
+        "core_sha256": record["canonical_core_sha256"], "complete_pipeline_binding": binding_ref,
+        "native_pipeline_called": False, "behavior_equivalence_proved": False, "target_executed": False,
+    }
+
+
+def _candidate_result(candidate, diagnostic):
+    return {"candidate": candidate, "base_program": None, "diagnostics": diagnostic,
+            "core_admitted": True, "behavior_equivalence_proved": False, "adopted": False}
+
+
+def _emit_result(service, candidate, native_ref, build_ref):
+    return {
+        "candidate": candidate, "native_artifact": native_ref, "build_receipt": build_ref,
+        "backend_profile": service.profiles["backend"], "target_profile": service.profiles["target"],
+        "codegen_backend": service.complete_pipeline_source.codegen_backend, "llvm_codegen_used": False,
+        "external_assembler_used": False, "linker_used": False,
+        "native_execution_observed": False, "adopted": False, **selection_fields(service),
+    }
+
+
 def create_candidate(service, args):
     context = _context(service, args["context"])
     change = args["change"]
@@ -124,13 +147,8 @@ def create_candidate(service, args):
         "schema": CANDIDATE_SCHEMA, "context": args["context"],
         "complete_pipeline_binding": record_ref, "installation": service.identities})
     check_current(service, context)
-    diagnostic = service.store.json({
-        "schema": "hepta.hia.agent.candidate-diagnostic.v1", "core_admitted": True,
-        "core_sha256": record["canonical_core_sha256"], "complete_pipeline_binding": record_ref,
-        "native_pipeline_called": False, "behavior_equivalence_proved": False, "target_executed": False,
-    }, "candidate-diagnostic")
-    return {"candidate": candidate, "base_program": None, "diagnostics": diagnostic,
-            "core_admitted": True, "behavior_equivalence_proved": False, "adopted": False}
+    diagnostic = service.store.json(_candidate_diagnostic(record, record_ref), "candidate-diagnostic")
+    return _candidate_result(candidate, diagnostic)
 
 
 def candidate_inputs(service, candidate_ref, context_ref=None, *, fresh_admission):
@@ -354,13 +372,7 @@ def emit_candidate(service, args):
         check_current(service, context)
         shutil.rmtree(parent)
         check_current(service, context)
-        return {
-            "candidate": args["candidate"], "native_artifact": native_ref, "build_receipt": build_ref,
-            "backend_profile": service.profiles["backend"], "target_profile": service.profiles["target"],
-            "codegen_backend": producer.codegen_backend, "llvm_codegen_used": False,
-            "external_assembler_used": False, "linker_used": False,
-            "native_execution_observed": False, "adopted": False, **selection_fields(service),
-        }
+        return _emit_result(service, args["candidate"], native_ref, build_ref)
     except BaseException as error:
         retained, capture_error = None, None
         try:
@@ -420,16 +432,19 @@ def read_build(service, receipt_ref, context_ref, native_ref, candidate_ref=None
 
 def replay(service, tool, result, args):
     if tool == "hia_candidate":
+        if wire(result) != wire(_candidate_result(result.get("candidate"), result.get("diagnostics"))):
+            reject("E_HIA_RECEIPT_BINDING", "cached pipeline candidate result differs")
         info = candidate_inputs(service, result["candidate"], args["context"], fresh_admission=False)
         if (args["change"]["kind"] != "import" or args["change"].get("format") != "core-json"
                 or info["record"]["source"] != args["change"]["source"]):
             reject("E_HIA_RECEIPT_BINDING", "cached pipeline candidate differs from its original input")
+        diagnostic, metadata = service.store.get_json(result["diagnostics"], kind="candidate-diagnostic")
+        if (metadata != {} or wire(diagnostic) != wire(_candidate_diagnostic(
+                info["record"], info["binding_artifact"]))):
+            reject("E_HIA_RECEIPT_BINDING", "cached pipeline candidate diagnostic differs")
     elif tool == "hia_emit":
-        if (result.get("candidate") != args["candidate"]
-                or result.get("backend_profile") != service.profiles["backend"]
-                or result.get("target_profile") != service.profiles["target"]
-                or result.get("codegen_backend") != service.complete_pipeline_source.codegen_backend
-                or any(result.get(name) != value for name, value in selection_fields(service).items())):
+        if wire(result) != wire(_emit_result(service, args["candidate"],
+                                             result.get("native_artifact"), result.get("build_receipt"))):
             reject("E_HIA_RECEIPT_BINDING", "cached pipeline object differs from the selected producer")
         record = read_build(service, result["build_receipt"], args["context"],
                             result["native_artifact"], args["candidate"])[0]

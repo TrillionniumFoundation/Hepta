@@ -545,86 +545,92 @@ def qualification_phase(request_path):
     reference = json.loads(data["reference"]) if "reference" in data else None
     checks = {}
     started = time.monotonic_ns()
-    if family == "elf":
-        source = data["source"] if label == "original" else data["modified_source"]
-        # This is the pinned bytesum artifact produced earlier by this same
-        # fresh generation chain, transported into this worker's own directory.
-        (directory / (label + "-bytesum.image.bin")).write_bytes(data["sample_image"])
-        observations = qualify_elf_outputs(directory, ((label, compiler, source),), data["sample"], checks)
-    elif family == "exports":
-        from tools.qualify_hia_selfhost_exports import qualify as qualify_exports
-        observations = qualify_exports(directory, compiler, checks, reference, label)
-    elif family == "names":
-        from tools.hia_selfhost_names import qualify as qualify_names
-        observations = qualify_names(directory, compiler, checks, reference, label)
-    elif family == "cli":
-        from tools.qualify_hia_selfhost_cli import qualify as qualify_cli
-        source = data["source"] if label == "original" else data["modified_source"]
-        observations = qualify_cli(directory, compiler, source, checks, reference, label)
-    elif family == "resource":
-        from tools.hia_selfhost_resources import qualify_resources
-        observations = qualify_resources(directory, compilers, checks, reference)
-    elif family == "bulk":
-        from tools.hia_selfhost_bulk import qualify_bulk
-        observations = qualify_bulk(directory, compilers, checks, reference)
-    elif family == "loan":
-        from tools.hia_selfhost_loans import qualify_loans
-        observations = qualify_loans(directory, compilers, checks, reference)
-    elif family == "cfg":
-        from tools.hia_selfhost_cfg_worklist import qualify as qualify_cfg
-        observations = qualify_cfg(directory, compilers, checks, reference)
-    elif family == "effects":
-        from tools.hia_selfhost_effects import qualify as qualify_effects
-        observations = qualify_effects(directory, compilers, checks, reference)
-    elif family == "multi":
-        from tools.hia_selfhost_multi_results import qualify as qualify_multi
-        observations = qualify_multi(directory, compilers, checks, reference)
-    elif family == "explicit-traps":
-        from tools.hia_selfhost_traps import qualify as qualify_traps
-        observations = qualify_traps(directory, compilers, checks, reference)
-    elif family == "signed":
-        from tools.hia_selfhost_signed_cases import qualify as qualify_signed
-        observations = qualify_signed(directory, compilers, checks, reference)
-    elif family == "scalar-casts":
-        from tools.hia_selfhost_scalar_casts import qualify as qualify_casts
-        observations = qualify_casts(directory, compilers, checks, reference)
-    elif family == "keyword":
-        from tools.hia_selfhost_keywords import qualify as qualify_keyword
-        observations = qualify_keyword(directory, compilers, checks, reference)
-    elif family == "owned":
-        from tools.qualify_hia_selfhost_owned_elf import qualify as qualify_owned_elf
-        owned = qualify_owned_elf(directory / (label + "-owned-elf"), compiler)
-        checks[label + "_owned_elf_report_pass"] = owned["status"] == "PASS_SCOPED_OWNED_BUFFER_ELF"
-        for row in owned["cases"]:
-            checks[label + "_owned_elf_" + row["case"]["id"]] = row["pass"]
-        for row in owned["refusals"]:
-            checks[label + "_owned_elf_reject_" + row["name"]] = row["pass"]
-        observations = [{"compiler": label, "report": owned}]
-    elif family == "chain":
-        from tools.qualify_hia_selfhost_chain_elf import qualify as qualify_chain_elf
-        from tools.qualify_hia_selfhost_chain_flow import qualify as qualify_chain_allocator
-        chain = qualify_chain_elf(directory / (label + "-chain-elf"), compiler)
-        checks[label + "_chain_elf_report_pass"] = chain["status"] == "PASS_SCOPED_CHAIN_ELF"
-        for row in chain["cases"]:
-            checks[label + "_chain_elf_" + row["case"]["id"]] = row["pass"]
-        for row in chain["refusals"]:
-            checks[label + "_chain_elf_reject_" + row["name"]] = row["pass"]
-        allocator = qualify_chain_allocator(directory / (label + "-chain-allocator"), compiler)
-        checks[label + "_chain_allocator_report_pass"] = (allocator["status"] == "PASS_SCOPED_CHAIN_ALLOCATOR_CONTRACT"
-            and allocator["source_files_unchanged"])
-        for row in allocator["cases"]:
-            checks[label + "_chain_allocator_" + row["case"]["id"]] = row["pass"]
-        observations = {"chain": [{"compiler": label, "report": chain}],
-                        "allocator": [{"compiler": label, "report": allocator}]}
-    elif family == "capacity":
-        from tools.hia_selfhost_capacity import qualify_capacity
-        observations = qualify_capacity(directory, compilers, checks, reference)
-    elif family == "tail":
-        from tools.hia_selfhost_tailcalls import qualify_tailcalls
-        observations = qualify_tailcalls(directory, compilers, checks, reference)
-    else:
-        from tools.hia_selfhost_select import qualify_select
-        observations = qualify_select(directory, compilers, checks, reference)
+    from tools.hia_selfhost_native_observer import transport_profile, child_cpu_ns
+    child_before = child_cpu_ns()
+    with transport_profile() as transport:
+        if family == "elf":
+            source = data["source"] if label == "original" else data["modified_source"]
+            # This is the pinned bytesum artifact produced earlier by this same
+            # fresh generation chain, transported into this worker's own directory.
+            (directory / (label + "-bytesum.image.bin")).write_bytes(data["sample_image"])
+            observations = qualify_elf_outputs(directory, ((label, compiler, source),), data["sample"], checks)
+        elif family == "exports":
+            from tools.qualify_hia_selfhost_exports import qualify as qualify_exports
+            observations = qualify_exports(directory, compiler, checks, reference, label)
+        elif family == "names":
+            from tools.hia_selfhost_names import qualify as qualify_names
+            observations = qualify_names(directory, compiler, checks, reference, label)
+        elif family == "cli":
+            from tools.qualify_hia_selfhost_cli import qualify as qualify_cli
+            source = data["source"] if label == "original" else data["modified_source"]
+            observations = qualify_cli(directory, compiler, source, checks, reference, label)
+        elif family == "resource":
+            from tools.hia_selfhost_resources import qualify_resources
+            observations = qualify_resources(directory, compilers, checks, reference)
+        elif family == "bulk":
+            from tools.hia_selfhost_bulk import qualify_bulk
+            observations = qualify_bulk(directory, compilers, checks, reference)
+        elif family == "loan":
+            from tools.hia_selfhost_loans import qualify_loans
+            observations = qualify_loans(directory, compilers, checks, reference)
+        elif family == "cfg":
+            from tools.hia_selfhost_cfg_worklist import qualify as qualify_cfg
+            observations = qualify_cfg(directory, compilers, checks, reference)
+        elif family == "effects":
+            from tools.hia_selfhost_effects import qualify as qualify_effects
+            observations = qualify_effects(directory, compilers, checks, reference)
+        elif family == "multi":
+            from tools.hia_selfhost_multi_results import qualify as qualify_multi
+            observations = qualify_multi(directory, compilers, checks, reference)
+        elif family == "explicit-traps":
+            from tools.hia_selfhost_traps import qualify as qualify_traps
+            observations = qualify_traps(directory, compilers, checks, reference)
+        elif family == "signed":
+            from tools.hia_selfhost_signed_cases import qualify as qualify_signed
+            observations = qualify_signed(directory, compilers, checks, reference)
+        elif family == "scalar-casts":
+            from tools.hia_selfhost_scalar_casts import qualify as qualify_casts
+            observations = qualify_casts(directory, compilers, checks, reference)
+        elif family == "keyword":
+            from tools.hia_selfhost_keywords import qualify as qualify_keyword
+            observations = qualify_keyword(directory, compilers, checks, reference)
+        elif family == "owned":
+            from tools.qualify_hia_selfhost_owned_elf import qualify as qualify_owned_elf
+            owned = qualify_owned_elf(directory / (label + "-owned-elf"), compiler)
+            checks[label + "_owned_elf_report_pass"] = owned["status"] == "PASS_SCOPED_OWNED_BUFFER_ELF"
+            for row in owned["cases"]:
+                checks[label + "_owned_elf_" + row["case"]["id"]] = row["pass"]
+            for row in owned["refusals"]:
+                checks[label + "_owned_elf_reject_" + row["name"]] = row["pass"]
+            observations = [{"compiler": label, "report": owned}]
+        elif family == "chain":
+            from tools.qualify_hia_selfhost_chain_elf import qualify as qualify_chain_elf
+            from tools.qualify_hia_selfhost_chain_flow import qualify as qualify_chain_allocator
+            chain = qualify_chain_elf(directory / (label + "-chain-elf"), compiler)
+            checks[label + "_chain_elf_report_pass"] = chain["status"] == "PASS_SCOPED_CHAIN_ELF"
+            for row in chain["cases"]:
+                checks[label + "_chain_elf_" + row["case"]["id"]] = row["pass"]
+            for row in chain["refusals"]:
+                checks[label + "_chain_elf_reject_" + row["name"]] = row["pass"]
+            allocator = qualify_chain_allocator(directory / (label + "-chain-allocator"), compiler)
+            checks[label + "_chain_allocator_report_pass"] = (allocator["status"] == "PASS_SCOPED_CHAIN_ALLOCATOR_CONTRACT"
+                and allocator["source_files_unchanged"])
+            for row in allocator["cases"]:
+                checks[label + "_chain_allocator_" + row["case"]["id"]] = row["pass"]
+            observations = {"chain": [{"compiler": label, "report": chain}],
+                            "allocator": [{"compiler": label, "report": allocator}]}
+        elif family == "capacity":
+            from tools.hia_selfhost_capacity import qualify_capacity
+            observations = qualify_capacity(directory, compilers, checks, reference)
+        elif family == "tail":
+            from tools.hia_selfhost_tailcalls import qualify_tailcalls
+            observations = qualify_tailcalls(directory, compilers, checks, reference)
+        else:
+            from tools.hia_selfhost_select import qualify_select
+            observations = qualify_select(directory, compilers, checks, reference)
+    child_after = child_cpu_ns()
+    transport["all_phase_family_child_user_ns"] = child_after[0] - child_before[0]
+    transport["all_phase_family_child_system_ns"] = child_after[1] - child_before[1]
     _read_phase_inputs(request["inputs"])
     if source_manifest() != before:
         raise ValueError("qualification phase source changed")
@@ -632,6 +638,7 @@ def qualification_phase(request_path):
             "source_manifest_sha256": request["source_manifest_sha256"],
             "input_sha256": {key: value["sha256"] for key, value in request["inputs"].items()},
             "checks": checks, "observations": observations,
+            "native_transport_profile": transport,
             "status": "PASS" if all(checks.values()) else "FAIL",
             "elapsed_ns": time.monotonic_ns() - started,
             "worker_pid": os.getpid(),
@@ -664,8 +671,10 @@ class _PhaseArchivePool:
     def __exit__(self, *exception):
         self._pool.shutdown(wait=True)
 
-    def submit(self, function, *arguments):
+    def submit(self, function, *arguments, archive_receipt=None):
         self._slots.acquire()
+        if archive_receipt is not None:
+            archive_receipt["archive_slot_acquired_monotonic_ns"] = time.monotonic_ns()
         try:
             future = self._pool.submit(function, *arguments)
         except BaseException:
@@ -677,6 +686,8 @@ class _PhaseArchivePool:
 
 def _seal_qualification_phase(phase_directory, archive_token, receipt_path, report, receipt):
     from tools.hia_evidence_archive import archive_completed_stage
+    receipt["archive_started_monotonic_ns"] = time.monotonic_ns()
+    receipt_path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
     receipt["raw_artifacts"] = archive_completed_stage(phase_directory, archive_token)
     receipt["archive_completed_monotonic_ns"] = time.monotonic_ns()
     receipt_path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
@@ -730,9 +741,15 @@ def _run_qualification_phase(directory, family, label, compiler, manifest_digest
             or report.get("fresh_host_oracle_process") is not True
             or report.get("successor_process_reuse") is not False):
         raise AssertionError("qualification phase receipt identity differs: " + stem)
-    arguments = (phase_directory, archive_token, directory / (stem + ".process.json"), report, receipt)
+    if "native_transport_profile" in report:
+        receipt["native_transport_profile"] = report["native_transport_profile"]
+    receipt["archive_requested_monotonic_ns"] = time.monotonic_ns()
+    receipt_path = directory / (stem + ".process.json")
+    receipt_path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
+    arguments = (phase_directory, archive_token, receipt_path, report, receipt)
     if archives is not None:
-        return archives.submit(_seal_qualification_phase, *arguments)
+        return archives.submit(_seal_qualification_phase, *arguments, archive_receipt=receipt)
+    receipt["archive_slot_acquired_monotonic_ns"] = time.monotonic_ns()
     return _seal_qualification_phase(*arguments)
 
 
