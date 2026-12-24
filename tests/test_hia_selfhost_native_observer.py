@@ -305,6 +305,44 @@ class NativeObserverFrameSourceTests(unittest.TestCase):
                 expected += image + source
                 self.assertEqual(observer.frame(*values), expected)
 
+    def test_workspace_header_observes_exact_offsets_and_refuses_short_response(self):
+        import subprocess
+        from unittest.mock import patch
+        from tools import hia_selfhost_native_observer as observer
+
+        with tempfile.TemporaryDirectory(prefix="hia-observer-header-source-") as directory:
+            root = Path(directory)
+            image, executable = root / "image.bin", root / "observer.bin"
+            image.write_bytes(b"source fixture only")
+            executable.write_bytes(b"not executed")
+            for index, size in enumerate((0, 7, 8, 15, 16, 1031, 1032, 4096)):
+                # Vary both preceding extents so header offsets cannot
+                # accidentally be relative to the full response origin.
+                source = bytes(range(index))
+                output = b"\xa5" * (index * 3)
+                workspace = bytes((i * 7 + index) & 255 for i in range(size))
+                raw = b"HIAOBR02" + struct.pack("<2Q", 31, 37) + source + output + workspace
+                expected = {str(at): int.from_bytes(workspace[at:at+8], "little")
+                            for at in observer.WORKSPACE_FIELDS if size >= at+8}
+                with self.subTest(workspace_size=size):
+                    with patch.object(observer, "execute", return_value=subprocess.CompletedProcess(
+                            ["ordinary-protocol-fixture"], 0, raw, b"")) as executed:
+                        result, observed = observer.invoke(root, "header-" + str(index), executable,
+                            image, source, capacity=len(output), workspace_size=size, workspace_fill=90)
+                    executed.assert_called_once()
+                    self.assertEqual(result["status"], "returned")
+                    self.assertEqual(observed, output)
+                    self.assertEqual(result["workspace_header"], expected)
+                    if size:
+                        label = "short-" + str(index)
+                        with patch.object(observer, "execute", return_value=subprocess.CompletedProcess(
+                                ["ordinary-protocol-fixture"], 0, raw[:-1], b"")):
+                            result, observed = observer.invoke(root, label, executable, image, source,
+                                capacity=len(output), workspace_size=size, workspace_fill=90)
+                        self.assertEqual(result["status"], "protocol_failed")
+                        self.assertEqual(observed, b"")
+                        self.assertEqual((root / (label + ".failure-stdout.raw")).read_bytes(), raw[:-1])
+
     def test_parameter_rejections_keep_the_original_type_and_range_contract(self):
         from tools import hia_selfhost_native_observer as observer
 
