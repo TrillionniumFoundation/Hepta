@@ -1,0 +1,60 @@
+{
+  "current_grammar": {
+    "accepted_headers": [
+      "hia-asm.v1",
+      "hia-asm.v2"
+    ],
+    "canonical_core_authority": "hepta.hia_program.verify_program",
+    "canonical_header": "hia-asm.v1",
+    "normalization_provenance_api": "hepta.hia_agent_assembly.canonicalize_assembly(include_provenance=True)",
+    "object_source_map_scope": {
+      "composite_inputs": false,
+      "instruction_ranges_only": true,
+      "loaded_addresses": false,
+      "module_inputs": false,
+      "object_type": "ELF ET_REL",
+      "source_kind": "primitive assembly",
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    "selfhost_compiler_text_input": "canonical hia-asm.v1 after public frontend admission",
+    "semantic_context_inference": false,
+    "source_map_api": "hepta.hia_agent_assembly.assemble_program_with_map",
+    "v1_grammar_preserved": true,
+    "v2_conveniences": [
+      "hash comments outside strings",
+      "entry block (*)",
+      "typed const literal",
+      "typed call callee(arguments)"
+    ]
+  },
+  "current_ordinary_module_interface": {
+    "MCP_available": true,
+    "backend_refinement_proved": false,
+    "native_graph_required": true,
+    "targets": [
+      "x86_64-unknown-linux-gnu"
+    ],
+    "whole_language_self_hosted": false
+  },
+  "exact_commit": "4dee20ad5964e8f6e2ab397e5044f1932418bde6",
+  "optimized_direct_build_scope": {
+    "backend_refinement_proved": false,
+    "default": "none",
+    "native_execution_qualified": false,
+    "performance_proved": false,
+    "target": "x86_64-unknown-linux-gnu",
+    "whole_language_soundness_proved": false
+  },
+  "package_scope": {
+    "backend_refinement_proved": false,
+    "max_modules": 64,
+    "targets": [
+      "x86_64-unknown-linux-gnu"
+    ],
+    "whole_language_self_hosted": false
+  },
+  "recommendation": "Keep v1 canonical compatibility, v2 deterministic convenience lowering, explicit typed module/effect interfaces and provenance; require actual ordinary native frontend proof and installed discovery before claiming semantic context inference or whole-language native syntax upgrade. Do not add syntax aliases as a substitute for complete backend coverage.",
+  "registry_file_sha256": "8c99a129fd1b87ed2f210c9bf5c31cc9d3651e85c41411fcb52de623c5c40313",
+  "registry_internal_sha256": "c85278e531877b65f46a753af26fac81738d9c7d617f68a0003c65f80f20ab00",
+  "schema": "hepta.audit.current-syntax-capability-boundaries.v1"
+}
