@@ -1,0 +1,27 @@
+--- /tmp/hia-structure-empty-1943-1224/original/hepta/hia_program.py	2026-12-24 13:50:42.620092731 -0800
++++ /tmp/hia-structure-empty-1943-1224/candidate/hepta/hia_program.py	2026-12-24 13:50:42.846252687 -0800
+@@ -206,7 +206,7 @@
+             if children > MAX_NODES - count - queued:
+                 _reject("program exceeds queued-node budget", "E_HIA_LIMIT")
+             queued += children
+-            size += 2 + max(0, children - 1)  # container plus commas
++            size += children + 1 if children else 2  # container plus commas
+             if kind is dict:
+                 size += children  # colons
+                 for key in current:
+@@ -225,6 +225,15 @@
+                 values = current.values()
+             else:
+                 values = current
++            # _decode supplies a private detached or decoded graph. An empty
++            # container has no descendants: its active scope closes here,
++            # after exactly the same node, key and byte checks. The original
++            # close marker would perform no additional admission check.
++            if not children:
++                if size > MAX_BYTES:
++                    _reject("program exceeds byte budget before encoding", "E_HIA_LIMIT")
++                active.remove(identity)
++                continue
+             # Retain the original container until its active-path scope ends.
+             # Children are still captured before descent, in the same order;
+             # the stack therefore visits them right to left as before.
