@@ -523,3 +523,16 @@ def build_locked_module_package(directory, lock, output, *, native, target, **op
     """Build the locked package through its independently selected graph owner."""
     from .hia_module_package import build_locked_module_package as build
     return build(directory, lock, output, native=native, target=target, **options)
+
+
+def build_windows_x64_scalar_object(source, output, *, target="x86_64-pc-windows-msvc", timeout_ms=15000):
+    """Explicit experimental COFF scalar leaf API; not a generic CLI/MCP backend."""
+    from .hia_windows_x64_scalar import build_windows_x64_scalar_object as build
+    return build(source, output, target=target, timeout_ms=timeout_ms)
+
+
+def validate_windows_x64_scalar_object(source, object_bytes, *, target="x86_64-pc-windows-msvc",
+                                       timeout_ms=15000):
+    """Independently check supplied Core/COFF object bytes without any emission or execution."""
+    from .hia_windows_x64_scalar_validation import validate_windows_x64_scalar_object as validate
+    return validate(source, object_bytes, target=target, timeout_ms=timeout_ms)
