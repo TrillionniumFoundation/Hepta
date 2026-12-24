@@ -182,6 +182,86 @@ class DerivedSourceMaintenanceTests(unittest.TestCase):
                 refresh.expected_outputs(stage, self.rows, stamps)
         self.assert_original()
 
+    def stage_mirror_pair(self):
+        mirror, canonical = next(iter(refresh.DERIVED_MIRRORS.items()))
+        raw = b'old generated mirror bytes\n'
+        for name in (mirror, canonical):
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(raw)
+            path.chmod(0o644)
+        self.paths = tuple(sorted((*self.paths, mirror, canonical)))
+        self.rows.update({name: (raw, refresh.stamp(self.root / name))
+                          for name in (mirror, canonical)})
+        self.rows = dict(sorted(self.rows.items()))
+        patch.object(refresh, 'input_paths', return_value=self.paths).start()
+        return mirror, canonical
+
+    def test_exact_two_mirrors_only_and_initial_pair_custody(self):
+        self.assertEqual(set(refresh.DERIVED_MIRRORS), {
+            'hepta/_data/examples/hia_bootstrap/source_diagnostic_selection.hepta',
+            'hepta/_data/examples/hia_bootstrap/source_map_identity.hepta'})
+        self.assertFalse(refresh.generated('hepta/_data/examples/hia_bootstrap/unrelated.hepta'))
+        mirror, canonical = self.stage_mirror_pair()
+        self.assertEqual(refresh.mirror_pairs(refresh.capture(self.root)), ((mirror, canonical),))
+        (self.root / mirror).chmod(0o600)
+        with self.assertRaisesRegex(ValueError, 'source file custody differs'):
+            refresh.capture(self.root)
+        (self.root / mirror).chmod(0o644)
+        (self.root / mirror).write_bytes(b'bad bytes')
+        with self.assertRaisesRegex(ValueError, 'mirror input bytes'):
+            refresh.capture(self.root)
+        (self.root / mirror).unlink()
+        with self.assertRaisesRegex(ValueError, 'incomplete derived mirror pair'):
+            refresh.capture(self.root)
+
+    def test_exact_pair_replayed_and_published_with_same_bytes(self):
+        mirror, canonical = self.stage_mirror_pair()
+        stage, stamps = self.stage()
+        for name in (mirror, canonical, self.output_name):
+            (stage / name).write_bytes(b'new identical output\n')
+        with (patch.object(refresh, 'DERIVED_DOCUMENTS', frozenset((self.output_name,))),
+              patch.object(refresh, 'DERIVED_CODE', frozenset())):
+            outputs = refresh.expected_outputs(stage, self.rows, stamps)
+            self.assertEqual(outputs[mirror], outputs[canonical])
+            self.assertEqual(set(refresh.publish(self.root, self.rows, outputs, check=True)), set(outputs))
+            self.assert_original()
+            self.assertEqual(set(refresh.publish(self.root, self.rows, outputs, check=False)), set(outputs))
+        self.assertEqual((self.root / mirror).read_bytes(), (self.root / canonical).read_bytes())
+        self.assertEqual(refresh.stamp(self.root / mirror)[2:4], (refresh.MIRROR_MODE, 1))
+
+    def test_mirror_partial_mismatch_mode_and_unrelated_write_refused(self):
+        mirror, canonical = self.stage_mirror_pair()
+        unrelated = 'hepta/_data/examples/hia_bootstrap/unrelated.hepta'
+        p = self.root / unrelated
+        p.write_bytes(b'outside roster'); p.chmod(0o644)
+        self.paths = tuple(sorted((*self.paths, unrelated)))
+        self.rows[unrelated] = (p.read_bytes(), refresh.stamp(p))
+        self.rows = dict(sorted(self.rows.items()))
+        patch.object(refresh, 'input_paths', return_value=self.paths).start()
+        stage, stamps = self.stage()
+        (stage / self.output_name).write_bytes(b'generated doc')
+        (stage / canonical).write_bytes(b'new canonical')
+        with (patch.object(refresh, 'DERIVED_DOCUMENTS', frozenset((self.output_name,))),
+              patch.object(refresh, 'DERIVED_CODE', frozenset())):
+            with self.assertRaisesRegex(ValueError, 'did not replay both derived mirror members'):
+                refresh.expected_outputs(stage, self.rows, stamps)
+            (stage / mirror).write_bytes(b'wrong mirror')
+            with self.assertRaisesRegex(ValueError, 'mirror output bytes'):
+                refresh.expected_outputs(stage, self.rows, stamps)
+            (stage / mirror).write_bytes(b'new canonical'); (stage / mirror).chmod(0o600)
+            with self.assertRaisesRegex(ValueError, 'source file custody differs'):
+                refresh.expected_outputs(stage, self.rows, stamps)
+            (stage / mirror).chmod(0o644)
+            (stage / unrelated).write_bytes(b'changed unrelated')
+            with self.assertRaisesRegex(ValueError, 'author changed a non-generated input'):
+                refresh.expected_outputs(stage, self.rows, stamps)
+        for outputs in ({canonical: b'partial'}, {canonical: b'expected', mirror: b'wrong'}):
+            for check in (True, False):
+                with self.subTest(outputs=outputs, check=check), self.assertRaisesRegex(ValueError, 'derived mirror'):
+                    refresh.publish(self.root, self.rows, outputs, check=check)
+                self.assert_original()
+
     def test_child_authors_import_from_the_captured_stage_not_ambient_pythonpath(self):
         stage, _ = self.stage()
         (stage / 'probe_dependency.py').write_text("VALUE = 'captured stage'\n")

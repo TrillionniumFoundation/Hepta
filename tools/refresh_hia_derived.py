@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 import re
 import shlex
+import stat
 import subprocess
 import sys
 import tempfile
@@ -76,6 +77,16 @@ DERIVED_INPUT_SECTIONS = {
     'docs/CURRENT.md': (b'<!-- BEGIN GENERATED HIA COMPILER CAPACITY -->',
                         b'<!-- END GENERATED HIA COMPILER CAPACITY -->'),
 }
+# Exact packaged mirrors authored by the same original bootstrap generators.
+# Never treat a directory prefix as authority to rewrite package resources.
+DERIVED_MIRRORS = {
+    'hepta/_data/examples/hia_bootstrap/source_diagnostic_selection.hepta':
+        'examples/hia_bootstrap/source_diagnostic_selection.hepta',
+    'hepta/_data/examples/hia_bootstrap/source_map_identity.hepta':
+        'examples/hia_bootstrap/source_map_identity.hepta',
+}
+MIRROR_MODE = stat.S_IFREG | 0o644
+
 DERIVED_CODE = frozenset((
     'hepta/hia_composite_constructor_errors.py',
     'hepta/hia_composite_functions_errors.py',
@@ -114,8 +125,37 @@ def require(value, message):
 
 
 def generated(name):
-    return name in DERIVED_DOCUMENTS or name in DERIVED_CODE or (
+    return name in DERIVED_DOCUMENTS or name in DERIVED_CODE or name in DERIVED_MIRRORS or (
         name.startswith('examples/hia_bootstrap/') and name.endswith('.hepta'))
+
+
+def mirror_pairs(rows):
+    """Bind exact current pairs; missing, aliased or mismatched inputs refuse."""
+    pairs = []
+    for mirror, canonical in DERIVED_MIRRORS.items():
+        if mirror not in rows and canonical not in rows:
+            continue
+        require(mirror in rows and canonical in rows and rows[mirror] is not None
+                and rows[canonical] is not None,
+                'incomplete derived mirror pair: ' + mirror)
+        left, right = rows[mirror], rows[canonical]
+        require(left[1][2:4] == right[1][2:4] == (MIRROR_MODE, 1),
+                'derived mirror input mode or alias differs: ' + mirror)
+        require(left[0] == right[0], 'derived mirror input bytes differ: ' + mirror)
+        pairs.append((mirror, canonical))
+    return tuple(pairs)
+
+
+def check_mirror_outputs(rows, outputs, stage=None):
+    for mirror, canonical in mirror_pairs(rows):
+        require(mirror in outputs and canonical in outputs,
+                'original author did not replay both derived mirror members: ' + mirror)
+        require(outputs[mirror] == outputs[canonical],
+                'derived mirror output bytes differ: ' + mirror)
+        if stage is not None:
+            require(stamp(stage / mirror)[2:4] == stamp(stage / canonical)[2:4]
+                    == (MIRROR_MODE, 1),
+                    'derived mirror output mode or alias differs: ' + mirror)
 
 
 def document_envelope(name, raw):
@@ -174,6 +214,7 @@ def capture(root):
         if name in DERIVED_INPUT_SECTIONS:
             document_envelope(name, raw)
         rows[name] = (raw, before)
+    mirror_pairs(rows)
     return rows
 
 
@@ -333,6 +374,7 @@ def expected_outputs(stage, rows, staged_stamps):
         else:
             require(not rewritten and captured is not None and raw == captured[0],
                     'author changed a non-generated input: ' + name)
+    check_mirror_outputs(rows, outputs, stage)
     require((DERIVED_DOCUMENTS | DERIVED_CODE) <= set(outputs),
             'original author did not replay a declared derived document or adapter')
     return outputs
@@ -344,6 +386,7 @@ def publish(root, rows, outputs, *, check):
         check_generated_input(name, rows[name], raw)
     changed = [name for name, raw in outputs.items() if rows[name] is None or raw != rows[name][0]]
     require(all(generated(name) for name in outputs), 'undeclared derived output')
+    check_mirror_outputs(rows, outputs)
     if not check:
         published = {}
         for name in changed:
