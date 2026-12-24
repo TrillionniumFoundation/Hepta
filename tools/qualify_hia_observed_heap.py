@@ -199,7 +199,89 @@ def _counted_resource_dag(raw, model_sources):
                 pending.append(dependency)
     require(ancestors == set(range(final)),
             "final counted axiom audit must import every original unit")
-    return boundaries, dependencies
+    return _counted_memory_witness_dag(raw, model_sources, plan, dependencies)
+
+
+def _counted_declaration_dependencies(plan, fixed_prefix):
+    """Conservatively retain every earlier visible case-declaration reference."""
+    visible = [modules._visible(unit["body"]).decode() for unit in plan["units"]]
+    declaration = r"(?m)^(?:noncomputable )?(?:def|theorem|abbrev)\s+([A-Za-z_][A-Za-z_0-9']*)"
+    owners = {}
+    for index, text in enumerate(visible):
+        require(re.search(r"(?m)^(?:structure|inductive|example)(?:\s|:)", text) is None,
+                "counted witness organization requires explicit named scalar declarations")
+        for name in re.findall(declaration, text):
+            owners.setdefault(name, set()).add(index)
+    dependencies, ancestors = [], []
+    for index, (unit, text) in enumerate(zip(plan["units"], visible)):
+        restored = "".join(line for _, directives in unit["before"] for line in directives)
+        names = set(re.findall(r"[A-Za-z_][A-Za-z_0-9']*", text + restored))
+        direct = {owner for name in names for owner in owners.get(name, ())
+                  if owner < index}
+        if index < len(fixed_prefix):
+            direct.update(fixed_prefix[index])
+        if index == len(plan["units"]) - 1:
+            direct.update(range(index))
+        complete = set(direct)
+        for owner in direct:
+            complete.update(ancestors[owner])
+        reduced = set(direct)
+        for owner in direct:
+            reduced.difference_update(ancestors[owner])
+        dependencies.append(sorted(reduced))
+        ancestors.append(complete)
+    modules.validate_dependencies(dependencies, len(plan["units"]))
+    require(ancestors[-1] == set(range(len(plan["units"]) - 1)),
+            "final counted axiom audit must retain every witness unit")
+    return dependencies
+
+
+def _counted_memory_witness_dag(raw, model_sources, original, dependencies):
+    """Separate explicit witness families without rewriting any Lean declaration."""
+    if b"namespace HiaActualReturnedLoans\n" not in raw:
+        return [unit["start"] for unit in original["units"]] + [len(raw)], dependencies
+
+    visible = modules._visible(b"".join(unit["body"] for unit in original["units"]))
+    def position(token):
+        require(visible.count(token) == 1, "one original counted witness marker is required")
+        return visible.index(token)
+
+    memory = position(b"namespace HiaActualMemoryEvents\n")
+    returned = position(b"namespace HiaActualReturnedLoans\n")
+    first = position(b"def sample_0_events_prefix_0 :")
+    actions = position(b"theorem sample_0_action_length_0 :")
+    samples = [int(value) for value in re.findall(
+        rb"(?m)^theorem sample_([0-9]+)_action_length_0 :", visible[memory:returned])]
+    require(samples == list(range(len(samples))) and len(samples) >= 2,
+            "complete ordered counted sample families are required")
+    sample = str(samples[-1]).encode()
+    last_actions = position(b"theorem sample_" + sample + b"_action_length_0 :")
+    aggregate = position(b"def sample_" + sample + b"_memory_prefix_0 :")
+    occurrences = [match.start() for match in re.finditer(
+        rb"(?m)^theorem sample_" + sample + rb"_events_at_[0-9]+ :", visible)
+        if last_actions < match.start() < aggregate]
+    require(len(occurrences) >= 3, "counted memory occurrence families are incomplete")
+    middle = min(occurrences[2:], key=lambda point: abs(
+        2 * point - occurrences[1] - aggregate))
+    model = [item for item in original["models"] if item["name"] == "HiaObservedReturnedLoans"]
+    require(len(model) == 1, "original returned-loan model is required")
+    # The exact model body is masked; its following case namespace is a legal cut.
+    suffix = returned
+    join = position(b"theorem observed_complete_walk_memory_returns :")
+    bridge = position(b"theorem observed_same_run_complete_and_heap :")
+    prefix = [unit["start"] for unit in original["units"] if unit["start"] < bridge]
+    boundaries = prefix + [bridge, first, actions, last_actions, occurrences[0],
+                           occurrences[1], middle, aggregate, suffix, join, len(raw)]
+    require(all(a < b for a, b in zip(boundaries, boundaries[1:])),
+            "counted witness families are not in original source order")
+    planned = modules.plan_case(raw, model_sources, boundaries=boundaries)
+    require(planned["models"] == original["models"]
+            and planned["queries"] == original["queries"]
+            and planned["source_sha256"] == original["source_sha256"]
+            and b"".join(raw[a:b] for a, b in zip(boundaries, boundaries[1:])) == raw,
+            "counted witness organization changed original proof inventory")
+    graph = _counted_declaration_dependencies(planned, dependencies[:len(prefix)])
+    return boundaries, graph
 
 
 def _check_counted_resource_case(kernel_modules, path):
