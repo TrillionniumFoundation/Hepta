@@ -87,7 +87,8 @@ def assembly_language_profile():
         "syntax_limits": {"source_bytes": MAX_SOURCE_BYTES, "lines": MAX_LINES,
             "line_bytes": MAX_LINE_BYTES, "functions": MAX_FUNCTIONS,
             "blocks": MAX_BLOCKS, "operations": MAX_OPERATIONS,
-            "list_items": MAX_LIST_ITEMS, "attribute_depth": MAX_ATTRIBUTE_DEPTH},
+            "list_items": MAX_LIST_ITEMS, "attribute_nodes": MAX_ATTRIBUTE_NODES,
+                          "attribute_depth": MAX_ATTRIBUTE_DEPTH},
         "max_source_bytes": MAX_SOURCE_BYTES, "max_lines": MAX_LINES,
     }
 
