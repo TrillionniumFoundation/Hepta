@@ -274,13 +274,9 @@ class HIAAgentService:
                    "hosted ARM64 objects do not enable evaluation, adoption, rollback or slot execution",
                    "execution")
 
-    def _journal_request_binding(self, tool, arguments):
-        """Bind explicit producer selection without changing the request owner.
-
-        Default callers retain the original two-field digest input. For an
-        explicit selfhost execution selection, a changed backend conflicts
-        with an existing key; its historical record is retained, not reissued.
-        """
+    @staticmethod
+    def _check_reference_observation_key(tool, arguments):
+        """Retained hosted grammar; the selected journal owns its own check."""
         if tool == "hia_describe" and type(arguments) is dict and "observation_key" in arguments:
             value = arguments["observation_key"]
             # Identifier regexes ending in '$' may admit a trailing newline.
@@ -289,6 +285,13 @@ class HIAAgentService:
                     and value[0].isalnum()
                     and all(char.isalnum() or char in "_.:/-" for char in value)):
                 reject("E_HIA_OBSERVATION_KEY", "observation_key must be a complete ASCII identifier of 1-192 characters")
+    def _journal_request_binding(self, tool, arguments):
+        """Bind explicit producer selection without changing the request owner.
+
+        Default callers retain the original two-field digest input. For an
+        explicit selfhost execution selection, a changed backend conflicts
+        with an existing key; its historical record is retained, not reissued.
+        """
         binding = {"tool": tool, "arguments": arguments}
         if self.hosted_scalar is not None:
             binding["hosted_scalar_backend"] = self.identities["backend_sha256"]
@@ -1210,6 +1213,7 @@ class HIAAgentService:
         try:
             # Snapshot before inspecting any mutable producer dictionaries.
             arguments = decode_data(wire(arguments))
+            self._check_reference_observation_key(tool, arguments)
             request_digest = digest(self._journal_request_binding(tool, arguments))
             request_id = "r-" + request_digest
             if tool == "hia_resource_read":
