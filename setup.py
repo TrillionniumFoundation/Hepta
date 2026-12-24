@@ -10,11 +10,6 @@ from setuptools import setup
 from setuptools.command.build_py import build_py
 
 ROOT=Path(__file__).resolve().parent
-# Pure assembly position projection source/data, no installed selection.
-POSITION_PROJECTION_RESOURCES=(
-    'examples/hia_bootstrap/assembly_position_record.hepta',
-    'examples/hia_bootstrap/assembly_position_record_labels.json',
-)
 
 def agent_resources():
     tree=ast.parse((ROOT/'hepta/hia_agent_contract.py').read_text())
@@ -38,7 +33,7 @@ class AgentResourceBuild(build_py):
     def run(self):
         super().run()
         self._agent_outputs=[]
-        for name in agent_resources()+POSITION_PROJECTION_RESOURCES:
+        for name in agent_resources():
             source=ROOT/name
             if not source.is_file():raise ValueError('missing Agent package resource: '+name)
             target=Path(self.build_lib)/'hepta/_data'/name

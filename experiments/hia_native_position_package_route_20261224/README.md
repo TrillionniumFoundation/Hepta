@@ -21,9 +21,9 @@ Usage from the explicit source tree (no ordinary installation claim):
         nodes = decode_positions(raw, records)
 
 The exact manifest fixes source, label and image hashes, compiler, explicit
-profile and filename. Package source resources are sourced only from the
-checkout or package-owned resource path; package data registry and sdist
-MANIFEST include them. The exact small image and manifest are persisted
+profile and filename. Both source resources reside canonically below hepta/_position_projection,
+explicit pyproject package-data and sdist MANIFEST include them. The loader
+reads only the module-relative resource path with no checkout fallback. The exact small image and manifest are persisted
 beside the actual qualification report, not automatically installed or loaded.
 The selected image is captured in the existing sealed executable mechanism,
 and every package API call verifies exact live text and mapping identity
@@ -75,10 +75,53 @@ installed, production, added-tree cold or service claim.
 
 Rebuild with exact historical compiler/source:
 
-    python3.12 -I -S -B build.py --source-root <exact-1702> --compiler <exact-B3> --cold-report <exact-1702-cold> --projection-source <candidate>/examples/hia_bootstrap/assembly_position_record.hepta --output <fresh-build>
+    python3.12 -I -S -B build.py --source-root <exact-1702> --compiler <exact-B3> --cold-report <exact-1702-cold> --projection-source <candidate>/hepta/_position_projection/assembly_position_record.hepta --output <fresh-build>
 
 Copy the exact checked manifest beside the actual rebuilt image; hash both.
 Run the actual package fixture harness with the independently built original
 producer from the preceding position protocol experiment:
 
     python3.12 -I -S -B qualify.py --source-root <exact-1702> --candidate-root <candidate> --manifest <manifest> --manifest-sha256 <exact-manifest-sha> --producer <original-producer.image.bin> --output <fresh-owner>
+
+Packaging correction: the original closed-resource wheel fixture copies hepta/ and only its established Agent resource list. The two pure position data files now travel inside hepta directly; setup.py and original Agent discovery/resource roster remain unchanged. Historical #1868 result remains attributed to its exact earlier source tree; the isolated packaging correction is separately qualified.
+
+## Corrective original-style installed-resource qualification
+
+The previous packaging hook expected additional examples paths not present
+in the original CLI test's deliberately closed projection. The correction
+moves the two already-added resources byte-for-byte into a single canonical
+module-relative directory, hepta/_position_projection, with explicit
+setuptools package-data. The obsolete examples copies are removed. Original
+setup.py and the original Agent resource list/test remain byte-identical.
+No new Agent resources or authority. The loader never consults the checkout
+examples directory or a second resource location.
+
+Actual isolated wheel build/install from exactly the original 205 closed
+Agent resource paths plus the hepta package and original three build metadata
+files. Compact immutable hardlinks preserve the exact projected input bytes;
+build artifacts are separate. 562 projected input files, all original Agent
+resource bytes found at exactly their original hepta/_data paths; both new
+direct package resources present and exact. 564 wheel members, no top-level
+checkout tools/examples. Actual wheel 6,633,645 bytes SHA256
+61c8a866cfca7b2e13ca529a93fd6f73d6ed662be5eb3ca1e89e0c49d705143e.
+Wheel build, installation and isolated selected API child all exited 0 under
+the original 120-second command limits, offline pip no dependencies/build
+isolation. Installed child used -I -S -B, empty PATH, and actual installed
+module/resource paths only, no authoring tools import. Selected exact B3
+manifest/image preserved, actual 2,099,665 native calls, all 17 original
+position protocol fixtures passed including exact 1 MiB source, expired
+context and wrong pin refused, original default restored. This qualifies
+the specific installed position-resource route and wheel closure, not the
+entire original CLI installed execution test, whole delivery or changed-tree
+cold qualification. Exact original CLI test is not modified.
+
+Corrected wheel report SHA256
+1f685589cc0c7b2f88753a0e80f7beb3418751ed43d59e46ed2cbb0f0ceb8276.
+Installed child report SHA256
+6118472ec43af018dcfc9449ef3a17976fda459c29e50b47b91a1e2c8a3d83b3.
+Reproduce with exact original historical source and explicit candidate:
+
+    python3.12 -B wheel_qualify.py --candidate-root <candidate> --source-root <exact-1702> --manifest <exact-manifest> --output <fresh-wheel-case>
+
+The previous report remains historical evidence from its exact #1868 tree;
+the corrected wheel's scope is independently described here.
