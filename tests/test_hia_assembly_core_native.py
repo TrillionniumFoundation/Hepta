@@ -155,6 +155,36 @@ class AssemblyCoreNativeTests(unittest.TestCase):
             with self.subTest(suffix=suffix),self.assertRaises(HIAAssemblyRejected):
                 self.frontend.render(V2.encode()+b'# invalid '+suffix)
 
+    def test_bare_final_carriage_return_is_refused_before_output_and_positions(self):
+        for source in (V1, V2):
+            expected = self.frontend.render(source.encode())
+            for valid in (source.rstrip("\n"), source.replace("\n", "\r\n")):
+                self.assertEqual(self.frontend.render(valid.encode()), expected)
+            for invalid in (source.rstrip("\n")+"\r", source+"\r",
+                            source.replace("\n", "\r", 1)):
+                raw=invalid.encode()
+                with self.subTest(raw=repr(raw[-30:])):
+                    b=ctypes.create_string_buffer(raw)
+                    output=ctypes.create_string_buffer(b"\xa5"*1024)
+                    work=ctypes.create_string_buffer(65536)
+                    status=self.frontend._entry(b,len(raw),output,1024,work,65536)
+                    self.assertEqual(status,0xffffffff)
+                    self.assertEqual(output.raw[:1024],b"\xa5"*1024)
+                    self.assertEqual(b.raw[:len(raw)],raw)
+                    with self.assertRaises(HIAAssemblyRejected):
+                        self.frontend.render(raw)
+                    # Position mode has a disjoint record output extent, which
+                    # must remain entirely untouched by lexical preflight.
+                    record_work = ctypes.create_string_buffer(65536 + 128)
+                    ctypes.memset(ctypes.addressof(record_work)+65536,165,128)
+                    struct.pack_into("<Q",record_work,136,1)
+                    status=self.frontend._entry(b,len(raw),output,1024,record_work,len(record_work))
+                    self.assertEqual(status,0xffffffff)
+                    self.assertEqual(output.raw[:1024],b"\xa5"*1024)
+                    self.assertEqual(record_work.raw[65536:],b"\xa5"*128)
+                    with self.assertRaises(HIAAssemblyRejected):
+                        self.frontend.render_with_positions(raw)
+
     def test_input_and_output_bounds_have_no_success_on_partial_result(self):
         for raw in (b' '*(1048576+1), b' '*16385, b'\n'*16384):
             with self.assertRaises(HIAAssemblyRejected):

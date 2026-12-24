@@ -43,6 +43,17 @@ class AssemblyV2Tests(unittest.TestCase):
         for x in (0,1,127,252,253,254,255):
             self.assertEqual(execute_program(core,"transform",[x])["result"],(x+3)&255)
 
+    def test_only_lf_crlf_and_unterminated_final_line_are_admitted(self):
+        for source in (SOURCE, render_assembly(assemble_program(SOURCE))):
+            expected = assemble_program(source).canonical_bytes
+            for valid in (source, source.replace("\n", "\r\n"), source.rstrip("\n")):
+                self.assertEqual(assemble_program(valid).canonical_bytes, expected)
+            for invalid in (source.rstrip("\n") + "\r", source + "\r",
+                            source.replace("\n", "\r", 1)):
+                with self.subTest(invalid=repr(invalid[-30:])), self.assertRaisesRegex(
+                        HIAAssemblyRejected, "carriage return must be part of CRLF"):
+                    assemble_program(invalid)
+
     def test_expanded_entry_parameters_retain_the_original_formal_positions(self):
         _,mapping=assemble_program_with_map(SOURCE)
         rows=mapping["nodes"]
