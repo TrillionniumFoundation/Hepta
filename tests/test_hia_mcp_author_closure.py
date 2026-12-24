@@ -442,6 +442,351 @@ class CurrentMcpAuthorSourceTests(unittest.TestCase):
             self.assertEqual(target.read_bytes(), b'preserve original')
             self.assertEqual(retained, [])
 
+class JournalOriginalCaptureDataTests(unittest.TestCase):
+    def fixture(self, parent):
+        from hashlib import sha256
+        from tools import capture_hia_agent_journal_generation as capture
+        root = parent / 'source'
+        root.mkdir()
+        originals = {}
+        for name in sorted(capture.REQUIRED_INPUTS | {
+                'hepta/__init__.py', 'hepta/journal_dependency.py', 'docs/unrelated.txt'}):
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            raw = (('complete original input: ' + name + '\n').encode()
+                   if name != 'hepta/__init__.py' else b'')
+            if name == capture.CATALOG:
+                raw = b'{"complete":"original catalog bytes","integer":18446744073709551615}\n'
+            path.write_bytes(raw)
+            originals[name] = raw
+        declared = {name: sha256(raw).hexdigest() for name, raw in originals.items()}
+        support = {
+            'schema': 'hepta.hia.selfhost-core-support.v1',
+            'profile': capture.PROFILE, 'source_identity': {'files': declared}}
+        support_raw = (json.dumps(support, sort_keys=True) + '\n').encode()
+        (root / capture.SUPPORT).write_bytes(support_raw)
+        originals[capture.SUPPORT] = support_raw
+        for name in capture.SOURCES:
+            generated = ('complete original author output retained as data: ' + name + '\n').encode()
+            (root / name).write_bytes(generated)
+            originals[name] = generated
+        return capture, root, parent / 'journal-evidence', support, originals
+
+    def assert_failed_only(self, capture, output):
+        self.assertFalse((output / capture.SUCCESS_NAME).exists())
+        failure = json.loads((output / capture.FAILURE_NAME).read_bytes())
+        self.assertEqual(failure['status'], 'FAILED')
+        self.assertFalse(failure['diagnostic_ready'])
+        self.assertFalse(failure['qualification_granted'])
+        return failure
+
+    def test_journal_capture_retains_complete_raw_and_all_declared_python_inputs(self):
+        import io
+        from hashlib import sha256
+        with tempfile.TemporaryDirectory() as temporary:
+            capture, root, output, support, originals = self.fixture(Path(temporary))
+            stdout = io.StringIO()
+            with mock.patch.object(capture, '__file__', str(root / capture.SELF)), \
+                    mock.patch.dict(capture.os.environ, {'GITHUB_SHA': 'a' * 40}, clear=True), \
+                    mock.patch('sys.stdout', stdout):
+                self.assertEqual(capture.main(['--output', str(output)]), 0)
+            result_raw = (output / capture.SUCCESS_NAME).read_bytes()
+            result = json.loads(result_raw)
+            self.assertEqual(result['status'], 'CAPTURED_COMPLETE_ORIGINALS')
+            self.assertEqual(result['required_original_count'], 2)
+            self.assertEqual(set(result['same_as_declared_tracked_sources']), set(capture.SOURCES))
+            self.assertTrue(all(value is False
+                                for value in result['same_as_declared_tracked_sources'].values()))
+            self.assertFalse(result['scope']['qualification_granted'])
+            self.assertFalse(result['scope']['author_invoked_by_capture'])
+            self.assertFalse(result['scope']['compiler_invoked_by_capture'])
+            self.assertFalse(result['scope']['project_imported_by_capture'])
+            self.assertFalse(result['scope']['runtime_import_trace_claimed'])
+            self.assertTrue(result['scope']['input_observation_is_after_original_author_loop'])
+            self.assertTrue(result['scope']['original_ci_log_required_for_author_invocation'])
+            manifest_raw = (output / 'INPUT_SOURCE_MANIFEST.json').read_bytes()
+            manifest = json.loads(manifest_raw)
+            expected = {name for name in support['source_identity']['files']
+                        if name.endswith('.py') and name.startswith(('hepta/', 'tools/'))}
+            expected.update((capture.CATALOG, capture.WORKFLOW))
+            self.assertEqual(set(manifest['files']), expected)
+            self.assertEqual(manifest['observed_input_count'], len(expected))
+            self.assertIn('hepta/journal_dependency.py', manifest['files'])
+            self.assertEqual(manifest['files']['hepta/__init__.py']['bytes'], 0)
+            self.assertNotIn('docs/unrelated.txt', manifest['files'])
+            self.assertEqual(set(manifest['generated_sources']), set(capture.SOURCES))
+            self.assertEqual(set(manifest['authors']), set(capture.AUTHORS.values()))
+            self.assertEqual(set(result['generated']), set(capture.OUTPUT_NAMES.values()))
+            for source in capture.SOURCES:
+                retained_name = capture.OUTPUT_NAMES[source]
+                author = capture.AUTHORS[source]
+                raw = originals[source]
+                self.assertEqual((output / retained_name).read_bytes(), raw)
+                row = manifest['generated_sources'][source]
+                self.assertEqual(row['retained_path'], retained_name)
+                self.assertEqual(row['author_path'], author)
+                self.assertEqual(row['bytes'], len(raw))
+                self.assertEqual(row['sha256'], sha256(raw).hexdigest())
+                self.assertEqual(set(row['stamp']), set(capture.STAMP_FIELDS))
+                self.assertEqual(row['declared_tracked_sha256'],
+                                 support['source_identity']['files'][source])
+                self.assertIs(row['same_as_declared_tracked_source'], False)
+                self.assertEqual(result['source_declared_sha256'][source],
+                                 support['source_identity']['files'][source])
+                self.assertEqual(result['generated'][retained_name],
+                                 {'source_path': source, 'author_path': author,
+                                  'bytes': len(raw), 'sha256': sha256(raw).hexdigest()})
+                self.assertEqual(manifest['authors'][author], manifest['files'][author])
+                self.assertEqual(result['authors'][author],
+                                 {'bytes': len(originals[author]),
+                                  'sha256': sha256(originals[author]).hexdigest()})
+            for name, identity in manifest['files'].items():
+                self.assertEqual(identity['sha256'], sha256(originals[name]).hexdigest())
+                self.assertEqual(identity['bytes'], len(originals[name]))
+            self.assertEqual(result['input_manifest']['sha256'], sha256(manifest_raw).hexdigest())
+            selected = list(output.iterdir())
+            self.assertEqual({path.name for path in selected},
+                {*capture.OUTPUT_NAMES.values(), 'INPUT_SOURCE_MANIFEST.json', capture.SUCCESS_NAME})
+            self.assertTrue(all(path.stat().st_mode & 0o777 == 0o400 for path in selected))
+            self.assertLessEqual(sum(path.stat().st_size for path in selected), 2 << 20)
+            self.assertTrue(all(path.stat().st_size <= 1 << 20 for path in selected))
+            self.assertEqual({name: (root / name).read_bytes() for name in originals}, originals)
+            ready = [json.loads(line) for line in stdout.getvalue().splitlines()]
+            self.assertEqual(ready, [{
+                'diagnostic_ready': True, 'status': result['status'],
+                'generated': result['generated'], 'input_manifest': result['input_manifest'],
+                'generation_receipt': {'path': capture.SUCCESS_NAME,
+                    'bytes': len(result_raw), 'sha256': sha256(result_raw).hexdigest()},
+                'qualification_granted': False}])
+
+    def test_journal_capture_refuses_existing_destination_without_overwrite(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            capture, root, output, _support, _originals = self.fixture(Path(temporary))
+            output.mkdir()
+            original = output / 'agent_journal.hepta'
+            original.write_bytes(b'keep the first original')
+            with self.assertRaises(FileExistsError):
+                capture.capture(root, output, {})
+            self.assertEqual(original.read_bytes(), b'keep the first original')
+            self.assertEqual([path.name for path in output.iterdir()], ['agent_journal.hepta'])
+
+    def test_journal_capture_refuses_catalog_author_and_transitive_input_drift(self):
+        names = ('docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json',
+                 'tools/generate_hia_agent_journal.py',
+                 'tools/generate_hia_slot_result.py', 'hepta/journal_dependency.py')
+        for name in names:
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
+                capture, root, output, _support, originals = self.fixture(Path(temporary))
+                (root / name).write_bytes(originals[name] + b'changed')
+                with self.assertRaisesRegex(ValueError, 'support-bound input differs'):
+                    capture.capture(root, output, {})
+                self.assert_failed_only(capture, output)
+                self.assertTrue(all(not (output / member).exists()
+                                    for member in capture.OUTPUT_NAMES.values()))
+                self.assertFalse((output / 'INPUT_SOURCE_MANIFEST.json').exists())
+
+    def test_journal_capture_refuses_symlink_hardlink_and_fifo_inputs(self):
+        members = ('hepta/journal_dependency.py',
+                   'examples/hia_bootstrap/agent_journal.hepta',
+                   'examples/hia_bootstrap/slot_status_result.hepta')
+        for kind in ('symlink', 'hardlink', 'fifo'):
+            for name in members:
+                with self.subTest(kind=kind, name=name), tempfile.TemporaryDirectory() as temporary:
+                    capture, root, output, _support, originals = self.fixture(Path(temporary))
+                    path = root / name
+                    path.unlink()
+                    outside = Path(temporary) / 'replacement'
+                    outside.write_bytes(originals[name])
+                    if kind == 'symlink':
+                        path.symlink_to(outside)
+                    elif kind == 'hardlink':
+                        os.link(outside, path)
+                    else:
+                        os.mkfifo(path)
+                    with self.assertRaises(ValueError):
+                        capture.capture(root, output, {})
+                    self.assert_failed_only(capture, output)
+                    self.assertTrue(all(not (output / member).exists()
+                                        for member in capture.OUTPUT_NAMES.values()))
+
+    def test_journal_capture_refuses_incomplete_ambiguous_and_unbounded_support(self):
+        kinds = ('missing_journal_source', 'missing_slot_source', 'missing_journal_author',
+                 'missing_slot_author', 'digest_type', 'digest_text', 'parent',
+                 'duplicate', 'partial', 'count')
+        for kind in kinds:
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as temporary:
+                capture, root, output, support, _originals = self.fixture(Path(temporary))
+                files = support['source_identity']['files']
+                missing = {
+                    'missing_journal_source': capture.SOURCES[0],
+                    'missing_slot_source': capture.SOURCES[1],
+                    'missing_journal_author': capture.AUTHORS[capture.SOURCES[0]],
+                    'missing_slot_author': capture.AUTHORS[capture.SOURCES[1]],
+                }
+                author = capture.AUTHORS[capture.SOURCES[1]]
+                if kind in missing:
+                    del files[missing[kind]]
+                elif kind == 'digest_type':
+                    files[author] = True
+                elif kind == 'digest_text':
+                    files[author] = '0' * 63
+                elif kind == 'parent':
+                    files['../outside.py'] = '0' * 64
+                elif kind == 'count':
+                    files.update({'hepta/extra_' + str(i) + '.py': '0' * 64
+                                  for i in range(capture.MEMBER_COUNT_LIMIT)})
+                raw = (json.dumps(support, sort_keys=True) + '\n').encode()
+                if kind == 'duplicate':
+                    raw = raw[:-2] + b',"schema":"duplicate"}\n'
+                elif kind == 'partial':
+                    raw = b'{"source_identity":'
+                (root / capture.SUPPORT).write_bytes(raw)
+                with self.assertRaises(ValueError):
+                    capture.capture(root, output, {})
+                self.assert_failed_only(capture, output)
+                self.assertTrue(all(not (output / member).exists()
+                                    for member in capture.OUTPUT_NAMES.values()))
+
+    def test_journal_capture_enforces_original_and_whole_group_limits_before_retaining(self):
+        from contextlib import ExitStack
+        for kind in ('journal_next_byte', 'slot_next_byte', 'input_total', 'joint_retained_total'):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as temporary:
+                capture, root, output, _support, _originals = self.fixture(Path(temporary))
+                self.assertEqual(capture.MEMBER_LIMIT, 1 << 20)
+                self.assertEqual(capture.RETAINED_TOTAL_LIMIT, 2 << 20)
+                actual_capture = capture.capture_regular
+                reads = []
+
+                def observed(path, limit, expected=None):
+                    reads.append(path)
+                    return actual_capture(path, limit, expected)
+
+                with ExitStack() as scope:
+                    scope.enter_context(mock.patch.object(capture, 'capture_regular', side_effect=observed))
+                    if kind in ('journal_next_byte', 'slot_next_byte'):
+                        source = capture.SOURCES[int(kind == 'slot_next_byte')]
+                        (root / source).write_bytes(b'x' * ((1 << 20) + 1))
+                    elif kind == 'input_total':
+                        scope.enter_context(mock.patch.object(capture, 'INPUT_TOTAL_LIMIT', 1))
+                    else:
+                        for source in capture.SOURCES:
+                            (root / source).write_bytes(b'x' * (1 << 20))
+                    with self.assertRaises(ValueError):
+                        capture.capture(root, output, {})
+                if kind in ('journal_next_byte', 'slot_next_byte', 'input_total'):
+                    self.assertEqual([path for path in reads if path.is_relative_to(root)],
+                                     [root / capture.SUPPORT])
+                self.assert_failed_only(capture, output)
+                self.assertTrue(all(not (output / member).exists()
+                                    for member in capture.OUTPUT_NAMES.values()))
+                self.assertFalse((output / 'INPUT_SOURCE_MANIFEST.json').exists())
+
+    def test_journal_capture_binds_predeclared_inode_before_reading_changed_member(self):
+        targets = ('tools/generate_hia_agent_journal.py', 'tools/generate_hia_slot_result.py',
+                   'examples/hia_bootstrap/agent_journal.hepta',
+                   'examples/hia_bootstrap/slot_status_result.hepta')
+        for name in targets:
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
+                capture, root, output, _support, originals = self.fixture(Path(temporary))
+                original_capture = capture.capture_regular
+                original_read = os.read
+                changed, in_changed_read, changed_reads = [], [], []
+                target = root / name
+
+                def observed_read(descriptor, size):
+                    if in_changed_read:
+                        changed_reads.append(descriptor)
+                    return original_read(descriptor, size)
+
+                def replace_before_read(path, limit, expected=None):
+                    if path == target and expected is not None and not changed:
+                        replacement = Path(temporary) / 'replacement'
+                        replacement.write_bytes(originals[name])
+                        os.replace(replacement, target)
+                        changed.append(True)
+                        in_changed_read.append(True)
+                        try:
+                            return original_capture(path, limit, expected)
+                        finally:
+                            in_changed_read.clear()
+                    return original_capture(path, limit, expected)
+
+                with mock.patch.object(capture, 'capture_regular', side_effect=replace_before_read), \
+                        mock.patch.object(capture.os, 'read', side_effect=observed_read):
+                    with self.assertRaisesRegex(ValueError, 'complete group admission'):
+                        capture.capture(root, output, {})
+                self.assertEqual(changed, [True])
+                self.assertEqual(changed_reads, [])
+                self.assert_failed_only(capture, output)
+                self.assertTrue(all(not (output / member).exists()
+                                    for member in capture.OUTPUT_NAMES.values()))
+
+    def test_journal_capture_late_changes_or_write_failure_cannot_emit_ready(self):
+        import io
+        sources = ('examples/hia_bootstrap/agent_journal.hepta',
+                   'examples/hia_bootstrap/slot_status_result.hepta')
+        kinds = ('input_after_write', 'source_after_write', 'retained_after_write',
+                 'retained_replaced', 'source_after_success', 'write_error', 'interrupt')
+        for source in sources:
+            for kind in kinds:
+                with self.subTest(source=source, kind=kind), tempfile.TemporaryDirectory() as temporary:
+                    capture, root, output, _support, originals = self.fixture(Path(temporary))
+                    original_write = capture.write_new
+                    changed = []
+                    member = capture.OUTPUT_NAMES[source]
+
+                    def fault(path, raw):
+                        if kind == 'write_error' and path.name == member:
+                            raise OSError('original evidence write failed')
+                        if kind == 'interrupt' and path.name == member:
+                            raise KeyboardInterrupt('evidence custody interrupted')
+                        identity = original_write(path, raw)
+                        if path.name == member and not changed:
+                            if kind == 'input_after_write':
+                                target = root / capture.AUTHORS[source]
+                                target.write_bytes(originals[capture.AUTHORS[source]] + b'late change')
+                                changed.append(True)
+                            elif kind == 'source_after_write':
+                                (root / source).write_bytes(originals[source] + b'late change')
+                                changed.append(True)
+                            elif kind == 'retained_after_write':
+                                path.chmod(0o600)
+                                path.write_bytes(raw + b'late change')
+                                path.chmod(0o400)
+                                changed.append(True)
+                            elif kind == 'retained_replaced':
+                                replacement = Path(temporary) / 'replaced-original'
+                                replacement.write_bytes(raw)
+                                replacement.chmod(0o400)
+                                os.replace(replacement, path)
+                                changed.append(True)
+                        if kind == 'source_after_success' and path.name == capture.SUCCESS_NAME:
+                            (root / source).write_bytes(originals[source] + b'late change')
+                            changed.append(True)
+                        return identity
+
+                    stdout = io.StringIO()
+                    with mock.patch.object(capture, '__file__', str(root / capture.SELF)), \
+                            mock.patch.object(capture, 'write_new', side_effect=fault), \
+                            mock.patch('sys.stdout', stdout):
+                        if kind == 'interrupt':
+                            with self.assertRaises(KeyboardInterrupt):
+                                capture.main(['--output', str(output)])
+                            self.assertEqual(stdout.getvalue(), '')
+                        else:
+                            self.assertEqual(capture.main(['--output', str(output)]), 1)
+                            rows = [json.loads(line) for line in stdout.getvalue().splitlines()]
+                            self.assertEqual(len(rows), 1)
+                            self.assertIs(rows[0]['diagnostic_ready'], False)
+                            self.assertEqual(rows[0]['status'], 'HOLD')
+                    failure = json.loads((output / capture.FAILURE_NAME).read_bytes())
+                    self.assertEqual(failure['status'], 'FAILED')
+                    self.assertIs(failure['diagnostic_ready'], False)
+                    self.assertFalse(failure['qualification_granted'])
+                    self.assertEqual((output / capture.SUCCESS_NAME).exists(),
+                                     kind == 'source_after_success')
+
+
 
 if __name__ == '__main__':
     unittest.main()

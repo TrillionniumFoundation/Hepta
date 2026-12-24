@@ -458,6 +458,7 @@ SOURCE_FILES = (
     'docs/HIA_SOURCE_SUFFIX.md',
     'docs/HIA_SOURCE_SUFFIX_MIGRATION.json',
     'tools/generate_hia_agent_journal.py',
+    'tools/capture_hia_agent_journal_generation.py',
     'tools/qualify_hia_agent_journal_callers.py',
     'examples/hia_bootstrap/agent_journal.hepta',
     'tests/test_hia_agent_journal_native.py',
