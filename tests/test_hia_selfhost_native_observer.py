@@ -101,6 +101,86 @@ class NativeObserverTests(unittest.TestCase):
                         'output_unchanged','workspace_header'):
                 self.assertEqual(actual[key],original[key],(n,key))
 
+    def test_independent_top_level_behavior_exact_legacy_differential(self):
+        """All newly selected 54 calls; sample/compile/capacity paths unchanged."""
+        import time
+        import tools.qualify_hia_selfhost as q
+        from hashlib import sha256
+        sample = q.SAMPLE.read_bytes()
+        original = self.compiler
+        changed = q.mutate_compiler(q.SOURCE.read_bytes())
+        m1, _ = q.compile_stage(self.root, 'independent-behavior-M1', original, changed)
+        modified, _ = q.compile_stage(self.root, 'independent-behavior-M2', m1, changed)
+        m3, _ = q.compile_stage(self.root, 'independent-behavior-M3', modified, changed)
+        self.assertEqual(m3.read_bytes(), modified.read_bytes())
+        self.assertNotEqual(original.read_bytes(), modified.read_bytes())
+        readonly, _ = q.compile_stage(self.root, 'independent-behavior-readonly', original,
+                                      q.readonly_call_source())
+        cases = [('reject-'+label, original, raw, 1<<20, 1<<20, q.INVALID)
+                 for label, raw in q.invalid_sources(sample).items()]
+        cases.append(('readonly-call', readonly, b'readonly alias', 0, 0, 2*len(b'readonly alias')))
+        for label, compiler in (('original', original), ('modified', modified)):
+            executable, _ = q.compile_stage(self.root, 'independent-behavior-'+label+'-depth',
+                                             compiler, q.backward_chain_source())
+            cases.append((label+'-full-call-depth-run', executable, b'', 0, 0, 127))
+            cases.extend((label+'-reject-'+name, compiler, raw, 1<<20, 1<<20, q.INVALID)
+                         for name, raw in {**q.call_graph_invalid_sources(sample),
+                                           **q.recursion_refusals()}.items())
+        self.assertEqual(len(cases),54)
+        self.assertEqual(sum(row[-1]==q.INVALID for row in cases),51)
+        expected = self.reference['expected_image_sha256']
+        self.assertEqual(sha256(self.executable.read_bytes()).hexdigest(),expected)
+        keys = ('status','result_u64','abi_status','return_encoding','core_u32',
+                'source_sha256','image_sha256','output_sha256','source_unchanged',
+                'output_unchanged','workspace_header','input_sha256','input_bytes',
+                'artifact_sha256','format','limits','forbidden_compiler_modules_loaded')
+        durations = {'legacy':0,'observer':0}
+        for i,(label,image,raw,capacity,workspace,status) in enumerate(cases):
+            outputs = {}
+            for mode in (('legacy','observer') if i%2==0 else ('observer','legacy')):
+                name='independent-'+str(i)+'-'+mode
+                options = {} if mode=='legacy' else {
+                    'observer':self.executable,'observer_sha256':expected}
+                started=time.monotonic_ns()
+                result,output=q._invoke_independent_flat_behavior(
+                    self.root,name,image,raw,capacity=capacity,workspace_size=workspace,**options)
+                durations[mode]+=time.monotonic_ns()-started
+                self.assertEqual((self.root/(name+'.input.bin')).read_bytes(),raw,label)
+                self.assertEqual((self.root/(name+'.output.bin')).read_bytes(),output,label)
+                self.assertEqual(output,b'\xa5'*capacity,label)
+                self.assertEqual(result['core_u32'],status,label)
+                self.assertTrue(result['source_unchanged'],label)
+                self.assertTrue(result['output_unchanged'],label)
+                if mode=='observer':
+                    self.assertEqual(result['runner_sha256'],expected,label)
+                    self.assertTrue(result['fresh_native_exec'],label)
+                    self.assertFalse(result['successor_process_reuse'],label)
+                else:
+                    self.assertNotEqual(result['runner_sha256'],expected,label)
+                outputs[mode]=(result,output)
+            old,old_bytes=outputs['legacy'];new,new_bytes=outputs['observer']
+            self.assertEqual(old_bytes,new_bytes,label)
+            for key in keys:self.assertEqual(old[key],new[key],(label,key))
+        # Actual measured finite result, not a timing threshold or cold claim.
+        print('HIA independent flat observer actual paired cases=54 legacy_ns=%d observer_ns=%d'
+              %(durations['legacy'],durations['observer']),flush=True)
+
+    def test_independent_observer_exact_selection_refuses_before_output(self):
+        from unittest.mock import patch
+        import tools.qualify_hia_selfhost as q
+        label='independent-invalid-observer-selection'
+        expected=self.reference['expected_image_sha256']
+        for options in ({'observer':self.executable},{'observer_sha256':expected},
+                        {'observer':self.executable,'observer_sha256':'0'*64}):
+            with self.subTest(options=tuple(options)),self.assertRaises(ValueError):
+                q._invoke_independent_flat_behavior(self.root,label,self.compiler,b'invalid',**options)
+            self.assertFalse((self.root/(label+'.input.bin')).exists())
+        with patch.object(q,'NATIVE_OBSERVER',self.executable):
+            with self.assertRaises(ValueError):
+                q._invoke_independent_flat_behavior(self.root,label,self.compiler,b'invalid',
+                    observer=self.executable,observer_sha256=expected)
+        self.assertFalse((self.root/(label+'.input.bin')).exists())
+
     def test_kernel_limits_and_non_dumpable_are_real_not_receipt_constants(self):
         # Linux prlimit64(0, RLIMIT_CPU, NULL, workspace) then PR_GET_DUMPABLE.
         # Store actual results into the output before returning the syscall code.

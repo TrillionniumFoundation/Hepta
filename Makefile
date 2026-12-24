@@ -2,6 +2,7 @@ PYTHON ?= python3
 
 .PHONY: check source cold
 source:
+	$(PYTHON) -B experiments/hia_selected_plan_native_resource_20261224/generate_segmented_native_resource.py docs/HIA_SELECTED_MACHINE_PLAN_SOURCE_PROFILES.json experiments/hia_selected_plan_native_resource_20261224/selected_plan_native_resource_segmented.hepta --check
 	$(PYTHON) -B tools/generate_hia_selected_machine_plan_profiles.py --check
 	$(PYTHON) -B tools/generate_hia_language_registry.py --check
 	$(PYTHON) -B tools/qualify_hia_mcp_author_closure.py --check-contract

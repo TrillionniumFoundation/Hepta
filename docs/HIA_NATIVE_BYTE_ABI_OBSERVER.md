@@ -24,8 +24,13 @@ fresh, sealed memfd containing those exact ELF bytes. The resulting child has
 no ELF interpreter, libc, Python runtime, payload parser, verifier, compiler or
 linker. It maps only the supplied image RW, copies it, changes that mapping to
 RX, calls the six-argument SysV byte ABI and exits. It never reuses a child.
-B1/B2/B3, M1/M2/M3 and baseline controls retain the independent stdlib loader.
-Shared/seed ELF calls retain that loader. Custom output preimages and real
+B1/B2/B3, M1/M2/M3, compile stages, ordinary sample and capacity controls
+retain the independent stdlib loader. Shared/seed ELF calls retain that loader.
+Selected independent top-level flat refusal, readonly-alias and full-call-depth
+checks additionally opt in to the same exact HIA-emitted observer after its
+independent image comparison. They require the exact image SHA before and after
+every call and a fresh native exec receipt; no ambient/default transport is
+changed. Custom output preimages and real
 post-trap captures now use parent-owned, size-sealed shared memfds, mapped
 MAP_SHARED by each fresh native observer. The parent reads the actual mapping
 after the child has terminated, independently of the stdout return protocol.
@@ -92,3 +97,32 @@ confirmed two explicit stores, and both resulting bytes are now checked. The
 failed oracle attempt remains retained. These finite development observations
 require fresh committed combined qualification; older independent receipts are
 not promoted to that source.
+
+
+## Fixed-deadline independent top-level transport and archive scheduling
+
+At exact #1466, the fresh AI MAX original cold owner timed out at the unchanged
+180-second qualification deadline. The terminal evidence had all 38 actual
+worker reports individually PASS (5076 checks) but the parent index admitted
+only 36: both explicit-trap archive seals were not completed. The final nested
+report did not exist and the admitted generation arrays remained empty. This
+is a failed cold replay; see separate evidence-only #1471.
+
+The measured 38 worker process durations total 277.975 seconds across two
+workers; the observed phase-worker makespan is 140.409 seconds. A separate
+measurement found 77 non-B/M top-level legacy calls took 4.422 seconds with
+0.453 seconds native execution. The candidate preserves exact original source
+checks, generation/compile/sample/short-capacity legacy controls, all 38
+phase worker and lossless archive seals, one archive worker, two pending
+archives, and the original 180/3-second owner bounds. Both explicit-trap
+phases are scheduled early, leaving every original phase/check present.
+
+The actual paired development test executes the 54 selected top-level calls
+(51 refusal, readonly alias and two full-call-depth controls) through each
+transport against actual native original and modified compiler artifacts.
+It compares complete retained source/output, result status, ABI, workspace
+headers, resource limits, immutable inputs and no-write canaries; exact
+original/modified compiler and observer bytes are used. The local first
+paired observation measured 4.911 seconds legacy and 1.323 seconds observer
+for this finite set. This is a development transport differential, not
+a fresh matching-source cold pass or a universal timing guarantee.

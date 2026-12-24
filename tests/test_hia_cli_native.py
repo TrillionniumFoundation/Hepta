@@ -37,6 +37,23 @@ SOURCE_BUILDER_SHA = "HEPTA_HIA_CLI_SOURCE_BUILDER_MANIFEST_SHA256"
 ENVIRONMENT = {"COLUMNS": "80", "LINES": "24", "TERM": "dumb",
                "PYTHON_COLORS": "0", "NO_COLOR": "", "FORCE_COLOR": ""}
 
+# Explicit CPython 3.14 color expectations for ordinary and ignore-environment
+# modes, independently checked by the plain argparse subprocess oracle below.
+# -I implies -E: PYTHON_COLORS is ignored, while NO_COLOR/FORCE_COLOR retain
+# their own precedence. Native/reference full output equality stays mandatory.
+COLOR_CASES = (
+    ("python-force-before-no-color", {"PYTHON_COLORS": "1", "NO_COLOR": "1", "TERM": "dumb"}, True, False),
+    ("python-disable-before-force", {"PYTHON_COLORS": "0", "FORCE_COLOR": "1", "TERM": "xterm"}, False, True),
+    ("no-color", {"PYTHON_COLORS": "", "NO_COLOR": "1", "FORCE_COLOR": "1", "TERM": "xterm"}, False, False),
+    ("force-color", {"PYTHON_COLORS": "", "NO_COLOR": "", "FORCE_COLOR": "1", "TERM": "dumb"}, True, True),
+    ("dumb-terminal", {"PYTHON_COLORS": "other", "NO_COLOR": "", "FORCE_COLOR": "", "TERM": "dumb"}, False, False),
+    ("observed-nonterminal", {"PYTHON_COLORS": "other", "NO_COLOR": "", "FORCE_COLOR": "", "TERM": "xterm"}, False, False),
+)
+
+
+def expected_help_color(ordinary, ignored, *, ignore_environment, version):
+    return bool(version == (3, 14) and (ignored if ignore_environment else ordinary))
+
 
 def environment(values=None):
     result = {key: value for key, value in os.environ.items() if not key.startswith("HEPTA_HIA_")}
@@ -210,6 +227,51 @@ class CliSourceTests(unittest.TestCase):
                 self.assertIs(first.control, second.control)
                 self.assertIs(first.formatter, second.formatter)
                 self.assertEqual(mapper.call_count, 2)
+
+    def test_python_color_oracle_under_plain_and_isolated_cpython(self):
+        # The actual standard-library argparse oracle, independent of hepta
+        # and the native images. The ordinary and isolated flags genuinely
+        # differ in the child, rather than assuming a host environment value.
+        child = r"""
+import argparse, contextlib, io, json, os, sys
+from unittest.mock import patch
+base, cases = json.loads(sys.argv[1])
+observed = []
+for name, values, ordinary, ignored in cases:
+    with patch.dict(os.environ, {**base, **values, "COLUMNS": "39"}, clear=True):
+        parser = argparse.ArgumentParser(prog="independent-color-oracle")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            try:
+                parser.parse_args(["--help"])
+            except SystemExit as error:
+                if error.code != 0:
+                    raise
+        observed.append([name, "\x1b[" in output.getvalue()])
+print(json.dumps({"version": list(sys.version_info[:2]),
+                  "ignore_environment": bool(sys.flags.ignore_environment),
+                  "isolated": bool(sys.flags.isolated), "observed": observed}))
+"""
+        # Keep normal OS process boot variables when required, but no
+        # Python-color or terminal settings are inherited by these children.
+        env = {key: os.environ[key] for key in ("PATH", "SYSTEMROOT", "WINDIR", "COMSPEC")
+               if key in os.environ}
+        env.update({"LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "TZ": "UTC"})
+        data = json.dumps((ENVIRONMENT, COLOR_CASES))
+        for isolated, flags in ((False, ["-S", "-B"]), (True, ["-I", "-S", "-B"])):
+            with self.subTest(isolated=isolated):
+                result = subprocess.run([sys.executable, *flags, "-c", child, data],
+                                        cwd=ROOT, env=env, capture_output=True, timeout=20)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(result.stderr, b"")
+                report = json.loads(result.stdout)
+                self.assertEqual(report["isolated"], isolated)
+                self.assertEqual(report["ignore_environment"], isolated)
+                self.assertEqual(tuple(report["version"]), sys.version_info[:2])
+                expected = [[name, expected_help_color(ordinary, ignored,
+                              ignore_environment=isolated, version=sys.version_info[:2])]
+                            for name, _, ordinary, ignored in COLOR_CASES]
+                self.assertEqual(report["observed"], expected)
 
     def test_complete_regeneration_and_unchanged_native_profile(self):
         from hepta.hia_agent_assembly import render_assembly
@@ -811,21 +873,14 @@ class CliNativeTests(unittest.TestCase):
                     self.assert_parse_same(argv)
 
     def test_python_color_environment_precedence_and_colored_wrapping(self):
-        cases = [
-            ("python-force-before-no-color", {"PYTHON_COLORS": "1", "NO_COLOR": "1", "TERM": "dumb"}, True),
-            ("python-disable-before-force", {"PYTHON_COLORS": "0", "FORCE_COLOR": "1", "TERM": "xterm"}, False),
-            ("no-color", {"PYTHON_COLORS": "", "NO_COLOR": "1", "FORCE_COLOR": "1", "TERM": "xterm"}, False),
-            ("force-color", {"PYTHON_COLORS": "", "NO_COLOR": "", "FORCE_COLOR": "1", "TERM": "dumb"}, True),
-            ("dumb-terminal", {"PYTHON_COLORS": "other", "NO_COLOR": "", "FORCE_COLOR": "", "TERM": "dumb"}, False),
-            ("observed-nonterminal", {"PYTHON_COLORS": "other", "NO_COLOR": "", "FORCE_COLOR": "", "TERM": "xterm"}, False),
-        ]
-        for name, values, colored in cases:
+        for name, values, ordinary, ignored in COLOR_CASES:
             for argv in (["--help"], ["build", "--help"], ["--version"], ["catalog", "--schema", "bad"]):
                 with self.subTest(color_case=name, argv=argv):
                     outcome = self.assert_parse_same(argv, {**values, "COLUMNS": "39"})
                     if argv == ["--help"]:
-                        self.assertEqual("\x1b[" in outcome[1],
-                                         colored and sys.version_info[:2] == (3, 14))
+                        self.assertEqual("\x1b[" in outcome[1], expected_help_color(
+                            ordinary, ignored, ignore_environment=sys.flags.ignore_environment,
+                            version=sys.version_info[:2]))
 
     def test_error_json_is_native_and_keeps_active_exception_context(self):
         messages = ["ordinary", "snow 雪 😀", '"quoted"\\slash\n\t', "\ud800", "\x00\x1f"]
