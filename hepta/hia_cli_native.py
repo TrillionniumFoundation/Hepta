@@ -130,6 +130,17 @@ def _print_parser_message(message, stream):
             pass
 
 
+def _selected_local_pretty_document(document):
+    from .hia_producer_scope_state import LOCAL_PURE_PRETTY_JSON_V1
+    local = LOCAL_PURE_PRETTY_JSON_V1.get()
+    if local is None:
+        return None
+    from .hia_local_pure_pretty_cli import LocalPurePrettyBinding
+    if type(local) is not LocalPurePrettyBinding:
+        raise ValueError("local pretty owner is outside its exact selected scope")
+    return local.pretty_document(document)
+
+
 def _publish_assembly(program, text, destination):
     """Explicit retained publication body, with the original effect order."""
     from .artifact_publication import publish_verified
@@ -439,7 +450,12 @@ class CliSession:
         elif operation == 21:
             result = _publish_assembly(value(a), value(b), field(c, d))
         elif operation == 22:
-            self.cli.output_json(value(a))
+            document = value(a)
+            pretty = _selected_local_pretty_document(document)
+            if pretty is None:
+                self.cli.output_json(document)
+            else:
+                print(pretty)
             return zero
         elif operation == 23:
             print(value(a), end="")
@@ -479,7 +495,9 @@ class CliSession:
                 # retained diagnostic to the exact string handle it requested.
                 document = json.loads(result)
                 document["diagnostics"] = [self.message_diagnostics.pop(a)]
-                result = json.dumps(document, ensure_ascii=False, indent=2, sort_keys=True)
+                pretty = _selected_local_pretty_document(document)
+                result = (json.dumps(document, ensure_ascii=False, indent=2, sort_keys=True)
+                          if pretty is None else pretty)
         elif operation == 34:
             print(value(a))
             return zero
