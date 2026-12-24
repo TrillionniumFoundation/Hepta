@@ -1,0 +1,49 @@
+{
+  "authority": "DENY_ALL",
+  "negative_controls": {
+    "missing_success_drop": {
+      "actual_typed_verifier_refused": "E_HIA_RESOURCE: return leaves live owner/local loan"
+    },
+    "read_while_mut_loan_live": {
+      "actual_typed_verifier_refused": "E_HIA_LOAN: conflicting live borrow"
+    },
+    "wrong_decoder_used": {
+      "actual_native_mismatch_indices": [
+        0,
+        1,
+        2
+      ],
+      "mutated_core_sha256": "9b4c86cc68010dab24a4e5f8dd0c648512353ddf2011e871b98339410d740ea1"
+    },
+    "wrong_exact_budget": {
+      "actual_native_mismatch_indices": [
+        1,
+        2
+      ],
+      "mutated_core_sha256": "90cbb740d48e5aca44ab3565649497945cae4189d9be0f78d9d999107056b1bc"
+    },
+    "wrong_full_cap": {
+      "actual_native_mismatch_indices": [
+        2
+      ],
+      "mutated_core_sha256": "5adb987237b9324901742b4490622de8540a36fd5e89f9f49c0013dd6d49c8d3"
+    }
+  },
+  "queries": 10,
+  "schema": "hepta.hia.experimental.ndu-q32-owned-wire-lemmas.v1",
+  "scope": "bounded private allocation sizes and exact verified Core ownership/control-flow; actual machine differential, not a full machine-code refinement proof",
+  "solver_version": "4.15.4",
+  "source_contract": {
+    "all_failure_and_success_owners_dropped": true,
+    "allocations": 2,
+    "core_sha256": "ef55cd3ea0f8fbc68eeb54d0ab7cdcd7e1eeac8059f94cae95b944276917d19b",
+    "decoder_return_bound_to_private_used_extent": true,
+    "exact_existing_decoder_functions": 15,
+    "foreign_arena_input": false,
+    "full_emitted_code_proof": false,
+    "mut_loans_ended_before_internal_read": true,
+    "previous_binder_changed_functions": [
+      "arena_ok"
+    ]
+  }
+}
