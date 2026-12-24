@@ -1,0 +1,796 @@
+{
+  "a64_direct_machine_plan": {
+    "api_option": "machine_plan",
+    "cli_option": null,
+    "complete_function_and_block_permutations": true,
+    "default": null,
+    "function_alignment": [
+      4,
+      16,
+      32,
+      64
+    ],
+    "max_plan_bytes": 1048576,
+    "position_scope": "primitive function/block text-section offsets",
+    "register_assignment": false,
+    "schemas": [
+      "hepta.hia.agent.aarch64-machine-plan.v1"
+    ],
+    "scope": "layout only"
+  },
+  "build_profiles": [
+    {
+      "backend_refinement_proved": false,
+      "blocks": null,
+      "core_schemas": [
+        "hepta.hia.program.v1",
+        "hepta.hia.program.v2",
+        "hepta.hia.program.v3",
+        "hepta.hia.program.v4",
+        "hepta.hia.program.v5",
+        "hepta.hia.program.v6",
+        "hepta.hia.program.v7",
+        "hepta.hia.program.v8",
+        "hepta.hia.program.v9"
+      ],
+      "default_selected": false,
+      "direct_machine_code": true,
+      "effects": null,
+      "format": "ELF64",
+      "functions": null,
+      "isa": "AArch64",
+      "kinds": [
+        "object"
+      ],
+      "max_operations": null,
+      "max_parameters": null,
+      "mcp_producer_available": null,
+      "native_execution_qualified": false,
+      "opcodes": [
+        "bit.and",
+        "bit.not",
+        "bit.or",
+        "bit.xor",
+        "bool.and",
+        "bool.not",
+        "bool.or",
+        "borrow.mut",
+        "borrow.read",
+        "buffer.copy",
+        "buffer.copy_range",
+        "buffer.fill",
+        "buffer.fill_range",
+        "buffer.len",
+        "buffer.load",
+        "buffer.load.u64.be",
+        "buffer.load.u64.le",
+        "buffer.move_within",
+        "buffer.new",
+        "buffer.store",
+        "buffer.store.u64.be",
+        "buffer.store.u64.le",
+        "buffer.swap",
+        "buffer.try_new",
+        "call",
+        "chain.empty",
+        "chain.head_mut",
+        "chain.head_read",
+        "chain.is_empty",
+        "chain.pop",
+        "chain.try_push",
+        "compare.eq",
+        "compare.ge",
+        "compare.gt",
+        "compare.le",
+        "compare.lt",
+        "compare.ne",
+        "const",
+        "int.add.checked",
+        "int.add.wrap",
+        "int.cast",
+        "int.div.checked",
+        "int.mul.checked",
+        "int.mul.wrap",
+        "int.neg.checked",
+        "int.rem.checked",
+        "int.shl.checked",
+        "int.shr.checked",
+        "int.sub.checked",
+        "int.sub.wrap",
+        "loan.end",
+        "owner.drop",
+        "owner.move",
+        "select"
+      ],
+      "producer": "hosted-python",
+      "profile": "hepta.hia.program.direct-linux-aarch64-main-reference.v1",
+      "relocations": null,
+      "scalar_types": null,
+      "selector": "aarch64-direct",
+      "self_hosted_compiler": false,
+      "target": "aarch64-unknown-linux-gnu",
+      "whole_native_delivery_qualified": false
+    },
+    {
+      "backend_refinement_proved": false,
+      "blocks": 1,
+      "core_schemas": [
+        "hepta.hia.program.v8"
+      ],
+      "default_selected": false,
+      "direct_machine_code": true,
+      "effects": [],
+      "format": "ELF64",
+      "functions": 8,
+      "isa": "AArch64",
+      "kinds": [
+        "object"
+      ],
+      "max_operations": 64,
+      "max_parameters": 6,
+      "mcp_producer_available": false,
+      "native_execution_qualified": false,
+      "opcodes": [
+        "const",
+        "int.add.wrap",
+        "int.cast",
+        "int.mul.wrap",
+        "int.sub.wrap"
+      ],
+      "producer": "hosted-python",
+      "profile": "hepta.hia.program.android-arm64-scalar-module-object-hosted.v1",
+      "relocations": 0,
+      "scalar_types": [
+        "u32",
+        "u64",
+        "u8",
+        "usize"
+      ],
+      "selector": "android-arm64-scalar-module-object-hosted",
+      "self_hosted_compiler": false,
+      "target": "aarch64-linux-android",
+      "whole_native_delivery_qualified": false
+    },
+    {
+      "backend_refinement_proved": false,
+      "blocks": 1,
+      "core_schemas": [
+        "hepta.hia.program.v8"
+      ],
+      "default_selected": false,
+      "direct_machine_code": true,
+      "effects": [],
+      "format": "ELF64",
+      "functions": 1,
+      "isa": "AArch64",
+      "kinds": [
+        "object"
+      ],
+      "max_operations": 64,
+      "max_parameters": 6,
+      "mcp_producer_available": null,
+      "native_execution_qualified": false,
+      "opcodes": [
+        "const",
+        "int.add.wrap",
+        "int.mul.wrap",
+        "int.sub.wrap"
+      ],
+      "producer": "hosted-python",
+      "profile": "hepta.hia.program.android-arm64-scalar-object-hosted.v1",
+      "relocations": null,
+      "scalar_types": [
+        "u32",
+        "u64",
+        "u8"
+      ],
+      "selector": "android-arm64-scalar-object-hosted",
+      "self_hosted_compiler": false,
+      "target": "aarch64-linux-android",
+      "whole_native_delivery_qualified": false
+    },
+    {
+      "backend_refinement_proved": false,
+      "blocks": null,
+      "core_schemas": [
+        "hepta.hia.program.v8"
+      ],
+      "default_selected": false,
+      "direct_machine_code": true,
+      "effects": null,
+      "format": "ELF64",
+      "functions": null,
+      "isa": "x86-64",
+      "kinds": [
+        "object"
+      ],
+      "max_operations": null,
+      "max_parameters": null,
+      "mcp_producer_available": false,
+      "native_execution_qualified": false,
+      "opcodes": null,
+      "producer": "hia-native-complete-pipeline",
+      "profile": "hepta.hia.core.complete-pipeline-source-object.v1",
+      "relocations": null,
+      "scalar_types": null,
+      "selector": "complete-pipeline-source-object",
+      "self_hosted_compiler": true,
+      "target": "x86_64-unknown-linux-gnu",
+      "whole_native_delivery_qualified": false
+    },
+    {
+      "backend_refinement_proved": false,
+      "blocks": 1,
+      "core_schemas": [
+        "hepta.hia.program.v8"
+      ],
+      "default_selected": false,
+      "direct_machine_code": true,
+      "effects": [],
+      "format": "MACHO64",
+      "functions": 8,
+      "isa": "AArch64",
+      "kinds": [
+        "object"
+      ],
+      "max_operations": 64,
+      "max_parameters": 6,
+      "mcp_producer_available": false,
+      "native_execution_qualified": false,
+      "opcodes": [
+        "const",
+        "int.add.wrap",
+        "int.cast",
+        "int.mul.wrap",
+        "int.sub.wrap"
+      ],
+      "producer": "hosted-python",
+      "profile": "hepta.hia.program.macos-arm64-scalar-module-object-hosted.v1",
+      "relocations": 0,
+      "scalar_types": [
+        "u32",
+        "u64",
+        "u8",
+        "usize"
+      ],
+      "selector": "macos-arm64-scalar-module-object-hosted",
+      "self_hosted_compiler": false,
+      "target": "arm64-apple-macos13",
+      "whole_native_delivery_qualified": false
+    },
+    {
+      "backend_refinement_proved": false,
+      "blocks": 1,
+      "core_schemas": [
+        "hepta.hia.program.v8"
+      ],
+      "default_selected": false,
+      "direct_machine_code": true,
+      "effects": [],
+      "format": "MACHO64",
+      "functions": 1,
+      "isa": "AArch64",
+      "kinds": [
+        "object"
+      ],
+      "max_operations": 64,
+      "max_parameters": 6,
+      "mcp_producer_available": null,
+      "native_execution_qualified": false,
+      "opcodes": [
+        "const",
+        "int.add.wrap",
+        "int.mul.wrap",
+        "int.sub.wrap"
+      ],
+      "producer": "hosted-python",
+      "profile": "hepta.hia.program.macos-arm64-scalar-object-hosted.v1",
+      "relocations": null,
+      "scalar_types": [
+        "u32",
+        "u64",
+        "u8"
+      ],
+      "selector": "macos-arm64-scalar-object-hosted",
+      "self_hosted_compiler": false,
+      "target": "arm64-apple-macos13",
+      "whole_native_delivery_qualified": false
+    },
+    {
+      "backend_refinement_proved": false,
+      "blocks": null,
+      "core_schemas": [
+        "hepta.hia.program.v1",
+        "hepta.hia.program.v2",
+        "hepta.hia.program.v3",
+        "hepta.hia.program.v4",
+        "hepta.hia.program.v5",
+        "hepta.hia.program.v6",
+        "hepta.hia.program.v7",
+        "hepta.hia.program.v8",
+        "hepta.hia.program.v9"
+      ],
+      "default_selected": true,
+      "direct_machine_code": true,
+      "effects": null,
+      "format": "ELF64",
+      "functions": null,
+      "isa": "x86-64",
+      "kinds": [
+        "object",
+        "shared"
+      ],
+      "max_operations": null,
+      "max_parameters": null,
+      "mcp_producer_available": null,
+      "native_execution_qualified": false,
+      "opcodes": [
+        "bit.and",
+        "bit.not",
+        "bit.or",
+        "bit.xor",
+        "bool.and",
+        "bool.not",
+        "bool.or",
+        "borrow.mut",
+        "borrow.read",
+        "buffer.copy",
+        "buffer.copy_range",
+        "buffer.fill",
+        "buffer.fill_range",
+        "buffer.len",
+        "buffer.load",
+        "buffer.load.u64.be",
+        "buffer.load.u64.le",
+        "buffer.move_within",
+        "buffer.new",
+        "buffer.store",
+        "buffer.store.u64.be",
+        "buffer.store.u64.le",
+        "buffer.swap",
+        "buffer.try_new",
+        "call",
+        "chain.empty",
+        "chain.head_mut",
+        "chain.head_read",
+        "chain.is_empty",
+        "chain.pop",
+        "chain.try_push",
+        "compare.eq",
+        "compare.ge",
+        "compare.gt",
+        "compare.le",
+        "compare.lt",
+        "compare.ne",
+        "const",
+        "int.add.checked",
+        "int.add.wrap",
+        "int.cast",
+        "int.div.checked",
+        "int.mul.checked",
+        "int.mul.wrap",
+        "int.neg.checked",
+        "int.rem.checked",
+        "int.shl.checked",
+        "int.shr.checked",
+        "int.sub.checked",
+        "int.sub.wrap",
+        "loan.end",
+        "owner.drop",
+        "owner.move",
+        "select"
+      ],
+      "producer": "hosted-python",
+      "profile": "hepta.hia.program.direct-linux-x86_64.v1",
+      "relocations": null,
+      "scalar_types": null,
+      "selector": "native",
+      "self_hosted_compiler": false,
+      "target": "x86_64-unknown-linux-gnu",
+      "whole_native_delivery_qualified": false
+    },
+    {
+      "backend_refinement_proved": false,
+      "blocks": null,
+      "core_schemas": [
+        "hepta.hia.program.v8",
+        "hepta.hia.program.v9"
+      ],
+      "default_selected": false,
+      "direct_machine_code": true,
+      "effects": null,
+      "format": "ELF64",
+      "functions": null,
+      "isa": "x86-64",
+      "kinds": [
+        "object"
+      ],
+      "max_operations": null,
+      "max_parameters": null,
+      "mcp_producer_available": null,
+      "native_execution_qualified": false,
+      "opcodes": null,
+      "producer": "hia-native",
+      "profile": "hepta.hia.program.selfhost-elf-linux-x86_64.v1",
+      "relocations": null,
+      "scalar_types": null,
+      "selector": "selfhost",
+      "self_hosted_compiler": true,
+      "target": "x86_64-unknown-linux-gnu",
+      "whole_native_delivery_qualified": false
+    }
+  ],
+  "catalog_sha256": "de65169bc3c88a69dddd4049ea40a7109fd1a450f5bff1fc557bb93a929e9577",
+  "direct_declared_extra_opcode_names": [],
+  "direct_declared_opcode_missing_from_ordinary": [],
+  "exact_integrated_commit": "f8684599835bba0fbd4840ca707dbea90cfc4e6c",
+  "exact_integrated_tree": "4ef2054d168f946ff775bd3121bd67805a097246",
+  "gaps_not_approved_by_registry": [
+    "ordinary typed f32/f64/vector types/ABI absent; existing E_HIA_TYPE refusals not retried",
+    "ordinary Mac/Android signed and u16, bool, branch/resource/typed external imports out of current narrow selector",
+    "general register-direct A64 ordinary machine plan and whole-source/all-op ABI proof absent",
+    "current exact-source native/physical all target gate not established, Windows/other ISA/OS/accelerator ordinary profiles absent",
+    "pure scalar bit reversal RBIT-derived ordinary identity not found in existing A64 dedicated experiments; distinct new explicit static profile, never native target",
+    "leading/trailing zero count and scalar population count are not ordinary opcode names; no broad absence claim beyond checked existing evidence/corpus"
+  ],
+  "independent_later_platform_refs": [
+    {
+      "classification": "ordinary A64 typed target refusal, existing explicit pair source-VM/static only",
+      "head": "38633d4b9dda6aeb7207a41251c40bf26671f55b",
+      "pr": 1909,
+      "tree": "9d8408b4ba9d2bcb1fbf6862ee62e3fca20be4c3"
+    },
+    {
+      "classification": "rotate source-VM/static only",
+      "head": "cab300f5e669432a26d95df7bcb043a91755da9b",
+      "pr": 1918,
+      "tree": "14ea3f2bd1f8adc2bda8d2ef4ad66a4e636aa056"
+    }
+  ],
+  "machine_proof_profiles": [
+    {
+      "artifact_profile": "hia.safe-core.unsigned-straight-line-acyclic-calls.supplied-elf.x86_64.v1",
+      "scope": {
+        "acyclic_call_graph_required": true,
+        "all_functions_reachable": true,
+        "allowed_declared_effects": [
+          "trap"
+        ],
+        "blocks_per_function": 1,
+        "core_schemas": [
+          "hepta.hia.program.v8",
+          "hepta.hia.program.v9"
+        ],
+        "explicit_exported_entries": 1,
+        "minimum_functions": 2,
+        "operations": [
+          "bit.and",
+          "bit.not",
+          "bit.or",
+          "bit.xor",
+          "bool.and",
+          "bool.not",
+          "bool.or",
+          "call",
+          "compare.eq",
+          "compare.ge",
+          "compare.gt",
+          "compare.le",
+          "compare.lt",
+          "compare.ne",
+          "const",
+          "int.add.checked",
+          "int.add.wrap",
+          "int.cast",
+          "int.mul.wrap",
+          "int.sub.checked",
+          "int.sub.wrap",
+          "select"
+        ],
+        "primitive_core_required": true,
+        "proved_subject": "complete exported invocation; no reusable external callee contract",
+        "returns_per_function": 1,
+        "terminators": [
+          "ret",
+          "trap"
+        ],
+        "value_types": [
+          "bool",
+          "u16",
+          "u32",
+          "u64",
+          "u8",
+          "usize"
+        ]
+      }
+    }
+  ],
+  "module_interface_targets": [
+    "x86_64-unknown-linux-gnu"
+  ],
+  "no_root_source_mutation": true,
+  "no_runtime_or_target_probe": true,
+  "ordinary_primitive_opcode_count": 54,
+  "ordinary_primitive_opcode_names": [
+    "bit.and",
+    "bit.not",
+    "bit.or",
+    "bit.xor",
+    "bool.and",
+    "bool.not",
+    "bool.or",
+    "borrow.mut",
+    "borrow.read",
+    "buffer.copy",
+    "buffer.copy_range",
+    "buffer.fill",
+    "buffer.fill_range",
+    "buffer.len",
+    "buffer.load",
+    "buffer.load.u64.be",
+    "buffer.load.u64.le",
+    "buffer.move_within",
+    "buffer.new",
+    "buffer.store",
+    "buffer.store.u64.be",
+    "buffer.store.u64.le",
+    "buffer.swap",
+    "buffer.try_new",
+    "call",
+    "chain.empty",
+    "chain.head_mut",
+    "chain.head_read",
+    "chain.is_empty",
+    "chain.pop",
+    "chain.try_push",
+    "compare.eq",
+    "compare.ge",
+    "compare.gt",
+    "compare.le",
+    "compare.lt",
+    "compare.ne",
+    "const",
+    "int.add.checked",
+    "int.add.wrap",
+    "int.cast",
+    "int.div.checked",
+    "int.mul.checked",
+    "int.mul.wrap",
+    "int.neg.checked",
+    "int.rem.checked",
+    "int.shl.checked",
+    "int.shr.checked",
+    "int.sub.checked",
+    "int.sub.wrap",
+    "loan.end",
+    "owner.drop",
+    "owner.move",
+    "select"
+  ],
+  "ordinary_terminators": [
+    "ret",
+    "jump",
+    "branch",
+    "trap"
+  ],
+  "ordinary_types": [
+    "bool",
+    "buffer",
+    "chain",
+    "i16",
+    "i32",
+    "i64",
+    "i8",
+    "isize",
+    "mutbuf",
+    "readbuf",
+    "u16",
+    "u32",
+    "u64",
+    "u8",
+    "unit",
+    "usize"
+  ],
+  "registry_machine_plans": {
+    "arm_register_plans_supported": false,
+    "core_changes_implied": false,
+    "schemas": [
+      "hepta.hia.agent.block-layout.v1",
+      "hepta.hia.agent.machine-plan.v2",
+      "hepta.hia.agent.machine-plan.v3",
+      "hepta.hia.agent.machine-plan.v4",
+      "hepta.hia.agent.machine-plan.v5"
+    ],
+    "selector": "explicit machine_plan build option",
+    "separate_from_portable_core": true,
+    "target": "x86_64-unknown-linux-gnu"
+  },
+  "registry_sha256": "c85278e531877b65f46a753af26fac81738d9c7d617f68a0003c65f80f20ab00",
+  "schema": "hepta.audit.platform-registry-readonly-inventory.v1",
+  "source_and_evidence_pins": [
+    {
+      "bytes": 144269,
+      "git_blob": "d0ced7f68914fa08fbaf2f7f17b7d8ca5f319a73",
+      "path": "docs/HIA_LANGUAGE_REGISTRY.json",
+      "sha256": "8c99a129fd1b87ed2f210c9bf5c31cc9d3651e85c41411fcb52de623c5c40313"
+    },
+    {
+      "bytes": 27592,
+      "git_blob": "84b308136edddfe1a57e54c44eddf187abd55d8d",
+      "path": "hepta/hia_language_registry.py",
+      "sha256": "b9932c2f52c2fa40f29d62332ab9748a387e6d2260ea9391b90f651cfb292589"
+    },
+    {
+      "bytes": 46744,
+      "git_blob": "8da3befbc6d067a1e05d01b7462c921ac4e46f5d",
+      "path": "hepta/hia_program_aarch64_direct.py",
+      "sha256": "edd5138ec1c80c2499270a83f264c18d9f23c0dd497fe35d66f5225a019031b3"
+    },
+    {
+      "bytes": 30542,
+      "git_blob": "fd89ba8faef8e979feedddc5ace4b2cef87d12d6",
+      "path": "hepta/hia_module_interface.py",
+      "sha256": "e4c0da8f38f9a0058320261b51660d744b6d4a46dce410d2edebad59619d067f"
+    },
+    {
+      "bytes": 25433,
+      "git_blob": "16dd0f0eb9c7d69cc0bbccc64ec28d4d85f58cf5",
+      "path": "hepta/hia_opcodes.py",
+      "sha256": "89b65445d62f2b2c1476a8b70bb7dddf432aedba9bc021793c66cdcb5e705a75"
+    },
+    {
+      "bytes": 8779,
+      "git_blob": "79b8dff3db243a0981200422f36bc4565d2a5b1f",
+      "path": "docs/evidence/hia-physical-platform-20261224/README.md",
+      "sha256": "b31ba0cd98ae00b62155004ba6aa5830fd2898b9e59bb888f34bb31cbd4bcc78"
+    },
+    {
+      "bytes": 7314,
+      "git_blob": "58b82db4e0e31c9a133f3fec1d65b59175fc1be1",
+      "path": "docs/evidence/hia-arm64-binary64-finite-rne-physical-20261224/README.md",
+      "sha256": "2d20864f0633ad2044db7f1b9a52cd8b3c3d2cdef2c3c31062bb8923c92bc119"
+    },
+    {
+      "bytes": 7892,
+      "git_blob": "bd78d9b3603b5f331088bd839b194b5b469d4aa6",
+      "path": "docs/evidence/hia-arm64-scalar-module-physical-20261224/README.md",
+      "sha256": "249742c7ee74d878248ac2d7bb417b5ad0043631e6ab32f05cf3ddeb0923b706"
+    },
+    {
+      "bytes": 2933,
+      "git_blob": "8e1942f3ffddf4eac0c703d56a2b3689ef402afb",
+      "path": "docs/evidence/hia-linux-aarch64-ndu-v9-word-object-20261224/README.md",
+      "sha256": "2a961646e61f78b614b64a86eecb1e3888bd4fb45970df1db410c786404f7524"
+    },
+    {
+      "bytes": 4639,
+      "git_blob": "760735375e911bb1389bc8784fb9ae56087f958b",
+      "path": "experiments/hia_arm64_binary64_leaf_20261224/README.md",
+      "sha256": "06e1d6f07ff9afba7adcd65e350c470f1e7c8969f74d030b372a5b6c11c20370"
+    },
+    {
+      "bytes": 4110,
+      "git_blob": "c6cc2a5d30d8338f80d2f1aad3ba51d20b54ce76",
+      "path": "experiments/hia-detached-typed-fma-a64-1708-20261224/README.md",
+      "sha256": "abcdd7e0387eeea70f5f4d7c8353f2e128faa3f6263a5483bb7f05923d50d911"
+    },
+    {
+      "bytes": 3246,
+      "git_blob": "64ac00385379fdf3c609a80a4727ec3ad7350230",
+      "path": "experiments/hia-binary64-add-sub-aarch64-emulated-1618-20261224/README.md",
+      "sha256": "01b8bad571038fa58692c6e9fefce66d17a68e3a07c9f09660ce49309e826858"
+    },
+    {
+      "bytes": 4730,
+      "git_blob": "a137f8cacb33f128e7dc1b276f53b08614ee111e",
+      "path": "experiments/hia-binary64-two-lane-fma-1549-20261224/README.md",
+      "sha256": "696345a5f2b5eae3424d09170caa54515452ee6d4dd2b07c2323ed8e383974ba"
+    },
+    {
+      "bytes": 3850,
+      "git_blob": "09810f401aea2c05a30b7fa375b814fd175fd54d",
+      "path": "experiments/hia_arm64_authored_neon2u32_20261224/README.md",
+      "sha256": "617ecc456485274b07b4406f33c2040df186ac2782ca17b929b0ac1d9177d62a"
+    },
+    {
+      "bytes": 3662,
+      "git_blob": "17440aa5dfbe0ba1e7a421bf9d31574554208664",
+      "path": "experiments/hia_arm64_authored_neon4u16_20261224/README.md",
+      "sha256": "66999102b9bc2a9c6da10f86156b1539208cbd394f013a7bc862d40f5fc541dc"
+    },
+    {
+      "bytes": 3245,
+      "git_blob": "cd645d5c470b546ff7eca43f352ef8f5999b67ca",
+      "path": "experiments/hia_arm64_authored_neon_dot4u16_20261224/README.md",
+      "sha256": "58511516217eb3f7c493a0eee06318db8cc38836940ecef37d11b7b36f6b8230"
+    },
+    {
+      "bytes": 3538,
+      "git_blob": "32eb26cb260ffc0db2a3279e364d80f4caa8ded4",
+      "path": "experiments/hia_arm64_authored_neon_dot2u32_20261224/README.md",
+      "sha256": "7e9b7a01725cfa32213f12b6b92e2debe1f2392f791dc772cf16be525ce6ce92"
+    },
+    {
+      "bytes": 4132,
+      "git_blob": "6fe3df483f20fa5a727e7c52867541780c75ce29",
+      "path": "experiments/hia_arm64_authored_neon_dot8u8_20261224/README.md",
+      "sha256": "3f2e0aafd7b3e1aabf8ea1e533e0ccbd1e3d56310a251c3225a66b011fd5aef7"
+    },
+    {
+      "bytes": 5853,
+      "git_blob": "8514564be360659689e2fd38a8757c8721017d75",
+      "path": "experiments/hia_resource_v8_win64_20261224/README.md",
+      "sha256": "3982db7de1654cd11a2d1d1fa50b6944834b3180c59b9e28a210af1e288d0423"
+    },
+    {
+      "bytes": 4562,
+      "git_blob": "3963cb063ebc5ffd9a1d7d6e1b9199c20474bccf",
+      "path": "experiments/hia_arm64_pure_call_graph_static_20261224/README.md",
+      "sha256": "0f008d635180bb21c1bcef6746c44a01f22b0be14e6de647e599a5cc6a76498b"
+    },
+    {
+      "bytes": 4366,
+      "git_blob": "79a6310fbaf73b8d7f11a334527205f7d057a2ce",
+      "path": "experiments/hia_arm64_bounded_loop_static_20261224/README.md",
+      "sha256": "157ce51306cf30720cfd03fe0d4dfbffeb46ce322dcfef392d121f049c5713e6"
+    },
+    {
+      "bytes": 3810,
+      "git_blob": "c4b0f6a31225ea6d751ab71501d773c6e13a80cf",
+      "path": "experiments/hia_arm64_conditional_stream_static_20261224/README.md",
+      "sha256": "43eee7c745000cb11194afa093e69077c26c3aa27bdd1e796acf27a44e6fb02c"
+    },
+    {
+      "bytes": 5721,
+      "git_blob": "48dc736a61af3cf0dd812e36aba28b1f2e48f669",
+      "path": "docs/evidence/hia-native-source-inventory-1750-20261224/BLOCKERS.md",
+      "sha256": "5f06e133f7640c179c0250c8c8f3ae97284f92bbf2226afddcc00cf85bb6fc23"
+    }
+  ],
+  "stated_scope_matrix": [
+    {
+      "ABI": "scalar integer/bool params; <=1 scalar/bool/unit result; stack arguments >=9; <=64KiB frame; <=128 exports; borrowed-byte explicit wrapper separate",
+      "emitter": "hosted Python direct ELF object, not installed/selfhost",
+      "machine_plan": "layout only no register assignment",
+      "proof_execution": "registry no backend refinement, native execution or whole delivery qualification; finite independent experiments separate",
+      "scope": "Linux AArch64 ordinary Direct",
+      "source_declaration": "54 opcode names, all 16 ordinary types internal; v1-v9 4 terminators"
+    },
+    {
+      "ABI": "one scalar result; hosted Mach-O/ELF object only; module 0 reloc",
+      "evidence": "historical source-scoped finite native device receipts, neither native selfhosting nor production ABI",
+      "scope": "Mac/Android ordinary hosted",
+      "source_declaration": "v8 scalar one or <=8 functions; one block, <=6 params, <=64 ops/function; 4 basic const/wrap arithmetic, module +wrap cast; u8/u32/u64 (module adds usize), effects empty"
+    },
+    {
+      "evidence": "detached raw integer bitpattern finite FP/NEON experiments, #1708 followup 6522 QEMU guest ABI calls, finite binary64 Mac/Razr raw GPR physical 9232 each, no standard typed FP/vector ABI",
+      "scope": "FP/vector ordinary",
+      "source_declaration": "no f32/f64/vec types in 16 ordinary types; historical actual E_HIA_TYPE gates retained"
+    },
+    {
+      "evidence": "separate native COFF/static PE and Linux Microsoft ABI diagnostic receipts, not Windows physical runtime",
+      "scope": "Windows ordinary",
+      "source_declaration": "no public Windows build profile in exact registry"
+    },
+    {
+      "evidence": "current #1909 separate actual A64 typed E_HIA_MODULE_TARGET refusal, existing explicit 2-module prior experiment only",
+      "scope": "current ordinary module workspace",
+      "source_declaration": "x86_64-unknown-linux-gnu only"
+    },
+    {
+      "evidence": "historical finite original source receipt only, not exact 1911 or 1918 runtime",
+      "scope": "historical physical sample",
+      "source_declaration": "exact 17a779bd source 22 scalar fixtures; 7 devices /6076 scalar calls, 1736 Mac+Android integer ABI observations"
+    },
+    {
+      "evidence": "exact historical object-only 225 spans/1229 CALL26/638 v9 word-window bindings; no all-input whole backend or current physical claim",
+      "scope": "Linux A64 NDU general v9",
+      "source_declaration": "exact 201 function split source original refusal historically, later direct v9 object extension"
+    },
+    {
+      "evidence": "#1846 first26 conditional proof prefix and unclassified27 HOLD; #1885 explicit branch, #1890 bounded loop, #1901 pure graph; #1909 independently separate descendant stock refusal and prior experiment pair; #1918 independently separate rotate 196 source-VM/static, no target",
+      "scope": "current A64 static proof descendants",
+      "source_declaration": "separate admitted ordinary narrow fixtures & hosted static targets, not registry default"
+    }
+  ]
+}

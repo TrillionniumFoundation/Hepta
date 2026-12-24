@@ -1,0 +1,62 @@
+hia-asm.v1 hepta.hia.program.v8 pure_a64_bit_reverse_plan
+exports(reverse_word)
+fn reverse_word(v0:u64,v1:u64) -> (u64) effects(trap) entry(b0)
+block b0(v0:u64,v1:u64)
+  v2:u64 = const() {"value":8}
+  v3:bool = compare.ne(v0,v2)
+  v4:u64 = const() {"value":16}
+  v5:bool = compare.ne(v0,v4)
+  v6:bool = bool.and(v3,v5)
+  v7:u64 = const() {"value":32}
+  v8:bool = compare.ne(v0,v7)
+  v9:bool = bool.and(v6,v8)
+  v10:u64 = const() {"value":64}
+  v11:bool = compare.ne(v0,v10)
+  v12:bool = bool.and(v9,v11)
+  branch v12 b1() b2(v0,v1)
+block b1()
+  v17:u64 = const() {"value":18446744073709551615}
+  ret(v17)
+block b2(v15:u64,v16:u64)
+  v18:u64 = const() {"value":2}
+  v19:u64 = const() {"value":32}
+  v20:bool = compare.lt(v15,v19)
+  v21:u64 = const() {"value":3}
+  v22:u64 = select(v20,v21,v18)
+  v23:u64 = const() {"value":0}
+  v24:bool = compare.eq(v16,v23)
+  branch v24 b3(v22) b4(v15,v16,v22)
+block b3(v27:u64)
+  ret(v27)
+block b4(v28:u64,v29:u64,v30:u64)
+  v31:bool = compare.gt(v29,v30)
+  branch v31 b5() b6(v28,v29,v30)
+block b5()
+  v38:u64 = const() {"value":18446744073709551615}
+  ret(v38)
+block b6(v35:u64,v36:u64,v37:u64)
+  v39:bool = compare.eq(v36,v37)
+  branch v39 b7() b8(v35,v36)
+block b7()
+  v46:u64 = const() {"value":3596551104}
+  ret(v46)
+block b8(v43:u64,v44:u64)
+  v47:u64 = const() {"value":1}
+  v48:bool = compare.eq(v44,v47)
+  branch v48 b9(v43) b10(v43)
+block b9(v49:u64)
+  v55:u64 = const() {"value":64}
+  v56:bool = compare.eq(v49,v55)
+  v57:u64 = const() {"value":3670016000}
+  v58:u64 = const() {"value":1522532352}
+  v59:u64 = select(v56,v57,v58)
+  ret(v59)
+block b10(v52:u64)
+  v60:u64 = const() {"value":1392540672}
+  v61:u64 = const() {"value":32}
+  v62:u64 = int.sub.wrap(v61,v52)
+  v63:u64 = const() {"value":16}
+  v64:u64 = int.shl.checked(v62,v63)
+  v65:u64 = bit.or(v60,v64)
+  ret(v65)
+end
