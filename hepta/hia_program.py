@@ -390,6 +390,16 @@ def _decode(value):
         raise HIAProgramRejected("invalid/deep UTF-8 JSON", "E_HIA_FORMAT") from exc
 
 
+def _scalar_entrypoints(document):
+    # A nominal aggregate erased into scalar slots is still not a scalar
+    # public signature. Generated protocol helpers are internal too.
+    if "exports" in document:
+        return frozenset(document["exports"])
+    return frozenset(fn["name"] for fn in document["functions"]
+                     if all(type(p["type"]) is str and p["type"] in SCALARS for p in fn["params"])
+                     and all(type(t) is str and t in SCALARS for t in fn["returns"]))
+
+
 @dataclass(frozen=True, slots=True)
 class VerifiedProgram:
     """Immutable bytes, not an unforgeable receipt; consumers reverify them."""
@@ -412,14 +422,7 @@ class VerifiedProgram:
 
     @property
     def scalar_entrypoints(self):
-        # A nominal aggregate erased into scalar slots is still not a scalar
-        # public signature.  Generated protocol helpers are internal too.
-        document = self.as_dict()
-        if "exports" in document:
-            return frozenset(document["exports"])
-        return frozenset(fn["name"] for fn in document["functions"]
-                         if all(type(p["type"]) is str and p["type"] in SCALARS for p in fn["params"])
-                         and all(type(t) is str and t in SCALARS for t in fn["returns"]))
+        return _scalar_entrypoints(self.as_dict())
 
     @property
     def normalization_report(self):
