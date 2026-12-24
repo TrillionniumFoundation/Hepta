@@ -471,6 +471,7 @@ SOURCE_FILES = (
     'tools/build_hia_ndu_dynamic_bridge.py',
     'tools/build_hia_ndu_value_bridge.py',
     'tools/build_hia_recursive_ndu_bridge.py',
+    'tests/test_hia_recursive_ndu_builder.py',
     'tools/build_hia_safe_core.py',
     'docs/HIA_NATIVE_SOURCE_BUILD.md',
     'tools/generate_hia_nominal_json.py',

@@ -17,7 +17,10 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from tools import build_hia_recursive_ndu_bridge as builder
 from tools.build_hia_recursive_ndu_bridge import build
+from hepta import hia_ndu
+from hepta.hia_ndu import NduBridgeError, _validate_scoped_recursive_manifest
 
 
 CARGO_FIXTURE = r'''
@@ -47,6 +50,8 @@ if mode == "source-drift":
     (pathlib.Path.cwd() / "src/main.rs").write_text("// altered during simulated build\n")
 if mode == "ignored-addition":
     (pathlib.Path.cwd() / "src/ignored.rs").write_text("// unexpected source addition\n")
+if mode == "scoped-fixture-drift":
+    (pathlib.Path.cwd() / "../../codex-rs/hepta-contracts/fixtures/raw").write_bytes(b"changed fixture")
 if mode == "tool-drift":
     path = pathlib.Path(sys.argv[0])
     path.write_text(path.read_text() + "\n# altered during simulated build\n")
@@ -217,6 +222,77 @@ class RecursiveNduBuilderTests(unittest.TestCase):
             build(self.args)
         self.assertFalse(self.args.output.exists())
         self.assertFalse(self.git("status", "--porcelain"))
+
+    def prepare_scoped_fixture(self):
+        # Real Git fixture, compiler simulation only for admission tests.
+        fixture = self.upstream / "codex-rs/hepta-contracts/fixtures/raw"
+        fixture.parent.mkdir()
+        fixture.write_bytes(b"\x00\xff original embedded fixture")
+        unrelated = self.upstream / "unselected-root"
+        unrelated.write_text("benign unrelated test fixture")
+        self.git("add", ".")
+        self.git("commit", "--quiet", "-m", "scoped fixture")
+        pin = self.git("rev-parse", "HEAD").strip()
+        tree = self.git("rev-parse", "HEAD^{tree}").strip()
+        lock = hashlib.sha256((self.upstream / "tools/hia-ndu-bridge/Cargo.lock").read_bytes()).hexdigest()
+        count = 11
+        # Remove unrelated loose object; do not depend on root worktree
+        # or its unselected file/attributes. Alter selected worktree bytes
+        # to demonstrate that the scoped route uses only original Git.
+        oid = self.git("rev-parse", "HEAD:unselected-root").strip()
+        (self.upstream / ".git/objects" / oid[:2] / oid[2:]).unlink()
+        fixture.write_bytes(b"worktree bytes not source authority")
+        self.args.expected_source = pin
+        self.args.scoped_git_source = True
+        self.args.target_dir = self.base / "scoped-target"
+        return pin, tree, lock, count
+
+    def test_scoped_fixture_preserves_all_original_bytes_and_new_consumer_receipt(self):
+        pin, tree, lock, count = self.prepare_scoped_fixture()
+        with patch.multiple(builder, SCOPED_STREAM_PIN=pin, SCOPED_STREAM_TREE=tree,
+                            SCOPED_STREAM_LOCK=lock, SCOPED_MEMBER_COUNT=count):
+            path = build(self.args)
+        manifest = json.loads(path.read_bytes())
+        self.assertEqual(manifest["source_acquisition_profile"], builder.SCOPED_PROFILE)
+        self.assertEqual(manifest["source_admission"]["before"], manifest["source_admission"]["after"])
+        self.assertIsNone(manifest["source_admission"]["before"]["status_porcelain"])
+        self.assertFalse(manifest["source_admission"]["before"]["head_observed"])
+        self.assertEqual(len(manifest["original_scoped_source_files"]), count)
+        self.assertEqual((self.args.output / "scoped-source/codex-rs/hepta-contracts/fixtures/raw").read_bytes(),
+                         b"\x00\xff original embedded fixture")
+        self.assertNotIn("unselected-root", manifest["original_scoped_source_files"])
+        with patch.multiple(hia_ndu, SCOPED_RECURSIVE_PIN=pin, SCOPED_RECURSIVE_TREE=tree,
+                            SCOPED_RECURSIVE_LOCK=lock, SCOPED_RECURSIVE_MEMBERS=count):
+            _validate_scoped_recursive_manifest(manifest)
+            # This is a simulated compiler identity fixture, not evidence
+            # of executing a native Rust build.
+            for field, value in (("scoped_build_inputs_unchanged", 1),
+                                 ("source_acquisition_profile", "legacy"),
+                                 ("original_scoped_git_tree", "0"*40),
+                                 ("scoped_lock_sha256", "0"*64),
+                                 ("scoped_git_helper_sha256", "0"*64)):
+                changed = dict(manifest, **{field:value})
+                with self.subTest(field=field), self.assertRaises(NduBridgeError):
+                    _validate_scoped_recursive_manifest(changed)
+            changed = {k:v for k,v in manifest.items() if not k.startswith(("scoped_", "original_scoped_", "source_acquisition_", "original_manifest_"))}
+            with self.assertRaises(NduBridgeError):
+                _validate_scoped_recursive_manifest(changed)
+
+    def test_scoped_fixture_drift_and_wrong_pin_refused_without_success(self):
+        pin, tree, lock, count = self.prepare_scoped_fixture()
+        with patch.multiple(builder, SCOPED_STREAM_PIN=pin, SCOPED_STREAM_TREE=tree,
+                            SCOPED_STREAM_LOCK=lock, SCOPED_MEMBER_COUNT=count):
+            self.args.expected_source = "0"*40
+            with self.assertRaisesRegex(RuntimeError, "exact requested pin"):
+                build(self.args)
+            self.assertFalse(self.marker.exists())
+            self.args.expected_source = pin
+            self.args.output = self.base / "scoped-drift-evidence"
+            os.environ["HIA_BUILDER_TEST_MODE"] = "scoped-fixture-drift"
+            with self.assertRaisesRegex(RuntimeError, "source changed"):
+                build(self.args)
+            self.assertFalse((self.args.output / "identity.json").exists())
+            self.assertTrue(self.marker.exists())
 
 
 if __name__ == "__main__":
