@@ -1,0 +1,16 @@
+; benchmark generated from python API
+(set-info :status unknown)
+(declare-fun destination () (_ BitVec 64))
+(declare-fun newslot () (_ BitVec 64))
+(declare-fun map () (_ BitVec 64))
+(assert
+ (let ((?x121 (bvmul (_ bv6 64) destination)))
+(let ((?x125 (bvshl newslot ?x121)))
+(let ((?x122 (bvshl (_ bv63 64) ?x121)))
+(let ((?x123 (bvnot ?x122)))
+(let ((?x124 (bvand map ?x123)))
+(let ((?x126 (bvor ?x124 ?x125)))
+(let (($x134 (or (and (distinct (bvand (bvlshr ?x126 ?x121) (_ bv63 64)) newslot) true) (and (distinct (bvand ?x126 ?x123) ?x124) true) (and (distinct (bvlshr ?x126 (_ bv54 64)) (_ bv0 64)) true))))
+(let (($x119 (and (bvule newslot (_ bv11 64)) (bvule destination (_ bv8 64)) (= (bvlshr map (_ bv54 64)) (_ bv0 64)))))
+(and $x119 $x134))))))))))
+(check-sat)

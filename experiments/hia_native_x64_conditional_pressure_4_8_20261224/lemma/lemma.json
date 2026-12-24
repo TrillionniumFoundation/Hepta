@@ -1,0 +1,91 @@
+{
+  "queries": {
+    "budget7_cardinality_counterexample": {
+      "counterexample": "[operations = 7, live_cardinality = 8, prefix = 4]",
+      "query_sha256": "e13aea189cb5cfada53cc319b904a50d1391f69e8554ef1c1ef42642e5fa3fcc",
+      "result": "sat"
+    },
+    "commutative_add": {
+      "counterexample": null,
+      "query_sha256": "45050fc0684ea83e64c45108c3179a78b7c594af69f51036472b446eabb5744a",
+      "result": "unsat"
+    },
+    "commutative_and": {
+      "counterexample": null,
+      "query_sha256": "b18769fcd2f8562b03fccb4f67163ca7cf903e708d59c492cba1a370ef633d74",
+      "result": "unsat"
+    },
+    "commutative_mul": {
+      "counterexample": null,
+      "query_sha256": "5aa2488f6577a4598c1d42e593b44cbdabbb2caf7a9b078b05176646207ab60d",
+      "result": "unsat"
+    },
+    "commutative_or": {
+      "counterexample": null,
+      "query_sha256": "4a9a6b8742afbbf27f8d318fdf47718a2c68d714db558e81d904d75c0919778d",
+      "result": "unsat"
+    },
+    "commutative_xor": {
+      "counterexample": null,
+      "query_sha256": "52d724a1e767bae0bff2381a13617fa521f46bc849bd7d6e26905657aa9d29c3",
+      "result": "unsat"
+    },
+    "finite_four_ary_frontier_bound_n4_8": {
+      "counterexample": null,
+      "query_sha256": "1a8afae53f8571aada8cfaa2c0ad2afec5c7beb0c5a42b37303421b5300a26ba",
+      "result": "unsat"
+    },
+    "old_3bit_slot_truncates_extended_row": {
+      "counterexample": "[rhs = 10,\n yes_slot = 0,\n no_slot = 0,\n opcode = 1,\n lhs = 8,\n slot = 8,\n n = 8]",
+      "query_sha256": "cb8acafe3fe439a3d3869e154992f676c299a3cd5b3662a7b447df8ec2839624",
+      "result": "sat"
+    },
+    "register_map_single_field_update": {
+      "counterexample": null,
+      "query_sha256": "10d13bbabccb06e499344e0fd1bf4286ec5eb25d147cf005250a7bd65c7bf78b",
+      "result": "unsat"
+    },
+    "row20_exact_fields": {
+      "counterexample": null,
+      "query_sha256": "7ddcb0372cfe6810ad8b82614831ed80b59bf4081fcf878da18f65da12731d94",
+      "result": "unsat"
+    },
+    "signed_false_arm_reuse_preserves_select": {
+      "counterexample": null,
+      "query_sha256": "bfdba904c407a4bbe587ae126a3ab33826474780806e3aa337e4dfc52f8bf227",
+      "result": "unsat"
+    },
+    "signed_inverse_cmov_preserves_select": {
+      "counterexample": null,
+      "query_sha256": "bc77e7c91c45ae6b93aee067221b5319e12857c2c64628179c4a8a0fbde18b18",
+      "result": "unsat"
+    },
+    "signed_mutation_overwrite_before_cmp": {
+      "counterexample": "[a = 0, b = 0, yes = 0, no = 18446744073709551615]",
+      "query_sha256": "055f03e853be4ad7654b25ceca5ceb0013958a85449eadc4cd02988f500b8af7",
+      "result": "sat"
+    },
+    "signed_unsigned_distinct": {
+      "counterexample": "[b = 9223372036854775808,\n a = 9223372036854775804,\n yes = 13835058055282163711,\n no = 4611686018427387904]",
+      "query_sha256": "0f0af80618a5d118349ef170a95b57c2106ab2f71d4f1a2281d5df1d0b56eb7c",
+      "result": "sat"
+    },
+    "unsigned_false_arm_reuse_preserves_select": {
+      "counterexample": null,
+      "query_sha256": "1f62a413878b949ad081fe6145aa664a37694723f7c55a46589ab4719a33001f",
+      "result": "unsat"
+    },
+    "unsigned_inverse_cmov_preserves_select": {
+      "counterexample": null,
+      "query_sha256": "93861d6af77420133f860e91c5f6ffedeffb078d5e4793f68cef4e82b2e03c02",
+      "result": "unsat"
+    },
+    "unsigned_mutation_overwrite_before_cmp": {
+      "counterexample": "[a = 9223372036854775808,\n b = 9223372036854775808,\n yes = 9223372036854775808,\n no = 9223372036854775807]",
+      "query_sha256": "5d7df0055cc823f9e86f71f7c62831e7f7a075f484248799a525cb6b0e657fcd",
+      "result": "sat"
+    }
+  },
+  "scope": "exact conditional select/CMP alias mathematics and finite row/map/cardinality bounds; no whole-program allocator-completeness or arbitrary ISA proof",
+  "solver": "4.15.4"
+}
