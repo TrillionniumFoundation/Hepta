@@ -1,10 +1,11 @@
 # Installed Agent resource custody
 
-The development Python wheel and source distribution carry the eleven explicit
-Agent discovery documents and the HIA scalar identity application source under
-`hepta/_data/`. `setup.py` copies only the literal discovery list and the one
-application source, without importing product modules. `MANIFEST.in` retains
-those exact resources for an actual sdist-to-wheel build.
+The development Python wheel and source distribution carry the explicit Agent
+discovery documents, native HIA sources and source-owned build resources under
+`hepta/_data/`. Their paths come from the resource groups in
+`hepta/hia_agent_contract.py`. `setup.py` reads those literal groups without
+importing product modules, and `MANIFEST.in` retains every declared resource
+for an actual sdist-to-wheel build.
 
 A source checkout uses its explicit project resource root. Installed code uses
 only its package-owned resource root, never cwd, HOME, sys.prefix or a different
@@ -22,7 +23,7 @@ application runs, including a warm image cache. This does not replace request
 correlation, schema validation, SHA computation, authorization or persistence.
 
 Tests build a real source distribution, then a wheel, install it outside the
-checkout, compare all twelve resource payloads, and execute a real native-selected
+checkout, compare every declared resource payload, and execute a real native-selected
 worker under `-I -S` and an empty PATH. The removed language and foreign comparison
 backends are blocked and former scalar predicates disabled. Missing/tampered
 native resources, altered discovery pins and a missing complete data tree must
