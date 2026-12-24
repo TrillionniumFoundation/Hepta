@@ -1,0 +1,15 @@
+; benchmark generated from python API
+(set-info :status unknown)
+(declare-fun outer_op () (_ BitVec 64))
+(declare-fun helper_op () (_ BitVec 64))
+(declare-fun layout () (_ BitVec 64))
+(assert
+ (let (($x21 (= outer_op (_ bv3 64))))
+(let ((?x24 (ite $x21 (_ bv15 64) (_ bv14 64))))
+(let (($x17 (= helper_op (_ bv3 64))))
+(let ((?x20 (ite $x17 (_ bv8 64) (_ bv7 64))))
+(let ((?x29 (bvadd ?x20 ?x24)))
+(let (($x95 (or (bvult ?x29 (_ bv21 64)) (bvugt ?x29 (_ bv23 64)) (bvsgt (bvadd (ite (= layout (_ bv0 64)) ?x24 (_ bv0 64)) ?x20) ?x29) (bvsgt (bvadd (ite (= layout (_ bv0 64)) (_ bv0 64) ?x20) ?x24) ?x29))))
+(let (($x15 (and (bvuge helper_op (_ bv1 64)) (bvule helper_op (_ bv6 64)) (bvuge outer_op (_ bv1 64)) (bvule outer_op (_ bv6 64)) (bvule layout (_ bv1 64)))))
+(and $x15 $x95)))))))))
+(check-sat)
