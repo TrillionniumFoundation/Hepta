@@ -1,0 +1,14 @@
+hia-asm.v1 hepta.hia.program.v8 selected_scalar_comparison
+exports(sum_2,affine17)
+fn sum_2(p0:u64,p1:u64) -> (u64) effects() entry(start)
+block start(p0:u64,p1:u64)
+  sum1:u64 = int.add.wrap(p0,p1)
+  ret(sum1)
+end
+fn affine17(x:u64,y:u64) -> (u64) effects() entry(entry)
+block entry(x:u64,y:u64)
+  c:u64 = const() {"value":17}
+  product:u64 = int.mul.wrap(x,c)
+  result:u64 = int.add.wrap(product,y)
+  ret(result)
+end
