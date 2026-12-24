@@ -5,6 +5,7 @@ resource-flow bodies. The explicit selector leaves the default unchanged and
 never falls back on refusal. Host decoding/custody/normalization are not replaced.
 """
 import ctypes
+from contextvars import ContextVar
 import os
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from .hia_json_preflight_native import _source_resource_path
 SOURCE = _source_resource_path('examples/hia_bootstrap/core_admission.hepta')
 SCHEMA = 'hepta.hia.core-admission-native.v1'
 SELECTOR = 'HEPTA_HIA_CORE_ADMISSION_MANIFEST'
+_LOCAL_PURE_SSA_V2 = ContextVar("hia_local_pure_ssa_v2", default=None)
 ERROR_CODES = {**DECLARATION_ERRORS, 0xfffffff0: 'E_HIA_OPCODE',
                0xffffffef: 'E_HIA_RESOURCE', 0xffffffee: 'E_HIA_LOAN'}
 CORE_ERROR_MESSAGES = {**ERROR_MESSAGES,
@@ -128,6 +130,16 @@ def selected_core_structure(data, raw):
     """
     from .hia_native_helpers import selected_core_arm64_admission
     from .hia_producer_scope_state import MODULE_CORE_JSON_INTAKE
+    local = _LOCAL_PURE_SSA_V2.get()
+    if local is not None:
+        from .hia_core_ssa_diagnostic_v2 import LocalPureSsaBinding
+        if type(local) is not LocalPureSsaBinding or MODULE_CORE_JSON_INTAKE.get() is not None:
+            raise ValueError("local pure SSA diagnostic binding is outside its selected scope")
+        local.admit(raw)
+        functions = {fn['name']: fn for fn in data['functions']}
+        blocks = {name: {block['id']: block for block in fn['blocks']}
+                  for name, fn in functions.items()}
+        return functions, blocks
     if MODULE_CORE_JSON_INTAKE.get() is not None:
         from .hia_module_core_json_intake import current_intake
         composed = current_intake().binding.admit_core(raw)

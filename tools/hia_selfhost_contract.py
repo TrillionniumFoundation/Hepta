@@ -23,6 +23,9 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'hepta/_core_ssa_v2/core-admission-ssa-v2.hepta',
+    'tools/generate_hia_core_ssa_diagnostic_v2.py',
+    'tests/test_hia_core_ssa_diagnostic_v2.py',
     'docs/HIA_NATIVE_TERMINAL_MATERIALIZER_API.md',
     'docs/HIA_SOURCE_MAP_IDENTITY_NATIVE.md',
     'examples/hia_bootstrap/source_map_identity.hepta',
@@ -4541,6 +4544,17 @@ def _source_metadata(root):
 
 def support_contract(root=ROOT):
     return {
+        'native_local_instruction_ssa_diagnostic_v2': {
+            'source': 'hepta/_core_ssa_v2/core-admission-ssa-v2.hepta',
+            'manifest_schema': 'hepta.hia.core-admission-ssa-development.v2',
+            'selection': 'explicit developer-local readonly CLI wrapper, no default',
+            'native_owners': ['original primitive admission', 'instruction undefined/nonlocal reason and all argument names'],
+            'unchanged_original_worker_registry': True,
+            'v1_protocol_changed': False,
+            'historical_candidate_admitted': False,
+            'current_cold_qualification_inherited': False,
+            'whole_delivery_qualified': False,
+        },
         'native_scalar_leaf_immediates': {
             'profile': 'hepta.hia.native-pure-u8-leaf-producer.x86_64.v2',
             'source': 'examples/hia_bootstrap/scalar_leaf_immediates_native.hepta',
