@@ -1,0 +1,13 @@
+from pathlib import Path
+import os,sys,hashlib
+root=Path('/tmp/hia-wave9-convergence/source');d=Path('/tmp/hia1953-current-cli');out=d/'original-pure-tests';out.mkdir();(out/'home').mkdir();(out/'tmp').mkdir();sys.path.insert(0,str(root));from tools.hia_selfhost_process_owner import run_owned
+cold=Path('/tmp/hia24d-current/1953-cold.json');back=Path('/tmp/hia24d-current/1953-builder-functional/observations/cold-build/build.json')
+assert hashlib.sha256(cold.read_bytes()).hexdigest()=='2dc1f9c63613afbaec21dbb18c008bc94c93a324e754cbf1a4086b9d4533631b'
+assert hashlib.sha256(back.read_bytes()).hexdigest()=='978513cfbab00d479b00a1517fa6d487df24817bb167bf57b40841ece25bbc50'
+selected=['test_actual_source_builder_pair_keeps_original_companion_images','test_selected_source_builder_pin_failure_has_no_compile_fallback','test_selfhost_options_errors_and_complete_argv_preserve_current_entry','test_hyphenated_build_help_matches_reference_at_every_ordinary_width','test_explicit_target_parsing_keeps_selected_arm_emission_refused','test_all_platform_backend_and_target_choices_match_reference','test_argparse_order_abbreviation_clusters_repetition_and_sentinel','test_help_wrapping_columns_and_exact_unicode_repr','test_python_color_environment_precedence_and_colored_wrapping','test_error_json_is_native_and_keeps_active_exception_context','test_parser_stream_write_failures_and_missing_stdout_match','test_source_bundle_binding_and_selected_fail_closed','test_actual_installed_wheel_without_retained_cli_or_checkout_resources']
+pinned=Path('/workspace/scratch/686d2b155c4e/hia-cpython3144-sqlite-local-1224/runtime/python')
+assert hashlib.sha256(pinned.read_bytes()).hexdigest()=='c08e67fa3fd6865386a70c557484e76703c72067208f97d70aadccbf7169a86c'
+cmd=[str(pinned),'-B','-m','unittest','-v','tests.test_hia_cli_native.CliSourceTests']+['tests.test_hia_cli_native.CliNativeTests.'+n for n in selected]
+env={'PATH':'/usr/bin:/bin','HOME':str(out/'home'),'TMPDIR':str(out/'tmp'),'LANG':'C.UTF-8','LC_ALL':'C.UTF-8','TZ':'UTC','HEPTA_HIA_CLI_COLD_REPORT':str(cold),'HEPTA_HIA_CLI_SOURCE_BUILDER_MANIFEST':str(back),'HEPTA_HIA_CLI_SOURCE_BUILDER_MANIFEST_SHA256':hashlib.sha256(back.read_bytes()).hexdigest(),'HEPTA_HIA_CLI_FIXTURE_EVIDENCE':str(out/'observations'),'HEPTA_HIA_TEST_PACKAGING_PYTHON':sys.executable,'PYTHONPATH':str(root)}
+r=run_owned(cmd,cwd=root,env=env,stdout_path=out/'stdout.log',stderr_path=out/'stderr.log',receipt_path=out/'owner.json',qualification_seconds=180,cleanup_seconds=3)
+print(r['status'],r['returncode'],r['cleanup']['observed_echild']);print((out/'stderr.log').read_text()[-3000:]);raise SystemExit(0 if r['returncode']==0 and r['cleanup']['observed_echild'] else 1)
