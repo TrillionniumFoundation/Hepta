@@ -1,0 +1,125 @@
+hia-asm.v1 hepta.hia.program.v8 detached_loop_readonly_dfa_lookup_leaf
+exports(plan_byte)
+fn plan_word(v0:u64) -> (u64) effects(trap) entry(b0)
+block b0(v0:u64)
+  v1:u64 = const() {"value":0}
+  v2:bool = compare.eq(v0,v1)
+  branch v2 b1(v0) b2(v0)
+block b1(v3:u64)
+  v5:u64 = const() {"value":8286623326038622536}
+  ret(v5)
+block b2(v4:u64)
+  v6:u64 = const() {"value":1}
+  v7:bool = compare.eq(v4,v6)
+  branch v7 b3(v4) b4(v4)
+block b3(v8:u64)
+  v10:u64 = const() {"value":1099486545986}
+  ret(v10)
+block b4(v9:u64)
+  v11:u64 = const() {"value":2}
+  v12:bool = compare.eq(v9,v11)
+  branch v12 b5(v9) b6(v9)
+block b5(v13:u64)
+  v15:u64 = const() {"value":86885263751543}
+  ret(v15)
+block b6(v14:u64)
+  v16:u64 = const() {"value":3}
+  v17:bool = compare.eq(v14,v16)
+  branch v17 b7(v14) b8(v14)
+block b7(v18:u64)
+  v20:u64 = const() {"value":142569240712136704}
+  ret(v20)
+block b8(v19:u64)
+  v21:u64 = const() {"value":4}
+  v22:bool = compare.eq(v19,v21)
+  branch v22 b9(v19) b10(v19)
+block b9(v23:u64)
+  v25:u64 = const() {"value":8498918172450095105}
+  ret(v25)
+block b10(v24:u64)
+  v26:u64 = const() {"value":5}
+  v27:bool = compare.eq(v24,v26)
+  branch v27 b11(v24) b12(v24)
+block b11(v28:u64)
+  v30:u64 = const() {"value":15026620938181494818}
+  ret(v30)
+block b12(v29:u64)
+  v31:u64 = const() {"value":6}
+  v32:bool = compare.eq(v29,v31)
+  branch v32 b13(v29) b14(v29)
+block b13(v33:u64)
+  v35:u64 = const() {"value":13979534024549419203}
+  ret(v35)
+block b14(v34:u64)
+  v36:u64 = const() {"value":7}
+  v37:bool = compare.eq(v34,v36)
+  branch v37 b15(v34) b16(v34)
+block b15(v38:u64)
+  v40:u64 = const() {"value":8361058297745519161}
+  ret(v40)
+block b16(v39:u64)
+  v41:u64 = const() {"value":8}
+  v42:bool = compare.eq(v39,v41)
+  branch v42 b17(v39) b18(v39)
+block b17(v43:u64)
+  v45:u64 = const() {"value":8230635581255858455}
+  ret(v45)
+block b18(v44:u64)
+  v46:u64 = const() {"value":9}
+  v47:bool = compare.eq(v44,v46)
+  branch v47 b19(v44) b20(v44)
+block b19(v48:u64)
+  v50:u64 = const() {"value":18446674560873362456}
+  ret(v50)
+block b20(v49:u64)
+  v51:u64 = const() {"value":10}
+  v52:bool = compare.eq(v49,v51)
+  branch v52 b21(v49) b22(v49)
+block b21(v53:u64)
+  v55:u64 = const() {"value":14052429731492790271}
+  ret(v55)
+block b22(v54:u64)
+  v56:u64 = const() {"value":11}
+  v57:bool = compare.eq(v54,v56)
+  branch v57 b23(v54) b24(v54)
+block b23(v58:u64)
+  v60:u64 = const() {"value":4783747231759098696}
+  ret(v60)
+block b24(v59:u64)
+  v61:u64 = const() {"value":12}
+  v62:bool = compare.eq(v59,v61)
+  v63:u64 = const() {"value":10431212233379332884}
+  v64:u64 = const() {"value":18446744073709551615}
+  v65:u64 = select(v62,v63,v64)
+  ret(v65)
+end
+fn plan_byte(v0:u64) -> (u64) effects(trap) entry(b0)
+block b0(v0:u64)
+  v1:u64 = const() {"value":0}
+  v2:bool = compare.eq(v0,v1)
+  branch v2 b1(v0) b2(v0)
+block b1(v3:u64)
+  v5:u64 = const() {"value":104}
+  ret(v5)
+block b2(v4:u64)
+  v6:u64 = const() {"value":104}
+  v7:bool = compare.gt(v4,v6)
+  branch v7 b3(v4) b4(v4)
+block b3(v8:u64)
+  v10:u64 = const() {"value":4294967295}
+  ret(v10)
+block b4(v9:u64)
+  v11:u64 = const() {"value":1}
+  v12:u64 = int.sub.wrap(v9,v11)
+  v13:u64 = const() {"value":3}
+  v14:u64 = int.shr.checked(v12,v13)
+  v15:u64 = call(v14) {"function":"plan_word"}
+  v16:u64 = const() {"value":7}
+  v17:u64 = bit.and(v12,v16)
+  v18:u64 = const() {"value":8}
+  v19:u64 = int.mul.wrap(v17,v18)
+  v20:u64 = int.shr.checked(v15,v19)
+  v21:u64 = const() {"value":255}
+  v22:u64 = bit.and(v20,v21)
+  ret(v22)
+end
