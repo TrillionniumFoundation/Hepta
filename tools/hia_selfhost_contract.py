@@ -4465,6 +4465,25 @@ SOURCE_FILES = (*SOURCE_FILES,
     'experiments/hia_arm64_context_ranker_static_20261224/reference.S',
 )
 
+# Explicit detached complete finite parser sources and original tail-refusal source.
+SOURCE_FILES = (*SOURCE_FILES,
+    'experiments/hia-native-raw-dfa-full-step-20261224/BENCH_PROTOCOL.json',
+    'experiments/hia-native-raw-dfa-full-step-20261224/README.md',
+    'experiments/hia-native-raw-dfa-full-step-20261224/author.py',
+    'experiments/hia-native-raw-dfa-full-step-20261224/bench.c',
+    'experiments/hia-native-raw-dfa-full-step-20261224/check_abi.py',
+    'experiments/hia-native-raw-dfa-full-step-20261224/diamond/PLAN.json',
+    'experiments/hia-native-raw-dfa-full-step-20261224/diamond/step_plan.hepta',
+    'experiments/hia-native-raw-dfa-full-step-20261224/loop/PLAN.json',
+    'experiments/hia-native-raw-dfa-full-step-20261224/loop/step_plan.hepta',
+    'experiments/hia-native-raw-dfa-full-step-20261224/prove_decoded.py',
+    'experiments/hia-native-raw-dfa-full-step-20261224/qualify.py',
+    'experiments/hia-native-raw-dfa-full-step-20261224/reference.S',
+    'experiments/hia-native-raw-dfa-optimized-tail-refusal-20261224/PLAN.json',
+    'experiments/hia-native-raw-dfa-optimized-tail-refusal-20261224/README.md',
+    'experiments/hia-native-raw-dfa-optimized-tail-refusal-20261224/relay_plan.hepta',
+)
+
 def _source_glob(root, pattern, *, recursive, relative_to=None):
     """Keep the selected source paths while propagating scan and stat failures.
 

@@ -1,0 +1,9 @@
+# Exact finite native raw parser and original tail-link refusal integration
+
+After the complete #1970 source replay, add exact #1969 full finite raw step/finish and #1974 original tail-target relocation refusal. All original ordinary source, verifier and release gates are unchanged; the only existing file changes are explicit source support inventory and regenerated contract.
+
+The original fixed canonical diamond and loop raw parser entire state path now has a separate direct explicit 584-byte native machine plan, immutable table and two symbols, actual all-state numeric diagnostic comparisons, independent decoded decimal/finish/pack/extent proofs, old-source state parity and SysV canary observations. Actual two complete balanced calibration and heldout campaigns per target: 523,520,000 byte calls, median ~36.5–41.7x over original finite stock Direct parser. That is not general HIA grammar, whole compiler speed or default activation.
+
+The intended next public ABI tail connecting the optimized raw finish to native machine byte planner was attempted in the diamond profile; original reference ELF object validator refused E9 tail relocation (requires E8 call placeholder). 40 HIA-emitted native bytes match GNU reference, but zero qualified new object/target execution. Loop was not attempted after original refusal. Prior #1915 fused source-to-machine and #1969 optimized finite parser scopes stay separate; do not claim the new optimized relay passed.
+
+Current independently open blockers remain real original effect-bearing compiler graph/fixed point/cold delivery, installed MCP/ordinary runtime service, complete target ABI and full formal implementation refinement. See previous #1944 acceptance ledger and #1970 exact source replay. No absolute safety or universal performance claim.
