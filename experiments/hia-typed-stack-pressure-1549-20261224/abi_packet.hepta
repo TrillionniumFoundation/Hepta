@@ -1,0 +1,620 @@
+hia-asm.v1 hepta.hia.program.v8 typed_stack_pressure_abi_packet
+exports(packet_units,packet_unit)
+fn profile(t:u64,k:u64,n:u64) -> (u64) effects() entry(start)
+block start(t:u64,k:u64,n:u64)
+  max:u64 = const() {"value":18446744073709551615}
+  one:u64 = const() {"value":1}
+  zero:u64 = const() {"value":0}
+  limit:u64 = const() {"value":3}
+  okt:bool = compare.le(t,one)
+  okk:bool = compare.lt(k,limit)
+  okn:bool = compare.eq(n,zero)
+  both:bool = bool.and(okt,okk)
+  valid:bool = bool.and(both,okn)
+  arch:u64 = int.mul.wrap(t,limit)
+  idx:u64 = int.add.wrap(arch,k)
+  r:u64 = select(valid,idx,max)
+  ret(r)
+end
+fn packet_units(t:u64,w:u64,n:u64) -> (u64) effects() entry(start)
+block start(t:u64,w:u64,n:u64)
+  p:u64 = call(t,w,n) {"function":"profile"}
+  zero:u64 = const() {"value":0}
+  k0:u64 = const() {"value":0}
+  n0:u64 = const() {"value":30}
+  m0:bool = compare.eq(p,k0)
+  r0:u64 = select(m0,n0,zero)
+  k1:u64 = const() {"value":1}
+  n1:u64 = const() {"value":34}
+  m1:bool = compare.eq(p,k1)
+  r1:u64 = select(m1,n1,r0)
+  k2:u64 = const() {"value":2}
+  n2:u64 = const() {"value":32}
+  m2:bool = compare.eq(p,k2)
+  r2:u64 = select(m2,n2,r1)
+  k3:u64 = const() {"value":3}
+  n3:u64 = const() {"value":9}
+  m3:bool = compare.eq(p,k3)
+  r3:u64 = select(m3,n3,r2)
+  k4:u64 = const() {"value":4}
+  n4:u64 = const() {"value":9}
+  m4:bool = compare.eq(p,k4)
+  r4:u64 = select(m4,n4,r3)
+  k5:u64 = const() {"value":5}
+  n5:u64 = const() {"value":9}
+  m5:bool = compare.eq(p,k5)
+  r5:u64 = select(m5,n5,r4)
+  ret(r5)
+end
+fn packet_unit(t:u64,w:u64,n:u64,i:u64) -> (u64) effects() entry(start)
+block start(t:u64,w:u64,n:u64,i:u64)
+  p:u64 = call(t,w,n) {"function":"profile"}
+  jump c0(p,i)
+block c0(p0:u64,i0:u64)
+  id0:u64 = const() {"value":0}
+  match0:bool = compare.eq(p0,id0)
+  branch match0 hit0(i0) c1(p0,i0)
+block hit0(hi0:u64)
+  hitv0:u64 = call(hi0) {"function":"table0"}
+  ret(hitv0)
+block c1(p1:u64,i1:u64)
+  id1:u64 = const() {"value":1}
+  match1:bool = compare.eq(p1,id1)
+  branch match1 hit1(i1) c2(p1,i1)
+block hit1(hi1:u64)
+  hitv1:u64 = call(hi1) {"function":"table1"}
+  ret(hitv1)
+block c2(p2:u64,i2:u64)
+  id2:u64 = const() {"value":2}
+  match2:bool = compare.eq(p2,id2)
+  branch match2 hit2(i2) c3(p2,i2)
+block hit2(hi2:u64)
+  hitv2:u64 = call(hi2) {"function":"table2"}
+  ret(hitv2)
+block c3(p3:u64,i3:u64)
+  id3:u64 = const() {"value":3}
+  match3:bool = compare.eq(p3,id3)
+  branch match3 hit3(i3) c4(p3,i3)
+block hit3(hi3:u64)
+  hitv3:u64 = call(hi3) {"function":"table3"}
+  ret(hitv3)
+block c4(p4:u64,i4:u64)
+  id4:u64 = const() {"value":4}
+  match4:bool = compare.eq(p4,id4)
+  branch match4 hit4(i4) c5(p4,i4)
+block hit4(hi4:u64)
+  hitv4:u64 = call(hi4) {"function":"table4"}
+  ret(hitv4)
+block c5(p5:u64,i5:u64)
+  id5:u64 = const() {"value":5}
+  match5:bool = compare.eq(p5,id5)
+  branch match5 hit5(i5) bad(p5,i5)
+block hit5(hi5:u64)
+  hitv5:u64 = call(hi5) {"function":"table5"}
+  ret(hitv5)
+block bad(bp:u64,bi:u64)
+  sentinel:u64 = const() {"value":18446744073709551615}
+  ret(sentinel)
+end
+fn table0(i:u64) -> (u64) effects() entry(start)
+block start(i:u64)
+  none:u64 = const() {"value":18446744073709551615}
+  ix0:u64 = const() {"value":0}
+  v0:u64 = const() {"value":102}
+  eq0:bool = compare.eq(i,ix0)
+  r0:u64 = select(eq0,v0,none)
+  ix1:u64 = const() {"value":1}
+  v1:u64 = const() {"value":15}
+  eq1:bool = compare.eq(i,ix1)
+  r1:u64 = select(eq1,v1,r0)
+  ix2:u64 = const() {"value":2}
+  v2:u64 = const() {"value":126}
+  eq2:bool = compare.eq(i,ix2)
+  r2:u64 = select(eq2,v2,r1)
+  ix3:u64 = const() {"value":3}
+  v3:u64 = const() {"value":199}
+  eq3:bool = compare.eq(i,ix3)
+  r3:u64 = select(eq3,v3,r2)
+  ix4:u64 = const() {"value":4}
+  v4:u64 = const() {"value":102}
+  eq4:bool = compare.eq(i,ix4)
+  r4:u64 = select(eq4,v4,r3)
+  ix5:u64 = const() {"value":5}
+  v5:u64 = const() {"value":15}
+  eq5:bool = compare.eq(i,ix5)
+  r5:u64 = select(eq5,v5,r4)
+  ix6:u64 = const() {"value":6}
+  v6:u64 = const() {"value":126}
+  eq6:bool = compare.eq(i,ix6)
+  r6:u64 = select(eq6,v6,r5)
+  ix7:u64 = const() {"value":7}
+  v7:u64 = const() {"value":254}
+  eq7:bool = compare.eq(i,ix7)
+  r7:u64 = select(eq7,v7,r6)
+  ix8:u64 = const() {"value":8}
+  v8:u64 = const() {"value":139}
+  eq8:bool = compare.eq(i,ix8)
+  r8:u64 = select(eq8,v8,r7)
+  ix9:u64 = const() {"value":9}
+  v9:u64 = const() {"value":84}
+  eq9:bool = compare.eq(i,ix9)
+  r9:u64 = select(eq9,v9,r8)
+  ix10:u64 = const() {"value":10}
+  v10:u64 = const() {"value":36}
+  eq10:bool = compare.eq(i,ix10)
+  r10:u64 = select(eq10,v10,r9)
+  ix11:u64 = const() {"value":11}
+  v11:u64 = const() {"value":8}
+  eq11:bool = compare.eq(i,ix11)
+  r11:u64 = select(eq11,v11,r10)
+  ix12:u64 = const() {"value":12}
+  v12:u64 = const() {"value":72}
+  eq12:bool = compare.eq(i,ix12)
+  r12:u64 = select(eq12,v12,r11)
+  ix13:u64 = const() {"value":13}
+  v13:u64 = const() {"value":131}
+  eq13:bool = compare.eq(i,ix13)
+  r13:u64 = select(eq13,v13,r12)
+  ix14:u64 = const() {"value":14}
+  v14:u64 = const() {"value":236}
+  eq14:bool = compare.eq(i,ix14)
+  r14:u64 = select(eq14,v14,r13)
+  ix15:u64 = const() {"value":15}
+  v15:u64 = const() {"value":8}
+  eq15:bool = compare.eq(i,ix15)
+  r15:u64 = select(eq15,v15,r14)
+  ix16:u64 = const() {"value":16}
+  v16:u64 = const() {"value":232}
+  eq16:bool = compare.eq(i,ix16)
+  r16:u64 = select(eq16,v16,r15)
+  ix17:u64 = const() {"value":17}
+  v17:u64 = const() {"value":0}
+  eq17:bool = compare.eq(i,ix17)
+  r17:u64 = select(eq17,v17,r16)
+  ix18:u64 = const() {"value":18}
+  v18:u64 = const() {"value":0}
+  eq18:bool = compare.eq(i,ix18)
+  r18:u64 = select(eq18,v18,r17)
+  ix19:u64 = const() {"value":19}
+  v19:u64 = const() {"value":0}
+  eq19:bool = compare.eq(i,ix19)
+  r19:u64 = select(eq19,v19,r18)
+  ix20:u64 = const() {"value":20}
+  v20:u64 = const() {"value":0}
+  eq20:bool = compare.eq(i,ix20)
+  r20:u64 = select(eq20,v20,r19)
+  ix21:u64 = const() {"value":21}
+  v21:u64 = const() {"value":72}
+  eq21:bool = compare.eq(i,ix21)
+  r21:u64 = select(eq21,v21,r20)
+  ix22:u64 = const() {"value":22}
+  v22:u64 = const() {"value":131}
+  eq22:bool = compare.eq(i,ix22)
+  r22:u64 = select(eq22,v22,r21)
+  ix23:u64 = const() {"value":23}
+  v23:u64 = const() {"value":196}
+  eq23:bool = compare.eq(i,ix23)
+  r23:u64 = select(eq23,v23,r22)
+  ix24:u64 = const() {"value":24}
+  v24:u64 = const() {"value":8}
+  eq24:bool = compare.eq(i,ix24)
+  r24:u64 = select(eq24,v24,r23)
+  ix25:u64 = const() {"value":25}
+  v25:u64 = const() {"value":102}
+  eq25:bool = compare.eq(i,ix25)
+  r25:u64 = select(eq25,v25,r24)
+  ix26:u64 = const() {"value":26}
+  v26:u64 = const() {"value":15}
+  eq26:bool = compare.eq(i,ix26)
+  r26:u64 = select(eq26,v26,r25)
+  ix27:u64 = const() {"value":27}
+  v27:u64 = const() {"value":110}
+  eq27:bool = compare.eq(i,ix27)
+  r27:u64 = select(eq27,v27,r26)
+  ix28:u64 = const() {"value":28}
+  v28:u64 = const() {"value":192}
+  eq28:bool = compare.eq(i,ix28)
+  r28:u64 = select(eq28,v28,r27)
+  ix29:u64 = const() {"value":29}
+  v29:u64 = const() {"value":195}
+  eq29:bool = compare.eq(i,ix29)
+  r29:u64 = select(eq29,v29,r28)
+  ret(r29)
+end
+fn table1(i:u64) -> (u64) effects() entry(start)
+block start(i:u64)
+  none:u64 = const() {"value":18446744073709551615}
+  ix0:u64 = const() {"value":0}
+  v0:u64 = const() {"value":102}
+  eq0:bool = compare.eq(i,ix0)
+  r0:u64 = select(eq0,v0,none)
+  ix1:u64 = const() {"value":1}
+  v1:u64 = const() {"value":72}
+  eq1:bool = compare.eq(i,ix1)
+  r1:u64 = select(eq1,v1,r0)
+  ix2:u64 = const() {"value":2}
+  v2:u64 = const() {"value":15}
+  eq2:bool = compare.eq(i,ix2)
+  r2:u64 = select(eq2,v2,r1)
+  ix3:u64 = const() {"value":3}
+  v3:u64 = const() {"value":126}
+  eq3:bool = compare.eq(i,ix3)
+  r3:u64 = select(eq3,v3,r2)
+  ix4:u64 = const() {"value":4}
+  v4:u64 = const() {"value":199}
+  eq4:bool = compare.eq(i,ix4)
+  r4:u64 = select(eq4,v4,r3)
+  ix5:u64 = const() {"value":5}
+  v5:u64 = const() {"value":102}
+  eq5:bool = compare.eq(i,ix5)
+  r5:u64 = select(eq5,v5,r4)
+  ix6:u64 = const() {"value":6}
+  v6:u64 = const() {"value":72}
+  eq6:bool = compare.eq(i,ix6)
+  r6:u64 = select(eq6,v6,r5)
+  ix7:u64 = const() {"value":7}
+  v7:u64 = const() {"value":15}
+  eq7:bool = compare.eq(i,ix7)
+  r7:u64 = select(eq7,v7,r6)
+  ix8:u64 = const() {"value":8}
+  v8:u64 = const() {"value":126}
+  eq8:bool = compare.eq(i,ix8)
+  r8:u64 = select(eq8,v8,r7)
+  ix9:u64 = const() {"value":9}
+  v9:u64 = const() {"value":254}
+  eq9:bool = compare.eq(i,ix9)
+  r9:u64 = select(eq9,v9,r8)
+  ix10:u64 = const() {"value":10}
+  v10:u64 = const() {"value":72}
+  eq10:bool = compare.eq(i,ix10)
+  r10:u64 = select(eq10,v10,r9)
+  ix11:u64 = const() {"value":11}
+  v11:u64 = const() {"value":139}
+  eq11:bool = compare.eq(i,ix11)
+  r11:u64 = select(eq11,v11,r10)
+  ix12:u64 = const() {"value":12}
+  v12:u64 = const() {"value":84}
+  eq12:bool = compare.eq(i,ix12)
+  r12:u64 = select(eq12,v12,r11)
+  ix13:u64 = const() {"value":13}
+  v13:u64 = const() {"value":36}
+  eq13:bool = compare.eq(i,ix13)
+  r13:u64 = select(eq13,v13,r12)
+  ix14:u64 = const() {"value":14}
+  v14:u64 = const() {"value":8}
+  eq14:bool = compare.eq(i,ix14)
+  r14:u64 = select(eq14,v14,r13)
+  ix15:u64 = const() {"value":15}
+  v15:u64 = const() {"value":72}
+  eq15:bool = compare.eq(i,ix15)
+  r15:u64 = select(eq15,v15,r14)
+  ix16:u64 = const() {"value":16}
+  v16:u64 = const() {"value":131}
+  eq16:bool = compare.eq(i,ix16)
+  r16:u64 = select(eq16,v16,r15)
+  ix17:u64 = const() {"value":17}
+  v17:u64 = const() {"value":236}
+  eq17:bool = compare.eq(i,ix17)
+  r17:u64 = select(eq17,v17,r16)
+  ix18:u64 = const() {"value":18}
+  v18:u64 = const() {"value":8}
+  eq18:bool = compare.eq(i,ix18)
+  r18:u64 = select(eq18,v18,r17)
+  ix19:u64 = const() {"value":19}
+  v19:u64 = const() {"value":232}
+  eq19:bool = compare.eq(i,ix19)
+  r19:u64 = select(eq19,v19,r18)
+  ix20:u64 = const() {"value":20}
+  v20:u64 = const() {"value":0}
+  eq20:bool = compare.eq(i,ix20)
+  r20:u64 = select(eq20,v20,r19)
+  ix21:u64 = const() {"value":21}
+  v21:u64 = const() {"value":0}
+  eq21:bool = compare.eq(i,ix21)
+  r21:u64 = select(eq21,v21,r20)
+  ix22:u64 = const() {"value":22}
+  v22:u64 = const() {"value":0}
+  eq22:bool = compare.eq(i,ix22)
+  r22:u64 = select(eq22,v22,r21)
+  ix23:u64 = const() {"value":23}
+  v23:u64 = const() {"value":0}
+  eq23:bool = compare.eq(i,ix23)
+  r23:u64 = select(eq23,v23,r22)
+  ix24:u64 = const() {"value":24}
+  v24:u64 = const() {"value":72}
+  eq24:bool = compare.eq(i,ix24)
+  r24:u64 = select(eq24,v24,r23)
+  ix25:u64 = const() {"value":25}
+  v25:u64 = const() {"value":131}
+  eq25:bool = compare.eq(i,ix25)
+  r25:u64 = select(eq25,v25,r24)
+  ix26:u64 = const() {"value":26}
+  v26:u64 = const() {"value":196}
+  eq26:bool = compare.eq(i,ix26)
+  r26:u64 = select(eq26,v26,r25)
+  ix27:u64 = const() {"value":27}
+  v27:u64 = const() {"value":8}
+  eq27:bool = compare.eq(i,ix27)
+  r27:u64 = select(eq27,v27,r26)
+  ix28:u64 = const() {"value":28}
+  v28:u64 = const() {"value":102}
+  eq28:bool = compare.eq(i,ix28)
+  r28:u64 = select(eq28,v28,r27)
+  ix29:u64 = const() {"value":29}
+  v29:u64 = const() {"value":72}
+  eq29:bool = compare.eq(i,ix29)
+  r29:u64 = select(eq29,v29,r28)
+  ix30:u64 = const() {"value":30}
+  v30:u64 = const() {"value":15}
+  eq30:bool = compare.eq(i,ix30)
+  r30:u64 = select(eq30,v30,r29)
+  ix31:u64 = const() {"value":31}
+  v31:u64 = const() {"value":110}
+  eq31:bool = compare.eq(i,ix31)
+  r31:u64 = select(eq31,v31,r30)
+  ix32:u64 = const() {"value":32}
+  v32:u64 = const() {"value":192}
+  eq32:bool = compare.eq(i,ix32)
+  r32:u64 = select(eq32,v32,r31)
+  ix33:u64 = const() {"value":33}
+  v33:u64 = const() {"value":195}
+  eq33:bool = compare.eq(i,ix33)
+  r33:u64 = select(eq33,v33,r32)
+  ret(r33)
+end
+fn table2(i:u64) -> (u64) effects() entry(start)
+block start(i:u64)
+  none:u64 = const() {"value":18446744073709551615}
+  ix0:u64 = const() {"value":0}
+  v0:u64 = const() {"value":102}
+  eq0:bool = compare.eq(i,ix0)
+  r0:u64 = select(eq0,v0,none)
+  ix1:u64 = const() {"value":1}
+  v1:u64 = const() {"value":15}
+  eq1:bool = compare.eq(i,ix1)
+  r1:u64 = select(eq1,v1,r0)
+  ix2:u64 = const() {"value":2}
+  v2:u64 = const() {"value":126}
+  eq2:bool = compare.eq(i,ix2)
+  r2:u64 = select(eq2,v2,r1)
+  ix3:u64 = const() {"value":3}
+  v3:u64 = const() {"value":199}
+  eq3:bool = compare.eq(i,ix3)
+  r3:u64 = select(eq3,v3,r2)
+  ix4:u64 = const() {"value":4}
+  v4:u64 = const() {"value":102}
+  eq4:bool = compare.eq(i,ix4)
+  r4:u64 = select(eq4,v4,r3)
+  ix5:u64 = const() {"value":5}
+  v5:u64 = const() {"value":72}
+  eq5:bool = compare.eq(i,ix5)
+  r5:u64 = select(eq5,v5,r4)
+  ix6:u64 = const() {"value":6}
+  v6:u64 = const() {"value":15}
+  eq6:bool = compare.eq(i,ix6)
+  r6:u64 = select(eq6,v6,r5)
+  ix7:u64 = const() {"value":7}
+  v7:u64 = const() {"value":126}
+  eq7:bool = compare.eq(i,ix7)
+  r7:u64 = select(eq7,v7,r6)
+  ix8:u64 = const() {"value":8}
+  v8:u64 = const() {"value":206}
+  eq8:bool = compare.eq(i,ix8)
+  r8:u64 = select(eq8,v8,r7)
+  ix9:u64 = const() {"value":9}
+  v9:u64 = const() {"value":72}
+  eq9:bool = compare.eq(i,ix9)
+  r9:u64 = select(eq9,v9,r8)
+  ix10:u64 = const() {"value":10}
+  v10:u64 = const() {"value":139}
+  eq10:bool = compare.eq(i,ix10)
+  r10:u64 = select(eq10,v10,r9)
+  ix11:u64 = const() {"value":11}
+  v11:u64 = const() {"value":84}
+  eq11:bool = compare.eq(i,ix11)
+  r11:u64 = select(eq11,v11,r10)
+  ix12:u64 = const() {"value":12}
+  v12:u64 = const() {"value":36}
+  eq12:bool = compare.eq(i,ix12)
+  r12:u64 = select(eq12,v12,r11)
+  ix13:u64 = const() {"value":13}
+  v13:u64 = const() {"value":24}
+  eq13:bool = compare.eq(i,ix13)
+  r13:u64 = select(eq13,v13,r12)
+  ix14:u64 = const() {"value":14}
+  v14:u64 = const() {"value":72}
+  eq14:bool = compare.eq(i,ix14)
+  r14:u64 = select(eq14,v14,r13)
+  ix15:u64 = const() {"value":15}
+  v15:u64 = const() {"value":131}
+  eq15:bool = compare.eq(i,ix15)
+  r15:u64 = select(eq15,v15,r14)
+  ix16:u64 = const() {"value":16}
+  v16:u64 = const() {"value":236}
+  eq16:bool = compare.eq(i,ix16)
+  r16:u64 = select(eq16,v16,r15)
+  ix17:u64 = const() {"value":17}
+  v17:u64 = const() {"value":8}
+  eq17:bool = compare.eq(i,ix17)
+  r17:u64 = select(eq17,v17,r16)
+  ix18:u64 = const() {"value":18}
+  v18:u64 = const() {"value":232}
+  eq18:bool = compare.eq(i,ix18)
+  r18:u64 = select(eq18,v18,r17)
+  ix19:u64 = const() {"value":19}
+  v19:u64 = const() {"value":0}
+  eq19:bool = compare.eq(i,ix19)
+  r19:u64 = select(eq19,v19,r18)
+  ix20:u64 = const() {"value":20}
+  v20:u64 = const() {"value":0}
+  eq20:bool = compare.eq(i,ix20)
+  r20:u64 = select(eq20,v20,r19)
+  ix21:u64 = const() {"value":21}
+  v21:u64 = const() {"value":0}
+  eq21:bool = compare.eq(i,ix21)
+  r21:u64 = select(eq21,v21,r20)
+  ix22:u64 = const() {"value":22}
+  v22:u64 = const() {"value":0}
+  eq22:bool = compare.eq(i,ix22)
+  r22:u64 = select(eq22,v22,r21)
+  ix23:u64 = const() {"value":23}
+  v23:u64 = const() {"value":72}
+  eq23:bool = compare.eq(i,ix23)
+  r23:u64 = select(eq23,v23,r22)
+  ix24:u64 = const() {"value":24}
+  v24:u64 = const() {"value":131}
+  eq24:bool = compare.eq(i,ix24)
+  r24:u64 = select(eq24,v24,r23)
+  ix25:u64 = const() {"value":25}
+  v25:u64 = const() {"value":196}
+  eq25:bool = compare.eq(i,ix25)
+  r25:u64 = select(eq25,v25,r24)
+  ix26:u64 = const() {"value":26}
+  v26:u64 = const() {"value":8}
+  eq26:bool = compare.eq(i,ix26)
+  r26:u64 = select(eq26,v26,r25)
+  ix27:u64 = const() {"value":27}
+  v27:u64 = const() {"value":102}
+  eq27:bool = compare.eq(i,ix27)
+  r27:u64 = select(eq27,v27,r26)
+  ix28:u64 = const() {"value":28}
+  v28:u64 = const() {"value":15}
+  eq28:bool = compare.eq(i,ix28)
+  r28:u64 = select(eq28,v28,r27)
+  ix29:u64 = const() {"value":29}
+  v29:u64 = const() {"value":110}
+  eq29:bool = compare.eq(i,ix29)
+  r29:u64 = select(eq29,v29,r28)
+  ix30:u64 = const() {"value":30}
+  v30:u64 = const() {"value":192}
+  eq30:bool = compare.eq(i,ix30)
+  r30:u64 = select(eq30,v30,r29)
+  ix31:u64 = const() {"value":31}
+  v31:u64 = const() {"value":195}
+  eq31:bool = compare.eq(i,ix31)
+  r31:u64 = select(eq31,v31,r30)
+  ret(r31)
+end
+fn table3(i:u64) -> (u64) effects() entry(start)
+block start(i:u64)
+  none:u64 = const() {"value":18446744073709551615}
+  ix0:u64 = const() {"value":0}
+  v0:u64 = const() {"value":505806848}
+  eq0:bool = compare.eq(i,ix0)
+  r0:u64 = select(eq0,v0,none)
+  ix1:u64 = const() {"value":1}
+  v1:u64 = const() {"value":505807073}
+  eq1:bool = compare.eq(i,ix1)
+  r1:u64 = select(eq1,v1,r0)
+  ix2:u64 = const() {"value":2}
+  v2:u64 = const() {"value":3107980258}
+  eq2:bool = compare.eq(i,ix2)
+  r2:u64 = select(eq2,v2,r1)
+  ix3:u64 = const() {"value":3}
+  v3:u64 = const() {"value":2847898621}
+  eq3:bool = compare.eq(i,ix3)
+  r3:u64 = select(eq3,v3,r2)
+  ix4:u64 = const() {"value":4}
+  v4:u64 = const() {"value":2432697341}
+  eq4:bool = compare.eq(i,ix4)
+  r4:u64 = select(eq4,v4,r3)
+  ix5:u64 = const() {"value":5}
+  v5:u64 = const() {"value":2483027968}
+  eq5:bool = compare.eq(i,ix5)
+  r5:u64 = select(eq5,v5,r4)
+  ix6:u64 = const() {"value":6}
+  v6:u64 = const() {"value":505872384}
+  eq6:bool = compare.eq(i,ix6)
+  r6:u64 = select(eq6,v6,r5)
+  ix7:u64 = const() {"value":7}
+  v7:u64 = const() {"value":2831252477}
+  eq7:bool = compare.eq(i,ix7)
+  r7:u64 = select(eq7,v7,r6)
+  ix8:u64 = const() {"value":8}
+  v8:u64 = const() {"value":3596551104}
+  eq8:bool = compare.eq(i,ix8)
+  r8:u64 = select(eq8,v8,r7)
+  ret(r8)
+end
+fn table4(i:u64) -> (u64) effects() entry(start)
+block start(i:u64)
+  none:u64 = const() {"value":18446744073709551615}
+  ix0:u64 = const() {"value":0}
+  v0:u64 = const() {"value":2657484800}
+  eq0:bool = compare.eq(i,ix0)
+  r0:u64 = select(eq0,v0,none)
+  ix1:u64 = const() {"value":1}
+  v1:u64 = const() {"value":2657485025}
+  eq1:bool = compare.eq(i,ix1)
+  r1:u64 = select(eq1,v1,r0)
+  ix2:u64 = const() {"value":2}
+  v2:u64 = const() {"value":4181722082}
+  eq2:bool = compare.eq(i,ix2)
+  r2:u64 = select(eq2,v2,r1)
+  ix3:u64 = const() {"value":3}
+  v3:u64 = const() {"value":2847898621}
+  eq3:bool = compare.eq(i,ix3)
+  r3:u64 = select(eq3,v3,r2)
+  ix4:u64 = const() {"value":4}
+  v4:u64 = const() {"value":2432697341}
+  eq4:bool = compare.eq(i,ix4)
+  r4:u64 = select(eq4,v4,r3)
+  ix5:u64 = const() {"value":5}
+  v5:u64 = const() {"value":2483027968}
+  eq5:bool = compare.eq(i,ix5)
+  r5:u64 = select(eq5,v5,r4)
+  ix6:u64 = const() {"value":6}
+  v6:u64 = const() {"value":2657550336}
+  eq6:bool = compare.eq(i,ix6)
+  r6:u64 = select(eq6,v6,r5)
+  ix7:u64 = const() {"value":7}
+  v7:u64 = const() {"value":2831252477}
+  eq7:bool = compare.eq(i,ix7)
+  r7:u64 = select(eq7,v7,r6)
+  ix8:u64 = const() {"value":8}
+  v8:u64 = const() {"value":3596551104}
+  eq8:bool = compare.eq(i,ix8)
+  r8:u64 = select(eq8,v8,r7)
+  ret(r8)
+end
+fn table5(i:u64) -> (u64) effects() entry(start)
+block start(i:u64)
+  none:u64 = const() {"value":18446744073709551615}
+  ix0:u64 = const() {"value":0}
+  v0:u64 = const() {"value":505806848}
+  eq0:bool = compare.eq(i,ix0)
+  r0:u64 = select(eq0,v0,none)
+  ix1:u64 = const() {"value":1}
+  v1:u64 = const() {"value":2657484833}
+  eq1:bool = compare.eq(i,ix1)
+  r1:u64 = select(eq1,v1,r0)
+  ix2:u64 = const() {"value":2}
+  v2:u64 = const() {"value":4181722082}
+  eq2:bool = compare.eq(i,ix2)
+  r2:u64 = select(eq2,v2,r1)
+  ix3:u64 = const() {"value":3}
+  v3:u64 = const() {"value":2847898621}
+  eq3:bool = compare.eq(i,ix3)
+  r3:u64 = select(eq3,v3,r2)
+  ix4:u64 = const() {"value":4}
+  v4:u64 = const() {"value":2432697341}
+  eq4:bool = compare.eq(i,ix4)
+  r4:u64 = select(eq4,v4,r3)
+  ix5:u64 = const() {"value":5}
+  v5:u64 = const() {"value":2483027968}
+  eq5:bool = compare.eq(i,ix5)
+  r5:u64 = select(eq5,v5,r4)
+  ix6:u64 = const() {"value":6}
+  v6:u64 = const() {"value":505872384}
+  eq6:bool = compare.eq(i,ix6)
+  r6:u64 = select(eq6,v6,r5)
+  ix7:u64 = const() {"value":7}
+  v7:u64 = const() {"value":2831252477}
+  eq7:bool = compare.eq(i,ix7)
+  r7:u64 = select(eq7,v7,r6)
+  ix8:u64 = const() {"value":8}
+  v8:u64 = const() {"value":3596551104}
+  eq8:bool = compare.eq(i,ix8)
+  r8:u64 = select(eq8,v8,r7)
+  ret(r8)
+end
