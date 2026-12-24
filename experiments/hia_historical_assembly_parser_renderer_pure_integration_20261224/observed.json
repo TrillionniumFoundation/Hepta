@@ -1,0 +1,157 @@
+{
+  "schema": "hepta.hia.historical-assembly-parser-renderer-pure-integration.v1",
+  "scope": "original historical matching-source builders and current exact checkout/installed pure syntax/presentation route; explicit local bundle, no Agent/MCP dispatch or compiled program execution",
+  "current": {
+    "commit": "93b90a8ec31ecfa0c1a95a1e2ff2e584f5b00ede",
+    "tree": "4d6578c2aa6a3df253e675e6d3f53898c654e53b",
+    "tracked_clean_after": true,
+    "cold_status": "FAIL",
+    "cold_returncode": -9,
+    "cold_sha256": "79d56f4042403cb78e0b16ba8a5dbfeaf698046fdd70abdce71bd467bd752805"
+  },
+  "historical_cold": {
+    "revision": 1844,
+    "status": "COLD_SELFHOST_REPLAY_PASS",
+    "source_manifest_members": 5143,
+    "cold_sha256": "87f573ad4108ca7c56090000127ce237b409dca1b69b53688b141626b6ff6643",
+    "B3_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96"
+  },
+  "original_historical_builders": [
+    {
+      "component": "assembly-core",
+      "builder": "tools/build_hia_assembly_core_frontend.py",
+      "status": "NATIVE_CANDIDATE_BUILT",
+      "selector": "HEPTA_HIA_ASSEMBLY_CORE_MANIFEST",
+      "current_source_exact": true,
+      "source_sha256": "c585ac80b034e05e0e03371f1eb9aefece3a6bb238860422f65a15d3a65f6f0d",
+      "image_sha256": "1c7f14326a0bd41e473006ed25d7b102e91e2bafdcb5117082e307291226d61b",
+      "image_bytes": 302516,
+      "manifest_sha256": "5b7481c24a0ebdbbb17d8f33fcd5bd31d1e5a093a444cb7225fd10ca942933f3",
+      "build_sha256": "82543780c09ce8250e396c32d9f05c47e20de41b8f51326798bd56468c5693b4",
+      "compile_receipt_sha256": "0fba293d909dd5389fcf70e7fd21b66686ff7ac35bca11bc2e3ffa9c97c42337"
+    },
+    {
+      "component": "assembly-renderer",
+      "builder": "tools/build_hia_assembly_renderer.py",
+      "status": "NATIVE_CANDIDATE_BUILT",
+      "selector": "HEPTA_HIA_ASSEMBLY_RENDERER_MANIFEST",
+      "current_source_exact": true,
+      "source_sha256": "53ad69161318e508b2333947b459e1d7b3ce7675a2593e42c0f506a778fbb89e",
+      "image_sha256": "dc261f17f069b601fc0a4a70db21af641fdc193d8cabbffa571dda5661c88e90",
+      "image_bytes": 221255,
+      "manifest_sha256": "15ff791a65268dbf6baa9ba3aacaa65c1db6e09a617fea344c05a6c3b7a96df9",
+      "build_sha256": "22001f4a3d2b6e0ac55a3afd06ddcbefef88b292a4c4d74af929b16272e1230c",
+      "compile_receipt_sha256": "501704b8f23ffe4472bdb56a616193c9714df93fc3f0f39fe3c94abe187fe91c"
+    }
+  ],
+  "current_source_tests": {
+    "fixture_setup": "reuse original historical matching builder image; no test class recompile; all selected original method bodies unchanged",
+    "parser": {
+      "file_sha256": "1d203194cd36a19e53199f621cb006be6e2b33d76572305a958452341e1f5799",
+      "tests": 9,
+      "skips": 0,
+      "passed": true,
+      "examples": 318,
+      "wall_seconds": 37.76,
+      "methods": [
+        "test_checked_in_source_and_all_existing_assembly_examples",
+        "test_v1_v2_canonical_core_unicode_and_comments",
+        "test_borrow_move_effects_cfg_and_semantic_refusals_remain_core_owned",
+        "test_strict_json_grammar_and_surface_refusals",
+        "test_bare_final_carriage_return_is_refused_before_output_and_positions",
+        "test_input_and_output_bounds_have_no_success_on_partial_result",
+        "test_v2_canonical_wire_limits_count_normalized_json_and_expansion",
+        "test_native_positions_preserve_original_spans_and_refusal_identity",
+        "test_empty_unpinned_and_changed_native_selection_cannot_fall_back"
+      ],
+      "parser": {
+        "called": 395,
+        "returned": 356,
+        "refused": 39
+      },
+      "positions": {
+        "called": 122,
+        "returned": 108,
+        "refused": 14
+      }
+    },
+    "renderer": {
+      "file_sha256": "a37c01c23847b9d875032b7637145e105a68048c3e9a9119b3cae7ac5df12a9c",
+      "tests": 5,
+      "skips": 0,
+      "passed": true,
+      "examples": 318,
+      "wall_seconds": 77.897,
+      "methods": [
+        "test_source_generation_preserves_original_compiler_facing_image_source",
+        "test_every_existing_assembly_example_has_exact_native_presentation",
+        "test_public_core_admission_and_all_four_schema_round_trips_stay_exact",
+        "test_native_text_profile_and_buffer_bounds_refuse_partial_success",
+        "test_unpinned_changed_and_wrong_round_trip_images_cannot_fall_back"
+      ],
+      "renderer": {
+        "called": 341,
+        "returned": 337,
+        "refused": 4
+      },
+      "positions": {
+        "called": 25,
+        "returned": 25,
+        "refused": 0
+      }
+    }
+  },
+  "actual_original_manifest_bundle": {
+    "current_checkout": {
+      "valid_pure_round_trips": 6,
+      "refusals": 3,
+      "positions": {
+        "called": 21,
+        "returned": 19,
+        "refused": 2
+      },
+      "renderer": {
+        "called": 6,
+        "returned": 6,
+        "refused": 0
+      },
+      "host_parser_renderer_fallback_patched_to_raise": true,
+      "independent_core_canonical_bytes_equal": true,
+      "diagnostic_codes_equal": true,
+      "unchanged_pins": 6
+    },
+    "installed": {
+      "existing_closed_wheel_sha256": "2cbbd920bb1fb16203a75ba334cd1f3c7e199f7cd7407879ecf6cd88f72557df",
+      "python": "3.14.4",
+      "isolated": true,
+      "no_site": true,
+      "empty_path": true,
+      "all_loaded_product_modules_installed": 29,
+      "original_inert_fixture_literals_only": true,
+      "source_root_absent_sys_path": true,
+      "valid_pure_round_trips": 6,
+      "refusals": 3,
+      "positions": {
+        "called": 21,
+        "returned": 19,
+        "refused": 2
+      },
+      "renderer": {
+        "called": 6,
+        "returned": 6,
+        "refused": 0
+      },
+      "host_parser_renderer_fallback_patched_to_raise": true,
+      "independent_core_canonical_bytes_equal": true,
+      "diagnostic_codes_equal": true,
+      "unchanged_pins": 6
+    }
+  },
+  "current_matching_source_build": false,
+  "current_cold_admission": false,
+  "agent_or_mcp_dispatch": false,
+  "compiled_program_execution": false,
+  "current_installed_wheel_rebuilt": false,
+  "default_changed": false,
+  "whole_package_qualified": false
+}
