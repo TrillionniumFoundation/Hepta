@@ -1,0 +1,281 @@
+hia-asm.v1 hepta.hia.program.v8 binary64_integer_q32
+exports(u64_to_binary64_bits,i64_bits_to_binary64_bits,u64_q32_to_binary64_bits,i64_q32_to_binary64_bits,binary64_rne_u64_status,binary64_rne_u64_value,binary64_rne_u64_q32_status,binary64_rne_u64_q32_value,binary64_rne_i64_q32_status,binary64_rne_i64_q32_bits)
+fn shift_jam(v:u64,d:u64) -> (u64) effects(trap) entry(start)
+block start(v:u64,d:u64)
+  zero:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  width:u64 = const() {"value":64}
+  small:bool = compare.lt(d,width)
+  shift:u64 = select(small,d,zero)
+  q:u64 = int.shr.checked(v,shift)
+  unit:u64 = int.shl.checked(one,shift)
+  mask:u64 = int.sub.wrap(unit,one)
+  lost:u64 = bit.and(v,mask)
+  sticky:bool = compare.ne(lost,zero)
+  sticky_bit:u64 = select(sticky,one,zero)
+  jammed:u64 = bit.or(q,sticky_bit)
+  nonzero:bool = compare.ne(v,zero)
+  large:u64 = select(nonzero,one,zero)
+  result:u64 = select(small,jammed,large)
+  ret(result)
+end
+fn round_pack(ext:u64,e:u64,sign:u64) -> (u64) effects(trap) entry(start)
+block start(ext:u64,e:u64,sign:u64)
+  zero:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  three:u64 = const() {"value":3}
+  four:u64 = const() {"value":4}
+  seven:u64 = const() {"value":7}
+  hidden:u64 = const() {"value":4503599627370496}
+  carry_limit:u64 = const() {"value":9007199254740992}
+  exp_limit:u64 = const() {"value":2047}
+  exp_shift:u64 = const() {"value":52}
+  frac_mask:u64 = const() {"value":4503599627370495}
+  inf:u64 = const() {"value":9218868437227405312}
+  q:u64 = int.shr.checked(ext,three)
+  rem:u64 = bit.and(ext,seven)
+  above:bool = compare.gt(rem,four)
+  at_half:bool = compare.eq(rem,four)
+  lowbit:u64 = bit.and(q,one)
+  odd:bool = compare.ne(lowbit,zero)
+  odd_tie:bool = bool.and(at_half,odd)
+  inc:bool = bool.or(above,odd_tie)
+  incnum:u64 = select(inc,one,zero)
+  rounded:u64 = int.add.wrap(q,incnum)
+  carry:bool = compare.ge(rounded,carry_limit)
+  shr:u64 = int.shr.checked(rounded,one)
+  sig:u64 = select(carry,shr,rounded)
+  plus:u64 = select(carry,one,zero)
+  exp:u64 = int.add.wrap(e,plus)
+  overflow:bool = compare.ge(exp,exp_limit)
+  normal:bool = compare.ge(sig,hidden)
+  raw_exp:u64 = select(normal,exp,zero)
+  ebits:u64 = int.shl.checked(raw_exp,exp_shift)
+  frac:u64 = bit.and(sig,frac_mask)
+  finite0:u64 = bit.or(ebits,frac)
+  finite:u64 = bit.or(finite0,sign)
+  infinite:u64 = bit.or(inf,sign)
+  result:u64 = select(overflow,infinite,finite)
+  ret(result)
+end
+fn highest_bit(m:u64) -> (u64) effects(trap) entry(start)
+block start(m:u64)
+  zero:u64 = const() {"value":0}
+  width0:u64 = const() {"value":32}
+  shifted0:u64 = int.shr.checked(m,width0)
+  nonzero0:bool = compare.ne(shifted0,zero)
+  v0:u64 = select(nonzero0,shifted0,m)
+  add0:u64 = select(nonzero0,width0,zero)
+  p0:u64 = int.add.wrap(zero,add0)
+  width1:u64 = const() {"value":16}
+  shifted1:u64 = int.shr.checked(v0,width1)
+  nonzero1:bool = compare.ne(shifted1,zero)
+  v1:u64 = select(nonzero1,shifted1,v0)
+  add1:u64 = select(nonzero1,width1,zero)
+  p1:u64 = int.add.wrap(p0,add1)
+  width2:u64 = const() {"value":8}
+  shifted2:u64 = int.shr.checked(v1,width2)
+  nonzero2:bool = compare.ne(shifted2,zero)
+  v2:u64 = select(nonzero2,shifted2,v1)
+  add2:u64 = select(nonzero2,width2,zero)
+  p2:u64 = int.add.wrap(p1,add2)
+  width3:u64 = const() {"value":4}
+  shifted3:u64 = int.shr.checked(v2,width3)
+  nonzero3:bool = compare.ne(shifted3,zero)
+  v3:u64 = select(nonzero3,shifted3,v2)
+  add3:u64 = select(nonzero3,width3,zero)
+  p3:u64 = int.add.wrap(p2,add3)
+  width4:u64 = const() {"value":2}
+  shifted4:u64 = int.shr.checked(v3,width4)
+  nonzero4:bool = compare.ne(shifted4,zero)
+  v4:u64 = select(nonzero4,shifted4,v3)
+  add4:u64 = select(nonzero4,width4,zero)
+  p4:u64 = int.add.wrap(p3,add4)
+  width5:u64 = const() {"value":1}
+  shifted5:u64 = int.shr.checked(v4,width5)
+  nonzero5:bool = compare.ne(shifted5,zero)
+  v5:u64 = select(nonzero5,shifted5,v4)
+  add5:u64 = select(nonzero5,width5,zero)
+  p5:u64 = int.add.wrap(p4,add5)
+  ret(p5)
+end
+fn from_magnitude(m:u64,base:u64,sign:u64) -> (u64) effects(trap) entry(start)
+block start(m:u64,base:u64,sign:u64)
+  zero:u64 = const() {"value":0}
+  is_zero:bool = compare.eq(m,zero)
+  branch is_zero return_zero() convert(m,base,sign)
+block return_zero()
+  z:u64 = const() {"value":0}
+  ret(z)
+block convert(mag:u64,exp_base:u64,sg:u64)
+  cz:u64 = const() {"value":0}
+  target:u64 = const() {"value":55}
+  p:u64 = call(mag) {"function":"highest_bit"}
+  wide:bool = compare.gt(p,target)
+  left_raw:u64 = int.sub.wrap(target,p)
+  right_raw:u64 = int.sub.wrap(p,target)
+  left_count:u64 = select(wide,cz,left_raw)
+  right_count:u64 = select(wide,right_raw,cz)
+  expanded:u64 = int.shl.checked(mag,left_count)
+  contracted:u64 = call(mag,right_count) {"function":"shift_jam"}
+  ext:u64 = select(wide,contracted,expanded)
+  exp:u64 = int.add.wrap(p,exp_base)
+  result:u64 = call(ext,exp,sg) {"function":"round_pack"}
+  ret(result)
+end
+fn from_signed_bits(bits:u64,base:u64) -> (u64) effects(trap) entry(start)
+block start(bits:u64,base:u64)
+  zero:u64 = const() {"value":0}
+  sign_mask:u64 = const() {"value":9223372036854775808}
+  sign:u64 = bit.and(bits,sign_mask)
+  negative:bool = compare.ne(sign,zero)
+  negated:u64 = int.sub.wrap(zero,bits)
+  mag:u64 = select(negative,negated,bits)
+  result:u64 = call(mag,base,sign) {"function":"from_magnitude"}
+  ret(result)
+end
+fn convert_pair(bits:u64,scale:u64,signed_mode:bool) -> (u32,u64) effects(trap) entry(start)
+block start(bits:u64,scale:u64,signed_mode:bool)
+  zero:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  frac_mask:u64 = const() {"value":4503599627370495}
+  hidden:u64 = const() {"value":4503599627370496}
+  sign_mask:u64 = const() {"value":9223372036854775808}
+  exponent_mask:u64 = const() {"value":2047}
+  exponent_shift:u64 = const() {"value":52}
+  raw_right_min:u64 = const() {"value":1022}
+  raw_integer_min:u64 = const() {"value":1075}
+  raw_large_max:u64 = const() {"value":1086}
+  positive_limit:u64 = const() {"value":9223372036854775807}
+  negative_limit:u64 = const() {"value":9223372036854775808}
+  unsigned_limit:u64 = const() {"value":18446744073709551615}
+  right_min:u64 = int.sub.wrap(raw_right_min,scale)
+  integer_min:u64 = int.sub.wrap(raw_integer_min,scale)
+  large_max:u64 = int.sub.wrap(raw_large_max,scale)
+  exp_raw:u64 = int.shr.checked(bits,exponent_shift)
+  exp:u64 = bit.and(exp_raw,exponent_mask)
+  frac:u64 = bit.and(bits,frac_mask)
+  sign_raw:u64 = bit.and(bits,sign_mask)
+  negative:bool = compare.ne(sign_raw,zero)
+  sig:u64 = bit.or(frac,hidden)
+  has_fraction:bool = compare.ne(frac,zero)
+  special:bool = compare.eq(exp,exponent_mask)
+  right_above_min:bool = compare.ge(exp,right_min)
+  right_below_max:bool = compare.lt(exp,integer_min)
+  right_domain:bool = bool.and(right_above_min,right_below_max)
+  right_unclamped:u64 = int.sub.wrap(integer_min,exp)
+  right_count:u64 = select(right_domain,right_unclamped,one)
+  q:u64 = int.shr.checked(sig,right_count)
+  unit:u64 = int.shl.checked(one,right_count)
+  rem_mask:u64 = int.sub.wrap(unit,one)
+  rem:u64 = bit.and(sig,rem_mask)
+  half_count:u64 = int.sub.wrap(right_count,one)
+  half:u64 = int.shl.checked(one,half_count)
+  above_half:bool = compare.gt(rem,half)
+  at_half:bool = compare.eq(rem,half)
+  q_bit:u64 = bit.and(q,one)
+  odd:bool = compare.ne(q_bit,zero)
+  tie_odd:bool = bool.and(at_half,odd)
+  increment:bool = bool.or(above_half,tie_odd)
+  extra:u64 = select(increment,one,zero)
+  rounded:u64 = int.add.wrap(q,extra)
+  smaller_mag:u64 = select(right_domain,rounded,zero)
+  left_above_min:bool = compare.ge(exp,integer_min)
+  left_below_max:bool = compare.le(exp,large_max)
+  left_domain:bool = bool.and(left_above_min,left_below_max)
+  left_unclamped:u64 = int.sub.wrap(exp,integer_min)
+  left_count:u64 = select(left_domain,left_unclamped,zero)
+  larger_mag:u64 = int.shl.checked(sig,left_count)
+  mag:u64 = select(left_domain,larger_mag,smaller_mag)
+  signed_limit:u64 = select(negative,negative_limit,positive_limit)
+  max_mag:u64 = select(signed_mode,signed_limit,unsigned_limit)
+  too_large_exp:bool = compare.gt(exp,large_max)
+  too_large_mag:bool = compare.gt(mag,max_mag)
+  unsigned_mode:bool = bool.not(signed_mode)
+  negative_unsigned:bool = bool.and(negative,unsigned_mode)
+  nonzero_mag:bool = compare.ne(mag,zero)
+  wrong_unsigned_negative:bool = bool.and(negative_unsigned,nonzero_mag)
+  range0:bool = bool.or(too_large_exp,too_large_mag)
+  out_of_range:bool = bool.or(range0,wrong_unsigned_negative)
+  ok_code:u32 = const() {"value":0}
+  nan_code:u32 = const() {"value":1}
+  infinity_code:u32 = const() {"value":2}
+  range_code:u32 = const() {"value":3}
+  finite_status:u32 = select(out_of_range,range_code,ok_code)
+  special_status:u32 = select(has_fraction,nan_code,infinity_code)
+  status:u32 = select(special,special_status,finite_status)
+  nonok:bool = compare.ne(status,ok_code)
+  negated:u64 = int.sub.wrap(zero,mag)
+  signed_negative:bool = bool.and(signed_mode,negative)
+  signed_bits:u64 = select(signed_negative,negated,mag)
+  result_bits:u64 = select(nonok,zero,signed_bits)
+  ret(status,result_bits)
+end
+fn u64_to_binary64_bits(x:u64) -> (u64) effects(trap) entry(start)
+block start(x:u64)
+  base:u64 = const() {"value":1023}
+  zero:u64 = const() {"value":0}
+  result:u64 = call(x,base,zero) {"function":"from_magnitude"}
+  ret(result)
+end
+fn i64_bits_to_binary64_bits(x:u64) -> (u64) effects(trap) entry(start)
+block start(x:u64)
+  base:u64 = const() {"value":1023}
+  result:u64 = call(x,base) {"function":"from_signed_bits"}
+  ret(result)
+end
+fn u64_q32_to_binary64_bits(x:u64) -> (u64) effects(trap) entry(start)
+block start(x:u64)
+  base:u64 = const() {"value":991}
+  zero:u64 = const() {"value":0}
+  result:u64 = call(x,base,zero) {"function":"from_magnitude"}
+  ret(result)
+end
+fn i64_q32_to_binary64_bits(x:u64) -> (u64) effects(trap) entry(start)
+block start(x:u64)
+  base:u64 = const() {"value":991}
+  result:u64 = call(x,base) {"function":"from_signed_bits"}
+  ret(result)
+end
+fn binary64_rne_u64_status(bits:u64) -> (u32) effects(trap) entry(start)
+block start(bits:u64)
+  scale:u64 = const() {"value":0}
+  signed_mode:bool = const() {"value":false}
+  status:u32,value:u64 = call(bits,scale,signed_mode) {"function":"convert_pair"}
+  ret(status)
+end
+fn binary64_rne_u64_value(bits:u64) -> (u64) effects(trap) entry(start)
+block start(bits:u64)
+  scale:u64 = const() {"value":0}
+  signed_mode:bool = const() {"value":false}
+  status:u32,value:u64 = call(bits,scale,signed_mode) {"function":"convert_pair"}
+  ret(value)
+end
+fn binary64_rne_u64_q32_status(bits:u64) -> (u32) effects(trap) entry(start)
+block start(bits:u64)
+  scale:u64 = const() {"value":32}
+  signed_mode:bool = const() {"value":false}
+  status:u32,value:u64 = call(bits,scale,signed_mode) {"function":"convert_pair"}
+  ret(status)
+end
+fn binary64_rne_u64_q32_value(bits:u64) -> (u64) effects(trap) entry(start)
+block start(bits:u64)
+  scale:u64 = const() {"value":32}
+  signed_mode:bool = const() {"value":false}
+  status:u32,value:u64 = call(bits,scale,signed_mode) {"function":"convert_pair"}
+  ret(value)
+end
+fn binary64_rne_i64_q32_status(bits:u64) -> (u32) effects(trap) entry(start)
+block start(bits:u64)
+  scale:u64 = const() {"value":32}
+  signed_mode:bool = const() {"value":true}
+  status:u32,value:u64 = call(bits,scale,signed_mode) {"function":"convert_pair"}
+  ret(status)
+end
+fn binary64_rne_i64_q32_bits(bits:u64) -> (u64) effects(trap) entry(start)
+block start(bits:u64)
+  scale:u64 = const() {"value":32}
+  signed_mode:bool = const() {"value":true}
+  status:u32,value:u64 = call(bits,scale,signed_mode) {"function":"convert_pair"}
+  ret(value)
+end
