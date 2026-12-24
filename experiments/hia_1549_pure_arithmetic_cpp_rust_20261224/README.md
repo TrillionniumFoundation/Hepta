@@ -1,0 +1,17 @@
+# Actual stock HIA B3 vs optimized native C++ and Rust: pure arithmetic
+
+Exact current #1549 fresh original B3 #1553, source 50fa70272c8f5528172b644b21d3d5630890e451 tree 7525e5bbc2edd81efe5c127950244954aa06df04. Stock pure scalar functions sum_2, sum_8, affine17, branch_mix, edge_swap: original first two were actual native B3 explicit-export gate witnesses, other three exact repository pure stock function bodies rendered as an explicit primitive-v8 exported module and admitted by fresh B3 before timing. No body/effect changes or memory/loan/owner features. All unsigned 64-bit args/results, wrapping arithmetic; edge_swap loop tested finite counts up to1024. HIA native B3 emits actual2448-byte ELF object with exact five exported functions, no host codegen; external GNU ld only links that actual object. Native C++ G++15.2.0 -O3 and Rust1.99.1 opt-level3 reference bodies hand-written to same modulo-2^64 semantics, generic x86-64 target, all exact no undefined imports. Separate C++ timing caller shared equally by all engines: no ctypes overhead in timed comparison, dynamic SysV function pointer with exact arity (including eight arguments). The original public VM also matches independent oracle checks.
+
+Actual same physical AI MAX elapsed CPU, fixed corpus4096 inputs/fixture/engine, all **61,440 native correctness evaluations exact**, 11 paired rotated rounds ×33 repeats ×4096 per fixture/engine = **22,302,720 actual timed calls**, exact checksum each round. All object/linked text/corpus/driver bytes independently rehashed. Same fixed original owner180+3 clean ECHILD.
+
+|Pure fixture|HIA ns/call|C++ ns/call|Rust ns/call|HIA slower vs C++|HIA slower vs Rust|
+|---|---:|---:|---:|---:|---:|
+|sum_2|7.072|4.492|4.481|1.57×|1.57×|
+|sum_8|12.863|4.511|4.510|2.84×|2.85×|
+|affine17|7.685|4.471|4.469|1.72×|1.72×|
+|branch_mix|8.469|4.477|4.456|1.89×|1.90×|
+|edge_swap|175.926|37.142|9.718|4.74×|18.07×|
+
+Median process CPU ns/call, with identical native caller overhead. Actual HIA wins **0/11** paired CPU rounds against each compiler on every fixture. All negative results retained; they disprove blanket superiority of this stock path on this finite corpus, not a universal language ranking. HIA linked text1663B vs C++181B/Rust187B. Observed actual HIA public wrappers call stack-slot bodies: e.g. sum_2 wrapper13 static instructions plus body17 (one add), whereas C++3/Rust2 static instructions (C++ includes endbr64). Sum_8 wrapper25 plus body47 with many stack-slot transfers; comparison compilers build register arithmetic with two stack-argument loads. Branch C++/Rust emit conditional moves vs HIA materialized bool/control-flow and stack-slot overhead. Edge HIA body stores/loads block-edge values, C++ keeps swaps in registers, Rust uses eight-step loop unrolling/chunking. Static exact-object disassembly diagnosis is not dynamic path or generic safety proof. No optimizer/ABI change or adoption made.
+
+Native HIA compile call native_elapsed is not directly comparable with GCC/Rust process wall time; use raw measurements and respective scopes. This is the default stock B3 machine-code path under the existing pure scalar profile, not specialized explicit agent-selected plan output. No production, arbitrary-language proof, compiler superiority or modified owner/loan/effect/security/install path claim. Reproducible source selection, exact reference bodies, native caller, harness and actual raw summary included. Preserve prior evidence.
