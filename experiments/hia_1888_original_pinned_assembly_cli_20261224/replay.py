@@ -1,0 +1,65 @@
+from pathlib import Path
+import os,sys,json,hashlib,copy,collections
+from contextlib import ExitStack
+from unittest.mock import patch
+from tests.test_hia_agent_entry import fixture
+from tests.test_hia_cli_native import entry_outcome,environment
+from hepta.hia_agent_assembly import render_assembly
+from hepta import hia_program as core,hia_agent_assembly as asm,hia_core_admission_native as ca,hia_assembly_core_native as ac,hia_assembly_renderer_native as ar,hia_native_helpers as helpers,hia_sha256_native as hs
+from hepta.hia_cli_native import installed_cli
+out=Path(os.environ['HIA_DOT_MULTI_OWNER_OUTPUT']);out.mkdir();root=Path.cwd()
+fixed={
+'cli':('/tmp/hia24d-current/1844-cli-full-original-pinned3144-sqlite3461/observations/qualified/manifest.json','1b2a4680387d752633cd5db7195c7f0f93b3a83bb90e8309098db04408b37169'),
+'core':('/tmp/hia-core-admission-1888/old-build1844/manifest.json','a2548a173a6f747404e1236f5dc9ae8235282fe7e3b17de40a9567f29010f4a9'),
+'parser':('/tmp/hia1888-historical-assembly-parser/manifest.json','5b7481c24a0ebdbbb17d8f33fcd5bd31d1e5a093a444cb7225fd10ca942933f3'),
+'renderer':('/tmp/hia1888-historical-assembly-renderer/manifest.json','15ff791a65268dbf6baa9ba3aacaa65c1db6e09a617fea344c05a6c3b7a96df9'),
+'sha256':(str(root.parent/'hia-source-map-identity-1860-hash/manifest.json'),'3b307d35f0789cc3fa8e9a2cce07a3a5ff5ec04c6e86608a1ee41ce06f27d30f')}
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+for p,h in fixed.values():assert sha(p)==h
+selector={'core':ca.SELECTOR,'parser':ac.SELECTOR,'renderer':ar.SELECTOR,'sha256':'HEPTA_HIA_SHA256_MANIFEST'}
+bundle=out/'bundle.json';bundle.write_text(json.dumps({'schema':helpers.SCHEMA,'target':helpers.TARGET,'abi':helpers.ABI,'helpers':[{'selector':selector[k],'manifest_path':fixed[k][0],'manifest_sha256':fixed[k][1]} for k in selector]},sort_keys=True)+'\n')
+bundle_sha=sha(bundle)
+doc=fixture();valid=json.dumps(doc).encode();assembly=render_assembly(doc)
+bad=copy.deepcopy(doc);bad['functions'][0]['blocks'][0]['ops'][1]['args'][1]='missing'
+bad_asm=assembly.replace('int.add.wrap(x,one)','int.add.wrap(x,missing)')
+assert bad_asm!=assembly
+for name,raw in [('valid.hia',valid),('valid.hepta',assembly.encode()),('bad.hia',json.dumps(bad).encode()),('bad.hepta',bad_asm.encode())]:(out/name).write_bytes(raw)
+cases=[['verify','valid.hia'],['inspect','valid.hia'],['check-assembly','valid.hepta'],['import-assembly','valid.hepta'],['render-assembly','valid.hia'],['verify','bad.hia'],['check-assembly','bad.hepta'],['import-assembly','bad.hepta'],['render-assembly','bad.hia']]
+rows=[]
+def forbid(*a,**kw):raise AssertionError('original hosted semantic owner entered under explicit selected route')
+for action,name in cases:
+ argv=[action,str(out/name)]
+ with patch.dict(os.environ,environment({'PATH':''}),clear=True):
+  ref=entry_outcome(argv)
+  cli_only=entry_outcome(argv, owner=installed_cli(fixed['cli'][0]))
+ counts=collections.Counter()
+ with patch.dict(os.environ,environment({'PATH':''}),clear=True),ExitStack() as stack:
+  owner=installed_cli(fixed['cli'][0])
+  binding=stack.enter_context(helpers.native_helpers_scope(str(bundle),bundle_sha))
+  for mod,names in ((core,('_primitive_structure','_verify_function','_function_interfaces')),(asm,('_parse_assembly_document','_render_assembly_document'))):
+   for attr in names:stack.enter_context(patch.object(mod,attr,side_effect=forbid))
+  for cls,attr,label in ((ca.NativeCoreAdmission,'admit','core_admit'),(ac.NativeAssemblyCoreFrontend,'render_with_positions','parser_positions'),(ar.NativeAssemblyRenderer,'render','renderer'),(hs.NativeSha256,'digest','sha256')):
+   fn=getattr(cls,attr)
+   def counted(self,*a,_fn=fn,_label=label,**kw):counts[_label]+=1;return _fn(self,*a,**kw)
+   stack.enter_context(patch.object(cls,attr,counted))
+  candidate=entry_outcome(argv,owner=owner)
+  binding.check()
+ rows.append({'action':action,'input':name,'reference_equals_cli_only':ref==cli_only,'reference_equals_pinned':ref==candidate,'reference':ref,'cli_only':cli_only,'candidate':candidate,'actual_native_calls':dict(counts)})
+for p,h in fixed.values():assert sha(p)==h
+assert sha(bundle)==bundle_sha
+# The two standalone developer selectors are not registered helper contracts.
+# Preserve evidence of refusal at the actual original binding before execution;
+# never inject an unpinned selector into a live helper scope.
+controls=[]
+for env_name,pin in [('HEPTA_HIA_SOURCE_DIAGNOSTIC_SELECTION_MANIFEST','/workspace/scratch/686d2b155c4e/hia-source-diagnostic-1822-evidence-v2/manifest.json'),('HEPTA_HIA_SOURCE_MAP_IDENTITY_MANIFEST','/workspace/scratch/686d2b155c4e/hia-source-map-identity-1860-evidence/manifest.json')]:
+ record=json.loads(bundle.read_text());record['helpers'].append({'selector':env_name,'manifest_path':pin,'manifest_sha256':sha(pin)})
+ control=out/(env_name+'.json');control.write_text(json.dumps(record,sort_keys=True)+'\n')
+ with patch.dict(os.environ,environment({'PATH':''}),clear=True):
+  try:
+   with helpers.native_helpers_scope(str(control),sha(control)):raise AssertionError('unknown helper unexpectedly selected')
+  except ValueError as e:controls.append({'selector':env_name,'refused':True,'message':str(e),'bundle_sha256':sha(control)})
+  else:raise AssertionError('unknown helper did not refuse')
+success=all(x['reference_equals_cli_only'] and x['reference_equals_pinned'] for x in rows)
+(out/'report.json').write_text(json.dumps({'schema':'hepta.hia.dot.1888.pure-cli-pinned-assembly-historical-owner.v1','source_commit':'93b90a8ec31ecfa0c1a95a1e2ff2e584f5b00ede','status':'PASS' if success else 'DIFFERENTIAL_FAIL','cases':rows,'prior_immutable_development_manifests':{k:v[1] for k,v in fixed.items()},'actual_pinned_bundle_sha256':bundle_sha,'unregistered_bundle_controls':controls,'current_cold_qualified':False,'default_route_changed':False},indent=2,sort_keys=True)+'\n')
+print('cases',len(rows),'exact',sum(x['reference_equals_pinned'] for x in rows),'counts',dict(sum((collections.Counter(x['actual_native_calls']) for x in rows),collections.Counter())),'unregistered controls',len(controls))
+raise SystemExit(0 if success else 1)
