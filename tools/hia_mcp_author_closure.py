@@ -20,8 +20,11 @@ AUDIT_ROLES = ('session', 'files', 'records', 'archive', 'layout', 'retention',
     'intent', 'history', 'archive_query', 'batch', 'index', 'index_tree', 'json')
 
 # Explicit current Hepta domain. The manifest and Runtime adapters are external.
-SOURCE_FILES = ('docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json',
+SOURCE_FILES = ('docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json',
+ 'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json',
  'examples/hia_bootstrap/agent_response_schema.hepta',
+ 'examples/hia_bootstrap/agent_schema.hepta',
+ 'examples/hia_bootstrap/agent_verify_response_schema.hepta',
  'examples/hia_bootstrap/job_terminal_receipt.hepta',
  'examples/hia_bootstrap/mcp_canonical.hepta',
  'examples/hia_bootstrap/mcp_catalog_wire.hepta',

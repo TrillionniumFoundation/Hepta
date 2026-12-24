@@ -291,6 +291,8 @@ def _review_originals(service, files, context_ref, operation, workspace, entry, 
     inner_request = native.validate_request(native.decode(inner_files["request.json"]))
     inner = native.decode(inner_files["admission.json"])
     observed = native.decode(inner_files["native-result.json"])
+    complete_observed, assembly_calls, semantic_workspace = observed, 0, workspace
+    assembly_representation = None
     inner_process = native.decode(inner_files["owner.json.request.json"])
     original_binding = native.decode(inner_files["child-process-binding.json"])
     inner_controls = _RetainedControls(inner_files, inner_process["cwd"])
@@ -317,8 +319,15 @@ def _review_originals(service, files, context_ref, operation, workspace, entry, 
              and result.get("native_request_sha256") == inner.get("request_sha256")
                 == digest(inner_files["request.json"]),
              "original nested owner/request/terminal sequence differs")
+    if operation == "assembly_graph_admit":
+        from .hia_installed_word64_assembly import compiler_report, request_extension
+        _require(same(inner_request["assembly"], request_extension(
+            service.word64_workspace.original, workspace, entry)),
+            "retained assembly request changed its original input or installed frontend")
+        observed, assembly_report = compiler_report(complete_observed, inner_request)
+        assembly_calls = assembly_report["completed_native_calls"]
     _require(inner.get("schema") == native.ADMISSION_SCHEMA
-             and inner.get("status") == ("OWNED_GRAPH_CORE_ADMITTED_UNEXECUTED" if operation == "graph_admit"
+             and inner.get("status") == ("OWNED_GRAPH_CORE_ADMITTED_UNEXECUTED" if operation in ("graph_admit", "assembly_graph_admit")
                                         else "OWNED_WORKSPACE_COMPILED_UNEXECUTED")
              and inner.get("actual_terminal_and_ECHILD_verified") is True
              and inner.get("original_product_checks_completed") is True
@@ -337,13 +346,15 @@ def _review_originals(service, files, context_ref, operation, workspace, entry, 
              "original native result is not the admitted operation")
     compiled = observed["result"]
     rows = observed.get("observations")
-    module_count = compiled.get("module_count") if operation == "graph_admit" else len(compiled.get("modules", []))
+    module_count = (compiled.get("module_count") if operation in ("graph_admit", "assembly_graph_admit")
+                    else len(compiled.get("modules", [])))
     _require(type(rows) is list and native.integer(observed.get("completed_native_calls"), minimum=1)
              and observed["completed_native_calls"] == len(rows)
-             and type(inner.get("completed_native_calls")) is int and inner["completed_native_calls"] == len(rows)
+             and type(inner.get("completed_native_calls")) is int
+             and inner["completed_native_calls"] == len(rows) + assembly_calls
              and type(inner.get("actual_guarded_mutable_files_reconciled")) is int
-             and inner["actual_guarded_mutable_files_reconciled"] == 2 * len(rows)
-             and set(inner_files) == native.operation_output_names(inner_request, module_count, len(rows))
+             and inner["actual_guarded_mutable_files_reconciled"] == 2 * (len(rows) + assembly_calls)
+             and set(inner_files) == native.operation_output_names(inner_request, module_count, len(rows) + assembly_calls)
                 | {"admission.json"}
              and native.integer(compiled.get("started_ns")) and native.integer(compiled.get("completed_ns"))
              and inner_process["started_ns"] <= compiled["started_ns"] <= compiled["completed_ns"] <= inner_exit,
@@ -364,7 +375,8 @@ def _review_originals(service, files, context_ref, operation, workspace, entry, 
     _require(set(name for name in files if "/" not in name) == outer_names,
              "retained controller original names differ")
     specs = owner_specs()
-    sequence = ("graph",) if operation == "graph_admit" else ("graph",) + ("frontend", "object") * module_count + ("linker",)
+    sequence = (("graph",) if operation in ("graph_admit", "assembly_graph_admit")
+                else ("graph",) + ("frontend", "object") * module_count + ("linker",))
     previous = compiled["started_ns"]
     _require(len(sequence) == len(rows), "retained owner role sequence differs")
     for index, (row, role) in enumerate(zip(rows, sequence, strict=True)):
@@ -396,6 +408,7 @@ def _review_originals(service, files, context_ref, operation, workspace, entry, 
         ROLES = {role: (spec["source"], spec["source_sha256"], spec["sha256"], spec["bytes"])
                  for role, spec in specs.items()}
         recorded_names = frozenset(inner_files)
+        path = inner_controls.path
 
         @staticmethod
         def capture_file(path, limit):
@@ -420,6 +433,15 @@ def _review_originals(service, files, context_ref, operation, workspace, entry, 
 
     for name in recorded:
         RetainedOriginalCaptures.capture_file(inner_controls.path / name, (64 << 20) + 96)
+    if operation == "assembly_graph_admit":
+        from .hia_installed_word64_assembly import reconcile_representation
+        assembly_representation = reconcile_representation(RetainedOriginalCaptures,
+            inner_request, complete_observed, original_binding, inner_process, inner_exit, workspace,
+            expected_producer=inner_request["assembly"]["producer"], retained=True)
+        _require(assembly_representation["assembly_calls"] == assembly_calls
+                 and same(assembly_representation["compiler"], observed),
+                 "retained assembly and graph readbacks differ")
+        semantic_workspace = assembly_representation["workspace"]
     before = native.decode(inner_files["installed-word64-selection.before.json"])
     after = native.decode(inner_files["installed-word64-selection.after.json"])
     _require(same(before, inner_request["selection"]) and after.get("composition_returned") is True
@@ -429,8 +451,8 @@ def _review_originals(service, files, context_ref, operation, workspace, entry, 
              "original child selection snapshots differ")
     _require(reconcile_retained_mutable_records(inner_controls.path, observed, RetainedOriginalCaptures)
              == 2 * len(rows), "retained guarded mutable originals are incomplete")
-    count = (reconcile_graph_result(inner_controls.path, observed, RetainedOriginalCaptures, entry, workspace)
-             if operation == "graph_admit" else
+    count = (reconcile_graph_result(inner_controls.path, observed, RetainedOriginalCaptures, entry, semantic_workspace)
+             if operation in ("graph_admit", "assembly_graph_admit") else
              reconcile_compiled_result(inner_controls.path, observed, RetainedOriginalCaptures, transport, entry, workspace))
     _require(count == len(rows), "retained graph/Core/module/object/linker originals differ")
     program = verify_program(inner_files["complete-core.json"])
@@ -439,7 +461,10 @@ def _review_originals(service, files, context_ref, operation, workspace, entry, 
     original_worker = bridge._original_worker(files["worker-request.original.json"], context_ref, operation)
     bridge._payload_binding(original_worker, workspace, program.canonical_bytes, completed=True)
     return {"program": program, "canonical": program.canonical_bytes, "compiled": compiled,
-            "inner": inner, "outer": outer, "native_calls": count,
+            "inner": inner, "outer": outer, "native_calls": count + assembly_calls,
+            "workspace_raw": semantic_workspace,
+            "assembly_manifest": (None if assembly_representation is None else assembly_representation["manifest"]),
+            "assembly_producer": (None if assembly_representation is None else inner_request["assembly"]["producer"]),
             "read_only_original_replay": True, "new_process_observed": False,
             "historical_inode_custody_restored": False}
 
@@ -482,10 +507,129 @@ def _read_observation(service, reference, context_ref, workspace, entry, operati
             "original_worker_request": native.decode(files["worker-request.original.json"])}
 
 
+def _assembly_workspace_metadata(service, context_ref, record):
+    return {"schema": "hepta.hia.agent.installed-word64-derived-workspace.v1",
+        "context": context_ref, "source": record["source"], "source_sha256": record["source_sha256"],
+        "source_format": record["source_format"], "assembly_graph_receipt": record["graph_receipt"],
+        "installation": service.identities}
+
+
+def _assembly_relation(record):
+    return {"schema": "hepta.hia.agent.installed-word64-assembly-derived-relation.v1",
+        "source_format": record["source_format"], "source": record["source"],
+        "source_sha256": record["source_sha256"], "workspace": record["workspace"],
+        "workspace_sha256": record["workspace_sha256"],
+        "representation_manifest_sha256": record["representation_manifest_sha256"],
+        "assembly_producer": record["assembly_producer"],
+        "assembly_graph_receipt": record["graph_receipt"]}
+
+
+def _create_assembly_candidate(service, args, context):
+    from .hia_installed_word64_assembly import (
+        FORMAT, BINDING_SCHEMA as ASSEMBLY_BINDING_SCHEMA, OPERATION, capture_input,
+    )
+    change = args["change"]
+    _require(change["kind"] == "import" and change.get("format") == FORMAT,
+             "explicit installed assembly workspace import required")
+    raw, _ = service.store.get(change["source"], kind="input")
+    submitted = capture_input(raw, entry=context["word64_workspace_entry"], target=TARGET)
+    result, originals = _operation(service, context, raw, context["word64_workspace_entry"], OPERATION)
+    program = verify_program(result["canonical_core"])
+    _require(program.canonical_bytes == result["canonical_core"]
+             and result["inner"]["completed_native_calls"] == len(submitted.modules) + 1
+             and result["inner"]["result"]["frontend_object_linker_called"] is False,
+             "assembly candidate requires every actual assembly call, one graph and exact canonical Core")
+    graph_ref = _observation(service, args["context"], raw, context["word64_workspace_entry"],
+                             OPERATION, result, originals)
+    admitted = _read_observation(service, graph_ref, args["context"], raw,
+        context["word64_workspace_entry"], OPERATION, canonical=program.canonical_bytes)
+    represented = admitted["checked"]["workspace_raw"]
+    _require(represented == result["files"]["native/represented-workspace.json"]
+             and admitted["checked"]["assembly_manifest"] is not None
+             and admitted["checked"]["native_calls"] == len(submitted.modules) + 1,
+             "original assembly relation differs from the returned represented workspace")
+    record = {"schema": ASSEMBLY_BINDING_SCHEMA, "context": args["context"],
+        "source_format": FORMAT, "source": change["source"], "source_sha256": digest(raw),
+        "workspace_sha256": digest(represented), "entry": context["word64_workspace_entry"],
+        "canonical_core_sha256": program.sha256, "graph_receipt": graph_ref,
+        "assembly_producer": admitted["checked"]["assembly_producer"],
+        "representation_manifest_sha256": digest(admitted["files"]["native/assembly-manifest.json"]),
+        "installed_binding": current_binding(service), "installation": service.identities,
+        "producer_profile": PROFILE, "target_executed": False, "independent_refinement_proved": False}
+    record["workspace"] = service.store.put(represented, "installed-word64-derived-workspace",
+        _assembly_workspace_metadata(service, args["context"], record))
+    binding_ref = service.store.json(record, "installed-word64-binding")
+    candidate = service.store.put(program.canonical_bytes, "core", {
+        "schema": CANDIDATE_SCHEMA, "context": args["context"],
+        "word64_workspace_binding": binding_ref, "installation": service.identities})
+    check_current(service, context)
+    diagnostic = service.store.json({"schema": "hepta.hia.agent.candidate-diagnostic.v1",
+        "core_admitted": True, "core_sha256": program.sha256, "word64_workspace_binding": binding_ref,
+        "graph_receipt": graph_ref, "frontend_object_linker_called": False,
+        "behavior_equivalence_proved": False, "target_executed": False,
+        "assembly_derived_relation": _assembly_relation(record)}, "candidate-diagnostic")
+    return {"candidate": candidate, "base_program": None, "diagnostics": diagnostic,
+            "core_admitted": True, "behavior_equivalence_proved": False, "adopted": False}
+
+
+def _assembly_candidate_inputs(service, candidate_ref, canonical, metadata, record, context, *,
+                               fresh_admission):
+    from .hia_installed_word64_assembly import (
+        FORMAT, BINDING_SCHEMA as ASSEMBLY_BINDING_SCHEMA, OPERATION, producer_binding,
+    )
+    context_ref = metadata["context"]
+    keys(record, ("schema", "context", "source_format", "source", "source_sha256",
+                  "workspace", "workspace_sha256", "entry", "canonical_core_sha256",
+                  "graph_receipt", "assembly_producer", "representation_manifest_sha256",
+                  "installed_binding", "installation", "producer_profile", "target_executed",
+                  "independent_refinement_proved"), label="installed assembly workspace binding")
+    _require(record["schema"] == ASSEMBLY_BINDING_SCHEMA and record["source_format"] == FORMAT
+             and same(record["context"], context_ref) and record["entry"] == context["word64_workspace_entry"]
+             and same(record["installation"], service.identities) and record["producer_profile"] == PROFILE
+             and record["target_executed"] is False and record["independent_refinement_proved"] is False
+             and record["canonical_core_sha256"] == digest(canonical)
+             and same(record["installed_binding"], current_binding(service))
+             and same(record["assembly_producer"], producer_binding(service.word64_workspace.original)),
+             "issued assembly source, entry, frontend, Core or installation changed")
+    source, _ = service.store.get(record["source"], kind="input")
+    workspace, workspace_metadata = service.store.get(record["workspace"], kind="installed-word64-derived-workspace")
+    _require(digest(source) == record["source_sha256"]
+             and digest(workspace) == record["workspace_sha256"]
+             and same(workspace_metadata, _assembly_workspace_metadata(service, context_ref, record)),
+             "original assembly bytes or server-issued derived workspace custody changed")
+    original = _read_observation(service, record["graph_receipt"], context_ref, source,
+                                  record["entry"], OPERATION, canonical=canonical)
+    original_request = original["original_worker_request"]
+    _require(original_request["tool"] == "hia_candidate"
+             and original_request["arguments"]["change"].get("kind") == "import"
+             and original_request["arguments"]["change"].get("format") == FORMAT
+             and same(original_request["arguments"]["change"]["source"], record["source"])
+             and original["checked"]["workspace_raw"] == workspace
+             and same(original["checked"]["assembly_producer"], record["assembly_producer"])
+             and digest(original["files"]["native/assembly-manifest.json"])
+                 == record["representation_manifest_sha256"],
+             "issued workspace is not the exact retained native derivation of this original assembly import")
+    fresh = None
+    if fresh_admission:
+        result, originals = _operation(service, context, workspace, record["entry"], "graph_admit")
+        _require(result["canonical_core"] == canonical, "fresh graph admitted a different represented canonical Core")
+        fresh = _observation(service, context_ref, workspace, record["entry"], "graph_admit", result, originals)
+        _read_observation(service, fresh, context_ref, workspace, record["entry"],
+                          "graph_admit", canonical=canonical)
+        check_current(service, context)
+    check_current(service, context)
+    return {"program": original["checked"]["program"], "canonical": canonical, "workspace_raw": workspace,
+        "context": context, "record": record, "graph_receipt": original["record"],
+        "fresh_graph_receipt": fresh, "binding_artifact": metadata["word64_workspace_binding"],
+        "candidate_ref": candidate_ref, "_service": service}
+
+
 def create_candidate(service, args):
     context = _context(service, args["context"])
     check_current(service, context)
     change = args["change"]
+    if change.get("kind") == "import" and change.get("format") == "hia-asm-workspace.v1":
+        return _create_assembly_candidate(service, args, context)
     _require(change["kind"] == "import" and change.get("format") == "core-workspace-json.v1",
              "installed word64 admits only explicit original workspace imports")
     raw, _ = service.store.get(change["source"], kind="input")
@@ -529,6 +673,9 @@ def candidate_inputs(service, candidate_ref, context_ref=None, *, fresh_admissio
     context_ref = metadata["context"]
     context = _context(service, context_ref)
     record, _ = service.store.get_json(metadata["word64_workspace_binding"], kind="installed-word64-binding")
+    if type(record) is dict and record.get("schema") == "hepta.hia.agent.installed-word64-assembly-binding.v1":
+        return _assembly_candidate_inputs(service, candidate_ref, canonical, metadata, record, context,
+                                          fresh_admission=fresh_admission)
     keys(record, ("schema", "context", "workspace", "workspace_sha256", "entry",
                   "canonical_core_sha256", "graph_receipt", "installed_binding", "installation",
                   "producer_profile", "target_executed", "independent_refinement_proved"),
@@ -652,13 +799,13 @@ def emit_candidate(service, args):
     build_ref = service.store.json(build, "build-receipt")
     read_build(service, build_ref, args["context"], native_ref, args["candidate"])
     check_current(service, context)
-    # Public envelope uses only existing catalog fields. The explicit profile,
-    # descriptor and original custody are in the issued bounded artifacts.
+    # The public result identifies this exact selected compile-only domain.
+    # Original descriptor and complete native custody remain in issued artifacts.
     return {"candidate": args["candidate"], "native_artifact": native_ref, "build_receipt": build_ref,
         "backend_profile": service.profiles["backend"], "target_profile": service.profiles["target"],
         "codegen_backend": selected.codegen_backend, "llvm_codegen_used": False,
         "external_assembler_used": False, "linker_used": True,
-        "native_execution_observed": False, "adopted": False}
+        "native_execution_observed": False, "adopted": False, **selection_fields(service)}
 
 
 def read_build(service, receipt_ref, context_ref, native_ref, candidate_ref=None):
@@ -708,9 +855,22 @@ def read_build(service, receipt_ref, context_ref, native_ref, candidate_ref=None
 def replay(service, tool, result, args):
     if tool == "hia_candidate":
         info = candidate_inputs(service, result["candidate"], args["context"], fresh_admission=False)
-        _require(args["change"]["kind"] == "import" and args["change"].get("format") == "core-workspace-json.v1"
-                 and same(info["record"]["workspace"], args["change"]["source"]),
-                 "cached word64 candidate differs from its original workspace")
+        if info["record"]["schema"] == "hepta.hia.agent.installed-word64-assembly-binding.v1":
+            _require(args["change"]["kind"] == "import" and args["change"].get("format") == "hia-asm-workspace.v1"
+                     and same(info["record"]["source"], args["change"]["source"]),
+                     "cached assembly candidate differs from its exact original source artifact")
+            diagnostic, _ = service.store.get_json(result["diagnostics"], kind="candidate-diagnostic")
+            _require(same(diagnostic.get("assembly_derived_relation"), _assembly_relation(info["record"]))
+                     and same(diagnostic.get("word64_workspace_binding"), info["binding_artifact"])
+                     and diagnostic.get("core_sha256") == digest(info["canonical"])
+                     and diagnostic.get("core_admitted") is True
+                     and diagnostic.get("target_executed") is False
+                     and diagnostic.get("behavior_equivalence_proved") is False,
+                     "cached assembly diagnostic changed its original derived relation")
+        else:
+            _require(args["change"]["kind"] == "import" and args["change"].get("format") == "core-workspace-json.v1"
+                     and same(info["record"]["workspace"], args["change"]["source"]),
+                     "cached word64 candidate differs from its original workspace")
     elif tool == "hia_emit":
         _require(same(result.get("candidate"), args["candidate"])
                  and same(result.get("backend_profile"), service.profiles["backend"])
@@ -754,6 +914,8 @@ def profile_bodies(service):
             "profile": PROFILE, "target": TARGET, "producer": producer,
             "core_schemas": ["hepta.hia.program.v8", "hepta.hia.program.v9"],
             "candidate_import_format": "core-workspace-json.v1", "entry_protocol": ENTRY_PROTOCOL,
+            "candidate_import_formats": ["core-workspace-json.v1", "hia-asm-workspace.v1"],
+            "assembly_workspace_frontend": producer["assembly_workspace_frontend"],
             "workload_schema": "hepta.hia.agent.compile-only-workload.v1",
             "workspace_modules": 64, "workspace_modules_bound_kind": "graph-syntax-upper-bound",
             "workspace_bytes": 8 << 20, "retained_originals": retained_originals_profile(),
@@ -792,7 +954,11 @@ def profile_bodies(service):
 
 def discovery_examples():
     """Complete data-only source example; admission belongs to each real call."""
+    from .hia_installed_word64_assembly import input_example, input_profile
     return {"schema": "hepta.hia.agent.installed-word64-examples.v1",
+        "assembly_workspace": input_example(), "assembly_workspace_profile": input_profile(),
+        "assembly_change_format": "hia-asm-workspace.v1",
+        "assembly_import_retains_source_to_derived_workspace_relation": True,
         "workspace": {
             "schema": "hepta.hia.core-workspace.v1",
             "entry": "app",

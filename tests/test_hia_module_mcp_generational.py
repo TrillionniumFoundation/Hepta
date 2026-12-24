@@ -683,5 +683,319 @@ class ContextCustodySchedulingSourceTests(unittest.TestCase):
                             for node in ast.walk(guards[0])))
 
 
+
+from contextlib import contextmanager
+from types import ModuleType
+from unittest.mock import patch
+
+
+class ObservationPoolConsumerSourceTests(unittest.TestCase):
+    def main_tree(self):
+        import ast
+        path = Path(observer.__file__)
+        tree = ast.parse(path.read_bytes())
+        main = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'main')
+        return path, main
+
+    @contextmanager
+    def transport_fixture(self, *, selected):
+        """Run only the original consumer functions against inert transport objects."""
+        import ast
+        path, main = self.main_tree()
+        names = ('check_sources', 'close_transport', 'open_transport', 'checked_call')
+        definitions = [deepcopy(next(node for node in main.body
+            if isinstance(node, ast.FunctionDef) and node.name == name)) for name in names]
+        factory = ast.parse('def original_consumer_functions():\n    active_config = transport = None\n').body[0]
+        factory.body.extend(definitions)
+        factory.body.append(ast.Return(value=ast.Tuple(
+            elts=[ast.Name(id=name, ctx=ast.Load()) for name in names], ctx=ast.Load())))
+        unit = ast.Module(body=[factory], type_ignores=[])
+        state = SimpleNamespace(events=[], created=[], configs={}, binding_refused=False,
+                                source_changed=False, saved=0)
+        hepta, runtime_source, output = Path('/inert/hepta'), Path('/inert/runtime'), Path('/inert/output')
+        expected = {str(root): {'source': str(root), 'complete': 'original'}
+                    for root in (hepta, runtime_source)}
+        experiments = {'entries': ['original-experiment-source']}
+        report = {'transport_sessions': [],
+                  'python_source_imports': [expected[str(root)] for root in (hepta, runtime_source)],
+                  'experiment_imports': experiments}
+        binding = {'profile': 'hepta-observation-ssh-pool/v1', 'inert_original': True} if selected else None
+        environment = {'PATH': '/inert/bin', 'HIA_DISPOSABLE_OBSERVATION_POOL': 'true'}
+
+        def inventory(root):
+            state.events.append(('source', str(root)))
+            return {**expected[str(root)], **({'complete': 'changed'} if state.source_changed else {})}
+
+        def experiment_inventory(root):
+            self.assertEqual(root, hepta)
+            state.events.append(('experiment', str(root)))
+            return deepcopy(experiments)
+
+        def write_json(path, config):
+            state.events.append(('config', str(path)))
+            state.configs[str(path)] = deepcopy(config)
+
+        def selected_arguments(observed, path, env):
+            self.assertIs(observed, binding)
+            self.assertIs(env, environment)
+            self.assertIn(str(path), state.configs)
+            state.events.append(('observation_arguments', str(path)))
+            if state.binding_refused:
+                raise RuntimeError('original observation binding changed')
+            return ['--runtime-observation-pool-profile', str(output / 'observation-ssh/profile.json')]
+
+        def save():
+            state.saved += 1
+
+        def make_transport(arguments, **kwargs):
+            state.events.append(('transport', tuple(arguments)))
+            current = SimpleNamespace(arguments=list(arguments), options=kwargs, initialized={'inert': True},
+                                      protocol_records=[], returncode=0, calls=[])
+            current.process = SimpleNamespace(pid=8100 + len(state.created), poll=lambda: current.returncode)
+            current.stderr = lambda: ''
+            def call(tool, arguments):
+                state.events.append(('call', tool))
+                current.calls.append((tool, deepcopy(arguments)))
+                return {'original_call_number': len(current.calls), 'arguments': deepcopy(arguments)}
+            def close():
+                state.events.append(('controller_close', current.process.pid))
+            current.call, current.close = call, close
+            state.created.append(current)
+            return current
+
+        module = ModuleType('tools.hia_agent_native_transport')
+        module.MCPStdio = make_transport
+        namespace = {'Path': Path, 'require': observer.require, 'helper': SimpleNamespace(
+                source_import_inventory=inventory, write_json=write_json),
+            'experiment_import_inventory': experiment_inventory, 'hepta': hepta,
+            'runtime_source': runtime_source, 'runtime': runtime_source / 'target/debug/hepta-runtime',
+            'output': output, 'ssh': SimpleNamespace(env=environment),
+            'args': SimpleNamespace(environment_profile=observer.GITHUB_ENVIRONMENT),
+            'EXISTING_DEV_ENVIRONMENT': observer.EXISTING_DEV_ENVIRONMENT,
+            'PRIVATE_LOCAL_ENVIRONMENT': observer.PRIVATE_LOCAL_ENVIRONMENT,
+            'observation_profile': SimpleNamespace(arguments=selected_arguments),
+            'observation_binding': binding, 'report': report, 'save': save}
+        exec(compile(ast.fix_missing_locations(unit), str(path), 'exec'), namespace)
+        check, close, opened, called = namespace['original_consumer_functions']()
+        with patch.dict(sys.modules, {'tools.hia_agent_native_transport': module}):
+            yield SimpleNamespace(state=state, report=report, environment=environment, output=output,
+                runtime=namespace['runtime'], runtime_source=runtime_source, binding=binding,
+                check=check, close=close, open=opened, call=called)
+
+    def config(self, profile=observer.PROFILE, *, fresh=False):
+        return {'state_dir': '/inert/fresh-controller' if fresh else '/inert/controller',
+            'hosts': {'loopback': {'remote_state_dir': '/inert/fresh-owner' if fresh else '/inert/owner'}},
+            'hia_worker': {'selfhost_module_profile': profile, 'timeout_seconds': 120,
+                           'memory_max_bytes': 1073741824}}
+
+    def test_explicit_pool_cli_rejects_other_environments_before_any_path_or_fixture(self):
+        arguments = []
+        for name in ('runtime', 'runtime-source', 'hepta', 'manifest', 'output'):
+            arguments.extend(('--' + name, '/inert/' + name))
+        for name in ('runtime-source', 'hepta-source', 'manifest-sha256'):
+            arguments.extend(('--expected-' + name, 'a' * (64 if name.endswith('sha256') else 40)))
+        for name in ('word', 'complete'):
+            arguments.extend(('--expected-' + name + '-object-sha256', 'b' * 64,
+                              '--expected-' + name + '-object-bytes', '1'))
+        for environment, allow in ((observer.GITHUB_ENVIRONMENT, False),
+                                   (observer.EXISTING_DEV_ENVIRONMENT, True),
+                                   (observer.PRIVATE_LOCAL_ENVIRONMENT, True)):
+            argv = [*arguments, '--disposable-observation-pool', '--environment-profile', environment]
+            if allow:
+                argv.append('--allow-disposable-sshd')
+            with self.subTest(environment=environment, allow=allow), \
+                    patch.object(observer, 'load_fixture') as fixture, \
+                    patch.object(observer.os, 'umask') as umask, \
+                    patch.object(observer.Path, 'resolve') as resolve:
+                with self.assertRaisesRegex(RuntimeError, 'explicitly allowed disposable SSH'):
+                    observer.main(argv)
+                fixture.assert_not_called()
+                umask.assert_not_called()
+                resolve.assert_not_called()
+
+    def test_selected_setup_uses_reviewed_original_adapter_and_records_only_completed_prepare(self):
+        import ast
+        path, main = self.main_tree()
+        runner = next(node for node in main.body if isinstance(node, ast.Try))
+        setup = next(node for node in runner.body if isinstance(node, ast.If)
+                     and ast.unparse(node.test) == 'args.disposable_observation_pool')
+        preceding = runner.body[runner.body.index(setup) - 1]
+        self.assertEqual(ast.unparse(preceding), 'ssh.start()')
+        openings = [index for index, node in enumerate(runner.body)
+                    if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call)
+                    and isinstance(node.value.func, ast.Name) and node.value.func.id == 'open_transport']
+        self.assertTrue(openings)
+        self.assertLess(runner.body.index(setup), min(openings))
+        unit = ast.Module(body=[deepcopy(setup)], type_ignores=[])
+        for enabled, prepare_fails in ((False, False), (True, False), (True, True)):
+            events, report = [], {}
+            binding = {'inert_original': True}
+            def selected(*arguments):
+                events.append(('selected', arguments))
+                return True
+            def prepare(ssh, output):
+                events.append(('prepare', ssh, output))
+                if prepare_fails:
+                    raise RuntimeError('original preparation refused')
+                return binding
+            adapter = SimpleNamespace(selected=selected, prepare=prepare)
+            def load(root):
+                events.append(('load_reviewed', root))
+                return adapter
+            namespace = {'args': SimpleNamespace(disposable_observation_pool=enabled,
+                    environment_profile=observer.GITHUB_ENVIRONMENT, allow_disposable_sshd=True),
+                'helper': SimpleNamespace(load_reviewed_observation_profile=load),
+                'runtime_source': Path('/inert/runtime'), 'ssh': object(), 'output': Path('/inert/output'),
+                'observation_profile': None, 'observation_binding': None,
+                'report': report, 'save': lambda: events.append(('save',))}
+            with self.subTest(enabled=enabled, prepare_fails=prepare_fails):
+                if prepare_fails:
+                    with self.assertRaisesRegex(RuntimeError, 'preparation refused'):
+                        exec(compile(ast.fix_missing_locations(unit), str(path), 'exec'), namespace)
+                    self.assertIsNone(namespace['observation_binding'])
+                    self.assertNotIn('observation_ssh', report)
+                    self.assertNotIn(('save',), events)
+                else:
+                    exec(compile(ast.fix_missing_locations(unit), str(path), 'exec'), namespace)
+                    if enabled:
+                        self.assertIs(namespace['observation_binding'], binding)
+                        self.assertIs(report['observation_ssh'], binding)
+                        self.assertEqual([item[0] for item in events], ['load_reviewed', 'selected', 'prepare', 'save'])
+                        self.assertEqual(events[1][1], (True, observer.GITHUB_ENVIRONMENT, True))
+                    else:
+                        self.assertEqual(events, [])
+                        self.assertIsNone(namespace['observation_binding'])
+
+    def test_unselected_transport_keeps_original_argv_timeout_and_ambient_flags_do_not_select(self):
+        with self.transport_fixture(selected=False) as fixture:
+            config = self.config()
+            fixture.open(config, 'runtime-config.json')
+            current = fixture.state.created[0]
+            self.assertEqual(current.arguments, [str(fixture.runtime), 'mcp', '--path', str(fixture.output),
+                '--runtime-config', str(fixture.output / 'runtime-config.json')])
+            self.assertEqual(current.options, {'cwd': fixture.runtime_source, 'env': fixture.environment, 'timeout': 180})
+            self.assertFalse(any(row[0] == 'observation_arguments' for row in fixture.state.events))
+            self.assertEqual(fixture.state.configs[str(fixture.output / 'runtime-config.json')], config)
+            fixture.close()
+            self.assertEqual(fixture.report['transport_sessions'][0]['returncode'], 0)
+
+    def test_every_restart_revalidates_original_profile_and_keeps_independent_controller_states(self):
+        for profile in (observer.PROFILE, observer.NATIVE_CORE_PROFILE,
+                        observer.GENERATION_PROFILE, observer.GENERATION_NATIVE_CORE_PROFILE):
+            with self.subTest(profile=profile), self.transport_fixture(selected=True) as fixture:
+                original, fresh = self.config(profile), self.config(profile, fresh=True)
+                self.assertEqual(original['hia_worker'], fresh['hia_worker'])
+                for name, config in (('runtime-config.json', original),
+                        ('runtime-config-restart.json', original), ('runtime-config-fresh-worker.json', fresh)):
+                    fixture.open(config, name)
+                    response = fixture.call('hia_describe', {'section': 'backend'})
+                    self.assertEqual(response['original_call_number'], 1)
+                    fixture.close()
+                self.assertEqual(len(fixture.state.created), 3)
+                expected_paths = [str(fixture.output / name) for name in
+                    ('runtime-config.json', 'runtime-config-restart.json', 'runtime-config-fresh-worker.json')]
+                selected_paths = [row[1] for row in fixture.state.events if row[0] == 'observation_arguments']
+                self.assertEqual(selected_paths, expected_paths)
+                for current, path in zip(fixture.state.created, expected_paths):
+                    self.assertEqual(current.arguments, [str(fixture.runtime), 'mcp', '--path', str(fixture.output),
+                        '--runtime-config', path, '--runtime-observation-pool-profile',
+                        str(fixture.output / 'observation-ssh/profile.json')])
+                    self.assertEqual(current.options['timeout'], 180)
+                    self.assertNotIn('--runtime-file-observation-pool', current.arguments)
+                self.assertEqual(len({row['pid'] for row in fixture.report['transport_sessions']}), 3)
+                self.assertEqual([row['controller_state'] for row in fixture.report['transport_sessions']],
+                                 [original['state_dir'], original['state_dir'], fresh['state_dir']])
+                self.assertEqual([row['returncode'] for row in fixture.report['transport_sessions']], [0, 0, 0])
+
+    def test_binding_refusal_precedes_new_transport_and_cannot_fall_back_on_restart(self):
+        with self.transport_fixture(selected=True) as fixture:
+            fixture.state.binding_refused = True
+            with self.assertRaisesRegex(RuntimeError, 'binding changed'):
+                fixture.open(self.config(), 'runtime-config.json')
+            self.assertEqual(fixture.state.created, [])
+            fixture.state.binding_refused = False
+            fixture.open(self.config(), 'runtime-config.json')
+            fixture.close()
+            fixture.state.binding_refused = True
+            with self.assertRaisesRegex(RuntimeError, 'binding changed'):
+                fixture.open(self.config(), 'runtime-config-restart.json')
+            self.assertEqual(len(fixture.state.created), 1)
+            self.assertEqual(len(fixture.report['transport_sessions']), 1)
+
+    def test_each_tool_still_checks_both_complete_source_sets_before_and_after_without_result_reuse(self):
+        with self.transport_fixture(selected=True) as fixture:
+            fixture.open(self.config(), 'runtime-config.json')
+            fixture.state.events.clear()
+            first = fixture.call('hia_read', {'artifact': 'same-original', 'offset': 0})
+            second = fixture.call('hia_read', {'artifact': 'same-original', 'offset': 0})
+            self.assertEqual([first['original_call_number'], second['original_call_number']], [1, 2])
+            self.assertEqual([row[0] for row in fixture.state.events],
+                             ['source', 'source', 'experiment', 'call', 'source', 'source', 'experiment'] * 2)
+            fixture.state.source_changed = True
+            with self.assertRaisesRegex(RuntimeError, 'Python import bytes changed'):
+                fixture.call('hia_read', {'artifact': 'same-original', 'offset': 0})
+            self.assertEqual(len(fixture.state.created[0].calls), 2)
+            fixture.close()
+
+    def test_nonzero_controller_exit_is_retained_and_does_not_become_successful_cleanup(self):
+        for returncode in (1, -15, None):
+            with self.subTest(returncode=returncode), self.transport_fixture(selected=True) as fixture:
+                fixture.open(self.config(), 'runtime-config.json')
+                fixture.state.created[0].returncode = returncode
+                with self.assertRaisesRegex(RuntimeError, 'did not exit normally'):
+                    fixture.close()
+                self.assertEqual(fixture.report['transport_sessions'][0]['returncode'], returncode)
+                self.assertEqual(fixture.state.saved, 1)
+                fixture.close()
+                self.assertEqual(fixture.state.saved, 1)
+
+    def test_cleanup_closes_controller_before_empty_pool_parent_and_never_masks_failure(self):
+        import ast
+        path, main = self.main_tree()
+        runner = next(node for node in main.body if isinstance(node, ast.Try))
+        final = ast.Module(body=deepcopy(runner.finalbody), type_ignores=[])
+        for original_status, selected, mcp_failure, pool_failure in (
+                ('PASS', False, False, False), ('PASS', True, False, False), ('HOLD', True, False, False),
+                ('PASS', True, True, False), ('PASS', True, False, True), ('PASS', True, True, True)):
+            events, errors, report = [], [], {'status': original_status}
+            binding = {'inert_original': True} if selected else None
+            environment = {'PATH': '/inert/bin'}
+            def close_controller():
+                events.append('controller')
+                if mcp_failure:
+                    raise RuntimeError('original controller failure')
+            def close_pool(actual, env):
+                self.assertIs(actual, binding)
+                self.assertIs(env, environment)
+                events.append('pool')
+                if pool_failure:
+                    raise RuntimeError('original socket directory remains')
+                return {'profile_removed': True, 'inert_control_only': True}
+            def close_ssh():
+                events.append('ssh')
+                return []
+            namespace = {'transport': None, 'client': None, 'cleanup_errors': errors, 'report': report,
+                'close_transport': close_controller, 'observation_binding': binding,
+                'observation_profile': SimpleNamespace(close=close_pool),
+                'ssh': SimpleNamespace(env=environment, close=close_ssh),
+                'state_root': SimpleNamespace(exists=lambda: False),
+                'save': lambda: events.append('save'),
+                'journal': SimpleNamespace(close=lambda: events.append('journal'))}
+            with self.subTest(original_status=original_status, selected=selected,
+                              mcp_failure=mcp_failure, pool_failure=pool_failure):
+                exec(compile(ast.fix_missing_locations(final), str(path), 'exec'), namespace)
+                self.assertEqual(events, ['controller', *(['pool'] if selected else []), 'ssh', 'save', 'journal'])
+                self.assertIs(report['cleanup_errors'], errors)
+                self.assertEqual(report['status'], 'HOLD' if mcp_failure or pool_failure else original_status)
+                if mcp_failure:
+                    self.assertIn('MCP: original controller failure', errors)
+                if pool_failure:
+                    self.assertIn('observation SSH: original socket directory remains', errors)
+                    self.assertNotIn('observation_ssh_cleanup', report)
+                elif selected:
+                    self.assertEqual(report['observation_ssh_cleanup'],
+                                     {'profile_removed': True, 'inert_control_only': True})
+
+
 if __name__ == '__main__':
     unittest.main()

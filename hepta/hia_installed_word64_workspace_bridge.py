@@ -65,13 +65,16 @@ def _original_worker(raw, context_ref, operation):
                                                          if key != "request_sha256"}))
         and type(value["arguments"]) is dict
         and same(value["arguments"].get("context"), context_ref)
-        and value["tool"] in (("hia_emit",) if operation == "full_compile" else ("hia_candidate", "hia_verify")),
+        and value["tool"] in (("hia_emit",) if operation == "full_compile" else
+                             (("hia_candidate",) if operation == "assembly_graph_admit"
+                              else ("hia_candidate", "hia_verify"))),
         "original Worker stdin does not bind this context and operation")
     if value["tool"] == "hia_candidate":
         change = value["arguments"].get("change")
         require(type(change) is dict and change.get("kind") == "import"
-                and change.get("format") == "core-workspace-json.v1",
-                "graph admission requires the original workspace import")
+                and change.get("format") == ("hia-asm-workspace.v1" if operation == "assembly_graph_admit"
+                                             else "core-workspace-json.v1"),
+                "graph admission requires its original explicit source format")
     if value["tool"] == "hia_verify":
         require(same(value["arguments"].get("subject"), {"kind": "core"})
                 and same(value["arguments"].get("claims"), ["core_admission"]),
@@ -122,7 +125,7 @@ def validate_request(value):
         "worker", "boot", "interpreter", "directory_identity", "projected_deadline_ns",
         "controller_seconds", "cleanup_seconds", "context_deadline_epoch_ns"},
         "closed fresh-controller request required")
-    require(value["schema"] == SCHEMA and value["operation"] in ("graph_admit", "full_compile")
+    require(value["schema"] == SCHEMA and value["operation"] in ("graph_admit", "assembly_graph_admit", "full_compile")
             and type(value["invocation"]) is str and re.fullmatch("[0-9a-f]{32}", value["invocation"])
             and type(value["wrapper_path"]) is str and Path(value["wrapper_path"]).is_absolute()
             and hash_value(value["wrapper_sha256"])
@@ -139,7 +142,7 @@ def validate_request(value):
                 and row["name"] == name and integer(row["bytes"], minimum=1, maximum=limit)
                 and hash_value(row["sha256"]), "original controller input pin differs")
     expected = value["expected_core"]
-    require((value["operation"] == "graph_admit" and expected is None)
+    require((value["operation"] in ("graph_admit", "assembly_graph_admit") and expected is None)
             or (value["operation"] == "full_compile" and type(expected) is dict
                 and set(expected) == {"name", "bytes", "sha256"}
                 and expected["name"] == "expected-core.json"
@@ -388,7 +391,11 @@ def controller(output, request_sha):
     try:
         context, inputs = admit_controller(directory, request_sha)
         context.check()
-        if request["operation"] == "graph_admit":
+        if request["operation"] == "assembly_graph_admit":
+            admitted = native.admit_assembly_in_owned_process(
+                context.selection.original, inputs["workspace"], request["entry"], directory.path / "native",
+                deadline_ns=context.deadline_ns, controller_context=context)
+        elif request["operation"] == "graph_admit":
             admitted = native.admit_graph_in_owned_process(
                 context.selection.original, inputs["workspace"], request["entry"], directory.path / "native",
                 deadline_ns=context.deadline_ns, controller_context=context)
@@ -398,7 +405,7 @@ def controller(output, request_sha):
                 deadline_ns=context.deadline_ns, expected_canonical_core=inputs["expected_core"],
                 controller_context=context)
         context.check()
-        expected_status = ("OWNED_GRAPH_CORE_ADMITTED_UNEXECUTED" if request["operation"] == "graph_admit"
+        expected_status = ("OWNED_GRAPH_CORE_ADMITTED_UNEXECUTED" if request["operation"] in ("graph_admit", "assembly_graph_admit")
                            else "OWNED_WORKSPACE_COMPILED_UNEXECUTED")
         require(admitted["status"] == expected_status, "native operation has no actual terminal admission")
         raw = native.regular_file(directory.path / "native" / "admission.json", native.MAX_REQUEST_BYTES)
@@ -528,12 +535,12 @@ def invoke(service, context, workspace, entry, output, *, operation, expected_co
     """One new owned operation, bound to the original validated Worker stdin."""
     selected = service.word64_workspace
     require(type(selected) is InstalledWord64Selection and selected_word64_workspace() is selected
-            and operation in ("graph_admit", "full_compile") and type(workspace) is bytes
+            and operation in ("graph_admit", "assembly_graph_admit", "full_compile") and type(workspace) is bytes
             and 0 < len(workspace) <= 8 << 20
             and type(entry) is str and re.fullmatch("[A-Za-z_][A-Za-z0-9_]{0,63}", entry)
             and signal.getsignal(signal.SIGCHLD) == signal.SIG_DFL,
             "explicit selected Worker invocation required")
-    require((operation == "graph_admit" and expected_core is None)
+    require((operation in ("graph_admit", "assembly_graph_admit") and expected_core is None)
             or (operation == "full_compile" and type(expected_core) is bytes and 0 < len(expected_core) <= 8 << 20),
             "full compilation requires its issued original Core")
     selected.check_selection()

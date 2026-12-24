@@ -217,13 +217,9 @@ class HIAAgentService:
         return self._hosted_proof_fields()
 
     def _selected_proof_result_fields(self):
-        fields = self._selected_proof_fields()
-        if self.word64_workspace is not None:
-            # The private receipt keeps the selected profile. The existing
-            # closed public catalog exposes only its common target fields.
-            return {name: value for name, value in fields.items()
-                    if name in ("target_triple", "object_format")}
-        return fields
+        # Public selected-domain fields match the private receipt. The closed
+        # catalog keeps Word64, Typed, complete-pipeline and ARM domains separate.
+        return self._selected_proof_fields()
 
     def _module_object_only(self):
         return getattr(getattr(self, "producer", None), "object_only_runtime", False)
@@ -755,6 +751,14 @@ class HIAAgentService:
                 "selected_word64_consumer": self.word64_workspace is not None,
                 "backend_profile": self.profiles["backend"],
                 "direct_v2_input_to_word64_worker": False,
+                "ordinary_MCP_workspace_import": ({
+                    "tool": "hia_candidate", "format": "hia-asm-workspace.v1",
+                    "envelope_schema": "hepta.hia.assembly-workspace-source.v1",
+                    "frontend": bodies["backend"]["assembly_workspace_frontend"],
+                    "output_source_format": "core-workspace-json.v1",
+                    "source_sha256_domain": "complete-uploaded-envelope-bytes",
+                    "requires_original_graph_and_Core_admission": True,
+                } if self.word64_workspace is not None else None),
                 "helper_exclusion_unchanged": True,
             },
             "continuation": {
@@ -1727,6 +1731,9 @@ class HIAAgentService:
         if self.word64_workspace is not None:
             from .hia_installed_word64_workspace_agent import create_candidate
             return create_candidate(self, args)
+        if args["change"].get("format") == "hia-asm-workspace.v1":
+            reject("E_HIA_WORD64_WORKSPACE_PROFILE",
+                   "assembly workspace imports require the explicit installed Word64 producer")
         if self.complete_pipeline_source is not None:
             from .hia_complete_pipeline_agent import create_candidate
             return create_candidate(self, args)

@@ -1613,8 +1613,9 @@ class InstalledWord64FreshControllerSourceControls(unittest.TestCase):
                     else:
                         constants[node.targets[0].id] = ast.literal_eval(node.value)
         service = types.SimpleNamespace(identities={"inert": True}, catalog_sha256="a" * 64)
-        namespace = {**self.ns, **constants, "check_current": lambda service:
-            types.SimpleNamespace(description=lambda: {"codegen_backend": "inert-selected-word64"})}
+        namespace = {"__package__": "hepta", **self.ns, **constants, "check_current": lambda service:
+            types.SimpleNamespace(description=lambda: {"codegen_backend": "inert-selected-word64",
+                "assembly_workspace_frontend": {"fixture": "source-only"}})}
         self.functions("agent", ("profile_bodies", "selection_fields", "discovery_examples"), namespace)
         bodies = namespace["profile_bodies"](service)
         self.assertEqual(set(bodies), {"compiler", "target", "backend", "validation", "lowering", "plan"})
@@ -1711,9 +1712,16 @@ class InstalledWord64FreshControllerSourceControls(unittest.TestCase):
                     constants[node.targets[0].id] = ast.literal_eval(node.value)
         service = types.SimpleNamespace(identities={"inert": True}, catalog_sha256="a" * 64)
         namespace = {**self.ns, **constants, "check_current": lambda service:
-            types.SimpleNamespace(description=lambda: {"codegen_backend": "inert-selected-word64"})}
+            types.SimpleNamespace(description=lambda: {"codegen_backend": "inert-selected-word64",
+                "assembly_workspace_frontend": {"fixture": "source-only"}})}
         self.functions("agent", ("profile_bodies",), namespace)
         bodies = namespace["profile_bodies"](service)
+        # Retain this original control for the earlier Core-only issued payload.
+        # The separately selected assembly projection has its own complete controls.
+        self.assertEqual(bodies["backend"].pop("candidate_import_formats"),
+                         ["core-workspace-json.v1", "hia-asm-workspace.v1"])
+        self.assertEqual(bodies["backend"].pop("assembly_workspace_frontend"),
+                         {"fixture": "source-only"})
         self.assertEqual(set(bodies), {"compiler", "target", "backend", "validation", "lowering", "plan"})
         profiles = {name: "inert-profile-" + name for name in bodies}
         artifacts = {name: self.reference(self.ns["wire"](body), name) for name, body in bodies.items()}
@@ -1901,7 +1909,7 @@ class InstalledWord64WorkerRoutingControls(unittest.TestCase):
         self.assertTrue(response["complete"])
         self.assertEqual(events, [("construct",), ("call",), ("close",)])
 
-    def test_private_profile_marker_never_leaks_into_closed_public_verification_result(self):
+    def test_public_word64_profile_matches_the_explicit_current_result_branch(self):
         from hepta.hia_agent_service import HIAAgentService
         from hepta import hia_installed_word64_workspace_agent as agent
         from hepta import hia_installed_word64_workspace_selection as selection
@@ -1914,12 +1922,22 @@ class InstalledWord64WorkerRoutingControls(unittest.TestCase):
             private = service._selected_proof_fields()
             public = service._selected_proof_result_fields()
         self.assertEqual(private, fields)
-        self.assertEqual(public, {"target_triple": selection.TARGET, "object_format": "elf"})
-        tool = next(t for t in catalog()[0]["tools"] if t["name"] == "hia_verify")
-        schema = tool["outputSchema"]["properties"]["result"]
-        self.assertFalse(schema["additionalProperties"])
-        self.assertTrue(set(public) <= set(schema["properties"]))
-        self.assertNotIn("word64_workspace_profile", schema["properties"])
+        self.assertEqual(public, fields)
+        for name in ("hia_verify", "hia_emit"):
+            tool = next(t for t in catalog()[0]["tools"] if t["name"] == name)
+            schema = tool["outputSchema"]["properties"]["result"]
+            self.assertFalse(schema["additionalProperties"])
+            self.assertTrue(set(public) <= set(schema["properties"]))
+            self.assertEqual(schema["properties"]["word64_workspace_profile"], {"const": selection.PROFILE})
+            self.assertEqual(len(schema["allOf"]), 1)
+            branch = schema["allOf"][0]
+            self.assertEqual(branch["if"], {"required": ["word64_workspace_profile"]})
+            self.assertEqual(branch["then"]["required"],
+                             ["word64_workspace_profile", "target_triple", "object_format"])
+            self.assertEqual(branch["then"]["properties"]["target_triple"], {"const": selection.TARGET})
+            self.assertEqual(branch["then"]["properties"]["object_format"], {"const": "elf"})
+            self.assertNotIn("word64_workspace_profile", branch["else"]["properties"])
+            self.assertNotIn("word64_workspace_profile", tool["inputSchema"]["properties"])
 
     def test_compile_only_selection_rejects_target_and_direct_emitter_paths(self):
         from hepta.hia_agent_service import HIAAgentService
@@ -2169,7 +2187,8 @@ class InstalledWord64RetainedChunkControls(unittest.TestCase):
         self.assertFalse(example["generated_target_execution"])
         service = types.SimpleNamespace(identities={}, catalog_sha256="a" * 64)
         with patch.object(self.agent, "check_current", return_value=types.SimpleNamespace(
-                description=lambda: {"codegen_backend": "inert"})):
+                description=lambda: {"codegen_backend": "inert",
+                                     "assembly_workspace_frontend": {"fixture": "source-only"}})):
             backend = self.agent.profile_bodies(service)["backend"]
         self.assertEqual(backend["retained_originals"], limits)
         self.assertEqual(backend["workspace_modules"], 64)

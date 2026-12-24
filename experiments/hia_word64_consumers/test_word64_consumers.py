@@ -78,18 +78,41 @@ class Word64Sources(unittest.TestCase):
         self.assertIs(metadata["default_profile_changed"], False)
         self.assertIs(metadata["original_capacities_and_owner_budgets_changed"], False)
 
-    def test_shared_pipeline_retains_original_guards_calls_and_framing_limits(self):
+    def _assert_shared_pipeline_contract(self, original, shared):
         import ast
-        original = ast.parse((ROOT / "experiments/hia_compiler_owners_modular/bool_pipeline.py").read_text())
-        shared = ast.parse((ROOT / "hepta/hia_word64_workspace_pipeline.py").read_text())
         def executable(node):
             node = copy.deepcopy(node)
             if node.body and isinstance(node.body[0], ast.Expr) and isinstance(node.body[0].value, ast.Constant) and type(node.body[0].value.value) is str:
                 node.body.pop(0)
             return ast.dump(node)
         for name in ("CompilationRefused", "save", "expected_packet", "_compile_with_owner_factory"):
-            old = next(n for n in original.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and n.name == name)
-            new = next(n for n in shared.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and n.name == name)
+            old_nodes = [n for n in original.body
+                         if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and n.name == name]
+            new_nodes = [n for n in shared.body
+                         if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and n.name == name]
+            self.assertEqual(len(old_nodes), 1, name)
+            self.assertEqual(len(new_nodes), 1, name)
+            old, new = old_nodes[0], new_nodes[0]
+            if name == "_compile_with_owner_factory":
+                # Extend only the copied original expectation. Never delete or
+                # normalize a guard, argument or call from the shared function.
+                old = copy.deepcopy(old)
+                self.assertIsInstance(old, ast.FunctionDef)
+                self.assertEqual(old.args.kwonlyargs, [])
+                self.assertEqual(old.args.kw_defaults, [])
+                self.assertIsNone(old.args.kwarg)
+                old.args.kwonlyargs.append(ast.arg(arg="expected_canonical_core"))
+                old.args.kw_defaults.append(ast.Constant(value=None))
+                anchor = ast.parse('save(folder / "workspace-binding.json", plan.binding_json)').body[0]
+                positions = [index for index, node in enumerate(old.body)
+                             if ast.dump(node) == ast.dump(anchor)]
+                self.assertEqual(len(positions), 1, "unique original workspace-binding save required")
+                binding_guard = ast.parse(
+                    "if expected_canonical_core is not None:\n"
+                    "    if type(expected_canonical_core) is not bytes or plan.canonical_core != expected_canonical_core:\n"
+                    '        raise CompilationRefused("issued_core_binding", "fresh graph Core differs from the issued exact Core")\n'
+                ).body
+                old.body[positions[0] + 1:positions[0] + 1] = binding_guard
             self.assertEqual(executable(old), executable(new), name)
         self.assertEqual([ast.dump(n) for n in shared.body if isinstance(n, ast.Assign)],
                          [ast.dump(n) for n in original.body if isinstance(n, ast.Assign)])
@@ -98,6 +121,124 @@ class Word64Sources(unittest.TestCase):
                 self.assertFalse((node.module or "").startswith(("experiments", "tools", "tests")))
             elif isinstance(node, ast.Import):
                 self.assertTrue(all(not alias.name.startswith(("experiments", "tools", "tests")) for alias in node.names))
+
+    def test_shared_pipeline_retains_original_guards_calls_and_framing_limits(self):
+        import ast
+        original = ast.parse((ROOT / "experiments/hia_compiler_owners_modular/bool_pipeline.py").read_text())
+        shared = ast.parse((ROOT / "hepta/hia_word64_workspace_pipeline.py").read_text())
+        self._assert_shared_pipeline_contract(original, shared)
+
+    def test_shared_pipeline_binding_and_legacy_guards_reject_mutation(self):
+        import ast
+        original = ast.parse((ROOT / "experiments/hia_compiler_owners_modular/bool_pipeline.py").read_text())
+        source = (ROOT / "hepta/hia_word64_workspace_pipeline.py").read_text()
+        shared = ast.parse(source)
+        original_dump, shared_dump = ast.dump(original), ast.dump(shared)
+        self._assert_shared_pipeline_contract(original, shared)
+        self.assertEqual(ast.dump(original), original_dump)
+        self.assertEqual(ast.dump(shared), shared_dump)
+        marker = "\ndef _compile_with_owner_factory("
+        self.assertEqual(source.count(marker), 1)
+        start = source.index(marker)
+        prefix, compilation = source[:start], source[start:]
+
+        def replaced(before, after):
+            self.assertEqual(compilation.count(before), 1, before)
+            self.assertNotEqual(before, after)
+            return prefix + compilation.replace(before, after, 1)
+
+        mutations = {
+            "missing-issued-binding": replaced(
+                "    if expected_canonical_core is not None:\n        if type(expected_canonical_core) is not bytes or plan.canonical_core != expected_canonical_core:\n            raise CompilationRefused(\"issued_core_binding\", \"fresh graph Core differs from the issued exact Core\")\n",
+                ""),
+            "false-issued-binding": replaced(
+                "    if expected_canonical_core is not None:\n",
+                "    if False:\n"),
+            "truthy-instead-of-explicit-None": replaced(
+                "    if expected_canonical_core is not None:\n",
+                "    if expected_canonical_core:\n"),
+            "accept-bytearray-instead-of-bytes": replaced(
+                "type(expected_canonical_core) is not bytes",
+                "type(expected_canonical_core) is not bytearray"),
+            "accept-bytes-subclasses": replaced(
+                "type(expected_canonical_core) is not bytes",
+                "not isinstance(expected_canonical_core, bytes)"),
+            "compare-only-Core-length": replaced(
+                "plan.canonical_core != expected_canonical_core",
+                "len(plan.canonical_core) != len(expected_canonical_core)"),
+            "reverse-Core-comparison": replaced(
+                "plan.canonical_core != expected_canonical_core",
+                "plan.canonical_core == expected_canonical_core"),
+            "weaken-type-or-Core-to-and": replaced(
+                "type(expected_canonical_core) is not bytes or plan.canonical_core != expected_canonical_core",
+                "type(expected_canonical_core) is not bytes and plan.canonical_core != expected_canonical_core"),
+            "change-issued-refusal-phase": replaced(
+                "CompilationRefused(\"issued_core_binding\", \"fresh graph Core differs from the issued exact Core\")",
+                "CompilationRefused(\"whole_core\", \"fresh graph Core differs from the issued exact Core\")"),
+            "change-default-to-bytes": replaced(
+                "expected_canonical_core=None",
+                "expected_canonical_core=b''"),
+            "change-default-to-bool": replaced(
+                "expected_canonical_core=None",
+                "expected_canonical_core=False"),
+            "allow-positional-binding": replaced(
+                "owner_factory, *, expected_canonical_core=None",
+                "owner_factory, expected_canonical_core=None"),
+            "extra-escape-branch": replaced(
+                "    if expected_canonical_core is not None:\n        if type(expected_canonical_core) is not bytes or plan.canonical_core != expected_canonical_core:\n            raise CompilationRefused(\"issued_core_binding\", \"fresh graph Core differs from the issued exact Core\")\n",
+                "    if expected_canonical_core is not None:\n        if type(expected_canonical_core) is not bytes or plan.canonical_core != expected_canonical_core:\n            raise CompilationRefused(\"issued_core_binding\", \"fresh graph Core differs from the issued exact Core\")\n    else:\n        return {}\n"),
+            "extra-escape-argument": replaced(
+                "expected_canonical_core=None):",
+                "expected_canonical_core=None, escape=False):"),
+            "remove-selected-owner-guard": replaced(
+                "    if set(native) != {\"graph\", \"frontend\", \"object\", \"linker\"}:\n        raise ValueError(\"four distinct selected owners required\")\n",
+                ""),
+            "allow-incomplete-owner-set": replaced(
+                "if set(native) != {\"graph\", \"frontend\", \"object\", \"linker\"}:",
+                "if not set(native) <= {\"graph\", \"frontend\", \"object\", \"linker\"}:"),
+            "remove-graph-error-guard": replaced(
+                "    if status in ERRORS:\n        raise CompilationRefused(\"native_graph\", ERRORS[status], status)\n",
+                ""),
+            "remove-graph-extent-guard": replaced(
+                "    if status != result_size:\n        raise RuntimeError(\"native graph returned a different full-width extent\")\n",
+                ""),
+            "reverse-graph-extent-guard": replaced(
+                "    if status != result_size:\n",
+                "    if status == result_size:\n"),
+            "remove-frontend-capacity-guard": replaced(
+                "        if not 64 <= status <= LIMIT:\n            raise RuntimeError(\"native frontend returned a different full-width frame extent\")\n",
+                ""),
+            "remove-object-tail-and-capacity-guard": replaced(
+                "        if not 64 <= status <= LIMIT or out[status:] != b\"\\xa5\" * (LIMIT - status):\n            raise RuntimeError(\"object result extent or untouched output tail differs\")\n",
+                ""),
+            "remove-linker-input-capacity-guard": replaced(
+                "    if len(frame) > LINK_LIMIT:\n        raise CompilationRefused(\"linker_input\", \"original 8 MiB link input capacity exceeded\")\n",
+                ""),
+            "bypass-whole-Core-admission": replaced(
+                "        plan = bind_graph_result(captured, graph_result)\n",
+                "        plan = captured\n"),
+        }
+        # Moving the binding after module object production must fail even
+        # when its exact condition and refusal body are otherwise unchanged.
+        binding_guard = "    if expected_canonical_core is not None:\n        if type(expected_canonical_core) is not bytes or plan.canonical_core != expected_canonical_core:\n            raise CompilationRefused(\"issued_core_binding\", \"fresh graph Core differs from the issued exact Core\")\n"
+        late = replaced(binding_guard, "")
+        after_objects = "    objects = tuple(objects)\n"
+        self.assertEqual(late.count(after_objects), 1)
+        mutations["issued-binding-after-native-module-compilation"] = late.replace(
+            after_objects, after_objects + binding_guard, 1)
+        limit = "LIMIT = 1 << 20\n"
+        self.assertEqual(source.count(limit), 1)
+        mutations["changed-original-framing-limit"] = source.replace(limit, "LIMIT = 2 << 20\n", 1)
+        mutations["forbidden-owner-import"] = source + "\nimport tools\n"
+        for label, invalid in mutations.items():
+            with self.subTest(case=label):
+                # A syntax error is not accepted as the contract rejection.
+                invalid_tree = ast.parse(invalid)
+                invalid_dump = ast.dump(invalid_tree)
+                with self.assertRaises(AssertionError):
+                    self._assert_shared_pipeline_contract(original, invalid_tree)
+                self.assertEqual(ast.dump(original), original_dump)
+                self.assertEqual(ast.dump(invalid_tree), invalid_dump)
 
     @classmethod
     def setUpClass(cls):

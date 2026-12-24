@@ -260,6 +260,188 @@ def shape(raw):
             'blocks': len(blocks), 'operations': sum(len(block['ops']) for block in blocks)}
 
 
+
+# Complete source-generation observations are separate from the 64-role
+# qualification. These six authors still perform their original Core checks
+# and canonical assembly round trips; this action grants no installed pair.
+SCHEMA_AUTHORED_OUTPUTS = (
+    'examples/hia_bootstrap/agent_schema.hepta',
+    'examples/hia_bootstrap/agent_response_schema.hepta',
+    'examples/hia_bootstrap/agent_verify_response_schema.hepta',
+    'examples/hia_bootstrap/agent_payload_schema.hepta',
+    'examples/hia_bootstrap/agent_plan_schema.hepta',
+    'examples/hia_bootstrap/mcp_input_diagnostic.hepta',
+)
+SCHEMA_BUILD_ONLY_OUTPUTS = frozenset((
+    'examples/hia_bootstrap/agent_payload_schema.hepta',
+    'examples/hia_bootstrap/agent_plan_schema.hepta',
+))
+SCHEMA_SOURCE_BYTES = 1 << 20
+SCHEMA_AUTHOR_METADATA = (
+    'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json',
+    'docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json',
+)
+SCHEMA_METADATA_BYTES = 1 << 20
+
+
+def schema_authored_sources(catalog_raw):
+    """Invoke the complete original authors, including their checked renderer."""
+    from hepta.hia_agent_assembly import render_assembly
+    from tools import generate_hia_agent_schema as schema
+    from tools import generate_hia_mcp_input_diagnostic as diagnostic
+
+    for path, profile in zip(SCHEMA_AUTHORED_OUTPUTS[:5],
+                             ('input', 'response', 'verify', 'payload', 'plan'), strict=True):
+        yield path, render_assembly(schema.document(catalog_raw, profile=profile)).encode('utf-8')
+    yield SCHEMA_AUTHORED_OUTPUTS[5], render_assembly(
+        diagnostic.document(diagnostic.source_program(catalog_raw), 'mcp_input_diagnostic')
+    ).encode('utf-8')
+
+
+def retain_schema_authored_sources(output, source_items, captured, retained):
+    """Preserve every complete original before comparing any tracked source."""
+    require(type(retained) is list and not retained, 'fresh schema retention list required')
+    for expected, item in zip(SCHEMA_AUTHORED_OUTPUTS, source_items, strict=True):
+        require(type(item) is tuple and len(item) == 2 and item[0] == expected,
+                'complete schema author order or path differs')
+        name, raw = item
+        require(type(raw) is bytes and 0 < len(raw) <= SCHEMA_SOURCE_BYTES,
+                'complete schema source exceeds the original assembly source bound')
+        target = output / 'generated' / relative_path(name)
+        target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with target.open('xb') as stream:
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+        target.chmod(0o600)
+        require(read_regular(target, mode=0o600, limit=SCHEMA_SOURCE_BYTES) == raw,
+                'retained complete schema source differs')
+        retained.append({'path': name, **pin(raw)})
+    # No comparison or first-difference exception is allowed above this point.
+    comparisons, differences = [], []
+    for item in retained:
+        name = item['path']
+        if name in captured:
+            original_raw = captured[name]
+            generated_raw = read_regular(output / 'generated' / name,
+                                         mode=0o600, limit=SCHEMA_SOURCE_BYTES)
+            require(pin(generated_raw) == {key: item[key] for key in ('bytes', 'sha256')},
+                    'retained schema source changed before exact comparison')
+            original = pin(original_raw)
+            same = original_raw == generated_raw
+            comparisons.append({'path': name, 'tracked': True, 'original': original,
+                                'generated': {key: item[key] for key in ('bytes', 'sha256')},
+                                'equal': same})
+            if not same:
+                differences.append(name)
+        else:
+            require(name in SCHEMA_BUILD_ONLY_OUTPUTS,
+                    'required tracked schema source was omitted from capture')
+            comparisons.append({'path': name, 'tracked': False, 'original': None,
+                                'generated': {key: item[key] for key in ('bytes', 'sha256')},
+                                'equal': None, 'scope': 'absent build output; no old source invented'})
+    return comparisons, differences
+
+
+def retain_schema_author_metadata(output, captured, retained):
+    """Retain complete catalog/fixture originals without rewriting their claims."""
+    require(type(retained) is list and not retained, 'fresh author metadata retention list required')
+    for name in SCHEMA_AUTHOR_METADATA:
+        require(name in captured, 'original author metadata input is missing')
+        raw = captured[name]
+        require(type(raw) is bytes and 0 < len(raw) <= SCHEMA_METADATA_BYTES,
+                'complete author metadata exceeds its explicit byte bound')
+        target = output / 'author-metadata' / relative_path(name)
+        target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with target.open('xb') as stream:
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+        target.chmod(0o600)
+        require(read_regular(target, mode=0o600, limit=SCHEMA_METADATA_BYTES) == raw,
+                'retained complete author metadata differs')
+        retained.append({'path': name, **pin(raw)})
+    return retained
+
+
+def capture_schema_sources(root, output):
+    """Retain original generator output for review, without author qualification."""
+    root = Path(root).resolve(strict=True)
+    output = Path(output).resolve()
+    require(not output.is_relative_to(root), 'schema author evidence must be outside source')
+    output.mkdir(mode=0o700, parents=True, exist_ok=False)
+    started = time.monotonic()
+    report = {
+        'schema': 'hepta.hia.agent-schema-source-generation.v1',
+        'status': 'STARTED', 'generated': [], 'author_metadata': [],
+        'scope': 'Complete original source generation and exact source comparison only.',
+        'committed_source_manifest_updated': False,
+        'current_author_qualification_passed': False,
+        'installed_pair_qualified': False, 'native_execution_qualified': False,
+        'default_route_enabled': False, 'all_six_originals_retained': False,
+    }
+    try:
+        # The catalog author in this same original CI step may have updated its
+        # real output. Capture that exact current source domain as evidence.
+        # This transient manifest never replaces the committed --check-contract
+        # requirement or the later complete --output qualification.
+        manifest = build_manifest(root)
+        captured, stamps = capture(root, manifest)
+        missing = [name for name in SCHEMA_AUTHORED_OUTPUTS if name not in captured]
+        require(set(missing) <= SCHEMA_BUILD_ONLY_OUTPUTS,
+                'required tracked schema sources are not in the captured domain')
+        for name in missing:
+            require_absent(root / name)
+        retain_schema_author_metadata(output, captured, report['author_metadata'])
+        catalog_raw = captured['docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json']
+        manifest_raw = encoded(manifest)
+        (output / 'INPUT_SOURCE_MANIFEST.json').write_bytes(manifest_raw)
+        report.update(input_source_manifest=pin(manifest_raw), catalog=pin(catalog_raw),
+                      source_members=len(captured), absent_build_outputs=missing)
+        with tempfile.TemporaryDirectory(prefix='hia-agent-schema-authors-') as temporary:
+            materialized = Path(temporary)
+            for name, raw in captured.items():
+                target = materialized / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(raw)
+                target.chmod(0o644)
+            copies, copy_stamps = capture(materialized, manifest)
+            require(copies == captured, 'complete schema author source materialization differs')
+            for name in missing:
+                require_absent(materialized / name)
+            guard = CapturedAuthors(materialized, captured, ABSENT)
+            guard.install()
+            try:
+                comparisons, differences = retain_schema_authored_sources(
+                    output, schema_authored_sources(catalog_raw), captured, report['generated'])
+                report['all_six_originals_retained'] = True
+                recheck(materialized, copies, copy_stamps)
+                for name in missing:
+                    require_absent(materialized / name)
+                report['loaded_sources'] = {
+                    name: pin(captured[name]) for name in sorted(set(guard.module_paths.values()))}
+                report['opened_inputs'] = sorted(guard.opened_inputs)
+            finally:
+                guard.active = False
+                sys.meta_path.remove(guard)
+        recheck(root, captured, stamps)
+        for name in missing:
+            require_absent(root / name)
+        report.update(comparisons=comparisons, differing_tracked_sources=differences,
+                      tracked_sources_equal=not differences,
+                      all_current_sources_rechecked=True,
+                      all_materialized_inputs_rechecked=True,
+                      elapsed_seconds=time.monotonic() - started,
+                      status=('CAPTURED_MATCHING_TRACKED_SOURCES' if not differences
+                              else 'CAPTURED_DIFFERENT_TRACKED_SOURCES'))
+        (output / 'SCHEMA_GENERATION.json').write_bytes(encoded(report))
+        return report
+    except BaseException as error:
+        report.update(status='FAILED', error={'type': type(error).__name__, 'message': str(error)},
+                      elapsed_seconds=time.monotonic() - started)
+        (output / 'SCHEMA_GENERATION_FAILURE.json').write_bytes(encoded(report))
+        raise
+
 def perform_qualification(root, output):
     started = time.monotonic()
     unaliased(root / MANIFEST)
@@ -371,6 +553,7 @@ def main():
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[1])
     actions = parser.add_mutually_exclusive_group(required=True)
     actions.add_argument('--output', type=Path)
+    actions.add_argument('--capture-schema-sources', type=Path)
     actions.add_argument('--check-contract', action='store_true')
     actions.add_argument('--update-contract', action='store_true')
     args = parser.parse_args()
@@ -387,6 +570,12 @@ def main():
             target.chmod(0o644)
         print(json.dumps({'source_contract': MANIFEST, **pin(raw)}))
         return 0
+    if args.capture_schema_sources is not None:
+        result = capture_schema_sources(root, args.capture_schema_sources)
+        print(json.dumps({key: result[key] for key in (
+            'status', 'all_six_originals_retained', 'tracked_sources_equal',
+            'differing_tracked_sources', 'elapsed_seconds')}, sort_keys=True))
+        return 0 if result['tracked_sources_equal'] else 1
     result = qualify(root, args.output)
     print(json.dumps({key: result[key] for key in (
         'status', 'source_members', 'canonical_role_count', 'canonical_unique_source_count',

@@ -66,6 +66,10 @@ IMPLEMENTATION_FILES = (
     "hepta/hia_installed_word64_workspace_selection.py",
     "hepta/hia_installed_word64_workspace_bridge.py",
     "hepta/hia_installed_word64_workspace_agent.py",
+    "hepta/hia_installed_word64_assembly.py",
+    "hepta/hia_assembly_workspace_native.py",
+    "hepta/hia_assembly_core_native.py",
+    "hepta/hia_assembly_source_positions.py",
 )
 FIXED_OUTPUT_FILES = frozenset((
     "request.json", "workspace.json", "owner.json", "owner.json.request.json",
@@ -405,6 +409,10 @@ def validate_request(value):
         "workspace", "entry", "directory_identity", "parent", "boot", "interpreter",
         "controller_deadline_ns", "budgets"}
     operation_fields = {"operation", "expected_core", "controller_binding"}
+    assembly_operation = (type(value) is dict and value.get("schema") == OPERATION_SCHEMA
+                          and value.get("operation") == "assembly_graph_admit")
+    if assembly_operation:
+        operation_fields.add("assembly")
     require(type(value) is dict and set(value) == (original_fields | operation_fields
             if value.get("schema") == OPERATION_SCHEMA else original_fields),
             "closed installed invocation request required")
@@ -425,7 +433,7 @@ def validate_request(value):
             "address_space_bytes": 256 << 20, "stack_bytes": 8 << 20, "core_bytes": 0}),
             "original child or cleanup limits differ")
     if value["schema"] == OPERATION_SCHEMA:
-        require(value["operation"] in ("graph_admit", "full_compile")
+        require(value["operation"] in ("graph_admit", "assembly_graph_admit", "full_compile")
                 and type(value["controller_binding"]) is dict
                 and value["controller_binding"].get("schema") == "hepta.audit.installed-word64-controller-child.v1"
                 and value["controller_binding"].get("operation") == value["operation"]
@@ -435,7 +443,7 @@ def validate_request(value):
                          value["controller_deadline_ns"]),
                 "fresh controller operation binding differs")
         expected = value["expected_core"]
-        if value["operation"] == "graph_admit":
+        if value["operation"] in ("graph_admit", "assembly_graph_admit"):
             require(expected is None, "graph-only admission cannot borrow an issued Core")
         else:
             require(type(expected) is dict and set(expected) == {"name", "bytes", "sha256"}
@@ -443,6 +451,9 @@ def validate_request(value):
                     and integer(expected["bytes"], minimum=1, maximum=8 << 20)
                     and hash_value(expected["sha256"]),
                     "full compile requires the exact issued canonical Core")
+        if assembly_operation:
+            from .hia_installed_word64_assembly import validate_extension
+            validate_extension(value["assembly"])
     return value
 
 
@@ -462,7 +473,8 @@ class _OwnedInvocationContext:
                 and Path(folder) == self.directory.path
                 and self.pid == os.getpid() and self.thread == threading.get_ident()
                 and (role is None or type(role) is str and role in ROLES)
-                and (self.request.get("operation") != "graph_admit" or role in (None, "graph")),
+                and (self.request.get("operation") not in ("graph_admit", "assembly_graph_admit")
+                     or role in (None, "graph")),
                 "fresh owner context, process, thread, folder or fixed role differs")
         self.directory.check()
         require(time.monotonic_ns() < self.deadline_ns
@@ -480,7 +492,7 @@ class _OwnedInvocationContext:
 
     def expected_canonical_core(self):
         self.check(self.view, self.directory.path)
-        if self.request["schema"] == SCHEMA or self.request["operation"] == "graph_admit":
+        if self.request["schema"] == SCHEMA or self.request["operation"] in ("graph_admit", "assembly_graph_admit"):
             return None
         expected = self.request["expected_core"]
         raw = self.directory.capture_file(self.directory.path / expected["name"], 8 << 20).raw
@@ -583,6 +595,7 @@ def child(output, request_sha):
     directory = _Directory(Path(output), request["controller_deadline_ns"])
     context = None
     observations, events = [], []
+    assembly_progress = None
     report = {"schema": NATIVE_SCHEMA, "status": "HOLD", "request_sha256": request_sha,
               "completed_native_calls": 0, "observations": observations, "events": events,
               "target_executed": False, "ordinary_Worker_or_MCP_admission": False}
@@ -590,8 +603,16 @@ def child(output, request_sha):
         context, raw = admit_child(directory, request_sha)
         from .hia_word64_workspace_owned import _compile_in_owner, _admit_graph_in_owner
         context.check(context.view, directory.path)
-        invoke = _admit_graph_in_owner if request.get("operation") == "graph_admit" else _compile_in_owner
-        result = invoke(raw, request["entry"], context.view, directory.path,
+        assembly, semantic_raw = None, raw
+        if request.get("operation") == "assembly_graph_admit":
+            from .hia_installed_word64_assembly import represent_in_owner
+            assembly_progress = {"native_entries_started": 0, "native_entries_returned": 0,
+                                 "completed_native_calls": 0, "observations": []}
+            semantic_raw, assembly = represent_in_owner(raw, request["entry"], context.view,
+                directory.path, context, assembly_progress)
+        invoke = (_admit_graph_in_owner if request.get("operation") in
+                  ("graph_admit", "assembly_graph_admit") else _compile_in_owner)
+        result = invoke(semantic_raw, request["entry"], context.view, directory.path,
                         observations, events, context)
         context.check(context.view, directory.path)
         require(same(package_bindings(context.view._selection), request["implementation"]),
@@ -600,11 +621,17 @@ def child(output, request_sha):
             process_binding_sha256=digest(wire(context.binding)), result=result["compiled"],
             selection=result["selection"], source_unchanged=True,
             completed_native_calls=len(observations))
+        if assembly is not None:
+            from .hia_installed_word64_assembly import wrap_native_result
+            report = wrap_native_result(report, assembly)
         directory.write("native-result.json", wire(report))
         return 0
     except BaseException as error:
-        report.update(error={"type": type(error).__name__, "message": str(error)[:4096]},
+        report.update(status="HOLD", error={"type": type(error).__name__, "message": str(error)[:4096]},
                       completed_native_calls=len(observations))
+        if assembly_progress is not None:
+            report["assembly_progress"] = assembly_progress
+            report["completed_native_calls"] += assembly_progress["completed_native_calls"]
         if not (directory.path / "native-result.json").exists():
             directory.write("native-result.json", wire(report))
         return 1
@@ -716,17 +743,24 @@ def closed_output_names(module_count, call_count):
 
 
 def operation_output_names(request, module_count, call_count):
-    if request.get("operation") != "graph_admit":
+    if request.get("operation") not in ("graph_admit", "assembly_graph_admit"):
         names = set(closed_output_names(module_count, call_count))
         if request["schema"] == OPERATION_SCHEMA:
             names.add("expected-core.json")
         return frozenset(names)
+    assembly_count = request["assembly"]["module_count"] if request.get("operation") == "assembly_graph_admit" else 0
     require(integer(module_count, minimum=1, maximum=64)
-            and type(call_count) is int and call_count == 1, "one independent graph call required")
+            and type(call_count) is int and call_count == 1 + assembly_count
+            and (assembly_count == 0 or module_count == assembly_count),
+            "one independent graph call and every declared assembly module required")
     names = set(FIXED_OUTPUT_FILES) - {
         "linker.input.bin", "compiled.linked", "compiled.elf", "compiled.abi"}
     names.update("call-000" + suffix for suffix in (".input.bin", ".request.json", ".observation.json"))
     names.update("owned-workspace-000-" + role + ".bin" for role in ("output", "workspace"))
+    if assembly_count:
+        from .hia_installed_word64_assembly import output_names
+        names.update(output_names(assembly_count))
+    require(len(names) <= MAX_OUTPUT_FILES, "original finite output names exceed their bound")
     return frozenset(names)
 
 
@@ -756,6 +790,13 @@ def original_initials(role, source, public):
 def reconcile_current(directory, native, binding, process, exit_ns, request, workspace, *, admission_present=False):
     from . import hia_word64_workspace_transport as transport
     from .hia_word64_workspace_products import reconcile_mutable_files, reconcile_compiled_result, reconcile_graph_result
+    assembly_calls, semantic_workspace = 0, workspace
+    if request.get("operation") == "assembly_graph_admit":
+        from .hia_installed_word64_assembly import reconcile_representation
+        represented = reconcile_representation(directory, request, native, binding, process, exit_ns,
+            workspace, expected_producer=request["assembly"]["producer"])
+        native, semantic_workspace = represented["compiler"], represented["workspace"]
+        assembly_calls = represented["assembly_calls"]
     require(type(native) is dict and native.get("schema") == NATIVE_SCHEMA
             and native.get("status") == "RETURNED_AWAITING_PARENT_ADMISSION"
             and native.get("request_sha256") == digest(wire(request))
@@ -768,14 +809,14 @@ def reconcile_current(directory, native, binding, process, exit_ns, request, wor
             and len(native["observations"]) == native["completed_native_calls"]
             and type(native.get("result")) is dict, "complete original child native result required")
     result = native["result"]
-    graph_only = request.get("operation") == "graph_admit"
+    graph_only = request.get("operation") in ("graph_admit", "assembly_graph_admit")
     modules = result.get("modules") if not graph_only else []
     require(type(modules) is list and (graph_only or 1 <= len(modules) <= 64),
             "closed actual module inventory required")
     module_count = result.get("module_count") if graph_only else len(modules)
     count = len(native["observations"])
     require(type(admission_present) is bool
-            and directory.names() == (operation_output_names(request, module_count, count)
+            and directory.names() == (operation_output_names(request, module_count, count + assembly_calls)
                                      | ({"admission.json"} if admission_present else set())),
             "owned file inventory differs")
     require(integer(result.get("started_ns")) and integer(result.get("completed_ns"))
@@ -825,7 +866,7 @@ def reconcile_current(directory, native, binding, process, exit_ns, request, wor
             "not all actual guarded output/workspace files were reconciled")
     if graph_only:
         require(reconcile_graph_result(directory.path, native, CurrentCaptures,
-                                       request["entry"], workspace) == count,
+                                       request["entry"], semantic_workspace) == count,
                 "actual graph-only Core product lineage is incomplete")
     else:
         require(reconcile_compiled_result(directory.path, native, CurrentCaptures, transport,
@@ -837,7 +878,7 @@ def reconcile_current(directory, native, binding, process, exit_ns, request, wor
             actual = directory.capture_file(directory.path / "complete-core.json", 8 << 20).raw
             require(len(original) == expected["bytes"] and digest(original) == expected["sha256"]
                     and actual == original, "full compile differs from exact issued Core original")
-    return count
+    return count + assembly_calls
 
 
 def compile_in_owned_process(selection, workspace, entry, output, *, deadline_ns,
@@ -858,7 +899,7 @@ def compile_in_owned_process(selection, workspace, entry, output, *, deadline_ns
             and 0 < len(workspace) <= 8 << 20 and type(entry) is str
             and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,63}", entry), "explicit original installed workspace required")
     original_scope_inactive()
-    require(_operation in ("graph_admit", "full_compile"), "closed installed operation required")
+    require(_operation in ("graph_admit", "assembly_graph_admit", "full_compile"), "closed installed operation required")
     operation_request = controller_context is not None
     if operation_request:
         from .hia_installed_word64_workspace_bridge import _ControllerInvocationContext
@@ -869,7 +910,7 @@ def compile_in_owned_process(selection, workspace, entry, output, *, deadline_ns
                 and controller_context.deadline_ns == deadline_ns
                 and controller_context.selection.original is selection,
                 "controller operation, deadline or original M3 selection differs")
-        require((_operation == "graph_admit" and expected_canonical_core is None)
+        require((_operation in ("graph_admit", "assembly_graph_admit") and expected_canonical_core is None)
                 or (_operation == "full_compile" and type(expected_canonical_core) is bytes
                     and 0 < len(expected_canonical_core) <= 8 << 20),
                 "original issued Core bytes required for full compilation")
@@ -908,6 +949,9 @@ def compile_in_owned_process(selection, workspace, entry, output, *, deadline_ns
                     "name": "expected-core.json", "bytes": len(expected_canonical_core),
                     "sha256": digest(expected_canonical_core)}),
                 controller_binding=controller_context.binding)
+        if _operation == "assembly_graph_admit":
+            from .hia_installed_word64_assembly import request_extension
+            request["assembly"] = request_extension(selection, workspace, entry)
         validate_request(request)
         raw = wire(request)
         require(len(raw) <= MAX_REQUEST_BYTES, "closed invocation request exceeds its original bound")
@@ -953,13 +997,13 @@ def compile_in_owned_process(selection, workspace, entry, output, *, deadline_ns
                 and same(interpreter_binding(), executable) and same(process_identity(os.getpid()), parent),
                 "installed selection or parent changed during owned compilation")
         directory.recheck()
-        module_count = (native["result"]["module_count"] if _operation == "graph_admit"
+        module_count = (native["result"]["module_count"] if _operation in ("graph_admit", "assembly_graph_admit")
                         else len(native["result"]["modules"]))
         require(directory.names() == operation_output_names(request, module_count, calls),
                 "output inventory changed after complete admission")
         if operation_request:
             controller_context.check()
-        admission.update(status=("OWNED_GRAPH_CORE_ADMITTED_UNEXECUTED" if _operation == "graph_admit"
+        admission.update(status=("OWNED_GRAPH_CORE_ADMITTED_UNEXECUTED" if _operation in ("graph_admit", "assembly_graph_admit")
                                  else "OWNED_WORKSPACE_COMPILED_UNEXECUTED"),
             installed_selection_sha256=digest(wire(selected)),
             process_binding_sha256=digest(binding_capture.raw), native_sha256=digest(native_capture.raw),
@@ -983,7 +1027,7 @@ def compile_in_owned_process(selection, workspace, entry, output, *, deadline_ns
 def review_completed_operation(selection, folder, *, deadline_ns, controller_binding,
                                workspace, expected_core, operation):
     """Recheck all actual native originals after the outer controller also reaped."""
-    require(type(selection) is InstalledM3Selection and operation in ("graph_admit", "full_compile"),
+    require(type(selection) is InstalledM3Selection and operation in ("graph_admit", "assembly_graph_admit", "full_compile"),
             "explicit installed completed operation required")
     directory = _Directory(Path(folder), deadline_ns)
     try:
@@ -999,6 +1043,10 @@ def review_completed_operation(selection, folder, *, deadline_ns, controller_bin
                 and request["workspace"]["bytes"] == len(workspace)
                 and request["workspace"]["sha256"] == digest(workspace),
                 "completed inner operation differs from the outer issued invocation")
+        if operation == "assembly_graph_admit":
+            from .hia_installed_word64_assembly import request_extension
+            require(same(request["assembly"], request_extension(selection, workspace, request["entry"])),
+                    "completed assembly input or original installed frontend changed")
         if operation == "full_compile":
             expected = request["expected_core"]
             require(type(expected_core) is bytes
@@ -1010,7 +1058,7 @@ def review_completed_operation(selection, folder, *, deadline_ns, controller_bin
         admission_raw = directory.capture_file(directory.path / "admission.json", MAX_REQUEST_BYTES).raw
         admission = decode(admission_raw)
         require(type(admission) is dict and admission.get("schema") == ADMISSION_SCHEMA
-                and admission.get("status") == ("OWNED_GRAPH_CORE_ADMITTED_UNEXECUTED" if operation == "graph_admit"
+                and admission.get("status") == ("OWNED_GRAPH_CORE_ADMITTED_UNEXECUTED" if operation in ("graph_admit", "assembly_graph_admit")
                                                else "OWNED_WORKSPACE_COMPILED_UNEXECUTED")
                 and admission.get("actual_terminal_and_ECHILD_verified") is True
                 and admission.get("target_execution_authority") is False
@@ -1059,6 +1107,11 @@ def review_completed_operation(selection, folder, *, deadline_ns, controller_bin
 def admit_graph_in_owned_process(selection, workspace, entry, output, *, deadline_ns, controller_context):
     return compile_in_owned_process(selection, workspace, entry, output, deadline_ns=deadline_ns,
         controller_context=controller_context, _operation="graph_admit")
+
+
+def admit_assembly_in_owned_process(selection, workspace, entry, output, *, deadline_ns, controller_context):
+    return compile_in_owned_process(selection, workspace, entry, output, deadline_ns=deadline_ns,
+        controller_context=controller_context, _operation="assembly_graph_admit")
 
 
 def main(argv=None):

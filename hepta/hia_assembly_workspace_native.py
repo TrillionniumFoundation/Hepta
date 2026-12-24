@@ -150,7 +150,7 @@ def _input(item):
 
 
 def represent_assembly_workspace(modules, *, entry_module, entry, target,
-                                 frontend, expected_producer):
+                                 frontend, expected_producer, _owned=None):
     """Return representation and original records; semantic admission is pending.
 
     Callers provide an already installed, explicitly admitted native frontend
@@ -172,6 +172,12 @@ def represent_assembly_workspace(modules, *, entry_module, entry, target,
         _require(type(frontend) is NativeAssemblyCoreFrontend,
                  "one exact already admitted native assembly frontend required",
                  "E_HIA_ASSEMBLY_WORKSPACE_PRODUCER")
+        if _owned is not None:
+            from .hia_installed_word64_assembly import OwnedAssemblyInvocation
+            _require(type(_owned) is OwnedAssemblyInvocation,
+                     "the exact live installed assembly owner is required",
+                     "E_HIA_ASSEMBLY_WORKSPACE_PRODUCER")
+            _owned.check(frontend)
         _require(type(target) is str and target == TARGET,
                  "only the current Linux x86-64 Word64 target is representable",
                  "E_HIA_ASSEMBLY_WORKSPACE_TARGET")
@@ -210,7 +216,10 @@ def represent_assembly_workspace(modules, *, entry_module, entry, target,
             _require(before == expected, "producer identity changed before representation",
                      "E_HIA_ASSEMBLY_WORKSPACE_PRODUCER")
             captures.append(ModuleRepresentationCapture(item, before))
-            returned = NativeAssemblyCoreFrontend.render_with_positions(frontend, item.source)
+            if _owned is None:
+                returned = NativeAssemblyCoreFrontend.render_with_positions(frontend, item.source)
+            else:
+                returned = _owned.render_with_positions(frontend, item.source)
             _require(type(returned) is tuple and len(returned) == 2
                      and all(type(raw) is bytes for raw in returned),
                      "native representation must return exact Core/position bytes")

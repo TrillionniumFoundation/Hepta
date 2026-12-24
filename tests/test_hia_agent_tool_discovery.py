@@ -346,6 +346,7 @@ class ToolDiscoveryTests(unittest.TestCase):
         self.assertFalse(description["current_worker"]["selected_word64_consumer"])
         self.assertEqual(description["current_worker"]["backend_profile"], client.profiles["backend"])
         self.assertFalse(description["current_worker"]["direct_v2_input_to_word64_worker"])
+        self.assertIsNone(description["current_worker"]["ordinary_MCP_workspace_import"])
         self.assertTrue(description["continuation"]["requires_explicit_installed_word64_consumer"])
         self.assertEqual(description["continuation"]["required_original_tools"],
                          ["hia_candidate", "hia_verify", "hia_emit"])
@@ -370,8 +371,10 @@ class ToolDiscoveryTests(unittest.TestCase):
         operation = getattr(implementation, api["callable"])
         self.assertTrue(callable(operation))
         signature = inspect.signature(operation)
-        self.assertEqual(list(signature.parameters),
+        self.assertEqual([name for name in signature.parameters if name != "_owned"],
                          ["modules", *api["required_keyword_arguments"]])
+        self.assertEqual(signature.parameters["_owned"].kind, inspect.Parameter.KEYWORD_ONLY)
+        self.assertIsNone(signature.parameters["_owned"].default)
         for name in api["required_keyword_arguments"]:
             self.assertEqual(signature.parameters[name].kind, inspect.Parameter.KEYWORD_ONLY)
             self.assertIs(signature.parameters[name].default, inspect.Parameter.empty)

@@ -6,19 +6,21 @@ Source reference: Hepta [`2627fc7363d2bb2da1a1307b8bf2af4e25e4f192`](https://git
 
 ## 1. Discover the selected domain
 
-The ordinary twelve-tool MCP catalog is unchanged. The selected profile determines the accepted source, ABI, code generation and evidence domain.
+The twelve existing MCP tool names remain. The assembly-envelope successor adds one explicit import-format enum and updates the paired catalog identity; a retained older catalog does not gain that format. The selected profile determines the accepted source, ABI, code generation and evidence domain.
 
 | Item | This explicit profile |
 | --- | --- |
 | Runtime selection | `hia_worker.selfhost_module_profile = installed-module-m3-word64-workspace-elf-v1` |
-| Source format | `core-workspace-json.v1` |
-| Workspace schema | `hepta.hia.core-workspace.v1` |
+| Source formats | `core-workspace-json.v1`; the separately qualified successor also admits `hia-asm-workspace.v1` |
+| Core workspace schema | `hepta.hia.core-workspace.v1` |
+| Assembly envelope schema | `hepta.hia.assembly-workspace-source.v1`, when explicitly advertised |
 | Module Core schemas | `hepta.hia.program.v8`, `hepta.hia.program.v9` |
 | Target | `x86_64-unknown-linux-gnu` |
 | Public entry | `readbuf, mutbuf, mutbuf -> u32`, effects `read`, `write`, `trap` |
 | Native owner ABI | Original descriptor's classic six C arguments |
 | Output | Canonical linked ELF, `output_kind = executable` |
 | Verification | `core_admission` for the exact issued whole Core |
+| Public verification / emission identity | `word64_workspace_profile = installed-module-m3-word64-workspace-elf-v1`, `target_triple = x86_64-unknown-linux-gnu`, `object_format = elf`; these are server-issued result fields, not tool input selectors |
 | Machine plans | Unavailable in this profile |
 | Generated target execution | Unavailable in this profile |
 | Evaluate / adopt / rollback / slot invocation | Unavailable in this profile |
@@ -119,7 +121,10 @@ require(
 require(
     validation["supported_claims"] == ["core_admission"]
     and validation["supported_subjects"] == ["core"]
-    and capabilities["frontend"]["source_formats"] == ["core-workspace-json.v1"]
+    and capabilities["frontend"]["source_formats"] in (
+        ["core-workspace-json.v1"],
+        ["core-workspace-json.v1", "hia-asm-workspace.v1"],
+    )
     and capabilities["execution"]["selected_profile_permits_target_execution"] is False,
     "Selected admission or execution domain differs",
 )
@@ -173,6 +178,7 @@ require(
     and verified["checks"][0]["status"] == "proved"
     and verified["target_triple"] == "x86_64-unknown-linux-gnu"
     and verified["object_format"] == "elf"
+    and verified["word64_workspace_profile"] == profile
     and verified["adopted"] is False,
     "Original Core-admission result differs",
 )
@@ -188,6 +194,9 @@ emitted = session.emit(
 require(
     emitted["codegen_backend"] == "hia-native-installed-m3-word64-workspace"
     and emitted["linker_used"] is True
+    and emitted["word64_workspace_profile"] == profile
+    and emitted["target_triple"] == "x86_64-unknown-linux-gnu"
+    and emitted["object_format"] == "elf"
     and emitted["llvm_codegen_used"] is False
     and emitted["external_assembler_used"] is False
     and emitted["native_execution_observed"] is False
@@ -490,7 +499,7 @@ Use this complete document as `workspace_text`, or read the current installation
 }
 ```
 
-## 5. Native calls and retained evidence
+## 5. Core-input native calls and retained evidence
 
 | Completed public call for this two-module example | Native calls expected by the existing qualifier | Remaining semantic check |
 | --- | --- | --- |
@@ -516,11 +525,11 @@ Preserve failed and rejected attempts alongside successful ones. The 64 MiB oper
 
 HIA already has native v2 frontend implementations. The default public assembly frontend is hosted; an explicitly pinned native assembly Core frontend accepts `hia-asm.v1` and `hia-asm.v2`, returns Core with native position records, and then uses independent whole-program Core admission. A separate source-built native stdio route performs bounded v2-to-v1 expansion followed by the primitive v8/v9 native compiler without a Python runtime. See [`HIA_ASSEMBLY_CORE_NATIVE.md`](HIA_ASSEMBLY_CORE_NATIVE.md), [`HIA_AGENT_STDIO_NATIVE.md`](HIA_AGENT_STDIO_NATIVE.md), and [`HIA_AGENT_ASSEMBLY.md`](HIA_AGENT_ASSEMBLY.md).
 
-This installed Word64 profile advertises `core-workspace-json.v1` only. Its native module frontend consumes Core and its declared compiler wire; selecting it does not also select a textual v2 parser. The native helper selection is excluded from this installed profile.
+The original installed route consumes `core-workspace-json.v1`. The ordinary-MCP assembly successor described in section 10 additionally accepts a closed `hia-asm-workspace.v1` envelope. It uses the assembly-core component already bound by the original installed M3 payload, inside the same fresh bounded child as graph admission. Every module produces original Core and position bytes before the original graph resolves imports and the hosted verifier admits the whole Core. The public entry ABI and target remain unchanged.
 
-The separate P1 source candidate described in section 9 adds an explicit upstream Python representation API using the existing native assembly Core frontend. It translates explicit v1/v2 modules, retains original source and position records, attaches explicit module imports/exports, and returns the existing workspace format for later graph and whole-Core admission. That source candidate is separate from the installed source pair described above. Its tests and native controls are prepared in source; this guide does not claim they have run or that the candidate is installed or qualified.
+The Word64 Worker still has an empty ambient native-helper selection. The source artifact cannot choose a manifest, image, owner, target or budget. The frontend's manifest, source and image hashes come from the actual selected installation and are retained with both the original envelope and the separate derived workspace. The single 20-second native-stage and 3-second cleanup bounds cover the complete module sequence and graph call; they are not restarted for each module.
 
-The adapter must not use `assemble_program()` independently on each unresolved module: that public function immediately performs whole-program verification, before workspace imports have been resolved. It must not infer imports, insert unchecked import stubs, grant `VerifiedProgram` authority to representation conversion, or enable an ambient helper inside the installed Word64 owner. An integrated native frontend stage needs its own image/ABI binding, original process receipts, capture budget and independent qualification.
+The upstream Python API in section 9 remains available as a separate authoring interface. Its representation result alone is not a graph, Core or native-process admission. The integrated MCP route retains full guarded output and scratch backings for every actual frontend call, applies the original 64 MiB aggregate capture limit, and independently rechecks the source-to-derived-workspace relation on candidate replay, verification and emission. Neither route uses hosted assembly expansion as a fallback. This document describes prepared source; acceptance still requires the new source pair's original complete qualifier.
 
 ## 7. Acceptance and recovery
 
@@ -550,11 +559,11 @@ For an interrupted tool or process, retain the exact original operation identity
 
 ## 9. Explicit upstream native text representation API (separate P1 candidate)
 
-This section is the proposed calling contract for the separately reviewed source candidate. The existing P0 installation does not gain this API merely by reading the guide. Apply and qualify the reviewed sources before using it in an installation. The candidate adds no MCP tool, CLI command, public tool-schema field or automatic selection. At this stage its entry is the explicit Python API:
+This section describes the separate upstream representation API. An installation must contain and qualify its reviewed sources before use. The API adds no tool or automatic selection; the ordinary-MCP envelope route is specified separately in section 10. The explicit Python entry remains:
 
 `hepta.hia_assembly_workspace_native.represent_assembly_workspace`
 
-Ordinary Agents still submit `core-workspace-json.v1` to the existing Word64 tool flow. The independent upstream authoring operation produces those bytes first. The discovery increment publishes `assembly_workspace_authoring` and `installed_word64_workspace_guide` as ordinary issued resources. Read the manifest through `hia_describe` and follow their exact references with paged `hia_read`; the `language`, `backend` and `examples` sections also return both references. The descriptor names the callable and input records, lists the independently supplied producer pins, and states whether this Worker is an explicitly selected Word64 consumer. Reading it does not select or install a frontend.
+An Agent using this separate upstream mode submits its resulting `core-workspace-json.v1` bytes to the Word64 tool flow. An installation advertising the new assembly-envelope format can instead use section 10 without constructing a frontend in the Agent process. The discovery increment publishes `assembly_workspace_authoring` and `installed_word64_workspace_guide` as ordinary issued resources. Read the manifest through `hia_describe` and follow their exact references with paged `hia_read`; the `language`, `backend` and `examples` sections also return both references. The descriptor names the callable and input records, lists the independently supplied producer pins, and states whether this Worker is an explicitly selected Word64 consumer. Reading it does not select or install a frontend.
 
 ### Operator-owned producer input
 
@@ -654,6 +663,163 @@ The adapter's 64 MiB bound counts retained byte fields, including original sourc
 
 The prepared source gate explicitly runs 37 representation controls using a model producer. The existing native assembly fixture gains four actual frontend controls while retaining its original ten tests and cold-build requirements; the gate expects all fourteen with no skipped tests. Three additional controls in the existing tool-discovery module check full describe/read discovery followed by calling the advertised Python API with an explicit model owner, refusal to construct a producer during discovery, and the original source/package identity binding. These are source-declared controls until the original CI executes them. A successful model call would remain a model result, not a native producer observation.
 
-Before adoption, run the original deterministic workspace generator/check to derive its metadata, regenerate the original support document, observe a fresh Worker identity for the complete successor, pair the Runtime/SDK/catalog resources as required, and complete the original source/native and installed-profile gates. None of those artifacts is replaced by a hand-written digest or by this example.
+Before adoption, derive every changed catalog, schema, author-source and language projection through its original reviewed generation path, regenerate the complete support document, observe a fresh Worker identity, pair the actual Runtime/SDK/catalog resources, and complete the original source/native and installed-profile gates. The unchanged Word64 protocol, transport, pipeline and their eight generated sources do not require a new workspace_sources receipt merely because this upstream caller changes. A generator that invokes verification, assembly or native code belongs to that reviewed execution gate; a --check-looking argument does not make it metadata-only. None of those artifacts is replaced by a hand-written digest or by this example.
 
-The discovery increment describes the complete callable upstream Python interface through the existing resources while retaining the twelve tools and the Word64 profile's `core-workspace-json.v1` input. The guide belongs to the original `DISCOVERY_FILES` tuple, source-distribution manifest and selfhost source roster; the new adapter belongs to the complete Python package inventory, and the new representation tests are explicitly retained in the release roster. This causes the actual successor's Worker/source identity to change and requires fresh generated support and pairing observations. A new process-owning authoring service, SDK convenience or CLI still needs explicit producer/capture/recovery semantics and separate qualification. None is advertised as an existing public wrapper.
+The existing authoring resource continues to describe this Python API. Its `current_worker.ordinary_MCP_workspace_import` field is null for an unselected Worker and describes the separately bound envelope route for the selected successor. The older `direct_v2_input_to_word64_worker` flag remains false: a bare single-module `hia-asm.v2` import is not this explicit multimodule envelope. The guide remains in `DISCOVERY_FILES`, the source-distribution manifest and the selfhost roster. The new installed assembly helper is included in both package and native-owner implementation inventories; its model controls are retained explicitly. These source changes require fresh support, Worker and paired-catalog observations. Discovery does not qualify the installation.
+
+
+## 10. Ordinary MCP assembly-envelope successor
+
+This source candidate is based on Hepta `6529f1f8b326b28324d5dc81c07f7dd7f2641c60` and Runtime `540f32bf7176ac030dc685a383d08dc3323bbaa8`. Those baselines do not themselves contain this new route. The final installation must provide its actual successor source pair, generated catalog and independent qualification. No digest in this guide substitutes for those observations.
+
+Use the same twelve tools and selected Word64 profile. The complete input is one UTF-8 JSON artifact:
+
+| Object | Closed fields |
+| --- | --- |
+| Envelope | `schema`, `entry_module`, `modules` |
+| Each module | `namespace`, `source_format`, `core_schema`, `source_name`, `source_utf8`, `imports`, `exports` |
+| Each import | `alias`, `module`, `symbol`, with `alias == symbol` |
+| Each export | One public symbol string |
+
+The envelope schema is `hepta.hia.assembly-workspace-source.v1`. Module formats are explicit `hia-asm.v1` or `hia-asm.v2`; all modules select the same `hepta.hia.program.v8` or `hepta.hia.program.v9` Core version. The original text, including CRLF and non-ASCII source labels, is retained. The complete issued `examples.assembly_workspace` value contains both modules from section 9, their real visibility records and the `app` entry namespace. There is no caller-supplied image, manifest, budget or target field.
+
+The following complete client sequence consumes that issued example. Its caller-supplied integration inputs are the same `call`, `journal`, `catalog_path` and stable unique `run_key` as section 3. It creates exactly one context. Keep each mutating argument dictionary and its original request key before sending it.
+
+```python
+import json
+from hashlib import sha256
+from tools.hia_agent_native_qualification import ToolClient, Session
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+client = ToolClient(call, catalog_path=catalog_path, journal=journal)
+session = Session(client, prefix=run_key)
+manifest, profiles = session.manifest, session.profiles
+backend = session.read_json(manifest["profile_manifests"]["backend"])
+examples = session.read_json(manifest["resources"]["examples"])
+require(
+    backend["profile"] == "installed-module-m3-word64-workspace-elf-v1"
+    and backend["candidate_import_formats"] == [
+        "core-workspace-json.v1", "hia-asm-workspace.v1"
+    ]
+    and manifest["selected_capabilities"]["frontend"]["source_formats"]
+        == backend["candidate_import_formats"]
+    and backend["target_execution_enabled"] is False,
+    "This installation does not select the assembly-envelope route",
+)
+envelope = examples["assembly_workspace"]
+require(
+    envelope["schema"] == "hepta.hia.assembly-workspace-source.v1"
+    and envelope["entry_module"] == "app"
+    and len(envelope["modules"]) == 2
+    and examples["examples_admitted_or_executed"] is False,
+    "Complete unadmitted assembly example is missing",
+)
+session.freeze(
+    {"schema": "hepta.hia.agent.compile-only-workload.v1", "entry": "entry"},
+    objective={
+        "schema": "hepta.hia.agent.objective.v1",
+        "metric": "artifact_bytes", "required_claims": ["core_admission"],
+        "allow_unchanged": True, "min_improvement_ratio": 0.0,
+        "require_net_benefit": False,
+    },
+)
+# Session.artifact preserves a supplied string; it does not normalize this JSON.
+source_text = json.dumps(envelope, ensure_ascii=False, indent=2) + "\n"
+source_raw = source_text.encode("utf-8")
+source = session.artifact(source_text)
+require(source["sha256"] == sha256(source_raw).hexdigest(),
+        "Issued source does not bind the complete uploaded envelope bytes")
+arguments = session.arguments(change={
+    "kind": "import", "format": "hia-asm-workspace.v1", "source": source,
+})
+imported = client.result("hia_candidate", arguments)
+require(
+    imported["core_admitted"] is True
+    and imported["behavior_equivalence_proved"] is False
+    and imported["base_program"] is None and imported["adopted"] is False,
+    "Candidate exceeded its admission scope",
+)
+# Replay the exact original request; do not construct a replacement key.
+require(client.result("hia_candidate", arguments) == imported,
+        "Original candidate replay changed its issued result")
+
+diagnostic = session.read_json(imported["diagnostics"])
+relation = diagnostic["assembly_derived_relation"]
+require(
+    relation["schema"]
+        == "hepta.hia.agent.installed-word64-assembly-derived-relation.v1"
+    and relation["source_format"] == "hia-asm-workspace.v1"
+    and relation["source"] == source
+    and relation["source_sha256"] == source["sha256"]
+    and relation["assembly_graph_receipt"] == diagnostic["graph_receipt"]
+    and relation["assembly_producer"]
+        == backend["assembly_workspace_frontend"]["producer"],
+    "Retained relation names another source, installation or original owner",
+)
+workspace_raw = session.read(relation["workspace"])
+require(
+    sha256(workspace_raw).hexdigest() == relation["workspace_sha256"]
+    and json.loads(workspace_raw)["schema"] == "hepta.hia.core-workspace.v1",
+    "Derived workspace bytes differ from the retained native representation",
+)
+binding = session.read_json(diagnostic["word64_workspace_binding"])
+candidate = imported["candidate"]
+require(
+    binding["schema"] == "hepta.hia.agent.installed-word64-assembly-binding.v1"
+    and binding["source"] == source
+    and binding["workspace"] == relation["workspace"]
+    and binding["canonical_core_sha256"] == candidate["sha256"]
+    and binding["target_executed"] is False
+    and binding["independent_refinement_proved"] is False,
+    "Candidate binding lost its exact source-to-workspace relation",
+)
+verified = session.verify(candidate, subject={"kind": "core"},
+                          claims=["core_admission"])
+require(
+    len(verified["checks"]) == 1
+    and verified["checks"][0]["claim"] == "core_admission"
+    and verified["checks"][0]["status"] == "proved"
+    and verified["target_triple"] == "x86_64-unknown-linux-gnu"
+    and verified["object_format"] == "elf"
+    and verified["word64_workspace_profile"]
+        == "installed-module-m3-word64-workspace-elf-v1",
+    "Fresh Core-only verification differs",
+)
+emitted = session.emit(candidate,
+    receipts=[verified["verification_receipt"]],
+    codegen={"kind": "canonical", "lowering_profile": profiles["lowering"]},
+    kind="executable")
+require(
+    emitted["codegen_backend"] == "hia-native-installed-m3-word64-workspace"
+    and emitted["linker_used"] is True
+    and emitted["word64_workspace_profile"]
+        == "installed-module-m3-word64-workspace-elf-v1"
+    and emitted["target_triple"] == "x86_64-unknown-linux-gnu"
+    and emitted["object_format"] == "elf"
+    and emitted["native_execution_observed"] is False
+    and emitted["adopted"] is False,
+    "Emission changed the original compile-only domain",
+)
+evidence = {
+    "context": session.context, "original_candidate_arguments": arguments,
+    "source": source, "candidate": candidate, "diagnostics": imported["diagnostics"],
+    "assembly_derived_relation": relation,
+    "verification_receipt": verified["verification_receipt"],
+    "native_artifact": emitted["native_artifact"],
+    "build_receipt": emitted["build_receipt"],
+}
+# Persist these references with all original request/response and owner records.
+```
+
+For this two-module envelope, the candidate operation is `assembly_graph_admit`: two actual assembly frontend entries followed by one original graph entry. Its returned count is three. Fresh Core verification still performs one separate `graph_admit`; emission still performs the original six-entry `full_compile` and requires exact equality to the issued canonical Core. The original Core-input qualification retains its independent 1 + 1 + 6 expectations. Successful execution of either scene cannot replace the other.
+
+The retained assembly result contains the untouched original graph subrecord and a separate complete per-module assembly report. Each module retains exact source/import/export/Core/position bytes, producer observations, pre-entry request, post-entry observation and complete guarded output/scratch backings. The seven shared assembly originals retain producer-before/after, representation manifest, call report, facts, budgets and derived workspace. Every named file enters the same complete original inventory and fixed 1 MiB chunk protocol. No summary counter substitutes for a missing original.
+
+The single operation's 64 MiB aggregate includes all logical files, duplicate captures and full native backings. Each assembly frontend retains the original 8 MiB output allocation and `65536 + 128 * (source_bytes + 1)` scratch allocation, plus both regions' guards. The code checks the necessary complete-backing lower bound before mapping and the actual complete retained total before writing artifact chunks. A syntactically valid envelope can still be refused at the actual capture gate. The 64-module syntax upper bound is not a promise that 64 modules fit. The shared context remains 600 seconds; each native child remains 20 seconds plus the original 3-second cleanup bound.
+
+A source artifact and a derived workspace have distinct roles and immutable metadata. Even if two envelopes or the old Core workspace yield byte-identical canonical Core, their candidate references retain their distinct source bindings. The artifact namespace keys include kind and metadata as well as content SHA; shared Core bytes do not authorize exchanging original source refs, hashes or derivation receipts. Replay, verification and emission re-read the same retained relation; they do not rerun or silently substitute the assembly representation stage.
+
+The source controls exercise this framing, exact binding, complete retained-byte review and negative cases with model producer results. Only the updated independent installed Word64 qualifier can establish the real MCP/native route, including original request replay and restart. Its actual source pair, owner terminals, per-call records, untouched limits and report remain the acceptance evidence.

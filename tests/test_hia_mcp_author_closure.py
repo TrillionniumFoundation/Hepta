@@ -205,5 +205,243 @@ class CurrentMcpAuthorSourceTests(unittest.TestCase):
                 verify_program(module.document(source, 'invalid_word_store'))
 
 
+    def test_schema_capture_keeps_six_original_authors_and_four_tracked_sources(self):
+        self.assertEqual(admission.SCHEMA_AUTHORED_OUTPUTS, (
+            'examples/hia_bootstrap/agent_schema.hepta',
+            'examples/hia_bootstrap/agent_response_schema.hepta',
+            'examples/hia_bootstrap/agent_verify_response_schema.hepta',
+            'examples/hia_bootstrap/agent_payload_schema.hepta',
+            'examples/hia_bootstrap/agent_plan_schema.hepta',
+            'examples/hia_bootstrap/mcp_input_diagnostic.hepta',
+        ))
+        self.assertEqual(set(admission.SCHEMA_AUTHORED_OUTPUTS) - set(authors.SOURCE_FILES),
+                         set(admission.SCHEMA_BUILD_ONLY_OUTPUTS))
+        from hepta.hia_agent_assembly import MAX_SOURCE_BYTES
+        self.assertEqual(admission.SCHEMA_SOURCE_BYTES, MAX_SOURCE_BYTES)
+        self.assertEqual(len(authors.ROLE_PATHS), 64)
+        self.assertEqual(len(set(authors.ROLE_PATHS.values())), 62)
+
+    def test_schema_capture_calls_original_documents_and_checked_renderer(self):
+        from hepta import hia_agent_assembly as assembly
+        from tools import generate_hia_agent_schema as schema
+        from tools import generate_hia_mcp_input_diagnostic as diagnostic
+        raw = b'{"fixture":"source routing only"}'
+        with mock.patch.object(schema, 'document', side_effect=lambda actual, profile: (
+                'schema', actual, profile)) as document, \
+             mock.patch.object(diagnostic, 'source_program', return_value='diagnostic source') as program, \
+             mock.patch.object(diagnostic, 'document', return_value=('diagnostic',)) as diagnostic_document, \
+             mock.patch.object(assembly, 'render_assembly', side_effect=lambda value: repr(value)) as renderer:
+            rows = list(admission.schema_authored_sources(raw))
+        self.assertEqual([name for name, _ in rows], list(admission.SCHEMA_AUTHORED_OUTPUTS))
+        self.assertEqual(document.call_args_list, [
+            mock.call(raw, profile=profile) for profile in ('input', 'response', 'verify', 'payload', 'plan')])
+        program.assert_called_once_with(raw)
+        diagnostic_document.assert_called_once_with('diagnostic source', 'mcp_input_diagnostic')
+        self.assertEqual(renderer.call_args_list, [
+            mock.call(('schema', raw, profile))
+            for profile in ('input', 'response', 'verify', 'payload', 'plan')
+        ] + [mock.call(('diagnostic',))])
+        self.assertTrue(all(type(value) is bytes for _, value in rows))
+
+    def test_schema_retention_models_matching_bytes_without_qualification(self):
+        names = admission.SCHEMA_AUTHORED_OUTPUTS
+        rows = [(name, ('source ' + name + '\n').encode()) for name in names]
+        captured = {name: raw for name, raw in rows if name not in admission.SCHEMA_BUILD_ONLY_OUTPUTS}
+        original = deepcopy(captured)
+        retained = []
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            comparisons, differences = admission.retain_schema_authored_sources(
+                output, iter(rows), captured, retained)
+            self.assertEqual(differences, [])
+            self.assertEqual([item['path'] for item in retained], list(names))
+            for name, raw in rows:
+                path = output / 'generated' / name
+                self.assertEqual(path.read_bytes(), raw)
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(captured, original)
+        self.assertEqual(sum(item['tracked'] for item in comparisons), 4)
+        self.assertEqual([item['equal'] for item in comparisons if not item['tracked']], [None, None])
+        self.assertTrue(all('qualified' not in item for item in comparisons))
+
+    def test_schema_difference_compares_only_after_every_original_is_retained(self):
+        names = admission.SCHEMA_AUTHORED_OUTPUTS
+        rows = [(name, ('new ' + name + '\n').encode()) for name in names]
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            class ComparedSources(dict):
+                def __contains__(mapping, name):
+                    for expected, raw in rows:
+                        self.assertEqual((output / 'generated' / expected).read_bytes(), raw)
+                    return super().__contains__(name)
+            captured = ComparedSources({
+                name: b'old source\n' for name in names
+                if name not in admission.SCHEMA_BUILD_ONLY_OUTPUTS})
+            retained = []
+            comparisons, differences = admission.retain_schema_authored_sources(
+                output, iter(rows), captured, retained)
+            self.assertEqual(differences, [
+                name for name in names if name not in admission.SCHEMA_BUILD_ONLY_OUTPUTS])
+            self.assertEqual(len(retained), 6)
+            self.assertFalse(any(item['equal'] for item in comparisons if item['tracked']))
+
+    def test_schema_retention_rejects_short_extra_reordered_and_foreign_outputs(self):
+        names = admission.SCHEMA_AUTHORED_OUTPUTS
+        rows = [(name, b'source\n') for name in names]
+        cases = {
+            'short': rows[:-1],
+            'extra': rows + [('examples/hia_bootstrap/foreign.hepta', b'extra\n')],
+            'reordered': [rows[1], rows[0], *rows[2:]],
+            'duplicate': [rows[0], rows[0], *rows[2:]],
+            'foreign_path': [('../outside', b'source\n'), *rows[1:]],
+            'text_instead_of_bytes': [(names[0], 'source\n'), *rows[1:]],
+            'empty': [(names[0], b''), *rows[1:]],
+        }
+        captured = {name: raw for name, raw in rows
+                    if name not in admission.SCHEMA_BUILD_ONLY_OUTPUTS}
+        for label, supplied in cases.items():
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as temporary:
+                with self.assertRaises(ValueError):
+                    admission.retain_schema_authored_sources(
+                        Path(temporary), iter(supplied), captured, [])
+                self.assertFalse((Path(temporary) / 'outside').exists())
+
+    def test_schema_retention_enforces_equal_bound_and_next_byte(self):
+        names = admission.SCHEMA_AUTHORED_OUTPUTS
+        rows = [(name, b'abcd') for name in names]
+        captured = {name: raw for name, raw in rows
+                    if name not in admission.SCHEMA_BUILD_ONLY_OUTPUTS}
+        with mock.patch.object(admission, 'SCHEMA_SOURCE_BYTES', 4):
+            with tempfile.TemporaryDirectory() as temporary:
+                _, differences = admission.retain_schema_authored_sources(
+                    Path(temporary), iter(rows), captured, [])
+                self.assertEqual(differences, [])
+            with tempfile.TemporaryDirectory() as temporary:
+                with self.assertRaisesRegex(ValueError, 'source bound'):
+                    admission.retain_schema_authored_sources(
+                        Path(temporary), iter([(names[0], b'abcde'), *rows[1:]]), captured, [])
+                self.assertFalse((Path(temporary) / 'generated' / names[0]).exists())
+
+    def test_schema_retention_never_overwrites_an_original(self):
+        names = admission.SCHEMA_AUTHORED_OUTPUTS
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            target = output / 'generated' / names[0]
+            target.parent.mkdir(parents=True)
+            target.write_bytes(b'preserved original\n')
+            with self.assertRaises(FileExistsError):
+                admission.retain_schema_authored_sources(
+                    output, iter((name, b'new source\n') for name in names), {}, [])
+            self.assertEqual(target.read_bytes(), b'preserved original\n')
+
+    def test_schema_retention_rejects_missing_tracked_baseline_after_six_writes(self):
+        names = admission.SCHEMA_AUTHORED_OUTPUTS
+        rows = [(name, b'source\n') for name in names]
+        captured = {name: raw for name, raw in rows
+                    if name not in admission.SCHEMA_BUILD_ONLY_OUTPUTS}
+        del captured[names[0]]
+        retained = []
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            with self.assertRaisesRegex(ValueError, 'required tracked schema source'):
+                admission.retain_schema_authored_sources(output, iter(rows), captured, retained)
+            self.assertEqual(len(retained), 6)
+            self.assertTrue(all((output / 'generated' / name).is_file() for name in names))
+
+    def test_schema_capture_rejects_evidence_inside_source_before_generation(self):
+        with mock.patch.object(admission, 'build_manifest') as build, \
+             mock.patch.object(admission, 'schema_authored_sources') as generate:
+            with self.assertRaisesRegex(ValueError, 'evidence must be outside source'):
+                admission.capture_schema_sources(ROOT, ROOT / 'unused-schema-evidence')
+        build.assert_not_called()
+        generate.assert_not_called()
+
+    def test_schema_capture_requires_a_new_evidence_directory(self):
+        with tempfile.TemporaryDirectory() as temporary, \
+             mock.patch.object(admission, 'build_manifest') as build, \
+             mock.patch.object(admission, 'schema_authored_sources') as generate:
+            output = Path(temporary)
+            marker = output / 'preserved'
+            marker.write_bytes(b'old evidence')
+            with self.assertRaises(FileExistsError):
+                admission.capture_schema_sources(ROOT, output)
+            self.assertEqual(marker.read_bytes(), b'old evidence')
+        build.assert_not_called()
+        generate.assert_not_called()
+
+
+    def test_schema_author_metadata_is_in_the_explicit_captured_domain(self):
+        self.assertEqual(admission.SCHEMA_AUTHOR_METADATA, (
+            'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json',
+            'docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json',
+        ))
+        self.assertTrue(set(admission.SCHEMA_AUTHOR_METADATA) <= set(authors.SOURCE_FILES))
+        self.assertEqual(admission.SCHEMA_METADATA_BYTES, 1 << 20)
+        self.assertEqual(len(authors.ROLE_PATHS), 64)
+        self.assertEqual(len(set(authors.ROLE_PATHS.values())), 62)
+
+    def test_schema_author_metadata_keeps_complete_original_bytes_and_claims(self):
+        catalog, report = admission.SCHEMA_AUTHOR_METADATA
+        captured = {
+            catalog: b'{"fixture_only":true,"maximum":18446744073709551615}\n',
+            report: b'{\n  "fixture_only": true, "jsonschema_version": "model",\n'
+                    b'  "checks": [{"case": "model", "passed": true}]\n}\n',
+        }
+        original = deepcopy(captured)
+        retained = []
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            self.assertIs(admission.retain_schema_author_metadata(output, captured, retained), retained)
+            self.assertEqual([row['path'] for row in retained], [catalog, report])
+            for name, raw in captured.items():
+                path = output / 'author-metadata' / name
+                self.assertEqual(path.read_bytes(), raw)
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+                row = next(row for row in retained if row['path'] == name)
+                self.assertEqual({key: row[key] for key in ('bytes', 'sha256')}, admission.pin(raw))
+        self.assertEqual(captured, original)
+        self.assertTrue(all(set(row) == {'path', 'bytes', 'sha256'} for row in retained))
+
+    def test_schema_author_metadata_refuses_missing_invalid_and_over_bound_inputs(self):
+        catalog, report = admission.SCHEMA_AUTHOR_METADATA
+        cases = {
+            'missing_catalog': {report: b'abcd'},
+            'missing_report': {catalog: b'abcd'},
+            'text_catalog': {catalog: 'abcd', report: b'abcd'},
+            'empty_catalog': {catalog: b'', report: b'abcd'},
+            'catalog_next_byte': {catalog: b'abcde', report: b'abcd'},
+            'report_next_byte': {catalog: b'abcd', report: b'abcde'},
+        }
+        with mock.patch.object(admission, 'SCHEMA_METADATA_BYTES', 4):
+            with tempfile.TemporaryDirectory() as temporary:
+                retained = []
+                admission.retain_schema_author_metadata(
+                    Path(temporary), {catalog: b'abcd', report: b'abcd'}, retained)
+                self.assertEqual([row['bytes'] for row in retained], [4, 4])
+            for label, captured in cases.items():
+                with self.subTest(label=label), tempfile.TemporaryDirectory() as temporary:
+                    retained = []
+                    with self.assertRaises(ValueError):
+                        admission.retain_schema_author_metadata(Path(temporary), captured, retained)
+                    for row in retained:
+                        self.assertEqual(
+                            (Path(temporary) / 'author-metadata' / row['path']).read_bytes(),
+                            captured[row['path']])
+
+    def test_schema_author_metadata_never_overwrites_retained_originals(self):
+        catalog, report = admission.SCHEMA_AUTHOR_METADATA
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            target = output / 'author-metadata' / catalog
+            target.parent.mkdir(parents=True)
+            target.write_bytes(b'preserve original')
+            retained = []
+            with self.assertRaises(FileExistsError):
+                admission.retain_schema_author_metadata(
+                    output, {catalog: b'new catalog', report: b'new report'}, retained)
+            self.assertEqual(target.read_bytes(), b'preserve original')
+            self.assertEqual(retained, [])
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -27,7 +27,7 @@ import traceback
 
 FIXTURE_PATH = 'tests/hia_native_helper_mcp_integration.py'
 OBSERVER_PATH = 'experiments/hia_compiler_modules_v9_worker/run_mcp_qualification.py'
-CATALOG_SHA256 = '28673df88e8a1af7403b68c200f6c39df3f63bc9b3b491e349db07326395be2f'
+CATALOG_SHA256 = '414b2a875662c30e7d85feba79a35049d4a5416c0e98f7bf06bc2048c430bb13'
 PROFILE = 'module-built-classic-v9-object-development-v1'
 NATIVE_CORE_PROFILE = 'module-built-classic-v9-native-core-object-development-v1'
 GENERATION_PROFILE = 'module-built-classic-v9-generational-object-development-v1'
@@ -322,6 +322,8 @@ def main(argv=None):
     parser.add_argument('--worker-profile', choices=(PROFILE, NATIVE_CORE_PROFILE, GENERATION_PROFILE,
                         GENERATION_NATIVE_CORE_PROFILE), default=PROFILE)
     parser.add_argument('--allow-disposable-sshd', action='store_true')
+    parser.add_argument('--disposable-observation-pool', action='store_true',
+                        help='Explicitly select bounded cached authentication only for job observations')
     parser.add_argument('--environment-profile', choices=(GITHUB_ENVIRONMENT, EXISTING_DEV_ENVIRONMENT, PRIVATE_LOCAL_ENVIRONMENT),
                         default=GITHUB_ENVIRONMENT)
     parser.add_argument('--existing-dev-ssh-target')
@@ -329,6 +331,9 @@ def main(argv=None):
     parser.add_argument('--allow-private-local-sshd', action='store_true')
     parser.add_argument('--private-local-root', type=Path)
     args = parser.parse_args(argv)
+    require(not args.disposable_observation_pool
+            or args.environment_profile == GITHUB_ENVIRONMENT and args.allow_disposable_sshd,
+            'observation profile requires the explicitly allowed disposable SSH route')
     require(sys.flags.isolated == 1 and sys.dont_write_bytecode is True and not sys.flags.optimize,
             'unoptimized Python -I -B required')
     expected_objects = {}
@@ -381,6 +386,7 @@ def main(argv=None):
     (output / 'client.as-executed.py').write_bytes(Path(__file__).read_bytes())
     journal = (output / 'calls.jsonl').open('xb')
     ssh = transport = client = None
+    observation_profile = observation_binding = None
     active_config = None
     cleanup_errors = []
     started = time.monotonic_ns()
@@ -429,8 +435,10 @@ def main(argv=None):
         helper.write_json(path, config)
         active_config = config
         from tools.hia_agent_native_transport import MCPStdio
-        transport = MCPStdio([str(runtime), 'mcp', '--path', str(output), '--runtime-config', str(path)],
-                             cwd=runtime_source, env=ssh.env, timeout=180)
+        observation_arguments = (observation_profile.arguments(observation_binding, path, ssh.env)
+                                 if observation_binding is not None else [])
+        transport = MCPStdio([str(runtime), 'mcp', '--path', str(output), '--runtime-config', str(path),
+                             *observation_arguments], cwd=runtime_source, env=ssh.env, timeout=180)
 
     def checked_call(tool, arguments):
         check_sources()
@@ -727,6 +735,12 @@ def main(argv=None):
         else:
             ssh = helper.DisposableSSH(private, output, env)
         ssh.start()
+        if args.disposable_observation_pool:
+            observation_profile = helper.load_reviewed_observation_profile(runtime_source)
+            observation_profile.selected(True, args.environment_profile, args.allow_disposable_sshd)
+            observation_binding = observation_profile.prepare(ssh, output)
+            report['observation_ssh'] = observation_binding
+            save()
         if args.environment_profile == EXISTING_DEV_ENVIRONMENT:
             report['checks']['existing_same_user_host_and_resource_properties_observed'] = True
         config = {'state_dir': str(private / 'controller-state'),
@@ -967,6 +981,11 @@ def main(argv=None):
             close_transport()
         except Exception as exc:
             cleanup_errors.append('MCP: ' + str(exc))
+        if observation_binding is not None:
+            try:
+                report['observation_ssh_cleanup'] = observation_profile.close(observation_binding, ssh.env)
+            except Exception as exc:
+                cleanup_errors.append('observation SSH: ' + str(exc))
         if not cleanup_errors and state_root.exists():
             try:
                 shutil.copytree(state_root, output / 'closed-worker-state')

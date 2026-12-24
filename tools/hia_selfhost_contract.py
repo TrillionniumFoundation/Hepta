@@ -52,6 +52,7 @@ SOURCE_FILES = (
     'docs/HIA_ASSEMBLY_RENDERER_NATIVE.md',
     'tests/test_hia_assembly_core_native.py',
     'tests/test_hia_assembly_workspace_native.py',
+    'tests/test_hia_installed_word64_assembly.py',
     'tests/test_hia_assembly_source_positions.py',
     'docs/HIA_ASSEMBLY_CORE_NATIVE.md',
     'tools/qualify_hia_refusal_prefix.py',

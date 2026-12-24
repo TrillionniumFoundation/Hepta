@@ -17,7 +17,7 @@ jobs:
       - name: Current-source v9 generation admission controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generations tests.test_hia_module_compiler_v9_generation_installation tests.test_hia_module_mcp_generational
       - name: Actual M3 native Core composition source controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_core tests.test_hia_module_compiler_v9_core_producer tests.test_hia_compiler_stdin_custody tests.test_hia_module_core_observation tests.test_hia_installed_m3_core
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_core tests.test_hia_module_compiler_v9_core_producer tests.test_hia_compiler_stdin_custody tests.test_hia_module_core_observation tests.test_hia_installed_m3_core tests.test_hia_installed_word64_assembly
       - name: Frozen caller inventory controls without native execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory
       - name: Native observer immutable request source controls
@@ -99,7 +99,15 @@ jobs:
         run: |
           set -eu
           python -B tools/generate_hia_agent_native_contract.py
-          git diff --exit-code
+          schema_status=0
+          python -B tools/qualify_hia_mcp_author_closure.py --capture-schema-sources "$RUNNER_TEMP/hia-agent-schema-authors" || schema_status=$?
+          controls_status=0
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_mcp_author_closure || controls_status=$?
+          diff_status=0
+          git diff --exit-code || diff_status=$?
+          test "$schema_status" -eq 0
+          test "$controls_status" -eq 0
+          test "$diff_status" -eq 0
       - name: Regenerate actual HIA sources
         run: |
           set -eu
@@ -126,7 +134,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: hia-current-mcp-author-replay
-          path: ${{ runner.temp }}/hia-current-mcp-authors
+          path: |
+            ${{ runner.temp }}/hia-current-mcp-authors
+            ${{ runner.temp }}/hia-agent-schema-authors
           if-no-files-found: warn
       - run: python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory
       - run: git diff --exit-code

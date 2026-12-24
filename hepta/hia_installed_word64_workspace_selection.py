@@ -41,6 +41,8 @@ PACKAGE_FILES = (
     "hepta/hia_word64_workspace_pipeline.py",
     "hepta/hia_word64_workspace_transport.py",
     "hepta/hia_agent_worker.py", "hepta/hia_agent_service.py", "hepta/hia_agent_contract.py",
+    "hepta/hia_installed_word64_assembly.py", "hepta/hia_assembly_workspace_native.py",
+    "hepta/hia_assembly_core_native.py", "hepta/hia_assembly_source_positions.py",
 )
 ENTRY_PROTOCOL = {
     "workspace_schema": "hepta.hia.core-workspace.v1",
@@ -161,11 +163,14 @@ class InstalledWord64Selection:
 
     def description(self):
         self.check_selection()
+        from .hia_installed_word64_assembly import input_profile, producer_binding
+        assembly = {**input_profile(), "producer": producer_binding(self.original)}
         return {"schema": IDENTITY_SCHEMA, "profile": PROFILE,
             "kind": "installed-word64-workspace-elf", "codegen_backend": self.codegen_backend,
             "target_triple": TARGET, "object_format": "elf", "output_kind": "executable",
             "verification_claims": ["core_admission"], "lowering_selection": "canonical",
             "selection": self.identity(), "selection_implies_native_entry": False,
+            "assembly_workspace_frontend": assembly,
             "compile_only": True, "scope": SCOPE}
 
     def backend_identity(self, worker_source_sha256):
