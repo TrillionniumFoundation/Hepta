@@ -1,0 +1,708 @@
+[
+  {
+    "adapter_receipt": {
+      "argument_mapping": [
+        {
+          "physical": "u64 binary64 bits",
+          "register": "rdi",
+          "typed": "f64"
+        },
+        {
+          "physical": "u64 binary64 bits",
+          "register": "rsi",
+          "typed": "f64"
+        }
+      ],
+      "authority": "DENY_ALL",
+      "binding": {
+        "dynamic_binding": "NOW",
+        "dynamic_imports": [],
+        "effective_relro_vaddr": [
+          8192,
+          12288
+        ],
+        "entry_offset": 0,
+        "entry_symbol": "binary64_add_bits_v1",
+        "external_semantics": "no imported calls or loader hooks",
+        "final_image_sha256": "9b7ee273dd6b5dd2148bdeb6095cac1acae6fadb37c18736a19c3fe17c095c4a",
+        "layout": "hia.safe-core.pure-u8-scalar-leaf.elf.x86_64.v1",
+        "linked_text_file_offset": 4096,
+        "linked_text_sha256": "da7e9a4e623072f52ac5537b4b1f74ec4c38ac7282ab8578188e391012fe9696",
+        "linked_text_vaddr": 4096,
+        "object_sha256": "2fb7bde712cb64d2ed6620a98b53047bf0bbb05ba8d7bad5f87e8c040d7c5c13",
+        "relocations": []
+      },
+      "logical_fp_environment": "private masked RNE and caller environment restored",
+      "machine_profile": "hepta.hia.experimental.x86_64.binary64-add-finite-rne.v1",
+      "machine_semantics": {
+        "all_bitpattern_inputs_under_modeled_semantics": true,
+        "assumptions": [
+          "x86-64 SysV caller valid private writable 16-byte frame below return address; input GPRs are exact bitpatterns; caller-clobbered XMM/GPRs may change.",
+          "SSE2 ADDSD modeled IEEE binary64 RNE with all exception masks and gradual underflow; only finite inputs execute it.",
+          "Incoming MXCSR must be hardware-valid (including any supported extension bits); all 32 saved bits restored symbolically, internal exception flags unconstrained.",
+          "No signals, hardware faults, external concurrent FP environment mutation, side-channel or other ISA paths modeled; independent decoder and exact pinned Z3 trusted."
+        ],
+        "authority": "DENY_ALL",
+        "instruction_count": 25,
+        "ordinary_typed_core_accepted": false,
+        "paths": [
+          {
+            "adds": 1,
+            "query_sha256": "cab990f6c207bba6c6a233718bfee18fe4bb2c2f563a13d3f5c4042473397cff",
+            "ret_offset": 96,
+            "solver": "unsat"
+          },
+          {
+            "adds": 0,
+            "query_sha256": "8ce77d8a5a029369766c4ab7615b875df890635c7913037b813390b84e2cca40",
+            "ret_offset": 104,
+            "solver": "unsat"
+          },
+          {
+            "adds": 0,
+            "query_sha256": "4fbff1d0d82d37fdd3e5f90bacaf1dcc71e495e5421e6b71506b87dab5352f51",
+            "ret_offset": 104,
+            "solver": "unsat"
+          }
+        ],
+        "return_partition": {
+          "query_sha256": "587bbe5209d2bd24b9597d4601ad64fa6f3ae182ec7e66dc25359244b9fc7c9b",
+          "solver": "unsat"
+        },
+        "schema": "hepta.hia.experimental.x86_64.binary64-add-finite-rne.v1.proof",
+        "solver_version": "4.15.4",
+        "text_sha256": "da7e9a4e623072f52ac5537b4b1f74ec4c38ac7282ab8578188e391012fe9696",
+        "whole_isa_or_program_safety_proved": false
+      },
+      "physical_export": "binary64_add_bits_v1",
+      "production_activation": false,
+      "profile": "hepta.hia.experimental.fp-scalar.finite-rne-add-status.v1",
+      "proof_queries_sha256": "181050047be8fb98d0acc8d24c7c43d901c071017a7cb1ac9f63cc4c1a5039e7",
+      "result_mapping": [
+        {
+          "physical": "u64",
+          "register": "rax",
+          "typed": "u64 status"
+        },
+        {
+          "physical": "u64 binary64 bits",
+          "register": "rdx",
+          "typed": "f64 result"
+        }
+      ],
+      "schema": "hepta.hia.experimental.fp-scalar-adapter-receipt.v1",
+      "source_sha256": "db7200d23a0fe621abe1f6113b70459e7a63f622664359f3f1f1ff3dc6ae4d3f",
+      "standard_core_registry_promoted": false,
+      "standard_typed_native_abi": false,
+      "typed_core_sha256": "ab8a30c9cf7364f52f4123aeedac2ff5c5489f0cae3dfb2417adfecb2f83580e",
+      "typed_export": "add_binary64"
+    },
+    "canonical_core": {
+      "exports": [
+        "add_binary64"
+      ],
+      "functions": [
+        {
+          "blocks": [
+            {
+              "id": "entry",
+              "ops": [
+                {
+                  "args": [
+                    "lhs",
+                    "rhs"
+                  ],
+                  "attrs": {
+                    "fp_environment": "private-masked-exceptions-restore-caller",
+                    "nonfinite_input": "status-1-zero-bits",
+                    "overflow": "ieee-infinity",
+                    "rounding": "rne"
+                  },
+                  "op": "f64.add.rne.finite.status",
+                  "out": [
+                    {
+                      "name": "status",
+                      "type": "u64"
+                    },
+                    {
+                      "name": "result",
+                      "type": "f64"
+                    }
+                  ]
+                }
+              ],
+              "params": [
+                {
+                  "name": "lhs",
+                  "type": "f64"
+                },
+                {
+                  "name": "rhs",
+                  "type": "f64"
+                }
+              ],
+              "term": {
+                "op": "ret",
+                "values": [
+                  "status",
+                  "result"
+                ]
+              }
+            }
+          ],
+          "effects": [],
+          "entry": "entry",
+          "name": "add_binary64",
+          "params": [
+            {
+              "name": "lhs",
+              "type": "f64"
+            },
+            {
+              "name": "rhs",
+              "type": "f64"
+            }
+          ],
+          "returns": [
+            "u64",
+            "f64"
+          ]
+        }
+      ],
+      "module": "fp_arithmetic",
+      "profile": "hepta.hia.experimental.fp-scalar.finite-rne-add-status.v1",
+      "schema": "hepta.hia.experimental.fp-scalar-program.v1"
+    },
+    "proof_queries": [
+      {
+        "adds": 1,
+        "ret_offset": 96,
+        "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun right_bits () (_ BitVec 64))\n(declare-fun left_bits () (_ BitVec 64))\n(declare-fun incoming_mxcsr () (_ BitVec 32))\n(assert\n (let ((?x36 ((_ zero_extend 32) (bvand ((_ extract 31 0) (bvlshr right_bits (_ bv52 64))) (_ bv2047 32)))))\n (let (($x38 (= (_ bv2047 32) ((_ extract 31 0) ?x36))))\n (let (($x29 (= (_ bv2047 32) ((_ extract 31 0) ((_ zero_extend 32) (bvand ((_ extract 31 0) (bvlshr left_bits (_ bv52 64))) (_ bv2047 32)))))))\n (let (($x32 (and true (not $x29))))\n (and $x32 (not $x38)))))))\n(assert\n (let ((?x16 ((_ to_fp 11 53) right_bits)))\n(let ((?x15 ((_ to_fp 11 53) left_bits)))\n(let ((?x17 (fp.add roundNearestTiesToEven ?x15 ?x16)))\n(let (($x53 (fp.isNaN ?x17)))\n(let (($x13 (and (and (distinct (_ bv2047 11) ((_ extract 62 52) left_bits)) true) (and (distinct (_ bv2047 11) ((_ extract 62 52) right_bits)) true))))\n(or (and (distinct (_ bv0 64) (ite $x13 (_ bv0 64) (_ bv1 64))) true) (and (distinct (fp.to_ieee_bv ?x17) (ite $x13 (fp.to_ieee_bv ?x17) (_ bv0 64))) true) (and (distinct incoming_mxcsr incoming_mxcsr) true) (and $x13 false) (and (not $x13) true) (and $x13 $x53))))))))\n(check-sat)\n"
+      },
+      {
+        "adds": 0,
+        "ret_offset": 104,
+        "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun right_bits () (_ BitVec 64))\n(declare-fun left_bits () (_ BitVec 64))\n(declare-fun incoming_mxcsr () (_ BitVec 32))\n(assert\n (let ((?x37 ((_ extract 31 0) ((_ zero_extend 32) (bvand ((_ extract 31 0) (bvlshr right_bits (_ bv52 64))) (_ bv2047 32))))))\n (let (($x38 (= (_ bv2047 32) ?x37)))\n (let (($x29 (= (_ bv2047 32) ((_ extract 31 0) ((_ zero_extend 32) (bvand ((_ extract 31 0) (bvlshr left_bits (_ bv52 64))) (_ bv2047 32)))))))\n (let (($x32 (and true (not $x29))))\n (and $x32 $x38))))))\n(assert\n (let ((?x16 ((_ to_fp 11 53) right_bits)))\n(let ((?x15 ((_ to_fp 11 53) left_bits)))\n(let ((?x17 (fp.add roundNearestTiesToEven ?x15 ?x16)))\n(let (($x53 (fp.isNaN ?x17)))\n(let (($x13 (and (and (distinct (_ bv2047 11) ((_ extract 62 52) left_bits)) true) (and (distinct (_ bv2047 11) ((_ extract 62 52) right_bits)) true))))\n(or (and (distinct (_ bv1 64) (ite $x13 (_ bv0 64) (_ bv1 64))) true) (and (distinct (_ bv0 64) (ite $x13 (fp.to_ieee_bv ?x17) (_ bv0 64))) true) (and (distinct incoming_mxcsr incoming_mxcsr) true) (and $x13 true) (and (not $x13) false) (and $x13 $x53))))))))\n(check-sat)\n"
+      },
+      {
+        "adds": 0,
+        "ret_offset": 104,
+        "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun left_bits () (_ BitVec 64))\n(declare-fun right_bits () (_ BitVec 64))\n(declare-fun incoming_mxcsr () (_ BitVec 32))\n(assert\n (let (($x29 (= (_ bv2047 32) ((_ extract 31 0) ((_ zero_extend 32) (bvand ((_ extract 31 0) (bvlshr left_bits (_ bv52 64))) (_ bv2047 32)))))))\n (and true $x29)))\n(assert\n (let ((?x16 ((_ to_fp 11 53) right_bits)))\n(let ((?x15 ((_ to_fp 11 53) left_bits)))\n(let ((?x17 (fp.add roundNearestTiesToEven ?x15 ?x16)))\n(let (($x53 (fp.isNaN ?x17)))\n(let (($x13 (and (and (distinct (_ bv2047 11) ((_ extract 62 52) left_bits)) true) (and (distinct (_ bv2047 11) ((_ extract 62 52) right_bits)) true))))\n(or (and (distinct (_ bv1 64) (ite $x13 (_ bv0 64) (_ bv1 64))) true) (and (distinct (_ bv0 64) (ite $x13 (fp.to_ieee_bv ?x17) (_ bv0 64))) true) (and (distinct incoming_mxcsr incoming_mxcsr) true) (and $x13 true) (and (not $x13) false) (and $x13 $x53))))))))\n(check-sat)\n"
+      },
+      {
+        "kind": "return_partition_completeness",
+        "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun left_bits () (_ BitVec 64))\n(declare-fun right_bits () (_ BitVec 64))\n(assert\n (let (($x29 (= (_ bv2047 32) ((_ extract 31 0) ((_ zero_extend 32) (bvand ((_ extract 31 0) (bvlshr left_bits (_ bv52 64))) (_ bv2047 32)))))))\n(let (($x30 (and true $x29)))\n(let ((?x37 ((_ extract 31 0) ((_ zero_extend 32) (bvand ((_ extract 31 0) (bvlshr right_bits (_ bv52 64))) (_ bv2047 32))))))\n(let (($x38 (= (_ bv2047 32) ?x37)))\n(let (($x32 (and true (not $x29))))\n(let (($x39 (and $x32 $x38)))\n(let (($x97 (and $x39 $x30)))\n(let (($x41 (and $x32 (not $x38))))\n(let (($x61 (and $x41 $x30)))\n(let (($x78 (and $x41 $x39)))\n(or (not (or $x41 $x39 $x30)) $x78 $x61 $x97))))))))))))\n(check-sat)\n"
+      }
+    ],
+    "source": "hia-asm.v2 hepta.hia.experimental.fp-scalar-program.v1 fp_arithmetic\nexports(add_binary64)\nfn add_binary64(lhs:f64,rhs:f64) -> (u64,f64) effects() entry(entry)\nblock entry(*)\n  status:u64,result:f64 = f64.add.rne.finite.status(lhs,rhs)\n  ret(status,result)\nend\n",
+    "source_map": {
+      "byte_coordinates": "half-open original ASCII source bytes; line/column 1-based; CRLF retained",
+      "core_sha256": "ab8a30c9cf7364f52f4123aeedac2ff5c5489f0cae3dfb2417adfecb2f83580e",
+      "schema": "hepta.hia.experimental.fp-scalar-source-map.v1",
+      "source_sha256": "db7200d23a0fe621abe1f6113b70459e7a63f622664359f3f1f1ff3dc6ae4d3f",
+      "spans": {
+        "a": {
+          "byte_end": 110,
+          "byte_start": 107,
+          "column": 17,
+          "lexeme": "lhs",
+          "line": 3
+        },
+        "arg0": {
+          "byte_end": 230,
+          "byte_start": 227,
+          "column": 53,
+          "lexeme": "lhs",
+          "line": 5
+        },
+        "arg1": {
+          "byte_end": 234,
+          "byte_start": 231,
+          "column": 57,
+          "lexeme": "rhs",
+          "line": 5
+        },
+        "atype": {
+          "byte_end": 114,
+          "byte_start": 111,
+          "column": 21,
+          "lexeme": "f64",
+          "line": 3
+        },
+        "b": {
+          "byte_end": 118,
+          "byte_start": 115,
+          "column": 25,
+          "lexeme": "rhs",
+          "line": 3
+        },
+        "block": {
+          "byte_end": 171,
+          "byte_start": 166,
+          "column": 7,
+          "lexeme": "entry",
+          "line": 4
+        },
+        "btype": {
+          "byte_end": 122,
+          "byte_start": 119,
+          "column": 29,
+          "lexeme": "f64",
+          "line": 3
+        },
+        "entry": {
+          "byte_end": 158,
+          "byte_start": 153,
+          "column": 63,
+          "lexeme": "entry",
+          "line": 3
+        },
+        "export": {
+          "byte_end": 89,
+          "byte_start": 77,
+          "column": 9,
+          "lexeme": "add_binary64",
+          "line": 2
+        },
+        "fn": {
+          "byte_end": 106,
+          "byte_start": 94,
+          "column": 4,
+          "lexeme": "add_binary64",
+          "line": 3
+        },
+        "module": {
+          "byte_end": 68,
+          "byte_start": 55,
+          "column": 56,
+          "lexeme": "fp_arithmetic",
+          "line": 1
+        },
+        "opcode": {
+          "byte_end": 226,
+          "byte_start": 201,
+          "column": 27,
+          "lexeme": "f64.add.rne.finite.status",
+          "line": 5
+        },
+        "out0": {
+          "byte_end": 248,
+          "byte_start": 242,
+          "column": 7,
+          "lexeme": "status",
+          "line": 6
+        },
+        "out1": {
+          "byte_end": 255,
+          "byte_start": 249,
+          "column": 14,
+          "lexeme": "result",
+          "line": 6
+        },
+        "result": {
+          "byte_end": 194,
+          "byte_start": 188,
+          "column": 14,
+          "lexeme": "result",
+          "line": 5
+        },
+        "resulttype": {
+          "byte_end": 198,
+          "byte_start": 195,
+          "column": 21,
+          "lexeme": "f64",
+          "line": 5
+        },
+        "retfp": {
+          "byte_end": 135,
+          "byte_start": 132,
+          "column": 42,
+          "lexeme": "f64",
+          "line": 3
+        },
+        "retstatus": {
+          "byte_end": 131,
+          "byte_start": 128,
+          "column": 38,
+          "lexeme": "u64",
+          "line": 3
+        },
+        "schema": {
+          "byte_end": 54,
+          "byte_start": 11,
+          "column": 12,
+          "lexeme": "hepta.hia.experimental.fp-scalar-program.v1",
+          "line": 1
+        },
+        "status": {
+          "byte_end": 183,
+          "byte_start": 177,
+          "column": 3,
+          "lexeme": "status",
+          "line": 5
+        },
+        "statustype": {
+          "byte_end": 187,
+          "byte_start": 184,
+          "column": 10,
+          "lexeme": "u64",
+          "line": 5
+        }
+      },
+      "standard_source_map": false
+    }
+  },
+  {
+    "adapter_receipt": {
+      "argument_mapping": [
+        {
+          "physical": "u64 binary64 bits",
+          "register": "rdi",
+          "typed": "f64"
+        },
+        {
+          "physical": "u64 binary64 bits",
+          "register": "rsi",
+          "typed": "f64"
+        }
+      ],
+      "authority": "DENY_ALL",
+      "binding": {
+        "dynamic_binding": "NOW",
+        "dynamic_imports": [],
+        "effective_relro_vaddr": [
+          8192,
+          12288
+        ],
+        "entry_offset": 0,
+        "entry_symbol": "binary64_add_bits_v1",
+        "external_semantics": "no imported calls or loader hooks",
+        "final_image_sha256": "9b7ee273dd6b5dd2148bdeb6095cac1acae6fadb37c18736a19c3fe17c095c4a",
+        "layout": "hia.safe-core.pure-u8-scalar-leaf.elf.x86_64.v1",
+        "linked_text_file_offset": 4096,
+        "linked_text_sha256": "da7e9a4e623072f52ac5537b4b1f74ec4c38ac7282ab8578188e391012fe9696",
+        "linked_text_vaddr": 4096,
+        "object_sha256": "2fb7bde712cb64d2ed6620a98b53047bf0bbb05ba8d7bad5f87e8c040d7c5c13",
+        "relocations": []
+      },
+      "logical_fp_environment": "private masked RNE and caller environment restored",
+      "machine_profile": "hepta.hia.experimental.x86_64.binary64-add-finite-rne.v1",
+      "machine_semantics": {
+        "all_bitpattern_inputs_under_modeled_semantics": true,
+        "assumptions": [
+          "x86-64 SysV caller valid private writable 16-byte frame below return address; input GPRs are exact bitpatterns; caller-clobbered XMM/GPRs may change.",
+          "SSE2 ADDSD modeled IEEE binary64 RNE with all exception masks and gradual underflow; only finite inputs execute it.",
+          "Incoming MXCSR must be hardware-valid (including any supported extension bits); all 32 saved bits restored symbolically, internal exception flags unconstrained.",
+          "No signals, hardware faults, external concurrent FP environment mutation, side-channel or other ISA paths modeled; independent decoder and exact pinned Z3 trusted."
+        ],
+        "authority": "DENY_ALL",
+        "instruction_count": 25,
+        "ordinary_typed_core_accepted": false,
+        "paths": [
+          {
+            "adds": 1,
+            "query_sha256": "0ac1721c8af2c9f4f0b617f179f4b4bc01e6c924a94d68b173747ebea22d2576",
+            "ret_offset": 96,
+            "solver": "unsat"
+          },
+          {
+            "adds": 0,
+            "query_sha256": "b5aa3af60e7fb84cb5ba72e0500e83b3bcf7a096c7a4f0dc54dbd4f887bb2246",
+            "ret_offset": 104,
+            "solver": "unsat"
+          },
+          {
+            "adds": 0,
+            "query_sha256": "2b5fd10812c09ba09e6504e6095be5a420359148ec4f79af23b3b4fdc7716018",
+            "ret_offset": 104,
+            "solver": "unsat"
+          }
+        ],
+        "return_partition": {
+          "query_sha256": "998a21e69d2e2a8cd8d7f28c177efc99ce1c90afa2995db75aedbf13361d8b43",
+          "solver": "unsat"
+        },
+        "schema": "hepta.hia.experimental.x86_64.binary64-add-finite-rne.v1.proof",
+        "solver_version": "4.15.4",
+        "text_sha256": "da7e9a4e623072f52ac5537b4b1f74ec4c38ac7282ab8578188e391012fe9696",
+        "whole_isa_or_program_safety_proved": false
+      },
+      "physical_export": "binary64_add_bits_v1",
+      "production_activation": false,
+      "profile": "hepta.hia.experimental.fp-scalar.finite-rne-add-status.v1",
+      "proof_queries_sha256": "dc487857a6866cd505f896518555f15aa6bcadb391cf14d8b2739f9bf44d5d8c",
+      "result_mapping": [
+        {
+          "physical": "u64",
+          "register": "rax",
+          "typed": "u64 status"
+        },
+        {
+          "physical": "u64 binary64 bits",
+          "register": "rdx",
+          "typed": "f64 result"
+        }
+      ],
+      "schema": "hepta.hia.experimental.fp-scalar-adapter-receipt.v1",
+      "source_sha256": "35d3f1375396e7bc560af7adab61670277f1e54f49e64a2c7fe4f8464195f545",
+      "standard_core_registry_promoted": false,
+      "standard_typed_native_abi": false,
+      "typed_core_sha256": "388185f318f18ec793e8bd6ab863fa6d619ea7b260c3aac5f6a1a8987fa57c2c",
+      "typed_export": "checked_plus"
+    },
+    "canonical_core": {
+      "exports": [
+        "checked_plus"
+      ],
+      "functions": [
+        {
+          "blocks": [
+            {
+              "id": "start",
+              "ops": [
+                {
+                  "args": [
+                    "a",
+                    "b"
+                  ],
+                  "attrs": {
+                    "fp_environment": "private-masked-exceptions-restore-caller",
+                    "nonfinite_input": "status-1-zero-bits",
+                    "overflow": "ieee-infinity",
+                    "rounding": "rne"
+                  },
+                  "op": "f64.add.rne.finite.status",
+                  "out": [
+                    {
+                      "name": "code",
+                      "type": "u64"
+                    },
+                    {
+                      "name": "sum",
+                      "type": "f64"
+                    }
+                  ]
+                }
+              ],
+              "params": [
+                {
+                  "name": "a",
+                  "type": "f64"
+                },
+                {
+                  "name": "b",
+                  "type": "f64"
+                }
+              ],
+              "term": {
+                "op": "ret",
+                "values": [
+                  "code",
+                  "sum"
+                ]
+              }
+            }
+          ],
+          "effects": [],
+          "entry": "start",
+          "name": "checked_plus",
+          "params": [
+            {
+              "name": "a",
+              "type": "f64"
+            },
+            {
+              "name": "b",
+              "type": "f64"
+            }
+          ],
+          "returns": [
+            "u64",
+            "f64"
+          ]
+        }
+      ],
+      "module": "typed_math",
+      "profile": "hepta.hia.experimental.fp-scalar.finite-rne-add-status.v1",
+      "schema": "hepta.hia.experimental.fp-scalar-program.v1"
+    },
+    "proof_queries": [
+      {
+        "adds": 1,
+        "ret_offset": 96,
+        "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun right_bits () (_ BitVec 64))\n(declare-fun left_bits () (_ BitVec 64))\n(declare-fun incoming_mxcsr () (_ BitVec 32))\n(assert\n (let ((?x36 ((_ zero_extend 32) (bvand ((_ extract 31 0) (bvlshr right_bits (_ bv52 64))) (_ bv2047 32)))))\n (let (($x38 (= (_ bv2047 32) ((_ extract 31 0) ?x36))))\n (let (($x29 (= (_ bv2047 32) ((_ extract 31 0) ((_ zero_extend 32) (bvand ((_ extract 31 0) (bvlshr left_bits (_ bv52 64))) (_ bv2047 32)))))))\n (let (($x32 (and true (not $x29))))\n (and $x32 (not $x38)))))))\n(assert\n (let ((?x80 ((_ to_fp 11 53) right_bits)))\n(let ((?x117 ((_ to_fp 11 53) left_bits)))\n(let ((?x54 (fp.add roundNearestTiesToEven ?x117 ?x80)))\n(let (($x93 (fp.isNaN ?x54)))\n(let (($x99 (and (and (distinct (_ bv2047 11) ((_ extract 62 52) left_bits)) true) (and (distinct (_ bv2047 11) ((_ extract 62 52) right_bits)) true))))\n(or (and (distinct (_ bv0 64) (ite $x99 (_ bv0 64) (_ bv1 64))) true) (and (distinct (fp.to_ieee_bv ?x54) (ite $x99 (fp.to_ieee_bv ?x54) (_ bv0 64))) true) (and (distinct incoming_mxcsr incoming_mxcsr) true) (and $x99 false) (and (not $x99) true) (and $x99 $x93))))))))\n(check-sat)\n"
+      },
+      {
+        "adds": 0,
+        "ret_offset": 104,
+        "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun right_bits () (_ BitVec 64))\n(declare-fun left_bits () (_ BitVec 64))\n(declare-fun incoming_mxcsr () (_ BitVec 32))\n(assert\n (let ((?x37 ((_ extract 31 0) ((_ zero_extend 32) (bvand ((_ extract 31 0) (bvlshr right_bits (_ bv52 64))) (_ bv2047 32))))))\n (let (($x38 (= (_ bv2047 32) ?x37)))\n (let (($x29 (= (_ bv2047 32) ((_ extract 31 0) ((_ zero_extend 32) (bvand ((_ extract 31 0) (bvlshr left_bits (_ bv52 64))) (_ bv2047 32)))))))\n (let (($x32 (and true (not $x29))))\n (and $x32 $x38))))))\n(assert\n (let ((?x80 ((_ to_fp 11 53) right_bits)))\n(let ((?x117 ((_ to_fp 11 53) left_bits)))\n(let ((?x54 (fp.add roundNearestTiesToEven ?x117 ?x80)))\n(let (($x93 (fp.isNaN ?x54)))\n(let (($x99 (and (and (distinct (_ bv2047 11) ((_ extract 62 52) left_bits)) true) (and (distinct (_ bv2047 11) ((_ extract 62 52) right_bits)) true))))\n(or (and (distinct (_ bv1 64) (ite $x99 (_ bv0 64) (_ bv1 64))) true) (and (distinct (_ bv0 64) (ite $x99 (fp.to_ieee_bv ?x54) (_ bv0 64))) true) (and (distinct incoming_mxcsr incoming_mxcsr) true) (and $x99 true) (and (not $x99) false) (and $x99 $x93))))))))\n(check-sat)\n"
+      },
+      {
+        "adds": 0,
+        "ret_offset": 104,
+        "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun left_bits () (_ BitVec 64))\n(declare-fun right_bits () (_ BitVec 64))\n(declare-fun incoming_mxcsr () (_ BitVec 32))\n(assert\n (let (($x29 (= (_ bv2047 32) ((_ extract 31 0) ((_ zero_extend 32) (bvand ((_ extract 31 0) (bvlshr left_bits (_ bv52 64))) (_ bv2047 32)))))))\n (and true $x29)))\n(assert\n (let ((?x80 ((_ to_fp 11 53) right_bits)))\n(let ((?x117 ((_ to_fp 11 53) left_bits)))\n(let ((?x54 (fp.add roundNearestTiesToEven ?x117 ?x80)))\n(let (($x93 (fp.isNaN ?x54)))\n(let (($x99 (and (and (distinct (_ bv2047 11) ((_ extract 62 52) left_bits)) true) (and (distinct (_ bv2047 11) ((_ extract 62 52) right_bits)) true))))\n(or (and (distinct (_ bv1 64) (ite $x99 (_ bv0 64) (_ bv1 64))) true) (and (distinct (_ bv0 64) (ite $x99 (fp.to_ieee_bv ?x54) (_ bv0 64))) true) (and (distinct incoming_mxcsr incoming_mxcsr) true) (and $x99 true) (and (not $x99) false) (and $x99 $x93))))))))\n(check-sat)\n"
+      },
+      {
+        "kind": "return_partition_completeness",
+        "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun left_bits () (_ BitVec 64))\n(declare-fun right_bits () (_ BitVec 64))\n(assert\n (let (($x29 (= (_ bv2047 32) ((_ extract 31 0) ((_ zero_extend 32) (bvand ((_ extract 31 0) (bvlshr left_bits (_ bv52 64))) (_ bv2047 32)))))))\n(let (($x30 (and true $x29)))\n(let ((?x37 ((_ extract 31 0) ((_ zero_extend 32) (bvand ((_ extract 31 0) (bvlshr right_bits (_ bv52 64))) (_ bv2047 32))))))\n(let (($x38 (= (_ bv2047 32) ?x37)))\n(let (($x32 (and true (not $x29))))\n(let (($x39 (and $x32 $x38)))\n(let (($x150 (and $x39 $x30)))\n(let (($x41 (and $x32 (not $x38))))\n(let (($x72 (and $x41 $x30)))\n(let (($x15 (and $x41 $x39)))\n(or (not (or $x41 $x39 $x30)) $x15 $x72 $x150))))))))))))\n(check-sat)\n"
+      }
+    ],
+    "source": "hia-asm.v2 hepta.hia.experimental.fp-scalar-program.v1 typed_math\r\nexports(checked_plus)\r\nfn checked_plus(a:f64,b:f64) -> (u64,f64) effects() entry(start)\r\nblock start(*)\r\n  code:u64,sum:f64 = f64.add.rne.finite.status(a,b)\r\n  ret(code,sum)\r\nend\r\n",
+    "source_map": {
+      "byte_coordinates": "half-open original ASCII source bytes; line/column 1-based; CRLF retained",
+      "core_sha256": "388185f318f18ec793e8bd6ab863fa6d619ea7b260c3aac5f6a1a8987fa57c2c",
+      "schema": "hepta.hia.experimental.fp-scalar-source-map.v1",
+      "source_sha256": "35d3f1375396e7bc560af7adab61670277f1e54f49e64a2c7fe4f8464195f545",
+      "spans": {
+        "a": {
+          "byte_end": 107,
+          "byte_start": 106,
+          "column": 17,
+          "lexeme": "a",
+          "line": 3
+        },
+        "arg0": {
+          "byte_end": 220,
+          "byte_start": 219,
+          "column": 48,
+          "lexeme": "a",
+          "line": 5
+        },
+        "arg1": {
+          "byte_end": 222,
+          "byte_start": 221,
+          "column": 50,
+          "lexeme": "b",
+          "line": 5
+        },
+        "atype": {
+          "byte_end": 111,
+          "byte_start": 108,
+          "column": 19,
+          "lexeme": "f64",
+          "line": 3
+        },
+        "b": {
+          "byte_end": 113,
+          "byte_start": 112,
+          "column": 23,
+          "lexeme": "b",
+          "line": 3
+        },
+        "block": {
+          "byte_end": 167,
+          "byte_start": 162,
+          "column": 7,
+          "lexeme": "start",
+          "line": 4
+        },
+        "btype": {
+          "byte_end": 117,
+          "byte_start": 114,
+          "column": 25,
+          "lexeme": "f64",
+          "line": 3
+        },
+        "entry": {
+          "byte_end": 153,
+          "byte_start": 148,
+          "column": 59,
+          "lexeme": "start",
+          "line": 3
+        },
+        "export": {
+          "byte_end": 87,
+          "byte_start": 75,
+          "column": 9,
+          "lexeme": "checked_plus",
+          "line": 2
+        },
+        "fn": {
+          "byte_end": 105,
+          "byte_start": 93,
+          "column": 4,
+          "lexeme": "checked_plus",
+          "line": 3
+        },
+        "module": {
+          "byte_end": 65,
+          "byte_start": 55,
+          "column": 56,
+          "lexeme": "typed_math",
+          "line": 1
+        },
+        "opcode": {
+          "byte_end": 218,
+          "byte_start": 193,
+          "column": 22,
+          "lexeme": "f64.add.rne.finite.status",
+          "line": 5
+        },
+        "out0": {
+          "byte_end": 235,
+          "byte_start": 231,
+          "column": 7,
+          "lexeme": "code",
+          "line": 6
+        },
+        "out1": {
+          "byte_end": 239,
+          "byte_start": 236,
+          "column": 12,
+          "lexeme": "sum",
+          "line": 6
+        },
+        "result": {
+          "byte_end": 186,
+          "byte_start": 183,
+          "column": 12,
+          "lexeme": "sum",
+          "line": 5
+        },
+        "resulttype": {
+          "byte_end": 190,
+          "byte_start": 187,
+          "column": 16,
+          "lexeme": "f64",
+          "line": 5
+        },
+        "retfp": {
+          "byte_end": 130,
+          "byte_start": 127,
+          "column": 38,
+          "lexeme": "f64",
+          "line": 3
+        },
+        "retstatus": {
+          "byte_end": 126,
+          "byte_start": 123,
+          "column": 34,
+          "lexeme": "u64",
+          "line": 3
+        },
+        "schema": {
+          "byte_end": 54,
+          "byte_start": 11,
+          "column": 12,
+          "lexeme": "hepta.hia.experimental.fp-scalar-program.v1",
+          "line": 1
+        },
+        "status": {
+          "byte_end": 178,
+          "byte_start": 174,
+          "column": 3,
+          "lexeme": "code",
+          "line": 5
+        },
+        "statustype": {
+          "byte_end": 182,
+          "byte_start": 179,
+          "column": 8,
+          "lexeme": "u64",
+          "line": 5
+        }
+      },
+      "standard_source_map": false
+    }
+  }
+]
