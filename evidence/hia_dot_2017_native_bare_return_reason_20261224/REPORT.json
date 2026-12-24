@@ -1,0 +1,5416 @@
+{
+  "admission_authority": false,
+  "candidate_bytes": 108419,
+  "candidate_sha256": "d30829b1ae118ca584f0056f1bb4f869de70cf01f19f58caabbb9eebd7c86ba7",
+  "cold_report_sha256": "17173c2544d901332146b3fa52a4b83faa1ff711cd251423491e94298bf4656f",
+  "compiler_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+  "frozen_source_admission": {
+    "source_files": 5418,
+    "source_manifest_digest": "e975fbaab3644b71fd55c66c50aa93b61e484532fc1c4f710b6cac16ee2fb05c"
+  },
+  "native_cases": [
+    {
+      "case": "actual-syntax-1",
+      "elapsed_ns": 40236,
+      "input_bytes": 264,
+      "input_sha256": "7e04da01f6f4b48918aa6b7337d469e71e8bc6730b33d515a8ddad062f5b22ae",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 257,
+          "byte_start": 245,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "c7cac75712e75e630246851e0024ac65467b4d75641a798e8d50f23226a46522",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "actual-syntax-2",
+      "elapsed_ns": 42055,
+      "input_bytes": 283,
+      "input_sha256": "d8f19e5e90f18c6e5c4165b735816cf650fb06004e31b973783c685189276018",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 8,
+        "message": "E_HIA_ASSEMBLY: line 8: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 276,
+          "byte_start": 264,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 8,
+          "kind": "source_line",
+          "line": 8
+        }
+      },
+      "output_sha256": "74ca6dd58d0e2da7e45d40ddfc39e11f7949f4d9aba49e04c443ad4971297958",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "lexical-legacy-1-0",
+      "elapsed_ns": 12869,
+      "input_bytes": 41,
+      "input_sha256": "d8a70b1607ca6d93aed7c0bf0ab43484f1fa57fbb4e82a9c5714839a7a76bbdb",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": false,
+        "line": null,
+        "message": "E_HIA_ASSEMBLY: unsupported control character or byte-order mark",
+        "span": null
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "lexical-legacy-1-1",
+      "elapsed_ns": 12860,
+      "input_bytes": 41,
+      "input_sha256": "e44116b127470a08f55e2ee140aac1b03f19a76f69e6337b28c7e3e9dc1795b2",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": false,
+        "line": null,
+        "message": "E_HIA_ASSEMBLY: source is not valid UTF-8",
+        "span": null
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "lexical-legacy-1-2",
+      "elapsed_ns": 1155517,
+      "input_bytes": 16426,
+      "input_sha256": "e8efb0d2e343d906f7c82b97d90477783a811b6e7cb08315581acb8aaf3a6b95",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY_LIMIT",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": false,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY_LIMIT: line 2: line exceeds byte budget",
+        "span": {
+          "byte_end": 16426,
+          "byte_start": 40,
+          "column": 1,
+          "end_column": 16387,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "lexical-legacy-1-3",
+      "elapsed_ns": 34969,
+      "input_bytes": 54,
+      "input_sha256": "4a6d3a29d4dc2b4f4b36f963d254e4749242bed8746567e2f7e81ca1fa3ebf63",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": false,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: carriage return must be part of CRLF",
+        "span": {
+          "byte_end": 52,
+          "byte_start": 40,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "lexical-legacy-1-4",
+      "elapsed_ns": 16862,
+      "input_bytes": 54,
+      "input_sha256": "47e4b6e4df870118c47f39a3b81969b3179ea01c2ef601c4f03311ba99459626",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": false,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: carriage return must be part of CRLF",
+        "span": {
+          "byte_end": 52,
+          "byte_start": 40,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "lexical-legacy-2-0",
+      "elapsed_ns": 15298,
+      "input_bytes": 41,
+      "input_sha256": "0e9bf18d9242cfb866995658f373157c930d71521fa49c9a662874fb79375cbd",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": false,
+        "line": null,
+        "message": "E_HIA_ASSEMBLY: unsupported control character or byte-order mark",
+        "span": null
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "lexical-legacy-2-1",
+      "elapsed_ns": 12482,
+      "input_bytes": 41,
+      "input_sha256": "dfe3998998804174ccc3c4bd5558f9e54e20ffaca10a34f73b68c5a3c07a9539",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": false,
+        "line": null,
+        "message": "E_HIA_ASSEMBLY: source is not valid UTF-8",
+        "span": null
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "lexical-legacy-2-2",
+      "elapsed_ns": 557499,
+      "input_bytes": 16426,
+      "input_sha256": "1311c8848b490e401fb0a92720a5f2b8035748f5e2c2737672798741528ca62b",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY_LIMIT",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": false,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY_LIMIT: line 2: line exceeds byte budget",
+        "span": {
+          "byte_end": 16426,
+          "byte_start": 40,
+          "column": 1,
+          "end_column": 16387,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "lexical-legacy-2-3",
+      "elapsed_ns": 12735,
+      "input_bytes": 54,
+      "input_sha256": "99e8900d6695d4552ab8bda1c3be710c0400fbd156c812b6873712fd9f135f62",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": false,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: carriage return must be part of CRLF",
+        "span": {
+          "byte_end": 52,
+          "byte_start": 40,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "lexical-legacy-2-4",
+      "elapsed_ns": 13093,
+      "input_bytes": 54,
+      "input_sha256": "8f36b27fbd03e98be86140f22c1fa3a375a0e0944c6584973fbf6d4ae01efe74",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": false,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: carriage return must be part of CRLF",
+        "span": {
+          "byte_end": 52,
+          "byte_start": 40,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "actual-eof",
+      "elapsed_ns": 27091,
+      "input_bytes": 118,
+      "input_sha256": "372b1e0f84f48cd7acf63f4c8312f7de97fa173086deaddf200fe7f07990885b",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 5,
+        "message": "E_HIA_ASSEMBLY: line 5: unterminated function; explicit end required",
+        "span": {
+          "byte_end": 118,
+          "byte_start": 118,
+          "column": 1,
+          "end_column": 1,
+          "end_line": 5,
+          "kind": "source_line",
+          "line": 5
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "bare-return-lf",
+      "elapsed_ns": 36275,
+      "input_bytes": 245,
+      "input_sha256": "6e32195e223688a363b4f66e6aabc0309d1fefdc71fc53efa4c8352757298f49",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 240,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "5848c9db5636d5ffca19b2836f5d082113d56d927065f3faf007a14bc56d0cec",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "bare-return-crlf",
+      "elapsed_ns": 37590,
+      "input_bytes": 253,
+      "input_sha256": "2b51f4ce0f2b5465dfa8a021ada799aeb545018866b9d71795a4f9d56037009c",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 246,
+          "byte_start": 234,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "7329bd6aeb49dc6509b890fb12972c9238b17a70ca5838fead67c825a9172c9f",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "v2-comment-lead",
+      "elapsed_ns": 38986,
+      "input_bytes": 263,
+      "input_sha256": "1aa8afc67ab9696ed0002b7ee2e6a42c583f695d1068a498a0e84612b4a2a915",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 8,
+        "message": "E_HIA_ASSEMBLY: line 8: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 258,
+          "byte_start": 246,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 8,
+          "kind": "source_line",
+          "line": 8
+        }
+      },
+      "output_sha256": "dea05591f768d8352ebbb7e2c21774c7a01f29c539424b255551b8f2763558e1",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "v2-no-comment",
+      "elapsed_ns": 37499,
+      "input_bytes": 245,
+      "input_sha256": "d92b0a98a7b75f6bafbbf833beb6a8909299059d311198f22ddb135a73987c08",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 240,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "5848c9db5636d5ffca19b2836f5d082113d56d927065f3faf007a14bc56d0cec",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "bare-no-operations",
+      "elapsed_ns": 27849,
+      "input_bytes": 138,
+      "input_sha256": "566b98f3d4896892d59da094176f9bba0d4bf4c661186fdfa0e17f8e42f07eaa",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 4,
+        "message": "E_HIA_ASSEMBLY: line 4: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 133,
+          "byte_start": 126,
+          "column": 1,
+          "end_column": 8,
+          "end_line": 4,
+          "kind": "source_line",
+          "line": 4
+        }
+      },
+      "output_sha256": "6fb00b301e1622de821e35ba1c9f74b127b5599f769daa4979694e31d7c75e8b",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "bare-tabs-trailing",
+      "elapsed_ns": 40076,
+      "input_bytes": 248,
+      "input_sha256": "bc8ba567b086fe1a3b0eb7139e1ed5886d9b69968fadbc51b97adfa65aa9e425",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 243,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 16,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "e4f42b76fb1f66f07238240b7939b1765f6ded2e2a01c5fcefe8df8279c65aa0",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "bare-name128",
+      "elapsed_ns": 46716,
+      "input_bytes": 365,
+      "input_sha256": "93e4ca5f64cf501edbe2a54a578ce9f5db5081588555c12fccb038d33bb0786e",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 360,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 133,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "d7086f873436aca59760bc39c33d9884a6bbb642da41687629909539d1dc025b",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "name128-prefix",
+      "elapsed_ns": 152817,
+      "input_bytes": 1733,
+      "input_sha256": "50288aea606bad3fbc82286956dcf873c3151e0817f57bfa7b80cb5a7c861dfb",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 1728,
+          "byte_start": 1594,
+          "column": 1,
+          "end_column": 135,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "17dcf8918b50b9373fdd7a7ecd5348f3db5e9575e56345de41dfd84de4118a67",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "negative-const",
+      "elapsed_ns": 39551,
+      "input_bytes": 254,
+      "input_sha256": "c0eb5bc093b730085ab45eaa2ff162ee02048f1ac3968cfced326b68a21e5fa5",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 249,
+          "byte_start": 237,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "022f009a9eb992f5616f8d5acdf6670b04762f8ee40454a2396af9f884d0a84a",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "zero-const",
+      "elapsed_ns": 35322,
+      "input_bytes": 245,
+      "input_sha256": "02aeb05da074f878f3aebb9379bd6ae72bc3aaf0592ed6defe71f059130b69c8",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 240,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "5848c9db5636d5ffca19b2836f5d082113d56d927065f3faf007a14bc56d0cec",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "null-const",
+      "elapsed_ns": 35248,
+      "input_bytes": 248,
+      "input_sha256": "370de0db08cfef5fcb54b03de74b1378120a25ebb8653eada21c9f2f1b2cfd9e",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 243,
+          "byte_start": 231,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "0649ade57e48c0798d8295d8c70bae79eec4b682edc4517307e1cbdb3ccd50d2",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "false-const",
+      "elapsed_ns": 39459,
+      "input_bytes": 246,
+      "input_sha256": "c2e6009126cc0b433b264e798a2384da570e0145e07d545ad9b7820c9693f194",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 241,
+          "byte_start": 229,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "c8759e3811cf28b3d17e2a56f26aa0c2c5ae75df917926de4f4dbb68d76262ed",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "blank-rows",
+      "elapsed_ns": 37559,
+      "input_bytes": 247,
+      "input_sha256": "072ec7a7f14af69ef7e72b633dc0081c60d1e8b3cc3fa8653787c179a4fd687b",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 9,
+        "message": "E_HIA_ASSEMBLY: line 9: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 242,
+          "byte_start": 230,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 9,
+          "kind": "source_line",
+          "line": 9
+        }
+      },
+      "output_sha256": "4bd9111452980af7b190caf0f5df99b4701a5a6c84081ef8440b274d0982448d",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "v2-whole-comment-mid",
+      "elapsed_ns": 41543,
+      "input_bytes": 257,
+      "input_sha256": "525eac4abc1a7c442804f7846b1cf1150fba5797dd1253f7078ac49e610b5bea",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 8,
+        "message": "E_HIA_ASSEMBLY: line 8: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 252,
+          "byte_start": 240,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 8,
+          "kind": "source_line",
+          "line": 8
+        }
+      },
+      "output_sha256": "b9dca161e7eab51f25fd444111ab4bd330c3cb495a8dd67a0379d38cf596f96b",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "suffix-unknown-grammar-after-target",
+      "elapsed_ns": 38571,
+      "input_bytes": 263,
+      "input_sha256": "d5686e85d545d96240e7a6ae5394941b91bbf0692bd787da7e6b376e0a7566f1",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 240,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "5848c9db5636d5ffca19b2836f5d082113d56d927065f3faf007a14bc56d0cec",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "exact-raw-cap",
+      "elapsed_ns": 37854268,
+      "input_bytes": 1048576,
+      "input_sha256": "16f388a2f1c8ef087a6320912e23db3af18de22559085ad0a0426940bf69ef74",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 240,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "5848c9db5636d5ffca19b2836f5d082113d56d927065f3faf007a14bc56d0cec",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "valid-return",
+      "elapsed_ns": 38767,
+      "input_bytes": 246,
+      "input_sha256": "03dcdfe5b5f4c01a3f6fbfc3912677681a6c6317c5ea3cc856cc793f6c1958e5",
+      "native_reason": 0,
+      "ordinary": {
+        "code": null,
+        "grammar_parsed": true,
+        "lexical_preflight_passed": true,
+        "line": null,
+        "message": null,
+        "span": null
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "ret-open-paren",
+      "elapsed_ns": 38046,
+      "input_bytes": 245,
+      "input_sha256": "8a439046a4db39a5851677add69a93bdb8bcc2a6385c49eb80c91d5f5f828621",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 240,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "ret-close-paren",
+      "elapsed_ns": 41064,
+      "input_bytes": 246,
+      "input_sha256": "1d7d260ac944b43b3681ded7821db9020fc886286f8e9698d5062f123d86c7f3",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 241,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 14,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "ret-parentheses-whitespace",
+      "elapsed_ns": 41235,
+      "input_bytes": 247,
+      "input_sha256": "91819cd1961f013270124672ed0073f7efb79f09f7700f810b7e5646b6c6da57",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 242,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 15,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "ret-two-names",
+      "elapsed_ns": 96384,
+      "input_bytes": 251,
+      "input_sha256": "606fff670ebdb0bc852e3236ffd25349cd93ca314a282ca7228fcd70482165aa",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 246,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 19,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "ret-tab-separator",
+      "elapsed_ns": 38055,
+      "input_bytes": 245,
+      "input_sha256": "24f4d6738aa898e3187a7cbca1c2d88f6c56f895be2ac64c87d512e65da3e07c",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 240,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "ret-name129",
+      "elapsed_ns": 49529,
+      "input_bytes": 366,
+      "input_sha256": "87523a96e2c76753a11d530115d2387e59058e91714ef58f76f3d3b166133f63",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 361,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 134,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "ret-unicode-name",
+      "elapsed_ns": 36824,
+      "input_bytes": 239,
+      "input_sha256": "6f58d2bcfa802ba6d115b509947b2897cbff367d1a0900244c394641c91e5a03",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 234,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 6,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "ret-inline-comment-v2",
+      "elapsed_ns": 38473,
+      "input_bytes": 253,
+      "input_sha256": "8ea276aa3bafd709deede9bc779e10455dd51625093d6e68d6985f0ef054f7f2",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 248,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 21,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "ret-comma",
+      "elapsed_ns": 40883,
+      "input_bytes": 247,
+      "input_sha256": "e7985c5396dfc5dcb2eac61c7c6c3205862e32f17a86e352a42c9be0edd18ab2",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 242,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 15,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "ret-name-dot",
+      "elapsed_ns": 51131,
+      "input_bytes": 245,
+      "input_sha256": "106328371808690bea892362549dd218e059560a54243beb3cbc963d7278c304",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 240,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "ret-not-ret",
+      "elapsed_ns": 40162,
+      "input_bytes": 246,
+      "input_sha256": "60b589a77c5cc53c05fd03c35764fa5b98002fd9366f24ab27ae313123816612",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 241,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 14,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "malformed-jump",
+      "elapsed_ns": 37365,
+      "input_bytes": 243,
+      "input_sha256": "9c499948812899c2e21d87071a81b69ed8784203690235da4aa9a66317de86ec",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 238,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 11,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "malformed-branch",
+      "elapsed_ns": 36452,
+      "input_bytes": 250,
+      "input_sha256": "2c5811be4a4bc696ff0b25c1a5370685b30939f4737d77321aca94ba968325d0",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 245,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 18,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "malformed-trap",
+      "elapsed_ns": 34609,
+      "input_bytes": 240,
+      "input_sha256": "3b058b68c09625d183be7ac6b98e311a51b293e4aeb82a4390ff78365c903c69",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 235,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 8,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "missing-header",
+      "elapsed_ns": 20585,
+      "input_bytes": 208,
+      "input_sha256": "3b604e2b75ed097132ca0d87c6d57b9b82a6245a21d2f73cfa66657f1499aa80",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 1,
+        "message": "E_HIA_ASSEMBLY: line 1: expected explicit hia-asm.v1/v2, primitive v6/v7/v8/v9 schema, and module",
+        "span": {
+          "byte_end": 70,
+          "byte_start": 0,
+          "column": 1,
+          "end_column": 71,
+          "end_line": 1,
+          "kind": "source_line",
+          "line": 1
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "wrong-schema",
+      "elapsed_ns": 22730,
+      "input_bytes": 245,
+      "input_sha256": "7f75117d6f1cc33ea9915de072aaa1b116c02167a585a345e3068cbd87a688a2",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 240,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "header-name-too-long",
+      "elapsed_ns": 32169,
+      "input_bytes": 370,
+      "input_sha256": "12abe54af4f56deb854700671bb9b7de02ee181a5e40672250549195080b3c68",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 1,
+        "message": "E_HIA_ASSEMBLY: line 1: expected explicit hia-asm.v1/v2, primitive v6/v7/v8/v9 schema, and module",
+        "span": {
+          "byte_end": 161,
+          "byte_start": 0,
+          "column": 1,
+          "end_column": 162,
+          "end_line": 1,
+          "kind": "source_line",
+          "line": 1
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "malformed-header",
+      "elapsed_ns": 22171,
+      "input_bytes": 247,
+      "input_sha256": "07432f6837677936b4679acaed565c60ba3e04f412c0e81e21be17c10502ecba",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 1,
+        "message": "E_HIA_ASSEMBLY: line 1: expected explicit hia-asm.v1/v2, primitive v6/v7/v8/v9 schema, and module",
+        "span": {
+          "byte_end": 38,
+          "byte_start": 0,
+          "column": 1,
+          "end_column": 39,
+          "end_line": 1,
+          "kind": "source_line",
+          "line": 1
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "wrong-fn-param",
+      "elapsed_ns": 1222530,
+      "input_bytes": 242,
+      "input_sha256": "029a040a38eea3d18b1ed139f6613a1e1beb6bf64616a2914748fc181f761090",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: expected name:type for every value",
+        "span": {
+          "byte_end": 104,
+          "byte_start": 37,
+          "column": 1,
+          "end_column": 68,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "two-formals",
+      "elapsed_ns": 31323,
+      "input_bytes": 250,
+      "input_sha256": "354848de5c47c2d95df0034c8525fd09edae8552c6fa1382a73ebf22bf4067bc",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 245,
+          "byte_start": 233,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "bad-loan",
+      "elapsed_ns": 29141,
+      "input_bytes": 242,
+      "input_sha256": "1655a904a5750685c55eea7d6cf283c50caff121adecde2c1b3ca5ba73b25580",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 104,
+          "byte_start": 37,
+          "column": 1,
+          "end_column": 68,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "missing-loan",
+      "elapsed_ns": 26110,
+      "input_bytes": 224,
+      "input_sha256": "6fdd581ce792475c0a802dc00430df56e8c3d5bad246d16026b4e8b7042574e2",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 219,
+          "byte_start": 207,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "effects-other",
+      "elapsed_ns": 27330,
+      "input_bytes": 249,
+      "input_sha256": "2891e3d42be49b4243e61db5e3568563bd18a7d7babef114abdaf92c7fe6e7de",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 244,
+          "byte_start": 232,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "malformed-block",
+      "elapsed_ns": 37062,
+      "input_bytes": 242,
+      "input_sha256": "f36fbf23d63f8d696517ad20c84be1a27a3f5ffd8cb1ccca94b454b9689a62bd",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 3,
+        "message": "E_HIA_ASSEMBLY: line 3: expected name:type for every value",
+        "span": {
+          "byte_end": 122,
+          "byte_start": 108,
+          "column": 1,
+          "end_column": 15,
+          "end_line": 3,
+          "kind": "source_line",
+          "line": 3
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "prior-block-terminated",
+      "elapsed_ns": 37100,
+      "input_bytes": 259,
+      "input_sha256": "fafac2b65db8c017c2ae1912ceb2f8e8107cd60e35a9213d4d51dc3dc89a03a4",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 8,
+        "message": "E_HIA_ASSEMBLY: line 8: expected block header or function end",
+        "span": {
+          "byte_end": 254,
+          "byte_start": 242,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 8,
+          "kind": "source_line",
+          "line": 8
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "prior-end-then-ret",
+      "elapsed_ns": 39445,
+      "input_bytes": 263,
+      "input_sha256": "ea9ec1369023bceeb048750dbfc856c9395c309042305a54b05bdf8ea1903721",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 9,
+        "message": "E_HIA_ASSEMBLY: line 9: expected explicit function header",
+        "span": {
+          "byte_end": 258,
+          "byte_start": 246,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 9,
+          "kind": "source_line",
+          "line": 9
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "earlier-unknown-opcode-shape",
+      "elapsed_ns": 40040,
+      "input_bytes": 240,
+      "input_sha256": "03aaf1977db3d8f07d8a46486557abd81c9d5785abb70244b995512c2c9e1d8d",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 235,
+          "byte_start": 223,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "earlier-invalid-op-operand",
+      "elapsed_ns": 36534,
+      "input_bytes": 244,
+      "input_sha256": "a7bea2580ebf6038653c0d954cd2ac10fa0209d834cff346351b4941c9739361",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 6,
+        "message": "E_HIA_ASSEMBLY: line 6: expected explicit ASCII names",
+        "span": {
+          "byte_end": 226,
+          "byte_start": 194,
+          "column": 1,
+          "end_column": 33,
+          "end_line": 6,
+          "kind": "source_line",
+          "line": 6
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "earlier-bad-const-json",
+      "elapsed_ns": 34377,
+      "input_bytes": 246,
+      "input_sha256": "ccdad02c400ebe285283ef3384c2b204bb90ddf067292dec942115f1e8fdc7a3",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 5,
+        "message": "E_HIA_ASSEMBLY: line 5: attributes require bounded strict JSON",
+        "span": {
+          "byte_end": 194,
+          "byte_start": 163,
+          "column": 1,
+          "end_column": 32,
+          "end_line": 5,
+          "kind": "source_line",
+          "line": 5
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "earlier-const-large",
+      "elapsed_ns": 34749,
+      "input_bytes": 254,
+      "input_sha256": "5fb958cb6ff85c099d544309267af764cd50c42890454f8e7a7bd74da4692697",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 249,
+          "byte_start": 237,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "earlier-bad-attrs",
+      "elapsed_ns": 33653,
+      "input_bytes": 246,
+      "input_sha256": "fe480f3b48b0f2e12b1ae097519245d021f9df3f08c35a1daa80fa6f4c597c2c",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 5,
+        "message": "E_HIA_ASSEMBLY: line 5: attributes require bounded strict JSON",
+        "span": {
+          "byte_end": 194,
+          "byte_start": 163,
+          "column": 1,
+          "end_column": 32,
+          "end_line": 5,
+          "kind": "source_line",
+          "line": 5
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "earlier-other-ops",
+      "elapsed_ns": 36712,
+      "input_bytes": 245,
+      "input_sha256": "ef0a9c64e4fdc30fb837b16abc4c197e829c5742434b9faab2ca3721973d4d87",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 240,
+          "byte_start": 228,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "earlier-v2-short-const",
+      "elapsed_ns": 34528,
+      "input_bytes": 233,
+      "input_sha256": "1a071a0d1a3fe3cdee34c8d0874edcdce719f579f0259ed49c98d24c93d45987",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 228,
+          "byte_start": 216,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "v1-comment-lead",
+      "elapsed_ns": 59308,
+      "input_bytes": 263,
+      "input_sha256": "c92a8471813f16d921b243d4fe81284ac56ebd56125e5cc1eb1a345615fe3195",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 1,
+        "message": "E_HIA_ASSEMBLY: line 1: expected explicit hia-asm.v1/v2, primitive v6/v7/v8/v9 schema, and module",
+        "span": {
+          "byte_end": 17,
+          "byte_start": 0,
+          "column": 1,
+          "end_column": 9,
+          "end_line": 1,
+          "kind": "source_line",
+          "line": 1
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "v2-inline-comment-earlier",
+      "elapsed_ns": 34221,
+      "input_bytes": 255,
+      "input_sha256": "76292aa5cd810d3c0846b01da747fcd5847ed5b7efb19aad5de6a5c998be0307",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 250,
+          "byte_start": 238,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "unicode-space-before-header",
+      "elapsed_ns": 28855,
+      "input_bytes": 247,
+      "input_sha256": "a43d29a9334d0ca4e30692f87bd4324d7decdcc696a5a2ee64ab3ebb97bbdaac",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 1,
+        "message": "E_HIA_ASSEMBLY: line 1: expected explicit hia-asm.v1/v2, primitive v6/v7/v8/v9 schema, and module",
+        "span": {
+          "byte_end": 38,
+          "byte_start": 0,
+          "column": 1,
+          "end_column": 38,
+          "end_line": 1,
+          "kind": "source_line",
+          "line": 1
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "unknown-double-space-fn",
+      "elapsed_ns": 28294,
+      "input_bytes": 246,
+      "input_sha256": "5a86bb96ada2ae3536ee55a9629389c3246d2f665f5922d25b8b5d926cf31e2c",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 241,
+          "byte_start": 229,
+          "column": 1,
+          "end_column": 13,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "lexical-invalid-utf8-later",
+      "elapsed_ns": 14059,
+      "input_bytes": 246,
+      "input_sha256": "700ffdc64eb888a619493f0d75215321202fdd3534827d372790a163e8152773",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": false,
+        "line": null,
+        "message": "E_HIA_ASSEMBLY: source is not valid UTF-8",
+        "span": null
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "lexical-nul-later",
+      "elapsed_ns": 17659,
+      "input_bytes": 246,
+      "input_sha256": "2741f3de6388861809f675a5b204fa3b04246f6332b465d5ed29737b661905be",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": false,
+        "line": null,
+        "message": "E_HIA_ASSEMBLY: unsupported control character or byte-order mark",
+        "span": null
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "lexical-bom-later",
+      "elapsed_ns": 17511,
+      "input_bytes": 248,
+      "input_sha256": "3f291fefe1daf6d2692b7974053020c8627c06317583d1fda4fd95193c6ac851",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": false,
+        "line": null,
+        "message": "E_HIA_ASSEMBLY: unsupported control character or byte-order mark",
+        "span": null
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "lexical-cr-later",
+      "elapsed_ns": 18652,
+      "input_bytes": 247,
+      "input_sha256": "4170a78c656093565f9931f8cdd3c955d72d3165b904dd94efcb09eddafd7380",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": false,
+        "line": 9,
+        "message": "E_HIA_ASSEMBLY: line 9: carriage return must be part of CRLF",
+        "span": {
+          "byte_end": 247,
+          "byte_start": 245,
+          "column": 1,
+          "end_column": 3,
+          "end_line": 9,
+          "kind": "source_line",
+          "line": 9
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "lexical-line-width-later",
+      "elapsed_ns": 718073,
+      "input_bytes": 16630,
+      "input_sha256": "c07ee3423d801aca2d6098834865ab01d31e65bf3c0cd80eb8f9535a8ecaedd2",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY_LIMIT",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": false,
+        "line": 9,
+        "message": "E_HIA_ASSEMBLY_LIMIT: line 9: line exceeds byte budget",
+        "span": {
+          "byte_end": 16630,
+          "byte_start": 245,
+          "column": 1,
+          "end_column": 16386,
+          "end_line": 9,
+          "kind": "source_line",
+          "line": 9
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "lexical-line-count-later",
+      "elapsed_ns": 379232,
+      "input_bytes": 16629,
+      "input_sha256": "0e204fae90e772951dfc17560961bb432cc1c1192391956a671a9f11b6c2bad8",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY_LIMIT",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": false,
+        "line": null,
+        "message": "E_HIA_ASSEMBLY_LIMIT: source exceeds line budget",
+        "span": null
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "lexical-mixed-width-utf8",
+      "elapsed_ns": 425158,
+      "input_bytes": 16632,
+      "input_sha256": "fd74b4acf10a44f85b15b04404f1a14f3e1d15e98ea0a30e2c0abda8737322bf",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": false,
+        "line": null,
+        "message": "E_HIA_ASSEMBLY: source is not valid UTF-8",
+        "span": null
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "exact-cap-invalid-last",
+      "elapsed_ns": 33739743,
+      "input_bytes": 1048576,
+      "input_sha256": "de9cc7fa47cb66b72f8e8ccdb31f32ca4c201accf0b03f9429c3d4e7606f9316",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": false,
+        "line": null,
+        "message": "E_HIA_ASSEMBLY: source is not valid UTF-8",
+        "span": null
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-0",
+      "elapsed_ns": 48968,
+      "input_bytes": 360,
+      "input_sha256": "153f2562b66bab5f29dac372401e0579ff1859796a7696d1252521adfa31e7f9",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 8,
+        "message": "E_HIA_ASSEMBLY: line 8: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 353,
+          "byte_start": 338,
+          "column": 1,
+          "end_column": 16,
+          "end_line": 8,
+          "kind": "source_line",
+          "line": 8
+        }
+      },
+      "output_sha256": "162ee98be38edc7351821a5b1691b86cea0ca2badb5d9cf08829ea28d91aa2dd",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-0",
+      "elapsed_ns": 34177,
+      "input_bytes": 357,
+      "input_sha256": "5e6650772c03a192f55cfe2ccb4fd0ed3a931d073efff8122ca116085d471d09",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 3,
+        "message": "E_HIA_ASSEMBLY: line 3: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 164,
+          "byte_start": 67,
+          "column": 1,
+          "end_column": 98,
+          "end_line": 3,
+          "kind": "source_line",
+          "line": 3
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-1",
+      "elapsed_ns": 52668,
+      "input_bytes": 406,
+      "input_sha256": "07c172c83ab47b7c17edb4a2836c981fc813c58011aaee1c874627d9712e957b",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 399,
+          "byte_start": 377,
+          "column": 1,
+          "end_column": 23,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "3f778b8013b6bf496a13e15dcc9d1cc48c0a657e5b83478be82982f6e58fd665",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-1",
+      "elapsed_ns": 56691,
+      "input_bytes": 403,
+      "input_sha256": "388b3201116f72a01ea9f1f9156d8439c32c9d30b976c9555789766022fd4abb",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 156,
+          "byte_start": 62,
+          "column": 1,
+          "end_column": 95,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-2",
+      "elapsed_ns": 35566,
+      "input_bytes": 243,
+      "input_sha256": "0a9403042c809019ff951e47dcd260943e18b04a1cdabf6f2406bd772438353a",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 4,
+        "message": "E_HIA_ASSEMBLY: line 4: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 236,
+          "byte_start": 227,
+          "column": 1,
+          "end_column": 10,
+          "end_line": 4,
+          "kind": "source_line",
+          "line": 4
+        }
+      },
+      "output_sha256": "ee5333894d633793ee7a01e7eca312e21aec5d69952dfb79f89147bab10e04f6",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-2",
+      "elapsed_ns": 36977,
+      "input_bytes": 240,
+      "input_sha256": "7401a9b22e1cfca01e7e5ddbc8bffa3fe2b4a55574d9311b49d18ce5b4c3b320",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 174,
+          "byte_start": 61,
+          "column": 1,
+          "end_column": 114,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-3",
+      "elapsed_ns": 31106,
+      "input_bytes": 176,
+      "input_sha256": "1a8b0484cc75b3e897340c3c6f5058f646c7a2db5fd5f8f9bd24e069d9cf4d9c",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 5,
+        "message": "E_HIA_ASSEMBLY: line 5: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 171,
+          "byte_start": 161,
+          "column": 1,
+          "end_column": 11,
+          "end_line": 5,
+          "kind": "source_line",
+          "line": 5
+        }
+      },
+      "output_sha256": "2f99bf2f6378033e09026b7b1be401d73608f586a128c1ab75cb4c98f4958783",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-3",
+      "elapsed_ns": 29372,
+      "input_bytes": 173,
+      "input_sha256": "698ccf91097337024fc5ffc4c21511269ff805955d5778a17eed1fbb0c4227f6",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 3,
+        "message": "E_HIA_ASSEMBLY: line 3: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 133,
+          "byte_start": 60,
+          "column": 1,
+          "end_column": 74,
+          "end_line": 3,
+          "kind": "source_line",
+          "line": 3
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-4",
+      "elapsed_ns": 37734,
+      "input_bytes": 276,
+      "input_sha256": "fba32e1561bb8f3f5c3da25bb16ee4cbf8f1561bfa6b713fdd2555fbaf5ffe80",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 4,
+        "message": "E_HIA_ASSEMBLY: line 4: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 271,
+          "byte_start": 241,
+          "column": 1,
+          "end_column": 31,
+          "end_line": 4,
+          "kind": "source_line",
+          "line": 4
+        }
+      },
+      "output_sha256": "bd93aca471a726fb06c70d3b46eeff35695c2eba37478f54d5a32fd5c83dff5a",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-4",
+      "elapsed_ns": 31025,
+      "input_bytes": 273,
+      "input_sha256": "87fa92e2c9ec2da8345d2a31c500d9cb6eb7cac4d91c2ca9026c37955baa72fc",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 172,
+          "byte_start": 46,
+          "column": 1,
+          "end_column": 127,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-5",
+      "elapsed_ns": 67328,
+      "input_bytes": 420,
+      "input_sha256": "fa7b270cb0622d5fbc5974bc09a92722e31bec7ca557198947d19411d116c469",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 413,
+          "byte_start": 387,
+          "column": 1,
+          "end_column": 27,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "ea8829b79540b55933a0538ccce8cddf640ad5e7df71981d33917ea4eba37ed4",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-5",
+      "elapsed_ns": 38356,
+      "input_bytes": 417,
+      "input_sha256": "dfad30a1d08e6da528944931306eee254a878f7f23e20aa7b5a906207aa1cdb1",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 151,
+          "byte_start": 49,
+          "column": 1,
+          "end_column": 103,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-6",
+      "elapsed_ns": 50409,
+      "input_bytes": 389,
+      "input_sha256": "02b640a1562a88d685c83f0aa0eaffd27ee07d9079e3045d3917b08758496b29",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 382,
+          "byte_start": 372,
+          "column": 1,
+          "end_column": 11,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "e63a364675b58ea579330aa325a96da3cfb419021175f6fa2b0a5607df8abfd4",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-6",
+      "elapsed_ns": 33043,
+      "input_bytes": 386,
+      "input_sha256": "88a42f1e16e720d1f812b91c4ac85d28f72e7b79eecb2d18a4d1153ec4ed06e5",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 164,
+          "byte_start": 66,
+          "column": 1,
+          "end_column": 99,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-7",
+      "elapsed_ns": 49003,
+      "input_bytes": 414,
+      "input_sha256": "86048d05986c35172ca8799a76dc2b5f47b6046df1db583d72e25173ccd9664b",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 8,
+        "message": "E_HIA_ASSEMBLY: line 8: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 407,
+          "byte_start": 398,
+          "column": 1,
+          "end_column": 10,
+          "end_line": 8,
+          "kind": "source_line",
+          "line": 8
+        }
+      },
+      "output_sha256": "5f365698b8c467eb57771d0db8cb3afb98c17c0a49e1511d9b0a0654d66d2b2b",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-7",
+      "elapsed_ns": 33125,
+      "input_bytes": 411,
+      "input_sha256": "97ebde3b0e98a2e8eef5859245437b206a0addfc85a2524a7cce20cba973cda2",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 3,
+        "message": "E_HIA_ASSEMBLY: line 3: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 159,
+          "byte_start": 62,
+          "column": 1,
+          "end_column": 98,
+          "end_line": 3,
+          "kind": "source_line",
+          "line": 3
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-8",
+      "elapsed_ns": 32319,
+      "input_bytes": 229,
+      "input_sha256": "14b438dbe39b8f43fa86f9ac71d30dc16c666ee3d1c763185942ec99a9d7a1b3",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 4,
+        "message": "E_HIA_ASSEMBLY: line 4: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 224,
+          "byte_start": 208,
+          "column": 1,
+          "end_column": 17,
+          "end_line": 4,
+          "kind": "source_line",
+          "line": 4
+        }
+      },
+      "output_sha256": "43f0947b244cb382b489175f7ae5f08405f359aaa481436d64629bacd9e671de",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-8",
+      "elapsed_ns": 28973,
+      "input_bytes": 226,
+      "input_sha256": "2912f277c8939fb61d21f0903b16b7ec4a7b81a030a75f3a593a5a2fbdb3047e",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 166,
+          "byte_start": 64,
+          "column": 1,
+          "end_column": 103,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-9",
+      "elapsed_ns": 50273,
+      "input_bytes": 461,
+      "input_sha256": "5fbab7fc98a62aebe2998d2d93005f83f17a483f57bdfed6911b13c52404772a",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 454,
+          "byte_start": 416,
+          "column": 1,
+          "end_column": 39,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "9674fa5599adac9b26243e40b285750bcf0a3d0370fd260092221ae872e5ffb5",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-9",
+      "elapsed_ns": 37657,
+      "input_bytes": 458,
+      "input_sha256": "2f9ea2041a0622ff28139f6a7b3ced13d2e468c9322b1a0860de79689606500b",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 156,
+          "byte_start": 55,
+          "column": 1,
+          "end_column": 102,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-10",
+      "elapsed_ns": 34094,
+      "input_bytes": 255,
+      "input_sha256": "ae5694cddb29b4cd9cac3e40f273ed5716f2db8e977430e90adc227e91708d12",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 4,
+        "message": "E_HIA_ASSEMBLY: line 4: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 248,
+          "byte_start": 220,
+          "column": 1,
+          "end_column": 29,
+          "end_line": 4,
+          "kind": "source_line",
+          "line": 4
+        }
+      },
+      "output_sha256": "c5c19899abc232182eac39fc6ca77830f39deae50699c6d5c7a583d83d09624a",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-10",
+      "elapsed_ns": 29089,
+      "input_bytes": 252,
+      "input_sha256": "2f9e84b68212338b4f11796cdfa2c56b721ae9ba2d60ac2131038678be60f02d",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 154,
+          "byte_start": 40,
+          "column": 1,
+          "end_column": 115,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-11",
+      "elapsed_ns": 50555,
+      "input_bytes": 246,
+      "input_sha256": "4b6d25aac4fd846baf018fa1d1b9923bab0fb72701c2ec31e2b3dd78ac51de2d",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 4,
+        "message": "E_HIA_ASSEMBLY: line 4: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 239,
+          "byte_start": 214,
+          "column": 1,
+          "end_column": 26,
+          "end_line": 4,
+          "kind": "source_line",
+          "line": 4
+        }
+      },
+      "output_sha256": "9f84a4e4531445717d4f299b7a86f09f7bbb7141bc81332daa4d388c8b63900c",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-11",
+      "elapsed_ns": 33974,
+      "input_bytes": 243,
+      "input_sha256": "0067bb547510740f2ade6a96d97d3795aade0fc2cb877fd644fffede1294a0d1",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 158,
+          "byte_start": 64,
+          "column": 1,
+          "end_column": 95,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-12",
+      "elapsed_ns": 139745,
+      "input_bytes": 437,
+      "input_sha256": "0b70c734b3a6995d491de696b0ca11e3e2c6a5205ed9df4c73ce75359a8ba8d1",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 430,
+          "byte_start": 411,
+          "column": 1,
+          "end_column": 20,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "59d2939d82af1def4cbc8a34821233306ee8a0434ee45a695fde4c9f7985b60f",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-12",
+      "elapsed_ns": 36156,
+      "input_bytes": 434,
+      "input_sha256": "cac681cf50947fc85608a25c789daf5d62324dbbe2402c8d80ec4f8351cba186",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 165,
+          "byte_start": 65,
+          "column": 1,
+          "end_column": 101,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-13",
+      "elapsed_ns": 49786,
+      "input_bytes": 404,
+      "input_sha256": "8096724cc30f9c968fcdff840b3efa8da6ebae39da6744706e491da868fbcd36",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 399,
+          "byte_start": 378,
+          "column": 1,
+          "end_column": 22,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "cc1afe2fd5a6d591df43822c278496aeba743fb6ccb60e8b548f9fcf3485031d",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-13",
+      "elapsed_ns": 34630,
+      "input_bytes": 401,
+      "input_sha256": "ce70a70b873baeca36512efe68af96cc443d766f1f7d28038c9a8b9d59175f41",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 158,
+          "byte_start": 61,
+          "column": 1,
+          "end_column": 98,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-14",
+      "elapsed_ns": 34129,
+      "input_bytes": 242,
+      "input_sha256": "378b3032055c1538791c92f843cc70ce0fd122bc5704972f46fc7374e972e000",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 4,
+        "message": "E_HIA_ASSEMBLY: line 4: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 237,
+          "byte_start": 209,
+          "column": 1,
+          "end_column": 29,
+          "end_line": 4,
+          "kind": "source_line",
+          "line": 4
+        }
+      },
+      "output_sha256": "0a7e5eb85e5cb2ae256f93de048b56c7c3c04b74c01d42a71cd42317a1482a30",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-14",
+      "elapsed_ns": 29859,
+      "input_bytes": 239,
+      "input_sha256": "e0a4a35a8c554e5f3ab8b2cf34333b0d64d4b5e249b1fad073cb82875ff86866",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 156,
+          "byte_start": 63,
+          "column": 1,
+          "end_column": 94,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-15",
+      "elapsed_ns": 50039,
+      "input_bytes": 393,
+      "input_sha256": "2b1768382470b0e9102e36e5bb6a3f7def5d523ee7ac30423ef629afb05de0f3",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 8,
+        "message": "E_HIA_ASSEMBLY: line 8: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 388,
+          "byte_start": 363,
+          "column": 1,
+          "end_column": 26,
+          "end_line": 8,
+          "kind": "source_line",
+          "line": 8
+        }
+      },
+      "output_sha256": "4879f5e278d5a0034d09a4052d12228994e5993604efdc300635c1241a3447c5",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-15",
+      "elapsed_ns": 37548,
+      "input_bytes": 390,
+      "input_sha256": "10ea47468cb5f3682be554a8e9ed719141bbc0c66b2bc4811782554d4afb9252",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 3,
+        "message": "E_HIA_ASSEMBLY: line 3: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 157,
+          "byte_start": 71,
+          "column": 1,
+          "end_column": 87,
+          "end_line": 3,
+          "kind": "source_line",
+          "line": 3
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-16",
+      "elapsed_ns": 72891,
+      "input_bytes": 505,
+      "input_sha256": "9925dfba9031dbdd9a045669f280513172572254157fc5129f42eda8e154bb9c",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 8,
+        "message": "E_HIA_ASSEMBLY: line 8: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 498,
+          "byte_start": 462,
+          "column": 1,
+          "end_column": 37,
+          "end_line": 8,
+          "kind": "source_line",
+          "line": 8
+        }
+      },
+      "output_sha256": "6e5445b6172d658b531f7523e864ce72b6b1d2ced4d64656dedbbbf1d1fe9171",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-16",
+      "elapsed_ns": 590330,
+      "input_bytes": 502,
+      "input_sha256": "d929fe5d35100fe987f010ee724bba3076f94974c0868ddf5ee79c5b0bd75427",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 3,
+        "message": "E_HIA_ASSEMBLY: line 3: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 191,
+          "byte_start": 76,
+          "column": 1,
+          "end_column": 116,
+          "end_line": 3,
+          "kind": "source_line",
+          "line": 3
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-17",
+      "elapsed_ns": 85958,
+      "input_bytes": 416,
+      "input_sha256": "364b5feb03de129aa2272d022752e37b3fe65d36cb80981dc9f86d2ff9bad2ca",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 8,
+        "message": "E_HIA_ASSEMBLY: line 8: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 411,
+          "byte_start": 391,
+          "column": 1,
+          "end_column": 21,
+          "end_line": 8,
+          "kind": "source_line",
+          "line": 8
+        }
+      },
+      "output_sha256": "036e05bddabf93ff012ef0bd1328968ef9b170ad882978aefb1846295bed394a",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-17",
+      "elapsed_ns": 37077,
+      "input_bytes": 413,
+      "input_sha256": "f17f0ece2e5233bd848f4d1f3f0fbceb7dca31028121adaeb8898db3fe5a8fe4",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 3,
+        "message": "E_HIA_ASSEMBLY: line 3: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 165,
+          "byte_start": 57,
+          "column": 1,
+          "end_column": 109,
+          "end_line": 3,
+          "kind": "source_line",
+          "line": 3
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-18",
+      "elapsed_ns": 562726,
+      "input_bytes": 376,
+      "input_sha256": "bdb2f4f736007bfcdcc75b527f5b0e154f7cc8110bca106a491a5677a5fc5428",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 371,
+          "byte_start": 350,
+          "column": 1,
+          "end_column": 22,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "8000043d82e7732d942d8783bd700709bfbccf9e6558ebd50b6a574f5d204815",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-18",
+      "elapsed_ns": 65717,
+      "input_bytes": 373,
+      "input_sha256": "12706c6a874d85140ca545782cc3272cbc3e92d4f5fc7fe059dc5bd1b9ea5fbf",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 133,
+          "byte_start": 37,
+          "column": 1,
+          "end_column": 97,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-19",
+      "elapsed_ns": 33921,
+      "input_bytes": 227,
+      "input_sha256": "5b44b996e26d42d4c97e272626cff0bf4c97a056bd721ffd6614172e9cafd368",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 4,
+        "message": "E_HIA_ASSEMBLY: line 4: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 220,
+          "byte_start": 195,
+          "column": 1,
+          "end_column": 26,
+          "end_line": 4,
+          "kind": "source_line",
+          "line": 4
+        }
+      },
+      "output_sha256": "68d63d66f53f668547e91df9e17dc9fdbca5223bd06d01165850743644a3a30f",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-19",
+      "elapsed_ns": 27222,
+      "input_bytes": 224,
+      "input_sha256": "75ed0b94534535fb74a5796f0a7089ecc7a08f5aaebe2148b8ddfa679c8d6a58",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 149,
+          "byte_start": 59,
+          "column": 1,
+          "end_column": 91,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-20",
+      "elapsed_ns": 70731,
+      "input_bytes": 416,
+      "input_sha256": "d425482aed6ccae98fd80bde611eb71448de90bc9369c6d49b817b0740ca3ccd",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 409,
+          "byte_start": 382,
+          "column": 1,
+          "end_column": 28,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "1690a8e11ce34f3329dfcb724f9bd23c2b2aa6faed1593fa047eb2215a839f18",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-20",
+      "elapsed_ns": 34912,
+      "input_bytes": 413,
+      "input_sha256": "d0ca97680d31c0ce8f62a2395d205f67236b1a41789df8da3ce00a2a7503ab43",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 145,
+          "byte_start": 39,
+          "column": 1,
+          "end_column": 107,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-21",
+      "elapsed_ns": 48386,
+      "input_bytes": 398,
+      "input_sha256": "70ec68ebe6a687332585ac8a593f7bd2f903511cc46727e9d09452e601a71bed",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 8,
+        "message": "E_HIA_ASSEMBLY: line 8: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 393,
+          "byte_start": 369,
+          "column": 1,
+          "end_column": 25,
+          "end_line": 8,
+          "kind": "source_line",
+          "line": 8
+        }
+      },
+      "output_sha256": "88ddce35843f4d67054ef260bcec8cf1b6f33a80088bbdf73bde3e67bd0f3b2e",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-21",
+      "elapsed_ns": 33565,
+      "input_bytes": 395,
+      "input_sha256": "46f2109f4213ed449d1eb1fd067050031e6e24ca3f898c8088f3e22f4cf3cd1c",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 3,
+        "message": "E_HIA_ASSEMBLY: line 3: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 158,
+          "byte_start": 80,
+          "column": 1,
+          "end_column": 79,
+          "end_line": 3,
+          "kind": "source_line",
+          "line": 3
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-22",
+      "elapsed_ns": 51481,
+      "input_bytes": 454,
+      "input_sha256": "a1b12668ceac30c1e8e1e09c20660b6f8cfb782e1901726591806e2510de1a53",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 8,
+        "message": "E_HIA_ASSEMBLY: line 8: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 447,
+          "byte_start": 423,
+          "column": 1,
+          "end_column": 25,
+          "end_line": 8,
+          "kind": "source_line",
+          "line": 8
+        }
+      },
+      "output_sha256": "25680dbca5838560c59eea77be5bde6a6979489bab394e3d2067142f64788f5a",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-22",
+      "elapsed_ns": 35013,
+      "input_bytes": 451,
+      "input_sha256": "aed6c8d43479697ff713ee0626299573b6fda3c86c4ef80a7837271823330db7",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 3,
+        "message": "E_HIA_ASSEMBLY: line 3: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 167,
+          "byte_start": 68,
+          "column": 1,
+          "end_column": 100,
+          "end_line": 3,
+          "kind": "source_line",
+          "line": 3
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-23",
+      "elapsed_ns": 49091,
+      "input_bytes": 417,
+      "input_sha256": "3f910512b6f6887e7b9a833549f0ebadbe882f860bd1f6932abd5ba27861143b",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 410,
+          "byte_start": 383,
+          "column": 1,
+          "end_column": 28,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "197c38c21a62c28b66d60c9ddcf883fedba332dd774c677d095c01d84bfcea02",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-23",
+      "elapsed_ns": 33234,
+      "input_bytes": 414,
+      "input_sha256": "2516ebca499ac450a6d30d743c36444d47c843cc7424e41e8c864c7a340bd726",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 160,
+          "byte_start": 53,
+          "column": 1,
+          "end_column": 108,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-24",
+      "elapsed_ns": 51155,
+      "input_bytes": 407,
+      "input_sha256": "8e22db2fa65a59c471ab1b1a4b6841f197db44ed832f7a9382a0f0fec770978c",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 400,
+          "byte_start": 375,
+          "column": 1,
+          "end_column": 26,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "7928bb0564489141787fe94e70e173e7d9d99a6558faf7afeb672cc98110db34",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-24",
+      "elapsed_ns": 34772,
+      "input_bytes": 404,
+      "input_sha256": "ec6aef67a5ec261294fbedac720a374df022745a555138b5e332fffca602778c",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 163,
+          "byte_start": 37,
+          "column": 1,
+          "end_column": 127,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-25",
+      "elapsed_ns": 38807,
+      "input_bytes": 254,
+      "input_sha256": "5ded28f8a078a8a62f9581149337dff7a5b95fb7114be5a7e635059ec8518850",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 4,
+        "message": "E_HIA_ASSEMBLY: line 4: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 249,
+          "byte_start": 222,
+          "column": 1,
+          "end_column": 28,
+          "end_line": 4,
+          "kind": "source_line",
+          "line": 4
+        }
+      },
+      "output_sha256": "0f61a1672d8ac901300cbd699639452ca353f80c081ce0ad00bc636bebfae55c",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-25",
+      "elapsed_ns": 28101,
+      "input_bytes": 251,
+      "input_sha256": "0019077c3850c36fa07bad2406b08e30dee92a7b17618661ef9f898cf02d552e",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 159,
+          "byte_start": 54,
+          "column": 1,
+          "end_column": 106,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-26",
+      "elapsed_ns": 34909,
+      "input_bytes": 233,
+      "input_sha256": "83f555c70e6b94c987ba0d2f70a5c13fb0934401b081154aaea21f01de60119e",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 5,
+        "message": "E_HIA_ASSEMBLY: line 5: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 226,
+          "byte_start": 210,
+          "column": 1,
+          "end_column": 17,
+          "end_line": 5,
+          "kind": "source_line",
+          "line": 5
+        }
+      },
+      "output_sha256": "e24254d7e407baca51bbec23ac331c5d6d68875fed26892ecb88d0dd3428a9ee",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-26",
+      "elapsed_ns": 28975,
+      "input_bytes": 230,
+      "input_sha256": "9958d065f0321cfd6aedf21482474f046a3c4352439522329677270c00a7978d",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 3,
+        "message": "E_HIA_ASSEMBLY: line 3: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 168,
+          "byte_start": 76,
+          "column": 1,
+          "end_column": 93,
+          "end_line": 3,
+          "kind": "source_line",
+          "line": 3
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-27",
+      "elapsed_ns": 41430,
+      "input_bytes": 219,
+      "input_sha256": "f5260cf6e8ed1e9426c65383585ce7edc5c7371ee71897078ab415a912ea9ed8",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 4,
+        "message": "E_HIA_ASSEMBLY: line 4: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 212,
+          "byte_start": 203,
+          "column": 1,
+          "end_column": 10,
+          "end_line": 4,
+          "kind": "source_line",
+          "line": 4
+        }
+      },
+      "output_sha256": "d4acb287c454eb567d0ead700f0c699da9931b80a2e7b98b50a0da1f0d1aad7e",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-27",
+      "elapsed_ns": 30266,
+      "input_bytes": 216,
+      "input_sha256": "7c05f559d1f50182f996b1534299ca0512abe1d1aa084bfb50cc3a79e9f601f5",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 152,
+          "byte_start": 65,
+          "column": 1,
+          "end_column": 88,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-28",
+      "elapsed_ns": 31970,
+      "input_bytes": 230,
+      "input_sha256": "88693b3a0c3196215d30cc7328bb111fe733b881f233dba53aeda481536fd2a1",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 4,
+        "message": "E_HIA_ASSEMBLY: line 4: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 225,
+          "byte_start": 210,
+          "column": 1,
+          "end_column": 16,
+          "end_line": 4,
+          "kind": "source_line",
+          "line": 4
+        }
+      },
+      "output_sha256": "b47054974e9c7e5ca1c6b6a8e55910a377cd5eba47b296d22e4c08b1b56dbb3c",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-28",
+      "elapsed_ns": 37282,
+      "input_bytes": 227,
+      "input_sha256": "c9a387813197c540a298cbea059589191c6ea8c15f19ce4ffaa2b462414c04f6",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 163,
+          "byte_start": 51,
+          "column": 1,
+          "end_column": 113,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-29",
+      "elapsed_ns": 34093,
+      "input_bytes": 238,
+      "input_sha256": "6d6b0fdbd91a3681e731089bd78cb20f89bda1e79cd7cd5dc3ebb41631c30492",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 4,
+        "message": "E_HIA_ASSEMBLY: line 4: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 231,
+          "byte_start": 206,
+          "column": 1,
+          "end_column": 26,
+          "end_line": 4,
+          "kind": "source_line",
+          "line": 4
+        }
+      },
+      "output_sha256": "0dd496c2ab460628af78b660262562e5b878c2819b7d0a4b45fabea6f1572456",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-29",
+      "elapsed_ns": 31650,
+      "input_bytes": 235,
+      "input_sha256": "88e98f7d3361075a10ac3cbe6763b14cef1f3746210872493535b42857f1ec1c",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 147,
+          "byte_start": 37,
+          "column": 1,
+          "end_column": 111,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-30",
+      "elapsed_ns": 56606,
+      "input_bytes": 364,
+      "input_sha256": "379da9d1d00b6534f1bdfa9ed6030ad71a2058350bdab0c62f1ed96aee113126",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 357,
+          "byte_start": 333,
+          "column": 1,
+          "end_column": 25,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "ec6b9c84bd02e828469f378018e43d931bcafb95987ea9cf11bc680629ef26c8",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-30",
+      "elapsed_ns": 31083,
+      "input_bytes": 361,
+      "input_sha256": "05ee87374ce9d1e57999c59d705332a3fbf141d8f5f75f8d3e8b664b4c3b009a",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 137,
+          "byte_start": 36,
+          "column": 1,
+          "end_column": 102,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-31",
+      "elapsed_ns": 50747,
+      "input_bytes": 426,
+      "input_sha256": "2983c976d4f9d0c06a48b90f7bc9b34eec9bb8ba530b5690e311d6ea14c7223f",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 421,
+          "byte_start": 408,
+          "column": 1,
+          "end_column": 14,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "e04dbdb32aa0ae1cb3d913100e574a7caf76d5ef32abb6799d1d069d3251086b",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-31",
+      "elapsed_ns": 33122,
+      "input_bytes": 423,
+      "input_sha256": "72cff40a46d327aa913881f74dc2e242fade03a4fe069136d55fbf229785c4af",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 147,
+          "byte_start": 35,
+          "column": 1,
+          "end_column": 113,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-32",
+      "elapsed_ns": 38305,
+      "input_bytes": 268,
+      "input_sha256": "e697db27d2c1348ca8958b5b13409a5323fc97e4830afd9bfbaccbf371ccb8fa",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 4,
+        "message": "E_HIA_ASSEMBLY: line 4: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 261,
+          "byte_start": 231,
+          "column": 1,
+          "end_column": 31,
+          "end_line": 4,
+          "kind": "source_line",
+          "line": 4
+        }
+      },
+      "output_sha256": "81009c72c8b3cca7cf8df987ce6f69c3ac983c3bced13d1314b7a859b47ecaec",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-32",
+      "elapsed_ns": 30527,
+      "input_bytes": 265,
+      "input_sha256": "e1f3ee4ef478f16d79e575c65d1826b1396c50ce53ed618f92515b2045683084",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 171,
+          "byte_start": 51,
+          "column": 1,
+          "end_column": 121,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-33",
+      "elapsed_ns": 50951,
+      "input_bytes": 428,
+      "input_sha256": "e0fa04dde100e871dd67d70f12f1599e8a2e935e31c90fd931f2adf896ce6e22",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 423,
+          "byte_start": 400,
+          "column": 1,
+          "end_column": 24,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "55ef8b485b201c6a3d6d5c6949403afb1f411671df1cadfc2d38386292c59023",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-33",
+      "elapsed_ns": 38235,
+      "input_bytes": 425,
+      "input_sha256": "f0132a3d60a01a4328685ffe0968402a3dcdb7d24e5ad9862696de9706dc25e8",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 170,
+          "byte_start": 59,
+          "column": 1,
+          "end_column": 112,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-34",
+      "elapsed_ns": 46197,
+      "input_bytes": 380,
+      "input_sha256": "6b1b7c7949332bd8c6e029aa63f0e38c787e485f80d843c2a355111a575dfc94",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 375,
+          "byte_start": 361,
+          "column": 1,
+          "end_column": 15,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "015cbfeac4c22da4b2c328c8be94fac634342d57ea6e40d8a3acbc374574dcba",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-34",
+      "elapsed_ns": 43031,
+      "input_bytes": 377,
+      "input_sha256": "24301b72205d994dad2014f58bb8d5ccda5ed94fb081f6cbb1073f82528db482",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 159,
+          "byte_start": 50,
+          "column": 1,
+          "end_column": 110,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-35",
+      "elapsed_ns": 33288,
+      "input_bytes": 191,
+      "input_sha256": "8edfe07177d45ddfd719537fa281b0d9eddc39f25c2cf9e1224fa2db8b90db12",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 4,
+        "message": "E_HIA_ASSEMBLY: line 4: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 186,
+          "byte_start": 166,
+          "column": 1,
+          "end_column": 21,
+          "end_line": 4,
+          "kind": "source_line",
+          "line": 4
+        }
+      },
+      "output_sha256": "25f2238713a37b32e4adec1160e6dfe48334dac5fa83f9a811545b8e7cdd3959",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-35",
+      "elapsed_ns": 51046,
+      "input_bytes": 188,
+      "input_sha256": "a5bff6d184fd56ae583529844defe107055cf1217a0cb609ae8dfc09b8eea197",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 132,
+          "byte_start": 48,
+          "column": 1,
+          "end_column": 85,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-36",
+      "elapsed_ns": 88521,
+      "input_bytes": 423,
+      "input_sha256": "204d8415a859e938962d15e637fc1b2149f467bf9efa176b3ca73d433c2fc394",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 418,
+          "byte_start": 402,
+          "column": 1,
+          "end_column": 17,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "ea0a44df72123f7d6853dedcf3e58ef19be770420aa5c1b7045fd23a66bfe966",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-36",
+      "elapsed_ns": 296013,
+      "input_bytes": 420,
+      "input_sha256": "827eeb7696150a5248b92bd0a22324ea7ea7cffc024eb47b7fca84a57080875d",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 167,
+          "byte_start": 63,
+          "column": 1,
+          "end_column": 105,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-37",
+      "elapsed_ns": 64732,
+      "input_bytes": 267,
+      "input_sha256": "22b69e2eacf06b5b7626d19a3bb7e437caf35243aa347bf96cd44b709b37c06c",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 4,
+        "message": "E_HIA_ASSEMBLY: line 4: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 262,
+          "byte_start": 225,
+          "column": 1,
+          "end_column": 38,
+          "end_line": 4,
+          "kind": "source_line",
+          "line": 4
+        }
+      },
+      "output_sha256": "beed1cdfe7ddf71144b64608c8e8b67b9c839dbbb607187e04bf09f3dc485f13",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-37",
+      "elapsed_ns": 33226,
+      "input_bytes": 264,
+      "input_sha256": "8ca1903bac3f182bb60eeafacbbd3b59e5076afac73a215e64c2d86ad654683f",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 162,
+          "byte_start": 42,
+          "column": 1,
+          "end_column": 121,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-38",
+      "elapsed_ns": 37508,
+      "input_bytes": 230,
+      "input_sha256": "0cb7c966bf166ae0da3fb3f35a7f94a43772dccf3d42f8fca24fd4d7a62dfc19",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 4,
+        "message": "E_HIA_ASSEMBLY: line 4: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 223,
+          "byte_start": 208,
+          "column": 1,
+          "end_column": 16,
+          "end_line": 4,
+          "kind": "source_line",
+          "line": 4
+        }
+      },
+      "output_sha256": "7c52fc429d2d81759792126cd433013934df0114cf1ac926f8ecbd1a2671ffc0",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-38",
+      "elapsed_ns": 30701,
+      "input_bytes": 227,
+      "input_sha256": "e10a542d94b68645eee230fe2ce0ce84d163a0644f79c688a71805ff3fc06966",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 165,
+          "byte_start": 63,
+          "column": 1,
+          "end_column": 103,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-39",
+      "elapsed_ns": 52245,
+      "input_bytes": 415,
+      "input_sha256": "162dce3494c6efd08dfcbcdf8c964e1bd68e5454c64d1615760099d100b0881e",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 8,
+        "message": "E_HIA_ASSEMBLY: line 8: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 408,
+          "byte_start": 394,
+          "column": 1,
+          "end_column": 15,
+          "end_line": 8,
+          "kind": "source_line",
+          "line": 8
+        }
+      },
+      "output_sha256": "5061f219b746ecb8f695c68f528590e26a65b6e45bc10707b86e3962f4755250",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-39",
+      "elapsed_ns": 34666,
+      "input_bytes": 412,
+      "input_sha256": "c75503ea34f93dff95c75e5f8680ebc0aea0763828210b03e290c952d47fa66d",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 3,
+        "message": "E_HIA_ASSEMBLY: line 3: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 177,
+          "byte_start": 76,
+          "column": 1,
+          "end_column": 102,
+          "end_line": 3,
+          "kind": "source_line",
+          "line": 3
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-40",
+      "elapsed_ns": 48199,
+      "input_bytes": 259,
+      "input_sha256": "1bfebc6eae21177cdfd747b1fa95b2ba650fda7e2ac3f57cd065d34d5d50f609",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 5,
+        "message": "E_HIA_ASSEMBLY: line 5: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 252,
+          "byte_start": 231,
+          "column": 1,
+          "end_column": 22,
+          "end_line": 5,
+          "kind": "source_line",
+          "line": 5
+        }
+      },
+      "output_sha256": "837789847bd79e3cbec0fa6e157cf54c322940422cdf0c919ae006fc734be48a",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-40",
+      "elapsed_ns": 32101,
+      "input_bytes": 256,
+      "input_sha256": "af95c240fb1f1f095837d20496e97619e9eb904be969febb94133d2971cb992e",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 3,
+        "message": "E_HIA_ASSEMBLY: line 3: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 170,
+          "byte_start": 58,
+          "column": 1,
+          "end_column": 113,
+          "end_line": 3,
+          "kind": "source_line",
+          "line": 3
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-41",
+      "elapsed_ns": 37288,
+      "input_bytes": 255,
+      "input_sha256": "40e12b082fafd5c908d55e89fe2d996037835347cec0f4f0b9772f524a0d0838",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 5,
+        "message": "E_HIA_ASSEMBLY: line 5: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 250,
+          "byte_start": 220,
+          "column": 1,
+          "end_column": 31,
+          "end_line": 5,
+          "kind": "source_line",
+          "line": 5
+        }
+      },
+      "output_sha256": "4b9c09d69f5dab6c0cf1477e58531fcb9c565f2d09751f461936b3514a818e75",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-41",
+      "elapsed_ns": 30517,
+      "input_bytes": 252,
+      "input_sha256": "1887a13a279573ce61fdc6de9df461ec3dc2ee06aaafa0d3a941f1e0fe20be36",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 3,
+        "message": "E_HIA_ASSEMBLY: line 3: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 160,
+          "byte_start": 62,
+          "column": 1,
+          "end_column": 99,
+          "end_line": 3,
+          "kind": "source_line",
+          "line": 3
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-42",
+      "elapsed_ns": 56044,
+      "input_bytes": 474,
+      "input_sha256": "508c37228152c32a57e3edeb10db9cc2ece542db596e2ec4e4016cd998d26b03",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 8,
+        "message": "E_HIA_ASSEMBLY: line 8: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 467,
+          "byte_start": 442,
+          "column": 1,
+          "end_column": 26,
+          "end_line": 8,
+          "kind": "source_line",
+          "line": 8
+        }
+      },
+      "output_sha256": "5869456c73a65af87479e05d795ddae5ca8440269df56b7dc66ce8cc1b3d3a63",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-42",
+      "elapsed_ns": 36139,
+      "input_bytes": 471,
+      "input_sha256": "292e401ceeee03797d9a429e0b229b734fef76f89cfe047eb3f3c2138a4e8363",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 3,
+        "message": "E_HIA_ASSEMBLY: line 3: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 196,
+          "byte_start": 77,
+          "column": 1,
+          "end_column": 120,
+          "end_line": 3,
+          "kind": "source_line",
+          "line": 3
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-43",
+      "elapsed_ns": 58824,
+      "input_bytes": 208,
+      "input_sha256": "b696f83c995405ccd1263bc9a915b21971909ce6d71b06b568674a53a2bc660d",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 5,
+        "message": "E_HIA_ASSEMBLY: line 5: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 203,
+          "byte_start": 179,
+          "column": 1,
+          "end_column": 25,
+          "end_line": 5,
+          "kind": "source_line",
+          "line": 5
+        }
+      },
+      "output_sha256": "c95b650b729aa36c1e53043c601e96353f79b2e8709b5fa5f66aed69a1870dd7",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-43",
+      "elapsed_ns": 27581,
+      "input_bytes": 205,
+      "input_sha256": "961b5afbd82d65884e675f9fe9b03ddbb2180631d8c589b2dda5e2c1f87e07dd",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 3,
+        "message": "E_HIA_ASSEMBLY: line 3: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 140,
+          "byte_start": 54,
+          "column": 1,
+          "end_column": 87,
+          "end_line": 3,
+          "kind": "source_line",
+          "line": 3
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-44",
+      "elapsed_ns": 45556,
+      "input_bytes": 398,
+      "input_sha256": "20adc881f995c6323941b2248e9c99f40a1f9bc2065ac861b7c8bd85842b1968",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 391,
+          "byte_start": 383,
+          "column": 1,
+          "end_column": 9,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "87f74bf5043f807806f9b11c0cdfb3600cc7276619e920c7d7bdc6848320c87c",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-44",
+      "elapsed_ns": 35119,
+      "input_bytes": 395,
+      "input_sha256": "7a3bc540ff10da85c835b1dcf673fab5c9f0c5d5e36317dee60d8d398b84606f",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 158,
+          "byte_start": 53,
+          "column": 1,
+          "end_column": 106,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-45",
+      "elapsed_ns": 49669,
+      "input_bytes": 425,
+      "input_sha256": "f0e380d859a4f4fbe6da363669ba96b2463642d0610e0719f8e6a50431604ab5",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 8,
+        "message": "E_HIA_ASSEMBLY: line 8: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 418,
+          "byte_start": 388,
+          "column": 1,
+          "end_column": 31,
+          "end_line": 8,
+          "kind": "source_line",
+          "line": 8
+        }
+      },
+      "output_sha256": "5d613734985e1a8f481e1b61165cf2e60aae9784c15a754a5fda2327933f8de6",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-45",
+      "elapsed_ns": 35974,
+      "input_bytes": 422,
+      "input_sha256": "fef9ecf880f8c970eb9303467cdb4744d4638002520459447c64c974d8854a79",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 3,
+        "message": "E_HIA_ASSEMBLY: line 3: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 179,
+          "byte_start": 75,
+          "column": 1,
+          "end_column": 105,
+          "end_line": 3,
+          "kind": "source_line",
+          "line": 3
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-46",
+      "elapsed_ns": 56107,
+      "input_bytes": 385,
+      "input_sha256": "6b0db1f72e4a061aa741c2570b4b9de8169627477661b858c0afecedd65841c6",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 378,
+          "byte_start": 346,
+          "column": 1,
+          "end_column": 33,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "f610957d99a3b069d6dff035ad7f2e5df4ad5f762652d7a1ac54cc8cf8b4f83e",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-46",
+      "elapsed_ns": 41758,
+      "input_bytes": 382,
+      "input_sha256": "a8c3cbde9e88b617322fbf2bb2833432cff75d661c1ed596779657664d81e0da",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 144,
+          "byte_start": 52,
+          "column": 1,
+          "end_column": 93,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-47",
+      "elapsed_ns": 47820,
+      "input_bytes": 380,
+      "input_sha256": "01411f71787c34f675fbf1b03b766e1352130940b72d42356474e18e5baf73b4",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 373,
+          "byte_start": 353,
+          "column": 1,
+          "end_column": 21,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "16ae2c4e69b09b05bb0f714a63282647fcc1b701f366eaa8e82ca730e53d0149",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-47",
+      "elapsed_ns": 33505,
+      "input_bytes": 377,
+      "input_sha256": "bc0c1f01e752e48800542ce1a5a6a93c32e2c0252ed7f19ecee3b0a8d7e9815b",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 157,
+          "byte_start": 49,
+          "column": 1,
+          "end_column": 109,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-48",
+      "elapsed_ns": 31856,
+      "input_bytes": 193,
+      "input_sha256": "9f30b38f97fe37841908bde043999205b247fbb48455a63d57a0159f2d0a1035",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 4,
+        "message": "E_HIA_ASSEMBLY: line 4: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 188,
+          "byte_start": 178,
+          "column": 1,
+          "end_column": 11,
+          "end_line": 4,
+          "kind": "source_line",
+          "line": 4
+        }
+      },
+      "output_sha256": "b719f6262e72af0909104218aa23d8a292d75863bbf56603cfd10642988f0600",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-48",
+      "elapsed_ns": 25601,
+      "input_bytes": 190,
+      "input_sha256": "61b82447f639f21191eb0c5ca49637b3ec1594e42c533979ba8bb9b88179ef96",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 132,
+          "byte_start": 39,
+          "column": 1,
+          "end_column": 94,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-49",
+      "elapsed_ns": 54206,
+      "input_bytes": 446,
+      "input_sha256": "f73aeaaa1b1c73ad816f70d00295f601aae0d8e6138e2eaf8a51946ac5e78445",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 441,
+          "byte_start": 416,
+          "column": 1,
+          "end_column": 26,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "737cc87898c72f2cf43c12bd921e71d945ac312ecc0cdcbb35ea0e62017ef806",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-49",
+      "elapsed_ns": 45860,
+      "input_bytes": 443,
+      "input_sha256": "0dec98e6fe26cca4f0965423bc25852040b61ddcd73558e429b8d92fbad9367c",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 180,
+          "byte_start": 41,
+          "column": 1,
+          "end_column": 140,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-50",
+      "elapsed_ns": 54782,
+      "input_bytes": 493,
+      "input_sha256": "0cf7ac92dda2e00ce570b46dc8582d09b7323e57542d57f9ad6fa63563fb3cd1",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 488,
+          "byte_start": 459,
+          "column": 1,
+          "end_column": 30,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "a10a85b0cd2d69a7836ea338d21874c4f2418531f5851c93550588ac7a4b7d7f",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-50",
+      "elapsed_ns": 36688,
+      "input_bytes": 490,
+      "input_sha256": "8ec70f0e20ae24a11571a62862800bbe7fe98669a1d3795d3d05e25493407ff1",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 174,
+          "byte_start": 37,
+          "column": 1,
+          "end_column": 138,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-51",
+      "elapsed_ns": 37364,
+      "input_bytes": 261,
+      "input_sha256": "7ef66818cfba74ba55ee13159375bcc947da74bf0ff369b051c23f413161766e",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 5,
+        "message": "E_HIA_ASSEMBLY: line 5: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 254,
+          "byte_start": 235,
+          "column": 1,
+          "end_column": 20,
+          "end_line": 5,
+          "kind": "source_line",
+          "line": 5
+        }
+      },
+      "output_sha256": "de801f5a983a17cbf809098324c89760284712af70cc77df401aef001fb7a3b9",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-51",
+      "elapsed_ns": 30322,
+      "input_bytes": 258,
+      "input_sha256": "ca50bbc8a8bd7b3e9421265aa1524a9924c2d2abd4074d6d7cf9a6b38a7dd09a",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 3,
+        "message": "E_HIA_ASSEMBLY: line 3: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 178,
+          "byte_start": 67,
+          "column": 1,
+          "end_column": 112,
+          "end_line": 3,
+          "kind": "source_line",
+          "line": 3
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-52",
+      "elapsed_ns": 183809,
+      "input_bytes": 416,
+      "input_sha256": "cfa4c5d11b3ce9b9a19e82b4d41a36bad1bfce716e0000782d2f5cff5fe0b5fe",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 8,
+        "message": "E_HIA_ASSEMBLY: line 8: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 411,
+          "byte_start": 398,
+          "column": 1,
+          "end_column": 14,
+          "end_line": 8,
+          "kind": "source_line",
+          "line": 8
+        }
+      },
+      "output_sha256": "8f304232341155639351cb80a031d068b91aab026a07095191b2d7abe9b614bb",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-52",
+      "elapsed_ns": 37240,
+      "input_bytes": 413,
+      "input_sha256": "b0d5583e8c6876cf6746f888906cc74ce84a3468723038d984116c64b796fda0",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 3,
+        "message": "E_HIA_ASSEMBLY: line 3: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 168,
+          "byte_start": 81,
+          "column": 1,
+          "end_column": 88,
+          "end_line": 3,
+          "kind": "source_line",
+          "line": 3
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-53",
+      "elapsed_ns": 58744,
+      "input_bytes": 404,
+      "input_sha256": "3488d23c623b8945370467eee38a244e88dd313c926a902f53afc3d86a0271ca",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 397,
+          "byte_start": 379,
+          "column": 1,
+          "end_column": 19,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "0294399438f0a071bc3605972957d37c61c7ccf1039f7a0eeb5ab96ab3554714",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-53",
+      "elapsed_ns": 34318,
+      "input_bytes": 401,
+      "input_sha256": "8697eece72e4d1e9945898330349e1cfff9bc2f8f8ebb2f7186895b52353f9da",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 170,
+          "byte_start": 64,
+          "column": 1,
+          "end_column": 107,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-54",
+      "elapsed_ns": 34933,
+      "input_bytes": 191,
+      "input_sha256": "dd47ac72cdbf9884b7978bedcc383422a4c9500c6736968bfe72269c0ddf7edc",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 4,
+        "message": "E_HIA_ASSEMBLY: line 4: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 184,
+          "byte_start": 168,
+          "column": 1,
+          "end_column": 17,
+          "end_line": 4,
+          "kind": "source_line",
+          "line": 4
+        }
+      },
+      "output_sha256": "3d6795799961de2d44c896ab5efb8bf1a7886b03cf00e31ac3bf2cb1d2cc79a7",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-54",
+      "elapsed_ns": 26108,
+      "input_bytes": 188,
+      "input_sha256": "901571139386965c438a16557588f9f5259f17635f946f6f5c77f749caabfcec",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 137,
+          "byte_start": 63,
+          "column": 1,
+          "end_column": 75,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-55",
+      "elapsed_ns": 42618,
+      "input_bytes": 332,
+      "input_sha256": "1a3693c0e87de35de004d0e198ec622c9d2044d1c36719ee3ad52670fd75bfa0",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 325,
+          "byte_start": 307,
+          "column": 1,
+          "end_column": 19,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "9f048899e7bda2f68b2bf6d9c964383267304b9cfdfa5391e2fd2b7a1aa81d4f",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-55",
+      "elapsed_ns": 50096,
+      "input_bytes": 329,
+      "input_sha256": "26fa3e71165ddcea2c2053f215d976ef2d78988d83df3ed000e9b674f6375d4e",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 133,
+          "byte_start": 54,
+          "column": 1,
+          "end_column": 80,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-56",
+      "elapsed_ns": 45324,
+      "input_bytes": 367,
+      "input_sha256": "45797edb9f827b7c9104b750e7e5ab2603e61ec4fe886f199a80ee1b4c8ce47a",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 362,
+          "byte_start": 345,
+          "column": 1,
+          "end_column": 18,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "e37750ce57703fcf7dc332a191fec877dfd82b0ed3a5524c7a650bbc6ff17be2",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-56",
+      "elapsed_ns": 31536,
+      "input_bytes": 364,
+      "input_sha256": "cea6dabb59d9a2637f2ee15d22c1cb6f0424a4e7ed3564025c867ade74926009",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 156,
+          "byte_start": 56,
+          "column": 1,
+          "end_column": 101,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-57",
+      "elapsed_ns": 38340,
+      "input_bytes": 250,
+      "input_sha256": "ec44f580ba1c3133cb7b9bba149f94894dc3eba0e4606dc037f9b0754a96d492",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 4,
+        "message": "E_HIA_ASSEMBLY: line 4: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 243,
+          "byte_start": 217,
+          "column": 1,
+          "end_column": 27,
+          "end_line": 4,
+          "kind": "source_line",
+          "line": 4
+        }
+      },
+      "output_sha256": "bd22a53f564bc26888c0fa6b85b877173797ec8c9abae91696ba4493f5eb087b",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-57",
+      "elapsed_ns": 36576,
+      "input_bytes": 247,
+      "input_sha256": "8c4eb8d3a701aaee39f2bf6566dff7a89d4b3ab2741be8475226d58d0f287174",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 148,
+          "byte_start": 42,
+          "column": 1,
+          "end_column": 107,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-58",
+      "elapsed_ns": 50382,
+      "input_bytes": 436,
+      "input_sha256": "520b47043f49387bc04a9dd52339eeb9d663f3b8ae4c22054dae9130623649b7",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 8,
+        "message": "E_HIA_ASSEMBLY: line 8: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 431,
+          "byte_start": 417,
+          "column": 1,
+          "end_column": 15,
+          "end_line": 8,
+          "kind": "source_line",
+          "line": 8
+        }
+      },
+      "output_sha256": "f6ed4f6c285e20379340ea2c833baa7f58dd98aa5abcc3585ec82e949f425974",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-58",
+      "elapsed_ns": 37734,
+      "input_bytes": 433,
+      "input_sha256": "1732b949d7f505004bb06696f23908418fba7245cc9881d0ed49c3942c11685b",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 3,
+        "message": "E_HIA_ASSEMBLY: line 3: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 211,
+          "byte_start": 78,
+          "column": 1,
+          "end_column": 134,
+          "end_line": 3,
+          "kind": "source_line",
+          "line": 3
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-59",
+      "elapsed_ns": 34037,
+      "input_bytes": 260,
+      "input_sha256": "76c8ad2d4ee20a098ff9986072681183b1850ee97c88aafba45512e48187f735",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 4,
+        "message": "E_HIA_ASSEMBLY: line 4: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 253,
+          "byte_start": 230,
+          "column": 1,
+          "end_column": 24,
+          "end_line": 4,
+          "kind": "source_line",
+          "line": 4
+        }
+      },
+      "output_sha256": "9952f6d91bf5401588284c29bcfb8a0636f91ad973ceeb65a34342a51893196a",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-59",
+      "elapsed_ns": 30138,
+      "input_bytes": 257,
+      "input_sha256": "207151433ac927699070ec3109020964111f14fe4cf27f21f1c5cff42f4463b8",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 163,
+          "byte_start": 48,
+          "column": 1,
+          "end_column": 116,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-60",
+      "elapsed_ns": 34156,
+      "input_bytes": 260,
+      "input_sha256": "157cb6a49cadae337b27c3344e1f794efc67d8c6f27205e7f378baf86950c53d",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 5,
+        "message": "E_HIA_ASSEMBLY: line 5: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 255,
+          "byte_start": 223,
+          "column": 1,
+          "end_column": 33,
+          "end_line": 5,
+          "kind": "source_line",
+          "line": 5
+        }
+      },
+      "output_sha256": "5ee26adc98a9432dde373aa8e9b2879e5f2d90db1dfae3db2a4f3a7dfe61a665",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-60",
+      "elapsed_ns": 29060,
+      "input_bytes": 257,
+      "input_sha256": "ddf53e7f8c62ed5422d653d26841036ee4d7f31daca093061db0a17bb1e09a06",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 3,
+        "message": "E_HIA_ASSEMBLY: line 3: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 173,
+          "byte_start": 57,
+          "column": 1,
+          "end_column": 117,
+          "end_line": 3,
+          "kind": "source_line",
+          "line": 3
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-61",
+      "elapsed_ns": 49056,
+      "input_bytes": 428,
+      "input_sha256": "64c196babc93421c92ecf155d9924b97d7f4143caf583d713ae452ce072f9169",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 423,
+          "byte_start": 401,
+          "column": 1,
+          "end_column": 23,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "799a6bc453fd25d457de9264c966bf7953720fccf20c830c85fbb1a6fbf4a47b",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-61",
+      "elapsed_ns": 35312,
+      "input_bytes": 425,
+      "input_sha256": "8e6c99205c5c844abddd98a3a5d631d25279a69a39503f91b8b797ca3f9d06d1",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 161,
+          "byte_start": 48,
+          "column": 1,
+          "end_column": 114,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-62",
+      "elapsed_ns": 50365,
+      "input_bytes": 414,
+      "input_sha256": "bb2c1fee0855894237f7464ad6c8fb4b83133cdac4caeb43d050b74d7880f6b1",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 8,
+        "message": "E_HIA_ASSEMBLY: line 8: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 407,
+          "byte_start": 372,
+          "column": 1,
+          "end_column": 36,
+          "end_line": 8,
+          "kind": "source_line",
+          "line": 8
+        }
+      },
+      "output_sha256": "fc1857da227678f62914b2b466577c1739b5d762f86cc8addaf2d6e754ffc5ae",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-62",
+      "elapsed_ns": 32776,
+      "input_bytes": 411,
+      "input_sha256": "e384efad0d180f66a889d621a8142ac4afc19e1766bbf7f9f0a218f29a33ce9d",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 3,
+        "message": "E_HIA_ASSEMBLY: line 3: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 153,
+          "byte_start": 63,
+          "column": 1,
+          "end_column": 91,
+          "end_line": 3,
+          "kind": "source_line",
+          "line": 3
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-canonical-63",
+      "elapsed_ns": 51450,
+      "input_bytes": 470,
+      "input_sha256": "af284929f372d0c6f5ea9360629e4d14ea12a0904c308fc43cdf046d0f13e824",
+      "native_reason": 6,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 7,
+        "message": "E_HIA_ASSEMBLY: line 7: expected typed instruction or explicit terminator",
+        "span": {
+          "byte_end": 463,
+          "byte_start": 448,
+          "column": 1,
+          "end_column": 16,
+          "end_line": 7,
+          "kind": "source_line",
+          "line": 7
+        }
+      },
+      "output_sha256": "c474e9c153e451da3abfa54c9f6562e49ebf330ba801ffa388d1733597558f00",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "random-earlier-fault-63",
+      "elapsed_ns": 39293,
+      "input_bytes": 467,
+      "input_sha256": "a3bc9da894c2d5427f52b292b6041c1e7434f118b932c5ad602fb4ca8dab2ddf",
+      "native_reason": 0,
+      "ordinary": {
+        "code": "E_HIA_ASSEMBLY",
+        "grammar_parsed": false,
+        "lexical_preflight_passed": true,
+        "line": 2,
+        "message": "E_HIA_ASSEMBLY: line 2: return_loans requires a list of formal names or null",
+        "span": {
+          "byte_end": 178,
+          "byte_start": 54,
+          "column": 1,
+          "end_column": 125,
+          "end_line": 2,
+          "kind": "source_line",
+          "line": 2
+        }
+      },
+      "output_sha256": "56accf887bd37ef42badc4c76ee8ef69ecc2828fbcab4ba6ea0fc087c719f3be",
+      "return_u64": 40,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "capacity-0",
+      "elapsed_ns": 4858,
+      "input_bytes": 264,
+      "input_sha256": "7e04da01f6f4b48918aa6b7337d469e71e8bc6730b33d515a8ddad062f5b22ae",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "return_u64": 4294967294,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "capacity-1",
+      "elapsed_ns": 4493,
+      "input_bytes": 264,
+      "input_sha256": "7e04da01f6f4b48918aa6b7337d469e71e8bc6730b33d515a8ddad062f5b22ae",
+      "output_sha256": "6922e93e3827642ce4b883c756b31abf80036649d3614bf5fcb3adda43b8ea32",
+      "return_u64": 4294967294,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "capacity-39",
+      "elapsed_ns": 4307,
+      "input_bytes": 264,
+      "input_sha256": "7e04da01f6f4b48918aa6b7337d469e71e8bc6730b33d515a8ddad062f5b22ae",
+      "output_sha256": "ab8d2a4d008a531870be656efd73f54ad35451d60ed7f553f666e7fe43f52352",
+      "return_u64": 4294967294,
+      "workspace_sha256": "da52d2ff0c964040264eb0040a3e0c96cf50e599c6609d0f4390db3a4cd933c6"
+    },
+    {
+      "case": "exact-capacity",
+      "elapsed_ns": 37835,
+      "input_bytes": 264,
+      "input_sha256": "7e04da01f6f4b48918aa6b7337d469e71e8bc6730b33d515a8ddad062f5b22ae",
+      "output_sha256": "c6a8e6eb1cb9106199888b4706298bf5acbc3de43a9124f3713f7e37147673d1",
+      "return_u64": 40,
+      "workspace_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "case": "nonuniform-capacity",
+      "elapsed_ns": 5060,
+      "input_bytes": 264,
+      "input_sha256": "7e04da01f6f4b48918aa6b7337d469e71e8bc6730b33d515a8ddad062f5b22ae",
+      "output_sha256": "280f149bebf11ecab900316baa1d8fd5d4dec7efc6be4df8cef817bea719c614",
+      "return_u64": 4294967294,
+      "workspace_sha256": "184e83512d4bce5c4dd49c0ff68d329060a88b97e9b58fcb713677e3a9bc5cdc"
+    }
+  ],
+  "observer_sha256": "830b80e8b1acf852cb7cb103abe453cfdd800b34d6f992e5396769cb6c7f8e30",
+  "ordinary_generic_grammar_parity_proved": false,
+  "prior_actual_mapped_report_sha256": "91c124110f728e29d041eb62dd06ca5a9bb3dbb4f73ad87edab1d85e4226a056",
+  "prior_actual_mapped_residual_display_joins": [
+    {
+      "action": "check-assembly",
+      "display_projection_matches": true,
+      "fixture": "actual-syntax-1",
+      "native_reason_sha256": "c6a8e6eb1cb9106199888b4706298bf5acbc3de43a9124f3713f7e37147673d1",
+      "original_error_message": "E_HIA_ASSEMBLY: line 7: native assembly syntax refused",
+      "original_upstream_code": "E_HIA_ASSEMBLY",
+      "original_upstream_line": 7,
+      "prior_actual_native_lexical_reason": 0,
+      "prior_actual_upstream_refusal_used": true,
+      "profile": "assembly-only",
+      "source_sha256": "7e04da01f6f4b48918aa6b7337d469e71e8bc6730b33d515a8ddad062f5b22ae"
+    },
+    {
+      "action": "import-assembly",
+      "display_projection_matches": true,
+      "fixture": "actual-syntax-1",
+      "native_reason_sha256": "c6a8e6eb1cb9106199888b4706298bf5acbc3de43a9124f3713f7e37147673d1",
+      "original_error_message": "E_HIA_ASSEMBLY: line 7: native assembly syntax refused",
+      "original_upstream_code": "E_HIA_ASSEMBLY",
+      "original_upstream_line": 7,
+      "prior_actual_native_lexical_reason": 0,
+      "prior_actual_upstream_refusal_used": true,
+      "profile": "assembly-only",
+      "source_sha256": "7e04da01f6f4b48918aa6b7337d469e71e8bc6730b33d515a8ddad062f5b22ae"
+    },
+    {
+      "action": "verify",
+      "display_projection_matches": true,
+      "fixture": "actual-syntax-1",
+      "native_reason_sha256": "c6a8e6eb1cb9106199888b4706298bf5acbc3de43a9124f3713f7e37147673d1",
+      "original_error_message": "E_HIA_ASSEMBLY: line 7: native assembly syntax refused",
+      "original_upstream_code": "E_HIA_ASSEMBLY",
+      "original_upstream_line": 7,
+      "prior_actual_native_lexical_reason": 0,
+      "prior_actual_upstream_refusal_used": true,
+      "profile": "assembly-only",
+      "source_sha256": "7e04da01f6f4b48918aa6b7337d469e71e8bc6730b33d515a8ddad062f5b22ae"
+    },
+    {
+      "action": "check-assembly",
+      "display_projection_matches": true,
+      "fixture": "actual-syntax-2",
+      "native_reason_sha256": "9158d84dcfd0a3229e9e9d7c6e620916000f5f5d6d9fa5fcbe283db5e6947b26",
+      "original_error_message": "E_HIA_ASSEMBLY: line 8: native assembly syntax refused",
+      "original_upstream_code": "E_HIA_ASSEMBLY",
+      "original_upstream_line": 8,
+      "prior_actual_native_lexical_reason": 0,
+      "prior_actual_upstream_refusal_used": true,
+      "profile": "assembly-only",
+      "source_sha256": "d8f19e5e90f18c6e5c4165b735816cf650fb06004e31b973783c685189276018"
+    },
+    {
+      "action": "import-assembly",
+      "display_projection_matches": true,
+      "fixture": "actual-syntax-2",
+      "native_reason_sha256": "9158d84dcfd0a3229e9e9d7c6e620916000f5f5d6d9fa5fcbe283db5e6947b26",
+      "original_error_message": "E_HIA_ASSEMBLY: line 8: native assembly syntax refused",
+      "original_upstream_code": "E_HIA_ASSEMBLY",
+      "original_upstream_line": 8,
+      "prior_actual_native_lexical_reason": 0,
+      "prior_actual_upstream_refusal_used": true,
+      "profile": "assembly-only",
+      "source_sha256": "d8f19e5e90f18c6e5c4165b735816cf650fb06004e31b973783c685189276018"
+    },
+    {
+      "action": "verify",
+      "display_projection_matches": true,
+      "fixture": "actual-syntax-2",
+      "native_reason_sha256": "9158d84dcfd0a3229e9e9d7c6e620916000f5f5d6d9fa5fcbe283db5e6947b26",
+      "original_error_message": "E_HIA_ASSEMBLY: line 8: native assembly syntax refused",
+      "original_upstream_code": "E_HIA_ASSEMBLY",
+      "original_upstream_line": 8,
+      "prior_actual_native_lexical_reason": 0,
+      "prior_actual_upstream_refusal_used": true,
+      "profile": "assembly-only",
+      "source_sha256": "d8f19e5e90f18c6e5c4165b735816cf650fb06004e31b973783c685189276018"
+    },
+    {
+      "action": "check-assembly",
+      "display_projection_matches": true,
+      "fixture": "actual-syntax-1",
+      "native_reason_sha256": "c6a8e6eb1cb9106199888b4706298bf5acbc3de43a9124f3713f7e37147673d1",
+      "original_error_message": "E_HIA_ASSEMBLY: line 7: native assembly syntax refused",
+      "original_upstream_code": "E_HIA_ASSEMBLY",
+      "original_upstream_line": 7,
+      "prior_actual_native_lexical_reason": 0,
+      "prior_actual_upstream_refusal_used": true,
+      "profile": "assembly-and-json-positions",
+      "source_sha256": "7e04da01f6f4b48918aa6b7337d469e71e8bc6730b33d515a8ddad062f5b22ae"
+    },
+    {
+      "action": "import-assembly",
+      "display_projection_matches": true,
+      "fixture": "actual-syntax-1",
+      "native_reason_sha256": "c6a8e6eb1cb9106199888b4706298bf5acbc3de43a9124f3713f7e37147673d1",
+      "original_error_message": "E_HIA_ASSEMBLY: line 7: native assembly syntax refused",
+      "original_upstream_code": "E_HIA_ASSEMBLY",
+      "original_upstream_line": 7,
+      "prior_actual_native_lexical_reason": 0,
+      "prior_actual_upstream_refusal_used": true,
+      "profile": "assembly-and-json-positions",
+      "source_sha256": "7e04da01f6f4b48918aa6b7337d469e71e8bc6730b33d515a8ddad062f5b22ae"
+    },
+    {
+      "action": "verify",
+      "display_projection_matches": true,
+      "fixture": "actual-syntax-1",
+      "native_reason_sha256": "c6a8e6eb1cb9106199888b4706298bf5acbc3de43a9124f3713f7e37147673d1",
+      "original_error_message": "E_HIA_ASSEMBLY: line 7: native assembly syntax refused",
+      "original_upstream_code": "E_HIA_ASSEMBLY",
+      "original_upstream_line": 7,
+      "prior_actual_native_lexical_reason": 0,
+      "prior_actual_upstream_refusal_used": true,
+      "profile": "assembly-and-json-positions",
+      "source_sha256": "7e04da01f6f4b48918aa6b7337d469e71e8bc6730b33d515a8ddad062f5b22ae"
+    },
+    {
+      "action": "check-assembly",
+      "display_projection_matches": true,
+      "fixture": "actual-syntax-2",
+      "native_reason_sha256": "9158d84dcfd0a3229e9e9d7c6e620916000f5f5d6d9fa5fcbe283db5e6947b26",
+      "original_error_message": "E_HIA_ASSEMBLY: line 8: native assembly syntax refused",
+      "original_upstream_code": "E_HIA_ASSEMBLY",
+      "original_upstream_line": 8,
+      "prior_actual_native_lexical_reason": 0,
+      "prior_actual_upstream_refusal_used": true,
+      "profile": "assembly-and-json-positions",
+      "source_sha256": "d8f19e5e90f18c6e5c4165b735816cf650fb06004e31b973783c685189276018"
+    },
+    {
+      "action": "import-assembly",
+      "display_projection_matches": true,
+      "fixture": "actual-syntax-2",
+      "native_reason_sha256": "9158d84dcfd0a3229e9e9d7c6e620916000f5f5d6d9fa5fcbe283db5e6947b26",
+      "original_error_message": "E_HIA_ASSEMBLY: line 8: native assembly syntax refused",
+      "original_upstream_code": "E_HIA_ASSEMBLY",
+      "original_upstream_line": 8,
+      "prior_actual_native_lexical_reason": 0,
+      "prior_actual_upstream_refusal_used": true,
+      "profile": "assembly-and-json-positions",
+      "source_sha256": "d8f19e5e90f18c6e5c4165b735816cf650fb06004e31b973783c685189276018"
+    },
+    {
+      "action": "verify",
+      "display_projection_matches": true,
+      "fixture": "actual-syntax-2",
+      "native_reason_sha256": "9158d84dcfd0a3229e9e9d7c6e620916000f5f5d6d9fa5fcbe283db5e6947b26",
+      "original_error_message": "E_HIA_ASSEMBLY: line 8: native assembly syntax refused",
+      "original_upstream_code": "E_HIA_ASSEMBLY",
+      "original_upstream_line": 8,
+      "prior_actual_native_lexical_reason": 0,
+      "prior_actual_upstream_refusal_used": true,
+      "profile": "assembly-and-json-positions",
+      "source_sha256": "d8f19e5e90f18c6e5c4165b735816cf650fb06004e31b973783c685189276018"
+    }
+  ],
+  "prior_actual_upstream_refusal_rerun_in_this_proof": false,
+  "runtime_selection_changed": false,
+  "schema": "hepta.hia.display-bare-return-reason-developer-proof.v1",
+  "source_sha256": "eb7f70230b30c02ce91afb050b187135e597e27d73bc67b2082cfe23ad2429ba",
+  "status": "PASS",
+  "two_native_compiles_same": true,
+  "unknown_reason_is_not_acceptance": true
+}
