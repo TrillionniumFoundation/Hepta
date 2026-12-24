@@ -1,0 +1,82 @@
+"""Actual HIA token-level ASCII finite grammar -> unchanged packed parser/planner -> machine bytes."""
+from pathlib import Path
+import ctypes,hashlib,json,re,sys,struct,importlib.util
+from hepta.hia_agent_assembly import assemble_program
+from hepta.hia_program_native import build_program_machine
+from hepta.hia_machine_elf import write_elf_object
+from bind import bind,sha,req
+H=Path(__file__).resolve().parent;wire=lambda x:json.dumps(x,sort_keys=True,separators=(',',':')).encode();h=lambda p:sha(p.read_bytes());FIELDS=('record_count','outer_offset','outer_size','helper_offset','helper_size','text_size','first_pc','second_pc','second_kind');MASK=(1<<56)-1;COUNTMASK=(1<<11)-1
+
+def unpack(w):
+ if not w:return b''
+ n=w>>56;req(1<=n<=7 and (w&MASK)<1<<(8*n),'native word length/padding');return w.to_bytes(8,'little')[:n]
+def progress(s):return s&65535
+def bytecount(s):return (s>>47)&COUNTMASK
+def query(order,strategy,ix):return ix|(order<<8)|(strategy<<9)
+def parse(raw,start,step,table):
+ state=start(8);req(state==1,'native initial state');trace=[];starts=[];lineends=[];digits=[]
+ for i,b in enumerate(raw):
+  req(bytecount(state)==i,'actual native physical byte-count matches raw offset');pos=progress(state);row=table.get(pos);nxt=step(8,state,b);trace.append((i,b,state,nxt))
+  if nxt==0:return 0,trace,starts,lineends,digits
+  req(bytecount(nxt)==i+1,'actual native consumed exactly one byte')
+  if row is not None and row['mode']==3 and b not in (32,9):
+   req(progress(nxt)==row['next'],'actual token boundary transition');starts.append({'token':row['token'],'raw_offset':i,'old_progress':pos,'new_progress':progress(nxt)})
+  if row is not None and row['mode'] in (4,5) and b==10:lineends.append({'raw_offset':i,'CRLF':row['mode']==5,'old_progress':pos,'new_progress':progress(nxt)})
+  if 60000<=pos<=60010:digits.append({'raw_offset':i,'actual_byte':b,'old_progress':pos,'new_progress':progress(nxt)})
+  state=nxt
+ return state,trace,starts,lineends,digits
+
+def emit(finish,state,order,strategy):
+ meta={k:finish(8,state,query(order,strategy,32+i))-1 for i,k in enumerate(FIELDS)};req(all(v>=0 for v in meta.values()) and 1<=meta['record_count']<=16 and 1<=meta['text_size']<=128,'actual native token parse metadata');ws=[finish(8,state,query(order,strategy,i)) for i in range(meta['record_count'])];req(all(ws),'actual native code words');text=b''.join(unpack(w) for w in ws);req(len(text)==meta['text_size'],'native text extent');obj=write_elf_object(text,[{'name':'outer','offset':meta['outer_offset'],'size':meta['outer_size'],'global':True},{'name':'helper','offset':meta['helper_offset'],'size':meta['helper_size'],'global':False}],[],text_alignment=16);t,bi=bind(obj);req(t==text,'independent actual native ELF binding');return ws,meta,text,obj,bi
+
+def variants(raw):
+ return {'canonical':raw,'expanded_spaces':re.sub(rb' +',b'   ',raw),'tabs':re.sub(rb' +',b'\t',raw),'CRLF':raw.replace(b'\n',b'\r\n'),'mixed':b''.join(b'\t'+line.replace(b' ',b'  ')+b' \t'+(b'\r\n' if i%2 else b'\n') for i,line in enumerate(raw.splitlines())),'no_indent':b''.join(line.lstrip(b' ')+b'\n' for line in raw.splitlines()),'exact_1024_byte_cap':b' '*(1024-len(raw))+raw}
+
+def main():
+ out=Path(sys.argv[1]).resolve();prior=Path(sys.argv[2]).resolve();packed=Path(sys.argv[3]).resolve();out.mkdir();old=json.loads((prior/'generate.json').read_bytes());pack=json.loads((packed/'generate.json').read_bytes());req(h(prior/'generate.json')=='bfd3ecc98a1c91f47c693eab3b80779292effc8a4ad5bacc6bc0b0733127222a','exact prior #1654 original native source/machine subject');req(h(packed/'generate.json')=='2ae5fac9cd55ccfc912dd411e12f46884014b90ef1fc9e81c404e28d24ac2848' and h(packed/'source-parser.so')==pack['source_parser_linked_sha256'],'exact prior #1650 native packed parser oracle')
+ spec=importlib.util.spec_from_file_location('prior_source_codec',packed.parent/'generate.py');codec=importlib.util.module_from_spec(spec);spec.loader.exec_module(codec);oldfn=ctypes.CDLL(str(packed/'source-parser.so')).native_source_plan;oldfn.argtypes=[ctypes.c_uint64]*6;oldfn.restype=ctypes.c_uint64
+ grammar=json.loads((H/'grammar.json').read_bytes());table={r['id']:r for r in grammar['state_rows']};raw=(H/'token_text.hepta').read_bytes();core=assemble_program(raw);req(core.sha256=='fcd6e0f8383f30da0982376452f3eee26d955c7fd9499e923c297b7d8f615a93','exact pure native token grammar Core');o=out/'token-parser.o';so=out/'token-parser.so';a=build_program_machine(core,o,kind='object');b=build_program_machine(core,so,kind='shared',linker='/usr/bin/ld');req(a['object_sha256']==b['object_sha256']==h(o) and b['artifact_sha256']==h(so),'actual native token DFA built');lib=ctypes.CDLL(str(so));start=lib.token_start;step=lib.token_step;finish=lib.token_finish;start.argtypes=[ctypes.c_uint64];start.restype=ctypes.c_uint64;step.argtypes=[ctypes.c_uint64]*3;step.restype=ctypes.c_uint64;finish.argtypes=[ctypes.c_uint64]*3;finish.restype=ctypes.c_uint64
+ original=(H/'internal.hepta').read_bytes();at=original.index(b'17}');counts={'start':0,'step':0,'finish':0};negative=[];malformed=[];positive=[];objects={}
+ sample,trace,ts,ls,dig=parse(original,start,step,table);counts['start']+=1;counts['step']+=len(trace);req(progress(sample)==61000 and bytecount(sample)==len(original),'actual original complete ASCII token parse')
+ # Actual independent mutation of each fixed token byte; whitespace variants are explicitly legal only at grammar gaps.
+ # If a changed first token char is space/tab, the DFA can consume it as gap, then replay original suffix to ensure full mutant refuses.
+ for i,b,st,nxt in trace:
+  if b in (9,10,13,32) or i in (at,at+1):continue
+  for bit in range(8):
+   bad=b^(1<<bit);z=step(8,st,bad);counts['step']+=1;follow=0
+   if z:
+    for x in original[i+1:]:
+     z=step(8,z,x);counts['step']+=1;follow+=1
+     if not z:break
+   terminal=0
+   if z:terminal=finish(8,z,32);counts['finish']+=1
+   req(terminal==0,'actual fixed token byte mutant unexpectedly accepted');negative.append({'kind':'fixed_token_byte_bit_mutation','byte_offset':i,'original':b,'bit':bit,'mutated':bad,'reachable_state':st,'suffix_steps_after_mutation':follow,'actual_final':terminal,'actual_terminal_state':z})
+ for tag in (0,7,9,(1<<64)-1):
+  v=start(tag);counts['start']+=1;req(v==0,'old/wrong start tag refusal');negative.append({'kind':'wrong_start_tag','tag':tag,'actual_state':v})
+ for args in ((7,1,104),(8,0,104),(8,1<<63,104),(8,61000,104),(8,(1024<<47)|1,32),(8,1,128),(8,65535,104)):
+  v=step(*args);counts['step']+=1;req(v==0,'invalid native token state/tag/byte refusal');negative.append({'kind':'invalid_step','args':args,'actual_result':v})
+ for args in ((7,sample,32),(8,1,32),(8,sample-1,32),(8,sample,1024),(8,sample,255),(8,61000,32),(8,(1025<<47)|61000,32)):
+  v=finish(*args);counts['finish']+=1;req(v==0,'invalid terminal count/tag/query refused');negative.append({'kind':'invalid_finish','args':args,'actual_result':v})
+ tests={
+  'bare_CR':original.replace(b'\n',b'\r',1),'CR_space_LF':original.replace(b'\n',b'\r \n',1),'CR_tab_LF':original.replace(b'\n',b'\r\t\n',1),'CRCRLF':original.replace(b'\n',b'\r\r\n',1),'internal_CRLF':original.replace(b'hia-asm.v1',b'hia-\r\nasm.v1',1),'extra_blank_line':original.replace(b'\n',b'\n\n',1),'missing_required_hspace':original.replace(b'hia-asm.v1 ',b'hia-asm.v1',1),'split_type_token':original.replace(b'factor:u64',b'factor :u64',1),'spot_newline_in_token':original.replace(b'factor:u64',b'factor:\nu64',1),'factor_inside_token_whitespace':original.replace(b'"value":17',b'"value": 17',1),'decimal_split':original.replace(b'17}',b'1 7}',1),'form_feed':original.replace(b'exports',b'\x0cexports',1),'vertical_tab':original.replace(b'exports',b'\x0bexports',1),'nonascii_whitespace':original.replace(b'exports',b'\xc2\xa0exports',1),'beyond_1024_byte_cap':b' '*(1025-len(original))+original,'trailing_after_final':original+b' ','missing_final_newline':original[:-1],'bare_CR_at_EOF':original[:-1]+b'\r','renamed_SSA':original.replace(b'first:u64',b'first_alt:u64').replace(b'call(first,n)',b'call(first_alt,n)'),'renamed_module':original.replace(b'two_function_internal_call',b'two_function_alt_call'),'wrong_call_dataflow':original.replace(b'call(first,n)',b'call(n,first)'),'comment_insert':original.replace(b'exports(outer)\n',b'exports(outer)\n# comment\n'),'leading_zero':original.replace(b'17}',b'017}'),'negative_factor':original.replace(b'17}',b'-17}'),'plus_factor':original.replace(b'17}',b'+17}'),'factor_overflow':original.replace(b'17}',b'2147483648}'),'factor_empty':original.replace(b'17}',b'}')}
+ for name,src in tests.items():
+  try:c=assemble_program(src);ordinary={'accepted':True,'core_sha256':c.sha256}
+  except ValueError as e:ordinary={'accepted':False,'error':str(e).split('\n')[0]}
+  st,t,starts,lineends,digits=parse(src,start,step,table);counts['start']+=1;counts['step']+=len(t);z=finish(8,st,32);counts['finish']+=1;req(z==0,'actual unsupported token source admitted '+name);malformed.append({'case':name,'ordinary_core_admission':ordinary,'source_sha256':sha(src),'source_bytes':len(src),'native_steps':len(t),'first_refused_byte':t[-1][0] if st==0 else None,'terminal_state':st,'actual_finish':z,'no_target_output':True})
+ # Two exact source factor families and seven ordinary accepted text variants each; parser input is raw bytes.
+ for f in (17,128):
+  base=original.replace(b'17}',(str(f)+'}').encode());c0=assemble_program(base)
+  for variant,src in variants(base).items():
+   c=assemble_program(src);req(c.sha256==c0.sha256,'ordinary independent whitespace source exact canonical Core');desc=codec.source_words(c);st,t,starts,lineends,digits=parse(src,start,step,table);counts['start']+=1;counts['step']+=len(t);req(st==61000+f*65536+(len(src)<<47),'independent canonical factor/native physical byte count');
+   independent_tokens=[m.start() for m in re.finditer(rb'[^ \t\r\n]+',src)];independent_lines=[m.end()-1 for m in re.finditer(rb'\r\n|\n',src)];req([v['raw_offset'] for v in starts]==independent_tokens and [v['raw_offset'] for v in lineends]==independent_lines and len(starts)==grammar['token_count'],'actual HIA token-boundary and line-end receipts match raw independent tokenization');tracename=f'factor{f}-{variant}.trace.json';(out/tracename).write_bytes(wire({'trace':t,'token_starts':starts,'line_ends':lineends,'decimal_transitions':digits}));positive.append({'factor':f,'variant':variant,'source_sha256':sha(src),'core_sha256':c.sha256,'source_bytes':len(src),'native_final_state':st,'actual_trace_sha256':h(out/tracename),'token_count':len(starts),'line_end_count':len(lineends),'CRLF_count':sum(z['CRLF'] for z in lineends),'actual_layout_controls':4})
+   for order in (0,1):
+    for strategy in (0,1):
+     ws,meta,text,obj,bi=emit(finish,st,order,strategy);counts['finish']+=9+len(ws);req(all(oldfn(*codec.query(desc,order,strategy,32+i))==meta[k]+1 for i,k in enumerate(FIELDS)) and all(oldfn(*codec.query(desc,order,strategy,i))==w for i,w in enumerate(ws)),'actual token source native output equals prior packed parser oracle, no output substitution');base_name=('tail-' if strategy else 'call-')+f'factor{f}-'+('backward' if order else 'forward');name=variant+'-'+base_name;z=old['source_objects'][base_name];req(c.sha256==z['core_sha256'] and ws==z['native_words'] and meta==z['native_metadata'] and obj==(prior/(base_name+'.o')).read_bytes(),'actual parsed whitespace variant exact same canonical Core and machine bytes as original')
+     for ext,data in (('.hepta',src),('.core.json',c.canonical_bytes),('.text',text),('.o',obj)):(out/(name+ext)).write_bytes(data)
+     objects[name]={'variant':variant,'prior_subject':base_name,'factor':f,'source_sha256':sha(src),'core_sha256':c.sha256,'source_bytes':len(src),'actual_trace_file':tracename,'actual_trace_sha256':h(out/tracename),'native_final_state':st,'layout_order':order,'strategy':strategy,'native_metadata':meta,'native_words':ws,'actual_native_text':text.hex(),'text_sha256':sha(text),'object_sha256':sha(obj),'exact_prior_native_object':True,'binding':bi}
+ # Extra decimal boundary sources only as actual token parser controls (no target execution or full plan claims).
+ decimal=[]
+ for f in (0,1,127,2147483647):
+  src=original.replace(b'17}',(str(f)+'}').encode());c=assemble_program(src);st,t,*_=parse(src,start,step,table);counts['start']+=1;counts['step']+=len(t);req(st==61000+f*65536+(len(src)<<47),'actual bounded decimal factor parse');z=finish(8,st,32);counts['finish']+=1;req(z>0,'actual valid bounded decimal native metadata');decimal.append({'factor':f,'source_sha256':sha(src),'core_sha256':c.sha256,'actual_native_state':st,'metadata_count_plus_one':z,'target_not_executed':True})
+ req(len(objects)==56 and len(positive)==14,'exact actual accepted whitespace variant roster');(out/'token-controls.json').write_bytes(wire({'actual_sample_trace':trace,'actual_sample_token_starts':ts,'actual_sample_line_ends':ls,'actual_sample_decimal':dig,'fixed_and_state_negative':negative,'complete_unsupported_sources':malformed,'actual_positive_sources':positive,'bounded_decimal_controls':decimal}));(out/'generate.json').write_bytes(wire({'status':'ACTUAL_PURE_HIA_BOUNDED_TOKEN_ASCII_GRAMMAR_TO_NATIVE_MACHINE_BYTES','source_commit':'0af7a975d998181bc655f9894766007a959dafed','source_tree':'66bc07ab69ce3603e3169a3a990239963f96ae95','token_parser_source_sha256':h(H/'token_text.hepta'),'token_parser_core_sha256':core.sha256,'token_parser_object_sha256':h(o),'token_parser_linked_sha256':h(so),'grammar_sha256':h(H/'grammar.json'),'prior_narrow_parser_generate_sha256':h(prior/'generate.json'),'prior_packed_parser_generate_sha256':h(packed/'generate.json'),'native_query_counts':counts,'actual_native_calls':sum(counts.values()),'native_fixed_and_state_refusals':len(negative),'complete_unsupported_source_refusals':len(malformed),'ordinary_accepted_text_variants':len(positive),'actual_source_layout_objects':len(objects),'token_controls_sha256':h(out/'token-controls.json'),'source_objects':objects,'host_raw_source_byte_relay_only':True,'ordinary_source_validation_mandatory':True,'state_not_admission_authority':True,'general_source_parser':False,'native_B3':False,'production':False}));print('actual native calls',counts,'negative',len(negative),'unsupported',len(malformed),'positive',len(positive),'objects',len(objects),h(out/'generate.json'))
+if __name__=='__main__':main()
