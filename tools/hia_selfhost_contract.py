@@ -234,6 +234,8 @@ SOURCE_FILES = (
     'tests/test_hia_selfhost_keyword_child_snapshot.py',
     'docs/HIA_X64_CONSTANT_DIVISION_PLAN.md',
     'tests/test_hia_x64_constant_division_plan.py',
+    'docs/HIA_X64_CONSTANT_DIVISION_PLAN_V2.md',
+    'tests/test_hia_x64_constant_division_v2_plan.py',
     'docs/HIA_AGENT_ARM64_OBJECT_PROOF_V1.md',
     'tests/test_hia_agent_arm64_object_proof.py',
     'docs/HIA_AGENT_ARM64_OBJECT_V1.md',
