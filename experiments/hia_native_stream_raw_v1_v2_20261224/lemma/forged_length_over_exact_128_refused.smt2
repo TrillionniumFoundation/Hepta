@@ -1,0 +1,16 @@
+; benchmark generated from python API
+(set-info :status unknown)
+(declare-fun scope_name_len () (_ BitVec 64))
+(declare-fun scope_mode () (_ BitVec 64))
+(declare-fun scope_progress () (_ BitVec 64))
+(declare-fun scope_match () (_ BitVec 64))
+(declare-fun scope_count () (_ BitVec 64))
+(assert
+ (let (($x97 (bvule scope_name_len (_ bv128 64))))
+(let (($x94 (bvule scope_match scope_progress)))
+(let (($x93 (bvule scope_progress scope_count)))
+(let (($x98 (and (bvule scope_count (_ bv34 64)) $x93 $x94 (bvule scope_mode (_ bv1 64)) (bvuge scope_name_len (_ bv1 64)) $x97)))
+(let (($x265 (bvule scope_name_len (_ bv255 64))))
+(let (($x264 (bvugt scope_name_len (_ bv128 64))))
+(and $x264 $x265 $x98))))))))
+(check-sat)

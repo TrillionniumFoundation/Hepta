@@ -1,0 +1,3 @@
+# Native HIA source convergence (next 3)
+
+Exact parent inventory receipt #1773 (ce311a9716187abbf2582028196a7ba13e26c05c). IMPORTS.json records 19 selected experiment refs, their exact paths and 188 additional source support members. Corrected raw-name #1775/#1777 supersede #1761/#1765; the original historical results remain on their remote branches. No replacement of ordinary/default routes or deployment, no physical platform claim. Original make source passed with 740 tracked HIA sources and 4629 source support members. The finite experimental proof and execution scopes remain individual to the imported receipts; this package itself does not certify full self-hosting or production readiness.
