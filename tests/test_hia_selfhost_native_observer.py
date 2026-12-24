@@ -59,6 +59,21 @@ class NativeObserverTests(unittest.TestCase):
                     self.assertTrue(result['fresh_native_exec'])
                     self.assertFalse(result['successor_process_reuse'])
 
+    def test_profile_real_observer_return_and_trap(self):
+        from tools.hia_selfhost_native_observer import transport_profile
+        with transport_profile() as profile:
+            result, output = self.call("profile-return", bytes.fromhex("31 c0 c3"),
+                                       b"abc", capacity=32, workspace_size=128)
+            self.assertEqual(result["status"], "returned")
+            self.assertEqual(len(output), 32)
+            trap, _ = self.call("profile-trap", bytes.fromhex("0f 0b"))
+            self.assertEqual(trap["returncode"], -4)
+        self.assertEqual((profile["calls"], profile["returned"],
+                          profile["nonzero_returncode"]), (2, 1, 1))
+        self.assertEqual(profile["stdin_bytes_offered"], 2*56 + 3+3+2)
+        self.assertEqual(profile["stdout_bytes_observed"], 24+3+32+128)
+        self.assertGreater(profile["transport_wall_ns"], 0)
+
     def test_source_mutation_is_actually_observed_not_assumed(self):
         # Deliberately hostile image violates the read-only source obligation.
         result,output=self.call('mutates-source',bytes.fromhex('c6 07 61 31 c0 c3'),b'XYZ')
@@ -513,3 +528,33 @@ class NativeObserverFrameSourceTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+
+@unittest.skipUnless(platform.system() == "Linux" and Path("/bin/cat").exists(),
+                     "Linux sealed exec required")
+class TransportProfileTests(unittest.TestCase):
+    def test_actual_exec_counts_bytes_nonzero_timeout_and_isolation(self):
+        import subprocess
+        from tools.hia_selfhost_native_observer import transport_profile
+        cat = Path("/bin/cat").read_bytes()
+        false = Path("/bin/false").read_bytes()
+        with tempfile.TemporaryDirectory() as cwd:
+            with transport_profile() as profile:
+                for data in (b"", b"x" * 131072):
+                    result = execute(cat, data, cwd=cwd)
+                    self.assertEqual((result.returncode, result.stdout), (0, data))
+                self.assertEqual(execute(false, b"x", cwd=cwd).returncode, 1)
+                with self.assertRaises(subprocess.TimeoutExpired):
+                    execute(cat, b"x", cwd=cwd, timeout=0)
+            self.assertEqual(profile["calls"], 4)
+            self.assertEqual(profile["returned"], 2)
+            self.assertEqual(profile["nonzero_returncode"], 1)
+            self.assertEqual(profile["timeouts"], 1)
+            self.assertEqual(profile["stdin_bytes_offered"], 131074)
+            self.assertGreaterEqual(profile["stdout_bytes_observed"], 131072)
+            self.assertEqual(profile["executable_bytes_offered"], 3*len(cat)+len(false))
+            self.assertGreater(profile["transport_wall_ns"], 0)
+            self.assertGreaterEqual(profile["child_user_ns"], 0)
+            self.assertGreaterEqual(profile["child_system_ns"], 0)
+            execute(cat, b"outside", cwd=cwd)
+            self.assertEqual(profile["calls"], 4)

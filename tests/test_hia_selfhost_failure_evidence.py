@@ -40,7 +40,12 @@ def fixture(root):
         write_json(qualification / (stem + ".process.json"), {
             **row, "schema": "hepta.hia.selfhost-phase-process.v1", "worker_pid": 123,
             "returncode": 0, "started_monotonic_ns": 100, "completed_monotonic_ns": 120,
-            "wall_elapsed_ns": 20, "archive_completed_monotonic_ns": 130,
+            "wall_elapsed_ns": 20, "archive_requested_monotonic_ns": 121,
+            "archive_slot_acquired_monotonic_ns": 122, "archive_started_monotonic_ns": 125,
+            "archive_completed_monotonic_ns": 130,
+            "native_transport_profile": {"schema": "hepta.hia.native-transport-profile.v1",
+                "calls": 3, "returned": 2, "timeouts": 1, "stdin_bytes_offered": 700,
+                "excluded_unbounded_payload": "x" * 1000},
             "report_sha256": "1" * 64})
     index = {"schema": "hepta.hia.selfhost-phase-index.v1", "phases": rows,
              "completed": 2, "exceptions": 0}
@@ -94,6 +99,12 @@ class ColdFailureEvidenceTests(unittest.TestCase):
             self.assertEqual(report["limits"]["fixed_candidate_files"], 107)
             self.assertEqual(len(report["files"]), 107)
             self.assertEqual(report["phase_observations"][0]["recorded_worker"]["archive_completed_monotonic_ns"], 130)
+            self.assertEqual(report["phase_observations"][0]["recorded_worker"]["archive_started_monotonic_ns"], 125)
+            profile = report["phase_observations"][0]["native_transport_profile"]
+            self.assertEqual(profile["calls"], 3)
+            self.assertEqual(profile["stdin_bytes_offered"], 700)
+            self.assertNotIn("excluded_unbounded_payload", profile)
+            self.assertIsNone(report["phase_observations"][2]["native_transport_profile"])
             self.assertIsNone(report["phase_observations"][2]["recorded_worker"])
             self.assertEqual(report["reference_observations"][-1]["recorded_reference"]["wall_elapsed_ns"], 50)
             self.assertEqual(report["generation_observations"][0]["recorded_identity"]["artifact_sha256"], "5" * 64)
