@@ -1,0 +1,3 @@
+# Native Windows AMD64 COFF true-leaf multi-export container
+
+Exact #1755 pure Microsoft ABI native machine text, 1–16 global independent leaf functions arbitrary ordinary name1–128. HIA native layout, short/long COFF symbol names, explicit string offsets. 15 complete native objects,93 actual exports, full exact byte equality independent generalized leaf reference,3 singleton stock byte parity and15 actual binutils COFF inspections. 5,301 actual Linux Microsoft ABI calls using exact COFF text and explicit ELF diagnostic relays. No Windows OS/loader/CI/PE execution, no local/relocations/frame unwind/default/production.
