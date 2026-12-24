@@ -44,6 +44,103 @@ def vm_pack(wire,capacity):
     return status,bytes(owners[1].data[:status]) if status<=capacity else bytes(owners[1].data)
 
 
+def observe_v9_loaded_object(test, case, obj, expected):
+    """Scoped diagnostic loader for the known v9 regression object, not a public loader."""
+    import sys
+    from tools.hia_selfhost_process_owner import run_owned
+    case = Path(case)
+    case.mkdir(exist_ok=True)
+    # A caller may have retained this exact object already. Never reinterpret
+    # or substitute a different path's contents.
+    object_path = case / 'object.o'
+    if object_path.exists():
+        test.assertEqual(object_path.read_bytes(), obj)
+    else:
+        object_path.write_bytes(obj)
+    library = case / 'object.so'
+    subprocess.run(['ld', '-m', 'elf_x86_64', '-shared', '-z', 'defs', '-z',
+                    'noexecstack', str(case / 'object.o'), '-o', str(library), '-lc'],
+                   check=True, capture_output=True, timeout=20)
+    final = library.read_bytes()
+    # In an owned fresh child, bind the actual dlsym address and all
+    # executable bytes to the original sealed file before and after
+    # invoking the exact generated probe. No Safe Core proof is
+    # claimed for this allocator/loan/word-memory development scope.
+    child = """
+import ctypes, hashlib, json, os, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from hepta.hia_program_selfhost import _sealed_executable
+from hepta.native_mapping_identity import verify_loaded_symbols, NativeMappingRejected
+from hepta.hia_safe_core_elf import _ELF
+from hepta.hia_safe_core_loaded import _executable_ranges
+raw = Path(sys.argv[2]).read_bytes()
+assert hashlib.sha256(raw).hexdigest() == sys.argv[3]
+fd, seals = _sealed_executable(raw)
+try:
+    owner = ctypes.CDLL('/proc/self/fd/' + str(fd))
+    probe = owner.probe
+    probe.argtypes, probe.restype = [], ctypes.c_uint64
+    elf = _ELF(raw, 3)
+    symbol, = [row for row in elf.symbols('.dynsym') if row['name'] == 'probe']
+    address = ctypes.cast(probe, ctypes.c_void_p).value
+    bias = address - symbol['value']
+    segments = [s for s in elf.segments if s['type'] == 1 and s['flags'] & 1]
+    assert segments
+    def observe():
+        mapping = verify_loaded_symbols(fd, {'probe':probe})
+        assert os.pread(fd, len(raw)+1, 0) == raw
+        segment, = [s for s in segments if s['addr'] <= symbol['value'] < s['addr']+s['filesz']]
+        assert mapping['symbols']['probe']['file_offset'] == segment['offset']+symbol['value']-segment['addr']
+        out = []
+        mem = os.open('/proc/self/mem', os.O_RDONLY | os.O_CLOEXEC)
+        try:
+            for s in segments:
+                assert s['flags'] == 5 and 0 < s['filesz'] <= 1 << 20
+                start = bias+s['addr']
+                ranges = _executable_ranges(start,s['filesz'],s['offset'],mapping)
+                loaded = os.pread(mem,s['filesz'],start)
+                assert len(loaded)==s['filesz'] and loaded==raw[s['offset']:s['offset']+s['filesz']]
+                out.append({'bytes':len(loaded),'sha256':hashlib.sha256(loaded).hexdigest(),'ranges':ranges})
+        finally:
+            os.close(mem)
+        return mapping,out
+    before = observe()
+    wrong_fd,_ = _sealed_executable(raw)
+    try:
+        try:
+            verify_loaded_symbols(wrong_fd, {'probe':probe})
+        except NativeMappingRejected:
+            pass
+        else:
+            raise AssertionError('different sealed inode accepted')
+    finally:
+        os.close(wrong_fd)
+    result = probe()
+    assert observe() == before
+    print(json.dumps({'result':result,'mapping':before[0],'rx':before[1],
+                      'different_sealed_inode_refused':True},sort_keys=True))
+finally:
+    os.close(fd)
+"""
+    owner = run_owned([sys.executable, '-I', '-B', '-c', child, str(ROOT),
+                       str(library), sha256(final).hexdigest()],
+                      cwd=case, env={'PATH':'','LC_ALL':'C.UTF-8'},
+                      stdout_path=case/'execution.stdout',
+                      stderr_path=case/'execution.stderr',
+                      receipt_path=case/'execution-owner.json',
+                      qualification_seconds=20, cleanup_seconds=3)
+    test.assertEqual(owner['status'], 'OWNED_PROCESS_COMPLETED')
+    test.assertEqual(owner['returncode'], 0, (case/'execution.stderr').read_text())
+    test.assertTrue(owner['cleanup']['complete'])
+    loaded = json.loads((case/'execution.stdout').read_bytes())
+    test.assertEqual(loaded['result'], expected)
+    test.assertTrue(loaded['different_sealed_inode_refused'])
+    test.assertTrue(loaded['rx'])
+    return {'final_sha256':sha256(final).hexdigest(), 'loaded':loaded,
+            'execution_owner':owner, 'diagnostic_external_linker':'ld'}
+
+
 class CoreWorkspacePipelineSourceTests(unittest.TestCase):
     @staticmethod
     def _custody_fixture(folder, *, large=False):
@@ -491,6 +588,100 @@ class CoreWorkspacePipelineNativeTests(unittest.TestCase):
                 rows.append({'increment':inc,'actual_kernel_exit':actual.returncode,'independent_Core_VM_result':oracle,
                     'empty_PATH_one_exec_no_open_or_child':True,'sha256':{n:sha256(v).hexdigest() for n,v in payloads.items()}})
         (self.folder/'actual-projects.json').write_text(json.dumps(rows,indent=2)+'\n')
+
+    def test_v9_source_wrapper_frame_reaches_real_native_development_object(self):
+        """Observe exact v9 frame -> sealed pipeline -> object -> real RX bytes.
+
+        The independent seed/pipeline setup above is development-only; this
+        must not advertise public manifest admission or replace a full cold run.
+        """
+        import time
+        from hepta import hia_complete_pipeline_source as source
+        from hepta.hia_program import execute_program, verify_program
+        from hepta.hia_program_selfhost import _run, _sealed_executable
+        from tools.hia_word_memory_cases import acyclic_program
+        from tools.build_hia_core_workspace_pipeline import current_sources
+        from tools.hia_selfhost_contract import CONTRACT_PATH
+        before = current_sources()
+        seed_receipt = json.loads((self.folder / 'B0.receipt.json').read_bytes())
+        self.assertEqual(seed_receipt['support_contract_sha256'], before[CONTRACT_PATH])
+        development = json.loads((self.folder / 'development-build.json').read_bytes())
+        for name, path in (('workspace','core_workspace_json'), ('admission','core_admission'),
+                           ('frontend','core_json_frontend'), ('packer','core_workspace_pipeline_packer'),
+                           ('compiler','selfhost')):
+            self.assertEqual(development['source_sha256'][name],
+                             before['examples/hia_bootstrap/'+path+'.hepta'])
+        folder = self.folder / 'v9-source-wrapper-development'
+        folder.mkdir()
+        rows = []
+        for store_order, load_order, word in (
+                ('le', 'be', 0xFEDCBA9876543210),
+                ('be', 'le', 0x0123456789ABCDEF)):
+            case = folder / store_order
+            case.mkdir()
+            program = acyclic_program()
+            ops = program['functions'][0]['blocks'][0]['ops']
+            ops[2]['attrs']['value'] = word
+            ops[5]['op'] = 'buffer.store.u64.' + store_order
+            ops[6]['op'] = 'buffer.load.u64.' + load_order
+            checked = verify_program(program)
+            independent = execute_program(checked, 'probe', [])
+            expected = int.from_bytes(word.to_bytes(8, {'le':'little','be':'big'}[store_order]),
+                                      {'le':'little','be':'big'}[load_order])
+            self.assertEqual(independent['result'], expected)
+            deadline = time.monotonic() + 20
+            wire, context_raw = source._frame_core(checked, ROOT, deadline)
+            context = json.loads(context_raw)
+            self.assertEqual(context['core_schema'], program['schema'])
+            self.assertEqual(json.loads(wire)['modules'][0]['core']['functions'],
+                             program['functions'])
+            self.assertEqual(context['canonical_core_sha256'], sha256(checked.canonical_bytes).hexdigest())
+            pipeline_bytes = self.executable.read_bytes()
+            descriptor, seals = _sealed_executable(pipeline_bytes)
+            self.assertEqual(seals & 15, 15)
+            try:
+                obj, capture = _run(descriptor, wire, source._remaining(deadline), case,
+                                    deadline=deadline)
+                symbols = source._inspect_capture_and_object(wire, obj, capture, context, deadline)
+            finally:
+                os.close(descriptor)
+            self.assertEqual(symbols['defined'], ['probe'])
+            for name, raw in (('core.json', checked.canonical_bytes), ('workspace.json', wire),
+                              ('source-context.json', context_raw), ('object.o', obj)):
+                (case / name).write_bytes(raw)
+            observation = observe_v9_loaded_object(self, case, obj, expected)
+            # Negative policy is observed by the real pipeline, not by a
+            # patched Python checker or a host-generated object.
+            negatives = {}
+            for label in ('old-schema', 'missing-write-effect', 'ended-loan'):
+                bad = json.loads(wire)
+                core = bad['modules'][0]['core']
+                if label == 'old-schema':
+                    core['schema'] = 'hepta.hia.program.v8'
+                elif label == 'missing-write-effect':
+                    core['functions'][0]['effects'].remove('write')
+                else:
+                    body = core['functions'][0]['blocks'][0]['ops']
+                    body.insert(5, copy.deepcopy(body[-2]))
+                rejected = self.run_cli(json.dumps(bad).encode())
+                self.assertEqual((rejected.returncode, rejected.stdout, rejected.stderr), (2,b'',b''))
+                negatives[label] = rejected.returncode
+            rows.append({'store_order':store_order, 'load_order':load_order,
+                         'Core_VM_result':independent['result'], 'manual_result':expected,
+                         'pipeline_sha256':sha256(pipeline_bytes).hexdigest(),
+                         'object_sha256':sha256(obj).hexdigest(),
+                         'compiler_capture':capture, **observation, 'negative_controls':negatives})
+        self.assertEqual(current_sources(), before)
+        self.assertEqual(sha256(self.executable.read_bytes()).hexdigest(),
+                         development['executable_sha256'])
+        (folder/'qualification.json').write_text(json.dumps(
+            {'status':'DEVELOPMENT_NATIVE_V9_WORD_MEMORY_PASS', 'cases':rows,
+             'source_manifest_sha256':sha256(json.dumps(before, sort_keys=True,
+                                                       separators=(',',':')).encode()).hexdigest(),
+             'source_count':len(before), 'support_contract_sha256':before[CONTRACT_PATH],
+             'development_build':development, 'public_manifest_qualified':False,
+             'full_cold_qualified':False, 'whole_language_soundness_proved':False},
+            indent=2, sort_keys=True)+'\n')
 
     def test_v9_word_memory_cross_module_pipeline_and_public_profile(self):
         from tools.compile_hia_core_workspace import compile_pipeline

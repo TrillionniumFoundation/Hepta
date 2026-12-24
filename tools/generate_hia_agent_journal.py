@@ -371,6 +371,30 @@ def prepare(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
             if value < 48 or (value > 57 and value < 97) or value > 102:
                 return 4294967293
             index = index + 1
+    # Discovery identifiers must be admitted before any request identity or
+    # reservation exists. Retain ordinary request-key Unicode semantics.
+    record = 64 + tool * 56
+    kind = get(w, record)
+    code = 0
+    if kind == 4:
+        code = tool_code(w, get(w, record + 24), get(w, record + 32))
+    if code == 1:
+        explicit = field(w, arguments, 9)
+        if explicit != 18446744073709551615:
+            record = 64 + explicit * 56
+            if get(w, record) != 4:
+                return refuse(w, 10)
+            start = get(w, record + 24)
+            size = get(w, record + 32)
+            if size == 0 or size > 192:
+                return refuse(w, 10)
+            index = 0
+            while index < size:
+                ch = byte(w, start + index)
+                if (ch < 48 or ch > 57) and (ch < 65 or ch > 90) and (ch < 97 or ch > 122):
+                    if index == 0 or (ch != 95 and ch != 46 and ch != 58 and ch != 47 and ch != 45):
+                        return refuse(w, 10)
+                index = index + 1
     put(w, 56, 0)
     count = serialize(s, o, w, 0)
     status = digest_into(o, w, count, p + 64)
@@ -382,11 +406,6 @@ def prepare(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
     while index < 64:
         store(w, p + 194 + index, byte(w, p + 64 + index))
         index = index + 1
-    record = 64 + tool * 56
-    kind = get(w, record)
-    code = 0
-    if kind == 4:
-        code = tool_code(w, get(w, record + 24), get(w, record + 32))
     put(w, p + 16, code)
     if get(w, p + 336) != 0 and kind != 5:
         return 4294967293
