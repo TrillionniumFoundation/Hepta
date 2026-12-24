@@ -1,0 +1,5 @@
+# Matching #1533 native standalone builder actual focused run
+
+Exact integrated finite HCL2 source #1533 b087fad13647e93f6029e77a05475b8426cc5005, fresh original cold #1535 and same fresh B3. Original HIA source-builder 12/12 focused functional tests PASS, 54 observations (52 ordinary build/pack calls,35 refusal/error and2 specialized). Independent terminal rehash exact B3-native policy91834B, packer21988B, actual executable742835B, sourcekit1297977B. Actual native self-repack fixed point and M1!=M2=M3, original source/pack identity, atomic refusal/capacity/I/O and copied executable empty PATH/no external runtime. Runtime compile dispatch HIA, no Python/libc/child compiler. Source map2283 members exact, owner180+3 unchanged clean exit0, ECHILD cleanup0.011972842s. Exact hashes and observations in JSON.
+
+Focused functional scope only, no publication/installation owner, full delivery/whole language selfhost or production activation claim. Current native CLI and HCL2 separately qualify from same fresh B3. No inherited receipt.
