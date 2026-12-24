@@ -291,6 +291,142 @@ class DirectNativeProfileReview(unittest.TestCase):
                     emit_program_machine(proposed)
 
 
+class LLVMExternalSymbolProfileReview(unittest.TestCase):
+    # Fixed external-symbol oracle, independent of the production set.
+    HOOKS = ("_init", "_fini", "__gmon_start__", "__cxa_finalize", "__dso_handle",
+             "_ITM_registerTMCloneTable", "_ITM_deregisterTMCloneTable")
+
+    def test_loader_hooks_rejected_before_tools_for_every_llvm_target_and_public_api(self):
+        from dataclasses import replace
+        from hepta import hia_program_llvm as llvm
+
+        harmless = verify_program(_document([
+            function("entrypoint", [], [], [], [block("entry", [], [], ret())]),
+        ], version=1))
+        with tempfile.TemporaryDirectory(prefix="hia-llvm-hook-review-") as temporary:
+            root = Path(temporary)
+            for target in (llvm.TARGET, llvm.TARGET_AARCH64, llvm.TARGET_RISCV64):
+                benign_ir = llvm.emit_program_llvm(harmless, target=target)
+                for name in self.HOOKS:
+                    for explicit in (False, True):
+                        document = _document([
+                            function(name, [], [], [], [block("entry", [], [], ret())]),
+                        ], version=1)
+                        if explicit:
+                            document["exports"] = [name]
+                        checked = verify_program(document)
+                        original = checked.canonical_bytes
+                        self.assertIn(name, checked.scalar_entrypoints)
+                        # A caller-supplied dataclass cannot bypass the fresh
+                        # Core-to-LLVM admission inside compile_program_llvm.
+                        proposed = replace(benign_ir, core_sha256=checked.sha256,
+                                           input_sha256=checked.input_sha256, exports=(name,))
+                        output = root / (target + "-" + name + "-" + str(explicit) + ".o")
+                        commands = []
+                        with self.subTest(symbol=name, explicit=explicit, target=target), \
+                                patch.object(llvm, "_run_logged", side_effect=AssertionError(
+                                    "no compiler or external tool may run")) as logged, \
+                                patch.object(llvm, "run_bounded", side_effect=AssertionError(
+                                    "no external command may run")) as bounded:
+                            with self.assertRaisesRegex(llvm.HIAProgramLLVMRejected,
+                                                        "^E_HIA_PROGRAM_ABI:"):
+                                llvm.emit_program_llvm(checked, target=target)
+                            with self.assertRaisesRegex(llvm.HIAProgramLLVMRejected,
+                                                        "^E_HIA_PROGRAM_ABI:"):
+                                llvm.build_program_native(document, output, target=target,
+                                                          kind="object", command_log=commands)
+                            with self.assertRaisesRegex(llvm.HIAProgramLLVMRejected,
+                                                        "^E_HIA_PROGRAM_ABI:"):
+                                llvm.compile_program_llvm(proposed, program=checked,
+                                                          output=output, kind="object",
+                                                          command_log=commands)
+                            logged.assert_not_called()
+                            bounded.assert_not_called()
+                            self.assertEqual(commands, [])
+                            self.assertFalse(output.exists())
+                            self.assertEqual(list(root.iterdir()), [])
+                            self.assertEqual(checked.canonical_bytes, original)
+
+    def test_private_loader_names_remain_internal_functions_for_every_llvm_target(self):
+        from hepta import hia_program_llvm as llvm
+
+        for name in self.HOOKS:
+            document = _document([
+                function(name, [], ["u64"], [], [
+                    block("entry", [], [constant("value", "u64", 7)], ret("value"))]),
+                function("entrypoint", [], ["u64"], [], [
+                    block("entry", [], [
+                        operation("call", [], [("value", "u64")], function=name),
+                    ], ret("value"))]),
+            ], version=1)
+            document["exports"] = ["entrypoint"]
+            checked = verify_program(document)
+            original = checked.canonical_bytes
+            private_index = next(index for index, fn in enumerate(checked.as_dict()["functions"])
+                                 if fn["name"] == name)
+            for target in (llvm.TARGET, llvm.TARGET_AARCH64, llvm.TARGET_RISCV64):
+                with self.subTest(symbol=name, target=target), \
+                        patch.object(llvm, "_run_logged", side_effect=AssertionError(
+                            "text emission must not run a compiler")), \
+                        patch.object(llvm, "run_bounded", side_effect=AssertionError(
+                            "text emission must not run an external command")):
+                    ir = llvm.emit_program_llvm(checked, target=target)
+                    self.assertEqual(ir.exports, ("entrypoint",))
+                    self.assertEqual(ir.core_sha256, checked.sha256)
+                    self.assertNotIn("@" + name + "(", ir.text)
+                    self.assertIn("define internal i64 @__hia_fn_" + str(private_index) + "(",
+                                  ir.text)
+                    self.assertIn("call i64 @__hia_fn_" + str(private_index) + "(", ir.text)
+                    self.assertIn("define i64 @entrypoint(", ir.text)
+                    self.assertEqual(checked.canonical_bytes, original)
+            self.assertEqual(execute_program(checked, "entrypoint", [])["result"], 7)
+
+    def test_nearby_names_keep_exact_public_spelling_for_every_llvm_target(self):
+        from hepta import hia_program_llvm as llvm
+
+        for hook in self.HOOKS:
+            for name in (hook + "_user", "user" + hook):
+                for explicit in (False, True):
+                    document = _document([
+                        function(name, [], [], [], [block("entry", [], [], ret())]),
+                    ], version=1)
+                    if explicit:
+                        document["exports"] = [name]
+                    checked = verify_program(document)
+                    original = checked.canonical_bytes
+                    for target in (llvm.TARGET, llvm.TARGET_AARCH64, llvm.TARGET_RISCV64):
+                        with self.subTest(symbol=name, explicit=explicit, target=target), \
+                                patch.object(llvm, "_run_logged", side_effect=AssertionError(
+                                    "text emission must not run a compiler")), \
+                                patch.object(llvm, "run_bounded", side_effect=AssertionError(
+                                    "text emission must not run an external command")):
+                            ir = llvm.emit_program_llvm(checked, target=target)
+                            self.assertEqual(ir.exports, (name,))
+                            self.assertEqual(ir.core_sha256, checked.sha256)
+                            self.assertIn("define void @" + name + "(", ir.text)
+                            self.assertEqual(checked.canonical_bytes, original)
+
+    def test_shared_loader_policy_source_is_bound_by_llvm_implementation_hash(self):
+        from hepta import hia_program_llvm as llvm
+
+        original = llvm._implementation_hash()
+        policy_path = Path(llvm.__file__).parent / "hia_program_native.py"
+        read_bytes = Path.read_bytes
+        policy_reads = []
+
+        def changed_policy_bytes(path):
+            raw = read_bytes(path)
+            if path == policy_path:
+                policy_reads.append(path)
+                return raw + b"\n# changed loader policy source identity\n"
+            return raw
+
+        with patch.object(Path, "read_bytes", changed_policy_bytes):
+            changed = llvm._implementation_hash()
+        self.assertEqual(policy_reads, [policy_path])
+        self.assertNotEqual(changed, original)
+
+
 @unittest.skipUnless(CC and NATIVE_HOST, "real Linux x86-64 linker/caller required")
 class DirectNativeIndependentReview(unittest.TestCase):
     def run_command(self, argv, timeout=30):
