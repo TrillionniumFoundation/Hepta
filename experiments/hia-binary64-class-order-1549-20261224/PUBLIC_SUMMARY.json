@@ -1,0 +1,381 @@
+{
+  "abi": {
+    "argument_types": "u64 integer-register bitpatterns",
+    "class_codes": {
+      "infinity": 3,
+      "nan": 4,
+      "normal": 2,
+      "subnormal": 1,
+      "zero": 0
+    },
+    "order_codes": {
+      "equal": 1,
+      "greater": 2,
+      "less": 0,
+      "unordered": 3
+    },
+    "result_type": "u32 codes",
+    "typed_FP_ABI": false
+  },
+  "actual_fp_machine_instruction_or_f64_ABI_executed": false,
+  "actual_linked_image_pre_post": {
+    "bytes": 13816,
+    "sha256": "971766acb9ff1c74a5315c4c84a0a3cc137db133596d062f20f90c40d7f9f54d"
+  },
+  "actual_linux_aarch64_object_not_executed": {
+    "bytes": 2760,
+    "sha256": "6168313e40e175186cfe28dfa369c36893ce36de82d5051a3d4bf2933f5db1f8"
+  },
+  "actual_linux_aarch64_structure": {
+    "ELF_type": "ET_REL",
+    "machine": 183,
+    "relocation_section_bytes": 96,
+    "section_count": 7,
+    "text": {
+      "bytes": 1804,
+      "sha256": "b10c010d9444a2ac315dbb7442c4f691aa72af24b5c3be4c9be1903a34414998"
+    }
+  },
+  "actual_loaded_entire_linked_text_pre_post": {
+    "bytes": 1733,
+    "sha256": "d77ac62281cbf8a36eb5b6fb7245b9649ff8ab4cbf4ed1d66f64e4c2e5fd5d45"
+  },
+  "actual_loaded_symbols_pre_post": {
+    "binary64_classify": {
+      "loaded_symbol_pre_post": {
+        "bytes": 65,
+        "sha256": "357347acc4ff7922fdec545022d188459712205ffde7d046b914d62d7bd83b02"
+      },
+      "mapping_permissions": "r-xp"
+    },
+    "binary64_partial_order": {
+      "loaded_symbol_pre_post": {
+        "bytes": 75,
+        "sha256": "76c0c446417267bf6b1de2ee68a9e8581c6fe593d5506b6c43315ee7c48841d7"
+      },
+      "mapping_permissions": "r-xp"
+    }
+  },
+  "actual_mutation_controls": [
+    {
+      "actual": "sat",
+      "actual_symbolic_mutant_result": 2,
+      "counterexample_arguments": [
+        4500161480867669
+      ],
+      "independent_oracle_result": 1,
+      "name": "class_subnormal_wrong_code"
+    },
+    {
+      "actual": "sat",
+      "actual_symbolic_mutant_result": 2,
+      "counterexample_arguments": [
+        0,
+        9223372036854775808
+      ],
+      "independent_oracle_result": 1,
+      "name": "order_loses_signed_zero_equality"
+    },
+    {
+      "actual": "sat",
+      "actual_symbolic_mutant_result": 2,
+      "counterexample_arguments": [
+        9223372036854775808,
+        18446744073709551615
+      ],
+      "independent_oracle_result": 3,
+      "name": "order_nan_guard_ignored"
+    },
+    {
+      "actual": "sat",
+      "actual_symbolic_mutant_result": 0,
+      "counterexample_arguments": [
+        9223372036854775808,
+        18442240474082181117
+      ],
+      "independent_oracle_result": 2,
+      "name": "order_negative_key_incorrect"
+    }
+  ],
+  "actual_native_classification_rows": {
+    "bytes": 295464,
+    "sha256": "87ae50cba8ea27f1c877d131bb9e3fba82f1f8fb7340b6a7c2d9718352050fa1"
+  },
+  "actual_native_mutated_code_executed": false,
+  "actual_native_order_rows": {
+    "bytes": 452840,
+    "sha256": "ec0e742f1fc64b982f41da632d07e5a6fed74a1ae0757ffe86bd186c571f4846"
+  },
+  "actual_ops": {
+    "binary64_classify": 17,
+    "binary64_partial_order": 32
+  },
+  "actual_positive_machine_classification_calls": 24622,
+  "actual_positive_machine_order_calls": 22642,
+  "actual_source_proofs": [
+    {
+      "actual": "unsat",
+      "name": "all_u64_classification_matches_independent_exponent_fraction_bitfields",
+      "query_sha256": {
+        "bytes": 976,
+        "sha256": "40123c0ac4d9453bae8918ca961d2ef37e47d3d8200c90ec302aab7953cf95f8"
+      }
+    },
+    {
+      "actual": "unsat",
+      "name": "all_u64_classification_matches_IEEE_FPA_class_predicates",
+      "query_sha256": {
+        "bytes": 937,
+        "sha256": "32272d492b575527e3de59af8ca5fe1d7b06ba919c40276bc3090fc5872f94c9"
+      }
+    },
+    {
+      "actual": "unsat",
+      "name": "all_pairs_partial_order_matches_independent_signed_magnitude_bitfields",
+      "query_sha256": {
+        "bytes": 2217,
+        "sha256": "2bcad7446cbb097b3f5c039098d044536a69d5786d2f44d76ba821907ec7b301"
+      }
+    },
+    {
+      "actual": "unsat",
+      "name": "all_pairs_partial_order_matches_IEEE_FPA_comparison",
+      "query_sha256": {
+        "bytes": 1541,
+        "sha256": "e9500861dcf07da19fde90ac8af99fda72b6bce7d8855324df874b8e2bc35ddc"
+      }
+    },
+    {
+      "actual": "unsat",
+      "name": "all_pairs_reversal_preserves_unordered_and_equal",
+      "query_sha256": {
+        "bytes": 1658,
+        "sha256": "ce987727af5e97a42fd2edf55fe6d56df7c8f6e5efecb2604c58cfbc020c50ed"
+      }
+    },
+    {
+      "actual": "unsat",
+      "name": "all_pairs_unordered_iff_any_class_NaN",
+      "query_sha256": {
+        "bytes": 2057,
+        "sha256": "da330f0e00d96db5765cd1c8f77b31ef221d25c5f556b6c3396706db5c6e9dc6"
+      }
+    },
+    {
+      "actual": "unsat",
+      "name": "signed_zeros_equal",
+      "query_sha256": {
+        "bytes": 1483,
+        "sha256": "1e8ab91b8b67dfa55930993c7e98af223153b74f4dd1e13dd4ec72cd78d97e6a"
+      }
+    }
+  ],
+  "actual_source_vm_classification_calls": 174,
+  "actual_source_vm_classification_rows": {
+    "bytes": 2088,
+    "sha256": "98b8599276a901493f4ca28371f9d368353b5f45bc1dff7eb4a67a2fc3fa6188"
+  },
+  "actual_source_vm_order_calls": 2372,
+  "actual_source_vm_order_rows": {
+    "bytes": 47440,
+    "sha256": "4e4a69d4f67f1dbe812cd582eb7bd12bc7fe7ec1877816d0e8069c302bb3d94c"
+  },
+  "actual_x64_object": {
+    "bytes": 2656,
+    "sha256": "0eea8519273055c74981bcb68e4d509898e804364a22253837ed8f5398170faa"
+  },
+  "actual_x64_object_structure": {
+    "ELF_type": "ET_REL",
+    "machine": 62,
+    "relocation_section_bytes": 96,
+    "section_count": 7,
+    "text": {
+      "bytes": 1733,
+      "sha256": "6866c7da5b04cd0e10a06b25d20a43ebff4f55d57bbd0de670a68284253b6c61"
+    }
+  },
+  "actual_x64_shared": {
+    "bytes": 13816,
+    "sha256": "971766acb9ff1c74a5315c4c84a0a3cc137db133596d062f20f90c40d7f9f54d"
+  },
+  "class_result_counts": {
+    "0": 4,
+    "1": 29,
+    "2": 24561,
+    "3": 4,
+    "4": 24
+  },
+  "class_row_encoding": "little endian u64 bits/u32 result",
+  "compressed_report": {
+    "bytes": 14550,
+    "sha256": "9a62b0d1251de18bb8ba19959e670d817e635fbfde7ce8eadcf80b01387644a7"
+  },
+  "earlier_naive_linked_text_substring_check_refused_due_to_original_relocations": true,
+  "exact_core": "50fa70272c8f5528172b644b21d3d5630890e451",
+  "exact_tree": "7525e5bbc2edd81efe5c127950244954aa06df04",
+  "independent_literal_oracle_controls": [
+    [
+      0,
+      9223372036854775808,
+      1
+    ],
+    [
+      9223372036854775808,
+      0,
+      1
+    ],
+    [
+      0,
+      1,
+      0
+    ],
+    [
+      9223372036854775809,
+      0,
+      0
+    ],
+    [
+      9218868437227405312,
+      9218868437227405312,
+      1
+    ],
+    [
+      18442240474082181120,
+      9218868437227405312,
+      0
+    ],
+    [
+      9218868437227405312,
+      9218868437227405311,
+      2
+    ],
+    [
+      18442240474082181120,
+      18442240474082181119,
+      0
+    ],
+    [
+      9218868437227405313,
+      0,
+      3
+    ],
+    [
+      0,
+      18442240474082181121,
+      3
+    ],
+    [
+      9221120237041090560,
+      9221120237041090560,
+      3
+    ],
+    [
+      18446744073709551615,
+      18446744073709551615,
+      3
+    ]
+  ],
+  "independent_original_relocation_binding": {
+    "abort_failure_stub_executed": false,
+    "abort_got_target": 12280,
+    "abort_plt_target": 4112,
+    "all_nonrelocation_bytes_exact": true,
+    "linked_text": {
+      "bytes": 1733,
+      "sha256": "d77ac62281cbf8a36eb5b6fb7245b9649ff8ab4cbf4ed1d66f64e4c2e5fd5d45"
+    },
+    "linked_text_virtual_address": 4128,
+    "original_4_relocations": [
+      {
+        "actual_disp32": -583,
+        "addend": -4,
+        "object_text_offset": 563,
+        "symbol": "abort",
+        "target_linked_virtual_address": 4112,
+        "type": "R_X86_64_PLT32"
+      },
+      {
+        "actual_disp32": -1607,
+        "addend": -4,
+        "object_text_offset": 1587,
+        "symbol": "abort",
+        "target_linked_virtual_address": 4112,
+        "type": "R_X86_64_PLT32"
+      },
+      {
+        "actual_disp32": -1641,
+        "addend": -4,
+        "object_text_offset": 1637,
+        "symbol": "__hia_native_fn_0",
+        "target_linked_virtual_address": 4128,
+        "type": "R_X86_64_PLT32"
+      },
+      {
+        "actual_disp32": -1147,
+        "addend": -4,
+        "object_text_offset": 1712,
+        "symbol": "__hia_native_fn_1",
+        "target_linked_virtual_address": 4697,
+        "type": "R_X86_64_PLT32"
+      }
+    ],
+    "original_text": {
+      "bytes": 1733,
+      "sha256": "6866c7da5b04cd0e10a06b25d20a43ebff4f55d57bbd0de670a68284253b6c61"
+    }
+  },
+  "independent_relocation_binding_negative_controls": [
+    {
+      "actual_refusal": "linked text differs outside exact original relocation binding",
+      "case": "wrong_nonrelocation_byte",
+      "mutated_native_executed": false
+    },
+    {
+      "actual_refusal": "actual linked CALL target differs abort",
+      "case": "wrong_relocated_call_target",
+      "mutated_native_executed": false
+    }
+  ],
+  "order_result_counts": {
+    "0": 10763,
+    "1": 70,
+    "2": 10824,
+    "3": 985
+  },
+  "order_row_encoding": "little endian u64 left/u64 right/u32 result",
+  "original_typed_fp_refusals": [
+    {
+      "actual_refusal": "E_HIA_TYPE: type is outside the closed primitive profile",
+      "type": "f32"
+    },
+    {
+      "actual_refusal": "E_HIA_TYPE: type is outside the closed primitive profile",
+      "type": "f64"
+    },
+    {
+      "actual_refusal": "E_HIA_TYPE: type is outside the closed primitive profile",
+      "type": "vec4f32"
+    }
+  ],
+  "production_activated": false,
+  "raw_report": {
+    "bytes": 194907,
+    "sha256": "1087ea7745852d95e78194ffba1738a5a163cd541bb83d2743d13eb5a8d55cd3"
+  },
+  "schema": "hepta.audit.binary64-bitpattern-classification-partial-order-1549.v1",
+  "solver_library": {
+    "bytes": 22597712,
+    "sha256": "56d9977b9276bcb8cda9973a14058fcaa9f3bfee14ed57408b9faacd76d4d8f3"
+  },
+  "solver_version": "4.15.4",
+  "source": {
+    "bytes": 2722,
+    "sha256": "b908e7e3755864d899e1163dda53806c5147ff248d4033e485f620b108e4e433"
+  },
+  "status": "ACTUAL_SOURCE_PROOFS_AND_X64_INTEGER_REGISTER_NATIVE_ORACLE_PASS",
+  "verified_core": {
+    "bytes": 5695,
+    "sha256": "ed3830a9c8ee0c1aa71fa20fd62325813dbb884a09b2a72c467e01ed97bed051"
+  },
+  "whole_language_backend_refinement_proved": false
+}
