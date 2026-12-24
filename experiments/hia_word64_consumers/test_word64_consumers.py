@@ -161,10 +161,12 @@ class Word64Sources(unittest.TestCase):
                 words.update(op["op"] for fn in complete["functions"] for block in fn["blocks"]
                              for op in block["ops"] if ".u64." in op["op"])
         self.assertEqual(schemas["hepta.hia.program.v9"], 57)
-        # The explicit discovery observation key adds five stored table words
-        # in mcp_input_diagnostic/f34 (175 -> 180). Every complete body is still
-        # compared above; keep the exact reviewed aggregate, not a lower bound.
-        self.assertEqual(words, {"buffer.load.u64.le": 48, "buffer.store.u64.le": 1469})
+        # The current hosted x64 leaf-module discovery tables add 21
+        # stored words in mcp_input_diagnostic/f34 (180 -> 201).
+        # The other two changed complete role sources do not change word-op
+        # counts; every complete body is still compared above. Keep the exact
+        # reviewed aggregate, not a lower bound.
+        self.assertEqual(words, {"buffer.load.u64.le": 48, "buffer.store.u64.le": 1490})
         self.assertGreater(total_functions, 1000)
 
     def test_v8_profile_still_refuses_real_v9_complete_source(self):
@@ -173,10 +175,21 @@ class Word64Sources(unittest.TestCase):
         with self.assertRaises(ValueError):
             original(raw, "diagnostic", 4)
         workspace, facts = w.sibling("word64_partition_binding").partition(raw, "diagnostic", 4)
-        # Regenerated catalog tables f31/f32/f33/f34 contain 950/893/879/607 ops
-        # (previously 948/897/875/592): the observation key changes the total
-        # by seventeen while the original four-module partition stays exact.
-        self.assertEqual(a.document(facts)["counts"]["ops"], 8347)
+        # Exact reviewed current catalog tables f31/f32/f33/f34 contain
+        # 953/892/884/678 operations (previously 950/893/879/607), with
+        # 256/256/256/201 word stores. The other diagnostic bodies and the
+        # original four-module partition remain unchanged in shape policy.
+        complete = assemble_program(raw).as_dict()
+        self.assertEqual(len(complete["functions"]), 71)
+        self.assertEqual(sum(len(fn["blocks"]) for fn in complete["functions"]), 962)
+        tables = {}
+        for fn in complete["functions"]:
+            if fn["name"] in {"f31", "f32", "f33", "f34"}:
+                ops = [op["op"] for block in fn["blocks"] for op in block["ops"]]
+                tables[fn["name"]] = (len(ops), ops.count("buffer.store.u64.le"))
+        self.assertEqual(tables, {"f31": (953, 256), "f32": (892, 256),
+                                  "f33": (884, 256), "f34": (678, 201)})
+        self.assertEqual(a.document(facts)["counts"]["ops"], 8425)
         self.assertEqual(len(a.document(workspace)["modules"]), 4)
 
     def test_mixed_schema_partition_is_rejected(self):
