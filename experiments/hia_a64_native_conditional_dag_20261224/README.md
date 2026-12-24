@@ -1,0 +1,5 @@
+# Same exact 373 ordinary conditional SSA DAGs, HIA-native AArch64 plan
+
+Separate pure four-u64-parameter bounded descriptor identical to x64 conditional candidate. Native HIA chooses actual A64 register arithmetic or CMP/CSEL (LO unsigned and LT signed) machine words; actual supplied word decoder independently checks exact flags/conditional-result behavior against all input Core semantics. No host machine word construction beyond actual native receipt and stock container, no general branch/effect/ordinary ABI change.
+
+5,076 actual x64 native and matching5,076 actual A64 guest planner queries,1,323 invalid descriptors,373 direct decoded machine all-input UNSAT and72 signed-vs-unsigned machine mutants SAT never executed.21,261 actual A64 generated subject calls with full result/x18/LR/callee-save/SP, exact original six host and guest resource caps and full loaded text before/after. Four separate closed modules <=96 symbols. Not physical speed, installed/default/production or full language proof.

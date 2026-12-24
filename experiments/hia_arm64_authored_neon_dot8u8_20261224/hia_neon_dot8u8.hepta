@@ -1,0 +1,76 @@
+hia-asm.v1 hepta.hia.program.v8 hia_neon_dot8u8_core
+exports(hia_neon_dot8u8)
+fn hia_neon_dot8u8(a:u64,b:u64) -> (u64) effects(trap) entry(entry)
+block entry(a:u64,b:u64)
+  alane0:u8 = int.cast(a) {"mode":"wrap"}
+  awide0:u32 = int.cast(alane0) {"mode":"wrap"}
+  blane0:u8 = int.cast(b) {"mode":"wrap"}
+  bwide0:u32 = int.cast(blane0) {"mode":"wrap"}
+  product0:u32 = int.mul.wrap(awide0,bwide0)
+  k1:u64 = const() {"value":8}
+  ashift1:u64 = int.shr.checked(a,k1)
+  alane1:u8 = int.cast(ashift1) {"mode":"wrap"}
+  awide1:u32 = int.cast(alane1) {"mode":"wrap"}
+  bshift1:u64 = int.shr.checked(b,k1)
+  blane1:u8 = int.cast(bshift1) {"mode":"wrap"}
+  bwide1:u32 = int.cast(blane1) {"mode":"wrap"}
+  product1:u32 = int.mul.wrap(awide1,bwide1)
+  k2:u64 = const() {"value":16}
+  ashift2:u64 = int.shr.checked(a,k2)
+  alane2:u8 = int.cast(ashift2) {"mode":"wrap"}
+  awide2:u32 = int.cast(alane2) {"mode":"wrap"}
+  bshift2:u64 = int.shr.checked(b,k2)
+  blane2:u8 = int.cast(bshift2) {"mode":"wrap"}
+  bwide2:u32 = int.cast(blane2) {"mode":"wrap"}
+  product2:u32 = int.mul.wrap(awide2,bwide2)
+  k3:u64 = const() {"value":24}
+  ashift3:u64 = int.shr.checked(a,k3)
+  alane3:u8 = int.cast(ashift3) {"mode":"wrap"}
+  awide3:u32 = int.cast(alane3) {"mode":"wrap"}
+  bshift3:u64 = int.shr.checked(b,k3)
+  blane3:u8 = int.cast(bshift3) {"mode":"wrap"}
+  bwide3:u32 = int.cast(blane3) {"mode":"wrap"}
+  product3:u32 = int.mul.wrap(awide3,bwide3)
+  k4:u64 = const() {"value":32}
+  ashift4:u64 = int.shr.checked(a,k4)
+  alane4:u8 = int.cast(ashift4) {"mode":"wrap"}
+  awide4:u32 = int.cast(alane4) {"mode":"wrap"}
+  bshift4:u64 = int.shr.checked(b,k4)
+  blane4:u8 = int.cast(bshift4) {"mode":"wrap"}
+  bwide4:u32 = int.cast(blane4) {"mode":"wrap"}
+  product4:u32 = int.mul.wrap(awide4,bwide4)
+  k5:u64 = const() {"value":40}
+  ashift5:u64 = int.shr.checked(a,k5)
+  alane5:u8 = int.cast(ashift5) {"mode":"wrap"}
+  awide5:u32 = int.cast(alane5) {"mode":"wrap"}
+  bshift5:u64 = int.shr.checked(b,k5)
+  blane5:u8 = int.cast(bshift5) {"mode":"wrap"}
+  bwide5:u32 = int.cast(blane5) {"mode":"wrap"}
+  product5:u32 = int.mul.wrap(awide5,bwide5)
+  k6:u64 = const() {"value":48}
+  ashift6:u64 = int.shr.checked(a,k6)
+  alane6:u8 = int.cast(ashift6) {"mode":"wrap"}
+  awide6:u32 = int.cast(alane6) {"mode":"wrap"}
+  bshift6:u64 = int.shr.checked(b,k6)
+  blane6:u8 = int.cast(bshift6) {"mode":"wrap"}
+  bwide6:u32 = int.cast(blane6) {"mode":"wrap"}
+  product6:u32 = int.mul.wrap(awide6,bwide6)
+  k7:u64 = const() {"value":56}
+  ashift7:u64 = int.shr.checked(a,k7)
+  alane7:u8 = int.cast(ashift7) {"mode":"wrap"}
+  awide7:u32 = int.cast(alane7) {"mode":"wrap"}
+  bshift7:u64 = int.shr.checked(b,k7)
+  blane7:u8 = int.cast(bshift7) {"mode":"wrap"}
+  bwide7:u32 = int.cast(blane7) {"mode":"wrap"}
+  product7:u32 = int.mul.wrap(awide7,bwide7)
+  s1:u32 = int.add.wrap(product0,product1)
+  s2:u32 = int.add.wrap(s1,product2)
+  s3:u32 = int.add.wrap(s2,product3)
+  wide0:u64 = int.cast(s3) {"mode":"wrap"}
+  s5:u32 = int.add.wrap(product4,product5)
+  s6:u32 = int.add.wrap(s5,product6)
+  s7:u32 = int.add.wrap(s6,product7)
+  wide1:u64 = int.cast(s7) {"mode":"wrap"}
+  r:u64 = int.add.wrap(wide0,wide1)
+  ret(r)
+end

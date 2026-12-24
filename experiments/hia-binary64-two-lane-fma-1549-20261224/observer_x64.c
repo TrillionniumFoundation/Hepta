@@ -1,0 +1,22 @@
+#include <stdint.h>
+#include <xmmintrin.h>
+#include <string.h>
+typedef struct{uint64_t lo,hi;} pair;
+typedef pair (*leaf_fn)(uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t);
+typedef struct{uint64_t result0,result1,sp_before,sp_after,gpr_ok;uint32_t before,after,original,restored;} observation;
+uint32_t supported_mxcsr_mask(void){unsigned char state[512] __attribute__((aligned(16)));__asm__ volatile("fxsave %0":"=m"(state));uint32_t m;memcpy(&m,state+28,4);return m?m:0xffbfU;}
+int observe_pair(leaf_fn leaf,uint64_t a,uint64_t b,uint64_t c,uint64_t d,uint64_t e,uint64_t f,uint32_t chosen,observation *out){
+ uint32_t original=_mm_getcsr();if(chosen&~supported_mxcsr_mask())return -1;
+ register uint64_t bx __asm__("rbx")=UINT64_C(0x13579bdf24680003);
+ register uint64_t bp __asm__("rbp")=UINT64_C(0x13579bdf24680005);
+ register uint64_t r12 __asm__("r12")=UINT64_C(0x13579bdf2468000c);
+ register uint64_t r13 __asm__("r13")=UINT64_C(0x13579bdf2468000d);
+ register uint64_t r14 __asm__("r14")=UINT64_C(0x13579bdf2468000e);
+ register uint64_t r15 __asm__("r15")=UINT64_C(0x13579bdf2468000f);
+ uintptr_t sp0,sp1;_mm_setcsr(chosen);out->before=_mm_getcsr();
+ __asm__ volatile("" : "+r"(bx),"+r"(bp),"+r"(r12),"+r"(r13),"+r"(r14),"+r"(r15) : : "memory");
+ __asm__ volatile("mov %%rsp,%0":"=r"(sp0)::"memory");pair v=leaf(a,b,c,d,e,f);__asm__ volatile("mov %%rsp,%0":"=r"(sp1)::"memory");
+ __asm__ volatile("" : "+r"(bx),"+r"(bp),"+r"(r12),"+r"(r13),"+r"(r14),"+r"(r15) : : "memory");
+ out->after=_mm_getcsr();_mm_setcsr(original);out->restored=_mm_getcsr();out->original=original;out->result0=v.lo;out->result1=v.hi;out->sp_before=sp0;out->sp_after=sp1;
+ out->gpr_ok=(bx==UINT64_C(0x13579bdf24680003)&&bp==UINT64_C(0x13579bdf24680005)&&r12==UINT64_C(0x13579bdf2468000c)&&r13==UINT64_C(0x13579bdf2468000d)&&r14==UINT64_C(0x13579bdf2468000e)&&r15==UINT64_C(0x13579bdf2468000f));return out->restored==original?0:-2;
+}

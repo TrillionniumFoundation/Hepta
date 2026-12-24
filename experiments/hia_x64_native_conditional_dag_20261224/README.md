@@ -1,0 +1,5 @@
+# Explicit HIA-native conditional scalar SSA DAG x64 planner
+
+Independent broader bounded pure Core graph: four raw u64 parameters, one to three acyclic SSA operations, six ordinary total arithmetic/bitwise operations or explicit signed/unsigned comparison with typed select (signed wrap cast to i64). Native HIA checks full descriptor, canonical binary-unused fields, prior SSA indexes, exact selected result; independently chooses registers and emits actual CMP/CMOVB/CMOVL with exact flags/conditional result, no per-instruction host lowering. This is not general branching/memory/loop source admission.
+
+373 original ordinary verified Core graphs, 9,788 actual native descriptor/byte queries,1,323 invalid descriptors,373 whole actual register machine decoder all-input UNSAT and72 signed-vs-unsigned actual machine mutants SAT and not executed. 21,261 actual generated ABI calls; full result and independent actual callee-saved/SP observer expanded to four raw input arguments. Four independent closed<=96-symbol modules and original mapping cap retained. Exact loaded bytes before and after, no default/installed/production qualification or universal safety claim.

@@ -1,0 +1,61 @@
+{
+  "queries": {
+    "different_actual_byte_sets_mismatch": {
+      "counterexample": null,
+      "query_sha256": "4bc94114d119d9a79c1eed421f688a6867eb6ddebcba1173945d934c7711effd",
+      "result": "unsat"
+    },
+    "equal_actual_byte_preserves_no_mismatch": {
+      "counterexample": null,
+      "query_sha256": "56d1a127201dbd849ae914f690b0858eb6ed256579e14c86db44220d75509e3b",
+      "result": "unsat"
+    },
+    "equal_completed_count_nonempty": {
+      "counterexample": null,
+      "query_sha256": "90f197eab2ea3814ccbd9ae96e45b8d2d7893c5067b3a13b8262e1991f1aff8d",
+      "result": "unsat"
+    },
+    "left_ended_never_restarts": {
+      "counterexample": null,
+      "query_sha256": "ba35f741e301458df72362da8f88f9ce0b4a182a202d43ee0ef30b347f809465",
+      "result": "unsat"
+    },
+    "lexical_cap_and_first_char": {
+      "counterexample": null,
+      "query_sha256": "c439eefcecc78b0032c4724c69ae2d27be0326a0c23e029a430ab90536a99ffb",
+      "result": "unsat"
+    },
+    "mismatch_monotone": {
+      "counterexample": null,
+      "query_sha256": "a474390999244f293f5ece450c8f7ec5f8945345ccb760ff31808ffcbf7a741c",
+      "result": "unsat"
+    },
+    "mutation_cap129": {
+      "counterexample": "[left_byte = 95, left_count = 128]",
+      "query_sha256": "f2d1ea9526cc9fab6f9df9e89412f921e22a288926d398a7e2b31c18aef7571c",
+      "result": "sat"
+    },
+    "mutation_ended_restart": {
+      "counterexample": "[right_count = 1,\n left_count = 1,\n mismatch = True,\n right_end = True,\n left_end = True,\n left_byte = 65]",
+      "query_sha256": "b44186d901c6acc430a8cabb8876945ab94e76fd803acfa3655816add80c8857",
+      "result": "sat"
+    },
+    "mutation_mismatch_reset": {
+      "counterexample": "[left_end = False,\n right_count = 0,\n left_count = 0,\n right_byte = 65,\n right_end = False,\n mismatch = True,\n left_byte = 65]",
+      "query_sha256": "fbc00fce607eed3b4c3548f1fafd0064823b9a2edaa0ccff2c00fd743e06c93d",
+      "result": "sat"
+    },
+    "pair_next_invariant": {
+      "counterexample": null,
+      "query_sha256": "2fc22cb54f808c4b545e5ffe227faca300b3057d604f97ef5ef6533d2fcbd657",
+      "result": "unsat"
+    },
+    "right_ended_never_restarts": {
+      "counterexample": null,
+      "query_sha256": "03bb62436ad51443758d8fc9056178d8ba81c7717ce4baf7729004dcb6a51312",
+      "result": "unsat"
+    }
+  },
+  "scope": "finite scalar transition invariants and mismatch monotonicity, no machine/host-state authority proof",
+  "solver": "4.15.4"
+}

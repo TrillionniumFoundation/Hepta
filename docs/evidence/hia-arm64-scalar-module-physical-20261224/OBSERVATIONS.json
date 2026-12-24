@@ -1,0 +1,188 @@
+{
+  "schema": "hepta.hia.retained-arm64-scalar-module-physical-evidence-summary.v1",
+  "date_utc": "2026-12-24",
+  "scope": "local candidate source-bound emitted objects; physical target tests execute retained bytes once each; separately byte-identical objects reproduced by combined remote source CLI; no whole-language, installed release, or whole candidate-source-to-machine refinement qualification",
+  "local_candidate_identity": {
+    "base_commit": "413712f873977aa8aa8fa5309c40ca6664c9f621",
+    "base_tree": "265efccab20bec7d3fd8796f6dc6b45f9e2fd272",
+    "complete_patch_sha256": "d2fbe39267fc4b7a66afda68d4f4f38d8651d531a3cf78fd298516bbd672c2cb",
+    "source_patch_sha256": "8acebbc7e1fd57a8e8d8e0c7fe05de08cffd10f726f02cddf95b6ddfe98431cd",
+    "complete_changed_file_count": 16,
+    "package_python_source_snapshot_sha256": "119ecfa52fdd7b88ece7ab3d64b99054b424376bf04f86f6945d053191310d39",
+    "private_original_manifest_sha256": "c67530a6b29d4ca1b0786213d5e6611da5d2650aada1e5a27d3c665b06309bd3",
+    "before_and_after_local_source_patch_package_digests_rechecked": true,
+    "local_candidate_is_not_combined_remote_commit": true
+  },
+  "combined_remote_reference": {
+    "commit": "41706aa3a3ff1665b0a1f3875c4fde8df2a0e5f7",
+    "tree": "3a4386a77eb04e29cf11cbb0e7f5cace2740e664",
+    "parent": "413712f873977aa8aa8fa5309c40ca6664c9f621",
+    "original_fixture_git_blob": "acf3bc039e841d969ac78df9050eb3314ef8d564",
+    "original_fixture_content_equal_to_local_original": true,
+    "independent_combined_source_cli_retained_object_sha256": {
+      "macos_arm64": "f1caeb3d139ba9bf76a20c27ac0a7212f345ca2978cbe0eb0ef6fee46612e5c3",
+      "android_arm64": "41f9c2adc13165eba8103bf51681a339284a2b8b41170428abd98113283ac9ce"
+    },
+    "same_exact_original_object_bytes_independently_reproduced": true,
+    "combined_source_strict_tests_reported": 83,
+    "whole_combined_source_physical_installation_tested": false,
+    "identity_scope": "Remote Git commit/tree/parent and original fixture verified; the combined CLIs' exact object hashes were separately reproduced and reported. Physical tests consume those matching retained object bytes, not an installation of the combined commit."
+  },
+  "original_input": {
+    "path": "tests/fixtures/hia_host_region/scalars.hepta",
+    "original_fixture_sha256": "cce35bb39f3fdb57da8304417ad3f5bde4efca3cfb465759f24cc91ef95277e9",
+    "assembled_core_sha256": "be4acc7c336402aa2fa4727178ce5981adcedc870e95530bf64e3fa4f5ed83ee",
+    "core_schema": "hepta.hia.program.v8",
+    "target_abi_intersection": "LP64 unsigned scalar",
+    "copy_from_original_fixture": true
+  },
+  "object_domain": {
+    "module_objects_per_target": 1,
+    "split_or_reemitted_for_target_test": false,
+    "complete_text_bytes": 240,
+    "complete_text_sha256": "5353deac3944d76a301b418c50714d895b3684da0857a4839dadf6710896ddca",
+    "exports": [
+      {
+        "symbol": "hia_region_fold",
+        "signature": "(u64,u64)->u64",
+        "semantics": "wrap addition mod 2^64",
+        "offset": 0,
+        "bytes": 84,
+        "text_sha256": "078e18a847eaa9c8c51394923b14ed6aea6352c2fe915cb5fcbac3da781d6fc9"
+      },
+      {
+        "symbol": "hia_region_byte",
+        "signature": "(u32,usize LP64)->u8",
+        "semantics": "truncate index to u32, wrap u32 addition, truncate result to u8",
+        "offset": 84,
+        "bytes": 156,
+        "text_sha256": "a1b7271114e279753e759c6d1b99767903f1187522cd795633afa4079b4ed060"
+      }
+    ],
+    "imports": [],
+    "relocations": [],
+    "original_supplied_object_proof_receipt_status": "smt_validated_not_executed",
+    "original_proof_receipt_claims_scope": "selected entries modeled and validated, bounded private stack and modeled integer ABI, complete object text partition; not final-image or physical execution proof"
+  },
+  "frozen_independent_workload": {
+    "private_original_case_table_sha256": "c051e1b67e00498f347e50231e0a3d7173fefc00b18e682e699a5365f32aa485",
+    "cases_per_target": 1207,
+    "fold_cases": 289,
+    "fold_boundary_cartesian_cases": 225,
+    "fold_fixed_arithmetic_pairs": 64,
+    "byte_cases": 918,
+    "byte_boundary_pairs": 150,
+    "byte_low_residue_sweeps": 768,
+    "independent_model": "(a+b) mod 2^64 for fold; low8(seed+low32(index)) for byte; reduced identity (seed+index) mod 256 independently recomputed from raw records on replay",
+    "total_native_invocations": 2,
+    "total_actual_calls": 2414,
+    "total_integer_abi_rows": 2414,
+    "total_actual_mapping_records": 8,
+    "total_exact_linked_loaded_export_extents_by_platform": 4
+  },
+  "actual_physical_results": [
+    {
+      "target": "macos-arm64",
+      "actual_host_class": "Actual Mac ARM64",
+      "format": "Mach-O",
+      "status": "PASS",
+      "retained_object_sha256": "f1caeb3d139ba9bf76a20c27ac0a7212f345ca2978cbe0eb0ef6fee46612e5c3",
+      "private_original_build_receipt_sha256": "3f28be7fea30859f6a282a59569744a0b006f535b792a57d3b23f9c5a689865d",
+      "private_original_proof_receipt_sha256": "f047c29929aa40f27b3f5a61df6169471649d001515e78bdf72bb2693a1d5add",
+      "native_invocations": 1,
+      "actual_scalar_calls": 1207,
+      "actual_fold_calls": 289,
+      "actual_byte_calls": 918,
+      "integer_abi_records": 1207,
+      "mapping_kind": "Mach RX region",
+      "actual_mapping_records_before_after": 4,
+      "exact_object_linked_loaded_export_extents": 2,
+      "fp_simd_observed": false,
+      "private_artifacts_rehashed": 18,
+      "private_command_records_rechecked": 3,
+      "private_record_digests": {
+        "physical_summary_sha256": "e6125816396e5059b56920c2304d0225436cbf56994fb84120e0fdcebd93bf34",
+        "native_stdout_sha256": "604ecec40e74cf943cd512ffe8a82d31213f211d63273b6bf94cc31259c7e27d",
+        "linked_observer_executable_sha256": "8614cf63034fc869e7a48d4925949b0d93eb3d62a86a6d34164a4a3555231e3f",
+        "persisted_independent_readback_sha256": "8a95adead838d2ef59455c6c59aa617a125e43383aaf79182a404b5d02e3641a"
+      },
+      "device_directory_cleanup_applicable": false
+    },
+    {
+      "target": "android-arm64",
+      "actual_host_class": "Actual Android ARM64",
+      "format": "ELF64",
+      "status": "PASS",
+      "retained_object_sha256": "41f9c2adc13165eba8103bf51681a339284a2b8b41170428abd98113283ac9ce",
+      "private_original_build_receipt_sha256": "d4ebbc764e1ead902436a5054f900d50ef2793e05954b3ae748dd6203d9b9149",
+      "private_original_proof_receipt_sha256": "e503fc064489c727364a6c1ea08a9a8fcace226bd70e11f1a23a25ab32164a51",
+      "native_invocations": 1,
+      "actual_scalar_calls": 1207,
+      "actual_fold_calls": 289,
+      "actual_byte_calls": 918,
+      "integer_abi_records": 1207,
+      "mapping_kind": "Private RX process mapping",
+      "actual_mapping_records_before_after": 4,
+      "exact_object_linked_loaded_export_extents": 2,
+      "fp_simd_observed": false,
+      "private_artifacts_rehashed": 57,
+      "private_command_records_rechecked": 23,
+      "private_record_digests": {
+        "physical_summary_sha256": "bcd9b135dc4be673765584b632a2e9f422819f04bfc8b65a015f197682610d9c",
+        "native_stdout_sha256": "02a2f3de425ceb4a6bfb438cfe9af3da88142cc96dab869c48ea6d170ad5541a",
+        "linked_observer_executable_sha256": "dcd8fbfa9898e54a881e9a3c7f1ca769a067d5fea54f31fbdeaecb1df448c85a",
+        "persisted_independent_readback_sha256": "5154134cc92f0cd21c8e6c1c0e343e7efe654b959b6379c3cfcc0a9191d451db",
+        "alternate_operator_link_summary_sha256": "b8f4e9cd89700b863cc5e8f72be6b58c76c5addb786990881169aef1d337875d"
+      },
+      "owned_device_directory_cleanup_confirmed": true
+    }
+  ],
+  "independent_observers": {
+    "reviewed_prior_observer_source_commit": "17a779bd834e64f50acdef296e2813e9d23daea1",
+    "mac": "Unchanged prior C and AArch64 assembly observer, new exact mixed-type two-export case table.",
+    "android": "Prior freestanding C and assembly observer plus one exact frozen-denominator assertion substitution in a disposable C copy only; no device or production source changes.",
+    "android_disposable_observer_original_c_sha256": "230f72bae0ecec54b6860563a1752a29105cc8e2a5ed4ee723a9486dc14e0b7d",
+    "android_disposable_observer_adapted_c_sha256": "0e6e79e49489d430bbb769daa9789f39a6cdc70c0d86b88740ca0a39ef46c192",
+    "android_exact_assertion_adaptation": "COUNT(targets) == 11 && COUNT(cases) == 868 → COUNT(targets) == 2 && COUNT(cases) == 1207",
+    "android_operator_mapping_parser_controls": 24,
+    "android_alternate_link_report_private_summary_sha256": "b8f4e9cd89700b863cc5e8f72be6b58c76c5addb786990881169aef1d337875d",
+    "android_alternate_link_private_artifacts_rehashed": 32,
+    "android_alternate_link_command_records_rechecked": 7,
+    "android_alternate_link_native_invocations": 0,
+    "android_target_only_transfer": "exact linked executable hash verified independently at alternate operator, after authenticated LAN transfer, and on device before and after the single native invocation"
+  },
+  "precall_failures_retained": [
+    {
+      "stage": "operator compiler version probe",
+      "reason": "bounded compiler wall timeout before link/device request on busy operator host",
+      "private_original_summary_sha256": "4698e3c2d79329159d5db35609448e7844f6a8fb3a4cf1a7de56f2bcc8122fa0",
+      "native_invocations": 0,
+      "terminal_target_execution": false
+    },
+    {
+      "stage": "disposable C observer compile",
+      "reason": "unchanged old corpus frozen-denominator static assertion rejected new exact two-export corpus; fixed only in separate disposable caller source copy",
+      "private_original_summary_sha256": "317a756662ba538a6d5820150a8981da18560590ae1b720b2749a829f896be85",
+      "native_invocations": 0,
+      "terminal_target_execution": false
+    }
+  ],
+  "public_custody": {
+    "private_original_raw_records_retained": true,
+    "public_original_raw_bytes_included": false,
+    "public_digest_identifiers_of_private_records": true,
+    "private_digest_identifiers_are_not_public_summary_hashes": true,
+    "no_host_names_or_machine_identifiers_in_public": true
+  },
+  "remaining_unqualified": [
+    "whole-language",
+    "FP/SIMD or whole ABI",
+    "complete ARM-native selfhost",
+    "Bionic/JNI/APK or installed app delivery",
+    "installed release/restart/upgrade/rollback",
+    "GPU/NPU acceleration",
+    "whole final-image formal refinement",
+    "hardware attestation",
+    "performance benchmark"
+  ]
+}
