@@ -114,3 +114,43 @@ This change removes repeated fixture verification before VM verification. The
 full cold inventory, two reference workers, 180-second deadline and native
 qualification remain required. A matching reference payload alone does not
 qualify a cold replay or authorize the use of a partially generated compiler.
+
+## Exact fresh source inventory traversal cost
+
+The exact #1466 physical AI MAX cold evidence (#1471) failed at the fixed
+qualification deadline. All 38 actual individual worker reports existed
+with PASS, but the parent had admitted 36: the two explicit-trap archive
+seals were incomplete. The final nested qualification report was absent.
+This remains a failure, not an earlier qualified result. The separate
+#1473 candidate retained every worker/archive control while accelerating
+selected independent top-level fresh native observations.
+
+Repeated source snapshot operations are also part of that original gate.
+The finite traversal optimization records lexical POSIX-relative source
+names while performing the same actual directory enumeration. It avoids
+recreating a pathlib object and calling relative_to for every matched
+entry. The two fixed single-name POSIX glob patterns use exact suffix
+comparison; all other patterns/platforms retain Path.match and the
+original path conversion. Matching symlink leaves and matching directory
+names retain the original selection; directory symlinks are not traversed.
+All recursive entry classifications and directory scan errors still
+propagate. No file bytes, independent metadata observations, source
+members, immutable source snapshots or archive checks are skipped or
+cached, and the original deadlines remain unchanged.
+
+In a local paired disposable benchmark, the literal prior #1473 traversal
+functions were independently executed against the exact same current
+source/contract bytes. The actual implemented path traversal returned the
+same 2205 ordered member names; each complete snapshot returned identical
+raw source hashes, generated contract and independently observed metadata.
+Measured median over 50 paired path inventories: 88.061 to 4.172 ms
+(50/50 faster). Over 24 paired metadata observations: 119.818 to 28.146 ms
+(24/24 faster). Over 24 paired full validated snapshots: 441.458 to
+167.237 ms (24/24 faster, paired median gain 274.746 ms), total observed
+11.867 to 4.401 seconds. These are local paired source operations, not
+a new physical cold pass or a general performance guarantee.
+
+The full original source validation tests (including error propagation,
+immutable snapshot mutation, changed source contract and path set refusal,
+matching leaf links and directory behavior) remain required. A fresh exact
+source cold qualification is still required on the resulting source tree.
