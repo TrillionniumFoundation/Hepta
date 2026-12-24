@@ -1,0 +1,116 @@
+{
+  "actual_object_bytes": 86696,
+  "actual_object_sha256": "dc172c9691faea4f4cc276c7791704385aa6c8e5f4cd08d07a64e76c553c09f4",
+  "actual_text_bytes": 85930,
+  "actual_text_sha256": "a98e87a384ffb39b93ae163ae0198809cb95f94b3f53f03c5afced9dc1fb3bc6",
+  "all_mutations_refused": true,
+  "descriptor_sha256": "985e18331e9cbf836fdda4872fc88c7f1dca25077be874b1b85d51509b16e4c8",
+  "existing_bounded_model_sha256": "7802dd09d9523c542f3cfcebd2b6ad66331330205ea00899755adabe9a7d5d1e",
+  "existing_decoder_unmodified": true,
+  "exports": {
+    "source_plan_byte_length": {
+      "entry": 85803,
+      "size": 39
+    },
+    "source_plan_word": {
+      "entry": 85881,
+      "size": 49
+    },
+    "source_plan_word_count": {
+      "entry": 85842,
+      "size": 39
+    }
+  },
+  "measured_report_sha256": "463796b47606bb6f7ee56255b032803dcb3ffa237d7b468f4f6a9355a5bec013",
+  "nonexecuted_mutations": [
+    {
+      "case": "unsigned-to-equality",
+      "diagnostic": "('valid word mismatch', 0, 0, 8386092979359582843)",
+      "new": 148,
+      "offset": 153,
+      "old": 146,
+      "rejected": true
+    },
+    {
+      "case": "invalid-zero-to-one",
+      "diagnostic": "complete invalid interval must return zero without leaf call",
+      "new": 1,
+      "offset": 214,
+      "old": 0,
+      "rejected": true
+    },
+    {
+      "case": "unknown-opcode",
+      "diagnostic": "('unsupported exact instruction', '0x0')",
+      "new": 144,
+      "offset": 0,
+      "old": 85,
+      "rejected": true
+    },
+    {
+      "case": "mid-instruction-branch",
+      "diagnostic": "target is not an exact instruction boundary",
+      "new": 34,
+      "offset": 170,
+      "old": 33,
+      "rejected": true
+    },
+    {
+      "case": "wrong-word",
+      "diagnostic": "('valid word mismatch', 0, 8386092979359582842, 8386092979359582843)",
+      "new": 122,
+      "offset": 2093,
+      "old": 123,
+      "rejected": true
+    },
+    {
+      "case": "outside-frame-stack-store",
+      "diagnostic": "stack access outside assumed private stack",
+      "new": 128,
+      "offset": 131,
+      "old": 255,
+      "rejected": true
+    }
+  ],
+  "prior_incumbent_model_for_comparison": {
+    "max_path_steps": 1512,
+    "object_text_bytes": 78437,
+    "private_stack_bytes": 10264,
+    "total_modeled_steps": 1565481
+  },
+  "result": {
+    "actual_leaf_dispatch_counts": {
+      "11723": 128,
+      "1669": 128,
+      "21777": 128,
+      "31831": 128,
+      "41885": 128,
+      "51939": 128,
+      "61993": 128,
+      "72047": 128,
+      "82101": 46
+    },
+    "all_decoded_offsets_reached": true,
+    "decoded_macro_instructions": 13449,
+    "executed_model_steps": 324435,
+    "invalid_interval": [
+      "1070",
+      "18446744073709551615"
+    ],
+    "invalid_interval_cardinality": "18446744073709550546",
+    "invalid_symbolic_path_calls": 1,
+    "invalid_symbolic_path_steps": 31,
+    "max_call_depth": 2,
+    "max_path_steps": 316,
+    "max_private_stack_bytes": 10824,
+    "modeled_lengths_exact": true,
+    "modeled_matched_call_return_tokens": true,
+    "modeled_result_all_u64_index_inputs": true,
+    "modeled_stack_RSP_RBP_preserved": true,
+    "modeled_stack_only_memory": true,
+    "valid_singletons": 1070
+  },
+  "schema": "hepta.audit.measured-leaf16-exact-resource-machine-model.v1",
+  "scope": "conditional result and termination model for exact measured finite pure scalar resource leaf16 with valid mapped64KiB stack, SysV alignment, modeled x64 ISA; no other variant, general executable/security decoder, malicious pointer, asynchronous faults, whole language proof, installed authority or production activation",
+  "source_candidate_sha256": "2fec4d9d01e1310516f7ea6a1a016fd37d50c64248c4e28573b3fe108b7e4dec"
+}
