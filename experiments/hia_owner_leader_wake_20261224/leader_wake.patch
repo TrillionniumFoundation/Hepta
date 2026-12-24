@@ -1,0 +1,84 @@
+--- tools/hia_selfhost_process_owner.py
++++ candidate/tools/hia_selfhost_process_owner.py
+@@ -178,6 +178,44 @@
+     return info
+ 
+ 
++class _LeaderWake:
++    """Optional Linux readiness hint; never an exit observation or reaping authority."""
++
++    def __init__(self, pid):
++        self.descriptor = None
++        try:
++            self.descriptor = os.pidfd_open(pid)
++        except (AttributeError, OSError):
++            pass  # Original finite sleep remains on unsupported hosts.
++
++    def close(self):
++        descriptor, self.descriptor = self.descriptor, None
++        if descriptor is not None:
++            os.close(descriptor)
++
++    def wait(self, seconds):
++        descriptor = self.descriptor
++        if descriptor is None:
++            time.sleep(seconds)
++            return
++        until = time.monotonic_ns() + int(seconds * 1e9)
++        try:
++            readable, writable, exceptional = select.select([descriptor], [], [], seconds)
++        except (AttributeError, OSError, ValueError):
++            self.close()
++        else:
++            if not readable and not writable and not exceptional:
++                return
++            self.close()
++            if readable == [descriptor] and not writable and not exceptional:
++                # Wake once; the existing waitid observation alone decides.
++                # If readiness is spurious, subsequent iterations use sleep.
++                return
++        # Unsupported/invalid optional wake result: wait only the remainder of
++        # the original finite sleep. Do not infer an exit or extend its deadline.
++        time.sleep(max(0, (until - time.monotonic_ns()) / 1e9))
++
++
+ def supervise(request):
+     interrupted = []
+     def notice(number, _frame):
+@@ -231,19 +269,23 @@
+             report["qualification_pid"] = process.pid
+             event("qualification_started", pid=process.pid)
+             remember(process.pid)
+-            while not interrupted:
+-                # Observe first, then enforce the deadline on that observation.
+-                info = observe(process.pid)
+-                now = time.monotonic_ns()
+-                if now >= request["deadline_ns"]:
+-                    report["timed_out"] = True
+-                    break
+-                if info is not None:
+-                    report["exit_observed_before_deadline"] = True
+-                    event("qualification_exit_observed", pid=info.si_pid,
+-                          si_code=info.si_code, si_status=info.si_status)
+-                    break
+-                time.sleep(min(0.01, (request["deadline_ns"] - now) / 1e9))
++            wake = _LeaderWake(process.pid)
++            try:
++                while not interrupted:
++                    # Observe first, then enforce the deadline on that observation.
++                    info = observe(process.pid)
++                    now = time.monotonic_ns()
++                    if now >= request["deadline_ns"]:
++                        report["timed_out"] = True
++                        break
++                    if info is not None:
++                        report["exit_observed_before_deadline"] = True
++                        event("qualification_exit_observed", pid=info.si_pid,
++                              si_code=info.si_code, si_status=info.si_status)
++                        break
++                    wake.wait(min(0.01, (request["deadline_ns"] - now) / 1e9))
++            finally:
++                wake.close()
+     except BaseException as error:
+         report["owner_error"] = type(error).__name__ + ": " + str(error)[:256]
+     finally:
