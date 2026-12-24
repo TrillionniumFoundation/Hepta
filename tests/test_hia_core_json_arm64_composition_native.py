@@ -356,6 +356,18 @@ class CoreJsonArm64CompositionNativeTests(unittest.TestCase):
                 self.assert_observation(evidence["core_admission_observation"], core)
                 self.assertEqual(admitted["hosted_scalar_object_owner_profile"], PROFILE)
                 self.assertNotIn("hosted_scalar_object_proof_profile", admitted)
+                backend = session.read_json(session.manifest["profile_manifests"]["backend"])
+                compiler_artifact = session.manifest["profile_manifests"]["compiler"]
+                compiler = session.read_json(compiler_artifact)
+                selected_compiler = session.manifest["selected_capabilities"]["compiler"]
+                self.assertEqual(compiler["backend"], "hia-native-arm64")
+                self.assertEqual(compiler["backend"], backend["producer"]["codegen_backend"])
+                self.assertEqual(compiler["producer"], backend["producer"])
+                self.assertEqual(selected_compiler["backend"], compiler["backend"])
+                self.assertEqual(selected_compiler["producer"], compiler["producer"])
+                self.assertEqual(selected_compiler["profile"], session.profiles["compiler"])
+                self.assertEqual(selected_compiler["manifest"], compiler_artifact)
+                self.assertEqual(selected_compiler["profile"]["sha256"], compiler_artifact["sha256"])
                 imports = [r for r in session.client.records if r.get("tool") == "hia_candidate"]
                 self.assertTrue(imports)
                 imported = imports[-1]["response"]["result"]
@@ -368,6 +380,7 @@ class CoreJsonArm64CompositionNativeTests(unittest.TestCase):
                     output_kind="object", codegen={"kind": "canonical", "lowering_profile": session.profiles["lowering"]},
                     verification_receipts=[admitted["verification_receipt"]])
                 first = session.client.call("hia_emit", arguments)
+                self.assertEqual(first["result"]["codegen_backend"], compiler["backend"])
                 built = session.read_json(first["result"]["build_receipt"])
                 self.assertEqual(built["schema"], producer.JSON_CORE_NATIVE_RECEIPT_SCHEMA)
                 self.assertEqual(built["native_build"]["schema"], producer.JSON_CORE_NATIVE_BUILD_SCHEMA)

@@ -467,7 +467,7 @@ class HIAAgentService:
             profile_bodies(self, bodies)
         if self.hosted_scalar is not None:
             producer = self.hosted_scalar.description()
-            bodies["compiler"].update(producer=producer)
+            bodies["compiler"].update(backend=producer["codegen_backend"], producer=producer)
             bodies["target"].update(triple=producer["target"], isa="AArch64",
                 abi="0..6 unsigned register scalars and one unsigned scalar result; no FP/SIMD or whole-ABI proof",
                 operating_system="macOS" if producer["format"] == "MACHO64" else "Android",
