@@ -6,6 +6,7 @@ and a support declaration, not a successful execution or correctness receipt.
 from __future__ import annotations
 
 from hashlib import sha256
+import io
 import json
 import os
 from pathlib import Path
@@ -1430,17 +1431,42 @@ def _source_paths(root):
                   set(_source_glob(root / "hepta", "*.py", recursive=True, relative_to=root)))
 
 
+def _source_io_path(root, absolute_posix_root, name):
+    """Retain Path joining semantics, with a fast ordinary POSIX pathname.
+
+    Inventory members normally are canonical relative names. Keep the old Path
+    conversion for other platforms, relative roots, or unusual lexical names
+    (including empty/dot components, repeated separators and absolute names).
+    Neither route resolves symlinks or opens a persistent directory descriptor.
+    """
+    if (absolute_posix_root is not None and type(name) is str and name
+            and not name.startswith(("/", "./")) and name != "."
+            and not name.endswith(("/", "/.")) and "//" not in name and "/./" not in name):
+        return os.path.join(absolute_posix_root, name)
+    return root / name
+
+
 def file_digests(root=ROOT):
     root = Path(root)
+    absolute_posix_root = os.fspath(root) if os.name == "posix" and root.is_absolute() else None
     paths = _source_paths(root)
-    return {path: sha256((root / path).read_bytes()).hexdigest() for path in paths}
+    result = {}
+    for name in paths:
+        # Same complete binary read, same follow-links/error behavior as
+        # Path.read_bytes (which uses io.open); no cached content or metadata.
+        with io.open(_source_io_path(root, absolute_posix_root, name), "rb") as stream:
+            result[name] = sha256(stream.read()).hexdigest()
+    return result
 
 
 def _source_metadata(root):
     """Re-enumerate members; metadata only checks stability during this scan."""
+    root = Path(root)
+    absolute_posix_root = os.fspath(root) if os.name == "posix" and root.is_absolute() else None
     result = {}
     for name in _source_paths(root):
-        info = (root / name).stat()
+        # Path.stat also follows symlinks by default. Keep every actual stat.
+        info = os.stat(_source_io_path(root, absolute_posix_root, name))
         result[name] = (info.st_dev, info.st_ino, info.st_mode, info.st_size,
                         info.st_mtime_ns, info.st_ctime_ns)
     return result
