@@ -49,6 +49,8 @@ def main(argv=None):
         PROFILES as MODULE_OBJECT_PROFILES, hosted_scalar_module_producer_scope,
     )
     parser.add_argument("--hosted-scalar-module-object-profile", choices=MODULE_OBJECT_PROFILES)
+    from .hia_hosted_x64_leaf_module_producer import PROFILE as X64_PLAN_PROFILE, hosted_x64_leaf_module_plan_scope
+    parser.add_argument("--hosted-x64-scalar-leaf-module-plan-profile", choices=(X64_PLAN_PROFILE,))
     parser.add_argument("--hosted-scalar-object-proof-profile", choices=(PROOF_PROFILE,))
     parser.add_argument("--hosted-scalar-object-owner-profile",
                         choices=(NATIVE_OWNER_PROFILE, *CORE_NATIVE_OWNER_PROFILES))
@@ -110,6 +112,16 @@ def main(argv=None):
         pipeline_fields = (args.complete_pipeline_source_profile, args.complete_pipeline_source_root,
             args.complete_pipeline_source_manifest, args.complete_pipeline_source_manifest_sha256,
             args.complete_pipeline_source_cold_report, args.complete_pipeline_source_cold_report_sha256)
+        if args.hosted_x64_scalar_leaf_module_plan_profile is not None:
+            other = (args.native_helpers_manifest, args.expected_native_helpers_sha256,
+                args.selfhost_compiler_manifest, args.selfhost_compiler_sha256, args.selfhost_module_profile,
+                args.selfhost_delivery_profile, args.selfhost_execution_profile, args.scalar_call_execution_profile,
+                args.hosted_scalar_object_profile, args.hosted_scalar_object_proof_profile,
+                args.hosted_scalar_module_object_profile) + owner_fields + core_fields + json_fields + packet_fields + typed_fields + pipeline_fields
+            if any(value is not None for value in other):
+                raise ValueError("x64 leaf module plan must be selected alone")
+            with hosted_x64_leaf_module_plan_scope(args.hosted_x64_scalar_leaf_module_plan_profile):
+                return _reference_run(parser, args)
         if args.hosted_scalar_module_object_profile is not None:
             other = (args.native_helpers_manifest, args.expected_native_helpers_sha256,
                 args.selfhost_compiler_manifest, args.selfhost_compiler_sha256, args.selfhost_module_profile,

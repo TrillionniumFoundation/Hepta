@@ -9,13 +9,12 @@ from __future__ import annotations
 
 import argparse
 from hashlib import file_digest, sha1, sha256
-import io
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
-import tarfile
 import time
 import tomllib
 
@@ -81,6 +80,103 @@ def _build_cost(started, parent_cpu, child_cpu, command, target_preexisting, *, 
             "fully_cold_machine_claim": False}
 
 
+EXTRACTION_PROFILE = "exact_git_blob_scope_v1"
+MAX_BLOB_BYTES = 16 * 1024 * 1024
+MAX_SOURCE_BYTES = 64 * 1024 * 1024
+MAX_SOURCE_MEMBERS = 4096
+_HEX_SHA1 = re.compile(r"[0-9a-f]{40}\Z")
+
+
+def _git_source_env():
+    # Deliberately never let a missing scoped object trigger an unrelated
+    # promisor fetch. The caller acquires the exact source closure first.
+    return dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_NO_REPLACE_OBJECTS="1", GIT_TERMINAL_PROMPT="0")
+
+
+def _scoped_tree_members(tree, paths):
+    expected = {}
+    for entry in tree.split(b"\0"):
+        if not entry:
+            continue
+        meta, raw_name = entry.split(b"\t", 1)
+        mode, kind, raw_oid = meta.split()
+        name, oid = raw_name.decode("utf-8"), raw_oid.decode("ascii")
+        parts = name.split("/")
+        if len(raw_name) > 1024 or any(ord(char) < 32 for char in name):
+            raise ValueError("unsafe scoped upstream path characters")
+        if (kind != b"blob" or mode not in (b"100644", b"100755") or
+                not _HEX_SHA1.fullmatch(oid)):
+            raise ValueError("unsupported pinned upstream tree member")
+        if (any(part in ("", ".", "..") for part in parts) or "\\" in name
+                or parts[0] != "codex-rs" or
+                (name != "codex-rs/Cargo.toml" and
+                 not any(name.startswith(path + "/") for path in paths))):
+            raise ValueError("unexpected or unsafe scoped upstream path")
+        if name in expected:
+            raise ValueError("duplicate scoped upstream member")
+        expected[name] = oid
+        if len(expected) > MAX_SOURCE_MEMBERS:
+            raise ValueError("pinned upstream source member count exceeds bound")
+    if any("/".join(name.split("/")[:depth]) in expected
+           for name in expected for depth in range(1, len(name.split("/")))):
+        raise ValueError("scoped upstream file/directory path collision")
+    required = {"codex-rs/Cargo.toml", *(path + "/Cargo.toml" for path in paths)}
+    if not required <= set(expected):
+        raise ValueError("pinned upstream manifest set is incomplete")
+    return expected
+
+
+def _scoped_git_members(checkout, commit, paths):
+    """Read only exact scoped regular Git blobs, never an archive/attributes.
+
+    Git archive may inspect unrelated root objects in a partial repository.
+    Git object identity and exact inventory, not archive transformations or
+    checkout bytes, are the authority for these source inputs.
+    """
+    env = _git_source_env()
+    tree = subprocess.check_output(["git", "ls-tree", "-r", "-z", commit, *paths,
+                                    "codex-rs/Cargo.toml"], cwd=checkout, env=env, timeout=30)
+    expected = _scoped_tree_members(tree, paths)
+    oids = sorted(set(expected.values()))
+    request = ("\n".join(oids) + "\n").encode("ascii")
+    checked = subprocess.check_output(["git", "cat-file", "--batch-check"], input=request,
+                                      cwd=checkout, env=env, timeout=30).splitlines()
+    if len(checked) != len(oids):
+        raise ValueError("pinned upstream blob size inventory is incomplete")
+    sizes = {}
+    for oid, line in zip(oids, checked):
+        fields = line.split()
+        if (len(fields) != 3 or fields[0] != oid.encode("ascii") or fields[1] != b"blob"
+                or not fields[2].isdigit()):
+            raise ValueError("missing or nonregular pinned upstream blob")
+        size = int(fields[2])
+        if size > MAX_BLOB_BYTES:
+            raise ValueError("pinned upstream blob exceeds bounded source size")
+        sizes[oid] = size
+    if sum(sizes[oid] for oid in expected.values()) > MAX_SOURCE_BYTES:
+        raise ValueError("pinned upstream source closure exceeds bounded size")
+    # Batch-check bounds the complete known blob stream before allocation;
+    # independently validate each frame size, SHA-1, order and terminal extent.
+    stream = subprocess.check_output(["git", "cat-file", "--batch"], input=request,
+                                     cwd=checkout, env=env, timeout=30)
+    blobs, pos = {}, 0
+    for oid in oids:
+        header = f"{oid} blob {sizes[oid]}\n".encode("ascii")
+        if stream[pos:pos + len(header)] != header:
+            raise ValueError("pinned upstream blob frame identity differs")
+        pos += len(header)
+        data = stream[pos:pos + sizes[oid]]
+        pos += sizes[oid]
+        if (len(data) != sizes[oid] or stream[pos:pos + 1] != b"\n" or
+                sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest() != oid):
+            raise ValueError("pinned upstream blob bytes differ from Git identity")
+        pos += 1
+        blobs[oid] = data
+    if pos != len(stream):
+        raise ValueError("unexpected trailing scoped Git blob bytes")
+    return {name: blobs[oid] for name, oid in expected.items()}
+
+
 def build(checkout, output, *, cargo="cargo", adapter=None, release=False):
     started, parent_cpu = time.monotonic_ns(), time.process_time_ns()
     child_cpu = _children_cpu_ns()
@@ -91,48 +187,30 @@ def build(checkout, output, *, cargo="cargo", adapter=None, release=False):
         raise ValueError("build output must be a new directory")
     locked = json.loads((adapter / "upstream.json").read_text())
     commit = locked["commit"]
-    observed = subprocess.check_output(["git", "rev-parse", commit + "^{commit}"], cwd=checkout, text=True).strip()
+    observed = subprocess.check_output(["git", "rev-parse", commit + "^{commit}"], cwd=checkout, env=_git_source_env(), text=True).strip()
     if observed != commit:
         raise ValueError("upstream commit identity mismatch")
+    original_tree = subprocess.check_output(["git", "rev-parse", commit + "^{tree}"],
+                                            cwd=checkout, env=_git_source_env(), text=True).strip()
+    if not _HEX_SHA1.fullmatch(original_tree):
+        raise ValueError("upstream tree identity is not exact SHA-1")
     paths = ["codex-rs/" + name for name in locked["crates"]]
-    tree = subprocess.check_output(["git", "ls-tree", "-r", "-z", commit, *paths,
-                                    "codex-rs/Cargo.toml"], cwd=checkout)
-    expected_blobs = {}
-    for entry in tree.split(b"\0"):
-        if not entry:
-            continue
-        meta, path = entry.split(b"\t", 1)
-        mode, kind, blob = meta.split()
-        if kind != b"blob" or mode not in (b"100644", b"100755"):
-            raise ValueError("unsupported pinned upstream tree member")
-        expected_blobs[path.decode("utf-8")] = blob.decode("ascii")
-    archive = subprocess.check_output(["git", "archive", commit, *paths, "codex-rs/Cargo.toml"], cwd=checkout)
+    members = _scoped_git_members(checkout, commit, paths)
     output.mkdir(parents=True)
     inventory, original_manifests = {}, {}
-    with tarfile.open(fileobj=io.BytesIO(archive)) as package:
-        for item in package:
-            if not item.isfile():
-                if item.isdir():
-                    continue
-                raise ValueError("unsupported upstream archive member")
-            rel = Path(item.name)
-            if rel.is_absolute() or ".." in rel.parts or rel.parts[0] != "codex-rs":
-                raise ValueError("unsafe upstream archive path")
-            data = package.extractfile(item).read()
-            git_blob = sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
-            if expected_blobs.get(item.name) != git_blob:
-                raise ValueError("archived input differs from its pinned Git blob")
-            inventory[item.name] = sha256(data).hexdigest()
-            if item.name == "codex-rs/Cargo.toml":
-                upstream_workspace = tomllib.loads(data.decode())["workspace"]
-                continue
-            destination = output / Path(*rel.parts[1:])
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_bytes(data)
-            if destination.name == "Cargo.toml" and len(rel.parts) == 3:
-                original_manifests[rel.parts[1]] = tomllib.loads(data.decode())
-    if set(inventory) != set(expected_blobs):
-        raise ValueError("pinned upstream archive is incomplete")
+    for name, data in members.items():
+        rel = Path(name)
+        inventory[name] = sha256(data).hexdigest()
+        if name == "codex-rs/Cargo.toml":
+            upstream_workspace = tomllib.loads(data.decode())["workspace"]
+            continue
+        destination = output / Path(*rel.parts[1:])
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(data)
+        if destination.name == "Cargo.toml" and len(rel.parts) == 3:
+            original_manifests[rel.parts[1]] = tomllib.loads(data.decode())
+    if set(original_manifests) != set(locked["crates"]):
+        raise ValueError("pinned upstream crate manifest set is incomplete")
     required = set()
     for name, manifest in original_manifests.items():
         # Original Rust source is unchanged; this manifest contains precisely
@@ -215,7 +293,9 @@ def build(checkout, output, *, cargo="cargo", adapter=None, release=False):
     if sha256(Path(__file__).read_bytes()).hexdigest() != builder_digest:
         raise ValueError("builder source changed during build")
     report = {"schema":"hepta.hia.ndu-build.v1", "upstream":locked,
-              "original_source_files":inventory, "original_rust_sources_unchanged":True,
+              "original_source_files":inventory, "source_extraction":EXTRACTION_PROFILE,
+              "original_git_tree_sha1":original_tree,
+              "original_rust_sources_unchanged":True,
               "all_original_non_manifest_inputs_unchanged":True,
               "adapter_files":adapter_files, "build_inputs":build_inputs,
               "build_inputs_unchanged":True, "locked_dependencies":True,

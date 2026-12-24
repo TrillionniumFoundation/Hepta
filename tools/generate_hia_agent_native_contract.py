@@ -694,6 +694,42 @@ for name in ('hia_verify', 'hia_emit'):
         ' The separate hosted ARM scalar module Worker profile emits one complete object and requires '
         'independent all-public-entry supplied-object validation before publication. It grants no target execution authority.')
 
+# Distinct explicit x64 leaf module plan: previous request branches and prior
+# result schemas remain verbatim; callers cannot select the provider.
+X64_PLAN_FIELD = 'hosted_x64_scalar_leaf_module_plan_profile'
+X64_VALIDATION_FIELD = 'hosted_x64_scalar_leaf_module_validation_profile'
+for name in ('hia_verify', 'hia_emit'):
+    selected_tool = next(item for item in tools if item['name'] == name)
+    result = selected_tool['outputSchema']['properties']['result']
+    original = copy.deepcopy(result)
+    result['properties'][X64_PLAN_FIELD] = {'const': 'hepta.hia.program.x86_64-scalar-leaf-module-hosted.v1'}
+    selected = {
+        'required': [X64_PLAN_FIELD, 'target_triple', 'object_format'],
+        'not': {'anyOf': [{'required': [field]} for field in (
+            'hosted_scalar_object_profile', 'hosted_scalar_object_owner_profile',
+            'hosted_scalar_object_proof_profile', ARM_MODULE_FIELD, ARM_MODULE_VALIDATION_FIELD,
+            'selfhost_delivery_profile', 'typed_scalar_workspace_profile', 'complete_pipeline_source_profile')]},
+        'properties': {'target_triple': {'const': 'x86_64-unknown-linux-gnu'}, 'object_format': {'const': 'ELF64'}},
+    }
+    if name == 'hia_verify':
+        selected['properties'].update({
+            'subject': CORE_SUBJECT,
+            'checks': {'minItems': 1, 'maxItems': 1, 'items': {'properties': {
+                'claim': {'const': 'core_admission'},
+                'subject': {'properties': {'kind': {'const': 'core'}, 'base_program': {'const': None},
+                                          'base_core_sha256': {'const': None}}},
+                'checker': {'properties': {'method': {'const': 'core_admission'}}}}}},
+        })
+    else:
+        selected_tool['inputSchema']['properties']['codegen']['oneOf'].append(obj({
+            'kind': {'const': 'explicit_x64_scalar_leaf_module_plan'}, 'plan_profile': PROFILE, 'plan': ARTIFACT}))
+        result['properties'][X64_VALIDATION_FIELD] = {'const': 'hepta.hia.x86_64-scalar-leaf-module-supplied-object-semantics.v1'}
+        selected['required'].append(X64_VALIDATION_FIELD)
+        selected['properties'].update({'codegen_backend': {'const': 'hia-direct'}, 'linker_used': {'const': False}})
+    result['allOf'] = [{'if': {'required': [X64_PLAN_FIELD]}, 'then': selected, 'else': original}]
+    selected_tool['description'] += (' Explicit x64 register leaf module provider verifies Core only.'
+        if name == 'hia_verify' else ' Explicit x64 register leaf module provider uses a distinct Core-bound plan artifact and all-entry supplied-object SMT before publication; no execution authority.')
+
 _PIPELINE_SOURCE_DESCRIPTIONS = {
     'hia_candidate': ' A separate operator-pinned complete-pipeline source profile imports primitive-v8 core-json only and retains one closed workspace with the exact source, cold report, pipeline manifest and executable originals. No tool argument selects these paths or grants execution authority.',
     'hia_verify': ' The complete-pipeline source object profile supports only Core admission with a core subject and no base. This performs no native entry and proves no machine refinement.',
@@ -894,6 +930,39 @@ for value, target, fmt in ((ARM_MODULE_MACOS, 'arm64-apple-macos13', 'MACHO64'),
         bad = copy.deepcopy(selected_module)
         bad['result'][field] = value
         validate_case('hia_emit', 'outputSchema', bad, False, 'emit.module_refusal_' + fmt + '_' + field)
+
+# New profile is separately closed; preserve every old case above.
+x64_request = copy.deepcopy(samples['hia_emit'])
+x64_request.update(output_kind='object', codegen={'kind': 'explicit_x64_scalar_leaf_module_plan',
+                   'plan_profile': profile, 'plan': ref})
+validate_case('hia_emit', 'inputSchema', x64_request, True, 'emit.x64_plan_request')
+for key in ('plan_profile', 'plan'):
+    bad = copy.deepcopy(x64_request)
+    del bad['codegen'][key]
+    validate_case('hia_emit', 'inputSchema', bad, False, 'emit.x64_plan_missing_' + key)
+for key in ('lowering_profile', 'verification_receipt'):
+    bad = copy.deepcopy(x64_request)
+    bad['codegen'][key] = ref
+    validate_case('hia_emit', 'inputSchema', bad, False, 'emit.x64_plan_extra_' + key)
+x64_result = copy.deepcopy(completed)
+x64_result['result'].update({X64_PLAN_FIELD: 'hepta.hia.program.x86_64-scalar-leaf-module-hosted.v1',
+    X64_VALIDATION_FIELD: 'hepta.hia.x86_64-scalar-leaf-module-supplied-object-semantics.v1',
+    'target_triple': 'x86_64-unknown-linux-gnu', 'object_format': 'ELF64'})
+validate_case('hia_emit', 'outputSchema', x64_result, True, 'emit.x64_plan_result')
+for key in (X64_PLAN_FIELD, X64_VALIDATION_FIELD, 'object_format', 'target_triple'):
+    bad = copy.deepcopy(x64_result)
+    del bad['result'][key]
+    validate_case('hia_emit', 'outputSchema', bad, False, 'emit.x64_plan_result_missing_' + key)
+for key, value in ((ARM_MODULE_FIELD, ARM_MODULE_MACOS), (ARM_MODULE_VALIDATION_FIELD, ARM_MODULE_VALIDATION),
+                   ('hosted_scalar_object_profile', HOSTED_MACOS),
+                   ('hosted_scalar_object_proof_profile', ARM_OBJECT_PROOF), ('hosted_scalar_object_owner_profile', ARM_NATIVE_OWNER),
+                   ('selfhost_delivery_profile', 'selfhost-scalar-leaf-v1'), ('typed_scalar_workspace_profile', TYPED_WORKSPACE_PROFILE),
+                   ('complete_pipeline_source_profile', COMPLETE_PIPELINE_SOURCE_PROFILE),
+                   ('codegen_backend', 'hia-selfhost'), ('linker_used', True), ('native_execution_observed', True),
+                   ('adopted', True), ('target_triple', 'arm64-apple-macos13'), ('object_format', 'MACHO64')):
+    bad = copy.deepcopy(x64_result)
+    bad['result'][key] = value
+    validate_case('hia_emit', 'outputSchema', bad, False, 'emit.x64_plan_result_refused_' + key)
 
 selected_selfhost = copy.deepcopy(completed)
 selected_selfhost['result']['codegen_backend'] = 'hia-selfhost'

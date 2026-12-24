@@ -306,9 +306,9 @@ class ToolContract:
             self.assertEqual(canonical["runtime_catalog_check"], {"status": "not_run"})
             # #1390 retains the original 380 and adds exactly 32 module
             # ELF64/MACHO64 positive and selection/refusal schema checks.
-            self.assertEqual(canonical["check_count"], 412)
-            self.assertEqual(len(canonical["checks"]), 412)
-            self.assertEqual(len({row["case"] for row in canonical["checks"]}), 412)
+            self.assertEqual(canonical["check_count"], 436)
+            self.assertEqual(len(canonical["checks"]), 436)
+            self.assertEqual(len({row["case"] for row in canonical["checks"]}), 436)
             self.assertTrue(all(row["passed"] is True for row in canonical["checks"]))
             missing = ("hosted_scalar_module_object_profile",
                 "hosted_scalar_module_object_validation_profile", "object_format", "target_triple")
@@ -325,10 +325,23 @@ class ToolContract:
             self.assertEqual(len(expected_module_checks), 32)
             self.assertEqual({row["case"] for row in canonical["checks"]
                               if row["case"].startswith("emit.module_")}, expected_module_checks)
+            x64_checks = {"emit.x64_plan_request", "emit.x64_plan_result"}
+            x64_checks.update("emit.x64_plan_missing_" + k for k in ("plan_profile", "plan"))
+            x64_checks.update("emit.x64_plan_extra_" + k for k in ("lowering_profile", "verification_receipt"))
+            x64_checks.update("emit.x64_plan_result_missing_" + k for k in (
+                "hosted_x64_scalar_leaf_module_plan_profile", "hosted_x64_scalar_leaf_module_validation_profile",
+                "object_format", "target_triple"))
+            x64_checks.update("emit.x64_plan_result_refused_" + k for k in (
+                "hosted_scalar_module_object_profile", "hosted_scalar_module_object_validation_profile",
+                "hosted_scalar_object_profile", "hosted_scalar_object_proof_profile", "hosted_scalar_object_owner_profile",
+                "selfhost_delivery_profile", "typed_scalar_workspace_profile", "complete_pipeline_source_profile",
+                "codegen_backend", "linker_used", "native_execution_observed", "adopted", "target_triple", "object_format"))
+            self.assertEqual(len(x64_checks), 24)
+            self.assertEqual({row["case"] for row in canonical["checks"] if row["case"].startswith("emit.x64_plan_")}, x64_checks)
             # Exact sorted old case-name roster from #1388 (380 unique IDs);
             # its canonical report SHA256 is 81decd4e25025e4317bf036b1a7e1dc00bc9cbd51b4b2969c99d1342a776e6dc.
             old_cases = sorted(row["case"] for row in canonical["checks"]
-                               if row["case"] not in expected_module_checks)
+                               if row["case"] not in expected_module_checks | x64_checks)
             self.assertEqual(len(old_cases), 380)
             self.assertEqual(sha256(json.dumps(old_cases, ensure_ascii=False,
                 separators=(",", ":")).encode()).hexdigest(),
