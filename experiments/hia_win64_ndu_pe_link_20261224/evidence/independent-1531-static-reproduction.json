@@ -1,0 +1,295 @@
+{
+  "actual_independent_cross_observer": {
+    "actual_cross_compile_exit": 0,
+    "actual_observer_frame": 280,
+    "actual_observer_saved_xmm": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "actual_observer_unwind_begin_rva": 9632,
+    "actual_observer_unwind_codes": 30,
+    "actual_observer_unwind_end_rva": 10529,
+    "actual_observer_unwind_rva": 53488,
+    "actual_required_windows_imports": [
+      "FreeLibrary",
+      "GetProcAddress",
+      "LoadLibraryExW",
+      "RtlLookupFunctionEntry",
+      "SetDefaultDllDirectories",
+      "VirtualAlloc",
+      "VirtualProtect",
+      "VirtualQuery"
+    ],
+    "actual_stderr_bytes": 0,
+    "actual_stdout_bytes": 0,
+    "actual_windows_execution": false,
+    "actual_wine_execution": false,
+    "assembler_sha256": "801ba3dac10665f1260abd8f09e0eac97423ad53767e3085651eb9f61ac88907",
+    "cc1_sha256": "56990186336b742830bd14ec04001ef8d1d5a012634f4ddc8cdf360b30ce290a",
+    "gcc_sha256": "76446a0727ded3cc9ff237da04c7a03d6ff68722cf28c05b757ef35e34f24d6a",
+    "objdump_sha256": "c93bc81fc305affa6175ae701b649ce3963bb325b722f8be57d648d716d5ae5c",
+    "observed_import_dlls": [
+      "KERNEL32.dll",
+      "msvcrt.dll"
+    ],
+    "observer_bytes": 253873,
+    "observer_sha256": "ced53244bf76478ddd042a22df572eadcbbad085009c8b51487523529912ab24",
+    "source_assembly_sha256": "4e62d82debb0c000cad4b195a7e79f9ef54e4d910e5c43c29eecf56a262a3450",
+    "source_c_sha256": "e8419942d7b8fba9d960ec163f6dcec857b97b536c84dbb1d1c5e4d2bd7d91e0"
+  },
+  "actual_link": {
+    "actual_crt_calls": 367,
+    "actual_exports": {
+      "final_response_owner_128k": 851437,
+      "final_response_owner_1m": 852027
+    },
+    "actual_import_dll": "msvcrt.dll",
+    "actual_internal_calls": 840,
+    "actual_link_exit": 0,
+    "actual_link_stderr_bytes": 0,
+    "actual_link_stdout_bytes": 0,
+    "actual_rel32": 1207,
+    "actual_thunk_rvas": {
+      "abort": 852620,
+      "calloc": 852628,
+      "free": 852636,
+      "memcpy": 852644,
+      "memset": 852652
+    },
+    "actual_unwind_bytes": 3236,
+    "actual_unwind_rows": 203,
+    "actual_unwind_rvas": 609,
+    "all_sections_nonwritable_no_rwx": true,
+    "base_relocation_directory_absent": true,
+    "hia_text_bytes": 848521,
+    "hia_text_rva": 4096,
+    "linked_hia_text_sha256": "bd0c9bf783fd1c272ffca116c1222b52d3aceae09e2d5a1cedfaecfc25c8d347",
+    "machine": "AMD64 PE32+ DLL",
+    "named_import_iat_rvas": {
+      "abort": 872536,
+      "calloc": 872544,
+      "free": 872552,
+      "memcpy": 872560,
+      "memset": 872568
+    },
+    "native_windows_execution": false,
+    "no_initializer": true,
+    "nonrelocation_hia_bytes": 843693,
+    "nx_dynamic_base_flags": true,
+    "object_sha256": "edb4658e9dde3e705694c950de4cbd4939474488774e49cd0fd1d90018e5a262",
+    "official_crt_import_library_sha256": "da905cfd203c9b0217feacfcb8fce727c61e2375591c37d7b1ff7c3d392841bf",
+    "official_linker_sha256": "0c148dc7747b42ec870be570cf167efda629e9518554a6a50ef6e35876ce9a8a",
+    "pe_bytes": 882638,
+    "pe_sha256": "bd60d5f36792db6be4e05ab50cd6b3585c60d968f00c410996074028f7744f08"
+  },
+  "actual_negative_controls": {
+    "all_refused": true,
+    "controls": [
+      {
+        "file_offset": 1024,
+        "mutation": "changed-body",
+        "reason": "whole nonrelocation HIA body and all thunks",
+        "refused": true
+      },
+      {
+        "file_offset": 850432,
+        "mutation": "changed-unwind-rva",
+        "reason": "actual 609 unwind RVA references",
+        "refused": true
+      },
+      {
+        "file_offset": 852996,
+        "mutation": "changed-unwind-code",
+        "reason": "complete exact unwind bytes",
+        "refused": true
+      },
+      {
+        "file_offset": 849558,
+        "mutation": "changed-crt-thunk",
+        "reason": "actual per-name CRT IAT target",
+        "refused": true
+      },
+      {
+        "file_offset": 857292,
+        "mutation": "wrong-import-name",
+        "reason": "sole genuine Windows CRT import descriptor",
+        "refused": true
+      },
+      {
+        "file_offset": 857200,
+        "mutation": "changed-initial-iat",
+        "reason": "exact named import and initial IAT",
+        "refused": true
+      },
+      {
+        "file_offset": 431,
+        "mutation": "section-rwx",
+        "reason": "Only RX text, other sections read-only/nonexec",
+        "refused": true
+      },
+      {
+        "file_offset": 856616,
+        "mutation": "wrong-export-rva",
+        "reason": "exact original exported entry RVAs",
+        "refused": true
+      }
+    ],
+    "image_executed": false
+  },
+  "actual_package_acquisition": {
+    "existing_archive_keyring_sha256": "506b815cbb32d9b6066b4a2aa524071e071761e7e7f68c3ac74f3061ba852017",
+    "official_release_sha256": "bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870",
+    "packages": {
+      "binutils-mingw-w64-x86-64": {
+        "Filename": "pool/main/b/binutils-mingw-w64/binutils-mingw-w64-x86-64_2.44-3+12+b1_amd64.deb",
+        "Installed-Size": "26928",
+        "Package": "binutils-mingw-w64-x86-64",
+        "SHA256": "b53f4a091b16a0d0952b8e3bd6027931641386258f96b37db1f0c62c787221d3",
+        "Size": "3473344",
+        "Version": "2.44-3+12+b1"
+      },
+      "gcc-mingw-w64-base": {
+        "Filename": "pool/main/g/gcc-mingw-w64/gcc-mingw-w64-base_14.2.0-19+27+b1_amd64.deb",
+        "Installed-Size": "258",
+        "Package": "gcc-mingw-w64-base",
+        "SHA256": "8d2c64b886ab4a435a78ddc4cd3b510f149b65fbd6be8472e8f460627562718a",
+        "Size": "194268",
+        "Version": "14.2.0-19+27+b1"
+      },
+      "gcc-mingw-w64-x86-64-posix": {
+        "Filename": "pool/main/g/gcc-mingw-w64/gcc-mingw-w64-x86-64-posix_14.2.0-19+27+b1_amd64.deb",
+        "Installed-Size": "140965",
+        "Package": "gcc-mingw-w64-x86-64-posix",
+        "SHA256": "e32d24cfd1482394f16d9a84c1d0a9f5aa08ee826a79acc383c70cc8c23c4fe5",
+        "Size": "37567656",
+        "Version": "14.2.0-19+27+b1"
+      },
+      "gcc-mingw-w64-x86-64-posix-runtime": {
+        "Filename": "pool/main/g/gcc-mingw-w64/gcc-mingw-w64-x86-64-posix-runtime_14.2.0-19+27+b1_amd64.deb",
+        "Installed-Size": "58197",
+        "Package": "gcc-mingw-w64-x86-64-posix-runtime",
+        "SHA256": "c898d96177574a8a7238564a1e799d8ddfed5a3d2ea005510305f9ad466a6f59",
+        "Size": "13037152",
+        "Version": "14.2.0-19+27+b1"
+      },
+      "mingw-w64-common": {
+        "Filename": "pool/main/m/mingw-w64/mingw-w64-common_12.0.0-5_all.deb",
+        "Installed-Size": "72945",
+        "Package": "mingw-w64-common",
+        "SHA256": "97dce5d0d8aff1cade4786ad4ef5078345477a598829afcac2e7f2fbc5399990",
+        "Size": "5792084",
+        "Version": "12.0.0-5"
+      },
+      "mingw-w64-x86-64-dev": {
+        "Filename": "pool/main/m/mingw-w64/mingw-w64-x86-64-dev_12.0.0-5_all.deb",
+        "Installed-Size": "133256",
+        "Package": "mingw-w64-x86-64-dev",
+        "SHA256": "0bf89cf7454cccb49cd2a46a6f7b33896f6ae3a1a2fe33e02c40be6155bbb385",
+        "Size": "4871860",
+        "Version": "12.0.0-5"
+      }
+    },
+    "signed_package_index_sha256": "be3d7d96a040eda0505c1808cccc67f183bbc05dff0842c50f88e6c396557412",
+    "signed_release_body_sha256": "85db0e6a65df5e63f8fc362ea469eac0f123df5b639a7eefdd08435cac082e83",
+    "system_install": false,
+    "verified_signers": [
+      "04B54C3CDCA79751B16BC6B5225629DF75B188BD",
+      "41587F7DB8C774BCCF131416762F67A0B2C39DE4",
+      "B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8"
+    ],
+    "workspace_extraction_only": true
+  },
+  "actual_source_and_tool_preflight": {
+    "ambient_compiler_path_env_overrides_excluded_actual_rebuild_byte_identical": true,
+    "both_changed_observer_sources_refused_before_tool_lookup_or_output": true,
+    "captured_source_and_object_inputs_rechecked": true,
+    "closed_tool_environment": true,
+    "gcc_child_path_selection_verified_before_assembly": {
+      "assembler_sha256": "801ba3dac10665f1260abd8f09e0eac97423ad53767e3085651eb9f61ac88907",
+      "cc1_sha256": "56990186336b742830bd14ec04001ef8d1d5a012634f4ddc8cdf360b30ce290a",
+      "collect2_sha256": "8c243d89379354c7f461239071ef152de18782f843fffce9b343d961c618cc49",
+      "ld_sha256": "0c148dc7747b42ec870be570cf167efda629e9518554a6a50ef6e35876ce9a8a"
+    },
+    "optimized_python_refused_before_argument_processing": [
+      "build",
+      "cross_observer",
+      "official_mingw",
+      "negative_pe"
+    ],
+    "wrong_coff_refused_before_linker_lookup_or_output": true
+  },
+  "added_experiment_original_commit": "f81cf22bd90648e7eaaa2f0ceecfa6e27ea89e6c",
+  "exact_direct_coff": {
+    "bytes": 894606,
+    "functions_and_wrappers": 203,
+    "implementation_sha256": "aea219bc95baf60ae9accac2e92d836cb3850fc1f494aa0e046f2e2ba966ed74",
+    "rel32": 1207,
+    "same_original_bytes": true,
+    "sha256": "edb4658e9dde3e705694c950de4cbd4939474488774e49cd0fd1d90018e5a262"
+  },
+  "fixture_manifest_sha256": "607d787bd31222b2827078e6a5f89522d339be90d9837d9a1745b548be406394",
+  "fixture_source_commit": "f5a1a01b5960e15b9a50ad797e0135f4d2df1b77",
+  "fixture_source_sha256": "fc446bd0c10bd7fdb261c35d534affe13007070a6ab788a4453927e18267e38a",
+  "focused_tests": {
+    "modules": [
+      "experiments.hia_win64_ndu_pe_link_20261224.test_source_custody",
+      "experiments.hia_win64_ndu_word_object_20261224.test_owner_boundary"
+    ],
+    "passed": 4,
+    "support_contract_check_pass": true
+  },
+  "historical_reports_semantically_reproduced": [
+    {
+      "all_fields_equal": true,
+      "historical_evidence_filename": "official-mingw-packages.json",
+      "sha256_current_report": "741c4357e99d7ffee7c89c0bd5acfbc3142f1228965200f9191f4f4f28251477",
+      "sha256_original_historical_report": "741c4357e99d7ffee7c89c0bd5acfbc3142f1228965200f9191f4f4f28251477"
+    },
+    {
+      "all_fields_equal": true,
+      "historical_evidence_filename": "actual-linked-pe.json",
+      "sha256_current_report": "f159631040f24b8a2a8639fa0c8e397cb0e9cf4b3a98d8a6fb8a6b48003fec5d",
+      "sha256_original_historical_report": "f159631040f24b8a2a8639fa0c8e397cb0e9cf4b3a98d8a6fb8a6b48003fec5d"
+    },
+    {
+      "all_fields_equal": true,
+      "historical_evidence_filename": "actual-cross-observer.json",
+      "sha256_current_report": "c65a8f61328d2fd5fa97fbdc022a71b51b2c87b43898e287344e739ab9a60804",
+      "sha256_original_historical_report": "c65a8f61328d2fd5fa97fbdc022a71b51b2c87b43898e287344e739ab9a60804"
+    },
+    {
+      "all_fields_equal": true,
+      "historical_evidence_filename": "actual-negative-controls.json",
+      "sha256_current_report": "45fa18ea95c7b4288ae0c1b3687f24a3c36d9b8b6a441b762baa806189e21897",
+      "sha256_original_historical_report": "45fa18ea95c7b4288ae0c1b3687f24a3c36d9b8b6a441b762baa806189e21897"
+    }
+  ],
+  "same_bytes_cross_observer_rebuilds": 4,
+  "same_bytes_linked_dll_rebuilds": 3,
+  "schema": "hepta.hia.win64-pe-link-independent-reproduction.v1",
+  "scope": {
+    "alternate_isolation_attempted": false,
+    "cold_selfhost_credit": false,
+    "general_win64_abi_qualified": false,
+    "historical_runtime_isolation_refusal_preserved": true,
+    "historical_runtime_isolation_refusal_sha256": "291a7e2b5c39cf37cdebee17a932e2287f074f5933bf89ea19c572ac3ee278fc",
+    "host_system_install": false,
+    "isolation_preflight_rerun": false,
+    "production_authority": false,
+    "raw_packages_and_executables_uploaded": false,
+    "whole_stack_rewritten_in_hia": false,
+    "windows_or_wine_image_executed": false,
+    "windows_runtime_attempted": false,
+    "wine_runtime_attempted": false
+  },
+  "source_parent_commit": "f28851d9a7b7d9d53c1c014f07e661ee3d7723b4",
+  "source_parent_tree": "6cbfcf18a0b38b0a77949b81e4214c3b9ad22b82"
+}
