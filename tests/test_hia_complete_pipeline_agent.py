@@ -41,7 +41,7 @@ from hepta import hia_program_selfhost as custody
 from hepta import artifact_publication as publication
 from hepta.hia_agent_service import HIAAgentService
 from hepta.hia_typed_workspace_producer import PROFILE as TYPED_PROFILE
-from hepta.hia_agent_store import AgentRejected, wire, decode_data
+from hepta.hia_agent_store import AgentRejected, wire, decode_data, digest
 from hepta.hia_program import verify_program
 from hepta.hia_core_module_graph_native import CoreModuleRejected
 from tests import test_hia_complete_pipeline_source as public_controls
@@ -200,6 +200,7 @@ class CompletePipelineAgentSourceTests(unittest.TestCase):
         self.assertEqual(set(self.public_profiles), {
             "native", "selfhost", "aarch64-direct",
             "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
+            "macos-arm64-scalar-module-object-hosted", "android-arm64-scalar-module-object-hosted",
             api.COMPLETE_PIPELINE_BACKEND})
         self.assertEqual(api.build_profiles(), self.public_profiles)
         source_profile = self.public_profiles[api.COMPLETE_PIPELINE_BACKEND]
@@ -235,6 +236,15 @@ class CompletePipelineAgentSourceTests(unittest.TestCase):
                     "hia-asm.v2")
                 historical["hia_candidate"]["properties"]["change"]["oneOf"][0]["properties"]["format"]["enum"].remove(
                     "module-workspace-json.v1")
+                # The separate selected x64 scalar module plan adds exactly
+                # another spelling of the closed explicit-plan input shape.
+                # Compare the entire branch before projecting just this addition.
+                codegen = historical["hia_emit"]["properties"]["codegen"]["oneOf"]
+                self.assertEqual(len(codegen), 4)
+                expected = deepcopy(codegen[2])
+                self.assertEqual(expected["properties"]["kind"], {"const": "explicit_scalar_leaf"})
+                expected["properties"]["kind"] = {"const": "explicit_x64_scalar_leaf_module_plan"}
+                self.assertEqual(codegen.pop(), expected)
                 self.assertEqual(sha256(_canonical(historical)).hexdigest(), INPUT_SCHEMAS_SHA256)
                 with self.assertRaises(AgentRejected):
                     bridge.check_current(service)
@@ -499,9 +509,14 @@ class CompletePipelineAgentSourceTests(unittest.TestCase):
         self.assertEqual(checked.as_dict()["schema"], "hepta.hia.program.v8")
         # This is a real admitted composite which could otherwise be laundered
         # by re-reading only its primitive canonical bytes. No admission mock.
+        from tools.hia_word_memory_cases import acyclic_program
+        word_memory = acyclic_program()
+        self.assertEqual(verify_program(_canonical(word_memory)).as_dict()["schema"],
+                         "hepta.hia.program.v9")
         with self.selected_service() as (service, selected, fixture):
             context = self.call(service, "hia_context", self.context_request(service))["result"]["context"]
-            for number, value in enumerate((structured, {**document, "schema": "hepta.hia.program.v7"})):
+            for number, value in enumerate((structured, {**document, "schema": "hepta.hia.program.v7"},
+                                            word_memory)):
                 with self.subTest(number=number):
                     response = self.call(service, "hia_candidate", {
                         "catalog_sha256": service.catalog_sha256, "request_key": "domain-" + str(number),
@@ -626,6 +641,51 @@ class CompletePipelineAgentSourceTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, code)
         self.assertEqual(caught.exception.phase, phase)
         self.assertEqual(str(caught.exception), message)
+
+    def test_cached_response_cannot_promote_compile_only_qualification(self):
+        with self.retained_build_fixture() as case:
+            service, requests = case.service, case.requests
+
+            def refuse(tool, args, changes, message):
+                key = digest({"tool": tool, "key": args["request_key"]})
+                row = service.store.db.execute(
+                    "SELECT response FROM requests WHERE key=?", (key,)).fetchone()
+                original = row["response"]
+                altered = decode_data(original)
+                altered["result"].update(changes)
+                try:
+                    service.store.db.execute("UPDATE requests SET response=? WHERE key=?",
+                                             (wire(altered).decode(), key))
+                    response = self.call(service, tool, args, "rejected")
+                    self.assertEqual(response["error"]["code"], "E_HIA_RECEIPT_BINDING")
+                    self.assertEqual(response["error"]["message"], message)
+                finally:
+                    service.store.db.execute("UPDATE requests SET response=? WHERE key=?",
+                                             (original, key))
+
+            for flags in ({"adopted": True}, {"behavior_equivalence_proved": True},
+                          {"core_admitted": False}, {"base_program": requests.candidate},
+                          {"core_admitted": 1}, {"new_qualification": True}):
+                with self.subTest(candidate=flags):
+                    refuse("hia_candidate", requests.candidate_args, flags,
+                           "cached pipeline candidate result differs")
+
+            original_diagnostic = requests.candidate_response["result"]["diagnostics"]
+            diagnostic, _ = service.store.get_json(original_diagnostic, kind="candidate-diagnostic")
+            diagnostic["target_executed"] = True
+            altered = service.store.json(diagnostic, "candidate-diagnostic")
+            refuse("hia_candidate", requests.candidate_args, {"diagnostics": altered},
+                   "cached pipeline candidate diagnostic differs")
+
+            for flag in ("adopted", "native_execution_observed", "llvm_codegen_used",
+                         "external_assembler_used", "linker_used"):
+                with self.subTest(emit=flag):
+                    refuse("hia_emit", requests.emit_args, {flag: True},
+                           "cached pipeline object differs from the selected producer")
+
+            self.assertEqual(self.call(service, "hia_candidate", requests.candidate_args),
+                             requests.candidate_response)
+            self.assertEqual(self.call(service, "hia_emit", requests.emit_args)["result"], case.result)
 
     def test_retained_build_rejects_empty_admission_receipts(self):
         with self.retained_build_fixture() as case:
