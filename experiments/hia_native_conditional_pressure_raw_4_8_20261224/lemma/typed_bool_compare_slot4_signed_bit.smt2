@@ -1,0 +1,16 @@
+; benchmark generated from python API
+(set-info :status unknown)
+(declare-fun op () (_ BitVec 64))
+(declare-fun row () (_ BitVec 64))
+(declare-fun b () (_ BitVec 64))
+(declare-fun a () (_ BitVec 64))
+(declare-fun d () (_ BitVec 64))
+(declare-fun c () (_ BitVec 64))
+(assert
+ (let ((?x62 (bvor (bvor (bvor (_ bv3 64) (bvshl a (_ bv3 64))) (bvshl b (_ bv7 64))) (bvshl row (_ bv11 64)))))
+(let ((?x66 (bvor ?x62 (bvshl (bvsub op (_ bv7 64)) (_ bv14 64)))))
+(let (($x212 (or (and (distinct (bvand (bvlshr ?x66 (_ bv0 64)) (_ bv7 64)) (_ bv3 64)) true) (and (distinct (bvand (bvlshr ?x66 (_ bv3 64)) (_ bv15 64)) a) true) (and (distinct (bvand (bvlshr ?x66 (_ bv7 64)) (_ bv15 64)) b) true) (and (distinct (bvand (bvlshr ?x66 (_ bv11 64)) (_ bv7 64)) row) true) (and (distinct (bvand (bvlshr ?x66 (_ bv14 64)) (_ bv1 64)) (bvsub op (_ bv7 64))) true) (and (distinct (bvlshr ?x66 (_ bv15 64)) (_ bv0 64)) true))))
+(let (($x194 (or (= op (_ bv7 64)) (= op (_ bv8 64)))))
+(let (($x47 (and (bvule row (_ bv7 64)) (bvult a (bvadd row (_ bv4 64))) (bvult b (bvadd row (_ bv4 64))) (bvult c (bvadd row (_ bv4 64))) (bvult d (bvadd row (_ bv4 64))))))
+(and $x47 $x194 $x212)))))))
+(check-sat)
