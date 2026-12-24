@@ -1,0 +1,468 @@
+{
+  "schema": "hepta.hia.matching-current-core-shape-policy-components.v1",
+  "scope": "five original matching-current standalone native pure owners, legacy Core-v1 distinct from SSA-v2, no native user execution or default activation",
+  "current": {
+    "commit": "ab331cc2189cd0e0a201eeab8cc0508f0ffe2586",
+    "tree": "bd3651b5ed81e4dbb8675caaa558d065f80ae31a",
+    "cold": {
+      "status": "COLD_SELFHOST_REPLAY_PASS",
+      "sha256": "2dc1f9c63613afbaec21dbb18c008bc94c93a324e754cbf1a4086b9d4533631b",
+      "members": 5365,
+      "wall_seconds": 177.231735005,
+      "checks_passed": 11,
+      "nested_checks_passed": 5157,
+      "B3_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96"
+    },
+    "full_source_before_after_exact": true
+  },
+  "builds": [
+    {
+      "component": "core-v1",
+      "builder": "tools/build_hia_core_admission.py",
+      "status": "NATIVE_CANDIDATE_BUILT",
+      "source_sha256": "8cc5460de17b1f3a56cf2e74952fbc4100f9a499c9d8ed20a296eba4ede75d83",
+      "image_sha256": "7e8072b4f414c518d22f4f4aec992f0fe91807e1d51e69da63b57b4af7828322",
+      "image_bytes": 569959,
+      "manifest_sha256": "a2548a173a6f747404e1236f5dc9ae8235282fe7e3b17de40a9567f29010f4a9",
+      "current_build_sha256": "9bf6db897fedcae766b4f14df986ee0f708fdeca65b2d49245fb01b618c76af9",
+      "current_compile_receipt_sha256": "0bdccfd11240144f159ec04c0ba5661226a6edf4b29ba0c7c2e7dccd9cdb5543",
+      "build_source_exact_current_5365": true,
+      "current_source_sha_equal_previous_1943": true,
+      "previous_historical_image_manifest_byte_equal": true,
+      "prior_comparison_note": "cmp against actual original historical #1844 image and manifest"
+    },
+    {
+      "component": "core-frontend",
+      "builder": "tools/build_hia_core_json_frontend.py",
+      "status": "NATIVE_CANDIDATE_BUILT",
+      "source_sha256": "10c996531630399d1c635c83bdbcd2fe684c68b23c62d5acd5ab60bb28d1fd65",
+      "image_sha256": "d4aadf3c6639cdf9b1d77a314c70b15deb9073b9da3692b2d332157a769792ef",
+      "image_bytes": 225392,
+      "manifest_sha256": "e31cf3c835b6622286183f20052cb0c82dcbd3f1fdf5cb5159d8c8c84915de78",
+      "current_build_sha256": "4cb2af13d61b2aae1ab51b896049fe98684193203d82c7fb635f83eb68fe0b82",
+      "current_compile_receipt_sha256": "6b643ce6d74b308fe6f87b5e3ef046422e6ae12084a9f0955487d1d74170be88",
+      "build_source_exact_current_5365": true,
+      "current_source_sha_equal_previous_1943": true,
+      "previous_historical_image_manifest_byte_equal": true,
+      "prior_comparison_note": "cmp against actual original historical #1844 image and manifest"
+    },
+    {
+      "component": "program-shape",
+      "builder": "tools/build_hia_program_shape.py",
+      "status": "NATIVE_CANDIDATE_BUILT",
+      "source_sha256": "f827de91fffaebfd4eb99635f84da25663fc0f67e726c665f369148e148f772c",
+      "image_sha256": "8ee906c3a37dea37f569eb11ad0537c7bcae78161419997705a3327e931c3269",
+      "image_bytes": 275181,
+      "manifest_sha256": "32c36ac5df648221f3d9f316542c80f540ba98474eb1e2ede0c24b3f5dc8642c",
+      "current_build_sha256": "a6e0a665381b4df9d76c7ee2da6112bde203286844c40252c5efb2c9e5d6da5a",
+      "current_compile_receipt_sha256": "ab77e2a48b973f3c23363a11a505805d8966fd6c0288178dd87410b3329144c5",
+      "build_source_exact_current_5365": true,
+      "current_source_sha_equal_previous_1943": true,
+      "previous_historical_image_manifest_byte_equal": null,
+      "prior_comparison_note": "no previous actual image located; first observed current standalone build for this lane"
+    },
+    {
+      "component": "function-shape",
+      "builder": "tools/build_hia_function_shape.py",
+      "status": "NATIVE_CANDIDATE_BUILT",
+      "source_sha256": "36d30fff375986d7a6c8dd7138781beaaaf5e803c2c49c46f66f49f8e9cb9479",
+      "image_sha256": "ebac18767e37c3672285637fc1fe8c91a4663fee2ca91fcd33ef4a7f220554aa",
+      "image_bytes": 262354,
+      "manifest_sha256": "7df4cda4abce2023423b3c33244527df55e3f0fc96559e9efe60238160f7d13d",
+      "current_build_sha256": "ea71d74545d77e6a53aeb1b8f6c719c5248c4b32687a5e46b555079eabd4795a",
+      "current_compile_receipt_sha256": "66b433fdfc1a210b33b45c916194e608002f1634625fed2ad0accbff2f6793c8",
+      "build_source_exact_current_5365": true,
+      "current_source_sha_equal_previous_1943": true,
+      "previous_historical_image_manifest_byte_equal": null,
+      "prior_comparison_note": "no previous actual image located; first observed current standalone build for this lane"
+    },
+    {
+      "component": "instruction-policy",
+      "builder": "tools/build_hia_instruction_policy.py",
+      "status": "NATIVE_CANDIDATE_BUILT",
+      "source_sha256": "bb61370e4a1f0a563ff6a2d569993db381b29be8340fe59c07cba10f31b4c970",
+      "image_sha256": "1901fead85836e730ac074fd3350ca0772eb88807660f8870abc52569163e841",
+      "image_bytes": 113798,
+      "manifest_sha256": "d18812848032a4ed646bda831cc7a71099bae6bd13c24bf41d90234550e2a359",
+      "current_build_sha256": "06edad306186a092dbaddd1801af417e851c11f9c7774105ed6b92b914c6024a",
+      "current_compile_receipt_sha256": "3eb4cdbcb5f44a00f4365a4d0f2d6f3c4c7e4d38361dbb5366f2af4e2cdfc8f4",
+      "build_source_exact_current_5365": true,
+      "current_source_sha_equal_previous_1943": true,
+      "previous_historical_image_manifest_byte_equal": null,
+      "prior_comparison_note": "no previous actual image located; first observed current standalone build for this lane"
+    }
+  ],
+  "source_original_pure_tests": {
+    "tests": 38,
+    "skips": 0,
+    "passed": true,
+    "unchanged_pins": 15,
+    "full_source_before_after_5365_exact": true,
+    "fixture_setup": "actual matching-current builder image and manifest reused as private per-class copies; original selected test methods unchanged; no pre-seed timing retagging",
+    "count_columns": [
+      "method_calls",
+      "exceptions"
+    ],
+    "status_counts_include_negative_codes": true,
+    "legacy_core_v1": {
+      "tests": 9,
+      "test_file_sha256": "404fc2d0aef9fb348254a6555037cbed7d5200e563bc3f8b18f8daf9a46b561d",
+      "status": [
+        239,
+        0
+      ],
+      "admit": [
+        5,
+        2
+      ]
+    },
+    "standalone_frontend": {
+      "tests": 4,
+      "test_file_sha256": "089aba9eb4eaa243e41e82eb730a935523c4c2995caa2530b2e4297eeb66d2f2",
+      "render": [
+        221,
+        52
+      ],
+      "methods": [
+        "test_actual_native_frontend_does_not_parse_or_encode_payload_with_python",
+        "test_field_orders_escaped_fields_unicode_attrs_and_subtree_boundary",
+        "test_closed_shapes_type_confusion_unknown_fields_and_identifier_injection_refuse",
+        "test_depth_node_wire_output_limits_manifest_drift_and_private_concurrency"
+      ]
+    },
+    "program_shape": {
+      "tests": 9,
+      "test_file_sha256": "1edc0b1e6a6b51928a37d9596beae30b15ff749e17bd00eb35d7390b2e965397",
+      "status": [
+        878,
+        0
+      ],
+      "excluded_execution_method": "test_actual_selected_general_Core_and_composite_normalization_preserve_body_safety"
+    },
+    "function_shape": {
+      "tests": 8,
+      "test_file_sha256": "10117f0ae60fff3e47d7d17faf6be3d971f769fbc3f49fda66df8c900752cd51",
+      "status": [
+        778,
+        0
+      ],
+      "excluded_execution_method": "test_actual_selected_Core_has_no_old_shape_fallback_and_keeps_body_safety"
+    },
+    "instruction_policy": {
+      "tests": 8,
+      "test_file_sha256": "82604c787aecd880a1bc713e1867e75b1a6e7a31432069371c4210b65ebb0e2f",
+      "status": [
+        2889,
+        0
+      ],
+      "check": [
+        2,
+        0
+      ],
+      "excluded_execution_method": "test_selected_production_core_keeps_body_ownership_and_effect_checks"
+    }
+  },
+  "installed_pure_selected": {
+    "wheel_sha256": "9cec2c850d9540a49eef444516c81bba196175de0a05624b41f0c76bf9a9ae59",
+    "python": "3.14.4",
+    "isolated": true,
+    "no_site": true,
+    "empty_path": true,
+    "loaded_product_modules_installed": 26,
+    "unchanged_pins": 15,
+    "separate_original_selectors": true,
+    "verify_valid": 4,
+    "verify_refusal_code_exact": 8,
+    "verify_diagnostic_exact": 2,
+    "verify_diagnostic_different": 6,
+    "standalone_representation_valid": 1,
+    "standalone_representation_refusal": 1,
+    "core_v1": {
+      "admit": [
+        3,
+        2
+      ],
+      "refusals": [
+        {
+          "case": "ssa",
+          "reference": {
+            "code": "E_HIA_SSA",
+            "message": "E_HIA_SSA: total/entry: undefined/nonlocal value missing",
+            "location": {
+              "function": "total",
+              "block": "entry",
+              "kind": "terminator"
+            }
+          },
+          "selected": {
+            "code": "E_HIA_SSA",
+            "message": "E_HIA_SSA: native primitive Core admission rejected",
+            "location": {
+              "kind": "terminator",
+              "path": "/functions/0/blocks/0/term",
+              "function": "total",
+              "block": "entry",
+              "value": "missing",
+              "function_index": 0,
+              "block_index": 0
+            }
+          },
+          "exact": false
+        },
+        {
+          "case": "opcode",
+          "reference": {
+            "code": "E_HIA_OPCODE",
+            "message": "E_HIA_OPCODE: unsupported opcode unknown_opcode",
+            "location": {
+              "function": "total",
+              "block": "entry",
+              "operation": 0,
+              "kind": "instruction"
+            }
+          },
+          "selected": {
+            "code": "E_HIA_OPCODE",
+            "message": "E_HIA_OPCODE: native primitive Core admission rejected",
+            "location": {
+              "kind": "instruction",
+              "path": "/functions/0/blocks/0/ops/0",
+              "function": "total",
+              "block": "entry",
+              "operation": 0,
+              "function_index": 0,
+              "block_index": 0
+            }
+          },
+          "exact": false
+        }
+      ]
+    },
+    "program_shape": {
+      "admit": [
+        3,
+        1
+      ],
+      "refusals": [
+        {
+          "case": "export",
+          "reference": {
+            "code": "E_HIA_CALL",
+            "message": "E_HIA_CALL: explicit export names a missing function",
+            "location": null
+          },
+          "selected": {
+            "code": "E_HIA_CALL",
+            "message": "E_HIA_CALL: explicit export names a missing function",
+            "location": {
+              "kind": "program",
+              "path": ""
+            }
+          },
+          "exact": false
+        },
+        {
+          "case": "opcode",
+          "reference": {
+            "code": "E_HIA_OPCODE",
+            "message": "E_HIA_OPCODE: unsupported opcode unknown_opcode",
+            "location": {
+              "function": "total",
+              "block": "entry",
+              "operation": 0,
+              "kind": "instruction"
+            }
+          },
+          "selected": {
+            "code": "E_HIA_OPCODE",
+            "message": "E_HIA_OPCODE: unsupported opcode unknown_opcode",
+            "location": {
+              "function": "total",
+              "block": "entry",
+              "operation": 0,
+              "kind": "instruction"
+            }
+          },
+          "exact": true
+        }
+      ]
+    },
+    "function_shape": {
+      "admit": [
+        3,
+        1
+      ],
+      "refusals": [
+        {
+          "case": "block",
+          "reference": {
+            "code": "E_HIA_CFG",
+            "message": "E_HIA_CFG: entry parameters must equal the function signature",
+            "location": {
+              "function": "total",
+              "kind": "function",
+              "function_index": 0
+            }
+          },
+          "selected": {
+            "code": "E_HIA_CFG",
+            "message": "E_HIA_CFG: native function declaration/SSA/CFG rejected",
+            "location": {
+              "kind": "function",
+              "relative_path": "",
+              "function": "total",
+              "function_index": 0
+            }
+          },
+          "exact": false
+        },
+        {
+          "case": "opcode",
+          "reference": {
+            "code": "E_HIA_OPCODE",
+            "message": "E_HIA_OPCODE: unsupported opcode unknown_opcode",
+            "location": {
+              "function": "total",
+              "block": "entry",
+              "operation": 0,
+              "kind": "instruction"
+            }
+          },
+          "selected": {
+            "code": "E_HIA_OPCODE",
+            "message": "E_HIA_OPCODE: unsupported opcode unknown_opcode",
+            "location": {
+              "function": "total",
+              "block": "entry",
+              "operation": 0,
+              "kind": "instruction"
+            }
+          },
+          "exact": true
+        }
+      ]
+    },
+    "instruction_policy": {
+      "check": [
+        5,
+        2
+      ],
+      "refusals": [
+        {
+          "case": "attr",
+          "reference": {
+            "code": "E_HIA_TYPE",
+            "message": "E_HIA_TYPE: unsupported integer cast",
+            "location": {
+              "function": "total",
+              "block": "entry",
+              "operation": 0,
+              "kind": "instruction"
+            }
+          },
+          "selected": {
+            "code": "E_HIA_TYPE",
+            "message": "E_HIA_TYPE: native instruction policy rejected int.cast",
+            "location": {
+              "function": "total",
+              "block": "entry",
+              "operation": 0,
+              "kind": "instruction"
+            }
+          },
+          "exact": false
+        },
+        {
+          "case": "opcode",
+          "reference": {
+            "code": "E_HIA_OPCODE",
+            "message": "E_HIA_OPCODE: unsupported opcode unknown_opcode",
+            "location": {
+              "function": "total",
+              "block": "entry",
+              "operation": 0,
+              "kind": "instruction"
+            }
+          },
+          "selected": {
+            "code": "E_HIA_OPCODE",
+            "message": "E_HIA_OPCODE: native instruction policy rejected unknown_opcode",
+            "location": {
+              "function": "total",
+              "block": "entry",
+              "operation": 0,
+              "kind": "instruction"
+            }
+          },
+          "exact": false
+        }
+      ]
+    },
+    "core_frontend": {
+      "render": [
+        2,
+        1
+      ],
+      "host_payload_json_fallback_forbidden": true
+    },
+    "invalid_temporary_manifest_copy_controls": [
+      {
+        "component": "core-v1",
+        "field": "source_sha256",
+        "observed": "native HIA JSON source identity mismatch"
+      },
+      {
+        "component": "core-v1",
+        "field": "image_sha256",
+        "observed": "native HIA JSON executable identity mismatch"
+      },
+      {
+        "component": "core-frontend",
+        "field": "source_sha256",
+        "observed": "native HIA JSON source identity mismatch"
+      },
+      {
+        "component": "core-frontend",
+        "field": "image_sha256",
+        "observed": "native HIA JSON executable identity mismatch"
+      },
+      {
+        "component": "program-shape",
+        "field": "source_sha256",
+        "observed": "native HIA JSON source identity mismatch"
+      },
+      {
+        "component": "program-shape",
+        "field": "image_sha256",
+        "observed": "native HIA JSON executable identity mismatch"
+      },
+      {
+        "component": "function-shape",
+        "field": "source_sha256",
+        "observed": "native HIA JSON source identity mismatch"
+      },
+      {
+        "component": "function-shape",
+        "field": "image_sha256",
+        "observed": "native HIA JSON executable identity mismatch"
+      },
+      {
+        "component": "instruction-policy",
+        "field": "source_sha256",
+        "observed": "native HIA JSON source identity mismatch"
+      },
+      {
+        "component": "instruction-policy",
+        "field": "image_sha256",
+        "observed": "native HIA JSON executable identity mismatch"
+      }
+    ],
+    "default_zero_selected_calls": true
+  },
+  "matching_current_standalone_builds": 5,
+  "SSA_v2_not_selected": true,
+  "worker_agent_mcp_dispatch": false,
+  "native_user_execution": false,
+  "default_changed": false,
+  "whole_native_package_qualified": false
+}
