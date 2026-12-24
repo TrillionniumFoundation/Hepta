@@ -2351,6 +2351,20 @@ def document_native_liveness(*, manifest, manifest_sha256):
     return fold_authoring_constants(compact), names, tuple(receipts)
 
 
+def document_native_liveness_fold(*, liveness_manifest, liveness_manifest_sha256,
+        fold_manifest, fold_manifest_sha256):
+    """Explicit developer author path; ordinary document() is unchanged."""
+    from hepta.hia_author_constant_fold_native import fold_authoring_constants_native, _admit
+    _admit(fold_manifest, fold_manifest_sha256)
+    raw, names = document(compact=False)
+    receipts = []
+    compact = compact_authoring_cfg(raw, liveness_manifest=liveness_manifest,
+        liveness_manifest_sha256=liveness_manifest_sha256, _liveness_receipts=receipts)
+    folded, fold_receipt = fold_authoring_constants_native(compact, manifest=fold_manifest,
+        manifest_sha256=fold_manifest_sha256)
+    return folded, names, tuple(receipts), fold_receipt
+
+
 def main():
     doc,names=document()
     output=ROOT/'examples/hia_bootstrap/selfhost.hepta'
