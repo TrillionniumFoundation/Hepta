@@ -23,6 +23,14 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'experiments/hia_canonical_raw_stream32_machine_20261224/README.md',
+    'experiments/hia_canonical_raw_stream32_machine_20261224/author.py',
+    'experiments/hia_canonical_raw_stream32_machine_20261224/front.hepta',
+    'experiments/hia_canonical_raw_stream32_machine_20261224/grammar.json',
+    'experiments/hia_canonical_raw_stream32_machine_20261224/lexical.hepta',
+    'experiments/hia_canonical_raw_stream32_machine_20261224/observer.S',
+    'experiments/hia_canonical_raw_stream32_machine_20261224/qualify.py',
+    'experiments/hia_canonical_raw_stream32_machine_20261224/stream_register.hepta',
     'experiments/hia_assembly_raw_span_a64_20261224/README.md',
     'experiments/hia_assembly_raw_span_a64_20261224/abi.S',
     'experiments/hia_assembly_raw_span_a64_20261224/observe.c',
