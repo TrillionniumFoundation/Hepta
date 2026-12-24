@@ -1,0 +1,165 @@
+{
+  "actual_original_calls": 4323,
+  "actual_split_calls": 4323,
+  "all_exact": true,
+  "authority": "DENY_ALL",
+  "complete_literal_symbols": 30,
+  "offsets": [
+    0,
+    1,
+    23
+  ],
+  "old_identity": {
+    "core_sha256": "95c668db7f912e6bedf7341fd2c6c3b67c99e9cebbd63b3818572e85b2ec8cbc",
+    "linked_sha256": "0054eaf9eba57e2f0b06a6e4ee4acee392a85433e826603a73a8020ae4d87b6d",
+    "object_sha256": "82b62eb53c45c7d728be2bf716d13991863a4d764ad717db0f1223dbdabfa63d"
+  },
+  "schema": "hepta.hia.experimental.literal-tail-split-actual-native.v1",
+  "scope": "test-only actual native literal key equality differential, original semantic function not changed otherwise",
+  "split_identity": {
+    "core_sha256": "d48e8e40e92590e0618122a67f2c29e2e52a84a6f6752dee56908b6b6ac6bd2b",
+    "linked_sha256": "a4dfa2258ce0a1bb9cb811e78bd453f480604e6c6db9bd35cb082cfa16e6e901",
+    "object_sha256": "ff55fb977a9925f57ada0ef971454c51670dd11664d5f7837d64ce384b368849"
+  },
+  "structural": {
+    "all_original_literal_block_bodies_retained_exact_once": true,
+    "authority": "DENY_ALL",
+    "complete_other_source_bodies_exact": 199,
+    "cut": "b152",
+    "disjoint_closed_control_flow": true,
+    "native_execution": false,
+    "new_call_params": [
+      {
+        "name": "v1175",
+        "type": "readbuf"
+      },
+      {
+        "name": "v1176",
+        "type": "u64"
+      },
+      {
+        "name": "v1177",
+        "type": "u64"
+      },
+      {
+        "name": "v1178",
+        "type": "u64"
+      }
+    ],
+    "new_call_return_only": true,
+    "note": "structural tail split preserving original decisions, branch/effect/return body bytes; additional internal call, not identical execution step count or machine byte claim",
+    "old_incoming_block": "b144",
+    "old_literal_blocks": 321,
+    "original_core_sha256": "b9074e45e4d205c05f2c807f6f4c1785fcae8dfd63ba984a9a04f1912655a37f",
+    "original_effects": [
+      "read",
+      "write",
+      "trap"
+    ],
+    "original_returns": [
+      "u64"
+    ],
+    "original_tail_first_literal_code": 17,
+    "outer_blocks": 155,
+    "schema": "hepta.hia.experimental.hcl2-literal-tail-split.v1",
+    "source_sha256": "f836ddab546582b4fc2aedc9cdaed101eff30e5c639e22bc1a2b73c3af393c77",
+    "tail_blocks": 167,
+    "transformed_core_sha256": "665c77e6f826bf527bac1f948f927e4b9662dc08ba24cd63acc7433bc1c38c1b",
+    "transformed_source_sha256": "fc446bd0c10bd7fdb261c35d534affe13007070a6ab788a4453927e18267e38a",
+    "whole_core_verified": true
+  },
+  "test_only_wrapper": {
+    "blocks": [
+      {
+        "id": "start",
+        "ops": [
+          {
+            "args": [
+              "s",
+              "at",
+              "size",
+              "code"
+            ],
+            "attrs": {
+              "function": "literal"
+            },
+            "op": "call",
+            "out": [
+              {
+                "name": "r",
+                "type": "u64"
+              }
+            ]
+          },
+          {
+            "args": [
+              "r"
+            ],
+            "attrs": {
+              "mode": "wrap"
+            },
+            "op": "int.cast",
+            "out": [
+              {
+                "name": "r32",
+                "type": "u32"
+              }
+            ]
+          }
+        ],
+        "params": [
+          {
+            "name": "s",
+            "type": "readbuf"
+          },
+          {
+            "name": "at",
+            "type": "u64"
+          },
+          {
+            "name": "size",
+            "type": "u64"
+          },
+          {
+            "name": "code",
+            "type": "u64"
+          }
+        ],
+        "term": {
+          "op": "ret",
+          "values": [
+            "r32"
+          ]
+        }
+      }
+    ],
+    "effects": [
+      "read",
+      "write",
+      "trap"
+    ],
+    "entry": "start",
+    "name": "literal_probe_hcl2_split",
+    "params": [
+      {
+        "name": "s",
+        "type": "readbuf"
+      },
+      {
+        "name": "at",
+        "type": "u64"
+      },
+      {
+        "name": "size",
+        "type": "u64"
+      },
+      {
+        "name": "code",
+        "type": "u64"
+      }
+    ],
+    "returns": [
+      "u32"
+    ]
+  }
+}
