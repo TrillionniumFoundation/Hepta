@@ -1,0 +1,66 @@
+/* Test-only AArch64 raw-triple ABI observer for the finite mixed packet.
+ * Retained scalar canary caller is adapted only to pass/read X2. */
+#define _GNU_SOURCE
+#include <assert.h>
+#include <inttypes.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/resource.h>
+#include <sys/prctl.h>
+extern uint64_t binary64_mixed_bits(uint64_t,uint64_t,uint64_t);
+extern uint64_t mixed_units(uint64_t),mixed_unit(uint64_t,uint64_t);
+struct fp_context {
+ uint64_t function,left,right,requested_cr,requested_sr,status,bits,before_cr,after_cr,before_sr,after_sr,
+ original_cr,original_sr,restored_cr,restored_sr,before_sp,after_sp,before_x18,after_x18,lr_ok,gpr_ok,fpr_ok,third,after_x2;
+};
+struct fp_context *fp_context;
+extern void observe_fp(struct fp_context *);
+_Static_assert(sizeof(struct fp_context)==192,"raw triple exact observer context");
+_Static_assert(__builtin_offsetof(struct fp_context,third)==176,"triple input exact offset");
+_Static_assert(__builtin_offsetof(struct fp_context,after_x2)==184,"triple output X2 exact offset");
+typedef struct{uint64_t cr,sr;} mode;
+static mode modes[8]={
+ {0,0},{UINT64_C(0x00400000),0},{UINT64_C(0x00800000),UINT64_C(0x1f)},
+ {UINT64_C(0x00c00000),UINT64_C(0x80)},{UINT64_C(0x01000000),UINT64_C(0x08000000)},
+ {UINT64_C(0x02000000),UINT64_C(0x9f)},{UINT64_C(0x00009f00),0},{UINT64_C(0x03c00003),UINT64_C(0x0800009f)}
+};
+static uint64_t cr_observed[8],sr_observed[8],mode_calls[8],base_calls,canary_calls,digest=UINT64_C(14695981039346656037);
+static void read_exact(FILE *f,void *b,size_t n){assert(fread(b,1,n,f)==n);}
+static uint64_t u64(FILE *f){uint64_t v;read_exact(f,&v,8);return v;}
+static void cap(int k,rlim_t n){struct rlimit r={n,n},now;assert(setrlimit(k,&r)==0&&getrlimit(k,&now)==0&&now.rlim_cur==n&&now.rlim_max==n);}
+static void update(uint64_t x){digest=(digest^x)*UINT64_C(1099511628211);}
+static void check_row(uint64_t j,uint64_t a,uint64_t b,uint64_t c,uint64_t want){
+ int sample=j<1024||j%512==0;
+ for(int m=0;m<(sample?8:1);m++){
+  struct fp_context ctx={0};ctx.function=(uint64_t)(uintptr_t)binary64_mixed_bits;ctx.left=a;ctx.right=b;ctx.third=c;ctx.requested_cr=modes[m].cr;ctx.requested_sr=modes[m].sr;
+  observe_fp(&ctx);assert(ctx.status==want&&ctx.bits==b&&ctx.after_x2==c&&ctx.before_cr==ctx.after_cr&&ctx.before_sr==ctx.after_sr&&ctx.original_cr==ctx.restored_cr&&ctx.original_sr==ctx.restored_sr);
+  assert(ctx.before_sp==ctx.after_sp&&ctx.before_sp%16==0&&ctx.before_x18==ctx.after_x18&&ctx.lr_ok==1&&ctx.gpr_ok==1&&ctx.fpr_ok==1);
+  if(!mode_calls[m]){cr_observed[m]=ctx.before_cr;sr_observed[m]=ctx.before_sr;}
+  else assert(cr_observed[m]==ctx.before_cr&&sr_observed[m]==ctx.before_sr);
+  mode_calls[m]++;if(m)canary_calls++;else base_calls++;
+  update(a);update(b);update(c);update(want);update(ctx.before_cr);update(ctx.after_cr);update(ctx.before_sr);update(ctx.after_sr);
+ }
+}
+int main(int argc,char **argv){
+ assert(argc==6);cap(RLIMIT_CPU,30);cap(RLIMIT_AS,256UL<<20);cap(RLIMIT_STACK,8UL<<20);cap(RLIMIT_NOFILE,32);cap(RLIMIT_FSIZE,16UL<<20);cap(RLIMIT_CORE,0);
+ assert(prctl(PR_SET_DUMPABLE,0)==0&&prctl(PR_GET_DUMPABLE)==0);puts("READY exact guest caps");fflush(stdout);assert(getchar()=='Y');
+ const size_t off=(size_t)strtoull(argv[3],NULL,10),len=(size_t)strtoull(argv[4],NULL,10),anchor=(size_t)strtoull(argv[5],NULL,10);
+ static uint8_t producer_text[65536],packet[108];assert(len>0&&len<=sizeof(producer_text)&&anchor<len);
+ FILE *self=fopen(argv[0],"rb");assert(self&&fseek(self,(long)off,SEEK_SET)==0);read_exact(self,producer_text,len);assert(fclose(self)==0);const uint8_t *mapped=(const uint8_t *)((uintptr_t)mixed_units-anchor);assert(!memcmp(mapped,producer_text,len));
+ FILE *pkt=fopen(argv[2],"rb");assert(pkt);char magic[8];read_exact(pkt,magic,8);assert(!memcmp(magic,"HIA64MHW",8));
+ uint64_t producer_calls=0;for(uint64_t t=0;t<2;t++){
+  uint64_t n=mixed_units(t);producer_calls++;assert(n==(t?27:124));
+  for(uint64_t i=0;i<n;i++){uint64_t v=mixed_unit(t,i);producer_calls++;if(!t){uint8_t expected;read_exact(pkt,&expected,1);assert(v==expected);}else{uint32_t expected;read_exact(pkt,&expected,4);assert(v==expected);memcpy(packet+4*i,&expected,4);}}
+  uint64_t bad[3]={n,n+1,UINT64_MAX};for(int k=0;k<3;k++){assert(mixed_unit(t,bad[k])==UINT64_MAX);producer_calls++;}
+ }
+ for(int t=0;t<2;t++){uint64_t bad=t?UINT64_MAX:2;assert(mixed_units(bad)==0&&mixed_unit(bad,0)==UINT64_MAX);producer_calls+=2;}
+ assert(producer_calls==163&&fgetc(pkt)==EOF&&fclose(pkt)==0);assert(!memcmp((void *)(uintptr_t)binary64_mixed_bits,packet,sizeof(packet)));
+ FILE *f=fopen(argv[1],"rb");assert(f);read_exact(f,magic,8);assert(!memcmp(magic,"HIA64COA",8));uint64_t n=u64(f);assert(n==285036&&fseek(f,(long)n*32,SEEK_CUR)==0);n=u64(f);assert(n==301124&&fseek(f,(long)n*24,SEEK_CUR)==0);n=u64(f);assert(n==301072&&fseek(f,(long)n*24,SEEK_CUR)==0);n=u64(f);assert(n==274734&&fseek(f,(long)n*16,SEEK_CUR)==0);
+ uint64_t j=0;for(int group=0;group<3;group++){n=u64(f);assert(n==(group?8192:71677));for(uint64_t k=0;k<n;k++,j++){uint64_t a=u64(f),b=u64(f),c=u64(f),want=u64(f);check_row(j,a,b,c,want);}}
+ assert(j==88061&&fgetc(f)==EOF&&fclose(f)==0);assert(!memcmp(mapped,producer_text,len)&&!memcmp((void *)(uintptr_t)binary64_mixed_bits,packet,sizeof(packet)));
+ for(int m=0;m<8;m++)printf("MODE %d %016" PRIx64 " %016" PRIx64 " %016" PRIx64 " %016" PRIx64 " %" PRIu64 "\n",m,modes[m].cr,modes[m].sr,cr_observed[m],sr_observed[m],mode_calls[m]);
+ printf("PASS mixed %" PRIu64 " %" PRIu64 " %016" PRIx64 "\n",base_calls,canary_calls,digest);
+ printf("PASS producer %" PRIu64 " all_loaded_text_pre_post ABI_X0_X1_X2_X30_SP_X18_X19_X29_D8_D15_FPCR_FPSR\n",producer_calls);return 0;
+}

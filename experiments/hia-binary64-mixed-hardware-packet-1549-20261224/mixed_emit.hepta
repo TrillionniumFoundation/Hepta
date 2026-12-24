@@ -1,0 +1,223 @@
+hia-asm.v1 hepta.hia.program.v8 binary64_mixed_hw_packet
+exports(mixed_units,mixed_unit)
+fn x64_byte(idx:u64) -> (u64) effects(trap) entry(start)
+block start(idx:u64)
+  zero:u64 = const() {"value":0}
+  three:u64 = const() {"value":3}
+  seven:u64 = const() {"value":7}
+  byte_mask:u64 = const() {"value":255}
+  chunk_index:u64 = int.shr.checked(idx,three)
+  byte_index:u64 = bit.and(idx,seven)
+  shift:u64 = int.shl.checked(byte_index,three)
+  chunk_id0:u64 = const() {"value":0}
+  chunk_word0:u64 = const() {"value":2602146064444982088}
+  is_chunk0:bool = compare.eq(chunk_index,chunk_id0)
+  chunks0:u64 = select(is_chunk0,chunk_word0,zero)
+  chunk_id1:u64 = const() {"value":1}
+  chunk_word1:u64 = const() {"value":34634685760711}
+  is_chunk1:bool = compare.eq(chunk_index,chunk_id1)
+  chunks1:u64 = select(is_chunk1,chunk_word1,chunks0)
+  chunk_id2:u64 = const() {"value":2}
+  chunk_word2:u64 = const() {"value":1101242276867517967}
+  is_chunk2:bool = compare.eq(chunk_index,chunk_id2)
+  chunks2:u64 = select(is_chunk2,chunk_word2,chunks1)
+  chunk_id3:u64 = const() {"value":3}
+  chunk_word3:u64 = const() {"value":7407979448989304686}
+  is_chunk3:bool = compare.eq(chunk_index,chunk_id3)
+  chunks3:u64 = select(is_chunk3,chunk_word3,chunks2)
+  chunk_id4:u64 = const() {"value":4}
+  chunk_word4:u64 = const() {"value":7930637075360911176}
+  is_chunk4:bool = compare.eq(chunk_index,chunk_id4)
+  chunks4:u64 = select(is_chunk4,chunk_word4,chunks3)
+  chunk_id5:u64 = const() {"value":5}
+  chunk_word5:u64 = const() {"value":6345557312225145562}
+  is_chunk5:bool = compare.eq(chunk_index,chunk_id5)
+  chunks5:u64 = select(is_chunk5,chunk_word5,chunks4)
+  chunk_id6:u64 = const() {"value":6}
+  chunk_word6:u64 = const() {"value":6777902880798012099}
+  is_chunk6:bool = compare.eq(chunk_index,chunk_id6)
+  chunks6:u64 = select(is_chunk6,chunk_word6,chunks5)
+  chunk_id7:u64 = const() {"value":7}
+  chunk_word7:u64 = const() {"value":15080514999904921281}
+  is_chunk7:bool = compare.eq(chunk_index,chunk_id7)
+  chunks7:u64 = select(is_chunk7,chunk_word7,chunks6)
+  chunk_id8:u64 = const() {"value":8}
+  chunk_word8:u64 = const() {"value":7930637075652626656}
+  is_chunk8:bool = compare.eq(chunk_index,chunk_id8)
+  chunks8:u64 = select(is_chunk8,chunk_word8,chunks7)
+  chunk_id9:u64 = const() {"value":9}
+  chunk_word9:u64 = const() {"value":1101243085071839936}
+  is_chunk9:bool = compare.eq(chunk_index,chunk_id9)
+  chunks9:u64 = select(is_chunk9,chunk_word9,chunks8)
+  chunk_id10:u64 = const() {"value":10}
+  chunk_word10:u64 = const() {"value":9459850688529940606}
+  is_chunk10:bool = compare.eq(chunk_index,chunk_id10)
+  chunks10:u64 = select(is_chunk10,chunk_word10,chunks9)
+  chunk_id11:u64 = const() {"value":11}
+  chunk_word11:u64 = const() {"value":16343924523068297412}
+  is_chunk11:bool = compare.eq(chunk_index,chunk_id11)
+  chunks11:u64 = select(is_chunk11,chunk_word11,chunks10)
+  chunk_id12:u64 = const() {"value":12}
+  chunk_word12:u64 = const() {"value":47432}
+  is_chunk12:bool = compare.eq(chunk_index,chunk_id12)
+  chunks12:u64 = select(is_chunk12,chunk_word12,chunks11)
+  chunk_id13:u64 = const() {"value":13}
+  chunk_word13:u64 = const() {"value":52434379049861088}
+  is_chunk13:bool = compare.eq(chunk_index,chunk_id13)
+  chunks13:u64 = select(is_chunk13,chunk_word13,chunks12)
+  chunk_id14:u64 = const() {"value":14}
+  chunk_word14:u64 = const() {"value":5224166771656753152}
+  is_chunk14:bool = compare.eq(chunk_index,chunk_id14)
+  chunks14:u64 = select(is_chunk14,chunk_word14,chunks13)
+  chunk_id15:u64 = const() {"value":15}
+  chunk_word15:u64 = const() {"value":3284289295}
+  is_chunk15:bool = compare.eq(chunk_index,chunk_id15)
+  chunks15:u64 = select(is_chunk15,chunk_word15,chunks14)
+  shifted:u64 = int.shr.checked(chunks15,shift)
+  result:u64 = bit.and(shifted,byte_mask)
+  ret(result)
+end
+fn a64_word(idx:u64) -> (u64) effects() entry(start)
+block start(idx:u64)
+  zero:u64 = const() {"value":0}
+  word_id0:u64 = const() {"value":0}
+  word_value0:u64 = const() {"value":3577431049}
+  is_word0:bool = compare.eq(idx,word_id0)
+  word0:u64 = select(is_word0,word_value0,zero)
+  word_id1:u64 = const() {"value":1}
+  word_value1:u64 = const() {"value":3577431082}
+  is_word1:bool = compare.eq(idx,word_id1)
+  word1:u64 = select(is_word1,word_value1,word0)
+  word_id2:u64 = const() {"value":2}
+  word_value2:u64 = const() {"value":3575333919}
+  is_word2:bool = compare.eq(idx,word_id2)
+  word2:u64 = select(is_word2,word_value2,word1)
+  word_id3:u64 = const() {"value":3}
+  word_value3:u64 = const() {"value":3573759967}
+  is_word3:bool = compare.eq(idx,word_id3)
+  word3:u64 = select(is_word3,word_value3,word2)
+  word_id4:u64 = const() {"value":4}
+  word_value4:u64 = const() {"value":2657550336}
+  is_word4:bool = compare.eq(idx,word_id4)
+  word4:u64 = select(is_word4,word_value4,word3)
+  word_id5:u64 = const() {"value":5}
+  word_value5:u64 = const() {"value":2657550369}
+  is_word5:bool = compare.eq(idx,word_id5)
+  word5:u64 = select(is_word5,word_value5,word4)
+  word_id6:u64 = const() {"value":6}
+  word_value6:u64 = const() {"value":2657550338}
+  is_word6:bool = compare.eq(idx,word_id6)
+  word6:u64 = select(is_word6,word_value6,word5)
+  word_id7:u64 = const() {"value":7}
+  word_value7:u64 = const() {"value":2657550403}
+  is_word7:bool = compare.eq(idx,word_id7)
+  word7:u64 = select(is_word7,word_value7,word6)
+  word_id8:u64 = const() {"value":8}
+  word_value8:u64 = const() {"value":509675520}
+  is_word8:bool = compare.eq(idx,word_id8)
+  word8:u64 = select(is_word8,word_value8,word7)
+  word_id9:u64 = const() {"value":9}
+  word_value9:u64 = const() {"value":509814784}
+  is_word9:bool = compare.eq(idx,word_id9)
+  word9:u64 = select(is_word9,word_value9,word8)
+  word_id10:u64 = const() {"value":10}
+  word_value10:u64 = const() {"value":509753344}
+  is_word10:bool = compare.eq(idx,word_id10)
+  word10:u64 = select(is_word10,word_value10,word9)
+  word_id11:u64 = const() {"value":11}
+  word_value11:u64 = const() {"value":509679616}
+  is_word11:bool = compare.eq(idx,word_id11)
+  word11:u64 = select(is_word11,word_value11,word10)
+  word_id12:u64 = const() {"value":12}
+  word_value12:u64 = const() {"value":2657484800}
+  is_word12:bool = compare.eq(idx,word_id12)
+  word12:u64 = select(is_word12,word_value12,word11)
+  word_id13:u64 = const() {"value":13}
+  word_value13:u64 = const() {"value":3548379136}
+  is_word13:bool = compare.eq(idx,word_id13)
+  word13:u64 = select(is_word13,word_value13,word12)
+  word_id14:u64 = const() {"value":14}
+  word_value14:u64 = const() {"value":3544316928}
+  is_word14:bool = compare.eq(idx,word_id14)
+  word14:u64 = select(is_word14,word_value14,word13)
+  word_id15:u64 = const() {"value":15}
+  word_value15:u64 = const() {"value":2657550336}
+  is_word15:bool = compare.eq(idx,word_id15)
+  word15:u64 = select(is_word15,word_value15,word14)
+  word_id16:u64 = const() {"value":16}
+  word_value16:u64 = const() {"value":509722624}
+  is_word16:bool = compare.eq(idx,word_id16)
+  word16:u64 = select(is_word16,word_value16,word15)
+  word_id17:u64 = const() {"value":17}
+  word_value17:u64 = const() {"value":2657484800}
+  is_word17:bool = compare.eq(idx,word_id17)
+  word17:u64 = select(is_word17,word_value17,word16)
+  word_id18:u64 = const() {"value":18}
+  word_value18:u64 = const() {"value":3575333930}
+  is_word18:bool = compare.eq(idx,word_id18)
+  word18:u64 = select(is_word18,word_value18,word17)
+  word_id19:u64 = const() {"value":19}
+  word_value19:u64 = const() {"value":3575333897}
+  is_word19:bool = compare.eq(idx,word_id19)
+  word19:u64 = select(is_word19,word_value19,word18)
+  word_id20:u64 = const() {"value":20}
+  word_value20:u64 = const() {"value":3573759967}
+  is_word20:bool = compare.eq(idx,word_id20)
+  word20:u64 = select(is_word20,word_value20,word19)
+  word_id21:u64 = const() {"value":21}
+  word_value21:u64 = const() {"value":3548379147}
+  is_word21:bool = compare.eq(idx,word_id21)
+  word21:u64 = select(is_word21,word_value21,word20)
+  word_id22:u64 = const() {"value":22}
+  word_value22:u64 = const() {"value":3539991564}
+  is_word22:bool = compare.eq(idx,word_id22)
+  word22:u64 = select(is_word22,word_value22,word21)
+  word_id23:u64 = const() {"value":23}
+  word_value23:u64 = const() {"value":3943432575}
+  is_word23:bool = compare.eq(idx,word_id23)
+  word23:u64 = select(is_word23,word_value23,word22)
+  word_id24:u64 = const() {"value":24}
+  word_value24:u64 = const() {"value":3538943756}
+  is_word24:bool = compare.eq(idx,word_id24)
+  word24:u64 = select(is_word24,word_value24,word23)
+  word_id25:u64 = const() {"value":25}
+  word_value25:u64 = const() {"value":2592113024}
+  is_word25:bool = compare.eq(idx,word_id25)
+  word25:u64 = select(is_word25,word_value25,word24)
+  word_id26:u64 = const() {"value":26}
+  word_value26:u64 = const() {"value":3596551104}
+  is_word26:bool = compare.eq(idx,word_id26)
+  word26:u64 = select(is_word26,word_value26,word25)
+  ret(word26)
+end
+fn mixed_units(target:u64) -> (u64) effects() entry(start)
+block start(target:u64)
+  zero:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  x64_len:u64 = const() {"value":124}
+  a64_len:u64 = const() {"value":27}
+  is_x64:bool = compare.eq(target,zero)
+  is_a64:bool = compare.eq(target,one)
+  other:u64 = select(is_a64,a64_len,zero)
+  result:u64 = select(is_x64,x64_len,other)
+  ret(result)
+end
+fn mixed_unit(target:u64,idx:u64) -> (u64) effects(trap) entry(start)
+block start(target:u64,idx:u64)
+  count:u64 = call(target) {"function":"mixed_units"}
+  good:bool = compare.lt(idx,count)
+  branch good select_target(target,idx) invalid()
+block invalid()
+  sentinel:u64 = const() {"value":18446744073709551615}
+  ret(sentinel)
+block select_target(t:u64,i:u64)
+  sel_zero:u64 = const() {"value":0}
+  x:bool = compare.eq(t,sel_zero)
+  branch x x86(i) arm(i)
+block x86(xi:u64)
+  xb:u64 = call(xi) {"function":"x64_byte"}
+  ret(xb)
+block arm(ai:u64)
+  aw:u64 = call(ai) {"function":"a64_word"}
+  ret(aw)
+end
