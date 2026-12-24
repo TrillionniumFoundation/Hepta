@@ -1,0 +1,143 @@
+{
+  "schema": "hepta.hia.arm64-disjoint-byte-copy-physical.v1",
+  "source": {
+    "commit": "60c3e27a0bf6f3a45c854276fa1f45a5bd8094bc",
+    "tree": "3a6b73c398275c6939788b71fd4393c909de73da",
+    "parent": "21377b0cd9c492ff8f5e8883f648f541c67fa220",
+    "fixture_sha256": "7b7140199ef53dd90552020e92d7f4391ab3f5082f243f0f4fea9e27fb02ebad",
+    "canonical_core_sha256": "66f6ec84c366b5672b31eb710fa93506254367529e26d0114b42822997d67554",
+    "package_snapshot_sha256": "1a9de63518ed037c08d2fb99983da4cb2823fb291560e7af70be8ca6d58d2f05",
+    "patch_sha256": "7ca45205efaf935c323b6e1c97a181312952c716125cc8fd56b179ec10c7f683",
+    "macos_caller_sha256": "032fc0a4cf14f6880c5295ca1103ea25d39ecf6097db7921fb273d3333ca2732",
+    "android_caller_sha256": "fa24631a8139ad1aba4d7e9c0bf2b5e72f88c7250ca72f6170581a0f50e29e29"
+  },
+  "object_proof": {
+    "objects": {
+      "android": {
+        "build_sha256": "4783cdd1d4f4c13bd38637d985ae1fafe99175b76ccb02767f8ad7b08fcaccfa",
+        "length": 148,
+        "object_sha256": "607838436db25290e9d437aa27978fd2d9995690d9b386258be36a0fcdaeb264",
+        "proof_sha256": "ce424be3546b1fc867e81dc7a8425b79d77b32dc548d2b1444be0a3adb46d559",
+        "text_sha256": "bc24d18a354c667ab0fd28ece404978a729a952aaf195af3f5810987e63b2211"
+      },
+      "macos": {
+        "build_sha256": "cc71fa4e620f9ba04e08d87c55656c4909de2a6756f4c77c76ffd62d79a78f27",
+        "length": 148,
+        "object_sha256": "9e82b8ba902dc23dfe221a0556f034244bd68b85b871a31005724b173227448a",
+        "proof_sha256": "c443093aac3b81f22241b1fd5a47ac83ce0e9d87dd16f91994d19790c6bddd9e",
+        "text_sha256": "bc24d18a354c667ab0fd28ece404978a729a952aaf195af3f5810987e63b2211"
+      }
+    },
+    "symbolic_return_paths_per_object": 35,
+    "UNSAT_per_object": 5,
+    "semantically_valid_machine_mutants_SAT_per_object": 16,
+    "numeric_scope": "source descriptor then destination descriptor (extent/null/wrap), then nonempty disjointness, then both unsigned index guards; actual live source and exclusive writable destination external assumption; full array equality with one source read then one selected destination write or zero accesses"
+  },
+  "actual_mac": {
+    "actual_alias_refusals": 24,
+    "actual_calls": 141,
+    "actual_core_misses": 53,
+    "actual_extent_refusals": 21,
+    "actual_guard_and_writable_data_mapping_rows": 6,
+    "actual_null_refusals": 17,
+    "actual_single_byte_copies": 26,
+    "actual_text_RX_mapping_rows": 2,
+    "actual_unchanged_cases": 115,
+    "all_results_correct": true,
+    "arbitrary_overflow_pointer_physically_tested": false,
+    "both_allocated_descriptor_cases": 102,
+    "direct_x30_observed": false,
+    "exact_object_linked_loaded_span": 1,
+    "full_65536_byte_backing_and_canary_checks_per_call": 141,
+    "guarded_private_allocation_own_unmapped": true,
+    "integer_abi_rows": 141,
+    "max_protection_nonwritable_code_rows": 2,
+    "one_or_more_explicit_null_cases": 39,
+    "native_invocations": 1,
+    "terminal_exit": 0,
+    "observer_executable_sha256": "83f984701f80b046b30dc694ee736adf90630337909f3cc3804549172e5cc751",
+    "private_artifacts_rehashed": 18,
+    "command_records": 3,
+    "private_digest_ids": {
+      "raw": "3094700b654fd27ca344d1bd8a92eaa79295cb76499f71530b2f6673d15f5648",
+      "summary": "4236e00d14c58d0e781a3e5f8ee2c605a12562a08fd033da9be53189842e33ac",
+      "independent_readback": "37e1dda40486f5e16f691e6831faa1022ebedcefb1e52261d740023d021eac2a"
+    },
+    "previous_receiver_failed_before_native_invocation": true
+  },
+  "actual_android": {
+    "actual_alias_refusals": 24,
+    "actual_calls": 141,
+    "actual_core_misses": 53,
+    "actual_extent_refusals": 21,
+    "actual_null_refusals": 17,
+    "actual_single_byte_copies": 26,
+    "actual_text_RX_mapping_rows": 2,
+    "actual_unchanged_cases": 115,
+    "actual_writable_and_guard_mapping_rows": 6,
+    "all_expected_results": true,
+    "arbitrary_overflow_pointer_physically_tested": false,
+    "both_allocated_descriptor_cases": 102,
+    "direct_LR_value_observed": false,
+    "exact_object_linked_loaded_function_extents": 1,
+    "fp_simd_observed": false,
+    "full_65536_byte_backing_and_canary_checks_per_call": 141,
+    "guarded_allocation_own_unmapped": true,
+    "integer_abi_rows": 141,
+    "one_or_more_explicit_null_cases": 39,
+    "native_invocations": 1,
+    "terminal_exit": 0,
+    "observer_executable_sha256": "165bbab08063e7b1c1940d72ae6f50c2fa313ef36845f787ad375c9db6b94110",
+    "private_artifacts_rehashed": 62,
+    "command_records": 23,
+    "private_identity_redaction_streams": 20,
+    "owned_target_cleanup_confirmed": true,
+    "private_digest_ids": {
+      "raw": "eed76a6c7aa0c8d9e7c21ed088bb9b388583307904489577e4a80d378f7d2788",
+      "summary": "2871cf7775bd56163f51900237aa161958b104f51956f3b3e316f98fcc20eb86",
+      "independent_readback": "030e01244a393f23ff801b06b210bff28e2de311ffe412336ce165fe076bf345",
+      "operator_link_only_summary": "d0faeb61f46fd9337adeba5d7f710edc7d8514d2f43a4beee7cd2d0517194476"
+    }
+  },
+  "android_operator_link": {
+    "toolchain": "existing Android NDK clang/LLD 19 on macOS arm64",
+    "actual_android_invocations": 0,
+    "operator_link_pass": true,
+    "original_map_parser_controls_native_mac": 24,
+    "cases_sha256": "ddd606fe31d698bdf1bd044f8ea13a98b1cb8341f367069a31b92ef0fa8a2c5a"
+  },
+  "combined": {
+    "actual_native_calls": 282,
+    "integer_ABI_rows": 282,
+    "full_65536_byte_backing_canary_checks": 282,
+    "both_allocated_descriptor_cases": 204,
+    "any_null_descriptor_cases": 78,
+    "exact_single_byte_copies": 52,
+    "unchanged_cases": 230,
+    "alias_refusals": 48,
+    "core_misses": 106,
+    "extent_refusals": 42,
+    "null_refusals": 34,
+    "code_RX_mapping_rows": 4,
+    "guard_RW_noaccess_mapping_rows": 12,
+    "complete_loaded_function_spans": 2
+  },
+  "original_reference": {
+    "actual_x64_native_cases": 141,
+    "original_independently_owned_HIA_interpreter_cases": 16,
+    "separate_from_new_ARM_physical_calls": true
+  },
+  "limitations": {
+    "external_liveness_provenance_exclusivity_not_authenticated": true,
+    "physical_runtime_buffers_same_private_backing": true,
+    "numeric_alias_not_physical_alias_proof": true,
+    "source_OS_readonly_mapping_not_claimed": true,
+    "arbitrary_overflow_pointer_physically_tested": false,
+    "whole_abi_or_ISA_proven": false,
+    "whole_language_safety_proven": false,
+    "Android_app_Bionic_JNI_qualified": false,
+    "ARM64_selfhost_qualified": false,
+    "production_installation": false,
+    "private_raw_evidence_public": false
+  }
+}
