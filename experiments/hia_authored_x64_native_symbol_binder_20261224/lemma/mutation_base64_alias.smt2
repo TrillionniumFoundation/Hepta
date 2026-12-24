@@ -1,0 +1,16 @@
+; benchmark generated from python API
+(set-info :status unknown)
+(declare-fun char2 () Int)
+(declare-fun char1 () Int)
+(declare-fun prefix2 () Int)
+(declare-fun prefix1 () Int)
+(assert
+ (let (($x156 (or (and (distinct prefix1 prefix2) true) (and (distinct char1 char2) true))))
+(let (($x25 (>= char2 0)))
+(let (($x24 (< char1 128)))
+(let (($x22 (>= char1 0)))
+(let (($x21 (>= prefix2 0)))
+(let (($x20 (>= prefix1 0)))
+(let (($x27 (and $x20 $x21 $x22 $x24 $x25 (< char2 128))))
+(and $x27 (= (+ (* prefix1 64) char1) (+ (* prefix2 64) char2)) $x156)))))))))
+(check-sat)
