@@ -523,3 +523,15 @@ def build_locked_module_package(directory, lock, output, *, native, target, **op
     """Build the locked package through its independently selected graph owner."""
     from .hia_module_package import build_locked_module_package as build
     return build(directory, lock, output, native=native, target=target, **options)
+
+
+def build_arm64_call_module_object(source, output, *, target, timeout_ms=15000):
+    """Opt-in closed direct internal-call module, separate from hosted leaf v1."""
+    from .hia_arm64_call_module import build_arm64_call_module_object as build
+    return build(source, output, target=target, timeout_ms=timeout_ms)
+
+
+def validate_arm64_call_module_object(source, object_bytes, *, target, timeout_ms=15000):
+    """Independent complete supplied-byte ARM64 BL/frame/integer semantics."""
+    from .hia_arm64_call_module_validation import validate_arm64_call_module_object as validate
+    return validate(source, object_bytes, target=target, timeout_ms=timeout_ms)
