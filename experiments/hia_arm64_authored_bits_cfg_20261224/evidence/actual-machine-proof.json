@@ -1,0 +1,252 @@
+{
+  "actual_all_input_UNSAT": 48,
+  "actual_equivalent_instruction_change": [
+    {
+      "all_input_equivalent": true,
+      "control": "ASRV-to-LSRV on sign-extended i32 then normalize low i32",
+      "fixture": "hia_bits_signed_shift"
+    }
+  ],
+  "actual_prologue_UNSAT": 15,
+  "actual_proven_objects": [
+    {
+      "actual_reachable_decoder_only_caller_clobbered_x0_x9_x10_x11_x12_sp": true,
+      "actual_text_sha256": "27670e2e89aff684732c72a77a4e548ace500e2d56587881e145c5c14002f393",
+      "all_blocks": [
+        {
+          "actual_checked_shift_count_UNSAT": [],
+          "actual_paths": 1,
+          "arbitrary_typed_block_parameters": [
+            "u8",
+            "u8",
+            "u32"
+          ],
+          "block": "entry",
+          "unsat_counterexample_queries": 4
+        },
+        {
+          "actual_checked_shift_count_UNSAT": [],
+          "actual_paths": 1,
+          "arbitrary_typed_block_parameters": [
+            "u8",
+            "u8",
+            "bool"
+          ],
+          "block": "combine",
+          "unsat_counterexample_queries": 5
+        },
+        {
+          "actual_checked_shift_count_UNSAT": [],
+          "actual_paths": 1,
+          "arbitrary_typed_block_parameters": [
+            "u8",
+            "u8",
+            "bool",
+            "bool"
+          ],
+          "block": "choose",
+          "unsat_counterexample_queries": 2
+        }
+      ],
+      "all_path_refinement_unsat": true,
+      "all_raw_argument_high_bits_prologue_unsat": 3,
+      "conditional_edge_parallel_slots": true,
+      "core_sha256": "dab0bc022ad096c607b6d5c35cd9fe00f53449430930b0165fdbe154fbe763f8",
+      "fixed_64_byte_stack_prologue_each_return_restores": true,
+      "formal_scope": "block inductive state simulation, same finite termination/divergence as admitted source under ABI preconditions",
+      "name": "hia_bits_select",
+      "no_new_calls_no_lr_write": true,
+      "typed_result_full_x0_normalized": true
+    },
+    {
+      "actual_reachable_decoder_only_caller_clobbered_x0_x9_x10_x11_x12_sp": true,
+      "actual_text_sha256": "a5c3610150a8692446d9bf0d2364836b53d840ef61562d2d47345918451afea8",
+      "all_blocks": [
+        {
+          "actual_checked_shift_count_UNSAT": [
+            {
+              "operation": 1,
+              "width": 32
+            },
+            {
+              "operation": 3,
+              "width": 32
+            }
+          ],
+          "actual_paths": 1,
+          "arbitrary_typed_block_parameters": [
+            "i32",
+            "u32",
+            "i8"
+          ],
+          "block": "entry",
+          "unsat_counterexample_queries": 5
+        },
+        {
+          "actual_checked_shift_count_UNSAT": [],
+          "actual_paths": 1,
+          "arbitrary_typed_block_parameters": [
+            "i32",
+            "i32"
+          ],
+          "block": "finish",
+          "unsat_counterexample_queries": 2
+        }
+      ],
+      "all_path_refinement_unsat": true,
+      "all_raw_argument_high_bits_prologue_unsat": 3,
+      "conditional_edge_parallel_slots": true,
+      "core_sha256": "b8c4c39ee7d0961fdcad7681963a9e41ab532edc11117e674d844d677f38a177",
+      "fixed_64_byte_stack_prologue_each_return_restores": true,
+      "formal_scope": "block inductive state simulation, same finite termination/divergence as admitted source under ABI preconditions",
+      "name": "hia_bits_signed_shift",
+      "no_new_calls_no_lr_write": true,
+      "typed_result_full_x0_normalized": true
+    },
+    {
+      "actual_reachable_decoder_only_caller_clobbered_x0_x9_x10_x11_x12_sp": true,
+      "actual_text_sha256": "be80981251d17b9530310a978453001974d3398ccb55d3a18492a29dd0981454",
+      "all_blocks": [
+        {
+          "actual_checked_shift_count_UNSAT": [
+            {
+              "operation": 1,
+              "width": 8
+            },
+            {
+              "operation": 2,
+              "width": 8
+            }
+          ],
+          "actual_paths": 1,
+          "arbitrary_typed_block_parameters": [
+            "u8",
+            "u8",
+            "u64"
+          ],
+          "block": "entry",
+          "unsat_counterexample_queries": 4
+        }
+      ],
+      "all_path_refinement_unsat": true,
+      "all_raw_argument_high_bits_prologue_unsat": 3,
+      "conditional_edge_parallel_slots": true,
+      "core_sha256": "91b3fb69f4038494be0866ecd868a42d85eddcb6ad0d1f147454ced3348b168e",
+      "fixed_64_byte_stack_prologue_each_return_restores": true,
+      "formal_scope": "block inductive state simulation, same finite termination/divergence as admitted source under ABI preconditions",
+      "name": "hia_bits_byte_shift",
+      "no_new_calls_no_lr_write": true,
+      "typed_result_full_x0_normalized": true
+    },
+    {
+      "actual_reachable_decoder_only_caller_clobbered_x0_x9_x10_x11_x12_sp": true,
+      "actual_text_sha256": "160efae29deb718c041ef419b2e0438cfc597914fe681a8722d0d2e8ee8d4c9b",
+      "all_blocks": [
+        {
+          "actual_checked_shift_count_UNSAT": [
+            {
+              "operation": 1,
+              "width": 64
+            },
+            {
+              "operation": 2,
+              "width": 64
+            }
+          ],
+          "actual_paths": 1,
+          "arbitrary_typed_block_parameters": [
+            "u64",
+            "u64",
+            "u8"
+          ],
+          "block": "entry",
+          "unsat_counterexample_queries": 4
+        }
+      ],
+      "all_path_refinement_unsat": true,
+      "all_raw_argument_high_bits_prologue_unsat": 3,
+      "conditional_edge_parallel_slots": true,
+      "core_sha256": "126bdddcc6b758f42c11ab051ba88f6f34394b5d57597177f868216fb011e2f4",
+      "fixed_64_byte_stack_prologue_each_return_restores": true,
+      "formal_scope": "block inductive state simulation, same finite termination/divergence as admitted source under ABI preconditions",
+      "name": "hia_bits_word_shift",
+      "no_new_calls_no_lr_write": true,
+      "typed_result_full_x0_normalized": true
+    },
+    {
+      "actual_reachable_decoder_only_caller_clobbered_x0_x9_x10_x11_x12_sp": true,
+      "actual_text_sha256": "45a6c0e70de92c813fcd0a561da85d24f5847e7ea340253cbe25a2d85f225fac",
+      "all_blocks": [
+        {
+          "actual_checked_shift_count_UNSAT": [
+            {
+              "operation": 1,
+              "width": 64
+            },
+            {
+              "operation": 3,
+              "width": 64
+            }
+          ],
+          "actual_paths": 1,
+          "arbitrary_typed_block_parameters": [
+            "i64",
+            "u32",
+            "i8"
+          ],
+          "block": "entry",
+          "unsat_counterexample_queries": 5
+        },
+        {
+          "actual_checked_shift_count_UNSAT": [],
+          "actual_paths": 1,
+          "arbitrary_typed_block_parameters": [
+            "i64",
+            "i64"
+          ],
+          "block": "finish",
+          "unsat_counterexample_queries": 2
+        }
+      ],
+      "all_path_refinement_unsat": true,
+      "all_raw_argument_high_bits_prologue_unsat": 3,
+      "conditional_edge_parallel_slots": true,
+      "core_sha256": "49c24e4d48a953dc0e3f9843e08590078ba48703d319fb6476c754c5326a021e",
+      "fixed_64_byte_stack_prologue_each_return_restores": true,
+      "formal_scope": "block inductive state simulation, same finite termination/divergence as admitted source under ABI preconditions",
+      "name": "hia_bits_signed_word_shift",
+      "no_new_calls_no_lr_write": true,
+      "typed_result_full_x0_normalized": true
+    }
+  ],
+  "actual_semantic_mutants_sat": [
+    {
+      "actual_machine_counterexample": "SAT",
+      "control": "wrong bit-not",
+      "fixture": "hia_bits_select"
+    },
+    {
+      "actual_machine_counterexample": "SAT",
+      "control": "wrong select condition",
+      "fixture": "hia_bits_select"
+    },
+    {
+      "actual_machine_counterexample": "SAT",
+      "control": "wrong shift direction",
+      "fixture": "hia_bits_byte_shift"
+    },
+    {
+      "actual_machine_counterexample": "SAT",
+      "control": "wrong shift direction",
+      "fixture": "hia_bits_word_shift"
+    },
+    {
+      "actual_machine_counterexample": "SAT",
+      "control": "logical instead of arithmetic full i64 right shift",
+      "fixture": "hia_bits_signed_word_shift"
+    }
+  ],
+  "actual_shift_count_UNSAT": 8,
+  "mutants_executed": false,
+  "whole_abi_or_absolute_safety": false
+}

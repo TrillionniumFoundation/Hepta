@@ -1,0 +1,232 @@
+{
+  "actual_gate": {
+    "actual_exit": 0,
+    "actual_guest_ready": true,
+    "actual_host_limits": {
+      "Max address space": {
+        "exact": true,
+        "hard": "268435456",
+        "soft": "268435456"
+      },
+      "Max core file size": {
+        "exact": true,
+        "hard": "0",
+        "soft": "0"
+      },
+      "Max cpu time": {
+        "exact": true,
+        "hard": "10",
+        "soft": "10"
+      },
+      "Max file size": {
+        "exact": true,
+        "hard": "16777216",
+        "soft": "16777216"
+      },
+      "Max open files": {
+        "exact": true,
+        "hard": "32",
+        "soft": "32"
+      },
+      "Max stack size": {
+        "exact": true,
+        "hard": "8388608",
+        "soft": "8388608"
+      }
+    },
+    "released": true,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "a6b6392a922f88216fe0d25a7dc9a83f23a97e5c8d727de5fc6d3f46bf2796f9"
+  },
+  "actual_linked_elf_bytes": 71088,
+  "actual_linked_elf_sha256": "681db8982d6008a63a7eee67990c8f7b3da1c28d0af74174ac34d0029d0ffbf3",
+  "actual_native_generated_objects": [
+    {
+      "actual_object_sha256": "2caa5641c58e14572232c98a2a0f9dc286394731264820c077da346362a5d2b3",
+      "actual_text_bytes": 816,
+      "actual_text_sha256": "27670e2e89aff684732c72a77a4e548ace500e2d56587881e145c5c14002f393",
+      "name": "hia_bits_select"
+    },
+    {
+      "actual_object_sha256": "7b66a11e76322be7b3268509b5894af6fbed8824187850b9568f5b29b9ab6828",
+      "actual_text_bytes": 560,
+      "actual_text_sha256": "a5c3610150a8692446d9bf0d2364836b53d840ef61562d2d47345918451afea8",
+      "name": "hia_bits_signed_shift"
+    },
+    {
+      "actual_object_sha256": "e03761270fbcf035359014810ad988593456ef230526e629ec362d4450be8bbf",
+      "actual_text_bytes": 304,
+      "actual_text_sha256": "be80981251d17b9530310a978453001974d3398ccb55d3a18492a29dd0981454",
+      "name": "hia_bits_byte_shift"
+    },
+    {
+      "actual_object_sha256": "49eeb8dd0f7d0b1eb9ed34a67e49297201d92576bab4bcf2a5129ad5513675d6",
+      "actual_text_bytes": 304,
+      "actual_text_sha256": "160efae29deb718c041ef419b2e0438cfc597914fe681a8722d0d2e8ee8d4c9b",
+      "name": "hia_bits_word_shift"
+    },
+    {
+      "actual_object_sha256": "491d1c4ac39be53995456f4e6c52432eed889b675d92e465f43924a82fad06de",
+      "actual_text_bytes": 560,
+      "actual_text_sha256": "45a6c0e70de92c813fcd0a561da85d24f5847e7ea340253cbe25a2d85f225fac",
+      "name": "hia_bits_signed_word_shift"
+    }
+  ],
+  "actual_observation": {
+    "actual_loaded_bytes_equal_before_after": true,
+    "all_expected_results": true,
+    "cases": 900,
+    "fp_simd_registers_observed": false,
+    "linux_aarch64_integer_abi_observed": true,
+    "loaded_mapping_permissions_observed": true,
+    "loaded_mapping_scope": "whole HIA function ranges, RX private and nonwritable, before and after calls",
+    "mapping_records_per_phase": 10,
+    "observed_registers": [
+      "x0",
+      "x18",
+      "x19",
+      "x20",
+      "x21",
+      "x22",
+      "x23",
+      "x24",
+      "x25",
+      "x26",
+      "x27",
+      "x28",
+      "x29",
+      "sp"
+    ],
+    "programs": 10,
+    "whole_abi_formally_proved": false
+  },
+  "actual_original_host_guest_caps": true,
+  "actual_original_object_link_loaded_text_equal": true,
+  "actual_raw_dirty_upper_bit_calls": 450,
+  "actual_raw_wrappers_decoded": [
+    {
+      "actual_machine_bytes": 80,
+      "actual_masks": [
+        {
+          "actual_low_bits_cleared_from_upper_first": true,
+          "actual_nonzero_upper_mask": "fedc56781234ab00",
+          "arg": 0,
+          "type": "u8"
+        },
+        {
+          "actual_low_bits_cleared_from_upper_first": true,
+          "actual_nonzero_upper_mask": "fedc56781234ab00",
+          "arg": 1,
+          "type": "u8"
+        },
+        {
+          "actual_low_bits_cleared_from_upper_first": true,
+          "actual_nonzero_upper_mask": "fedc567800000000",
+          "arg": 2,
+          "type": "u32"
+        }
+      ],
+      "actual_tail_branch": true,
+      "actual_target": "hia_bits_select",
+      "wrapper": "raw_call_0"
+    },
+    {
+      "actual_machine_bytes": 72,
+      "actual_masks": [
+        {
+          "actual_low_bits_cleared_from_upper_first": true,
+          "actual_nonzero_upper_mask": "fedc567800000000",
+          "arg": 0,
+          "type": "i32"
+        },
+        {
+          "actual_low_bits_cleared_from_upper_first": true,
+          "actual_nonzero_upper_mask": "fedc567800000000",
+          "arg": 1,
+          "type": "u32"
+        },
+        {
+          "actual_low_bits_cleared_from_upper_first": true,
+          "actual_nonzero_upper_mask": "fedc56781234ab00",
+          "arg": 2,
+          "type": "i8"
+        }
+      ],
+      "actual_tail_branch": true,
+      "actual_target": "hia_bits_signed_shift",
+      "wrapper": "raw_call_1"
+    },
+    {
+      "actual_machine_bytes": 64,
+      "actual_masks": [
+        {
+          "actual_low_bits_cleared_from_upper_first": true,
+          "actual_nonzero_upper_mask": "fedc56781234ab00",
+          "arg": 0,
+          "type": "u8"
+        },
+        {
+          "actual_low_bits_cleared_from_upper_first": true,
+          "actual_nonzero_upper_mask": "fedc56781234ab00",
+          "arg": 1,
+          "type": "u8"
+        }
+      ],
+      "actual_tail_branch": true,
+      "actual_target": "hia_bits_byte_shift",
+      "wrapper": "raw_call_2"
+    },
+    {
+      "actual_machine_bytes": 40,
+      "actual_masks": [
+        {
+          "actual_low_bits_cleared_from_upper_first": true,
+          "actual_nonzero_upper_mask": "fedc56781234ab00",
+          "arg": 2,
+          "type": "u8"
+        }
+      ],
+      "actual_tail_branch": true,
+      "actual_target": "hia_bits_word_shift",
+      "wrapper": "raw_call_3"
+    },
+    {
+      "actual_machine_bytes": 56,
+      "actual_masks": [
+        {
+          "actual_low_bits_cleared_from_upper_first": true,
+          "actual_nonzero_upper_mask": "fedc567800000000",
+          "arg": 1,
+          "type": "u32"
+        },
+        {
+          "actual_low_bits_cleared_from_upper_first": true,
+          "actual_nonzero_upper_mask": "fedc56781234ab00",
+          "arg": 2,
+          "type": "i8"
+        }
+      ],
+      "actual_tail_branch": true,
+      "actual_target": "hia_bits_signed_word_shift",
+      "wrapper": "raw_call_4"
+    }
+  ],
+  "actual_target_code_executed": true,
+  "actual_typed_C_calls": 450,
+  "adapted_observer_sha256": "c9236c974d9e736efe17529ec46c468c208d93dfe603a0f668b60572ef976da7",
+  "android_or_macos_execution": false,
+  "explicit_fixture_denominator": "five actual bitwise/Boolean/select/literal shift CFG programs;450 typed C and450 deliberately dirty raw AAPCS64 calls; original stock source unchanged",
+  "mapping_parser_controls": 24,
+  "physical_arm64": false,
+  "production": false,
+  "raw_call_assembly_sha256": "aefd368bcf79dbfd0c6968a55ca0f2cbc9f9e68ec8cdaf70e955a133142968e8",
+  "source_generation_summary_sha256": "ad5e65a6e1b016baf2ba62dd1aefdb5f19cbdc2aa662e50b53bc564115f3fe5a",
+  "source_observer_sha256": {
+    "android_arm64_scalar_link.ld": "2ffc67e742725b167384334e5670ce534ef948eaff327da57145df9eaf5e0fa8",
+    "android_arm64_scalar_observer.S": "2a449cd7c0f10fa6ae6f232feee20eb9b2731adcadc33fec16c7f3997643eb2f",
+    "android_arm64_scalar_observer.c": "230f72bae0ecec54b6860563a1752a29105cc8e2a5ed4ee723a9486dc14e0b7d",
+    "hia_linux_proc_maps.h": "233825843ad9a2d6975239442671b4c4b30c2931fb2a447da9ca6a0a1bacde4f",
+    "hia_linux_proc_maps_controls.c": "9f90d24cfe5876787139ae3f4631d90e0c4904d32338bef2d377d1fa7e3a968a"
+  },
+  "source_proof_sha256": "936982d32a6afc97b1e7291d921adc1119d0ef14b8e1ddd59216196deb50d93e"
+}
