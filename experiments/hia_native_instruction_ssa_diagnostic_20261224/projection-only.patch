@@ -1,0 +1,91 @@
+--- a/hepta/hia_core_admission_native.py
++++ b/hepta/hia_core_admission_native.py
+@@ -5,6 +5,8 @@
+ never falls back on refusal. Host decoding/custody/normalization are not replaced.
+ """
+ import ctypes
++from contextlib import contextmanager
++from contextvars import ContextVar
+ import os
+ from pathlib import Path
+ 
+@@ -119,6 +121,62 @@
+                 raise ValueError("native Core admission selected file changed")
+ 
+ 
++_REFERENCE_SSA_PRESENTATION = ContextVar("hia_reference_ssa_presentation", default=False)
++
++
++@contextmanager
++def reference_ssa_presentation_scope():
++    """Explicit reference-compatible rendering of selected instruction SSA refusals.
++
++    No change to admission, default behavior, or direct native diagnostic ABI.
++    Native status and exact structural witness remain on the exception.
++    """
++    token = _REFERENCE_SSA_PRESENTATION.set(True)
++    try:
++        yield
++    finally:
++        _REFERENCE_SSA_PRESENTATION.reset(token)
++
++
++def _reference_instruction_ssa_refusal(error, data):
++    """Relay already-detached display operands at the native-owned path.
++
++    No definition lookup, type/effect checks, error-code selection or verifier
++    replay. Outside this exact witnessed shape retain the original refusal.
++    """
++    from .hia_program import HIAProgramRejected
++    location = error.location
++    keys = {"kind", "path", "function", "block", "operation",
++            "function_index", "block_index", "value"}
++    if (error.code != "E_HIA_SSA" or type(location) is not dict
++            or set(location) != keys or location["kind"] != "instruction"):
++        return None
++    fn, block, missing = (location[k] for k in ("function", "block", "value"))
++    fi, bi, op = (location[k] for k in ("function_index", "block_index", "operation"))
++    if (any(type(x) is not str for x in (fn, block, missing))
++            or any(type(x) is not int or x < 0 for x in (fi, bi, op))
++            or location["path"] != f"/functions/{fi}/blocks/{bi}/ops/{op}"
++            or error.related_values != (missing,)):
++        return None
++    try:
++        declaration = data["functions"][fi]
++        row = declaration["blocks"][bi]
++        args = row["ops"][op]["args"]
++    except (TypeError, IndexError, KeyError):
++        return None
++    if (declaration["name"] != fn or row["id"] != block
++            or type(args) is not list or any(type(x) is not str for x in args)
++            or missing not in args):
++        return None
++    rendered = HIAProgramRejected(
++        f"{fn}/{block}: undefined/nonlocal value {missing}", error.code,
++        location={"function": fn, "block": block, "operation": op,
++                  "kind": "instruction"}, related_values=args)
++    rendered.native_location = dict(location)
++    rendered.native_related_values = error.related_values
++    return rendered
++
++
+ def selected_core_structure(data, raw):
+     """Admit the complete detached primitive document or remain unselected.
+ 
+@@ -139,7 +197,15 @@
+         path = os.environ[SELECTOR]
+         if not path:
+             raise ValueError('Core admission selector must not be empty')
+-        installed_core_admission(path).admit(raw)
++        from .hia_program import HIAProgramRejected
++        try:
++            installed_core_admission(path).admit(raw)
++        except HIAProgramRejected as error:
++            if _REFERENCE_SSA_PRESENTATION.get():
++                rendered = _reference_instruction_ssa_refusal(error, data)
++                if rendered is not None:
++                    raise rendered from error
++            raise
+     # Materialization follows admission, not a second declaration/body check.
+     functions = {fn['name']: fn for fn in data['functions']}
+     blocks = {name: {block['id']: block for block in fn['blocks']}
