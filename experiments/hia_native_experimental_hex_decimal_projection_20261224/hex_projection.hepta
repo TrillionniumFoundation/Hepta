@@ -1,0 +1,723 @@
+hia-asm.v1 hepta.hia.program.v8 experimental_hex_decimal_projection
+exports(hex_start,hex_step,hex_finish,decimal_render)
+fn hex_max(base:u64) -> (u64) effects() entry(entry)
+block entry(base:u64)
+  z:u64 = const() {"value":0}
+  b0:u64 = const() {"value":2048}
+  v0:u64 = const() {"value":255}
+  c0:bool = compare.eq(base,b0)
+  a0:u64 = select(c0,v0,z)
+  b1:u64 = const() {"value":8192}
+  v1:u64 = const() {"value":4294967295}
+  c1:bool = compare.eq(base,b1)
+  a1:u64 = select(c1,v1,a0)
+  b2:u64 = const() {"value":16384}
+  v2:u64 = const() {"value":18446744073709551615}
+  c2:bool = compare.eq(base,b2)
+  a2:u64 = select(c2,v2,a1)
+  ret(a2)
+end
+fn hex_q(base:u64) -> (u64) effects() entry(entry)
+block entry(base:u64)
+  z:u64 = const() {"value":0}
+  b0:u64 = const() {"value":2048}
+  v0:u64 = const() {"value":15}
+  c0:bool = compare.eq(base,b0)
+  a0:u64 = select(c0,v0,z)
+  b1:u64 = const() {"value":8192}
+  v1:u64 = const() {"value":268435455}
+  c1:bool = compare.eq(base,b1)
+  a1:u64 = select(c1,v1,a0)
+  b2:u64 = const() {"value":16384}
+  v2:u64 = const() {"value":1152921504606846975}
+  c2:bool = compare.eq(base,b2)
+  a2:u64 = select(c2,v2,a1)
+  ret(a2)
+end
+fn hex_digits(base:u64) -> (u64) effects() entry(entry)
+block entry(base:u64)
+  z:u64 = const() {"value":0}
+  b0:u64 = const() {"value":2048}
+  v0:u64 = const() {"value":2}
+  c0:bool = compare.eq(base,b0)
+  a0:u64 = select(c0,v0,z)
+  b1:u64 = const() {"value":8192}
+  v1:u64 = const() {"value":8}
+  c1:bool = compare.eq(base,b1)
+  a1:u64 = select(c1,v1,a0)
+  b2:u64 = const() {"value":16384}
+  v2:u64 = const() {"value":16}
+  c2:bool = compare.eq(base,b2)
+  a2:u64 = select(c2,v2,a1)
+  ret(a2)
+end
+fn hex_floor(count:u64) -> (u64) effects() entry(entry)
+block entry(count:u64)
+  missing:u64 = const() {"value":0}
+  k1:u64 = const() {"value":1}
+  v1:u64 = const() {"value":0}
+  c1:bool = compare.eq(count,k1)
+  a1:u64 = select(c1,v1,missing)
+  k2:u64 = const() {"value":2}
+  v2:u64 = const() {"value":0}
+  c2:bool = compare.eq(count,k2)
+  a2:u64 = select(c2,v2,a1)
+  k3:u64 = const() {"value":3}
+  v3:u64 = const() {"value":0}
+  c3:bool = compare.eq(count,k3)
+  a3:u64 = select(c3,v3,a2)
+  k4:u64 = const() {"value":4}
+  v4:u64 = const() {"value":0}
+  c4:bool = compare.eq(count,k4)
+  a4:u64 = select(c4,v4,a3)
+  k5:u64 = const() {"value":5}
+  v5:u64 = const() {"value":16}
+  c5:bool = compare.eq(count,k5)
+  a5:u64 = select(c5,v5,a4)
+  k6:u64 = const() {"value":6}
+  v6:u64 = const() {"value":256}
+  c6:bool = compare.eq(count,k6)
+  a6:u64 = select(c6,v6,a5)
+  k7:u64 = const() {"value":7}
+  v7:u64 = const() {"value":4096}
+  c7:bool = compare.eq(count,k7)
+  a7:u64 = select(c7,v7,a6)
+  k8:u64 = const() {"value":8}
+  v8:u64 = const() {"value":65536}
+  c8:bool = compare.eq(count,k8)
+  a8:u64 = select(c8,v8,a7)
+  k9:u64 = const() {"value":9}
+  v9:u64 = const() {"value":1048576}
+  c9:bool = compare.eq(count,k9)
+  a9:u64 = select(c9,v9,a8)
+  k10:u64 = const() {"value":10}
+  v10:u64 = const() {"value":16777216}
+  c10:bool = compare.eq(count,k10)
+  a10:u64 = select(c10,v10,a9)
+  k11:u64 = const() {"value":11}
+  v11:u64 = const() {"value":268435456}
+  c11:bool = compare.eq(count,k11)
+  a11:u64 = select(c11,v11,a10)
+  k12:u64 = const() {"value":12}
+  v12:u64 = const() {"value":4294967296}
+  c12:bool = compare.eq(count,k12)
+  a12:u64 = select(c12,v12,a11)
+  k13:u64 = const() {"value":13}
+  v13:u64 = const() {"value":68719476736}
+  c13:bool = compare.eq(count,k13)
+  a13:u64 = select(c13,v13,a12)
+  k14:u64 = const() {"value":14}
+  v14:u64 = const() {"value":1099511627776}
+  c14:bool = compare.eq(count,k14)
+  a14:u64 = select(c14,v14,a13)
+  k15:u64 = const() {"value":15}
+  v15:u64 = const() {"value":17592186044416}
+  c15:bool = compare.eq(count,k15)
+  a15:u64 = select(c15,v15,a14)
+  k16:u64 = const() {"value":16}
+  v16:u64 = const() {"value":281474976710656}
+  c16:bool = compare.eq(count,k16)
+  a16:u64 = select(c16,v16,a15)
+  k17:u64 = const() {"value":17}
+  v17:u64 = const() {"value":4503599627370496}
+  c17:bool = compare.eq(count,k17)
+  a17:u64 = select(c17,v17,a16)
+  k18:u64 = const() {"value":18}
+  v18:u64 = const() {"value":72057594037927936}
+  c18:bool = compare.eq(count,k18)
+  a18:u64 = select(c18,v18,a17)
+  k19:u64 = const() {"value":19}
+  v19:u64 = const() {"value":1152921504606846976}
+  c19:bool = compare.eq(count,k19)
+  a19:u64 = select(c19,v19,a18)
+  ret(a19)
+end
+fn hex_ceil(count:u64) -> (u64) effects() entry(entry)
+block entry(count:u64)
+  missing:u64 = const() {"value":0}
+  k1:u64 = const() {"value":1}
+  v1:u64 = const() {"value":0}
+  c1:bool = compare.eq(count,k1)
+  a1:u64 = select(c1,v1,missing)
+  k2:u64 = const() {"value":2}
+  v2:u64 = const() {"value":0}
+  c2:bool = compare.eq(count,k2)
+  a2:u64 = select(c2,v2,a1)
+  k3:u64 = const() {"value":3}
+  v3:u64 = const() {"value":0}
+  c3:bool = compare.eq(count,k3)
+  a3:u64 = select(c3,v3,a2)
+  k4:u64 = const() {"value":4}
+  v4:u64 = const() {"value":15}
+  c4:bool = compare.eq(count,k4)
+  a4:u64 = select(c4,v4,a3)
+  k5:u64 = const() {"value":5}
+  v5:u64 = const() {"value":255}
+  c5:bool = compare.eq(count,k5)
+  a5:u64 = select(c5,v5,a4)
+  k6:u64 = const() {"value":6}
+  v6:u64 = const() {"value":4095}
+  c6:bool = compare.eq(count,k6)
+  a6:u64 = select(c6,v6,a5)
+  k7:u64 = const() {"value":7}
+  v7:u64 = const() {"value":65535}
+  c7:bool = compare.eq(count,k7)
+  a7:u64 = select(c7,v7,a6)
+  k8:u64 = const() {"value":8}
+  v8:u64 = const() {"value":1048575}
+  c8:bool = compare.eq(count,k8)
+  a8:u64 = select(c8,v8,a7)
+  k9:u64 = const() {"value":9}
+  v9:u64 = const() {"value":16777215}
+  c9:bool = compare.eq(count,k9)
+  a9:u64 = select(c9,v9,a8)
+  k10:u64 = const() {"value":10}
+  v10:u64 = const() {"value":268435455}
+  c10:bool = compare.eq(count,k10)
+  a10:u64 = select(c10,v10,a9)
+  k11:u64 = const() {"value":11}
+  v11:u64 = const() {"value":4294967295}
+  c11:bool = compare.eq(count,k11)
+  a11:u64 = select(c11,v11,a10)
+  k12:u64 = const() {"value":12}
+  v12:u64 = const() {"value":68719476735}
+  c12:bool = compare.eq(count,k12)
+  a12:u64 = select(c12,v12,a11)
+  k13:u64 = const() {"value":13}
+  v13:u64 = const() {"value":1099511627775}
+  c13:bool = compare.eq(count,k13)
+  a13:u64 = select(c13,v13,a12)
+  k14:u64 = const() {"value":14}
+  v14:u64 = const() {"value":17592186044415}
+  c14:bool = compare.eq(count,k14)
+  a14:u64 = select(c14,v14,a13)
+  k15:u64 = const() {"value":15}
+  v15:u64 = const() {"value":281474976710655}
+  c15:bool = compare.eq(count,k15)
+  a15:u64 = select(c15,v15,a14)
+  k16:u64 = const() {"value":16}
+  v16:u64 = const() {"value":4503599627370495}
+  c16:bool = compare.eq(count,k16)
+  a16:u64 = select(c16,v16,a15)
+  k17:u64 = const() {"value":17}
+  v17:u64 = const() {"value":72057594037927935}
+  c17:bool = compare.eq(count,k17)
+  a17:u64 = select(c17,v17,a16)
+  k18:u64 = const() {"value":18}
+  v18:u64 = const() {"value":1152921504606846975}
+  c18:bool = compare.eq(count,k18)
+  a18:u64 = select(c18,v18,a17)
+  k19:u64 = const() {"value":19}
+  v19:u64 = const() {"value":18446744073709551615}
+  c19:bool = compare.eq(count,k19)
+  a19:u64 = select(c19,v19,a18)
+  ret(a19)
+end
+fn hex_valid(meta:u64,acc:u64) -> (bool) effects() entry(entry)
+block entry(meta:u64,acc:u64)
+  mmask:u64 = const() {"value":65280}
+  cmask:u64 = const() {"value":255}
+  mmax:u64 = const() {"value":65535}
+  one:u64 = const() {"value":1}
+  three:u64 = const() {"value":3}
+  z:u64 = const() {"value":0}
+  base:u64 = bit.and(meta,mmask)
+  count:u64 = bit.and(meta,cmask)
+  max:u64 = call(base) {"function":"hex_max"}
+  digits:u64 = call(base) {"function":"hex_digits"}
+  cmax:u64 = int.add.wrap(digits,three)
+  floor:u64 = call(count) {"function":"hex_floor"}
+  ceil:u64 = call(count) {"function":"hex_ceil"}
+  metaok:bool = compare.le(meta,mmax)
+  widthok:bool = compare.ne(digits,z)
+  cminok:bool = compare.ge(count,one)
+  cmaxok:bool = compare.le(count,cmax)
+  maxok:bool = compare.le(acc,max)
+  floorok:bool = compare.ge(acc,floor)
+  ceilok:bool = compare.le(acc,ceil)
+  mw:bool = bool.and(metaok,widthok)
+  counts:bool = bool.and(cminok,cmaxok)
+  finite:bool = bool.and(mw,counts)
+  accrange:bool = bool.and(floorok,ceilok)
+  bounded:bool = bool.and(accrange,maxok)
+  valid:bool = bool.and(finite,bounded)
+  ret(valid)
+end
+fn hex_start(tag:u64,width:u64) -> (u64) effects() entry(entry)
+block entry(tag:u64,width:u64)
+  wanted:u64 = const() {"value":10}
+  k8:u64 = const() {"value":8}
+  k32:u64 = const() {"value":32}
+  k64:u64 = const() {"value":64}
+  scale:u64 = const() {"value":256}
+  one:u64 = const() {"value":1}
+  zero:u64 = const() {"value":0}
+  tagok:bool = compare.eq(tag,wanted)
+  a:bool = compare.eq(width,k8)
+  b:bool = compare.eq(width,k32)
+  c:bool = compare.eq(width,k64)
+  ab:bool = bool.or(a,b)
+  wc:bool = bool.or(ab,c)
+  ok:bool = bool.and(tagok,wc)
+  base:u64 = int.mul.wrap(width,scale)
+  init:u64 = int.add.wrap(base,one)
+  result:u64 = select(ok,init,zero)
+  ret(result)
+end
+fn hex_step(tag:u64,meta:u64,acc:u64,byte:u64,selector:u64) -> (u64) effects() entry(entry)
+block entry(tag:u64,meta:u64,acc:u64,byte:u64,selector:u64)
+  wanted:u64 = const() {"value":10}
+  one:u64 = const() {"value":1}
+  t:bool = compare.eq(tag,wanted)
+  sel:bool = compare.le(selector,one)
+  st:bool = call(meta,acc) {"function":"hex_valid"}
+  ts:bool = bool.and(t,sel)
+  ok:bool = bool.and(ts,st)
+  branch ok phase(meta,acc,byte,selector) deny()
+block deny()
+  refused:u64 = const() {"value":0}
+  ret(refused)
+block phase(pm:u64,pa:u64,pb:u64,ps:u64)
+  mask:u64 = const() {"value":255}
+  first:u64 = const() {"value":1}
+  second:u64 = const() {"value":2}
+  c:u64 = bit.and(pm,mask)
+  isfirst:bool = compare.eq(c,first)
+  branch isfirst prefix0(pm,pb,ps) phase2(pm,pa,pb,ps,c)
+block prefix0(zm:u64,zb:u64,zs:u64)
+  zchar:u64 = const() {"value":48}
+  zgood:bool = compare.eq(zb,zchar)
+  branch zgood prefixnext(zm,zs) deny()
+block phase2(xm:u64,xa:u64,xb:u64,xs:u64,xc:u64)
+  at2:u64 = const() {"value":2}
+  is2:bool = compare.eq(xc,at2)
+  branch is2 prefixx(xm,xb,xs) digitcheck(xm,xa,xb,xs)
+block prefixx(ym:u64,yb:u64,ys:u64)
+  xchar:u64 = const() {"value":120}
+  xgood:bool = compare.eq(yb,xchar)
+  branch xgood prefixnext(ym,ys) deny()
+block prefixnext(nm:u64,ns:u64)
+  inc:u64 = const() {"value":1}
+  zero:u64 = const() {"value":0}
+  next:u64 = int.add.wrap(nm,inc)
+  choose:bool = compare.eq(ns,zero)
+  pw:u64 = select(choose,next,zero)
+  ret(pw)
+block digitcheck(dm:u64,da:u64,db:u64,ds:u64)
+  mmask:u64 = const() {"value":65280}
+  cmask:u64 = const() {"value":255}
+  three:u64 = const() {"value":3}
+  dzero:u64 = const() {"value":0}
+  d0:u64 = const() {"value":48}
+  d9:u64 = const() {"value":57}
+  a0:u64 = const() {"value":65}
+  a5:u64 = const() {"value":70}
+  l0:u64 = const() {"value":97}
+  l5:u64 = const() {"value":102}
+  upperbase:u64 = const() {"value":55}
+  lowerbase:u64 = const() {"value":87}
+  dmin:bool = compare.ge(db,d0)
+  dmax:bool = compare.le(db,d9)
+  decimal:bool = bool.and(dmin,dmax)
+  amin:bool = compare.ge(db,a0)
+  amax:bool = compare.le(db,a5)
+  upper:bool = bool.and(amin,amax)
+  lmin:bool = compare.ge(db,l0)
+  lmax:bool = compare.le(db,l5)
+  lower:bool = bool.and(lmin,lmax)
+  letter:bool = bool.or(upper,lower)
+  digitok:bool = bool.or(decimal,letter)
+  dv:u64 = int.sub.wrap(db,d0)
+  uv:u64 = int.sub.wrap(db,upperbase)
+  lv:u64 = int.sub.wrap(db,lowerbase)
+  lettervalue:u64 = select(upper,uv,lv)
+  digitvalue:u64 = select(decimal,dv,lettervalue)
+  base:u64 = bit.and(dm,mmask)
+  count:u64 = bit.and(dm,cmask)
+  maxdigits:u64 = call(base) {"function":"hex_digits"}
+  maxcount:u64 = int.add.wrap(maxdigits,three)
+  countok:bool = compare.lt(count,maxcount)
+  firstdigit:bool = compare.eq(count,three)
+  nonzero:bool = compare.ne(da,dzero)
+  leading:bool = bool.or(firstdigit,nonzero)
+  q:u64 = call(base) {"function":"hex_q"}
+  fifteen:u64 = const() {"value":15}
+  ltq:bool = compare.lt(da,q)
+  eqq:bool = compare.eq(da,q)
+  ler:bool = compare.le(digitvalue,fifteen)
+  atlimit:bool = bool.and(eqq,ler)
+  bounded:bool = bool.or(ltq,atlimit)
+  cl:bool = bool.and(countok,leading)
+  dbound:bool = bool.and(digitok,bounded)
+  good:bool = bool.and(cl,dbound)
+  branch good adddigit(dm,da,digitvalue,ds) deny()
+block adddigit(am:u64,aa:u64,av:u64,as:u64)
+  sixteen:u64 = const() {"value":16}
+  inc2:u64 = const() {"value":1}
+  zeroselect:u64 = const() {"value":0}
+  multiplied:u64 = int.mul.wrap(aa,sixteen)
+  newvalue:u64 = int.add.wrap(multiplied,av)
+  newmeta:u64 = int.add.wrap(am,inc2)
+  metaquery:bool = compare.eq(as,zeroselect)
+  result:u64 = select(metaquery,newmeta,newvalue)
+  ret(result)
+end
+fn hex_finish(tag:u64,meta:u64,acc:u64,selector:u64) -> (u64) effects() entry(entry)
+block entry(tag:u64,meta:u64,acc:u64,selector:u64)
+  wanted:u64 = const() {"value":10}
+  one:u64 = const() {"value":1}
+  three:u64 = const() {"value":3}
+  zero:u64 = const() {"value":0}
+  cmask:u64 = const() {"value":255}
+  t:bool = compare.eq(tag,wanted)
+  sel:bool = compare.le(selector,one)
+  okstate:bool = call(meta,acc) {"function":"hex_valid"}
+  count:u64 = bit.and(meta,cmask)
+  complete:bool = compare.gt(count,three)
+  a:bool = bool.and(t,sel)
+  b:bool = bool.and(okstate,complete)
+  valid:bool = bool.and(a,b)
+  metaquery:bool = compare.eq(selector,zero)
+  data:u64 = select(metaquery,meta,acc)
+  result:u64 = select(valid,data,zero)
+  ret(result)
+end
+fn decimal_take(value:u64,power:u64) -> (u64) effects() entry(entry)
+block entry(value:u64,power:u64)
+  z:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  ge0:bool = compare.ge(value,power)
+  sub0:u64 = int.sub.wrap(value,power)
+  rem0:u64 = select(ge0,sub0,value)
+  inc0:u64 = select(ge0,one,z)
+  count0:u64 = int.add.wrap(z,inc0)
+  ge1:bool = compare.ge(rem0,power)
+  sub1:u64 = int.sub.wrap(rem0,power)
+  rem1:u64 = select(ge1,sub1,rem0)
+  inc1:u64 = select(ge1,one,z)
+  count1:u64 = int.add.wrap(count0,inc1)
+  ge2:bool = compare.ge(rem1,power)
+  sub2:u64 = int.sub.wrap(rem1,power)
+  rem2:u64 = select(ge2,sub2,rem1)
+  inc2:u64 = select(ge2,one,z)
+  count2:u64 = int.add.wrap(count1,inc2)
+  ge3:bool = compare.ge(rem2,power)
+  sub3:u64 = int.sub.wrap(rem2,power)
+  rem3:u64 = select(ge3,sub3,rem2)
+  inc3:u64 = select(ge3,one,z)
+  count3:u64 = int.add.wrap(count2,inc3)
+  ge4:bool = compare.ge(rem3,power)
+  sub4:u64 = int.sub.wrap(rem3,power)
+  rem4:u64 = select(ge4,sub4,rem3)
+  inc4:u64 = select(ge4,one,z)
+  count4:u64 = int.add.wrap(count3,inc4)
+  ge5:bool = compare.ge(rem4,power)
+  sub5:u64 = int.sub.wrap(rem4,power)
+  rem5:u64 = select(ge5,sub5,rem4)
+  inc5:u64 = select(ge5,one,z)
+  count5:u64 = int.add.wrap(count4,inc5)
+  ge6:bool = compare.ge(rem5,power)
+  sub6:u64 = int.sub.wrap(rem5,power)
+  rem6:u64 = select(ge6,sub6,rem5)
+  inc6:u64 = select(ge6,one,z)
+  count6:u64 = int.add.wrap(count5,inc6)
+  ge7:bool = compare.ge(rem6,power)
+  sub7:u64 = int.sub.wrap(rem6,power)
+  rem7:u64 = select(ge7,sub7,rem6)
+  inc7:u64 = select(ge7,one,z)
+  count7:u64 = int.add.wrap(count6,inc7)
+  ge8:bool = compare.ge(rem7,power)
+  sub8:u64 = int.sub.wrap(rem7,power)
+  rem8:u64 = select(ge8,sub8,rem7)
+  inc8:u64 = select(ge8,one,z)
+  count8:u64 = int.add.wrap(count7,inc8)
+  ret(count8)
+end
+fn decimal_count(value:u64) -> (u64) effects() entry(entry)
+block entry(value:u64)
+  one:u64 = const() {"value":1}
+  power1:u64 = const() {"value":10}
+  length1:u64 = const() {"value":2}
+  ge1:bool = compare.ge(value,power1)
+  count1:u64 = select(ge1,length1,one)
+  power2:u64 = const() {"value":100}
+  length2:u64 = const() {"value":3}
+  ge2:bool = compare.ge(value,power2)
+  count2:u64 = select(ge2,length2,count1)
+  power3:u64 = const() {"value":1000}
+  length3:u64 = const() {"value":4}
+  ge3:bool = compare.ge(value,power3)
+  count3:u64 = select(ge3,length3,count2)
+  power4:u64 = const() {"value":10000}
+  length4:u64 = const() {"value":5}
+  ge4:bool = compare.ge(value,power4)
+  count4:u64 = select(ge4,length4,count3)
+  power5:u64 = const() {"value":100000}
+  length5:u64 = const() {"value":6}
+  ge5:bool = compare.ge(value,power5)
+  count5:u64 = select(ge5,length5,count4)
+  power6:u64 = const() {"value":1000000}
+  length6:u64 = const() {"value":7}
+  ge6:bool = compare.ge(value,power6)
+  count6:u64 = select(ge6,length6,count5)
+  power7:u64 = const() {"value":10000000}
+  length7:u64 = const() {"value":8}
+  ge7:bool = compare.ge(value,power7)
+  count7:u64 = select(ge7,length7,count6)
+  power8:u64 = const() {"value":100000000}
+  length8:u64 = const() {"value":9}
+  ge8:bool = compare.ge(value,power8)
+  count8:u64 = select(ge8,length8,count7)
+  power9:u64 = const() {"value":1000000000}
+  length9:u64 = const() {"value":10}
+  ge9:bool = compare.ge(value,power9)
+  count9:u64 = select(ge9,length9,count8)
+  power10:u64 = const() {"value":10000000000}
+  length10:u64 = const() {"value":11}
+  ge10:bool = compare.ge(value,power10)
+  count10:u64 = select(ge10,length10,count9)
+  power11:u64 = const() {"value":100000000000}
+  length11:u64 = const() {"value":12}
+  ge11:bool = compare.ge(value,power11)
+  count11:u64 = select(ge11,length11,count10)
+  power12:u64 = const() {"value":1000000000000}
+  length12:u64 = const() {"value":13}
+  ge12:bool = compare.ge(value,power12)
+  count12:u64 = select(ge12,length12,count11)
+  power13:u64 = const() {"value":10000000000000}
+  length13:u64 = const() {"value":14}
+  ge13:bool = compare.ge(value,power13)
+  count13:u64 = select(ge13,length13,count12)
+  power14:u64 = const() {"value":100000000000000}
+  length14:u64 = const() {"value":15}
+  ge14:bool = compare.ge(value,power14)
+  count14:u64 = select(ge14,length14,count13)
+  power15:u64 = const() {"value":1000000000000000}
+  length15:u64 = const() {"value":16}
+  ge15:bool = compare.ge(value,power15)
+  count15:u64 = select(ge15,length15,count14)
+  power16:u64 = const() {"value":10000000000000000}
+  length16:u64 = const() {"value":17}
+  ge16:bool = compare.ge(value,power16)
+  count16:u64 = select(ge16,length16,count15)
+  power17:u64 = const() {"value":100000000000000000}
+  length17:u64 = const() {"value":18}
+  ge17:bool = compare.ge(value,power17)
+  count17:u64 = select(ge17,length17,count16)
+  power18:u64 = const() {"value":1000000000000000000}
+  length18:u64 = const() {"value":19}
+  ge18:bool = compare.ge(value,power18)
+  count18:u64 = select(ge18,length18,count17)
+  power19:u64 = const() {"value":10000000000000000000}
+  length19:u64 = const() {"value":20}
+  ge19:bool = compare.ge(value,power19)
+  count19:u64 = select(ge19,length19,count18)
+  ret(count19)
+end
+fn decimal_ascii(value:u64,count:u64,index:u64) -> (u64) effects() entry(entry)
+block entry(value:u64,count:u64,index:u64)
+  tw:u64 = const() {"value":20}
+  zero:u64 = const() {"value":0}
+  ascii_base:u64 = const() {"value":48}
+  skip:u64 = int.sub.wrap(tw,count)
+  wanted:u64 = int.add.wrap(skip,index)
+  p0:u64 = const() {"value":10000000000000000000}
+  idx0:u64 = const() {"value":0}
+  d0:u64 = call(value,p0) {"function":"decimal_take"}
+  product0:u64 = int.mul.wrap(d0,p0)
+  r0:u64 = int.sub.wrap(value,product0)
+  ascii0:u64 = int.add.wrap(d0,ascii_base)
+  hit0:bool = compare.eq(wanted,idx0)
+  result0:u64 = select(hit0,ascii0,zero)
+  p1:u64 = const() {"value":1000000000000000000}
+  idx1:u64 = const() {"value":1}
+  d1:u64 = call(r0,p1) {"function":"decimal_take"}
+  product1:u64 = int.mul.wrap(d1,p1)
+  r1:u64 = int.sub.wrap(r0,product1)
+  ascii1:u64 = int.add.wrap(d1,ascii_base)
+  hit1:bool = compare.eq(wanted,idx1)
+  result1:u64 = select(hit1,ascii1,result0)
+  p2:u64 = const() {"value":100000000000000000}
+  idx2:u64 = const() {"value":2}
+  d2:u64 = call(r1,p2) {"function":"decimal_take"}
+  product2:u64 = int.mul.wrap(d2,p2)
+  r2:u64 = int.sub.wrap(r1,product2)
+  ascii2:u64 = int.add.wrap(d2,ascii_base)
+  hit2:bool = compare.eq(wanted,idx2)
+  result2:u64 = select(hit2,ascii2,result1)
+  p3:u64 = const() {"value":10000000000000000}
+  idx3:u64 = const() {"value":3}
+  d3:u64 = call(r2,p3) {"function":"decimal_take"}
+  product3:u64 = int.mul.wrap(d3,p3)
+  r3:u64 = int.sub.wrap(r2,product3)
+  ascii3:u64 = int.add.wrap(d3,ascii_base)
+  hit3:bool = compare.eq(wanted,idx3)
+  result3:u64 = select(hit3,ascii3,result2)
+  p4:u64 = const() {"value":1000000000000000}
+  idx4:u64 = const() {"value":4}
+  d4:u64 = call(r3,p4) {"function":"decimal_take"}
+  product4:u64 = int.mul.wrap(d4,p4)
+  r4:u64 = int.sub.wrap(r3,product4)
+  ascii4:u64 = int.add.wrap(d4,ascii_base)
+  hit4:bool = compare.eq(wanted,idx4)
+  result4:u64 = select(hit4,ascii4,result3)
+  p5:u64 = const() {"value":100000000000000}
+  idx5:u64 = const() {"value":5}
+  d5:u64 = call(r4,p5) {"function":"decimal_take"}
+  product5:u64 = int.mul.wrap(d5,p5)
+  r5:u64 = int.sub.wrap(r4,product5)
+  ascii5:u64 = int.add.wrap(d5,ascii_base)
+  hit5:bool = compare.eq(wanted,idx5)
+  result5:u64 = select(hit5,ascii5,result4)
+  p6:u64 = const() {"value":10000000000000}
+  idx6:u64 = const() {"value":6}
+  d6:u64 = call(r5,p6) {"function":"decimal_take"}
+  product6:u64 = int.mul.wrap(d6,p6)
+  r6:u64 = int.sub.wrap(r5,product6)
+  ascii6:u64 = int.add.wrap(d6,ascii_base)
+  hit6:bool = compare.eq(wanted,idx6)
+  result6:u64 = select(hit6,ascii6,result5)
+  p7:u64 = const() {"value":1000000000000}
+  idx7:u64 = const() {"value":7}
+  d7:u64 = call(r6,p7) {"function":"decimal_take"}
+  product7:u64 = int.mul.wrap(d7,p7)
+  r7:u64 = int.sub.wrap(r6,product7)
+  ascii7:u64 = int.add.wrap(d7,ascii_base)
+  hit7:bool = compare.eq(wanted,idx7)
+  result7:u64 = select(hit7,ascii7,result6)
+  p8:u64 = const() {"value":100000000000}
+  idx8:u64 = const() {"value":8}
+  d8:u64 = call(r7,p8) {"function":"decimal_take"}
+  product8:u64 = int.mul.wrap(d8,p8)
+  r8:u64 = int.sub.wrap(r7,product8)
+  ascii8:u64 = int.add.wrap(d8,ascii_base)
+  hit8:bool = compare.eq(wanted,idx8)
+  result8:u64 = select(hit8,ascii8,result7)
+  p9:u64 = const() {"value":10000000000}
+  idx9:u64 = const() {"value":9}
+  d9:u64 = call(r8,p9) {"function":"decimal_take"}
+  product9:u64 = int.mul.wrap(d9,p9)
+  r9:u64 = int.sub.wrap(r8,product9)
+  ascii9:u64 = int.add.wrap(d9,ascii_base)
+  hit9:bool = compare.eq(wanted,idx9)
+  result9:u64 = select(hit9,ascii9,result8)
+  p10:u64 = const() {"value":1000000000}
+  idx10:u64 = const() {"value":10}
+  d10:u64 = call(r9,p10) {"function":"decimal_take"}
+  product10:u64 = int.mul.wrap(d10,p10)
+  r10:u64 = int.sub.wrap(r9,product10)
+  ascii10:u64 = int.add.wrap(d10,ascii_base)
+  hit10:bool = compare.eq(wanted,idx10)
+  result10:u64 = select(hit10,ascii10,result9)
+  p11:u64 = const() {"value":100000000}
+  idx11:u64 = const() {"value":11}
+  d11:u64 = call(r10,p11) {"function":"decimal_take"}
+  product11:u64 = int.mul.wrap(d11,p11)
+  r11:u64 = int.sub.wrap(r10,product11)
+  ascii11:u64 = int.add.wrap(d11,ascii_base)
+  hit11:bool = compare.eq(wanted,idx11)
+  result11:u64 = select(hit11,ascii11,result10)
+  p12:u64 = const() {"value":10000000}
+  idx12:u64 = const() {"value":12}
+  d12:u64 = call(r11,p12) {"function":"decimal_take"}
+  product12:u64 = int.mul.wrap(d12,p12)
+  r12:u64 = int.sub.wrap(r11,product12)
+  ascii12:u64 = int.add.wrap(d12,ascii_base)
+  hit12:bool = compare.eq(wanted,idx12)
+  result12:u64 = select(hit12,ascii12,result11)
+  p13:u64 = const() {"value":1000000}
+  idx13:u64 = const() {"value":13}
+  d13:u64 = call(r12,p13) {"function":"decimal_take"}
+  product13:u64 = int.mul.wrap(d13,p13)
+  r13:u64 = int.sub.wrap(r12,product13)
+  ascii13:u64 = int.add.wrap(d13,ascii_base)
+  hit13:bool = compare.eq(wanted,idx13)
+  result13:u64 = select(hit13,ascii13,result12)
+  p14:u64 = const() {"value":100000}
+  idx14:u64 = const() {"value":14}
+  d14:u64 = call(r13,p14) {"function":"decimal_take"}
+  product14:u64 = int.mul.wrap(d14,p14)
+  r14:u64 = int.sub.wrap(r13,product14)
+  ascii14:u64 = int.add.wrap(d14,ascii_base)
+  hit14:bool = compare.eq(wanted,idx14)
+  result14:u64 = select(hit14,ascii14,result13)
+  p15:u64 = const() {"value":10000}
+  idx15:u64 = const() {"value":15}
+  d15:u64 = call(r14,p15) {"function":"decimal_take"}
+  product15:u64 = int.mul.wrap(d15,p15)
+  r15:u64 = int.sub.wrap(r14,product15)
+  ascii15:u64 = int.add.wrap(d15,ascii_base)
+  hit15:bool = compare.eq(wanted,idx15)
+  result15:u64 = select(hit15,ascii15,result14)
+  p16:u64 = const() {"value":1000}
+  idx16:u64 = const() {"value":16}
+  d16:u64 = call(r15,p16) {"function":"decimal_take"}
+  product16:u64 = int.mul.wrap(d16,p16)
+  r16:u64 = int.sub.wrap(r15,product16)
+  ascii16:u64 = int.add.wrap(d16,ascii_base)
+  hit16:bool = compare.eq(wanted,idx16)
+  result16:u64 = select(hit16,ascii16,result15)
+  p17:u64 = const() {"value":100}
+  idx17:u64 = const() {"value":17}
+  d17:u64 = call(r16,p17) {"function":"decimal_take"}
+  product17:u64 = int.mul.wrap(d17,p17)
+  r17:u64 = int.sub.wrap(r16,product17)
+  ascii17:u64 = int.add.wrap(d17,ascii_base)
+  hit17:bool = compare.eq(wanted,idx17)
+  result17:u64 = select(hit17,ascii17,result16)
+  p18:u64 = const() {"value":10}
+  idx18:u64 = const() {"value":18}
+  d18:u64 = call(r17,p18) {"function":"decimal_take"}
+  product18:u64 = int.mul.wrap(d18,p18)
+  r18:u64 = int.sub.wrap(r17,product18)
+  ascii18:u64 = int.add.wrap(d18,ascii_base)
+  hit18:bool = compare.eq(wanted,idx18)
+  result18:u64 = select(hit18,ascii18,result17)
+  p19:u64 = const() {"value":1}
+  idx19:u64 = const() {"value":19}
+  d19:u64 = call(r18,p19) {"function":"decimal_take"}
+  product19:u64 = int.mul.wrap(d19,p19)
+  r19:u64 = int.sub.wrap(r18,product19)
+  ascii19:u64 = int.add.wrap(d19,ascii_base)
+  hit19:bool = compare.eq(wanted,idx19)
+  result19:u64 = select(hit19,ascii19,result18)
+  ret(result19)
+end
+fn decimal_render(tag:u64,width:u64,value:u64,selector:u64) -> (u64) effects() entry(entry)
+block entry(tag:u64,width:u64,value:u64,selector:u64)
+  wanted:u64 = const() {"value":10}
+  k8:u64 = const() {"value":8}
+  k32:u64 = const() {"value":32}
+  k64:u64 = const() {"value":64}
+  scale:u64 = const() {"value":256}
+  tg:bool = compare.eq(tag,wanted)
+  a:bool = compare.eq(width,k8)
+  b:bool = compare.eq(width,k32)
+  c:bool = compare.eq(width,k64)
+  ab:bool = bool.or(a,b)
+  wc:bool = bool.or(ab,c)
+  base:u64 = int.mul.wrap(width,scale)
+  max:u64 = call(base) {"function":"hex_max"}
+  bound:bool = compare.le(value,max)
+  tw:bool = bool.and(tg,wc)
+  ok:bool = bool.and(tw,bound)
+  branch ok render(value,selector) deny()
+block deny()
+  refused:u64 = const() {"value":0}
+  ret(refused)
+block render(rv:u64,rs:u64)
+  meta:u64 = const() {"value":32}
+  one:u64 = const() {"value":1}
+  count:u64 = call(rv) {"function":"decimal_count"}
+  ismeta:bool = compare.eq(rs,meta)
+  plus:u64 = int.add.wrap(count,one)
+  branch ismeta metaret(plus) digit(rv,rs,count)
+block metaret(m:u64)
+  ret(m)
+block digit(dv:u64,ds:u64,dc:u64)
+  valid:bool = compare.lt(ds,dc)
+  branch valid digitret(dv,dc,ds) deny()
+block digitret(v:u64,cnt:u64,ix:u64)
+  w:u64 = call(v,cnt,ix) {"function":"decimal_ascii"}
+  ret(w)
+end
