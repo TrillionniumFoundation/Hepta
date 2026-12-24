@@ -1,0 +1,100 @@
+[
+  {
+    "name": "low_32x33_product_fits_u64",
+    "query_sha256": "bbf6e43a14d8cee0d1bea63e742c4432fcf5b89fe69679620b94be126ded9397",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun hi () Int)\n(declare-fun lo () Int)\n(declare-fun discount () Int)\n(assert\n (>= hi 0))\n(assert\n (<= hi 1000000))\n(assert\n (>= lo 0))\n(assert\n (< lo 4294967296))\n(assert\n (let ((?x10 (+ (* hi 4294967296) lo)))\n (<= ?x10 4294967296000000)))\n(assert\n (>= discount 0))\n(assert\n (<= discount 4294967296))\n(assert\n (let ((?x21 (* lo discount)))\n(let (($x80 (>= ?x21 18446744073709551616)))\n(or (< ?x21 0) $x80))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 35883873
+  },
+  {
+    "name": "high_limb_product_fits_u64",
+    "query_sha256": "57e50109c11bff76c64157a51d4142d0d12b3193b1ff9b7b13536ebd7f300717",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun hi () Int)\n(declare-fun lo () Int)\n(declare-fun discount () Int)\n(assert\n (>= hi 0))\n(assert\n (<= hi 1000000))\n(assert\n (>= lo 0))\n(assert\n (< lo 4294967296))\n(assert\n (let ((?x10 (+ (* hi 4294967296) lo)))\n (<= ?x10 4294967296000000)))\n(assert\n (>= discount 0))\n(assert\n (<= discount 4294967296))\n(assert\n (let ((?x22 (* hi discount)))\n(let (($x83 (>= ?x22 18446744073709551616)))\n(or (< ?x22 0) $x83))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 7869430
+  },
+  {
+    "name": "exact_product_decomposition",
+    "query_sha256": "8b59f2f8fc1a87954af1c199c3aad40767963ac7d3929d706b2588a083a845b5",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun hi () Int)\n(declare-fun lo () Int)\n(declare-fun discount () Int)\n(assert\n (>= hi 0))\n(assert\n (<= hi 1000000))\n(assert\n (>= lo 0))\n(assert\n (< lo 4294967296))\n(assert\n (let ((?x10 (+ (* hi 4294967296) lo)))\n (<= ?x10 4294967296000000)))\n(assert\n (>= discount 0))\n(assert\n (<= discount 4294967296))\n(assert\n (let ((?x10 (+ (* hi 4294967296) lo)))\n(let ((?x37 (* ?x10 discount)))\n(and (distinct ?x37 (+ (* (* hi discount) 4294967296) (* lo discount))) true))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 391520
+  },
+  {
+    "name": "exact_quotient_remainder",
+    "query_sha256": "f88b92fffef648eb5cc3a6a81a4f6494e6c903a00bb5407fd6620a1275ae41bc",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun hi () Int)\n(declare-fun lo () Int)\n(declare-fun discount () Int)\n(assert\n (>= hi 0))\n(assert\n (<= hi 1000000))\n(assert\n (>= lo 0))\n(assert\n (< lo 4294967296))\n(assert\n (let ((?x10 (+ (* hi 4294967296) lo)))\n (<= ?x10 4294967296000000)))\n(assert\n (>= discount 0))\n(assert\n (<= discount 4294967296))\n(assert\n (let ((?x21 (* lo discount)))\n(let ((?x24 (mod ?x21 4294967296)))\n(let ((?x10 (+ (* hi 4294967296) lo)))\n(let ((?x37 (* ?x10 discount)))\n(let (($x90 (and (distinct ?x37 (+ (* (+ (* hi discount) (div ?x21 4294967296)) 4294967296) ?x24)) true)))\n(or $x90 (< ?x24 0) (>= ?x24 4294967296))))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 1154270
+  },
+  {
+    "name": "full_q32_quotient_matches_i128",
+    "query_sha256": "a9422eaf7a392777bd02128e4eabea8d8322ff620e68ff12539d508fbf488703",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun hi () Int)\n(declare-fun lo () Int)\n(declare-fun discount () Int)\n(assert\n (>= hi 0))\n(assert\n (<= hi 1000000))\n(assert\n (>= lo 0))\n(assert\n (< lo 4294967296))\n(assert\n (let ((?x10 (+ (* hi 4294967296) lo)))\n (<= ?x10 4294967296000000)))\n(assert\n (>= discount 0))\n(assert\n (<= discount 4294967296))\n(assert\n (let ((?x10 (+ (* hi 4294967296) lo)))\n(let ((?x37 (* ?x10 discount)))\n(let ((?x39 (mod ?x37 4294967296)))\n(let ((?x21 (* lo discount)))\n(let ((?x24 (mod ?x21 4294967296)))\n(or (and (distinct (+ (* hi discount) (div ?x21 4294967296)) (div ?x37 4294967296)) true) (and (distinct ?x24 ?x39) true))))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 1152677
+  },
+  {
+    "name": "rounded_magnitude_fits",
+    "query_sha256": "57433dd87beae14322e1ece067d060643c2af50dc7d9220aec800ca2a373ce7d",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun hi () Int)\n(declare-fun lo () Int)\n(declare-fun discount () Int)\n(assert\n (>= hi 0))\n(assert\n (<= hi 1000000))\n(assert\n (>= lo 0))\n(assert\n (< lo 4294967296))\n(assert\n (let ((?x10 (+ (* hi 4294967296) lo)))\n (<= ?x10 4294967296000000)))\n(assert\n (>= discount 0))\n(assert\n (<= discount 4294967296))\n(assert\n (let ((?x10 (+ (* hi 4294967296) lo)))\n(let (($x32 (= (mod (+ (* hi discount) (div (* lo discount) 4294967296)) 2) 1)))\n(let (($x33 (and (= (mod (* lo discount) 4294967296) 2147483648) $x32)))\n(let ((?x35 (ite (or (> (mod (* lo discount) 4294967296) 2147483648) $x33) 1 0)))\n(let ((?x21 (* lo discount)))\n(let ((?x23 (div ?x21 4294967296)))\n(let ((?x22 (* hi discount)))\n(let ((?x25 (+ ?x22 ?x23)))\n(let ((?x36 (+ ?x25 ?x35)))\n(or (< ?x36 0) (> ?x36 ?x10))))))))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 4290747
+  },
+  {
+    "name": "ties_even_exact_whole_product",
+    "query_sha256": "8e01388f0c4b4c6cd94c984778a2bfde2a8042a7ee26705f94a96cc7f95c4c48",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun hi () Int)\n(declare-fun lo () Int)\n(declare-fun discount () Int)\n(assert\n (>= hi 0))\n(assert\n (<= hi 1000000))\n(assert\n (>= lo 0))\n(assert\n (< lo 4294967296))\n(assert\n (let ((?x10 (+ (* hi 4294967296) lo)))\n (<= ?x10 4294967296000000)))\n(assert\n (>= discount 0))\n(assert\n (<= discount 4294967296))\n(assert\n (let (($x43 (= (mod (div (* (+ (* hi 4294967296) lo) discount) 4294967296) 2) 1)))\n(let (($x44 (and (= (mod (* (+ (* hi 4294967296) lo) discount) 4294967296) 2147483648) $x43)))\n(let (($x45 (or (> (mod (* (+ (* hi 4294967296) lo) discount) 4294967296) 2147483648) $x44)))\n(let ((?x10 (+ (* hi 4294967296) lo)))\n(let ((?x37 (* ?x10 discount)))\n(let ((?x38 (div ?x37 4294967296)))\n(let ((?x47 (+ ?x38 (ite $x45 1 0))))\n(let (($x32 (= (mod (+ (* hi discount) (div (* lo discount) 4294967296)) 2) 1)))\n(let ((?x21 (* lo discount)))\n(let ((?x24 (mod ?x21 4294967296)))\n(let (($x28 (= ?x24 2147483648)))\n(let (($x33 (and $x28 $x32)))\n(let ((?x35 (ite (or (> ?x24 2147483648) $x33) 1 0)))\n(let ((?x23 (div ?x21 4294967296)))\n(let ((?x22 (* hi discount)))\n(let ((?x25 (+ ?x22 ?x23)))\n(let ((?x36 (+ ?x25 ?x35)))\n(and (distinct ?x36 ?x47) true)))))))))))))))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 2341268
+  },
+  {
+    "name": "signed_reference_ties_even_exact",
+    "query_sha256": "19b314df7b495aa4f072176c5d2683aaf33383d35d348c677e41ab548fd60fa7",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun hi () Int)\n(declare-fun lo () Int)\n(declare-fun discount () Int)\n(declare-fun negative () Bool)\n(assert\n (>= hi 0))\n(assert\n (<= hi 1000000))\n(assert\n (>= lo 0))\n(assert\n (< lo 4294967296))\n(assert\n (let ((?x10 (+ (* hi 4294967296) lo)))\n (<= ?x10 4294967296000000)))\n(assert\n (>= discount 0))\n(assert\n (<= discount 4294967296))\n(assert\n (let ((?x10 (+ (* hi 4294967296) lo)))\n(let ((?x37 (* ?x10 discount)))\n(let ((?x53 (ite negative (- ?x37) ?x37)))\n(let (($x54 (< ?x53 0)))\n(let ((?x56 (ite $x54 (- ?x53) ?x53)))\n(let ((?x57 (div ?x56 4294967296)))\n(let (($x64 (or (> (mod ?x56 4294967296) 2147483648) (and (= (mod ?x56 4294967296) 2147483648) (= (mod ?x57 2) 1)))))\n(let ((?x66 (+ ?x57 (ite $x64 1 0))))\n(let ((?x68 (ite $x54 (- ?x66) ?x66)))\n(let (($x32 (= (mod (+ (* hi discount) (div (* lo discount) 4294967296)) 2) 1)))\n(let (($x33 (and (= (mod (* lo discount) 4294967296) 2147483648) $x32)))\n(let ((?x35 (ite (or (> (mod (* lo discount) 4294967296) 2147483648) $x33) 1 0)))\n(let ((?x21 (* lo discount)))\n(let ((?x23 (div ?x21 4294967296)))\n(let ((?x22 (* hi discount)))\n(let ((?x25 (+ ?x22 ?x23)))\n(let ((?x36 (+ ?x25 ?x35)))\n(let ((?x51 (ite negative (- ?x36) ?x36)))\n(and (distinct ?x51 ?x68) true))))))))))))))))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 32726364
+  },
+  {
+    "name": "signed_continuation_within_i64_and_utility_bound",
+    "query_sha256": "48b9c31cf1005646ca5e90b8fee80a42e780bcb46e78758b8dcaaada8e519fde",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun hi () Int)\n(declare-fun lo () Int)\n(declare-fun discount () Int)\n(declare-fun negative () Bool)\n(assert\n (>= hi 0))\n(assert\n (<= hi 1000000))\n(assert\n (>= lo 0))\n(assert\n (< lo 4294967296))\n(assert\n (let ((?x10 (+ (* hi 4294967296) lo)))\n (<= ?x10 4294967296000000)))\n(assert\n (>= discount 0))\n(assert\n (<= discount 4294967296))\n(assert\n (let (($x32 (= (mod (+ (* hi discount) (div (* lo discount) 4294967296)) 2) 1)))\n(let (($x33 (and (= (mod (* lo discount) 4294967296) 2147483648) $x32)))\n(let ((?x35 (ite (or (> (mod (* lo discount) 4294967296) 2147483648) $x33) 1 0)))\n(let ((?x21 (* lo discount)))\n(let ((?x23 (div ?x21 4294967296)))\n(let ((?x22 (* hi discount)))\n(let ((?x25 (+ ?x22 ?x23)))\n(let ((?x36 (+ ?x25 ?x35)))\n(let ((?x51 (ite negative (- ?x36) ?x36)))\n(or (< ?x51 (- 4294967296000000)) (> ?x51 4294967296000000) (< ?x51 (- 9223372036854775808)) (>= ?x51 9223372036854775808))))))))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 6501139
+  },
+  {
+    "name": "addition_no_signed_i64_wrap",
+    "query_sha256": "5485f5bcfbcd0b5a916bd0e225108abd510db42571edc86f5d1fbee47f7cd133",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun hi () Int)\n(declare-fun lo () Int)\n(declare-fun discount () Int)\n(declare-fun instant () Int)\n(declare-fun negative () Bool)\n(assert\n (>= hi 0))\n(assert\n (<= hi 1000000))\n(assert\n (>= lo 0))\n(assert\n (< lo 4294967296))\n(assert\n (let ((?x10 (+ (* hi 4294967296) lo)))\n (<= ?x10 4294967296000000)))\n(assert\n (>= discount 0))\n(assert\n (<= discount 4294967296))\n(assert\n (>= instant (- 4294967296000000)))\n(assert\n (<= instant 4294967296000000))\n(assert\n (let (($x32 (= (mod (+ (* hi discount) (div (* lo discount) 4294967296)) 2) 1)))\n(let (($x33 (and (= (mod (* lo discount) 4294967296) 2147483648) $x32)))\n(let ((?x35 (ite (or (> (mod (* lo discount) 4294967296) 2147483648) $x33) 1 0)))\n(let ((?x21 (* lo discount)))\n(let ((?x23 (div ?x21 4294967296)))\n(let ((?x22 (* hi discount)))\n(let ((?x25 (+ ?x22 ?x23)))\n(let ((?x36 (+ ?x25 ?x35)))\n(let ((?x51 (ite negative (- ?x36) ?x36)))\n(let ((?x69 (+ instant ?x51)))\n(or (< ?x69 (- 9223372036854775808)) (>= ?x69 9223372036854775808)))))))))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 1940134
+  },
+  {
+    "name": "clamp_exact_projection_flag",
+    "query_sha256": "53661f911917142fda3b464869773305d6167d378431a79261b091bb39c4b3d3",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun hi () Int)\n(declare-fun lo () Int)\n(declare-fun discount () Int)\n(declare-fun instant () Int)\n(declare-fun negative () Bool)\n(assert\n (>= hi 0))\n(assert\n (<= hi 1000000))\n(assert\n (>= lo 0))\n(assert\n (< lo 4294967296))\n(assert\n (let ((?x10 (+ (* hi 4294967296) lo)))\n (<= ?x10 4294967296000000)))\n(assert\n (>= discount 0))\n(assert\n (<= discount 4294967296))\n(assert\n (>= instant (- 4294967296000000)))\n(assert\n (<= instant 4294967296000000))\n(assert\n (let (($x32 (= (mod (+ (* hi discount) (div (* lo discount) 4294967296)) 2) 1)))\n(let (($x33 (and (= (mod (* lo discount) 4294967296) 2147483648) $x32)))\n(let ((?x35 (ite (or (> (mod (* lo discount) 4294967296) 2147483648) $x33) 1 0)))\n(let ((?x21 (* lo discount)))\n(let ((?x23 (div ?x21 4294967296)))\n(let ((?x22 (* hi discount)))\n(let ((?x25 (+ ?x22 ?x23)))\n(let ((?x36 (+ ?x25 ?x35)))\n(let ((?x51 (ite negative (- ?x36) ?x36)))\n(let ((?x69 (+ instant ?x51)))\n(let (($x71 (< ?x69 (- 4294967296000000))))\n(let ((?x74 (ite $x71 (- 4294967296000000) (ite (> ?x69 4294967296000000) 4294967296000000 ?x69))))\n(let (($x72 (> ?x69 4294967296000000)))\n(let (($x75 (or $x71 $x72)))\n(or (< ?x74 (- 4294967296000000)) (> ?x74 4294967296000000) (and (distinct $x75 (and (distinct ?x74 ?x69) true)) true)))))))))))))))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 3665675
+  },
+  {
+    "name": "input_event_words_in_exact_extent",
+    "query_sha256": "c11bb09fc8cbae5c4b50eb97f478cd9efb8947241f21c5c59c2ab6657938ddf8",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n () Int)\n(declare-fun i () Int)\n(assert\n (>= n 1))\n(assert\n (<= n 512))\n(assert\n (>= i 0))\n(assert\n (< i n))\n(assert\n (or (< (+ 16 (* 16 i)) 16) (> (+ (+ 16 (* 16 i)) 16) (+ 16 (* 16 n)))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 13767180
+  },
+  {
+    "name": "output_value_word_in_exact_extent",
+    "query_sha256": "df58e103199b0ea9946227912355ad9430b84b0d5d702b37e09cfc5ba15101a5",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n () Int)\n(declare-fun i () Int)\n(assert\n (>= n 1))\n(assert\n (<= n 512))\n(assert\n (>= i 0))\n(assert\n (<= i n))\n(assert\n (or (< (* 8 i) 0) (> (+ (* 8 i) 8) (* 8 (+ n 1)))))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 6526236
+  },
+  {
+    "name": "maximum_extent_within_abi",
+    "query_sha256": "b841361df9031ee39033769e62eee5fbb428f27d4474efaa4b36565932acfec2",
+    "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n () Int)\n(assert\n (>= n 1))\n(assert\n (<= n 512))\n(assert\n (or (> (+ 16 (* 16 n)) 16384) (> (* 8 (+ n 1)) 16384)))\n(check-sat)\n",
+    "solver": "unsat",
+    "wall_ns": 395707
+  }
+]
