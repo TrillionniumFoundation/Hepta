@@ -1,0 +1,122 @@
+diff --git a/hepta/hia_program.py b/hepta/hia_program.py
+--- a/hepta/hia_program.py
++++ b/hepta/hia_program.py
+@@ -390,6 +390,16 @@ def _decode(value):
+         raise HIAProgramRejected("invalid/deep UTF-8 JSON", "E_HIA_FORMAT") from exc
+ 
+ 
++def _scalar_entrypoints(document):
++    # A nominal aggregate erased into scalar slots is still not a scalar
++    # public signature. Generated protocol helpers are internal too.
++    if "exports" in document:
++        return frozenset(document["exports"])
++    return frozenset(fn["name"] for fn in document["functions"]
++                     if all(type(p["type"]) is str and p["type"] in SCALARS for p in fn["params"])
++                     and all(type(t) is str and t in SCALARS for t in fn["returns"]))
++
++
+ @dataclass(frozen=True, slots=True)
+ class VerifiedProgram:
+     """Immutable bytes, not an unforgeable receipt; consumers reverify them."""
+@@ -412,14 +422,7 @@ def input_sha256(self):
+ 
+     @property
+     def scalar_entrypoints(self):
+-        # A nominal aggregate erased into scalar slots is still not a scalar
+-        # public signature.  Generated protocol helpers are internal too.
+-        document = self.as_dict()
+-        if "exports" in document:
+-            return frozenset(document["exports"])
+-        return frozenset(fn["name"] for fn in document["functions"]
+-                         if all(type(p["type"]) is str and p["type"] in SCALARS for p in fn["params"])
+-                         and all(type(t) is str and t in SCALARS for t in fn["returns"]))
++        return _scalar_entrypoints(self.as_dict())
+ 
+     @property
+     def normalization_report(self):
+diff --git a/hepta/hia_program_runtime.py b/hepta/hia_program_runtime.py
+--- a/hepta/hia_program_runtime.py
++++ b/hepta/hia_program_runtime.py
+@@ -10,7 +10,7 @@
+ from dataclasses import dataclass
+ 
+ from .hia_program import (HIAProgramRejected, OWNERS, RESOURCES, SCALARS, WIDTHS,
+-                          integer_range, scalar_value_valid, verify_program)
++                          integer_range, scalar_value_valid, verify_program, _scalar_entrypoints)
+ from .hia_bounded_memory import fill_bytes, move_bytes
+ from .hia_schema import supports_feature
+ from .hia_opcodes import ExecutionObservationRejected, WORD_LOADS, WORD_STORES, validate_execution_observation
+@@ -94,9 +94,12 @@ def _checked(value, typ):
+ 
+ 
+ class _Machine:
+-    def __init__(self, program, max_steps, max_heap_bytes, allocation_fail_at, max_call_depth):
++    def __init__(self, program, max_steps, max_heap_bytes, allocation_fail_at, max_call_depth,
++                 *, _document=None):
+         self.program = program
+-        document = program.as_dict()
++        # A public invocation passes its private decode of the freshly verified
++        # bytes. Internal callers retain their existing fresh decode.
++        document = program.as_dict() if _document is None else _document
+         self.functions = {f["name"]: f for f in document["functions"]}
+         self.recursive_chain = supports_feature(document["schema"], "recursive_chain")
+         self.max_steps, self.max_heap_bytes = max_steps, max_heap_bytes
+@@ -566,7 +569,11 @@ def execute_program(program, function, arguments, *, max_steps=1_000_000,
+     # could substitute an untyped value, change arity or alter an allocation
+     # extent. Admitted scalar values themselves are immutable built-ins.
+     arguments = tuple(arguments)
+-    if function not in checked.scalar_entrypoints:
++    # This detached document belongs only to this freshly verified invocation.
++    # Use the same decode for public-entry admission and VM initialization;
++    # do not cache authority or a mutable document across invocations.
++    document = checked.as_dict()
++    if function not in _scalar_entrypoints(document):
+         raise HIAProgramRejected("nominal/internal signatures are not public scalar entries", "E_HIA_INPUT")
+     budget = None
+     if bounded_resource_limits is not None:
+@@ -582,7 +589,8 @@ def execute_program(program, function, arguments, *, max_steps=1_000_000,
+         max_steps = min(max_steps, budget["limits"]["max_vm_ticks"])
+         max_heap_bytes = min(max_heap_bytes, budget["limits"]["max_live_heap_bytes"])
+         max_call_depth = min(max_call_depth, budget["limits"]["max_call_depth"])
+-    machine = _Machine(checked, max_steps, max_heap_bytes, allocation_fail_at, max_call_depth)
++    machine = _Machine(checked, max_steps, max_heap_bytes, allocation_fail_at, max_call_depth,
++                       _document=document)
+ 
+     def report(status, values=None, error=None):
+         observed = machine.report(function, status, values, error)
+diff --git a/tests/test_hia_program.py b/tests/test_hia_program.py
+--- a/tests/test_hia_program.py
++++ b/tests/test_hia_program.py
+@@ -305,6 +305,32 @@ def test_suspended_parent_cannot_be_accessed_or_ended_first(self):
+ 
+ 
+ class CanonicalInputAndCFGTests(unittest.TestCase):
++    def test_each_public_invocation_rechecks_and_decodes_its_own_document(self):
++        from unittest.mock import patch
++        from hepta import hia_program_runtime as runtime
++        checked = verify_program(arithmetic())
++        original_decode = VerifiedProgram.as_dict
++        documents = []
++
++        def capture(program):
++            data = original_decode(program)
++            documents.append(data)
++            return data
++
++        with patch.object(VerifiedProgram, "as_dict", capture), \
++                patch.object(runtime, 'verify_program', wraps=verify_program) as verifier:
++            for args, expected in (([8, 3], 11), ([2, 9], 11)):
++                self.assertEqual(execute_program(checked, "calculate", args)["result"], expected)
++            self.assertEqual(verifier.call_count, 2)
++            self.assertEqual(len(documents), 2)
++            self.assertIsNot(documents[0], documents[1])
++            documents[0]["functions"][0]["blocks"][0]["term"] = ret("absent")
++            with self.assertRaises(HIAProgramRejected) as caught:
++                execute_program(checked, "absent", [8, 3])
++            self.assertEqual(caught.exception.code, "E_HIA_INPUT")
++            self.assertEqual(verifier.call_count, 3)
++            self.assertEqual(len(documents), 3)
++
+     def test_each_execution_rechecks_public_receipt_after_caller_replacement(self):
+         raw = verify_program(arithmetic()).canonical_bytes
+         forged = VerifiedProgram(raw)
