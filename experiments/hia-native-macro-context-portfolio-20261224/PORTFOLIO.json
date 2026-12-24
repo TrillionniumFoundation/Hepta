@@ -1,0 +1,322 @@
+{
+  "actual_correctness_calls": 7639040,
+  "actual_group_samples": 300,
+  "actual_independent_oracle_rows": 1527808,
+  "actual_native_dp_queries": {
+    "advance": 15765,
+    "better": 13352
+  },
+  "actual_timed_calls": 916684800,
+  "baseline": [
+    {
+      "arm": 0,
+      "holdout_cost_ps": 991739,
+      "model_bytes": 2622,
+      "train_cost_ps": 1014116
+    },
+    {
+      "arm": 1,
+      "holdout_cost_ps": 981556,
+      "model_bytes": 1768,
+      "train_cost_ps": 1008046
+    },
+    {
+      "arm": 2,
+      "holdout_cost_ps": 990574,
+      "model_bytes": 1768,
+      "train_cost_ps": 998464
+    },
+    {
+      "arm": 3,
+      "holdout_cost_ps": 981726,
+      "model_bytes": 2339,
+      "train_cost_ps": 1005311
+    },
+    {
+      "arm": 4,
+      "holdout_cost_ps": 973370,
+      "model_bytes": 1323,
+      "train_cost_ps": 1005921
+    }
+  ],
+  "exact_holdout_group_cost_ps": [
+    [
+      350888,
+      349183,
+      350474,
+      339890,
+      337028
+    ],
+    [
+      143241,
+      143778,
+      146161,
+      142047,
+      143672
+    ],
+    [
+      170854,
+      165907,
+      169634,
+      170457,
+      168003
+    ],
+    [
+      71031,
+      70622,
+      70653,
+      72278,
+      71343
+    ],
+    [
+      68938,
+      69150,
+      68683,
+      70079,
+      68290
+    ],
+    [
+      186787,
+      182916,
+      184969,
+      186975,
+      185034
+    ]
+  ],
+  "exact_train_group_cost_ps": [
+    [
+      359627,
+      361911,
+      359026,
+      351877,
+      358430
+    ],
+    [
+      146908,
+      146709,
+      146917,
+      151238,
+      148700
+    ],
+    [
+      174657,
+      170942,
+      165102,
+      174692,
+      171479
+    ],
+    [
+      72343,
+      72071,
+      70196,
+      72034,
+      72465
+    ],
+    [
+      70992,
+      69460,
+      69544,
+      70705,
+      68675
+    ],
+    [
+      189589,
+      186953,
+      187679,
+      184765,
+      186172
+    ]
+  ],
+  "explicit_conservative_group_code_bytes": [
+    [
+      904,
+      644,
+      644,
+      806,
+      487
+    ],
+    [
+      552,
+      536,
+      536,
+      468,
+      408
+    ],
+    [
+      383,
+      132,
+      132,
+      351,
+      81
+    ],
+    [
+      157,
+      93,
+      93,
+      133,
+      53
+    ],
+    [
+      177,
+      125,
+      125,
+      156,
+      92
+    ],
+    [
+      449,
+      238,
+      238,
+      425,
+      202
+    ]
+  ],
+  "field_packing_unsat_sha256": "dba8940fcba316e593779e407812f592bbbc2f8245630d21f1ed5eb91868d647",
+  "groups_counts": [
+    131,
+    54,
+    65,
+    27,
+    26,
+    70
+  ],
+  "independent_exhaustive_configurations_per_budget": 15625,
+  "native_core_sha256": "12c63dc131a185303d2ade30b8407ba8cd0da65f29b9b109a4b039be41b9d6cc",
+  "native_object_sha256": "af69ff917097709c33dc178d7b61cbb6a97026087a69e0dfe196273fa70c205f",
+  "schema": "hepta.audit.native-contextual-model-portfolio.v1",
+  "scope": "finite contextual macro utility proxy minimize measured integer training CPU cost subject to conservative summed per-group code-byte model; train 0\u20134, holdout 5\u20139 held out, not physical hard CPU guarantees, NDU theory or universally optimal compiler",
+  "solutions": [
+    {
+      "budget": 1300,
+      "stage_counts": [
+        4,
+        10,
+        17,
+        37,
+        39,
+        0
+      ],
+      "status": "INFEASIBLE_MODEL"
+    },
+    {
+      "budget": 1323,
+      "chosen_arms": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "feasible_configurations": 1,
+      "holdout_cost_ps": 973370,
+      "modeled_bytes": 1323,
+      "stage_counts": [
+        4,
+        11,
+        19,
+        41,
+        50,
+        1
+      ],
+      "status": "FINITE_EXACT_MODEL_OPTIMUM",
+      "train_cost_ps": 1005921
+    },
+    {
+      "budget": 1500,
+      "chosen_arms": [
+        4,
+        4,
+        2,
+        2,
+        4,
+        4
+      ],
+      "feasible_configurations": 226,
+      "holdout_cost_ps": 974311,
+      "modeled_bytes": 1414,
+      "stage_counts": [
+        4,
+        16,
+        38,
+        100,
+        159,
+        55
+      ],
+      "status": "FINITE_EXACT_MODEL_OPTIMUM",
+      "train_cost_ps": 997275
+    },
+    {
+      "budget": 1800,
+      "chosen_arms": [
+        3,
+        4,
+        2,
+        2,
+        4,
+        4
+      ],
+      "feasible_configurations": 3984,
+      "holdout_cost_ps": 977173,
+      "modeled_bytes": 1733,
+      "stage_counts": [
+        4,
+        16,
+        60,
+        205,
+        404,
+        328
+      ],
+      "status": "FINITE_EXACT_MODEL_OPTIMUM",
+      "train_cost_ps": 990722
+    },
+    {
+      "budget": 2100,
+      "chosen_arms": [
+        3,
+        1,
+        2,
+        2,
+        4,
+        3
+      ],
+      "feasible_configurations": 11228,
+      "holdout_cost_ps": 979220,
+      "modeled_bytes": 2084,
+      "stage_counts": [
+        4,
+        16,
+        63,
+        243,
+        620,
+        628
+      ],
+      "status": "FINITE_EXACT_MODEL_OPTIMUM",
+      "train_cost_ps": 987324
+    },
+    {
+      "budget": 2622,
+      "chosen_arms": [
+        3,
+        1,
+        2,
+        2,
+        4,
+        3
+      ],
+      "feasible_configurations": 15625,
+      "holdout_cost_ps": 979220,
+      "modeled_bytes": 2084,
+      "stage_counts": [
+        4,
+        16,
+        63,
+        243,
+        637,
+        1047
+      ],
+      "status": "FINITE_EXACT_MODEL_OPTIMUM",
+      "train_cost_ps": 987324
+    }
+  ]
+}

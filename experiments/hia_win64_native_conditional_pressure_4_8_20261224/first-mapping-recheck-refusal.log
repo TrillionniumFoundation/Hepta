@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/686d2b155c4e/hia-win64-cond48-native/verify.py", line 145, in <module>
+    for fd,dll,fs,raw,mapped in live:assert verify_loaded_symbols(fd,fs)==mapped and os.pread(fd,len(raw)+1,0)==raw
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/686d2b155c4e/hia-root-1747-convergence/hepta/native_mapping_identity.py", line 84, in verify_loaded_symbols
+    reject("native entry maps a different file object; retained loader mapping refused")
+  File "/workspace/scratch/686d2b155c4e/hia-root-1747-convergence/hepta/native_mapping_identity.py", line 32, in reject
+    raise NativeMappingRejected("E_NATIVE_MAPPING: " + reason)
+hepta.native_mapping_identity.NativeMappingRejected: E_NATIVE_MAPPING: native entry maps a different file object; retained loader mapping refused
