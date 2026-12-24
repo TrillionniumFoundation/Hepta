@@ -6,14 +6,32 @@ import json
 
 
 def _source_name(value):
+    import os
+    selector = "HEPTA_HIA_SOURCE_MAP_IDENTITY_MANIFEST"
+    if selector in os.environ:
+        from .hia_source_map_identity_native import validate_name
+        return validate_name(value, os.environ[selector])
+    return _source_name_reference(value)
+
+
+def _source_name_reference(value):
     if type(value) is not str or not value or len(value) > 4096 or any(ord(c) < 32 for c in value):
         raise ValueError("source_name must be a nonempty bounded display name without controls")
     return value
 
 
 def source_map_document(raw, source_name, core_sha256, locations):
+    import os
+    selector = "HEPTA_HIA_SOURCE_MAP_IDENTITY_MANIFEST"
+    if selector in os.environ:
+        from .hia_source_map_identity_native import source_map_selected
+        return source_map_selected(raw, source_name, core_sha256, locations, os.environ[selector])
+    return _source_map_document_reference(raw, source_name, core_sha256, locations)
+
+
+def _source_map_document_reference(raw, source_name, core_sha256, locations):
     return {"schema": "hepta.hia.assembly-source-map.v1",
-        "source_name": _source_name(source_name),
+        "source_name": _source_name_reference(source_name),
         "source_sha256": sha256(raw).hexdigest(), "source_bytes": len(raw),
         "core_sha256": core_sha256,
         "columns": "one-based Unicode code points; exclusive end",
