@@ -5,10 +5,13 @@ failure accounting and action/result binding, never native performance or
 successful execution of the actual Rust worker.
 """
 from copy import deepcopy
+import json
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
-from experiments.hia_ndu_feedback_20261106.workload import NativeCache
+from experiments.hia_ndu_feedback_20261106.workload import NativeCache, calibrate
 from hepta.hia_ndu_dynamic import DynamicError
 
 
@@ -373,6 +376,224 @@ class FeedbackWorkloadBoundaryTests(unittest.TestCase):
         self.assertEqual(sum(part["wire_ns"] for part in row["commands"]), 34)
         self.assertGreater(row["workload_wall_ns"], 0)
         self.assertEqual(row["status"], "success")
+
+
+class FeedbackCalibrationBoundaryTests(unittest.TestCase):
+    """Actual calibration with a clocked transport double, never native timings."""
+
+    def run_calibration(self, fixture, configure=None, *, seeds=(19,), samples=2):
+        class ClockedTransport(ScriptedTransport):
+            def __init__(self, *args, **kwargs):
+                fixture["clock_ns"] += 101
+                super().__init__(*args, **kwargs)
+
+            def ask(self, command):
+                fixture["clock_ns"] += 17
+                return super().ask(command)
+
+            def close(self):
+                fixture["clock_ns"] += 109
+                return super().close()
+
+        def factory(*args, **kwargs):
+            transport = ClockedTransport(*args, **kwargs)
+            index = len(fixture["transports"])
+            fixture["transports"].append(transport)
+            if configure is not None:
+                configure(transport, index)
+            return transport
+
+        with tempfile.TemporaryDirectory() as directory:
+            with patch("experiments.hia_ndu_feedback_20261106.workload.JsonProcess",
+                       side_effect=factory), patch(
+                           "experiments.hia_ndu_feedback_20261106.workload.time.monotonic_ns",
+                           side_effect=lambda: fixture["clock_ns"]):
+                return calibrate("test-binary", "test-manifest", Path(directory) / "calibration",
+                                 dimensions=[2], seeds=list(seeds), samples=samples, repeats=4)
+
+    def assert_failure_receipt(self, error, fixture):
+        receipt = error.calibration_failure_receipt
+        self.assertEqual(receipt["schema"], "hepta.hia.ndu.feedback-calibration-failure.v1")
+        self.assertEqual(receipt["status"], "failed")
+        self.assertEqual(receipt["wall_ns"], fixture["clock_ns"],
+                         "Initialization, failed work and cleanup must share one outer clock")
+        self.assertGreater(receipt["wall_ns"], 0)
+        self.assertFalse(receipt["future_measurement_access"])
+        self.assertEqual(receipt["authority"], "DENY_ALL")
+        self.assertFalse(receipt["production_activation"])
+        self.assertEqual(json.loads(json.dumps(receipt, allow_nan=False)), receipt)
+        return receipt
+
+    def test_success_keeps_original_return_shape_forecasts_and_complete_outer_wall(self):
+        fixture = {"clock_ns": 0, "transports": []}
+        result = self.run_calibration(fixture)
+        self.assertEqual(set(result), {
+            "models", "rows", "wall_ns", "training_dimensions", "training_seeds",
+            "repeats", "future_measurement_access", "forecast_scope", "cost_unit"})
+        self.assertEqual(result["models"], {"2": {
+            "direct_ns": 17, "packed_ns": 17, "prepare_ns": 17, "retire_ns": 17,
+            "samples": {"direct": [17, 17], "packed": [17, 17],
+                        "prepare": [17], "retire": [17]}}})
+        self.assertEqual([r["row"]["selected_resident"] for r in result["rows"]],
+                         [-1, 0, 0, -1])
+        self.assertTrue(all(r["row"]["status"] == "success" for r in result["rows"]))
+        self.assertEqual(result["wall_ns"], fixture["clock_ns"])
+        self.assertFalse(result["future_measurement_access"])
+        self.assertEqual(fixture["transports"][0].close_calls, 1)
+
+    def test_failed_first_or_later_worker_retains_completed_rows_and_failed_attempt(self):
+        for failed_index in (0, 1):
+            with self.subTest(failed_index=failed_index):
+                fixture = {"clock_ns": 0, "transports": []}
+
+                def configure(transport, index):
+                    if index == failed_index:
+                        transport.fail_command = "prepare"
+
+                with self.assertRaisesRegex(DynamicError, "failure at prepare") as caught:
+                    self.run_calibration(fixture, configure, seeds=(19, 23, 29))
+                receipt = self.assert_failure_receipt(caught.exception, fixture)
+                self.assertEqual(receipt["failure_phase"], "execute")
+                self.assertEqual(len(receipt["rows"]), failed_index * 4 + 1)
+                self.assertTrue(all(row["row"]["status"] == "success"
+                                    for row in receipt["rows"]))
+                attempts = receipt["worker_attempts"]
+                self.assertEqual(len(attempts), failed_index + 1)
+                self.assertEqual(len(fixture["transports"]), failed_index + 1,
+                                 "Failure must not retry or start the next worker")
+                self.assertTrue(all(t.close_calls == 1 for t in fixture["transports"]))
+                self.assertTrue(all(a["status"] == "completed" and len(a["rows"]) == 4
+                                    for a in attempts[:-1]))
+                failed = attempts[-1]
+                self.assertEqual(failed["status"], "failed")
+                self.assertEqual([row["status"] for row in failed["rows"]],
+                                 ["success", "failed"])
+                self.assertEqual(failed["rows"][-1]["pending_command"]["command"], "prepare")
+                self.assertEqual(failed["pending_request"]["sample"], 0)
+                self.assertEqual(failed["pending_request"]["desired"], 0)
+                self.assertEqual(failed["pending_request"]["target"], 0)
+                self.assertEqual(failed["pending_request"]["expected_state_digest"],
+                                 failed["rows"][-1]["before_digest"])
+                self.assertEqual(failed["error"][0]["type"], "DynamicError")
+                self.assertIsNone(failed["cleanup_error"])
+                self.assertIsNone(failed["close_receipt"]["error"])
+                self.assertGreater(failed["startup_ns"], 0)
+                self.assertGreater(failed["close_receipt"]["close_ns"], 0)
+                self.assertEqual(sum(a["wall_ns"] for a in attempts), receipt["wall_ns"])
+                nested = sum(a["startup_ns"] + a["close_receipt"]["close_ns"]
+                             + sum(row["workload_wall_ns"] for row in a["rows"])
+                             for a in attempts)
+                self.assertGreater(nested, 0)
+                self.assertNotEqual(receipt["wall_ns"], fixture["clock_ns"] + nested,
+                                    "Nested component times must not inflate the total cost")
+
+    def test_cleanup_failure_retains_all_completed_rows_and_is_not_retried(self):
+        fixture = {"clock_ns": 0, "transports": []}
+        cleanup = RuntimeError("calibration cleanup failed")
+
+        def configure(transport, index):
+            transport.close_error = cleanup
+
+        with self.assertRaisesRegex(RuntimeError, "calibration cleanup failed") as caught:
+            self.run_calibration(fixture, configure, seeds=(19, 23))
+        self.assertIs(caught.exception, cleanup)
+        receipt = self.assert_failure_receipt(caught.exception, fixture)
+        self.assertEqual(receipt["failure_phase"], "cleanup")
+        self.assertEqual(len(receipt["rows"]), 4)
+        attempt, = receipt["worker_attempts"]
+        self.assertEqual(attempt["status"], "failed")
+        self.assertEqual(len(attempt["rows"]), 4)
+        self.assertIsNone(attempt["pending_request"])
+        self.assertIsNone(attempt["error"])
+        self.assertEqual(attempt["cleanup_error"][0]["type"], "RuntimeError")
+        self.assertIn("calibration cleanup failed", attempt["close_receipt"]["error"])
+        self.assertEqual(len(fixture["transports"]), 1)
+        self.assertEqual(fixture["transports"][0].close_calls, 1)
+
+    def test_execute_and_cleanup_failure_preserve_the_original_baseexception(self):
+        for exception_type in (DynamicError, KeyboardInterrupt):
+            with self.subTest(exception_type=exception_type.__name__):
+                fixture = {"clock_ns": 0, "transports": []}
+                primary = exception_type("calibration execution failed")
+                cleanup = RuntimeError("calibration cleanup also failed")
+
+                def configure(transport, index):
+                    transport.close_error = cleanup
+
+                    def transform(command, response):
+                        if command["command"] == "run":
+                            raise primary
+                        return response
+
+                    transport.transform = transform
+
+                with self.assertRaises(exception_type) as caught:
+                    self.run_calibration(fixture, configure)
+                self.assertIs(caught.exception, primary)
+                receipt = self.assert_failure_receipt(caught.exception, fixture)
+                self.assertEqual(receipt["failure_phase"], "execute")
+                self.assertEqual(receipt["error_chain"][0]["type"], exception_type.__name__)
+                self.assertEqual(receipt["rows"], [])
+                attempt, = receipt["worker_attempts"]
+                self.assertEqual(attempt["error"][0]["message"], "calibration execution failed")
+                self.assertEqual(attempt["cleanup_error"][0]["message"],
+                                 "calibration cleanup also failed")
+                self.assertEqual(attempt["rows"][0]["status"], "failed")
+                self.assertEqual(attempt["rows"][0]["pending_command"]["command"], "run")
+                self.assertIn("calibration cleanup also failed", attempt["close_receipt"]["error"])
+                self.assertEqual(fixture["transports"][0].close_calls, 1)
+
+    def test_constructor_failures_keep_observed_exception_chain_and_unknown_breakdown(self):
+        for fault in ("factory", "init", "init-and-close"):
+            with self.subTest(fault=fault):
+                fixture = {"clock_ns": 0, "transports": []}
+                constructor = RuntimeError("transport construction failed")
+                cleanup = RuntimeError("constructor cleanup failed")
+
+                def configure(transport, index):
+                    if fault == "factory":
+                        raise constructor
+                    transport.fail_command = "init"
+                    if fault == "init-and-close":
+                        transport.close_error = cleanup
+
+                expected = DynamicError if fault == "init" else RuntimeError
+                with self.assertRaises(expected) as caught:
+                    self.run_calibration(fixture, configure, seeds=(19, 23))
+                receipt = self.assert_failure_receipt(caught.exception, fixture)
+                self.assertEqual(receipt["failure_phase"], "worker-construction")
+                self.assertEqual(receipt["rows"], [])
+                attempt, = receipt["worker_attempts"]
+                self.assertEqual(attempt["status"], "failed")
+                self.assertEqual(attempt["rows"], [])
+                self.assertIsNone(attempt["startup_ns"])
+                self.assertIsNone(attempt["close_receipt"])
+                self.assertIsNone(attempt["pending_request"])
+                self.assertIsNone(attempt["cleanup_error"],
+                                  "The caller did not receive a worker or observe a separate close")
+                self.assertEqual(len(fixture["transports"]), 1)
+                self.assertEqual(fixture["transports"][0].close_calls, int(fault != "factory"))
+                self.assertEqual(attempt["error"], receipt["error_chain"])
+                if fault == "factory":
+                    self.assertIs(caught.exception, constructor)
+                elif fault == "init-and-close":
+                    self.assertIs(caught.exception, cleanup)
+                    self.assertEqual([e["type"] for e in receipt["error_chain"]],
+                                     ["RuntimeError", "DynamicError"])
+                    self.assertIn("failure at init", receipt["error_chain"][1]["message"])
+
+    def test_output_creation_failure_keeps_failure_receipt_without_starting_a_worker(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch("experiments.hia_ndu_feedback_20261106.workload.NativeCache") as worker:
+                with self.assertRaises(FileExistsError) as caught:
+                    calibrate("test-binary", "test-manifest", directory,
+                              dimensions=[2], seeds=[19], samples=2, repeats=4)
+        worker.assert_not_called()
+        receipt = caught.exception.calibration_failure_receipt
+        self.assertEqual(receipt["failure_phase"], "output")
+        self.assertEqual(receipt["worker_attempts"], [])
+        self.assertEqual(receipt["rows"], [])
+        self.assertGreater(receipt["wall_ns"], 0)
 
 
 if __name__ == "__main__":

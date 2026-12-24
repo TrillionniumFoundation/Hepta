@@ -179,33 +179,92 @@ class NativeCache:
 
 def calibrate(binary, manifest, output, *, dimensions, seeds, samples=5, repeats=4):
     """Only training inputs are measured; retain every warmup and observation."""
-    import statistics
-    output = Path(output)
-    output.mkdir(parents=True, exist_ok=False)
     began = time.monotonic_ns()
-    rows, models = [], {}
-    for n in dimensions:
-        buckets = {key: [] for key in ("direct", "packed", "prepare", "retire")}
-        for seed in seeds:
-            worker = NativeCache(binary, manifest, output / f"train-n{n}-s{seed}.jsonl", n=n, seed=seed)
-            try:
-                for sample in range(samples):
-                    # Alternate order; every load and retirement is paid and retained.
-                    for desired in ((0, -1) if sample % 2 else (-1, 0)):
-                        row = worker.execute(desired, 0, repeats=repeats,
-                                             vector_seed=(seed + sample * 17) & 0xffffffff,
-                                             expected_state_digest=worker.state_digest)
-                        rows.append({"n": n, "seed": seed, "sample": sample, "row": row})
-                        for part in row["commands"]:
-                            command = part["command"]["command"]
-                            key = part["command"]["dispatch"] if command == "run" else command
-                            buckets[key].append(part["wire_ns"])
-            finally:
-                worker.close()
-        # Costs are forecasts of command roundtrip latency, never future measurements.
-        models[str(n)] = {key + "_ns": round(statistics.median(values))
-                          for key, values in buckets.items()}
-        models[str(n)]["samples"] = {key: values for key, values in buckets.items()}
+    rows, models, attempts = [], {}, []
+    phase = "output"
+
+    def error_chain(error):
+        chain, seen = [], set()
+        while error is not None and id(error) not in seen:
+            seen.add(id(error))
+            chain.append({"type": type(error).__name__, "message": str(error)})
+            error = error.__cause__ or error.__context__
+        return chain
+
+    try:
+        import statistics
+        output = Path(output)
+        output.mkdir(parents=True, exist_ok=False)
+        for n in dimensions:
+            buckets = {key: [] for key in ("direct", "packed", "prepare", "retire")}
+            for seed in seeds:
+                attempt_began = time.monotonic_ns()
+                attempt = {"n": n, "seed": seed, "status": "started",
+                           "log_path": str(output / f"train-n{n}-s{seed}.jsonl"),
+                           "startup_ns": None, "pending_request": None, "rows": [],
+                           "close_receipt": None, "error": None, "cleanup_error": None,
+                           "wall_ns": None}
+                attempts.append(attempt)
+                worker, primary_error = None, None
+                try:
+                    phase = "worker-construction"
+                    worker = NativeCache(binary, manifest, output / f"train-n{n}-s{seed}.jsonl", n=n, seed=seed)
+                    attempt["startup_ns"] = worker.startup_ns
+                    for sample in range(samples):
+                        # Alternate order; every load and retirement is paid and retained.
+                        for desired in ((0, -1) if sample % 2 else (-1, 0)):
+                            phase = "execute"
+                            request = {"desired": desired, "target": 0, "repeats": repeats,
+                                       "vector_seed": (seed + sample * 17) & 0xffffffff,
+                                       "expected_state_digest": worker.state_digest}
+                            attempt["pending_request"] = {"sample": sample, **request}
+                            row = worker.execute(**request)
+                            phase = "retain-observation"
+                            rows.append({"n": n, "seed": seed, "sample": sample, "row": row})
+                            for part in row["commands"]:
+                                command = part["command"]["command"]
+                                key = part["command"]["dispatch"] if command == "run" else command
+                                buckets[key].append(part["wire_ns"])
+                            attempt["pending_request"] = None
+                except BaseException as error:
+                    primary_error = error
+                    attempt["error"] = error_chain(error)
+                    raise
+                finally:
+                    try:
+                        if worker is not None:
+                            try:
+                                worker.close()
+                            except BaseException as error:
+                                attempt["cleanup_error"] = error_chain(error)
+                                if primary_error is None:
+                                    phase = "cleanup"
+                                    raise
+                            finally:
+                                attempt["rows"] = list(worker.rows)
+                                attempt["close_receipt"] = worker.close_receipt
+                    finally:
+                        attempt["wall_ns"] = time.monotonic_ns() - attempt_began
+                        attempt["status"] = ("failed" if primary_error is not None
+                                             or attempt["cleanup_error"] is not None else "completed")
+            # Costs are forecasts of command roundtrip latency, never future measurements.
+            phase = "forecast"
+            models[str(n)] = {key + "_ns": round(statistics.median(values))
+                              for key, values in buckets.items()}
+            models[str(n)]["samples"] = {key: values for key, values in buckets.items()}
+    except BaseException as error:
+        # Failed work is evidence, not a usable forecast. Keep the same exception;
+        # a cleanup failure must not replace an earlier execution failure.
+        error.calibration_failure_receipt = {
+            "schema": "hepta.hia.ndu.feedback-calibration-failure.v1", "status": "failed",
+            "failure_phase": phase, "error_chain": error_chain(error),
+            "models": models, "rows": rows, "worker_attempts": attempts,
+            "wall_ns": time.monotonic_ns() - began,
+            "training_dimensions": dimensions, "training_seeds": seeds,
+            "samples": samples, "repeats": repeats, "future_measurement_access": False,
+            "cost_scope": "wall_ns includes initialization, attempted work and cleanup; attempt, startup, command and close times are nested diagnostics, not additional costs",
+            "authority": "DENY_ALL", "production_activation": False}
+        raise
     return {"models": models, "rows": rows, "wall_ns": time.monotonic_ns() - began,
             "training_dimensions": dimensions, "training_seeds": seeds,
             "repeats": repeats, "future_measurement_access": False,

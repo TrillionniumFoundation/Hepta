@@ -259,6 +259,195 @@ class CampaignIntegrityTests(unittest.TestCase):
         with self.assertRaisesRegex(CampaignRejected, 'execution order'):
             verify_campaign(self.root)
 
+class MacroProviderSettlementTests(unittest.TestCase):
+    """Observer failures remain charged; these authored controls launch no process."""
+
+    def fixture(self, root):
+        import sys
+        from tools import hia_macro_codex_provider as module
+        provider = module.CodexMacroProvider(
+            str(Path(sys.executable).absolute()), "authored-no-process-model")
+        task = {"id": "authored-task", "specification": {"fixture": True}, "baseline": {}}
+        state = {"ledger": [], "budget": {"wall_ns": 1000, "model_tokens": 100}}
+        return module, provider, Evidence(root / "evidence"), task, state
+
+    def transport(self, dispatched, *, stdout=None, status="exited", returncode=0,
+                  wall_ns=1, error=None):
+        from hashlib import sha256
+        from tests.test_hia_macro_codex_provider import stream
+        stdout = stream() if stdout is None else stdout
+        def observe(argv, cwd, output, **options):
+            dispatched.append(list(argv))
+            output = Path(output)
+            output.mkdir()
+            raw = {"stdin.raw": options["input_bytes"], "stdout.raw": stdout, "stderr.raw": b""}
+            for name, data in raw.items():
+                (output / name).write_bytes(data)
+            if error is not None:
+                raise error
+            return {"argv": argv, "cwd": str(cwd), "status": status, "returncode": returncode,
+                "cleanup_confirmed": True, "leader_reaped": True, "streams_complete": True,
+                "wall_ns": wall_ns, "files": {name: {
+                    "bytes": len(data), "sha256": sha256(data).hexdigest()} for name, data in raw.items()}}
+        return observe
+
+    def description(self, provider):
+        return {"cli_identity": provider.cli_identity, "invocation_path": str(provider.binary),
+            "requested_model": provider.model, "reasoning_effort": provider.reasoning_effort,
+            "registered_startup_warnings": provider.warnings}
+
+    def test_post_dispatch_observation_failure_freezes_next_cell_and_keeps_unknown_cost(self):
+        from hepta.hia_agent_macro_policy import ledger_totals
+        from tests.test_hia_macro_codex_provider import stream
+        from tools import qualify_hia_macro_campaign as campaign
+        for phase in ("transport", "read", "save", "parse", "identity"):
+            with self.subTest(phase=phase), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                module, provider, evidence, task, state = self.fixture(root)
+                original_read, original_identity = campaign._read_regular, module.identity
+                dispatched = []
+                failure = RuntimeError("authored unsettled " + phase + " observation")
+                def read(path, *args, **kwargs):
+                    if dispatched and phase == "read" and Path(path).name == "stdout.raw":
+                        raise failure
+                    return original_read(path, *args, **kwargs)
+                def identity(path):
+                    if dispatched and phase == "identity":
+                        raise failure
+                    return original_identity(path)
+                ticks = iter((100, 120, 180))
+                journal = Journal(evidence, "ordinary", "authored-task",
+                    {"wall_ns": 1000}, clock=lambda: next(ticks))
+                with contextlib.ExitStack() as stack:
+                    call = stack.enter_context(patch.object(module, "run_owned",
+                        side_effect=self.transport(dispatched,
+                            error=failure if phase == "transport" else None)))
+                    stack.enter_context(patch.object(campaign, "_read_regular", side_effect=read))
+                    stack.enter_context(patch.object(module, "identity", side_effect=identity))
+                    if phase == "save":
+                        stack.enter_context(patch.object(module, "store_raw", side_effect=failure))
+                    if phase == "parse":
+                        stack.enter_context(patch.object(module, "parse_stream", side_effect=failure))
+                    with self.assertRaisesRegex(CampaignRejected, "authored unsettled"):
+                        journal.run("model", "authored original dispatch", lambda: provider.invoke(
+                            task, state, evidence, root / "first",
+                            remaining_wall_ns=1000, remaining_tokens=100), model=True)
+                    self.assertEqual(len(journal.entries), 1)
+                    row = journal.entries[0]
+                    self.assertEqual((row["status"], row["wall_ns"], row["model_tokens"]),
+                        ("failed", 80, None))
+                    self.assertFalse(ledger_totals(journal.entries)["complete"])
+                    event = json.loads((evidence.root / "objects" / row["receipt_sha256"]).read_bytes())
+                    self.assertIsNone(event["output"])
+                    self.assertEqual(event["failure"]["type"], "RuntimeError")
+                    self.assertIsNotNone(provider.blocked_reason)
+                    later = provider.invoke(task, state, evidence, root / "later",
+                        remaining_wall_ns=1000, remaining_tokens=100)
+                    self.assertEqual(later["status"], "not_attempted")
+                    self.assertIsNone(later["process"])
+                    self.assertEqual(call.call_count, 1)
+                self.assertEqual(len(dispatched), 1)
+                self.assertFalse((root / "later").exists())
+                self.assertEqual((root / "first/transport/stdout.raw").read_bytes(), stream())
+
+    def test_invalid_unknown_or_over_budget_provider_receipts_block_next_launch_without_refund(self):
+        from hepta.hia_agent_macro_policy import ledger_totals
+        from tests.test_hia_macro_codex_provider import stream, USAGE
+        unknown = stream(usage={"input_tokens": 17, "output_tokens": 9})
+        ambiguous = stream() + json.dumps({
+            "type": "turn.completed", "usage": USAGE}).encode() + b"\n"
+        invalid = stream(answer={"candidate": {}, "selected_id": "invalid"})
+        zero = stream(usage={name: 0 for name in USAGE})
+        cases = (
+            ("unknown", {"stdout": unknown, "status": "protocol_violation"}, 100, "failed", None),
+            ("ambiguous", {"stdout": ambiguous, "status": "protocol_violation"}, 100, "failed", None),
+            ("invalid", {"stdout": invalid}, 100, "failed", 28),
+            ("process", {"status": "process_failure", "returncode": 9}, 100, "failed", 28),
+            ("zero", {"stdout": zero}, 100, "failed", 0),
+            ("tokens", {}, 27, "over_budget", 28),
+            ("wall", {"wall_ns": 11}, 100, "over_budget", 28),
+        )
+        for label, options, allowance, expected_status, expected_tokens in cases:
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                module, provider, evidence, task, state = self.fixture(root)
+                dispatched = []
+                ticks = iter((100, 120, 180))
+                journal = Journal(evidence, "ordinary", "authored-task",
+                    {"wall_ns": 1000}, clock=lambda: next(ticks))
+                with patch.object(module, "run_owned",
+                        side_effect=self.transport(dispatched, **options)) as call:
+                    with self.assertRaises(CampaignRejected):
+                        journal.run("model", "authored original provider result", lambda: provider.invoke(
+                            task, state, evidence, root / "first",
+                            remaining_wall_ns=10 if label == "wall" else 1000,
+                            remaining_tokens=allowance), model=True)
+                    self.assertEqual(len(journal.entries), 1)
+                    row = journal.entries[0]
+                    self.assertEqual((row["status"], row["wall_ns"], row["model_tokens"]),
+                        ("failed", 80, expected_tokens))
+                    self.assertEqual(ledger_totals(journal.entries)["complete"], expected_tokens is not None)
+                    event = json.loads((evidence.root / "objects" / row["receipt_sha256"]).read_bytes())
+                    first = event["output"]
+                    self.assertEqual(first["status"], expected_status)
+                    self.assertEqual(first["charged_model_tokens"], expected_tokens)
+                    self.assertFalse(first["strong_ordinary_advice_observed"])
+                    self.assertIsNotNone(provider.blocked_reason)
+                    later = provider.invoke(task, state, evidence, root / "later",
+                        remaining_wall_ns=1000, remaining_tokens=100)
+                    self.assertEqual(later["status"], "not_attempted")
+                    self.assertIsNone(later["process"])
+                    self.assertEqual(call.call_count, 1)
+                self.assertFalse((root / "later").exists())
+                self.assertEqual((root / "first/transport/stdout.raw").read_bytes(),
+                    options.get("stdout", stream()))
+                originals = {key: (evidence.root / "objects" / key).read_bytes()
+                             for key in evidence.inventory}
+                module.verify_receipt(first, originals, self.description(provider))
+                module.verify_receipt(later, originals, self.description(provider))
+
+    def test_qualified_provider_then_candidate_failure_does_not_freeze_next_model_cell(self):
+        from hepta.hia_agent_macro_policy import ledger_totals
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            module, provider, evidence, task, state = self.fixture(root)
+            dispatched = []
+            ticks = iter((100, 120, 180, 190, 240, 250, 300))
+            journal = Journal(evidence, "ordinary", "authored-task",
+                {"wall_ns": 1000}, clock=lambda: next(ticks))
+            with patch.object(module, "run_owned", side_effect=self.transport(dispatched)) as call:
+                first = journal.run("model", "authored qualified original provider", lambda: provider.invoke(
+                    task, state, evidence, root / "first",
+                    remaining_wall_ns=1000, remaining_tokens=100), model=True)
+                self.assertEqual(first["status"], "completed")
+                self.assertTrue(first["strong_ordinary_advice_observed"])
+                self.assertIsNone(provider.blocked_reason)
+                def candidate_failure():
+                    raise ValueError("authored candidate checker refusal after valid provider return")
+                with self.assertRaisesRegex(CampaignRejected, "candidate checker refusal"):
+                    journal.run("verification", "authored later candidate rejection", candidate_failure)
+                self.assertIsNone(provider.blocked_reason)
+                later_state = {**state, "ledger": deepcopy(journal.entries)}
+                later = journal.run("model", "authored next scheduled provider cell", lambda: provider.invoke(
+                    task, later_state, evidence, root / "later",
+                    remaining_wall_ns=800, remaining_tokens=72), model=True)
+                self.assertEqual(call.call_count, 2)
+            self.assertEqual([row["status"] for row in journal.entries],
+                ["completed", "failed", "completed"])
+            self.assertEqual([row["model_tokens"] for row in journal.entries], [28, 0, 28])
+            costs = ledger_totals(journal.entries)
+            self.assertTrue(costs["complete"])
+            self.assertEqual(costs["observed_wall_ns"], 200)
+            self.assertEqual(costs["observed_model_tokens"], 56)
+            self.assertEqual(later["status"], "completed")
+            self.assertTrue(later["strong_ordinary_advice_observed"])
+            self.assertIsNone(provider.blocked_reason)
+            originals = {key: (evidence.root / "objects" / key).read_bytes()
+                         for key in evidence.inventory}
+            module.verify_receipt(first, originals, self.description(provider))
+            module.verify_receipt(later, originals, self.description(provider))
+
+
 
 if __name__ == '__main__':
     unittest.main()

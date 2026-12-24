@@ -479,9 +479,18 @@ def run(args):
         finally:
             gates["native_close"] = with_values.close()
         write(output / "GATES.json", gates)
-        calibration = calibrate(inputs["workload_binary"]["path"], inputs["workload_manifest"]["path"],
-            output / "calibration", dimensions=p["calibration_dimensions"], seeds=p["training_seeds"],
-            samples=p["calibration_samples"], repeats=p["native_kernel_repeats"])
+        try:
+            calibration = calibrate(inputs["workload_binary"]["path"], inputs["workload_manifest"]["path"],
+                output / "calibration", dimensions=p["calibration_dimensions"], seeds=p["training_seeds"],
+                samples=p["calibration_samples"], repeats=p["native_kernel_repeats"])
+        except BaseException as error:
+            failure = getattr(error, "calibration_failure_receipt", None)
+            if failure is not None:
+                # The existing RESULT retains the original failed receipt. This
+                # inclusive wall is counted once; its component rows are nested.
+                offline["calibration_wall_ns"] = failure["wall_ns"]
+                offline["calibration_failure"] = failure
+            raise
         write(output / "CALIBRATION.json", calibration)
         offline["calibration_wall_ns"] = calibration["wall_ns"]
         scenarios = {name: model.SCENARIOS[name] for name in p["environments"]}
