@@ -19,8 +19,17 @@ from tools.hia_authoring_return_tails import share_authoring_return_tails
 PROFILE="hia.core-loan-module-slots.v1-linux-x86_64"
 MAGIC=int.from_bytes(b"HIACOLN1","little")
 ELF_FLAGS=int.from_bytes(b"HCL1","little")
-MBASE,IMPORTS,EXPORTS=first.MBASE,first.IMPORTS,first.EXPORTS
+# This reached HCL1 author has its own module exports and inline keyword
+# scanner, not classic read_exports or keyword-table initialization. The
+# old module tables inherited from scalar v1 overlap the newer literal cache.
+# Reuse only that unreachable classic export/keyword interval; keep each
+# existing public bound, typed wire and scalar literal optimization intact.
+MBASE=1010448
+IMPORTS=MBASE+256
+EXPORTS=MBASE+1280
 WRAPPERS=EXPORTS+128*32
+if not (1004304+256*24<=MBASE and WRAPPERS+128*16<=base.LITERAL_VALUES):
+    raise ValueError("HCL1 private module tables overlap live workspace")
 NAMESPACE_PREFIX=b".hia_core_loan_v1."
 SOURCE_PATH=Path(__file__).resolve().parents[1]/"examples/hia_bootstrap/core_loan_module_object.hepta"
 assert WRAPPERS+128*16<=1048576
