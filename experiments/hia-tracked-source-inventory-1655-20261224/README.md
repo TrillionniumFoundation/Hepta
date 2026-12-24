@@ -1,0 +1,5 @@
+# Exact source inventory #1655 and source-derived replay
+
+Exact Hepta source commit 582beba0ae0d5c63c56224bd0772bc7d9338a1c2 / tree 7d6e8201682b42c266cf29e8f0e77b21bd90e715. Every tracked .hepta file independently read from exact Git blob and passed the original stock hosted source/Core intake: 509 files, 60,291,635 input bytes, 12,778 functions, 184,604 blocks, 1,059,482 operations (occurrences including fixture duplicates). 19 bounded ordinary pure scalar files emitted direct x64 and AArch64 objects in memory. Actual target execution is a separate receipt, not this inventory. Semantic-negative source type admission is expected and not proof of reference equivalence.
+
+Original source validation passed; 2,905 support files, 94 original author replays and 260 derived outputs CURRENT with no changed generated file (2,911 aggregate derived-source files). Exact legacy CRLF fixture intentionally preserved as a separate test input; no rewrite of its bytes. HCFG6409 direct proof UNKNOWN remains a HOLD. No default or installed runtime, physical device, complete selfhost, universal proof or production authority. 
