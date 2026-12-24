@@ -10,6 +10,7 @@ The lazy entries in hepta.hia_core_api are:
 - validate_module_interface(program, interface): compare an explicit contract with the actual admitted module.
 - adapt_workspace_interfaces(workspace, native=..., target=...): deterministically adapt the unchanged legacy workspace into a typed wrapper using the actual native graph's resolved providers.
 - link_module_workspace(workspace, native=..., target=...): validate wrapper contracts against the same native graph observation, materialize the linked Core through the original implementation and require whole-Core admission.
+- link_module_workspace_with_map(raw, native=..., target=..., source_name=...): accept immutable original wrapper bytes and return the same admitted Core and link receipt, plus original JSON source positions.
 - build_module_workspace(workspace, output, native=..., target=..., ...): build the exact admitted linked Core with the existing direct backend.
 
 The selected native graph is an explicit NativeCoreModuleGraph instance with its existing byte-identity checks. This layer does not infer a trusted native selection from an interface record.
@@ -20,7 +21,7 @@ hepta.hia.module-interface.v1 names a namespace, primitive Core schema, explicit
 
 A loan result is permitted only where the actual primitive v8/v9 Core contract supports it. Its origin must identify a compatible borrowed parameter. A mutable borrowed result requires a mutable borrowed parameter. Invalid positions, Boolean values used as positions and incompatible permissions are rejected.
 
-hepta.hia.module-workspace.v1 is an explicit wrapper containing modules and their contracts. The deterministic adapter returns both this wrapper and an evidence report. Legacy producers keep their original wire. This is not a silent schema reinterpretation or a change to the existing Typed producer format.
+hepta.hia.module-workspace.v1 is an explicit wrapper containing modules and their contracts. The deterministic adapter returns both this wrapper and an evidence report. Legacy producers keep their original wire. MCP callers select the additional module-workspace-json.v1 input format explicitly.
 
 Compatibility is exact for ordered types, effect sets and returned-loan positions. The caller cannot widen an effect or change a loan origin by changing only metadata. Symbol exports remain the original native graph's responsibility.
 
@@ -57,22 +58,15 @@ This version supports only x86_64-unknown-linux-gnu. An interface must list supp
 
 Build supports object and shared output through the existing direct backend. The receipt binds the exact linked Core, interfaces, native graph observation and artifact. It does not claim independent machine refinement or native execution authority.
 
-The administrator-selected Typed workspace producer accepts the explicit
-`module-workspace-json.v1` MCP import. The caller retains the original
-`hepta.hia.module-workspace.v1` bytes and uses the matching format. Admission
-checks the declared interfaces against the same native graph invocation that
-materializes the canonical Core. A build retains the outer module document,
-the exact deterministic `core-workspace.v1` projection, the original interface
-receipt, all module source/packet/object bytes, and the unexecuted ELF.
-The existing `core-workspace-json.v1` input and its v1 receipts keep their
-original meaning. See [the installed Typed route](HIA_AGENT_TYPED_WORKSPACE_ELF_V1.md).
+## Ordinary Typed MCP input
 
-This installed route has the existing finite scalar limits: Linux x86-64,
-primitive v8 scalar bodies, up to 64 modules, and an explicit zero-argument
-scalar public entry. It does not extend that native object profile to the
-borrowed/resource operations accepted by the wider Core interface API.
-Package filesystem resolution, lockfiles, nominal cross-module types,
-additional target ABIs and mobile execution remain separate work.
+The existing operator-selected three-owner Typed producer accepts module-workspace-json.v1 in addition to core-workspace-json.v1. This MCP path uses its existing primitive-v8 scalar subset, Linux x86-64 target, explicit zero-argument exported entry and unexecuted ELF output. The wider Core API supports additional primitive schemas and borrowed contracts independently; those capabilities do not expand this producer's native module-object profile.
+
+The caller retains the complete explicit wrapper as an input artifact. Every imported and exported signature supplies parameter types, result types, effects and return_loans. Target and wrapper shape are checked before graph entry. The same actual selected graph invocation supplies the module resolution used for contract comparison and whole-Core admission. The original finite scalar framing and entry checks then run before either byte owner can be called.
+
+The service retains the original wrapper, its deterministic core-workspace.v1 projection and the interface receipt separately. New module imports use typed-workspace-candidate.v2 and typed-workspace-binding.v2: the binding's workspace is the original wrapper and its graph_receipt is the complete interface receipt. The candidate diagnostic retains the separate projected_workspace artifact and the original source map. These artifacts bind the context, admitted canonical Core and exact installed three-owner identity. Existing typed-module-workspace-binding.v1 records remain a separate retained branch with their original v1 candidate, projected workspace and interface fields; matching input-format text cannot mix these schemas. Candidate replay checks its issued binding without a graph invocation. Core verification makes a fresh graph/contract admission. ELF emission compares the builder's fresh canonical Core, graph, module objects and final ELF with the original binding. New module builds retain the complete wrapper and interface in their v2 build inventory; reading a completed build consumes its original version and raw bytes without recompilation.
+
+The request cannot select a native owner, infer missing effects, change targets implicitly, or acquire execution authority. The twelve MCP tools remain unchanged. Language discovery reports the additional format and its finite producer scope; package filesystem resolution, lockfiles, nominal type linking and general target ABI support remain separate work.
 
 ## Functional checks and CI environments
 
@@ -80,6 +74,22 @@ ClosedModuleInterfaceTests in tests/test_hia_module_interface.py covers closed-m
 
 NativeModuleInterfaceTests builds the unchanged HIA native module graph through the actual compiler seed and uses it for real linking. It needs Linux x86-64 and a GNU-compatible linker, but no prebuilt cold artifact. This is a functional native-graph check, not a cold self-hosting claim.
 
-Native tests cover old/new wire equivalence, one observed graph run, namespace and import/export checks, target rejection before effects, actual call type/effect rejection, direct object/shared output and valid cross-module returned-loan behavior in v8 and v9. One optimized-Core alias test also needs pinned Z3 4.15.4. Native execution uses small arithmetic or correctly bounded borrowed-buffer examples.
+Native tests cover old/new wire equivalence, one observed graph run, namespace and import/export checks, target rejection before effects, actual call type/effect rejection, direct object/shared output and valid cross-module returned-loan behavior in v8 and v9. One optimized-Core alias test also needs pinned Z3 4.15.4. Native execution uses small arithmetic or correctly bounded borrowed-buffer examples. The current-cold Typed Agent tests separately exercise explicit module contracts through public requests and an installed one-request worker, including original source/projection retention, actual byte owners, refusal before emission and exact replay.
 
 These records are typed compatibility evidence, not executable authorization tokens, machine proofs or claims of absolute safety.
+
+## Original module source positions
+
+The mapped SDK shares the ordinary link implementation. It captures original immutable UTF-8 bytes, obtains positions through the explicitly selected position route and calls the existing module graph exactly once. The graph's original function inventory supplies the source module, source function and actual linked name. No second resolver reconstructs imports. The map binds the original wrapper, linked canonical Core, target and original native graph input, result and image.
+
+The `hepta.hia.module-source-map.v1` nodes retain global linked function indexes, block IDs, value definitions and uses, terminators and resolved call targets. Each node has the original wrapper JSON pointer, UTF-8 byte range, one-based Unicode line and column, namespace and source function where applicable. A renamed internal function still points to its original function-name token. A resolved call points to the original alias token while recording the actual linked target. The synthesized `core_workspace` module records all original namespace tokens rather than claiming one source spelling.
+
+Whole-Core refusals retain their original error code, message and structural context. When the same materialization has a source origin, the mapped SDK adds the exact original position and related loan definitions. It does not rerun the graph or verifier to manufacture a successful map after refusal. Syntax, graph or target failures keep their own rejection semantics; a failed location binding never replaces a Core error with acceptance.
+
+The shared source-map publisher supports complete module-map pages with a 256 KiB bound including JSON framing. Mapping leaves canonical Core and the ordinary link receipt unchanged.
+
+The operator-selected three-owner Typed MCP producer publishes the same module-map index and complete pages through the candidate diagnostic artifact. Its existing hosted bounded JSON preflight supplies positions; graph, module object and linker remain the three selected native owners. Original SSA and loan refusals use the same materialization origins in their details artifact. A position failure preserves the original Core refusal, and an explicit incompatible JSON/position selection is reported as unavailable without loading another owner or falling back from that selection. Candidate replay retains the original map artifact and invokes no graph or byte owner. This does not expand the Typed producer's primitive-v8 scalar language or its compile-only authority.
+
+The explicit position profile bounds the complete wrapper to 8 MiB, 262144 JSON nodes and depth 64. These are original-input limits, including wrapper nesting. A selected closed six-owner Core intake is refused before any extra position owner or graph entry. Its ordinary Core source-position lifecycle is a separate profile.
+
+`ModuleSourceMapSourceTests` covers explicit selection refusal, detached discovery, changed origin/body rejection, unavailable-position refusal serialization and complete bounded pagination. `ModuleSourceMapNativeTests` compiles and uses actual HIA graph and JSON-position images, checks one graph invocation per mapped link, original escaped-key/CRLF tokens, function-name collisions, primitive versions, returned loans and original SSA/loan refusals. These are functional native component observations. The current-cold Typed Agent suite separately checks source-map page retrieval and original refusal locations through actual service requests and isolated installed one-request workers while forbidding an additional position image.

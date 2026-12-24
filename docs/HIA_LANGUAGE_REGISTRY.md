@@ -38,6 +38,29 @@ The additive capability_layers declaration separates public source syntax, compi
 | v1_grammar_preserved | true |
 | v2_conveniences | ["hash comments outside strings", "entry block (*)", "typed const literal", "typed call callee(arguments)"] |
 
+## Original JSON Core positions
+
+The SDK, CLI refusals and ordinary MCP imports use original JSON byte spans. Function, block and value IDs retain their structural paths, including duplicate declarations and related loans. Mapping leaves canonical Core unchanged.
+
+| Property | Implemented contract |
+| --- | --- |
+| canonical_core_changed | false |
+| cli_refusal_positions | true |
+| closed_six_owner_intake_map_replay_supported | false |
+| composite_expansion_origins_supported | false |
+| core_schemas | ["hepta.hia.program.v1", "hepta.hia.program.v2", "hepta.hia.program.v3", "hepta.hia.program.v4", "hepta.hia.program.v5", "hepta.hia.program.v6", "hepta.hia.program.v7", "hepta.hia.program.v8", "hepta.hia.program.v9"] |
+| default_position_owner | "existing bounded reference JSON preflight" |
+| index_schema | "hepta.hia.core-source-map-index.v1" |
+| map_schema | "hepta.hia.core-source-map.v1" |
+| mapping_grants_admission | false |
+| mcp_import_map_artifact | true |
+| native_position_owner | {"host": "linux-x86_64-lp64", "legacy_decoder_abi_changed": false, "max_depth": 64, "max_nodes": 262144, "max_source_bytes": 8388608, "reference_fallback_after_selection": false, "schema": "hepta.hia.json-source-positions-native.v1", "selector": "HEPTA_HIA_JSON_SOURCE_POSITIONS_MANIFEST", "source": "examples/hia_bootstrap/json_source_positions.hepta"} |
+| node_kinds | ["program", "module", "function", "block", "instruction", "terminator", "value_definition", "value_use"] |
+| same_call_position_arena_requires_actual_admitted_program | true |
+| same_call_six_owner_position_profile | "hepta.hia.program.arm64-scalar-hia-lowering-object.v4" |
+| sdk_entry | "hepta.hia_core_api.verify_core_with_map" |
+| source_format | "core-json" |
+
 ## Separate native assembly frontend
 
 The public assembly API above remains hosted. The explicit native stdio build publishes a separate frontend; its presence does not select it in an installed MCP worker. Its exact source and completed cold receipt must satisfy the builder.
@@ -71,6 +94,20 @@ The public assembly API above remains hosted. The explicit native stdio build pu
 
 Object generation and local-device execution have separate qualification. ARM objects alone do not establish installation, JNI/Bionic, GPU/NPU use or recovery.
 
+## Explicit module Worker profiles
+
+The same source declaration selects the Worker route and each producer identity. These operator-selected profiles require their own pinned installation manifests. Source availability does not verify an installation, probe a target or grant execution. They are separate from the ordinary build_core selections above.
+
+| Worker profile | Target | Core schemas | Output | Producer |
+| --- | --- | --- | --- | --- |
+| module-built-classic-v9-object-development-v1 | x86_64-unknown-linux-gnu | v8, v9 | object | hepta.hia_module_compiler_v9_producer.ModuleV9Producer |
+| module-built-classic-v9-native-core-object-development-v1 | x86_64-unknown-linux-gnu | v8, v9 | object | hepta.hia_module_compiler_v9_core_producer.ModuleV9CoreProducer |
+| module-built-classic-v9-generational-object-development-v1 | x86_64-unknown-linux-gnu | v8, v9 | object | hepta.hia_module_compiler_v9_generation_producer.ModuleV9GenerationProducer |
+| module-built-classic-v9-generational-native-core-object-development-v1 | x86_64-unknown-linux-gnu | v8, v9 | object | hepta.hia_module_compiler_v9_generation_core_producer.ModuleV9GenerationCoreProducer |
+| module-built-classic-v9-generational-native-json-core-object-development-v1 | x86_64-unknown-linux-gnu | v8, v9 | object | hepta.hia_module_compiler_v9_generation_json_producer.ModuleV9GenerationJsonProducer |
+
+Retained legacy Worker selector: `module-built-classic-object-development-v1`.
+
 ## Optimization validation
 
 | Profile | Core schemas | Scope |
@@ -79,6 +116,18 @@ Object generation and local-device execution have separate qualification. ARM ob
 | hia.optimization.scalar-cfg.v8-v9.v1 | v8, v9 | explicit primitive v8/v9; scalar-only functions and CFG; checked/wrapping integer semantics; unchanged acyclic scalar calls |
 | hia.optimization.scalar-resource-relations.v8-v9.v1 | v8, v9 | explicit primitive v8/v9; unchanged CFG, returned-loan contracts and closed resource/call barriers; scalar rewrites only |
 
+## Optimized direct build selections
+
+The explicit Python/SDK builder selects `machine_validation` from the same closed declaration used by live discovery. Structural CFG/resource support does not imply support in an independent final-image model. Every required machine check binds the actual emitted object and final shared ELF before publication; no build selection loads code or grants execution authority.
+
+| Selection | Outputs | Independent final-image check required | Scope |
+| --- | --- | --- | --- |
+| none | object, shared | false | verified structural Core equivalence and exact direct build bindings; no independent machine model |
+| safe-core | shared | true | one explicit primitive unsigned/bool scalar function; acyclic CFG; no calls, signed values or borrowed/owned resources |
+| safe-core-scalar-calls | shared | true | two to four reachable explicit primitive v8/v9 unsigned/bool functions; one block/result per function; acyclic call graph; no resources |
+
+Default: `none`. API: `hepta.hia_optimization.build_optimized_direct`; SDK: `hepta.hia_core_api.build_optimized_core_direct`. The scalar-call selection reuses the existing call checker's exact v8/v9 scope, limits, five obligations and source-bound description in HIA_LANGUAGE_REGISTRY.json. See HIA_SCALAR_CFG_OPTIMIZATION_V8_V9.md and HIA_SAFE_CORE_SCALAR_CALLS_V1.md.
+
 ## Module interfaces
 
 Explicit interface schema: hepta.hia.module-interface.v1. Workspace: hepta.hia.module-workspace.v1.
@@ -86,6 +135,32 @@ Explicit interface schema: hepta.hia.module-interface.v1. Workspace: hepta.hia.m
 The same native graph resolves imports. Declared parameter/result types, effects and returned-loan parameter positions are compared with the admitted linked Core. The wrapper deterministically expands to the existing workspace wire.
 
 Targets: x86_64-unknown-linux-gnu. The explicit Core API is available. The explicitly selected `hepta.hia.agent.typed-scalar-workspace-elf.v1` MCP producer accepts `module-workspace-json.v1` for compile-only builds on `x86_64-unknown-linux-gnu`, with at most 64 modules. This availability does not select the producer or grant target execution. See HIA_MODULE_INTERFACES.md.
+
+### Original module source positions
+
+The mapped SDK uses that same link invocation. Global function, block and value paths point to original wrapper tokens, with source namespaces and related loan positions.
+
+| Property | Implemented contract |
+| --- | --- |
+| canonical_core_changed | false |
+| closed_core_intake_supported | false |
+| function_ids | "linked Core array indexes and actual linked names" |
+| generated_module_name_has_single_source_token | false |
+| index_schema | "hepta.hia.module-source-map-index.v1" |
+| mapping_grants_admission | false |
+| max_wrapper_bytes | 8388608 |
+| max_wrapper_depth | 64 |
+| max_wrapper_nodes | 262144 |
+| mcp_additional_native_owner | false |
+| mcp_position_owner | "existing hosted bounded JSON preflight in the exclusive three-owner profile" |
+| mcp_typed_producer_map_enabled | true |
+| name_resolution | "the same existing native module graph invocation" |
+| node_kinds | ["program", "module", "function", "block", "instruction", "terminator", "value_definition", "value_use", "call_target"] |
+| related_loan_positions | true |
+| schema | "hepta.hia.module-source-map.v1" |
+| sdk_entry | "hepta.hia_core_api.link_module_workspace_with_map" |
+| source_format | "module-workspace-json.v1" |
+| source_paths | "original module wrapper JSON pointers" |
 
 Module operation object locations: hepta.hia_module_source_map.emit_module_workspace_machine_with_map.
 Original module locations are structural paths. Assembly spans name generated canonical text; observed offsets name actual ELF64 ET_REL instruction bytes. See HIA_MODULE_OBJECT_MAP.md.

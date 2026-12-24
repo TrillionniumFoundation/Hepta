@@ -415,5 +415,65 @@ class CanonicalInputAndCFGTests(unittest.TestCase):
                 verify_program(document)
 
 
+# Fixed scalar dispatch must retain arithmetic, traps and the closed opcode set.
+import ast
+import inspect
+import hepta.hia_program_runtime as vm
+
+class DispatchControls(unittest.TestCase):
+    def test_exact_six_integer_members(self):
+        tree=ast.parse(inspect.getsource(vm))
+        cls=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name=="_Machine")
+        method=next(n for n in cls.body if isinstance(n,ast.FunctionDef) and n.name=="operation")
+        statements=[n for n in ast.walk(method) if isinstance(n,ast.Compare)
+                    and isinstance(n.left,ast.Name) and n.left.id=="op"
+                    and len(n.ops)==1 and isinstance(n.ops[0],ast.In)
+                    and isinstance(n.comparators[0],(ast.Set,ast.SetComp))]
+        expected={"int.add.checked","int.add.wrap","int.sub.checked","int.sub.wrap","int.mul.checked","int.mul.wrap"}
+        matches=[]
+        for node in statements:
+            expression=ast.Expression(node.comparators[0])
+            value=eval(compile(ast.fix_missing_locations(expression),"<captured literal membership>","eval"),
+                       {"__builtins__":{}})
+            if value==expected:matches.append(node)
+        self.assertEqual(len(matches),1)
+    def test_all_six_signed_unsigned_results_traps_and_counts(self):
+        for typ in ("i8","u8","i16","u16","i32","u32","i64","u64","isize","usize"):
+            lo,hi=integer_range(typ)
+            for kind in ("add","sub","mul"):
+                for a,b in ((lo,1),(hi,1),(0,0),(0,1),(hi,hi),(3,2)):
+                    mathematical=a+b if kind=="add" else a-b if kind=="sub" else a*b
+                    for mode in ("checked","wrap"):
+                        op="int."+kind+"."+mode
+                        with self.subTest(type=typ,op=op,a=a,b=b):
+                            if mode=="checked" and not lo<=mathematical<=hi:
+                                with self.assertRaises(vm.HIAProgramTrap) as caught:
+                                    vm.execute_program(arithmetic(op,typ),"calculate",[a,b])
+                                report=caught.exception.report
+                                self.assertEqual(caught.exception.code,"overflow")
+                                self.assertEqual(report["steps"],2)
+                                self.assertEqual(report["status"],"trapped")
+                            else:
+                                report=vm.execute_program(arithmetic(op,typ),"calculate",[a,b])
+                                expected=mathematical if mode=="checked" else (mathematical-lo)%(hi-lo+1)+lo
+                                self.assertEqual(report["result"],expected)
+                                self.assertEqual(report["steps"],3)
+                                self.assertEqual(report["status"],"returned")
+                            self.assertTrue(all(value==0 for value in report["resources"].values()))
+    def test_adjacent_unknown_operations_keep_both_refusals(self):
+        for op in ("int.add.saturate","int.div.wrap","int.add.checked.extra",
+                   "int.ADD.checked","int.mul","int.sub.checked "):
+            with self.subTest(op=op):
+                document=arithmetic(op)
+                with self.assertRaises(HIAProgramRejected) as public:
+                    vm.execute_program(document,"calculate",[1,2])
+                self.assertEqual(public.exception.code,"E_HIA_OPCODE")
+                checked=verify_program(arithmetic())
+                machine=vm._Machine(checked,100,1024,None,10)
+                with self.assertRaises(HIAProgramRejected) as internal:
+                    machine.operation(document["functions"][0]["blocks"][0]["ops"][0],{"a":1,"z":2},0)
+                self.assertEqual(internal.exception.code,"E_HIA_RUNTIME_INVARIANT")
+
+
 if __name__ == "__main__":
     unittest.main()

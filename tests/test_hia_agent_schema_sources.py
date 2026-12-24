@@ -128,5 +128,197 @@ class AgentSchemaSourceTests(unittest.TestCase):
             checker.MODULE_CORE_JSON_INTAKE.reset(token)
 
 
+
+class ExternalRuntimeCatalogReplayTests(unittest.TestCase):
+    """Exercise the real author with an inert external checker fixture."""
+
+    RUNTIME_COMMIT = "02c390876d4681ddfb90bb9dd6269bbf4e6f6419"
+    RUNTIME_PATH = "deploy/mcp_tool_contract.py"
+    RUNTIME_CASES = (
+        "runtime_catalog.reviewed_checker_accepts_catalog",
+        "runtime_catalog.missing_annotation_rejected",
+        "runtime_catalog.schema_drift_rejected",
+    )
+    CHECKER = """
+import copy
+def catalog(tools):
+    if any("openWorldHint" not in tool["annotations"] for tool in tools):
+        raise ValueError("missing annotation")
+    return copy.deepcopy(tools)
+def make_contract(tools):
+    return catalog(tools)
+class ToolContract:
+    def __init__(self, value):
+        self.expected = copy.deepcopy(value)
+    def verify(self, tools):
+        if catalog(tools) != self.expected:
+            raise ValueError("catalog drift")
+"""
+
+    @contextmanager
+    def author_tree(self):
+        with tempfile.TemporaryDirectory(prefix="hia-catalog-replay-") as directory:
+            root = Path(directory) / "source"
+            (root / "tools").mkdir(parents=True)
+            (root / "docs").mkdir()
+            driver = root / "tools/generate_hia_agent_native_contract.py"
+            driver.write_bytes((checker.ROOT / "tools/generate_hia_agent_native_contract.py").read_bytes())
+            document = "HIA_AGENT_NATIVE_RUNTIME_CONTRACT.md"
+            (root / "docs" / document).write_bytes((checker.ROOT / "docs" / document).read_bytes())
+            yield root, driver, Path(directory) / "external-replay.json"
+
+    def run_author(self, driver, arguments=(), runtime_source=None):
+        from contextlib import redirect_stderr, redirect_stdout
+        import io
+        import json
+        import runpy
+        import subprocess
+        import sys
+
+        captured = io.StringIO()
+        calls = []
+
+        def git_read(argv, **kwargs):
+            self.assertEqual(argv, [
+                "git", "-C", "/fixture/runtime", "show",
+                self.RUNTIME_COMMIT + ":" + self.RUNTIME_PATH,
+            ])
+            self.assertEqual(kwargs, {"check": True, "capture_output": True, "timeout": 10})
+            self.assertIsNotNone(runtime_source, "unrequested external Runtime replay")
+            calls.append(argv)
+            return subprocess.CompletedProcess(argv, 0, stdout=runtime_source.encode())
+
+        with patch.object(sys, "argv", [str(driver), *map(str, arguments)]), \
+                patch.object(sys, "path", list(sys.path)), \
+                patch("subprocess.run", side_effect=git_read), \
+                redirect_stdout(captured), redirect_stderr(io.StringIO()):
+            runpy.run_path(str(driver), run_name="__main__")
+        return json.loads(captured.getvalue()), calls
+
+    def outputs(self, root):
+        return {name: (root / "docs" / name).read_bytes() for name in (
+            "HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+            "HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json",
+        )}
+
+    def test_optional_replay_keeps_complete_canonical_bytes_and_all_three_checks(self):
+        from hashlib import sha256
+        import json
+
+        with self.author_tree() as (root, driver, external):
+            baseline, no_calls = self.run_author(driver)
+            before = self.outputs(root)
+            summary, calls = self.run_author(
+                driver, ("--runtime-checkout", "/fixture/runtime",
+                         "--runtime-report", external), self.CHECKER)
+            self.assertEqual(no_calls, [])
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(self.outputs(root), before)
+            canonical = json.loads(before["HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json"])
+            self.assertEqual(canonical["runtime_catalog_check"], {"status": "not_run"})
+            self.assertEqual(canonical["check_count"], 380)
+            self.assertEqual(len(canonical["checks"]), 380)
+            self.assertEqual(
+                [row for row in canonical["checks"]
+                 if row["case"] in self.RUNTIME_CASES], [])
+            self.assertEqual(
+                [row for row in canonical["checks"]
+                 if row["case"].startswith("runtime_catalog.")],
+                [{"case": "runtime_catalog.explicit_four_boolean_annotations",
+                  "passed": True}])
+            replay = json.loads(external.read_bytes())
+            self.assertEqual(replay, summary["runtime_catalog_replay"])
+            self.assertEqual(replay["check_count"], 3)
+            self.assertEqual(replay["checks"], [
+                {"case": name, "passed": True} for name in self.RUNTIME_CASES])
+            self.assertEqual(replay["canonical_report_sha256"],
+                             sha256(before["HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json"]).hexdigest())
+            self.assertEqual(replay["catalog_sha256"], canonical["catalog_sha256"])
+            self.assertEqual(replay["generator_sha256"], canonical["generator_sha256"])
+            self.assertEqual(replay["runtime_catalog_check"]["source_commit"], self.RUNTIME_COMMIT)
+            self.assertEqual(replay["runtime_catalog_check"]["source_path"], self.RUNTIME_PATH)
+            self.assertEqual(replay["runtime_catalog_check"]["source_sha256"],
+                             sha256(self.CHECKER.encode()).hexdigest())
+            self.assertTrue(replay["claims"]["runtime_catalog_checker_replayed"])
+            self.assertTrue(all(value is False for name, value in replay["claims"].items()
+                                if name != "runtime_catalog_checker_replayed"))
+            self.assertEqual({key: summary[key] for key in baseline}, baseline)
+
+    def test_check_mode_replays_external_checks_without_modifying_canonical_outputs(self):
+        with self.author_tree() as (root, driver, external):
+            self.run_author(driver)
+            before = self.outputs(root)
+            summary, calls = self.run_author(
+                driver, ("--check", "--runtime-checkout", "/fixture/runtime",
+                         "--runtime-report", external), self.CHECKER)
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(summary["runtime_catalog_replay"]["check_count"], 3)
+            self.assertEqual(self.outputs(root), before)
+            self.assertTrue(external.is_file())
+
+    def test_external_refusal_and_each_missing_negative_check_cannot_publish_a_pass(self):
+        refused = self.CHECKER.replace(
+            "        if catalog(tools) != self.expected:",
+            "        if True:")
+        missing_annotation_accepted = self.CHECKER.replace(
+            'if any("openWorldHint" not in tool["annotations"] for tool in tools):',
+            "if False:")
+        changed_catalog_accepted = self.CHECKER.replace(
+            "        if catalog(tools) != self.expected:",
+            "        if False:")
+        for source, error in (
+                (refused, ValueError),
+                (missing_annotation_accepted, AssertionError),
+                (changed_catalog_accepted, AssertionError)):
+            with self.subTest(source=source), self.author_tree() as (root, driver, external):
+                self.run_author(driver)
+                before = self.outputs(root)
+                with self.assertRaises(error):
+                    self.run_author(
+                        driver, ("--runtime-checkout", "/fixture/runtime",
+                                 "--runtime-report", external), source)
+                self.assertEqual(self.outputs(root), before)
+                self.assertFalse(external.exists())
+
+    def test_stale_canonical_check_refuses_before_external_replay_without_overwriting(self):
+        with self.author_tree() as (root, driver, external):
+            self.run_author(driver)
+            path = root / "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json"
+            path.write_bytes(path.read_bytes() + b"\n")
+            before = self.outputs(root)
+            with self.assertRaisesRegex(SystemExit, "current catalog author outputs differ"):
+                self.run_author(
+                    driver, ("--check", "--runtime-checkout", "/fixture/runtime",
+                             "--runtime-report", external))
+            self.assertEqual(self.outputs(root), before)
+            self.assertFalse(external.exists())
+
+    def test_report_requires_explicit_runtime_and_new_external_destination(self):
+        with self.author_tree() as (root, driver, external):
+            self.run_author(driver)
+            before = self.outputs(root)
+            external.write_bytes(b"retained external report\n")
+            for arguments in (
+                    ("--runtime-report", external),
+                    ("--runtime-checkout", "/fixture/runtime",
+                     "--runtime-report", root / "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json"),
+                    ("--runtime-checkout", "/fixture/runtime", "--runtime-report", external)):
+                with self.subTest(arguments=arguments), self.assertRaises(SystemExit):
+                    self.run_author(driver, arguments)
+            self.assertEqual(self.outputs(root), before)
+            self.assertEqual(external.read_bytes(), b"retained external report\n")
+
+    def test_original_checkout_option_preserves_external_results_on_stdout(self):
+        with self.author_tree() as (root, driver, external):
+            self.run_author(driver)
+            before = self.outputs(root)
+            summary, calls = self.run_author(
+                driver, ("--runtime-checkout", "/fixture/runtime"), self.CHECKER)
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(self.outputs(root), before)
+            self.assertEqual(summary["runtime_catalog_replay"]["checks"], [
+                {"case": name, "passed": True} for name in self.RUNTIME_CASES])
+            self.assertFalse(external.exists())
+
 if __name__ == "__main__":
     unittest.main()

@@ -17,14 +17,34 @@ from jsonschema import Draft202012Validator, ValidationError
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from hepta.hia_language_registry import assembly_input_formats
+from hepta.hia_language_registry import assembly_input_formats, typed_workspace_input_formats
 
 ROOT = Path(__file__).resolve().parents[1] / 'docs'
 DIALECT = 'https://json-schema.org/draft/2020-12/schema'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--runtime-checkout', type=Path,
                     help='Read the reviewed runtime catalog checker from its pinned Git object')
+parser.add_argument('--runtime-report', type=Path,
+                    help='Create a separate external Runtime replay report outside this source tree')
+parser.add_argument('--check', action='store_true',
+                    help='Replay every original schema check and compare both outputs without writing')
 options = parser.parse_args()
+if options.runtime_report is not None:
+    if options.runtime_checkout is None:
+        parser.error('--runtime-report requires --runtime-checkout')
+    if options.runtime_report.resolve().is_relative_to(ROOT.parent):
+        parser.error('--runtime-report must be outside this source tree')
+    if options.runtime_report.exists() or options.runtime_report.is_symlink():
+        parser.error('--runtime-report must be a new file')
+stale_outputs = []
+
+
+def publish_or_check(path, raw):
+    if options.check:
+        if path.read_bytes() != raw:
+            stale_outputs.append(str(path))
+    else:
+        path.write_bytes(raw)
 
 
 def obj(properties, required=None, **extra):
@@ -190,7 +210,7 @@ tool('hia_inspect',
      obj({'program': ARTIFACT, 'view_artifact': ARTIFACT,
           'query_artifact': nullable(ARTIFACT), 'next_cursor': nullable(text(512))}), True)
 
-IMPORT = obj({'kind': {'const': 'import'}, 'format': enum(*assembly_input_formats(), 'core-json', 'core-workspace-json.v1', 'module-workspace-json.v1'),
+IMPORT = obj({'kind': {'const': 'import'}, 'format': enum(*assembly_input_formats(), 'core-json', *typed_workspace_input_formats()),
               'source': ARTIFACT})
 PATCH = obj({'kind': {'const': 'patch'}, 'base_program': ARTIFACT,
              'patch_schema': enum('hepta.hia.patch.v1', 'hepta.hia.patch.v2'),
@@ -285,8 +305,9 @@ ARM_OBJECT_PROOF = 'hepta.hia.arm64-scalar-supplied-object-semantics.v1'
 ARM_NATIVE_OWNER = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v1'
 ARM_CORE_NATIVE_OWNER = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v2'
 ARM_JSON_CORE_NATIVE_OWNER = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v3'
+ARM_POSITION_CORE_NATIVE_OWNER = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v4'
 ARM_OWNER_FIELD = {'hosted_scalar_object_owner_profile': enum(
-    ARM_NATIVE_OWNER, ARM_CORE_NATIVE_OWNER, ARM_JSON_CORE_NATIVE_OWNER)}
+    ARM_NATIVE_OWNER, ARM_CORE_NATIVE_OWNER, ARM_JSON_CORE_NATIVE_OWNER, ARM_POSITION_CORE_NATIVE_OWNER)}
 ARM_PROOF_FIELDS = {
     'hosted_scalar_object_proof_profile': {'const': ARM_OBJECT_PROOF},
     'target_triple': enum('arm64-apple-macos13', 'aarch64-linux-android'),
@@ -668,7 +689,7 @@ catalog = {
 
 catalog_path = ROOT / 'HIA_AGENT_NATIVE_TOOL_CATALOG.json'
 catalog_bytes = (json.dumps(catalog, ensure_ascii=False, indent=2) + '\n').encode()
-catalog_path.write_bytes(catalog_bytes)
+publish_or_check(catalog_path, catalog_bytes)
 
 by_name = {t['name']: t for t in tools}
 checks = []
@@ -843,7 +864,11 @@ for name, target, fmt in ((HOSTED_MACOS, 'arm64-apple-macos13', 'MACHO64'),
         json_owner['result']['hosted_scalar_object_owner_profile'] = ARM_JSON_CORE_NATIVE_OWNER
         validate_case('hia_emit', 'outputSchema', json_owner, True,
                       'emit.json_core_native_owner_' + label + '_' + fmt)
-    for key, value in (('hosted_scalar_object_owner_profile', 'hepta.hia.program.arm64-scalar-hia-lowering-object.v4'),
+        positioned_owner = copy.deepcopy(json_owner)
+        positioned_owner['result']['hosted_scalar_object_owner_profile'] = ARM_POSITION_CORE_NATIVE_OWNER
+        validate_case('hia_emit', 'outputSchema', positioned_owner, True,
+                      'emit.position_core_native_owner_' + label + '_' + fmt)
+    for key, value in (('hosted_scalar_object_owner_profile', 'hepta.hia.program.arm64-scalar-hia-lowering-object.v5'),
                        ('codegen_backend', 'hia-direct'), ('linker_used', True),
                        ('native_execution_observed', True)):
         bad = copy.deepcopy(composed_owner)
@@ -980,18 +1005,26 @@ for target, fmt in (('arm64-apple-macos13', 'MACHO64'), ('aarch64-linux-android'
         json_owner['result']['hosted_scalar_object_owner_profile'] = ARM_JSON_CORE_NATIVE_OWNER
         validate_case('hia_verify', 'outputSchema', json_owner, True,
                       'verify.json_core_native_owner_' + label + '_' + fmt)
+        positioned_owner = copy.deepcopy(json_owner)
+        positioned_owner['result']['hosted_scalar_object_owner_profile'] = ARM_POSITION_CORE_NATIVE_OWNER
+        validate_case('hia_verify', 'outputSchema', positioned_owner, True,
+                      'verify.position_core_native_owner_' + label + '_' + fmt)
     json_owner = copy.deepcopy(owner_proof)
     json_owner['result']['hosted_scalar_object_owner_profile'] = ARM_JSON_CORE_NATIVE_OWNER
     del json_owner['result']['hosted_scalar_object_proof_profile']
     validate_case('hia_verify', 'outputSchema', json_owner, False,
                   'verify.json_core_native_owner_' + fmt + '_cannot_imply_machine_proof')
+    positioned_owner = copy.deepcopy(json_owner)
+    positioned_owner['result']['hosted_scalar_object_owner_profile'] = ARM_POSITION_CORE_NATIVE_OWNER
+    validate_case('hia_verify', 'outputSchema', positioned_owner, False,
+                  'verify.position_core_native_owner_' + fmt + '_cannot_imply_machine_proof')
     composed = copy.deepcopy(owner_proof)
     composed['result']['hosted_scalar_object_owner_profile'] = ARM_CORE_NATIVE_OWNER
     del composed['result']['hosted_scalar_object_proof_profile']
     validate_case('hia_verify', 'outputSchema', composed, False,
                   'verify.core_native_owner_' + fmt + '_cannot_imply_machine_proof')
     composed = copy.deepcopy(owner_core)
-    composed['result']['hosted_scalar_object_owner_profile'] = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v4'
+    composed['result']['hosted_scalar_object_owner_profile'] = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v5'
     validate_case('hia_verify', 'outputSchema', composed, False,
                   'verify.core_native_owner_' + fmt + '_reject_unknown_version')
     for key in ('hosted_scalar_object_owner_profile', 'target_triple', 'object_format'):
@@ -1062,6 +1095,12 @@ for key in ('assumptions_artifact', 'evidence_artifact'):
 typed_import = copy.deepcopy(samples['hia_candidate'])
 typed_import['change'] = {'kind': 'import', 'format': 'core-workspace-json.v1', 'source': ref}
 validate_case('hia_candidate', 'inputSchema', typed_import, True, 'candidate.typed_workspace_shape')
+module_import = copy.deepcopy(typed_import)
+module_import['change']['format'] = 'module-workspace-json.v1'
+validate_case('hia_candidate', 'inputSchema', module_import, True, 'candidate.module_workspace_shape')
+bad_module = copy.deepcopy(module_import)
+bad_module['change']['native'] = '/caller/cannot/select'
+validate_case('hia_candidate', 'inputSchema', bad_module, False, 'candidate.module_reject_caller_owner')
 bad = copy.deepcopy(typed_import)
 bad['change']['typed_scalar_workspace_graph_manifest'] = '/caller/cannot/select'
 validate_case('hia_candidate', 'inputSchema', bad, False, 'candidate.typed_reject_caller_owner')
@@ -1189,39 +1228,6 @@ for component, field, value in (('journal', 'tool_ordinal', 12), ('journal', 'st
     bad['result']['native_observation'][component][field] = value
     validate_case('hia_slot_status', 'outputSchema', bad, False, 'slot_status.no_foreign_' + component + '_' + field)
 
-runtime_check = {'status': 'not_run'}
-if options.runtime_checkout is not None:
-    runtime_commit = '02c390876d4681ddfb90bb9dd6269bbf4e6f6419'
-    runtime_path = 'deploy/mcp_tool_contract.py'
-    original = subprocess.run(
-        ['git', '-C', str(options.runtime_checkout), 'show', runtime_commit + ':' + runtime_path],
-        check=True, capture_output=True, timeout=10).stdout
-    namespace = {'__name__': 'hia_reviewed_runtime_tool_contract'}
-    exec(compile(original.decode('utf-8'), runtime_commit + ':' + runtime_path, 'exec'), namespace)
-    contract = namespace['ToolContract'](namespace['make_contract'](tools))
-    contract.verify(copy.deepcopy(tools))
-    checks.append({'case': 'runtime_catalog.reviewed_checker_accepts_catalog', 'passed': True})
-    missing_annotation = copy.deepcopy(tools)
-    del missing_annotation[0]['annotations']['openWorldHint']
-    try:
-        namespace['catalog'](missing_annotation)
-    except ValueError:
-        checks.append({'case': 'runtime_catalog.missing_annotation_rejected', 'passed': True})
-    else:
-        raise AssertionError('runtime checker accepted missing annotation')
-    changed = copy.deepcopy(tools)
-    changed[0]['description'] += ' fixture drift'
-    try:
-        contract.verify(changed)
-    except ValueError:
-        checks.append({'case': 'runtime_catalog.schema_drift_rejected', 'passed': True})
-    else:
-        raise AssertionError('runtime checker accepted catalog drift')
-    runtime_check = {'status': 'passed', 'source_commit': runtime_commit,
-                     'source_path': runtime_path,
-                     'source_sha256': hashlib.sha256(original).hexdigest(),
-                     'scope': 'Catalog shape/integrity only; no runtime tools registered'}
-
 # Closed complete-pipeline result branch and caller-selection refusal controls.
 pipeline_emit = copy.deepcopy(completed)
 pipeline_emit['result'].update(
@@ -1290,7 +1296,7 @@ report = {
     'document_sha256': hashlib.sha256((ROOT / 'HIA_AGENT_NATIVE_RUNTIME_CONTRACT.md').read_bytes()).hexdigest(),
     'generator_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
     'jsonschema_version': importlib.metadata.version('jsonschema'),
-    'runtime_catalog_check': runtime_check,
+    'runtime_catalog_check': {'status': 'not_run'},
     'tool_count': len(tools),
     'schema_count': len(tools) * 2,
     'check_count': len(checks),
@@ -1299,5 +1305,67 @@ report = {
                'runtime_integration_tested': False, 'direct_native_execution_tested': False,
                'agent_cold_start_tested': False, 'net_optimization_gain_measured': False},
 }
-(ROOT / 'HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json').write_text(json.dumps(report, indent=2) + '\n')
-print(json.dumps({k: report[k] for k in ['catalog_sha256', 'tool_count', 'schema_count', 'check_count', 'claims']}))
+canonical_report_bytes = (json.dumps(report, indent=2) + '\n').encode()
+publish_or_check(ROOT / 'HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json', canonical_report_bytes)
+if stale_outputs:
+    raise SystemExit('current catalog author outputs differ: ' + ', '.join(stale_outputs))
+
+# External checker replay is evidence for this invocation, never a canonical
+# source artifact. Its original three checks still fail the command on refusal.
+runtime_checks = []
+runtime_check = {'status': 'not_run'}
+if options.runtime_checkout is not None:
+    runtime_commit = '02c390876d4681ddfb90bb9dd6269bbf4e6f6419'
+    runtime_path = 'deploy/mcp_tool_contract.py'
+    original = subprocess.run(
+        ['git', '-C', str(options.runtime_checkout), 'show', runtime_commit + ':' + runtime_path],
+        check=True, capture_output=True, timeout=10).stdout
+    namespace = {'__name__': 'hia_reviewed_runtime_tool_contract'}
+    exec(compile(original.decode('utf-8'), runtime_commit + ':' + runtime_path, 'exec'), namespace)
+    contract = namespace['ToolContract'](namespace['make_contract'](tools))
+    contract.verify(copy.deepcopy(tools))
+    runtime_checks.append({'case': 'runtime_catalog.reviewed_checker_accepts_catalog', 'passed': True})
+    missing_annotation = copy.deepcopy(tools)
+    del missing_annotation[0]['annotations']['openWorldHint']
+    try:
+        namespace['catalog'](missing_annotation)
+    except ValueError:
+        runtime_checks.append({'case': 'runtime_catalog.missing_annotation_rejected', 'passed': True})
+    else:
+        raise AssertionError('runtime checker accepted missing annotation')
+    changed = copy.deepcopy(tools)
+    changed[0]['description'] += ' fixture drift'
+    try:
+        contract.verify(changed)
+    except ValueError:
+        runtime_checks.append({'case': 'runtime_catalog.schema_drift_rejected', 'passed': True})
+    else:
+        raise AssertionError('runtime checker accepted catalog drift')
+    runtime_check = {'status': 'passed', 'source_commit': runtime_commit,
+                     'source_path': runtime_path,
+                     'source_sha256': hashlib.sha256(original).hexdigest(),
+                     'scope': 'Catalog shape/integrity only; no runtime tools registered'}
+
+summary = {k: report[k] for k in ['catalog_sha256', 'tool_count', 'schema_count', 'check_count', 'claims']}
+if options.runtime_checkout is not None:
+    runtime_report = {
+        'schema': 'hepta.hia.agent-native-runtime-catalog-replay.v1',
+        'scope': 'Pinned Runtime catalog checker replay only; no runtime tools registered',
+        'catalog_sha256': report['catalog_sha256'],
+        'canonical_report_sha256': hashlib.sha256(canonical_report_bytes).hexdigest(),
+        'generator_sha256': report['generator_sha256'],
+        'runtime_catalog_check': runtime_check,
+        'check_count': len(runtime_checks),
+        'checks': runtime_checks,
+        'claims': {
+            'runtime_catalog_checker_replayed': True,
+            'runtime_tools_registered': False,
+            'runtime_integration_tested': False,
+            'direct_native_execution_tested': False,
+        },
+    }
+    if options.runtime_report is not None:
+        with options.runtime_report.open('xb') as destination:
+            destination.write((json.dumps(runtime_report, indent=2) + '\n').encode())
+    summary['runtime_catalog_replay'] = runtime_report
+print(json.dumps(summary))

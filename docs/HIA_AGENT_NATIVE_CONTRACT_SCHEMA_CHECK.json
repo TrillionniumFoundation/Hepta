@@ -1,20 +1,16 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+  "catalog_sha256": "a05277154cb444dafa2b986f53df6110a0949fbce15d2e0cf38e4c191ca76394",
   "document_sha256": "b4323ef1fe019c594d845b2aff30c954720b99eb82b07afad438558834f1cdab",
-  "generator_sha256": "640bde724b17653ff9665c7dfeae1d48e7bb45a4ad8c74047ba1f443f3bdae4b",
+  "generator_sha256": "eac62edeb748f53c8ede50ad46aca97fa17df0212c6494552e9351ea875dfea9",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
-    "status": "passed",
-    "source_commit": "02c390876d4681ddfb90bb9dd6269bbf4e6f6419",
-    "source_path": "deploy/mcp_tool_contract.py",
-    "source_sha256": "e2b29f987d3aaa863d7bf6879d0d6a835a807c133c5c355b6a4e69bce9c3e216",
-    "scope": "Catalog shape/integrity only; no runtime tools registered"
+    "status": "not_run"
   },
   "tool_count": 12,
   "schema_count": 24,
-  "check_count": 369,
+  "check_count": 380,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -402,7 +398,17 @@
       "expected": "accept"
     },
     {
+      "case": "emit.position_core_native_owner_core_MACHO64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
       "case": "emit.json_core_native_owner_proof_MACHO64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "emit.position_core_native_owner_proof_MACHO64",
       "passed": true,
       "expected": "accept"
     },
@@ -577,7 +583,17 @@
       "expected": "accept"
     },
     {
+      "case": "emit.position_core_native_owner_core_ELF64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
       "case": "emit.json_core_native_owner_proof_ELF64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "emit.position_core_native_owner_proof_ELF64",
       "passed": true,
       "expected": "accept"
     },
@@ -842,7 +858,17 @@
       "expected": "accept"
     },
     {
+      "case": "verify.position_core_native_owner_core_MACHO64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
       "case": "verify.json_core_native_owner_proof_MACHO64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.position_core_native_owner_proof_MACHO64",
       "passed": true,
       "expected": "accept"
     },
@@ -852,7 +878,17 @@
       "expected": "accept"
     },
     {
+      "case": "verify.position_core_native_owner_core_with_proof_MACHO64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
       "case": "verify.json_core_native_owner_MACHO64_cannot_imply_machine_proof",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.position_core_native_owner_MACHO64_cannot_imply_machine_proof",
       "passed": true,
       "expected": "reject"
     },
@@ -992,7 +1028,17 @@
       "expected": "accept"
     },
     {
+      "case": "verify.position_core_native_owner_core_ELF64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
       "case": "verify.json_core_native_owner_proof_ELF64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.position_core_native_owner_proof_ELF64",
       "passed": true,
       "expected": "accept"
     },
@@ -1002,7 +1048,17 @@
       "expected": "accept"
     },
     {
+      "case": "verify.position_core_native_owner_core_with_proof_ELF64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
       "case": "verify.json_core_native_owner_ELF64_cannot_imply_machine_proof",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.position_core_native_owner_ELF64_cannot_imply_machine_proof",
       "passed": true,
       "expected": "reject"
     },
@@ -1205,6 +1261,16 @@
       "case": "candidate.typed_workspace_shape",
       "passed": true,
       "expected": "accept"
+    },
+    {
+      "case": "candidate.module_workspace_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "candidate.module_reject_caller_owner",
+      "passed": true,
+      "expected": "reject"
     },
     {
       "case": "candidate.typed_reject_caller_owner",
@@ -1645,18 +1711,6 @@
       "case": "slot_status.no_foreign_slot_ledger_opcode",
       "passed": true,
       "expected": "reject"
-    },
-    {
-      "case": "runtime_catalog.reviewed_checker_accepts_catalog",
-      "passed": true
-    },
-    {
-      "case": "runtime_catalog.missing_annotation_rejected",
-      "passed": true
-    },
-    {
-      "case": "runtime_catalog.schema_drift_rejected",
-      "passed": true
     },
     {
       "case": "hia_emit.complete_pipeline_shape",

@@ -132,6 +132,8 @@ def source_program():
 
 def document():
     nodes=ast.parse(source_program()).body
+    from tools.hia_native_diagnostic_codegen import instrument_diagnostics
+    nodes=instrument_diagnostics(nodes)
     names={n.name:'f'+str(i) for i,n in enumerate(nodes)}
     signatures={n.name:([a.annotation.id for a in n.args.args],n.returns.id) for n in nodes}
     total=total_scalar_functions(nodes);functions=[]
