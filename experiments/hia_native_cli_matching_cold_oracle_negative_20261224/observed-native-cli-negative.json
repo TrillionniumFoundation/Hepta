@@ -1,0 +1,190 @@
+{
+  "schema": "hepta.hia.experimental.exact-current-native-cli-companion-negative.v1",
+  "authority": "DENY_ALL",
+  "actual_companion_images": [
+    {
+      "image_bytes": 277744,
+      "image_sha256": "7a5c569883c3d113170d390f5b6541f2c7b5a4b9521ce30f2777e5cdaf00c32a",
+      "manifest_sha256": "796062fc89ff171e495ffd6c72aa92908ca2ce87d7f33387fddfeeef774ad9ab",
+      "name": "control",
+      "native_reference_bytes_exact": true,
+      "source_sha256": "9c0d03a97fd99a93c4c9499b7ea90fd6a9711bef95c13458959e7f5140af9499"
+    },
+    {
+      "image_bytes": 334182,
+      "image_sha256": "36b2e8aaa0e761764de1957cbe48ce1742b57f6440b82efe47ba2790052ac85c",
+      "manifest_sha256": "29a87846dae70c98b2b2217d0a4ad4b6deef59dc5c6b2146aa1352cb9dd7cd1d",
+      "name": "format",
+      "native_reference_bytes_exact": true,
+      "source_sha256": "faf670d86a7916de33625d4f79d1b3eec7ccda84c38a4c330678ee65af69c9ba"
+    }
+  ],
+  "actual_observation_count": 481,
+  "actual_observations_sha256": "dbe51faafe6f11124819d10092801c225de6ac173a1745dc82e137b6063ccbb2",
+  "actual_test_summary": {
+    "errors": 0,
+    "expected_failures": 0,
+    "failures": 2,
+    "selected_test_ids": [
+      "test_actual_source_builder_pair_keeps_original_companion_images",
+      "test_selected_source_builder_pin_failure_has_no_compile_fallback",
+      "test_selfhost_options_errors_and_complete_argv_preserve_current_entry",
+      "test_hyphenated_build_help_matches_reference_at_every_ordinary_width",
+      "test_explicit_target_parsing_keeps_selected_arm_emission_refused",
+      "test_hia_continuation_routes_selfhost_without_entering_direct_emitter",
+      "test_all_platform_backend_and_target_choices_match_reference",
+      "test_platform_target_conflicts_and_native_helper_refusals_do_not_publish",
+      "test_argparse_order_abbreviation_clusters_repetition_and_sentinel",
+      "test_help_wrapping_columns_and_exact_unicode_repr",
+      "test_python_color_environment_precedence_and_colored_wrapping",
+      "test_error_json_is_native_and_keeps_active_exception_context",
+      "test_parser_stream_write_failures_and_missing_stdout_match"
+    ],
+    "skips": 0,
+    "status": "FAIL",
+    "tests": 13,
+    "unexpected_successes": 0
+  },
+  "cli_actual_build_sha256": "0bbc6527eb4a015fece293f3664d32a400458c1ca20763665febe203f985e766",
+  "cli_bundle_manifest_sha256": "1b2a4680387d752633cd5db7195c7f0f93b3a83bb90e8309098db04408b37169",
+  "cold_report_sha256": "972a35f5147df380377636baf6162c6d2a4e3de7ea1a9f239989124dc6ce3595",
+  "color_help_actual_vs_reference": [
+    {
+      "actual_color": false,
+      "argv": [
+        "--help"
+      ],
+      "environment": {
+        "COLUMNS": "39",
+        "FORCE_COLOR": null,
+        "NO_COLOR": "1",
+        "PYTHON_COLORS": "1",
+        "TERM": "dumb"
+      },
+      "reference_color": false,
+      "same": true
+    },
+    {
+      "actual_color": true,
+      "argv": [
+        "--help"
+      ],
+      "environment": {
+        "COLUMNS": "39",
+        "FORCE_COLOR": "1",
+        "NO_COLOR": null,
+        "PYTHON_COLORS": "0",
+        "TERM": "xterm"
+      },
+      "reference_color": true,
+      "same": true
+    },
+    {
+      "actual_color": false,
+      "argv": [
+        "--help"
+      ],
+      "environment": {
+        "COLUMNS": "39",
+        "FORCE_COLOR": "1",
+        "NO_COLOR": "1",
+        "PYTHON_COLORS": "",
+        "TERM": "xterm"
+      },
+      "reference_color": false,
+      "same": true
+    },
+    {
+      "actual_color": true,
+      "argv": [
+        "--help"
+      ],
+      "environment": {
+        "COLUMNS": "39",
+        "FORCE_COLOR": "1",
+        "NO_COLOR": "",
+        "PYTHON_COLORS": "",
+        "TERM": "dumb"
+      },
+      "reference_color": true,
+      "same": true
+    },
+    {
+      "actual_color": false,
+      "argv": [
+        "--help"
+      ],
+      "environment": {
+        "COLUMNS": "39",
+        "FORCE_COLOR": "",
+        "NO_COLOR": "",
+        "PYTHON_COLORS": "other",
+        "TERM": "dumb"
+      },
+      "reference_color": false,
+      "same": true
+    },
+    {
+      "actual_color": false,
+      "argv": [
+        "--help"
+      ],
+      "environment": {
+        "COLUMNS": "39",
+        "FORCE_COLOR": "",
+        "NO_COLOR": "",
+        "PYTHON_COLORS": "other",
+        "TERM": "xterm"
+      },
+      "reference_color": false,
+      "same": true
+    }
+  ],
+  "comparison_count": 471,
+  "comparison_equal_count": 471,
+  "final_qualification_exists": false,
+  "fresh_B3_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+  "native_batch_status": "COMPILED_BOTH_ORIGINAL_CLI_SOURCES",
+  "nested_report_sha256": "f1d3563a21bae0f2792d68fc6f1cccff3efbc2f414dc1caa3d31bbd933994e73",
+  "owner": {
+    "cleanup": {
+      "attempted": true,
+      "complete": true,
+      "deadline_exceeded": false,
+      "elapsed_ns": 6921391,
+      "errors": [],
+      "leader_reaped": true,
+      "observed_echild": true,
+      "remaining_direct_children": [],
+      "started_ns": 5144359686140005
+    },
+    "cleanup_seconds": 3,
+    "exit_observed_before_deadline": true,
+    "qualification_seconds": 180,
+    "returncode": 1,
+    "status": "QUALIFICATION_FAILED",
+    "timed_out": false
+  },
+  "process_owner_sha256": "5f60444af98f7f82f8af8d26d855846938c6ba923d71dadd5b1dcfaf95f188b5",
+  "production_activated": false,
+  "python_compiler_children_started": 0,
+  "source_builder_executable_sha256": "66a21421954541ebb16582ea24b36e67fcd0942173c177d7216a0a970c540cf1",
+  "source_builder_manifest_sha256": "f3b4f64412f7e150a913fa90d59ff945f7dab69b33a6e47625c37017c99975a0",
+  "source_builder_receipt_sha256": "c4da58d5c52edc73d55595c13454dd77b1ab6cfab88fb714cda4e0a0ebfd0f43",
+  "source_commit": "504f431f286e53ebc1aae09734682b2465376c0f",
+  "source_contract_sha256": "31ae4bbf74872f2cf9b2270ce8818394f269d5fbacc226252cd0218c1c6fedb5",
+  "source_members": 2206,
+  "source_tree": "745516632e501a7b30f0aa20163f0570e50ad0f0",
+  "status": "FOCUSED_NATIVE_CLI_TEST_GATE_FAIL",
+  "stderr_log_sha256": "ed07909c571995a11f51fed5b7e402efecce3ed3bada8d51567e6dc421b8001e",
+  "test_summary_sha256": "3483e91ac2dfb82ed8a518951cdae3a36978bf20d8a2cc48052ad317020c79a0",
+  "whole_cli_native": false,
+  "source_contract_members": 2205,
+  "original_cold_evidence_pr": 1490,
+  "original_native_source_builder_evidence_pr": 1495,
+  "execution_profile": "Python 3.14.4 isolated -I -S -B; actual native CLI companion selected matching current cold source builder",
+  "failure_scope": "one selected color precedence method contains two failing hardcoded ANSI assertions after actual native versus actual Python reference comparisons succeeded; original focused gate remains FAIL, no final qualification receipt",
+  "whole_focused_gate_pass": false,
+  "old_seed_or_receipt_reused": false,
+  "scope": "Actual exact current native companion build and 471/471 observed native/reference CLI comparisons, but original selected 13-method test gate failed two subtests. No installed wheel, publication or owner task, general CLI or production claim."
+}

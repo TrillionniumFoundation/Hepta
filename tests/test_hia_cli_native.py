@@ -37,6 +37,22 @@ SOURCE_BUILDER_SHA = "HEPTA_HIA_CLI_SOURCE_BUILDER_MANIFEST_SHA256"
 ENVIRONMENT = {"COLUMNS": "80", "LINES": "24", "TERM": "dumb",
                "PYTHON_COLORS": "0", "NO_COLOR": "", "FORCE_COLOR": ""}
 
+# Independent CPython 3.14 expectations: ordinary / ignore-environment mode.
+# -E and -I suppress PYTHON_COLORS, not NO_COLOR or FORCE_COLOR. Keep both
+# expected answers explicit rather than accepting whatever the reference emits.
+COLOR_CASES = (
+    ("python-force-before-no-color", {"PYTHON_COLORS": "1", "NO_COLOR": "1", "TERM": "dumb"}, True, False),
+    ("python-disable-before-force", {"PYTHON_COLORS": "0", "FORCE_COLOR": "1", "TERM": "xterm"}, False, True),
+    ("no-color", {"PYTHON_COLORS": "", "NO_COLOR": "1", "FORCE_COLOR": "1", "TERM": "xterm"}, False, False),
+    ("force-color", {"PYTHON_COLORS": "", "NO_COLOR": "", "FORCE_COLOR": "1", "TERM": "dumb"}, True, True),
+    ("dumb-terminal", {"PYTHON_COLORS": "other", "NO_COLOR": "", "FORCE_COLOR": "", "TERM": "dumb"}, False, False),
+    ("observed-nonterminal", {"PYTHON_COLORS": "other", "NO_COLOR": "", "FORCE_COLOR": "", "TERM": "xterm"}, False, False),
+)
+
+
+def expected_help_color(ordinary, ignored):
+    return sys.version_info[:2] == (3, 14) and (ignored if sys.flags.ignore_environment else ordinary)
+
 
 def environment(values=None):
     result = {key: value for key, value in os.environ.items() if not key.startswith("HEPTA_HIA_")}
@@ -105,6 +121,17 @@ def entry_outcome(argv, manifest=None, *, owner=None):
 
 
 class CliSourceTests(unittest.TestCase):
+    def test_reference_help_color_matches_explicit_runtime_mode(self):
+        # The independent Python oracle must satisfy the fixed precedence
+        # expectations even when no native companion bundle is available.
+        for name, values, ordinary, ignored in COLOR_CASES:
+            with self.subTest(color_case=name, ignore_environment=bool(sys.flags.ignore_environment)):
+                with patch.dict(os.environ, environment({**values, "COLUMNS": "39"}), clear=True):
+                    answer, output, errors = parser_outcome(None, ["--help"], selected=False)
+                self.assertEqual(answer, ("exit", 0))
+                self.assertEqual(errors, "")
+                self.assertEqual("\x1b[" in output, expected_help_color(ordinary, ignored))
+
     def _wire_fixture(self, root):
         """Exact manifest hashes only; these bytes are never executed as code."""
         from hepta import hia_cli_native
@@ -811,21 +838,13 @@ class CliNativeTests(unittest.TestCase):
                     self.assert_parse_same(argv)
 
     def test_python_color_environment_precedence_and_colored_wrapping(self):
-        cases = [
-            ("python-force-before-no-color", {"PYTHON_COLORS": "1", "NO_COLOR": "1", "TERM": "dumb"}, True),
-            ("python-disable-before-force", {"PYTHON_COLORS": "0", "FORCE_COLOR": "1", "TERM": "xterm"}, False),
-            ("no-color", {"PYTHON_COLORS": "", "NO_COLOR": "1", "FORCE_COLOR": "1", "TERM": "xterm"}, False),
-            ("force-color", {"PYTHON_COLORS": "", "NO_COLOR": "", "FORCE_COLOR": "1", "TERM": "dumb"}, True),
-            ("dumb-terminal", {"PYTHON_COLORS": "other", "NO_COLOR": "", "FORCE_COLOR": "", "TERM": "dumb"}, False),
-            ("observed-nonterminal", {"PYTHON_COLORS": "other", "NO_COLOR": "", "FORCE_COLOR": "", "TERM": "xterm"}, False),
-        ]
-        for name, values, colored in cases:
+        for name, values, ordinary, ignored in COLOR_CASES:
             for argv in (["--help"], ["build", "--help"], ["--version"], ["catalog", "--schema", "bad"]):
                 with self.subTest(color_case=name, argv=argv):
                     outcome = self.assert_parse_same(argv, {**values, "COLUMNS": "39"})
                     if argv == ["--help"]:
                         self.assertEqual("\x1b[" in outcome[1],
-                                         colored and sys.version_info[:2] == (3, 14))
+                                         expected_help_color(ordinary, ignored))
 
     def test_error_json_is_native_and_keeps_active_exception_context(self):
         messages = ["ordinary", "snow 雪 😀", '"quoted"\\slash\n\t', "\ud800", "\x00\x1f"]
