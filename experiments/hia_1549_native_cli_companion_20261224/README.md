@@ -1,0 +1,5 @@
+# Exact #1549 fresh matching-cold native CLI companion focused PASS
+
+Exact integrated source #1549 50fa70272c8f5528172b644b21d3d5630890e451, fresh original cold #1553 and fresh standalone source builder #1555. Actual native HIA standalone source builder compiles both original CLI helper sources without Python compiler child or fallback; separate ordinary fresh B3 produced byte-identical control277744B and format334182B and their manifests. Original selected13 methods PASS, no skip/errors/failures,481 observations including471 paired native/reference exact and24 isolated CPython3.14.4 color cases (six groups F,T,F,T,F,F). New source map2314, matching same-source batch/owner receipt independently checked. Original180+3 process owner unchanged, exit0 ECHILD cleanup0.010949244s. Exact hashes and observations in JSON.
+
+Focused CLI companion/parser/control only: not whole CLI native, installed wheel/publication/owner, full delivery or production. Separate actual finite HCL2 postgate from new B3. Earlier #1496 color oracle negative and same-source Dot cold timeout retained. No old receipt transfer.
