@@ -476,7 +476,7 @@ def qualify_bounded_resources(program, *, limits: dict) -> dict:
         max_call_depth=policy["max_call_depth"])
     event_rows = {row["function"]: row for row in events["functions"]}
     heaps = []
-    if document["schema"] == _V10_SCHEMA:
+    if document["schema"] in {_V10_SCHEMA, _V11_SCHEMA}:
         # analyze_static_budget has already excluded all owners and allocator
         # operations in every definition; borrowed storage is caller-owned.
         peaks = {fn["name"]: 0 for fn in document["functions"]}
