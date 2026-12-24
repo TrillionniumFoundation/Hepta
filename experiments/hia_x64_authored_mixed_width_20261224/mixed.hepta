@@ -1,0 +1,13 @@
+hia-asm.v1 hepta.hia.program.v8 mixed_width_unsigned_select
+exports(mixed)
+fn mixed(x:u8,y:u32,z:u64) -> (u64) effects() entry(entry)
+block entry(x:u8,y:u32,z:u64)
+  x32:u32 = int.cast(x) {"mode":"wrap"}
+  sum:u32 = int.add.wrap(y,x32)
+  choose:bool = compare.lt(x32,y)
+  x64:u64 = int.cast(x) {"mode":"wrap"}
+  sum64:u64 = int.cast(sum) {"mode":"wrap"}
+  selected:u64 = select(choose,sum64,x64)
+  answer:u64 = int.add.wrap(selected,z)
+  ret(answer)
+end

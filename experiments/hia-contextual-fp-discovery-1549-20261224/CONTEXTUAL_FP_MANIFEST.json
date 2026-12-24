@@ -1,0 +1,545 @@
+{
+  "candidates": {
+    "fixed-mixed-hardware-packet-1549.v1": {
+      "actual_A64_guest_report": {
+        "commit": "50628372693b973120ddbd1ca3f2a7972aadce90",
+        "compression": "none",
+        "path": "experiments/hia-binary64-mixed-hardware-packet-1549-20261224/ACTUAL_A64_GUEST.json",
+        "stored": {
+          "bytes": 9140,
+          "sha256": "05035c06125e1b13870050cc7df40cb9c2fd5296ef7779d8fca3ce37fba554dc"
+        }
+      },
+      "actual_proof_count": 12,
+      "actual_proof_report": {
+        "commit": "50628372693b973120ddbd1ca3f2a7972aadce90",
+        "compression": "gzip",
+        "path": "experiments/hia-binary64-mixed-hardware-packet-1549-20261224/ACTUAL_PROOF.json.gz",
+        "stored": {
+          "bytes": 2091,
+          "sha256": "8319649d221eab21dd7fc740a1ba112d013b3ae789204b323450adcd73947c30"
+        },
+        "uncompressed": {
+          "bytes": 8679,
+          "sha256": "2204c06ee68329744216bbb665b05bbe8010c1d84ee8c48d2fde6c6415a7bf07"
+        }
+      },
+      "actual_x64_report": {
+        "commit": "50628372693b973120ddbd1ca3f2a7972aadce90",
+        "compression": "gzip",
+        "path": "experiments/hia-binary64-mixed-hardware-packet-1549-20261224/ACTUAL_MIXED_REPORT.json.gz",
+        "stored": {
+          "bytes": 8952,
+          "sha256": "01df88c6c82ab346d9d5c69230f89c3144260dc5dffcfd6fe47ae0202ef16b4d"
+        },
+        "uncompressed": {
+          "bytes": 47613,
+          "sha256": "6913231da62218b9945fdea57e5a60829f9d86ed0a3e0169fd8770acb3962078"
+        }
+      },
+      "core": {
+        "bytes": 21304,
+        "sha256": "9f0caa8ff7f0c9ed8927ea35f576a8bd5c300b67d93fb800488f277179c268b3"
+      },
+      "emitter_exports": [
+        "mixed_units",
+        "mixed_unit"
+      ],
+      "evidence_commit_tree": "dde2ea4714aace715254340c5df1cda78b00e7cc",
+      "fp_environment": "one private scope RNE; exact MXCSR or FPCR/FPSR save/restore, no exposed flags; final canonical NaN",
+      "limitation": "Exactly one fixed three-input mixed shape, not arbitrary f64 program, scalar opcode selection or production backend. Actual guest is not physical ARM. No guaranteed faster than unscoped Rust/C++ or on other hosts.",
+      "machine_archive": {
+        "archive": {
+          "bytes": 8657,
+          "sha256": "9977db74db7f774e54c67e34aa411fcbdf2e101c0f5842e5d0a508c744d51b1f"
+        },
+        "commit": "50628372693b973120ddbd1ca3f2a7972aadce90",
+        "compression": "none",
+        "members": {
+          "mixed_emitter.aarch64.o": {
+            "bytes": 7728,
+            "sha256": "76a5a7a67ce597d1e455ac3f63d819328f3cbf9ac47ec5d9549c5b1c6f7c1c68"
+          },
+          "mixed_emitter.x86_64.o": {
+            "bytes": 7720,
+            "sha256": "a6ce84668631996dcfee093695b71d712d67288bfd2a19ffb25c9f178b0cfd59"
+          },
+          "mixed_emitter.x86_64.so": {
+            "bytes": 17976,
+            "sha256": "31e188a36fd174d158749162f8516077e1a6e750dbefa11e10146b2d482e63d3"
+          },
+          "mixed_packet.aarch64.o": {
+            "bytes": 808,
+            "sha256": "3b9ffdef2170ed08a94faa9731dcdd9d26f7eaedccc2b7d74a1d0d6c97c4b6f9"
+          },
+          "mixed_packet.x86_64.o": {
+            "bytes": 800,
+            "sha256": "b311ac6a8869d8410800966e8f28028a6c6dce4989b337bff5922c825ea70dac"
+          },
+          "mixed_packet.x86_64.so": {
+            "bytes": 13176,
+            "sha256": "db9ecef812ccd86a0fd72ee45f9af1ef3ded791f4e2756ec5a399b3a0b5d54e5"
+          }
+        },
+        "path": "experiments/hia-binary64-mixed-hardware-packet-1549-20261224/MACHINE_ARTIFACTS.zip",
+        "stored": {
+          "bytes": 8657,
+          "sha256": "9977db74db7f774e54c67e34aa411fcbdf2e101c0f5842e5d0a508c744d51b1f"
+        }
+      },
+      "machine_authoring": "explicit fixed two-target packet units; independent exact byte decoder; no dynamic arbitrary opcodes",
+      "measured_performance": {
+        "actual_samples": 72,
+        "corpora": {
+          "normal": {
+            "median_paired_packet_over_arm_ratio": {
+              "CXX": 1.5215541362583438,
+              "PureHIA": 0.0033908407681031913,
+              "Rust": 1.2321397291625464,
+              "ScopedCXX": 0.8535900898301496,
+              "ScopedRust": 0.8960731776763853
+            },
+            "median_process_CPU_ns_per_mixed_call": {
+              "CXX": 5.4834297597408295,
+              "PacketHIA": 8.344622045755386,
+              "PureHIA": 2488.1702575683594,
+              "Rust": 6.675335586071014,
+              "ScopedCXX": 9.774428516626358,
+              "ScopedRust": 9.17841899394989
+            }
+          },
+          "wide": {
+            "median_paired_packet_over_arm_ratio": {
+              "CXX": 1.3061238849445016,
+              "PureHIA": 0.006954682581986846,
+              "Rust": 1.057372888957429,
+              "ScopedCXX": 0.8582240114352033,
+              "ScopedRust": 0.839789689298278
+            },
+            "median_process_CPU_ns_per_mixed_call": {
+              "CXX": 9.894062846899033,
+              "PacketHIA": 13.11173352599144,
+              "PureHIA": 1884.132339477539,
+              "Rust": 12.39515095949173,
+              "ScopedCXX": 15.019845366477966,
+              "ScopedRust": 15.49651101231575
+            }
+          }
+        },
+        "matched_scope_refs": [
+          "PureHIA",
+          "ScopedRust",
+          "ScopedCXX"
+        ],
+        "no_A64_performance_measurement": true,
+        "target_scope": "linux-x86_64-native-diagnostic",
+        "unscoped_refs_preserved": [
+          "Rust",
+          "CXX"
+        ],
+        "workload": "sqrt(abs(((a*b+c)-a)/b))"
+      },
+      "operation_exports": [
+        "binary64_mixed_bits"
+      ],
+      "proof_scope": "conditional exact decoded fixed dataflow/FP interface and selector, not universal ISA/FP exception/security proof",
+      "raw_abi": {
+        "aarch64": "AAPCS64 integer X0/X1/X2 -> X0, caller-clobbered D0..3/X9\u201312, exact FPCR/FPSR restore, no stack, LR unchanged",
+        "x86_64": "SysV integer RDI/RSI/RDX -> RAX, caller-clobbered XMM0..3/RAX/RCX/RDX, exact restored private16B stack/MXCSR"
+      },
+      "source": {
+        "commit": "50628372693b973120ddbd1ca3f2a7972aadce90",
+        "compression": "none",
+        "path": "experiments/hia-binary64-mixed-hardware-packet-1549-20261224/mixed_emit.hepta",
+        "stored": {
+          "bytes": 9909,
+          "sha256": "750f298d75a4fc33b6248d03bfa4ee9814d821384aebf96673473c03090efe78"
+        }
+      },
+      "source_kind": "ordinary HIA v8 fixed packet emitter (NOT ordinary hardware-FP program syntax)",
+      "target_evidence": {
+        "linux-aarch64-object-only": {
+          "object": {
+            "bytes": 808,
+            "sha256": "3b9ffdef2170ed08a94faa9731dcdd9d26f7eaedccc2b7d74a1d0d6c97c4b6f9"
+          },
+          "status": "direct_finite_packet_object_emitted"
+        },
+        "linux-aarch64-qemu-guest-diagnostic": {
+          "actual_modes": [
+            {
+              "actual_FPCR": "0000000000000000",
+              "actual_FPSR": "0000000000000000",
+              "calls": 88061,
+              "index": 0,
+              "requested_FPCR": "0000000000000000",
+              "requested_FPSR": "0000000000000000"
+            },
+            {
+              "actual_FPCR": "0000000000400000",
+              "actual_FPSR": "0000000000000000",
+              "calls": 1194,
+              "index": 1,
+              "requested_FPCR": "0000000000400000",
+              "requested_FPSR": "0000000000000000"
+            },
+            {
+              "actual_FPCR": "0000000000800000",
+              "actual_FPSR": "000000000000001f",
+              "calls": 1194,
+              "index": 2,
+              "requested_FPCR": "0000000000800000",
+              "requested_FPSR": "000000000000001f"
+            },
+            {
+              "actual_FPCR": "0000000000c00000",
+              "actual_FPSR": "0000000000000080",
+              "calls": 1194,
+              "index": 3,
+              "requested_FPCR": "0000000000c00000",
+              "requested_FPSR": "0000000000000080"
+            },
+            {
+              "actual_FPCR": "0000000001000000",
+              "actual_FPSR": "0000000008000000",
+              "calls": 1194,
+              "index": 4,
+              "requested_FPCR": "0000000001000000",
+              "requested_FPSR": "0000000008000000"
+            },
+            {
+              "actual_FPCR": "0000000002000000",
+              "actual_FPSR": "000000000000009f",
+              "calls": 1194,
+              "index": 5,
+              "requested_FPCR": "0000000002000000",
+              "requested_FPSR": "000000000000009f"
+            },
+            {
+              "actual_FPCR": "0000000000000000",
+              "actual_FPSR": "0000000000000000",
+              "calls": 1194,
+              "index": 6,
+              "requested_FPCR": "0000000000009f00",
+              "requested_FPSR": "0000000000000000"
+            },
+            {
+              "actual_FPCR": "0000000003c00003",
+              "actual_FPSR": "000000000800009f",
+              "calls": 1194,
+              "index": 7,
+              "requested_FPCR": "0000000003c00003",
+              "requested_FPSR": "000000000800009f"
+            }
+          ],
+          "extra_mode_canaries": 8358,
+          "mixed_rows": 88061,
+          "packet_text": {
+            "bytes": 108,
+            "sha256": "7f3f73e2dbaa231a8f30e52e35877046969fa0ebc12a89ed681c03ca13e8e4e7"
+          },
+          "required_observable_conditions": [
+            "AArch64 scalar FP access enabled",
+            "valid AAPCS64 integer ABI/caller environment",
+            "effective FPCR/FPSR private scope and restoration",
+            "QEMU guest diagnostic only"
+          ],
+          "status": "actual_emulated_guest_rows_and_ABI_not_physical_device"
+        },
+        "linux-x86_64-native-diagnostic": {
+          "actual_mxcsr_supported_modes": [
+            8064,
+            16256,
+            24448,
+            32640,
+            40896,
+            8095,
+            57343,
+            0,
+            24576,
+            139136
+          ],
+          "extra_mode_canaries": 10746,
+          "mixed_rows": 88061,
+          "packet_text": {
+            "bytes": 124,
+            "sha256": "cb4d3b78384ec29e5f4299f4a091fc8c88f0b367d4eb2b257d71d1d63df376a2"
+          },
+          "required_observable_conditions": [
+            "x86-64 SSE2 scalar FP",
+            "valid SysV integer ABI/caller environment",
+            "private RNE scope and exact restore"
+          ],
+          "status": "actual_native_rows_and_ABI"
+        },
+        "source-only": {
+          "status": "actual_original_stock_parser_verified_only_emitter_source"
+        }
+      }
+    },
+    "pure-bit-core-1549.v1": {
+      "actual_report": {
+        "commit": "d5bb880f08a168c916cda32fc13ca75b53c87d59",
+        "compression": "none",
+        "path": "experiments/hia-binary64-coalesced-1549-20261224/ACTUAL_COALESCED_BENCHMARK.json",
+        "stored": {
+          "bytes": 36436,
+          "sha256": "6c2a833f9d12775cc3c5db7ceac529cdf7895b37e319500ecffb37acbb436c97"
+        }
+      },
+      "core": {
+        "bytes": 46072,
+        "sha256": "020fa5977e44e4b60ce8abab0d7fcb716adee2d5d003e1af24c2772302c815da"
+      },
+      "evidence_commit_tree": "e46d4049801cd81cf29ffee035981b868161f5a7",
+      "fp_environment": "no FP instruction or FP state write in HIA arithmetic; preserve caller state",
+      "limitation": "No coalesced A64 guest execution in this artifact; individual historical operations are separately scoped and not combined here. No typed FP, no generic FP lowering.",
+      "machine_archive": {
+        "archive": {
+          "bytes": 13943,
+          "sha256": "3ae40dbe8a74d4af80270a072858320553c465b1c192146c93b137c09a308e25"
+        },
+        "commit": "d5bb880f08a168c916cda32fc13ca75b53c87d59",
+        "compression": "none",
+        "members": {
+          "binary64_coalesced.aarch64.o": {
+            "bytes": 21320,
+            "sha256": "3811de13c96171161b75c0630f798094cc86122c93805fe4ac8ac8c60e950fc7"
+          },
+          "binary64_coalesced.x86_64.o": {
+            "bytes": 19744,
+            "sha256": "318b91362914f31fd24cb5c523e6cb6680d18538901fc7936653acdca59ba3a6"
+          },
+          "binary64_coalesced.x86_64.so": {
+            "bytes": 30960,
+            "sha256": "b1c0d1e7c49e0ca35cec406d6c73dcd68e7965cc3bbd9fbabc84c38fc853e421"
+          }
+        },
+        "path": "experiments/hia-binary64-coalesced-1549-20261224/MACHINE_ARTIFACTS.zip",
+        "stored": {
+          "bytes": 13943,
+          "sha256": "3ae40dbe8a74d4af80270a072858320553c465b1c192146c93b137c09a308e25"
+        }
+      },
+      "machine_authoring": "stock direct integer backend; exact prior function bodies; no FP opcode",
+      "negative_performance_original": {
+        "actual_samples": 36,
+        "corpora": {
+          "normal": {
+            "median_paired_pure_over_reference_ratio": {
+              "CXX": 442.72357837151924,
+              "Rust": 349.4619051987753
+            },
+            "median_process_CPU_ns_per_mixed_call": {
+              "CXX": 6.0898562371730804,
+              "HIA": 2605.5943393707275,
+              "Rust": 7.500330895185471
+            }
+          },
+          "wide": {
+            "median_paired_pure_over_reference_ratio": {
+              "CXX": 151.6791086686266,
+              "Rust": 115.2719017774352
+            },
+            "median_process_CPU_ns_per_mixed_call": {
+              "CXX": 13.587368220090866,
+              "HIA": 2058.2715587615967,
+              "Rust": 16.74897274374962
+            }
+          }
+        },
+        "target_scope": "linux-x86_64-native-diagnostic",
+        "workload": "sqrt(abs(((a*b+c)-a)/b))"
+      },
+      "operation_exports": [
+        "binary64_add_bits",
+        "binary64_sub_bits",
+        "binary64_mul_bits",
+        "binary64_div_bits",
+        "binary64_sqrt_bits",
+        "binary64_mixed_bits"
+      ],
+      "raw_abi": {
+        "aarch64": "AAPCS64 integer u64 object exports; object emission only in this coalesced artifact",
+        "x86_64": "SysV LP64 integer u64 arguments and result (unary/binary/triple as operation descriptor)"
+      },
+      "source": {
+        "commit": "d5bb880f08a168c916cda32fc13ca75b53c87d59",
+        "compression": "none",
+        "path": "experiments/hia-binary64-coalesced-1549-20261224/binary64_coalesced.hepta",
+        "stored": {
+          "bytes": 18990,
+          "sha256": "f97774b16b2d2f56424748ce29130ebdd702f1acb622ebf6daac5c878bf37aef"
+        }
+      },
+      "source_kind": "ordinary HIA v8 pure-integer bitpattern source",
+      "target_evidence": {
+        "linux-aarch64-object-only": {
+          "status": "direct_object_emitted_not_coalesced_guest_executed",
+          "text": {
+            "bytes": 18536,
+            "sha256": "0c3757062f672ea92aadbffb28fe263e78c72a3f2f105759c880e18b0ef38240"
+          }
+        },
+        "linux-x86_64-native-diagnostic": {
+          "full_linked_text_pre_post": {
+            "bytes": 17007,
+            "sha256": "0d8ee6e2f656c4d5a30c852fa6f92466387ddae76d228b3291c0fe3c5be974eb"
+          },
+          "mixed_rows": 88061,
+          "mixed_vm": 93,
+          "scalar_calls": 1447002,
+          "status": "actual_native_rows"
+        },
+        "source-only": {
+          "status": "actual_original_stock_parser_core_verified"
+        }
+      }
+    }
+  },
+  "exact_stock_source": {
+    "actual_original_parser_verified_both_candidate_sources": true,
+    "commit": "50fa70272c8f5528172b644b21d3d5630890e451",
+    "tree": "7525e5bbc2edd81efe5c127950244954aa06df04"
+  },
+  "execution_authority": "none",
+  "installed_MCP_tool": false,
+  "objectives": [
+    "portable-source",
+    "qualified-correctness-review",
+    "measured-mixed-performance-review"
+  ],
+  "operations": {
+    "binary64_add_bits": {
+      "argument_types": [
+        "u64",
+        "u64"
+      ],
+      "exact_shape": "a+b",
+      "export": "binary64_add_bits",
+      "raw_argument_count": 2,
+      "raw_result_count": 1,
+      "result_types": [
+        "u64"
+      ]
+    },
+    "binary64_div_bits": {
+      "argument_types": [
+        "u64",
+        "u64"
+      ],
+      "exact_shape": "a/b",
+      "export": "binary64_div_bits",
+      "raw_argument_count": 2,
+      "raw_result_count": 1,
+      "result_types": [
+        "u64"
+      ]
+    },
+    "binary64_mixed_bits": {
+      "argument_types": [
+        "u64",
+        "u64",
+        "u64"
+      ],
+      "exact_shape": "sqrt(abs(((a*b+c)-a)/b))",
+      "export": "binary64_mixed_bits",
+      "raw_argument_count": 3,
+      "raw_result_count": 1,
+      "result_types": [
+        "u64"
+      ]
+    },
+    "binary64_mul_bits": {
+      "argument_types": [
+        "u64",
+        "u64"
+      ],
+      "exact_shape": "a*b",
+      "export": "binary64_mul_bits",
+      "raw_argument_count": 2,
+      "raw_result_count": 1,
+      "result_types": [
+        "u64"
+      ]
+    },
+    "binary64_sqrt_bits": {
+      "argument_types": [
+        "u64"
+      ],
+      "exact_shape": "sqrt(a)",
+      "export": "binary64_sqrt_bits",
+      "raw_argument_count": 1,
+      "raw_result_count": 1,
+      "result_types": [
+        "u64"
+      ]
+    },
+    "binary64_sub_bits": {
+      "argument_types": [
+        "u64",
+        "u64"
+      ],
+      "exact_shape": "a-b",
+      "export": "binary64_sub_bits",
+      "raw_argument_count": 2,
+      "raw_result_count": 1,
+      "result_types": [
+        "u64"
+      ]
+    }
+  },
+  "ordinary_registry_projection": false,
+  "ordinary_typed_FP_admission": {
+    "f32": {
+      "accepted": false,
+      "diagnostic": "E_HIA_TYPE"
+    },
+    "f64": {
+      "accepted": false,
+      "diagnostic": "E_HIA_TYPE"
+    },
+    "u64": {
+      "accepted": true,
+      "core": {
+        "bytes": 295,
+        "sha256": "3d1253995696910e66a48dd595f3e9c4a6313bfa5c318ab5bad0a247ae502da9"
+      }
+    },
+    "vec4f32": {
+      "accepted": false,
+      "diagnostic": "E_HIA_TYPE"
+    }
+  },
+  "production_selection": false,
+  "profile": "explicit-source-review-only.v1",
+  "schema": "hepta.hia.experimental.contextual-fp-selection.v1",
+  "selection_policy": {
+    "all_requests_require_exact_manifest_sha256": true,
+    "always_review_only_not_runtime_dispatch": true,
+    "correctness_preference": "pure if exact requested evidence is present; otherwise hardware only exact mixed and explicit opt-in",
+    "hardware_candidate_requires_explicit_opt_in": true,
+    "never_assume_target_scope_from_device_name": true,
+    "performance_preference": "hardware only on exact measured x64 mixed workload with explicit opt-in; no performance recommendation for unmeasured target or scalar operation",
+    "portable_source_preference": "pure-bit-core-1549.v1",
+    "semantic_requirements_must_match_exactly": true,
+    "shape_and_raw_abi_must_match_exactly": true
+  },
+  "semantics": {
+    "caller_fp_environment": "preserve-exactly",
+    "exception_flags": "not-exposed",
+    "fma": false,
+    "nan": "canonical-positive-qNaN-0x7ff8000000000000",
+    "number_encoding": "IEEE754-binary64-raw-u64",
+    "rounding": "RNE",
+    "signed_zero": "preserve-ieee",
+    "subnormal": "gradual"
+  },
+  "source_only": true,
+  "target_scopes": [
+    "source-only",
+    "linux-x86_64-native-diagnostic",
+    "linux-aarch64-object-only",
+    "linux-aarch64-qemu-guest-diagnostic"
+  ]
+}

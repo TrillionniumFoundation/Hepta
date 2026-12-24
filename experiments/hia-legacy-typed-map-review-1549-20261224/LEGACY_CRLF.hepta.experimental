@@ -1,0 +1,7 @@
+hia-asm.v2 hepta.hia.experimental.fp-scalar-program.v1 typed_math
+exports(checked_plus)
+fn checked_plus(a:f64,b:f64) -> (u64,f64) effects() entry(start)
+block start(*)
+  code:u64,sum:f64 = f64.add.rne.finite.status(a,b)
+  ret(code,sum)
+end

@@ -1,0 +1,7 @@
+hia-asm.v2 hepta.hia.experimental.fp-scalar-program.v1 fp_arithmetic
+exports(add_binary64)
+fn add_binary64(lhs:f64,rhs:f64) -> (u64,f64) effects() entry(entry)
+block entry(*)
+  status:u64,result:f64 = f64.add.rne.finite.status(lhs,rhs)
+  ret(status,result)
+end
