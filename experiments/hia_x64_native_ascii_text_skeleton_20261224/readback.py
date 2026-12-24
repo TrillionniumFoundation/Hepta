@@ -1,0 +1,29 @@
+"""Independent byte-relay source trace/negative controls and repeated actual machine/ABI receipts."""
+import hashlib,json,re,sys
+from pathlib import Path
+H=Path(__file__).resolve().parent;sha=lambda b:hashlib.sha256(b).hexdigest();h=lambda p:sha(p.read_bytes());wire=lambda x:json.dumps(x,sort_keys=True,separators=(',',':')).encode()
+def req(x,m):
+ if not x:raise ValueError(m)
+prior=Path(sys.argv[1]).resolve();old=(prior.parent/'source_desc.hepta').read_text();text=(H/'text_skeleton.hepta').read_text();pref=text.split('fn text_lookup(',1)[0];req(pref==old.replace('x64_native_packed_source_description','x64_native_text_skeleton_ascii').replace('exports(native_source_plan)','exports(text_start,text_step,text_finish)'),'old native packed source/parser/planner/encoder bodies unchanged');req(h(H/'verify_call.py')==h(prior.parent/'verify_call.py') and h(H/'verify_tail.py')==h(prior.parent/'verify_tail.py') and h(H/'bind.py')==h(prior.parent/'bind.py'),'external checkers and binder byte exact')
+raw=(H/'internal.hepta').read_bytes();at=raw.index(b'17}');prefix=raw[:at];suffix=raw[at+2:];table=[(int(a),int(b)) for a,b in re.findall(r'  p\d+:u64 = const\(\) \{"value":(\d+)\}\n  b\d+:u64 = const\(\) \{"value":(\d+)\}',text)];req(table==[(i+1,b) for i,b in enumerate(prefix)]+[(256+i,b) for i,b in enumerate(suffix) if i>0],'native HIA exact ASCII lookup positions independently match original source skeleton')
+checks=5;results=[]
+for o in (H/'output',H/'output-repeat'):
+ q=json.loads((o/'generate.json').read_bytes());p=json.loads((o/'qualification.json').read_bytes());ctrl=json.loads((o/'byte-controls.json').read_bytes());actual=json.loads((o/'actual-abi.json').read_bytes());req(h(H/'text_skeleton.hepta')==q['text_parser_source_sha256'] and h(o/'text-parser.o')==q['text_parser_object_sha256'] and h(o/'text-parser.so')==q['text_parser_linked_sha256'] and h(o/'byte-controls.json')==q['byte_controls_sha256'] and h(o/'generate.json')==p['generate_sha256'] and h(o/'actual-abi.json')==p['actual_abi_record_sha256'] and h(o/'observer.so')==p['observer_linked_sha256'],'actual native ASCII parser/source/proof/raw ABI custody');checks+=7
+ trace=ctrl['actual_sample_original_trace'];req(bytes(t[1] for t in trace)==raw and trace[0][2]==1 and all(a[3]==b[2] for a,b in zip(trace,trace[1:])) and trace[-1][3]==17*65536+556,'actual original raw byte relay states exact');checks+=1
+ fixed=[z for z in ctrl['fixed_and_state_negative'] if z['kind']=='fixed_byte_single_bit'];req(len(fixed)==3888 and {(z['byte_offset'],z['bit']) for z in fixed}=={(i,b) for i in range(len(raw)) if i not in (at,at+1) for b in range(8)} and all(z['reachable_input_state']==trace[z['byte_offset']][2] and z['mutated']==(raw[z['byte_offset']]^(1<<z['bit'])) and z['actual_next_state']==0 for z in fixed),'all fixed source byte single-bit controls actually use reachable state and refuse');checks+=1
+ req(len(ctrl['complete_unsupported_text'])==20 and all(v['actual_finish']==0 and v['no_target_output'] for v in ctrl['complete_unsupported_text']) and any(v['ordinary_core_admission']['accepted'] for v in ctrl['complete_unsupported_text']),'actual unsupported source grammar and ordinary admission distinction');checks+=1
+ for name,z in q['source_objects'].items():
+  k=p['actual_native_objects'][name];req((o/(name+'.o')).read_bytes()==(prior/(name+'.o')).read_bytes() and (o/(name+'.core.json')).read_bytes()==(prior/(name+'.core.json')).read_bytes() and h(o/(name+'.so'))==k['linked_artifact']['linked_sha256'],'exact old original subject, fresh target link');checks+=3
+  for ext,key in [('.hepta','source_sha256'),('.core.json','core_sha256'),('.text','text_sha256'),('.o','object_sha256'),('.byte-trace.json','actual_byte_trace_sha256')]:req(h(o/(name+ext))==z[key],'actual raw textual source trace and machine identity');checks+=1
+  t=json.loads((o/(name+'.byte-trace.json')).read_bytes());req(bytes(x[1] for x in t)==(o/(name+'.hepta')).read_bytes() and t[0][2]==1 and all(a[3]==b[2] for a,b in zip(t,t[1:])) and t[-1][3]==z['native_final_state'],'complete source received by actual native byte relay');checks+=1
+  req(k['actual_loaded_before']==k['actual_loaded_after']==z['text_sha256'] and sha(wire(actual[name]))==k['actual_abi_rows_sha256'] and len(actual[name])==k['actual_abi_calls'],'actual native mapped complete text and ABI rows');checks+=2
+  for v in k['proof']['queries']:req(h(o/(name+'-'+v['name']+'.smt2'))==v['sha256']==h(prior/(name+'-'+v['name']+'.smt2')),'fresh actual unchanged external proof query exact');checks+=1
+ results.append({'generate_sha256':h(o/'generate.json'),'qualification_sha256':h(o/'qualification.json'),'actual_native_calls':q['actual_native_calls'],'native_fixed_and_state_refusals':q['native_fixed_and_state_refusals'],'complete_unsupported_text_refusals':q['complete_unsupported_text_refusals'],'fresh_independent_proof_queries':p['fresh_independent_proof_queries'],'actual_full_abi_calls':p['actual_full_abi_calls']})
+req(results[0]==results[1],'complete repeated DFA/target/proof/ABI byte exact')
+chunks=H/'control-chunks';m=json.loads((chunks/'manifest.json').read_bytes());replay={};rr=[]
+for k in m['chunks']:
+ p=chunks/k['path'];req(h(p)==k['sha256'] and p.stat().st_size==k['bytes'],'actual raw split receipt bytes');checks+=1
+ if k['kind']=='other':replay=json.loads(p.read_bytes())
+ else:req(len(rr)==k['offset'],'split negative order');rr.extend(json.loads(p.read_bytes()))
+replay['fixed_and_state_negative']=rr;req(wire(replay)==(H/'output/byte-controls.json').read_bytes() and sha(wire(replay))==m['original_exact_sha256'],'complete reversible raw receipt exact');checks+=1
+print(json.dumps({'status':'INDEPENDENT_NATIVE_ASCII_SKELETON_REPEAT_READBACK_PASS','identity_checks':checks,'actual_runs':results,'ordinary_source_validation_and_external_proof_unchanged':True,'relay_state_not_trusted_admission':True,'general_text_parser':False,'native_B3':False,'production':False},indent=2,sort_keys=True))
